@@ -1,0 +1,41 @@
+{
+  "schema": "regelsuche.fragment-study-refactor-parity/v1",
+  "original_source_sha256": "1d02878ff90441502345804a652c67639602b15e6ea21551549902565ef3134b",
+  "refactored_source_sha256": "1d78004d8b94c197d1335c4e394132e55b47d93e9d0f04d6fcd08ab285e1753c",
+  "total_rows": 240,
+  "total_non_time_fields": 2640,
+  "versions": [
+    {
+      "version": 1,
+      "rows": 80,
+      "non_time_fields": 880,
+      "calibration_equal": true,
+      "before_log_sha256": "1e8ba44307e944cfd8d831f7d1179741559829a42fe88dbc368897233f874975",
+      "after_log_sha256": "586cd27e35b7fc8b839ca4e427f87c34b57fe19a56ac495713cf9b9e622e167a",
+      "before_calibration_raw": "6\t11999977\t1646.020\t[Statistic[action=REUSE, attempts=67, qualitySum=41.47397262923726, evaluations=953640], Statistic[action=ADD, attempts=271, qualitySum=176.67490813832805, evaluations=4133717], Statistic[action=MULTIPLY, attempts=270, qualitySum=162.27269767576254, evaluations=6910460], Statistic[action=COMPOSE, attempts=5, qualitySum=2.9252413510022386, evaluations=2160]]",
+      "after_calibration_raw": "6\t11999977\t793.576\t[Statistic[action=REUSE, attempts=67, qualitySum=41.47397262923726, evaluations=953640], Statistic[action=ADD, attempts=271, qualitySum=176.67490813832805, evaluations=4133717], Statistic[action=MULTIPLY, attempts=270, qualitySum=162.27269767576254, evaluations=6910460], Statistic[action=COMPOSE, attempts=5, qualitySum=2.9252413510022386, evaluations=2160]]"
+    },
+    {
+      "version": 2,
+      "rows": 80,
+      "non_time_fields": 880,
+      "calibration_equal": true,
+      "before_log_sha256": "0445e5548138f804b06ca2f1edf20775f0b27dabc4d954ee9c79ba2f4b468e43",
+      "after_log_sha256": "4ef5bc704172ffc42cf68752833f4f7ac5416abb8010ac5fe5d137ec44492346",
+      "before_calibration_raw": "6\t11999977\t1108.043\t[Statistic[action=REUSE, attempts=67, qualitySum=41.47397262923726, evaluations=953640], Statistic[action=ADD, attempts=271, qualitySum=176.67490813832805, evaluations=4133717], Statistic[action=MULTIPLY, attempts=270, qualitySum=162.27269767576254, evaluations=6910460], Statistic[action=COMPOSE, attempts=5, qualitySum=2.9252413510022386, evaluations=2160]]",
+      "after_calibration_raw": "6\t11999977\t1088.474\t[Statistic[action=REUSE, attempts=67, qualitySum=41.47397262923726, evaluations=953640], Statistic[action=ADD, attempts=271, qualitySum=176.67490813832805, evaluations=4133717], Statistic[action=MULTIPLY, attempts=270, qualitySum=162.27269767576254, evaluations=6910460], Statistic[action=COMPOSE, attempts=5, qualitySum=2.9252413510022386, evaluations=2160]]"
+    },
+    {
+      "version": 3,
+      "rows": 80,
+      "non_time_fields": 880,
+      "calibration_equal": true,
+      "before_log_sha256": "422f1fd66dcf814b07dd7f30b7819951adafddfc5de2383e9fbf9811e6ef03d8",
+      "after_log_sha256": "4d94454d701afe2a9d990d9e781b1d7f8a43cce18edf9394cde3c961b469f01c",
+      "both_original_v3_outputs_match": true,
+      "before_calibration_raw": "6\t11999977\t1918.827\t[Statistic[action=REUSE, attempts=67, qualitySum=41.47397262923726, evaluations=953640], Statistic[action=ADD, attempts=271, qualitySum=176.67490813832805, evaluations=4133717], Statistic[action=MULTIPLY, attempts=270, qualitySum=162.27269767576254, evaluations=6910460], Statistic[action=COMPOSE, attempts=5, qualitySum=2.9252413510022386, evaluations=2160]]",
+      "after_calibration_raw": "6\t11999977\t665.872\t[Statistic[action=REUSE, attempts=67, qualitySum=41.47397262923726, evaluations=953640], Statistic[action=ADD, attempts=271, qualitySum=176.67490813832805, evaluations=4133717], Statistic[action=MULTIPLY, attempts=270, qualitySum=162.27269767576254, evaluations=6910460], Statistic[action=COMPOSE, attempts=5, qualitySum=2.9252413510022386, evaluations=2160]]"
+    }
+  ],
+  "excluded": "Only per-call and calibration elapsed milliseconds; input order, all emitted values and complete calibration statistics are compared exactly as strings."
+}

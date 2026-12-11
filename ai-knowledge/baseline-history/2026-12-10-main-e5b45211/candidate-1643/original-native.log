@@ -1,0 +1,5 @@
+[0.001s][warning][perf,memops] Cannot use file /tmp/hsperfdata_agent/5 because it is locked by another process (errno = 11)
+Exception in thread "main" java.io.IOException: AI knowledge quality gate failed: trendViolations=1
+	at org.aiknowledge.core.AiKnowledgeRunner$QualityGateResult.requirePassed(AiKnowledgeRunner.java:388)
+	at org.aiknowledge.core.AiKnowledgeRunner.verify(AiKnowledgeRunner.java:78)
+	at org.aiknowledge.core.NativeKnowledgeMain.main(NativeKnowledgeMain.java:13)

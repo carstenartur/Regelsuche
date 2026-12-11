@@ -1,0 +1,1616 @@
+{
+  "schema": "accepted-main-ci-provenance/v1",
+  "retrieval_time": "2026-12-11T04:41:17Z",
+  "repository": "carstenartur/Regelsuche",
+  "reference_commit": "da6ffdde95070b08bf1ada01702783372e0c19ec",
+  "original_run": {
+    "id": 48700128603,
+    "url": "https://github.com/carstenartur/Regelsuche/actions/runs/48700128603",
+    "event": "push",
+    "head_branch": "main",
+    "head_sha": "da6ffdde95070b08bf1ada01702783372e0c19ec",
+    "status": "completed",
+    "conclusion": "success",
+    "run_attempt": 1,
+    "created_at": "2026-12-11T02:41:41Z",
+    "updated_at": "2026-12-11T04:16:31Z"
+  },
+  "original_jobs": [
+    {
+      "id": 149707091915,
+      "name": "Fast build and workflow contracts",
+      "status": "completed",
+      "conclusion": "success",
+      "run_id": 48700128603,
+      "logs_url": null,
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1
+        },
+        {
+          "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2
+        },
+        {
+          "name": "Locate the managed Maven submission cache",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3
+        },
+        {
+          "name": "Run actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4
+        },
+        {
+          "name": "Check build contracts and live strategy references before expensive execution",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5
+        },
+        {
+          "name": "Restore only the separately qualified managed reader seed",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 6
+        },
+        {
+          "name": "Qualify the managed Maven cache with the reader resolver and offline graph replay",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 7
+        },
+        {
+          "name": "Prepare the reusable reader seed from qualified bytes",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 8
+        },
+        {
+          "name": "Place only the qualified external repository at the managed cache path",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 9
+        },
+        {
+          "name": "Publish the managed Maven submission cache from main",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 10
+        },
+        {
+          "name": "Restore the ordinary preflight repository after the managed cache save",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 11
+        },
+        {
+          "name": "Publish the reusable reader seed only from qualified main",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 12
+        },
+        {
+          "name": "Retain fast contract reports",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 13
+        },
+        {
+          "name": "Post Run actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 25
+        },
+        {
+          "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 26
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 27
+        }
+      ]
+    },
+    {
+      "id": 149707093401,
+      "name": "JMH precision study replica ${{ matrix.replicate }}",
+      "status": "completed",
+      "conclusion": "skipped",
+      "run_id": 48700128603,
+      "logs_url": null,
+      "steps": null
+    },
+    {
+      "id": 149707093430,
+      "name": "Complete encoders on ${{ matrix.runner }}",
+      "status": "completed",
+      "conclusion": "skipped",
+      "run_id": 48700128603,
+      "logs_url": null,
+      "steps": null
+    },
+    {
+      "id": 149707093471,
+      "name": "Retained JMH precision study analysis",
+      "status": "completed",
+      "conclusion": "skipped",
+      "run_id": 48700128603,
+      "logs_url": null,
+      "steps": null
+    },
+    {
+      "id": 149707134265,
+      "name": "JMH precision study v2 replica ${{ matrix.replicate }}",
+      "status": "completed",
+      "conclusion": "skipped",
+      "run_id": 48700128603,
+      "logs_url": null,
+      "steps": null
+    },
+    {
+      "id": 149707137271,
+      "name": "Retained JMH precision study v2 analysis",
+      "status": "completed",
+      "conclusion": "skipped",
+      "run_id": 48700128603,
+      "logs_url": null,
+      "steps": null
+    },
+    {
+      "id": 149707981239,
+      "name": "Isolated SymPy runtime authority",
+      "status": "completed",
+      "conclusion": "success",
+      "run_id": 48700128603,
+      "logs_url": null,
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1
+        },
+        {
+          "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2
+        },
+        {
+          "name": "Run actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3
+        },
+        {
+          "name": "Regenerate changed GraalPy lock and require exact parity",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 4
+        },
+        {
+          "name": "Run the complete SymPy runtime suite with coverage inside the pinned worker",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5
+        },
+        {
+          "name": "Reproduce changed historical and knowledge comparisons in the pinned worker",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 6
+        },
+        {
+          "name": "Retain isolated SymPy runtime evidence",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 7
+        },
+        {
+          "name": "Retain selected historical and knowledge evidence",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 8
+        },
+        {
+          "name": "Post Run actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 15
+        },
+        {
+          "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 16
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 17
+        }
+      ]
+    },
+    {
+      "id": 149707981252,
+      "name": "Complete Git-free Maven lifecycle",
+      "status": "completed",
+      "conclusion": "success",
+      "run_id": 48700128603,
+      "logs_url": null,
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1
+        },
+        {
+          "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2
+        },
+        {
+          "name": "Restore scoped external full-reactor dependencies",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3
+        },
+        {
+          "name": "Run actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4
+        },
+        {
+          "name": "Locate the original Maven cache namespace after an exact miss",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 5
+        },
+        {
+          "name": "Bootstrap external dependencies from an accessible prior Maven cache",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 6
+        },
+        {
+          "name": "Seed a fresh Maven repository with external dependencies only",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 7
+        },
+        {
+          "name": "Install independent Maven checkout prerequisites",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 8
+        },
+        {
+          "name": "Prepare the exact Git-free source archive",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 9
+        },
+        {
+          "name": "Reproduce full Maven lifecycle from a Git-free source archive",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 10
+        },
+        {
+          "name": "Snapshot external dependencies after successful verification",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 11
+        },
+        {
+          "name": "Save qualified external full-reactor dependencies",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 12
+        },
+        {
+          "name": "Retain evidence produced independently inside the Git-free source archive",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 13
+        },
+        {
+          "name": "Post Run actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 25
+        },
+        {
+          "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 26
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 27
+        }
+      ]
+    },
+    {
+      "id": 149707981275,
+      "name": "Maven pinned typed polynomial study",
+      "status": "completed",
+      "conclusion": "success",
+      "run_id": 48700128603,
+      "logs_url": null,
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1
+        },
+        {
+          "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2
+        },
+        {
+          "name": "Restore scoped external polynomial dependencies",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3
+        },
+        {
+          "name": "Run actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4
+        },
+        {
+          "name": "Seed a fresh Maven repository with external dependencies only",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5
+        },
+        {
+          "name": "Run full affected test suites and verify and audit all 729 typed study rows",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 6
+        },
+        {
+          "name": "Snapshot external dependencies after successful verification",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 7
+        },
+        {
+          "name": "Save qualified external polynomial dependencies",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 8
+        },
+        {
+          "name": "Retain typed study rows, audit, worker logs and module receipts",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 9
+        },
+        {
+          "name": "Post Run actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 17
+        },
+        {
+          "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 18
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 19
+        }
+      ]
+    },
+    {
+      "id": 149707981278,
+      "name": "Maven pinned checked-schema polynomial study",
+      "status": "completed",
+      "conclusion": "success",
+      "run_id": 48700128603,
+      "logs_url": null,
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1
+        },
+        {
+          "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2
+        },
+        {
+          "name": "Restore scoped external polynomial dependencies",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3
+        },
+        {
+          "name": "Run actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4
+        },
+        {
+          "name": "Seed a fresh Maven repository with external dependencies only",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5
+        },
+        {
+          "name": "Run full affected test suites and verify all 492 schema rows in 36 actual sequences",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 6
+        },
+        {
+          "name": "Snapshot external dependencies after successful verification",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 7
+        },
+        {
+          "name": "Save qualified external polynomial dependencies",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 8
+        },
+        {
+          "name": "Retain schema rows, original source proof, worker logs and module receipts",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 9
+        },
+        {
+          "name": "Post Run actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 17
+        },
+        {
+          "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 18
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 19
+        }
+      ]
+    },
+    {
+      "id": 149707981284,
+      "name": "Complete Maven product and Docker authority",
+      "status": "completed",
+      "conclusion": "success",
+      "run_id": 48700128603,
+      "logs_url": null,
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1
+        },
+        {
+          "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2
+        },
+        {
+          "name": "Restore scoped external full-reactor dependencies",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3
+        },
+        {
+          "name": "Run actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4
+        },
+        {
+          "name": "Locate the original Maven cache namespace after an exact miss",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 5
+        },
+        {
+          "name": "Bootstrap external dependencies from an accessible prior Maven cache",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 6
+        },
+        {
+          "name": "Seed a fresh Maven repository with external dependencies only",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 7
+        },
+        {
+          "name": "Install independent Maven checkout prerequisites",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 8
+        },
+        {
+          "name": "Verify the complete Maven product and Docker contract",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 9
+        },
+        {
+          "name": "Retain the original full Maven reactor reports",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 10
+        },
+        {
+          "name": "Snapshot the original Maven XML for page replay",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 11
+        },
+        {
+          "name": "Verify executed Web Workbench image tests from the retained Maven XML",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 12
+        },
+        {
+          "name": "Replay retained Maven Surefire and Failsafe pages without Gradle inputs",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 13
+        },
+        {
+          "name": "Snapshot external dependencies after successful verification",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 14
+        },
+        {
+          "name": "Save qualified external full-reactor dependencies",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 15
+        },
+        {
+          "name": "Retain Maven product verification evidence",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 16
+        },
+        {
+          "name": "Post Run actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 31
+        },
+        {
+          "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 32
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 33
+        }
+      ]
+    },
+    {
+      "id": 149707981288,
+      "name": "Independent clean and pinned scalar reproduction",
+      "status": "completed",
+      "conclusion": "success",
+      "run_id": 48700128603,
+      "logs_url": null,
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1
+        },
+        {
+          "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2
+        },
+        {
+          "name": "Run actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3
+        },
+        {
+          "name": "Check the reference transport and reproduce the scalar panel from clean sources",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4
+        },
+        {
+          "name": "Retain the canonical evidence, diagnostics and partial logs",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5
+        },
+        {
+          "name": "Retain the scalar integration test result",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 6
+        },
+        {
+          "name": "Retain the transport test results",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 7
+        },
+        {
+          "name": "Retain the worker byte and digest test results",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 8
+        },
+        {
+          "name": "Post Run actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 15
+        },
+        {
+          "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 16
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 17
+        }
+      ]
+    },
+    {
+      "id": 149707981299,
+      "name": "Fresh Maven Student SDK archive qualification",
+      "status": "completed",
+      "conclusion": "success",
+      "run_id": 48700128603,
+      "logs_url": null,
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1
+        },
+        {
+          "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2
+        },
+        {
+          "name": "Run actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3
+        },
+        {
+          "name": "Restore or save qualified external SDK dependencies",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4
+        },
+        {
+          "name": "Stage fresh Maven SDK artifacts, package and qualify the native archive",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5
+        },
+        {
+          "name": "Retain native SDK archive qualification evidence",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 6
+        },
+        {
+          "name": "Post Restore or save qualified external SDK dependencies",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 10
+        },
+        {
+          "name": "Post Run actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 11
+        },
+        {
+          "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 12
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 13
+        }
+      ]
+    },
+    {
+      "id": 149707981318,
+      "name": "Checked Lean and SMT proof authority",
+      "status": "completed",
+      "conclusion": "success",
+      "run_id": 48700128603,
+      "logs_url": null,
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1
+        },
+        {
+          "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2
+        },
+        {
+          "name": "Retain the exact proof-authority source",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3
+        },
+        {
+          "name": "Restore scoped external checked-proof dependencies",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4
+        },
+        {
+          "name": "Run actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5
+        },
+        {
+          "name": "Seed a fresh Maven repository with external dependencies only",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 6
+        },
+        {
+          "name": "Execute every checked proof suite and both independent proof projects inside the worker",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 7
+        },
+        {
+          "name": "Snapshot external dependencies after successful verification",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 8
+        },
+        {
+          "name": "Save qualified external checked-proof dependencies",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 9
+        },
+        {
+          "name": "Retain all proof inputs, outputs and failed-attempt evidence",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 10
+        },
+        {
+          "name": "Post Run actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 19
+        },
+        {
+          "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 20
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 21
+        }
+      ]
+    },
+    {
+      "id": 149707981319,
+      "name": "Isolated JMH authority",
+      "status": "completed",
+      "conclusion": "success",
+      "run_id": 48700128603,
+      "logs_url": null,
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1
+        },
+        {
+          "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2
+        },
+        {
+          "name": "Run actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3
+        },
+        {
+          "name": "Verify the unchanged measurement rules and replay both original decisions",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4
+        },
+        {
+          "name": "Measure the fresh application and factorization forks and decide every gate",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5
+        },
+        {
+          "name": "Retain all successful or rejected native benchmark measurements",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 6
+        },
+        {
+          "name": "Post Run actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 11
+        },
+        {
+          "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 12
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 13
+        }
+      ]
+    },
+    {
+      "id": 149707981320,
+      "name": "Maven pinned polynomial pilot",
+      "status": "completed",
+      "conclusion": "success",
+      "run_id": 48700128603,
+      "logs_url": null,
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1
+        },
+        {
+          "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2
+        },
+        {
+          "name": "Restore scoped external polynomial-pilot dependencies",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3
+        },
+        {
+          "name": "Run actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4
+        },
+        {
+          "name": "Seed a fresh Maven repository with external dependencies only",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5
+        },
+        {
+          "name": "Reproduce the original frozen experiment in pinned Java and SymPy workers",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 6
+        },
+        {
+          "name": "Snapshot external dependencies after successful verification",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 7
+        },
+        {
+          "name": "Save qualified external polynomial-pilot dependencies",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 8
+        },
+        {
+          "name": "Retain native Maven rows and independent replay evidence",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 9
+        },
+        {
+          "name": "Post Run actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 17
+        },
+        {
+          "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 18
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 19
+        }
+      ]
+    },
+    {
+      "id": 149707981352,
+      "name": "Maven pinned native polynomial study",
+      "status": "completed",
+      "conclusion": "success",
+      "run_id": 48700128603,
+      "logs_url": null,
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1
+        },
+        {
+          "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2
+        },
+        {
+          "name": "Restore scoped external polynomial dependencies",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3
+        },
+        {
+          "name": "Run actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4
+        },
+        {
+          "name": "Seed a fresh Maven repository with external dependencies only",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5
+        },
+        {
+          "name": "Run full affected test suites and verify all 675 native study rows",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 6
+        },
+        {
+          "name": "Snapshot external dependencies after successful verification",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 7
+        },
+        {
+          "name": "Save qualified external polynomial dependencies",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 8
+        },
+        {
+          "name": "Retain native study rows, worker logs and module receipts",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 9
+        },
+        {
+          "name": "Post Run actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 17
+        },
+        {
+          "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 18
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 19
+        }
+      ]
+    },
+    {
+      "id": 149707981354,
+      "name": "Checkout-local Gradle authority",
+      "status": "completed",
+      "conclusion": "success",
+      "run_id": 48700128603,
+      "logs_url": null,
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1
+        },
+        {
+          "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2
+        },
+        {
+          "name": "Run actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3
+        },
+        {
+          "name": "Run gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4
+        },
+        {
+          "name": "Check local coverage report dependencies without running the tests",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5
+        },
+        {
+          "name": "Install checkout prerequisites",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 6
+        },
+        {
+          "name": "Run the checkout-owned Gradle authority without duplicate JMH or loaded SymPy runtime work",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 7
+        },
+        {
+          "name": "Retain Gradle verification evidence",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 8
+        },
+        {
+          "name": "Post Run gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 14
+        },
+        {
+          "name": "Post Run actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 15
+        },
+        {
+          "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 16
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 17
+        }
+      ]
+    },
+    {
+      "id": 149711503097,
+      "name": "Typed source-only learning comparison",
+      "status": "completed",
+      "conclusion": "success",
+      "run_id": 48700128603,
+      "logs_url": null,
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1
+        },
+        {
+          "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2
+        },
+        {
+          "name": "Run actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3
+        },
+        {
+          "name": "Download typed Maven polynomial archive",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4
+        },
+        {
+          "name": "Download native Maven polynomial archive",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5
+        },
+        {
+          "name": "Verify both raw archives and reject rehashed corruptions",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 6
+        },
+        {
+          "name": "Retain current raw archive qualification",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 7
+        },
+        {
+          "name": "Post Run actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 13
+        },
+        {
+          "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 14
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 15
+        }
+      ]
+    },
+    {
+      "id": 149735577095,
+      "name": "Checkout-local ciCheck",
+      "status": "completed",
+      "conclusion": "success",
+      "run_id": 48700128603,
+      "logs_url": null,
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1
+        },
+        {
+          "name": "Reject incomplete verification authority",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 2
+        },
+        {
+          "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3
+        },
+        {
+          "name": "Run actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4
+        },
+        {
+          "name": "Download project-parallel Gradle coverage evidence",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5
+        },
+        {
+          "name": "Download isolated SymPy coverage evidence",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 6
+        },
+        {
+          "name": "Download isolated JMH acceptance evidence",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 7
+        },
+        {
+          "name": "Verify complete cross-authority coverage and render standard JaCoCo pages",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 8
+        },
+        {
+          "name": "Collect complete checkout-owned quality acceptance evidence",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 9
+        },
+        {
+          "name": "Retain quality acceptance index and bound source files",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 10
+        },
+        {
+          "name": "Retain converged coverage evidence",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 11
+        },
+        {
+          "name": "Record complete verification authority",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 12
+        },
+        {
+          "name": "Post Run actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 23
+        },
+        {
+          "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 24
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 25
+        }
+      ]
+    },
+    {
+      "id": 149736628417,
+      "name": "Publish generated reports",
+      "status": "completed",
+      "conclusion": "success",
+      "run_id": 48700128603,
+      "logs_url": null,
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1
+        },
+        {
+          "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2
+        },
+        {
+          "name": "Run actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3
+        },
+        {
+          "name": "Run actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4
+        },
+        {
+          "name": "Remove producer-local coverage before restoring the complete report",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5
+        },
+        {
+          "name": "Run actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 6
+        },
+        {
+          "name": "Assemble the static site",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 7
+        },
+        {
+          "name": "Check whether this revision is still current main",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 8
+        },
+        {
+          "name": "Publish generated reports to gh-pages",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 9
+        },
+        {
+          "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 18
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 19
+        }
+      ]
+    }
+  ],
+  "original_artifact_metadata": [
+    {
+      "id": 16486540841,
+      "name": "maven-full-reactor-verification",
+      "size_in_bytes": 118136710,
+      "expired": false,
+      "digest": "sha256:9ff7b42b49eebabdc60602715414ac100616823d41a1ce4c7c164b74e6761ae6",
+      "created_at": "2026-12-11T04:11:26Z",
+      "updated_at": "2026-12-11T04:11:26Z"
+    },
+    {
+      "id": 16485782679,
+      "name": "coverage-verification",
+      "size_in_bytes": 23995440,
+      "expired": false,
+      "digest": "sha256:71af5b9c7480cdcbc32d0d84e20cfa14674e998e724a633458f50714d796148d",
+      "created_at": "2026-12-11T04:14:55Z",
+      "updated_at": "2026-12-11T04:14:55Z"
+    },
+    {
+      "id": 16485760490,
+      "name": "repository-verification",
+      "size_in_bytes": 1402772989,
+      "expired": false,
+      "digest": "sha256:168d18b3556a64447e8a73d5c38631a06f5a329c5d39a50efa529cb3868b0cc5",
+      "created_at": "2026-12-11T04:04:20Z",
+      "updated_at": "2026-12-11T04:04:20Z"
+    },
+    {
+      "id": 16485507901,
+      "name": "maven-product-verification",
+      "size_in_bytes": 8394496,
+      "expired": false,
+      "digest": "sha256:6f21d2591fdfcee1ea7d7e9b58067107c2a66803df8a7a7b19381402c8fd8e0c",
+      "created_at": "2026-12-11T04:12:22Z",
+      "updated_at": "2026-12-11T04:12:22Z"
+    },
+    {
+      "id": 16485483251,
+      "name": "quality-acceptance-evidence",
+      "size_in_bytes": 29446244,
+      "expired": false,
+      "digest": "sha256:1c2c981c881fc26f5b5d1e101142aa0a7fcca3eb371f26570558e1953b522a63",
+      "created_at": "2026-12-11T04:14:46Z",
+      "updated_at": "2026-12-11T04:14:46Z"
+    },
+    {
+      "id": 16484933246,
+      "name": "git-free-maven-verification",
+      "size_in_bytes": 10826592,
+      "expired": false,
+      "digest": "sha256:79a0dc176ed7ee31bd1e7cf5a8e059defc342552a31a64763c454bc136315ef9",
+      "created_at": "2026-12-11T03:51:49Z",
+      "updated_at": "2026-12-11T03:51:49Z"
+    },
+    {
+      "id": 16483220457,
+      "name": "native-polynomial-pilot-da6ffdde95070b08bf1ada01702783372e0c19ec",
+      "size_in_bytes": 991693,
+      "expired": false,
+      "digest": "sha256:fdee3313540e2b01265338642af2f76c90bc590784e04531977945c1306b90dd",
+      "created_at": "2026-12-11T03:09:17Z",
+      "updated_at": "2026-12-11T03:09:17Z"
+    },
+    {
+      "id": 16483196570,
+      "name": "maven-student-sdk-archive-qualification-da6ffdde95070b08bf1ada01702783372e0c19ec",
+      "size_in_bytes": 497532,
+      "expired": false,
+      "digest": "sha256:63d6d8998d34ec2dc18547b28f8fb8b8b73ae67a789eb775bbde7ae12a5a0153",
+      "created_at": "2026-12-11T03:10:57Z",
+      "updated_at": "2026-12-11T03:10:57Z"
+    },
+    {
+      "id": 16483020197,
+      "name": "preflight-contracts",
+      "size_in_bytes": 134566,
+      "expired": false,
+      "digest": "sha256:c1d3df226ebe8364608f977eeb50ad26b83b89cf2c747443223c42d135e361f3",
+      "created_at": "2026-12-11T03:06:21Z",
+      "updated_at": "2026-12-11T03:06:21Z"
+    },
+    {
+      "id": 16482876767,
+      "name": "checked-proof-evidence-48700128603-1",
+      "size_in_bytes": 221993364,
+      "expired": false,
+      "digest": "sha256:56ba7a2fc843cd7a12c16d86a5dfe2179453243d4f08e02690781c0844af8b68",
+      "created_at": "2026-12-11T03:16:00Z",
+      "updated_at": "2026-12-11T03:16:00Z"
+    },
+    {
+      "id": 16482866775,
+      "name": "maven-native-polynomial-da6ffdde95070b08bf1ada01702783372e0c19ec",
+      "size_in_bytes": 38158207,
+      "expired": false,
+      "digest": "sha256:b7556d45f9e1ae66f3e7363471c41ef92eb2de18b2781e11f5de84884218f885",
+      "created_at": "2026-12-11T03:14:42Z",
+      "updated_at": "2026-12-11T03:14:42Z"
+    },
+    {
+      "id": 16482753611,
+      "name": "maven-schema-polynomial-da6ffdde95070b08bf1ada01702783372e0c19ec",
+      "size_in_bytes": 45965246,
+      "expired": false,
+      "digest": "sha256:7e5310c46d98f64cd1e11fe1c916fdd1406acfc7087e2189f803d75d115ac6d3",
+      "created_at": "2026-12-11T03:15:43Z",
+      "updated_at": "2026-12-11T03:15:43Z"
+    },
+    {
+      "id": 16482542511,
+      "name": "sympy-runtime-verification",
+      "size_in_bytes": 2778694,
+      "expired": false,
+      "digest": "sha256:468b7e2ae8e3427d977515dc3873842a5d7ed5aac54f6748e74c8ed588fc27b0",
+      "created_at": "2026-12-11T03:11:14Z",
+      "updated_at": "2026-12-11T03:11:14Z"
+    },
+    {
+      "id": 16482413365,
+      "name": "maven-typed-polynomial-da6ffdde95070b08bf1ada01702783372e0c19ec",
+      "size_in_bytes": 5408796,
+      "expired": false,
+      "digest": "sha256:c40974bd502ca549407f902a96de2e49bb9333f2ce0ded6302eb714df0a31eaa",
+      "created_at": "2026-12-11T03:14:01Z",
+      "updated_at": "2026-12-11T03:14:01Z"
+    },
+    {
+      "id": 16482409805,
+      "name": "jmh-verification",
+      "size_in_bytes": 101515,
+      "expired": false,
+      "digest": "sha256:804f4ec4b299c9bc2723f43c7012dba13d05184d7b9eb50b561d9abe539d6d0d",
+      "created_at": "2026-12-11T03:30:20Z",
+      "updated_at": "2026-12-11T03:30:20Z"
+    },
+    {
+      "id": 16481843183,
+      "name": "native-scalar-failsafe",
+      "size_in_bytes": 2742,
+      "expired": false,
+      "digest": "sha256:733ac1db3378dda8bbc11168ad2379675b09d456976e1be5ec41f629c24a1eed",
+      "created_at": "2026-12-11T03:09:30Z",
+      "updated_at": "2026-12-11T03:09:30Z"
+    },
+    {
+      "id": 16481834147,
+      "name": "polynomial-archive-qualification-da6ffdde95070b08bf1ada01702783372e0c19ec",
+      "size_in_bytes": 1066,
+      "expired": false,
+      "digest": "sha256:f8640ae2a7cf1e0636921f81190da6ac8188e798053848f6f144bee4898885c7",
+      "created_at": "2026-12-11T03:16:59Z",
+      "updated_at": "2026-12-11T03:16:59Z"
+    },
+    {
+      "id": 16481713375,
+      "name": "native-scalar-reproduction",
+      "size_in_bytes": 174796,
+      "expired": false,
+      "digest": "sha256:e6b3b3d1a32624f28305eeb81b1bafc4c70df27a3b03453386abf0bad1caa7e1",
+      "created_at": "2026-12-11T03:09:29Z",
+      "updated_at": "2026-12-11T03:09:29Z"
+    },
+    {
+      "id": 16481603587,
+      "name": "native-scalar-transport",
+      "size_in_bytes": 2061,
+      "expired": false,
+      "digest": "sha256:322e3384b69b9aed5782bfc111b43ce5e3384761047968cc6b756920522c06f3",
+      "created_at": "2026-12-11T03:09:32Z",
+      "updated_at": "2026-12-11T03:09:32Z"
+    },
+    {
+      "id": 16480734936,
+      "name": "native-scalar-worker-transfer",
+      "size_in_bytes": 2541,
+      "expired": false,
+      "digest": "sha256:8e83ba96d59eff592eb6ab5da0d6d791029e9e929546e06ef91aebb36423887a",
+      "created_at": "2026-12-11T03:09:32Z",
+      "updated_at": "2026-12-11T03:09:32Z"
+    }
+  ],
+  "archive_downloaded": false,
+  "archive_bytes_independently_hashed": false,
+  "note": "The original 1.4 GB repository-verification archive was not downloaded. Accepted-main measurements are produced separately by an unchanged pinned native local reproduction, not relabeled as original CI reports."
+}

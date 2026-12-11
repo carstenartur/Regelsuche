@@ -4,7 +4,9 @@ import de.regelsuche.ast.Expr;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashSet;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 
@@ -68,30 +70,63 @@ final class EquationCandidatePipeline {
         }
 
         private Result fit(List<Provider> providers, boolean recursive) {
+            if (budget.allocation() == EquationCandidateBudget.Allocation.FAIR) return fitFair(providers, recursive);
             for (var provider : providers) {
                 if (work.stopped()) break;
-                if (provider.callback instanceof RecursiveFormulaSearch) evolve();
-                else fitProvider(provider);
+                if (provider.callback instanceof RecursiveFormulaSearch) evolve(work);
+                else fitProvider(provider, work);
             }
             appendFits();
-            if (recursive && !work.stopped()) evolve();
+            if (recursive && !work.stopped()) evolve(work);
             if (work.termination() != EquationSearchDiagnostics.Termination.COMPLETED) termination = work.termination();
             return new Result(direct, termination);
         }
 
-        private EquationCandidateContext context() { return new EquationCandidateContext(x, y, seeds, work.remaining()); }
+        private Result fitFair(List<Provider> providers, boolean recursive) {
+            var reservations = reservations(providers, recursive);
+            for (var provider : providers) {
+                var share = reservations.get("provider:" + provider.id);
+                if (share.stopped()) continue;
+                if (provider.callback instanceof RecursiveFormulaSearch) evolve(share);
+                else fitProvider(provider, share);
+            }
+            appendFits();
+            var recursiveShare = reservations.get("option:recursive_formula");
+            if (recursiveShare != null && !recursiveShare.stopped()) evolve(recursiveShare);
+            // A locally exhausted reservation does not exhaust another stage's allowance.
+            // In fair mode global termination reports only the shared invocation ledger.
+            return new Result(direct, work.termination());
+        }
 
-        private void evolve() {
-            var result = RecursiveFormulaSearch.search(context(), work, diagnostics);
+        private Map<String, FormulaSearchWork> reservations(List<Provider> providers, boolean recursive) {
+            var ids = new ArrayList<String>();
+            for (var provider : providers) ids.add("provider:" + provider.id);
+            if (recursive) ids.add("option:recursive_formula");
+            ids.sort(String::compareTo);
+            var reservations = new LinkedHashMap<String, FormulaSearchWork>();
+            for (int i = 0; i < ids.size(); i++) {
+                int candidates = budget.maxCandidates() / ids.size() + (i < budget.maxCandidates() % ids.size() ? 1 : 0);
+                long evaluations = budget.maxEvaluations() / ids.size() + (i < budget.maxEvaluations() % ids.size() ? 1 : 0);
+                reservations.put(ids.get(i), work.reserve(candidates, evaluations));
+            }
+            return reservations;
+        }
+
+        private EquationCandidateContext context(FormulaSearchWork share) {
+            return new EquationCandidateContext(x, y, seeds, share.remaining());
+        }
+
+        private void evolve(FormulaSearchWork share) {
+            var result = RecursiveFormulaSearch.search(context(share), share, diagnostics);
             direct.addAll(result.models());
             termination = result.termination();
         }
 
-        private void fitProvider(Provider provider) {
+        private void fitProvider(Provider provider, FormulaSearchWork share) {
             var stage = diagnostics.stage("provider_" + provider.id, 0);
             List<ScientificFormula> proposals;
             try {
-                proposals = Objects.requireNonNull(provider.callback.propose(context()), "provider proposals");
+                proposals = Objects.requireNonNull(provider.callback.propose(context(share)), "provider proposals");
             } catch (RuntimeException ex) {
                 // Caller-owned messages may contain secrets. Only retain a diagnostic category.
                 stage.providerFailed();
@@ -99,20 +134,21 @@ final class EquationCandidatePipeline {
                 return;
             }
             var seen = new HashSet<Expr>();
-            for (int i = 0; i < proposals.size() && !work.stopped(); i++) {
-                if (!work.candidate()) break;
+            for (int i = 0; i < proposals.size() && !share.stopped(); i++) {
+                if (!share.candidate()) break;
                 stage.proposed();
                 var proposal = proposals.get(i);
                 if (!FormulaTreeOps.withinBounds(proposal, x[0].length, budget)) { stage.invalidFormula(); continue; }
                 if (!seen.add(proposal.tree())) { stage.duplicate(); continue; }
-                fitProposal(provider, proposal, stage);
+                fitProposal(provider, proposal, share, stage);
             }
             stage.finish();
         }
 
-        private void fitProposal(Provider provider, ScientificFormula proposal, SearchDiagnostics.Recorder stage) {
+        private void fitProposal(Provider provider, ScientificFormula proposal, FormulaSearchWork share,
+                                 SearchDiagnostics.Recorder stage) {
             stage.refit();
-            var result = ScientificFormulaFit.fit("provider_" + provider.id, proposal, x, y, budget, work);
+            var result = ScientificFormulaFit.fit("provider_" + provider.id, proposal, x, y, budget, share);
             stage.evaluations(result.evaluations());
             observe(provider, proposal, result, stage);
             if (result.model().isPresent() && Double.isFinite(result.fittingNmse())) {

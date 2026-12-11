@@ -1,0 +1,277 @@
+{
+  "status": "PASSED",
+  "commit": "06d2e85387b64d3931f26bfa404f732ba954d0fa",
+  "command": [
+    "/workspace/scratch/d2add24f6e2d-recovery/runtime/run-maven.sh",
+    "-P!product-reactor",
+    "-pl",
+    "regelsuche-discovery-sdk",
+    "-am",
+    "-DskipTests",
+    "package"
+  ],
+  "workingDirectory": "/workspace/scratch/d2add24f6e2d/regelsuche-frontier",
+  "mavenExitCode": 0,
+  "testExecutionSkipped": true,
+  "offlineAttemptExitCode": 1,
+  "offlineAttemptFailure": "maven-jar-plugin 3.5.1 absent from local cache; resolved from native Maven Central with unchanged declared version.",
+  "onlineAttempts": 1,
+  "productJarCount": 11,
+  "totalProductClasses": 4504,
+  "researchImplementationsInAnyProductJar": 0,
+  "productionClasses": [
+    "ScientificAntiderivatives",
+    "LogIntegralEquationCandidates"
+  ],
+  "researchClasses": [
+    "DerivativeEquationCandidates",
+    "LocalPolynomialDerivatives",
+    "ScalarIntegralSearch",
+    "ScalarWeakBalance"
+  ],
+  "allNativeMetricSourceHashesUnchangedAfterPackaging": true,
+  "jars": [
+    {
+      "path": "regelsuche-core/target/regelsuche-core-0.5.5-SNAPSHOT.jar",
+      "sha256": "61c2763b156aa6e812097c3508741b0fb0cdf7a85a167f1d7f22133184d57267",
+      "sizeBytes": 1690942,
+      "coordinates": {
+        "artifactId": "regelsuche-core",
+        "groupId": "io.github.carstenartur",
+        "version": "0.5.5-SNAPSHOT"
+      },
+      "classCount": 838,
+      "classEntriesEqualOrdinaryOutput": true,
+      "matches": {
+        "ScientificAntiderivatives": [],
+        "LogIntegralEquationCandidates": [],
+        "DerivativeEquationCandidates": [],
+        "LocalPolynomialDerivatives": [],
+        "ScalarIntegralSearch": [],
+        "ScalarWeakBalance": []
+      }
+    },
+    {
+      "path": "regelsuche-egraph/target/regelsuche-egraph-0.5.5-SNAPSHOT.jar",
+      "sha256": "70710705bdd9f68396a3716531ae46edd658ea9c2fce1a42d920529b38d8ddfd",
+      "sizeBytes": 249755,
+      "coordinates": {
+        "artifactId": "regelsuche-egraph",
+        "groupId": "io.github.carstenartur",
+        "version": "0.5.5-SNAPSHOT"
+      },
+      "classCount": 114,
+      "classEntriesEqualOrdinaryOutput": true,
+      "matches": {
+        "ScientificAntiderivatives": [],
+        "LogIntegralEquationCandidates": [],
+        "DerivativeEquationCandidates": [],
+        "LocalPolynomialDerivatives": [],
+        "ScalarIntegralSearch": [],
+        "ScalarWeakBalance": []
+      }
+    },
+    {
+      "path": "regelsuche-search/target/regelsuche-search-0.5.5-SNAPSHOT.jar",
+      "sha256": "90bc7381cfe9588883f27f50c9567e3460b3329557784b2b5344a6dc260dbc3c",
+      "sizeBytes": 1537472,
+      "coordinates": {
+        "artifactId": "regelsuche-search",
+        "groupId": "io.github.carstenartur",
+        "version": "0.5.5-SNAPSHOT"
+      },
+      "classCount": 744,
+      "classEntriesEqualOrdinaryOutput": true,
+      "matches": {
+        "ScientificAntiderivatives": [],
+        "LogIntegralEquationCandidates": [],
+        "DerivativeEquationCandidates": [],
+        "LocalPolynomialDerivatives": [],
+        "ScalarIntegralSearch": [],
+        "ScalarWeakBalance": []
+      }
+    },
+    {
+      "path": "regelsuche-validation/target/regelsuche-validation-0.5.5-SNAPSHOT.jar",
+      "sha256": "117277fc8507a562d4e068ff530046d4f26bf15b6f0a9799f86978898aafb0ec",
+      "sizeBytes": 109040,
+      "coordinates": {
+        "artifactId": "regelsuche-validation",
+        "groupId": "io.github.carstenartur",
+        "version": "0.5.5-SNAPSHOT"
+      },
+      "classCount": 67,
+      "classEntriesEqualOrdinaryOutput": true,
+      "matches": {
+        "ScientificAntiderivatives": [],
+        "LogIntegralEquationCandidates": [],
+        "DerivativeEquationCandidates": [],
+        "LocalPolynomialDerivatives": [],
+        "ScalarIntegralSearch": [],
+        "ScalarWeakBalance": []
+      }
+    },
+    {
+      "path": "regelsuche-measurement-core/target/regelsuche-measurement-core-0.5.5-SNAPSHOT.jar",
+      "sha256": "091feae24fd46f633cce1144e1c7a6f1067befa392c6b95e8b34ce13a9fdddf2",
+      "sizeBytes": 38084,
+      "coordinates": {
+        "artifactId": "regelsuche-measurement-core",
+        "groupId": "io.github.carstenartur",
+        "version": "0.5.5-SNAPSHOT"
+      },
+      "classCount": 21,
+      "classEntriesEqualOrdinaryOutput": true,
+      "matches": {
+        "ScientificAntiderivatives": [],
+        "LogIntegralEquationCandidates": [],
+        "DerivativeEquationCandidates": [],
+        "LocalPolynomialDerivatives": [],
+        "ScalarIntegralSearch": [],
+        "ScalarWeakBalance": []
+      }
+    },
+    {
+      "path": "regelsuche-math-algorithms/target/regelsuche-math-algorithms-0.5.5-SNAPSHOT.jar",
+      "sha256": "fbb4fa079d8f3db1a421cfde8cc4e59d4092e67e01640f1581f5c4e14714453f",
+      "sizeBytes": 4154307,
+      "coordinates": {
+        "artifactId": "regelsuche-math-algorithms",
+        "groupId": "io.github.carstenartur",
+        "version": "0.5.5-SNAPSHOT"
+      },
+      "classCount": 2037,
+      "classEntriesEqualOrdinaryOutput": true,
+      "matches": {
+        "ScientificAntiderivatives": [
+          "de/regelsuche/math/algorithms/scientific/ScientificAntiderivatives$1.class",
+          "de/regelsuche/math/algorithms/scientific/ScientificAntiderivatives$Affine.class",
+          "de/regelsuche/math/algorithms/scientific/ScientificAntiderivatives$Limits.class",
+          "de/regelsuche/math/algorithms/scientific/ScientificAntiderivatives$Node.class",
+          "de/regelsuche/math/algorithms/scientific/ScientificAntiderivatives$Primitive.class",
+          "de/regelsuche/math/algorithms/scientific/ScientificAntiderivatives$Result.class",
+          "de/regelsuche/math/algorithms/scientific/ScientificAntiderivatives$Status.class",
+          "de/regelsuche/math/algorithms/scientific/ScientificAntiderivatives$Stopped.class",
+          "de/regelsuche/math/algorithms/scientific/ScientificAntiderivatives$Work.class",
+          "de/regelsuche/math/algorithms/scientific/ScientificAntiderivatives.class"
+        ],
+        "LogIntegralEquationCandidates": [
+          "de/regelsuche/math/algorithms/scientific/LogIntegralEquationCandidates$Basis.class",
+          "de/regelsuche/math/algorithms/scientific/LogIntegralEquationCandidates$Candidate.class",
+          "de/regelsuche/math/algorithms/scientific/LogIntegralEquationCandidates$Diagnostics.class",
+          "de/regelsuche/math/algorithms/scientific/LogIntegralEquationCandidates$Fit.class",
+          "de/regelsuche/math/algorithms/scientific/LogIntegralEquationCandidates$Limits.class",
+          "de/regelsuche/math/algorithms/scientific/LogIntegralEquationCandidates$Result.class",
+          "de/regelsuche/math/algorithms/scientific/LogIntegralEquationCandidates$Run.class",
+          "de/regelsuche/math/algorithms/scientific/LogIntegralEquationCandidates$Stopped.class",
+          "de/regelsuche/math/algorithms/scientific/LogIntegralEquationCandidates$Termination.class",
+          "de/regelsuche/math/algorithms/scientific/LogIntegralEquationCandidates.class"
+        ],
+        "DerivativeEquationCandidates": [],
+        "LocalPolynomialDerivatives": [],
+        "ScalarIntegralSearch": [],
+        "ScalarWeakBalance": []
+      }
+    },
+    {
+      "path": "regelsuche-solver-ir/target/regelsuche-solver-ir-0.5.5-SNAPSHOT.jar",
+      "sha256": "50a9d953e1e10351e0a53122b1e5f9014bc944d5f94d64e0bb45228c7884ba42",
+      "sizeBytes": 154341,
+      "coordinates": {
+        "artifactId": "regelsuche-solver-ir",
+        "groupId": "io.github.carstenartur",
+        "version": "0.5.5-SNAPSHOT"
+      },
+      "classCount": 71,
+      "classEntriesEqualOrdinaryOutput": true,
+      "matches": {
+        "ScientificAntiderivatives": [],
+        "LogIntegralEquationCandidates": [],
+        "DerivativeEquationCandidates": [],
+        "LocalPolynomialDerivatives": [],
+        "ScalarIntegralSearch": [],
+        "ScalarWeakBalance": []
+      }
+    },
+    {
+      "path": "regelsuche-solver-portfolio/target/regelsuche-solver-portfolio-0.5.5-SNAPSHOT.jar",
+      "sha256": "1aefef9aed547726aa9bf0ba4b526d43645fe0a7a83585ae3c1e70ec6b79b646",
+      "sizeBytes": 224387,
+      "coordinates": {
+        "artifactId": "regelsuche-solver-portfolio",
+        "groupId": "io.github.carstenartur",
+        "version": "0.5.5-SNAPSHOT"
+      },
+      "classCount": 95,
+      "classEntriesEqualOrdinaryOutput": true,
+      "matches": {
+        "ScientificAntiderivatives": [],
+        "LogIntegralEquationCandidates": [],
+        "DerivativeEquationCandidates": [],
+        "LocalPolynomialDerivatives": [],
+        "ScalarIntegralSearch": [],
+        "ScalarWeakBalance": []
+      }
+    },
+    {
+      "path": "regelsuche-discovery/target/regelsuche-discovery-0.5.5-SNAPSHOT.jar",
+      "sha256": "c6fa2ae6f83981aaca4b352a6b374297bef2f13b433f6d35a9e06692105162db",
+      "sizeBytes": 997676,
+      "coordinates": {
+        "artifactId": "regelsuche-discovery",
+        "groupId": "io.github.carstenartur",
+        "version": "0.5.5-SNAPSHOT"
+      },
+      "classCount": 409,
+      "classEntriesEqualOrdinaryOutput": true,
+      "matches": {
+        "ScientificAntiderivatives": [],
+        "LogIntegralEquationCandidates": [],
+        "DerivativeEquationCandidates": [],
+        "LocalPolynomialDerivatives": [],
+        "ScalarIntegralSearch": [],
+        "ScalarWeakBalance": []
+      }
+    },
+    {
+      "path": "regelsuche-extension-api/target/regelsuche-extension-api-0.5.5-SNAPSHOT.jar",
+      "sha256": "f8243214ac925d10762888f74f1904755f5d960d5baf92225867e615c9ca7ac8",
+      "sizeBytes": 23439,
+      "coordinates": {
+        "artifactId": "regelsuche-extension-api",
+        "groupId": "io.github.carstenartur",
+        "version": "0.5.5-SNAPSHOT"
+      },
+      "classCount": 15,
+      "classEntriesEqualOrdinaryOutput": true,
+      "matches": {
+        "ScientificAntiderivatives": [],
+        "LogIntegralEquationCandidates": [],
+        "DerivativeEquationCandidates": [],
+        "LocalPolynomialDerivatives": [],
+        "ScalarIntegralSearch": [],
+        "ScalarWeakBalance": []
+      }
+    },
+    {
+      "path": "regelsuche-discovery-sdk/target/regelsuche-discovery-sdk-0.5.5-SNAPSHOT.jar",
+      "sha256": "10d707a15d4add2a9e305ec481083200398310b74b64025e2aff9c101209e1f4",
+      "sizeBytes": 172295,
+      "coordinates": {
+        "artifactId": "regelsuche-discovery-sdk",
+        "groupId": "io.github.carstenartur",
+        "version": "0.5.5-SNAPSHOT"
+      },
+      "classCount": 93,
+      "classEntriesEqualOrdinaryOutput": true,
+      "matches": {
+        "ScientificAntiderivatives": [],
+        "LogIntegralEquationCandidates": [],
+        "DerivativeEquationCandidates": [],
+        "LocalPolynomialDerivatives": [],
+        "ScalarIntegralSearch": [],
+        "ScalarWeakBalance": []
+      }
+    }
+  ]
+}

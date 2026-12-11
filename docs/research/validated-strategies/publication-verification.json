@@ -1,0 +1,74 @@
+{
+  "recorded_at_utc": "2026-12-10T21:56:19Z",
+  "kind": "initial-thematic-publication",
+  "note": "Snapshot after PR creation. CI and merge status may subsequently change; source trees and qualified source hashes remain independently recorded.",
+  "entries": [
+    {
+      "component": "fair",
+      "pull_request": 1638,
+      "url": "https://github.com/carstenartur/Regelsuche/pull/1638",
+      "branch": "feature/fair-scientific-provider-budgets-20261210",
+      "head": "b17f42f9d1bc455d9d49417439fbe67c8c917d6e",
+      "tree": "1894c2b06a109dc4a196555a3bd6a03809cbbd0d",
+      "base_branch": "main",
+      "state": "open",
+      "merged": false,
+      "mergeable": true,
+      "mergeable_state": "blocked",
+      "tree_matches_local_reviewed_assembly": true,
+      "pull_request_workflow_runs": [
+        {
+          "id": 48656734818,
+          "name": "CI",
+          "status": "queued",
+          "conclusion": null
+        }
+      ]
+    },
+    {
+      "component": "calculus",
+      "pull_request": 1639,
+      "url": "https://github.com/carstenartur/Regelsuche/pull/1639",
+      "branch": "feature/log-integral-scientific-discovery-20261210",
+      "head": "f6460de8f342114f480d1a63e63707363d7584e4",
+      "tree": "6755cb536c46bc84b412c69024b333baa93ebc25",
+      "base_branch": "feature/fair-scientific-provider-budgets-20261210",
+      "state": "open",
+      "merged": false,
+      "mergeable": true,
+      "mergeable_state": "unstable",
+      "tree_matches_local_reviewed_assembly": true,
+      "pull_request_workflow_runs": []
+    },
+    {
+      "component": "research",
+      "pull_request": 1640,
+      "url": "https://github.com/carstenartur/Regelsuche/pull/1640",
+      "branch": "feature/validated-scientific-strategies-20261210",
+      "head": "b87da09dc6f37f68ea0f1f4cb855870e7c543951",
+      "tree": "5f9a2eb32869b6ce5ee26e1c0ef07c1d52aba6de",
+      "base_branch": "feature/log-integral-scientific-discovery-20261210",
+      "state": "open",
+      "merged": false,
+      "mergeable": true,
+      "mergeable_state": "unstable",
+      "tree_matches_local_reviewed_assembly": true,
+      "pull_request_workflow_runs": []
+    },
+    {
+      "component": "transfer",
+      "pull_request": 1641,
+      "url": "https://github.com/carstenartur/Regelsuche/pull/1641",
+      "branch": "feature/fragment-transfer-v3-recovery-20261210",
+      "head": "5454b0f9fdfed8be5265e5cd0d4518872a9a838e",
+      "tree": "f26f2e6a56bd9bf0a11cdf2ce00b53e3fc2f9276",
+      "base_branch": "feature/scientific-learning-certificates-20261210",
+      "state": "open",
+      "merged": false,
+      "mergeable": true,
+      "mergeable_state": "unstable",
+      "tree_matches_local_reviewed_assembly": true,
+      "pull_request_workflow_runs": []
+    }
+  ]
+}
