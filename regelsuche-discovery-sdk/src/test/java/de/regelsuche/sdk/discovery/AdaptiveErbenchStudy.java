@@ -1,6 +1,8 @@
 package de.regelsuche.sdk.discovery;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
+import de.regelsuche.discovery.scientific.EquationProviderConfiguration;
+import de.regelsuche.math.algorithms.scientific.BidirectionalEquationCandidates;
 import de.regelsuche.math.algorithms.scientific.EquationModel;
 import de.regelsuche.math.algorithms.scientific.EquationSearchBudget;
 import de.regelsuche.math.algorithms.scientific.EquationSearchOptions;
@@ -36,7 +38,8 @@ import java.util.zip.GZIPOutputStream;
 public final class AdaptiveErbenchStudy {
     private static final ObjectMapper JSON = new ObjectMapper();
     private static final CompiledAstReplayCodec TREES = new CompiledAstReplayCodec();
-    private static final List<String> ARMS = List.of("joint", "shared", "integrated-1", "integrated-5", "integrated-45");
+    private static final List<String> ARMS = List.of("joint", "shared", "integrated-1", "integrated-5", "integrated-45",
+            "translated", "forward", "bidirectional");
     record Data(double[][] x, double[] y) {}
     private record Archived(int rank, String family, String expression, boolean selected, int complexity,
                             int parameters, String fingerprint, String nativeStatus, String tree) {}
@@ -69,7 +72,7 @@ public final class AdaptiveErbenchStudy {
             try {
                 Map<String, Object> output = args[0].equals("fit")
                         ? fit(args[1], Path.of(args[2]), Path.of(line))
-                        : nativePredictions(Path.of(args[2]), line);
+                        : nativePredictions(Path.of(args[2]), line, args[1]);
                 System.out.println("ERBENCH\t" + JSON.writeValueAsString(output));
             } catch (RuntimeException | IOException invalid) {
                 System.out.println("ERBENCH\t" + JSON.writeValueAsString(Map.of(
@@ -82,7 +85,9 @@ public final class AdaptiveErbenchStudy {
         Data data = matrix(input);
         String id = input.getFileName().toString().replaceFirst("\\.bin$", "");
         long start = System.nanoTime();
-        var result = RegelsucheDiscovery.discoverEquationsWithOptions(data.x(), data.y(), options(arm));
+        var configuration = configuration(arm);
+        var run = RegelsucheDiscovery.discoverConfiguredEquations(data.x(), data.y(), options(arm), configuration);
+        var result = run.result();
         var selected = result.parsimonious().or(result::best);
         var portfolio = output.resolve("portfolio/" + id + ".tsv.gz");
         var trace = output.resolve("trace/" + id + ".json");
@@ -138,6 +143,10 @@ public final class AdaptiveErbenchStudy {
         diagnostic.put("solver", arm);
         diagnostic.put("training_sha256", digest(Files.readAllBytes(input)));
         diagnostic.put("diagnostics", result.diagnostics());
+        diagnostic.put("configuration", run.evidence().configuration().orElseGet(configuration::canonical));
+        diagnostic.put("stages", run.evidence().stages());
+        diagnostic.put("generations", run.evidence().generations());
+        diagnostic.put("optional_work", run.evidence().optionalWork().orElse(null));
         diagnostic.put("interior_nmse", selected.map(RankedEquation::interiorNmse).orElse(Double.NaN));
         diagnostic.put("edge_nmse", selected.map(RankedEquation::edgeNmse).orElse(Double.NaN));
         Files.writeString(trace, JSON.writeValueAsString(diagnostic) + "\n", StandardOpenOption.CREATE_NEW);
@@ -151,6 +160,7 @@ public final class AdaptiveErbenchStudy {
                 .withShortDecimalCoefficients().withNestedCoordinateLaws().withInnerCoordinateCoefficients()
                 .withSharedSubexpressions();
         if (arm.equals("shared")) return shared;
+        if (List.of("translated", "forward", "bidirectional").contains(arm)) return shared.withTranslatedResponses();
         var budget = switch (arm) {
             case "integrated-1" -> new EquationSearchBudget(1000, 64, 128, 2);
             case "integrated-5" -> new EquationSearchBudget(5000, 256, 256, 3);
@@ -160,23 +170,34 @@ public final class AdaptiveErbenchStudy {
         return shared.withAdaptiveSearch(budget).withStableFormulaCandidates();
     }
 
-    private static Map<String, Object> nativePredictions(Path work, String id) throws IOException {
+    private static EquationProviderConfiguration configuration(String arm) {
+        if (!List.of("forward", "bidirectional").contains(arm)) return EquationProviderConfiguration.none();
+        var configuration = EquationProviderConfiguration.bidirectional();
+        if (arm.equals("bidirectional")) return configuration;
+        var limits = configuration.limits();
+        return new EquationProviderConfiguration(configuration.provider(), new BidirectionalEquationCandidates.Limits(
+                limits.maxRows(), limits.maxForward(), limits.maxBackward(), 0, limits.maxMatches(), limits.maxProposals(),
+                limits.maxEvaluations()), configuration.budget());
+    }
+
+    static Map<String, Object> nativePredictions(Path work, String id, String arm) throws IOException {
         if (!id.matches("[0-9a-f]{24}")) throw new IllegalArgumentException("invalid anonymous ID");
+        if (!arm.equals("unused") && !ARMS.contains(arm)) throw new IllegalArgumentException("unknown native study arm");
         Data train = matrix(work.resolve("panel/train/" + id + ".bin"));
-        var frozen = reconstructPortfolios(work, id, train);
+        var frozen = reconstructPortfolios(work, id, train, arm.equals("unused") ? ARMS : List.of(arm));
         // Opening external observations is deliberately after all reconstruction and all baseline fits.
         Data external = matrix(work.resolve("panel/scoring/" + id + ".bin"));
         ResponseScale scale = responseScale(train.y());
         return writeNativePredictions(work, id, frozen, external, scale);
     }
 
-    private static FrozenPortfolios reconstructPortfolios(Path work, String id, Data train) throws IOException {
+    private static FrozenPortfolios reconstructPortfolios(Path work, String id, Data train, List<String> arms) throws IOException {
         var archives = new LinkedHashMap<String, List<Archived>>();
         var predictors = new LinkedHashMap<String, List<ToDoubleFunction<double[]>>>();
         var sources = new LinkedHashMap<String, List<String>>();
         var baselineCache = new HashMap<String, Map<String, EquationModel>>();
         // Reconstruct from frozen data and, if necessary, training alone. No external file is read here.
-        for (String arm : ARMS) {
+        for (String arm : arms) {
             Path file = work.resolve(arm + "/portfolio/" + id + ".tsv.gz");
             if (!Files.isRegularFile(file)) continue; // Failed fits have no usable portfolio.
             List<Archived> rows = archive(file);
@@ -205,7 +226,8 @@ public final class AdaptiveErbenchStudy {
             }
             origin = "portable";
         } else {
-            String baseline = arm.equals("joint") ? "joint" : "shared";
+            String baseline = arm.equals("joint") ? "joint" :
+                    List.of("translated", "forward", "bidirectional").contains(arm) ? "translated" : "shared";
             var candidates = baselineCache.computeIfAbsent(baseline, unused -> baselineCandidates(train, baseline));
             var matching = candidates.get(signature(row.family(), row.expression(), row.complexity(), row.parameters(), row.fingerprint()));
             if (matching != null) {

@@ -87,7 +87,8 @@ def evaluate_draw(job):
                       numerical=0, nonfinite="", extreme="", scaled_rmse="", invalid_points="", external_rows=len(y))
         portfolio = candidate_rows(work, arm, key)
         native_path = work / "native" / arm / (key + ".tsv")
-        native_rows = read_table(native_path) if native_status["status"] == "ok" and native_path.is_file() else []
+        arm_native_status = native_status.get("arm_status", {}).get(arm, native_status["status"])
+        native_rows = read_table(native_path) if arm_native_status == "ok" and native_path.is_file() else []
         if native_rows and len(native_rows) != len(portfolio):
             raise ValueError("native candidate count differs from frozen ranking")
         selected = [(i, r) for i, r in enumerate(portfolio, 1) if r["selected"] == "1"]
