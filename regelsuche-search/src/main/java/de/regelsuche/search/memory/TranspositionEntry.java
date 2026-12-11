@@ -81,7 +81,7 @@ public record TranspositionEntry(
             merged,
             visitCount + 1,
             firstSeen,
-            now == null ? lastSeen : now
+            now == null || now.isBefore(lastSeen) ? lastSeen : now
         );
     }
 }
