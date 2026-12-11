@@ -1,0 +1,146 @@
+{
+  "schema": "regelsuche.fair-provider-main-integration/v1",
+  "source_tree_before_receipt": "e001d25a9436a790b0069d3daaa320a7d505ad18",
+  "previous_pr_head": "47b902866634b2b053ad2c086501e5ba46929461",
+  "incorporated_main": "f77e2390218e2d9946096e923ad35687097c04cf",
+  "accepted_reference_pr": 1651,
+  "accepted_reference_head": "a4e63aa5d29a8c3f4525e630aa69b837f946ac79",
+  "accepted_reference_source": "e7885a07a316d70e30fca5507857c84dc760540a",
+  "reference_snapshot_sha256": "e3a80bcfda5e60c8295b2e0619571ee8f8cfff87c9584ef47163ca9ec75ce515",
+  "maven": {
+    "tree": "e001d25a9436a790b0069d3daaa320a7d505ad18",
+    "exit": 0,
+    "elapsed_seconds": 29.304879426956177,
+    "suites": [
+      {
+        "path": "regelsuche-discovery-sdk/target/surefire-reports/TEST-de.regelsuche.sdk.discovery.ScientificLearningDiscoveryTest.xml",
+        "tests": 2,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "path": "regelsuche-discovery-sdk/target/surefire-reports/TEST-de.regelsuche.sdk.discovery.ScientificLearningStudyTest.xml",
+        "tests": 1,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 1
+      },
+      {
+        "path": "regelsuche-discovery/target/surefire-reports/TEST-de.regelsuche.discovery.scientific.ScientificLearningCodecTest.xml",
+        "tests": 3,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "path": "regelsuche-math-algorithms/target/surefire-reports/TEST-de.regelsuche.math.algorithms.scientific.ScientificConstraintSelectionTest.xml",
+        "tests": 10,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "path": "regelsuche-math-algorithms/target/surefire-reports/TEST-de.regelsuche.math.algorithms.scientific.RecursiveFormulaSearchTest.xml",
+        "tests": 5,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "path": "regelsuche-math-algorithms/target/surefire-reports/TEST-de.regelsuche.math.algorithms.scientific.FairProviderBudgetTest.xml",
+        "tests": 11,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "path": "regelsuche-math-algorithms/target/surefire-reports/TEST-de.regelsuche.math.algorithms.scientific.EquationCandidatePipelineTest.xml",
+        "tests": 6,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "path": "regelsuche-math-algorithms/target/surefire-reports/TEST-de.regelsuche.math.algorithms.scientific.ScientificFragmentSearchTest.xml",
+        "tests": 5,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "path": "regelsuche-math-algorithms/target/surefire-reports/TEST-de.regelsuche.math.algorithms.scientific.ScientificFormulaConstraintsTest.xml",
+        "tests": 5,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "path": "regelsuche-math-algorithms/target/surefire-reports/TEST-de.regelsuche.math.algorithms.scientific.ScientificFormulaFitTest.xml",
+        "tests": 6,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "path": "regelsuche-math-algorithms/target/surefire-reports/TEST-de.regelsuche.math.algorithms.scientific.ScientificFragmentArchiveTest.xml",
+        "tests": 4,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      }
+    ],
+    "totals": {
+      "tests": 58,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 1
+    }
+  },
+  "frozen_production_and_test_sha256": {
+    "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/EquationCandidateBudget.java": "575e306d7623d32083cf8f3def45183aa316d67e359a6d8bab0f210a29fdf96c",
+    "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/EquationCandidatePipeline.java": "16075798fe4f0bfc9f83096c2748abae2bbb111d68c4e73bd09be1cdfab9bc23",
+    "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/FormulaSearchWork.java": "39e369aa23cd0499c3349a5fd692a4bd2315acefcf4dce6a81c1dd7cc1d38eb8",
+    "regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/FairProviderBudgetTest.java": "79544bc9d0f366172fe8c54755f181a0122629fa4700242f4d4b65757fbdef0b"
+  },
+  "frozen_study": "Entire docs/research/validated-strategies/portfolio subtree byte-identical to the previous PR head; no historical study rerun.",
+  "native": {
+    "estimated_context_tokens": 1154880,
+    "delta": 8170,
+    "unchanged_limit": 15000,
+    "hotspots": 17,
+    "violations": 0,
+    "negative_controls": 8,
+    "all_four_gates_passed": true
+  },
+  "qualified_inputs": {
+    "maven-invocation.json": "88f2eb15460b7b647e099e13d932ccec2b92d7ffc3fa9ac73fb4e2041a788fd9",
+    "maven-results.json": "18f0c9c1f56d03031d91055a960f13d81e38825a79f48e89141c207f8bc171bf",
+    "maven-cohort.log": "bd950335b727bfd8dbba3699b409f429c3beb781efcb8d2752308a74fc5005a5",
+    "anchors-check.log": "9a0df0db4fa654dda7d0aa84b1dbdfcacfc177206c979cd6789ef8b7e58c7b87",
+    "unchanged-fair-sources.json": "a836352ba57c534a0471330287d9c0f349a13ba9990e3aacc86a0f159c005513",
+    "junit/TEST-de.regelsuche.discovery.scientific.ScientificLearningCodecTest.xml": "13c4536748d8d7757345eadb37bddc566fd49a9c49755113d640143c60be541f",
+    "junit/TEST-de.regelsuche.math.algorithms.scientific.EquationCandidatePipelineTest.xml": "f114c58843d8e64b12301e2752bd4ab5c04f8b4fc09331bba1c3b6fa68bb5e77",
+    "junit/TEST-de.regelsuche.math.algorithms.scientific.FairProviderBudgetTest.xml": "674d76db9c782d92350a2c74e065937882c2f7ef11321a70819dd76253ce728a",
+    "junit/TEST-de.regelsuche.math.algorithms.scientific.RecursiveFormulaSearchTest.xml": "a0054d5e9bfeff58cc3ec6007ea7e9173ffc1fa54bae961cdedccf4e25006cbb",
+    "junit/TEST-de.regelsuche.math.algorithms.scientific.ScientificConstraintSelectionTest.xml": "f8f23814e7d2ac8a4bc09103b087a46e03dc2eff5fa89de4b36304fccb2b5d72",
+    "junit/TEST-de.regelsuche.math.algorithms.scientific.ScientificFormulaConstraintsTest.xml": "913e731998865e556bea0bfc7c905fd63034263717f861fb8632e97a0c226a27",
+    "junit/TEST-de.regelsuche.math.algorithms.scientific.ScientificFormulaFitTest.xml": "f4010fbe0446369cba701e219af25df1263f8a6fcd069e24b096f4c5ffdf456a",
+    "junit/TEST-de.regelsuche.math.algorithms.scientific.ScientificFragmentArchiveTest.xml": "cbcac78105092082e07281f639e44e85ca8ca4870086b762bbf6891bcc4712fd",
+    "junit/TEST-de.regelsuche.math.algorithms.scientific.ScientificFragmentSearchTest.xml": "e681bc3e822330c7c8d7a51a454b945934f62491a4baa3b8121b885bdb23c640",
+    "junit/TEST-de.regelsuche.sdk.discovery.ScientificLearningDiscoveryTest.xml": "51c42473635b4375ecd0eac0b4ecb8278ce297060fee3d941b7381901af06699",
+    "junit/TEST-de.regelsuche.sdk.discovery.ScientificLearningStudyTest.xml": "8f2b25512b8b91ddee383cacccc6b6152167846c3913ecf070b090944b3d967a",
+    "native-source/qualification.json": "cdb571d15ec5c40f2ddc37fc03b5f094e043b4d13bff20e46b81a0398143a3ba",
+    "native-source/report/check.json": "f801aa7174a912893f668c152232c3e0c7038e1bacd94b815fe630073f67995e",
+    "native-source/report/metrics-snapshot.json": "48dbc50b789379a95bcdd7a3759ba1b74d08c1f8522f02b6ac3cc61c34ddb4b5",
+    "native-source/report/trend.json": "4e95aed21cf303f436fea9e433e333925ba28b1aba8d04495f7709aeb852ac01",
+    "native-source/report/complexity.json": "6ff67efd65be59e1d98d265f5cee0fc2b71daca0f163cb1c16fedf080ece5c3d",
+    "native-source/hotspot/complexity-hotspot-report.json": "781fe835d6b3fa3f58ff1377440b24c1abbebb4168f8ff9d39e00b6665ad3648",
+    "native-source/historical-artifacts.log": "de4a6a61117cdb7bf187929389aeb39c9290174e079b38ce0c1ae690441ad05f",
+    "native-source/historical-negative-controls.log": "a9c199bb0815a7b52a3d2e9557612f346083a2ce10987206094238eea8e13936",
+    "native-source/hotspot.log": "513066c419be2cf1bc353747af7650506325919fee08c43a2f11a38d4223dd62",
+    "native-source/native.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "archive_sha256": "dfb796b6cfc8b85109cd4abea5e6464742078476486200b24108643b5e5f3c0d",
+  "authority_boundary": "Local combined-tree qualification; fresh normal hosted CI on the publication head is required before merge."
+}

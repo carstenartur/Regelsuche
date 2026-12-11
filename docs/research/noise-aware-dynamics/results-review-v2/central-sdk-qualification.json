@@ -1,0 +1,47 @@
+{
+  "schema": "regelsuche.noise-aware-dynamics.central-sdk-qualification/v1",
+  "date": "2026-12-10",
+  "sourceCommit": "2dbf344ffe60fe0273f3977ed89fa4d29749bec5",
+  "upstreamMain": "7f5020e3aac6a226ad3449cf73ed8ac265d8fe14",
+  "centralFacadeOriginalCommit": "b034b5e443f82a6956fdf213e6825c8d0902d18d",
+  "adaptedCentralFacadeCommit": "7f9a027d8cc894f717df7f43dccdb426b887f0a3",
+  "maven": {
+    "status": "BUILD SUCCESS",
+    "tests": 3,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "testClasses": [
+      {
+        "name": "DynamicsDiscoveryTest",
+        "tests": 2
+      },
+      {
+        "name": "ParticleDynamicsDiscoveryTest",
+        "tests": 1
+      }
+    ],
+    "command": "JAVA_TOOL_OPTIONS=-Xmx512m JAVA_HOME=/workspace/scratch/946b115cffd4/runtime/jdk25-qualified PATH=/workspace/scratch/946b115cffd4/runtime/jdk25-qualified/bin:$PATH /workspace/scratch/946b115cffd4/runtime/apache-maven-3.9.16/bin/mvn -B -o -Dmaven.repo.local=/workspace/scratch/946b115cffd4/runtime/m2-sdk-general-1 -P!product-reactor -pl regelsuche-discovery-sdk -am -Dtest=DynamicsDiscoveryTest,ParticleDynamicsDiscoveryTest -Dsurefire.failIfNoSpecifiedTests=false test",
+    "timeSeconds": 26.447,
+    "offline": true,
+    "strictProductionAndTests": "-Xlint:all -Werror; both DynamicsDiscovery.java and RegelsucheDiscovery.java included in dynamics-strict-main",
+    "logFile": "central-sdk-maven.txt",
+    "logSha256": "b9a325c997c2c0c02c119ac20abf95f65d0d3a462c31370fa508f86e41f21fb4",
+    "logNormalization": "Trailing whitespace removed from captured log lines.",
+    "dependencyOrPluginPinsOverridden": false
+  },
+  "delegates": [
+    "fitNoiseAwareParticles",
+    "fitWeakEquations",
+    "fitStateSpace",
+    "selectParticleRollouts"
+  ],
+  "scientificSourcesAndTestsComparedWith": "9daa6de30c0b7f9383ae47062c41d734165fda44",
+  "scientificSourceAndTestChanges": [],
+  "numericalQualification": "qualification.json and replay-comparison.json remain the separate 41-test and once-repeated 108-row evidence at the numerically identical source commit.",
+  "documentation": {
+    "strategyCodeReferences": "PASSED after merge with --write and --check",
+    "gitDiffCheck": "PASSED"
+  },
+  "noOtherFrontierFeaturesImported": true
+}
