@@ -1,0 +1,106 @@
+{
+  "schema": "regelsuche.accepted-context-reference/v1",
+  "accepted_commit": "cfce407b9eb243cc2ad2b103f47891331a675372",
+  "accepted_tree": "91089008a6d149cabdb098d9cdf101d8745625b7",
+  "accepted_ci": 48604938960,
+  "artifact": 16440381257,
+  "archive_bytes": 29438825,
+  "archive_sha256": "b6f5b2e1d55a8f8affadf76fc4d1c461817db71ffd217cf4b971f9b52fdd69d9",
+  "baseline_source": "Complete native reports from independently accepted merged main. No pending candidate supplies reference values.",
+  "pending_candidate_supplies_reference_values": false,
+  "original_index": {
+    "file": "accepted-index.json.gz",
+    "encoding": "gzip, losslessly preserving original index.json bytes",
+    "decompressed_bytes": 469518,
+    "decompressed_sha256": "32979a26f0d4250221646dbc0d28ac14a83f888de2fd1627c51ace4e9aa41328",
+    "compressed_sha256": "05480bc42eb53a820f308697a8017d6fc511d8c3f614422f35705b3cb784b7e5"
+  },
+  "extractor": {
+    "version": "0.1.10",
+    "commit": "b409bed957c31d63ce7b6ef37205890f0f0ebd9a",
+    "annotatedTagObject": "ef0956a5743197a2aa62f425591282396ad46825",
+    "sources": [
+      {
+        "path": "core/src/main/java/org/aiknowledge/core/ExtractionOptions.java",
+        "gitBlob": "5adbc86925c03d7a11e604ba91e3ec2fd657696f",
+        "sha256": "4e09d4181d5c7b0d5c06e14d13f70c15552175eee65ec39143171e0f25bed0be"
+      },
+      {
+        "path": "core/src/main/java/org/aiknowledge/core/JsonSupport.java",
+        "gitBlob": "efa421c9521d3c209544f86ef4ab1875a1352713",
+        "sha256": "f1c11d0d129ac36d1bea700fbbc3c94730261cce02bc71a145e8258f9f5928ad"
+      },
+      {
+        "path": "core/src/main/java/org/aiknowledge/core/StableIo.java",
+        "gitBlob": "7247ea8188ed67665419d1ff3263638fd474cf02",
+        "sha256": "f3a56731aff707b4b8f157aef716c5324582875873970ab970ea7914c166bde6"
+      },
+      {
+        "path": "core/src/main/java/org/aiknowledge/core/TrendAnalyzer.java",
+        "gitBlob": "7964f1ecf2ad7fe9ab18c393a39c9112b92d28dd",
+        "sha256": "17450bbe6c00bd16ee9ba45d6eb520b0e9b4403ba8c956cd71011ef0bc2179ae"
+      }
+    ],
+    "projectionDriver": "ai-knowledge/baseline-history/2026-11-24-main-f183aedd/ProjectionDriver.java",
+    "projectionDriverSha256": "cc538f449e04082e795347fac54044e44dab3ad0daafef64c914287ae958fa82",
+    "projectionParserDependencies": [
+      {
+        "name": "jackson-databind-2.23.0.jar",
+        "sha256": "abd1edd2736c764da03fe6cb7a9de70d48dd0a198aed131604c564bff62f9cc1"
+      },
+      {
+        "name": "jackson-core-2.23.0.jar",
+        "sha256": "449798beb4c4ec26de9cc25b39ca2198036883fb905ca968cbef7136d19a25d9"
+      },
+      {
+        "name": "jackson-annotations-2.23.jar",
+        "sha256": "e5b60c3088e0887b290ff9226394354589a1dad583743944b7f5538661056b4c"
+      }
+    ]
+  },
+  "unchanged_policy_sha256": {
+    "config/quality/complexity-hotspots.json": "67cfc003891fcb8765a0d9999ce68fe4d65f357d189af21d099d6e3dbb3b50d4",
+    "ai-knowledge-verification/build.gradle": "d98aab126212c0a594a46faf9b94fc01b3adcbb98c491d6b2aeb5549792b891b",
+    "gradle/ai-knowledge-verification.gradle": "dc0d8833e2fbb0cf045326b4a6924abc0717dfa21247b6a026d4ad5915176368",
+    "gradle.properties": "2d0c622ff20ce78d0432c004df2dba7af170bdb50f5ce68faffdc5bcd1f1b285",
+    "settings.gradle": "4f0aede6b6e36d32fa8fc84f301bed1d98fe0d295d2775d0d1aa32a6a34265af",
+    "ai-knowledge/capabilities.seed.yaml": "16d64630109485ca14a5c1566d64084f3b932d7edf52bf70facd4274de0b8d0b",
+    "ai-knowledge/claims.seed.yaml": "013935ebad67ff3868602be8c68b73dba723610ad5ba728113f87e114f3dc108"
+  },
+  "policy_identity_checked_against": {
+    "accepted_main": "cfce407b9eb243cc2ad2b103f47891331a675372",
+    "candidate_parent": "577c4f8b7af29e6432cdd36f355c666924abbc97"
+  },
+  "workflow_revisions": {
+    "accepted_main": {
+      "revision": "cfce407b9eb243cc2ad2b103f47891331a675372",
+      "sha256": "3f9d0611ee2de150f79d2589e07eb449bdff5613899a97549068f176a968e853"
+    },
+    "candidate_parent": {
+      "revision": "577c4f8b7af29e6432cdd36f355c666924abbc97",
+      "sha256": "bd0c3dca1e3f783ea91f3f9e1aa886a3d0603fa68e9ccd05551f83c4339fc611"
+    }
+  },
+  "report_sha256": {
+    "accepted-check.json": "83d5e61f26a43277fde45e961ebac9f160ef213d76c880fa2a4e0be2982c2a3c",
+    "accepted-complexity.json": "c359331f0298404f398679fc66311f566d23e26891c9ed379ed65705eaedab20",
+    "accepted-index.json.gz": "05480bc42eb53a820f308697a8017d6fc511d8c3f614422f35705b3cb784b7e5",
+    "accepted-trend-projected.json": "22870936e005b3ecded11b3ec8b156cad0779a76507232e504fd187920288f0a",
+    "artifact-verification.json": "565592f079a92fbb30f6e28fe29bd689a122a78053ab9a00da3139f038ff1170",
+    "candidate-1632/original-check.json": "8699a54cee52e00a68c854e5f2ca3ea8bdab3adbed881cc125458ba179c35de6",
+    "candidate-1632/original-complexity.json": "af7b0ff8aee0c8006c9af55ba6facd517b0cd6a1243265b02c33affe646f367e",
+    "candidate-1632/original-metrics-snapshot.json": "dbc146a4f961a638f0ae7d68bc259fe8c2e96980dc240df1d0bae741967b03ca",
+    "candidate-1632/original-trend.json": "c72266ce8188f6cd9d935d199ec030d9defe9c71a542a93a436e0e519fdc9ac5",
+    "candidate-1632/provenance.json": "aa99694f02fce7a5237f0856e72cf27b35d36a2e2c1556cd8493150db0e14275",
+    "candidate-1632/replayed-main-metrics-snapshot.json": "dbc146a4f961a638f0ae7d68bc259fe8c2e96980dc240df1d0bae741967b03ca",
+    "candidate-1632/replayed-main-trend.json": "04197779646cce8348b480b761594b3b7fbf658d7a41489592b98f5635324ab9",
+    "candidate-1632/replayed-metrics-snapshot.json": "dbc146a4f961a638f0ae7d68bc259fe8c2e96980dc240df1d0bae741967b03ca",
+    "candidate-1632/replayed-previous-trend.json": "c72266ce8188f6cd9d935d199ec030d9defe9c71a542a93a436e0e519fdc9ac5",
+    "ci-qualification.json": "87dad78be43b7ace98232a70d4a360c5850b04a476eb7747ea689ac67a3533e5",
+    "metrics-snapshot.json": "27d0e8153aa40de46205cd7f8e6050bd7ba049ca8c5462cfcecbde8dc744f102",
+    "previous-baseline.json": "d705463d45e8a8da84b6cc725fc2d7d66d447b78a31295646d0981b61b7029ca",
+    "projection-verification.json": "0c9abc7a77b19c91058480efe71251acb049f7dac6e47936377af7bc9e553cc3",
+    "unchanged-policies.json": "3bae2282f7ea1280f2b94af2f951e0b241bff97815c2dfc3dbb7669e1854aa85"
+  },
+  "projection_is_complete_candidate_qualification": false
+}
