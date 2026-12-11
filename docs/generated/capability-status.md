@@ -5,8 +5,8 @@
 
 - Policy: `EVIDENCE_DERIVED_FAIL_CLOSED`
 - Repository revision mode: `WORKTREE`
-- Status content hash: `sha256:936342476052d1a69a17035f143eaa8b1ec1b94baf652dd2067083b67a7a19b5`
-- Release run: `sha256:766288648707bdf77b8afe6c6b0343961360bf3cb2eda8d68ddae57361b6c277`
+- Status content hash: `sha256:bcf76445657b05998571727b375545a19fda7e125f99ef9ffcd26e96ba8d0d97`
+- Release run: `sha256:ca0eb8a7493743fd2d4da0afed825f77d180d9844dc47dfdc22b057f4c594cf7`
 - Domain-generic run: `sha256:93a377c32e23404786abf9f605bbf14417d7233b74873537443d78ae36011800`
 
 | Capability | Status | Bounded claim |

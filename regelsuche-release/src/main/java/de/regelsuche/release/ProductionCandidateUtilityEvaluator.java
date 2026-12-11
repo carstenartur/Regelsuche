@@ -12,6 +12,7 @@ import de.regelsuche.parse.ExpressionParser;
 import de.regelsuche.scoring.ExpressionScorer;
 import de.regelsuche.search.strategy.BestFirstSearchStrategy;
 import de.regelsuche.search.strategy.BestFirstSearchStrategy.GoalSearchResult;
+import de.regelsuche.search.strategy.BestFirstSearchStrategy.IdentityPolicy;
 import de.regelsuche.search.strategy.SearchProblem;
 import de.regelsuche.search.strategy.SearchProblem.SearchTarget;
 import de.regelsuche.transform.AstRewriteTransformationEngine;
@@ -27,7 +28,13 @@ public final class ProductionCandidateUtilityEvaluator {
         "regelsuche.autonomous-candidate-qualified-utility/v1";
 
     public UtilityReport evaluate(OpenTargetConjecture conjecture) {
+        return evaluate(conjecture, IdentityPolicy.EXACT_STATE_V1);
+    }
+
+    /** Explicit policy for retained historical comparisons; the public entry stays current. */
+    UtilityReport evaluate(OpenTargetConjecture conjecture, IdentityPolicy identity) {
         Objects.requireNonNull(conjecture, "conjecture");
+        Objects.requireNonNull(identity, "identity");
         DynamicPatternOperator operator = new DynamicOperatorCompiler().compile(
             conjecture.conjectureId(),
             ProductionCandidateQualificationCatalog.REVISION,
@@ -35,7 +42,7 @@ public final class ProductionCandidateUtilityEvaluator {
             conjecture.rightPattern()).operator().orElseThrow(() ->
                 new IllegalStateException("retained candidate could not be compiled"));
         List<UtilityCase> cases = ProductionCandidateQualificationCatalog.positives()
-            .stream().map(item -> evaluateCase(item, operator))
+            .stream().map(item -> evaluateCase(item, operator, identity))
             .sorted(Comparator.comparing(UtilityCase::id)).toList();
         int regressions = (int) cases.stream().filter(UtilityCase::regression).count();
         int gains = (int) cases.stream().filter(UtilityCase::materialGain).count();
@@ -63,7 +70,8 @@ public final class ProductionCandidateUtilityEvaluator {
 
     private static UtilityCase evaluateCase(
         ProductionCandidateQualificationCatalog.PositiveCase item,
-        DynamicPatternOperator operator
+        DynamicPatternOperator operator,
+        IdentityPolicy identity
     ) {
         TransformationEngine baselineEngine = new AstRewriteTransformationEngine();
         TransformationEngine candidateEngine = new HypothesisTransformationEngine(
@@ -71,9 +79,9 @@ public final class ProductionCandidateUtilityEvaluator {
         String target = ExpressionFormatter.format(
             new ExpressionParser().parseTerm(item.targetExpression()));
         GoalSearchResult baseline = search(
-            baselineEngine, item.inputExpression(), target);
+            baselineEngine, item.inputExpression(), target, identity);
         GoalSearchResult candidate = search(
-            candidateEngine, item.inputExpression(), target);
+            candidateEngine, item.inputExpression(), target, identity);
         int baselineDepth = depth(baseline);
         int candidateDepth = depth(candidate);
         long baselineStates = baseline.metrics().exploredStates();
@@ -102,7 +110,8 @@ public final class ProductionCandidateUtilityEvaluator {
     private static GoalSearchResult search(
         TransformationEngine engine,
         String input,
-        String target
+        String target,
+        IdentityPolicy identity
     ) {
         SearchProblem problem = new SearchProblem(
             input,
@@ -111,7 +120,7 @@ public final class ProductionCandidateUtilityEvaluator {
             new ExpressionCanonicalizer(),
             PinnedAutonomousProductionCampaign.searchHeuristic())
             .withTarget(SearchTarget.syntaxExact(target));
-        return new BestFirstSearchStrategy().searchWithDiagnostics(problem);
+        return new BestFirstSearchStrategy(identity).searchWithDiagnostics(problem);
     }
 
     private static int depth(GoalSearchResult result) {

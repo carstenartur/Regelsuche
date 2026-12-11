@@ -13,7 +13,11 @@ final class ScalarClassAnalysis {
     private final Map<EClassId,ScalarGuardFacts> facts = new HashMap<>();
     private final Map<EClassId,ScalarShapeFacts> shapes = new HashMap<>();
     private long evaluations;
-    ScalarClassAnalysis(EGraph graph, List<Assumption> context) { this.graph = graph; this.context = context; }
+    private final java.util.function.LongConsumer beforeWork;
+    ScalarClassAnalysis(EGraph graph, List<Assumption> context) { this(graph, context, null); }
+    ScalarClassAnalysis(EGraph graph, List<Assumption> context, java.util.function.LongConsumer beforeWork) {
+        this.graph = graph; this.context = context; this.beforeWork = beforeWork;
+    }
     ScalarGuardFacts get(EClassId id) { return facts.getOrDefault(graph.find(id), ScalarGuardFacts.UNKNOWN); }
     ScalarShapeFacts shape(EClassId id) { return shapes.getOrDefault(graph.find(id),ScalarShapeFacts.EMPTY); }
     List<NativeScalarSaturation.Analysis> snapshot() {
@@ -32,6 +36,7 @@ final class ScalarClassAnalysis {
                 var merged = get(root);
                 var shape = shape(root);
                 for (var node : graph.classOrThrow(root).nodes()) {
+                    if (beforeWork != null) beforeWork.accept(1);
                     merged = merged.merge(make(node));
                     shape = shape.merge(ScalarShapeFacts.make(node,node.children().stream().map(this::shape).toList()));
                     evaluations++;

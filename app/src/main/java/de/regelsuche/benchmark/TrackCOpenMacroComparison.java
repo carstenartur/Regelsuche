@@ -72,7 +72,7 @@ public final class TrackCOpenMacroComparison {
         var cases = macroCases(corpus);
         var starts = trainStarts(cases);
         var inventory = new OpenMacroPathInventory(mapping);
-        var adapter = new CandidateIndependentReusableMacroAdapter(mapping);
+        var adapter = CandidateIndependentReusableMacroAdapter.historicalReplay(mapping);
         var universes = new ArrayList<Inventory>();
         for (var start : starts) universes.add(inventory.generate(start));
         var campaigns = new ArrayList<Frozen>();

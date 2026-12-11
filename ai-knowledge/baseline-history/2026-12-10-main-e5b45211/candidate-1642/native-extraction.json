@@ -1,0 +1,39 @@
+{
+  "schema": "regelsuche.accepted-context-candidate-qualification/v1",
+  "candidate_pr": 1642,
+  "extracted_tree": "d4d0287e4ed752e401829df73bcd0e09a1edbc5c",
+  "source_archive": "complete clean git archive; no filtering or build outputs",
+  "native_extractor_release": "v0.1.10",
+  "native_extractor_source_commit": "b409bed957c31d63ce7b6ef37205890f0f0ebd9a",
+  "native_verify_exit": 0,
+  "repository_hotspot_gate_exit": 0,
+  "thresholds_selectors_weights_changed": false,
+  "policy_sha256": {
+    "config/quality/complexity-hotspots.json": "67cfc003891fcb8765a0d9999ce68fe4d65f357d189af21d099d6e3dbb3b50d4",
+    "ai-knowledge-verification/build.gradle": "d98aab126212c0a594a46faf9b94fc01b3adcbb98c491d6b2aeb5549792b891b",
+    "gradle/ai-knowledge-verification.gradle": "dc0d8833e2fbb0cf045326b4a6924abc0717dfa21247b6a026d4ad5915176368",
+    "gradle.properties": "2d0c622ff20ce78d0432c004df2dba7af170bdb50f5ce68faffdc5bcd1f1b285",
+    "settings.gradle": "4f0aede6b6e36d32fa8fc84f301bed1d98fe0d295d2775d0d1aa32a6a34265af",
+    "ai-knowledge/capabilities.seed.yaml": "16d64630109485ca14a5c1566d64084f3b932d7edf52bf70facd4274de0b8d0b",
+    "ai-knowledge/claims.seed.yaml": "013935ebad67ff3868602be8c68b73dba723610ad5ba728113f87e114f3dc108"
+  },
+  "report_sha256": {
+    "accepted-reference-metrics-snapshot.json": "525bb0c7f731b93d4af2f50d3fc07d01744425786bdb5b0a4a88c35b43028ef5",
+    "accepted-reference-complexity.json": "e70e8fc8dd2fa6419a48e3018c3698e20ade374fbb172b3e5dffeebc38095cf7",
+    "accepted-reference-check.json": "a4c6e3bde45e4c396ec7d082bc99d2fe425ca767c48a01c4f30c7357d49ca7f3",
+    "accepted-reference-trend.json": "770dcedd74883f4135df482c879c998cedbe71358b3cea06e0e748a19f534c07"
+  },
+  "claim_boundary": "This exact pre-evidence Git tree passed extraction. The final tree is extracted again after attaching these reports; hosted complete CI remains separately required.",
+  "preserved_remote_source_head": "b6ac1034093854e16bf20bcc5b6524831f61ac03",
+  "post_integration_tests": {
+    "autopilot": 29,
+    "public_family_transfer": 1,
+    "failures": 0,
+    "errors": 0,
+    "skips": 0,
+    "strict_compiler": [
+      "-Xlint:all",
+      "-Werror"
+    ]
+  }
+}

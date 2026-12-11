@@ -1,0 +1,320 @@
+{
+  "schema": "regelsuche.search-policy-release-qualification/v1",
+  "base_head": "eae0ce5be4e4db34a595b3947519c6fabff72ce2",
+  "java_release": 25,
+  "maven_version": "3.9.16",
+  "command": "mvn -B -o -Ppublic-lifecycle-comparisons -pl regelsuche-release -am -Dtest=de.regelsuche.release.*Test -Dsurefire.failIfNoSpecifiedTests=false test",
+  "test_totals": {
+    "tests": 186,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 6
+  },
+  "suite_count": 35,
+  "suites": [
+    {
+      "name": "de.regelsuche.release.AutonomousCandidateQualificationDiagnosticsTest",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "sha256": "4cf9e9e448cda04b71718a66338c586bb5eb2f3eba76f3e60cc387a2cbe6da85"
+    },
+    {
+      "name": "de.regelsuche.release.AutonomousCandidateQualificationRunnerTest",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "sha256": "f7a7a342ded0b07dab2d6d4fc3c944673ef53e9bffac0f77a098d2a1c2ed78f8"
+    },
+    {
+      "name": "de.regelsuche.release.AutonomousDiscoveryComparisonSvgTest",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "sha256": "bba2666012967b687ced194cddcb6bf11959fc609b332e6e7032ea8e28070327"
+    },
+    {
+      "name": "de.regelsuche.release.AutonomousDiscoveryWalkthroughTest",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "sha256": "184aaae5ad70c90846d068cc003a6d65748007c83c1671f64bf9bd8214babc59"
+    },
+    {
+      "name": "de.regelsuche.release.CandidateIndependentFiniteSequenceAdapterMainTest",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "sha256": "a7e0a90eb346e910ff5907e473112b24b0b69e6bd6b033682dfe241208b8580d"
+    },
+    {
+      "name": "de.regelsuche.release.CandidateIndependentLinearRecurrenceCorpusTest",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "sha256": "836e538dd603a40bfeebc7d967b5bb6dcbb00cc26b02118391a8abc85de55f03"
+    },
+    {
+      "name": "de.regelsuche.release.DomainDownstreamValidationSchemaTest",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "sha256": "cd60c4d8df61f3de1593cef858b593fa0c8a0f537084f9546dbef28ea56e247b"
+    },
+    {
+      "name": "de.regelsuche.release.DomainGenericQualificationRunnerTest",
+      "tests": 9,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "sha256": "6be3e9ef37282dad7018027a901cc1eef381b580a77acd90b7e2edd947082326"
+    },
+    {
+      "name": "de.regelsuche.release.DomainModelProofSchemaTest",
+      "tests": 10,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "sha256": "c3ae49669edbdcd4613d8d1da51ba2214c803a7e2eb27d4c02e9cedbdf21f670"
+    },
+    {
+      "name": "de.regelsuche.release.HiddenRuleBenchmarkReleaseEvidenceTest",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "sha256": "95f501e9aec78cca26dfd7b9c210729759fc32331ad02597b71c4e23abb1cfef"
+    },
+    {
+      "name": "de.regelsuche.release.NativePolynomialStudyArchiveTest",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "sha256": "9a5375fac1f0de9a8bbb4ab69c2f3e27823f9cbd654fb9cbc61d92483919772d"
+    },
+    {
+      "name": "de.regelsuche.release.NativeScalarWorkerTransferTest",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "sha256": "1b2567f975ca2b502aa5f2d849ea96b4e26fc2fd6fbcc48461a691d556c21298"
+    },
+    {
+      "name": "de.regelsuche.release.OwnedReleaseEvidenceFilesTest",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "sha256": "bb00de03179e49fff1cffa20295c2906ca4cac8bd8bebec445701785561b08bc"
+    },
+    {
+      "name": "de.regelsuche.release.PolynomialArchiveProvenanceTest",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "sha256": "835f9006f6305298c7e622426725d13eaf25a4a2f88b5a1aaa9bef6165a6f3f9"
+    },
+    {
+      "name": "de.regelsuche.release.PolynomialArchiveQualificationTest",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 1,
+      "sha256": "4e54a648636b9a1f2bb0a9166a4e30af7a0409deed4c0081ddfc551a76b8799f"
+    },
+    {
+      "name": "de.regelsuche.release.PolynomialComparisonArchiveTest",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "sha256": "8ee7945be84e39ee5ab84cf5b520a2bf4c4303f8bab850aff64e706be956c45f"
+    },
+    {
+      "name": "de.regelsuche.release.PolynomialParityQualificationTest",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 1,
+      "sha256": "b67cccddc5205964afcad904d23d8567c9fbad4615f660a27890d4961c3f282a"
+    },
+    {
+      "name": "de.regelsuche.release.PolynomialRuntimeClasspathTest",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "sha256": "987e8a9a00b2825103473352767ece23505496eac569ae7aa7a266dcd40e9416"
+    },
+    {
+      "name": "de.regelsuche.release.PolynomialSourceProofTest",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 1,
+      "sha256": "9804398efff95ff762a85d28ea154b206f01202b2321bb340db8585bbc976d5f"
+    },
+    {
+      "name": "de.regelsuche.release.PublicLifecycleTransportTest",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "sha256": "ac412d075e3e91059d848ca6b7a878cd666ddd4cac9606c22103fa4475d5af3e"
+    },
+    {
+      "name": "de.regelsuche.release.QualityAcceptanceCollectionTest",
+      "tests": 48,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "sha256": "d22c124fee4221756fe8144bd635c060032c0246a3c7bd7cff69de5a5ffa2ba8"
+    },
+    {
+      "name": "de.regelsuche.release.QualityAcceptancePublicationTest",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 3,
+      "sha256": "f1fdba3e795dcd511ffd4243cbc1a7c6c7195cf16467aa5385559436b08280c7"
+    },
+    {
+      "name": "de.regelsuche.release.QualityCollectionCheckoutTest",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "sha256": "611bf3978d8609b246030c57639d618ddc927d145d7b9b2bb616800e2c84cca2"
+    },
+    {
+      "name": "de.regelsuche.release.ReleaseEvidenceJsonBoundaryTest",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "sha256": "2924393c2b1886c179e6052faffba79265979e9c1b8602f320a5814c9e84995a"
+    },
+    {
+      "name": "de.regelsuche.release.ReleaseReadinessEvidenceVerifierTest",
+      "tests": 35,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "sha256": "3d85781ad6c16ec5badc13ef2db07a0d2b5cdb50a27e74db8b9a3d5da10e2587"
+    },
+    {
+      "name": "de.regelsuche.release.ReleaseReadinessJavaBindingsTest",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "sha256": "9361c4cd6b078f2203acd050a85096d1584771bd0e4bafd3995740dd76583c80"
+    },
+    {
+      "name": "de.regelsuche.release.ReleaseReadinessReproductionScriptTest",
+      "tests": 12,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "sha256": "120673148df40f3da8223b80f869a91afe782abbbe9bcfac124c6350e8966e93"
+    },
+    {
+      "name": "de.regelsuche.release.ReleaseReadinessRunnerTest",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "sha256": "9362ce2d489d404863273858951258d80ce54579f1a68e68e32a6f7e210dc30f"
+    },
+    {
+      "name": "de.regelsuche.release.SchemaPolynomialSourceProvenanceTest",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "sha256": "6fa7d5fe301690e60e4236c57d547e16107201476e72698a0efa94eeb92f5cde"
+    },
+    {
+      "name": "de.regelsuche.release.SchemaPolynomialStudyMetadataTest",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "sha256": "ebfdc561957589220ce63cda316d82b44608f5b6984ebc3f1f8cb8555ebd5478"
+    },
+    {
+      "name": "de.regelsuche.release.TrackCFiniteDifferenceComparisonTest",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "sha256": "ccb129cdcdcbd7273c836f198e9c161a7ab2c0cdc42bf08673a150bb54e6cabd"
+    },
+    {
+      "name": "de.regelsuche.release.TrackCRationalGrammarComparisonTest",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "sha256": "37f479d5df28c9843b79fe1ff5b4077e9940c5d7021a6d9c8a40a807116fb1f6"
+    },
+    {
+      "name": "de.regelsuche.release.TrackCRecurrenceComparisonTest",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "sha256": "c8e17eff8a8f66df3154d847293bc8c902a28b5c5dd6517e3eddadc5b2fc0e00"
+    },
+    {
+      "name": "de.regelsuche.release.TrackFQualificationComparisonTest",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "sha256": "f3dc926d1f00ea2a17c5f004e09ad6195184db6ce04b2d2875907f37134eeb1d"
+    },
+    {
+      "name": "de.regelsuche.release.TypedPolynomialStudyAuditTest",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "sha256": "c4c7d6503618790e4f6ff7bec707b50e5d881eb21006ef1a1664cd578a9ca876"
+    }
+  ],
+  "strict_changed_production_sources": 3,
+  "strict_changed_test_sources": 3,
+  "strict_compiler": [
+    "-Xlint:all",
+    "-Werror"
+  ],
+  "historical_gallery_files_byte_unchanged": 14,
+  "historical_track_f_expected_data_changed": false,
+  "logs": {
+    "search-identity-release-complete.log": {
+      "sha256": "4c67e547748eb88bff09a6549386f6dd9cc49e3c45ac0580056ca5502d7914c6",
+      "bytes": 73885
+    },
+    "search-identity-release-missing-local-plugin.log": {
+      "sha256": "58b814c02d9216ccdfaee508aea869d323c472747f86a7857408e03a19db3a58",
+      "bytes": 76565
+    },
+    "release-dependency-plugin-warmup.log": {
+      "sha256": "5103afe7bbf644f24d3093383e65f2476160d2619e7732c2a24352990dfb78fd",
+      "bytes": 59654
+    }
+  },
+  "local_fixture_environment_resolution": "Original offline test lacked maven-dependency-plugin 3.8.1. The declared plugin and dependencies were resolved into the existing repository; the identical complete offline command then passed. Test code, assertions, and expected files were not changed for that fixture.",
+  "hosted_container_reproduction": "Still required; local strict compilation is not execution."
+}

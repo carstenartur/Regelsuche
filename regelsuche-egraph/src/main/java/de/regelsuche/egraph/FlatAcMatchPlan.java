@@ -79,22 +79,29 @@ public final class FlatAcMatchPlan {
     }
 
     ContextResult matchRoots(EGraph graph, Collection<EClassId> roots, int limit, boolean allowRemainder) {
+        return matchRoots(graph, roots, limit, allowRemainder, null);
+    }
+
+    ContextResult matchRoots(EGraph graph, Collection<EClassId> roots, int limit, boolean allowRemainder,
+                            java.util.function.LongConsumer beforeWork) {
         if (!graph.usesArithmeticAc() || limit < 0 || limit > MAX_WORK) throw new IllegalArgumentException("invalid native AC plan scope");
-        return new Scan(graph, limit, allowRemainder).run(roots);
+        return new Scan(graph, limit, allowRemainder, beforeWork).run(roots);
     }
 
     private final class Scan {
         private final EGraph graph;
         private final int limit;
         private final boolean allowRemainder;
+        private final java.util.function.LongConsumer beforeWork;
         private int work, candidateRoots, nodesScanned, tupleAttempts, duplicateBindings;
         private boolean complete = true;
         private final LinkedHashSet<ContextMatch> matches = new LinkedHashSet<>();
 
-        private Scan(EGraph graph, int limit, boolean allowRemainder) {
+        private Scan(EGraph graph, int limit, boolean allowRemainder, java.util.function.LongConsumer beforeWork) {
             this.graph = graph;
             this.limit = limit;
             this.allowRemainder = allowRemainder;
+            this.beforeWork = beforeWork;
         }
 
         private boolean spend() {
@@ -102,6 +109,7 @@ public final class FlatAcMatchPlan {
                 complete = false;
                 return false;
             }
+            if (beforeWork != null) beforeWork.accept(1);
             work++;
             return true;
         }

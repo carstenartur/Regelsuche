@@ -80,6 +80,42 @@
             </configuration>
           </execution>
           <execution>
+            <id>app-search-identity-strict-main</id><phase>process-classes</phase><goals><goal>testCompile</goal></goals>
+            <configuration>
+              <compileSourceRoots><compileSourceRoot>${project.build.sourceDirectory}</compileSourceRoot></compileSourceRoots>
+              <outputDirectory>${project.build.directory}/strict-search-identity-classes</outputDirectory>
+              <testIncludes>
+                <testInclude>**/CandidateIndependentReusableMacroAdapter.java</testInclude>
+                <testInclude>**/CandidateIndependentMacroUtilityEvaluator.java</testInclude>
+                <testInclude>**/TrackCOpenMacroComparison.java</testInclude>
+                <testInclude>**/DiscoveryBenchmarkExecutor.java</testInclude>
+                <testInclude>**/DocsDiscoveryGalleryGenerator.java</testInclude>
+                <testInclude>**/ScenarioRule.java</testInclude>
+                <testInclude>**/ScenarioRulePack.java</testInclude>
+                <testInclude>**/ScenarioRuleStatus.java</testInclude>
+              </testIncludes>
+              <compilerArgs><arg>-Xlint:all</arg><arg>-Werror</arg></compilerArgs><failOnWarning>true</failOnWarning>
+            </configuration>
+          </execution>
+          <execution>
+            <id>app-search-identity-strict-tests</id><phase>process-test-classes</phase><goals><goal>testCompile</goal></goals>
+            <configuration>
+              <outputDirectory>${project.build.directory}/strict-search-identity-test-classes</outputDirectory>
+              <testIncludes>
+                <testInclude>**/HiddenStructureDiscoveryCorpusTest.java</testInclude>
+                <testInclude>**/ReadmeShowcaseDocumentationTest.java</testInclude>
+                <testInclude>**/ConvergentSophieGermainGalleryTest.java</testInclude>
+                <testInclude>**/ParametricSophieGermainGalleryTest.java</testInclude>
+                <testInclude>**/GeneratedDiscoveryEvidenceReproducibilityTest.java</testInclude>
+                <testInclude>**/MacroLearningPipelineReplayIntegrationTest.java</testInclude>
+                <testInclude>**/RuleCandidateMinerTest.java</testInclude>
+                <testInclude>**/MacroSearchIdentityCompatibilityTest.java</testInclude>
+                <testInclude>**/PruningDecisionsExportTest.java</testInclude>
+              </testIncludes>
+              <compilerArgs><arg>-Xlint:all</arg><arg>-Werror</arg></compilerArgs><failOnWarning>true</failOnWarning>
+            </configuration>
+          </execution>
+          <execution>
             <id>compile-source-revision-writer</id><phase>generate-resources</phase><goals><goal>compile</goal></goals>
             <configuration>
               <compileSourceRoots><compileSourceRoot>${project.basedir}/src/buildProvenance/java</compileSourceRoot></compileSourceRoots>

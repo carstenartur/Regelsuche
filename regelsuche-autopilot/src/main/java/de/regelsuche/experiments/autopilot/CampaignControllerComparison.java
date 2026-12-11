@@ -98,7 +98,7 @@ final class CampaignControllerComparison {
         }
         String stage = "GENERATION";
         try {
-            var generation = new AutonomousProductionGenerationRunner().run(
+            var generation = new AutonomousProductionGenerationRunner().runHistorical(
                 brief, PinnedAutonomousProductionCampaign.seeds(), 1);
             lane.set("generation", artifact(generation.toCanonicalJson()));
             lane.set("seedCatalog", artifact(generation.seedCatalog().toCanonicalJson()));

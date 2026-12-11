@@ -1,0 +1,136 @@
+{
+  "schema": "regelsuche.ai-knowledge-java-qualification/v1",
+  "qualified_tree": "1868869ee22d3d421f2a458acca99fe47ba2a87a",
+  "parent": "40a9487cbed42e19521e060662e07efa1ff87a92",
+  "java": 25,
+  "maven": "3.9.16",
+  "offline_maven": true,
+  "tests": {
+    "surefire-reports": {
+      "tests": 317,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 2
+    },
+    "failsafe-reports": {
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    }
+  },
+  "legacy_cases": 97,
+  "preserved_legacy_decisions": 95,
+  "intentional_rejections": [
+    "evidence.json=null",
+    "complexity.json=null"
+  ],
+  "real_cli_artifact_cases": 11,
+  "cli_argument_cases": 3,
+  "compiler": {
+    "main_sources": 36,
+    "changed_test_sources": 4,
+    "flags": [
+      "-Xlint:all",
+      "-Werror"
+    ]
+  },
+  "negative_maven_control": {
+    "explicit_profile_without_artifact_root": "FAIL",
+    "executed": 1,
+    "failures": 1,
+    "skipped": 0
+  },
+  "native": {
+    "accepted_reference": "e5b452111e1ed0d8057cc34e811ac760b6825235",
+    "estimated_context_tokens": 1148700,
+    "increase": 9290,
+    "unchanged_increase_limit": 15000,
+    "hotspots": 17,
+    "violations": 0,
+    "checks": {
+      "native": 0,
+      "hotspot": 0,
+      "historical-artifacts": 0,
+      "java-artifacts": 0
+    }
+  },
+  "limits": [
+    "Native extraction and hotspot policy remain unchanged; only the compatibility artifact verifier delegates to Java.",
+    "No local Gradle execution was performed; the task graph was reviewed statically and requires the normal CI qualification.",
+    "The explicit artifact profile replays real native output; it is not a new measurement or baseline."
+  ],
+  "source_inputs": [
+    {
+      "path": "docs/maven-migration.md",
+      "sha256": "755a0d5a16e07d7aee81bfd733eb8bf75eea75f51b85a42b803c3fbf74cd3952",
+      "git_blob": "b3b8c82c8e4d10d996120dc139ce54b85444119a"
+    },
+    {
+      "path": "gradle/ai-knowledge-verification.gradle",
+      "sha256": "5745c2bfe9d8b2a2584334dbd25c159ee032239cc45a1ec7d847a12d24809782",
+      "git_blob": "4d65edde1a1b6d0406fe923ef0ab1ee6bb37eaa6"
+    },
+    {
+      "path": "regelsuche-quality/build.gradle",
+      "sha256": "2e534b826aaa9ff8595e9d78798fa51114aa9a823bee31c7582533b68cf1b80f",
+      "git_blob": "1ca44bd6d9d151a38b914f233d7d75105e5597be"
+    },
+    {
+      "path": "regelsuche-quality/pom.xml",
+      "sha256": "1e180fc1818135f5b9bf30ecdbbb076e16adb13bd0cc6cc09d90f5490e53c854",
+      "git_blob": "016465a2a4f32030fa4772238d6989dc1b7b2af6"
+    },
+    {
+      "path": "regelsuche-quality/src/main/java/de/regelsuche/quality/knowledge/AiKnowledgeArtifacts.java",
+      "sha256": "2e4a9a45aa6188a149bc4b8d71ebaedfeffd666f459b4fe929e6bc8d5c707298",
+      "git_blob": "f21cc7de9d584b5a888de324de0ec95faf713242"
+    },
+    {
+      "path": "regelsuche-quality/src/main/java/de/regelsuche/quality/knowledge/AiKnowledgeArtifactsMain.java",
+      "sha256": "9bb133a91d340dce96055ef0d66dea9524e93acad657d6464a7100443a483e57",
+      "git_blob": "be147e76fe9390534747dc4019d9b4ca5909cc41"
+    },
+    {
+      "path": "regelsuche-quality/src/main/java/de/regelsuche/quality/knowledge/CapabilityCoverage.java",
+      "sha256": "63468d5ac1d3a9d7dd13777a728036053bb88706346917185e4535c704b6d3f7",
+      "git_blob": "36f14fe958715785d82e1c852aedd6e9977452c7"
+    },
+    {
+      "path": "regelsuche-quality/src/main/java/de/regelsuche/quality/knowledge/ContextFootprint.java",
+      "sha256": "59ba0cdd79aeec0437459d8e573a929106a027e9212d522025362c2a9074de09",
+      "git_blob": "888a884a7abf98a9e1132472ebff818ec555cff0"
+    },
+    {
+      "path": "regelsuche-quality/src/maven-test/java/de/regelsuche/quality/knowledge/AiKnowledgeArtifactsMavenEvidenceIT.java",
+      "sha256": "ffb797a7cdfdfd31437ee95f9477e0b12d79e38a10a81e5b48400bfedf17728f",
+      "git_blob": "8f0bc9eb694c41496fd4e5449838add5e1029a0a"
+    },
+    {
+      "path": "regelsuche-quality/src/test/java/de/regelsuche/quality/knowledge/AiKnowledgeArtifactsCliTest.java",
+      "sha256": "a154b79e45e5e880cdd87e0524c16e639c9c72869a65e9f16f8e7ae328a538b8",
+      "git_blob": "5230b7afec6c557b80787b1b4fd65d6f1177cadb"
+    },
+    {
+      "path": "regelsuche-quality/src/test/java/de/regelsuche/quality/knowledge/AiKnowledgeArtifactsTest.java",
+      "sha256": "21af0658a159e9cc6c6e2c41b4d22d5f59f5df2d406a799dd7660ad76546e65a",
+      "git_blob": "7114d245f14f243505edcceb15f840573fb958e3"
+    },
+    {
+      "path": "regelsuche-quality/src/test/java/de/regelsuche/quality/knowledge/KnowledgeFixture.java",
+      "sha256": "3a7f1a1a38592a04f5e6bc56efcc985304ef863d4fb9d903e2fc5971d53c0423",
+      "git_blob": "c4a32ad1767eae32ac63fdf0a22fb05345f29802"
+    },
+    {
+      "path": "regelsuche-quality/src/test/resources/ai-knowledge/legacy-verifier-cases-v1.json",
+      "sha256": "963146517d2cdbc813bdb03e89fa389b23f66b31bfe81a72ec62b9d79970130e",
+      "git_blob": "b01f41aa9ea48a006948d4c208b9f95b5ef5a6c1"
+    }
+  ],
+  "evidence_archive": {
+    "path": "qualification.zip",
+    "bytes": 95606,
+    "sha256": "1c214a7833b9ccb380c294c05f458aba803c9b590fbc5d9661e18c4d8e4c1634",
+    "entries": 44
+  }
+}

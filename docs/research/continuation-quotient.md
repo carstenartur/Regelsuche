@@ -1,9 +1,12 @@
 # Exact continuation quotient and arena transport
 
 The opt-in `QUOTIENT_DISCOVERY` profile uses the existing BestFirst executor with
-`CONTINUATION_QUOTIENT_V1`. The no-argument constructor and existing profiles keep
-their historical identity. An additional `ARENA_APPLICATION_HISTORY_V1` control
-changes value storage while keeping the application-history policy.
+`CONTINUATION_QUOTIENT_V1`. The retained comparison explicitly selects its
+historical identity controls. `ARENA_APPLICATION_HISTORY_V1` changes value
+storage while keeping that application-history policy. Since 10 December 2026,
+the no-argument constructor uses [complete state identity](exact-search-state.md)
+to preserve syntax and controller-visible path differences; it is not one of
+the historical controls below.
 
 ## Value, syntax and continuation
 
