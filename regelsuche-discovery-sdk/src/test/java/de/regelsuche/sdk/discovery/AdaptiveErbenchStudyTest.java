@@ -30,6 +30,42 @@ class AdaptiveErbenchStudyTest {
     private static final ObjectMapper JSON = new ObjectMapper();
 
     @Test
+    void configuredPublicStudyArmsFreezeInvocationWorkWithNoScoringDirectory() throws Exception {
+        Path root = Files.createTempDirectory("erbench-configured-control-");
+        Path train = root.resolve("0123456789abcdef01234567.bin");
+        try (var out = new DataOutputStream(Files.newOutputStream(train))) {
+            out.writeInt(64); out.writeInt(2);
+            for (int i = 0; i < 64; i++) {
+                double a = .5 + i / 63.0, b = .5 + ((17 * i) % 64) / 63.0;
+                out.writeDouble(a); out.writeDouble(b); out.writeDouble(.3 + a + 2 * b);
+            }
+        }
+        for (String arm : List.of("translated", "forward", "bidirectional")) {
+            var result = AdaptiveErbenchStudy.fit(arm, root.resolve(arm), train);
+            assertEquals("ok", result.get("status"));
+            var trace = JSON.readTree(Files.readString(root.resolve(arm + "/trace/0123456789abcdef01234567.json")));
+            assertTrue(trace.path("configuration").asText().startsWith("equation-providers/v1;provider="));
+            assertTrue(trace.path("stages").isArray());
+            if (!arm.equals("translated")) {
+                assertEquals(20_000_000, trace.path("optional_work").path("assigned").path("maxGenerationEvaluations").asLong());
+                assertTrue(trace.path("configuration").asText().contains(";backwardDepth=" + (arm.equals("forward") ? 0 : 3) + ";"));
+                assertTrue(trace.path("generations").isArray());
+            }
+            assertFalse(Files.exists(root.resolve("scoring")));
+            assertTrue(Files.size(root.resolve(arm + "/portfolio/0123456789abcdef01234567.tsv.gz")) > 0);
+        }
+        for (String folder : List.of("panel/train", "panel/scoring")) {
+            Files.createDirectories(root.resolve(folder));
+            Files.copy(train, root.resolve(folder + "/0123456789abcdef01234567.bin"));
+        }
+        AdaptiveErbenchStudy.fit("joint", root.resolve("joint"), train);
+        Files.write(root.resolve("bidirectional/portfolio/0123456789abcdef01234567.tsv.gz"), new byte[] {0});
+        assertEquals("ok", AdaptiveErbenchStudy.nativePredictions(root, "0123456789abcdef01234567", "joint").get("status"));
+        assertThrows(java.io.IOException.class,
+                () -> AdaptiveErbenchStudy.nativePredictions(root, "0123456789abcdef01234567", "bidirectional"));
+    }
+
+    @Test
     void nativeArchiveRetainsOverflowAndBinaryConstants() {
         var formula = ScientificFormula.input(0).exp().log().add(ScientificFormula.literal(Math.nextUp(0.1)));
         var codec = new CompiledAstReplayCodec();
