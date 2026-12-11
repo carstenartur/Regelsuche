@@ -2167,7 +2167,7 @@ Der [Replay-Vergleich](franel-binomial-powers.md#aufwand-der-zertifikatsprüfung
 - **Gemessene Auswertung.** Bei Breite 1.024 berechnet der bereits bewiesene Operator den vollständigen Zählwert mit acht Zeilen in 49,813 ms und mit neun Zeilen in 175,365 ms. Die direkte modulare Zählung mit Rekonstruktion derselben Ganzzahlen braucht 2.410,826 bzw. 3.935,344 ms. Bei neun Zeilen und Breite 32 gewinnt die direkte Rechnung. Alle Werte sind Mediane der CPU-Zeit einschließlich der jeweiligen Vorbereitung. [Versuchsaufbau und alle acht Fälle](../forschungsnotizen/verschobene-streifen/README.md)
 
 - [`IntegerPartitions.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/combinatorics/IntegerPartitions.java#L11) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/combinatorics/IntegerPartitions.java | public static BigInteger countIntoOddParts(int total) { -->
-- [`RegelsucheDiscovery.java`](../../regelsuche-discovery-sdk/src/main/java/de/regelsuche/sdk/discovery/RegelsucheDiscovery.java#L71) <!-- strategy-code: regelsuche-discovery-sdk/src/main/java/de/regelsuche/sdk/discovery/RegelsucheDiscovery.java | public static BigInteger minimumShiftedStripWidthRecurrenceOrder(int rows) { -->
+- [`RegelsucheDiscovery.java`](../../regelsuche-discovery-sdk/src/main/java/de/regelsuche/sdk/discovery/RegelsucheDiscovery.java#L77) <!-- strategy-code: regelsuche-discovery-sdk/src/main/java/de/regelsuche/sdk/discovery/RegelsucheDiscovery.java | public static BigInteger minimumShiftedStripWidthRecurrenceOrder(int rows) { -->
 
 ## Folgen und Formelfamilien mit OEIS und DLMF vergleichen
 
@@ -2299,3 +2299,35 @@ Der [Abgleich mit veröffentlichten Definitionen](tm-oeis/definition-replay/READ
 - **Folgerung.** Der [getrennt eingefrorene Partikelvergleich](integral-particle-dynamics/public-v2.md) verwendet identische neue Beobachtungen und acht Intervalle für beide breiten Bilanzformen. W8 ist in vier von sechs Paaren genauer, verliert aber einen Schwellentreffer und bleibt opt-in. Kraftmerkmalsrauschen, Quadraturfehler und Identifizierbarkeit bleiben eigene Fehlerquellen. Der ursprüngliche Simulatorversuch wird unverändert erhalten.
 
 - [`WeakPositionBalance.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/WeakPositionBalance.java#L6) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/WeakPositionBalance.java | public final class WeakPositionBalance { -->
+
+## Exakte Definitions- und Formbedingungen für wissenschaftliche Kandidaten
+
+- **Hypothese.** Vorhandene Bernstein-Belege können rationale Kandidaten auf einem ausdrücklich angegebenen Gebiet prüfen und grobe numerische Unentschiedenheit ergänzen.
+- **Umsetzungsstand.** `ScientificFormulaConstraints` bewahrt alle ursprünglichen Nennerbedingungen und prüft optionale Nichtnegativität sowie monotone Achsen. Konstruktion und unabhängige Prüfung teilen Ressourcenlimits. Die Aussagen betreffen exakte reelle rationale Semantik mit exakt interpretierten Binary64-Literalen.
+- **Befund.** Fünf neue Vertragsprüfungen und acht bestehende Bernstein-Prüfungen bestehen über Maven mit strenger Produktions- und Testkompilierung. Polstellen, abweichende Quellen/Gebiete, unbekannte Operatoren und erschöpfte Budgets bleiben sichtbar. [Vertrag und Reproduktion](competitive-discovery/constraints.md).
+- **Folgerung.** Die Prüfung ist optional und ersetzt weder die Prüfung endlicher Gleitkommavorhersagen noch unabhängige Generalisierungsdaten. Die Suchanbindung prüft die endgültig angepasste Formel.
+
+- [`ScientificFormulaConstraints.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/ScientificFormulaConstraints.java#L18) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/ScientificFormulaConstraints.java | public final class ScientificFormulaConstraints { -->
+- [`ScientificFormulaConstraintsTest.java`](../../regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/ScientificFormulaConstraintsTest.java#L13) <!-- strategy-code: regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/ScientificFormulaConstraintsTest.java | class ScientificFormulaConstraintsTest { -->
+
+## Wiederverwendbare Teilformeln aus unabhängigen Quellgesetzen
+
+- **Hypothese.** Wiederkehrende, parametrisierte Teilformeln können die Konstruktion anderer äußerer Gesetze verkürzen.
+- **Umsetzungsstand.** `ScientificFragmentArchive` extrahiert typisierte Teilbäume, verallgemeinert Initialisierungskonstanten, zählt unabhängige Quellkennungen und bindet kompatible Eingabedimensionen. Extraktion und Zuordnung sind begrenzt; das Archiv speichert keine Messzeilen.
+- **Befund.** Vier gezielte Maven-Prüfungen bestehen: gemeinsamer Teilbaum bei unterschiedlichen äußeren Gesetzen, Schutz vor mehrfach gezählter Einzelquelle, Einheitenzuordnung und Arbeits-/Vorschlagsgrenzen. [Vertrag, Quellen und Reproduktion](competitive-discovery/fragments.md). Ein numerischer Transfergewinn folgt daraus noch nicht.
+- **Folgerung.** Die gemeinsame Kandidatenanbindung muss auf neuen Familien mit leerem, irrelevantem und eingefrorenem Gedächtnis verglichen werden.
+
+- [`ScientificFragmentArchive.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/ScientificFragmentArchive.java#L15) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/ScientificFragmentArchive.java | public record ScientificFragmentArchive(List<Fragment> fragments) { -->
+- [`ScientificFragmentArchiveTest.java`](../../regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/ScientificFragmentArchiveTest.java#L10) <!-- strategy-code: regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/ScientificFragmentArchiveTest.java | class ScientificFragmentArchiveTest { -->
+
+
+### Gelernte Suchaktionen und abschließende exakte Formelauswahl (2026-12-10)
+
+- **Hypothese.** Geteilte Formelbausteine können mit aus früheren Anpassungen gelernter Aktionspriorität neue äußere Gesetze erschließen; exakte Anforderungen müssen die endgültig angepassten Koeffizienten prüfen.
+- **Umsetzung.** Vier allgemeine Bausteinaktionen durchlaufen denselben budgetierten Fitter. Ausschließlich dessen Anpassungsrückmeldung aktualisiert persistierbare, begrenzte Aktionsstatistiken. Die abschließende Zertifikatsauswahl verwendet ein gemeinsames Budget und ordnet die tatsächlich ausgeführten portablen Bäume einschließlich der exakten Binary64-Literalbits. Identische Bäume teilen eine Prüfung; Anzeigeangaben und Validierungswerte beeinflussen das Beweisbudget nicht. Die vorbereitende Bauminspektion ist ebenfalls begrenzt.
+- **Befund.** 23 Kernprüfungen und fünf Discovery/SDK-Prüfungen bestehen einschließlich verdeckter Zielwertänderung, unveränderlicher Lernzustände, kanonischem Datentransport und unabhängiger Zertifikatsprüfung. Das erste festgelegte Transferpanel bleibt mit 0/12 Treffern dokumentiert. Nach allgemeiner Verbreiterung der Bausteinreihenfolge erreicht v2 auf neuen Stichproben derselben Entwicklungsfamilien 6/12 statt 0/12 ohne beziehungsweise mit irrelevantem Archiv, bei höherem Rechenaufwand; gelernte Aktionsprioritäten erzielen keinen weiteren Treffervorteil. [Verträge, beide Protokolle und sämtliche Resultate](competitive-discovery/fragments.md).
+- **Folgerung.** Wiederverwendbares Lernen und mathematisch kontrollierte Auswahl sind über die zentrale SDK-Fassade nutzbar; die allgemeinen Wettbewerbsvorteile werden aus gemessenen Panels abgeleitet, nicht aus API-Verfügbarkeit.
+
+**Quelleneinstiege:**
+- [`ScientificFragmentSearch.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/ScientificFragmentSearch.java#L16) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/ScientificFragmentSearch.java | public final class ScientificFragmentSearch implements EquationCandidateProvider { -->
+- [`ScientificConstraintSelection.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/ScientificConstraintSelection.java#L18) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/ScientificConstraintSelection.java | public final class ScientificConstraintSelection { -->
