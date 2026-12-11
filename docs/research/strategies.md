@@ -995,6 +995,16 @@ Z3 4.13.3 gibt bei manchen reellen Ungleichungen ein arithmetisches Lemma mit ex
 - [`ProspectiveFormationArchive.java`](../../regelsuche-discovery/src/main/java/de/regelsuche/discovery/representation/ProspectiveFormationArchive.java#L27) <!-- strategy-code: regelsuche-discovery/src/main/java/de/regelsuche/discovery/representation/ProspectiveFormationArchive.java | public final class ProspectiveFormationArchive { -->
 - [`ProspectiveFormationArchiveTest.java`](../../regelsuche-discovery/src/test/java/de/regelsuche/discovery/representation/ProspectiveFormationArchiveTest.java#L27) <!-- strategy-code: regelsuche-discovery/src/test/java/de/regelsuche/discovery/representation/ProspectiveFormationArchiveTest.java | class ProspectiveFormationArchiveTest { -->
 
+## Fehlende Arbeitsmessungen einer zielungebundenen Suche ausweisen
+
+- **Hypothese.** Eine an die vorhandene Ausführung gebundene Projektion kann gemessene Kandidatenwerte und fehlende Produktionsarbeit unterscheiden, ohne die historische Suche oder ihre Belege umzudeuten.
+- **Umsetzungsstand.** Der neue Discovery-Leser bindet Run-ID, Ausführung, Eingabe, Plan und Heuristik. Er erhält den vorhandenen Aufruf-/Kandidaten-/Mathematikvektor und verwendet den allgemeinen Core-Messwerttyp für ungemessene Phasen. Die Gesamtabrechnung bleibt leer; Strategie, Budgets und v1-Persistenz bleiben unverändert.
+- **Befund.** Die Kandidatengrenze wird im bestehenden Workspace als `maxVisitedExpressions * maxCandidatesPerState` geführt. Der Generator materialisiert Rewrite-Versuche vor der Begrenzung seiner Rückgabe; aus deren Anzahl folgt deshalb keine vollständige Arbeitsmessung. Sieben neue Projektionskontrollen und 14 bestehende Workspace-/Persistenzkontrollen bestehen auf Java 25; die neue Produktions- und Testquelle wird mit `-Xlint:all -Werror` geprüft. [Vertrag und Prüfungen](target-free-work-projection.md)
+- **Folgerung.** Die Projektion dient der ehrlichen Zuordnung vorhandener Beobachtungen. Sie begründet weder Gesamtbudget-Parität noch einen Leistungs- oder Vollständigkeitsanspruch für die Forschungsfrage #750.
+
+- [`TargetFreeSearchWorkProjection.java`](../../regelsuche-discovery/src/main/java/de/regelsuche/discovery/representation/TargetFreeSearchWorkProjection.java#L18) <!-- strategy-code: regelsuche-discovery/src/main/java/de/regelsuche/discovery/representation/TargetFreeSearchWorkProjection.java | public final class TargetFreeSearchWorkProjection { -->
+- [`TargetFreeSearchWorkProjectionTest.java`](../../regelsuche-discovery/src/test/java/de/regelsuche/discovery/representation/TargetFreeSearchWorkProjectionTest.java#L30) <!-- strategy-code: regelsuche-discovery/src/test/java/de/regelsuche/discovery/representation/TargetFreeSearchWorkProjectionTest.java | class TargetFreeSearchWorkProjectionTest { -->
+
 ## Wiederholte Teilausdrücke als exakten Rechenplan ausführen
 
 - **Hypothese.** Eine aus dem Quellbaum gewählte gemeinsame Definition spart auf externen Ausdrücken ausgeführte rationale Operationen.
