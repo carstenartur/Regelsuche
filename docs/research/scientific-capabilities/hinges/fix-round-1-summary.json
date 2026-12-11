@@ -1,0 +1,209 @@
+{
+  "rows": 96,
+  "non_time_cells": 1440,
+  "replay_equal": true,
+  "families": {
+    "one_knot": {
+      "broad": {
+        "draws": 4,
+        "selected": 0,
+        "available": 0
+      },
+      "additive_knots": {
+        "draws": 4,
+        "selected": 4,
+        "available": 4
+      }
+    },
+    "two_knots": {
+      "broad": {
+        "draws": 4,
+        "selected": 0,
+        "available": 0
+      },
+      "additive_knots": {
+        "draws": 4,
+        "selected": 4,
+        "available": 4
+      }
+    },
+    "additive_two_axes": {
+      "broad": {
+        "draws": 4,
+        "selected": 0,
+        "available": 0
+      },
+      "additive_knots": {
+        "draws": 4,
+        "selected": 4,
+        "available": 4
+      }
+    },
+    "hinge_product": {
+      "broad": {
+        "draws": 4,
+        "selected": 0,
+        "available": 0
+      },
+      "additive_knots": {
+        "draws": 4,
+        "selected": 0,
+        "available": 0
+      }
+    },
+    "gaussian_pulse": {
+      "broad": {
+        "draws": 4,
+        "selected": 0,
+        "available": 0
+      },
+      "additive_knots": {
+        "draws": 4,
+        "selected": 0,
+        "available": 0
+      }
+    },
+    "wave_packet": {
+      "broad": {
+        "draws": 4,
+        "selected": 0,
+        "available": 0
+      },
+      "additive_knots": {
+        "draws": 4,
+        "selected": 0,
+        "available": 0
+      }
+    },
+    "jump": {
+      "broad": {
+        "draws": 4,
+        "selected": 0,
+        "available": 0
+      },
+      "additive_knots": {
+        "draws": 4,
+        "selected": 2,
+        "available": 2
+      }
+    },
+    "lazy_root": {
+      "broad": {
+        "draws": 4,
+        "selected": 2,
+        "available": 4
+      },
+      "additive_knots": {
+        "draws": 4,
+        "selected": 2,
+        "available": 4
+      }
+    },
+    "affine": {
+      "broad": {
+        "draws": 4,
+        "selected": 4,
+        "available": 4
+      },
+      "additive_knots": {
+        "draws": 4,
+        "selected": 4,
+        "available": 4
+      }
+    },
+    "quadratic": {
+      "broad": {
+        "draws": 4,
+        "selected": 4,
+        "available": 4
+      },
+      "additive_knots": {
+        "draws": 4,
+        "selected": 4,
+        "available": 4
+      }
+    },
+    "stationary": {
+      "broad": {
+        "draws": 4,
+        "selected": 4,
+        "available": 4
+      },
+      "additive_knots": {
+        "draws": 4,
+        "selected": 4,
+        "available": 4
+      }
+    },
+    "noise": {
+      "broad": {
+        "draws": 4,
+        "selected": 0,
+        "available": 0
+      },
+      "additive_knots": {
+        "draws": 4,
+        "selected": 0,
+        "available": 0
+      }
+    }
+  },
+  "arms": {
+    "broad": {
+      "selected": 14,
+      "available": 16,
+      "wall_seconds": 1.912524453,
+      "replay_wall_seconds": 2.020386703,
+      "common_nodes": 0,
+      "preprocessing_work": 0,
+      "qr_fits": 0,
+      "nonfinite_selected_predictions": 0
+    },
+    "additive_knots": {
+      "selected": 28,
+      "available": 30,
+      "wall_seconds": 1.844186088,
+      "replay_wall_seconds": 1.946273609,
+      "common_nodes": 19548840,
+      "preprocessing_work": 64426560,
+      "qr_fits": 2149,
+      "nonfinite_selected_predictions": 0
+    }
+  },
+  "pairs": {
+    "recovery_wins": 14,
+    "recovery_losses": 0,
+    "material_wins": 20,
+    "material_losses": 0
+  },
+  "frozen_source_commit": "d1197ac435b85f082d8a45b48ec0ffacb8148457",
+  "historical_comparison": {
+    "rows": 96,
+    "compared_cells": 1440,
+    "equal": true,
+    "differences": []
+  },
+  "complexity_replay": {
+    "rows": 96,
+    "compared_cells": 864,
+    "equal": true,
+    "differences": []
+  },
+  "sha256": {
+    "PROTOCOL.md": "6c8c0b7a379c93fbf91e5eb5e2be9f0cd403e2a82511ca713a7a7f3526282cc4",
+    "development.tsv": "52aa9dc1ee7560f4aae8e2640db90d3f548d3c871998a9a4f5db14b8acef65ce",
+    "confirmation-a.tsv": "eca530049637e8686dbb1443ed00115134cc172ccfd3df925410911581d1c314",
+    "confirmation-b.tsv": "ba2092208dce702dfde8b392f0f925420a710e3965e4cb8b667932170bf74d30",
+    "fix-round-1-confirmation.tsv": "7b4106b7a85f2cdce57f91e3d5d064ed4aebec6acff7c42377d7cf1b8f3417c6",
+    "fix-round-1-replay.tsv": "e3e10ff4cb56dce1b1aad2da33bbd431258f17f7e3b4cca13e6303c47f97370a",
+    "fix-round-1-confirmation.tsv.complexity.tsv": "cb29c885d7de0e109b123f997f7dc2fd113f1a2b4be3321d4f0165d11db286e4",
+    "fix-round-1-replay.tsv.complexity.tsv": "cb29c885d7de0e109b123f997f7dc2fd113f1a2b4be3321d4f0165d11db286e4",
+    "fix-round-1-probe.tsv": "50e72b0e6b051d694bcd3e3cf45dd3a692524233283048e05f6a35de09b13f75"
+  },
+  "source_sha256": {
+    "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/AdditiveKnotCandidates.java": "e823d7ccf2880b7e16ebd702ad2c003d6a025826fe6e0e9a07bd71de911346a2",
+    "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/ScientificFormulaFit.java": "b60fc5f189701165fea4d004c737e081a01ed275b12d6767816acd06b2966010",
+    "regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/AdditiveKnotCandidatesTest.java": "2b62c17b9c00b04727b5032b7646466ee9310fb7c725b7e93761c15c6d8e0fed",
+    "regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/AdditiveKnotStudyTest.java": "9b9600ed4e962f0a307ab6e8f5f668eedb1f48fa67b3fdcfaed51530c3f75393"
+  }
+}
