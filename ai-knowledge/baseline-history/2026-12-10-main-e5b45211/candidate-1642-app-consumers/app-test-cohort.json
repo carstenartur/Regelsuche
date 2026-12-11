@@ -1,0 +1,2850 @@
+{
+  "schema": "regelsuche.app-consumer-cohort/v1",
+  "source_tree": "24492a85dc892cf12325f25c503d1f9ee350d6b7",
+  "source_sha256_unchanged": true,
+  "scope": "All original CI App test classes plus the newly added identity class; 351 suites in a single 5:30 Maven retry and the additional package-private API class in a separate Maven invocation. This is not a single unfiltered default-lifecycle run. Hosted product/Docker/browser CI remains separate.",
+  "runs": [
+    {
+      "directory": "all-app-retry",
+      "exit": 0,
+      "suites": 351,
+      "tests": 1782
+    },
+    {
+      "directory": "remaining-top-level-api",
+      "exit": 0,
+      "suites": 1,
+      "tests": 2
+    }
+  ],
+  "original_ci_classes": 351,
+  "current_classes": 352,
+  "missing_original_classes": [],
+  "new_classes": [
+    "de.regelsuche.benchmark.MacroSearchIdentityCompatibilityTest"
+  ],
+  "counts": {
+    "tests": 1784,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 6
+  },
+  "suites": [
+    {
+      "suite": "de.regelsuche.AppTest",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 0.163
+    },
+    {
+      "suite": "de.regelsuche.analyze.MoveAnalysisServiceTest",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 0.004
+    },
+    {
+      "suite": "de.regelsuche.api.AllMathDtosCarryLatexTest",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 0.002
+    },
+    {
+      "suite": "de.regelsuche.api.AllMathDtosCarryLayoutTest",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 0.002
+    },
+    {
+      "suite": "de.regelsuche.api.PathReplayDtoTest",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 0.003
+    },
+    {
+      "suite": "de.regelsuche.api.searchgraph.ClusteringServicesTest",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 0.002
+    },
+    {
+      "suite": "de.regelsuche.api.searchgraph.SearchGraphAssemblerTest",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 0.003
+    },
+    {
+      "suite": "de.regelsuche.api.searchgraph.SearchGraphFilterTest",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 0.004
+    },
+    {
+      "suite": "de.regelsuche.api.searchgraph.SearchGraphNodeDtoTest",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 0.001
+    },
+    {
+      "suite": "de.regelsuche.api.searchgraph.SearchGraphRepositoryTest",
+      "tests": 6,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 0.012
+    },
+    {
+      "suite": "de.regelsuche.api.searchgraph.semantic.CanonicalGraphClustererTest",
+      "tests": 6,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 0.003
+    },
+    {
+      "suite": "de.regelsuche.api.searchgraph.semantic.MainPathSelectorTest",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 0.001
+    },
+    {
+      "suite": "de.regelsuche.api.searchgraph.semantic.RewriteSignalClassifierTest",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 0.0
+    },
+    {
+      "suite": "de.regelsuche.api.searchgraph.semantic.SemanticLayoutServiceTest",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 0.003
+    },
+    {
+      "suite": "de.regelsuche.api.searchgraph.semantic.SemanticSearchGraphAssemblerTest",
+      "tests": 9,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 0.013
+    },
+    {
+      "suite": "de.regelsuche.architecture.AiKnowledgeClaimsSeedTest",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 0.016
+    },
+    {
+      "suite": "de.regelsuche.architecture.ArchitectureBoundariesTest",
+      "tests": 14,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 0.041
+    },
+    {
+      "suite": "de.regelsuche.architecture.AutopilotArchitectureBoundariesTest",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 0.002
+    },
+    {
+      "suite": "de.regelsuche.architecture.ProofDockerfileBuildContextTest",
+      "tests": 6,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 0.005
+    },
+    {
+      "suite": "de.regelsuche.benchmark.CandidateIndependentMacroReplayAdapterTest",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 0.009
+    },
+    {
+      "suite": "de.regelsuche.benchmark.CandidateIndependentReusableMacroAdapterTest",
+      "tests": 8,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 0.281
+    },
+    {
+      "suite": "de.regelsuche.benchmark.CompleteSquareDiscoveryCorpusTest",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 0.027
+    },
+    {
+      "suite": "de.regelsuche.benchmark.DiscoveryOperatorCorpusTest",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 0.2
+    },
+    {
+      "suite": "de.regelsuche.benchmark.HiddenStructureDiscoveryCorpusTest",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 0.527
+    },
+    {
+      "suite": "de.regelsuche.benchmark.MacroSearchIdentityCompatibilityTest",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 0.099
+    },
+    {
+      "suite": "de.regelsuche.benchmark.ModPowAcTransferTest",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 0.014
+    },
+    {
+      "suite": "de.regelsuche.benchmark.ModPowBudgetStudyTest",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 0.033
+    },
+    {
+      "suite": "de.regelsuche.benchmark.ModPowDispatchStudyTest",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 2.212
+    },
+    {
+      "suite": "de.regelsuche.benchmark.ModPowFrozenCorpusContractTest",
+      "tests": 8,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 0.018
+    },
+    {
+      "suite": "de.regelsuche.benchmark.ModPowFrozenTransferTest",
+      "tests": 6,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 0.04
+    },
+    {
+      "suite": "de.regelsuche.benchmark.NoFalsePositiveDiscoveryTest",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 0.001
+    },
+    {
+      "suite": "de.regelsuche.benchmark.PreparedAstSearchParityTest",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 0.079
+    },
+    {
+      "suite": "de.regelsuche.benchmark.TrackCOpenMacroComparisonTest",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 0.561
+    },
+    {
+      "suite": "de.regelsuche.benchmark.TypedModPowAcTransferIntegrationTest",
+      "tests": 11,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 0.075
+    },
+    {
+      "suite": "de.regelsuche.benchmark.TypedModPowTransferIntegrationTest",
+      "tests": 16,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 0.054
+    },
+    {
+      "suite": "de.regelsuche.canonical.ExpressionCanonicalizerTest",
+      "tests": 27,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 0.024
+    },
+    {
+      "suite": "de.regelsuche.cli.ActiveExperimentCommandTest",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 0.003
+    },
+    {
+      "suite": "de.regelsuche.cli.InstalledDiscoveryRoutingTest",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 0.003
+    },
+    {
+      "suite": "de.regelsuche.cli.MatrixRepresentationCliTest",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 0.015
+    },
+    {
+      "suite": "de.regelsuche.cli.PluginCliRouterTest",
+      "tests": 10,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 0.037
+    },
+    {
+      "suite": "de.regelsuche.cli.PluginPackageCliTest",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 0.003
+    },
+    {
+      "suite": "de.regelsuche.cli.RulePackCliRouterTest",
+      "tests": 7,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 0.023
+    },
+    {
+      "suite": "de.regelsuche.cli.ScientificMonitorCommandTest",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 0.347
+    },
+    {
+      "suite": "de.regelsuche.demo.DemoDocumentationTest",
+      "tests": 7,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 0.073
+    },
+    {
+      "suite": "de.regelsuche.demo.DemoEndToEndTest",
+      "tests": 6,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 5.739
+    },
+    {
+      "suite": "de.regelsuche.demo.DemoGalleryLatexTest",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 0.002
+    },
+    {
+      "suite": "de.regelsuche.demo.DidacticDemosTest",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 0.001
+    },
+    {
+      "suite": "de.regelsuche.demo.HistoricalConstructionDemoTest",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 0.11
+    },
+    {
+      "suite": "de.regelsuche.demo.MathDomainDemosTest",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 0.002
+    },
+    {
+      "suite": "de.regelsuche.demo.MathDomainProductIntegrationTest",
+      "tests": 8,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 5.629
+    },
+    {
+      "suite": "de.regelsuche.demo.PruningDecisionsExportTest",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 1.574
+    },
+    {
+      "suite": "de.regelsuche.demo.ReadmeShowcaseDocumentationTest",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 0.003
+    },
+    {
+      "suite": "de.regelsuche.demo.UnifiedMathDomainWorkbenchTest",
+      "tests": 7,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 0.014
+    },
+    {
+      "suite": "de.regelsuche.didactic.DifficultyLevelTest",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 0.001
+    },
+    {
+      "suite": "de.regelsuche.didactic.HintGeneratorTest",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 0.001
+    },
+    {
+      "suite": "de.regelsuche.didactic.LlmHintPhraserTest",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 0.001
+    },
+    {
+      "suite": "de.regelsuche.didactic.MisconceptionDetectorTest",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 0.005
+    },
+    {
+      "suite": "de.regelsuche.didactic.StudentStepValidatorTest",
+      "tests": 8,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 0.013
+    },
+    {
+      "suite": "de.regelsuche.didactic.SymbolDiffTest",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 0.001
+    },
+    {
+      "suite": "de.regelsuche.didactic.analytics.DidacticAnalyticsServiceTest",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 0.007
+    },
+    {
+      "suite": "de.regelsuche.didactic.analytics.InMemoryDidacticEventStoreTest",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 0.0
+    },
+    {
+      "suite": "de.regelsuche.didactic.export.EducationalExporterTest",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 0.001
+    },
+    {
+      "suite": "de.regelsuche.discovery.ConvergentCompleteSquareGalleryTest",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 0.025
+    },
+    {
+      "suite": "de.regelsuche.discovery.ConvergentSophieGermainGalleryTest",
+      "tests": 6,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 0.743
+    },
+    {
+      "suite": "de.regelsuche.discovery.DiscoveryEngineFactoryTest",
+      "tests": 6,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 0.014
+    },
+    {
+      "suite": "de.regelsuche.discovery.DiscoveryIntegrationTest",
+      "tests": 10,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 0.023
+    },
+    {
+      "suite": "de.regelsuche.discovery.DiscoveryPersistenceExportTest",
+      "tests": 7,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 0.003
+    },
+    {
+      "suite": "de.regelsuche.discovery.DiscoveryTestSupportPackagingTest",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 0.002
+    },
+    {
+      "suite": "de.regelsuche.discovery.DiscoveryWorkflowConfigurationTest",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 0.0
+    },
+    {
+      "suite": "de.regelsuche.discovery.GalleryHiddenStructureWorkflowTest",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 0.217
+    },
+    {
+      "suite": "de.regelsuche.discovery.HiddenStructureMacroGeneralizationTest",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 0.1
+    },
+    {
+      "suite": "de.regelsuche.discovery.ParametricSophieGermainGalleryTest",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 0.132
+    },
+    {
+      "suite": "de.regelsuche.discovery.ScientificDiscoveryReproductionTest",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 2.304
+    },
+    {
+      "suite": "de.regelsuche.docs.AblationEvidenceTest",
+      "tests": 6,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 0.002
+    },
+    {
+      "suite": "de.regelsuche.docs.BrahmaguptaAdditivePairPrecursorIntegrationTest",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 0.014
+    },
+    {
+      "suite": "de.regelsuche.docs.BrahmaguptaFibonacciSingleLearnedRuleIntegrationTest",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 0.072
+    },
+    {
+      "suite": "de.regelsuche.docs.BrahmaguptaResidualCompositionIntegrationTest",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 0.025
+    },
+    {
+      "suite": "de.regelsuche.docs.BrahmaguptaSquareSignSymmetryIntegrationTest",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 0.039
+    },
+    {
+      "suite": "de.regelsuche.docs.BrahmaguptaSubtreePrecursorIntegrationTest",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 0.068
+    },
+    {
+      "suite": "de.regelsuche.docs.CompleteSquareFamilyDiscoveryTest",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 0.505
+    },
+    {
+      "suite": "de.regelsuche.docs.CompleteSquareScenarioDiscoveryTest",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 0.129
+    },
+    {
+      "suite": "de.regelsuche.docs.DiscoveryBenchmarkScenarioLoaderTest",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 0.009
+    },
+    {
+      "suite": "de.regelsuche.docs.DiscoveryCampaignEightRunnerTest",
+      "tests": 6,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 0.103
+    },
+    {
+      "suite": "de.regelsuche.docs.DiscoveryCampaignFiveRunnerTest",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 0.209
+    },
+    {
+      "suite": "de.regelsuche.docs.DiscoveryCampaignFourRunnerTest",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 1.212
+    },
+    {
+      "suite": "de.regelsuche.docs.DiscoveryCampaignNineRunnerTest",
+      "tests": 8,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 0.117
+    },
+    {
+      "suite": "de.regelsuche.docs.DiscoveryCampaignOneRunnerTest",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 0.49
+    },
+    {
+      "suite": "de.regelsuche.docs.DiscoveryCampaignSevenRunnerTest",
+      "tests": 10,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 0.06
+    },
+    {
+      "suite": "de.regelsuche.docs.DiscoveryCampaignSixRunnerTest",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 0.067
+    },
+    {
+      "suite": "de.regelsuche.docs.DiscoveryCampaignThreeRunnerTest",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 3.071
+    },
+    {
+      "suite": "de.regelsuche.docs.DiscoveryCampaignTwoRunnerTest",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 1.114
+    },
+    {
+      "suite": "de.regelsuche.docs.DiscoveryCandidateReportWriterTest",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 0.001
+    },
+    {
+      "suite": "de.regelsuche.docs.DiscoveryCandidateStoreTest",
+      "tests": 6,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 0.009
+    },
+    {
+      "suite": "de.regelsuche.docs.DiscoveryComponentPanelTest",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 0.24
+    },
+    {
+      "suite": "de.regelsuche.docs.DiscoveryCorpusTest",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 0.009
+    },
+    {
+      "suite": "de.regelsuche.docs.DiscoveryEvidenceSchemaV1Test",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 0.018
+    },
+    {
+      "suite": "de.regelsuche.docs.DiscoveryExplanationFactoryTest",
+      "tests": 6,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 0.002
+    },
+    {
+      "suite": "de.regelsuche.docs.DiscoveryObservatoryWriterTest",
+      "tests": 14,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 0.71
+    },
+    {
+      "suite": "de.regelsuche.docs.DiscoveryOperatorRegistryTest",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 0.004
+    },
+    {
+      "suite": "de.regelsuche.docs.DiscoveryPromotionPipelineRunnerTest",
+      "tests": 16,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 150.834
+    },
+    {
+      "suite": "de.regelsuche.docs.DiscoveryStoryTimelineWriterTest",
+      "tests": 15,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 0.727
+    },
+    {
+      "suite": "de.regelsuche.docs.DocsAssetGeneratorTest",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 0.582
+    },
+    {
+      "suite": "de.regelsuche.docs.EvidenceProvenanceTest",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 0.127
+    },
+    {
+      "suite": "de.regelsuche.docs.GalleryConsistencyTest",
+      "tests": 6,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 0.604
+    },
+    {
+      "suite": "de.regelsuche.docs.GeneralizedHypothesisValidationRunnerTest",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 2.613
+    },
+    {
+      "suite": "de.regelsuche.docs.GeneratedDiscoveryCampaignRunnerTest",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 0.044
+    },
+    {
+      "suite": "de.regelsuche.docs.GeneratedDiscoveryEvidenceReproducibilityTest",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 2.689
+    },
+    {
+      "suite": "de.regelsuche.docs.GenerationalRuleMiningCampaignTest",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 0.085
+    },
+    {
+      "suite": "de.regelsuche.docs.HiddenRuleComparisonTest",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 0.113
+    },
+    {
+      "suite": "de.regelsuche.docs.HiddenRuleDescriptorPolicyEvaluationTest",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 0.073
+    },
+    {
+      "suite": "de.regelsuche.docs.HiddenRulePilotCampaignTest",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 0.013
+    },
+    {
+      "suite": "de.regelsuche.docs.HiddenRulePilotRunnerTest",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 0.133
+    },
+    {
+      "suite": "de.regelsuche.docs.HiddenRulePolicyEvaluationTest",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 0.069
+    },
+    {
+      "suite": "de.regelsuche.docs.HistoricalAbstractionDiagnosticTest",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 8.602
+    },
+    {
+      "suite": "de.regelsuche.docs.MacroImpactReportGeneratorTest",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 0.121
+    },
+    {
+      "suite": "de.regelsuche.docs.NoExactScenarioPathRegressionTest",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 0.001
+    },
+    {
+      "suite": "de.regelsuche.docs.NoExactScenarioPathRulesTest",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 0.001
+    },
+    {
+      "suite": "de.regelsuche.docs.NoHardcodedDemoPathTest",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 0.0
+    },
+    {
+      "suite": "de.regelsuche.docs.NoMacroFallbackTest",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 0.004
+    },
+    {
+      "suite": "de.regelsuche.docs.NoveltyCheckerTest",
+      "tests": 6,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 0.003
+    },
+    {
+      "suite": "de.regelsuche.docs.OpenTargetPromotionGateTest",
+      "tests": 8,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 0.026
+    },
+    {
+      "suite": "de.regelsuche.docs.OperatorDisablementTest",
+      "tests": 12,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 0.732
+    },
+    {
+      "suite": "de.regelsuche.docs.PatternHypothesisMinerTest",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 0.011
+    },
+    {
+      "suite": "de.regelsuche.docs.PolynomialDecompositionDiscoveryIntegrationTest",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 0.019
+    },
+    {
+      "suite": "de.regelsuche.docs.PromotionDeciderTest",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 0.0
+    },
+    {
+      "suite": "de.regelsuche.docs.PromotionRegistryTest",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 0.005
+    },
+    {
+      "suite": "de.regelsuche.docs.ProofPolicyGateTest",
+      "tests": 10,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 0.005
+    },
+    {
+      "suite": "de.regelsuche.docs.PublicBenchmarkEvidenceGateTest",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 0.005
+    },
+    {
+      "suite": "de.regelsuche.docs.PublicEvidenceGateTest",
+      "tests": 6,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 0.011
+    },
+    {
+      "suite": "de.regelsuche.docs.PublicEvidenceScenarioTest",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 0.567
+    },
+    {
+      "suite": "de.regelsuche.docs.ReferenceCampaignRunnerTest",
+      "tests": 19,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 11.671
+    },
+    {
+      "suite": "de.regelsuche.docs.RulePackActivationPolicyTest",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 0.001
+    },
+    {
+      "suite": "de.regelsuche.docs.ScenarioDrivenReportTest",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 0.538
+    },
+    {
+      "suite": "de.regelsuche.docs.SearchSpaceGallerySvgWriterTest",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 0.008
+    },
+    {
+      "suite": "de.regelsuche.docs.SearchSpacePowerReportWriterTest",
+      "tests": 24,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 0.026
+    },
+    {
+      "suite": "de.regelsuche.docs.SearchTelemetryRunnerTest",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 0.398
+    },
+    {
+      "suite": "de.regelsuche.docs.SearchTraceCollectorTest",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 0.006
+    },
+    {
+      "suite": "de.regelsuche.docs.SophieGermainFamilyDiscoveryTest",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 2.221
+    },
+    {
+      "suite": "de.regelsuche.docs.SophieGermainGenerationalHoldoutIntegrationTest",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 0.118
+    },
+    {
+      "suite": "de.regelsuche.docs.SophieGermainPrecursorRediscoveryIntegrationTest",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 0.044
+    },
+    {
+      "suite": "de.regelsuche.docs.SophieGermainScenarioDiscoveryTest",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 0.818
+    },
+    {
+      "suite": "de.regelsuche.docs.SophieGermainTargetFreeRediscoveryIntegrationTest",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 0.107
+    },
+    {
+      "suite": "de.regelsuche.docs.StaticReferencePageContractTest",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 1,
+      "seconds": 0.0
+    },
+    {
+      "suite": "de.regelsuche.docs.StaticReferencePageGeneratorTest",
+      "tests": 14,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 1.371
+    },
+    {
+      "suite": "de.regelsuche.docs.TelescopingScenarioDiscoveryTest",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 0.172
+    },
+    {
+      "suite": "de.regelsuche.equation.EquationRewriteEngineTest",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 0.004
+    },
+    {
+      "suite": "de.regelsuche.equation.LinearEquationSolverTest",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 0.004
+    },
+    {
+      "suite": "de.regelsuche.evolution.FlagshipHeldOutDraftSealCommandTest",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 0.022
+    },
+    {
+      "suite": "de.regelsuche.evolution.FlagshipRewriteProgramFreezeAssemblerTest",
+      "tests": 6,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 0.239
+    },
+    {
+      "suite": "de.regelsuche.evolution.FlagshipRewriteProgramSplitManifestTest",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 0.012
+    },
+    {
+      "suite": "de.regelsuche.evolution.FlagshipRewriteProgramTrainCorpusTest",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 0.002
+    },
+    {
+      "suite": "de.regelsuche.evolution.ProofCarryingShowcaseTrainAndFreezeCommandTest",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 0.034
+    },
+    {
+      "suite": "de.regelsuche.evolution.ProofCarryingShowcaseTrainFreezeAuthorityCommandTest",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 0.03
+    },
+    {
+      "suite": "de.regelsuche.evolution.ProofCarryingShowcaseTrainPreflightCommandTest",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 0.003
+    },
+    {
+      "suite": "de.regelsuche.explain.ExplanationServiceTest",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 0.002
+    },
+    {
+      "suite": "de.regelsuche.explain.LocalizedExplanationTest",
+      "tests": 14,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 0.006
+    },
+    {
+      "suite": "de.regelsuche.explanation.TransformationExplanationTest",
+      "tests": 8,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 0.005
+    },
+    {
+      "suite": "de.regelsuche.export.AstLatexRendererTest",
+      "tests": 10,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 0.009
+    },
+    {
+      "suite": "de.regelsuche.export.DerivativeDomainProvenanceTest",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 0.011
+    },
+    {
+      "suite": "de.regelsuche.export.MathPresentationLayoutTest",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 0.003
+    },
+    {
+      "suite": "de.regelsuche.export.MathPresentationTest",
+      "tests": 14,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 0.005
+    },
+    {
+      "suite": "de.regelsuche.export.NoAdHocOperatorReplacementsTest",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 0.02
+    },
+    {
+      "suite": "de.regelsuche.export.ScoringExportProvenanceTest",
+      "tests": 14,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 0.012
+    },
+    {
+      "suite": "de.regelsuche.export.StoredExecutionReplayTest",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 0.038
+    },
+    {
+      "suite": "de.regelsuche.export.StoredPathRoundTripRegressionTest",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 0.008
+    },
+    {
+      "suite": "de.regelsuche.export.StreamingJsonExportTest",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 1.556
+    },
+    {
+      "suite": "de.regelsuche.export.layout.AstDiffTest",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 0.001
+    },
+    {
+      "suite": "de.regelsuche.export.layout.MathLayoutTest",
+      "tests": 6,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 0.003
+    },
+    {
+      "suite": "de.regelsuche.graph.GraphEdgePersistenceTest",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 0.003
+    },
+    {
+      "suite": "de.regelsuche.ide.DefaultLogicalMoveGrouperTest",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 0.002
+    },
+    {
+      "suite": "de.regelsuche.ide.LocalRewriteApplierTest",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 0.007
+    },
+    {
+      "suite": "de.regelsuche.ide.RuleInspectionServiceTest",
+      "tests": 17,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 0.058
+    },
+    {
+      "suite": "de.regelsuche.inequality.LinearInequalitySolverTest",
+      "tests": 6,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 0.005
+    },
+    {
+      "suite": "de.regelsuche.inventory.InMemoryRuleInventoryRepositoryEnableTest",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 0.001
+    },
+    {
+      "suite": "de.regelsuche.inventory.InMemoryRuleInventoryRepositoryPersistenceTest",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 0.002
+    },
+    {
+      "suite": "de.regelsuche.inventory.InventoryRuleRevalidationTest",
+      "tests": 11,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 0.035
+    },
+    {
+      "suite": "de.regelsuche.inventory.ReusableRuleLegacyMigrationTest",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 0.002
+    },
+    {
+      "suite": "de.regelsuche.inventory.RuleInventoryRepositoryTest",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 0.004
+    },
+    {
+      "suite": "de.regelsuche.inventory.RuleUtilityPersistenceTest",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 0.012
+    },
+    {
+      "suite": "de.regelsuche.jobs.SearchJobManagerTest",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 0.046
+    },
+    {
+      "suite": "de.regelsuche.learning.HypothesisPromotionPipelineTest",
+      "tests": 12,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 0.032
+    },
+    {
+      "suite": "de.regelsuche.learning.LearnedMacroRuleReuseTest",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 0.009
+    },
+    {
+      "suite": "de.regelsuche.learning.MacroLearningPipelineReplayIntegrationTest",
+      "tests": 6,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 0.788
+    },
+    {
+      "suite": "de.regelsuche.learning.MacroRuleLearningServiceTest",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 0.005
+    },
+    {
+      "suite": "de.regelsuche.learning.PlaceholderSubstitutionGeneratorTest",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 0.011
+    },
+    {
+      "suite": "de.regelsuche.literature.CandidateLiteratureAssessmentsTest",
+      "tests": 9,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 0.034
+    },
+    {
+      "suite": "de.regelsuche.literature.ExternalNoveltyReviewTest",
+      "tests": 11,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 0.234
+    },
+    {
+      "suite": "de.regelsuche.literature.LiteratureReviewRepositoryTest",
+      "tests": 6,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 0.096
+    },
+    {
+      "suite": "de.regelsuche.literature.RuleLiteratureCatalogTest",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 0.048
+    },
+    {
+      "suite": "de.regelsuche.literature.TheoremSearchClientTest",
+      "tests": 11,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 0.094
+    },
+    {
+      "suite": "de.regelsuche.math.MathematicalAlgorithmWiringTest",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 0.005
+    },
+    {
+      "suite": "de.regelsuche.mining.GoalAwareMacroMoveSelectorTest",
+      "tests": 8,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 0.003
+    },
+    {
+      "suite": "de.regelsuche.mining.MacroMoveTransformationEngineTest",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 0.003
+    },
+    {
+      "suite": "de.regelsuche.mining.MacroRuleMinerTest",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 0.001
+    },
+    {
+      "suite": "de.regelsuche.mining.PolynomialTheoryMiningIntegrationTest",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 0.024
+    },
+    {
+      "suite": "de.regelsuche.mining.ReciprocalMacroExecutionTest",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 0.033
+    },
+    {
+      "suite": "de.regelsuche.mining.ReciprocalPatternViewTest",
+      "tests": 12,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 0.021
+    },
+    {
+      "suite": "de.regelsuche.mining.RuleCandidateMinerTest",
+      "tests": 15,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 3.282
+    },
+    {
+      "suite": "de.regelsuche.moves.MoveCandidateTransformationEngineTest",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 0.022
+    },
+    {
+      "suite": "de.regelsuche.moves.MoveOrdinalTest",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 0.002
+    },
+    {
+      "suite": "de.regelsuche.moves.RewriteMoveDeriverTest",
+      "tests": 9,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 0.009
+    },
+    {
+      "suite": "de.regelsuche.moves.apply.LocalRewriteApplierTest",
+      "tests": 13,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 0.018
+    },
+    {
+      "suite": "de.regelsuche.moves.enumerate.ParameterEnumeratorTest",
+      "tests": 7,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 0.004
+    },
+    {
+      "suite": "de.regelsuche.moves.enumerate.TreeLocalMoveEnumeratorTest",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 0.007
+    },
+    {
+      "suite": "de.regelsuche.moves.hypothesis.MathematicalParameterIntelligenceTest",
+      "tests": 14,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 0.024
+    },
+    {
+      "suite": "de.regelsuche.moves.hypothesis.TermOccurrenceIndexTest",
+      "tests": 7,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 0.013
+    },
+    {
+      "suite": "de.regelsuche.moves.macro.MacroMoveEnumeratorTest",
+      "tests": 6,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 0.005
+    },
+    {
+      "suite": "de.regelsuche.moves.report.MoveTreeReportDeterminismTest",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 0.005
+    },
+    {
+      "suite": "de.regelsuche.moves.report.MoveTreeReportWriterTest",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 0.033
+    },
+    {
+      "suite": "de.regelsuche.moves.search.BoundedSearchExplorerTest",
+      "tests": 12,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 0.037
+    },
+    {
+      "suite": "de.regelsuche.moves.search.CountableMoveSearchEngineTest",
+      "tests": 10,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 0.023
+    },
+    {
+      "suite": "de.regelsuche.moves.search.RuleImpactAnalyzerTest",
+      "tests": 14,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 0.023
+    },
+    {
+      "suite": "de.regelsuche.moves.search.SearchDiagnosticsAnalyzerTest",
+      "tests": 15,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 0.04
+    },
+    {
+      "suite": "de.regelsuche.moves.search.SearchSpaceAnalyzerTest",
+      "tests": 17,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 0.016
+    },
+    {
+      "suite": "de.regelsuche.moves.search.SearchSpaceIntelligenceTest",
+      "tests": 19,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 0.087
+    },
+    {
+      "suite": "de.regelsuche.moves.search.SearchSuccessorGeneratorTest",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 0.009
+    },
+    {
+      "suite": "de.regelsuche.overhaul.Pr2OverhaulTest",
+      "tests": 13,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 12.891
+    },
+    {
+      "suite": "de.regelsuche.paths.PathComparisonServiceTest",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 0.004
+    },
+    {
+      "suite": "de.regelsuche.paths.PathSortersTest",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 0.002
+    },
+    {
+      "suite": "de.regelsuche.persistence.PersistenceContextTest",
+      "tests": 6,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 0.042
+    },
+    {
+      "suite": "de.regelsuche.plugin.InstalledDiscoveryCommandTest",
+      "tests": 10,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 3.45
+    },
+    {
+      "suite": "de.regelsuche.plugin.InstalledExtensionRuntimeTest",
+      "tests": 9,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 2.849
+    },
+    {
+      "suite": "de.regelsuche.plugin.PluginArtifactIndexEvidenceTest",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 1,
+      "seconds": 0.025
+    },
+    {
+      "suite": "de.regelsuche.plugin.PluginArtifactIndexSignatureTest",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 0.023
+    },
+    {
+      "suite": "de.regelsuche.plugin.PluginArtifactIndexTest",
+      "tests": 7,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 0.011
+    },
+    {
+      "suite": "de.regelsuche.plugin.PluginArtifactProvenanceTest",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 0.029
+    },
+    {
+      "suite": "de.regelsuche.plugin.PluginArtifactResolverTest",
+      "tests": 8,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 0.012
+    },
+    {
+      "suite": "de.regelsuche.plugin.PluginArtifactTrustEvidenceTest",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 0.007
+    },
+    {
+      "suite": "de.regelsuche.plugin.PluginArtifactTrustManifestFailureTest",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 0.004
+    },
+    {
+      "suite": "de.regelsuche.plugin.PluginArtifactTrustSizeLimitTest",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 0.001
+    },
+    {
+      "suite": "de.regelsuche.plugin.PluginArtifactTrustSymlinkTest",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 0.002
+    },
+    {
+      "suite": "de.regelsuche.plugin.PluginArtifactTrustTest",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 0.574
+    },
+    {
+      "suite": "de.regelsuche.plugin.PluginAwareDerivativeDomainTest",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 0.033
+    },
+    {
+      "suite": "de.regelsuche.plugin.PluginCacheQuotaIntegrationTest",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 0.409
+    },
+    {
+      "suite": "de.regelsuche.plugin.PluginCacheQuotaTest",
+      "tests": 7,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 0.276
+    },
+    {
+      "suite": "de.regelsuche.plugin.PluginCacheRetentionCharacterizationTest",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 0.367
+    },
+    {
+      "suite": "de.regelsuche.plugin.PluginCheckpointRecoveryReviewTest",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 0.416
+    },
+    {
+      "suite": "de.regelsuche.plugin.PluginCompatibilityCheckerTest",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 0.004
+    },
+    {
+      "suite": "de.regelsuche.plugin.PluginDirectoryWatcherTest",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 0.438
+    },
+    {
+      "suite": "de.regelsuche.plugin.PluginDistributionCanonicalJsonTest",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 0.001
+    },
+    {
+      "suite": "de.regelsuche.plugin.PluginDistributionClientTest",
+      "tests": 18,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 1.814
+    },
+    {
+      "suite": "de.regelsuche.plugin.PluginDistributionIntentUnicodeTest",
+      "tests": 20,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 0.587
+    },
+    {
+      "suite": "de.regelsuche.plugin.PluginDistributionPreparationOnlyTest",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 0.152
+    },
+    {
+      "suite": "de.regelsuche.plugin.PluginDistributionTransactionsTest",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 0.451
+    },
+    {
+      "suite": "de.regelsuche.plugin.PluginDistributionTransportTest",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 0.177
+    },
+    {
+      "suite": "de.regelsuche.plugin.PluginPackageCommandTest",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 0.125
+    },
+    {
+      "suite": "de.regelsuche.plugin.PluginReloadResultTest",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 0.001
+    },
+    {
+      "suite": "de.regelsuche.plugin.PluginRuntimeDebugTest",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 0.005
+    },
+    {
+      "suite": "de.regelsuche.plugin.PluginRuntimeReloadDiffTest",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 0.005
+    },
+    {
+      "suite": "de.regelsuche.plugin.PluginRuntimeRuleInventoryTest",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 0.039
+    },
+    {
+      "suite": "de.regelsuche.plugin.PluginRuntimeTest",
+      "tests": 21,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 0.087
+    },
+    {
+      "suite": "de.regelsuche.plugin.PluginSnapshotTest",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 0.003
+    },
+    {
+      "suite": "de.regelsuche.plugin.PluginSourceToBinaryAttestationTest",
+      "tests": 6,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 1.198
+    },
+    {
+      "suite": "de.regelsuche.plugin.PluginTestCatalogTest",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 0.626
+    },
+    {
+      "suite": "de.regelsuche.plugin.PluginTrustStoreRevisionStrictJsonTest",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 0.003
+    },
+    {
+      "suite": "de.regelsuche.plugin.PluginTrustStoreRevisionTest",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 0.056
+    },
+    {
+      "suite": "de.regelsuche.plugin.PluginTrustStoreRotationTest",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 0.006
+    },
+    {
+      "suite": "de.regelsuche.plugin.RuleConflictDetectorTest",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 0.002
+    },
+    {
+      "suite": "de.regelsuche.plugin.RuleFileLoaderTest",
+      "tests": 10,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 0.015
+    },
+    {
+      "suite": "de.regelsuche.plugin.RuleRegistryTypedSelectionTest",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 0.002
+    },
+    {
+      "suite": "de.regelsuche.plugin.TrustedPluginRuntimeReloadTest",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 0.057
+    },
+    {
+      "suite": "de.regelsuche.polynomial.ExactNestedFactorizationReserveAccountingTest",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 0.02
+    },
+    {
+      "suite": "de.regelsuche.polynomial.ExactNestedFactorizationTransformationPipelineTest",
+      "tests": 8,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 0.029
+    },
+    {
+      "suite": "de.regelsuche.polynomial.ExactPolynomialReplayIntegrationTest",
+      "tests": 6,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 0.045
+    },
+    {
+      "suite": "de.regelsuche.polynomial.ExactPolynomialTransformationSourceTest",
+      "tests": 6,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 0.042
+    },
+    {
+      "suite": "de.regelsuche.polynomial.PolynomialSearchIntegrationTest",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 0.142
+    },
+    {
+      "suite": "de.regelsuche.polynomial.PolynomialStudyAdmissionCompatibilityTest",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 0.113
+    },
+    {
+      "suite": "de.regelsuche.polynomial.VerifiedPolynomialLookupRequestTest",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 0.003
+    },
+    {
+      "suite": "de.regelsuche.polynomial.VerifiedPolynomialTransitionCacheStoreTest",
+      "tests": 11,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 0.169
+    },
+    {
+      "suite": "de.regelsuche.proof.CheckedProofBridgeRealTest",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 3,
+      "seconds": 0.0
+    },
+    {
+      "suite": "de.regelsuche.proof.CheckedProofBridgeTest",
+      "tests": 10,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 0.013
+    },
+    {
+      "suite": "de.regelsuche.proof.JsonFileProofArtifactRepositoryBundleTest",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 0.005
+    },
+    {
+      "suite": "de.regelsuche.proof.JsonFileProofArtifactRepositoryTest",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 0.005
+    },
+    {
+      "suite": "de.regelsuche.proof.JsonFileProofCacheTest",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 0.004
+    },
+    {
+      "suite": "de.regelsuche.proof.LeanProofBridgeTest",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 0.002
+    },
+    {
+      "suite": "de.regelsuche.proof.OpenTargetProofPortfolioIntegrationTest",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 0.034
+    },
+    {
+      "suite": "de.regelsuche.proof.ProofBridgeFormallyProvedTest",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 0.007
+    },
+    {
+      "suite": "de.regelsuche.proof.ProofBridgeServiceTest",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 0.003
+    },
+    {
+      "suite": "de.regelsuche.proof.ProofCacheAdmissionTest",
+      "tests": 9,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 10.703
+    },
+    {
+      "suite": "de.regelsuche.proof.ProofCacheTest",
+      "tests": 8,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 0.003
+    },
+    {
+      "suite": "de.regelsuche.proof.ProofConfigTest",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 0.002
+    },
+    {
+      "suite": "de.regelsuche.proof.ProofConfirmationTest",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 0.004
+    },
+    {
+      "suite": "de.regelsuche.proof.ProofJobCancellationAuditTest",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 0.515
+    },
+    {
+      "suite": "de.regelsuche.proof.ProofJobSchedulerLifecycleTest",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 2.534
+    },
+    {
+      "suite": "de.regelsuche.proof.ProofJobSchedulerTest",
+      "tests": 7,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 3.558
+    },
+    {
+      "suite": "de.regelsuche.proof.ProofPolicyTest",
+      "tests": 6,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 0.003
+    },
+    {
+      "suite": "de.regelsuche.proof.ProofScriptValidatorTest",
+      "tests": 10,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 0.007
+    },
+    {
+      "suite": "de.regelsuche.proof.ProofStatusDescriptionTest",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 0.001
+    },
+    {
+      "suite": "de.regelsuche.proof.ProofWorkerTest",
+      "tests": 9,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 0.009
+    },
+    {
+      "suite": "de.regelsuche.proof.ProverExecutorAndBridgeTest",
+      "tests": 6,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 0.216
+    },
+    {
+      "suite": "de.regelsuche.proof.SmtProofBridgeTest",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 0.012
+    },
+    {
+      "suite": "de.regelsuche.provenance.ProvenanceGraphAssemblerTest",
+      "tests": 7,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 0.072
+    },
+    {
+      "suite": "de.regelsuche.radar.AstRuleRadarPerformanceTest",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 0.077
+    },
+    {
+      "suite": "de.regelsuche.radar.AstRuleRadarServiceTest",
+      "tests": 10,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 0.114
+    },
+    {
+      "suite": "de.regelsuche.radar.RuleRadarHttpHandlerRequestLimitTest",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 0.014
+    },
+    {
+      "suite": "de.regelsuche.radar.RuleRadarRequestBodyTest",
+      "tests": 6,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 0.005
+    },
+    {
+      "suite": "de.regelsuche.radar.RuleRadarSearchServiceTest",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 0.064
+    },
+    {
+      "suite": "de.regelsuche.runtime.LearnedRuntimeAuthorityTest",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 0.384
+    },
+    {
+      "suite": "de.regelsuche.runtime.PreparedQuotientProductComparisonTest",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 0.072
+    },
+    {
+      "suite": "de.regelsuche.runtime.RuntimeArtifactLimitsTest",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 0.013
+    },
+    {
+      "suite": "de.regelsuche.runtime.RuntimeCodeIdentityTest",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 0.008
+    },
+    {
+      "suite": "de.regelsuche.runtime.RuntimeVisitorCodeIdentityTest",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 1.547
+    },
+    {
+      "suite": "de.regelsuche.runtime.SafeRuntimeAdapterTest",
+      "tests": 14,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 0.26
+    },
+    {
+      "suite": "de.regelsuche.runtime.SafeRuntimePluginContextTest",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 0.152
+    },
+    {
+      "suite": "de.regelsuche.search.TeachingPathScorerTest",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 0.005
+    },
+    {
+      "suite": "de.regelsuche.search.TransformationSearchServiceTest",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 0.009
+    },
+    {
+      "suite": "de.regelsuche.search.memory.GlobalMemoryServiceTest",
+      "tests": 6,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 0.005
+    },
+    {
+      "suite": "de.regelsuche.search.memory.JsonFileTranspositionTableTest",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 0.007
+    },
+    {
+      "suite": "de.regelsuche.showcase.ProofCarryingShowcaseMathematicsTest",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 0.131
+    },
+    {
+      "suite": "de.regelsuche.story.VisualWorkbenchStoryTest",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 0.016
+    },
+    {
+      "suite": "de.regelsuche.sympyqa.SymPyQaHarnessTest",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 0.032
+    },
+    {
+      "suite": "de.regelsuche.system.EquationSystemRepresentationServiceTest",
+      "tests": 8,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 0.006
+    },
+    {
+      "suite": "de.regelsuche.system.EquationSystemRrefCancelledVariableTest",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 0.004
+    },
+    {
+      "suite": "de.regelsuche.transform.AstRewriteTransformationEngineTest",
+      "tests": 9,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 0.05
+    },
+    {
+      "suite": "de.regelsuche.web.BenchmarkApiQualityMetricsTest",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 6.958
+    },
+    {
+      "suite": "de.regelsuche.web.BoundedRequestBodyTest",
+      "tests": 8,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 0.008
+    },
+    {
+      "suite": "de.regelsuche.web.CnfCountingRouteTest",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 0.02
+    },
+    {
+      "suite": "de.regelsuche.web.CytoscapeWebAssetContractTest",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 0.004
+    },
+    {
+      "suite": "de.regelsuche.web.DidacticApiTest",
+      "tests": 14,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 0.087
+    },
+    {
+      "suite": "de.regelsuche.web.DiscoveryDomainWorkbenchTest",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 0.102
+    },
+    {
+      "suite": "de.regelsuche.web.DomainExportWorkspaceHttpTest",
+      "tests": 11,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 1.314
+    },
+    {
+      "suite": "de.regelsuche.web.DomainModelProofHttpTest",
+      "tests": 9,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 1.473
+    },
+    {
+      "suite": "de.regelsuche.web.MatrixRepresentationHttpContractTest",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 0.071
+    },
+    {
+      "suite": "de.regelsuche.web.MemoryUniversalApiTest",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 0.011
+    },
+    {
+      "suite": "de.regelsuche.web.NativeSearchOperationsTest",
+      "tests": 11,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 0.273
+    },
+    {
+      "suite": "de.regelsuche.web.OpenApiBadRequestMediaContractTest",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 0.004
+    },
+    {
+      "suite": "de.regelsuche.web.OpenApiRouteRegistryTest",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 0.005
+    },
+    {
+      "suite": "de.regelsuche.web.OpenApiSearchRequestEnumContractTest",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 0.005
+    },
+    {
+      "suite": "de.regelsuche.web.OpenApiStaticReferenceTest",
+      "tests": 8,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 1.526
+    },
+    {
+      "suite": "de.regelsuche.web.PreparedQuotientSearchApiTest",
+      "tests": 6,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 0.07
+    },
+    {
+      "suite": "de.regelsuche.web.ProofJobsApiTest",
+      "tests": 9,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 1.087
+    },
+    {
+      "suite": "de.regelsuche.web.RepresentationDiscoveryRunHttpContractTest",
+      "tests": 6,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 0.122
+    },
+    {
+      "suite": "de.regelsuche.web.RepresentationStrategyHttpTest",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 0.538
+    },
+    {
+      "suite": "de.regelsuche.web.RetainedCandidateDossierHttpTest",
+      "tests": 32,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 1.075
+    },
+    {
+      "suite": "de.regelsuche.web.RetainedCandidateEvidenceTest",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 0.388
+    },
+    {
+      "suite": "de.regelsuche.web.RuleInspectApiTest",
+      "tests": 11,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 0.13
+    },
+    {
+      "suite": "de.regelsuche.web.RuleInspectUiResourceTest",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 0.002
+    },
+    {
+      "suite": "de.regelsuche.web.RuleRadarApiTest",
+      "tests": 6,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 0.11
+    },
+    {
+      "suite": "de.regelsuche.web.SafeRuntimeSurfaceContractTest",
+      "tests": 10,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 12.609
+    },
+    {
+      "suite": "de.regelsuche.web.ScopedCandidateLeanHttpTest",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 1,
+      "seconds": 0.0
+    },
+    {
+      "suite": "de.regelsuche.web.ScopedProofManifestArchiveTest",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 0.011
+    },
+    {
+      "suite": "de.regelsuche.web.SearchGoalApiTest",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 0.082
+    },
+    {
+      "suite": "de.regelsuche.web.SearchGraphEndpointsTest",
+      "tests": 8,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 0.106
+    },
+    {
+      "suite": "de.regelsuche.web.StreamingJsonRequestBodyTest",
+      "tests": 14,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 0.023
+    },
+    {
+      "suite": "de.regelsuche.web.TargetFreeSearchWorkspaceHttpTest",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 0.481
+    },
+    {
+      "suite": "de.regelsuche.web.WebUiMathPipelineTest",
+      "tests": 11,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 0.04
+    },
+    {
+      "suite": "de.regelsuche.web.WebVendorIntegrityTest",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 0.022
+    },
+    {
+      "suite": "de.regelsuche.web.WebWorkbenchAssetsTest",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 0.003
+    },
+    {
+      "suite": "de.regelsuche.web.WebWorkbenchServerRequestLimitTest",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 0.65
+    },
+    {
+      "suite": "de.regelsuche.web.WebWorkbenchServerSecurityTest",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 0.235
+    },
+    {
+      "suite": "de.regelsuche.web.WebWorkbenchServerTest",
+      "tests": 22,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 1.236
+    },
+    {
+      "suite": "de.regelsuche.web.RepresentationDiscoveryRunApiTest",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 1.308
+    }
+  ]
+}

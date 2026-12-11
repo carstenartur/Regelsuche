@@ -145,3 +145,46 @@ Ein weiterer frischer JVM-Lauf nach der API-Trennung reproduziert alle
 Vergleich und alle 14 bisherigen Galerie- und Referenzdateien behalten ihre
 ursprünglichen Bytes. Die vollständige Container-Reproduktion bleibt eine
 zusätzliche erforderliche CI-Prüfung.
+
+## Nachgelagerte App-Verbraucher
+
+Der vollständige Produktlauf auf `84ce7da8` deckte acht weitere Verbraucherklassen
+auf: fünf fehlgeschlagene Assertions und neun fehlende Replay-Ergebnisse. Eine
+lokale Java-25-/Maven-Reproduktion erhält genau diese 14 Fehler. Die Ursache ist
+jeweils explizit getrennt vom ursprünglichen Fehler der Zustandsidentität:
+
+- Die historischen Sophie-Germain-Galerie- und Macro-Replays erwarten einen
+  positiven Pfad innerhalb von 160 Zuständen. Ihre Replay-Einstiege wählen nun
+  `APPLICATION_HISTORY_V1`. Ein eigener aktueller Suchlauf mit demselben Budget
+  erreicht weiterhin keine Folge aus Vorbereitung und Quadratdifferenz-Faktorisierung.
+  Der historische positive Pfad wird mit einem separat aufgebauten Referenzmatcher
+  und exakter Polynomgleichheit erneut geprüft.
+- Der historische binomische Mining-Vergleich erwartet eine bestimmte bekannte
+  Endform. Mit unverändertem Standardbudget von 400 Zuständen entstehen unter
+  dem exakten Controller äquivalente Kandidaten mit `x*x`; die alte Form mit
+  `x^2` wird nicht gefunden. Der positive Replay-Test und eine ausdrückliche
+  aktuelle Negativkontrolle erhalten beide Befunde. Der allgemeine
+  `RuleDiscoveryService` und der syntaxbasierte Known-Rule-Klassifikator bleiben
+  unverändert.
+- Der fest registrierte Track-C-Vergleich wählt seine ursprüngliche Identität
+  ausdrücklich. Der allgemeine `CandidateIndependentReusableMacroAdapter` und
+  sein Utility-Evaluator verwenden weiterhin `EXACT_STATE_V1`. Ein separat
+  aufgebauter Referenzmatcher prüft beide Suchläufe; im rationalen Kontrollfall
+  werden aktuell 24 Zustände und 42 Kandidaten statt historisch 13 und 25 besucht,
+  ohne dass eine der Varianten das Ziel erreicht. Ein wiederverwendetes
+  Baseline-Ergebnis ist auch an seine Suchidentität gebunden. Beide Modi stoppen
+  in einer zusätzlichen Kontrolle bei unverändert fünf Zuständen.
+- `DocsDiscoveryGalleryGenerator.historicalReplay()` reproduziert die bereits
+  veröffentlichte Algebra-Galerie bytegleich. Die gewöhnliche Konstruktion und
+  `DiscoveryBenchmarkExecutor` bleiben aktuell; zwei neue Generierungen sind
+  untereinander bytegleich und unterscheiden sich von den historischen Belegen.
+  Die CLI wählt den alten Modus ausschließlich mit
+  `--historical-application-history-v1`. Der README-Vertrag folgt der bereits
+  veröffentlichten aktuellen Walkthrough-Galerie v4.
+
+Die historischen Artefakte, ihre Assertions und sämtliche Suchbudgets bleiben
+unverändert. Die geänderten App-Quellen und Tests werden zusätzlich mit
+`-Xlint:all -Werror` übersetzt. Dabei wurden die bereits vorhandenen
+package-private Typen `ScenarioRule` und `ScenarioRuleStatus` mit unveränderten
+Deklarationen in gleichnamige Quelldateien verschoben; ihre Zugriffe erzeugen
+damit keine `auxiliaryclass`-Warnungen mehr.

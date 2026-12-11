@@ -24,6 +24,7 @@ import de.regelsuche.scoring.ExpressionScorer;
 import de.regelsuche.search.SearchHeuristic;
 import de.regelsuche.search.strategy.BestFirstSearchStrategy;
 import de.regelsuche.search.strategy.BestFirstSearchStrategy.GoalStatus;
+import de.regelsuche.search.strategy.BestFirstSearchStrategy.IdentityPolicy;
 import de.regelsuche.search.strategy.SearchProblem;
 import de.regelsuche.search.strategy.SearchState;
 import de.regelsuche.transform.AstRewriteTransformationEngine;
@@ -46,6 +47,7 @@ import java.util.regex.Pattern;
 /** Paired production best-first utility evaluation for formed TRAIN macros. */
 final class CandidateIndependentMacroUtilityEvaluator {
     private final TransformationEngine primitiveEngine;
+    private final IdentityPolicy identityPolicy;
     private final ExpressionCanonicalizer canonicalizer =
         new ExpressionCanonicalizer();
     private final ExpressionScorer scorer = new ExpressionScorer();
@@ -56,9 +58,15 @@ final class CandidateIndependentMacroUtilityEvaluator {
     private final RationalFunctionNormalFormEquivalenceService rationalEquivalence =
         new RationalFunctionNormalFormEquivalenceService();
 
+    CandidateIndependentMacroUtilityEvaluator(Map<String, List<String>> operationRuleIds) {
+        this(operationRuleIds, IdentityPolicy.EXACT_STATE_V1);
+    }
+
     CandidateIndependentMacroUtilityEvaluator(
-        Map<String, List<String>> operationRuleIds
+        Map<String, List<String>> operationRuleIds,
+        IdentityPolicy identityPolicy
     ) {
+        this.identityPolicy = Objects.requireNonNull(identityPolicy, "identityPolicy");
         CandidateIndependentMacroReplayAdapter replay =
             new CandidateIndependentMacroReplayAdapter(operationRuleIds);
         Set<String> allowed = replay.operationRuleIds().values().stream()
@@ -75,7 +83,7 @@ final class CandidateIndependentMacroUtilityEvaluator {
 
     BaselineEvaluation baseline(EvaluationTask task) {
         Objects.requireNonNull(task, "task");
-        return new BaselineEvaluation(task, search(task, primitiveEngine));
+        return new BaselineEvaluation(task, search(task, primitiveEngine), identityPolicy);
     }
 
     PairedEvaluation evaluate(
@@ -103,6 +111,10 @@ final class CandidateIndependentMacroUtilityEvaluator {
         if (!baselineEvaluation.task().equals(task)) {
             throw new IllegalArgumentException(
                 "baseline evaluation is bound to a different task");
+        }
+        if (baselineEvaluation.identityPolicy() != identityPolicy) {
+            throw new IllegalArgumentException(
+                "baseline evaluation is bound to a different search identity");
         }
         if (baselineEvaluation.run().expandedStates()
                 > task.maxExpandedStates()) {
@@ -321,7 +333,7 @@ final class CandidateIndependentMacroUtilityEvaluator {
             heuristic)
             .withTarget(task.target());
         BestFirstSearchStrategy.GoalSearchResult result =
-            new BestFirstSearchStrategy().searchWithDiagnostics(problem);
+            new BestFirstSearchStrategy(identityPolicy).searchWithDiagnostics(problem);
         SearchState retained = result.reached()
             ? result.reachedState()
             : result.bestState();

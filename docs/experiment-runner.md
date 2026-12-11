@@ -85,6 +85,14 @@ und die zugehörigen Nachweise unter `docs/generated/discovery/`. Die
 [Workbench-Galerie](demo-gallery.md) wird redaktionell gepflegt. Die zugehörigen
 Bildschirmaufnahmen entstehen im [Aufnahmemodus der Browsertests](testing.md#dokumentationsaufnahmen).
 
+Die erhaltene ursprüngliche Algebra-Galerie stammt aus der historischen
+`APPLICATION_HISTORY_V1`-Suche. Ihre Reproduktion muss diesen Modus ausdrücklich
+mit `--historical-application-history-v1` oder
+`DocsDiscoveryGalleryGenerator.historicalReplay()` wählen. Die gewöhnlichen
+Generator- und Benchmark-Konstruktoren verwenden dagegen die aktuelle exakte
+Zustandsidentität. Der unveränderte historische Nachweis wird nicht als neuer
+Lauf ausgegeben; der Regressionstest prüft beide Modi getrennt.
+
 Regel für dieses Repository:
 
 - Feature-PRs, die Discovery-Generatoren, Campaign-Runner, Report-Modelle oder die README/Gallery-Ausgabe ändern, committen die dadurch geänderten Artefakte im selben PR.
@@ -95,7 +103,7 @@ Pflichtschritte vor Merge:
 
 ```bash
 ./gradlew build
-./gradlew :app:generateDiscoveryGallery
+./gradlew :app:generateDiscoveryGallery --args="--historical-application-history-v1 '$PWD'"
 git diff --exit-code -- docs/generated/discovery docs/demo-gallery.md README.md
 ```
 

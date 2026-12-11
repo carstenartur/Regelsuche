@@ -29,7 +29,7 @@ class GeneratedDiscoveryEvidenceReproducibilityTest {
     private static final Path GALLERY_PATH = GENERATED_PATH.resolve("gallery.md");
 
     @Test
-    void regeneratingDiscoveryGalleryIsDeterministicAndMatchesCheckout(
+    void regeneratingHistoricalDiscoveryGalleryIsDeterministicAndMatchesCheckout(
         @TempDir Path temporary
     ) throws IOException {
         Path repository = repositoryRoot();
@@ -37,13 +37,29 @@ class GeneratedDiscoveryEvidenceReproducibilityTest {
         Path second = temporary.resolve("second");
 
         DocsDiscoveryGalleryGenerator generator =
-            new DocsDiscoveryGalleryGenerator();
+            DocsDiscoveryGalleryGenerator.historicalReplay();
         generator.generate(first);
         generator.generate(second);
 
         assertArtifactTreesEqual(repository, first);
         assertArtifactTreesEqual(first, second);
         assertNoVolatileCommitFields(artifactFiles(first));
+    }
+
+    @Test
+    void currentGalleryIsDeterministicWithoutRelabellingHistoricalBytes(
+        @TempDir Path temporary
+    ) throws IOException {
+        Path first = temporary.resolve("current-first");
+        Path second = temporary.resolve("current-second");
+        new DocsDiscoveryGalleryGenerator().generate(first);
+        new DocsDiscoveryGalleryGenerator().generate(second);
+
+        assertArtifactTreesEqual(first, second);
+        assertNoVolatileCommitFields(artifactFiles(first));
+        Path evidence = GENERATED_PATH.resolve("complete-square/evidence.json");
+        assertTrue(Files.mismatch(repositoryRoot().resolve(evidence), first.resolve(evidence)) >= 0,
+            "The current exact-state search must not silently fall back to historical gallery bytes");
     }
 
     @Test
