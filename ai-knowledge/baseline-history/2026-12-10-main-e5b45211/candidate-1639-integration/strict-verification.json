@@ -1,0 +1,150 @@
+[
+  {
+    "module": "regelsuche-discovery",
+    "scope": "main",
+    "sources": [
+      "regelsuche-discovery/src/main/java/de/regelsuche/discovery/scientific/ConfiguredFormulaProvider.java",
+      "regelsuche-discovery/src/main/java/de/regelsuche/discovery/scientific/ExactSequenceDiscovery.java",
+      "regelsuche-discovery/src/main/java/de/regelsuche/discovery/scientific/FormulaProposalJson.java",
+      "regelsuche-discovery/src/main/java/de/regelsuche/discovery/scientific/ScientificLearningCodec.java"
+    ],
+    "sourceCount": 4,
+    "sourceSha256": {
+      "regelsuche-discovery/src/main/java/de/regelsuche/discovery/scientific/ConfiguredFormulaProvider.java": "10b96a44c4009218ee6087f98b7c94a47b916acbff7874f5e840fe7bca3ab625",
+      "regelsuche-discovery/src/main/java/de/regelsuche/discovery/scientific/ExactSequenceDiscovery.java": "fc8c229882e2c14c991edc0d49315ebaf85a82a089c5241bb7aa4ac04b39378f",
+      "regelsuche-discovery/src/main/java/de/regelsuche/discovery/scientific/FormulaProposalJson.java": "e259768a756ce6a6c8000a51fdb272d1eb9ac2f9ec725628d2b21399f135f649",
+      "regelsuche-discovery/src/main/java/de/regelsuche/discovery/scientific/ScientificLearningCodec.java": "1f57ee3f1705853d3e3868f661429ea86fc2dc52d6b83eb38053d0508960920b"
+    },
+    "exit": 0,
+    "diagnosticBytes": 0
+  },
+  {
+    "module": "regelsuche-discovery",
+    "scope": "test",
+    "sources": [
+      "regelsuche-discovery/src/test/java/de/regelsuche/discovery/scientific/ConfiguredFormulaProviderTest.java",
+      "regelsuche-discovery/src/test/java/de/regelsuche/discovery/scientific/ScientificLearningCodecTest.java"
+    ],
+    "sourceCount": 2,
+    "sourceSha256": {
+      "regelsuche-discovery/src/test/java/de/regelsuche/discovery/scientific/ConfiguredFormulaProviderTest.java": "4df5479a737bd02214ddc928de654620673cfe239cba22c732031a6a462c0c23",
+      "regelsuche-discovery/src/test/java/de/regelsuche/discovery/scientific/ScientificLearningCodecTest.java": "94239569f2440c8bf827e6f192c9c1eceab2edf0051110098c17950f6fb39cc7"
+    },
+    "exit": 0,
+    "diagnosticBytes": 0
+  },
+  {
+    "module": "regelsuche-discovery-sdk",
+    "scope": "main",
+    "sources": [
+      "regelsuche-discovery-sdk/src/main/java/de/regelsuche/sdk/discovery/ConfiguredFormulaProposals.java",
+      "regelsuche-discovery-sdk/src/main/java/de/regelsuche/sdk/discovery/ExactSequenceDiscovery.java",
+      "regelsuche-discovery-sdk/src/main/java/de/regelsuche/sdk/discovery/RegelsucheDiscovery.java"
+    ],
+    "sourceCount": 3,
+    "sourceSha256": {
+      "regelsuche-discovery-sdk/src/main/java/de/regelsuche/sdk/discovery/ConfiguredFormulaProposals.java": "4900316f1b029ba46d92a8bef86a559f0a3a59ba3d3c0cefcafcea89383e400f",
+      "regelsuche-discovery-sdk/src/main/java/de/regelsuche/sdk/discovery/ExactSequenceDiscovery.java": "8dfabe975a61bae583ccb29bf4cea35aeb76bf938f83120a36de5f56647bacb2",
+      "regelsuche-discovery-sdk/src/main/java/de/regelsuche/sdk/discovery/RegelsucheDiscovery.java": "48f894d71402798582210275845497f4dd518636ae6920b18d8ffc3055748d2a"
+    },
+    "exit": 0,
+    "diagnosticBytes": 0
+  },
+  {
+    "module": "regelsuche-discovery-sdk",
+    "scope": "test",
+    "sources": [
+      "regelsuche-discovery-sdk/src/test/java/de/regelsuche/sdk/discovery/ConfiguredFormulaProposalsTest.java",
+      "regelsuche-discovery-sdk/src/test/java/de/regelsuche/sdk/discovery/ExactSequenceDiscoveryTest.java",
+      "regelsuche-discovery-sdk/src/test/java/de/regelsuche/sdk/discovery/LogIntegralDiscoveryTest.java",
+      "regelsuche-discovery-sdk/src/test/java/de/regelsuche/sdk/discovery/ScientificLearningDiscoveryTest.java",
+      "regelsuche-discovery-sdk/src/test/java/de/regelsuche/sdk/discovery/ScientificLearningStudyTest.java"
+    ],
+    "sourceCount": 5,
+    "sourceSha256": {
+      "regelsuche-discovery-sdk/src/test/java/de/regelsuche/sdk/discovery/ConfiguredFormulaProposalsTest.java": "3ac2cf9b5bb005b2104894c59f03e258dd66601cd83c8682ed7bff3fca4ff756",
+      "regelsuche-discovery-sdk/src/test/java/de/regelsuche/sdk/discovery/ExactSequenceDiscoveryTest.java": "562b09fd7c4723b104e09ae8a3949a089013535aff1c9d7b6be260c660cfdb01",
+      "regelsuche-discovery-sdk/src/test/java/de/regelsuche/sdk/discovery/LogIntegralDiscoveryTest.java": "42159adf7666128f08d5f9d056809fb354eaf0124ba34a9cc283ef67fb951262",
+      "regelsuche-discovery-sdk/src/test/java/de/regelsuche/sdk/discovery/ScientificLearningDiscoveryTest.java": "fc530b51af0c5fb51e59ceb87091386e47dbe28d223ff569cfa59821a3ea87a0",
+      "regelsuche-discovery-sdk/src/test/java/de/regelsuche/sdk/discovery/ScientificLearningStudyTest.java": "499c68464f41ad1a71113736d64e282bff24d278ff4a2716d5c687710e03b326"
+    },
+    "exit": 0,
+    "diagnosticBytes": 0
+  },
+  {
+    "module": "regelsuche-math-algorithms",
+    "scope": "main",
+    "sources": [
+      "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/EquationCandidateBudget.java",
+      "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/EquationCandidatePipeline.java",
+      "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/EquationCandidateProvider.java",
+      "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/FormulaSearchWork.java",
+      "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/LogIntegralEquationCandidates.java",
+      "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/RationalFormulaPolynomial.java",
+      "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/ScalarIntegralDomain.java",
+      "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/ScientificAntiderivatives.java",
+      "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/ScientificConstraintSelection.java",
+      "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/ScientificEquationSearch.java",
+      "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/ScientificFormulaConstraints.java",
+      "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/ScientificFragmentArchive.java",
+      "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/ScientificFragmentSearch.java",
+      "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/ScientificSearchMemory.java",
+      "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/sequence/AlgebraicModularSeries.java",
+      "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/sequence/JointPolynomialSequenceRelations.java",
+      "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/sequence/PolynomialSequenceRelations.java"
+    ],
+    "sourceCount": 17,
+    "sourceSha256": {
+      "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/EquationCandidateBudget.java": "575e306d7623d32083cf8f3def45183aa316d67e359a6d8bab0f210a29fdf96c",
+      "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/EquationCandidatePipeline.java": "16075798fe4f0bfc9f83096c2748abae2bbb111d68c4e73bd09be1cdfab9bc23",
+      "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/EquationCandidateProvider.java": "cb61b104b4fdcc34f6d6d18c087a70f7d2a67f6585ff38cc893dcea8aaef79ba",
+      "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/FormulaSearchWork.java": "39e369aa23cd0499c3349a5fd692a4bd2315acefcf4dce6a81c1dd7cc1d38eb8",
+      "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/LogIntegralEquationCandidates.java": "e253a72d9ddbd050447dc6533da4e395b072884df72dbef6e30af80608a23298",
+      "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/RationalFormulaPolynomial.java": "83c89f73df15c3125d3b4dd9aa4d3cafd77273b890205ad67698b7d44ee1434a",
+      "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/ScalarIntegralDomain.java": "2236047f884f2d16f015f8814c6a099bbadb111c12694fbb0f2ec323437602d2",
+      "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/ScientificAntiderivatives.java": "66be1ef76c97ab3dad158066dd2421754555114f564f09170af5957e6c1a63bb",
+      "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/ScientificConstraintSelection.java": "9ff49155d11abd0f4629a59c0504627b787da9140142dd00d8f713c189922a5a",
+      "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/ScientificEquationSearch.java": "defa66275fec57f8c32840d82e49bcebd67f67d11dfdcd040ff077e3ccc953e5",
+      "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/ScientificFormulaConstraints.java": "0e2fa2e48a6f88d21fc911a359c64be1f03011dbbe5039fa622ea51b767427cf",
+      "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/ScientificFragmentArchive.java": "6bea39a2506a456786a32bd0208912dc62d532341573dd0de1d8ef8ebc1bd046",
+      "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/ScientificFragmentSearch.java": "2b27e96563f44ba37c2122013fbce5de9e2afdb5c9d1e091c579e81ef314cd40",
+      "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/ScientificSearchMemory.java": "8811123e5a314e620b8013ec578d67b6734c6178aedd7ccaa9ef1a63d39712d8",
+      "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/sequence/AlgebraicModularSeries.java": "6442b146a2b1d50c055be6b072ae6d5f76f8cbb4b3ceef39c3370f5914780a74",
+      "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/sequence/JointPolynomialSequenceRelations.java": "79de261f25786a8070c443c8679b05c32871b4a7c9cf7f79f1a3f29e447b9de1",
+      "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/sequence/PolynomialSequenceRelations.java": "63c3dbfe694bc94f138c2ca9a675e1010eefd71ad46bbbaabb01565d8448bc69"
+    },
+    "exit": 0,
+    "diagnosticBytes": 0
+  },
+  {
+    "module": "regelsuche-math-algorithms",
+    "scope": "test",
+    "sources": [
+      "regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/EquationCandidateSeriesContractTest.java",
+      "regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/FairProviderBudgetTest.java",
+      "regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/LogIntegralEquationCandidatesTest.java",
+      "regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/ScientificAntiderivativesTest.java",
+      "regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/ScientificConstraintSelectionTest.java",
+      "regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/ScientificFormulaConstraintsTest.java",
+      "regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/ScientificFragmentArchiveTest.java",
+      "regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/ScientificFragmentSearchTest.java",
+      "regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/sequence/AlgebraicModularSeriesTest.java",
+      "regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/sequence/JointPolynomialSequenceRelationsTest.java"
+    ],
+    "sourceCount": 10,
+    "sourceSha256": {
+      "regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/EquationCandidateSeriesContractTest.java": "cdedea84bbb95e0b92e99e5e316d75cbb60441b6f494f0c851085b1b5618ca3f",
+      "regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/FairProviderBudgetTest.java": "79544bc9d0f366172fe8c54755f181a0122629fa4700242f4d4b65757fbdef0b",
+      "regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/LogIntegralEquationCandidatesTest.java": "68f4d896bf43d3d060789fd76a87db9287cb90ad821548e5b2a85959e3af7fe9",
+      "regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/ScientificAntiderivativesTest.java": "f570c41a9ad2cd0b47f061e63bf31e1ac1ce25675086913cc453e55a1f5b0889",
+      "regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/ScientificConstraintSelectionTest.java": "34b1062606a4a366cc140f57b9b3a62753c519ee22c5ce99fb789e684a970e96",
+      "regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/ScientificFormulaConstraintsTest.java": "634bb3bd7ed7b94a1f21d8c0dd79fa227795b0e5bf4aab21f02cad190084dceb",
+      "regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/ScientificFragmentArchiveTest.java": "028b88cab2fcecf60406cbace990ad511bef5b31fc657631d8f60daf30dcdc75",
+      "regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/ScientificFragmentSearchTest.java": "a6f0157db2692571b27e11aeac439a2fadd43b31330c73d77f382f82e5b9ade7",
+      "regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/sequence/AlgebraicModularSeriesTest.java": "c9ff48d2f10a2da6d323f60b5804545225befe727694c681ded1ef32ebcd8928",
+      "regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/sequence/JointPolynomialSequenceRelationsTest.java": "6c6b76d3303e086f421286f1322b5fbf02dee3b6cb453d339c30a1c48065db40"
+    },
+    "exit": 0,
+    "diagnosticBytes": 0
+  }
+]
