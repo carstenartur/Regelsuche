@@ -39,7 +39,9 @@ Dieser Strukturbeleg zeigt weder, dass ein Generator die Formel vorschlägt, noc
 dass der gemeinsame Fitter ihre Konstanten zuverlässig findet oder die
 konservative Intervallprüfung sie zertifiziert. Der Known-Structure-Fit bleibt
 `NOT_RUN`, beide Entdeckungszählungen bleiben unverändert. Ein abgegrenzter
-[Folgeversuch](../NEXT-EXPERIMENTS.md#e05) trennt diese Fragen ausdrücklich.
+Folgeversuch (E05) sollte diese Fragen ausdrücklich trennen: zuerst die
+Darstellbarkeit und Auswertung der Sprungformel prüfen, dann separat die
+Kandidatenbildung, die Anpassung freier Konstanten und die Intervallzertifizierung.
 
 Die neue sign-Operation bietet für denselben Sprung mit `s = sign(t-k)` und
 `h = 1 + (s-abs(s))/2` eine direktere algebraische Auswahl: h ist rechts und am
