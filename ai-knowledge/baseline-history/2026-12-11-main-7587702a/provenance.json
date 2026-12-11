@@ -1,0 +1,128 @@
+{
+  "schema": "accepted-main-native-reproduction-reference/v1",
+  "accepted_commit": "7587702abe7fa8e01d00ec693194eb24a299da57",
+  "accepted_tree": "3d4ec6a9d21fa799b1535f8c1647db58c87b8c1c",
+  "accepted_ordered_parents": [
+    "32cd64d006396f90ec54988a9ac6fddcafde3fbc",
+    "e6a6a868662e88612c95e20c5f5e3ad167f45235"
+  ],
+  "accepted_at_utc": "2026-12-11T06:57:25Z",
+  "baseline_change_parent": "7587702abe7fa8e01d00ec693194eb24a299da57",
+  "original_ci_run": 48721985688,
+  "original_ci_url": "https://github.com/carstenartur/Regelsuche/actions/runs/48721985688",
+  "original_ci_event": "pull_request",
+  "original_ci_conclusion": "success",
+  "original_ci_attempt": 1,
+  "original_ci_head": "e6a6a868662e88612c95e20c5f5e3ad167f45235",
+  "original_ci_test_merge": "ba08527d5a314f43569d9c71a529a3bd6e5bef7d",
+  "original_test_merge_ordered_parents": [
+    "b0a98fea417a5e3e7d73899ae745179faea1abea",
+    "e6a6a868662e88612c95e20c5f5e3ad167f45235"
+  ],
+  "ordered_parents_equal": false,
+  "source_tree_equal": true,
+  "all_fourteen_authorities_and_aggregate_passed": true,
+  "original_ci_publication": "skipped for pull_request event",
+  "original_ci_artifact_downloaded": false,
+  "original_ci_archive_sha256_independently_verified": false,
+  "measurement_origin": "Fresh complete native reproduction of actual accepted main after regular merge, using its own unchanged committed da6 reference",
+  "source_blob_count": 9075,
+  "source_blob_matches": 9073,
+  "declared_checkout_line_ending_transforms": [
+    {
+      "archive_blob": "5e7e88a8e4e4054d7142f487e5acd6dffbdb183f",
+      "archive_bytes": 141,
+      "archive_sha256": "8e9b1bb3d02801919ff1d1fbcdb8c881812a48211d069148556b8478e8cc494b",
+      "conversion": "git-archive CRLF checkout conversion; complete binary comparison verified",
+      "git_blob": "406add899ac8f51217e2021d7d87762b98159fba",
+      "git_blob_bytes": 137,
+      "git_blob_sha256": "8770dd2dbd3f979fcb2afe032c17b77d626a4c74c66ff2406635c98f937fe87f",
+      "mode": "100644",
+      "path": "app/src/main/scripts/regelsuche.bat"
+    },
+    {
+      "archive_blob": "03754c4c3d9206f5c9ef69e41990dfe26a05251e",
+      "archive_bytes": 4888,
+      "archive_sha256": "f17917f8dbe61182b149273ee78090fec1197442c3f38276af907bfa5190db16",
+      "conversion": "git-archive CRLF checkout conversion; complete binary comparison verified",
+      "git_blob": "3185a43f78fabec15ca99b0ca6bf1e666218d5ca",
+      "git_blob_bytes": 4776,
+      "git_blob_sha256": "31ec098bd961c460b62875950c3eff5c8213bcb0bbde38d769b88512877fd21f",
+      "mode": "100644",
+      "path": "gradlew.bat"
+    }
+  ],
+  "unexplained_source_mismatches": 0,
+  "reference_before_refresh_sha256": "807f22b645e5cd80c3c70fbfd9dfdd837aca0c43284014f7dea0a5a69f792bc5",
+  "new_reference_snapshot_sha256": "9a9105678ddc8297db1d40f6e47e5eeb2af3eccf213d84d2ccabbf7d72baad83",
+  "new_reference_metrics": {
+    "schemaVersion": 1,
+    "estimatedContextTokens": 1162855.0,
+    "conceptRadius": 153.0,
+    "dependencyRadius": 401.0,
+    "knowledgeDensity": 332.52941176470586,
+    "contextLocality": 0.0,
+    "compressionRatio": 0.010319429335557743,
+    "aiCognitiveComplexity": 1363.355,
+    "aiCognitiveDebt": 1296.784411764706,
+    "aiContextDebt": 13.01,
+    "contextDebtModelVersion": "context-footprint-v3"
+  },
+  "accepted_source_original_reference_increase": 8775.0,
+  "unchanged_allowance": 15000,
+  "native_gate_results": [
+    {
+      "name": "native",
+      "exit": 0,
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "hotspot",
+      "exit": 0,
+      "log_sha256": "513066c419be2cf1bc353747af7650506325919fee08c43a2f11a38d4223dd62"
+    },
+    {
+      "name": "historical-artifacts",
+      "exit": 0,
+      "log_sha256": "de4a6a61117cdb7bf187929389aeb39c9290174e079b38ce0c1ae690441ad05f"
+    },
+    {
+      "name": "historical-negative-controls",
+      "exit": 0,
+      "log_sha256": "8511476ade8de90f5517cc722fe4e78a712af4c32884f34c51335fc83e873772"
+    }
+  ],
+  "verified_extractor_source_files": 37,
+  "verified_dependency_artifacts": 19,
+  "unchanged_policy_sha256": {
+    "config/quality/complexity-hotspots.json": "67cfc003891fcb8765a0d9999ce68fe4d65f357d189af21d099d6e3dbb3b50d4",
+    "ai-knowledge-verification/build.gradle": "d98aab126212c0a594a46faf9b94fc01b3adcbb98c491d6b2aeb5549792b891b",
+    "gradle/ai-knowledge-verification.gradle": "dc0d8833e2fbb0cf045326b4a6924abc0717dfa21247b6a026d4ad5915176368",
+    "gradle.properties": "2d0c622ff20ce78d0432c004df2dba7af170bdb50f5ce68faffdc5bcd1f1b285",
+    "settings.gradle": "4f0aede6b6e36d32fa8fc84f301bed1d98fe0d295d2775d0d1aa32a6a34265af",
+    "ai-knowledge/capabilities.seed.yaml": "16d64630109485ca14a5c1566d64084f3b932d7edf52bf70facd4274de0b8d0b",
+    "ai-knowledge/claims.seed.yaml": "013935ebad67ff3868602be8c68b73dba723610ad5ba728113f87e114f3dc108"
+  },
+  "native_reproduction_archive": {
+    "path": "native-reproduction.tar.gz",
+    "bytes": 3312574,
+    "sha256": "22fd8a7948845ee9713547f90b8d846706409c715e75f0eaee3ee8baab1dd106",
+    "file_count": 54
+  },
+  "source_manifest_sha256": "348cf342fc7e724f733aa02bd833fc5d4b8281f7249e044b28f228195e513ec7",
+  "tool_manifest_sha256": "0c68a55cf37d7114f55c05f0406b5cc88b97a91995587fbfc927ed08ff0b018d",
+  "report_sha256": {
+    "metrics-snapshot.json": "9a9105678ddc8297db1d40f6e47e5eeb2af3eccf213d84d2ccabbf7d72baad83",
+    "check.json": "b79c93157c32b363927a40a9c119aee133104d184b213ddc82f7e03288ccf6e7",
+    "complexity.json": "c519684a26fe68dab2691cba7207306fb3513bf786b876f6b6dd8b6317b30c1d",
+    "trend.json": "06a0c968d0e545dc89eaa143b65c31bb26ab309e6671b95c1fee7a4ee87bbaad"
+  },
+  "preserved_dea_reference_commit": "14b2f2c9011c159c2e75f230dde922202adb53c6",
+  "preserved_dea_reference_status": "Reviewed local checkpoint only; no branch promotion and not active on main",
+  "preserved_dea_history_manifest": "retained-dea-history.json",
+  "original_combined_rejection_provenance": "../2026-12-11-main-dea471a0/rejected-combined-provenance.json",
+  "original_histories_modified": false,
+  "candidate_measurement_used_as_reference": false,
+  "thresholds_selectors_estimator_weights_modified": false,
+  "new_candidate_requires_own_fresh_extraction_and_full_ci": true
+}
