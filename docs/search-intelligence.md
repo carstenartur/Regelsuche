@@ -34,8 +34,10 @@ when `goal` is omitted, the profile default applies. Usage guidance is in
 
 `QUOTIENT_DISCOVERY` selects a run-owned exact arena and a continuation policy
 that separates values, exact syntax observations and non-dominated depth,
-expansion and proof labels. It retains complete primitive paths. The existing
-profiles and the no-argument BestFirst constructor keep their historical policy.
+expansion and proof labels. It retains complete primitive paths. The no-argument
+BestFirst constructor uses `EXACT_STATE_V1`, retaining the complete immutable
+state by its value equality whenever no stronger continuation contract has been selected. The two
+historical identity policies remain explicitly available for reproduction.
 The [contract and 96-row comparison](research/continuation-quotient.md) describe
 the source bindings, three identity controls, both AST backends, independent
 primitive replay and the observed positive and negative work differences.
@@ -50,8 +52,12 @@ when the current value identity is observed.
 When memory is attached, all BestFirst modes record these observations without
 using them to suppress the current run's continuations. This includes untargeted searches, both target
 relations, and the inherited A* and policy-aware BestFirst implementations. The
-run-local typed visited key includes canonical value, applied rule applications
-and assumptions. Candidate filters and search budgets still limit exploration.
+ordinary run-local visited key uses `SearchState` value equality: exact syntax,
+assumptions, ordered path, primitive lineage and resource metadata. Identical
+pending states are also deduplicated before consuming another candidate slot.
+The [source and controller regressions](research/exact-search-state.md) explain
+why value plus an unordered application set was insufficient. Candidate filters
+and search budgets still limit exploration.
 The durable summary does not contain the application history, rule inventory,
 profile or remaining budget needed to certify that a continuation is reusable.
 Observations from another run therefore cannot justify such a cutoff.

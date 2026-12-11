@@ -21,9 +21,11 @@ import de.regelsuche.mining.SuccessfulTransformationPath;
 import de.regelsuche.scoring.ExpressionScorer;
 import de.regelsuche.search.SearchHeuristic;
 import de.regelsuche.search.strategy.BestFirstSearchStrategy;
+import de.regelsuche.search.strategy.BestFirstSearchStrategy.IdentityPolicy;
 import de.regelsuche.search.strategy.SearchProblem;
 import de.regelsuche.search.strategy.SearchState;
 import de.regelsuche.transform.AstRewriteTransformationEngine;
+import de.regelsuche.transform.AstRewriteTransformationEngines;
 import de.regelsuche.transform.DifferenceOfSquaresPreparationOperator;
 import de.regelsuche.transform.HypothesisTransformationEngine;
 import de.regelsuche.transform.RewriteKind;
@@ -102,17 +104,11 @@ class HiddenStructureDiscoveryCorpusTest {
     }
 
     @Test
-    void discoversSymbolicSophieGermainThroughPreparationAndSquareDifferenceFactorization() {
-        String source = "x^4 + 4*y^4";
-        SearchProblem problem = new SearchProblem(
-            source,
-            hiddenStructureEngine(),
-            scorer,
-            new ExpressionCanonicalizer(),
-            new SearchHeuristic(4, 160, 1, 10, 200, 200)
-        );
-
-        SearchState factoredState = new BestFirstSearchStrategy().search(problem).stream()
+    void historicalSymbolicSophieGermainReplayRetainsPreparationAndSquareDifferenceFactorization() {
+        SearchProblem problem = symbolicSophieGermainProblem();
+        List<SearchState> states = new BestFirstSearchStrategy(IdentityPolicy.APPLICATION_HISTORY_V1).search(problem);
+        assertTrue(states.size() <= problem.heuristic().maxVisitedExpressions());
+        SearchState factoredState = states.stream()
             .filter(state -> state.appliedRuleIds().contains(DifferenceOfSquaresPreparationOperator.RULE_ID))
             .filter(state -> state.appliedRuleIds().contains("ast_square_difference_factor"))
             .findFirst()
@@ -124,6 +120,38 @@ class HiddenStructureDiscoveryCorpusTest {
             factoredState.appliedRuleIds().toString());
         assertTrue(factoredState.path().stream().anyMatch(path ->
             path.contains("(x ^ 2 + 2 * y ^ 2) ^ 2 - (2 * x * y) ^ 2")), factoredState.path().toString());
+        assertIndependentReplay(factoredState);
+    }
+
+    @Test
+    void currentSymbolicSophieGermainSearchRetainsItsOriginalBudgetMiss() {
+        SearchProblem problem = symbolicSophieGermainProblem();
+        var current = new BestFirstSearchStrategy().searchWithExecutionDiagnostics(problem);
+
+        assertEquals(IdentityPolicy.EXACT_STATE_V1, current.policy());
+        assertEquals(160, problem.heuristic().maxVisitedExpressions());
+        assertEquals(160, current.search().states().size());
+        assertTrue(current.search().states().stream().noneMatch(state ->
+            state.appliedRuleIds().contains(DifferenceOfSquaresPreparationOperator.RULE_ID)
+                && state.appliedRuleIds().contains("ast_square_difference_factor")),
+            "The historical positive replay must not hide the current finite-budget miss");
+    }
+
+    private SearchProblem symbolicSophieGermainProblem() {
+        return new SearchProblem("x^4 + 4*y^4", hiddenStructureEngine(), scorer,
+            new ExpressionCanonicalizer(), new SearchHeuristic(4, 160, 1, 10, 200, 200));
+    }
+
+    private void assertIndependentReplay(SearchState state) {
+        var reference = new HypothesisTransformationEngine(
+            AstRewriteTransformationEngines.reference(AstRewriteTransformationEngine.defaultRules(), 128, 160),
+            List.of(new DifferenceOfSquaresPreparationOperator()));
+        assertEquals(state.depth(), state.transformations().size());
+        for (int i = 0; i < state.depth(); i++) {
+            assertTrue(reference.transform(state.path().get(i)).contains(state.transformations().get(i)));
+            assertEquals(state.path().get(i + 1), state.transformations().get(i).transformedExpression());
+        }
+        assertTrue(polynomialEquivalence.arePolynomiallyEquivalent(state.path().getFirst(), state.expression()));
     }
 
     private CorpusRow evaluate(CorpusCase seed) {

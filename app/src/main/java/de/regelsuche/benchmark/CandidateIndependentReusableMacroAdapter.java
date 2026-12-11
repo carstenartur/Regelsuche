@@ -4,6 +4,7 @@ import de.regelsuche.benchmark.CandidateIndependentMacroReplayAdapter.ReplayEvid
 import de.regelsuche.benchmark.CandidateIndependentMacroReplayAdapter.ReplayTrace;
 import de.regelsuche.discovery.TransformationStep;
 import de.regelsuche.inventory.ReusableRule;
+import de.regelsuche.search.strategy.BestFirstSearchStrategy.IdentityPolicy;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -25,8 +26,23 @@ public final class CandidateIndependentReusableMacroAdapter {
     public CandidateIndependentReusableMacroAdapter(
         Map<String, List<String>> operationRuleIds
     ) {
+        this(operationRuleIds, IdentityPolicy.EXACT_STATE_V1);
+    }
+
+    /** Replays the registered pre-exact-state campaign without changing its frozen budgets. */
+    static CandidateIndependentReusableMacroAdapter historicalReplay(
+        Map<String, List<String>> operationRuleIds
+    ) {
+        return new CandidateIndependentReusableMacroAdapter(
+            operationRuleIds, IdentityPolicy.APPLICATION_HISTORY_V1);
+    }
+
+    private CandidateIndependentReusableMacroAdapter(
+        Map<String, List<String>> operationRuleIds,
+        IdentityPolicy identityPolicy
+    ) {
         formation = new CandidateIndependentMacroFormation(operationRuleIds);
-        utility = new CandidateIndependentMacroUtilityEvaluator(operationRuleIds);
+        utility = new CandidateIndependentMacroUtilityEvaluator(operationRuleIds, identityPolicy);
     }
 
     public FormationResult form(List<ReplayTrace> traces) {
@@ -131,11 +147,17 @@ public final class CandidateIndependentReusableMacroAdapter {
 
     record BaselineEvaluation(
         EvaluationTask task,
-        SearchRun run
+        SearchRun run,
+        IdentityPolicy identityPolicy
     ) {
+        BaselineEvaluation(EvaluationTask task, SearchRun run) {
+            this(task, run, IdentityPolicy.EXACT_STATE_V1);
+        }
+
         BaselineEvaluation {
             Objects.requireNonNull(task, "task");
             Objects.requireNonNull(run, "run");
+            Objects.requireNonNull(identityPolicy, "identityPolicy");
             if (run.ruleIds().stream().anyMatch(
                     ruleId -> ruleId.startsWith(
                         "macro_candidate_independent_"))) {

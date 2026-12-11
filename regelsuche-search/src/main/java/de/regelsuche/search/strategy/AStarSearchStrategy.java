@@ -1,6 +1,15 @@
 package de.regelsuche.search.strategy;
 
 public class AStarSearchStrategy extends BestFirstSearchStrategy {
+    public AStarSearchStrategy() {
+        super();
+    }
+
+    /** Selects a versioned identity for an explicitly registered historical replay. */
+    public AStarSearchStrategy(IdentityPolicy identityPolicy) {
+        super(identityPolicy);
+    }
+
     @Override
     protected int priority(SearchState state) {
         return pathPriority(state, state.score().weightedTotal());

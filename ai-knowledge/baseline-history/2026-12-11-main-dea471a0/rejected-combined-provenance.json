@@ -1,0 +1,716 @@
+{
+  "schema": 1,
+  "purpose": "Preserve original failed combined-candidate comparison separately from accepted reference",
+  "candidate_commit": "20f2588b9bef04f60c618c182a576087a4eabb3b",
+  "candidate_tree": "9bcda646614cfc0a3a9978cfb9479d86360dd0ad",
+  "original_reference_sha256": "807f22b645e5cd80c3c70fbfd9dfdd837aca0c43284014f7dea0a5a69f792bc5",
+  "original_context": 1175555,
+  "original_context_increase": 21475,
+  "unchanged_allowance": 15000,
+  "original_native_exit": 1,
+  "other_four_gate_exits": 0,
+  "qualification": {
+    "tree": "9bcda646614cfc0a3a9978cfb9479d86360dd0ad",
+    "source_basis": "Complete unfiltered Git archive, including all integrated Main files and recorded provenance",
+    "unchanged_policy_manifest": {
+      "revision": "a4e63aa5d29a8c3f4525e630aa69b837f946ac79",
+      "path": "ai-knowledge/baseline-history/2026-12-11-main-e7885a07/unchanged-policies.json"
+    },
+    "reference_snapshot_sha256": "807f22b645e5cd80c3c70fbfd9dfdd837aca0c43284014f7dea0a5a69f792bc5",
+    "source_files_verified": 37,
+    "dependencies_verified": 19,
+    "unchanged_policy_sha256": {
+      "config/quality/complexity-hotspots.json": "67cfc003891fcb8765a0d9999ce68fe4d65f357d189af21d099d6e3dbb3b50d4",
+      "ai-knowledge-verification/build.gradle": "d98aab126212c0a594a46faf9b94fc01b3adcbb98c491d6b2aeb5549792b891b",
+      "gradle.properties": "2d0c622ff20ce78d0432c004df2dba7af170bdb50f5ce68faffdc5bcd1f1b285",
+      "settings.gradle": "4f0aede6b6e36d32fa8fc84f301bed1d98fe0d295d2775d0d1aa32a6a34265af",
+      "ai-knowledge/capabilities.seed.yaml": "16d64630109485ca14a5c1566d64084f3b932d7edf52bf70facd4274de0b8d0b",
+      "ai-knowledge/claims.seed.yaml": "013935ebad67ff3868602be8c68b73dba723610ad5ba728113f87e114f3dc108"
+    },
+    "adapter_change": {
+      "path": "gradle/ai-knowledge-verification.gradle",
+      "previous_sha256": "dc0d8833e2fbb0cf045326b4a6924abc0717dfa21247b6a026d4ad5915176368",
+      "current_sha256": "5745c2bfe9d8b2a2584334dbd25c159ee032239cc45a1ec7d847a12d24809782",
+      "reason": "Required artifact verification moved to the independently qualified Java implementation; numeric thresholds are unchanged."
+    },
+    "checks": [
+      {
+        "name": "native",
+        "exit": 1,
+        "command": [
+          "/workspace/scratch/743c18c2db2f/math-reach.4xbJwv/jdk25/bin/java",
+          "-Xmx1536m",
+          "-cp",
+          "/workspace/scratch/6ae3b35d1a88/native-checks/classes:/workspace/scratch/d2add24f6e2d-recovery/artifact-qualification/extractor-dependencies/ecj-3.41.0.jar:/workspace/scratch/d2add24f6e2d-recovery/artifact-qualification/extractor-dependencies/jna-5.16.0.jar:/workspace/scratch/d2add24f6e2d-recovery/artifact-qualification/extractor-dependencies/jna-platform-5.15.0.jar:/workspace/scratch/d2add24f6e2d-recovery/artifact-qualification/extractor-dependencies/org.eclipse.core.commands-3.12.300.jar:/workspace/scratch/d2add24f6e2d-recovery/artifact-qualification/extractor-dependencies/org.eclipse.core.contenttype-3.9.600.jar:/workspace/scratch/d2add24f6e2d-recovery/artifact-qualification/extractor-dependencies/org.eclipse.core.expressions-3.9.400.jar:/workspace/scratch/d2add24f6e2d-recovery/artifact-qualification/extractor-dependencies/org.eclipse.core.filesystem-1.11.100.jar:/workspace/scratch/d2add24f6e2d-recovery/artifact-qualification/extractor-dependencies/org.eclipse.core.jobs-3.15.500.jar:/workspace/scratch/d2add24f6e2d-recovery/artifact-qualification/extractor-dependencies/org.eclipse.core.resources-3.22.100.jar:/workspace/scratch/d2add24f6e2d-recovery/artifact-qualification/extractor-dependencies/org.eclipse.core.runtime-3.33.0.jar:/workspace/scratch/d2add24f6e2d-recovery/artifact-qualification/extractor-dependencies/org.eclipse.equinox.app-1.7.300.jar:/workspace/scratch/d2add24f6e2d-recovery/artifact-qualification/extractor-dependencies/org.eclipse.equinox.common-3.20.0.jar:/workspace/scratch/d2add24f6e2d-recovery/artifact-qualification/extractor-dependencies/org.eclipse.equinox.preferences-3.11.300.jar:/workspace/scratch/d2add24f6e2d-recovery/artifact-qualification/extractor-dependencies/org.eclipse.equinox.registry-3.12.300.jar:/workspace/scratch/d2add24f6e2d-recovery/artifact-qualification/extractor-dependencies/org.eclipse.jdt.core-3.41.0.jar:/workspace/scratch/d2add24f6e2d-recovery/artifact-qualification/extractor-dependencies/org.eclipse.osgi-3.23.0.jar:/workspace/scratch/d2add24f6e2d-recovery/artifact-qualification/extractor-dependencies/org.eclipse.text-3.14.300.jar:/workspace/scratch/d2add24f6e2d-recovery/artifact-qualification/extractor-dependencies/org.osgi.service.prefs-1.1.2.jar:/workspace/scratch/d2add24f6e2d-recovery/artifact-qualification/extractor-dependencies/osgi.annotation-8.0.1.jar",
+          "org.aiknowledge.core.NativeKnowledgeMain",
+          "/workspace/scratch/5c7824f29cdc/work-search/build/combined-integration/native-final/source",
+          "/workspace/scratch/5c7824f29cdc/work-search/build/combined-integration/native-final/report"
+        ],
+        "log_sha256": "bb9aeb111f9d5950f444da7b9ef466403a16166134a63b40c36a1935724fefb3"
+      },
+      {
+        "name": "hotspot",
+        "exit": 0,
+        "command": [
+          "/workspace/scratch/743c18c2db2f/math-reach.4xbJwv/jdk25/bin/java",
+          "-Xmx512m",
+          "-cp",
+          "/workspace/scratch/6ae3b35d1a88/native-checks/gate-classes:/workspace/scratch/d2add24f6e2d-recovery/runtime/m2/com/fasterxml/jackson/core/jackson-annotations/2.23/jackson-annotations-2.23.jar:/workspace/scratch/d2add24f6e2d-recovery/runtime/m2/com/fasterxml/jackson/core/jackson-databind/2.23.0/jackson-databind-2.23.0.jar:/workspace/scratch/d2add24f6e2d-recovery/runtime/m2/com/fasterxml/jackson/core/jackson-core/2.23.0/jackson-core-2.23.0.jar",
+          "de.regelsuche.quality.complexity.ComplexityHotspotReportMain",
+          "/workspace/scratch/5c7824f29cdc/work-search/build/combined-integration/native-final/report/complexity.json",
+          "/workspace/scratch/5c7824f29cdc/work-search/build/combined-integration/native-final/source/config/quality/complexity-hotspots.json",
+          "/workspace/scratch/5c7824f29cdc/work-search/build/combined-integration/native-final/hotspot"
+        ],
+        "log_sha256": "513066c419be2cf1bc353747af7650506325919fee08c43a2f11a38d4223dd62"
+      },
+      {
+        "name": "historical-artifacts",
+        "exit": 0,
+        "command": [
+          "python",
+          "-B",
+          "/workspace/scratch/5c7824f29cdc/work-search/build/combined-integration/native-final/source/scripts/verify-ai-knowledge-artifacts.py",
+          "--root",
+          "/workspace/scratch/5c7824f29cdc/work-search/build/combined-integration/native-final/report"
+        ],
+        "log_sha256": "de4a6a61117cdb7bf187929389aeb39c9290174e079b38ce0c1ae690441ad05f"
+      },
+      {
+        "name": "historical-negative-controls",
+        "exit": 0,
+        "command": [
+          "python",
+          "-B",
+          "-m",
+          "unittest",
+          "discover",
+          "-s",
+          "scripts",
+          "-p",
+          "test_ai_knowledge_coverage.py"
+        ],
+        "log_sha256": "8511476ade8de90f5517cc722fe4e78a712af4c32884f34c51335fc83e873772"
+      },
+      {
+        "name": "java-artifacts",
+        "exit": 0,
+        "command": [
+          "/workspace/scratch/743c18c2db2f/math-reach.4xbJwv/jdk25/bin/java",
+          "-Xmx512m",
+          "-cp",
+          "/workspace/scratch/5c7824f29cdc/work-quality/regelsuche-quality/target/classes:/workspace/scratch/d2add24f6e2d-recovery/runtime/m2/com/fasterxml/jackson/core/jackson-annotations/2.23/jackson-annotations-2.23.jar:/workspace/scratch/d2add24f6e2d-recovery/runtime/m2/com/fasterxml/jackson/core/jackson-databind/2.23.0/jackson-databind-2.23.0.jar:/workspace/scratch/d2add24f6e2d-recovery/runtime/m2/com/fasterxml/jackson/core/jackson-core/2.23.0/jackson-core-2.23.0.jar",
+          "de.regelsuche.quality.knowledge.AiKnowledgeArtifactsMain",
+          "--root",
+          "/workspace/scratch/5c7824f29cdc/work-search/build/combined-integration/native-final/report",
+          "--coverage-contract",
+          "/workspace/scratch/5c7824f29cdc/work-search/build/combined-integration/native-final/source/config/ai-knowledge-capability-coverage.json"
+        ],
+        "log_sha256": "de4a6a61117cdb7bf187929389aeb39c9290174e079b38ce0c1ae690441ad05f"
+      }
+    ],
+    "metrics-snapshot.json": {
+      "schemaVersion": 1,
+      "estimatedContextTokens": 1175555.0,
+      "conceptRadius": 154.0,
+      "dependencyRadius": 401.0,
+      "knowledgeDensity": 336.5882352941176,
+      "contextLocality": 0.0,
+      "compressionRatio": 0.010207944332676905,
+      "aiCognitiveComplexity": 1376.055,
+      "aiCognitiveDebt": 1310.8432352941177,
+      "aiContextDebt": 12.91,
+      "contextDebtModelVersion": "context-footprint-v3"
+    },
+    "trend.json": {
+      "schemaVersion": 1,
+      "baselinePresent": true,
+      "baselinePath": "ai-knowledge/complexity-baseline.json",
+      "current": {
+        "schemaVersion": 1,
+        "estimatedContextTokens": 1175555.0,
+        "conceptRadius": 154.0,
+        "dependencyRadius": 401.0,
+        "knowledgeDensity": 336.5882352941176,
+        "contextLocality": 0.0,
+        "compressionRatio": 0.010207944332676905,
+        "aiCognitiveComplexity": 1376.055,
+        "aiCognitiveDebt": 1310.8432352941177,
+        "aiContextDebt": 12.91,
+        "contextDebtModelVersion": "context-footprint-v3"
+      },
+      "thresholds": {
+        "maxCognitiveDebtIncrease": 10.0,
+        "maxConceptRadiusIncrease": 3.0,
+        "maxContextTokenIncrease": 15000.0,
+        "failOnWarnings": false
+      },
+      "baseline": {
+        "estimatedContextTokens": 1154080.0,
+        "conceptRadius": 153.0,
+        "dependencyRadius": 400.0,
+        "knowledgeDensity": 329.52941176470586,
+        "contextLocality": 0.0,
+        "compressionRatio": 0.0103978926937474,
+        "aiCognitiveComplexity": 1354.08,
+        "aiCognitiveDebt": 1287.3094117647058,
+        "aiContextDebt": 13.08,
+        "contextDebtModelVersion": "context-footprint-v3"
+      },
+      "deltas": {
+        "estimatedContextTokens": {
+          "baseline": 1154080.0,
+          "current": 1175555.0,
+          "absolute": 21475.0,
+          "percent": 1.8607895466518785
+        },
+        "conceptRadius": {
+          "baseline": 153.0,
+          "current": 154.0,
+          "absolute": 1.0,
+          "percent": 0.6535947712418301
+        },
+        "dependencyRadius": {
+          "baseline": 400.0,
+          "current": 401.0,
+          "absolute": 1.0,
+          "percent": 0.25
+        },
+        "knowledgeDensity": {
+          "baseline": 329.52941176470586,
+          "current": 336.5882352941176,
+          "absolute": 7.058823529411768,
+          "percent": 2.1420921099607293
+        },
+        "contextLocality": {
+          "baseline": 0.0,
+          "current": 0.0,
+          "absolute": 0.0,
+          "percent": 0.0
+        },
+        "compressionRatio": {
+          "baseline": 0.0103978926937474,
+          "current": 0.010207944332676905,
+          "absolute": -0.00018994836107049523,
+          "percent": -1.8267967045353095
+        },
+        "aiCognitiveComplexity": {
+          "baseline": 1354.08,
+          "current": 1376.055,
+          "absolute": 21.975000000000136,
+          "percent": 1.6228730946472985
+        },
+        "aiCognitiveDebt": {
+          "baseline": 1287.3094117647058,
+          "current": 1310.8432352941177,
+          "absolute": 23.533823529411848,
+          "percent": 1.8281404077633945
+        },
+        "aiContextDebt": {
+          "baseline": 13.08,
+          "current": 12.91,
+          "absolute": -0.16999999999999993,
+          "percent": -1.2996941896024459
+        }
+      },
+      "warnings": [],
+      "violations": [
+        {
+          "metric": "estimatedContextTokens",
+          "increase": 21475.0,
+          "threshold": 15000.0,
+          "message": "Estimated context size increased beyond the configured threshold."
+        }
+      ],
+      "violationCount": 1,
+      "passed": false
+    },
+    "check.json": {
+      "passed": false,
+      "aiContextDebt": 12.91,
+      "legacyAiContextDebt": 1310.8432352941177,
+      "aiCognitiveDebt": 1310.8432352941177,
+      "maxCognitiveDebt": 21.7,
+      "contextFootprint": {
+        "schemaVersion": 3,
+        "measurementStatus": "MEASURED",
+        "repositoryContextTokens": 6382668,
+        "productionContextTokens": 3816288,
+        "testEvidenceTokens": 2372880,
+        "documentationContextTokens": 193500,
+        "productionLines": 477036,
+        "totalContextLines": 773646,
+        "tokensPerKloc": 8250.11,
+        "medianCapabilityWorkingSetTokens": 124448,
+        "p90CapabilityWorkingSetTokens": 823944,
+        "p90RepositoryContextShare": 0.1291,
+        "evidenceToProductionRatio": 0.6725,
+        "normalizedContextDebt": 12.91,
+        "contextEfficiencyScore": 87.09,
+        "capabilityCount": 17,
+        "capabilitySampleCount": 17,
+        "capabilitiesWithoutSelectors": 0,
+        "capabilitiesWithoutResolvedTypes": 0,
+        "unresolvedCapabilityTypeReferences": 0,
+        "unresolvedCapabilityModuleReferences": 0,
+        "unresolvedCapabilityPackageReferences": 0,
+        "capabilityReferenceSources": {
+          "matchedTypes": 1609,
+          "classes": 0,
+          "matchedModules": 54,
+          "modules": 54,
+          "ownerModules": 24,
+          "matchedPackages": 42,
+          "packages": 43
+        },
+        "capabilityWorkingSetSources": {
+          "typeOrPackage": 16,
+          "ownerModules": 1,
+          "modules": 0
+        },
+        "method": "line-weighted-prioritized-capability-selector-working-set-proxy"
+      },
+      "codeComplexity": {
+        "methodCount": 35933,
+        "totalCyclomaticComplexity": 96543,
+        "maxMethodCyclomaticComplexity": 33,
+        "averageMethodCyclomaticComplexity": 2.69,
+        "totalCognitiveComplexity": 75189,
+        "maxMethodCognitiveComplexity": 64,
+        "averageMethodCognitiveComplexity": 2.09,
+        "methodsAboveCyclomaticThreshold": 1172,
+        "methodsAboveCognitiveThreshold": 835,
+        "topCyclomaticMethods": [
+          {
+            "type": "de.regelsuche.docs.DiscoveryEvidenceSchemaV1",
+            "signature": "private List<String> validate(JsonNode root, Path evidenceDirectory)",
+            "sourceFile": "app/src/main/java/de/regelsuche/docs/DiscoveryEvidenceSchemaV1.java",
+            "startLine": 393,
+            "endLine": 503,
+            "cyclomaticComplexity": 33,
+            "cognitiveComplexity": 60,
+            "maxNestingDepth": 3
+          },
+          {
+            "type": "de.regelsuche.web.WebWorkbenchServer",
+            "signature": "private void handleExports(HttpExchange exchange)",
+            "sourceFile": "app/src/main/java/de/regelsuche/web/WebWorkbenchServer.java",
+            "startLine": 1650,
+            "endLine": 1778,
+            "cyclomaticComplexity": 33,
+            "cognitiveComplexity": 22,
+            "maxNestingDepth": 2
+          },
+          {
+            "type": "de.regelsuche.validation.DeterministicCounterexampleSearchService",
+            "signature": "private Evaluation evaluate(Expr expression, Map<String,RuntimeValue> variables)",
+            "sourceFile": "regelsuche-validation/src/main/java/de/regelsuche/validation/DeterministicCounterexampleSearchService.java",
+            "startLine": 397,
+            "endLine": 463,
+            "cyclomaticComplexity": 31,
+            "cognitiveComplexity": 21,
+            "maxNestingDepth": 2
+          },
+          {
+            "type": "de.regelsuche.docs.SearchSpaceGallerySvgWriter",
+            "signature": "public String write(DiscoveryBenchmarkEvidence evidence, String evidenceFileName)",
+            "sourceFile": "app/src/main/java/de/regelsuche/docs/SearchSpaceGallerySvgWriter.java",
+            "startLine": 20,
+            "endLine": 126,
+            "cyclomaticComplexity": 29,
+            "cognitiveComplexity": 57,
+            "maxNestingDepth": 5
+          },
+          {
+            "type": "de.regelsuche.export.layout.AstAriaRenderer",
+            "signature": "public static String ariaLabel(String expression, Locale locale)",
+            "sourceFile": "app/src/main/java/de/regelsuche/export/layout/AstAriaRenderer.java",
+            "startLine": 34,
+            "endLine": 87,
+            "cyclomaticComplexity": 29,
+            "cognitiveComplexity": 11,
+            "maxNestingDepth": 3
+          },
+          {
+            "type": "de.regelsuche.api.searchgraph.semantic.SemanticSearchGraphAssembler",
+            "signature": "private MainPathProjection buildMainPathProjection(DiscoveredTransformation mainPath, Map<String,String> rawExpressionToClusterId, Map<String,CanonicalExpressionCluster> clustersByHash, boolean showLowSignal, SemanticMacroStepDisplay showMacroSteps)",
+            "sourceFile": "app/src/main/java/de/regelsuche/api/searchgraph/semantic/SemanticSearchGraphAssembler.java",
+            "startLine": 431,
+            "endLine": 642,
+            "cyclomaticComplexity": 27,
+            "cognitiveComplexity": 56,
+            "maxNestingDepth": 4
+          },
+          {
+            "type": "de.regelsuche.evolution.EvolutionRewriteProgramAcceptanceThresholds",
+            "signature": "private static void validate(int minimumImprovedFinalTestCases, int minimumDistinctImprovedFamilies, int minimumNewlyReachedCases, boolean allowMaterialWorkReductionRoute, int minimumMechanicalWorkReductionPermille, int minimumRetainedProgramPrimitiveSteps, boolean requireCompositionTopology, boolean requireDecisionTopology, int maximumCorrectnessRegressions, int maximumHiddenAssumptionRegressions, int maximumUnexpectedUnsupportedCases, int maximumTechnicalFailures, int maximumProgramNodes, int maximumGenomeRules, int requiredCleanReproductions, boolean requirePinnedContainerReproduction, SuccessRoute successRoute, NullResultPolicy nullResultPolicy)",
+            "sourceFile": "regelsuche-learning/src/main/java/de/regelsuche/evolution/EvolutionRewriteProgramAcceptanceThresholds.java",
+            "startLine": 211,
+            "endLine": 294,
+            "cyclomaticComplexity": 27,
+            "cognitiveComplexity": 26,
+            "maxNestingDepth": 1
+          },
+          {
+            "type": "de.regelsuche.docs.StaticReferencePageGenerator",
+            "signature": "private String renderStatusOverview(ReferenceCampaignRunner.CampaignReport report)",
+            "sourceFile": "app/src/main/java/de/regelsuche/docs/StaticReferencePageGenerator.java",
+            "startLine": 179,
+            "endLine": 239,
+            "cyclomaticComplexity": 26,
+            "cognitiveComplexity": 26,
+            "maxNestingDepth": 2
+          },
+          {
+            "type": "de.regelsuche.experiments.autopilot.AutonomousProductionLifecycleRunner",
+            "signature": "private static void validateSuccessfulLifecycle(EvaluationReport evaluation, NoveltyReport novelty, ProofReport proof, HypothesisCandidate lifecycleCandidate, LifecycleDecision lifecycleDecision)",
+            "sourceFile": "regelsuche-autopilot/src/main/java/de/regelsuche/experiments/autopilot/AutonomousProductionLifecycleRunner.java",
+            "startLine": 230,
+            "endLine": 276,
+            "cyclomaticComplexity": 26,
+            "cognitiveComplexity": 25,
+            "maxNestingDepth": 1
+          },
+          {
+            "type": "de.regelsuche.mining.OpenTargetHypothesisCandidateAdapter",
+            "signature": "private static void validate(OpenTargetConjecture conjecture, EvaluationReport evaluation, Instant createdAt)",
+            "sourceFile": "regelsuche-learning/src/main/java/de/regelsuche/mining/OpenTargetHypothesisCandidateAdapter.java",
+            "startLine": 50,
+            "endLine": 118,
+            "cyclomaticComplexity": 26,
+            "cognitiveComplexity": 25,
+            "maxNestingDepth": 1
+          }
+        ],
+        "topCognitiveMethods": [
+          {
+            "type": "de.regelsuche.example.ScientificSeedCorpora",
+            "signature": "private static List<SeedExpression> parseYaml(String content)",
+            "sourceFile": "regelsuche-experiments/src/main/java/de/regelsuche/example/ScientificSeedCorpora.java",
+            "startLine": 81,
+            "endLine": 140,
+            "cyclomaticComplexity": 25,
+            "cognitiveComplexity": 64,
+            "maxNestingDepth": 5
+          },
+          {
+            "type": "de.regelsuche.docs.DiscoveryEvidenceSchemaV1",
+            "signature": "private List<String> validate(JsonNode root, Path evidenceDirectory)",
+            "sourceFile": "app/src/main/java/de/regelsuche/docs/DiscoveryEvidenceSchemaV1.java",
+            "startLine": 393,
+            "endLine": 503,
+            "cyclomaticComplexity": 33,
+            "cognitiveComplexity": 60,
+            "maxNestingDepth": 3
+          },
+          {
+            "type": "de.regelsuche.docs.SearchSpaceGallerySvgWriter",
+            "signature": "public String write(DiscoveryBenchmarkEvidence evidence, String evidenceFileName)",
+            "sourceFile": "app/src/main/java/de/regelsuche/docs/SearchSpaceGallerySvgWriter.java",
+            "startLine": 20,
+            "endLine": 126,
+            "cyclomaticComplexity": 29,
+            "cognitiveComplexity": 57,
+            "maxNestingDepth": 5
+          },
+          {
+            "type": "de.regelsuche.plugin.RuleFileParser",
+            "signature": "RulePackage parse(Path path, List<String> lines)",
+            "sourceFile": "regelsuche-plugin-api/src/main/java/de/regelsuche/plugin/RuleFileParser.java",
+            "startLine": 30,
+            "endLine": 123,
+            "cyclomaticComplexity": 22,
+            "cognitiveComplexity": 57,
+            "maxNestingDepth": 5
+          },
+          {
+            "type": "de.regelsuche.api.searchgraph.semantic.SemanticSearchGraphAssembler",
+            "signature": "private MainPathProjection buildMainPathProjection(DiscoveredTransformation mainPath, Map<String,String> rawExpressionToClusterId, Map<String,CanonicalExpressionCluster> clustersByHash, boolean showLowSignal, SemanticMacroStepDisplay showMacroSteps)",
+            "sourceFile": "app/src/main/java/de/regelsuche/api/searchgraph/semantic/SemanticSearchGraphAssembler.java",
+            "startLine": 431,
+            "endLine": 642,
+            "cyclomaticComplexity": 27,
+            "cognitiveComplexity": 56,
+            "maxNestingDepth": 4
+          },
+          {
+            "type": "de.regelsuche.radar.RuleRadarSearchService",
+            "signature": "public SearchResult search(SearchRequest requested)",
+            "sourceFile": "app/src/main/java/de/regelsuche/radar/RuleRadarSearchService.java",
+            "startLine": 40,
+            "endLine": 175,
+            "cyclomaticComplexity": 21,
+            "cognitiveComplexity": 47,
+            "maxNestingDepth": 5
+          },
+          {
+            "type": "de.regelsuche.api.searchgraph.MacroSequenceClusterer",
+            "signature": "public List<SearchGraphClusterDto> cluster(List<DiscoveredTransformation> transformations)",
+            "sourceFile": "app/src/main/java/de/regelsuche/api/searchgraph/MacroSequenceClusterer.java",
+            "startLine": 38,
+            "endLine": 128,
+            "cyclomaticComplexity": 21,
+            "cognitiveComplexity": 42,
+            "maxNestingDepth": 4
+          },
+          {
+            "type": "de.regelsuche.search.strategy.BeamSearchStrategy",
+            "signature": "public List<SearchState> search(SearchProblem problem)",
+            "sourceFile": "regelsuche-search/src/main/java/de/regelsuche/search/strategy/BeamSearchStrategy.java",
+            "startLine": 31,
+            "endLine": 144,
+            "cyclomaticComplexity": 16,
+            "cognitiveComplexity": 42,
+            "maxNestingDepth": 4
+          },
+          {
+            "type": "de.regelsuche.solver.portfolio.SolverPortfolioExecutor",
+            "signature": "public PortfolioRun execute(PortfolioRequest request, CancellationToken cancellationToken)",
+            "sourceFile": "regelsuche-solver-portfolio/src/main/java/de/regelsuche/solver/portfolio/SolverPortfolioExecutor.java",
+            "startLine": 46,
+            "endLine": 172,
+            "cyclomaticComplexity": 23,
+            "cognitiveComplexity": 38,
+            "maxNestingDepth": 3
+          },
+          {
+            "type": "de.regelsuche.transform.PatternMatchAnalyzer",
+            "signature": "private static PartialState structuralCompare(PatternExpr pattern, Expr expression, int limit)",
+            "sourceFile": "regelsuche-core/src/main/java/de/regelsuche/transform/PatternMatchAnalyzer.java",
+            "startLine": 208,
+            "endLine": 313,
+            "cyclomaticComplexity": 18,
+            "cognitiveComplexity": 34,
+            "maxNestingDepth": 4
+          }
+        ]
+      },
+      "methodComplexityThresholds": {
+        "maxMethodCognitiveComplexity": 65,
+        "maxMethodCyclomaticComplexity": 35,
+        "maxAverageMethodCognitiveComplexity": 4.0,
+        "maxAverageMethodCyclomaticComplexity": 4.0,
+        "maxMethodsAboveCognitiveThreshold": 2147483647,
+        "maxMethodsAboveCyclomaticThreshold": 2147483647
+      },
+      "violations": [
+        "trendViolations=1"
+      ],
+      "warningCount": 6,
+      "failOnWarnings": false,
+      "trendViolationCount": 1,
+      "trendPassed": false,
+      "trendThresholds": {
+        "maxCognitiveDebtIncrease": 10.0,
+        "maxConceptRadiusIncrease": 3.0,
+        "maxContextTokenIncrease": 15000.0,
+        "failOnWarnings": false
+      },
+      "claimFailureCount": 0,
+      "knowledgeQualityGates": {
+        "passed": true,
+        "gates": []
+      }
+    },
+    "source_archive": {
+      "tree": "9bcda646614cfc0a3a9978cfb9479d86360dd0ad",
+      "complete_git_archive": true,
+      "retained_ref": "refs/local-verification/native-tree-9bcda646614cfc0a3a9978cfb9479d86360dd0ad",
+      "removed_after_extraction": true
+    }
+  },
+  "retained_files": {
+    "historical-artifacts.log": {
+      "bytes": 109,
+      "sha256": "de4a6a61117cdb7bf187929389aeb39c9290174e079b38ce0c1ae690441ad05f"
+    },
+    "historical-negative-controls.log": {
+      "bytes": 106,
+      "sha256": "8511476ade8de90f5517cc722fe4e78a712af4c32884f34c51335fc83e873772"
+    },
+    "hotspot/complexity-hotspot-report.json": {
+      "bytes": 23882,
+      "sha256": "1cd20a019fb92f3490df5f12301250cee5c4331befe1853cb8e781af5496af26"
+    },
+    "hotspot/complexity-hotspot-report.md": {
+      "bytes": 4649,
+      "sha256": "29ff3f38c55648016aa1d8a064b04aec02198f03857571ca6b7a78b84b2111a4"
+    },
+    "hotspot.log": {
+      "bytes": 57,
+      "sha256": "513066c419be2cf1bc353747af7650506325919fee08c43a2f11a38d4223dd62"
+    },
+    "java-artifacts.log": {
+      "bytes": 109,
+      "sha256": "de4a6a61117cdb7bf187929389aeb39c9290174e079b38ce0c1ae690441ad05f"
+    },
+    "native.log": {
+      "bytes": 359,
+      "sha256": "bb9aeb111f9d5950f444da7b9ef466403a16166134a63b40c36a1935724fefb3"
+    },
+    "qualification.json": {
+      "bytes": 24525,
+      "sha256": "97974bb22c4b96395521b07874e7ed38a7155984a3ee6466110dd2e8cb78b5f0"
+    },
+    "report/benchmark.html": {
+      "bytes": 1935,
+      "sha256": "afbfdc9520518b487d1eda8a6f67ca407873428a0b2de902ca44b9d0c75eaa93"
+    },
+    "report/benchmark.json": {
+      "bytes": 1778,
+      "sha256": "e5c0b5d0702ded8dfec49e8c6a9daba5030e9e4c9bb48fedfcb98d6a7af16dc0"
+    },
+    "report/capabilities.json": {
+      "bytes": 178798,
+      "sha256": "69bcdd662d5fabd03c704eeb9b4ba6e0464afd120a73c09ccdce96cfece34d96"
+    },
+    "report/check.json": {
+      "bytes": 10210,
+      "sha256": "e1720f2a1ac3278673f6422f87af47c6dcff628fa6592862ee4fe5609a6444e8"
+    },
+    "report/claims.json": {
+      "bytes": 10730,
+      "sha256": "b522704dafe348f98c21888d4c4668461ad9ae678f92be3b899cc9813055a8e3"
+    },
+    "report/classes.json.gz": {
+      "bytes": 1174073,
+      "sha256": "cb45679051f624f8ee0291f8ddac5034e3402de272c5a7ea52f5695817643403"
+    },
+    "report/complexity.html": {
+      "bytes": 21112,
+      "sha256": "ec5f1c5e0428c079284d2288879d012edada50532933bc56c87a90d684b81f9f"
+    },
+    "report/complexity.json": {
+      "bytes": 20835,
+      "sha256": "5dba828df8644a8d45543f9aef44cbdb0c2527940f028b15b3d67a387e7d357d"
+    },
+    "report/context-packs/counterexample-search.json": {
+      "bytes": 20735,
+      "sha256": "e9b4736f83ab0b1747beb4870d7e3103c2f76f67f0886e894daf0d9931eb778a"
+    },
+    "report/context-packs/discovery.json": {
+      "bytes": 49961,
+      "sha256": "4107d9b6cddc56aba8733972a011a20ec1300a090c17e2333573c503c59ef385"
+    },
+    "report/context-packs/equality-saturation.json": {
+      "bytes": 3792,
+      "sha256": "ab0fa3e05cb41f6b9e095b5cf543e2ec85378f4ffd7b216a37e506aad129d2d7"
+    },
+    "report/context-packs/exact-matrix-representation.json": {
+      "bytes": 5589,
+      "sha256": "975a23e14b1294114d1873a4cb8eeafbffc0ccfe687a3fd349f05138dbb1f3d2"
+    },
+    "report/context-packs/historical-rediscovery-diagnostics.json": {
+      "bytes": 2220,
+      "sha256": "b06de43a413e676bc96452c0937861b714275743b0cdaf3e221c131f748b90b8"
+    },
+    "report/context-packs/hypothesis-mining.json": {
+      "bytes": 30186,
+      "sha256": "a77cabe3ca54230001287314cbf461e5fa0acc0585e488cf1a728293a6abbb5e"
+    },
+    "report/context-packs/index.json": {
+      "bytes": 4184,
+      "sha256": "3be5e864760dcde39beaeaac2a917b6f6cc918d96c4d13785664cba9087ab4b5"
+    },
+    "report/context-packs/maven-build-contract.json": {
+      "bytes": 619,
+      "sha256": "71ac265c052fba6d9278a11308d33ffc7333f9123e27851bf53ac069a62cfceb"
+    },
+    "report/context-packs/persistence.json": {
+      "bytes": 15856,
+      "sha256": "1500a01a56bb5ab4ce6f8276601c0ab01da21fe0ed9dfdd298a549beef9fb08b"
+    },
+    "report/context-packs/polynomial-factorization.json": {
+      "bytes": 24589,
+      "sha256": "e588f2313acf0f6316f9d32e0bf501d3fae38507436b186e993ebe7aae3fa350"
+    },
+    "report/context-packs/proof-carrying-showcase.json": {
+      "bytes": 4668,
+      "sha256": "d1967d09258a552268621e3ad489be7db35556548f8dfd187a95e9ef3d6a4526"
+    },
+    "report/context-packs/proof-workflows.json": {
+      "bytes": 19717,
+      "sha256": "81bce5a6c4fc1092b5221ff7589ef2058f9b7db7f347be67171136089f85f7d5"
+    },
+    "report/context-packs/public-java-sdk.json": {
+      "bytes": 2304,
+      "sha256": "50e1efd8602644cc600194b6b9900102d7a300f8dbbb7eb92d3db7221527669d"
+    },
+    "report/context-packs/rewrite-search.json": {
+      "bytes": 90208,
+      "sha256": "8b53b82f5922adcb78d2171e0755d8088e6ac55db69a09dc05ddc83dd6d9e7d7"
+    },
+    "report/context-packs/schematic-exact-plan-replay.json": {
+      "bytes": 7759,
+      "sha256": "64285551e31bf644e722c910f3f07878379eded4386c422175d78721bdf18583"
+    },
+    "report/context-packs/static-reference-publication.json": {
+      "bytes": 736,
+      "sha256": "54339d738168b55990472c08121059b2dfadce953484e1b76c11ce4b9aa5bbf5"
+    },
+    "report/context-packs/verified-trace-strategy-learning.json": {
+      "bytes": 2673,
+      "sha256": "7d365b35775efd2fa11ab17e6bbdfde4eba47bc54d27d5f5e9e8f4a3ff2b9130"
+    },
+    "report/context-packs/web-workbench.json": {
+      "bytes": 31038,
+      "sha256": "0cd9198ec60cfbd837b9aba277e3ec8fcd600d21c0e2216f7c549e24f35adf79"
+    },
+    "report/dependencies.json": {
+      "bytes": 59587,
+      "sha256": "81d17055ea2125a53b87f82ec41d43655bc308c8957d71f15d0e53802c5d9713"
+    },
+    "report/docs.json": {
+      "bytes": 983186,
+      "sha256": "f8d65b0cf77b9b136e9ec5ffd647d832a18f1b78a239f44becff42564d353e62"
+    },
+    "report/evidence.json": {
+      "bytes": 1817,
+      "sha256": "929e17ec21b13e1aadc30438f97fdcc23f705668cb403911e122e591f18fa52e"
+    },
+    "report/index.json": {
+      "bytes": 207,
+      "sha256": "e476aefebfbf1a3161df600ba29cabda90219654aeb2388bfc24c358c957bafc"
+    },
+    "report/metrics-snapshot.json": {
+      "bytes": 342,
+      "sha256": "21f17a22f1427a719cdb07477aba3e7bb333769cd17f3dc76f66e8b82ad01ca3"
+    },
+    "report/modules.json": {
+      "bytes": 64872,
+      "sha256": "645aa92307eb96b780a22866fbaaefe8113ea062be07387da1b605f36d77c8ec"
+    },
+    "report/optimization.html": {
+      "bytes": 35347,
+      "sha256": "24e4707f02839be0416e1074b280315b4cefd94198c1400013bed492a2fcb637"
+    },
+    "report/optimization.json": {
+      "bytes": 34682,
+      "sha256": "6b0911ab787bd05426e9b2a453ef2241f073d918f50f859171d5c7f3b810245a"
+    },
+    "report/review-context.md": {
+      "bytes": 36478,
+      "sha256": "fb86475ee1fd1468b136b4d08267a406629445ff3354ccce969ab8980fb8bc02"
+    },
+    "report/tests.json.gz": {
+      "bytes": 950389,
+      "sha256": "f020477161cc5575bcd876f099834aca0d4b2590dd30db325c3c21f1e4c92147"
+    },
+    "report/trend.html": {
+      "bytes": 2324,
+      "sha256": "0ff6fe8ccdd53f1b598ec0478fe147fdcf6bc561b368abc0f6361a0fad68d0f2"
+    },
+    "report/trend.json": {
+      "bytes": 2175,
+      "sha256": "179f534766fa3c2e9f410cee1692f8772fffa0f8aca5dd88c4f853b2214b48cb"
+    }
+  },
+  "archive": {
+    "path": "rejected-combined-native.tar.gz",
+    "bytes": 2449746,
+    "sha256": "fb37e0c80d40e4314070abc99531d9c659b9cd3c001457ebe788addfca2b7c12",
+    "file_count": 46
+  },
+  "compression_note": "classes.json and tests.json had already been losslessly gzip-compressed in the retained original output; those existing bytes are preserved without overwriting any report.",
+  "use_as_reference": false,
+  "threshold_or_history_rewrite": false
+}

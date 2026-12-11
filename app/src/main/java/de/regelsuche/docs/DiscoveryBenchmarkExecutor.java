@@ -20,6 +20,7 @@ import de.regelsuche.search.SearchSpaceAnalytics;
 import de.regelsuche.search.telemetry.NoOpSearchObserver;
 import de.regelsuche.search.telemetry.SearchObserver;
 import de.regelsuche.search.strategy.BestFirstSearchStrategy;
+import de.regelsuche.search.strategy.BestFirstSearchStrategy.IdentityPolicy;
 import de.regelsuche.search.strategy.SearchProblem;
 import de.regelsuche.search.strategy.SearchState;
 import de.regelsuche.transform.AstRewriteTransformationEngine;
@@ -43,6 +44,7 @@ import java.util.function.Function;
 import java.util.stream.Collectors;
 
 public final class DiscoveryBenchmarkExecutor {
+    private final IdentityPolicy identityPolicy;
     private final DiscoveryBenchmarkScenarioLoader loader;
     private final DiscoveryOperatorRegistry operatorRegistry;
     private final Set<String> operatorRuleIds;
@@ -58,6 +60,17 @@ public final class DiscoveryBenchmarkExecutor {
     }
 
     DiscoveryBenchmarkExecutor(DiscoveryBenchmarkScenarioLoader loader, DiscoveryOperatorRegistry operatorRegistry) {
+        this(loader, operatorRegistry, IdentityPolicy.EXACT_STATE_V1);
+    }
+
+    static DiscoveryBenchmarkExecutor historicalReplay() {
+        return new DiscoveryBenchmarkExecutor(new DiscoveryBenchmarkScenarioLoader(),
+            new DiscoveryOperatorRegistry().register(new DefaultDiscoveryOperatorProvider()),
+            IdentityPolicy.APPLICATION_HISTORY_V1);
+    }
+
+    private DiscoveryBenchmarkExecutor(DiscoveryBenchmarkScenarioLoader loader,
+            DiscoveryOperatorRegistry operatorRegistry, IdentityPolicy identityPolicy) {
         if (loader == null) {
             throw new IllegalArgumentException("Loader must not be null");
         }
@@ -65,6 +78,7 @@ public final class DiscoveryBenchmarkExecutor {
             throw new IllegalArgumentException("Operator registry must not be null");
         }
         this.loader = loader;
+        this.identityPolicy = java.util.Objects.requireNonNull(identityPolicy, "identityPolicy");
         this.operatorRegistry = operatorRegistry;
         this.operatorRuleIds = operatorRegistry.operatorRuleIds();
         this.traceCollector = new SearchTraceCollector(operatorRegistry);
@@ -334,7 +348,8 @@ public final class DiscoveryBenchmarkExecutor {
                 new SearchHeuristic(maxDepth, maxStates, 1, 4, 80, 12))
             .withObserver(observer);
         String normalizedTarget = normalizeExpression(scenario.targetExpression());
-        List<SearchState> explored = new BestFirstSearchStrategy().search(problem.withObjective(TransformationGoal.FACTORIZE));
+        List<SearchState> explored = new BestFirstSearchStrategy(identityPolicy)
+            .search(problem.withObjective(TransformationGoal.FACTORIZE));
         return explored.stream()
                 .filter(state -> state.depth() > 0 && normalizeExpression(state.expression()).equals(normalizedTarget))
                 .sorted(Comparator.comparingInt(state -> pathPreference(state.appliedRuleIds())))

@@ -11,6 +11,7 @@ import de.regelsuche.mining.OpenTargetConjectureEvaluator.EvaluationStatus;
 import de.regelsuche.mining.OpenTargetConjectureMiner.OpenTargetConjecture;
 import de.regelsuche.release.ProductionCandidateQualificationSplitAudit.SplitAudit;
 import de.regelsuche.release.ProductionCandidateUtilityEvaluator.UtilityReport;
+import de.regelsuche.search.strategy.BestFirstSearchStrategy.IdentityPolicy;
 import de.regelsuche.validation.CounterexampleSearchService.CounterexampleBudget;
 import java.io.IOException;
 import java.io.UncheckedIOException;
@@ -29,7 +30,13 @@ public final class AutonomousCandidateQualificationRunner {
     private static final int COUNTEREXAMPLE_SAMPLES = 256;
 
     public QualificationRun run(CampaignRun campaign) {
+        return run(campaign, IdentityPolicy.EXACT_STATE_V1);
+    }
+
+    /** Package-local replay policy; ordinary release qualification retains exact-state search. */
+    QualificationRun run(CampaignRun campaign, IdentityPolicy identity) {
         Objects.requireNonNull(campaign, "campaign");
+        Objects.requireNonNull(identity, "identity");
         var lifecycle = campaign.lifecycle();
         var mining = lifecycle.mining();
         var brief = mining.generation().brief();
@@ -61,7 +68,7 @@ public final class AutonomousCandidateQualificationRunner {
         String evaluationJson = evaluationJson(evaluation);
         String evaluationHash = AutonomousResearchBriefV2.hash(evaluationJson);
         UtilityReport utility = new ProductionCandidateUtilityEvaluator()
-            .evaluate(conjecture);
+            .evaluate(conjecture, identity);
 
         int refuting = Math.addExact(
             (int) evaluation.positiveResults().stream()

@@ -31,6 +31,21 @@
   <build><plugins><plugin>
     <groupId>org.apache.maven.plugins</groupId><artifactId>maven-compiler-plugin</artifactId>
     <executions>
+      <execution><id>best-first-identity-strict-main</id><phase>process-classes</phase><goals><goal>testCompile</goal></goals>
+        <configuration>
+          <compileSourceRoots><compileSourceRoot>${project.build.sourceDirectory}</compileSourceRoot></compileSourceRoots>
+          <outputDirectory>${project.build.directory}/strict-identity-classes</outputDirectory>
+          <testIncludes><testInclude>**/BestFirstSearchStrategy.java</testInclude><testInclude>**/AStarSearchStrategy.java</testInclude></testIncludes>
+          <compilerArgs><arg>-Xlint:all</arg><arg>-Werror</arg></compilerArgs><failOnWarning>true</failOnWarning>
+        </configuration>
+      </execution>
+      <execution><id>best-first-identity-strict-tests</id><phase>process-test-classes</phase><goals><goal>testCompile</goal></goals>
+        <configuration>
+          <outputDirectory>${project.build.directory}/strict-identity-test-classes</outputDirectory>
+          <testIncludes><testInclude>**/BestFirstSyntaxContinuationTest.java</testInclude><testInclude>**/BestFirstContinuationQuotientTest.java</testInclude><testInclude>**/PolicyAwareBestFirstSearchStrategyTest.java</testInclude></testIncludes>
+          <compilerArgs><arg>-Xlint:all</arg><arg>-Werror</arg></compilerArgs><failOnWarning>true</failOnWarning>
+        </configuration>
+      </execution>
       <!-- Lint the changed main source without replacing the complete reactor artifact. -->
       <execution><id>computation-transport-strict-main</id><phase>process-classes</phase><goals><goal>testCompile</goal></goals>
         <configuration>

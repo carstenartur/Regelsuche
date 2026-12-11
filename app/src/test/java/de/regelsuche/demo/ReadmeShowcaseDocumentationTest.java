@@ -40,7 +40,7 @@ class ReadmeShowcaseDocumentationTest {
         );
         assertContains(
             readme,
-            "docs/generated/autonomous-discovery-walkthrough-shared-core-v3/representative-search.svg"
+            "docs/generated/autonomous-discovery-walkthrough-exact-state-v4/representative-search.svg"
         );
         assertContains(
             readme,
@@ -71,7 +71,7 @@ class ReadmeShowcaseDocumentationTest {
         for (String relative : List.of(
             "docs/assets/ast-rule-radar.svg",
             "docs/generated/discovery/sophie-germain/search-space.svg",
-            "docs/generated/autonomous-discovery-walkthrough-shared-core-v3/representative-search.svg",
+            "docs/generated/autonomous-discovery-walkthrough-exact-state-v4/representative-search.svg",
             "docs/assets/screenshots/pair-reduction-result.png",
             "docs/java-discovery-sdk.md",
             "examples/external-consumers/geometric-sequence-domain-java25/README.md"

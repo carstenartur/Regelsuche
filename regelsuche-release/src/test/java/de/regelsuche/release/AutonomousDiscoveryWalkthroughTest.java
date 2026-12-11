@@ -78,7 +78,7 @@ class AutonomousDiscoveryWalkthroughTest {
         Path root = repositoryRoot();
         String readme = Files.readString(root.resolve("README.md")).replaceAll("\\s+", " ");
         assertTrue(readme.contains(
-                "](docs/generated/autonomous-discovery-walkthrough-shared-core-v3/representative-search.svg)"));
+                "](docs/generated/autonomous-discovery-walkthrough-exact-state-v4/representative-search.svg)"));
         assertTrue(readme.contains("| Verbesserte Basis | " + (representative.baselineReached() ? "ja" : "nein")
                 + " | " + representative.baselineExploredStates() + " | " + representative.baselinePathLength() + " |"));
         assertTrue(readme.contains("| Mit gelernter Regel | " + (representative.candidateReached() ? "ja" : "nein")
@@ -90,9 +90,9 @@ class AutonomousDiscoveryWalkthroughTest {
         new AutonomousDiscoveryWalkthroughRunner().generate(temp, REVISION, releaseRun);
         Path root = repositoryRoot();
         assertTreesEqual(temp.resolve("figures"),
-                root.resolve("docs/generated/autonomous-discovery-walkthrough-shared-core-v3"));
+                root.resolve("docs/generated/autonomous-discovery-walkthrough-exact-state-v4"));
         var reference = new ObjectMapper().readTree(root.resolve(
-                "docs/generated/autonomous-discovery-walkthrough-shared-core-v3-reference.json").toFile());
+                "docs/generated/autonomous-discovery-walkthrough-exact-state-v4-reference.json").toFile());
         try (var figures = Files.list(temp.resolve("figures"))) {
             for (Path figure : figures.sorted().toList()) {
                 String digest = "sha256:" + java.util.HexFormat.of().formatHex(
