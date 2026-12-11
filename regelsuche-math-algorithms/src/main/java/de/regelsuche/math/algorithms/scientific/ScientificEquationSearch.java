@@ -119,7 +119,7 @@ public final class ScientificEquationSearch {
             EquationSearchOptions options, EquationModel source, List<EquationCandidateProvider> providers,
             EquationCandidateBudget providerBudget) {
         int features = validateMeasurements(measurements, targets, seriesIds, options);
-        validateProviders(features, providers, options);
+        validateProviders(features, providers, options, seriesIds != null);
         var diagnostics = new SearchDiagnostics(!providers.isEmpty()
                 || options.structures().contains(EquationSearchOptions.Structure.SEARCH_DIAGNOSTICS));
         var control = options.structures().contains(EquationSearchOptions.Structure.MULTI_COORDINATE_LAWS)
@@ -214,8 +214,12 @@ public final class ScientificEquationSearch {
                 diagnostics.snapshot(termination));
     }
 
-    private static void validateProviders(int features, List<EquationCandidateProvider> providers, EquationSearchOptions options) {
+    private static void validateProviders(int features, List<EquationCandidateProvider> providers,
+            EquationSearchOptions options, boolean grouped) {
         EquationCandidatePipeline.validateProviders(providers);
+        if (grouped && providers.stream().anyMatch(EquationCandidateProvider::requiresSingleSeries)) {
+            throw new IllegalArgumentException("single-series candidate providers cannot consume grouped measurements");
+        }
         if (features > 8 && (!providers.isEmpty() || options.recursiveSearch().isPresent())) {
             throw new IllegalArgumentException("portable formula proposals support one to eight feature columns");
         }
