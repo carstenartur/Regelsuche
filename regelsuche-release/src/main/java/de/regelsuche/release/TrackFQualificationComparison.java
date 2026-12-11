@@ -7,6 +7,7 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 import de.regelsuche.experiments.autopilot.AutonomousProductionCampaignRunner;
+import de.regelsuche.search.strategy.BestFirstSearchStrategy.IdentityPolicy;
 import de.regelsuche.util.AtomicJsonFile;
 import java.io.IOException;
 import java.nio.file.Files;
@@ -39,7 +40,7 @@ public final class TrackFQualificationComparison {
         var generationHash = lifecycle.mining().generation().contentHash();
         JsonNode hypothesis = JSON.readTree(lifecycle.lifecycleCandidateJson());
         JsonNode obligation = JSON.readTree(lifecycle.proof().obligation().toCanonicalJson());
-        var run = new AutonomousCandidateQualificationRunner().run(campaign);
+        var run = new AutonomousCandidateQualificationRunner().run(campaign, IdentityPolicy.APPLICATION_HISTORY_V1);
 
         ObjectNode report = JSON.createObjectNode();
         report.put("schema", "regelsuche.track-f-qualification/v1");

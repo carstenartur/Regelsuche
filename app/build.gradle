@@ -437,6 +437,7 @@ tasks.register('e2eTest', Test) {
     // Surface useful Playwright output during long-running browser runs.
     testLogging {
         events 'passed', 'skipped', 'failed'
+        exceptionFormat = 'full'
         showStandardStreams = true
     }
 }

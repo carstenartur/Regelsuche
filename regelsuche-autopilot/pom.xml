@@ -42,6 +42,18 @@
           </archive>
         </configuration>
       </plugin>
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId><artifactId>maven-compiler-plugin</artifactId>
+        <executions><execution><id>search-policy-strict-main</id><phase>process-classes</phase><goals><goal>testCompile</goal></goals>
+        <configuration><skip>false</skip><compileSourceRoots><compileSourceRoot>${project.build.sourceDirectory}</compileSourceRoot></compileSourceRoots><outputDirectory>${project.build.directory}/search-policy-strict-main</outputDirectory>
+          <testIncludes><testInclude>**/AutonomousProductionGenerationRunner.java</testInclude><testInclude>**/CampaignControllerComparison.java</testInclude></testIncludes>
+          <compilerArgs><arg>-Xlint:all</arg><arg>-Werror</arg></compilerArgs><failOnWarning>true</failOnWarning>
+        </configuration></execution><execution><id>search-policy-strict-tests</id><phase>process-test-classes</phase><goals><goal>testCompile</goal></goals>
+        <configuration><outputDirectory>${project.build.directory}/search-policy-strict-tests</outputDirectory>
+          <testIncludes><testInclude>**/AutonomousProductionGenerationRunnerTest.java</testInclude></testIncludes>
+          <compilerArgs><arg>-Xlint:all</arg><arg>-Werror</arg></compilerArgs><failOnWarning>true</failOnWarning>
+        </configuration></execution></executions>
+      </plugin>
     </plugins>
   </build>
 </project>

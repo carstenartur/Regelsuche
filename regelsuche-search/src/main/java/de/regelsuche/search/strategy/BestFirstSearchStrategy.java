@@ -34,6 +34,7 @@ import java.util.function.ToIntFunction;
 
 public class BestFirstSearchStrategy implements SearchStrategy {
     public enum IdentityPolicy {
+        EXACT_STATE_V1("exact-state/v1"),
         APPLICATION_HISTORY_V1("application-history/v1"),
         ARENA_APPLICATION_HISTORY_V1("arena-application-history/v1"),
         CONTINUATION_QUOTIENT_V1("continuation-quotient/v1");
@@ -48,7 +49,7 @@ public class BestFirstSearchStrategy implements SearchStrategy {
     private final boolean preparedQuotient;
     private final boolean depthScheduling;
 
-    public BestFirstSearchStrategy() { this(IdentityPolicy.APPLICATION_HISTORY_V1); }
+    public BestFirstSearchStrategy() { this(IdentityPolicy.EXACT_STATE_V1); }
 
     public BestFirstSearchStrategy(IdentityPolicy identityPolicy) {
         this(identityPolicy, TieOrder.HISTORICAL_HASH_V1);
@@ -137,6 +138,7 @@ public class BestFirstSearchStrategy implements SearchStrategy {
             if (!assumptions.isEmpty()) rootState = rootState.withAssumptions(assumptions);
             SearchFrame frame = createFrame(problem, identity, target);
             frame.frontier().add(rootState);
+            if (identityPolicy == IdentityPolicy.EXACT_STATE_V1) frame.pending().add(rootState);
             frame.telemetry().searchStarted(rootState, frame.frontier().size(), frame.visitedSize());
 
             while (shouldContinue(problem, frame)) {
@@ -168,6 +170,7 @@ public class BestFirstSearchStrategy implements SearchStrategy {
         return new SearchFrame(
             frontier,
             new ArrayList<>(),
+            new HashSet<>(),
             new HashSet<>(),
             SearchTelemetry.forProblem(problem),
             identity,
@@ -222,6 +225,7 @@ public class BestFirstSearchStrategy implements SearchStrategy {
 
     private void processNextState(SearchProblem problem, SearchFrame frame) {
         SearchState current = frame.frontier().remove();
+        frame.pending().remove(current);
         frame.telemetry().stateDequeued(current, frame.frontier().size(), frame.visitedSize());
         if (!markVisited(current, frame)) {
             return;
@@ -380,7 +384,7 @@ public class BestFirstSearchStrategy implements SearchStrategy {
             frame.visitedSize(),
             generated);
         SearchState nextState = createNextState(problem, current, transformation, frame.identity());
-        if (frame.quotient() == null ? frame.visited().contains(stateKey(nextState, frame.identity())) : frame.quotient().dominated(nextState)) {
+        if (alreadyScheduled(nextState, frame)) {
             frame.progress().duplicatePrunes++;
             frame.telemetry().statePrunedDuplicate(
                 nextState,
@@ -390,6 +394,7 @@ public class BestFirstSearchStrategy implements SearchStrategy {
             return false;
         }
         frame.frontier().add(nextState);
+        if (identityPolicy == IdentityPolicy.EXACT_STATE_V1) frame.pending().add(nextState);
         frame.progress().enqueuedStates++;
         frame.telemetry().stateEnqueued(
             nextState,
@@ -397,6 +402,12 @@ public class BestFirstSearchStrategy implements SearchStrategy {
             frame.visitedSize(),
             generated + 1);
         return true;
+    }
+
+    private boolean alreadyScheduled(SearchState state, SearchFrame frame) {
+        if (identityPolicy == IdentityPolicy.EXACT_STATE_V1 && frame.pending().contains(state)) return true;
+        return frame.quotient() == null ? frame.visited().contains(stateKey(state, frame.identity()))
+            : frame.quotient().dominated(state);
     }
 
     private String skipReason(SearchProblem problem, SearchState current, Transformation transformation) {
@@ -497,7 +508,10 @@ public class BestFirstSearchStrategy implements SearchStrategy {
         return problem.costModel() == null ? priority(state) : SearchPriority.bestFirst(state, problem);
     }
 
-    private VisitedStateKey stateKey(SearchState state, ValueIdentitySession identity) {
+    private Object stateKey(SearchState state, ValueIdentitySession identity) {
+        // Ordinary lookup uses SearchState value equality, including exact syntax and ordered path.
+        // A stronger quotient requires an explicitly selected continuation policy.
+        if (identityPolicy == IdentityPolicy.EXACT_STATE_V1) return state;
         Object value = identityPolicy == IdentityPolicy.ARENA_APPLICATION_HISTORY_V1
             ? identity.arenaValue(state.expression()).<Object>map(id -> id).orElse(state.expression()) : state.canonicalHash();
         return new VisitedStateKey(value, state.appliedRuleApplications(), state.assumptions());
@@ -517,7 +531,8 @@ public class BestFirstSearchStrategy implements SearchStrategy {
     private record SearchFrame(
         Queue<SearchState> frontier,
         List<SearchState> explored,
-        Set<VisitedStateKey> visited,
+        Set<Object> visited,
+        Set<SearchState> pending,
         SearchTelemetry telemetry,
         ValueIdentitySession identity,
         TargetSession target,
@@ -824,7 +839,8 @@ public class BestFirstSearchStrategy implements SearchStrategy {
 
         private ValueIdentitySession(ExpressionCanonicalizer canonicalizer, IdentityPolicy policy, boolean prepareSyntax) {
             this.canonicalizer = Objects.requireNonNull(canonicalizer, "canonicalizer");
-            arena = policy == IdentityPolicy.APPLICATION_HISTORY_V1 ? null : new ExprValueArena(1_000_000);
+            arena = policy == IdentityPolicy.ARENA_APPLICATION_HISTORY_V1
+                || policy == IdentityPolicy.CONTINUATION_QUOTIENT_V1 ? new ExprValueArena(1_000_000) : null;
             preparedSyntax = prepareSyntax ? new LinkedHashMap<>() : null;
         }
 

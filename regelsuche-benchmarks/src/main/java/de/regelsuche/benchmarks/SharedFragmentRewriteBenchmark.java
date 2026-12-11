@@ -20,6 +20,7 @@ import de.regelsuche.scoring.ExpressionScorer;
 import de.regelsuche.scoring.cost.StructuralCostModel;
 import de.regelsuche.search.SearchHeuristic;
 import de.regelsuche.search.strategy.BestFirstSearchStrategy;
+import de.regelsuche.search.strategy.BestFirstSearchStrategy.IdentityPolicy;
 import de.regelsuche.search.strategy.EqualitySaturationStrategy;
 import de.regelsuche.search.strategy.SearchProblem;
 import de.regelsuche.search.strategy.SearchState;
@@ -76,9 +77,15 @@ final class SharedFragmentRewriteBenchmark {
     private final PolynomialNormalizer normalizer = new PolynomialNormalizer();
     private final List<RewriteRule> rules = sharedRules();
     private final ProofLimits proofLimits;
+    private final IdentityPolicy pathIdentity;
 
     SharedFragmentRewriteBenchmark(ProofLimits proofLimits) {
+        this(proofLimits, IdentityPolicy.EXACT_STATE_V1);
+    }
+
+    private SharedFragmentRewriteBenchmark(ProofLimits proofLimits, IdentityPolicy pathIdentity) {
         this.proofLimits = proofLimits;
+        this.pathIdentity = pathIdentity;
     }
 
     static void write(Path output) {
@@ -93,10 +100,19 @@ final class SharedFragmentRewriteBenchmark {
         return new SharedFragmentRewriteBenchmark(ProofLimits.defaults()).report();
     }
 
+    /** Replays the immutable public comparison with its original path identity. */
+    static String canonicalHistoricalReport() {
+        return new SharedFragmentRewriteBenchmark(ProofLimits.defaults(),
+                IdentityPolicy.APPLICATION_HISTORY_V1).report();
+    }
+
     String report() {
-        return new JsonWriter().beginObject()
-            .property("schema", "regelsuche.shared-fragment-rewrite-benchmark/v1")
-            .property("track", "EQUALITY_SATURATION_AND_TERM_REWRITING")
+        var report = new JsonWriter().beginObject()
+            .property("schema", "regelsuche.shared-fragment-rewrite-benchmark/v1");
+        if (pathIdentity != IdentityPolicy.APPLICATION_HISTORY_V1) {
+            report.property("pathIdentity", pathIdentity.version());
+        }
+        return report.property("track", "EQUALITY_SATURATION_AND_TERM_REWRITING")
             .property("scorePolicy", ComparativeBenchmark.SCORE_POLICY)
             .property("targetVisible", false)
             .property("familyLabelsVisible", false)
@@ -142,7 +158,7 @@ final class SharedFragmentRewriteBenchmark {
     }
 
     private void writeBestFirst(JsonWriter json, Expr input, SearchProblem problem, int referenceCost) {
-        var run = new BestFirstSearchStrategy().searchWithDiagnostics(problem);
+        var run = new BestFirstSearchStrategy(pathIdentity).searchWithDiagnostics(problem);
         SearchState selected = run.states().stream()
             .min(Comparator.comparingInt((SearchState state) -> operatorCount(parser.parseTerm(state.expression())))
                 .thenComparing(SearchState::expression).thenComparingInt(SearchState::depth)).orElseThrow();

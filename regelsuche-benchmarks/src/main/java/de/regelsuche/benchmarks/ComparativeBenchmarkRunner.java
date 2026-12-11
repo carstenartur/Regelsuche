@@ -56,23 +56,34 @@ public final class ComparativeBenchmarkRunner {
     }
 
     public static ComparativeBenchmarkRunner system() {
+        return system(BestFirstSearchStrategy.IdentityPolicy.EXACT_STATE_V1);
+    }
+
+    /** Replays the registered public v2 publication with its original search identities. */
+    public static ComparativeBenchmarkRunner historicalPublication() {
+        return system(BestFirstSearchStrategy.IdentityPolicy.APPLICATION_HISTORY_V1);
+    }
+
+    private static ComparativeBenchmarkRunner system(BestFirstSearchStrategy.IdentityPolicy identityPolicy) {
         List<SearchSystem> search = List.of(
             new SearchSystem(
                 "best-first",
-                "1",
-                new BestFirstSearchStrategy(),
+                identityVersion(identityPolicy),
+                new BestFirstSearchStrategy(identityPolicy),
                 List.of("INTERNAL_REGELSUCHE_SEARCH")),
             new SearchSystem(
                 "a-star",
-                "1",
-                new AStarSearchStrategy(),
+                identityVersion(identityPolicy),
+                new AStarSearchStrategy(identityPolicy),
                 List.of(
                     "INTERNAL_REGELSUCHE_SEARCH",
                     "HEURISTIC_NOT_CLAIMED_ADMISSIBLE")),
             new SearchSystem(
                 "beam",
-                "1",
-                BeamSearchStrategy.withHistoricalCanonicalIdentity(),
+                identityPolicy == BestFirstSearchStrategy.IdentityPolicy.APPLICATION_HISTORY_V1
+                    ? "1" : "syntax-visited+exact-pending/v1",
+                identityPolicy == BestFirstSearchStrategy.IdentityPolicy.APPLICATION_HISTORY_V1
+                    ? BeamSearchStrategy.withHistoricalCanonicalIdentity() : new BeamSearchStrategy(),
                 List.of(
                     "INTERNAL_REGELSUCHE_SEARCH",
                     "TARGET_NOT_USED_FOR_FRONTIER_ORDERING",
@@ -123,15 +134,25 @@ public final class ComparativeBenchmarkRunner {
                         z3.detail())));
 
         return new ComparativeBenchmarkRunner(
-            search, validation, defaultSimplificationSystems());
+            search, validation, defaultSimplificationSystems(identityPolicy));
     }
 
     static List<SimplificationSystem> defaultSimplificationSystems() {
+        return defaultSimplificationSystems(BestFirstSearchStrategy.IdentityPolicy.EXACT_STATE_V1);
+    }
+
+    private static String identityVersion(BestFirstSearchStrategy.IdentityPolicy identityPolicy) {
+        return identityPolicy == BestFirstSearchStrategy.IdentityPolicy.APPLICATION_HISTORY_V1
+                ? "1" : identityPolicy.version();
+    }
+
+    private static List<SimplificationSystem> defaultSimplificationSystems(
+            BestFirstSearchStrategy.IdentityPolicy identityPolicy) {
         List<SimplificationSystem> systems = new ArrayList<>();
         systems.add(SimplificationSystem.internal(
             "regelsuche-untargeted-best-first",
-            "1",
-            new BestFirstSearchStrategy(),
+            identityVersion(identityPolicy),
+            new BestFirstSearchStrategy(identityPolicy),
             List.of(
                 "INTERNAL_REGELSUCHE_SEARCH",
                 "NO_TARGET_AND_NO_REFERENCE_FORM_VISIBLE",

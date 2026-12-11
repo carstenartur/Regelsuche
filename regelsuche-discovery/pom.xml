@@ -116,6 +116,22 @@
         <testIncludes><testInclude>**/ConfiguredFormulaProviderTest.java</testInclude></testIncludes>
         <compilerArgs><arg>-Xlint:all</arg><arg>-Werror</arg></compilerArgs><failOnWarning>true</failOnWarning>
       </configuration>
+    </execution><execution>
+      <id>target-free-work-projection-strict-main</id><phase>process-classes</phase><goals><goal>testCompile</goal></goals>
+      <configuration>
+        <skip>false</skip>
+        <compileSourceRoots><compileSourceRoot>${project.build.sourceDirectory}</compileSourceRoot></compileSourceRoots>
+        <outputDirectory>${project.build.directory}/target-free-work-projection-strict-classes</outputDirectory>
+        <testIncludes><testInclude>**/TargetFreeSearchWorkProjection.java</testInclude></testIncludes>
+        <proc>none</proc><compilerArgs><arg>-Xlint:all</arg><arg>-Werror</arg></compilerArgs><failOnWarning>true</failOnWarning>
+      </configuration>
+    </execution><execution>
+      <id>target-free-work-projection-strict-tests</id><phase>process-test-classes</phase><goals><goal>testCompile</goal></goals>
+      <configuration>
+        <outputDirectory>${project.build.directory}/target-free-work-projection-strict-test-classes</outputDirectory>
+        <testIncludes><testInclude>**/TargetFreeSearchWorkProjectionTest.java</testInclude></testIncludes>
+        <proc>none</proc><compilerArgs><arg>-Xlint:all</arg><arg>-Werror</arg></compilerArgs><failOnWarning>true</failOnWarning>
+      </configuration>
     </execution></executions>
   </plugin></plugins></build>
 <profiles>

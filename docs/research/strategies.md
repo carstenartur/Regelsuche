@@ -17,6 +17,22 @@ Bei wiederaufgenommenen Strategien bleiben frühere Befunde über ihre
 Versuchslinks auffindbar. Die [Pflegeanleitung](../documentation-conventions.md#codeverweise-im-strategien-index)
 erklärt, wie sich die Zeilenverweise neu erzeugen lassen.
 
+## Vollständige Zustandsidentität für gewöhnliche BestFirst-Fortsetzungen
+
+- **Hypothese.** Mathematischer Wert und ungeordnete Anwendungsmenge reichen für syntax- oder pfadabhängige Fortsetzungen nicht aus.
+- **Umsetzungsstand.** Der gewöhnliche BestFirst-Einstieg verwendet `EXACT_STATE_V1` mit der Wertgleichheit des unveränderlichen Suchzustands. Identische noch ausstehende Zustände werden ohne weiteren Kandidatenplatz erkannt. Die beiden historischen V1-Richtlinien und ihre drei festgelegten Vergleichskontrollen bleiben ausdrücklich reproduzierbar.
+- **Befund.** Der [endliche Quellen- und Controllervergleich](exact-search-state.md) reproduziert auf dem vorherigen Hauptzweig einen verlorenen Syntaxpfad und erhält ihn mit der neuen Identität. Eine zweite Kontrolle erhält unterschiedliche pfadabhängige Fortsetzungen am gleichen Ausdruck. Bereits eingeplante identische Kandidaten verdrängen den folgenden eindeutigen Kandidaten nicht. Der öffentliche Sophie-Germain-Brückenfall bleibt beim neuen Standard innerhalb von 1.000 Zuständen negativ; der ausdrücklich gewählte zustandslokale Quotient und strukturelle Diversität erreichen die Faktorform. Der laufende Atlas hält diesen Budgetnachteil sichtbar. Drei weitere registrierte historische Vergleiche erhalten ihre bytegleichen Originalresultate durch eine ausdrücklich gewählte historische Identität; der allgemeine Autopilot-Aufruf bleibt beim aktuellen Standard, während `runPinned` die registrierte historische Kampagne wiedergibt. Beide Varianten werden mit jeweils zwölf direkten Suchläufen gegengeprüft.
+- **App-Verbraucher.** Auch der registrierte Track-C-Vergleich und die ursprüngliche Algebra-Galerie besitzen ausdrückliche historische Replay-Einstiege; ihre normalen Adapter und Generatoren bleiben beim exakten Standard. Die aktuellen Budgetnachteile beim symbolischen Sophie-Germain-Fall und bei der bekannten binomischen Endform bleiben als negative Kontrollen sichtbar. Wiederverwendete Macro-Baselines sind an ihre Suchidentität gebunden. [Verbraucher und Beleggrenzen](exact-search-state.md#nachgelagerte-app-verbraucher)
+- **Öffentliche Vergleichsartefakte.** Der eingefrorene Publikationsaufruf wählt historische BestFirst-, AStar-, Beam- und Shared-Fragment-Verträge ausdrücklich. Normale Vergleichsaufrufe behalten ihre aktuellen Standards und unterscheiden deren Herkunft in Konfigurationshash beziehungsweise `pathIdentity`. Budgets und eingefrorene Ergebnisdateien bleiben unverändert. [Arbeitsunterschiede und vollständiger Replay](exact-search-state.md#eingefrorene-vergleichspublikation)
+- **Aktuelle Capability-Evidenz.** Die laufende Capability-Matrix bindet die frisch erzeugte Release-Qualifikation des aktuellen Controllers. Ihre erneuerten Release-Hashes stimmen mit der unabhängigen Hosted-Ausführung überein; alle 14 Status-, Claim- und Blocker-Angaben sowie die Domain-Bindungen bleiben gleich. [Regeneration und Beleggrenzen](exact-search-state.md#aktuelle-capability-bindungen)
+- **Folgerung.** Konservative Zustandsidentität erhält die verfügbaren Fortsetzungsinformationen. Mehr Speicher oder Pfade sind möglich; allgemeiner Geschwindigkeitsgewinn, vollständige mechanische Arbeitsrechnung und kompakte Quotienten für weitere Controller sind damit nicht nachgewiesen.
+
+- [`BestFirstSyntaxContinuationTest.java`](../../regelsuche-search/src/test/java/de/regelsuche/search/strategy/BestFirstSyntaxContinuationTest.java#L19) <!-- strategy-code: regelsuche-search/src/test/java/de/regelsuche/search/strategy/BestFirstSyntaxContinuationTest.java | class BestFirstSyntaxContinuationTest { -->
+- [`BestFirstIdentityTradeoffTest.java`](../../regelsuche-experiments/src/test/java/de/regelsuche/benchmark/BestFirstIdentityTradeoffTest.java#L22) <!-- strategy-code: regelsuche-experiments/src/test/java/de/regelsuche/benchmark/BestFirstIdentityTradeoffTest.java | class BestFirstIdentityTradeoffTest { -->
+- [`MacroSearchIdentityCompatibilityTest.java`](../../app/src/test/java/de/regelsuche/benchmark/MacroSearchIdentityCompatibilityTest.java#L31) <!-- strategy-code: app/src/test/java/de/regelsuche/benchmark/MacroSearchIdentityCompatibilityTest.java | class MacroSearchIdentityCompatibilityTest { -->
+- [`ComparativeHistoricalPublicationTest.java`](../../regelsuche-benchmarks/src/test/java/de/regelsuche/benchmarks/ComparativeHistoricalPublicationTest.java#L31) <!-- strategy-code: regelsuche-benchmarks/src/test/java/de/regelsuche/benchmarks/ComparativeHistoricalPublicationTest.java | class ComparativeHistoricalPublicationTest { -->
+- [`SharedFragmentHistoricalPublicationTest.java`](../../regelsuche-benchmarks/src/test/java/de/regelsuche/benchmarks/SharedFragmentHistoricalPublicationTest.java#L23) <!-- strategy-code: regelsuche-benchmarks/src/test/java/de/regelsuche/benchmarks/SharedFragmentHistoricalPublicationTest.java | class SharedFragmentHistoricalPublicationTest { -->
+
 ## Gelernte Projektionen für verschachtelte Antworten
 
 - **Hypothese.** Lokale Gradientenprodukte liefern unbekannte gewichtete Eingangsrichtungen, auf denen kurze elementare Verschachtelungen gezielter als durch viele einzelne Baumänderungen vorgeschlagen werden können.
@@ -847,9 +863,20 @@ Der abgelöste Prüfer kann in derselben Ableitung AC-Vertauschung, eine Kürzun
 
 - **Folgerung.** Die zusätzliche Erreichbarkeit betrifft die geprüften Faktorisierungs- und Summenfälle. Für einen Effizienzvergleich sind vollständig vergleichbare Arbeitsmaße und tiefere Quellfälle nötig.
 
+Der additive Budgetpfad teilt einen versionierten Vorrat zwischen
+Quellenprüfung, Matching, Graph-/Klassenarbeit, Guards und geprüfter Extraktion.
+Er verweigert den nächsten deklarierten Vorgang vor dessen Ausführung und
+veröffentlicht bei einem Gesamtbudgetabbruch keinen Kandidaten. Historische
+Diagnose- und Zertifikatspfade bleiben erhalten. Die Kohorte besteht mit
+200/200 Fällen einschließlich 19 neuer Kontrollen; separat kompilierte
+Originalquellen liefern bytegleiche Zähler und Zertifikate für vier Beobachtungen.
+[Vertrag, Abbruchpunkte und Messgrenzen](native-scalar-work-budget.md).
+
 [Protokoll und Befunde](native-scalar-saturation.md)
 
-- [`NativeScalarSaturation.java`](../../regelsuche-egraph/src/main/java/de/regelsuche/egraph/NativeScalarSaturation.java#L13) <!-- strategy-code: regelsuche-egraph/src/main/java/de/regelsuche/egraph/NativeScalarSaturation.java | public final class NativeScalarSaturation { -->
+- [`NativeScalarSaturation.java`](../../regelsuche-egraph/src/main/java/de/regelsuche/egraph/NativeScalarSaturation.java#L14) <!-- strategy-code: regelsuche-egraph/src/main/java/de/regelsuche/egraph/NativeScalarSaturation.java | public final class NativeScalarSaturation { -->
+- [`DeclaredWorkBudget.java`](../../regelsuche-core/src/main/java/de/regelsuche/work/DeclaredWorkBudget.java#L14) <!-- strategy-code: regelsuche-core/src/main/java/de/regelsuche/work/DeclaredWorkBudget.java | public record DeclaredWorkBudget(String schema, String modelRevision, List<String> phases, long maximumUnits) { -->
+- [`NativeScalarWorkBudgetTest.java`](../../regelsuche-egraph/src/test/java/de/regelsuche/egraph/NativeScalarWorkBudgetTest.java#L19) <!-- strategy-code: regelsuche-egraph/src/test/java/de/regelsuche/egraph/NativeScalarWorkBudgetTest.java | class NativeScalarWorkBudgetTest { -->
 - [`NativeScalarComparison.java`](../../regelsuche-benchmarks/src/main/java/de/regelsuche/benchmarks/NativeScalarComparison.java#L25) <!-- strategy-code: regelsuche-benchmarks/src/main/java/de/regelsuche/benchmarks/NativeScalarComparison.java | final class NativeScalarComparison { -->
 - [`NativeScalarDiagnostics.java`](../../regelsuche-benchmarks/src/main/java/de/regelsuche/benchmarks/NativeScalarDiagnostics.java#L37) <!-- strategy-code: regelsuche-benchmarks/src/main/java/de/regelsuche/benchmarks/NativeScalarDiagnostics.java | final class NativeScalarDiagnostics { -->
 - [`ScalarGuardFactsTest.java`](../../regelsuche-egraph/src/test/java/de/regelsuche/egraph/proof/ScalarGuardFactsTest.java#L11) <!-- strategy-code: regelsuche-egraph/src/test/java/de/regelsuche/egraph/proof/ScalarGuardFactsTest.java | class ScalarGuardFactsTest { -->
@@ -1019,6 +1046,16 @@ Z3 4.13.3 gibt bei manchen reellen Ungleichungen ein arithmetisches Lemma mit ex
 - [`ProspectiveFormationArchive.java`](../../regelsuche-discovery/src/main/java/de/regelsuche/discovery/representation/ProspectiveFormationArchive.java#L27) <!-- strategy-code: regelsuche-discovery/src/main/java/de/regelsuche/discovery/representation/ProspectiveFormationArchive.java | public final class ProspectiveFormationArchive { -->
 - [`ProspectiveFormationArchiveTest.java`](../../regelsuche-discovery/src/test/java/de/regelsuche/discovery/representation/ProspectiveFormationArchiveTest.java#L27) <!-- strategy-code: regelsuche-discovery/src/test/java/de/regelsuche/discovery/representation/ProspectiveFormationArchiveTest.java | class ProspectiveFormationArchiveTest { -->
 
+## Fehlende Arbeitsmessungen einer zielungebundenen Suche ausweisen
+
+- **Hypothese.** Eine an die vorhandene Ausführung gebundene Projektion kann gemessene Kandidatenwerte und fehlende Produktionsarbeit unterscheiden, ohne die historische Suche oder ihre Belege umzudeuten.
+- **Umsetzungsstand.** Der neue Discovery-Leser bindet Run-ID, Ausführung, Eingabe, Plan und Heuristik. Er erhält den vorhandenen Aufruf-/Kandidaten-/Mathematikvektor und verwendet den allgemeinen Core-Messwerttyp für ungemessene Phasen. Die Gesamtabrechnung bleibt leer; Strategie, Budgets und v1-Persistenz bleiben unverändert.
+- **Befund.** Die Kandidatengrenze wird im bestehenden Workspace als `maxVisitedExpressions * maxCandidatesPerState` geführt. Der Generator materialisiert Rewrite-Versuche vor der Begrenzung seiner Rückgabe; aus deren Anzahl folgt deshalb keine vollständige Arbeitsmessung. Sieben neue Projektionskontrollen und 14 bestehende Workspace-/Persistenzkontrollen bestehen auf Java 25; die neue Produktions- und Testquelle wird mit `-Xlint:all -Werror` geprüft. [Vertrag und Prüfungen](target-free-work-projection.md)
+- **Folgerung.** Die Projektion dient der ehrlichen Zuordnung vorhandener Beobachtungen. Sie begründet weder Gesamtbudget-Parität noch einen Leistungs- oder Vollständigkeitsanspruch für die Forschungsfrage #750.
+
+- [`TargetFreeSearchWorkProjection.java`](../../regelsuche-discovery/src/main/java/de/regelsuche/discovery/representation/TargetFreeSearchWorkProjection.java#L18) <!-- strategy-code: regelsuche-discovery/src/main/java/de/regelsuche/discovery/representation/TargetFreeSearchWorkProjection.java | public final class TargetFreeSearchWorkProjection { -->
+- [`TargetFreeSearchWorkProjectionTest.java`](../../regelsuche-discovery/src/test/java/de/regelsuche/discovery/representation/TargetFreeSearchWorkProjectionTest.java#L30) <!-- strategy-code: regelsuche-discovery/src/test/java/de/regelsuche/discovery/representation/TargetFreeSearchWorkProjectionTest.java | class TargetFreeSearchWorkProjectionTest { -->
+
 ## Wiederholte Teilausdrücke als exakten Rechenplan ausführen
 
 - **Hypothese.** Eine aus dem Quellbaum gewählte gemeinsame Definition spart auf externen Ausdrücken ausgeführte rationale Operationen.
@@ -1046,7 +1083,7 @@ Z3 4.13.3 gibt bei manchen reellen Ungleichungen ein arithmetisches Lemma mit ex
 - **Befund.** Bei einer Regel und zwölf positiven Fällen sanken die insgesamt erkundeten Zustände von 423 auf 32. Alle zwölf Negativkontrollen bestanden. [Protokoll und Reproduktion](../autopilot-controller-comparison-results.md#qualification-after-handoff) · [Versionierte Qualifikation](https://github.com/carstenartur/Regelsuche/blob/7b3827d3ba7bd7eeb720a7b28d892b76738a50e2/research/benchmarks/track-f-stage-allocation/qualification.json.gz)
 - **Folgerung.** Als positiven Referenzfall für eingesparte Suchzustände verwenden. Transfer und Gesamtkosten mit weiteren Familien prüfen.
 
-- [`TrackFQualificationComparison.java`](../../regelsuche-release/src/main/java/de/regelsuche/release/TrackFQualificationComparison.java#L18) <!-- strategy-code: regelsuche-release/src/main/java/de/regelsuche/release/TrackFQualificationComparison.java | public final class TrackFQualificationComparison { -->
+- [`TrackFQualificationComparison.java`](../../regelsuche-release/src/main/java/de/regelsuche/release/TrackFQualificationComparison.java#L19) <!-- strategy-code: regelsuche-release/src/main/java/de/regelsuche/release/TrackFQualificationComparison.java | public final class TrackFQualificationComparison { -->
 - [`TrackFQualificationComparisonTest.java`](../../regelsuche-release/src/test/java/de/regelsuche/release/TrackFQualificationComparisonTest.java#L17) <!-- strategy-code: regelsuche-release/src/test/java/de/regelsuche/release/TrackFQualificationComparisonTest.java | class TrackFQualificationComparisonTest { -->
 
 ## Gelernte Zwischenform für Faktorisierung
@@ -1565,10 +1602,20 @@ Aus diesen Einzelfällen lässt sich kein allgemeiner Suchvorteil ableiten.
 - [`HybridSearchStrategy.java`](../../regelsuche-search/src/main/java/de/regelsuche/search/strategy/HybridSearchStrategy.java#L17) <!-- strategy-code: regelsuche-search/src/main/java/de/regelsuche/search/strategy/HybridSearchStrategy.java | public class HybridSearchStrategy implements SearchStrategy { -->
 - [`MonteCarloTreeSearchStrategyTest.java`](../../regelsuche-search/src/test/java/de/regelsuche/search/strategy/MonteCarloTreeSearchStrategyTest.java#L18) <!-- strategy-code: regelsuche-search/src/test/java/de/regelsuche/search/strategy/MonteCarloTreeSearchStrategyTest.java | class MonteCarloTreeSearchStrategyTest { -->
 
+## Identische ausstehende Beam-Kandidaten nur einmal aufnehmen
+
+- **Hypothese.** Wiederholte identische Vorschläge dürfen keine weiteren Kandidaten- oder Beam-Plätze verbrauchen und dadurch andere zulässige Nachfolger verdrängen.
+- **Umsetzungsstand.** Die gewöhnliche Beam-Suche vergleicht vollständige unveränderliche `SearchState`-Werte beim Aufbau des nächsten Frontiers, vor Kandidatenzählung und Breitenbegrenzung. Der Index gilt nur für diesen Frontier. Ein vorhandenes Suchgedächtnis protokolliert die konkrete verworfene Dublette. Der ausdrücklich historische Beam-Modus behält seine frühere Zählung; aktuelle Vergleichsberichte binden die neue Pending-Richtlinie in ihren Konfigurationshash.
+- **Befund.** Beim echten Regelpaar für `(x + 0) * 1` verdrängt eine zweite Kopie der ersten Transformation den Nachfolger `x + 0`: sowohl bei Kandidatenlimit zwei und Beam-Breite acht als auch bei Kandidatenlimit zehn und Beam-Breite zwei. Auf dem ursprünglichen Controller scheitern genau die vier Kontrollen mit zwei oder vier Kopien. Die Korrektur erhält dieselben vollständigen Zustände wie bei einer Kopie. Der getrennt aufgebaute Referenzmatcher spielt jede ausgegebene Kante nach; eine weitere Kontrolle erhält beide unterschiedlichen primitiven Pfade nach `x`. [Vertrag und Grenzen](../search-intelligence.md#transposition-table), [lokale Nachweisquittung](beam-pending-candidates/qualification.json).
+- **Folgerung.** Die Korrektur schützt begrenzte Plätze bei wiederholten Anbieterantworten. Sie belegt keine Vollständigkeit der Beam-Suche, keine allgemeine Laufzeitbeschleunigung und keinen neuen semantischen Quotienten. Die allgemeinen Forschungsziele aus #661, #662 und #696 bleiben offen.
+
+- [`BeamSearchStrategy.java`](../../regelsuche-search/src/main/java/de/regelsuche/search/strategy/BeamSearchStrategy.java#L15) <!-- strategy-code: regelsuche-search/src/main/java/de/regelsuche/search/strategy/BeamSearchStrategy.java | public class BeamSearchStrategy implements SearchStrategy { -->
+- [`BeamPendingCandidatesTest.java`](../../regelsuche-search/src/test/java/de/regelsuche/search/strategy/BeamPendingCandidatesTest.java#L23) <!-- strategy-code: regelsuche-search/src/test/java/de/regelsuche/search/strategy/BeamPendingCandidatesTest.java | class BeamPendingCandidatesTest { -->
+
 ## Suchfortsetzungen bei dauerhaftem Suchgedächtnis
 
 - **Hypothese.** Dauerhafte Wertbeobachtungen dürfen keine Fortsetzung abschneiden, deren Zulässigkeit von der im aktuellen Lauf verwendeten Anwendungshistorie abhängt.
-- **Umsetzungsstand.** BestFirst zeichnet dauerhafte Beobachtungen für alle Zielmodi auf. Über erneute Besuche entscheidet der bestehende typisierte lokale Schlüssel. Beam, strukturelle Diversität und die Suche mit festem Zufalls-Seed prüfen Dubletten im eigenen Lauf anhand exakter Syntax, Annahmen, Regelanwendungen und Pfadeigenschaften. Die dauerhafte Tabelle sammelt Wertbeobachtungen.
+- **Umsetzungsstand.** BestFirst zeichnet dauerhafte Beobachtungen für alle Zielmodi auf. Über erneute Besuche entscheidet im gewöhnlichen Einstieg die lokale `SearchState`-Wertgleichheit einschließlich exakter Syntax und geordnetem Pfad. Ausdrücklich gewählte historische oder Quotientenprofile behalten ihre versionierten Fortsetzungsverträge. Beam, strukturelle Diversität und die Suche mit festem Zufalls-Seed prüfen Dubletten im eigenen Lauf anhand exakter Syntax, Annahmen, Regelanwendungen und Pfadeigenschaften. Die dauerhafte Tabelle sammelt Wertbeobachtungen.
 - **Befund.** BestFirst, Beam und die Suche mit festem Zufalls-Seed erreichen aus `((x^2)^2)^2` über `(x ^ 4) ^ 2` den Ausdruck `x ^ 8`. Die früheren Kürzungen anhand gespeicherter Wertbeobachtungen konnten diese Fortsetzung unterdrücken. Beam, strukturelle Diversität und die Suche mit festem Zufalls-Seed erkunden auf `x + 0` dieselben Zustände mit leerem und vorgewärmtem Gedächtnis. [Vertrag, Vergleich und Grenzen](../search-intelligence.md#continuation-regression-and-limits)
 - **Folgerung.** Dauerhafte Wertstatistik kann spätere Suchen informieren. Ein gültiger Abbruch benötigt Evidenz aus dem aktuellen Lauf. Der Befund betrifft zwei begrenzte Regelinventare. Der allgemeinere Quotient und die Skalierung unter vergleichbaren Budgets bleiben in #661 und #696 offen.
 
