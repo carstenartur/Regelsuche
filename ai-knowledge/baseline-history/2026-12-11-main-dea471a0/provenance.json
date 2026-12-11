@@ -1,0 +1,128 @@
+{
+  "schema": "accepted-main-native-reproduction-reference/v1",
+  "accepted_commit": "dea471a0e915989100237c3a6f1d1c43d80e8dee",
+  "accepted_tree": "a4eb2f50a4e810b87e28e90c4701cd913b43752d",
+  "accepted_ordered_parents": [
+    "b0a98fea417a5e3e7d73899ae745179faea1abea",
+    "9a642488864afbb383fc9f35f122ca447e475818"
+  ],
+  "accepted_at_utc": "2026-12-11T06:10:01Z",
+  "baseline_change_parent": "dea471a0e915989100237c3a6f1d1c43d80e8dee",
+  "original_ci_run": 48717134727,
+  "original_ci_url": "https://github.com/carstenartur/Regelsuche/actions/runs/48717134727",
+  "original_ci_event": "pull_request",
+  "original_ci_conclusion": "success",
+  "original_ci_attempt": 1,
+  "original_ci_head": "9a642488864afbb383fc9f35f122ca447e475818",
+  "original_ci_test_merge": "362f1bdbdfeb6c919aa1cc0861aaaabadb1915a4",
+  "all_fourteen_authorities_and_aggregate_passed": true,
+  "original_ci_publication": "skipped for pull_request event",
+  "original_ci_artifact_downloaded": false,
+  "original_ci_archive_sha256_independently_verified": false,
+  "measurement_origin": "Fresh complete native reproduction of actual accepted main after regular merge, using its own unchanged committed da6 reference",
+  "source_blob_count": 9061,
+  "source_blob_matches": 9059,
+  "declared_checkout_line_ending_transforms": [
+    {
+      "archive_blob": "5e7e88a8e4e4054d7142f487e5acd6dffbdb183f",
+      "archive_bytes": 141,
+      "archive_sha256": "8e9b1bb3d02801919ff1d1fbcdb8c881812a48211d069148556b8478e8cc494b",
+      "conversion": "git-archive CRLF checkout conversion; complete binary comparison verified",
+      "git_blob": "406add899ac8f51217e2021d7d87762b98159fba",
+      "git_blob_bytes": 137,
+      "git_blob_sha256": "8770dd2dbd3f979fcb2afe032c17b77d626a4c74c66ff2406635c98f937fe87f",
+      "mode": "100644",
+      "path": "app/src/main/scripts/regelsuche.bat"
+    },
+    {
+      "archive_blob": "03754c4c3d9206f5c9ef69e41990dfe26a05251e",
+      "archive_bytes": 4888,
+      "archive_sha256": "f17917f8dbe61182b149273ee78090fec1197442c3f38276af907bfa5190db16",
+      "conversion": "git-archive CRLF checkout conversion; complete binary comparison verified",
+      "git_blob": "3185a43f78fabec15ca99b0ca6bf1e666218d5ca",
+      "git_blob_bytes": 4776,
+      "git_blob_sha256": "31ec098bd961c460b62875950c3eff5c8213bcb0bbde38d769b88512877fd21f",
+      "mode": "100644",
+      "path": "gradlew.bat"
+    }
+  ],
+  "unexplained_source_mismatches": 0,
+  "reference_before_refresh_sha256": "807f22b645e5cd80c3c70fbfd9dfdd837aca0c43284014f7dea0a5a69f792bc5",
+  "new_reference_snapshot_sha256": "d2cf9e495bb1485fefa9573c65a75fb79b81efadc67d6ab22f549aded2b0b8d1",
+  "new_reference_metrics": {
+    "schemaVersion": 1,
+    "estimatedContextTokens": 1161240.0,
+    "conceptRadius": 153.0,
+    "dependencyRadius": 400.0,
+    "knowledgeDensity": 332.0,
+    "contextLocality": 0.0,
+    "compressionRatio": 0.010333781130515656,
+    "aiCognitiveComplexity": 1361.24,
+    "aiCognitiveDebt": 1295.14,
+    "aiContextDebt": 13.01,
+    "contextDebtModelVersion": "context-footprint-v3"
+  },
+  "accepted_source_original_reference_increase": 7160,
+  "unchanged_allowance": 15000,
+  "native_gate_results": [
+    {
+      "name": "native",
+      "exit": 0,
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "hotspot",
+      "exit": 0,
+      "log_sha256": "513066c419be2cf1bc353747af7650506325919fee08c43a2f11a38d4223dd62"
+    },
+    {
+      "name": "historical-artifacts",
+      "exit": 0,
+      "log_sha256": "de4a6a61117cdb7bf187929389aeb39c9290174e079b38ce0c1ae690441ad05f"
+    },
+    {
+      "name": "historical-negative-controls",
+      "exit": 0,
+      "log_sha256": "35649ccb7621214ac024bd31428022d326fb76b6926043ad7d6527b41cd3c0f8"
+    }
+  ],
+  "method_hotspot_count": 17,
+  "method_hotspot_violations": 0,
+  "historical_negative_control_tests": 8,
+  "verified_extractor_source_files": 37,
+  "verified_dependency_artifacts": 19,
+  "unchanged_policy_sha256": {
+    "config/quality/complexity-hotspots.json": "67cfc003891fcb8765a0d9999ce68fe4d65f357d189af21d099d6e3dbb3b50d4",
+    "ai-knowledge-verification/build.gradle": "d98aab126212c0a594a46faf9b94fc01b3adcbb98c491d6b2aeb5549792b891b",
+    "gradle/ai-knowledge-verification.gradle": "dc0d8833e2fbb0cf045326b4a6924abc0717dfa21247b6a026d4ad5915176368",
+    "gradle.properties": "2d0c622ff20ce78d0432c004df2dba7af170bdb50f5ce68faffdc5bcd1f1b285",
+    "settings.gradle": "4f0aede6b6e36d32fa8fc84f301bed1d98fe0d295d2775d0d1aa32a6a34265af",
+    "ai-knowledge/capabilities.seed.yaml": "16d64630109485ca14a5c1566d64084f3b932d7edf52bf70facd4274de0b8d0b",
+    "ai-knowledge/claims.seed.yaml": "013935ebad67ff3868602be8c68b73dba723610ad5ba728113f87e114f3dc108"
+  },
+  "native_reproduction_archive": {
+    "path": "native-reproduction.tar.gz",
+    "bytes": 3280107,
+    "sha256": "26991e054d98bd1e6176fb7a4a58ebe596fcef6d9492569c0267600278a5498d",
+    "file_count": 54
+  },
+  "source_manifest_sha256": "c3c4d91a181f891159346ad0614d18a52e8b797b8264449f8f8cd17aa72e12e0",
+  "tool_manifest_sha256": "0c68a55cf37d7114f55c05f0406b5cc88b97a91995587fbfc927ed08ff0b018d",
+  "report_sha256": {
+    "metrics-snapshot.json": "d2cf9e495bb1485fefa9573c65a75fb79b81efadc67d6ab22f549aded2b0b8d1",
+    "check.json": "b5d8395e64f692cf816420685700cefa049aa4557c9cb0e998aa40894b826051",
+    "trend.json": "89c2ad0124b672b9adadf9613a40a40dd8f2eeab85b3d20d42f3d85782b30168",
+    "complexity.json": "9720a4b516daec6a8aee70b7bb10030694c5902808d1612c6991a09ed0a3245c"
+  },
+  "original_combined_candidate_rejection_archive": {
+    "path": "rejected-combined-native.tar.gz",
+    "bytes": 2449746,
+    "sha256": "fb37e0c80d40e4314070abc99531d9c659b9cd3c001457ebe788addfca2b7c12",
+    "file_count": 46
+  },
+  "original_combined_candidate_rejection_provenance": "rejected-combined-provenance.json",
+  "original_histories_modified": false,
+  "candidate_measurement_used_as_reference": false,
+  "thresholds_selectors_estimator_weights_modified": false,
+  "new_candidate_requires_own_fresh_extraction_and_full_ci": true
+}

@@ -828,9 +828,20 @@ Der abgelöste Prüfer kann in derselben Ableitung AC-Vertauschung, eine Kürzun
 
 - **Folgerung.** Die zusätzliche Erreichbarkeit betrifft die geprüften Faktorisierungs- und Summenfälle. Für einen Effizienzvergleich sind vollständig vergleichbare Arbeitsmaße und tiefere Quellfälle nötig.
 
+Der additive Budgetpfad teilt einen versionierten Vorrat zwischen
+Quellenprüfung, Matching, Graph-/Klassenarbeit, Guards und geprüfter Extraktion.
+Er verweigert den nächsten deklarierten Vorgang vor dessen Ausführung und
+veröffentlicht bei einem Gesamtbudgetabbruch keinen Kandidaten. Historische
+Diagnose- und Zertifikatspfade bleiben erhalten. Die Kohorte besteht mit
+200/200 Fällen einschließlich 19 neuer Kontrollen; separat kompilierte
+Originalquellen liefern bytegleiche Zähler und Zertifikate für vier Beobachtungen.
+[Vertrag, Abbruchpunkte und Messgrenzen](native-scalar-work-budget.md).
+
 [Protokoll und Befunde](native-scalar-saturation.md)
 
-- [`NativeScalarSaturation.java`](../../regelsuche-egraph/src/main/java/de/regelsuche/egraph/NativeScalarSaturation.java#L13) <!-- strategy-code: regelsuche-egraph/src/main/java/de/regelsuche/egraph/NativeScalarSaturation.java | public final class NativeScalarSaturation { -->
+- [`NativeScalarSaturation.java`](../../regelsuche-egraph/src/main/java/de/regelsuche/egraph/NativeScalarSaturation.java#L14) <!-- strategy-code: regelsuche-egraph/src/main/java/de/regelsuche/egraph/NativeScalarSaturation.java | public final class NativeScalarSaturation { -->
+- [`DeclaredWorkBudget.java`](../../regelsuche-core/src/main/java/de/regelsuche/work/DeclaredWorkBudget.java#L14) <!-- strategy-code: regelsuche-core/src/main/java/de/regelsuche/work/DeclaredWorkBudget.java | public record DeclaredWorkBudget(String schema, String modelRevision, List<String> phases, long maximumUnits) { -->
+- [`NativeScalarWorkBudgetTest.java`](../../regelsuche-egraph/src/test/java/de/regelsuche/egraph/NativeScalarWorkBudgetTest.java#L19) <!-- strategy-code: regelsuche-egraph/src/test/java/de/regelsuche/egraph/NativeScalarWorkBudgetTest.java | class NativeScalarWorkBudgetTest { -->
 - [`NativeScalarComparison.java`](../../regelsuche-benchmarks/src/main/java/de/regelsuche/benchmarks/NativeScalarComparison.java#L25) <!-- strategy-code: regelsuche-benchmarks/src/main/java/de/regelsuche/benchmarks/NativeScalarComparison.java | final class NativeScalarComparison { -->
 - [`NativeScalarDiagnostics.java`](../../regelsuche-benchmarks/src/main/java/de/regelsuche/benchmarks/NativeScalarDiagnostics.java#L37) <!-- strategy-code: regelsuche-benchmarks/src/main/java/de/regelsuche/benchmarks/NativeScalarDiagnostics.java | final class NativeScalarDiagnostics { -->
 - [`ScalarGuardFactsTest.java`](../../regelsuche-egraph/src/test/java/de/regelsuche/egraph/proof/ScalarGuardFactsTest.java#L11) <!-- strategy-code: regelsuche-egraph/src/test/java/de/regelsuche/egraph/proof/ScalarGuardFactsTest.java | class ScalarGuardFactsTest { -->
@@ -999,6 +1010,16 @@ Z3 4.13.3 gibt bei manchen reellen Ungleichungen ein arithmetisches Lemma mit ex
 - [`TargetFreeHeldOutContainerReproductionVerifierTest.java`](../../regelsuche-discovery/src/test/java/de/regelsuche/discovery/representation/TargetFreeHeldOutContainerReproductionVerifierTest.java#L20) <!-- strategy-code: regelsuche-discovery/src/test/java/de/regelsuche/discovery/representation/TargetFreeHeldOutContainerReproductionVerifierTest.java | class TargetFreeHeldOutContainerReproductionVerifierTest { -->
 - [`ProspectiveFormationArchive.java`](../../regelsuche-discovery/src/main/java/de/regelsuche/discovery/representation/ProspectiveFormationArchive.java#L27) <!-- strategy-code: regelsuche-discovery/src/main/java/de/regelsuche/discovery/representation/ProspectiveFormationArchive.java | public final class ProspectiveFormationArchive { -->
 - [`ProspectiveFormationArchiveTest.java`](../../regelsuche-discovery/src/test/java/de/regelsuche/discovery/representation/ProspectiveFormationArchiveTest.java#L27) <!-- strategy-code: regelsuche-discovery/src/test/java/de/regelsuche/discovery/representation/ProspectiveFormationArchiveTest.java | class ProspectiveFormationArchiveTest { -->
+
+## Fehlende Arbeitsmessungen einer zielungebundenen Suche ausweisen
+
+- **Hypothese.** Eine an die vorhandene Ausführung gebundene Projektion kann gemessene Kandidatenwerte und fehlende Produktionsarbeit unterscheiden, ohne die historische Suche oder ihre Belege umzudeuten.
+- **Umsetzungsstand.** Der neue Discovery-Leser bindet Run-ID, Ausführung, Eingabe, Plan und Heuristik. Er erhält den vorhandenen Aufruf-/Kandidaten-/Mathematikvektor und verwendet den allgemeinen Core-Messwerttyp für ungemessene Phasen. Die Gesamtabrechnung bleibt leer; Strategie, Budgets und v1-Persistenz bleiben unverändert.
+- **Befund.** Die Kandidatengrenze wird im bestehenden Workspace als `maxVisitedExpressions * maxCandidatesPerState` geführt. Der Generator materialisiert Rewrite-Versuche vor der Begrenzung seiner Rückgabe; aus deren Anzahl folgt deshalb keine vollständige Arbeitsmessung. Sieben neue Projektionskontrollen und 14 bestehende Workspace-/Persistenzkontrollen bestehen auf Java 25; die neue Produktions- und Testquelle wird mit `-Xlint:all -Werror` geprüft. [Vertrag und Prüfungen](target-free-work-projection.md)
+- **Folgerung.** Die Projektion dient der ehrlichen Zuordnung vorhandener Beobachtungen. Sie begründet weder Gesamtbudget-Parität noch einen Leistungs- oder Vollständigkeitsanspruch für die Forschungsfrage #750.
+
+- [`TargetFreeSearchWorkProjection.java`](../../regelsuche-discovery/src/main/java/de/regelsuche/discovery/representation/TargetFreeSearchWorkProjection.java#L18) <!-- strategy-code: regelsuche-discovery/src/main/java/de/regelsuche/discovery/representation/TargetFreeSearchWorkProjection.java | public final class TargetFreeSearchWorkProjection { -->
+- [`TargetFreeSearchWorkProjectionTest.java`](../../regelsuche-discovery/src/test/java/de/regelsuche/discovery/representation/TargetFreeSearchWorkProjectionTest.java#L30) <!-- strategy-code: regelsuche-discovery/src/test/java/de/regelsuche/discovery/representation/TargetFreeSearchWorkProjectionTest.java | class TargetFreeSearchWorkProjectionTest { -->
 
 ## Wiederholte Teilausdrücke als exakten Rechenplan ausführen
 

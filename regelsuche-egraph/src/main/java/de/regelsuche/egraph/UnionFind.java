@@ -16,15 +16,22 @@ public final class UnionFind {
     private final List<Integer> parent = new ArrayList<>();
     private final List<Integer> rank = new ArrayList<>();
     private final boolean observeWork;
+    private final java.util.function.LongConsumer beforeWork;
     private long observedWork;
 
     public UnionFind() { this(false); }
 
-    UnionFind(boolean observeWork) { this.observeWork = observeWork; }
+    UnionFind(boolean observeWork) { this(observeWork, null); }
+
+    UnionFind(boolean observeWork, java.util.function.LongConsumer beforeWork) {
+        this.observeWork = observeWork;
+        this.beforeWork = beforeWork;
+    }
 
     long observedWork() { return observedWork; }
 
     private void charge() {
+        if (beforeWork != null) beforeWork.accept(1);
         if (observeWork) observedWork++;
     }
 

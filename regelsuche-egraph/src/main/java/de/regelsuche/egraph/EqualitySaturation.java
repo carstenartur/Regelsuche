@@ -71,6 +71,13 @@ public final class EqualitySaturation {
         return NativeScalarSaturation.observe(input, rules, context, budget);
     }
 
+    /** Bounds the declared producer model, including preparation, checking and both final extractions. */
+    public NativeScalarSaturation.BudgetedResult saturateExactScalars(Expr input,
+            de.regelsuche.egraph.proof.ScalarExtractionProof.Context context, NativeScalarSaturation.Budget budget,
+            NativeScalarSaturation.Matcher matcher, de.regelsuche.work.DeclaredWorkBudget workBudget) {
+        return NativeScalarSaturation.runBudgeted(input, rules, context, budget, matcher, workBudget);
+    }
+
     /** Exact extraction for additive, non-negative per-node costs. */
     public Result saturate(EGraph graph, EClassId root, ToIntFunction<ENode> costOfNode) {
         Objects.requireNonNull(graph, "graph");
