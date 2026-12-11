@@ -35,7 +35,7 @@ final class LinkedAdditiveSearch {
             refit(terms, CoefficientBlocks.independent(terms.size()), y, magnitude, limit, frequencies, result);
             propose(terms, y, magnitude, limit, frequencies, result);
         }
-        if (offset != 0) terms.add(new Term("1", offset, 1, row -> 1, null));
+        if (offset != 0) terms.add(new Term("1", offset, 1, ScientificFormula.literal(1), null));
         propose(terms, y, magnitude, limit, frequencies, result);
         return result;
     }
@@ -156,11 +156,28 @@ final class LinkedAdditiveSearch {
             complexity += block.cost;
             blocks.add(block);
         }
+        var portable = portable(blocks);
+        if (portable != null) {
+            return new EquationModel("linked_additive", expression.toString(), complexity, blocks.size() + frequencies, portable);
+        }
         return new EquationModel("linked_additive", expression.toString(), complexity, blocks.size() + frequencies,
                 x -> {
                     double sum = 0;
                     for (Block block : blocks) sum += block.predict(x);
                     return sum;
                 });
+    }
+
+    private static ScientificFormula portable(List<Block> blocks) {
+        var result = ScientificFormula.literal(0);
+        for (Block block : blocks) {
+            var sum = ScientificFormula.literal(0);
+            for (Component component : block.terms) {
+                if (!(component.factor instanceof ScientificFormula factor) || factor.portableTree().isEmpty()) return null;
+                sum = sum.add(ScientificFormula.literal(component.weight).multiply(factor));
+            }
+            result = result.add(ScientificFormula.literal(block.amplitude).multiply(sum));
+        }
+        return result;
     }
 }

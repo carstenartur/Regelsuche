@@ -156,6 +156,9 @@ final class FormulaDomain {
                     a.low >= 1 ? 0 : -Double.MAX_VALUE, a.high <= 1 ? 0 : Double.MAX_VALUE);
             case EXP -> expand(Math.exp(a.low), Math.exp(a.high), 0, Double.MAX_VALUE);
             case TANH -> expand(Math.tanh(a.low), Math.tanh(a.high), -1, 1);
+            case ATAN -> expand(Math.atan(a.low), Math.atan(a.high),
+                    -Math.nextUp(Math.PI / 2), Math.nextUp(Math.PI / 2));
+            case SIGN -> new Range(Math.signum(a.low), Math.signum(a.high));
             case SIN, COS -> periodic(op, a);
             default -> null;
         };

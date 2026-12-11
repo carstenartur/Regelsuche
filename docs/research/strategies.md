@@ -17,6 +17,17 @@ Bei wiederaufgenommenen Strategien bleiben frühere Befunde über ihre
 Versuchslinks auffindbar. Die [Pflegeanleitung](../documentation-conventions.md#codeverweise-im-strategien-index)
 erklärt, wie sich die Zeilenverweise neu erzeugen lassen.
 
+## Native Wörterbuchformeln portabel weiterverwenden
+
+- **Hypothese.** Konstruktiv typisierte native Terme beseitigen eine Wiederverwendungslücke bei Formelseeds, Archiven und den mathematischen Verbrauchern.
+- **Umsetzungsstand.** Vorhandene Sparse-Dictionary-Spalten, gelernte Harmonische und gekoppelte Koeffizientenblöcke werden direkt als `ScientificFormula` aufgebaut. `atan` und `sign` werden über gemeinsame Evaluation, konservative Domänen und den begrenzten JSON-Transport unterstützt; keine Anzeigenamen werden geparst.
+- **Befund.** Die [native Vorher/nachher-Qualifikation](scientific-capabilities/portable/README.md) erhält 36 Captures mit 4.074 Features/Modellen und 338.142 Vorhersagewerten exakt, einschließlich Reihenfolge, Rankings, vorzeichenbehafteter Null und nichtendlicher Proben. NaN-Payload und -Vorzeichen sind dabei kanonisiert. Im gemeinsamen Quellenstand sinkt die bestehende optionale rekursive Referenz dagegen von 1/16 auf 0/16 Treffer: zusätzliche portable Startformeln verändern ihren Ablauf unter gleichem Budget. Native Referenz und neuer Projektionsgenerator behalten 4/16 beziehungsweise 15/16 Treffer. Die Portabilität ist damit ein Architekturgewinn mit offengelegtem Suchkompromiss, keine monotone Qualitätssteigerung aller optionalen Profile.
+- **Folgerung.** Gemeinsame Darstellung übernehmen, numerische Verträge erhalten. Nichtkonstante atan/sign-Stammfunktionen bleiben im getrennten Calculus-Stand ausdrücklich unsupported.
+
+- [`ScientificFormula.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/ScientificFormula.java#L89) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/ScientificFormula.java | public ScientificFormula atan() { return unary(Op.ATAN); } -->
+- [`PortableScientificUnaryTest.java`](../../regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/PortableScientificUnaryTest.java#L17) <!-- strategy-code: regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/PortableScientificUnaryTest.java | class PortableScientificUnaryTest { -->
+- [`PortableSparseDictionaryTest.java`](../../regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/PortableSparseDictionaryTest.java#L15) <!-- strategy-code: regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/PortableSparseDictionaryTest.java | class PortableSparseDictionaryTest { -->
+
 ## Explizit konfigurierte externe Formelvorschläge
 
 - **Hypothese.** Ein explizit angebundenes Modell kann aus Anpassungsdaten zusätzliche Formelstrukturen liefern, die anschließend durch denselben Anpasser und dieselben Holdouts wie lokale Kandidaten geprüft werden. Ein Nutzen für die Entdeckung muss gesondert verglichen werden.

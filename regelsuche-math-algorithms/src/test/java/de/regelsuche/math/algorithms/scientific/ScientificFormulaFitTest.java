@@ -89,6 +89,29 @@ class ScientificFormulaFitTest {
         assertTrue(first.evaluations() <= 40);
     }
 
+    @Test void structuralAssessmentSharesFitterParametersWithoutEvaluatingObservations() {
+        var square = input(0).pow(literal(2));
+        var parameterized = literal(1).multiply(input(0)).sin();
+        var proposals = new ScientificFormula[]{square.add(square),
+                literal(3).multiply(input(0).sin()).add(literal(2).multiply(input(0).sin())),
+                parameterized.add(parameterized), input(0).log()};
+        var x = rows(32, 1, 773, 1);
+        var y = values(input(0), x);
+        for (var proposal : proposals) {
+            var assessment = ScientificFormulaFit.assessStructure(proposal, 1, x.length, BUDGET);
+            var fitted = ScientificFormulaFit.fit(proposal, x, y, BUDGET);
+            assertTrue(assessment.eligible());
+            assertEquals(fitted.parameterCount(), assessment.parameterCount());
+        }
+        var tooFewRows = ScientificFormulaFit.assessStructure(input(0), 1, 2, BUDGET);
+        assertEquals(ScientificFormulaFit.StructuralStatus.PARAMETER_LIMIT, tooFewRows.status());
+        assertEquals(2, tooFewRows.parameterCount());
+        assertEquals(ScientificFormulaFit.StructuralStatus.INVALID_FORMULA,
+                ScientificFormulaFit.assessStructure(input(1), 1, 32, BUDGET).status());
+        var noEvaluation = new EquationCandidateBudget(1, 63, 12, 12, 0, 0, 1, 0, 11);
+        assertTrue(ScientificFormulaFit.assessStructure(input(0).log(), 1, 32, noEvaluation).eligible());
+    }
+
     static double[][] rows(int count, int columns, long seed, double span) {
         var random = new Random(seed);
         var result = new double[count][columns];

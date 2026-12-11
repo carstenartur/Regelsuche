@@ -64,3 +64,12 @@
 /app/src/main/resources/web/openapi/vendor/* -text
 /app/src/main/resources/web/vendor/licenses/* -text
 /app/src/main/resources/web/vendor-sha256.txt text eol=lf
+
+# Frozen scientific-capability evidence retains byte-addressed LF content.
+/docs/research/scientific-capabilities/** text eol=lf
+/docs/research/scientific-capabilities/**/*.log linguist-generated=true
+/docs/research/scientific-capabilities/**/*.txt linguist-generated=true
+/docs/research/scientific-capabilities/**/*.tsv linguist-generated=true
+/docs/research/scientific-capabilities/**/summary.json linguist-generated=true
+/docs/research/scientific-capabilities/**/qualification.json linguist-generated=true
+/docs/research/scientific-capabilities/*.bundle binary linguist-generated=true
