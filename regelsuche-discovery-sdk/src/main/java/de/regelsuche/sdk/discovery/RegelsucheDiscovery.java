@@ -7,10 +7,12 @@ import de.regelsuche.discovery.domain.DomainDiscoveryRunner;
 import de.regelsuche.discovery.scientific.ConfiguredFormulaProvider;
 import de.regelsuche.discovery.scientific.ExactSequenceSpectrum;
 import de.regelsuche.discovery.scientific.ScientificEquationDiscovery;
+import de.regelsuche.discovery.scientific.EquationProviderConfiguration;
 import de.regelsuche.discovery.scientific.ScientificLawArchiveCodec;
 import de.regelsuche.discovery.scientific.ScientificLearningCodec;
 import de.regelsuche.math.algorithms.scientific.EquationModel;
 import de.regelsuche.math.algorithms.scientific.AdditiveKnotCandidates;
+import de.regelsuche.math.algorithms.scientific.BidirectionalEquationCandidates;
 import de.regelsuche.math.algorithms.scientific.ProjectedResponseCandidates;
 import de.regelsuche.math.algorithms.scientific.PolynomialModulationCandidates;
 import de.regelsuche.math.algorithms.scientific.MultipleShooting;
@@ -33,6 +35,7 @@ import de.regelsuche.math.algorithms.scientific.TransientEquationFit;
 import de.regelsuche.math.algorithms.scientific.SensorLag;
 import de.regelsuche.math.algorithms.scientific.ScientificFormula;
 import de.regelsuche.math.algorithms.scientific.EquationSearchResult;
+import de.regelsuche.math.algorithms.scientific.EquationSearchRun;
 import de.regelsuche.math.algorithms.scientific.ConditionedWaveform;
 import de.regelsuche.math.algorithms.scientific.FrequencyLawResult;
 import de.regelsuche.math.algorithms.scientific.PolynomialFeedback;
@@ -499,6 +502,16 @@ public final class RegelsucheDiscovery {
         return new ProjectedResponseCandidates(limits);
     }
 
+    /** Optional bounded input/response meet-in-the-middle search in the mathematical core. */
+    public static BidirectionalEquationCandidates bidirectionalEquationCandidateProvider() {
+        return new BidirectionalEquationCandidates();
+    }
+
+    /** The same fitting-only provider with explicit frontier and preprocessing limits. */
+    public static BidirectionalEquationCandidates bidirectionalEquationCandidateProvider(BidirectionalEquationCandidates.Limits limits) {
+        return new BidirectionalEquationCandidates(limits);
+    }
+
     /** Creates optional polynomial phase/envelope proposals for one scalar measurement graph. */
     public static PolynomialModulationCandidates polynomialModulationCandidateProvider() {
         return new PolynomialModulationCandidates();
@@ -522,6 +535,18 @@ public final class RegelsucheDiscovery {
     public static EquationSearchResult discoverEquationsWithOptions(double[][] measurements, double[] targets,
             EquationSearchOptions options) {
         return ScientificEquationDiscovery.discoverWithOptions(measurements, targets, options);
+    }
+
+    /** Declarative provider selection, sharing the CLI and active-experiment pipeline. */
+    public static EquationSearchRun discoverConfiguredEquations(double[][] measurements, double[] targets,
+            EquationSearchOptions options, EquationProviderConfiguration configuration) {
+        return ScientificEquationDiscovery.discoverConfigured(measurements, targets, options, configuration);
+    }
+
+    /** Declarative provider selection with complete-series holdouts. */
+    public static EquationSearchRun discoverConfiguredEquations(double[][] measurements, double[] targets,
+            long[] seriesIds, EquationSearchOptions options, EquationProviderConfiguration configuration) {
+        return ScientificEquationDiscovery.discoverConfigured(measurements, targets, seriesIds, options, configuration);
     }
 
     /** Uses the selected candidate sources and holds out complete target measurement series. */

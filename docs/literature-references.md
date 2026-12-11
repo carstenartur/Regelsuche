@@ -5,6 +5,12 @@ Quelle und einen Literaturfund nach der Herleitung. Die Literaturdaten werden se
 versioniert. Die Prüfsummen der gespeicherten Herleitung und der Beweisartefakte
 bleiben auch bei einer späteren Zuordnung einer Fundstelle gültig.
 
+Für mathematische Verfahren, die wir aus Veröffentlichungen implementieren, gilt die
+[Konvention zur wissenschaftlichen Herkunft](research/method-provenance.md).
+Sie ergänzt die hier beschriebenen Quellen an einzelnen Herleitungsschritten um die
+methodische Herkunft des Algorithmus, seine Anpassungen und die Versuchsprovenienz.
+Die vollständigen Literaturangaben stehen in [references.bib](research/references.bib).
+
 ## Quellen im Replay und Export
 
 Mit `REGELSUCHE_LITERATURE_CATALOG=/pfad/zum/katalog.json` oder der JVM-Eigenschaft

@@ -2,7 +2,9 @@ package de.regelsuche.sdk.discovery;
 
 import de.regelsuche.math.algorithms.scientific.DiscriminatingMeasurement;
 import de.regelsuche.math.algorithms.scientific.EquationSearchOptions;
+import de.regelsuche.math.algorithms.scientific.EquationSearchEvidence;
 import de.regelsuche.math.algorithms.scientific.EquationSearchResult;
+import de.regelsuche.discovery.scientific.EquationProviderConfiguration;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.IdentityHashMap;
@@ -40,6 +42,10 @@ public final class ActiveEquationExperiments {
                 throw new IllegalArgumentException("invalid search or noise parameters");
             }
         }
+        /** Selects providers through an additive envelope; this record keeps its original six components. */
+        public ConfiguredOptions withProviders(EquationProviderConfiguration configuration) {
+            return new ConfiguredOptions(this, configuration);
+        }
     }
 
     /** Prediction intervals are sealed before the reading. Empty means the design could not distinguish models. */
@@ -48,6 +54,22 @@ public final class ActiveEquationExperiments {
 
     public record Result(List<Round> rounds, long spent, EquationSearchResult equations) {
         public Result { rounds = List.copyOf(rounds); }
+    }
+
+    public record ConfiguredOptions(Options options, EquationProviderConfiguration providers) {
+        public ConfiguredOptions { Objects.requireNonNull(options); Objects.requireNonNull(providers); }
+    }
+
+    /** The original result and the immutable evidence of every fit in one configured experiment. */
+    public record ConfiguredResult(Result result, List<EquationSearchEvidence> searchHistory) {
+        public ConfiguredResult { Objects.requireNonNull(result); searchHistory = List.copyOf(searchHistory); }
+        public List<Round> rounds() { return result.rounds(); }
+        public long spent() { return result.spent(); }
+        public EquationSearchResult equations() { return result.equations(); }
+    }
+
+    public record ConfiguredConfirmationResult(ConfiguredResult result, OptionalDouble confirmedPrediction) {
+        public ConfiguredConfirmationResult { Objects.requireNonNull(result); Objects.requireNonNull(confirmedPrediction); }
     }
 
     /**
@@ -61,6 +83,14 @@ public final class ActiveEquationExperiments {
         var adapted = new Menu(menu, observe);
         return result(de.regelsuche.discovery.scientific.ActiveEquationExperiments.run(
                 initialInputs, initialTargets, adapted.offers, budget, serviceOptions(options), adapted.observer));
+    }
+
+    public static ConfiguredResult runConfigured(double[][] initialInputs, double[] initialTargets, List<Offer> menu,
+            long budget, ConfiguredOptions options, ToDoubleFunction<Offer> observe) {
+        var adapted = new Menu(menu, observe);
+        return configuredResult(de.regelsuche.discovery.scientific.ActiveEquationExperiments.runConfigured(
+                initialInputs, initialTargets, adapted.offers, budget,
+                serviceOptions(options.options()).withProviders(options.providers()), adapted.observer));
     }
 
     /** A confirmed prediction refers to the last paid observation and the returned, pre-observation model. */
@@ -80,6 +110,15 @@ public final class ActiveEquationExperiments {
         var confirmation = de.regelsuche.discovery.scientific.ActiveEquationExperiments.runUntilConfirmed(
                 initialInputs, initialTargets, adapted.offers, budget, serviceOptions(options), adapted.observer, tolerance);
         return new ConfirmationResult(result(confirmation.result()), confirmation.confirmedPrediction());
+    }
+
+    public static ConfiguredConfirmationResult runUntilConfirmedConfigured(double[][] initialInputs, double[] initialTargets,
+            List<Offer> menu, long budget, ConfiguredOptions options, ToDoubleFunction<Offer> observe, double tolerance) {
+        var adapted = new Menu(menu, observe);
+        var confirmation = de.regelsuche.discovery.scientific.ActiveEquationExperiments.runUntilConfirmedConfigured(
+                initialInputs, initialTargets, adapted.offers, budget,
+                serviceOptions(options.options()).withProviders(options.providers()), adapted.observer, tolerance);
+        return new ConfiguredConfirmationResult(configuredResult(confirmation.result()), confirmation.confirmedPrediction());
     }
 
     private static final class Menu {
@@ -110,5 +149,9 @@ public final class ActiveEquationExperiments {
         var rounds = result.rounds().stream().map(round -> new Round(round.menuIndex(), round.cost(),
                 round.observed(), round.repeatNoise(), round.forecast())).toList();
         return new Result(rounds, result.spent(), result.equations());
+    }
+
+    private static ConfiguredResult configuredResult(de.regelsuche.discovery.scientific.ActiveEquationExperiments.ConfiguredResult result) {
+        return new ConfiguredResult(result(result.result()), result.searchHistory());
     }
 }

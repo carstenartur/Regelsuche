@@ -80,7 +80,13 @@
         <compileSourceRoots><compileSourceRoot>${project.build.sourceDirectory}</compileSourceRoot></compileSourceRoots>
         <outputDirectory>${project.build.directory}/strict-classes</outputDirectory>
         <testIncludes><testInclude>**/ScientificEquationDiscovery.java</testInclude>
-          <testInclude>**/ScientificLearningCodec.java</testInclude></testIncludes>
+          <testInclude>**/ScientificLearningCodec.java</testInclude>
+          <testInclude>**/EquationProviderConfiguration.java</testInclude>
+          <testInclude>**/ConfiguredEquationSearch.java</testInclude>
+          <testInclude>**/ScientificSearchReport*.java</testInclude>
+          <testInclude>**/ScientificSearchDiagnosticsCodec.java</testInclude>
+          <testInclude>**/ActiveEquationExperiments.java</testInclude>
+          <testInclude>**/ActiveExperimentCommand.java</testInclude></testIncludes>
         <compilerArgs><arg>-Xlint:all</arg><arg>-Werror</arg></compilerArgs>
         <failOnWarning>true</failOnWarning>
       </configuration>
@@ -98,7 +104,8 @@
       <goals><goal>testCompile</goal></goals>
       <configuration>
         <outputDirectory>${project.build.directory}/strict-test-classes</outputDirectory>
-        <testIncludes><testInclude>**/ScientificLearningCodecTest.java</testInclude></testIncludes>
+        <testIncludes><testInclude>**/ScientificLearningCodecTest.java</testInclude>
+          <testInclude>**/ConfiguredEquationSearchTest.java</testInclude></testIncludes>
         <compilerArgs><arg>-Xlint:all</arg><arg>-Werror</arg></compilerArgs><failOnWarning>true</failOnWarning>
       </configuration>
     </execution><execution>

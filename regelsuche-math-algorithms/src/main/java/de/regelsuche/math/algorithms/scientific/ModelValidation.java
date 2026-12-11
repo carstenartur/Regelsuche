@@ -23,13 +23,18 @@ final class ModelValidation {
 
     static List<RankedEquation> rank(List<EquationModel> candidates, double[][] x, double[] y,
                                       int[] interior, int[] edge) {
+        return rank(candidates, x, y, interior, edge, () -> {});
+    }
+
+    static List<RankedEquation> rank(List<EquationModel> candidates, double[][] x, double[] y,
+                                      int[] interior, int[] edge, Runnable prediction) {
         Target target = Target.of(y);
         Fold ordinary = new Fold(interior, y, target);
         Fold tail = new Fold(edge, y, target);
         var ranked = new ArrayList<RankedEquation>();
         for (EquationModel model : candidates) {
-            FoldErrors interiorErrors = ordinary.score(model, x, y);
-            FoldErrors edgeErrors = tail.score(model, x, y);
+            FoldErrors interiorErrors = ordinary.score(model, x, y, prediction);
+            FoldErrors edgeErrors = tail.score(model, x, y, prediction);
             double worst = Math.max(interiorErrors.nmse(), edgeErrors.nmse());
             double score = Math.max(ERROR_FLOOR, worst) * (1 + 0.01 * model.complexity());
             if (Double.isFinite(score)) {
@@ -186,10 +191,11 @@ final class ModelValidation {
             denominator = total == 0 ? rows.length * fallback : total;
         }
 
-        FoldErrors score(EquationModel model, double[][] x, double[] y) {
+        FoldErrors score(EquationModel model, double[][] x, double[] y, Runnable counter) {
             double error = 0;
             for (int i = 0; i < rows.length; i++) {
                 int row = rows[i];
+                counter.run();
                 double prediction = model.predict(x[row]);
                 if (!Double.isFinite(prediction)) return FoldErrors.UNDEFINED;
                 double residual = prediction / scale - y[row] / scale;

@@ -1,5 +1,8 @@
 package de.regelsuche.cli;
 
+import de.regelsuche.discovery.scientific.EquationProviderConfiguration;
+import de.regelsuche.discovery.scientific.ScientificSearchReport;
+import de.regelsuche.math.algorithms.scientific.EquationSearchEvidence;
 import de.regelsuche.math.algorithms.scientific.EquationSearchOptions;
 import de.regelsuche.sdk.discovery.PreparedEquation;
 import de.regelsuche.sdk.discovery.RegelsucheDiscovery;
@@ -18,7 +21,7 @@ import java.util.function.ToDoubleFunction;
 
 /** Fits a model once on a separate file, then compares its predictions with a live numeric CSV stream. */
 final class ScientificMonitorCommand {
-    static final String USAGE = "domains monitor TRAIN.csv [--series] [--window N] [--png FILE] < STREAM.csv";
+    static final String USAGE = "domains monitor TRAIN.csv [--series] [--window N] [--png FILE] [--provider none|bidirectional] < STREAM.csv";
     private ScientificMonitorCommand() {}
 
     static int run(String[] args, InputStream input, PrintStream out) {
@@ -32,11 +35,19 @@ final class ScientificMonitorCommand {
             Path png = null;
             int capacity = 512;
             boolean grouped = false;
+            EquationProviderConfiguration providers = null;
             for (int i = 1; i < args.length; i++) {
                 switch (args[i]) {
                     case "--series" -> grouped = true;
                     case "--window" -> capacity = Integer.parseInt(value(args, ++i));
                     case "--png" -> png = Path.of(value(args, ++i));
+                    case "--provider", "--provider-config" -> {
+                        if (providers != null) throw new IllegalArgumentException("Doppelte Anbieteroption");
+                        boolean canonical = args[i].equals("--provider-config");
+                        String selected = value(args, ++i);
+                        providers = canonical ? EquationProviderConfiguration.parse(selected)
+                                : EquationProviderConfiguration.named(selected);
+                    }
                     default -> throw new IllegalArgumentException("Unbekannte Option " + args[i]);
                 }
             }
@@ -47,7 +58,9 @@ final class ScientificMonitorCommand {
             if (png != null && Files.exists(png) && Files.isSameFile(train, png)) {
                 throw new IllegalArgumentException("Die PNG-Datei muss sich von den Trainingsdaten unterscheiden.");
             }
-            var fitted = fit(train, grouped);
+            if (providers == null) providers = EquationProviderConfiguration.none();
+            var fitted = fit(train, grouped, providers);
+            if (providers.enabled()) ScientificSearchReport.print(fitted.diagnostics(), out);
             out.println("Modell: " + fitted.formula());
             var plan = fitted.plan();
             out.println("Auswertung: " + plan.representation() + (plan.selectedOperations().isPresent()
@@ -70,9 +83,9 @@ final class ScientificMonitorCommand {
         }
     }
 
-    private record Fitted(String formula, int features, PreparedEquation plan) {}
+    private record Fitted(String formula, int features, PreparedEquation plan, EquationSearchEvidence diagnostics) {}
 
-    private static Fitted fit(Path train, boolean grouped) throws IOException {
+    private static Fitted fit(Path train, boolean grouped, EquationProviderConfiguration providers) throws IOException {
         var rows = new ArrayList<Row>();
         try (var reader = Files.newBufferedReader(train, StandardCharsets.UTF_8)) {
             read(reader, grouped, -1, rows::add);
@@ -80,11 +93,12 @@ final class ScientificMonitorCommand {
         double[][] x = rows.stream().map(Row::inputs).toArray(double[][]::new);
         double[] y = rows.stream().mapToDouble(Row::observed).toArray();
         var options = EquationSearchOptions.broadSearch();
-        var search = grouped ? RegelsucheDiscovery.discoverEquationsWithOptions(x, y,
-                rows.stream().mapToLong(Row::series).toArray(), options)
-                : RegelsucheDiscovery.discoverEquationsWithOptions(x, y, options);
+        var run = grouped ? RegelsucheDiscovery.discoverConfiguredEquations(x, y,
+                rows.stream().mapToLong(Row::series).toArray(), options, providers)
+                : RegelsucheDiscovery.discoverConfiguredEquations(x, y, options, providers);
+        var search = run.result();
         var model = search.best().orElseThrow(() -> new IllegalArgumentException("Keine validierte Formel.")).model();
-        return new Fitted(model.expression(), search.featureCount(), RegelsucheDiscovery.prepareEquation(model));
+        return new Fitted(model.expression(), search.featureCount(), RegelsucheDiscovery.prepareEquation(model), run.evidence());
     }
 
     private static String value(String[] args, int index) {

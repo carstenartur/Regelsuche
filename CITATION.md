@@ -31,3 +31,17 @@ Carsten Hammer's ORCID iD is [https://orcid.org/0009-0005-1047-6381](https://orc
 - Cite the **Zenodo DOI** for stable archival reference once available.
 - Cite the **GitHub repository** when referring to the active development version.
 - Cite specific commits or release tags when reproducibility depends on the exact implementation state.
+
+The development-version template above is not evidence that the current SNAPSHOT has
+been archived. For a numerical result, cite the immutable version actually used and its
+specific archival DOI when verified; keep the commit and artifact hashes in the
+reproduction record. A later release does not change the software identity of an older
+experiment.
+
+## Credit for adopted methods
+
+Citing Regelsuche does not replace citation of the methods it implements. Follow the
+[scientific provenance convention](docs/research/method-provenance.md) and use the
+[method bibliography](docs/research/references.bib). Name the relevant original paper,
+the adopted mechanism and the implementation's assumptions in the associated methods
+section. The software DOI field identifies Regelsuche, not a paper by another author.

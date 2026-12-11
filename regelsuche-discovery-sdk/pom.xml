@@ -58,7 +58,9 @@
       <configuration>
         <compileSourceRoots><compileSourceRoot>${project.build.sourceDirectory}</compileSourceRoot></compileSourceRoots>
         <outputDirectory>${project.build.directory}/strict-classes</outputDirectory>
-        <testIncludes><testInclude>**/RegelsucheDiscovery.java</testInclude></testIncludes>
+        <testIncludes><testInclude>**/RegelsucheDiscovery.java</testInclude>
+          <testInclude>**/ActiveEquationExperiments.java</testInclude>
+          <testInclude>**/EquationFitCli.java</testInclude></testIncludes>
         <compilerArgs><arg>-Xlint:all</arg><arg>-Werror</arg></compilerArgs>
         <failOnWarning>true</failOnWarning>
       </configuration>
@@ -79,6 +81,10 @@
           <testInclude>**/RecursiveFormulaStudyTest.java</testInclude>
           <testInclude>**/AdditiveKnotDiscoveryTest.java</testInclude>
           <testInclude>**/ProjectedResponseDiscoveryTest.java</testInclude>
+          <testInclude>**/BidirectionalEquationDiscoveryTest.java</testInclude>
+          <testInclude>**/ConfiguredProviderIntegrationTest.java</testInclude>
+          <testInclude>**/ExistingEquationRecordPatternsTest.java</testInclude>
+          <testInclude>**/EquationFitProviderCliTest.java</testInclude>
           <testInclude>**/PolynomialModulationDiscoveryTest.java</testInclude>
           <testInclude>**/ScientificLearningDiscoveryTest.java</testInclude>
           <testInclude>**/ScientificLearningStudyTest.java</testInclude>

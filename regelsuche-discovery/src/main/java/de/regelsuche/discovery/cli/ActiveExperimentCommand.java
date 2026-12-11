@@ -2,6 +2,8 @@ package de.regelsuche.discovery.cli;
 
 import de.regelsuche.discovery.scientific.ActiveEquationExperiments;
 import de.regelsuche.discovery.scientific.ActiveEquationExperiments.Offer;
+import de.regelsuche.discovery.scientific.EquationProviderConfiguration;
+import de.regelsuche.discovery.scientific.ScientificSearchReport;
 import de.regelsuche.math.algorithms.scientific.EquationSearchOptions;
 import java.io.IOException;
 import java.io.PrintStream;
@@ -16,12 +18,20 @@ public final class ActiveExperimentCommand {
     private ActiveExperimentCommand() {}
 
     public static int run(String[] args, PrintStream out) {
-        if (args.length != 4) {
-            out.println("domains experiment TRAIN.csv MENU.csv BUDGET SEED");
+        if (args.length != 4 && args.length != 6) {
+            out.println("domains experiment TRAIN.csv MENU.csv BUDGET SEED [--provider none|bidirectional]");
             out.println("Headerless CSV: training x0,...,xN,y; menu x0,...,xN,cost,absoluteError,reading.");
             return args.length == 1 && args[0].equals("--help") ? 0 : 1;
         }
         try {
+            var providers = EquationProviderConfiguration.none();
+            if (args.length == 6) {
+                providers = switch (args[4]) {
+                    case "--provider" -> EquationProviderConfiguration.named(args[5]);
+                    case "--provider-config" -> EquationProviderConfiguration.parse(args[5]);
+                    default -> throw new IllegalArgumentException("Unknown option " + args[4]);
+                };
+            }
             var points = new ArrayList<double[]>();
             var targets = new ArrayList<Double>();
             for (var row : rows(Path.of(args[0]))) {
@@ -38,8 +48,8 @@ public final class ActiveExperimentCommand {
                 readings.put(offer, row[inputs.length + 2]);
             }
             var options = new ActiveEquationExperiments.Options(EquationSearchOptions.standard(), .05, 16, 2,
-                    ActiveEquationExperiments.Policy.DISAGREEMENT_PER_COST, Long.parseLong(args[3]));
-            var result = ActiveEquationExperiments.run(points.toArray(double[][]::new),
+                    ActiveEquationExperiments.Policy.DISAGREEMENT_PER_COST, Long.parseLong(args[3])).withProviders(providers);
+            var result = ActiveEquationExperiments.runConfigured(points.toArray(double[][]::new),
                     targets.stream().mapToDouble(Double::doubleValue).toArray(), offers, Long.parseLong(args[2]),
                     options, paid -> Double.parseDouble(readings.get(paid)));
             for (var round : result.rounds()) {
@@ -48,6 +58,12 @@ public final class ActiveExperimentCommand {
                         out.printf("  forecast=%s model=%s%n", p.value(), p.equation().model().expression())));
             }
             out.println("spent=" + result.spent());
+            if (providers.enabled()) {
+                for (int i = 0; i < result.searchHistory().size(); i++) {
+                    out.println("SEARCH_INVOCATION\t" + i);
+                    ScientificSearchReport.print(result.searchHistory().get(i), out);
+                }
+            }
             return 0;
         } catch (IOException | IllegalArgumentException ex) {
             out.println("Experiment: " + ex.getMessage());

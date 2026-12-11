@@ -5,6 +5,7 @@ import de.regelsuche.math.algorithms.scientific.EquationCandidateBudget;
 import de.regelsuche.math.algorithms.scientific.EquationCandidateProvider;
 import de.regelsuche.math.algorithms.scientific.EquationSearchOptions;
 import de.regelsuche.math.algorithms.scientific.EquationSearchResult;
+import de.regelsuche.math.algorithms.scientific.EquationSearchRun;
 import de.regelsuche.math.algorithms.scientific.FrequencyLawResult;
 import de.regelsuche.math.algorithms.scientific.ScientificEquationSearch;
 import java.util.Optional;
@@ -38,6 +39,18 @@ public final class ScientificEquationDiscovery {
     public static EquationSearchResult discoverWithOptions(double[][] measurements, double[] targets,
             EquationSearchOptions options) {
         return ScientificEquationSearch.discoverWithOptions(measurements, targets, options);
+    }
+
+    /** Declarative opt-in provider selection; the same path is used by CLI and active experiments. */
+    public static EquationSearchRun discoverConfigured(double[][] measurements, double[] targets,
+            EquationSearchOptions options, EquationProviderConfiguration configuration) {
+        return new ConfiguredEquationSearch.Session(configuration).discover(measurements, targets, options);
+    }
+
+    /** Declarative provider selection with complete-series holdouts. */
+    public static EquationSearchRun discoverConfigured(double[][] measurements, double[] targets,
+            long[] seriesIds, EquationSearchOptions options, EquationProviderConfiguration configuration) {
+        return new ConfiguredEquationSearch.Session(configuration).discover(measurements, targets, seriesIds, options);
     }
 
     /** Uses the selected candidate sources and holds out complete target measurement series. */
