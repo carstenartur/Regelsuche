@@ -1,0 +1,38 @@
+{
+  "artifact-verifier": {
+    "command": [
+      "python3",
+      "-B",
+      "/workspace/scratch/6ae3b35d1a88/runtime-sdk/pr1638-ci48668056130/source-accepted/scripts/verify-ai-knowledge-artifacts.py",
+      "--root",
+      "/workspace/scratch/6ae3b35d1a88/runtime-sdk/pr1638-ci48668056130/native-accepted"
+    ],
+    "exit": 0
+  },
+  "coverage-controls": {
+    "command": [
+      "python3",
+      "-B",
+      "-m",
+      "unittest",
+      "discover",
+      "-s",
+      "scripts",
+      "-p",
+      "test_ai_knowledge_coverage.py"
+    ],
+    "exit": 0
+  },
+  "hotspots": {
+    "command": [
+      "/workspace/scratch/743c18c2db2f/math-reach.4xbJwv/jdk25/bin/java",
+      "-cp",
+      "/workspace/scratch/6ae3b35d1a88/native-checks/gate-classes:/workspace/scratch/d2add24f6e2d-recovery/runtime/m2/com/fasterxml/jackson/core/jackson-annotations/2.23/jackson-annotations-2.23.jar:/workspace/scratch/d2add24f6e2d-recovery/runtime/m2/com/fasterxml/jackson/core/jackson-databind/2.23.0/jackson-databind-2.23.0.jar:/workspace/scratch/d2add24f6e2d-recovery/runtime/m2/com/fasterxml/jackson/core/jackson-core/2.23.0/jackson-core-2.23.0.jar",
+      "de.regelsuche.quality.complexity.ComplexityHotspotReportMain",
+      "/workspace/scratch/6ae3b35d1a88/runtime-sdk/pr1638-ci48668056130/native-accepted/complexity.json",
+      "/workspace/scratch/6ae3b35d1a88/runtime-sdk/pr1638-ci48668056130/source-accepted/config/quality/complexity-hotspots.json",
+      "/workspace/scratch/6ae3b35d1a88/runtime-sdk/pr1638-ci48668056130/hotspots-accepted"
+    ],
+    "exit": 0
+  }
+}
