@@ -36,6 +36,8 @@ def buildVisualRegressionImage = tasks.register(
     description = 'Builds the pinned Playwright image used for math screenshot regression.'
     workingDir repositoryRoot
     dependsOn ':app:writeSourceRevision'
+    // Keep Docker preparation separate from host browser execution when both are requested.
+    mustRunAfter ':app:e2eTest'
     inputs.file sourceRevisionFile
     inputs.file repositoryRoot.file('Dockerfile.visual-regression')
     inputs.file visualRegressionPolicy
@@ -59,6 +61,7 @@ def verifyVisualRegression = tasks.register(
     group = 'verification'
     description = 'Runs pinned math screenshot comparisons and exports actual/diff evidence.'
     dependsOn buildVisualRegressionImage
+    mustRunAfter ':app:e2eTest'
     workingDir repositoryRoot
     outputs.dir visualRegressionReport
     outputs.upToDateWhen { false }

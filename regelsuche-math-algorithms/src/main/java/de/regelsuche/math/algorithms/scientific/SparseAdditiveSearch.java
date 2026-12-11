@@ -42,11 +42,11 @@ final class SparseAdditiveSearch {
     private static List<Column> withElementary(double[][] x, List<Column> polynomial) {
         var elementary = new ArrayList<>(polynomial);
         for (int i = 0; i < x[0].length; i++) {
-            int k = i;
-            add(elementary, x, "sin(x" + i + ")", 2, row -> Math.sin(row[k]));
-            add(elementary, x, "cos(x" + i + ")", 2, row -> Math.cos(row[k]));
-            add(elementary, x, "Abs(x" + i + ")", 2, row -> Math.abs(row[k]));
-            add(elementary, x, "x" + i + "*Abs(x" + i + ")", 4, row -> row[k] * Math.abs(row[k]));
+            var input = ScientificFormula.input(i);
+            add(elementary, x, "sin(x" + i + ")", 2, input.sin());
+            add(elementary, x, "cos(x" + i + ")", 2, input.cos());
+            add(elementary, x, "Abs(x" + i + ")", 2, input.abs());
+            add(elementary, x, "x" + i + "*Abs(x" + i + ")", 4, input.multiply(input.abs()));
         }
         return elementary;
     }
@@ -54,21 +54,27 @@ final class SparseAdditiveSearch {
     private static List<Column> withBounded(double[][] x, List<Column> elementary) {
         var bounded = new ArrayList<>(elementary);
         for (int i = 0; i < x[0].length; i++) {
-            int k = i;
+            var input = ScientificFormula.input(i);
+            var negative = ScientificFormula.literal(-1).multiply(input);
+            var negativeAbs = ScientificFormula.literal(-1).multiply(input.abs());
             String v = "x" + i;
-            add(bounded, x, v + "**4", 3, row -> Math.pow(row[k], 4));
-            add(bounded, x, v + "**5", 3, row -> Math.pow(row[k], 5));
-            add(bounded, x, v + "*sqrt(Abs(" + v + "))", 5, row -> row[k] * Math.sqrt(Math.abs(row[k])));
-            add(bounded, x, "exp(-" + v + ")", 3, row -> Math.exp(-row[k]));
-            add(bounded, x, "tanh(" + v + ")", 2, row -> Math.tanh(row[k]));
-            add(bounded, x, "atan(" + v + ")", 2, row -> Math.atan(row[k]));
-            add(bounded, x, "sign(" + v + ")", 2, row -> Math.signum(row[k]));
-            add(bounded, x, v + "/(1+Abs(" + v + "))", 6, row -> row[k] / (1 + Math.abs(row[k])));
-            add(bounded, x, v + "/(1+" + v + "**2)", 7, row -> row[k] / (1 + row[k] * row[k]));
-            add(bounded, x, "exp(-" + v + "**2)", 5, row -> Math.exp(-row[k] * row[k]));
-            add(bounded, x, v + "*exp(-" + v + "**2)", 7, row -> row[k] * Math.exp(-row[k] * row[k]));
-            add(bounded, x, v + "*exp(-Abs(" + v + "))", 6, row -> row[k] * Math.exp(-Math.abs(row[k])));
-            add(bounded, x, "exp(-Abs(" + v + "))", 4, row -> Math.exp(-Math.abs(row[k])));
+            // Preserve the original Math.pow calls and left-to-right products; these are
+            // executable transports, not algebraic simplifications of the display strings.
+            add(bounded, x, v + "**4", 3, input.pow(ScientificFormula.literal(4)));
+            add(bounded, x, v + "**5", 3, input.pow(ScientificFormula.literal(5)));
+            add(bounded, x, v + "*sqrt(Abs(" + v + "))", 5, input.multiply(input.abs().sqrt()));
+            add(bounded, x, "exp(-" + v + ")", 3, negative.exp());
+            add(bounded, x, "tanh(" + v + ")", 2, input.tanh());
+            add(bounded, x, "atan(" + v + ")", 2, input.atan());
+            add(bounded, x, "sign(" + v + ")", 2, input.sign());
+            add(bounded, x, v + "/(1+Abs(" + v + "))", 6,
+                    input.divide(ScientificFormula.literal(1).add(input.abs())));
+            add(bounded, x, v + "/(1+" + v + "**2)", 7,
+                    input.divide(ScientificFormula.literal(1).add(input.multiply(input))));
+            add(bounded, x, "exp(-" + v + "**2)", 5, negative.multiply(input).exp());
+            add(bounded, x, v + "*exp(-" + v + "**2)", 7, input.multiply(negative.multiply(input).exp()));
+            add(bounded, x, v + "*exp(-Abs(" + v + "))", 6, input.multiply(negativeAbs.exp()));
+            add(bounded, x, "exp(-Abs(" + v + "))", 4, negativeAbs.exp());
         }
         return bounded;
     }
@@ -77,17 +83,17 @@ final class SparseAdditiveSearch {
         var terms = new ArrayList<Column>();
         int dimensions = x[0].length;
         for (int i = 0; i < dimensions; i++) {
-            int a = i;
+            var a = ScientificFormula.input(i);
             addPowers(terms, x, i);
             for (int j = 0; j < dimensions; j++) {
-                int b = j;
-                if (i < j) add(terms, x, "x" + i + "*x" + j, 3, row -> row[a] * row[b]);
+                var b = ScientificFormula.input(j);
+                if (i < j) add(terms, x, "x" + i + "*x" + j, 3, a.multiply(b));
                 if (i != j && dimensions <= 4) {
-                    add(terms, x, "x" + i + "**2*x" + j, 5, row -> row[a] * row[a] * row[b]);
+                    add(terms, x, "x" + i + "**2*x" + j, 5, a.multiply(a).multiply(b));
                 }
                 for (int k = j + 1; i < j && k < dimensions && dimensions <= 4; k++) {
-                    int c = k;
-                    add(terms, x, "x" + i + "*x" + j + "*x" + k, 5, row -> row[a] * row[b] * row[c]);
+                    add(terms, x, "x" + i + "*x" + j + "*x" + k, 5,
+                            a.multiply(b).multiply(ScientificFormula.input(k)));
                 }
             }
         }
@@ -96,9 +102,10 @@ final class SparseAdditiveSearch {
 
     static void addPowers(List<Column> terms, double[][] x, int axis) {
         String variable = "x" + axis;
-        add(terms, x, variable, 1, row -> row[axis]);
-        add(terms, x, variable + "**2", 3, row -> row[axis] * row[axis]);
-        add(terms, x, variable + "**3", 3, row -> row[axis] * row[axis] * row[axis]);
+        var input = ScientificFormula.input(axis);
+        add(terms, x, variable, 1, input);
+        add(terms, x, variable + "**2", 3, input.multiply(input));
+        add(terms, x, variable + "**3", 3, input.multiply(input).multiply(input));
     }
 
     private static void addHarmonics(double[][] x, double[] y, List<Column> polynomial,
@@ -111,8 +118,9 @@ final class SparseAdditiveSearch {
             double frequency = HarmonicFrequencySearch.estimate(x, y, feature);
             if (Double.isFinite(frequency)) {
                 String argument = Double.toString(frequency) + "*x" + feature;
-                add(extended, x, "sin(" + argument + ")", 4, feature, row -> Math.sin(frequency * row[feature]));
-                add(extended, x, "cos(" + argument + ")", 4, feature, row -> Math.cos(frequency * row[feature]));
+                var formula = ScientificFormula.literal(frequency).multiply(ScientificFormula.input(feature));
+                add(extended, x, "sin(" + argument + ")", 4, feature, formula.sin());
+                add(extended, x, "cos(" + argument + ")", 4, feature, formula.cos());
             }
         }
         if (extended.size() > elementary.size()) {

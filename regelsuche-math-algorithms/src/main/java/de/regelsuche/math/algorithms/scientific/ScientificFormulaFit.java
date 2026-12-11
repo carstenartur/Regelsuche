@@ -32,6 +32,52 @@ public final class ScientificFormulaFit {
         }
     }
 
+    /** Result of structural eligibility alone; no observations are evaluated or fitted. */
+    public enum StructuralStatus { ELIGIBLE, INVALID_FORMULA, PARAMETER_LIMIT }
+
+    public record StructuralAssessment(StructuralStatus status, int parameterCount) {
+        public StructuralAssessment {
+            Objects.requireNonNull(status, "status");
+            if (parameterCount < 0) throw new IllegalArgumentException("negative parameter count");
+        }
+        public boolean eligible() { return status == StructuralStatus.ELIGIBLE; }
+    }
+
+    /**
+     * Uses exactly the common fitter's term collection and literal-compilation semantics.
+     * Includes profiled outer coefficients and the intercept; also requires fewer
+     * parameters than observations. Integer power exponents remain structural and
+     * stripped outer scalar factors are not counted as independent inner parameters.
+     * Does not evaluate domains, spend an observation-evaluation budget or assert fit quality.
+     */
+    public static StructuralAssessment assessStructure(ScientificFormula proposal, int featureCount,
+                                                       int observationCount, EquationCandidateBudget budget) {
+        Objects.requireNonNull(budget, "budget");
+        if (featureCount < 1 || featureCount > 8 || observationCount < 2
+                || observationCount > ScientificEquationSearch.MAX_SAMPLED_ROWS) {
+            throw new IllegalArgumentException("expected one to eight features and 2 to 1024 observations");
+        }
+        return prepare(proposal, featureCount, observationCount, budget).assessment();
+    }
+
+    private record Prepared(List<Node> terms, double[] initial, StructuralAssessment assessment) {}
+
+    private static Prepared prepare(ScientificFormula proposal, int features, int observations, EquationCandidateBudget budget) {
+        if (!FormulaTreeOps.withinBounds(proposal, features, budget)) {
+            return new Prepared(List.of(), new double[0], new StructuralAssessment(StructuralStatus.INVALID_FORMULA, 0));
+        }
+        var terms = new ArrayList<Expr>();
+        collectTerms(proposal.tree(), terms);
+        var initial = new ArrayList<Double>();
+        var compiled = new ArrayList<Node>();
+        for (var term : terms) compiled.add(compile(term, initial, false));
+        int parameters = initial.size() + compiled.size() + 1;
+        var status = parameters > budget.maxParameters() || parameters >= observations
+                ? StructuralStatus.PARAMETER_LIMIT : StructuralStatus.ELIGIBLE;
+        return new Prepared(List.copyOf(compiled), initial.stream().mapToDouble(Double::doubleValue).toArray(),
+                new StructuralAssessment(status, parameters));
+    }
+
     private ScientificFormulaFit() {}
 
     public static Result fit(ScientificFormula proposal, double[][] measurements, double[] targets,
@@ -53,20 +99,15 @@ public final class ScientificFormulaFit {
         Objects.requireNonNull(family, "family");
         if (family.isBlank()) throw new IllegalArgumentException("family must not be blank");
         long start = work.evaluations();
-        if (!FormulaTreeOps.withinBounds(proposal, x[0].length, budget)) {
-            return failure(Status.INVALID_FORMULA, 0, 0, work.evaluations() - start);
+        var prepared = prepare(proposal, x[0].length, x.length, budget);
+        int parameters = prepared.assessment().parameterCount();
+        if (!prepared.assessment().eligible()) {
+            Status reason = prepared.assessment().status() == StructuralStatus.INVALID_FORMULA
+                    ? Status.INVALID_FORMULA : Status.PARAMETER_LIMIT;
+            return failure(reason, parameters, 0, work.evaluations() - start);
         }
-        var terms = new ArrayList<Expr>();
-        collectTerms(proposal.tree(), terms);
-        var initial = new ArrayList<Double>();
-        var compiled = new ArrayList<Node>();
-        for (var term : terms) compiled.add(compile(term, initial, false));
-        int parameters = initial.size() + compiled.size() + 1;
-        if (parameters > budget.maxParameters() || parameters >= x.length) {
-            return failure(Status.PARAMETER_LIMIT, parameters, 0, work.evaluations() - start);
-        }
-        var fitter = new Fitter(compiled, x, y, work);
-        double[] values = initial.stream().mapToDouble(Double::doubleValue).toArray();
+        var fitter = new Fitter(prepared.terms(), x, y, work);
+        double[] values = prepared.initial();
         Trial current = fitter.profile(values);
         if (current == null) return failure(stopStatus(work, fitter.lastFailure), parameters, 0, work.evaluations() - start);
         var refined = refine(fitter, current, budget.maxIterations(), work);

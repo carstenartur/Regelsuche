@@ -20,11 +20,11 @@ final class FormulaProposalJson {
             .streamReadConstraints(StreamReadConstraints.builder().maxNestingDepth(96)
                     .maxNumberLength(128).maxStringLength(1_048_576).build()).build())
             .enable(DeserializationFeature.FAIL_ON_TRAILING_TOKENS);
-    private static final Set<String> UNARY = Set.of("sin", "cos", "tanh", "exp", "log", "abs", "sqrt");
+    private static final Set<String> UNARY = Set.of("sin", "cos", "tanh", "atan", "sign", "exp", "log", "abs", "sqrt");
     private static final Set<String> BINARY = Set.of("add", "subtract", "multiply", "divide", "power");
     private static final String INSTRUCTION = "Propose real-valued formulas from fitting observations. Respond only with JSON "
             + "{\"formulas\":[TREE,...]}. TREE must be exactly {\"input\":column_index}, {\"constant\":finite_number}, "
-            + "or {\"op\":NAME,\"args\":[TREE,...]}. Unary operators: sin,cos,tanh,exp,log,abs,sqrt. "
+            + "or {\"op\":NAME,\"args\":[TREE,...]}. Unary operators: sin,cos,tanh,atan,sign,exp,log,abs,sqrt. "
             + "Binary operators: add,subtract,multiply,divide,power. Respect all supplied limits. "
             + "Return no code, markdown or proof claims.";
 
@@ -114,6 +114,8 @@ final class FormulaProposalJson {
             case "sin" -> input.sin();
             case "cos" -> input.cos();
             case "tanh" -> input.tanh();
+            case "atan" -> input.atan();
+            case "sign" -> input.sign();
             case "exp" -> input.exp();
             case "log" -> input.log();
             case "abs" -> input.abs();

@@ -74,6 +74,27 @@ class ConfiguredFormulaProviderTest {
         }
     }
 
+    @Test void transportsAtanAndSignWithCoreNumericalSemantics() throws Exception {
+        String content = """
+                {"formulas":[{"op":"atan","args":[{"input":0}]},
+                             {"op":"sign","args":[{"input":0}]}]}
+                """;
+        try (var server = endpoint(content); var provider = provider(server, ConfiguredFormulaProvider.Limits.standard())) {
+            var formulas = provider.propose(context(8));
+            assertEquals(2, formulas.size());
+            assertTrue(formulas.stream().allMatch(formula -> formula.portableTree().isPresent()));
+            for (double value : new double[]{-Double.MAX_VALUE, -1, -0.0, 0.0, 1, Double.MAX_VALUE,
+                    Double.NEGATIVE_INFINITY, Double.POSITIVE_INFINITY, Double.NaN}) {
+                assertEquals(Double.doubleToLongBits(Math.atan(value)),
+                        Double.doubleToLongBits(formulas.get(0).applyAsDouble(new double[]{value})));
+                assertEquals(Double.doubleToLongBits(Math.signum(value)),
+                        Double.doubleToLongBits(formulas.get(1).applyAsDouble(new double[]{value})));
+            }
+            String instruction = server.request.get().get("messages").get(0).get("content").textValue();
+            assertTrue(instruction.contains("atan,sign"));
+        }
+    }
+
     @Test void rejectsSchemaOperatorsNonfiniteNumbersAndDuplicateFields() throws Exception {
         var content = new AtomicReference<>(INPUT);
         try (var server = new Endpoint(exchange -> send(exchange, 200, envelope(content.get())));
@@ -81,6 +102,8 @@ class ConfiguredFormulaProviderTest {
             for (String invalid : List.of(
                     "{\"formulas\":[{\"op\":\"exec\",\"args\":[{\"input\":0}]}]}",
                     "{\"formulas\":[{\"op\":\"sin\",\"args\":[{\"input\":0},{\"input\":0}]}]}",
+                    "{\"formulas\":[{\"op\":\"atan\",\"args\":[]}]}",
+                    "{\"formulas\":[{\"op\":\"sign\",\"args\":[{\"input\":0},{\"input\":0}]}]}",
                     "{\"formulas\":[{\"input\":1}]}",
                     "{\"formulas\":[{\"constant\":1e309}]}",
                     "{\"formulas\":[{\"constant\":\"NaN\"}]}",

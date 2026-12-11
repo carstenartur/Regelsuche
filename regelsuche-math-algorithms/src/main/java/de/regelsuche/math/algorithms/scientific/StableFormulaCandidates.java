@@ -79,7 +79,8 @@ final class StableFormulaCandidates {
         var function = (FunctionExpr) node;
         if (ScientificFormula.isLiteral(function)) return Double.isFinite(ScientificFormula.literalValue(function));
         var op = ScientificFormula.operation(function);
-        if (op == ScientificFormula.Op.EXP || op == ScientificFormula.Op.TANH) return false;
+        if (op == ScientificFormula.Op.EXP || op == ScientificFormula.Op.TANH
+                || op == ScientificFormula.Op.ATAN || op == ScientificFormula.Op.SIGN) return false;
         if (op == ScientificFormula.Op.DIVIDE && !finiteDivisor(function.arguments().get(1))) return false;
         if (op == ScientificFormula.Op.POWER) {
             var exponent = function.arguments().get(1);
