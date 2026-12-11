@@ -1,0 +1,84 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../../jacoco-resources/report.gif" type="image/gif"/><title>DarbouxRunEvidence.java</title><link rel="stylesheet" href="../../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../../index.html" class="el_report">Regelsuche Coverage</a> &gt; <a href="../index.html" class="el_bundle">regelsuche-discovery</a> &gt; <a href="index.source.html" class="el_package">de.regelsuche.discovery.darboux</a> &gt; <span class="el_source">DarbouxRunEvidence.java</span></div><h1>DarbouxRunEvidence.java</h1><pre class="source lang-java linenums">package de.regelsuche.discovery.darboux;
+
+import de.regelsuche.math.algorithms.dynamics.DarbouxPolynomials;
+import de.regelsuche.math.algorithms.iteration.IterationLimits;
+import java.util.List;
+import java.util.Objects;
+
+/**
+ * Complete record of one bounded invocation, including empty and partial output.
+ * Decoding this record establishes transport integrity, not mathematical validity or trusted authorship.
+ */
+public record DarbouxRunEvidence(DarbouxRequest request, DarbouxPolynomials.Result result) {
+    public static final String SCHEMA = &quot;regelsuche.darboux-run/v1&quot;;
+    public static final String IDENTITY_SCOPE = &quot;exact identity in the declared rational field; no measured-physics claim&quot;;
+    public static final String VERIFICATION = &quot;DarbouxVerifier: original-field polynomial residual, inside shared kernel budget&quot;;
+
+<span class="fc" id="L17">    public DarbouxRunEvidence {</span>
+<span class="fc" id="L18">        Objects.requireNonNull(request, &quot;request&quot;);</span>
+<span class="fc" id="L19">        Objects.requireNonNull(result, &quot;result&quot;);</span>
+<span class="fc" id="L20">        Objects.requireNonNull(result.status(), &quot;status&quot;);</span>
+<span class="fc" id="L21">        validateAccounting(request, result);</span>
+<span class="fc" id="L22">        validateCompleteness(request, result);</span>
+<span class="fc" id="L23">        validateCertificates(request, result.certificates());</span>
+<span class="fc" id="L24">    }</span>
+
+    /** The kernel's bounded search status, distinct from validity of each retained identity. */
+<span class="fc bfc" id="L27" title="All 2 branches covered.">    public boolean complete() { return result.status() != DarbouxPolynomials.Status.INCONCLUSIVE; }</span>
+<span class="fc" id="L28">    public List&lt;DarbouxPolynomials.Certificate&gt; certificates() { return result.certificates(); }</span>
+
+    private static void validateAccounting(DarbouxRequest request, DarbouxPolynomials.Result result) {
+<span class="pc bpc" id="L31" title="2 of 4 branches missed.">        if (result.reason() == null || !result.reason().matches(&quot;[A-Z_]{1,128}&quot;)</span>
+<span class="pc bpc" id="L32" title="2 of 4 branches missed.">                || result.work() &lt; 0 || result.work() &gt; request.limits().maximumWork()</span>
+<span class="pc bpc" id="L33" title="2 of 4 branches missed.">                || result.cofactorSupportSize() &lt; 0 || result.cofactorSupportSize() &gt; 45</span>
+<span class="pc bpc" id="L34" title="3 of 6 branches missed.">                || result.cofactorCandidates() &lt; 0 || result.spectralRejections() &lt; 0 || result.linearSolves() &lt; 0</span>
+<span class="pc bpc" id="L35" title="1 of 2 branches missed.">                || result.spectralRejections() &gt; result.cofactorCandidates()</span>
+<span class="pc bpc" id="L36" title="1 of 2 branches missed.">                || result.linearSolves() &gt; result.cofactorCandidates() - result.spectralRejections())</span>
+<span class="nc" id="L37">            throw new IllegalArgumentException(&quot;INVALID_DARBOUX_RUN_ACCOUNTING&quot;);</span>
+<span class="fc" id="L38">    }</span>
+
+    private static void validateCompleteness(DarbouxRequest request, DarbouxPolynomials.Result result) {
+<span class="fc bfc" id="L41" title="All 2 branches covered.">        boolean grid = request.operation() == DarbouxRequest.Operation.COFACTOR_GRID;</span>
+<span class="fc bfc" id="L42" title="All 2 branches covered.">        if (result.status() != DarbouxPolynomials.Status.INCONCLUSIVE</span>
+<span class="fc bfc" id="L43" title="All 2 branches covered.">                &amp;&amp; result.status() != (grid ? DarbouxPolynomials.Status.COMPLETE_FOR_GRID</span>
+<span class="pc bpc" id="L44" title="1 of 2 branches missed.">                    : DarbouxPolynomials.Status.COMPLETE_FOR_PRESCRIPTION))</span>
+<span class="nc" id="L45">            throw new IllegalArgumentException(&quot;DARBOUX_COMPLETENESS_DOMAIN_MISMATCH&quot;);</span>
+<span class="fc" id="L46">    }</span>
+
+    private static void validateCertificates(DarbouxRequest request, List&lt;DarbouxPolynomials.Certificate&gt; certificates) {
+<span class="fc" id="L49">        long retained = 0;</span>
+<span class="fc bfc" id="L50" title="All 2 branches covered.">        for (var certificate : certificates) {</span>
+<span class="fc" id="L51">            validateCertificateDomain(request, certificate);</span>
+<span class="fc" id="L52">            validateCofactor(request, certificate);</span>
+<span class="fc" id="L53">            retained += 1L + certificate.polynomial().termCount() + certificate.cofactor().termCount();</span>
+<span class="fc" id="L54">        }</span>
+<span class="pc bpc" id="L55" title="1 of 2 branches missed.">        if (retained &gt; Math.min(1_000_000, request.limits().maximumTerms()))</span>
+<span class="nc" id="L56">            throw new IllegalArgumentException(&quot;DARBOUX_EVIDENCE_TERM_LIMIT&quot;);</span>
+<span class="fc" id="L57">    }</span>
+
+    private static void validateCertificateDomain(DarbouxRequest request, DarbouxPolynomials.Certificate certificate) {
+<span class="pc bpc" id="L60" title="1 of 2 branches missed.">        if (!request.field().equals(certificate.source())</span>
+<span class="pc bpc" id="L61" title="1 of 2 branches missed.">                || !request.field().dx().ring().equals(certificate.polynomial().ring())</span>
+<span class="pc bpc" id="L62" title="1 of 2 branches missed.">                || !request.field().dx().ring().equals(certificate.cofactor().ring())</span>
+<span class="pc bpc" id="L63" title="1 of 2 branches missed.">                || certificate.polynomial().isZero()</span>
+<span class="pc bpc" id="L64" title="1 of 2 branches missed.">                || certificate.polynomial().totalDegree() &gt; request.maximumDegree()</span>
+<span class="pc bpc" id="L65" title="1 of 2 branches missed.">                || certificate.cofactor().totalDegree() &gt; DarbouxPolynomials.MAX_DEGREE</span>
+<span class="pc bpc" id="L66" title="2 of 4 branches missed.">                || oversized(certificate.polynomial()) || oversized(certificate.cofactor()))</span>
+<span class="nc" id="L67">            throw new IllegalArgumentException(&quot;DARBOUX_CERTIFICATE_DOMAIN_MISMATCH&quot;);</span>
+<span class="fc" id="L68">    }</span>
+
+    private static void validateCofactor(DarbouxRequest request, DarbouxPolynomials.Certificate certificate) {
+<span class="pc bpc" id="L71" title="1 of 2 branches missed.">        boolean grid = request.operation() == DarbouxRequest.Operation.COFACTOR_GRID;</span>
+<span class="fc bfc" id="L72" title="All 2 branches covered.">        if (request.operation() == DarbouxRequest.Operation.PRESCRIBED_COFACTOR</span>
+<span class="pc bpc" id="L73" title="1 of 2 branches missed.">                &amp;&amp; !request.prescribedCofactor().equals(certificate.cofactor())</span>
+<span class="pc bpc" id="L74" title="2 of 6 branches missed.">                || request.operation() == DarbouxRequest.Operation.FIRST_INTEGRALS &amp;&amp; !certificate.cofactor().isZero()</span>
+<span class="nc bnc" id="L75" title="All 2 branches missed.">                || grid &amp;&amp; !request.coefficientGrid().containsAll(certificate.cofactor().terms().values()))</span>
+<span class="nc" id="L76">            throw new IllegalArgumentException(&quot;DARBOUX_CERTIFICATE_COFACTOR_MISMATCH&quot;);</span>
+<span class="fc" id="L77">    }</span>
+
+    private static boolean oversized(de.regelsuche.polynomial.SparsePolynomial&lt;de.regelsuche.scalar.ExactRational&gt; polynomial) {
+<span class="fc" id="L80">        return polynomial.terms().values().stream().anyMatch(value -&gt;</span>
+<span class="pc bpc" id="L81" title="1 of 2 branches missed.">            Math.max(value.numerator().abs().bitLength(), value.denominator().bitLength()) &gt; IterationLimits.MAX_RUNTIME_BITS);</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

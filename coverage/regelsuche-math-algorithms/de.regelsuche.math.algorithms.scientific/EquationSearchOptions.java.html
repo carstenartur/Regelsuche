@@ -242,22 +242,22 @@ public record EquationSearchOptions(boolean outputPowers, boolean separableConst
 
     /** Recombines two nonlinear input responses and jointly estimates their rates and linear coefficients. */
     public EquationSearchOptions withRecombinedResponses() {
-<span class="nc" id="L245">        return withStructure(Structure.RECOMBINED_RESPONSES);</span>
+<span class="fc" id="L245">        return withStructure(Structure.RECOMBINED_RESPONSES);</span>
     }
 
     /** Adds a separate search over nested coordinates, transformed factors and inverse response links. */
     public EquationSearchOptions withExpandedCoordinateLaws() {
-<span class="nc" id="L250">        return withStructure(Structure.EXPANDED_COORDINATE_LAWS);</span>
+<span class="fc" id="L250">        return withStructure(Structure.EXPANDED_COORDINATE_LAWS);</span>
     }
 
     /** Adds sparse sums and quotients by projecting out a common elementary basis on the fitting fold. */
     public EquationSearchOptions withProjectedCoordinateLaws() {
-<span class="nc" id="L255">        return withStructure(Structure.PROJECTED_COORDINATE_LAWS);</span>
+<span class="fc" id="L255">        return withStructure(Structure.PROJECTED_COORDINATE_LAWS);</span>
     }
 
     /** Tests nearby short decimal literals and preserves the original fitted candidate. */
     public EquationSearchOptions withShortDecimalCoefficients() {
-<span class="nc" id="L260">        return withStructure(Structure.SHORT_DECIMAL_COEFFICIENTS);</span>
+<span class="fc" id="L260">        return withStructure(Structure.SHORT_DECIMAL_COEFFICIENTS);</span>
     }
 
     /** Tests nearby short rational coefficients after all generators, retaining every original model. */
@@ -267,7 +267,7 @@ public record EquationSearchOptions(boolean outputPowers, boolean separableConst
 
     /** Learns an output origin around a nonlinear response to an affine combination of all inputs. */
     public EquationSearchOptions withTranslatedResponses() {
-<span class="nc" id="L270">        return withStructure(Structure.TRANSLATED_RESPONSES);</span>
+<span class="fc" id="L270">        return withStructure(Structure.TRANSLATED_RESPONSES);</span>
     }
 
     /** Matches two nested coordinate expressions by their residual directions. */

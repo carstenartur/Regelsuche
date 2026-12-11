@@ -5,6 +5,7 @@ import de.regelsuche.math.algorithms.scientific.EquationCandidateBudget;
 import de.regelsuche.math.algorithms.scientific.EquationCandidateProvider;
 import de.regelsuche.math.algorithms.scientific.EquationSearchOptions;
 import de.regelsuche.math.algorithms.scientific.EquationSearchResult;
+import de.regelsuche.math.algorithms.scientific.EquationSearchRun;
 import de.regelsuche.math.algorithms.scientific.FrequencyLawResult;
 import de.regelsuche.math.algorithms.scientific.ScientificEquationSearch;
 import java.util.Optional;
@@ -17,11 +18,11 @@ public final class ScientificEquationDiscovery {
     }
 
     public static EquationSearchResult discover(double[][] measurements, double[] targets) {
-<span class="nc" id="L20">        return ScientificEquationSearch.discover(measurements, targets);</span>
+<span class="nc" id="L21">        return ScientificEquationSearch.discover(measurements, targets);</span>
     }
 
     public static EquationSearchResult discover(double[][] measurements, double[] targets, long[] seriesIds) {
-<span class="nc" id="L24">        return ScientificEquationSearch.discover(measurements, targets, seriesIds);</span>
+<span class="nc" id="L25">        return ScientificEquationSearch.discover(measurements, targets, seriesIds);</span>
     }
 
     /**
@@ -31,48 +32,60 @@ public final class ScientificEquationDiscovery {
      */
     public static Optional&lt;FrequencyLawResult&gt; discoverFrequencyLaw(double[][] measurements, double[] targets,
             long[] seriesIds) {
-<span class="nc" id="L34">        return ScientificEquationSearch.discoverFrequencyLaw(measurements, targets, seriesIds);</span>
+<span class="nc" id="L35">        return ScientificEquationSearch.discoverFrequencyLaw(measurements, targets, seriesIds);</span>
     }
 
     /** Adds the candidate sources selected by the caller and validates them on target measurements. */
     public static EquationSearchResult discoverWithOptions(double[][] measurements, double[] targets,
             EquationSearchOptions options) {
-<span class="fc" id="L40">        return ScientificEquationSearch.discoverWithOptions(measurements, targets, options);</span>
+<span class="fc" id="L41">        return ScientificEquationSearch.discoverWithOptions(measurements, targets, options);</span>
+    }
+
+    /** Declarative opt-in provider selection; the same path is used by CLI and active experiments. */
+    public static EquationSearchRun discoverConfigured(double[][] measurements, double[] targets,
+            EquationSearchOptions options, EquationProviderConfiguration configuration) {
+<span class="fc" id="L47">        return new ConfiguredEquationSearch.Session(configuration).discover(measurements, targets, options);</span>
+    }
+
+    /** Declarative provider selection with complete-series holdouts. */
+    public static EquationSearchRun discoverConfigured(double[][] measurements, double[] targets,
+            long[] seriesIds, EquationSearchOptions options, EquationProviderConfiguration configuration) {
+<span class="nc" id="L53">        return new ConfiguredEquationSearch.Session(configuration).discover(measurements, targets, seriesIds, options);</span>
     }
 
     /** Uses the selected candidate sources and holds out complete target measurement series. */
     public static EquationSearchResult discoverWithOptions(double[][] measurements, double[] targets,
             long[] seriesIds, EquationSearchOptions options) {
-<span class="nc" id="L46">        return ScientificEquationSearch.discoverWithOptions(measurements, targets, seriesIds, options);</span>
+<span class="nc" id="L59">        return ScientificEquationSearch.discoverWithOptions(measurements, targets, seriesIds, options);</span>
     }
 
     /** Fits additional typed proposals on fitting rows and uses the ordinary two holdouts. */
     public static EquationSearchResult discoverWithOptions(double[][] measurements, double[] targets,
             EquationSearchOptions options, List&lt;EquationCandidateProvider&gt; providers, EquationCandidateBudget budget) {
-<span class="nc" id="L52">        return ScientificEquationSearch.discoverWithOptions(measurements, targets, options, providers, budget);</span>
+<span class="nc" id="L65">        return ScientificEquationSearch.discoverWithOptions(measurements, targets, options, providers, budget);</span>
     }
 
     /** Supplies only complete fitting series to candidate providers; both validation groups remain downstream. */
     public static EquationSearchResult discoverWithOptions(double[][] measurements, double[] targets, long[] seriesIds,
             EquationSearchOptions options, List&lt;EquationCandidateProvider&gt; providers, EquationCandidateBudget budget) {
-<span class="nc" id="L58">        return ScientificEquationSearch.discoverWithOptions(measurements, targets, seriesIds, options, providers, budget);</span>
+<span class="nc" id="L71">        return ScientificEquationSearch.discoverWithOptions(measurements, targets, seriesIds, options, providers, budget);</span>
     }
 
     /** Competes a frozen model and its data-fitted residual corrections with fresh hypotheses. */
     public static EquationSearchResult refineEquation(EquationModel source, double[][] measurements,
             double[] targets, long[] seriesIds) {
-<span class="nc" id="L64">        return ScientificEquationSearch.refineEquation(source, measurements, targets, seriesIds);</span>
+<span class="nc" id="L77">        return ScientificEquationSearch.refineEquation(source, measurements, targets, seriesIds);</span>
     }
 
     /** Includes signed roots and squares of additive models as competing hypotheses. */
     public static EquationSearchResult discoverWithOutputPowers(double[][] measurements, double[] targets) {
-<span class="nc" id="L69">        return ScientificEquationSearch.discoverWithOutputPowers(measurements, targets);</span>
+<span class="nc" id="L82">        return ScientificEquationSearch.discoverWithOutputPowers(measurements, targets);</span>
     }
 
     /** Includes output powers while holding out complete measurement series. */
     public static EquationSearchResult discoverWithOutputPowers(double[][] measurements, double[] targets,
                                                                long[] seriesIds) {
-<span class="nc" id="L75">        return ScientificEquationSearch.discoverWithOutputPowers(measurements, targets, seriesIds);</span>
+<span class="nc" id="L88">        return ScientificEquationSearch.discoverWithOutputPowers(measurements, targets, seriesIds);</span>
     }
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

@@ -11,7 +11,7 @@ final class OuterFunctionSearch {
 
 <span class="fc" id="L12">    private enum Link {</span>
 <span class="fc" id="L13">        EXP(&quot;exp_forward&quot;, &quot;exp(&quot;, &quot;)&quot;, 1, Math::log, OuterFunctionSearch::positiveExp),</span>
-<span class="pc" id="L14">        NEGATIVE_EXP(&quot;negative_exp_forward&quot;, &quot;-exp(&quot;, &quot;)&quot;, 2, y -&gt; Math.log(-y), v -&gt; -positiveExp(v)),</span>
+<span class="fc" id="L14">        NEGATIVE_EXP(&quot;negative_exp_forward&quot;, &quot;-exp(&quot;, &quot;)&quot;, 2, y -&gt; Math.log(-y), v -&gt; -positiveExp(v)),</span>
 <span class="fc" id="L15">        LOG(&quot;log_forward&quot;, &quot;log(&quot;, &quot;)&quot;, 1, OuterFunctionSearch::positiveExp, Math::log),</span>
 <span class="fc" id="L16">        RECIPROCAL(&quot;reciprocal_forward&quot;, &quot;(1/(&quot;, &quot;))&quot;, 2, v -&gt; 1.0 / v, v -&gt; 1.0 / v);</span>
 

@@ -41,9 +41,9 @@ final class ResidualEquationSearch {
                 // known, also let both output scales compete on the original fitting targets.
 <span class="pc bpc" id="L42" title="2 of 4 branches missed.">                if (baseColumn != null &amp;&amp; combined.complexity() &lt;= Integer.MAX_VALUE - 8) {</span>
 <span class="fc" id="L43">                    var correctionColumn = column(correction, x);</span>
-<span class="pc bpc" id="L44" title="1 of 2 branches missed.">                    var joint = correctionColumn == null ? null : ForwardEquationSearch.refit(</span>
-<span class="nc" id="L45">                            List.of(baseColumn, correctionColumn), y, magnitude, &quot;residual_recalibration&quot;);</span>
-<span class="pc bpc" id="L46" title="1 of 2 branches missed.">                    if (joint != null) result.add(withInheritedParameters(joint, combined.fittedParameterCount()));</span>
+<span class="fc bfc" id="L44" title="All 2 branches covered.">                    var joint = correctionColumn == null ? null : ForwardEquationSearch.refit(</span>
+<span class="fc" id="L45">                            List.of(baseColumn, correctionColumn), y, magnitude, &quot;residual_recalibration&quot;);</span>
+<span class="fc bfc" id="L46" title="All 2 branches covered.">                    if (joint != null) result.add(withInheritedParameters(joint, combined.fittedParameterCount()));</span>
                 }
 <span class="fc" id="L48">            }</span>
 <span class="fc" id="L49">        }</span>
@@ -124,10 +124,10 @@ final class ResidualEquationSearch {
 <span class="fc" id="L124">            add(columns, x, coordinate.cos());</span>
 <span class="fc" id="L125">            add(columns, x, coordinate.multiply(coordinate));</span>
 <span class="fc bfc" id="L126" title="All 2 branches covered.">            for (int j = 0; j &lt; x[0].length; j++) {</span>
-<span class="pc bpc" id="L127" title="1 of 2 branches missed.">                if (i == j) continue;</span>
-<span class="nc" id="L128">                var other = ScientificFormula.input(j);</span>
-<span class="nc" id="L129">                add(columns, x, coordinate.divide(other));</span>
-<span class="nc bnc" id="L130" title="All 2 branches missed.">                if (i &lt; j) add(columns, x, coordinate.multiply(other));</span>
+<span class="fc bfc" id="L127" title="All 2 branches covered.">                if (i == j) continue;</span>
+<span class="fc" id="L128">                var other = ScientificFormula.input(j);</span>
+<span class="fc" id="L129">                add(columns, x, coordinate.divide(other));</span>
+<span class="fc bfc" id="L130" title="All 2 branches covered.">                if (i &lt; j) add(columns, x, coordinate.multiply(other));</span>
             }
         }
 <span class="fc" id="L133">        return columns;</span>

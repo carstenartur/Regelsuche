@@ -1,0 +1,19 @@
+{
+  "schema": "regelsuche.darboux-request/v1",
+  "field": {
+    "ring": {
+      "coefficientDomain": "Q",
+      "variables": ["x", "y"],
+      "monomialOrder": "GRADED_LEXICOGRAPHIC"
+    },
+    "dx": [{"xPower": 0, "yPower": 1, "coefficient": "1"}],
+    "dy": [{"xPower": 1, "yPower": 0, "coefficient": "-1"}]
+  },
+  "operation": "FIRST_INTEGRALS",
+  "maximumDegree": 2,
+  "prescribedCofactor": [],
+  "coefficientGrid": [],
+  "singularities": [],
+  "pruning": "NONE",
+  "limits": {"maximumWork": 1000000, "maximumTerms": 30000, "timeoutMillis": 30000}
+}

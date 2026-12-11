@@ -1,0 +1,114 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../../jacoco-resources/report.gif" type="image/gif"/><title>DarbouxDiscoveryDomain.java</title><link rel="stylesheet" href="../../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../../index.html" class="el_report">Regelsuche Coverage</a> &gt; <a href="../index.html" class="el_bundle">regelsuche-discovery</a> &gt; <a href="index.source.html" class="el_package">de.regelsuche.discovery.darboux</a> &gt; <span class="el_source">DarbouxDiscoveryDomain.java</span></div><h1>DarbouxDiscoveryDomain.java</h1><pre class="source lang-java linenums">package de.regelsuche.discovery.darboux;
+
+import de.regelsuche.discovery.domain.DiscoveryDomain;
+import java.util.List;
+import java.util.Map;
+import java.util.Objects;
+import java.util.Optional;
+import java.util.function.BooleanSupplier;
+
+/** One ordinary domain candidate carries a whole exact bounded run, including empty and partial output. */
+public final class DarbouxDiscoveryDomain implements DiscoveryDomain&lt;DarbouxDiscoveryDomain.State,
+        DarbouxDiscoveryDomain.Candidate, DarbouxRunEvidence&gt; {
+    public static final String ID = &quot;darboux-planar&quot;;
+    public static final String REVISION = &quot;v1&quot;;
+    private final BooleanSupplier cancellation;
+
+<span class="fc" id="L17">    public DarbouxDiscoveryDomain() { this(() -&gt; false); }</span>
+<span class="fc" id="L18">    public DarbouxDiscoveryDomain(BooleanSupplier cancellation) { this.cancellation = Objects.requireNonNull(cancellation); }</span>
+
+    /** Only this domain can mint a state after the bounded solver and independent verifier have run. */
+    public static final class State {
+        private final DarbouxRunEvidence evidence;
+<span class="fc" id="L23">        private State(DarbouxRunEvidence evidence) { this.evidence = evidence; }</span>
+<span class="fc" id="L24">        public DarbouxRunEvidence evidence() { return evidence; }</span>
+    }
+    /** Imported evidence is deliberately not a domain candidate. */
+    public static final class Candidate {
+        private final DarbouxRunEvidence evidence;
+<span class="fc" id="L29">        private Candidate(State state) { evidence = state.evidence; }</span>
+<span class="fc" id="L30">        public DarbouxRunEvidence evidence() { return evidence; }</span>
+    }
+
+<span class="fc" id="L33">    @Override public String domainId() { return ID; }</span>
+<span class="fc" id="L34">    @Override public String revision() { return REVISION; }</span>
+<span class="fc" id="L35">    @Override public String stateType() { return &quot;darboux-bounded-run/v1&quot;; }</span>
+<span class="fc" id="L36">    @Override public String candidateType() { return &quot;darboux-bounded-run/v1&quot;; }</span>
+<span class="fc" id="L37">    @Override public String certificateType() { return &quot;darboux-original-field-identities/v1&quot;; }</span>
+<span class="fc" id="L38">    @Override public StateGenerator&lt;State&gt; generator() { return new StateGenerator&lt;&gt;() {</span>
+<span class="fc" id="L39">        @Override public String id() { return &quot;exact-darboux-kernel/v1&quot;; }</span>
+        @Override public List&lt;State&gt; generate(DiscoverySeed seed) {
+<span class="fc" id="L41">            return List.of(new State(DarbouxWorkflow.discover(DarbouxJson.decodeRequest(seed.payload()), cancellation)));</span>
+        }
+    }; }
+<span class="fc" id="L44">    @Override public CanonicalCodec&lt;State&gt; stateCodec() { return codec(State::evidence); }</span>
+<span class="fc" id="L45">    @Override public List&lt;Invariant&lt;State&gt;&gt; invariants() { return List.of(new Invariant&lt;&gt;() {</span>
+<span class="fc" id="L46">        @Override public String id() { return &quot;declared-exact-darboux-domain/v1&quot;; }</span>
+<span class="fc" id="L47">        @Override public InvariantResult check(State state) { return InvariantResult.pass(); }</span>
+    }); }
+<span class="fc" id="L49">    @Override public List&lt;TransitionOperator&lt;State&gt;&gt; operators() { return List.of(new TransitionOperator&lt;&gt;() {</span>
+<span class="fc" id="L50">        @Override public String id() { return &quot;bounded-kernel-already-enumerated/v1&quot;; }</span>
+<span class="nc" id="L51">        @Override public List&lt;Successor&lt;State&gt;&gt; apply(State state) { return List.of(); }</span>
+    }); }
+<span class="fc" id="L53">    @Override public Objective&lt;State&gt; objective() { return new Objective&lt;&gt;() {</span>
+<span class="fc" id="L54">        @Override public String id() { return &quot;whole-darboux-run/v1&quot;; }</span>
+        @Override public ObjectiveAssessment assess(State state) {
+<span class="fc" id="L56">            return new ObjectiveAssessment(state.evidence.certificates().size(), true, metrics(state.evidence));</span>
+        }
+    }; }
+<span class="fc" id="L59">    @Override public CandidateExtractor&lt;State, Candidate&gt; candidateExtractor() { return new CandidateExtractor&lt;&gt;() {</span>
+<span class="fc" id="L60">        @Override public String id() { return &quot;retain-whole-darboux-run/v1&quot;; }</span>
+<span class="fc" id="L61">        @Override public Candidate extract(CandidateContext&lt;State&gt; context) { return new Candidate(context.currentState()); }</span>
+    }; }
+<span class="fc" id="L63">    @Override public CanonicalCodec&lt;Candidate&gt; candidateCodec() { return codec(Candidate::evidence); }</span>
+<span class="fc" id="L64">    @Override public CounterexampleGenerator&lt;Candidate&gt; counterexampleGenerator() { return new CounterexampleGenerator&lt;&gt;() {</span>
+<span class="fc" id="L65">        @Override public String id() { return &quot;exact-residual-no-sampling/v1&quot;; }</span>
+        @Override public CounterexampleResult search(Candidate candidate, int attemptBudget) {
+<span class="pc bpc" id="L67" title="1 of 2 branches missed.">            return attemptBudget &lt; 1 ? CounterexampleResult.inconclusive(0, &quot;COUNTEREXAMPLE_BUDGET&quot;, Map.of())</span>
+<span class="fc" id="L68">                : CounterexampleResult.noneFound(0, Map.of(&quot;scope&quot;, &quot;no sampling; exact residual verifier ran in kernel&quot;));</span>
+        }
+    }; }
+<span class="fc" id="L71">    @Override public CandidateEvaluator&lt;Candidate, DarbouxRunEvidence&gt; evaluator() { return new CandidateEvaluator&lt;&gt;() {</span>
+<span class="fc" id="L72">        @Override public String id() { return &quot;separate-identity-validity-and-completeness/v1&quot;; }</span>
+        @Override public Evaluation&lt;DarbouxRunEvidence&gt; evaluate(Candidate candidate) {
+<span class="fc" id="L74">            var run = candidate.evidence;</span>
+<span class="fc bfc" id="L75" title="All 2 branches covered.">            if (!run.complete()) return Evaluation.inconclusive(run.result().reason(), metrics(run));</span>
+<span class="pc bpc" id="L76" title="1 of 2 branches missed.">            if (run.certificates().isEmpty())</span>
+<span class="fc" id="L77">                return Evaluation.inconclusive(&quot;COMPLETE_DECLARED_DOMAIN_WITHOUT_CERTIFICATES&quot;, metrics(run));</span>
+<span class="nc" id="L78">            return Evaluation.confirmed(run, &quot;EXACT_IDENTITIES_IN_COMPLETE_DECLARED_DOMAIN&quot;, metrics(run));</span>
+        }
+    }; }
+<span class="fc" id="L81">    @Override public CanonicalCodec&lt;DarbouxRunEvidence&gt; certificateCodec() { return codec(java.util.function.Function.identity()); }</span>
+<span class="fc" id="L82">    @Override public CertificateRenderer&lt;DarbouxRunEvidence&gt; certificateRenderer() { return new CertificateRenderer&lt;&gt;() {</span>
+<span class="fc" id="L83">        @Override public String id() { return &quot;darboux-whole-run-renderer/v1&quot;; }</span>
+        @Override public CertificateRendering render(DarbouxRunEvidence certificate) {
+<span class="nc" id="L85">            return new CertificateRendering(&quot;darboux-original-field-identities&quot;, &quot;json&quot;, DarbouxJson.encodeEvidence(certificate));</span>
+        }
+    }; }
+    @Override public EvidenceAdapter&lt;State, Candidate, DarbouxRunEvidence&gt; evidenceAdapter() {
+<span class="fc" id="L89">        return new EvidenceAdapter&lt;&gt;() {</span>
+<span class="fc" id="L90">            @Override public String id() { return &quot;darboux-complete-empty-and-partial-evidence/v1&quot;; }</span>
+            @Override public DomainPayload adapt(Optional&lt;State&gt; initial, Optional&lt;Candidate&gt; candidate,
+                    Optional&lt;DarbouxRunEvidence&gt; certificate) {
+<span class="fc" id="L93">                var properties = new java.util.TreeMap&lt;String, String&gt;();</span>
+<span class="fc" id="L94">                initial.ifPresent(state -&gt; { properties.putAll(metrics(state.evidence));</span>
+<span class="fc" id="L95">                    properties.put(&quot;darbouxRun&quot;, DarbouxJson.encodeEvidence(state.evidence)); });</span>
+<span class="fc" id="L96">                properties.put(&quot;identityScope&quot;, DarbouxRunEvidence.IDENTITY_SCOPE);</span>
+<span class="fc" id="L97">                properties.put(&quot;verification&quot;, DarbouxRunEvidence.VERIFICATION);</span>
+<span class="fc" id="L98">                properties.put(&quot;budgetScope&quot;, &quot;request mathematical limits include solving and verification; graph counts are separate&quot;);</span>
+<span class="fc" id="L99">                return new DomainPayload(DarbouxRunEvidence.SCHEMA, properties);</span>
+            }
+        };
+    }
+
+    private static Map&lt;String, String&gt; metrics(DarbouxRunEvidence run) {
+<span class="fc" id="L105">        return Map.of(&quot;mathematicalWork&quot;, Long.toString(run.result().work()), &quot;searchComplete&quot;, Boolean.toString(run.complete()),</span>
+<span class="fc" id="L106">            &quot;termination&quot;, run.result().reason(), &quot;verifiedCertificates&quot;, Integer.toString(run.certificates().size()),</span>
+<span class="fc" id="L107">            &quot;searchStatus&quot;, run.result().status().name(), &quot;requestHash&quot;, DarbouxJson.requestHash(run.request()));</span>
+    }
+<span class="fc" id="L109">    private static &lt;T&gt; CanonicalCodec&lt;T&gt; codec(java.util.function.Function&lt;T, DarbouxRunEvidence&gt; projection) { return new CanonicalCodec&lt;&gt;() {</span>
+<span class="fc" id="L110">        @Override public String id() { return DarbouxRunEvidence.SCHEMA; }</span>
+<span class="fc" id="L111">        @Override public String canonicalForm(T value) { return DarbouxJson.encodeEvidence(projection.apply(value)); }</span>
+    }; }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

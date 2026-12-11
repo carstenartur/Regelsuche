@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../../jacoco-resources/report.gif" type="image/gif"/><title>DarbouxDiscovery.java</title><link rel="stylesheet" href="../../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../../index.html" class="el_report">Regelsuche Coverage</a> &gt; <a href="../index.html" class="el_bundle">regelsuche-discovery-sdk</a> &gt; <a href="index.source.html" class="el_package">de.regelsuche.sdk.discovery</a> &gt; <span class="el_source">DarbouxDiscovery.java</span></div><h1>DarbouxDiscovery.java</h1><pre class="source lang-java linenums">package de.regelsuche.sdk.discovery;
+
+import de.regelsuche.discovery.darboux.DarbouxDiscoveryDomain;
+import de.regelsuche.discovery.darboux.DarbouxJson;
+import de.regelsuche.discovery.darboux.DarbouxRequest;
+import de.regelsuche.discovery.darboux.DarbouxRunEvidence;
+import de.regelsuche.discovery.darboux.DarbouxWorkflow;
+import de.regelsuche.math.algorithms.dynamics.DarbouxPolynomials;
+import de.regelsuche.math.algorithms.dynamics.DarbouxVerifier;
+import de.regelsuche.math.algorithms.iteration.IterationLimits;
+import java.util.function.BooleanSupplier;
+
+/** Exact planar invariant discovery; all mathematics and verification remain in the shared kernel. */
+public final class DarbouxDiscovery {
+    private DarbouxDiscovery() {}
+
+    /** Typed opt-in binding to the ordinary domain runner. Mathematical limits are part of the request. */
+    public static TypedDiscoveryDomain&lt;DarbouxRequest, DarbouxDiscoveryDomain.State,
+            DarbouxDiscoveryDomain.Candidate, DarbouxRunEvidence&gt; domain() {
+<span class="fc" id="L20">        return domain(() -&gt; false);</span>
+    }
+
+    public static TypedDiscoveryDomain&lt;DarbouxRequest, DarbouxDiscoveryDomain.State,
+            DarbouxDiscoveryDomain.Candidate, DarbouxRunEvidence&gt; domain(BooleanSupplier cancellation) {
+<span class="fc" id="L25">        return TypedDiscoveryDomain.of(new DarbouxDiscoveryDomain(cancellation), DarbouxDomainProvider.inputCodec());</span>
+    }
+
+    /** Runs one exact mathematical request, retaining all independently verified partial certificates. */
+    public static DarbouxRunEvidence discover(DarbouxRequest request, BooleanSupplier cancellation) {
+<span class="nc" id="L30">        return DarbouxWorkflow.discover(request, cancellation);</span>
+    }
+
+    /** Imports the whole-run payload even when the ordinary runner has no selected certificate. */
+    public static DarbouxRunEvidence evidence(DiscoveryRun&lt;?, ?&gt; run) {
+<span class="fc" id="L35">        String encoded = run.evidence().domainEvidence().properties().get(&quot;darbouxRun&quot;);</span>
+<span class="pc bpc" id="L36" title="1 of 2 branches missed.">        if (encoded == null) throw new IllegalArgumentException(&quot;DARBOUX_RUN_EVIDENCE_REQUIRED&quot;);</span>
+<span class="fc" id="L37">        return DarbouxJson.decodeEvidence(encoded);</span>
+    }
+
+    /** Explicit independent replay shares one allowance across all retained identities; it does not prove completeness. */
+    public static DarbouxWorkflow.IdentityReplay verifyIdentities(DarbouxRunEvidence evidence, IterationLimits limits,
+            BooleanSupplier cancellation) {
+<span class="fc" id="L43">        return DarbouxWorkflow.verifyIdentities(evidence, limits, cancellation);</span>
+    }
+
+    public static DarbouxPolynomials.Result search(DarbouxPolynomials.Search request, IterationLimits limits,
+                                                    BooleanSupplier cancellation) {
+<span class="fc" id="L48">        return DarbouxPolynomials.search(request, limits, cancellation);</span>
+    }
+
+    public static DarbouxPolynomials.Result solve(DarbouxPolynomials.Prescription request, IterationLimits limits,
+                                                   BooleanSupplier cancellation) {
+<span class="fc" id="L53">        return DarbouxPolynomials.solve(request, limits, cancellation);</span>
+    }
+
+    public static DarbouxPolynomials.Result firstIntegrals(DarbouxPolynomials.Field field, int maximumDegree,
+                                                           IterationLimits limits, BooleanSupplier cancellation) {
+<span class="fc" id="L58">        return DarbouxPolynomials.firstIntegrals(field, maximumDegree, limits, cancellation);</span>
+    }
+
+    public static DarbouxPolynomials.Result inverseIntegratingFactors(DarbouxPolynomials.Field field,
+            int maximumDegree, IterationLimits limits, BooleanSupplier cancellation) {
+<span class="fc" id="L63">        return DarbouxPolynomials.inverseIntegratingFactors(field, maximumDegree, limits, cancellation);</span>
+    }
+
+    public static DarbouxVerifier.Verification verify(DarbouxPolynomials.Field field,
+            DarbouxPolynomials.Certificate certificate, IterationLimits limits, BooleanSupplier cancellation) {
+<span class="fc" id="L68">        return DarbouxVerifier.verify(field, certificate, limits, cancellation);</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

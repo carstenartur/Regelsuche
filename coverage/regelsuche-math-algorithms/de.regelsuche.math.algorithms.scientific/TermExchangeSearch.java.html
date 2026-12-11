@@ -69,12 +69,12 @@ final class TermExchangeSearch {
 
         void search(List&lt;EquationModel&gt; models) {
 <span class="fc" id="L71">            List&lt;BigInteger&gt; beam = List.of(BigInteger.ZERO);</span>
-<span class="pc bpc" id="L72" title="1 of 2 branches missed.">            for (int depth = 1; depth &lt;= Math.min(MAX_TERMS, y.length - 2); depth++) {</span>
+<span class="fc bfc" id="L72" title="All 2 branches covered.">            for (int depth = 1; depth &lt;= Math.min(MAX_TERMS, y.length - 2); depth++) {</span>
 <span class="fc" id="L73">                var children = new LinkedHashSet&lt;BigInteger&gt;();</span>
 <span class="fc bfc" id="L74" title="All 2 branches covered.">                for (var parent : beam) children.addAll(extend(parent, WIDTH));</span>
 <span class="fc" id="L75">                beam = best(children);</span>
-<span class="pc bpc" id="L76" title="1 of 2 branches missed.">                if (beam.isEmpty()) break;</span>
-<span class="pc bpc" id="L77" title="1 of 2 branches missed.">                for (int pass = 0; pass &lt; EXCHANGE_PASSES; pass++) {</span>
+<span class="fc bfc" id="L76" title="All 2 branches covered.">                if (beam.isEmpty()) break;</span>
+<span class="fc bfc" id="L77" title="All 2 branches covered.">                for (int pass = 0; pass &lt; EXCHANGE_PASSES; pass++) {</span>
 <span class="fc" id="L78">                    var exchanged = new LinkedHashSet&lt;&gt;(beam);</span>
 <span class="fc bfc" id="L79" title="All 2 branches covered.">                    for (var member : beam) {</span>
 <span class="fc bfc" id="L80" title="All 2 branches covered.">                        for (int term : fit(member).indices) exchanged.addAll(extend(member.clearBit(term), 2));</span>
@@ -90,7 +90,7 @@ final class TermExchangeSearch {
 
         private List&lt;BigInteger&gt; best(LinkedHashSet&lt;BigInteger&gt; supports) {
 <span class="fc" id="L92">            return supports.stream().filter(s -&gt; Double.isFinite(fit(s).loss))</span>
-<span class="pc" id="L93">                    .sorted(Comparator.&lt;BigInteger&gt;comparingDouble(s -&gt; fit(s).loss).thenComparing(s -&gt; s))</span>
+<span class="fc" id="L93">                    .sorted(Comparator.&lt;BigInteger&gt;comparingDouble(s -&gt; fit(s).loss).thenComparing(s -&gt; s))</span>
 <span class="fc" id="L94">                    .limit(WIDTH).toList();</span>
         }
 
@@ -112,7 +112,7 @@ final class TermExchangeSearch {
 <span class="fc bfc" id="L112" title="All 2 branches covered.">                for (int i = 0; i &lt; projection.length; i++) projection[i] = gram[j][parent.indices[i]];</span>
 <span class="fc" id="L113">                forwardSolve(parent.lower, projection);</span>
 <span class="fc" id="L114">                double remaining = gram[j][j] - dot(projection, projection);</span>
-<span class="pc bpc" id="L115" title="1 of 2 branches missed.">                if (!(remaining &gt; MIN_INDEPENDENT_NORM)) continue;</span>
+<span class="fc bfc" id="L115" title="All 2 branches covered.">                if (!(remaining &gt; MIN_INDEPENDENT_NORM)) continue;</span>
 <span class="fc" id="L116">                double correlation = dot(residual, design[j]);</span>
 <span class="fc" id="L117">                double gain = correlation * correlation / remaining;</span>
 <span class="pc bpc" id="L118" title="1 of 2 branches missed.">                if (gain &lt;= 1e-27) continue;</span>
@@ -143,8 +143,8 @@ final class TermExchangeSearch {
 <span class="fc bfc" id="L143" title="All 2 branches covered.">                for (int j = 0; j &lt;= i; j++) {</span>
 <span class="fc" id="L144">                    double v = gram[members[i]][members[j]];</span>
 <span class="fc bfc" id="L145" title="All 2 branches covered.">                    for (int k = 0; k &lt; j; k++) v -= lower[i][k] * lower[j][k];</span>
-<span class="pc bpc" id="L146" title="1 of 4 branches missed.">                    if (i == j &amp;&amp; !(v &gt; MIN_INDEPENDENT_NORM)) {</span>
-<span class="nc" id="L147">                        return new Fit(members, lower, coefficients, Double.POSITIVE_INFINITY);</span>
+<span class="fc bfc" id="L146" title="All 4 branches covered.">                    if (i == j &amp;&amp; !(v &gt; MIN_INDEPENDENT_NORM)) {</span>
+<span class="fc" id="L147">                        return new Fit(members, lower, coefficients, Double.POSITIVE_INFINITY);</span>
                     }
 <span class="fc bfc" id="L149" title="All 2 branches covered.">                    lower[i][j] = i == j ? Math.sqrt(v) : v / lower[j][j];</span>
                 }
@@ -181,7 +181,7 @@ final class TermExchangeSearch {
 <span class="fc" id="L181">            double offset = 0;</span>
 <span class="fc bfc" id="L182" title="All 2 branches covered.">            for (int i = 0; i &lt; slopes.length; i++) {</span>
 <span class="pc bpc" id="L183" title="2 of 4 branches missed.">                if (!Double.isFinite(slopes[i]) || slopes[i] == 0) return;</span>
-<span class="pc bpc" id="L184" title="1 of 2 branches missed.">                if (indices[i] == 0) offset = slopes[i];</span>
+<span class="fc bfc" id="L184" title="All 2 branches covered.">                if (indices[i] == 0) offset = slopes[i];</span>
 <span class="fc" id="L185">                else terms.add(new Weighted(columns.get(indices[i]), slopes[i]));</span>
             }
 <span class="fc" id="L187">            models.add(SparseAdditiveSearch.render(terms, offset, &quot;coupled_exchange&quot;));</span>

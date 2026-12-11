@@ -118,7 +118,7 @@ final class NestedCoordinateSearch {
     private void query(ScientificFormula tree, double[] factor, Relation relation) {
 <span class="fc" id="L119">        double[] target = transformed(response, factor, relation);</span>
 <span class="fc bfc" id="L120" title="All 2 branches covered.">        if (target == null) return;</span>
-<span class="pc bpc" id="L121" title="1 of 4 branches missed.">        if (!unitDirection(target) || !residual(target)) {</span>
+<span class="fc bfc" id="L121" title="All 4 branches covered.">        if (!unitDirection(target) || !residual(target)) {</span>
             // y*f = a + c*y corresponds to a constant numerator over a shifted denominator.
 <span class="fc bfc" id="L123" title="All 2 branches covered.">            if (relation == Relation.QUOTIENT) refit(Relation.RECIPROCAL, tree, null);</span>
 <span class="fc" id="L124">            return;</span>
@@ -222,7 +222,7 @@ final class NestedCoordinateSearch {
     }
 
     private static ScientificFormula shift(ScientificFormula f, ScientificFormula offset) {
-<span class="pc bpc" id="L225" title="1 of 2 branches missed.">        return offset == null ? f : f.subtract(offset);</span>
+<span class="fc bfc" id="L225" title="All 2 branches covered.">        return offset == null ? f : f.subtract(offset);</span>
     }
 
     private static ScientificFormula affine(ScientificFormula[] factors, ScientificFormula f) {

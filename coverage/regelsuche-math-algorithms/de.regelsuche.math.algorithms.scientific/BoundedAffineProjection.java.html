@@ -1,0 +1,232 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../../jacoco-resources/report.gif" type="image/gif"/><title>BoundedAffineProjection.java</title><link rel="stylesheet" href="../../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../../index.html" class="el_report">Regelsuche Coverage</a> &gt; <a href="../index.html" class="el_bundle">regelsuche-math-algorithms</a> &gt; <a href="index.source.html" class="el_package">de.regelsuche.math.algorithms.scientific</a> &gt; <span class="el_source">BoundedAffineProjection.java</span></div><h1>BoundedAffineProjection.java</h1><pre class="source lang-java linenums">package de.regelsuche.math.algorithms.scientific;
+
+import de.regelsuche.math.algorithms.certificates.CertificateWork;
+import java.util.Objects;
+import java.util.Optional;
+import java.util.concurrent.CancellationException;
+
+/**
+ * Minimum scaled departure from a reference subject to one affine equality and box bounds.
+ * The scaled reference objective is motivated by Paul et al. (2026),
+ * &lt;a href=&quot;https://arxiv.org/abs/2612.12898v1&quot;&gt;Inverse-designed acoustic scattering
+ * through time-varying oscillator dynamics&lt;/a&gt;, Appendix A, equation (14)
+ * (bibliography key {@code paul2026inverse}). The general box projection, bounded
+ * numerical solver and work contract are Regelsuche's implementation choices.
+ */
+public final class BoundedAffineProjection {
+    private BoundedAffineProjection() {}
+
+    /** Compatibility input; new callers can use the optimizer-independent {@link Request}. */
+    public record Problem(double[] coefficients, double target, double[] reference, double[] scales,
+                          MultipleShooting.Bounds bounds) {
+<span class="fc" id="L22">        public Problem {</span>
+<span class="fc" id="L23">            var checked = new Request(coefficients, target, reference, scales, bounds.toBoxBounds());</span>
+<span class="fc" id="L24">            coefficients = checked.coefficients();</span>
+<span class="fc" id="L25">            reference = checked.reference();</span>
+<span class="fc" id="L26">            scales = checked.scales();</span>
+<span class="fc" id="L27">        }</span>
+<span class="fc" id="L28">        @Override public double[] coefficients() { return coefficients.clone(); }</span>
+<span class="fc" id="L29">        @Override public double[] reference() { return reference.clone(); }</span>
+<span class="fc" id="L30">        @Override public double[] scales() { return scales.clone(); }</span>
+    }
+
+    /** Minimize sum(((control-reference)/scale)^2), subject to coefficients.control = target. */
+    public record Request(double[] coefficients, double target, double[] reference, double[] scales,
+                          BoxBounds bounds) {
+<span class="fc" id="L36">        public Request {</span>
+<span class="fc" id="L37">            coefficients = coefficients.clone();</span>
+<span class="fc" id="L38">            reference = reference.clone();</span>
+<span class="fc" id="L39">            scales = scales.clone();</span>
+<span class="fc" id="L40">            Objects.requireNonNull(bounds);</span>
+<span class="fc" id="L41">            int n = coefficients.length;</span>
+<span class="fc" id="L42">            double[] lo = bounds.lower(), hi = bounds.upper();</span>
+<span class="pc bpc" id="L43" title="5 of 10 branches missed.">            if (n &lt; 1 || n &gt; 64 || reference.length != n || scales.length != n || lo.length != n</span>
+<span class="pc bpc" id="L44" title="1 of 2 branches missed.">                    || !Double.isFinite(target)) throw new IllegalArgumentException(&quot;matching finite control dimensions required&quot;);</span>
+<span class="fc bfc" id="L45" title="All 2 branches covered.">            for (int i = 0; i &lt; n; i++) {</span>
+<span class="pc bpc" id="L46" title="2 of 6 branches missed.">                if (!Double.isFinite(coefficients[i]) || !Double.isFinite(reference[i])</span>
+<span class="pc bpc" id="L47" title="2 of 6 branches missed.">                        || !(scales[i] &gt; 0) || !Double.isFinite(scales[i])</span>
+                        || reference[i] &lt; lo[i] || reference[i] &gt; hi[i])
+<span class="fc" id="L49">                    throw new IllegalArgumentException(&quot;finite coefficients, positive scales and a reference within bounds required&quot;);</span>
+            }
+<span class="fc" id="L51">        }</span>
+<span class="fc" id="L52">        @Override public double[] coefficients() { return coefficients.clone(); }</span>
+<span class="fc" id="L53">        @Override public double[] reference() { return reference.clone(); }</span>
+<span class="fc" id="L54">        @Override public double[] scales() { return scales.clone(); }</span>
+    }
+
+    /** The evaluation budget includes the reference, expanding dual brackets and bisection trials. */
+    public record Options(int maximumEvaluations, double absoluteTolerance, double relativeTolerance) {
+<span class="fc" id="L59">        public Options {</span>
+<span class="pc bpc" id="L60" title="3 of 6 branches missed.">            if (maximumEvaluations &lt; 1 || maximumEvaluations &gt; 4096</span>
+<span class="pc bpc" id="L61" title="3 of 6 branches missed.">                    || !(absoluteTolerance &gt;= 0) || !Double.isFinite(absoluteTolerance)</span>
+<span class="pc bpc" id="L62" title="1 of 2 branches missed.">                    || !(relativeTolerance &gt; 0) || relativeTolerance &gt; .01 || !Double.isFinite(relativeTolerance))</span>
+<span class="nc" id="L63">                throw new IllegalArgumentException(&quot;bounded positive projection options required&quot;);</span>
+<span class="fc" id="L64">        }</span>
+<span class="fc" id="L65">        public static Options defaults() { return new Options(256, 1e-11, 1e-11); }</span>
+    }
+
+<span class="fc" id="L68">    public enum Status { FEASIBLE, INFEASIBLE, RESOURCE_LIMIT, NUMERICAL_FAILURE }</span>
+
+    /** The residual is checked again in the original equation and original control units. */
+    public record Control(double[] values, double absoluteResidual, double residualTolerance, double scaledDeparture) {
+<span class="fc" id="L72">        public Control { values = values.clone(); }</span>
+<span class="fc" id="L73">        @Override public double[] values() { return values.clone(); }</span>
+    }
+
+<span class="fc" id="L76">    public record Result(Optional&lt;Control&gt; control, Status status, int evaluations) {}</span>
+
+    /** Monotone dual search; no forward model is evaluated and no inverse of a state coordinate is required. */
+    public static Result project(Problem problem, Options options) {
+<span class="fc" id="L80">        Objects.requireNonNull(problem);</span>
+<span class="fc" id="L81">        return project(new Request(problem.coefficients, problem.target, problem.reference,</span>
+<span class="fc" id="L82">                problem.scales, problem.bounds.toBoxBounds()), options);</span>
+    }
+
+    public static Result project(Request problem, Options options) {
+<span class="fc" id="L86">        return project(problem, options, null);</span>
+    }
+
+    /** Charges each attempted projection evaluation to the caller's existing operation ledger. */
+    public static Result project(Request problem, Options options, CertificateWork work) {
+<span class="fc" id="L91">        Objects.requireNonNull(problem);</span>
+<span class="fc" id="L92">        Objects.requireNonNull(options);</span>
+<span class="fc" id="L93">        cancelled();</span>
+<span class="fc bfc" id="L94" title="All 2 branches covered.">        if (work != null) work.charge(0);</span>
+<span class="fc" id="L95">        var solver = new Solver(problem, options, work);</span>
+        try {
+<span class="fc" id="L97">            return solver.solve();</span>
+<span class="fc" id="L98">        } catch (ArithmeticException numerical) {</span>
+<span class="fc" id="L99">            return solver.result(Status.NUMERICAL_FAILURE, null);</span>
+        }
+    }
+
+    private static final class Solver {
+        private final Request problem;
+        private final Options options;
+        private final CertificateWork work;
+        private final double[] lower;
+        private final double[] upper;
+        private final double[] direction;
+        private final double[] normalizedLower;
+        private final double[] normalizedUpper;
+        private double target;
+        private int evaluations;
+
+<span class="fc" id="L115">        Solver(Request problem, Options options, CertificateWork work) {</span>
+<span class="fc" id="L116">            this.problem = problem;</span>
+<span class="fc" id="L117">            this.options = options;</span>
+<span class="fc" id="L118">            this.work = work;</span>
+<span class="fc" id="L119">            lower = problem.bounds.lower();</span>
+<span class="fc" id="L120">            upper = problem.bounds.upper();</span>
+<span class="fc" id="L121">            int n = problem.coefficients.length;</span>
+<span class="fc" id="L122">            direction = new double[n];</span>
+<span class="fc" id="L123">            normalizedLower = new double[n];</span>
+<span class="fc" id="L124">            normalizedUpper = new double[n];</span>
+<span class="fc" id="L125">        }</span>
+
+        Result solve() {
+<span class="fc bfc" id="L128" title="All 2 branches covered.">            if (work != null) work.charge(1);</span>
+<span class="fc" id="L129">            evaluations++;</span>
+<span class="fc" id="L130">            Control reference = checked(problem.reference);</span>
+<span class="fc bfc" id="L131" title="All 2 branches covered.">            if (reference != null) return result(Status.FEASIBLE, reference);</span>
+<span class="fc" id="L132">            double factor = 0;</span>
+<span class="fc" id="L133">            double referenceValue = 0;</span>
+<span class="fc" id="L134">            double minimum = 0, maximum = 0, minimumMagnitude = 0, maximumMagnitude = 0;</span>
+<span class="fc bfc" id="L135" title="All 2 branches covered.">            for (int i = 0; i &lt; direction.length; i++) {</span>
+<span class="fc" id="L136">                direction[i] = finite(problem.coefficients[i] * problem.scales[i]);</span>
+<span class="fc bfc" id="L137" title="All 4 branches covered.">                if (problem.coefficients[i] != 0 &amp;&amp; direction[i] == 0)</span>
+<span class="fc" id="L138">                    throw new ArithmeticException(&quot;scaled coefficient underflow&quot;);</span>
+<span class="fc" id="L139">                factor = Math.max(factor, Math.abs(direction[i]));</span>
+<span class="fc" id="L140">                referenceValue = finite(Math.fma(problem.coefficients[i], problem.reference[i], referenceValue));</span>
+<span class="fc" id="L141">                normalizedLower[i] = finite((lower[i] - problem.reference[i]) / problem.scales[i]);</span>
+<span class="fc" id="L142">                normalizedUpper[i] = finite((upper[i] - problem.reference[i]) / problem.scales[i]);</span>
+<span class="fc" id="L143">                double first = finite(problem.coefficients[i] * lower[i]);</span>
+<span class="fc" id="L144">                double second = finite(problem.coefficients[i] * upper[i]);</span>
+<span class="fc" id="L145">                double small = Math.min(first, second), large = Math.max(first, second);</span>
+<span class="fc" id="L146">                minimum = finite(minimum + small);</span>
+<span class="fc" id="L147">                maximum = finite(maximum + large);</span>
+<span class="fc" id="L148">                minimumMagnitude = finite(minimumMagnitude + Math.abs(small));</span>
+<span class="fc" id="L149">                maximumMagnitude = finite(maximumMagnitude + Math.abs(large));</span>
+            }
+<span class="fc bfc" id="L151" title="All 2 branches covered.">            if (factor == 0) return result(Status.INFEASIBLE, null);</span>
+<span class="fc" id="L152">            double minimumMargin = finite(options.absoluteTolerance</span>
+<span class="fc" id="L153">                    + options.relativeTolerance * finite(Math.abs(problem.target) + minimumMagnitude));</span>
+<span class="fc" id="L154">            double maximumMargin = finite(options.absoluteTolerance</span>
+<span class="fc" id="L155">                    + options.relativeTolerance * finite(Math.abs(problem.target) + maximumMagnitude));</span>
+<span class="fc bfc" id="L156" title="All 4 branches covered.">            if (problem.target &lt; minimum - minimumMargin || problem.target &gt; maximum + maximumMargin)</span>
+<span class="fc" id="L157">                return result(Status.INFEASIBLE, null);</span>
+<span class="fc" id="L158">            target = finite((problem.target - referenceValue) / factor);</span>
+<span class="fc bfc" id="L159" title="All 2 branches covered.">            for (int i = 0; i &lt; direction.length; i++) {</span>
+<span class="fc" id="L160">                double original = direction[i];</span>
+<span class="fc" id="L161">                direction[i] /= factor;</span>
+<span class="fc bfc" id="L162" title="All 4 branches covered.">                if (original != 0 &amp;&amp; direction[i] == 0)</span>
+<span class="fc" id="L163">                    throw new ArithmeticException(&quot;normalized coefficient underflow&quot;);</span>
+            }
+<span class="fc" id="L165">            double sign = Math.copySign(1, target);</span>
+<span class="fc" id="L166">            double inside = 0, outside = sign;</span>
+<span class="fc" id="L167">            boolean bracketed = false;</span>
+<span class="fc bfc" id="L168" title="All 2 branches covered.">            while (evaluations &lt; options.maximumEvaluations) {</span>
+<span class="fc" id="L169">                cancelled();</span>
+<span class="fc" id="L170">                var trial = trial(outside);</span>
+<span class="fc bfc" id="L171" title="All 2 branches covered.">                if (trial.control != null) return result(Status.FEASIBLE, trial.control);</span>
+<span class="fc bfc" id="L172" title="All 2 branches covered.">                if (sign * (trial.value - target) &gt;= 0) { bracketed = true; break; }</span>
+<span class="fc" id="L173">                inside = outside;</span>
+<span class="pc bpc" id="L174" title="1 of 2 branches missed.">                if (Math.abs(outside) == Double.MAX_VALUE) return result(Status.NUMERICAL_FAILURE, null);</span>
+<span class="fc" id="L175">                outside = sign * Math.min(Double.MAX_VALUE, Math.abs(outside) * 2);</span>
+<span class="fc" id="L176">            }</span>
+<span class="pc bpc" id="L177" title="1 of 4 branches missed.">            while (bracketed &amp;&amp; evaluations &lt; options.maximumEvaluations) {</span>
+<span class="fc" id="L178">                cancelled();</span>
+<span class="fc" id="L179">                double middle = inside * .5 + outside * .5;</span>
+<span class="pc bpc" id="L180" title="2 of 4 branches missed.">                if (middle == inside || middle == outside) return result(Status.NUMERICAL_FAILURE, null);</span>
+<span class="fc" id="L181">                var trial = trial(middle);</span>
+<span class="fc bfc" id="L182" title="All 2 branches covered.">                if (trial.control != null) return result(Status.FEASIBLE, trial.control);</span>
+<span class="fc bfc" id="L183" title="All 2 branches covered.">                if (sign * (trial.value - target) &gt;= 0) outside = middle;</span>
+<span class="fc" id="L184">                else inside = middle;</span>
+<span class="fc" id="L185">            }</span>
+<span class="fc" id="L186">            return result(Status.RESOURCE_LIMIT, null);</span>
+        }
+
+        private Trial trial(double multiplier) {
+<span class="pc bpc" id="L190" title="1 of 2 branches missed.">            if (work != null) work.charge(1);</span>
+<span class="fc" id="L191">            evaluations++;</span>
+<span class="fc" id="L192">            double[] values = new double[direction.length];</span>
+<span class="fc" id="L193">            double value = 0;</span>
+<span class="fc bfc" id="L194" title="All 2 branches covered.">            for (int i = 0; i &lt; values.length; i++) {</span>
+<span class="fc" id="L195">                double normalized = Math.clamp(multiplier * direction[i], normalizedLower[i], normalizedUpper[i]);</span>
+<span class="fc" id="L196">                value = finite(Math.fma(direction[i], normalized, value));</span>
+<span class="fc" id="L197">                values[i] = Math.clamp(finite(Math.fma(problem.scales[i], normalized, problem.reference[i])), lower[i], upper[i]);</span>
+            }
+<span class="fc" id="L199">            return new Trial(value, checked(values));</span>
+        }
+
+        private Control checked(double[] values) {
+<span class="fc" id="L203">            double value = 0, magnitude = Math.abs(problem.target), departure = 0;</span>
+<span class="fc bfc" id="L204" title="All 2 branches covered.">            for (int i = 0; i &lt; values.length; i++) {</span>
+<span class="fc" id="L205">                double term = finite(problem.coefficients[i] * values[i]);</span>
+<span class="fc" id="L206">                value = finite(Math.fma(problem.coefficients[i], values[i], value));</span>
+<span class="fc" id="L207">                magnitude = finite(magnitude + Math.abs(term));</span>
+<span class="fc" id="L208">                departure = Math.hypot(departure, (values[i] - problem.reference[i]) / problem.scales[i]);</span>
+            }
+<span class="fc" id="L210">            double residual = Math.abs(finite(value - problem.target));</span>
+<span class="fc" id="L211">            double tolerance = finite(options.absoluteTolerance + options.relativeTolerance * magnitude);</span>
+<span class="pc bpc" id="L212" title="1 of 4 branches missed.">            return residual &lt;= tolerance &amp;&amp; Double.isFinite(departure)</span>
+<span class="fc" id="L213">                    ? new Control(values, residual, tolerance, departure) : null;</span>
+        }
+
+        private Result result(Status status, Control control) {
+<span class="fc" id="L217">            return new Result(Optional.ofNullable(control), status, evaluations);</span>
+        }
+    }
+
+<span class="fc" id="L221">    private record Trial(double value, Control control) {}</span>
+
+    private static double finite(double value) {
+<span class="fc bfc" id="L224" title="All 2 branches covered.">        if (!Double.isFinite(value)) throw new ArithmeticException(&quot;nonfinite projection arithmetic&quot;);</span>
+<span class="fc" id="L225">        return value;</span>
+    }
+
+    private static void cancelled() {
+<span class="fc bfc" id="L229" title="All 2 branches covered.">        if (Thread.currentThread().isInterrupted()) throw new CancellationException(&quot;affine projection interrupted&quot;);</span>
+<span class="fc" id="L230">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

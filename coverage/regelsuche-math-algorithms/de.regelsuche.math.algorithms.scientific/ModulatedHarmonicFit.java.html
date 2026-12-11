@@ -72,7 +72,7 @@ final class ModulatedHarmonicFit {
 <span class="fc bfc" id="L72" title="All 2 branches covered.">            for (double fraction = 1; fraction &gt;= 0.125; fraction *= 0.5) {</span>
 <span class="fc" id="L73">                double w = current.omega + fraction * delta[0];</span>
 <span class="fc" id="L74">                double k = current.rate + fraction * delta[1];</span>
-<span class="pc bpc" id="L75" title="3 of 10 branches missed.">                if (!(w &gt; 0 &amp;&amp; w &lt;= 17 * Math.PI &amp;&amp; Math.abs(k) &lt;= 8) || w == current.omega &amp;&amp; k == current.rate) continue;</span>
+<span class="pc bpc" id="L75" title="2 of 10 branches missed.">                if (!(w &gt; 0 &amp;&amp; w &lt;= 17 * Math.PI &amp;&amp; Math.abs(k) &lt;= 8) || w == current.omega &amp;&amp; k == current.rate) continue;</span>
 <span class="fc" id="L76">                var candidate = new ModulatedHarmonicFit(data, phase, w, envelope, k);</span>
 <span class="fc bfc" id="L77" title="All 2 branches covered.">                if (candidate.error() &lt; current.error()) {</span>
 <span class="fc" id="L78">                    next = candidate;</span>
@@ -121,7 +121,7 @@ final class ModulatedHarmonicFit {
 <span class="fc" id="L121">        double floor = 8 * Math.ulp(data.scale());</span>
 <span class="pc bpc" id="L122" title="1 of 2 branches missed.">        double background = Math.abs(intercept) &lt;= floor ? 0 : intercept;</span>
 <span class="fc" id="L123">        var trend = ScientificFormula.literal(background);</span>
-<span class="pc bpc" id="L124" title="1 of 2 branches missed.">        var sina = ScientificFormula.literal(Math.abs(b[n]) &lt;= floor ? 0 : b[n]);</span>
+<span class="fc bfc" id="L124" title="All 2 branches covered.">        var sina = ScientificFormula.literal(Math.abs(b[n]) &lt;= floor ? 0 : b[n]);</span>
 <span class="pc bpc" id="L125" title="1 of 2 branches missed.">        var cosa = ScientificFormula.literal(Math.abs(b[n + 1]) &lt;= floor ? 0 : b[n + 1]);</span>
 <span class="fc" id="L126">        int parameters = 4;</span>
 <span class="fc bfc" id="L127" title="All 2 branches covered.">        for (int j = 0; j &lt; n; j++) {</span>

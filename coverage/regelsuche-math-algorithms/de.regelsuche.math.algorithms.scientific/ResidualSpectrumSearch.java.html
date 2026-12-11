@@ -62,7 +62,7 @@ final class ResidualSpectrumSearch {
 <span class="fc" id="L62">            frequencies[count - 1] = HarmonicFrequencySearch.estimate(axis.column, current.residual, 0);</span>
 <span class="fc bfc" id="L63" title="All 2 branches covered.">            if (!axis.resolved(frequencies)) break;</span>
 <span class="fc" id="L64">            Fit next = refine(axis, y, frequencies);</span>
-<span class="pc bpc" id="L65" title="1 of 2 branches missed.">            if (!(next.sse &lt; (1 - minGain) * current.sse)) break;</span>
+<span class="fc bfc" id="L65" title="All 2 branches covered.">            if (!(next.sse &lt; (1 - minGain) * current.sse)) break;</span>
 <span class="fc" id="L66">            EquationModel candidate = next.model(axis, scale);</span>
 <span class="pc bpc" id="L67" title="1 of 2 branches missed.">            if (candidate == null) break;</span>
 <span class="fc" id="L68">            models.add(candidate);</span>

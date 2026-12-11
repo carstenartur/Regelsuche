@@ -122,21 +122,34 @@ public final class ReleaseReadinessEvidenceVerifier {
 <span class="pc bpc" id="L122" title="2 of 4 branches missed.">        require(field(document, name).isNumber() &amp;&amp; field(document, name).decimalValue().signum() &gt; 0, &quot;positive value required: &quot; + name);</span>
 <span class="fc" id="L123">    }</span>
 
+    /** Compares finished evidence roots; this does not authenticate their production. */
+    public static void compareRoots(Path first, Path second) throws IOException {
+<span class="nc" id="L127">        try (OwnedReleaseEvidenceFiles left = new OwnedReleaseEvidenceFiles(first);</span>
+<span class="nc" id="L128">             OwnedReleaseEvidenceFiles right = new OwnedReleaseEvidenceFiles(second)) {</span>
+<span class="nc" id="L129">            ReleaseEvidenceTreeComparison.requireIdentical(first, left::readBytes, second, right::readBytes);</span>
+        }
+<span class="nc" id="L131">    }</span>
+
     public static void main(String[] args) throws IOException {
-<span class="nc" id="L126">        Path root = Path.of(&quot;regelsuche-release/build/reports/release-readiness-qualified&quot;);</span>
-<span class="nc" id="L127">        Path schemas = Path.of(&quot;docs/schemas&quot;);</span>
-<span class="nc bnc" id="L128" title="All 2 branches missed.">        for (int i = 0; i &lt; args.length; i += 2) {</span>
-<span class="nc bnc" id="L129" title="All 2 branches missed.">            if (i + 1 &gt;= args.length) throw new IllegalArgumentException(&quot;expected --root PATH or --schemas PATH&quot;);</span>
-<span class="nc bnc" id="L130" title="All 3 branches missed.">            switch (args[i]) {</span>
-<span class="nc" id="L131">                case &quot;--root&quot; -&gt; root = Path.of(args[i + 1]);</span>
-<span class="nc" id="L132">                case &quot;--schemas&quot; -&gt; schemas = Path.of(args[i + 1]);</span>
-<span class="nc" id="L133">                default -&gt; throw new IllegalArgumentException(&quot;unknown verifier option: &quot; + args[i]);</span>
+<span class="nc bnc" id="L134" title="All 4 branches missed.">        if (args.length == 3 &amp;&amp; &quot;--compare-roots&quot;.equals(args[0])) {</span>
+<span class="nc" id="L135">            compareRoots(Path.of(args[1]), Path.of(args[2]));</span>
+<span class="nc" id="L136">            System.out.println(&quot;release-readiness-tree-comparison=identical&quot;);</span>
+<span class="nc" id="L137">            return;</span>
+        }
+<span class="nc" id="L139">        Path root = Path.of(&quot;regelsuche-release/build/reports/release-readiness-qualified&quot;);</span>
+<span class="nc" id="L140">        Path schemas = Path.of(&quot;docs/schemas&quot;);</span>
+<span class="nc bnc" id="L141" title="All 2 branches missed.">        for (int i = 0; i &lt; args.length; i += 2) {</span>
+<span class="nc bnc" id="L142" title="All 2 branches missed.">            if (i + 1 &gt;= args.length) throw new IllegalArgumentException(&quot;expected --root PATH or --schemas PATH&quot;);</span>
+<span class="nc bnc" id="L143" title="All 3 branches missed.">            switch (args[i]) {</span>
+<span class="nc" id="L144">                case &quot;--root&quot; -&gt; root = Path.of(args[i + 1]);</span>
+<span class="nc" id="L145">                case &quot;--schemas&quot; -&gt; schemas = Path.of(args[i + 1]);</span>
+<span class="nc" id="L146">                default -&gt; throw new IllegalArgumentException(&quot;unknown verifier option: &quot; + args[i]);</span>
             }
         }
-<span class="nc" id="L136">        verify(root, schemas);</span>
-<span class="nc" id="L137">        System.out.println(&quot;releaseReadinessRoot=&quot; + root);</span>
-<span class="nc" id="L138">        System.out.println(&quot;jsonSchemaValidator=&quot; + ReleaseEvidenceJson.VALIDATOR_VERSION);</span>
-<span class="nc" id="L139">        System.out.println(&quot;release-readiness-contract=valid&quot;);</span>
-<span class="nc" id="L140">    }</span>
+<span class="nc" id="L149">        verify(root, schemas);</span>
+<span class="nc" id="L150">        System.out.println(&quot;releaseReadinessRoot=&quot; + root);</span>
+<span class="nc" id="L151">        System.out.println(&quot;jsonSchemaValidator=&quot; + ReleaseEvidenceJson.VALIDATOR_VERSION);</span>
+<span class="nc" id="L152">        System.out.println(&quot;release-readiness-contract=valid&quot;);</span>
+<span class="nc" id="L153">    }</span>
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

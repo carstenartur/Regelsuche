@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../../jacoco-resources/report.gif" type="image/gif"/><title>MultipleShooting.java</title><link rel="stylesheet" href="../../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../../index.html" class="el_report">Regelsuche Coverage</a> &gt; <a href="../index.html" class="el_bundle">regelsuche-math-algorithms</a> &gt; <a href="index.source.html" class="el_package">de.regelsuche.math.algorithms.scientific</a> &gt; <span class="el_source">MultipleShooting.java</span></div><h1>MultipleShooting.java</h1><pre class="source lang-java linenums">package de.regelsuche.math.algorithms.scientific;
 
+import de.regelsuche.math.algorithms.certificates.CertificateWork;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
@@ -23,92 +24,94 @@ public final class MultipleShooting {
         double[] output(double time, double[] state, double[] parameters);
         /** Optional series context for known masses, controls or forcing; parameters remain shared. */
         default double[] derivative(int series, double time, double[] state, double[] parameters) {
-<span class="fc" id="L26">            return derivative(time, state, parameters);</span>
+<span class="fc" id="L27">            return derivative(time, state, parameters);</span>
         }
         default double[] output(int series, double time, double[] state, double[] parameters) {
-<span class="fc" id="L29">            return output(time, state, parameters);</span>
+<span class="fc" id="L30">            return output(time, state, parameters);</span>
         }
     }
 
     public record Bounds(double[] lower, double[] upper) {
-<span class="fc" id="L34">        public Bounds {</span>
-<span class="fc" id="L35">            lower = lower.clone();</span>
-<span class="fc" id="L36">            upper = upper.clone();</span>
-<span class="pc bpc" id="L37" title="4 of 8 branches missed.">            if (lower.length != upper.length || lower.length &gt; 128 || !finite(lower) || !finite(upper))</span>
-<span class="nc" id="L38">                throw new IllegalArgumentException(&quot;matching finite bounds required&quot;);</span>
-<span class="pc bpc" id="L39" title="1 of 4 branches missed.">            for (int i = 0; i &lt; lower.length; i++) if (lower[i] &gt; upper[i]) throw new IllegalArgumentException(&quot;ordered bounds required&quot;);</span>
-<span class="fc" id="L40">        }</span>
-<span class="nc" id="L41">        @Override public double[] lower() { return lower.clone(); }</span>
-<span class="nc" id="L42">        @Override public double[] upper() { return upper.clone(); }</span>
+<span class="fc" id="L35">        public Bounds {</span>
+<span class="fc" id="L36">            lower = lower.clone();</span>
+<span class="fc" id="L37">            upper = upper.clone();</span>
+<span class="pc bpc" id="L38" title="4 of 8 branches missed.">            if (lower.length != upper.length || lower.length &gt; 128 || !finite(lower) || !finite(upper))</span>
+<span class="nc" id="L39">                throw new IllegalArgumentException(&quot;matching finite bounds required&quot;);</span>
+<span class="pc bpc" id="L40" title="1 of 4 branches missed.">            for (int i = 0; i &lt; lower.length; i++) if (lower[i] &gt; upper[i]) throw new IllegalArgumentException(&quot;ordered bounds required&quot;);</span>
+<span class="fc" id="L41">        }</span>
+<span class="fc" id="L42">        @Override public double[] lower() { return lower.clone(); }</span>
+<span class="fc" id="L43">        @Override public double[] upper() { return upper.clone(); }</span>
+<span class="fc" id="L44">        public BoxBounds toBoxBounds() { return new BoxBounds(lower, upper); }</span>
+<span class="fc" id="L45">        public static Bounds fromBoxBounds(BoxBounds bounds) { return new Bounds(bounds.lower(), bounds.upper()); }</span>
         public static Bounds uniform(int dimension, double lower, double upper) {
-<span class="pc bpc" id="L44" title="2 of 4 branches missed.">            if (dimension &lt; 0 || dimension &gt; 128) throw new IllegalArgumentException(&quot;bounded dimension required&quot;);</span>
-<span class="fc" id="L45">            double[] lo = new double[dimension], hi = new double[dimension];</span>
-<span class="fc" id="L46">            Arrays.fill(lo, lower);</span>
-<span class="fc" id="L47">            Arrays.fill(hi, upper);</span>
-<span class="fc" id="L48">            return new Bounds(lo, hi);</span>
+<span class="pc bpc" id="L47" title="2 of 4 branches missed.">            if (dimension &lt; 0 || dimension &gt; 128) throw new IllegalArgumentException(&quot;bounded dimension required&quot;);</span>
+<span class="fc" id="L48">            double[] lo = new double[dimension], hi = new double[dimension];</span>
+<span class="fc" id="L49">            Arrays.fill(lo, lower);</span>
+<span class="fc" id="L50">            Arrays.fill(hi, upper);</span>
+<span class="fc" id="L51">            return new Bounds(lo, hi);</span>
         }
     }
 
     /** The initial state is an optimization seed at the first time, including unobserved state coordinates. */
     public record Segment(double[] times, double[][] observations, double[] initialState) {
-<span class="fc" id="L54">        public Segment {</span>
-<span class="fc" id="L55">            times = times.clone();</span>
-<span class="fc" id="L56">            observations = copy(observations);</span>
-<span class="fc" id="L57">            initialState = initialState.clone();</span>
-<span class="pc bpc" id="L58" title="5 of 10 branches missed.">            if (times.length &lt; 2 || times.length &gt; 1024 || observations.length != times.length</span>
-<span class="pc bpc" id="L59" title="3 of 6 branches missed.">                    || initialState.length &lt; 1 || initialState.length &gt; 128 || !finite(initialState)</span>
+<span class="fc" id="L57">        public Segment {</span>
+<span class="fc" id="L58">            times = times.clone();</span>
+<span class="fc" id="L59">            observations = copy(observations);</span>
+<span class="fc" id="L60">            initialState = initialState.clone();</span>
+<span class="pc bpc" id="L61" title="5 of 10 branches missed.">            if (times.length &lt; 2 || times.length &gt; 1024 || observations.length != times.length</span>
+<span class="pc bpc" id="L62" title="3 of 6 branches missed.">                    || initialState.length &lt; 1 || initialState.length &gt; 128 || !finite(initialState)</span>
                     || observations[0].length &lt; 1 || observations[0].length &gt; 128)
-<span class="nc" id="L61">                throw new IllegalArgumentException(&quot;invalid shooting segment dimensions&quot;);</span>
-<span class="pc bpc" id="L62" title="2 of 8 branches missed.">            for (int k = 0; k &lt; times.length; k++) if (!Double.isFinite(times[k])</span>
-<span class="pc bpc" id="L63" title="2 of 4 branches missed.">                    || k &gt; 0 &amp;&amp; (!(times[k] &gt; times[k - 1]) || !Double.isFinite(times[k] - times[k - 1]))</span>
-<span class="pc bpc" id="L64" title="1 of 2 branches missed.">                    || observations[k].length != observations[0].length || !finite(observations[k]))</span>
-<span class="nc" id="L65">                throw new IllegalArgumentException(&quot;finite rectangular observations and increasing times required&quot;);</span>
-<span class="fc" id="L66">        }</span>
-<span class="nc" id="L67">        @Override public double[] times() { return times.clone(); }</span>
-<span class="nc" id="L68">        @Override public double[][] observations() { return copy(observations); }</span>
-<span class="nc" id="L69">        @Override public double[] initialState() { return initialState.clone(); }</span>
+<span class="nc" id="L64">                throw new IllegalArgumentException(&quot;invalid shooting segment dimensions&quot;);</span>
+<span class="pc bpc" id="L65" title="2 of 8 branches missed.">            for (int k = 0; k &lt; times.length; k++) if (!Double.isFinite(times[k])</span>
+<span class="pc bpc" id="L66" title="2 of 4 branches missed.">                    || k &gt; 0 &amp;&amp; (!(times[k] &gt; times[k - 1]) || !Double.isFinite(times[k] - times[k - 1]))</span>
+<span class="pc bpc" id="L67" title="1 of 2 branches missed.">                    || observations[k].length != observations[0].length || !finite(observations[k]))</span>
+<span class="nc" id="L68">                throw new IllegalArgumentException(&quot;finite rectangular observations and increasing times required&quot;);</span>
+<span class="fc" id="L69">        }</span>
+<span class="nc" id="L70">        @Override public double[] times() { return times.clone(); }</span>
+<span class="nc" id="L71">        @Override public double[][] observations() { return copy(observations); }</span>
+<span class="nc" id="L72">        @Override public double[] initialState() { return initialState.clone(); }</span>
     }
 
     /** Independent series; adjacent segments must share their endpoint time and observation exactly. */
     public record Series(List&lt;Segment&gt; segments) {
-<span class="fc" id="L74">        public Series {</span>
-<span class="fc" id="L75">            segments = List.copyOf(segments);</span>
-<span class="pc bpc" id="L76" title="2 of 4 branches missed.">            if (segments.isEmpty() || segments.size() &gt; 64) throw new IllegalArgumentException(&quot;one to 64 segments required&quot;);</span>
-<span class="fc bfc" id="L77" title="All 2 branches covered.">            for (int i = 1; i &lt; segments.size(); i++) {</span>
-<span class="fc" id="L78">                var previous = segments.get(i - 1);</span>
-<span class="fc" id="L79">                var next = segments.get(i);</span>
-<span class="pc bpc" id="L80" title="1 of 2 branches missed.">                if (previous.times[previous.times.length - 1] != next.times[0]</span>
-<span class="pc bpc" id="L81" title="1 of 2 branches missed.">                        || !Arrays.equals(previous.observations[previous.observations.length - 1], next.observations[0]))</span>
-<span class="nc" id="L82">                    throw new IllegalArgumentException(&quot;adjacent segments must share time and observation&quot;);</span>
+<span class="fc" id="L77">        public Series {</span>
+<span class="fc" id="L78">            segments = List.copyOf(segments);</span>
+<span class="pc bpc" id="L79" title="2 of 4 branches missed.">            if (segments.isEmpty() || segments.size() &gt; 64) throw new IllegalArgumentException(&quot;one to 64 segments required&quot;);</span>
+<span class="fc bfc" id="L80" title="All 2 branches covered.">            for (int i = 1; i &lt; segments.size(); i++) {</span>
+<span class="fc" id="L81">                var previous = segments.get(i - 1);</span>
+<span class="fc" id="L82">                var next = segments.get(i);</span>
+<span class="pc bpc" id="L83" title="1 of 2 branches missed.">                if (previous.times[previous.times.length - 1] != next.times[0]</span>
+<span class="pc bpc" id="L84" title="1 of 2 branches missed.">                        || !Arrays.equals(previous.observations[previous.observations.length - 1], next.observations[0]))</span>
+<span class="nc" id="L85">                    throw new IllegalArgumentException(&quot;adjacent segments must share time and observation&quot;);</span>
             }
-<span class="fc" id="L84">        }</span>
+<span class="fc" id="L87">        }</span>
     }
 
     public record Problem(Model model, List&lt;Series&gt; series, double[] initialParameters,
                           Bounds parameterBounds, Bounds stateBounds) {
-<span class="fc" id="L89">        public Problem {</span>
-<span class="fc" id="L90">            Objects.requireNonNull(model);</span>
-<span class="fc" id="L91">            series = List.copyOf(series);</span>
-<span class="fc" id="L92">            initialParameters = initialParameters.clone();</span>
-<span class="fc" id="L93">            Objects.requireNonNull(parameterBounds);</span>
-<span class="fc" id="L94">            Objects.requireNonNull(stateBounds);</span>
-<span class="pc bpc" id="L95" title="4 of 8 branches missed.">            if (series.isEmpty() || series.size() &gt; 32 || model.stateDimension() &lt; 1 || model.stateDimension() &gt; 128</span>
-<span class="pc bpc" id="L96" title="2 of 4 branches missed.">                    || model.parameterDimension() &lt; 0 || model.parameterDimension() &gt; 128</span>
-<span class="pc bpc" id="L97" title="2 of 4 branches missed.">                    || model.outputDimension() &lt; 1 || model.outputDimension() &gt; 128</span>
-<span class="pc bpc" id="L98" title="3 of 6 branches missed.">                    || initialParameters.length != model.parameterDimension() || !finite(initialParameters)</span>
-<span class="pc bpc" id="L99" title="1 of 2 branches missed.">                    || parameterBounds.lower.length != initialParameters.length || stateBounds.lower.length != model.stateDimension())</span>
-<span class="nc" id="L100">                throw new IllegalArgumentException(&quot;matching bounded model, parameters, states and observations required&quot;);</span>
-<span class="fc" id="L101">            int segments = 0;</span>
-<span class="fc bfc" id="L102" title="All 4 branches covered.">            for (var trajectory : series) for (var segment : trajectory.segments) {</span>
-<span class="pc bpc" id="L103" title="2 of 4 branches missed.">                if (segment.initialState.length != model.stateDimension() || segment.observations[0].length != model.outputDimension())</span>
-<span class="nc" id="L104">                    throw new IllegalArgumentException(&quot;segment and model dimensions differ&quot;);</span>
-<span class="fc" id="L105">                requireWithin(segment.initialState, stateBounds);</span>
-<span class="fc" id="L106">                segments++;</span>
-<span class="fc" id="L107">            }</span>
-<span class="pc bpc" id="L108" title="1 of 2 branches missed.">            if (segments &gt; 64) throw new IllegalArgumentException(&quot;total shooting segment limit exceeded&quot;);</span>
-<span class="fc" id="L109">            requireWithin(initialParameters, parameterBounds);</span>
-<span class="fc" id="L110">        }</span>
-<span class="nc" id="L111">        @Override public double[] initialParameters() { return initialParameters.clone(); }</span>
+<span class="fc" id="L92">        public Problem {</span>
+<span class="fc" id="L93">            Objects.requireNonNull(model);</span>
+<span class="fc" id="L94">            series = List.copyOf(series);</span>
+<span class="fc" id="L95">            initialParameters = initialParameters.clone();</span>
+<span class="fc" id="L96">            Objects.requireNonNull(parameterBounds);</span>
+<span class="fc" id="L97">            Objects.requireNonNull(stateBounds);</span>
+<span class="pc bpc" id="L98" title="4 of 8 branches missed.">            if (series.isEmpty() || series.size() &gt; 32 || model.stateDimension() &lt; 1 || model.stateDimension() &gt; 128</span>
+<span class="pc bpc" id="L99" title="2 of 4 branches missed.">                    || model.parameterDimension() &lt; 0 || model.parameterDimension() &gt; 128</span>
+<span class="pc bpc" id="L100" title="2 of 4 branches missed.">                    || model.outputDimension() &lt; 1 || model.outputDimension() &gt; 128</span>
+<span class="pc bpc" id="L101" title="3 of 6 branches missed.">                    || initialParameters.length != model.parameterDimension() || !finite(initialParameters)</span>
+<span class="pc bpc" id="L102" title="1 of 2 branches missed.">                    || parameterBounds.lower.length != initialParameters.length || stateBounds.lower.length != model.stateDimension())</span>
+<span class="nc" id="L103">                throw new IllegalArgumentException(&quot;matching bounded model, parameters, states and observations required&quot;);</span>
+<span class="fc" id="L104">            int segments = 0;</span>
+<span class="fc bfc" id="L105" title="All 4 branches covered.">            for (var trajectory : series) for (var segment : trajectory.segments) {</span>
+<span class="pc bpc" id="L106" title="2 of 4 branches missed.">                if (segment.initialState.length != model.stateDimension() || segment.observations[0].length != model.outputDimension())</span>
+<span class="nc" id="L107">                    throw new IllegalArgumentException(&quot;segment and model dimensions differ&quot;);</span>
+<span class="fc" id="L108">                requireWithin(segment.initialState, stateBounds);</span>
+<span class="fc" id="L109">                segments++;</span>
+<span class="fc" id="L110">            }</span>
+<span class="pc bpc" id="L111" title="1 of 2 branches missed.">            if (segments &gt; 64) throw new IllegalArgumentException(&quot;total shooting segment limit exceeded&quot;);</span>
+<span class="fc" id="L112">            requireWithin(initialParameters, parameterBounds);</span>
+<span class="fc" id="L113">        }</span>
+<span class="nc" id="L114">        @Override public double[] initialParameters() { return initialParameters.clone(); }</span>
     }
 
     /** Work counts cover every objective evaluation and every RK4 step, including finite differences and rejected trials. */
@@ -116,94 +119,164 @@ public final class MultipleShooting {
                           int maximumResiduals, long maximumIntegrationSteps, double maximumStep,
                           double continuityWeight, double continuityTolerance,
                           double finiteDifferenceStep, double convergenceTolerance) {
-<span class="fc" id="L119">        public Options {</span>
-<span class="pc bpc" id="L120" title="11 of 22 branches missed.">            if (maximumIterations &lt; 1 || maximumIterations &gt; 200 || maximumEvaluations &lt; 1 || maximumEvaluations &gt; 20_000</span>
+<span class="fc" id="L122">        public Options {</span>
+<span class="pc bpc" id="L123" title="11 of 22 branches missed.">            if (maximumIterations &lt; 1 || maximumIterations &gt; 200 || maximumEvaluations &lt; 1 || maximumEvaluations &gt; 20_000</span>
                     || maximumVariables &lt; 1 || maximumVariables &gt; 512 || maximumResiduals &lt; 1 || maximumResiduals &gt; 20_000
                     || maximumIntegrationSteps &lt; 1 || maximumIntegrationSteps &gt; 10_000_000
-<span class="pc bpc" id="L123" title="3 of 6 branches missed.">                    || !(maximumStep &gt; 0) || !Double.isFinite(maximumStep)</span>
-<span class="pc bpc" id="L124" title="2 of 4 branches missed.">                    || !(continuityWeight &gt; 0) || continuityWeight &gt; 1e12 || !Double.isFinite(continuityWeight)</span>
-<span class="pc bpc" id="L125" title="3 of 6 branches missed.">                    || !(continuityTolerance &gt; 0) || !Double.isFinite(continuityTolerance)</span>
-<span class="pc bpc" id="L126" title="3 of 6 branches missed.">                    || !(finiteDifferenceStep &gt; 0) || finiteDifferenceStep &gt; .1 || !Double.isFinite(finiteDifferenceStep)</span>
-<span class="pc bpc" id="L127" title="1 of 2 branches missed.">                    || !(convergenceTolerance &gt; 0) || convergenceTolerance &gt; .1 || !Double.isFinite(convergenceTolerance))</span>
-<span class="nc" id="L128">                throw new IllegalArgumentException(&quot;invalid bounded shooting options&quot;);</span>
-<span class="fc" id="L129">        }</span>
-<span class="fc" id="L130">        public static Options defaults() { return new Options(30, 500, 128, 4096, 250_000, .05, 1e4, 1e-5, 1e-5, 1e-8); }</span>
+<span class="pc bpc" id="L126" title="3 of 6 branches missed.">                    || !(maximumStep &gt; 0) || !Double.isFinite(maximumStep)</span>
+<span class="pc bpc" id="L127" title="2 of 4 branches missed.">                    || !(continuityWeight &gt; 0) || continuityWeight &gt; 1e12 || !Double.isFinite(continuityWeight)</span>
+<span class="pc bpc" id="L128" title="3 of 6 branches missed.">                    || !(continuityTolerance &gt; 0) || !Double.isFinite(continuityTolerance)</span>
+<span class="pc bpc" id="L129" title="3 of 6 branches missed.">                    || !(finiteDifferenceStep &gt; 0) || finiteDifferenceStep &gt; .1 || !Double.isFinite(finiteDifferenceStep)</span>
+<span class="pc bpc" id="L130" title="1 of 2 branches missed.">                    || !(convergenceTolerance &gt; 0) || convergenceTolerance &gt; .1 || !Double.isFinite(convergenceTolerance))</span>
+<span class="nc" id="L131">                throw new IllegalArgumentException(&quot;invalid bounded shooting options&quot;);</span>
+<span class="fc" id="L132">        }</span>
+<span class="fc" id="L133">        public static Options defaults() { return new Options(30, 500, 128, 4096, 250_000, .05, 1e4, 1e-5, 1e-5, 1e-8); }</span>
     }
 
-<span class="fc" id="L133">    public enum Status { CONVERGED, ITERATION_LIMIT, CONTINUITY_NOT_SATISFIED, RESOURCE_LIMIT, NUMERICAL_FAILURE }</span>
+    /** Pure rollout limits: no finite differences, convergence criteria or Jacobian allocation. */
+    public record EvaluationOptions(int maximumVariables, int maximumResiduals, long maximumIntegrationSteps,
+                                    double maximumStep, double continuityWeight, double continuityTolerance) {
+<span class="fc" id="L139">        public EvaluationOptions {</span>
+<span class="pc bpc" id="L140" title="7 of 14 branches missed.">            if (maximumVariables &lt; 1 || maximumVariables &gt; 8192 || maximumResiduals &lt; 1 || maximumResiduals &gt; 20_000</span>
+                    || maximumIntegrationSteps &lt; 1 || maximumIntegrationSteps &gt; 10_000_000
+<span class="pc bpc" id="L142" title="3 of 6 branches missed.">                    || !(maximumStep &gt; 0) || !Double.isFinite(maximumStep)</span>
+<span class="pc bpc" id="L143" title="2 of 4 branches missed.">                    || !(continuityWeight &gt; 0) || continuityWeight &gt; 1e12 || !Double.isFinite(continuityWeight)</span>
+<span class="pc bpc" id="L144" title="1 of 2 branches missed.">                    || !(continuityTolerance &gt; 0) || !Double.isFinite(continuityTolerance))</span>
+<span class="nc" id="L145">                throw new IllegalArgumentException(&quot;invalid bounded evaluation options&quot;);</span>
+<span class="fc" id="L146">        }</span>
+<span class="nc" id="L147">        public static EvaluationOptions defaults() { return new EvaluationOptions(128, 4096, 250_000, .05, 1e4, 1e-5); }</span>
+        public static EvaluationOptions from(Options options) {
+<span class="fc" id="L149">            return new EvaluationOptions(options.maximumVariables, options.maximumResiduals,</span>
+                    options.maximumIntegrationSteps, options.maximumStep, options.continuityWeight, options.continuityTolerance);
+        }
+    }
+
+<span class="fc" id="L154">    public enum Status { CONVERGED, ITERATION_LIMIT, CONTINUITY_NOT_SATISFIED, RESOURCE_LIMIT, NUMERICAL_FAILURE }</span>
 
     public record Boundary(int series, int segment, double time, double[] state) {
-<span class="fc" id="L136">        public Boundary { state = state.clone(); }</span>
-<span class="fc" id="L137">        @Override public double[] state() { return state.clone(); }</span>
+<span class="fc" id="L157">        public Boundary { state = state.clone(); }</span>
+<span class="fc" id="L158">        @Override public double[] state() { return state.clone(); }</span>
     }
 
     public record Estimate(double[] parameters, List&lt;Boundary&gt; boundaries, double observationRms,
                            double maximumContinuityError, double objective) {
-<span class="fc" id="L142">        public Estimate { parameters = parameters.clone(); boundaries = List.copyOf(boundaries); }</span>
-<span class="fc" id="L143">        @Override public double[] parameters() { return parameters.clone(); }</span>
+<span class="fc" id="L163">        public Estimate { parameters = parameters.clone(); boundaries = List.copyOf(boundaries); }</span>
+<span class="fc" id="L164">        @Override public double[] parameters() { return parameters.clone(); }</span>
     }
 
-<span class="fc" id="L146">    public record Result(Optional&lt;Estimate&gt; estimate, Status status, int iterations, int evaluations,</span>
+<span class="fc" id="L167">    public record Result(Optional&lt;Estimate&gt; estimate, Status status, int iterations, int evaluations,</span>
                          long integrationSteps, Options limits) {}
 
-    /** Damped finite-difference Gauss-Newton with projected box bounds, shared QR and fixed-step RK4. */
-    public static Result fit(Problem problem, Options options) {
-<span class="fc" id="L151">        Objects.requireNonNull(problem);</span>
-<span class="fc" id="L152">        Objects.requireNonNull(options);</span>
-<span class="fc" id="L153">        checkCancelled();</span>
-<span class="fc" id="L154">        var solver = new Solver(problem, options);</span>
-<span class="pc bpc" id="L155" title="3 of 6 branches missed.">        if (solver.variables &gt; options.maximumVariables || solver.residuals &gt; options.maximumResiduals</span>
-                || (long) solver.variables * (solver.residuals + solver.variables) &gt; 8_000_000)
-<span class="nc" id="L157">            return solver.result(Status.RESOURCE_LIMIT);</span>
+<span class="fc" id="L170">    public enum EvaluationStatus { EVALUATED, CONTINUITY_NOT_SATISFIED, RESOURCE_LIMIT, NUMERICAL_FAILURE }</span>
+
+    /** A single forward evaluation of the supplied parameters and segment states; no optimization is performed. */
+<span class="fc" id="L173">    public record ForwardEvaluation(Optional&lt;Estimate&gt; estimate, EvaluationStatus status, int evaluations,</span>
+                                    long integrationSteps, Options limits) {}
+
+    /** Evaluation-only result retains exactly the supplied rollout limits. */
+<span class="fc" id="L177">    public record EvaluationResult(Optional&lt;Estimate&gt; estimate, EvaluationStatus status, int evaluations,</span>
+                                   long integrationSteps, EvaluationOptions limits) {}
+
+    public static EvaluationResult evaluate(Problem problem, EvaluationOptions options) {
+<span class="fc" id="L181">        return evaluate(problem, options, null);</span>
+    }
+
+    /** Shares an operation ledger; each objective attempt and RK4 step costs one work unit. */
+    public static EvaluationResult evaluate(Problem problem, EvaluationOptions options, CertificateWork work) {
+<span class="fc" id="L186">        Objects.requireNonNull(problem);</span>
+<span class="fc" id="L187">        Objects.requireNonNull(options);</span>
+<span class="fc" id="L188">        checkCancelled();</span>
+<span class="pc bpc" id="L189" title="1 of 2 branches missed.">        if (work != null) work.charge(0);</span>
+<span class="fc" id="L190">        var solver = new Solver(problem, null, options, work);</span>
+<span class="fc" id="L191">        return solver.pureResult(evaluateOnce(solver));</span>
+    }
+
+    /**
+     * Evaluates the supplied seeds once using the same RK4, residual and continuity calculation as {@link #fit}.
+     * Bounds and work limits still apply, but free parameters and segment states remain unchanged. EVALUATED
+     * means a finite evaluation with acceptable continuity, not that the observation error meets any target.
+     * An interrupted thread throws {@link CancellationException} without clearing its interrupt flag.
+     */
+    public static ForwardEvaluation evaluate(Problem problem, Options options) {
+<span class="fc" id="L201">        Objects.requireNonNull(problem);</span>
+<span class="fc" id="L202">        Objects.requireNonNull(options);</span>
+<span class="fc" id="L203">        checkCancelled();</span>
+<span class="fc" id="L204">        var solver = new Solver(problem, options);</span>
+<span class="fc" id="L205">        return solver.forwardResult(evaluateOnce(solver));</span>
+    }
+
+    private static EvaluationStatus evaluateOnce(Solver solver) {
+<span class="fc bfc" id="L209" title="All 2 branches covered.">        if (solver.exceedsEvaluationDimensions()) return EvaluationStatus.RESOURCE_LIMIT;</span>
         try {
-<span class="fc" id="L159">            solver.best = solver.evaluate(solver.point);</span>
-<span class="fc" id="L160">            double damping = 1e-5;</span>
-<span class="fc bfc" id="L161" title="All 2 branches covered.">            for (int iteration = 0; iteration &lt; options.maximumIterations; iteration++) {</span>
-<span class="fc" id="L162">                checkCancelled();</span>
-<span class="fc bfc" id="L163" title="All 2 branches covered.">                if (solver.best.objective &lt;= options.convergenceTolerance * options.convergenceTolerance)</span>
-<span class="fc" id="L164">                    return solver.result(Status.CONVERGED);</span>
-<span class="fc" id="L165">                double[][] jacobian = solver.jacobian();</span>
-<span class="fc" id="L166">                double[] step = solver.step(jacobian, damping);</span>
-<span class="pc bpc" id="L167" title="1 of 2 branches missed.">                if (step == null) return solver.result(Status.NUMERICAL_FAILURE);</span>
-<span class="fc" id="L168">                boolean accepted = false;</span>
-<span class="fc" id="L169">                double before = solver.best.objective;</span>
-<span class="fc bfc" id="L170" title="All 2 branches covered.">                for (int attempt = 0; attempt &lt; 8; attempt++) {</span>
-<span class="fc" id="L171">                    double[] trial = solver.point.clone();</span>
-<span class="fc" id="L172">                    double fraction = Math.scalb(1.0, -attempt);</span>
-<span class="fc bfc" id="L173" title="All 2 branches covered.">                    for (int j = 0; j &lt; trial.length; j++) trial[j] = Math.clamp(trial[j] + fraction * step[j], solver.lower[j], solver.upper[j]);</span>
-                    Evaluation evaluation;
-<span class="fc" id="L175">                    try { evaluation = solver.evaluate(trial); }</span>
-<span class="pc" id="L176">                    catch (ArithmeticException invalidTrial) { continue; }</span>
-<span class="fc bfc" id="L177" title="All 2 branches covered.">                    if (evaluation.objective &lt; solver.best.objective) {</span>
-<span class="fc" id="L178">                        solver.point = trial;</span>
-<span class="fc" id="L179">                        solver.best = evaluation;</span>
-<span class="fc" id="L180">                        accepted = true;</span>
-<span class="fc" id="L181">                        break;</span>
-                    }
-                }
-<span class="fc" id="L184">                solver.iterations++;</span>
-<span class="fc bfc" id="L185" title="All 2 branches covered.">                if (accepted) {</span>
-<span class="fc" id="L186">                    damping = Math.max(1e-12, damping * .3);</span>
-<span class="fc bfc" id="L187" title="All 2 branches covered.">                    if (before - solver.best.objective &lt;= options.convergenceTolerance * Math.max(1, before))</span>
-<span class="fc" id="L188">                        return solver.result(Status.CONVERGED);</span>
-                } else {
-<span class="fc" id="L190">                    damping *= 10;</span>
-<span class="pc bpc" id="L191" title="1 of 2 branches missed.">                    if (damping &gt; 1e8) return solver.result(Status.ITERATION_LIMIT);</span>
-                }
-            }
-<span class="fc" id="L194">            return solver.result(Status.ITERATION_LIMIT);</span>
-<span class="fc" id="L195">        } catch (Limit exhausted) {</span>
-<span class="fc" id="L196">            return solver.result(Status.RESOURCE_LIMIT);</span>
-<span class="nc" id="L197">        } catch (ArithmeticException numerical) {</span>
-<span class="nc" id="L198">            return solver.result(Status.NUMERICAL_FAILURE);</span>
+<span class="fc" id="L211">            solver.best = solver.evaluate(solver.point);</span>
+<span class="fc" id="L212">            checkCancelled();</span>
+<span class="pc bpc" id="L213" title="1 of 2 branches missed.">            if (solver.work != null) solver.work.charge(0);</span>
+<span class="fc" id="L214">            return EvaluationStatus.EVALUATED;</span>
+<span class="fc" id="L215">        } catch (Limit exhausted) {</span>
+<span class="fc" id="L216">            return EvaluationStatus.RESOURCE_LIMIT;</span>
+<span class="fc" id="L217">        } catch (ArithmeticException numerical) {</span>
+<span class="fc" id="L218">            return EvaluationStatus.NUMERICAL_FAILURE;</span>
         }
     }
 
-<span class="fc" id="L202">    private record Evaluation(double[] residual, double objective, double observationRms, double continuity) {}</span>
+    /** Damped finite-difference Gauss-Newton with projected box bounds, shared QR and fixed-step RK4. */
+    public static Result fit(Problem problem, Options options) {
+<span class="fc" id="L224">        Objects.requireNonNull(problem);</span>
+<span class="fc" id="L225">        Objects.requireNonNull(options);</span>
+<span class="fc" id="L226">        checkCancelled();</span>
+<span class="fc" id="L227">        var solver = new Solver(problem, options);</span>
+<span class="fc bfc" id="L228" title="All 2 branches covered.">        if (solver.exceedsDimensions()) return solver.result(Status.RESOURCE_LIMIT);</span>
+        try {
+<span class="fc" id="L230">            solver.best = solver.evaluate(solver.point);</span>
+<span class="fc" id="L231">            double damping = 1e-5;</span>
+<span class="fc bfc" id="L232" title="All 2 branches covered.">            for (int iteration = 0; iteration &lt; options.maximumIterations; iteration++) {</span>
+<span class="fc" id="L233">                checkCancelled();</span>
+<span class="fc bfc" id="L234" title="All 2 branches covered.">                if (solver.best.objective &lt;= options.convergenceTolerance * options.convergenceTolerance)</span>
+<span class="fc" id="L235">                    return solver.result(Status.CONVERGED);</span>
+<span class="fc" id="L236">                double[][] jacobian = solver.jacobian();</span>
+<span class="fc" id="L237">                double[] step = solver.step(jacobian, damping);</span>
+<span class="pc bpc" id="L238" title="1 of 2 branches missed.">                if (step == null) return solver.result(Status.NUMERICAL_FAILURE);</span>
+<span class="fc" id="L239">                boolean accepted = false;</span>
+<span class="fc" id="L240">                double before = solver.best.objective;</span>
+<span class="fc bfc" id="L241" title="All 2 branches covered.">                for (int attempt = 0; attempt &lt; 8; attempt++) {</span>
+<span class="fc" id="L242">                    double[] trial = solver.point.clone();</span>
+<span class="fc" id="L243">                    double fraction = Math.scalb(1.0, -attempt);</span>
+<span class="fc bfc" id="L244" title="All 2 branches covered.">                    for (int j = 0; j &lt; trial.length; j++) trial[j] = Math.clamp(trial[j] + fraction * step[j], solver.lower[j], solver.upper[j]);</span>
+                    Evaluation evaluation;
+<span class="fc" id="L246">                    try { evaluation = solver.evaluate(trial); }</span>
+<span class="pc" id="L247">                    catch (ArithmeticException invalidTrial) { continue; }</span>
+<span class="fc bfc" id="L248" title="All 2 branches covered.">                    if (evaluation.objective &lt; solver.best.objective) {</span>
+<span class="fc" id="L249">                        solver.point = trial;</span>
+<span class="fc" id="L250">                        solver.best = evaluation;</span>
+<span class="fc" id="L251">                        accepted = true;</span>
+<span class="fc" id="L252">                        break;</span>
+                    }
+                }
+<span class="fc" id="L255">                solver.iterations++;</span>
+<span class="fc bfc" id="L256" title="All 2 branches covered.">                if (accepted) {</span>
+<span class="fc" id="L257">                    damping = Math.max(1e-12, damping * .3);</span>
+<span class="fc bfc" id="L258" title="All 2 branches covered.">                    if (before - solver.best.objective &lt;= options.convergenceTolerance * Math.max(1, before))</span>
+<span class="fc" id="L259">                        return solver.result(Status.CONVERGED);</span>
+                } else {
+<span class="fc" id="L261">                    damping *= 10;</span>
+<span class="pc bpc" id="L262" title="1 of 2 branches missed.">                    if (damping &gt; 1e8) return solver.result(Status.ITERATION_LIMIT);</span>
+                }
+            }
+<span class="fc" id="L265">            return solver.result(Status.ITERATION_LIMIT);</span>
+<span class="fc" id="L266">        } catch (Limit exhausted) {</span>
+<span class="fc" id="L267">            return solver.result(Status.RESOURCE_LIMIT);</span>
+<span class="nc" id="L268">        } catch (ArithmeticException numerical) {</span>
+<span class="nc" id="L269">            return solver.result(Status.NUMERICAL_FAILURE);</span>
+        }
+    }
+
+<span class="fc" id="L273">    private record Evaluation(double[] residual, double objective, double observationRms, double continuity) {}</span>
 
     private static final class Solver {
         private final Problem problem;
         private final Options options;
+        private final EvaluationOptions evaluationOptions;
+        private final CertificateWork work;
         private final int variables;
         private final int residuals;
         private final int observed;
@@ -215,146 +288,176 @@ public final class MultipleShooting {
         private int iterations;
         private long integrationSteps;
 
-<span class="fc" id="L218">        Solver(Problem problem, Options options) {</span>
-<span class="fc" id="L219">            this.problem = problem;</span>
-<span class="fc" id="L220">            this.options = options;</span>
-<span class="fc" id="L221">            int segmentCount = 0, observationCount = 0, continuityCount = 0;</span>
-<span class="fc bfc" id="L222" title="All 2 branches covered.">            for (var series : problem.series) {</span>
-<span class="fc bfc" id="L223" title="All 2 branches covered.">                for (var segment : series.segments) { segmentCount++; observationCount += segment.times.length; }</span>
-<span class="fc" id="L224">                observationCount -= series.segments.size() - 1;</span>
-<span class="fc" id="L225">                continuityCount += series.segments.size() - 1;</span>
-<span class="fc" id="L226">            }</span>
-<span class="fc" id="L227">            observed = observationCount * problem.model.outputDimension();</span>
-<span class="fc" id="L228">            residuals = observed + continuityCount * problem.model.stateDimension();</span>
-<span class="fc" id="L229">            variables = problem.initialParameters.length + segmentCount * problem.model.stateDimension();</span>
-<span class="fc" id="L230">            point = new double[variables];</span>
-<span class="fc" id="L231">            lower = new double[variables];</span>
-<span class="fc" id="L232">            upper = new double[variables];</span>
-<span class="fc" id="L233">            int index = append(problem.initialParameters, problem.parameterBounds, 0);</span>
-<span class="fc bfc" id="L234" title="All 4 branches covered.">            for (var series : problem.series) for (var segment : series.segments)</span>
-<span class="fc" id="L235">                index = append(segment.initialState, problem.stateBounds, index);</span>
-<span class="fc" id="L236">        }</span>
+        Solver(Problem problem, Options options) {
+<span class="fc" id="L292">            this(problem, options, EvaluationOptions.from(options), null);</span>
+<span class="fc" id="L293">        }</span>
+
+<span class="fc" id="L295">        Solver(Problem problem, Options options, EvaluationOptions evaluationOptions, CertificateWork work) {</span>
+<span class="fc" id="L296">            this.problem = problem;</span>
+<span class="fc" id="L297">            this.options = options;</span>
+<span class="fc" id="L298">            this.evaluationOptions = evaluationOptions;</span>
+<span class="fc" id="L299">            this.work = work;</span>
+<span class="fc" id="L300">            int segmentCount = 0, observationCount = 0, continuityCount = 0;</span>
+<span class="fc bfc" id="L301" title="All 2 branches covered.">            for (var series : problem.series) {</span>
+<span class="fc bfc" id="L302" title="All 2 branches covered.">                for (var segment : series.segments) { segmentCount++; observationCount += segment.times.length; }</span>
+<span class="fc" id="L303">                observationCount -= series.segments.size() - 1;</span>
+<span class="fc" id="L304">                continuityCount += series.segments.size() - 1;</span>
+<span class="fc" id="L305">            }</span>
+<span class="fc" id="L306">            observed = observationCount * problem.model.outputDimension();</span>
+<span class="fc" id="L307">            residuals = observed + continuityCount * problem.model.stateDimension();</span>
+<span class="fc" id="L308">            variables = problem.initialParameters.length + segmentCount * problem.model.stateDimension();</span>
+<span class="fc" id="L309">            point = new double[variables];</span>
+<span class="fc" id="L310">            lower = new double[variables];</span>
+<span class="fc" id="L311">            upper = new double[variables];</span>
+<span class="fc" id="L312">            int index = append(problem.initialParameters, problem.parameterBounds, 0);</span>
+<span class="fc bfc" id="L313" title="All 4 branches covered.">            for (var series : problem.series) for (var segment : series.segments)</span>
+<span class="fc" id="L314">                index = append(segment.initialState, problem.stateBounds, index);</span>
+<span class="fc" id="L315">        }</span>
 
         private int append(double[] values, Bounds bounds, int offset) {
-<span class="fc" id="L239">            System.arraycopy(values, 0, point, offset, values.length);</span>
-<span class="fc" id="L240">            System.arraycopy(bounds.lower, 0, lower, offset, values.length);</span>
-<span class="fc" id="L241">            System.arraycopy(bounds.upper, 0, upper, offset, values.length);</span>
-<span class="fc" id="L242">            return offset + values.length;</span>
+<span class="fc" id="L318">            System.arraycopy(values, 0, point, offset, values.length);</span>
+<span class="fc" id="L319">            System.arraycopy(bounds.lower, 0, lower, offset, values.length);</span>
+<span class="fc" id="L320">            System.arraycopy(bounds.upper, 0, upper, offset, values.length);</span>
+<span class="fc" id="L321">            return offset + values.length;</span>
+        }
+
+        private boolean exceedsEvaluationDimensions() {
+<span class="fc bfc" id="L325" title="All 4 branches covered.">            return variables &gt; evaluationOptions.maximumVariables || residuals &gt; evaluationOptions.maximumResiduals;</span>
+        }
+
+        private boolean exceedsDimensions() {
+<span class="pc bpc" id="L329" title="1 of 4 branches missed.">            return exceedsEvaluationDimensions() || (long) variables * (residuals + variables) &gt; 8_000_000;</span>
         }
 
         private Evaluation evaluate(double[] trial) {
-<span class="fc" id="L246">            checkCancelled();</span>
-<span class="fc bfc" id="L247" title="All 2 branches covered.">            if (evaluations == options.maximumEvaluations) throw new Limit();</span>
-<span class="fc" id="L248">            evaluations++;</span>
-<span class="fc" id="L249">            double[] residual = new double[residuals];</span>
-<span class="fc" id="L250">            double[] parameters = Arrays.copyOf(trial, problem.initialParameters.length);</span>
-<span class="fc" id="L251">            int offset = parameters.length, row = 0;</span>
-<span class="fc" id="L252">            double observationNorm = 0, continuity = 0, norm = 0;</span>
-<span class="fc bfc" id="L253" title="All 2 branches covered.">            for (int seriesIndex = 0; seriesIndex &lt; problem.series.size(); seriesIndex++) {</span>
-<span class="fc" id="L254">                var series = problem.series.get(seriesIndex);</span>
-<span class="fc bfc" id="L255" title="All 2 branches covered.">                for (int s = 0; s &lt; series.segments.size(); s++) {</span>
-<span class="fc" id="L256">                var segment = series.segments.get(s);</span>
-<span class="fc" id="L257">                double[] state = Arrays.copyOfRange(trial, offset, offset + problem.model.stateDimension());</span>
-<span class="fc" id="L258">                offset += state.length;</span>
-<span class="fc bfc" id="L259" title="All 2 branches covered.">                for (int k = 0; k &lt; segment.times.length; k++) {</span>
-<span class="fc bfc" id="L260" title="All 2 branches covered.">                    if (k &gt; 0) state = integrate(seriesIndex, segment.times[k - 1], segment.times[k], state, parameters);</span>
-<span class="fc bfc" id="L261" title="All 4 branches covered.">                    if (k == segment.times.length - 1 &amp;&amp; s &lt; series.segments.size() - 1) continue;</span>
-<span class="fc" id="L262">                    var output = problem.model.output(seriesIndex, segment.times[k], state.clone(), parameters.clone());</span>
-<span class="fc" id="L263">                    requireDimension(output, problem.model.outputDimension());</span>
-<span class="fc bfc" id="L264" title="All 2 branches covered.">                    for (int a = 0; a &lt; output.length; a++) {</span>
-<span class="fc" id="L265">                        double difference = output[a] - segment.observations[k][a];</span>
-<span class="fc" id="L266">                        observationNorm = Math.hypot(observationNorm, difference);</span>
-<span class="fc" id="L267">                        residual[row++] = difference;</span>
+<span class="fc" id="L333">            checkCancelled();</span>
+<span class="fc bfc" id="L334" title="All 4 branches covered.">            if (evaluations == (options == null ? 1 : options.maximumEvaluations)) throw new Limit();</span>
+<span class="pc bpc" id="L335" title="1 of 2 branches missed.">            if (work != null) work.charge(1);</span>
+<span class="fc" id="L336">            evaluations++;</span>
+<span class="fc" id="L337">            double[] residual = new double[residuals];</span>
+<span class="fc" id="L338">            double[] parameters = Arrays.copyOf(trial, problem.initialParameters.length);</span>
+<span class="fc" id="L339">            int offset = parameters.length, row = 0;</span>
+<span class="fc" id="L340">            double observationNorm = 0, continuity = 0, norm = 0;</span>
+<span class="fc bfc" id="L341" title="All 2 branches covered.">            for (int seriesIndex = 0; seriesIndex &lt; problem.series.size(); seriesIndex++) {</span>
+<span class="fc" id="L342">                var series = problem.series.get(seriesIndex);</span>
+<span class="fc bfc" id="L343" title="All 2 branches covered.">                for (int s = 0; s &lt; series.segments.size(); s++) {</span>
+<span class="fc" id="L344">                var segment = series.segments.get(s);</span>
+<span class="fc" id="L345">                double[] state = Arrays.copyOfRange(trial, offset, offset + problem.model.stateDimension());</span>
+<span class="fc" id="L346">                offset += state.length;</span>
+<span class="fc bfc" id="L347" title="All 2 branches covered.">                for (int k = 0; k &lt; segment.times.length; k++) {</span>
+<span class="fc bfc" id="L348" title="All 2 branches covered.">                    if (k &gt; 0) state = integrate(seriesIndex, segment.times[k - 1], segment.times[k], state, parameters);</span>
+<span class="fc bfc" id="L349" title="All 4 branches covered.">                    if (k == segment.times.length - 1 &amp;&amp; s &lt; series.segments.size() - 1) continue;</span>
+<span class="fc" id="L350">                    var output = problem.model.output(seriesIndex, segment.times[k], state.clone(), parameters.clone());</span>
+<span class="fc" id="L351">                    requireDimension(output, problem.model.outputDimension());</span>
+<span class="fc bfc" id="L352" title="All 2 branches covered.">                    for (int a = 0; a &lt; output.length; a++) {</span>
+<span class="fc" id="L353">                        double difference = output[a] - segment.observations[k][a];</span>
+<span class="fc" id="L354">                        observationNorm = Math.hypot(observationNorm, difference);</span>
+<span class="fc" id="L355">                        residual[row++] = difference;</span>
                     }
                 }
-<span class="fc bfc" id="L270" title="All 4 branches covered.">                if (s &lt; series.segments.size() - 1) for (int a = 0; a &lt; state.length; a++) {</span>
-<span class="fc" id="L271">                    double difference = state[a] - trial[offset + a];</span>
-<span class="fc" id="L272">                    continuity = Math.max(continuity, Math.abs(difference));</span>
-<span class="fc" id="L273">                    residual[row++] = Math.sqrt(options.continuityWeight) * difference;</span>
+<span class="fc bfc" id="L358" title="All 4 branches covered.">                if (s &lt; series.segments.size() - 1) for (int a = 0; a &lt; state.length; a++) {</span>
+<span class="fc" id="L359">                    double difference = state[a] - trial[offset + a];</span>
+<span class="fc" id="L360">                    continuity = Math.max(continuity, Math.abs(difference));</span>
+<span class="fc" id="L361">                    residual[row++] = Math.sqrt(evaluationOptions.continuityWeight) * difference;</span>
                 }
                 }
             }
-<span class="fc bfc" id="L277" title="All 2 branches covered.">            for (double value : residual) norm = Math.hypot(norm, value);</span>
-<span class="fc" id="L278">            double objective = norm * norm;</span>
-<span class="pc bpc" id="L279" title="1 of 2 branches missed.">            if (!Double.isFinite(objective)) throw new ArithmeticException(&quot;nonfinite shooting objective&quot;);</span>
-<span class="fc" id="L280">            return new Evaluation(residual, objective, observationNorm / Math.sqrt(observed), continuity);</span>
+<span class="fc bfc" id="L365" title="All 2 branches covered.">            for (double value : residual) norm = Math.hypot(norm, value);</span>
+<span class="fc" id="L366">            double objective = norm * norm;</span>
+<span class="pc bpc" id="L367" title="1 of 2 branches missed.">            if (!Double.isFinite(objective)) throw new ArithmeticException(&quot;nonfinite shooting objective&quot;);</span>
+<span class="fc" id="L368">            return new Evaluation(residual, objective, observationNorm / Math.sqrt(observed), continuity);</span>
         }
 
         private double[] integrate(int series, double begin, double end, double[] state, double[] parameters) {
-<span class="fc" id="L284">            double requested = Math.max(1, Math.ceil((end - begin) / options.maximumStep));</span>
-<span class="pc bpc" id="L285" title="1 of 2 branches missed.">            if (requested &gt; options.maximumIntegrationSteps - integrationSteps) throw new Limit();</span>
-<span class="fc" id="L286">            int steps = (int) requested;</span>
-<span class="fc" id="L287">            double dt = (end - begin) / steps;</span>
-<span class="fc" id="L288">            double[] current = state.clone();</span>
-<span class="fc bfc" id="L289" title="All 2 branches covered.">            for (int i = 0; i &lt; steps; i++) {</span>
-<span class="fc" id="L290">                checkCancelled();</span>
-<span class="fc" id="L291">                integrationSteps++;</span>
-<span class="fc" id="L292">                double t = begin + i * dt;</span>
-<span class="fc" id="L293">                double[] k1 = derivative(series, t, current, parameters);</span>
-<span class="fc" id="L294">                double[] k2 = derivative(series, t + .5 * dt, shifted(current, k1, .5 * dt), parameters);</span>
-<span class="fc" id="L295">                double[] k3 = derivative(series, t + .5 * dt, shifted(current, k2, .5 * dt), parameters);</span>
-<span class="fc" id="L296">                double[] k4 = derivative(series, t + dt, shifted(current, k3, dt), parameters);</span>
-<span class="fc bfc" id="L297" title="All 2 branches covered.">                for (int a = 0; a &lt; current.length; a++) current[a] += dt * (k1[a] + 2 * k2[a] + 2 * k3[a] + k4[a]) / 6;</span>
-<span class="pc bpc" id="L298" title="1 of 2 branches missed.">                if (!finite(current)) throw new ArithmeticException(&quot;nonfinite integrated state&quot;);</span>
+<span class="fc" id="L372">            double requested = Math.max(1, Math.ceil((end - begin) / evaluationOptions.maximumStep));</span>
+<span class="fc bfc" id="L373" title="All 2 branches covered.">            if (requested &gt; evaluationOptions.maximumIntegrationSteps - integrationSteps) throw new Limit();</span>
+<span class="fc" id="L374">            int steps = (int) requested;</span>
+<span class="fc" id="L375">            double dt = (end - begin) / steps;</span>
+<span class="fc" id="L376">            double[] current = state.clone();</span>
+<span class="fc bfc" id="L377" title="All 2 branches covered.">            for (int i = 0; i &lt; steps; i++) {</span>
+<span class="fc" id="L378">                checkCancelled();</span>
+<span class="pc bpc" id="L379" title="1 of 2 branches missed.">                if (work != null) work.charge(1);</span>
+<span class="fc" id="L380">                integrationSteps++;</span>
+<span class="fc" id="L381">                double t = begin + i * dt;</span>
+<span class="fc" id="L382">                double[] k1 = derivative(series, t, current, parameters);</span>
+<span class="fc" id="L383">                double[] k2 = derivative(series, t + .5 * dt, shifted(current, k1, .5 * dt), parameters);</span>
+<span class="fc" id="L384">                double[] k3 = derivative(series, t + .5 * dt, shifted(current, k2, .5 * dt), parameters);</span>
+<span class="fc" id="L385">                double[] k4 = derivative(series, t + dt, shifted(current, k3, dt), parameters);</span>
+<span class="fc bfc" id="L386" title="All 2 branches covered.">                for (int a = 0; a &lt; current.length; a++) current[a] += dt * (k1[a] + 2 * k2[a] + 2 * k3[a] + k4[a]) / 6;</span>
+<span class="pc bpc" id="L387" title="1 of 2 branches missed.">                if (!finite(current)) throw new ArithmeticException(&quot;nonfinite integrated state&quot;);</span>
             }
-<span class="fc" id="L300">            return current;</span>
+<span class="fc" id="L389">            return current;</span>
         }
 
         private double[] derivative(int series, double time, double[] state, double[] parameters) {
-<span class="fc" id="L304">            var value = problem.model.derivative(series, time, state.clone(), parameters.clone());</span>
-<span class="fc" id="L305">            requireDimension(value, state.length);</span>
-<span class="fc" id="L306">            return value.clone();</span>
+<span class="fc" id="L393">            var value = problem.model.derivative(series, time, state.clone(), parameters.clone());</span>
+<span class="fc" id="L394">            requireDimension(value, state.length);</span>
+<span class="fc" id="L395">            return value.clone();</span>
         }
 
         private double[][] jacobian() {
-<span class="fc" id="L310">            double[][] result = new double[variables][residuals];</span>
-<span class="fc bfc" id="L311" title="All 2 branches covered.">            for (int j = 0; j &lt; variables; j++) {</span>
-<span class="fc bfc" id="L312" title="All 2 branches covered.">                if (lower[j] == upper[j]) continue;</span>
-<span class="fc" id="L313">                double h = options.finiteDifferenceStep * Math.max(1, Math.abs(point[j]));</span>
-<span class="fc" id="L314">                double[] trial = point.clone();</span>
-<span class="fc" id="L315">                trial[j] = Math.min(upper[j], point[j] + h);</span>
-<span class="fc bfc" id="L316" title="All 2 branches covered.">                if (trial[j] == point[j]) trial[j] = Math.max(lower[j], point[j] - h);</span>
-<span class="fc" id="L317">                double actual = trial[j] - point[j];</span>
-<span class="pc bpc" id="L318" title="1 of 2 branches missed.">                if (actual == 0) continue;</span>
-<span class="fc" id="L319">                var evaluation = evaluate(trial);</span>
-<span class="fc bfc" id="L320" title="All 2 branches covered.">                for (int r = 0; r &lt; residuals; r++) result[j][r] = (evaluation.residual[r] - best.residual[r]) / actual;</span>
+<span class="fc" id="L399">            double[][] result = new double[variables][residuals];</span>
+<span class="fc bfc" id="L400" title="All 2 branches covered.">            for (int j = 0; j &lt; variables; j++) {</span>
+<span class="fc bfc" id="L401" title="All 2 branches covered.">                if (lower[j] == upper[j]) continue;</span>
+<span class="fc" id="L402">                double h = options.finiteDifferenceStep * Math.max(1, Math.abs(point[j]));</span>
+<span class="fc" id="L403">                double[] trial = point.clone();</span>
+<span class="fc" id="L404">                trial[j] = Math.min(upper[j], point[j] + h);</span>
+<span class="fc bfc" id="L405" title="All 2 branches covered.">                if (trial[j] == point[j]) trial[j] = Math.max(lower[j], point[j] - h);</span>
+<span class="fc" id="L406">                double actual = trial[j] - point[j];</span>
+<span class="pc bpc" id="L407" title="1 of 2 branches missed.">                if (actual == 0) continue;</span>
+<span class="fc" id="L408">                var evaluation = evaluate(trial);</span>
+<span class="fc bfc" id="L409" title="All 2 branches covered.">                for (int r = 0; r &lt; residuals; r++) result[j][r] = (evaluation.residual[r] - best.residual[r]) / actual;</span>
             }
-<span class="fc" id="L322">            return result;</span>
+<span class="fc" id="L411">            return result;</span>
         }
 
         private double[] step(double[][] jacobian, double damping) {
-<span class="fc" id="L326">            double[][] columns = new double[variables][residuals + variables];</span>
-<span class="fc" id="L327">            double[] target = new double[residuals + variables];</span>
-<span class="fc bfc" id="L328" title="All 2 branches covered.">            for (int r = 0; r &lt; residuals; r++) target[r] = -best.residual[r];</span>
-<span class="fc bfc" id="L329" title="All 2 branches covered.">            for (int j = 0; j &lt; variables; j++) {</span>
-<span class="fc" id="L330">                System.arraycopy(jacobian[j], 0, columns[j], 0, residuals);</span>
-<span class="fc" id="L331">                double norm = 0;</span>
-<span class="fc bfc" id="L332" title="All 2 branches covered.">                for (double value : jacobian[j]) norm = Math.hypot(norm, value);</span>
-<span class="fc" id="L333">                columns[j][residuals + j] = Math.sqrt(damping) * Math.max(1, norm);</span>
+<span class="fc" id="L415">            double[][] columns = new double[variables][residuals + variables];</span>
+<span class="fc" id="L416">            double[] target = new double[residuals + variables];</span>
+<span class="fc bfc" id="L417" title="All 2 branches covered.">            for (int r = 0; r &lt; residuals; r++) target[r] = -best.residual[r];</span>
+<span class="fc bfc" id="L418" title="All 2 branches covered.">            for (int j = 0; j &lt; variables; j++) {</span>
+<span class="fc" id="L419">                System.arraycopy(jacobian[j], 0, columns[j], 0, residuals);</span>
+<span class="fc" id="L420">                double norm = 0;</span>
+<span class="fc bfc" id="L421" title="All 2 branches covered.">                for (double value : jacobian[j]) norm = Math.hypot(norm, value);</span>
+<span class="fc" id="L422">                columns[j][residuals + j] = Math.sqrt(damping) * Math.max(1, norm);</span>
             }
-<span class="fc" id="L335">            var delta = CenteredLeastSquares.solveUncenteredFullRank(columns, target);</span>
-<span class="pc bpc" id="L336" title="2 of 4 branches missed.">            return delta != null &amp;&amp; finite(delta) ? delta : null;</span>
+<span class="fc" id="L424">            var delta = CenteredLeastSquares.solveUncenteredFullRank(columns, target);</span>
+<span class="pc bpc" id="L425" title="2 of 4 branches missed.">            return delta != null &amp;&amp; finite(delta) ? delta : null;</span>
         }
 
         private Result result(Status status) {
-<span class="fc" id="L340">            Optional&lt;Estimate&gt; estimate = Optional.empty();</span>
-<span class="pc bpc" id="L341" title="1 of 2 branches missed.">            if (best != null) {</span>
-<span class="fc" id="L342">                var boundaries = new ArrayList&lt;Boundary&gt;();</span>
-<span class="fc" id="L343">                int offset = problem.initialParameters.length;</span>
-<span class="fc bfc" id="L344" title="All 2 branches covered.">                for (int t = 0; t &lt; problem.series.size(); t++) {</span>
-<span class="fc" id="L345">                    var segments = problem.series.get(t).segments;</span>
-<span class="fc bfc" id="L346" title="All 2 branches covered.">                    for (int s = 0; s &lt; segments.size(); s++) {</span>
-<span class="fc" id="L347">                        var state = Arrays.copyOfRange(point, offset, offset + problem.model.stateDimension());</span>
-<span class="fc" id="L348">                        offset += state.length;</span>
-<span class="fc" id="L349">                        boundaries.add(new Boundary(t, s, segments.get(s).times[0], state));</span>
-                    }
+<span class="fc bfc" id="L429" title="All 8 branches covered.">            if (best != null &amp;&amp; (status == Status.CONVERGED || status == Status.ITERATION_LIMIT)</span>
+                    &amp;&amp; best.continuity &gt; evaluationOptions.continuityTolerance)
+<span class="fc" id="L431">                status = Status.CONTINUITY_NOT_SATISFIED;</span>
+<span class="fc" id="L432">            return new Result(estimate(), status, iterations, evaluations, integrationSteps, options);</span>
+        }
+
+        private EvaluationResult pureResult(EvaluationStatus status) {
+<span class="pc bpc" id="L436" title="3 of 6 branches missed.">            if (best != null &amp;&amp; status == EvaluationStatus.EVALUATED &amp;&amp; best.continuity &gt; evaluationOptions.continuityTolerance)</span>
+<span class="nc" id="L437">                status = EvaluationStatus.CONTINUITY_NOT_SATISFIED;</span>
+<span class="fc" id="L438">            return new EvaluationResult(estimate(), status, evaluations, integrationSteps, evaluationOptions);</span>
+        }
+
+        private ForwardEvaluation forwardResult(EvaluationStatus status) {
+<span class="pc bpc" id="L442" title="1 of 6 branches missed.">            if (best != null &amp;&amp; status == EvaluationStatus.EVALUATED &amp;&amp; best.continuity &gt; evaluationOptions.continuityTolerance)</span>
+<span class="fc" id="L443">                status = EvaluationStatus.CONTINUITY_NOT_SATISFIED;</span>
+<span class="fc" id="L444">            return new ForwardEvaluation(estimate(), status, evaluations, integrationSteps, options);</span>
+        }
+
+        private Optional&lt;Estimate&gt; estimate() {
+<span class="fc bfc" id="L448" title="All 2 branches covered.">            if (best == null) return Optional.empty();</span>
+<span class="fc" id="L449">            var boundaries = new ArrayList&lt;Boundary&gt;();</span>
+<span class="fc" id="L450">            int offset = problem.initialParameters.length;</span>
+<span class="fc bfc" id="L451" title="All 2 branches covered.">            for (int t = 0; t &lt; problem.series.size(); t++) {</span>
+<span class="fc" id="L452">                var segments = problem.series.get(t).segments;</span>
+<span class="fc bfc" id="L453" title="All 2 branches covered.">                for (int s = 0; s &lt; segments.size(); s++) {</span>
+<span class="fc" id="L454">                    var state = Arrays.copyOfRange(point, offset, offset + problem.model.stateDimension());</span>
+<span class="fc" id="L455">                    offset += state.length;</span>
+<span class="fc" id="L456">                    boundaries.add(new Boundary(t, s, segments.get(s).times[0], state));</span>
                 }
-<span class="fc" id="L352">                estimate = Optional.of(new Estimate(Arrays.copyOf(point, problem.initialParameters.length), boundaries,</span>
-                        best.observationRms, best.continuity, best.objective));
-<span class="fc bfc" id="L354" title="All 6 branches covered.">                if ((status == Status.CONVERGED || status == Status.ITERATION_LIMIT) &amp;&amp; best.continuity &gt; options.continuityTolerance)</span>
-<span class="fc" id="L355">                    status = Status.CONTINUITY_NOT_SATISFIED;</span>
             }
-<span class="fc" id="L357">            return new Result(estimate, status, iterations, evaluations, integrationSteps, options);</span>
+<span class="fc" id="L459">            return Optional.of(new Estimate(Arrays.copyOf(point, problem.initialParameters.length), boundaries,</span>
+                    best.observationRms, best.continuity, best.objective));
         }
     }
 
@@ -363,21 +466,21 @@ public final class MultipleShooting {
     }
 
     private static double[] shifted(double[] state, double[] derivative, double step) {
-<span class="fc" id="L366">        double[] result = state.clone();</span>
-<span class="fc bfc" id="L367" title="All 2 branches covered.">        for (int a = 0; a &lt; result.length; a++) result[a] += step * derivative[a];</span>
-<span class="fc" id="L368">        return result;</span>
+<span class="fc" id="L469">        double[] result = state.clone();</span>
+<span class="fc bfc" id="L470" title="All 2 branches covered.">        for (int a = 0; a &lt; result.length; a++) result[a] += step * derivative[a];</span>
+<span class="fc" id="L471">        return result;</span>
     }
     private static void requireWithin(double[] values, Bounds bounds) {
-<span class="pc bpc" id="L371" title="2 of 6 branches missed.">        for (int i = 0; i &lt; values.length; i++) if (values[i] &lt; bounds.lower[i] || values[i] &gt; bounds.upper[i])</span>
-<span class="nc" id="L372">            throw new IllegalArgumentException(&quot;initial values must lie inside bounds&quot;);</span>
-<span class="fc" id="L373">    }</span>
+<span class="pc bpc" id="L474" title="2 of 6 branches missed.">        for (int i = 0; i &lt; values.length; i++) if (values[i] &lt; bounds.lower[i] || values[i] &gt; bounds.upper[i])</span>
+<span class="nc" id="L475">            throw new IllegalArgumentException(&quot;initial values must lie inside bounds&quot;);</span>
+<span class="fc" id="L476">    }</span>
     private static void requireDimension(double[] values, int dimension) {
-<span class="pc bpc" id="L375" title="2 of 4 branches missed.">        if (values.length != dimension || !finite(values)) throw new ArithmeticException(&quot;nonfinite or mismatching model output&quot;);</span>
-<span class="fc" id="L376">    }</span>
-<span class="fc" id="L377">    private static boolean finite(double[] values) { return Arrays.stream(values).allMatch(Double::isFinite); }</span>
-<span class="fc" id="L378">    private static double[][] copy(double[][] values) { return Arrays.stream(values).map(double[]::clone).toArray(double[][]::new); }</span>
+<span class="pc bpc" id="L478" title="1 of 4 branches missed.">        if (values.length != dimension || !finite(values)) throw new ArithmeticException(&quot;nonfinite or mismatching model output&quot;);</span>
+<span class="fc" id="L479">    }</span>
+<span class="fc" id="L480">    private static boolean finite(double[] values) { return Arrays.stream(values).allMatch(Double::isFinite); }</span>
+<span class="fc" id="L481">    private static double[][] copy(double[][] values) { return Arrays.stream(values).map(double[]::clone).toArray(double[][]::new); }</span>
     private static void checkCancelled() {
-<span class="fc bfc" id="L380" title="All 2 branches covered.">        if (Thread.currentThread().isInterrupted()) throw new CancellationException(&quot;multiple shooting interrupted&quot;);</span>
-<span class="fc" id="L381">    }</span>
+<span class="fc bfc" id="L483" title="All 2 branches covered.">        if (Thread.currentThread().isInterrupted()) throw new CancellationException(&quot;multiple shooting interrupted&quot;);</span>
+<span class="fc" id="L484">    }</span>
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

@@ -1,0 +1,114 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../../jacoco-resources/report.gif" type="image/gif"/><title>ScientificSearchDiagnosticsCodec.java</title><link rel="stylesheet" href="../../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../../index.html" class="el_report">Regelsuche Coverage</a> &gt; <a href="../index.html" class="el_bundle">regelsuche-discovery</a> &gt; <a href="index.source.html" class="el_package">de.regelsuche.discovery.scientific</a> &gt; <span class="el_source">ScientificSearchDiagnosticsCodec.java</span></div><h1>ScientificSearchDiagnosticsCodec.java</h1><pre class="source lang-java linenums">package de.regelsuche.discovery.scientific;
+
+import static de.regelsuche.discovery.scientific.ScientificSearchReportCodec.bounded;
+import static de.regelsuche.discovery.scientific.ScientificSearchReportCodec.readText;
+import static de.regelsuche.discovery.scientific.ScientificSearchReportCodec.writeText;
+
+import de.regelsuche.math.algorithms.scientific.EquationGenerationEvidence;
+import de.regelsuche.math.algorithms.scientific.EquationSearchDiagnostics;
+import de.regelsuche.math.algorithms.scientific.EquationSearchEvidence;
+import java.io.DataInputStream;
+import java.io.DataOutputStream;
+import java.io.IOException;
+import java.util.ArrayList;
+import java.util.EnumMap;
+import java.util.LinkedHashMap;
+import java.util.Map;
+import java.util.Optional;
+import java.util.TreeMap;
+import java.util.TreeSet;
+
+/** Bounded canonical diagnostics transport; maps and reasons are written in lexical order. */
+final class ScientificSearchDiagnosticsCodec {
+    private ScientificSearchDiagnosticsCodec() {}
+
+    static void write(DataOutputStream out, EquationSearchEvidence search,
+                      EquationProviderConfiguration configuration) throws IOException {
+<span class="fc" id="L27">        writeText(out, search.termination().name());</span>
+<span class="fc" id="L28">        out.writeLong(search.elapsedNanos());</span>
+<span class="fc" id="L29">        out.writeBoolean(search.configuration().isPresent());</span>
+<span class="fc" id="L30">        out.writeBoolean(search.optionalWork().isPresent());</span>
+<span class="pc bpc" id="L31" title="1 of 2 branches missed.">        if (search.optionalWork().isPresent()) {</span>
+<span class="fc" id="L32">            var work = search.optionalWork().orElseThrow();</span>
+<span class="fc" id="L33">            writeText(out, new EquationProviderConfiguration(configuration.provider(), configuration.limits(), work.assigned()).canonical());</span>
+<span class="fc" id="L34">            out.writeInt(work.candidates());</span>
+<span class="fc" id="L35">            out.writeLong(work.fittingEvaluations());</span>
+<span class="fc" id="L36">            out.writeLong(work.generationEvaluations());</span>
+        }
+<span class="fc" id="L38">        out.writeInt(bounded(search.stages().size(), 1024));</span>
+<span class="fc bfc" id="L39" title="All 2 branches covered.">        for (var stageEvidence : search.stages()) {</span>
+<span class="fc" id="L40">            var stage = stageEvidence.diagnostics();</span>
+<span class="fc" id="L41">            writeText(out, stage.generator()); out.writeInt(stage.level());</span>
+<span class="fc" id="L42">            out.writeLong(stage.proposed()); out.writeLong(stage.refits()); out.writeLong(stage.accepted());</span>
+<span class="fc" id="L43">            out.writeLong(stage.elapsedNanos()); out.writeLong(stage.evaluations()); out.writeLong(stageEvidence.validationPredictions());</span>
+<span class="fc" id="L44">            var rejections = new TreeMap&lt;String, Long&gt;();</span>
+<span class="pc" id="L45">            stage.rejections().forEach((key, value) -&gt; rejections.put(key.name(), value));</span>
+<span class="fc" id="L46">            writeMap(out, rejections);</span>
+<span class="fc" id="L47">        }</span>
+<span class="fc" id="L48">        out.writeInt(bounded(search.generations().size(), 16));</span>
+<span class="fc bfc" id="L49" title="All 2 branches covered.">        for (var generation : search.generations()) {</span>
+<span class="fc" id="L50">            writeText(out, generation.provider()); writeText(out, generation.implementation());</span>
+<span class="fc" id="L51">            writeText(out, generation.status()); writeText(out, generation.unit());</span>
+<span class="fc" id="L52">            out.writeLong(generation.assignedUnits()); out.writeLong(generation.consumedUnits());</span>
+<span class="fc" id="L53">            writeMap(out, generation.limits()); writeMap(out, generation.counters());</span>
+<span class="fc" id="L54">            out.writeInt(generation.limitReasons().size());</span>
+<span class="fc bfc" id="L55" title="All 2 branches covered.">            for (String reason : new TreeSet&lt;&gt;(generation.limitReasons())) writeText(out, reason);</span>
+<span class="fc" id="L56">        }</span>
+<span class="fc" id="L57">    }</span>
+
+    static EquationSearchEvidence read(DataInputStream in, EquationProviderConfiguration configuration) throws IOException {
+<span class="fc" id="L60">        var termination = EquationSearchDiagnostics.Termination.valueOf(readText(in));</span>
+<span class="fc" id="L61">        long elapsed = in.readLong();</span>
+<span class="pc bpc" id="L62" title="1 of 2 branches missed.">        var identity = in.readBoolean() ? Optional.of(configuration.canonical()) : Optional.&lt;String&gt;empty();</span>
+<span class="fc" id="L63">        Optional&lt;EquationSearchEvidence.Work&gt; work = Optional.empty();</span>
+<span class="pc bpc" id="L64" title="1 of 2 branches missed.">        if (in.readBoolean()) {</span>
+<span class="fc" id="L65">            var assigned = EquationProviderConfiguration.parse(readText(in)).budget();</span>
+<span class="fc" id="L66">            work = Optional.of(new EquationSearchEvidence.Work(assigned, in.readInt(), in.readLong(), in.readLong()));</span>
+        }
+<span class="fc" id="L68">        int count = bounded(in.readInt(), 1024);</span>
+<span class="fc" id="L69">        var stages = new ArrayList&lt;EquationSearchEvidence.Stage&gt;(count);</span>
+<span class="fc bfc" id="L70" title="All 2 branches covered.">        for (int i = 0; i &lt; count; i++) {</span>
+<span class="fc" id="L71">            String generator = readText(in);</span>
+<span class="fc" id="L72">            int level = in.readInt();</span>
+<span class="fc" id="L73">            long proposed = in.readLong(), refits = in.readLong(), accepted = in.readLong();</span>
+<span class="fc" id="L74">            long nanos = in.readLong(), evaluations = in.readLong(), predictions = in.readLong();</span>
+<span class="fc" id="L75">            var rejections = new EnumMap&lt;EquationSearchDiagnostics.Rejection, Long&gt;(EquationSearchDiagnostics.Rejection.class);</span>
+<span class="pc" id="L76">            readMap(in).forEach((key, value) -&gt; rejections.put(EquationSearchDiagnostics.Rejection.valueOf(key), value));</span>
+<span class="fc" id="L77">            stages.add(new EquationSearchEvidence.Stage(new EquationSearchDiagnostics.Stage(generator, level, proposed, refits, accepted, rejections,</span>
+                    nanos, evaluations), predictions));
+        }
+<span class="fc" id="L80">        count = bounded(in.readInt(), 16);</span>
+<span class="fc" id="L81">        var generations = new ArrayList&lt;EquationGenerationEvidence&gt;(count);</span>
+<span class="fc bfc" id="L82" title="All 2 branches covered.">        for (int i = 0; i &lt; count; i++) {</span>
+<span class="fc" id="L83">            String provider = readText(in), implementation = readText(in), status = readText(in), unit = readText(in);</span>
+<span class="fc" id="L84">            long assigned = in.readLong(), consumed = in.readLong();</span>
+<span class="fc" id="L85">            var limits = readMap(in);</span>
+<span class="fc" id="L86">            var counters = readMap(in);</span>
+<span class="fc" id="L87">            int reasons = bounded(in.readInt(), 32);</span>
+<span class="fc" id="L88">            var limitReasons = new TreeSet&lt;String&gt;();</span>
+<span class="fc bfc" id="L89" title="All 2 branches covered.">            for (int j = 0; j &lt; reasons; j++) {</span>
+<span class="pc bpc" id="L90" title="1 of 2 branches missed.">                if (!limitReasons.add(readText(in))) throw new IllegalArgumentException(&quot;duplicate generation limit reason&quot;);</span>
+            }
+<span class="fc" id="L92">            generations.add(new EquationGenerationEvidence(provider, implementation, status, unit, assigned, consumed,</span>
+                    limits, counters, limitReasons));
+        }
+<span class="fc" id="L95">        return new EquationSearchEvidence(stages, termination, elapsed, generations, work, identity);</span>
+    }
+
+    private static void writeMap(DataOutputStream out, Map&lt;String, Long&gt; values) throws IOException {
+<span class="fc" id="L99">        out.writeInt(bounded(values.size(), 64));</span>
+<span class="fc bfc" id="L100" title="All 2 branches covered.">        for (var entry : new TreeMap&lt;&gt;(values).entrySet()) { writeText(out, entry.getKey()); out.writeLong(entry.getValue()); }</span>
+<span class="fc" id="L101">    }</span>
+
+    private static Map&lt;String, Long&gt; readMap(DataInputStream in) throws IOException {
+<span class="fc" id="L104">        int count = bounded(in.readInt(), 64);</span>
+<span class="fc" id="L105">        var values = new LinkedHashMap&lt;String, Long&gt;();</span>
+<span class="fc bfc" id="L106" title="All 2 branches covered.">        for (int i = 0; i &lt; count; i++) {</span>
+<span class="pc bpc" id="L107" title="1 of 2 branches missed.">            if (values.putIfAbsent(readText(in), in.readLong()) != null) {</span>
+<span class="nc" id="L108">                throw new IllegalArgumentException(&quot;duplicate scientific report field&quot;);</span>
+            }
+        }
+<span class="fc" id="L111">        return values;</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

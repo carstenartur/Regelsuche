@@ -1,0 +1,287 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../../jacoco-resources/report.gif" type="image/gif"/><title>BidirectionalEquationRun.java</title><link rel="stylesheet" href="../../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../../index.html" class="el_report">Regelsuche Coverage</a> &gt; <a href="../index.html" class="el_bundle">regelsuche-math-algorithms</a> &gt; <a href="index.source.html" class="el_package">de.regelsuche.math.algorithms.scientific</a> &gt; <span class="el_source">BidirectionalEquationRun.java</span></div><h1>BidirectionalEquationRun.java</h1><pre class="source lang-java linenums">package de.regelsuche.math.algorithms.scientific;
+
+import static de.regelsuche.math.algorithms.scientific.ScientificFormula.input;
+import static de.regelsuche.math.algorithms.scientific.ScientificFormula.literal;
+
+import de.regelsuche.ast.Expr;
+import de.regelsuche.math.algorithms.scientific.BidirectionalEquationCandidates.Diagnostics;
+import de.regelsuche.math.algorithms.scientific.BidirectionalEquationCandidates.Limits;
+import de.regelsuche.math.algorithms.scientific.BidirectionalEquationCandidates.Status;
+import de.regelsuche.math.algorithms.scientific.BidirectionalEquationIndex.Term;
+import de.regelsuche.math.algorithms.scientific.BidirectionalResponsePath.Operation;
+import de.regelsuche.math.algorithms.scientific.BidirectionalResponsePath.Step;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Comparator;
+import java.util.HashSet;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.function.UnaryOperator;
+
+/** Invocation-local state; the provider never retains measurements between calls. */
+final class BidirectionalEquationRun {
+<span class="fc" id="L25">    private static final List&lt;UnaryOperator&lt;ScientificFormula&gt;&gt; UNARY = List.of(ScientificFormula::sin,</span>
+            ScientificFormula::cos, ScientificFormula::sqrt, ScientificFormula::log, ScientificFormula::exp,
+<span class="fc" id="L27">            ScientificFormula::tanh, value -&gt; literal(1).divide(value), value -&gt; value.pow(literal(2)));</span>
+<span class="fc" id="L28">    private record Candidate(ScientificFormula formula, double error) {}</span>
+<span class="fc" id="L29">    private static final Comparator&lt;Candidate&gt; ORDER = Comparator</span>
+<span class="fc" id="L30">            .comparingDouble((Candidate c) -&gt; Math.max(1e-24, c.error))</span>
+<span class="fc" id="L31">            .thenComparingInt(c -&gt; c.formula.operationCount()).thenComparing(c -&gt; c.formula.expression());</span>
+
+    private final EquationCandidateContext context;
+    private final Limits limits;
+    private final long evaluationLimit;
+<span class="fc" id="L36">    private final List&lt;Term&gt; forward = new ArrayList&lt;&gt;();</span>
+<span class="fc" id="L37">    private final List&lt;Term&gt; factors = new ArrayList&lt;&gt;();</span>
+<span class="fc" id="L38">    private final Set&lt;Expr&gt; seenForward = new HashSet&lt;&gt;();</span>
+<span class="fc" id="L39">    private final Set&lt;Expr&gt; seenCandidates = new HashSet&lt;&gt;();</span>
+<span class="fc" id="L40">    private final BidirectionalEquationIndex index = new BidirectionalEquationIndex();</span>
+<span class="fc" id="L41">    private final Map&lt;Integer, List&lt;Candidate&gt;&gt; archive = new LinkedHashMap&lt;&gt;();</span>
+<span class="fc" id="L42">    private final Set&lt;String&gt; limitReasons = new HashSet&lt;&gt;();</span>
+    private double[][] x;
+    private double[] y;
+    private long evaluations;
+    private int backwardTerms;
+    private int matches;
+    private boolean frontierLimited;
+<span class="fc" id="L49">    private Status status = Status.DEGENERATE;</span>
+
+<span class="fc" id="L51">    BidirectionalEquationRun(EquationCandidateContext context, Limits limits, long assignedGeneration) {</span>
+<span class="fc" id="L52">        this.context = context;</span>
+<span class="fc" id="L53">        this.limits = limits;</span>
+<span class="fc" id="L54">        evaluationLimit = Math.min(limits.maxEvaluations(), assignedGeneration);</span>
+<span class="fc" id="L55">    }</span>
+
+    List&lt;ScientificFormula&gt; propose() {
+<span class="fc bfc" id="L58" title="All 2 branches covered.">        if (stopped()) return List.of();</span>
+<span class="pc bpc" id="L59" title="2 of 6 branches missed.">        if (context.budget().maxCandidates() == 0 || limits.maxProposals() == 0 || evaluationLimit == 0</span>
+<span class="pc bpc" id="L60" title="1 of 2 branches missed.">                || limits.maxMatches() == 0) {</span>
+<span class="pc bpc" id="L61" title="1 of 2 branches missed.">            if (context.budget().maxCandidates() == 0) limitReasons.add(&quot;CANDIDATES&quot;);</span>
+<span class="pc bpc" id="L62" title="1 of 2 branches missed.">            if (limits.maxProposals() == 0) limitReasons.add(&quot;PROPOSALS&quot;);</span>
+<span class="pc bpc" id="L63" title="1 of 2 branches missed.">            if (evaluationLimit == 0) limitReasons.add(&quot;GENERATION_EVALUATIONS&quot;);</span>
+<span class="pc bpc" id="L64" title="1 of 2 branches missed.">            if (limits.maxMatches() == 0) limitReasons.add(&quot;MATCHES&quot;);</span>
+<span class="fc" id="L65">            status = Status.DISABLED; return List.of();</span>
+        }
+<span class="fc bfc" id="L67" title="All 2 branches covered.">        if (context.observationCount() &lt; 8) { status = Status.INSUFFICIENT_DATA; return List.of(); }</span>
+<span class="fc" id="L68">        sample();</span>
+<span class="fc bfc" id="L69" title="All 2 branches covered.">        if (BidirectionalEquationIndex.direction(y) == null) return List.of();</span>
+<span class="fc" id="L70">        buildForward();</span>
+<span class="fc" id="L71">        buildBackward();</span>
+<span class="fc" id="L72">        var result = archive.values().stream().flatMap(List::stream).sorted(ORDER)</span>
+<span class="fc" id="L73">                .limit(Math.min(limits.maxProposals(), context.budget().maxCandidates()))</span>
+<span class="fc" id="L74">                .map(Candidate::formula).toList();</span>
+<span class="fc bfc" id="L75" title="All 2 branches covered.">        if (archive.values().stream().mapToInt(List::size).sum() &gt; result.size()) limitReasons.add(&quot;PROPOSALS&quot;);</span>
+<span class="pc bpc" id="L76" title="1 of 4 branches missed.">        if (status != Status.CANCELLED &amp;&amp; status != Status.WORK_LIMIT) {</span>
+<span class="pc bpc" id="L77" title="3 of 4 branches missed.">            status = frontierLimited ? Status.WORK_LIMIT : result.isEmpty() ? Status.DEGENERATE : Status.PROPOSED;</span>
+        }
+<span class="fc" id="L79">        return result;</span>
+    }
+
+    private void sample() {
+<span class="fc" id="L83">        var rows = context.measurements();</span>
+<span class="fc" id="L84">        var targets = context.targets();</span>
+<span class="fc" id="L85">        int count = Math.min(rows.length, limits.maxRows());</span>
+<span class="fc bfc" id="L86" title="All 2 branches covered.">        if (count &lt; rows.length) limitReasons.add(&quot;ROW_SAMPLE&quot;);</span>
+<span class="fc" id="L87">        x = new double[count][];</span>
+<span class="fc" id="L88">        y = new double[count];</span>
+<span class="fc bfc" id="L89" title="All 2 branches covered.">        for (int i = 0; i &lt; count; i++) {</span>
+<span class="fc" id="L90">            int source = i * (rows.length - 1) / (count - 1);</span>
+<span class="fc" id="L91">            x[i] = rows[source];</span>
+<span class="fc" id="L92">            y[i] = targets[source];</span>
+        }
+<span class="fc" id="L94">    }</span>
+
+    private void buildForward() {
+<span class="fc" id="L97">        var axes = new ArrayList&lt;ScientificFormula&gt;();</span>
+<span class="fc bfc" id="L98" title="All 2 branches covered.">        for (int j = 0; j &lt; context.featureCount(); j++) {</span>
+<span class="fc" id="L99">            axes.add(input(j));</span>
+<span class="fc" id="L100">            var term = addForward(input(j));</span>
+<span class="fc bfc" id="L101" title="All 2 branches covered.">            if (term != null) factors.add(term);</span>
+        }
+        // Fitting-only native/archived seeds share the same index with newly enumerated terms.
+<span class="fc" id="L104">        context.seeds().stream().sorted(Comparator.comparingInt(ScientificFormula::operationCount))</span>
+<span class="fc" id="L105">                .limit(Math.min(24, limits.maxForward() / 4)).forEach(this::addForward);</span>
+<span class="fc bfc" id="L106" title="All 2 branches covered.">        if (context.seeds().size() &gt; Math.min(24, limits.maxForward() / 4)) limitReasons.add(&quot;SEED_FRONTIER&quot;);</span>
+<span class="fc bfc" id="L107" title="All 4 branches covered.">        for (var operation : UNARY) for (var axis : axes) addForward(operation.apply(axis));</span>
+<span class="fc" id="L108">        var arithmetic = new ArrayList&lt;ScientificFormula&gt;();</span>
+<span class="fc bfc" id="L109" title="All 2 branches covered.">        for (int j = 0; j &lt; axes.size(); j++) {</span>
+<span class="fc bfc" id="L110" title="All 2 branches covered.">            for (int k = 0; k &lt; j; k++) {</span>
+<span class="fc" id="L111">                var a = axes.get(j);</span>
+<span class="fc" id="L112">                var b = axes.get(k);</span>
+<span class="fc" id="L113">                arithmetic.addAll(List.of(a.add(b), a.subtract(b), b.subtract(a), a.multiply(b),</span>
+<span class="fc" id="L114">                        a.divide(b), b.divide(a)));</span>
+            }
+        }
+<span class="fc bfc" id="L117" title="All 2 branches covered.">        for (var term : arithmetic) addForward(term);</span>
+<span class="fc" id="L118">        var first = List.copyOf(forward);</span>
+<span class="fc bfc" id="L119" title="All 4 branches covered.">        for (var operation : UNARY) for (var term : first) addForward(operation.apply(term.formula()));</span>
+        // Trigonometric/rational factors can be inverted without introducing ambiguous asin/acos branches.
+<span class="fc bfc" id="L121" title="All 2 branches covered.">        for (var term : first) {</span>
+<span class="fc bfc" id="L122" title="All 2 branches covered.">            if (factors.size() &gt;= 16) { limitReasons.add(&quot;FACTOR_FRONTIER&quot;); break; }</span>
+<span class="fc bfc" id="L123" title="All 4 branches covered.">            if (!factors.contains(term) &amp;&amp; term.formula().operationCount() &lt;= 2) factors.add(term);</span>
+<span class="fc" id="L124">        }</span>
+<span class="fc" id="L125">        forward.forEach(index::add);</span>
+<span class="fc bfc" id="L126" title="All 2 branches covered.">        if (index.bucketDrops() &gt; 0) {</span>
+<span class="fc" id="L127">            frontierLimited = true;</span>
+<span class="fc" id="L128">            limitReasons.add(&quot;INDEX_BUCKET&quot;);</span>
+        }
+<span class="fc" id="L130">    }</span>
+
+    private Term addForward(ScientificFormula formula) {
+<span class="fc bfc" id="L133" title="All 4 branches covered.">        if (stopped() || !seenForward.add(formula.tree())) return null;</span>
+<span class="fc bfc" id="L134" title="All 2 branches covered.">        if (forward.size() &gt;= limits.maxForward()) {</span>
+<span class="fc" id="L135">            frontierLimited = true;</span>
+<span class="fc" id="L136">            limitReasons.add(&quot;FORWARD_FRONTIER&quot;);</span>
+<span class="fc" id="L137">            return null;</span>
+        }
+<span class="fc" id="L139">        var values = values(formula);</span>
+<span class="fc bfc" id="L140" title="All 2 branches covered.">        if (values == null) return null;</span>
+<span class="fc" id="L141">        var direction = BidirectionalEquationIndex.direction(values);</span>
+<span class="fc bfc" id="L142" title="All 2 branches covered.">        if (direction == null) return null;</span>
+<span class="fc" id="L143">        var term = new Term(formula, values, direction);</span>
+<span class="fc" id="L144">        forward.add(term);</span>
+<span class="fc" id="L145">        return term;</span>
+    }
+
+    private void buildBackward() {
+<span class="fc" id="L149">        var first = new BidirectionalResponsePath(y.clone(), List.of());</span>
+<span class="fc" id="L150">        backwardTerms++;</span>
+<span class="fc" id="L151">        meet(first);</span>
+<span class="fc" id="L152">        var layer = List.of(first);</span>
+<span class="fc" id="L153">        int depth = 0;</span>
+<span class="pc bpc" id="L154" title="1 of 6 branches missed.">        for (; depth &lt; limits.backwardDepth() &amp;&amp; !stopped() &amp;&amp; !layer.isEmpty(); depth++) {</span>
+<span class="fc" id="L155">            var next = new ArrayList&lt;BidirectionalResponsePath&gt;();</span>
+            // Unary expansions of every current path precede input-dependent expansions.
+<span class="fc bfc" id="L157" title="All 4 branches covered.">            for (var path : layer) for (var step : path.unarySteps()) extend(path, step, next);</span>
+<span class="fc bfc" id="L158" title="All 2 branches covered.">            for (var operation : List.of(Operation.MULTIPLY, Operation.DIVIDE, Operation.ADD, Operation.SUBTRACT)) {</span>
+<span class="fc bfc" id="L159" title="All 2 branches covered.">                for (var path : layer) {</span>
+<span class="fc bfc" id="L160" title="All 2 branches covered.">                    for (var factor : factors) extend(path,</span>
+<span class="fc" id="L161">                            new Step(operation, factor.formula(), factor.values(), 0), next);</span>
+<span class="fc" id="L162">                }</span>
+<span class="fc" id="L163">            }</span>
+<span class="fc" id="L164">            layer = List.copyOf(next);</span>
+<span class="fc bfc" id="L165" title="All 2 branches covered.">            if (backwardTerms &gt;= limits.maxBackward()) {</span>
+<span class="fc" id="L166">                frontierLimited = true;</span>
+<span class="fc" id="L167">                limitReasons.add(&quot;BACKWARD_FRONTIER&quot;);</span>
+<span class="fc" id="L168">                break;</span>
+            }
+        }
+<span class="pc bpc" id="L171" title="1 of 4 branches missed.">        if (depth == limits.backwardDepth() &amp;&amp; !layer.isEmpty()) limitReasons.add(&quot;BACKWARD_DEPTH&quot;);</span>
+<span class="fc" id="L172">    }</span>
+
+    private void extend(BidirectionalResponsePath parent, Step step, List&lt;BidirectionalResponsePath&gt; next) {
+<span class="pc bpc" id="L175" title="1 of 4 branches missed.">        if (stopped() || backwardTerms &gt;= limits.maxBackward()) return;</span>
+<span class="fc" id="L176">        var path = parent.extend(step, this::spend);</span>
+<span class="fc bfc" id="L177" title="All 4 branches covered.">        if (path == null || BidirectionalEquationIndex.direction(path.values()) == null) return;</span>
+<span class="fc" id="L178">        backwardTerms++;</span>
+<span class="fc" id="L179">        next.add(path);</span>
+<span class="fc" id="L180">        meet(path);</span>
+<span class="fc" id="L181">    }</span>
+
+    private void meet(BidirectionalResponsePath path) {
+<span class="fc" id="L184">        var direction = BidirectionalEquationIndex.direction(path.values());</span>
+<span class="pc bpc" id="L185" title="1 of 2 branches missed.">        if (direction == null) return;</span>
+<span class="fc bfc" id="L186" title="All 2 branches covered.">        for (var term : index.matches(direction)) {</span>
+<span class="fc bfc" id="L187" title="All 2 branches covered.">            if (stopped()) return;</span>
+<span class="pc bpc" id="L188" title="1 of 2 branches missed.">            if (matches &gt;= limits.maxMatches()) {</span>
+<span class="nc" id="L189">                limitReasons.add(&quot;MATCHES&quot;); status = Status.WORK_LIMIT; return;</span>
+            }
+<span class="fc" id="L191">            matches++;</span>
+<span class="fc" id="L192">            double alignment = Math.abs(CoordinateDictionary.dot(direction, term.direction()));</span>
+<span class="fc bfc" id="L193" title="All 2 branches covered.">            if (alignment &lt; 1 - 1e-4) continue;</span>
+<span class="fc" id="L194">            var fit = ResidualSpectrumSearch.profile(new double[][]{term.values()}, path.values(), new double[0]);</span>
+<span class="pc bpc" id="L195" title="1 of 4 branches missed.">            if (!Double.isFinite(fit.sse()) || !Double.isFinite(fit.intercept())</span>
+<span class="pc bpc" id="L196" title="1 of 2 branches missed.">                    || !Double.isFinite(fit.slopes()[0])) continue;</span>
+<span class="fc" id="L197">            var affine = literal(fit.intercept()).add(literal(fit.slopes()[0]).multiply(term.formula()));</span>
+<span class="fc" id="L198">            retain(path.invert(affine));</span>
+<span class="fc" id="L199">        }</span>
+<span class="fc" id="L200">    }</span>
+
+    private void retain(ScientificFormula formula) {
+<span class="pc bpc" id="L203" title="1 of 2 branches missed.">        if (!seenCandidates.add(formula.tree()) || !ScientificFormulaFit.assessStructure(formula,</span>
+<span class="fc bfc" id="L204" title="All 2 branches covered.">                context.featureCount(), context.observationCount(), context.budget()).eligible()) return;</span>
+<span class="fc" id="L205">        var predicted = values(formula);</span>
+<span class="fc bfc" id="L206" title="All 2 branches covered.">        if (predicted == null) return;</span>
+<span class="fc" id="L207">        double error = normalizedError(predicted, y);</span>
+<span class="fc bfc" id="L208" title="All 4 branches covered.">        if (!Double.isFinite(error) || error &gt; .05) return;</span>
+<span class="fc" id="L209">        var bucket = archive.computeIfAbsent(formula.operationCount(), ignored -&gt; new ArrayList&lt;&gt;());</span>
+<span class="fc" id="L210">        var candidate = new Candidate(formula, error);</span>
+<span class="fc" id="L211">        bucket.add(candidate);</span>
+<span class="fc" id="L212">        bucket.sort(ORDER);</span>
+        // Three different expressions per size preserve diversity before the common refit.
+<span class="fc bfc" id="L214" title="All 2 branches covered.">        if (bucket.size() &gt; 3) { bucket.removeLast(); limitReasons.add(&quot;ARCHIVE_PER_SIZE&quot;); }</span>
+<span class="fc" id="L215">    }</span>
+
+    private double[] values(ScientificFormula formula) {
+<span class="pc bpc" id="L218" title="1 of 2 branches missed.">        if (!FormulaTreeOps.withinBounds(formula, context.featureCount(), context.budget())) return null;</span>
+<span class="fc" id="L219">        int nodes = FormulaTreeOps.nodes(formula.tree());</span>
+<span class="fc" id="L220">        var values = new double[x.length];</span>
+<span class="fc bfc" id="L221" title="All 2 branches covered.">        for (int i = 0; i &lt; x.length; i++) {</span>
+<span class="fc bfc" id="L222" title="All 2 branches covered.">            if (!spend(nodes)) return null;</span>
+<span class="fc" id="L223">            values[i] = formula.applyAsDouble(x[i]);</span>
+<span class="fc bfc" id="L224" title="All 2 branches covered.">            if (!Double.isFinite(values[i])) return null;</span>
+        }
+<span class="fc" id="L226">        return values;</span>
+    }
+
+    static double normalizedError(double[] predicted, double[] target) {
+<span class="fc" id="L230">        double scale = Arrays.stream(target).map(Math::abs).max().orElse(0);</span>
+<span class="pc bpc" id="L231" title="1 of 2 branches missed.">        if (!(scale &gt; 0)) return Double.POSITIVE_INFINITY;</span>
+<span class="fc" id="L232">        double mean = Arrays.stream(target).map(v -&gt; v / scale).average().orElse(0);</span>
+<span class="fc" id="L233">        double error = 0, variance = 0;</span>
+<span class="fc bfc" id="L234" title="All 2 branches covered.">        for (int i = 0; i &lt; target.length; i++) {</span>
+<span class="fc" id="L235">            double residual = predicted[i] / scale - target[i] / scale;</span>
+<span class="fc" id="L236">            double centered = target[i] / scale - mean;</span>
+<span class="fc" id="L237">            error += residual * residual;</span>
+<span class="fc" id="L238">            variance += centered * centered;</span>
+        }
+<span class="pc bpc" id="L240" title="1 of 2 branches missed.">        return variance &gt; 0 ? error / variance : Double.POSITIVE_INFINITY;</span>
+    }
+
+    private boolean spend(int units) {
+<span class="pc bpc" id="L244" title="1 of 2 branches missed.">        if (stopped()) return false;</span>
+<span class="fc bfc" id="L245" title="All 2 branches covered.">        if (units &gt; evaluationLimit - evaluations) {</span>
+<span class="fc" id="L246">            limitReasons.add(&quot;GENERATION_EVALUATIONS&quot;); status = Status.WORK_LIMIT; return false;</span>
+        }
+<span class="fc" id="L248">        evaluations += units;</span>
+<span class="fc" id="L249">        return true;</span>
+    }
+
+    private boolean stopped() {
+<span class="fc bfc" id="L253" title="All 2 branches covered.">        if (Thread.currentThread().isInterrupted()) status = Status.CANCELLED;</span>
+<span class="fc bfc" id="L254" title="All 4 branches covered.">        return status == Status.CANCELLED || status == Status.WORK_LIMIT;</span>
+    }
+
+    Diagnostics diagnostics(int proposals) {
+<span class="fc bfc" id="L258" title="All 2 branches covered.">        return new Diagnostics(status, x == null ? 0 : x.length, forward.size(), backwardTerms,</span>
+                matches, evaluations, proposals);
+    }
+
+    EquationGenerationEvidence evidence(int proposals) {
+<span class="fc" id="L263">        var bounds = new LinkedHashMap&lt;String, Long&gt;();</span>
+<span class="fc" id="L264">        bounds.put(&quot;maxRows&quot;, (long) limits.maxRows());</span>
+<span class="fc" id="L265">        bounds.put(&quot;maxForward&quot;, (long) limits.maxForward());</span>
+<span class="fc" id="L266">        bounds.put(&quot;maxBackward&quot;, (long) limits.maxBackward());</span>
+<span class="fc" id="L267">        bounds.put(&quot;backwardDepth&quot;, (long) limits.backwardDepth());</span>
+<span class="fc" id="L268">        bounds.put(&quot;maxMatches&quot;, (long) limits.maxMatches());</span>
+<span class="fc" id="L269">        bounds.put(&quot;maxProposals&quot;, (long) limits.maxProposals());</span>
+<span class="fc" id="L270">        bounds.put(&quot;maxEvaluations&quot;, limits.maxEvaluations());</span>
+<span class="fc" id="L271">        bounds.put(&quot;maxSeeds&quot;, (long) Math.min(24, limits.maxForward() / 4));</span>
+<span class="fc" id="L272">        bounds.put(&quot;maxFactors&quot;, 16L);</span>
+<span class="fc" id="L273">        bounds.put(&quot;maxArchivePerSize&quot;, 3L);</span>
+<span class="fc" id="L274">        bounds.put(&quot;maxIndexBucketTerms&quot;, (long) BidirectionalEquationIndex.MAX_BUCKET_TERMS);</span>
+<span class="fc" id="L275">        bounds.put(&quot;maxNodes&quot;, (long) context.budget().maxNodes());</span>
+<span class="fc" id="L276">        bounds.put(&quot;maxDepth&quot;, (long) context.budget().maxDepth());</span>
+<span class="fc" id="L277">        bounds.put(&quot;maxParameters&quot;, (long) context.budget().maxParameters());</span>
+<span class="fc" id="L278">        bounds.put(&quot;assignedCandidates&quot;, (long) context.budget().maxCandidates());</span>
+<span class="fc bfc" id="L279" title="All 2 branches covered.">        var counts = Map.of(&quot;sampledRows&quot;, (long) (x == null ? 0 : x.length), &quot;forwardTerms&quot;, (long) forward.size(),</span>
+<span class="fc" id="L280">                &quot;backwardTerms&quot;, (long) backwardTerms, &quot;matches&quot;, (long) matches, &quot;proposals&quot;, (long) proposals,</span>
+<span class="fc" id="L281">                &quot;indexBucketDrops&quot;, index.bucketDrops());</span>
+<span class="fc" id="L282">        return new EquationGenerationEvidence(&quot;bidirectional_equation&quot;, &quot;bidirectional-equation/v1&quot;,</span>
+<span class="fc" id="L283">                status.name(), EquationCandidateWorkBudget.GENERATION_UNIT, evaluationLimit, evaluations,</span>
+                bounds, counts, limitReasons);
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

@@ -35,18 +35,18 @@
     }
 
     ScientificFormula restore(ScientificFormula coordinate, int sign) {
-<span class="pc bpc" id="L38" title="2 of 9 branches missed.">        ScientificFormula result = switch (this) {</span>
+<span class="fc bfc" id="L38" title="All 9 branches covered.">        ScientificFormula result = switch (this) {</span>
 <span class="fc" id="L39">            case LINEAR -&gt; coordinate;</span>
 <span class="fc" id="L40">            case RECIPROCAL -&gt; ScientificFormula.literal(1).divide(coordinate);</span>
 <span class="fc" id="L41">            case ROOT -&gt; coordinate.sqrt();</span>
-<span class="nc" id="L42">            case INVERSE_ROOT -&gt; ScientificFormula.literal(1).divide(coordinate.sqrt());</span>
-<span class="nc" id="L43">            case EXPONENTIAL -&gt; coordinate.exp();</span>
+<span class="fc" id="L42">            case INVERSE_ROOT -&gt; ScientificFormula.literal(1).divide(coordinate.sqrt());</span>
+<span class="fc" id="L43">            case EXPONENTIAL -&gt; coordinate.exp();</span>
 <span class="fc" id="L44">            case LOGARITHMIC -&gt; coordinate.log();</span>
 <span class="fc" id="L45">            case SINE -&gt; coordinate.sin();</span>
 <span class="fc" id="L46">            case COSINE -&gt; coordinate.cos();</span>
 <span class="fc" id="L47">            case HYPERBOLIC_TANGENT -&gt; coordinate.tanh();</span>
         };
-<span class="pc bpc" id="L49" title="1 of 4 branches missed.">        return requiresBranch() &amp;&amp; sign &lt; 0 ? ScientificFormula.literal(-1).multiply(result) : result;</span>
+<span class="fc bfc" id="L49" title="All 4 branches covered.">        return requiresBranch() &amp;&amp; sign &lt; 0 ? ScientificFormula.literal(-1).multiply(result) : result;</span>
     }
 
 <span class="fc bfc" id="L52" title="All 6 branches covered.">    private boolean requiresBranch() { return this == ROOT || this == INVERSE_ROOT || this == EXPONENTIAL; }</span>

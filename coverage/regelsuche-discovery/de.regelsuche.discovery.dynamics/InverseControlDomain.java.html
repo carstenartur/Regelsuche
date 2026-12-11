@@ -1,0 +1,147 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../../jacoco-resources/report.gif" type="image/gif"/><title>InverseControlDomain.java</title><link rel="stylesheet" href="../../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../../index.html" class="el_report">Regelsuche Coverage</a> &gt; <a href="../index.html" class="el_bundle">regelsuche-discovery</a> &gt; <a href="index.source.html" class="el_package">de.regelsuche.discovery.dynamics</a> &gt; <span class="el_source">InverseControlDomain.java</span></div><h1>InverseControlDomain.java</h1><pre class="source lang-java linenums">package de.regelsuche.discovery.dynamics;
+
+import de.regelsuche.discovery.domain.DiscoveryDomain;
+import java.util.List;
+import java.util.Map;
+import java.util.Objects;
+import java.util.Optional;
+import java.util.TreeMap;
+import java.util.function.BooleanSupplier;
+import java.util.function.Function;
+
+/** Ordinary domain composition for numerical control acceptance; confirmed evidence has finite-grid scope. */
+public final class InverseControlDomain implements DiscoveryDomain&lt;InverseControlDomain.State,
+        InverseControlDomain.Candidate, InverseControlDiscovery.Result&gt; {
+    public static final String ID = &quot;inverse-control&quot;;
+    public static final String REVISION = &quot;v1&quot;;
+    private final BooleanSupplier cancellation;
+<span class="nc" id="L18">    public InverseControlDomain() { this(() -&gt; false); }</span>
+<span class="fc" id="L19">    public InverseControlDomain(BooleanSupplier cancellation) { this.cancellation = Objects.requireNonNull(cancellation); }</span>
+
+    /** One request, one ledger and one execution even if a host revisits this state. */
+    private static final class Session {
+        final InverseControlDiscovery.Request request;
+        final BooleanSupplier cancellation;
+        InverseControlDiscovery.Result result;
+<span class="fc" id="L26">        Session(InverseControlDiscovery.Request request, BooleanSupplier cancellation) {</span>
+<span class="fc" id="L27">            this.request = request; this.cancellation = cancellation;</span>
+<span class="fc" id="L28">        }</span>
+        InverseControlDiscovery.Result execute() {
+<span class="fc bfc" id="L30" title="All 2 branches covered.">            if (result == null) result = InverseControlDiscovery.execute(request, cancellation);</span>
+<span class="fc" id="L31">            return result;</span>
+        }
+    }
+    public static final class State {
+        private final Session session;
+        private final boolean complete;
+<span class="fc" id="L37">        private State(Session session, boolean complete) { this.session = session; this.complete = complete; }</span>
+<span class="fc" id="L38">        public InverseControlDiscovery.Request request() { return session.request; }</span>
+<span class="fc bfc" id="L39" title="All 2 branches covered.">        public Optional&lt;InverseControlDiscovery.Result&gt; result() { return complete ? Optional.of(session.result) : Optional.empty(); }</span>
+    }
+    public static final class Candidate {
+        private final InverseControlDiscovery.Result result;
+<span class="fc" id="L43">        private Candidate(InverseControlDiscovery.Result result) { this.result = result; }</span>
+<span class="nc" id="L44">        public InverseControlDiscovery.Result result() { return result; }</span>
+    }
+
+<span class="nc" id="L47">    @Override public String domainId() { return ID; }</span>
+<span class="nc" id="L48">    @Override public String revision() { return REVISION; }</span>
+<span class="nc" id="L49">    @Override public String stateType() { return &quot;inverse-control-state/v1&quot;; }</span>
+<span class="nc" id="L50">    @Override public String candidateType() { return &quot;inverse-control-evaluated-plan/v1&quot;; }</span>
+<span class="nc" id="L51">    @Override public String certificateType() { return &quot;finite-grid-control-evidence/v1&quot;; }</span>
+<span class="fc" id="L52">    @Override public StateGenerator&lt;State&gt; generator() { return new StateGenerator&lt;&gt;() {</span>
+<span class="nc" id="L53">        @Override public String id() { return &quot;portable-inverse-request/v1&quot;; }</span>
+        @Override public List&lt;State&gt; generate(DiscoverySeed seed) {
+<span class="fc" id="L55">            return List.of(new State(new Session(InverseControlJson.decodeRequest(seed.payload()), cancellation), false));</span>
+        }
+    }; }
+    @Override public CanonicalCodec&lt;State&gt; stateCodec() {
+<span class="fc" id="L59">        return codec(&quot;inverse-control-state-json/v1&quot;, state -&gt; state.result().map(InverseControlJson::encodeResult)</span>
+<span class="fc" id="L60">                .orElseGet(() -&gt; InverseControlJson.encodeRequest(state.request())));</span>
+    }
+<span class="nc" id="L62">    @Override public List&lt;Invariant&lt;State&gt;&gt; invariants() { return List.of(new Invariant&lt;&gt;() {</span>
+<span class="nc" id="L63">        @Override public String id() { return &quot;bound-inverse-request/v1&quot;; }</span>
+        @Override public InvariantResult check(State state) {
+<span class="nc bnc" id="L65" title="All 4 branches missed.">            return state.result().isEmpty() || state.result().orElseThrow().requestHash().equals(InverseControlJson.requestHash(state.request()))</span>
+<span class="nc" id="L66">                    ? InvariantResult.pass() : InvariantResult.fail(&quot;INVERSE_REQUEST_MISMATCH&quot;);</span>
+        }
+    }); }
+<span class="fc" id="L69">    @Override public List&lt;TransitionOperator&lt;State&gt;&gt; operators() { return List.of(new TransitionOperator&lt;&gt;() {</span>
+<span class="fc" id="L70">        @Override public String id() { return &quot;design-and-validate-once/v1&quot;; }</span>
+        @Override public List&lt;Successor&lt;State&gt;&gt; apply(State state) {
+<span class="pc bpc" id="L72" title="1 of 2 branches missed.">            if (state.complete) return List.of();</span>
+<span class="fc" id="L73">            var result = state.session.execute();</span>
+<span class="fc" id="L74">            return List.of(new Successor&lt;&gt;(id(), new State(state.session, true), 1, false,</span>
+<span class="fc" id="L75">                    InverseControlDiscovery.ASSUMPTIONS, metrics(result)));</span>
+        }
+    }); }
+<span class="nc" id="L78">    @Override public Objective&lt;State&gt; objective() { return new Objective&lt;&gt;() {</span>
+<span class="nc" id="L79">        @Override public String id() { return &quot;declared-trajectory-accuracy/v1&quot;; }</span>
+        @Override public ObjectiveAssessment assess(State state) {
+<span class="nc bnc" id="L81" title="All 4 branches missed.">            return new ObjectiveAssessment(state.complete &amp;&amp; state.session.result.accepted() ? 1 : 0,</span>
+<span class="nc" id="L82">                    state.complete, state.result().map(InverseControlDomain::metrics).orElse(Map.of(&quot;workflowStatus&quot;, &quot;PENDING&quot;)));</span>
+        }
+    }; }
+<span class="fc" id="L85">    @Override public CandidateExtractor&lt;State, Candidate&gt; candidateExtractor() { return new CandidateExtractor&lt;&gt;() {</span>
+<span class="nc" id="L86">        @Override public String id() { return &quot;bound-control-result/v1&quot;; }</span>
+        @Override public Candidate extract(CandidateContext&lt;State&gt; context) {
+<span class="fc" id="L88">            return new Candidate(context.currentState().result().orElseThrow());</span>
+        }
+    }; }
+<span class="nc" id="L91">    @Override public CanonicalCodec&lt;Candidate&gt; candidateCodec() { return codec(&quot;inverse-control-candidate-json/v1&quot;, c -&gt; InverseControlJson.encodeResult(c.result)); }</span>
+<span class="nc" id="L92">    @Override public CounterexampleGenerator&lt;Candidate&gt; counterexampleGenerator() { return new CounterexampleGenerator&lt;&gt;() {</span>
+<span class="nc" id="L93">        @Override public String id() { return &quot;retained-independent-grid-check/v1&quot;; }</span>
+        @Override public CounterexampleResult search(Candidate candidate, int attemptBudget) {
+<span class="nc" id="L95">            return CounterexampleResult.noneFound(0, Map.of(&quot;scope&quot;, &quot;no additional sampling; the bound workflow already includes independent rollout&quot;));</span>
+        }
+    }; }
+<span class="fc" id="L98">    @Override public CandidateEvaluator&lt;Candidate, InverseControlDiscovery.Result&gt; evaluator() { return new CandidateEvaluator&lt;&gt;() {</span>
+<span class="nc" id="L99">        @Override public String id() { return &quot;finite-grid-control-acceptance/v1&quot;; }</span>
+        @Override public Evaluation&lt;InverseControlDiscovery.Result&gt; evaluate(Candidate candidate) {
+<span class="fc" id="L101">            var result = candidate.result;</span>
+<span class="pc bpc" id="L102" title="2 of 3 branches missed.">            return switch (result.decision()) {</span>
+<span class="fc" id="L103">                case ACCEPTED -&gt; Evaluation.confirmed(result, &quot;FINITE_GRID_NUMERICAL_ACCEPTANCE&quot;, metrics(result));</span>
+<span class="nc" id="L104">                case ACCURACY_REJECTED, INITIAL_STATE_MISMATCH, INFEASIBLE -&gt; Evaluation.refuted(result.reason(), metrics(result));</span>
+<span class="nc" id="L105">                case NUMERICAL_FAILURE, RESOURCE_LIMIT, CANCELLED -&gt; Evaluation.inconclusive(result.reason(), metrics(result));</span>
+            };
+        }
+    }; }
+<span class="nc" id="L109">    @Override public CanonicalCodec&lt;InverseControlDiscovery.Result&gt; certificateCodec() { return codec(&quot;inverse-control-evidence-json/v1&quot;, InverseControlJson::encodeResult); }</span>
+<span class="nc" id="L110">    @Override public CertificateRenderer&lt;InverseControlDiscovery.Result&gt; certificateRenderer() { return new CertificateRenderer&lt;&gt;() {</span>
+<span class="nc" id="L111">        @Override public String id() { return &quot;finite-grid-control-json/v1&quot;; }</span>
+        @Override public CertificateRendering render(InverseControlDiscovery.Result result) {
+<span class="nc" id="L113">            return new CertificateRendering(&quot;finite-grid-control-acceptance&quot;, &quot;json&quot;, InverseControlJson.encodeResult(result));</span>
+        }
+    }; }
+<span class="nc" id="L116">    @Override public EvidenceAdapter&lt;State, Candidate, InverseControlDiscovery.Result&gt; evidenceAdapter() { return new EvidenceAdapter&lt;&gt;() {</span>
+<span class="nc" id="L117">        @Override public String id() { return &quot;complete-inverse-workflow-evidence/v1&quot;; }</span>
+        @Override public DomainPayload adapt(Optional&lt;State&gt; initial, Optional&lt;Candidate&gt; candidate,
+                Optional&lt;InverseControlDiscovery.Result&gt; certificate) {
+<span class="nc" id="L120">            var properties = new TreeMap&lt;String, String&gt;();</span>
+<span class="nc" id="L121">            properties.put(&quot;scope&quot;, &quot;finite-grid numerical trajectory accuracy; no exact identity or stability proof&quot;);</span>
+<span class="nc" id="L122">            initial.ifPresent(state -&gt; {</span>
+<span class="nc" id="L123">                properties.put(&quot;request&quot;, InverseControlJson.encodeRequest(state.request()));</span>
+<span class="nc" id="L124">                var result = state.session.result;</span>
+<span class="nc bnc" id="L125" title="All 2 branches missed.">                if (result == null) properties.put(&quot;workflowStatus&quot;, &quot;NOT_EXECUTED&quot;);</span>
+                else {
+<span class="nc" id="L127">                    properties.putAll(metrics(result));</span>
+<span class="nc" id="L128">                    properties.put(&quot;workflowResult&quot;, InverseControlJson.encodeResult(result));</span>
+                }
+<span class="nc" id="L130">            });</span>
+<span class="nc" id="L131">            return new DomainPayload(&quot;inverse-control-workflow-evidence/v1&quot;, properties);</span>
+        }
+    }; }
+    private static Map&lt;String, String&gt; metrics(InverseControlDiscovery.Result r) {
+<span class="fc" id="L135">        return Map.of(&quot;workflowStatus&quot;, r.decision().name(), &quot;stage&quot;, r.stage().name(), &quot;requestHash&quot;, r.requestHash(),</span>
+<span class="fc" id="L136">                &quot;forcingHash&quot;, r.forcingHash(), &quot;designStatus&quot;, r.design().map(d -&gt; d.status().name()).orElse(&quot;INCOMPLETE&quot;),</span>
+<span class="fc" id="L137">                &quot;forwardStatus&quot;, r.forward().map(f -&gt; f.status().name()).orElse(&quot;INCOMPLETE&quot;),</span>
+<span class="fc" id="L138">                &quot;projectionEvaluations&quot;, Long.toString(r.work().projectionEvaluations()),</span>
+<span class="fc" id="L139">                &quot;forwardEvaluations&quot;, Long.toString(r.work().forwardEvaluations()),</span>
+<span class="fc" id="L140">                &quot;integrationSteps&quot;, Long.toString(r.work().integrationSteps()), &quot;totalMathematicalWork&quot;, Long.toString(r.work().total()));</span>
+    }
+<span class="fc" id="L142">    private static &lt;T&gt; CanonicalCodec&lt;T&gt; codec(String id, Function&lt;T, String&gt; encode) { return new CanonicalCodec&lt;&gt;() {</span>
+<span class="nc" id="L143">        @Override public String id() { return id; }</span>
+<span class="fc" id="L144">        @Override public String canonicalForm(T value) { return encode.apply(value); }</span>
+    }; }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

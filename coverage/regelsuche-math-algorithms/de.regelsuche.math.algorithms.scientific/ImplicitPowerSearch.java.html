@@ -23,7 +23,7 @@ final class ImplicitPowerSearch {
 <span class="pc" id="L23">                ? Math.scalb(1.0, Math.getExponent(maximum)) : 1;</span>
 <span class="fc" id="L24">        int sign = 0;</span>
 <span class="fc" id="L25">        double[] squares = new double[y.length];</span>
-<span class="pc bpc" id="L26" title="1 of 2 branches missed.">        for (int i = 0; i &lt; y.length; i++) {</span>
+<span class="fc bfc" id="L26" title="All 2 branches covered.">        for (int i = 0; i &lt; y.length; i++) {</span>
 <span class="pc bpc" id="L27" title="1 of 2 branches missed.">            if (y[i] == 0) continue;</span>
 <span class="fc bfc" id="L28" title="All 2 branches covered.">            int branch = y[i] &lt; 0 ? -1 : 1;</span>
 <span class="fc bfc" id="L29" title="All 4 branches covered.">            if (sign != 0 &amp;&amp; sign != branch) return List.of();</span>
@@ -31,83 +31,83 @@ final class ImplicitPowerSearch {
 <span class="fc" id="L31">            squares[i] = square(y[i] / targetScale);</span>
 <span class="pc bpc" id="L32" title="2 of 4 branches missed.">            if (!Double.isFinite(squares[i]) || squares[i] == 0) return List.of();</span>
         }
-<span class="nc" id="L34">        double magnitude = Arrays.stream(squares).max().orElseThrow();</span>
-<span class="nc" id="L35">        var squareColumns = squareColumns(x);</span>
-<span class="nc" id="L36">        var dictionary = new ArrayList&lt;&gt;(squareColumns);</span>
-<span class="nc" id="L37">        addOtherPowers(dictionary, x);</span>
-<span class="nc" id="L38">        var fitted = new ArrayList&lt;&gt;(ForwardEquationSearch.fitDictionary(x, squares, dictionary, &quot;laurent&quot;, 4));</span>
-<span class="nc bnc" id="L39" title="All 2 branches missed.">        if (!squareColumns.isEmpty()) {</span>
-<span class="nc bnc" id="L40" title="All 2 branches missed.">            for (int[] support : bestSquareSupports(squareColumns, squares)) {</span>
-<span class="nc bnc" id="L41" title="All 2 branches missed.">                if (support == null) continue;</span>
-<span class="nc" id="L42">                var terms = Arrays.stream(support).mapToObj(squareColumns::get).toList();</span>
-<span class="nc" id="L43">                EquationModel inner = ForwardEquationSearch.refit(terms, squares, magnitude, &quot;laurent&quot;);</span>
-<span class="nc bnc" id="L44" title="All 2 branches missed.">                if (inner != null) fitted.add(inner);</span>
+<span class="fc" id="L34">        double magnitude = Arrays.stream(squares).max().orElseThrow();</span>
+<span class="fc" id="L35">        var squareColumns = squareColumns(x);</span>
+<span class="fc" id="L36">        var dictionary = new ArrayList&lt;&gt;(squareColumns);</span>
+<span class="fc" id="L37">        addOtherPowers(dictionary, x);</span>
+<span class="fc" id="L38">        var fitted = new ArrayList&lt;&gt;(ForwardEquationSearch.fitDictionary(x, squares, dictionary, &quot;laurent&quot;, 4));</span>
+<span class="pc bpc" id="L39" title="1 of 2 branches missed.">        if (!squareColumns.isEmpty()) {</span>
+<span class="fc bfc" id="L40" title="All 2 branches covered.">            for (int[] support : bestSquareSupports(squareColumns, squares)) {</span>
+<span class="pc bpc" id="L41" title="1 of 2 branches missed.">                if (support == null) continue;</span>
+<span class="fc" id="L42">                var terms = Arrays.stream(support).mapToObj(squareColumns::get).toList();</span>
+<span class="fc" id="L43">                EquationModel inner = ForwardEquationSearch.refit(terms, squares, magnitude, &quot;laurent&quot;);</span>
+<span class="pc bpc" id="L44" title="1 of 2 branches missed.">                if (inner != null) fitted.add(inner);</span>
             }
         }
-<span class="nc" id="L47">        var models = new LinkedHashMap&lt;String, EquationModel&gt;();</span>
-<span class="nc bnc" id="L48" title="All 2 branches missed.">        for (EquationModel inner : fitted) {</span>
-<span class="nc bnc" id="L49" title="All 2 branches missed.">            if (inner.complexity() == 1) continue;</span>
-<span class="nc" id="L50">            var wrapped = OutputPowerSearch.wrap(inner, sign, true);</span>
-<span class="nc bnc" id="L51" title="All 2 branches missed.">            String expression = targetScale == 1 ? wrapped.expression() : targetScale + &quot;*(&quot; + wrapped.expression() + &quot;)&quot;;</span>
-<span class="nc" id="L52">            models.putIfAbsent(expression, new EquationModel(&quot;sqrt_laurent&quot;, expression,</span>
-<span class="nc bnc" id="L53" title="All 2 branches missed.">                    wrapped.complexity() + (targetScale == 1 ? 0 : 2), wrapped.fittedParameterCount(),</span>
-<span class="nc" id="L54">                    row -&gt; targetScale * wrapped.predict(row)));</span>
-<span class="nc" id="L55">        }</span>
-<span class="nc" id="L56">        return List.copyOf(models.values());</span>
+<span class="fc" id="L47">        var models = new LinkedHashMap&lt;String, EquationModel&gt;();</span>
+<span class="fc bfc" id="L48" title="All 2 branches covered.">        for (EquationModel inner : fitted) {</span>
+<span class="pc bpc" id="L49" title="1 of 2 branches missed.">            if (inner.complexity() == 1) continue;</span>
+<span class="fc" id="L50">            var wrapped = OutputPowerSearch.wrap(inner, sign, true);</span>
+<span class="pc bpc" id="L51" title="1 of 2 branches missed.">            String expression = targetScale == 1 ? wrapped.expression() : targetScale + &quot;*(&quot; + wrapped.expression() + &quot;)&quot;;</span>
+<span class="fc" id="L52">            models.putIfAbsent(expression, new EquationModel(&quot;sqrt_laurent&quot;, expression,</span>
+<span class="pc bpc" id="L53" title="1 of 2 branches missed.">                    wrapped.complexity() + (targetScale == 1 ? 0 : 2), wrapped.fittedParameterCount(),</span>
+<span class="fc" id="L54">                    row -&gt; targetScale * wrapped.predict(row)));</span>
+<span class="fc" id="L55">        }</span>
+<span class="fc" id="L56">        return List.copyOf(models.values());</span>
     }
 
     private static List&lt;Column&gt; squareColumns(double[][] x) {
-<span class="nc" id="L60">        var columns = new ArrayList&lt;Column&gt;();</span>
-<span class="nc bnc" id="L61" title="All 2 branches missed.">        for (int i = 0; i &lt; x[0].length; i++) {</span>
-<span class="nc" id="L62">            int numerator = i;</span>
-<span class="nc" id="L63">            SparseAdditiveSearch.add(columns, x, &quot;x&quot; + i + &quot;**2&quot;, 3, row -&gt; power(row[numerator], 2));</span>
-<span class="nc bnc" id="L64" title="All 2 branches missed.">            for (int j = 0; j &lt; x[0].length; j++) {</span>
-<span class="nc bnc" id="L65" title="All 2 branches missed.">                if (i == j) continue;</span>
-<span class="nc" id="L66">                int denominator = j;</span>
-<span class="nc" id="L67">                SparseAdditiveSearch.add(columns, x, &quot;(x&quot; + i + &quot;/x&quot; + j + &quot;)**2&quot;, 5,</span>
+<span class="fc" id="L60">        var columns = new ArrayList&lt;Column&gt;();</span>
+<span class="fc bfc" id="L61" title="All 2 branches covered.">        for (int i = 0; i &lt; x[0].length; i++) {</span>
+<span class="fc" id="L62">            int numerator = i;</span>
+<span class="fc" id="L63">            SparseAdditiveSearch.add(columns, x, &quot;x&quot; + i + &quot;**2&quot;, 3, row -&gt; power(row[numerator], 2));</span>
+<span class="fc bfc" id="L64" title="All 2 branches covered.">            for (int j = 0; j &lt; x[0].length; j++) {</span>
+<span class="fc bfc" id="L65" title="All 2 branches covered.">                if (i == j) continue;</span>
+<span class="fc" id="L66">                int denominator = j;</span>
+<span class="fc" id="L67">                SparseAdditiveSearch.add(columns, x, &quot;(x&quot; + i + &quot;/x&quot; + j + &quot;)**2&quot;, 5,</span>
                         row -&gt; {
-<span class="nc" id="L69">                            double ratio = row[numerator] / row[denominator];</span>
-<span class="nc bnc" id="L70" title="All 4 branches missed.">                            return ratio == 0 &amp;&amp; row[numerator] != 0 ? Double.NaN : power(ratio, 2);</span>
+<span class="fc" id="L69">                            double ratio = row[numerator] / row[denominator];</span>
+<span class="pc bpc" id="L70" title="3 of 4 branches missed.">                            return ratio == 0 &amp;&amp; row[numerator] != 0 ? Double.NaN : power(ratio, 2);</span>
                         });
             }
         }
-<span class="nc" id="L74">        return columns;</span>
+<span class="fc" id="L74">        return columns;</span>
     }
 
     private static void addOtherPowers(List&lt;Column&gt; columns, double[][] x) {
-<span class="nc bnc" id="L78" title="All 2 branches missed.">        for (int i = 0; i &lt; x[0].length; i++) {</span>
-<span class="nc" id="L79">            int a = i;</span>
-<span class="nc bnc" id="L80" title="All 2 branches missed.">            for (int p : POWERS) {</span>
-<span class="nc bnc" id="L81" title="All 2 branches missed.">                if (p != 2) SparseAdditiveSearch.add(columns, x, name(i, p), cost(p), row -&gt; power(row[a], p));</span>
-<span class="nc bnc" id="L82" title="All 2 branches missed.">                for (int j = 0; j &lt; i; j++) {</span>
-<span class="nc" id="L83">                    int b = j;</span>
-<span class="nc bnc" id="L84" title="All 2 branches missed.">                    for (int q : POWERS) {</span>
-<span class="nc bnc" id="L85" title="All 4 branches missed.">                        if (Math.abs(p) == 2 &amp;&amp; p == -q) continue; // Already included as a squared quotient.</span>
-<span class="nc" id="L86">                        SparseAdditiveSearch.add(columns, x, name(i, p) + &quot;*&quot; + name(j, q), cost(p) + cost(q) + 1,</span>
+<span class="fc bfc" id="L78" title="All 2 branches covered.">        for (int i = 0; i &lt; x[0].length; i++) {</span>
+<span class="fc" id="L79">            int a = i;</span>
+<span class="fc bfc" id="L80" title="All 2 branches covered.">            for (int p : POWERS) {</span>
+<span class="fc bfc" id="L81" title="All 2 branches covered.">                if (p != 2) SparseAdditiveSearch.add(columns, x, name(i, p), cost(p), row -&gt; power(row[a], p));</span>
+<span class="fc bfc" id="L82" title="All 2 branches covered.">                for (int j = 0; j &lt; i; j++) {</span>
+<span class="fc" id="L83">                    int b = j;</span>
+<span class="fc bfc" id="L84" title="All 2 branches covered.">                    for (int q : POWERS) {</span>
+<span class="fc bfc" id="L85" title="All 4 branches covered.">                        if (Math.abs(p) == 2 &amp;&amp; p == -q) continue; // Already included as a squared quotient.</span>
+<span class="fc" id="L86">                        SparseAdditiveSearch.add(columns, x, name(i, p) + &quot;*&quot; + name(j, q), cost(p) + cost(q) + 1,</span>
                                 row -&gt; {
-<span class="nc" id="L88">                                    double left = power(row[a], p);</span>
-<span class="nc" id="L89">                                    double right = power(row[b], q);</span>
-<span class="nc" id="L90">                                    double product = left * right;</span>
-<span class="nc bnc" id="L91" title="All 6 branches missed.">                                    return product == 0 &amp;&amp; left != 0 &amp;&amp; right != 0 ? Double.NaN : product;</span>
+<span class="fc" id="L88">                                    double left = power(row[a], p);</span>
+<span class="fc" id="L89">                                    double right = power(row[b], q);</span>
+<span class="fc" id="L90">                                    double product = left * right;</span>
+<span class="pc bpc" id="L91" title="5 of 6 branches missed.">                                    return product == 0 &amp;&amp; left != 0 &amp;&amp; right != 0 ? Double.NaN : product;</span>
                                 });
                     }
                 }
             }
         }
-<span class="nc" id="L97">    }</span>
+<span class="fc" id="L97">    }</span>
 
     private static int cost(int exponent) {
-<span class="nc bnc" id="L100" title="All 2 branches missed.">        return exponent == 1 ? 1 : 3;</span>
+<span class="fc bfc" id="L100" title="All 2 branches covered.">        return exponent == 1 ? 1 : 3;</span>
     }
 
     private static String name(int index, int exponent) {
-<span class="nc bnc" id="L104" title="All 2 branches missed.">        return exponent == 1 ? &quot;x&quot; + index : &quot;x&quot; + index + &quot;**(&quot; + exponent + &quot;)&quot;;</span>
+<span class="fc bfc" id="L104" title="All 2 branches covered.">        return exponent == 1 ? &quot;x&quot; + index : &quot;x&quot; + index + &quot;**(&quot; + exponent + &quot;)&quot;;</span>
     }
 
     private static double power(double value, int exponent) {
-<span class="nc bnc" id="L108" title="All 2 branches missed.">        double base = exponent &lt; 0 ? 1 / value : value;</span>
-<span class="nc bnc" id="L109" title="All 2 branches missed.">        double valueOnScale = Math.abs(exponent) == 2 ? square(base) : base;</span>
-<span class="nc bnc" id="L110" title="All 6 branches missed.">        return !Double.isFinite(valueOnScale) || valueOnScale == 0 &amp;&amp; value != 0 ? Double.NaN : valueOnScale;</span>
+<span class="fc bfc" id="L108" title="All 2 branches covered.">        double base = exponent &lt; 0 ? 1 / value : value;</span>
+<span class="fc bfc" id="L109" title="All 2 branches covered.">        double valueOnScale = Math.abs(exponent) == 2 ? square(base) : base;</span>
+<span class="pc bpc" id="L110" title="4 of 6 branches missed.">        return !Double.isFinite(valueOnScale) || valueOnScale == 0 &amp;&amp; value != 0 ? Double.NaN : valueOnScale;</span>
     }
 
     private static double square(double value) {
@@ -120,68 +120,68 @@ final class ImplicitPowerSearch {
      * for a full-rank support. The chosen supports are refitted with pivoted QR on the actual rows.
      */
     private static int[][] bestSquareSupports(List&lt;Column&gt; columns, double[] target) {
-<span class="nc" id="L123">        int count = columns.size();</span>
-<span class="nc" id="L124">        double[][] unit = columns.stream().map(c -&gt; normalized(c.values())).toArray(double[][]::new);</span>
-<span class="nc" id="L125">        double[] response = normalized(target);</span>
-<span class="nc" id="L126">        double[] correlation = new double[count];</span>
-<span class="nc" id="L127">        double[][] gram = new double[count][count];</span>
-<span class="nc bnc" id="L128" title="All 2 branches missed.">        for (int i = 0; i &lt; count; i++) {</span>
-<span class="nc" id="L129">            correlation[i] = dot(unit[i], response);</span>
-<span class="nc bnc" id="L130" title="All 2 branches missed.">            for (int j = 0; j &lt; i; j++) gram[j][i] = dot(unit[j], unit[i]);</span>
+<span class="fc" id="L123">        int count = columns.size();</span>
+<span class="fc" id="L124">        double[][] unit = columns.stream().map(c -&gt; normalized(c.values())).toArray(double[][]::new);</span>
+<span class="fc" id="L125">        double[] response = normalized(target);</span>
+<span class="fc" id="L126">        double[] correlation = new double[count];</span>
+<span class="fc" id="L127">        double[][] gram = new double[count][count];</span>
+<span class="fc bfc" id="L128" title="All 2 branches covered.">        for (int i = 0; i &lt; count; i++) {</span>
+<span class="fc" id="L129">            correlation[i] = dot(unit[i], response);</span>
+<span class="fc bfc" id="L130" title="All 2 branches covered.">            for (int j = 0; j &lt; i; j++) gram[j][i] = dot(unit[j], unit[i]);</span>
         }
-<span class="nc" id="L132">        var supports = new int[3][];</span>
-<span class="nc" id="L133">        double[] best = new double[3];</span>
-<span class="nc bnc" id="L134" title="All 2 branches missed.">        for (int i = 0; i &lt; count; i++) {</span>
-<span class="nc" id="L135">            double first = correlation[i];</span>
-<span class="nc" id="L136">            double gain1 = square(first);</span>
-<span class="nc bnc" id="L137" title="All 2 branches missed.">            if (gain1 &gt; best[0]) {</span>
-<span class="nc" id="L138">                best[0] = gain1;</span>
-<span class="nc" id="L139">                supports[0] = new int[]{i};</span>
+<span class="fc" id="L132">        var supports = new int[3][];</span>
+<span class="fc" id="L133">        double[] best = new double[3];</span>
+<span class="fc bfc" id="L134" title="All 2 branches covered.">        for (int i = 0; i &lt; count; i++) {</span>
+<span class="fc" id="L135">            double first = correlation[i];</span>
+<span class="fc" id="L136">            double gain1 = square(first);</span>
+<span class="fc bfc" id="L137" title="All 2 branches covered.">            if (gain1 &gt; best[0]) {</span>
+<span class="fc" id="L138">                best[0] = gain1;</span>
+<span class="fc" id="L139">                supports[0] = new int[]{i};</span>
             }
-<span class="nc bnc" id="L141" title="All 2 branches missed.">            for (int j = i + 1; j &lt; count; j++) {</span>
-<span class="nc" id="L142">                double norm2 = 1 - square(gram[i][j]);</span>
-<span class="nc bnc" id="L143" title="All 2 branches missed.">                if (norm2 &lt;= RANK_TOLERANCE_SQUARED) continue;</span>
-<span class="nc" id="L144">                double norm = Math.sqrt(norm2);</span>
-<span class="nc" id="L145">                double second = (correlation[j] - gram[i][j] * first) / norm;</span>
-<span class="nc" id="L146">                double gain2 = gain1 + square(second);</span>
-<span class="nc bnc" id="L147" title="All 2 branches missed.">                if (gain2 &gt; best[1]) {</span>
-<span class="nc" id="L148">                    best[1] = gain2;</span>
-<span class="nc" id="L149">                    supports[1] = new int[]{i, j};</span>
+<span class="fc bfc" id="L141" title="All 2 branches covered.">            for (int j = i + 1; j &lt; count; j++) {</span>
+<span class="fc" id="L142">                double norm2 = 1 - square(gram[i][j]);</span>
+<span class="pc bpc" id="L143" title="1 of 2 branches missed.">                if (norm2 &lt;= RANK_TOLERANCE_SQUARED) continue;</span>
+<span class="fc" id="L144">                double norm = Math.sqrt(norm2);</span>
+<span class="fc" id="L145">                double second = (correlation[j] - gram[i][j] * first) / norm;</span>
+<span class="fc" id="L146">                double gain2 = gain1 + square(second);</span>
+<span class="fc bfc" id="L147" title="All 2 branches covered.">                if (gain2 &gt; best[1]) {</span>
+<span class="fc" id="L148">                    best[1] = gain2;</span>
+<span class="fc" id="L149">                    supports[1] = new int[]{i, j};</span>
                 }
-<span class="nc bnc" id="L151" title="All 2 branches missed.">                for (int k = j + 1; k &lt; count; k++) {</span>
-<span class="nc" id="L152">                    double onSecond = (gram[j][k] - gram[i][k] * gram[i][j]) / norm;</span>
-<span class="nc" id="L153">                    double remaining = 1 - square(gram[i][k]) - square(onSecond);</span>
-<span class="nc bnc" id="L154" title="All 2 branches missed.">                    if (remaining &lt;= RANK_TOLERANCE_SQUARED) continue;</span>
-<span class="nc" id="L155">                    double projection = correlation[k] - gram[i][k] * first - onSecond * second;</span>
-<span class="nc" id="L156">                    double gain3 = gain2 + square(projection) / remaining;</span>
-<span class="nc bnc" id="L157" title="All 2 branches missed.">                    if (gain3 &gt; best[2]) {</span>
-<span class="nc" id="L158">                        best[2] = gain3;</span>
-<span class="nc" id="L159">                        supports[2] = new int[]{i, j, k};</span>
+<span class="fc bfc" id="L151" title="All 2 branches covered.">                for (int k = j + 1; k &lt; count; k++) {</span>
+<span class="fc" id="L152">                    double onSecond = (gram[j][k] - gram[i][k] * gram[i][j]) / norm;</span>
+<span class="fc" id="L153">                    double remaining = 1 - square(gram[i][k]) - square(onSecond);</span>
+<span class="pc bpc" id="L154" title="1 of 2 branches missed.">                    if (remaining &lt;= RANK_TOLERANCE_SQUARED) continue;</span>
+<span class="fc" id="L155">                    double projection = correlation[k] - gram[i][k] * first - onSecond * second;</span>
+<span class="fc" id="L156">                    double gain3 = gain2 + square(projection) / remaining;</span>
+<span class="fc bfc" id="L157" title="All 2 branches covered.">                    if (gain3 &gt; best[2]) {</span>
+<span class="fc" id="L158">                        best[2] = gain3;</span>
+<span class="fc" id="L159">                        supports[2] = new int[]{i, j, k};</span>
                     }
                 }
             }
         }
-<span class="nc" id="L164">        return supports;</span>
+<span class="fc" id="L164">        return supports;</span>
     }
 
     private static double[] normalized(double[] values) {
-<span class="nc" id="L168">        double magnitude = Arrays.stream(values).map(Math::abs).max().orElseThrow();</span>
-<span class="nc" id="L169">        double[] normalized = new double[values.length];</span>
-<span class="nc" id="L170">        double mean = 0;</span>
-<span class="nc bnc" id="L171" title="All 2 branches missed.">        for (int i = 0; i &lt; normalized.length; i++) {</span>
-<span class="nc" id="L172">            normalized[i] = values[i] / magnitude - values[0] / magnitude;</span>
-<span class="nc" id="L173">            mean += normalized[i] / normalized.length;</span>
+<span class="fc" id="L168">        double magnitude = Arrays.stream(values).map(Math::abs).max().orElseThrow();</span>
+<span class="fc" id="L169">        double[] normalized = new double[values.length];</span>
+<span class="fc" id="L170">        double mean = 0;</span>
+<span class="fc bfc" id="L171" title="All 2 branches covered.">        for (int i = 0; i &lt; normalized.length; i++) {</span>
+<span class="fc" id="L172">            normalized[i] = values[i] / magnitude - values[0] / magnitude;</span>
+<span class="fc" id="L173">            mean += normalized[i] / normalized.length;</span>
         }
-<span class="nc bnc" id="L175" title="All 2 branches missed.">        for (int i = 0; i &lt; normalized.length; i++) normalized[i] -= mean;</span>
-<span class="nc" id="L176">        double norm = Math.sqrt(dot(normalized, normalized));</span>
-<span class="nc bnc" id="L177" title="All 4 branches missed.">        if (norm != 0) for (int i = 0; i &lt; normalized.length; i++) normalized[i] /= norm;</span>
-<span class="nc" id="L178">        return normalized;</span>
+<span class="fc bfc" id="L175" title="All 2 branches covered.">        for (int i = 0; i &lt; normalized.length; i++) normalized[i] -= mean;</span>
+<span class="fc" id="L176">        double norm = Math.sqrt(dot(normalized, normalized));</span>
+<span class="pc bpc" id="L177" title="1 of 4 branches missed.">        if (norm != 0) for (int i = 0; i &lt; normalized.length; i++) normalized[i] /= norm;</span>
+<span class="fc" id="L178">        return normalized;</span>
     }
 
     private static double dot(double[] first, double[] second) {
-<span class="nc" id="L182">        double sum = 0;</span>
-<span class="nc bnc" id="L183" title="All 2 branches missed.">        for (int i = 0; i &lt; first.length; i++) sum += first[i] * second[i];</span>
-<span class="nc" id="L184">        return sum;</span>
+<span class="fc" id="L182">        double sum = 0;</span>
+<span class="fc bfc" id="L183" title="All 2 branches covered.">        for (int i = 0; i &lt; first.length; i++) sum += first[i] * second[i];</span>
+<span class="fc" id="L184">        return sum;</span>
     }
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

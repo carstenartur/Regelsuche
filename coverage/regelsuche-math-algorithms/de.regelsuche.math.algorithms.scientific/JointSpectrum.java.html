@@ -40,7 +40,7 @@ final class JointSpectrum {
         }
 <span class="fc" id="L41">        peaks.sort(Comparator.comparingDouble(Peak::power).reversed());</span>
         // Omit a broad scan when even its strongest line is at the scale of periodogram noise.
-<span class="pc bpc" id="L43" title="2 of 4 branches missed.">        if (peaks.isEmpty() || peaks.getFirst().power &lt; 1.5 * Math.log(power.length) * energy) return List.of();</span>
+<span class="pc bpc" id="L43" title="1 of 4 branches missed.">        if (peaks.isEmpty() || peaks.getFirst().power &lt; 1.5 * Math.log(power.length) * energy) return List.of();</span>
 <span class="fc" id="L44">        double floor = Math.max(energy, .001 * peaks.getFirst().power);</span>
 <span class="fc bfc" id="L45" title="All 2 branches covered.">        return peaks.stream().filter(p -&gt; p.power &gt;= floor).limit(5).toList();</span>
     }

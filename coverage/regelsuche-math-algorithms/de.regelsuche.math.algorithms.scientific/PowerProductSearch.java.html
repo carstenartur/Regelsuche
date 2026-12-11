@@ -89,7 +89,7 @@ final class PowerProductSearch {
 <span class="fc" id="L89">                    double residual = model.predict(screenX[i]) / scale - screenY[i] / scale;</span>
 <span class="fc" id="L90">                    loss += residual * residual;</span>
                 }
-<span class="pc bpc" id="L92" title="2 of 6 branches missed.">                if (Double.isFinite(loss) &amp;&amp; (best == null || loss &lt; best.loss())) {</span>
+<span class="pc bpc" id="L92" title="1 of 6 branches missed.">                if (Double.isFinite(loss) &amp;&amp; (best == null || loss &lt; best.loss())) {</span>
 <span class="fc" id="L93">                    best = new ScreenedFactor(factor, loss, model.complexity());</span>
                 }
 <span class="fc" id="L95">            }</span>
@@ -121,7 +121,7 @@ final class PowerProductSearch {
 <span class="fc" id="L121">        addFormula(columns, formulas, base, x);</span>
 <span class="pc bpc" id="L122" title="1 of 2 branches missed.">        if (!addFormula(columns, formulas, factor, x)) return;</span>
 <span class="fc" id="L123">        var powers = fitPowers(columns, y);</span>
-<span class="pc bpc" id="L124" title="2 of 4 branches missed.">        if (powers == null || powers[powers.length - 1] == 0) return;</span>
+<span class="pc bpc" id="L124" title="1 of 4 branches missed.">        if (powers == null || powers[powers.length - 1] == 0) return;</span>
 <span class="fc" id="L125">        double coefficient = nestedScale(columns, powers, y);</span>
 <span class="fc bfc" id="L126" title="All 2 branches covered.">        if (!Double.isFinite(coefficient)) {</span>
             // Measurement rounding can put an integer exponent just outside its real domain on

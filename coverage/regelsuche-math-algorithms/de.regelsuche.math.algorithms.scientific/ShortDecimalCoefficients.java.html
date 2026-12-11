@@ -36,7 +36,7 @@ final class ShortDecimalCoefficients {
         }
 <span class="fc" id="L37">        var op = ScientificFormula.operation(function);</span>
 <span class="fc" id="L38">        var left = rebuild(function.argument(), exponent);</span>
-<span class="pc bpc" id="L39" title="1 of 2 branches missed.">        if (function.arguments().size() == 1) return left.unary(op);</span>
+<span class="fc bfc" id="L39" title="All 2 branches covered.">        if (function.arguments().size() == 1) return left.unary(op);</span>
         // Even a small change anywhere in an exponent can alter the real domain of a power.
 <span class="fc bfc" id="L41" title="All 4 branches covered.">        var right = rebuild(function.arguments().get(1), exponent || op == ScientificFormula.Op.POWER);</span>
 <span class="fc" id="L42">        return left.binary(op, right);</span>

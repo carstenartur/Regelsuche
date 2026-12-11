@@ -17,64 +17,64 @@ final class TwoPowerProductSearch {
 
     static List&lt;EquationModel&gt; fit(double[][] x, double[] y) {
 <span class="fc" id="L19">        int dimensions = x[0].length;</span>
-<span class="pc bpc" id="L20" title="5 of 6 branches missed.">        if (dimensions &lt; 2 || dimensions &gt; 8 || x.length &lt; 64) return List.of();</span>
-<span class="nc" id="L21">        int signedAxis = -1;</span>
-<span class="nc bnc" id="L22" title="All 2 branches missed.">        for (int axis = 0; axis &lt; dimensions; axis++) {</span>
-<span class="nc" id="L23">            boolean changesSign = false;</span>
-<span class="nc bnc" id="L24" title="All 2 branches missed.">            for (double[] row : x) {</span>
-<span class="nc bnc" id="L25" title="All 2 branches missed.">                if (row[axis] == 0) return List.of(); // Log coordinates required during structure fitting.</span>
-<span class="nc bnc" id="L26" title="All 2 branches missed.">                if (Math.signum(row[axis]) != Math.signum(x[0][axis])) changesSign = true;</span>
+<span class="pc bpc" id="L20" title="2 of 6 branches missed.">        if (dimensions &lt; 2 || dimensions &gt; 8 || x.length &lt; 64) return List.of();</span>
+<span class="fc" id="L21">        int signedAxis = -1;</span>
+<span class="fc bfc" id="L22" title="All 2 branches covered.">        for (int axis = 0; axis &lt; dimensions; axis++) {</span>
+<span class="fc" id="L23">            boolean changesSign = false;</span>
+<span class="fc bfc" id="L24" title="All 2 branches covered.">            for (double[] row : x) {</span>
+<span class="pc bpc" id="L25" title="1 of 2 branches missed.">                if (row[axis] == 0) return List.of(); // Log coordinates required during structure fitting.</span>
+<span class="pc bpc" id="L26" title="1 of 2 branches missed.">                if (Math.signum(row[axis]) != Math.signum(x[0][axis])) changesSign = true;</span>
             }
-<span class="nc bnc" id="L28" title="All 2 branches missed.">            if (changesSign) {</span>
+<span class="pc bpc" id="L28" title="1 of 2 branches missed.">            if (changesSign) {</span>
 <span class="nc bnc" id="L29" title="All 2 branches missed.">                if (signedAxis &gt;= 0) return List.of();</span>
 <span class="nc" id="L30">                signedAxis = axis;</span>
             }
         }
-<span class="nc" id="L33">        var pilot = new Pilot(x, signedAxis);</span>
-<span class="nc" id="L34">        var models = new LinkedHashMap&lt;String, EquationModel&gt;();</span>
-<span class="nc" id="L35">        fitResponse(x, y, false, pilot, models);</span>
-<span class="nc" id="L36">        var inverse = new double[y.length];</span>
-<span class="nc bnc" id="L37" title="All 2 branches missed.">        for (int i = 0; i &lt; y.length; i++) {</span>
-<span class="nc" id="L38">            inverse[i] = 1 / y[i];</span>
-<span class="nc bnc" id="L39" title="All 2 branches missed.">            if (!Double.isFinite(inverse[i])) return List.copyOf(models.values());</span>
+<span class="fc" id="L33">        var pilot = new Pilot(x, signedAxis);</span>
+<span class="fc" id="L34">        var models = new LinkedHashMap&lt;String, EquationModel&gt;();</span>
+<span class="fc" id="L35">        fitResponse(x, y, false, pilot, models);</span>
+<span class="fc" id="L36">        var inverse = new double[y.length];</span>
+<span class="fc bfc" id="L37" title="All 2 branches covered.">        for (int i = 0; i &lt; y.length; i++) {</span>
+<span class="fc" id="L38">            inverse[i] = 1 / y[i];</span>
+<span class="pc bpc" id="L39" title="1 of 2 branches missed.">            if (!Double.isFinite(inverse[i])) return List.copyOf(models.values());</span>
         }
-<span class="nc" id="L41">        fitResponse(x, inverse, true, pilot, models);</span>
-<span class="nc" id="L42">        return List.copyOf(models.values());</span>
+<span class="fc" id="L41">        fitResponse(x, inverse, true, pilot, models);</span>
+<span class="fc" id="L42">        return List.copyOf(models.values());</span>
     }
 
     private static void fitResponse(double[][] x, double[] target, boolean inverse, Pilot pilot,
                                     Map&lt;String, EquationModel&gt; models) {
-<span class="nc" id="L47">        int n = pilot.u.length;</span>
-<span class="nc" id="L48">        double[] z = new double[n], weights = new double[n];</span>
-<span class="nc bnc" id="L49" title="All 2 branches missed.">        for (int i = 0; i &lt; n; i++) z[i] = target[pilot.index[i]];</span>
-<span class="nc" id="L50">        double unit = medianAbs(z);</span>
-<span class="nc bnc" id="L51" title="All 2 branches missed.">        if (unit == 0) return;</span>
-<span class="nc bnc" id="L52" title="All 2 branches missed.">        for (int i = 0; i &lt; n; i++) {</span>
-<span class="nc" id="L53">            z[i] /= unit;</span>
-<span class="nc bnc" id="L54" title="All 2 branches missed.">            if (Math.abs(z[i]) &gt; 1e12) return;</span>
-<span class="nc" id="L55">            weights[i] = 1 / Math.max(.1, Math.abs(z[i]));</span>
+<span class="fc" id="L47">        int n = pilot.u.length;</span>
+<span class="fc" id="L48">        double[] z = new double[n], weights = new double[n];</span>
+<span class="fc bfc" id="L49" title="All 2 branches covered.">        for (int i = 0; i &lt; n; i++) z[i] = target[pilot.index[i]];</span>
+<span class="fc" id="L50">        double unit = medianAbs(z);</span>
+<span class="pc bpc" id="L51" title="1 of 2 branches missed.">        if (unit == 0) return;</span>
+<span class="fc bfc" id="L52" title="All 2 branches covered.">        for (int i = 0; i &lt; n; i++) {</span>
+<span class="fc" id="L53">            z[i] /= unit;</span>
+<span class="pc bpc" id="L54" title="1 of 2 branches missed.">            if (Math.abs(z[i]) &gt; 1e12) return;</span>
+<span class="fc" id="L55">            weights[i] = 1 / Math.max(.1, Math.abs(z[i]));</span>
         }
-<span class="nc" id="L57">        var starts = pilot.starts(z);</span>
-<span class="nc" id="L58">        var tried = new HashSet&lt;String&gt;();</span>
-<span class="nc bnc" id="L59" title="All 2 branches missed.">        for (double[] start : starts) {</span>
-<span class="nc bnc" id="L60" title="All 4 branches missed.">            for (int parity = 0; parity &lt; (pilot.signedAxis &gt;= 0 ? 3 : 1); parity++) {</span>
-<span class="nc" id="L61">                int[][] powers = pilot.optimize(start, z, weights, parity);</span>
-<span class="nc bnc" id="L62" title="All 2 branches missed.">                if (powers == null) continue;</span>
-<span class="nc bnc" id="L63" title="All 2 branches missed.">                if (Arrays.compare(powers[0], powers[1]) &gt; 0) {</span>
-<span class="nc" id="L64">                    int[] swap = powers[0];</span>
-<span class="nc" id="L65">                    powers[0] = powers[1];</span>
-<span class="nc" id="L66">                    powers[1] = swap;</span>
+<span class="fc" id="L57">        var starts = pilot.starts(z);</span>
+<span class="fc" id="L58">        var tried = new HashSet&lt;String&gt;();</span>
+<span class="fc bfc" id="L59" title="All 2 branches covered.">        for (double[] start : starts) {</span>
+<span class="pc bpc" id="L60" title="1 of 4 branches missed.">            for (int parity = 0; parity &lt; (pilot.signedAxis &gt;= 0 ? 3 : 1); parity++) {</span>
+<span class="fc" id="L61">                int[][] powers = pilot.optimize(start, z, weights, parity);</span>
+<span class="fc bfc" id="L62" title="All 2 branches covered.">                if (powers == null) continue;</span>
+<span class="pc bpc" id="L63" title="1 of 2 branches missed.">                if (Arrays.compare(powers[0], powers[1]) &gt; 0) {</span>
+<span class="fc" id="L64">                    int[] swap = powers[0];</span>
+<span class="fc" id="L65">                    powers[0] = powers[1];</span>
+<span class="fc" id="L66">                    powers[1] = swap;</span>
                 }
-<span class="nc bnc" id="L68" title="All 2 branches missed.">                if (!tried.add(Arrays.deepToString(powers))) continue;</span>
-<span class="nc" id="L69">                var model = refit(x, target, inverse, powers);</span>
-<span class="nc bnc" id="L70" title="All 2 branches missed.">                if (model != null) models.putIfAbsent(model.expression(), model);</span>
+<span class="fc bfc" id="L68" title="All 2 branches covered.">                if (!tried.add(Arrays.deepToString(powers))) continue;</span>
+<span class="fc" id="L69">                var model = refit(x, target, inverse, powers);</span>
+<span class="pc bpc" id="L70" title="1 of 2 branches missed.">                if (model != null) models.putIfAbsent(model.expression(), model);</span>
             }
-<span class="nc" id="L72">        }</span>
-<span class="nc" id="L73">    }</span>
+<span class="fc" id="L72">        }</span>
+<span class="fc" id="L73">    }</span>
 
     private static double medianAbs(double[] a) {
-<span class="nc" id="L76">        double[] sorted = Arrays.stream(a).map(Math::abs).sorted().toArray();</span>
-<span class="nc" id="L77">        return sorted[sorted.length / 2];</span>
+<span class="fc" id="L76">        double[] sorted = Arrays.stream(a).map(Math::abs).sorted().toArray();</span>
+<span class="fc" id="L77">        return sorted[sorted.length / 2];</span>
     }
 
     /** Log input coordinates centered and scaled using only pilot rows. */
@@ -84,234 +84,234 @@ final class TwoPowerProductSearch {
         final double[][] u;
         final double[] scale, sign;
 
-<span class="nc" id="L87">        Pilot(double[][] x, int signedAxis) {</span>
-<span class="nc" id="L88">            this.signedAxis = signedAxis;</span>
-<span class="nc" id="L89">            int n = Math.min(PILOT_ROWS, x.length), d = x[0].length;</span>
-<span class="nc" id="L90">            index = new int[n];</span>
-<span class="nc" id="L91">            u = new double[n][d];</span>
-<span class="nc" id="L92">            scale = new double[d];</span>
-<span class="nc" id="L93">            sign = new double[n];</span>
-<span class="nc" id="L94">            double[] mean = new double[d];</span>
-<span class="nc bnc" id="L95" title="All 2 branches missed.">            for (int i = 0; i &lt; n; i++) {</span>
-<span class="nc" id="L96">                index[i] = i * (x.length - 1) / (n - 1);</span>
-<span class="nc" id="L97">                double[] row = x[index[i]];</span>
-<span class="nc bnc" id="L98" title="All 2 branches missed.">                sign[i] = signedAxis &lt; 0 ? 1 : Math.signum(row[signedAxis]);</span>
-<span class="nc bnc" id="L99" title="All 2 branches missed.">                for (int j = 0; j &lt; d; j++) {</span>
-<span class="nc" id="L100">                    u[i][j] = Math.log(Math.abs(row[j]));</span>
-<span class="nc" id="L101">                    mean[j] += u[i][j] / n;</span>
+<span class="fc" id="L87">        Pilot(double[][] x, int signedAxis) {</span>
+<span class="fc" id="L88">            this.signedAxis = signedAxis;</span>
+<span class="fc" id="L89">            int n = Math.min(PILOT_ROWS, x.length), d = x[0].length;</span>
+<span class="fc" id="L90">            index = new int[n];</span>
+<span class="fc" id="L91">            u = new double[n][d];</span>
+<span class="fc" id="L92">            scale = new double[d];</span>
+<span class="fc" id="L93">            sign = new double[n];</span>
+<span class="fc" id="L94">            double[] mean = new double[d];</span>
+<span class="fc bfc" id="L95" title="All 2 branches covered.">            for (int i = 0; i &lt; n; i++) {</span>
+<span class="fc" id="L96">                index[i] = i * (x.length - 1) / (n - 1);</span>
+<span class="fc" id="L97">                double[] row = x[index[i]];</span>
+<span class="pc bpc" id="L98" title="1 of 2 branches missed.">                sign[i] = signedAxis &lt; 0 ? 1 : Math.signum(row[signedAxis]);</span>
+<span class="fc bfc" id="L99" title="All 2 branches covered.">                for (int j = 0; j &lt; d; j++) {</span>
+<span class="fc" id="L100">                    u[i][j] = Math.log(Math.abs(row[j]));</span>
+<span class="fc" id="L101">                    mean[j] += u[i][j] / n;</span>
                 }
             }
-<span class="nc bnc" id="L104" title="All 2 branches missed.">            for (double[] row : u) {</span>
-<span class="nc bnc" id="L105" title="All 2 branches missed.">                for (int j = 0; j &lt; d; j++) {</span>
-<span class="nc" id="L106">                    row[j] -= mean[j];</span>
-<span class="nc" id="L107">                    scale[j] += row[j] * row[j] / n;</span>
+<span class="fc bfc" id="L104" title="All 2 branches covered.">            for (double[] row : u) {</span>
+<span class="fc bfc" id="L105" title="All 2 branches covered.">                for (int j = 0; j &lt; d; j++) {</span>
+<span class="fc" id="L106">                    row[j] -= mean[j];</span>
+<span class="fc" id="L107">                    scale[j] += row[j] * row[j] / n;</span>
                 }
             }
-<span class="nc bnc" id="L110" title="All 4 branches missed.">            for (int j = 0; j &lt; d; j++) scale[j] = scale[j] &lt;= 1e-20 ? 1 : Math.sqrt(scale[j]);</span>
-<span class="nc bnc" id="L111" title="All 4 branches missed.">            for (double[] row : u) for (int j = 0; j &lt; d; j++) row[j] /= scale[j];</span>
-<span class="nc" id="L112">        }</span>
+<span class="pc bpc" id="L110" title="1 of 4 branches missed.">            for (int j = 0; j &lt; d; j++) scale[j] = scale[j] &lt;= 1e-20 ? 1 : Math.sqrt(scale[j]);</span>
+<span class="fc bfc" id="L111" title="All 4 branches covered.">            for (double[] row : u) for (int j = 0; j &lt; d; j++) row[j] /= scale[j];</span>
+<span class="fc" id="L112">        }</span>
 
         List&lt;double[]&gt; starts(double[] z) {
-<span class="nc" id="L115">            int n = z.length, d = scale.length;</span>
-<span class="nc" id="L116">            double[] log = new double[n];</span>
-<span class="nc bnc" id="L117" title="All 2 branches missed.">            for (int i = 0; i &lt; n; i++) log[i] = Math.log(Math.max(1e-10, Math.abs(z[i])));</span>
+<span class="fc" id="L115">            int n = z.length, d = scale.length;</span>
+<span class="fc" id="L116">            double[] log = new double[n];</span>
+<span class="fc bfc" id="L117" title="All 2 branches covered.">            for (int i = 0; i &lt; n; i++) log[i] = Math.log(Math.max(1e-10, Math.abs(z[i])));</span>
             // The curvature of log|a exp(p·u)+b exp(q·u)| has its varying direction along p−q.
-<span class="nc" id="L119">            double[][] quadratic = new double[d + d * (d + 1) / 2][n];</span>
-<span class="nc bnc" id="L120" title="All 2 branches missed.">            for (int r = 0; r &lt; n; r++) {</span>
-<span class="nc" id="L121">                int col = d;</span>
-<span class="nc bnc" id="L122" title="All 2 branches missed.">                for (int i = 0; i &lt; d; i++) {</span>
-<span class="nc" id="L123">                    quadratic[i][r] = u[r][i];</span>
-<span class="nc bnc" id="L124" title="All 2 branches missed.">                    for (int j = i; j &lt; d; j++) quadratic[col++][r] = u[r][i] * u[r][j];</span>
+<span class="fc" id="L119">            double[][] quadratic = new double[d + d * (d + 1) / 2][n];</span>
+<span class="fc bfc" id="L120" title="All 2 branches covered.">            for (int r = 0; r &lt; n; r++) {</span>
+<span class="fc" id="L121">                int col = d;</span>
+<span class="fc bfc" id="L122" title="All 2 branches covered.">                for (int i = 0; i &lt; d; i++) {</span>
+<span class="fc" id="L123">                    quadratic[i][r] = u[r][i];</span>
+<span class="fc bfc" id="L124" title="All 2 branches covered.">                    for (int j = i; j &lt; d; j++) quadratic[col++][r] = u[r][i] * u[r][j];</span>
                 }
             }
-<span class="nc" id="L127">            double[] coefficients = CenteredLeastSquares.solve(quadratic, log.clone());</span>
-<span class="nc" id="L128">            double[][] curvature = new double[d][d];</span>
-<span class="nc" id="L129">            int col = d;</span>
-<span class="nc bnc" id="L130" title="All 4 branches missed.">            for (int i = 0; i &lt; d; i++) for (int j = i; j &lt; d; j++) {</span>
-<span class="nc bnc" id="L131" title="All 2 branches missed.">                curvature[i][j] = curvature[j][i] = coefficients[col++] * (i == j ? 1 : .5);</span>
+<span class="fc" id="L127">            double[] coefficients = CenteredLeastSquares.solve(quadratic, log.clone());</span>
+<span class="fc" id="L128">            double[][] curvature = new double[d][d];</span>
+<span class="fc" id="L129">            int col = d;</span>
+<span class="fc bfc" id="L130" title="All 4 branches covered.">            for (int i = 0; i &lt; d; i++) for (int j = i; j &lt; d; j++) {</span>
+<span class="fc bfc" id="L131" title="All 2 branches covered.">                curvature[i][j] = curvature[j][i] = coefficients[col++] * (i == j ? 1 : .5);</span>
             }
-<span class="nc" id="L133">            double[] dir = dominantDirection(curvature);</span>
-<span class="nc" id="L134">            double[] coordinate = new double[n];</span>
-<span class="nc bnc" id="L135" title="All 2 branches missed.">            for (int r = 0; r &lt; n; r++) coordinate[r] = dot(dir, u[r]);</span>
-<span class="nc" id="L136">            double[] ordered = coordinate.clone();</span>
-<span class="nc" id="L137">            Arrays.sort(ordered);</span>
-<span class="nc" id="L138">            var starts = new ArrayList&lt;double[]&gt;();</span>
-<span class="nc" id="L139">            addSplit(starts, log, coordinate, ordered[n / 2]);</span>
-<span class="nc" id="L140">            addSplit(starts, log, z, 0);</span>
-<span class="nc" id="L141">            var global = slopes(log, coordinate, Double.NEGATIVE_INFINITY, true);</span>
-<span class="nc bnc" id="L142" title="All 2 branches missed.">            if (global != null) {</span>
-<span class="nc" id="L143">                double[] start = new double[2 + 2 * d];</span>
-<span class="nc bnc" id="L144" title="All 2 branches missed.">                for (int j = 0; j &lt; d; j++) {</span>
-<span class="nc" id="L145">                    start[2 + j] = global[j] + .6 * dir[j];</span>
-<span class="nc" id="L146">                    start[2 + d + j] = global[j] - .6 * dir[j];</span>
+<span class="fc" id="L133">            double[] dir = dominantDirection(curvature);</span>
+<span class="fc" id="L134">            double[] coordinate = new double[n];</span>
+<span class="fc bfc" id="L135" title="All 2 branches covered.">            for (int r = 0; r &lt; n; r++) coordinate[r] = dot(dir, u[r]);</span>
+<span class="fc" id="L136">            double[] ordered = coordinate.clone();</span>
+<span class="fc" id="L137">            Arrays.sort(ordered);</span>
+<span class="fc" id="L138">            var starts = new ArrayList&lt;double[]&gt;();</span>
+<span class="fc" id="L139">            addSplit(starts, log, coordinate, ordered[n / 2]);</span>
+<span class="fc" id="L140">            addSplit(starts, log, z, 0);</span>
+<span class="fc" id="L141">            var global = slopes(log, coordinate, Double.NEGATIVE_INFINITY, true);</span>
+<span class="pc bpc" id="L142" title="1 of 2 branches missed.">            if (global != null) {</span>
+<span class="fc" id="L143">                double[] start = new double[2 + 2 * d];</span>
+<span class="fc bfc" id="L144" title="All 2 branches covered.">                for (int j = 0; j &lt; d; j++) {</span>
+<span class="fc" id="L145">                    start[2 + j] = global[j] + .6 * dir[j];</span>
+<span class="fc" id="L146">                    start[2 + d + j] = global[j] - .6 * dir[j];</span>
                 }
-<span class="nc" id="L148">                starts.add(start);</span>
+<span class="fc" id="L148">                starts.add(start);</span>
             }
-<span class="nc" id="L150">            return starts;</span>
+<span class="fc" id="L150">            return starts;</span>
         }
 
         private void addSplit(List&lt;double[]&gt; starts, double[] log, double[] coordinate, double threshold) {
-<span class="nc" id="L154">            double[] first = slopes(log, coordinate, threshold, true);</span>
-<span class="nc" id="L155">            double[] second = slopes(log, coordinate, threshold, false);</span>
-<span class="nc bnc" id="L156" title="All 4 branches missed.">            if (first == null || second == null) return;</span>
-<span class="nc" id="L157">            double[] start = new double[2 + 2 * first.length];</span>
-<span class="nc" id="L158">            System.arraycopy(first, 0, start, 2, first.length);</span>
-<span class="nc" id="L159">            System.arraycopy(second, 0, start, 2 + first.length, first.length);</span>
-<span class="nc" id="L160">            starts.add(start);</span>
-<span class="nc" id="L161">        }</span>
+<span class="fc" id="L154">            double[] first = slopes(log, coordinate, threshold, true);</span>
+<span class="fc" id="L155">            double[] second = slopes(log, coordinate, threshold, false);</span>
+<span class="fc bfc" id="L156" title="All 4 branches covered.">            if (first == null || second == null) return;</span>
+<span class="fc" id="L157">            double[] start = new double[2 + 2 * first.length];</span>
+<span class="fc" id="L158">            System.arraycopy(first, 0, start, 2, first.length);</span>
+<span class="fc" id="L159">            System.arraycopy(second, 0, start, 2 + first.length, first.length);</span>
+<span class="fc" id="L160">            starts.add(start);</span>
+<span class="fc" id="L161">        }</span>
 
         private double[] slopes(double[] log, double[] coordinate, double threshold, boolean above) {
-<span class="nc" id="L164">            int n = 0, d = scale.length;</span>
-<span class="nc bnc" id="L165" title="All 6 branches missed.">            for (double v : coordinate) if ((v &gt; threshold) == above) n++;</span>
-<span class="nc bnc" id="L166" title="All 2 branches missed.">            if (n &lt;= d + 1) return null;</span>
-<span class="nc" id="L167">            var columns = new double[d][n];</span>
-<span class="nc" id="L168">            var response = new double[n];</span>
-<span class="nc" id="L169">            int r = 0;</span>
-<span class="nc bnc" id="L170" title="All 6 branches missed.">            for (int i = 0; i &lt; coordinate.length; i++) if ((coordinate[i] &gt; threshold) == above) {</span>
-<span class="nc bnc" id="L171" title="All 2 branches missed.">                for (int j = 0; j &lt; d; j++) columns[j][r] = u[i][j];</span>
-<span class="nc" id="L172">                response[r++] = log[i];</span>
+<span class="fc" id="L164">            int n = 0, d = scale.length;</span>
+<span class="fc bfc" id="L165" title="All 6 branches covered.">            for (double v : coordinate) if ((v &gt; threshold) == above) n++;</span>
+<span class="fc bfc" id="L166" title="All 2 branches covered.">            if (n &lt;= d + 1) return null;</span>
+<span class="fc" id="L167">            var columns = new double[d][n];</span>
+<span class="fc" id="L168">            var response = new double[n];</span>
+<span class="fc" id="L169">            int r = 0;</span>
+<span class="fc bfc" id="L170" title="All 6 branches covered.">            for (int i = 0; i &lt; coordinate.length; i++) if ((coordinate[i] &gt; threshold) == above) {</span>
+<span class="fc bfc" id="L171" title="All 2 branches covered.">                for (int j = 0; j &lt; d; j++) columns[j][r] = u[i][j];</span>
+<span class="fc" id="L172">                response[r++] = log[i];</span>
             }
-<span class="nc" id="L174">            return CenteredLeastSquares.solve(columns, response);</span>
+<span class="fc" id="L174">            return CenteredLeastSquares.solve(columns, response);</span>
         }
 
         int[][] optimize(double[] initial, double[] z, double[] weights, int parity) {
-<span class="nc" id="L178">            int d = scale.length;</span>
-<span class="nc" id="L179">            double[] theta = initial.clone();</span>
-<span class="nc" id="L180">            double[][] jac = new double[theta.length][z.length];</span>
-<span class="nc" id="L181">            double[] residual = new double[z.length];</span>
-<span class="nc" id="L182">            loss(theta, z, weights, parity, jac, residual);</span>
-<span class="nc" id="L183">            double[] rhs = new double[z.length];</span>
-<span class="nc bnc" id="L184" title="All 2 branches missed.">            for (int i = 0; i &lt; z.length; i++) rhs[i] = z[i] * weights[i];</span>
-<span class="nc" id="L185">            double[] amplitudes = CenteredLeastSquares.solve(new double[][]{jac[0].clone(), jac[1].clone()}, rhs, false);</span>
-<span class="nc" id="L186">            theta[0] = amplitudes[0];</span>
-<span class="nc" id="L187">            theta[1] = amplitudes[1];</span>
-<span class="nc" id="L188">            double base = loss(theta, z, weights, parity, jac, residual);</span>
-<span class="nc" id="L189">            double damping = .001;</span>
-<span class="nc bnc" id="L190" title="All 4 branches missed.">            for (int iteration = 0; iteration &lt; MAX_ITERATIONS &amp;&amp; Double.isFinite(base); iteration++) {</span>
-<span class="nc" id="L191">                double[] delta = dampedStep(jac, residual, damping);</span>
-<span class="nc bnc" id="L192" title="All 2 branches missed.">                if (delta == null) break;</span>
-<span class="nc" id="L193">                double[] trial = theta.clone();</span>
-<span class="nc bnc" id="L194" title="All 2 branches missed.">                for (int j = 0; j &lt; theta.length; j++) trial[j] += delta[j];</span>
-<span class="nc" id="L195">                double next = loss(trial, z, weights, parity, null, null);</span>
-<span class="nc bnc" id="L196" title="All 2 branches missed.">                if (next &lt; base) {</span>
-<span class="nc" id="L197">                    theta = trial;</span>
-<span class="nc bnc" id="L198" title="All 2 branches missed.">                    if (base - next &lt;= 1e-11 * base) break;</span>
-<span class="nc" id="L199">                    base = loss(theta, z, weights, parity, jac, residual);</span>
-<span class="nc" id="L200">                    damping = Math.max(1e-12, damping * .3);</span>
+<span class="fc" id="L178">            int d = scale.length;</span>
+<span class="fc" id="L179">            double[] theta = initial.clone();</span>
+<span class="fc" id="L180">            double[][] jac = new double[theta.length][z.length];</span>
+<span class="fc" id="L181">            double[] residual = new double[z.length];</span>
+<span class="fc" id="L182">            loss(theta, z, weights, parity, jac, residual);</span>
+<span class="fc" id="L183">            double[] rhs = new double[z.length];</span>
+<span class="fc bfc" id="L184" title="All 2 branches covered.">            for (int i = 0; i &lt; z.length; i++) rhs[i] = z[i] * weights[i];</span>
+<span class="fc" id="L185">            double[] amplitudes = CenteredLeastSquares.solve(new double[][]{jac[0].clone(), jac[1].clone()}, rhs, false);</span>
+<span class="fc" id="L186">            theta[0] = amplitudes[0];</span>
+<span class="fc" id="L187">            theta[1] = amplitudes[1];</span>
+<span class="fc" id="L188">            double base = loss(theta, z, weights, parity, jac, residual);</span>
+<span class="fc" id="L189">            double damping = .001;</span>
+<span class="pc bpc" id="L190" title="1 of 4 branches missed.">            for (int iteration = 0; iteration &lt; MAX_ITERATIONS &amp;&amp; Double.isFinite(base); iteration++) {</span>
+<span class="fc" id="L191">                double[] delta = dampedStep(jac, residual, damping);</span>
+<span class="pc bpc" id="L192" title="1 of 2 branches missed.">                if (delta == null) break;</span>
+<span class="fc" id="L193">                double[] trial = theta.clone();</span>
+<span class="fc bfc" id="L194" title="All 2 branches covered.">                for (int j = 0; j &lt; theta.length; j++) trial[j] += delta[j];</span>
+<span class="fc" id="L195">                double next = loss(trial, z, weights, parity, null, null);</span>
+<span class="fc bfc" id="L196" title="All 2 branches covered.">                if (next &lt; base) {</span>
+<span class="fc" id="L197">                    theta = trial;</span>
+<span class="fc bfc" id="L198" title="All 2 branches covered.">                    if (base - next &lt;= 1e-11 * base) break;</span>
+<span class="fc" id="L199">                    base = loss(theta, z, weights, parity, jac, residual);</span>
+<span class="fc" id="L200">                    damping = Math.max(1e-12, damping * .3);</span>
                 } else {
-<span class="nc" id="L202">                    damping *= 8;</span>
-<span class="nc bnc" id="L203" title="All 2 branches missed.">                    if (damping &gt; 1e12) break;</span>
+<span class="fc" id="L202">                    damping *= 8;</span>
+<span class="pc bpc" id="L203" title="1 of 2 branches missed.">                    if (damping &gt; 1e12) break;</span>
                 }
             }
-<span class="nc" id="L206">            int[][] powers = new int[2][d];</span>
-<span class="nc bnc" id="L207" title="All 4 branches missed.">            for (int k = 0; k &lt; 2; k++) for (int j = 0; j &lt; d; j++) {</span>
-<span class="nc" id="L208">                double p = theta[2 + d * k + j] / scale[j], rounded = Math.rint(p);</span>
-<span class="nc bnc" id="L209" title="All 4 branches missed.">                if (!(Math.abs(p - rounded) &lt;= .2 &amp;&amp; Math.abs(rounded) &lt;= MAX_POWER)) return null;</span>
-<span class="nc" id="L210">                powers[k][j] = (int) rounded;</span>
+<span class="fc" id="L206">            int[][] powers = new int[2][d];</span>
+<span class="fc bfc" id="L207" title="All 4 branches covered.">            for (int k = 0; k &lt; 2; k++) for (int j = 0; j &lt; d; j++) {</span>
+<span class="fc" id="L208">                double p = theta[2 + d * k + j] / scale[j], rounded = Math.rint(p);</span>
+<span class="pc bpc" id="L209" title="1 of 4 branches missed.">                if (!(Math.abs(p - rounded) &lt;= .2 &amp;&amp; Math.abs(rounded) &lt;= MAX_POWER)) return null;</span>
+<span class="fc" id="L210">                powers[k][j] = (int) rounded;</span>
             }
-<span class="nc bnc" id="L212" title="All 2 branches missed.">            return Arrays.equals(powers[0], powers[1]) ? null : powers;</span>
+<span class="fc bfc" id="L212" title="All 2 branches covered.">            return Arrays.equals(powers[0], powers[1]) ? null : powers;</span>
         }
 
         private double loss(double[] theta, double[] z, double[] weights, int parity, double[][] jac, double[] resid) {
-<span class="nc" id="L216">            int d = scale.length;</span>
-<span class="nc" id="L217">            double sse = 0;</span>
-<span class="nc bnc" id="L218" title="All 2 branches missed.">            for (int i = 0; i &lt; z.length; i++) {</span>
-<span class="nc" id="L219">                double first = 0, second = 0;</span>
-<span class="nc bnc" id="L220" title="All 2 branches missed.">                for (int j = 0; j &lt; d; j++) {</span>
-<span class="nc" id="L221">                    first += theta[2 + j] * u[i][j];</span>
-<span class="nc" id="L222">                    second += theta[2 + d + j] * u[i][j];</span>
+<span class="fc" id="L216">            int d = scale.length;</span>
+<span class="fc" id="L217">            double sse = 0;</span>
+<span class="fc bfc" id="L218" title="All 2 branches covered.">            for (int i = 0; i &lt; z.length; i++) {</span>
+<span class="fc" id="L219">                double first = 0, second = 0;</span>
+<span class="fc bfc" id="L220" title="All 2 branches covered.">                for (int j = 0; j &lt; d; j++) {</span>
+<span class="fc" id="L221">                    first += theta[2 + j] * u[i][j];</span>
+<span class="fc" id="L222">                    second += theta[2 + d + j] * u[i][j];</span>
                 }
                 // Reject divergent trial steps instead of clipping their derivatives.
-<span class="nc bnc" id="L225" title="All 4 branches missed.">                if (!(Math.abs(first) &lt; 45 &amp;&amp; Math.abs(second) &lt; 45)) return Double.POSITIVE_INFINITY;</span>
-<span class="nc bnc" id="L226" title="All 2 branches missed.">                double a = Math.exp(first) * weights[i] * (parity == 2 ? sign[i] : 1);</span>
-<span class="nc bnc" id="L227" title="All 2 branches missed.">                double b = Math.exp(second) * weights[i] * (parity != 0 ? sign[i] : 1);</span>
-<span class="nc" id="L228">                double error = weights[i] * z[i] - (theta[0] * a + theta[1] * b);</span>
-<span class="nc" id="L229">                sse += error * error;</span>
-<span class="nc bnc" id="L230" title="All 2 branches missed.">                if (jac != null) {</span>
-<span class="nc" id="L231">                    resid[i] = error;</span>
-<span class="nc" id="L232">                    jac[0][i] = a;</span>
-<span class="nc" id="L233">                    jac[1][i] = b;</span>
-<span class="nc bnc" id="L234" title="All 2 branches missed.">                    for (int j = 0; j &lt; d; j++) {</span>
-<span class="nc" id="L235">                        jac[2 + j][i] = a * theta[0] * u[i][j];</span>
-<span class="nc" id="L236">                        jac[2 + d + j][i] = b * theta[1] * u[i][j];</span>
+<span class="pc bpc" id="L225" title="1 of 4 branches missed.">                if (!(Math.abs(first) &lt; 45 &amp;&amp; Math.abs(second) &lt; 45)) return Double.POSITIVE_INFINITY;</span>
+<span class="pc bpc" id="L226" title="1 of 2 branches missed.">                double a = Math.exp(first) * weights[i] * (parity == 2 ? sign[i] : 1);</span>
+<span class="pc bpc" id="L227" title="1 of 2 branches missed.">                double b = Math.exp(second) * weights[i] * (parity != 0 ? sign[i] : 1);</span>
+<span class="fc" id="L228">                double error = weights[i] * z[i] - (theta[0] * a + theta[1] * b);</span>
+<span class="fc" id="L229">                sse += error * error;</span>
+<span class="fc bfc" id="L230" title="All 2 branches covered.">                if (jac != null) {</span>
+<span class="fc" id="L231">                    resid[i] = error;</span>
+<span class="fc" id="L232">                    jac[0][i] = a;</span>
+<span class="fc" id="L233">                    jac[1][i] = b;</span>
+<span class="fc bfc" id="L234" title="All 2 branches covered.">                    for (int j = 0; j &lt; d; j++) {</span>
+<span class="fc" id="L235">                        jac[2 + j][i] = a * theta[0] * u[i][j];</span>
+<span class="fc" id="L236">                        jac[2 + d + j][i] = b * theta[1] * u[i][j];</span>
                     }
                 }
             }
-<span class="nc" id="L240">            return sse;</span>
+<span class="fc" id="L240">            return sse;</span>
         }
     }
 
     private static double[] dominantDirection(double[][] symmetric) {
-<span class="nc" id="L245">        int d = symmetric.length, start = 0;</span>
-<span class="nc bnc" id="L246" title="All 4 branches missed.">        for (int j = 1; j &lt; d; j++) if (dot(symmetric[j], symmetric[j]) &gt; dot(symmetric[start], symmetric[start])) start = j;</span>
-<span class="nc" id="L247">        double[] v = new double[d];</span>
-<span class="nc" id="L248">        v[start] = 1;</span>
-<span class="nc bnc" id="L249" title="All 2 branches missed.">        for (int k = 0; k &lt; 24; k++) {</span>
-<span class="nc" id="L250">            double[] next = new double[d];</span>
-<span class="nc bnc" id="L251" title="All 2 branches missed.">            for (int j = 0; j &lt; d; j++) next[j] = dot(symmetric[j], v);</span>
-<span class="nc" id="L252">            double norm = Math.sqrt(dot(next, next));</span>
-<span class="nc bnc" id="L253" title="All 2 branches missed.">            if (!(norm &gt; 0)) break;</span>
-<span class="nc bnc" id="L254" title="All 2 branches missed.">            for (int j = 0; j &lt; d; j++) v[j] = next[j] / norm;</span>
+<span class="fc" id="L245">        int d = symmetric.length, start = 0;</span>
+<span class="fc bfc" id="L246" title="All 4 branches covered.">        for (int j = 1; j &lt; d; j++) if (dot(symmetric[j], symmetric[j]) &gt; dot(symmetric[start], symmetric[start])) start = j;</span>
+<span class="fc" id="L247">        double[] v = new double[d];</span>
+<span class="fc" id="L248">        v[start] = 1;</span>
+<span class="fc bfc" id="L249" title="All 2 branches covered.">        for (int k = 0; k &lt; 24; k++) {</span>
+<span class="fc" id="L250">            double[] next = new double[d];</span>
+<span class="fc bfc" id="L251" title="All 2 branches covered.">            for (int j = 0; j &lt; d; j++) next[j] = dot(symmetric[j], v);</span>
+<span class="fc" id="L252">            double norm = Math.sqrt(dot(next, next));</span>
+<span class="pc bpc" id="L253" title="1 of 2 branches missed.">            if (!(norm &gt; 0)) break;</span>
+<span class="fc bfc" id="L254" title="All 2 branches covered.">            for (int j = 0; j &lt; d; j++) v[j] = next[j] / norm;</span>
         }
-<span class="nc" id="L256">        return v;</span>
+<span class="fc" id="L256">        return v;</span>
     }
 
     /** Small damped Gauss–Newton step, solved on the column-normalized positive-definite system. */
     private static double[] dampedStep(double[][] jac, double[] residual, double damping) {
-<span class="nc" id="L261">        int n = jac.length;</span>
-<span class="nc" id="L262">        double[][] lower = new double[n][n];</span>
-<span class="nc" id="L263">        double[] scale = new double[n], rhs = new double[n];</span>
-<span class="nc bnc" id="L264" title="All 2 branches missed.">        for (int i = 0; i &lt; n; i++) {</span>
-<span class="nc" id="L265">            scale[i] = Math.sqrt(dot(jac[i], jac[i]));</span>
-<span class="nc bnc" id="L266" title="All 2 branches missed.">            if (scale[i] == 0) scale[i] = 1;</span>
-<span class="nc" id="L267">            rhs[i] = dot(jac[i], residual) / scale[i];</span>
-<span class="nc bnc" id="L268" title="All 2 branches missed.">            for (int j = 0; j &lt;= i; j++) {</span>
-<span class="nc bnc" id="L269" title="All 2 branches missed.">                double value = dot(jac[i], jac[j]) / scale[i] / scale[j] + (i == j ? damping : 0);</span>
-<span class="nc bnc" id="L270" title="All 2 branches missed.">                for (int k = 0; k &lt; j; k++) value -= lower[i][k] * lower[j][k];</span>
-<span class="nc bnc" id="L271" title="All 2 branches missed.">                if (i == j) {</span>
-<span class="nc bnc" id="L272" title="All 2 branches missed.">                    if (!(value &gt; 0)) return null;</span>
-<span class="nc" id="L273">                    lower[i][j] = Math.sqrt(value);</span>
-<span class="nc" id="L274">                } else lower[i][j] = value / lower[j][j];</span>
+<span class="fc" id="L261">        int n = jac.length;</span>
+<span class="fc" id="L262">        double[][] lower = new double[n][n];</span>
+<span class="fc" id="L263">        double[] scale = new double[n], rhs = new double[n];</span>
+<span class="fc bfc" id="L264" title="All 2 branches covered.">        for (int i = 0; i &lt; n; i++) {</span>
+<span class="fc" id="L265">            scale[i] = Math.sqrt(dot(jac[i], jac[i]));</span>
+<span class="pc bpc" id="L266" title="1 of 2 branches missed.">            if (scale[i] == 0) scale[i] = 1;</span>
+<span class="fc" id="L267">            rhs[i] = dot(jac[i], residual) / scale[i];</span>
+<span class="fc bfc" id="L268" title="All 2 branches covered.">            for (int j = 0; j &lt;= i; j++) {</span>
+<span class="fc bfc" id="L269" title="All 2 branches covered.">                double value = dot(jac[i], jac[j]) / scale[i] / scale[j] + (i == j ? damping : 0);</span>
+<span class="fc bfc" id="L270" title="All 2 branches covered.">                for (int k = 0; k &lt; j; k++) value -= lower[i][k] * lower[j][k];</span>
+<span class="fc bfc" id="L271" title="All 2 branches covered.">                if (i == j) {</span>
+<span class="pc bpc" id="L272" title="1 of 2 branches missed.">                    if (!(value &gt; 0)) return null;</span>
+<span class="fc" id="L273">                    lower[i][j] = Math.sqrt(value);</span>
+<span class="fc" id="L274">                } else lower[i][j] = value / lower[j][j];</span>
             }
-<span class="nc bnc" id="L276" title="All 2 branches missed.">            for (int j = 0; j &lt; i; j++) rhs[i] -= lower[i][j] * rhs[j];</span>
-<span class="nc" id="L277">            rhs[i] /= lower[i][i];</span>
+<span class="fc bfc" id="L276" title="All 2 branches covered.">            for (int j = 0; j &lt; i; j++) rhs[i] -= lower[i][j] * rhs[j];</span>
+<span class="fc" id="L277">            rhs[i] /= lower[i][i];</span>
         }
-<span class="nc bnc" id="L279" title="All 2 branches missed.">        for (int i = n - 1; i &gt;= 0; i--) {</span>
-<span class="nc bnc" id="L280" title="All 2 branches missed.">            for (int j = i + 1; j &lt; n; j++) rhs[i] -= lower[j][i] * rhs[j];</span>
-<span class="nc" id="L281">            rhs[i] /= lower[i][i];</span>
+<span class="fc bfc" id="L279" title="All 2 branches covered.">        for (int i = n - 1; i &gt;= 0; i--) {</span>
+<span class="fc bfc" id="L280" title="All 2 branches covered.">            for (int j = i + 1; j &lt; n; j++) rhs[i] -= lower[j][i] * rhs[j];</span>
+<span class="fc" id="L281">            rhs[i] /= lower[i][i];</span>
         }
-<span class="nc bnc" id="L283" title="All 2 branches missed.">        for (int i = 0; i &lt; n; i++) rhs[i] /= scale[i];</span>
-<span class="nc" id="L284">        return rhs;</span>
+<span class="fc bfc" id="L283" title="All 2 branches covered.">        for (int i = 0; i &lt; n; i++) rhs[i] /= scale[i];</span>
+<span class="fc" id="L284">        return rhs;</span>
     }
 
     private static double dot(double[] a, double[] b) {
-<span class="nc" id="L288">        double sum = 0;</span>
-<span class="nc bnc" id="L289" title="All 2 branches missed.">        for (int i = 0; i &lt; a.length; i++) sum += a[i] * b[i];</span>
-<span class="nc" id="L290">        return sum;</span>
+<span class="fc" id="L288">        double sum = 0;</span>
+<span class="fc bfc" id="L289" title="All 2 branches covered.">        for (int i = 0; i &lt; a.length; i++) sum += a[i] * b[i];</span>
+<span class="fc" id="L290">        return sum;</span>
     }
 
     private static EquationModel refit(double[][] x, double[] y, boolean inverse, int[][] powers) {
-<span class="nc" id="L294">        double unit = medianAbs(y);</span>
-<span class="nc bnc" id="L295" title="All 2 branches missed.">        if (unit == 0) return null;</span>
-<span class="nc" id="L296">        double[][] design = new double[2][x.length];</span>
-<span class="nc" id="L297">        double[] response = new double[x.length];</span>
-<span class="nc bnc" id="L298" title="All 2 branches missed.">        for (int i = 0; i &lt; x.length; i++) {</span>
-<span class="nc" id="L299">            double scaled = y[i] / unit;</span>
-<span class="nc bnc" id="L300" title="All 2 branches missed.">            if (!Double.isFinite(scaled)) return null;</span>
-<span class="nc" id="L301">            double weight = 1 / Math.max(.1, Math.abs(scaled));</span>
-<span class="nc" id="L302">            response[i] = scaled * weight;</span>
-<span class="nc bnc" id="L303" title="All 2 branches missed.">            for (int j = 0; j &lt; 2; j++) {</span>
-<span class="nc" id="L304">                design[j][i] = monomial(x[i], powers[j]) * weight;</span>
-<span class="nc bnc" id="L305" title="All 2 branches missed.">                if (!Double.isFinite(design[j][i])) return null;</span>
+<span class="fc" id="L294">        double unit = medianAbs(y);</span>
+<span class="pc bpc" id="L295" title="1 of 2 branches missed.">        if (unit == 0) return null;</span>
+<span class="fc" id="L296">        double[][] design = new double[2][x.length];</span>
+<span class="fc" id="L297">        double[] response = new double[x.length];</span>
+<span class="fc bfc" id="L298" title="All 2 branches covered.">        for (int i = 0; i &lt; x.length; i++) {</span>
+<span class="fc" id="L299">            double scaled = y[i] / unit;</span>
+<span class="pc bpc" id="L300" title="1 of 2 branches missed.">            if (!Double.isFinite(scaled)) return null;</span>
+<span class="fc" id="L301">            double weight = 1 / Math.max(.1, Math.abs(scaled));</span>
+<span class="fc" id="L302">            response[i] = scaled * weight;</span>
+<span class="fc bfc" id="L303" title="All 2 branches covered.">            for (int j = 0; j &lt; 2; j++) {</span>
+<span class="fc" id="L304">                design[j][i] = monomial(x[i], powers[j]) * weight;</span>
+<span class="pc bpc" id="L305" title="1 of 2 branches missed.">                if (!Double.isFinite(design[j][i])) return null;</span>
             }
         }
-<span class="nc" id="L308">        var co = CenteredLeastSquares.solve(design, response, false);</span>
-<span class="nc bnc" id="L309" title="All 2 branches missed.">        for (int i = 0; i &lt; 2; i++) {</span>
-<span class="nc" id="L310">            co[i] *= unit;</span>
-<span class="nc bnc" id="L311" title="All 4 branches missed.">            if (!Double.isFinite(co[i]) || co[i] == 0) return null;</span>
+<span class="fc" id="L308">        var co = CenteredLeastSquares.solve(design, response, false);</span>
+<span class="fc bfc" id="L309" title="All 2 branches covered.">        for (int i = 0; i &lt; 2; i++) {</span>
+<span class="fc" id="L310">            co[i] *= unit;</span>
+<span class="pc bpc" id="L311" title="2 of 4 branches missed.">            if (!Double.isFinite(co[i]) || co[i] == 0) return null;</span>
         }
-<span class="nc" id="L313">        var raw = model(inverse, powers, co, 2);</span>
-<span class="nc" id="L314">        return SimpleConstantSearch.withVariant(raw, () -&gt; {</span>
+<span class="fc" id="L313">        var raw = model(inverse, powers, co, 2);</span>
+<span class="fc" id="L314">        return SimpleConstantSearch.withVariant(raw, () -&gt; {</span>
 <span class="nc" id="L315">            double[] bound = {SimpleConstantSearch.unit(co[0]), SimpleConstantSearch.unit(co[1])};</span>
 <span class="nc bnc" id="L316" title="All 2 branches missed.">            if (Arrays.equals(co, bound)) return null;</span>
 <span class="nc bnc" id="L317" title="All 4 branches missed.">            int free = (Math.abs(bound[0]) == 1 ? 0 : 1) + (Math.abs(bound[1]) == 1 ? 0 : 1);</span>
@@ -320,44 +320,44 @@ final class TwoPowerProductSearch {
     }
 
     private static EquationModel model(boolean inverse, int[][] powers, double[] co, int parameters) {
-<span class="nc" id="L323">        var expression = new StringBuilder();</span>
-<span class="nc" id="L324">        int complexity = 3;</span>
-<span class="nc bnc" id="L325" title="All 2 branches missed.">        for (int i = 0; i &lt; 2; i++) {</span>
-<span class="nc bnc" id="L326" title="All 2 branches missed.">            if (i &gt; 0) expression.append('+');</span>
-<span class="nc" id="L327">            expression.append('(').append(co[i]).append(')');</span>
-<span class="nc bnc" id="L328" title="All 4 branches missed.">            for (int j = 0; j &lt; powers[i].length; j++) if (powers[i][j] != 0) {</span>
-<span class="nc" id="L329">                expression.append(&quot;*x&quot;).append(j);</span>
-<span class="nc" id="L330">                complexity += 2;</span>
-<span class="nc bnc" id="L331" title="All 2 branches missed.">                if (powers[i][j] != 1) {</span>
-<span class="nc" id="L332">                    expression.append(&quot;**(&quot;).append(powers[i][j]).append(')');</span>
-<span class="nc" id="L333">                    complexity += 2;</span>
+<span class="fc" id="L323">        var expression = new StringBuilder();</span>
+<span class="fc" id="L324">        int complexity = 3;</span>
+<span class="fc bfc" id="L325" title="All 2 branches covered.">        for (int i = 0; i &lt; 2; i++) {</span>
+<span class="fc bfc" id="L326" title="All 2 branches covered.">            if (i &gt; 0) expression.append('+');</span>
+<span class="fc" id="L327">            expression.append('(').append(co[i]).append(')');</span>
+<span class="fc bfc" id="L328" title="All 4 branches covered.">            for (int j = 0; j &lt; powers[i].length; j++) if (powers[i][j] != 0) {</span>
+<span class="fc" id="L329">                expression.append(&quot;*x&quot;).append(j);</span>
+<span class="fc" id="L330">                complexity += 2;</span>
+<span class="pc bpc" id="L331" title="1 of 2 branches missed.">                if (powers[i][j] != 1) {</span>
+<span class="fc" id="L332">                    expression.append(&quot;**(&quot;).append(powers[i][j]).append(')');</span>
+<span class="fc" id="L333">                    complexity += 2;</span>
                 }
             }
         }
-<span class="nc bnc" id="L337" title="All 2 branches missed.">        return new EquationModel(&quot;two_power_products&quot;, inverse ? &quot;1/(&quot; + expression + &quot;)&quot; : expression.toString(),</span>
-<span class="nc bnc" id="L338" title="All 2 branches missed.">                inverse ? complexity + 2 : complexity, parameters, row -&gt; {</span>
-<span class="nc" id="L339">                    double sum = co[0] * monomial(row, powers[0]) + co[1] * monomial(row, powers[1]);</span>
-<span class="nc bnc" id="L340" title="All 6 branches missed.">                    if (!Double.isFinite(sum) || inverse &amp;&amp; sum == 0) return Double.NaN;</span>
-<span class="nc bnc" id="L341" title="All 2 branches missed.">                    return inverse ? 1 / sum : sum;</span>
+<span class="fc bfc" id="L337" title="All 2 branches covered.">        return new EquationModel(&quot;two_power_products&quot;, inverse ? &quot;1/(&quot; + expression + &quot;)&quot; : expression.toString(),</span>
+<span class="fc bfc" id="L338" title="All 2 branches covered.">                inverse ? complexity + 2 : complexity, parameters, row -&gt; {</span>
+<span class="fc" id="L339">                    double sum = co[0] * monomial(row, powers[0]) + co[1] * monomial(row, powers[1]);</span>
+<span class="pc bpc" id="L340" title="2 of 6 branches missed.">                    if (!Double.isFinite(sum) || inverse &amp;&amp; sum == 0) return Double.NaN;</span>
+<span class="fc bfc" id="L341" title="All 2 branches covered.">                    return inverse ? 1 / sum : sum;</span>
                 });
     }
 
     private static double monomial(double[] row, int[] powers) {
-<span class="nc" id="L346">        double log = 0;</span>
-<span class="nc" id="L347">        boolean negative = false, zero = false;</span>
-<span class="nc bnc" id="L348" title="All 2 branches missed.">        for (int i = 0; i &lt; powers.length; i++) {</span>
-<span class="nc" id="L349">            int power = powers[i];</span>
-<span class="nc bnc" id="L350" title="All 2 branches missed.">            if (power == 0) continue;</span>
-<span class="nc" id="L351">            double v = row[i];</span>
-<span class="nc bnc" id="L352" title="All 4 branches missed.">            if (v == 0 &amp;&amp; power &lt; 0) return Double.NaN;</span>
-<span class="nc bnc" id="L353" title="All 2 branches missed.">            if (v == 0) zero = true;</span>
-<span class="nc" id="L354">            else log += power * Math.log(Math.abs(v));</span>
-<span class="nc bnc" id="L355" title="All 6 branches missed.">            if (v &lt; 0 &amp;&amp; (power &amp; 1) != 0) negative = !negative;</span>
+<span class="fc" id="L346">        double log = 0;</span>
+<span class="fc" id="L347">        boolean negative = false, zero = false;</span>
+<span class="fc bfc" id="L348" title="All 2 branches covered.">        for (int i = 0; i &lt; powers.length; i++) {</span>
+<span class="fc" id="L349">            int power = powers[i];</span>
+<span class="fc bfc" id="L350" title="All 2 branches covered.">            if (power == 0) continue;</span>
+<span class="fc" id="L351">            double v = row[i];</span>
+<span class="pc bpc" id="L352" title="3 of 4 branches missed.">            if (v == 0 &amp;&amp; power &lt; 0) return Double.NaN;</span>
+<span class="pc bpc" id="L353" title="1 of 2 branches missed.">            if (v == 0) zero = true;</span>
+<span class="fc" id="L354">            else log += power * Math.log(Math.abs(v));</span>
+<span class="pc bpc" id="L355" title="5 of 6 branches missed.">            if (v &lt; 0 &amp;&amp; (power &amp; 1) != 0) negative = !negative;</span>
         }
-<span class="nc bnc" id="L357" title="All 2 branches missed.">        if (zero) return 0;</span>
-<span class="nc" id="L358">        double magnitude = Math.exp(log);</span>
-<span class="nc bnc" id="L359" title="All 2 branches missed.">        if (magnitude == 0) return Double.NaN;</span>
-<span class="nc bnc" id="L360" title="All 2 branches missed.">        return negative ? -magnitude : magnitude;</span>
+<span class="pc bpc" id="L357" title="1 of 2 branches missed.">        if (zero) return 0;</span>
+<span class="fc" id="L358">        double magnitude = Math.exp(log);</span>
+<span class="pc bpc" id="L359" title="1 of 2 branches missed.">        if (magnitude == 0) return Double.NaN;</span>
+<span class="pc bpc" id="L360" title="1 of 2 branches missed.">        return negative ? -magnitude : magnitude;</span>
     }
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

@@ -56,7 +56,7 @@ final class DynamicHarmonicSearch {
 <span class="fc" id="L56">        }</span>
 
         boolean resolved(Axis axis, Parameters p) {
-<span class="pc bpc" id="L59" title="1 of 4 branches missed.">            return p.omega &gt;= axis.minOmega() &amp;&amp; p.omega + Math.abs(p.drift) &lt;= axis.maxOmega()</span>
+<span class="fc bfc" id="L59" title="All 4 branches covered.">            return p.omega &gt;= axis.minOmega() &amp;&amp; p.omega + Math.abs(p.drift) &lt;= axis.maxOmega()</span>
 <span class="pc bpc" id="L60" title="2 of 6 branches missed.">                    &amp;&amp; p.omega &gt; Math.abs(p.drift) &amp;&amp; p.decay &gt;= 0 &amp;&amp; p.decay &lt;= 5;</span>
         }
 

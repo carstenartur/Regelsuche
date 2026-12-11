@@ -71,7 +71,7 @@ final class ComposedCoordinateSearch {
 <span class="fc bfc" id="L71" title="All 2 branches covered.">        var local = rows.complete() ? this : restrictDirections(rows);</span>
 <span class="fc" id="L72">        double[] observed = rows.select(response);</span>
 <span class="fc" id="L73">        double[] multipliers = rows.select(values);</span>
-<span class="pc bpc" id="L74" title="1 of 4 branches missed.">        for (var link : mode == Mode.EXPANDED ? EXPANDED_LINKS : ORIGINAL_LINKS) {</span>
+<span class="fc bfc" id="L74" title="All 4 branches covered.">        for (var link : mode == Mode.EXPANDED ? EXPANDED_LINKS : ORIGINAL_LINKS) {</span>
 <span class="fc" id="L75">            var target = link.transform(observed, multipliers);</span>
 <span class="pc bpc" id="L76" title="1 of 4 branches missed.">            if (target != null &amp;&amp; CoordinateDictionary.unitDirection(target.values())) {</span>
 <span class="fc" id="L77">                local.screen(factor, link, target.values());</span>
@@ -108,12 +108,12 @@ final class ComposedCoordinateSearch {
             // Dictionary order bounds the work independently of marginal correlations. The greedy
             // path is fitted separately and cannot lose a shortlist slot to these alternatives.
 <span class="fc" id="L110">            int limit = Math.min(columns.size(), JOINT_ANCHORS);</span>
-<span class="pc bpc" id="L111" title="3 of 4 branches missed.">            if (mode == Mode.EXPANDED &amp;&amp; factor == CoordinateDictionary.UNIT_FACTOR) limit = columns.size();</span>
+<span class="fc bfc" id="L111" title="All 4 branches covered.">            if (mode == Mode.EXPANDED &amp;&amp; factor == CoordinateDictionary.UNIT_FACTOR) limit = columns.size();</span>
 <span class="fc bfc" id="L112" title="All 2 branches covered.">            for (int anchor = 0; anchor &lt; limit; anchor++) {</span>
 <span class="fc" id="L113">                bestPartner(factor, link, strength, anchor, anchor + 1);</span>
             }
-<span class="pc bpc" id="L115" title="3 of 4 branches missed.">            if (mode == Mode.EXPANDED &amp;&amp; limit &lt; columns.size()) {</span>
-<span class="nc" id="L116">                screenLatePairs(factor, link, strength, limit);</span>
+<span class="fc bfc" id="L115" title="All 4 branches covered.">            if (mode == Mode.EXPANDED &amp;&amp; limit &lt; columns.size()) {</span>
+<span class="fc" id="L116">                screenLatePairs(factor, link, strength, limit);</span>
             }
 <span class="fc" id="L118">        } else {</span>
 <span class="fc" id="L119">            bestPartner(factor, link, strength, first, 0);</span>
@@ -122,20 +122,20 @@ final class ComposedCoordinateSearch {
 
     /** The largest remaining marginal correlations can occur anywhere in the dictionary. */
     private void screenLatePairs(ScientificFormula factor, CoordinateResponse link, double[] strength, int start) {
-<span class="nc" id="L125">        int[] anchors = new int[Math.min(EXTRA_ANCHORS, columns.size() - start)];</span>
-<span class="nc" id="L126">        Arrays.fill(anchors, -1);</span>
-<span class="nc bnc" id="L127" title="All 2 branches missed.">        for (int i = start; i &lt; strength.length; i++) {</span>
-<span class="nc" id="L128">            int position = anchors.length;</span>
-<span class="nc bnc" id="L129" title="All 2 branches missed.">            while (position &gt; 0) {</span>
-<span class="nc" id="L130">                int previous = anchors[position - 1];</span>
-<span class="nc bnc" id="L131" title="All 4 branches missed.">                if (previous &gt;= 0 &amp;&amp; Math.abs(strength[previous]) &gt;= Math.abs(strength[i])) break;</span>
-<span class="nc bnc" id="L132" title="All 2 branches missed.">                if (position &lt; anchors.length) anchors[position] = previous;</span>
-<span class="nc" id="L133">                position--;</span>
-<span class="nc" id="L134">            }</span>
-<span class="nc bnc" id="L135" title="All 2 branches missed.">            if (position &lt; anchors.length) anchors[position] = i;</span>
+<span class="fc" id="L125">        int[] anchors = new int[Math.min(EXTRA_ANCHORS, columns.size() - start)];</span>
+<span class="fc" id="L126">        Arrays.fill(anchors, -1);</span>
+<span class="fc bfc" id="L127" title="All 2 branches covered.">        for (int i = start; i &lt; strength.length; i++) {</span>
+<span class="fc" id="L128">            int position = anchors.length;</span>
+<span class="fc bfc" id="L129" title="All 2 branches covered.">            while (position &gt; 0) {</span>
+<span class="fc" id="L130">                int previous = anchors[position - 1];</span>
+<span class="fc bfc" id="L131" title="All 4 branches covered.">                if (previous &gt;= 0 &amp;&amp; Math.abs(strength[previous]) &gt;= Math.abs(strength[i])) break;</span>
+<span class="fc bfc" id="L132" title="All 2 branches covered.">                if (position &lt; anchors.length) anchors[position] = previous;</span>
+<span class="fc" id="L133">                position--;</span>
+<span class="fc" id="L134">            }</span>
+<span class="fc bfc" id="L135" title="All 2 branches covered.">            if (position &lt; anchors.length) anchors[position] = i;</span>
         }
-<span class="nc bnc" id="L137" title="All 2 branches missed.">        for (int anchor : anchors) bestPartner(factor, link, strength, anchor, start);</span>
-<span class="nc" id="L138">    }</span>
+<span class="fc bfc" id="L137" title="All 2 branches covered.">        for (int anchor : anchors) bestPartner(factor, link, strength, anchor, start);</span>
+<span class="fc" id="L138">    }</span>
 
     private void bestPartner(ScientificFormula factor, CoordinateResponse link, double[] strength,
                              int first, int from) {
@@ -166,11 +166,11 @@ final class ComposedCoordinateSearch {
 
     private void offer(ScientificFormula factor, CoordinateResponse link, int first, int second, double gain) {
 <span class="fc bfc" id="L168" title="All 2 branches covered.">        if (gain &lt; MIN_GAIN) return;</span>
-<span class="pc bpc" id="L169" title="3 of 4 branches missed.">        if (mode == Mode.EXPANDED &amp;&amp; second &gt;= 0) {</span>
-<span class="nc bnc" id="L170" title="All 2 branches missed.">            for (var existing : shortlist) {</span>
-<span class="nc bnc" id="L171" title="All 4 branches missed.">                if (existing.factor() == factor &amp;&amp; existing.link() == link</span>
-<span class="nc bnc" id="L172" title="All 4 branches missed.">                        &amp;&amp; existing.first() == second &amp;&amp; existing.second() == first) return;</span>
-<span class="nc" id="L173">            }</span>
+<span class="fc bfc" id="L169" title="All 4 branches covered.">        if (mode == Mode.EXPANDED &amp;&amp; second &gt;= 0) {</span>
+<span class="fc bfc" id="L170" title="All 2 branches covered.">            for (var existing : shortlist) {</span>
+<span class="fc bfc" id="L171" title="All 4 branches covered.">                if (existing.factor() == factor &amp;&amp; existing.link() == link</span>
+<span class="fc bfc" id="L172" title="All 4 branches covered.">                        &amp;&amp; existing.first() == second &amp;&amp; existing.second() == first) return;</span>
+<span class="fc" id="L173">            }</span>
         }
 <span class="fc" id="L175">        int operations = factor.operationCount() + columns.get(first).formula().operationCount();</span>
 <span class="fc bfc" id="L176" title="All 2 branches covered.">        if (second &gt;= 0) operations += 2 + columns.get(second).formula().operationCount();</span>
@@ -206,15 +206,15 @@ final class ComposedCoordinateSearch {
         }
 <span class="fc" id="L207">        UnaryOperator&lt;ScientificFormula&gt; restore = coordinate -&gt; {</span>
 <span class="fc" id="L208">            var response = hypothesis.link().restore(coordinate, target.sign());</span>
-<span class="pc bpc" id="L209" title="3 of 4 branches missed.">            if (mode == Mode.EXPANDED &amp;&amp; hypothesis.factor() == CoordinateDictionary.UNIT_FACTOR) return response;</span>
+<span class="fc bfc" id="L209" title="All 4 branches covered.">            if (mode == Mode.EXPANDED &amp;&amp; hypothesis.factor() == CoordinateDictionary.UNIT_FACTOR) return response;</span>
 <span class="fc" id="L210">            return hypothesis.factor().multiply(response);</span>
         };
 <span class="fc" id="L212">        var formula = restore.apply(inner);</span>
 <span class="fc bfc" id="L213" title="All 2 branches covered.">        if (CoordinateDictionary.values(formula, x) == null) return null;</span>
-<span class="pc bpc" id="L214" title="1 of 3 branches missed.">        String family = switch (mode) {</span>
+<span class="fc bfc" id="L214" title="All 3 branches covered.">        String family = switch (mode) {</span>
 <span class="fc" id="L215">            case GREEDY -&gt; &quot;composed_coordinate&quot;;</span>
 <span class="fc" id="L216">            case JOINT -&gt; &quot;joint_coordinate&quot;;</span>
-<span class="nc" id="L217">            case EXPANDED -&gt; &quot;expanded_coordinate&quot;;</span>
+<span class="fc" id="L217">            case EXPANDED -&gt; &quot;expanded_coordinate&quot;;</span>
         };
 <span class="fc" id="L219">        var free = new EquationModel(family, formula.expression(),</span>
 <span class="fc" id="L220">                formula.operationCount() + 1, terms.size() + 1, formula);</span>

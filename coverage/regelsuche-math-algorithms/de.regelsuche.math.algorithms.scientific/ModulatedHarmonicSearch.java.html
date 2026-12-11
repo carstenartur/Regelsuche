@@ -21,7 +21,7 @@ final class ModulatedHarmonicSearch {
 <span class="fc" id="L21">        Data sample = Data.from(x, y);</span>
 <span class="fc" id="L22">        double[] residual = sample.detrend();</span>
 <span class="fc" id="L23">        double meanSquare = energy(residual) / residual.length;</span>
-<span class="pc bpc" id="L24" title="2 of 4 branches missed.">        if (!(meanSquare &gt; 1e-24 &amp;&amp; Double.isFinite(meanSquare))) return null;</span>
+<span class="pc bpc" id="L24" title="1 of 4 branches missed.">        if (!(meanSquare &gt; 1e-24 &amp;&amp; Double.isFinite(meanSquare))) return null;</span>
 <span class="fc" id="L25">        double[] weighted = weightedResidual(sample.controls, residual);</span>
 <span class="fc" id="L26">        return new ModulatedHarmonicSearch(residual, weighted);</span>
     }
@@ -47,12 +47,12 @@ final class ModulatedHarmonicSearch {
 <span class="fc" id="L47">            var affine = ModulatedHarmonicFit.start(data, phase, omega, baseline);</span>
 <span class="fc bfc" id="L48" title="All 4 branches covered.">            if (affine == null || affine.error() &gt; baseline * 0.1) {</span>
 <span class="fc" id="L49">                double alternative = HarmonicFrequencySearch.estimate(z, weighted, 0);</span>
-<span class="pc bpc" id="L50" title="1 of 6 branches missed.">                if (Double.isFinite(alternative) &amp;&amp; (!Double.isFinite(omega) || Math.abs(omega - alternative) &gt; 1e-3)) {</span>
+<span class="fc bfc" id="L50" title="All 6 branches covered.">                if (Double.isFinite(alternative) &amp;&amp; (!Double.isFinite(omega) || Math.abs(omega - alternative) &gt; 1e-3)) {</span>
 <span class="fc" id="L51">                    var next = ModulatedHarmonicFit.start(data, phase, alternative, baseline);</span>
-<span class="pc bpc" id="L52" title="3 of 6 branches missed.">                    if (next != null &amp;&amp; (affine == null || next.error() &lt; affine.error())) affine = next;</span>
+<span class="fc bfc" id="L52" title="All 6 branches covered.">                    if (next != null &amp;&amp; (affine == null || next.error() &lt; affine.error())) affine = next;</span>
                 }
             }
-<span class="pc bpc" id="L55" title="1 of 4 branches missed.">            if (affine == null || !(affine.error() &lt; 0.65 * baseline)) continue;</span>
+<span class="fc bfc" id="L55" title="All 4 branches covered.">            if (affine == null || !(affine.error() &lt; 0.65 * baseline)) continue;</span>
 <span class="fc" id="L56">            affine.addModel(data, phase, models);</span>
 <span class="fc bfc" id="L57" title="All 2 branches covered.">            if (affine.error() &gt; 1e-24 * baseline) {</span>
 <span class="fc" id="L58">                var exponential = affine.tryExponential(data, phase);</span>

@@ -1,0 +1,181 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../../jacoco-resources/report.gif" type="image/gif"/><title>InverseOscillatorDesign.java</title><link rel="stylesheet" href="../../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../../index.html" class="el_report">Regelsuche Coverage</a> &gt; <a href="../index.html" class="el_bundle">regelsuche-math-algorithms</a> &gt; <a href="index.source.html" class="el_package">de.regelsuche.math.algorithms.scientific</a> &gt; <span class="el_source">InverseOscillatorDesign.java</span></div><h1>InverseOscillatorDesign.java</h1><pre class="source lang-java linenums">package de.regelsuche.math.algorithms.scientific;
+
+import de.regelsuche.math.algorithms.certificates.CertificateWork;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
+import java.util.Objects;
+import java.util.Optional;
+import java.util.concurrent.CancellationException;
+import java.util.function.DoubleUnaryOperator;
+
+/**
+ * Bounded inverse design of x'' + damping(t) x' + stiffness(t) x = forcing(t).
+ * Adapted from Paul, Wong, Chaplain, Li and Horsley (2026),
+ * &lt;a href=&quot;https://arxiv.org/abs/2612.12898v1&quot;&gt;Inverse-designed acoustic scattering
+ * through time-varying oscillator dynamics&lt;/a&gt;, equations (9), (10) and (13)
+ * (bibliography key {@code paul2026inverse}). This supplied-forcing model omits
+ * the paper's acoustic feedback, propagation and delays; forward validation is separate.
+ */
+public final class InverseOscillatorDesign {
+    private InverseOscillatorDesign() {}
+
+    /** Stiffness is squared angular frequency, not angular frequency. Negative controls require explicit bounds. */
+    public record Control(double damping, double stiffness) {
+<span class="fc" id="L25">        public Control {</span>
+<span class="pc bpc" id="L26" title="2 of 4 branches missed.">            if (!Double.isFinite(damping) || !Double.isFinite(stiffness))</span>
+<span class="nc" id="L27">                throw new IllegalArgumentException(&quot;finite oscillator controls required&quot;);</span>
+<span class="fc" id="L28">        }</span>
+    }
+
+    /** Prescribed trajectory and derivatives; the caller owns differentiation and forcing calibration. */
+    public record Sample(double time, double displacement, double velocity, double acceleration, double forcing) {
+<span class="fc" id="L33">        public Sample {</span>
+<span class="pc bpc" id="L34" title="3 of 6 branches missed.">            if (!Double.isFinite(time) || !Double.isFinite(displacement) || !Double.isFinite(velocity)</span>
+<span class="pc bpc" id="L35" title="2 of 4 branches missed.">                    || !Double.isFinite(acceleration) || !Double.isFinite(forcing)</span>
+<span class="pc bpc" id="L36" title="1 of 2 branches missed.">                    || !Double.isFinite(forcing - acceleration))</span>
+<span class="nc" id="L37">                throw new IllegalArgumentException(&quot;finite trajectory and forcing samples required&quot;);</span>
+<span class="fc" id="L38">        }</span>
+    }
+
+    public record Problem(List&lt;Sample&gt; samples, MultipleShooting.Bounds bounds, Control reference, Control scales) {
+<span class="fc" id="L42">        public Problem {</span>
+<span class="fc" id="L43">            samples = List.copyOf(samples);</span>
+<span class="fc" id="L44">            Objects.requireNonNull(bounds);</span>
+<span class="fc" id="L45">            Objects.requireNonNull(reference);</span>
+<span class="fc" id="L46">            Objects.requireNonNull(scales);</span>
+<span class="pc bpc" id="L47" title="5 of 10 branches missed.">            if (samples.size() &lt; 2 || samples.size() &gt; 16384 || bounds.lower().length != 2</span>
+                    || !(scales.damping &gt; 0) || !(scales.stiffness &gt; 0))
+<span class="nc" id="L49">                throw new IllegalArgumentException(&quot;bounded samples, two controls and positive scales required&quot;);</span>
+<span class="fc" id="L50">            double[] lo = bounds.lower(), hi = bounds.upper();</span>
+<span class="pc bpc" id="L51" title="4 of 8 branches missed.">            if (reference.damping &lt; lo[0] || reference.damping &gt; hi[0]</span>
+                    || reference.stiffness &lt; lo[1] || reference.stiffness &gt; hi[1])
+<span class="nc" id="L53">                throw new IllegalArgumentException(&quot;reference must satisfy control bounds&quot;);</span>
+<span class="fc bfc" id="L54" title="All 2 branches covered.">            for (int i = 1; i &lt; samples.size(); i++) {</span>
+<span class="fc" id="L55">                double difference = samples.get(i).time - samples.get(i - 1).time;</span>
+<span class="pc bpc" id="L56" title="2 of 4 branches missed.">                if (!(difference &gt; 0) || !Double.isFinite(difference))</span>
+<span class="nc" id="L57">                    throw new IllegalArgumentException(&quot;strictly increasing finite sample times required&quot;);</span>
+            }
+<span class="fc" id="L59">        }</span>
+    }
+
+    public record Options(int maximumSamples, int maximumProjectionEvaluations, BoundedAffineProjection.Options projection) {
+<span class="fc" id="L63">        public Options {</span>
+<span class="fc" id="L64">            Objects.requireNonNull(projection);</span>
+<span class="pc bpc" id="L65" title="4 of 8 branches missed.">            if (maximumSamples &lt; 2 || maximumSamples &gt; 16384</span>
+                    || maximumProjectionEvaluations &lt; 1 || maximumProjectionEvaluations &gt; 4_000_000)
+<span class="nc" id="L67">                throw new IllegalArgumentException(&quot;bounded inverse-design work required&quot;);</span>
+<span class="fc" id="L68">        }</span>
+<span class="fc" id="L69">        public static Options defaults() { return new Options(4096, 262144, BoundedAffineProjection.Options.defaults()); }</span>
+    }
+
+    /** Linear interpolation retains the sampled box bounds; it does not certify continuous trajectory accuracy. */
+    public record Schedule(double[] times, List&lt;Control&gt; controls) {
+<span class="fc" id="L74">        public Schedule {</span>
+<span class="fc" id="L75">            times = times.clone();</span>
+<span class="fc" id="L76">            controls = List.copyOf(controls);</span>
+<span class="pc bpc" id="L77" title="3 of 6 branches missed.">            if (times.length &lt; 2 || times.length &gt; 16384 || times.length != controls.size())</span>
+<span class="nc" id="L78">                throw new IllegalArgumentException(&quot;matching bounded schedule required&quot;);</span>
+<span class="fc bfc" id="L79" title="All 2 branches covered.">            for (int i = 0; i &lt; times.length; i++) {</span>
+<span class="pc bpc" id="L80" title="2 of 6 branches missed.">                if (!Double.isFinite(times[i]) || i &gt; 0 &amp;&amp; (!(times[i] &gt; times[i - 1])</span>
+<span class="pc bpc" id="L81" title="1 of 2 branches missed.">                        || !Double.isFinite(times[i] - times[i - 1])))</span>
+<span class="nc" id="L82">                    throw new IllegalArgumentException(&quot;increasing finite schedule times required&quot;);</span>
+            }
+<span class="fc" id="L84">        }</span>
+<span class="fc" id="L85">        @Override public double[] times() { return times.clone(); }</span>
+
+        /** No extrapolation: a control schedule is valid only on its explicit time interval. */
+        public Control at(double time) {
+<span class="fc bfc" id="L89" title="All 6 branches covered.">            if (!Double.isFinite(time) || time &lt; times[0] || time &gt; times[times.length - 1])</span>
+<span class="fc" id="L90">                throw new IllegalArgumentException(&quot;time outside the control schedule&quot;);</span>
+<span class="fc bfc" id="L91" title="All 2 branches covered.">            if (time == times[0]) return controls.getFirst();</span>
+<span class="fc bfc" id="L92" title="All 2 branches covered.">            if (time == times[times.length - 1]) return controls.getLast();</span>
+<span class="fc" id="L93">            int index = Arrays.binarySearch(times, time);</span>
+<span class="fc bfc" id="L94" title="All 2 branches covered.">            if (index &gt;= 0) return controls.get(index);</span>
+<span class="fc" id="L95">            int right = -index - 1, left = right - 1;</span>
+<span class="fc" id="L96">            double fraction = (time - times[left]) / (times[right] - times[left]);</span>
+<span class="fc" id="L97">            Control a = controls.get(left), b = controls.get(right);</span>
+<span class="fc" id="L98">            return new Control(interpolate(a.damping, b.damping, fraction),</span>
+<span class="fc" id="L99">                    interpolate(a.stiffness, b.stiffness, fraction));</span>
+        }
+
+        private static double interpolate(double a, double b, double fraction) {
+<span class="fc bfc" id="L103" title="All 2 branches covered.">            if (a == b) return a;</span>
+<span class="fc" id="L104">            return Math.clamp((1 - fraction) * a + fraction * b, Math.min(a, b), Math.max(a, b));</span>
+        }
+
+        /** Adapter for the shared forward evaluator; forcing is prescribed, without hidden feedback or delay. */
+        public MultipleShooting.Model model(DoubleUnaryOperator forcing) {
+<span class="fc" id="L109">            Objects.requireNonNull(forcing);</span>
+<span class="fc" id="L110">            return new MultipleShooting.Model() {</span>
+<span class="fc" id="L111">                @Override public int stateDimension() { return 2; }</span>
+<span class="fc" id="L112">                @Override public int parameterDimension() { return 0; }</span>
+<span class="fc" id="L113">                @Override public int outputDimension() { return 1; }</span>
+                @Override public double[] derivative(double time, double[] state, double[] parameters) {
+<span class="fc" id="L115">                    double boundedTime = endpointRoundoff(time);</span>
+<span class="fc" id="L116">                    Control control = at(boundedTime);</span>
+<span class="fc" id="L117">                    return new double[] {state[1], forcing.applyAsDouble(boundedTime)</span>
+                            - control.damping * state[1] - control.stiffness * state[0]};
+                }
+                @Override public double[] output(double time, double[] state, double[] parameters) {
+<span class="fc" id="L121">                    return new double[] {state[0]};</span>
+                }
+            };
+        }
+
+        private double endpointRoundoff(double time) {
+<span class="fc" id="L127">            double first = times[0], last = times[times.length - 1];</span>
+<span class="fc" id="L128">            double firstSlack = 4 * Math.max(Math.ulp(first), Math.ulp(times[1]));</span>
+<span class="fc" id="L129">            double lastSlack = 4 * Math.max(Math.ulp(last), Math.ulp(times[times.length - 2]));</span>
+<span class="pc bpc" id="L130" title="3 of 4 branches missed.">            if (time &lt; first &amp;&amp; first - time &lt;= firstSlack) return first;</span>
+<span class="pc bpc" id="L131" title="1 of 4 branches missed.">            if (time &gt; last &amp;&amp; time - last &lt;= lastSlack) return last;</span>
+<span class="fc" id="L132">            return time;</span>
+        }
+    }
+
+    /** Empty schedule on any failed row; work counters also include failed projections. */
+<span class="fc" id="L137">    public record Result(Optional&lt;Schedule&gt; schedule, BoundedAffineProjection.Status status,</span>
+                         int samplesSolved, int failedSample, int projectionEvaluations, double maximumResidual) {}
+
+    public static Result design(Problem problem, Options options) {
+<span class="fc" id="L141">        return design(problem, options, null);</span>
+    }
+
+    /** Shares cancellation and projection work with the caller's subsequent forward evaluation. */
+    public static Result design(Problem problem, Options options, CertificateWork work) {
+<span class="fc" id="L146">        Objects.requireNonNull(problem);</span>
+<span class="fc" id="L147">        Objects.requireNonNull(options);</span>
+<span class="pc bpc" id="L148" title="1 of 2 branches missed.">        if (Thread.currentThread().isInterrupted()) throw new CancellationException(&quot;inverse design interrupted&quot;);</span>
+<span class="pc bpc" id="L149" title="1 of 2 branches missed.">        if (work != null) work.charge(0);</span>
+<span class="fc bfc" id="L150" title="All 2 branches covered.">        if (problem.samples.size() &gt; options.maximumSamples)</span>
+<span class="fc" id="L151">            return new Result(Optional.empty(), BoundedAffineProjection.Status.RESOURCE_LIMIT, 0, 0, 0, 0);</span>
+<span class="fc" id="L152">        List&lt;Control&gt; controls = new ArrayList&lt;&gt;();</span>
+<span class="fc" id="L153">        double[] times = new double[problem.samples.size()];</span>
+<span class="fc" id="L154">        int evaluations = 0;</span>
+<span class="fc" id="L155">        double maximumResidual = 0;</span>
+<span class="fc bfc" id="L156" title="All 2 branches covered.">        for (int i = 0; i &lt; times.length; i++) {</span>
+<span class="pc bpc" id="L157" title="1 of 2 branches missed.">            if (Thread.currentThread().isInterrupted()) throw new CancellationException(&quot;inverse design interrupted&quot;);</span>
+<span class="fc" id="L158">            int remaining = options.maximumProjectionEvaluations - evaluations;</span>
+<span class="fc bfc" id="L159" title="All 2 branches covered.">            if (remaining &lt;= 0) return new Result(Optional.empty(), BoundedAffineProjection.Status.RESOURCE_LIMIT,</span>
+<span class="fc" id="L160">                    controls.size(), i, evaluations, maximumResidual);</span>
+<span class="fc" id="L161">            Sample sample = problem.samples.get(i);</span>
+<span class="fc" id="L162">            var equation = new BoundedAffineProjection.Request(new double[] {sample.velocity, sample.displacement},</span>
+                    sample.forcing - sample.acceleration,
+                    new double[] {problem.reference.damping, problem.reference.stiffness},
+<span class="fc" id="L165">                    new double[] {problem.scales.damping, problem.scales.stiffness}, problem.bounds.toBoxBounds());</span>
+<span class="fc" id="L166">            var projectionOptions = new BoundedAffineProjection.Options(Math.min(remaining, options.projection.maximumEvaluations()),</span>
+<span class="fc" id="L167">                    options.projection.absoluteTolerance(), options.projection.relativeTolerance());</span>
+<span class="fc" id="L168">            var result = BoundedAffineProjection.project(equation, projectionOptions, work);</span>
+<span class="fc" id="L169">            evaluations += result.evaluations();</span>
+<span class="fc bfc" id="L170" title="All 2 branches covered.">            if (result.control().isEmpty()) return new Result(Optional.empty(), result.status(), controls.size(),</span>
+                    i, evaluations, maximumResidual);
+<span class="fc" id="L172">            double[] values = result.control().orElseThrow().values();</span>
+<span class="fc" id="L173">            controls.add(new Control(values[0], values[1]));</span>
+<span class="fc" id="L174">            times[i] = sample.time;</span>
+<span class="fc" id="L175">            maximumResidual = Math.max(maximumResidual, result.control().orElseThrow().absoluteResidual());</span>
+        }
+<span class="fc" id="L177">        return new Result(Optional.of(new Schedule(times, controls)), BoundedAffineProjection.Status.FEASIBLE,</span>
+<span class="fc" id="L178">                controls.size(), -1, evaluations, maximumResidual);</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

@@ -228,7 +228,7 @@ final class NestedArgumentSearch {
         private static boolean center(double[] values, double[] centered) {
 <span class="fc" id="L229">            double scale = 0;</span>
 <span class="fc bfc" id="L230" title="All 2 branches covered.">            for (double v : values) scale = Math.max(scale, Math.abs(v));</span>
-<span class="pc bpc" id="L231" title="1 of 4 branches missed.">            if (!(scale &gt; 0 &amp;&amp; Double.isFinite(scale))) return false;</span>
+<span class="fc bfc" id="L231" title="All 4 branches covered.">            if (!(scale &gt; 0 &amp;&amp; Double.isFinite(scale))) return false;</span>
 <span class="fc" id="L232">            double origin = values[0] / scale;</span>
 <span class="fc" id="L233">            double mean = 0;</span>
 <span class="fc bfc" id="L234" title="All 2 branches covered.">            for (int i = 0; i &lt; values.length; i++) {</span>

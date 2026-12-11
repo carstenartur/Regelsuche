@@ -1,0 +1,254 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../../jacoco-resources/report.gif" type="image/gif"/><title>InverseControlDiscovery.java</title><link rel="stylesheet" href="../../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../../index.html" class="el_report">Regelsuche Coverage</a> &gt; <a href="../index.html" class="el_bundle">regelsuche-discovery</a> &gt; <a href="index.source.html" class="el_package">de.regelsuche.discovery.dynamics</a> &gt; <span class="el_source">InverseControlDiscovery.java</span></div><h1>InverseControlDiscovery.java</h1><pre class="source lang-java linenums">package de.regelsuche.discovery.dynamics;
+
+import de.regelsuche.math.algorithms.certificates.CertificateWork;
+import de.regelsuche.math.algorithms.iteration.IterationLimits;
+import de.regelsuche.math.algorithms.scientific.BoundedAffineProjection;
+import de.regelsuche.math.algorithms.scientific.BoxBounds;
+import de.regelsuche.math.algorithms.scientific.InverseOscillatorDesign;
+import de.regelsuche.math.algorithms.scientific.MultipleShooting;
+import de.regelsuche.math.algorithms.scientific.ScientificFormula;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
+import java.util.Objects;
+import java.util.Optional;
+import java.util.concurrent.CancellationException;
+import java.util.function.BooleanSupplier;
+
+/**
+ * Bounded inverse construction followed by independent finite-grid trajectory acceptance.
+ * Mathematics and RK4 remain in the shared math module; this class owns composition and decisions.
+ * The affine control equation follows Paul et al., arXiv:2612.12898v1, equations (9), (10);
+ * the scaled reference objective follows Appendix A, equation (14). Supplied forcing and box
+ * bounds are this implementation's model; acoustic feedback, propagation and delays are omitted.
+ */
+public final class InverseControlDiscovery {
+    public static final String MODEL = &quot;forced-linear-oscillator/piecewise-linear-controls/v1&quot;;
+    public static final String SOURCE = &quot;https://arxiv.org/abs/2612.12898v1&quot;;
+<span class="fc" id="L28">    public static final List&lt;String&gt; ASSUMPTIONS = List.of(</span>
+            &quot;one prescribed scalar forcing formula is shared by construction and rollout&quot;,
+            &quot;trajectory derivatives and initial state are supplied by the caller&quot;,
+            &quot;controls interpolate linearly inside a constant finite box&quot;,
+            &quot;acceptance is displacement RMS on the declared independent finite grid&quot;,
+            &quot;no continuous-time error bound, global stability or acoustic feedback model&quot;);
+    private InverseControlDiscovery() {}
+
+    /** Supported portable trees over time (input column zero), never executable callback serialization. */
+    public record Trajectory(ScientificFormula displacement, ScientificFormula velocity,
+                             ScientificFormula acceleration, ScientificFormula forcing) {
+<span class="fc" id="L39">        public Trajectory {</span>
+<span class="fc" id="L40">            displacement = portable(displacement);</span>
+<span class="fc" id="L41">            velocity = portable(velocity);</span>
+<span class="fc" id="L42">            acceleration = portable(acceleration);</span>
+<span class="fc" id="L43">            forcing = portable(forcing);</span>
+<span class="fc" id="L44">        }</span>
+        private static ScientificFormula portable(ScientificFormula formula) {
+<span class="fc" id="L46">            return ScientificFormula.fromPortableTree(Objects.requireNonNull(formula).portableTree()</span>
+<span class="pc" id="L47">                    .orElseThrow(() -&gt; new IllegalArgumentException(&quot;portable time formula required&quot;)), 1);</span>
+        }
+    }
+
+    /**
+     * Immutable complete input. Design and validation grids cover the same interval; validation must
+     * contain at least one interior point absent from the construction grid. The operation ledger
+     * joins projection attempts, the single forward attempt and RK4 steps without resetting.
+     */
+    public record Request(String sourceId, Trajectory trajectory, double[] designTimes, double[] initialState,
+                          BoxBounds bounds, InverseOscillatorDesign.Control reference,
+                          InverseOscillatorDesign.Control scales, InverseOscillatorDesign.Options designLimits,
+                          double[] validationTimes, MultipleShooting.EvaluationOptions forwardLimits,
+                          IterationLimits operationLimits, double maximumRms) {
+<span class="fc" id="L61">        public Request {</span>
+<span class="pc bpc" id="L62" title="3 of 6 branches missed.">            if (sourceId == null || sourceId.isBlank() || sourceId.length() &gt; 4096)</span>
+<span class="nc" id="L63">                throw new IllegalArgumentException(&quot;bounded source identity required&quot;);</span>
+<span class="fc" id="L64">            Objects.requireNonNull(trajectory);</span>
+<span class="fc" id="L65">            Objects.requireNonNull(bounds);</span>
+<span class="fc" id="L66">            Objects.requireNonNull(reference);</span>
+<span class="fc" id="L67">            Objects.requireNonNull(scales);</span>
+<span class="fc" id="L68">            Objects.requireNonNull(designLimits);</span>
+<span class="fc" id="L69">            Objects.requireNonNull(forwardLimits);</span>
+<span class="fc" id="L70">            Objects.requireNonNull(operationLimits);</span>
+<span class="fc" id="L71">            designTimes = times(designTimes, 16384);</span>
+<span class="fc" id="L72">            validationTimes = times(validationTimes, 1024);</span>
+<span class="fc" id="L73">            initialState = initialState.clone();</span>
+<span class="pc bpc" id="L74" title="3 of 6 branches missed.">            if (initialState.length != 2 || !Double.isFinite(initialState[0]) || !Double.isFinite(initialState[1])</span>
+<span class="pc bpc" id="L75" title="3 of 6 branches missed.">                    || bounds.lower().length != 2 || !(maximumRms &gt;= 0) || !Double.isFinite(maximumRms)</span>
+<span class="pc bpc" id="L76" title="2 of 4 branches missed.">                    || !(scales.damping() &gt; 0) || !(scales.stiffness() &gt; 0))</span>
+<span class="nc" id="L77">                throw new IllegalArgumentException(&quot;finite oscillator state, controls and accuracy contract required&quot;);</span>
+<span class="fc" id="L78">            double[] lo = bounds.lower(), hi = bounds.upper();</span>
+<span class="pc bpc" id="L79" title="2 of 4 branches missed.">            if (reference.damping() &lt; lo[0] || reference.damping() &gt; hi[0]</span>
+<span class="pc bpc" id="L80" title="2 of 4 branches missed.">                    || reference.stiffness() &lt; lo[1] || reference.stiffness() &gt; hi[1])</span>
+<span class="nc" id="L81">                throw new IllegalArgumentException(&quot;reference must satisfy control bounds&quot;);</span>
+<span class="pc bpc" id="L82" title="2 of 4 branches missed.">            if (designTimes[0] != validationTimes[0]</span>
+                    || designTimes[designTimes.length - 1] != validationTimes[validationTimes.length - 1])
+<span class="nc" id="L84">                throw new IllegalArgumentException(&quot;construction and validation intervals must agree&quot;);</span>
+<span class="fc" id="L85">            boolean independent = false;</span>
+<span class="fc bfc" id="L86" title="All 4 branches covered.">            for (double time : validationTimes) independent |= Arrays.binarySearch(designTimes, time) &lt; 0;</span>
+<span class="pc bpc" id="L87" title="1 of 2 branches missed.">            if (!independent) throw new IllegalArgumentException(&quot;independent interior validation points required&quot;);</span>
+<span class="fc" id="L88">        }</span>
+<span class="fc" id="L89">        @Override public double[] designTimes() { return designTimes.clone(); }</span>
+<span class="fc" id="L90">        @Override public double[] validationTimes() { return validationTimes.clone(); }</span>
+<span class="fc" id="L91">        @Override public double[] initialState() { return initialState.clone(); }</span>
+    }
+
+<span class="fc" id="L94">    public enum Decision { ACCEPTED, ACCURACY_REJECTED, INITIAL_STATE_MISMATCH, INFEASIBLE,</span>
+<span class="fc" id="L95">                           NUMERICAL_FAILURE, RESOURCE_LIMIT, CANCELLED }</span>
+<span class="fc" id="L96">    public enum Stage { PREPARATION, DESIGN, FORWARD, COMPLETE }</span>
+
+    /** Counters count attempted numerical work, including failed or cancelled stages. */
+    public record Work(long projectionEvaluations, long forwardEvaluations, long integrationSteps) {
+<span class="fc" id="L100">        public Work {</span>
+<span class="pc bpc" id="L101" title="4 of 8 branches missed.">            if (projectionEvaluations &lt; 0 || forwardEvaluations &lt; 0 || forwardEvaluations &gt; 1 || integrationSteps &lt; 0)</span>
+<span class="nc" id="L102">                throw new IllegalArgumentException(&quot;nonnegative bounded work required&quot;);</span>
+<span class="fc" id="L103">            Math.addExact(Math.addExact(projectionEvaluations, forwardEvaluations), integrationSteps);</span>
+<span class="fc" id="L104">        }</span>
+<span class="fc" id="L105">        public long total() { return projectionEvaluations + forwardEvaluations + integrationSteps; }</span>
+    }
+
+    /** Data and measured evidence; transporting this object is not independent verification. Use {@link #replay}. */
+    public record Result(Request request, String requestHash, String forcingHash, Decision decision, Stage stage,
+                         Optional&lt;InverseOscillatorDesign.Result&gt; design,
+                         Optional&lt;MultipleShooting.EvaluationResult&gt; forward, Work work, String reason) {
+<span class="fc" id="L112">        public Result {</span>
+<span class="fc" id="L113">            Objects.requireNonNull(request);</span>
+<span class="fc" id="L114">            Objects.requireNonNull(decision);</span>
+<span class="fc" id="L115">            Objects.requireNonNull(stage);</span>
+<span class="fc" id="L116">            Objects.requireNonNull(design);</span>
+<span class="fc" id="L117">            Objects.requireNonNull(forward);</span>
+<span class="fc" id="L118">            Objects.requireNonNull(work);</span>
+<span class="fc" id="L119">            Objects.requireNonNull(reason);</span>
+<span class="fc bfc" id="L120" title="All 2 branches covered.">            if (!InverseControlJson.requestHash(request).equals(requestHash)</span>
+<span class="fc bfc" id="L121" title="All 2 branches covered.">                    || !InverseControlJson.forcingHash(request).equals(forcingHash))</span>
+<span class="fc" id="L122">                throw new IllegalArgumentException(&quot;inverse evidence source binding mismatch&quot;);</span>
+<span class="pc bpc" id="L123" title="1 of 2 branches missed.">            if (work.total() &gt; request.operationLimits.maximumWork()</span>
+<span class="pc bpc" id="L124" title="1 of 4 branches missed.">                    || design.isPresent() &amp;&amp; work.projectionEvaluations != design.orElseThrow().projectionEvaluations()</span>
+<span class="pc bpc" id="L125" title="1 of 4 branches missed.">                    || forward.isPresent() &amp;&amp; (work.forwardEvaluations != forward.orElseThrow().evaluations()</span>
+<span class="pc bpc" id="L126" title="1 of 2 branches missed.">                        || work.integrationSteps != forward.orElseThrow().integrationSteps()</span>
+<span class="pc bpc" id="L127" title="1 of 2 branches missed.">                        || !request.forwardLimits.equals(forward.orElseThrow().limits())))</span>
+<span class="nc" id="L128">                throw new IllegalArgumentException(&quot;inverse evidence work or limit mismatch&quot;);</span>
+<span class="pc bpc" id="L129" title="1 of 4 branches missed.">            if (decision == Decision.ACCEPTED &amp;&amp; (stage != Stage.COMPLETE</span>
+<span class="pc bpc" id="L130" title="2 of 4 branches missed.">                    || design.isEmpty() || design.orElseThrow().status() != BoundedAffineProjection.Status.FEASIBLE</span>
+<span class="pc bpc" id="L131" title="2 of 4 branches missed.">                    || design.orElseThrow().schedule().isEmpty() || forward.isEmpty()</span>
+<span class="pc bpc" id="L132" title="1 of 2 branches missed.">                    || forward.orElseThrow().status() != MultipleShooting.EvaluationStatus.EVALUATED</span>
+<span class="pc bpc" id="L133" title="1 of 2 branches missed.">                    || forward.orElseThrow().estimate().isEmpty()</span>
+<span class="pc bpc" id="L134" title="1 of 2 branches missed.">                    || !(forward.orElseThrow().estimate().orElseThrow().observationRms() &gt;= 0)</span>
+<span class="pc bpc" id="L135" title="1 of 2 branches missed.">                    || !(forward.orElseThrow().estimate().orElseThrow().observationRms() &lt;= request.maximumRms)))</span>
+<span class="nc" id="L136">                throw new IllegalArgumentException(&quot;acceptance requires complete feasible and accuracy-qualified evidence&quot;);</span>
+<span class="fc" id="L137">        }</span>
+<span class="fc bfc" id="L138" title="All 2 branches covered.">        public boolean accepted() { return decision == Decision.ACCEPTED; }</span>
+    }
+
+<span class="fc" id="L141">    public record Replay(boolean matches, String reason, Optional&lt;Result&gt; actual) {}</span>
+
+<span class="fc" id="L143">    public static Result execute(Request request) { return execute(request, () -&gt; false); }</span>
+
+    /** Cancellation is checked by one ledger during preparation, projection, rollout and final acceptance. */
+    public static Result execute(Request request, BooleanSupplier cancellation) {
+<span class="fc" id="L147">        return new Session(Objects.requireNonNull(request), Objects.requireNonNull(cancellation)).run();</span>
+    }
+
+    /** Explicit audit starts a new operation with the original limits; normal validation never resets them. */
+<span class="fc" id="L151">    public static Replay replay(Request expected, Result retained) { return replay(expected, retained, () -&gt; false); }</span>
+
+    public static Replay replay(Request expected, Result retained, BooleanSupplier cancellation) {
+<span class="fc" id="L154">        Objects.requireNonNull(retained);</span>
+<span class="fc bfc" id="L155" title="All 2 branches covered.">        if (!InverseControlJson.requestHash(expected).equals(retained.requestHash))</span>
+<span class="fc" id="L156">            return new Replay(false, &quot;REQUEST_MISMATCH&quot;, Optional.empty());</span>
+<span class="fc" id="L157">        Result actual = execute(expected, cancellation);</span>
+<span class="fc" id="L158">        boolean matches = InverseControlJson.encodeResult(actual).equals(InverseControlJson.encodeResult(retained));</span>
+<span class="fc bfc" id="L159" title="All 2 branches covered.">        return new Replay(matches, matches ? &quot;REPLAY_MATCH&quot; : &quot;EVIDENCE_MISMATCH&quot;, Optional.of(actual));</span>
+    }
+
+    private static final class Session {
+        private final Request request;
+        private final CertificateWork ledger;
+        private InverseOscillatorDesign.Result design;
+        private MultipleShooting.EvaluationResult forward;
+<span class="fc" id="L167">        private Stage stage = Stage.PREPARATION;</span>
+        private long projectionWork;
+<span class="fc" id="L169">        Session(Request request, BooleanSupplier cancellation) {</span>
+<span class="fc" id="L170">            this.request = request;</span>
+<span class="fc" id="L171">            ledger = new CertificateWork(request.operationLimits, cancellation);</span>
+<span class="fc" id="L172">        }</span>
+        Result run() {
+            try {
+<span class="fc" id="L175">                ledger.cells(5L * request.designTimes.length + 2L * request.validationTimes.length + 8);</span>
+<span class="fc" id="L176">                var samples = new ArrayList&lt;InverseOscillatorDesign.Sample&gt;();</span>
+<span class="fc bfc" id="L177" title="All 2 branches covered.">                for (double time : request.designTimes) {</span>
+<span class="fc" id="L178">                    ledger.charge(0);</span>
+<span class="fc" id="L179">                    var target = request.trajectory;</span>
+<span class="fc" id="L180">                    double acceleration = value(target.acceleration, time), forcing = value(target.forcing, time);</span>
+<span class="pc bpc" id="L181" title="1 of 2 branches missed.">                    if (!Double.isFinite(forcing - acceleration)) throw new ArithmeticException(&quot;nonfinite affine target&quot;);</span>
+<span class="fc" id="L182">                    samples.add(new InverseOscillatorDesign.Sample(time, value(target.displacement, time),</span>
+<span class="fc" id="L183">                            value(target.velocity, time), acceleration, forcing));</span>
+                }
+<span class="fc" id="L185">                var first = samples.getFirst();</span>
+<span class="pc bpc" id="L186" title="1 of 4 branches missed.">                if (request.initialState[0] != first.displacement() || request.initialState[1] != first.velocity())</span>
+<span class="fc" id="L187">                    return result(Decision.INITIAL_STATE_MISMATCH, &quot;INITIAL_STATE_DIFFERS_FROM_DECLARED_TARGET&quot;);</span>
+<span class="fc" id="L188">                stage = Stage.DESIGN;</span>
+<span class="fc" id="L189">                var problem = new InverseOscillatorDesign.Problem(samples, MultipleShooting.Bounds.fromBoxBounds(request.bounds),</span>
+                        request.reference, request.scales);
+<span class="fc" id="L191">                design = InverseOscillatorDesign.design(problem, request.designLimits, ledger);</span>
+<span class="fc" id="L192">                projectionWork = ledger.used();</span>
+<span class="pc bpc" id="L193" title="3 of 6 branches missed.">                if (design.status() != BoundedAffineProjection.Status.FEASIBLE) return result(switch (design.status()) {</span>
+<span class="fc" id="L194">                    case INFEASIBLE -&gt; Decision.INFEASIBLE;</span>
+<span class="nc" id="L195">                    case RESOURCE_LIMIT -&gt; Decision.RESOURCE_LIMIT;</span>
+<span class="nc" id="L196">                    case NUMERICAL_FAILURE -&gt; Decision.NUMERICAL_FAILURE;</span>
+<span class="nc" id="L197">                    case FEASIBLE -&gt; throw new IllegalStateException(&quot;unexpected feasible branch&quot;);</span>
+<span class="fc" id="L198">                }, &quot;DESIGN_&quot; + design.status());</span>
+<span class="fc" id="L199">                stage = Stage.FORWARD;</span>
+<span class="fc" id="L200">                double[][] observations = new double[request.validationTimes.length][1];</span>
+<span class="fc bfc" id="L201" title="All 2 branches covered.">                for (int i = 0; i &lt; observations.length; i++) {</span>
+<span class="fc" id="L202">                    ledger.charge(0);</span>
+<span class="fc" id="L203">                    observations[i][0] = value(request.trajectory.displacement, request.validationTimes[i]);</span>
+                }
+<span class="fc" id="L205">                var segment = new MultipleShooting.Segment(request.validationTimes, observations, request.initialState);</span>
+<span class="fc" id="L206">                var schedule = design.schedule().orElseThrow();</span>
+<span class="fc" id="L207">                var model = schedule.model(time -&gt; value(request.trajectory.forcing, time));</span>
+<span class="fc" id="L208">                var rollout = new MultipleShooting.Problem(model, List.of(new MultipleShooting.Series(List.of(segment))),</span>
+<span class="fc" id="L209">                        new double[0], MultipleShooting.Bounds.uniform(0, 0, 0),</span>
+                        new MultipleShooting.Bounds(request.initialState, request.initialState));
+<span class="fc" id="L211">                forward = MultipleShooting.evaluate(rollout, request.forwardLimits, ledger);</span>
+<span class="fc" id="L212">                ledger.charge(0);</span>
+<span class="fc bfc" id="L213" title="All 2 branches covered.">                if (forward.status() == MultipleShooting.EvaluationStatus.RESOURCE_LIMIT)</span>
+<span class="fc" id="L214">                    return result(Decision.RESOURCE_LIMIT, &quot;FORWARD_RESOURCE_LIMIT&quot;);</span>
+<span class="fc bfc" id="L215" title="All 2 branches covered.">                if (forward.status() == MultipleShooting.EvaluationStatus.NUMERICAL_FAILURE)</span>
+<span class="fc" id="L216">                    return result(Decision.NUMERICAL_FAILURE, &quot;FORWARD_NUMERICAL_FAILURE&quot;);</span>
+<span class="fc" id="L217">                stage = Stage.COMPLETE;</span>
+<span class="pc bpc" id="L218" title="1 of 2 branches missed.">                boolean accepted = forward.status() == MultipleShooting.EvaluationStatus.EVALUATED</span>
+<span class="fc bfc" id="L219" title="All 2 branches covered.">                        &amp;&amp; forward.estimate().orElseThrow().observationRms() &lt;= request.maximumRms;</span>
+<span class="fc bfc" id="L220" title="All 2 branches covered.">                return result(accepted ? Decision.ACCEPTED : Decision.ACCURACY_REJECTED,</span>
+<span class="fc bfc" id="L221" title="All 2 branches covered.">                        accepted ? &quot;INDEPENDENT_GRID_RMS_ACCEPTED&quot; : &quot;INDEPENDENT_GRID_RMS_REJECTED&quot;);</span>
+<span class="fc" id="L222">            } catch (CertificateWork.Stop stop) {</span>
+<span class="fc bfc" id="L223" title="All 2 branches covered.">                return result(&quot;CANCELLED&quot;.equals(stop.getMessage()) ? Decision.CANCELLED : Decision.RESOURCE_LIMIT, stop.getMessage());</span>
+<span class="nc" id="L224">            } catch (CancellationException cancelled) {</span>
+<span class="nc" id="L225">                return result(Decision.CANCELLED, &quot;CANCELLED&quot;);</span>
+<span class="fc" id="L226">            } catch (ArithmeticException numerical) {</span>
+<span class="fc" id="L227">                return result(Decision.NUMERICAL_FAILURE, &quot;NONFINITE_MODEL_ARITHMETIC&quot;);</span>
+            }
+        }
+        private Result result(Decision decision, String reason) {
+<span class="fc bfc" id="L231" title="All 2 branches covered.">            long projection = stage == Stage.DESIGN ? ledger.used() : projectionWork;</span>
+<span class="fc" id="L232">            long forwardWork = ledger.used() - projection;</span>
+<span class="fc bfc" id="L233" title="All 2 branches covered.">            var work = new Work(projection, forwardWork &gt; 0 ? 1 : 0, Math.max(0, forwardWork - 1));</span>
+<span class="fc" id="L234">            return new Result(request, InverseControlJson.requestHash(request), InverseControlJson.forcingHash(request),</span>
+<span class="fc" id="L235">                    decision, stage, Optional.ofNullable(design), Optional.ofNullable(forward), work, reason);</span>
+        }
+    }
+
+    private static double value(ScientificFormula formula, double time) {
+<span class="fc" id="L240">        double result = formula.applyAsDouble(new double[]{time});</span>
+<span class="fc bfc" id="L241" title="All 2 branches covered.">        if (!Double.isFinite(result)) throw new ArithmeticException(&quot;nonfinite time formula&quot;);</span>
+<span class="fc" id="L242">        return result;</span>
+    }
+
+    private static double[] times(double[] values, int maximum) {
+<span class="fc" id="L246">        double[] result = values.clone();</span>
+<span class="pc bpc" id="L247" title="2 of 4 branches missed.">        if (result.length &lt; 2 || result.length &gt; maximum) throw new IllegalArgumentException(&quot;bounded time grid required&quot;);</span>
+<span class="pc bpc" id="L248" title="2 of 8 branches missed.">        for (int i = 0; i &lt; result.length; i++) if (!Double.isFinite(result[i])</span>
+<span class="pc bpc" id="L249" title="1 of 2 branches missed.">                || i &gt; 0 &amp;&amp; (!(result[i] &gt; result[i - 1]) || !Double.isFinite(result[i] - result[i - 1])))</span>
+<span class="nc" id="L250">            throw new IllegalArgumentException(&quot;finite increasing times required&quot;);</span>
+<span class="fc" id="L251">        return result;</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

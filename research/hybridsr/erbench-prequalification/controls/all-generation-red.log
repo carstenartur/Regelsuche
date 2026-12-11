@@ -1,0 +1,18 @@
+test_all_generation_failures_still_produce_complete_availability (test_qualification.QualificationRulesTest.test_all_generation_failures_still_produce_complete_availability) ... ERROR
+test_infinite_tails_cannot_disappear_or_pass_silently (test_qualification.QualificationRulesTest.test_infinite_tails_cannot_disappear_or_pass_silently) ... ok
+test_three_draws_share_one_resampling_unit (test_qualification.QualificationRulesTest.test_three_draws_share_one_resampling_unit) ... ok
+
+======================================================================
+ERROR: test_all_generation_failures_still_produce_complete_availability (test_qualification.QualificationRulesTest.test_all_generation_failures_still_produce_complete_availability)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/regelsuche-43771-erbench-qualification/docs/research/hybridsr/erbench-prequalification/test_qualification.py", line 24, in test_all_generation_failures_still_produce_complete_availability
+    write_table(path, candidates)
+  File "/tmp/regelsuche-43771-erbench-qualification/docs/research/adaptive-erbench/study.py", line 36, in write_table
+    raise ValueError("cannot write an untyped empty table")
+ValueError: cannot write an untyped empty table
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.037s
+
+FAILED (errors=1)

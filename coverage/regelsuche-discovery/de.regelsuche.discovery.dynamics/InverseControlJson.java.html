@@ -1,0 +1,164 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../../jacoco-resources/report.gif" type="image/gif"/><title>InverseControlJson.java</title><link rel="stylesheet" href="../../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../../index.html" class="el_report">Regelsuche Coverage</a> &gt; <a href="../index.html" class="el_bundle">regelsuche-discovery</a> &gt; <a href="index.source.html" class="el_package">de.regelsuche.discovery.dynamics</a> &gt; <span class="el_source">InverseControlJson.java</span></div><h1>InverseControlJson.java</h1><pre class="source lang-java linenums">package de.regelsuche.discovery.dynamics;
+
+import com.fasterxml.jackson.core.JsonFactory;
+import com.fasterxml.jackson.core.StreamReadConstraints;
+import com.fasterxml.jackson.core.StreamReadFeature;
+import com.fasterxml.jackson.databind.DeserializationFeature;
+import com.fasterxml.jackson.databind.MapperFeature;
+import com.fasterxml.jackson.databind.SerializationFeature;
+import com.fasterxml.jackson.databind.json.JsonMapper;
+import de.regelsuche.math.algorithms.iteration.IterationLimits;
+import de.regelsuche.math.algorithms.scientific.BoundedAffineProjection;
+import de.regelsuche.math.algorithms.scientific.BoxBounds;
+import de.regelsuche.math.algorithms.scientific.InverseOscillatorDesign;
+import de.regelsuche.math.algorithms.scientific.MultipleShooting;
+import de.regelsuche.math.algorithms.scientific.ScientificFormula;
+import de.regelsuche.search.program.CompiledAstReplayCodec;
+import de.regelsuche.solver.ir.SolverIr;
+import java.io.IOException;
+import java.util.List;
+import java.util.Objects;
+import java.util.Optional;
+
+/** Versioned data transport using Jackson and the existing canonical typed AST codec. No callbacks are serialized. */
+public final class InverseControlJson {
+    public static final String REQUEST_SCHEMA = &quot;regelsuche.inverse-control/request/v1&quot;;
+    public static final String RESULT_SCHEMA = &quot;regelsuche.inverse-control/result/v1&quot;;
+    public static final int MAX_INPUT_CHARACTERS = 4_194_304;
+<span class="fc" id="L28">    private static final CompiledAstReplayCodec TREES = new CompiledAstReplayCodec();</span>
+<span class="fc" id="L29">    private static final JsonMapper JSON = JsonMapper.builder(JsonFactory.builder()</span>
+<span class="fc" id="L30">            .streamReadConstraints(StreamReadConstraints.builder().maxNestingDepth(32)</span>
+<span class="fc" id="L31">                    .maxNumberLength(128).maxStringLength(MAX_INPUT_CHARACTERS).build())</span>
+<span class="fc" id="L32">            .enable(StreamReadFeature.STRICT_DUPLICATE_DETECTION).build())</span>
+<span class="fc" id="L33">            .enable(MapperFeature.SORT_PROPERTIES_ALPHABETICALLY)</span>
+<span class="fc" id="L34">            .disable(MapperFeature.ALLOW_COERCION_OF_SCALARS)</span>
+<span class="fc" id="L35">            .disable(DeserializationFeature.ACCEPT_FLOAT_AS_INT)</span>
+<span class="fc" id="L36">            .enable(SerializationFeature.ORDER_MAP_ENTRIES_BY_KEYS)</span>
+<span class="fc" id="L37">            .enable(DeserializationFeature.FAIL_ON_TRAILING_TOKENS)</span>
+<span class="fc" id="L38">            .enable(DeserializationFeature.FAIL_ON_NULL_FOR_PRIMITIVES)</span>
+<span class="fc" id="L39">            .enable(DeserializationFeature.FAIL_ON_MISSING_CREATOR_PROPERTIES).build();</span>
+    private InverseControlJson() {}
+
+    public static String encodeRequest(InverseControlDiscovery.Request request) {
+<span class="fc" id="L43">        return write(RequestData.of(Objects.requireNonNull(request)));</span>
+    }
+    public static InverseControlDiscovery.Request decodeRequest(String source) {
+<span class="fc" id="L46">        var request = read(source, RequestData.class).request();</span>
+<span class="fc" id="L47">        canonical(source, encodeRequest(request));</span>
+<span class="fc" id="L48">        return request;</span>
+    }
+<span class="fc" id="L50">    public static String requestHash(InverseControlDiscovery.Request request) { return SolverIr.sha256(encodeRequest(request)); }</span>
+<span class="fc" id="L51">    public static String forcingHash(InverseControlDiscovery.Request request) { return SolverIr.sha256(tree(request.trajectory().forcing())); }</span>
+
+    public static String encodeResult(InverseControlDiscovery.Result result) {
+<span class="fc" id="L54">        return write(ResultData.of(Objects.requireNonNull(result)));</span>
+    }
+
+    /** Decoding validates structure and bindings; only independent replay verifies the retained execution claim. */
+    public static InverseControlDiscovery.Result decodeResult(String source) {
+<span class="fc" id="L59">        var result = read(source, ResultData.class).result();</span>
+<span class="fc" id="L60">        canonical(source, encodeResult(result));</span>
+<span class="fc" id="L61">        return result;</span>
+    }
+
+<span class="fc" id="L64">    private record RequestData(String schema, String model, String sourceReference, List&lt;String&gt; assumptions,</span>
+                               String sourceId, String displacement, String velocity, String acceleration, String forcing,
+                               double[] designTimes, double[] initialState, BoxBounds bounds,
+                               InverseOscillatorDesign.Control reference, InverseOscillatorDesign.Control scales,
+                               InverseOscillatorDesign.Options designLimits, double[] validationTimes,
+                               MultipleShooting.EvaluationOptions forwardLimits, IterationLimits operationLimits, double maximumRms) {
+        static RequestData of(InverseControlDiscovery.Request r) {
+<span class="fc" id="L71">            var t = r.trajectory();</span>
+<span class="fc" id="L72">            return new RequestData(REQUEST_SCHEMA, InverseControlDiscovery.MODEL, InverseControlDiscovery.SOURCE,</span>
+<span class="fc" id="L73">                    InverseControlDiscovery.ASSUMPTIONS, r.sourceId(), tree(t.displacement()), tree(t.velocity()),</span>
+<span class="fc" id="L74">                    tree(t.acceleration()), tree(t.forcing()), r.designTimes(), r.initialState(), r.bounds(), r.reference(),</span>
+<span class="fc" id="L75">                    r.scales(), r.designLimits(), r.validationTimes(), r.forwardLimits(), r.operationLimits(), r.maximumRms());</span>
+        }
+        InverseControlDiscovery.Request request() {
+<span class="pc bpc" id="L78" title="1 of 4 branches missed.">            if (!REQUEST_SCHEMA.equals(schema) || !InverseControlDiscovery.MODEL.equals(model)</span>
+<span class="pc bpc" id="L79" title="1 of 2 branches missed.">                    || !InverseControlDiscovery.SOURCE.equals(sourceReference)</span>
+<span class="pc bpc" id="L80" title="1 of 2 branches missed.">                    || !InverseControlDiscovery.ASSUMPTIONS.equals(assumptions))</span>
+<span class="fc" id="L81">                throw new IllegalArgumentException(&quot;unsupported inverse request model, source or assumptions&quot;);</span>
+<span class="fc" id="L82">            var trajectory = new InverseControlDiscovery.Trajectory(formula(displacement), formula(velocity),</span>
+<span class="fc" id="L83">                    formula(acceleration), formula(forcing));</span>
+<span class="fc" id="L84">            return new InverseControlDiscovery.Request(sourceId, trajectory, designTimes, initialState, bounds,</span>
+                    reference, scales, designLimits, validationTimes, forwardLimits, operationLimits, maximumRms);
+        }
+    }
+
+<span class="fc" id="L89">    private record DesignData(InverseOscillatorDesign.Schedule schedule, BoundedAffineProjection.Status status,</span>
+                              int samplesSolved, int failedSample, int projectionEvaluations, double maximumResidual) {
+        static DesignData of(InverseOscillatorDesign.Result r) {
+<span class="fc" id="L92">            return new DesignData(r.schedule().orElse(null), r.status(), r.samplesSolved(), r.failedSample(),</span>
+<span class="fc" id="L93">                    r.projectionEvaluations(), r.maximumResidual());</span>
+        }
+        InverseOscillatorDesign.Result result() {
+<span class="fc" id="L96">            Objects.requireNonNull(status);</span>
+<span class="pc bpc" id="L97" title="3 of 6 branches missed.">            if (samplesSolved &lt; 0 || failedSample &lt; -1 || projectionEvaluations &lt; 0</span>
+<span class="pc bpc" id="L98" title="7 of 14 branches missed.">                    || !Double.isFinite(maximumResidual) || maximumResidual &lt; 0</span>
+                    || (status == BoundedAffineProjection.Status.FEASIBLE) != (schedule != null)
+<span class="pc bpc" id="L100" title="1 of 2 branches missed.">                    || schedule != null &amp;&amp; (failedSample != -1 || samplesSolved != schedule.controls().size()))</span>
+<span class="nc" id="L101">                throw new IllegalArgumentException(&quot;invalid retained inverse construction&quot;);</span>
+<span class="fc" id="L102">            return new InverseOscillatorDesign.Result(Optional.ofNullable(schedule), status, samplesSolved,</span>
+                    failedSample, projectionEvaluations, maximumResidual);
+        }
+    }
+
+<span class="fc" id="L107">    private record ForwardData(MultipleShooting.Estimate estimate, MultipleShooting.EvaluationStatus status,</span>
+                               int evaluations, long integrationSteps, MultipleShooting.EvaluationOptions limits) {
+        static ForwardData of(MultipleShooting.EvaluationResult r) {
+<span class="fc" id="L110">            return new ForwardData(r.estimate().orElse(null), r.status(), r.evaluations(), r.integrationSteps(), r.limits());</span>
+        }
+        MultipleShooting.EvaluationResult result() {
+<span class="fc" id="L113">            Objects.requireNonNull(status);</span>
+<span class="fc" id="L114">            Objects.requireNonNull(limits);</span>
+<span class="pc bpc" id="L115" title="7 of 14 branches missed.">            if (evaluations &lt; 0 || evaluations &gt; 1 || integrationSteps &lt; 0 || integrationSteps &gt; limits.maximumIntegrationSteps()</span>
+                    || status == MultipleShooting.EvaluationStatus.EVALUATED &amp;&amp; estimate == null
+<span class="pc bpc" id="L117" title="2 of 4 branches missed.">                    || estimate != null &amp;&amp; (!Double.isFinite(estimate.observationRms()) || estimate.observationRms() &lt; 0</span>
+<span class="pc bpc" id="L118" title="2 of 4 branches missed.">                        || !Double.isFinite(estimate.maximumContinuityError()) || estimate.maximumContinuityError() &lt; 0</span>
+<span class="pc bpc" id="L119" title="2 of 4 branches missed.">                        || !Double.isFinite(estimate.objective()) || estimate.objective() &lt; 0))</span>
+<span class="nc" id="L120">                throw new IllegalArgumentException(&quot;invalid retained forward evaluation&quot;);</span>
+<span class="fc" id="L121">            return new MultipleShooting.EvaluationResult(Optional.ofNullable(estimate), status, evaluations, integrationSteps, limits);</span>
+        }
+    }
+
+<span class="fc" id="L125">    private record ResultData(String schema, RequestData request, String requestHash, String forcingHash,</span>
+                              InverseControlDiscovery.Decision decision, InverseControlDiscovery.Stage stage,
+                              DesignData design, ForwardData forward, InverseControlDiscovery.Work work, String reason) {
+        static ResultData of(InverseControlDiscovery.Result r) {
+<span class="fc" id="L129">            return new ResultData(RESULT_SCHEMA, RequestData.of(r.request()), r.requestHash(), r.forcingHash(),</span>
+<span class="fc" id="L130">                    r.decision(), r.stage(), r.design().map(DesignData::of).orElse(null),</span>
+<span class="fc" id="L131">                    r.forward().map(ForwardData::of).orElse(null), r.work(), r.reason());</span>
+        }
+        InverseControlDiscovery.Result result() {
+<span class="pc bpc" id="L134" title="1 of 2 branches missed.">            if (!RESULT_SCHEMA.equals(schema)) throw new IllegalArgumentException(&quot;unsupported inverse evidence schema&quot;);</span>
+<span class="fc" id="L135">            return new InverseControlDiscovery.Result(request.request(), requestHash, forcingHash, decision, stage,</span>
+<span class="fc" id="L136">                    Optional.ofNullable(design).map(DesignData::result), Optional.ofNullable(forward).map(ForwardData::result), work, reason);</span>
+        }
+    }
+
+    private static String tree(ScientificFormula formula) {
+<span class="fc" id="L141">        return TREES.encodeExpression(formula.portableTree().orElseThrow());</span>
+    }
+<span class="fc" id="L143">    private static ScientificFormula formula(String source) { return ScientificFormula.fromPortableTree(TREES.decodeExpression(source), 1); }</span>
+    private static void canonical(String source, String encoded) {
+<span class="fc bfc" id="L145" title="All 2 branches covered.">        if (!encoded.equals(source)) throw new IllegalArgumentException(&quot;noncanonical inverse control data&quot;);</span>
+<span class="fc" id="L146">    }</span>
+    private static String write(Object value) {
+        try {
+<span class="fc" id="L149">            String encoded = JSON.writeValueAsString(value);</span>
+<span class="fc" id="L150">            requireSize(encoded);</span>
+<span class="fc" id="L151">            return encoded;</span>
+<span class="nc" id="L152">        } catch (IOException invalid) { throw new IllegalArgumentException(&quot;invalid inverse control data&quot;, invalid); }</span>
+    }
+    private static &lt;T&gt; T read(String source, Class&lt;T&gt; type) {
+<span class="fc" id="L155">        requireSize(source);</span>
+<span class="fc" id="L156">        try { return Objects.requireNonNull(JSON.readValue(source, type)); }</span>
+<span class="nc" id="L157">        catch (IOException | NullPointerException invalid) { throw new IllegalArgumentException(&quot;invalid inverse control data&quot;, invalid); }</span>
+    }
+    private static void requireSize(String source) {
+<span class="pc bpc" id="L160" title="2 of 4 branches missed.">        if (source == null || source.length() &gt; MAX_INPUT_CHARACTERS)</span>
+<span class="nc" id="L161">            throw new IllegalArgumentException(&quot;inverse control payload exceeds transport limit&quot;);</span>
+<span class="fc" id="L162">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

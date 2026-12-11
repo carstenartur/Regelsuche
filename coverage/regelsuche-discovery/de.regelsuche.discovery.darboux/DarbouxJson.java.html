@@ -1,0 +1,204 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../../jacoco-resources/report.gif" type="image/gif"/><title>DarbouxJson.java</title><link rel="stylesheet" href="../../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../../index.html" class="el_report">Regelsuche Coverage</a> &gt; <a href="../index.html" class="el_bundle">regelsuche-discovery</a> &gt; <a href="index.source.html" class="el_package">de.regelsuche.discovery.darboux</a> &gt; <span class="el_source">DarbouxJson.java</span></div><h1>DarbouxJson.java</h1><pre class="source lang-java linenums">package de.regelsuche.discovery.darboux;
+
+import com.fasterxml.jackson.core.JsonFactory;
+import com.fasterxml.jackson.core.StreamReadConstraints;
+import com.fasterxml.jackson.core.StreamReadFeature;
+import com.fasterxml.jackson.databind.DeserializationFeature;
+import com.fasterxml.jackson.databind.MapperFeature;
+import com.fasterxml.jackson.databind.SerializationFeature;
+import com.fasterxml.jackson.databind.cfg.CoercionAction;
+import com.fasterxml.jackson.databind.cfg.CoercionInputShape;
+import com.fasterxml.jackson.databind.json.JsonMapper;
+import com.fasterxml.jackson.databind.type.LogicalType;
+import de.regelsuche.discovery.domain.DiscoveryDomain.CanonicalCodec;
+import de.regelsuche.math.algorithms.dynamics.DarbouxPolynomials;
+import de.regelsuche.math.algorithms.iteration.IterationLimits;
+import de.regelsuche.polynomial.ExactRationalField;
+import de.regelsuche.polynomial.Monomial;
+import de.regelsuche.polynomial.PolynomialRing;
+import de.regelsuche.polynomial.PolynomialVariable;
+import de.regelsuche.polynomial.SparsePolynomial;
+import de.regelsuche.scalar.ExactRational;
+import java.io.IOException;
+import java.math.BigInteger;
+import java.util.List;
+import java.util.Map;
+import java.util.TreeMap;
+
+/** Closed exact JSON transport. Hashes bind the entire declared domain, not only discovered identities. */
+public final class DarbouxJson {
+    public static final String REQUEST_SCHEMA = &quot;regelsuche.darboux-request/v1&quot;;
+    public static final int MAX_REQUEST_CHARACTERS = 262_144;
+    public static final int MAX_EVIDENCE_CHARACTERS = 16_777_216;
+<span class="fc" id="L33">    private static final JsonMapper JSON = JsonMapper.builder(JsonFactory.builder()</span>
+<span class="fc" id="L34">        .streamReadConstraints(StreamReadConstraints.builder().maxNestingDepth(24).maxNumberLength(20)</span>
+<span class="fc" id="L35">            .maxStringLength(40_000).build()).enable(StreamReadFeature.STRICT_DUPLICATE_DETECTION).build())</span>
+<span class="fc" id="L36">        .enable(MapperFeature.SORT_PROPERTIES_ALPHABETICALLY)</span>
+<span class="fc" id="L37">        .disable(MapperFeature.ALLOW_COERCION_OF_SCALARS)</span>
+<span class="fc" id="L38">        .disable(DeserializationFeature.ACCEPT_FLOAT_AS_INT)</span>
+<span class="fc" id="L39">        .enable(SerializationFeature.ORDER_MAP_ENTRIES_BY_KEYS)</span>
+<span class="fc" id="L40">        .enable(DeserializationFeature.FAIL_ON_TRAILING_TOKENS)</span>
+<span class="fc" id="L41">        .enable(DeserializationFeature.FAIL_ON_NULL_FOR_PRIMITIVES)</span>
+<span class="fc" id="L42">        .enable(DeserializationFeature.FAIL_ON_MISSING_CREATOR_PROPERTIES)</span>
+<span class="fc" id="L43">        .enable(DeserializationFeature.FAIL_ON_NULL_CREATOR_PROPERTIES)</span>
+<span class="fc" id="L44">        .enable(DeserializationFeature.FAIL_ON_NUMBERS_FOR_ENUMS).build();</span>
+    static {
+<span class="fc" id="L46">        JSON.coercionConfigFor(LogicalType.Textual).setCoercion(CoercionInputShape.Integer, CoercionAction.Fail)</span>
+<span class="fc" id="L47">            .setCoercion(CoercionInputShape.Float, CoercionAction.Fail).setCoercion(CoercionInputShape.Boolean, CoercionAction.Fail);</span>
+    }
+<span class="fc" id="L49">    private static final CanonicalCodec&lt;String&gt; HASH = new CanonicalCodec&lt;&gt;() {</span>
+<span class="nc" id="L50">        @Override public String id() { return &quot;darboux-canonical-json/v1&quot;; }</span>
+<span class="fc" id="L51">        @Override public String canonicalForm(String value) { return value; }</span>
+    };
+    private DarbouxJson() { }
+
+    public static String encodeRequest(DarbouxRequest request) {
+<span class="fc" id="L56">        String encoded = canonical(requestDocument(request));</span>
+<span class="fc" id="L57">        requireSize(encoded, MAX_REQUEST_CHARACTERS);</span>
+<span class="fc" id="L58">        return encoded;</span>
+    }
+
+    public static DarbouxRequest decodeRequest(String payload) {
+<span class="fc" id="L62">        requireSize(payload, MAX_REQUEST_CHARACTERS);</span>
+<span class="fc" id="L63">        try { return request(JSON.readValue(payload, RequestDocument.class)); }</span>
+<span class="fc" id="L64">        catch (IOException | RuntimeException invalid) { throw new IllegalArgumentException(&quot;INVALID_DARBOUX_REQUEST&quot;, invalid); }</span>
+    }
+
+<span class="fc" id="L67">    public static String requestHash(DarbouxRequest request) { return HASH.contentHash(encodeRequest(request)); }</span>
+
+    /** Exports every retained certificate even when a later resource stop made the search incomplete. */
+    public static String encodeEvidence(DarbouxRunEvidence evidence) {
+<span class="fc" id="L71">        var body = body(evidence);</span>
+<span class="fc" id="L72">        return canonical(new Envelope(body, HASH.contentHash(canonical(body))));</span>
+    }
+
+    /**
+     * Bounded import verifies structural consistency and content hashes. Hashes are not signatures;
+     * callers must replay identities or authenticate producer provenance before trusting the claims.
+     */
+    public static DarbouxRunEvidence decodeEvidence(String payload) {
+<span class="fc" id="L80">        requireSize(payload, MAX_EVIDENCE_CHARACTERS);</span>
+        try {
+<span class="fc" id="L82">            var envelope = JSON.readValue(payload, Envelope.class);</span>
+<span class="fc" id="L83">            var body = envelope.body();</span>
+<span class="pc bpc" id="L84" title="1 of 2 branches missed.">            if (!DarbouxRunEvidence.SCHEMA.equals(body.schema())</span>
+<span class="pc bpc" id="L85" title="1 of 2 branches missed.">                    || !DarbouxRunEvidence.IDENTITY_SCOPE.equals(body.identityScope())</span>
+<span class="pc bpc" id="L86" title="1 of 2 branches missed.">                    || !DarbouxRunEvidence.VERIFICATION.equals(body.verification()))</span>
+<span class="nc" id="L87">                throw new IllegalArgumentException(&quot;INVALID_DARBOUX_EVIDENCE_SCHEMA&quot;);</span>
+<span class="fc" id="L88">            var request = request(body.request());</span>
+<span class="fc bfc" id="L89" title="All 2 branches covered.">            if (!requestHash(request).equals(body.requestHash()))</span>
+<span class="fc" id="L90">                throw new IllegalArgumentException(&quot;DARBOUX_REQUEST_HASH_MISMATCH&quot;);</span>
+<span class="fc" id="L91">            var result = body.result();</span>
+<span class="pc bpc" id="L92" title="1 of 2 branches missed.">            if (result.certificates().size() &gt; Math.min(1_000_000, request.limits().maximumTerms()))</span>
+<span class="nc" id="L93">                throw new IllegalArgumentException(&quot;DARBOUX_CERTIFICATE_COUNT_LIMIT&quot;);</span>
+<span class="fc" id="L94">            var certificates = result.certificates().stream().map(c -&gt; new DarbouxPolynomials.Certificate(request.field(),</span>
+<span class="fc" id="L95">                polynomial(c.polynomial(), request.field().dx().ring(), IterationLimits.MAX_RUNTIME_BITS),</span>
+<span class="fc" id="L96">                polynomial(c.cofactor(), request.field().dx().ring(), IterationLimits.MAX_RUNTIME_BITS))).toList();</span>
+<span class="fc" id="L97">            var run = new DarbouxRunEvidence(request, new DarbouxPolynomials.Result(result.status(), certificates,</span>
+<span class="fc" id="L98">                result.reason(), result.mathematicalWork(), result.cofactorSupportSize(), result.cofactorCandidates(),</span>
+<span class="fc" id="L99">                result.spectralRejections(), result.linearSolves()));</span>
+<span class="pc bpc" id="L100" title="1 of 2 branches missed.">            if (run.complete() != body.searchComplete()</span>
+<span class="pc bpc" id="L101" title="1 of 2 branches missed.">                    || !HASH.contentHash(canonical(body(run))).equals(envelope.contentHash()))</span>
+<span class="nc" id="L102">                throw new IllegalArgumentException(&quot;DARBOUX_RUN_HASH_MISMATCH&quot;);</span>
+<span class="fc" id="L103">            return run;</span>
+<span class="fc" id="L104">        } catch (IOException | RuntimeException invalid) {</span>
+<span class="fc" id="L105">            throw new IllegalArgumentException(&quot;INVALID_DARBOUX_EVIDENCE&quot;, invalid);</span>
+        }
+    }
+
+    private static Body body(DarbouxRunEvidence evidence) {
+<span class="fc" id="L110">        var result = evidence.result();</span>
+<span class="fc" id="L111">        var certificates = evidence.certificates().stream()</span>
+<span class="fc" id="L112">            .map(c -&gt; new CertificateDocument(terms(c.polynomial()), terms(c.cofactor()))).toList();</span>
+<span class="fc" id="L113">        return new Body(DarbouxRunEvidence.SCHEMA, requestHash(evidence.request()), requestDocument(evidence.request()),</span>
+<span class="fc" id="L114">            new ResultDocument(result.status(), result.reason(), result.work(), result.cofactorSupportSize(),</span>
+<span class="fc" id="L115">                result.cofactorCandidates(), result.spectralRejections(), result.linearSolves(), certificates),</span>
+<span class="fc" id="L116">            evidence.complete(), DarbouxRunEvidence.IDENTITY_SCOPE, DarbouxRunEvidence.VERIFICATION);</span>
+    }
+
+    private static RequestDocument requestDocument(DarbouxRequest request) {
+<span class="fc" id="L120">        var ring = request.field().dx().ring();</span>
+<span class="fc" id="L121">        return new RequestDocument(REQUEST_SCHEMA,</span>
+<span class="fc" id="L122">            new FieldDocument(new RingDocument(&quot;Q&quot;, ring.variables().stream().map(PolynomialVariable::id).toList(),</span>
+<span class="fc" id="L123">                ring.monomialOrder()), terms(request.field().dx()), terms(request.field().dy())),</span>
+<span class="fc" id="L124">            request.operation(), request.maximumDegree(), terms(request.prescribedCofactor()),</span>
+<span class="fc" id="L125">            request.coefficientGrid().stream().map(ExactRational::toString).toList(),</span>
+<span class="pc" id="L126">            request.singularities().stream().map(p -&gt; new PointDocument(p.x().toString(), p.y().toString())).toList(),</span>
+<span class="fc" id="L127">            request.pruning(), request.limits());</span>
+    }
+
+    private static DarbouxRequest request(RequestDocument document) {
+<span class="pc bpc" id="L131" title="2 of 4 branches missed.">        if (!REQUEST_SCHEMA.equals(document.schema()) || !&quot;Q&quot;.equals(document.field().ring().coefficientDomain()))</span>
+<span class="nc" id="L132">            throw new IllegalArgumentException(&quot;INVALID_DARBOUX_REQUEST_SCHEMA_OR_RING&quot;);</span>
+<span class="fc" id="L133">        var ringData = document.field().ring();</span>
+<span class="pc bpc" id="L134" title="3 of 6 branches missed.">        if (ringData.variables().size() != 2 || document.coefficientGrid().size() &gt; 33 || document.singularities().size() &gt; 32)</span>
+<span class="nc" id="L135">            throw new IllegalArgumentException(&quot;DARBOUX_INPUT_COLLECTION_LIMIT&quot;);</span>
+<span class="fc" id="L136">        var ring = new PolynomialRing&lt;&gt;(ExactRationalField.INSTANCE,</span>
+<span class="fc" id="L137">            ringData.variables().stream().map(PolynomialVariable::new).toList(), ringData.monomialOrder());</span>
+<span class="fc" id="L138">        var field = new DarbouxPolynomials.Field(polynomial(document.field().dx(), ring, DarbouxPolynomials.MAX_INPUT_BITS),</span>
+<span class="fc" id="L139">            polynomial(document.field().dy(), ring, DarbouxPolynomials.MAX_INPUT_BITS));</span>
+<span class="fc" id="L140">        return new DarbouxRequest(field, document.operation(), document.maximumDegree(),</span>
+<span class="fc" id="L141">            polynomial(document.prescribedCofactor(), ring, DarbouxPolynomials.MAX_COFACTOR_BITS),</span>
+<span class="fc" id="L142">            document.coefficientGrid().stream().map(q -&gt; rational(q, DarbouxPolynomials.MAX_INPUT_BITS)).toList(),</span>
+<span class="pc" id="L143">            document.singularities().stream().map(p -&gt; new DarbouxPolynomials.Point(</span>
+<span class="pc" id="L144">                rational(p.x(), DarbouxPolynomials.MAX_INPUT_BITS), rational(p.y(), DarbouxPolynomials.MAX_INPUT_BITS))).toList(),</span>
+<span class="fc" id="L145">            document.pruning(), document.limits());</span>
+    }
+
+    private static List&lt;TermDocument&gt; terms(SparsePolynomial&lt;ExactRational&gt; polynomial) {
+<span class="fc" id="L149">        return polynomial.terms().entrySet().stream().map(term -&gt; new TermDocument(term.getKey().exponent(0),</span>
+<span class="fc" id="L150">            term.getKey().exponent(1), term.getValue().toString())).toList();</span>
+    }
+
+    private static SparsePolynomial&lt;ExactRational&gt; polynomial(List&lt;TermDocument&gt; terms, PolynomialRing&lt;ExactRational&gt; ring,
+            int maximumBits) {
+<span class="pc bpc" id="L155" title="1 of 2 branches missed.">        if (terms.size() &gt; 45) throw new IllegalArgumentException(&quot;DARBOUX_POLYNOMIAL_TERM_LIMIT&quot;);</span>
+<span class="fc" id="L156">        Map&lt;Monomial, ExactRational&gt; coefficients = new TreeMap&lt;&gt;(ring.monomialComparator());</span>
+<span class="fc bfc" id="L157" title="All 2 branches covered.">        for (var term : terms) {</span>
+<span class="pc bpc" id="L158" title="3 of 6 branches missed.">            if (term.xPower() &lt; 0 || term.yPower() &lt; 0 || term.xPower() &gt; DarbouxPolynomials.MAX_DEGREE</span>
+<span class="pc bpc" id="L159" title="1 of 2 branches missed.">                    || term.yPower() &gt; DarbouxPolynomials.MAX_DEGREE - term.xPower())</span>
+<span class="nc" id="L160">                throw new IllegalArgumentException(&quot;DARBOUX_POLYNOMIAL_DEGREE_LIMIT&quot;);</span>
+<span class="fc" id="L161">            var coefficient = rational(term.coefficient(), maximumBits);</span>
+<span class="pc bpc" id="L162" title="2 of 4 branches missed.">            if (coefficient.isZero() || coefficients.put(Monomial.of(term.xPower(), term.yPower()), coefficient) != null)</span>
+<span class="nc" id="L163">                throw new IllegalArgumentException(&quot;DARBOUX_ZERO_OR_DUPLICATE_TERM&quot;);</span>
+<span class="fc" id="L164">        }</span>
+<span class="fc" id="L165">        return new SparsePolynomial&lt;&gt;(ring, coefficients);</span>
+    }
+
+    private static ExactRational rational(String text, int maximumBits) {
+        // Check before BigInteger construction and gcd; decimal/exponent input is intentionally unsupported.
+<span class="fc" id="L170">        int maximumCharacters = 2 * (int) Math.ceil(maximumBits * 0.302) + 3;</span>
+<span class="pc bpc" id="L171" title="2 of 6 branches missed.">        if (text == null || text.length() &gt; maximumCharacters || !text.matches(&quot;-?(0|[1-9][0-9]*)(/[1-9][0-9]*)?&quot;))</span>
+<span class="fc" id="L172">            throw new IllegalArgumentException(&quot;DARBOUX_REQUIRES_EXACT_RATIONAL_STRING&quot;);</span>
+<span class="fc" id="L173">        int slash = text.indexOf('/');</span>
+<span class="pc bpc" id="L174" title="1 of 2 branches missed.">        var numerator = new BigInteger(slash &lt; 0 ? text : text.substring(0, slash));</span>
+<span class="pc bpc" id="L175" title="1 of 2 branches missed.">        var denominator = slash &lt; 0 ? BigInteger.ONE : new BigInteger(text.substring(slash + 1));</span>
+<span class="pc bpc" id="L176" title="1 of 2 branches missed.">        if (Math.max(numerator.abs().bitLength(), denominator.bitLength()) &gt; maximumBits)</span>
+<span class="nc" id="L177">            throw new IllegalArgumentException(&quot;DARBOUX_RATIONAL_BIT_LIMIT&quot;);</span>
+<span class="fc" id="L178">        return new ExactRational(numerator, denominator);</span>
+    }
+
+    private static String canonical(Object value) {
+<span class="fc" id="L182">        try { return JSON.writeValueAsString(value); }</span>
+<span class="nc" id="L183">        catch (IOException invalid) { throw new IllegalArgumentException(&quot;INVALID_DARBOUX_TRANSPORT&quot;, invalid); }</span>
+    }
+    private static void requireSize(String payload, int maximum) {
+<span class="pc bpc" id="L186" title="1 of 4 branches missed.">        if (payload == null || payload.length() &gt; maximum) throw new IllegalArgumentException(&quot;DARBOUX_PAYLOAD_LIMIT&quot;);</span>
+<span class="fc" id="L187">    }</span>
+
+<span class="fc" id="L189">    private record RingDocument(String coefficientDomain, List&lt;String&gt; variables, PolynomialRing.MonomialOrder monomialOrder) { }</span>
+<span class="fc" id="L190">    private record TermDocument(int xPower, int yPower, String coefficient) { }</span>
+<span class="nc" id="L191">    private record PointDocument(String x, String y) { }</span>
+<span class="fc" id="L192">    private record FieldDocument(RingDocument ring, List&lt;TermDocument&gt; dx, List&lt;TermDocument&gt; dy) { }</span>
+<span class="fc" id="L193">    private record RequestDocument(String schema, FieldDocument field, DarbouxRequest.Operation operation, int maximumDegree,</span>
+        List&lt;TermDocument&gt; prescribedCofactor, List&lt;String&gt; coefficientGrid, List&lt;PointDocument&gt; singularities,
+        DarbouxPolynomials.Pruning pruning, IterationLimits limits) { }
+<span class="fc" id="L196">    private record CertificateDocument(List&lt;TermDocument&gt; polynomial, List&lt;TermDocument&gt; cofactor) { }</span>
+<span class="fc" id="L197">    private record ResultDocument(DarbouxPolynomials.Status status, String reason, long mathematicalWork,</span>
+        int cofactorSupportSize, long cofactorCandidates, long spectralRejections, long linearSolves,
+        List&lt;CertificateDocument&gt; certificates) { }
+<span class="fc" id="L200">    private record Body(String schema, String requestHash, RequestDocument request, ResultDocument result,</span>
+        boolean searchComplete, String identityScope, String verification) { }
+<span class="fc" id="L202">    private record Envelope(Body body, String contentHash) { }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

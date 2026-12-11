@@ -414,7 +414,7 @@ import java.util.Set;
 <span class="fc" id="L414">                return Outcome.CONFIRMED;</span>
             }
 <span class="fc" id="L416">            boolean explorationBudgetReached =</span>
-<span class="pc bpc" id="L417" title="3 of 4 branches missed.">                exploredStates &gt;= budget.maxExploredStates() &amp;&amp; !frontier.isEmpty();</span>
+<span class="pc bpc" id="L417" title="1 of 4 branches missed.">                exploredStates &gt;= budget.maxExploredStates() &amp;&amp; !frontier.isEmpty();</span>
 <span class="pc bpc" id="L418" title="3 of 6 branches missed.">            if (generationBudgetReached</span>
                     || candidateBudgetReached
                     || explorationBudgetReached) {

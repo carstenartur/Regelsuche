@@ -12,7 +12,7 @@ final class ChirpFrequencySeeds {
 <span class="fc" id="L12">        var seeds = new ArrayList&lt;double[]&gt;(2);</span>
 <span class="fc" id="L13">        Window left = measure(z, detrended, true);</span>
 <span class="fc" id="L14">        Window right = measure(z, detrended, false);</span>
-<span class="pc bpc" id="L15" title="2 of 4 branches missed.">        if (left != null &amp;&amp; right != null) {</span>
+<span class="fc bfc" id="L15" title="All 4 branches covered.">        if (left != null &amp;&amp; right != null) {</span>
 <span class="fc" id="L16">            double acceleration = (right.omega - left.omega) / (right.midpoint - left.midpoint);</span>
 <span class="fc" id="L17">            double omega = left.omega - acceleration * left.midpoint;</span>
 <span class="pc bpc" id="L18" title="1 of 4 branches missed.">            if (omega &gt; 0 &amp;&amp; omega &lt; maxOmega) {</span>
@@ -52,7 +52,7 @@ final class ChirpFrequencySeeds {
 <span class="pc bpc" id="L52" title="2 of 4 branches missed.">        if (span &lt; 0.5 || Arrays.stream(coordinates).mapToDouble(row -&gt; row[0]).distinct().count() &lt; 12) return null;</span>
 <span class="fc" id="L53">        double omega = HarmonicFrequencySearch.estimate(coordinates, response, 0);</span>
         // Partial waves are confounded with a residual trend. Require at least three quarters of a cycle.
-<span class="pc bpc" id="L55" title="1 of 2 branches missed.">        if (!(omega * span &gt;= 1.5 * Math.PI)) return null;</span>
+<span class="fc bfc" id="L55" title="All 2 branches covered.">        if (!(omega * span &gt;= 1.5 * Math.PI)) return null;</span>
 <span class="fc" id="L56">        return new Window((min + max) / 2, omega);</span>
     }
 }

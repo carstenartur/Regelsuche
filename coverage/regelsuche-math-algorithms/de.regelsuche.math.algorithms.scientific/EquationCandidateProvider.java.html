@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../../jacoco-resources/report.gif" type="image/gif"/><title>EquationCandidateProvider.java</title><link rel="stylesheet" href="../../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../../index.html" class="el_report">Regelsuche Coverage</a> &gt; <a href="../index.html" class="el_bundle">regelsuche-math-algorithms</a> &gt; <a href="index.source.html" class="el_package">de.regelsuche.math.algorithms.scientific</a> &gt; <span class="el_source">EquationCandidateProvider.java</span></div><h1>EquationCandidateProvider.java</h1><pre class="source lang-java linenums">package de.regelsuche.math.algorithms.scientific;
 
 import java.util.List;
+import java.util.Objects;
+import java.util.Optional;
 
 /**
  * Optional, caller-supplied proposals over the typed measurement language. A provider receives
@@ -13,14 +15,36 @@ public interface EquationCandidateProvider {
     String id();
     List&lt;ScientificFormula&gt; propose(EquationCandidateContext context);
 
+    /** A single invocation's proposals and evidence; legacy callbacks explicitly have no generation accounting. */
+    record Generation(List&lt;ScientificFormula&gt; proposals, Optional&lt;EquationGenerationEvidence&gt; evidence) {
+<span class="fc" id="L20">        public Generation {</span>
+<span class="fc" id="L21">            proposals = List.copyOf(proposals);</span>
+<span class="fc" id="L22">            Objects.requireNonNull(evidence, &quot;evidence&quot;);</span>
+<span class="fc" id="L23">        }</span>
+    }
+
+    /**
+     * The common pipeline retains this returned evidence, never a provider's mutable last-call accessor.
+     * The shared ledger accepts only {@link EquationCandidateWorkBudget#GENERATION_UNIT}; unrelated resource
+     * units must not be relabelled as these operations. Legacy callbacks remain explicitly unmetered.
+     */
+    default Generation generate(EquationCandidateContext context) {
+<span class="fc" id="L32">        return new Generation(propose(context), Optional.empty());</span>
+    }
+
+    /** Explicit generation grant, separate from the unchanged fitting context's budget. */
+    default Generation generate(EquationCandidateContext context, long assignedGeneration) {
+<span class="fc" id="L37">        return generate(context);</span>
+    }
+
     /**
      * Whether this provider interprets its rows as one scalar graph. Grouped entry points
      * reject such providers before invocation because the context does not carry series IDs.
      * Callers using the ungrouped entry point are responsible for supplying one graph.
      */
-<span class="nc" id="L21">    default boolean requiresSingleSeries() { return false; }</span>
+<span class="nc" id="L45">    default boolean requiresSingleSeries() { return false; }</span>
 
     /** Called once for each attempted common fit, before any holdout validation of that proposal. */
-<span class="fc" id="L24">    default void observe(EquationCandidateFeedback feedback) {}</span>
+<span class="fc" id="L48">    default void observe(EquationCandidateFeedback feedback) {}</span>
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

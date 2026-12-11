@@ -43,9 +43,9 @@ final class DiscoveryDomainWorkbench {
 <span class="fc" id="L43">        var entry = catalog.find(text(input, &quot;domainId&quot;), text(input, &quot;revision&quot;))</span>
 <span class="fc" id="L44">            .filter(value -&gt; value.providerId().equals(text(input, &quot;providerId&quot;)))</span>
 <span class="fc" id="L45">            .orElseThrow(() -&gt; new IllegalArgumentException(&quot;domain is not enabled by this host&quot;));</span>
-<span class="pc bpc" id="L46" title="1 of 3 branches missed.">        var budget = switch (text(input, &quot;budget&quot;)) {</span>
+<span class="fc bfc" id="L46" title="All 3 branches covered.">        var budget = switch (text(input, &quot;budget&quot;)) {</span>
 <span class="fc" id="L47">            case &quot;small&quot; -&gt; DiscoveryBudgets.small();</span>
-<span class="nc" id="L48">            case &quot;tiny&quot; -&gt; DiscoveryBudgets.tiny();</span>
+<span class="fc" id="L48">            case &quot;tiny&quot; -&gt; DiscoveryBudgets.tiny();</span>
 <span class="fc" id="L49">            default -&gt; throw new IllegalArgumentException(&quot;budget must be small or tiny&quot;);</span>
         };
 <span class="fc" id="L51">        return RegelsucheDiscovery.forRegistration(entry).campaign(text(input, &quot;campaignId&quot;))</span>

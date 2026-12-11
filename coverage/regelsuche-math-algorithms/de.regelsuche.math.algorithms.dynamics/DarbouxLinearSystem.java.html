@@ -1,0 +1,120 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../../jacoco-resources/report.gif" type="image/gif"/><title>DarbouxLinearSystem.java</title><link rel="stylesheet" href="../../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../../index.html" class="el_report">Regelsuche Coverage</a> &gt; <a href="../index.html" class="el_bundle">regelsuche-math-algorithms</a> &gt; <a href="index.source.html" class="el_package">de.regelsuche.math.algorithms.dynamics</a> &gt; <span class="el_source">DarbouxLinearSystem.java</span></div><h1>DarbouxLinearSystem.java</h1><pre class="source lang-java linenums">package de.regelsuche.math.algorithms.dynamics;
+
+import de.regelsuche.math.algorithms.certificates.CertificateWork;
+import de.regelsuche.math.algorithms.equivalence.Rational;
+import de.regelsuche.math.algorithms.linalg.ExactLinearSystem.ExactMatrix;
+import de.regelsuche.math.algorithms.linalg.ExactLinearSystem.RowOrigin;
+import de.regelsuche.math.algorithms.linalg.ExactRrefSolver;
+import de.regelsuche.polynomial.Monomial;
+import de.regelsuche.polynomial.SparsePolynomial;
+import de.regelsuche.representation.RepresentationBridge.Budget;
+import de.regelsuche.scalar.ExactRational;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+import java.util.TreeSet;
+import java.util.function.BooleanSupplier;
+import java.util.stream.IntStream;
+
+/** Coefficient compilation and exact-kernel reuse; no second rational elimination implementation. */
+final class DarbouxLinearSystem {
+    private DarbouxLinearSystem() {}
+<span class="fc" id="L22">    static final class Tally { long solves; }</span>
+
+    static void solve(DarbouxPolynomials.Prescription request, List&lt;DarbouxPolynomials.Certificate&gt; certificates,
+                      boolean includeConstants,
+                      Tally tally, CertificateWork work, BooleanSupplier cancellation) {
+<span class="fc" id="L27">        var basis = DarbouxPolynomials.basis(request.maximumDegree(), work);</span>
+<span class="fc" id="L28">        var images = new ArrayList&lt;Map&lt;Monomial, ExactRational&gt;&gt;();</span>
+<span class="fc" id="L29">        var rows = new TreeSet&lt;&gt;(request.field().dx().ring().monomialComparator());</span>
+<span class="fc" id="L30">        long retained = retained(certificates);</span>
+<span class="fc bfc" id="L31" title="All 2 branches covered.">        for (var monomial : basis) {</span>
+<span class="fc" id="L32">            var image = image(request, monomial, work);</span>
+<span class="fc" id="L33">            images.add(image);</span>
+<span class="fc" id="L34">            rows.addAll(image.keySet());</span>
+<span class="fc" id="L35">            work.cells(retained + (long) basis.size() * (rows.size() + 1));</span>
+<span class="fc" id="L36">        }</span>
+        // The zero operator still needs a single all-zero row for the existing RREF representation.
+<span class="fc bfc" id="L38" title="All 2 branches covered.">        if (rows.isEmpty()) rows.add(Monomial.one(2));</span>
+        // Reserve matrix copies plus a possibly full-dimensional nullspace and
+        // particular solution, including construction and canonical certificate copies.
+<span class="fc" id="L41">        long workspaceCells = 6L * rows.size() * (basis.size() + 1)</span>
+<span class="fc" id="L42">            + 4L * basis.size() * (basis.size() + 1);</span>
+<span class="fc" id="L43">        work.cells(retained + workspaceCells);</span>
+<span class="fc" id="L44">        var matrix = new ArrayList&lt;List&lt;Rational&gt;&gt;();</span>
+<span class="fc" id="L45">        var origins = new ArrayList&lt;RowOrigin&gt;();</span>
+<span class="fc bfc" id="L46" title="All 2 branches covered.">        for (var row : rows) {</span>
+<span class="fc" id="L47">            var coefficients = new ArrayList&lt;Rational&gt;();</span>
+<span class="fc bfc" id="L48" title="All 2 branches covered.">            for (var image : images) {</span>
+<span class="fc" id="L49">                work.charge(1);</span>
+<span class="fc" id="L50">                coefficients.add(Rational.fromExact(image.getOrDefault(row, ExactRational.ZERO)));</span>
+<span class="fc" id="L51">            }</span>
+<span class="fc" id="L52">            matrix.add(coefficients);</span>
+<span class="fc" id="L53">            origins.add(new RowOrigin(origins.size(), &quot;coefficient &quot; + row.canonicalMaterial()));</span>
+<span class="fc" id="L54">        }</span>
+<span class="fc" id="L55">        var variables = IntStream.range(0, basis.size()).mapToObj(i -&gt; &quot;p&quot; + i).toList();</span>
+<span class="fc" id="L56">        int allowance = (int) Math.min(Integer.MAX_VALUE, work.remainingLimits().maximumWork());</span>
+<span class="fc" id="L57">        tally.solves++;</span>
+<span class="fc" id="L58">        var result = new ExactRrefSolver().solveHomogeneous(new ExactMatrix(matrix), variables, origins,</span>
+<span class="fc" id="L59">            new Budget(allowance), work::charge);</span>
+<span class="fc" id="L60">        work.charge(0);</span>
+<span class="pc bpc" id="L61" title="1 of 2 branches missed.">        if (result.status() == ExactRrefSolver.Status.BUDGET_INCONCLUSIVE) throw new CertificateWork.Stop(&quot;WORK_LIMIT&quot;);</span>
+<span class="pc" id="L62">        var reduction = result.reduction().orElseThrow(() -&gt; new IllegalStateException(&quot;DARBOUX_RREF_FAILED&quot;));</span>
+<span class="fc bfc" id="L63" title="All 2 branches covered.">        for (var vector : reduction.nullspaceBasis()) {</span>
+<span class="fc" id="L64">            var terms = DarbouxArithmetic.terms(request.field().dx().ring());</span>
+<span class="fc bfc" id="L65" title="All 2 branches covered.">            for (int i = 0; i &lt; basis.size(); i++) {</span>
+<span class="fc" id="L66">                work.charge(1);</span>
+<span class="fc" id="L67">                var coefficient = work.check(vector.get(i).exactValue());</span>
+<span class="fc bfc" id="L68" title="All 2 branches covered.">                if (!coefficient.isZero()) terms.put(basis.get(i), coefficient);</span>
+            }
+<span class="fc" id="L70">            var polynomial = new SparsePolynomial&lt;&gt;(request.field().dx().ring(), terms);</span>
+<span class="fc bfc" id="L71" title="All 4 branches covered.">            if (polynomial.isConstant() &amp;&amp; !includeConstants) continue;</span>
+<span class="fc" id="L72">            var scale = polynomial.leadingCoefficient();</span>
+<span class="fc" id="L73">            var normalized = DarbouxArithmetic.terms(polynomial.ring());</span>
+<span class="fc bfc" id="L74" title="All 2 branches covered.">            for (var term : polynomial.terms().entrySet()) {</span>
+<span class="fc" id="L75">                normalized.put(term.getKey(), work.div(term.getValue(), scale));</span>
+<span class="fc" id="L76">            }</span>
+<span class="fc" id="L77">            var certificate = new DarbouxPolynomials.Certificate(request.field(),</span>
+<span class="fc" id="L78">                new SparsePolynomial&lt;&gt;(polynomial.ring(), normalized), request.cofactor());</span>
+<span class="fc" id="L79">            var verification = DarbouxVerifier.verify(request.field(), certificate,</span>
+<span class="fc" id="L80">                work.remainingLimits(retained + workspaceCells), cancellation);</span>
+<span class="fc" id="L81">            work.chargeCompleted(verification.work());</span>
+<span class="fc" id="L82">            work.charge(0);</span>
+<span class="pc bpc" id="L83" title="1 of 2 branches missed.">            if (!verification.valid()) {</span>
+<span class="nc bnc" id="L84" title="All 2 branches missed.">                if (verification.inconclusive()) throw new CertificateWork.Stop(verification.reason());</span>
+<span class="nc" id="L85">                throw new IllegalStateException(&quot;DARBOUX_CERTIFICATE_REJECTED: &quot; + verification.reason());</span>
+            }
+<span class="fc" id="L87">            retained += 1L + certificate.polynomial().termCount() + certificate.cofactor().termCount();</span>
+<span class="fc" id="L88">            work.cells(retained + workspaceCells);</span>
+<span class="fc" id="L89">            certificates.add(certificate);</span>
+<span class="fc" id="L90">        }</span>
+<span class="fc" id="L91">    }</span>
+
+    private static long retained(List&lt;DarbouxPolynomials.Certificate&gt; certificates) {
+<span class="fc" id="L94">        long count = 0;</span>
+<span class="fc bfc" id="L95" title="All 2 branches covered.">        for (var certificate : certificates) count += 1L + certificate.polynomial().termCount()</span>
+<span class="fc" id="L96">            + certificate.cofactor().termCount();</span>
+<span class="fc" id="L97">        return count;</span>
+    }
+
+    private static Map&lt;Monomial, ExactRational&gt; image(DarbouxPolynomials.Prescription request, Monomial monomial,
+                                                     CertificateWork work) {
+<span class="fc" id="L102">        var result = DarbouxArithmetic.terms(request.field().dx().ring());</span>
+<span class="fc bfc" id="L103" title="All 2 branches covered.">        for (int axis = 0; axis &lt; 2; axis++) {</span>
+<span class="fc" id="L104">            int power = monomial.exponent(axis);</span>
+<span class="fc bfc" id="L105" title="All 2 branches covered.">            if (power == 0) continue;</span>
+<span class="fc bfc" id="L106" title="All 2 branches covered.">            var derivative = Monomial.of(monomial.exponent(0) - (axis == 0 ? 1 : 0),</span>
+<span class="fc bfc" id="L107" title="All 2 branches covered.">                monomial.exponent(1) - (axis == 1 ? 1 : 0));</span>
+<span class="fc bfc" id="L108" title="All 2 branches covered.">            var component = axis == 0 ? request.field().dx() : request.field().dy();</span>
+<span class="fc bfc" id="L109" title="All 2 branches covered.">            for (var term : component.terms().entrySet()) {</span>
+<span class="fc" id="L110">                var coefficient = work.mul(term.getValue(), ExactRational.integer(power));</span>
+<span class="fc" id="L111">                DarbouxArithmetic.merge(result, derivative.multiply(term.getKey()), coefficient, work);</span>
+<span class="fc" id="L112">            }</span>
+        }
+<span class="fc bfc" id="L114" title="All 2 branches covered.">        for (var term : request.cofactor().terms().entrySet()) {</span>
+<span class="fc" id="L115">            DarbouxArithmetic.merge(result, monomial.multiply(term.getKey()), term.getValue().negate(), work);</span>
+<span class="fc" id="L116">        }</span>
+<span class="fc" id="L117">        return result;</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

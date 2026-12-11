@@ -70,7 +70,7 @@ final class NestedPhaseSearch {
 <span class="fc" id="L70">            var coordinates = new double[x.length][1];</span>
 <span class="fc bfc" id="L71" title="All 2 branches covered.">            for (int i = 0; i &lt; x.length; i++) coordinates[i][0] = axis.argument.applyAsDouble(x[i]);</span>
 <span class="fc" id="L72">            double omega = HarmonicFrequencySearch.estimate(coordinates, y, 0);</span>
-<span class="pc bpc" id="L73" title="2 of 4 branches missed.">            if (!(omega &gt; 0 &amp;&amp; Double.isFinite(omega))) continue;</span>
+<span class="pc bpc" id="L73" title="1 of 4 branches missed.">            if (!(omega &gt; 0 &amp;&amp; Double.isFinite(omega))) continue;</span>
 <span class="fc" id="L74">            var phase = ScientificFormula.literal(omega).multiply(axis.argument);</span>
 <span class="fc" id="L75">            double[] sine = new double[x.length];</span>
 <span class="fc" id="L76">            double[] cosine = new double[x.length];</span>

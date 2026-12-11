@@ -3,73 +3,90 @@
 import java.util.ArrayList;
 import java.util.EnumMap;
 import java.util.List;
+import java.util.Optional;
 
 /** Mutable instrumentation belongs to one search invocation and never affects candidate decisions. */
 final class SearchDiagnostics {
     private final boolean enabled;
     private final long started;
-<span class="fc" id="L11">    private final List&lt;Recorder&gt; stages = new ArrayList&lt;&gt;();</span>
+<span class="fc" id="L12">    private final List&lt;Recorder&gt; stages = new ArrayList&lt;&gt;();</span>
+<span class="fc" id="L13">    private final List&lt;EquationGenerationEvidence&gt; generations = new ArrayList&lt;&gt;();</span>
+<span class="fc" id="L14">    private Optional&lt;EquationSearchEvidence.Work&gt; optionalWork = Optional.empty();</span>
 
-<span class="fc" id="L13">    SearchDiagnostics(boolean enabled) {</span>
-<span class="fc" id="L14">        this.enabled = enabled;</span>
-<span class="fc bfc" id="L15" title="All 2 branches covered.">        started = enabled ? System.nanoTime() : 0;</span>
-<span class="fc" id="L16">    }</span>
+<span class="fc" id="L16">    SearchDiagnostics(boolean enabled) {</span>
+<span class="fc" id="L17">        this.enabled = enabled;</span>
+<span class="fc bfc" id="L18" title="All 2 branches covered.">        started = enabled ? System.nanoTime() : 0;</span>
+<span class="fc" id="L19">    }</span>
 
     Recorder stage(String generator, int level) {
-<span class="fc" id="L19">        var stage = new Recorder(generator, level, enabled);</span>
-<span class="fc bfc" id="L20" title="All 2 branches covered.">        if (enabled) stages.add(stage);</span>
-<span class="fc" id="L21">        return stage;</span>
+<span class="fc" id="L22">        var stage = new Recorder(generator, level, enabled);</span>
+<span class="fc bfc" id="L23" title="All 2 branches covered.">        if (enabled) stages.add(stage);</span>
+<span class="fc" id="L24">        return stage;</span>
     }
 
     EquationSearchDiagnostics snapshot(EquationSearchDiagnostics.Termination termination) {
-<span class="fc bfc" id="L25" title="All 2 branches covered.">        return enabled ? new EquationSearchDiagnostics(stages.stream().map(Recorder::snapshot).toList(),</span>
-<span class="fc" id="L26">                termination, Math.max(0, System.nanoTime() - started)) : EquationSearchDiagnostics.empty();</span>
+<span class="fc" id="L28">        return evidence(termination).diagnostics();</span>
     }
+
+    EquationSearchEvidence evidence(EquationSearchDiagnostics.Termination termination) {
+<span class="fc bfc" id="L32" title="All 2 branches covered.">        return enabled ? new EquationSearchEvidence(stages.stream().map(Recorder::snapshot).toList(),</span>
+<span class="fc" id="L33">                termination, Math.max(0, System.nanoTime() - started), generations, optionalWork, Optional.empty())</span>
+<span class="fc" id="L34">                : EquationSearchEvidence.empty();</span>
+    }
+
+<span class="pc bpc" id="L37" title="1 of 2 branches missed.">    void generation(EquationGenerationEvidence evidence) { if (enabled) generations.add(evidence); }</span>
+    void optionalWork(EquationCandidateWorkBudget budget, FormulaSearchWork work) {
+<span class="pc bpc" id="L39" title="1 of 2 branches missed.">        if (enabled) optionalWork = Optional.of(new EquationSearchEvidence.Work(budget,</span>
+<span class="fc" id="L40">                work.candidates(), work.evaluations(), work.generationEvaluations()));</span>
+<span class="fc" id="L41">    }</span>
 
     static final class Recorder {
         private final String generator;
         private final int level;
         private final boolean enabled;
         private final long started;
-<span class="fc" id="L34">        private final EnumMap&lt;EquationSearchDiagnostics.Rejection, Long&gt; rejections =</span>
+<span class="fc" id="L48">        private final EnumMap&lt;EquationSearchDiagnostics.Rejection, Long&gt; rejections =</span>
                 new EnumMap&lt;&gt;(EquationSearchDiagnostics.Rejection.class);
         private long proposed;
         private long refits;
         private long accepted;
         private long evaluations;
-<span class="fc" id="L40">        private long elapsed = -1;</span>
+        private long validationPredictions;
+<span class="fc" id="L55">        private long elapsed = -1;</span>
 
-<span class="fc" id="L42">        private Recorder(String generator, int level, boolean enabled) {</span>
-<span class="fc" id="L43">            this.generator = generator;</span>
-<span class="fc" id="L44">            this.level = level;</span>
-<span class="fc" id="L45">            this.enabled = enabled;</span>
-<span class="fc bfc" id="L46" title="All 2 branches covered.">            started = enabled ? System.nanoTime() : 0;</span>
-<span class="fc" id="L47">        }</span>
+<span class="fc" id="L57">        private Recorder(String generator, int level, boolean enabled) {</span>
+<span class="fc" id="L58">            this.generator = generator;</span>
+<span class="fc" id="L59">            this.level = level;</span>
+<span class="fc" id="L60">            this.enabled = enabled;</span>
+<span class="fc bfc" id="L61" title="All 2 branches covered.">            started = enabled ? System.nanoTime() : 0;</span>
+<span class="fc" id="L62">        }</span>
 
-<span class="fc bfc" id="L49" title="All 2 branches covered.">        void proposed() { if (enabled) proposed++; }</span>
-<span class="fc bfc" id="L50" title="All 2 branches covered.">        void refit() { if (enabled) refits++; }</span>
-<span class="fc bfc" id="L51" title="All 2 branches covered.">        void accepted() { if (enabled) accepted++; }</span>
-<span class="fc" id="L52">        void screenRejected() { reject(EquationSearchDiagnostics.Rejection.SCREEN); }</span>
-<span class="fc" id="L53">        void nonfiniteRejected() { reject(EquationSearchDiagnostics.Rejection.NONFINITE_SCREEN); }</span>
-<span class="fc" id="L54">        void fitFailed() { reject(EquationSearchDiagnostics.Rejection.PARAMETER_FIT); }</span>
-<span class="fc" id="L55">        void fitRejected() { reject(EquationSearchDiagnostics.Rejection.FIT_VALIDATION); }</span>
-<span class="fc" id="L56">        void validationRejected() { reject(EquationSearchDiagnostics.Rejection.VALIDATION); }</span>
-<span class="fc" id="L57">        void duplicate() { reject(EquationSearchDiagnostics.Rejection.DUPLICATE); }</span>
-<span class="fc" id="L58">        void invalidFormula() { reject(EquationSearchDiagnostics.Rejection.INVALID_FORMULA); }</span>
-<span class="fc" id="L59">        void providerFailed() { reject(EquationSearchDiagnostics.Rejection.PROVIDER_FAILURE); }</span>
-<span class="fc bfc" id="L60" title="All 2 branches covered.">        void evaluations(long count) { if (enabled) evaluations += count; }</span>
+<span class="fc bfc" id="L64" title="All 2 branches covered.">        void proposed() { if (enabled) proposed++; }</span>
+<span class="fc bfc" id="L65" title="All 2 branches covered.">        void refit() { if (enabled) refits++; }</span>
+<span class="fc bfc" id="L66" title="All 2 branches covered.">        void accepted() { if (enabled) accepted++; }</span>
+<span class="fc" id="L67">        void screenRejected() { reject(EquationSearchDiagnostics.Rejection.SCREEN); }</span>
+<span class="fc" id="L68">        void nonfiniteRejected() { reject(EquationSearchDiagnostics.Rejection.NONFINITE_SCREEN); }</span>
+<span class="fc" id="L69">        void fitFailed() { reject(EquationSearchDiagnostics.Rejection.PARAMETER_FIT); }</span>
+<span class="fc" id="L70">        void fitRejected() { reject(EquationSearchDiagnostics.Rejection.FIT_VALIDATION); }</span>
+<span class="fc" id="L71">        void validationRejected() { reject(EquationSearchDiagnostics.Rejection.VALIDATION); }</span>
+<span class="fc" id="L72">        void duplicate() { reject(EquationSearchDiagnostics.Rejection.DUPLICATE); }</span>
+<span class="fc" id="L73">        void invalidFormula() { reject(EquationSearchDiagnostics.Rejection.INVALID_FORMULA); }</span>
+<span class="fc" id="L74">        void providerFailed() { reject(EquationSearchDiagnostics.Rejection.PROVIDER_FAILURE); }</span>
+<span class="fc bfc" id="L75" title="All 2 branches covered.">        void evaluations(long count) { if (enabled) evaluations += count; }</span>
+<span class="fc bfc" id="L76" title="All 2 branches covered.">        void validationPrediction() { if (enabled) validationPredictions++; }</span>
 
         private void reject(EquationSearchDiagnostics.Rejection reason) {
-<span class="fc bfc" id="L63" title="All 2 branches covered.">            if (enabled) rejections.merge(reason, 1L, Long::sum);</span>
-<span class="fc" id="L64">        }</span>
+<span class="fc bfc" id="L79" title="All 2 branches covered.">            if (enabled) rejections.merge(reason, 1L, Long::sum);</span>
+<span class="fc" id="L80">        }</span>
 
         void finish() {
-<span class="pc bpc" id="L67" title="1 of 4 branches missed.">            if (enabled &amp;&amp; elapsed &lt; 0) elapsed = Math.max(0, System.nanoTime() - started);</span>
-<span class="fc" id="L68">        }</span>
+<span class="pc bpc" id="L83" title="1 of 4 branches missed.">            if (enabled &amp;&amp; elapsed &lt; 0) elapsed = Math.max(0, System.nanoTime() - started);</span>
+<span class="fc" id="L84">        }</span>
 
-        private EquationSearchDiagnostics.Stage snapshot() {
-<span class="fc" id="L71">            return new EquationSearchDiagnostics.Stage(generator, level, proposed, refits, accepted, rejections,</span>
-<span class="fc bfc" id="L72" title="All 2 branches covered.">                    elapsed &lt; 0 ? Math.max(0, System.nanoTime() - started) : elapsed, evaluations);</span>
+        private EquationSearchEvidence.Stage snapshot() {
+<span class="fc" id="L87">            return new EquationSearchEvidence.Stage(new EquationSearchDiagnostics.Stage(generator, level, proposed,</span>
+<span class="fc bfc" id="L88" title="All 2 branches covered.">                    refits, accepted, rejections, elapsed &lt; 0 ? Math.max(0, System.nanoTime() - started) : elapsed,</span>
+                    evaluations), validationPredictions);
         }
     }
 }

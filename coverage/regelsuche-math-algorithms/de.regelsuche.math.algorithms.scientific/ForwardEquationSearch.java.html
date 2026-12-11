@@ -37,7 +37,7 @@ final class ForwardEquationSearch {
 
     /** Grows a sparse sum from the supplied columns using the same residual and rank tests. */
     static List&lt;EquationModel&gt; fitDictionary(double[][] x, double[] y, List&lt;Column&gt; columns, String family) {
-<span class="nc" id="L40">        return fitDictionary(x, y, columns, family, MAX_TERMS);</span>
+<span class="fc" id="L40">        return fitDictionary(x, y, columns, family, MAX_TERMS);</span>
     }
 
     static List&lt;EquationModel&gt; fitDictionary(double[][] x, double[] y, List&lt;Column&gt; columns, String family, int maxTerms) {
@@ -110,7 +110,7 @@ final class ForwardEquationSearch {
 <span class="fc" id="L110">                var parent = addition.parent;</span>
 <span class="fc" id="L111">                var members = (BitSet) parent.members.clone();</span>
 <span class="fc" id="L112">                members.set(addition.term.index);</span>
-<span class="pc bpc" id="L113" title="1 of 2 branches missed.">                if (retained.contains(members)) continue;</span>
+<span class="fc bfc" id="L113" title="All 2 branches covered.">                if (retained.contains(members)) continue;</span>
 <span class="fc" id="L114">                var support = new ArrayList&lt;&gt;(parent.support);</span>
 <span class="fc" id="L115">                support.add(addition.term.column);</span>
 <span class="fc" id="L116">                var model = refit(support, y, magnitude, &quot;forward_beam&quot;);</span>

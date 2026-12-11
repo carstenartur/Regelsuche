@@ -1,32 +1,63 @@
 <?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../../jacoco-resources/report.gif" type="image/gif"/><title>DynamicsDiscovery.java</title><link rel="stylesheet" href="../../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../../index.html" class="el_report">Regelsuche Coverage</a> &gt; <a href="../index.html" class="el_bundle">regelsuche-discovery-sdk</a> &gt; <a href="index.source.html" class="el_package">de.regelsuche.sdk.discovery</a> &gt; <span class="el_source">DynamicsDiscovery.java</span></div><h1>DynamicsDiscovery.java</h1><pre class="source lang-java linenums">package de.regelsuche.sdk.discovery;
 
+import de.regelsuche.discovery.dynamics.InverseControlDiscovery;
 import de.regelsuche.math.algorithms.scientific.MultipleShooting;
+import de.regelsuche.math.algorithms.scientific.InverseOscillatorDesign;
 import de.regelsuche.math.algorithms.scientific.NoiseAwareParticleDynamics;
 import de.regelsuche.math.algorithms.scientific.ParticleDynamics;
 import de.regelsuche.math.algorithms.scientific.WeakErrorsInVariables;
 import java.util.List;
+import java.util.function.BooleanSupplier;
 
-/** Public experimental dynamics contracts; all mathematical work is delegated to the shared core. */
+/** Stable dynamics entry points; empirical strategy qualification remains opt-in and separate from API stability. */
 public final class DynamicsDiscovery {
     private DynamicsDiscovery() {}
 
     public static NoiseAwareParticleDynamics.Result fitParticles(List&lt;ParticleDynamics.Trajectory&gt; fitting,
             List&lt;ParticleDynamics.Trajectory&gt; selection, NoiseAwareParticleDynamics.Options options) {
-<span class="fc" id="L15">        return ParticleDynamics.fit(fitting, selection, options);</span>
+<span class="fc" id="L18">        return ParticleDynamics.fit(fitting, selection, options);</span>
     }
 
     public static WeakErrorsInVariables.Result fitWeakEquations(WeakErrorsInVariables.Problem problem,
                                                                WeakErrorsInVariables.Options options) {
-<span class="fc" id="L20">        return WeakErrorsInVariables.fit(problem, options);</span>
+<span class="fc" id="L23">        return WeakErrorsInVariables.fit(problem, options);</span>
     }
 
     public static MultipleShooting.Result fitStateSpace(MultipleShooting.Problem problem, MultipleShooting.Options options) {
-<span class="fc" id="L24">        return MultipleShooting.fit(problem, options);</span>
+<span class="fc" id="L27">        return MultipleShooting.fit(problem, options);</span>
+    }
+
+    /** Evaluate the supplied states and parameters once, without fitting or a convergence claim. */
+    public static MultipleShooting.ForwardEvaluation evaluateStateSpace(MultipleShooting.Problem problem,
+                                                                         MultipleShooting.Options options) {
+<span class="fc" id="L33">        return MultipleShooting.evaluate(problem, options);</span>
+    }
+
+    /** Pure rollout contract, without optimization controls or a Jacobian memory reservation. */
+    public static MultipleShooting.EvaluationResult evaluateStateSpace(MultipleShooting.Problem problem,
+                                                                      MultipleShooting.EvaluationOptions options) {
+<span class="nc" id="L39">        return MultipleShooting.evaluate(problem, options);</span>
+    }
+
+    /** Compose inverse construction and independent trajectory acceptance with one bound request. */
+    public static InverseControlDiscovery.Result designAndValidateOscillator(InverseControlDiscovery.Request request) {
+<span class="fc" id="L44">        return InverseControlDiscovery.execute(request);</span>
+    }
+
+    public static InverseControlDiscovery.Result designAndValidateOscillator(InverseControlDiscovery.Request request,
+                                                                            BooleanSupplier cancellation) {
+<span class="nc" id="L49">        return InverseControlDiscovery.execute(request, cancellation);</span>
+    }
+
+    /** Design bounded controls from an explicitly prescribed trajectory and its derivatives. */
+    public static InverseOscillatorDesign.Result designOscillator(InverseOscillatorDesign.Problem problem,
+                                                                  InverseOscillatorDesign.Options options) {
+<span class="fc" id="L55">        return InverseOscillatorDesign.design(problem, options);</span>
     }
 
     public static NoiseAwareParticleDynamics.RolloutSelection selectRollouts(List&lt;ParticleDynamics.Law&gt; hypotheses,
             List&lt;ParticleDynamics.Trajectory&gt; selection, NoiseAwareParticleDynamics.RolloutOptions options) {
-<span class="fc" id="L29">        return NoiseAwareParticleDynamics.selectRollouts(hypotheses, selection, options);</span>
+<span class="fc" id="L60">        return NoiseAwareParticleDynamics.selectRollouts(hypotheses, selection, options);</span>
     }
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

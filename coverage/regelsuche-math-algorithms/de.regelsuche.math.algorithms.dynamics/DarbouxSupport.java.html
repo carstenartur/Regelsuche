@@ -1,0 +1,141 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../../jacoco-resources/report.gif" type="image/gif"/><title>DarbouxSupport.java</title><link rel="stylesheet" href="../../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../../index.html" class="el_report">Regelsuche Coverage</a> &gt; <a href="../index.html" class="el_bundle">regelsuche-math-algorithms</a> &gt; <a href="index.source.html" class="el_package">de.regelsuche.math.algorithms.dynamics</a> &gt; <span class="el_source">DarbouxSupport.java</span></div><h1>DarbouxSupport.java</h1><pre class="source lang-java linenums">package de.regelsuche.math.algorithms.dynamics;
+
+import de.regelsuche.math.algorithms.certificates.CertificateWork;
+import de.regelsuche.polynomial.Monomial;
+import de.regelsuche.polynomial.SparsePolynomial;
+import de.regelsuche.scalar.ExactRational;
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.List;
+
+/** Exact necessary cofactor conditions; no floating-point singularity or eigenvalue decisions. */
+final class DarbouxSupport {
+    private DarbouxSupport() {}
+<span class="fc" id="L14">    private record Vertex(int x, int y) {}</span>
+<span class="fc" id="L15">    record Spectrum(DarbouxPolynomials.Point point, ExactRational trace, ExactRational discriminant) {}</span>
+
+    /**
+     * Shifted Newton support: Chèze (2014), Darboux theory of integrability in the sparse case,
+     * JDE 257(2), 601–609, DOI 10.1016/j.jde.2014.04.012, Proposition 6, section 2.1
+     * (primary preprint arXiv:1210.7780v1). SCoPe arXiv:2612.09890v1 restates it as Theorem 2.1.
+     */
+    static List&lt;Monomial&gt; cofactorSupport(DarbouxPolynomials.Field field, DarbouxPolynomials.Pruning pruning,
+                                         CertificateWork work) {
+<span class="fc" id="L24">        int degree = Math.max(field.dx().totalDegree(), field.dy().totalDegree()) - 1;</span>
+<span class="fc" id="L25">        var dense = DarbouxPolynomials.basis(Math.max(0, degree), work);</span>
+<span class="fc bfc" id="L26" title="All 2 branches covered.">        if (pruning == DarbouxPolynomials.Pruning.NONE) return dense;</span>
+<span class="fc" id="L27">        var points = new ArrayList&lt;Vertex&gt;();</span>
+<span class="fc bfc" id="L28" title="All 2 branches covered.">        for (var term : field.dx().terms().keySet()) {</span>
+<span class="fc" id="L29">            work.charge(1);</span>
+<span class="fc" id="L30">            points.add(new Vertex(term.exponent(0) - 1, term.exponent(1)));</span>
+<span class="fc" id="L31">        }</span>
+<span class="fc bfc" id="L32" title="All 2 branches covered.">        for (var term : field.dy().terms().keySet()) {</span>
+<span class="fc" id="L33">            work.charge(1);</span>
+<span class="fc" id="L34">            points.add(new Vertex(term.exponent(0), term.exponent(1) - 1));</span>
+<span class="fc" id="L35">        }</span>
+<span class="fc" id="L36">        var hull = hull(points, work);</span>
+<span class="fc" id="L37">        var result = new ArrayList&lt;Monomial&gt;();</span>
+<span class="fc bfc" id="L38" title="All 2 branches covered.">        for (var term : dense) {</span>
+<span class="fc bfc" id="L39" title="All 2 branches covered.">            if (inside(new Vertex(term.exponent(0), term.exponent(1)), hull, work)) result.add(term);</span>
+<span class="fc" id="L40">        }</span>
+<span class="fc" id="L41">        return List.copyOf(result);</span>
+    }
+
+    static List&lt;Spectrum&gt; spectra(DarbouxPolynomials.Search request, CertificateWork work) {
+<span class="fc" id="L45">        var result = new ArrayList&lt;Spectrum&gt;();</span>
+<span class="fc bfc" id="L46" title="All 2 branches covered.">        if (request.singularities().isEmpty()) return List.of();</span>
+<span class="fc" id="L47">        var xx = DarbouxArithmetic.derivative(request.field().dx(), 0, work);</span>
+<span class="fc" id="L48">        var xy = DarbouxArithmetic.derivative(request.field().dx(), 1, work);</span>
+<span class="fc" id="L49">        var yx = DarbouxArithmetic.derivative(request.field().dy(), 0, work);</span>
+<span class="fc" id="L50">        var yy = DarbouxArithmetic.derivative(request.field().dy(), 1, work);</span>
+<span class="fc bfc" id="L51" title="All 2 branches covered.">        for (var point : request.singularities()) {</span>
+<span class="pc bpc" id="L52" title="1 of 2 branches missed.">            if (!DarbouxArithmetic.evaluate(request.field().dx(), point, work).isZero()</span>
+<span class="fc bfc" id="L53" title="All 2 branches covered.">                    || !DarbouxArithmetic.evaluate(request.field().dy(), point, work).isZero()) {</span>
+<span class="fc" id="L54">                throw new IllegalArgumentException(&quot;SUPPLIED_POINT_IS_NOT_A_SINGULARITY&quot;);</span>
+            }
+<span class="fc" id="L56">            var a = DarbouxArithmetic.evaluate(xx, point, work);</span>
+<span class="fc" id="L57">            var b = DarbouxArithmetic.evaluate(xy, point, work);</span>
+<span class="fc" id="L58">            var c = DarbouxArithmetic.evaluate(yx, point, work);</span>
+<span class="fc" id="L59">            var d = DarbouxArithmetic.evaluate(yy, point, work);</span>
+<span class="fc" id="L60">            var trace = work.add(a, d);</span>
+<span class="fc" id="L61">            var determinant = work.sub(work.mul(a, d), work.mul(b, c));</span>
+<span class="fc" id="L62">            var discriminant = work.sub(work.mul(trace, trace), work.mul(ExactRational.integer(4), determinant));</span>
+<span class="fc" id="L63">            result.add(new Spectrum(point, trace, discriminant));</span>
+<span class="fc" id="L64">        }</span>
+<span class="fc" id="L65">        return List.copyOf(result);</span>
+    }
+
+    static boolean spectralMatch(SparsePolynomial&lt;ExactRational&gt; cofactor, int degree,
+                                  List&lt;Spectrum&gt; spectra, CertificateWork work) {
+<span class="fc bfc" id="L70" title="All 2 branches covered.">        for (var spectrum : spectra) {</span>
+<span class="fc" id="L71">            var value = DarbouxArithmetic.evaluate(cofactor, spectrum.point(), work);</span>
+<span class="fc bfc" id="L72" title="All 2 branches covered.">            if (!possibleSpectralValue(value, degree, spectrum, work)) return false;</span>
+<span class="fc" id="L73">        }</span>
+<span class="fc" id="L74">        return true;</span>
+    }
+
+    private static boolean possibleSpectralValue(ExactRational value, int degree, Spectrum spectrum,
+                                                  CertificateWork work) {
+        // Duarte et al., Prescribing the Cofactor (2026), arXiv:2612.09890v1, Theorem 4.1.
+        // m = ord_s(p), r = k1-k2. Squaring is exact because both signs of r occur.
+        // (2 q(s) - m trace(J))^2 = r^2 (trace(J)^2 - 4 det(J)).
+<span class="fc" id="L82">        var twice = work.mul(ExactRational.integer(2), value);</span>
+<span class="fc bfc" id="L83" title="All 2 branches covered.">        for (int m = 0; m &lt;= degree; m++) {</span>
+<span class="fc" id="L84">            var difference = work.sub(twice, work.mul(ExactRational.integer(m), spectrum.trace()));</span>
+<span class="fc" id="L85">            var square = work.mul(difference, difference);</span>
+<span class="fc bfc" id="L86" title="All 2 branches covered.">            for (int k = 0; k &lt;= m / 2; k++) {</span>
+<span class="fc" id="L87">                int r = 2 * k - m;</span>
+<span class="fc bfc" id="L88" title="All 2 branches covered.">                if (square.equals(work.mul(ExactRational.integer((long) r * r), spectrum.discriminant()))) return true;</span>
+            }
+        }
+<span class="fc" id="L91">        return false;</span>
+    }
+
+    private static List&lt;Vertex&gt; hull(List&lt;Vertex&gt; points, CertificateWork work) {
+<span class="fc" id="L95">        work.cells(points.size());</span>
+<span class="fc" id="L96">        var sorted = points.stream().distinct().sorted(Comparator.comparingInt(Vertex::x)</span>
+<span class="fc" id="L97">            .thenComparingInt(Vertex::y)).toList();</span>
+<span class="fc" id="L98">        work.charge((long) points.size() * Math.max(1, points.size()));</span>
+<span class="fc bfc" id="L99" title="All 2 branches covered.">        if (sorted.size() &lt; 3) return sorted;</span>
+<span class="fc" id="L100">        var lower = new ArrayList&lt;Vertex&gt;();</span>
+<span class="fc bfc" id="L101" title="All 2 branches covered.">        for (var point : sorted) append(lower, point, work);</span>
+<span class="fc" id="L102">        var upper = new ArrayList&lt;Vertex&gt;();</span>
+<span class="fc bfc" id="L103" title="All 2 branches covered.">        for (int i = sorted.size() - 1; i &gt;= 0; i--) append(upper, sorted.get(i), work);</span>
+<span class="fc" id="L104">        lower.removeLast();</span>
+<span class="fc" id="L105">        upper.removeLast();</span>
+<span class="fc" id="L106">        lower.addAll(upper);</span>
+<span class="fc" id="L107">        return List.copyOf(lower);</span>
+    }
+
+    private static void append(List&lt;Vertex&gt; side, Vertex point, CertificateWork work) {
+<span class="fc bfc" id="L111" title="All 2 branches covered.">        while (side.size() &gt;= 2) {</span>
+<span class="fc" id="L112">            work.charge(1);</span>
+<span class="fc bfc" id="L113" title="All 2 branches covered.">            if (cross(side.get(side.size() - 2), side.getLast(), point) &gt; 0) break;</span>
+<span class="fc" id="L114">            side.removeLast();</span>
+        }
+<span class="fc" id="L116">        side.add(point);</span>
+<span class="fc" id="L117">    }</span>
+
+    private static boolean inside(Vertex point, List&lt;Vertex&gt; hull, CertificateWork work) {
+<span class="fc" id="L120">        work.charge(1);</span>
+<span class="fc bfc" id="L121" title="All 2 branches covered.">        if (hull.isEmpty()) return false;</span>
+<span class="fc bfc" id="L122" title="All 2 branches covered.">        if (hull.size() == 1) return hull.getFirst().equals(point);</span>
+<span class="fc bfc" id="L123" title="All 2 branches covered.">        if (hull.size() == 2) {</span>
+<span class="fc" id="L124">            var a = hull.getFirst();</span>
+<span class="fc" id="L125">            var b = hull.getLast();</span>
+<span class="fc bfc" id="L126" title="All 2 branches covered.">            return cross(a, b, point) == 0</span>
+<span class="pc bpc" id="L127" title="2 of 4 branches missed.">                &amp;&amp; point.x() &gt;= Math.min(a.x(), b.x()) &amp;&amp; point.x() &lt;= Math.max(a.x(), b.x())</span>
+<span class="pc bpc" id="L128" title="2 of 4 branches missed.">                &amp;&amp; point.y() &gt;= Math.min(a.y(), b.y()) &amp;&amp; point.y() &lt;= Math.max(a.y(), b.y());</span>
+        }
+<span class="fc bfc" id="L130" title="All 2 branches covered.">        for (int i = 0; i &lt; hull.size(); i++) {</span>
+<span class="fc" id="L131">            work.charge(1);</span>
+<span class="pc bpc" id="L132" title="1 of 2 branches missed.">            if (cross(hull.get(i), hull.get((i + 1) % hull.size()), point) &lt; 0) return false;</span>
+        }
+<span class="fc" id="L134">        return true;</span>
+    }
+
+    private static long cross(Vertex a, Vertex b, Vertex c) {
+<span class="fc" id="L138">        return (long) (b.x() - a.x()) * (c.y() - a.y()) - (long) (b.y() - a.y()) * (c.x() - a.x());</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

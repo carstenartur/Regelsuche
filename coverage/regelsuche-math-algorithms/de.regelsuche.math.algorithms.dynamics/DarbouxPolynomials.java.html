@@ -1,0 +1,236 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../../jacoco-resources/report.gif" type="image/gif"/><title>DarbouxPolynomials.java</title><link rel="stylesheet" href="../../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../../index.html" class="el_report">Regelsuche Coverage</a> &gt; <a href="../index.html" class="el_bundle">regelsuche-math-algorithms</a> &gt; <a href="index.source.html" class="el_package">de.regelsuche.math.algorithms.dynamics</a> &gt; <span class="el_source">DarbouxPolynomials.java</span></div><h1>DarbouxPolynomials.java</h1><pre class="source lang-java linenums">package de.regelsuche.math.algorithms.dynamics;
+
+import de.regelsuche.math.algorithms.certificates.CertificateWork;
+import de.regelsuche.math.algorithms.iteration.IterationLimits;
+import de.regelsuche.polynomial.ExactRationalField;
+import de.regelsuche.polynomial.Monomial;
+import de.regelsuche.polynomial.SparsePolynomial;
+import de.regelsuche.scalar.ExactRational;
+import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Objects;
+import java.util.function.BooleanSupplier;
+
+/**
+ * Exact, bounded Darboux-polynomial discovery for planar rational vector fields.
+ * A prescribed cofactor turns D(p) = q p into a homogeneous linear system.
+ * Grid search is a finite SCoPe-inspired restriction, not the complete SCoPe algorithm.
+ * Source: Duarte, Fagundes, Martins and da Mota (2026),
+ * &lt;a href=&quot;https://arxiv.org/abs/2612.09890v1&quot;&gt;Prescribing the Cofactor&lt;/a&gt;,
+ * equation (2), section 5.1; inverse factors use section 5.4, Proposition 5.6.
+ * Algorithm 5.2's face-family branching and closure are not implemented.
+ */
+public final class DarbouxPolynomials {
+    public static final int MAX_DEGREE = 8;
+    public static final int MAX_INPUT_BITS = 256;
+    /**
+     * A divergence coefficient adds at most two differentiated field coefficients.
+     * Degree-eight differentiation adds at most three numerator bits; rational
+     * addition can double the input denominator width and add one numerator bit.
+     */
+    public static final int MAX_COFACTOR_BITS = 2 * MAX_INPUT_BITS + 8;
+    private DarbouxPolynomials() {}
+
+    public record Field(SparsePolynomial&lt;ExactRational&gt; dx, SparsePolynomial&lt;ExactRational&gt; dy) {
+<span class="fc" id="L36">        public Field {</span>
+<span class="fc" id="L37">            checkedPolynomial(dx);</span>
+<span class="fc" id="L38">            checkedPolynomial(dy);</span>
+<span class="fc" id="L39">            requireRing(dx, dy);</span>
+<span class="fc" id="L40">        }</span>
+    }
+
+    public record Point(ExactRational x, ExactRational y) {
+<span class="fc" id="L44">        public Point { checkedInput(x); checkedInput(y); }</span>
+    }
+
+    public record Prescription(Field field, SparsePolynomial&lt;ExactRational&gt; cofactor, int maximumDegree) {
+<span class="fc" id="L48">        public Prescription {</span>
+<span class="fc" id="L49">            Objects.requireNonNull(field);</span>
+<span class="fc" id="L50">            checkedPolynomial(cofactor, MAX_COFACTOR_BITS);</span>
+<span class="fc" id="L51">            requireRing(field.dx(), cofactor);</span>
+<span class="fc" id="L52">            checkedDegree(maximumDegree);</span>
+<span class="fc" id="L53">        }</span>
+    }
+
+<span class="fc" id="L56">    public enum Pruning { NONE, NEWTON_AND_SINGULARITIES }</span>
+<span class="fc" id="L57">    public enum Status { COMPLETE_FOR_PRESCRIPTION, COMPLETE_FOR_GRID, INCONCLUSIVE }</span>
+
+    /** Zero must be in the grid, so removed Newton coefficients have a valid dense-grid embedding. */
+    public record Search(Field field, int maximumDegree, List&lt;ExactRational&gt; coefficientGrid,
+                         List&lt;Point&gt; singularities, Pruning pruning) {
+<span class="fc" id="L62">        public Search {</span>
+<span class="fc" id="L63">            Objects.requireNonNull(field);</span>
+<span class="fc" id="L64">            checkedDegree(maximumDegree);</span>
+<span class="fc" id="L65">            coefficientGrid = List.copyOf(coefficientGrid);</span>
+<span class="fc" id="L66">            singularities = List.copyOf(singularities);</span>
+<span class="fc" id="L67">            Objects.requireNonNull(pruning);</span>
+<span class="pc bpc" id="L68" title="2 of 4 branches missed.">            if (coefficientGrid.isEmpty() || coefficientGrid.size() &gt; 33</span>
+<span class="fc bfc" id="L69" title="All 2 branches covered.">                    || !coefficientGrid.contains(ExactRational.ZERO)</span>
+<span class="fc bfc" id="L70" title="All 2 branches covered.">                    || new HashSet&lt;&gt;(coefficientGrid).size() != coefficientGrid.size()) {</span>
+<span class="fc" id="L71">                throw new IllegalArgumentException(&quot;GRID_REQUIRES_DISTINCT_VALUES_AND_ZERO&quot;);</span>
+            }
+<span class="fc" id="L73">            coefficientGrid.forEach(DarbouxPolynomials::checkedInput);</span>
+<span class="pc bpc" id="L74" title="2 of 4 branches missed.">            if (singularities.size() &gt; 32 || new HashSet&lt;&gt;(singularities).size() != singularities.size()) {</span>
+<span class="nc" id="L75">                throw new IllegalArgumentException(&quot;INVALID_SINGULARITY_LIST&quot;);</span>
+            }
+<span class="fc" id="L77">        }</span>
+    }
+
+    /** Only the separate verifier can establish that this proposed identity is valid. */
+    public record Certificate(Field source, SparsePolynomial&lt;ExactRational&gt; polynomial,
+                              SparsePolynomial&lt;ExactRational&gt; cofactor) {
+<span class="fc" id="L83">        public Certificate {</span>
+<span class="fc" id="L84">            Objects.requireNonNull(source);</span>
+<span class="fc" id="L85">            Objects.requireNonNull(polynomial);</span>
+<span class="fc" id="L86">            Objects.requireNonNull(cofactor);</span>
+<span class="fc" id="L87">        }</span>
+    }
+
+    /**
+     * On completion, certificates span each prescribed kernel, modulo constant
+     * polynomials when the cofactor is zero. Inverse-factor discovery also retains
+     * those constant directions. Inconclusive results can contain a partial basis.
+     */
+    public record Result(Status status, List&lt;Certificate&gt; certificates, String reason, long work,
+                         int cofactorSupportSize, long cofactorCandidates,
+                         long spectralRejections, long linearSolves) {
+<span class="fc" id="L98">        public Result { certificates = List.copyOf(certificates); }</span>
+    }
+
+    public static Result solve(Prescription request, IterationLimits limits, BooleanSupplier cancellation) {
+<span class="fc" id="L102">        Objects.requireNonNull(request);</span>
+<span class="fc" id="L103">        var work = new CertificateWork(limits, cancellation);</span>
+<span class="fc" id="L104">        var certificates = new ArrayList&lt;Certificate&gt;();</span>
+<span class="fc" id="L105">        var tally = new DarbouxLinearSystem.Tally();</span>
+        try {
+<span class="fc" id="L107">            DarbouxLinearSystem.solve(request, certificates, false, tally, work, cancellation);</span>
+<span class="fc" id="L108">            return result(Status.COMPLETE_FOR_PRESCRIPTION, certificates, &quot;PRESCRIBED_KERNEL_COMPLETE&quot;, work,</span>
+<span class="fc" id="L109">                request.cofactor().termCount(), 1, 0, tally.solves);</span>
+<span class="fc" id="L110">        } catch (CertificateWork.Stop stop) {</span>
+<span class="fc" id="L111">            return result(Status.INCONCLUSIVE, certificates, stop.getMessage(), work,</span>
+<span class="fc" id="L112">                request.cofactor().termCount(), 1, 0, tally.solves);</span>
+        }
+    }
+
+    public static Result firstIntegrals(Field field, int degree, IterationLimits limits,
+                                        BooleanSupplier cancellation) {
+<span class="fc" id="L118">        return solve(new Prescription(field, SparsePolynomial.zero(field.dx().ring()), degree), limits, cancellation);</span>
+    }
+
+    /** Searches polynomial inverse integrating factors V, satisfying D(V) = div(D) V. */
+    public static Result inverseIntegratingFactors(Field field, int degree, IterationLimits limits,
+                                                   BooleanSupplier cancellation) {
+<span class="fc" id="L124">        var work = new CertificateWork(limits, cancellation);</span>
+<span class="fc" id="L125">        var certificates = new ArrayList&lt;Certificate&gt;();</span>
+<span class="fc" id="L126">        var tally = new DarbouxLinearSystem.Tally();</span>
+        try {
+<span class="fc" id="L128">            var cofactor = DarbouxArithmetic.divergence(field, work);</span>
+<span class="fc" id="L129">            var request = new Prescription(field, cofactor, degree);</span>
+<span class="fc" id="L130">            DarbouxLinearSystem.solve(request, certificates, true, tally, work, cancellation);</span>
+<span class="fc" id="L131">            return result(Status.COMPLETE_FOR_PRESCRIPTION, certificates, &quot;INVERSE_FACTOR_KERNEL_COMPLETE&quot;, work,</span>
+<span class="fc" id="L132">                cofactor.termCount(), 1, 0, tally.solves);</span>
+<span class="nc" id="L133">        } catch (CertificateWork.Stop stop) {</span>
+<span class="nc" id="L134">            return result(Status.INCONCLUSIVE, certificates, stop.getMessage(), work, 0, 1, 0, tally.solves);</span>
+        }
+    }
+
+    public static Result search(Search request, IterationLimits limits, BooleanSupplier cancellation) {
+<span class="fc" id="L139">        Objects.requireNonNull(request);</span>
+<span class="fc" id="L140">        var work = new CertificateWork(limits, cancellation);</span>
+<span class="fc" id="L141">        var certificates = new ArrayList&lt;Certificate&gt;();</span>
+<span class="fc" id="L142">        int supportSize = 0;</span>
+<span class="fc" id="L143">        long candidates = 0;</span>
+<span class="fc" id="L144">        long rejections = 0;</span>
+<span class="fc" id="L145">        var tally = new DarbouxLinearSystem.Tally();</span>
+        try {
+<span class="fc" id="L147">            var spectra = DarbouxSupport.spectra(request, work);</span>
+<span class="fc" id="L148">            var support = DarbouxSupport.cofactorSupport(request.field(), request.pruning(), work);</span>
+<span class="fc" id="L149">            supportSize = support.size();</span>
+<span class="fc" id="L150">            int[] digits = new int[supportSize];</span>
+            do {
+<span class="fc" id="L152">                work.charge(1);</span>
+<span class="fc" id="L153">                candidates++;</span>
+<span class="fc" id="L154">                var terms = DarbouxArithmetic.terms(request.field().dx().ring());</span>
+<span class="fc bfc" id="L155" title="All 2 branches covered.">                for (int i = 0; i &lt; supportSize; i++) {</span>
+<span class="fc" id="L156">                    work.charge(1);</span>
+<span class="fc" id="L157">                    var value = request.coefficientGrid().get(digits[i]);</span>
+<span class="fc bfc" id="L158" title="All 2 branches covered.">                    if (!value.isZero()) terms.put(support.get(i), value);</span>
+                }
+<span class="fc" id="L160">                var cofactor = new SparsePolynomial&lt;&gt;(request.field().dx().ring(), terms);</span>
+<span class="fc bfc" id="L161" title="All 2 branches covered.">                if (request.pruning() != Pruning.NONE</span>
+<span class="fc bfc" id="L162" title="All 2 branches covered.">                        &amp;&amp; !DarbouxSupport.spectralMatch(cofactor, request.maximumDegree(), spectra, work)) {</span>
+<span class="fc" id="L163">                    rejections++;</span>
+<span class="fc" id="L164">                    continue;</span>
+                }
+<span class="fc" id="L166">                DarbouxLinearSystem.solve(new Prescription(request.field(), cofactor, request.maximumDegree()),</span>
+                    certificates, false, tally, work, cancellation);
+<span class="fc bfc" id="L168" title="All 2 branches covered.">            } while (advance(digits, request.coefficientGrid().size(), work));</span>
+<span class="fc" id="L169">            return result(Status.COMPLETE_FOR_GRID, certificates, &quot;DECLARED_COFACTOR_GRID_COMPLETE&quot;, work,</span>
+                supportSize, candidates, rejections, tally.solves);
+<span class="nc" id="L171">        } catch (CertificateWork.Stop stop) {</span>
+<span class="nc" id="L172">            return result(Status.INCONCLUSIVE, certificates, stop.getMessage(), work,</span>
+                supportSize, candidates, rejections, tally.solves);
+        }
+    }
+
+    private static boolean advance(int[] digits, int radix, CertificateWork work) {
+<span class="fc bfc" id="L178" title="All 2 branches covered.">        for (int i = digits.length - 1; i &gt;= 0; i--) {</span>
+<span class="fc" id="L179">            work.charge(1);</span>
+<span class="fc bfc" id="L180" title="All 2 branches covered.">            if (++digits[i] &lt; radix) return true;</span>
+<span class="fc" id="L181">            digits[i] = 0;</span>
+        }
+<span class="fc" id="L183">        return false;</span>
+    }
+
+    private static Result result(Status status, List&lt;Certificate&gt; certificates, String reason, CertificateWork work,
+                                  int support, long candidates, long rejections, long solves) {
+<span class="fc" id="L188">        return new Result(status, certificates, reason, work.used(), support, candidates, rejections, solves);</span>
+    }
+
+    static List&lt;Monomial&gt; basis(int degree, CertificateWork work) {
+<span class="fc" id="L192">        work.cells((long) (degree + 1) * (degree + 2) / 2);</span>
+<span class="fc" id="L193">        var result = new ArrayList&lt;Monomial&gt;();</span>
+<span class="fc bfc" id="L194" title="All 2 branches covered.">        for (int total = 0; total &lt;= degree; total++) {</span>
+<span class="fc bfc" id="L195" title="All 2 branches covered.">            for (int x = total; x &gt;= 0; x--) {</span>
+<span class="fc" id="L196">                work.charge(1);</span>
+<span class="fc" id="L197">                result.add(Monomial.of(x, total - x));</span>
+            }
+        }
+<span class="fc" id="L200">        return List.copyOf(result);</span>
+    }
+
+    static void requireRing(SparsePolynomial&lt;ExactRational&gt; first, SparsePolynomial&lt;ExactRational&gt; second) {
+<span class="pc bpc" id="L204" title="1 of 2 branches missed.">        if (!first.ring().equals(second.ring())) throw new IllegalArgumentException(&quot;POLYNOMIAL_RING_MISMATCH&quot;);</span>
+<span class="fc" id="L205">    }</span>
+
+    private static void checkedPolynomial(SparsePolynomial&lt;ExactRational&gt; polynomial) {
+<span class="fc" id="L208">        checkedPolynomial(polynomial, MAX_INPUT_BITS);</span>
+<span class="fc" id="L209">    }</span>
+
+    private static void checkedPolynomial(SparsePolynomial&lt;ExactRational&gt; polynomial, int bitLimit) {
+<span class="fc" id="L212">        Objects.requireNonNull(polynomial);</span>
+<span class="pc bpc" id="L213" title="1 of 2 branches missed.">        if (polynomial.ring().variableCount() != 2</span>
+<span class="pc bpc" id="L214" title="1 of 2 branches missed.">                || polynomial.ring().coefficientDomain() != ExactRationalField.INSTANCE</span>
+<span class="fc bfc" id="L215" title="All 2 branches covered.">                || polynomial.totalDegree() &gt; MAX_DEGREE) {</span>
+<span class="fc" id="L216">            throw new IllegalArgumentException(&quot;EXPECTED_BOUNDED_PLANAR_RATIONAL_POLYNOMIAL&quot;);</span>
+        }
+<span class="fc" id="L218">        polynomial.terms().values().forEach(value -&gt; checkedInput(value, bitLimit));</span>
+<span class="fc" id="L219">    }</span>
+
+    private static void checkedInput(ExactRational value) {
+<span class="fc" id="L222">        checkedInput(value, MAX_INPUT_BITS);</span>
+<span class="fc" id="L223">    }</span>
+
+    private static void checkedInput(ExactRational value, int bitLimit) {
+<span class="fc" id="L226">        Objects.requireNonNull(value);</span>
+<span class="fc bfc" id="L227" title="All 2 branches covered.">        if (Math.max(value.numerator().abs().bitLength(), value.denominator().bitLength()) &gt; bitLimit) {</span>
+<span class="fc" id="L228">            throw new IllegalArgumentException(&quot;INPUT_COEFFICIENT_BIT_LIMIT&quot;);</span>
+        }
+<span class="fc" id="L230">    }</span>
+
+    private static void checkedDegree(int degree) {
+<span class="pc bpc" id="L233" title="1 of 4 branches missed.">        if (degree &lt; 1 || degree &gt; MAX_DEGREE) throw new IllegalArgumentException(&quot;INVALID_DARBOUX_DEGREE&quot;);</span>
+<span class="fc" id="L234">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

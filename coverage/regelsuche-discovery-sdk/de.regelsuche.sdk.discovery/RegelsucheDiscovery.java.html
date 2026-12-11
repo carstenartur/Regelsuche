@@ -7,10 +7,12 @@ import de.regelsuche.discovery.domain.DomainDiscoveryRunner;
 import de.regelsuche.discovery.scientific.ConfiguredFormulaProvider;
 import de.regelsuche.discovery.scientific.ExactSequenceSpectrum;
 import de.regelsuche.discovery.scientific.ScientificEquationDiscovery;
+import de.regelsuche.discovery.scientific.EquationProviderConfiguration;
 import de.regelsuche.discovery.scientific.ScientificLawArchiveCodec;
 import de.regelsuche.discovery.scientific.ScientificLearningCodec;
 import de.regelsuche.math.algorithms.scientific.EquationModel;
 import de.regelsuche.math.algorithms.scientific.AdditiveKnotCandidates;
+import de.regelsuche.math.algorithms.scientific.BidirectionalEquationCandidates;
 import de.regelsuche.math.algorithms.scientific.ProjectedResponseCandidates;
 import de.regelsuche.math.algorithms.scientific.PolynomialModulationCandidates;
 import de.regelsuche.math.algorithms.scientific.MultipleShooting;
@@ -33,6 +35,7 @@ import de.regelsuche.math.algorithms.scientific.TransientEquationFit;
 import de.regelsuche.math.algorithms.scientific.SensorLag;
 import de.regelsuche.math.algorithms.scientific.ScientificFormula;
 import de.regelsuche.math.algorithms.scientific.EquationSearchResult;
+import de.regelsuche.math.algorithms.scientific.EquationSearchRun;
 import de.regelsuche.math.algorithms.scientific.ConditionedWaveform;
 import de.regelsuche.math.algorithms.scientific.FrequencyLawResult;
 import de.regelsuche.math.algorithms.scientific.PolynomialFeedback;
@@ -70,13 +73,13 @@ public final class RegelsucheDiscovery {
 
     /** Bounded scalar integration with one or two independent integration constants. */
     public static ScientificAntiderivatives.Result integrateEquation(ScientificFormula formula, int order) {
-<span class="fc" id="L73">        return ScientificAntiderivatives.integrate(formula, order);</span>
+<span class="fc" id="L76">        return ScientificAntiderivatives.integrate(formula, order);</span>
     }
 
     /** Bounded scalar integration with explicit symbolic resource limits. */
     public static ScientificAntiderivatives.Result integrateEquation(ScientificFormula formula, int order,
             ScientificAntiderivatives.Limits limits) {
-<span class="fc" id="L79">        return ScientificAntiderivatives.integrate(formula, order, limits);</span>
+<span class="fc" id="L82">        return ScientificAntiderivatives.integrate(formula, order, limits);</span>
     }
 
     /**
@@ -85,72 +88,72 @@ public final class RegelsucheDiscovery {
      * refits its proposals and validates them against the original observations.
      */
     public static LogIntegralEquationCandidates logIntegralCandidateProvider() {
-<span class="fc" id="L88">        return new LogIntegralEquationCandidates();</span>
+<span class="fc" id="L91">        return new LogIntegralEquationCandidates();</span>
     }
 
     /** The same single-graph provider with explicit inner-search limits. */
     public static LogIntegralEquationCandidates logIntegralCandidateProvider(LogIntegralEquationCandidates.Limits limits) {
-<span class="fc" id="L93">        return new LogIntegralEquationCandidates(limits);</span>
+<span class="fc" id="L96">        return new LogIntegralEquationCandidates(limits);</span>
     }
 
     /** Discover a bounded mass-aware particle law from whole observed trajectories. */
     public static Optional&lt;de.regelsuche.math.algorithms.scientific.ParticleDynamics.Fit&gt; discoverParticleDynamics(
             List&lt;de.regelsuche.math.algorithms.scientific.ParticleDynamics.Trajectory&gt; trajectories,
             de.regelsuche.math.algorithms.scientific.ParticleDynamics.Options options) {
-<span class="fc" id="L100">        return de.regelsuche.math.algorithms.scientific.ParticleDynamics.fit(trajectories, options);</span>
+<span class="fc" id="L103">        return de.regelsuche.math.algorithms.scientific.ParticleDynamics.fit(trajectories, options);</span>
     }
 
     /** Choose a finite particle experiment by disagreement among supplied fitted laws. */
     public static java.util.OptionalInt selectParticleExperiment(
             List&lt;de.regelsuche.math.algorithms.scientific.ParticleDynamics.Law&gt; hypotheses,
             List&lt;de.regelsuche.math.algorithms.scientific.ParticleDynamics.State&gt; offers) {
-<span class="nc" id="L107">        return de.regelsuche.math.algorithms.scientific.ParticleDynamics.selectDisagreeing(hypotheses, offers);</span>
+<span class="nc" id="L110">        return de.regelsuche.math.algorithms.scientific.ParticleDynamics.selectDisagreeing(hypotheses, offers);</span>
     }
 
     /** Exact minimal order over rational functions of the width, for any positive tableau height. */
     public static BigInteger minimumShiftedStripWidthRecurrenceOrder(int rows) {
-<span class="fc" id="L112">        return ShiftedStripTableaux.minimumWidthRecurrenceOrder(rows);</span>
+<span class="fc" id="L115">        return ShiftedStripTableaux.minimumWidthRecurrenceOrder(rows);</span>
     }
 
     /** Exact source value for the fixed-height shifted-strip discovery experiment. */
     public static BigInteger countShiftedStripTableaux(int rows, int width) {
-<span class="fc" id="L117">        return ShiftedStripTableaux.count(rows, width);</span>
+<span class="fc" id="L120">        return ShiftedStripTableaux.count(rows, width);</span>
     }
 
     /** Counts for heights zero through maximumRows in one prime field, using winding determinants. */
     public static int[] shiftedStripTableauxResidues(int maximumRows, int width, int prime) {
-<span class="fc" id="L122">        return ShiftedStripTableaux.residues(maximumRows, width, prime);</span>
+<span class="fc" id="L125">        return ShiftedStripTableaux.residues(maximumRows, width, prime);</span>
     }
 
     /** Count six-row fillings using the independent quadratic-work moment formula. */
     public static BigInteger countSixRowTableauxByMoments(int width) {
-<span class="fc" id="L127">        return ShiftedStripTableaux.countSixViaMoments(width);</span>
+<span class="fc" id="L130">        return ShiftedStripTableaux.countSixViaMoments(width);</span>
     }
 
     /** Exact six-row count from the linear-work-per-prime signed-shuffle source. */
     public static BigInteger countSixRowTableauxBySingleSum(int width) {
-<span class="fc" id="L132">        return ShiftedStripTableaux.countSixBySingleSum(width);</span>
+<span class="fc" id="L135">        return ShiftedStripTableaux.countSixBySingleSum(width);</span>
     }
 
     /** One prime-field evaluation of the signed-shuffle source, with no CRT reconstruction. */
     public static int sixRowTableauxSingleSumResidue(int width, int prime) {
-<span class="fc" id="L137">        return ShiftedStripTableaux.singleSumResidue(width, prime);</span>
+<span class="fc" id="L140">        return ShiftedStripTableaux.singleSumResidue(width, prime);</span>
     }
 
     /** Exact six- or seven-row count from the signed-shuffle source. */
     public static BigInteger countShiftedStripTableauxBySingleSum(int rows, int width) {
-<span class="fc" id="L142">        return ShiftedStripTableaux.countBySingleSum(rows, width);</span>
+<span class="fc" id="L145">        return ShiftedStripTableaux.countBySingleSum(rows, width);</span>
     }
 
     /** Evaluate the six- or seven-row signed-shuffle source directly modulo a prime. */
     public static int shiftedStripTableauxSingleSumResidue(int rows, int width, int prime) {
-<span class="fc" id="L147">        return ShiftedStripTableaux.singleSumResidue(rows, width, prime);</span>
+<span class="fc" id="L150">        return ShiftedStripTableaux.singleSumResidue(rows, width, prime);</span>
     }
 
     /** Search bounded orders and degrees, then lift and validate the candidate across prime images. */
     public static Optional&lt;PolynomialRecurrences.Model&gt; searchModularPolynomialRecurrence(
             int maximumOrder, int maximumDegree, int holdout, List&lt;ModularRecurrenceLift.Image&gt; images) {
-<span class="fc" id="L153">        return ModularRecurrenceLift.search(maximumOrder, maximumDegree, holdout, images);</span>
+<span class="fc" id="L156">        return ModularRecurrenceLift.search(maximumOrder, maximumDegree, holdout, images);</span>
     }
 
     /**
@@ -163,103 +166,103 @@ public final class RegelsucheDiscovery {
      */
     public static Optional&lt;PolynomialRecurrences.Model&gt; searchModularPolynomialRecurrenceByInterpolation(
             int maximumOrder, int maximumDegree, int holdout, List&lt;ModularRecurrenceLift.Image&gt; images) {
-<span class="fc" id="L166">        return ModularRecurrenceLift.searchByInterpolation(maximumOrder, maximumDegree, holdout, images);</span>
+<span class="fc" id="L169">        return ModularRecurrenceLift.searchByInterpolation(maximumOrder, maximumDegree, holdout, images);</span>
     }
 
     /** Verify a factorization of a width recurrence as an identity at all positive widths. */
     public static boolean verifyRecurrenceFactors(List&lt;List&lt;BigInteger&gt;&gt; coefficients,
             List&lt;RecurrenceFactorization.Factor&gt; factors) {
-<span class="fc" id="L172">        return RecurrenceFactorization.verify(coefficients, factors);</span>
+<span class="fc" id="L175">        return RecurrenceFactorization.verify(coefficients, factors);</span>
     }
 
     /** Lift a fixed-shape recurrence from aligned modular observations and replay the withheld windows. */
     public static Optional&lt;PolynomialRecurrences.Model&gt; discoverModularPolynomialRecurrence(
             int order, int degree, int holdout, List&lt;ModularRecurrenceLift.Image&gt; images) {
-<span class="fc" id="L178">        return ModularRecurrenceLift.discover(order, degree, holdout, images);</span>
+<span class="fc" id="L181">        return ModularRecurrenceLift.discover(order, degree, holdout, images);</span>
     }
 
     /** Compare a polynomial recurrence and independently fitted executable integer generators. */
     public static SequenceDiscovery.Result discoverSequenceLaws(int firstIndex, List&lt;BigInteger&gt; terms,
             PolynomialRecurrences.Limits recurrences, SequenceGenerators.Limits generators) {
-<span class="fc" id="L184">        return SequenceDiscovery.discover(firstIndex, terms, recurrences, generators);</span>
+<span class="fc" id="L187">        return SequenceDiscovery.discover(firstIndex, terms, recurrences, generators);</span>
     }
 
     /** Discover a joint exact constraint system using fitting terms and a separate reserved block. */
     public static de.regelsuche.math.algorithms.sequence.JointPolynomialSequenceRelations.Discovery discoverJointSequenceRelations(
             int firstIndex, List&lt;BigInteger&gt; fitting, List&lt;BigInteger&gt; reserved, int forecastCount,
             de.regelsuche.math.algorithms.sequence.JointPolynomialSequenceRelations.Limits limits) {
-<span class="fc" id="L191">        return ExactSequenceDiscovery.discoverRelations(firstIndex, fitting, reserved, forecastCount, limits);</span>
+<span class="fc" id="L194">        return ExactSequenceDiscovery.discoverRelations(firstIndex, fitting, reserved, forecastCount, limits);</span>
     }
 
     /** Construct a bounded complete Cartier automaton for the caller-supplied algebraic branch. */
     public static de.regelsuche.math.algorithms.sequence.AlgebraicModularSeries.Construction algebraicSeriesModuloPrimePower(
             de.regelsuche.math.algorithms.equivalence.Polynomial polynomial, BigInteger initial,
             int prime, int exponent, de.regelsuche.math.algorithms.sequence.AlgebraicModularSeries.Limits limits) {
-<span class="fc" id="L198">        return ExactSequenceDiscovery.constructAlgebraicSeries(polynomial, initial, prime, exponent, limits);</span>
+<span class="fc" id="L201">        return ExactSequenceDiscovery.constructAlgebraicSeries(polynomial, initial, prime, exponent, limits);</span>
     }
 
     /** Infers an exact finite-data relation across consecutive integer samples and independent parameter settings. */
     public static PolynomialRecurrences.Result discoverPolynomialRecurrence(
             List&lt;PolynomialRecurrences.Sample&gt; samples, PolynomialRecurrences.Limits limits) {
-<span class="fc" id="L204">        return PolynomialRecurrences.discover(samples, limits);</span>
+<span class="fc" id="L207">        return PolynomialRecurrences.discover(samples, limits);</span>
     }
 
     /** Infers an exact relation from rational observations, using the same operator and search limits. */
     public static PolynomialRecurrences.Result discoverRationalPolynomialRecurrence(
             List&lt;RationalRecurrences.Sample&gt; samples, PolynomialRecurrences.Limits limits) {
-<span class="fc" id="L210">        return RationalRecurrences.discover(samples, limits);</span>
+<span class="fc" id="L213">        return RationalRecurrences.discover(samples, limits);</span>
     }
 
     /** Enumerates distinct exact operators surviving the same input and the same validation windows. */
     public static RationalRecurrences.Alternatives discoverRationalPolynomialRecurrenceAlternatives(
             List&lt;RationalRecurrences.Sample&gt; samples, PolynomialRecurrences.Limits limits, int maximumModels) {
-<span class="fc" id="L216">        return RationalRecurrences.alternatives(samples, limits, maximumModels);</span>
+<span class="fc" id="L219">        return RationalRecurrences.alternatives(samples, limits, maximumModels);</span>
     }
 
     /** Plan an exact observation among sites, indices and costs offered by the caller. */
     public static SequenceMeasurementPlanning.Result planSequenceMeasurement(List&lt;RationalRecurrences.Sample&gt; sites,
             SequenceMeasurementPlanning.Candidates candidates, List&lt;SequenceMeasurementPlanning.Query&gt; menu,
             SequenceMeasurementPlanning.Limits limits) {
-<span class="fc" id="L223">        return SequenceMeasurementPlanning.choose(sites, candidates, menu, limits);</span>
+<span class="fc" id="L226">        return SequenceMeasurementPlanning.choose(sites, candidates, menu, limits);</span>
     }
 
     /** Checks opt-in local sources and returns the ordinary blind result with separate reference evidence. */
     public static RecurrenceReferences.Report discoverPolynomialRecurrenceWithReferences(
             List&lt;PolynomialRecurrences.Sample&gt; samples, PolynomialRecurrences.Limits limits,
             RecurrenceReferences.Sources sources) throws IOException {
-<span class="fc" id="L230">        return RecurrenceReferences.discover(samples, limits, sources);</span>
+<span class="fc" id="L233">        return RecurrenceReferences.discover(samples, limits, sources);</span>
     }
 
     /** Derive a continued-fraction identity using binomial-power telescoping and the published Apéry-limit theorem. */
     public static Optional&lt;BinomialPowerReplay.Identity&gt; discoverBinomialPowerIdentity(
             List&lt;BigInteger&gt; partialDenominators, List&lt;BigInteger&gt; partialNumerators, BinomialPowerIdentities.Bounds bounds) {
-<span class="fc" id="L236">        return BinomialPowerIdentities.discover(partialDenominators, partialNumerators, bounds);</span>
+<span class="fc" id="L239">        return BinomialPowerIdentities.discover(partialDenominators, partialNumerators, bounds);</span>
     }
 
     /** Checks convergence of the supplied polynomial continued fraction when the sufficient criteria hold. */
     public static Optional&lt;PolynomialContinuedFraction.Convergence&gt; proveContinuedFractionConvergence(
             List&lt;BigInteger&gt; partialDenominators, List&lt;BigInteger&gt; partialNumerators) {
-<span class="fc" id="L242">        return PolynomialContinuedFraction.proveConvergence(partialDenominators, partialNumerators);</span>
+<span class="fc" id="L245">        return PolynomialContinuedFraction.proveConvergence(partialDenominators, partialNumerators);</span>
     }
 
     /** Finds a positive rational-moment solution and proves its exact continued-fraction limit when available. */
     public static PositiveMomentIdentities.Search discoverContinuedFractionIdentity(
             List&lt;BigInteger&gt; partialDenominators, List&lt;BigInteger&gt; partialNumerators,
             PositiveMomentIdentities.Bounds bounds) {
-<span class="fc" id="L249">        return PositiveMomentIdentities.discover(partialDenominators, partialNumerators, bounds);</span>
+<span class="fc" id="L252">        return PositiveMomentIdentities.discover(partialDenominators, partialNumerators, bounds);</span>
     }
 
     /** Replays the mathematical certificate with the supplied coefficients and derives both symbolic anchors. */
     public static Optional&lt;PositiveMomentIdentities.Certificate&gt; verifyContinuedFractionIdentity(
             List&lt;BigInteger&gt; partialDenominators, List&lt;BigInteger&gt; partialNumerators,
             PositiveMomentIdentities.Witness witness) {
-<span class="fc" id="L256">        return PositiveMomentIdentities.verify(partialDenominators, partialNumerators, witness);</span>
+<span class="fc" id="L259">        return PositiveMomentIdentities.verify(partialDenominators, partialNumerators, witness);</span>
     }
 
     /** Robustly fits a supplied basis plus intercept. Use -1 for a fit without a sampling axis. */
     public static Optional&lt;RobustEquationFit.Result&gt; fitRobustEquation(double[][] measurements, double[] targets,
             int timeColumn, List&lt;ScientificFormula&gt; terms) {
-<span class="fc" id="L262">        return RobustEquationFit.fit(measurements, targets, timeColumn, terms);</span>
+<span class="fc" id="L265">        return RobustEquationFit.fit(measurements, targets, timeColumn, terms);</span>
     }
 
     /**
@@ -268,31 +271,31 @@ public final class RegelsucheDiscovery {
      */
     public static Optional&lt;TransientEquationFit.Result&gt; fitTransientEquation(double[][] measurements, double[] targets,
             int timeColumn, List&lt;ScientificFormula&gt; terms) {
-<span class="fc" id="L271">        return TransientEquationFit.fit(measurements, targets, timeColumn, terms);</span>
+<span class="fc" id="L274">        return TransientEquationFit.fit(measurements, targets, timeColumn, terms);</span>
     }
 
     /** Retains only events supported by a separate fitted trace on the same clock and in the same time units. */
     public static Optional&lt;TransientEquationFit.Result&gt; fitConfirmedTransientEquation(double[][] measurements,
             double[] targets, int timeColumn, List&lt;ScientificFormula&gt; terms, TransientEquationFit.Result reference) {
-<span class="fc" id="L277">        return TransientEquationFit.fitConfirmed(measurements, targets, timeColumn, terms, reference);</span>
+<span class="fc" id="L280">        return TransientEquationFit.fitConfirmed(measurements, targets, timeColumn, terms, reference);</span>
     }
 
     /** Calibrates on two traces in common time units. A positive lag means the reference is later. */
     public static Optional&lt;SensorLag.Estimate&gt; estimateSensorLag(double[] primaryTime, double[] primary,
             double[] referenceTime, double[] reference, double maxAbsLag) {
-<span class="fc" id="L283">        return SensorLag.estimate(primaryTime, primary, referenceTime, reference, maxAbsLag);</span>
+<span class="fc" id="L286">        return SensorLag.estimate(primaryTime, primary, referenceTime, reference, maxAbsLag);</span>
     }
 
     /** Uses a lag from an independent calibration interval to compare event times in two traces. */
     public static Optional&lt;TransientEquationFit.Result&gt; fitConfirmedTransientEquation(double[][] measurements,
             double[] targets, int timeColumn, List&lt;ScientificFormula&gt; terms, TransientEquationFit.Result reference,
             SensorLag.Estimate alignment) {
-<span class="fc" id="L290">        return TransientEquationFit.fitConfirmed(measurements, targets, timeColumn, terms, reference, alignment);</span>
+<span class="fc" id="L293">        return TransientEquationFit.fitConfirmed(measurements, targets, timeColumn, terms, reference, alignment);</span>
     }
 
     /** Searches for a cheaper executable representation of a fitted model once for repeated prediction. */
     public static PreparedEquation prepareEquation(EquationModel model) {
-<span class="fc" id="L295">        return PreparedEquation.from(model);</span>
+<span class="fc" id="L298">        return PreparedEquation.from(model);</span>
     }
 
     /**
@@ -301,7 +304,7 @@ public final class RegelsucheDiscovery {
      * A result describes that finite-data hypothesis. The factorization carries its own verification report.
      */
     public static Optional&lt;ExactSequenceSpectrum&gt; discoverSequenceSpectrum(List&lt;Long&gt; prefix, int maximumOrder) {
-<span class="fc" id="L304">        return ExactSequenceSpectrum.infer(prefix, maximumOrder);</span>
+<span class="fc" id="L307">        return ExactSequenceSpectrum.infer(prefix, maximumOrder);</span>
     }
 
     /**
@@ -309,37 +312,37 @@ public final class RegelsucheDiscovery {
      * Test data and known equations belong outside this training-only entry point.
      */
     public static EquationSearchResult discoverEquations(double[][] measurements, double[] targets) {
-<span class="fc" id="L312">        return ScientificEquationDiscovery.discover(measurements, targets);</span>
+<span class="fc" id="L315">        return ScientificEquationDiscovery.discover(measurements, targets);</span>
     }
 
     /** Selects an input/output feedback equation using a chronological training-only validation block. */
     public static Optional&lt;PolynomialFeedback.Selection&gt; discoverFeedbackLaw(double[] inputs, double[] outputs,
             int split, int warmup, List&lt;PolynomialFeedback.Shape&gt; candidates, double relativeTolerance) {
-<span class="fc" id="L318">        return PolynomialFeedback.select(inputs, outputs, split, warmup, candidates, relativeTolerance);</span>
+<span class="fc" id="L321">        return PolynomialFeedback.select(inputs, outputs, split, warmup, candidates, relativeTolerance);</span>
     }
 
     /** Fits an implicit harmonic balance from whole measured periods without numerical differentiation. */
     public static Optional&lt;OscillatorBalance.Law&gt; discoverOscillatorLaw(List&lt;OscillatorBalance.Period&gt; periods,
             boolean cubic, boolean includeThird) {
-<span class="fc" id="L324">        return OscillatorBalance.fit(periods, cubic, includeThird);</span>
+<span class="fc" id="L327">        return OscillatorBalance.fit(periods, cubic, includeThird);</span>
     }
 
     /** Predicts the next experiment from an explicit state with no measured output feedback. */
     public static Optional&lt;SinusoidalExcitation.Response&gt; predictOscillator(OscillatorBalance.Law law,
             SinusoidalExcitation.Drive drive, SinusoidalExcitation.State initial) {
-<span class="nc" id="L330">        return SinusoidalExcitation.predict(law, drive, initial);</span>
+<span class="nc" id="L333">        return SinusoidalExcitation.predict(law, drive, initial);</span>
     }
 
     /** Selects one attainable drive whose final-period amplitudes separate two proposed oscillators. */
     public static Optional&lt;SinusoidalExcitation.Choice&gt; planOscillatorMeasurement(OscillatorBalance.Law first,
             OscillatorBalance.Law second, List&lt;SinusoidalExcitation.Drive&gt; menu, SinusoidalExcitation.State initial,
             double absoluteError) {
-<span class="fc" id="L337">        return SinusoidalExcitation.distinguish(first, second, menu, initial, absoluteError);</span>
+<span class="fc" id="L340">        return SinusoidalExcitation.distinguish(first, second, menu, initial, absoluteError);</span>
     }
 
     /** Searches with whole-series training holdouts. At least three distinct series are required. */
     public static EquationSearchResult discoverEquations(double[][] measurements, double[] targets, long[] seriesIds) {
-<span class="fc" id="L342">        return ScientificEquationDiscovery.discover(measurements, targets, seriesIds);</span>
+<span class="fc" id="L345">        return ScientificEquationDiscovery.discover(measurements, targets, seriesIds);</span>
     }
 
     /**
@@ -349,7 +352,7 @@ public final class RegelsucheDiscovery {
      */
     public static Optional&lt;FrequencyLawResult&gt; discoverFrequencyLaw(double[][] measurements, double[] targets,
             long[] seriesIds) {
-<span class="fc" id="L352">        return ScientificEquationDiscovery.discoverFrequencyLaw(measurements, targets, seriesIds);</span>
+<span class="fc" id="L355">        return ScientificEquationDiscovery.discoverFrequencyLaw(measurements, targets, seriesIds);</span>
     }
 
     /**
@@ -360,20 +363,20 @@ public final class RegelsucheDiscovery {
      */
     public static Optional&lt;ConditionedWaveform&gt; conditionWaveform(double angularFrequency, double[] times,
             double[] observations, boolean fitOffset) {
-<span class="fc" id="L363">        return ConditionedWaveform.fit(angularFrequency, times, observations, fitOffset);</span>
+<span class="fc" id="L366">        return ConditionedWaveform.fit(angularFrequency, times, observations, fitOffset);</span>
     }
 
     /** Fits a single run's stationary tone with its frequency in the caller's specified search band. */
     public static Optional&lt;ConditionedWaveform&gt; fitWaveform(double[] times, double[] observations, boolean fitOffset,
             double minimumOmega, double maximumOmega, int gridIntervals) {
-<span class="fc" id="L369">        return ConditionedWaveform.fitFrequencyBand(times, observations, fitOffset, minimumOmega, maximumOmega, gridIntervals);</span>
+<span class="fc" id="L372">        return ConditionedWaveform.fitFrequencyBand(times, observations, fitOffset, minimumOmega, maximumOmega, gridIntervals);</span>
     }
 
     /** Re-estimates the frequency of a new run using a prior and its angular-frequency uncertainty. */
     public static Optional&lt;ConditionedWaveform&gt; fitWaveformWithPrior(double[] times, double[] observations,
             boolean fitOffset, double minimumOmega, double maximumOmega, int gridIntervals,
             double priorOmega, double priorDeviation, double observationResolution) {
-<span class="fc" id="L376">        return ConditionedWaveform.fitWithPrior(times, observations, fitOffset, minimumOmega, maximumOmega,</span>
+<span class="fc" id="L379">        return ConditionedWaveform.fitWithPrior(times, observations, fitOffset, minimumOmega, maximumOmega,</span>
                 gridIntervals, priorOmega, priorDeviation, observationResolution);
     }
 
@@ -383,125 +386,135 @@ public final class RegelsucheDiscovery {
      * and the subsequent validation in original target units use separate parts of the new data.
      */
     public static EquationSearchResult refineEquation(EquationModel source, double[][] measurements, double[] targets) {
-<span class="fc" id="L386">        return ScientificEquationDiscovery.refineEquation(source, measurements, targets, null);</span>
+<span class="fc" id="L389">        return ScientificEquationDiscovery.refineEquation(source, measurements, targets, null);</span>
     }
 
     /** As above, keeping complete measurement series together in each training or validation fold. */
     public static EquationSearchResult refineEquation(EquationModel source, double[][] measurements,
             double[] targets, long[] seriesIds) {
-<span class="fc" id="L392">        return ScientificEquationDiscovery.refineEquation(source, measurements, targets,</span>
-<span class="fc" id="L393">                Objects.requireNonNull(seriesIds, &quot;seriesIds&quot;));</span>
+<span class="fc" id="L395">        return ScientificEquationDiscovery.refineEquation(source, measurements, targets,</span>
+<span class="fc" id="L396">                Objects.requireNonNull(seriesIds, &quot;seriesIds&quot;));</span>
     }
 
     /** Saves structured scalar winners and their input units for reuse in another process. */
     public static byte[] encodeLawArchive(ScientificLawArchive archive) {
-<span class="fc" id="L398">        return ScientificLawArchiveCodec.encode(archive);</span>
+<span class="fc" id="L401">        return ScientificLawArchiveCodec.encode(archive);</span>
     }
 
     /** Rebuilds the typed predictors from a data-only archive snapshot. */
     public static ScientificLawArchive decodeLawArchive(byte[] bytes) {
-<span class="fc" id="L403">        return ScientificLawArchiveCodec.decode(bytes);</span>
+<span class="fc" id="L406">        return ScientificLawArchiveCodec.decode(bytes);</span>
     }
 
     /** Optional correlated-noise dynamics fitted on one group of trajectories and selected on another. */
     public static NoiseAwareParticleDynamics.Result fitNoiseAwareParticles(List&lt;ParticleDynamics.Trajectory&gt; fitting,
             List&lt;ParticleDynamics.Trajectory&gt; selection, NoiseAwareParticleDynamics.Options options) {
-<span class="fc" id="L409">        return DynamicsDiscovery.fitParticles(fitting, selection, options);</span>
+<span class="fc" id="L412">        return DynamicsDiscovery.fitParticles(fitting, selection, options);</span>
     }
 
     public static WeakErrorsInVariables.Result fitWeakEquations(WeakErrorsInVariables.Problem problem,
             WeakErrorsInVariables.Options options) {
-<span class="fc" id="L414">        return DynamicsDiscovery.fitWeakEquations(problem, options);</span>
+<span class="fc" id="L417">        return DynamicsDiscovery.fitWeakEquations(problem, options);</span>
     }
 
     /** Fits caller-defined state-space dynamics through the shared, bounded multiple-shooting implementation. */
     public static MultipleShooting.Result fitStateSpace(MultipleShooting.Problem problem, MultipleShooting.Options options) {
-<span class="fc" id="L419">        return DynamicsDiscovery.fitStateSpace(problem, options);</span>
+<span class="fc" id="L422">        return DynamicsDiscovery.fitStateSpace(problem, options);</span>
     }
 
     public static NoiseAwareParticleDynamics.RolloutSelection selectParticleRollouts(List&lt;ParticleDynamics.Law&gt; hypotheses,
             List&lt;ParticleDynamics.Trajectory&gt; selection, NoiseAwareParticleDynamics.RolloutOptions options) {
-<span class="fc" id="L424">        return DynamicsDiscovery.selectRollouts(hypotheses, selection, options);</span>
+<span class="fc" id="L427">        return DynamicsDiscovery.selectRollouts(hypotheses, selection, options);</span>
     }
 
     /** Extracts reusable, parameterized subexpressions from independently supplied prior laws. */
     public static ScientificFragmentArchive.Learning learnEquationFragments(ScientificLawArchive sources,
             ScientificFragmentArchive.Limits limits) {
-<span class="fc" id="L430">        return ScientificFragmentArchive.learn(sources, limits);</span>
+<span class="fc" id="L433">        return ScientificFragmentArchive.learn(sources, limits);</span>
     }
 
     /** Creates a sequential fitting-only fragment learner, or a frozen provider for evaluation. */
     public static ScientificFragmentSearch fragmentCandidateProvider(ScientificFragmentArchive fragments,
             List&lt;ScientificLawArchive.Unit&gt; units, ScientificSearchMemory memory, boolean learning) {
-<span class="fc" id="L436">        return new ScientificFragmentSearch(fragments, units, memory, learning);</span>
+<span class="fc" id="L439">        return new ScientificFragmentSearch(fragments, units, memory, learning);</span>
     }
 
     /** Stores only formula structure, source provenance and aggregate fitting-action statistics. */
     public static byte[] encodeScientificLearning(ScientificLearningCodec.Snapshot snapshot) {
-<span class="fc" id="L441">        return ScientificLearningCodec.encode(snapshot);</span>
+<span class="fc" id="L444">        return ScientificLearningCodec.encode(snapshot);</span>
     }
 
     public static ScientificLearningCodec.Snapshot decodeScientificLearning(byte[] document) {
-<span class="fc" id="L445">        return ScientificLearningCodec.decode(document);</span>
+<span class="fc" id="L448">        return ScientificLearningCodec.decode(document);</span>
     }
 
     /** Checks exact real-domain properties, with binary64 literals interpreted as exact rationals. */
     public static ScientificFormulaConstraints.Result certifyEquation(ScientificFormula formula,
             ScientificConstraintSelection.Policy policy) {
-<span class="fc" id="L451">        return ScientificFormulaConstraints.check(formula, policy.box(), policy.requirements(),</span>
-<span class="fc" id="L452">                policy.maximumDepth(), policy.limits());</span>
+<span class="fc" id="L454">        return ScientificFormulaConstraints.check(formula, policy.box(), policy.requirements(),</span>
+<span class="fc" id="L455">                policy.maximumDepth(), policy.limits());</span>
     }
 
     /** Applies requirements to final fitted models and exposes only certified candidates as constrained predictions. */
     public static ScientificConstraintSelection.Result selectConstrainedEquations(EquationSearchResult search,
             ScientificConstraintSelection.Policy policy) {
-<span class="fc" id="L458">        return ScientificConstraintSelection.select(search, policy);</span>
+<span class="fc" id="L461">        return ScientificConstraintSelection.select(search, policy);</span>
     }
 
     /** Runs the ordinary fitting/validation pipeline and then applies an independent exact acceptance policy. */
     public static ScientificConstraintSelection.Result discoverConstrainedEquations(double[][] measurements,
             double[] targets, EquationSearchOptions options, List&lt;EquationCandidateProvider&gt; providers,
             EquationCandidateBudget budget, ScientificConstraintSelection.Policy policy) {
-<span class="fc" id="L465">        return selectConstrainedEquations(discoverEquationsWithOptions(measurements, targets, options, providers, budget), policy);</span>
+<span class="fc" id="L468">        return selectConstrainedEquations(discoverEquationsWithOptions(measurements, targets, options, providers, budget), policy);</span>
     }
 
     /** As above, keeping complete experimental series together during fitting and validation. */
     public static ScientificConstraintSelection.Result discoverConstrainedEquations(double[][] measurements,
             double[] targets, long[] seriesIds, EquationSearchOptions options, List&lt;EquationCandidateProvider&gt; providers,
             EquationCandidateBudget budget, ScientificConstraintSelection.Policy policy) {
-<span class="nc" id="L472">        return selectConstrainedEquations(discoverEquationsWithOptions(measurements, targets, seriesIds,</span>
+<span class="nc" id="L475">        return selectConstrainedEquations(discoverEquationsWithOptions(measurements, targets, seriesIds,</span>
                 options, providers, budget), policy);
     }
 
     /** Creates an explicit OpenAI-compatible endpoint provider; construction performs no request. */
     public static ConfiguredFormulaProvider configuredFormulaProvider(URI endpoint, String model,
             Supplier&lt;String&gt; authorization, ConfiguredFormulaProvider.Limits limits) {
-<span class="fc" id="L479">        return ConfiguredFormulaProposals.create(endpoint, model, authorization, limits);</span>
+<span class="fc" id="L482">        return ConfiguredFormulaProposals.create(endpoint, model, authorization, limits);</span>
     }
 
     /** Creates optional fitting-only proposals for continuous additive kinks. */
     public static AdditiveKnotCandidates additiveKnotCandidateProvider() {
-<span class="fc" id="L484">        return new AdditiveKnotCandidates();</span>
+<span class="fc" id="L487">        return new AdditiveKnotCandidates();</span>
     }
 
     /** Bounds knot generation separately from the common formula fitting allowance. */
     public static AdditiveKnotCandidates additiveKnotCandidateProvider(AdditiveKnotCandidates.Limits limits) {
-<span class="fc" id="L489">        return new AdditiveKnotCandidates(limits);</span>
+<span class="fc" id="L492">        return new AdditiveKnotCandidates(limits);</span>
     }
 
     /** Creates optional elementary responses of a projection learned from fitting rows. */
     public static ProjectedResponseCandidates projectedResponseCandidateProvider() {
-<span class="fc" id="L494">        return new ProjectedResponseCandidates();</span>
+<span class="fc" id="L497">        return new ProjectedResponseCandidates();</span>
     }
 
     /** Bounds projection estimation and screening independently of common parameter fitting. */
     public static ProjectedResponseCandidates projectedResponseCandidateProvider(ProjectedResponseCandidates.Limits limits) {
-<span class="fc" id="L499">        return new ProjectedResponseCandidates(limits);</span>
+<span class="fc" id="L502">        return new ProjectedResponseCandidates(limits);</span>
+    }
+
+    /** Optional bounded input/response meet-in-the-middle search in the mathematical core. */
+    public static BidirectionalEquationCandidates bidirectionalEquationCandidateProvider() {
+<span class="fc" id="L507">        return new BidirectionalEquationCandidates();</span>
+    }
+
+    /** The same fitting-only provider with explicit frontier and preprocessing limits. */
+    public static BidirectionalEquationCandidates bidirectionalEquationCandidateProvider(BidirectionalEquationCandidates.Limits limits) {
+<span class="fc" id="L512">        return new BidirectionalEquationCandidates(limits);</span>
     }
 
     /** Creates optional polynomial phase/envelope proposals for one scalar measurement graph. */
     public static PolynomialModulationCandidates polynomialModulationCandidateProvider() {
-<span class="fc" id="L504">        return new PolynomialModulationCandidates();</span>
+<span class="fc" id="L517">        return new PolynomialModulationCandidates();</span>
     }
 
     /**
@@ -509,25 +522,37 @@ public final class RegelsucheDiscovery {
      * larger formulas require an explicit common node/parameter allowance as well.
      */
     public static PolynomialModulationCandidates polynomialModulationCandidateProvider(PolynomialModulationCandidates.Limits limits) {
-<span class="fc" id="L512">        return new PolynomialModulationCandidates(limits);</span>
+<span class="fc" id="L525">        return new PolynomialModulationCandidates(limits);</span>
     }
 
     /** Uses a distinct caller-supplied ID when combining multiple configured endpoints. */
     public static ConfiguredFormulaProvider configuredFormulaProvider(String id, URI endpoint, String model,
             Supplier&lt;String&gt; authorization, ConfiguredFormulaProvider.Limits limits) {
-<span class="nc" id="L518">        return ConfiguredFormulaProposals.create(id, endpoint, model, authorization, limits);</span>
+<span class="nc" id="L531">        return ConfiguredFormulaProposals.create(id, endpoint, model, authorization, limits);</span>
     }
 
     /** Adds the candidate sources selected by the caller and validates them on target measurements. */
     public static EquationSearchResult discoverEquationsWithOptions(double[][] measurements, double[] targets,
             EquationSearchOptions options) {
-<span class="fc" id="L524">        return ScientificEquationDiscovery.discoverWithOptions(measurements, targets, options);</span>
+<span class="fc" id="L537">        return ScientificEquationDiscovery.discoverWithOptions(measurements, targets, options);</span>
+    }
+
+    /** Declarative provider selection, sharing the CLI and active-experiment pipeline. */
+    public static EquationSearchRun discoverConfiguredEquations(double[][] measurements, double[] targets,
+            EquationSearchOptions options, EquationProviderConfiguration configuration) {
+<span class="fc" id="L543">        return ScientificEquationDiscovery.discoverConfigured(measurements, targets, options, configuration);</span>
+    }
+
+    /** Declarative provider selection with complete-series holdouts. */
+    public static EquationSearchRun discoverConfiguredEquations(double[][] measurements, double[] targets,
+            long[] seriesIds, EquationSearchOptions options, EquationProviderConfiguration configuration) {
+<span class="nc" id="L549">        return ScientificEquationDiscovery.discoverConfigured(measurements, targets, seriesIds, options, configuration);</span>
     }
 
     /** Uses the selected candidate sources and holds out complete target measurement series. */
     public static EquationSearchResult discoverEquationsWithOptions(double[][] measurements, double[] targets,
             long[] seriesIds, EquationSearchOptions options) {
-<span class="fc" id="L530">        return ScientificEquationDiscovery.discoverWithOptions(measurements, targets, seriesIds, options);</span>
+<span class="fc" id="L555">        return ScientificEquationDiscovery.discoverWithOptions(measurements, targets, seriesIds, options);</span>
     }
 
     /**
@@ -537,14 +562,14 @@ public final class RegelsucheDiscovery {
      */
     public static EquationSearchResult discoverEquationsWithOptions(double[][] measurements, double[] targets,
             EquationSearchOptions options, List&lt;EquationCandidateProvider&gt; providers, EquationCandidateBudget budget) {
-<span class="fc" id="L540">        return ScientificEquationDiscovery.discoverWithOptions(measurements, targets, options, providers, budget);</span>
+<span class="fc" id="L565">        return ScientificEquationDiscovery.discoverWithOptions(measurements, targets, options, providers, budget);</span>
     }
 
     /** Keeps complete measurement series on one side of the provider/validation boundary. */
     public static EquationSearchResult discoverEquationsWithOptions(double[][] measurements, double[] targets,
             long[] seriesIds, EquationSearchOptions options, List&lt;EquationCandidateProvider&gt; providers,
             EquationCandidateBudget budget) {
-<span class="nc" id="L547">        return ScientificEquationDiscovery.discoverWithOptions(measurements, targets, seriesIds, options, providers, budget);</span>
+<span class="nc" id="L572">        return ScientificEquationDiscovery.discoverWithOptions(measurements, targets, seriesIds, options, providers, budget);</span>
     }
 
     /**
@@ -553,27 +578,27 @@ public final class RegelsucheDiscovery {
      * The same validation folds compare all hypotheses in the original target units.
      */
     public static EquationSearchResult discoverEquationsWithOutputPowers(double[][] measurements, double[] targets) {
-<span class="fc" id="L556">        return ScientificEquationDiscovery.discoverWithOutputPowers(measurements, targets);</span>
+<span class="fc" id="L581">        return ScientificEquationDiscovery.discoverWithOutputPowers(measurements, targets);</span>
     }
 
     /** Searches the additional output powers with whole-series holdouts. At least three series are required. */
     public static EquationSearchResult discoverEquationsWithOutputPowers(double[][] measurements, double[] targets,
                                                                         long[] seriesIds) {
-<span class="fc" id="L562">        return ScientificEquationDiscovery.discoverWithOutputPowers(measurements, targets, seriesIds);</span>
+<span class="fc" id="L587">        return ScientificEquationDiscovery.discoverWithOutputPowers(measurements, targets, seriesIds);</span>
     }
 
     /** Starts a fluent request for the supplied domain at the serialized seed boundary. */
     public static &lt;S, C, K&gt; Request&lt;S, C, K&gt; forDomain(
             DiscoveryDomain&lt;S, C, K&gt; domain
     ) {
-<span class="fc" id="L569">        return new Request&lt;&gt;(domain);</span>
+<span class="fc" id="L594">        return new Request&lt;&gt;(domain);</span>
     }
 
     /** Starts a Java request whose input type is fixed by the selected domain. */
     public static &lt;I, S, C, K&gt; TypedRequest&lt;I, S, C, K&gt; forDomain(
             TypedDiscoveryDomain&lt;I, S, C, K&gt; domain
     ) {
-<span class="fc" id="L576">        return new TypedRequest&lt;&gt;(Objects.requireNonNull(domain, &quot;domain&quot;));</span>
+<span class="fc" id="L601">        return new TypedRequest&lt;&gt;(Objects.requireNonNull(domain, &quot;domain&quot;));</span>
     }
 
     /**
@@ -582,18 +607,18 @@ public final class RegelsucheDiscovery {
      * degrading the evidence contract.
      */
     public static Request&lt;?, ?, ?&gt; forRegistration(DiscoveryDomainCatalog.Registration registration) {
-<span class="fc" id="L585">        var checked = Objects.requireNonNull(registration, &quot;registration&quot;);</span>
-<span class="fc bfc" id="L586" title="All 2 branches covered.">        if (checked.artifact().isEmpty()) {</span>
-<span class="fc" id="L587">            throw new IllegalArgumentException(</span>
+<span class="fc" id="L610">        var checked = Objects.requireNonNull(registration, &quot;registration&quot;);</span>
+<span class="fc bfc" id="L611" title="All 2 branches covered.">        if (checked.artifact().isEmpty()) {</span>
+<span class="fc" id="L612">            throw new IllegalArgumentException(</span>
                 &quot;registration must carry host-observed provider artifact provenance&quot;
             );
         }
-<span class="fc" id="L591">        return forDomain(checked.domain());</span>
+<span class="fc" id="L616">        return forDomain(checked.domain());</span>
     }
 
     /** Loads discovery-domain providers visible to the context class loader. */
     public static DiscoveryDomainCatalog loadDomains() {
-<span class="fc" id="L596">        return DiscoveryDomainCatalog.load();</span>
+<span class="fc" id="L621">        return DiscoveryDomainCatalog.load();</span>
     }
 
     /**
@@ -604,31 +629,31 @@ public final class RegelsucheDiscovery {
         private final Request&lt;S, C, K&gt; request;
         private final DiscoveryInputCodec&lt;I&gt; inputCodec;
 
-<span class="fc" id="L607">        private TypedRequest(TypedDiscoveryDomain&lt;I, S, C, K&gt; domain) {</span>
-<span class="fc" id="L608">            request = new Request&lt;&gt;(domain.domain());</span>
-<span class="fc" id="L609">            inputCodec = domain.inputCodec();</span>
-<span class="fc" id="L610">        }</span>
+<span class="fc" id="L632">        private TypedRequest(TypedDiscoveryDomain&lt;I, S, C, K&gt; domain) {</span>
+<span class="fc" id="L633">            request = new Request&lt;&gt;(domain.domain());</span>
+<span class="fc" id="L634">            inputCodec = domain.inputCodec();</span>
+<span class="fc" id="L635">        }</span>
 
         public TypedRequest&lt;I, S, C, K&gt; campaign(String value) {
-<span class="fc" id="L613">            request.campaign(value);</span>
-<span class="fc" id="L614">            return this;</span>
+<span class="fc" id="L638">            request.campaign(value);</span>
+<span class="fc" id="L639">            return this;</span>
         }
 
         /** Snapshots the input into the existing content-addressed seed format. */
         public TypedRequest&lt;I, S, C, K&gt; seed(String seedId, I input, String sourceReference) {
-<span class="fc" id="L619">            String payload = Objects.requireNonNull(</span>
-<span class="fc" id="L620">                inputCodec.encode(Objects.requireNonNull(input, &quot;input&quot;)), &quot;encoded payload&quot;);</span>
-<span class="fc" id="L621">            request.seed(seedId, payload, sourceReference);</span>
-<span class="fc" id="L622">            return this;</span>
+<span class="fc" id="L644">            String payload = Objects.requireNonNull(</span>
+<span class="fc" id="L645">                inputCodec.encode(Objects.requireNonNull(input, &quot;input&quot;)), &quot;encoded payload&quot;);</span>
+<span class="fc" id="L646">            request.seed(seedId, payload, sourceReference);</span>
+<span class="fc" id="L647">            return this;</span>
         }
 
         public TypedRequest&lt;I, S, C, K&gt; budget(DiscoveryBudget value) {
-<span class="fc" id="L626">            request.budget(value);</span>
-<span class="fc" id="L627">            return this;</span>
+<span class="fc" id="L651">            request.budget(value);</span>
+<span class="fc" id="L652">            return this;</span>
         }
 
         public DiscoveryRun&lt;C, K&gt; run() {
-<span class="fc" id="L631">            return request.run();</span>
+<span class="fc" id="L656">            return request.run();</span>
         }
     }
 
@@ -637,22 +662,22 @@ public final class RegelsucheDiscovery {
         private final DiscoveryDomain&lt;S, C, K&gt; domain;
         private String campaignId;
         private DiscoverySeed seed;
-<span class="fc" id="L640">        private DiscoveryBudget budget = DiscoveryBudgets.small();</span>
+<span class="fc" id="L665">        private DiscoveryBudget budget = DiscoveryBudgets.small();</span>
 
-<span class="fc" id="L642">        private Request(DiscoveryDomain&lt;S, C, K&gt; domain) {</span>
-<span class="fc" id="L643">            this.domain = Objects.requireNonNull(domain, &quot;domain&quot;);</span>
-<span class="fc" id="L644">        }</span>
+<span class="fc" id="L667">        private Request(DiscoveryDomain&lt;S, C, K&gt; domain) {</span>
+<span class="fc" id="L668">            this.domain = Objects.requireNonNull(domain, &quot;domain&quot;);</span>
+<span class="fc" id="L669">        }</span>
 
         /** Sets the stable run/campaign identity retained in evidence. */
         public Request&lt;S, C, K&gt; campaign(String value) {
-<span class="fc" id="L648">            this.campaignId = requireText(value, &quot;campaignId&quot;);</span>
-<span class="fc" id="L649">            return this;</span>
+<span class="fc" id="L673">            this.campaignId = requireText(value, &quot;campaignId&quot;);</span>
+<span class="fc" id="L674">            return this;</span>
         }
 
         /** Uses a fully constructed seed. */
         public Request&lt;S, C, K&gt; seed(DiscoverySeed value) {
-<span class="fc" id="L654">            this.seed = Objects.requireNonNull(value, &quot;seed&quot;);</span>
-<span class="fc" id="L655">            return this;</span>
+<span class="fc" id="L679">            this.seed = Objects.requireNonNull(value, &quot;seed&quot;);</span>
+<span class="fc" id="L680">            return this;</span>
         }
 
         /**
@@ -664,61 +689,61 @@ public final class RegelsucheDiscovery {
                 String payload,
                 String sourceReference
         ) {
-<span class="fc" id="L667">            this.seed = DiscoverySeed.create(</span>
+<span class="fc" id="L692">            this.seed = DiscoverySeed.create(</span>
                 seedId,
-<span class="fc" id="L669">                domain.domainId(),</span>
+<span class="fc" id="L694">                domain.domainId(),</span>
                 payload,
                 sourceReference
             );
-<span class="fc" id="L673">            return this;</span>
+<span class="fc" id="L698">            return this;</span>
         }
 
         /** Replaces the documented small default budget. */
         public Request&lt;S, C, K&gt; budget(DiscoveryBudget value) {
-<span class="fc" id="L678">            this.budget = Objects.requireNonNull(value, &quot;budget&quot;);</span>
-<span class="fc" id="L679">            return this;</span>
+<span class="fc" id="L703">            this.budget = Objects.requireNonNull(value, &quot;budget&quot;);</span>
+<span class="fc" id="L704">            return this;</span>
         }
 
         /** Executes the request synchronously. */
         public DiscoveryRun&lt;C, K&gt; run() {
-<span class="fc bfc" id="L684" title="All 2 branches covered.">            if (campaignId == null) {</span>
-<span class="fc" id="L685">                throw new IllegalStateException(&quot;campaignId is required&quot;);</span>
+<span class="fc bfc" id="L709" title="All 2 branches covered.">            if (campaignId == null) {</span>
+<span class="fc" id="L710">                throw new IllegalStateException(&quot;campaignId is required&quot;);</span>
             }
-<span class="fc bfc" id="L687" title="All 2 branches covered.">            if (seed == null) {</span>
-<span class="fc" id="L688">                throw new IllegalStateException(&quot;seed is required&quot;);</span>
+<span class="fc bfc" id="L712" title="All 2 branches covered.">            if (seed == null) {</span>
+<span class="fc" id="L713">                throw new IllegalStateException(&quot;seed is required&quot;);</span>
             }
-<span class="pc bpc" id="L690" title="1 of 2 branches missed.">            if (!domain.domainId().equals(seed.domainId())) {</span>
-<span class="nc" id="L691">                throw new IllegalStateException(</span>
+<span class="pc bpc" id="L715" title="1 of 2 branches missed.">            if (!domain.domainId().equals(seed.domainId())) {</span>
+<span class="nc" id="L716">                throw new IllegalStateException(</span>
                     &quot;seed domain does not match the selected domain&quot;
                 );
             }
-<span class="fc bfc" id="L695" title="All 2 branches covered.">            if (domain instanceof ProviderDomain&lt;?, ?, ?&gt; registered) registered.validateArtifact();</span>
-<span class="fc" id="L696">            DomainDiscoveryRunner.RunResult&lt;C, K&gt; result =</span>
-<span class="fc" id="L697">                new DomainDiscoveryRunner().run(</span>
+<span class="fc bfc" id="L720" title="All 2 branches covered.">            if (domain instanceof ProviderDomain&lt;?, ?, ?&gt; registered) registered.validateArtifact();</span>
+<span class="fc" id="L721">            DomainDiscoveryRunner.RunResult&lt;C, K&gt; result =</span>
+<span class="fc" id="L722">                new DomainDiscoveryRunner().run(</span>
                     campaignId,
                     domain,
                     seed,
                     budget
                 );
-<span class="fc" id="L703">            String replayCampaign = campaignId;</span>
-<span class="fc" id="L704">            DiscoverySeed replaySeed = seed;</span>
-<span class="fc" id="L705">            DiscoveryBudget replayBudget = budget;</span>
-<span class="fc" id="L706">            return new DiscoveryRun&lt;&gt;(</span>
-<span class="fc" id="L707">                result.selectedCandidate(),</span>
-<span class="fc" id="L708">                result.selectedCertificate(),</span>
-<span class="fc" id="L709">                result.evidence(),</span>
-<span class="fc" id="L710">                domain.candidateCodec(),</span>
-<span class="fc" id="L711">                domain.certificateCodec(),</span>
-<span class="fc" id="L712">                () -&gt; RegelsucheDiscovery.forDomain(domain).campaign(replayCampaign)</span>
-<span class="fc" id="L713">                    .seed(replaySeed).budget(replayBudget).run()</span>
+<span class="fc" id="L728">            String replayCampaign = campaignId;</span>
+<span class="fc" id="L729">            DiscoverySeed replaySeed = seed;</span>
+<span class="fc" id="L730">            DiscoveryBudget replayBudget = budget;</span>
+<span class="fc" id="L731">            return new DiscoveryRun&lt;&gt;(</span>
+<span class="fc" id="L732">                result.selectedCandidate(),</span>
+<span class="fc" id="L733">                result.selectedCertificate(),</span>
+<span class="fc" id="L734">                result.evidence(),</span>
+<span class="fc" id="L735">                domain.candidateCodec(),</span>
+<span class="fc" id="L736">                domain.certificateCodec(),</span>
+<span class="fc" id="L737">                () -&gt; RegelsucheDiscovery.forDomain(domain).campaign(replayCampaign)</span>
+<span class="fc" id="L738">                    .seed(replaySeed).budget(replayBudget).run()</span>
             );
         }
 
         private static String requireText(String value, String name) {
-<span class="pc bpc" id="L718" title="1 of 4 branches missed.">            if (value == null || value.isBlank()) {</span>
-<span class="fc" id="L719">                throw new IllegalArgumentException(name + &quot; must not be blank&quot;);</span>
+<span class="pc bpc" id="L743" title="1 of 4 branches missed.">            if (value == null || value.isBlank()) {</span>
+<span class="fc" id="L744">                throw new IllegalArgumentException(name + &quot; must not be blank&quot;);</span>
             }
-<span class="fc" id="L721">            return value;</span>
+<span class="fc" id="L746">            return value;</span>
         }
     }
 

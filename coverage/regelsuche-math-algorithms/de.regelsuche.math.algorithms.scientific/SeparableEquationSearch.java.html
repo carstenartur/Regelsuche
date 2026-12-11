@@ -280,9 +280,9 @@ final class SeparableEquationSearch {
 <span class="fc" id="L280">            return new EquationModel(family, link.expression(inner), cost, parameters, row -&gt; {</span>
 <span class="fc" id="L281">                double l = left.value().applyAsDouble(row);</span>
 <span class="fc" id="L282">                double r = right.value().applyAsDouble(row);</span>
-<span class="pc bpc" id="L283" title="1 of 3 branches missed.">                double value = switch (shape) {</span>
+<span class="fc bfc" id="L283" title="All 3 branches covered.">                double value = switch (shape) {</span>
 <span class="fc" id="L284">                    case SUM -&gt; a * l + b * r;</span>
-<span class="nc" id="L285">                    case PRODUCT -&gt; a * (l * r);</span>
+<span class="fc" id="L285">                    case PRODUCT -&gt; a * (l * r);</span>
 <span class="fc" id="L286">                    case SHIFTED_PRODUCT -&gt; l * (a * r + b);</span>
                 };
 <span class="fc" id="L288">                return link.inverse(intercept + value);</span>

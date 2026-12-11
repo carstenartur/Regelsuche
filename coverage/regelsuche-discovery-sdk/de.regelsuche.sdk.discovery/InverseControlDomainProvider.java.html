@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../../jacoco-resources/report.gif" type="image/gif"/><title>InverseControlDomainProvider.java</title><link rel="stylesheet" href="../../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../../index.html" class="el_report">Regelsuche Coverage</a> &gt; <a href="../index.html" class="el_bundle">regelsuche-discovery-sdk</a> &gt; <a href="index.source.html" class="el_package">de.regelsuche.sdk.discovery</a> &gt; <span class="el_source">InverseControlDomainProvider.java</span></div><h1>InverseControlDomainProvider.java</h1><pre class="source lang-java linenums">package de.regelsuche.sdk.discovery;
+
+import de.regelsuche.discovery.domain.DiscoveryDomain;
+import de.regelsuche.discovery.dynamics.InverseControlDiscovery;
+import de.regelsuche.discovery.dynamics.InverseControlDomain;
+import de.regelsuche.discovery.dynamics.InverseControlJson;
+import java.util.Collection;
+import java.util.List;
+
+/** Opt-in inverse-control workflow through the ordinary host-selected domain catalog. */
+<span class="fc" id="L11">public final class InverseControlDomainProvider implements DiscoveryDomainProvider {</span>
+<span class="fc" id="L12">    @Override public String id() { return &quot;regelsuche-inverse-control&quot;; }</span>
+<span class="fc" id="L13">    @Override public String provenance() { return &quot;regelsuche-discovery/inverse-control/v1&quot;; }</span>
+<span class="fc" id="L14">    @Override public Collection&lt;DiscoveryDomain&lt;?, ?, ?&gt;&gt; domains() { return List.of(new InverseControlDomain()); }</span>
+    public static DiscoveryInputCodec&lt;InverseControlDiscovery.Request&gt; inputCodec() {
+<span class="fc" id="L16">        return DiscoveryInputCodec.of(InverseControlJson::encodeRequest, InverseControlJson::decodeRequest);</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

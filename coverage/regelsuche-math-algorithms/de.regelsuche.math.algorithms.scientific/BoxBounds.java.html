@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../../jacoco-resources/report.gif" type="image/gif"/><title>BoxBounds.java</title><link rel="stylesheet" href="../../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../../index.html" class="el_report">Regelsuche Coverage</a> &gt; <a href="../index.html" class="el_bundle">regelsuche-math-algorithms</a> &gt; <a href="index.source.html" class="el_package">de.regelsuche.math.algorithms.scientific</a> &gt; <span class="el_source">BoxBounds.java</span></div><h1>BoxBounds.java</h1><pre class="source lang-java linenums">package de.regelsuche.math.algorithms.scientific;
+
+import java.util.Arrays;
+
+/** Immutable finite coordinate bounds, independent of any optimizer or dynamical model. */
+public record BoxBounds(double[] lower, double[] upper) {
+<span class="fc" id="L7">    public BoxBounds {</span>
+<span class="fc" id="L8">        lower = lower.clone();</span>
+<span class="fc" id="L9">        upper = upper.clone();</span>
+<span class="pc bpc" id="L10" title="2 of 4 branches missed.">        if (lower.length != upper.length || lower.length &gt; 128)</span>
+<span class="nc" id="L11">            throw new IllegalArgumentException(&quot;matching bounded coordinates required&quot;);</span>
+<span class="fc bfc" id="L12" title="All 2 branches covered.">        for (int i = 0; i &lt; lower.length; i++)</span>
+<span class="pc bpc" id="L13" title="3 of 6 branches missed.">            if (!Double.isFinite(lower[i]) || !Double.isFinite(upper[i]) || lower[i] &gt; upper[i])</span>
+<span class="nc" id="L14">                throw new IllegalArgumentException(&quot;ordered finite coordinate bounds required&quot;);</span>
+<span class="fc" id="L15">    }</span>
+<span class="fc" id="L16">    @Override public double[] lower() { return lower.clone(); }</span>
+<span class="fc" id="L17">    @Override public double[] upper() { return upper.clone(); }</span>
+    public static BoxBounds uniform(int dimension, double lower, double upper) {
+<span class="pc bpc" id="L19" title="2 of 4 branches missed.">        if (dimension &lt; 0 || dimension &gt; 128) throw new IllegalArgumentException(&quot;bounded dimension required&quot;);</span>
+<span class="fc" id="L20">        double[] lo = new double[dimension], hi = new double[dimension];</span>
+<span class="fc" id="L21">        Arrays.fill(lo, lower);</span>
+<span class="fc" id="L22">        Arrays.fill(hi, upper);</span>
+<span class="fc" id="L23">        return new BoxBounds(lo, hi);</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

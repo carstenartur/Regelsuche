@@ -62,7 +62,7 @@ final class SimpleConstantSearch {
 
     static EquationModel variant(EquationModel model) {
 <span class="fc bfc" id="L64" title="All 2 branches covered.">        if (model.evaluator() instanceof Fit fit) return fit.variant().get();</span>
-<span class="pc bpc" id="L65" title="1 of 4 branches missed.">        return model.formula().isPresent() &amp;&amp; model.signalComponent().isEmpty() ? bindFormula(model) : null;</span>
+<span class="fc bfc" id="L65" title="All 4 branches covered.">        return model.formula().isPresent() &amp;&amp; model.signalComponent().isEmpty() ? bindFormula(model) : null;</span>
     }
 
     private static boolean compatible(EquationModel free, EquationModel simple, double[][] x, double[] y, int[] rows) {

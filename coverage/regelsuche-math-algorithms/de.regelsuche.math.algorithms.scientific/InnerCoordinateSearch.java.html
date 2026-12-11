@@ -125,7 +125,7 @@ final class InnerCoordinateSearch {
 <span class="fc" id="L125">        var result = new ArrayList&lt;&gt;(raw);</span>
 <span class="fc bfc" id="L126" title="All 2 branches covered.">        for (int i = 0; i &lt; leaves.size(); i++) {</span>
 <span class="fc bfc" id="L127" title="All 4 branches covered.">            for (int j = 0; j &lt; raw.size() &amp;&amp; j &lt;= i; j++) {</span>
-<span class="pc bpc" id="L128" title="1 of 2 branches missed.">                if (result.size() &gt;= 48) return result;</span>
+<span class="fc bfc" id="L128" title="All 2 branches covered.">                if (result.size() &gt;= 48) return result;</span>
 <span class="fc" id="L129">                add(result, raw.get(j).term.multiply(leaves.get(i).term));</span>
             }
         }

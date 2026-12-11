@@ -171,7 +171,7 @@ final class ProjectedCoordinateSearch {
 
     private void findInteractions(Term target) {
 <span class="fc" id="L173">        double[] remainder = scaled(y);</span>
-<span class="pc bpc" id="L174" title="2 of 4 branches missed.">        if (remainder == null || project(remainder) &lt; DEPENDENCE) return;</span>
+<span class="pc bpc" id="L174" title="1 of 4 branches missed.">        if (remainder == null || project(remainder) &lt; DEPENDENCE) return;</span>
 <span class="fc" id="L175">        var pool = new ArrayList&lt;Residual&gt;();</span>
         // Products and ratios of two elementary transforms may involve the same axis.
 <span class="fc bfc" id="L177" title="All 4 branches covered.">        for (int j = 1; j &lt; base.size() &amp;&amp; pool.size() &lt; MAX_INTERACTIONS / 2; j++) {</span>
@@ -317,8 +317,8 @@ final class ProjectedCoordinateSearch {
 <span class="fc" id="L317">                formula.operationCount() + 1, parameters, formula);</span>
 <span class="fc" id="L318">        var previous = laws.putIfAbsent(model.expression(), model);</span>
 <span class="fc bfc" id="L319" title="All 2 branches covered.">        if (reportModels) {</span>
-<span class="pc bpc" id="L320" title="1 of 2 branches missed.">            if (previous == null) trace.accepted();</span>
-<span class="nc" id="L321">            else trace.duplicate();</span>
+<span class="fc bfc" id="L320" title="All 2 branches covered.">            if (previous == null) trace.accepted();</span>
+<span class="fc" id="L321">            else trace.duplicate();</span>
         }
 <span class="fc" id="L323">        return true;</span>
     }

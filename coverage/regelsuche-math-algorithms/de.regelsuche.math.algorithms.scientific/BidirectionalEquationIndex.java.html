@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../../jacoco-resources/report.gif" type="image/gif"/><title>BidirectionalEquationIndex.java</title><link rel="stylesheet" href="../../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../../index.html" class="el_report">Regelsuche Coverage</a> &gt; <a href="../index.html" class="el_bundle">regelsuche-math-algorithms</a> &gt; <a href="index.source.html" class="el_package">de.regelsuche.math.algorithms.scientific</a> &gt; <span class="el_source">BidirectionalEquationIndex.java</span></div><h1>BidirectionalEquationIndex.java</h1><pre class="source lang-java linenums">package de.regelsuche.math.algorithms.scientific;
+
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.Map;
+
+/** Coarse-to-fine semantic hash join; every bucket hit still needs a full numerical check. */
+<span class="fc" id="L10">final class BidirectionalEquationIndex {</span>
+    static final int MAX_BUCKET_TERMS = 8;
+<span class="fc" id="L12">    record Term(ScientificFormula formula, double[] values, double[] direction) {}</span>
+<span class="fc" id="L13">    private record Key(int resolution, int shift, long first, long second, long third, long fourth) {}</span>
+<span class="fc" id="L14">    private static final double[] RESOLUTIONS = {1e-8, 1e-4, .04};</span>
+<span class="fc" id="L15">    private final Map&lt;Key, List&lt;Term&gt;&gt; buckets = new HashMap&lt;&gt;();</span>
+    private long bucketDrops;
+
+    void add(Term term) {
+<span class="fc bfc" id="L19" title="All 2 branches covered.">        for (var key : keys(term.direction)) {</span>
+<span class="fc" id="L20">            var bucket = buckets.computeIfAbsent(key, ignored -&gt; new ArrayList&lt;&gt;());</span>
+            // Multiple formula sizes remain available when different trees have similar outputs.
+<span class="fc bfc" id="L22" title="All 2 branches covered.">            if (bucket.size() &lt; MAX_BUCKET_TERMS) bucket.add(term);</span>
+<span class="fc" id="L23">            else bucketDrops++;</span>
+<span class="fc" id="L24">        }</span>
+<span class="fc" id="L25">    }</span>
+
+    /** Rejected term/bucket insertions, not distinct formulas; one term can hit several full buckets. */
+<span class="fc" id="L28">    long bucketDrops() { return bucketDrops; }</span>
+
+    List&lt;Term&gt; matches(double[] direction) {
+<span class="fc" id="L31">        var result = new LinkedHashSet&lt;Term&gt;();</span>
+<span class="fc bfc" id="L32" title="All 2 branches covered.">        for (var key : keys(direction)) result.addAll(buckets.getOrDefault(key, List.of()));</span>
+<span class="fc" id="L33">        return List.copyOf(result);</span>
+    }
+
+    static double[] direction(double[] values) {
+<span class="fc" id="L37">        var result = values.clone();</span>
+<span class="fc bfc" id="L38" title="All 2 branches covered.">        if (!CoordinateDictionary.unitDirection(result)) return null;</span>
+<span class="fc" id="L39">        int pivot = 0;</span>
+<span class="fc bfc" id="L40" title="All 4 branches covered.">        for (int i = 1; i &lt; result.length; i++) if (Math.abs(result[i]) &gt; Math.abs(result[pivot])) pivot = i;</span>
+<span class="fc bfc" id="L41" title="All 4 branches covered.">        if (result[pivot] &lt; 0) for (int i = 0; i &lt; result.length; i++) result[i] = -result[i];</span>
+<span class="fc" id="L42">        return result;</span>
+    }
+
+    private static List&lt;Key&gt; keys(double[] direction) {
+<span class="fc" id="L46">        var result = new ArrayList&lt;Key&gt;();</span>
+<span class="fc" id="L47">        double scale = Math.sqrt(direction.length);</span>
+<span class="fc bfc" id="L48" title="All 2 branches covered.">        for (int resolution = 0; resolution &lt; RESOLUTIONS.length; resolution++) {</span>
+<span class="fc" id="L49">            double factor = scale / RESOLUTIONS[resolution];</span>
+<span class="fc bfc" id="L50" title="All 2 branches covered.">            for (int shift = 0; shift &lt; 2; shift++) {</span>
+<span class="fc" id="L51">                result.add(new Key(resolution, shift, quantize(direction[0], factor, shift),</span>
+<span class="fc" id="L52">                        quantize(direction[direction.length / 3], factor, shift),</span>
+<span class="fc" id="L53">                        quantize(direction[2 * direction.length / 3], factor, shift),</span>
+<span class="fc" id="L54">                        quantize(direction[direction.length - 1], factor, shift)));</span>
+            }
+        }
+<span class="fc" id="L57">        return result;</span>
+    }
+
+    private static long quantize(double value, double factor, int shift) {
+<span class="fc" id="L61">        return (long) Math.floor(value * factor + .5 * shift);</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>
