@@ -84,8 +84,16 @@ explicit launcher variable. Both scripts inspect the selected JVM's specificatio
 version and require exactly 25; they do not select an arbitrary `java` from `PATH`.
 Each CLI call enables native access and passes the checkout schema directory.
 Missing libraries, an unsupported platform or a failed verification stop the
-script before it can report byte-identical reproduction. Docker production and
-the final byte comparison remain the shell owner's responsibility.
+script before it can report byte-identical reproduction. The final comparison
+now calls the same Java entry point with `--compare-roots LEFT RIGHT` and uses
+descriptor-owned reads to compare exact relative file inventories, directory
+entries (including empty directories), and bytes. Symbolic links and special
+files are rejected, including additional members outside the required schema
+set. The old `diff -ru` followed links and could treat a regular file and a
+symbolic link to the same bytes as identical. The comparison assumes finished,
+unchanging producer output: directory enumeration is not an atomic snapshot.
+Docker production and its orchestration remain the shell owner's responsibility;
+this step does not complete Maven-only migration or authorize a release.
 
 Maven CI retains both new `target/reports` trees. The release workflow uploads them
 immediately after Maven verification, before a subsequent assembly lifecycle can

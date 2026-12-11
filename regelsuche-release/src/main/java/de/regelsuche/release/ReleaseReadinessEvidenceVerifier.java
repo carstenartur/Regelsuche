@@ -122,7 +122,20 @@ public final class ReleaseReadinessEvidenceVerifier {
         require(field(document, name).isNumber() && field(document, name).decimalValue().signum() > 0, "positive value required: " + name);
     }
 
+    /** Compares finished evidence roots; this does not authenticate their production. */
+    public static void compareRoots(Path first, Path second) throws IOException {
+        try (OwnedReleaseEvidenceFiles left = new OwnedReleaseEvidenceFiles(first);
+             OwnedReleaseEvidenceFiles right = new OwnedReleaseEvidenceFiles(second)) {
+            ReleaseEvidenceTreeComparison.requireIdentical(first, left::readBytes, second, right::readBytes);
+        }
+    }
+
     public static void main(String[] args) throws IOException {
+        if (args.length == 3 && "--compare-roots".equals(args[0])) {
+            compareRoots(Path.of(args[1]), Path.of(args[2]));
+            System.out.println("release-readiness-tree-comparison=identical");
+            return;
+        }
         Path root = Path.of("regelsuche-release/build/reports/release-readiness-qualified");
         Path schemas = Path.of("docs/schemas");
         for (int i = 0; i < args.length; i += 2) {

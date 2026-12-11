@@ -1,5 +1,6 @@
 package de.regelsuche.math.algorithms.scientific;
 
+import de.regelsuche.math.algorithms.certificates.CertificateWork;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
@@ -40,6 +41,8 @@ public final class MultipleShooting {
         }
         @Override public double[] lower() { return lower.clone(); }
         @Override public double[] upper() { return upper.clone(); }
+        public BoxBounds toBoxBounds() { return new BoxBounds(lower, upper); }
+        public static Bounds fromBoxBounds(BoxBounds bounds) { return new Bounds(bounds.lower(), bounds.upper()); }
         public static Bounds uniform(int dimension, double lower, double upper) {
             if (dimension < 0 || dimension > 128) throw new IllegalArgumentException("bounded dimension required");
             double[] lo = new double[dimension], hi = new double[dimension];
@@ -130,6 +133,24 @@ public final class MultipleShooting {
         public static Options defaults() { return new Options(30, 500, 128, 4096, 250_000, .05, 1e4, 1e-5, 1e-5, 1e-8); }
     }
 
+    /** Pure rollout limits: no finite differences, convergence criteria or Jacobian allocation. */
+    public record EvaluationOptions(int maximumVariables, int maximumResiduals, long maximumIntegrationSteps,
+                                    double maximumStep, double continuityWeight, double continuityTolerance) {
+        public EvaluationOptions {
+            if (maximumVariables < 1 || maximumVariables > 8192 || maximumResiduals < 1 || maximumResiduals > 20_000
+                    || maximumIntegrationSteps < 1 || maximumIntegrationSteps > 10_000_000
+                    || !(maximumStep > 0) || !Double.isFinite(maximumStep)
+                    || !(continuityWeight > 0) || continuityWeight > 1e12 || !Double.isFinite(continuityWeight)
+                    || !(continuityTolerance > 0) || !Double.isFinite(continuityTolerance))
+                throw new IllegalArgumentException("invalid bounded evaluation options");
+        }
+        public static EvaluationOptions defaults() { return new EvaluationOptions(128, 4096, 250_000, .05, 1e4, 1e-5); }
+        public static EvaluationOptions from(Options options) {
+            return new EvaluationOptions(options.maximumVariables, options.maximumResiduals,
+                    options.maximumIntegrationSteps, options.maximumStep, options.continuityWeight, options.continuityTolerance);
+        }
+    }
+
     public enum Status { CONVERGED, ITERATION_LIMIT, CONTINUITY_NOT_SATISFIED, RESOURCE_LIMIT, NUMERICAL_FAILURE }
 
     public record Boundary(int series, int segment, double time, double[] state) {
@@ -146,15 +167,65 @@ public final class MultipleShooting {
     public record Result(Optional<Estimate> estimate, Status status, int iterations, int evaluations,
                          long integrationSteps, Options limits) {}
 
+    public enum EvaluationStatus { EVALUATED, CONTINUITY_NOT_SATISFIED, RESOURCE_LIMIT, NUMERICAL_FAILURE }
+
+    /** A single forward evaluation of the supplied parameters and segment states; no optimization is performed. */
+    public record ForwardEvaluation(Optional<Estimate> estimate, EvaluationStatus status, int evaluations,
+                                    long integrationSteps, Options limits) {}
+
+    /** Evaluation-only result retains exactly the supplied rollout limits. */
+    public record EvaluationResult(Optional<Estimate> estimate, EvaluationStatus status, int evaluations,
+                                   long integrationSteps, EvaluationOptions limits) {}
+
+    public static EvaluationResult evaluate(Problem problem, EvaluationOptions options) {
+        return evaluate(problem, options, null);
+    }
+
+    /** Shares an operation ledger; each objective attempt and RK4 step costs one work unit. */
+    public static EvaluationResult evaluate(Problem problem, EvaluationOptions options, CertificateWork work) {
+        Objects.requireNonNull(problem);
+        Objects.requireNonNull(options);
+        checkCancelled();
+        if (work != null) work.charge(0);
+        var solver = new Solver(problem, null, options, work);
+        return solver.pureResult(evaluateOnce(solver));
+    }
+
+    /**
+     * Evaluates the supplied seeds once using the same RK4, residual and continuity calculation as {@link #fit}.
+     * Bounds and work limits still apply, but free parameters and segment states remain unchanged. EVALUATED
+     * means a finite evaluation with acceptable continuity, not that the observation error meets any target.
+     * An interrupted thread throws {@link CancellationException} without clearing its interrupt flag.
+     */
+    public static ForwardEvaluation evaluate(Problem problem, Options options) {
+        Objects.requireNonNull(problem);
+        Objects.requireNonNull(options);
+        checkCancelled();
+        var solver = new Solver(problem, options);
+        return solver.forwardResult(evaluateOnce(solver));
+    }
+
+    private static EvaluationStatus evaluateOnce(Solver solver) {
+        if (solver.exceedsEvaluationDimensions()) return EvaluationStatus.RESOURCE_LIMIT;
+        try {
+            solver.best = solver.evaluate(solver.point);
+            checkCancelled();
+            if (solver.work != null) solver.work.charge(0);
+            return EvaluationStatus.EVALUATED;
+        } catch (Limit exhausted) {
+            return EvaluationStatus.RESOURCE_LIMIT;
+        } catch (ArithmeticException numerical) {
+            return EvaluationStatus.NUMERICAL_FAILURE;
+        }
+    }
+
     /** Damped finite-difference Gauss-Newton with projected box bounds, shared QR and fixed-step RK4. */
     public static Result fit(Problem problem, Options options) {
         Objects.requireNonNull(problem);
         Objects.requireNonNull(options);
         checkCancelled();
         var solver = new Solver(problem, options);
-        if (solver.variables > options.maximumVariables || solver.residuals > options.maximumResiduals
-                || (long) solver.variables * (solver.residuals + solver.variables) > 8_000_000)
-            return solver.result(Status.RESOURCE_LIMIT);
+        if (solver.exceedsDimensions()) return solver.result(Status.RESOURCE_LIMIT);
         try {
             solver.best = solver.evaluate(solver.point);
             double damping = 1e-5;
@@ -204,6 +275,8 @@ public final class MultipleShooting {
     private static final class Solver {
         private final Problem problem;
         private final Options options;
+        private final EvaluationOptions evaluationOptions;
+        private final CertificateWork work;
         private final int variables;
         private final int residuals;
         private final int observed;
@@ -216,8 +289,14 @@ public final class MultipleShooting {
         private long integrationSteps;
 
         Solver(Problem problem, Options options) {
+            this(problem, options, EvaluationOptions.from(options), null);
+        }
+
+        Solver(Problem problem, Options options, EvaluationOptions evaluationOptions, CertificateWork work) {
             this.problem = problem;
             this.options = options;
+            this.evaluationOptions = evaluationOptions;
+            this.work = work;
             int segmentCount = 0, observationCount = 0, continuityCount = 0;
             for (var series : problem.series) {
                 for (var segment : series.segments) { segmentCount++; observationCount += segment.times.length; }
@@ -242,9 +321,18 @@ public final class MultipleShooting {
             return offset + values.length;
         }
 
+        private boolean exceedsEvaluationDimensions() {
+            return variables > evaluationOptions.maximumVariables || residuals > evaluationOptions.maximumResiduals;
+        }
+
+        private boolean exceedsDimensions() {
+            return exceedsEvaluationDimensions() || (long) variables * (residuals + variables) > 8_000_000;
+        }
+
         private Evaluation evaluate(double[] trial) {
             checkCancelled();
-            if (evaluations == options.maximumEvaluations) throw new Limit();
+            if (evaluations == (options == null ? 1 : options.maximumEvaluations)) throw new Limit();
+            if (work != null) work.charge(1);
             evaluations++;
             double[] residual = new double[residuals];
             double[] parameters = Arrays.copyOf(trial, problem.initialParameters.length);
@@ -270,7 +358,7 @@ public final class MultipleShooting {
                 if (s < series.segments.size() - 1) for (int a = 0; a < state.length; a++) {
                     double difference = state[a] - trial[offset + a];
                     continuity = Math.max(continuity, Math.abs(difference));
-                    residual[row++] = Math.sqrt(options.continuityWeight) * difference;
+                    residual[row++] = Math.sqrt(evaluationOptions.continuityWeight) * difference;
                 }
                 }
             }
@@ -281,13 +369,14 @@ public final class MultipleShooting {
         }
 
         private double[] integrate(int series, double begin, double end, double[] state, double[] parameters) {
-            double requested = Math.max(1, Math.ceil((end - begin) / options.maximumStep));
-            if (requested > options.maximumIntegrationSteps - integrationSteps) throw new Limit();
+            double requested = Math.max(1, Math.ceil((end - begin) / evaluationOptions.maximumStep));
+            if (requested > evaluationOptions.maximumIntegrationSteps - integrationSteps) throw new Limit();
             int steps = (int) requested;
             double dt = (end - begin) / steps;
             double[] current = state.clone();
             for (int i = 0; i < steps; i++) {
                 checkCancelled();
+                if (work != null) work.charge(1);
                 integrationSteps++;
                 double t = begin + i * dt;
                 double[] k1 = derivative(series, t, current, parameters);
@@ -337,24 +426,38 @@ public final class MultipleShooting {
         }
 
         private Result result(Status status) {
-            Optional<Estimate> estimate = Optional.empty();
-            if (best != null) {
-                var boundaries = new ArrayList<Boundary>();
-                int offset = problem.initialParameters.length;
-                for (int t = 0; t < problem.series.size(); t++) {
-                    var segments = problem.series.get(t).segments;
-                    for (int s = 0; s < segments.size(); s++) {
-                        var state = Arrays.copyOfRange(point, offset, offset + problem.model.stateDimension());
-                        offset += state.length;
-                        boundaries.add(new Boundary(t, s, segments.get(s).times[0], state));
-                    }
+            if (best != null && (status == Status.CONVERGED || status == Status.ITERATION_LIMIT)
+                    && best.continuity > evaluationOptions.continuityTolerance)
+                status = Status.CONTINUITY_NOT_SATISFIED;
+            return new Result(estimate(), status, iterations, evaluations, integrationSteps, options);
+        }
+
+        private EvaluationResult pureResult(EvaluationStatus status) {
+            if (best != null && status == EvaluationStatus.EVALUATED && best.continuity > evaluationOptions.continuityTolerance)
+                status = EvaluationStatus.CONTINUITY_NOT_SATISFIED;
+            return new EvaluationResult(estimate(), status, evaluations, integrationSteps, evaluationOptions);
+        }
+
+        private ForwardEvaluation forwardResult(EvaluationStatus status) {
+            if (best != null && status == EvaluationStatus.EVALUATED && best.continuity > evaluationOptions.continuityTolerance)
+                status = EvaluationStatus.CONTINUITY_NOT_SATISFIED;
+            return new ForwardEvaluation(estimate(), status, evaluations, integrationSteps, options);
+        }
+
+        private Optional<Estimate> estimate() {
+            if (best == null) return Optional.empty();
+            var boundaries = new ArrayList<Boundary>();
+            int offset = problem.initialParameters.length;
+            for (int t = 0; t < problem.series.size(); t++) {
+                var segments = problem.series.get(t).segments;
+                for (int s = 0; s < segments.size(); s++) {
+                    var state = Arrays.copyOfRange(point, offset, offset + problem.model.stateDimension());
+                    offset += state.length;
+                    boundaries.add(new Boundary(t, s, segments.get(s).times[0], state));
                 }
-                estimate = Optional.of(new Estimate(Arrays.copyOf(point, problem.initialParameters.length), boundaries,
-                        best.observationRms, best.continuity, best.objective));
-                if ((status == Status.CONVERGED || status == Status.ITERATION_LIMIT) && best.continuity > options.continuityTolerance)
-                    status = Status.CONTINUITY_NOT_SATISFIED;
             }
-            return new Result(estimate, status, iterations, evaluations, integrationSteps, options);
+            return Optional.of(new Estimate(Arrays.copyOf(point, problem.initialParameters.length), boundaries,
+                    best.observationRms, best.continuity, best.objective));
         }
     }
 

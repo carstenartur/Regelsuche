@@ -112,6 +112,7 @@
         <testIncludes>
           <testInclude>**/DynamicsDiscovery.java</testInclude>
           <testInclude>**/DarbouxDiscovery.java</testInclude>
+          <testInclude>**/InverseControlDomainProvider.java</testInclude>
           <testInclude>**/DarbouxDomainProvider.java</testInclude>
           <testInclude>**/RegelsucheDiscovery.java</testInclude>
         </testIncludes>
@@ -122,8 +123,13 @@
       <id>dynamics-strict-tests</id><phase>process-test-classes</phase><goals><goal>testCompile</goal></goals>
       <configuration>
         <outputDirectory>${project.build.directory}/dynamics-strict-test-classes</outputDirectory>
-        <testIncludes><testInclude>**/DynamicsDiscoveryTest.java</testInclude><testInclude>**/DarbouxDiscoveryTest.java</testInclude>
-          <testInclude>**/DarbouxDomainCliTest.java</testInclude></testIncludes>
+        <testIncludes>
+          <testInclude>**/DynamicsDiscoveryTest.java</testInclude>
+          <testInclude>**/DarbouxDiscoveryTest.java</testInclude>
+          <testInclude>**/InverseOscillatorDiscoveryTest.java</testInclude>
+          <testInclude>**/InverseControlPlatformTest.java</testInclude>
+          <testInclude>**/DarbouxDomainCliTest.java</testInclude>
+        </testIncludes>
         <compilerArgs><arg>-Xlint:all</arg><arg>-Werror</arg></compilerArgs><failOnWarning>true</failOnWarning>
       </configuration>
     </execution>
