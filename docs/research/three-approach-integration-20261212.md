@@ -189,10 +189,13 @@ reference, an increase of 23,790 against the unchanged allowance of 15,000.
 No policy, threshold or baseline has been relaxed. The pending predecessor
 PR #1681 is not an accepted reference merely because this work depends on it.
 
-The local changes are arranged as four reviewable parts: interactive/sparse
-search; exact Darboux analysis; coupled inverse schedules; and the central SDK
-composition with this audit. An attempted branch publication was rejected by
-automatic approval review because explicit authorization to transfer these
-new sources and research artifacts to GitHub was missing. No new PR has been
-published by this task. Publication and eventual full CI qualification remain
-separate from the completed local implementation.
+The changes are published as four reviewable drafts: [interactive/sparse search
+#1682](https://github.com/carstenartur/Regelsuche/pull/1682), [exact Darboux
+analysis #1683](https://github.com/carstenartur/Regelsuche/pull/1683), [coupled
+inverse schedules #1684](https://github.com/carstenartur/Regelsuche/pull/1684)
+and [central SDK composition #1685](https://github.com/carstenartur/Regelsuche/pull/1685).
+Automatic approval review initially blocked publication; the user then gave
+explicit authorization. Authenticated API transport preserves the initially
+published source trees byte for byte while assigning new commit metadata.
+The qualification directory retains the identity mapping and original Git
+histories. Full CI qualification and merge readiness remain outstanding.

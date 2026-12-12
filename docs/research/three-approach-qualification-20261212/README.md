@@ -89,12 +89,26 @@ state; the production initial-state consistency check remains unchanged.
 
 ## Publication status
 
-Automatic approval review rejected the attempted branch push because it did
-not find explicit permission to transfer these new sources and research
-artifacts to GitHub. No workaround was attempted. All four branches remain
-prepared locally, and no new PR was published by this task.
+Automatic approval review initially rejected the attempted branch push because
+explicit publication permission was missing. The user then explicitly
+authorized all four branches and draft PRs. They are published as
+[#1682](https://github.com/carstenartur/Regelsuche/pull/1682),
+[#1683](https://github.com/carstenartur/Regelsuche/pull/1683),
+[#1684](https://github.com/carstenartur/Regelsuche/pull/1684) and
+[#1685](https://github.com/carstenartur/Regelsuche/pull/1685). The unchanged
+context/CI qualification remains unresolved; no merge or release is claimed.
 
-The [prepared pull-request descriptions](pull-requests.md) identify each
-reviewable part and the exact stack targets. Publication should create drafts
-while the inherited context/CI qualification remains unresolved; these drafts
-are not a request to bypass reviews or protected-branch checks.
+Native Git lacked a credential, so the authenticated GitHub Git Data API
+published the branches. Each initial published tree was checked for exact
+equality with its original local tree. The API assigns new commit metadata.
+[The publication receipt](initial-publication.json) maps those identities;
+[the descriptions](pull-requests.md) retain the separate review boundaries.
+The subsequent documentation-only repair links the original Darboux source
+manifest relatively because its bytes already exist unchanged in the report.
+
+The [original histories](original-history.bundle.gz) preserve all original
+qualified commits and their metadata. Their [manifest](original-history-manifest.json)
+binds both the compressed transport and decompressed Git bundle. Recover into
+a clone containing prerequisite `fd37516`; the original local commit labels in
+historical receipts are not silently replaced by the API-assigned identities.
+This publication follow-up changes documentation and retained artifacts only.

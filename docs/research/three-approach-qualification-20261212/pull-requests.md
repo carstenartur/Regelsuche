@@ -1,6 +1,6 @@
 # Prepared thematic pull requests
 
-These are local descriptions. Automatic approval review blocked publication; no PR numbers are assigned.
+These prepared descriptions were published after explicit authorization as draft PRs [#1682](https://github.com/carstenartur/Regelsuche/pull/1682), [#1683](https://github.com/carstenartur/Regelsuche/pull/1683), [#1684](https://github.com/carstenartur/Regelsuche/pull/1684) and [#1685](https://github.com/carstenartur/Regelsuche/pull/1685). Source identity and the final follow-up are recorded in the publication receipt.
 
 ## 1. Add bounded interactive and dynamic sparse equation search
 
@@ -8,7 +8,7 @@ Head: `feat/hybridsr-research-stack-20261212`
 
 Base: `feat/stable-symbolic-dynamics-20261212`
 
-Status: prepared draft, not published
+Status: published draft [#1682](https://github.com/carstenartur/Regelsuche/pull/1682)
 
 ## Problem and behavior
 Later equation providers could not reuse earlier fitted formulas, and unused fair-stage allowances were stranded. Add explicit INTERACTIVE allocation, an immutable fitting-only formula archive, actual-remaining-budget recycling and a bounded dynamic sparse provider. Optional QR marginal selection and a small support beam evaluate correlated supports using the existing QR implementation. Mathematical work stays in the shared core; the typed portfolio and CLI expose the same configuration.
@@ -27,7 +27,7 @@ Head: `feat/scope-research-stack-20261212`
 
 Base: `feat/hybridsr-research-stack-20261212`
 
-Status: prepared draft, not published
+Status: published draft [#1683](https://github.com/carstenartur/Regelsuche/pull/1683)
 
 ## Problem and behavior
 Polynomial-only integral synthesis and small cofactor grids miss valid logarithmic/rational conservation laws and fractional cofactors. Add bounded exact polynomial-plus-log synthesis, rational products, an independent cleared-derivative verifier, full-rank rational spectral interpolation and automatic singularity discovery for declared elementary field classes. Canonical analysis requests, retained evidence, CLI/catalog support and thin SDK methods use the same mathematics.
@@ -48,7 +48,7 @@ Head: `feat/inverse-research-stack-20261212`
 
 Base: `feat/scope-research-stack-20261212`
 
-Status: prepared draft, not published
+Status: published draft [#1684](https://github.com/carstenartur/Regelsuche/pull/1684)
 
 ## Problem and behavior
 Independent control choices at successive knots can track a target while violating physical rate limits. Add a reusable coupled box/affine/rate projection, whole-chain PAVA and bounded active-face proposals using the existing QR core. Original-unit primal and numerical-duality checks still decide acceptance. A shared portable-formula derivative adapter supplies consistent analytic targets, while versioned requests bind rate limits and bounded forward-grid refinement.
@@ -71,7 +71,7 @@ Head: `feat/research-sdk-integration-stack-20261212`
 
 Base: `feat/inverse-research-stack-20261212`
 
-Status: prepared draft, not published
+Status: published draft [#1685](https://github.com/carstenartur/Regelsuche/pull/1685)
 
 ## Problem and behavior
 A selected native polynomial exposed an opaque optimized callback, so its known formula could not be archived and symbolically differentiated. Add a typed Horner constructor that preserves coordinate sharing and the original multiply/add order while exposing portable syntax. Arbitrary callbacks remain opaque. Thin central SDK delegates connect discovery, exact Darboux analysis, consistent derivatives and inverse design.
