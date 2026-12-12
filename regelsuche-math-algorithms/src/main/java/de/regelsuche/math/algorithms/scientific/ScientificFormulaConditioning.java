@@ -109,42 +109,7 @@ public final class ScientificFormulaConditioning {
                 if (row.length < columns) throw new IllegalArgumentException("sample lacks a referenced input column");
                 var trace = program.trace(row, plan.size());
                 work += trace.evaluatedEvents();
-                if (trace.truncated() || trace.events().size() != plan.size()
-                        || trace.evaluatedEvents() != plan.size()) {
-                    throw new Unknown(Reason.UNEXPECTED_TRACE, "root");
-                }
-                for (int i = 0; i < plan.size(); i++) {
-                    var node = plan.get(i);
-                    var event = trace.events().get(i);
-                    if (!node.path().equals(event.path()) || node.kind() != event.kind()
-                            || !node.symbol().equals(event.operation()) || event.rejected()) {
-                        throw new Unknown(Reason.UNEXPECTED_TRACE, node.path());
-                    }
-                    double value = event.result();
-                    if (!Double.isFinite(value)) throw new Unknown(Reason.NONFINITE_VALUE, node.path());
-                    if (value == 0) throw new Unknown(Reason.SINGULAR_VALUE, node.path());
-                    double logVariance = 0;
-                    if (node.operation() != null) {
-                        if (event.operandBits().size() != node.operation().arity) {
-                            throw new Unknown(Reason.UNEXPECTED_TRACE, node.path());
-                        }
-                        double a = Double.longBitsToDouble(event.operandBits().getFirst());
-                        double logLeft = logRelativeDerivative(node.operation(), a, value);
-                        logVariance = logAdd(logVariance, 2 * logLeft + logVariances[node.left()]);
-                        if (node.right() >= 0) {
-                            double b = Double.longBitsToDouble(event.operandBits().get(1));
-                            double logRight = switch (node.operation()) {
-                                case ADD, SUBTRACT -> logAbs(b) - logAbs(value);
-                                case MULTIPLY, DIVIDE -> 0;
-                                default -> throw new Unknown(Reason.UNSUPPORTED_OPERATION, node.path());
-                            };
-                            logVariance = logAdd(logVariance, 2 * logRight + logVariances[node.right()]);
-                        }
-                    }
-                    if (!Double.isFinite(logVariance)) throw new Unknown(Reason.NONFINITE_VALUE, node.path());
-                    logVariances[i] = logVariance;
-                    logTotals[i] = logAdd(logTotals[i], logVariance);
-                }
+                accumulateTrace(trace, plan, logVariances, logTotals);
                 completed++;
             }
             double maximum = 0;
@@ -161,6 +126,49 @@ public final class ScientificFormulaConditioning {
         } catch (Unknown unknown) {
             return unknown(unknown.reason, unknown.path, completed, work);
         }
+    }
+
+    private static void accumulateTrace(ScientificNativeProgram.Trace trace, List<Node> plan,
+            double[] logVariances, double[] logTotals) {
+        if (trace.truncated() || trace.events().size() != plan.size()
+                || trace.evaluatedEvents() != plan.size()) {
+            throw new Unknown(Reason.UNEXPECTED_TRACE, "root");
+        }
+        for (int i = 0; i < plan.size(); i++) {
+            double logVariance = nodeLogVariance(plan.get(i), trace.events().get(i), logVariances);
+            logVariances[i] = logVariance;
+            logTotals[i] = logAdd(logTotals[i], logVariance);
+        }
+    }
+
+    private static double nodeLogVariance(Node node, ScientificNativeProgram.Event event, double[] logVariances) {
+        if (!node.path().equals(event.path()) || node.kind() != event.kind()
+                || !node.symbol().equals(event.operation()) || event.rejected()) {
+            throw new Unknown(Reason.UNEXPECTED_TRACE, node.path());
+        }
+        double value = event.result();
+        if (!Double.isFinite(value)) throw new Unknown(Reason.NONFINITE_VALUE, node.path());
+        if (value == 0) throw new Unknown(Reason.SINGULAR_VALUE, node.path());
+        double logVariance = 0;
+        if (node.operation() != null) {
+            if (event.operandBits().size() != node.operation().arity) {
+                throw new Unknown(Reason.UNEXPECTED_TRACE, node.path());
+            }
+            double a = Double.longBitsToDouble(event.operandBits().getFirst());
+            double logLeft = logRelativeDerivative(node.operation(), a, value);
+            logVariance = logAdd(logVariance, 2 * logLeft + logVariances[node.left()]);
+            if (node.right() >= 0) {
+                double b = Double.longBitsToDouble(event.operandBits().get(1));
+                double logRight = switch (node.operation()) {
+                    case ADD, SUBTRACT -> logAbs(b) - logAbs(value);
+                    case MULTIPLY, DIVIDE -> 0;
+                    default -> throw new Unknown(Reason.UNSUPPORTED_OPERATION, node.path());
+                };
+                logVariance = logAdd(logVariance, 2 * logRight + logVariances[node.right()]);
+            }
+        }
+        if (!Double.isFinite(logVariance)) throw new Unknown(Reason.NONFINITE_VALUE, node.path());
+        return logVariance;
     }
 
     private record Node(String path, ScientificNativeProgram.EventKind kind, String symbol,
