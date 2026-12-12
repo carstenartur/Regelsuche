@@ -277,7 +277,7 @@ final class SeparableEquationSearch {
                 };
                 return new EquationModel(family, link.expression(inner), cost, parameters, prediction);
             }
-            return new EquationModel(family, link.expression(inner), cost, parameters, row -> {
+            java.util.function.ToDoubleFunction<double[]> prediction = row -> {
                 double l = left.value().applyAsDouble(row);
                 double r = right.value().applyAsDouble(row);
                 double value = switch (shape) {
@@ -286,8 +286,42 @@ final class SeparableEquationSearch {
                     case SHIFTED_PRODUCT -> l * (a * r + b);
                 };
                 return link.inverse(intercept + value);
-            });
+            };
+            var nativeLeft = ScientificNativeProgram.of(left.value());
+            var nativeRight = ScientificNativeProgram.of(right.value());
+            if (nativeLeft.isPresent() && nativeRight.isPresent()) {
+                prediction = new NativePredictor(prediction, () -> {
+                    var l = nativeLeft.orElseThrow();
+                    var r = nativeRight.orElseThrow();
+                    var slopeA = ScientificNativeProgram.literal(a);
+                    var slopeB = ScientificNativeProgram.literal(b);
+                    var combined = switch (shape) {
+                        case SUM -> slopeA.multiply(l).add(slopeB.multiply(r));
+                        case PRODUCT -> slopeA.multiply(l.multiply(r));
+                        case SHIFTED_PRODUCT -> l.multiply(slopeA.multiply(r).add(slopeB));
+                    };
+                    var value = ScientificNativeProgram.literal(intercept).add(combined);
+                    return switch (link) {
+                        case DIRECT -> value;
+                        case LOG -> value.exp();
+                        case RECIPROCAL -> ScientificNativeProgram.literal(1).divide(value);
+                    };
+                });
+            }
+            return new EquationModel(family, link.expression(inner), cost, parameters, prediction);
         }
+    }
+
+    static final class NativePredictor extends NativeSourcePredictor {
+        private final java.util.function.ToDoubleFunction<double[]> prediction;
+
+        private NativePredictor(java.util.function.ToDoubleFunction<double[]> prediction,
+                java.util.function.Supplier<ScientificNativeProgram> factory) {
+            super(factory);
+            this.prediction = prediction;
+        }
+
+        @Override public double applyAsDouble(double[] row) { return prediction.applyAsDouble(row); }
     }
 
     private static String scaled(double factor, String term, boolean restricted) {

@@ -272,7 +272,7 @@ final class SparseAdditiveSearch {
         };
         var nativeTerms = terms.stream().map(term -> ScientificNativeProgram.of(term.column.evaluate)).toList();
         if (nativeTerms.stream().allMatch(java.util.Optional::isPresent)) {
-            prediction = ScientificNativeProgram.describe(prediction, () -> {
+            prediction = new NativePredictor(prediction, () -> {
                 var program = ScientificNativeProgram.literal(offset);
                 for (int i = 0; i < terms.size(); i++) {
                     program = program.add(ScientificNativeProgram.literal(terms.get(i).slope)
@@ -282,5 +282,16 @@ final class SparseAdditiveSearch {
             });
         }
         return new EquationModel(family, expression.toString(), complexity, parameters, prediction);
+    }
+
+    static final class NativePredictor extends NativeSourcePredictor {
+        private final ToDoubleFunction<double[]> prediction;
+
+        private NativePredictor(ToDoubleFunction<double[]> prediction, java.util.function.Supplier<ScientificNativeProgram> factory) {
+            super(factory);
+            this.prediction = prediction;
+        }
+
+        @Override public double applyAsDouble(double[] row) { return prediction.applyAsDouble(row); }
     }
 }

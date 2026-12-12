@@ -14,7 +14,7 @@ sealed interface NativeScalarNode {
 
     enum Operation {
         ADD(2), SUBTRACT(2), MULTIPLY(2), DIVIDE(2), POWER(2), SIN(1), COS(1), TANH(1),
-        ATAN(1), SIGN(1), EXP(1), LOG(1), ABS(1), SQRT(1), CBRT(1), LOG1P(1), NEGATE(1);
+        ATAN(1), SIGN(1), EXP(1), LOG(1), ABS(1), SQRT(1), CBRT(1), LOG1P(1), NEGATE(1), EXPM1(1);
 
         final int arity;
         Operation(int arity) { this.arity = arity; }
@@ -39,6 +39,7 @@ sealed interface NativeScalarNode {
                 case CBRT -> Math.cbrt(left);
                 case LOG1P -> Math.log1p(left);
                 case NEGATE -> -left;
+                case EXPM1 -> Math.expm1(left);
             };
         }
     }

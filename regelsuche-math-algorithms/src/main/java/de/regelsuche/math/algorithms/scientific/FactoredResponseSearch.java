@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Comparator;
 import java.util.List;
+import java.util.function.ToDoubleFunction;
 
 /** Searches for a common measured multiplier and profiles the shape of the remaining response. */
 final class FactoredResponseSearch {
@@ -74,8 +75,14 @@ final class FactoredResponseSearch {
         void models(List<EquationModel> models) {
             for (var inner : GrowthProfileSearch.fit(coordinate, quotient)) {
                 String formula = "x" + factor + "*(" + scale + "*(" + inner.expression().replace("x0", "x" + driver) + "))";
+                ToDoubleFunction<double[]> prediction = row -> row[factor] * (scale * inner.predict(new double[] {row[driver]}));
+                var nativeInner = inner.nativeProgram();
+                if (nativeInner.isPresent()) {
+                    prediction = new NativePredictor(prediction, () -> ScientificNativeProgram.input(factor)
+                            .multiply(ScientificNativeProgram.literal(scale).multiply(nativeInner.orElseThrow().remapColumns(driver))));
+                }
                 models.add(new EquationModel("factored_" + inner.family(), formula, inner.complexity() + 2,
-                        inner.fittedParameterCount(), row -> row[factor] * (scale * inner.predict(new double[] {row[driver]}))));
+                        inner.fittedParameterCount(), prediction));
             }
             var range = Arrays.stream(coordinate).mapToDouble(row -> row[0]).summaryStatistics();
             double center = 0.5 * range.getMin() + 0.5 * range.getMax();
@@ -178,13 +185,36 @@ final class FactoredResponseSearch {
             String expression = "x" + factor + "*(" + pair.scale + "*(" + offset + "+(" + coefficients[0] + ")*sin(" + frequency + "*" + u
                     + ")+(" + coefficients[1] + ")*cos(" + frequency + "*" + u + ")"
                     + (rate == 0 ? "" : "+(" + coefficients[2] + ")*exp(" + rate + "*" + u + ")") + "))";
+            ToDoubleFunction<double[]> prediction = row -> {
+                double z = (row[driver] - center) / span;
+                double value = offset + coefficients[0] * Math.sin(frequency * z) + coefficients[1] * Math.cos(frequency * z);
+                if (rate != 0) value += coefficients[2] * Math.exp(rate * z);
+                return row[factor] * (pair.scale * value);
+            };
+            prediction = new NativePredictor(prediction, () -> {
+                var z = ScientificNativeProgram.input(driver).subtract(ScientificNativeProgram.literal(center))
+                        .divide(ScientificNativeProgram.literal(span));
+                var phase = ScientificNativeProgram.literal(frequency).multiply(z);
+                var value = ScientificNativeProgram.literal(offset)
+                        .add(ScientificNativeProgram.literal(coefficients[0]).multiply(phase.sin()))
+                        .add(ScientificNativeProgram.literal(coefficients[1]).multiply(phase.cos()));
+                if (rate != 0) value = value.add(ScientificNativeProgram.literal(coefficients[2])
+                        .multiply(ScientificNativeProgram.literal(rate).multiply(z).exp()));
+                return ScientificNativeProgram.input(factor).multiply(ScientificNativeProgram.literal(pair.scale).multiply(value));
+            });
             return new EquationModel(rate == 0 ? "factored_harmonic" : "factored_harmonic_exponential",
-                    expression, rate == 0 ? 13 : 18, rate == 0 ? 4 : 6, row -> {
-                        double z = (row[driver] - center) / span;
-                        double value = offset + coefficients[0] * Math.sin(frequency * z) + coefficients[1] * Math.cos(frequency * z);
-                        if (rate != 0) value += coefficients[2] * Math.exp(rate * z);
-                        return row[factor] * (pair.scale * value);
-                    });
+                    expression, rate == 0 ? 13 : 18, rate == 0 ? 4 : 6, prediction);
         }
+    }
+
+    static final class NativePredictor extends NativeSourcePredictor {
+        private final ToDoubleFunction<double[]> prediction;
+
+        private NativePredictor(ToDoubleFunction<double[]> prediction, java.util.function.Supplier<ScientificNativeProgram> factory) {
+            super(factory);
+            this.prediction = prediction;
+        }
+
+        @Override public double applyAsDouble(double[] row) { return prediction.applyAsDouble(row); }
     }
 }

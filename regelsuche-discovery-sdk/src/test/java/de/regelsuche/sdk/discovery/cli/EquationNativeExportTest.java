@@ -25,7 +25,7 @@ class EquationNativeExportTest {
     @Test void selectedNativeProgramSurvivesCliReplayIncludingGuardsAndNonfiniteValues() throws IOException {
         var x = ScientificNativeProgram.input(0);
         var programs = List.of(x.add(ScientificNativeProgram.literal(1)).subtract(x),
-                x.requireFinite().exp(), x.abs().log1p(), x.cbrt(),
+                x.requireFinite().exp(), x.abs().log1p(), x.cbrt(), x.requireFinite().expm1(),
                 ScientificNativeProgram.literal(1).divide(
                         ScientificNativeProgram.guardedDenominator(x, x.abs(), true)),
                 ScientificNativeProgram.signedLogProduct(1, List.of(

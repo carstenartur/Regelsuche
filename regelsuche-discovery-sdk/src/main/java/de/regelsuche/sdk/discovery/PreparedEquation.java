@@ -12,6 +12,7 @@ import java.util.function.ToDoubleFunction;
  * in the source evaluator and selected representation, respectively, including existing local reuse.
  * Models supplied only as executable callbacks retain their original evaluator. */
 public final class PreparedEquation implements ToDoubleFunction<double[]> {
+    /** NATIVE_PROGRAM denotes an available native description; prediction may retain the family's direct evaluator. */
     public enum Representation { SHARED_PLAN, DIRECT_FORMULA, NATIVE_PROGRAM, ORIGINAL_EVALUATOR }
     private final Representation representation;
     private final ToDoubleFunction<double[]> evaluator;
@@ -48,13 +49,15 @@ public final class PreparedEquation implements ToDoubleFunction<double[]> {
     public OptionalInt selectedOperations() { return selectedOperations < 0 ? OptionalInt.empty() : OptionalInt.of(selectedOperations); }
 
     /**
-     * Complete bounded description of the source model, when available. It describes the original
-     * predictor rather than any selected shared-register plan, and is not an algebraic search seed.
-     * Opaque callbacks and descriptions exceeding native bounds remain absent.
+     * Bounded executable description of the source model, when available. A typed direct loop
+     * may supply an output-equivalent ordered pure expansion, retaining signed zero and nonfinite
+     * classification but not promising raw NaN payload preservation. This is not a description
+     * of a selected shared-register plan or an algebraic search seed. Opaque callbacks and
+     * descriptions exceeding native bounds remain absent.
      */
     public Optional<ScientificNativeProgram> sourceNativeProgram() { return sourceProgram; }
 
-    /** Bounded diagnostic replay of the source predictor; ordinary prediction remains untraced. */
+    /** Bounded diagnostic replay; event counts measure the description's work, not optimized source-loop work. */
     public Optional<ScientificNativeProgram.Trace> traceSource(double[] inputs, int maximumEvents) {
         Objects.requireNonNull(inputs, "inputs");
         if (maximumEvents < 0 || maximumEvents > ScientificNativeProgram.MAX_TRACE_EVENTS) {

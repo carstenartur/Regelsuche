@@ -7,6 +7,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.function.Supplier;
 import java.util.function.ToDoubleFunction;
 
 /** A pure expression over measurement columns. Its structure and executable Java double
@@ -47,18 +48,25 @@ public final class ScientificFormula implements ToDoubleFunction<double[]> {
     private final int depth;
     private final int directOperations;
     private final boolean treeEvaluator;
+    private final Optional<ScientificNativeProgram> nativeDescription;
 
     private ScientificFormula(Expr tree, ToDoubleFunction<double[]> evaluate, int operations, int depth) {
         this(tree, evaluate, operations, depth, operations, true);
     }
 
     private ScientificFormula(Expr tree, ToDoubleFunction<double[]> evaluate, int operations, int depth, int directOperations, boolean treeEvaluator) {
+        this(tree, evaluate, operations, depth, directOperations, treeEvaluator, Optional.empty());
+    }
+
+    private ScientificFormula(Expr tree, ToDoubleFunction<double[]> evaluate, int operations, int depth,
+            int directOperations, boolean treeEvaluator, Optional<ScientificNativeProgram> nativeDescription) {
         this.tree = tree;
         this.evaluate = evaluate;
         this.operations = operations;
         this.depth = depth;
         this.directOperations = directOperations;
         this.treeEvaluator = treeEvaluator;
+        this.nativeDescription = nativeDescription;
     }
 
     public static ScientificFormula input(int column) {
@@ -98,6 +106,52 @@ public final class ScientificFormula implements ToDoubleFunction<double[]> {
         return literal(intercept).add(literal(linear).multiply(this)).add(literal(quadratic).multiply(this).multiply(this));
     }
 
+    /**
+     * Typed direct spectral loop. Its native description uses the same grouping as the
+     * loop, while its existing nonportable algebraic-seed status remains unchanged.
+     * Unlike withDirectEvaluator, this factory accepts coefficients rather than code.
+     */
+    static ScientificFormula spectralTrend(int column, double origin, double scale, double intercept,
+            double[] coefficients, double[] frequencies) {
+        var coordinate = normalizedInput(column, origin, scale);
+        var directCoordinate = new ScientificFormula(coordinate.tree, row -> (row[column] - origin) / scale,
+                coordinate.operations, coordinate.depth);
+        return spectralTrend(directCoordinate, intercept, coefficients, frequencies);
+    }
+
+    static ScientificFormula spectralTrend(ScientificFormula coordinate, double intercept,
+            double[] coefficients, double[] frequencies) {
+        Objects.requireNonNull(coordinate, "coordinate");
+        if (coefficients.length != 2 + 2 * frequencies.length) throw new IllegalArgumentException("invalid spectral coefficients");
+        double[] b = coefficients.clone(), omega = frequencies.clone();
+        var formula = coordinate.quadraticTrend(intercept, b[0], b[1]);
+        for (int j = 0; j < omega.length; j++) {
+            var phase = literal(omega[j]).multiply(coordinate);
+            formula = formula.add(literal(b[2 + 2 * j]).multiply(phase.sin())
+                    .add(literal(b[3 + 2 * j]).multiply(phase.cos())));
+        }
+        var evaluator = new SpectralPrediction(coordinate, intercept, b, omega);
+        return new ScientificFormula(formula.tree, evaluator, formula.operations, formula.depth,
+                Math.addExact(coordinate.directOperations, 5 + 7 * omega.length), false, ScientificNativeProgram.fromFormula(formula));
+    }
+
+    private record SpectralPrediction(ScientificFormula coordinate, double intercept, double[] coefficients,
+            double[] frequencies) implements ToDoubleFunction<double[]> {
+        @Override public double applyAsDouble(double[] row) {
+            double t = coordinate.applyAsDouble(row);
+            double value = intercept + coefficients[0] * t + coefficients[1] * t * t;
+            for (int j = 0; j < frequencies.length; j++) {
+                double phase = frequencies[j] * t;
+                value += coefficients[2 + 2 * j] * Math.sin(phase) + coefficients[3 + 2 * j] * Math.cos(phase);
+            }
+            return value;
+        }
+    }
+
+    Optional<ScientificNativeProgram> nativeDescription() {
+        return nativeDescription;
+    }
+
     public static ScientificFormula literal(double value) {
         return new ScientificFormula(literalTree(value), row -> value, 0, 0);
     }
@@ -118,16 +172,27 @@ public final class ScientificFormula implements ToDoubleFunction<double[]> {
     public ScientificFormula sqrt() { return unary(Op.SQRT); }
 
     ScientificFormula unary(Op op) {
+        var nativeProgram = treeEvaluator ? Optional.<ScientificNativeProgram>empty() : boundedNative(() ->
+                ScientificNativeProgram.fromFormula(this).map(p -> p.unary(NativeScalarNode.Operation.valueOf(op.name()))));
         return new ScientificFormula(new FunctionExpr(op.name().toLowerCase(Locale.ROOT), tree),
-                row -> op.evaluate(applyAsDouble(row), 0), Math.addExact(operations, 1), depth + 1, Math.addExact(directOperations, 1), treeEvaluator);
+                row -> op.evaluate(applyAsDouble(row), 0), Math.addExact(operations, 1), depth + 1,
+                Math.addExact(directOperations, 1), treeEvaluator, nativeProgram);
     }
 
     ScientificFormula binary(Op op, ScientificFormula right) {
         Objects.requireNonNull(right, "right");
+        var nativeProgram = treeEvaluator && right.treeEvaluator ? Optional.<ScientificNativeProgram>empty() : boundedNative(() ->
+                ScientificNativeProgram.fromFormula(this).flatMap(l -> ScientificNativeProgram.fromFormula(right)
+                        .map(r -> l.binary(NativeScalarNode.Operation.valueOf(op.name()), r))));
         return new ScientificFormula(new FunctionExpr(op.name().toLowerCase(Locale.ROOT), List.of(tree, right.tree)),
                 row -> op.evaluate(applyAsDouble(row), right.applyAsDouble(row)),
                 Math.addExact(Math.addExact(operations, right.operations), 1), Math.max(depth, right.depth) + 1,
-                Math.addExact(Math.addExact(directOperations, right.directOperations), 1), treeEvaluator && right.treeEvaluator);
+                Math.addExact(Math.addExact(directOperations, right.directOperations), 1), treeEvaluator && right.treeEvaluator, nativeProgram);
+    }
+
+    private static Optional<ScientificNativeProgram> boundedNative(Supplier<Optional<ScientificNativeProgram>> factory) {
+        try { return factory.get(); }
+        catch (IllegalArgumentException ex) { return Optional.empty(); }
     }
 
     static FunctionExpr literalTree(double value) {

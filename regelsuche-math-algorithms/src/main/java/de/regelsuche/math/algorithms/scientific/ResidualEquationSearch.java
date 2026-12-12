@@ -99,7 +99,7 @@ final class ResidualEquationSearch {
         if (source.formula().isPresent() && correction.formula().isPresent()) {
             predictor = source.formula().orElseThrow().add(correction.formula().orElseThrow());
         } else if (source.nativeProgram().isPresent() && correction.nativeProgram().isPresent()) {
-            predictor = ScientificNativeProgram.describe(predictor,
+            predictor = new NativePredictor(predictor,
                     () -> source.nativeProgram().orElseThrow().add(correction.nativeProgram().orElseThrow()));
         }
         int complexity = (int) Math.min(Integer.MAX_VALUE, 1L + source.complexity() + correction.complexity());
@@ -107,6 +107,17 @@ final class ResidualEquationSearch {
                 (long) source.fittedParameterCount() + correction.fittedParameterCount());
         var expression = "(" + source.expression() + ")+(" + correction.expression() + ")";
         return new EquationModel("residual_refinement", expression, complexity, count, predictor);
+    }
+
+    static final class NativePredictor extends NativeSourcePredictor {
+        private final ToDoubleFunction<double[]> prediction;
+
+        private NativePredictor(ToDoubleFunction<double[]> prediction, java.util.function.Supplier<ScientificNativeProgram> factory) {
+            super(factory);
+            this.prediction = prediction;
+        }
+
+        @Override public double applyAsDouble(double[] row) { return prediction.applyAsDouble(row); }
     }
 
     private static EquationModel withInheritedParameters(EquationModel fitted, int inherited) {

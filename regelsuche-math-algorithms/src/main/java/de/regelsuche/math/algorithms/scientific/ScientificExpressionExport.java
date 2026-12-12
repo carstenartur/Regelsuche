@@ -13,7 +13,7 @@ import java.util.Set;
 public record ScientificExpressionExport(Optional<ScientificFormula> orderedFormula, Set<Limitation> limitations) {
     public enum Limitation {
         OPAQUE_PREDICTOR, NONFINITE_LITERAL, FINITE_GUARD, DENOMINATOR_GUARD,
-        SIGNED_LOG_PRODUCT, CBRT, LOG1P, NEGATE
+        SIGNED_LOG_PRODUCT, CBRT, LOG1P, NEGATE, EXPM1
     }
 
     public ScientificExpressionExport {
@@ -74,6 +74,7 @@ public record ScientificExpressionExport(Optional<ScientificFormula> orderedForm
             case CBRT -> Limitation.CBRT;
             case LOG1P -> Limitation.LOG1P;
             case NEGATE -> Limitation.NEGATE;
+            case EXPM1 -> Limitation.EXPM1;
             default -> null;
         };
         if (unsupported != null) limitations.add(unsupported);
