@@ -337,10 +337,18 @@ def _native_export(fields, enabled, columns, classpath):
 def _prediction_comparison(native, expression):
     finite_native, finite_expression = np.isfinite(native), np.isfinite(expression)
     common = finite_native & finite_expression
-    a, b = native[common].astype(np.longdouble), expression[common].astype(np.longdouble)
-    delta = np.abs(a - b)
+    a, b = native[common].astype(np.float64), expression[common].astype(np.float64)
     scale = np.maximum(np.abs(a), np.abs(b))
-    relative = np.divide(delta, scale, out=np.zeros_like(delta), where=scale != 0)
+    same_sign = np.signbit(a) == np.signbit(b)
+    difference = np.abs(np.subtract(a, b, out=np.zeros_like(a), where=same_sign))
+    relative = np.divide(difference, scale, out=np.zeros_like(a), where=scale != 0)
+    opposite_nonzero = ~same_sign & (scale != 0)
+    relative += np.divide(np.abs(a), scale, out=np.zeros_like(a), where=opposite_nonzero)
+    relative += np.divide(np.abs(b), scale, out=np.zeros_like(b), where=opposite_nonzero)
+    # An unrepresentable absolute difference is explicitly inf; relative error stays
+    # bounded by two even where longdouble has no wider range than binary64.
+    with np.errstate(over="ignore"):
+        delta = np.abs(a - b)
     same_nonfinite = ((np.isnan(native) & np.isnan(expression))
                       | (np.isposinf(native) & np.isposinf(expression))
                       | (np.isneginf(native) & np.isneginf(expression)))

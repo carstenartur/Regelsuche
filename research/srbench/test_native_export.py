@@ -5,6 +5,7 @@ import decimal
 import math
 import pickle
 import struct
+import warnings
 
 import numpy as np
 import pytest
@@ -104,13 +105,17 @@ def test_missing_or_malformed_native_export_never_uses_display_as_a_replacement(
             _native_export(fields, True, 1, "unused")
 
 
-def test_prediction_audit_retains_disagreements_and_signed_zero():
+def test_prediction_audit_retains_disagreements_and_signed_zero(monkeypatch):
+    monkeypatch.setattr(np, "longdouble", np.float64)
     native = np.asarray([0., -0., np.nan, np.inf, 1e308, 1., np.nan, -np.inf])
     exported = np.asarray([-0., 0., 0., np.inf, -1e308, 2., np.inf, np.inf])
-    result = _prediction_comparison(native, exported)
+    with warnings.catch_warnings():
+        warnings.simplefilter("error", RuntimeWarning)
+        result = _prediction_comparison(native, exported)
     assert result["finite_mask_disagreements"] == 1
     assert result["native_nonfinite"] == 4 and result["expression_nonfinite"] == 3
     assert result["nonfinite_class_disagreements"] == 2
     assert result["signed_zero_disagreements"] == 2
     assert result["unequal_finite"] == 2
     assert result["maximum_relative_difference"] == 2
+    assert np.isposinf(result["maximum_absolute_difference"])

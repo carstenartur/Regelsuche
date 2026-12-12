@@ -17,7 +17,8 @@ transport alone does not qualify an external formula judge.
 
 The [protocol](PROTOCOL.md) was committed as `212cbab77` before the new
 qualification checks. Base source is `5b4f5dc4e`; the separate provider-catalog
-correction is `52b393290`. Individual implementation files, the protocol,
+correction is `52b393290`. The initial implementation is `97a6b1c51`.
+Its individual implementation files, the protocol,
 qualification script and vectors are bound by SHA-256 in
 [summary.json](evidence/summary.json). No competition observations were loaded,
 no external targets chose a model, and no existing measurement or
@@ -181,6 +182,26 @@ and missing metadata rather than synthesizing replacement programs.
   `regelsuche_srbench_regressor` module alias. Providing the same alias used
   by the adapter packaging fixed the environment. The final complete run
   passed all 52 tests; no production fallback was added for this failure.
+
+### Follow-up: relative differences on binary64-only platforms
+
+Independent review found that the initial audit relied on `numpy.longdouble`
+having a larger exponent range than binary64. On platforms where it is an
+alias for binary64, subtracting `-1e308` from `1e308` overflows before relative
+scaling. This does not alter the earlier log1p measurements or native vectors,
+but it makes that audit statistic and its original regression nonportable.
+
+The audit now subtracts same-sign finite values directly and adds the separately
+scaled magnitudes for opposite signs. The relative difference therefore stays
+at two for the cited case without needing a wider format. Its absolute
+difference remains explicitly positive infinity because `2e308` is outside
+binary64 range. The regression replaces `longdouble` with `float64`, treats
+runtime warnings as errors, and checks both results. The stored
+[before/after control](evidence/portable-audit.json) reproduces the old overflow
+and the corrected statistic. Original source hashes and logs remain unchanged;
+this follow-up has separate source hashes and a separate complete Python log.
+The full 52-test matrix passes again without failures in 104.61 seconds; this
+elapsed time is a test-run observation, not a performance comparison.
 
 ### Reproduction
 
