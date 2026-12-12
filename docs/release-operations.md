@@ -124,16 +124,42 @@ Der bestehende Gradle-Aufruf
 
 bleibt während der Maven-Migration eine umfassende Kompatibilitäts- und
 Evidence-Prüfung. Er ist nicht die Quelle der veröffentlichten Produktpakete.
-Der Release-Workflow führt deshalb sowohl `ciCheck` als auch `mvn -Pfull verify`
-aus, bevor irgendeine Publikationsmutation zulässig ist.
+Vor jeder Publikationsmutation muss die vollständige Prüfung des exakten
+Quellstands belegt sein. Für neue Releases verbraucht der Release-Workflow
+den bereits erfolgreichen `main`-Push-Lauf von `.github/workflows/gradle.yml`.
+`MavenReleaseCiQualificationTest` authentifiziert Repository, Workflow, Commit
+und Git-Tree, den jüngsten Laufversuch sowie alle 14 Vorprüfungen und den
+abschließenden `Checkout-local ciCheck`-Job. Jeder dieser Jobs und die finalen
+Coverage-, Sammlungs- und Retentionsschritte müssen tatsächlich erfolgreich
+abgeschlossen sein; `skipped`, abgebrochene und unvollständige Läufe zählen
+nicht. Ein neuerer fehlgeschlagener Lauf kann nicht durch einen älteren grünen
+Lauf ersetzt werden.
+
+Zusätzlich wird das `quality-acceptance-evidence`-Artefakt dieses Laufversuchs
+über die authentifizierte GitHub-API geladen. Der Prüfer bindet den ursprünglichen
+Erzeugungszeitraum, ZIP-SHA-256, Index, sämtliche Einzeldateihashes und die
+gesicherten Quellbytes an denselben Commit/Tree. `COMPLETE` allein ist kein
+Prüferfolg; die nativen Gate-Ergebnisse müssen ebenfalls erfolgreich sein.
+Der Inventarstatus `NOT_EVALUATED` bleibt getrennt vom erforderlichen
+Schwachstellenentscheid. Fehlender oder widersprüchlicher Nachweis beendet
+einen neuen Release frühzeitig. Die Wiederherstellung historischer Tags führt
+weiterhin die vollständigen Checkout-Prüfungen `ciCheck` und
+`mvn -Pfull,sdk-release verify` aus.
+
+Der Nachweis steht im Workflow-Artefakt `release-ci-qualification` und als
+`ci_qualification` im prüfsummengebundenen `RELEASE-MANIFEST.txt`. Trockenlauf
+und echter Release prüfen diesen Beleg jeweils frisch und bauen ihre
+Release-Pakete und SDKs jeweils neu. Notes-, Metadaten-, SDK-Artefakt-,
+Signierungs- und Central-Prüfungen bleiben eigene Release-Schritte.
 
 ## Voraussetzungen
 
 Vor einem Release müssen folgende Bedingungen erfüllt sein:
 
-1. `main` ist grün.
-2. `ciCheck` und `mvn -Pfull verify` sind erfolgreich.
-3. Beide Befehle hinterlassen den Checkout unverändert.
+1. Der exakte aktuelle `main`-Commit besitzt einen vollständig grünen Push-CI-Lauf.
+2. Die vollständigen Gradle-, Maven-, Docker- und übrigen CI-Autoritäten sowie
+   die gebundene Qualitätssammlung sind erfolgreich und verfügbar.
+3. Die Prüfungen hinterlassen den Quell-Checkout unverändert.
 4. `release.properties`, sämtliche POMs, die Zitiermetadaten und
    OpenAPI-`info.version` enthalten dieselbe gültige `X.Y.Z-SNAPSHOT`-Version.
 5. `docs/releases/X.Y.Z.md` ist nicht leer, beginnt exakt mit
@@ -285,7 +311,9 @@ vollständig protokollierte Auslösung desselben Jobs.
 Ein Trockenlauf gilt nur dann als erfolgreich, wenn:
 
 - der Job **Verify, package and publish** vollständig grün ist;
-- `ciCheck` und `mvn -Pfull verify` erfolgreich sind;
+- der authentifizierte vollständige Main-CI-Nachweis genau den Quell-Commit
+  und Git-Tree des Kandidaten bindet (bei historischen Tags gelten die
+  vollständigen Checkout-Prüfungen);
 - der Checkout nach den Prüfungen unverändert ist;
 - `docs/releases/0.4.0.md` geprüft und im Manifest per SHA-256 gebunden ist;
 - das Workflow-Artefakt `regelsuche-0.4.0-artifacts` vorhanden ist;
@@ -311,7 +339,9 @@ Branch `release/run-v0.4.0-next-v0.5.0-SNAPSHOT` aus demselben eingefrorenen
 Der Workflow:
 
 1. prüft Notes, Metadaten und Checkout erneut vollständig;
-2. führt `ciCheck` und `mvn -Pfull verify` aus;
+2. authentifiziert den vollständigen erfolgreichen CI-Nachweis für genau
+   diesen `main`-Quellstand erneut; historische Tags durchlaufen die
+   vollständigen Checkout-Prüfungen;
 3. erzeugt einen lokalen Commit, in dem Release-Metadaten, OpenAPI und sämtliche
    POMs gemeinsam auf `0.4.0` stehen;
 4. baut JAR, ZIP und TAR mit Maven;

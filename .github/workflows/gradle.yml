@@ -304,7 +304,16 @@ jobs:
         run: |
           set -o pipefail
           mkdir -p build/logs
-          env -u GITHUB_SHA ./gradlew --no-daemon --no-configuration-cache -PseparateJmhAuthority=true "$REGELSUCHE_CI_TASK" --parallel --console=plain --stacktrace -I gradle/check-coverage-report-graph.init.gradle 2>&1 | tee build/logs/ci-check.log
+          verification_timer=()
+          if [[ -x /usr/bin/time ]]; then
+            verification_timer=(/usr/bin/time -v)
+          else
+            echo 'GNU time unavailable; recording resource snapshots only.'
+          fi
+          free -h || true
+          df -h "${GITHUB_WORKSPACE:-$PWD}" || true
+          trap 'verification_status=$?; free -h || true; df -h "${GITHUB_WORKSPACE:-$PWD}" || true; exit "$verification_status"' EXIT
+          "${verification_timer[@]}" env -u GITHUB_SHA ./gradlew --no-daemon --no-configuration-cache -PseparateJmhAuthority=true "$REGELSUCHE_CI_TASK" --parallel --console=plain --stacktrace -I gradle/check-coverage-report-graph.init.gradle 2>&1 | tee build/logs/ci-check.log
       - name: Retain Gradle verification evidence
         if: ${{ always() && !cancelled() }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
@@ -528,7 +537,18 @@ jobs:
           fi
       - name: Verify the complete Maven product and Docker contract
         id: full_maven_product
-        run: mvn --batch-mode --no-transfer-progress -Pfull,sdk-release,web-workbench-image verify
+        run: |
+          set -euo pipefail
+          verification_timer=()
+          if [[ -x /usr/bin/time ]]; then
+            verification_timer=(/usr/bin/time -v)
+          else
+            echo 'GNU time unavailable; recording resource snapshots only.'
+          fi
+          free -h || true
+          df -h "${GITHUB_WORKSPACE:-$PWD}" || true
+          trap 'verification_status=$?; free -h || true; df -h "${GITHUB_WORKSPACE:-$PWD}" || true; exit "$verification_status"' EXIT
+          "${verification_timer[@]}" mvn --batch-mode --no-transfer-progress -Pfull,sdk-release,web-workbench-image verify
       - name: Retain the original full Maven reactor reports
         if: ${{ always() && !cancelled() && steps.full_maven_product.outcome != 'skipped' }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
@@ -736,6 +756,15 @@ jobs:
           REGELSUCHE_SOURCE_ARCHIVE_ROOT: ${{ steps.source_archive.outputs.root }}
         run: |
           set -euo pipefail
+          verification_timer=()
+          if [[ -x /usr/bin/time ]]; then
+            verification_timer=(/usr/bin/time -v)
+          else
+            echo 'GNU time unavailable; recording resource snapshots only.'
+          fi
+          free -h || true
+          df -h "${GITHUB_WORKSPACE:-$PWD}" || true
+          trap 'verification_status=$?; free -h || true; df -h "${GITHUB_WORKSPACE:-$PWD}" || true; exit "$verification_status"' EXIT
           (
             cd "${REGELSUCHE_SOURCE_ARCHIVE_ROOT:?}"
             # This is intentionally the unfiltered full Maven reactor, not
@@ -749,7 +778,7 @@ jobs:
               "-Dregelsuche.qualityAcceptance.revision=$REGELSUCHE_AUTHORITY_GITHUB_SHA" test
             cp regelsuche-release/target/surefire-reports/TEST-de.regelsuche.release.QualityAcceptancePublicationTest.xml \
               build/authority-evidence/quality-source-verification.xml
-            mvn --batch-mode --no-transfer-progress -Pfull verify
+            "${verification_timer[@]}" mvn --batch-mode --no-transfer-progress -Pfull verify
             # Run read-only, fail-closed report checks only AFTER the full
             # reactor has produced its actual Surefire/Failsafe evidence.
             # They require executed unit tests in the declared core slice,

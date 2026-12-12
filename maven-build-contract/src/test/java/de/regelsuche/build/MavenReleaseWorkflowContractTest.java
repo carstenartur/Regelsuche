@@ -1,6 +1,7 @@
 package de.regelsuche.build;
 
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.io.IOException;
@@ -77,7 +78,7 @@ class MavenReleaseWorkflowContractTest {
         );
         assertTrue(
             workflow.contains("mvn --batch-mode --no-transfer-progress -Pfull,sdk-release verify"),
-            "release must repeat the complete Maven product and Docker contract"
+            "existing-tag recovery must retain the complete Maven product and Docker contract"
         );
         assertTrue(
             workflow.contains("release_notes_sha256=$(sha256sum \"$NOTES\""),
@@ -119,6 +120,30 @@ class MavenReleaseWorkflowContractTest {
             notesValidation >= 0 && releaseTag > notesValidation,
             "curated notes must be validated before the first publication mutation"
         );
+    }
+
+    @Test
+    void releaseReusesOnlyAuthenticatedExactMainCiAndStillPackagesFresh() throws IOException {
+        String workflow = Files.readString(MavenPomTestSupport.repositoryRoot().resolve(".github/workflows/release.yml"), StandardCharsets.UTF_8);
+        int qualify = workflow.indexOf("- name: Qualify complete CI for the exact main source");
+        int compatibility = workflow.indexOf("- name: Set up Gradle compatibility gate");
+        int metadata = workflow.indexOf("- name: Prepare release metadata commit");
+        assertTrue(qualify > 0 && compatibility > qualify && metadata > compatibility,
+            "source qualification must finish before publication metadata or legacy verification");
+        String qualification = workflow.substring(qualify, compatibility);
+        assertTrue(qualification.contains("steps.release-state.outputs.tag_exists != 'true'")
+            && qualification.contains("MavenReleaseCiQualificationTest#qualifyConfiguredMain")
+            && qualification.contains("-Dregelsuche.releaseCi.sourceRevision=\"$SOURCE_COMMIT\"")
+            && qualification.contains("test -s build/reports/release-ci-qualification/qualification.json"),
+            "a new release must consume an exact-source receipt and fail when none is produced");
+        assertFalse(qualification.contains("continue-on-error") || qualification.contains("|| true"),
+            "qualification failure must stop publication");
+        assertEquals(5L, workflow.lines().filter(line -> line.contains("&& steps.release-qualification.outputs.qualified != 'true'")).count(),
+            "only authenticated qualification may replace the two complete verification commands and their setup/retention");
+        assertTrue(workflow.contains("printf 'ci_qualification=%s\\n'"), "the existing checksummed manifest must retain the qualification receipt");
+        assertTrue(workflow.contains("- name: Build Maven release distributions")
+            && workflow.contains("- name: Build independent Java SDK distribution")
+            && workflow.contains("- name: Validate release metadata"), "release-specific verification and fresh packaging remain required");
     }
 
     @Test
