@@ -8,6 +8,27 @@ This is a constructed implementation check against main `64850fc511e3b611bb6ffa0
 
 No ERBench observations were loaded for these checks. The historical ten opaque fits, 16 timeouts, 298/768 native numerical hits, 297/768 author hits and `NOT_QUALIFIED` remain historical facts. The new implementation has not been used to rescore that panel and establishes no additional competition recovery or ranking.
 
+The retained source audit separately maps the ten historical opaque selections
+to the mechanisms addressed here:
+
+| Historical source mechanism | Selected fits | Included residual refinements |
+| --- | ---: | ---: |
+| Separable product | 5 | 3 |
+| Profiled exponential | 2 | 1 |
+| Direct joint spectral model | 2 | 0 |
+| Factored harmonic/exponential model | 1 | 0 |
+
+The original `diagnostics/opaque-source-audit.json` and independent
+`diagnostics/opaque-architecture-review.json` remain inside the
+[frozen evidence archive](../erbench/native-author-followup-20261212/completed/evidence.json.gz).
+Their SHA-256 values are respectively
+`28cbc53d00ada17caa10e867020afab25bd91d5dcef4a7730400dd99a4d458cf`
+and `559b4cdb05b5290b65687649f7ab7c2903f23e2af22e958352d8484af0b48413`.
+This is a read-only mapping from saved labels, exact retained display matches
+and source code; residual ancestry is not a recorded dynamic trace. All ten
+source mechanisms are addressed, but transport of those ten historical fits
+has not been rerun or newly qualified.
+
 ## Implementation and trust boundary
 
 | Source mechanism | Retained execution and description |
@@ -35,6 +56,17 @@ The initial four source-family controls all failed against the old implementatio
 All **eight Python native-export checks** pass against the freshly built candidate SDK and its full dependency classpath, including real fit/clone/pickle/replay and cross-validation controls. The final run took 4.34 seconds.
 
 A separate [combined-source integration check](evidence/integration.json) joins this change with the cooperative deadline and optional conditioning diagnostic. All 47 focused Java tests and 18 Python deadline/native checks pass against the freshly compiled SDK. The CAVA adapter inventory also includes and executes the new deadline test file; all 12 existing inventory-contract tests pass after correcting the two missing list entries. These are scoped integration controls, not the complete product CI or a new competition qualification.
+
+The subsequent full CI found two new method-complexity hotspots in the deadline
+and conditioning additions. Private-method extraction preserves sampling,
+validation folds, deadline checkpoints, trace checks and arithmetic order.
+The [follow-up integration receipt](evidence/complexity-integration.json) binds
+16 deadline/grouped/CLI tests and ten conditioning tests to those corrections.
+The unchanged full complexity verifier then passes on the combined source:
+37,279 measured methods, 17 retained hotspots and no violations. The earlier
+integration receipt remains unchanged for its original source. A first local
+test compilation ended with exit 137 before any tests; its separate retry with
+smaller heaps passed. No policy, threshold, baseline or public API was changed.
 
 The baseline comparison reused the deadline worktree's compiled classes. The twelve changed mathematical source files present in the baseline are byte-identical to `64850fc5`; the sibling's separate deadline/orchestration changes are not invoked by these direct-family probes. The same candidate-compiled replay/timing helpers use only the old family API on both classpaths. This is a source-family compatibility check, not an orchestration equivalence claim.
 
