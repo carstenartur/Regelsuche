@@ -1,0 +1,20 @@
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+srbf check: /tmp/regelsuche-resume-srbench-f3ac/research/srbf/config.yaml
+  ok   config: 1 experiment(s); checking nguyen
+[nguyen]
+  ok   sweep: 1 rung(s); checking no sweep
+  ok   config_provenance: upstream_default
+  ok   output: /tmp/regelsuche-resume-srbf-check-f3ac/target/srbf/nguyen.pkl
+  ok   worker: /tmp/regelsuche-resume-srbench-f3ac/research/srbf/worker.py
+  ok   python: /tmp/regelsuche-resume-srbf-check-f3ac/.venv-srbf-worker/bin/python
+  ok   options: {"profile": "joint", "selection": "parsimonious", "max_time": 45}
+  ok   engine: acj-4-llm_0.15 in 23.4s
+  ok   catalog: nguyen: 2 problem(s) in 3.6s
+  ok   adapter: subprocess ready in 6.1s; worker info {"method": "Regelsuche", "configuration": {"profile": "joint", "selection": "parsimonious", "max_time": 45}, "java_version": "openjdk version \"25.0.5\" 2026...
+  FAIL candidates: Nguyen-1: 221 candidates: 220 judged, 1 unreadable; e.g. ((((-0.9476252806276247)*v1)*sign((v1-1)))*(Abs((v1-1))**...: ValueError: the judge does not read sign; it reads + - * / ** and the functions abs acos acosh acot acsc asec asin asinh atan atanh besseli besselj besselk b...
+       -> a candidate the judge cannot read is stored as unreadable: write every candidate in the engine's operators, with its fitted constants (docs/adapters.md#candidates)
+  ok   fit: Nguyen-1: (x1*(1.0+((1.0*x1)+(1.0*(x1*x1))))) | fit 1.70s | FVU val 1.29e-32 | recovered | symbolic match
+  FAIL candidates: Nguyen-2: 152 candidates: 146 judged, 6 unreadable; e.g. log((((((((19370.414400041776+(30.275133829966244*(v1**5)...: ValueError: the judge does not read sign; it reads + - * / ** and the functions abs acos acosh acot acsc asec asin asinh atan atanh besseli besselj besselk b...
+       -> a candidate the judge cannot read is stored as unreadable: write every candidate in the engine's operators, with its fitted constants (docs/adapters.md#candidates)
+  ok   fit: Nguyen-2: ((((((2.113404184026816E-8+((-2.113370904097008E-8)*exp(x1)))+(1.88... | fit 1.53s | FVU val 4.27e-24 | recovered
+FAIL: 2 of 14 steps failed (candidates, candidates)

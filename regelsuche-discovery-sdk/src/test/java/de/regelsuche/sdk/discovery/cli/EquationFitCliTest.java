@@ -9,6 +9,7 @@ import de.regelsuche.math.algorithms.scientific.EquationSearchOptions;
 import de.regelsuche.math.algorithms.scientific.EquationSearchResult;
 import de.regelsuche.math.algorithms.scientific.RankedEquation;
 import de.regelsuche.math.algorithms.scientific.ScientificFormula;
+import de.regelsuche.sdk.discovery.RegelsucheDiscovery;
 import de.regelsuche.sdk.discovery.cli.EquationFitCli.Profile;
 import de.regelsuche.sdk.discovery.cli.EquationFitCli.Selection;
 import de.regelsuche.sdk.discovery.cli.EquationFitCli.Settings;
@@ -123,6 +124,46 @@ class EquationFitCliTest {
         assertThrows(IllegalArgumentException.class, () -> Settings.parse("--selection", "oracle"));
         assertThrows(IllegalArgumentException.class, () -> Settings.parse("--seed", "42"));
         assertThrows(IllegalArgumentException.class, () -> Settings.parse("--profile", "joint", "--profile", "shared"));
+        assertThrows(IllegalArgumentException.class, () -> Settings.parse("--export-candidates", "all"));
+        assertThrows(IllegalArgumentException.class, () -> Settings.parse("--export-candidates", "false", "--export-candidates", "true"));
+        for (String selection : List.of("cv", "cv_symbolic", "cv_stable", "cv_regularized")) {
+            assertThrows(IllegalArgumentException.class, () -> Settings.parse("--selection", selection,
+                    "--export-candidates", "true"));
+            assertEquals(false, Settings.parse("--selection", selection, "--export-candidates", "false").exportCandidates());
+        }
+    }
+
+    @Test
+    void optionalExportContainsEveryFinalCandidateAndPreservesSelectedEquationAndDefaultOutput() {
+        double[][] x = new double[16][1];
+        double[] y = new double[x.length];
+        for (int i = 0; i < x.length; i++) {
+            x[i][0] = i / 4.0 - 2;
+            y[i] = 3 + 2 * x[i][0];
+        }
+        var plain = new ByteArrayOutputStream();
+        var exported = new ByteArrayOutputStream();
+        var settings = Settings.parse("--export-candidates", "true");
+        try (var plainOut = new PrintStream(plain, true, StandardCharsets.UTF_8);
+             var exportOut = new PrintStream(exported, true, StandardCharsets.UTF_8)) {
+            EquationFitCli.fit(Settings.parse(), x, y, true, plainOut);
+            EquationFitCli.fit(settings, x, y, true, exportOut);
+        }
+        var lines = exported.toString(StandardCharsets.UTF_8).lines().toList();
+        var result = RegelsucheDiscovery.discoverConfiguredEquations(x, y, settings.profile().options,
+                settings.providers()).result();
+        assertTrue(result.ranked().size() > 1, "control must exercise a real candidate pool");
+        assertEquals(result.ranked().size(), lines.stream().filter(line -> line.startsWith("CANDIDATE_")).count());
+        for (int i = 0; i < result.ranked().size(); i++) {
+            assertTrue(lines.contains("CANDIDATE_" + (i + 1) + "\t" + result.ranked().get(i).model().expression()));
+        }
+        assertTrue(lines.contains("EXPORT_CANDIDATES\ttrue"));
+        assertEquals(plain.toString(StandardCharsets.UTF_8).lines().toList(), lines.stream()
+                .filter(line -> !line.startsWith("CANDIDATE_") && !line.startsWith("EXPORT_CANDIDATES\t"))
+                .toList());
+        int rank = result.ranked().indexOf(settings.selection().choose(result, x, y).orElseThrow()) + 1;
+        assertTrue(lines.contains("RANK\t" + rank));
+        assertTrue(lines.contains("FORMULA\t" + result.ranked().get(rank - 1).model().expression()));
     }
 
     @Test

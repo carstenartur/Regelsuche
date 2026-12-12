@@ -8,7 +8,11 @@ adapter="$root/research/srbench"
 dest=$(mktemp -d)
 trap 'rm -rf "$dest"' EXIT
 export GIT_LFS_SKIP_SMUDGE=1
-benchmark=1a15b21e78b2b2ae45e5c45679f53d00452e4b16
+benchmark=$(python - "$adapter/upstream.json" <<'PY'
+import json, sys
+print(json.load(open(sys.argv[1], encoding='utf-8'))['dev_commit'])
+PY
+)
 git init -q "$dest/benchmark"
 git -C "$dest/benchmark" fetch -q --depth=1 "${SRBENCH_REPOSITORY:-https://github.com/cavalab/srbench.git}" "$benchmark"
 git -C "$dest/benchmark" checkout -q --detach FETCH_HEAD
@@ -21,6 +25,7 @@ export REGELSUCHE_PYTHON_DIR="$dest/modules"
 unset REGELSUCHE_CLASSPATH REGELSUCHE_REVISION
 REGELSUCHE_SOURCE="$root" bash "$dest/benchmark/algorithms/regelsuche/install.sh"
 export PYTHONPATH="$dest/benchmark/experiment:$REGELSUCHE_PYTHON_DIR"
+python "$adapter/installation.py" check --prefix "$CONDA_PREFIX"
 python -m pytest -q "$adapter/test_regressor.py" "$adapter/test_compare.py" "$adapter/test_surface_audit.py"
 cd "$dest/benchmark/experiment"
 python -m pytest -q test_algorithm.py test_evaluate_model.py --ml regelsuche

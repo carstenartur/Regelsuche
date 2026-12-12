@@ -1,0 +1,33 @@
+# Local worker protocol qualification. No result or upstream acceptance is implied.
+suite: [nguyen]
+run:
+  data_source:
+    sampling:
+      n_support: 512
+      n_validation: 512
+      noise: 0.0
+      problems_per_expression: 1
+  model_adapter:
+    type: subprocess
+    config_provenance: upstream_default
+    worker: '{{ROOT}}/research/srbf/worker.py'
+    python: '{{ROOT}}/.venv-srbf-worker/bin/python'
+    # The framework may run in a different conda environment. Bind the JVM
+    # classpath explicitly instead of inheriting that environment's prefix.
+    env:
+      REGELSUCHE_CLASSPATH: '{{ROOT}}/.venv-srbf-worker/share/regelsuche/*'
+    options:
+      profile: joint
+      selection: parsimonious
+      max_time: 45
+    simplipy_engine: acj-4-llm_0.15
+    # The outer guard includes protocol/serialization overhead; the estimator
+    # enforces the smaller fit limit and failures remain failures.
+    timeout: 60
+    startup_timeout: 30
+    max_restarts: 1
+    worker_log: '{{ROOT}}/target/srbf/worker.log'
+  runner:
+    output: '{{ROOT}}/target/srbf/{catalog}.pkl'
+    save_every: 1
+    resume: true

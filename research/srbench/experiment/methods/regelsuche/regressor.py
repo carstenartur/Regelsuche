@@ -77,17 +77,18 @@ def _columns(X):
 class RegelsucheRegressor(RegressorMixin, BaseEstimator):
     """Select a validated equation on the original feature and target units."""
 
-    def __init__(self, max_time=45, profile="joint", selection="parsimonious"):
+    def __init__(self, max_time=45, profile="joint", selection="parsimonious", export_candidates=False):
         self.profile = profile
         self.selection = selection
         self.max_time = max_time
+        self.export_candidates = export_candidates
 
     def fit(self, X, y):
         start = time.monotonic()
         # A failed refit must not expose the previous formula or selection evidence.
         for key in ("raw_model_", "symbolic_model_", "candidate_count_", "rank_", "family_",
                     "n_features_in_", "feature_names_in_", "cv_winner_", "cv_mse_", "cv_predictions_",
-                    "cv_rejected_", "cv_models_"):
+                    "cv_rejected_", "cv_models_", "candidate_models_", "raw_candidates_"):
             self.__dict__.pop(key, None)
         if not math.isfinite(self.max_time) or self.max_time <= 0:
             raise ValueError("max_time must be positive and finite")
@@ -95,6 +96,10 @@ class RegelsucheRegressor(RegressorMixin, BaseEstimator):
             raise ValueError(f"Unknown profile {self.profile!r}, expected one of {PROFILES}")
         if self.selection not in SELECTIONS:
             raise ValueError(f"Unknown selection {self.selection!r}, expected one of {SELECTIONS}")
+        if not isinstance(self.export_candidates, bool):
+            raise ValueError("export_candidates must be a boolean")
+        if self.export_candidates and self.selection in CV_SELECTIONS:
+            raise ValueError("Candidate export is unsupported with cross-validation selections")
         names = _columns(X)
         data, targets = check_X_y(X, y, dtype=np.float64, y_numeric=True)
         rows, columns = data.shape
@@ -118,6 +123,8 @@ class RegelsucheRegressor(RegressorMixin, BaseEstimator):
             "--profile", self.profile,
             "--selection", self.selection,
         ]
+        if self.export_candidates:
+            command.extend(("--export-candidates", "true"))
         run = subprocess.run(
             command,
             input=request,
@@ -148,6 +155,7 @@ class RegelsucheRegressor(RegressorMixin, BaseEstimator):
             raise ValueError("Inconsistent SDK rank")
         raw = _raw_formula(fields["FORMULA"])
         symbolic = submission_expression(raw, columns)
+        raw_candidates, candidates = _candidate_export(fields, self.export_candidates, count, rank, raw, columns)
         if time.monotonic() - start > self.max_time:
             raise TimeoutError("Regelsuche exceeded its fit budget")
         self.__dict__.update(cv)
@@ -157,6 +165,9 @@ class RegelsucheRegressor(RegressorMixin, BaseEstimator):
         self.raw_model_ = raw
         self.symbolic_model_ = symbolic
         self.n_features_in_ = columns
+        if self.export_candidates:
+            self.raw_candidates_ = raw_candidates
+            self.candidate_models_ = candidates
         if names is not None:
             self.feature_names_in_ = np.asarray(names, dtype=object)
         return self
@@ -173,14 +184,39 @@ class RegelsucheRegressor(RegressorMixin, BaseEstimator):
         return evaluate_equation(self.raw_model_, data)
 
 
+def _candidate_export(fields, enabled, count, rank, raw, columns):
+    exported = {key: value for key, value in fields.items() if key.startswith("CANDIDATE_")}
+    if not enabled:
+        if exported or "EXPORT_CANDIDATES" in fields:
+            raise ValueError("Unexpected SDK candidate export")
+        return (), ()
+    expected = {f"CANDIDATE_{i}" for i in range(1, count + 1)}
+    if fields.get("EXPORT_CANDIDATES") != "true" or exported.keys() != expected:
+        raise ValueError("SDK did not export the complete final candidate ranking")
+    raw_candidates = tuple(_raw_formula(exported[f"CANDIDATE_{i}"]) for i in range(1, count + 1))
+    if raw_candidates[rank - 1] != raw:
+        raise ValueError("SDK selected equation disagrees with its exported rank")
+    return raw_candidates, tuple(submission_expression(value, columns) for value in raw_candidates)
+
+
 def model(est, X=None):
     """Use complete identifier tokens so x1, x10 and exchanged names stay distinct."""
     check_is_fitted(est, "symbolic_model_")
+    return _named_formula(est.symbolic_model_, est, X)
+
+
+def candidates(est, X=None):
+    """Return every exported final candidate in its SDK order, without refitting."""
+    check_is_fitted(est, "candidate_models_")
+    return [_named_formula(formula, est, X) for formula in est.candidate_models_]
+
+
+def _named_formula(formula, est, X):
     names = _columns(X)
     if names is None:
         names = getattr(est, "feature_names_in_", None)
     if names is None:
-        return est.symbolic_model_
+        return formula
     if len(names) != est.n_features_in_:
         raise ValueError("Wrong number of feature names")
     if hasattr(est, "feature_names_in_") and tuple(names) != tuple(
@@ -198,7 +234,7 @@ def model(est, X=None):
             return name
         return "Symbol(" + repr(str(name)) + ")"
 
-    return re.sub(r"\bx_(\d+)\b", replace, est.symbolic_model_)
+    return re.sub(r"\bx_(\d+)\b", replace, formula)
 
 
 est = RegelsucheRegressor()

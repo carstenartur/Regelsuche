@@ -1,0 +1,18 @@
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+srbf check: /tmp/regelsuche-resume-srbench-f3ac/research/srbf/config.yaml
+  ok   config: 1 experiment(s); checking nguyen
+[nguyen]
+  ok   sweep: 1 rung(s); checking no sweep
+  ok   config_provenance: upstream_default
+  ok   output: /tmp/regelsuche-resume-srbf-check-f3ac/target/srbf/nguyen.pkl
+  ok   worker: /tmp/regelsuche-resume-srbench-f3ac/research/srbf/worker.py
+  ok   python: /tmp/regelsuche-resume-srbf-check-f3ac/.venv-srbf-worker/bin/python
+  ok   options: {"profile": "joint", "selection": "parsimonious", "max_time": 45}
+  ok   engine: acj-4-llm_0.15 in 7.7s
+  ok   catalog: nguyen: 2 problem(s) in 7.8s
+  ok   adapter: subprocess ready in 6.1s; worker info {"method": "Regelsuche", "configuration": {"profile": "joint", "selection": "parsimonious", "max_time": 45}, "java_version": "openjdk version \"25.0.5\" 2026...
+  ok   candidates: Nguyen-1: 195 candidates: 195 judged
+  ok   fit: Nguyen-1: (x1*(1.0+((1.0*x1)+(1.0*(x1*x1))))) | fit 2.40s | FVU val 9.45e-33 | recovered | symbolic match
+  ok   candidates: Nguyen-2: 156 candidates: 156 judged
+  ok   fit: Nguyen-2: (((((((-9.829912731907446E-9)+(9.829791925489682E-9*exp(x1)))+((-8.... | fit 1.76s | FVU val 1.63e-24 | recovered
+PASS: 14 steps ok. Run it with: srbf run -c /tmp/regelsuche-resume-srbench-f3ac/research/srbf/config.yaml -v

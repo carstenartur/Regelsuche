@@ -1,0 +1,322 @@
+{
+  "date": "2026-12-11",
+  "base_commit": "d6187057d41058ffcc3994156e245424524ca775",
+  "local_source_changes": true,
+  "boundary_tests": {
+    "framework": "unittest",
+    "tests": 14,
+    "failures": 0,
+    "skipped": 0
+  },
+  "maven_installation": {
+    "status": "success",
+    "reactor_modules": 12,
+    "offline": true,
+    "test_compilation": true,
+    "test_execution": false,
+    "log_sha256": "343b4e294b9eb8c14ab551fbd1f2e9e6a8f93fc1d51097e7ea97813093fde6f1"
+  },
+  "installed_sdk": {
+    "status": "passed",
+    "source_commit": "c9a1cb6b0a5a3339744b11667795d426724171ef",
+    "source_dirty": true,
+    "jars_checked": 15,
+    "training_rows": 32,
+    "external_predictions": [
+      -3.5,
+      12.0
+    ],
+    "expression": "((3.483870967741935*((position-(-1.1102230246251565E-16))/1.7419354838709675))+3.0)",
+    "candidate_export_count": 94,
+    "selected_rank": 1,
+    "default_selection_unchanged": true,
+    "scope": "installed Java SDK and Python estimator"
+  },
+  "srbf_upstream_worker_protocol": {
+    "status": "passed",
+    "scope": "upstream wire protocol and real Java SDK; judge not run",
+    "upstream_commit": "aa0d6fa6a499eb890166553ade236c5390d72bd1",
+    "runner_sha256": "958d486e32d296886d247d0e45ca5e3722055384c16c1eb3163d23fc1a2bbf03",
+    "worker_info": {
+      "method": "Regelsuche",
+      "configuration": {
+        "profile": "joint",
+        "selection": "parsimonious",
+        "max_time": 15
+      },
+      "java_version": "openjdk version \"25.0.5\" 2026-10-20 LTS",
+      "estimator_sha256": "ea3eee388f3d020c15a67a4a790f9b843618c067daf79ec303a02bb74f9b57db",
+      "candidate_export": "complete_final_ranking",
+      "judge_spelling": "sign_ieee_clip_round_v1",
+      "solver": "de.regelsuche.sdk.discovery.cli.EquationFitCli"
+    },
+    "expression": "((3.483870967741935*((position-(-1.1102230246251565E-16))/1.7419354838709675))+3.0)",
+    "external_predictions": [
+      -3.5,
+      12.0
+    ],
+    "successful_fits": 2,
+    "failed_input_control": true,
+    "holdout_metadata_isolation": true,
+    "candidate_export": "complete_final_ranking",
+    "exported_candidates": 94,
+    "source_expressions_retained": true,
+    "selected_rank": 1,
+    "fit_seconds": 1.0918542790022912
+  },
+  "cava_layout": {
+    "status": "passed",
+    "scope": "upstream method layout, not container execution",
+    "dev_commit": "1a15b21e78b2b2ae45e5c45679f53d00452e4b16",
+    "master_commit": "2aabbb60dad41d6e5d52779ce134191a874b756c",
+    "checker_sha256": "24722fc8d398f5505cdd9eae79eb1a1eb6b50ca89c43bf89009d27a1905dc160",
+    "output": "checked 1 algorithms and 1 method directories\nmethod layout OK"
+  },
+  "installation_artifacts": {
+    "schema": "regelsuche-benchmark-installation/v1",
+    "source_commit": "c9a1cb6b0a5a3339744b11667795d426724171ef",
+    "source_tree": "6110b9b1996401d1d25fe23ae68c1fd68852d075",
+    "source_dirty": true,
+    "jars": {
+      "jackson-annotations-2.23.jar": "e5b60c3088e0887b290ff9226394354589a1dad583743944b7f5538661056b4c",
+      "jackson-core-2.23.0.jar": "449798beb4c4ec26de9cc25b39ca2198036883fb905ca968cbef7136d19a25d9",
+      "jackson-databind-2.23.0.jar": "abd1edd2736c764da03fe6cb7a9de70d48dd0a198aed131604c564bff62f9cc1",
+      "jackson-dataformat-yaml-2.23.0.jar": "971bce7e65b63c7f78965c29aa35370143f01e21a420d02bb3cde32069360689",
+      "regelsuche-core-0.5.5-SNAPSHOT.jar": "673b53e2249db03c15c0a0e921640371bf4e0b41064cb5450e76d93ba729c3c9",
+      "regelsuche-discovery-0.5.5-SNAPSHOT.jar": "b011d4012358c97bef8d471a164b10a2b596f88f45fc3a21c880c8b1cf6571f3",
+      "regelsuche-discovery-sdk-0.5.5-SNAPSHOT.jar": "59ff641f2ced42456286f0819c6521e0e3ea312fdae3ae4eb544e040972c2221",
+      "regelsuche-egraph-0.5.5-SNAPSHOT.jar": "a91b86293ed72eff3c272f2b0cd1808f8316480d4e564f2e51e5c402efcdb06b",
+      "regelsuche-extension-api-0.5.5-SNAPSHOT.jar": "8e308ff9a250d0988c602eaabc78b11a210c0086fa9ee20afa02bd0daed75545",
+      "regelsuche-math-algorithms-0.5.5-SNAPSHOT.jar": "d7db930034cc4d2a28a8d7f5b10e906bcc4cc42aab862fb39cb4aa6938e9875e",
+      "regelsuche-measurement-core-0.5.5-SNAPSHOT.jar": "2dd6fe308ad8ae7866b1952467762907ea6dbfb5f3fa1f0e1550b241c78c8b71",
+      "regelsuche-search-0.5.5-SNAPSHOT.jar": "47139447529209d77f22d6b8be62cda08bb3c29eb3baae94a15bb1215829624d",
+      "regelsuche-solver-ir-0.5.5-SNAPSHOT.jar": "9cd113077ee15cb027f86b2d39a447b9dddf0b8e1e672b4cda3266b3146a99f5",
+      "regelsuche-validation-0.5.5-SNAPSHOT.jar": "15eaf1e460b3610ab9e1932f4b01855b6e1b9115d5ca49c9e1b0cc55ce05e457",
+      "snakeyaml-2.5.jar": "e6682acf1ace77508ef13649cbf4f8d09d2cf5457bdb61d25ffb6ac0233d78dd"
+    },
+    "python": {
+      "regelsuche_srbench_equations.py": "9ad0a1b2c374f41d74302019d72c75787041f2e3a6caf5194db1a732380b9f56",
+      "regelsuche_srbench_regressor.py": "ea3eee388f3d020c15a67a4a790f9b843618c067daf79ec303a02bb74f9b57db"
+    },
+    "tests_executed_by_install": false
+  },
+  "not_executed": [
+    "full CAVA Docker test.sh",
+    "complete benchmark catalogs",
+    "srbf upstream pre-commit and complete pytest suite",
+    "external submission"
+  ],
+  "open_gate": "The pinned srbf two-problem compatibility check and sign-spelling edge controls pass. Complete catalogs, upstream pre-commit/pytest and the CAVA container checks remain unexecuted.",
+  "performance_claim": "No new comparative score or rank is asserted.",
+  "java21_install_control": {
+    "status": "rejected_before_build",
+    "exit_code": 1,
+    "message": "Regelsuche requires Java 25 or newer on PATH."
+  },
+  "java_cli_tests": [
+    {
+      "class": "de.regelsuche.sdk.discovery.cli.EquationFitCliTest",
+      "tests": 8,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "surefire_xml_sha256": "be7e69eb7ccf618b775ba04ab5b35120281fb45bf846e907a83ebbeecd33b40a"
+    },
+    {
+      "class": "de.regelsuche.sdk.discovery.cli.EquationFitProviderCliTest",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "surefire_xml_sha256": "071b538293abeb4180195bbe11369472165b8cb641b890da9ce3acb0593dd050"
+    }
+  ],
+  "source_files_sha256": {
+    "research/srbf/worker.py": "6e45b182d9b890ed739f618ce3b9043f14adc8e856864354c1c609966acb78f4",
+    "research/srbf/verify_protocol.py": "a557be0d7db0bf5d3de175202ed6597a9cc3dd2a17ec31393d3034538917912e",
+    "research/srbf/test_worker.py": "d18a7def3fb4e5af4fdcef49a00bf76bba0059fc07ffc8f9297f7e5edd5c859d",
+    "research/srbf/test_export.py": "8c5b651f610d3e1384ebf2465b85a69e420d3ce38d8a5d66820c060274511c59",
+    "research/srbench/installation.py": "4c330a46f67872677b2c4c5f5cde1cfd4980993fb244def535a560f02ca772f8",
+    "research/srbench/experiment/methods/regelsuche/regressor.py": "ea3eee388f3d020c15a67a4a790f9b843618c067daf79ec303a02bb74f9b57db",
+    "regelsuche-discovery-sdk/src/main/java/de/regelsuche/sdk/discovery/cli/EquationFitCli.java": "6af67e4520d6adbfe70708473606904733371f18b6adeeb36ad6c51b1ffaa729",
+    "regelsuche-discovery-sdk/src/test/java/de/regelsuche/sdk/discovery/cli/EquationFitCliTest.java": "57fa8be043d79e66dfda33cd044c01c7ba5606ff524150eaab6dce86742fc994",
+    "research/srbf/verify_judge.py": "e7f0f1ce7532810dd780d42a8ff719c1d38624dd539cba7fdae64d44bdc019b7",
+    "research/srbf/config.yaml": "13ff6e63ba3aab104095c6753aab25a5827dc5213dc42cc2afbd884289b9995a"
+  },
+  "resolved_gate": "The optional CLI exports the complete final ranked pool and selected rank without refitting. Cross-validation export is rejected. Worker-only sign spelling now passes the unchanged standard judge; original expressions and SDK ranks remain aligned in candidate_extras.",
+  "java_cli_log_sha256": "e957a01c8f0fcf01f9e2f348d52a8911fd7f65e5fcce8528a28af78bd921770e",
+  "srbf_framework_check": {
+    "status": "passed",
+    "upstream_commit": "aa0d6fa6a499eb890166553ade236c5390d72bd1",
+    "command": "srbf check -c research/srbf/config.yaml --problems 2",
+    "steps": 14,
+    "failed_steps": 0,
+    "exit_code": 0,
+    "engine": "acj-4-llm_0.15",
+    "support_rows_per_problem": 512,
+    "validation_rows_per_problem": 512,
+    "noise": 0.0,
+    "problems": [
+      {
+        "name": "Nguyen-1",
+        "candidates": 195,
+        "judged": 195,
+        "unreadable": 0,
+        "reported_fvu_val": "9.45e-33",
+        "numeric_recovery": true,
+        "symbolic_match_reported": true
+      },
+      {
+        "name": "Nguyen-2",
+        "candidates": 156,
+        "judged": 156,
+        "unreadable": 0,
+        "reported_fvu_val": "1.63e-24",
+        "numeric_recovery": true,
+        "symbolic_match_reported": false
+      }
+    ],
+    "scope": "Original framework compatibility check on two newly sampled public problems, not a complete benchmark.",
+    "before_after_pairing": false,
+    "sampling_note": "The upstream check draws new samples on each invocation. Candidate counts across the failed and successful invocations are not a candidate reduction or paired performance comparison.",
+    "preceding_environment_blocker": {
+      "package": "socksio==1.0.0",
+      "reason": "The existing SOCKS transport required this optional package for the public engine download."
+    },
+    "preceding_check_before_sign_spelling": {
+      "exit_code": 1,
+      "failed_steps": 2,
+      "reason": "The standard judge does not read sign.",
+      "problems": [
+        {
+          "name": "Nguyen-1",
+          "candidates": 221,
+          "judged": 220,
+          "unreadable": 1
+        },
+        {
+          "name": "Nguyen-2",
+          "candidates": 152,
+          "judged": 146,
+          "unreadable": 6
+        }
+      ],
+      "worker_sha256": "f80ca8d8ebe9ec433e9670fbac174c278df610fccefb98ecf41325d4eb9b5736",
+      "source_basis": "23177c613f29d1ad111e6c6eb2809f9e048f26d1 with only the info() provenance docstring corrected before the check."
+    },
+    "worker_sha256": "6e45b182d9b890ed739f618ce3b9043f14adc8e856864354c1c609966acb78f4",
+    "config_sha256": "13ff6e63ba3aab104095c6753aab25a5827dc5213dc42cc2afbd884289b9995a"
+  },
+  "srbf_sign_spelling": {
+    "status": "passed",
+    "srbf_version": "0.22.0",
+    "simplipy_version": "0.15.1",
+    "engine_config_sha256": "7a224eb2223bb74d85f501bde35e9aaf9ec5f2ab08b97b12274b2b875cc09fbe",
+    "cases": [
+      {
+        "source": "sign(x1)",
+        "spelling": "(ceil(min(max((x1),(-0.0)),1.0))+floor(max(min((x1),0.0),(-1.0))))",
+        "points": 4208,
+        "equal_including_signed_zero": true
+      },
+      {
+        "source": "sign(sign(x1))",
+        "spelling": "(ceil(min(max(((ceil(min(max((x1),(-0.0)),1.0))+floor(max(min((x1),0.0),(-1.0))))),(-0.0)),1.0))+floor(max(min(((ceil(min(max((x1),(-0.0)),1.0))+floor(max(min((x1),0.0),(-1.0))))),0.0),(-1.0))))",
+        "points": 4208,
+        "equal_including_signed_zero": true
+      },
+      {
+        "source": "sign(x1-1.0)",
+        "spelling": "(ceil(min(max((x1-1.0),(-0.0)),1.0))+floor(max(min((x1-1.0),0.0),(-1.0))))",
+        "points": 4208,
+        "equal_including_signed_zero": true
+      },
+      {
+        "source": "1.0/sign(x1)",
+        "spelling": "1.0/(ceil(min(max((x1),(-0.0)),1.0))+floor(max(min((x1),0.0),(-1.0))))",
+        "points": 4208,
+        "equal_including_signed_zero": true
+      },
+      {
+        "source": "sign(x1)*(Abs(x1)**0.5)",
+        "spelling": "(ceil(min(max((x1),(-0.0)),1.0))+floor(max(min((x1),0.0),(-1.0))))*(Abs(x1)**0.5)",
+        "points": 4208,
+        "equal_including_signed_zero": true
+      }
+    ],
+    "cost": "The unchanged judge prices the longer written expression; its argument is evaluated twice. No equivalence of description length or runtime is asserted.",
+    "scope": "The sign spelling is checked against Math.signum semantics. This is not a general equivalence proof between every native model protection rule and its exported expression."
+  },
+  "framework_runtime": {
+    "python": "3.12.16 (main, Oct 26 2026, 14:08:45) [Clang 23.1.3 ]",
+    "packages": {
+      "srbf": "0.22.0",
+      "simplipy": "0.15.1",
+      "symbolic-data": "0.19.0",
+      "torch": "2.15.0+cpu",
+      "numpy": "2.3.5",
+      "scipy": "1.17.0",
+      "sympy": "1.14.0",
+      "pandas": "2.2.3",
+      "scikit-learn": "1.8.0",
+      "mpmath": "1.3.0",
+      "PyYAML": "6.0.3",
+      "tqdm": "4.70.1",
+      "zss": "1.2.0",
+      "editdistance": "0.8.1",
+      "huggingface-hub": "2.7.0",
+      "hf-xet": "1.8.2",
+      "httpx2": "2.18.1",
+      "httpcore2": "2.18.1",
+      "filelock": "4.2.4",
+      "networkx": "3.7",
+      "fsspec": "2026.9.0",
+      "jinja2": "3.1.6",
+      "socksio": "1.0.0"
+    },
+    "isolation": "Separate framework and worker virtual environments; existing base scientific Python packages reused through --system-site-packages. System packages were not modified.",
+    "torch_source": "https://download.pytorch.org/whl/cpu",
+    "model_weights_installed": false,
+    "neural_baselines_installed": false
+  },
+  "framework_engine_files_sha256": {
+    "config.yaml": "7a224eb2223bb74d85f501bde35e9aaf9ec5f2ab08b97b12274b2b875cc09fbe",
+    "rules.json": "98007af20574a46cd88cec08fb760c7c20faa8713898bde1410bd9f7015cd08e",
+    "rules_permissive.json": "0a153d0e8130e569b135fb18e5e5e285919c374c5d7d962c68b73215b60b9bdf",
+    "rules.json.provenance.json": "282add600ea6f0de1a1fd4cda19e1a54eb3c14e5ac2ce5e9ff555508038ce8a1",
+    "rules_permissive.json.provenance.json": "9e7925a98a07a7da88940a0615871511f4b5885330d820d295c06adfd247d3e7"
+  },
+  "installed_srbf_matches_pinned_source_sha256": {
+    "check.py": "249ea0a6aaa713906346b50d2ca0d2e119e3b498081a137f9954dbea7a79b4f3",
+    "candidates.py": "3ac7a1371614d9b3eb14b0ef15779cb638639e05ee73074a67f92ca7e9ad2403",
+    "config.py": "24f33ef8f5d1ae32cad974f5206f080d7e88e2cf345b536be275cd3742f735b7",
+    "subprocess_adapter.py": "dd02db8087f0af401b898b8a9e7567f3714b892ca316922db6579fdf6aab34ab",
+    "spelling.py": "49729190d9f4de03321f286895b2930565d02b0da0617c399d4fa290b1a4984b",
+    "pricing.py": "56a034a7195f5075b541b67ed708396270cc2183b47dfe2379e77e79c54c1258",
+    "worker/runner.py": "958d486e32d296886d247d0e45ca5e3722055384c16c1eb3163d23fc1a2bbf03"
+  },
+  "receipts_sha256": {
+    "research/srbf/receipts/2026-12-11-framework-check-before-sign.log": "ce762ba2bc1ee8d52ec64e24d2db710e9b52511fd7ef153060d957e392351dd6",
+    "research/srbf/receipts/2026-12-11-framework-check.log": "42e0cda28f3420d665495aec1cb67fbac75c95db4f5b472a36be212fefda4c14",
+    "research/srbf/receipts/2026-12-11-sign-judge.json": "9a83f436f7ac8cb52c581643637132ad3ef192dbe96ce4bc4e788aa02388fe96",
+    "research/srbf/receipts/2026-12-11-worker-protocol.json": "b3ad6a7f378f3c766f6942367bd824fd816636b356bca2e05c7f0c6094620d72"
+  },
+  "receipt_source_bindings": {
+    "research/srbf/receipts/2026-12-11-framework-check-before-sign.log": {
+      "research/srbf/worker.py": "f80ca8d8ebe9ec433e9670fbac174c278df610fccefb98ecf41325d4eb9b5736",
+      "research/srbf/config.yaml": "13ff6e63ba3aab104095c6753aab25a5827dc5213dc42cc2afbd884289b9995a"
+    },
+    "research/srbf/receipts/2026-12-11-framework-check.log": {
+      "research/srbf/worker.py": "6e45b182d9b890ed739f618ce3b9043f14adc8e856864354c1c609966acb78f4",
+      "research/srbf/config.yaml": "13ff6e63ba3aab104095c6753aab25a5827dc5213dc42cc2afbd884289b9995a"
+    },
+    "research/srbf/receipts/2026-12-11-sign-judge.json": {
+      "research/srbf/worker.py": "6e45b182d9b890ed739f618ce3b9043f14adc8e856864354c1c609966acb78f4",
+      "research/srbf/verify_judge.py": "e7f0f1ce7532810dd780d42a8ff719c1d38624dd539cba7fdae64d44bdc019b7"
+    },
+    "research/srbf/receipts/2026-12-11-worker-protocol.json": {
+      "research/srbf/worker.py": "6e45b182d9b890ed739f618ce3b9043f14adc8e856864354c1c609966acb78f4",
+      "research/srbf/verify_protocol.py": "a557be0d7db0bf5d3de175202ed6597a9cc3dd2a17ec31393d3034538917912e"
+    }
+  }
+}

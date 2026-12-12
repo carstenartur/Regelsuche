@@ -1,5 +1,38 @@
 # Regelsuche in CAVA SRBench
 
+## Aktuelle Integrationsprüfung vom 11. Dezember 2026
+
+Die [Upstream-Quellenbindung](upstream.json) bestätigt den weiterhin
+verwendeten `dev`-Commit `1a15b21e78b2b2ae45e5c45679f53d00452e4b16` und
+den aktuellen `master`-Commit `2aabbb60dad41d6e5d52779ce134191a874b756c`.
+Beide enthalten denselben Layoutprüfer und dieselben Beitragsvorgaben.
+Der originale Layoutprüfer besteht für beide Adapterverzeichnisse.
+Die [ergänzende Qualifikation](../srbf/qualification.json) prüft zudem eine
+frische Offline-Maven-Installation und echte Java-Vorhersagen. Sie behauptet
+keinen durchgeführten Upstream-Dockerlauf und keine neue Benchmarkwertung.
+
+```bash
+python research/srbench/verify_layout.py --script /pfad/zu/srbench/scripts/check_method_layout.py
+python research/srbench/installation.py check --prefix "$CONDA_PREFIX"
+```
+
+Der Layoutprüfer wird vor seiner Ausführung gegen die aufgezeichnete
+SHA-256 geprüft. Der Installer unterstützt `REGELSUCHE_MAVEN`,
+`REGELSUCHE_MAVEN_REPO` und `REGELSUCHE_OFFLINE=1` zum Wiederverwenden
+lokaler Werkzeuge und Caches. Java 25 wird vor dem Build geprüft;
+Testkompilierung und strenge Compilerprüfungen bleiben aktiv. Eine aktive
+Python-venv kann alternativ zu Conda das Installationsziel liefern.
+Die beiden Python-Brücken und sämtliche installierten JARs werden mit
+Prüfsummen aufgezeichnet und durch einen echten Fit nachgeprüft.
+Der [srbf-Worker](../srbf/README.md) verwendet dieselben Komponenten.
+
+Die [Upstream-Beitragsregeln](https://github.com/cavalab/srbench/blob/1a15b21e78b2b2ae45e5c45679f53d00452e4b16/CONTRIBUTING.md)
+sehen Beiträge gegen `dev` sowie Installation und ausführbare Methode in
+getrennten Verzeichnissen vor. Ein Layout-/Installationsnachweis ersetzt
+weder deren vollständigen Containerlauf noch eine Annahme durch Maintainer.
+
+## Vorhandene Vergleichsversuche
+
 Der Adapter übergibt eine anonyme Trainingsmatrix an das Java-25-SDK.
 Die Python-Seite prüft, ob die CLI das angeforderte Profil und die Auswahl
 bestätigt hat. Sie wertet die zurückgegebene Formel in Originaleinheiten aus.
