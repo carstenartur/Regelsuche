@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Comparator;
 import java.util.List;
+import java.util.function.ToDoubleFunction;
 
 /** Profiles finite-range exponential and power trends while fitting a signed amplitude and a baseline. */
 final class GrowthProfileSearch {
@@ -64,13 +65,31 @@ final class GrowthProfileSearch {
         String axis = power ? "log(x" + feature + ")" : "x" + feature;
         String exponent = "(" + rate + "*(" + axis + "-(" + range.center + ")))";
         String expression = "(" + baseline + "+(" + amplitude + ")*(exp(" + exponent + ")-1))";
+        ToDoubleFunction<double[]> prediction = row -> {
+            double value = power ? Math.log(row[feature]) : row[feature];
+            if (!Double.isFinite(value)) return Double.NaN;
+            return baseline + amplitude * Math.expm1(rate * (value - range.center));
+        };
+        prediction = new NativePredictor(prediction, () -> {
+            var input = ScientificNativeProgram.input(feature);
+            var value = (power ? input.log() : input).requireFinite();
+            var argument = ScientificNativeProgram.literal(rate).multiply(value.subtract(ScientificNativeProgram.literal(range.center)));
+            return ScientificNativeProgram.literal(baseline).add(ScientificNativeProgram.literal(amplitude).multiply(argument.expm1()));
+        });
         models.add(new EquationModel(power ? "profiled_power" : "profiled_exponential", expression,
-                power ? 10 : 9, 3, row -> {
-                    double value = power ? Math.log(row[feature]) : row[feature];
-                    if (!Double.isFinite(value)) return Double.NaN;
-                    return baseline + amplitude * Math.expm1(rate * (value - range.center));
-                }, power ? new SignalComponent.Power(feature, minX, maxX, rate)
+                power ? 10 : 9, 3, prediction, power ? new SignalComponent.Power(feature, minX, maxX, rate)
                         : new SignalComponent.Exponential(feature, minX, maxX, rate)));
+    }
+
+    static final class NativePredictor extends NativeSourcePredictor {
+        private final ToDoubleFunction<double[]> prediction;
+
+        private NativePredictor(ToDoubleFunction<double[]> prediction, java.util.function.Supplier<ScientificNativeProgram> factory) {
+            super(factory);
+            this.prediction = prediction;
+        }
+
+        @Override public double applyAsDouble(double[] row) { return prediction.applyAsDouble(row); }
     }
 
     private static boolean enoughDistinct(double[] values, Integer[] order) {

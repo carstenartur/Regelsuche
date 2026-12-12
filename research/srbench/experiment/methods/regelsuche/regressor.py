@@ -349,7 +349,7 @@ def _native_export(fields, enabled, columns, classpath):
     limitations = tuple(fields["NATIVE_LIMITATIONS"].split(",")) if fields["NATIVE_LIMITATIONS"] else ()
     ordered = fields.get("ORDERED_FORMULA")
     allowed = {"NONFINITE_LITERAL", "FINITE_GUARD", "DENOMINATOR_GUARD", "SIGNED_LOG_PRODUCT",
-               "CBRT", "LOG1P", "NEGATE"}
+               "CBRT", "LOG1P", "NEGATE", "EXPM1"}
     if (bool(ordered) == bool(limitations) or tuple(sorted(set(limitations))) != limitations
             or not set(limitations) <= allowed):
         raise ValueError("Inconsistent native expression projection")

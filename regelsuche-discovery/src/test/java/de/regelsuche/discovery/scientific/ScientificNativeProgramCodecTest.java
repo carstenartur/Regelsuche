@@ -9,6 +9,18 @@ import java.util.List;
 import org.junit.jupiter.api.Test;
 
 class ScientificNativeProgramCodecTest {
+    @Test void expm1AndRemappedInputsSurviveTheCanonicalEnvelope() {
+        var program = ScientificNativeProgram.input(0).requireFinite().expm1().remapColumns(1);
+        byte[] bytes = ScientificNativeProgramCodec.encode(program, 2);
+        var decoded = ScientificNativeProgramCodec.decode(bytes);
+        assertArrayEquals(bytes, ScientificNativeProgramCodec.encode(decoded.program(), decoded.columns()));
+        for (double value : new double[] {0, -0.0, Double.MIN_VALUE, -Double.MIN_VALUE, 1e-20, -1e-20,
+                710, -745, Double.POSITIVE_INFINITY, Double.NEGATIVE_INFINITY, Double.NaN}) {
+            double expected = Double.isFinite(value) ? Math.expm1(value) : Double.NaN;
+            assertEquals(Double.doubleToLongBits(expected), Double.doubleToLongBits(decoded.program().applyAsDouble(new double[] {9, value})));
+        }
+    }
+
     @Test void roundTripRetainsActualGuardedLogProductAndTraceWithoutDisplayParsing() {
         var x = ScientificNativeProgram.input(0);
         var factor = x.requireFinite().exp();

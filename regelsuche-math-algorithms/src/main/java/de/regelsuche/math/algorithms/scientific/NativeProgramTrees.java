@@ -14,6 +14,23 @@ final class NativeProgramTrees {
 
     private NativeProgramTrees() {}
 
+    static NativeScalarNode remap(NativeScalarNode node, int[] columns) {
+        return switch (node) {
+            case NativeScalarNode.Input input -> {
+                if (input.column() >= columns.length) throw invalid();
+                yield new NativeScalarNode.Input(columns[input.column()]);
+            }
+            case NativeScalarNode.Literal literal -> literal;
+            case NativeScalarNode.Scalar scalar -> new NativeScalarNode.Scalar(scalar.operation(),
+                    remap(scalar.left(), columns), scalar.right() == null ? null : remap(scalar.right(), columns));
+            case NativeScalarNode.Finite finite -> new NativeScalarNode.Finite(remap(finite.operand(), columns));
+            case NativeScalarNode.Denominator denominator -> new NativeScalarNode.Denominator(
+                    remap(denominator.sum(), columns), remap(denominator.magnitude(), columns), denominator.requireFinite());
+            case NativeScalarNode.LogProduct product -> new NativeScalarNode.LogProduct(product.coefficient(),
+                    product.factors().stream().map(f -> new NativeScalarNode.Factor(remap(f.base(), columns), f.exponent(), f.parity())).toList());
+        };
+    }
+
     static Expr tree(NativeScalarNode node) {
         return switch (node) {
             case NativeScalarNode.Input input -> new VariableExpr("x" + input.column());

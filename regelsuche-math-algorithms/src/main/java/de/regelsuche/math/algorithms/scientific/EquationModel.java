@@ -72,10 +72,19 @@ public record EquationModel(String family, String expression, int complexity, in
         return raw instanceof ScientificFormula formula ? Optional.of(formula) : formula();
     }
 
-    /** Exact native runtime structure, including guards. This accessor does not add algebraic search seeds. */
+    /**
+     * Executable native description, including guards. Typed direct loops can supply an
+     * output-equivalent ordered pure expansion; its trace counts replay operations only.
+     * This accessor does not add algebraic search seeds.
+     */
     public Optional<ScientificNativeProgram> nativeProgram() {
         var prediction = evaluator instanceof FittedTones fit ? fit.prediction() : evaluator;
         return ScientificNativeProgram.of(prediction);
+    }
+
+    /** Removes only this class's prediction-preserving fitted-tone metadata wrapper. */
+    static ToDoubleFunction<double[]> underlyingPredictor(ToDoubleFunction<double[]> evaluator) {
+        return evaluator instanceof FittedTones fit ? fit.prediction() : evaluator;
     }
 
     /** Constructs a hypothesis whose continuous parameter count is unknown. */

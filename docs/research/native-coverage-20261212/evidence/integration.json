@@ -1,0 +1,158 @@
+{
+  "cava_inventory_fix": {
+    "commit": "91273a3787ff53806f6974be718df53de2951fbb",
+    "errors": 0,
+    "failures": 0,
+    "scope": "existing full adapter-copy/hash/execution contract, two missing file-list entries corrected",
+    "skipped": 0,
+    "tests": 12
+  },
+  "changed_source_sha256": {
+    "docs/research/search-deadline-20261212/SyntheticSearchProbe.java": "ad314cddfe43b33254f73bed6da7c512caa614024c2b0581253450f736296171",
+    "maven-build-contract/src/test/java/de/regelsuche/build/MavenCavaContainerQualification.java": "0dbed7aa0ab65a6e97c26968faa77b700a35b61d45c0c08b2a0afa4f6d534891",
+    "maven-build-contract/src/test/java/de/regelsuche/build/MavenGitFreeFullLifecycleContractTest.java": "adf8ca921d33629fd067ea7de643f6f631531d9cc7010803a49a223f9911fd14",
+    "maven-build-contract/src/test/java/de/regelsuche/build/MavenParallelVerificationWorkflowContractTest.java": "52993ab7ae0f638b2b7d30e1bc1fde3b4ea93f5d2d204eb037b23050f10b1cfc",
+    "maven-build-contract/src/test/java/de/regelsuche/build/MavenPomTestSupport.java": "c4acb9ed25fbeb50372abf62d78d0452a59b416bc646770c4b666de9c10ddfd4",
+    "maven-build-contract/src/test/java/de/regelsuche/build/MavenReleaseCiQualificationTest.java": "52c8c397e93c785ab4cd08ea6631f3a5eba010f62caddcad2400716b6a2b7667",
+    "maven-build-contract/src/test/java/de/regelsuche/build/MavenReleaseWorkflowContractTest.java": "965c47d2cd78a17d6586b56e12190d6add4af42bfaaccde0f25057f9eff00baf",
+    "maven-build-contract/src/test/java/de/regelsuche/build/ReleaseCiGitHub.java": "093995db297a8d078b3c1710112d9b622af1d4ff152b65333b51d88bad36bfa6",
+    "maven-build-contract/src/test/java/de/regelsuche/build/ReleaseCiQualification.java": "fe4dde34b4b8c4759bd33e4cab7a4b47330645f4d5993baf7324d2cf011ad12f",
+    "regelsuche-discovery-sdk/src/main/java/de/regelsuche/sdk/discovery/PreparedEquation.java": "98ea8401a3b974e64ac9cab14f3f43b12a8f1df08185d9a13a966b808515a461",
+    "regelsuche-discovery-sdk/src/main/java/de/regelsuche/sdk/discovery/RegelsucheDiscovery.java": "1250015e5b02e5185f137160caae10ba3fd6348dd730e299356b5aef9059bb8f",
+    "regelsuche-discovery-sdk/src/main/java/de/regelsuche/sdk/discovery/cli/EquationFitCli.java": "6e8c62c8f2c6b83c1b40dd78fc41d59dd353a3625f4f299b58f68811468ee100",
+    "regelsuche-discovery-sdk/src/test/java/de/regelsuche/sdk/discovery/cli/EquationDeadlineCliTest.java": "b72da025cea191a9c7335a78cfc07431256f4da2dbf4378c12c2442e651a9060",
+    "regelsuche-discovery-sdk/src/test/java/de/regelsuche/sdk/discovery/cli/EquationNativeExportTest.java": "d5eddc8ca7eebf64cfcbe8808e10a39ab083a4bb80ef2ca112ecaafc21244725",
+    "regelsuche-discovery/src/main/java/de/regelsuche/discovery/scientific/ConfiguredEquationSearch.java": "a85f56173f890f31a708c220ff3ce23b60e57dc8f457dab13cb3f201c18dff42",
+    "regelsuche-discovery/src/main/java/de/regelsuche/discovery/scientific/ConfiguredEquationValidation.java": "eba62216238630e4aefcf4bacc38ad2f1ec69fe8c90f39182b9d54f617c3e765",
+    "regelsuche-discovery/src/main/java/de/regelsuche/discovery/scientific/ScientificEquationDiscovery.java": "712d134143f317a247509b58a6d370d6d673709f53fcc6e3cbddce40329592b9",
+    "regelsuche-discovery/src/test/java/de/regelsuche/discovery/scientific/ScientificNativeProgramCodecTest.java": "9489b7057f82025ec9f5eadc0b7183713223cdacfc20626493a24e59ba8cf645",
+    "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/EquationCandidatePipeline.java": "6ddaf532196d94c8810c321370fac1952751f5dc9a896e7245c4241789c62290",
+    "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/EquationModel.java": "efb8ca62e2d997c9382c7958777177d8794d6a616621190b858a0d6ecff95eb4",
+    "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/EquationSearchBudget.java": "ed56d9bae13a591cf2efb31e6275b517338e93c697cba480a74b8b3baa0568fb",
+    "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/EquationSearchDeadline.java": "e60ee087abb5b59e236dd2c06b63b5c04ddd6b481c36d2b4f850006dd9c8862a",
+    "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/EquationSearchDiagnostics.java": "a1a10442d8122e4f27385017d74dbaeba588f540f484bb1ad52f583601cee5f6",
+    "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/FactoredResponseSearch.java": "615b65f51d79e182b796ae09b47b11a000dd292f141f521045cc3f55d1000580",
+    "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/FormulaSearchWork.java": "400f6c7364ba1c9b90a897a2f89e460cc0511bf861ab92bcdde2845b8407f1ee",
+    "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/GrowthProfileSearch.java": "cb1cc4af41a31205157d23dc3cf6693f081a8751e8e54ccca4068a3a0164d20d",
+    "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/NativeProgramTrees.java": "e08cc8ec80d02106866815fff6b38b36d84422567f0170434e8b6e8644d3c371",
+    "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/NativeScalarNode.java": "678d44d3cfe63e1c22ffa6abee78dbfec132bd35c38aa090dd2b8c0d57e2ab5a",
+    "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/NativeSourcePredictor.java": "780bdb1dc720537323267de9a2f21d08d865e811fd2f2161ec5eeb0043f075fa",
+    "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/ResidualEquationSearch.java": "5e5d38c9c466c72171709b8741eea6191662343d67575676153e3725db9a26fa",
+    "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/ResidualSpectrumSearch.java": "2fb589b6ff0fb37a0bacf7ea8e1d43166aca2b6147a2d720a538596cfb61fc52",
+    "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/ScientificEquationSearch.java": "5017a6d5b9b77aa5ff6bacd0386b458d01c847084deeaac283e29b461ade2064",
+    "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/ScientificExpressionExport.java": "c6420adcf3a622c3bb3cc2e5181a9e714a71c7c82361126d80c34ae4ea3560a0",
+    "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/ScientificFormula.java": "35a4cc8d68a5b15539bec86b41cdd619cb05b726f51244850948fba178bea9e9",
+    "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/ScientificFormulaConditioning.java": "56a3d0a8cfa3219c42e6ee21f30232b5b6edd9f121981598c5c2e2305f68461c",
+    "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/ScientificNativeProgram.java": "015e2db97a91418b68700530d97429b4986e6049367ed53c9f393d448a4894b0",
+    "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/SearchControl.java": "320070073d62ca1d0389e1dcc463e3f04c85c174edb2dfeae68e2c0ec1e56e50",
+    "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/SeparableEquationSearch.java": "a3c05e747b5248d2270a66b9ec58d33a2ff59186e282aa2a2f6f773ed99aae73",
+    "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/SparseAdditiveSearch.java": "b506c38bde60da0b4d65d3a0472edd82d40a79759d0a9b65ba566a963f230aa9",
+    "regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/EquationSearchDeadlineTest.java": "fd8d7c41a34cf812312c473eddb83c63ffa09fa9b994bb3fd82dd015bc68b3bc",
+    "regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/NativeCoverageCompletionTest.java": "e60f6c03b508b803b836984e11bd29d9f467bf185995802bb3a18de6fcf13c8e",
+    "regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/NativeCoverageReplay.java": "248e635e98645a2c2ddcb7ffa7554aded962c4a9c5ae4f3932384af435a603cc",
+    "regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/NativeCoverageTiming.java": "b5473515e2d5c7f602e7f9d79657b5e4aa36a89758094de86a579f29f334765d",
+    "regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/ScientificConditioningOverheadProbe.java": "a8b5de4555d4c8b713b6e6edee90f8135c088d66b201b43f37d6075f79b7629c",
+    "regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/ScientificFormulaConditioningTest.java": "06bd9220d7e01b1a1b0ab3fc606db91703966fd1a093e1f3a55825ee6e419864",
+    "regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/ScientificNativeProgramTest.java": "e2c3f54b68d227d0f14f392cdf7cc2ab0df3b5885f57f0092772f9dcce64ed71",
+    "research/srbench/experiment/methods/regelsuche/regressor.py": "2cc1c3e0f326be0130289a317ccdc9368e7790b4a7b1d81321aa7b4ac062817a",
+    "research/srbench/test_native_export.py": "1779b58689a90f36b51371398a9d570eb7230b2ef8d4e964c81e10df9e51a7a9",
+    "research/srbench/test_search_deadline.py": "06faf1c1d35d14471899e6629c6732fea7474a92280809d055db57790492c797",
+    "research/srbf/worker.py": "b6121896a48dd5d3822d11e277c57760c39294caad5229e06e7ecc658656cbbb"
+  },
+  "java": {
+    "errors": 0,
+    "failures": 0,
+    "skipped": 0,
+    "suites": [
+      {
+        "errors": 0,
+        "failures": 0,
+        "name": "de.regelsuche.discovery.scientific.ScientificNativeProgramCodecTest",
+        "report_sha256": "a00d4a8d6bd4964acb04aba92dc26c0640405b66eff4d28393cb27fa75a81b97",
+        "skipped": 0,
+        "tests": 3
+      },
+      {
+        "errors": 0,
+        "failures": 0,
+        "name": "de.regelsuche.math.algorithms.scientific.EquationSearchDeadlineTest",
+        "report_sha256": "61cd8fc448dd13cbb8e9dea3e5d57f84199abfd94d0eaa1ec1560244105dec75",
+        "skipped": 0,
+        "tests": 6
+      },
+      {
+        "errors": 0,
+        "failures": 0,
+        "name": "de.regelsuche.math.algorithms.scientific.ScientificFormulaConditioningTest",
+        "report_sha256": "c17107abe00939c9334025a026ccee44b07c9716b4a2c314c4966d8a8336c2ff",
+        "skipped": 0,
+        "tests": 10
+      },
+      {
+        "errors": 0,
+        "failures": 0,
+        "name": "de.regelsuche.math.algorithms.scientific.NativeCoverageCompletionTest",
+        "report_sha256": "514436e6effd7fde8ddd63722ec67646c4f062d11b08b2861072467ad125eccc",
+        "skipped": 0,
+        "tests": 7
+      },
+      {
+        "errors": 0,
+        "failures": 0,
+        "name": "de.regelsuche.math.algorithms.scientific.ScientificExpressionExportTest",
+        "report_sha256": "4a85e7cf175cfe4e3323d7e7ac334204de20ec815091c3b949c730e93da4ced0",
+        "skipped": 0,
+        "tests": 4
+      },
+      {
+        "errors": 0,
+        "failures": 0,
+        "name": "de.regelsuche.math.algorithms.scientific.ScientificNativeProgramTest",
+        "report_sha256": "846c3be07c4a563ca18dfc1eb1b0f1dd75db2ae9535e84beffde4b4b2b365c3e",
+        "skipped": 0,
+        "tests": 10
+      },
+      {
+        "errors": 0,
+        "failures": 0,
+        "name": "de.regelsuche.sdk.discovery.cli.EquationNativeExportTest",
+        "report_sha256": "d56e9072ea2ce37cf6b8d319913aa5d30c99774cd2a14cb19820e25247409d43",
+        "skipped": 0,
+        "tests": 4
+      },
+      {
+        "errors": 0,
+        "failures": 0,
+        "name": "de.regelsuche.sdk.discovery.cli.EquationDeadlineCliTest",
+        "report_sha256": "847bfb26469778c1d32105996ece7e185b70ca477abde295a319640007f187bb",
+        "skipped": 0,
+        "tests": 3
+      }
+    ],
+    "tests": 47
+  },
+  "java_execution_local_commit": "2991668c58678ec3dad87ffde4d1d8514934ccc8",
+  "java_runtime_sources_unchanged_after_compile": true,
+  "local_logs_sha256": {
+    "combined-native-deadline-conditioning.log": "024c552d6069371a7ac17d3d0d15d11fa90a5535785054d17251c9353fa25334",
+    "combined-native-deadline-python.log": "983a45dcf27c77e5b3957fc6032b51867bab9e685f495a5b51ba5d3d26bb624a"
+  },
+  "public_integration_base": "16bc494638a8ad7d6dd1c74907c6b3b4de7d2831",
+  "python": {
+    "command": "pytest -q research/srbench/test_search_deadline.py research/srbench/test_native_export.py",
+    "environment": "Existing providers virtualenv; exact source aliases as installed adapter; fresh SDK Surefire dependency classpath",
+    "errors": 0,
+    "failures": 0,
+    "setup_note": "System Python lacked pytest before collection; existing tested virtualenv used without installing packages",
+    "skipped": 0,
+    "tests": 18,
+    "warnings": [
+      "One installed anyio pytest-plugin deprecation warning; no test failed"
+    ]
+  },
+  "python_execution_local_commit": "297abd3aa901ca0e5c8556c0494c7f08ff098157",
+  "recorded_utc": "2026-12-12T20:27:35.292126+00:00",
+  "schema": "regelsuche.native-deadline-conditioning-integration/v1",
+  "scope": "Focused combined-source controls only; full product CI, release qualification and new competition evaluation are separate.",
+  "status": "PASSED_SCOPED_INTEGRATION"
+}
