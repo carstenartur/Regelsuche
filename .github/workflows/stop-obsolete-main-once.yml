@@ -1,0 +1,86 @@
+name: Stop two source-bound obsolete main runs
+on:
+  push:
+    branches: [maintenance/stop-obsolete-main-ci-20261212]
+    paths: [.github/workflows/stop-obsolete-main-once.yml]
+permissions:
+  actions: write
+  contents: read
+concurrency:
+  group: stop-obsolete-main-ci-20261212
+  cancel-in-progress: false
+jobs:
+  cancel-obsolete:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 5
+    steps:
+      - name: Preserve current main and cancel only the two recorded obsolete runs
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          readonly maintenance_repo=carstenartur/Regelsuche
+          [[ "$GITHUB_REPOSITORY" == "$maintenance_repo" ]]
+
+          eligible() {
+            local target_run="$1" expected_head="$2" run_json main_head comparison
+            run_json=$(gh api "repos/$maintenance_repo/actions/runs/$target_run") || exit 1
+            jq -e --argjson run "$target_run" --arg sha "$expected_head" '
+              .id == $run and .repository.full_name == "carstenartur/Regelsuche"
+              and .head_repository.full_name == "carstenartur/Regelsuche"
+              and .workflow_id == 282724469 and .path == ".github/workflows/gradle.yml"
+              and .event == "push" and .head_branch == "main"
+              and .head_sha == $sha and .run_attempt == 1
+            ' <<< "$run_json" >/dev/null || exit 1
+            if [[ $(jq -r .status <<< "$run_json") == completed ]]; then
+              echo "Run $target_run is already complete; no action."
+              return 1
+            fi
+            main_head=$(gh api "repos/$maintenance_repo/git/ref/heads/main" --jq .object.sha) || exit 1
+            if [[ "$main_head" == "$expected_head" ]]; then
+              echo "Run $target_run is still current main; preserve it."
+              return 1
+            fi
+            comparison=$(gh api "repos/$maintenance_repo/compare/$expected_head...$main_head") || exit 1
+            jq -e --arg sha "$expected_head" '
+              .status == "ahead" and .behind_by == 0 and .merge_base_commit.sha == $sha
+            ' <<< "$comparison" >/dev/null || exit 1
+            echo "Run $target_run is the bound obsolete main $expected_head; current main is $main_head."
+          }
+
+          wait_completed() {
+            local target_run="$1" attempt run_status
+            for attempt in {1..12}; do
+              run_status=$(gh api "repos/$maintenance_repo/actions/runs/$target_run" --jq .status) || exit 1
+              if [[ "$run_status" == completed ]]; then
+                gh api "repos/$maintenance_repo/actions/runs/$target_run" --jq '{id,status,conclusion,head_sha}' || exit 1
+                return 0
+              fi
+              sleep 5
+            done
+            return 1
+          }
+
+          for target_spec in \
+            '49033044352:b1096f78d2adbc1072d947554585db29500a7fc8' \
+            '49033247033:ca1fe6fef0632aaaca3d1f9a1b9b08e4939d6027'; do
+            target_run=${target_spec%%:*}
+            expected_head=${target_spec#*:}
+            if eligible "$target_run" "$expected_head"; then
+              if ! gh api --method POST --silent "repos/$maintenance_repo/actions/runs/$target_run/cancel"; then
+                [[ $(gh api "repos/$maintenance_repo/actions/runs/$target_run" --jq .status) == completed ]] && continue
+                exit 1
+              fi
+              if ! wait_completed "$target_run"; then
+                # GitHub's documented fallback only after a normal cancellation has not completed.
+                if eligible "$target_run" "$expected_head"; then
+                  if ! gh api --method POST --silent "repos/$maintenance_repo/actions/runs/$target_run/force-cancel"; then
+                    [[ $(gh api "repos/$maintenance_repo/actions/runs/$target_run" --jq .status) == completed ]] && continue
+                    exit 1
+                  fi
+                  wait_completed "$target_run"
+                fi
+              fi
+            fi
+          done
