@@ -144,6 +144,7 @@
           <testInclude>**/InverseOscillatorDiscoveryTest.java</testInclude>
           <testInclude>**/InverseControlPlatformTest.java</testInclude>
           <testInclude>**/DarbouxDomainCliTest.java</testInclude>
+          <testInclude>**/Darboux*Test.java</testInclude>
         </testIncludes>
         <compilerArgs><arg>-Xlint:all</arg><arg>-Werror</arg></compilerArgs><failOnWarning>true</failOnWarning>
       </configuration>

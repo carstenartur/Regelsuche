@@ -1,0 +1,66 @@
+{
+  "base": "1a1c8bef75789239897c9b001b2686fecffe3d11",
+  "jdk": "25.0.5.1",
+  "maven": "3.10.2",
+  "suites": [
+    {
+      "name": "de.regelsuche.math.algorithms.dynamics.DarbouxIntegralsTest",
+      "tests": "9",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0"
+    },
+    {
+      "name": "de.regelsuche.math.algorithms.dynamics.DarbouxPolynomialsTest",
+      "tests": "15",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0"
+    },
+    {
+      "name": "de.regelsuche.math.algorithms.dynamics.DarbouxRationalSingularitiesTest",
+      "tests": "6",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0"
+    },
+    {
+      "name": "de.regelsuche.math.algorithms.dynamics.DarbouxSpectralSearchTest",
+      "tests": "7",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0"
+    },
+    {
+      "name": "de.regelsuche.discovery.darboux.DarbouxAnalysisWorkflowTest",
+      "tests": "7",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0"
+    },
+    {
+      "name": "de.regelsuche.discovery.darboux.DarbouxWorkflowTest",
+      "tests": "7",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0"
+    },
+    {
+      "name": "de.regelsuche.sdk.discovery.DarbouxAnalysisCliTest",
+      "tests": "1",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0"
+    },
+    {
+      "name": "de.regelsuche.sdk.discovery.DarbouxDomainCliTest",
+      "tests": "2",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0"
+    }
+  ],
+  "total_tests": 54,
+  "command": "mvn -P'!product-reactor' -pl regelsuche-discovery-sdk -am -Dtest=DarbouxAnalysisCliTest,DarbouxAnalysisWorkflowTest,DarbouxDomainCliTest,DarbouxWorkflowTest,DarbouxIntegralsTest,DarbouxSpectralSearchTest,DarbouxRationalSingularitiesTest,DarbouxPolynomialsTest -Dsurefire.failIfNoSpecifiedTests=false test",
+  "claim": "constructed mechanism qualification; no broad timing or competition claim"
+}
