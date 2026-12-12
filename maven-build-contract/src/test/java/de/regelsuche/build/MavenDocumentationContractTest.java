@@ -22,6 +22,11 @@ import java.util.Set;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.Stream;
+import org.commonmark.node.AbstractVisitor;
+import org.commonmark.node.Code;
+import org.commonmark.node.SourceSpan;
+import org.commonmark.parser.IncludeSourceSpans;
+import org.commonmark.parser.Parser;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
@@ -31,6 +36,8 @@ class MavenDocumentationContractTest {
         Pattern.compile("^[ \\t]+\\$\\$");
     private static final Pattern MARKDOWN_TARGET =
         Pattern.compile("]\\(([^)\\n]+)\\)");
+    private static final Parser INLINE_CODE_PARSER = Parser.builder()
+        .includeSourceSpans(IncludeSourceSpans.BLOCKS_AND_INLINES).build();
     private static final Pattern HTML_TARGET = Pattern.compile(
         "(?:href|src)\\s*=\\s*[\"']([^\"']+)[\"']",
         Pattern.CASE_INSENSITIVE
@@ -103,6 +110,61 @@ class MavenDocumentationContractTest {
     }
 
     @Test
+    void inlineCodeIsNotALinkIncludingMixedDelimitersAndLineBreaks(
+        @TempDir Path tempDir
+    ) throws IOException {
+        Path root = tempDir.toRealPath();
+        Files.createDirectory(root.resolve("docs"));
+        Files.writeString(root.resolve("README.md"), "# Root\n");
+        Map<String, String> examples = Map.of(
+            "formula.md", "Formula: `beta[j]*phi[j](u[t])`.\n",
+            "double.md", "Code: ``literal ` [apparent](missing.md)``.\n",
+            "longer.md", "Code: ``literal ``` [apparent](missing.md)``.\n",
+            "multiline.md", "Code: `first\n[apparent](missing.md)\nlast`.\n",
+            "label.md", "[`label`](../README.md)\n",
+            "escaped-backslash.md", "\\\\`[apparent](missing.md)`\n",
+            "closing-backslash.md", "`part\\` [real](../README.md)\n"
+        );
+        for (Map.Entry<String, String> example : examples.entrySet()) {
+            Files.writeString(root.resolve("docs").resolve(example.getKey()),
+                example.getValue());
+        }
+
+        List<Finding> findings = verifyRepository(root);
+
+        assertTrue(findings.isEmpty(), () -> render(findings));
+    }
+
+    @Test
+    void inlineCodeDoesNotHideRealLinksOrCrossBlockBoundaries(
+        @TempDir Path tempDir
+    ) throws IOException {
+        Path root = tempDir.toRealPath();
+        Files.createDirectory(root.resolve("docs"));
+        Files.writeString(root.resolve("README.md"), "# Root\n");
+        Map<String, String> examples = Map.of(
+            "following.md", "`code\non two lines`\n[real](missing.md)\n",
+            "unclosed.md", "`unclosed [real](missing.md)\n",
+            "mismatched.md", "``unclosed [real](missing.md)`\n",
+            "escaped.md", "\\`literal [real](missing.md)`\n",
+            "paragraph.md", "`unclosed\n\n[real](missing.md)`\n",
+            "heading.md", "# `unclosed\n[real](missing.md)`\n",
+            "html.md", "<a title=\"`\" href=\"missing.md\">link</a>`\n",
+            "escape.md", "`code` [real](../../outside.md)\n",
+            "label.md", "[`code label`](missing.md)\n"
+        );
+        for (Map.Entry<String, String> example : examples.entrySet()) {
+            Path file = root.resolve("docs").resolve(example.getKey());
+            Files.writeString(file, example.getValue());
+            List<Finding> findings = verifyMarkdown(file, root);
+            assertEquals(1, findings.size(), example.getKey() + ": " + render(findings));
+            assertEquals(Map.of("following.md", 3, "paragraph.md", 3,
+                "heading.md", 2).getOrDefault(example.getKey(), 1),
+                findings.getFirst().line(), example.getKey());
+        }
+    }
+
+    @Test
     void repositoryRootRequiresNonBlankMavenProperty() {
         assertThrows(AssertionError.class, () -> repositoryRoot(null));
         assertThrows(AssertionError.class, () -> repositoryRoot(" \t "));
@@ -149,8 +211,11 @@ class MavenDocumentationContractTest {
             findings.add(new Finding(file, line, "indented display math `$$`"));
         }
 
-        String visible = maskFencedCode(text);
+        String fenced = maskFencedCode(text);
+        String markdown = maskFencedCode(maskInlineCode(text));
         for (Pattern pattern : List.of(MARKDOWN_TARGET, HTML_TARGET)) {
+            // HTML attributes retain their existing contract, including backticks.
+            String visible = pattern == MARKDOWN_TARGET ? markdown : fenced;
             Matcher matcher = pattern.matcher(visible);
             while (matcher.find()) {
                 String relative = localTarget(matcher.group(1));
@@ -224,6 +289,24 @@ class MavenDocumentationContractTest {
             offset = end;
         }
         return visible.toString();
+    }
+
+    private static String maskInlineCode(String text) {
+        char[] visible = text.toCharArray();
+        INLINE_CODE_PARSER.parse(text).accept(new AbstractVisitor() {
+            @Override
+            public void visit(Code code) {
+                for (SourceSpan span : code.getSourceSpans()) {
+                    int end = span.getInputIndex() + span.getLength();
+                    for (int index = span.getInputIndex(); index < end; index++) {
+                        if (visible[index] != '\n' && visible[index] != '\r') {
+                            visible[index] = ' ';
+                        }
+                    }
+                }
+            }
+        });
+        return new String(visible);
     }
 
     private static String localTarget(String raw) {

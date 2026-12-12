@@ -53,3 +53,27 @@ und ihre Grenzen wieder.
 Die vollständigen gehosteten Produkt-, Container-, Proof- und CI-Sammelprüfungen
 bleiben ein eigener Merge-Gate. Übersprungene Jobs auf den zur Review getrennten
 PR-Zweigen gelten nicht als Ersatz für die Qualifikation dieses Gesamtstands.
+
+## Korrektur des Dokumentations-Vorabchecks
+
+Der erste gehostete Lauf des Gesamtstands stoppte vor den Produktprüfungen:
+Der lokale Linkprüfer deutete einen Formelausschnitt innerhalb von Inline-Code
+als Dateiziel. Die beiden betroffenen Dynamikdokumente waren gültig und bleiben
+bytegleich, einschließlich des vorab eingefrorenen Protokolls.
+
+Der korrigierte Prüfer verwendet CommonMark ausschließlich als Testabhängigkeit,
+um Code-Spans samt ihren Quellpositionen zu erkennen. Die vorhandenen Prüfungen
+für echte Markdownziele, HTMLattribute und Repositorygrenzen bleiben erhalten.
+Sechs Dokumentationstests, darunter 16 neue Fallkontrollen, bestehen; das
+unabhängige Review kontrollierte zusätzlich Unicode, CRLF und Blockgrenzen.
+Die Quelle ist über [Hashes und Befehle](documentation-preflight/summary.json)
+gebunden. Der rote Ausgangslauf und beide vollständigen Vorabprüfungen liegen
+als unveränderte komprimierte Rohlogs im selben Verzeichnis.
+
+Der erste lokale vollständige Vorabcheck bestand die Dokumentationsprüfung,
+scheiterte jedoch beim verschachtelten Maven-Aufruf am fehlenden Proxyzugriff.
+Mit Weitergabe derselben vorhandenen Maven-Einstellungen und desselben Caches
+besteht der unveränderte Prüflauf: 249 Tests erfasst, null Fehler, eine
+konfigurationsbedingt ausgelassene Prüfung des erst später erzeugten
+Workbench-Bildberichts. Diese spätere gehostete Pflichtprüfung wird dadurch
+nicht ersetzt. Der gesamte Produkt-Merge-Gate bleibt erforderlich.
