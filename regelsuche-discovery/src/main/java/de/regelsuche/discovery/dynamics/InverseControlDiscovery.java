@@ -7,6 +7,7 @@ import de.regelsuche.math.algorithms.scientific.BoxBounds;
 import de.regelsuche.math.algorithms.scientific.InverseOscillatorDesign;
 import de.regelsuche.math.algorithms.scientific.MultipleShooting;
 import de.regelsuche.math.algorithms.scientific.ScientificFormula;
+import de.regelsuche.math.algorithms.scientific.ScientificDerivatives;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
@@ -23,12 +24,13 @@ import java.util.function.BooleanSupplier;
  * bounds are this implementation's model; acoustic feedback, propagation and delays are omitted.
  */
 public final class InverseControlDiscovery {
-    public static final String MODEL = "forced-linear-oscillator/piecewise-linear-controls/v1";
+    public static final String MODEL = "forced-linear-oscillator/piecewise-linear-controls/v2";
     public static final String SOURCE = "https://arxiv.org/abs/2612.12898v1";
     public static final List<String> ASSUMPTIONS = List.of(
             "one prescribed scalar forcing formula is shared by construction and rollout",
             "trajectory derivatives and initial state are supplied by the caller",
             "controls interpolate linearly inside a constant finite box",
+            "optional rate constraints couple all controls on the construction grid",
             "acceptance is displacement RMS on the declared independent finite grid",
             "no continuous-time error bound, global stability or acoustic feedback model");
     private InverseControlDiscovery() {}
@@ -57,7 +59,16 @@ public final class InverseControlDiscovery {
                           BoxBounds bounds, InverseOscillatorDesign.Control reference,
                           InverseOscillatorDesign.Control scales, InverseOscillatorDesign.Options designLimits,
                           double[] validationTimes, MultipleShooting.EvaluationOptions forwardLimits,
-                          IterationLimits operationLimits, double maximumRms) {
+                          IterationLimits operationLimits, double maximumRms,
+                          Optional<InverseOscillatorDesign.RateConstraints> rateConstraints) {
+        public Request(String sourceId, Trajectory trajectory, double[] designTimes, double[] initialState,
+                       BoxBounds bounds, InverseOscillatorDesign.Control reference,
+                       InverseOscillatorDesign.Control scales, InverseOscillatorDesign.Options designLimits,
+                       double[] validationTimes, MultipleShooting.EvaluationOptions forwardLimits,
+                       IterationLimits operationLimits, double maximumRms) {
+            this(sourceId, trajectory, designTimes, initialState, bounds, reference, scales, designLimits,
+                    validationTimes, forwardLimits, operationLimits, maximumRms, Optional.empty());
+        }
         public Request {
             if (sourceId == null || sourceId.isBlank() || sourceId.length() > 4096)
                 throw new IllegalArgumentException("bounded source identity required");
@@ -68,6 +79,7 @@ public final class InverseControlDiscovery {
             Objects.requireNonNull(designLimits);
             Objects.requireNonNull(forwardLimits);
             Objects.requireNonNull(operationLimits);
+            Objects.requireNonNull(rateConstraints);
             designTimes = times(designTimes, 16384);
             validationTimes = times(validationTimes, 1024);
             initialState = initialState.clone();
@@ -89,6 +101,40 @@ public final class InverseControlDiscovery {
         @Override public double[] designTimes() { return designTimes.clone(); }
         @Override public double[] validationTimes() { return validationTimes.clone(); }
         @Override public double[] initialState() { return initialState.clone(); }
+        public Request withRateConstraints(InverseOscillatorDesign.RateConstraints rates) {
+            return new Request(sourceId, trajectory, designTimes, initialState, bounds, reference, scales,
+                    designLimits, validationTimes, forwardLimits, operationLimits, maximumRms, Optional.of(rates));
+        }
+        /** Use derivatives of one checked analytic source, keeping the declared physical initial state. */
+        public Request withPreparedTrajectory(ScientificDerivatives.Jet jet, ScientificFormula forcing) {
+            Objects.requireNonNull(jet);
+            if (designTimes[0] < jet.lowerTime() || designTimes[designTimes.length - 1] > jet.upperTime())
+                throw new IllegalArgumentException("request interval exceeds the prepared derivative interval");
+            var prepared = new Trajectory(jet.displacement(), jet.velocity(), jet.acceleration(), forcing);
+            return new Request(sourceId, prepared, designTimes, initialState, bounds, reference, scales,
+                    designLimits, validationTimes, forwardLimits, operationLimits, maximumRms, rateConstraints);
+        }
+        /**
+         * A separate, denser validation request using the same target, controls contract and total
+         * operation budget. Subdivision also reduces the RK4 maximum step. Finite refinement can
+         * reveal missed deviations; it is not a continuous error certificate or a stability proof.
+         * The existing single-segment evaluator caps the refined grid at 1024 points.
+         */
+        public Request withValidationRefinement(int subdivisions) {
+            if (subdivisions < 2 || subdivisions > 8
+                    || (long) (validationTimes.length - 1) * subdivisions + 1 > 1024)
+                throw new IllegalArgumentException("bounded validation refinement required");
+            double[] refined = new double[(validationTimes.length - 1) * subdivisions + 1];
+            for (int i = 0; i < validationTimes.length - 1; i++) for (int j = 0; j < subdivisions; j++)
+                refined[i * subdivisions + j] = j == 0 ? validationTimes[i]
+                        : (1 - j / (double) subdivisions) * validationTimes[i] + j / (double) subdivisions * validationTimes[i + 1];
+            refined[refined.length - 1] = validationTimes[validationTimes.length - 1];
+            var smallerSteps = new MultipleShooting.EvaluationOptions(forwardLimits.maximumVariables(),
+                    forwardLimits.maximumResiduals(), forwardLimits.maximumIntegrationSteps(),
+                    forwardLimits.maximumStep() / subdivisions, forwardLimits.continuityWeight(), forwardLimits.continuityTolerance());
+            return new Request(sourceId, trajectory, designTimes, initialState, bounds, reference, scales,
+                    designLimits, refined, smallerSteps, operationLimits, maximumRms, rateConstraints);
+        }
     }
 
     public enum Decision { ACCEPTED, ACCURACY_REJECTED, INITIAL_STATE_MISMATCH, INFEASIBLE,
@@ -188,7 +234,9 @@ public final class InverseControlDiscovery {
                 stage = Stage.DESIGN;
                 var problem = new InverseOscillatorDesign.Problem(samples, MultipleShooting.Bounds.fromBoxBounds(request.bounds),
                         request.reference, request.scales);
-                design = InverseOscillatorDesign.design(problem, request.designLimits, ledger);
+                design = request.rateConstraints.isPresent()
+                        ? InverseOscillatorDesign.designWithRates(problem, request.designLimits, request.rateConstraints.orElseThrow(), ledger)
+                        : InverseOscillatorDesign.design(problem, request.designLimits, ledger);
                 projectionWork = ledger.used();
                 if (design.status() != BoundedAffineProjection.Status.FEASIBLE) return result(switch (design.status()) {
                     case INFEASIBLE -> Decision.INFEASIBLE;

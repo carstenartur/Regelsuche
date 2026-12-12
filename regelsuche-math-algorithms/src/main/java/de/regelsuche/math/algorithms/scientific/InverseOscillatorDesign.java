@@ -69,6 +69,16 @@ public final class InverseOscillatorDesign {
         public static Options defaults() { return new Options(4096, 262144, BoundedAffineProjection.Options.defaults()); }
     }
 
+    /** Optional physical slew limits couple both controls across the entire requested interval. */
+    public record RateConstraints(Control maximumRates, BoundedAffineScheduleProjection.Options projection) {
+        public RateConstraints {
+            Objects.requireNonNull(maximumRates);
+            Objects.requireNonNull(projection);
+            if (maximumRates.damping < 0 || maximumRates.stiffness < 0)
+                throw new IllegalArgumentException("nonnegative physical control rates required");
+        }
+    }
+
     /** Linear interpolation retains the sampled box bounds; it does not certify continuous trajectory accuracy. */
     public record Schedule(double[] times, List<Control> controls) {
         public Schedule {
@@ -139,6 +149,45 @@ public final class InverseOscillatorDesign {
 
     public static Result design(Problem problem, Options options) {
         return design(problem, options, null);
+    }
+
+    /** Joint construction; the independent forward validation remains the caller's responsibility. */
+    public static Result designWithRates(Problem problem, Options options, RateConstraints rates) {
+        return designWithRates(problem, options, rates, null);
+    }
+
+    public static Result designWithRates(Problem problem, Options options, RateConstraints rates, CertificateWork work) {
+        Objects.requireNonNull(problem); Objects.requireNonNull(options); Objects.requireNonNull(rates);
+        if (Thread.currentThread().isInterrupted()) throw new CancellationException("inverse design interrupted");
+        if (work != null) work.charge(0);
+        int count = problem.samples.size();
+        if (count > options.maximumSamples || count > 4096)
+            return new Result(Optional.empty(), BoundedAffineProjection.Status.RESOURCE_LIMIT, 0, -1, 0, 0);
+        if (work != null) work.cells(40L * count + 32);
+        double[] times = new double[count], targets = new double[count];
+        double[][] coefficients = new double[count][2];
+        for (int i = 0; i < count; i++) {
+            if (work != null) work.charge(0);
+            Sample sample = problem.samples.get(i);
+            times[i] = sample.time; targets[i] = sample.forcing - sample.acceleration;
+            coefficients[i][0] = sample.velocity; coefficients[i][1] = sample.displacement;
+        }
+        var request = new BoundedAffineScheduleProjection.Request(times, coefficients, targets,
+                new double[]{problem.reference.damping, problem.reference.stiffness},
+                new double[]{problem.scales.damping, problem.scales.stiffness}, problem.bounds.toBoxBounds(),
+                new double[]{rates.maximumRates.damping, rates.maximumRates.stiffness});
+        var p = rates.projection;
+        var bounded = new BoundedAffineScheduleProjection.Options(p.maximumSweeps(),
+                Math.min(options.maximumProjectionEvaluations, p.maximumEvaluations()),
+                p.absoluteTolerance(), p.relativeTolerance(), p.dualityTolerance());
+        var result = BoundedAffineScheduleProjection.project(request, bounded, work);
+        if (result.schedule().isEmpty()) return new Result(Optional.empty(), result.status(), 0, -1, result.evaluations(), 0);
+        var found = result.schedule().orElseThrow();
+        double[][] values = found.controls();
+        var controls = new ArrayList<Control>();
+        for (double[] value : values) controls.add(new Control(value[0], value[1]));
+        return new Result(Optional.of(new Schedule(times, controls)), result.status(), count, -1,
+                result.evaluations(), found.maximumEquationResidual());
     }
 
     /** Shares cancellation and projection work with the caller's subsequent forward evaluation. */

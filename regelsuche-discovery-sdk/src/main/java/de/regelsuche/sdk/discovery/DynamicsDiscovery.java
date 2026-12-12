@@ -6,12 +6,21 @@ import de.regelsuche.math.algorithms.scientific.InverseOscillatorDesign;
 import de.regelsuche.math.algorithms.scientific.NoiseAwareParticleDynamics;
 import de.regelsuche.math.algorithms.scientific.ParticleDynamics;
 import de.regelsuche.math.algorithms.scientific.WeakErrorsInVariables;
+import de.regelsuche.math.algorithms.scientific.ScientificDerivatives;
+import de.regelsuche.math.algorithms.scientific.ScientificFormula;
+import de.regelsuche.math.algorithms.iteration.IterationLimits;
 import java.util.List;
 import java.util.function.BooleanSupplier;
 
 /** Stable dynamics entry points; empirical strategy qualification remains opt-in and separate from API stability. */
 public final class DynamicsDiscovery {
     private DynamicsDiscovery() {}
+
+    /** Analytic time derivatives; a noisy measurement fit is a separate, empirical modeling step. */
+    public static ScientificDerivatives.Result prepareTimeDerivatives(ScientificFormula source, double lowerTime,
+                                                                      double upperTime, IterationLimits limits) {
+        return ScientificDerivatives.differentiate(source, lowerTime, upperTime, limits);
+    }
 
     public static NoiseAwareParticleDynamics.Result fitParticles(List<ParticleDynamics.Trajectory> fitting,
             List<ParticleDynamics.Trajectory> selection, NoiseAwareParticleDynamics.Options options) {
