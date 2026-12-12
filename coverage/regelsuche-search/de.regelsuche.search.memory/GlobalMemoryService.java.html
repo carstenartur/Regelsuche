@@ -144,28 +144,27 @@ public final class GlobalMemoryService {
      * {@code visitCount &lt; minVisits AND lastSeen older than retainOlderThan}.
      * The constraint must hold for both axes — a state visited rarely but
      * very recently is kept (still relevant), and a popular long-tail
-     * state is kept too (proven universality).&lt;/p&gt;
+     * state is kept too (proven universality). A snapshot entry modified
+     * before eviction is retained for reconsideration in a later collection.&lt;/p&gt;
      *
      * @return number of entries removed.
      */
     public int garbageCollect(int minVisits, Duration retainOlderThan, Instant now) {
-<span class="nc bnc" id="L152" title="All 8 branches missed.">        if (minVisits &lt;= 0 || retainOlderThan == null || retainOlderThan.isNegative() || now == null) {</span>
-<span class="nc" id="L153">            return 0;</span>
+<span class="nc bnc" id="L153" title="All 8 branches missed.">        if (minVisits &lt;= 0 || retainOlderThan == null || retainOlderThan.isNegative() || now == null) {</span>
+<span class="nc" id="L154">            return 0;</span>
         }
-<span class="nc" id="L155">        Instant cutoff = now.minus(retainOlderThan);</span>
-<span class="nc" id="L156">        List&lt;TranspositionEntry&gt; snapshot = new ArrayList&lt;&gt;(table.entries());</span>
-<span class="nc" id="L157">        int removed = 0;</span>
-<span class="nc bnc" id="L158" title="All 2 branches missed.">        for (TranspositionEntry entry : snapshot) {</span>
-<span class="nc bnc" id="L159" title="All 2 branches missed.">            boolean rare = entry.visitCount() &lt; minVisits;</span>
-<span class="nc bnc" id="L160" title="All 4 branches missed.">            boolean old = entry.lastSeen() != null &amp;&amp; entry.lastSeen().isBefore(cutoff);</span>
-<span class="nc bnc" id="L161" title="All 4 branches missed.">            if (rare &amp;&amp; old) {</span>
-<span class="nc bnc" id="L162" title="All 2 branches missed.">                if (table instanceof InMemoryTranspositionTable inMemory) {</span>
-<span class="nc" id="L163">                    inMemory.remove(entry.canonicalHash());</span>
-<span class="nc" id="L164">                    removed++;</span>
-                }
+<span class="nc" id="L156">        Instant cutoff = now.minus(retainOlderThan);</span>
+<span class="nc" id="L157">        List&lt;TranspositionEntry&gt; snapshot = new ArrayList&lt;&gt;(table.entries());</span>
+<span class="nc" id="L158">        int removed = 0;</span>
+<span class="nc bnc" id="L159" title="All 2 branches missed.">        for (TranspositionEntry entry : snapshot) {</span>
+<span class="nc bnc" id="L160" title="All 2 branches missed.">            boolean rare = entry.visitCount() &lt; minVisits;</span>
+<span class="nc bnc" id="L161" title="All 4 branches missed.">            boolean old = entry.lastSeen() != null &amp;&amp; entry.lastSeen().isBefore(cutoff);</span>
+<span class="nc bnc" id="L162" title="All 6 branches missed.">            if (rare &amp;&amp; old &amp;&amp; table instanceof InMemoryTranspositionTable inMemory</span>
+<span class="nc bnc" id="L163" title="All 2 branches missed.">                    &amp;&amp; inMemory.removeIfUnchanged(entry)) {</span>
+<span class="nc" id="L164">                removed++;</span>
             }
-<span class="nc" id="L167">        }</span>
-<span class="nc" id="L168">        return removed;</span>
+<span class="nc" id="L166">        }</span>
+<span class="nc" id="L167">        return removed;</span>
     }
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

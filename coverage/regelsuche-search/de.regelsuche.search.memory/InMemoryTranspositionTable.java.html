@@ -60,20 +60,32 @@ import java.util.concurrent.ConcurrentHashMap;
     }
 
     @Override
-    public void clear() {
+    public synchronized void clear() {
 <span class="nc" id="L64">        entries.clear();</span>
 <span class="nc" id="L65">    }</span>
 
     /**
-     * Drop the entry for {@code canonicalHash}. Used by
-     * {@link GlobalMemoryService#garbageCollect} to evict rare, old
-     * entries. No-op if no entry exists for the hash.
+     * Drop the entry for {@code canonicalHash}. No-op if no entry exists for the hash.
      */
-    public void remove(String canonicalHash) {
-<span class="nc bnc" id="L73" title="All 2 branches missed.">        if (canonicalHash == null) {</span>
-<span class="nc" id="L74">            return;</span>
+    public synchronized void remove(String canonicalHash) {
+<span class="nc bnc" id="L71" title="All 2 branches missed.">        if (canonicalHash == null) {</span>
+<span class="nc" id="L72">            return;</span>
         }
-<span class="nc" id="L76">        entries.remove(canonicalHash);</span>
-<span class="nc" id="L77">    }</span>
+<span class="nc" id="L74">        entries.remove(canonicalHash);</span>
+<span class="nc" id="L75">    }</span>
+
+    /**
+     * Evict only the unchanged entry observed by the collector. The reference
+     * check and removal share the same lock as record, clear and remove, so a
+     * concurrent observation cannot be lost between the check and removal.
+     */
+    synchronized boolean removeIfUnchanged(TranspositionEntry expected) {
+<span class="nc" id="L83">        String hash = expected.canonicalHash();</span>
+<span class="nc bnc" id="L84" title="All 2 branches missed.">        if (entries.get(hash) != expected) {</span>
+<span class="nc" id="L85">            return false;</span>
+        }
+<span class="nc" id="L87">        entries.remove(hash);</span>
+<span class="nc" id="L88">        return true;</span>
+    }
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>
