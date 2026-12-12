@@ -72,14 +72,20 @@ public record EquationModel(String family, String expression, int complexity, in
 <span class="fc bfc" id="L72" title="All 2 branches covered.">        return raw instanceof ScientificFormula formula ? Optional.of(formula) : formula();</span>
     }
 
+    /** Exact native runtime structure, including guards. This accessor does not add algebraic search seeds. */
+    public Optional&lt;ScientificNativeProgram&gt; nativeProgram() {
+<span class="pc bpc" id="L77" title="1 of 2 branches missed.">        var prediction = evaluator instanceof FittedTones fit ? fit.prediction() : evaluator;</span>
+<span class="fc" id="L78">        return ScientificNativeProgram.of(prediction);</span>
+    }
+
     /** Constructs a hypothesis whose continuous parameter count is unknown. */
     public EquationModel(String family, String expression, int complexity, ToDoubleFunction&lt;double[]&gt; evaluator) {
-<span class="fc" id="L77">        this(family, expression, complexity, -1, evaluator);</span>
-<span class="fc" id="L78">    }</span>
+<span class="fc" id="L83">        this(family, expression, complexity, -1, evaluator);</span>
+<span class="fc" id="L84">    }</span>
 
     /** Evaluates one observation. An undefined real value can produce NaN or infinity. */
     public double predict(double[] inputs) {
-<span class="fc" id="L82">        return evaluator.applyAsDouble(inputs);</span>
+<span class="fc" id="L88">        return evaluator.applyAsDouble(inputs);</span>
     }
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

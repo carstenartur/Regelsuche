@@ -1,0 +1,355 @@
+{
+  "date": "2026-12-12",
+  "scope": "Integrated strict core/SDK development tests; no Silverbox study or official evaluation executed",
+  "base_commit": "01abb5acf3b1c706aafb28ce60ec1d0b9ac5c2bb",
+  "composition_commit_before_reference_regeneration": "21f990a740e417dc0856e13fb5c4d1d6e4421a72",
+  "composition_tree_before_reference_regeneration": "bac3ddcd970198e99ed05d4ee0ea8e0634dcc49a",
+  "original_knot_integration_head_unchanged": true,
+  "post_composition_changes": "Strategy-index line references regenerated and separate integration evidence added; no additional production or test source edits.",
+  "java_summary": {
+    "tests": 100,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "build_success": true
+  },
+  "java_test_suites": [
+    {
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "class": "de.regelsuche.docs.StrategyCodeReferencesTest"
+    },
+    {
+      "tests": 8,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "class": "de.regelsuche.math.algorithms.numeric.RootMeanSquareErrorTest"
+    },
+    {
+      "tests": 6,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "class": "de.regelsuche.math.algorithms.scientific.KnotInteractionCandidatesTest"
+    },
+    {
+      "tests": 10,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "class": "de.regelsuche.math.algorithms.scientific.PolynomialFeedbackRefinementTest"
+    },
+    {
+      "tests": 7,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "class": "de.regelsuche.math.algorithms.scientific.PolynomialFeedbackSelectionTest"
+    },
+    {
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "class": "de.regelsuche.math.algorithms.scientific.FeedbackValidationScaleTest"
+    },
+    {
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "class": "de.regelsuche.discovery.cli.ActiveExperimentCommandTest"
+    },
+    {
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "class": "de.regelsuche.discovery.scientific.KnotInteractionProviderTest"
+    },
+    {
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "class": "de.regelsuche.discovery.scientific.ConfiguredEquationSearchTest"
+    },
+    {
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "class": "de.regelsuche.discovery.scientific.ConfiguredEquationValidationTest"
+    },
+    {
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "class": "de.regelsuche.discovery.scientific.ActiveExperimentServiceTest"
+    },
+    {
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "class": "de.regelsuche.discovery.scientific.ScientificNativeProgramCodecTest"
+    },
+    {
+      "tests": 6,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "class": "de.regelsuche.discovery.scientific.EquationProviderPortfolioTest"
+    },
+    {
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "class": "de.regelsuche.discovery.scientific.ActiveProviderPortfolioTest"
+    },
+    {
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "class": "de.regelsuche.sdk.discovery.NativePredictorDiscoveryTest"
+    },
+    {
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "class": "de.regelsuche.sdk.discovery.ActiveEquationExperimentsTest"
+    },
+    {
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "class": "de.regelsuche.sdk.discovery.cli.EquationFitProviderCliTest"
+    },
+    {
+      "tests": 10,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "class": "de.regelsuche.sdk.discovery.cli.EquationFitCliTest"
+    },
+    {
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "class": "de.regelsuche.sdk.discovery.ActiveExperimentParityTest"
+    },
+    {
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "class": "de.regelsuche.sdk.discovery.DynamicsDiscoveryTest"
+    },
+    {
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "class": "de.regelsuche.sdk.discovery.PreparedEquationTest"
+    },
+    {
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "class": "de.regelsuche.sdk.discovery.ConfiguredProviderIntegrationTest"
+    },
+    {
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "class": "de.regelsuche.sdk.discovery.FeedbackRefinementDiscoveryTest"
+    },
+    {
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "class": "de.regelsuche.sdk.discovery.KnotInteractionDiscoveryTest"
+    },
+    {
+      "tests": 6,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "class": "de.regelsuche.cli.ScientificMonitorCommandTest"
+    },
+    {
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "class": "de.regelsuche.cli.ActiveExperimentCommandTest"
+    }
+  ],
+  "historical_identity_count": 123,
+  "sources": [
+    {
+      "path": "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/numeric/RootMeanSquareError.java",
+      "size": 4115,
+      "sha256": "515d93d0c0fa2491d9226c97ee4693c40d2c17c8d715a9130110a3243ba7cb74"
+    },
+    {
+      "path": "regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/numeric/RootMeanSquareErrorTest.java",
+      "size": 4154,
+      "sha256": "d8d8e7bfc1e0806716cb06e11be33c38eddaf5d7325c58235e3a711734999ff0"
+    },
+    {
+      "path": "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/PolynomialFeedback.java",
+      "size": 9428,
+      "sha256": "ddd884958ff432f7be79d389421bd24bbde4ceea9106929b2f72332e06e6dbac"
+    },
+    {
+      "path": "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/PolynomialFeedbackRefinement.java",
+      "size": 13757,
+      "sha256": "acd32daa1bb2745536a181af412458ab4efee5574cfdfd812c8a0b1d4e0cd12b"
+    },
+    {
+      "path": "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/PolynomialFeedbackSelection.java",
+      "size": 3946,
+      "sha256": "3c8b9f387bc25460976ee4b26fdb4228f5d6f1e01b07d4581c5372666bdb12aa"
+    },
+    {
+      "path": "regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/PolynomialFeedbackRefinementTest.java",
+      "size": 10135,
+      "sha256": "e689359198b9de36f74d3c6f29eb3f2ef8036e0027a07493aa336cf0547b83cb"
+    },
+    {
+      "path": "regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/PolynomialFeedbackSelectionTest.java",
+      "size": 7330,
+      "sha256": "9274bb908c783290c2d3c75b1056d5dd4327f5bbd0f2f860a17165d3a5ec4281"
+    },
+    {
+      "path": "regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/FeedbackValidationScaleTest.java",
+      "size": 1747,
+      "sha256": "daa471c29e4eefb35c5ddfd7542383dadbc9f0d8b2ce2d83bf15a30a4d49cada"
+    },
+    {
+      "path": "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/KnotInteractionCandidates.java",
+      "size": 13955,
+      "sha256": "202ea8245a73198fc1153bd9f18a2c4a7bc14b5aea154f6423d0d6f46f2c5199"
+    },
+    {
+      "path": "regelsuche-discovery/src/main/java/de/regelsuche/discovery/scientific/EquationProviderPortfolio.java",
+      "size": 15458,
+      "sha256": "6f4c685d1dd4c3bc86bc2d0b2de1335fc63fd67ba303702003c44fe254644b6d"
+    },
+    {
+      "path": "regelsuche-discovery/src/main/java/de/regelsuche/discovery/scientific/EquationSearchConfiguration.java",
+      "size": 1189,
+      "sha256": "aae3b8d196e1e4d6964c246052c55e25e4c75e2012fc2d914a225fa46dd8695d"
+    },
+    {
+      "path": "regelsuche-discovery/src/main/java/de/regelsuche/discovery/scientific/ConfiguredEquationSearch.java",
+      "size": 3219,
+      "sha256": "99a0b615bba363c093e358db3063dbd07921456f4de8c42fd806ecaaf1f862c5"
+    },
+    {
+      "path": "regelsuche-discovery/src/main/java/de/regelsuche/discovery/scientific/ConfiguredEquationValidation.java",
+      "size": 1450,
+      "sha256": "e0ebac77374f4d7a02b0805625a5bdea9ed830e6532cd54e332c819eea5cad39"
+    },
+    {
+      "path": "regelsuche-discovery/src/main/java/de/regelsuche/discovery/scientific/ActiveEquationExperiments.java",
+      "size": 10261,
+      "sha256": "ccac5962ef79157579af51180f828f324b40bbee8e8c8b0a67d8cd99ecf99590"
+    },
+    {
+      "path": "regelsuche-discovery/src/main/java/de/regelsuche/discovery/scientific/ScientificSearchReportCodec.java",
+      "size": 5705,
+      "sha256": "aee37a15f1d980c9da8e01ac40bbe833377c83e7cb93b2c21b037d5f2f83679d"
+    },
+    {
+      "path": "regelsuche-discovery-sdk/src/main/java/de/regelsuche/sdk/discovery/RegelsucheDiscovery.java",
+      "size": 46252,
+      "sha256": "23205ab230d0bbf4176913f6d6433a64d0a624fae41f2cc56c45f604c79085cb"
+    },
+    {
+      "path": "regelsuche-discovery-sdk/src/main/java/de/regelsuche/sdk/discovery/PreparedEquation.java",
+      "size": 4443,
+      "sha256": "9f36fc56806c9d678286c57bcb44c2afe63a3c4bdd4be4c0d1407f477885dc3d"
+    },
+    {
+      "path": "regelsuche-discovery-sdk/src/main/java/de/regelsuche/sdk/discovery/cli/EquationFitCli.java",
+      "size": 13766,
+      "sha256": "1819bad6be7c3aa0ea3b7107b690e72c337a63fe04b40603f690d165e8600f4a"
+    },
+    {
+      "path": "regelsuche-discovery-sdk/src/test/java/de/regelsuche/sdk/discovery/FeedbackRefinementDiscoveryTest.java",
+      "size": 3402,
+      "sha256": "acb8f3017bb6934a0b286f6434ff035b70a9b18d21b0b49ce8cddda754362627"
+    },
+    {
+      "path": "regelsuche-discovery-sdk/src/test/java/de/regelsuche/sdk/discovery/SilverboxRefinementStudyTest.java",
+      "size": 6378,
+      "sha256": "f55d06ffd4fd1233a5d0139ca7747e5e568888d2e154f044f6e2f6e3dace3588"
+    },
+    {
+      "path": "regelsuche-discovery-sdk/src/test/java/de/regelsuche/sdk/discovery/SilverboxFrozenEvaluationTest.java",
+      "size": 5792,
+      "sha256": "9f4885e8115a4b112dbeb58bfe034c78444bcb2ae03b9daaf91ec099e1da8e42"
+    },
+    {
+      "path": "app/src/main/java/de/regelsuche/cli/ScientificMonitorCommand.java",
+      "size": 8166,
+      "sha256": "9072bea212ef60487ab3c70e02f93f915d5847ba313811f850c0e85c809ca030"
+    },
+    {
+      "path": "regelsuche-math-algorithms/pom.xml",
+      "size": 9525,
+      "sha256": "ede999c763fecf6aa43f6bcfc78afaf2cc842bb5c1f966ff652f852a0c905efe"
+    },
+    {
+      "path": "regelsuche-discovery/pom.xml",
+      "size": 11689,
+      "sha256": "99c85c7c205aa3d7f7d5eeecebb34dad099ac0b2e8bc8b1206bf22a587b1cce1"
+    },
+    {
+      "path": "regelsuche-discovery-sdk/pom.xml",
+      "size": 11305,
+      "sha256": "e1521cf49d22098677904bd3d47f34a28e1d1e162a106fc933e66c9143fb39b1"
+    },
+    {
+      "path": "app/pom.xml",
+      "size": 19105,
+      "sha256": "d2d6b9e7ef76cc083cf720c3e142df0ed27094fb43e3519bf80c57f83f920178"
+    }
+  ],
+  "evidence": [
+    {
+      "path": "docs/research/feedback-metrics-20261212/sdk-v2-integration/README.md",
+      "size": 4644,
+      "sha256": "523e4f1e1bef2949c541ca39fe8b7f3d8d7b55813251abc50c8bad8f25f08c48"
+    },
+    {
+      "path": "docs/research/feedback-metrics-20261212/sdk-v2-integration/command.json",
+      "size": 1042,
+      "sha256": "f58d4adad30491fa783c1a15ec62c4c0b1bbc741d961bda4413148cfb6fd9566"
+    },
+    {
+      "path": "docs/research/feedback-metrics-20261212/sdk-v2-integration/historical-identity.json",
+      "size": 30547,
+      "sha256": "ebdf6960ea70cf2f211ec0116f4b55d3c8c60c1d840e7522607a2c257135a188"
+    },
+    {
+      "path": "docs/research/feedback-metrics-20261212/sdk-v2-integration/java.log",
+      "size": 78929,
+      "sha256": "b819df9a1dc6c534d9f9869b638daa45c3fb64e905c60f47533d8fb7f95aff06"
+    }
+  ]
+}

@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../../jacoco-resources/report.gif" type="image/gif"/><title>PolynomialFeedbackSelection.java</title><link rel="stylesheet" href="../../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../../index.html" class="el_report">Regelsuche Coverage</a> &gt; <a href="../index.html" class="el_bundle">regelsuche-math-algorithms</a> &gt; <a href="index.source.html" class="el_package">de.regelsuche.math.algorithms.scientific</a> &gt; <span class="el_source">PolynomialFeedbackSelection.java</span></div><h1>PolynomialFeedbackSelection.java</h1><pre class="source lang-java linenums">package de.regelsuche.math.algorithms.scientific;
+
+import de.regelsuche.math.algorithms.numeric.RootMeanSquareError;
+import java.util.Arrays;
+import java.util.List;
+import java.util.Objects;
+import java.util.Optional;
+
+/** Optional validation-gated refinement after the existing QR structure selection. */
+public final class PolynomialFeedbackSelection {
+    private PolynomialFeedbackSelection() {}
+
+    /**
+     * Keeps the fitting-only comparison and the actual final model separately.
+     * The final QR seed uses all supplied training observations, including the
+     * validation tail, only after the arm is chosen. A selected refinement gets
+     * a new full-data fit with the same per-fit allowance; its status can differ
+     * from the fitting-prefix status, and its unchanged seed is a valid fallback.
+     */
+<span class="fc" id="L20">    public record Result(</span>
+            PolynomialFeedback.Model refitted,
+            PolynomialFeedback.Model refittingSeed,
+            PolynomialFeedback.FittingSelection initialSelection,
+            PolynomialFeedbackRefinement.Result fittingRefinement,
+            double refinedValidationRmse,
+            boolean refinementSelected,
+            Optional&lt;PolynomialFeedbackRefinement.Result&gt; refittingRefinement) {
+        public double validationRmse() {
+<span class="fc bfc" id="L29" title="All 2 branches covered.">            return refinementSelected ? refinedValidationRmse : initialSelection.validationRmse();</span>
+        }
+    }
+
+    /**
+     * Preserves QR structure selection and compares exactly one refinement of
+     * that fitting-prefix model. Only a strictly better finite validation RMSE
+     * selects refinement; ties and invalid simulations retain the baseline.
+     * Accepted partial progress remains eligible when a work limit is reached.
+     * This is a local empirical choice, not a stability guarantee.
+     * The refinement allowance applies independently to the prefix and final
+     * refit, at most twice. Existing menu-selection/QR/validation work is separate.
+     */
+    public static Optional&lt;Result&gt; select(
+            double[] inputs, double[] outputs, int split, int warmup,
+            List&lt;PolynomialFeedback.Shape&gt; candidates, double relativeTolerance,
+            PolynomialFeedbackRefinement.Options options) {
+<span class="fc" id="L46">        Objects.requireNonNull(options, &quot;options&quot;);</span>
+<span class="fc" id="L47">        var selected = PolynomialFeedback.selectFitted(</span>
+                inputs, outputs, split, warmup, candidates, relativeTolerance);
+<span class="fc bfc" id="L49" title="All 2 branches covered.">        if (selected.isEmpty()) return Optional.empty();</span>
+<span class="fc" id="L50">        var baseline = selected.orElseThrow();</span>
+<span class="fc" id="L51">        var refinement = PolynomialFeedbackRefinement.refine(baseline.fitted(),</span>
+<span class="fc" id="L52">                Arrays.copyOf(inputs, split), Arrays.copyOf(outputs, split), warmup, options);</span>
+<span class="fc" id="L53">        double error = validationRmse(refinement.model(), inputs, outputs, split, warmup);</span>
+<span class="pc bpc" id="L54" title="1 of 4 branches missed.">        boolean useRefinement = Double.isFinite(error) &amp;&amp; error &lt; baseline.validationRmse();</span>
+<span class="fc" id="L55">        var refit = PolynomialFeedback.fit(inputs, outputs, baseline.fitted().shape());</span>
+<span class="pc bpc" id="L56" title="1 of 2 branches missed.">        if (refit.isEmpty()) return Optional.empty();</span>
+<span class="fc" id="L57">        var seed = refit.orElseThrow();</span>
+<span class="fc bfc" id="L58" title="All 2 branches covered.">        Optional&lt;PolynomialFeedbackRefinement.Result&gt; finalRefinement = useRefinement</span>
+<span class="fc" id="L59">                ? Optional.of(PolynomialFeedbackRefinement.refine(seed, inputs, outputs, warmup, options))</span>
+<span class="fc" id="L60">                : Optional.empty();</span>
+<span class="fc" id="L61">        var model = finalRefinement.map(PolynomialFeedbackRefinement.Result::model).orElse(seed);</span>
+<span class="fc" id="L62">        return Optional.of(new Result(model, seed, baseline, refinement,</span>
+                error, useRefinement, finalRefinement));
+    }
+
+    private static double validationRmse(PolynomialFeedback.Model model,
+            double[] inputs, double[] outputs, int split, int warmup) {
+<span class="fc" id="L68">        double[] simulated = model.simulate(Arrays.copyOfRange(inputs, split, inputs.length),</span>
+<span class="fc" id="L69">                Arrays.copyOfRange(outputs, split, split + warmup));</span>
+<span class="fc" id="L70">        return RootMeanSquareError.compute(Arrays.copyOfRange(outputs, split, outputs.length), simulated, warmup);</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

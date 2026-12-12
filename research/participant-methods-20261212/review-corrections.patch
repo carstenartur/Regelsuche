@@ -1,0 +1,91 @@
+diff --git a/regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/PolynomialFeedbackRefinement.java b/regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/PolynomialFeedbackRefinement.java
+index 184b621..30f9e5f 100644
+--- a/regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/PolynomialFeedbackRefinement.java
++++ b/regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/PolynomialFeedbackRefinement.java
+@@ -96,7 +96,11 @@ public final class PolynomialFeedbackRefinement {
+             this.prefix = Arrays.copyOf(outputs, warmup);
+             this.options = options;
+             double magnitude = 0;
+-            for (double value : outputs) magnitude = Math.max(magnitude, Math.abs(value));
++            // Only scored observations define the objective's units. An older,
++            // unused initialization sample must not change the stopping scale.
++            for (int i = warmup; i < outputs.length; i++) {
++                magnitude = Math.max(magnitude, Math.abs(outputs[i]));
++            }
+             scale = magnitude == 0 ? 1 : magnitude;
+         }
+ 
+@@ -125,6 +129,13 @@ public final class PolynomialFeedbackRefinement {
+                         double[] trial = current.clone();
+                         double fraction = Math.scalb(1.0, -attempt);
+                         for (int j = 0; j < trial.length; j++) trial[j] += fraction * step[j];
++                        if (seed.shape().implicitCubic()) {
++                            // Project the active bound before assessing the full
++                            // simulated objective; other coefficients can improve
++                            // even when the unconstrained gamma step is negative.
++                            int gamma = trial.length - 1;
++                            trial[gamma] = Math.max(0, trial[gamma]);
++                        }
+                         Evaluation candidate;
+                         try { candidate = evaluate(trial); }
+                         catch (ArithmeticException invalid) { continue; }
+diff --git a/regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/PolynomialFeedbackRefinementTest.java b/regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/PolynomialFeedbackRefinementTest.java
+index b24df4a..f564e32 100644
+--- a/regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/PolynomialFeedbackRefinementTest.java
++++ b/regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/PolynomialFeedbackRefinementTest.java
+@@ -62,6 +62,55 @@ class PolynomialFeedbackRefinementTest {
+         assertTrue(result.work() <= options.maximumWork());
+     }
+ 
++    @Test
++    void anActiveCubicBoundDoesNotDiscardOtherCoefficientImprovements() {
++        var shape = new PolynomialFeedback.Shape(1, 0, 1, true);
++        var seed = new PolynomialFeedback.Model(shape, new double[] {0, .5, 0, 0});
++        double[] input = new double[40], output = new double[40];
++        java.util.Arrays.fill(input, 1);
++        java.util.Arrays.fill(output, 1);
++        var result = PolynomialFeedbackRefinement.refine(seed, input, output, 1,
++                PolynomialFeedbackRefinement.Options.defaults());
++        assertTrue(result.finalRmse() < result.initialRmse() * 1e-4, result.toString());
++        assertTrue(result.model().coefficients()[shape.size() - 1] >= 0);
++    }
++
++    @Test
++    void anUnusedPrefixObservationCannotChangeNormalizationOrConvergence() {
++        var shape = new PolynomialFeedback.Shape(1, 0, 1, false);
++        var seed = new PolynomialFeedback.Model(shape, new double[] {0, .5, 0});
++        double[] input = new double[40], output = new double[40];
++        java.util.Arrays.fill(input, 1);
++        java.util.Arrays.fill(output, 1);
++        var ordinary = PolynomialFeedbackRefinement.refine(seed, input, output, 8,
++                PolynomialFeedbackRefinement.Options.defaults());
++        output[0] = 1e12; // Older than the recurrence history; never scored or fed back.
++        var changed = PolynomialFeedbackRefinement.refine(seed, input, output, 8,
++                PolynomialFeedbackRefinement.Options.defaults());
++        assertTrue(ordinary.finalRmse() < 1e-10);
++        assertEquals(ordinary.status(), changed.status());
++        assertEquals(ordinary.evaluations(), changed.evaluations());
++        assertEquals(ordinary.finalRmse(), changed.finalRmse());
++        assertArrayEquals(ordinary.model().coefficients(), changed.model().coefficients());
++    }
++
++    @Test
++    void budgetExhaustionKeepsAnAlreadyAcceptedFiniteImprovement() {
++        var shape = new PolynomialFeedback.Shape(1, 0, 1, false);
++        var seed = new PolynomialFeedback.Model(shape, new double[] {0, .5, 0});
++        double[] input = new double[40], output = new double[40];
++        java.util.Arrays.fill(input, 1);
++        java.util.Arrays.fill(output, 1);
++        var options = new PolynomialFeedbackRefinement.Options(20, 2, 40, 10_000, 10_000,
++                1e-3, 1e-10);
++        var result = PolynomialFeedbackRefinement.refine(seed, input, output, 1, options);
++        assertEquals(PolynomialFeedbackRefinement.Status.RESOURCE_LIMIT, result.status());
++        assertEquals(2, result.evaluations());
++        assertTrue(result.finalRmse() < result.initialRmse() / 100);
++        assertArrayEquals(new double[] {0, .5, 0}, seed.coefficients());
++        assertTrue(result.work() <= options.maximumWork());
++    }
++
+     @Test
+     void limitsAreCheckedBeforeAllocatingTheJacobian() {
+         var shape = new PolynomialFeedback.Shape(1, 0, 1, false);

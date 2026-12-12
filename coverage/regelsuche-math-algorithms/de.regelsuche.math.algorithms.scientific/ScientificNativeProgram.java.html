@@ -1,0 +1,183 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../../jacoco-resources/report.gif" type="image/gif"/><title>ScientificNativeProgram.java</title><link rel="stylesheet" href="../../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../../index.html" class="el_report">Regelsuche Coverage</a> &gt; <a href="../index.html" class="el_bundle">regelsuche-math-algorithms</a> &gt; <a href="index.source.html" class="el_package">de.regelsuche.math.algorithms.scientific</a> &gt; <span class="el_source">ScientificNativeProgram.java</span></div><h1>ScientificNativeProgram.java</h1><pre class="source lang-java linenums">package de.regelsuche.math.algorithms.scientific;
+
+import de.regelsuche.ast.Expr;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Objects;
+import java.util.Optional;
+import java.util.function.ToDoubleFunction;
+import java.util.function.Supplier;
+
+/**
+ * An executable, immutable description of a native binary64 predictor. Runtime guards and
+ * ordered log-space products are retained explicitly. This is deliberately separate from
+ * {@link ScientificFormula}: a native program is not an algebraic proposal or a search seed.
+ */
+public final class ScientificNativeProgram implements ToDoubleFunction&lt;double[]&gt; {
+    public static final String SEMANTICS = &quot;scientific-native-binary64/v1&quot;;
+    public static final int MAX_NODES = 8_192;
+    public static final int MAX_DEPTH = 128;
+    public static final int MAX_COLUMNS = 64;
+    public static final int MAX_TRACE_EVENTS = 65_536;
+
+<span class="fc" id="L23">    public enum EventKind { INPUT, LITERAL, OPERATION, GUARD }</span>
+
+    /** Raw bits retain signed zero and nonfinite values without JSON numeric coercion. */
+    public record Event(String path, EventKind kind, String operation, List&lt;Long&gt; operandBits,
+                        long resultBits, boolean rejected) {
+<span class="fc" id="L28">        public Event {</span>
+<span class="fc" id="L29">            Objects.requireNonNull(path, &quot;path&quot;);</span>
+<span class="fc" id="L30">            Objects.requireNonNull(kind, &quot;kind&quot;);</span>
+<span class="fc" id="L31">            Objects.requireNonNull(operation, &quot;operation&quot;);</span>
+<span class="fc" id="L32">            operandBits = List.copyOf(operandBits);</span>
+<span class="pc bpc" id="L33" title="1 of 4 branches missed.">            if (rejected &amp;&amp; kind != EventKind.GUARD) throw new IllegalArgumentException(&quot;only a guard rejects a value&quot;);</span>
+<span class="fc" id="L34">        }</span>
+
+<span class="fc" id="L36">        public double result() { return Double.longBitsToDouble(resultBits); }</span>
+    }
+
+    /** A nonfinite intermediate is evidence, not an assertion that the final prediction failed. */
+    public record Trace(long predictionBits, List&lt;Event&gt; events, long evaluatedEvents, boolean truncated) {
+<span class="fc" id="L41">        public Trace {</span>
+<span class="fc" id="L42">            events = List.copyOf(events);</span>
+<span class="pc bpc" id="L43" title="2 of 6 branches missed.">            if (evaluatedEvents &lt; events.size() || truncated != (evaluatedEvents &gt; events.size())) {</span>
+<span class="nc" id="L44">                throw new IllegalArgumentException(&quot;inconsistent native trace accounting&quot;);</span>
+            }
+<span class="fc" id="L46">        }</span>
+
+<span class="fc" id="L48">        public double prediction() { return Double.longBitsToDouble(predictionBits); }</span>
+    }
+
+    /** The parity is native metadata: -1 forbids negative bases, 0 is even and 1 is odd. */
+    public record PowerFactor(ScientificNativeProgram base, double exponent, int parity) {
+<span class="fc" id="L53">        public PowerFactor {</span>
+<span class="fc" id="L54">            Objects.requireNonNull(base, &quot;base&quot;);</span>
+<span class="pc bpc" id="L55" title="2 of 8 branches missed.">            if (!Double.isFinite(exponent) || exponent == 0 || parity &lt; -1 || parity &gt; 1) {</span>
+<span class="fc" id="L56">                throw new IllegalArgumentException(&quot;invalid native powered factor&quot;);</span>
+            }
+<span class="fc" id="L58">        }</span>
+    }
+
+    private final NativeScalarNode root;
+
+<span class="fc" id="L63">    ScientificNativeProgram(NativeScalarNode root) {</span>
+<span class="fc" id="L64">        this.root = Objects.requireNonNull(root, &quot;root&quot;);</span>
+<span class="pc bpc" id="L65" title="1 of 4 branches missed.">        if (root.nodes() &gt; MAX_NODES || root.depth() &gt; MAX_DEPTH) {</span>
+<span class="fc" id="L66">            throw new IllegalArgumentException(&quot;native program exceeds structural bounds&quot;);</span>
+        }
+<span class="fc" id="L68">    }</span>
+
+    public static ScientificNativeProgram input(int column) {
+<span class="pc bpc" id="L71" title="1 of 4 branches missed.">        if (column &lt; 0 || column &gt;= MAX_COLUMNS) throw new IllegalArgumentException(&quot;native measurement column outside range&quot;);</span>
+<span class="fc" id="L72">        return new ScientificNativeProgram(new NativeScalarNode.Input(column));</span>
+    }
+
+    public static ScientificNativeProgram literal(double value) {
+<span class="fc" id="L76">        return new ScientificNativeProgram(new NativeScalarNode.Literal(value));</span>
+    }
+
+    /** Adapts only an actually executing portable formula; opaque direct evaluators stay opaque. */
+    public static Optional&lt;ScientificNativeProgram&gt; fromFormula(ScientificFormula formula) {
+<span class="fc" id="L81">        Objects.requireNonNull(formula, &quot;formula&quot;);</span>
+<span class="fc" id="L82">        return formula.portableTree().flatMap(tree -&gt; {</span>
+<span class="fc" id="L83">            try { return Optional.of(new ScientificNativeProgram(NativeProgramTrees.formula(tree))); }</span>
+<span class="nc" id="L84">            catch (IllegalArgumentException ex) { return Optional.empty(); }</span>
+        });
+    }
+
+    static Optional&lt;ScientificNativeProgram&gt; of(ToDoubleFunction&lt;double[]&gt; evaluator) {
+<span class="fc" id="L89">        var raw = SimpleConstantSearch.underlyingPredictor(evaluator);</span>
+<span class="fc bfc" id="L90" title="All 2 branches covered.">        if (raw != evaluator) return of(raw);</span>
+<span class="fc bfc" id="L91" title="All 2 branches covered.">        if (raw instanceof ScientificNativeProgram program) return Optional.of(program);</span>
+<span class="fc bfc" id="L92" title="All 2 branches covered.">        return raw instanceof ScientificFormula formula ? fromFormula(formula) : Optional.empty();</span>
+    }
+
+    /** Runtime metadata is optional: exceeding its bounds must not exclude an existing predictor. */
+    static ToDoubleFunction&lt;double[]&gt; describe(ToDoubleFunction&lt;double[]&gt; fallback, Supplier&lt;ScientificNativeProgram&gt; factory) {
+<span class="fc" id="L97">        Objects.requireNonNull(fallback, &quot;fallback&quot;);</span>
+<span class="fc" id="L98">        try { return Objects.requireNonNull(factory.get(), &quot;native program&quot;); }</span>
+<span class="fc" id="L99">        catch (IllegalArgumentException ex) { return fallback; }</span>
+    }
+
+<span class="fc" id="L102">    public ScientificNativeProgram add(ScientificNativeProgram other) { return binary(NativeScalarNode.Operation.ADD, other); }</span>
+<span class="fc" id="L103">    public ScientificNativeProgram subtract(ScientificNativeProgram other) { return binary(NativeScalarNode.Operation.SUBTRACT, other); }</span>
+<span class="fc" id="L104">    public ScientificNativeProgram multiply(ScientificNativeProgram other) { return binary(NativeScalarNode.Operation.MULTIPLY, other); }</span>
+<span class="fc" id="L105">    public ScientificNativeProgram divide(ScientificNativeProgram other) { return binary(NativeScalarNode.Operation.DIVIDE, other); }</span>
+<span class="nc" id="L106">    public ScientificNativeProgram pow(ScientificNativeProgram other) { return binary(NativeScalarNode.Operation.POWER, other); }</span>
+<span class="fc" id="L107">    public ScientificNativeProgram sin() { return unary(NativeScalarNode.Operation.SIN); }</span>
+<span class="fc" id="L108">    public ScientificNativeProgram cos() { return unary(NativeScalarNode.Operation.COS); }</span>
+<span class="nc" id="L109">    public ScientificNativeProgram tanh() { return unary(NativeScalarNode.Operation.TANH); }</span>
+<span class="nc" id="L110">    public ScientificNativeProgram atan() { return unary(NativeScalarNode.Operation.ATAN); }</span>
+<span class="nc" id="L111">    public ScientificNativeProgram sign() { return unary(NativeScalarNode.Operation.SIGN); }</span>
+<span class="fc" id="L112">    public ScientificNativeProgram exp() { return unary(NativeScalarNode.Operation.EXP); }</span>
+<span class="fc" id="L113">    public ScientificNativeProgram log() { return unary(NativeScalarNode.Operation.LOG); }</span>
+<span class="fc" id="L114">    public ScientificNativeProgram abs() { return unary(NativeScalarNode.Operation.ABS); }</span>
+<span class="fc" id="L115">    public ScientificNativeProgram sqrt() { return unary(NativeScalarNode.Operation.SQRT); }</span>
+<span class="fc" id="L116">    public ScientificNativeProgram cbrt() { return unary(NativeScalarNode.Operation.CBRT); }</span>
+<span class="fc" id="L117">    public ScientificNativeProgram log1p() { return unary(NativeScalarNode.Operation.LOG1P); }</span>
+<span class="fc" id="L118">    public ScientificNativeProgram negate() { return unary(NativeScalarNode.Operation.NEGATE); }</span>
+
+    /** Returns the operand unchanged when finite, including either sign of zero; otherwise NaN. */
+    public ScientificNativeProgram requireFinite() {
+<span class="fc" id="L122">        return new ScientificNativeProgram(new NativeScalarNode.Finite(root));</span>
+    }
+
+    /** Preserves the two existing rational families' distinct cancellation guards. */
+    public static ScientificNativeProgram guardedDenominator(ScientificNativeProgram sum,
+            ScientificNativeProgram magnitude, boolean requireFinite) {
+<span class="fc" id="L128">        return new ScientificNativeProgram(new NativeScalarNode.Denominator(sum.root, magnitude.root, requireFinite));</span>
+    }
+
+    /** Executes sign * exp(log(abs(coefficient)) + ordered exponent * log(abs(base))). */
+    public static ScientificNativeProgram signedLogProduct(double coefficient, List&lt;PowerFactor&gt; factors) {
+<span class="pc bpc" id="L133" title="1 of 2 branches missed.">        if (!Double.isFinite(coefficient)) throw new IllegalArgumentException(&quot;nonfinite native coefficient&quot;);</span>
+<span class="fc" id="L134">        var retained = List.copyOf(factors).stream().map(f -&gt; new NativeScalarNode.Factor(f.base.root, f.exponent, f.parity)).toList();</span>
+<span class="fc" id="L135">        return new ScientificNativeProgram(new NativeScalarNode.LogProduct(coefficient, retained));</span>
+    }
+
+    private ScientificNativeProgram unary(NativeScalarNode.Operation operation) {
+<span class="fc" id="L139">        return new ScientificNativeProgram(new NativeScalarNode.Scalar(operation, root, null));</span>
+    }
+
+    private ScientificNativeProgram binary(NativeScalarNode.Operation operation, ScientificNativeProgram other) {
+<span class="fc" id="L143">        return new ScientificNativeProgram(new NativeScalarNode.Scalar(operation, root, Objects.requireNonNull(other).root));</span>
+    }
+
+    /** Canonical typed data, unrelated to the human-readable equation display. */
+<span class="fc" id="L147">    public Expr tree() { return NativeProgramTrees.tree(root); }</span>
+
+    /** Restores only the bounded native language; no callbacks, reflection or source code. */
+    public static ScientificNativeProgram fromTree(Expr tree, int columns) {
+<span class="pc bpc" id="L151" title="2 of 4 branches missed.">        if (columns &lt; 1 || columns &gt; MAX_COLUMNS) throw new IllegalArgumentException(&quot;native measurement width outside range&quot;);</span>
+<span class="fc" id="L152">        return new ScientificNativeProgram(NativeProgramTrees.restore(tree, columns));</span>
+    }
+
+<span class="nc" id="L155">    public int nodeCount() { return root.nodes(); }</span>
+
+<span class="fc" id="L157">    @Override public double applyAsDouble(double[] inputs) { return root.evaluate(inputs, null, null); }</span>
+
+    /** Tracing executes the same node methods as ordinary prediction and bounds retained events. */
+    public Trace trace(double[] inputs, int maximumEvents) {
+<span class="pc bpc" id="L161" title="1 of 4 branches missed.">        if (maximumEvents &lt; 0 || maximumEvents &gt; MAX_TRACE_EVENTS) throw new IllegalArgumentException(&quot;native trace limit outside range&quot;);</span>
+<span class="fc" id="L162">        var recorder = new Recorder(maximumEvents);</span>
+<span class="fc" id="L163">        double result = root.evaluate(inputs, recorder, &quot;root&quot;);</span>
+<span class="fc bfc" id="L164" title="All 2 branches covered.">        return new Trace(Double.doubleToRawLongBits(result), recorder.events, recorder.count, recorder.count &gt; recorder.events.size());</span>
+    }
+
+    static final class Recorder {
+        private final int maximum;
+<span class="fc" id="L169">        private final List&lt;Event&gt; events = new ArrayList&lt;&gt;();</span>
+        private long count;
+
+<span class="fc" id="L172">        Recorder(int maximum) { this.maximum = maximum; }</span>
+
+        void record(String path, EventKind kind, String operation, double result, boolean rejected, double... operands) {
+<span class="fc" id="L175">            count++;</span>
+<span class="fc bfc" id="L176" title="All 2 branches covered.">            if (events.size() == maximum) return;</span>
+<span class="fc" id="L177">            var bits = new ArrayList&lt;Long&gt;(operands.length);</span>
+<span class="fc bfc" id="L178" title="All 2 branches covered.">            for (double operand : operands) bits.add(Double.doubleToRawLongBits(operand));</span>
+<span class="fc" id="L179">            events.add(new Event(path, kind, operation, bits, Double.doubleToRawLongBits(result), rejected));</span>
+<span class="fc" id="L180">        }</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

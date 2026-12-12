@@ -114,56 +114,66 @@ final class LinkedRationalSearch {
         }
 
         double value(double[] x, boolean denominator) {
-<span class="fc" id="L117">            double sum = 0;</span>
-<span class="fc" id="L118">            double norm = 0;</span>
-<span class="fc bfc" id="L119" title="All 2 branches covered.">            for (Weighted group : groups) {</span>
-<span class="fc" id="L120">                sum += group.weight * group.group.value(x);</span>
-<span class="fc bfc" id="L121" title="All 2 branches covered.">                if (denominator) norm += Math.abs(group.weight) * group.group.magnitude(x);</span>
-<span class="fc" id="L122">            }</span>
-<span class="fc bfc" id="L123" title="All 4 branches covered.">            return denominator &amp;&amp; Math.abs(sum) &lt;= 32 * Math.ulp(norm) ? Double.NaN : sum;</span>
+<span class="nc" id="L117">            double sum = 0;</span>
+<span class="nc" id="L118">            double norm = 0;</span>
+<span class="nc bnc" id="L119" title="All 2 branches missed.">            for (Weighted group : groups) {</span>
+<span class="nc" id="L120">                sum += group.weight * group.group.value(x);</span>
+<span class="nc bnc" id="L121" title="All 2 branches missed.">                if (denominator) norm += Math.abs(group.weight) * group.group.magnitude(x);</span>
+<span class="nc" id="L122">            }</span>
+<span class="nc bnc" id="L123" title="All 4 branches missed.">            return denominator &amp;&amp; Math.abs(sum) &lt;= 32 * Math.ulp(norm) ? Double.NaN : sum;</span>
+        }
+
+        ScientificNativeProgram program(boolean denominator) {
+<span class="fc" id="L127">            var sum = ScientificNativeProgram.literal(0);</span>
+<span class="fc" id="L128">            var norm = ScientificNativeProgram.literal(0);</span>
+<span class="fc bfc" id="L129" title="All 2 branches covered.">            for (Weighted group : groups) {</span>
+<span class="fc" id="L130">                sum = sum.add(ScientificNativeProgram.literal(group.weight).multiply(group.group.program(false)));</span>
+<span class="fc bfc" id="L131" title="All 2 branches covered.">                if (denominator) norm = norm.add(ScientificNativeProgram.literal(Math.abs(group.weight))</span>
+<span class="fc" id="L132">                        .multiply(group.group.program(true)));</span>
+<span class="fc" id="L133">            }</span>
+<span class="fc bfc" id="L134" title="All 2 branches covered.">            return denominator ? ScientificNativeProgram.guardedDenominator(sum, norm, false) : sum;</span>
         }
 
         String expression() {
-<span class="fc bfc" id="L127" title="All 2 branches covered.">            if (groups.size() == 1) return groups.getFirst().expression();</span>
-<span class="fc" id="L128">            return &quot;(&quot; + String.join(&quot;+&quot;, groups.stream().map(Weighted::expression).toList()) + &quot;)&quot;;</span>
+<span class="fc bfc" id="L138" title="All 2 branches covered.">            if (groups.size() == 1) return groups.getFirst().expression();</span>
+<span class="fc" id="L139">            return &quot;(&quot; + String.join(&quot;+&quot;, groups.stream().map(Weighted::expression).toList()) + &quot;)&quot;;</span>
         }
 
         int complexity() {
-<span class="fc" id="L132">            int cost = groups.size() - 1;</span>
-<span class="fc bfc" id="L133" title="All 4 branches covered.">            for (Weighted group : groups) cost += group.group.complexity() + (group.weight == 1 ? 0 : 2);</span>
-<span class="fc" id="L134">            return cost;</span>
+<span class="fc" id="L143">            int cost = groups.size() - 1;</span>
+<span class="fc bfc" id="L144" title="All 4 branches covered.">            for (Weighted group : groups) cost += group.group.complexity() + (group.weight == 1 ? 0 : 2);</span>
+<span class="fc" id="L145">            return cost;</span>
         }
     }
 
-<span class="fc" id="L138">    private record Shape(Sum numerator, Sum denominator, double scale, boolean root, boolean negateQuotient) {</span>
+<span class="fc" id="L149">    private record Shape(Sum numerator, Sum denominator, double scale, boolean root, boolean negateQuotient) {</span>
         EquationModel model(String scaleText, double amplitude, boolean freeScale) {
-<span class="fc" id="L140">            return model(scaleText, amplitude, freeScale, numerator.groups.size() + denominator.groups.size() - 2);</span>
+<span class="fc" id="L151">            return model(scaleText, amplitude, freeScale, numerator.groups.size() + denominator.groups.size() - 2);</span>
         }
 
         private EquationModel model(String scaleText, double amplitude, boolean freeScale, int freeWeights) {
-<span class="fc" id="L144">            String expression = numerator.expression();</span>
-<span class="fc" id="L145">            int complexity = numerator.complexity();</span>
-<span class="fc bfc" id="L146" title="All 2 branches covered.">            if (!denominator.unit()) {</span>
-<span class="fc" id="L147">                expression = &quot;(&quot; + expression + &quot;/(&quot; + denominator.expression() + &quot;))&quot;;</span>
-<span class="fc" id="L148">                complexity += 1 + denominator.complexity();</span>
+<span class="fc" id="L155">            String expression = numerator.expression();</span>
+<span class="fc" id="L156">            int complexity = numerator.complexity();</span>
+<span class="fc bfc" id="L157" title="All 2 branches covered.">            if (!denominator.unit()) {</span>
+<span class="fc" id="L158">                expression = &quot;(&quot; + expression + &quot;/(&quot; + denominator.expression() + &quot;))&quot;;</span>
+<span class="fc" id="L159">                complexity += 1 + denominator.complexity();</span>
             }
-<span class="fc bfc" id="L150" title="All 2 branches covered.">            if (negateQuotient) expression = &quot;(-(&quot; + expression + &quot;))&quot;;</span>
-<span class="fc bfc" id="L151" title="All 2 branches covered.">            if (root) expression = &quot;sqrt(&quot; + expression + &quot;)&quot;;</span>
-<span class="fc bfc" id="L152" title="All 2 branches covered.">            if (amplitude != 1) expression = scaleText + &quot;*(&quot; + expression + &quot;)&quot;;</span>
-<span class="fc bfc" id="L153" title="All 2 branches covered.">            int parameters = freeWeights + (freeScale ? 1 : 0);</span>
-<span class="fc bfc" id="L154" title="All 6 branches covered.">            complexity += (negateQuotient ? 1 : 0) + (root ? 1 : 0) + (amplitude == 1 ? 0 : 2);</span>
-<span class="fc" id="L155">            var raw = new EquationModel(&quot;linked_rational&quot;, expression, complexity, parameters, row -&gt; {</span>
-<span class="fc" id="L156">                double fraction = numerator.value(row, false) / denominator.value(row, true);</span>
-<span class="fc bfc" id="L157" title="All 2 branches covered.">                if (negateQuotient) fraction = -fraction;</span>
-<span class="fc bfc" id="L158" title="All 2 branches covered.">                return amplitude * (root ? Math.sqrt(fraction) : fraction);</span>
-            });
-<span class="fc" id="L160">            return SimpleConstantSearch.withVariant(raw, () -&gt; {</span>
-<span class="nc" id="L161">                Sum p = numerator.bind(), q = denominator.bind();</span>
-<span class="nc" id="L162">                double bound = SimpleConstantSearch.unit(amplitude);</span>
-<span class="nc bnc" id="L163" title="All 6 branches missed.">                if (p.equals(numerator) &amp;&amp; q.equals(denominator) &amp;&amp; bound == amplitude) return null;</span>
-<span class="nc" id="L164">                return new Shape(p, q, bound, root, negateQuotient)</span>
-<span class="nc bnc" id="L165" title="All 6 branches missed.">                        .model(bound == amplitude ? scaleText : Double.toString(bound), bound, freeScale &amp;&amp; bound == amplitude,</span>
-<span class="nc" id="L166">                                freeWeights - numerator.boundWeights() - denominator.boundWeights());</span>
+<span class="fc bfc" id="L161" title="All 2 branches covered.">            if (negateQuotient) expression = &quot;(-(&quot; + expression + &quot;))&quot;;</span>
+<span class="fc bfc" id="L162" title="All 2 branches covered.">            if (root) expression = &quot;sqrt(&quot; + expression + &quot;)&quot;;</span>
+<span class="fc bfc" id="L163" title="All 2 branches covered.">            if (amplitude != 1) expression = scaleText + &quot;*(&quot; + expression + &quot;)&quot;;</span>
+<span class="fc bfc" id="L164" title="All 2 branches covered.">            int parameters = freeWeights + (freeScale ? 1 : 0);</span>
+<span class="fc bfc" id="L165" title="All 6 branches covered.">            complexity += (negateQuotient ? 1 : 0) + (root ? 1 : 0) + (amplitude == 1 ? 0 : 2);</span>
+<span class="fc" id="L166">            var fraction = numerator.program(false).divide(denominator.program(true));</span>
+<span class="fc bfc" id="L167" title="All 2 branches covered.">            if (negateQuotient) fraction = fraction.negate();</span>
+<span class="fc bfc" id="L168" title="All 2 branches covered.">            var prediction = ScientificNativeProgram.literal(amplitude).multiply(root ? fraction.sqrt() : fraction);</span>
+<span class="fc" id="L169">            var raw = new EquationModel(&quot;linked_rational&quot;, expression, complexity, parameters, prediction);</span>
+<span class="fc" id="L170">            return SimpleConstantSearch.withVariant(raw, () -&gt; {</span>
+<span class="nc" id="L171">                Sum p = numerator.bind(), q = denominator.bind();</span>
+<span class="nc" id="L172">                double bound = SimpleConstantSearch.unit(amplitude);</span>
+<span class="nc bnc" id="L173" title="All 6 branches missed.">                if (p.equals(numerator) &amp;&amp; q.equals(denominator) &amp;&amp; bound == amplitude) return null;</span>
+<span class="nc" id="L174">                return new Shape(p, q, bound, root, negateQuotient)</span>
+<span class="nc bnc" id="L175" title="All 6 branches missed.">                        .model(bound == amplitude ? scaleText : Double.toString(bound), bound, freeScale &amp;&amp; bound == amplitude,</span>
+<span class="nc" id="L176">                                freeWeights - numerator.boundWeights() - denominator.boundWeights());</span>
             });
         }
     }

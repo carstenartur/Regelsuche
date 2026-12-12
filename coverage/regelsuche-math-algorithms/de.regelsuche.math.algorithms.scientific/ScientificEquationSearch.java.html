@@ -243,7 +243,7 @@ public final class ScientificEquationSearch {
 <span class="fc bfc" id="L243" title="All 4 branches covered.">        if (grouped &amp;&amp; providers.stream().anyMatch(EquationCandidateProvider::requiresSingleSeries)) {</span>
 <span class="fc" id="L244">            throw new IllegalArgumentException(&quot;single-series candidate providers cannot consume grouped measurements&quot;);</span>
         }
-<span class="pc bpc" id="L246" title="5 of 6 branches missed.">        if (features &gt; 8 &amp;&amp; (!providers.isEmpty() || options.recursiveSearch().isPresent())) {</span>
+<span class="pc bpc" id="L246" title="2 of 6 branches missed.">        if (features &gt; 8 &amp;&amp; (!providers.isEmpty() || options.recursiveSearch().isPresent())) {</span>
 <span class="nc" id="L247">            throw new IllegalArgumentException(&quot;portable formula proposals support one to eight feature columns&quot;);</span>
         }
 <span class="fc" id="L249">    }</span>

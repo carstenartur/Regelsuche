@@ -1,0 +1,512 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../../jacoco-resources/report.gif" type="image/gif"/><title>StableSecondOrderDynamics.java</title><link rel="stylesheet" href="../../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../../index.html" class="el_report">Regelsuche Coverage</a> &gt; <a href="../index.html" class="el_bundle">regelsuche-math-algorithms</a> &gt; <a href="index.source.html" class="el_package">de.regelsuche.math.algorithms.scientific</a> &gt; <span class="el_source">StableSecondOrderDynamics.java</span></div><h1>StableSecondOrderDynamics.java</h1><pre class="source lang-java linenums">package de.regelsuche.math.algorithms.scientific;
+
+import de.regelsuche.ast.Expr;
+import de.regelsuche.ast.FunctionExpr;
+import de.regelsuche.ast.VariableExpr;
+import de.regelsuche.math.algorithms.numeric.RootMeanSquareError;
+import java.util.List;
+import java.util.Objects;
+import java.util.Optional;
+import java.util.concurrent.CancellationException;
+
+/**
+ * A scalar Hammerstein model: a symbolic input map followed by a stable two-pole filter.
+ * The linear denominator is stable; an undefined or overflowing input expression can still
+ * make an evaluation fail. This is not a stability certificate for nonlinear feedback.
+ */
+public final class StableSecondOrderDynamics {
+    private StableSecondOrderDynamics() {}
+
+    /** A numerical margin also protects repeated poles when coefficients are rounded to binary64. */
+    public static final double MAXIMUM_POLE_RADIUS = .999999;
+
+    public record Limits(int maximumSamples, long maximumMatrixCells, long maximumWork) {
+<span class="fc" id="L24">        public Limits {</span>
+<span class="pc bpc" id="L25" title="6 of 12 branches missed.">            if (maximumSamples &lt; 2 || maximumSamples &gt; 200_000</span>
+                    || maximumMatrixCells &lt; 1 || maximumMatrixCells &gt; 32_000_000
+                    || maximumWork &lt; 1 || maximumWork &gt; 1_000_000_000) {
+<span class="nc" id="L28">                throw new IllegalArgumentException(&quot;invalid bounded dynamics limits&quot;);</span>
+            }
+<span class="fc" id="L30">        }</span>
+
+<span class="fc" id="L32">        public static Limits defaults() { return new Limits(8192, 200_000, 1_000_000); }</span>
+    }
+
+    /**
+     * Reservations count formula calls, scalar filter steps, weighted basis entries, residual
+     * entries, copies and QR design cells. QR arithmetic is bounded separately by dimensions;
+     * these units are not FLOPs or an equal-cost measure against other fitters. Failed attempts
+     * retain their full reservation. Counts describe only this call, including initialization.
+     */
+<span class="fc" id="L41">    public record Work(long reserved, long formulaEvaluations, long filterSteps,</span>
+                       int qrSolves, int denominatorEvaluations) {}
+
+<span class="fc" id="L44">    public enum Status { COMPLETED, CONVERGED, RESOURCE_LIMIT, NUMERICAL_FAILURE }</span>
+
+    /** Coefficients of q^2 + first*q + second; construction checks the stored coefficients. */
+    public record Denominator(double first, double second) {
+<span class="fc" id="L48">        public Denominator {</span>
+<span class="pc bpc" id="L49" title="1 of 4 branches missed.">            if (!Double.isFinite(first) || !Double.isFinite(second)</span>
+<span class="pc bpc" id="L50" title="1 of 6 branches missed.">                    || !(Math.abs(second) &lt; 1) || !(1 + first + second &gt; 0)</span>
+<span class="pc bpc" id="L51" title="1 of 2 branches missed.">                    || !(1 - first + second &gt; 0) || !(radius(first, second) &lt; 1)) {</span>
+<span class="fc" id="L52">                throw new IllegalArgumentException(&quot;denominator must have both poles strictly inside the unit circle&quot;);</span>
+            }
+<span class="fc" id="L54">        }</span>
+
+        /** Binary64 estimate for the stored coefficients, not an outward-rounded interval certificate. */
+<span class="fc" id="L57">        public double poleRadius() { return radius(first, second); }</span>
+
+        /** Covers real, repeated and conjugate poles, checking the supplied radius in binary64. */
+        public static Denominator fromReflection(double firstReflection, double secondReflection,
+                                                  double maximumPoleRadius) {
+<span class="fc" id="L62">            checkRadius(maximumPoleRadius);</span>
+<span class="pc bpc" id="L63" title="2 of 4 branches missed.">            if (!Double.isFinite(firstReflection) || !Double.isFinite(secondReflection)</span>
+<span class="pc bpc" id="L64" title="1 of 4 branches missed.">                    || Math.abs(firstReflection) &gt; 1 || Math.abs(secondReflection) &gt; 1) {</span>
+<span class="fc" id="L65">                throw new IllegalArgumentException(&quot;reflection coordinates must lie in [-1,1]&quot;);</span>
+            }
+<span class="fc" id="L67">            double first = maximumPoleRadius * firstReflection * (1 + secondReflection);</span>
+<span class="fc" id="L68">            double second = maximumPoleRadius * maximumPoleRadius * secondReflection;</span>
+            // A rounded repeated-root polynomial can have slightly separated roots. Check the
+            // actual coefficients, then shrink radially when needed; keep the computed radius &lt;= R.
+<span class="pc bpc" id="L71" title="1 of 2 branches missed.">            for (int attempt = 0; attempt &lt; 8; attempt++) {</span>
+<span class="fc" id="L72">                double actual = radius(first, second);</span>
+<span class="fc bfc" id="L73" title="All 2 branches covered.">                if (actual &lt;= maximumPoleRadius) return new Denominator(first, second);</span>
+<span class="fc" id="L74">                double factor = Math.min(Math.nextDown(maximumPoleRadius / actual), 1 - 32 * Math.ulp(1.0));</span>
+<span class="fc" id="L75">                first *= factor;</span>
+<span class="fc" id="L76">                second *= factor * factor;</span>
+            }
+<span class="nc" id="L78">            throw new ArithmeticException(&quot;could not preserve the requested pole-radius bound&quot;);</span>
+        }
+    }
+
+    /** Transposed direct-form-II memory immediately before processing the next input. */
+    public record State(double first, double second) {
+<span class="fc" id="L84">        public State {</span>
+<span class="pc bpc" id="L85" title="2 of 4 branches missed.">            if (!Double.isFinite(first) || !Double.isFinite(second)) {</span>
+<span class="nc" id="L86">                throw new IllegalArgumentException(&quot;state must be finite&quot;);</span>
+            }
+<span class="fc" id="L88">        }</span>
+
+<span class="fc" id="L90">        public static State zero() { return new State(0, 0); }</span>
+    }
+
+    public record Rollout(double[] outputs, State finalState) {
+<span class="fc" id="L94">        public Rollout { outputs = outputs.clone(); Objects.requireNonNull(finalState, &quot;finalState&quot;); }</span>
+<span class="fc" id="L95">        @Override public double[] outputs() { return outputs.clone(); }</span>
+    }
+
+    /** No partial output is reported as a successful forecast. */
+<span class="fc" id="L99">    public record Forecast(Optional&lt;Rollout&gt; rollout, Status status, Work work) {}</span>
+
+    /** The state is at the end of the supplied past, not at the beginning of that past. */
+<span class="fc" id="L102">    public record Initialization(Optional&lt;State&gt; state, double historyRmse, Status status, Work work) {}</span>
+
+    public record Model(Denominator denominator, ScientificFormula excitation) {
+<span class="fc" id="L105">        public Model {</span>
+<span class="fc" id="L106">            Objects.requireNonNull(denominator, &quot;denominator&quot;);</span>
+<span class="fc" id="L107">            checkFormula(excitation, 4096, 48);</span>
+<span class="fc" id="L108">        }</span>
+
+        /** Forecasts from a typed state. This API has no future-target argument. */
+        public Forecast simulate(double[] futureInputs, State initial, Limits limits) {
+<span class="fc" id="L112">            Objects.requireNonNull(futureInputs, &quot;futureInputs&quot;);</span>
+<span class="fc" id="L113">            Objects.requireNonNull(initial, &quot;initial&quot;);</span>
+<span class="fc" id="L114">            var meter = new Meter(limits);</span>
+            try {
+<span class="fc" id="L116">                meter.dimensions(futureInputs.length, 3L * futureInputs.length + 8);</span>
+<span class="fc" id="L117">                finiteData(futureInputs);</span>
+<span class="fc" id="L118">                meter.reserve(5L * futureInputs.length);</span>
+<span class="fc" id="L119">                meter.formulaEvaluations += futureInputs.length;</span>
+<span class="fc" id="L120">                meter.filterSteps += futureInputs.length;</span>
+<span class="fc" id="L121">                double[] inputs = futureInputs.clone(), output = new double[inputs.length];</span>
+<span class="fc" id="L122">                double first = initial.first, second = initial.second;</span>
+<span class="fc" id="L123">                double[] row = new double[1];</span>
+<span class="fc bfc" id="L124" title="All 2 branches covered.">                for (int i = 0; i &lt; inputs.length; i++) {</span>
+<span class="fc" id="L125">                    cancelledAt(i);</span>
+<span class="fc" id="L126">                    row[0] = inputs[i];</span>
+<span class="fc" id="L127">                    double y = excitation.applyAsDouble(row) + first;</span>
+<span class="fc" id="L128">                    first = -denominator.first * y + second;</span>
+<span class="fc" id="L129">                    second = -denominator.second * y;</span>
+<span class="fc" id="L130">                    requireFinite(y, first, second);</span>
+<span class="fc" id="L131">                    output[i] = y;</span>
+                }
+<span class="fc" id="L133">                return new Forecast(Optional.of(new Rollout(output, new State(first, second))),</span>
+<span class="fc" id="L134">                        Status.COMPLETED, meter.snapshot());</span>
+<span class="fc" id="L135">            } catch (LimitExceeded exhausted) {</span>
+<span class="fc" id="L136">                return new Forecast(Optional.empty(), Status.RESOURCE_LIMIT, meter.snapshot());</span>
+<span class="fc" id="L137">            } catch (ArithmeticException invalid) {</span>
+<span class="fc" id="L138">                return new Forecast(Optional.empty(), Status.NUMERICAL_FAILURE, meter.snapshot());</span>
+            }
+        }
+
+        /** Fits only two initial states from strictly past samples, with fixed model coefficients. */
+        public Initialization initialize(double[] pastInputs, double[] pastOutputs, Limits limits) {
+<span class="fc" id="L144">            matchingData(pastInputs, pastOutputs, 2);</span>
+<span class="fc" id="L145">            var meter = new Meter(limits);</span>
+            try {
+<span class="fc" id="L147">                int n = pastInputs.length;</span>
+<span class="fc" id="L148">                meter.dimensions(n, 9L * n + 32);</span>
+<span class="fc" id="L149">                finiteData(pastInputs);</span>
+<span class="fc" id="L150">                finiteData(pastOutputs);</span>
+<span class="fc" id="L151">                meter.reserve(14L * n + 4);</span>
+<span class="fc" id="L152">                meter.formulaEvaluations += n;</span>
+<span class="fc" id="L153">                meter.filterSteps += 4L * n;</span>
+<span class="fc" id="L154">                double[] inputs = pastInputs.clone(), outputs = pastOutputs.clone();</span>
+<span class="fc" id="L155">                double[] drive = new double[n], response = new double[n], row = new double[1];</span>
+<span class="fc bfc" id="L156" title="All 2 branches covered.">                for (int i = 0; i &lt; n; i++) {</span>
+<span class="fc" id="L157">                    cancelledAt(i);</span>
+<span class="fc" id="L158">                    row[0] = inputs[i];</span>
+<span class="fc" id="L159">                    drive[i] = excitation.applyAsDouble(row);</span>
+<span class="fc" id="L160">                    requireFinite(drive[i]);</span>
+                }
+<span class="fc" id="L162">                double[] forced = filter(denominator, drive, State.zero());</span>
+<span class="fc" id="L163">                double[][] columns = {</span>
+<span class="fc" id="L164">                        filter(denominator, null, new State(1, 0), n),</span>
+<span class="fc" id="L165">                        filter(denominator, null, new State(0, 1), n)};</span>
+<span class="fc bfc" id="L166" title="All 2 branches covered.">                for (int i = 0; i &lt; n; i++) response[i] = outputs[i] - forced[i];</span>
+<span class="fc" id="L167">                cancelled();</span>
+<span class="fc" id="L168">                meter.qrSolves++;</span>
+<span class="fc" id="L169">                double[] start = CenteredLeastSquares.solveUncenteredFullRank(columns, response);</span>
+<span class="pc bpc" id="L170" title="1 of 2 branches missed.">                if (start == null) throw new ArithmeticException(&quot;unidentifiable history state&quot;);</span>
+<span class="fc" id="L171">                requireFinite(start);</span>
+<span class="fc" id="L172">                double first = start[0], second = start[1];</span>
+<span class="fc" id="L173">                double[] prediction = new double[n];</span>
+<span class="fc bfc" id="L174" title="All 2 branches covered.">                for (int i = 0; i &lt; n; i++) {</span>
+<span class="fc" id="L175">                    cancelledAt(i);</span>
+<span class="fc" id="L176">                    double y = drive[i] + first;</span>
+<span class="fc" id="L177">                    first = -denominator.first * y + second;</span>
+<span class="fc" id="L178">                    second = -denominator.second * y;</span>
+<span class="fc" id="L179">                    requireFinite(y, first, second);</span>
+<span class="fc" id="L180">                    prediction[i] = y;</span>
+                }
+<span class="fc" id="L182">                cancelled();</span>
+<span class="fc" id="L183">                double rmse = RootMeanSquareError.compute(outputs, prediction, 0);</span>
+<span class="fc" id="L184">                requireFinite(rmse);</span>
+<span class="fc" id="L185">                return new Initialization(Optional.of(new State(first, second)), rmse,</span>
+<span class="fc" id="L186">                        Status.COMPLETED, meter.snapshot());</span>
+<span class="fc" id="L187">            } catch (LimitExceeded exhausted) {</span>
+<span class="fc" id="L188">                return new Initialization(Optional.empty(), Double.POSITIVE_INFINITY,</span>
+<span class="fc" id="L189">                        Status.RESOURCE_LIMIT, meter.snapshot());</span>
+<span class="fc" id="L190">            } catch (ArithmeticException invalid) {</span>
+<span class="fc" id="L191">                return new Initialization(Optional.empty(), Double.POSITIVE_INFINITY,</span>
+<span class="fc" id="L192">                        Status.NUMERICAL_FAILURE, meter.snapshot());</span>
+            }
+        }
+
+        /** Exact noise-free state from two past outputs; useful as an explicit initialization baseline. */
+        public State stateFromPreviousOutputs(double previous, double previousPrevious) {
+<span class="nc" id="L198">            requireFinite(previous, previousPrevious);</span>
+<span class="nc" id="L199">            double first = -denominator.first * previous - denominator.second * previousPrevious;</span>
+<span class="nc" id="L200">            double second = -denominator.second * previous;</span>
+<span class="nc" id="L201">            requireFinite(first, second);</span>
+<span class="nc" id="L202">            return new State(first, second);</span>
+        }
+    }
+
+    /** Basis expressions use only x0. Each has at most 256 syntax nodes and depth 32. */
+    public record Configuration(List&lt;ScientificFormula&gt; basis, Limits limits, int maximumEvaluations,
+                                double maximumPoleRadius, double parameterTolerance) {
+<span class="fc" id="L209">        public Configuration {</span>
+<span class="fc" id="L210">            Objects.requireNonNull(basis, &quot;basis&quot;);</span>
+<span class="fc" id="L211">            Objects.requireNonNull(limits, &quot;limits&quot;);</span>
+<span class="pc bpc" id="L212" title="5 of 12 branches missed.">            if (basis.isEmpty() || basis.size() &gt; 8 || maximumEvaluations &lt; 1 || maximumEvaluations &gt; 10_000</span>
+                    || !(parameterTolerance &gt; 0) || parameterTolerance &gt; .1
+<span class="pc bpc" id="L214" title="1 of 2 branches missed.">                    || !Double.isFinite(parameterTolerance)) {</span>
+<span class="fc" id="L215">                throw new IllegalArgumentException(&quot;invalid bounded dynamics configuration&quot;);</span>
+            }
+<span class="fc" id="L217">            checkRadius(maximumPoleRadius);</span>
+<span class="fc bfc" id="L218" title="All 2 branches covered.">            for (var formula : basis) checkFormula(formula, 256, 32);</span>
+<span class="fc" id="L219">            basis = List.copyOf(basis);</span>
+<span class="fc" id="L220">        }</span>
+
+        public static Configuration defaults(List&lt;ScientificFormula&gt; basis) {
+<span class="fc" id="L223">            return new Configuration(basis, Limits.defaults(), 64, .999, 1e-8);</span>
+        }
+    }
+
+<span class="fc" id="L227">    public record Estimate(Model model, State trainingInitialState, double trainingRmse) {}</span>
+
+    /** Both estimates use training data only. Empty means no finite fit was available. */
+<span class="fc" id="L230">    public record Fit(Optional&lt;Estimate&gt; estimate, Optional&lt;Estimate&gt; initialEstimate,</span>
+                      Optional&lt;Work&gt; initialWork, Status status, Work work, Configuration configuration) {}
+
+    public static Fit fit(double[] inputs, double[] outputs, Configuration configuration) {
+<span class="fc" id="L234">        Objects.requireNonNull(configuration, &quot;configuration&quot;);</span>
+<span class="fc" id="L235">        matchingData(inputs, outputs, configuration.basis.size() + 4);</span>
+<span class="fc" id="L236">        var meter = new Meter(configuration.limits);</span>
+<span class="fc" id="L237">        Solver solver = null;</span>
+        try {
+<span class="fc" id="L239">            int n = inputs.length, width = configuration.basis.size();</span>
+<span class="fc" id="L240">            long parameters = width + 2L;</span>
+            // Includes persistent data/features, one candidate design, response, QR scratch,
+            // and small coefficient vectors. No second design is live during the QR solve.
+<span class="fc" id="L243">            meter.dimensions(n, n * (2L * width + 7) + parameters * parameters + 8 * parameters);</span>
+<span class="fc" id="L244">            finiteData(inputs);</span>
+<span class="fc" id="L245">            finiteData(outputs);</span>
+<span class="fc" id="L246">            meter.reserve(n * (width + 2L));</span>
+<span class="fc" id="L247">            solver = new Solver(inputs.clone(), outputs.clone(), configuration, meter);</span>
+<span class="fc" id="L248">            return solver.run();</span>
+<span class="fc" id="L249">        } catch (LimitExceeded exhausted) {</span>
+<span class="fc bfc" id="L250" title="All 2 branches covered.">            return solver == null ? emptyFit(configuration, meter, Status.RESOURCE_LIMIT)</span>
+<span class="fc" id="L251">                    : solver.result(Status.RESOURCE_LIMIT);</span>
+<span class="fc" id="L252">        } catch (ArithmeticException invalid) {</span>
+<span class="pc bpc" id="L253" title="1 of 2 branches missed.">            return solver == null ? emptyFit(configuration, meter, Status.NUMERICAL_FAILURE)</span>
+<span class="nc" id="L254">                    : solver.result(Status.NUMERICAL_FAILURE);</span>
+        }
+    }
+
+<span class="fc" id="L258">    private record Candidate(Estimate estimate, double firstReflection, double secondReflection) {}</span>
+
+    private static final class Solver {
+        private final double[] outputs;
+        private final Configuration configuration;
+        private final Meter meter;
+        private final double[][] features;
+        private final int n, width;
+        private Candidate best, initial;
+        private Work initialWork;
+
+<span class="fc" id="L269">        Solver(double[] inputs, double[] outputs, Configuration configuration, Meter meter) {</span>
+<span class="fc" id="L270">            this.outputs = outputs;</span>
+<span class="fc" id="L271">            this.configuration = configuration;</span>
+<span class="fc" id="L272">            this.meter = meter;</span>
+<span class="fc" id="L273">            n = inputs.length;</span>
+<span class="fc" id="L274">            width = configuration.basis.size();</span>
+<span class="fc" id="L275">            meter.formulaEvaluations += (long) n * width;</span>
+<span class="fc" id="L276">            features = new double[width][n];</span>
+<span class="fc" id="L277">            double[] row = new double[1];</span>
+<span class="fc bfc" id="L278" title="All 2 branches covered.">            for (int j = 0; j &lt; width; j++) {</span>
+<span class="fc bfc" id="L279" title="All 2 branches covered.">                for (int i = 0; i &lt; n; i++) {</span>
+<span class="fc" id="L280">                    cancelledAt(i);</span>
+<span class="fc" id="L281">                    row[0] = inputs[i];</span>
+<span class="fc" id="L282">                    features[j][i] = configuration.basis.get(j).applyAsDouble(row);</span>
+<span class="fc" id="L283">                    requireFinite(features[j][i]);</span>
+                }
+            }
+<span class="fc" id="L286">        }</span>
+
+        Fit run() {
+<span class="fc" id="L289">            double[] seed = arxSeed();</span>
+<span class="fc" id="L290">            best = evaluate(seed[0], seed[1]);</span>
+<span class="fc" id="L291">            initial = best;</span>
+<span class="fc bfc" id="L292" title="All 2 branches covered.">            if (best == null) return result(Status.NUMERICAL_FAILURE);</span>
+<span class="fc" id="L293">            initialWork = meter.snapshot();</span>
+<span class="fc" id="L294">            double step = .1;</span>
+<span class="pc bpc" id="L295" title="1 of 2 branches missed.">            while (step &gt;= configuration.parameterTolerance) {</span>
+<span class="fc" id="L296">                cancelled();</span>
+<span class="pc bpc" id="L297" title="1 of 2 branches missed.">                if (best.estimate.trainingRmse == 0) {</span>
+<span class="nc" id="L298">                    return result(Status.CONVERGED);</span>
+                }
+<span class="fc" id="L300">                Candidate origin = best;</span>
+<span class="fc" id="L301">                poll(origin, step);</span>
+<span class="pc bpc" id="L302" title="1 of 2 branches missed.">                if (best == origin) step *= .5;</span>
+<span class="fc" id="L303">            }</span>
+<span class="nc" id="L304">            return result(Status.CONVERGED);</span>
+        }
+
+        private void poll(Candidate origin, double step) {
+<span class="fc" id="L308">            consider(origin, clamp(origin.firstReflection - step), origin.secondReflection);</span>
+<span class="fc" id="L309">            consider(origin, clamp(origin.firstReflection + step), origin.secondReflection);</span>
+<span class="fc" id="L310">            consider(origin, origin.firstReflection, clamp(origin.secondReflection - step));</span>
+<span class="fc" id="L311">            consider(origin, origin.firstReflection, clamp(origin.secondReflection + step));</span>
+<span class="fc" id="L312">        }</span>
+
+        private void consider(Candidate origin, double first, double second) {
+<span class="pc bpc" id="L315" title="1 of 4 branches missed.">            if (first == origin.firstReflection &amp;&amp; second == origin.secondReflection) return;</span>
+            Candidate candidate;
+<span class="fc" id="L317">            try { candidate = evaluate(first, second); }</span>
+<span class="pc" id="L318">            catch (ArithmeticException invalid) { return; }</span>
+<span class="pc bpc" id="L319" title="2 of 4 branches missed.">            if (candidate != null &amp;&amp; candidate.estimate.trainingRmse &lt; best.estimate.trainingRmse) best = candidate;</span>
+<span class="fc" id="L320">        }</span>
+
+        private double[] arxSeed() {
+<span class="fc" id="L323">            int rows = n - 2, parameters = width + 2;</span>
+<span class="fc" id="L324">            meter.reserve((long) rows * (parameters + 1) + (long) parameters * parameters);</span>
+<span class="fc" id="L325">            double[][] columns = new double[parameters][rows];</span>
+<span class="fc" id="L326">            double[] response = new double[rows];</span>
+<span class="fc bfc" id="L327" title="All 2 branches covered.">            for (int i = 0; i &lt; rows; i++) {</span>
+<span class="fc" id="L328">                cancelledAt(i);</span>
+<span class="fc bfc" id="L329" title="All 2 branches covered.">                for (int j = 0; j &lt; width; j++) columns[j][i] = features[j][i + 2];</span>
+<span class="fc" id="L330">                columns[width][i] = -outputs[i + 1];</span>
+<span class="fc" id="L331">                columns[width + 1][i] = -outputs[i];</span>
+<span class="fc" id="L332">                response[i] = outputs[i + 2];</span>
+            }
+<span class="fc" id="L334">            cancelled();</span>
+<span class="fc" id="L335">            meter.qrSolves++;</span>
+<span class="fc" id="L336">            double[] coefficients = CenteredLeastSquares.solveUncenteredFullRank(columns, response);</span>
+<span class="pc bpc" id="L337" title="1 of 4 branches missed.">            if (coefficients == null || !finite(coefficients)) return new double[]{0, 0};</span>
+<span class="fc" id="L338">            double radius = configuration.maximumPoleRadius;</span>
+<span class="fc" id="L339">            double second = clamp(coefficients[width + 1] / (radius * radius));</span>
+<span class="fc" id="L340">            double divisor = radius * (1 + second);</span>
+<span class="pc bpc" id="L341" title="1 of 2 branches missed.">            double first = divisor == 0 ? 0 : clamp(coefficients[width] / divisor);</span>
+<span class="fc" id="L342">            return new double[]{first, second};</span>
+        }
+
+        private Candidate evaluate(double firstReflection, double secondReflection) {
+<span class="fc" id="L346">            cancelled();</span>
+<span class="fc bfc" id="L347" title="All 2 branches covered.">            if (meter.denominatorEvaluations == configuration.maximumEvaluations) throw new LimitExceeded();</span>
+<span class="fc" id="L348">            int parameters = width + 2;</span>
+<span class="fc" id="L349">            meter.reserve(n * (3L * width + 9) + (long) parameters * parameters);</span>
+<span class="fc" id="L350">            meter.denominatorEvaluations++;</span>
+<span class="fc" id="L351">            meter.filterSteps += n * (parameters + 1L);</span>
+<span class="fc" id="L352">            Denominator denominator = Denominator.fromReflection(firstReflection, secondReflection,</span>
+                    configuration.maximumPoleRadius);
+<span class="fc" id="L354">            double[][] columns = new double[parameters][];</span>
+<span class="fc bfc" id="L355" title="All 2 branches covered.">            for (int j = 0; j &lt; width; j++) columns[j] = filter(denominator, features[j], State.zero());</span>
+<span class="fc" id="L356">            columns[width] = filter(denominator, null, new State(1, 0), n);</span>
+<span class="fc" id="L357">            columns[width + 1] = filter(denominator, null, new State(0, 1), n);</span>
+<span class="fc" id="L358">            cancelled();</span>
+<span class="fc" id="L359">            meter.qrSolves++;</span>
+<span class="fc" id="L360">            double[] coefficients = CenteredLeastSquares.solveUncenteredFullRank(columns, outputs.clone());</span>
+<span class="pc bpc" id="L361" title="1 of 4 branches missed.">            if (coefficients == null || !finite(coefficients)) return null;</span>
+<span class="fc" id="L362">            double first = coefficients[width], second = coefficients[width + 1];</span>
+<span class="fc" id="L363">            double[] prediction = new double[n];</span>
+<span class="fc bfc" id="L364" title="All 2 branches covered.">            for (int i = 0; i &lt; n; i++) {</span>
+<span class="fc" id="L365">                cancelledAt(i);</span>
+<span class="fc" id="L366">                double drive = 0;</span>
+<span class="fc bfc" id="L367" title="All 2 branches covered.">                for (int j = 0; j &lt; width; j++) drive += coefficients[j] * features[j][i];</span>
+<span class="fc" id="L368">                double y = drive + first;</span>
+<span class="fc" id="L369">                first = -denominator.first * y + second;</span>
+<span class="fc" id="L370">                second = -denominator.second * y;</span>
+<span class="fc" id="L371">                requireFinite(y, first, second);</span>
+<span class="fc" id="L372">                prediction[i] = y;</span>
+            }
+<span class="fc" id="L374">            cancelled();</span>
+<span class="fc" id="L375">            double rmse = RootMeanSquareError.compute(outputs, prediction, 0);</span>
+<span class="fc" id="L376">            requireFinite(rmse);</span>
+<span class="fc" id="L377">            ScientificFormula excitation = ScientificFormula.literal(0);</span>
+<span class="fc bfc" id="L378" title="All 2 branches covered.">            for (int j = 0; j &lt; width; j++) {</span>
+<span class="fc" id="L379">                excitation = excitation.add(ScientificFormula.literal(coefficients[j])</span>
+<span class="fc" id="L380">                        .multiply(configuration.basis.get(j)));</span>
+            }
+<span class="fc" id="L382">            var estimate = new Estimate(new Model(denominator, excitation),</span>
+                    new State(coefficients[width], coefficients[width + 1]), rmse);
+<span class="fc" id="L384">            return new Candidate(estimate, firstReflection, secondReflection);</span>
+        }
+
+        Fit result(Status status) {
+<span class="fc" id="L388">            return new Fit(Optional.ofNullable(best).map(Candidate::estimate),</span>
+<span class="fc" id="L389">                    Optional.ofNullable(initial).map(Candidate::estimate), Optional.ofNullable(initialWork),</span>
+<span class="fc" id="L390">                    status, meter.snapshot(), configuration);</span>
+        }
+    }
+
+    private static Fit emptyFit(Configuration configuration, Meter meter, Status status) {
+<span class="fc" id="L395">        return new Fit(Optional.empty(), Optional.empty(), Optional.empty(), status, meter.snapshot(), configuration);</span>
+    }
+
+    private static double[] filter(Denominator denominator, double[] drive, State initial) {
+<span class="fc" id="L399">        return filter(denominator, drive, initial, drive.length);</span>
+    }
+
+    private static double[] filter(Denominator denominator, double[] drive, State initial, int count) {
+<span class="fc" id="L403">        double[] output = new double[count];</span>
+<span class="fc" id="L404">        double first = initial.first, second = initial.second;</span>
+<span class="fc bfc" id="L405" title="All 2 branches covered.">        for (int i = 0; i &lt; count; i++) {</span>
+<span class="fc" id="L406">            cancelledAt(i);</span>
+<span class="fc bfc" id="L407" title="All 2 branches covered.">            double y = (drive == null ? 0 : drive[i]) + first;</span>
+<span class="fc" id="L408">            first = -denominator.first * y + second;</span>
+<span class="fc" id="L409">            second = -denominator.second * y;</span>
+<span class="fc" id="L410">            requireFinite(y, first, second);</span>
+<span class="fc" id="L411">            output[i] = y;</span>
+        }
+<span class="fc" id="L413">        return output;</span>
+    }
+
+    private static double radius(double first, double second) {
+<span class="fc bfc" id="L417" title="All 2 branches covered.">        if (second == 0) return Math.abs(first);</span>
+<span class="fc bfc" id="L418" title="All 4 branches covered.">        if (Math.abs(first) &lt; Math.sqrt(Double.MIN_NORMAL) &amp;&amp; Math.abs(second) &lt; Double.MIN_NORMAL) {</span>
+<span class="fc" id="L419">            double scale = Math.max(Math.abs(first), Math.sqrt(Math.abs(second)));</span>
+<span class="fc" id="L420">            double normalizedFirst = first / scale, normalizedSecond = (second / scale) / scale;</span>
+<span class="fc" id="L421">            double discriminant = Math.fma(normalizedFirst, normalizedFirst, -4 * normalizedSecond);</span>
+<span class="fc bfc" id="L422" title="All 2 branches covered.">            return discriminant &lt; 0 ? Math.sqrt(second)</span>
+<span class="fc" id="L423">                    : scale * ((Math.abs(normalizedFirst) + Math.sqrt(discriminant)) * .5);</span>
+        }
+<span class="fc" id="L425">        double discriminant = Math.fma(first, first, -4 * second);</span>
+<span class="fc bfc" id="L426" title="All 2 branches covered.">        return discriminant &lt; 0 ? Math.sqrt(second) : (Math.abs(first) + Math.sqrt(discriminant)) * .5;</span>
+    }
+
+    private static void checkRadius(double radius) {
+<span class="pc bpc" id="L430" title="2 of 6 branches missed.">        if (!(radius &gt; 0) || radius &gt; MAXIMUM_POLE_RADIUS || !Double.isFinite(radius)) {</span>
+<span class="fc" id="L431">            throw new IllegalArgumentException(&quot;maximum pole radius must lie in (0,0.999999]&quot;);</span>
+        }
+<span class="fc" id="L433">    }</span>
+
+    private static void checkFormula(ScientificFormula formula, int maximumNodes, int maximumDepth) {
+<span class="fc" id="L436">        Objects.requireNonNull(formula, &quot;formula&quot;);</span>
+<span class="fc" id="L437">        Expr tree = formula.portableTree().orElseThrow(</span>
+<span class="fc" id="L438">                () -&gt; new IllegalArgumentException(&quot;a portable pure input expression is required&quot;));</span>
+<span class="fc" id="L439">        int[] remaining = {maximumNodes};</span>
+<span class="fc" id="L440">        checkNode(tree, 0, maximumDepth, remaining);</span>
+<span class="fc" id="L441">    }</span>
+
+    private static void checkNode(Expr tree, int depth, int maximumDepth, int[] remaining) {
+<span class="fc bfc" id="L444" title="All 4 branches covered.">        if (depth &gt; maximumDepth || --remaining[0] &lt; 0) {</span>
+<span class="fc" id="L445">            throw new IllegalArgumentException(&quot;input expression exceeds syntax bounds&quot;);</span>
+        }
+<span class="fc bfc" id="L447" title="All 4 branches covered.">        if (tree instanceof VariableExpr variable &amp;&amp; !variable.name().equals(&quot;x0&quot;)) {</span>
+<span class="fc" id="L448">            throw new IllegalArgumentException(&quot;input expression must use only x0&quot;);</span>
+        }
+<span class="fc bfc" id="L450" title="All 2 branches covered.">        if (tree instanceof FunctionExpr function) {</span>
+<span class="fc bfc" id="L451" title="All 2 branches covered.">            for (Expr child : function.arguments()) checkNode(child, depth + 1, maximumDepth, remaining);</span>
+        }
+<span class="fc" id="L453">    }</span>
+
+    private static void matchingData(double[] inputs, double[] outputs, int minimum) {
+<span class="fc" id="L456">        Objects.requireNonNull(inputs, &quot;inputs&quot;);</span>
+<span class="fc" id="L457">        Objects.requireNonNull(outputs, &quot;outputs&quot;);</span>
+<span class="pc bpc" id="L458" title="2 of 4 branches missed.">        if (inputs.length != outputs.length || inputs.length &lt; minimum) {</span>
+<span class="nc" id="L459">            throw new IllegalArgumentException(&quot;matching input/output arrays with sufficient samples required&quot;);</span>
+        }
+<span class="fc" id="L461">    }</span>
+
+<span class="fc" id="L463">    private static double clamp(double value) { return Math.max(-1, Math.min(1, value)); }</span>
+    private static boolean finite(double[] values) {
+<span class="pc bpc" id="L465" title="1 of 4 branches missed.">        for (double value : values) if (!Double.isFinite(value)) return false;</span>
+<span class="fc" id="L466">        return true;</span>
+    }
+    private static void finiteData(double[] values) {
+<span class="pc bpc" id="L469" title="1 of 2 branches missed.">        if (!finite(values)) throw new IllegalArgumentException(&quot;observations must be finite&quot;);</span>
+<span class="fc" id="L470">    }</span>
+    private static void requireFinite(double[] values) {
+<span class="pc bpc" id="L472" title="1 of 2 branches missed.">        if (!finite(values)) throw new ArithmeticException(&quot;non-finite dynamics evaluation&quot;);</span>
+<span class="fc" id="L473">    }</span>
+    private static void requireFinite(double value) {
+<span class="fc bfc" id="L475" title="All 2 branches covered.">        if (!Double.isFinite(value)) throw new ArithmeticException(&quot;non-finite dynamics evaluation&quot;);</span>
+<span class="fc" id="L476">    }</span>
+    private static void requireFinite(double first, double second) {
+<span class="nc" id="L478">        requireFinite(first);</span>
+<span class="nc" id="L479">        requireFinite(second);</span>
+<span class="nc" id="L480">    }</span>
+    private static void requireFinite(double first, double second, double third) {
+<span class="fc" id="L482">        requireFinite(first);</span>
+<span class="fc" id="L483">        requireFinite(second);</span>
+<span class="fc" id="L484">        requireFinite(third);</span>
+<span class="fc" id="L485">    }</span>
+<span class="fc bfc" id="L486" title="All 2 branches covered.">    private static void cancelledAt(int index) { if ((index &amp; 255) == 0) cancelled(); }</span>
+    private static void cancelled() {
+<span class="fc bfc" id="L488" title="All 2 branches covered.">        if (Thread.currentThread().isInterrupted()) throw new CancellationException(&quot;dynamics interrupted&quot;);</span>
+<span class="fc" id="L489">    }</span>
+
+    private static final class LimitExceeded extends RuntimeException {
+        private static final long serialVersionUID = 1L;
+    }
+
+    private static final class Meter {
+        private final Limits limits;
+        private long reserved, formulaEvaluations, filterSteps;
+        private int qrSolves, denominatorEvaluations;
+<span class="fc" id="L499">        Meter(Limits limits) { this.limits = Objects.requireNonNull(limits, &quot;limits&quot;); cancelled(); }</span>
+        void dimensions(int samples, long cells) {
+<span class="fc" id="L501">            cancelled();</span>
+<span class="fc bfc" id="L502" title="All 4 branches covered.">            if (samples &gt; limits.maximumSamples || cells &gt; limits.maximumMatrixCells) throw new LimitExceeded();</span>
+<span class="fc" id="L503">        }</span>
+        void reserve(long amount) {
+<span class="fc" id="L505">            cancelled();</span>
+<span class="fc bfc" id="L506" title="All 2 branches covered.">            if (amount &gt; limits.maximumWork - reserved) throw new LimitExceeded();</span>
+<span class="fc" id="L507">            reserved += amount;</span>
+<span class="fc" id="L508">        }</span>
+<span class="fc" id="L509">        Work snapshot() { return new Work(reserved, formulaEvaluations, filterSteps, qrSolves, denominatorEvaluations); }</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

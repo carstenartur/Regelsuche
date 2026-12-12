@@ -240,7 +240,7 @@ final class ModelValidation {
 <span class="fc bfc" id="L240" title="All 2 branches covered.">        for (int column = 0; column &lt; x[0].length; column++) {</span>
 <span class="fc" id="L241">            int feature = column;</span>
 <span class="fc" id="L242">            double[] marginal = Arrays.stream(x).mapToDouble(p -&gt; p[feature]).sorted().toArray();</span>
-<span class="pc bpc" id="L243" title="1 of 2 branches missed.">            if (marginal[0] == marginal[marginal.length - 1]) continue;</span>
+<span class="fc bfc" id="L243" title="All 2 branches covered.">            if (marginal[0] == marginal[marginal.length - 1]) continue;</span>
 <span class="fc bfc" id="L244" title="All 2 branches covered.">            for (int anchor = 0; anchor &lt; Math.min(x.length, ANCHOR_COUNT); anchor++) {</span>
 <span class="fc" id="L245">                double[] observed = x[anchor * x.length / Math.min(x.length, ANCHOR_COUNT)];</span>
 <span class="fc bfc" id="L246" title="All 2 branches covered.">                for (int percent : PROBE_PERCENTILES) {</span>

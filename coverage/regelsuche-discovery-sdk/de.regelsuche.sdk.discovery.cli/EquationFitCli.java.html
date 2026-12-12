@@ -1,8 +1,11 @@
 <?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../../jacoco-resources/report.gif" type="image/gif"/><title>EquationFitCli.java</title><link rel="stylesheet" href="../../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../../index.html" class="el_report">Regelsuche Coverage</a> &gt; <a href="../index.html" class="el_bundle">regelsuche-discovery-sdk</a> &gt; <a href="index.source.html" class="el_package">de.regelsuche.sdk.discovery.cli</a> &gt; <span class="el_source">EquationFitCli.java</span></div><h1>EquationFitCli.java</h1><pre class="source lang-java linenums">package de.regelsuche.sdk.discovery.cli;
 
 import de.regelsuche.discovery.scientific.EquationProviderConfiguration;
+import de.regelsuche.discovery.scientific.EquationProviderPlan;
+import de.regelsuche.discovery.scientific.EquationSearchConfiguration;
 import de.regelsuche.discovery.scientific.ScientificSearchReport;
 import de.regelsuche.math.algorithms.scientific.EquationModel;
+import de.regelsuche.math.algorithms.scientific.EquationSearchEvidence;
 import de.regelsuche.math.algorithms.scientific.EquationSearchOptions;
 import de.regelsuche.math.algorithms.scientific.EquationSearchResult;
 import de.regelsuche.math.algorithms.scientific.RankedEquation;
@@ -11,6 +14,7 @@ import de.regelsuche.sdk.discovery.RegelsucheDiscovery;
 import java.io.BufferedInputStream;
 import java.io.DataInputStream;
 import java.io.PrintStream;
+import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
 import java.util.TreeMap;
@@ -21,194 +25,242 @@ public final class EquationFitCli {
     private EquationFitCli() { }
 
     /** Cumulative generator ablations, independent of how the validated ranking is read. */
-<span class="fc" id="L24">    enum Profile {</span>
-<span class="fc" id="L25">        JOINT(EquationSearchOptions.broadSearch().withJointCoordinatePairs()),</span>
-<span class="fc" id="L26">        RECOMBINED(JOINT.options.withRecombinedResponses()),</span>
-<span class="fc" id="L27">        EXPANDED(RECOMBINED.options.withExpandedCoordinateLaws()),</span>
-<span class="fc" id="L28">        PROJECTED(EXPANDED.options.withProjectedCoordinateLaws()),</span>
-<span class="fc" id="L29">        DECIMAL(PROJECTED.options.withShortDecimalCoefficients()),</span>
-<span class="fc" id="L30">        NESTED(DECIMAL.options.withNestedCoordinateLaws()),</span>
-<span class="fc" id="L31">        INNER(NESTED.options.withInnerCoordinateCoefficients()),</span>
-<span class="fc" id="L32">        SHARED(INNER.options.withSharedSubexpressions()),</span>
-<span class="fc" id="L33">        ROBUST(SHARED.options.withRobustFitting()),</span>
-<span class="fc" id="L34">        TRANSLATED(SHARED.options.withTranslatedResponses()),</span>
-<span class="fc" id="L35">        RECOVERED(TRANSLATED.options.withSymbolicCoefficientRecovery());</span>
+<span class="fc" id="L28">    enum Profile {</span>
+<span class="fc" id="L29">        JOINT(EquationSearchOptions.broadSearch().withJointCoordinatePairs()),</span>
+<span class="fc" id="L30">        RECOMBINED(JOINT.options.withRecombinedResponses()),</span>
+<span class="fc" id="L31">        EXPANDED(RECOMBINED.options.withExpandedCoordinateLaws()),</span>
+<span class="fc" id="L32">        PROJECTED(EXPANDED.options.withProjectedCoordinateLaws()),</span>
+<span class="fc" id="L33">        DECIMAL(PROJECTED.options.withShortDecimalCoefficients()),</span>
+<span class="fc" id="L34">        NESTED(DECIMAL.options.withNestedCoordinateLaws()),</span>
+<span class="fc" id="L35">        INNER(NESTED.options.withInnerCoordinateCoefficients()),</span>
+<span class="fc" id="L36">        SHARED(INNER.options.withSharedSubexpressions()),</span>
+<span class="fc" id="L37">        ROBUST(SHARED.options.withRobustFitting()),</span>
+<span class="fc" id="L38">        TRANSLATED(SHARED.options.withTranslatedResponses()),</span>
+<span class="fc" id="L39">        RECOVERED(TRANSLATED.options.withSymbolicCoefficientRecovery());</span>
 
         final EquationSearchOptions options;
 
-<span class="fc" id="L39">        Profile(EquationSearchOptions options) {</span>
-<span class="fc" id="L40">            this.options = options;</span>
-<span class="fc" id="L41">        }</span>
+<span class="fc" id="L43">        Profile(EquationSearchOptions options) {</span>
+<span class="fc" id="L44">            this.options = options;</span>
+<span class="fc" id="L45">        }</span>
     }
 
-<span class="fc" id="L44">    enum Selection {</span>
-<span class="fc" id="L45">        PARSIMONIOUS, BEST, RELATIVE, EXTRAPOLATION, GUARDED, BOUNDED, CV, CV_SYMBOLIC, CV_STABLE, CV_REGULARIZED;</span>
+<span class="fc" id="L48">    enum Selection {</span>
+<span class="fc" id="L49">        PARSIMONIOUS, BEST, RELATIVE, EXTRAPOLATION, GUARDED, BOUNDED, CV, CV_SYMBOLIC, CV_STABLE, CV_REGULARIZED;</span>
 
         boolean crossValidated() {
-<span class="fc bfc" id="L48" title="All 8 branches covered.">            return this == CV || this == CV_SYMBOLIC || this == CV_STABLE || this == CV_REGULARIZED;</span>
+<span class="fc bfc" id="L52" title="All 8 branches covered.">            return this == CV || this == CV_SYMBOLIC || this == CV_STABLE || this == CV_REGULARIZED;</span>
         }
 
         Optional&lt;RankedEquation&gt; choose(EquationSearchResult result, double[][] x, double[] y) {
-<span class="pc bpc" id="L52" title="4 of 7 branches missed.">            return switch (this) {</span>
-<span class="fc" id="L53">                case PARSIMONIOUS -&gt; result.parsimonious().or(result::best);</span>
-<span class="nc" id="L54">                case BEST -&gt; result.best();</span>
-<span class="nc" id="L55">                case RELATIVE -&gt; result.relativeErrorSelection();</span>
-<span class="nc" id="L56">                case EXTRAPOLATION -&gt; result.selectForExtrapolation(x, y);</span>
-<span class="fc" id="L57">                case GUARDED -&gt; guarded(result, x);</span>
-<span class="fc" id="L58">                case BOUNDED -&gt; RepeatedEquationValidation.bounded(result, x, y);</span>
+<span class="pc bpc" id="L56" title="4 of 7 branches missed.">            return switch (this) {</span>
+<span class="fc" id="L57">                case PARSIMONIOUS -&gt; result.parsimonious().or(result::best);</span>
+<span class="nc" id="L58">                case BEST -&gt; result.best();</span>
+<span class="nc" id="L59">                case RELATIVE -&gt; result.relativeErrorSelection();</span>
+<span class="nc" id="L60">                case EXTRAPOLATION -&gt; result.selectForExtrapolation(x, y);</span>
+<span class="fc" id="L61">                case GUARDED -&gt; guarded(result, x);</span>
+<span class="fc" id="L62">                case BOUNDED -&gt; RepeatedEquationValidation.bounded(result, x, y);</span>
                 case CV, CV_SYMBOLIC, CV_STABLE, CV_REGULARIZED -&gt;
-<span class="nc" id="L60">                        throw new IllegalStateException(&quot;Cross-validation requires fresh fold fits&quot;);</span>
+<span class="nc" id="L64">                        throw new IllegalStateException(&quot;Cross-validation requires fresh fold fits&quot;);</span>
             };
         }
 
         // A stress assumption, not a physical domain. Reject indeterminate bounds as well
         // as poles. Never silently restore the rejected winner if no alternative passes.
         private static Optional&lt;RankedEquation&gt; guarded(EquationSearchResult result, double[][] x) {
-<span class="fc" id="L67">            double[] lower = x[0].clone();</span>
-<span class="fc" id="L68">            double[] upper = x[0].clone();</span>
-<span class="fc bfc" id="L69" title="All 2 branches covered.">            for (double[] row : x) {</span>
-<span class="fc bfc" id="L70" title="All 2 branches covered.">                for (int j = 0; j &lt; row.length; j++) {</span>
-<span class="fc" id="L71">                    lower[j] = Math.min(lower[j], row[j]);</span>
-<span class="fc" id="L72">                    upper[j] = Math.max(upper[j], row[j]);</span>
+<span class="fc" id="L71">            double[] lower = x[0].clone();</span>
+<span class="fc" id="L72">            double[] upper = x[0].clone();</span>
+<span class="fc bfc" id="L73" title="All 2 branches covered.">            for (double[] row : x) {</span>
+<span class="fc bfc" id="L74" title="All 2 branches covered.">                for (int j = 0; j &lt; row.length; j++) {</span>
+<span class="fc" id="L75">                    lower[j] = Math.min(lower[j], row[j]);</span>
+<span class="fc" id="L76">                    upper[j] = Math.max(upper[j], row[j]);</span>
                 }
             }
-<span class="fc bfc" id="L75" title="All 2 branches covered.">            for (int j = 0; j &lt; lower.length; j++) {</span>
-<span class="fc" id="L76">                double margin = upper[j] * 0.5 - lower[j] * 0.5;</span>
-<span class="fc" id="L77">                lower[j] = Math.max(-Double.MAX_VALUE, lower[j] - margin);</span>
-<span class="fc" id="L78">                upper[j] = Math.min(Double.MAX_VALUE, upper[j] + margin);</span>
+<span class="fc bfc" id="L79" title="All 2 branches covered.">            for (int j = 0; j &lt; lower.length; j++) {</span>
+<span class="fc" id="L80">                double margin = upper[j] * 0.5 - lower[j] * 0.5;</span>
+<span class="fc" id="L81">                lower[j] = Math.max(-Double.MAX_VALUE, lower[j] - margin);</span>
+<span class="fc" id="L82">                upper[j] = Math.min(Double.MAX_VALUE, upper[j] + margin);</span>
             }
-<span class="fc" id="L80">            return result.selectForBox(lower, upper, -Double.MAX_VALUE, Double.MAX_VALUE);</span>
+<span class="fc" id="L84">            return result.selectForBox(lower, upper, -Double.MAX_VALUE, Double.MAX_VALUE);</span>
         }
     }
 
-    record Settings(Profile profile, Selection selection, EquationProviderConfiguration providers,
-                    boolean exportCandidates) {
+<span class="fc" id="L88">    record Settings(Profile profile, Selection selection, EquationProviderPlan providers,</span>
+                    boolean exportCandidates, boolean providerRequested) {
         Settings(Profile profile, Selection selection) {
-<span class="fc" id="L87">            this(profile, selection, EquationProviderConfiguration.none(), false);</span>
-<span class="fc" id="L88">        }</span>
-        Settings(Profile profile, Selection selection, EquationProviderConfiguration providers) {
-<span class="nc" id="L90">            this(profile, selection, providers, false);</span>
-<span class="nc" id="L91">        }</span>
-<span class="fc" id="L92">        Settings {</span>
-<span class="fc bfc" id="L93" title="All 4 branches covered.">            if (exportCandidates &amp;&amp; selection.crossValidated()) {</span>
-<span class="fc" id="L94">                throw new IllegalArgumentException(&quot;--export-candidates is unsupported with cross-validation selections; the complete final pool is not available&quot;);</span>
-            }
-<span class="fc bfc" id="L96" title="All 4 branches covered.">            if (providers.enabled() &amp;&amp; selection.crossValidated()) {</span>
-<span class="fc" id="L97">                throw new IllegalArgumentException(&quot;--provider is unsupported with cross-validation selections; use a holdout selection&quot;);</span>
-            }
-<span class="fc" id="L99">        }</span>
+<span class="fc" id="L91">            this(profile, selection, EquationProviderConfiguration.none(), false, false);</span>
+<span class="fc" id="L92">        }</span>
+        Settings(Profile profile, Selection selection, EquationProviderPlan providers) {
+<span class="nc" id="L94">            this(profile, selection, providers, false, true);</span>
+<span class="nc" id="L95">        }</span>
+        Settings(Profile profile, Selection selection, EquationProviderPlan providers, boolean exportCandidates) {
+<span class="nc" id="L97">            this(profile, selection, providers, exportCandidates, true);</span>
+<span class="nc" id="L98">        }</span>
+        EquationSearchConfiguration configuration() {
+<span class="fc" id="L100">            return new EquationSearchConfiguration(profile.options, providers);</span>
+        }
         static Settings parse(String... args) {
-<span class="fc" id="L101">            Profile profile = null;</span>
-<span class="fc" id="L102">            Selection selection = null;</span>
-<span class="fc" id="L103">            EquationProviderConfiguration providers = null;</span>
-<span class="fc" id="L104">            Boolean exportCandidates = null;</span>
-<span class="fc bfc" id="L105" title="All 2 branches covered.">            for (int i = 0; i &lt; args.length; i += 2) {</span>
-<span class="fc bfc" id="L106" title="All 2 branches covered.">                if (i + 1 == args.length) throw new IllegalArgumentException(&quot;Missing value for &quot; + args[i]);</span>
-<span class="fc bfc" id="L107" title="All 4 branches covered.">                if (args[i].equals(&quot;--profile&quot;) &amp;&amp; profile == null) {</span>
-<span class="fc" id="L108">                    profile = named(Profile.values(), args[i + 1]);</span>
-<span class="pc bpc" id="L109" title="1 of 4 branches missed.">                } else if (args[i].equals(&quot;--selection&quot;) &amp;&amp; selection == null) {</span>
-<span class="fc" id="L110">                    selection = named(Selection.values(), args[i + 1]);</span>
-<span class="fc bfc" id="L111" title="All 4 branches covered.">                } else if (args[i].equals(&quot;--provider&quot;) &amp;&amp; providers == null) {</span>
-<span class="fc" id="L112">                    providers = EquationProviderConfiguration.named(args[i + 1]);</span>
-<span class="pc bpc" id="L113" title="1 of 4 branches missed.">                } else if (args[i].equals(&quot;--provider-config&quot;) &amp;&amp; providers == null) {</span>
-<span class="fc" id="L114">                    providers = EquationProviderConfiguration.parse(args[i + 1]);</span>
-<span class="fc bfc" id="L115" title="All 4 branches covered.">                } else if (args[i].equals(&quot;--export-candidates&quot;) &amp;&amp; exportCandidates == null) {</span>
-<span class="fc bfc" id="L116" title="All 4 branches covered.">                    if (!args[i + 1].equals(&quot;true&quot;) &amp;&amp; !args[i + 1].equals(&quot;false&quot;)) {</span>
-<span class="fc" id="L117">                        throw new IllegalArgumentException(&quot;--export-candidates expects true or false&quot;);</span>
+<span class="fc" id="L103">            Profile profile = null;</span>
+<span class="fc" id="L104">            Selection selection = null;</span>
+<span class="fc" id="L105">            EquationProviderPlan providers = null;</span>
+<span class="fc" id="L106">            Boolean exportCandidates = null;</span>
+<span class="fc bfc" id="L107" title="All 2 branches covered.">            for (int i = 0; i &lt; args.length; i += 2) {</span>
+<span class="fc bfc" id="L108" title="All 2 branches covered.">                if (i + 1 == args.length) throw new IllegalArgumentException(&quot;Missing value for &quot; + args[i]);</span>
+<span class="fc bfc" id="L109" title="All 4 branches covered.">                if (args[i].equals(&quot;--profile&quot;) &amp;&amp; profile == null) {</span>
+<span class="fc" id="L110">                    profile = named(Profile.values(), args[i + 1]);</span>
+<span class="pc bpc" id="L111" title="1 of 4 branches missed.">                } else if (args[i].equals(&quot;--selection&quot;) &amp;&amp; selection == null) {</span>
+<span class="fc" id="L112">                    selection = named(Selection.values(), args[i + 1]);</span>
+<span class="fc bfc" id="L113" title="All 4 branches covered.">                } else if (args[i].equals(&quot;--provider&quot;) &amp;&amp; providers == null) {</span>
+<span class="fc" id="L114">                    providers = EquationProviderPlan.named(args[i + 1]);</span>
+<span class="pc bpc" id="L115" title="1 of 4 branches missed.">                } else if (args[i].equals(&quot;--provider-config&quot;) &amp;&amp; providers == null) {</span>
+<span class="fc" id="L116">                    providers = EquationProviderPlan.parse(args[i + 1]);</span>
+<span class="fc bfc" id="L117" title="All 4 branches covered.">                } else if (args[i].equals(&quot;--export-candidates&quot;) &amp;&amp; exportCandidates == null) {</span>
+<span class="fc bfc" id="L118" title="All 4 branches covered.">                    if (!args[i + 1].equals(&quot;true&quot;) &amp;&amp; !args[i + 1].equals(&quot;false&quot;)) {</span>
+<span class="fc" id="L119">                        throw new IllegalArgumentException(&quot;--export-candidates expects true or false&quot;);</span>
                     }
-<span class="fc" id="L119">                    exportCandidates = Boolean.valueOf(args[i + 1]);</span>
+<span class="fc" id="L121">                    exportCandidates = Boolean.valueOf(args[i + 1]);</span>
                 } else {
-<span class="fc" id="L121">                    throw new IllegalArgumentException(&quot;Unknown or duplicate argument &quot; + args[i]);</span>
+<span class="fc" id="L123">                    throw new IllegalArgumentException(&quot;Unknown or duplicate argument &quot; + args[i]);</span>
                 }
             }
-<span class="fc bfc" id="L124" title="All 2 branches covered.">            return new Settings(profile == null ? Profile.JOINT : profile,</span>
-<span class="fc bfc" id="L125" title="All 2 branches covered.">                    selection == null ? Selection.PARSIMONIOUS : selection,</span>
-<span class="fc bfc" id="L126" title="All 2 branches covered.">                    providers == null ? EquationProviderConfiguration.none() : providers,</span>
-<span class="fc" id="L127">                    Boolean.TRUE.equals(exportCandidates));</span>
+<span class="fc bfc" id="L126" title="All 2 branches covered.">            return new Settings(profile == null ? Profile.JOINT : profile,</span>
+<span class="fc bfc" id="L127" title="All 2 branches covered.">                    selection == null ? Selection.PARSIMONIOUS : selection,</span>
+<span class="fc bfc" id="L128" title="All 2 branches covered.">                    providers == null ? EquationProviderConfiguration.none() : providers,</span>
+<span class="fc bfc" id="L129" title="All 2 branches covered.">                    Boolean.TRUE.equals(exportCandidates), providers != null);</span>
         }
 
         private static &lt;T extends Enum&lt;T&gt;&gt; T named(T[] values, String name) {
-<span class="fc bfc" id="L131" title="All 2 branches covered.">            for (T value : values) {</span>
-<span class="fc bfc" id="L132" title="All 2 branches covered.">                if (value.name().toLowerCase(Locale.ROOT).equals(name)) return value;</span>
+<span class="fc bfc" id="L133" title="All 2 branches covered.">            for (T value : values) {</span>
+<span class="fc bfc" id="L134" title="All 2 branches covered.">                if (value.name().toLowerCase(Locale.ROOT).equals(name)) return value;</span>
             }
-<span class="fc" id="L134">            throw new IllegalArgumentException(&quot;Unknown &quot; + values[0].getDeclaringClass().getSimpleName() + &quot;: &quot; + name);</span>
+<span class="fc" id="L136">            throw new IllegalArgumentException(&quot;Unknown &quot; + values[0].getDeclaringClass().getSimpleName() + &quot;: &quot; + name);</span>
         }
     }
 
     public static void main(String[] args) throws Exception {
-<span class="fc" id="L139">        var settings = Settings.parse(args);</span>
-<span class="fc" id="L140">        try (var input = new DataInputStream(new BufferedInputStream(System.in))) {</span>
-<span class="fc" id="L141">            int rows = input.readInt();</span>
-<span class="fc" id="L142">            int columns = input.readInt();</span>
-<span class="pc bpc" id="L143" title="2 of 4 branches missed.">            if (rows &lt; 8 || columns &lt; 1) {</span>
-<span class="nc" id="L144">                throw new IllegalArgumentException(&quot;Expected at least eight rows and one input column&quot;);</span>
+<span class="fc" id="L141">        var settings = Settings.parse(args);</span>
+<span class="fc" id="L142">        try (var input = new DataInputStream(new BufferedInputStream(System.in))) {</span>
+<span class="fc" id="L143">            int rows = input.readInt();</span>
+<span class="fc" id="L144">            int columns = input.readInt();</span>
+<span class="pc bpc" id="L145" title="2 of 4 branches missed.">            if (rows &lt; 8 || columns &lt; 1) {</span>
+<span class="nc" id="L146">                throw new IllegalArgumentException(&quot;Expected at least eight rows and one input column&quot;);</span>
             }
-<span class="pc bpc" id="L146" title="3 of 4 branches missed.">            if (settings.selection().crossValidated() &amp;&amp; rows &lt; 12) {</span>
-<span class="nc" id="L147">                throw new IllegalArgumentException(&quot;Cross-validation requires at least twelve training rows&quot;);</span>
+<span class="pc bpc" id="L148" title="3 of 4 branches missed.">            if (settings.selection().crossValidated() &amp;&amp; rows &lt; 12) {</span>
+<span class="nc" id="L149">                throw new IllegalArgumentException(&quot;Cross-validation requires at least twelve training rows&quot;);</span>
             }
-<span class="fc" id="L149">            double[][] x = new double[rows][];</span>
-<span class="fc" id="L150">            double[] y = new double[rows];</span>
-<span class="fc bfc" id="L151" title="All 2 branches covered.">            for (int i = 0; i &lt; rows; i++) {</span>
-<span class="fc" id="L152">                x[i] = new double[columns];</span>
-<span class="fc bfc" id="L153" title="All 2 branches covered.">                for (int j = 0; j &lt; columns; j++) x[i][j] = input.readDouble();</span>
-<span class="fc" id="L154">                y[i] = input.readDouble();</span>
+<span class="fc" id="L151">            double[][] x = new double[rows][];</span>
+<span class="fc" id="L152">            double[] y = new double[rows];</span>
+<span class="fc bfc" id="L153" title="All 2 branches covered.">            for (int i = 0; i &lt; rows; i++) {</span>
+<span class="fc" id="L154">                x[i] = new double[columns];</span>
+<span class="fc bfc" id="L155" title="All 2 branches covered.">                for (int j = 0; j &lt; columns; j++) x[i][j] = input.readDouble();</span>
+<span class="fc" id="L156">                y[i] = input.readDouble();</span>
             }
-<span class="pc bpc" id="L156" title="1 of 2 branches missed.">            if (input.read() != -1) throw new IllegalArgumentException(&quot;Unexpected trailing matrix data&quot;);</span>
-<span class="pc bpc" id="L157" title="1 of 2 branches missed.">            fit(settings, x, y, args.length &gt; 0, System.out);</span>
+<span class="pc bpc" id="L158" title="1 of 2 branches missed.">            if (input.read() != -1) throw new IllegalArgumentException(&quot;Unexpected trailing matrix data&quot;);</span>
+<span class="pc bpc" id="L159" title="1 of 2 branches missed.">            fit(settings, x, y, args.length &gt; 0, System.out);</span>
         }
-<span class="fc" id="L159">    }</span>
+<span class="fc" id="L161">    }</span>
 
     static void fit(Settings settings, double[][] x, double[] y, boolean diagnostics, PrintStream out) {
-        EquationModel model;
-        int rank;
-        int count;
-<span class="fc bfc" id="L165" title="All 2 branches covered.">        if (settings.selection().crossValidated()) {</span>
-<span class="fc" id="L166">            var options = settings.profile().options;</span>
-<span class="fc bfc" id="L167" title="All 3 branches covered.">            var validation = switch (settings.selection()) {</span>
-<span class="fc" id="L168">                case CV_REGULARIZED -&gt; RepeatedEquationValidation.fitRegularized(x, y, options);</span>
-<span class="fc" id="L169">                case CV_STABLE -&gt; RepeatedEquationValidation.fitStable(x, y, options);</span>
-<span class="pc bpc" id="L170" title="1 of 2 branches missed.">                default -&gt; RepeatedEquationValidation.fit(x, y, options, settings.selection() == Selection.CV);</span>
+<span class="fc bfc" id="L164" title="All 2 branches covered.">        var selected = settings.selection().crossValidated()</span>
+<span class="fc" id="L165">                ? fitCrossValidated(settings, x, y, diagnostics, out)</span>
+<span class="fc" id="L166">                : fitConfigured(settings, x, y, diagnostics, out);</span>
+<span class="fc bfc" id="L167" title="All 2 branches covered.">        if (diagnostics) {</span>
+<span class="fc" id="L168">            out.println(&quot;PROFILE\t&quot; + settings.profile().name().toLowerCase(Locale.ROOT));</span>
+<span class="fc" id="L169">            out.println(&quot;SELECTION\t&quot; + settings.selection().name().toLowerCase(Locale.ROOT));</span>
+<span class="fc" id="L170">            out.println(&quot;CANDIDATES\t&quot; + selected.symbolicCount());</span>
+<span class="fc" id="L171">            out.println(&quot;FAMILY\t&quot; + selected.model().family());</span>
+<span class="fc" id="L172">            out.println(&quot;RANK\t&quot; + selected.symbolicRank());</span>
+        }
+<span class="fc" id="L174">        out.println(&quot;FORMULA\t&quot; + selected.model().expression());</span>
+<span class="fc" id="L175">    }</span>
+
+    // Keep the native selected model and legacy symbolic metadata separate from pool indices.
+<span class="fc" id="L178">    private record FitSelection(EquationModel model, int symbolicRank, int symbolicCount) { }</span>
+
+    private static FitSelection fitCrossValidated(Settings settings, double[][] x, double[] y,
+                                                  boolean diagnostics, PrintStream out) {
+<span class="fc" id="L182">        var options = settings.profile().options;</span>
+        RepeatedEquationValidation.Result validation;
+<span class="pc bpc" id="L184" title="1 of 4 branches missed.">        if (settings.exportCandidates() || settings.providerRequested()) {</span>
+<span class="fc bfc" id="L185" title="All 4 branches covered.">            var mode = switch (settings.selection()) {</span>
+<span class="fc" id="L186">                case CV_REGULARIZED -&gt; RepeatedEquationValidation.Mode.REGULARIZED;</span>
+<span class="fc" id="L187">                case CV_STABLE -&gt; RepeatedEquationValidation.Mode.STABLE;</span>
+<span class="fc" id="L188">                case CV -&gt; RepeatedEquationValidation.Mode.LINEAR;</span>
+<span class="fc" id="L189">                default -&gt; RepeatedEquationValidation.Mode.SYMBOLIC;</span>
             };
-<span class="fc" id="L172">            model = validation.model();</span>
-<span class="fc" id="L173">            rank = validation.rank();</span>
-<span class="fc" id="L174">            count = validation.candidates();</span>
-<span class="pc bpc" id="L175" title="1 of 2 branches missed.">            if (diagnostics) {</span>
-<span class="fc" id="L176">                out.println(&quot;CV_WINNER\t&quot; + validation.winner());</span>
-<span class="fc" id="L177">                out.println(&quot;CV_PREDICTIONS\t&quot; + validation.predictions());</span>
-<span class="fc bfc" id="L178" title="All 4 branches covered.">                if (settings.selection() == Selection.CV_STABLE || settings.selection() == Selection.CV_REGULARIZED) {</span>
-<span class="fc" id="L179">                    out.println(&quot;CV_REJECTED\t&quot; + String.join(&quot;,&quot;, new TreeSet&lt;&gt;(validation.rejected())));</span>
-                }
-<span class="fc bfc" id="L181" title="All 2 branches covered.">                if (settings.selection() == Selection.CV_REGULARIZED) {</span>
-<span class="fc" id="L182">                    new TreeMap&lt;&gt;(validation.alternatives()).forEach((rule, candidate) -&gt;</span>
-<span class="fc" id="L183">                            out.println(&quot;CV_MODEL_&quot; + rule + &quot;\t&quot; + candidate.expression()));</span>
-                }
-<span class="fc" id="L185">                new TreeMap&lt;&gt;(validation.mse()).forEach((rule, score) -&gt;</span>
-<span class="fc" id="L186">                        out.println(&quot;CV_MSE_&quot; + rule + &quot;\t&quot; + score));</span>
-            }
-<span class="fc" id="L188">        } else {</span>
-<span class="fc" id="L189">            var run = RegelsucheDiscovery.discoverConfiguredEquations(x, y, settings.profile().options, settings.providers());</span>
-<span class="fc" id="L190">            var result = run.result();</span>
-<span class="fc bfc" id="L191" title="All 4 branches covered.">            if (diagnostics &amp;&amp; settings.providers().enabled()) ScientificSearchReport.print(run.evidence(), out);</span>
-<span class="fc" id="L192">            var candidate = settings.selection().choose(result, x, y)</span>
-<span class="pc" id="L193">                    .orElseThrow(() -&gt; new IllegalStateException(&quot;No validated equation for &quot; + settings.selection()));</span>
-<span class="fc" id="L194">            model = candidate.model();</span>
-<span class="fc" id="L195">            rank = result.ranked().indexOf(candidate) + 1;</span>
-<span class="fc" id="L196">            count = result.ranked().size();</span>
-<span class="fc bfc" id="L197" title="All 2 branches covered.">            if (settings.exportCandidates()) {</span>
-<span class="fc" id="L198">                out.println(&quot;EXPORT_CANDIDATES\ttrue&quot;);</span>
-<span class="fc bfc" id="L199" title="All 2 branches covered.">                for (int i = 0; i &lt; count; i++) {</span>
-<span class="fc" id="L200">                    out.println(&quot;CANDIDATE_&quot; + (i + 1) + &quot;\t&quot; + result.ranked().get(i).model().expression());</span>
-                }
+<span class="fc" id="L191">            var run = RegelsucheDiscovery.validateConfiguredEquations(x, y, settings.configuration(), mode);</span>
+<span class="fc" id="L192">            validation = run.validation().result();</span>
+<span class="pc bpc" id="L193" title="2 of 4 branches missed.">            if (diagnostics &amp;&amp; settings.providerRequested()) printValidationSearches(settings, run.searches(), out);</span>
+<span class="pc bpc" id="L194" title="1 of 2 branches missed.">            if (settings.exportCandidates()) printPool(run.validation(), out);</span>
+<span class="fc" id="L195">        } else {</span>
+<span class="fc bfc" id="L196" title="All 3 branches covered.">            validation = switch (settings.selection()) {</span>
+<span class="fc" id="L197">                case CV_REGULARIZED -&gt; RepeatedEquationValidation.fitRegularized(x, y, options);</span>
+<span class="fc" id="L198">                case CV_STABLE -&gt; RepeatedEquationValidation.fitStable(x, y, options);</span>
+<span class="pc bpc" id="L199" title="1 of 2 branches missed.">                default -&gt; RepeatedEquationValidation.fit(x, y, options, settings.selection() == Selection.CV);</span>
+            };
+        }
+<span class="fc" id="L202">        var selected = new FitSelection(validation.model(), validation.rank(), validation.candidates());</span>
+<span class="pc bpc" id="L203" title="1 of 2 branches missed.">        if (diagnostics) printValidation(settings.selection(), validation, out);</span>
+<span class="fc" id="L204">        return selected;</span>
+    }
+
+    private static void printValidationSearches(Settings settings, List&lt;EquationSearchEvidence&gt; searches,
+                                                PrintStream out) {
+<span class="fc" id="L209">        out.println(&quot;PROVIDER_CONFIGURATION\t&quot; + settings.providers().canonical());</span>
+<span class="fc" id="L210">        out.println(&quot;PROVIDER_NAMES\t&quot; + settings.providers().name());</span>
+<span class="fc" id="L211">        out.println(&quot;CV_SEARCHES\t&quot; + searches.size());</span>
+<span class="fc bfc" id="L212" title="All 2 branches covered.">        for (int i = 0; i &lt; searches.size(); i++) {</span>
+<span class="fc" id="L213">            ScientificSearchReport.printIndexed(searches.get(i), out, &quot;CV_SEARCH_&quot; + (i + 1) + &quot;_&quot;);</span>
+        }
+<span class="fc" id="L215">    }</span>
+
+    private static void printValidation(Selection selection, RepeatedEquationValidation.Result validation,
+                                         PrintStream out) {
+<span class="fc" id="L219">        out.println(&quot;CV_WINNER\t&quot; + validation.winner());</span>
+<span class="fc" id="L220">        out.println(&quot;CV_PREDICTIONS\t&quot; + validation.predictions());</span>
+<span class="fc bfc" id="L221" title="All 4 branches covered.">        if (selection == Selection.CV_STABLE || selection == Selection.CV_REGULARIZED) {</span>
+<span class="fc" id="L222">            out.println(&quot;CV_REJECTED\t&quot; + String.join(&quot;,&quot;, new TreeSet&lt;&gt;(validation.rejected())));</span>
+        }
+<span class="fc bfc" id="L224" title="All 2 branches covered.">        if (selection == Selection.CV_REGULARIZED) {</span>
+<span class="fc" id="L225">            new TreeMap&lt;&gt;(validation.alternatives()).forEach((rule, candidate) -&gt;</span>
+<span class="fc" id="L226">                    out.println(&quot;CV_MODEL_&quot; + rule + &quot;\t&quot; + candidate.expression()));</span>
+        }
+<span class="fc" id="L228">        new TreeMap&lt;&gt;(validation.mse()).forEach((rule, score) -&gt; out.println(&quot;CV_MSE_&quot; + rule + &quot;\t&quot; + score));</span>
+<span class="fc" id="L229">    }</span>
+
+    private static FitSelection fitConfigured(Settings settings, double[][] x, double[] y,
+                                               boolean diagnostics, PrintStream out) {
+<span class="fc" id="L233">        var run = RegelsucheDiscovery.discoverConfiguredEquations(x, y, settings.configuration());</span>
+<span class="fc" id="L234">        var result = run.result();</span>
+<span class="fc bfc" id="L235" title="All 4 branches covered.">        if (diagnostics &amp;&amp; settings.providerRequested()) {</span>
+<span class="fc" id="L236">            out.println(&quot;PROVIDER_NAMES\t&quot; + settings.providers().name());</span>
+<span class="pc bpc" id="L237" title="1 of 2 branches missed.">            if (run.evidence().configuration().isEmpty()) out.println(&quot;PROVIDER_CONFIGURATION\t&quot; + settings.providers().canonical());</span>
+<span class="pc bpc" id="L238" title="1 of 2 branches missed.">            if (settings.providers() instanceof EquationProviderConfiguration) ScientificSearchReport.print(run.evidence(), out);</span>
+<span class="nc" id="L239">            else ScientificSearchReport.printIndexed(run.evidence(), out, &quot;&quot;);</span>
+        }
+<span class="fc" id="L241">        var candidate = settings.selection().choose(result, x, y)</span>
+<span class="pc" id="L242">                .orElseThrow(() -&gt; new IllegalStateException(&quot;No validated equation for &quot; + settings.selection()));</span>
+<span class="fc" id="L243">        var selected = new FitSelection(candidate.model(), result.ranked().indexOf(candidate) + 1, result.ranked().size());</span>
+<span class="fc bfc" id="L244" title="All 2 branches covered.">        if (settings.exportCandidates()) {</span>
+<span class="fc" id="L245">            out.println(&quot;EXPORT_CANDIDATES\ttrue&quot;);</span>
+<span class="fc bfc" id="L246" title="All 2 branches covered.">            for (int i = 0; i &lt; selected.symbolicCount(); i++) {</span>
+<span class="fc" id="L247">                out.println(&quot;CANDIDATE_&quot; + (i + 1) + &quot;\t&quot; + result.ranked().get(i).model().expression());</span>
             }
         }
-<span class="fc bfc" id="L204" title="All 2 branches covered.">        if (diagnostics) {</span>
-<span class="fc" id="L205">            out.println(&quot;PROFILE\t&quot; + settings.profile().name().toLowerCase(Locale.ROOT));</span>
-<span class="fc" id="L206">            out.println(&quot;SELECTION\t&quot; + settings.selection().name().toLowerCase(Locale.ROOT));</span>
-<span class="fc" id="L207">            out.println(&quot;CANDIDATES\t&quot; + count);</span>
-<span class="fc" id="L208">            out.println(&quot;FAMILY\t&quot; + model.family());</span>
-<span class="fc" id="L209">            out.println(&quot;RANK\t&quot; + rank);</span>
+<span class="fc" id="L250">        return selected;</span>
+    }
+
+    private static void printPool(RepeatedEquationValidation.DetailedResult validation, PrintStream out) {
+<span class="fc" id="L254">        out.println(&quot;EXPORT_CANDIDATES\ttrue&quot;);</span>
+<span class="fc" id="L255">        out.println(&quot;POOL_SIZE\t&quot; + validation.candidates().size());</span>
+<span class="fc" id="L256">        out.println(&quot;POOL_SELECTED_INDEX\t&quot; + validation.selectedIndex());</span>
+<span class="fc" id="L257">        out.println(&quot;POOL_SYMBOLIC_COUNT\t&quot; + validation.finalSearch().ranked().size());</span>
+<span class="fc bfc" id="L258" title="All 2 branches covered.">        for (int i = 0; i &lt; validation.candidates().size(); i++) {</span>
+<span class="fc" id="L259">            var candidate = validation.candidates().get(i);</span>
+<span class="fc" id="L260">            out.println(&quot;CANDIDATE_&quot; + (i + 1) + &quot;\t&quot; + candidate.model().expression());</span>
+<span class="fc" id="L261">            out.println(&quot;POOL_SOURCE_&quot; + (i + 1) + &quot;\t&quot; + candidate.source().label());</span>
+<span class="fc" id="L262">            out.println(&quot;POOL_SYMBOLIC_RANK_&quot; + (i + 1) + &quot;\t&quot; + candidate.symbolicRank());</span>
         }
-<span class="fc" id="L211">        out.println(&quot;FORMULA\t&quot; + model.expression());</span>
-<span class="fc" id="L212">    }</span>
+<span class="fc" id="L264">    }</span>
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

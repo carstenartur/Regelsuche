@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../../jacoco-resources/report.gif" type="image/gif"/><title>ScientificNativeProgramCodec.java</title><link rel="stylesheet" href="../../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../../index.html" class="el_report">Regelsuche Coverage</a> &gt; <a href="../index.html" class="el_bundle">regelsuche-discovery</a> &gt; <a href="index.source.html" class="el_package">de.regelsuche.discovery.scientific</a> &gt; <span class="el_source">ScientificNativeProgramCodec.java</span></div><h1>ScientificNativeProgramCodec.java</h1><pre class="source lang-java linenums">package de.regelsuche.discovery.scientific;
+
+import de.regelsuche.math.algorithms.scientific.ScientificNativeProgram;
+import de.regelsuche.search.program.CompiledAstReplayCodec;
+import java.io.ByteArrayInputStream;
+import java.io.ByteArrayOutputStream;
+import java.io.DataInputStream;
+import java.io.DataOutputStream;
+import java.io.IOException;
+import java.nio.ByteBuffer;
+import java.nio.charset.StandardCharsets;
+import java.util.Objects;
+
+/** Versioned, data-only transport of an actual native predictor, separate from algebraic law archives. */
+public final class ScientificNativeProgramCodec {
+    private static final int MAGIC_V1 = 0x524E5031; // RNP1, scientific-native-binary64/v1
+    private static final int MAX_BYTES = 1_048_576;
+<span class="fc" id="L18">    private static final CompiledAstReplayCodec TREES = new CompiledAstReplayCodec();</span>
+
+    public record Decoded(int columns, ScientificNativeProgram program) {
+<span class="fc" id="L21">        public Decoded {</span>
+<span class="fc" id="L22">            width(columns);</span>
+<span class="fc" id="L23">            Objects.requireNonNull(program, &quot;program&quot;);</span>
+<span class="fc" id="L24">        }</span>
+    }
+
+    private ScientificNativeProgramCodec() {}
+
+    public static byte[] encode(ScientificNativeProgram program, int columns) {
+<span class="fc" id="L30">        width(columns);</span>
+<span class="fc" id="L31">        var tree = Objects.requireNonNull(program, &quot;program&quot;).tree();</span>
+<span class="fc" id="L32">        ScientificNativeProgram.fromTree(tree, columns);</span>
+<span class="fc" id="L33">        byte[] text = TREES.encodeExpression(tree).getBytes(StandardCharsets.UTF_8);</span>
+<span class="pc bpc" id="L34" title="1 of 2 branches missed.">        if (text.length &gt; MAX_BYTES - 12) throw invalid();</span>
+        try {
+<span class="fc" id="L36">            var bytes = new ByteArrayOutputStream();</span>
+<span class="fc" id="L37">            var out = new DataOutputStream(bytes);</span>
+<span class="fc" id="L38">            out.writeInt(MAGIC_V1);</span>
+<span class="fc" id="L39">            out.writeInt(columns);</span>
+<span class="fc" id="L40">            out.writeInt(text.length);</span>
+<span class="fc" id="L41">            out.write(text);</span>
+<span class="fc" id="L42">            return bytes.toByteArray();</span>
+<span class="nc" id="L43">        } catch (IOException ex) { throw new IllegalStateException(&quot;in-memory native program encoding failed&quot;, ex); }</span>
+    }
+
+    public static Decoded decode(byte[] bytes) {
+<span class="fc" id="L47">        Objects.requireNonNull(bytes, &quot;bytes&quot;);</span>
+<span class="pc bpc" id="L48" title="1 of 4 branches missed.">        if (bytes.length &lt; 12 || bytes.length &gt; MAX_BYTES) throw invalid();</span>
+        try {
+<span class="fc" id="L50">            var in = new DataInputStream(new ByteArrayInputStream(bytes));</span>
+<span class="fc bfc" id="L51" title="All 2 branches covered.">            if (in.readInt() != MAGIC_V1) throw invalid();</span>
+<span class="fc" id="L52">            int columns = in.readInt();</span>
+<span class="fc" id="L53">            width(columns);</span>
+<span class="fc" id="L54">            int length = in.readInt();</span>
+<span class="pc bpc" id="L55" title="1 of 4 branches missed.">            if (length &lt; 0 || length != in.available()) throw invalid();</span>
+<span class="fc" id="L56">            String text = StandardCharsets.UTF_8.newDecoder().decode(ByteBuffer.wrap(in.readNBytes(length))).toString();</span>
+<span class="fc" id="L57">            var tree = TREES.decodeExpression(text);</span>
+<span class="fc" id="L58">            var program = ScientificNativeProgram.fromTree(tree, columns);</span>
+<span class="pc bpc" id="L59" title="1 of 2 branches missed.">            if (!TREES.encodeExpression(program.tree()).equals(text)) throw invalid();</span>
+<span class="fc" id="L60">            return new Decoded(columns, program);</span>
+<span class="nc" id="L61">        } catch (IOException ex) { throw new IllegalArgumentException(&quot;invalid native program data&quot;, ex); }</span>
+    }
+
+    private static void width(int columns) {
+<span class="pc bpc" id="L65" title="1 of 4 branches missed.">        if (columns &lt; 1 || columns &gt; ScientificNativeProgram.MAX_COLUMNS) throw invalid();</span>
+<span class="fc" id="L66">    }</span>
+
+<span class="fc" id="L68">    private static IllegalArgumentException invalid() { return new IllegalArgumentException(&quot;invalid bounded native program data&quot;); }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

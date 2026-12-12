@@ -43,14 +43,14 @@ public final class ScientificEquationDiscovery {
 
     /** Declarative opt-in provider selection; the same path is used by CLI and active experiments. */
     public static EquationSearchRun discoverConfigured(double[][] measurements, double[] targets,
-            EquationSearchOptions options, EquationProviderConfiguration configuration) {
-<span class="fc" id="L47">        return new ConfiguredEquationSearch.Session(configuration).discover(measurements, targets, options);</span>
+            EquationSearchConfiguration configuration) {
+<span class="fc" id="L47">        return new ConfiguredEquationSearch.Session(configuration).discover(measurements, targets);</span>
     }
 
     /** Declarative provider selection with complete-series holdouts. */
     public static EquationSearchRun discoverConfigured(double[][] measurements, double[] targets,
-            long[] seriesIds, EquationSearchOptions options, EquationProviderConfiguration configuration) {
-<span class="nc" id="L53">        return new ConfiguredEquationSearch.Session(configuration).discover(measurements, targets, seriesIds, options);</span>
+            long[] seriesIds, EquationSearchConfiguration configuration) {
+<span class="nc" id="L53">        return new ConfiguredEquationSearch.Session(configuration).discover(measurements, targets, seriesIds);</span>
     }
 
     /** Uses the selected candidate sources and holds out complete target measurement series. */

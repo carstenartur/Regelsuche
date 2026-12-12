@@ -3,6 +3,8 @@
 import de.regelsuche.discovery.scientific.ActiveEquationExperiments;
 import de.regelsuche.discovery.scientific.ActiveEquationExperiments.Offer;
 import de.regelsuche.discovery.scientific.EquationProviderConfiguration;
+import de.regelsuche.discovery.scientific.EquationProviderPlan;
+import de.regelsuche.discovery.scientific.EquationSearchConfiguration;
 import de.regelsuche.discovery.scientific.ScientificSearchReport;
 import de.regelsuche.math.algorithms.scientific.EquationSearchOptions;
 import java.io.IOException;
@@ -18,68 +20,69 @@ public final class ActiveExperimentCommand {
     private ActiveExperimentCommand() {}
 
     public static int run(String[] args, PrintStream out) {
-<span class="pc bpc" id="L21" title="3 of 4 branches missed.">        if (args.length != 4 &amp;&amp; args.length != 6) {</span>
-<span class="nc" id="L22">            out.println(&quot;domains experiment TRAIN.csv MENU.csv BUDGET SEED [--provider none|bidirectional]&quot;);</span>
-<span class="nc" id="L23">            out.println(&quot;Headerless CSV: training x0,...,xN,y; menu x0,...,xN,cost,absoluteError,reading.&quot;);</span>
-<span class="nc bnc" id="L24" title="All 4 branches missed.">            return args.length == 1 &amp;&amp; args[0].equals(&quot;--help&quot;) ? 0 : 1;</span>
+<span class="pc bpc" id="L23" title="1 of 4 branches missed.">        if (args.length != 4 &amp;&amp; args.length != 6) {</span>
+<span class="nc" id="L24">            out.println(&quot;domains experiment TRAIN.csv MENU.csv BUDGET SEED [--provider NAME[,NAME...]|--provider-config CANONICAL]&quot;);</span>
+<span class="nc" id="L25">            out.println(&quot;Headerless CSV: training x0,...,xN,y; menu x0,...,xN,cost,absoluteError,reading.&quot;);</span>
+<span class="nc bnc" id="L26" title="All 4 branches missed.">            return args.length == 1 &amp;&amp; args[0].equals(&quot;--help&quot;) ? 0 : 1;</span>
         }
         try {
-<span class="fc" id="L27">            var providers = EquationProviderConfiguration.none();</span>
-<span class="pc bpc" id="L28" title="1 of 2 branches missed.">            if (args.length == 6) {</span>
-<span class="nc bnc" id="L29" title="All 3 branches missed.">                providers = switch (args[4]) {</span>
-<span class="nc" id="L30">                    case &quot;--provider&quot; -&gt; EquationProviderConfiguration.named(args[5]);</span>
-<span class="nc" id="L31">                    case &quot;--provider-config&quot; -&gt; EquationProviderConfiguration.parse(args[5]);</span>
-<span class="nc" id="L32">                    default -&gt; throw new IllegalArgumentException(&quot;Unknown option &quot; + args[4]);</span>
+<span class="fc" id="L29">            EquationProviderPlan providers = EquationProviderConfiguration.none();</span>
+<span class="fc bfc" id="L30" title="All 2 branches covered.">            if (args.length == 6) {</span>
+<span class="pc bpc" id="L31" title="1 of 3 branches missed.">                providers = switch (args[4]) {</span>
+<span class="fc" id="L32">                    case &quot;--provider&quot; -&gt; EquationProviderPlan.named(args[5]);</span>
+<span class="fc" id="L33">                    case &quot;--provider-config&quot; -&gt; EquationProviderPlan.parse(args[5]);</span>
+<span class="nc" id="L34">                    default -&gt; throw new IllegalArgumentException(&quot;Unknown option &quot; + args[4]);</span>
                 };
             }
-<span class="fc" id="L35">            var points = new ArrayList&lt;double[]&gt;();</span>
-<span class="fc" id="L36">            var targets = new ArrayList&lt;Double&gt;();</span>
-<span class="fc bfc" id="L37" title="All 2 branches covered.">            for (var row : rows(Path.of(args[0]))) {</span>
-<span class="fc" id="L38">                points.add(point(row, 1));</span>
-<span class="fc" id="L39">                targets.add(Double.parseDouble(row[row.length - 1]));</span>
-<span class="fc" id="L40">            }</span>
-<span class="fc" id="L41">            var offers = new ArrayList&lt;Offer&gt;();</span>
-<span class="fc" id="L42">            var readings = new IdentityHashMap&lt;Offer, String&gt;();</span>
-<span class="fc bfc" id="L43" title="All 2 branches covered.">            for (var row : rows(Path.of(args[1]))) {</span>
-<span class="fc" id="L44">                double[] inputs = point(row, 3);</span>
-<span class="fc" id="L45">                var offer = new Offer(inputs, Integer.parseInt(row[inputs.length]),</span>
-<span class="fc" id="L46">                        Double.parseDouble(row[inputs.length + 1]));</span>
-<span class="fc" id="L47">                offers.add(offer);</span>
-<span class="fc" id="L48">                readings.put(offer, row[inputs.length + 2]);</span>
-<span class="fc" id="L49">            }</span>
-<span class="fc" id="L50">            var options = new ActiveEquationExperiments.Options(EquationSearchOptions.standard(), .05, 16, 2,</span>
-<span class="fc" id="L51">                    ActiveEquationExperiments.Policy.DISAGREEMENT_PER_COST, Long.parseLong(args[3])).withProviders(providers);</span>
-<span class="fc" id="L52">            var result = ActiveEquationExperiments.runConfigured(points.toArray(double[][]::new),</span>
-<span class="fc" id="L53">                    targets.stream().mapToDouble(Double::doubleValue).toArray(), offers, Long.parseLong(args[2]),</span>
-<span class="fc" id="L54">                    options, paid -&gt; Double.parseDouble(readings.get(paid)));</span>
-<span class="fc bfc" id="L55" title="All 2 branches covered.">            for (var round : result.rounds()) {</span>
-<span class="fc" id="L56">                out.printf(&quot;menuIndex=%d cost=%d observed=%s%n&quot;, round.menuIndex(), round.cost(), round.observed());</span>
-<span class="fc" id="L57">                round.forecast().ifPresent(f -&gt; f.predictions().forEach(p -&gt;</span>
-<span class="fc" id="L58">                        out.printf(&quot;  forecast=%s model=%s%n&quot;, p.value(), p.equation().model().expression())));</span>
-<span class="fc" id="L59">            }</span>
-<span class="fc" id="L60">            out.println(&quot;spent=&quot; + result.spent());</span>
-<span class="pc bpc" id="L61" title="1 of 2 branches missed.">            if (providers.enabled()) {</span>
-<span class="nc bnc" id="L62" title="All 2 branches missed.">                for (int i = 0; i &lt; result.searchHistory().size(); i++) {</span>
-<span class="nc" id="L63">                    out.println(&quot;SEARCH_INVOCATION\t&quot; + i);</span>
-<span class="nc" id="L64">                    ScientificSearchReport.print(result.searchHistory().get(i), out);</span>
+<span class="fc" id="L37">            var points = new ArrayList&lt;double[]&gt;();</span>
+<span class="fc" id="L38">            var targets = new ArrayList&lt;Double&gt;();</span>
+<span class="fc bfc" id="L39" title="All 2 branches covered.">            for (var row : rows(Path.of(args[0]))) {</span>
+<span class="fc" id="L40">                points.add(point(row, 1));</span>
+<span class="fc" id="L41">                targets.add(Double.parseDouble(row[row.length - 1]));</span>
+<span class="fc" id="L42">            }</span>
+<span class="fc" id="L43">            var offers = new ArrayList&lt;Offer&gt;();</span>
+<span class="fc" id="L44">            var readings = new IdentityHashMap&lt;Offer, String&gt;();</span>
+<span class="fc bfc" id="L45" title="All 2 branches covered.">            for (var row : rows(Path.of(args[1]))) {</span>
+<span class="fc" id="L46">                double[] inputs = point(row, 3);</span>
+<span class="fc" id="L47">                var offer = new Offer(inputs, Integer.parseInt(row[inputs.length]),</span>
+<span class="fc" id="L48">                        Double.parseDouble(row[inputs.length + 1]));</span>
+<span class="fc" id="L49">                offers.add(offer);</span>
+<span class="fc" id="L50">                readings.put(offer, row[inputs.length + 2]);</span>
+<span class="fc" id="L51">            }</span>
+<span class="fc" id="L52">            var options = new ActiveEquationExperiments.Options(new EquationSearchConfiguration(EquationSearchOptions.standard(), providers), .05, 16, 2,</span>
+<span class="fc" id="L53">                    ActiveEquationExperiments.Policy.DISAGREEMENT_PER_COST, Long.parseLong(args[3]));</span>
+<span class="fc" id="L54">            var result = ActiveEquationExperiments.run(points.toArray(double[][]::new),</span>
+<span class="fc" id="L55">                    targets.stream().mapToDouble(Double::doubleValue).toArray(), offers, Long.parseLong(args[2]),</span>
+<span class="fc" id="L56">                    options, paid -&gt; Double.parseDouble(readings.get(paid)));</span>
+<span class="fc bfc" id="L57" title="All 2 branches covered.">            for (var round : result.rounds()) {</span>
+<span class="fc" id="L58">                out.printf(&quot;menuIndex=%d cost=%d observed=%s%n&quot;, round.menuIndex(), round.cost(), round.observed());</span>
+<span class="fc" id="L59">                round.forecast().ifPresent(f -&gt; f.predictions().forEach(p -&gt;</span>
+<span class="fc" id="L60">                        out.printf(&quot;  forecast=%s model=%s%n&quot;, p.value(), p.equation().model().expression())));</span>
+<span class="fc" id="L61">            }</span>
+<span class="fc" id="L62">            out.println(&quot;spent=&quot; + result.spent());</span>
+<span class="fc bfc" id="L63" title="All 2 branches covered.">            if (providers.enabled()) {</span>
+<span class="fc bfc" id="L64" title="All 2 branches covered.">                for (int i = 0; i &lt; result.searchHistory().size(); i++) {</span>
+<span class="fc" id="L65">                    out.println(&quot;SEARCH_INVOCATION\t&quot; + i);</span>
+<span class="pc bpc" id="L66" title="1 of 2 branches missed.">                    if (providers instanceof EquationProviderConfiguration) ScientificSearchReport.print(result.searchHistory().get(i), out);</span>
+<span class="fc" id="L67">                    else ScientificSearchReport.printIndexed(result.searchHistory().get(i), out, &quot;SEARCH_&quot; + (i + 1) + &quot;_&quot;);</span>
                 }
             }
-<span class="fc" id="L67">            return 0;</span>
-<span class="fc" id="L68">        } catch (IOException | IllegalArgumentException ex) {</span>
-<span class="fc" id="L69">            out.println(&quot;Experiment: &quot; + ex.getMessage());</span>
-<span class="fc" id="L70">            return 1;</span>
+<span class="fc" id="L70">            return 0;</span>
+<span class="fc" id="L71">        } catch (IOException | IllegalArgumentException ex) {</span>
+<span class="fc" id="L72">            out.println(&quot;Experiment: &quot; + ex.getMessage());</span>
+<span class="fc" id="L73">            return 1;</span>
         }
     }
 
     private static List&lt;String[]&gt; rows(Path file) throws IOException {
-<span class="pc bpc" id="L75" title="1 of 2 branches missed.">        return Files.readAllLines(file).stream().filter(line -&gt; !line.isBlank()).map(line -&gt; line.strip().split(&quot;\\s*,\\s*&quot;, -1)).toList();</span>
+<span class="pc bpc" id="L78" title="1 of 2 branches missed.">        return Files.readAllLines(file).stream().filter(line -&gt; !line.isBlank()).map(line -&gt; line.strip().split(&quot;\\s*,\\s*&quot;, -1)).toList();</span>
     }
 
     private static double[] point(String[] row, int trailingFields) {
-<span class="pc bpc" id="L79" title="1 of 2 branches missed.">        if (row.length &lt;= trailingFields) throw new IllegalArgumentException(&quot;missing coordinates or columns&quot;);</span>
-<span class="fc" id="L80">        var point = new double[row.length - trailingFields];</span>
-<span class="fc bfc" id="L81" title="All 2 branches covered.">        for (int i = 0; i &lt; point.length; i++) point[i] = Double.parseDouble(row[i]);</span>
-<span class="fc" id="L82">        return point;</span>
+<span class="pc bpc" id="L82" title="1 of 2 branches missed.">        if (row.length &lt;= trailingFields) throw new IllegalArgumentException(&quot;missing coordinates or columns&quot;);</span>
+<span class="fc" id="L83">        var point = new double[row.length - trailingFields];</span>
+<span class="fc bfc" id="L84" title="All 2 branches covered.">        for (int i = 0; i &lt; point.length; i++) point[i] = Double.parseDouble(row[i]);</span>
+<span class="fc" id="L85">        return point;</span>
     }
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

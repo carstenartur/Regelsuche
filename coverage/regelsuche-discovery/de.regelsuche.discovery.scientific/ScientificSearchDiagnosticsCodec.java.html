@@ -23,14 +23,14 @@ final class ScientificSearchDiagnosticsCodec {
     private ScientificSearchDiagnosticsCodec() {}
 
     static void write(DataOutputStream out, EquationSearchEvidence search,
-                      EquationProviderConfiguration configuration) throws IOException {
+                      EquationProviderPlan configuration) throws IOException {
 <span class="fc" id="L27">        writeText(out, search.termination().name());</span>
 <span class="fc" id="L28">        out.writeLong(search.elapsedNanos());</span>
 <span class="fc" id="L29">        out.writeBoolean(search.configuration().isPresent());</span>
 <span class="fc" id="L30">        out.writeBoolean(search.optionalWork().isPresent());</span>
 <span class="pc bpc" id="L31" title="1 of 2 branches missed.">        if (search.optionalWork().isPresent()) {</span>
 <span class="fc" id="L32">            var work = search.optionalWork().orElseThrow();</span>
-<span class="fc" id="L33">            writeText(out, new EquationProviderConfiguration(configuration.provider(), configuration.limits(), work.assigned()).canonical());</span>
+<span class="fc" id="L33">            writeText(out, configuration.withBudget(work.assigned()).canonical());</span>
 <span class="fc" id="L34">            out.writeInt(work.candidates());</span>
 <span class="fc" id="L35">            out.writeLong(work.fittingEvaluations());</span>
 <span class="fc" id="L36">            out.writeLong(work.generationEvaluations());</span>
@@ -42,7 +42,7 @@ final class ScientificSearchDiagnosticsCodec {
 <span class="fc" id="L42">            out.writeLong(stage.proposed()); out.writeLong(stage.refits()); out.writeLong(stage.accepted());</span>
 <span class="fc" id="L43">            out.writeLong(stage.elapsedNanos()); out.writeLong(stage.evaluations()); out.writeLong(stageEvidence.validationPredictions());</span>
 <span class="fc" id="L44">            var rejections = new TreeMap&lt;String, Long&gt;();</span>
-<span class="pc" id="L45">            stage.rejections().forEach((key, value) -&gt; rejections.put(key.name(), value));</span>
+<span class="fc" id="L45">            stage.rejections().forEach((key, value) -&gt; rejections.put(key.name(), value));</span>
 <span class="fc" id="L46">            writeMap(out, rejections);</span>
 <span class="fc" id="L47">        }</span>
 <span class="fc" id="L48">        out.writeInt(bounded(search.generations().size(), 16));</span>
@@ -56,13 +56,13 @@ final class ScientificSearchDiagnosticsCodec {
 <span class="fc" id="L56">        }</span>
 <span class="fc" id="L57">    }</span>
 
-    static EquationSearchEvidence read(DataInputStream in, EquationProviderConfiguration configuration) throws IOException {
+    static EquationSearchEvidence read(DataInputStream in, EquationProviderPlan configuration) throws IOException {
 <span class="fc" id="L60">        var termination = EquationSearchDiagnostics.Termination.valueOf(readText(in));</span>
 <span class="fc" id="L61">        long elapsed = in.readLong();</span>
 <span class="pc bpc" id="L62" title="1 of 2 branches missed.">        var identity = in.readBoolean() ? Optional.of(configuration.canonical()) : Optional.&lt;String&gt;empty();</span>
 <span class="fc" id="L63">        Optional&lt;EquationSearchEvidence.Work&gt; work = Optional.empty();</span>
 <span class="pc bpc" id="L64" title="1 of 2 branches missed.">        if (in.readBoolean()) {</span>
-<span class="fc" id="L65">            var assigned = EquationProviderConfiguration.parse(readText(in)).budget();</span>
+<span class="fc" id="L65">            var assigned = EquationProviderPlan.parse(readText(in)).budget();</span>
 <span class="fc" id="L66">            work = Optional.of(new EquationSearchEvidence.Work(assigned, in.readInt(), in.readLong(), in.readLong()));</span>
         }
 <span class="fc" id="L68">        int count = bounded(in.readInt(), 1024);</span>
@@ -73,7 +73,7 @@ final class ScientificSearchDiagnosticsCodec {
 <span class="fc" id="L73">            long proposed = in.readLong(), refits = in.readLong(), accepted = in.readLong();</span>
 <span class="fc" id="L74">            long nanos = in.readLong(), evaluations = in.readLong(), predictions = in.readLong();</span>
 <span class="fc" id="L75">            var rejections = new EnumMap&lt;EquationSearchDiagnostics.Rejection, Long&gt;(EquationSearchDiagnostics.Rejection.class);</span>
-<span class="pc" id="L76">            readMap(in).forEach((key, value) -&gt; rejections.put(EquationSearchDiagnostics.Rejection.valueOf(key), value));</span>
+<span class="fc" id="L76">            readMap(in).forEach((key, value) -&gt; rejections.put(EquationSearchDiagnostics.Rejection.valueOf(key), value));</span>
 <span class="fc" id="L77">            stages.add(new EquationSearchEvidence.Stage(new EquationSearchDiagnostics.Stage(generator, level, proposed, refits, accepted, rejections,</span>
                     nanos, evaluations), predictions));
         }

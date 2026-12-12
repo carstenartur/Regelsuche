@@ -1,0 +1,227 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../../jacoco-resources/report.gif" type="image/gif"/><title>EquationProviderPortfolio.java</title><link rel="stylesheet" href="../../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../../index.html" class="el_report">Regelsuche Coverage</a> &gt; <a href="../index.html" class="el_bundle">regelsuche-discovery</a> &gt; <a href="index.source.html" class="el_package">de.regelsuche.discovery.scientific</a> &gt; <span class="el_source">EquationProviderPortfolio.java</span></div><h1>EquationProviderPortfolio.java</h1><pre class="source lang-java linenums">package de.regelsuche.discovery.scientific;
+
+import de.regelsuche.math.algorithms.scientific.AdditiveKnotCandidates;
+import de.regelsuche.math.algorithms.scientific.BidirectionalEquationCandidates;
+import de.regelsuche.math.algorithms.scientific.EquationCandidateBudget;
+import de.regelsuche.math.algorithms.scientific.EquationCandidateProvider;
+import de.regelsuche.math.algorithms.scientific.EquationCandidateWorkBudget;
+import de.regelsuche.math.algorithms.scientific.KnotInteractionCandidates;
+import de.regelsuche.math.algorithms.scientific.LogIntegralEquationCandidates;
+import de.regelsuche.math.algorithms.scientific.PolynomialModulationCandidates;
+import de.regelsuche.math.algorithms.scientific.ProjectedResponseCandidates;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.HashSet;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Objects;
+import java.util.stream.Collectors;
+
+/**
+ * Explicit bounded providers in caller order, separate from the unchanged native search profile.
+ * The common fitting allowance is shared. Each entry also declares its own preprocessing limits;
+ * unlike local work units are never added to the instrumented generation-operation ledger.
+ */
+public record EquationProviderPortfolio(List&lt;Entry&gt; entries, EquationCandidateWorkBudget budget)
+        implements EquationProviderPlan {
+    private static final String VERSION = &quot;equation-providers/v2&quot;;
+
+    public sealed interface Entry permits Bidirectional, ProjectedResponse, PolynomialModulation, AdditiveKnots, LogIntegral, KnotInteractions {
+        String name();
+        EquationCandidateProvider create();
+    }
+
+    public record Bidirectional(BidirectionalEquationCandidates.Limits limits) implements Entry {
+<span class="fc" id="L36">        public Bidirectional { Objects.requireNonNull(limits, &quot;limits&quot;); }</span>
+<span class="fc" id="L37">        @Override public String name() { return &quot;bidirectional&quot;; }</span>
+<span class="fc" id="L38">        @Override public EquationCandidateProvider create() { return new BidirectionalEquationCandidates(limits); }</span>
+    }
+    public record ProjectedResponse(ProjectedResponseCandidates.Limits limits) implements Entry {
+<span class="fc" id="L41">        public ProjectedResponse { Objects.requireNonNull(limits, &quot;limits&quot;); }</span>
+<span class="fc" id="L42">        @Override public String name() { return &quot;projected-response&quot;; }</span>
+<span class="fc" id="L43">        @Override public EquationCandidateProvider create() { return new ProjectedResponseCandidates(limits); }</span>
+    }
+    public record PolynomialModulation(PolynomialModulationCandidates.Limits limits) implements Entry {
+<span class="fc" id="L46">        public PolynomialModulation { Objects.requireNonNull(limits, &quot;limits&quot;); }</span>
+<span class="fc" id="L47">        @Override public String name() { return &quot;polynomial-modulation&quot;; }</span>
+<span class="fc" id="L48">        @Override public EquationCandidateProvider create() { return new PolynomialModulationCandidates(limits); }</span>
+    }
+    public record AdditiveKnots(AdditiveKnotCandidates.Limits limits) implements Entry {
+<span class="fc" id="L51">        public AdditiveKnots { Objects.requireNonNull(limits, &quot;limits&quot;); }</span>
+<span class="fc" id="L52">        @Override public String name() { return &quot;additive-knots&quot;; }</span>
+<span class="fc" id="L53">        @Override public EquationCandidateProvider create() { return new AdditiveKnotCandidates(limits); }</span>
+    }
+    public record LogIntegral(LogIntegralEquationCandidates.Limits limits) implements Entry {
+<span class="fc" id="L56">        public LogIntegral { Objects.requireNonNull(limits, &quot;limits&quot;); }</span>
+<span class="fc" id="L57">        @Override public String name() { return &quot;log-integral&quot;; }</span>
+<span class="fc" id="L58">        @Override public EquationCandidateProvider create() { return new LogIntegralEquationCandidates(limits); }</span>
+    }
+    public record KnotInteractions(KnotInteractionCandidates.Limits limits) implements Entry {
+<span class="fc" id="L61">        public KnotInteractions { Objects.requireNonNull(limits, &quot;limits&quot;); }</span>
+<span class="fc" id="L62">        @Override public String name() { return &quot;knot-interactions&quot;; }</span>
+<span class="fc" id="L63">        @Override public EquationCandidateProvider create() { return new KnotInteractionCandidates(limits); }</span>
+    }
+
+<span class="fc" id="L66">    public EquationProviderPortfolio {</span>
+<span class="fc" id="L67">        entries = List.copyOf(entries);</span>
+<span class="fc" id="L68">        Objects.requireNonNull(budget, &quot;budget&quot;);</span>
+<span class="pc bpc" id="L69" title="2 of 4 branches missed.">        if (entries.isEmpty() || entries.size() &gt; 6) throw new IllegalArgumentException(&quot;expected one to six providers&quot;);</span>
+<span class="fc" id="L70">        var names = new HashSet&lt;String&gt;();</span>
+<span class="fc bfc" id="L71" title="All 2 branches covered.">        for (var entry : entries) {</span>
+<span class="fc bfc" id="L72" title="All 2 branches covered.">            if (!names.add(entry.name())) throw new IllegalArgumentException(&quot;duplicate equation provider: &quot; + entry.name());</span>
+<span class="fc" id="L73">        }</span>
+<span class="fc" id="L74">    }</span>
+
+    /**
+     * Broader, opt-in structural ceilings permit the existing modulation and integral proposals.
+     * 150M common fit-node evaluations are one shared ceiling, not a per-provider allowance.
+     * Local preprocessing remains separately bounded by each typed entry.
+     */
+    public static EquationCandidateWorkBudget standardBudget() {
+<span class="fc" id="L82">        return new EquationCandidateBudget(768, 512, 24, 32, 24, 150_000_000, 64, 6, 4721,</span>
+<span class="fc" id="L83">                EquationCandidateBudget.Allocation.FAIR).withGenerationEvaluations(20_000_000);</span>
+    }
+
+    /** &quot;portfolio&quot; keeps its original five entries; explicit comma lists retain the supplied order. */
+    public static EquationProviderPortfolio named(String names) {
+<span class="fc" id="L88">        Objects.requireNonNull(names, &quot;names&quot;);</span>
+<span class="fc bfc" id="L89" title="All 2 branches covered.">        String selection = names.equals(&quot;portfolio&quot;)</span>
+<span class="fc" id="L90">                ? &quot;bidirectional,projected-response,polynomial-modulation,additive-knots,log-integral&quot; : names;</span>
+<span class="pc bpc" id="L91" title="1 of 2 branches missed.">        if (selection.length() &gt; 256) throw new IllegalArgumentException(&quot;provider selection too large&quot;);</span>
+<span class="fc" id="L92">        return new EquationProviderPortfolio(Arrays.stream(selection.split(&quot;,&quot;, -1))</span>
+<span class="fc" id="L93">                .map(EquationProviderPortfolio::standardEntry).toList(), standardBudget());</span>
+    }
+
+    private static Entry standardEntry(String name) {
+<span class="fc bfc" id="L97" title="All 7 branches covered.">        return switch (name) {</span>
+<span class="fc" id="L98">            case &quot;bidirectional&quot; -&gt; new Bidirectional(BidirectionalEquationCandidates.Limits.standard());</span>
+<span class="fc" id="L99">            case &quot;projected-response&quot; -&gt; new ProjectedResponse(ProjectedResponseCandidates.Limits.standard());</span>
+<span class="fc" id="L100">            case &quot;polynomial-modulation&quot; -&gt; new PolynomialModulation(PolynomialModulationCandidates.Limits.standard());</span>
+<span class="fc" id="L101">            case &quot;additive-knots&quot; -&gt; new AdditiveKnots(AdditiveKnotCandidates.Limits.standard());</span>
+<span class="fc" id="L102">            case &quot;log-integral&quot; -&gt; new LogIntegral(LogIntegralEquationCandidates.Limits.standard());</span>
+<span class="fc" id="L103">            case &quot;knot-interactions&quot; -&gt; new KnotInteractions(KnotInteractionCandidates.Limits.standard());</span>
+<span class="fc" id="L104">            default -&gt; throw new IllegalArgumentException(&quot;Unsupported equation provider: &quot; + name);</span>
+        };
+    }
+
+<span class="fc" id="L108">    @Override public boolean enabled() { return true; }</span>
+<span class="fc" id="L109">    @Override public String name() { return entries.stream().map(Entry::name).collect(Collectors.joining(&quot;,&quot;)); }</span>
+<span class="fc" id="L110">    @Override public List&lt;EquationCandidateProvider&gt; providers() { return entries.stream().map(Entry::create).toList(); }</span>
+    @Override public EquationProviderPortfolio withBudget(EquationCandidateWorkBudget allowance) {
+<span class="fc" id="L112">        return new EquationProviderPortfolio(entries, allowance);</span>
+    }
+
+    /** Exact field order, provider order, integer spellings and all limits belong to this identity. */
+    @Override public String canonical() {
+<span class="fc" id="L117">        var fields = new LinkedHashMap&lt;String, String&gt;();</span>
+<span class="fc" id="L118">        fields.put(&quot;count&quot;, Integer.toString(entries.size()));</span>
+<span class="fc bfc" id="L119" title="All 2 branches covered.">        for (int i = 0; i &lt; entries.size(); i++) {</span>
+<span class="fc" id="L120">            String prefix = &quot;provider&quot; + i;</span>
+<span class="fc" id="L121">            fields.put(prefix, entries.get(i).name());</span>
+<span class="fc" id="L122">            appendLimits(fields, prefix + &quot;.&quot;, entries.get(i));</span>
+        }
+<span class="fc" id="L124">        var fit = budget.fitting();</span>
+<span class="fc" id="L125">        append(fields, &quot;&quot;, new String[]{&quot;candidates&quot;, &quot;nodes&quot;, &quot;depth&quot;, &quot;parameters&quot;, &quot;iterations&quot;, &quot;fitting&quot;,</span>
+<span class="fc" id="L126">                &quot;population&quot;, &quot;generations&quot;, &quot;seed&quot;}, fit.maxCandidates(), fit.maxNodes(), fit.maxDepth(),</span>
+<span class="fc" id="L127">                fit.maxParameters(), fit.maxIterations(), fit.maxEvaluations(), fit.maxPopulation(), fit.maxGenerations(), fit.seed());</span>
+<span class="fc" id="L128">        fields.put(&quot;allocation&quot;, fit.allocation().name());</span>
+<span class="fc" id="L129">        fields.put(&quot;generation&quot;, Long.toString(budget.maxGenerationEvaluations()));</span>
+<span class="fc" id="L130">        var result = new StringBuilder(VERSION);</span>
+<span class="fc" id="L131">        fields.forEach((key, value) -&gt; result.append(';').append(key).append('=').append(value));</span>
+<span class="fc" id="L132">        return result.toString();</span>
+    }
+
+    private static void appendLimits(Map&lt;String, String&gt; fields, String prefix, Entry entry) {
+<span class="fc bfc" id="L136" title="All 6 branches covered.">        switch (entry) {</span>
+<span class="fc" id="L137">            case Bidirectional(var l) -&gt; append(fields, prefix,</span>
+                    new String[]{&quot;rows&quot;, &quot;forward&quot;, &quot;backward&quot;, &quot;backwardDepth&quot;, &quot;matches&quot;, &quot;proposals&quot;, &quot;localGeneration&quot;},
+<span class="fc" id="L139">                    l.maxRows(), l.maxForward(), l.maxBackward(), l.backwardDepth(), l.maxMatches(), l.maxProposals(), l.maxEvaluations());</span>
+<span class="fc" id="L140">            case ProjectedResponse(var l) -&gt; append(fields, prefix,</span>
+                    new String[]{&quot;rows&quot;, &quot;neighbors&quot;, &quot;directions&quot;, &quot;screened&quot;, &quot;nodeEvaluations&quot;, &quot;proposals&quot;},
+<span class="fc" id="L142">                    l.maxRows(), l.maxNeighbors(), l.maxDirections(), l.maxScreened(), l.maxNodeEvaluations(), l.maxProposals());</span>
+<span class="fc" id="L143">            case PolynomialModulation(var l) -&gt; append(fields, prefix,</span>
+                    new String[]{&quot;rows&quot;, &quot;phaseDegree&quot;, &quot;envelopeDegree&quot;, &quot;modes&quot;, &quot;windows&quot;, &quot;frequencyGrid&quot;,
+<span class="fc" id="L145">                            &quot;refinements&quot;, &quot;iterations&quot;, &quot;proposals&quot;, &quot;workUnits&quot;}, l.maxRows(), l.maxPhaseDegree(),</span>
+<span class="fc" id="L146">                    l.maxEnvelopeDegree(), l.maxModes(), l.maxWindows(), l.maxFrequencyGrid(), l.maxRefinements(),</span>
+<span class="fc" id="L147">                    l.maxIterations(), l.maxProposals(), l.maxWorkUnits());</span>
+<span class="fc" id="L148">            case AdditiveKnots(var l) -&gt; append(fields, prefix,</span>
+                    new String[]{&quot;knotsPerColumn&quot;, &quot;terms&quot;, &quot;proposals&quot;, &quot;preprocessingWork&quot;},
+<span class="fc" id="L150">                    l.knotsPerColumn(), l.maxTerms(), l.maxProposals(), l.maxPreprocessingWork());</span>
+<span class="fc" id="L151">            case LogIntegral(var l) -&gt; append(fields, prefix,</span>
+                    new String[]{&quot;rows&quot;, &quot;structures&quot;, &quot;proposals&quot;, &quot;preprocessingWork&quot;, &quot;primitiveWork&quot;, &quot;nodeEvaluations&quot;, &quot;linearAlgebraWork&quot;},
+<span class="fc" id="L153">                    l.maxRows(), l.maxStructures(), l.maxProposals(), l.maxPreprocessingWork(), l.maxPrimitiveWork(),</span>
+<span class="fc" id="L154">                    l.maxEvaluations(), l.maxLinearAlgebraWork());</span>
+<span class="fc" id="L155">            case KnotInteractions(var l) -&gt; append(fields, prefix,</span>
+                    new String[]{&quot;knotsPerColumn&quot;, &quot;terms&quot;, &quot;shortlist&quot;, &quot;proposals&quot;, &quot;preprocessingWork&quot;},
+<span class="fc" id="L157">                    l.knotsPerColumn(), l.maxTerms(), l.maxShortlist(), l.maxProposals(), l.maxPreprocessingWork());</span>
+        }
+<span class="fc" id="L159">    }</span>
+
+    private static void append(Map&lt;String, String&gt; fields, String prefix, String[] names, long... values) {
+<span class="fc bfc" id="L162" title="All 2 branches covered.">        for (int i = 0; i &lt; names.length; i++) fields.put(prefix + names[i], Long.toString(values[i]));</span>
+<span class="fc" id="L163">    }</span>
+
+    public static EquationProviderPortfolio parse(String canonical) {
+<span class="fc" id="L166">        Objects.requireNonNull(canonical, &quot;canonical&quot;);</span>
+<span class="pc bpc" id="L167" title="1 of 2 branches missed.">        if (canonical.length() &gt; 16_384) throw new IllegalArgumentException(&quot;provider configuration too large&quot;);</span>
+<span class="fc" id="L168">        String[] parts = canonical.split(&quot;;&quot;, -1);</span>
+<span class="pc bpc" id="L169" title="1 of 4 branches missed.">        if (parts.length &lt; 2 || !parts[0].equals(VERSION)) throw new IllegalArgumentException(&quot;unsupported provider configuration&quot;);</span>
+<span class="fc" id="L170">        var fields = new LinkedHashMap&lt;String, String&gt;();</span>
+<span class="fc bfc" id="L171" title="All 2 branches covered.">        for (int i = 1; i &lt; parts.length; i++) {</span>
+<span class="fc" id="L172">            String[] entry = parts[i].split(&quot;=&quot;, -1);</span>
+<span class="pc bpc" id="L173" title="1 of 4 branches missed.">            if (entry.length != 2 || fields.putIfAbsent(entry[0], entry[1]) != null) {</span>
+<span class="fc" id="L174">                throw new IllegalArgumentException(&quot;invalid provider configuration field&quot;);</span>
+            }
+        }
+        try {
+<span class="fc" id="L178">            int count = integer(fields, &quot;count&quot;);</span>
+<span class="pc bpc" id="L179" title="2 of 4 branches missed.">            if (count &lt; 1 || count &gt; 6) throw new IllegalArgumentException(&quot;expected one to six providers&quot;);</span>
+<span class="fc" id="L180">            var entries = new ArrayList&lt;Entry&gt;(count);</span>
+<span class="fc bfc" id="L181" title="All 2 branches covered.">            for (int i = 0; i &lt; count; i++) entries.add(readEntry(fields, &quot;provider&quot; + i));</span>
+<span class="fc" id="L182">            var fit = new EquationCandidateBudget(integer(fields, &quot;candidates&quot;), integer(fields, &quot;nodes&quot;), integer(fields, &quot;depth&quot;),</span>
+<span class="fc" id="L183">                    integer(fields, &quot;parameters&quot;), integer(fields, &quot;iterations&quot;), number(fields, &quot;fitting&quot;),</span>
+<span class="fc" id="L184">                    integer(fields, &quot;population&quot;), integer(fields, &quot;generations&quot;), number(fields, &quot;seed&quot;),</span>
+<span class="fc" id="L185">                    EquationCandidateBudget.Allocation.valueOf(required(fields, &quot;allocation&quot;)));</span>
+<span class="fc" id="L186">            var result = new EquationProviderPortfolio(entries, fit.withGenerationEvaluations(number(fields, &quot;generation&quot;)));</span>
+<span class="fc bfc" id="L187" title="All 2 branches covered.">            if (!result.canonical().equals(canonical)) throw new IllegalArgumentException(&quot;noncanonical provider configuration&quot;);</span>
+<span class="fc" id="L188">            return result;</span>
+<span class="nc" id="L189">        } catch (NumberFormatException ex) {</span>
+<span class="nc" id="L190">            throw new IllegalArgumentException(&quot;invalid provider configuration number&quot;, ex);</span>
+        }
+    }
+
+    private static Entry readEntry(Map&lt;String, String&gt; fields, String key) {
+<span class="fc" id="L195">        String p = key + &quot;.&quot;;</span>
+<span class="pc bpc" id="L196" title="1 of 7 branches missed.">        return switch (required(fields, key)) {</span>
+<span class="fc" id="L197">            case &quot;bidirectional&quot; -&gt; new Bidirectional(new BidirectionalEquationCandidates.Limits(integer(fields, p + &quot;rows&quot;),</span>
+<span class="fc" id="L198">                    integer(fields, p + &quot;forward&quot;), integer(fields, p + &quot;backward&quot;), integer(fields, p + &quot;backwardDepth&quot;),</span>
+<span class="fc" id="L199">                    integer(fields, p + &quot;matches&quot;), integer(fields, p + &quot;proposals&quot;), number(fields, p + &quot;localGeneration&quot;)));</span>
+<span class="fc" id="L200">            case &quot;projected-response&quot; -&gt; new ProjectedResponse(new ProjectedResponseCandidates.Limits(integer(fields, p + &quot;rows&quot;),</span>
+<span class="fc" id="L201">                    integer(fields, p + &quot;neighbors&quot;), integer(fields, p + &quot;directions&quot;), integer(fields, p + &quot;screened&quot;),</span>
+<span class="fc" id="L202">                    number(fields, p + &quot;nodeEvaluations&quot;), integer(fields, p + &quot;proposals&quot;)));</span>
+<span class="fc" id="L203">            case &quot;polynomial-modulation&quot; -&gt; new PolynomialModulation(new PolynomialModulationCandidates.Limits(integer(fields, p + &quot;rows&quot;),</span>
+<span class="fc" id="L204">                    integer(fields, p + &quot;phaseDegree&quot;), integer(fields, p + &quot;envelopeDegree&quot;), integer(fields, p + &quot;modes&quot;),</span>
+<span class="fc" id="L205">                    integer(fields, p + &quot;windows&quot;), integer(fields, p + &quot;frequencyGrid&quot;), integer(fields, p + &quot;refinements&quot;),</span>
+<span class="fc" id="L206">                    integer(fields, p + &quot;iterations&quot;), integer(fields, p + &quot;proposals&quot;), number(fields, p + &quot;workUnits&quot;)));</span>
+<span class="fc" id="L207">            case &quot;additive-knots&quot; -&gt; new AdditiveKnots(new AdditiveKnotCandidates.Limits(integer(fields, p + &quot;knotsPerColumn&quot;),</span>
+<span class="fc" id="L208">                    integer(fields, p + &quot;terms&quot;), integer(fields, p + &quot;proposals&quot;), number(fields, p + &quot;preprocessingWork&quot;)));</span>
+<span class="fc" id="L209">            case &quot;log-integral&quot; -&gt; new LogIntegral(new LogIntegralEquationCandidates.Limits(integer(fields, p + &quot;rows&quot;),</span>
+<span class="fc" id="L210">                    integer(fields, p + &quot;structures&quot;), integer(fields, p + &quot;proposals&quot;), number(fields, p + &quot;preprocessingWork&quot;),</span>
+<span class="fc" id="L211">                    integer(fields, p + &quot;primitiveWork&quot;), number(fields, p + &quot;nodeEvaluations&quot;), number(fields, p + &quot;linearAlgebraWork&quot;)));</span>
+<span class="fc" id="L212">            case &quot;knot-interactions&quot; -&gt; new KnotInteractions(new KnotInteractionCandidates.Limits(integer(fields, p + &quot;knotsPerColumn&quot;),</span>
+<span class="fc" id="L213">                    integer(fields, p + &quot;terms&quot;), integer(fields, p + &quot;shortlist&quot;), integer(fields, p + &quot;proposals&quot;),</span>
+<span class="fc" id="L214">                    number(fields, p + &quot;preprocessingWork&quot;)));</span>
+<span class="nc" id="L215">            default -&gt; throw new IllegalArgumentException(&quot;unsupported configured equation provider&quot;);</span>
+        };
+    }
+
+    private static String required(Map&lt;String, String&gt; fields, String key) {
+<span class="fc" id="L220">        String value = fields.get(key);</span>
+<span class="fc bfc" id="L221" title="All 2 branches covered.">        if (value == null) throw new IllegalArgumentException(&quot;missing provider configuration field: &quot; + key);</span>
+<span class="fc" id="L222">        return value;</span>
+    }
+<span class="fc" id="L224">    private static int integer(Map&lt;String, String&gt; fields, String key) { return Integer.parseInt(required(fields, key)); }</span>
+<span class="fc" id="L225">    private static long number(Map&lt;String, String&gt; fields, String key) { return Long.parseLong(required(fields, key)); }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

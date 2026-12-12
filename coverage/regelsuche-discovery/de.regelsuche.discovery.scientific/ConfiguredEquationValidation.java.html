@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../../jacoco-resources/report.gif" type="image/gif"/><title>ConfiguredEquationValidation.java</title><link rel="stylesheet" href="../../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../../index.html" class="el_report">Regelsuche Coverage</a> &gt; <a href="../index.html" class="el_bundle">regelsuche-discovery</a> &gt; <a href="index.source.html" class="el_package">de.regelsuche.discovery.scientific</a> &gt; <span class="el_source">ConfiguredEquationValidation.java</span></div><h1>ConfiguredEquationValidation.java</h1><pre class="source lang-java linenums">package de.regelsuche.discovery.scientific;
+
+import de.regelsuche.math.algorithms.scientific.EquationSearchEvidence;
+import de.regelsuche.math.algorithms.scientific.RepeatedEquationValidation;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Objects;
+
+/** Composes independent configured searches with the unchanged mathematical cross-validation procedure. */
+public final class ConfiguredEquationValidation {
+    private ConfiguredEquationValidation() {}
+
+    public record Run(RepeatedEquationValidation.DetailedResult validation, List&lt;EquationSearchEvidence&gt; searches) {
+<span class="fc" id="L14">        public Run {</span>
+<span class="fc" id="L15">            Objects.requireNonNull(validation, &quot;validation&quot;);</span>
+<span class="fc" id="L16">            searches = List.copyOf(searches);</span>
+<span class="fc" id="L17">        }</span>
+    }
+
+    /** The allowance is per search: six folds plus one final search, with fresh providers every time. */
+    public static Run fit(double[][] x, double[] y, EquationSearchConfiguration configuration,
+                          RepeatedEquationValidation.Mode mode) {
+<span class="fc" id="L23">        Objects.requireNonNull(configuration, &quot;configuration&quot;);</span>
+<span class="fc" id="L24">        var history = new ArrayList&lt;EquationSearchEvidence&gt;();</span>
+<span class="fc" id="L25">        var validation = RepeatedEquationValidation.fitDetailed(x, y, mode, (a, b) -&gt; {</span>
+<span class="fc" id="L26">            var run = new ConfiguredEquationSearch.Session(configuration).discover(a, b);</span>
+<span class="fc" id="L27">            history.add(run.evidence());</span>
+<span class="fc" id="L28">            return run.result();</span>
+        });
+<span class="fc" id="L30">        return new Run(validation, history);</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

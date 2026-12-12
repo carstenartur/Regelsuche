@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../../jacoco-resources/report.gif" type="image/gif"/><title>RootMeanSquareError.java</title><link rel="stylesheet" href="../../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../../index.html" class="el_report">Regelsuche Coverage</a> &gt; <a href="../index.html" class="el_bundle">regelsuche-math-algorithms</a> &gt; <a href="index.source.html" class="el_package">de.regelsuche.math.algorithms.numeric</a> &gt; <span class="el_source">RootMeanSquareError.java</span></div><h1>RootMeanSquareError.java</h1><pre class="source lang-java linenums">package de.regelsuche.math.algorithms.numeric;
+
+import java.math.BigDecimal;
+import java.math.MathContext;
+import java.math.RoundingMode;
+import java.util.Objects;
+
+/** Root-mean-square prediction error without first squaring unscaled residuals. */
+public final class RootMeanSquareError {
+    private RootMeanSquareError() {}
+
+    /**
+     * Scores a nonempty common suffix in the original response units. Nonfinite
+     * values in the scored suffix produce positive infinity; an excluded prefix
+     * does not participate. Arrays are neither copied nor modified.
+     *
+     * The largest residual supplies the common scale. This preserves a small
+     * residual even when another perfectly predicted observation is enormous.
+     * If subtraction itself overflows, all residuals are formed at half scale
+     * before normalization, and the final RMS restores that factor. Scores in
+     * the upper half of the floating-point range use an exact squared-sum check
+     * and high-precision square root to avoid a spurious final overflow.
+     */
+    public static double compute(double[] observed, double[] predicted, int fromIndex) {
+<span class="fc" id="L25">        Objects.requireNonNull(observed, &quot;observed&quot;);</span>
+<span class="fc" id="L26">        Objects.requireNonNull(predicted, &quot;predicted&quot;);</span>
+<span class="fc bfc" id="L27" title="All 6 branches covered.">        if (observed.length != predicted.length || fromIndex &lt; 0 || fromIndex &gt;= observed.length) {</span>
+<span class="fc" id="L28">            throw new IllegalArgumentException(&quot;matching arrays and a nonempty scored suffix required&quot;);</span>
+        }
+<span class="fc" id="L30">        double scale = 0;</span>
+<span class="fc" id="L31">        double halfScale = 0;</span>
+<span class="fc bfc" id="L32" title="All 2 branches covered.">        for (int i = fromIndex; i &lt; observed.length; i++) {</span>
+<span class="fc bfc" id="L33" title="All 4 branches covered.">            if (!Double.isFinite(observed[i]) || !Double.isFinite(predicted[i])) {</span>
+<span class="fc" id="L34">                return Double.POSITIVE_INFINITY;</span>
+            }
+<span class="fc" id="L36">            double residual = observed[i] - predicted[i];</span>
+<span class="fc bfc" id="L37" title="All 2 branches covered.">            if (Double.isFinite(residual)) {</span>
+<span class="fc" id="L38">                scale = Math.max(scale, Math.abs(residual));</span>
+            } else {
+<span class="fc" id="L40">                halfScale = Math.max(halfScale, Math.abs(.5 * observed[i] - .5 * predicted[i]));</span>
+            }
+        }
+<span class="fc bfc" id="L43" title="All 2 branches covered.">        boolean halved = halfScale &gt; 0;</span>
+<span class="fc bfc" id="L44" title="All 2 branches covered.">        if (halved) scale = halfScale;</span>
+<span class="fc bfc" id="L45" title="All 2 branches covered.">        if (scale == 0) return 0;</span>
+<span class="fc" id="L46">        double sum = 0;</span>
+<span class="fc" id="L47">        double correction = 0;</span>
+<span class="fc bfc" id="L48" title="All 2 branches covered.">        for (int i = fromIndex; i &lt; observed.length; i++) {</span>
+<span class="fc bfc" id="L49" title="All 2 branches covered.">            double residual = halved ? .5 * observed[i] - .5 * predicted[i] : observed[i] - predicted[i];</span>
+<span class="fc" id="L50">            double normalized = residual / scale;</span>
+<span class="fc" id="L51">            double adjusted = normalized * normalized - correction;</span>
+<span class="fc" id="L52">            double next = sum + adjusted;</span>
+<span class="fc" id="L53">            correction = (next - sum) - adjusted;</span>
+<span class="fc" id="L54">            sum = next;</span>
+        }
+<span class="fc" id="L56">        double rms = scale * Math.sqrt(sum / (observed.length - fromIndex));</span>
+<span class="fc bfc" id="L57" title="All 2 branches covered.">        double result = halved ? Math.scalb(rms, 1) : rms;</span>
+<span class="fc bfc" id="L58" title="All 2 branches covered.">        return result &gt;= Math.scalb(Double.MAX_VALUE, -1)</span>
+<span class="fc" id="L59">                ? boundaryScore(observed, predicted, fromIndex) : result;</span>
+    }
+
+    private static double boundaryScore(double[] observed, double[] predicted, int fromIndex) {
+<span class="fc" id="L63">        BigDecimal sum = BigDecimal.ZERO;</span>
+<span class="fc bfc" id="L64" title="All 2 branches covered.">        for (int i = fromIndex; i &lt; observed.length; i++) {</span>
+            // Construct from exact binary doubles, not their short decimal spellings.
+<span class="fc" id="L66">            BigDecimal residual = new BigDecimal(observed[i]).subtract(new BigDecimal(predicted[i]));</span>
+<span class="fc" id="L67">            sum = sum.add(residual.multiply(residual));</span>
+        }
+<span class="fc" id="L69">        BigDecimal count = BigDecimal.valueOf(observed.length - fromIndex);</span>
+<span class="fc" id="L70">        BigDecimal overflowMidpoint = new BigDecimal(Double.MAX_VALUE)</span>
+<span class="fc" id="L71">                .add(new BigDecimal(Math.scalb(Math.ulp(Double.MAX_VALUE), -1)));</span>
+<span class="fc bfc" id="L72" title="All 2 branches covered.">        if (sum.compareTo(overflowMidpoint.multiply(overflowMidpoint).multiply(count)) &gt;= 0) {</span>
+<span class="fc" id="L73">            return Double.POSITIVE_INFINITY;</span>
+        }
+<span class="fc" id="L75">        var precision = new MathContext(80, RoundingMode.HALF_EVEN);</span>
+<span class="fc" id="L76">        double rounded = sum.divide(count, precision).sqrt(precision).doubleValue();</span>
+        // The exact squared comparison has proved that nearest-double rounding
+        // is finite. Guard the final high-precision conversion at that boundary.
+<span class="pc bpc" id="L79" title="1 of 2 branches missed.">        return Double.isInfinite(rounded) ? Double.MAX_VALUE : rounded;</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

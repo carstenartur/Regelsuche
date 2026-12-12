@@ -2,7 +2,9 @@
 
 import de.regelsuche.math.algorithms.scientific.EquationModel;
 import de.regelsuche.math.algorithms.scientific.ScientificEvaluationPlan;
+import de.regelsuche.math.algorithms.scientific.ScientificNativeProgram;
 import java.util.Objects;
+import java.util.Optional;
 import java.util.OptionalInt;
 import java.util.function.ToDoubleFunction;
 
@@ -10,45 +12,66 @@ import java.util.function.ToDoubleFunction;
  * in the source evaluator and selected representation, respectively, including existing local reuse.
  * Models supplied only as executable callbacks retain their original evaluator. */
 public final class PreparedEquation implements ToDoubleFunction&lt;double[]&gt; {
-<span class="fc" id="L13">    public enum Representation { SHARED_PLAN, DIRECT_FORMULA, ORIGINAL_EVALUATOR }</span>
+<span class="fc" id="L15">    public enum Representation { SHARED_PLAN, DIRECT_FORMULA, NATIVE_PROGRAM, ORIGINAL_EVALUATOR }</span>
     private final Representation representation;
     private final ToDoubleFunction&lt;double[]&gt; evaluator;
     private final int sourceOperations;
     private final int selectedOperations;
+    private final Optional&lt;ScientificNativeProgram&gt; sourceProgram;
 
     private PreparedEquation(Representation representation, ToDoubleFunction&lt;double[]&gt; evaluator,
-<span class="fc" id="L20">                             int sourceOperations, int selectedOperations) {</span>
-<span class="fc" id="L21">        this.representation = representation;</span>
-<span class="fc" id="L22">        this.evaluator = evaluator;</span>
-<span class="fc" id="L23">        this.sourceOperations = sourceOperations;</span>
-<span class="fc" id="L24">        this.selectedOperations = selectedOperations;</span>
-<span class="fc" id="L25">    }</span>
+                             int sourceOperations, int selectedOperations,
+<span class="fc" id="L24">                             Optional&lt;ScientificNativeProgram&gt; sourceProgram) {</span>
+<span class="fc" id="L25">        this.representation = representation;</span>
+<span class="fc" id="L26">        this.evaluator = evaluator;</span>
+<span class="fc" id="L27">        this.sourceOperations = sourceOperations;</span>
+<span class="fc" id="L28">        this.selectedOperations = selectedOperations;</span>
+<span class="fc" id="L29">        this.sourceProgram = sourceProgram;</span>
+<span class="fc" id="L30">    }</span>
 
     static PreparedEquation from(EquationModel model) {
-<span class="fc" id="L28">        var structure = Objects.requireNonNull(model, &quot;model&quot;).formula();</span>
-<span class="fc bfc" id="L29" title="All 2 branches covered.">        if (structure.isEmpty()) return new PreparedEquation(Representation.ORIGINAL_EVALUATOR, model.evaluator(), -1, -1);</span>
-<span class="fc" id="L30">        var formula = structure.orElseThrow();</span>
-<span class="fc" id="L31">        int operations = formula.directOperationCount();</span>
-<span class="fc" id="L32">        var plan = ScientificEvaluationPlan.prepare(formula);</span>
-<span class="fc bfc" id="L33" title="All 4 branches covered.">        if (plan.isPresent() &amp;&amp; plan.get().operationCount() &lt; operations) {</span>
-<span class="fc" id="L34">            return new PreparedEquation(Representation.SHARED_PLAN, plan.get(), operations, plan.get().operationCount());</span>
+<span class="fc" id="L33">        var structure = Objects.requireNonNull(model, &quot;model&quot;).formula();</span>
+<span class="fc" id="L34">        var source = model.nativeProgram();</span>
+<span class="fc bfc" id="L35" title="All 4 branches covered.">        if (structure.isEmpty()) return new PreparedEquation(source.isPresent()</span>
+<span class="fc" id="L36">                ? Representation.NATIVE_PROGRAM : Representation.ORIGINAL_EVALUATOR, model.evaluator(), -1, -1, source);</span>
+<span class="fc" id="L37">        var formula = structure.orElseThrow();</span>
+<span class="fc" id="L38">        int operations = formula.directOperationCount();</span>
+<span class="fc" id="L39">        var plan = ScientificEvaluationPlan.prepare(formula);</span>
+<span class="fc bfc" id="L40" title="All 4 branches covered.">        if (plan.isPresent() &amp;&amp; plan.get().operationCount() &lt; operations) {</span>
+<span class="fc" id="L41">            return new PreparedEquation(Representation.SHARED_PLAN, plan.get(), operations, plan.get().operationCount(), source);</span>
         }
-<span class="fc" id="L36">        return new PreparedEquation(Representation.DIRECT_FORMULA, model.evaluator(), operations, operations);</span>
+<span class="fc" id="L43">        return new PreparedEquation(Representation.DIRECT_FORMULA, model.evaluator(), operations, operations, source);</span>
     }
 
-<span class="fc" id="L39">    public Representation representation() { return representation; }</span>
-<span class="fc bfc" id="L40" title="All 2 branches covered.">    public OptionalInt sourceOperations() { return sourceOperations &lt; 0 ? OptionalInt.empty() : OptionalInt.of(sourceOperations); }</span>
-<span class="pc bpc" id="L41" title="1 of 2 branches missed.">    public OptionalInt selectedOperations() { return selectedOperations &lt; 0 ? OptionalInt.empty() : OptionalInt.of(selectedOperations); }</span>
+<span class="fc" id="L46">    public Representation representation() { return representation; }</span>
+<span class="fc bfc" id="L47" title="All 2 branches covered.">    public OptionalInt sourceOperations() { return sourceOperations &lt; 0 ? OptionalInt.empty() : OptionalInt.of(sourceOperations); }</span>
+<span class="pc bpc" id="L48" title="1 of 2 branches missed.">    public OptionalInt selectedOperations() { return selectedOperations &lt; 0 ? OptionalInt.empty() : OptionalInt.of(selectedOperations); }</span>
+
+    /**
+     * Complete bounded description of the source model, when available. It describes the original
+     * predictor rather than any selected shared-register plan, and is not an algebraic search seed.
+     * Opaque callbacks and descriptions exceeding native bounds remain absent.
+     */
+<span class="fc" id="L55">    public Optional&lt;ScientificNativeProgram&gt; sourceNativeProgram() { return sourceProgram; }</span>
+
+    /** Bounded diagnostic replay of the source predictor; ordinary prediction remains untraced. */
+    public Optional&lt;ScientificNativeProgram.Trace&gt; traceSource(double[] inputs, int maximumEvents) {
+<span class="fc" id="L59">        Objects.requireNonNull(inputs, &quot;inputs&quot;);</span>
+<span class="fc bfc" id="L60" title="All 4 branches covered.">        if (maximumEvents &lt; 0 || maximumEvents &gt; ScientificNativeProgram.MAX_TRACE_EVENTS) {</span>
+<span class="fc" id="L61">            throw new IllegalArgumentException(&quot;native trace limit outside range&quot;);</span>
+        }
+<span class="fc" id="L63">        return sourceProgram.map(program -&gt; program.trace(inputs, maximumEvents));</span>
+    }
 
     /** Creates a predictor for a single consumer. Each call gets separate primitive registers
      * for a shared plan. Reuse one per stream to avoid per-observation register allocations.
      * A callback supplied by an external model retains its own concurrency and allocation behavior. */
     public ToDoubleFunction&lt;double[]&gt; newEvaluator() {
-<span class="fc bfc" id="L47" title="All 2 branches covered.">        return evaluator instanceof ScientificEvaluationPlan plan ? plan.newEvaluator() : evaluator;</span>
+<span class="fc bfc" id="L70" title="All 2 branches covered.">        return evaluator instanceof ScientificEvaluationPlan plan ? plan.newEvaluator() : evaluator;</span>
     }
 
     /** Evaluates one measurement in column order, with the model's Java double semantics. */
-<span class="fc" id="L51">    public double predict(double[] inputs) { return evaluator.applyAsDouble(inputs); }</span>
-<span class="nc" id="L52">    @Override public double applyAsDouble(double[] inputs) { return predict(inputs); }</span>
+<span class="fc" id="L74">    public double predict(double[] inputs) { return evaluator.applyAsDouble(inputs); }</span>
+<span class="nc" id="L75">    @Override public double applyAsDouble(double[] inputs) { return predict(inputs); }</span>
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

@@ -50,7 +50,7 @@ final class ForwardEquationSearch {
 <span class="fc" id="L50">        double magnitude = Arrays.stream(y).map(Math::abs).max().orElseThrow();</span>
 <span class="pc bpc" id="L51" title="1 of 2 branches missed.">        double mean = magnitude == 0 ? 0 : magnitude * Arrays.stream(y).map(v -&gt; v / magnitude).average().orElseThrow();</span>
 <span class="fc" id="L52">        var models = new ArrayList&lt;EquationModel&gt;();</span>
-<span class="fc" id="L53">        models.add(new EquationModel(family, Double.toString(mean), 1, 1, row -&gt; mean));</span>
+<span class="fc" id="L53">        models.add(new EquationModel(family, Double.toString(mean), 1, 1, ScientificNativeProgram.literal(mean)));</span>
 <span class="pc bpc" id="L54" title="3 of 8 branches missed.">        if (magnitude == 0 || maxTerms == 0 || y.length &lt; 12 || x[0].length &gt; 6) return new Fit(models, List.of());</span>
 
 <span class="fc" id="L56">        double[] residual = new double[y.length];</span>
@@ -223,7 +223,7 @@ final class ForwardEquationSearch {
 <span class="fc" id="L223">        double[] slopes = CenteredLeastSquares.solve(design, y.clone());</span>
 <span class="fc" id="L224">        var terms = new ArrayList&lt;Weighted&gt;();</span>
 <span class="fc bfc" id="L225" title="All 2 branches covered.">        for (int i = 0; i &lt; slopes.length; i++) {</span>
-<span class="pc bpc" id="L226" title="2 of 4 branches missed.">            if (slopes[i] == 0 || !Double.isFinite(slopes[i])) return null;</span>
+<span class="pc bpc" id="L226" title="1 of 4 branches missed.">            if (slopes[i] == 0 || !Double.isFinite(slopes[i])) return null;</span>
 <span class="fc" id="L227">            terms.add(new Weighted(support.get(i), slopes[i]));</span>
         }
 <span class="fc" id="L229">        double intercept = SparseAdditiveSearch.intercept(terms, y, magnitude);</span>

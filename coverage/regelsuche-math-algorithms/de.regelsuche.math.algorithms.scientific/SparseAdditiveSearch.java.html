@@ -19,7 +19,7 @@ final class SparseAdditiveSearch {
     }
 
     static List&lt;EquationModel&gt; fit(double[][] x, double[] y, BiConsumer&lt;EquationModel, EquationModel&gt; link) {
-<span class="pc bpc" id="L22" title="1 of 4 branches missed.">        if (x[0].length &gt; MAX_FEATURES || y.length &lt; 12) return List.of();</span>
+<span class="fc bfc" id="L22" title="All 4 branches covered.">        if (x[0].length &gt; MAX_FEATURES || y.length &lt; 12) return List.of();</span>
 <span class="fc" id="L23">        var models = new ArrayList&lt;EquationModel&gt;();</span>
 <span class="fc" id="L24">        var polynomial = polynomial(x);</span>
 <span class="fc bfc" id="L25" title="All 2 branches covered.">        if (polynomial.size() + 2 &gt;= y.length) {</span>
@@ -265,11 +265,23 @@ final class SparseAdditiveSearch {
 <span class="fc" id="L265">            return new EquationModel(family, expression.toString(), complexity, parameters, formula);</span>
         }
 <span class="fc" id="L267">        double offset = intercept;</span>
-<span class="fc" id="L268">        return new EquationModel(family, expression.toString(), complexity, parameters, row -&gt; {</span>
+<span class="fc" id="L268">        ToDoubleFunction&lt;double[]&gt; prediction = row -&gt; {</span>
 <span class="fc" id="L269">            double result = offset;</span>
 <span class="fc bfc" id="L270" title="All 2 branches covered.">            for (Summand term : retained) result += term.coefficient * term.factor.applyAsDouble(row);</span>
 <span class="fc" id="L271">            return result;</span>
-        });
+        };
+<span class="fc" id="L273">        var nativeTerms = terms.stream().map(term -&gt; ScientificNativeProgram.of(term.column.evaluate)).toList();</span>
+<span class="fc bfc" id="L274" title="All 2 branches covered.">        if (nativeTerms.stream().allMatch(java.util.Optional::isPresent)) {</span>
+<span class="fc" id="L275">            prediction = ScientificNativeProgram.describe(prediction, () -&gt; {</span>
+<span class="fc" id="L276">                var program = ScientificNativeProgram.literal(offset);</span>
+<span class="fc bfc" id="L277" title="All 2 branches covered.">                for (int i = 0; i &lt; terms.size(); i++) {</span>
+<span class="fc" id="L278">                    program = program.add(ScientificNativeProgram.literal(terms.get(i).slope)</span>
+<span class="fc" id="L279">                            .multiply(nativeTerms.get(i).orElseThrow()));</span>
+                }
+<span class="fc" id="L281">                return program;</span>
+            });
+        }
+<span class="fc" id="L284">        return new EquationModel(family, expression.toString(), complexity, parameters, prediction);</span>
     }
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

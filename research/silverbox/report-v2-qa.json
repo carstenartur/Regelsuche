@@ -1,0 +1,94 @@
+{
+  "status": "REVIEW_DRAFT_QA_COMPLETE",
+  "date": "2026-12-12",
+  "pages": 9,
+  "artifacts": {
+    "technical-report-v2-draft.md": {
+      "sha256": "9618d9910d8aa67ef1fbc040797907f850f275a9195174152643a6cc92a08151",
+      "bytes": 23101
+    },
+    "technical-report-v2-draft.pdf": {
+      "sha256": "7b856ce8362a2a16a0e165c5c00c2e66c7b5a90476a4d7c4381eb48df4ba3c3e",
+      "bytes": 284036
+    },
+    "submission-v2-draft.md": {
+      "sha256": "3c390b6a41b200c7f8a5e642b14a1049fad6eb4841eebe46bc58d03f88beeae1",
+      "bytes": 3962
+    },
+    "render_v2_draft.py": {
+      "sha256": "0387395ed0c6bda5b767704a5500972b9265e51032683ba6d39b58a336d2c283",
+      "bytes": 9433
+    }
+  },
+  "all_26_frozen_coefficients_present": true,
+  "all_12_official_scores_present_at_12_decimals": true,
+  "negative_linear_control_present": true,
+  "draft_label_on_all_pages": true,
+  "pdf_creation_date": "D:20261212000000+00'00'",
+  "all_links_https": true,
+  "external_link_annotations": 10,
+  "page_geometry": [
+    {
+      "page": 1,
+      "body_characters": 2929,
+      "outside_body_bounds": 0
+    },
+    {
+      "page": 2,
+      "body_characters": 2302,
+      "outside_body_bounds": 0
+    },
+    {
+      "page": 3,
+      "body_characters": 3015,
+      "outside_body_bounds": 0
+    },
+    {
+      "page": 4,
+      "body_characters": 2411,
+      "outside_body_bounds": 0
+    },
+    {
+      "page": 5,
+      "body_characters": 2720,
+      "outside_body_bounds": 0
+    },
+    {
+      "page": 6,
+      "body_characters": 2836,
+      "outside_body_bounds": 0
+    },
+    {
+      "page": 7,
+      "body_characters": 1941,
+      "outside_body_bounds": 0
+    },
+    {
+      "page": 8,
+      "body_characters": 1136,
+      "outside_body_bounds": 0
+    },
+    {
+      "page": 9,
+      "body_characters": 1731,
+      "outside_body_bounds": 0
+    }
+  ],
+  "visual_review": {
+    "all_pages_inspected": true,
+    "render_command": "pdftoppm -scale-to 1200 -png technical-report-v2-draft.pdf target/pdf-qa/silverbox-v2/final-page",
+    "checks": "All final rendered pages inspected for legibility, complete tables/captions, equations, coefficient precision, clipping and layout. Prior orphan caption and split shell block corrected.",
+    "rendered_page_sha256": {
+      "1": "fd09f3f5b7efcc45812aaa722bfe06a9f2a05aefefa6917c33a8e26fafd370ad",
+      "2": "9688ed8d9b00c918e53d884faed6c7c374f66238fa07dc2dd29d77b5828aaf3c",
+      "3": "f4eda8049d08a53a01422cebb656462008f07cf1946d2fd11e2de36893d9f9df",
+      "4": "06f5cc372a5ceaa4db75fea3ca37770632a7a614649c62774347e188eac4486e",
+      "5": "3b6d24d1cdb50f252b6aaf2df39463d9da175e782dab5bfea5190e6e4bedb74a",
+      "6": "a279a2a7bb6c49b0eb2b95de005b760c7ec3fcac72bcdf714a625644131ea9af",
+      "7": "db6b5df0b4ab8e4f511095ee85cf1a157fa4a392c69bfc65d7343a4cddf370b3",
+      "8": "14621bf3a22aa86ce2d4695561c01cafa5cb8e8b9ce0da58ffb2057ad0c5d0d3",
+      "9": "9880bdf7a58b5b22700080b6b25772d92d280cdd7e0505efbebfca00c01b7adc"
+    }
+  },
+  "scope": "Document presentation and consistency only. No fitting, variant selection or official-test rerun."
+}

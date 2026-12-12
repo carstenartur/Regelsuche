@@ -107,8 +107,8 @@ public final class ExprValueFactory implements AutoCloseable {
     }
 
     public synchronized int size() {
-<span class="nc" id="L110">        ensureOpen();</span>
-<span class="nc" id="L111">        return valuesByKey.size();</span>
+<span class="fc" id="L110">        ensureOpen();</span>
+<span class="fc" id="L111">        return valuesByKey.size();</span>
     }
 
     public int maximumEntries() {
@@ -206,9 +206,9 @@ public final class ExprValueFactory implements AutoCloseable {
             }
 <span class="fc" id="L207">        }</span>
 
-<span class="fc" id="L209">        int count = multiplicities.values().stream().mapToInt(Integer::intValue).sum();</span>
-<span class="pc bpc" id="L210" title="1 of 2 branches missed.">        if (count == 1) {</span>
-<span class="nc" id="L211">            return multiplicities.keySet().iterator().next();</span>
+<span class="fc" id="L209">        int count = multiplicities.values().stream().mapToInt(Integer::intValue).reduce(0, Math::addExact);</span>
+<span class="fc bfc" id="L210" title="All 2 branches covered.">        if (count == 1) {</span>
+<span class="fc" id="L211">            return multiplicities.keySet().iterator().next();</span>
         }
 <span class="fc" id="L213">        operator.requireArity(count);</span>
 <span class="fc" id="L214">        return intern(</span>
@@ -376,7 +376,7 @@ public final class ExprValueFactory implements AutoCloseable {
         }
 
         public int operandCount() {
-<span class="nc" id="L379">            return operandCount;</span>
+<span class="fc" id="L379">            return operandCount;</span>
         }
 
         public int multiplicityOf(ExprValue value) {

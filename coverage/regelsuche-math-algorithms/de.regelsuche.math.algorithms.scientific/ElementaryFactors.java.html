@@ -12,61 +12,73 @@ final class ElementaryFactors {
 <span class="fc" id="L12">    private static final List&lt;Operation&gt; OPERATIONS = List.of(</span>
             new Operation(&quot;sin($)&quot;, 1, Math::sin, ScientificFormula::sin),
             new Operation(&quot;cos($)&quot;, 1, Math::cos, ScientificFormula::cos),
-            new Operation(&quot;exp($)&quot;, 1, Math::exp),
-            new Operation(&quot;log($)&quot;, 1, Math::log),
-<span class="fc" id="L17">            new Operation(&quot;(1-$**2)&quot;, 4, v -&gt; 1 - v * v),</span>
-<span class="fc" id="L18">            new Operation(&quot;(1+$**2)&quot;, 4, v -&gt; 1 + v * v));</span>
-<span class="fc" id="L19">    private static final List&lt;Operation&gt; PAIR_SHIFTS = List.of(</span>
-<span class="fc" id="L20">            new Operation(&quot;(1+$)&quot;, 2, v -&gt; 1 + v), new Operation(&quot;(1-$)&quot;, 2, v -&gt; 1 - v));</span>
+            new Operation(&quot;exp($)&quot;, 1, Math::exp, null, ScientificNativeProgram::exp),
+            new Operation(&quot;log($)&quot;, 1, Math::log, null, ScientificNativeProgram::log),
+<span class="nc" id="L17">            new Operation(&quot;(1-$**2)&quot;, 4, v -&gt; 1 - v * v, null,</span>
+<span class="fc" id="L18">                    v -&gt; ScientificNativeProgram.literal(1).subtract(v.multiply(v))),</span>
+<span class="nc" id="L19">            new Operation(&quot;(1+$**2)&quot;, 4, v -&gt; 1 + v * v, null,</span>
+<span class="fc" id="L20">                    v -&gt; ScientificNativeProgram.literal(1).add(v.multiply(v))));</span>
+<span class="fc" id="L21">    private static final List&lt;Operation&gt; PAIR_SHIFTS = List.of(</span>
+<span class="pc" id="L22">            new Operation(&quot;(1+$)&quot;, 2, v -&gt; 1 + v, null, v -&gt; ScientificNativeProgram.literal(1).add(v)),</span>
+<span class="pc" id="L23">            new Operation(&quot;(1-$)&quot;, 2, v -&gt; 1 - v, null, v -&gt; ScientificNativeProgram.literal(1).subtract(v)));</span>
 
     private ElementaryFactors() {}
 
     static List&lt;Factor&gt; forFeatures(int features) {
-<span class="fc" id="L25">        var result = new ArrayList&lt;Factor&gt;();</span>
-<span class="fc bfc" id="L26" title="All 2 branches covered.">        for (int i = 0; i &lt; features; i++) {</span>
-<span class="fc" id="L27">            addAxis(result, i);</span>
-<span class="fc bfc" id="L28" title="All 2 branches covered.">            for (int j = i + 1; j &lt; features; j++) addPair(result, i, j, false);</span>
+<span class="fc" id="L28">        var result = new ArrayList&lt;Factor&gt;();</span>
+<span class="fc bfc" id="L29" title="All 2 branches covered.">        for (int i = 0; i &lt; features; i++) {</span>
+<span class="fc" id="L30">            addAxis(result, i);</span>
+<span class="fc bfc" id="L31" title="All 2 branches covered.">            for (int j = i + 1; j &lt; features; j++) addPair(result, i, j, false);</span>
         }
-<span class="fc" id="L30">        return result;</span>
+<span class="fc" id="L33">        return result;</span>
     }
 
     static void addAxis(List&lt;Factor&gt; result, int i) {
-<span class="fc" id="L34">        transform(result, new Factor(&quot;x&quot; + i, 1, ScientificFormula.input(i)), OPERATIONS);</span>
-<span class="fc" id="L35">    }</span>
+<span class="fc" id="L37">        transform(result, new Factor(&quot;x&quot; + i, 1, ScientificFormula.input(i)), OPERATIONS);</span>
+<span class="fc" id="L38">    }</span>
 
     static void addPair(List&lt;Factor&gt; result, int i, int j, boolean includeArguments) {
-<span class="fc" id="L38">        var arguments = List.of(pair(i, j, &quot;+&quot;, ScientificFormula::add),</span>
-<span class="fc" id="L39">                pair(i, j, &quot;-&quot;, ScientificFormula::subtract), pair(i, j, &quot;*&quot;, ScientificFormula::multiply),</span>
-<span class="fc" id="L40">                pair(i, j, &quot;/&quot;, ScientificFormula::divide), pair(j, i, &quot;/&quot;, ScientificFormula::divide));</span>
-<span class="fc bfc" id="L41" title="All 2 branches covered.">        if (includeArguments) result.addAll(arguments);</span>
-<span class="fc bfc" id="L42" title="All 2 branches covered.">        for (Factor argument : arguments) {</span>
-<span class="fc" id="L43">            transform(result, argument, OPERATIONS);</span>
-<span class="fc" id="L44">            transform(result, argument, PAIR_SHIFTS);</span>
-<span class="fc" id="L45">        }</span>
-<span class="fc" id="L46">    }</span>
+<span class="fc" id="L41">        var arguments = List.of(pair(i, j, &quot;+&quot;, ScientificFormula::add),</span>
+<span class="fc" id="L42">                pair(i, j, &quot;-&quot;, ScientificFormula::subtract), pair(i, j, &quot;*&quot;, ScientificFormula::multiply),</span>
+<span class="fc" id="L43">                pair(i, j, &quot;/&quot;, ScientificFormula::divide), pair(j, i, &quot;/&quot;, ScientificFormula::divide));</span>
+<span class="fc bfc" id="L44" title="All 2 branches covered.">        if (includeArguments) result.addAll(arguments);</span>
+<span class="fc bfc" id="L45" title="All 2 branches covered.">        for (Factor argument : arguments) {</span>
+<span class="fc" id="L46">            transform(result, argument, OPERATIONS);</span>
+<span class="fc" id="L47">            transform(result, argument, PAIR_SHIFTS);</span>
+<span class="fc" id="L48">        }</span>
+<span class="fc" id="L49">    }</span>
 
     private static Factor pair(int i, int j, String operator, BinaryOperator&lt;ScientificFormula&gt; value) {
-<span class="fc" id="L49">        return new Factor(&quot;(x&quot; + i + operator + &quot;x&quot; + j + &quot;)&quot;, 3,</span>
-<span class="fc" id="L50">                value.apply(ScientificFormula.input(i), ScientificFormula.input(j)));</span>
+<span class="fc" id="L52">        return new Factor(&quot;(x&quot; + i + operator + &quot;x&quot; + j + &quot;)&quot;, 3,</span>
+<span class="fc" id="L53">                value.apply(ScientificFormula.input(i), ScientificFormula.input(j)));</span>
     }
 
     private static void transform(List&lt;Factor&gt; result, Factor argument, List&lt;Operation&gt; operations) {
-<span class="fc bfc" id="L54" title="All 2 branches covered.">        for (Operation op : operations) {</span>
-<span class="fc" id="L55">            String expression = op.pattern.replace(&quot;$&quot;, argument.text());</span>
-<span class="pc bpc" id="L56" title="1 of 4 branches missed.">            if (op.structured != null &amp;&amp; argument.value() instanceof ScientificFormula input) {</span>
-<span class="fc" id="L57">                result.add(new Factor(expression, argument.complexity() + op.cost, op.structured.apply(input)));</span>
-<span class="fc" id="L58">                continue;</span>
+<span class="fc bfc" id="L57" title="All 2 branches covered.">        for (Operation op : operations) {</span>
+<span class="fc" id="L58">            String expression = op.pattern.replace(&quot;$&quot;, argument.text());</span>
+<span class="pc bpc" id="L59" title="1 of 4 branches missed.">            if (op.structured != null &amp;&amp; argument.value() instanceof ScientificFormula input) {</span>
+<span class="fc" id="L60">                result.add(new Factor(expression, argument.complexity() + op.cost, op.structured.apply(input)));</span>
+<span class="fc" id="L61">                continue;</span>
             }
-<span class="fc" id="L60">            result.add(new Factor(expression, argument.complexity() + op.cost,</span>
+<span class="fc" id="L63">            var nativeInput = ScientificNativeProgram.of(argument.value());</span>
+<span class="pc bpc" id="L64" title="2 of 4 branches missed.">            if (op.nativeOperation != null &amp;&amp; nativeInput.isPresent()) {</span>
+<span class="fc" id="L65">                result.add(new Factor(expression, argument.complexity() + op.cost,</span>
+<span class="fc" id="L66">                        op.nativeOperation.apply(nativeInput.orElseThrow().requireFinite())));</span>
+<span class="fc" id="L67">                continue;</span>
+            }
+<span class="nc" id="L69">            result.add(new Factor(expression, argument.complexity() + op.cost,</span>
                     row -&gt; {
-<span class="fc" id="L62">                        double value = argument.value().applyAsDouble(row);</span>
-<span class="fc bfc" id="L63" title="All 2 branches covered.">                        return Double.isFinite(value) ? op.function.applyAsDouble(value) : Double.NaN;</span>
+<span class="nc" id="L71">                        double value = argument.value().applyAsDouble(row);</span>
+<span class="nc bnc" id="L72" title="All 2 branches missed.">                        return Double.isFinite(value) ? op.function.applyAsDouble(value) : Double.NaN;</span>
                     }));
-<span class="fc" id="L65">        }</span>
-<span class="fc" id="L66">    }</span>
+<span class="nc" id="L74">        }</span>
+<span class="fc" id="L75">    }</span>
 
-<span class="fc" id="L68">    private record Operation(String pattern, int cost, DoubleUnaryOperator function, UnaryOperator&lt;ScientificFormula&gt; structured) {</span>
-<span class="fc" id="L69">        Operation(String pattern, int cost, DoubleUnaryOperator function) { this(pattern, cost, function, null); }</span>
+<span class="fc" id="L77">    private record Operation(String pattern, int cost, DoubleUnaryOperator function,</span>
+                             UnaryOperator&lt;ScientificFormula&gt; structured, UnaryOperator&lt;ScientificNativeProgram&gt; nativeOperation) {
+        Operation(String pattern, int cost, DoubleUnaryOperator function, UnaryOperator&lt;ScientificFormula&gt; structured) {
+<span class="fc" id="L80">            this(pattern, cost, function, structured, null);</span>
+<span class="fc" id="L81">        }</span>
     }
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

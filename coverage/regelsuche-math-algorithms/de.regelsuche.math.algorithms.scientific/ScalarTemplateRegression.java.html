@@ -30,376 +30,340 @@ public final class ScalarTemplateRegression {
             }
 <span class="nc" id="L31">            return row -&gt; evaluator.applyAsDouble(row[column]);</span>
         }
-
-        private Fit(String name, String expression, List&lt;Sample&gt; samples, DoubleUnaryOperator evaluator) {
-<span class="fc" id="L35">            this(name, expression, samples, 0.0, 1.0, evaluator);</span>
-<span class="fc" id="L36">        }</span>
     }
 
-<span class="fc" id="L39">    private record TemplateExpression(UnaryOperator&lt;ScientificFormula&gt; builder, ScientificFormula scalar)</span>
+<span class="fc" id="L35">    private record TemplateExpression(UnaryOperator&lt;ScientificFormula&gt; builder, ScientificFormula scalar)</span>
             implements DoubleUnaryOperator {
         TemplateExpression(UnaryOperator&lt;ScientificFormula&gt; builder) {
-<span class="fc" id="L42">            this(builder, builder.apply(ScientificFormula.input(0)));</span>
-<span class="fc" id="L43">        }</span>
-<span class="fc" id="L44">        @Override public double applyAsDouble(double x) { return scalar.applyAsDouble(new double[]{x}); }</span>
+<span class="fc" id="L38">            this(builder, builder.apply(ScientificFormula.input(0)));</span>
+<span class="fc" id="L39">        }</span>
+<span class="fc" id="L40">        @Override public double applyAsDouble(double x) { return scalar.applyAsDouble(new double[]{x}); }</span>
     }
 
     private static ScientificFormula coefficient(double value) {
-<span class="fc" id="L48">        return ScientificFormula.literal(displayed(value));</span>
+<span class="fc" id="L44">        return ScientificFormula.literal(displayed(value));</span>
     }
 
     private static ScientificFormula offset(ScientificFormula base, double value) {
-<span class="fc bfc" id="L52" title="All 2 branches covered.">        return value &gt;= 0 ? base.add(coefficient(value)) : base.subtract(coefficient(-value));</span>
+<span class="fc bfc" id="L48" title="All 2 branches covered.">        return value &gt;= 0 ? base.add(coefficient(value)) : base.subtract(coefficient(-value));</span>
     }
 
-    private static final double EPSILON = 1e-9;
+    private static final double RELATIVE_SUPPORT_TOLERANCE = 1e-9;
+    private static final double INPUT_RANK_TOLERANCE = 1e-9;
 
     public static List&lt;Fit&gt; fit(List&lt;Sample&gt; samples, int minimumSupport) {
-<span class="pc bpc" id="L58" title="3 of 6 branches missed.">        if (samples == null || samples.isEmpty() || samples.size() &lt; minimumSupport) {</span>
-<span class="nc" id="L59">            return List.of();</span>
+<span class="pc bpc" id="L55" title="3 of 6 branches missed.">        if (samples == null || samples.isEmpty() || samples.size() &lt; minimumSupport) {</span>
+<span class="nc" id="L56">            return List.of();</span>
         }
-<span class="fc" id="L61">        return templateLibrary().stream()</span>
-<span class="fc" id="L62">            .map(template -&gt; template.fit(samples, minimumSupport))</span>
-<span class="fc" id="L63">            .flatMap(java.util.Optional::stream)</span>
-<span class="fc" id="L64">            .toList();</span>
+<span class="fc" id="L58">        double responseScale = samples.stream().mapToDouble(sample -&gt; Math.abs(sample.y())).max().orElseThrow();</span>
+<span class="fc" id="L59">        return templateLibrary().stream()</span>
+<span class="fc" id="L60">            .map(template -&gt; template.fit(samples, minimumSupport, responseScale))</span>
+<span class="fc" id="L61">            .flatMap(java.util.Optional::stream)</span>
+<span class="fc" id="L62">            .toList();</span>
     }
 
     public static String format(double value) {
-<span class="fc bfc" id="L68" title="All 2 branches covered.">        if (displaysAsInteger(value)) {</span>
-<span class="fc" id="L69">            return Long.toString((long) Math.rint(value));</span>
+<span class="fc bfc" id="L66" title="All 2 branches covered.">        if (displaysAsInteger(value)) {</span>
+<span class="fc" id="L67">            return Long.toString((long) Math.rint(value));</span>
         }
-<span class="fc" id="L71">        return Double.toString(value);</span>
+<span class="fc" id="L69">        return Double.toString(value);</span>
     }
 
-    /** Numerical value of the emitted coefficient after the legacy integer formatting rule. */
+    /** Exact integer formatting only canonicalizes signed zero; nonzero coefficients retain their bits. */
     private static double displayed(double value) {
-<span class="fc bfc" id="L76" title="All 2 branches covered.">        return displaysAsInteger(value) ? (double) (long) Math.rint(value) : value;</span>
+<span class="fc bfc" id="L74" title="All 2 branches covered.">        return displaysAsInteger(value) ? (double) (long) Math.rint(value) : value;</span>
     }
 
     private static boolean displaysAsInteger(double value) {
-<span class="fc bfc" id="L80" title="All 6 branches covered.">        return value &gt;= -0x1p63 &amp;&amp; value &lt; 0x1p63 &amp;&amp; Math.abs(value - Math.rint(value)) &lt;= EPSILON;</span>
+<span class="fc bfc" id="L78" title="All 6 branches covered.">        return value &gt;= -0x1p63 &amp;&amp; value &lt; 0x1p63 &amp;&amp; value == Math.rint(value);</span>
     }
 
     private static List&lt;Template&gt; templateLibrary() {
-<span class="fc" id="L84">        return List.of(</span>
-<span class="fc" id="L85">            Template.constant(),</span>
-<span class="fc" id="L86">            Template.shift(),</span>
-<span class="fc" id="L87">            Template.scale(),</span>
-<span class="fc" id="L88">            Template.affine(),</span>
-<span class="fc" id="L89">            Template.square(),</span>
-<span class="fc" id="L90">            Template.polynomialDegree(2),</span>
-<span class="fc" id="L91">            Template.polynomialDegree(3),</span>
-<span class="fc" id="L92">            Template.reciprocalShift(),</span>
-<span class="fc" id="L93">            Template.geometricSequence()</span>
+<span class="fc" id="L82">        return List.of(</span>
+<span class="fc" id="L83">            Template.constant(),</span>
+<span class="fc" id="L84">            Template.shift(),</span>
+<span class="fc" id="L85">            Template.scale(),</span>
+<span class="fc" id="L86">            Template.affine(),</span>
+<span class="fc" id="L87">            Template.square(),</span>
+<span class="fc" id="L88">            Template.polynomialDegree(2),</span>
+<span class="fc" id="L89">            Template.polynomialDegree(3),</span>
+<span class="fc" id="L90">            Template.reciprocalShift(),</span>
+<span class="fc" id="L91">            Template.geometricSequence()</span>
         );
     }
 
     private interface Template {
-        java.util.Optional&lt;Fit&gt; fit(List&lt;Sample&gt; samples, int minimumSupport);
+        java.util.Optional&lt;Fit&gt; fit(List&lt;Sample&gt; samples, int minimumSupport, double responseScale);
 
         static Template constant() {
-<span class="fc" id="L101">            return (samples, minimumSupport) -&gt; {</span>
-<span class="fc" id="L102">                double c = samples.getFirst().y();</span>
-<span class="fc" id="L103">                return supported(samples, sample -&gt; close(sample.y(), c), minimumSupport)</span>
-<span class="fc" id="L104">                    .map(support -&gt; new Fit(&quot;constant&quot;, format(c), support, new TemplateExpression(x -&gt; coefficient(c))));</span>
+<span class="fc" id="L99">            return (samples, minimumSupport, responseScale) -&gt; {</span>
+<span class="fc" id="L100">                double c = samples.getFirst().y();</span>
+<span class="fc" id="L101">                return supported(&quot;constant&quot;, format(c), samples,</span>
+<span class="fc" id="L102">                        new TemplateExpression(x -&gt; coefficient(c)), minimumSupport, responseScale);</span>
             };
         }
 
         static Template shift() {
-<span class="fc" id="L109">            return (samples, minimumSupport) -&gt; {</span>
-<span class="fc" id="L110">                double c = samples.getFirst().y() - samples.getFirst().x();</span>
-<span class="fc" id="L111">                return supported(samples, sample -&gt; close(sample.y(), sample.x() + c), minimumSupport)</span>
-<span class="pc bpc" id="L112" title="1 of 2 branches missed.">                    .map(support -&gt; new Fit(&quot;shift&quot;, c &gt;= 0</span>
-<span class="fc" id="L113">                        ? &quot;x + &quot; + format(c)</span>
-<span class="pc" id="L114">                        : &quot;x - &quot; + format(-c), support, new TemplateExpression(x -&gt; offset(x, c))));</span>
+<span class="fc" id="L107">            return (samples, minimumSupport, responseScale) -&gt; {</span>
+<span class="fc" id="L108">                double c = samples.getFirst().y() - samples.getFirst().x();</span>
+<span class="fc bfc" id="L109" title="All 2 branches covered.">                return supported(&quot;shift&quot;, c &gt;= 0</span>
+<span class="fc" id="L110">                        ? &quot;x + &quot; + format(c)</span>
+<span class="fc" id="L111">                        : &quot;x - &quot; + format(-c), samples,</span>
+<span class="fc" id="L112">                        new TemplateExpression(x -&gt; offset(x, c)), minimumSupport, responseScale);</span>
             };
         }
 
         static Template scale() {
-<span class="fc" id="L119">            return (samples, minimumSupport) -&gt; {</span>
-<span class="pc bpc" id="L120" title="1 of 2 branches missed.">                Sample anchor = samples.stream().filter(sample -&gt; Math.abs(sample.x()) &gt; EPSILON).findFirst().orElse(null);</span>
-<span class="pc bpc" id="L121" title="1 of 2 branches missed.">                if (anchor == null) {</span>
-<span class="nc" id="L122">                    return java.util.Optional.empty();</span>
+<span class="fc" id="L117">            return (samples, minimumSupport, responseScale) -&gt; {</span>
+<span class="fc bfc" id="L118" title="All 2 branches covered.">                Sample anchor = samples.stream().filter(sample -&gt; sample.x() != 0).findFirst().orElse(null);</span>
+<span class="pc bpc" id="L119" title="1 of 2 branches missed.">                if (anchor == null) {</span>
+<span class="nc" id="L120">                    return java.util.Optional.empty();</span>
                 }
-<span class="fc" id="L124">                double a = anchor.y() / anchor.x();</span>
-<span class="fc" id="L125">                return supported(samples, sample -&gt; close(sample.y(), a * sample.x()), minimumSupport)</span>
-<span class="fc" id="L126">                    .map(support -&gt; new Fit(&quot;scale&quot;, format(a) + &quot; * x&quot;, support, new TemplateExpression(x -&gt; coefficient(a).multiply(x))));</span>
+<span class="fc" id="L122">                double a = anchor.y() / anchor.x();</span>
+<span class="fc" id="L123">                return supported(&quot;scale&quot;, format(a) + &quot; * x&quot;, samples,</span>
+<span class="fc" id="L124">                        new TemplateExpression(x -&gt; coefficient(a).multiply(x)), minimumSupport, responseScale);</span>
             };
         }
 
         static Template affine() {
-<span class="fc" id="L131">            return (samples, minimumSupport) -&gt; {</span>
-<span class="fc" id="L132">                List&lt;Sample&gt; distinct = new ArrayList&lt;&gt;();</span>
-<span class="fc bfc" id="L133" title="All 2 branches covered.">                for (Sample sample : samples) {</span>
-<span class="fc bfc" id="L134" title="All 2 branches covered.">                    if (distinct.stream().noneMatch(existing -&gt; close(existing.x(), sample.x()))) {</span>
-<span class="fc" id="L135">                        distinct.add(sample);</span>
-                    }
-<span class="fc bfc" id="L137" title="All 2 branches covered.">                    if (distinct.size() == 2) {</span>
-<span class="fc" id="L138">                        break;</span>
-                    }
-<span class="fc" id="L140">                }</span>
-<span class="fc bfc" id="L141" title="All 2 branches covered.">                if (distinct.size() &lt; 2) {</span>
-<span class="fc" id="L142">                    return java.util.Optional.empty();</span>
+<span class="fc" id="L129">            return (samples, minimumSupport, responseScale) -&gt; {</span>
+<span class="fc" id="L130">                List&lt;Sample&gt; distinct = distinctByX(samples, 2);</span>
+<span class="fc bfc" id="L131" title="All 2 branches covered.">                if (distinct.size() &lt; 2) {</span>
+<span class="fc" id="L132">                    return java.util.Optional.empty();</span>
                 }
-<span class="fc" id="L144">                Sample first = distinct.get(0);</span>
-<span class="fc" id="L145">                Sample second = distinct.get(1);</span>
-<span class="fc" id="L146">                double a = (second.y() - first.y()) / (second.x() - first.x());</span>
-<span class="fc" id="L147">                double b = first.y() - a * first.x();</span>
-<span class="fc" id="L148">                return supported(samples, sample -&gt; close(sample.y(), a * sample.x() + b), minimumSupport)</span>
-<span class="fc" id="L149">                    .map(support -&gt; new Fit(&quot;affine&quot;, format(a) + &quot; * x&quot;</span>
-<span class="fc bfc" id="L150" title="All 2 branches covered.">                        + (b &gt;= 0 ? &quot; + &quot; + format(b) : &quot; - &quot; + format(-b)), support, new TemplateExpression(x -&gt; offset(coefficient(a).multiply(x), b))));</span>
+<span class="fc" id="L134">                Sample first = distinct.get(0);</span>
+<span class="fc" id="L135">                Sample second = distinct.get(1);</span>
+<span class="fc" id="L136">                double a = (second.y() - first.y()) / (second.x() - first.x());</span>
+<span class="fc" id="L137">                double b = first.y() - a * first.x();</span>
+<span class="fc" id="L138">                return supported(&quot;affine&quot;, format(a) + &quot; * x&quot;</span>
+<span class="fc bfc" id="L139" title="All 2 branches covered.">                        + (b &gt;= 0 ? &quot; + &quot; + format(b) : &quot; - &quot; + format(-b)), samples,</span>
+<span class="fc" id="L140">                        new TemplateExpression(x -&gt; offset(coefficient(a).multiply(x), b)), minimumSupport, responseScale);</span>
             };
         }
 
         static Template square() {
-<span class="fc" id="L155">            return (samples, minimumSupport) -&gt; supported(samples, sample -&gt; close(sample.y(), sample.x() * sample.x()), minimumSupport)</span>
-<span class="pc" id="L156">                .map(support -&gt; new Fit(&quot;square&quot;, &quot;x^2&quot;, support, new TemplateExpression(x -&gt; x.multiply(x))));</span>
+<span class="fc" id="L145">            return (samples, minimumSupport, responseScale) -&gt; supported(&quot;square&quot;, &quot;x^2&quot;, samples,</span>
+<span class="fc" id="L146">                    new TemplateExpression(x -&gt; x.multiply(x)), minimumSupport, responseScale);</span>
         }
 
         static Template polynomialDegree(int degree) {
-<span class="fc" id="L160">            return (samples, minimumSupport) -&gt; {</span>
-<span class="fc" id="L161">                List&lt;Sample&gt; distinct = distinctByX(samples, degree + 1);</span>
-<span class="fc bfc" id="L162" title="All 2 branches covered.">                if (distinct.size() &lt; degree + 1) {</span>
-<span class="fc" id="L163">                    return java.util.Optional.empty();</span>
+<span class="fc" id="L150">            return (samples, minimumSupport, responseScale) -&gt; {</span>
+<span class="fc" id="L151">                List&lt;Sample&gt; distinct = distinctByX(samples, degree + 1);</span>
+<span class="fc bfc" id="L152" title="All 2 branches covered.">                if (distinct.size() &lt; degree + 1) {</span>
+<span class="fc" id="L153">                    return java.util.Optional.empty();</span>
                 }
-<span class="fc" id="L165">                double[] coefficients = solveVandermonde(distinct, degree);</span>
-<span class="pc bpc" id="L166" title="1 of 2 branches missed.">                if (coefficients.length == 0) {</span>
-<span class="nc" id="L167">                    return java.util.Optional.empty();</span>
+<span class="fc" id="L155">                double[] coefficients = solveVandermonde(distinct, degree);</span>
+<span class="pc bpc" id="L156" title="1 of 2 branches missed.">                if (coefficients.length == 0) {</span>
+<span class="nc" id="L157">                    return java.util.Optional.empty();</span>
                 }
-<span class="fc" id="L169">                return supportedWithResidual(</span>
+<span class="fc" id="L159">                return supported(</span>
+<span class="fc bfc" id="L160" title="All 2 branches covered.">                    degree == 2 ? &quot;polynomial-degree-2&quot; : &quot;polynomial-degree-3&quot;,</span>
+<span class="fc" id="L161">                    polynomialExpression(coefficients),</span>
                     samples,
-<span class="fc" id="L171">                    sample -&gt; evaluatePolynomial(coefficients, sample.x()),</span>
-                    minimumSupport
-<span class="fc" id="L173">                ).map(support -&gt; new Fit(</span>
-<span class="fc bfc" id="L174" title="All 2 branches covered.">                    degree == 2 ? &quot;polynomial-degree-2&quot; : &quot;polynomial-degree-3&quot;,</span>
-<span class="fc" id="L175">                    polynomialExpression(coefficients),</span>
-<span class="fc" id="L176">                    support.samples(),</span>
-<span class="fc" id="L177">                    support.maxResidual(),</span>
-<span class="fc" id="L178">                    support.confidence(),</span>
-<span class="fc" id="L179">                    polynomialEvaluator(coefficients)</span>
-                ));
+<span class="fc" id="L163">                    polynomialEvaluator(coefficients),</span>
+                    minimumSupport,
+                    responseScale
+                );
             };
         }
 
         static Template reciprocalShift() {
-<span class="fc" id="L185">            return (samples, minimumSupport) -&gt; {</span>
-<span class="fc" id="L186">                List&lt;Sample&gt; distinct = samples.stream()</span>
-<span class="fc bfc" id="L187" title="All 2 branches covered.">                    .filter(sample -&gt; Math.abs(sample.y()) &gt; EPSILON)</span>
-<span class="fc" id="L188">                    .collect(java.util.stream.Collectors.toCollection(ArrayList::new));</span>
-<span class="fc bfc" id="L189" title="All 2 branches covered.">                if (distinct.size() &lt; 2) {</span>
-<span class="fc" id="L190">                    return java.util.Optional.empty();</span>
+<span class="fc" id="L171">            return (samples, minimumSupport, responseScale) -&gt; {</span>
+<span class="fc" id="L172">                List&lt;Sample&gt; distinct = samples.stream()</span>
+<span class="fc bfc" id="L173" title="All 2 branches covered.">                    .filter(sample -&gt; sample.y() != 0)</span>
+<span class="fc" id="L174">                    .collect(java.util.stream.Collectors.toCollection(ArrayList::new));</span>
+<span class="fc bfc" id="L175" title="All 2 branches covered.">                if (distinct.size() &lt; 2) {</span>
+<span class="fc" id="L176">                    return java.util.Optional.empty();</span>
                 }
-<span class="fc" id="L192">                Sample first = distinct.get(0);</span>
-<span class="fc" id="L193">                Sample second = distinct.stream()</span>
-<span class="fc bfc" id="L194" title="All 2 branches covered.">                    .filter(sample -&gt; !close(sample.y(), first.y()))</span>
-<span class="fc" id="L195">                    .findFirst()</span>
-<span class="fc" id="L196">                    .orElse(null);</span>
-<span class="fc bfc" id="L197" title="All 2 branches covered.">                if (second == null) {</span>
-<span class="fc" id="L198">                    return java.util.Optional.empty();</span>
+<span class="fc" id="L178">                Sample first = distinct.get(0);</span>
+<span class="fc" id="L179">                Sample second = distinct.stream()</span>
+<span class="fc bfc" id="L180" title="All 2 branches covered.">                    .filter(sample -&gt; sample.y() != first.y())</span>
+<span class="fc" id="L181">                    .findFirst()</span>
+<span class="fc" id="L182">                    .orElse(null);</span>
+<span class="fc bfc" id="L183" title="All 2 branches covered.">                if (second == null) {</span>
+<span class="fc" id="L184">                    return java.util.Optional.empty();</span>
                 }
-<span class="fc" id="L200">                double b = (second.y() * second.x() - first.y() * first.x()) / (first.y() - second.y());</span>
-<span class="fc" id="L201">                double a = first.y() * (first.x() + b);</span>
-<span class="pc bpc" id="L202" title="2 of 6 branches missed.">                if (!Double.isFinite(a) || !Double.isFinite(b) || Math.abs(a) &lt;= EPSILON) {</span>
-<span class="fc" id="L203">                    return java.util.Optional.empty();</span>
+<span class="fc" id="L186">                double b = (second.y() * second.x() - first.y() * first.x()) / (first.y() - second.y());</span>
+<span class="fc" id="L187">                double a = first.y() * (first.x() + b);</span>
+<span class="pc bpc" id="L188" title="2 of 6 branches missed.">                if (!Double.isFinite(a) || !Double.isFinite(b) || a == 0) {</span>
+<span class="fc" id="L189">                    return java.util.Optional.empty();</span>
                 }
-<span class="fc" id="L205">                return supportedWithResidual(</span>
-                    samples,
-<span class="fc bfc" id="L207" title="All 2 branches covered.">                    sample -&gt; Math.abs(sample.x() + b) &lt;= EPSILON ? Double.NaN : a / (sample.x() + b),</span>
-                    minimumSupport
-<span class="fc" id="L209">                ).map(support -&gt; new Fit(</span>
+<span class="fc" id="L191">                return supported(</span>
                     &quot;rational-reciprocal-shift&quot;,
-<span class="fc bfc" id="L211" title="All 2 branches covered.">                    format(a) + &quot; / (x &quot; + (b &gt;= 0 ? &quot;+ &quot; + format(b) : &quot;- &quot; + format(-b)) + &quot;)&quot;,</span>
-<span class="fc" id="L212">                    support.samples(),</span>
-<span class="fc" id="L213">                    support.maxResidual(),</span>
-<span class="fc" id="L214">                    support.confidence(),</span>
-<span class="fc" id="L215">                    new TemplateExpression(x -&gt; coefficient(a).divide(offset(x, b)))</span>
-                ));
+<span class="fc bfc" id="L193" title="All 2 branches covered.">                    format(a) + &quot; / (x &quot; + (b &gt;= 0 ? &quot;+ &quot; + format(b) : &quot;- &quot; + format(-b)) + &quot;)&quot;,</span>
+                    samples,
+<span class="fc" id="L195">                    new TemplateExpression(x -&gt; coefficient(a).divide(offset(x, b))),</span>
+                    minimumSupport,
+                    responseScale
+                );
             };
         }
 
         static Template geometricSequence() {
-<span class="fc" id="L221">            return (samples, minimumSupport) -&gt; {</span>
-<span class="fc" id="L222">                List&lt;Sample&gt; distinct = distinctByX(samples, 2);</span>
-<span class="fc bfc" id="L223" title="All 6 branches covered.">                if (distinct.size() &lt; 2 || distinct.stream().anyMatch(sample -&gt; sample.y() &lt;= 0)) {</span>
-<span class="fc" id="L224">                    return java.util.Optional.empty();</span>
+<span class="fc" id="L203">            return (samples, minimumSupport, responseScale) -&gt; {</span>
+<span class="fc" id="L204">                List&lt;Sample&gt; distinct = distinctByX(samples, 2);</span>
+<span class="fc bfc" id="L205" title="All 6 branches covered.">                if (distinct.size() &lt; 2 || distinct.stream().anyMatch(sample -&gt; sample.y() &lt;= 0)) {</span>
+<span class="fc" id="L206">                    return java.util.Optional.empty();</span>
                 }
-<span class="fc" id="L226">                Sample first = distinct.get(0);</span>
-<span class="fc" id="L227">                Sample second = distinct.get(1);</span>
-<span class="fc" id="L228">                double deltaX = second.x() - first.x();</span>
-<span class="pc bpc" id="L229" title="1 of 2 branches missed.">                if (Math.abs(deltaX) &lt;= EPSILON) {</span>
-<span class="nc" id="L230">                    return java.util.Optional.empty();</span>
+<span class="fc" id="L208">                Sample first = distinct.get(0);</span>
+<span class="fc" id="L209">                Sample second = distinct.get(1);</span>
+<span class="fc" id="L210">                double deltaX = second.x() - first.x();</span>
+<span class="pc bpc" id="L211" title="1 of 2 branches missed.">                if (Math.abs(deltaX) &lt;= INPUT_RANK_TOLERANCE) {</span>
+<span class="nc" id="L212">                    return java.util.Optional.empty();</span>
                 }
-<span class="fc" id="L232">                double r = Math.pow(second.y() / first.y(), 1.0 / deltaX);</span>
-<span class="fc" id="L233">                double a = first.y() / Math.pow(r, first.x());</span>
-<span class="pc bpc" id="L234" title="3 of 8 branches missed.">                if (!Double.isFinite(a) || !Double.isFinite(r) || a &lt;= 0 || r &lt;= 0) {</span>
-<span class="fc" id="L235">                    return java.util.Optional.empty();</span>
+<span class="fc" id="L214">                double r = Math.pow(second.y() / first.y(), 1.0 / deltaX);</span>
+<span class="fc" id="L215">                double a = first.y() / Math.pow(r, first.x());</span>
+<span class="pc bpc" id="L216" title="3 of 8 branches missed.">                if (!Double.isFinite(a) || !Double.isFinite(r) || a &lt;= 0 || r &lt;= 0) {</span>
+<span class="fc" id="L217">                    return java.util.Optional.empty();</span>
                 }
-<span class="fc" id="L237">                return supportedWithResidual(</span>
-                    samples,
-<span class="fc" id="L239">                    sample -&gt; a * Math.pow(r, sample.x()),</span>
-                    minimumSupport
-<span class="fc" id="L241">                ).map(support -&gt; new Fit(</span>
+<span class="fc" id="L219">                return supported(</span>
                     &quot;geometric-sequence&quot;,
-<span class="fc" id="L243">                    format(a) + &quot; * &quot; + format(r) + &quot;^x&quot;,</span>
-<span class="fc" id="L244">                    support.samples(),</span>
-<span class="fc" id="L245">                    support.maxResidual(),</span>
-<span class="fc" id="L246">                    support.confidence(),</span>
-<span class="fc" id="L247">                    new TemplateExpression(x -&gt; coefficient(a).multiply(coefficient(r).pow(x)))</span>
-                ));
+<span class="fc" id="L221">                    format(a) + &quot; * &quot; + format(r) + &quot;^x&quot;,</span>
+                    samples,
+<span class="fc" id="L223">                    new TemplateExpression(x -&gt; coefficient(a).multiply(coefficient(r).pow(x))),</span>
+                    minimumSupport,
+                    responseScale
+                );
             };
         }
 
-        private static java.util.Optional&lt;List&lt;Sample&gt;&gt; supported(
+        private static java.util.Optional&lt;Fit&gt; supported(
+            String name,
+            String expression,
             List&lt;Sample&gt; samples,
-            java.util.function.Predicate&lt;Sample&gt; predicate,
-            int minimumSupport
+            DoubleUnaryOperator evaluator,
+            int minimumSupport,
+            double responseScale
         ) {
-<span class="fc" id="L257">            List&lt;Sample&gt; support = samples.stream().filter(predicate).toList();</span>
-<span class="fc bfc" id="L258" title="All 2 branches covered.">            return support.size() &gt;= minimumSupport ? java.util.Optional.of(support) : java.util.Optional.empty();</span>
-        }
-
-        private static java.util.Optional&lt;SupportFit&gt; supportedWithResidual(
-            List&lt;Sample&gt; samples,
-            java.util.function.ToDoubleFunction&lt;Sample&gt; evaluator,
-            int minimumSupport
-        ) {
-<span class="fc" id="L266">            List&lt;Sample&gt; support = new ArrayList&lt;&gt;();</span>
-<span class="fc" id="L267">            double maxResidual = 0.0;</span>
-<span class="fc bfc" id="L268" title="All 2 branches covered.">            for (Sample sample : samples) {</span>
-<span class="fc" id="L269">                double predicted = evaluator.applyAsDouble(sample);</span>
-<span class="fc bfc" id="L270" title="All 2 branches covered.">                if (!Double.isFinite(predicted)) {</span>
-<span class="fc" id="L271">                    continue;</span>
+<span class="fc" id="L238">            List&lt;Sample&gt; support = new ArrayList&lt;&gt;();</span>
+<span class="fc" id="L239">            double maxResidual = 0.0;</span>
+<span class="fc bfc" id="L240" title="All 2 branches covered.">            for (Sample sample : samples) {</span>
+<span class="fc" id="L241">                double predicted = evaluator.applyAsDouble(sample.x());</span>
+<span class="fc bfc" id="L242" title="All 2 branches covered.">                if (!Double.isFinite(predicted)) {</span>
+<span class="fc" id="L243">                    continue;</span>
                 }
-<span class="fc" id="L273">                double residual = Math.abs(sample.y() - predicted);</span>
-<span class="fc bfc" id="L274" title="All 2 branches covered.">                if (residual &lt;= EPSILON) {</span>
-<span class="fc" id="L275">                    support.add(sample);</span>
-<span class="fc" id="L276">                    maxResidual = Math.max(maxResidual, residual);</span>
+                // Normalize before subtracting so target units cannot create an absolute floor
+                // or overflow the comparison. A zero response has no nonzero support tolerance.
+<span class="fc bfc" id="L247" title="All 4 branches covered.">                if (sample.y() == predicted || (responseScale != 0</span>
+<span class="fc bfc" id="L248" title="All 2 branches covered.">                        &amp;&amp; Math.abs(sample.y() / responseScale - predicted / responseScale)</span>
+                        &lt;= RELATIVE_SUPPORT_TOLERANCE)) {
+<span class="fc" id="L250">                    support.add(sample);</span>
+<span class="fc" id="L251">                    maxResidual = Math.max(maxResidual, Math.abs(sample.y() - predicted));</span>
                 }
-<span class="fc" id="L278">            }</span>
-<span class="fc bfc" id="L279" title="All 2 branches covered.">            if (support.size() &lt; minimumSupport) {</span>
-<span class="fc" id="L280">                return java.util.Optional.empty();</span>
+<span class="fc" id="L253">            }</span>
+<span class="fc bfc" id="L254" title="All 2 branches covered.">            if (support.size() &lt; minimumSupport) {</span>
+<span class="fc" id="L255">                return java.util.Optional.empty();</span>
             }
-<span class="fc" id="L282">            double confidence = (double) support.size() / (double) samples.size();</span>
-<span class="fc" id="L283">            return java.util.Optional.of(new SupportFit(support, maxResidual, confidence));</span>
+<span class="fc" id="L257">            double confidence = (double) support.size() / (double) samples.size();</span>
+<span class="fc" id="L258">            return java.util.Optional.of(new Fit(name, expression, support, maxResidual, confidence, evaluator));</span>
         }
 
         private static List&lt;Sample&gt; distinctByX(List&lt;Sample&gt; samples, int limit) {
-<span class="fc" id="L287">            List&lt;Sample&gt; distinct = new ArrayList&lt;&gt;();</span>
-<span class="fc bfc" id="L288" title="All 2 branches covered.">            for (Sample sample : samples) {</span>
-<span class="fc bfc" id="L289" title="All 2 branches covered.">                if (distinct.stream().noneMatch(existing -&gt; close(existing.x(), sample.x()))) {</span>
-<span class="fc" id="L290">                    distinct.add(sample);</span>
+<span class="fc" id="L262">            List&lt;Sample&gt; distinct = new ArrayList&lt;&gt;();</span>
+<span class="fc bfc" id="L263" title="All 2 branches covered.">            for (Sample sample : samples) {</span>
+<span class="fc bfc" id="L264" title="All 2 branches covered.">                if (distinct.stream().noneMatch(existing -&gt; sameCoordinate(existing.x(), sample.x()))) {</span>
+<span class="fc" id="L265">                    distinct.add(sample);</span>
                 }
-<span class="fc bfc" id="L292" title="All 2 branches covered.">                if (distinct.size() == limit) {</span>
-<span class="fc" id="L293">                    break;</span>
+<span class="fc bfc" id="L267" title="All 2 branches covered.">                if (distinct.size() == limit) {</span>
+<span class="fc" id="L268">                    break;</span>
                 }
-<span class="fc" id="L295">            }</span>
-<span class="fc" id="L296">            return distinct;</span>
+<span class="fc" id="L270">            }</span>
+<span class="fc" id="L271">            return distinct;</span>
         }
 
         private static double[] solveVandermonde(List&lt;Sample&gt; samples, int degree) {
-<span class="fc" id="L300">            int n = degree + 1;</span>
-<span class="fc" id="L301">            double[][] matrix = new double[n][n + 1];</span>
-<span class="fc bfc" id="L302" title="All 2 branches covered.">            for (int row = 0; row &lt; n; row++) {</span>
-<span class="fc" id="L303">                double power = 1.0;</span>
-<span class="fc bfc" id="L304" title="All 2 branches covered.">                for (int col = 0; col &lt; n; col++) {</span>
-<span class="fc" id="L305">                    matrix[row][col] = power;</span>
-<span class="fc" id="L306">                    power *= samples.get(row).x();</span>
+<span class="fc" id="L275">            int n = degree + 1;</span>
+<span class="fc" id="L276">            double[][] matrix = new double[n][n + 1];</span>
+<span class="fc bfc" id="L277" title="All 2 branches covered.">            for (int row = 0; row &lt; n; row++) {</span>
+<span class="fc" id="L278">                double power = 1.0;</span>
+<span class="fc bfc" id="L279" title="All 2 branches covered.">                for (int col = 0; col &lt; n; col++) {</span>
+<span class="fc" id="L280">                    matrix[row][col] = power;</span>
+<span class="fc" id="L281">                    power *= samples.get(row).x();</span>
                 }
-<span class="fc" id="L308">                matrix[row][n] = samples.get(row).y();</span>
+<span class="fc" id="L283">                matrix[row][n] = samples.get(row).y();</span>
             }
-<span class="fc bfc" id="L310" title="All 2 branches covered.">            for (int pivot = 0; pivot &lt; n; pivot++) {</span>
-<span class="fc" id="L311">                int best = pivot;</span>
-<span class="fc bfc" id="L312" title="All 2 branches covered.">                for (int row = pivot + 1; row &lt; n; row++) {</span>
-<span class="fc bfc" id="L313" title="All 2 branches covered.">                    if (Math.abs(matrix[row][pivot]) &gt; Math.abs(matrix[best][pivot])) {</span>
-<span class="fc" id="L314">                        best = row;</span>
+<span class="fc bfc" id="L285" title="All 2 branches covered.">            for (int pivot = 0; pivot &lt; n; pivot++) {</span>
+<span class="fc" id="L286">                int best = pivot;</span>
+<span class="fc bfc" id="L287" title="All 2 branches covered.">                for (int row = pivot + 1; row &lt; n; row++) {</span>
+<span class="fc bfc" id="L288" title="All 2 branches covered.">                    if (Math.abs(matrix[row][pivot]) &gt; Math.abs(matrix[best][pivot])) {</span>
+<span class="fc" id="L289">                        best = row;</span>
                     }
                 }
-<span class="pc bpc" id="L317" title="1 of 2 branches missed.">                if (Math.abs(matrix[best][pivot]) &lt;= EPSILON) {</span>
-<span class="nc" id="L318">                    return new double[0];</span>
+<span class="pc bpc" id="L292" title="1 of 2 branches missed.">                if (Math.abs(matrix[best][pivot]) &lt;= INPUT_RANK_TOLERANCE) {</span>
+<span class="nc" id="L293">                    return new double[0];</span>
                 }
-<span class="fc" id="L320">                double[] tmp = matrix[pivot];</span>
-<span class="fc" id="L321">                matrix[pivot] = matrix[best];</span>
-<span class="fc" id="L322">                matrix[best] = tmp;</span>
-<span class="fc" id="L323">                double divisor = matrix[pivot][pivot];</span>
-<span class="fc bfc" id="L324" title="All 2 branches covered.">                for (int col = pivot; col &lt;= n; col++) {</span>
-<span class="fc" id="L325">                    matrix[pivot][col] /= divisor;</span>
+<span class="fc" id="L295">                double[] tmp = matrix[pivot];</span>
+<span class="fc" id="L296">                matrix[pivot] = matrix[best];</span>
+<span class="fc" id="L297">                matrix[best] = tmp;</span>
+<span class="fc" id="L298">                double divisor = matrix[pivot][pivot];</span>
+<span class="fc bfc" id="L299" title="All 2 branches covered.">                for (int col = pivot; col &lt;= n; col++) {</span>
+<span class="fc" id="L300">                    matrix[pivot][col] /= divisor;</span>
                 }
-<span class="fc bfc" id="L327" title="All 2 branches covered.">                for (int row = 0; row &lt; n; row++) {</span>
-<span class="fc bfc" id="L328" title="All 2 branches covered.">                    if (row == pivot) {</span>
-<span class="fc" id="L329">                        continue;</span>
+<span class="fc bfc" id="L302" title="All 2 branches covered.">                for (int row = 0; row &lt; n; row++) {</span>
+<span class="fc bfc" id="L303" title="All 2 branches covered.">                    if (row == pivot) {</span>
+<span class="fc" id="L304">                        continue;</span>
                     }
-<span class="fc" id="L331">                    double factor = matrix[row][pivot];</span>
-<span class="fc bfc" id="L332" title="All 2 branches covered.">                    for (int col = pivot; col &lt;= n; col++) {</span>
-<span class="fc" id="L333">                        matrix[row][col] -= factor * matrix[pivot][col];</span>
+<span class="fc" id="L306">                    double factor = matrix[row][pivot];</span>
+<span class="fc bfc" id="L307" title="All 2 branches covered.">                    for (int col = pivot; col &lt;= n; col++) {</span>
+<span class="fc" id="L308">                        matrix[row][col] -= factor * matrix[pivot][col];</span>
                     }
                 }
             }
-<span class="fc" id="L337">            double[] coefficients = new double[n];</span>
-<span class="fc bfc" id="L338" title="All 2 branches covered.">            for (int i = 0; i &lt; n; i++) {</span>
-<span class="fc" id="L339">                coefficients[i] = matrix[i][n];</span>
+<span class="fc" id="L312">            double[] coefficients = new double[n];</span>
+<span class="fc bfc" id="L313" title="All 2 branches covered.">            for (int i = 0; i &lt; n; i++) {</span>
+<span class="fc" id="L314">                coefficients[i] = matrix[i][n];</span>
             }
-<span class="fc" id="L341">            return coefficients;</span>
-        }
-
-        private static double evaluatePolynomial(double[] coefficients, double x) {
-<span class="fc" id="L345">            double value = 0.0;</span>
-<span class="fc bfc" id="L346" title="All 2 branches covered.">            for (int i = coefficients.length - 1; i &gt;= 0; i--) {</span>
-<span class="fc" id="L347">                value = value * x + coefficients[i];</span>
-            }
-<span class="fc" id="L349">            return value;</span>
+<span class="fc" id="L316">            return coefficients;</span>
         }
 
         private static DoubleUnaryOperator polynomialEvaluator(double[] coefficients) {
-<span class="fc" id="L353">            double[] emitted = java.util.Arrays.stream(coefficients).map(ScalarTemplateRegression::displayed).toArray();</span>
+<span class="fc" id="L320">            double[] emitted = java.util.Arrays.stream(coefficients).map(ScalarTemplateRegression::displayed).toArray();</span>
             // polynomialExpression prints an expanded sum in descending order. Horner's method
             // is algebraically equivalent but can give a different number near cancellation.
-<span class="fc" id="L356">            return new TemplateExpression(x -&gt; {</span>
-<span class="fc" id="L357">                ScientificFormula sum = null;</span>
-<span class="fc bfc" id="L358" title="All 2 branches covered.">                for (int power = emitted.length - 1; power &gt;= 0; power--) {</span>
-<span class="fc" id="L359">                    double c = emitted[power];</span>
-<span class="fc bfc" id="L360" title="All 2 branches covered.">                    if (c == 0.0) continue;</span>
-<span class="fc" id="L361">                    var term = ScientificFormula.literal(c);</span>
-<span class="fc bfc" id="L362" title="All 4 branches covered.">                    if (power != 0) term = term.multiply(power == 1 ? x : x.pow(ScientificFormula.literal(power)));</span>
-<span class="fc bfc" id="L363" title="All 2 branches covered.">                    sum = sum == null ? term : sum.add(term);</span>
+<span class="fc" id="L323">            return new TemplateExpression(x -&gt; {</span>
+<span class="fc" id="L324">                ScientificFormula sum = null;</span>
+<span class="fc bfc" id="L325" title="All 2 branches covered.">                for (int power = emitted.length - 1; power &gt;= 0; power--) {</span>
+<span class="fc" id="L326">                    double c = emitted[power];</span>
+<span class="fc bfc" id="L327" title="All 2 branches covered.">                    if (c == 0.0) continue;</span>
+<span class="fc" id="L328">                    var term = ScientificFormula.literal(c);</span>
+<span class="fc bfc" id="L329" title="All 4 branches covered.">                    if (power != 0) term = term.multiply(power == 1 ? x : x.pow(ScientificFormula.literal(power)));</span>
+<span class="fc bfc" id="L330" title="All 2 branches covered.">                    sum = sum == null ? term : sum.add(term);</span>
                 }
-<span class="fc bfc" id="L365" title="All 2 branches covered.">                return sum == null ? ScientificFormula.literal(0.0) : sum;</span>
+<span class="fc bfc" id="L332" title="All 2 branches covered.">                return sum == null ? ScientificFormula.literal(0.0) : sum;</span>
             });
         }
 
         private static String polynomialExpression(double[] coefficients) {
-<span class="fc" id="L370">            StringBuilder expression = new StringBuilder();</span>
-<span class="fc bfc" id="L371" title="All 2 branches covered.">            for (int power = coefficients.length - 1; power &gt;= 0; power--) {</span>
-<span class="fc" id="L372">                double coefficient = coefficients[power];</span>
-<span class="fc bfc" id="L373" title="All 2 branches covered.">                if (Math.abs(coefficient) &lt;= EPSILON) {</span>
-<span class="fc" id="L374">                    continue;</span>
+<span class="fc" id="L337">            StringBuilder expression = new StringBuilder();</span>
+<span class="fc bfc" id="L338" title="All 2 branches covered.">            for (int power = coefficients.length - 1; power &gt;= 0; power--) {</span>
+<span class="fc" id="L339">                double coefficient = coefficients[power];</span>
+<span class="fc bfc" id="L340" title="All 2 branches covered.">                if (coefficient == 0.0) {</span>
+<span class="fc" id="L341">                    continue;</span>
                 }
-<span class="fc bfc" id="L376" title="All 2 branches covered.">                boolean negative = coefficient &lt; 0;</span>
-<span class="fc" id="L377">                double absolute = Math.abs(coefficient);</span>
-<span class="fc bfc" id="L378" title="All 2 branches covered.">                if (!expression.isEmpty()) {</span>
-<span class="fc bfc" id="L379" title="All 2 branches covered.">                    expression.append(negative ? &quot; - &quot; : &quot; + &quot;);</span>
-<span class="fc bfc" id="L380" title="All 2 branches covered.">                } else if (negative) {</span>
-<span class="fc" id="L381">                    expression.append(&quot;-&quot;);</span>
+<span class="fc bfc" id="L343" title="All 2 branches covered.">                boolean negative = coefficient &lt; 0;</span>
+<span class="fc" id="L344">                double absolute = Math.abs(coefficient);</span>
+<span class="fc bfc" id="L345" title="All 2 branches covered.">                if (!expression.isEmpty()) {</span>
+<span class="fc bfc" id="L346" title="All 2 branches covered.">                    expression.append(negative ? &quot; - &quot; : &quot; + &quot;);</span>
+<span class="fc bfc" id="L347" title="All 2 branches covered.">                } else if (negative) {</span>
+<span class="fc" id="L348">                    expression.append(&quot;-&quot;);</span>
                 }
-<span class="fc bfc" id="L383" title="All 2 branches covered.">                if (power == 0) {</span>
-<span class="fc" id="L384">                    expression.append(format(absolute));</span>
+<span class="fc bfc" id="L350" title="All 2 branches covered.">                if (power == 0) {</span>
+<span class="fc" id="L351">                    expression.append(format(absolute));</span>
                 } else {
-<span class="fc bfc" id="L386" title="All 2 branches covered.">                    if (!close(absolute, 1.0)) {</span>
-<span class="fc" id="L387">                        expression.append(format(absolute)).append(&quot; * &quot;);</span>
+<span class="fc bfc" id="L353" title="All 2 branches covered.">                    if (absolute != 1.0) {</span>
+<span class="fc" id="L354">                        expression.append(format(absolute)).append(&quot; * &quot;);</span>
                     }
-<span class="fc" id="L389">                    expression.append(&quot;x&quot;);</span>
-<span class="fc bfc" id="L390" title="All 2 branches covered.">                    if (power &gt; 1) {</span>
-<span class="fc" id="L391">                        expression.append(&quot;^&quot;).append(power);</span>
+<span class="fc" id="L356">                    expression.append(&quot;x&quot;);</span>
+<span class="fc bfc" id="L357" title="All 2 branches covered.">                    if (power &gt; 1) {</span>
+<span class="fc" id="L358">                        expression.append(&quot;^&quot;).append(power);</span>
                     }
                 }
             }
-<span class="fc bfc" id="L395" title="All 2 branches covered.">            return expression.isEmpty() ? &quot;0&quot; : expression.toString();</span>
+<span class="fc bfc" id="L362" title="All 2 branches covered.">            return expression.isEmpty() ? &quot;0&quot; : expression.toString();</span>
         }
 
-        private static boolean close(double left, double right) {
-<span class="fc bfc" id="L399" title="All 2 branches covered.">            return Math.abs(left - right) &lt;= EPSILON;</span>
-        }
-
-<span class="fc" id="L402">        record SupportFit(List&lt;Sample&gt; samples, double maxResidual, double confidence) {</span>
+        private static boolean sameCoordinate(double left, double right) {
+<span class="fc bfc" id="L366" title="All 2 branches covered.">            return Math.abs(left - right) &lt;= INPUT_RANK_TOLERANCE;</span>
         }
     }
 }

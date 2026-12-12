@@ -19,89 +19,101 @@ import java.util.Objects;
  */
 public final class ScientificSearchReportCodec {
     private static final int MAGIC = 0x52535131; // RSQ1
+    private static final int PORTFOLIO_MAGIC = 0x52535132; // RSQ2
     private static final int MAX_BYTES = 4_194_304;
     private ScientificSearchReportCodec() {}
 
-    public record Snapshot(EquationProviderConfiguration providers, ScientificLawArchive laws,
+    public record Snapshot(EquationProviderPlan providers, ScientificLawArchive laws,
                            List&lt;EquationSearchEvidence&gt; searches) {
-<span class="fc" id="L27">        public Snapshot {</span>
-<span class="fc" id="L28">            Objects.requireNonNull(providers, &quot;providers&quot;);</span>
-<span class="fc" id="L29">            Objects.requireNonNull(laws, &quot;laws&quot;);</span>
-<span class="fc" id="L30">            searches = List.copyOf(searches);</span>
-<span class="fc" id="L31">            bounded(searches.size(), 1024);</span>
-<span class="fc bfc" id="L32" title="All 2 branches covered.">            for (var search : searches) {</span>
-<span class="fc" id="L33">                search.configuration().ifPresent(value -&gt; {</span>
-<span class="fc bfc" id="L34" title="All 2 branches covered.">                    if (!value.equals(providers.canonical())) {</span>
-<span class="fc" id="L35">                        throw new IllegalArgumentException(&quot;report configuration differs from invocation evidence&quot;);</span>
-                    }
-<span class="fc" id="L37">                });</span>
-<span class="pc bpc" id="L38" title="1 of 4 branches missed.">                if (providers.enabled() &amp;&amp; search.configuration().isEmpty()) {</span>
-<span class="fc" id="L39">                    throw new IllegalArgumentException(&quot;configured report requires invocation-bound configuration&quot;);</span>
-                }
-<span class="fc" id="L41">            }</span>
-<span class="fc" id="L42">        }</span>
+<span class="fc" id="L28">        public Snapshot {</span>
+<span class="fc" id="L29">            searches = List.copyOf(searches);</span>
+<span class="fc" id="L30">            validate(providers, laws, searches);</span>
+<span class="fc" id="L31">        }</span>
     }
 
+    private static void validate(EquationProviderPlan providers, ScientificLawArchive laws,
+                                 List&lt;EquationSearchEvidence&gt; searches) {
+<span class="fc" id="L36">        Objects.requireNonNull(providers, &quot;providers&quot;);</span>
+<span class="fc" id="L37">        Objects.requireNonNull(laws, &quot;laws&quot;);</span>
+<span class="fc" id="L38">        bounded(searches.size(), 1024);</span>
+<span class="fc bfc" id="L39" title="All 2 branches covered.">        for (var search : searches) {</span>
+<span class="fc" id="L40">            search.configuration().ifPresent(value -&gt; {</span>
+<span class="fc bfc" id="L41" title="All 2 branches covered.">                if (!value.equals(providers.canonical())) {</span>
+<span class="fc" id="L42">                    throw new IllegalArgumentException(&quot;report configuration differs from invocation evidence&quot;);</span>
+                }
+<span class="fc" id="L44">            });</span>
+<span class="pc bpc" id="L45" title="1 of 4 branches missed.">            if (providers.enabled() &amp;&amp; search.configuration().isEmpty()) {</span>
+<span class="fc" id="L46">                throw new IllegalArgumentException(&quot;configured report requires invocation-bound configuration&quot;);</span>
+            }
+<span class="fc" id="L48">        }</span>
+<span class="fc" id="L49">    }</span>
+
+    /** v1 plans preserve the RSQ1 bytes; portfolios use the separate RSQ2 envelope. */
     public static byte[] encode(Snapshot snapshot) {
-<span class="fc" id="L46">        Objects.requireNonNull(snapshot, &quot;snapshot&quot;);</span>
+<span class="fc" id="L53">        Objects.requireNonNull(snapshot, &quot;snapshot&quot;);</span>
         try {
-<span class="fc" id="L48">            var bytes = new ByteArrayOutputStream();</span>
-<span class="fc" id="L49">            var out = new DataOutputStream(bytes);</span>
-<span class="fc" id="L50">            out.writeInt(MAGIC);</span>
-<span class="fc" id="L51">            writeText(out, snapshot.providers().canonical());</span>
-<span class="fc" id="L52">            byte[] laws = ScientificLawArchiveCodec.encode(snapshot.laws());</span>
-<span class="fc" id="L53">            out.writeInt(laws.length);</span>
-<span class="fc" id="L54">            out.write(laws);</span>
-<span class="fc" id="L55">            out.writeInt(snapshot.searches().size());</span>
-<span class="fc bfc" id="L56" title="All 2 branches covered.">            for (var search : snapshot.searches()) {</span>
-<span class="fc" id="L57">                ScientificSearchDiagnosticsCodec.write(out, search, snapshot.providers());</span>
-<span class="fc" id="L58">                bounded(bytes.size(), MAX_BYTES);</span>
-<span class="fc" id="L59">            }</span>
-<span class="fc" id="L60">            return bytes.toByteArray();</span>
-<span class="nc" id="L61">        } catch (IOException ex) {</span>
-<span class="nc" id="L62">            throw new IllegalArgumentException(&quot;cannot encode scientific search report&quot;, ex);</span>
+<span class="fc" id="L55">            var bytes = new ByteArrayOutputStream();</span>
+<span class="fc" id="L56">            var out = new DataOutputStream(bytes);</span>
+<span class="fc bfc" id="L57" title="All 2 branches covered.">            out.writeInt(snapshot.providers() instanceof EquationProviderConfiguration ? MAGIC : PORTFOLIO_MAGIC);</span>
+<span class="fc" id="L58">            writeText(out, snapshot.providers().canonical());</span>
+<span class="fc" id="L59">            byte[] laws = ScientificLawArchiveCodec.encode(snapshot.laws());</span>
+<span class="fc" id="L60">            out.writeInt(laws.length);</span>
+<span class="fc" id="L61">            out.write(laws);</span>
+<span class="fc" id="L62">            out.writeInt(snapshot.searches().size());</span>
+<span class="fc bfc" id="L63" title="All 2 branches covered.">            for (var search : snapshot.searches()) {</span>
+<span class="fc" id="L64">                ScientificSearchDiagnosticsCodec.write(out, search, snapshot.providers());</span>
+<span class="fc" id="L65">                bounded(bytes.size(), MAX_BYTES);</span>
+<span class="fc" id="L66">            }</span>
+<span class="fc" id="L67">            return bytes.toByteArray();</span>
+<span class="nc" id="L68">        } catch (IOException ex) {</span>
+<span class="nc" id="L69">            throw new IllegalArgumentException(&quot;cannot encode scientific search report&quot;, ex);</span>
         }
     }
 
+    /** Reads both report versions without translating their configuration identities. */
     public static Snapshot decode(byte[] document) {
-<span class="fc" id="L67">        Objects.requireNonNull(document, &quot;document&quot;);</span>
-<span class="fc" id="L68">        bounded(document.length, MAX_BYTES);</span>
+<span class="fc" id="L75">        Objects.requireNonNull(document, &quot;document&quot;);</span>
+<span class="fc" id="L76">        bounded(document.length, MAX_BYTES);</span>
         try {
-<span class="fc" id="L70">            var in = new DataInputStream(new ByteArrayInputStream(document));</span>
-<span class="pc bpc" id="L71" title="1 of 2 branches missed.">            if (in.readInt() != MAGIC) throw new IllegalArgumentException(&quot;unsupported scientific search report&quot;);</span>
-<span class="fc" id="L72">            var providers = EquationProviderConfiguration.parse(readText(in));</span>
-<span class="fc" id="L73">            int length = bounded(in.readInt(), Math.min(1_048_576, in.available()));</span>
-<span class="fc" id="L74">            var laws = ScientificLawArchiveCodec.decode(in.readNBytes(length));</span>
-<span class="fc" id="L75">            int count = bounded(in.readInt(), 1024);</span>
-<span class="fc" id="L76">            var searches = new ArrayList&lt;EquationSearchEvidence&gt;(count);</span>
-<span class="fc bfc" id="L77" title="All 2 branches covered.">            for (int i = 0; i &lt; count; i++) searches.add(ScientificSearchDiagnosticsCodec.read(in, providers));</span>
-<span class="fc bfc" id="L78" title="All 2 branches covered.">            if (in.read() != -1) throw new IllegalArgumentException(&quot;trailing scientific search report data&quot;);</span>
-<span class="fc" id="L79">            var snapshot = new Snapshot(providers, laws, searches);</span>
-<span class="pc bpc" id="L80" title="1 of 2 branches missed.">            if (!java.util.Arrays.equals(document, encode(snapshot))) {</span>
-<span class="nc" id="L81">                throw new IllegalArgumentException(&quot;noncanonical scientific search report&quot;);</span>
+<span class="fc" id="L78">            var in = new DataInputStream(new ByteArrayInputStream(document));</span>
+<span class="fc" id="L79">            int magic = in.readInt();</span>
+<span class="pc bpc" id="L80" title="1 of 4 branches missed.">            if (magic != MAGIC &amp;&amp; magic != PORTFOLIO_MAGIC) throw new IllegalArgumentException(&quot;unsupported scientific search report&quot;);</span>
+<span class="fc" id="L81">            var providers = EquationProviderPlan.parse(readText(in));</span>
+<span class="pc bpc" id="L82" title="1 of 4 branches missed.">            if ((magic == MAGIC) != (providers instanceof EquationProviderConfiguration)) {</span>
+<span class="nc" id="L83">                throw new IllegalArgumentException(&quot;report and provider configuration versions differ&quot;);</span>
             }
-<span class="fc" id="L83">            return snapshot;</span>
-<span class="nc" id="L84">        } catch (IOException ex) {</span>
-<span class="nc" id="L85">            throw new IllegalArgumentException(&quot;invalid scientific search report&quot;, ex);</span>
+<span class="fc" id="L85">            int length = bounded(in.readInt(), Math.min(1_048_576, in.available()));</span>
+<span class="fc" id="L86">            var laws = ScientificLawArchiveCodec.decode(in.readNBytes(length));</span>
+<span class="fc" id="L87">            int count = bounded(in.readInt(), 1024);</span>
+<span class="fc" id="L88">            var searches = new ArrayList&lt;EquationSearchEvidence&gt;(count);</span>
+<span class="fc bfc" id="L89" title="All 2 branches covered.">            for (int i = 0; i &lt; count; i++) searches.add(ScientificSearchDiagnosticsCodec.read(in, providers));</span>
+<span class="fc bfc" id="L90" title="All 2 branches covered.">            if (in.read() != -1) throw new IllegalArgumentException(&quot;trailing scientific search report data&quot;);</span>
+<span class="fc" id="L91">            var snapshot = new Snapshot(providers, laws, searches);</span>
+<span class="pc bpc" id="L92" title="1 of 2 branches missed.">            if (!java.util.Arrays.equals(document, encode(snapshot))) {</span>
+<span class="nc" id="L93">                throw new IllegalArgumentException(&quot;noncanonical scientific search report&quot;);</span>
+            }
+<span class="fc" id="L95">            return snapshot;</span>
+<span class="nc" id="L96">        } catch (IOException ex) {</span>
+<span class="nc" id="L97">            throw new IllegalArgumentException(&quot;invalid scientific search report&quot;, ex);</span>
         }
     }
 
     static int bounded(int number, int maximum) {
-<span class="pc bpc" id="L90" title="1 of 4 branches missed.">        if (number &lt; 0 || number &gt; maximum) throw new IllegalArgumentException(&quot;scientific report count outside range&quot;);</span>
-<span class="fc" id="L91">        return number;</span>
+<span class="pc bpc" id="L102" title="1 of 4 branches missed.">        if (number &lt; 0 || number &gt; maximum) throw new IllegalArgumentException(&quot;scientific report count outside range&quot;);</span>
+<span class="fc" id="L103">        return number;</span>
     }
 
     static void writeText(DataOutputStream out, String text) throws IOException {
-<span class="fc" id="L95">        var encoded = StandardCharsets.UTF_8.newEncoder().encode(java.nio.CharBuffer.wrap(text));</span>
-<span class="fc" id="L96">        byte[] bytes = new byte[bounded(encoded.remaining(), 16_384)];</span>
-<span class="fc" id="L97">        encoded.get(bytes);</span>
-<span class="fc" id="L98">        out.writeInt(bytes.length);</span>
-<span class="fc" id="L99">        out.write(bytes);</span>
-<span class="fc" id="L100">    }</span>
+<span class="fc" id="L107">        var encoded = StandardCharsets.UTF_8.newEncoder().encode(java.nio.CharBuffer.wrap(text));</span>
+<span class="fc" id="L108">        byte[] bytes = new byte[bounded(encoded.remaining(), 16_384)];</span>
+<span class="fc" id="L109">        encoded.get(bytes);</span>
+<span class="fc" id="L110">        out.writeInt(bytes.length);</span>
+<span class="fc" id="L111">        out.write(bytes);</span>
+<span class="fc" id="L112">    }</span>
 
     static String readText(DataInputStream in) throws IOException {
-<span class="fc" id="L103">        int count = bounded(in.readInt(), Math.min(16_384, in.available()));</span>
-<span class="fc" id="L104">        return StandardCharsets.UTF_8.newDecoder().decode(ByteBuffer.wrap(in.readNBytes(count))).toString();</span>
+<span class="fc" id="L115">        int count = bounded(in.readInt(), Math.min(16_384, in.available()));</span>
+<span class="fc" id="L116">        return StandardCharsets.UTF_8.newDecoder().decode(ByteBuffer.wrap(in.readNBytes(count))).toString();</span>
     }
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

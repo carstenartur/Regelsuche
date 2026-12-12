@@ -22,36 +22,43 @@ neither a hash match nor a fitted equation is a symbolic proof.
 ## Programmatic configuration
 
 ```java
-import de.regelsuche.discovery.scientific.EquationProviderConfiguration;
+import de.regelsuche.discovery.scientific.EquationProviderPlan;
+import de.regelsuche.discovery.scientific.EquationSearchConfiguration;
 import de.regelsuche.math.algorithms.scientific.EquationSearchOptions;
 import de.regelsuche.sdk.discovery.RegelsucheDiscovery;
 
-var configuration = EquationProviderConfiguration.bidirectional();
+var providers = EquationProviderPlan.named("bidirectional");
+var configuration = new EquationSearchConfiguration(
+        EquationSearchOptions.broadSearch().withJointCoordinatePairs(), providers);
 var run = RegelsucheDiscovery.discoverConfiguredEquations(
-        trainingInputs, trainingTargets,
-        EquationSearchOptions.broadSearch().withJointCoordinatePairs(), configuration);
+        trainingInputs, trainingTargets, configuration);
 var result = run.result();
 var evidence = run.evidence();
-String portableSettings = configuration.canonical();
-var replaySettings = EquationProviderConfiguration.parse(portableSettings);
+String portableSettings = providers.canonical();
+var replaySettings = EquationProviderPlan.parse(portableSettings);
 ```
 
 The canonical `equation-providers/v1` text contains provider choice, all seven
 generation limits, all common-fit budget fields, allocation and the separate
 generation allowance. Unknown versions, names, fields, duplicates and
 noncanonical numbers are rejected. `none()` preserves the old search path.
-Base `EquationSearchOptions` remain an explicit separate argument: configuration
-replay does not recreate unknown training data, prior archives or base profiles.
+`EquationSearchConfiguration` binds base search options and the provider plan
+for direct search, cross-validation and active acquisition. The serialized
+provider plan alone does not recreate training data, prior archives or base
+profiles. Typed portfolios use `equation-providers/v2`; both formats have the
+same `EquationProviderPlan` entry point.
 
 Custom limits use the record constructor:
 
 ```java
 import de.regelsuche.math.algorithms.scientific.BidirectionalEquationCandidates;
 import de.regelsuche.math.algorithms.scientific.EquationCandidateBudget;
+import de.regelsuche.discovery.scientific.EquationProviderPortfolio;
+import java.util.List;
 
-var configuration = new EquationProviderConfiguration(
-        EquationProviderConfiguration.Provider.BIDIRECTIONAL,
-        new BidirectionalEquationCandidates.Limits(96, 512, 512, 3, 4096, 32, 5_000_000),
+var customProviders = new EquationProviderPortfolio(
+        List.of(new EquationProviderPortfolio.Bidirectional(
+                new BidirectionalEquationCandidates.Limits(96, 512, 512, 3, 4096, 32, 5_000_000))),
         EquationCandidateBudget.standard()
                 .withAllocation(EquationCandidateBudget.Allocation.FAIR)
                 .withGenerationEvaluations(5_000_000));
@@ -62,13 +69,13 @@ provider and optional recursive stage receives a disjoint share of candidates,
 fitting evaluations and generation operations; unused reservations are not
 redistributed. Arbitrary legacy callbacks remain cooperative and unmetered.
 
-The original budget, diagnostics, stage, active-options and active-result record
-component shapes remain unchanged, including Java 25 deconstruction patterns.
-`EquationCandidateWorkBudget` adds the generation grant;
+`EquationCandidateWorkBudget` carries the generation grant;
 `EquationSearchRun(result, evidence)` pairs the original result with immutable
 `EquationSearchEvidence`. Each evidence stage wraps its original diagnostics
-stage together with its validation count. Legacy methods retain their original
-return types; configured methods expose the additional evidence explicitly.
+stage together with its validation count. Active acquisition uses the same
+configuration and returns equations plus search history in one result. The
+[numerical API migration](../../discovery/sdk-integration-review-20261212.md)
+describes the removed duplicate SDK types and positional configuration calls.
 
 ## Real CLI entry points
 
@@ -92,35 +99,36 @@ original single `FORMULA` line. The selected provider adds
 `RANKING_VALIDATION_PREDICTIONS` lines. The tests call the actual `main` method
 with this binary format, including its parser and output stream.
 
-All three paths accept `--provider none|bidirectional` or, instead,
+All three paths accept `--provider none|bidirectional`, the other explicit
+[portfolio names](../../discovery/equation-provider-portfolios.md), or
 `--provider-config` followed by the canonical settings string. Unsupported names
-fail explicitly. Equation-fit rejects a nonempty provider with `cv`,
-`cv_symbolic`, `cv_stable` or `cv_regularized`: those fold-refitting selectors
-currently have no provider-aware shared budget contract. The provider has not
-been qualified through SRBench cross-validation. Holdout selections continue
-to use the ordinary common fitter and validation folds.
+fail explicitly. Equation-fit supports providers with `cv`, `cv_symbolic`,
+`cv_stable` and `cv_regularized`. Each of six folds and the final full-data fit
+gets a fresh provider allowance; the allowance is not a bound for all seven
+searches together. The complete final candidate pool and its selected index are
+exported. Actual Java-backed Python transport tests cover these combinations;
+that integration qualification is not a new official SRBench result.
 
 ## Active experiments and immutable evidence
 
-The SDK and discovery active-experiment `Options.withProviders(configuration)`
-return additive `ConfiguredOptions` for `runConfigured` or
-`runUntilConfirmedConfigured`, which choose the same pipeline. One `ConfiguredEquationSearch.Session` retains a
+The central SDK facade delegates to discovery's active-experiment service and
+uses its options and results directly. One `ConfiguredEquationSearch.Session`
+binds its `EquationSearchConfiguration` at construction and retains a
 remaining optional-work allowance across the initial fit and every purchased
-observation's refit. Each returned `ConfiguredResult.searchHistory()` contains immutable
+observation's refit. Each returned `Result.searchHistory()` contains immutable
 diagnostics for those searches, including the original canonical settings and
 each invocation's actual remaining assignment. A retry or new provider does
 not acquire a fresh full allowance. Ordinary native candidates keep their
 existing behavior and per-search bounds.
 
 ```java
-import de.regelsuche.sdk.discovery.ActiveEquationExperiments;
+import de.regelsuche.discovery.scientific.ActiveEquationExperiments;
 
-var configured = new ActiveEquationExperiments.Options(
-        EquationSearchOptions.standard(), .05, 16, 2,
-        ActiveEquationExperiments.Policy.UNIFORM, 17).withProviders(configuration);
-var activeResult = ActiveEquationExperiments.runConfigured(
-        initialInputs, initialTargets, offers, experimentBudget, configured, observe);
-var equations = activeResult.result().equations();
+var activeOptions = new ActiveEquationExperiments.Options(
+        configuration, .05, 16, 2, ActiveEquationExperiments.Policy.UNIFORM, 17);
+var activeResult = RegelsucheDiscovery.runEquationExperiment(
+        initialInputs, initialTargets, offers, experimentBudget, activeOptions, observe);
+var equations = activeResult.equations();
 var history = activeResult.searchHistory();
 ```
 
@@ -183,12 +191,13 @@ diagnostic history. It stores no observation arrays or external outcomes:
 import de.regelsuche.discovery.scientific.ScientificSearchReportCodec;
 
 var snapshot = new ScientificSearchReportCodec.Snapshot(
-        configuration, portableLawArchive, List.of(run.evidence()));
+        providers, portableLawArchive, List.of(run.evidence()));
 byte[] report = ScientificSearchReportCodec.encode(snapshot);
 var restored = ScientificSearchReportCodec.decode(report);
 ```
 
-For active experiments pass the configured result’s `searchHistory()`. The bounded codec
+For active experiments pass the result's `searchHistory()`. The single snapshot
+and decoder support both RSQ1 and RSQ2 records with unchanged canonical bytes. The bounded codec
 checks versions, lengths, duplicate fields, nonnegative work, resource ceilings,
 configuration binding and canonical re-encoding. Existing archive restrictions
 remain: opaque or annotated predictors cannot be exported silently. Transport

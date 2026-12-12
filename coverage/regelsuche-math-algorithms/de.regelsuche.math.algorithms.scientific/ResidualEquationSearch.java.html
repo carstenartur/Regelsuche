@@ -53,7 +53,7 @@ final class ResidualEquationSearch {
     private static LinkedHashSet&lt;EquationModel&gt; selectSources(double[][] x, double[] y, List&lt;EquationModel&gt; fitted,
                                                               EquationModel seed, double magnitude) {
 <span class="fc" id="L55">        var sources = new LinkedHashSet&lt;EquationModel&gt;();</span>
-<span class="pc bpc" id="L56" title="1 of 2 branches missed.">        if (seed != null) sources.add(seed);</span>
+<span class="fc bfc" id="L56" title="All 2 branches covered.">        if (seed != null) sources.add(seed);</span>
         // Compete a small expression, an intermediate expression and the most accurate fit.
         // Only fitting rows take part here; the two holdouts later judge each complete formula.
 <span class="fc" id="L59">        var winners = new EquationModel[3];</span>
@@ -98,43 +98,46 @@ final class ResidualEquationSearch {
 <span class="fc" id="L98">        ToDoubleFunction&lt;double[]&gt; predictor = row -&gt; source.predict(row) + correction.predict(row);</span>
 <span class="pc bpc" id="L99" title="1 of 4 branches missed.">        if (source.formula().isPresent() &amp;&amp; correction.formula().isPresent()) {</span>
 <span class="fc" id="L100">            predictor = source.formula().orElseThrow().add(correction.formula().orElseThrow());</span>
+<span class="pc bpc" id="L101" title="1 of 4 branches missed.">        } else if (source.nativeProgram().isPresent() &amp;&amp; correction.nativeProgram().isPresent()) {</span>
+<span class="fc" id="L102">            predictor = ScientificNativeProgram.describe(predictor,</span>
+<span class="fc" id="L103">                    () -&gt; source.nativeProgram().orElseThrow().add(correction.nativeProgram().orElseThrow()));</span>
         }
-<span class="fc" id="L102">        int complexity = (int) Math.min(Integer.MAX_VALUE, 1L + source.complexity() + correction.complexity());</span>
-<span class="pc bpc" id="L103" title="1 of 2 branches missed.">        int count = source.fittedParameterCount() &lt; 0 ? -1 : (int) Math.min(Integer.MAX_VALUE,</span>
-<span class="fc" id="L104">                (long) source.fittedParameterCount() + correction.fittedParameterCount());</span>
-<span class="fc" id="L105">        var expression = &quot;(&quot; + source.expression() + &quot;)+(&quot; + correction.expression() + &quot;)&quot;;</span>
-<span class="fc" id="L106">        return new EquationModel(&quot;residual_refinement&quot;, expression, complexity, count, predictor);</span>
+<span class="fc" id="L105">        int complexity = (int) Math.min(Integer.MAX_VALUE, 1L + source.complexity() + correction.complexity());</span>
+<span class="pc bpc" id="L106" title="1 of 2 branches missed.">        int count = source.fittedParameterCount() &lt; 0 ? -1 : (int) Math.min(Integer.MAX_VALUE,</span>
+<span class="fc" id="L107">                (long) source.fittedParameterCount() + correction.fittedParameterCount());</span>
+<span class="fc" id="L108">        var expression = &quot;(&quot; + source.expression() + &quot;)+(&quot; + correction.expression() + &quot;)&quot;;</span>
+<span class="fc" id="L109">        return new EquationModel(&quot;residual_refinement&quot;, expression, complexity, count, predictor);</span>
     }
 
     private static EquationModel withInheritedParameters(EquationModel fitted, int inherited) {
-<span class="pc bpc" id="L110" title="1 of 2 branches missed.">        int count = inherited &lt; 0 ? -1 : (int) Math.min(Integer.MAX_VALUE, (long) inherited + fitted.fittedParameterCount());</span>
-<span class="fc" id="L111">        return new EquationModel(fitted.family(), fitted.expression(), fitted.complexity(), count, fitted.evaluator());</span>
+<span class="pc bpc" id="L113" title="1 of 2 branches missed.">        int count = inherited &lt; 0 ? -1 : (int) Math.min(Integer.MAX_VALUE, (long) inherited + fitted.fittedParameterCount());</span>
+<span class="fc" id="L114">        return new EquationModel(fitted.family(), fitted.expression(), fitted.complexity(), count, fitted.evaluator());</span>
     }
 
     private static Column column(EquationModel model, double[][] x) {
-<span class="fc" id="L115">        return SparseAdditiveSearch.column(x, &quot;(&quot; + model.expression() + &quot;)&quot;, model.complexity(), model.evaluator());</span>
+<span class="fc" id="L118">        return SparseAdditiveSearch.column(x, &quot;(&quot; + model.expression() + &quot;)&quot;, model.complexity(), model.evaluator());</span>
     }
 
     private static List&lt;Column&gt; dictionary(double[][] x) {
-<span class="fc" id="L119">        var columns = new ArrayList&lt;Column&gt;();</span>
-<span class="fc bfc" id="L120" title="All 2 branches covered.">        for (int i = 0; i &lt; x[0].length; i++) {</span>
-<span class="fc" id="L121">            var coordinate = ScientificFormula.input(i);</span>
-<span class="fc" id="L122">            add(columns, x, coordinate);</span>
-<span class="fc" id="L123">            add(columns, x, coordinate.sin());</span>
-<span class="fc" id="L124">            add(columns, x, coordinate.cos());</span>
-<span class="fc" id="L125">            add(columns, x, coordinate.multiply(coordinate));</span>
-<span class="fc bfc" id="L126" title="All 2 branches covered.">            for (int j = 0; j &lt; x[0].length; j++) {</span>
-<span class="fc bfc" id="L127" title="All 2 branches covered.">                if (i == j) continue;</span>
-<span class="fc" id="L128">                var other = ScientificFormula.input(j);</span>
-<span class="fc" id="L129">                add(columns, x, coordinate.divide(other));</span>
-<span class="fc bfc" id="L130" title="All 2 branches covered.">                if (i &lt; j) add(columns, x, coordinate.multiply(other));</span>
+<span class="fc" id="L122">        var columns = new ArrayList&lt;Column&gt;();</span>
+<span class="fc bfc" id="L123" title="All 2 branches covered.">        for (int i = 0; i &lt; x[0].length; i++) {</span>
+<span class="fc" id="L124">            var coordinate = ScientificFormula.input(i);</span>
+<span class="fc" id="L125">            add(columns, x, coordinate);</span>
+<span class="fc" id="L126">            add(columns, x, coordinate.sin());</span>
+<span class="fc" id="L127">            add(columns, x, coordinate.cos());</span>
+<span class="fc" id="L128">            add(columns, x, coordinate.multiply(coordinate));</span>
+<span class="fc bfc" id="L129" title="All 2 branches covered.">            for (int j = 0; j &lt; x[0].length; j++) {</span>
+<span class="fc bfc" id="L130" title="All 2 branches covered.">                if (i == j) continue;</span>
+<span class="fc" id="L131">                var other = ScientificFormula.input(j);</span>
+<span class="fc" id="L132">                add(columns, x, coordinate.divide(other));</span>
+<span class="fc bfc" id="L133" title="All 2 branches covered.">                if (i &lt; j) add(columns, x, coordinate.multiply(other));</span>
             }
         }
-<span class="fc" id="L133">        return columns;</span>
+<span class="fc" id="L136">        return columns;</span>
     }
 
     private static void add(List&lt;Column&gt; columns, double[][] x, ScientificFormula formula) {
-<span class="fc" id="L137">        SparseAdditiveSearch.add(columns, x, formula.expression(), 1 + 2 * formula.operationCount(), formula);</span>
-<span class="fc" id="L138">    }</span>
+<span class="fc" id="L140">        SparseAdditiveSearch.add(columns, x, formula.expression(), 1 + 2 * formula.operationCount(), formula);</span>
+<span class="fc" id="L141">    }</span>
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

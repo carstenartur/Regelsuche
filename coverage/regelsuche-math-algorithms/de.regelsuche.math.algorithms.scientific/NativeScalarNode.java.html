@@ -1,0 +1,184 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../../jacoco-resources/report.gif" type="image/gif"/><title>NativeScalarNode.java</title><link rel="stylesheet" href="../../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../../index.html" class="el_report">Regelsuche Coverage</a> &gt; <a href="../index.html" class="el_bundle">regelsuche-math-algorithms</a> &gt; <a href="index.source.html" class="el_package">de.regelsuche.math.algorithms.scientific</a> &gt; <span class="el_source">NativeScalarNode.java</span></div><h1>NativeScalarNode.java</h1><pre class="source lang-java linenums">package de.regelsuche.math.algorithms.scientific;
+
+import java.util.List;
+import java.util.Locale;
+import java.util.Objects;
+import de.regelsuche.math.algorithms.scientific.ScientificNativeProgram.EventKind;
+import de.regelsuche.math.algorithms.scientific.ScientificNativeProgram.Recorder;
+
+/** The evaluator used by both native prediction and native trace replay. */
+sealed interface NativeScalarNode {
+    int nodes();
+    int depth();
+    double evaluate(double[] row, Recorder recorder, String path);
+
+<span class="fc" id="L15">    enum Operation {</span>
+<span class="fc" id="L16">        ADD(2), SUBTRACT(2), MULTIPLY(2), DIVIDE(2), POWER(2), SIN(1), COS(1), TANH(1),</span>
+<span class="fc" id="L17">        ATAN(1), SIGN(1), EXP(1), LOG(1), ABS(1), SQRT(1), CBRT(1), LOG1P(1), NEGATE(1);</span>
+
+        final int arity;
+<span class="fc" id="L20">        Operation(int arity) { this.arity = arity; }</span>
+<span class="fc" id="L21">        String symbol() { return name().toLowerCase(Locale.ROOT); }</span>
+
+        double apply(double left, double right) {
+<span class="fc bfc" id="L24" title="All 17 branches covered.">            return switch (this) {</span>
+<span class="fc" id="L25">                case ADD -&gt; left + right;</span>
+<span class="fc" id="L26">                case SUBTRACT -&gt; left - right;</span>
+<span class="fc" id="L27">                case MULTIPLY -&gt; left * right;</span>
+<span class="fc" id="L28">                case DIVIDE -&gt; left / right;</span>
+<span class="fc" id="L29">                case POWER -&gt; Math.pow(left, right);</span>
+<span class="fc" id="L30">                case SIN -&gt; Math.sin(left);</span>
+<span class="fc" id="L31">                case COS -&gt; Math.cos(left);</span>
+<span class="fc" id="L32">                case TANH -&gt; Math.tanh(left);</span>
+<span class="fc" id="L33">                case ATAN -&gt; Math.atan(left);</span>
+<span class="fc" id="L34">                case SIGN -&gt; Math.signum(left);</span>
+<span class="fc" id="L35">                case EXP -&gt; Math.exp(left);</span>
+<span class="fc" id="L36">                case LOG -&gt; Math.log(left);</span>
+<span class="fc" id="L37">                case ABS -&gt; Math.abs(left);</span>
+<span class="fc" id="L38">                case SQRT -&gt; Math.sqrt(left);</span>
+<span class="fc" id="L39">                case CBRT -&gt; Math.cbrt(left);</span>
+<span class="fc" id="L40">                case LOG1P -&gt; Math.log1p(left);</span>
+<span class="fc" id="L41">                case NEGATE -&gt; -left;</span>
+            };
+        }
+    }
+
+<span class="fc" id="L46">    record Input(int column) implements NativeScalarNode {</span>
+<span class="fc" id="L47">        @Override public int nodes() { return 1; }</span>
+<span class="fc" id="L48">        @Override public int depth() { return 0; }</span>
+        @Override public double evaluate(double[] row, Recorder recorder, String path) {
+<span class="fc" id="L50">            double result = row[column];</span>
+<span class="fc bfc" id="L51" title="All 2 branches covered.">            if (recorder != null) recorder.record(path, EventKind.INPUT, &quot;input&quot;, result, false, column);</span>
+<span class="fc" id="L52">            return result;</span>
+        }
+    }
+
+<span class="fc" id="L56">    record Literal(double value) implements NativeScalarNode {</span>
+<span class="fc" id="L57">        @Override public int nodes() { return 1; }</span>
+<span class="fc" id="L58">        @Override public int depth() { return 0; }</span>
+        @Override public double evaluate(double[] row, Recorder recorder, String path) {
+<span class="fc bfc" id="L60" title="All 2 branches covered.">            if (recorder != null) recorder.record(path, EventKind.LITERAL, &quot;literal&quot;, value, false);</span>
+<span class="fc" id="L61">            return value;</span>
+        }
+    }
+
+<span class="fc" id="L65">    record Scalar(Operation operation, NativeScalarNode left, NativeScalarNode right, int nodes, int depth)</span>
+            implements NativeScalarNode {
+        Scalar(Operation operation, NativeScalarNode left, NativeScalarNode right) {
+<span class="fc bfc" id="L68" title="All 2 branches covered.">            this(operation, left, right, size(1L + left.nodes() + (right == null ? 0 : right.nodes())),</span>
+<span class="fc bfc" id="L69" title="All 2 branches covered.">                    1 + Math.max(left.depth(), right == null ? 0 : right.depth()));</span>
+<span class="pc bpc" id="L70" title="1 of 6 branches missed.">            if ((operation.arity == 1) != (right == null)) throw new IllegalArgumentException(&quot;invalid native operation arity&quot;);</span>
+<span class="fc" id="L71">        }</span>
+
+        @Override public double evaluate(double[] row, Recorder recorder, String path) {
+<span class="fc" id="L74">            double a = left.evaluate(row, recorder, child(recorder, path, &quot;0&quot;));</span>
+<span class="fc bfc" id="L75" title="All 2 branches covered.">            double b = right == null ? 0 : right.evaluate(row, recorder, child(recorder, path, &quot;1&quot;));</span>
+<span class="fc" id="L76">            double result = operation.apply(a, b);</span>
+<span class="fc bfc" id="L77" title="All 2 branches covered.">            if (recorder != null) {</span>
+<span class="fc bfc" id="L78" title="All 2 branches covered.">                if (right == null) recorder.record(path, EventKind.OPERATION, operation.symbol(), result, false, a);</span>
+<span class="fc" id="L79">                else recorder.record(path, EventKind.OPERATION, operation.symbol(), result, false, a, b);</span>
+            }
+<span class="fc" id="L81">            return result;</span>
+        }
+    }
+
+<span class="fc" id="L85">    record Finite(NativeScalarNode operand, int nodes, int depth) implements NativeScalarNode {</span>
+<span class="fc" id="L86">        Finite(NativeScalarNode operand) { this(operand, size(1L + operand.nodes()), 1 + operand.depth()); }</span>
+        @Override public double evaluate(double[] row, Recorder recorder, String path) {
+<span class="fc" id="L88">            double value = operand.evaluate(row, recorder, child(recorder, path, &quot;0&quot;));</span>
+<span class="fc bfc" id="L89" title="All 2 branches covered.">            boolean rejected = !Double.isFinite(value);</span>
+<span class="fc bfc" id="L90" title="All 2 branches covered.">            double result = rejected ? Double.NaN : value;</span>
+<span class="fc bfc" id="L91" title="All 2 branches covered.">            if (recorder != null) recorder.record(path, EventKind.GUARD, &quot;finite&quot;, result, rejected, value);</span>
+<span class="fc" id="L92">            return result;</span>
+        }
+    }
+
+<span class="fc" id="L96">    record Denominator(NativeScalarNode sum, NativeScalarNode magnitude, boolean requireFinite, int nodes, int depth)</span>
+            implements NativeScalarNode {
+        Denominator(NativeScalarNode sum, NativeScalarNode magnitude, boolean requireFinite) {
+<span class="fc" id="L99">            this(sum, magnitude, requireFinite, size(1L + sum.nodes() + magnitude.nodes()), 1 + Math.max(sum.depth(), magnitude.depth()));</span>
+<span class="fc" id="L100">        }</span>
+
+        @Override public double evaluate(double[] row, Recorder recorder, String path) {
+<span class="fc" id="L103">            double value = sum.evaluate(row, recorder, child(recorder, path, &quot;sum&quot;));</span>
+<span class="fc" id="L104">            double norm = magnitude.evaluate(row, recorder, child(recorder, path, &quot;magnitude&quot;));</span>
+<span class="fc" id="L105">            double tolerance = 32 * Math.ulp(norm);</span>
+<span class="fc bfc" id="L106" title="All 6 branches covered.">            boolean rejected = requireFinite &amp;&amp; !Double.isFinite(value) || Math.abs(value) &lt;= tolerance;</span>
+<span class="fc bfc" id="L107" title="All 2 branches covered.">            double result = rejected ? Double.NaN : value;</span>
+<span class="fc bfc" id="L108" title="All 2 branches covered.">            if (recorder != null) recorder.record(path, EventKind.GUARD,</span>
+<span class="fc bfc" id="L109" title="All 2 branches covered.">                    requireFinite ? &quot;finite_denominator_32ulp&quot; : &quot;denominator_32ulp&quot;, result, rejected, value, norm, tolerance);</span>
+<span class="fc" id="L110">            return result;</span>
+        }
+    }
+
+    record Factor(NativeScalarNode base, double exponent, int parity) {
+<span class="fc" id="L115">        public Factor {</span>
+<span class="fc" id="L116">            Objects.requireNonNull(base, &quot;base&quot;);</span>
+<span class="pc bpc" id="L117" title="4 of 8 branches missed.">            if (!Double.isFinite(exponent) || exponent == 0 || parity &lt; -1 || parity &gt; 1) {</span>
+<span class="nc" id="L118">                throw new IllegalArgumentException(&quot;invalid native powered factor&quot;);</span>
+            }
+<span class="fc" id="L120">        }</span>
+    }
+
+<span class="fc" id="L123">    record LogProduct(double coefficient, List&lt;Factor&gt; factors, int nodes, int depth) implements NativeScalarNode {</span>
+        LogProduct(double coefficient, List&lt;Factor&gt; factors) {
+<span class="fc" id="L125">            this(coefficient, List.copyOf(factors), productSize(factors), productDepth(factors));</span>
+<span class="pc bpc" id="L126" title="1 of 2 branches missed.">            if (!Double.isFinite(coefficient)) throw new IllegalArgumentException(&quot;invalid native coefficient&quot;);</span>
+<span class="fc" id="L127">        }</span>
+
+        @Override public double evaluate(double[] row, Recorder recorder, String path) {
+<span class="fc bfc" id="L130" title="All 2 branches covered.">            int sign = coefficient &lt; 0 ? -1 : 1;</span>
+<span class="fc" id="L131">            double log = Math.log(Math.abs(coefficient));</span>
+<span class="fc bfc" id="L132" title="All 2 branches covered.">            if (recorder != null) recorder.record(child(recorder, path, &quot;coefficient_log&quot;), EventKind.OPERATION,</span>
+                    &quot;log_abs&quot;, log, false, coefficient);
+<span class="fc bfc" id="L134" title="All 2 branches covered.">            for (int i = 0; i &lt; factors.size(); i++) {</span>
+<span class="fc" id="L135">                Factor factor = factors.get(i);</span>
+<span class="fc bfc" id="L136" title="All 2 branches covered.">                String part = recorder == null ? null : child(recorder, path, Integer.toString(i));</span>
+<span class="fc" id="L137">                double base = factor.base.evaluate(row, recorder, child(recorder, part, &quot;base&quot;));</span>
+<span class="fc bfc" id="L138" title="All 10 branches covered.">                boolean rejected = !Double.isFinite(base) || base == 0 &amp;&amp; factor.exponent &lt; 0 || base &lt; 0 &amp;&amp; factor.parity &lt; 0;</span>
+<span class="fc bfc" id="L139" title="All 2 branches covered.">                if (recorder != null) recorder.record(child(recorder, part, &quot;guard&quot;), EventKind.GUARD,</span>
+<span class="fc bfc" id="L140" title="All 2 branches covered.">                        &quot;power_base&quot;, rejected ? Double.NaN : base, rejected, base, factor.exponent, factor.parity);</span>
+<span class="fc bfc" id="L141" title="All 2 branches covered.">                if (rejected) return Double.NaN;</span>
+<span class="fc bfc" id="L142" title="All 4 branches covered.">                if (base &lt; 0 &amp;&amp; factor.parity == 1) sign = -sign;</span>
+<span class="fc" id="L143">                double logarithm = Math.log(Math.abs(base));</span>
+<span class="fc" id="L144">                double weighted = factor.exponent * logarithm;</span>
+<span class="fc" id="L145">                double previous = log;</span>
+<span class="fc" id="L146">                log += weighted;</span>
+<span class="fc bfc" id="L147" title="All 2 branches covered.">                if (recorder != null) {</span>
+<span class="fc" id="L148">                    recorder.record(child(recorder, part, &quot;log&quot;), EventKind.OPERATION, &quot;log_abs&quot;, logarithm, false, base);</span>
+<span class="fc" id="L149">                    recorder.record(child(recorder, part, &quot;weight&quot;), EventKind.OPERATION, &quot;multiply&quot;, weighted, false, factor.exponent, logarithm);</span>
+<span class="fc" id="L150">                    recorder.record(child(recorder, part, &quot;sum&quot;), EventKind.OPERATION, &quot;add&quot;, log, false, previous, weighted);</span>
+                }
+            }
+<span class="fc" id="L153">            double magnitude = Math.exp(log);</span>
+<span class="fc" id="L154">            double result = sign * magnitude;</span>
+<span class="fc bfc" id="L155" title="All 2 branches covered.">            if (recorder != null) {</span>
+<span class="fc" id="L156">                recorder.record(child(recorder, path, &quot;exp&quot;), EventKind.OPERATION, &quot;exp&quot;, magnitude, false, log);</span>
+<span class="fc" id="L157">                recorder.record(path, EventKind.OPERATION, &quot;multiply&quot;, result, false, sign, magnitude);</span>
+            }
+<span class="fc" id="L159">            return result;</span>
+        }
+
+        private static int productSize(List&lt;Factor&gt; factors) {
+<span class="fc" id="L163">            long count = 2;</span>
+<span class="fc bfc" id="L164" title="All 2 branches covered.">            for (Factor factor : factors) count += 2L + factor.base.nodes();</span>
+<span class="fc" id="L165">            return size(count);</span>
+        }
+
+        private static int productDepth(List&lt;Factor&gt; factors) {
+<span class="fc" id="L169">            int deepest = 1;</span>
+<span class="fc bfc" id="L170" title="All 2 branches covered.">            for (Factor factor : factors) deepest = Math.max(deepest, 2 + factor.base.depth());</span>
+<span class="fc" id="L171">            return deepest;</span>
+        }
+    }
+
+    private static int size(long nodes) {
+<span class="pc bpc" id="L176" title="1 of 2 branches missed.">        if (nodes &gt; ScientificNativeProgram.MAX_NODES) throw new IllegalArgumentException(&quot;native program exceeds node bound&quot;);</span>
+<span class="fc" id="L177">        return (int) nodes;</span>
+    }
+
+    private static String child(Recorder recorder, String path, String child) {
+<span class="fc bfc" id="L181" title="All 2 branches covered.">        return recorder == null ? null : path + &quot;/&quot; + child;</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

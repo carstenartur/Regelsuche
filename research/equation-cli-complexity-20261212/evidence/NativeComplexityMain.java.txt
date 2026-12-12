@@ -1,0 +1,27 @@
+package org.aiknowledge.core;
+
+import java.nio.file.Path;
+import java.util.List;
+import java.util.Map;
+import org.aiknowledge.core.javaspi.JavaKnowledgeRequest;
+import org.aiknowledge.core.javaspi.JavaKnowledgeResult;
+
+/** Calls the unmodified released extractor, either for a checkout or one source file. */
+public final class NativeComplexityMain {
+    private NativeComplexityMain() {}
+    public static void main(String[] args) throws Exception {
+        Path root = Path.of(args[0]).toAbsolutePath().normalize();
+        Path out = Path.of(args[1]).toAbsolutePath().normalize();
+        if (args.length == 3) {
+            var request = new JavaKnowledgeRequest(root, root.resolve(args[2]), args[2], List.of(),
+                    List.of(), List.of(), Map.of(), List.of(), Map.of());
+            var facts = new CodeComplexityAnalyzer().enrich(request, JavaKnowledgeResult.empty());
+            StableIo.writeJson(out, facts.methodFacts());
+        } else {
+            var options = new ExtractionOptions(root, out, root.resolve("ai-knowledge"), root.resolve("ai-knowledge"),
+                    false, 21.7, 10.0, 3.0, 15000.0, false, null, false, false, 0, Integer.MAX_VALUE,
+                    65, 35, 4.0, 4.0, Integer.MAX_VALUE, Integer.MAX_VALUE, List.of());
+            new AiKnowledgeRunner().analyze(options);
+        }
+    }
+}

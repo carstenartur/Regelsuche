@@ -1,0 +1,140 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../../jacoco-resources/report.gif" type="image/gif"/><title>NativeProgramTrees.java</title><link rel="stylesheet" href="../../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../../index.html" class="el_report">Regelsuche Coverage</a> &gt; <a href="../index.html" class="el_bundle">regelsuche-math-algorithms</a> &gt; <a href="index.source.html" class="el_package">de.regelsuche.math.algorithms.scientific</a> &gt; <span class="el_source">NativeProgramTrees.java</span></div><h1>NativeProgramTrees.java</h1><pre class="source lang-java linenums">package de.regelsuche.math.algorithms.scientific;
+
+import de.regelsuche.ast.Expr;
+import de.regelsuche.ast.FunctionExpr;
+import de.regelsuche.ast.VariableExpr;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Locale;
+import java.util.Objects;
+
+/** Strict data conversion for the native runtime language, never display parsing. */
+final class NativeProgramTrees {
+    private static final String PREFIX = &quot;native_&quot;;
+
+    private NativeProgramTrees() {}
+
+    static Expr tree(NativeScalarNode node) {
+<span class="fc bfc" id="L18" title="All 6 branches covered.">        return switch (node) {</span>
+<span class="fc" id="L19">            case NativeScalarNode.Input input -&gt; new VariableExpr(&quot;x&quot; + input.column());</span>
+<span class="fc" id="L20">            case NativeScalarNode.Literal literal -&gt; ScientificFormula.literalTree(literal.value());</span>
+<span class="fc bfc" id="L21" title="All 2 branches covered.">            case NativeScalarNode.Scalar scalar -&gt; new FunctionExpr(PREFIX + scalar.operation().symbol(), scalar.right() == null</span>
+<span class="fc" id="L22">                    ? List.of(tree(scalar.left())) : List.of(tree(scalar.left()), tree(scalar.right())));</span>
+<span class="fc" id="L23">            case NativeScalarNode.Finite finite -&gt; new FunctionExpr(PREFIX + &quot;finite&quot;, tree(finite.operand()));</span>
+<span class="fc" id="L24">            case NativeScalarNode.Denominator denominator -&gt; new FunctionExpr(PREFIX</span>
+<span class="fc bfc" id="L25" title="All 2 branches covered.">                    + (denominator.requireFinite() ? &quot;finite_denominator&quot; : &quot;denominator&quot;),</span>
+<span class="fc" id="L26">                    List.of(tree(denominator.sum()), tree(denominator.magnitude())));</span>
+<span class="fc" id="L27">            case NativeScalarNode.LogProduct product -&gt; productTree(product);</span>
+        };
+    }
+
+    private static Expr productTree(NativeScalarNode.LogProduct product) {
+<span class="fc" id="L32">        var arguments = new ArrayList&lt;Expr&gt;();</span>
+<span class="fc" id="L33">        arguments.add(ScientificFormula.literalTree(product.coefficient()));</span>
+<span class="fc bfc" id="L34" title="All 2 branches covered.">        for (var factor : product.factors()) {</span>
+<span class="fc bfc" id="L35" title="All 4 branches covered.">            String parity = factor.parity() &lt; 0 ? &quot;nonnegative&quot; : factor.parity() == 0 ? &quot;even&quot; : &quot;odd&quot;;</span>
+<span class="fc" id="L36">            arguments.add(new FunctionExpr(PREFIX + &quot;factor_&quot; + parity,</span>
+<span class="fc" id="L37">                    List.of(tree(factor.base()), ScientificFormula.literalTree(factor.exponent()))));</span>
+<span class="fc" id="L38">        }</span>
+<span class="fc" id="L39">        return new FunctionExpr(PREFIX + &quot;signed_log_product&quot;, arguments);</span>
+    }
+
+    static NativeScalarNode restore(Expr tree, int columns) {
+<span class="fc" id="L43">        return restore(Objects.requireNonNull(tree, &quot;tree&quot;), columns, 0, new int[] {ScientificNativeProgram.MAX_NODES});</span>
+    }
+
+    private static NativeScalarNode restore(Expr tree, int columns, int depth, int[] remaining) {
+<span class="fc" id="L47">        visit(depth, remaining);</span>
+<span class="fc bfc" id="L48" title="All 2 branches covered.">        if (tree instanceof VariableExpr variable) return input(variable, columns);</span>
+<span class="pc bpc" id="L49" title="1 of 2 branches missed.">        if (!(tree instanceof FunctionExpr function)) throw invalid();</span>
+<span class="fc bfc" id="L50" title="All 2 branches covered.">        if (ScientificFormula.isLiteral(function)) return new NativeScalarNode.Literal(literal(function));</span>
+<span class="fc" id="L51">        String name = function.name();</span>
+<span class="fc bfc" id="L52" title="All 2 branches covered.">        if (name.equals(PREFIX + &quot;signed_log_product&quot;)) return product(function, columns, depth, remaining);</span>
+<span class="fc bfc" id="L53" title="All 2 branches covered.">        if (name.equals(PREFIX + &quot;finite&quot;)) {</span>
+<span class="fc" id="L54">            arity(function, 1);</span>
+<span class="fc" id="L55">            return new NativeScalarNode.Finite(restore(function.argument(), columns, depth + 1, remaining));</span>
+        }
+<span class="fc bfc" id="L57" title="All 4 branches covered.">        if (name.equals(PREFIX + &quot;denominator&quot;) || name.equals(PREFIX + &quot;finite_denominator&quot;)) {</span>
+<span class="fc" id="L58">            arity(function, 2);</span>
+<span class="fc" id="L59">            return new NativeScalarNode.Denominator(restore(function.argument(), columns, depth + 1, remaining),</span>
+<span class="fc" id="L60">                    restore(function.arguments().get(1), columns, depth + 1, remaining), name.equals(PREFIX + &quot;finite_denominator&quot;));</span>
+        }
+<span class="fc bfc" id="L62" title="All 2 branches covered.">        if (!name.startsWith(PREFIX)) throw invalid();</span>
+        NativeScalarNode.Operation operation;
+<span class="fc" id="L64">        try { operation = NativeScalarNode.Operation.valueOf(name.substring(PREFIX.length()).toUpperCase(Locale.ROOT)); }</span>
+<span class="fc" id="L65">        catch (IllegalArgumentException ex) { throw invalid(); }</span>
+<span class="fc bfc" id="L66" title="All 2 branches covered.">        if (!name.equals(PREFIX + operation.symbol())) throw invalid();</span>
+<span class="fc" id="L67">        arity(function, operation.arity);</span>
+<span class="fc" id="L68">        var left = restore(function.argument(), columns, depth + 1, remaining);</span>
+<span class="fc bfc" id="L69" title="All 2 branches covered.">        var right = operation.arity == 1 ? null : restore(function.arguments().get(1), columns, depth + 1, remaining);</span>
+<span class="fc" id="L70">        return new NativeScalarNode.Scalar(operation, left, right);</span>
+    }
+
+    private static NativeScalarNode product(FunctionExpr function, int columns, int depth, int[] remaining) {
+<span class="pc bpc" id="L74" title="1 of 2 branches missed.">        if (function.arguments().isEmpty()) throw invalid();</span>
+<span class="fc" id="L75">        visit(depth + 1, remaining);</span>
+<span class="fc" id="L76">        double coefficient = literal(function.argument());</span>
+<span class="fc" id="L77">        var factors = new ArrayList&lt;NativeScalarNode.Factor&gt;();</span>
+<span class="fc bfc" id="L78" title="All 2 branches covered.">        for (int i = 1; i &lt; function.arguments().size(); i++) {</span>
+<span class="fc" id="L79">            visit(depth + 1, remaining);</span>
+<span class="pc bpc" id="L80" title="1 of 2 branches missed.">            if (!(function.arguments().get(i) instanceof FunctionExpr factor)) throw invalid();</span>
+<span class="fc" id="L81">            arity(factor, 2);</span>
+<span class="pc bpc" id="L82" title="1 of 4 branches missed.">            int parity = switch (factor.name()) {</span>
+<span class="fc" id="L83">                case &quot;native_factor_nonnegative&quot; -&gt; -1;</span>
+<span class="fc" id="L84">                case &quot;native_factor_even&quot; -&gt; 0;</span>
+<span class="fc" id="L85">                case &quot;native_factor_odd&quot; -&gt; 1;</span>
+<span class="nc" id="L86">                default -&gt; throw invalid();</span>
+            };
+<span class="fc" id="L88">            var base = restore(factor.argument(), columns, depth + 2, remaining);</span>
+<span class="fc" id="L89">            visit(depth + 2, remaining);</span>
+<span class="fc" id="L90">            double exponent = literal(factor.arguments().get(1));</span>
+<span class="fc" id="L91">            factors.add(new NativeScalarNode.Factor(base, exponent, parity));</span>
+        }
+<span class="fc" id="L93">        return new NativeScalarNode.LogProduct(coefficient, factors);</span>
+    }
+
+    static NativeScalarNode formula(Expr tree) {
+<span class="fc" id="L97">        return formula(tree, 0, new int[] {ScientificNativeProgram.MAX_NODES});</span>
+    }
+
+    private static NativeScalarNode formula(Expr tree, int depth, int[] remaining) {
+<span class="fc" id="L101">        visit(depth, remaining);</span>
+<span class="fc bfc" id="L102" title="All 2 branches covered.">        if (tree instanceof VariableExpr variable) return input(variable, ScientificNativeProgram.MAX_COLUMNS);</span>
+<span class="pc bpc" id="L103" title="1 of 2 branches missed.">        if (!(tree instanceof FunctionExpr function)) throw invalid();</span>
+<span class="fc bfc" id="L104" title="All 2 branches covered.">        if (ScientificFormula.isLiteral(function)) return new NativeScalarNode.Literal(literal(function));</span>
+<span class="fc" id="L105">        var operation = NativeScalarNode.Operation.valueOf(ScientificFormula.operation(function).name());</span>
+<span class="fc" id="L106">        arity(function, operation.arity);</span>
+<span class="fc" id="L107">        return new NativeScalarNode.Scalar(operation, formula(function.argument(), depth + 1, remaining),</span>
+<span class="fc bfc" id="L108" title="All 2 branches covered.">                operation.arity == 1 ? null : formula(function.arguments().get(1), depth + 1, remaining));</span>
+    }
+
+    private static NativeScalarNode input(VariableExpr variable, int columns) {
+<span class="fc" id="L112">        String name = variable.name();</span>
+<span class="pc bpc" id="L113" title="3 of 6 branches missed.">        if (name.length() &lt; 2 || name.length() &gt; 3 || name.charAt(0) != 'x') throw invalid();</span>
+        int index;
+<span class="fc" id="L115">        try { index = Integer.parseInt(name.substring(1)); }</span>
+<span class="pc" id="L116">        catch (NumberFormatException ex) { throw invalid(); }</span>
+<span class="pc bpc" id="L117" title="2 of 6 branches missed.">        if (index &lt; 0 || index &gt;= columns || !name.equals(&quot;x&quot; + index)) throw invalid();</span>
+<span class="fc" id="L118">        return new NativeScalarNode.Input(index);</span>
+    }
+
+    private static double literal(Expr tree) {
+<span class="pc bpc" id="L122" title="2 of 4 branches missed.">        if (!(tree instanceof FunctionExpr function) || !ScientificFormula.isLiteral(function)) throw invalid();</span>
+        try {
+<span class="fc" id="L124">            double value = ScientificFormula.literalValue(function);</span>
+<span class="fc bfc" id="L125" title="All 2 branches covered.">            if (!ScientificFormula.literalTree(value).equals(function)) throw invalid();</span>
+<span class="fc" id="L126">            return value;</span>
+<span class="fc" id="L127">        } catch (IllegalArgumentException ex) { throw invalid(); }</span>
+    }
+
+    private static void visit(int depth, int[] remaining) {
+<span class="fc bfc" id="L131" title="All 4 branches covered.">        if (depth &gt; ScientificNativeProgram.MAX_DEPTH || --remaining[0] &lt; 0) throw invalid();</span>
+<span class="fc" id="L132">    }</span>
+
+    private static void arity(FunctionExpr function, int arity) {
+<span class="fc bfc" id="L135" title="All 2 branches covered.">        if (function.arguments().size() != arity) throw invalid();</span>
+<span class="fc" id="L136">    }</span>
+
+<span class="fc" id="L138">    private static IllegalArgumentException invalid() { return new IllegalArgumentException(&quot;invalid bounded native program&quot;); }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

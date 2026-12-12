@@ -1,0 +1,271 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../../jacoco-resources/report.gif" type="image/gif"/><title>KnotInteractionCandidates.java</title><link rel="stylesheet" href="../../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../../index.html" class="el_report">Regelsuche Coverage</a> &gt; <a href="../index.html" class="el_bundle">regelsuche-math-algorithms</a> &gt; <a href="index.source.html" class="el_package">de.regelsuche.math.algorithms.scientific</a> &gt; <span class="el_source">KnotInteractionCandidates.java</span></div><h1>KnotInteractionCandidates.java</h1><pre class="source lang-java linenums">package de.regelsuche.math.algorithms.scientific;
+
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Comparator;
+import java.util.List;
+import java.util.Objects;
+
+/**
+ * Fitting-only proposals for sparse products of one-dimensional knot features.
+ * Each interaction joins two distinct input axes. This is a bounded separable
+ * dictionary, not a full tensor-network fit or a general piecewise evaluator.
+ * The ordinary portable fitter and independent validation still own acceptance.
+ */
+public final class KnotInteractionCandidates implements EquationCandidateProvider {
+    /** Work reserves dimension-dependent screening/QR effort, not hardware FLOPs. */
+    public record Limits(int knotsPerColumn, int maxTerms, int maxShortlist, int maxProposals,
+                         long maxPreprocessingWork) {
+<span class="fc" id="L19">        public Limits {</span>
+<span class="pc bpc" id="L20" title="7 of 20 branches missed.">            if (knotsPerColumn &lt; 1 || knotsPerColumn &gt; 24 || maxTerms &lt; 1 || maxTerms &gt; 4</span>
+                    || maxShortlist &lt; 1 || maxShortlist &gt; 32 || maxProposals &lt; 1 || maxProposals &gt; 16
+                    || maxPreprocessingWork &lt; 0 || maxPreprocessingWork &gt; 1_000_000_000L) {
+<span class="fc" id="L23">                throw new IllegalArgumentException(&quot;invalid knot-interaction limits&quot;);</span>
+            }
+<span class="fc" id="L25">        }</span>
+<span class="fc" id="L26">        public static Limits standard() { return new Limits(6, 4, 8, 8, 2_000_000); }</span>
+    }
+
+<span class="fc" id="L29">    public enum Termination { COMPLETED, DISABLED, INSUFFICIENT_DATA, WORK_LIMIT, CANCELLED }</span>
+
+    /** Immutable diagnostics for this invocation; providers carry no mutable run state. */
+    public record Result(List&lt;ScientificFormula&gt; proposals, long preprocessingWork, int screenedProducts,
+                         int qrFits, Termination termination) {
+<span class="fc" id="L34">        public Result { proposals = List.copyOf(proposals); Objects.requireNonNull(termination, &quot;termination&quot;); }</span>
+    }
+
+    private final Limits limits;
+
+<span class="fc" id="L39">    public KnotInteractionCandidates() { this(Limits.standard()); }</span>
+<span class="fc" id="L40">    public KnotInteractionCandidates(Limits limits) { this.limits = Objects.requireNonNull(limits, &quot;limits&quot;); }</span>
+<span class="nc" id="L41">    @Override public String id() { return &quot;knot_interactions&quot;; }</span>
+<span class="nc" id="L42">    @Override public List&lt;ScientificFormula&gt; propose(EquationCandidateContext context) { return analyze(context).proposals(); }</span>
+
+    public Result analyze(EquationCandidateContext context) {
+<span class="fc" id="L45">        Objects.requireNonNull(context, &quot;context&quot;);</span>
+<span class="pc bpc" id="L46" title="2 of 4 branches missed.">        if (context.budget().maxCandidates() == 0 || context.budget().maxEvaluations() == 0) {</span>
+<span class="nc" id="L47">            return new Result(List.of(), 0, 0, 0, Termination.DISABLED);</span>
+        }
+<span class="pc bpc" id="L49" title="1 of 4 branches missed.">        if (context.featureCount() &lt; 2 || context.observationCount() &lt; Math.max(20, 2 * context.featureCount() + 6)) {</span>
+<span class="fc" id="L50">            return new Result(List.of(), 0, 0, 0, Termination.INSUFFICIENT_DATA);</span>
+        }
+<span class="fc" id="L52">        return new Run(context, limits).search();</span>
+    }
+
+<span class="fc" id="L55">    private enum Shape { LINEAR, ABSOLUTE, POSITIVE, NEGATIVE }</span>
+<span class="fc" id="L56">    private record Atom(int axis, ScientificFormula formula, double[] values) {}</span>
+<span class="fc" id="L57">    private record Product(Atom first, Atom second) {</span>
+<span class="fc" id="L58">        ScientificFormula formula() { return first.formula().multiply(second.formula()); }</span>
+<span class="fc" id="L59">        double value(int row) { return first.values()[row] * second.values()[row]; }</span>
+    }
+<span class="fc" id="L61">    private record Screened(Product product, double score) {}</span>
+<span class="fc" id="L62">    private record Choice(Product product, double[] values, ResidualSpectrumSearch.Fit fit,</span>
+                          ScientificFormula formula) {}
+
+    private static final class Run {
+        private final EquationCandidateContext context;
+        private final Limits limits;
+        private final double[][] x;
+        private final double[] response;
+        private final double unit;
+<span class="fc" id="L71">        private final List&lt;Atom&gt; atoms = new ArrayList&lt;&gt;();</span>
+<span class="fc" id="L72">        private final List&lt;ScientificFormula&gt; terms = new ArrayList&lt;&gt;();</span>
+<span class="fc" id="L73">        private final List&lt;double[]&gt; columns = new ArrayList&lt;&gt;();</span>
+<span class="fc" id="L74">        private final List&lt;Product&gt; selected = new ArrayList&lt;&gt;();</span>
+<span class="fc" id="L75">        private final List&lt;ScientificFormula&gt; proposals = new ArrayList&lt;&gt;();</span>
+        private long work;
+        private int screened;
+        private int fits;
+<span class="fc" id="L79">        private Termination termination = Termination.COMPLETED;</span>
+
+<span class="fc" id="L81">        Run(EquationCandidateContext context, Limits limits) {</span>
+<span class="fc" id="L82">            this.context = context;</span>
+<span class="fc" id="L83">            this.limits = limits;</span>
+<span class="fc" id="L84">            x = context.measurements();</span>
+<span class="fc" id="L85">            response = context.targets();</span>
+<span class="fc" id="L86">            double maximum = Arrays.stream(response).map(Math::abs).max().orElse(1);</span>
+<span class="pc bpc" id="L87" title="1 of 2 branches missed.">            unit = maximum == 0 ? 1 : maximum;</span>
+<span class="fc bfc" id="L88" title="All 2 branches covered.">            for (int i = 0; i &lt; response.length; i++) response[i] /= unit;</span>
+<span class="fc" id="L89">        }</span>
+
+        Result search() {
+<span class="fc bfc" id="L92" title="All 2 branches covered.">            if (!reserve((long) x.length * context.featureCount() * (16 + 24L * limits.knotsPerColumn()))) return result();</span>
+<span class="fc" id="L93">            dictionary();</span>
+<span class="fc bfc" id="L94" title="All 2 branches covered.">            if (!hasEligibleProduct()) return result();</span>
+<span class="fc" id="L95">            var current = fit(columns);</span>
+<span class="pc bpc" id="L96" title="1 of 4 branches missed.">            if (current == null || !Double.isFinite(current.sse())) return result();</span>
+<span class="pc bpc" id="L97" title="1 of 4 branches missed.">            for (int step = 0; step &lt; limits.maxTerms() &amp;&amp; !stopped(); step++) {</span>
+<span class="fc" id="L98">                var shortlist = shortlist(current.residual());</span>
+<span class="pc bpc" id="L99" title="1 of 2 branches missed.">                if (stopped()) break; // an incomplete scan must not privilege early input axes</span>
+<span class="fc" id="L100">                var choice = choose(shortlist, current.sse());</span>
+<span class="fc bfc" id="L101" title="All 2 branches covered.">                if (choice == null) break;</span>
+<span class="fc" id="L102">                selected.add(choice.product());</span>
+<span class="fc" id="L103">                terms.add(choice.product().formula());</span>
+<span class="fc" id="L104">                columns.add(choice.values());</span>
+<span class="fc" id="L105">                current = choice.fit();</span>
+<span class="fc" id="L106">                proposals.add(choice.formula());</span>
+<span class="pc bpc" id="L107" title="1 of 2 branches missed.">                if (proposals.size() &gt;= Math.min(limits.maxProposals(), context.budget().maxCandidates())) break;</span>
+            }
+<span class="fc" id="L109">            return result();</span>
+        }
+
+        private void dictionary() {
+<span class="fc bfc" id="L113" title="All 2 branches covered.">            for (int axis = 0; axis &lt; context.featureCount(); axis++) {</span>
+<span class="fc" id="L114">                var sorted = new double[x.length];</span>
+<span class="fc bfc" id="L115" title="All 2 branches covered.">                for (int i = 0; i &lt; sorted.length; i++) sorted[i] = x[i][axis];</span>
+<span class="fc" id="L116">                Arrays.sort(sorted);</span>
+<span class="fc" id="L117">                double low = sorted[0], high = sorted[sorted.length - 1];</span>
+<span class="fc" id="L118">                double halfSpan = .5 * high - .5 * low;</span>
+<span class="pc bpc" id="L119" title="1 of 4 branches missed.">                if (!(halfSpan &gt; 0) || !Double.isFinite(halfSpan)) continue;</span>
+<span class="fc" id="L120">                int exponent = Math.getExponent(halfSpan);</span>
+<span class="fc" id="L121">                double divisor = Math.scalb(1.0, exponent);</span>
+<span class="fc" id="L122">                var linear = atom(axis, exponent, (.5 * low + .5 * high) / divisor, Shape.LINEAR);</span>
+<span class="fc" id="L123">                atoms.add(linear);</span>
+<span class="fc" id="L124">                terms.add(linear.formula());</span>
+<span class="fc" id="L125">                columns.add(linear.values());</span>
+<span class="fc" id="L126">                double previous = Double.NaN;</span>
+<span class="fc bfc" id="L127" title="All 2 branches covered.">                for (int k = 1; k &lt;= limits.knotsPerColumn(); k++) {</span>
+<span class="fc" id="L128">                    double knot = sorted[k * (sorted.length - 1) / (limits.knotsPerColumn() + 1)];</span>
+<span class="pc bpc" id="L129" title="3 of 6 branches missed.">                    if (knot == previous || knot &lt;= low || knot &gt;= high) continue;</span>
+<span class="fc bfc" id="L130" title="All 2 branches covered.">                    for (var shape : List.of(Shape.ABSOLUTE, Shape.POSITIVE, Shape.NEGATIVE)) {</span>
+<span class="fc" id="L131">                        atoms.add(atom(axis, exponent, knot / divisor, shape));</span>
+<span class="fc" id="L132">                    }</span>
+<span class="fc" id="L133">                    previous = knot;</span>
+                }
+            }
+<span class="fc" id="L136">        }</span>
+
+        private Atom atom(int axis, int exponent, double origin, Shape shape) {
+<span class="fc" id="L139">            var coordinate = ScientificFormula.input(axis);</span>
+<span class="pc bpc" id="L140" title="1 of 2 branches missed.">            if (exponent != 0) coordinate = coordinate.divide(ScientificFormula.literal(2).pow(ScientificFormula.literal(exponent)));</span>
+<span class="fc" id="L141">            var centered = coordinate.subtract(ScientificFormula.literal(origin));</span>
+<span class="fc bfc" id="L142" title="All 4 branches covered.">            var formula = switch (shape) {</span>
+<span class="fc" id="L143">                case LINEAR -&gt; centered;</span>
+<span class="fc" id="L144">                case ABSOLUTE -&gt; centered.abs();</span>
+<span class="fc" id="L145">                case POSITIVE -&gt; centered.add(centered.abs());</span>
+<span class="fc" id="L146">                case NEGATIVE -&gt; centered.abs().subtract(centered);</span>
+            };
+<span class="fc" id="L148">            var values = new double[x.length];</span>
+<span class="fc bfc" id="L149" title="All 2 branches covered.">            for (int i = 0; i &lt; values.length; i++) values[i] = formula.applyAsDouble(x[i]);</span>
+<span class="fc" id="L150">            return new Atom(axis, formula, values);</span>
+        }
+
+        private List&lt;Screened&gt; shortlist(double[] residual) {
+<span class="fc" id="L154">            var best = new ArrayList&lt;Screened&gt;();</span>
+<span class="pc bpc" id="L155" title="1 of 4 branches missed.">            for (int i = 0; i &lt; atoms.size() &amp;&amp; !stopped(); i++) {</span>
+<span class="pc bpc" id="L156" title="1 of 4 branches missed.">                for (int j = i + 1; j &lt; atoms.size() &amp;&amp; !stopped(); j++) {</span>
+<span class="fc" id="L157">                    var product = new Product(atoms.get(i), atoms.get(j));</span>
+<span class="fc bfc" id="L158" title="All 4 branches covered.">                    if (product.first().axis() == product.second().axis() || selected.contains(product)) continue;</span>
+<span class="pc bpc" id="L159" title="1 of 2 branches missed.">                    if (!reserve(6L * x.length)) break;</span>
+<span class="fc" id="L160">                    screened++;</span>
+<span class="fc" id="L161">                    double sum = 0, square = 0, dot = 0;</span>
+<span class="fc bfc" id="L162" title="All 2 branches covered.">                    for (int row = 0; row &lt; x.length; row++) {</span>
+<span class="fc" id="L163">                        double value = product.value(row);</span>
+<span class="fc" id="L164">                        sum += value; square += value * value; dot += value * residual[row];</span>
+                    }
+<span class="fc" id="L166">                    double variance = square - sum * (sum / x.length);</span>
+<span class="pc bpc" id="L167" title="1 of 2 branches missed.">                    double score = variance &gt; 0 ? dot * dot / variance : 0;</span>
+<span class="pc bpc" id="L168" title="2 of 4 branches missed.">                    if (!(score &gt; 0) || !Double.isFinite(score)) continue;</span>
+<span class="fc bfc" id="L169" title="All 4 branches covered.">                    if (best.size() == limits.maxShortlist() &amp;&amp; score &lt;= best.getLast().score()) continue;</span>
+<span class="pc bpc" id="L170" title="1 of 2 branches missed.">                    if (!eligible(product)) continue;</span>
+<span class="fc" id="L171">                    best.add(new Screened(product, score));</span>
+<span class="fc" id="L172">                    best.sort(Comparator.comparingDouble(Screened::score).reversed());</span>
+<span class="fc bfc" id="L173" title="All 2 branches covered.">                    if (best.size() &gt; limits.maxShortlist()) best.removeLast();</span>
+                }
+            }
+<span class="fc" id="L176">            return best;</span>
+        }
+
+        private boolean hasEligibleProduct() {
+<span class="fc bfc" id="L180" title="All 4 branches covered.">            for (int i = 0; i &lt; atoms.size(); i++) for (int j = i + 1; j &lt; atoms.size(); j++) {</span>
+<span class="fc bfc" id="L181" title="All 2 branches covered.">                if (stopped()) return false;</span>
+<span class="fc" id="L182">                var product = new Product(atoms.get(i), atoms.get(j));</span>
+<span class="fc bfc" id="L183" title="All 4 branches covered.">                if (product.first().axis() != product.second().axis() &amp;&amp; eligible(product)) return true;</span>
+            }
+<span class="fc" id="L185">            return false;</span>
+        }
+
+        private ScientificFormula structure(Product product) {
+<span class="fc" id="L189">            var result = ScientificFormula.literal(0);</span>
+<span class="fc bfc" id="L190" title="All 2 branches covered.">            for (var term : terms) result = result.add(term);</span>
+<span class="fc" id="L191">            return result.add(product.formula());</span>
+        }
+
+        private boolean eligible(ScientificFormula formula) {
+<span class="pc bpc" id="L195" title="1 of 2 branches missed.">            if (!reserve(structuralWork(formula.operationCount()))) return false;</span>
+<span class="fc" id="L196">            return ScientificFormulaFit.assessStructure(formula, context.featureCount(), x.length, context.budget()).eligible();</span>
+        }
+
+        /** Reserve before assembling a trial AST, including entirely ineligible pair scans. */
+        private boolean eligible(Product product) {
+<span class="fc" id="L201">            long operations = product.first().formula().operationCount() + product.second().formula().operationCount() + 2L;</span>
+<span class="fc bfc" id="L202" title="All 2 branches covered.">            for (var term : terms) operations += term.operationCount() + 1L;</span>
+<span class="fc bfc" id="L203" title="All 2 branches covered.">            if (!reserve(structuralWork(operations))) return false;</span>
+<span class="fc" id="L204">            return ScientificFormulaFit.assessStructure(structure(product), context.featureCount(), x.length, context.budget()).eligible();</span>
+        }
+
+        /** A binary/unary tree has at most twice its operation count plus one nodes. */
+        private long structuralWork(long operations) {
+<span class="fc" id="L209">            return 8L * (2 * operations + 1) * (terms.size() + 2);</span>
+        }
+
+        private Choice choose(List&lt;Screened&gt; shortlist, double previousError) {
+<span class="fc" id="L213">            Choice best = null;</span>
+<span class="fc" id="L214">            double error = previousError;</span>
+<span class="fc bfc" id="L215" title="All 2 branches covered.">            for (var candidate : shortlist) {</span>
+<span class="fc bfc" id="L216" title="All 2 branches covered.">                if (stopped()) break;</span>
+<span class="fc" id="L217">                var values = new double[x.length];</span>
+<span class="fc bfc" id="L218" title="All 2 branches covered.">                for (int row = 0; row &lt; x.length; row++) values[row] = candidate.product().value(row);</span>
+<span class="fc" id="L219">                var trial = new ArrayList&lt;&gt;(columns);</span>
+<span class="fc" id="L220">                trial.add(values);</span>
+<span class="fc" id="L221">                var fitted = fit(trial);</span>
+<span class="fc bfc" id="L222" title="All 4 branches covered.">                if (fitted == null || !(fitted.sse() &lt; error * (1 - 1e-10))) continue;</span>
+<span class="fc" id="L223">                var formula = materialize(candidate.product(), fitted);</span>
+<span class="pc bpc" id="L224" title="2 of 4 branches missed.">                if (formula != null &amp;&amp; eligible(formula)) {</span>
+<span class="fc" id="L225">                    best = new Choice(candidate.product(), values, fitted, formula);</span>
+<span class="fc" id="L226">                    error = fitted.sse();</span>
+                }
+<span class="fc" id="L228">            }</span>
+<span class="fc" id="L229">            return best;</span>
+        }
+
+        private ResidualSpectrumSearch.Fit fit(List&lt;double[]&gt; trial) {
+<span class="fc" id="L233">            int width = trial.size() + 1;</span>
+<span class="fc bfc" id="L234" title="All 2 branches covered.">            if (!reserve((long) x.length * (8L * width * width + 16L * width + 8))) return null;</span>
+<span class="fc" id="L235">            fits++;</span>
+<span class="fc" id="L236">            return ResidualSpectrumSearch.profile(trial.toArray(double[][]::new), response, new double[0]);</span>
+        }
+
+        private ScientificFormula materialize(Product product, ResidualSpectrumSearch.Fit fitted) {
+<span class="fc" id="L240">            double intercept = fitted.intercept() * unit;</span>
+<span class="pc bpc" id="L241" title="1 of 2 branches missed.">            if (!Double.isFinite(intercept)) return null;</span>
+<span class="fc" id="L242">            var allTerms = new ArrayList&lt;&gt;(terms);</span>
+<span class="fc" id="L243">            allTerms.add(product.formula());</span>
+<span class="fc" id="L244">            var formula = ScientificFormula.literal(intercept);</span>
+<span class="fc bfc" id="L245" title="All 2 branches covered.">            for (int i = 0; i &lt; allTerms.size(); i++) {</span>
+<span class="fc" id="L246">                double coefficient = fitted.slopes()[i] * unit;</span>
+<span class="pc bpc" id="L247" title="1 of 2 branches missed.">                if (!Double.isFinite(coefficient)) return null;</span>
+<span class="pc bpc" id="L248" title="1 of 2 branches missed.">                if (coefficient != 0) formula = formula.add(ScientificFormula.literal(coefficient).multiply(allTerms.get(i)));</span>
+            }
+<span class="pc bpc" id="L250" title="1 of 2 branches missed.">            if (!reserve((long) x.length * (formula.operationCount() + 1))) return null;</span>
+<span class="pc bpc" id="L251" title="1 of 4 branches missed.">            for (var row : x) if (!Double.isFinite(formula.applyAsDouble(row))) return null;</span>
+<span class="fc" id="L252">            return formula;</span>
+        }
+
+        private boolean reserve(long amount) {
+<span class="fc bfc" id="L256" title="All 2 branches covered.">            if (stopped()) return false;</span>
+<span class="fc bfc" id="L257" title="All 2 branches covered.">            if (amount &gt; limits.maxPreprocessingWork() - work) { termination = Termination.WORK_LIMIT; return false; }</span>
+<span class="fc" id="L258">            work += amount;</span>
+<span class="fc" id="L259">            return true;</span>
+        }
+        private boolean stopped() {
+<span class="fc bfc" id="L262" title="All 2 branches covered.">            if (Thread.currentThread().isInterrupted()) termination = Termination.CANCELLED;</span>
+<span class="fc bfc" id="L263" title="All 2 branches covered.">            return termination != Termination.COMPLETED;</span>
+        }
+        private Result result() {
+<span class="fc" id="L266">            stopped();</span>
+<span class="fc" id="L267">            return new Result(proposals, work, screened, fits, termination);</span>
+        }
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

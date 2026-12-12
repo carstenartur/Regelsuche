@@ -1,0 +1,478 @@
+{
+  "families": {
+    "absolute_product": {
+      "additive": {
+        "additive_qr": 212,
+        "additive_work": 7856640,
+        "available": 0,
+        "cases": 4,
+        "common_nodes": 1094688,
+        "interaction_qr": 0,
+        "interaction_work": 0,
+        "nonfinite": 0,
+        "screened_products": 0,
+        "selected": 0,
+        "wall_nanos": 406089264
+      },
+      "additive_and_interactions": {
+        "additive_qr": 124,
+        "additive_work": 3907584,
+        "available": 4,
+        "cases": 4,
+        "common_nodes": 913248,
+        "interaction_qr": 36,
+        "interaction_work": 3998312,
+        "nonfinite": 0,
+        "screened_products": 2780,
+        "selected": 4,
+        "wall_nanos": 400956718
+      }
+    },
+    "additive_knots": {
+      "additive": {
+        "additive_qr": 176,
+        "additive_work": 7778304,
+        "available": 2,
+        "cases": 4,
+        "common_nodes": 534528,
+        "interaction_qr": 0,
+        "interaction_work": 0,
+        "nonfinite": 0,
+        "screened_products": 0,
+        "selected": 2,
+        "wall_nanos": 503016349
+      },
+      "additive_and_interactions": {
+        "additive_qr": 92,
+        "additive_work": 3875328,
+        "available": 0,
+        "cases": 4,
+        "common_nodes": 121392,
+        "interaction_qr": 4,
+        "interaction_work": 3997912,
+        "nonfinite": 0,
+        "screened_products": 3883,
+        "selected": 0,
+        "wall_nanos": 476332412
+      }
+    },
+    "affine": {
+      "additive": {
+        "additive_qr": 212,
+        "additive_work": 7856640,
+        "available": 4,
+        "cases": 4,
+        "common_nodes": 971712,
+        "interaction_qr": 0,
+        "interaction_work": 0,
+        "nonfinite": 0,
+        "screened_products": 0,
+        "selected": 4,
+        "wall_nanos": 181460564
+      },
+      "additive_and_interactions": {
+        "additive_qr": 124,
+        "additive_work": 3907584,
+        "available": 4,
+        "cases": 4,
+        "common_nodes": 1166400,
+        "interaction_qr": 36,
+        "interaction_work": 3979304,
+        "nonfinite": 0,
+        "screened_products": 2816,
+        "selected": 4,
+        "wall_nanos": 185091588
+      }
+    },
+    "affine_knot": {
+      "additive": {
+        "additive_qr": 212,
+        "additive_work": 7856640,
+        "available": 0,
+        "cases": 4,
+        "common_nodes": 1505376,
+        "interaction_qr": 0,
+        "interaction_work": 0,
+        "nonfinite": 0,
+        "screened_products": 0,
+        "selected": 0,
+        "wall_nanos": 273059341
+      },
+      "additive_and_interactions": {
+        "additive_qr": 124,
+        "additive_work": 3907584,
+        "available": 0,
+        "cases": 4,
+        "common_nodes": 1825056,
+        "interaction_qr": 36,
+        "interaction_work": 3993136,
+        "nonfinite": 0,
+        "screened_products": 2880,
+        "selected": 0,
+        "wall_nanos": 291913097
+      }
+    },
+    "gaussian_pulse": {
+      "additive": {
+        "additive_qr": 212,
+        "additive_work": 7856640,
+        "available": 0,
+        "cases": 4,
+        "common_nodes": 1352448,
+        "interaction_qr": 0,
+        "interaction_work": 0,
+        "nonfinite": 0,
+        "screened_products": 0,
+        "selected": 0,
+        "wall_nanos": 335897064
+      },
+      "additive_and_interactions": {
+        "additive_qr": 124,
+        "additive_work": 3907584,
+        "available": 0,
+        "cases": 4,
+        "common_nodes": 2598912,
+        "interaction_qr": 36,
+        "interaction_work": 3997456,
+        "nonfinite": 0,
+        "screened_products": 2831,
+        "selected": 0,
+        "wall_nanos": 313811413
+      }
+    },
+    "noise": {
+      "additive": {
+        "additive_qr": 212,
+        "additive_work": 7856640,
+        "available": 0,
+        "cases": 4,
+        "common_nodes": 2137536,
+        "interaction_qr": 0,
+        "interaction_work": 0,
+        "nonfinite": 0,
+        "screened_products": 0,
+        "selected": 0,
+        "wall_nanos": 281620859
+      },
+      "additive_and_interactions": {
+        "additive_qr": 124,
+        "additive_work": 3907584,
+        "available": 0,
+        "cases": 4,
+        "common_nodes": 3270816,
+        "interaction_qr": 36,
+        "interaction_work": 3985712,
+        "nonfinite": 0,
+        "screened_products": 2860,
+        "selected": 0,
+        "wall_nanos": 253585317
+      }
+    },
+    "opposite_products": {
+      "additive": {
+        "additive_qr": 212,
+        "additive_work": 7856640,
+        "available": 0,
+        "cases": 4,
+        "common_nodes": 1480896,
+        "interaction_qr": 0,
+        "interaction_work": 0,
+        "nonfinite": 0,
+        "screened_products": 0,
+        "selected": 0,
+        "wall_nanos": 306791793
+      },
+      "additive_and_interactions": {
+        "additive_qr": 124,
+        "additive_work": 3907584,
+        "available": 0,
+        "cases": 4,
+        "common_nodes": 2109888,
+        "interaction_qr": 36,
+        "interaction_work": 3998648,
+        "nonfinite": 0,
+        "screened_products": 2800,
+        "selected": 0,
+        "wall_nanos": 300039882
+      }
+    },
+    "positive_product": {
+      "additive": {
+        "additive_qr": 212,
+        "additive_work": 7856640,
+        "available": 0,
+        "cases": 4,
+        "common_nodes": 1448064,
+        "interaction_qr": 0,
+        "interaction_work": 0,
+        "nonfinite": 0,
+        "screened_products": 0,
+        "selected": 0,
+        "wall_nanos": 1031049306
+      },
+      "additive_and_interactions": {
+        "additive_qr": 124,
+        "additive_work": 3907584,
+        "available": 4,
+        "cases": 4,
+        "common_nodes": 2077920,
+        "interaction_qr": 36,
+        "interaction_work": 3996856,
+        "nonfinite": 0,
+        "screened_products": 2671,
+        "selected": 4,
+        "wall_nanos": 608039304
+      }
+    },
+    "product_oscillation": {
+      "additive": {
+        "additive_qr": 212,
+        "additive_work": 7856640,
+        "available": 4,
+        "cases": 4,
+        "common_nodes": 1546272,
+        "interaction_qr": 0,
+        "interaction_work": 0,
+        "nonfinite": 0,
+        "screened_products": 0,
+        "selected": 4,
+        "wall_nanos": 427211782
+      },
+      "additive_and_interactions": {
+        "additive_qr": 124,
+        "additive_work": 3907584,
+        "available": 4,
+        "cases": 4,
+        "common_nodes": 1603728,
+        "interaction_qr": 36,
+        "interaction_work": 3997736,
+        "nonfinite": 0,
+        "screened_products": 2789,
+        "selected": 4,
+        "wall_nanos": 417419011
+      }
+    },
+    "quadratic": {
+      "additive": {
+        "additive_qr": 212,
+        "additive_work": 7856640,
+        "available": 4,
+        "cases": 4,
+        "common_nodes": 1276416,
+        "interaction_qr": 0,
+        "interaction_work": 0,
+        "nonfinite": 0,
+        "screened_products": 0,
+        "selected": 4,
+        "wall_nanos": 241209107
+      },
+      "additive_and_interactions": {
+        "additive_qr": 124,
+        "additive_work": 3907584,
+        "available": 4,
+        "cases": 4,
+        "common_nodes": 3506688,
+        "interaction_qr": 36,
+        "interaction_work": 3998368,
+        "nonfinite": 0,
+        "screened_products": 2640,
+        "selected": 4,
+        "wall_nanos": 315932930
+      }
+    },
+    "single_knot": {
+      "additive": {
+        "additive_qr": 172,
+        "additive_work": 5921280,
+        "available": 4,
+        "cases": 4,
+        "common_nodes": 1767168,
+        "interaction_qr": 0,
+        "interaction_work": 0,
+        "nonfinite": 0,
+        "screened_products": 0,
+        "selected": 4,
+        "wall_nanos": 125310626
+      },
+      "additive_and_interactions": {
+        "additive_qr": 136,
+        "additive_work": 3889152,
+        "available": 4,
+        "cases": 4,
+        "common_nodes": 793440,
+        "interaction_qr": 0,
+        "interaction_work": 0,
+        "nonfinite": 0,
+        "screened_products": 0,
+        "selected": 4,
+        "wall_nanos": 117283425
+      }
+    },
+    "three_axis_product": {
+      "additive": {
+        "additive_qr": 176,
+        "additive_work": 7778304,
+        "available": 0,
+        "cases": 4,
+        "common_nodes": 434016,
+        "interaction_qr": 0,
+        "interaction_work": 0,
+        "nonfinite": 0,
+        "screened_products": 0,
+        "selected": 0,
+        "wall_nanos": 476497497
+      },
+      "additive_and_interactions": {
+        "additive_qr": 92,
+        "additive_work": 3875328,
+        "available": 0,
+        "cases": 4,
+        "common_nodes": 125424,
+        "interaction_qr": 4,
+        "interaction_work": 3998720,
+        "nonfinite": 0,
+        "screened_products": 3940,
+        "selected": 0,
+        "wall_nanos": 482123498
+      }
+    }
+  },
+  "material_deteriorations": [
+    [
+      "additive_knots",
+      "71603",
+      "0.0"
+    ],
+    [
+      "additive_knots",
+      "71603",
+      "0.01"
+    ]
+  ],
+  "material_improvements": [
+    [
+      "positive_product",
+      "71603",
+      "0.0"
+    ],
+    [
+      "positive_product",
+      "71603",
+      "0.01"
+    ],
+    [
+      "positive_product",
+      "71669",
+      "0.0"
+    ],
+    [
+      "positive_product",
+      "71669",
+      "0.01"
+    ],
+    [
+      "absolute_product",
+      "71603",
+      "0.0"
+    ],
+    [
+      "absolute_product",
+      "71603",
+      "0.01"
+    ],
+    [
+      "absolute_product",
+      "71669",
+      "0.0"
+    ],
+    [
+      "absolute_product",
+      "71669",
+      "0.01"
+    ]
+  ],
+  "non_time_fields_reproduced": 1920,
+  "replay_differences": [],
+  "threshold_losses": [
+    [
+      "additive_knots",
+      "71603",
+      "0.0"
+    ],
+    [
+      "additive_knots",
+      "71603",
+      "0.01"
+    ]
+  ],
+  "threshold_wins": [
+    [
+      "positive_product",
+      "71603",
+      "0.0"
+    ],
+    [
+      "positive_product",
+      "71603",
+      "0.01"
+    ],
+    [
+      "positive_product",
+      "71669",
+      "0.0"
+    ],
+    [
+      "positive_product",
+      "71669",
+      "0.01"
+    ],
+    [
+      "absolute_product",
+      "71603",
+      "0.0"
+    ],
+    [
+      "absolute_product",
+      "71603",
+      "0.01"
+    ],
+    [
+      "absolute_product",
+      "71669",
+      "0.0"
+    ],
+    [
+      "absolute_product",
+      "71669",
+      "0.01"
+    ]
+  ],
+  "totals": {
+    "additive": {
+      "additive_qr": 2432,
+      "additive_work": 92187648,
+      "available": 18,
+      "cases": 48,
+      "common_nodes": 15549120,
+      "interaction_qr": 0,
+      "interaction_work": 0,
+      "nonfinite": 0,
+      "screened_products": 0,
+      "selected": 18,
+      "wall_nanos": 4589213552
+    },
+    "additive_and_interactions": {
+      "additive_qr": 1436,
+      "additive_work": 46808064,
+      "available": 24,
+      "cases": 48,
+      "common_nodes": 20112912,
+      "interaction_qr": 332,
+      "interaction_work": 43942160,
+      "nonfinite": 0,
+      "screened_products": 32890,
+      "selected": 24,
+      "wall_nanos": 4162528595
+    }
+  }
+}

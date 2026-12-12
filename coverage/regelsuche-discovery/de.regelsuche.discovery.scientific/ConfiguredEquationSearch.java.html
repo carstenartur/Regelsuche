@@ -3,7 +3,6 @@
 import de.regelsuche.math.algorithms.scientific.EquationCandidateBudget;
 import de.regelsuche.math.algorithms.scientific.EquationCandidateWorkBudget;
 import de.regelsuche.math.algorithms.scientific.EquationSearchEvidence;
-import de.regelsuche.math.algorithms.scientific.EquationSearchOptions;
 import de.regelsuche.math.algorithms.scientific.EquationSearchRun;
 import de.regelsuche.math.algorithms.scientific.ScientificEquationSearch;
 import java.util.ArrayList;
@@ -16,31 +15,32 @@ public final class ConfiguredEquationSearch {
 
     /** Invocation-local cooperative ledger; retains immutable evidence, never measurement arrays. */
     public static final class Session {
-        private final EquationProviderConfiguration configuration;
-<span class="fc" id="L20">        private final List&lt;EquationSearchEvidence&gt; history = new ArrayList&lt;&gt;();</span>
+        private final EquationSearchConfiguration configuration;
+<span class="fc" id="L19">        private final List&lt;EquationSearchEvidence&gt; history = new ArrayList&lt;&gt;();</span>
         private EquationCandidateWorkBudget remaining;
 
-<span class="fc" id="L23">        public Session(EquationProviderConfiguration configuration) {</span>
-<span class="fc" id="L24">            this.configuration = Objects.requireNonNull(configuration, &quot;configuration&quot;);</span>
-<span class="fc" id="L25">            remaining = configuration.budget();</span>
-<span class="fc" id="L26">        }</span>
+<span class="fc" id="L22">        public Session(EquationSearchConfiguration configuration) {</span>
+<span class="fc" id="L23">            this.configuration = Objects.requireNonNull(configuration, &quot;configuration&quot;);</span>
+<span class="fc" id="L24">            remaining = configuration.providers().budget();</span>
+<span class="fc" id="L25">        }</span>
 
-<span class="fc" id="L28">        public List&lt;EquationSearchEvidence&gt; history() { return List.copyOf(history); }</span>
-<span class="nc" id="L29">        public EquationCandidateWorkBudget remaining() { return remaining; }</span>
+<span class="fc" id="L27">        public List&lt;EquationSearchEvidence&gt; history() { return List.copyOf(history); }</span>
+<span class="nc" id="L28">        public EquationCandidateWorkBudget remaining() { return remaining; }</span>
 
-        public EquationSearchRun discover(double[][] inputs, double[] targets, EquationSearchOptions options) {
-<span class="fc" id="L32">            return discover(inputs, targets, null, options);</span>
+        public EquationSearchRun discover(double[][] inputs, double[] targets) {
+<span class="fc" id="L31">            return discover(inputs, targets, null);</span>
         }
 
-        public EquationSearchRun discover(double[][] inputs, double[] targets, long[] seriesIds,
-                                          EquationSearchOptions options) {
-<span class="fc bfc" id="L37" title="All 2 branches covered.">            var assignment = configuration.enabled() ? remaining</span>
+        public EquationSearchRun discover(double[][] inputs, double[] targets, long[] seriesIds) {
+<span class="fc" id="L35">            var providers = configuration.providers();</span>
+<span class="fc" id="L36">            var options = configuration.options();</span>
+<span class="fc bfc" id="L37" title="All 2 branches covered.">            var assignment = providers.enabled() ? remaining</span>
 <span class="fc" id="L38">                    : EquationCandidateWorkBudget.from(options.recursiveSearch().orElse(remaining.fitting()));</span>
 <span class="pc bpc" id="L39" title="1 of 2 branches missed.">            var search = seriesIds == null</span>
-<span class="fc" id="L40">                    ? ScientificEquationSearch.discoverWithEvidence(inputs, targets, options, configuration.providers(), assignment)</span>
-<span class="pc" id="L41">                    : ScientificEquationSearch.discoverWithEvidence(inputs, targets, seriesIds, options, configuration.providers(), assignment);</span>
-<span class="fc bfc" id="L42" title="All 2 branches covered.">            if (configuration.enabled()) search.evidence().optionalWork().ifPresent(this::charge);</span>
-<span class="fc bfc" id="L43" title="All 2 branches covered.">            var evidence = configuration.enabled() ? search.evidence().withConfiguration(configuration.canonical()) : search.evidence();</span>
+<span class="fc" id="L40">                    ? ScientificEquationSearch.discoverWithEvidence(inputs, targets, options, providers.providers(), assignment)</span>
+<span class="pc" id="L41">                    : ScientificEquationSearch.discoverWithEvidence(inputs, targets, seriesIds, options, providers.providers(), assignment);</span>
+<span class="fc bfc" id="L42" title="All 2 branches covered.">            if (providers.enabled()) search.evidence().optionalWork().ifPresent(this::charge);</span>
+<span class="fc bfc" id="L43" title="All 2 branches covered.">            var evidence = providers.enabled() ? search.evidence().withConfiguration(providers.canonical()) : search.evidence();</span>
 <span class="fc" id="L44">            history.add(evidence);</span>
 <span class="fc" id="L45">            return new EquationSearchRun(search.result(), evidence);</span>
         }

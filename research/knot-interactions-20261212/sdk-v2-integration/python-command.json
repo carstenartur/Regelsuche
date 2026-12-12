@@ -1,0 +1,15 @@
+{
+  "command": [
+    "/workspace/scratch/acd1e38c6dea/providers-venv/bin/python",
+    "-m",
+    "pytest",
+    "-q",
+    "research/srbench/test_regressor.py",
+    "-k",
+    "test_typed_providers_reach_real_sdk_and_keep_configuration_after_clone or test_knot_interactions_reach_real_sdk_and_export_the_selected_predictor or test_real_configured_cv_exports_complete_final_pool_with_reference_provenance or test_canonical_provider_replay_and_refit_clear_old_configuration_evidence or test_real_srbf_worker_exports_reference_pool_and_confirmed_provider_identity"
+  ],
+  "cwd": "/workspace/scratch/acd1e38c6dea/Regelsuche-interactions-integrated",
+  "java_bin": "/workspace/scratch/743c18c2db2f/math-reach.4xbJwv/jdk25/bin",
+  "REGELSUCHE_CLASSPATH": "/workspace/scratch/acd1e38c6dea/Regelsuche-interactions-integrated/app/target/classes:/workspace/scratch/acd1e38c6dea/Regelsuche-interactions-integrated/regelsuche-cli/target/classes:/workspace/scratch/acd1e38c6dea/Regelsuche-interactions-integrated/regelsuche-core/target/classes:/workspace/scratch/acd1e38c6dea/Regelsuche-interactions-integrated/regelsuche-discovery/target/classes:/workspace/scratch/acd1e38c6dea/Regelsuche-interactions-integrated/regelsuche-discovery-sdk/target/classes:/workspace/scratch/acd1e38c6dea/Regelsuche-interactions-integrated/regelsuche-egraph/target/classes:/workspace/scratch/acd1e38c6dea/Regelsuche-interactions-integrated/regelsuche-experiments/target/classes:/workspace/scratch/acd1e38c6dea/Regelsuche-interactions-integrated/regelsuche-extension-api/target/classes:/workspace/scratch/acd1e38c6dea/Regelsuche-interactions-integrated/regelsuche-extension-runtime/target/classes:/workspace/scratch/acd1e38c6dea/Regelsuche-interactions-integrated/regelsuche-learning/target/classes:/workspace/scratch/acd1e38c6dea/Regelsuche-interactions-integrated/regelsuche-math-algorithms/target/classes:/workspace/scratch/acd1e38c6dea/Regelsuche-interactions-integrated/regelsuche-measurement-core/target/classes:/workspace/scratch/acd1e38c6dea/Regelsuche-interactions-integrated/regelsuche-optimization-sdk/target/classes:/workspace/scratch/acd1e38c6dea/Regelsuche-interactions-integrated/regelsuche-persistence/target/classes:/workspace/scratch/acd1e38c6dea/Regelsuche-interactions-integrated/regelsuche-persistence-hibernate/target/classes:/workspace/scratch/acd1e38c6dea/Regelsuche-interactions-integrated/regelsuche-plugin-api/target/classes:/workspace/scratch/acd1e38c6dea/Regelsuche-interactions-integrated/regelsuche-search/target/classes:/workspace/scratch/acd1e38c6dea/Regelsuche-interactions-integrated/regelsuche-solver-ir/target/classes:/workspace/scratch/acd1e38c6dea/Regelsuche-interactions-integrated/regelsuche-solver-portfolio/target/classes:/workspace/scratch/acd1e38c6dea/Regelsuche-interactions-integrated/regelsuche-validation/target/classes",
+  "PYTHONPATH": "/workspace/scratch/acd1e38c6dea/Regelsuche-interactions-integrated/research/srbench/experiment:/workspace/scratch/acd1e38c6dea/Regelsuche-interactions-integrated/target/knot-sdk-v2-python"
+}

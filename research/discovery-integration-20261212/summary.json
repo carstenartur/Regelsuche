@@ -1,0 +1,257 @@
+{
+  "source_commit": "0c71c236c48afa7e2fdbc48823cba52b1035a277",
+  "java": {
+    "tests": 120,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "java_suites": [
+    {
+      "suite": "de.regelsuche.cli.ActiveExperimentCommandTest",
+      "report": "app/target/surefire-reports/TEST-de.regelsuche.cli.ActiveExperimentCommandTest.xml",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "suite": "de.regelsuche.cli.ScientificMonitorCommandTest",
+      "report": "app/target/surefire-reports/TEST-de.regelsuche.cli.ScientificMonitorCommandTest.xml",
+      "tests": 6,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "suite": "de.regelsuche.docs.StrategyCodeReferencesTest",
+      "report": "regelsuche-core/target/surefire-reports/TEST-de.regelsuche.docs.StrategyCodeReferencesTest.xml",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "suite": "de.regelsuche.discovery.cli.ActiveExperimentCommandTest",
+      "report": "regelsuche-discovery/target/surefire-reports/TEST-de.regelsuche.discovery.cli.ActiveExperimentCommandTest.xml",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "suite": "de.regelsuche.discovery.scientific.ActiveExperimentServiceTest",
+      "report": "regelsuche-discovery/target/surefire-reports/TEST-de.regelsuche.discovery.scientific.ActiveExperimentServiceTest.xml",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "suite": "de.regelsuche.discovery.scientific.ActiveProviderPortfolioTest",
+      "report": "regelsuche-discovery/target/surefire-reports/TEST-de.regelsuche.discovery.scientific.ActiveProviderPortfolioTest.xml",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "suite": "de.regelsuche.discovery.scientific.ConfiguredEquationSearchTest",
+      "report": "regelsuche-discovery/target/surefire-reports/TEST-de.regelsuche.discovery.scientific.ConfiguredEquationSearchTest.xml",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "suite": "de.regelsuche.discovery.scientific.ConfiguredEquationValidationTest",
+      "report": "regelsuche-discovery/target/surefire-reports/TEST-de.regelsuche.discovery.scientific.ConfiguredEquationValidationTest.xml",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "suite": "de.regelsuche.discovery.scientific.EquationProviderPortfolioTest",
+      "report": "regelsuche-discovery/target/surefire-reports/TEST-de.regelsuche.discovery.scientific.EquationProviderPortfolioTest.xml",
+      "tests": 6,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "suite": "de.regelsuche.discovery.scientific.KnotInteractionProviderTest",
+      "report": "regelsuche-discovery/target/surefire-reports/TEST-de.regelsuche.discovery.scientific.KnotInteractionProviderTest.xml",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "suite": "de.regelsuche.discovery.scientific.ScientificNativeProgramCodecTest",
+      "report": "regelsuche-discovery/target/surefire-reports/TEST-de.regelsuche.discovery.scientific.ScientificNativeProgramCodecTest.xml",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "suite": "de.regelsuche.sdk.discovery.ActiveEquationExperimentsTest",
+      "report": "regelsuche-discovery-sdk/target/surefire-reports/TEST-de.regelsuche.sdk.discovery.ActiveEquationExperimentsTest.xml",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "suite": "de.regelsuche.sdk.discovery.ActiveExperimentParityTest",
+      "report": "regelsuche-discovery-sdk/target/surefire-reports/TEST-de.regelsuche.sdk.discovery.ActiveExperimentParityTest.xml",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "suite": "de.regelsuche.sdk.discovery.ConfiguredProviderIntegrationTest",
+      "report": "regelsuche-discovery-sdk/target/surefire-reports/TEST-de.regelsuche.sdk.discovery.ConfiguredProviderIntegrationTest.xml",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "suite": "de.regelsuche.sdk.discovery.DynamicsDiscoveryTest",
+      "report": "regelsuche-discovery-sdk/target/surefire-reports/TEST-de.regelsuche.sdk.discovery.DynamicsDiscoveryTest.xml",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "suite": "de.regelsuche.sdk.discovery.FeedbackRefinementDiscoveryTest",
+      "report": "regelsuche-discovery-sdk/target/surefire-reports/TEST-de.regelsuche.sdk.discovery.FeedbackRefinementDiscoveryTest.xml",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "suite": "de.regelsuche.sdk.discovery.KnotInteractionDiscoveryTest",
+      "report": "regelsuche-discovery-sdk/target/surefire-reports/TEST-de.regelsuche.sdk.discovery.KnotInteractionDiscoveryTest.xml",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "suite": "de.regelsuche.sdk.discovery.NativePredictorDiscoveryTest",
+      "report": "regelsuche-discovery-sdk/target/surefire-reports/TEST-de.regelsuche.sdk.discovery.NativePredictorDiscoveryTest.xml",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "suite": "de.regelsuche.sdk.discovery.PreparedEquationTest",
+      "report": "regelsuche-discovery-sdk/target/surefire-reports/TEST-de.regelsuche.sdk.discovery.PreparedEquationTest.xml",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "suite": "de.regelsuche.sdk.discovery.StableInputDynamicsDiscoveryTest",
+      "report": "regelsuche-discovery-sdk/target/surefire-reports/TEST-de.regelsuche.sdk.discovery.StableInputDynamicsDiscoveryTest.xml",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "suite": "de.regelsuche.sdk.discovery.cli.EquationFitCliTest",
+      "report": "regelsuche-discovery-sdk/target/surefire-reports/TEST-de.regelsuche.sdk.discovery.cli.EquationFitCliTest.xml",
+      "tests": 10,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "suite": "de.regelsuche.sdk.discovery.cli.EquationFitProviderCliTest",
+      "report": "regelsuche-discovery-sdk/target/surefire-reports/TEST-de.regelsuche.sdk.discovery.cli.EquationFitProviderCliTest.xml",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "suite": "de.regelsuche.math.algorithms.numeric.RootMeanSquareErrorTest",
+      "report": "regelsuche-math-algorithms/target/surefire-reports/TEST-de.regelsuche.math.algorithms.numeric.RootMeanSquareErrorTest.xml",
+      "tests": 8,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "suite": "de.regelsuche.math.algorithms.scientific.FeedbackValidationScaleTest",
+      "report": "regelsuche-math-algorithms/target/surefire-reports/TEST-de.regelsuche.math.algorithms.scientific.FeedbackValidationScaleTest.xml",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "suite": "de.regelsuche.math.algorithms.scientific.KnotInteractionCandidatesTest",
+      "report": "regelsuche-math-algorithms/target/surefire-reports/TEST-de.regelsuche.math.algorithms.scientific.KnotInteractionCandidatesTest.xml",
+      "tests": 6,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "suite": "de.regelsuche.math.algorithms.scientific.PolynomialFeedbackRefinementTest",
+      "report": "regelsuche-math-algorithms/target/surefire-reports/TEST-de.regelsuche.math.algorithms.scientific.PolynomialFeedbackRefinementTest.xml",
+      "tests": 10,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "suite": "de.regelsuche.math.algorithms.scientific.PolynomialFeedbackSelectionTest",
+      "report": "regelsuche-math-algorithms/target/surefire-reports/TEST-de.regelsuche.math.algorithms.scientific.PolynomialFeedbackSelectionTest.xml",
+      "tests": 7,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "suite": "de.regelsuche.math.algorithms.scientific.StableSecondOrderDynamicsTest",
+      "report": "regelsuche-math-algorithms/target/surefire-reports/TEST-de.regelsuche.math.algorithms.scientific.StableSecondOrderDynamicsTest.xml",
+      "tests": 13,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "suite": "de.regelsuche.quality.complexity.ComplexityHotspotsTest",
+      "report": "regelsuche-quality/target/surefire-reports/TEST-de.regelsuche.quality.complexity.ComplexityHotspotsTest.xml",
+      "tests": 6,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    }
+  ],
+  "python": {
+    "passed": 13,
+    "deselected": 32,
+    "warnings": 1,
+    "warning_scope": "installed pytest-subtests plugin deprecation, retained in raw log"
+  },
+  "dynamic_replay": {
+    "rows": 816,
+    "byte_equal": true,
+    "sha256": "fcb1c8e1dfae7f27686fcfed023e9c73345fc862f91412e33204dd942529d401",
+    "frozen_result": "docs/research/stable-dynamics-20261212/run-01/candidates.csv"
+  },
+  "official_benchmark_data_used": false,
+  "complexity_note": "Fresh released extractor scan on d388822; subsequent 0c71c23 changed only documentation, source archives and explanatory JavaDoc, not method bodies. Unchanged policy tested by actual Maven ComplexityHotspotsTest including positive and negative controls."
+}
