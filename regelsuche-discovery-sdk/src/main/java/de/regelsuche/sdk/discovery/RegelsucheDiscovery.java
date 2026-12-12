@@ -4,6 +4,9 @@ import de.regelsuche.discovery.domain.DiscoveryDomain;
 import de.regelsuche.discovery.domain.DiscoveryDomain.DiscoveryBudget;
 import de.regelsuche.discovery.domain.DiscoveryDomain.DiscoverySeed;
 import de.regelsuche.discovery.domain.DomainDiscoveryRunner;
+import de.regelsuche.discovery.darboux.DarbouxAnalysisRequest;
+import de.regelsuche.discovery.darboux.DarbouxAnalysisRunEvidence;
+import de.regelsuche.discovery.dynamics.InverseControlDiscovery;
 import de.regelsuche.discovery.scientific.ConfiguredFormulaProvider;
 import de.regelsuche.discovery.scientific.ExactSequenceSpectrum;
 import de.regelsuche.discovery.scientific.ScientificEquationDiscovery;
@@ -27,6 +30,8 @@ import de.regelsuche.math.algorithms.scientific.EquationCandidateBudget;
 import de.regelsuche.math.algorithms.scientific.EquationCandidateProvider;
 import de.regelsuche.math.algorithms.scientific.LogIntegralEquationCandidates;
 import de.regelsuche.math.algorithms.scientific.ScientificAntiderivatives;
+import de.regelsuche.math.algorithms.scientific.ScientificDerivatives;
+import de.regelsuche.math.algorithms.iteration.IterationLimits;
 import de.regelsuche.math.algorithms.scientific.EquationSearchOptions;
 import de.regelsuche.math.algorithms.scientific.ScientificLawArchive;
 import de.regelsuche.math.algorithms.scientific.ScientificFragmentArchive;
@@ -67,6 +72,7 @@ import java.net.URI;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.function.BooleanSupplier;
 import java.util.function.Supplier;
 
 /**
@@ -92,6 +98,31 @@ public final class RegelsucheDiscovery {
     public static ScientificAntiderivatives.Result integrateEquation(ScientificFormula formula, int order,
             ScientificAntiderivatives.Limits limits) {
         return ScientificAntiderivatives.integrate(formula, order, limits);
+    }
+
+    /**
+     * Prepares first and second derivatives of one portable analytic formula on a declared
+     * smooth interval. It uses the shared symbolic differentiator and does not infer derivatives
+     * from noisy observations. The returned status distinguishes unsupported and unresolved cases.
+     */
+    public static ScientificDerivatives.Result differentiateEquation(ScientificFormula formula,
+            double lowerTime, double upperTime, IterationLimits limits) {
+        return ScientificDerivatives.differentiate(formula, lowerTime, upperTime, limits);
+    }
+
+    public static ScientificDerivatives.Result differentiateEquation(ScientificFormula formula,
+            double lowerTime, double upperTime, IterationLimits limits, BooleanSupplier cancellation) {
+        return ScientificDerivatives.differentiate(formula, lowerTime, upperTime, limits, cancellation);
+    }
+
+    /**
+     * Runs bounded exact cofactor interpolation, first-integral synthesis, or their composition.
+     * Completeness is relative to the request's declared rational support and ansatz; retained
+     * transport evidence can be independently replayed through {@link DarbouxDiscovery}.
+     */
+    public static DarbouxAnalysisRunEvidence analyzeDarboux(DarbouxAnalysisRequest request,
+            BooleanSupplier cancellation) {
+        return DarbouxDiscovery.analyze(request, cancellation);
     }
 
     /**
@@ -476,6 +507,20 @@ public final class RegelsucheDiscovery {
     /** Fits caller-defined state-space dynamics through the shared, bounded multiple-shooting implementation. */
     public static MultipleShooting.Result fitStateSpace(MultipleShooting.Problem problem, MultipleShooting.Options options) {
         return DynamicsDiscovery.fitStateSpace(problem, options);
+    }
+
+    /**
+     * Constructs a bounded control schedule and validates it by an independent finite-grid
+     * rollout. Explicit request rate constraints couple all construction knots. Acceptance
+     * is numerical trajectory evidence, not a continuous-time or physical-device certificate.
+     */
+    public static InverseControlDiscovery.Result designAndValidateOscillator(InverseControlDiscovery.Request request) {
+        return DynamicsDiscovery.designAndValidateOscillator(request);
+    }
+
+    public static InverseControlDiscovery.Result designAndValidateOscillator(InverseControlDiscovery.Request request,
+            BooleanSupplier cancellation) {
+        return DynamicsDiscovery.designAndValidateOscillator(request, cancellation);
     }
 
     public static NoiseAwareParticleDynamics.RolloutSelection selectParticleRollouts(List<ParticleDynamics.Law> hypotheses,

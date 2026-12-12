@@ -1,0 +1,35 @@
+{
+  "base_commit": "f8997abb8631c48231034d320a5fb2a63ffcdc57",
+  "horner_commit": "a24460afbedbaa3ac1f9234480ecb73337bf0596",
+  "bridge_files": [
+    "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/ScientificFormula.java",
+    "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/UnivariateEquationSearch.java"
+  ],
+  "source_sha256": {
+    "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/ScientificFormula.java": "29ca2b2f8614da06554bbbdabe00690f8cca49a1c0558ed8f398a78a053851b1",
+    "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/UnivariateEquationSearch.java": "cbda21e35e052cc72aee2f5af33b0c9315c22c75c4817eeea7d3cbed85bcbc42",
+    "regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/DynamicSparseEquationStudyTest.java": "ef8d74d9c5ac8fc4e4deb2e6910f3974773b6a108fb9c2ddfe096c1c18f41583",
+    "regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/DynamicSparsePipelineDiagnosisTest.java": "84344f2430b2c3afacfbc49a82b50fec44cbf1d614ba4a73dee1ee606637ff58",
+    "regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/DynamicSparseBeamStudyTest.java": "faf6a70a8764f333ddfed9077dcedfff54d5f0ad3b7931d5cbc4de3404fc459c",
+    "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/DynamicSparseEquationCandidates.java": "a662b2c2aad5b5b737c0e756c297a498efb13c648c49f5b725d194b5518830e8",
+    "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/DynamicSparseEquationRun.java": "e2e93410920a053281732d90b1353a889d7b2c4deec9674c2318eff4cd32e5e0",
+    "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/DynamicSparseSupportBeam.java": "eebab23a25bf580a8d801db2e51b316eb07332986b5f2b6acb26c0a31376de01",
+    "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/EquationCandidatePipeline.java": "bca377ca6299eb267ca45eff017302fa0e7c465e0a0d292411447cc9b91c9355",
+    "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/FittingFormulaArchive.java": "4c2c1caafc4aa5b881a462aea02c8eb2e21b64d07de34e375be456f76dab43a9",
+    "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/FormulaSearchWork.java": "db0c75b23622160a83559c7576d07e9ac9e1b1487251aa2496176c33eba5064a"
+  },
+  "unchanged_reference_sha256": {
+    "docs/research/dynamic-sparse-20261212/results.tsv": "40291e570918ae828d9e949843fd612209a348ee55c0d5fa878c696149829f3e",
+    "docs/research/dynamic-sparse-20261212/diagnosis.tsv": "c46edff540a0fc8f9e442ac8a8f84dce81a85d5248ef235ee435251ed5a0a4cb",
+    "docs/research/dynamic-sparse-beam-20261212/results.tsv": "d251fb5ffd4767e0ae8ab3450ba17bdf90bead78b50543129ba869fdee6294a3"
+  },
+  "scope": "Exactly two Horner production files over the HybridSR branch; other concurrent integration changes are outside this isolated confirmation. Existing harnesses, protocols, budgets and selected-model rules are unchanged.",
+  "java_home": "/workspace/scratch/439a01492006/tooling/jdk-25.0.5.1+2",
+  "maven_runner": "/workspace/scratch/439a01492006/tooling/run-maven.sh",
+  "bridge_patch_archive": {
+    "file": "horner-bridge.patch.gz",
+    "sha256": "b14060ad5b97ef0cb37efe44478ba2cefa559936e9c4265154d694a31e75ab81",
+    "uncompressed_sha256": "a1934b8e054ec76d89be0907ee43930e03a3823975b8915737190b996699628e",
+    "note": "Byte-preserving packaging of the already-executed unified patch; added after the replay."
+  }
+}
