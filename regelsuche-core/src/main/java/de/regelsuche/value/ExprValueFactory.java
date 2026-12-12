@@ -206,7 +206,7 @@ public final class ExprValueFactory implements AutoCloseable {
             }
         }
 
-        int count = multiplicities.values().stream().mapToInt(Integer::intValue).sum();
+        int count = multiplicities.values().stream().mapToInt(Integer::intValue).reduce(0, Math::addExact);
         if (count == 1) {
             return multiplicities.keySet().iterator().next();
         }
