@@ -1,6 +1,7 @@
 package de.regelsuche.e2e;
 
 import static com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -113,6 +114,80 @@ class GraphOverlayBrowserFlowTest {
             failure.addSuppressed(new AssertionError(browserDiagnostics()));
             throw failure;
         }
+    }
+
+    @Test
+    @DisplayName("An older graph response cannot overwrite a newer graph reload")
+    void graphReloadDiscardsStaleResponses() {
+        Object outcomes = page.evaluate("""
+            async () => {
+                const reload = document.getElementById('reloadGraph');
+                const mode = document.getElementById('graphViewMode');
+                const interactive = document.getElementById('graphInteractive');
+                const output = document.getElementById('graphOutput');
+                const canvas = document.getElementById('graphCanvas');
+                const originalFetch = window.fetch;
+                const settle = () => new Promise(resolve => setTimeout(resolve, 0));
+                if (typeof window.cytoscape !== 'function' || window.__cytoscapeFailed) {
+                    throw new Error('Interactive graph runtime unavailable');
+                }
+                async function exercise(view, oldInteractive, oldFails) {
+                    const pending = [];
+                    let extraRequests = 0;
+                    window.fetch = (url, ...args) => {
+                        const path = String(url);
+                        if (!path.startsWith('/api/search-graph')
+                            && !path.startsWith('/api/exports/search-graph')) {
+                            return originalFetch(url, ...args);
+                        }
+                        if (pending.length >= 2) {
+                            extraRequests++;
+                            return Promise.resolve({text: async () => 'obsolete export'});
+                        }
+                        return new Promise((resolve, reject) => pending.push({path, resolve, reject}));
+                    };
+                    mode.value = view;
+                    interactive.checked = oldInteractive;
+                    reload.click();
+                    interactive.checked = false;
+                    reload.click();
+                    if (pending.length !== 2
+                        || pending[0].path.startsWith('/api/search-graph') !== oldInteractive
+                        || !pending[1].path.startsWith('/api/exports/search-graph')) {
+                        throw new Error('Expected two distinct reload requests');
+                    }
+                    pending[1].resolve({text: async () => 'newest graph'});
+                    await settle();
+                    if (oldFails) {
+                        pending[0].reject(new Error('obsolete failure'));
+                    } else {
+                        pending[0].resolve({
+                            json: async () => ({nodes: [], edges: []}),
+                            text: async () => 'obsolete graph'
+                        });
+                    }
+                    await settle();
+                    return output.textContent === 'newest graph' && canvas.style.display === 'none'
+                        && window.__regelsucheGraphRendered === false && extraRequests === 0;
+                }
+                try {
+                    const result = [];
+                    result.push(await exercise('semantic', true, false));
+                    result.push(await exercise('raw', true, false));
+                    result.push(await exercise('semantic', false, false));
+                    result.push(await exercise('raw', false, true));
+                    window.fetch = () => Promise.reject(new Error('current failure'));
+                    reload.click();
+                    await settle();
+                    result.push(output.textContent.includes('current failure')
+                        && window.__regelsucheGraphRendered === false);
+                    return result;
+                } finally {
+                    window.fetch = originalFetch;
+                }
+            }
+            """);
+        assertEquals(List.of(true, true, true, true, true), outcomes);
     }
 
     private String browserDiagnostics() {
