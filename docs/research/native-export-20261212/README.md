@@ -227,8 +227,14 @@ PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 python -m pytest -q \
 java regelsuche-core/src/test/java/de/regelsuche/docs/StrategyCodeReferences.java --check
 ```
 
-A future full ERBench qualification must follow the frozen comparison rules
-in the protocol and include the actual author expression pipeline. These
-bounded controls establish the named correction and transport contracts;
-they do not establish an improved competition score or close the historical
-extreme-error/export gates.
+The separate [completed full technical follow-up](../erbench/native-author-followup-20261212/RESULTS.md)
+retains all 768 saved draws on product source `68012a87`: 752 successful fits,
+16 fixed-cap timeouts, 742 bitwise training-verified native programs and ten
+OPAQUE predictors. Strict numerical counts are 298/768 natively and 297/768
+through the actual author; all 752 successful fits retain all three formula
+vectors. One strict decision and eight finite masks still differ between
+native and actual author consumption. Resource UNKNOWNs, observed extremes
+and conservative missing-vector losses are reported separately. Independent
+reviews confirm the complete inventories and accounting. This closes the
+missing execution, not the historical `NOT_QUALIFIED` gates or entry permission;
+it is not an independent confirmation or a qualification of a later product head.
