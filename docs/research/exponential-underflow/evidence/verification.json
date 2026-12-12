@@ -1,0 +1,38 @@
+{
+  "schema": "regelsuche-exponential-underflow-regression/v1",
+  "base_commit": "dad307a37ccc36ccc7e904ea98b4241779931c9e",
+  "source_sha256": {
+    "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/OuterFunctionSearch.java": "ae73ae47d19b48fa166ef4134a3feb78e2552a33ff828d2acd8aa0adb248815b",
+    "regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/OuterFunctionUnderflowTest.java": "be7be8ca90becbda60282f018b1be753403bff341e0b7b2efec824aef5b8f321"
+  },
+  "red": {
+    "tests": 3,
+    "failures": 2,
+    "errors": 0,
+    "skipped": 0
+  },
+  "green": {
+    "tests": 25,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "logs": {
+    "underflow-green.log": {
+      "bytes": 38757,
+      "sha256": "d3d31de4eb6a750d3a1284a4c4852c102ea24b5de0f07b791f96cdaba1065333",
+      "stored_as": "underflow-green.log.gz",
+      "gzip_sha256": "9b9aaf80b2a2f6c92d865cb9b2496dcda7a651e0db68bf7b8386249c6a7b53a7"
+    },
+    "underflow-red.log": {
+      "bytes": 23895,
+      "sha256": "363c7ee9ab90d563e97628730a17e3a68ba2d4d40517566e057a507b21120d42",
+      "stored_as": "underflow-red.log.gz",
+      "gzip_sha256": "2fe40d6841290653615571102ac8bbdcfb675f180dd6967e986446252cb4cd9f"
+    }
+  },
+  "limitations": [
+    "Targeted tests, not a new benchmark score. Full SDK reactor verification is tracked separately.",
+    "Original frozen models and outcomes are unchanged."
+  ]
+}

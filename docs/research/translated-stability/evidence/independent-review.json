@@ -1,0 +1,132 @@
+{
+  "schema": "translated-stability-independent-review/v1",
+  "status": "PASS",
+  "reviewed_at_utc": "2026-12-12T05:06:17Z",
+  "reviewer_role": "independent parent-delegated GitHub and evidence reviewer",
+  "method": "Read-only standard-library checks without importing or executing the study fitting/scoring driver; no new fits or predictions.",
+  "run": "/workspace/scratch/0aa1e7fd75ea/stability-study/run-20261212",
+  "bindings": {
+    "freeze_sha256": "6d1af786b7e2f106dd4c6f1647ee1100e58ff5368b41d0fdf1e76c8f7d541fd0",
+    "summary_sha256": "bfd143a3d373be3e5a511a2fa1e04be5f1a8acd960c076a02b06398b555bb3ee",
+    "scores_sha256": "630b550f49fe97692354e10cadf6bd7c5025413df0aee1db1c94a9ba1fa2e66a",
+    "inventory_sha256": "e68a93f4ab45409ab5fadeb8313fd1d2d803c13e9eff30757495bae58d471592"
+  },
+  "checks": {
+    "inventory_files": 2737,
+    "panel_cases": 108,
+    "development_cases": 96,
+    "constructed_cases": 12,
+    "attempts": 432,
+    "recomputed_endpoint_rows": 432,
+    "baseline_external_vectors_matching": 96,
+    "baseline_expressions_matching": 96,
+    "baseline_training_fingerprints_matching": 96,
+    "distinct_classpath_entries": 25,
+    "classpath_files": 7027,
+    "driver_classes": 3,
+    "all_source_panel_input_selection_hashes_match": true,
+    "all_summary_aggregates_and_paired_lists_match": true,
+    "all_attempts_ok": true,
+    "all_attempts_after_freeze_and_before_scoring": true
+  },
+  "baseline_vector_comparison": "Exact bit patterns for every non-NaN value including signed zero and infinities; identical NaN positions. NaN payload bits are not preserved by JSON and were not claimed equal.",
+  "only_changed_classfiles": [
+    "de/regelsuche/math/algorithms/scientific/OuterFunctionSearch.class",
+    "de/regelsuche/math/algorithms/scientific/OuterFunctionSearch$Link.class"
+  ],
+  "maximum_relative_rmse_disagreement": 6.48557330855058e-16,
+  "first_fit_started_at_utc": "2026-12-12T04:57:36.496015+00:00",
+  "last_fit_ended_at_utc": "2026-12-12T05:02:49.764478+00:00",
+  "development": {
+    "translated": {
+      "numerical": 27,
+      "nonfinite_draws": 24,
+      "nonfinite_points": 1675,
+      "extreme": 41
+    },
+    "translated-stable": {
+      "numerical": 30,
+      "nonfinite_draws": 21,
+      "nonfinite_points": 1369,
+      "extreme": 38
+    },
+    "underflow": {
+      "numerical": 29,
+      "nonfinite_draws": 18,
+      "nonfinite_points": 1424,
+      "extreme": 36
+    },
+    "underflow-stable": {
+      "numerical": 32,
+      "nonfinite_draws": 15,
+      "nonfinite_points": 1118,
+      "extreme": 33
+    }
+  },
+  "paired_against_translated": {
+    "translated-stable": {
+      "numerical_gains": 3,
+      "numerical_losses": 0,
+      "extremes_removed": 3,
+      "new_extremes": 0,
+      "nonfinite_draws_removed": 3,
+      "new_nonfinite_draws": 0,
+      "changed_expressions": 3
+    },
+    "underflow": {
+      "numerical_gains": 2,
+      "numerical_losses": 0,
+      "extremes_removed": 5,
+      "new_extremes": 0,
+      "nonfinite_draws_removed": 6,
+      "new_nonfinite_draws": 0,
+      "changed_expressions": 0
+    },
+    "underflow-stable": {
+      "numerical_gains": 5,
+      "numerical_losses": 0,
+      "extremes_removed": 8,
+      "new_extremes": 0,
+      "nonfinite_draws_removed": 9,
+      "new_nonfinite_draws": 0,
+      "changed_expressions": 3
+    }
+  },
+  "constructed_family_numerical": {
+    "without_stable": {
+      "log-product": 3,
+      "root-ratio": 0,
+      "affine-control": 3,
+      "noise-control": 0
+    },
+    "with_stable": {
+      "log-product": 3,
+      "root-ratio": 3,
+      "affine-control": 3,
+      "noise-control": 0
+    },
+    "underflow_does_not_change_these_counts": true
+  },
+  "component_checks_per_runtime": {
+    "runtime_count": 2,
+    "rewrite_cases": 48,
+    "stress_points": 6144,
+    "raw_nonfinite": 5120,
+    "raw_failures": 6144,
+    "revised_nonfinite": 0,
+    "revised_failures": 0,
+    "raw_zero_at_nonzero_target": 1024,
+    "domain_points": 104,
+    "domain_preserved": 104,
+    "rejection_controls": 24,
+    "rejected": 24
+  },
+  "limitations": [
+    "The 96 cases are an enriched development panel, not an untouched competition test or an evaluation of all 768 original cases.",
+    "All three development gains from stable candidates are three seeds of one family, syneq_3565.",
+    "Thirty-three extreme cases remain in the combined arm.",
+    "Constructed component controls supply the source formula; they do not demonstrate law discovery.",
+    "The original ERBench qualification remains NOT_QUALIFIED; no default or submission authorization follows.",
+    "The existing audit.py records baseline mismatches but does not make a nonempty list fail its status. This review independently establishes an empty list and 96/96 agreement for this run."
+  ]
+}

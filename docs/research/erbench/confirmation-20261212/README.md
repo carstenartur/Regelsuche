@@ -19,11 +19,17 @@ Die [SIGTERM-Korrektur](../symbolic-signal-guard-20261212/REPORT.md) behebt
 einen kontrolliert reproduzierten Prozessfehler des Prüfwerkzeugs. Ihre
 Regressionstests ändern keine ursprünglichen mathematischen Ergebnisse.
 Der [separat geplante Diagnoseaudit](../symbolic-signal-guard-20261212/DIAGNOSTIC_PLAN.md)
-wendet die korrigierte Infrastruktur auf alle 1.181 eingefrorenen Ausdrucksjobs
-und alle 1.536 ursprünglichen Zuordnungen an. Er erzeugt keine neuen Modelle
-und überschreibt kein ursprüngliches Urteil. Ergebnisse dieses Audits werden
-eigenständig ausgewiesen.
+ist [vollständig abgeschlossen und unabhängig nachgeprüft](../symbolic-guard-diagnostic-20261212/README.md).
+Alle 1.181 eingefrorenen Ausdrucksjobs und 1.536 ursprünglichen Zuordnungen
+sind bilanziert. Die Workerabbrüche sinken von 302 auf einen; kein
+Signalabbruch bleibt. Die positiven Recovery- und Identitätszahlen bleiben
+unverändert, ebenso sämtliche Exportvektoren. Der eigene Status
+`DIAGNOSTIC_ONLY` ersetzt die ursprüngliche Entscheidung nicht.
 
-Numerische Schutzkorrekturen und die Auswahl stabiler Formelkandidaten müssen
-ebenfalls unter einem eigenen Quellstand untersucht werden. Sie gehen nicht
+Eine [getrennte Stabilitätsstudie](../../translated-stability/README.md)
+untersucht die Forward-exp-Unterlaufkorrektur und die vorhandene Option für
+stabile Formelkandidaten mit 432 neuen Fits. Auf 96 gezielt angereicherten
+Entwicklungsfällen sinken die Extremfehler gemeinsam von 41 auf 33 und die
+nichtendlichen Fälle von 24 auf 15; strenge numerische Treffer steigen von
+27 auf 32. Diese Zahlen sind keine neue 768er-Gesamtquote und gehen nicht
 rückwirkend in die ursprüngliche Bestätigung ein.

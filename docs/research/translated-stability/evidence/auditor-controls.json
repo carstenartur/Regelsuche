@@ -1,0 +1,18 @@
+{
+  "checked_at": "2026-12-12T05:08:01.095806+00:00",
+  "positive_audit_status": "pass",
+  "auditor_sha256": "0cc8513e5439903d6d0c5f7af6ee9318190fd8eeac2740dab9516350f84e5931",
+  "negative_control": "One finite double in a copied original baseline native vector moved by one ULP; original files and all fit/scoring artifacts unchanged.",
+  "mutation": {
+    "id": "01c499a038434e2ac2b3e587",
+    "row": 0,
+    "before": 121.28803582639237,
+    "after": 121.28803582639239,
+    "original_sha256": "fa15bda94113db3870df6386fb21620be63bb2fdc774af9134ad7ebe2626f255",
+    "modified_sha256": "0903f46e1450d12406381f1f6312e8a7c9e482d45cec7e86f68d501275e01ad5"
+  },
+  "exit_code": 1,
+  "expected_rejection_observed": true,
+  "success_report_created": false,
+  "diagnostic": "AssertionError: historical native-vector mismatch: 01c499a038434e2ac2b3e587"
+}

@@ -1,0 +1,1059 @@
+{
+  "schema": "regelsuche.posthoc-target-scale-followup.v1",
+  "status": "POST_HOC_SOURCE_REVIEW_NO_BENCHMARK_GAIN_TESTED",
+  "prepared_at_utc": "2026-12-12T05:28:15Z",
+  "source_revision": "488ac002428e3c818c0281970c783a508415fc8f",
+  "source_tree": "324ca7fcc42c99f79cddeb3cddb62563b2d91a7c",
+  "source_commit_url": "https://github.com/carstenartur/Regelsuche/commit/488ac002428e3c818c0281970c783a508415fc8f",
+  "scope": {
+    "performed": [
+      "source reading",
+      "reading existing training targets and stored rankings",
+      "hashing requested source and result files"
+    ],
+    "new_fits": 0,
+    "new_model_predictions": 0,
+    "source_edits": 0,
+    "changes_to_original_run": 0,
+    "changes_to_study_archive_or_measurement_report": 0,
+    "qualification_result_changed": false,
+    "original_qualification": "NOT_QUALIFIED",
+    "interpretation": "Separate post-hoc cause analysis. The legacy scale defect is demonstrated by source and existing data; a benchmark improvement from changing it is untested."
+  },
+  "counts": {
+    "finite_extreme_cases_in_existing_table": 18,
+    "floor_cases": 11,
+    "already_constant": 3,
+    "already_constant_minus_one": 2,
+    "already_constant_zero": 1,
+    "variable": 8,
+    "variable_selected_constant": 2,
+    "variable_selected_nonlinear": 6
+  },
+  "findings": [
+    {
+      "id": "legacy_absolute_template_tolerance",
+      "classification": "source-demonstrated scale defect; benchmark benefit untested",
+      "source_keys": [
+        "ScalarTemplateRegression",
+        "UnivariateEquationSearch"
+      ],
+      "details": "EPSILON=1e-9 is used in raw-target support tests and integer formatting. displayed() also determines the numerical coefficient: magnitudes <=1e-9 become zero. Raw small targets reach this path. Scaled mean and polynomial alternatives also exist; this is not a universal portfolio clamp."
+    },
+    {
+      "id": "dimensionless_ranking_saturation",
+      "classification": "source and retained rank evidence; external superiority of alternative untested",
+      "source_keys": [
+        "ModelValidation"
+      ],
+      "details": "rank() uses max(1e-15, worst NMSE)*(1+0.01*complexity). Case d8f72eed34b3c7d4ed3c655a has rank 1 edge NMSE 3.0067127589231924e-21, complexity 8, vs rank 2 edge NMSE 1.3147681790752667e-32, complexity 9. Both saturate. This is dimensionless, not a raw target-unit floor."
+    },
+    {
+      "id": "existing_normalization",
+      "classification": "implemented existing behavior",
+      "source_keys": [
+        "ModelValidation",
+        "CenteredLeastSquares",
+        "ForwardEquationSearch",
+        "TranslatedResponseSearch",
+        "ScientificFormulaFit"
+      ],
+      "details": "Main fitting and validation paths normalize targets by max absolute magnitude or a power of two. parsimonious compares rescaled paired losses and ULP differences. Tiny amplitudes are not generally treated as zero."
+    },
+    {
+      "id": "external_and_optional_floor",
+      "classification": "implemented existing behavior; optional selector inactive in this study",
+      "source_keys": [
+        "confirmation_metrics",
+        "study",
+        "ExtrapolationSelection",
+        "StableSelectionStudy",
+        "EquationSearchResult"
+      ],
+      "details": "Reported training scale=max(1e-12,max|y-median(y)|). The active selection is parsimonious().or(result::best). relativeErrorSelection already exists. Optional ExtrapolationSelection uses a separate 1e-12 radius floor but is not enabled by the frozen study profile."
+    },
+    {
+      "id": "training_information_limit",
+      "classification": "retained input evidence",
+      "source_keys": [
+        "residual_causes"
+      ],
+      "details": "Three of eleven floor cases already have exactly constant stored targets (two all -1, one all 0). Eight have real variation. Scaling cannot recover variation absent from the stored doubles."
+    }
+  ],
+  "next_hypotheses": [
+    {
+      "priority": 1,
+      "status": "UNTESTED",
+      "hypothesis": "Check scale fidelity of the legacy raw-target scalar template path separately from existing normalized candidates; removing raw-unit support/formatting assumptions may preserve candidate information, but a reduction of benchmark extremes has not been measured."
+    },
+    {
+      "priority": 2,
+      "status": "UNTESTED",
+      "hypothesis": "Check whether the existing relative-error selector or a separately justified precision tie policy resolves dimensionless NMSE saturation on highly dynamic targets. Do not claim a new normalization method; relevant scaling and selection options already exist."
+    }
+  ],
+  "caveats": [
+    "The two variable targets selected as constant are already rank 1 at NMSE about 1.0667; they were not made constant by a later parsimonious simplification.",
+    "No claim that retaining small coefficients alone supplies a good extrapolating law for these cases.",
+    "No alternate candidate was evaluated on external targets during this follow-up.",
+    "The external floor caps amplification relative to still smaller observed variation; changing it would change reporting, not establish a model improvement.",
+    "This handoff does not amend frozen plans, measured study results, sealed archives, or qualification."
+  ],
+  "sources": {
+    "ScalarTemplateRegression": {
+      "path": "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/ScalarTemplateRegression.java",
+      "url": "https://github.com/carstenartur/Regelsuche/blob/488ac002428e3c818c0281970c783a508415fc8f/regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/ScalarTemplateRegression.java",
+      "sha256": "f336952e1db2f408785fa921304c03825afa59464bd716e5b24bd6de40ae4c71",
+      "git_blob": "c7b1b861878abfe10457c7a80e793d95e5aa5050",
+      "bytes": 17742,
+      "locations": {
+        "coefficient": {
+          "line": 47,
+          "url": "https://github.com/carstenartur/Regelsuche/blob/488ac002428e3c818c0281970c783a508415fc8f/regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/ScalarTemplateRegression.java#L47"
+        },
+        "epsilon": {
+          "line": 55,
+          "url": "https://github.com/carstenartur/Regelsuche/blob/488ac002428e3c818c0281970c783a508415fc8f/regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/ScalarTemplateRegression.java#L55"
+        },
+        "displayed": {
+          "line": 75,
+          "url": "https://github.com/carstenartur/Regelsuche/blob/488ac002428e3c818c0281970c783a508415fc8f/regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/ScalarTemplateRegression.java#L75"
+        },
+        "displaysAsInteger": {
+          "line": 79,
+          "url": "https://github.com/carstenartur/Regelsuche/blob/488ac002428e3c818c0281970c783a508415fc8f/regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/ScalarTemplateRegression.java#L79"
+        },
+        "constant": {
+          "line": 100,
+          "url": "https://github.com/carstenartur/Regelsuche/blob/488ac002428e3c818c0281970c783a508415fc8f/regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/ScalarTemplateRegression.java#L100"
+        },
+        "reciprocalShift": {
+          "line": 184,
+          "url": "https://github.com/carstenartur/Regelsuche/blob/488ac002428e3c818c0281970c783a508415fc8f/regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/ScalarTemplateRegression.java#L184"
+        },
+        "support": {
+          "line": 261,
+          "url": "https://github.com/carstenartur/Regelsuche/blob/488ac002428e3c818c0281970c783a508415fc8f/regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/ScalarTemplateRegression.java#L261"
+        },
+        "close": {
+          "line": 398,
+          "url": "https://github.com/carstenartur/Regelsuche/blob/488ac002428e3c818c0281970c783a508415fc8f/regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/ScalarTemplateRegression.java#L398"
+        }
+      },
+      "matches_reviewed_checkout": true
+    },
+    "UnivariateEquationSearch": {
+      "path": "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/UnivariateEquationSearch.java",
+      "url": "https://github.com/carstenartur/Regelsuche/blob/488ac002428e3c818c0281970c783a508415fc8f/regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/UnivariateEquationSearch.java",
+      "sha256": "c2845fce999204983cf5ed3da304d8a258bf94b29687d2953df4f8160ac37c83",
+      "git_blob": "970d53c1770985b2c4840478865c1ed6f8830207",
+      "bytes": 5614,
+      "locations": {
+        "fit": {
+          "line": 13,
+          "url": "https://github.com/carstenartur/Regelsuche/blob/488ac002428e3c818c0281970c783a508415fc8f/regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/UnivariateEquationSearch.java#L13"
+        },
+        "raw_template_call": {
+          "line": 25,
+          "url": "https://github.com/carstenartur/Regelsuche/blob/488ac002428e3c818c0281970c783a508415fc8f/regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/UnivariateEquationSearch.java#L25"
+        },
+        "polynomials": {
+          "line": 53,
+          "url": "https://github.com/carstenartur/Regelsuche/blob/488ac002428e3c818c0281970c783a508415fc8f/regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/UnivariateEquationSearch.java#L53"
+        }
+      },
+      "matches_reviewed_checkout": true
+    },
+    "ScientificEquationSearch": {
+      "path": "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/ScientificEquationSearch.java",
+      "url": "https://github.com/carstenartur/Regelsuche/blob/488ac002428e3c818c0281970c783a508415fc8f/regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/ScientificEquationSearch.java",
+      "sha256": "e9e27091eae1977180e9f1395335847cbcf54c788b6031384ec7500cbec04d2b",
+      "git_blob": "01d45204164ec1efcc2e95ec6339c0374361b1da",
+      "bytes": 35781,
+      "locations": {},
+      "matches_reviewed_checkout": true
+    },
+    "ModelValidation": {
+      "path": "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/ModelValidation.java",
+      "url": "https://github.com/carstenartur/Regelsuche/blob/488ac002428e3c818c0281970c783a508415fc8f/regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/ModelValidation.java",
+      "sha256": "8fd71ac1121b9f0f00ed25dd3d7d8e5e28e752c637007baf82ba202b1bc15356",
+      "git_blob": "50a48487680e88698cb5e35fbe81574c80002bf0",
+      "bytes": 17144,
+      "locations": {
+        "error_floor": {
+          "line": 14,
+          "url": "https://github.com/carstenartur/Regelsuche/blob/488ac002428e3c818c0281970c783a508415fc8f/regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/ModelValidation.java#L14"
+        },
+        "rank_score": {
+          "line": 39,
+          "url": "https://github.com/carstenartur/Regelsuche/blob/488ac002428e3c818c0281970c783a508415fc8f/regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/ModelValidation.java#L39"
+        },
+        "parsimonious": {
+          "line": 54,
+          "url": "https://github.com/carstenartur/Regelsuche/blob/488ac002428e3c818c0281970c783a508415fc8f/regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/ModelValidation.java#L54"
+        },
+        "compare": {
+          "line": 95,
+          "url": "https://github.com/carstenartur/Regelsuche/blob/488ac002428e3c818c0281970c783a508415fc8f/regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/ModelValidation.java#L95"
+        },
+        "target": {
+          "line": 147,
+          "url": "https://github.com/carstenartur/Regelsuche/blob/488ac002428e3c818c0281970c783a508415fc8f/regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/ModelValidation.java#L147"
+        },
+        "fold_score": {
+          "line": 194,
+          "url": "https://github.com/carstenartur/Regelsuche/blob/488ac002428e3c818c0281970c783a508415fc8f/regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/ModelValidation.java#L194"
+        }
+      },
+      "matches_reviewed_checkout": true
+    },
+    "CenteredLeastSquares": {
+      "path": "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/CenteredLeastSquares.java",
+      "url": "https://github.com/carstenartur/Regelsuche/blob/488ac002428e3c818c0281970c783a508415fc8f/regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/CenteredLeastSquares.java",
+      "sha256": "b572823a43bf99f502817979a0dfa46d81b87b245e1023652ce1d04caf50fa79",
+      "git_blob": "dad5bcb0e1cd1bf810f802f5a557703718d53f7a",
+      "bytes": 5756,
+      "locations": {
+        "solve": {
+          "line": 12,
+          "url": "https://github.com/carstenartur/Regelsuche/blob/488ac002428e3c818c0281970c783a508415fc8f/regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/CenteredLeastSquares.java#L12"
+        },
+        "scale": {
+          "line": 105,
+          "url": "https://github.com/carstenartur/Regelsuche/blob/488ac002428e3c818c0281970c783a508415fc8f/regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/CenteredLeastSquares.java#L105"
+        }
+      },
+      "matches_reviewed_checkout": true
+    },
+    "ForwardEquationSearch": {
+      "path": "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/ForwardEquationSearch.java",
+      "url": "https://github.com/carstenartur/Regelsuche/blob/488ac002428e3c818c0281970c783a508415fc8f/regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/ForwardEquationSearch.java",
+      "sha256": "a8ba82111cf18360af161d97bf0b83abbab6c12850c318b89bf2ab3c4a6024c3",
+      "git_blob": "67c86500bb3f9f007d51453fa0088a911f5c0e11",
+      "bytes": 13203,
+      "locations": {
+        "default_target_nmse": {
+          "line": 17,
+          "url": "https://github.com/carstenartur/Regelsuche/blob/488ac002428e3c818c0281970c783a508415fc8f/regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/ForwardEquationSearch.java#L17"
+        },
+        "magnitude": {
+          "line": 50,
+          "url": "https://github.com/carstenartur/Regelsuche/blob/488ac002428e3c818c0281970c783a508415fc8f/regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/ForwardEquationSearch.java#L50"
+        },
+        "refit": {
+          "line": 220,
+          "url": "https://github.com/carstenartur/Regelsuche/blob/488ac002428e3c818c0281970c783a508415fc8f/regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/ForwardEquationSearch.java#L220"
+        }
+      },
+      "matches_reviewed_checkout": true
+    },
+    "TranslatedResponseSearch": {
+      "path": "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/TranslatedResponseSearch.java",
+      "url": "https://github.com/carstenartur/Regelsuche/blob/488ac002428e3c818c0281970c783a508415fc8f/regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/TranslatedResponseSearch.java",
+      "sha256": "545d25080a71221ec36e124936d82c29ad6b539c1b2ff0bffeae8d67f4066e96",
+      "git_blob": "10e191885e1e1ad06c715049da3d44ccccf6260a",
+      "bytes": 9790,
+      "locations": {
+        "fit": {
+          "line": 37,
+          "url": "https://github.com/carstenartur/Regelsuche/blob/488ac002428e3c818c0281970c783a508415fc8f/regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/TranslatedResponseSearch.java#L37"
+        },
+        "power_two_scale": {
+          "line": 42,
+          "url": "https://github.com/carstenartur/Regelsuche/blob/488ac002428e3c818c0281970c783a508415fc8f/regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/TranslatedResponseSearch.java#L42"
+        },
+        "ulp_guard": {
+          "line": 46,
+          "url": "https://github.com/carstenartur/Regelsuche/blob/488ac002428e3c818c0281970c783a508415fc8f/regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/TranslatedResponseSearch.java#L46"
+        }
+      },
+      "matches_reviewed_checkout": true
+    },
+    "ScientificFormulaFit": {
+      "path": "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/ScientificFormulaFit.java",
+      "url": "https://github.com/carstenartur/Regelsuche/blob/488ac002428e3c818c0281970c783a508415fc8f/regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/ScientificFormulaFit.java",
+      "sha256": "b60fc5f189701165fea4d004c737e081a01ed275b12d6767816acd06b2966010",
+      "git_blob": "24390fd24d4238376fec6f2b671afb7bae066b41",
+      "bytes": 19433,
+      "locations": {
+        "normalized_fitter": {
+          "line": 270,
+          "url": "https://github.com/carstenartur/Regelsuche/blob/488ac002428e3c818c0281970c783a508415fc8f/regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/ScientificFormulaFit.java#L270"
+        },
+        "replay": {
+          "line": 149,
+          "url": "https://github.com/carstenartur/Regelsuche/blob/488ac002428e3c818c0281970c783a508415fc8f/regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/ScientificFormulaFit.java#L149"
+        }
+      },
+      "matches_reviewed_checkout": true
+    },
+    "EquationSearchResult": {
+      "path": "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/EquationSearchResult.java",
+      "url": "https://github.com/carstenartur/Regelsuche/blob/488ac002428e3c818c0281970c783a508415fc8f/regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/EquationSearchResult.java",
+      "sha256": "04b97f1ca62070ca949f46e7228cea9f1abdd2548cced569b0fb07e11a4c3667",
+      "git_blob": "fa24fc22729742b6f61ae4c78a77d939a6581fcd",
+      "bytes": 17265,
+      "locations": {
+        "relative_selection": {
+          "line": 185,
+          "url": "https://github.com/carstenartur/Regelsuche/blob/488ac002428e3c818c0281970c783a508415fc8f/regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/EquationSearchResult.java#L185"
+        },
+        "relative_score_floor": {
+          "line": 194,
+          "url": "https://github.com/carstenartur/Regelsuche/blob/488ac002428e3c818c0281970c783a508415fc8f/regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/EquationSearchResult.java#L194"
+        }
+      },
+      "matches_reviewed_checkout": true
+    },
+    "EquationSearchOptions": {
+      "path": "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/EquationSearchOptions.java",
+      "url": "https://github.com/carstenartur/Regelsuche/blob/488ac002428e3c818c0281970c783a508415fc8f/regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/EquationSearchOptions.java",
+      "sha256": "37cbe6c6905cbdd3af5f56047159c1ab718c85f8fa9cd9c1984111007b300a7b",
+      "git_blob": "7908d18ad584c5547b7a1bcecc8aa4dd1a489792",
+      "bytes": 24218,
+      "locations": {
+        "translated": {
+          "line": 269,
+          "url": "https://github.com/carstenartur/Regelsuche/blob/488ac002428e3c818c0281970c783a508415fc8f/regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/EquationSearchOptions.java#L269"
+        },
+        "extrapolation": {
+          "line": 316,
+          "url": "https://github.com/carstenartur/Regelsuche/blob/488ac002428e3c818c0281970c783a508415fc8f/regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/EquationSearchOptions.java#L316"
+        },
+        "output_powers": {
+          "line": 338,
+          "url": "https://github.com/carstenartur/Regelsuche/blob/488ac002428e3c818c0281970c783a508415fc8f/regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/EquationSearchOptions.java#L338"
+        },
+        "outer_functions": {
+          "line": 343,
+          "url": "https://github.com/carstenartur/Regelsuche/blob/488ac002428e3c818c0281970c783a508415fc8f/regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/EquationSearchOptions.java#L343"
+        }
+      },
+      "matches_reviewed_checkout": true
+    },
+    "ExtrapolationSelection": {
+      "path": "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/ExtrapolationSelection.java",
+      "url": "https://github.com/carstenartur/Regelsuche/blob/488ac002428e3c818c0281970c783a508415fc8f/regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/ExtrapolationSelection.java",
+      "sha256": "fa5fef7a83c07e98ae0747ee40c284dc94d283333e8df141f0f056f5dde4c03a",
+      "git_blob": "b067c9e06ae9b37c867a9147607895944e80e79f",
+      "bytes": 8760,
+      "locations": {
+        "screen": {
+          "line": 32,
+          "url": "https://github.com/carstenartur/Regelsuche/blob/488ac002428e3c818c0281970c783a508415fc8f/regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/ExtrapolationSelection.java#L32"
+        },
+        "radius_floor": {
+          "line": 39,
+          "url": "https://github.com/carstenartur/Regelsuche/blob/488ac002428e3c818c0281970c783a508415fc8f/regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/ExtrapolationSelection.java#L39"
+        }
+      },
+      "matches_reviewed_checkout": true
+    },
+    "ShortDecimalCoefficients": {
+      "path": "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/ShortDecimalCoefficients.java",
+      "url": "https://github.com/carstenartur/Regelsuche/blob/488ac002428e3c818c0281970c783a508415fc8f/regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/ShortDecimalCoefficients.java",
+      "sha256": "ed212fb163560ed3339d20fd2999c638256d4f484de7bec5f9e17918eba7b73b",
+      "git_blob": "da5bdfeed5d47ac77e99ed83cadaa3dc5016d0cf",
+      "bytes": 3746,
+      "locations": {},
+      "matches_reviewed_checkout": true
+    },
+    "confirmation_metrics": {
+      "path": "scripts/erbench/confirmation_metrics.py",
+      "url": "https://github.com/carstenartur/Regelsuche/blob/488ac002428e3c818c0281970c783a508415fc8f/scripts/erbench/confirmation_metrics.py",
+      "sha256": "c42dc8004b29cedc9d504ad6b90f9ceb9be827930f26e0bc39f7a952a465fe02",
+      "git_blob": "b8a2cd0f5f28d190b468c4fcff107d6c96cb849d",
+      "bytes": 9869,
+      "locations": {
+        "measured_vector": {
+          "line": 18,
+          "url": "https://github.com/carstenartur/Regelsuche/blob/488ac002428e3c818c0281970c783a508415fc8f/scripts/erbench/confirmation_metrics.py#L18"
+        },
+        "scale_floor": {
+          "line": 20,
+          "url": "https://github.com/carstenartur/Regelsuche/blob/488ac002428e3c818c0281970c783a508415fc8f/scripts/erbench/confirmation_metrics.py#L20"
+        }
+      },
+      "matches_reviewed_checkout": true
+    },
+    "study": {
+      "path": "docs/research/translated-stability/study.py",
+      "url": "https://github.com/carstenartur/Regelsuche/blob/488ac002428e3c818c0281970c783a508415fc8f/docs/research/translated-stability/study.py",
+      "sha256": "32f5b14889a21cf977277cf168b11e64344802baff5932d722c9531e5fcbf88a",
+      "git_blob": "ac4cc20dfe6f22bef9f54cef5ee1bd04c045b35a",
+      "bytes": 24747,
+      "locations": {
+        "scale": {
+          "line": 308,
+          "url": "https://github.com/carstenartur/Regelsuche/blob/488ac002428e3c818c0281970c783a508415fc8f/docs/research/translated-stability/study.py#L308"
+        },
+        "metrics": {
+          "line": 317,
+          "url": "https://github.com/carstenartur/Regelsuche/blob/488ac002428e3c818c0281970c783a508415fc8f/docs/research/translated-stability/study.py#L317"
+        }
+      },
+      "matches_reviewed_checkout": true
+    },
+    "StableSelectionStudy": {
+      "path": "docs/research/translated-stability/StableSelectionStudy.java",
+      "url": "https://github.com/carstenartur/Regelsuche/blob/488ac002428e3c818c0281970c783a508415fc8f/docs/research/translated-stability/StableSelectionStudy.java",
+      "sha256": "7ea752e24b4fe7680a8dfd504e97a5a6afe4674676cb499fb07f89a143d1d502",
+      "git_blob": "8abdd0dc2b96101816619d81a498c6f01fa87ed1",
+      "bytes": 8693,
+      "locations": {
+        "selected": {
+          "line": 47,
+          "url": "https://github.com/carstenartur/Regelsuche/blob/488ac002428e3c818c0281970c783a508415fc8f/docs/research/translated-stability/StableSelectionStudy.java#L47"
+        },
+        "profile": {
+          "line": 99,
+          "url": "https://github.com/carstenartur/Regelsuche/blob/488ac002428e3c818c0281970c783a508415fc8f/docs/research/translated-stability/StableSelectionStudy.java#L99"
+        }
+      },
+      "matches_reviewed_checkout": true
+    },
+    "residual_causes": {
+      "path": "docs/research/translated-stability/evidence/residual-causes/residual-causes.tsv",
+      "url": "https://github.com/carstenartur/Regelsuche/blob/488ac002428e3c818c0281970c783a508415fc8f/docs/research/translated-stability/evidence/residual-causes/residual-causes.tsv",
+      "sha256": "32e309489523d24713f8cf07918bd60ef4b168e90aa204156db962bdba60e5fd",
+      "git_blob": "8e163a223bd8679303f8e7d59a79e81cf6ec6333",
+      "bytes": 14303,
+      "locations": {},
+      "matches_reviewed_checkout": true
+    }
+  },
+  "cases": [
+    {
+      "id": "03b849e53983d11f15873887",
+      "task": "syneq_2988",
+      "seed": 2026121202,
+      "group": "variable_selected_nonlinear",
+      "training": {
+        "rows": 192,
+        "width": 3,
+        "distinct_target_values": 192,
+        "nonzero_values": 192,
+        "min": -1.2665744271117827e-102,
+        "max": 8.897086801477268e-124,
+        "max_absolute": 1.2665744271117827e-102,
+        "range": 1.2665744271117827e-102,
+        "maximum_absolute_deviation_from_median": 1.2665744271117827e-102,
+        "reported_scale": 1e-12,
+        "reported_scale_floor_applies": true,
+        "file": {
+          "path": "/workspace/scratch/f3ac6639f586/erbench-confirmation-run-20261212/panel/train/03b849e53983d11f15873887.bin",
+          "bytes": 6152,
+          "sha256": "6ec56ba4b24fb4131b1da59766df3c4e949bab6c1cd6be514a299c7fd76c09e4"
+        }
+      },
+      "selected": {
+        "rank": 1,
+        "selected": true,
+        "family": "rational_expanded_coordinate",
+        "expression": "((x_1/x_0)*exp((1.9240857770999905E-5+(((-1)*x_1)+(0.4999956532980702*log(x_2))))))",
+        "complexity": 9,
+        "parameters": 2,
+        "interior_nmse": 1.9951946938617513e-10,
+        "edge_nmse": 8.772629882820217e-11,
+        "selection_score": 2.1747622163093092e-10,
+        "training_prediction_sha256": "0cff16e5cfbe245e0d6b5d50728e4503fc49424c549840aa8b59e5b6e77e91e7"
+      },
+      "ranked_count": 246,
+      "files": {
+        "selection": {
+          "path": "/workspace/scratch/0aa1e7fd75ea/stability-study/run-20261212/runs/underflow-stable/03b849e53983d11f15873887/selection.json",
+          "bytes": 706,
+          "sha256": "631ae4baf332678b6919b30d87e947b6baf7002df5a8f834c12660ee25456b99"
+        },
+        "ranked": {
+          "path": "/workspace/scratch/0aa1e7fd75ea/stability-study/run-20261212/runs/underflow-stable/03b849e53983d11f15873887/ranked.json.gz",
+          "bytes": 31242,
+          "sha256": "11bb3d6b53df889f24314c0cb8b9972f6cc8f4def62a61307198d703b2295c54"
+        }
+      },
+      "external_existing_metrics": {
+        "nonfinite_points": 0,
+        "external_rows": 192,
+        "scaled_rmse": 125851676.99021551,
+        "absolute_rmse": 0.00012585167699021553
+      }
+    },
+    {
+      "id": "04ebf88099832dc6b9cc9da1",
+      "task": "syneq_3258",
+      "seed": 2026121201,
+      "group": "variable_selected_constant",
+      "training": {
+        "rows": 128,
+        "width": 2,
+        "distinct_target_values": 119,
+        "nonzero_values": 118,
+        "min": 0.0,
+        "max": 6.420089967081525e-22,
+        "max_absolute": 6.420089967081525e-22,
+        "range": 6.420089967081525e-22,
+        "maximum_absolute_deviation_from_median": 6.420089967081525e-22,
+        "reported_scale": 1e-12,
+        "reported_scale_floor_applies": true,
+        "file": {
+          "path": "/workspace/scratch/f3ac6639f586/erbench-confirmation-run-20261212/panel/train/04ebf88099832dc6b9cc9da1.bin",
+          "bytes": 3080,
+          "sha256": "bb797471a063b099bb45d0679e9fd70a02afa86d9bb6c2fc474e3721e4301630"
+        }
+      },
+      "selected": {
+        "rank": 1,
+        "selected": true,
+        "family": "constant",
+        "expression": "0",
+        "complexity": 1,
+        "parameters": 1,
+        "interior_nmse": 1.0666667982077658,
+        "edge_nmse": 1.0666666666666667,
+        "selection_score": 1.0773334661898435,
+        "training_prediction_sha256": "5f70bf18a086007016e948b04aed3b82103a36bea41755b6cddfaf10ace3c6ef"
+      },
+      "ranked_count": 233,
+      "files": {
+        "selection": {
+          "path": "/workspace/scratch/0aa1e7fd75ea/stability-study/run-20261212/runs/underflow-stable/04ebf88099832dc6b9cc9da1/selection.json",
+          "bytes": 590,
+          "sha256": "f8365b96a47a0dbf56f18e4d7555bbcded0154d385ce0ea882f235862a02a89f"
+        },
+        "ranked": {
+          "path": "/workspace/scratch/0aa1e7fd75ea/stability-study/run-20261212/runs/underflow-stable/04ebf88099832dc6b9cc9da1/ranked.json.gz",
+          "bytes": 29653,
+          "sha256": "5805f3ffde6c7eae8ce6cf7cebed7aff14f6cb08ff953e7a6f07e3ea4395a014"
+        }
+      },
+      "external_existing_metrics": {
+        "nonfinite_points": 0,
+        "external_rows": 128,
+        "scaled_rmse": 763071958848.2542,
+        "absolute_rmse": 0.763071958848254
+      }
+    },
+    {
+      "id": "0b620d0f392d0bf07b16d2e2",
+      "task": "syneq_321",
+      "seed": 2026121203,
+      "group": "already_constant_minus_one",
+      "training": {
+        "rows": 128,
+        "width": 2,
+        "distinct_target_values": 1,
+        "nonzero_values": 128,
+        "min": -1.0,
+        "max": -1.0,
+        "max_absolute": 1.0,
+        "range": 0.0,
+        "maximum_absolute_deviation_from_median": 0.0,
+        "reported_scale": 1e-12,
+        "reported_scale_floor_applies": true,
+        "file": {
+          "path": "/workspace/scratch/f3ac6639f586/erbench-confirmation-run-20261212/panel/train/0b620d0f392d0bf07b16d2e2.bin",
+          "bytes": 3080,
+          "sha256": "27532e7d1f551b86348e93fad25ba316b019cf19a6bc150c41e0394b98fb12eb"
+        }
+      },
+      "selected": {
+        "rank": 1,
+        "selected": true,
+        "family": "projected_coordinate",
+        "expression": "(-1)",
+        "complexity": 1,
+        "parameters": 0,
+        "interior_nmse": 0.0,
+        "edge_nmse": 0.0,
+        "selection_score": 1.01e-15,
+        "training_prediction_sha256": "1a8eda260c7d852b89e9ab547ed8e7283e194e889a62f3d7d00fc6368e9b9bcd"
+      },
+      "ranked_count": 231,
+      "files": {
+        "selection": {
+          "path": "/workspace/scratch/0aa1e7fd75ea/stability-study/run-20261212/runs/underflow-stable/0b620d0f392d0bf07b16d2e2/selection.json",
+          "bytes": 565,
+          "sha256": "2e9d1ce809c012b8d0797699d33eb6f84e3c40376c19bb0137b304b02a21613b"
+        },
+        "ranked": {
+          "path": "/workspace/scratch/0aa1e7fd75ea/stability-study/run-20261212/runs/underflow-stable/0b620d0f392d0bf07b16d2e2/ranked.json.gz",
+          "bytes": 12795,
+          "sha256": "899329c98c9c734c03ebabefaf7eded98a90712018f28b0e4fad6d107924e207"
+        }
+      },
+      "external_existing_metrics": {
+        "nonfinite_points": 0,
+        "external_rows": 128,
+        "scaled_rmse": 331969118697.20575,
+        "absolute_rmse": 0.3319691186972057
+      }
+    },
+    {
+      "id": "29a4d596e24c469dc7c19824",
+      "task": "syneq_3258",
+      "seed": 2026121203,
+      "group": "variable_selected_constant",
+      "training": {
+        "rows": 128,
+        "width": 2,
+        "distinct_target_values": 43,
+        "nonzero_values": 42,
+        "min": 0.0,
+        "max": 5.886529266448662e-19,
+        "max_absolute": 5.886529266448662e-19,
+        "range": 5.886529266448662e-19,
+        "maximum_absolute_deviation_from_median": 5.886529266448662e-19,
+        "reported_scale": 1e-12,
+        "reported_scale_floor_applies": true,
+        "file": {
+          "path": "/workspace/scratch/f3ac6639f586/erbench-confirmation-run-20261212/panel/train/29a4d596e24c469dc7c19824.bin",
+          "bytes": 3080,
+          "sha256": "5aa0758b33e1f4a1010ca86614355385470c85fc276a4edf2c28885c73361c4b"
+        }
+      },
+      "selected": {
+        "rank": 1,
+        "selected": true,
+        "family": "constant",
+        "expression": "0",
+        "complexity": 1,
+        "parameters": 1,
+        "interior_nmse": 1.0666666666691538,
+        "edge_nmse": 1.0666666666666667,
+        "selection_score": 1.0773333333358452,
+        "training_prediction_sha256": "5f70bf18a086007016e948b04aed3b82103a36bea41755b6cddfaf10ace3c6ef"
+      },
+      "ranked_count": 259,
+      "files": {
+        "selection": {
+          "path": "/workspace/scratch/0aa1e7fd75ea/stability-study/run-20261212/runs/underflow-stable/29a4d596e24c469dc7c19824/selection.json",
+          "bytes": 590,
+          "sha256": "7411d2d9025fc4f5532e0023ce42ea490358e6f6828279beb00dc0f51e55f8e9"
+        },
+        "ranked": {
+          "path": "/workspace/scratch/0aa1e7fd75ea/stability-study/run-20261212/runs/underflow-stable/29a4d596e24c469dc7c19824/ranked.json.gz",
+          "bytes": 28871,
+          "sha256": "01ec1c57389f89b1c12943cb02549c1963adacf6dffe986e225b41a51bdd42fb"
+        }
+      },
+      "external_existing_metrics": {
+        "nonfinite_points": 0,
+        "external_rows": 128,
+        "scaled_rmse": 1731401908456.6606,
+        "absolute_rmse": 1.7314019084566603
+      }
+    },
+    {
+      "id": "2e8dfda639090481179f2f16",
+      "task": "syneq_4759",
+      "seed": 2026121203,
+      "group": "variable_selected_nonlinear",
+      "training": {
+        "rows": 256,
+        "width": 4,
+        "distinct_target_values": 256,
+        "nonzero_values": 256,
+        "min": 1.6542870291017e-310,
+        "max": 1.1586456379184375e-117,
+        "max_absolute": 1.1586456379184375e-117,
+        "range": 1.1586456379184375e-117,
+        "maximum_absolute_deviation_from_median": 1.1586456379184375e-117,
+        "reported_scale": 1e-12,
+        "reported_scale_floor_applies": true,
+        "file": {
+          "path": "/workspace/scratch/f3ac6639f586/erbench-confirmation-run-20261212/panel/train/2e8dfda639090481179f2f16.bin",
+          "bytes": 10248,
+          "sha256": "537103bc6e067152ba3c8fd3b412ce93a150a269539120bc768c744c8c77cc80"
+        }
+      },
+      "selected": {
+        "rank": 1,
+        "selected": true,
+        "family": "coupled_terms",
+        "expression": "-1.2507009067261883E-128+(2.361672335708137)*exp(-Abs(x_3))+(0.9997665502839025)*x_1*exp(-Abs(x_3))+(-1.0081227467125868)*x_3*exp(-Abs(x_3))",
+        "complexity": 26,
+        "parameters": 4,
+        "interior_nmse": 6.925013476238502e-09,
+        "edge_nmse": 8.457976012420909e-09,
+        "selection_score": 1.0657049775650346e-08,
+        "training_prediction_sha256": "02dd3069c05c5c960473f7b1c08f8ca12ed80207160f56379e53d298434aec18"
+      },
+      "ranked_count": 297,
+      "files": {
+        "selection": {
+          "path": "/workspace/scratch/0aa1e7fd75ea/stability-study/run-20261212/runs/underflow-stable/2e8dfda639090481179f2f16/selection.json",
+          "bytes": 745,
+          "sha256": "5a53bba5a32e14db72675614249ca361ebab80320c7c07a652d31542882be80f"
+        },
+        "ranked": {
+          "path": "/workspace/scratch/0aa1e7fd75ea/stability-study/run-20261212/runs/underflow-stable/2e8dfda639090481179f2f16/ranked.json.gz",
+          "bytes": 36957,
+          "sha256": "45c10ae7c0d245fe549f38ee44f11f4b4875aa19e4a9d2cb2086d21cb3965039"
+        }
+      },
+      "external_existing_metrics": {
+        "nonfinite_points": 0,
+        "external_rows": 256,
+        "scaled_rmse": 6441506559359230.0,
+        "absolute_rmse": 6441.506559359229
+      }
+    },
+    {
+      "id": "307635d56a6db107c0b5d666",
+      "task": "syneq_157",
+      "seed": 2026121203,
+      "group": "already_constant_zero",
+      "training": {
+        "rows": 64,
+        "width": 1,
+        "distinct_target_values": 1,
+        "nonzero_values": 0,
+        "min": 0.0,
+        "max": 0.0,
+        "max_absolute": 0.0,
+        "range": 0.0,
+        "maximum_absolute_deviation_from_median": 0.0,
+        "reported_scale": 1e-12,
+        "reported_scale_floor_applies": true,
+        "file": {
+          "path": "/workspace/scratch/f3ac6639f586/erbench-confirmation-run-20261212/panel/train/307635d56a6db107c0b5d666.bin",
+          "bytes": 1032,
+          "sha256": "48858872644afe9018479e0341c44563aca37e1c6791b93ed8104603e15ba73b"
+        }
+      },
+      "selected": {
+        "rank": 1,
+        "selected": true,
+        "family": "constant",
+        "expression": "0",
+        "complexity": 1,
+        "parameters": 1,
+        "interior_nmse": 0.0,
+        "edge_nmse": 0.0,
+        "selection_score": 1.01e-15,
+        "training_prediction_sha256": "076a27c79e5ace2a3d47f9dd2e83e4ff6ea8872b3c2218f66c92b89b55f36560"
+      },
+      "ranked_count": 5,
+      "files": {
+        "selection": {
+          "path": "/workspace/scratch/0aa1e7fd75ea/stability-study/run-20261212/runs/underflow-stable/307635d56a6db107c0b5d666/selection.json",
+          "bytes": 546,
+          "sha256": "0f8731b252b33c7a29fe1ee0af34cc4b7b866ed9fcfdee5dd0b03766657e5d68"
+        },
+        "ranked": {
+          "path": "/workspace/scratch/0aa1e7fd75ea/stability-study/run-20261212/runs/underflow-stable/307635d56a6db107c0b5d666/ranked.json.gz",
+          "bytes": 298,
+          "sha256": "a2d3d4ebdbc1a2d17fff8da9ac28d1fccebab45f39619bd00e839970d6a8a761"
+        }
+      },
+      "external_existing_metrics": {
+        "nonfinite_points": 0,
+        "external_rows": 64,
+        "scaled_rmse": 26604263.781354096,
+        "absolute_rmse": 2.6604263781354095e-05
+      }
+    },
+    {
+      "id": "6f0afbedfe0945eb9b3c9bea",
+      "task": "syneq_2988",
+      "seed": 2026121201,
+      "group": "variable_selected_nonlinear",
+      "training": {
+        "rows": 192,
+        "width": 3,
+        "distinct_target_values": 192,
+        "nonzero_values": 191,
+        "min": -4.45335261913041e-308,
+        "max": 2.8808850588216396e-158,
+        "max_absolute": 2.8808850588216396e-158,
+        "range": 2.8808850588216396e-158,
+        "maximum_absolute_deviation_from_median": 2.8808850588216396e-158,
+        "reported_scale": 1e-12,
+        "reported_scale_floor_applies": true,
+        "file": {
+          "path": "/workspace/scratch/f3ac6639f586/erbench-confirmation-run-20261212/panel/train/6f0afbedfe0945eb9b3c9bea.bin",
+          "bytes": 6152,
+          "sha256": "8f9962c3aad5bd1bf7f32e0185da012bae4df0089c91b9a34a512958d1f77057"
+        }
+      },
+      "selected": {
+        "rank": 1,
+        "selected": true,
+        "family": "coupled_terms",
+        "expression": "(110.36691096072963)*exp(-Abs(x_2))+(-0.2337208399873879)*x_0*exp(-Abs(x_2))",
+        "complexity": 15,
+        "parameters": 2,
+        "interior_nmse": 0.00014077484310002984,
+        "edge_nmse": 0.03374983816707563,
+        "selection_score": 0.03881231389213697,
+        "training_prediction_sha256": "5f19e26a208373bbdd5e779958255feeee782d304e42154407dbebffded66a49"
+      },
+      "ranked_count": 315,
+      "files": {
+        "selection": {
+          "path": "/workspace/scratch/0aa1e7fd75ea/stability-study/run-20261212/runs/underflow-stable/6f0afbedfe0945eb9b3c9bea/selection.json",
+          "bytes": 677,
+          "sha256": "faaecec09df28607ee36516bc4ec6a77185679c26254614d03192d5d20e70dc8"
+        },
+        "ranked": {
+          "path": "/workspace/scratch/0aa1e7fd75ea/stability-study/run-20261212/runs/underflow-stable/6f0afbedfe0945eb9b3c9bea/ranked.json.gz",
+          "bytes": 30925,
+          "sha256": "d988ed554b73c50e8b3ed8ec78a2c56484fa967caaae3824fccbccce2d67e2ea"
+        }
+      },
+      "external_existing_metrics": {
+        "nonfinite_points": 0,
+        "external_rows": 192,
+        "scaled_rmse": 52447465063552.84,
+        "absolute_rmse": 52.447465063552855
+      }
+    },
+    {
+      "id": "7415e4cf299374664786c0bb",
+      "task": "syneq_2744",
+      "seed": 2026121201,
+      "group": "variable_selected_nonlinear",
+      "training": {
+        "rows": 192,
+        "width": 3,
+        "distinct_target_values": 192,
+        "nonzero_values": 192,
+        "min": -2.010495282264053e-23,
+        "max": -1.3334803204989005e-68,
+        "max_absolute": 2.010495282264053e-23,
+        "range": 2.010495282264053e-23,
+        "maximum_absolute_deviation_from_median": 2.010495282264053e-23,
+        "reported_scale": 1e-12,
+        "reported_scale_floor_applies": true,
+        "file": {
+          "path": "/workspace/scratch/f3ac6639f586/erbench-confirmation-run-20261212/panel/train/7415e4cf299374664786c0bb.bin",
+          "bytes": 6152,
+          "sha256": "72e1a0e4afc16eb451b428f97d34d84473690826c980c10ee907e25681ca3764"
+        }
+      },
+      "selected": {
+        "rank": 1,
+        "selected": true,
+        "family": "residual_recalibration",
+        "expression": "-1.2594447232683555E-31+(0.9999993769040761)*(-exp(-1.5345826659800383+(0.9999711952585754)*x_1+(-3.1000740739257202E-6)*(x_2/x_1)+(6.707957562623548E-12)*x_1**2*x_2+(-5.776114022968841E-15)*(1-(x_1*x_2)**2)+(-3.9514909393942866E-7)*cos((x_2/x_1))+(1.7972072299472236E-15)*x_1**5+(-0.4511370156058017)*atan(x_1)+(1.746900239015772)*log((x_1/x_2))+(0.7469228628444963)*log((x_1*x_2))))+(-0.3662755289808336)*(-5.96193767862583E-31+(4.401355657218247E-31)*cos(x_1)+(1.6285062164984057E-31)*(x_2/x_1))",
+        "complexity": 83,
+        "parameters": 16,
+        "interior_nmse": 5.5685731319110764e-14,
+        "edge_nmse": 7.687326396767002e-13,
+        "selection_score": 1.4067807306083615e-12,
+        "training_prediction_sha256": "1649c1ef535d49adde49771e64e1af5fb568266d8fcaff469c8ae8ed142ee635"
+      },
+      "ranked_count": 356,
+      "files": {
+        "selection": {
+          "path": "/workspace/scratch/0aa1e7fd75ea/stability-study/run-20261212/runs/underflow-stable/7415e4cf299374664786c0bb/selection.json",
+          "bytes": 1117,
+          "sha256": "da0b3f02d1fe46bb1aae38c4ddedb4bdd3815854c66556c587e4a9c8745e0832"
+        },
+        "ranked": {
+          "path": "/workspace/scratch/0aa1e7fd75ea/stability-study/run-20261212/runs/underflow-stable/7415e4cf299374664786c0bb/ranked.json.gz",
+          "bytes": 45636,
+          "sha256": "ff27c652b75758b2e4ed72d2c0b3daa187949d5187379850830c2e25ac066522"
+        }
+      },
+      "external_existing_metrics": {
+        "nonfinite_points": 0,
+        "external_rows": 192,
+        "scaled_rmse": 689463315.7764696,
+        "absolute_rmse": 0.0006894633157764697
+      }
+    },
+    {
+      "id": "d8f72eed34b3c7d4ed3c655a",
+      "task": "syneq_3258",
+      "seed": 2026121202,
+      "group": "variable_selected_nonlinear",
+      "training": {
+        "rows": 128,
+        "width": 2,
+        "distinct_target_values": 128,
+        "nonzero_values": 128,
+        "min": 3.199398493772164e-197,
+        "max": 6.206608682381321e-58,
+        "max_absolute": 6.206608682381321e-58,
+        "range": 6.206608682381321e-58,
+        "maximum_absolute_deviation_from_median": 6.206608682381321e-58,
+        "reported_scale": 1e-12,
+        "reported_scale_floor_applies": true,
+        "file": {
+          "path": "/workspace/scratch/f3ac6639f586/erbench-confirmation-run-20261212/panel/train/d8f72eed34b3c7d4ed3c655a.bin",
+          "bytes": 3080,
+          "sha256": "35b27a77f13de662ccb2b50dfa68294b515b8681b6987fccc3acabecf9cc51ef"
+        }
+      },
+      "selected": {
+        "rank": 1,
+        "selected": true,
+        "family": "nested_coordinate",
+        "expression": "((1+(1/(x_1/x_0)))/(exp((x_1+x_0))-(-3.506752494843029E46)))",
+        "complexity": 8,
+        "parameters": 1,
+        "interior_nmse": 3.44318096776853e-38,
+        "edge_nmse": 3.0067127589231924e-21,
+        "selection_score": 1.0800000000000002e-15,
+        "training_prediction_sha256": "b63e5e5af1cb57cda3620b057b56d153c4f091606aa9a22d568e33b1e1e1fb78"
+      },
+      "ranked_count": 305,
+      "files": {
+        "selection": {
+          "path": "/workspace/scratch/0aa1e7fd75ea/stability-study/run-20261212/runs/underflow-stable/d8f72eed34b3c7d4ed3c655a/selection.json",
+          "bytes": 668,
+          "sha256": "1a547a31d7cea683536e8493e927a15cefa7e84ad79cd14d683b2536b89b59df"
+        },
+        "ranked": {
+          "path": "/workspace/scratch/0aa1e7fd75ea/stability-study/run-20261212/runs/underflow-stable/d8f72eed34b3c7d4ed3c655a/ranked.json.gz",
+          "bytes": 37476,
+          "sha256": "ea5a3e6c85d7b8c8d27f976b581248453e429b391a43243fe0f754b4ebc588c4"
+        }
+      },
+      "external_existing_metrics": {
+        "nonfinite_points": 0,
+        "external_rows": 128,
+        "scaled_rmse": 34357773626846.473,
+        "absolute_rmse": 34.35777362684647
+      },
+      "existing_rank_1_and_2_comparison": [
+        {
+          "rank": 1,
+          "selected": true,
+          "family": "nested_coordinate",
+          "expression": "((1+(1/(x_1/x_0)))/(exp((x_1+x_0))-(-3.506752494843029E46)))",
+          "complexity": 8,
+          "parameters": 1,
+          "interior_nmse": 3.44318096776853e-38,
+          "edge_nmse": 3.0067127589231924e-21,
+          "selection_score": 1.0800000000000002e-15,
+          "training_prediction_sha256": "b63e5e5af1cb57cda3620b057b56d153c4f091606aa9a22d568e33b1e1e1fb78"
+        },
+        {
+          "rank": 2,
+          "selected": false,
+          "family": "nested_argument",
+          "expression": "(((1*(x_1**(-1)))*(x_0+x_1))*(exp((x_0+x_1))**(-1)))",
+          "complexity": 9,
+          "parameters": 1,
+          "interior_nmse": 3.44318096776853e-38,
+          "edge_nmse": 1.3147681790752667e-32,
+          "selection_score": 1.0900000000000002e-15,
+          "training_prediction_sha256": "520f6ddf5421943bcd603ad9f9b51df9a99630a473a49baa300de5532b10299c"
+        }
+      ]
+    },
+    {
+      "id": "dc9aa32b238d8832f96f74af",
+      "task": "syneq_321",
+      "seed": 2026121202,
+      "group": "already_constant_minus_one",
+      "training": {
+        "rows": 192,
+        "width": 3,
+        "distinct_target_values": 1,
+        "nonzero_values": 192,
+        "min": -1.0,
+        "max": -1.0,
+        "max_absolute": 1.0,
+        "range": 0.0,
+        "maximum_absolute_deviation_from_median": 0.0,
+        "reported_scale": 1e-12,
+        "reported_scale_floor_applies": true,
+        "file": {
+          "path": "/workspace/scratch/f3ac6639f586/erbench-confirmation-run-20261212/panel/train/dc9aa32b238d8832f96f74af.bin",
+          "bytes": 6152,
+          "sha256": "9de185bd1f2714baf549105a3177486a5c81922085014a8a1e34b0dfe0cf1c68"
+        }
+      },
+      "selected": {
+        "rank": 1,
+        "selected": true,
+        "family": "projected_coordinate",
+        "expression": "(-1)",
+        "complexity": 1,
+        "parameters": 0,
+        "interior_nmse": 0.0,
+        "edge_nmse": 0.0,
+        "selection_score": 1.01e-15,
+        "training_prediction_sha256": "9595b7e1d29acea9ceb0eddbe75382f694e3934220e081cd1365b2854e2459f5"
+      },
+      "ranked_count": 256,
+      "files": {
+        "selection": {
+          "path": "/workspace/scratch/0aa1e7fd75ea/stability-study/run-20261212/runs/underflow-stable/dc9aa32b238d8832f96f74af/selection.json",
+          "bytes": 566,
+          "sha256": "d4340669e98d8445e65f36d17bb0febe58123b02cfc931842f752311ce5d5ec2"
+        },
+        "ranked": {
+          "path": "/workspace/scratch/0aa1e7fd75ea/stability-study/run-20261212/runs/underflow-stable/dc9aa32b238d8832f96f74af/ranked.json.gz",
+          "bytes": 12864,
+          "sha256": "f944c38fee88f00fae987bb571e997ef42d95bc3a8ddef9d148e2de42606fdb6"
+        }
+      },
+      "external_existing_metrics": {
+        "nonfinite_points": 0,
+        "external_rows": 192,
+        "scaled_rmse": 7166940526631346.0,
+        "absolute_rmse": 7166.940526631344
+      }
+    },
+    {
+      "id": "e1b60fdd6edc0e8ac4f9ec6c",
+      "task": "syneq_3278",
+      "seed": 2026121202,
+      "group": "variable_selected_nonlinear",
+      "training": {
+        "rows": 192,
+        "width": 3,
+        "distinct_target_values": 192,
+        "nonzero_values": 192,
+        "min": 4.54010668096385e-249,
+        "max": 1.1924865792411969e-119,
+        "max_absolute": 1.1924865792411969e-119,
+        "range": 1.1924865792411969e-119,
+        "maximum_absolute_deviation_from_median": 1.1924865792411969e-119,
+        "reported_scale": 1e-12,
+        "reported_scale_floor_applies": true,
+        "file": {
+          "path": "/workspace/scratch/f3ac6639f586/erbench-confirmation-run-20261212/panel/train/e1b60fdd6edc0e8ac4f9ec6c.bin",
+          "bytes": 6152,
+          "sha256": "2162775a3c017394de62420b15a86337a00818106e6b2ce5cc566fda55ceff4c"
+        }
+      },
+      "selected": {
+        "rank": 1,
+        "selected": true,
+        "family": "exp_forward",
+        "expression": "exp(-5.158155654704713+(-1.0034876123226124)*x_0+(-10.953874596479524)*exp(-Abs(x_1))+(0.16936332112573793)*Abs(x_1)+(-0.010696307951271102)*x_1*sqrt(Abs(x_1))+(5.594240930473618E-7)*x_1**3+(3.6533099442315)*exp(-x_1**2))",
+        "complexity": 40,
+        "parameters": 7,
+        "interior_nmse": 0.030108103369615113,
+        "edge_nmse": 0.004935490027505563,
+        "selection_score": 0.04215134471746115,
+        "training_prediction_sha256": "b98ae9fa024a0376442f4921c510294fda1847937479f3399bb6f8f5ee53c9eb"
+      },
+      "ranked_count": 351,
+      "files": {
+        "selection": {
+          "path": "/workspace/scratch/0aa1e7fd75ea/stability-study/run-20261212/runs/underflow-stable/e1b60fdd6edc0e8ac4f9ec6c/selection.json",
+          "bytes": 822,
+          "sha256": "af19b21e6ea51f8ec984e1fa702344a37638f1401880d6c4e4d50694b29c21cc"
+        },
+        "ranked": {
+          "path": "/workspace/scratch/0aa1e7fd75ea/stability-study/run-20261212/runs/underflow-stable/e1b60fdd6edc0e8ac4f9ec6c/ranked.json.gz",
+          "bytes": 41552,
+          "sha256": "4fa28314ebae4e03bfea4be0501993238a957ced880ad7500f7a6f486581be1f"
+        }
+      },
+      "external_existing_metrics": {
+        "nonfinite_points": 0,
+        "external_rows": 192,
+        "scaled_rmse": 3.04166461442856e+41,
+        "absolute_rmse": 3.0416646144285606e+29
+      }
+    }
+  ]
+}

@@ -10,8 +10,8 @@ final class OuterFunctionSearch {
     private OuterFunctionSearch() {}
 
     private enum Link {
-        EXP("exp_forward", "exp(", ")", 1, Math::log, OuterFunctionSearch::positiveExp),
-        NEGATIVE_EXP("negative_exp_forward", "-exp(", ")", 2, y -> Math.log(-y), v -> -positiveExp(v)),
+        EXP("exp_forward", "exp(", ")", 1, Math::log, Math::exp),
+        NEGATIVE_EXP("negative_exp_forward", "-exp(", ")", 2, y -> Math.log(-y), v -> -Math.exp(v)),
         LOG("log_forward", "log(", ")", 1, OuterFunctionSearch::positiveExp, Math::log),
         RECIPROCAL("reciprocal_forward", "(1/(", "))", 2, v -> 1.0 / v, v -> 1.0 / v);
 
@@ -49,6 +49,8 @@ final class OuterFunctionSearch {
         return candidates;
     }
 
+    /** A logarithm's inverse training transform must remain positive and invertible.
+     * Forward exponential predictions instead retain a correctly rounded zero. */
     private static double positiveExp(double x) {
         double value = Math.exp(x);
         return value > 0 && Double.isFinite(value) ? value : Double.NaN;
