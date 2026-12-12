@@ -2,7 +2,7 @@
   "schema_version": 1,
   "release_version": "0.5.5",
   "status": "PREPARED_INTERVAL_AUDIT_NOT_RELEASE_ACCEPTANCE",
-  "audit_completed_utc": "2026-12-12T15:15:28.504068+00:00",
+  "audit_completed_utc": "2026-12-12T17:23:13.186867+00:00",
   "user_date": "2026-12-12",
   "user_timezone": "Europe/Berlin",
   "repository": "https://github.com/carstenartur/Regelsuche",
@@ -38,14 +38,13 @@
     "is_candidate_ancestor": true
   },
   "candidate": {
-    "commit": "95ea27347dd378a42e3ffb490cc36ae745f6d678",
-    "tree": "2d95f904ca8b9c1b9a646897bd73c0da7d9c7f65",
+    "commit": "50409b989743f96c45f5f7bc5b2cb770e3283345",
+    "tree": "f196b4ef8d6cd401e5c2db9be4539d3786ddca37",
     "parents": [
-      "4e2e3b0de9b2eba028c7c2449620c4f075ee1fdb"
+      "2b6f542d64a7f39be37f3c670cefba355bdf7c54",
+      "dc8577431e79a5ddbca20a6632499161a0b48ee4"
     ],
-    "public_url": "https://github.com/carstenartur/Regelsuche/commit/95ea27347dd378a42e3ffb490cc36ae745f6d678",
-    "local_same_tree_commit": "06fb3b8d5eaaa3b7b379c933b2a32e980f2e3f12",
-    "full_tree_equality_verified": true,
+    "public_url": "https://github.com/carstenartur/Regelsuche/commit/50409b989743f96c45f5f7bc5b2cb770e3283345",
     "pull_request": 1685,
     "pull_request_base": "main",
     "pull_request_draft": false
@@ -63,12 +62,12 @@
     "final_release_dry_run": "PENDING",
     "published_artifact_and_consumer_qualification": "PENDING"
   },
-  "interval": "v0.5.4..95ea27347dd378a42e3ffb490cc36ae745f6d678",
+  "interval": "v0.5.4..50409b989743f96c45f5f7bc5b2cb770e3283345",
   "counts": {
-    "listed_pull_requests": 230,
-    "confirmed_merges": 222,
+    "listed_pull_requests": 232,
+    "confirmed_merges": 224,
     "confirmed_merges_in_accepted_main": 217,
-    "confirmed_merges_only_in_candidate_branch": 5,
+    "confirmed_merges_only_in_candidate_branch": 7,
     "closed_with_integrated_head_not_individually_merged": 4,
     "open_research_pull_requests": 4,
     "newly_completed_delivery_issues": 0
@@ -304,7 +303,9 @@
       1688,
       1689,
       1690,
-      1691
+      1691,
+      1692,
+      1693
     ],
     "open_research_head": [
       1682,
@@ -321,8 +322,8 @@
   },
   "csv": {
     "path": "docs/releases/0.5.5-prs-2026-12-12.csv",
-    "rows": 230,
-    "sha256": "af1b6aa619721f19f934a8ae321468de6153b4a09a5fc7f4134b8a7c1532ccb9"
+    "rows": 232,
+    "sha256": "6e81b6c61f646ad8fb6bd43c0018cdcd7bd3708192c9023a849af61a2c524724"
   },
   "historical_preservation": [
     {
@@ -339,7 +340,7 @@
   "historical_csv_reconciliation": {
     "retained_rows": 199,
     "all_actual_merge_commits_unchanged": true,
-    "additional_confirmed_merges": 23,
+    "additional_confirmed_merges": 25,
     "additional_row_numbers": [
       1591,
       1662,
@@ -371,7 +372,9 @@
       1688,
       1689,
       1690,
-      1691
+      1691,
+      1692,
+      1693
     ]
   },
   "discovery_and_completeness": {
@@ -379,16 +382,16 @@
     "pr_api_pages": 3,
     "pr_api_records": 300,
     "pr_number_range": [
-      1392,
-      1691
+      1394,
+      1693
     ],
-    "merged_search_records": 223,
+    "merged_search_records": 225,
     "merged_search_incomplete": false,
     "search_excluded_as_already_in_previous_tag": [
       1455
     ],
-    "interval_commit_count": 888,
-    "merge_message_pr_references": 149,
+    "interval_commit_count": 893,
+    "merge_message_pr_references": 151,
     "merge_message_refs_outside_api_snapshot": [],
     "historical_closed_alternatives_without_reachable_head": [
       1462,
@@ -419,17 +422,19 @@
         "sorted_sha_list_sha256": "42501b86f78947190b7be718a4f9e9812bbc13c65ea33234d9db32fdaff4fcdd"
       },
       "candidate": {
-        "commits": 4236,
-        "sorted_sha_list_sha256": "3d678bd12c064c7050b7eb6be934f4bc9ce15b80629cc5cc9c76607979d552b4"
+        "commits": 4241,
+        "sorted_sha_list_sha256": "86b9eb596ce95675db18e711177585b36074937f1f53a9ce9b040739bceff0f5"
       }
     },
     "reproduction": [
-      "git merge-base 40b391317f441f7b60292b67210e35767d81479c 95ea27347dd378a42e3ffb490cc36ae745f6d678",
-      "git rev-list 40b391317f441f7b60292b67210e35767d81479c",
-      "git rev-list 31094538ac4c773da1749159cce193ac42a6f1b9",
-      "git rev-list 95ea27347dd378a42e3ffb490cc36ae745f6d678",
+      "git --git-dir=/home/agent/regelsuche-completion-cache-20261212/release-audit/git-graph.git merge-base 40b391317f441f7b60292b67210e35767d81479c 50409b989743f96c45f5f7bc5b2cb770e3283345",
+      "git --git-dir=/home/agent/regelsuche-completion-cache-20261212/release-audit/git-graph.git rev-list 40b391317f441f7b60292b67210e35767d81479c",
+      "git --git-dir=/home/agent/regelsuche-completion-cache-20261212/release-audit/git-graph.git rev-list 31094538ac4c773da1749159cce193ac42a6f1b9",
+      "git --git-dir=/home/agent/regelsuche-completion-cache-20261212/release-audit/git-graph.git rev-list 50409b989743f96c45f5f7bc5b2cb770e3283345",
       "For each CSV row, verify membership of proof_commit in the three complete ancestry sets."
-    ]
+    ],
+    "git_graph_path": "/home/agent/regelsuche-completion-cache-20261212/release-audit/git-graph.git",
+    "git_graph_scope": "Complete isolated non-shallow bare graph; ancestry is not read from the separate shallow working-repository graph."
   },
   "issue_audit": {
     "newly_completed_delivery_issues": [],
@@ -449,7 +454,7 @@
         "closed_at": "2026-09-13T08:08:39Z",
         "github_updated_at": "2026-09-13T08:08:39Z",
         "body_sha256": "36b71d4abe953bc82df38b6e99dcb0aed67e106cff3a2aebec6ef0f09313b293",
-        "retrieved_at": "2026-12-12T15:06:24.307Z",
+        "retrieved_at": "2026-12-12T17:20:57.639Z",
         "new_delivery_completion": false,
         "discussion_items_read": 41,
         "assessment": "historical_qa_not_a_new_0.5.5_completion",
@@ -467,7 +472,7 @@
         "closed_at": "2026-08-23T15:18:53Z",
         "github_updated_at": "2026-08-23T15:18:53Z",
         "body_sha256": "3bc3cdf6f6dd8dd6af435f653408422ec74f8c1743e27da874cdd0ea18459c0f",
-        "retrieved_at": "2026-12-12T15:06:24.307Z",
+        "retrieved_at": "2026-12-12T17:21:12.018Z",
         "new_delivery_completion": false,
         "discussion_items_read": 21,
         "assessment": "historical_0.3.0_bounded_atlas",
@@ -496,7 +501,7 @@
         "closed_at": null,
         "github_updated_at": "2026-12-12T10:44:10Z",
         "body_sha256": "5f5e400e1accf3daab9a5216f3c3407449da51042fbe18b3298038d80656a5db",
-        "retrieved_at": "2026-12-12T15:06:24.307Z",
+        "retrieved_at": "2026-12-12T17:21:12.021Z",
         "new_delivery_completion": false,
         "discussion_items_read": 27,
         "assessment": "open_umbrella_or_delivery_issue_excluded_from_completed_issues"
@@ -510,7 +515,7 @@
         "closed_at": null,
         "github_updated_at": "2026-12-11T06:42:07Z",
         "body_sha256": "a53bcc3c213fd5b64d2435c7a35e40e0326a2678dd03a08a71fa95afc60ffbc3",
-        "retrieved_at": "2026-12-12T15:06:24.307Z",
+        "retrieved_at": "2026-12-12T17:21:12.050Z",
         "new_delivery_completion": false,
         "discussion_items_read": 8,
         "assessment": "open_umbrella_or_delivery_issue_excluded_from_completed_issues"
@@ -524,7 +529,7 @@
         "closed_at": "2026-08-23T15:57:58Z",
         "github_updated_at": "2026-08-23T15:57:59Z",
         "body_sha256": "518db46c8eb8a3e30445f2b843eb2d1c1f78d9b58440423464ae0c7bbf1e4f6d",
-        "retrieved_at": "2026-12-12T15:06:24.307Z",
+        "retrieved_at": "2026-12-12T17:21:12.000Z",
         "new_delivery_completion": false,
         "discussion_items_read": 17,
         "assessment": "historical_0.3.0_representation_foundation",
@@ -555,7 +560,7 @@
         "closed_at": null,
         "github_updated_at": "2026-12-12T14:41:34Z",
         "body_sha256": "ffe1365fc1862dca2d9fda9ded319ec2d19863d554396334c9132fbda278d503",
-        "retrieved_at": "2026-12-12T15:06:24.308Z",
+        "retrieved_at": "2026-12-12T17:21:12.055Z",
         "new_delivery_completion": false,
         "discussion_items_read": 44,
         "assessment": "open_umbrella_or_delivery_issue_excluded_from_completed_issues"
@@ -569,7 +574,7 @@
         "closed_at": null,
         "github_updated_at": "2026-12-12T06:35:34Z",
         "body_sha256": "4fa90e535bae6b7c37bd9a6b339b033a73820fa099312cf00a9739b2d3d8d0a8",
-        "retrieved_at": "2026-12-12T15:06:24.308Z",
+        "retrieved_at": "2026-12-12T17:21:12.252Z",
         "new_delivery_completion": false,
         "discussion_items_read": 26,
         "assessment": "open_umbrella_or_delivery_issue_excluded_from_completed_issues"
@@ -583,7 +588,7 @@
         "closed_at": "2026-09-01T04:25:13Z",
         "github_updated_at": "2026-09-05T03:46:00Z",
         "body_sha256": "4680fb30e5d2ff79384b8c482aab91a5e4baa996f0f80ae7fe20abd7a2c8ef52",
-        "retrieved_at": "2026-12-12T15:06:24.308Z",
+        "retrieved_at": "2026-12-12T17:21:12.263Z",
         "new_delivery_completion": false,
         "discussion_items_read": 3,
         "assessment": "historical_0.4.0_bounded_frozen_rule_composition",
@@ -607,7 +612,7 @@
         "closed_at": null,
         "github_updated_at": "2026-12-08T06:48:33Z",
         "body_sha256": "f648b2d4cabe437016e5334b0b4eb10feb5217877d6416316ba6727b7dd68866",
-        "retrieved_at": "2026-12-12T15:06:24.308Z",
+        "retrieved_at": "2026-12-12T17:21:12.017Z",
         "new_delivery_completion": false,
         "discussion_items_read": 34,
         "assessment": "open_umbrella_or_delivery_issue_excluded_from_completed_issues"
@@ -619,9 +624,9 @@
         "state": "open",
         "state_reason": "reopened",
         "closed_at": null,
-        "github_updated_at": "2026-12-12T11:42:45Z",
+        "github_updated_at": "2026-12-12T16:42:39Z",
         "body_sha256": "83bb515809caa15e9bce7cf23923f8b45eec69519981496a6c4d130be0f58ad4",
-        "retrieved_at": "2026-12-12T15:06:24.308Z",
+        "retrieved_at": "2026-12-12T17:21:12.540Z",
         "new_delivery_completion": false,
         "discussion_items_read": 150,
         "assessment": "open_umbrella_or_delivery_issue_excluded_from_completed_issues"
@@ -635,7 +640,7 @@
         "closed_at": null,
         "github_updated_at": "2026-12-11T09:41:48Z",
         "body_sha256": "7a83383b43e8ea4b906f3e16e6b70f9a7e7be10b64f135bc7fbec209c6d246d1",
-        "retrieved_at": "2026-12-12T15:06:24.308Z",
+        "retrieved_at": "2026-12-12T17:21:12.070Z",
         "new_delivery_completion": false,
         "discussion_items_read": 6,
         "assessment": "open_umbrella_or_delivery_issue_excluded_from_completed_issues"
@@ -649,7 +654,7 @@
         "closed_at": null,
         "github_updated_at": "2026-12-08T20:02:48Z",
         "body_sha256": "1f5c43e423b746d82ea55558b8641868e7215a719d73c8b9193497375b1d3e1a",
-        "retrieved_at": "2026-12-12T15:06:24.308Z",
+        "retrieved_at": "2026-12-12T17:21:12.090Z",
         "new_delivery_completion": false,
         "discussion_items_read": 30,
         "assessment": "open_umbrella_or_delivery_issue_excluded_from_completed_issues"
@@ -663,7 +668,7 @@
         "closed_at": null,
         "github_updated_at": "2026-12-11T17:46:58Z",
         "body_sha256": "de5518232c69e94cebcd25d6b5c4a05bc5ce74bc94c389e7d84807ad0d430146",
-        "retrieved_at": "2026-12-12T15:06:24.308Z",
+        "retrieved_at": "2026-12-12T17:21:12.091Z",
         "new_delivery_completion": false,
         "discussion_items_read": 13,
         "assessment": "open_umbrella_or_delivery_issue_excluded_from_completed_issues"
@@ -677,7 +682,7 @@
         "closed_at": null,
         "github_updated_at": "2026-12-09T13:38:23Z",
         "body_sha256": "92185c77c7ec323ee648f83619a88c484966d785bf4675ad6c30d768e7bc1730",
-        "retrieved_at": "2026-12-12T15:06:24.309Z",
+        "retrieved_at": "2026-12-12T17:21:12.123Z",
         "new_delivery_completion": false,
         "discussion_items_read": 44,
         "assessment": "open_umbrella_or_delivery_issue_excluded_from_completed_issues"
@@ -692,12 +697,18 @@
       1388
     ],
     "pr_discussions": {
-      "pull_requests": 230,
-      "items": 111,
-      "issue_comments": 110,
+      "pull_requests": 232,
+      "items": 112,
+      "issue_comments": 111,
       "review_submissions": 1,
       "inline_review_comments": 0,
-      "retrieval_errors": 0
+      "retrieval_errors": 0,
+      "prior_discussions_reused_after_unchanged_metadata_and_body_recheck": 229,
+      "fresh_discussion_prs": [
+        1685,
+        1692,
+        1693
+      ]
     },
     "issue_discussions": {
       "issues": 14,
@@ -717,148 +728,89 @@
   },
   "notes_snapshot": {
     "path": "docs/releases/0.5.5.md",
-    "sha256": "fd1342c4f05c3dc3cf039052f82ad957b1f28bfff29c1b06115d5d0a7bbcf5f3",
+    "sha256": "84d5f9f3cdc2806236932060bb873250e16c3b286309f851a3e883415dd9db13",
+    "reviewed_benchmark_notes_source": "10498e62748d6654c8e7c17649d4470920c6199c",
     "final_manifest_binding_pending": true
   },
   "source_retention": "Normalized release, PR, issue and discussion identities and content hashes are retained here and in the bound CSV. Public API URLs remain mutable; original full response snapshots were retained for independent read-only review. These source facts do not certify CI or release acceptance.",
   "public_api_sources": [
     {
-      "url": "https://api.github.com/repos/carstenartur/Regelsuche/git/commits/95ea27347dd378a42e3ffb490cc36ae745f6d678",
-      "snapshot_sha256": "2a54d5412e4ec32dbf28753b2f3e6d34677452233396e1d320ecbbe92a13dad1",
-      "snapshot_bytes": 1445,
-      "snapshot_saved_utc": "2026-12-12T15:06:07.206127+00:00"
-    },
-    {
-      "url": "https://api.github.com/search/issues?q=repo%3Acarstenartur%2FRegelsuche%20is%3Aissue%20is%3Aclosed%20closed%3A%3E%3D2026-12-02&per_page=100&page=1",
-      "snapshot_sha256": "b010d59cce1901a0e0304ec1f72f7743356a6e9ec4b14799657ba9c354dfeaca",
-      "snapshot_bytes": 80,
-      "snapshot_saved_utc": "2026-12-12T15:03:05.119024+00:00"
-    },
-    {
-      "url": "https://api.github.com/repos/carstenartur/Regelsuche/compare/v0.5.4...31094538ac4c773da1749159cce193ac42a6f1b9?per_page=1",
-      "snapshot_sha256": "24ed0816127aa0bb9219fd53d7edd3b2ae402e5ac3415ba411494530dfe64708",
-      "snapshot_bytes": 1355276,
-      "snapshot_saved_utc": "2026-12-12T15:03:07.003056+00:00"
-    },
-    {
-      "url": "https://api.github.com/search/issues?q=repo%3Acarstenartur%2FRegelsuche%20is%3Apr%20merged%3A%3E%3D2026-12-02&sort=created&order=asc&per_page=100&page=1",
-      "snapshot_sha256": "cbe4cd9c8b847fe99176825ea57e98dfdfe21c1f3d8b5955594e21787d3718a1",
-      "snapshot_bytes": 695795,
-      "snapshot_saved_utc": "2026-12-12T15:03:05.583032+00:00"
-    },
-    {
-      "url": "https://api.github.com/search/issues?q=repo%3Acarstenartur%2FRegelsuche%20is%3Apr%20merged%3A%3E%3D2026-12-02&sort=created&order=asc&per_page=100&page=2",
-      "snapshot_sha256": "85fcc2bb3b9bedf7d1484f1c4f500f0cfc8245fcddc7840bb989cad310c41c01",
-      "snapshot_bytes": 781149,
-      "snapshot_saved_utc": "2026-12-12T15:03:06.063040+00:00"
-    },
-    {
-      "url": "https://api.github.com/search/issues?q=repo%3Acarstenartur%2FRegelsuche%20is%3Apr%20merged%3A%3E%3D2026-12-02&sort=created&order=asc&per_page=100&page=3",
-      "snapshot_sha256": "6566ca2eb4168c3fa7f012921d3fa898dff8e61ec3729627228c218ef277c924",
-      "snapshot_bytes": 172604,
-      "snapshot_saved_utc": "2026-12-12T15:03:06.503048+00:00"
-    },
-    {
-      "url": "https://api.github.com/repos/carstenartur/Regelsuche/pulls/1591",
-      "snapshot_sha256": "5a5270d677f54b41eb21c4a1c01e7cdb536711c27e386e5064a8ffc2f4207418",
-      "snapshot_bytes": 21021,
-      "snapshot_saved_utc": "2026-12-12T15:12:36.160725+00:00"
-    },
-    {
-      "url": "https://api.github.com/repos/carstenartur/Regelsuche/pulls/1678",
-      "snapshot_sha256": "482461b9dda81aa143ab3758d3713b3ff4b6bbe243e6e6264d00a747baac9ab5",
-      "snapshot_bytes": 20490,
-      "snapshot_saved_utc": "2026-12-12T15:04:36.596681+00:00"
-    },
-    {
-      "url": "https://api.github.com/repos/carstenartur/Regelsuche/pulls/1679",
-      "snapshot_sha256": "f2718c44e668a783d750f0914400a823f74f852795a4f262b9e15c489de86369",
-      "snapshot_bytes": 20348,
-      "snapshot_saved_utc": "2026-12-12T15:04:37.028688+00:00"
-    },
-    {
-      "url": "https://api.github.com/repos/carstenartur/Regelsuche/pulls/1680",
-      "snapshot_sha256": "064ca6122f332c50c9cbc48a9ab259f707eefa3503ba1c980cf3a60c01c897e8",
-      "snapshot_bytes": 21116,
-      "snapshot_saved_utc": "2026-12-12T15:04:37.468696+00:00"
-    },
-    {
-      "url": "https://api.github.com/repos/carstenartur/Regelsuche/pulls/1682",
-      "snapshot_sha256": "1d31ed3609f0094c0827f67b13af60fb05af675eab1a6d17242467366b50d402",
-      "snapshot_bytes": 20130,
-      "snapshot_saved_utc": "2026-12-12T15:04:37.904704+00:00"
-    },
-    {
-      "url": "https://api.github.com/repos/carstenartur/Regelsuche/pulls/1683",
-      "snapshot_sha256": "f3670efc6169274997aa6a19b3aff8df7ac1826257ba1629da642685e700b85e",
-      "snapshot_bytes": 20101,
-      "snapshot_saved_utc": "2026-12-12T15:04:38.336711+00:00"
-    },
-    {
-      "url": "https://api.github.com/repos/carstenartur/Regelsuche/pulls/1684",
-      "snapshot_sha256": "f363e56b000c0c1690ba9f049792bc95bbb6c366862c9c733bc5131802471e1f",
-      "snapshot_bytes": 20369,
-      "snapshot_saved_utc": "2026-12-12T15:04:38.768716+00:00"
-    },
-    {
-      "url": "https://api.github.com/repos/carstenartur/Regelsuche/pulls/1685",
-      "snapshot_sha256": "3c4cb176f16652b52a5966e89692abdd53da6067b3ffc2907c94b857ff6e45c2",
-      "snapshot_bytes": 21535,
-      "snapshot_saved_utc": "2026-12-12T15:06:07.778136+00:00"
-    },
-    {
-      "url": "https://api.github.com/repos/carstenartur/Regelsuche/pulls/1685",
-      "snapshot_sha256": "c5bec6eb6e24c706863caa039079e9de2aed66c05a297b453d44c6b9925aedfd",
-      "snapshot_bytes": 20822,
-      "snapshot_saved_utc": "2026-12-12T15:04:39.216721+00:00"
-    },
-    {
-      "url": "https://api.github.com/repos/carstenartur/Regelsuche/pulls/1688",
-      "snapshot_sha256": "ec9758c20c71a40d28f652eab4d3a677fba4919a91f90ea6634e46b84a5e6410",
-      "snapshot_bytes": 20436,
-      "snapshot_saved_utc": "2026-12-12T15:04:39.652725+00:00"
-    },
-    {
-      "url": "https://api.github.com/repos/carstenartur/Regelsuche/pulls/1691",
-      "snapshot_sha256": "93ff50fb979ce82c251a0740dd6895b0ce7d62ffe7c0d56d35731528d0d34e83",
-      "snapshot_bytes": 20858,
-      "snapshot_saved_utc": "2026-12-12T15:04:40.088730+00:00"
-    },
-    {
-      "url": "https://api.github.com/repos/carstenartur/Regelsuche/pulls?state=all&sort=created&direction=desc&per_page=100&page=1",
-      "snapshot_sha256": "860bd2f086f3cf33e0fc9bbc4e5aa37b2ff5a74d26c7b6ca71ae5b9f827639cd",
-      "snapshot_bytes": 2090017,
-      "snapshot_saved_utc": "2026-12-12T15:03:03.606611+00:00"
-    },
-    {
-      "url": "https://api.github.com/repos/carstenartur/Regelsuche/pulls?state=all&sort=created&direction=desc&per_page=100&page=2",
-      "snapshot_sha256": "153d504f38f9eb9e6c6a5bdb8d3b9dd90542c3361b87079fc89df49dd7e797cb",
-      "snapshot_bytes": 1939997,
-      "snapshot_saved_utc": "2026-12-12T15:03:04.139007+00:00"
-    },
-    {
-      "url": "https://api.github.com/repos/carstenartur/Regelsuche/pulls?state=all&sort=created&direction=desc&per_page=100&page=3",
-      "snapshot_sha256": "7b8ca011267646677459f4120dbed78541bbe49c839da9f992f7b508ecb0e15b",
-      "snapshot_bytes": 2049388,
-      "snapshot_saved_utc": "2026-12-12T15:03:04.691016+00:00"
-    },
-    {
-      "url": "https://api.github.com/repos/carstenartur/Regelsuche/git/tags/ea4789c29eb8f73b2b32bcf3b7bc005ce9077049",
-      "snapshot_sha256": "cfa337215eb51509c39d5299f15b9884c355e9417b9a6f4f55ccdd096a43e87e",
-      "snapshot_bytes": 708,
-      "snapshot_saved_utc": "2026-12-12T15:03:02.962986+00:00"
-    },
-    {
       "url": "https://api.github.com/repos/carstenartur/Regelsuche/releases?per_page=100",
-      "snapshot_sha256": "b6ca38af83d6f4ac8cc765c48c51a06d587387d10206355fe719f8080ecf8c34",
+      "snapshot_sha256": "911db158f9ae086ac8a42b073963ac199990c1d82d687db361f0c5f5f1e382a6",
       "snapshot_bytes": 425289,
-      "snapshot_saved_utc": "2026-12-12T15:03:02.162971+00:00"
+      "snapshot_saved_utc": "2026-12-12T17:16:56.637Z"
     },
     {
       "url": "https://api.github.com/repos/carstenartur/Regelsuche/git/matching-refs/tags",
       "snapshot_sha256": "271258ac6e7ab00d11bffc902feffe87095925815b5d21b73a23ea09a27352a9",
       "snapshot_bytes": 4448,
-      "snapshot_saved_utc": "2026-12-12T15:03:02.562979+00:00"
+      "snapshot_saved_utc": "2026-12-12T17:16:55.600Z"
+    },
+    {
+      "url": "https://api.github.com/repos/carstenartur/Regelsuche/git/commits/50409b989743f96c45f5f7bc5b2cb770e3283345",
+      "snapshot_sha256": "82e6ba12e84ed35a8e341d112fae4bf552ed63b5f7961c5f0d2e1f5a8df74f18",
+      "snapshot_bytes": 2777,
+      "snapshot_saved_utc": "2026-12-12T17:16:55.167Z"
+    },
+    {
+      "url": "https://api.github.com/repos/carstenartur/Regelsuche/pulls/1685",
+      "snapshot_sha256": "f03ae1177d06f9da2f00615f51c8329f6716739690c7058af09dd20e59e2d4d5",
+      "snapshot_bytes": 23551,
+      "snapshot_saved_utc": "2026-12-12T17:16:57.112Z"
+    },
+    {
+      "url": "https://api.github.com/repos/carstenartur/Regelsuche/pulls?state=all&sort=created&direction=desc&per_page=100&page=1",
+      "snapshot_sha256": "21974c817804bafac27b5f6daee09bc83c8dae9728aa02edc54277a739e66e7b",
+      "snapshot_bytes": 2094409,
+      "snapshot_saved_utc": "2026-12-12T17:17:10.453Z"
+    },
+    {
+      "url": "https://api.github.com/search/issues?q=repo%3Acarstenartur%2FRegelsuche%20is%3Apr%20merged%3A%3E%3D2026-12-02&sort=created&order=asc&per_page=100&page=1",
+      "snapshot_sha256": "7abf686a311095b4afdbf47f8befc289cd30ee7128f2eab7f6e4905d85ea345b",
+      "snapshot_bytes": 695795,
+      "snapshot_saved_utc": "2026-12-12T17:17:11.946Z"
+    },
+    {
+      "url": "https://api.github.com/repos/carstenartur/Regelsuche/pulls?state=all&sort=created&direction=desc&per_page=100&page=2",
+      "snapshot_sha256": "d5e986176863e20f798fc8ac9b3c4c5e05c9afcb62c0794e077fc0de8ed225b8",
+      "snapshot_bytes": 1939384,
+      "snapshot_saved_utc": "2026-12-12T17:17:09.800Z"
+    },
+    {
+      "url": "https://api.github.com/search/issues?q=repo%3Acarstenartur%2FRegelsuche%20is%3Apr%20merged%3A%3E%3D2026-12-02&sort=created&order=asc&per_page=100&page=2",
+      "snapshot_sha256": "a20cd7d5d0394c22baf9f15c7f5c5ffbd279449602c40eb67772522482851e11",
+      "snapshot_bytes": 781149,
+      "snapshot_saved_utc": "2026-12-12T17:17:11.460Z"
+    },
+    {
+      "url": "https://api.github.com/repos/carstenartur/Regelsuche/pulls?state=all&sort=created&direction=desc&per_page=100&page=3",
+      "snapshot_sha256": "9fdd5b0a930f614a15a5fde77970f0e35aeb8a370c5e3512a1a6a33144b5824d",
+      "snapshot_bytes": 2052004,
+      "snapshot_saved_utc": "2026-12-12T17:17:10.969Z"
+    },
+    {
+      "url": "https://api.github.com/search/issues?q=repo%3Acarstenartur%2FRegelsuche%20is%3Apr%20merged%3A%3E%3D2026-12-02&sort=created&order=asc&per_page=100&page=3",
+      "snapshot_sha256": "dc94889e6a086841e73d9983d7fc564706b38fd5052218b5475f3d4dd2519ae8",
+      "snapshot_bytes": 186850,
+      "snapshot_saved_utc": "2026-12-12T17:17:08.858Z"
+    },
+    {
+      "url": "https://api.github.com/search/issues?q=repo%3Acarstenartur%2FRegelsuche%20is%3Aissue%20is%3Aclosed%20closed%3A%3E%3D2026-12-02&per_page=100&page=1",
+      "snapshot_sha256": "b010d59cce1901a0e0304ec1f72f7743356a6e9ec4b14799657ba9c354dfeaca",
+      "snapshot_bytes": 80,
+      "snapshot_saved_utc": "2026-12-12T17:17:41.783Z"
+    },
+    {
+      "url": "https://api.github.com/repos/carstenartur/Regelsuche/git/tags/ea4789c29eb8f73b2b32bcf3b7bc005ce9077049",
+      "snapshot_sha256": "cfa337215eb51509c39d5299f15b9884c355e9417b9a6f4f55ccdd096a43e87e",
+      "snapshot_bytes": 708,
+      "snapshot_saved_utc": "2026-12-12T17:17:42.240Z"
+    },
+    {
+      "url": "https://api.github.com/repos/carstenartur/Regelsuche/branches/main",
+      "snapshot_sha256": "ace314c98806d99f59942e85380ce2ca8c347c9af08c9028dc73f845228ceceb",
+      "snapshot_bytes": 5372,
+      "snapshot_saved_utc": "2026-12-12T17:19:29.011Z"
     }
   ],
   "pr_body_and_discussion_snapshots": [
@@ -3507,11 +3459,19 @@
     },
     {
       "pull_request": 1685,
-      "body_sha256": "a34df6ff92668f6ad7c5b1d380e29f2a10534965d5038c2f1b210b5485fc804b",
-      "github_updated_at": "2026-12-12T15:05:11Z",
-      "retrieved_at": "2026-12-12T15:05:34.762Z",
+      "body_sha256": "fb77bc36a07eb277855fd6bad1a6a544a83ebeb39f016629731be5e510cf466f",
+      "github_updated_at": "2026-12-12T17:10:12Z",
+      "retrieved_at": "2026-12-12T17:18:25.803Z",
       "source": "https://github.com/carstenartur/Regelsuche/pull/1685",
-      "discussion_items": []
+      "discussion_items": [
+        {
+          "url": "https://github.com/carstenartur/Regelsuche/pull/1685#issuecomment-7654501549",
+          "id": 7654501549,
+          "created_at": "2026-12-12T15:35:16Z",
+          "updated_at": "2026-12-12T16:42:24Z",
+          "body_sha256": "27c665f63e2c0a31585f892409b7cfa3f5e6dc027ef01e494c0fbaa4d720a2a9"
+        }
+      ]
     },
     {
       "pull_request": 1686,
@@ -3560,12 +3520,43 @@
       "retrieved_at": "2026-12-12T15:05:34.762Z",
       "source": "https://github.com/carstenartur/Regelsuche/pull/1691",
       "discussion_items": []
+    },
+    {
+      "pull_request": 1692,
+      "body_sha256": "e0a9bc94b08e3206e2a70dff50052bb72e5bc19c86820a25fe603f0c9932f06b",
+      "github_updated_at": "2026-12-12T17:10:10Z",
+      "retrieved_at": "2026-12-12T17:20:57.737Z",
+      "source": "https://github.com/carstenartur/Regelsuche/pull/1692",
+      "discussion_items": []
+    },
+    {
+      "pull_request": 1693,
+      "body_sha256": "f82bcc76669715c2d75e29e0dafcad4336a57ae7651324265baaad9dae879977",
+      "github_updated_at": "2026-12-12T17:08:43Z",
+      "retrieved_at": "2026-12-12T17:21:12.119Z",
+      "source": "https://github.com/carstenartur/Regelsuche/pull/1693",
+      "discussion_items": []
     }
   ],
   "remaining_steps": [
-    "Integrate any remaining authorized changes and rebind the final PR/issue interval.",
-    "Record actual final main and release metadata/tag commits.",
-    "Complete final source, full CI, release dry-run and artifact/consumer gates without changing their policies.",
-    "Bind final release notes and artifacts through RELEASE-MANIFEST.txt and SHA256SUMS.txt."
-  ]
+    "After actual main integration and immediately before publication, recheck previous published SemVer, actual main/tag commits, complete PR/issue interval, closure reasons and bounded delivery scopes; retain that factual publication receipt.",
+    "Complete current-source full CI, release dry-run and artifact/consumer gates without changing their policies.",
+    "Bind actual source_main_commit, release_commit, tag and final release notes through RELEASE-MANIFEST.txt and SHA256SUMS.txt; verify the published body and assets."
+  ],
+  "refresh_provenance": {
+    "prior_audit_candidate": "95ea27347dd378a42e3ffb490cc36ae745f6d678",
+    "prior_audit_sha256": "2b7835e1a228a22e1dc3dbe8493f9e1598d11b4a0ac17d6d900fb535050f8160",
+    "source_snapshot_directory": "/home/agent/regelsuche-completion-cache-20261212/release-audit/refresh-50409b9-20261212",
+    "merged_followup_prs": [
+      1692,
+      1693
+    ],
+    "notes_policy": "Status-neutral release prose; the JSON remains a dated candidate audit, not main or release acceptance.",
+    "peer_snapshot_hashes": {
+      "issue-discussions-original.json": "eaf1ca44225b51418ada8e50dd1821cad576e94a3ead6797f396e2801df95745",
+      "issues-original.json": "563224acc8f4d136109402cb4f119e5742a4082bec78b993ba73991c8c82ceba",
+      "pr-discussions-original.json": "4c7f79c86c9e5b4e6dc224b00447c10e3724c2990e0f4f1363c74427d29b3d67",
+      "refresh-review.json": "fdaeb7306f18ee5f0866bd478e0588f8c668dd2189d62c92db134827b0a42fff"
+    }
+  }
 }
