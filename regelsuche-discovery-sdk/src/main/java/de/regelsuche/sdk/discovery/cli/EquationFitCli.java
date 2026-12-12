@@ -1,6 +1,7 @@
 package de.regelsuche.sdk.discovery.cli;
 
 import de.regelsuche.discovery.scientific.EquationProviderConfiguration;
+import de.regelsuche.discovery.scientific.EquationProviderPlan;
 import de.regelsuche.discovery.scientific.ScientificSearchReport;
 import de.regelsuche.math.algorithms.scientific.EquationModel;
 import de.regelsuche.math.algorithms.scientific.EquationSearchOptions;
@@ -81,12 +82,12 @@ public final class EquationFitCli {
         }
     }
 
-    record Settings(Profile profile, Selection selection, EquationProviderConfiguration providers,
+    record Settings(Profile profile, Selection selection, EquationProviderPlan providers,
                     boolean exportCandidates) {
         Settings(Profile profile, Selection selection) {
             this(profile, selection, EquationProviderConfiguration.none(), false);
         }
-        Settings(Profile profile, Selection selection, EquationProviderConfiguration providers) {
+        Settings(Profile profile, Selection selection, EquationProviderPlan providers) {
             this(profile, selection, providers, false);
         }
         Settings {
@@ -100,7 +101,7 @@ public final class EquationFitCli {
         static Settings parse(String... args) {
             Profile profile = null;
             Selection selection = null;
-            EquationProviderConfiguration providers = null;
+            EquationProviderPlan providers = null;
             Boolean exportCandidates = null;
             for (int i = 0; i < args.length; i += 2) {
                 if (i + 1 == args.length) throw new IllegalArgumentException("Missing value for " + args[i]);
@@ -109,9 +110,9 @@ public final class EquationFitCli {
                 } else if (args[i].equals("--selection") && selection == null) {
                     selection = named(Selection.values(), args[i + 1]);
                 } else if (args[i].equals("--provider") && providers == null) {
-                    providers = EquationProviderConfiguration.named(args[i + 1]);
+                    providers = EquationProviderPlan.named(args[i + 1]);
                 } else if (args[i].equals("--provider-config") && providers == null) {
-                    providers = EquationProviderConfiguration.parse(args[i + 1]);
+                    providers = EquationProviderPlan.parse(args[i + 1]);
                 } else if (args[i].equals("--export-candidates") && exportCandidates == null) {
                     if (!args[i + 1].equals("true") && !args[i + 1].equals("false")) {
                         throw new IllegalArgumentException("--export-candidates expects true or false");

@@ -137,6 +137,16 @@ erklärt, wie sich die Zeilenverweise neu erzeugen lassen.
 - [`LogIntegralEquationCandidates.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/LogIntegralEquationCandidates.java#L25) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/LogIntegralEquationCandidates.java | public final class LogIntegralEquationCandidates implements EquationCandidateProvider { -->
 - [`LogIntegralDiscoveryTest.java`](../../regelsuche-discovery-sdk/src/test/java/de/regelsuche/sdk/discovery/LogIntegralDiscoveryTest.java#L16) <!-- strategy-code: regelsuche-discovery-sdk/src/test/java/de/regelsuche/sdk/discovery/LogIntegralDiscoveryTest.java | class LogIntegralDiscoveryTest { -->
 
+## Typisierte Portfolios der vorhandenen Formelanbieter
+
+- **Hypothese.** Bereits getrennt geprüfte Kandidatenquellen müssen mit expliziter Reihenfolge, vollständigen lokalen Grenzen und gemeinsamer Fittingzulage über denselben konfigurierten Pfad erreichbar sein, damit Vergleiche ihre tatsächlichen Fähigkeiten erfassen können.
+- **Umsetzungsstand.** `EquationProviderPlan` und das unveränderliche `EquationProviderPortfolio` ergänzen bidirektionale Suche, gelernte Antwortprojektionen, polynomiale Modulation, additive Knicke und Log-Integral. Die v2-Identität umfasst jede Grenze und die Reihenfolge; unbekannte oder doppelte Einträge werden verworfen. Die bestehende v1-Konfiguration, öffentliche Record-Form und Berichtbytes bleiben erhalten. SDK und CLI delegieren an die vorhandenen Kerne. [Konfiguration und Grenzen](../discovery/equation-provider-portfolios.md).
+- **Befund.** Die gezielten Portfolio-, Codec- und CLI-Kontrollen prüfen echte Aufrufe aller fünf Quellen, kanonischen Transport, lokale Abschaltung und gruppierte Datengrenzen. Eine gegen den ursprünglichen Codec erzeugte v1-Fixture bleibt bytegleich. Die unabhängige Reviewprobe bestätigt zusätzlich 1.003 unveränderte Bytes eines nichtleeren v1-Berichts einschließlich Generatorbelegen und verbrauchter Arbeit. Die frühere Qualitätsbelege der einzelnen Quellen werden nicht zu einem neuen gemeinsamen Leistungswert addiert.
+- **Folgerung.** Explizite optionale Integration. Das neue Portfolio besitzt ein gemeinsames Fitlimit von 150 Millionen Knotenbewertungen; lokale Vorverarbeitungseinheiten bleiben getrennt. Bestehende `none`- und `bidirectional`-Standards ändern sich nicht. Größere Strukturgrenzen und zusätzliche Quellen benötigen eigene Qualitäts- und Kostenvergleiche.
+
+- [`EquationProviderPortfolio.java`](../../regelsuche-discovery/src/main/java/de/regelsuche/discovery/scientific/EquationProviderPortfolio.java#L25) <!-- strategy-code: regelsuche-discovery/src/main/java/de/regelsuche/discovery/scientific/EquationProviderPortfolio.java | public record EquationProviderPortfolio(List<Entry> entries, EquationCandidateWorkBudget budget) -->
+- [`EquationProviderPortfolioTest.java`](../../regelsuche-discovery/src/test/java/de/regelsuche/discovery/scientific/EquationProviderPortfolioTest.java#L27) <!-- strategy-code: regelsuche-discovery/src/test/java/de/regelsuche/discovery/scientific/EquationProviderPortfolioTest.java | class EquationProviderPortfolioTest { -->
+
 ## Feste faire Reservierungen für optionale Formelanbieter
 
 - **Hypothese.** Gleichmäßig reservierte Kandidaten- und Auswertungsanteile verhindern, dass ein früher Anbieter die gesamte gemeinsame Erweiterungszulage verbraucht.
@@ -224,7 +234,7 @@ erklärt, wie sich die Zeilenverweise neu erzeugen lassen.
 - **Folgerung.** Die konkrete Schnittstellenlücke ist geschlossen; die bisherigen CLI-/CAVA-Standards bleiben erhalten. Die längere `sign`-Schreibweise kostet beim originalen Judge zusätzliche Komplexität und Laufzeit. Vollständige Kataloge, die vollständige Upstream-Testsuite und der CAVA-Containerlauf bleiben offen. Allgemeine Gleichheit nativer Modell-Schutzregeln und gedruckter Formeln, eine Wettbewerbseinreichung oder ein Ranggewinn folgen aus diesen Integrationstests nicht. [Details und Reproduktion](../../research/srbf/README.md)
 
 - [`worker.py`](../../research/srbf/worker.py#L98) <!-- strategy-code: research/srbf/worker.py | def fit(x, y, *, x_val, variables, meta, options, state): -->
-- [`EquationFitCli.java`](../../regelsuche-discovery-sdk/src/main/java/de/regelsuche/sdk/discovery/cli/EquationFitCli.java#L138) <!-- strategy-code: regelsuche-discovery-sdk/src/main/java/de/regelsuche/sdk/discovery/cli/EquationFitCli.java | public static void main(String[] args) throws Exception { -->
+- [`EquationFitCli.java`](../../regelsuche-discovery-sdk/src/main/java/de/regelsuche/sdk/discovery/cli/EquationFitCli.java#L139) <!-- strategy-code: regelsuche-discovery-sdk/src/main/java/de/regelsuche/sdk/discovery/cli/EquationFitCli.java | public static void main(String[] args) throws Exception { -->
 
 ## CAVA SRBench mit getrennten Suchprofilen und Auswahlregeln
 
@@ -233,7 +243,7 @@ erklärt, wie sich die Zeilenverweise neu erzeugen lassen.
 - **Befund.** Auf Vineyard mit Seed 42 steigt das Test-R² von −1,7384 auf 0,8084, bei Shear Flow von 0,9667 auf 1,0000. Bei 20 zusätzlichen Vineyard-Splits ist kein Unterschied zum Standard messbar. Auf zwölf PMLB-Splits gewinnt `robust/bounded` einmal gegen den Standard und verliert dreimal. [Messwerte, Gegenbeispiele und Vergleichsbedingungen](../../research/srbench/RESULTS.md)
 - **Folgerung.** Beide Erweiterungen bleiben optional. Die Folgestudie oben untersucht kleine Trainingsmengen mit wiederholter interner Validierung und einer linearen Referenz.
 
-- [`EquationFitCli.java`](../../regelsuche-discovery-sdk/src/main/java/de/regelsuche/sdk/discovery/cli/EquationFitCli.java#L24) <!-- strategy-code: regelsuche-discovery-sdk/src/main/java/de/regelsuche/sdk/discovery/cli/EquationFitCli.java | enum Profile { -->
+- [`EquationFitCli.java`](../../regelsuche-discovery-sdk/src/main/java/de/regelsuche/sdk/discovery/cli/EquationFitCli.java#L25) <!-- strategy-code: regelsuche-discovery-sdk/src/main/java/de/regelsuche/sdk/discovery/cli/EquationFitCli.java | enum Profile { -->
 - [`EquationFitCliTest.java`](../../regelsuche-discovery-sdk/src/test/java/de/regelsuche/sdk/discovery/cli/EquationFitCliTest.java#L23) <!-- strategy-code: regelsuche-discovery-sdk/src/test/java/de/regelsuche/sdk/discovery/cli/EquationFitCliTest.java | class EquationFitCliTest { -->
 - [`compare.py`](../../research/srbench/compare.py#L154) <!-- strategy-code: research/srbench/compare.py | def execute(output, suite, jobs): -->
 

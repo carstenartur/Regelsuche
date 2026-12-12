@@ -23,14 +23,14 @@ final class ScientificSearchDiagnosticsCodec {
     private ScientificSearchDiagnosticsCodec() {}
 
     static void write(DataOutputStream out, EquationSearchEvidence search,
-                      EquationProviderConfiguration configuration) throws IOException {
+                      EquationProviderPlan configuration) throws IOException {
         writeText(out, search.termination().name());
         out.writeLong(search.elapsedNanos());
         out.writeBoolean(search.configuration().isPresent());
         out.writeBoolean(search.optionalWork().isPresent());
         if (search.optionalWork().isPresent()) {
             var work = search.optionalWork().orElseThrow();
-            writeText(out, new EquationProviderConfiguration(configuration.provider(), configuration.limits(), work.assigned()).canonical());
+            writeText(out, configuration.withBudget(work.assigned()).canonical());
             out.writeInt(work.candidates());
             out.writeLong(work.fittingEvaluations());
             out.writeLong(work.generationEvaluations());
@@ -56,13 +56,13 @@ final class ScientificSearchDiagnosticsCodec {
         }
     }
 
-    static EquationSearchEvidence read(DataInputStream in, EquationProviderConfiguration configuration) throws IOException {
+    static EquationSearchEvidence read(DataInputStream in, EquationProviderPlan configuration) throws IOException {
         var termination = EquationSearchDiagnostics.Termination.valueOf(readText(in));
         long elapsed = in.readLong();
         var identity = in.readBoolean() ? Optional.of(configuration.canonical()) : Optional.<String>empty();
         Optional<EquationSearchEvidence.Work> work = Optional.empty();
         if (in.readBoolean()) {
-            var assigned = EquationProviderConfiguration.parse(readText(in)).budget();
+            var assigned = EquationProviderPlan.parse(readText(in)).budget();
             work = Optional.of(new EquationSearchEvidence.Work(assigned, in.readInt(), in.readLong(), in.readLong()));
         }
         int count = bounded(in.readInt(), 1024);
