@@ -68,6 +68,7 @@ final class EquationCandidatePipeline {
         private final FormulaSearchWork work;
         private final SearchDiagnostics diagnostics;
         private final List<ScientificFormula> seeds;
+        private final List<ScientificFormula> initialSeeds;
         private final List<Fitted> fitted = new ArrayList<>();
         private final List<EquationModel> direct = new ArrayList<>();
         private EquationSearchDiagnostics.Termination termination = EquationSearchDiagnostics.Termination.COMPLETED;
@@ -80,10 +81,12 @@ final class EquationCandidatePipeline {
             this.work = work;
             this.diagnostics = diagnostics;
             this.seeds = new ArrayList<>(seeds);
+            this.initialSeeds = List.copyOf(seeds);
         }
 
         private Result fit(List<Provider> providers, boolean recursive) {
             if (budget.allocation() == EquationCandidateBudget.Allocation.FAIR) return fitFair(providers, recursive);
+            if (budget.allocation() == EquationCandidateBudget.Allocation.INTERACTIVE) return fitInteractive(providers, recursive);
             for (var provider : providers) {
                 if (work.stopped()) break;
                 if (provider.callback instanceof RecursiveFormulaSearch) evolve(work);
@@ -93,6 +96,52 @@ final class EquationCandidatePipeline {
             if (recursive && !work.stopped()) evolve(work);
             if (work.termination() != EquationSearchDiagnostics.Termination.COMPLETED) termination = work.termination();
             return new Result(direct, termination);
+        }
+
+        private Result fitInteractive(List<Provider> providers, boolean recursive) {
+            int remainingStages = providers.size() + (recursive ? 1 : 0);
+            for (var provider : providers) {
+                if (work.stopped()) break;
+                var share = work.interactiveShare(remainingStages--);
+                if (!share.stopped()) {
+                    if (provider.callback instanceof RecursiveFormulaSearch) evolve(share);
+                    else fitProvider(provider, share);
+                }
+                refreshInteractiveSeeds();
+            }
+            appendFits();
+            if (recursive && !work.stopped()) evolve(work.interactiveShare(1));
+            return new Result(direct, work.termination());
+        }
+
+        private void refreshInteractiveSeeds() {
+            var available = new ArrayList<>(initialSeeds);
+            direct.stream().flatMap(model -> model.archiveFormula().stream())
+                    .filter(formula -> FormulaTreeOps.withinBounds(formula, x[0].length, budget))
+                    .forEach(available::add);
+            var retained = FittingFormulaArchive.seeds(archiveEntries(), available,
+                    Math.min(256, 2 * budget.maxPopulation()));
+            seeds.clear();
+            seeds.addAll(retained);
+        }
+
+        private List<FittingFormulaArchive.Entry> archiveEntries() {
+            return fitted.stream().map(entry -> new FittingFormulaArchive.Entry(
+                    entry.model.formula().orElseThrow(), entry.nmse)).toList();
+        }
+
+        private void trimFits() {
+            if (budget.allocation() != EquationCandidateBudget.Allocation.INTERACTIVE) {
+                trim(fitted, budget.maxPopulation());
+                return;
+            }
+            var keep = new HashSet<Expr>();
+            FittingFormulaArchive.select(archiveEntries(), budget.maxPopulation())
+                    .forEach(entry -> keep.add(entry.formula().tree()));
+            var seen = new HashSet<Expr>();
+            fitted.removeIf(entry -> !keep.contains(entry.model.formula().orElseThrow().tree())
+                    || !seen.add(entry.model.formula().orElseThrow().tree()));
+            fitted.sort(ORDER);
         }
 
         private Result fitFair(List<Provider> providers, boolean recursive) {
@@ -179,7 +228,7 @@ final class EquationCandidatePipeline {
             if (result.model().isPresent() && Double.isFinite(result.fittingNmse())) {
                 stage.accepted();
                 fitted.add(new Fitted(result.model().orElseThrow(), result.fittingNmse()));
-                if (fitted.size() > 2 * budget.maxPopulation()) trim(fitted, budget.maxPopulation());
+                if (fitted.size() > 2 * budget.maxPopulation()) trimFits();
             } else if (result.status() == ScientificFormulaFit.Status.NONFINITE_DOMAIN) stage.nonfiniteRejected();
             else stage.fitFailed();
         }
@@ -194,7 +243,7 @@ final class EquationCandidatePipeline {
         }
 
         private void appendFits() {
-            trim(fitted, budget.maxPopulation());
+            trimFits();
             var known = new HashSet<Expr>();
             seeds.forEach(formula -> known.add(formula.tree()));
             for (var entry : fitted) {
