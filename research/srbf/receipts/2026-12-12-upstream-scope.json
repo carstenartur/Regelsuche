@@ -1,0 +1,60 @@
+{
+  "schema": "regelsuche-srbf-upstream-scope/v1",
+  "upstream_commit": "aa0d6fa6a499eb890166553ade236c5390d72bd1",
+  "reviewed_project_commit": "4f216abb73eb0d7bd0ee3545f93c3a5dca30a87d",
+  "method": "Read pinned test sources and count fixture metadata only; no formula, target, or fit-result values displayed or evaluated; no fits run.",
+  "fitter_fixture": {
+    "path": "tests/fixtures/fit/fixtures.json.gz",
+    "sha256": "bf7ec3322bab732878dec123f9dfeb0b73c087a1ff8aa9dc89cfeb98f79d1fad",
+    "problem_count": 290,
+    "case_count": 348,
+    "catalog_count": 88,
+    "erbench_problem_count": 22,
+    "erbench_case_count": 25,
+    "erbench_catalogs": {
+      "erbench-densities": 4,
+      "erbench-eponymous": 4,
+      "erbench-oeis": 4,
+      "erbench-phybench": 4,
+      "erbench-public-legacy-formulas": 2,
+      "erbench-syneq": 4
+    }
+  },
+  "read_sources_sha256": {
+    "tests/test_benchmark.py": "48e9294b01cb5b3c7024074e0dcc33bccf25c16c91ad07a58942b12e6bf31698",
+    "tests/test_pysr_suite.py": "69e92649c915c76baac39700abe28e258161e894bae997b4768e22a86c1277c4",
+    "tests/test_eval/test_catalog_source.py": "b13ee1e2df070930e87c54beb1f40743f4daa82bb9fda18aa0bda09c6d6462a8",
+    "tests/test_fit_units.py": "73598314cff36b1759eeef496757bb26e723da38a24909aeae64eef7de1a7e35",
+    "tests/test_baselines/test_brute_force_model.py": "c44213c5fe44bcb1f908d64f66b8423c9f4b92a1928e5c40c596fc0adc4e4387",
+    "tests/test_baselines/test_lample_charton_model.py": "eb959724b7bac737780fa8d0ed557a4b957839ed81d3473f05b20265edd0b937",
+    "tests/test_eval/test_acceptance_recheck.py": "f9f512a3dfb17c635a150343e6abe87b5e26bc95aed7bb5fd9c23a1afee9d3ae",
+    "tests/test_fit_fixtures.py": "dd578d015ad4ae6e8dae3ed61e2e2938bf507211c6c64fc3a33afabe6eed2720",
+    "tests/conftest.py": "cf16f0e53b6f34871cd70dafa3e4a17dc26b027c1b0cdbb161444d108b7312c9",
+    "pyproject.toml": "e5c0f6491452b08008830a6443d802fc06c0ac364ad6aa035efa0aa3253254ed",
+    ".pre-commit-config.yaml": "cf197f36e92e28609b713a821c3c41f85442c3a1d1b2e792d54e82703a7362b8"
+  },
+  "local_framework_modules": {
+    "pytest": false,
+    "pre_commit": false,
+    "srbf": false,
+    "simplipy": false,
+    "symbolic_data": false,
+    "torch": false
+  },
+  "local_container_runtime": {
+    "docker_executable": null,
+    "podman_executable": null,
+    "docker_socket": false,
+    "docker_host_configured": false
+  },
+  "not_executed": [
+    "complete upstream pytest suite",
+    "upstream pre-commit",
+    "catalog fitter replays",
+    "new synthetic fits",
+    "CAVA Docker tests"
+  ],
+  "cache_scope": "No matching framework environment or wheel cache found in checked runtime/cache locations. This is not a claim that PyPI is inaccessible; package installation remains a separate scoped task.",
+  "limit": "The documented non-catalog file list is a positive source review, not a safety classification of every remaining upstream test.",
+  "environment_observation_scope": "At the start of this source-inspection step, before the separately coordinated framework restoration. No general network or installation failure is claimed."
+}

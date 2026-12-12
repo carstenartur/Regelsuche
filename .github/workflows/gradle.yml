@@ -538,6 +538,23 @@ jobs:
         with:
           path: ${{ runner.temp }}/full-reactor-external-dependencies
           key: ${{ steps.full-reactor-cache.outputs.cache-primary-key }}
+      - name: Qualify the pinned CAVA container through the local Maven entry
+        run: >-
+          mvn --batch-mode --no-transfer-progress -pl maven-build-contract
+          -Pcava-qualification
+          "-Dregelsuche.cava.revision=${REGELSUCHE_AUTHORITY_GITHUB_SHA:?}" test
+      - name: Retain CAVA container qualification evidence
+        if: ${{ always() && !cancelled() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: cava-container-qualification
+          path: |
+            maven-build-contract/target/cava-qualification/run-*/*.json
+            maven-build-contract/target/cava-qualification/run-*/*.log
+            maven-build-contract/target/cava-qualification/run-*/*.lock
+            maven-build-contract/target/cava-qualification/run-*/original-test.sh
+            maven-build-contract/target/cava-qualification/run-*/generated-Dockerfile.txt
+          if-no-files-found: warn
       - name: Retain Maven product verification evidence
         if: ${{ always() && !cancelled() }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9

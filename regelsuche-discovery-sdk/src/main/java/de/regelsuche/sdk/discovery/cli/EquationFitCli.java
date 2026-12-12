@@ -81,11 +81,18 @@ public final class EquationFitCli {
         }
     }
 
-    record Settings(Profile profile, Selection selection, EquationProviderConfiguration providers) {
+    record Settings(Profile profile, Selection selection, EquationProviderConfiguration providers,
+                    boolean exportCandidates) {
         Settings(Profile profile, Selection selection) {
-            this(profile, selection, EquationProviderConfiguration.none());
+            this(profile, selection, EquationProviderConfiguration.none(), false);
+        }
+        Settings(Profile profile, Selection selection, EquationProviderConfiguration providers) {
+            this(profile, selection, providers, false);
         }
         Settings {
+            if (exportCandidates && selection.crossValidated()) {
+                throw new IllegalArgumentException("--export-candidates is unsupported with cross-validation selections; the complete final pool is not available");
+            }
             if (providers.enabled() && selection.crossValidated()) {
                 throw new IllegalArgumentException("--provider is unsupported with cross-validation selections; use a holdout selection");
             }
@@ -94,6 +101,7 @@ public final class EquationFitCli {
             Profile profile = null;
             Selection selection = null;
             EquationProviderConfiguration providers = null;
+            Boolean exportCandidates = null;
             for (int i = 0; i < args.length; i += 2) {
                 if (i + 1 == args.length) throw new IllegalArgumentException("Missing value for " + args[i]);
                 if (args[i].equals("--profile") && profile == null) {
@@ -104,13 +112,19 @@ public final class EquationFitCli {
                     providers = EquationProviderConfiguration.named(args[i + 1]);
                 } else if (args[i].equals("--provider-config") && providers == null) {
                     providers = EquationProviderConfiguration.parse(args[i + 1]);
+                } else if (args[i].equals("--export-candidates") && exportCandidates == null) {
+                    if (!args[i + 1].equals("true") && !args[i + 1].equals("false")) {
+                        throw new IllegalArgumentException("--export-candidates expects true or false");
+                    }
+                    exportCandidates = Boolean.valueOf(args[i + 1]);
                 } else {
                     throw new IllegalArgumentException("Unknown or duplicate argument " + args[i]);
                 }
             }
             return new Settings(profile == null ? Profile.JOINT : profile,
                     selection == null ? Selection.PARSIMONIOUS : selection,
-                    providers == null ? EquationProviderConfiguration.none() : providers);
+                    providers == null ? EquationProviderConfiguration.none() : providers,
+                    Boolean.TRUE.equals(exportCandidates));
         }
 
         private static <T extends Enum<T>> T named(T[] values, String name) {
@@ -180,6 +194,12 @@ public final class EquationFitCli {
             model = candidate.model();
             rank = result.ranked().indexOf(candidate) + 1;
             count = result.ranked().size();
+            if (settings.exportCandidates()) {
+                out.println("EXPORT_CANDIDATES\ttrue");
+                for (int i = 0; i < count; i++) {
+                    out.println("CANDIDATE_" + (i + 1) + "\t" + result.ranked().get(i).model().expression());
+                }
+            }
         }
         if (diagnostics) {
             out.println("PROFILE\t" + settings.profile().name().toLowerCase(Locale.ROOT));

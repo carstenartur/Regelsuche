@@ -1,6 +1,16 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
+# Resolve Java through the same PATH as the estimator. Fail before downloading
+# or compiling when an inactive environment still supplies an older JDK.
+python - <<'PY'
+import re, subprocess
+run = subprocess.run(['java', '-version'], capture_output=True, text=True, timeout=10, check=True)
+match = re.search(r'version\s+"(\d+)', run.stderr + run.stdout)
+if match is None or int(match.group(1)) < 25:
+    raise SystemExit('Regelsuche requires Java 25 or newer on PATH.')
+PY
+
 # In-tree installs include uncommitted changes. A copied CAVA adapter must
 # explicitly identify its patched checkout or a published immutable revision.
 work=$(mktemp -d)
@@ -36,10 +46,23 @@ if ! grep -q -- '--profile' "$cli" || ! grep -q -- '--selection' "$cli" ||
 fi
 
 # Stage a fresh classpath so an earlier SDK or dependency cannot win a wildcard lookup.
-dest="${CONDA_PREFIX:?activate the SRBench environment first}/share/regelsuche"
+prefix=${CONDA_PREFIX:-${VIRTUAL_ENV:-}}
+if [[ -z "$prefix" ]]; then
+    echo 'Activate the benchmark conda environment or Python virtual environment first.' >&2
+    exit 2
+fi
+dest="$prefix/share/regelsuche"
+maven=${REGELSUCHE_MAVEN:-mvn}
+maven_args=(-B -ntp)
+if [[ -n "${REGELSUCHE_MAVEN_REPO:-}" ]]; then
+    maven_args+=("-Dmaven.repo.local=$REGELSUCHE_MAVEN_REPO")
+fi
+if [[ "${REGELSUCHE_OFFLINE:-0}" == 1 ]]; then
+    maven_args+=(-o)
+fi
 (
     cd "$source_dir"
-    mvn -B -ntp -pl regelsuche-discovery-sdk -am -Dmaven.test.skip=true \
+    "$maven" "${maven_args[@]}" -pl regelsuche-discovery-sdk -am -DskipTests=true \
         -DincludeScope=runtime -DoutputDirectory="$work/lib" package \
         org.apache.maven.plugins:maven-dependency-plugin:3.8.1:copy-dependencies
 )
@@ -52,3 +75,8 @@ mkdir -p "$dest" "$py_lib"
 rm -f -- "$dest"/*.jar
 cp "$work/lib/"*.jar "$dest/"
 cp "$source_dir/scripts/erbench/equations.py" "$py_lib/regelsuche_srbench_equations.py"
+# srbf imports the same estimator source that CAVA loads as its method module.
+cp "$source_dir/research/srbench/experiment/methods/regelsuche/regressor.py" \
+    "$py_lib/regelsuche_srbench_regressor.py"
+python "$source_dir/research/srbench/installation.py" record \
+    --source "$source_dir" --prefix "$prefix" --python-dir "$py_lib"

@@ -1,5 +1,121 @@
 # Regelsuche in CAVA SRBench
 
+## Aktuelle Integrationsprüfung vom 11. Dezember 2026
+
+Die [Upstream-Quellenbindung](upstream.json) bestätigt den weiterhin
+verwendeten `dev`-Commit `1a15b21e78b2b2ae45e5c45679f53d00452e4b16` und
+den aktuellen `master`-Commit `2aabbb60dad41d6e5d52779ce134191a874b756c`.
+Beide enthalten denselben Layoutprüfer und dieselben Beitragsvorgaben.
+Der originale Layoutprüfer besteht für beide Adapterverzeichnisse.
+Die [ergänzende Qualifikation](../srbf/qualification.json) prüft zudem eine
+frische Offline-Maven-Installation und echte Java-Vorhersagen. Sie behauptet
+keinen durchgeführten Upstream-Dockerlauf und keine neue Benchmarkwertung.
+
+```bash
+python research/srbench/verify_layout.py --script /pfad/zu/srbench/scripts/check_method_layout.py
+python research/srbench/installation.py check --prefix "$CONDA_PREFIX"
+```
+
+Der Layoutprüfer wird vor seiner Ausführung gegen die aufgezeichnete
+SHA-256 geprüft. Der Installer unterstützt `REGELSUCHE_MAVEN`,
+`REGELSUCHE_MAVEN_REPO` und `REGELSUCHE_OFFLINE=1` zum Wiederverwenden
+lokaler Werkzeuge und Caches. Java 25 wird vor dem Build geprüft;
+Testkompilierung und strenge Compilerprüfungen bleiben aktiv. Eine aktive
+Python-venv kann alternativ zu Conda das Installationsziel liefern.
+Die beiden Python-Brücken und sämtliche installierten JARs werden mit
+Prüfsummen aufgezeichnet und durch einen echten Fit nachgeprüft.
+Der [srbf-Worker](../srbf/README.md) verwendet dieselben Komponenten.
+
+Die [Upstream-Beitragsregeln](https://github.com/cavalab/srbench/blob/1a15b21e78b2b2ae45e5c45679f53d00452e4b16/CONTRIBUTING.md)
+sehen Beiträge gegen `dev` sowie Installation und ausführbare Methode in
+getrennten Verzeichnissen vor. Ein Layout-/Installationsnachweis ersetzt
+weder deren vollständigen Containerlauf noch eine Annahme durch Maintainer.
+
+## Originalen CAVA-Container über Maven prüfen
+
+Der zusätzliche lokale Einstieg benötigt JDK 25, Maven und einen erreichbaren
+lokalen Docker-Daemon mit Buildx und dessen Standard-Docker-Treiber.
+Host-Python, Host-Bash und eine lokale Conda-Umgebung sind dafür
+nicht erforderlich. Im Projektstamm wird ausdrücklich der vollständige,
+veröffentlichte Commit angegeben, dessen SDK und Adapter geprüft werden sollen:
+
+```bash
+mvn -B -ntp -pl maven-build-contract -Pcava-qualification \
+  -Dregelsuche.cava.revision=VOLLSTAENDIGER_40_STELLIGER_COMMIT test
+```
+
+Der Java-Prüfer liest die Adapterbytes aus genau diesem Git-Commit und holt
+den darin in `upstream.json` festgelegten CAVA-Stand. Er baut dessen originales
+`baseDockerfile` mit einem einmaligen lokalen Image-Namen und kontrolliert
+dessen tatsächliche Image-ID unmittelbar vor und nach dem Methodenbuild.
+Beide Builds verwenden ausdrücklich den Standard-Docker-Treiber mit seinem
+gemeinsamen lokalen Image-Store; die Testcontainer laufen per konkreter
+Image-ID. Eine lokale Image-ID ist kein portabler `FROM`-Wert für BuildKit
+([Upstream-Befund](https://github.com/moby/buildkit/issues/2204),
+[Docker-Treiber](https://docs.docker.com/build/builders/drivers/docker/)).
+Der Prüfer ergänzt CAVAs originales `alg-Dockerfile` im temporären Checkout um
+`ARG REGELSUCHE_REVISION` sowie die Prüfung, dass dieses Argument gesetzt ist.
+Der originale Installer bekommt den ausgewählten Commit als Buildargument;
+es gibt keinen Rückfall auf einen beweglichen Branch. Diese kleine Ableitung
+nutzt die [dokumentierte Custom-Dockerfile-Schnittstelle](https://github.com/cavalab/srbench/blob/1a15b21e78b2b2ae45e5c45679f53d00452e4b16/scripts/make_docker_compose_file.sh).
+Die Datei liegt nach dem Lauf im temporären CAVA-Methodenverzeichnis und
+zusätzlich als `generated-Dockerfile.txt` im Nachweis. Die vorhandene
+Container-Image-Policy bleibt unverändert.
+
+Beim temporären JGit-Checkout verhindert ausschließlich die lokale
+`info/attributes`-Regel `*.feather -filter` einen LFS-Smudge-Aufruf.
+Die originale `.gitattributes` muss genau dem geprüften CAVA-Stand entsprechen;
+sie und alle Quellblobs bleiben unverändert. Die unbenutzten Feather-Dateien
+behalten ihre gespeicherten Pointerbytes. Eine konstruierte Java-Filterkontrolle
+prüft ausdrücklich, dass der Filter ohne diese Regel aktiv wäre und mit der
+Regel nicht aufgerufen wird. Der Vineyard-Test benötigt keine LFS-Daten.
+
+Im gebauten Image laufen der unveränderte Layoutprüfer und die beiden
+unverändert aus `test.sh` übernommenen pytest-Kommandos. Jeder Aufruf läuft
+mit `bash -e`; das Upstream-Skript selbst setzt diese Shelloption nicht.
+Die Prüfung weist ein Script mit zusätzlichen oder geänderten Befehlen ab.
+Beide Tests verwenden ausschließlich `test/192_vineyard_small.tsv.gz`
+mit CAVAs `test=True`. Der Testcontainer hat kein Netzwerk. Der Prüfer startet
+keine Vergleichsvarianten, keinen `run_examples.py`-Aufruf und keine Katalogrunde.
+Das installierte Manifest muss denselben Commit und Git-Baum sowie einen
+unveränderten Quellstand ausweisen.
+
+Unter `maven-build-contract/target/cava-qualification/run-*/` bleiben
+Quellprüfsummen, beide Image-IDs, Installationsmanifest, die von CAVA
+geschriebene Conda-Paketliste `environment.lock`, Docker-Kommandos,
+Build-/Testlogs und der Erfolg oder Fehler erhalten. `qualified` wird erst
+nach erfolgreichem Abschluss aller vier Phasen wahr: Basisimage bauen,
+Methodenimage bauen, `test_algorithm.py` ausführen, `test_evaluate_model.py`
+ausführen. Jede Phase läuft in einer eigenen Surefire-Execution mit dem
+unveränderten 600-Sekunden-Deckel. Die frühere Idee eines gemeinsamen
+Neun-Minuten-Forks wäre zu kurz: Schon die zwei ursprünglichen Fitbudgets
+betragen zusammen bis zu 720 Sekunden, noch ohne Imagebau. Jetzt bleibt
+jedem Originaltest sein 360-Sekunden-Fitbudget innerhalb seiner eigenen
+Phase. Pro Phase gilt ein Neun-Minuten-Abbruch mit zusätzlicher Zeit zum
+Aufräumen vor dem unveränderten Forkdeckel; langsame Vor-/Nachbereitung
+kann weiterhin als Timeout fehlschlagen. Die originale Alarm-Grace von
+weiteren 360 Sekunden ist keine zugesagte zusätzliche Fitzeit und wird
+durch den Maven-Deckel nicht erweitert.
+
+Eine einmalige, für den Maven-Aufruf erzeugte Kennung verbindet die vier
+Phasen. Das neue Ausgabeverzeichnis muss zuvor fehlen. Jede Folgestufe
+verlangt alle vorangegangenen Erfolge derselben Kennung und Revision und
+prüft die Quellhashes erneut; alte Erfolge werden nicht übernommen. Ein
+langsamer oder fehlgeschlagener Build liefert keinen Qualifikationsnachweis.
+Der vorhandene GitHub-Job für Maven und Docker ruft genau diesen Maven-Einstieg
+seriell auf und bewahrt die kompakten Nachweise als Artefakt auf.
+
+**Stand der lokalen Fortsetzung vom 12. Dezember 2026:** Hier fehlen
+Docker/Podman und ein erreichbarer Docker-Socket. Daher ist der tatsächliche
+Containerlauf weiterhin offen. Die Kontrollen des neuen Prüfers ersetzen
+diesen Lauf nicht. Die früheren Nachweise wurden nicht überschrieben.
+Die [gebundenen lokalen Belege](receipts/2026-12-12-container-controls.json)
+enthalten die 25 bestandenen Kontrollen, den tatsächlichen Maven-Ausführungsplan
+und den erwarteten Abbruch vor Fetch, Build oder Fit. Die unveränderten
+Rohlogs und Surefire-XML liegen im dort referenzierten ZIP.
+
+## Vorhandene Vergleichsversuche
+
 Der Adapter übergibt eine anonyme Trainingsmatrix an das Java-25-SDK.
 Die Python-Seite prüft, ob die CLI das angeforderte Profil und die Auswahl
 bestätigt hat. Sie wertet die zurückgegebene Formel in Originaleinheiten aus.

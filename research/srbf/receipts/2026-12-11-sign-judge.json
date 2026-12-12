@@ -1,0 +1,38 @@
+{
+  "status": "passed",
+  "srbf_version": "0.22.0",
+  "simplipy_version": "0.15.1",
+  "engine_config_sha256": "7a224eb2223bb74d85f501bde35e9aaf9ec5f2ab08b97b12274b2b875cc09fbe",
+  "cases": [
+    {
+      "source": "sign(x1)",
+      "spelling": "(ceil(min(max((x1),(-0.0)),1.0))+floor(max(min((x1),0.0),(-1.0))))",
+      "points": 4208,
+      "equal_including_signed_zero": true
+    },
+    {
+      "source": "sign(sign(x1))",
+      "spelling": "(ceil(min(max(((ceil(min(max((x1),(-0.0)),1.0))+floor(max(min((x1),0.0),(-1.0))))),(-0.0)),1.0))+floor(max(min(((ceil(min(max((x1),(-0.0)),1.0))+floor(max(min((x1),0.0),(-1.0))))),0.0),(-1.0))))",
+      "points": 4208,
+      "equal_including_signed_zero": true
+    },
+    {
+      "source": "sign(x1-1.0)",
+      "spelling": "(ceil(min(max((x1-1.0),(-0.0)),1.0))+floor(max(min((x1-1.0),0.0),(-1.0))))",
+      "points": 4208,
+      "equal_including_signed_zero": true
+    },
+    {
+      "source": "1.0/sign(x1)",
+      "spelling": "1.0/(ceil(min(max((x1),(-0.0)),1.0))+floor(max(min((x1),0.0),(-1.0))))",
+      "points": 4208,
+      "equal_including_signed_zero": true
+    },
+    {
+      "source": "sign(x1)*(Abs(x1)**0.5)",
+      "spelling": "(ceil(min(max((x1),(-0.0)),1.0))+floor(max(min((x1),0.0),(-1.0))))*(Abs(x1)**0.5)",
+      "points": 4208,
+      "equal_including_signed_zero": true
+    }
+  ]
+}

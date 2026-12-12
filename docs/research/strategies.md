@@ -204,6 +204,16 @@ erklärt, wie sich die Zeilenverweise neu erzeugen lassen.
 - [`RepeatedEquationValidation.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/RepeatedEquationValidation.java#L19) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/RepeatedEquationValidation.java | public final class RepeatedEquationValidation { -->
 - [`RepeatedEquationValidationTest.java`](../../regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/RepeatedEquationValidationTest.java#L17) <!-- strategy-code: regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/RepeatedEquationValidationTest.java | class RepeatedEquationValidationTest { -->
 
+## Vollständige Formelkandidaten über srbf und CAVA transportieren
+
+- **Hypothese.** Der vorhandene Java-25-SDK-Solver lässt sich ohne zweite mathematische Implementierung an die originalen Benchmark-Schnittstellen anbinden, wenn Installation, endgültiger Kandidatenbestand und Ausdruckssemantik überprüfbar bleiben.
+- **Umsetzungsstand.** Die optionale CLI-Ausgabe `--export-candidates true` liefert die vollständige endgültige Rangliste und den bisherigen Auswahlrang. Der neue srbf-Worker verwendet die bestehende CAVA-Brücke; externe Punkte und Katalogmetadaten gelangen nicht in den Fit. Beide Installationen prüfen Java-Version, Quellen und Artefakte. Die srbf-spezifische Schreibweise für `sign` erhält die IEEE-Ergebnisse einschließlich beider Nullvorzeichen und lässt die Standardengine unverändert. CV-Kandidatenexport wird ausdrücklich abgewiesen, solange dessen vollständiger Bestand nicht verfügbar ist.
+- **Befund.** Die [gebundene Qualifikation](../../research/srbf/qualification.json) dokumentiert 14 Python- und elf gezielte Java-Tests, zwölf offline installierte Maven-Module, einen echten Socket-Lauf mit 94 finalen Kandidaten und den unveränderten srbf-Kompatibilitätscheck: alle 14 Schritte bestehen, alle 195 beziehungsweise 156 Kandidaten der zwei neu gezogenen Nguyen-Aufgaben werden gelesen. Fünf Ausdrücke an je 4.208 Grenzwerten bestehen im originalen Judge die `sign`-Kontrolle. Eine unabhängige Prüfung ergänzt 90 Grenzkontrollen. Die beiden Framework-Aufrufe vor und nach der Korrektur verwenden neue Samples und sind kein gepaarter Leistungsvergleich.
+- **Folgerung.** Die konkrete Schnittstellenlücke ist geschlossen; die bisherigen CLI-/CAVA-Standards bleiben erhalten. Die längere `sign`-Schreibweise kostet beim originalen Judge zusätzliche Komplexität und Laufzeit. Vollständige Kataloge, die vollständige Upstream-Testsuite und der CAVA-Containerlauf bleiben offen. Allgemeine Gleichheit nativer Modell-Schutzregeln und gedruckter Formeln, eine Wettbewerbseinreichung oder ein Ranggewinn folgen aus diesen Integrationstests nicht. [Details und Reproduktion](../../research/srbf/README.md)
+
+- [`worker.py`](../../research/srbf/worker.py#L98) <!-- strategy-code: research/srbf/worker.py | def fit(x, y, *, x_val, variables, meta, options, state): -->
+- [`EquationFitCli.java`](../../regelsuche-discovery-sdk/src/main/java/de/regelsuche/sdk/discovery/cli/EquationFitCli.java#L138) <!-- strategy-code: regelsuche-discovery-sdk/src/main/java/de/regelsuche/sdk/discovery/cli/EquationFitCli.java | public static void main(String[] args) throws Exception { -->
+
 ## CAVA SRBench mit getrennten Suchprofilen und Auswahlregeln
 
 - **Hypothese.** Zusätzliche Formeln und eine Prüfung aller Trainingsvorhersagen können instabile Modelle bei wenigen Validierungszeilen erkennen, ohne den nichtlinearen Shear-Flow-Fall zu verschlechtern.
@@ -212,7 +222,7 @@ erklärt, wie sich die Zeilenverweise neu erzeugen lassen.
 - **Folgerung.** Beide Erweiterungen bleiben optional. Die Folgestudie oben untersucht kleine Trainingsmengen mit wiederholter interner Validierung und einer linearen Referenz.
 
 - [`EquationFitCli.java`](../../regelsuche-discovery-sdk/src/main/java/de/regelsuche/sdk/discovery/cli/EquationFitCli.java#L24) <!-- strategy-code: regelsuche-discovery-sdk/src/main/java/de/regelsuche/sdk/discovery/cli/EquationFitCli.java | enum Profile { -->
-- [`EquationFitCliTest.java`](../../regelsuche-discovery-sdk/src/test/java/de/regelsuche/sdk/discovery/cli/EquationFitCliTest.java#L22) <!-- strategy-code: regelsuche-discovery-sdk/src/test/java/de/regelsuche/sdk/discovery/cli/EquationFitCliTest.java | class EquationFitCliTest { -->
+- [`EquationFitCliTest.java`](../../regelsuche-discovery-sdk/src/test/java/de/regelsuche/sdk/discovery/cli/EquationFitCliTest.java#L23) <!-- strategy-code: regelsuche-discovery-sdk/src/test/java/de/regelsuche/sdk/discovery/cli/EquationFitCliTest.java | class EquationFitCliTest { -->
 - [`compare.py`](../../research/srbench/compare.py#L154) <!-- strategy-code: research/srbench/compare.py | def execute(output, suite, jobs): -->
 
 ## Zwei nichtlineare Teilformeln kombinieren und gemeinsam anpassen

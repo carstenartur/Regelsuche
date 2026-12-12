@@ -1,0 +1,174 @@
+{
+  "schema": "regelsuche-cava-local-controls/v1",
+  "base_commit": "4f216abb73eb0d7bd0ee3545f93c3a5dca30a87d",
+  "container_qualified": false,
+  "source_sha256": {
+    "maven-build-contract/pom.xml": "21a04c65fa010bff0fe40d3b002a6922f597f2ecedfbd72b73679ea838235425",
+    "maven-build-contract/src/test/java/de/regelsuche/build/MavenCavaContainerQualification.java": "eb42fcc67c5b0ac095228ae207e3cd1d202c52f4860bd25b1907541a38df8a83",
+    "maven-build-contract/src/test/java/de/regelsuche/build/MavenCavaContainerQualificationTest.java": "3cdc7a2774ebbb5f716d244133fc6fc3ec14fe34445134b155c9fcf02a27a439",
+    "maven-build-contract/src/test/java/de/regelsuche/build/MavenPomTestSupport.java": "d12f055c47f5b5afdf031baeb27f6fe1006b2059c01beee804af454a99c010a9",
+    "pom.xml": "d81d3cebbb3aa3fac3a1d5568f234bc32057e55e8506b0c239a2bddc0d2843b8",
+    ".github/workflows/gradle.yml": "a8a257a47cb5387a3e32d1205915ceba7c304cab0344a57312134903719df4e7"
+  },
+  "control_run": {
+    "exit_code": 0,
+    "tests": 25,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "suites": [
+      {
+        "name": "de.regelsuche.build.MavenBuildContractTest",
+        "tests": "2",
+        "failures": "0",
+        "errors": "0",
+        "skipped": "0",
+        "time": "0.088"
+      },
+      {
+        "name": "de.regelsuche.build.MavenCavaContainerQualificationTest",
+        "tests": "10",
+        "failures": "0",
+        "errors": "0",
+        "skipped": "0",
+        "time": "0.633"
+      },
+      {
+        "name": "de.regelsuche.build.MavenWorkflowSemanticsContractTest",
+        "tests": "13",
+        "failures": "0",
+        "errors": "0",
+        "skipped": "0",
+        "time": "0.525"
+      }
+    ],
+    "selection": "MavenCavaContainerQualificationTest,MavenWorkflowSemanticsContractTest,MavenBuildContractTest#reactorDoesNotInvokeHostScriptingRuntimes+reactorPinsJavaMavenJUnitAndEveryDefaultLifecyclePlugin",
+    "maven_arguments": [
+      "-o",
+      "-B",
+      "-ntp",
+      "-pl",
+      "maven-build-contract",
+      "-Dtest=<selection>",
+      "test"
+    ]
+  },
+  "profile_entry": {
+    "exit_code": 1,
+    "expected_blocker": "No docker executable; stopped at docker version before any source fetch, build, or fit.",
+    "maven_arguments": [
+      "-X",
+      "-o",
+      "-B",
+      "-ntp",
+      "-pl",
+      "maven-build-contract",
+      "-Pcava-qualification",
+      "-Dregelsuche.cava.revision=4f216abb73eb0d7bd0ee3545f93c3a5dca30a87d",
+      "test"
+    ],
+    "effective_ordered_selectors": [
+      "MavenCavaContainerQualificationTest",
+      "MavenCavaContainerQualification#buildBase",
+      "MavenCavaContainerQualification#buildMethod",
+      "MavenCavaContainerQualification#testAlgorithm",
+      "MavenCavaContainerQualification#testEvaluation"
+    ],
+    "effective_fork_limits_seconds": [
+      600,
+      600,
+      600,
+      600,
+      600
+    ],
+    "effective_run_ids": [
+      "20261212-013041-201",
+      "20261212-013041-201",
+      "20261212-013041-201",
+      "20261212-013041-201",
+      "20261212-013041-201"
+    ],
+    "observed_manifest": {
+      "schema": "regelsuche-cava-container-qualification/v1",
+      "run_id": "run-20261212-013041-201",
+      "qualified": false,
+      "regelsuche_commit": "4f216abb73eb0d7bd0ee3545f93c3a5dca30a87d",
+      "scope": "both original CAVA test.sh commands, regelsuche only, Vineyard-small; no catalogs",
+      "image_tag": "regelsuche-cava-4bd60f30-14f3-4212-80a9-e04f4f2c26cc",
+      "phases": {
+        "base": "failed"
+      },
+      "failure": "java.io.IOException: Cannot run program \"docker\" (in directory \"/tmp/regelsuche-srbf-qualification-20261212/project\"): Exec failed, error: 2 (No such file or directory) "
+    },
+    "debug_log_filter": "Only public Surefire test selectors, report suffixes, timeout values, shared run ID, and normal INFO/WARN/ERROR lines were retained; general debug configuration and environment properties were excluded."
+  },
+  "raw_evidence": {
+    "archive": "2026-12-12-container-controls.zip",
+    "bytes": 100515,
+    "sha256": "82ef47bc79292013fa297933dfa136e9cb61a33e189cafa0db2c929dff7f64d0",
+    "entries": {
+      "controls/TEST-de.regelsuche.build.MavenBuildContractTest.xml": {
+        "bytes": 10733,
+        "sha256": "65cf282dc6400564b08457e565a05ffe763faa38c50f7b983e0a15ffb2dd5711"
+      },
+      "controls/TEST-de.regelsuche.build.MavenCavaContainerQualificationTest.xml": {
+        "bytes": 12334,
+        "sha256": "00eab93dd47598477f595f7697256b6ea83b83bb39a75ac8623fbb00c11e4660"
+      },
+      "controls/TEST-de.regelsuche.build.MavenWorkflowSemanticsContractTest.xml": {
+        "bytes": 12600,
+        "sha256": "bd9c3e11c70514465676ef75a58d9f7543c84f4130fc53bad72e80c652cd243e"
+      },
+      "controls/contracts.log": {
+        "bytes": 4576,
+        "sha256": "dbfbfc03c1c2bf14218a2ac467ff5cf4dd3ae907d5552f2e17fcdd6bf9c41662"
+      },
+      "development/cava-contract-tests-2.log": {
+        "bytes": 7321,
+        "sha256": "00abbaa02534b5e22e543aef9a1253d6fbd58b15e459a77434cf3d762829263c"
+      },
+      "development/cava-contract-tests-final.log": {
+        "bytes": 4575,
+        "sha256": "0cc429250df960f0902db232c57244bc5799c3a12d262b707f782e4afd1531e4"
+      },
+      "development/cava-contract-tests.log": {
+        "bytes": 7257,
+        "sha256": "b53c1dd522eaf01faa0fcb64266016c3f6ca9b20d5cfc4305fc8af0009fb2a61"
+      },
+      "development/cava-fetch-control.log": {
+        "bytes": 6009,
+        "sha256": "df921dd48a4a839e6d25049aecb4a2dbfce6e0a49bfc8610b6a12003a6866893"
+      },
+      "profile/TEST-de.regelsuche.build.MavenCavaContainerQualification-cava-base.xml": {
+        "bytes": 12075,
+        "sha256": "8b2425c0921b15f1e7638c3ae8992d57e91cb77f30f5e84dd616a63503922886"
+      },
+      "profile/TEST-de.regelsuche.build.MavenCavaContainerQualificationTest.xml": {
+        "bytes": 12276,
+        "sha256": "5a39acb6041cb5c8c923227c89c2e160a32a8c8b01ae82879e0d5df33ecc03b3"
+      },
+      "profile/plan-and-blocker.log": {
+        "bytes": 7765,
+        "sha256": "a78cfb33bad6db6c137ba3889c11d07fc3c4c443f6f752a630ee00b8acd97a94"
+      },
+      "profile/run/docker-version.command.json": {
+        "bytes": 21,
+        "sha256": "b203ed25bd3fa9fbc145a5fa7545bd5128747d3bc27f62ef22877873374cae5b"
+      },
+      "profile/run/docker-version.log": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "profile/run/manifest.json": {
+        "bytes": 595,
+        "sha256": "ea0715fd554def5417aa89b726f136f371678efab961ce4ad39410e6170d7339"
+      }
+    }
+  },
+  "limits": [
+    "No actual CAVA image build or container test was executed locally.",
+    "No SRBF suite, model, fitting benchmark or new competition score was run in this work.",
+    "The development logs retain earlier implementation/control failures; only controls/ binds the final 25-test pass.",
+    "Original SRBF and CAVA historical qualification receipts remain unchanged."
+  ]
+}
