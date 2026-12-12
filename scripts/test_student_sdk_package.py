@@ -77,6 +77,8 @@ class SdkPackageTest(unittest.TestCase):
                      'gradle/wrapper/gradle-wrapper.jar', 'gradle/wrapper/gradle-wrapper.properties',
                      'scripts/create-student-discovery-domain.py', 'docs/java-discovery-sdk.md',
                      'docs/java-sdk-quickstart.md', 'docs/java-sdk-api-policy.md',
+                     'docs/discovery/sdk-integration-review-20261212.md',
+                     'docs/discovery/equation-provider-portfolios.md',
                      'docs/java-sdk-domain-tutorial.md', 'docs/java-sdk-human-dx.md',
                      'docs/generic-extensions.md',
                      'regelsuche-optimization-sdk/README.md',

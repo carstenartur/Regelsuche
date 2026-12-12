@@ -1,6 +1,5 @@
 package de.regelsuche.discovery.scientific;
 
-import de.regelsuche.math.algorithms.scientific.EquationSearchOptions;
 import java.util.List;
 import java.util.concurrent.atomic.AtomicInteger;
 import org.junit.jupiter.api.Test;
@@ -17,7 +16,7 @@ class ActiveExperimentServiceTest {
         }
         var offer = new ActiveEquationExperiments.Offer(new double[]{2.75}, 2, .01);
         var menu = List.of(offer, offer);
-        var opts = new ActiveEquationExperiments.Options(EquationSearchOptions.standard(), .05, 16, 2,
+        var opts = new ActiveEquationExperiments.Options(EquationSearchConfiguration.standard(), .05, 16, 2,
                 ActiveEquationExperiments.Policy.UNIFORM, 17);
         var calls = new AtomicInteger();
         var zero = ActiveEquationExperiments.run(x, y, menu, 0, opts, paid -> fail("unexpected purchase"));

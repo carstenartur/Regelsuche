@@ -17,6 +17,27 @@ Bei wiederaufgenommenen Strategien bleiben frühere Befunde über ihre
 Versuchslinks auffindbar. Die [Pflegeanleitung](../documentation-conventions.md#codeverweise-im-strategien-index)
 erklärt, wie sich die Zeilenverweise neu erzeugen lassen.
 
+## Nativer Prädiktortransport und Quelldiagnose über das SDK
+
+- **Hypothese.** Der vorhandene native Ausführungsvertrag lässt sich über die zentrale SDK-Fassade und vorbereitete Prädiktoren verwenden, ohne algebraische Suche oder Vorhersage umzudeuten.
+- **Umsetzungsstand.** `encodeNativeProgram` und `decodeNativeProgram` delegieren an den begrenzten RNP1-Codec. `PreparedEquation` hält optional die Beschreibung der ursprünglichen Quelle und bietet `traceSource` an. Ein ausgewählter gemeinsamer Registerplan bleibt davon getrennt; unbekannte Callbacks und übergroße Beschreibungen bleiben ohne Metadaten ausführbar.
+- **Befund.** Die [SDK-Prüfung](../discovery/sdk-integration-review-20261212.md#native-prädiktoren-im-sdk) besteht mit neun SDK- und zwei Codec-Tests ohne Fehler oder Auslassung. Die konstruierten Kontrollen prüfen Vorhersage- und Tracebits bei signierter Null, Unter-/Überlauf und Guards, kanonischen Transport, begrenzte Ereignisretention, opaque Fallback sowie den Unterschied zwischen Quelloperationen und ausgewähltem Registerplan. Ein anfänglich falsch großgeschriebener Operationsname in der Testkontrolle wurde korrigiert; die Auswertungsimplementierung blieb unverändert.
+- **Folgerung.** Diagnose und Transport sind über den zentralen Einstieg zugänglich. Neue Suchkeime, algebraische Archiveinträge oder zusätzliche Wettbewerbsgewinne folgen daraus nicht.
+
+- [`PreparedEquation.java`](../../regelsuche-discovery-sdk/src/main/java/de/regelsuche/sdk/discovery/PreparedEquation.java#L55) <!-- strategy-code: regelsuche-discovery-sdk/src/main/java/de/regelsuche/sdk/discovery/PreparedEquation.java | public Optional<ScientificNativeProgram> sourceNativeProgram() { return sourceProgram; } -->
+- [`NativePredictorDiscoveryTest.java`](../../regelsuche-discovery-sdk/src/test/java/de/regelsuche/sdk/discovery/NativePredictorDiscoveryTest.java#L16) <!-- strategy-code: regelsuche-discovery-sdk/src/test/java/de/regelsuche/sdk/discovery/NativePredictorDiscoveryTest.java | class NativePredictorDiscoveryTest { -->
+
+## Einheitliche Suchkonfiguration und vollständiger Anschluss der Provider
+
+- **Hypothese.** Ein gemeinsamer typisierter Konfigurationswert und ein einziger aktiver Ergebnisvertrag verhindern getrennte Ausführungspfade, ohne den mathematischen Suchraum oder die Budgetvergabe zu ändern.
+- **Umsetzungsstand.** `EquationSearchConfiguration` bindet Suchoptionen und `EquationProviderPlan` für Einzelsuche, Kreuzvalidierung und aktive Messplanung. Die zentrale SDK-Fassade verwendet die Discovery-Typen direkt; doppelte aktive SDK-Records und v1-spezifische Überladungen entfallen gemäß ausdrücklicher Freigabe zur API-Vereinheitlichung. `domains experiment` und `domains monitor` verstehen v1 und v2. Ein Report-Snapshot und ein Decoder erhalten beide bisherigen Binärformate.
+- **Befund.** Die [Architekturprüfung](../discovery/sdk-integration-review-20261212.md) dokumentiert die drei vorher fehlenden Portfolio-Anschlüsse und die bewusste Trennung von API-Migration und historischen Daten. Der saubere Neubau im Maven-Reaktor bis zur Anwendung besteht mit 49 gezielten Tests ohne Fehler oder Auslassung: darunter kumulative aktive Budgets, frische CV-Budgets, bestätigte Beobachtungen ohne Nachfit, Angebotsidentität, kanonischer Berichtstransport, Strategie-Codeverweise und Streaming mit veränderten späteren Zielwerten. Der erste Integrationsversuch enthielt eine falsche Testannahme über Generierungsberichte uninstrumentierter Provider; die Kontrollen prüfen nun deren tatsächliche Stage-/Fit-Evidenz, ohne zusätzliche Arbeitseinheiten zu erfinden.
+- **Folgerung.** Provider sind über die vorhandenen Produktpfade erreichbar. Standardprofile, mathematische Auswahl und historische Berichte bleiben erhalten; aktuelle Java-Verbraucher migrieren auf numerische SDK-Revision 2. Die Integrationsprüfung behauptet keinen zusätzlichen Wettbewerbsscore. Diskrete Zustandsencoder und stabile dynamische Blöcke benötigen eigene zeitliche Modellverträge unterhalb des SDK.
+
+- [`EquationSearchConfiguration.java`](../../regelsuche-discovery/src/main/java/de/regelsuche/discovery/scientific/EquationSearchConfiguration.java#L11) <!-- strategy-code: regelsuche-discovery/src/main/java/de/regelsuche/discovery/scientific/EquationSearchConfiguration.java | public record EquationSearchConfiguration(EquationSearchOptions options, EquationProviderPlan providers) { -->
+- [`ActiveProviderPortfolioTest.java`](../../regelsuche-discovery/src/test/java/de/regelsuche/discovery/scientific/ActiveProviderPortfolioTest.java#L16) <!-- strategy-code: regelsuche-discovery/src/test/java/de/regelsuche/discovery/scientific/ActiveProviderPortfolioTest.java | class ActiveProviderPortfolioTest { -->
+- [`ScientificMonitorCommandTest.java`](../../app/src/test/java/de/regelsuche/cli/ScientificMonitorCommandTest.java#L20) <!-- strategy-code: app/src/test/java/de/regelsuche/cli/ScientificMonitorCommandTest.java | class ScientificMonitorCommandTest { -->
+
 ## Maßstabstreue Skalartemplates und ausdrückliche NMSE-Auflösung
 
 - **Hypothese.** Nichtnullwertige kleine Koeffizienten und in anderen Einheiten gemessene Antworten dürfen nicht allein durch eine absolute Rundungs- oder Supportschwelle verloren gehen. Eine gesonderte Auswahloption kann außerdem Unterschiede unterhalb des bisherigen NMSE-Floors untersuchen.
@@ -246,7 +267,7 @@ erklärt, wie sich die Zeilenverweise neu erzeugen lassen.
 - **Folgerung.** Die konkrete Schnittstellenlücke ist geschlossen; die bisherigen CLI-/CAVA-Standards bleiben erhalten. Die längere `sign`-Schreibweise kostet beim originalen Judge zusätzliche Komplexität und Laufzeit. Vollständige Kataloge und die vollständige Upstream-Testsuite bleiben offen. Der getrennte [gehostete CAVA-Containerlauf](../../research/srbench/README.md#ergänzender-stand-vom-12-dezember-2026) hat inzwischen den dort gebundenen früheren Commit qualifiziert; die neue Portfolio-/CV-Erweiterung wird davon nicht rückwirkend erfasst. Allgemeine Gleichheit nativer Modell-Schutzregeln und gedruckter Formeln, eine Wettbewerbseinreichung oder ein Ranggewinn folgen aus diesen Integrationstests nicht. [Details und Reproduktion](../../research/srbf/README.md)
 
 - [`worker.py`](../../research/srbf/worker.py#L102) <!-- strategy-code: research/srbf/worker.py | def fit(x, y, *, x_val, variables, meta, options, state): -->
-- [`EquationFitCli.java`](../../regelsuche-discovery-sdk/src/main/java/de/regelsuche/sdk/discovery/cli/EquationFitCli.java#L134) <!-- strategy-code: regelsuche-discovery-sdk/src/main/java/de/regelsuche/sdk/discovery/cli/EquationFitCli.java | public static void main(String[] args) throws Exception { -->
+- [`EquationFitCli.java`](../../regelsuche-discovery-sdk/src/main/java/de/regelsuche/sdk/discovery/cli/EquationFitCli.java#L138) <!-- strategy-code: regelsuche-discovery-sdk/src/main/java/de/regelsuche/sdk/discovery/cli/EquationFitCli.java | public static void main(String[] args) throws Exception { -->
 
 ## CAVA SRBench mit getrennten Suchprofilen und Auswahlregeln
 
@@ -255,7 +276,7 @@ erklärt, wie sich die Zeilenverweise neu erzeugen lassen.
 - **Befund.** Auf Vineyard mit Seed 42 steigt das Test-R² von −1,7384 auf 0,8084, bei Shear Flow von 0,9667 auf 1,0000. Bei 20 zusätzlichen Vineyard-Splits ist kein Unterschied zum Standard messbar. Auf zwölf PMLB-Splits gewinnt `robust/bounded` einmal gegen den Standard und verliert dreimal. [Messwerte, Gegenbeispiele und Vergleichsbedingungen](../../research/srbench/RESULTS.md)
 - **Folgerung.** Beide Erweiterungen bleiben optional. Die Folgestudie oben untersucht kleine Trainingsmengen mit wiederholter interner Validierung und einer linearen Referenz.
 
-- [`EquationFitCli.java`](../../regelsuche-discovery-sdk/src/main/java/de/regelsuche/sdk/discovery/cli/EquationFitCli.java#L25) <!-- strategy-code: regelsuche-discovery-sdk/src/main/java/de/regelsuche/sdk/discovery/cli/EquationFitCli.java | enum Profile { -->
+- [`EquationFitCli.java`](../../regelsuche-discovery-sdk/src/main/java/de/regelsuche/sdk/discovery/cli/EquationFitCli.java#L26) <!-- strategy-code: regelsuche-discovery-sdk/src/main/java/de/regelsuche/sdk/discovery/cli/EquationFitCli.java | enum Profile { -->
 - [`EquationFitCliTest.java`](../../regelsuche-discovery-sdk/src/test/java/de/regelsuche/sdk/discovery/cli/EquationFitCliTest.java#L27) <!-- strategy-code: regelsuche-discovery-sdk/src/test/java/de/regelsuche/sdk/discovery/cli/EquationFitCliTest.java | class EquationFitCliTest { -->
 - [`compare.py`](../../research/srbench/compare.py#L154) <!-- strategy-code: research/srbench/compare.py | def execute(output, suite, jobs): -->
 
@@ -468,7 +489,7 @@ erklärt, wie sich die Zeilenverweise neu erzeugen lassen.
 
 - [`PolynomialFeedbackRefinement.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/PolynomialFeedbackRefinement.java#L13) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/PolynomialFeedbackRefinement.java | public final class PolynomialFeedbackRefinement { -->
 - [`PolynomialFeedbackRefinementTest.java`](../../regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/PolynomialFeedbackRefinementTest.java#L9) <!-- strategy-code: regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/PolynomialFeedbackRefinementTest.java | class PolynomialFeedbackRefinementTest { -->
-- [`RegelsucheDiscovery.java`](../../regelsuche-discovery-sdk/src/main/java/de/regelsuche/sdk/discovery/RegelsucheDiscovery.java#L333) <!-- strategy-code: regelsuche-discovery-sdk/src/main/java/de/regelsuche/sdk/discovery/RegelsucheDiscovery.java | public static PolynomialFeedbackRefinement.Result refineFeedbackLaw(PolynomialFeedback.Model seed, -->
+- [`RegelsucheDiscovery.java`](../../regelsuche-discovery-sdk/src/main/java/de/regelsuche/sdk/discovery/RegelsucheDiscovery.java#L348) <!-- strategy-code: regelsuche-discovery-sdk/src/main/java/de/regelsuche/sdk/discovery/RegelsucheDiscovery.java | public static PolynomialFeedbackRefinement.Result refineFeedbackLaw(PolynomialFeedback.Model seed, -->
 
 ## Lokale Ableitungsfilter für eindimensionale Messausreißer
 
@@ -532,10 +553,10 @@ erklärt, wie sich die Zeilenverweise neu erzeugen lassen.
 - **Feldgeometrie.** Auf denselben 16 Bändern mit je fünf Käufen verschlechtert ein anhand der sichtbaren Punktwolke geformtes zweites Feld 63 von 64 externen Bewertungen gegenüber dem radialen Schwerpunktfeld. Auf den zwei neuen Starts kippen zwei von 16 Tests über die Fehlerschwelle. [Vergleich der beiden Modellfamilien](active-equation-experiments/cloud-field/README.md)
 - **Folgerung.** Der Nutzen hängt von der Variation im angebotenen Menü und angemessenen Modellklassen ab. Für das geprüfte Fehlerziel bringt die aktive Strategie auf diesem Panel keine Ersparnis an Experimenten. Bereits die beiden gemeinsamen Kalibrierungen reichen für drei Welten. In der Welt mit beweglichen unsichtbaren Quellen verfehlen alle geprüften Budgets die lokale Fehlerschwelle.
 
-- [`ActiveEquationExperiments.java`](../../regelsuche-discovery/src/main/java/de/regelsuche/discovery/scientific/ActiveEquationExperiments.java#L19) <!-- strategy-code: regelsuche-discovery/src/main/java/de/regelsuche/discovery/scientific/ActiveEquationExperiments.java | public final class ActiveEquationExperiments { -->
+- [`ActiveEquationExperiments.java`](../../regelsuche-discovery/src/main/java/de/regelsuche/discovery/scientific/ActiveEquationExperiments.java#L18) <!-- strategy-code: regelsuche-discovery/src/main/java/de/regelsuche/discovery/scientific/ActiveEquationExperiments.java | public final class ActiveEquationExperiments { -->
 - [`OfferSelection.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/OfferSelection.java#L9) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/OfferSelection.java | public final class OfferSelection { -->
-- [`ActiveExperimentCommand.java`](../../regelsuche-discovery/src/main/java/de/regelsuche/discovery/cli/ActiveExperimentCommand.java#L17) <!-- strategy-code: regelsuche-discovery/src/main/java/de/regelsuche/discovery/cli/ActiveExperimentCommand.java | public final class ActiveExperimentCommand { -->
-- [`ActiveEquationExperimentsTest.java`](../../regelsuche-discovery-sdk/src/test/java/de/regelsuche/sdk/discovery/ActiveEquationExperimentsTest.java#L12) <!-- strategy-code: regelsuche-discovery-sdk/src/test/java/de/regelsuche/sdk/discovery/ActiveEquationExperimentsTest.java | class ActiveEquationExperimentsTest { -->
+- [`ActiveExperimentCommand.java`](../../regelsuche-discovery/src/main/java/de/regelsuche/discovery/cli/ActiveExperimentCommand.java#L19) <!-- strategy-code: regelsuche-discovery/src/main/java/de/regelsuche/discovery/cli/ActiveExperimentCommand.java | public final class ActiveExperimentCommand { -->
+- [`ActiveEquationExperimentsTest.java`](../../regelsuche-discovery-sdk/src/test/java/de/regelsuche/sdk/discovery/ActiveEquationExperimentsTest.java#L13) <!-- strategy-code: regelsuche-discovery-sdk/src/test/java/de/regelsuche/sdk/discovery/ActiveEquationExperimentsTest.java | class ActiveEquationExperimentsTest { -->
 
 ## Vollständige Evidenz für aktive Physikvergleiche
 
@@ -2430,7 +2451,7 @@ Der [Replay-Vergleich](franel-binomial-powers.md#aufwand-der-zertifikatsprüfung
 - **Gemessene Auswertung.** Bei Breite 1.024 berechnet der bereits bewiesene Operator den vollständigen Zählwert mit acht Zeilen in 49,813 ms und mit neun Zeilen in 175,365 ms. Die direkte modulare Zählung mit Rekonstruktion derselben Ganzzahlen braucht 2.410,826 bzw. 3.935,344 ms. Bei neun Zeilen und Breite 32 gewinnt die direkte Rechnung. Alle Werte sind Mediane der CPU-Zeit einschließlich der jeweiligen Vorbereitung. [Versuchsaufbau und alle acht Fälle](../forschungsnotizen/verschobene-streifen/README.md)
 
 - [`IntegerPartitions.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/combinatorics/IntegerPartitions.java#L11) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/combinatorics/IntegerPartitions.java | public static BigInteger countIntoOddParts(int total) { -->
-- [`RegelsucheDiscovery.java`](../../regelsuche-discovery-sdk/src/main/java/de/regelsuche/sdk/discovery/RegelsucheDiscovery.java#L118) <!-- strategy-code: regelsuche-discovery-sdk/src/main/java/de/regelsuche/sdk/discovery/RegelsucheDiscovery.java | public static BigInteger minimumShiftedStripWidthRecurrenceOrder(int rows) { -->
+- [`RegelsucheDiscovery.java`](../../regelsuche-discovery-sdk/src/main/java/de/regelsuche/sdk/discovery/RegelsucheDiscovery.java#L123) <!-- strategy-code: regelsuche-discovery-sdk/src/main/java/de/regelsuche/sdk/discovery/RegelsucheDiscovery.java | public static BigInteger minimumShiftedStripWidthRecurrenceOrder(int rows) { -->
 
 ## Folgen und Formelfamilien mit OEIS und DLMF vergleichen
 

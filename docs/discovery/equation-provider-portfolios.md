@@ -1,5 +1,9 @@
 # Typisierte Providerportfolios und vollständige CV-Bestände
 
+Die [SDK- und Integrationsprüfung](sdk-integration-review-20261212.md)
+beschreibt die Anbindung an aktive Messplanung, `domains experiment` und
+den Streamingmonitor sowie deren unterschiedliche Budgetgrenzen.
+
 Die optionalen Formelprovider werden im Mathematikkern ausgeführt. Discovery
 verbindet ihre typisierten Grenzen mit dem bestehenden gemeinsamen Fitter und
 den beiden internen Holdouts. SDK, CLI und Python enthalten keine zusätzliche
@@ -55,8 +59,9 @@ Abbruch-/Leerergebnisregeln erhalten.
 
 ```java
 var providers = EquationProviderPortfolio.named("projected-response,additive-knots");
+var configuration = new EquationSearchConfiguration(EquationSearchOptions.standard(), providers);
 var run = RegelsucheDiscovery.discoverConfiguredEquations(
-        x, y, EquationSearchOptions.standard(), providers);
+        x, y, configuration);
 String identity = providers.canonical();
 EquationProviderPlan replay = EquationProviderPlan.parse(identity);
 ```
@@ -66,10 +71,9 @@ lokalen Grenzen, den gemeinsamen Rahmen und ganzzahlige Schreibweisen. Der
 Parser akzeptiert nur die vom Encoder erzeugte kanonische Darstellung. v1 wird
 ohne Übersetzung eingelesen; alte v1-Identitäten bleiben bytegleich.
 
-`ScientificSearchReportCodec.ConfiguredSnapshot` und `decodeConfigured(...)`
-ergänzen den bestehenden `Snapshot`-/`decode(...)`-Vertrag. Der neue Leser nimmt
-v1- und v2-Berichte an. v1 verwendet weiterhin RSQ1, Portfolios verwenden RSQ2.
-Der alte Leser bleibt für seine v1-Berichte unverändert nutzbar. Vollständige
+`ScientificSearchReportCodec.Snapshot` und `decode(...)` verwenden denselben
+Vertrag für v1- und v2-Berichte. v1 verwendet weiterhin RSQ1, Portfolios RSQ2;
+die Bytes beider Formate bleiben unverändert. Vollständige
 Providerkonfiguration und tatsächlich zugewiesene Restbudgets bleiben in den
 Berichten erhalten; das Format des enthaltenen Law-Archivs ändert sich nicht.
 
@@ -77,7 +81,7 @@ Berichten erhalten; das Format des enthaltenen Law-Archivs ändert sich nicht.
 
 ```java
 var validated = RegelsucheDiscovery.validateConfiguredEquations(
-        x, y, EquationSearchOptions.standard(), providers,
+        x, y, configuration,
         RepeatedEquationValidation.Mode.REGULARIZED);
 var detailed = validated.validation();
 var selected = detailed.candidates().get(detailed.selectedIndex() - 1);

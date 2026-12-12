@@ -2,6 +2,7 @@ package de.regelsuche.sdk.discovery.cli;
 
 import de.regelsuche.discovery.scientific.EquationProviderConfiguration;
 import de.regelsuche.discovery.scientific.EquationProviderPlan;
+import de.regelsuche.discovery.scientific.EquationSearchConfiguration;
 import de.regelsuche.discovery.scientific.ScientificSearchReport;
 import de.regelsuche.math.algorithms.scientific.EquationModel;
 import de.regelsuche.math.algorithms.scientific.EquationSearchOptions;
@@ -93,6 +94,9 @@ public final class EquationFitCli {
         Settings(Profile profile, Selection selection, EquationProviderPlan providers, boolean exportCandidates) {
             this(profile, selection, providers, exportCandidates, true);
         }
+        EquationSearchConfiguration configuration() {
+            return new EquationSearchConfiguration(profile.options, providers);
+        }
         static Settings parse(String... args) {
             Profile profile = null;
             Selection selection = null;
@@ -168,7 +172,7 @@ public final class EquationFitCli {
                     case CV -> RepeatedEquationValidation.Mode.LINEAR;
                     default -> RepeatedEquationValidation.Mode.SYMBOLIC;
                 };
-                var run = RegelsucheDiscovery.validateConfiguredEquations(x, y, options, settings.providers(), mode);
+                var run = RegelsucheDiscovery.validateConfiguredEquations(x, y, settings.configuration(), mode);
                 validation = run.validation().result();
                 if (diagnostics && settings.providerRequested()) {
                     out.println("PROVIDER_CONFIGURATION\t" + settings.providers().canonical());
@@ -203,7 +207,7 @@ public final class EquationFitCli {
                         out.println("CV_MSE_" + rule + "\t" + score));
             }
         } else {
-            var run = RegelsucheDiscovery.discoverConfiguredEquations(x, y, settings.profile().options, settings.providers());
+            var run = RegelsucheDiscovery.discoverConfiguredEquations(x, y, settings.configuration());
             var result = run.result();
             if (diagnostics && settings.providerRequested()) {
                 out.println("PROVIDER_NAMES\t" + settings.providers().name());

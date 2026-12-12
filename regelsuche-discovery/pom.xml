@@ -84,6 +84,7 @@
           <testInclude>**/ScientificNativeProgramCodec.java</testInclude>
           <testInclude>**/EquationProviderConfiguration.java</testInclude>
           <testInclude>**/EquationProviderPlan.java</testInclude>
+          <testInclude>**/EquationSearchConfiguration.java</testInclude>
           <testInclude>**/EquationProviderPortfolio.java</testInclude>
           <testInclude>**/ConfiguredEquationSearch.java</testInclude>
           <testInclude>**/ConfiguredEquationValidation.java</testInclude>
@@ -111,6 +112,9 @@
         <testIncludes><testInclude>**/ScientificLearningCodecTest.java</testInclude>
           <testInclude>**/ScientificNativeProgramCodecTest.java</testInclude>
           <testInclude>**/ConfiguredEquationSearchTest.java</testInclude>
+          <testInclude>**/ActiveProviderPortfolioTest.java</testInclude>
+          <testInclude>**/ActiveExperimentServiceTest.java</testInclude>
+          <testInclude>**/ActiveExperimentCommandTest.java</testInclude>
           <testInclude>**/EquationProviderPortfolioTest.java</testInclude>
           <testInclude>**/ConfiguredEquationValidationTest.java</testInclude></testIncludes>
         <compilerArgs><arg>-Xlint:all</arg><arg>-Werror</arg></compilerArgs><failOnWarning>true</failOnWarning>

@@ -18,7 +18,7 @@ class ConfiguredEquationValidationTest {
         var budget = new EquationCandidateBudget(24, 95, 16, 20, 0, 100_000, 16, 0, 17,
                 EquationCandidateBudget.Allocation.FAIR).withGenerationEvaluations(10_000);
         var configuration = EquationProviderPortfolio.named("bidirectional,projected-response").withBudget(budget);
-        var run = ConfiguredEquationValidation.fit(x, y, EquationSearchOptions.standard(), configuration,
+        var run = ConfiguredEquationValidation.fit(x, y, new EquationSearchConfiguration(EquationSearchOptions.standard(), configuration),
                 RepeatedEquationValidation.Mode.LINEAR);
         assertEquals(7, run.searches().size());
         for (var search : run.searches()) {
@@ -31,9 +31,9 @@ class ConfiguredEquationValidationTest {
         assertEquals(96, run.validation().result().predictions());
         assertEquals("linear", run.validation().result().winner());
         assertThrows(UnsupportedOperationException.class, () -> run.searches().clear());
-        var session = new ConfiguredEquationSearch.Session(configuration);
-        session.discover(x, y, EquationSearchOptions.standard());
-        session.discover(x, y, EquationSearchOptions.standard());
+        var session = new ConfiguredEquationSearch.Session(new EquationSearchConfiguration(EquationSearchOptions.standard(), configuration));
+        session.discover(x, y);
+        session.discover(x, y);
         assertTrue(session.history().get(1).optionalWork().orElseThrow().assigned().fitting().maxEvaluations()
                 < budget.fitting().maxEvaluations(), "active-experiment sessions must retain their cumulative contract");
     }

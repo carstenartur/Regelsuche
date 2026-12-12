@@ -7,11 +7,12 @@ import de.regelsuche.discovery.domain.DomainDiscoveryRunner;
 import de.regelsuche.discovery.scientific.ConfiguredFormulaProvider;
 import de.regelsuche.discovery.scientific.ExactSequenceSpectrum;
 import de.regelsuche.discovery.scientific.ScientificEquationDiscovery;
-import de.regelsuche.discovery.scientific.EquationProviderConfiguration;
-import de.regelsuche.discovery.scientific.EquationProviderPlan;
+import de.regelsuche.discovery.scientific.ActiveEquationExperiments;
+import de.regelsuche.discovery.scientific.EquationSearchConfiguration;
 import de.regelsuche.discovery.scientific.ConfiguredEquationValidation;
 import de.regelsuche.discovery.scientific.ScientificLawArchiveCodec;
 import de.regelsuche.discovery.scientific.ScientificLearningCodec;
+import de.regelsuche.discovery.scientific.ScientificNativeProgramCodec;
 import de.regelsuche.math.algorithms.scientific.EquationModel;
 import de.regelsuche.math.algorithms.scientific.AdditiveKnotCandidates;
 import de.regelsuche.math.algorithms.scientific.BidirectionalEquationCandidates;
@@ -36,6 +37,7 @@ import de.regelsuche.math.algorithms.scientific.RobustEquationFit;
 import de.regelsuche.math.algorithms.scientific.TransientEquationFit;
 import de.regelsuche.math.algorithms.scientific.SensorLag;
 import de.regelsuche.math.algorithms.scientific.ScientificFormula;
+import de.regelsuche.math.algorithms.scientific.ScientificNativeProgram;
 import de.regelsuche.math.algorithms.scientific.EquationSearchResult;
 import de.regelsuche.math.algorithms.scientific.EquationSearchRun;
 import de.regelsuche.math.algorithms.scientific.RepeatedEquationValidation;
@@ -72,6 +74,9 @@ import java.util.function.Supplier;
  * canonical evidence together with typed candidate and certificate objects.</p>
  */
 public final class RegelsucheDiscovery {
+    /** Numerical discovery configuration/result contract; independent of the generic domain SPI revision. */
+    public static final int SCIENTIFIC_API_REVISION = 2;
+
     private RegelsucheDiscovery() {
     }
 
@@ -300,6 +305,16 @@ public final class RegelsucheDiscovery {
     /** Searches for a cheaper executable representation of a fitted model once for repeated prediction. */
     public static PreparedEquation prepareEquation(EquationModel model) {
         return PreparedEquation.from(model);
+    }
+
+    /** Encodes the actual bounded native predictor, retaining ordered arithmetic and runtime guards. */
+    public static byte[] encodeNativeProgram(ScientificNativeProgram program, int columns) {
+        return ScientificNativeProgramCodec.encode(program, columns);
+    }
+
+    /** Restores typed predictor data with its column schema; no displayed expression or executable source is parsed. */
+    public static ScientificNativeProgramCodec.Decoded decodeNativeProgram(byte[] bytes) {
+        return ScientificNativeProgramCodec.decode(bytes);
     }
 
     /**
@@ -553,32 +568,37 @@ public final class RegelsucheDiscovery {
 
     /** Declarative provider selection, sharing the CLI and active-experiment pipeline. */
     public static EquationSearchRun discoverConfiguredEquations(double[][] measurements, double[] targets,
-            EquationSearchOptions options, EquationProviderConfiguration configuration) {
-        return ScientificEquationDiscovery.discoverConfigured(measurements, targets, options, configuration);
+            EquationSearchConfiguration configuration) {
+        return ScientificEquationDiscovery.discoverConfigured(measurements, targets, configuration);
     }
 
     /** Declarative provider selection with complete-series holdouts. */
     public static EquationSearchRun discoverConfiguredEquations(double[][] measurements, double[] targets,
-            long[] seriesIds, EquationSearchOptions options, EquationProviderConfiguration configuration) {
-        return ScientificEquationDiscovery.discoverConfigured(measurements, targets, seriesIds, options, configuration);
-    }
-
-    /** Explicit typed provider portfolios with independent local limits and a shared optional fit allowance. */
-    public static EquationSearchRun discoverConfiguredEquations(double[][] measurements, double[] targets,
-            EquationSearchOptions options, EquationProviderPlan configuration) {
-        return ScientificEquationDiscovery.discoverConfigured(measurements, targets, options, configuration);
-    }
-
-    /** Portfolio discovery holding out complete series; scalar-only providers reject grouped data. */
-    public static EquationSearchRun discoverConfiguredEquations(double[][] measurements, double[] targets,
-            long[] seriesIds, EquationSearchOptions options, EquationProviderPlan configuration) {
-        return ScientificEquationDiscovery.discoverConfigured(measurements, targets, seriesIds, options, configuration);
+            long[] seriesIds, EquationSearchConfiguration configuration) {
+        return ScientificEquationDiscovery.discoverConfigured(measurements, targets, seriesIds, configuration);
     }
 
     /** Fresh configured folds and a final refit, retaining all final candidates and invocation evidence. */
     public static ConfiguredEquationValidation.Run validateConfiguredEquations(double[][] measurements, double[] targets,
-            EquationSearchOptions options, EquationProviderPlan configuration, RepeatedEquationValidation.Mode mode) {
-        return ConfiguredEquationValidation.fit(measurements, targets, options, configuration, mode);
+            EquationSearchConfiguration configuration, RepeatedEquationValidation.Mode mode) {
+        return ConfiguredEquationValidation.fit(measurements, targets, configuration, mode);
+    }
+
+    /** Acquires observations with one cumulative provider allowance across the initial search and refits. */
+    public static ActiveEquationExperiments.Result runEquationExperiment(double[][] measurements, double[] targets,
+            List<ActiveEquationExperiments.Offer> offers, long observationBudget,
+            ActiveEquationExperiments.Options options,
+            java.util.function.ToDoubleFunction<ActiveEquationExperiments.Offer> observe) {
+        return ActiveEquationExperiments.run(measurements, targets, offers, observationBudget, options, observe);
+    }
+
+    /** Stops after an observation confirms a frozen forecast; the returned model precedes that observation. */
+    public static ActiveEquationExperiments.ConfirmationResult runEquationExperimentUntilConfirmed(
+            double[][] measurements, double[] targets, List<ActiveEquationExperiments.Offer> offers,
+            long observationBudget, ActiveEquationExperiments.Options options,
+            java.util.function.ToDoubleFunction<ActiveEquationExperiments.Offer> observe, double tolerance) {
+        return ActiveEquationExperiments.runUntilConfirmed(measurements, targets, offers,
+                observationBudget, options, observe, tolerance);
     }
 
     /** Uses the selected candidate sources and holds out complete target measurement series. */

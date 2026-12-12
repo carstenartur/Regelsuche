@@ -1,6 +1,8 @@
 {
   "schema": "regelsuche.public-api/v1",
   "discoveryApiVersion": "1",
+  "scientificApiVersion": "2",
+  "scientificApiMigration": "docs/discovery/sdk-integration-review-20261212.md",
   "pluginApiVersion": "1",
   "extensionApiVersion": "2",
   "coreCompatibility": "1.0.0",
@@ -69,7 +71,7 @@
     "de.regelsuche.sdk.discovery.python",
     "de.regelsuche.sdk.discovery.cli"
   ],
-  "deprecationPolicy": "No binary or source incompatible changes in a supported API revision. Deprecate for one full product minor release before removal in a new API revision.",
+  "deprecationPolicy": "No binary or source incompatible changes in a supported API revision. Deprecate for one full product minor release before removal in a new API revision. Owner-authorized exception dated 2026-12-12: scientific discovery revision 2 consolidates configuration, active experiment and report APIs without a deprecation window; see scientificApiMigration. Generic discovery, plugin and optimization revisions are unchanged.",
   "optimizationApiVersion": "1",
   "optimizationSemanticsRevision": "java25-numeric/v1"
 }

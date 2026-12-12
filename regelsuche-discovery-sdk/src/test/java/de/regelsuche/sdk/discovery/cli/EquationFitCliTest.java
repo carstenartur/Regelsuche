@@ -201,8 +201,7 @@ class EquationFitCliTest {
             EquationFitCli.fit(settings, x, y, true, exportOut);
         }
         var lines = exported.toString(StandardCharsets.UTF_8).lines().toList();
-        var result = RegelsucheDiscovery.discoverConfiguredEquations(x, y, settings.profile().options,
-                settings.providers()).result();
+        var result = RegelsucheDiscovery.discoverConfiguredEquations(x, y, settings.configuration()).result();
         assertTrue(result.ranked().size() > 1, "control must exercise a real candidate pool");
         assertEquals(result.ranked().size(), lines.stream().filter(line -> line.startsWith("CANDIDATE_")).count());
         for (int i = 0; i < result.ranked().size(); i++) {

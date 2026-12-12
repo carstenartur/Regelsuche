@@ -1,7 +1,6 @@
 package de.regelsuche.discovery.scientific;
 
 import de.regelsuche.math.algorithms.scientific.EquationSearchEvidence;
-import de.regelsuche.math.algorithms.scientific.EquationSearchOptions;
 import de.regelsuche.math.algorithms.scientific.RepeatedEquationValidation;
 import java.util.ArrayList;
 import java.util.List;
@@ -19,13 +18,12 @@ public final class ConfiguredEquationValidation {
     }
 
     /** The allowance is per search: six folds plus one final search, with fresh providers every time. */
-    public static Run fit(double[][] x, double[] y, EquationSearchOptions options, EquationProviderPlan providers,
+    public static Run fit(double[][] x, double[] y, EquationSearchConfiguration configuration,
                           RepeatedEquationValidation.Mode mode) {
-        Objects.requireNonNull(options, "options");
-        Objects.requireNonNull(providers, "providers");
+        Objects.requireNonNull(configuration, "configuration");
         var history = new ArrayList<EquationSearchEvidence>();
         var validation = RepeatedEquationValidation.fitDetailed(x, y, mode, (a, b) -> {
-            var run = new ConfiguredEquationSearch.Session(providers).discover(a, b, options);
+            var run = new ConfiguredEquationSearch.Session(configuration).discover(a, b);
             history.add(run.evidence());
             return run.result();
         });
