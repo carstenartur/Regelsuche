@@ -1,0 +1,27 @@
+{
+  "schema": "regelsuche-symbolic-guard-regression/v1",
+  "phase": "green-candidate-v2",
+  "time_utc": "2026-12-12T04:47:55.452513+00:00",
+  "cwd": "/workspace/scratch/0aa1e7fd75ea/symbolic-guard-verification/candidate/scripts/erbench",
+  "command": [
+    "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+    "-B",
+    "-m",
+    "unittest",
+    "discover",
+    "-s",
+    ".",
+    "-p",
+    "test_confirmation.py",
+    "-v"
+  ],
+  "exit_code": 0,
+  "seconds": 3.412976671010256,
+  "log_sha256": "a33abeab7db073d87dc81bd2f85451ea3b46ab315a620cce7547ec48ceeb6a92",
+  "sources": {
+    "confirmation.py": "20a423ec04d0a54ac879434679b890bdb5bf9a67daa99237dc53ec230ad736d9",
+    "test_confirmation.py": "b442766f1cfe7e039756da3574461214a10e8d1df8509b034a3da0c3f329eba8"
+  },
+  "author_source": "/tmp/regelsuche-translated-confirmation-20261212/inputs/restored/source/author-data",
+  "previous_failure": "Initial 20-test candidate run had one test-observation ProcessLookupError: target process disappeared during /proc/stat read. New test accepts both ENOENT and ESRCH as already exited; production fix unchanged."
+}

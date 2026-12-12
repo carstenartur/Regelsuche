@@ -1,0 +1,236 @@
+{
+  "additional_gates": {
+    "export_decisions_agree": false,
+    "export_real_and_finite_masks_agree": false,
+    "native_complete": true,
+    "symbolic_complete": false,
+    "target_replacement_audit_complete": true
+  },
+  "all_attempt_envelopes_and_bindings_verified": true,
+  "all_final_and_phase_hashes_verified": true,
+  "bootstrap": {
+    "ci95": [
+      0.14192708333333334,
+      0.23177083333333334
+    ],
+    "cluster_unit": "family with all three draws",
+    "replicates": 20000,
+    "seed": 2026121299
+  },
+  "elapsed_seconds": 10.206145904987352,
+  "entry_authorized": false,
+  "export_rows_independently_recomputed": 1536,
+  "final_seal_sha256": "2d46568c413912ef90bf11cbf1c49f4fd4c95cb05f0f34529b1ef10ed15ddd7a",
+  "fits_or_symbolic_trials_started": 0,
+  "gains": 146,
+  "introduced_extreme_ids": [
+    "16111716dc7976592e679230",
+    "39b49c15237051f0acef66e1",
+    "4b056af21c226ef9c998dcb0",
+    "6e5fbd08c61d30e4bd956db1",
+    "737796154c0a8e508278d1d1",
+    "bcefe9bca08eb723d801fef4",
+    "e1b60fdd6edc0e8ac4f9ec6c"
+  ],
+  "limitations": [
+    "Read-only reconstruction of retained decisions; no symbolic judgments recomputed.",
+    "Original failed/UNKNOWN first attempts are retained without replacement.",
+    "Native gain does not remove infinite p99, symbolic UNKNOWN or export disagreements.",
+    "Signal-inheritance diagnosis does not establish a cause for each individual worker exit."
+  ],
+  "losses": 3,
+  "native_candidate_rows_checked": {
+    "submitted-joint": 244646,
+    "translated": 275900
+  },
+  "native_rows_independently_recomputed": 1536,
+  "numerical": {
+    "submitted-joint": {
+      "any_process_failures": 0,
+      "availability": 167,
+      "errors": {
+        "max": "Infinity",
+        "median": 0.006040439604291747,
+        "p95": 689463315.7764697,
+        "p99": "Infinity"
+      },
+      "extreme": 47,
+      "generation_failures": 0,
+      "missing_prediction": 0,
+      "native_process_failures": 0,
+      "nonfinite": 28,
+      "numerical": 161,
+      "observed_nonfinite": 28,
+      "observed_nonfinite_points": 1898,
+      "process_failures": 0,
+      "rmse_overflow_with_finite_predictions": 0
+    },
+    "translated": {
+      "any_process_failures": 0,
+      "availability": 324,
+      "errors": {
+        "max": "Infinity",
+        "median": 0.00011233686800337282,
+        "p95": 26604263.781354096,
+        "p99": "Infinity"
+      },
+      "extreme": 41,
+      "generation_failures": 0,
+      "missing_prediction": 0,
+      "native_process_failures": 0,
+      "nonfinite": 24,
+      "numerical": 304,
+      "observed_nonfinite": 24,
+      "observed_nonfinite_points": 1675,
+      "process_failures": 0,
+      "rmse_overflow_with_finite_predictions": 0
+    }
+  },
+  "numpy_version": "2.3.5",
+  "original_bytes": 162826966,
+  "original_file_count": 28012,
+  "original_file_sizes_and_mtimes_unchanged": true,
+  "original_files_written": 0,
+  "phase_counts": {
+    "fit": {
+      "completed": 1536,
+      "started": 1536,
+      "status_counts": {
+        "ok": 1536
+      }
+    },
+    "generation": {
+      "completed": 768,
+      "started": 768,
+      "status_counts": {
+        "UNSPECIFIED": 768
+      }
+    },
+    "native": {
+      "completed": 1536,
+      "started": 1536,
+      "status_counts": {
+        "ok": 1536
+      }
+    },
+    "replacements": {
+      "completed": 768,
+      "started": 768,
+      "status_counts": {
+        "ok": 768
+      }
+    },
+    "symbolic": {
+      "completed": 1181,
+      "started": 1181,
+      "status_counts": {
+        "ok": 842,
+        "partial": 37,
+        "worker_exit": 302
+      }
+    }
+  },
+  "qualification": "NOT_QUALIFIED",
+  "reviewed_at_utc": "2026-12-12T04:51:56.736814+00:00",
+  "runtime_file_problems": [],
+  "runtime_files_checked": 24794,
+  "runtime_repositories": {
+    "/tmp/regelsuche-translated-confirmation-20261212/candidate": "d6187057d41058ffcc3994156e245424524ca775",
+    "/tmp/regelsuche-translated-confirmation-20261212/historical": "b5b450ace959abe4892fc4694d846d8ddae694df",
+    "/tmp/regelsuche-translated-confirmation-20261212/repo": "1c975a9b2c1404daeff22e7b7ea2e8766f3a582d"
+  },
+  "schema": "erbench-independent-final-completion-review/v1",
+  "sealed_file_count": 28010,
+  "source_runtime_sha256": "0e3cb6bc72c78ebc657b49266f200b93bceb7b48e0ba1415df528bb51f576b5b",
+  "status": "ORIGINAL_RESULTS_VERIFIED_NOT_QUALIFIED",
+  "summary_sha256": "70913216b9454ea766cb47be768ec80cb37d7835e52e37ccba31ea968f7d51c8",
+  "symbolic": {
+    "submitted-joint": {
+      "comparable": 768,
+      "decision_disagreement_ids": [
+        "f0692a10144ea55d1ccd104a"
+      ],
+      "export_numerical": 162,
+      "export_unknown": 0,
+      "finite_mask_disagreement_ids": [
+        "091197174b5430f2ad574adf",
+        "24f05bd53dd55addf98421a3",
+        "2e8dfda639090481179f2f16",
+        "4536698f9ea5b3eb5bd044d2",
+        "574e3ca13443a978926fe058",
+        "b210304036e26d813596b352",
+        "f0692a10144ea55d1ccd104a"
+      ],
+      "identity": 45,
+      "identity_status_counts": {
+        "UNKNOWN": 290,
+        "identity": 45,
+        "scale": 19,
+        "unconfirmed": 414
+      },
+      "identity_unknown": 290,
+      "official_recovery": 55,
+      "recovery_status_counts": {
+        "0": 454,
+        "1": 55,
+        "UNKNOWN": 259
+      },
+      "recovery_unknown": 259,
+      "rows": 768,
+      "signal_counts": {
+        "9": 258,
+        "none": 510
+      },
+      "status_counts": {
+        "ok": 478,
+        "partial": 31,
+        "worker_exit": 259
+      }
+    },
+    "translated": {
+      "comparable": 768,
+      "decision_disagreement_ids": [
+        "bcefe9bca08eb723d801fef4",
+        "f0692a10144ea55d1ccd104a"
+      ],
+      "export_numerical": 306,
+      "export_unknown": 0,
+      "finite_mask_disagreement_ids": [
+        "091197174b5430f2ad574adf",
+        "24f05bd53dd55addf98421a3",
+        "4536698f9ea5b3eb5bd044d2",
+        "574e3ca13443a978926fe058",
+        "b210304036e26d813596b352",
+        "bcefe9bca08eb723d801fef4",
+        "e1b60fdd6edc0e8ac4f9ec6c",
+        "f0692a10144ea55d1ccd104a"
+      ],
+      "identity": 158,
+      "identity_status_counts": {
+        "UNKNOWN": 238,
+        "identity": 158,
+        "scale": 15,
+        "unconfirmed": 357
+      },
+      "identity_unknown": 238,
+      "official_recovery": 172,
+      "recovery_status_counts": {
+        "0": 379,
+        "1": 172,
+        "UNKNOWN": 217
+      },
+      "recovery_unknown": 217,
+      "rows": 768,
+      "signal_counts": {
+        "9": 217,
+        "none": 551
+      },
+      "status_counts": {
+        "ok": 530,
+        "partial": 21,
+        "worker_exit": 217
+      }
+    }
+  },
+  "work": "/workspace/scratch/f3ac6639f586/erbench-confirmation-run-20261212"
+}

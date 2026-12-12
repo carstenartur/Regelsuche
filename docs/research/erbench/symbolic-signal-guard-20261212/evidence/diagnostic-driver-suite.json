@@ -1,0 +1,27 @@
+{
+  "schema": "regelsuche-erbench-diagnostic-controls/v1",
+  "time_utc": "2026-12-12T04:58:02.531559+00:00",
+  "cwd": "/home/agent/regelsuche-work-20261212/symbolic",
+  "command": [
+    "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+    "-B",
+    "-m",
+    "unittest",
+    "discover",
+    "-s",
+    "scripts/erbench",
+    "-p",
+    "test_*.py",
+    "-v"
+  ],
+  "exit_code": 0,
+  "seconds": 15.058982225004002,
+  "log_sha256": "e5c51640477d12d0d048df1ed590c472615a2fb838e2c261daa4d5b71efe9ca0",
+  "sources": {
+    "scripts/erbench/diagnose_symbolic_guard.py": "fc2b5863eb1fcbb22ccba55544f90fccf33253d4c689b9001fa7a96c5a647981",
+    "scripts/erbench/test_diagnose_symbolic_guard.py": "c3785fca9b841d8b62ebc63b57f810c7b417025fcd2907ba5ec62d33cbb2bf80",
+    "scripts/erbench/confirmation.py": "20a423ec04d0a54ac879434679b890bdb5bf9a67daa99237dc53ec230ad736d9",
+    "scripts/erbench/test_confirmation.py": "b442766f1cfe7e039756da3574461214a10e8d1df8509b034a3da0c3f329eba8",
+    "docs/research/erbench/symbolic-signal-guard-20261212/DIAGNOSTIC_PLAN.md": "b5d0743e9ab67fc1a33edd2c7b4f5a62384567c60a13d9d18007723951d21cd0"
+  }
+}
