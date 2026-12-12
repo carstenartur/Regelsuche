@@ -10,7 +10,7 @@ evaluation matrix has full column rank on the shifted Newton support.
 
 The implementation starts from main `fd37516` and uses the existing exact
 rational polynomial representation, `CertificateWork` and `ExactRrefSolver`.
-The [original source-file hashes at commit 1a1c8bef](https://github.com/carstenartur/Regelsuche/blob/1a1c8bef/docs/research/darboux-extensions-20261212/source-sha256.txt) bind the
+The [original source-file hashes at commit 1a1c8bef](source-sha256.txt) bind the
 initial qualified implementation and tests. The mathematical panel is
 [results.csv](results.csv). These are constructed mechanism checks, not a
 competition evaluation or independent external replication.
