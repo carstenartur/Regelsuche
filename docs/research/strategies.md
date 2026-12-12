@@ -363,6 +363,15 @@ erklärt, wie sich die Zeilenverweise neu erzeugen lassen.
 - [`SilverboxStudyTest.java`](../../regelsuche-discovery-sdk/src/test/java/de/regelsuche/sdk/discovery/SilverboxStudyTest.java#L20) <!-- strategy-code: regelsuche-discovery-sdk/src/test/java/de/regelsuche/sdk/discovery/SilverboxStudyTest.java | class SilverboxStudyTest { -->
 - [`OscillatorStudyTest.java`](../../regelsuche-discovery-sdk/src/test/java/de/regelsuche/sdk/discovery/OscillatorStudyTest.java#L21) <!-- strategy-code: regelsuche-discovery-sdk/src/test/java/de/regelsuche/sdk/discovery/OscillatorStudyTest.java | class OscillatorStudyTest { -->
 
+## Lokale Ableitungsfilter für eindimensionale Messausreißer
+
+- **Hypothese.** Lokale Medianabweichungen und entgegengesetzte Ableitungsausschläge können isolierte Messspitzen vor der Anpassung erkennen.
+- **Umsetzungsstand.** Ein Forschungs-/Testtreiber vergleicht LS, die vorhandenen Huber/MAD- und AUTO-Fits sowie Hampel, direkte Sobel-Betragsschwellen und eine Sobel-Paarheuristik. Nur Anpassungsdaten werden gefiltert; unregelmäßige Raster führen bei Sobel zur Enthaltung. Keine produktive Vorfilterung oder neue SDK-Option.
+- **Befund.** Im [vorab festgelegten Mechanismusvergleich](one-dimensional-outliers/README.md) mit vorgegebenen Basistermen entstehen 1.296 Fits auf 216 Datensätzen. Bei regelmäßigen Polynom-Messspitzen sinkt der mediane RMSE von 0,064024 (LS) auf 0,001451 (vorhandenes Huber/MAD); die Paarheuristik erreicht 0,001524. Beim echten schmalen Puls mit vorhandenem richtigem Term erreicht Huber 0,001813, die Paarheuristik 0,090362 und Hampel 0,103233. Beide Filter verlieren 10/12 Paarvergleiche dieser Kontrolle gegen Huber. Zwei vollständige Läufe sind bytegleich; acht gezielte Maven-Tests bestehen.
+- **Folgerung.** Keine allgemeine Vorfilterung übernehmen. Messspitzen, echte kurze Signale, fehlende Modellterme und Definitionsfehler von Vorhersagen sind unterschiedliche Ursachen. Der Versuch ist keine freie Formelsuche und kein neuer ERBench-Leistungsbefund.
+
+- [`OneDimensionalOutlierStudyTest.java`](../../regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/OneDimensionalOutlierStudyTest.java#L24) <!-- strategy-code: regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/OneDimensionalOutlierStudyTest.java | public class OneDimensionalOutlierStudyTest { -->
+
 ## Messausreißer beim Anpassen von Formelkandidaten schwächer gewichten
 
 - **Hypothese.** Der spektrale Rauschpegel der Restfehler kann die Schwelle für eine robuste Gewichtung besser bestimmen als die mediane absolute Abweichung (MAD).

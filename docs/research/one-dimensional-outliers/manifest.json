@@ -1,0 +1,26 @@
+{
+  "base_commit": "d6187057d41058ffcc3994156e245424524ca775",
+  "protocol_commit": "b6d89345bb",
+  "source_commit": "b6d89345bb0b6f09c7031931b3fe32be1d87c787",
+  "java_version": "[0.006s][warning][perf,memops] Cannot use file /tmp/hsperfdata_agent/5 because it is locked by another process (errno = 11)\nopenjdk version \"25.0.5\" 2026-10-20 LTS\nOpenJDK Runtime Environment Temurin-25.0.5+8 (build 25.0.5+8-LTS)\nOpenJDK 64-Bit Server VM Temurin-25.0.5+8 (build 25.0.5+8-LTS, mixed mode, sharing)",
+  "sources_sha256": {
+    "docs/research/one-dimensional-outliers/PROTOCOL.md": "ecbe354c95c8474338d388c0dfe23857c3348475c5473efef05cece003999527",
+    "regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/OneDimensionalOutlierStudyTest.java": "9ea50349dc7e384f9a7033216faea6a626f00e80b140429d3debfb3c9d8f4924",
+    "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/RobustEquationFit.java": "46cc3da9b21cb07be9acdfbefdf8d528368ac711867d31304e5e750b05354fc7",
+    "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/SpectralNoise.java": "991dd7927a01b2e977e5e61fd09a76d34fccbfd7de5fdd61c162fcba81d77f22",
+    "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/CenteredLeastSquares.java": "b572823a43bf99f502817979a0dfa46d81b87b245e1023652ce1d04caf50fa79",
+    "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/ScientificFormula.java": "755942e079ab9440f513c3a14a32f9ed6dc5d0c1f010bed30752e031865e3ff4"
+  },
+  "analysis_sha256": {
+    "reproduce.py": "3ff14765d50cbd06d555d562d7ddd35eda0b54ce0b42194af4cb84c415e7deb7",
+    "summarize.py": "d804fb31d336ff5f4f24501556113cd8dbd18afeab30d5e24239f85a88ac7278"
+  },
+  "results_sha256": "c2844d1925b37e941456cce2436044e0a9e7855a3ff5766bd73931e4f8bcc135",
+  "repeated_results_identical": true,
+  "datasets": 216,
+  "fits_per_run": 1296,
+  "maven_log_sha256": "b557156f33fa8196bfff9897656462d75bff2691c8cbde283ede0f9b24d0e5e1",
+  "protocol_commit_full_sha": "b6d89345bb0b6f09c7031931b3fe32be1d87c787",
+  "maven_log": "maven-verification.log",
+  "maven_log_archive": "evidence.zip"
+}
