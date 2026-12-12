@@ -254,6 +254,16 @@ from representational overflow; the present option deliberately keeps genuine po
 
 ## Reproduction
 
+The source used for the published component measurements is retained unchanged in
+the raw archive and as
+[StableMechanismStudy.original.java.gz](evidence/component-driver-refactor/StableMechanismStudy.original.java.gz).
+After the study, the first integration CI rejected one method in this driver for
+exceeding the existing complexity limit. The current reproduction source extracts
+only source-formula and stress-point construction into separate methods. The
+[separate maintenance record](evidence/component-driver-refactor/README.md) binds
+the original failure, both source versions and the complete component-output comparison.
+It does not replace the original study freeze or any measured discovery result.
+
 Use the retained original runtime and the underflow-patched math-algorithms classes. The
 archive contains the necessary 96 original development matrices and portfolio records under
 `original/`; the original runtime freeze is included. Java 25 and the recorded Maven

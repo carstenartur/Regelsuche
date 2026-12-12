@@ -54,15 +54,7 @@ public final class StableMechanismStudy {
         double c = Math.abs(a) + Math.abs(b) + 0.25;
         var x = literal(a).multiply(X).add(literal(b));
         var v = literal(a).multiply(Y).add(literal(b));
-        var source = model(switch (pattern) {
-            case 0 -> x.exp().log();
-            case 1 -> v.exp().multiply(X.sin()).log().divide(Y);
-            case 2 -> X.cos().divide(v.exp()).log().divide(Y);
-            case 3 -> x.multiply(x).sqrt();
-            case 4 -> literal(c).multiply(X).log().divide(Y.multiply(Y)).sqrt();
-            case 5 -> x.multiply(x).divide(Y.multiply(Y)).sqrt();
-            default -> throw new IllegalArgumentException("pattern");
-        });
+        var source = model(sourceFormula(pattern, x, v, c));
         long seed = 20261212000L + 100L * pattern + pair;
         var random = new SplittableRandom(seed);
         double[][] fitX = new double[64][2];
@@ -89,16 +81,7 @@ public final class StableMechanismStudy {
         int rawInvalid = 0, revisedInvalid = 0, rawFailures = 0, revisedFailures = 0, rawZero = 0;
         double[] qs = {-200, -180, 180, 200};
         for (int i = 0; i < 128; i++) {
-            double sign = i % 2 == 0 ? 1 : -1;
-            double[] point = switch (pattern) {
-                case 0 -> new double[]{(sign * (760 + 4*i) - b)/a, 1};
-                case 1 -> new double[]{0.31 + 1.7 * i/127.0, (sign * (760 + 4*i) - b)/a};
-                case 2 -> new double[]{-0.7 + 1.4 * i/127.0, (sign * (760 + 4*i) - b)/a};
-                case 3 -> new double[]{sign * Math.pow(10, 160 + i), 1};
-                case 4 -> new double[]{Math.exp(0.3 + 1.4*i/127.0)/c, sign*Math.pow(10, qs[i%4])};
-                case 5 -> new double[]{0.3 + 1.4*i/127.0, sign*Math.pow(10, qs[i%4])};
-                default -> throw new IllegalArgumentException("pattern");
-            };
+            double[] point = stressPoint(pattern, i, a, b, c, qs);
             double target = expected(pattern, a, b, c, point);
             double rawValue = source.predict(point), value = revised == null ? Double.NaN : revised.predict(point);
             if (!Double.isFinite(rawValue)) rawInvalid++;
@@ -121,6 +104,32 @@ public final class StableMechanismStudy {
         }
         row.put("domain_points", domain); row.put("stress_predictions", points);
         return row;
+    }
+
+    private static ScientificFormula sourceFormula(int pattern, ScientificFormula x,
+                                                    ScientificFormula v, double c) {
+        return switch (pattern) {
+            case 0 -> x.exp().log();
+            case 1 -> v.exp().multiply(X.sin()).log().divide(Y);
+            case 2 -> X.cos().divide(v.exp()).log().divide(Y);
+            case 3 -> x.multiply(x).sqrt();
+            case 4 -> literal(c).multiply(X).log().divide(Y.multiply(Y)).sqrt();
+            case 5 -> x.multiply(x).divide(Y.multiply(Y)).sqrt();
+            default -> throw new IllegalArgumentException("pattern");
+        };
+    }
+
+    private static double[] stressPoint(int pattern, int i, double a, double b, double c, double[] qs) {
+        double sign = i % 2 == 0 ? 1 : -1;
+        return switch (pattern) {
+            case 0 -> new double[]{(sign * (760 + 4*i) - b)/a, 1};
+            case 1 -> new double[]{0.31 + 1.7 * i/127.0, (sign * (760 + 4*i) - b)/a};
+            case 2 -> new double[]{-0.7 + 1.4 * i/127.0, (sign * (760 + 4*i) - b)/a};
+            case 3 -> new double[]{sign * Math.pow(10, 160 + i), 1};
+            case 4 -> new double[]{Math.exp(0.3 + 1.4*i/127.0)/c, sign*Math.pow(10, qs[i%4])};
+            case 5 -> new double[]{0.3 + 1.4*i/127.0, sign*Math.pow(10, qs[i%4])};
+            default -> throw new IllegalArgumentException("pattern");
+        };
     }
 
     private static boolean agrees(double value, double target) {
