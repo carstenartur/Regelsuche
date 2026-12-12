@@ -317,6 +317,17 @@ erklärt, wie sich die Zeilenverweise neu erzeugen lassen.
 - [`AdaptiveCoordinateSearch.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/AdaptiveCoordinateSearch.java#L8) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/AdaptiveCoordinateSearch.java | final class AdaptiveCoordinateSearch { -->
 - [`AdaptiveSearchDecision.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/AdaptiveSearchDecision.java#L9) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/AdaptiveSearchDecision.java | final class AdaptiveSearchDecision { -->
 
+
+## Gerundete Null bei äußeren Exponentialmodellen
+
+- **Hypothese.** Ein Vorhersagepfad darf einen endlichen Exponential-Unterlauf nicht künstlich in eine ungültige Vorhersage verwandeln.
+- **Umsetzungsstand.** Äußere `exp`- und `-exp`-Modelle erhalten gerundete Null und subnormale Werte. Nichtendliche innere Werte und Überlauf bleiben ungültig; die inverse Transformation beim Fit eines äußeren Logarithmus bleibt streng positiv.
+- **Befund.** Zwei neue Regressionen reproduzieren am vorherigen Stand künstliche NaNs statt positiver beziehungsweise negativer Null. Nach der Korrektur bestehen drei Grenzfalltests und die vorhandenen stabilen Formel- und SDK-Außenfunktionsprüfungen. [Ursache, Reproduktion und Grenzen](exponential-underflow/README.md).
+- **Folgerung.** Die Änderung korrigiert den numerischen Vorhersagevertrag. Sie ist kein zusätzlicher symbolischer Wiedergewinnungsnachweis und ändert keine eingefrorenen historischen Ergebnisse.
+
+- [`OuterFunctionSearch.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/OuterFunctionSearch.java#L9) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/OuterFunctionSearch.java | final class OuterFunctionSearch { -->
+- [`OuterFunctionUnderflowTest.java`](../../regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/OuterFunctionUnderflowTest.java#L9) <!-- strategy-code: regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/OuterFunctionUnderflowTest.java | class OuterFunctionUnderflowTest { -->
+
 ## Stabile mathematische Darstellungen als zusätzliche Kandidaten
 
 - **Hypothese.** Ein mathematisch geeigneter Ausdruck kann wegen unnötiger Exponential- oder Quadrat-Zwischenwerte in `double` überlaufen. Eng begrenzte äquivalente Darstellungen können das vermeiden, ohne Polstellen und Vorzeichenbedingungen zu entfernen.
