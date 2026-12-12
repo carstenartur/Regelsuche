@@ -167,6 +167,49 @@ Prüfungen `pre-commit run --all-files` und `pytest tests` sowie der vollständi
 CAVA-Containerlauf stehen noch aus. Aus dem bestandenen Integrationstest
 folgt keine Freigabe zur erneuten Wettbewerbseinreichung.
 
+## Abgrenzung der noch offenen vollständigen Testsuite
+
+Die [Quellprüfung vom 12. Dezember 2026](receipts/2026-12-12-upstream-scope.json)
+bezieht sich auf denselben vollständigen Upstream-Commit. Ein pauschaler
+Aufruf von `pytest tests` würde echte Fitter-Replays auslösen:
+[`tests/test_fit_fixtures.py`](https://github.com/psaegert/srbf/blob/aa0d6fa6a499eb890166553ade236c5390d72bd1/tests/test_fit_fixtures.py)
+verwendet 348 gespeicherte Fälle zu 290 Problemen aus 88 Katalogen des
+Release 2026-12. Darunter sind 25 Fälle zu 22 ERBench-Problemen aus sechs
+Katalogen. Für diese Umfangsprüfung wurden nur Metadaten gezählt, keine
+Formeln, Targets oder Fitwerte ausgegeben oder bewertet. Diese Replays
+bleiben bis zu einer gesonderten Festlegung außerhalb der Transportqualifikation.
+
+Folgende Dateien wurden auf ihre tatsächliche Datennutzung gelesen. Sie
+können getrennt von diesen gespeicherten Benchmark-Replays geprüft werden,
+sobald die festgeschriebene Framework-Umgebung verfügbar ist:
+
+| Upstream-Datei | Tatsächlicher Umfang |
+| --- | --- |
+| `tests/test_benchmark.py` | Treiberkontrollen mit konstruierten Arrays und einfachen Testadaptern. |
+| `tests/test_pysr_suite.py` | Konfigurationserzeugung, `--dry-run` und abgefangener Prozessaufruf; kein PySR-Fit. |
+| `tests/test_eval/test_catalog_source.py` | Selbst erzeugte `Problem`-Objekte und inline gespeiste `ProblemSource`; kein Katalogdownload. |
+| `tests/test_fit_units.py` | Echte Refiner-Aufrufe auf kleinen, im Test erzeugten Funktionen. |
+| `tests/test_baselines/test_brute_force_model.py` und `test_lample_charton_model.py` | Kleine konstruierte Ausdruckspools; echte lokale Fitkontrollen ohne gespeicherten Release-Katalog. |
+| `tests/test_eval/test_acceptance_recheck.py` | Echte Oracle-/Judge-Läufe auf einem ausdrücklich im Test konstruierten Spielzeugkatalog. |
+
+Dies ist eine positiv geprüfte Teilliste, keine Behauptung über alle übrigen
+Dateien. Auch die synthetischen Fitkontrollen wurden in dieser Fortsetzung
+nicht gestartet. `pre-commit run --all-files` führt nach seiner Konfiguration
+Format-, Flake8- und Mypy-Prüfungen aus; wegen automatisch ändernder Hooks
+gehört es in eine eigene Kopie des unveränderten Upstream-Stands.
+
+Zu Beginn dieses Fortsetzungsschritts fehlten unter anderem pytest, pre-commit,
+PyTorch, SimpliPy, symbolic-data und die Engine-Dateien. In den dafür geprüften
+Cacheorten fand sich keine erhaltene Framework-Umgebung. Das ist keine
+Behauptung einer Netzwerksperre: Eine getrennte Wiederherstellung anhand der
+bereits dokumentierten Paketversionen ist möglich. Bei dieser Quellprüfung
+wurden keine Modellpakete oder Gewichte installiert und keine Tests gestartet.
+Die komplette Upstream-Suite und pre-commit bleiben in diesem Nachweis offen.
+Der separat über Maven
+ausführbare [CAVA-Containercheck](../srbench/README.md#originalen-cava-container-über-maven-prüfen)
+prüft ausschließlich den CAVA-Vertrag und ersetzt diese offenen srbf-Prüfungen
+nicht.
+
 ## Primärquellen
 
 - [srbf: Worker-Vertrag und Beiträge](https://github.com/psaegert/srbf/blob/aa0d6fa6a499eb890166553ade236c5390d72bd1/docs/adapters.md)
