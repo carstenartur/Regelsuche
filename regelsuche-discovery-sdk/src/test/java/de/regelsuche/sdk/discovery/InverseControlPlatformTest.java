@@ -22,6 +22,55 @@ import static de.regelsuche.math.algorithms.scientific.ScientificFormula.literal
 import static org.junit.jupiter.api.Assertions.*;
 
 class InverseControlPlatformTest {
+    @Test void jointlyVaryingControlsAndBoundedFaceProposalReachTheRealCatalog() {
+        var t = ScientificFormula.input(0);
+        var x = literal(2).add(literal(.4).multiply(literal(6).multiply(t).sin()));
+        var prepared = DynamicsDiscovery.prepareTimeDerivatives(x, 0, 1, new IterationLimits(20_000_000, 100000, 30000));
+        var jet = prepared.jet().orElseThrow();
+        var gamma = literal(.4).add(literal(.05).multiply(t));
+        var stiffness = literal(2).add(literal(.08).multiply(t));
+        var forcing = jet.acceleration().add(gamma.multiply(jet.velocity())).add(stiffness.multiply(jet.displacement()));
+        double[] design = new double[65], validation = new double[513];
+        for (int i = 0; i < design.length; i++) design[i] = i / 64.0;
+        for (int i = 0; i < validation.length; i++) validation[i] = i / 512.0;
+        var source = new InverseControlDiscovery.Request("two-control-catalog", new InverseControlDiscovery.Trajectory(
+                jet.displacement(), jet.velocity(), jet.acceleration(), forcing), design,
+                new double[]{jet.displacement().applyAsDouble(new double[]{0}), jet.velocity().applyAsDouble(new double[]{0})},
+                new BoxBounds(new double[]{.05, 1}, new double[]{1, 3}), new InverseOscillatorDesign.Control(.1, 1.2),
+                new InverseOscillatorDesign.Control(.3, 1), new InverseOscillatorDesign.Options(65, 4_000_000,
+                        new de.regelsuche.math.algorithms.scientific.BoundedAffineProjection.Options(256, 1e-9, 1e-9)), validation,
+                new MultipleShooting.EvaluationOptions(2, 1024, 20000, 1.0 / 4096, 1, 1e-8),
+                new IterationLimits(4_100_000, 300000, 30000), 1e-4)
+                .withRateConstraints(new InverseOscillatorDesign.RateConstraints(new InverseOscillatorDesign.Control(.3, .3),
+                        new de.regelsuche.math.algorithms.scientific.BoundedAffineScheduleProjection.Options(64, 4_000_000, 1e-9, 1e-9, 1e-9)));
+        var result = run(source, DiscoveryBudgets.small());
+        assertTrue(result.isConfirmed(), result.canonicalEvidence());
+        var retained = InverseControlJson.decodeResult(result.evidence().domainEvidence().properties().get("workflowResult"));
+        assertTrue(retained.accepted());
+        assertTrue(retained.design().orElseThrow().projectionEvaluations() < 4_000_000);
+        assertEquals(1, retained.work().forwardEvaluations());
+        assertTrue(retained.work().total() <= source.operationLimits().maximumWork());
+        assertTrue(retained.forward().orElseThrow().estimate().orElseThrow().observationRms() < 1e-4);
+    }
+
+    @Test void configuredRateLimitsReachTheActualCatalogAndKeepRejectionEvidence() {
+        var rates = new de.regelsuche.math.algorithms.scientific.InverseOscillatorDesign.RateConstraints(
+                new de.regelsuche.math.algorithms.scientific.InverseOscillatorDesign.Control(0, 0),
+                de.regelsuche.math.algorithms.scientific.BoundedAffineScheduleProjection.Options.defaults());
+        var source = request(false, 20_000).withRateConstraints(rates);
+        var configured = run(source, DiscoveryBudgets.small());
+        assertTrue(configured.isConfirmed(), configured.canonicalEvidence());
+        var retained = InverseControlJson.decodeResult(configured.evidence().domainEvidence().properties().get("workflowResult"));
+        assertEquals(rates, retained.request().rateConstraints().orElseThrow());
+        assertTrue(retained.accepted());
+        var limits = new de.regelsuche.math.algorithms.scientific.BoundedAffineScheduleProjection.Options(1, 1, 1e-11, 1e-11, 1e-11);
+        var limited = run(source.withRateConstraints(new InverseOscillatorDesign.RateConstraints(rates.maximumRates(), limits)),
+                DiscoveryBudgets.small());
+        assertFalse(limited.isConfirmed());
+        var failed = InverseControlJson.decodeResult(limited.evidence().domainEvidence().properties().get("workflowResult"));
+        assertEquals(InverseControlDiscovery.Decision.RESOURCE_LIMIT, failed.decision());
+        assertEquals(0, failed.work().forwardEvaluations());
+    }
     @Test void thinSdkAndHostSelectedCatalogReachTheSameBoundWorkflow() {
         var source = request(false, 20_000);
         var facade = DynamicsDiscovery.designAndValidateOscillator(source);
@@ -63,11 +112,11 @@ class InverseControlPlatformTest {
         String provider = InverseControlDomainProvider.class.getName();
         var loader = getClass().getClassLoader();
         assertEquals(0, DiscoveryCli.execute(new String[]{"list", provider}, new PrintStream(output), loader));
-        assertTrue(output.toString().contains("inverse-control@v1"));
+        assertTrue(output.toString().contains("inverse-control@v2"));
         for (boolean inconsistent : new boolean[]{false, true}) {
             Path seed = Files.writeString(temp.resolve("request-" + inconsistent + ".json"), InverseControlJson.encodeRequest(request(inconsistent, 20_000)));
             Path evidence = temp.resolve("evidence-" + inconsistent + ".json");
-            int code = DiscoveryCli.execute(new String[]{"run", provider, "inverse-control@v1",
+            int code = DiscoveryCli.execute(new String[]{"run", provider, "inverse-control@v2",
                     "inverse-platform-test", seed.toString(), evidence.toString()}, new PrintStream(output), loader);
             assertEquals(inconsistent ? 2 : 0, code, output.toString());
             String json = Files.readString(evidence);

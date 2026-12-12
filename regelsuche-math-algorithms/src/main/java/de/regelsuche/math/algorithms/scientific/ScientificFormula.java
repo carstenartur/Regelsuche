@@ -70,6 +70,30 @@ public final class ScientificFormula implements ToDoubleFunction<double[]> {
         return input(column).subtract(literal(origin)).divide(literal(scale));
     }
 
+    /**
+     * Typed Horner evaluation with one evaluation of the shared coordinate. Coefficients
+     * are in ascending degree order. The tree and loop execute the same multiply/add
+     * order, including signed zeros and nonfinite classifications; no reassociation or
+     * fused multiply-add is introduced. An opaque coordinate remains nonportable.
+     */
+    static ScientificFormula horner(ScientificFormula coordinate, double[] coefficients) {
+        Objects.requireNonNull(coordinate, "coordinate");
+        if (coefficients.length < 1 || coefficients.length > 32)
+            throw new IllegalArgumentException("expected one to 32 Horner coefficients");
+        double[] retained = coefficients.clone();
+        var formula = literal(retained[retained.length - 1]);
+        if (retained.length == 1) return formula;
+        for (int i = retained.length - 2; i >= 0; i--)
+            formula = formula.multiply(coordinate).add(literal(retained[i]));
+        return new ScientificFormula(formula.tree, row -> {
+            double value = retained[retained.length - 1];
+            double argument = coordinate.applyAsDouble(row);
+            for (int i = retained.length - 2; i >= 0; i--) value = value * argument + retained[i];
+            return value;
+        }, formula.operations, formula.depth,
+                Math.addExact(coordinate.directOperations, 2 * (retained.length - 1)), coordinate.treeEvaluator);
+    }
+
     ScientificFormula quadraticTrend(double intercept, double linear, double quadratic) {
         return literal(intercept).add(literal(linear).multiply(this)).add(literal(quadratic).multiply(this).multiply(this));
     }

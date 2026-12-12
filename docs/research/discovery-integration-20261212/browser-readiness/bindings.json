@@ -1,0 +1,59 @@
+{
+  "schema": "regelsuche.browser-readiness-evidence/v1",
+  "publishedBaseline": "fd37516cc582c3e89b8ca519ba023bf8f1d61333",
+  "localBaseline": "3c058aced7ed1fc373ae23972fbafea59de011d4",
+  "baselineTree": "58166ad1f5f593a9fddb9d6459a919c7ae626a35",
+  "testSource": "app/src/e2eTest/java/de/regelsuche/e2e/MathRenderingVisualTest.java",
+  "testSourceSha256": "c193923b080720cf21018d39f4de8a476b3a896a3f724a2f258f7fa7da8cb368",
+  "redVariantSourceSha256": "9607fe3dafda7e47936f5e7b268ff264ab8419c7cd020d5b2e8ca385c95f3218",
+  "originalWaiterSha256": "c6f43bef5b0fe09f7612f22dd2761ebbca3097b323a06cfed3ecd835f2d29802",
+  "redVariantConstruction": "Current fixture and original private waitForGraphOverlayToSettle method from localBaseline, copied without changes.",
+  "strictCompilation": [
+    "Java 25",
+    "-Xlint:all",
+    "-Werror"
+  ],
+  "pinnedImageIndex": "sha256:76737c621926941ffb85276502526cecb202d31679ffc6bdadc9525f97f466c8",
+  "verifiedChromiumLayer": "sha256:223f231ac8a093c0dc6f81247172ae9c066f09a2e3f978599e5395648627ec07",
+  "chromiumVersion": "159.0.8154.6",
+  "javaPlaywrightVersion": "1.65.2",
+  "hostEnvironment": "Debian 13; extracted pinned Chromium, not the complete pinned container",
+  "checks": {
+    "red": {
+      "tests": "3",
+      "skipped": "0",
+      "failures": "3",
+      "errors": "0"
+    },
+    "green": {
+      "tests": "3",
+      "skipped": "0",
+      "failures": "0",
+      "errors": "0"
+    },
+    "unchangedPixelAndPolicy": {
+      "tests": "3",
+      "skipped": "0",
+      "failures": "0",
+      "errors": "0"
+    }
+  },
+  "originalCiFailureReproduced": false,
+  "fullLocalBrowserRun": "SIGKILL; partial failing visual evidence; not qualified",
+  "hostedQualification": "required on integrated source",
+  "artifacts": {
+    "ci-actual.png": "2a2e5fbee39ede29eb7b35906e22cce4483d4118d190a54904ca8e4de1efef98",
+    "ci-comparison.json": "2e85001acc0717776854e2c1a2dbe0a471cefe4b38ae4d4742d21871c4bd8aa0",
+    "ci-diff.png": "5b3179d36c5cd5225314a653ed1ce5ffd11115f84867654a75d4523564d77f19",
+    "readiness-green.txt": "b75cf63a0ba32539e673a507406fb3f8f8496bfd5496705ba13a80c54cc37d15",
+    "readiness-red.txt": "c6df1ec60160ca1af2e8dc0e5bbe83eed83fdccb1a305c4ae22bd636c911b0b7",
+    "unchanged-comparison.json": "33e00e71a53d901a2393f5a09bafa8750e0a29e9b293078a18912d0ca92f01f5",
+    "unchanged-pixel-and-policy.txt": "bcd879eac7353af1a19a594215ac81388b18c33d79391e59148f7ca8c41094f7"
+  },
+  "stdoutNormalization": "Only redundant trailing empty lines removed for repository whitespace hygiene.",
+  "rawStdoutSha256": {
+    "readiness-red.txt": "f27f1a1a58c59d43bffb9c51bbf871c303ad5309ebe4aa99b50dcbc2b2a55a2d",
+    "readiness-green.txt": "105de1cbbb2dff288ed6c18f512f0327f4910810191957c97672a89c16cab074",
+    "unchanged-pixel-and-policy.txt": "5e7d735772b9b23c72709cf8d49e6b70d231191b9833de87c08a47c63ca3d162"
+  }
+}

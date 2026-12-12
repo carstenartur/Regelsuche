@@ -1,0 +1,476 @@
+{
+  "schema": "regelsuche.native-qualification-archive/v1",
+  "archive": "native-complete.zip",
+  "archiveBytes": 3587801,
+  "archiveSha256": "8f865cb5bf78e857044ad355c5d9adc344d3b5a7277f302c70147743daa69baa",
+  "files": {
+    "NativeVerify.java.txt": {
+      "bytes": 887,
+      "sha256": "86da19d0f3549e8a78b1b483db88b222e94bc2406aadc2c1619a82696fd9414d"
+    },
+    "artifacts.log": {
+      "bytes": 109,
+      "sha256": "de4a6a61117cdb7bf187929389aeb39c9290174e079b38ce0c1ae690441ad05f"
+    },
+    "commands.json": {
+      "bytes": 15611,
+      "sha256": "966f10982f996739acd2c7b441b16419277963969cc915ac3d32ea2b144f651a"
+    },
+    "compile-extractor.log": {
+      "bytes": 110,
+      "sha256": "66bcca1c459c184393ca1ea31a078957c7f00ee39c306aba62c0f924af7bc171"
+    },
+    "compile-quality-gates.log": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "execution.json": {
+      "bytes": 41946,
+      "sha256": "958890c8342f49cc5694c8c2ce91796e0b5dd1ded00eb45310183c26fc7af357"
+    },
+    "extractor-classes/NativeVerify.class": {
+      "bytes": 1516,
+      "sha256": "79748965b800225f7a184e8841d00d24b3c4c0d52955b9f3606cf8847a56b725"
+    },
+    "extractor-classes/org/aiknowledge/core/AiKnowledgeArtifactVerifier$Profile.class": {
+      "bytes": 1317,
+      "sha256": "79ab072a9877c48cf8770702da50550cdf600ab05c7a2528521506c9a62a3c42"
+    },
+    "extractor-classes/org/aiknowledge/core/AiKnowledgeArtifactVerifier$VerificationReport.class": {
+      "bytes": 3608,
+      "sha256": "3c5876ce5d62ad3f82bb358172e699e491f1a6c6d5ec34c1d865933fab88035c"
+    },
+    "extractor-classes/org/aiknowledge/core/AiKnowledgeArtifactVerifier.class": {
+      "bytes": 21722,
+      "sha256": "56c0775150fc2b9fabc31322329fedef3ad7d6c4db413fc188c0ab607c60de7c"
+    },
+    "extractor-classes/org/aiknowledge/core/AiKnowledgeRunner$QualityGateResult.class": {
+      "bytes": 2613,
+      "sha256": "c56e4d73f87590e2b9a8f8e25a2115b83f79b996fae80ddca164aa7e28f56477"
+    },
+    "extractor-classes/org/aiknowledge/core/AiKnowledgeRunner.class": {
+      "bytes": 12342,
+      "sha256": "8fb5d32eaa20d0c435c01a39e15b33e21c5dc26d147f5e2775a50446375c518f"
+    },
+    "extractor-classes/org/aiknowledge/core/BuildMetadata.class": {
+      "bytes": 3359,
+      "sha256": "a2c0589b96756a1d35ba00a92cd803f93925e8a650edf214b4dd37980d0b0e29"
+    },
+    "extractor-classes/org/aiknowledge/core/CapabilityEvidence.class": {
+      "bytes": 2661,
+      "sha256": "12198f27748ee74fdffcabdb79ec8cb4eb4d62a7b6613e8294344ef4f67c8dff"
+    },
+    "extractor-classes/org/aiknowledge/core/CodeComplexityAnalyzer$ComplexityVisitor.class": {
+      "bytes": 4717,
+      "sha256": "b99a0ca1497ca05eb97977fd410880bab9a6fd4ae4e70267461dd6ce537643df"
+    },
+    "extractor-classes/org/aiknowledge/core/CodeComplexityAnalyzer.class": {
+      "bytes": 10093,
+      "sha256": "cf329c5046db1c2fa5b551d43d52a0e058a1c6a95c6253e2e9754195d204c3d4"
+    },
+    "extractor-classes/org/aiknowledge/core/ContextFootprintMetrics$CapabilitySamples.class": {
+      "bytes": 3903,
+      "sha256": "1a7715c74068e586ce6bc5a095db0c70307edc346e6a5f36495417fcc2b2ff94"
+    },
+    "extractor-classes/org/aiknowledge/core/ContextFootprintMetrics$Counters.class": {
+      "bytes": 1629,
+      "sha256": "d236ecd2f0da17d0a2e8c7cbc69230b12d085ed07babdcb42da06547eed0c1c6"
+    },
+    "extractor-classes/org/aiknowledge/core/ContextFootprintMetrics$FactSize.class": {
+      "bytes": 1967,
+      "sha256": "0b58e80639d62b5e87e9c09b7d0d7558bbe6098d3338e5c9f58c3386f89b217e"
+    },
+    "extractor-classes/org/aiknowledge/core/ContextFootprintMetrics$ModuleIndex.class": {
+      "bytes": 1942,
+      "sha256": "69ca63bf940b3b8b99d4747673bed717f39e7a8aa88fa2aab3d7ce2fe8e78fba"
+    },
+    "extractor-classes/org/aiknowledge/core/ContextFootprintMetrics.class": {
+      "bytes": 15875,
+      "sha256": "43791f6be918eaeb340be0f847f98da1ffd3f901144527d27816e73591c6c26a"
+    },
+    "extractor-classes/org/aiknowledge/core/EmpiricalBenchmarkSupport.class": {
+      "bytes": 7853,
+      "sha256": "f634314fbc06dcda97edf5907cc405f62d4c615ca0c44a3de3d1cd58da9d1e2a"
+    },
+    "extractor-classes/org/aiknowledge/core/ExtractionOptions.class": {
+      "bytes": 7412,
+      "sha256": "27aff8f7bc569fab62b4cf88de0009379afee45aa5be809185fb89204198fc49"
+    },
+    "extractor-classes/org/aiknowledge/core/JavaSourceMetadata.class": {
+      "bytes": 4531,
+      "sha256": "cd0c095c625cd95556b02d24dc8a2081c5325933293f2247a20d2f6f9fb709ee"
+    },
+    "extractor-classes/org/aiknowledge/core/JsonSupport.class": {
+      "bytes": 2334,
+      "sha256": "6365ea915a96bd2a0230385f399e24e9ff5ad5b29b55d052a9dca15fb1ed2cb7"
+    },
+    "extractor-classes/org/aiknowledge/core/KnowledgeExtractionPipeline$JavaSourceUnit.class": {
+      "bytes": 1606,
+      "sha256": "2cb4efeb2ed635ddbaea74aba8c6ae9f7aaf441a2e22e3c0a87211e5efbb636a"
+    },
+    "extractor-classes/org/aiknowledge/core/KnowledgeExtractionPipeline.class": {
+      "bytes": 10887,
+      "sha256": "70375939c66d66b7fae76b90dffb59ded74a6245ba1562361c51883966989fad"
+    },
+    "extractor-classes/org/aiknowledge/core/KnowledgeQualityGate.class": {
+      "bytes": 6442,
+      "sha256": "b2feebf04eb9b27b6a105f18052553e3dcd1dd9fbcad1baa4d29fdc70b74a29e"
+    },
+    "extractor-classes/org/aiknowledge/core/MarkdownMetadata.class": {
+      "bytes": 938,
+      "sha256": "b41146ae424af72b344e086cac84bfee80e974c37b1891b925e934c2c697ffae"
+    },
+    "extractor-classes/org/aiknowledge/core/MavenMetadata.class": {
+      "bytes": 2708,
+      "sha256": "affdc9217a04cb75a0b750aa2aa4756fa17d1510970aee0e2095cc9a38feda4a"
+    },
+    "extractor-classes/org/aiknowledge/core/ModelProfileSupport.class": {
+      "bytes": 8291,
+      "sha256": "9c41a081d44031b33de918a547b557c58d615d0f53221d65b32e25394c02dbdb"
+    },
+    "extractor-classes/org/aiknowledge/core/ReportAnalyzer.class": {
+      "bytes": 20755,
+      "sha256": "423c5a9a153ce22dd9890785405ab735469b0184a105aa39bf1caadf54e6561a"
+    },
+    "extractor-classes/org/aiknowledge/core/RepositoryScanner.class": {
+      "bytes": 711,
+      "sha256": "5d4f4daf295338fb695339839bd6b67aebc0a888abfd2df4beaf07ac8e62285f"
+    },
+    "extractor-classes/org/aiknowledge/core/RepositorySnapshot.class": {
+      "bytes": 727,
+      "sha256": "81e5500672fd52c2ecb5bd8aaefd5420af1b2da68ae7fdf67df598d689d68aac"
+    },
+    "extractor-classes/org/aiknowledge/core/ReviewContextGenerator.class": {
+      "bytes": 15531,
+      "sha256": "5875141f3b0351813e8e28020fb004b20e55d0ea73368b95914f61296c044b40"
+    },
+    "extractor-classes/org/aiknowledge/core/SeedSupport.class": {
+      "bytes": 7834,
+      "sha256": "4e9affd2b0bb2c9cb08b7ff05b04daab0162656fd35dc7311d124ce3759e470f"
+    },
+    "extractor-classes/org/aiknowledge/core/StableIo.class": {
+      "bytes": 1789,
+      "sha256": "8cc7c21a9b4d7592c74edba98918a38a1565dc6db0cef7ccf540a185908b1afb"
+    },
+    "extractor-classes/org/aiknowledge/core/StrictJsonReader$Parser.class": {
+      "bytes": 6679,
+      "sha256": "2ec5e15f13dfaa042162cbb611cc6c6286f64e01c6079e04bd6b2badccd3798d"
+    },
+    "extractor-classes/org/aiknowledge/core/StrictJsonReader.class": {
+      "bytes": 1012,
+      "sha256": "cbccf2cb120eaedb46b2ce74ce4d272497428a5c27c73790bb8cab0d0e150245"
+    },
+    "extractor-classes/org/aiknowledge/core/TrendAnalyzer.class": {
+      "bytes": 7807,
+      "sha256": "a16d70b862e197521931667788db91b850c397ed6fbfee1c8c4fea2cf7e77b33"
+    },
+    "extractor-classes/org/aiknowledge/core/context/SeedContextGenerator.class": {
+      "bytes": 498,
+      "sha256": "e947250607eec83104b6bfb996291cc92068aea3bcea3cf476d206c245212f34"
+    },
+    "extractor-classes/org/aiknowledge/core/javabasic/BasicJavaKnowledgeProvider.class": {
+      "bytes": 7071,
+      "sha256": "4fa2fe464515b50c583314cb3ab8e8b5153a0d65b4891660d03eba738e649be9"
+    },
+    "extractor-classes/org/aiknowledge/core/javajdt/JdtJavaKnowledgeProvider$1.class": {
+      "bytes": 1381,
+      "sha256": "3cab895cf3cb4faa9872a0beb8b8640946d4f5184eb9b0fe9a911439bdfa81a7"
+    },
+    "extractor-classes/org/aiknowledge/core/javajdt/JdtJavaKnowledgeProvider$ProjectIndex.class": {
+      "bytes": 3112,
+      "sha256": "5f7ed511c095cb49590296408f1af76357adb8d22dbe022e3f51e7be9dd84691"
+    },
+    "extractor-classes/org/aiknowledge/core/javajdt/JdtJavaKnowledgeProvider$SourceFacts.class": {
+      "bytes": 4436,
+      "sha256": "2bab60859c29cc70626d1231cf1a4d1aec835d4e2ca8a043d74f195e65a4807c"
+    },
+    "extractor-classes/org/aiknowledge/core/javajdt/JdtJavaKnowledgeProvider.class": {
+      "bytes": 27297,
+      "sha256": "9f1569e2b37258d61e613b232d10cfb583ff600cc3177f01c17db784bacee71a"
+    },
+    "extractor-classes/org/aiknowledge/core/javajdt/JdtSearchJavaKnowledgeProvider$1.class": {
+      "bytes": 3643,
+      "sha256": "7df2eac93045fe925bd4dfd2d58bf1816493ae5e4068961df674d8148e1cc168"
+    },
+    "extractor-classes/org/aiknowledge/core/javajdt/JdtSearchJavaKnowledgeProvider$RuntimeStart.class": {
+      "bytes": 2009,
+      "sha256": "fdf74088ac79f5fafb6f4049221e3ba231d78932e4a5d81586135a303b386b02"
+    },
+    "extractor-classes/org/aiknowledge/core/javajdt/JdtSearchJavaKnowledgeProvider$SearchIndex.class": {
+      "bytes": 2908,
+      "sha256": "119be7a746595603d975b09aa5fb446ddcb2a3b08c25e5295caf98295a1671eb"
+    },
+    "extractor-classes/org/aiknowledge/core/javajdt/JdtSearchJavaKnowledgeProvider$TypeSource.class": {
+      "bytes": 1716,
+      "sha256": "da2486d7972118fbf3c7ea77a3405246ac84d32ec5257d632d03f94273f672ad"
+    },
+    "extractor-classes/org/aiknowledge/core/javajdt/JdtSearchJavaKnowledgeProvider$WorkerMain.class": {
+      "bytes": 2218,
+      "sha256": "fce05710040fc3b845415f652e957125d1e1302893c50d3a4d60c1659d6db935"
+    },
+    "extractor-classes/org/aiknowledge/core/javajdt/JdtSearchJavaKnowledgeProvider$WorkerRequest.class": {
+      "bytes": 7187,
+      "sha256": "86e6e886cd31b250e099d64caa635f09f10ef1de531af08acd7b57ea4dd90d4d"
+    },
+    "extractor-classes/org/aiknowledge/core/javajdt/JdtSearchJavaKnowledgeProvider$WorkerResult.class": {
+      "bytes": 4237,
+      "sha256": "4f64140063cab8fe5647ec8d792b2dfd765f3ef7fd91607c49abcad60938bf27"
+    },
+    "extractor-classes/org/aiknowledge/core/javajdt/JdtSearchJavaKnowledgeProvider.class": {
+      "bytes": 36827,
+      "sha256": "7f0b84921168fd7dbfef69a606585271de47b29306313968299c52c7349af42d"
+    },
+    "extractor-classes/org/aiknowledge/core/javaspi/JavaKnowledgeProvider.class": {
+      "bytes": 324,
+      "sha256": "45eb7828a4f33d86e9163537072c60ca8f736274f485e9fb30fe299679e13d09"
+    },
+    "extractor-classes/org/aiknowledge/core/javaspi/JavaKnowledgeRequest.class": {
+      "bytes": 3070,
+      "sha256": "1eda750c357485be62e68282f2e4ffaad180974a91f84e7d80a0a930c44d981e"
+    },
+    "extractor-classes/org/aiknowledge/core/javaspi/JavaKnowledgeResult.class": {
+      "bytes": 2846,
+      "sha256": "641e547efee9943dd9b0770717955f214c0554dc6a0b11865ebcfb1cac14740a"
+    },
+    "extractor-classes/org/aiknowledge/core/linker/CapabilityLinker.class": {
+      "bytes": 6585,
+      "sha256": "1172463db577b9e01d802116b1c335a52fa68b6f9a768aef239509579be9a5fc"
+    },
+    "extractor-classes/org/aiknowledge/core/linker/ClaimVerifier.class": {
+      "bytes": 11335,
+      "sha256": "413c3531f4de7414e598ae207e43c737a4a46a9ed90380e3c65a6b2320e37f90"
+    },
+    "extractor-classes/org/aiknowledge/core/model/RepositoryFacts.class": {
+      "bytes": 1379,
+      "sha256": "47a14954e7d29edebb02e459c714f1c3ec9a31bd48534abc4b5a24e66dc0e4e7"
+    },
+    "extractor-classes/org/aiknowledge/core/repositoryscan/BuildModuleScanner.class": {
+      "bytes": 2756,
+      "sha256": "41baf28872262d48d562325f576423ec8ab9ebab4815b15b3f1ca69e3d59a091"
+    },
+    "extractor-classes/org/aiknowledge/core/repositoryscan/MarkdownDocumentScanner.class": {
+      "bytes": 2046,
+      "sha256": "707fac13282f4aea34eb8da53cbe61d3379ae03398c876d1ad4670d6e27fe7d5"
+    },
+    "extractor-classes/org/aiknowledge/core/repositoryscan/RepositoryEvidenceScanner.class": {
+      "bytes": 6125,
+      "sha256": "13b6e96123aa576f3c1f99dbe669122bf0a74859478f5ec3adb0e7a99a6fbb5d"
+    },
+    "extractor-classes/org/aiknowledge/core/repositoryscan/RepositoryFileInventoryScanner$1.class": {
+      "bytes": 2412,
+      "sha256": "1e73113e356018ada20e84513fbf8280eba24e9873f5fcf1826411e603d82946"
+    },
+    "extractor-classes/org/aiknowledge/core/repositoryscan/RepositoryFileInventoryScanner.class": {
+      "bytes": 2991,
+      "sha256": "fbcf287ec641b90c62e0d0d36f2b7832d076077407a9215f338f228b67dfc68a"
+    },
+    "hotspots/complexity-hotspot-report.json": {
+      "bytes": 23882,
+      "sha256": "1cd20a019fb92f3490df5f12301250cee5c4331befe1853cb8e781af5496af26"
+    },
+    "hotspots/complexity-hotspot-report.md": {
+      "bytes": 4649,
+      "sha256": "29ff3f38c55648016aa1d8a064b04aec02198f03857571ca6b7a78b84b2111a4"
+    },
+    "hotspots.log": {
+      "bytes": 57,
+      "sha256": "513066c419be2cf1bc353747af7650506325919fee08c43a2f11a38d4223dd62"
+    },
+    "native/benchmark.html": {
+      "bytes": 1933,
+      "sha256": "ba8494d4e0c8e3bac8a61360cbf06d4d7d27e68cd0f69c139c374dd84f6a1732"
+    },
+    "native/benchmark.json": {
+      "bytes": 1776,
+      "sha256": "1bdd0467e5537c8fc50d269647e250346ea6353758134d40cd6afa3acc8539c5"
+    },
+    "native/capabilities.json": {
+      "bytes": 180621,
+      "sha256": "a9db656a1815cddf8095b881c90bd202ffbb6e306ba051994481fdd994eae1d3"
+    },
+    "native/check.json": {
+      "bytes": 10189,
+      "sha256": "5e25990413822b2f3417a7f08c5cfe8792a9e2a4ad71b3efd86f8e36483d1671"
+    },
+    "native/claims.json": {
+      "bytes": 10730,
+      "sha256": "b522704dafe348f98c21888d4c4668461ad9ae678f92be3b899cc9813055a8e3"
+    },
+    "native/classes.json": {
+      "bytes": 18354360,
+      "sha256": "a3dbc47ce85d36ffde9666f4fbd273e51951735f520b8ad86ab3579b49498900"
+    },
+    "native/complexity.html": {
+      "bytes": 21171,
+      "sha256": "87db32e0f64a9f3ebd74cfe9f2a7d17b67f824530deac8ea1534ec373e40a8a4"
+    },
+    "native/complexity.json": {
+      "bytes": 20894,
+      "sha256": "2669b6985b5becfa2795d80ad9dcb28fc2367678f68d21eafe9c1a4d6f55da9a"
+    },
+    "native/context-packs/counterexample-search.json": {
+      "bytes": 21278,
+      "sha256": "06db2d4d64328e841c30774f81e4e0f29c870e9864b010f6c634ab9e826b6154"
+    },
+    "native/context-packs/discovery.json": {
+      "bytes": 50738,
+      "sha256": "67559d05a863a50d745d47459af5de0d203500fcb12ed9e2db98b4215c06db90"
+    },
+    "native/context-packs/equality-saturation.json": {
+      "bytes": 3792,
+      "sha256": "ab0fa3e05cb41f6b9e095b5cf543e2ec85378f4ffd7b216a37e506aad129d2d7"
+    },
+    "native/context-packs/exact-matrix-representation.json": {
+      "bytes": 5589,
+      "sha256": "975a23e14b1294114d1873a4cb8eeafbffc0ccfe687a3fd349f05138dbb1f3d2"
+    },
+    "native/context-packs/historical-rediscovery-diagnostics.json": {
+      "bytes": 2220,
+      "sha256": "b06de43a413e676bc96452c0937861b714275743b0cdaf3e221c131f748b90b8"
+    },
+    "native/context-packs/hypothesis-mining.json": {
+      "bytes": 30186,
+      "sha256": "a77cabe3ca54230001287314cbf461e5fa0acc0585e488cf1a728293a6abbb5e"
+    },
+    "native/context-packs/index.json": {
+      "bytes": 4184,
+      "sha256": "1e4037d5a58ba55967946b27d016b9da8448f7336aba5fd6cf06be448fe5eecd"
+    },
+    "native/context-packs/maven-build-contract.json": {
+      "bytes": 619,
+      "sha256": "71ac265c052fba6d9278a11308d33ffc7333f9123e27851bf53ac069a62cfceb"
+    },
+    "native/context-packs/persistence.json": {
+      "bytes": 15856,
+      "sha256": "1500a01a56bb5ab4ce6f8276601c0ab01da21fe0ed9dfdd298a549beef9fb08b"
+    },
+    "native/context-packs/polynomial-factorization.json": {
+      "bytes": 24589,
+      "sha256": "e588f2313acf0f6316f9d32e0bf501d3fae38507436b186e993ebe7aae3fa350"
+    },
+    "native/context-packs/proof-carrying-showcase.json": {
+      "bytes": 4668,
+      "sha256": "d1967d09258a552268621e3ad489be7db35556548f8dfd187a95e9ef3d6a4526"
+    },
+    "native/context-packs/proof-workflows.json": {
+      "bytes": 19717,
+      "sha256": "81bce5a6c4fc1092b5221ff7589ef2058f9b7db7f347be67171136089f85f7d5"
+    },
+    "native/context-packs/public-java-sdk.json": {
+      "bytes": 2304,
+      "sha256": "50e1efd8602644cc600194b6b9900102d7a300f8dbbb7eb92d3db7221527669d"
+    },
+    "native/context-packs/rewrite-search.json": {
+      "bytes": 92025,
+      "sha256": "3524d52cbe78a316ce6078daefbadc7e49b7fef1329c592d5126354c20785ced"
+    },
+    "native/context-packs/schematic-exact-plan-replay.json": {
+      "bytes": 7759,
+      "sha256": "64285551e31bf644e722c910f3f07878379eded4386c422175d78721bdf18583"
+    },
+    "native/context-packs/static-reference-publication.json": {
+      "bytes": 736,
+      "sha256": "54339d738168b55990472c08121059b2dfadce953484e1b76c11ce4b9aa5bbf5"
+    },
+    "native/context-packs/verified-trace-strategy-learning.json": {
+      "bytes": 2673,
+      "sha256": "7d365b35775efd2fa11ab17e6bbdfde4eba47bc54d27d5f5e9e8f4a3ff2b9130"
+    },
+    "native/context-packs/web-workbench.json": {
+      "bytes": 31085,
+      "sha256": "c2f113cc5387e34c64a25ceeee1c96cbb6e5bf7e80d44e942808624d659d1724"
+    },
+    "native/dependencies.json": {
+      "bytes": 59827,
+      "sha256": "032fa443a691f8ba4d3fbdad3b66f3c11dcb7dcd6c76a283346acc16d3d0484b"
+    },
+    "native/docs.json": {
+      "bytes": 1106939,
+      "sha256": "aac70a64501cd765160f578de216fccfe1478899f501f459fd4e85e4604a59d1"
+    },
+    "native/evidence.json": {
+      "bytes": 1817,
+      "sha256": "12151ae72d43c62292c8924ddd9bcc46fe428f89c9b4f3e9bf5204778a07c715"
+    },
+    "native/index.json": {
+      "bytes": 225,
+      "sha256": "9814362ceffc8da39f544b90ffba1e31a8c50a116f6ba8c6eb0fc9ba9cca3eed"
+    },
+    "native/metrics-snapshot.json": {
+      "bytes": 341,
+      "sha256": "f20094fe7b4f6fbb4c4a93d1ac0b003262191ec87e45173110a2db5fbe8e323b"
+    },
+    "native/modules.json": {
+      "bytes": 65426,
+      "sha256": "a61c5387fc813efb0fae3a97d54e4ef04ee5e5a6daafee8d51782c6955797da2"
+    },
+    "native/optimization.html": {
+      "bytes": 35652,
+      "sha256": "a28756f41614abc36bcee25e61adad484f5e26dba89c1ec62b67e1ec9ca8f068"
+    },
+    "native/optimization.json": {
+      "bytes": 34987,
+      "sha256": "975b93cee119ddef63542240571951da0a151082bf510c7d2351fbc9cbf989f7"
+    },
+    "native/review-context.md": {
+      "bytes": 36960,
+      "sha256": "8e9ed0de24ddefe622492428cbe7d3eb32d9341ffdb872d51931b1c4323b49fe"
+    },
+    "native/tests.json": {
+      "bytes": 13741873,
+      "sha256": "eb255eb0520378fec6af02150cdb07dbdfdd71ae67d0cfaa297eca606d4c9694"
+    },
+    "native/trend.html": {
+      "bytes": 2172,
+      "sha256": "988e3cf8f9eaad21dcad166bd67949478853f5dedd34977612c1e89e157a43ab"
+    },
+    "native/trend.json": {
+      "bytes": 2023,
+      "sha256": "2564c6e4cfd1335cb1fdfff83c98e26d415e253095359346fea272cf4b082288"
+    },
+    "native-verify.log": {
+      "bytes": 180,
+      "sha256": "955cb0ed055e076b3f45aee54ce846015758217535c9a908ee7815502f232199"
+    },
+    "policy-verification.json": {
+      "bytes": 1664,
+      "sha256": "97f831acb65a8e860151b0e00ef357a5992760a53ce2ec6ae76718bfb5164616"
+    },
+    "quality-classes/de/regelsuche/quality/complexity/ComplexityHotspotReportMain.class": {
+      "bytes": 15908,
+      "sha256": "35534b6efcb0c73c437401eb443dfb5ee159efd918097026544e215c541875f4"
+    },
+    "quality-classes/de/regelsuche/quality/knowledge/AiKnowledgeArtifacts$Result.class": {
+      "bytes": 1973,
+      "sha256": "7b2feb40364226f1ba3b1efc712561af8b794641114b8ca61f69e87e75563f64"
+    },
+    "quality-classes/de/regelsuche/quality/knowledge/AiKnowledgeArtifacts.class": {
+      "bytes": 9586,
+      "sha256": "c636c6157e7b34bd04de008fcdb682d49f7a9179e053c2f07dafe51322ac3124"
+    },
+    "quality-classes/de/regelsuche/quality/knowledge/AiKnowledgeArtifactsMain.class": {
+      "bytes": 3178,
+      "sha256": "2fd189aa92875fa953d3f242ad54ede63045d09a24d0ca662ad32e960a8b37e9"
+    },
+    "quality-classes/de/regelsuche/quality/knowledge/CapabilityCoverage.class": {
+      "bytes": 7428,
+      "sha256": "16b422025abc9e721421198e6b86fb831d6b627a5d6756894aa51578b3ca5251"
+    },
+    "quality-classes/de/regelsuche/quality/knowledge/ContextFootprint.class": {
+      "bytes": 5701,
+      "sha256": "97b6308b1bb955e6f70f415c38fe710eee224c0ca23d523c5d4ed5fbe5d89d70"
+    },
+    "run-final-native.py.txt": {
+      "bytes": 8704,
+      "sha256": "9905afa9e2b2c48492ba8760c0e54557f279dfa5166935d39c1d5fd3a4ab421a"
+    },
+    "source-verification.json": {
+      "bytes": 3481979,
+      "sha256": "ab642440e52edd850ea5267ca642b48c57bb5e5921a35409d024eb86e574671e"
+    },
+    "tool-verification.json": {
+      "bytes": 31880,
+      "sha256": "f64324c3fb07c306f0e1940296e0f3ac403578cac6e05a575a77bd461dd4a569"
+    }
+  }
+}

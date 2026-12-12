@@ -1,0 +1,1424 @@
+{
+  "source": {
+    "base_commit": "f8997abb8631c48231034d320a5fb2a63ffcdc57",
+    "horner_commit": "a24460afbedbaa3ac1f9234480ecb73337bf0596"
+  },
+  "panels": {
+    "dictionary": {
+      "rows": 252,
+      "changed_rows_excluding_time": 74,
+      "field_changes": {
+        "generation_nodes": 74
+      },
+      "selected_groups": {
+        "NATIVE": {
+          "before_exact": 10,
+          "after_exact": 10,
+          "before_1percent": 14,
+          "after_1percent": 14,
+          "wins": 0,
+          "ties": 36,
+          "losses": 0,
+          "formula_changes": 0
+        },
+        "BIDIRECTIONAL": {
+          "before_exact": 10,
+          "after_exact": 10,
+          "before_1percent": 14,
+          "after_1percent": 14,
+          "wins": 0,
+          "ties": 36,
+          "losses": 0,
+          "formula_changes": 0
+        },
+        "FIXED_DICTIONARY": {
+          "before_exact": 10,
+          "after_exact": 10,
+          "before_1percent": 14,
+          "after_1percent": 14,
+          "wins": 0,
+          "ties": 36,
+          "losses": 0,
+          "formula_changes": 0
+        },
+        "DYNAMIC_DICTIONARY": {
+          "before_exact": 10,
+          "after_exact": 10,
+          "before_1percent": 14,
+          "after_1percent": 14,
+          "wins": 0,
+          "ties": 36,
+          "losses": 0,
+          "formula_changes": 0
+        },
+        "FAIR_BIDIRECTIONAL_DYNAMIC": {
+          "before_exact": 10,
+          "after_exact": 10,
+          "before_1percent": 14,
+          "after_1percent": 14,
+          "wins": 0,
+          "ties": 36,
+          "losses": 0,
+          "formula_changes": 0
+        },
+        "INTERACTIVE_BIDIRECTIONAL_DYNAMIC": {
+          "before_exact": 10,
+          "after_exact": 10,
+          "before_1percent": 14,
+          "after_1percent": 14,
+          "wins": 0,
+          "ties": 36,
+          "losses": 0,
+          "formula_changes": 0
+        },
+        "INTERACTIVE_DYNAMIC_BIDIRECTIONAL": {
+          "before_exact": 10,
+          "after_exact": 10,
+          "before_1percent": 14,
+          "after_1percent": 14,
+          "wins": 0,
+          "ties": 36,
+          "losses": 0,
+          "formula_changes": 0
+        }
+      },
+      "changed_rows": [
+        {
+          "case": [
+            "ADDITIVE_UNARY",
+            "39017",
+            "0.00",
+            "BIDIRECTIONAL"
+          ],
+          "fields": [
+            "generation_nodes"
+          ],
+          "before_selected_nmse": 1.663692559637311e-28,
+          "after_selected_nmse": 1.663692559637311e-28,
+          "selected_outcome": "ties"
+        },
+        {
+          "case": [
+            "ADDITIVE_UNARY",
+            "39017",
+            "0.00",
+            "FAIR_BIDIRECTIONAL_DYNAMIC"
+          ],
+          "fields": [
+            "generation_nodes"
+          ],
+          "before_selected_nmse": 1.663692559637311e-28,
+          "after_selected_nmse": 1.663692559637311e-28,
+          "selected_outcome": "ties"
+        },
+        {
+          "case": [
+            "ADDITIVE_UNARY",
+            "39017",
+            "0.00",
+            "INTERACTIVE_BIDIRECTIONAL_DYNAMIC"
+          ],
+          "fields": [
+            "generation_nodes"
+          ],
+          "before_selected_nmse": 1.663692559637311e-28,
+          "after_selected_nmse": 1.663692559637311e-28,
+          "selected_outcome": "ties"
+        },
+        {
+          "case": [
+            "ADDITIVE_UNARY",
+            "39017",
+            "0.02",
+            "BIDIRECTIONAL"
+          ],
+          "fields": [
+            "generation_nodes"
+          ],
+          "before_selected_nmse": 0.03424972772055911,
+          "after_selected_nmse": 0.03424972772055911,
+          "selected_outcome": "ties"
+        },
+        {
+          "case": [
+            "ADDITIVE_UNARY",
+            "39017",
+            "0.02",
+            "FAIR_BIDIRECTIONAL_DYNAMIC"
+          ],
+          "fields": [
+            "generation_nodes"
+          ],
+          "before_selected_nmse": 0.03424972772055911,
+          "after_selected_nmse": 0.03424972772055911,
+          "selected_outcome": "ties"
+        },
+        {
+          "case": [
+            "ADDITIVE_UNARY",
+            "39017",
+            "0.02",
+            "INTERACTIVE_BIDIRECTIONAL_DYNAMIC"
+          ],
+          "fields": [
+            "generation_nodes"
+          ],
+          "before_selected_nmse": 0.03424972772055911,
+          "after_selected_nmse": 0.03424972772055911,
+          "selected_outcome": "ties"
+        },
+        {
+          "case": [
+            "ADDITIVE_UNARY",
+            "87121",
+            "0.00",
+            "BIDIRECTIONAL"
+          ],
+          "fields": [
+            "generation_nodes"
+          ],
+          "before_selected_nmse": 1.2865598052703435e-29,
+          "after_selected_nmse": 1.2865598052703435e-29,
+          "selected_outcome": "ties"
+        },
+        {
+          "case": [
+            "ADDITIVE_UNARY",
+            "87121",
+            "0.00",
+            "FAIR_BIDIRECTIONAL_DYNAMIC"
+          ],
+          "fields": [
+            "generation_nodes"
+          ],
+          "before_selected_nmse": 1.2865598052703435e-29,
+          "after_selected_nmse": 1.2865598052703435e-29,
+          "selected_outcome": "ties"
+        },
+        {
+          "case": [
+            "ADDITIVE_UNARY",
+            "87121",
+            "0.00",
+            "INTERACTIVE_BIDIRECTIONAL_DYNAMIC"
+          ],
+          "fields": [
+            "generation_nodes"
+          ],
+          "before_selected_nmse": 1.2865598052703435e-29,
+          "after_selected_nmse": 1.2865598052703435e-29,
+          "selected_outcome": "ties"
+        },
+        {
+          "case": [
+            "ADDITIVE_UNARY",
+            "87121",
+            "0.00",
+            "INTERACTIVE_DYNAMIC_BIDIRECTIONAL"
+          ],
+          "fields": [
+            "generation_nodes"
+          ],
+          "before_selected_nmse": 1.2865598052703435e-29,
+          "after_selected_nmse": 1.2865598052703435e-29,
+          "selected_outcome": "ties"
+        },
+        {
+          "case": [
+            "ADDITIVE_UNARY",
+            "87121",
+            "0.02",
+            "BIDIRECTIONAL"
+          ],
+          "fields": [
+            "generation_nodes"
+          ],
+          "before_selected_nmse": 1.3310061324568683,
+          "after_selected_nmse": 1.3310061324568683,
+          "selected_outcome": "ties"
+        },
+        {
+          "case": [
+            "ADDITIVE_UNARY",
+            "87121",
+            "0.02",
+            "FAIR_BIDIRECTIONAL_DYNAMIC"
+          ],
+          "fields": [
+            "generation_nodes"
+          ],
+          "before_selected_nmse": 1.3310061324568683,
+          "after_selected_nmse": 1.3310061324568683,
+          "selected_outcome": "ties"
+        },
+        {
+          "case": [
+            "ADDITIVE_UNARY",
+            "87121",
+            "0.02",
+            "INTERACTIVE_BIDIRECTIONAL_DYNAMIC"
+          ],
+          "fields": [
+            "generation_nodes"
+          ],
+          "before_selected_nmse": 1.3310061324568683,
+          "after_selected_nmse": 1.3310061324568683,
+          "selected_outcome": "ties"
+        },
+        {
+          "case": [
+            "ADDITIVE_UNARY",
+            "87121",
+            "0.02",
+            "INTERACTIVE_DYNAMIC_BIDIRECTIONAL"
+          ],
+          "fields": [
+            "generation_nodes"
+          ],
+          "before_selected_nmse": 1.3310061324568683,
+          "after_selected_nmse": 1.3310061324568683,
+          "selected_outcome": "ties"
+        },
+        {
+          "case": [
+            "SIGNED_PRODUCT",
+            "39017",
+            "0.00",
+            "BIDIRECTIONAL"
+          ],
+          "fields": [
+            "generation_nodes"
+          ],
+          "before_selected_nmse": 2.9785516693013416e-30,
+          "after_selected_nmse": 2.9785516693013416e-30,
+          "selected_outcome": "ties"
+        },
+        {
+          "case": [
+            "SIGNED_PRODUCT",
+            "39017",
+            "0.00",
+            "FAIR_BIDIRECTIONAL_DYNAMIC"
+          ],
+          "fields": [
+            "generation_nodes"
+          ],
+          "before_selected_nmse": 2.9785516693013416e-30,
+          "after_selected_nmse": 2.9785516693013416e-30,
+          "selected_outcome": "ties"
+        },
+        {
+          "case": [
+            "SIGNED_PRODUCT",
+            "39017",
+            "0.00",
+            "INTERACTIVE_BIDIRECTIONAL_DYNAMIC"
+          ],
+          "fields": [
+            "generation_nodes"
+          ],
+          "before_selected_nmse": 2.9785516693013416e-30,
+          "after_selected_nmse": 2.9785516693013416e-30,
+          "selected_outcome": "ties"
+        },
+        {
+          "case": [
+            "SIGNED_PRODUCT",
+            "39017",
+            "0.02",
+            "BIDIRECTIONAL"
+          ],
+          "fields": [
+            "generation_nodes"
+          ],
+          "before_selected_nmse": 7.25065639437866e-05,
+          "after_selected_nmse": 7.25065639437866e-05,
+          "selected_outcome": "ties"
+        },
+        {
+          "case": [
+            "SIGNED_PRODUCT",
+            "39017",
+            "0.02",
+            "FAIR_BIDIRECTIONAL_DYNAMIC"
+          ],
+          "fields": [
+            "generation_nodes"
+          ],
+          "before_selected_nmse": 7.25065639437866e-05,
+          "after_selected_nmse": 7.25065639437866e-05,
+          "selected_outcome": "ties"
+        },
+        {
+          "case": [
+            "SIGNED_PRODUCT",
+            "39017",
+            "0.02",
+            "INTERACTIVE_BIDIRECTIONAL_DYNAMIC"
+          ],
+          "fields": [
+            "generation_nodes"
+          ],
+          "before_selected_nmse": 7.25065639437866e-05,
+          "after_selected_nmse": 7.25065639437866e-05,
+          "selected_outcome": "ties"
+        },
+        {
+          "case": [
+            "EXP_ADDITIVE",
+            "39017",
+            "0.02",
+            "BIDIRECTIONAL"
+          ],
+          "fields": [
+            "generation_nodes"
+          ],
+          "before_selected_nmse": 0.043254631427411705,
+          "after_selected_nmse": 0.043254631427411705,
+          "selected_outcome": "ties"
+        },
+        {
+          "case": [
+            "EXP_ADDITIVE",
+            "39017",
+            "0.02",
+            "FAIR_BIDIRECTIONAL_DYNAMIC"
+          ],
+          "fields": [
+            "generation_nodes"
+          ],
+          "before_selected_nmse": 0.043254631427411705,
+          "after_selected_nmse": 0.043254631427411705,
+          "selected_outcome": "ties"
+        },
+        {
+          "case": [
+            "EXP_ADDITIVE",
+            "39017",
+            "0.02",
+            "INTERACTIVE_BIDIRECTIONAL_DYNAMIC"
+          ],
+          "fields": [
+            "generation_nodes"
+          ],
+          "before_selected_nmse": 0.043254631427411705,
+          "after_selected_nmse": 0.043254631427411705,
+          "selected_outcome": "ties"
+        },
+        {
+          "case": [
+            "EXP_ADDITIVE",
+            "39017",
+            "0.02",
+            "INTERACTIVE_DYNAMIC_BIDIRECTIONAL"
+          ],
+          "fields": [
+            "generation_nodes"
+          ],
+          "before_selected_nmse": 0.043254631427411705,
+          "after_selected_nmse": 0.043254631427411705,
+          "selected_outcome": "ties"
+        },
+        {
+          "case": [
+            "EXP_ADDITIVE",
+            "87121",
+            "0.00",
+            "BIDIRECTIONAL"
+          ],
+          "fields": [
+            "generation_nodes"
+          ],
+          "before_selected_nmse": 1.3723888324169488e-28,
+          "after_selected_nmse": 1.3723888324169488e-28,
+          "selected_outcome": "ties"
+        },
+        {
+          "case": [
+            "EXP_ADDITIVE",
+            "87121",
+            "0.00",
+            "FAIR_BIDIRECTIONAL_DYNAMIC"
+          ],
+          "fields": [
+            "generation_nodes"
+          ],
+          "before_selected_nmse": 1.3723888324169488e-28,
+          "after_selected_nmse": 1.3723888324169488e-28,
+          "selected_outcome": "ties"
+        },
+        {
+          "case": [
+            "EXP_ADDITIVE",
+            "87121",
+            "0.00",
+            "INTERACTIVE_BIDIRECTIONAL_DYNAMIC"
+          ],
+          "fields": [
+            "generation_nodes"
+          ],
+          "before_selected_nmse": 1.3723888324169488e-28,
+          "after_selected_nmse": 1.3723888324169488e-28,
+          "selected_outcome": "ties"
+        },
+        {
+          "case": [
+            "EXP_ADDITIVE",
+            "87121",
+            "0.02",
+            "BIDIRECTIONAL"
+          ],
+          "fields": [
+            "generation_nodes"
+          ],
+          "before_selected_nmse": 0.0952672394509734,
+          "after_selected_nmse": 0.0952672394509734,
+          "selected_outcome": "ties"
+        },
+        {
+          "case": [
+            "EXP_ADDITIVE",
+            "87121",
+            "0.02",
+            "FAIR_BIDIRECTIONAL_DYNAMIC"
+          ],
+          "fields": [
+            "generation_nodes"
+          ],
+          "before_selected_nmse": 0.0952672394509734,
+          "after_selected_nmse": 0.0952672394509734,
+          "selected_outcome": "ties"
+        },
+        {
+          "case": [
+            "EXP_ADDITIVE",
+            "87121",
+            "0.02",
+            "INTERACTIVE_BIDIRECTIONAL_DYNAMIC"
+          ],
+          "fields": [
+            "generation_nodes"
+          ],
+          "before_selected_nmse": 0.0952672394509734,
+          "after_selected_nmse": 0.0952672394509734,
+          "selected_outcome": "ties"
+        },
+        {
+          "case": [
+            "RATIONAL_MIX",
+            "39017",
+            "0.02",
+            "BIDIRECTIONAL"
+          ],
+          "fields": [
+            "generation_nodes"
+          ],
+          "before_selected_nmse": 1.3499840696259005,
+          "after_selected_nmse": 1.3499840696259005,
+          "selected_outcome": "ties"
+        },
+        {
+          "case": [
+            "RATIONAL_MIX",
+            "39017",
+            "0.02",
+            "FAIR_BIDIRECTIONAL_DYNAMIC"
+          ],
+          "fields": [
+            "generation_nodes"
+          ],
+          "before_selected_nmse": 1.3499840696259005,
+          "after_selected_nmse": 1.3499840696259005,
+          "selected_outcome": "ties"
+        },
+        {
+          "case": [
+            "RATIONAL_MIX",
+            "39017",
+            "0.02",
+            "INTERACTIVE_BIDIRECTIONAL_DYNAMIC"
+          ],
+          "fields": [
+            "generation_nodes"
+          ],
+          "before_selected_nmse": 1.3499840696259005,
+          "after_selected_nmse": 1.3499840696259005,
+          "selected_outcome": "ties"
+        },
+        {
+          "case": [
+            "RATIONAL_MIX",
+            "39017",
+            "0.02",
+            "INTERACTIVE_DYNAMIC_BIDIRECTIONAL"
+          ],
+          "fields": [
+            "generation_nodes"
+          ],
+          "before_selected_nmse": 1.3499840696259005,
+          "after_selected_nmse": 1.3499840696259005,
+          "selected_outcome": "ties"
+        },
+        {
+          "case": [
+            "RATIONAL_MIX",
+            "87121",
+            "0.02",
+            "BIDIRECTIONAL"
+          ],
+          "fields": [
+            "generation_nodes"
+          ],
+          "before_selected_nmse": 0.0154185292204466,
+          "after_selected_nmse": 0.0154185292204466,
+          "selected_outcome": "ties"
+        },
+        {
+          "case": [
+            "RATIONAL_MIX",
+            "87121",
+            "0.02",
+            "FAIR_BIDIRECTIONAL_DYNAMIC"
+          ],
+          "fields": [
+            "generation_nodes"
+          ],
+          "before_selected_nmse": 0.0154185292204466,
+          "after_selected_nmse": 0.0154185292204466,
+          "selected_outcome": "ties"
+        },
+        {
+          "case": [
+            "RATIONAL_MIX",
+            "87121",
+            "0.02",
+            "INTERACTIVE_BIDIRECTIONAL_DYNAMIC"
+          ],
+          "fields": [
+            "generation_nodes"
+          ],
+          "before_selected_nmse": 0.0154185292204466,
+          "after_selected_nmse": 0.0154185292204466,
+          "selected_outcome": "ties"
+        },
+        {
+          "case": [
+            "RATIONAL_MIX",
+            "87121",
+            "0.02",
+            "INTERACTIVE_DYNAMIC_BIDIRECTIONAL"
+          ],
+          "fields": [
+            "generation_nodes"
+          ],
+          "before_selected_nmse": 0.0154185292204466,
+          "after_selected_nmse": 0.0154185292204466,
+          "selected_outcome": "ties"
+        },
+        {
+          "case": [
+            "OSCILLATORY",
+            "87121",
+            "0.00",
+            "BIDIRECTIONAL"
+          ],
+          "fields": [
+            "generation_nodes"
+          ],
+          "before_selected_nmse": 222.79999706618594,
+          "after_selected_nmse": 222.79999706618594,
+          "selected_outcome": "ties"
+        },
+        {
+          "case": [
+            "OSCILLATORY",
+            "87121",
+            "0.00",
+            "FAIR_BIDIRECTIONAL_DYNAMIC"
+          ],
+          "fields": [
+            "generation_nodes"
+          ],
+          "before_selected_nmse": 222.79999706618594,
+          "after_selected_nmse": 222.79999706618594,
+          "selected_outcome": "ties"
+        },
+        {
+          "case": [
+            "OSCILLATORY",
+            "87121",
+            "0.00",
+            "INTERACTIVE_BIDIRECTIONAL_DYNAMIC"
+          ],
+          "fields": [
+            "generation_nodes"
+          ],
+          "before_selected_nmse": 222.79999706618594,
+          "after_selected_nmse": 222.79999706618594,
+          "selected_outcome": "ties"
+        },
+        {
+          "case": [
+            "OSCILLATORY",
+            "87121",
+            "0.00",
+            "INTERACTIVE_DYNAMIC_BIDIRECTIONAL"
+          ],
+          "fields": [
+            "generation_nodes"
+          ],
+          "before_selected_nmse": 222.79999706618594,
+          "after_selected_nmse": 222.79999706618594,
+          "selected_outcome": "ties"
+        },
+        {
+          "case": [
+            "OSCILLATORY",
+            "87121",
+            "0.02",
+            "BIDIRECTIONAL"
+          ],
+          "fields": [
+            "generation_nodes"
+          ],
+          "before_selected_nmse": 385.3438766774727,
+          "after_selected_nmse": 385.3438766774727,
+          "selected_outcome": "ties"
+        },
+        {
+          "case": [
+            "OSCILLATORY",
+            "87121",
+            "0.02",
+            "FAIR_BIDIRECTIONAL_DYNAMIC"
+          ],
+          "fields": [
+            "generation_nodes"
+          ],
+          "before_selected_nmse": 385.3438766774727,
+          "after_selected_nmse": 385.3438766774727,
+          "selected_outcome": "ties"
+        },
+        {
+          "case": [
+            "OSCILLATORY",
+            "87121",
+            "0.02",
+            "INTERACTIVE_BIDIRECTIONAL_DYNAMIC"
+          ],
+          "fields": [
+            "generation_nodes"
+          ],
+          "before_selected_nmse": 385.3438766774727,
+          "after_selected_nmse": 385.3438766774727,
+          "selected_outcome": "ties"
+        },
+        {
+          "case": [
+            "OSCILLATORY",
+            "87121",
+            "0.02",
+            "INTERACTIVE_DYNAMIC_BIDIRECTIONAL"
+          ],
+          "fields": [
+            "generation_nodes"
+          ],
+          "before_selected_nmse": 385.3438766774727,
+          "after_selected_nmse": 385.3438766774727,
+          "selected_outcome": "ties"
+        },
+        {
+          "case": [
+            "PIECEWISE",
+            "39017",
+            "0.00",
+            "BIDIRECTIONAL"
+          ],
+          "fields": [
+            "generation_nodes"
+          ],
+          "before_selected_nmse": 19.87751275103455,
+          "after_selected_nmse": 19.87751275103455,
+          "selected_outcome": "ties"
+        },
+        {
+          "case": [
+            "PIECEWISE",
+            "39017",
+            "0.00",
+            "FAIR_BIDIRECTIONAL_DYNAMIC"
+          ],
+          "fields": [
+            "generation_nodes"
+          ],
+          "before_selected_nmse": 19.87751275103455,
+          "after_selected_nmse": 19.87751275103455,
+          "selected_outcome": "ties"
+        },
+        {
+          "case": [
+            "PIECEWISE",
+            "39017",
+            "0.00",
+            "INTERACTIVE_BIDIRECTIONAL_DYNAMIC"
+          ],
+          "fields": [
+            "generation_nodes"
+          ],
+          "before_selected_nmse": 19.87751275103455,
+          "after_selected_nmse": 19.87751275103455,
+          "selected_outcome": "ties"
+        },
+        {
+          "case": [
+            "PIECEWISE",
+            "39017",
+            "0.00",
+            "INTERACTIVE_DYNAMIC_BIDIRECTIONAL"
+          ],
+          "fields": [
+            "generation_nodes"
+          ],
+          "before_selected_nmse": 19.87751275103455,
+          "after_selected_nmse": 19.87751275103455,
+          "selected_outcome": "ties"
+        },
+        {
+          "case": [
+            "PIECEWISE",
+            "39017",
+            "0.02",
+            "BIDIRECTIONAL"
+          ],
+          "fields": [
+            "generation_nodes"
+          ],
+          "before_selected_nmse": 222.29602622264034,
+          "after_selected_nmse": 222.29602622264034,
+          "selected_outcome": "ties"
+        },
+        {
+          "case": [
+            "PIECEWISE",
+            "39017",
+            "0.02",
+            "FAIR_BIDIRECTIONAL_DYNAMIC"
+          ],
+          "fields": [
+            "generation_nodes"
+          ],
+          "before_selected_nmse": 222.29602622264034,
+          "after_selected_nmse": 222.29602622264034,
+          "selected_outcome": "ties"
+        },
+        {
+          "case": [
+            "PIECEWISE",
+            "39017",
+            "0.02",
+            "INTERACTIVE_BIDIRECTIONAL_DYNAMIC"
+          ],
+          "fields": [
+            "generation_nodes"
+          ],
+          "before_selected_nmse": 222.29602622264034,
+          "after_selected_nmse": 222.29602622264034,
+          "selected_outcome": "ties"
+        },
+        {
+          "case": [
+            "PIECEWISE",
+            "39017",
+            "0.02",
+            "INTERACTIVE_DYNAMIC_BIDIRECTIONAL"
+          ],
+          "fields": [
+            "generation_nodes"
+          ],
+          "before_selected_nmse": 222.29602622264034,
+          "after_selected_nmse": 222.29602622264034,
+          "selected_outcome": "ties"
+        },
+        {
+          "case": [
+            "PIECEWISE",
+            "87121",
+            "0.00",
+            "BIDIRECTIONAL"
+          ],
+          "fields": [
+            "generation_nodes"
+          ],
+          "before_selected_nmse": 41965.826999397475,
+          "after_selected_nmse": 41965.826999397475,
+          "selected_outcome": "ties"
+        },
+        {
+          "case": [
+            "PIECEWISE",
+            "87121",
+            "0.00",
+            "FAIR_BIDIRECTIONAL_DYNAMIC"
+          ],
+          "fields": [
+            "generation_nodes"
+          ],
+          "before_selected_nmse": 41965.826999397475,
+          "after_selected_nmse": 41965.826999397475,
+          "selected_outcome": "ties"
+        },
+        {
+          "case": [
+            "PIECEWISE",
+            "87121",
+            "0.00",
+            "INTERACTIVE_BIDIRECTIONAL_DYNAMIC"
+          ],
+          "fields": [
+            "generation_nodes"
+          ],
+          "before_selected_nmse": 41965.826999397475,
+          "after_selected_nmse": 41965.826999397475,
+          "selected_outcome": "ties"
+        },
+        {
+          "case": [
+            "PIECEWISE",
+            "87121",
+            "0.00",
+            "INTERACTIVE_DYNAMIC_BIDIRECTIONAL"
+          ],
+          "fields": [
+            "generation_nodes"
+          ],
+          "before_selected_nmse": 41965.826999397475,
+          "after_selected_nmse": 41965.826999397475,
+          "selected_outcome": "ties"
+        },
+        {
+          "case": [
+            "PIECEWISE",
+            "87121",
+            "0.02",
+            "BIDIRECTIONAL"
+          ],
+          "fields": [
+            "generation_nodes"
+          ],
+          "before_selected_nmse": 5004.633898223678,
+          "after_selected_nmse": 5004.633898223678,
+          "selected_outcome": "ties"
+        },
+        {
+          "case": [
+            "PIECEWISE",
+            "87121",
+            "0.02",
+            "FAIR_BIDIRECTIONAL_DYNAMIC"
+          ],
+          "fields": [
+            "generation_nodes"
+          ],
+          "before_selected_nmse": 5004.633898223678,
+          "after_selected_nmse": 5004.633898223678,
+          "selected_outcome": "ties"
+        },
+        {
+          "case": [
+            "PIECEWISE",
+            "87121",
+            "0.02",
+            "INTERACTIVE_BIDIRECTIONAL_DYNAMIC"
+          ],
+          "fields": [
+            "generation_nodes"
+          ],
+          "before_selected_nmse": 5004.633898223678,
+          "after_selected_nmse": 5004.633898223678,
+          "selected_outcome": "ties"
+        },
+        {
+          "case": [
+            "PIECEWISE",
+            "87121",
+            "0.02",
+            "INTERACTIVE_DYNAMIC_BIDIRECTIONAL"
+          ],
+          "fields": [
+            "generation_nodes"
+          ],
+          "before_selected_nmse": 5004.633898223678,
+          "after_selected_nmse": 5004.633898223678,
+          "selected_outcome": "ties"
+        },
+        {
+          "case": [
+            "NOISE",
+            "39017",
+            "0.00",
+            "BIDIRECTIONAL"
+          ],
+          "fields": [
+            "generation_nodes"
+          ],
+          "before_selected_nmse": 1.0177045686713295,
+          "after_selected_nmse": 1.0177045686713295,
+          "selected_outcome": "ties"
+        },
+        {
+          "case": [
+            "NOISE",
+            "39017",
+            "0.00",
+            "FAIR_BIDIRECTIONAL_DYNAMIC"
+          ],
+          "fields": [
+            "generation_nodes"
+          ],
+          "before_selected_nmse": 1.0177045686713295,
+          "after_selected_nmse": 1.0177045686713295,
+          "selected_outcome": "ties"
+        },
+        {
+          "case": [
+            "NOISE",
+            "39017",
+            "0.00",
+            "INTERACTIVE_BIDIRECTIONAL_DYNAMIC"
+          ],
+          "fields": [
+            "generation_nodes"
+          ],
+          "before_selected_nmse": 1.0177045686713295,
+          "after_selected_nmse": 1.0177045686713295,
+          "selected_outcome": "ties"
+        },
+        {
+          "case": [
+            "NOISE",
+            "39017",
+            "0.00",
+            "INTERACTIVE_DYNAMIC_BIDIRECTIONAL"
+          ],
+          "fields": [
+            "generation_nodes"
+          ],
+          "before_selected_nmse": 1.0177045686713295,
+          "after_selected_nmse": 1.0177045686713295,
+          "selected_outcome": "ties"
+        },
+        {
+          "case": [
+            "NOISE",
+            "39017",
+            "0.02",
+            "BIDIRECTIONAL"
+          ],
+          "fields": [
+            "generation_nodes"
+          ],
+          "before_selected_nmse": 1.0183665528969421,
+          "after_selected_nmse": 1.0183665528969421,
+          "selected_outcome": "ties"
+        },
+        {
+          "case": [
+            "NOISE",
+            "39017",
+            "0.02",
+            "FAIR_BIDIRECTIONAL_DYNAMIC"
+          ],
+          "fields": [
+            "generation_nodes"
+          ],
+          "before_selected_nmse": 1.0183665528969421,
+          "after_selected_nmse": 1.0183665528969421,
+          "selected_outcome": "ties"
+        },
+        {
+          "case": [
+            "NOISE",
+            "39017",
+            "0.02",
+            "INTERACTIVE_BIDIRECTIONAL_DYNAMIC"
+          ],
+          "fields": [
+            "generation_nodes"
+          ],
+          "before_selected_nmse": 1.0183665528969421,
+          "after_selected_nmse": 1.0183665528969421,
+          "selected_outcome": "ties"
+        },
+        {
+          "case": [
+            "NOISE",
+            "39017",
+            "0.02",
+            "INTERACTIVE_DYNAMIC_BIDIRECTIONAL"
+          ],
+          "fields": [
+            "generation_nodes"
+          ],
+          "before_selected_nmse": 1.0183665528969421,
+          "after_selected_nmse": 1.0183665528969421,
+          "selected_outcome": "ties"
+        },
+        {
+          "case": [
+            "NOISE",
+            "87121",
+            "0.00",
+            "BIDIRECTIONAL"
+          ],
+          "fields": [
+            "generation_nodes"
+          ],
+          "before_selected_nmse": 1.0500966203003324,
+          "after_selected_nmse": 1.0500966203003324,
+          "selected_outcome": "ties"
+        },
+        {
+          "case": [
+            "NOISE",
+            "87121",
+            "0.00",
+            "FAIR_BIDIRECTIONAL_DYNAMIC"
+          ],
+          "fields": [
+            "generation_nodes"
+          ],
+          "before_selected_nmse": 1.0500966203003324,
+          "after_selected_nmse": 1.0500966203003324,
+          "selected_outcome": "ties"
+        },
+        {
+          "case": [
+            "NOISE",
+            "87121",
+            "0.00",
+            "INTERACTIVE_BIDIRECTIONAL_DYNAMIC"
+          ],
+          "fields": [
+            "generation_nodes"
+          ],
+          "before_selected_nmse": 1.0500966203003324,
+          "after_selected_nmse": 1.0500966203003324,
+          "selected_outcome": "ties"
+        },
+        {
+          "case": [
+            "NOISE",
+            "87121",
+            "0.00",
+            "INTERACTIVE_DYNAMIC_BIDIRECTIONAL"
+          ],
+          "fields": [
+            "generation_nodes"
+          ],
+          "before_selected_nmse": 1.0500966203003324,
+          "after_selected_nmse": 1.0500966203003324,
+          "selected_outcome": "ties"
+        }
+      ]
+    },
+    "diagnosis": {
+      "rows": 72,
+      "changed_rows_excluding_time": 0,
+      "field_changes": {},
+      "selected_groups": {
+        "growth=0": {
+          "before_exact": 10,
+          "after_exact": 10,
+          "before_1percent": 14,
+          "after_1percent": 14,
+          "wins": 0,
+          "ties": 36,
+          "losses": 0,
+          "formula_changes": 0
+        },
+        "growth=2": {
+          "before_exact": 10,
+          "after_exact": 10,
+          "before_1percent": 14,
+          "after_1percent": 14,
+          "wins": 0,
+          "ties": 36,
+          "losses": 0,
+          "formula_changes": 0
+        }
+      },
+      "changed_rows": []
+    },
+    "beam": {
+      "rows": 192,
+      "changed_rows_excluding_time": 12,
+      "field_changes": {
+        "fit_attempts": 2,
+        "fit_models": 2,
+        "fitting_nodes": 12,
+        "generation_nodes": 12,
+        "linear_work": 12,
+        "proposals": 2,
+        "provider_best_nmse": 2,
+        "retained_provider_models": 1
+      },
+      "selected_groups": {
+        "NATIVE": {
+          "before_exact": 20,
+          "after_exact": 20,
+          "before_1percent": 28,
+          "after_1percent": 28,
+          "wins": 0,
+          "ties": 48,
+          "losses": 0,
+          "formula_changes": 0
+        },
+        "GREEDY": {
+          "before_exact": 20,
+          "after_exact": 20,
+          "before_1percent": 28,
+          "after_1percent": 28,
+          "wins": 0,
+          "ties": 48,
+          "losses": 0,
+          "formula_changes": 0
+        },
+        "MARGINAL_QR": {
+          "before_exact": 20,
+          "after_exact": 20,
+          "before_1percent": 28,
+          "after_1percent": 28,
+          "wins": 0,
+          "ties": 48,
+          "losses": 0,
+          "formula_changes": 0
+        },
+        "BEAM": {
+          "before_exact": 20,
+          "after_exact": 20,
+          "before_1percent": 28,
+          "after_1percent": 28,
+          "wins": 0,
+          "ties": 48,
+          "losses": 0,
+          "formula_changes": 0
+        }
+      },
+      "changed_rows": [
+        {
+          "case": [
+            "SHIFTED_FREQUENCY",
+            "177127",
+            "0.00",
+            "0",
+            "GREEDY"
+          ],
+          "fields": [
+            "fitting_nodes",
+            "generation_nodes",
+            "linear_work"
+          ],
+          "before_selected_nmse": 0.13669568663174708,
+          "after_selected_nmse": 0.13669568663174708,
+          "selected_outcome": "ties"
+        },
+        {
+          "case": [
+            "SHIFTED_FREQUENCY",
+            "177127",
+            "0.00",
+            "0",
+            "MARGINAL_QR"
+          ],
+          "fields": [
+            "fitting_nodes",
+            "generation_nodes",
+            "linear_work"
+          ],
+          "before_selected_nmse": 0.13669568663174708,
+          "after_selected_nmse": 0.13669568663174708,
+          "selected_outcome": "ties"
+        },
+        {
+          "case": [
+            "SHIFTED_FREQUENCY",
+            "177127",
+            "0.00",
+            "0",
+            "BEAM"
+          ],
+          "fields": [
+            "fitting_nodes",
+            "generation_nodes",
+            "linear_work"
+          ],
+          "before_selected_nmse": 0.13669568663174708,
+          "after_selected_nmse": 0.13669568663174708,
+          "selected_outcome": "ties"
+        },
+        {
+          "case": [
+            "SHIFTED_FREQUENCY",
+            "177127",
+            "0.00",
+            "2",
+            "GREEDY"
+          ],
+          "fields": [
+            "fitting_nodes",
+            "generation_nodes",
+            "linear_work"
+          ],
+          "before_selected_nmse": 0.13669568663174708,
+          "after_selected_nmse": 0.13669568663174708,
+          "selected_outcome": "ties"
+        },
+        {
+          "case": [
+            "SHIFTED_FREQUENCY",
+            "177127",
+            "0.00",
+            "2",
+            "MARGINAL_QR"
+          ],
+          "fields": [
+            "fitting_nodes",
+            "generation_nodes",
+            "linear_work"
+          ],
+          "before_selected_nmse": 0.13669568663174708,
+          "after_selected_nmse": 0.13669568663174708,
+          "selected_outcome": "ties"
+        },
+        {
+          "case": [
+            "SHIFTED_FREQUENCY",
+            "177127",
+            "0.00",
+            "2",
+            "BEAM"
+          ],
+          "fields": [
+            "provider_best_nmse",
+            "proposals",
+            "fit_attempts",
+            "fit_models",
+            "retained_provider_models",
+            "fitting_nodes",
+            "generation_nodes",
+            "linear_work"
+          ],
+          "before_selected_nmse": 0.13669568663174708,
+          "after_selected_nmse": 0.13669568663174708,
+          "selected_outcome": "ties"
+        },
+        {
+          "case": [
+            "SHIFTED_FREQUENCY",
+            "177127",
+            "0.02",
+            "0",
+            "GREEDY"
+          ],
+          "fields": [
+            "fitting_nodes",
+            "generation_nodes",
+            "linear_work"
+          ],
+          "before_selected_nmse": 0.12519959312071513,
+          "after_selected_nmse": 0.12519959312071513,
+          "selected_outcome": "ties"
+        },
+        {
+          "case": [
+            "SHIFTED_FREQUENCY",
+            "177127",
+            "0.02",
+            "0",
+            "MARGINAL_QR"
+          ],
+          "fields": [
+            "fitting_nodes",
+            "generation_nodes",
+            "linear_work"
+          ],
+          "before_selected_nmse": 0.12519959312071513,
+          "after_selected_nmse": 0.12519959312071513,
+          "selected_outcome": "ties"
+        },
+        {
+          "case": [
+            "SHIFTED_FREQUENCY",
+            "177127",
+            "0.02",
+            "0",
+            "BEAM"
+          ],
+          "fields": [
+            "fitting_nodes",
+            "generation_nodes",
+            "linear_work"
+          ],
+          "before_selected_nmse": 0.12519959312071513,
+          "after_selected_nmse": 0.12519959312071513,
+          "selected_outcome": "ties"
+        },
+        {
+          "case": [
+            "SHIFTED_FREQUENCY",
+            "177127",
+            "0.02",
+            "2",
+            "GREEDY"
+          ],
+          "fields": [
+            "fitting_nodes",
+            "generation_nodes",
+            "linear_work"
+          ],
+          "before_selected_nmse": 0.12519959312071513,
+          "after_selected_nmse": 0.12519959312071513,
+          "selected_outcome": "ties"
+        },
+        {
+          "case": [
+            "SHIFTED_FREQUENCY",
+            "177127",
+            "0.02",
+            "2",
+            "MARGINAL_QR"
+          ],
+          "fields": [
+            "fitting_nodes",
+            "generation_nodes",
+            "linear_work"
+          ],
+          "before_selected_nmse": 0.12519959312071513,
+          "after_selected_nmse": 0.12519959312071513,
+          "selected_outcome": "ties"
+        },
+        {
+          "case": [
+            "SHIFTED_FREQUENCY",
+            "177127",
+            "0.02",
+            "2",
+            "BEAM"
+          ],
+          "fields": [
+            "provider_best_nmse",
+            "proposals",
+            "fit_attempts",
+            "fit_models",
+            "fitting_nodes",
+            "generation_nodes",
+            "linear_work"
+          ],
+          "before_selected_nmse": 0.12519959312071513,
+          "after_selected_nmse": 0.12519959312071513,
+          "selected_outcome": "ties"
+        }
+      ]
+    }
+  }
+}

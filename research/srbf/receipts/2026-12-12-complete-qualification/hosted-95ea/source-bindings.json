@@ -1,0 +1,59 @@
+{
+  "schema": "regelsuche.srbf-hosted-source-bindings/v1",
+  "published_commit": "95ea27347dd378a42e3ffb490cc36ae745f6d678",
+  "local_tree_equivalent_commit": "06fb3b8d5eaaa3b7b379c933b2a32e980f2e3f12",
+  "tree": "2d95f904ca8b9c1b9a646897bd73c0da7d9c7f65",
+  "files": [
+    {
+      "path": ".github/workflows/gradle.yml",
+      "git_blob": "3ca875248a629c05da818c7d3b7240c23ee43718",
+      "bytes": 94330,
+      "sha256": "ff3421f4362c0839cc283eb37473035c05388e84c26d8821afdd3022ef9d47d8"
+    },
+    {
+      "path": "pom.xml",
+      "git_blob": "33b58eed854a6e4025a9abff1d627e9737d8c2a3",
+      "bytes": 25632,
+      "sha256": "b1423fd307ff1b3f963a1dd0f75c6a78d78627ca8f77bf309e228628057873e9"
+    },
+    {
+      "path": "maven-build-contract/pom.xml",
+      "git_blob": "23b17124771182d14204cd3159db8e4fdd0507e3",
+      "bytes": 9862,
+      "sha256": "e5bc13d9ba5710bbf506b0efa96104129a6e803ea0816e9cac9c3b48715db4d3"
+    },
+    {
+      "path": "maven-build-contract/src/test/java/de/regelsuche/build/MavenSrbfQualification.java",
+      "git_blob": "c5584f2464f03f66965574c9aa39ad4fa1814d05",
+      "bytes": 21019,
+      "sha256": "490ae8be3e9a159ce08f280def855c10219546bba3cdcc8887568bc7fc9b784a"
+    },
+    {
+      "path": "maven-build-contract/src/test/java/de/regelsuche/build/MavenSrbfQualificationTest.java",
+      "git_blob": "651b0cf33c227521677404791c92ab8fd4c4f01d",
+      "bytes": 7320,
+      "sha256": "c7cc48194934eaa999b584a92e18347f73092a83b70dd0783fca5d948ec1b41b"
+    },
+    {
+      "path": "maven-build-contract/src/test/java/de/regelsuche/build/MavenPomTestSupport.java",
+      "git_blob": "bd8034e9073fc8084e76634129b912bfc119aec5",
+      "bytes": 3410,
+      "sha256": "d12f055c47f5b5afdf031baeb27f6fe1006b2059c01beee804af454a99c010a9"
+    },
+    {
+      "path": "research/srbf/upstream.json",
+      "git_blob": "c62ae13100da0e1fe7ec966cf999f48a20aa80ed",
+      "bytes": 776,
+      "sha256": "999ce096575b55dcfab43fed3af3ebca11a9d4ad647a893e6b8c09ea77e3ab27"
+    },
+    {
+      "path": "research/srbf/qualification-requirements.txt",
+      "git_blob": "7f03f97856ae9360e83ce8890cedbd3407fd1cea",
+      "bytes": 576,
+      "sha256": "73fc7d6502355302b33d41fa239a2777dc1ce6da39c15bafaf0b5899bfdbf4f1"
+    }
+  ],
+  "upstream_commit": "aa0d6fa6a499eb890166553ade236c5390d72bd1",
+  "historical_commit": "103c0f90b08164c9dd73807b7d13ca43c46b542a",
+  "sdk_runtime_bound": false
+}

@@ -1,0 +1,7 @@
+family,data,method,design_status,rate_qualified,accuracy_qualified,dense_status,dense_rms,refined_status,refined_rms,mismatch_status,mismatch_rms,projection_evaluations,forward_evaluations,integration_steps,max_rate_excess,max_affine_residual,wall_nanos
+confirm-phase,analytic,independent,FEASIBLE,false,true,EVALUATED,7.8368550495804200e-06,EVALUATED,7.8406113605736510e-06,EVALUATED,0.0059476345648072720,1850,3,22492,0.014402906596660613,9.6809120719854040e-09,22918743
+confirm-phase,analytic,coupled,RESOURCE_LIMIT,false,false,NOT_RUN,,NOT_RUN,,NOT_RUN,,4000000,0,0,,0.0000000000000000,50802924
+confirm-fast,analytic,independent,FEASIBLE,false,true,EVALUATED,2.5652801907242300e-05,EVALUATED,2.5660096672386233e-05,EVALUATED,0.020554091859456156,1821,3,22492,0.059373649954795840,5.7506266415430220e-09,32974991
+confirm-fast,analytic,coupled,RESOURCE_LIMIT,false,false,NOT_RUN,,NOT_RUN,,NOT_RUN,,4000000,0,0,,0.0000000000000000,37672768
+confirm-mixture,analytic,independent,FEASIBLE,false,true,EVALUATED,4.8401900051386360e-06,EVALUATED,4.8408479999372915e-06,EVALUATED,0.026888272511042647,1811,3,22492,0.0014602348208427430,6.9599779273232800e-09,31023038
+confirm-mixture,analytic,coupled,RESOURCE_LIMIT,false,false,NOT_RUN,,NOT_RUN,,NOT_RUN,,4000000,0,0,,0.0000000000000000,57921249

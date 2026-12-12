@@ -1,0 +1,32 @@
+{
+  "baseline_commit": "97a6b1c511cf3508c3b74447dbe42972a5647813",
+  "simulation": "numpy.longdouble replaced with numpy.float64",
+  "input_hex": [
+    "0x1.1ccf385ebc8a0p+1023",
+    "-0x1.1ccf385ebc8a0p+1023"
+  ],
+  "before": "RuntimeWarning: overflow encountered in subtract",
+  "after": {
+    "finite_mask_disagreements": 0,
+    "nonfinite_class_disagreements": 0,
+    "native_nonfinite": 0,
+    "expression_nonfinite": 0,
+    "compared_finite": 1,
+    "unequal_finite": 1,
+    "signed_zero_disagreements": 0,
+    "maximum_absolute_difference": "+inf: the mathematical difference 2e308 exceeds binary64 range",
+    "maximum_relative_difference": 2.0
+  },
+  "sources": {
+    "research/srbench/experiment/methods/regelsuche/regressor.py": "ac7fb4773ce129543563919c8666ed1ef9afcae31bb7898d0451f9b2adaf31ca",
+    "research/srbench/test_native_export.py": "53f8ffe5db0d3a77adf7af76836facdf07483b21b42124a22fa52d0084a956ab"
+  },
+  "test_log": {
+    "file": "portable-audit-python.log.gz",
+    "tests": 52,
+    "failures": 0,
+    "exit_code": 0,
+    "uncompressed_sha256": "79a52b5e38695c4481c0c4cb6353f82a3b2ff7f00afecb73ad3067a4a187cdb8",
+    "sha256": "241f0905c5bbd6511ac4620d29e7f357d8dc9143fc4267c879b1a844ced5147e"
+  }
+}

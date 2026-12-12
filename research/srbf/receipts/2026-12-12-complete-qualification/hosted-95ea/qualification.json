@@ -1,0 +1,162 @@
+{
+  "schema": "regelsuche.srbf-hosted-qualification/v1",
+  "date": "2026-12-12",
+  "source_commit": "95ea27347dd378a42e3ffb490cc36ae745f6d678",
+  "source_tree": "2d95f904ca8b9c1b9a646897bd73c0da7d9c7f65",
+  "run": {
+    "id": 48989243072,
+    "attempt": 1,
+    "event": "create",
+    "branch": "qualification/srbf-full-20261212",
+    "url": "https://github.com/carstenartur/Regelsuche/actions/runs/48989243072",
+    "conclusion": "success"
+  },
+  "job": {
+    "id": 150679713138,
+    "url": "https://github.com/carstenartur/Regelsuche/actions/runs/48989243072/job/150679713138",
+    "conclusion": "success",
+    "started_at": "2026-12-12T15:05:16Z",
+    "completed_at": "2026-12-12T15:27:49Z"
+  },
+  "artifact": {
+    "id": 16624096887,
+    "name": "srbf-framework-qualification",
+    "bytes": 159973,
+    "sha256": "a712c835f59b4f09351a86319cbf72f0ebf8629ccd9b205ff96125045b41b7a9",
+    "url": "https://github.com/carstenartur/Regelsuche/actions/runs/48989243072/artifacts/16624096887",
+    "original_manifest_path": "srbf-qualification/run-20261212-151142-640/manifest.json",
+    "original_manifest_sha256": "56110f37e08d856eba57882de10521efc58d2af0429dcf43a5cdb144acc325ec",
+    "members": 56,
+    "all_member_hashes_verified": true
+  },
+  "original_job_log": {
+    "local_path": "/home/agent/regelsuche-completion-cache-20261212/qualification/srbf-hosted-95ea/original-job.log",
+    "retrieval": "GitHub workflow job log decoded as UTF-8 by the official connector; original content retained separately",
+    "bytes": 72737,
+    "sha256": "bdf1306ac92bdfa84204000aa200392e8e743d1b667b58d17f6fa11ce84e5a29"
+  },
+  "scope": "original pre-commit and every collected upstream test; stored fitter replays are framework qualification only, never Regelsuche training or parameter selection",
+  "sdk_runtime_bound": false,
+  "upstream_commit": "aa0d6fa6a499eb890166553ade236c5390d72bd1",
+  "historical_commit": "103c0f90b08164c9dd73807b7d13ca43c46b542a",
+  "qualified": true,
+  "precommit_hooks": {
+    "trim trailing whitespace": "passed",
+    "fix requirements.txt": "passed",
+    "flake8": "passed",
+    "mypy": "passed"
+  },
+  "phases": {
+    "prepare": 0,
+    "core": 0,
+    "fixtures": 0,
+    "draws": 0,
+    "eval0": 0,
+    "eval1": 0,
+    "eval2": 0
+  },
+  "collected_cases": 2324,
+  "unique_junit_cases": 2324,
+  "collection_to_junit_bijection": true,
+  "original_test_files": 88,
+  "passed": 2313,
+  "optional_skips": 10,
+  "expected_xfail": 1,
+  "failures": 0,
+  "errors": 0,
+  "fixture_tests_passed": 951,
+  "cohorts": {
+    "core": {
+      "files": 36,
+      "tests": 466,
+      "passed": 465,
+      "optional_skip": 1,
+      "failures": 0,
+      "errors": 0,
+      "exit_code": 0
+    },
+    "fixtures": {
+      "files": 1,
+      "tests": 951,
+      "passed": 951,
+      "failures": 0,
+      "errors": 0,
+      "exit_code": 0
+    },
+    "draws": {
+      "files": 1,
+      "tests": 22,
+      "passed": 21,
+      "expected_xfail": 1,
+      "failures": 0,
+      "errors": 0,
+      "exit_code": 0
+    },
+    "eval0": {
+      "files": 17,
+      "tests": 236,
+      "passed": 233,
+      "optional_skip": 3,
+      "failures": 0,
+      "errors": 0,
+      "exit_code": 0
+    },
+    "eval1": {
+      "files": 17,
+      "tests": 281,
+      "passed": 279,
+      "optional_skip": 2,
+      "failures": 0,
+      "errors": 0,
+      "exit_code": 0
+    },
+    "eval2": {
+      "files": 16,
+      "tests": 368,
+      "passed": 364,
+      "optional_skip": 4,
+      "failures": 0,
+      "errors": 0,
+      "exit_code": 0
+    }
+  },
+  "verified_fixture_versions": {
+    "numpy": "2.5.5",
+    "scipy": "1.18.1",
+    "simplipy": "0.15.1",
+    "symbolic-data": "0.19.0"
+  },
+  "torch_cpu": "2.15.0+cpu",
+  "python": "3.12.3 (main, Aug 31 2026, 10:18:26) [GCC 13.3.0]",
+  "af_unix": true,
+  "numeric_environment": {
+    "OPENBLAS_CORETYPE": "Haswell",
+    "NPY_DISABLE_CPU_FEATURES": "X86_V4 AVX512_ICL AVX512_SPR"
+  },
+  "pytest_environment": "PYTEST_ADDOPTS and PYTEST_PLUGINS removed; automatic plugin loading disabled",
+  "precommit_environment": "SKIP removed so all original configured hooks run",
+  "maven_fork_timeout_seconds": 600,
+  "cohort_command_timeout_seconds": 480,
+  "junit_method_timeout_seconds": 540,
+  "process_layout": "Six distinct exhaustive pytest cohorts; not one pytest tests process.",
+  "case_inventory": "case-inventory.json.gz",
+  "sanitization": "Every complete testcase identity is SHA-256-bound; names in sanitized JUnit are opaque hashes. No parametrized fixture expressions, coefficients, failure values or captured output are copied. The raw artifact and all56 member hashes remain bound separately.",
+  "independent_review": "independent-review.json",
+  "independent_review_sha256": "f0cb128550d01af20589a1766ead5ead75a0e7a10f35a75db5134e74e24b730c",
+  "reuse_boundary": "The unchanged pinned SRBF framework/gate/environment qualification remains applicable when only unrelated Regelsuche SDK/kernel code changes. It does not qualify changed SDK adapters, CAVA integration or a new main tree.",
+  "prior_local_full_run": {
+    "passed": 2298,
+    "failures": 15,
+    "optional_skips": 10,
+    "expected_xfail": 1,
+    "limitation": "AF_UNIX EPERM; historical local run and failures remain unchanged"
+  },
+  "current_sdk_cava_boundary": {
+    "pr_run_id": 48989249445,
+    "source_commit": "95ea27347dd378a42e3ffb490cc36ae745f6d678",
+    "outcome": "failure",
+    "cause": "LogIntegralDiscoveryTest.centralFacadeReturnsAnOriginalGraphCandidateWithIndependentPredictions:37; same error in Gradle, Maven product and Git-free authorities",
+    "new_cava_phase": "not reached",
+    "later_product_fix": "Requires a new product/SDK/CAVA execution at its own source commit; not qualified by this framework-only run"
+  }
+}

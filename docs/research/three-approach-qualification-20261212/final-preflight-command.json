@@ -1,0 +1,9 @@
+[
+  "/workspace/scratch/439a01492006/tooling/run-maven.sh",
+  "-pl",
+  "maven-build-contract,regelsuche-core,regelsuche-discovery-sdk",
+  "-am",
+  "-Dtest=Maven*ContractTest,StrategyCodeReferencesTest,*Darboux*Test,ResearchWorkflowCompositionTest",
+  "-Dsurefire.failIfNoSpecifiedTests=false",
+  "test"
+]

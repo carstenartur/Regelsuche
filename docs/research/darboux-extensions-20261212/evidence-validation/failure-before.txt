@@ -1,0 +1,7 @@
+[ERROR] Tests run: 1, Failures: 1, Errors: 0, Skipped: 0, Time elapsed: 0.633 s <<< FAILURE! -- in de.regelsuche.discovery.darboux.DarbouxAnalysisWorkflowTest
+[ERROR] de.regelsuche.discovery.darboux.DarbouxAnalysisWorkflowTest.nestedWorkCannotOverflowAndTheDeclaredBudgetBoundaryStaysInclusive -- Time elapsed: 0.584 s <<< FAILURE!
+org.opentest4j.AssertionFailedError: Expected java.lang.IllegalArgumentException to be thrown, but nothing was thrown.
+	at de.regelsuche.discovery.darboux.DarbouxAnalysisWorkflowTest.nestedWorkCannotOverflowAndTheDeclaredBudgetBoundaryStaysInclusive(DarbouxAnalysisWorkflowTest.java:127)
+[ERROR]   DarbouxAnalysisWorkflowTest.nestedWorkCannotOverflowAndTheDeclaredBudgetBoundaryStaysInclusive:127 Expected java.lang.IllegalArgumentException to be thrown, but nothing was thrown.
+[ERROR] Tests run: 1, Failures: 1, Errors: 0, Skipped: 0
+[ERROR] BUILD FAILURE

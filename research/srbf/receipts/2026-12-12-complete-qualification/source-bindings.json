@@ -1,0 +1,32 @@
+{
+  "upstream_commit": "aa0d6fa6a499eb890166553ade236c5390d72bd1",
+  "upstream_tree": "72fa0469537f3d4dbe0203a5cc6b59fbdf3db7e2",
+  "unchanged_tracked_source": true,
+  "source_sha256": {
+    "pyproject.toml": "e5c0f6491452b08008830a6443d802fc06c0ac364ad6aa035efa0aa3253254ed",
+    ".pre-commit-config.yaml": "cf197f36e92e28609b713a821c3c41f85442c3a1d1b2e792d54e82703a7362b8",
+    ".github/workflows/pytest.yml": "3395ad74a90011cbcaf0ef6151d93b6a7678666109a835c10153ef9baf04d595",
+    "tests/test_fit_fixtures.py": "dd578d015ad4ae6e8dae3ed61e2e2938bf507211c6c64fc3a33afabe6eed2720",
+    "tests/fixtures/fit/fixtures.json.gz": "bf7ec3322bab732878dec123f9dfeb0b73c087a1ff8aa9dc89cfeb98f79d1fad",
+    "tests/fixtures/fit/arrays.npz": "456e73ffab014587cc886216f048cf5d2d450aec0f42b99c02853b1f1297879d",
+    "src/srbf/worker/runner.py": "958d486e32d296886d247d0e45ca5e3722055384c16c1eb3163d23fc1a2bbf03"
+  },
+  "engine_sha256": {
+    "config.yaml": "7a224eb2223bb74d85f501bde35e9aaf9ec5f2ab08b97b12274b2b875cc09fbe",
+    "llm_and_manual_proposals.json": "f8d19c73fec1310f7f3b861e80d526acf91e0abe28ea51128a534bfa56527be1",
+    "mine.yaml": "72cd35bbd7c9b739e9fc9f6feb301bc75efd8976c8fb04f27088cada82c7e400",
+    "rules.json": "98007af20574a46cd88cec08fb760c7c20faa8713898bde1410bd9f7015cd08e",
+    "rules.json.provenance.json": "282add600ea6f0de1a1fd4cda19e1a54eb3c14e5ac2ce5e9ff555508038ce8a1",
+    "rules_permissive.json": "0a153d0e8130e569b135fb18e5e5e285919c374c5d7d962c68b73215b60b9bdf",
+    "rules_permissive.json.provenance.json": "9e7925a98a07a7da88940a0615871511f4b5885330d820d295c06adfd247d3e7"
+  },
+  "qualification_driver_commit": "d2a8e0b053cf463a04b6dab1f66ce10e90b158df",
+  "adapter_matrix_commit": "d2a8e0b053cf463a04b6dab1f66ce10e90b158df",
+  "matrix_runtime": "adapter-complete-runtime.json",
+  "protocol_base_commit": "5b4f5dc4e9d69b2a1fa6cc2e3f657bbd38e9dbe7",
+  "upstream_git_status": "clean",
+  "adapter_native_peer_runtime": "adapter-final-runtime.json",
+  "source_dirty_at_final_installation": true,
+  "installed_sdk_source_commit": "f4399cc91f49a48840f9b886168e2c6bdd6a7cbd",
+  "source_status_after_all_runs": ""
+}

@@ -1,0 +1,713 @@
+[INFO] Scanning for projects...
+[INFO] ------------------------------------------------------------------------
+[INFO] Reactor Build Order:
+[INFO] 
+[INFO] Regelsuche                                                         [pom]
+[INFO] Regelsuche Core                                                    [jar]
+[INFO] Regelsuche E-Graph                                                 [jar]
+[INFO] Regelsuche Search                                                  [jar]
+[INFO] Regelsuche Validation                                              [jar]
+[INFO] Regelsuche Measurement Core                                        [jar]
+[INFO] Regelsuche Mathematical Algorithms                                 [jar]
+[INFO] Regelsuche Solver IR                                               [jar]
+[INFO] Regelsuche Solver Portfolio                                        [jar]
+[INFO] Regelsuche Discovery                                               [jar]
+[INFO] Regelsuche Extension API                                           [jar]
+[INFO] Regelsuche Discovery SDK                                           [jar]
+[INFO] 
+[INFO] --------------< io.github.carstenartur:regelsuche-parent >--------------
+[INFO] Building Regelsuche 0.5.5-SNAPSHOT                                [1/12]
+[INFO]   from pom.xml
+[INFO] --------------------------------[ pom ]---------------------------------
+[INFO] 
+[INFO] --- enforcer:3.6.3:enforce (enforce-minimal-build-toolchain) @ regelsuche-parent ---
+[INFO] Rule 0: org.apache.maven.enforcer.rules.version.RequireMavenVersion passed
+[INFO] Rule 1: org.apache.maven.enforcer.rules.version.RequireJavaVersion passed
+[INFO] Rule 2: org.apache.maven.enforcer.rules.RequireNoRepositories passed
+[INFO] Rule 3: org.apache.maven.enforcer.rules.RequirePluginVersions passed
+[INFO] Rule 4: org.apache.maven.enforcer.rules.BannedPlugins passed
+[INFO] 
+[INFO] --- clean:3.5.0:clean (delete-stale-coverage-inputs) @ regelsuche-parent ---
+[INFO] 
+[INFO] --- clean:3.5.0:clean (delete-stale-test-reports) @ regelsuche-parent ---
+[INFO] 
+[INFO] --- jacoco:0.8.16:prepare-agent (prepare-agent) @ regelsuche-parent ---
+[INFO] argLine set to -javaagent:/workspace/scratch/acd1e38c6dea/m2/org/jacoco/org.jacoco.agent/0.8.16/org.jacoco.agent-0.8.16-runtime.jar=destfile=/tmp/regelsuche-adapter-qualification-20261212/target/jacoco.exec
+[INFO] 
+[INFO] --- dependency:3.8.1:copy-dependencies (default-cli) @ regelsuche-parent ---
+[INFO] 
+[INFO] ---------------< io.github.carstenartur:regelsuche-core >---------------
+[INFO] Building Regelsuche Core 0.5.5-SNAPSHOT                           [2/12]
+[INFO]   from regelsuche-core/pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- enforcer:3.6.3:enforce (enforce-minimal-build-toolchain) @ regelsuche-core ---
+[INFO] Rule 2: org.apache.maven.enforcer.rules.RequireNoRepositories passed
+[INFO] Rule 3: org.apache.maven.enforcer.rules.RequirePluginVersions passed
+[INFO] Rule 4: org.apache.maven.enforcer.rules.BannedPlugins passed
+[INFO] 
+[INFO] --- clean:3.5.0:clean (delete-stale-coverage-inputs) @ regelsuche-core ---
+[INFO] Deleting /tmp/regelsuche-adapter-qualification-20261212/regelsuche-core/target (includes = [jacoco.exec, site/jacoco/**], excludes = [])
+[INFO] 
+[INFO] --- clean:3.5.0:clean (delete-stale-test-reports) @ regelsuche-core ---
+[INFO] 
+[INFO] --- jacoco:0.8.16:prepare-agent (prepare-agent) @ regelsuche-core ---
+[INFO] argLine set to -javaagent:/workspace/scratch/acd1e38c6dea/m2/org/jacoco/org.jacoco.agent/0.8.16/org.jacoco.agent-0.8.16-runtime.jar=destfile=/tmp/regelsuche-adapter-qualification-20261212/regelsuche-core/target/jacoco.exec
+[INFO] 
+[INFO] --- resources:3.5.0:resources (default-resources) @ regelsuche-core ---
+[INFO] Copying 9 resources from src/main/resources to target/classes
+[INFO] 
+[INFO] --- compiler:3.15.0:compile (default-compile) @ regelsuche-core ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- compiler:3.15.0:testCompile (declared-work-budget-strict-main) @ regelsuche-core ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- resources:3.5.0:testResources (default-testResources) @ regelsuche-core ---
+[INFO] Copying 1 resource from src/test/resources to target/test-classes
+[INFO] 
+[INFO] --- compiler:3.15.0:testCompile (default-testCompile) @ regelsuche-core ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- compiler:3.15.0:testCompile (declared-work-budget-strict-tests) @ regelsuche-core ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- surefire:3.5.4:test (default-test) @ regelsuche-core ---
+[INFO] Tests are skipped.
+[INFO] 
+[INFO] --- jar:3.5.1:jar (default-jar) @ regelsuche-core ---
+[INFO] 
+[INFO] --- dependency:3.8.1:copy-dependencies (default-cli) @ regelsuche-core ---
+[INFO] 
+[INFO] --------------< io.github.carstenartur:regelsuche-egraph >--------------
+[INFO] Building Regelsuche E-Graph 0.5.5-SNAPSHOT                        [3/12]
+[INFO]   from regelsuche-egraph/pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- enforcer:3.6.3:enforce (enforce-minimal-build-toolchain) @ regelsuche-egraph ---
+[INFO] Rule 2: org.apache.maven.enforcer.rules.RequireNoRepositories passed
+[INFO] Rule 3: org.apache.maven.enforcer.rules.RequirePluginVersions passed
+[INFO] Rule 4: org.apache.maven.enforcer.rules.BannedPlugins passed
+[INFO] 
+[INFO] --- clean:3.5.0:clean (delete-stale-coverage-inputs) @ regelsuche-egraph ---
+[INFO] Deleting /tmp/regelsuche-adapter-qualification-20261212/regelsuche-egraph/target (includes = [jacoco.exec, site/jacoco/**], excludes = [])
+[INFO] 
+[INFO] --- clean:3.5.0:clean (delete-stale-test-reports) @ regelsuche-egraph ---
+[INFO] 
+[INFO] --- jacoco:0.8.16:prepare-agent (prepare-agent) @ regelsuche-egraph ---
+[INFO] argLine set to -javaagent:/workspace/scratch/acd1e38c6dea/m2/org/jacoco/org.jacoco.agent/0.8.16/org.jacoco.agent-0.8.16-runtime.jar=destfile=/tmp/regelsuche-adapter-qualification-20261212/regelsuche-egraph/target/jacoco.exec
+[INFO] 
+[INFO] --- resources:3.5.0:resources (default-resources) @ regelsuche-egraph ---
+[INFO] skip non existing resourceDirectory /tmp/regelsuche-adapter-qualification-20261212/regelsuche-egraph/src/main/resources
+[INFO] 
+[INFO] --- compiler:3.15.0:compile (default-compile) @ regelsuche-egraph ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- compiler:3.15.0:testCompile (native-total-work-strict-main) @ regelsuche-egraph ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- resources:3.5.0:testResources (default-testResources) @ regelsuche-egraph ---
+[INFO] Copying 2 resources from src/test/resources to target/test-classes
+[INFO] 
+[INFO] --- compiler:3.15.0:testCompile (default-testCompile) @ regelsuche-egraph ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- compiler:3.15.0:testCompile (native-total-work-strict-tests) @ regelsuche-egraph ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- surefire:3.5.4:test (default-test) @ regelsuche-egraph ---
+[INFO] Tests are skipped.
+[INFO] 
+[INFO] --- jar:3.5.1:jar (default-jar) @ regelsuche-egraph ---
+[INFO] 
+[INFO] --- dependency:3.8.1:copy-dependencies (default-cli) @ regelsuche-egraph ---
+[INFO] com.fasterxml.jackson.core:jackson-annotations:jar:2.23 already exists in destination.
+[INFO] com.fasterxml.jackson.core:jackson-databind:jar:2.23.0 already exists in destination.
+[INFO] com.fasterxml.jackson.core:jackson-core:jar:2.23.0 already exists in destination.
+[INFO] com.fasterxml.jackson.dataformat:jackson-dataformat-yaml:jar:2.23.0 already exists in destination.
+[INFO] org.yaml:snakeyaml:jar:2.5 already exists in destination.
+[INFO] 
+[INFO] --------------< io.github.carstenartur:regelsuche-search >--------------
+[INFO] Building Regelsuche Search 0.5.5-SNAPSHOT                         [4/12]
+[INFO]   from regelsuche-search/pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- enforcer:3.6.3:enforce (enforce-minimal-build-toolchain) @ regelsuche-search ---
+[INFO] Rule 2: org.apache.maven.enforcer.rules.RequireNoRepositories passed
+[INFO] Rule 3: org.apache.maven.enforcer.rules.RequirePluginVersions passed
+[INFO] Rule 4: org.apache.maven.enforcer.rules.BannedPlugins passed
+[INFO] 
+[INFO] --- clean:3.5.0:clean (delete-stale-coverage-inputs) @ regelsuche-search ---
+[INFO] Deleting /tmp/regelsuche-adapter-qualification-20261212/regelsuche-search/target (includes = [jacoco.exec, site/jacoco/**], excludes = [])
+[INFO] 
+[INFO] --- clean:3.5.0:clean (delete-stale-test-reports) @ regelsuche-search ---
+[INFO] 
+[INFO] --- jacoco:0.8.16:prepare-agent (prepare-agent) @ regelsuche-search ---
+[INFO] argLine set to -javaagent:/workspace/scratch/acd1e38c6dea/m2/org/jacoco/org.jacoco.agent/0.8.16/org.jacoco.agent-0.8.16-runtime.jar=destfile=/tmp/regelsuche-adapter-qualification-20261212/regelsuche-search/target/jacoco.exec
+[INFO] 
+[INFO] --- resources:3.5.0:resources (default-resources) @ regelsuche-search ---
+[INFO] Copying 1 resource from src/main/resources to target/classes
+[INFO] 
+[INFO] --- compiler:3.15.0:compile (default-compile) @ regelsuche-search ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- compiler:3.15.0:testCompile (beam-pending-strict-main) @ regelsuche-search ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- compiler:3.15.0:testCompile (best-first-identity-strict-main) @ regelsuche-search ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- compiler:3.15.0:testCompile (computation-transport-strict-main) @ regelsuche-search ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- resources:3.5.0:testResources (default-testResources) @ regelsuche-search ---
+[INFO] Copying 1 resource from src/test/resources to target/test-classes
+[INFO] 
+[INFO] --- compiler:3.15.0:testCompile (default-testCompile) @ regelsuche-search ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- compiler:3.15.0:testCompile (beam-pending-strict-tests) @ regelsuche-search ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- compiler:3.15.0:testCompile (best-first-identity-strict-tests) @ regelsuche-search ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- compiler:3.15.0:testCompile (computation-transport-strict-tests) @ regelsuche-search ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- surefire:3.5.4:test (default-test) @ regelsuche-search ---
+[INFO] Tests are skipped.
+[INFO] 
+[INFO] --- jar:3.5.1:jar (default-jar) @ regelsuche-search ---
+[INFO] 
+[INFO] --- dependency:3.8.1:copy-dependencies (default-cli) @ regelsuche-search ---
+[INFO] io.github.carstenartur:regelsuche-core:jar:0.5.5-SNAPSHOT already exists in destination.
+[INFO] com.fasterxml.jackson.core:jackson-annotations:jar:2.23 already exists in destination.
+[INFO] com.fasterxml.jackson.dataformat:jackson-dataformat-yaml:jar:2.23.0 already exists in destination.
+[INFO] org.yaml:snakeyaml:jar:2.5 already exists in destination.
+[INFO] com.fasterxml.jackson.core:jackson-databind:jar:2.23.0 already exists in destination.
+[INFO] com.fasterxml.jackson.core:jackson-core:jar:2.23.0 already exists in destination.
+[INFO] 
+[INFO] ------------< io.github.carstenartur:regelsuche-validation >------------
+[INFO] Building Regelsuche Validation 0.5.5-SNAPSHOT                     [5/12]
+[INFO]   from regelsuche-validation/pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- enforcer:3.6.3:enforce (enforce-minimal-build-toolchain) @ regelsuche-validation ---
+[INFO] Rule 2: org.apache.maven.enforcer.rules.RequireNoRepositories passed
+[INFO] Rule 3: org.apache.maven.enforcer.rules.RequirePluginVersions passed
+[INFO] Rule 4: org.apache.maven.enforcer.rules.BannedPlugins passed
+[INFO] 
+[INFO] --- clean:3.5.0:clean (delete-stale-coverage-inputs) @ regelsuche-validation ---
+[INFO] Deleting /tmp/regelsuche-adapter-qualification-20261212/regelsuche-validation/target (includes = [jacoco.exec, site/jacoco/**], excludes = [])
+[INFO] 
+[INFO] --- clean:3.5.0:clean (delete-stale-test-reports) @ regelsuche-validation ---
+[INFO] 
+[INFO] --- jacoco:0.8.16:prepare-agent (prepare-agent) @ regelsuche-validation ---
+[INFO] argLine set to -javaagent:/workspace/scratch/acd1e38c6dea/m2/org/jacoco/org.jacoco.agent/0.8.16/org.jacoco.agent-0.8.16-runtime.jar=destfile=/tmp/regelsuche-adapter-qualification-20261212/regelsuche-validation/target/jacoco.exec
+[INFO] 
+[INFO] --- resources:3.5.0:resources (default-resources) @ regelsuche-validation ---
+[INFO] skip non existing resourceDirectory /tmp/regelsuche-adapter-qualification-20261212/regelsuche-validation/src/main/resources
+[INFO] 
+[INFO] --- compiler:3.15.0:compile (default-compile) @ regelsuche-validation ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- resources:3.5.0:testResources (default-testResources) @ regelsuche-validation ---
+[INFO] skip non existing resourceDirectory /tmp/regelsuche-adapter-qualification-20261212/regelsuche-validation/src/test/resources
+[INFO] 
+[INFO] --- compiler:3.15.0:testCompile (default-testCompile) @ regelsuche-validation ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- surefire:3.5.4:test (default-test) @ regelsuche-validation ---
+[INFO] Tests are skipped.
+[INFO] 
+[INFO] --- jar:3.5.1:jar (default-jar) @ regelsuche-validation ---
+[INFO] 
+[INFO] --- dependency:3.8.1:copy-dependencies (default-cli) @ regelsuche-validation ---
+[INFO] io.github.carstenartur:regelsuche-core:jar:0.5.5-SNAPSHOT already exists in destination.
+[INFO] com.fasterxml.jackson.core:jackson-annotations:jar:2.23 already exists in destination.
+[INFO] com.fasterxml.jackson.core:jackson-databind:jar:2.23.0 already exists in destination.
+[INFO] com.fasterxml.jackson.core:jackson-core:jar:2.23.0 already exists in destination.
+[INFO] com.fasterxml.jackson.dataformat:jackson-dataformat-yaml:jar:2.23.0 already exists in destination.
+[INFO] org.yaml:snakeyaml:jar:2.5 already exists in destination.
+[INFO] 
+[INFO] ---------< io.github.carstenartur:regelsuche-measurement-core >---------
+[INFO] Building Regelsuche Measurement Core 0.5.5-SNAPSHOT               [6/12]
+[INFO]   from regelsuche-measurement-core/pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- enforcer:3.6.3:enforce (enforce-minimal-build-toolchain) @ regelsuche-measurement-core ---
+[INFO] Rule 2: org.apache.maven.enforcer.rules.RequireNoRepositories passed
+[INFO] Rule 3: org.apache.maven.enforcer.rules.RequirePluginVersions passed
+[INFO] Rule 4: org.apache.maven.enforcer.rules.BannedPlugins passed
+[INFO] 
+[INFO] --- clean:3.5.0:clean (delete-stale-coverage-inputs) @ regelsuche-measurement-core ---
+[INFO] Deleting /tmp/regelsuche-adapter-qualification-20261212/regelsuche-measurement-core/target (includes = [jacoco.exec, site/jacoco/**], excludes = [])
+[INFO] 
+[INFO] --- clean:3.5.0:clean (delete-stale-test-reports) @ regelsuche-measurement-core ---
+[INFO] 
+[INFO] --- jacoco:0.8.16:prepare-agent (prepare-agent) @ regelsuche-measurement-core ---
+[INFO] argLine set to -javaagent:/workspace/scratch/acd1e38c6dea/m2/org/jacoco/org.jacoco.agent/0.8.16/org.jacoco.agent-0.8.16-runtime.jar=destfile=/tmp/regelsuche-adapter-qualification-20261212/regelsuche-measurement-core/target/jacoco.exec
+[INFO] 
+[INFO] --- resources:3.5.0:resources (default-resources) @ regelsuche-measurement-core ---
+[INFO] skip non existing resourceDirectory /tmp/regelsuche-adapter-qualification-20261212/regelsuche-measurement-core/src/main/resources
+[INFO] 
+[INFO] --- compiler:3.15.0:compile (default-compile) @ regelsuche-measurement-core ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- resources:3.5.0:testResources (default-testResources) @ regelsuche-measurement-core ---
+[INFO] skip non existing resourceDirectory /tmp/regelsuche-adapter-qualification-20261212/regelsuche-measurement-core/src/test/resources
+[INFO] 
+[INFO] --- compiler:3.15.0:testCompile (default-testCompile) @ regelsuche-measurement-core ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- surefire:3.5.4:test (default-test) @ regelsuche-measurement-core ---
+[INFO] Tests are skipped.
+[INFO] 
+[INFO] --- jar:3.5.1:jar (default-jar) @ regelsuche-measurement-core ---
+[INFO] 
+[INFO] --- dependency:3.8.1:copy-dependencies (default-cli) @ regelsuche-measurement-core ---
+[INFO] 
+[INFO] ---------< io.github.carstenartur:regelsuche-math-algorithms >----------
+[INFO] Building Regelsuche Mathematical Algorithms 0.5.5-SNAPSHOT        [7/12]
+[INFO]   from regelsuche-math-algorithms/pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- enforcer:3.6.3:enforce (enforce-minimal-build-toolchain) @ regelsuche-math-algorithms ---
+[INFO] Rule 2: org.apache.maven.enforcer.rules.RequireNoRepositories passed
+[INFO] Rule 3: org.apache.maven.enforcer.rules.RequirePluginVersions passed
+[INFO] Rule 4: org.apache.maven.enforcer.rules.BannedPlugins passed
+[INFO] 
+[INFO] --- clean:3.5.0:clean (delete-stale-coverage-inputs) @ regelsuche-math-algorithms ---
+[INFO] Deleting /tmp/regelsuche-adapter-qualification-20261212/regelsuche-math-algorithms/target (includes = [jacoco.exec, site/jacoco/**], excludes = [])
+[INFO] 
+[INFO] --- clean:3.5.0:clean (delete-stale-test-reports) @ regelsuche-math-algorithms ---
+[INFO] 
+[INFO] --- jacoco:0.8.16:prepare-agent (prepare-agent) @ regelsuche-math-algorithms ---
+[INFO] argLine set to -javaagent:/workspace/scratch/acd1e38c6dea/m2/org/jacoco/org.jacoco.agent/0.8.16/org.jacoco.agent-0.8.16-runtime.jar=destfile=/tmp/regelsuche-adapter-qualification-20261212/regelsuche-math-algorithms/target/jacoco.exec
+[INFO] 
+[INFO] --- resources:3.5.0:resources (default-resources) @ regelsuche-math-algorithms ---
+[INFO] skip non existing resourceDirectory /tmp/regelsuche-adapter-qualification-20261212/regelsuche-math-algorithms/src/main/resources
+[INFO] 
+[INFO] --- compiler:3.15.0:compile (default-compile) @ regelsuche-math-algorithms ---
+[INFO] Recompiling the module because of changed source code.
+[INFO] Compiling 582 source files with javac [debug parameters release 25] to target/classes
+[INFO] /tmp/regelsuche-adapter-qualification-20261212/regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/completion/KnuthBendixCompletionService.java: /tmp/regelsuche-adapter-qualification-20261212/regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/completion/KnuthBendixCompletionService.java uses or overrides a deprecated API.
+[INFO] /tmp/regelsuche-adapter-qualification-20261212/regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/completion/KnuthBendixCompletionService.java: Recompile with -Xlint:deprecation for details.
+[INFO] 
+[INFO] --- compiler:3.15.0:testCompile (shared-power-strict-main) @ regelsuche-math-algorithms ---
+[INFO] Recompiling the module because of changed dependency.
+[INFO] Compiling 303 source files with javac [debug parameters release 25] to target/strict-classes
+[INFO] 
+[INFO] --- resources:3.5.0:testResources (default-testResources) @ regelsuche-math-algorithms ---
+[INFO] skip non existing resourceDirectory /tmp/regelsuche-adapter-qualification-20261212/regelsuche-math-algorithms/src/test/resources
+[INFO] 
+[INFO] --- compiler:3.15.0:testCompile (default-testCompile) @ regelsuche-math-algorithms ---
+[INFO] Recompiling the module because of changed dependency.
+[INFO] Compiling 358 source files with javac [debug parameters release 25] to target/test-classes
+[INFO] 
+[INFO] --- compiler:3.15.0:testCompile (shared-power-strict-tests) @ regelsuche-math-algorithms ---
+[INFO] Recompiling the module because of changed dependency.
+[INFO] Compiling 201 source files with javac [debug parameters release 25] to target/strict-test-classes
+[INFO] 
+[INFO] --- surefire:3.5.4:test (default-test) @ regelsuche-math-algorithms ---
+[INFO] Tests are skipped.
+[INFO] 
+[INFO] --- jar:3.5.1:jar (default-jar) @ regelsuche-math-algorithms ---
+[INFO] Building jar: /tmp/regelsuche-adapter-qualification-20261212/regelsuche-math-algorithms/target/regelsuche-math-algorithms-0.5.5-SNAPSHOT.jar
+[INFO] 
+[INFO] --- dependency:3.8.1:copy-dependencies (default-cli) @ regelsuche-math-algorithms ---
+[INFO] io.github.carstenartur:regelsuche-core:jar:0.5.5-SNAPSHOT already exists in destination.
+[INFO] com.fasterxml.jackson.core:jackson-annotations:jar:2.23 already exists in destination.
+[INFO] com.fasterxml.jackson.core:jackson-databind:jar:2.23.0 already exists in destination.
+[INFO] com.fasterxml.jackson.core:jackson-core:jar:2.23.0 already exists in destination.
+[INFO] com.fasterxml.jackson.dataformat:jackson-dataformat-yaml:jar:2.23.0 already exists in destination.
+[INFO] org.yaml:snakeyaml:jar:2.5 already exists in destination.
+[INFO] io.github.carstenartur:regelsuche-egraph:jar:0.5.5-SNAPSHOT already exists in destination.
+[INFO] 
+[INFO] ------------< io.github.carstenartur:regelsuche-solver-ir >-------------
+[INFO] Building Regelsuche Solver IR 0.5.5-SNAPSHOT                      [8/12]
+[INFO]   from regelsuche-solver-ir/pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- enforcer:3.6.3:enforce (enforce-minimal-build-toolchain) @ regelsuche-solver-ir ---
+[INFO] Rule 2: org.apache.maven.enforcer.rules.RequireNoRepositories passed
+[INFO] Rule 3: org.apache.maven.enforcer.rules.RequirePluginVersions passed
+[INFO] Rule 4: org.apache.maven.enforcer.rules.BannedPlugins passed
+[INFO] 
+[INFO] --- clean:3.5.0:clean (delete-stale-coverage-inputs) @ regelsuche-solver-ir ---
+[INFO] Deleting /tmp/regelsuche-adapter-qualification-20261212/regelsuche-solver-ir/target (includes = [jacoco.exec, site/jacoco/**], excludes = [])
+[INFO] 
+[INFO] --- clean:3.5.0:clean (delete-stale-test-reports) @ regelsuche-solver-ir ---
+[INFO] 
+[INFO] --- jacoco:0.8.16:prepare-agent (prepare-agent) @ regelsuche-solver-ir ---
+[INFO] argLine set to -javaagent:/workspace/scratch/acd1e38c6dea/m2/org/jacoco/org.jacoco.agent/0.8.16/org.jacoco.agent-0.8.16-runtime.jar=destfile=/tmp/regelsuche-adapter-qualification-20261212/regelsuche-solver-ir/target/jacoco.exec
+[INFO] 
+[INFO] --- resources:3.5.0:resources (default-resources) @ regelsuche-solver-ir ---
+[INFO] skip non existing resourceDirectory /tmp/regelsuche-adapter-qualification-20261212/regelsuche-solver-ir/src/main/resources
+[INFO] 
+[INFO] --- compiler:3.15.0:compile (default-compile) @ regelsuche-solver-ir ---
+[INFO] Recompiling the module because of changed dependency.
+[INFO] Compiling 24 source files with javac [debug parameters release 25] to target/classes
+[INFO] /tmp/regelsuche-adapter-qualification-20261212/regelsuche-solver-ir/src/main/java/de/regelsuche/solver/ir/SolverIrJsonCodec.java: /tmp/regelsuche-adapter-qualification-20261212/regelsuche-solver-ir/src/main/java/de/regelsuche/solver/ir/SolverIrJsonCodec.java uses or overrides a deprecated API.
+[INFO] /tmp/regelsuche-adapter-qualification-20261212/regelsuche-solver-ir/src/main/java/de/regelsuche/solver/ir/SolverIrJsonCodec.java: Recompile with -Xlint:deprecation for details.
+[INFO] 
+[INFO] --- resources:3.5.0:testResources (default-testResources) @ regelsuche-solver-ir ---
+[INFO] skip non existing resourceDirectory /tmp/regelsuche-adapter-qualification-20261212/regelsuche-solver-ir/src/test/resources
+[INFO] 
+[INFO] --- compiler:3.15.0:testCompile (default-testCompile) @ regelsuche-solver-ir ---
+[INFO] Recompiling the module because of changed dependency.
+[INFO] Compiling 12 source files with javac [debug parameters release 25] to target/test-classes
+[INFO] /tmp/regelsuche-adapter-qualification-20261212/regelsuche-solver-ir/src/test/java/de/regelsuche/solver/ir/SolverIrMavenEvidenceTest.java: /tmp/regelsuche-adapter-qualification-20261212/regelsuche-solver-ir/src/test/java/de/regelsuche/solver/ir/SolverIrMavenEvidenceTest.java uses or overrides a deprecated API.
+[INFO] /tmp/regelsuche-adapter-qualification-20261212/regelsuche-solver-ir/src/test/java/de/regelsuche/solver/ir/SolverIrMavenEvidenceTest.java: Recompile with -Xlint:deprecation for details.
+[INFO] 
+[INFO] --- surefire:3.5.4:test (default-test) @ regelsuche-solver-ir ---
+[INFO] Tests are skipped.
+[INFO] 
+[INFO] --- jar:3.5.1:jar (default-jar) @ regelsuche-solver-ir ---
+[INFO] Building jar: /tmp/regelsuche-adapter-qualification-20261212/regelsuche-solver-ir/target/regelsuche-solver-ir-0.5.5-SNAPSHOT.jar
+[INFO] 
+[INFO] --- dependency:3.8.1:copy-dependencies (default-cli) @ regelsuche-solver-ir ---
+[INFO] io.github.carstenartur:regelsuche-core:jar:0.5.5-SNAPSHOT already exists in destination.
+[INFO] com.fasterxml.jackson.core:jackson-annotations:jar:2.23 already exists in destination.
+[INFO] com.fasterxml.jackson.dataformat:jackson-dataformat-yaml:jar:2.23.0 already exists in destination.
+[INFO] org.yaml:snakeyaml:jar:2.5 already exists in destination.
+[INFO] io.github.carstenartur:regelsuche-search:jar:0.5.5-SNAPSHOT already exists in destination.
+[INFO] io.github.carstenartur:regelsuche-egraph:jar:0.5.5-SNAPSHOT already exists in destination.
+[INFO] io.github.carstenartur:regelsuche-validation:jar:0.5.5-SNAPSHOT already exists in destination.
+[INFO] io.github.carstenartur:regelsuche-measurement-core:jar:0.5.5-SNAPSHOT already exists in destination.
+[INFO] com.fasterxml.jackson.core:jackson-databind:jar:2.23.0 already exists in destination.
+[INFO] com.fasterxml.jackson.core:jackson-core:jar:2.23.0 already exists in destination.
+[INFO] 
+[INFO] ---------< io.github.carstenartur:regelsuche-solver-portfolio >---------
+[INFO] Building Regelsuche Solver Portfolio 0.5.5-SNAPSHOT               [9/12]
+[INFO]   from regelsuche-solver-portfolio/pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- enforcer:3.6.3:enforce (enforce-minimal-build-toolchain) @ regelsuche-solver-portfolio ---
+[INFO] Rule 2: org.apache.maven.enforcer.rules.RequireNoRepositories passed
+[INFO] Rule 3: org.apache.maven.enforcer.rules.RequirePluginVersions passed
+[INFO] Rule 4: org.apache.maven.enforcer.rules.BannedPlugins passed
+[INFO] 
+[INFO] --- clean:3.5.0:clean (delete-stale-coverage-inputs) @ regelsuche-solver-portfolio ---
+[INFO] Deleting /tmp/regelsuche-adapter-qualification-20261212/regelsuche-solver-portfolio/target (includes = [jacoco.exec, site/jacoco/**], excludes = [])
+[INFO] 
+[INFO] --- clean:3.5.0:clean (delete-stale-test-reports) @ regelsuche-solver-portfolio ---
+[INFO] 
+[INFO] --- jacoco:0.8.16:prepare-agent (prepare-agent) @ regelsuche-solver-portfolio ---
+[INFO] argLine set to -javaagent:/workspace/scratch/acd1e38c6dea/m2/org/jacoco/org.jacoco.agent/0.8.16/org.jacoco.agent-0.8.16-runtime.jar=destfile=/tmp/regelsuche-adapter-qualification-20261212/regelsuche-solver-portfolio/target/jacoco.exec
+[INFO] 
+[INFO] --- resources:3.5.0:resources (default-resources) @ regelsuche-solver-portfolio ---
+[INFO] skip non existing resourceDirectory /tmp/regelsuche-adapter-qualification-20261212/regelsuche-solver-portfolio/src/main/resources
+[INFO] 
+[INFO] --- compiler:3.15.0:compile (default-compile) @ regelsuche-solver-portfolio ---
+[INFO] Recompiling the module because of changed dependency.
+[INFO] Compiling 41 source files with javac [debug parameters release 25] to target/classes
+[INFO] 
+[INFO] --- resources:3.5.0:testResources (default-testResources) @ regelsuche-solver-portfolio ---
+[INFO] Copying 6 resources from src/test/resources to target/test-classes
+[INFO] 
+[INFO] --- compiler:3.15.0:testCompile (default-testCompile) @ regelsuche-solver-portfolio ---
+[INFO] Recompiling the module because of changed dependency.
+[INFO] Compiling 15 source files with javac [debug parameters release 25] to target/test-classes
+[INFO] 
+[INFO] --- surefire:3.5.4:test (default-test) @ regelsuche-solver-portfolio ---
+[INFO] Tests are skipped.
+[INFO] 
+[INFO] --- jar:3.5.1:jar (default-jar) @ regelsuche-solver-portfolio ---
+[INFO] Building jar: /tmp/regelsuche-adapter-qualification-20261212/regelsuche-solver-portfolio/target/regelsuche-solver-portfolio-0.5.5-SNAPSHOT.jar
+[INFO] 
+[INFO] --- dependency:3.8.1:copy-dependencies (default-cli) @ regelsuche-solver-portfolio ---
+[INFO] io.github.carstenartur:regelsuche-core:jar:0.5.5-SNAPSHOT already exists in destination.
+[INFO] com.fasterxml.jackson.dataformat:jackson-dataformat-yaml:jar:2.23.0 already exists in destination.
+[INFO] org.yaml:snakeyaml:jar:2.5 already exists in destination.
+[INFO] io.github.carstenartur:regelsuche-search:jar:0.5.5-SNAPSHOT already exists in destination.
+[INFO] io.github.carstenartur:regelsuche-egraph:jar:0.5.5-SNAPSHOT already exists in destination.
+[INFO] io.github.carstenartur:regelsuche-validation:jar:0.5.5-SNAPSHOT already exists in destination.
+[INFO] io.github.carstenartur:regelsuche-math-algorithms:jar:0.5.5-SNAPSHOT already exists in destination.
+[INFO] io.github.carstenartur:regelsuche-measurement-core:jar:0.5.5-SNAPSHOT already exists in destination.
+[INFO] com.fasterxml.jackson.core:jackson-databind:jar:2.23.0 already exists in destination.
+[INFO] com.fasterxml.jackson.core:jackson-annotations:jar:2.23 already exists in destination.
+[INFO] com.fasterxml.jackson.core:jackson-core:jar:2.23.0 already exists in destination.
+[INFO] 
+[INFO] ------------< io.github.carstenartur:regelsuche-discovery >-------------
+[INFO] Building Regelsuche Discovery 0.5.5-SNAPSHOT                     [10/12]
+[INFO]   from regelsuche-discovery/pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- enforcer:3.6.3:enforce (enforce-minimal-build-toolchain) @ regelsuche-discovery ---
+[INFO] Rule 2: org.apache.maven.enforcer.rules.RequireNoRepositories passed
+[INFO] Rule 3: org.apache.maven.enforcer.rules.RequirePluginVersions passed
+[INFO] Rule 4: org.apache.maven.enforcer.rules.BannedPlugins passed
+[INFO] 
+[INFO] --- clean:3.5.0:clean (delete-stale-coverage-inputs) @ regelsuche-discovery ---
+[INFO] Deleting /tmp/regelsuche-adapter-qualification-20261212/regelsuche-discovery/target (includes = [jacoco.exec, site/jacoco/**], excludes = [])
+[INFO] 
+[INFO] --- clean:3.5.0:clean (delete-stale-test-reports) @ regelsuche-discovery ---
+[INFO] 
+[INFO] --- jacoco:0.8.16:prepare-agent (prepare-agent) @ regelsuche-discovery ---
+[INFO] argLine set to -javaagent:/workspace/scratch/acd1e38c6dea/m2/org/jacoco/org.jacoco.agent/0.8.16/org.jacoco.agent-0.8.16-runtime.jar=destfile=/tmp/regelsuche-adapter-qualification-20261212/regelsuche-discovery/target/jacoco.exec
+[INFO] 
+[INFO] --- resources:3.5.0:resources (default-resources) @ regelsuche-discovery ---
+[INFO] Copying 7 resources from src/main/resources to target/classes
+[INFO] 
+[INFO] --- compiler:3.15.0:compile (default-compile) @ regelsuche-discovery ---
+[INFO] Recompiling the module because of changed dependency.
+[INFO] Compiling 134 source files with javac [debug parameters release 25] to target/classes
+[INFO] 
+[INFO] --- compiler:3.15.0:testCompile (program-discovery-strict-main) @ regelsuche-discovery ---
+[INFO] Recompiling the module because of changed dependency.
+[INFO] Compiling 6 source files with javac [debug parameters release 25] to target/strict-classes
+[INFO] 
+[INFO] --- compiler:3.15.0:testCompile (exact-sequence-strict-main) @ regelsuche-discovery ---
+[INFO] Recompiling the module because of changed dependency.
+[INFO] Compiling 1 source file with javac [debug parameters release 25] to target/exact-sequence-strict-classes
+[INFO] 
+[INFO] --- compiler:3.15.0:testCompile (scientific-equation-strict-main) @ regelsuche-discovery ---
+[INFO] Recompiling the module because of changed dependency.
+[INFO] Compiling 14 source files with javac [debug parameters release 25] to target/strict-classes
+[INFO] 
+[INFO] --- compiler:3.15.0:testCompile (configured-formula-strict-main) @ regelsuche-discovery ---
+[INFO] Recompiling the module because of changed dependency.
+[INFO] Compiling 2 source files with javac [debug parameters release 25] to target/configured-formula-strict-classes
+[INFO] 
+[INFO] --- compiler:3.15.0:testCompile (target-free-work-projection-strict-main) @ regelsuche-discovery ---
+[INFO] Recompiling the module because of changed dependency.
+[INFO] Compiling 1 source file with javac [debug parameters release 25] to target/target-free-work-projection-strict-classes
+[INFO] 
+[INFO] --- compiler:3.15.0:testCompile (inverse-control-strict-main) @ regelsuche-discovery ---
+[INFO] Recompiling the module because of changed dependency.
+[INFO] Compiling 3 source files with javac [debug parameters release 25] to target/inverse-control-strict-classes
+[INFO] 
+[INFO] --- compiler:3.15.0:testCompile (darboux-domain-strict-main) @ regelsuche-discovery ---
+[INFO] Recompiling the module because of changed dependency.
+[INFO] Compiling 10 source files with javac [debug parameters release 25] to target/darboux-domain-strict-classes
+[INFO] 
+[INFO] --- resources:3.5.0:testResources (default-testResources) @ regelsuche-discovery ---
+[INFO] Copying 8 resources from src/test/resources to target/test-classes
+[INFO] 
+[INFO] --- compiler:3.15.0:testCompile (default-testCompile) @ regelsuche-discovery ---
+[INFO] Recompiling the module because of changed dependency.
+[INFO] Compiling 81 source files with javac [debug parameters release 25] to target/test-classes
+[INFO] /tmp/regelsuche-adapter-qualification-20261212/regelsuche-discovery/src/test/java/de/regelsuche/discovery/domain/DomainDiscoveryEvidenceTest.java: Some input files use or override a deprecated API.
+[INFO] /tmp/regelsuche-adapter-qualification-20261212/regelsuche-discovery/src/test/java/de/regelsuche/discovery/domain/DomainDiscoveryEvidenceTest.java: Recompile with -Xlint:deprecation for details.
+[INFO] 
+[INFO] --- compiler:3.15.0:testCompile (program-discovery-strict-tests) @ regelsuche-discovery ---
+[INFO] Recompiling the module because of changed dependency.
+[INFO] Compiling 3 source files with javac [debug parameters release 25] to target/strict-test-classes
+[INFO] 
+[INFO] --- compiler:3.15.0:testCompile (scientific-learning-strict-tests) @ regelsuche-discovery ---
+[INFO] Recompiling the module because of changed dependency.
+[INFO] Compiling 10 source files with javac [debug parameters release 25] to target/strict-test-classes
+[INFO] 
+[INFO] --- compiler:3.15.0:testCompile (configured-formula-strict-tests) @ regelsuche-discovery ---
+[INFO] Recompiling the module because of changed dependency.
+[INFO] Compiling 1 source file with javac [debug parameters release 25] to target/configured-formula-strict-test-classes
+[INFO] 
+[INFO] --- compiler:3.15.0:testCompile (target-free-work-projection-strict-tests) @ regelsuche-discovery ---
+[INFO] Recompiling the module because of changed dependency.
+[INFO] Compiling 1 source file with javac [debug parameters release 25] to target/target-free-work-projection-strict-test-classes
+[INFO] 
+[INFO] --- compiler:3.15.0:testCompile (inverse-control-strict-tests) @ regelsuche-discovery ---
+[INFO] Recompiling the module because of changed dependency.
+[INFO] Compiling 1 source file with javac [debug parameters release 25] to target/inverse-control-strict-test-classes
+[INFO] 
+[INFO] --- compiler:3.15.0:testCompile (darboux-domain-strict-tests) @ regelsuche-discovery ---
+[INFO] Recompiling the module because of changed dependency.
+[INFO] Compiling 2 source files with javac [debug parameters release 25] to target/darboux-domain-strict-test-classes
+[INFO] 
+[INFO] --- surefire:3.5.4:test (default-test) @ regelsuche-discovery ---
+[INFO] Tests are skipped.
+[INFO] 
+[INFO] --- jar:3.5.1:jar (default-jar) @ regelsuche-discovery ---
+[INFO] Building jar: /tmp/regelsuche-adapter-qualification-20261212/regelsuche-discovery/target/regelsuche-discovery-0.5.5-SNAPSHOT.jar
+[INFO] 
+[INFO] --- dependency:3.8.1:copy-dependencies (default-cli) @ regelsuche-discovery ---
+[INFO] io.github.carstenartur:regelsuche-solver-ir:jar:0.5.5-SNAPSHOT already exists in destination.
+[INFO] io.github.carstenartur:regelsuche-core:jar:0.5.5-SNAPSHOT already exists in destination.
+[INFO] com.fasterxml.jackson.core:jackson-annotations:jar:2.23 already exists in destination.
+[INFO] com.fasterxml.jackson.dataformat:jackson-dataformat-yaml:jar:2.23.0 already exists in destination.
+[INFO] org.yaml:snakeyaml:jar:2.5 already exists in destination.
+[INFO] io.github.carstenartur:regelsuche-search:jar:0.5.5-SNAPSHOT already exists in destination.
+[INFO] io.github.carstenartur:regelsuche-egraph:jar:0.5.5-SNAPSHOT already exists in destination.
+[INFO] io.github.carstenartur:regelsuche-validation:jar:0.5.5-SNAPSHOT already exists in destination.
+[INFO] io.github.carstenartur:regelsuche-math-algorithms:jar:0.5.5-SNAPSHOT already exists in destination.
+[INFO] io.github.carstenartur:regelsuche-measurement-core:jar:0.5.5-SNAPSHOT already exists in destination.
+[INFO] com.fasterxml.jackson.core:jackson-databind:jar:2.23.0 already exists in destination.
+[INFO] com.fasterxml.jackson.core:jackson-core:jar:2.23.0 already exists in destination.
+[INFO] 
+[INFO] ----------< io.github.carstenartur:regelsuche-extension-api >-----------
+[INFO] Building Regelsuche Extension API 0.5.5-SNAPSHOT                 [11/12]
+[INFO]   from regelsuche-extension-api/pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- enforcer:3.6.3:enforce (enforce-minimal-build-toolchain) @ regelsuche-extension-api ---
+[INFO] Rule 2: org.apache.maven.enforcer.rules.RequireNoRepositories passed
+[INFO] Rule 3: org.apache.maven.enforcer.rules.RequirePluginVersions passed
+[INFO] Rule 4: org.apache.maven.enforcer.rules.BannedPlugins passed
+[INFO] 
+[INFO] --- clean:3.5.0:clean (delete-stale-coverage-inputs) @ regelsuche-extension-api ---
+[INFO] Deleting /tmp/regelsuche-adapter-qualification-20261212/regelsuche-extension-api/target (includes = [jacoco.exec, site/jacoco/**], excludes = [])
+[INFO] 
+[INFO] --- clean:3.5.0:clean (delete-stale-test-reports) @ regelsuche-extension-api ---
+[INFO] 
+[INFO] --- jacoco:0.8.16:prepare-agent (prepare-agent) @ regelsuche-extension-api ---
+[INFO] argLine set to -javaagent:/workspace/scratch/acd1e38c6dea/m2/org/jacoco/org.jacoco.agent/0.8.16/org.jacoco.agent-0.8.16-runtime.jar=destfile=/tmp/regelsuche-adapter-qualification-20261212/regelsuche-extension-api/target/jacoco.exec
+[INFO] 
+[INFO] --- resources:3.5.0:resources (default-resources) @ regelsuche-extension-api ---
+[INFO] skip non existing resourceDirectory /tmp/regelsuche-adapter-qualification-20261212/regelsuche-extension-api/src/main/resources
+[INFO] 
+[INFO] --- compiler:3.15.0:compile (default-compile) @ regelsuche-extension-api ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- resources:3.5.0:testResources (default-testResources) @ regelsuche-extension-api ---
+[INFO] skip non existing resourceDirectory /tmp/regelsuche-adapter-qualification-20261212/regelsuche-extension-api/src/test/resources
+[INFO] 
+[INFO] --- compiler:3.15.0:testCompile (default-testCompile) @ regelsuche-extension-api ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- surefire:3.5.4:test (default-test) @ regelsuche-extension-api ---
+[INFO] Tests are skipped.
+[INFO] 
+[INFO] --- jar:3.5.1:jar (default-jar) @ regelsuche-extension-api ---
+[INFO] 
+[INFO] --- dependency:3.8.1:copy-dependencies (default-cli) @ regelsuche-extension-api ---
+[INFO] io.github.carstenartur:regelsuche-core:jar:0.5.5-SNAPSHOT already exists in destination.
+[INFO] com.fasterxml.jackson.core:jackson-annotations:jar:2.23 already exists in destination.
+[INFO] com.fasterxml.jackson.core:jackson-databind:jar:2.23.0 already exists in destination.
+[INFO] com.fasterxml.jackson.core:jackson-core:jar:2.23.0 already exists in destination.
+[INFO] com.fasterxml.jackson.dataformat:jackson-dataformat-yaml:jar:2.23.0 already exists in destination.
+[INFO] org.yaml:snakeyaml:jar:2.5 already exists in destination.
+[INFO] 
+[INFO] ----------< io.github.carstenartur:regelsuche-discovery-sdk >-----------
+[INFO] Building Regelsuche Discovery SDK 0.5.5-SNAPSHOT                 [12/12]
+[INFO]   from regelsuche-discovery-sdk/pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- enforcer:3.6.3:enforce (enforce-minimal-build-toolchain) @ regelsuche-discovery-sdk ---
+[INFO] Rule 2: org.apache.maven.enforcer.rules.RequireNoRepositories passed
+[INFO] Rule 3: org.apache.maven.enforcer.rules.RequirePluginVersions passed
+[INFO] Rule 4: org.apache.maven.enforcer.rules.BannedPlugins passed
+[INFO] 
+[INFO] --- clean:3.5.0:clean (delete-stale-coverage-inputs) @ regelsuche-discovery-sdk ---
+[INFO] Deleting /tmp/regelsuche-adapter-qualification-20261212/regelsuche-discovery-sdk/target (includes = [jacoco.exec, site/jacoco/**], excludes = [])
+[INFO] 
+[INFO] --- clean:3.5.0:clean (delete-stale-test-reports) @ regelsuche-discovery-sdk ---
+[INFO] 
+[INFO] --- jacoco:0.8.16:prepare-agent (prepare-agent) @ regelsuche-discovery-sdk ---
+[INFO] argLine set to -javaagent:/workspace/scratch/acd1e38c6dea/m2/org/jacoco/org.jacoco.agent/0.8.16/org.jacoco.agent-0.8.16-runtime.jar=destfile=/tmp/regelsuche-adapter-qualification-20261212/regelsuche-discovery-sdk/target/jacoco.exec
+[INFO] 
+[INFO] --- resources:3.5.0:resources (default-resources) @ regelsuche-discovery-sdk ---
+[INFO] Copying 2 resources from src/main/resources to target/classes
+[INFO] 
+[INFO] --- compiler:3.15.0:compile (default-compile) @ regelsuche-discovery-sdk ---
+[INFO] Recompiling the module because of changed dependency.
+[INFO] Compiling 36 source files with javac [debug parameters release 25] to target/classes
+[INFO] 
+[INFO] --- compiler:3.15.0:testCompile (program-discovery-strict-main) @ regelsuche-discovery-sdk ---
+[INFO] Recompiling the module because of changed dependency.
+[INFO] Compiling 1 source file with javac [debug parameters release 25] to target/strict-classes
+[INFO] 
+[INFO] --- compiler:3.15.0:testCompile (exact-sequence-strict-main) @ regelsuche-discovery-sdk ---
+[INFO] Recompiling the module because of changed dependency.
+[INFO] Compiling 2 source files with javac [debug parameters release 25] to target/exact-sequence-strict-classes
+[INFO] 
+[INFO] --- compiler:3.15.0:testCompile (scientific-discovery-strict-main) @ regelsuche-discovery-sdk ---
+[INFO] Recompiling the module because of changed dependency.
+[INFO] Compiling 5 source files with javac [debug parameters release 25] to target/strict-classes
+[INFO] 
+[INFO] --- compiler:3.15.0:testCompile (configured-proposals-strict-main) @ regelsuche-discovery-sdk ---
+[INFO] Recompiling the module because of changed dependency.
+[INFO] Compiling 1 source file with javac [debug parameters release 25] to target/configured-proposals-strict-classes
+[INFO] 
+[INFO] --- compiler:3.15.0:testCompile (dynamics-strict-main) @ regelsuche-discovery-sdk ---
+[INFO] Recompiling the module because of changed dependency.
+[INFO] Compiling 5 source files with javac [debug parameters release 25] to target/dynamics-strict-classes
+[INFO] 
+[INFO] --- resources:3.5.0:testResources (default-testResources) @ regelsuche-discovery-sdk ---
+[INFO] Copying 4 resources from src/test/resources to target/test-classes
+[INFO] 
+[INFO] --- compiler:3.15.0:testCompile (default-testCompile) @ regelsuche-discovery-sdk ---
+[INFO] Recompiling the module because of changed dependency.
+[INFO] Compiling 140 source files with javac [debug parameters release 25] to target/test-classes
+[INFO] 
+[INFO] --- compiler:3.15.0:testCompile (equation-discovery-strict-tests) @ regelsuche-discovery-sdk ---
+[INFO] Recompiling the module because of changed dependency.
+[INFO] Compiling 27 source files with javac [debug parameters release 25] to target/strict-test-classes
+[INFO] 
+[INFO] --- compiler:3.15.0:testCompile (configured-proposals-strict-tests) @ regelsuche-discovery-sdk ---
+[INFO] Recompiling the module because of changed dependency.
+[INFO] Compiling 1 source file with javac [debug parameters release 25] to target/configured-proposals-strict-test-classes
+[INFO] 
+[INFO] --- compiler:3.15.0:testCompile (dynamics-strict-tests) @ regelsuche-discovery-sdk ---
+[INFO] Recompiling the module because of changed dependency.
+[INFO] Compiling 11 source files with javac [debug parameters release 25] to target/dynamics-strict-test-classes
+[INFO] 
+[INFO] --- surefire:3.5.4:test (default-test) @ regelsuche-discovery-sdk ---
+[INFO] Tests are skipped.
+[INFO] 
+[INFO] --- jar:3.5.1:jar (default-jar) @ regelsuche-discovery-sdk ---
+[INFO] Building jar: /tmp/regelsuche-adapter-qualification-20261212/regelsuche-discovery-sdk/target/regelsuche-discovery-sdk-0.5.5-SNAPSHOT.jar
+[INFO] 
+[INFO] --- dependency:3.8.1:copy-dependencies (default-cli) @ regelsuche-discovery-sdk ---
+[INFO] io.github.carstenartur:regelsuche-solver-ir:jar:0.5.5-SNAPSHOT already exists in destination.
+[INFO] io.github.carstenartur:regelsuche-core:jar:0.5.5-SNAPSHOT already exists in destination.
+[INFO] com.fasterxml.jackson.core:jackson-annotations:jar:2.23 already exists in destination.
+[INFO] com.fasterxml.jackson.dataformat:jackson-dataformat-yaml:jar:2.23.0 already exists in destination.
+[INFO] org.yaml:snakeyaml:jar:2.5 already exists in destination.
+[INFO] io.github.carstenartur:regelsuche-search:jar:0.5.5-SNAPSHOT already exists in destination.
+[INFO] io.github.carstenartur:regelsuche-egraph:jar:0.5.5-SNAPSHOT already exists in destination.
+[INFO] io.github.carstenartur:regelsuche-validation:jar:0.5.5-SNAPSHOT already exists in destination.
+[INFO] io.github.carstenartur:regelsuche-math-algorithms:jar:0.5.5-SNAPSHOT already exists in destination.
+[INFO] io.github.carstenartur:regelsuche-measurement-core:jar:0.5.5-SNAPSHOT already exists in destination.
+[INFO] com.fasterxml.jackson.core:jackson-databind:jar:2.23.0 already exists in destination.
+[INFO] com.fasterxml.jackson.core:jackson-core:jar:2.23.0 already exists in destination.
+[INFO] ------------------------------------------------------------------------
+[INFO] Reactor Summary for Regelsuche 0.5.5-SNAPSHOT:
+[INFO] 
+[INFO] Regelsuche ......................................... SUCCESS [  1.015 s]
+[INFO] Regelsuche Core .................................... SUCCESS [  0.676 s]
+[INFO] Regelsuche E-Graph ................................. SUCCESS [  0.061 s]
+[INFO] Regelsuche Search .................................. SUCCESS [  0.105 s]
+[INFO] Regelsuche Validation .............................. SUCCESS [  0.027 s]
+[INFO] Regelsuche Measurement Core ........................ SUCCESS [  0.038 s]
+[INFO] Regelsuche Mathematical Algorithms ................. SUCCESS [ 16.199 s]
+[INFO] Regelsuche Solver IR ............................... SUCCESS [  0.444 s]
+[INFO] Regelsuche Solver Portfolio ........................ SUCCESS [  0.520 s]
+[INFO] Regelsuche Discovery ............................... SUCCESS [  3.295 s]
+[INFO] Regelsuche Extension API ........................... SUCCESS [  0.023 s]
+[INFO] Regelsuche Discovery SDK ........................... SUCCESS [  2.246 s]
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD SUCCESS
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  24.913 s
+[INFO] Finished at: 2026-12-12T14:53:11+01:00
+[INFO] ------------------------------------------------------------------------
+{
+  "schema": "regelsuche-benchmark-installation/v1",
+  "source_commit": "f4399cc91f49a48840f9b886168e2c6bdd6a7cbd",
+  "source_tree": "24258a919c78eace95a6118b42a5d785169b0426",
+  "source_dirty": true,
+  "jars": {
+    "jackson-annotations-2.23.jar": "e5b60c3088e0887b290ff9226394354589a1dad583743944b7f5538661056b4c",
+    "jackson-core-2.23.0.jar": "449798beb4c4ec26de9cc25b39ca2198036883fb905ca968cbef7136d19a25d9",
+    "jackson-databind-2.23.0.jar": "abd1edd2736c764da03fe6cb7a9de70d48dd0a198aed131604c564bff62f9cc1",
+    "jackson-dataformat-yaml-2.23.0.jar": "971bce7e65b63c7f78965c29aa35370143f01e21a420d02bb3cde32069360689",
+    "regelsuche-core-0.5.5-SNAPSHOT.jar": "6ccc7880f19ae40247d98b23cc3b8f348eb1326cd7962ddd9ff47bf659055d78",
+    "regelsuche-discovery-0.5.5-SNAPSHOT.jar": "e3c792bfe6c62d9895fed38ad94b7d3c77d32dffb35c52d01eb5b2aa6010529b",
+    "regelsuche-discovery-sdk-0.5.5-SNAPSHOT.jar": "a399e47a2d760dc60f4ddb316f321b4a78aa59eb162c0eeddffc72df999180f4",
+    "regelsuche-egraph-0.5.5-SNAPSHOT.jar": "efd042c72f219da479eaeb3e8a0b2b2e05e6ce29579deeeecc8385707c0694e9",
+    "regelsuche-extension-api-0.5.5-SNAPSHOT.jar": "f4ec80a8aa21cc62bcc12153476efbca454d613ba69ff2a01554b1bec118e044",
+    "regelsuche-math-algorithms-0.5.5-SNAPSHOT.jar": "19c086b6618ad7b111507782288d6758587c54607a861c1c0d7ae8b9b97ca167",
+    "regelsuche-measurement-core-0.5.5-SNAPSHOT.jar": "1c16199cc2ca609707ba7d0bf88203895d40d93a647e522b8cfcbaeaadc72b7c",
+    "regelsuche-search-0.5.5-SNAPSHOT.jar": "ad724d522292a679a46b2fec22f2c10fedfdee89a13b848d0867a81844a5e464",
+    "regelsuche-solver-ir-0.5.5-SNAPSHOT.jar": "cc681ee28aa9e8cb811aad68bb19e848d1215a88afa11fd46ec0b007c9b6da48",
+    "regelsuche-validation-0.5.5-SNAPSHOT.jar": "d3c687cf25ee832fc251679698a3c08b06feab7a0a1c1101fe2622d4c3727ba3",
+    "snakeyaml-2.5.jar": "e6682acf1ace77508ef13649cbf4f8d09d2cf5457bdb61d25ffb6ac0233d78dd"
+  },
+  "python": {
+    "regelsuche_srbench_equations.py": "6be136bc4cc29cdde28832a5113cb68198ce6df096787dcf31962330f5a3a486",
+    "regelsuche_srbench_regressor.py": "ac7fb4773ce129543563919c8666ed1ef9afcae31bb7898d0451f9b2adaf31ca"
+  },
+  "tests_executed_by_install": false
+}

@@ -2,21 +2,31 @@
 
 Regelsuche prüft endliche Messkataloge, optimiert eine gemeinsame Audio-/Lichtkennung und rekonstruiert einen photometrischen Parametervektor aus sechs Intensitäten. Audio Analyzer und das ImageJ-Plugin von Photographer liefern die Eingangsdaten. Fresnel erzeugt Bildschirmmuster für die manuelle Aufnahme. Die räumliche Fokusabdeckung und die Astro-Ditheranalyse laufen direkt in Photographer.
 
-## Messplanung über das Java-25-Optimierungs-SDK
+## Messplanung über SDK und gemeinsamen Java-25-Kern
 
-Audio Analyzer, Fresnel und Photographer deklarieren dieselbe Maven-Abhängigkeit
+Auf den am 12. Dezember 2026 geprüften Standardbranches deklarieren Audio Analyzer
+und Fresnel die Maven-Abhängigkeit
 `io.github.carstenartur:regelsuche-optimization-sdk:0.5.5-preview.2`. Ihre POMs
 pinnen das Maven-Repository auf den Git-Commit dieser Vorabversion.
 Die Anwendungen importieren `de.regelsuche.sdk.optimization.MeasurementPlanning`.
 Das SDK liefert seine Laufzeitabhängigkeiten transitiv. Die Berechnung läuft
 lokal in der JVM der Anwendung.
 
-| Verbraucher | SDK-Aufruf | Verantwortung des Verbrauchers |
+Photographer verwendet in `app` und `astro-core` noch
+`io.github.carstenartur:regelsuche-measurement-core:0.5.5-preview.1` und ruft die
+Measurement-Klassen direkt auf. Sein Repository-Pin ist
+`251c2aa9419902e606234f00cfe219707d7a244b`. Die entsprechenden öffentlichen
+SDK-Einstiege heißen `minimumCover` und `maximumContrast`; ihre Verfügbarkeit
+belegt keine bereits erfolgte Migration von Photographer.
+Der [Consumer-Audit mit Commit- und Dateibelegen](three-approach-consumer-audit-20261212.md)
+hält die geprüften Quellstände und Grenzen fest.
+
+| Verbraucher | Tatsächlicher Aufruf im geprüften Consumer | Verantwortung des Verbrauchers |
 |---|---|---|
-| Photographer, Fokus | `minimumCover` | Bildregistrierung, informative Kacheln und Abdeckung je Aufnahme |
-| Photographer, Astro | `maximumContrast` | Kalibriergraph aus Aufnahmen und Himmelspositionen aufbauen |
-| Audio Analyzer | `selectColumns`, `scoreColumns` | Laufzeiten quantisieren, physische Mikrofonanordnungen vergleichen, zusätzliche Positionen prüfen |
-| Fresnel | `selectLights` | Bildschirmmuster erzeugen, kalibrierte Koeffizienten exportieren und den Sechserplan ins ZIP schreiben |
+| Photographer, Fokus | `MinimumCover.solve` | Bildregistrierung, informative Kacheln und Abdeckung je Aufnahme |
+| Photographer, Astro | `EffectiveResistance.maximum` | Kalibriergraph aus Aufnahmen und Himmelspositionen aufbauen |
+| Audio Analyzer | `MeasurementPlanning.selectColumns`, `MeasurementPlanning.scoreColumns` | Laufzeiten quantisieren, physische Mikrofonanordnungen vergleichen, zusätzliche Positionen prüfen |
+| Fresnel | `MeasurementPlanning.selectLights` | Bildschirmmuster erzeugen, kalibrierte Koeffizienten exportieren und den Sechserplan ins ZIP schreiben |
 
 Bei der Fokusabdeckung bezeichnet `MINIMUM` einen bewiesenen Minimalplan.
 `SEARCH_LIMIT` liefert eine gültige Abdeckung bei ausgeschöpftem Suchbudget.
@@ -29,7 +39,8 @@ Grenzen für Umgebungslicht und drei Richtungskomponenten.
 Die Verfahren für Mengenüberdeckung, effektive Widerstände, Messspalten und
 kalibrierte Beleuchtung liegen intern in `regelsuche-measurement-core`. Der
 externe [Maven-Test](../../examples/external-consumers/checked-math-java25/src/test/java/example/MeasurementPlanningConsumerTest.java)
-prüft die vier Verwendungen und die Typen in den öffentlichen SDK-Signaturen.
+prüft die vier öffentlichen SDK-Verwendungen und die Typen ihrer Signaturen.
+Er ist kein Nachweis des Abhängigkeitsstands eines anderen Repositorys.
 Das Fiji-Modul von Photographer verwendet weiterhin Java 21 und seinen Tabellenexport.
 
 Aus dem zugehörigen Quellcommit lässt sich das Maven-Repository mit Java 25 und Maven erzeugen:

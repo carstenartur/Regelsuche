@@ -24,6 +24,8 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.condition.EnabledIfSystemProperty;
 import org.junit.jupiter.api.io.TempDir;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 
 /**
  * Pixel-level visual regression tests for the math-rendering pipeline.
@@ -201,6 +203,58 @@ class MathRenderingVisualTest {
             "inspector");
     }
 
+    @ParameterizedTest
+    @ValueSource(strings = {"linear", "steps(1, end)", "javascript"})
+    void overlayReadinessWaitsForMovingBackgroundLabel(String motion) {
+        page.setContent("""
+            <style>
+              .graph-node-math { position: absolute; }
+              #foreground { left: 80px; top: 20px; width: 120px; height: 32px;
+                background: white; border-radius: 6px; z-index: 2; }
+              #background { left: 30px; top: 28px; width: 240px; height: 16px;
+                background: #eee; z-index: 1; }
+            </style>
+            <div class="graph-overlay-layer">
+              <div id="foreground" class="graph-node-math"><span class="katex">x</span></div>
+              <div id="background" class="graph-node-math graph-edge-math">
+                <span class="katex">edge label</span>
+              </div>
+            </div>
+            """);
+        double foregroundX = ((Number) page.locator("#foreground")
+            .evaluate("element => element.getBoundingClientRect().x")).doubleValue();
+        page.evaluate("""
+            motion => {
+              window.__regelsucheVisualOverlayStability = null;
+              const background = document.querySelector('#background');
+              if (motion === 'javascript') {
+                window.__movingBackground = {playState: 'running'};
+                const start = performance.now();
+                const frame = now => {
+                  const progress = Math.min(1, (now - start) / 1200);
+                  background.style.transform = 'translateX(' + 80 * progress + 'px)';
+                  if (progress < 1) requestAnimationFrame(frame);
+                  else window.__movingBackground.playState = 'finished';
+                };
+                requestAnimationFrame(frame);
+              } else {
+                window.__movingBackground = background.animate(
+                  [{transform: 'translateX(0px)'}, {transform: 'translateX(80px)'}],
+                  {duration: 1200, easing: motion, fill: 'forwards'});
+              }
+            }
+            """, motion);
+
+        waitForGraphOverlayToSettle();
+
+        assertEquals("finished", page.evaluate("() => window.__movingBackground.playState"),
+            "A stationary first formula must not release a screenshot while its background still moves");
+        assertEquals(foregroundX, ((Number) page.locator("#foreground")
+            .evaluate("element => element.getBoundingClientRect().x")).doubleValue());
+        assertEquals(110.0, ((Number) page.locator("#background")
+            .evaluate("element => element.getBoundingClientRect().x")).doubleValue());
+    }
+
     private void openDemo(String demoId) {
         page.locator(".demo-button[data-demo='" + demoId + "']").click();
         page.waitForFunction(
@@ -309,14 +363,23 @@ class MathRenderingVisualTest {
     private void waitForGraphOverlayToSettle() {
         page.waitForFunction(
             "settleMillis => {"
-                + " const host = document.querySelector("
-                + "   '.graph-overlay-layer .graph-node-math');"
-                + " if (!host || !host.querySelector('.katex')) return false;"
-                + " const rect = host.getBoundingClientRect();"
-                + " const style = window.getComputedStyle(host);"
-                + " const signature = [style.transform, style.opacity,"
-                + "   rect.left.toFixed(3), rect.top.toFixed(3),"
-                + "   rect.width.toFixed(3), rect.height.toFixed(3)].join('|');"
+                + " const layer = document.querySelector('.graph-overlay-layer');"
+                + " const hosts = layer ? Array.from(layer.querySelectorAll('.graph-node-math')) : [];"
+                + " const moving = layer && layer.getAnimations({subtree: true})"
+                + "   .some(animation => animation.pending || animation.playState === 'running');"
+                + " if (!hosts.length || !hosts[0].querySelector('.katex') || moving) {"
+                + "   window.__regelsucheVisualOverlayStability = null;"
+                + "   return false;"
+                + " }"
+                // Rounded node corners also expose edge-label backgrounds and
+                // shadows. A settled first node alone does not settle those pixels.
+                + " const signature = hosts.map(host => {"
+                + "   const rect = host.getBoundingClientRect();"
+                + "   const style = window.getComputedStyle(host);"
+                + "   return [host.dataset.nodeId || '', style.transform, style.opacity,"
+                + "     rect.left.toFixed(3), rect.top.toFixed(3),"
+                + "     rect.width.toFixed(3), rect.height.toFixed(3)].join('|');"
+                + " }).join('||');"
                 + " const now = performance.now();"
                 + " const state = window.__regelsucheVisualOverlayStability;"
                 + " if (!state || state.signature !== signature) {"

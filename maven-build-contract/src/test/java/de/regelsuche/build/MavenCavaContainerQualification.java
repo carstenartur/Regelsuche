@@ -27,7 +27,7 @@ import org.eclipse.jgit.treewalk.TreeWalk;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.Timeout;
 
-/** Four explicit Maven executions; ordinary unit-test discovery does not select this class. */
+/** Explicit Maven executions; ordinary unit-test discovery does not select this class. */
 class MavenCavaContainerQualification {
     static final ObjectMapper JSON = new ObjectMapper();
     static final String CAVA_REPOSITORY = "https://github.com/cavalab/srbench.git";
@@ -36,6 +36,13 @@ class MavenCavaContainerQualification {
         "algorithms/regelsuche/environment.yml", "algorithms/regelsuche/metadata.yml",
         "algorithms/regelsuche/install.sh", "experiment/methods/regelsuche/__init__.py",
         "experiment/methods/regelsuche/regressor.py");
+    static final List<String> ADAPTER_TEST_FILES = List.of(
+        "research/srbench/test_regressor.py", "research/srbench/test_provider_catalog.py",
+        "research/srbench/test_native_export.py", "research/srbench/test_compare.py",
+        "research/srbench/test_surface_audit.py", "research/srbench/compare.py",
+        "research/srbench/benchmark_worker.py", "research/srbench/audit.py", "research/srbench/repeats.py",
+        "research/srbf/test_worker.py", "research/srbf/test_export.py",
+        "research/srbf/test_provider_transport.py", "research/srbf/worker.py");
     static final List<String> UPSTREAM_FILES = List.of(
         ".gitattributes", "baseDockerfile", "alg-Dockerfile", "base_environment.yml", "scripts/install_algorithm.sh",
         "scripts/check_method_layout.py", "experiment/test.sh", "experiment/test_algorithm.py",
@@ -57,7 +64,8 @@ class MavenCavaContainerQualification {
         report.put("run_id", output.getFileName().toString());
         report.put("qualified", false);
         report.put("regelsuche_commit", revision);
-        report.put("scope", "both original CAVA test.sh commands, regelsuche only, Vineyard-small; no catalogs");
+        report.put("scope", "both original CAVA test.sh commands, regelsuche only, Vineyard-small; "
+            + "synthetic adapter/provider/CV/native/worker regressions; no catalogs");
         report.put("image_tag", "regelsuche-cava-" + UUID.randomUUID());
         report.putObject("phases");
         Run run = new Run(root, output, report);
@@ -103,6 +111,36 @@ class MavenCavaContainerQualification {
         phase(run, "evaluation", () -> originalTest(run, "evaluation", 1));
     }
 
+    @Test
+    @Timeout(value = 9, unit = TimeUnit.MINUTES)
+    void testAdapters() throws Exception {
+        Run run = continueRun("evaluation", "adapters");
+        phase(run, "adapters", () -> {
+            verifySources(run);
+            String container = run.tag() + "-adapters";
+            command(run.root(), run.output(), "adapters-create", adapterTestCommand(run.checkout(), container,
+                run.report().required("method_image_id").asText()), Duration.ofSeconds(30));
+            try {
+                command(run.root(), run.output(), "adapters-tests", List.of("docker", "start", "--attach", container),
+                    Duration.ofMinutes(8));
+                command(run.root(), run.output(), "adapters-exit", List.of("docker", "inspect", "--format", "{{.State.ExitCode}}", container),
+                    Duration.ofSeconds(30));
+                if (!Files.readString(run.output().resolve("adapters-exit.log")).trim().equals("0")) {
+                    throw new IOException("Synthetic adapter regression container exited unsuccessfully");
+                }
+                command(run.root(), run.output(), "adapters-xml-copy", List.of("docker", "cp", container + ":/tmp/adapter-tests.xml",
+                    run.output().resolve("adapter-tests.xml").toString()), Duration.ofSeconds(30));
+                run.report().put("adapter_tests_xml_sha256", sha256(Files.readAllBytes(run.output().resolve("adapter-tests.xml"))));
+            } finally {
+                if (!Files.isRegularFile(run.output().resolve("adapter-tests.xml"))) {
+                    cleanup(run, "adapters-failed-xml-copy", List.of("docker", "cp", container + ":/tmp/adapter-tests.xml",
+                        run.output().resolve("adapter-tests.xml").toString()));
+                }
+                cleanup(run, "adapters-remove-container", List.of("docker", "rm", "--force", container));
+            }
+        });
+    }
+
     private static void prepareSource(Run run, String revision) throws Exception {
         ObjectNode hashes = run.report().putObject("source_sha256");
         try (Repository source = new FileRepositoryBuilder().findGitDir(run.root().toFile()).build();
@@ -129,6 +167,13 @@ class MavenCavaContainerQualification {
                 Files.createDirectories(destination.getParent());
                 Files.write(destination, content);
                 hashes.put("regelsuche/" + relative, sha256(content));
+            }
+            for (String relative : ADAPTER_TEST_FILES) {
+                byte[] content = blob(source, revision, relative);
+                Path destination = run.checkout().resolve(relative);
+                Files.createDirectories(destination.getParent());
+                Files.write(destination, content);
+                hashes.put("regelsuche-tests/" + relative, sha256(content));
             }
         }
         String original = Files.readString(run.checkout().resolve("alg-Dockerfile"));
@@ -175,7 +220,7 @@ class MavenCavaContainerQualification {
             action.run();
             ((ObjectNode) run.report().required("phases")).put(name, "passed");
             succeeded = true;
-            if (name.equals("evaluation")) {
+            if (name.equals("adapters")) {
                 run.report().put("qualified", true);
             }
         } catch (Exception | AssertionError failure) {
@@ -184,7 +229,7 @@ class MavenCavaContainerQualification {
             throw failure;
         } finally {
             writeReport(run);
-            if ((!succeeded || name.equals("evaluation")) && run.report().path("docker_available").asBoolean()) {
+            if ((!succeeded || name.equals("adapters")) && run.report().path("docker_available").asBoolean()) {
                 cleanup(run, name + "-remove-images", List.of("docker", "image", "rm", run.tag(), run.tag() + "-base"));
             }
             System.out.println("CAVA qualification evidence: " + run.output());
@@ -201,7 +246,7 @@ class MavenCavaContainerQualification {
     }
 
     static void verifyContinuation(JsonNode report, String runId, String revision, String previous, String next) throws IOException {
-        List<String> order = List.of("base", "method", "algorithm", "evaluation");
+        List<String> order = List.of("base", "method", "algorithm", "evaluation", "adapters");
         int phaseIndex = order.indexOf(next);
         if (!report.path("schema").asText().equals("regelsuche-cava-container-qualification/v1")
                 || !report.path("run_id").asText().equals(runId)
@@ -291,6 +336,22 @@ class MavenCavaContainerQualification {
             "--mount", "type=bind,src=" + checkout + ",dst=/qualification,readonly",
             "--workdir", "/srbench", image, "bash", "-e", "-c",
             "cd /qualification\npython scripts/check_method_layout.py\ncd /srbench\n" + originalCommand);
+    }
+
+    static List<String> adapterTestCommand(Path checkout, String name, String image) {
+        if (!image.matches("sha256:[0-9a-f]{64}")) {
+            throw new IllegalArgumentException("Adapter regressions require the exact built method image ID");
+        }
+        return List.of("docker", "create", "--name", name, "--network", "none",
+            "--mount", "type=bind,src=" + checkout.resolve("experiment") + ",dst=/srbench,readonly",
+            "--mount", "type=bind,src=" + checkout + ",dst=/qualification,readonly",
+            "--env", "PYTHONPATH=/srbench:/qualification/research/srbench:/qualification/research/srbf",
+            "--env", "PYTEST_ADDOPTS=", "--env", "PYTEST_PLUGINS=",
+            "--env", "PYTEST_DISABLE_PLUGIN_AUTOLOAD=1", "--workdir", "/qualification/research", image,
+            "python", "-m", "pytest", "-q", "-p", "no:cacheprovider", "--junitxml=/tmp/adapter-tests.xml",
+            "srbench/test_regressor.py", "srbench/test_provider_catalog.py", "srbench/test_native_export.py",
+            "srbench/test_compare.py", "srbench/test_surface_audit.py", "srbf/test_worker.py",
+            "srbf/test_export.py", "srbf/test_provider_transport.py");
     }
 
     static void verifyInstallation(JsonNode installation, String revision, String tree) throws IOException {

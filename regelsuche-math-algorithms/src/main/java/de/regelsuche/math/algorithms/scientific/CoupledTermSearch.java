@@ -29,7 +29,7 @@ final class CoupledTermSearch {
                 return root.multiply(root);
             }),
             new Response("exp(-Abs($))", 4, v -> v.abs().negate().exp()),
-            new Response("log(1+Abs($))", 5, v -> v.abs().log1p()));
+            new Response("log1p(Abs($))", 5, v -> v.abs().log1p()));
 
     private CoupledTermSearch() {}
 

@@ -1,0 +1,34 @@
+{
+  "schema": "regelsuche-adapter-qualification-protocol/v1",
+  "frozen_date": "2026-12-12",
+  "source_commit": "5b4f5dc4e",
+  "srbf_upstream_commit": "aa0d6fa6a499eb890166553ade236c5390d72bd1",
+  "cava_upstream_commit": "1a15b21e78b2b2ae45e5c45679f53d00452e4b16",
+  "purpose": "Complete framework and adapter compatibility qualification; no new performance comparison, parameter selection, or competition submission.",
+  "upstream_plan": [
+    "Reconstruct a separate pinned framework environment and retain its package inventory.",
+    "Run every configured pre-commit hook on an isolated copy of the exact upstream revision; retain automatic changes separately without changing the source used by pytest.",
+    "Run the complete unchanged upstream pytest suite against the exact upstream revision, including its stored fitter fixtures; retain failures, skips and environmental failures.",
+    "Classify upstream fixture replays as framework qualification only. Do not copy fixture targets or expressions into Regelsuche, expose them as new research cases, or use results to tune Regelsuche."
+  ],
+  "adapter_plan": [
+    "Compile and install the source-bound Java 25 SDK using the existing Maven installation path and cache.",
+    "Run existing Python and real Java transport tests covering declared providers, canonical configuration, all four CV rules, complete candidate pools, and fitting/holdout isolation.",
+    "Run the original pinned worker protocol and synthetic installed-fit checks with the installed SDK.",
+    "Recheck the adapter after the separately reviewed native-prediction correction is integrated, preserving this baseline separately.",
+    "Use the existing Maven CAVA container contract on an environment with Docker; a host-only test does not qualify the container."
+  ],
+  "data_boundary": {
+    "upstream_stored_fixture_cases": 348,
+    "upstream_stored_fixture_problems": 290,
+    "upstream_stored_fixture_catalogs": 88,
+    "included_erbench_cases": 25,
+    "included_erbench_problems": 22,
+    "source_of_counts": "../2026-12-12-upstream-scope.json",
+    "framework_fixtures_are_not_regelsuche_training_data": true,
+    "no_catalog_search_or_new_competition_fits": true,
+    "no_optimization_feedback_from_fixture_targets": true,
+    "no_overwrite_of_historical_measurements": true
+  },
+  "acceptance": "Report exact pass/fail/skip totals and source/package bindings. Qualification does not imply benchmark superiority, source-law recovery, an official submission, or merge readiness. Keep source failures distinct from unavailable runtime/dependency failures. No quality threshold or baseline is relaxed."
+}

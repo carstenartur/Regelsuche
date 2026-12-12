@@ -1,0 +1,134 @@
+{
+  "af_unix": true,
+  "artifact_bytes": 159973,
+  "artifact_id": 16624096887,
+  "artifact_sha256": "a712c835f59b4f09351a86319cbf72f0ebf8629ccd9b205ff96125045b41b7a9",
+  "cohorts": {
+    "core": {
+      "errors": 0,
+      "failures": 0,
+      "skipped": 1,
+      "tests": 466
+    },
+    "draws": {
+      "errors": 0,
+      "failures": 0,
+      "skipped": 1,
+      "tests": 22
+    },
+    "eval0": {
+      "errors": 0,
+      "failures": 0,
+      "skipped": 3,
+      "tests": 236
+    },
+    "eval1": {
+      "errors": 0,
+      "failures": 0,
+      "skipped": 2,
+      "tests": 281
+    },
+    "eval2": {
+      "errors": 0,
+      "failures": 0,
+      "skipped": 4,
+      "tests": 368
+    },
+    "fixtures": {
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0,
+      "tests": 951
+    }
+  },
+  "collected_unique_nodes": 2324,
+  "errors": 0,
+  "exact_skips": [
+    {
+      "key": "tests.test_pairstats_parity#test_pairstats_equals_the_exporter_on_real_rows",
+      "message": "PAIRSTATS_ROWS names no rows directory",
+      "type": "pytest.skip"
+    },
+    {
+      "key": "tests.test_eval.test_draw_acceptance#test_an_attempts_journal_timing_leaves_out_the_catalogs_setup",
+      "message": "judge_attempt starts an attempt's clock before the worker builds the catalog's draws (_catalog), so the first attempt of each catalog in a worker carries the catalog's setup: 3.7-4.5 CPU s here (CatalogDraws loading its own engine), 167 CPU s for erbench-syneq (15,903 problems) with the judge's engine shared (2026-12-07). Verdicts are unaffected: the cap wraps the check alone. To be fixed in the next version (setup before the clock).",
+      "type": "pytest.xfail"
+    },
+    {
+      "key": "tests.test_eval.test_dso_worker#test_numba_functions_are_cached_on_disk_and_not_compiled_here",
+      "message": "could not import 'numba': No module named 'numba'",
+      "type": "pytest.skip"
+    },
+    {
+      "key": "tests.test_eval.test_operon_worker#test_the_configuration_names_only_arguments_the_real_regressor_takes",
+      "message": "could not import 'pyoperon.sklearn': No module named 'pyoperon'",
+      "type": "pytest.skip"
+    },
+    {
+      "key": "tests.test_eval.test_rilsrols_worker#test_the_stand_in_matches_the_real_regressor",
+      "message": "could not import 'rils_rols.rils_rols': No module named 'rils_rols'",
+      "type": "pytest.skip"
+    },
+    {
+      "key": "tests.test_eval.test_gpgomea_worker#test_the_configuration_names_only_arguments_the_real_regressor_takes",
+      "message": "could not import 'pyGPGOMEA': No module named 'pyGPGOMEA'",
+      "type": "pytest.skip"
+    },
+    {
+      "key": "tests.test_eval.test_tisr_worker#test_the_stand_in_reports_what_the_real_environment_reports",
+      "message": "no TiSR environment (scripts/envs/build_tisr_env.sh; SRBF_TISR_PYTHON or SRBF_ROOT)",
+      "type": "pytest.skip"
+    },
+    {
+      "key": "tests.test_eval.test_bingo_worker#test_the_worker_matches_the_installed_bingo",
+      "message": "could not import 'bingo': No module named 'bingo'",
+      "type": "pytest.skip"
+    },
+    {
+      "key": "tests.test_eval.test_qlattice_worker#test_the_calls_name_only_arguments_the_real_functions_take",
+      "message": "could not import 'feyn': No module named 'feyn'",
+      "type": "pytest.skip"
+    },
+    {
+      "key": "tests.test_eval.test_qlattice_worker#test_the_stand_in_model_predicts_as_the_real_one",
+      "message": "could not import 'feyn': No module named 'feyn'",
+      "type": "pytest.skip"
+    },
+    {
+      "key": "tests.test_eval.test_qlattice_worker#test_a_real_fit_returns_a_string_that_computes_the_model",
+      "message": "could not import 'feyn': No module named 'feyn'",
+      "type": "pytest.skip"
+    }
+  ],
+  "expected_xfails": 1,
+  "failures": 0,
+  "fixture_tests_passed": 951,
+  "historical_commit": "103c0f90b08164c9dd73807b7d13ca43c46b542a",
+  "job_id": 150679713138,
+  "junit_unique_cases": 2324,
+  "manifest_sha256": "56110f37e08d856eba57882de10521efc58d2af0429dcf43a5cdb144acc325ec",
+  "numeric_environment": {
+    "NPY_DISABLE_CPU_FEATURES": "X86_V4 AVX512_ICL AVX512_SPR",
+    "OPENBLAS_CORETYPE": "Haswell"
+  },
+  "optional_skips": 10,
+  "passed_cases": 2313,
+  "qualified": true,
+  "reuse_boundary": "The unchanged pinned SRBF framework/gate/environment qualification remains applicable when only unrelated Regelsuche SDK/kernel code changes. It does not qualify changed SDK adapters, CAVA integration or a new main tree.",
+  "reviewed_at_utc": "2026-12-12T15:31:54.366761+00:00",
+  "reviewer": "ci_diagnosis",
+  "run_id": 48989243072,
+  "schema": "regelsuche.srbf-hosted-independent-review/v1",
+  "scope": "original pre-commit and every collected upstream test; stored fitter replays are framework qualification only, never Regelsuche training or parameter selection",
+  "sdk_runtime_bound": false,
+  "source_commit": "95ea27347dd378a42e3ffb490cc36ae745f6d678",
+  "source_tree": "2d95f904ca8b9c1b9a646897bd73c0da7d9c7f65",
+  "upstream_commit": "aa0d6fa6a499eb890166553ade236c5390d72bd1",
+  "verified_fixture_versions": {
+    "numpy": "2.5.5",
+    "scipy": "1.18.1",
+    "simplipy": "0.15.1",
+    "symbolic-data": "0.19.0"
+  },
+  "verified_original_test_files": 88
+}

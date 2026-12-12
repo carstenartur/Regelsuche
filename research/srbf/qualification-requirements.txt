@@ -1,0 +1,20 @@
+# Framework qualification only. The worker keeps its separate historical environment.
+# Numeric pins come from tests/fixtures/fit/fixtures.json.gz at the upstream.json commit.
+# Install torch==2.15.0+cpu from the official CPU index first, then this file and srbf[analysis].
+numpy==2.5.5
+scipy==1.18.1
+simplipy==0.15.1
+symbolic-data==0.19.0
+pandas==2.2.3
+scikit-learn==1.8.0
+sympy==1.14.0
+pytest==9.0.2
+pre-commit==4.5.0
+matplotlib==3.10.8
+PyYAML==6.0.3
+threadpoolctl==3.6.0
+mkdocs==1.6.1
+mkdocs-autorefs==1.4.5
+mkdocs-material==9.8.2
+pymdown-extensions==13.1.2
+socksio==1.0.0

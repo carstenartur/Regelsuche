@@ -166,3 +166,7 @@ Neue Schemas benötigen:
 4. einen unabhängigen Verifier für semantische Beziehungen;
 5. eine fachliche Dokumentationsseite oder einen Eintrag in diesem Katalog;
 6. eine explizite Migrations- oder Inkompatibilitätsentscheidung.
+
+## Exact Darboux analysis
+
+`regelsuche.darboux-analysis-request/v1` and `regelsuche.darboux-analysis-run/v1` are closed canonical runtime contracts in `DarbouxAnalysisJson`. The [exact-analysis documentation](discovery/darboux-analysis.md) describes all fields, operation scopes and explicit replay; the [source-bound qualification](research/darboux-extensions-20261212/README.md) records bounded validation. Original `darboux-planar@v1` transport remains unchanged.

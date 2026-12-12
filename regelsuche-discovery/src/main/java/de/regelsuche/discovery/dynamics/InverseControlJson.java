@@ -22,8 +22,8 @@ import java.util.Optional;
 
 /** Versioned data transport using Jackson and the existing canonical typed AST codec. No callbacks are serialized. */
 public final class InverseControlJson {
-    public static final String REQUEST_SCHEMA = "regelsuche.inverse-control/request/v1";
-    public static final String RESULT_SCHEMA = "regelsuche.inverse-control/result/v1";
+    public static final String REQUEST_SCHEMA = "regelsuche.inverse-control/request/v2";
+    public static final String RESULT_SCHEMA = "regelsuche.inverse-control/result/v2";
     public static final int MAX_INPUT_CHARACTERS = 4_194_304;
     private static final CompiledAstReplayCodec TREES = new CompiledAstReplayCodec();
     private static final JsonMapper JSON = JsonMapper.builder(JsonFactory.builder()
@@ -66,13 +66,15 @@ public final class InverseControlJson {
                                double[] designTimes, double[] initialState, BoxBounds bounds,
                                InverseOscillatorDesign.Control reference, InverseOscillatorDesign.Control scales,
                                InverseOscillatorDesign.Options designLimits, double[] validationTimes,
-                               MultipleShooting.EvaluationOptions forwardLimits, IterationLimits operationLimits, double maximumRms) {
+                               MultipleShooting.EvaluationOptions forwardLimits, IterationLimits operationLimits, double maximumRms,
+                               InverseOscillatorDesign.RateConstraints rateConstraints) {
         static RequestData of(InverseControlDiscovery.Request r) {
             var t = r.trajectory();
             return new RequestData(REQUEST_SCHEMA, InverseControlDiscovery.MODEL, InverseControlDiscovery.SOURCE,
                     InverseControlDiscovery.ASSUMPTIONS, r.sourceId(), tree(t.displacement()), tree(t.velocity()),
                     tree(t.acceleration()), tree(t.forcing()), r.designTimes(), r.initialState(), r.bounds(), r.reference(),
-                    r.scales(), r.designLimits(), r.validationTimes(), r.forwardLimits(), r.operationLimits(), r.maximumRms());
+                    r.scales(), r.designLimits(), r.validationTimes(), r.forwardLimits(), r.operationLimits(), r.maximumRms(),
+                    r.rateConstraints().orElse(null));
         }
         InverseControlDiscovery.Request request() {
             if (!REQUEST_SCHEMA.equals(schema) || !InverseControlDiscovery.MODEL.equals(model)
@@ -82,7 +84,8 @@ public final class InverseControlJson {
             var trajectory = new InverseControlDiscovery.Trajectory(formula(displacement), formula(velocity),
                     formula(acceleration), formula(forcing));
             return new InverseControlDiscovery.Request(sourceId, trajectory, designTimes, initialState, bounds,
-                    reference, scales, designLimits, validationTimes, forwardLimits, operationLimits, maximumRms);
+                    reference, scales, designLimits, validationTimes, forwardLimits, operationLimits, maximumRms,
+                    Optional.ofNullable(rateConstraints));
         }
     }
 

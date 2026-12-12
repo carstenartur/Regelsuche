@@ -86,15 +86,15 @@ public final class EquationFitCli {
     }
 
     record Settings(Profile profile, Selection selection, EquationProviderPlan providers,
-                    boolean exportCandidates, boolean providerRequested) {
+                    boolean exportCandidates, boolean providerRequested, boolean exportNative) {
         Settings(Profile profile, Selection selection) {
-            this(profile, selection, EquationProviderConfiguration.none(), false, false);
+            this(profile, selection, EquationProviderConfiguration.none(), false, false, false);
         }
         Settings(Profile profile, Selection selection, EquationProviderPlan providers) {
-            this(profile, selection, providers, false, true);
+            this(profile, selection, providers, false, true, false);
         }
         Settings(Profile profile, Selection selection, EquationProviderPlan providers, boolean exportCandidates) {
-            this(profile, selection, providers, exportCandidates, true);
+            this(profile, selection, providers, exportCandidates, true, false);
         }
         EquationSearchConfiguration configuration() {
             return new EquationSearchConfiguration(profile.options, providers);
@@ -104,6 +104,7 @@ public final class EquationFitCli {
             Selection selection = null;
             EquationProviderPlan providers = null;
             Boolean exportCandidates = null;
+            Boolean exportNative = null;
             for (int i = 0; i < args.length; i += 2) {
                 if (i + 1 == args.length) throw new IllegalArgumentException("Missing value for " + args[i]);
                 if (args[i].equals("--profile") && profile == null) {
@@ -119,6 +120,8 @@ public final class EquationFitCli {
                         throw new IllegalArgumentException("--export-candidates expects true or false");
                     }
                     exportCandidates = Boolean.valueOf(args[i + 1]);
+                } else if (args[i].equals("--export-native") && exportNative == null) {
+                    exportNative = booleanOption(args[i], args[i + 1]);
                 } else {
                     throw new IllegalArgumentException("Unknown or duplicate argument " + args[i]);
                 }
@@ -126,7 +129,14 @@ public final class EquationFitCli {
             return new Settings(profile == null ? Profile.JOINT : profile,
                     selection == null ? Selection.PARSIMONIOUS : selection,
                     providers == null ? EquationProviderConfiguration.none() : providers,
-                    Boolean.TRUE.equals(exportCandidates), providers != null);
+                    Boolean.TRUE.equals(exportCandidates), providers != null, Boolean.TRUE.equals(exportNative));
+        }
+
+        private static boolean booleanOption(String option, String value) {
+            if (!value.equals("true") && !value.equals("false")) {
+                throw new IllegalArgumentException(option + " expects true or false");
+            }
+            return Boolean.parseBoolean(value);
         }
 
         private static <T extends Enum<T>> T named(T[] values, String name) {
@@ -172,6 +182,7 @@ public final class EquationFitCli {
             out.println("RANK\t" + selected.symbolicRank());
         }
         out.println("FORMULA\t" + selected.model().expression());
+        if (settings.exportNative()) EquationNativeExport.print(selected.model(), x[0].length, out);
     }
 
     // Keep the native selected model and legacy symbolic metadata separate from pool indices.

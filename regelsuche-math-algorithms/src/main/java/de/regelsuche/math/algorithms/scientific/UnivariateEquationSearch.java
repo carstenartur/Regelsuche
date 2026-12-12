@@ -92,17 +92,10 @@ final class UnivariateEquationSearch {
                 String z = "((x" + column + "-(" + center + "))/" + scale + ")";
                 String expression = Double.toString(coefficients[degree]);
                 var coordinate = ScientificFormula.normalizedInput(column, center, scale);
-                var polynomial = ScientificFormula.literal(coefficients[degree]);
                 for (int j = degree - 1; j >= 0; j--) {
-                    polynomial = polynomial.multiply(coordinate).add(ScientificFormula.literal(coefficients[j]));
                     expression = "(" + expression + "*" + z + "+(" + coefficients[j] + "))";
                 }
-                polynomial = polynomial.withDirectEvaluator(row -> {
-                    double t = (row[column] - center) / scale;
-                    double value = coefficients[coefficients.length - 1];
-                    for (int j = coefficients.length - 2; j >= 0; j--) value = value * t + coefficients[j];
-                    return value;
-                }, 2 + 2 * degree);
+                var polynomial = ScientificFormula.horner(coordinate, coefficients);
                 result.putIfAbsent(expression, new EquationModel("least-squares-degree-" + degree, expression,
                     3 * degree + 1, degree + 1, polynomial));
             }

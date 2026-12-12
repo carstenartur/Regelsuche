@@ -38,7 +38,8 @@ Die neuen Tests sind keine unabhängige Replikation des akustischen Experiments.
 - eine Quellkennung und vier portable `ScientificFormula`-Bäume für
   Position, Geschwindigkeit, Beschleunigung und Anregung über Zeitspalte null;
 - Konstruktionszeiten, Anfangszustand, neutrale `BoxBounds`, Referenz und Skalen;
-- die ursprünglichen `InverseOscillatorDesign.Options`;
+- die ursprünglichen `InverseOscillatorDesign.Options` sowie optional explizite
+  Kontrolländerungsgrenzen und die Grenzen der gemeinsamen Zeitplanprojektion;
 - unabhängige Validierungszeiten, `MultipleShooting.EvaluationOptions`,
   gemeinsame `IterationLimits` und einen expliziten maximalen Positions-RMS.
 
@@ -49,7 +50,17 @@ Validierungspunkte. Die tatsächlichen Limits im Request können enger sein.
 Der 513-Punkte-Test ist eine dichte Prüfung des konkreten Testfalls; die API
 behauptet nicht, dass jede zulässige Rasterwahl ausreichend dicht ist.
 
-Die Zielableitungen werden ausdrücklich geliefert. Der Anfangszustand muss
+Die Zielableitungen werden ausdrücklich geliefert oder über
+`ScientificDerivatives.differentiate` aus genau einem portablen Positionsbaum
+vorbereitet. Der Adapter benutzt den vorhandenen Kerndifferenzierer, bewahrt
+seine Annahmen und prüft konservativ die endliche, glatte Auswertbarkeit auf
+dem angegebenen Intervall. Unterstützt sind rationale Verknüpfungen, Potenzen,
+Sinus, Kosinus, Exponentialfunktion, natürlicher Logarithmus und Quadratwurzel
+unter den jeweils geprüften Gebietsbedingungen; unbekannte Operatoren,
+unaufgelöste Gebiete und Ressourcenabbrüche liefern getrennte Status.
+`withPreparedTrajectory(jet, forcing)` bindet die zusammengehörigen Ableitungen
+und prüft die Intervallabdeckung. Das ist symbolische Ableitung einer gegebenen
+Formel, keine Ableitungsschätzung aus verrauschten Messungen. Der Anfangszustand muss
 mit der deklarierten Position und Geschwindigkeit am ersten Zeitpunkt
 übereinstimmen. Positionen für die unabhängige Prüfung kommen aus dem
 Positionsbaum. Dieselbe Anregungsformel erzeugt sowohl die inversen
@@ -71,11 +82,61 @@ Bei einem Abbruch innerhalb eines Kernaufrufs fehlt dessen vollständiger
 Ergebnisblock; die bis dahin angefallene Arbeit bleibt erhalten. Ein bereits
 fertiger inverser Zeitplan bleibt bei fehlgeschlagener Vorwärtsprüfung sichtbar.
 
+## Gemeinsam konstruierte Zeitpläne und unabhängige Verfeinerung
+
+`withRateConstraints(new InverseOscillatorDesign.RateConstraints(rates, options))`
+wählt die allgemeine `BoundedAffineScheduleProjection`. Sie minimiert die Summe
+quadratischer skalierter Referenzabweichungen über alle Knoten unter Boxen,
+Affinbedingungen und `abs(u[i+1]-u[i]) <= rate * dt`. Eine Rate null fordert
+konstante Kontrollen. Dykstra-Korrekturen verbinden die Knoten. Ganze obere und untere Ketten werden
+nach kumulativer Ratenverschiebung durch gewöhnliche PAVA-Projektion behandelt.
+Bei kleinen Aufgaben kann nach 64 äußeren Zyklen eine einmalige begrenzte
+Aktivmengenpolitur mit dem vorhandenen QR-Kern hinzukommen. Der Algorithmus
+beschneidet nicht nachträglich einen punktweise berechneten Zeitplan. Bei
+stückweise linearer Interpolation begrenzen diese Knotendifferenzen die
+Steigung jedes offenen Teilintervalls; Ableitungen an Knicken müssen nicht
+existieren. Konstruktion bleibt auf 4096 Knoten und 64 allgemeine Kontrollen
+begrenzt; der Oszillatoradapter verwendet zwei Kontrollen.
+
+Die numerische Annahme der Projektion prüft unabhängige primale Residuen in
+Originaleinheiten und einen dualen Zielfunktionsabstand. Reine Änderung zwischen
+Iterationen genügt ausdrücklich nicht. Grundlage sind Boyle und Dykstra (1986),
+[doi:10.1007/978-1-4613-9940-7_3](https://doi.org/10.1007/978-1-4613-9940-7_3),
+und die Warnung von Birgin und Raydan (2005),
+[doi:10.1137/03060062X](https://doi.org/10.1137/03060062X).
+Für die gewöhnliche PAVA-Projektion ist Yeganova und Wilbur (2009), Abschnitt 2,
+[doi:10.1007/s10957-008-9477-0](https://doi.org/10.1007/s10957-008-9477-0), die
+herangezogene Darstellung. Die Politur ist ein eigener begrenzter Vorschlag mit
+höchstens 256 skalaren Kontrollkoordinaten und 128 Aktivmengenversuchen; sie
+implementiert nicht den vollständigen Algorithmus von Goldfarb und Idnani
+([1983](https://doi.org/10.1007/BF02591962)). Sie bleibt innerhalb der bisherigen
+Arbeits- und Speichergrenzen; bei unzureichendem Speicher entfällt der Vorschlag.
+Alle Vorschläge müssen denselben primal-dualen Check bestehen. Kegelkorrekturen
+werden durch nichtnegative Kantenmultiplikatoren dargestellt, damit ihre
+Unterstützungsfunktion tatsächlich endlich ist. Die Implementierung und ihre
+numerischen Toleranzen sind eigene Anpassungen; der Abstand ist kein
+intervallgesicherter Optimalitätsbeweis.
+`INFEASIBLE` verlangt eine lokal unerreichbare Affinzeile. Gemeinsame
+Unverträglichkeit oder fehlende Konvergenz unter dem Limit wird als
+`RESOURCE_LIMIT` bewahrt, ohne globale Unmöglichkeit zu behaupten.
+
+`withValidationRefinement(2..8)` erzeugt einen getrennten Request mit dichterem
+Prüfraster und entsprechend kleinerem RK4-Schritt. Alle Arbeits-, Residual-
+und Schrittzahlgrenzen bleiben erhalten. Die bestehende Obergrenze von 1024
+Prüfpunkten gilt auch nach Verfeinerung; etwa 513 Punkte mal Faktor zwei werden
+vor dem Start abgewiesen. Die zusätzliche Rechnung ist eine neue, explizite
+Operation und trägt einen eigenen Requesthash. Der Negativtest einer zwischen
+Prüfpunkten abweichenden Sinusquadrat-Trajektorie zeigt den Nutzen, aber auch
+die Grenze: endliche Verfeinerung ist kein kontinuierliches Fehlerzertifikat.
+
 ## Gemeinsames Budget und reine Auswertung
 
 Ein vorhandenes `CertificateWork`-Objekt begleitet die gesamte Operation.
 Jeder Projektionsversuch, der eine Vorwärtsversuch und jeder RK4-Schritt
 werden vor Ausführung jeweils als eine deklarierte Arbeitseinheit gebucht.
+Beim gekoppelten Pfad zählen daneben PAVA-Einfügungen/-Zusammenlegungen,
+Gram-Skalarprodukte und reservierte QR-Spaltenpaar-Operationen mit begrenzten
+inneren Vektoren (höchstens 256) zu den Konstruktionsarbeitseinheiten.
 Das Ergebnis weist diese drei Größen getrennt aus. Die Summe ist ein
 zusätzliches gemeinsames Limit, kein Vergleich der CPU-Kosten verschiedener
 Operationen. Formelbäume und Raster sind separat strukturell begrenzt;
@@ -110,7 +171,7 @@ abgewiesen. Der Transport ist auf 4 MiB Zeichen begrenzt; der vorhandene CLI
 begrenzt Seeddateien zusätzlich auf 1 MiB Bytes.
 
 Modellkennung, Paper-Version, Annahmen, Zeitraster, ursprüngliche Limits,
-Kontrollbox und Annahmeschwelle gehören zur Requestidentität. Resultate
+Kontrollbox, optionale Änderungsraten samt Projektionsgrenzen und Annahmeschwelle gehören zur Requestidentität. Resultate
 speichern diesen Request samt Hash und Anregungshash. Eine Änderung von
 Kontrollbox, Anregung oder RMS-Schwelle passt daher nicht mehr zu demselben
 Beleg. Das vollständige Resultat einschließlich Zeitplan, Fehlern und Arbeit
@@ -123,6 +184,12 @@ gesamten Ablauf. Ein manipuliertes Genauigkeitsergebnis fällt beim Vergleich
 mit der unabhängig ausgeführten kanonischen Evidenz auf. Exakte Gleichheit
 des Replays ist für denselben deterministischen Zahlenpfad gedacht; ein
 Timeout oder Abbruch kann bei einer Wiederholung an anderer Stelle eintreten.
+
+Die ergänzten Felder und Modellannahmen verwenden Request-, Ergebnis- und
+Domainversion **v2**. V1-JSON wird ausdrücklich abgewiesen; Clients müssen einen
+V2-Request mit dem aktuellen Encoder erzeugen und das Ergebnis neu prüfen.
+Der bisherige Java-Requestkonstruktor ohne Änderungsraten bleibt erhalten und
+wählt weiterhin die unabhängige punktweise Konstruktion.
 
 ## SDK, Domain, CLI und Workbench
 
@@ -137,11 +204,11 @@ Der dünne SDK-Einstieg lautet
 `DynamicsDiscovery.designAndValidateOscillator(request)` beziehungsweise
 die Überladung mit `BooleanSupplier` für Abbruch. Die stabile SDK-API und
 die empirische Reife einer Strategie sind verschiedene Eigenschaften:
-Signaturen bleiben kompatibel, die Strategie bleibt eine ausdrücklich
+Der Java-Einstieg bleibt kompatibel, die Strategie bleibt eine ausdrücklich
 gewählte Fähigkeit ohne allgemeinen Genauigkeits- oder Geschwindigkeitsanspruch.
 
 `InverseControlDomainProvider` ist als Service registriert. Die Domain
-`inverse-control@v1` erzeugt einen wartenden Requestzustand und führt genau
+`inverse-control@v2` erzeugt einen wartenden Requestzustand und führt genau
 einen begrenzten Konstruktions-/Validierungsübergang aus. Ein Graphbudget ohne
 Übergang führt keine numerische Arbeit aus. Wiederbesuche desselben Zustands
 und die Kandidatenwertung verwenden dessen fertiges Ergebnis weiter.
@@ -153,7 +220,7 @@ java -cp "$CP" de.regelsuche.sdk.discovery.cli.DiscoveryCli \
   list de.regelsuche.sdk.discovery.InverseControlDomainProvider
 java -cp "$CP" de.regelsuche.sdk.discovery.cli.DiscoveryCli \
   run de.regelsuche.sdk.discovery.InverseControlDomainProvider \
-  inverse-control@v1 control-run request.json evidence.json
+  inverse-control@v2 control-run request.json evidence.json
 ```
 
 `request.json` entsteht aus `InverseControlJson.encodeRequest(request)` oder
@@ -192,6 +259,16 @@ mvn -P'!product-reactor' -pl regelsuche-discovery-sdk -am \
 Diese Befunde qualifizieren Ablauf, Bindung und Negativentscheidungen. Die
 [historischen sechs Vergleichspaare](RESULTS.md), ihr Informationsvorteil
 durch gegebene Ableitungen und die Grenze des gezählten Vorwärtsaufwands
-bleiben unverändert. Kontinuierliche Fehlerzertifikate, Ableitungsschätzung
-aus Rauschen, zeitliche Kontrollableitungsgrenzen, robuste Regelung und
-globale Stabilität sind weiterhin offene Anforderungen.
+bleiben unverändert. Die neuen allgemeinen Zeitplanprüfungen vergleichen
+kleine quadratische Programme unabhängig mit aktiver Mengenaufzählung und
+prüfen Skalierung, Ressourcenstatus, Abbruch, Transport und echte Katalognutzung.
+Symbolische Ableitungen werden gegen unabhängige analytische Ausdrücke geprüft.
+Kontinuierliche Fehlerzertifikate, belastbare Ableitungsschätzung aus Rauschen,
+robuste Regelung und globale Stabilität sind weiterhin offene Anforderungen.
+Das [getrennt eingefrorene Robustheitspanel](../inverse-slew-20261212/README.md)
+bewahrt zwei anfänglich negative Versionen und ihre Quellsnapshots. Die aktuelle
+achtteilige analytische Bestätigung erreicht sechs ratenzulässige und genaue
+Zeitpläne gegenüber null beim unabhängigen Basispfad. Dafür steigt der deklarierte
+Konstruktionsaufwand stark. Zwei Ressourcenlimits, durchgehend negative
+Rauschfälle, Forcing-Mismatch und der ungelöste variable akustisch skalierte
+Simulationsfall bleiben sichtbar; daraus folgt kein allgemeiner Laufzeitgewinn.

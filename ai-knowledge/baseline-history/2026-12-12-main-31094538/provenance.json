@@ -1,0 +1,53 @@
+{
+  "schema": "regelsuche.accepted-context-reference/v1",
+  "acceptedCommit": "31094538ac4c773da1749159cce193ac42a6f1b9",
+  "acceptedTree": "7ecc9f3ed200ae29cf5f117cc27a00290b916228",
+  "testedMerge": "a91681efa891355e33913495404de25368c0fa2b",
+  "testedTree": "7ecc9f3ed200ae29cf5f117cc27a00290b916228",
+  "orderedParentsEqual": true,
+  "originalCi": 48979231210,
+  "originalCiEvent": "pull_request",
+  "originalCiHead": "4eb1c555af9e2fd3c4f374d80d82a89fe057b77c",
+  "actualCiCheckJob": 150668684380,
+  "acceptedAt": "2026-12-12T14:36:07Z",
+  "artifactId": 16622190091,
+  "archiveBytes": 29446534,
+  "archiveSha256": "1c9f21eef9f19efe124b7ad094e1c525c1a13cce1e48ffe8037eecfdb3c34f32",
+  "verifiedIndexedMembers": 307,
+  "verifiedTrackedSourceCopies": 67,
+  "baselineSource": "Complete unchanged native eleven-field projection of full original hosted reports from the already fully qualified PR tree, after regular merge to byte-identical actual main.",
+  "pendingCandidateSuppliesReferenceValues": false,
+  "postMergeMainPushCompletionClaimed": false,
+  "originalAcceptedMetricsSnapshotDownloaded": false,
+  "activeBaselineByteIdenticalToGeneratedSnapshot": true,
+  "acceptedMetrics": {
+    "schemaVersion": 1,
+    "estimatedContextTokens": 1211445.0,
+    "conceptRadius": 158.0,
+    "dependencyRadius": 403.0,
+    "knowledgeDensity": 347.47058823529414,
+    "contextLocality": 0.0,
+    "compressionRatio": 0.009905526045342545,
+    "aiCognitiveComplexity": 1412.945,
+    "aiCognitiveDebt": 1352.3155882352942,
+    "aiContextDebt": 12.74,
+    "contextDebtModelVersion": "context-footprint-v3"
+  },
+  "acceptedSnapshotSha256": "97f0e9f3fdcaf29a7489c2ef17f804bb33812030e412794a246f59a455333967",
+  "previousReference": {
+    "acceptedCommit": "e7e4c9290e29f85a254eea6948124c87cdccc4f5",
+    "file": "previous-reference.json",
+    "sha256": "5e32114e53f8d30bf9f055bd02ec5524091796ce413f1d560a28b1a585ea915f"
+  },
+  "unchangedPolicySha256": {
+    "config/quality/complexity-hotspots.json": "67cfc003891fcb8765a0d9999ce68fe4d65f357d189af21d099d6e3dbb3b50d4",
+    "ai-knowledge-verification/build.gradle": "d98aab126212c0a594a46faf9b94fc01b3adcbb98c491d6b2aeb5549792b891b",
+    "gradle/ai-knowledge-verification.gradle": "5745c2bfe9d8b2a2584334dbd25c159ee032239cc45a1ec7d847a12d24809782",
+    "gradle.properties": "2d0c622ff20ce78d0432c004df2dba7af170bdb50f5ce68faffdc5bcd1f1b285",
+    "settings.gradle": "4f0aede6b6e36d32fa8fc84f301bed1d98fe0d295d2775d0d1aa32a6a34265af",
+    "ai-knowledge/capabilities.seed.yaml": "16d64630109485ca14a5c1566d64084f3b932d7edf52bf70facd4274de0b8d0b",
+    "ai-knowledge/claims.seed.yaml": "013935ebad67ff3868602be8c68b73dba723610ad5ba728113f87e114f3dc108"
+  },
+  "workflowSha256": "a8a257a47cb5387a3e32d1205915ceba7c304cab0344a57312134903719df4e7",
+  "projectionIsFreshCandidateQualification": false
+}

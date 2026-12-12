@@ -1,0 +1,41 @@
+
+Thanks for using JUnit! Support its development at https://junit.org/sponsoring
+
+╷
+└─ JUnit Jupiter ✔
+   └─ MathRenderingVisualTest ✔
+      └─ overlayReadinessWaitsForMovingBackgroundLabel(String) ✔
+         ├─ [1] "linear" ✘ A stationary first formula must not release a screenshot while its background still moves ==> expected: <finished> but was: <running>
+         ├─ [2] "steps(1, end)" ✘ A stationary first formula must not release a screenshot while its background still moves ==> expected: <finished> but was: <running>
+         └─ [3] "javascript" ✘ A stationary first formula must not release a screenshot while its background still moves ==> expected: <finished> but was: <running>
+
+Failures (3):
+  JUnit Jupiter:MathRenderingVisualTest:overlayReadinessWaitsForMovingBackgroundLabel(String):[1] "linear"
+    MethodSource [className = 'de.regelsuche.e2e.MathRenderingVisualTest', methodName = 'overlayReadinessWaitsForMovingBackgroundLabel', methodParameterTypes = 'java.lang.String']
+    => org.opentest4j.AssertionFailedError: A stationary first formula must not release a screenshot while its background still moves ==> expected: <finished> but was: <running>
+       org.junit.jupiter.api.Assertions.assertEquals(Assertions.java:1210)
+       de.regelsuche.e2e.MathRenderingVisualTest.overlayReadinessWaitsForMovingBackgroundLabel(MathRenderingVisualTest.java:250)
+  JUnit Jupiter:MathRenderingVisualTest:overlayReadinessWaitsForMovingBackgroundLabel(String):[2] "steps(1, end)"
+    MethodSource [className = 'de.regelsuche.e2e.MathRenderingVisualTest', methodName = 'overlayReadinessWaitsForMovingBackgroundLabel', methodParameterTypes = 'java.lang.String']
+    => org.opentest4j.AssertionFailedError: A stationary first formula must not release a screenshot while its background still moves ==> expected: <finished> but was: <running>
+       org.junit.jupiter.api.Assertions.assertEquals(Assertions.java:1210)
+       de.regelsuche.e2e.MathRenderingVisualTest.overlayReadinessWaitsForMovingBackgroundLabel(MathRenderingVisualTest.java:250)
+  JUnit Jupiter:MathRenderingVisualTest:overlayReadinessWaitsForMovingBackgroundLabel(String):[3] "javascript"
+    MethodSource [className = 'de.regelsuche.e2e.MathRenderingVisualTest', methodName = 'overlayReadinessWaitsForMovingBackgroundLabel', methodParameterTypes = 'java.lang.String']
+    => org.opentest4j.AssertionFailedError: A stationary first formula must not release a screenshot while its background still moves ==> expected: <finished> but was: <running>
+       org.junit.jupiter.api.Assertions.assertEquals(Assertions.java:1210)
+       de.regelsuche.e2e.MathRenderingVisualTest.overlayReadinessWaitsForMovingBackgroundLabel(MathRenderingVisualTest.java:250)
+
+Test run finished after 4849 ms
+[         3 containers found      ]
+[         0 containers skipped    ]
+[         3 containers started    ]
+[         0 containers aborted    ]
+[         3 containers successful ]
+[         0 containers failed     ]
+[         3 tests found           ]
+[         0 tests skipped         ]
+[         3 tests started         ]
+[         0 tests aborted         ]
+[         0 tests successful      ]
+[         3 tests failed          ]

@@ -9,7 +9,7 @@ import java.util.Objects;
  * parameters and iterations. These counts are not elapsed-time limits. Zero candidates or
  * evaluations disables extra work; zero iterations still permits an affine outer fit.
  * Callback generation and feedback are cooperative caller-owned work, not metered by these
- * core-fit counters. Neither allocation mode is a callback, process or elapsed-time sandbox.
+ * core-fit counters. No allocation mode is a callback, process or elapsed-time sandbox.
  */
 public record EquationCandidateBudget(int maxCandidates, int maxNodes, int maxDepth, int maxParameters,
                                       int maxIterations, long maxEvaluations, int maxPopulation,
@@ -20,8 +20,11 @@ public record EquationCandidateBudget(int maxCandidates, int maxNodes, int maxDe
      * Integer remainders go to stable identifiers ({@code provider:<id>} and
      * {@code option:recursive_formula}) in lexical order. A zero share in either resource
      * skips that stage. Unspent reservations are not reclaimed or used for restarts.
+     * INTERACTIVE runs each stage once in caller order, shares preceding fitting-only
+     * formulas and divides the actual remaining work among the remaining stages.
+     * Unspent work is therefore available to later stages; no holdout steers allocation.
      */
-    public enum Allocation { SEQUENTIAL, FAIR }
+    public enum Allocation { SEQUENTIAL, FAIR, INTERACTIVE }
 
     /** Preserves the original constructor and sequential scheduling. */
     public EquationCandidateBudget(int maxCandidates, int maxNodes, int maxDepth, int maxParameters,

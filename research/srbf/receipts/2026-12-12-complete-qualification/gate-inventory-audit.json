@@ -1,0 +1,42 @@
+{
+  "schema": "regelsuche-srbf-collection-audit/v1",
+  "qualification_source_commit": "d2a8e0b053cf463a04b6dab1f66ce10e90b158df",
+  "scope": "Read-only inventory of prior original collection and JUnit artifacts; no new tests or fits.",
+  "collection": {
+    "local_path": "/tmp/rsqual-upstream-collected.log",
+    "sha256": "9f1d1c3f5c4332b8a5cb3bede170807820b258dbdf39ca40109961f683e90572",
+    "cases": 2324,
+    "unique": 2324
+  },
+  "junit": {
+    "local_path": "/tmp/rsqual-upstream-pytest-final.xml",
+    "sha256": "dc962088db6839a00a3d24a9b033b537521e1798c640e8636fb4a3c27854c3f4",
+    "cases": 2324,
+    "unique": 2324
+  },
+  "missing": 0,
+  "unexpected": 0,
+  "optional_skips": {
+    "tests.test_eval.test_bingo_worker#test_the_worker_matches_the_installed_bingo": "pytest.skip",
+    "tests.test_eval.test_draw_acceptance#test_an_attempts_journal_timing_leaves_out_the_catalogs_setup": "pytest.xfail",
+    "tests.test_eval.test_dso_worker#test_numba_functions_are_cached_on_disk_and_not_compiled_here": "pytest.skip",
+    "tests.test_eval.test_gpgomea_worker#test_the_configuration_names_only_arguments_the_real_regressor_takes": "pytest.skip",
+    "tests.test_eval.test_operon_worker#test_the_configuration_names_only_arguments_the_real_regressor_takes": "pytest.skip",
+    "tests.test_eval.test_qlattice_worker#test_a_real_fit_returns_a_string_that_computes_the_model": "pytest.skip",
+    "tests.test_eval.test_qlattice_worker#test_the_calls_name_only_arguments_the_real_functions_take": "pytest.skip",
+    "tests.test_eval.test_qlattice_worker#test_the_stand_in_model_predicts_as_the_real_one": "pytest.skip",
+    "tests.test_eval.test_rilsrols_worker#test_the_stand_in_matches_the_real_regressor": "pytest.skip",
+    "tests.test_eval.test_tisr_worker#test_the_stand_in_reports_what_the_real_environment_reports": "pytest.skip",
+    "tests.test_pairstats_parity#test_pairstats_equals_the_exporter_on_real_rows": "pytest.skip"
+  },
+  "skip_allowlist_matches_original_result": true,
+  "historical_blob": "103c0f90b08164c9dd73807b7d13ca43c46b542a:src/srbf/aggregate.py",
+  "historical_blob_available": true,
+  "adapter_test_file_count": 8,
+  "final_java_contract_counts": {
+    "MavenSrbfQualificationTest": 6,
+    "MavenCavaContainerQualificationTest": 12,
+    "MavenWorkflowSemanticsContractTest": 13,
+    "MavenTestTimeoutContractTest": 1
+  }
+}

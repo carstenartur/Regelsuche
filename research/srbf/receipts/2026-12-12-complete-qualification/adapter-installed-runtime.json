@@ -1,0 +1,37 @@
+{
+  "schema": "regelsuche-installed-adapter-runtime/v1",
+  "installation": {
+    "schema": "regelsuche-benchmark-installation/v1",
+    "source_commit": "f4399cc91f49a48840f9b886168e2c6bdd6a7cbd",
+    "source_tree": "24258a919c78eace95a6118b42a5d785169b0426",
+    "source_dirty": true,
+    "jars": {
+      "jackson-annotations-2.23.jar": "e5b60c3088e0887b290ff9226394354589a1dad583743944b7f5538661056b4c",
+      "jackson-core-2.23.0.jar": "449798beb4c4ec26de9cc25b39ca2198036883fb905ca968cbef7136d19a25d9",
+      "jackson-databind-2.23.0.jar": "abd1edd2736c764da03fe6cb7a9de70d48dd0a198aed131604c564bff62f9cc1",
+      "jackson-dataformat-yaml-2.23.0.jar": "971bce7e65b63c7f78965c29aa35370143f01e21a420d02bb3cde32069360689",
+      "regelsuche-core-0.5.5-SNAPSHOT.jar": "6ccc7880f19ae40247d98b23cc3b8f348eb1326cd7962ddd9ff47bf659055d78",
+      "regelsuche-discovery-0.5.5-SNAPSHOT.jar": "e3c792bfe6c62d9895fed38ad94b7d3c77d32dffb35c52d01eb5b2aa6010529b",
+      "regelsuche-discovery-sdk-0.5.5-SNAPSHOT.jar": "a399e47a2d760dc60f4ddb316f321b4a78aa59eb162c0eeddffc72df999180f4",
+      "regelsuche-egraph-0.5.5-SNAPSHOT.jar": "efd042c72f219da479eaeb3e8a0b2b2e05e6ce29579deeeecc8385707c0694e9",
+      "regelsuche-extension-api-0.5.5-SNAPSHOT.jar": "f4ec80a8aa21cc62bcc12153476efbca454d613ba69ff2a01554b1bec118e044",
+      "regelsuche-math-algorithms-0.5.5-SNAPSHOT.jar": "19c086b6618ad7b111507782288d6758587c54607a861c1c0d7ae8b9b97ca167",
+      "regelsuche-measurement-core-0.5.5-SNAPSHOT.jar": "1c16199cc2ca609707ba7d0bf88203895d40d93a647e522b8cfcbaeaadc72b7c",
+      "regelsuche-search-0.5.5-SNAPSHOT.jar": "ad724d522292a679a46b2fec22f2c10fedfdee89a13b848d0867a81844a5e464",
+      "regelsuche-solver-ir-0.5.5-SNAPSHOT.jar": "cc681ee28aa9e8cb811aad68bb19e848d1215a88afa11fd46ec0b007c9b6da48",
+      "regelsuche-validation-0.5.5-SNAPSHOT.jar": "d3c687cf25ee832fc251679698a3c08b06feab7a0a1c1101fe2622d4c3727ba3",
+      "snakeyaml-2.5.jar": "e6682acf1ace77508ef13649cbf4f8d09d2cf5457bdb61d25ffb6ac0233d78dd"
+    },
+    "python": {
+      "regelsuche_srbench_equations.py": "6be136bc4cc29cdde28832a5113cb68198ce6df096787dcf31962330f5a3a486",
+      "regelsuche_srbench_regressor.py": "ac7fb4773ce129543563919c8666ed1ef9afcae31bb7898d0451f9b2adaf31ca"
+    },
+    "tests_executed_by_install": false
+  },
+  "classpath": "/tmp/rsqual-worker-venv/share/regelsuche/*",
+  "test_python": "/workspace/scratch/acd1e38c6dea/providers-venv/bin/python",
+  "pythonpath": "/tmp/regelsuche-adapter-qualification-20261212/research/srbench/experiment:/tmp/rsqual-worker-venv/lib/python3.12/site-packages",
+  "java_home": "/workspace/scratch/439a01492006/tooling/jdk-25.0.5.1+2",
+  "maven_memory": "-Xmx1024m -XX:MaxMetaspaceSize=256m",
+  "source_note": "In-tree installer includes current files; tracked changes at installation are documentation only, and the manifest reports the dirty tree honestly."
+}
