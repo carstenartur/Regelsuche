@@ -172,9 +172,30 @@ not change which tasks, assertions or artifact contracts are executed.
 
 ## Context-debt trend baseline
 
+### Accepted main d6187057 reference after completed main qualification (2026-12-11)
+
+The active reference is accepted main `d6187057d41058ffcc3994156e245424524ca775`,
+tree `eb432d3047e4ec948517ab4c9c23439cc3a40857`: **1,191,435** context units,
+concept radius **157**, normalized context debt **12.86**. Original
+[push CI 48815780488](https://github.com/carstenartur/Regelsuche/actions/runs/48815780488)
+passed all fourteen source authorities, aggregate `ciCheck` and report publication;
+the retained original query binds the returned run to the complete SHA and push
+event without inventing fields omitted by the connector. A fresh complete native
+reproduction of its 9,453 tracked blobs passes against its own committed reference
+at **+14,940**, below the unchanged **+15,000** allowance, plus all hotspot,
+historical/Java artifact and eight historical negative-control checks.
+The [source, tool, runtime, policy, CI and rejection provenance](../ai-knowledge/baseline-history/2026-12-11-main-d6187057/README.md)
+retains the preceding baseline and unchanged e9f9d88e rejection at **+15,120**.
+The rejected candidate adds exactly one document's **180** fixed context units
+over accepted main; its increased method-complexity counts violate no corresponding
+gate. The active baseline is the complete byte-identical accepted-main snapshot.
+No pending feature supplies reference values, and no policy, threshold, selector,
+weight or old history changes. Each resulting tree still needs fresh native
+extraction and full CI.
+
 ### Accepted main a8e5c76d reference after completed main qualification (2026-12-11)
 
-The active reference is accepted main `a8e5c76dda156efc530580a981d3a97019b64188`,
+The reference at this checkpoint was accepted main `a8e5c76dda156efc530580a981d3a97019b64188`,
 tree `64c9a1441692dee9ac9ffa570f25a0a2b88adc0a`: **1,176,495** context units,
 concept radius **155**, normalized context debt **12.92**. Its original
 [push CI 48755167859](https://github.com/carstenartur/Regelsuche/actions/runs/48755167859)

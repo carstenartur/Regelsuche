@@ -1,0 +1,246 @@
+{
+  "schema": "retained-native-file-manifest/v1",
+  "source_revision": "d6187057d41058ffcc3994156e245424524ca775",
+  "files": {
+    "NativeKnowledgeMain.java": {
+      "bytes": 746,
+      "sha256": "06cd3f86886477ae39d4563c74efbfb5fdf9463f02afe8fa9c43badd46f00ace"
+    },
+    "accepted-main-ci-query.json": {
+      "bytes": 914,
+      "sha256": "b863aec89aae28cb0d04253d654a1f4233ec586c3c5bd4c2240118c0f34482f9"
+    },
+    "accepted-main-ci-response.json": {
+      "bytes": 411,
+      "sha256": "990d1fc1ea5e8d0738b11a73c5d4b982650c680f4e50d6d913ac91264676386c"
+    },
+    "accepted-main-commit-response.json": {
+      "bytes": 323026,
+      "sha256": "66fe11fa274d8ae7be8659d1b2903ed5e448861935e99a1d4e4553cf24a8ce63"
+    },
+    "accepted-main-jobs-response.json": {
+      "bytes": 42054,
+      "sha256": "73018ea7be54f73e4f0ec412697175819150b47ed8b2bd6bc0ddf5824ab41010"
+    },
+    "commands.json": {
+      "bytes": 16044,
+      "sha256": "c894fb77a2a930ccd884aa6e3ffe862b3b7f7f4e7b15746ed121e2d2e5136352"
+    },
+    "compile-native.log": {
+      "bytes": 110,
+      "sha256": "66bcca1c459c184393ca1ea31a078957c7f00ee39c306aba62c0f924af7bc171"
+    },
+    "compile-reporters.log": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "compiled-class-manifest.json": {
+      "bytes": 11722,
+      "sha256": "b3908e3ecb1088242b99987ad06689728005342dbe77a1170655db7a06b35f6f"
+    },
+    "extractor-dependency-verification.json": {
+      "bytes": 7249,
+      "sha256": "8b285a8027b7d6f064e7ccf2a378bc4dd6c3ad0f5ff22c41a48fdc8ec9d6c058"
+    },
+    "extractor-source-verification.json": {
+      "bytes": 15810,
+      "sha256": "12a129e6406112cef0bc8fb8a200e029bfb9e21d0a4b2540b5c267af3983a152"
+    },
+    "historical-artifacts.log": {
+      "bytes": 109,
+      "sha256": "de4a6a61117cdb7bf187929389aeb39c9290174e079b38ce0c1ae690441ad05f"
+    },
+    "historical-negative-controls.log": {
+      "bytes": 106,
+      "sha256": "fc23540c8545d4075fe2f0420accd022e74e5566176c3bd4c597964ff02c2e14"
+    },
+    "hotspot.log": {
+      "bytes": 57,
+      "sha256": "513066c419be2cf1bc353747af7650506325919fee08c43a2f11a38d4223dd62"
+    },
+    "hotspot/complexity-hotspot-report.json": {
+      "bytes": 23882,
+      "sha256": "1cd20a019fb92f3490df5f12301250cee5c4331befe1853cb8e781af5496af26"
+    },
+    "hotspot/complexity-hotspot-report.md": {
+      "bytes": 4649,
+      "sha256": "29ff3f38c55648016aa1d8a064b04aec02198f03857571ca6b7a78b84b2111a4"
+    },
+    "java-artifacts.log": {
+      "bytes": 109,
+      "sha256": "de4a6a61117cdb7bf187929389aeb39c9290174e079b38ce0c1ae690441ad05f"
+    },
+    "native.log": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "qualification-orchestrator.py": {
+      "bytes": 8056,
+      "sha256": "9a8163cd40519440d846ae3519f157770e0efbcb91fc8a7b9e60fd3b85884268"
+    },
+    "qualification.json": {
+      "bytes": 35026,
+      "sha256": "02911a1b40d697e1affeebe56647bd64630a5575b9f4ce6237823207a0a89737"
+    },
+    "report/benchmark.html": {
+      "bytes": 1933,
+      "sha256": "ca651eb34086dbb7138d5c3b34a7925263bff8464fcf6ec053f243b64b22bc0d"
+    },
+    "report/benchmark.json": {
+      "bytes": 1776,
+      "sha256": "b0f7f7df36ff371be824315dcf2ff7b8b4b3c22025ec7e12bb13cf8cdb11dccc"
+    },
+    "report/capabilities.json": {
+      "bytes": 179911,
+      "sha256": "96f69a91dcb535ca07695f45d79565afcf41a30a5028461ebb2c1ff3a2f44de5"
+    },
+    "report/check.json": {
+      "bytes": 10189,
+      "sha256": "d903915636fde5f155de65c072bc2fe4ca9e8a2bf3f85695867fa86ce52ee9ba"
+    },
+    "report/claims.json": {
+      "bytes": 10730,
+      "sha256": "b522704dafe348f98c21888d4c4668461ad9ae678f92be3b899cc9813055a8e3"
+    },
+    "report/classes.json": {
+      "bytes": 18004926,
+      "sha256": "3f7c6c543f5c205486230d9f4ec39dd7cdc783cfda8b34ce27590a911f30cce6"
+    },
+    "report/complexity.html": {
+      "bytes": 21173,
+      "sha256": "02604ab06b3b4dc395bf0a68e796b33b047fb8c320d91985dd068f49cafc4173"
+    },
+    "report/complexity.json": {
+      "bytes": 20896,
+      "sha256": "523e697acd501812c2a946229ff30418a097be3f8b0675bf7d857e253fa5b8f1"
+    },
+    "report/context-packs/counterexample-search.json": {
+      "bytes": 20735,
+      "sha256": "e9b4736f83ab0b1747beb4870d7e3103c2f76f67f0886e894daf0d9931eb778a"
+    },
+    "report/context-packs/discovery.json": {
+      "bytes": 50651,
+      "sha256": "b063d0d430372c08fa5f409000772c38e1fcf1b214ce5d4b4e38e8ff02de4979"
+    },
+    "report/context-packs/equality-saturation.json": {
+      "bytes": 3792,
+      "sha256": "ab0fa3e05cb41f6b9e095b5cf543e2ec85378f4ffd7b216a37e506aad129d2d7"
+    },
+    "report/context-packs/exact-matrix-representation.json": {
+      "bytes": 5589,
+      "sha256": "975a23e14b1294114d1873a4cb8eeafbffc0ccfe687a3fd349f05138dbb1f3d2"
+    },
+    "report/context-packs/historical-rediscovery-diagnostics.json": {
+      "bytes": 2220,
+      "sha256": "b06de43a413e676bc96452c0937861b714275743b0cdaf3e221c131f748b90b8"
+    },
+    "report/context-packs/hypothesis-mining.json": {
+      "bytes": 30251,
+      "sha256": "255ad88ab6abc45e9ab9da1407201dfe5b4e9259b0d88f4cc87023a4a86f6299"
+    },
+    "report/context-packs/index.json": {
+      "bytes": 4184,
+      "sha256": "a3e629aced50eb72f29d3a845375d5a183fe8ee9ec4d7c8ebacf54abd33777b0"
+    },
+    "report/context-packs/maven-build-contract.json": {
+      "bytes": 619,
+      "sha256": "71ac265c052fba6d9278a11308d33ffc7333f9123e27851bf53ac069a62cfceb"
+    },
+    "report/context-packs/persistence.json": {
+      "bytes": 15856,
+      "sha256": "1500a01a56bb5ab4ce6f8276601c0ab01da21fe0ed9dfdd298a549beef9fb08b"
+    },
+    "report/context-packs/polynomial-factorization.json": {
+      "bytes": 24589,
+      "sha256": "e588f2313acf0f6316f9d32e0bf501d3fae38507436b186e993ebe7aae3fa350"
+    },
+    "report/context-packs/proof-carrying-showcase.json": {
+      "bytes": 4668,
+      "sha256": "d1967d09258a552268621e3ad489be7db35556548f8dfd187a95e9ef3d6a4526"
+    },
+    "report/context-packs/proof-workflows.json": {
+      "bytes": 19717,
+      "sha256": "81bce5a6c4fc1092b5221ff7589ef2058f9b7db7f347be67171136089f85f7d5"
+    },
+    "report/context-packs/public-java-sdk.json": {
+      "bytes": 2304,
+      "sha256": "50e1efd8602644cc600194b6b9900102d7a300f8dbbb7eb92d3db7221527669d"
+    },
+    "report/context-packs/rewrite-search.json": {
+      "bytes": 91554,
+      "sha256": "b4fa211829d0936ae1ae7300d666ac415b61680f01e64451ade670573c85be60"
+    },
+    "report/context-packs/schematic-exact-plan-replay.json": {
+      "bytes": 7759,
+      "sha256": "64285551e31bf644e722c910f3f07878379eded4386c422175d78721bdf18583"
+    },
+    "report/context-packs/static-reference-publication.json": {
+      "bytes": 736,
+      "sha256": "54339d738168b55990472c08121059b2dfadce953484e1b76c11ce4b9aa5bbf5"
+    },
+    "report/context-packs/verified-trace-strategy-learning.json": {
+      "bytes": 2673,
+      "sha256": "7d365b35775efd2fa11ab17e6bbdfde4eba47bc54d27d5f5e9e8f4a3ff2b9130"
+    },
+    "report/context-packs/web-workbench.json": {
+      "bytes": 31085,
+      "sha256": "c2f113cc5387e34c64a25ceeee1c96cbb6e5bf7e80d44e942808624d659d1724"
+    },
+    "report/dependencies.json": {
+      "bytes": 59587,
+      "sha256": "81d17055ea2125a53b87f82ec41d43655bc308c8957d71f15d0e53802c5d9713"
+    },
+    "report/docs.json": {
+      "bytes": 1003514,
+      "sha256": "a17dca78f9865a76f440d56adbada2f0a7f59b1ae3de184d3feeafb3be06e12e"
+    },
+    "report/evidence.json": {
+      "bytes": 1817,
+      "sha256": "929e17ec21b13e1aadc30438f97fdcc23f705668cb403911e122e591f18fa52e"
+    },
+    "report/index.json": {
+      "bytes": 207,
+      "sha256": "e735bde9b871d42c71f1af2bc295dde8773565e568bb01c399dbf4fc51dc2c9b"
+    },
+    "report/metrics-snapshot.json": {
+      "bytes": 342,
+      "sha256": "875c897a5f5e67372a2d2c36252c58d8a8501620289dd579582b04b44abb35c8"
+    },
+    "report/modules.json": {
+      "bytes": 65312,
+      "sha256": "c4ff7345c97ddb29927a7974b619de214360b1df3a4b1b86b615a69891cc6206"
+    },
+    "report/optimization.html": {
+      "bytes": 35408,
+      "sha256": "b262eaf8ed0ef7d124d677879a9e24f88117cec115ea5eba56206b5c34d8707d"
+    },
+    "report/optimization.json": {
+      "bytes": 34743,
+      "sha256": "9948a39f03a88d98d695fd76d60189a1865ffe0d8aed512629d73dbc13c0bbc7"
+    },
+    "report/review-context.md": {
+      "bytes": 36906,
+      "sha256": "7bd262d8b8d57b4f7e97926db31cc9231aac68e98a43bd59c2935f07203a8861"
+    },
+    "report/tests.json": {
+      "bytes": 13400517,
+      "sha256": "aa51ae1fcbacd6281450ee4a7eaecc0ddc39146a3a9b5c7e424c3030e336ba40"
+    },
+    "report/trend.html": {
+      "bytes": 2171,
+      "sha256": "6ad69b7662d2bd5bc41b5da10adb007ad34f9ab8128b7ecdf806fba7522c75db"
+    },
+    "report/trend.json": {
+      "bytes": 2022,
+      "sha256": "e3ddc3ba36bab74dba8992f01ddba0fe2b9d15677cc9be17e50e53900da807cc"
+    },
+    "runtime.json": {
+      "bytes": 2618,
+      "sha256": "590be9b9ae5c44dd38be38d0973ca4d7deff6d2593c09337dca5ce246a729afd"
+    },
+    "source-manifest.json": {
+      "bytes": 3451301,
+      "sha256": "f869b9a27bb243b0d29872f1cf64244f640fd73d5425e4c63ca093b3404bc8d3"
+    }
+  }
+}

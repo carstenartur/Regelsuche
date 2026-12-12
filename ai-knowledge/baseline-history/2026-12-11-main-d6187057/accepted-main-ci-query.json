@@ -1,0 +1,22 @@
+{
+  "schema": "connector-query-receipt/v1",
+  "tool": "mcp__codex_apps__github_fetch_commit_workflow_runs",
+  "arguments": {
+    "commit_sha": "d6187057d41058ffcc3994156e245424524ca775",
+    "repo_full_name": "carstenartur/Regelsuche",
+    "event": "push"
+  },
+  "response_file": "accepted-main-ci-response.json",
+  "response_sha256": "990d1fc1ea5e8d0738b11a73c5d4b982650c680f4e50d6d913ac91264676386c",
+  "recorded_at_utc": "2026-12-11T18:31:41.077258+00:00",
+  "tool_contract": "Fetch up to 100 GitHub Actions runs with the given head commit SHA and trigger event.",
+  "recorded_from": "successful tool invocation in this active root turn",
+  "run_detail_fields_not_returned": [
+    "head_sha",
+    "event",
+    "head_branch",
+    "created_at",
+    "updated_at"
+  ],
+  "claim": "The successful run48815780488 was returned by the explicitly filtered SHA+push query. No missing run-detail fields are fabricated."
+}
