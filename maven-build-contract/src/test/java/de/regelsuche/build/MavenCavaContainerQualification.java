@@ -38,6 +38,7 @@ class MavenCavaContainerQualification {
         "experiment/methods/regelsuche/regressor.py");
     static final List<String> ADAPTER_TEST_FILES = List.of(
         "research/srbench/test_regressor.py", "research/srbench/test_provider_catalog.py",
+        "research/srbench/test_search_deadline.py",
         "research/srbench/test_native_export.py", "research/srbench/test_compare.py",
         "research/srbench/test_surface_audit.py", "research/srbench/compare.py",
         "research/srbench/benchmark_worker.py", "research/srbench/audit.py", "research/srbench/repeats.py",
@@ -350,6 +351,7 @@ class MavenCavaContainerQualification {
             "--env", "PYTEST_DISABLE_PLUGIN_AUTOLOAD=1", "--workdir", "/qualification/research", image,
             "python", "-m", "pytest", "-q", "-p", "no:cacheprovider", "--junitxml=/tmp/adapter-tests.xml",
             "srbench/test_regressor.py", "srbench/test_provider_catalog.py", "srbench/test_native_export.py",
+            "srbench/test_search_deadline.py",
             "srbench/test_compare.py", "srbench/test_surface_audit.py", "srbf/test_worker.py",
             "srbf/test_export.py", "srbf/test_provider_transport.py");
     }
