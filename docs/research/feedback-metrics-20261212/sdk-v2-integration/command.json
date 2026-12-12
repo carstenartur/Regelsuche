@@ -1,0 +1,15 @@
+{
+  "cwd": "/workspace/scratch/acd1e38c6dea/Regelsuche-feedback-sdk-integrated",
+  "command": [
+    "/workspace/scratch/acd1e38c6dea/run-maven.sh",
+    "-B",
+    "-Pfull",
+    "-pl",
+    "app",
+    "-am",
+    "-Dtest=StrategyCodeReferencesTest,RootMeanSquareErrorTest,PolynomialFeedbackRefinementTest,PolynomialFeedbackSelectionTest,FeedbackValidationScaleTest,FeedbackRefinementDiscoveryTest,DynamicsDiscoveryTest,KnotInteractionCandidatesTest,KnotInteractionProviderTest,KnotInteractionDiscoveryTest,EquationProviderPortfolioTest,ConfiguredEquationSearchTest,ConfiguredEquationValidationTest,ConfiguredProviderIntegrationTest,ActiveProviderPortfolioTest,ActiveExperimentServiceTest,ActiveEquationExperimentsTest,ActiveExperimentParityTest,ActiveExperimentCommandTest,ScientificMonitorCommandTest,EquationFitProviderCliTest,EquationFitCliTest,NativePredictorDiscoveryTest,PreparedEquationTest,ScientificNativeProgramCodecTest",
+    "-Dsurefire.failIfNoSpecifiedTests=false",
+    "test"
+  ],
+  "official_study_or_evaluation_enabled": false
+}

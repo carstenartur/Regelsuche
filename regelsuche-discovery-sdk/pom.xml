@@ -59,8 +59,10 @@
         <compileSourceRoots><compileSourceRoot>${project.build.sourceDirectory}</compileSourceRoot></compileSourceRoots>
         <outputDirectory>${project.build.directory}/strict-classes</outputDirectory>
         <testIncludes><testInclude>**/RegelsucheDiscovery.java</testInclude>
-          <testInclude>**/ActiveEquationExperiments.java</testInclude>
-          <testInclude>**/EquationFitCli.java</testInclude></testIncludes>
+          <testInclude>**/PreparedEquation.java</testInclude>
+          <testInclude>**/EquationFitCli.java</testInclude>
+          <testInclude>**/EquationNativeExport.java</testInclude>
+          <testInclude>**/EquationPredictCli.java</testInclude></testIncludes>
         <compilerArgs><arg>-Xlint:all</arg><arg>-Werror</arg></compilerArgs>
         <failOnWarning>true</failOnWarning>
       </configuration>
@@ -80,11 +82,17 @@
           <testInclude>**/RecursiveFormulaDiscoveryTest.java</testInclude>
           <testInclude>**/RecursiveFormulaStudyTest.java</testInclude>
           <testInclude>**/AdditiveKnotDiscoveryTest.java</testInclude>
+          <testInclude>**/KnotInteractionDiscoveryTest.java</testInclude>
           <testInclude>**/ProjectedResponseDiscoveryTest.java</testInclude>
           <testInclude>**/BidirectionalEquationDiscoveryTest.java</testInclude>
           <testInclude>**/ConfiguredProviderIntegrationTest.java</testInclude>
-          <testInclude>**/ExistingEquationRecordPatternsTest.java</testInclude>
+          <testInclude>**/PreparedEquationTest.java</testInclude>
+          <testInclude>**/NativePredictorDiscoveryTest.java</testInclude>
+          <testInclude>**/ActiveEquationExperimentsTest.java</testInclude>
+          <testInclude>**/ActiveExperimentParityTest.java</testInclude>
           <testInclude>**/EquationFitProviderCliTest.java</testInclude>
+          <testInclude>**/EquationFitCliTest.java</testInclude>
+          <testInclude>**/EquationNativeExportTest.java</testInclude>
           <testInclude>**/PolynomialModulationDiscoveryTest.java</testInclude>
           <testInclude>**/ScientificLearningDiscoveryTest.java</testInclude>
           <testInclude>**/ScientificLearningStudyTest.java</testInclude>
@@ -132,10 +140,15 @@
         <testIncludes>
           <testInclude>**/DynamicsDiscoveryTest.java</testInclude>
           <testInclude>**/FeedbackRefinementDiscoveryTest.java</testInclude>
+          <testInclude>**/SilverboxRefinementStudyTest.java</testInclude>
+          <testInclude>**/SilverboxFrozenEvaluationTest.java</testInclude>
+          <testInclude>**/StableInputDynamicsDiscoveryTest.java</testInclude>
           <testInclude>**/DarbouxDiscoveryTest.java</testInclude>
           <testInclude>**/InverseOscillatorDiscoveryTest.java</testInclude>
           <testInclude>**/InverseControlPlatformTest.java</testInclude>
+          <testInclude>**/ResearchWorkflowCompositionTest.java</testInclude>
           <testInclude>**/DarbouxDomainCliTest.java</testInclude>
+          <testInclude>**/Darboux*Test.java</testInclude>
         </testIncludes>
         <compilerArgs><arg>-Xlint:all</arg><arg>-Werror</arg></compilerArgs><failOnWarning>true</failOnWarning>
       </configuration>

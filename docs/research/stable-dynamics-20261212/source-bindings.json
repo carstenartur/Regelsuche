@@ -1,0 +1,1037 @@
+{
+  "local_execution_commit": "e4d8ba4",
+  "local_protocol_commit": "9b31c52",
+  "commit_objects_required_for_replay": false,
+  "numeric_sources": [
+    {
+      "path": "source/StableSecondOrderDynamics.java",
+      "original_path": "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/StableSecondOrderDynamics.java",
+      "sha256": "7f886e0ec5ae9113e82d5f69363101845a5a38ff8e3f68b6a5e5dbcf16552606"
+    },
+    {
+      "path": "source/RootMeanSquareError.java",
+      "original_path": "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/numeric/RootMeanSquareError.java",
+      "sha256": "515d93d0c0fa2491d9226c97ee4693c40d2c17c8d715a9130110a3243ba7cb74"
+    },
+    {
+      "path": "source/CenteredLeastSquares.java",
+      "original_path": "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/CenteredLeastSquares.java",
+      "sha256": "b572823a43bf99f502817979a0dfa46d81b87b245e1023652ce1d04caf50fa79"
+    },
+    {
+      "path": "source/PolynomialFeedback.java",
+      "original_path": "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/PolynomialFeedback.java",
+      "sha256": "49d1cf32013dccff5c0842992186ca8d80f71f31971f293a398875c30a831dee"
+    },
+    {
+      "path": "source/ScientificFormula.java",
+      "original_path": "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/ScientificFormula.java",
+      "sha256": "755942e079ab9440f513c3a14a32f9ed6dc5d0c1f010bed30752e031865e3ff4"
+    },
+    {
+      "path": "source/StableDynamicsQualification.java",
+      "original_path": "regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/StableDynamicsQualification.java",
+      "sha256": "17b39dc23a1769a4adc2b3426d5d994f623623394a6ddaaa3faf77316b3de5dc"
+    }
+  ],
+  "core_sources": {
+    "path": "source/core-source.zip",
+    "sha256": "fffcbb676e87fce17cb1c64560f19b046a200f110895abf5faa68a2e44f3f326",
+    "files": [
+      {
+        "path": "de/regelsuche/algebra/QuadraticAnalyzer.java",
+        "sha256": "83d3ac08b3f06b2387aada62a2f27e333caca87a9b036a179a2d51820283f466"
+      },
+      {
+        "path": "de/regelsuche/algebra/QuadraticCoefficients.java",
+        "sha256": "f9f230d63ff641f39680728b8507860fd53f62e57cdaf5d88d5f353bec06155c"
+      },
+      {
+        "path": "de/regelsuche/api/IncubatingApi.java",
+        "sha256": "739069454f63bfe669606e68120594548c2bc02e68711fb9efe2c57de1890a78"
+      },
+      {
+        "path": "de/regelsuche/api/StableApi.java",
+        "sha256": "9ed3cbf5372d1342856335d8816796a0cfa319e98a37a1648ea01d5ed3252622"
+      },
+      {
+        "path": "de/regelsuche/api/package-info.java",
+        "sha256": "6f16c6637917a2404a34ac028439e8e952bd9b7deb8666db5d5083f241c16273"
+      },
+      {
+        "path": "de/regelsuche/assumption/Assumption.java",
+        "sha256": "32bb4d07df450b75fa99fd00e06c9ab844a33604a1815ee06d1336adf67c37c3"
+      },
+      {
+        "path": "de/regelsuche/assumption/AssumptionContext.java",
+        "sha256": "0ebecf21b758722e96cb106126604744c529ff3adf427c24f4e69e78d7e4a94f"
+      },
+      {
+        "path": "de/regelsuche/assumption/AssumptionEvaluation.java",
+        "sha256": "ed26d0a8f91a936bf56bdeae1ab8b3e961a18cd29428f21e18411cf9f21c4dd6"
+      },
+      {
+        "path": "de/regelsuche/assumption/AssumptionEvaluationDisposition.java",
+        "sha256": "f5fef7ae643b342b6235f825097010f30a94ac7ecbd5ce5be0a5e847c329a807"
+      },
+      {
+        "path": "de/regelsuche/assumption/AssumptionEvaluationEvidence.java",
+        "sha256": "393f5579c9ea5b26c5c87b5c9a878b6d0aac63251d9ba4afab1d10901f1daebe"
+      },
+      {
+        "path": "de/regelsuche/assumption/AssumptionEvaluator.java",
+        "sha256": "c1a11bf8529d2c5c082ec2c4f8ba6a89e104c816f248d9c7354461c930596957"
+      },
+      {
+        "path": "de/regelsuche/assumption/AssumptionEvaluatorPortfolio.java",
+        "sha256": "96de8b24668e849be781afa8d73f9e34c5648b29564bc2825ca9b035aadc804d"
+      },
+      {
+        "path": "de/regelsuche/assumption/AssumptionSignature.java",
+        "sha256": "8f3c79fabc948f568cfa40e46e4ee53f03297c493ab2909876fb5f9b6c1d9efb"
+      },
+      {
+        "path": "de/regelsuche/assumption/AssumptionTruthValue.java",
+        "sha256": "e92150e1fadf1b3bb712d5cc7484c811a53d82726ba34100c435caa00081e3c5"
+      },
+      {
+        "path": "de/regelsuche/assumption/ExpressionDefinedness.java",
+        "sha256": "ea50447135344bb8d07ad2645a3c20525aeec885826555991fc3a97ea146fa2c"
+      },
+      {
+        "path": "de/regelsuche/assumption/KnownAssumptionEvaluator.java",
+        "sha256": "fdd90469ac8cf098d6f7f247efe57c0060a36694ae4ad5f57dfa04fdcfcf1598"
+      },
+      {
+        "path": "de/regelsuche/ast/BinaryExpr.java",
+        "sha256": "c73056947fc1e3c90bbf8352e9cdbf6272c73939a640deacbbe14e618d729b2e"
+      },
+      {
+        "path": "de/regelsuche/ast/BinaryOperator.java",
+        "sha256": "d00fe49b6bf9c47ddddfee114cdb6b25b58b18714e610cdc02edcf98fa3d0571"
+      },
+      {
+        "path": "de/regelsuche/ast/Equation.java",
+        "sha256": "b1df8d6386fba77c95b6634e72b29d8759af5edd0b6f838e58cc3418d9c3cceb"
+      },
+      {
+        "path": "de/regelsuche/ast/Expr.java",
+        "sha256": "dbedc1ea42f6dd3118b8ef3784f915a6e5388737954e55ba07784932ae6257c3"
+      },
+      {
+        "path": "de/regelsuche/ast/ExpressionIdentity.java",
+        "sha256": "3a285ad2759e7f50774285cd53fb20770a96eb3ebe8f463be3daa0101776ab65"
+      },
+      {
+        "path": "de/regelsuche/ast/FunctionExpr.java",
+        "sha256": "ee0f9b76e3c4d5c4a48a60554e67e89d5a4b4aa631dbae289d345a59a47fe9e8"
+      },
+      {
+        "path": "de/regelsuche/ast/NumberExpr.java",
+        "sha256": "fb319da66413fac7a8a9f48c614f14626c42addec161d4eee1b6f2c6dcc6914d"
+      },
+      {
+        "path": "de/regelsuche/ast/VariableExpr.java",
+        "sha256": "2810c19513ae71cef635454b364bd015af82041c6f33ba54419b6487fda3b57f"
+      },
+      {
+        "path": "de/regelsuche/ast/iteration/AffineReduction.java",
+        "sha256": "a20ed76e9cdd5956765e4f98f3277f56e4639415d6d5a0325bdad03619763a1b"
+      },
+      {
+        "path": "de/regelsuche/ast/iteration/FieldInversionBatch.java",
+        "sha256": "54c0dc8121af2d88e917a1ae25b6d4aaabefdeabb4391b21b1738bcd3da14cc6"
+      },
+      {
+        "path": "de/regelsuche/ast/iteration/FieldInversionReduction.java",
+        "sha256": "d85d52dc1c040b1b61c88826a4f054ee4f0694130ab965739f734532ea400799"
+      },
+      {
+        "path": "de/regelsuche/ast/iteration/FiniteIteration.java",
+        "sha256": "82838eff257409f617808164d461e44394d566c628500280474a899fd57a1f31"
+      },
+      {
+        "path": "de/regelsuche/ast/iteration/IndexRange.java",
+        "sha256": "d11a8e11830206962a50e700c26955464a0690266cc9bc796fb54dbe4dae1b13"
+      },
+      {
+        "path": "de/regelsuche/ast/iteration/IntegerArithmetic.java",
+        "sha256": "1a23aaf6cc07f3089924f6643a4ade356c0539ca7006c08d1f5a1fc20c0652da"
+      },
+      {
+        "path": "de/regelsuche/ast/iteration/IterationScope.java",
+        "sha256": "4495bbf8521c9df980df0a145f7ff113b15a5d17d6cb606deee1fdc67df51dea"
+      },
+      {
+        "path": "de/regelsuche/ast/iteration/OrderedReduction.java",
+        "sha256": "795aef75a1f412cafa9993ddb9d67727a3732e1dbd51a1272c26c2b368785fec"
+      },
+      {
+        "path": "de/regelsuche/ast/iteration/PairReduction.java",
+        "sha256": "25cd0d9298c5918fd6990b6f61f5a1b91dbdc7b9298fdfddb7333da629ab0832"
+      },
+      {
+        "path": "de/regelsuche/ast/iteration/TableXorReduction.java",
+        "sha256": "01c43baaf88afca290d0b82cbc8fd4c0ab065602e9ee75f4be5fde915dfe30cc"
+      },
+      {
+        "path": "de/regelsuche/calculus/CalculusDerivativeRules.java",
+        "sha256": "19874b4f1719705ed1d5ffc2871d4a293820f708d91dc378e0c135e69e1a679e"
+      },
+      {
+        "path": "de/regelsuche/calculus/DifferentiationDomain.java",
+        "sha256": "cd1c96a61fba239a8812d4fb4d5df40192bd7cda2da935d253f3df5ae9be5935"
+      },
+      {
+        "path": "de/regelsuche/calculus/Differentiator.java",
+        "sha256": "c660d5b9e58d578d5a9a1abb9cd8a1c930d5e9bc7b18904861ca1051d409bc07"
+      },
+      {
+        "path": "de/regelsuche/calculus/Integrator.java",
+        "sha256": "a9aaaf0b4539f3a27e45ff17578800c6566e9983c19f3484cfdc298e385aa8b2"
+      },
+      {
+        "path": "de/regelsuche/canonical/ExpressionCanonicalizer.java",
+        "sha256": "cd1ddd702bfd99c4fff0dfed77b74c67822a0fa429a869d3d8bc0bf2569bbd94"
+      },
+      {
+        "path": "de/regelsuche/canonical/PolynomialNormalizer.java",
+        "sha256": "c744f9c2b19ccac8e8c7b149904dcb1a32527effc74a9a76f52d15fe657b7aa7"
+      },
+      {
+        "path": "de/regelsuche/input/InputRequest.java",
+        "sha256": "1dbf72d3e1d3435d88b2ca5ac638e3ae87dca2b8e86c77cb06395de9e2f76370"
+      },
+      {
+        "path": "de/regelsuche/input/InputType.java",
+        "sha256": "12e0cadd3f453c2c22b07bdf675b6fb083de6af50378645415c814af07241448"
+      },
+      {
+        "path": "de/regelsuche/json/JsonReader.java",
+        "sha256": "187702246267a936f3ad06d5068ccc1dd66acafef78819c59c2027134f0c9774"
+      },
+      {
+        "path": "de/regelsuche/json/JsonWriter.java",
+        "sha256": "e221e6c9cd7a4b4b44d0e50ca62c3ecbc369aca6df49d6819e02c00b884ac88f"
+      },
+      {
+        "path": "de/regelsuche/json/MiniJson.java",
+        "sha256": "e088099d9bc66ca8412f412df0cf41e847113cc0591c8f2dcebfc61a9403efaf"
+      },
+      {
+        "path": "de/regelsuche/knowledge/CoreRuleCatalog.java",
+        "sha256": "cf61eb0c0b6d0b142a9adc2c2ecc2a3e7bbaeb0524e9dedb605d8512d97d4f0f"
+      },
+      {
+        "path": "de/regelsuche/knowledge/CoreRulePack.java",
+        "sha256": "b04a25983d51ebc82b2885bb7b7ade168dd68ead1223faf2d3c6e1ccea128196"
+      },
+      {
+        "path": "de/regelsuche/knowledge/DerivationType.java",
+        "sha256": "71a38245a53bfb52cbb1da209c38c6d3257fc5a099d294e51465ee6d4ad19768"
+      },
+      {
+        "path": "de/regelsuche/knowledge/KnowledgePack.java",
+        "sha256": "03f580279263a2792c1d3c8c309f34d4cb3f301697260f7f08e80ff0ce67afba"
+      },
+      {
+        "path": "de/regelsuche/knowledge/KnowledgePackLoader.java",
+        "sha256": "9ba81c7f716eb82ab95587470f1da09d81b68b3f2466c67d8f123ea1ac24a454"
+      },
+      {
+        "path": "de/regelsuche/knowledge/KnowledgePackMaturity.java",
+        "sha256": "87d21c16055febc95651b27defed4b552640eea524fcf89bb494200073fb4ef7"
+      },
+      {
+        "path": "de/regelsuche/knowledge/KnowledgePackRegistry.java",
+        "sha256": "90166277ce0ca2c927fa007b827a09bd977191420b387e0ad1ab89eecd8055d5"
+      },
+      {
+        "path": "de/regelsuche/knowledge/KnowledgePackRule.java",
+        "sha256": "86113b33786ad1ca7a11a2a7cf28bf6c6dea92d126a66d9dfcd8b672875ae3c2"
+      },
+      {
+        "path": "de/regelsuche/knowledge/KnowledgePackSelection.java",
+        "sha256": "207d18866d24ff3ed68ba088eecfeb7a039c6e718ccc713b4370da530faf9ebf"
+      },
+      {
+        "path": "de/regelsuche/knowledge/KnowledgePatternParser.java",
+        "sha256": "95a162ac4f587eb1e3551f7560025871a9507a9d44c4048a01fd044b8b9deca7"
+      },
+      {
+        "path": "de/regelsuche/knowledge/RuleDescriptor.java",
+        "sha256": "a0cfbe52e5bb09f8d4d0fa12bb2bae1c6731ac57691ee18d454eeaf759d636d8"
+      },
+      {
+        "path": "de/regelsuche/knowledge/RuleInventoryBuilder.java",
+        "sha256": "7f9452ad88f93136d691194c7be01b5a575a9a95311f0cded8781c5773bb27fd"
+      },
+      {
+        "path": "de/regelsuche/knowledge/RuleInventoryFingerprint.java",
+        "sha256": "6a8ef91d3757e496d55d1daca7df45f3fbc3e1e6fb9248a915e329468411ef8b"
+      },
+      {
+        "path": "de/regelsuche/knowledge/RuleInventoryManifest.java",
+        "sha256": "172591d2dc51f8ac8f3d52ff714d9773583eef2238344d678f9c51c4d2613c8f"
+      },
+      {
+        "path": "de/regelsuche/knowledge/RuleProfile.java",
+        "sha256": "0efad8379baa70c49d6aa199656a91af944a46139171c61b229e287800d168fa"
+      },
+      {
+        "path": "de/regelsuche/knowledge/RuleStatus.java",
+        "sha256": "c2905c1768523f1ba410fadca762b38a1f9a8313773f68b73ae932424d8ec584"
+      },
+      {
+        "path": "de/regelsuche/knowledge/RuleTier.java",
+        "sha256": "48fb57073238fb68c44be9f7712acc826f550ae2af36fca2ac5f8d38fd83df60"
+      },
+      {
+        "path": "de/regelsuche/knowledge/SearchEffect.java",
+        "sha256": "3acf89e3a4a453667016d23b0f4ca7263d3ef60e9243d1b3d5982855cbb89400"
+      },
+      {
+        "path": "de/regelsuche/knowledge/ValidationExample.java",
+        "sha256": "ea812c00e28606a91ff05392f3cfceb94a347531caf1be0a6aea739867134c51"
+      },
+      {
+        "path": "de/regelsuche/linalg/LinearSystem.java",
+        "sha256": "8336118d1c3bac37680b66fe7eeb176c522e9b10e7de130d0873d412e38fa581"
+      },
+      {
+        "path": "de/regelsuche/linalg/Matrix.java",
+        "sha256": "fa82fd6d4b017d53f34c18e290d7c80d7659e432afa77290e482231b9bc63097"
+      },
+      {
+        "path": "de/regelsuche/linalg/Vector.java",
+        "sha256": "d215f39f71fd91800fa3b2855511ec5a813f7cfc27b0ecb4164e6fd44341af87"
+      },
+      {
+        "path": "de/regelsuche/moves/enumerate/TreePosition.java",
+        "sha256": "a0adbebb0585907611df3dd72f48b9772c91315bdb2488854ca6133ba482f973"
+      },
+      {
+        "path": "de/regelsuche/notify/ConsoleNotifier.java",
+        "sha256": "dd1e320ec3fdd4d99fad1ac4a8e48e57b85e225be9bc7d58a0288ec6bc4808e9"
+      },
+      {
+        "path": "de/regelsuche/notify/NoOpNotifier.java",
+        "sha256": "1ad07d1a8f8d27ac05b786df261440f9a60b0aed256028ccc0df18c5a8f18297"
+      },
+      {
+        "path": "de/regelsuche/notify/SimplificationNotifier.java",
+        "sha256": "f7ae3e0c4b017b093bb8a610f3937c36d001d23162d13045c779099b885dd7cd"
+      },
+      {
+        "path": "de/regelsuche/parse/ExactExpressionFormatter.java",
+        "sha256": "e6285f215b1f8bdf8ea49863e8ee784445c0a227db95211d3f1e864b0431dc96"
+      },
+      {
+        "path": "de/regelsuche/parse/ExactParsedEquation.java",
+        "sha256": "efaaa16eacbdc1c86b59e50ea0de45b727b9a4bd7592ad965fb8f243200f2b7b"
+      },
+      {
+        "path": "de/regelsuche/parse/ExactParsedSubtermProjector.java",
+        "sha256": "581daa5d4d8aac212ab286fada2c9e83cc01163d859f95b9830763fad6f96481"
+      },
+      {
+        "path": "de/regelsuche/parse/ExactParsedTerm.java",
+        "sha256": "6f3ee59ed3fdacebd9c2442b46f1c600161a7a629ad60853360eb5e590694920"
+      },
+      {
+        "path": "de/regelsuche/parse/ExpressionFormatter.java",
+        "sha256": "42bb2b11e9ad5658adba2f9198651bb306eb700e74b859c6b5e5f509f6a5a294"
+      },
+      {
+        "path": "de/regelsuche/parse/ExpressionParser.java",
+        "sha256": "5c9599bb026101cb7d6acacaaba961df0f7116ba4a73a58f713c02568978ec60"
+      },
+      {
+        "path": "de/regelsuche/parse/ParsedInput.java",
+        "sha256": "04fbb1d4dbc23dd4486a22c4318f550f2106439fb9aed2645e517e73f653e57e"
+      },
+      {
+        "path": "de/regelsuche/polynomial/BigIntegerDomain.java",
+        "sha256": "f18d819740c6fb7b6c21838e66f2b7a2e0f19d24a9a3ce20954c7318bae43939"
+      },
+      {
+        "path": "de/regelsuche/polynomial/BigPrimeField.java",
+        "sha256": "b1436ae28fd7192d270fb25a65efa9a731c7461958a87423abb7f994701e7c22"
+      },
+      {
+        "path": "de/regelsuche/polynomial/BinaryQuarticFactorizationEngine.java",
+        "sha256": "fb043112abbb521e8d52a59e8a27482d253e7848038d7aa17e86185af0c21235"
+      },
+      {
+        "path": "de/regelsuche/polynomial/CoefficientDomain.java",
+        "sha256": "ac442ee33242d7f30f276a4e19e0c92ee83ceae52ac79574389023202d1ac58a"
+      },
+      {
+        "path": "de/regelsuche/polynomial/ExactFactorizationExpressionRenderer.java",
+        "sha256": "34bab28d11c0b385fe45761c9433dfba5dbd00b0661b4c6cb8377fa32dbb221e"
+      },
+      {
+        "path": "de/regelsuche/polynomial/ExactFactorizationReplaySession.java",
+        "sha256": "30ca3c416e5d282939a70df986f11b2f1f3167448675c5b28619732d6f83394a"
+      },
+      {
+        "path": "de/regelsuche/polynomial/ExactFactorizationTransformationPipeline.java",
+        "sha256": "aca1595a5fbb5083192cacdf3a5cfed57eb9e9f12896bae5da178f19ea4e8053"
+      },
+      {
+        "path": "de/regelsuche/polynomial/ExactField.java",
+        "sha256": "b4565b81d74acf3563ca7df3a3e5a45d0d322a8422bfa2924a40c0021b085e05"
+      },
+      {
+        "path": "de/regelsuche/polynomial/ExactNestedFactorizationTransformationPipeline.java",
+        "sha256": "d561bcd56589c8d1575664be0fd5d65bec3d83659fa63ab1b4ba2ceb967e03c6"
+      },
+      {
+        "path": "de/regelsuche/polynomial/ExactParsedFactorizationPipeline.java",
+        "sha256": "ccf65f715fb147b252b6f54a197b4e9600d7b4525db03a8969255d1ba534ea9a"
+      },
+      {
+        "path": "de/regelsuche/polynomial/ExactParsedUnivariatePolynomialView.java",
+        "sha256": "6a9e37fde96c019cca6d3be441f58923e17ef7e31e451e79dcf7cea397263ded"
+      },
+      {
+        "path": "de/regelsuche/polynomial/ExactRationalField.java",
+        "sha256": "8d38547adf96b5df39f03b1deeb7048343de96dd8960d77cabd0ae072f0e8748"
+      },
+      {
+        "path": "de/regelsuche/polynomial/FactorizationEngine.java",
+        "sha256": "8594eaf26901b19cf36b86a3f24eb014c4e6d6e9be902b6a9b9a4fa9b078f8e2"
+      },
+      {
+        "path": "de/regelsuche/polynomial/FactorizationRequest.java",
+        "sha256": "941b5f1c8a7b60562bbababcb6c354a2e6e612e54834b73acbf9f75d3986304c"
+      },
+      {
+        "path": "de/regelsuche/polynomial/FactorizationVerifier.java",
+        "sha256": "fe60618262aaa959eb4f0a31a084ed07628f27e32560848606a313dbbdb97def"
+      },
+      {
+        "path": "de/regelsuche/polynomial/GcdDomain.java",
+        "sha256": "1e6cb58dc737f4e9f94fcf614ae2337477e0d38e106ce15c2d4fa34cb71fe93e"
+      },
+      {
+        "path": "de/regelsuche/polynomial/IndependentCompletenessTrace.java",
+        "sha256": "ab304e86b2f0f89cf8aee98525c561bbfe11d6b26445280b89d8355b83883e6b"
+      },
+      {
+        "path": "de/regelsuche/polynomial/IndependentFactorizationCompleteness.java",
+        "sha256": "59aefcac257907f01b11026ab9366b6f348f2de1148ab1fea381b921e9f84eb3"
+      },
+      {
+        "path": "de/regelsuche/polynomial/IndependentOriginalDomainIrreducibility.java",
+        "sha256": "910018151b519cc1da5930dbe8d36c0b6c5f013eef4e28353294791f820b8564"
+      },
+      {
+        "path": "de/regelsuche/polynomial/IndependentPrimeFieldPolynomialArithmetic.java",
+        "sha256": "0e1cbd80d620a41c3779ff119eee6203a65a0d0c0abed01a47c5b2ee122195bf"
+      },
+      {
+        "path": "de/regelsuche/polynomial/Monomial.java",
+        "sha256": "471f88f35e9c64857eaa56fab662c1c1bd2a328a097614bfc35a21ce7d09f412"
+      },
+      {
+        "path": "de/regelsuche/polynomial/PolynomialEvidence.java",
+        "sha256": "5265e191daf6e869297b82d6d3f2c7d51a70915909320a78298ec7a33e9f4606"
+      },
+      {
+        "path": "de/regelsuche/polynomial/PolynomialFactor.java",
+        "sha256": "b78fcbb2f9e0efc109260b68ef205c25fe36b5ba16f97059584b3fda9d41b907"
+      },
+      {
+        "path": "de/regelsuche/polynomial/PolynomialRing.java",
+        "sha256": "d2be1e005dc343e25542648104b4f490f143d6bba06cefd449413ff6e1c04dce"
+      },
+      {
+        "path": "de/regelsuche/polynomial/PolynomialVariable.java",
+        "sha256": "acdcffd624e883f15793ccf14f3eb1af3abca02fe792152b01ddb6e1d295a9ca"
+      },
+      {
+        "path": "de/regelsuche/polynomial/PolynomialWorkAuthority.java",
+        "sha256": "57ecf95ff4883ecf00303a67659d8a91fbaadb4388f0f6e912b093c912bc6b2b"
+      },
+      {
+        "path": "de/regelsuche/polynomial/PolynomialWorkLedger.java",
+        "sha256": "a28d5994f2cc4ba5dc6874a6a99c3222eb371cf8f3c263404f785b5d051f59bc"
+      },
+      {
+        "path": "de/regelsuche/polynomial/PolynomialWorkSink.java",
+        "sha256": "6e579cdbfef8e4ea49a91cf21da81198a22918f9749b4d9a880636f998ec723b"
+      },
+      {
+        "path": "de/regelsuche/polynomial/PrimeField.java",
+        "sha256": "9e97165115006b84ae682049a46ef223d61bd5ae0dcde64307c41a97400c22b9"
+      },
+      {
+        "path": "de/regelsuche/polynomial/SparsePolynomial.java",
+        "sha256": "53a15180e86958e176205896c2eb847761bb3b555afc1eb0c88b4c2f5b144dc8"
+      },
+      {
+        "path": "de/regelsuche/polynomial/UnivariatePolynomialView.java",
+        "sha256": "fcde50f866f14ab0e7eafe6a44d665a18cd2a7cecfec48a18e28792d2ceb40c6"
+      },
+      {
+        "path": "de/regelsuche/polynomial/VerifiedPolynomialTransitionCacheStore.java",
+        "sha256": "95f9e4691a398bac1922ea07650b17e7006675f08f0dd84d0c1165d29042e4a3"
+      },
+      {
+        "path": "de/regelsuche/python/runtime/ManagedPythonRuntime.java",
+        "sha256": "45493b1965bb92b767afe2865ccab985d465dfba4e148a9ee5224486bc523c44"
+      },
+      {
+        "path": "de/regelsuche/representation/RepresentationBridge.java",
+        "sha256": "466d8a3dc3e0f0cd6afd66a968ac1a8b276c5134d081ee24d03401d24ccb008e"
+      },
+      {
+        "path": "de/regelsuche/representation/RepresentationPreparation.java",
+        "sha256": "3e01249b16a88813141917d5700a5ddd99a1f936762e723541c1f3b80d9b3c32"
+      },
+      {
+        "path": "de/regelsuche/retention/ImmutableRetentionInventory.java",
+        "sha256": "34ee21f9231dbf37efc8e745c42639a70cffdf7dc12f9945659b90994c03e2b8"
+      },
+      {
+        "path": "de/regelsuche/retention/RetainedGraph.java",
+        "sha256": "ed2ca7542ce497f51025b4526b49f57ee86d346afda9918be98362893b3553d6"
+      },
+      {
+        "path": "de/regelsuche/retention/RetainedJson.java",
+        "sha256": "87866be1c3ec517601d149993ca3d9fd25fbb558602cfbc87b003ff890c7a52c"
+      },
+      {
+        "path": "de/regelsuche/retention/RetainedOperation.java",
+        "sha256": "527b463be15133259dd6a9c2654dc4cbd0c655a48cba11c1ce94cb21874226f7"
+      },
+      {
+        "path": "de/regelsuche/retention/RetainedSortedMap.java",
+        "sha256": "cb6e030b1275054a5288fabb1a368ed19b32e635cb47269034280dc07a9c9f89"
+      },
+      {
+        "path": "de/regelsuche/rules/CalculusBasicRules.java",
+        "sha256": "becc70517033d0f6e87ec95987c280ac3c72d7678efd379bd13b330e649ac478"
+      },
+      {
+        "path": "de/regelsuche/rules/LogarithmicRules.java",
+        "sha256": "68191a546345c57347f0ad4cd8e0ee9aa5886a4b5925b2db63313c1357cbbdd2"
+      },
+      {
+        "path": "de/regelsuche/rules/PolynomialRules.java",
+        "sha256": "321fead1abf41517e8bf7558f4a4d854ee4c3b382caceef9b4ea95013303dce3"
+      },
+      {
+        "path": "de/regelsuche/rules/RadicalRules.java",
+        "sha256": "59554dde0dd0ede3330344417023d0e037669dd743fc3a26ab485eccf6a8e26f"
+      },
+      {
+        "path": "de/regelsuche/rules/RationalRules.java",
+        "sha256": "05bc781cd5554754fcd0d72819a1ec24e89fa068dc95a9059d7e54ccddb5496e"
+      },
+      {
+        "path": "de/regelsuche/rules/RuleDomain.java",
+        "sha256": "6a832d7203e6f63d8c7e93a9df4491317c3e5aa134356ab0d8deb40b3d5e5448"
+      },
+      {
+        "path": "de/regelsuche/rules/RuleDomainRegistry.java",
+        "sha256": "84d091ccfbd9d77b8bd856e7ebaa3425de16497bc9bfe1e8a24bc214ac0148ea"
+      },
+      {
+        "path": "de/regelsuche/rules/TrigonometricRules.java",
+        "sha256": "8fdebf621925650cb3d1fbc499b352510f0c47b49908dbcd905330c8968dbc1c"
+      },
+      {
+        "path": "de/regelsuche/scalar/ExactRational.java",
+        "sha256": "8625a6bee99b3490dae7920c91e85ec9cad637a34957c231a488ceb774ab7cb5"
+      },
+      {
+        "path": "de/regelsuche/scalar/ExactRationalDomain.java",
+        "sha256": "73923dca2aaaaa7f8677539b96dd3082c33b1b25df208e57851161e52925fea7"
+      },
+      {
+        "path": "de/regelsuche/scalar/ExactRationalEvidenceJsonCodec.java",
+        "sha256": "9a3f63ab4c4ad9d1ab5e85cf2cc444dfdbf8d2f278ed7be65d4cfdfcd94344d0"
+      },
+      {
+        "path": "de/regelsuche/scalar/ExactRationalEvidenceVerifier.java",
+        "sha256": "98e9bc34d49facc22b9383413a504dba946e28d620862ef9376619bf2d294502"
+      },
+      {
+        "path": "de/regelsuche/scalar/ExactRationalParseEvidence.java",
+        "sha256": "466441e6bca41fe0c1f656b10fd6bebc581ff7795fbc6def6b170f51e08783a8"
+      },
+      {
+        "path": "de/regelsuche/scalar/ExactRationalPolynomial.java",
+        "sha256": "0e4e727c9da5bcac50a41f626b343389af84de82a23221a153dbcd63f37b29f1"
+      },
+      {
+        "path": "de/regelsuche/scalar/ExactRationalPolynomialContentEvidence.java",
+        "sha256": "185d20199d72fafab42e302192d8e052d8bb0861cc130ca12cb54d8a72e11c8a"
+      },
+      {
+        "path": "de/regelsuche/scalar/ExactRationalPolynomialContentJsonCodec.java",
+        "sha256": "79f3ea2af3dffa4984805cd440e4eadb29df7f2e47a583d0814206dd40921427"
+      },
+      {
+        "path": "de/regelsuche/scalar/ExactRationalPolynomialContentNormalizer.java",
+        "sha256": "5b9ed0dc583ca8300a37a4e19a8dc31fce255d9a72ed8ae643c3801f0d40480d"
+      },
+      {
+        "path": "de/regelsuche/scalar/ExactRationalPolynomialContentVerifier.java",
+        "sha256": "088a90920ca635d03d0836ae9f1bfd725a32a1df39075b9c2483ab794bb5266b"
+      },
+      {
+        "path": "de/regelsuche/symbol/SymbolId.java",
+        "sha256": "851d16be61bfa4efc66b1695bedd972ba8aa8448f270aa8214b1816ab36ebce7"
+      },
+      {
+        "path": "de/regelsuche/symbol/SymbolScope.java",
+        "sha256": "671634e573a112d778dc32d239af388db47a1e3998bad3996dd70c929d7a2682"
+      },
+      {
+        "path": "de/regelsuche/symbol/SymbolicExpression.java",
+        "sha256": "1989008da3cf76ac8316dc7c75a2607332a5b735208e3a8acdae201b7be5f948"
+      },
+      {
+        "path": "de/regelsuche/symbol/SymbolicExpressionCodec.java",
+        "sha256": "bc05e34226e3d8405a0e3edf0864b3dbf564c2f28fc1035588327ccf540bca1a"
+      },
+      {
+        "path": "de/regelsuche/transform/AcNormalizationPreparationSolver.java",
+        "sha256": "a8c3d931d8d61b671c4ded47ecb07bb3a97d308bf69addc8d3a652964d46f4ac"
+      },
+      {
+        "path": "de/regelsuche/transform/AcNormalizationPreparationTransformationEngine.java",
+        "sha256": "a01a774cadfaad91c83773a716f22b40b2e7e0e50a1fa9e35557b817c0fad9bf"
+      },
+      {
+        "path": "de/regelsuche/transform/AdditivePairHypothesisOperator.java",
+        "sha256": "f1db10e78ee8a6d0988ddf2826ce63c60b33572dc8e6cd2db97776f9e52052ea"
+      },
+      {
+        "path": "de/regelsuche/transform/AstRewriteTransformationEngine.java",
+        "sha256": "c37959e7e5d79ec6947c4a9b23508aa272796a5a45f1aab1b92a886529abc0ad"
+      },
+      {
+        "path": "de/regelsuche/transform/AstRewriteTransformationEngines.java",
+        "sha256": "6b4085ef56144065fb887e04c4ddfdec559a12c68b61ac250b24c5091e17da40"
+      },
+      {
+        "path": "de/regelsuche/transform/AstRewriteTransport.java",
+        "sha256": "211e6353a055e16951f357989420885ce7fabd17e23986ed3db746c246117f72"
+      },
+      {
+        "path": "de/regelsuche/transform/BoundedExactMonomial.java",
+        "sha256": "4efc694e5e2afc9b0af2c5b78556b78e5a16f5276b82b7ee73362019512d8bbd"
+      },
+      {
+        "path": "de/regelsuche/transform/BoundedRewriteReachabilityOracle.java",
+        "sha256": "6861629f7d3979aa886618d1c50673c7a115f55386152f8f37669853c2ac0b82"
+      },
+      {
+        "path": "de/regelsuche/transform/CommonSubexpressionDiscoveryOperator.java",
+        "sha256": "7c0e39eddb9c355543df971d5e21229e33f3a869921a05e80b34e28fc77f0d14"
+      },
+      {
+        "path": "de/regelsuche/transform/CompleteSquareBridgeOperator.java",
+        "sha256": "eb1b657def1b557e86f47ecf8b36065dddd0cf3ba1f568c2d69dbafc4b5e6309"
+      },
+      {
+        "path": "de/regelsuche/transform/ConservativeCompleteSquareHypothesisOperator.java",
+        "sha256": "f81ff5a9a1aede55fbf117efd21553e7b81999694b7f6eb18c58d0fa6c15cc87"
+      },
+      {
+        "path": "de/regelsuche/transform/DifferenceOfSquaresPreparationOperator.java",
+        "sha256": "19b73bcc3c00496890d4ab74358e57cd545930f28eb415761df1fd9afaae7d41"
+      },
+      {
+        "path": "de/regelsuche/transform/EquivalenceAwareAntiUnifier.java",
+        "sha256": "d5aa6e3325a040fa137ac194faad1645283cbc411207dbf9716c243c32c744be"
+      },
+      {
+        "path": "de/regelsuche/transform/EquivalenceAwarePatternMatcher.java",
+        "sha256": "afae2402d230af2e451b435c318b0873d2c923a2e29e7b97a00a2fd71a26a760"
+      },
+      {
+        "path": "de/regelsuche/transform/EquivalenceClassPatternMatcher.java",
+        "sha256": "f6e1e3a2d198b4c96e5baf4dc03bf76654772841d39305b658a4cc72651e6b5b"
+      },
+      {
+        "path": "de/regelsuche/transform/EquivalentExpressionProvider.java",
+        "sha256": "ed333022054671bd95644ac8c08595da6a6a0955cc5a672434c7191fd9c0e4e5"
+      },
+      {
+        "path": "de/regelsuche/transform/ExactMonomialSquareExposureOperator.java",
+        "sha256": "ef52e28d3c53c2d4b7c06d23b402633e9619bc853f7d307dd501e7e34b732fbe"
+      },
+      {
+        "path": "de/regelsuche/transform/ExactPositiveMonomial.java",
+        "sha256": "3959acb6664e0239a3bd5150175c628a17cea6dfa684cc9c7ddc98e0757fd280"
+      },
+      {
+        "path": "de/regelsuche/transform/ExactTheoryEvidence.java",
+        "sha256": "8edc2eaac8d9c1db1ee7b5fb3b61cfa80fcb1cfcfa316bd9bde1483dce30d569"
+      },
+      {
+        "path": "de/regelsuche/transform/ExactTheoryEvidenceProvider.java",
+        "sha256": "b59061da35c81664df1658f89a8c198a51b1a66355ab00478eb828cc20348232"
+      },
+      {
+        "path": "de/regelsuche/transform/ExecutionWork.java",
+        "sha256": "94104931690ebad5fa95902ca849d10454211db31748918cf02565c2182e175f"
+      },
+      {
+        "path": "de/regelsuche/transform/ExpLogInverseOperator.java",
+        "sha256": "6e44481891a1b002640ea5609193d2c9660004d436a6be75c8dbab3251ec7c01"
+      },
+      {
+        "path": "de/regelsuche/transform/ExprMatcher.java",
+        "sha256": "5d2b706ef57a134cdcc261c6a9b0746ebd62a4b4855d0c8e3d92dd7bc3608ee4"
+      },
+      {
+        "path": "de/regelsuche/transform/ExprMatcherEngine.java",
+        "sha256": "926729b35ac8b8bac50d0846a8a9e4c3c1102c462196f98b074b765e526fd624"
+      },
+      {
+        "path": "de/regelsuche/transform/ExpressionFactorizationReport.java",
+        "sha256": "ac965c89a5775fddfb53a1bb1caceb794aeaece83d12bf6a36e6938452efc69f"
+      },
+      {
+        "path": "de/regelsuche/transform/FactorCandidateOperator.java",
+        "sha256": "865c2f8f158b5ebb891bf83a356d16c319a0539d0fcf3073869a7d03fccb67e5"
+      },
+      {
+        "path": "de/regelsuche/transform/FactoredProductAstPredicate.java",
+        "sha256": "eb36c13428b6bb62c2e1f1cb12f71717b676368572fa4903b5e877ac565b45b1"
+      },
+      {
+        "path": "de/regelsuche/transform/FractionDecompositionAstPredicate.java",
+        "sha256": "4ce60df9d077cb3a70fcd3d53bfdf21c436186e886ad3ad51c7c47640fc40d1a"
+      },
+      {
+        "path": "de/regelsuche/transform/HypothesisOperator.java",
+        "sha256": "f735ee58304b97d4a963fced8ac099c6cab9d66d3dee3f1f84f0a99e5d122572"
+      },
+      {
+        "path": "de/regelsuche/transform/HypothesisTransformationEngine.java",
+        "sha256": "1a130bf7d4e861fc1177708f65bf80e90996b6a7457ecccbda97e19fa23242fc"
+      },
+      {
+        "path": "de/regelsuche/transform/LogProductAssumptionOperator.java",
+        "sha256": "458cf21ca361ce9ab8e6192b65d43ae97c335031f1045aadf54b374dc8b3ff0a"
+      },
+      {
+        "path": "de/regelsuche/transform/MatcherDescriptor.java",
+        "sha256": "8b691cf42d7d6ad9a7ced112f6755008c84d23e0c3cc922dc97f1090d37a2d18"
+      },
+      {
+        "path": "de/regelsuche/transform/MatcherOccurrencePath.java",
+        "sha256": "2482b3d1ddb53bdc1ed9ec9ece0441c2470df7fec661b7cf972e36cb82b4fcae"
+      },
+      {
+        "path": "de/regelsuche/transform/MatcherTrace.java",
+        "sha256": "4fe01498249998831c74a8ca5860539e119f493b9f98e4e3d669b2b5450880f5"
+      },
+      {
+        "path": "de/regelsuche/transform/MeasuredPolynomialDecompositionPipeline.java",
+        "sha256": "36c83a359e3f581fd68ff0404293a759b79cded43e44e69684897b52a006d0a9"
+      },
+      {
+        "path": "de/regelsuche/transform/MeasuredTransformationEngine.java",
+        "sha256": "71332d1e70a69ed61a6c2dba630289ad8c325d9e5b668431e454312a08620477"
+      },
+      {
+        "path": "de/regelsuche/transform/MeasuredTransformationEngines.java",
+        "sha256": "ab68a5d065940ee8db4893243ba841a4acedb778a46d4b84bbb011b0f45cf41b"
+      },
+      {
+        "path": "de/regelsuche/transform/MonomialCommonFactorPreparationSolver.java",
+        "sha256": "42361ebfcd855b1851ac15dd4bb8b6820a361edd18dc26dbf625d53d47947ab0"
+      },
+      {
+        "path": "de/regelsuche/transform/MonomialCommonFactorPreparationTransformationEngine.java",
+        "sha256": "cf2d64b981ddbd6691f30510392e7cbc2ab5935ac56d2871386edf560d5ae3d0"
+      },
+      {
+        "path": "de/regelsuche/transform/NativeExactTheoryEvidence.java",
+        "sha256": "144e028e0b60d2649ff2432849c95c247acf08ee7d83c4a97e58fb12e497ffb2"
+      },
+      {
+        "path": "de/regelsuche/transform/OccurrenceAwareAstRewriteTransformationEngine.java",
+        "sha256": "266603099accd3cb6529cf34fcb635a3d64b3571da467f2e4abf359e4545a1d8"
+      },
+      {
+        "path": "de/regelsuche/transform/PatternExpr.java",
+        "sha256": "12e6924f469745cd76b8f83adcd8fdca48a30e26789058aba0bcf045d3e20ccb"
+      },
+      {
+        "path": "de/regelsuche/transform/PatternMatchAnalyzer.java",
+        "sha256": "9c000fe456cd35413c9a4c0fc1575c5920dd83fbd214346e17f1fb1c453b5981"
+      },
+      {
+        "path": "de/regelsuche/transform/PatternRewriteRule.java",
+        "sha256": "c8b8010087a3dc740125c09895b2b4dcf9d09ff6985d051bb4bde0a67f357d77"
+      },
+      {
+        "path": "de/regelsuche/transform/PerfectSquareAstPredicate.java",
+        "sha256": "c3a2ff277828789ec48072aad16afdf5e6cf9f54f2e7afe8874153d75e65165e"
+      },
+      {
+        "path": "de/regelsuche/transform/PerfectSquareStructurePreparationSolver.java",
+        "sha256": "9127945f80efc57891bbd088913892aef927d982aa16cd187cb81bbcc8ee9cf4"
+      },
+      {
+        "path": "de/regelsuche/transform/PerfectSquareStructurePreparationTransformationEngine.java",
+        "sha256": "176dd742008c371007d6476e646240ef67aa63f45da92062fe40d6f9548444ab"
+      },
+      {
+        "path": "de/regelsuche/transform/PolynomialBridgeAstPredicate.java",
+        "sha256": "68c7c6767516155b69edc97d14c6c76a48b10f6ded44bcbd1cfdd8fbf0232b0b"
+      },
+      {
+        "path": "de/regelsuche/transform/PolynomialDecompositionSynthesisOperator.java",
+        "sha256": "53a5361d80c90759f5b616a8836699d86279f1f046a9dd7b6cc17db45948ea12"
+      },
+      {
+        "path": "de/regelsuche/transform/PolynomialDerivedMacroCache.java",
+        "sha256": "74c7f3c4ce7b54ba0eb8adf56db2cd4ea46d91e263f26ba87d3a5de224678775"
+      },
+      {
+        "path": "de/regelsuche/transform/PolynomialSemanticView.java",
+        "sha256": "82a894e62b136345b31352db155896521874430edc842224991af38331957a39"
+      },
+      {
+        "path": "de/regelsuche/transform/PolynomialTheorySubsumptionClassifier.java",
+        "sha256": "a19360951b2ed151117e19b50d5737dbb3d3dbf817f422aa22f7ddcd28cb3bd7"
+      },
+      {
+        "path": "de/regelsuche/transform/PowerRootAssumptionRules.java",
+        "sha256": "54ca1999c74a88f25af652e43a96ddfc92d753645b407bf4a128dc85878288df"
+      },
+      {
+        "path": "de/regelsuche/transform/PreparedAstRewriteTransformationEngine.java",
+        "sha256": "27142eb04b93d263a5eb72884a36c47c2b32c2e14f927d24e979183c34adcb4c"
+      },
+      {
+        "path": "de/regelsuche/transform/PreparedTransformationCursor.java",
+        "sha256": "a6ef5298903becf67fc3e805d45c2b78fbecbc8da9a3cc9f9a7015c873e6827d"
+      },
+      {
+        "path": "de/regelsuche/transform/PrimitiveBudgetedTransformationEngine.java",
+        "sha256": "b9176eb4640930cdf5b326c4e973bfb1dc0e92b5920ced8fc7dd0bc9b0cda22a"
+      },
+      {
+        "path": "de/regelsuche/transform/QuadraticFactorizationHypothesisOperator.java",
+        "sha256": "48620fa4299d8f4789b92b5b4175182278457b502b761cb3d6edb52f5e3d43c9"
+      },
+      {
+        "path": "de/regelsuche/transform/RationalCommonDenominatorPreparationSolver.java",
+        "sha256": "9934821734b4782b4dbbb273b54c4e82efdd6cfdbb0a3ccd2ff070ea319525b5"
+      },
+      {
+        "path": "de/regelsuche/transform/RationalCommonDenominatorPreparationTransformationEngine.java",
+        "sha256": "9769c30491396accd4cf30b1005835e8d2c14a10c78a463bbfa2120f5311223a"
+      },
+      {
+        "path": "de/regelsuche/transform/RationalDiscoveryToolkitOperator.java",
+        "sha256": "6019e3e97a36f9cd749b0cc2aee132e9638ccf79409dacc69a6513cd602a284f"
+      },
+      {
+        "path": "de/regelsuche/transform/RationalNormalizationHypothesisOperator.java",
+        "sha256": "1b8971d062ced0b9020aae7f71867392e7286e1c6698474ed794fdd4487b6c3b"
+      },
+      {
+        "path": "de/regelsuche/transform/RationalizationHypothesisOperator.java",
+        "sha256": "5894170f3dff29b9d45e4f190e5c0ce32501774eb9315f650d9268479b19543b"
+      },
+      {
+        "path": "de/regelsuche/transform/RationalizedDenominatorAstPredicate.java",
+        "sha256": "5815d6a937c8ef908fd450527d14e6e9b44b358316cf0ffa1b27bca6f9725943"
+      },
+      {
+        "path": "de/regelsuche/transform/RecognitionNormalizer.java",
+        "sha256": "a751ce2f1d548497a100b95c684d2a4cfc6485bfaa65d312bcc77ea2b2dcc070"
+      },
+      {
+        "path": "de/regelsuche/transform/RecognitionProfile.java",
+        "sha256": "ab82f548d07733e57edb590a69d2fa6a008624d73b72e6faaa8efeb722d79b92"
+      },
+      {
+        "path": "de/regelsuche/transform/RecognitionProfileData.java",
+        "sha256": "c4e0bf17aed2aeff64e11a28a1a05b1e964036b16d63df113d9abd13a888e29f"
+      },
+      {
+        "path": "de/regelsuche/transform/RecognitionProfileLearner.java",
+        "sha256": "b9c484d51b5ea82e79f12bc7676464111e6a864468fc92aa4e519411719d4f12"
+      },
+      {
+        "path": "de/regelsuche/transform/RecognitionTheory.java",
+        "sha256": "552dc35f55b2e6a68507db44d5fe2124a1e9d28c519cf397e68fc3197165abab"
+      },
+      {
+        "path": "de/regelsuche/transform/RecordedExecution.java",
+        "sha256": "c7497345434e4b2bc429e4ec9d9baaad7962c53ef5ea5f36d45c39d110bddef3"
+      },
+      {
+        "path": "de/regelsuche/transform/RepeatedSubexpressionFactorizationHypothesisOperator.java",
+        "sha256": "f4edea5a442eba559406cfee8653cae2f16c15ddc40bfb87afc25ff9d3423fa4"
+      },
+      {
+        "path": "de/regelsuche/transform/RequiredAssumptionTemplate.java",
+        "sha256": "f944828bced55566d9d31fcc6e2306e2a7cfac909d6a6d678f5398dd3d60ca03"
+      },
+      {
+        "path": "de/regelsuche/transform/RewriteApplicabilitySchema.java",
+        "sha256": "7c8ec0864fdf2075639dad2acf87899b36079f780d5e75378ce7808069fec277"
+      },
+      {
+        "path": "de/regelsuche/transform/RewriteKind.java",
+        "sha256": "b494e93a14d7ba53e243acb14f0a4e976f842a0e9d66f21336c741f7b203f3d5"
+      },
+      {
+        "path": "de/regelsuche/transform/RewriteRule.java",
+        "sha256": "a0fe787674e1845b84343be1afee72641446a20bfe1051348c7cda588ba47ddc"
+      },
+      {
+        "path": "de/regelsuche/transform/RulePreparationPlanner.java",
+        "sha256": "834bcdf76d264f15a4256c175193d24f89e158d43237a0ac3999111545d42530"
+      },
+      {
+        "path": "de/regelsuche/transform/RulePreparationTransformationEngine.java",
+        "sha256": "badd63f2f20576e37fb304826d3eecd26086220f0d57c3b110a226c68d59c904"
+      },
+      {
+        "path": "de/regelsuche/transform/RuleShapeIndex.java",
+        "sha256": "e2043d7b5f98e3642c6a852f740934cc274902bea87702d844df4cc74b4cc73e"
+      },
+      {
+        "path": "de/regelsuche/transform/SafePreparationEngineRegistry.java",
+        "sha256": "97ab66154949ef81ab40039d200bfd1b5b071f5262726cda00a59488908ad481"
+      },
+      {
+        "path": "de/regelsuche/transform/SignedAdditiveForm.java",
+        "sha256": "fac58ecccec65ecbd4339d0816eb33cd2845e4ad10647702be05424e371e3511"
+      },
+      {
+        "path": "de/regelsuche/transform/SignedAdditiveRewriteRule.java",
+        "sha256": "b75bc71214d91ca67290a05c43474752e0d86d995628a9bbd19a6631cf099088"
+      },
+      {
+        "path": "de/regelsuche/transform/SquareBaseSignSymmetryOperator.java",
+        "sha256": "aec0ffd731219b8948469865e9b5f995e7db1a0bcffac7a4221426dcde5f0041"
+      },
+      {
+        "path": "de/regelsuche/transform/SquareDifferenceAstPredicate.java",
+        "sha256": "6f9a13727778f4cc8a983ae25f268131f7e191034833d93a1689efdd0290924b"
+      },
+      {
+        "path": "de/regelsuche/transform/SubstitutionExpansionOperator.java",
+        "sha256": "ce2e9bd3e62665ed9e4b94ec1f4b1663192ba7c41b75d7eaca28d0955ab6732b"
+      },
+      {
+        "path": "de/regelsuche/transform/SubstitutionIntroductionOperator.java",
+        "sha256": "a6ee8b487c042529b52be39b3aedd0f1845c152f08d91a390ddb6b1bfa849aab"
+      },
+      {
+        "path": "de/regelsuche/transform/SubstitutionRewriteState.java",
+        "sha256": "a1f820e4907299d2afcb15e3963421aac8cf9e87a46482fe35e948d354e88edd"
+      },
+      {
+        "path": "de/regelsuche/transform/SubtreeHypothesisOperator.java",
+        "sha256": "13d3daa278b4e256b043dd7ce81ee7b5eef04531fc99c9b8e7ac9053ae7f8084"
+      },
+      {
+        "path": "de/regelsuche/transform/SumOfSquaresCompletionOperator.java",
+        "sha256": "526b9cd0c204d5840abd956d510b0a8777a819dc96e1eaf0cf74e89d1a732bcb"
+      },
+      {
+        "path": "de/regelsuche/transform/TelescopingDifferenceAstPredicate.java",
+        "sha256": "2d0ffc2576401ddd9c663ade9ff01af894b23d20f37b26789708d665aee1932e"
+      },
+      {
+        "path": "de/regelsuche/transform/TelescopingFractionHypothesisOperator.java",
+        "sha256": "d7f0d713ff302fa951570c9e9c92900bf946bb543ca0a97a5332a457852db78c"
+      },
+      {
+        "path": "de/regelsuche/transform/Transformation.java",
+        "sha256": "e2c0c1c329b4c03ae76e05e53173dcf4e624106658b6fb97775260eeacd9a343"
+      },
+      {
+        "path": "de/regelsuche/transform/TransformationBatch.java",
+        "sha256": "6e583cd77fef09d4fdcd87ba9e9a467b80eff65328667437cf4fcd36752d35ff"
+      },
+      {
+        "path": "de/regelsuche/transform/TransformationCursor.java",
+        "sha256": "0a3170ad79dba295f79d69a97a54fede321686eafb3e65eabca69d9fbe735cb9"
+      },
+      {
+        "path": "de/regelsuche/transform/TransformationEngine.java",
+        "sha256": "5abc66f141d56c171aad8ef3eae619431a03e4235fbc88f81caff7d1b96ab9f8"
+      },
+      {
+        "path": "de/regelsuche/transform/TransformationProvenance.java",
+        "sha256": "21172e0b180fe1ba0ee1c4a9d8acf665a6278f69781e7df4ef2432600be04668"
+      },
+      {
+        "path": "de/regelsuche/transform/TransformationWorkMetrics.java",
+        "sha256": "6cbbe7d255a6877bb68479a05261b87f9fdd07862bd651103da5c4ae95cbb1df"
+      },
+      {
+        "path": "de/regelsuche/transform/TrigPowerReductionOperator.java",
+        "sha256": "4f97ccfcd4fb9c46cd8c0f95922d8f27f9ee4da804c356a67ee92604df7c1da9"
+      },
+      {
+        "path": "de/regelsuche/transform/TrigPythagoreanIdentityOperator.java",
+        "sha256": "255455d907984f2065b24d239673d88ae00300796c9dcd28dd258d9ee8a07e7a"
+      },
+      {
+        "path": "de/regelsuche/transform/UnivariatePolynomial.java",
+        "sha256": "82042db02fbacbd5d0cc864497e1d86cf37f85423b13064a483c74366df80fdb"
+      },
+      {
+        "path": "de/regelsuche/transform/WorkAwareTransformationEngine.java",
+        "sha256": "39028084460ab7abacb44e7ab122a20253ff29a35ea7285ba864e0864163fcc4"
+      },
+      {
+        "path": "de/regelsuche/util/AtomicJsonFile.java",
+        "sha256": "68effd18c95bc8ca83490df86bbe91ae9fac622d84636c16e58f704c1ac2b2ab"
+      },
+      {
+        "path": "de/regelsuche/value/ExprValueArena.java",
+        "sha256": "0094a3f8f896e22cdf62e6010fb659424a2872b8ff2eb0d6d61dade0fc0d23b1"
+      },
+      {
+        "path": "de/regelsuche/value/ExprValueFactory.java",
+        "sha256": "e8667c01d3151e7b5fe09dd0ef6e1d2a93154b9ccb8ac7cfd906b48c6ae16e38"
+      },
+      {
+        "path": "de/regelsuche/value/ExprValueSnapshot.java",
+        "sha256": "4c11f966bc83de341c57b0cb2b29fadf5de7c69cbef763fc33df8962461ae82f"
+      },
+      {
+        "path": "de/regelsuche/work/DeclaredWorkBudget.java",
+        "sha256": "17cbdfa766426abaed0ffbfb4bdbab08bb59b1e52af0a2b2c34b676631cbaa9a"
+      }
+    ]
+  },
+  "expected_csv_sha256": "fcb1c8e1dfae7f27686fcfed023e9c73345fc862f91412e33204dd942529d401",
+  "dependencies": [
+    {
+      "coordinate": "com.fasterxml.jackson.core:jackson-annotations:2.23",
+      "maven_relative_path": "com/fasterxml/jackson/core/jackson-annotations/2.23/jackson-annotations-2.23.jar",
+      "sha256": "e5b60c3088e0887b290ff9226394354589a1dad583743944b7f5538661056b4c"
+    },
+    {
+      "coordinate": "com.fasterxml.jackson.core:jackson-core:2.23.0",
+      "maven_relative_path": "com/fasterxml/jackson/core/jackson-core/2.23.0/jackson-core-2.23.0.jar",
+      "sha256": "449798beb4c4ec26de9cc25b39ca2198036883fb905ca968cbef7136d19a25d9"
+    },
+    {
+      "coordinate": "com.fasterxml.jackson.core:jackson-databind:2.23.0",
+      "maven_relative_path": "com/fasterxml/jackson/core/jackson-databind/2.23.0/jackson-databind-2.23.0.jar",
+      "sha256": "abd1edd2736c764da03fe6cb7a9de70d48dd0a198aed131604c564bff62f9cc1"
+    }
+  ]
+}

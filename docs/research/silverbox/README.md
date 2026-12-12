@@ -8,6 +8,21 @@ freie Simulation und Reproduktion. [PDF](technical-report-v1.pdf) ·
 Fassung 1.0 vom 9. Dezember 2026. Die weiter unten beschriebenen synthetischen
 Resonanzversuche sind eigenständige Experimente.
 
+## Separate Nachoptimierungsqualifikation
+
+Die [Trainings-/Validierungsqualifikation vom 12. Dezember](refinement-20261212/README.md)
+prüft die neue freie Simulationsnachoptimierung bei unveränderter Strukturwahl.
+Sie reduziert den kubischen Validierungs-RMSE von 0,237721 auf 0,221227 mV.
+Ein [getrennt eingefrorener Folgelauf](refinement-20261212/official-evaluation/README.md)
+verbessert anschließend alle drei kubischen Testwerte auf **0,225626 / 0,290589 /
+0,239058 mV**, darunter Arrow vollständig um **10,96 %**. Die lineare Kontrolle
+verschlechtert dort den Fehler leicht. Der neue [Berichtsentwurf v2](technical-report-v2-draft.md)
+ist zur Prüfung vorbereitet; die folgenden bereits eingereichten Werte und
+der veröffentlichte Bericht v1 bleiben unverändert.
+[PDF-Entwurf](technical-report-v2-draft.pdf) ·
+[Vorbereitete Einreichungsfelder](submission-v2-draft.md) ·
+[Dokumentprüfung und Dateihashes](report-v2-qa.json).
+
 ## Gemessene Schaltung
 
 Das Discovery-SDK erreicht im vollständigen Arrow-Test **0,326365 mV RMSE**

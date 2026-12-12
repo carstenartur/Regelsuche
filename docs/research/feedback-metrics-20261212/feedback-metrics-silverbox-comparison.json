@@ -1,0 +1,40 @@
+[
+  {
+    "profile": "linear",
+    "model_fields_equal": [
+      "output_lags",
+      "input_lag",
+      "degree",
+      "implicit",
+      "coefficients",
+      "refinement_selected",
+      "fitting_seed",
+      "fitting_refined",
+      "refitting_seed",
+      "final_model"
+    ],
+    "validation_deltas_mV": {
+      "baseline_validation_mV": 3.552713678800501e-15,
+      "refined_validation_mV": 9.769962616701378e-15
+    }
+  },
+  {
+    "profile": "feedback",
+    "model_fields_equal": [
+      "output_lags",
+      "input_lag",
+      "degree",
+      "implicit",
+      "coefficients",
+      "refinement_selected",
+      "fitting_seed",
+      "fitting_refined",
+      "refitting_seed",
+      "final_model"
+    ],
+    "validation_deltas_mV": {
+      "baseline_validation_mV": 1.3877787807814457e-16,
+      "refined_validation_mV": -7.216449660063518e-16
+    }
+  }
+]

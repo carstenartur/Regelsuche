@@ -98,6 +98,9 @@ final class ResidualEquationSearch {
         ToDoubleFunction<double[]> predictor = row -> source.predict(row) + correction.predict(row);
         if (source.formula().isPresent() && correction.formula().isPresent()) {
             predictor = source.formula().orElseThrow().add(correction.formula().orElseThrow());
+        } else if (source.nativeProgram().isPresent() && correction.nativeProgram().isPresent()) {
+            predictor = ScientificNativeProgram.describe(predictor,
+                    () -> source.nativeProgram().orElseThrow().add(correction.nativeProgram().orElseThrow()));
         }
         int complexity = (int) Math.min(Integer.MAX_VALUE, 1L + source.complexity() + correction.complexity());
         int count = source.fittedParameterCount() < 0 ? -1 : (int) Math.min(Integer.MAX_VALUE,

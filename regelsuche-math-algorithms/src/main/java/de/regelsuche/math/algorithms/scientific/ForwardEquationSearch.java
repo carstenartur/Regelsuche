@@ -50,7 +50,7 @@ final class ForwardEquationSearch {
         double magnitude = Arrays.stream(y).map(Math::abs).max().orElseThrow();
         double mean = magnitude == 0 ? 0 : magnitude * Arrays.stream(y).map(v -> v / magnitude).average().orElseThrow();
         var models = new ArrayList<EquationModel>();
-        models.add(new EquationModel(family, Double.toString(mean), 1, 1, row -> mean));
+        models.add(new EquationModel(family, Double.toString(mean), 1, 1, ScientificNativeProgram.literal(mean)));
         if (magnitude == 0 || maxTerms == 0 || y.length < 12 || x[0].length > 6) return new Fit(models, List.of());
 
         double[] residual = new double[y.length];

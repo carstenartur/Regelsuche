@@ -2,8 +2,10 @@ package de.regelsuche.sdk.discovery.cli;
 
 import de.regelsuche.discovery.scientific.EquationProviderConfiguration;
 import de.regelsuche.discovery.scientific.EquationProviderPlan;
+import de.regelsuche.discovery.scientific.EquationSearchConfiguration;
 import de.regelsuche.discovery.scientific.ScientificSearchReport;
 import de.regelsuche.math.algorithms.scientific.EquationModel;
+import de.regelsuche.math.algorithms.scientific.EquationSearchEvidence;
 import de.regelsuche.math.algorithms.scientific.EquationSearchOptions;
 import de.regelsuche.math.algorithms.scientific.EquationSearchResult;
 import de.regelsuche.math.algorithms.scientific.RankedEquation;
@@ -12,6 +14,7 @@ import de.regelsuche.sdk.discovery.RegelsucheDiscovery;
 import java.io.BufferedInputStream;
 import java.io.DataInputStream;
 import java.io.PrintStream;
+import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
 import java.util.TreeMap;
@@ -83,26 +86,25 @@ public final class EquationFitCli {
     }
 
     record Settings(Profile profile, Selection selection, EquationProviderPlan providers,
-                    boolean exportCandidates) {
+                    boolean exportCandidates, boolean providerRequested, boolean exportNative) {
         Settings(Profile profile, Selection selection) {
-            this(profile, selection, EquationProviderConfiguration.none(), false);
+            this(profile, selection, EquationProviderConfiguration.none(), false, false, false);
         }
         Settings(Profile profile, Selection selection, EquationProviderPlan providers) {
-            this(profile, selection, providers, false);
+            this(profile, selection, providers, false, true, false);
         }
-        Settings {
-            if (exportCandidates && selection.crossValidated()) {
-                throw new IllegalArgumentException("--export-candidates is unsupported with cross-validation selections; the complete final pool is not available");
-            }
-            if (providers.enabled() && selection.crossValidated()) {
-                throw new IllegalArgumentException("--provider is unsupported with cross-validation selections; use a holdout selection");
-            }
+        Settings(Profile profile, Selection selection, EquationProviderPlan providers, boolean exportCandidates) {
+            this(profile, selection, providers, exportCandidates, true, false);
+        }
+        EquationSearchConfiguration configuration() {
+            return new EquationSearchConfiguration(profile.options, providers);
         }
         static Settings parse(String... args) {
             Profile profile = null;
             Selection selection = null;
             EquationProviderPlan providers = null;
             Boolean exportCandidates = null;
+            Boolean exportNative = null;
             for (int i = 0; i < args.length; i += 2) {
                 if (i + 1 == args.length) throw new IllegalArgumentException("Missing value for " + args[i]);
                 if (args[i].equals("--profile") && profile == null) {
@@ -118,6 +120,8 @@ public final class EquationFitCli {
                         throw new IllegalArgumentException("--export-candidates expects true or false");
                     }
                     exportCandidates = Boolean.valueOf(args[i + 1]);
+                } else if (args[i].equals("--export-native") && exportNative == null) {
+                    exportNative = booleanOption(args[i], args[i + 1]);
                 } else {
                     throw new IllegalArgumentException("Unknown or duplicate argument " + args[i]);
                 }
@@ -125,7 +129,14 @@ public final class EquationFitCli {
             return new Settings(profile == null ? Profile.JOINT : profile,
                     selection == null ? Selection.PARSIMONIOUS : selection,
                     providers == null ? EquationProviderConfiguration.none() : providers,
-                    Boolean.TRUE.equals(exportCandidates));
+                    Boolean.TRUE.equals(exportCandidates), providers != null, Boolean.TRUE.equals(exportNative));
+        }
+
+        private static boolean booleanOption(String option, String value) {
+            if (!value.equals("true") && !value.equals("false")) {
+                throw new IllegalArgumentException(option + " expects true or false");
+            }
+            return Boolean.parseBoolean(value);
         }
 
         private static <T extends Enum<T>> T named(T[] values, String name) {
@@ -160,55 +171,106 @@ public final class EquationFitCli {
     }
 
     static void fit(Settings settings, double[][] x, double[] y, boolean diagnostics, PrintStream out) {
-        EquationModel model;
-        int rank;
-        int count;
-        if (settings.selection().crossValidated()) {
-            var options = settings.profile().options;
-            var validation = switch (settings.selection()) {
+        var selected = settings.selection().crossValidated()
+                ? fitCrossValidated(settings, x, y, diagnostics, out)
+                : fitConfigured(settings, x, y, diagnostics, out);
+        if (diagnostics) {
+            out.println("PROFILE\t" + settings.profile().name().toLowerCase(Locale.ROOT));
+            out.println("SELECTION\t" + settings.selection().name().toLowerCase(Locale.ROOT));
+            out.println("CANDIDATES\t" + selected.symbolicCount());
+            out.println("FAMILY\t" + selected.model().family());
+            out.println("RANK\t" + selected.symbolicRank());
+        }
+        out.println("FORMULA\t" + selected.model().expression());
+        if (settings.exportNative()) EquationNativeExport.print(selected.model(), x[0].length, out);
+    }
+
+    // Keep the native selected model and legacy symbolic metadata separate from pool indices.
+    private record FitSelection(EquationModel model, int symbolicRank, int symbolicCount) { }
+
+    private static FitSelection fitCrossValidated(Settings settings, double[][] x, double[] y,
+                                                  boolean diagnostics, PrintStream out) {
+        var options = settings.profile().options;
+        RepeatedEquationValidation.Result validation;
+        if (settings.exportCandidates() || settings.providerRequested()) {
+            var mode = switch (settings.selection()) {
+                case CV_REGULARIZED -> RepeatedEquationValidation.Mode.REGULARIZED;
+                case CV_STABLE -> RepeatedEquationValidation.Mode.STABLE;
+                case CV -> RepeatedEquationValidation.Mode.LINEAR;
+                default -> RepeatedEquationValidation.Mode.SYMBOLIC;
+            };
+            var run = RegelsucheDiscovery.validateConfiguredEquations(x, y, settings.configuration(), mode);
+            validation = run.validation().result();
+            if (diagnostics && settings.providerRequested()) printValidationSearches(settings, run.searches(), out);
+            if (settings.exportCandidates()) printPool(run.validation(), out);
+        } else {
+            validation = switch (settings.selection()) {
                 case CV_REGULARIZED -> RepeatedEquationValidation.fitRegularized(x, y, options);
                 case CV_STABLE -> RepeatedEquationValidation.fitStable(x, y, options);
                 default -> RepeatedEquationValidation.fit(x, y, options, settings.selection() == Selection.CV);
             };
-            model = validation.model();
-            rank = validation.rank();
-            count = validation.candidates();
-            if (diagnostics) {
-                out.println("CV_WINNER\t" + validation.winner());
-                out.println("CV_PREDICTIONS\t" + validation.predictions());
-                if (settings.selection() == Selection.CV_STABLE || settings.selection() == Selection.CV_REGULARIZED) {
-                    out.println("CV_REJECTED\t" + String.join(",", new TreeSet<>(validation.rejected())));
-                }
-                if (settings.selection() == Selection.CV_REGULARIZED) {
-                    new TreeMap<>(validation.alternatives()).forEach((rule, candidate) ->
-                            out.println("CV_MODEL_" + rule + "\t" + candidate.expression()));
-                }
-                new TreeMap<>(validation.mse()).forEach((rule, score) ->
-                        out.println("CV_MSE_" + rule + "\t" + score));
-            }
-        } else {
-            var run = RegelsucheDiscovery.discoverConfiguredEquations(x, y, settings.profile().options, settings.providers());
-            var result = run.result();
-            if (diagnostics && settings.providers().enabled()) ScientificSearchReport.print(run.evidence(), out);
-            var candidate = settings.selection().choose(result, x, y)
-                    .orElseThrow(() -> new IllegalStateException("No validated equation for " + settings.selection()));
-            model = candidate.model();
-            rank = result.ranked().indexOf(candidate) + 1;
-            count = result.ranked().size();
-            if (settings.exportCandidates()) {
-                out.println("EXPORT_CANDIDATES\ttrue");
-                for (int i = 0; i < count; i++) {
-                    out.println("CANDIDATE_" + (i + 1) + "\t" + result.ranked().get(i).model().expression());
-                }
+        }
+        var selected = new FitSelection(validation.model(), validation.rank(), validation.candidates());
+        if (diagnostics) printValidation(settings.selection(), validation, out);
+        return selected;
+    }
+
+    private static void printValidationSearches(Settings settings, List<EquationSearchEvidence> searches,
+                                                PrintStream out) {
+        out.println("PROVIDER_CONFIGURATION\t" + settings.providers().canonical());
+        out.println("PROVIDER_NAMES\t" + settings.providers().name());
+        out.println("CV_SEARCHES\t" + searches.size());
+        for (int i = 0; i < searches.size(); i++) {
+            ScientificSearchReport.printIndexed(searches.get(i), out, "CV_SEARCH_" + (i + 1) + "_");
+        }
+    }
+
+    private static void printValidation(Selection selection, RepeatedEquationValidation.Result validation,
+                                         PrintStream out) {
+        out.println("CV_WINNER\t" + validation.winner());
+        out.println("CV_PREDICTIONS\t" + validation.predictions());
+        if (selection == Selection.CV_STABLE || selection == Selection.CV_REGULARIZED) {
+            out.println("CV_REJECTED\t" + String.join(",", new TreeSet<>(validation.rejected())));
+        }
+        if (selection == Selection.CV_REGULARIZED) {
+            new TreeMap<>(validation.alternatives()).forEach((rule, candidate) ->
+                    out.println("CV_MODEL_" + rule + "\t" + candidate.expression()));
+        }
+        new TreeMap<>(validation.mse()).forEach((rule, score) -> out.println("CV_MSE_" + rule + "\t" + score));
+    }
+
+    private static FitSelection fitConfigured(Settings settings, double[][] x, double[] y,
+                                               boolean diagnostics, PrintStream out) {
+        var run = RegelsucheDiscovery.discoverConfiguredEquations(x, y, settings.configuration());
+        var result = run.result();
+        if (diagnostics && settings.providerRequested()) {
+            out.println("PROVIDER_NAMES\t" + settings.providers().name());
+            if (run.evidence().configuration().isEmpty()) out.println("PROVIDER_CONFIGURATION\t" + settings.providers().canonical());
+            if (settings.providers() instanceof EquationProviderConfiguration) ScientificSearchReport.print(run.evidence(), out);
+            else ScientificSearchReport.printIndexed(run.evidence(), out, "");
+        }
+        var candidate = settings.selection().choose(result, x, y)
+                .orElseThrow(() -> new IllegalStateException("No validated equation for " + settings.selection()));
+        var selected = new FitSelection(candidate.model(), result.ranked().indexOf(candidate) + 1, result.ranked().size());
+        if (settings.exportCandidates()) {
+            out.println("EXPORT_CANDIDATES\ttrue");
+            for (int i = 0; i < selected.symbolicCount(); i++) {
+                out.println("CANDIDATE_" + (i + 1) + "\t" + result.ranked().get(i).model().expression());
             }
         }
-        if (diagnostics) {
-            out.println("PROFILE\t" + settings.profile().name().toLowerCase(Locale.ROOT));
-            out.println("SELECTION\t" + settings.selection().name().toLowerCase(Locale.ROOT));
-            out.println("CANDIDATES\t" + count);
-            out.println("FAMILY\t" + model.family());
-            out.println("RANK\t" + rank);
+        return selected;
+    }
+
+    private static void printPool(RepeatedEquationValidation.DetailedResult validation, PrintStream out) {
+        out.println("EXPORT_CANDIDATES\ttrue");
+        out.println("POOL_SIZE\t" + validation.candidates().size());
+        out.println("POOL_SELECTED_INDEX\t" + validation.selectedIndex());
+        out.println("POOL_SYMBOLIC_COUNT\t" + validation.finalSearch().ranked().size());
+        for (int i = 0; i < validation.candidates().size(); i++) {
+            var candidate = validation.candidates().get(i);
+            out.println("CANDIDATE_" + (i + 1) + "\t" + candidate.model().expression());
+            out.println("POOL_SOURCE_" + (i + 1) + "\t" + candidate.source().label());
+            out.println("POOL_SYMBOLIC_RANK_" + (i + 1) + "\t" + candidate.symbolicRank());
         }
-        out.println("FORMULA\t" + model.expression());
     }
 }

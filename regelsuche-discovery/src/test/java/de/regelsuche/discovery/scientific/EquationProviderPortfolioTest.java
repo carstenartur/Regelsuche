@@ -67,7 +67,6 @@ class EquationProviderPortfolioTest {
         assertEquals("b412f980e14b75fcab34aaea551e2cad1fc3e2bed67fa5e1b787b857dd2b4292",
                 HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(bytes)));
         assertArrayEquals(bytes, ScientificSearchReportCodec.encode(ScientificSearchReportCodec.decode(bytes)));
-        assertArrayEquals(bytes, ScientificSearchReportCodec.encode(ScientificSearchReportCodec.decodeConfigured(bytes)));
     }
 
     @Test void eachConfiguredCapabilityActuallyEntersTheCommonFittingPipeline() {
@@ -79,7 +78,7 @@ class EquationProviderPortfolioTest {
         for (var entry : cases) {
             var configuration = EquationProviderPortfolio.named(entry[0]).withBudget(budget());
             assertNotSame(configuration.providers().getFirst(), configuration.providers().getFirst());
-            var run = ScientificEquationDiscovery.discoverConfigured(x, y, EquationSearchOptions.standard(), configuration);
+            var run = ScientificEquationDiscovery.discoverConfigured(x, y, new EquationSearchConfiguration(EquationSearchOptions.standard(), configuration));
             assertEquals(configuration.canonical(), run.evidence().configuration().orElseThrow());
             assertTrue(run.evidence().stages().stream().anyMatch(stage -> stage.diagnostics().generator().equals("provider_" + entry[1])), entry[0]);
             var work = run.evidence().optionalWork().orElseThrow();
@@ -98,7 +97,7 @@ class EquationProviderPortfolioTest {
         var x = inputs(48);
         var y = Arrays.stream(x).mapToDouble(row -> 2 + 3 * row[0]).toArray();
         var baseline = ScientificEquationDiscovery.discoverWithOptions(x, y, EquationSearchOptions.standard());
-        var run = ScientificEquationDiscovery.discoverConfigured(x, y, EquationSearchOptions.standard(), configuration);
+        var run = ScientificEquationDiscovery.discoverConfigured(x, y, new EquationSearchConfiguration(EquationSearchOptions.standard(), configuration));
         assertEquals(baseline.ranked().stream().map(r -> r.model().expression()).toList(),
                 run.result().ranked().stream().map(r -> r.model().expression()).toList());
         assertEquals(0, run.evidence().optionalWork().orElseThrow().fittingEvaluations());
@@ -113,7 +112,7 @@ class EquationProviderPortfolioTest {
         for (int i = 0; i < groups.length; i++) groups[i] = i / 8;
         for (String provider : List.of("polynomial-modulation", "log-integral")) {
             assertThrows(IllegalArgumentException.class, () -> ScientificEquationDiscovery.discoverConfigured(x, y, groups,
-                    EquationSearchOptions.standard(), EquationProviderPortfolio.named(provider)));
+                    new EquationSearchConfiguration(EquationSearchOptions.standard(), EquationProviderPortfolio.named(provider))));
         }
     }
 
@@ -121,17 +120,16 @@ class EquationProviderPortfolioTest {
         var configuration = EquationProviderPortfolio.named("bidirectional,projected-response").withBudget(budget());
         var x = inputs(48);
         var y = Arrays.stream(x).mapToDouble(row -> 2 + 3 * row[0]).toArray();
-        var session = new ConfiguredEquationSearch.Session(configuration);
-        session.discover(x, y, EquationSearchOptions.standard());
-        session.discover(x, y, EquationSearchOptions.standard());
+        var session = new ConfiguredEquationSearch.Session(new EquationSearchConfiguration(EquationSearchOptions.standard(), configuration));
+        session.discover(x, y);
+        session.discover(x, y);
         var laws = new ScientificLawArchive(List.of());
-        byte[] bytes = ScientificSearchReportCodec.encode(new ScientificSearchReportCodec.ConfiguredSnapshot(configuration, laws, session.history()));
-        var replay = ScientificSearchReportCodec.decodeConfigured(bytes);
+        byte[] bytes = ScientificSearchReportCodec.encode(new ScientificSearchReportCodec.Snapshot(configuration, laws, session.history()));
+        var replay = ScientificSearchReportCodec.decode(bytes);
         assertEquals(configuration, replay.providers());
         assertEquals(session.history(), replay.searches());
         assertArrayEquals(bytes, ScientificSearchReportCodec.encode(replay));
-        assertThrows(IllegalArgumentException.class, () -> ScientificSearchReportCodec.decode(bytes));
-        assertThrows(IllegalArgumentException.class, () -> ScientificSearchReportCodec.decodeConfigured(Arrays.copyOf(bytes, bytes.length + 1)));
+        assertThrows(IllegalArgumentException.class, () -> ScientificSearchReportCodec.decode(Arrays.copyOf(bytes, bytes.length + 1)));
         assertTrue(replay.searches().get(1).optionalWork().orElseThrow().assigned().fitting().maxEvaluations()
                 < configuration.budget().fitting().maxEvaluations());
     }

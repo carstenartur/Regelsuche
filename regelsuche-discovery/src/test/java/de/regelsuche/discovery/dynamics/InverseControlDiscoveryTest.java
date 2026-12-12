@@ -2,16 +2,88 @@ package de.regelsuche.discovery.dynamics;
 
 import de.regelsuche.math.algorithms.iteration.IterationLimits;
 import de.regelsuche.math.algorithms.scientific.BoundedAffineProjection;
+import de.regelsuche.math.algorithms.scientific.BoundedAffineScheduleProjection;
 import de.regelsuche.math.algorithms.scientific.BoxBounds;
 import de.regelsuche.math.algorithms.scientific.InverseOscillatorDesign;
 import de.regelsuche.math.algorithms.scientific.MultipleShooting;
 import de.regelsuche.math.algorithms.scientific.ScientificFormula;
+import de.regelsuche.math.algorithms.scientific.ScientificDerivatives;
 import java.util.concurrent.atomic.AtomicInteger;
 import org.junit.jupiter.api.Test;
 import static de.regelsuche.math.algorithms.scientific.ScientificFormula.literal;
 import static org.junit.jupiter.api.Assertions.*;
 
 class InverseControlDiscoveryTest {
+    @Test void physicalRateConstraintsAreTransportedBoundAndIndependentlyRolledOut() {
+        var original = request(false);
+        var source = new InverseControlDiscovery.Request(original.sourceId(), original.trajectory(), original.designTimes(),
+                original.initialState(), original.bounds(), original.reference(), original.scales(),
+                new InverseOscillatorDesign.Options(9, 262144, BoundedAffineProjection.Options.defaults()),
+                original.validationTimes(), original.forwardLimits(), original.operationLimits(), original.maximumRms())
+                .withRateConstraints(new InverseOscillatorDesign.RateConstraints(
+                        new InverseOscillatorDesign.Control(0, .3), BoundedAffineScheduleProjection.Options.defaults()));
+        String encoded = InverseControlJson.encodeRequest(source);
+        var decoded = InverseControlJson.decodeRequest(encoded);
+        assertTrue(decoded.rateConstraints().isPresent());
+        var result = InverseControlDiscovery.execute(decoded);
+        assertTrue(result.accepted(), result.reason());
+        var retained = InverseControlJson.decodeResult(InverseControlJson.encodeResult(result));
+        assertTrue(InverseControlDiscovery.replay(source, retained).matches());
+        var changed = source.withRateConstraints(new InverseOscillatorDesign.RateConstraints(
+                new InverseOscillatorDesign.Control(.1, .2), BoundedAffineScheduleProjection.Options.defaults()));
+        assertEquals("REQUEST_MISMATCH", InverseControlDiscovery.replay(changed, retained).reason());
+        assertTrue(result.work().projectionEvaluations() > 0);
+        assertEquals(1, result.work().forwardEvaluations());
+    }
+
+    @Test void preparedTargetUsesOneAnalyticSourceAndChecksItsPreparationInterval() {
+        var source = request(false);
+        var derivatives = ScientificDerivatives.differentiate(source.trajectory().displacement(), 0, 2,
+                new IterationLimits(20_000_000, 100000, 30000));
+        assertEquals(ScientificDerivatives.Status.SUPPORTED, derivatives.status(), derivatives.reason());
+        var prepared = source.withPreparedTrajectory(derivatives.jet().orElseThrow(), source.trajectory().forcing());
+        assertTrue(InverseControlDiscovery.execute(prepared).accepted());
+        var tooShort = ScientificDerivatives.differentiate(source.trajectory().displacement(), 0, 1,
+                new IterationLimits(20_000_000, 100000, 30000));
+        assertThrows(IllegalArgumentException.class,
+                () -> source.withPreparedTrajectory(tooShort.jet().orElseThrow(), source.trajectory().forcing()));
+        var cancelled = InverseControlDiscovery.execute(prepared.withRateConstraints(new InverseOscillatorDesign.RateConstraints(
+                new InverseOscillatorDesign.Control(0, 0), BoundedAffineScheduleProjection.Options.defaults())), () -> true);
+        assertEquals(InverseControlDiscovery.Decision.CANCELLED, cancelled.decision());
+    }
+
+    @Test void boundedRefinementRevealsBetweenGridErrorsWithoutClaimingContinuousCertification() {
+        var target = ScientificFormula.input(0).multiply(literal(2 * Math.PI)).sin().pow(literal(2));
+        var supplied = new InverseControlDiscovery.Trajectory(target, literal(0), literal(0), literal(0));
+        var source = new InverseControlDiscovery.Request("aliasing-negative-control", supplied, new double[]{0, 1},
+                new double[]{0, 0}, BoxBounds.uniform(2, 0, 0), new InverseOscillatorDesign.Control(0, 0),
+                new InverseOscillatorDesign.Control(1, 1), InverseOscillatorDesign.Options.defaults(),
+                new double[]{0, .5, 1}, new MultipleShooting.EvaluationOptions(2, 100, 10000, .01, 1, 1e-8),
+                new IterationLimits(20000, 20000, 30000), 1e-9);
+        assertTrue(InverseControlDiscovery.execute(source).accepted());
+        var refined = source.withValidationRefinement(2);
+        assertEquals(source.operationLimits(), refined.operationLimits());
+        assertEquals(source.forwardLimits().maximumResiduals(), refined.forwardLimits().maximumResiduals());
+        assertEquals(InverseControlDiscovery.Decision.ACCURACY_REJECTED, InverseControlDiscovery.execute(refined).decision());
+        assertNotEquals(InverseControlJson.requestHash(source), InverseControlJson.requestHash(refined));
+        assertEquals(InverseControlJson.encodeRequest(refined),
+                InverseControlJson.encodeRequest(InverseControlJson.decodeRequest(InverseControlJson.encodeRequest(refined))));
+    }
+    @Test void refinementRejectsGridsBeyondTheExistingSingleSegmentLimit() {
+        var original = request(false);
+        double[] dense = new double[513];
+        for (int i = 0; i < dense.length; i++) dense[i] = 2.0 * i / (dense.length - 1);
+        var source = new InverseControlDiscovery.Request(original.sourceId(), original.trajectory(), original.designTimes(),
+                original.initialState(), original.bounds(), original.reference(), original.scales(), original.designLimits(),
+                dense, original.forwardLimits(), original.operationLimits(), original.maximumRms());
+        assertThrows(IllegalArgumentException.class, () -> source.withValidationRefinement(2));
+        double[] tooLong = new double[1025];
+        for (int i = 0; i < tooLong.length; i++) tooLong[i] = 2.0 * i / (tooLong.length - 1);
+        assertThrows(IllegalArgumentException.class, () -> new InverseControlDiscovery.Request(original.sourceId(),
+                original.trajectory(), original.designTimes(), original.initialState(), original.bounds(), original.reference(),
+                original.scales(), original.designLimits(), tooLong, original.forwardLimits(), original.operationLimits(), original.maximumRms()));
+    }
+
     @Test void nonconstantTargetRequiresAnIndependentDenseRolloutBeforeAcceptance() {
         var result = InverseControlDiscovery.execute(request(false));
         assertEquals(InverseControlDiscovery.Decision.ACCEPTED, result.decision());
@@ -138,7 +210,7 @@ class InverseControlDiscoveryTest {
             assertFalse(InverseControlDiscovery.replay(changed, retained).matches());
         }
         assertThrows(IllegalArgumentException.class, () -> InverseControlJson.decodeRequest(json + " "));
-        assertThrows(IllegalArgumentException.class, () -> InverseControlJson.decodeRequest(json.replace("/request/v1", "/request/v2")));
+        assertThrows(IllegalArgumentException.class, () -> InverseControlJson.decodeRequest(json.replace("/request/v2", "/request/v99")));
         assertThrows(IllegalArgumentException.class, () -> InverseControlJson.decodeResult(evidence.replace(result.requestHash(),
                 "sha256:" + "0".repeat(64))));
         assertThrows(IllegalArgumentException.class, () -> InverseControlJson.decodeResult(evidence.replace(result.forcingHash(),

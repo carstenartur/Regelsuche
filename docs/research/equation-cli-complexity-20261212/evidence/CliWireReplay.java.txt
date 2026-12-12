@@ -1,0 +1,50 @@
+package de.regelsuche.sdk.discovery.cli;
+
+import java.io.ByteArrayOutputStream;
+import java.io.PrintStream;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Locale;
+import de.regelsuche.discovery.scientific.EquationProviderConfiguration;
+import de.regelsuche.math.algorithms.scientific.EquationCandidateBudget;
+
+public final class CliWireReplay {
+    private CliWireReplay() {}
+    public static void main(String[] args) throws Exception {
+        Path out = Path.of(args[0]);
+        Files.createDirectory(out);
+        double[][] x = new double[18][1];
+        double[] y = new double[x.length];
+        for (int i = 0; i < x.length; i++) { x[i][0] = i - 8; y[i] = 3 + 2 * x[i][0]; }
+        var budget = new EquationCandidateBudget(8, 63, 12, 12, 0, 20000, 8, 0, 17).withGenerationEvaluations(1000);
+        String configured = EquationProviderConfiguration.bidirectional().withBudget(budget).canonical();
+        capture(out, "default", new String[0], x, y, false);
+        for (var selection : EquationFitCli.Selection.values()) {
+            String name = selection.name().toLowerCase(Locale.ROOT);
+            List<String> base = List.of("--selection", name);
+            capture(out, name + "-legacy", base.toArray(String[]::new), x, y, true);
+            capture(out, name + "-export", extend(base, "--export-candidates", "true"), x, y, true);
+            capture(out, name + "-provider", extend(base, "--provider-config", configured), x, y, true);
+            capture(out, name + "-portfolio-export", extend(base, "--provider", "projected-response,additive-knots",
+                    "--export-candidates", "true"), x, y, true);
+            if (selection.crossValidated()) {
+                capture(out, name + "-export-quiet", extend(base, "--export-candidates", "true"), x, y, false);
+                capture(out, name + "-none", extend(base, "--provider", "none"), x, y, true);
+            }
+        }
+    }
+    private static String[] extend(List<String> first, String... rest) {
+        var result = new ArrayList<>(first); result.addAll(List.of(rest)); return result.toArray(String[]::new);
+    }
+    private static void capture(Path out, String name, String[] settings, double[][] x, double[] y, boolean diagnostics) throws Exception {
+        var bytes = new ByteArrayOutputStream();
+        try (var stream = new PrintStream(bytes, true, StandardCharsets.UTF_8)) {
+            EquationFitCli.fit(EquationFitCli.Settings.parse(settings), x, y, diagnostics, stream);
+        }
+        Files.write(out.resolve(name + ".tsv"), bytes.toByteArray());
+        System.out.println(name);
+    }
+}

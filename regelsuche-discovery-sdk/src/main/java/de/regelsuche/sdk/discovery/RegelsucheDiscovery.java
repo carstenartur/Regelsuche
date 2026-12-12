@@ -4,15 +4,21 @@ import de.regelsuche.discovery.domain.DiscoveryDomain;
 import de.regelsuche.discovery.domain.DiscoveryDomain.DiscoveryBudget;
 import de.regelsuche.discovery.domain.DiscoveryDomain.DiscoverySeed;
 import de.regelsuche.discovery.domain.DomainDiscoveryRunner;
+import de.regelsuche.discovery.darboux.DarbouxAnalysisRequest;
+import de.regelsuche.discovery.darboux.DarbouxAnalysisRunEvidence;
+import de.regelsuche.discovery.dynamics.InverseControlDiscovery;
 import de.regelsuche.discovery.scientific.ConfiguredFormulaProvider;
 import de.regelsuche.discovery.scientific.ExactSequenceSpectrum;
 import de.regelsuche.discovery.scientific.ScientificEquationDiscovery;
-import de.regelsuche.discovery.scientific.EquationProviderConfiguration;
-import de.regelsuche.discovery.scientific.EquationProviderPlan;
+import de.regelsuche.discovery.scientific.ActiveEquationExperiments;
+import de.regelsuche.discovery.scientific.EquationSearchConfiguration;
+import de.regelsuche.discovery.scientific.ConfiguredEquationValidation;
 import de.regelsuche.discovery.scientific.ScientificLawArchiveCodec;
 import de.regelsuche.discovery.scientific.ScientificLearningCodec;
+import de.regelsuche.discovery.scientific.ScientificNativeProgramCodec;
 import de.regelsuche.math.algorithms.scientific.EquationModel;
 import de.regelsuche.math.algorithms.scientific.AdditiveKnotCandidates;
+import de.regelsuche.math.algorithms.scientific.KnotInteractionCandidates;
 import de.regelsuche.math.algorithms.scientific.BidirectionalEquationCandidates;
 import de.regelsuche.math.algorithms.scientific.ProjectedResponseCandidates;
 import de.regelsuche.math.algorithms.scientific.PolynomialModulationCandidates;
@@ -24,6 +30,8 @@ import de.regelsuche.math.algorithms.scientific.EquationCandidateBudget;
 import de.regelsuche.math.algorithms.scientific.EquationCandidateProvider;
 import de.regelsuche.math.algorithms.scientific.LogIntegralEquationCandidates;
 import de.regelsuche.math.algorithms.scientific.ScientificAntiderivatives;
+import de.regelsuche.math.algorithms.scientific.ScientificDerivatives;
+import de.regelsuche.math.algorithms.iteration.IterationLimits;
 import de.regelsuche.math.algorithms.scientific.EquationSearchOptions;
 import de.regelsuche.math.algorithms.scientific.ScientificLawArchive;
 import de.regelsuche.math.algorithms.scientific.ScientificFragmentArchive;
@@ -35,12 +43,16 @@ import de.regelsuche.math.algorithms.scientific.RobustEquationFit;
 import de.regelsuche.math.algorithms.scientific.TransientEquationFit;
 import de.regelsuche.math.algorithms.scientific.SensorLag;
 import de.regelsuche.math.algorithms.scientific.ScientificFormula;
+import de.regelsuche.math.algorithms.scientific.ScientificNativeProgram;
 import de.regelsuche.math.algorithms.scientific.EquationSearchResult;
 import de.regelsuche.math.algorithms.scientific.EquationSearchRun;
+import de.regelsuche.math.algorithms.scientific.RepeatedEquationValidation;
 import de.regelsuche.math.algorithms.scientific.ConditionedWaveform;
 import de.regelsuche.math.algorithms.scientific.FrequencyLawResult;
 import de.regelsuche.math.algorithms.scientific.PolynomialFeedback;
 import de.regelsuche.math.algorithms.scientific.PolynomialFeedbackRefinement;
+import de.regelsuche.math.algorithms.scientific.PolynomialFeedbackSelection;
+import de.regelsuche.math.algorithms.scientific.StableSecondOrderDynamics;
 import de.regelsuche.math.algorithms.scientific.OscillatorBalance;
 import de.regelsuche.math.algorithms.scientific.SinusoidalExcitation;
 import de.regelsuche.math.algorithms.sequence.BinomialPowerIdentities;
@@ -60,6 +72,7 @@ import java.net.URI;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.function.BooleanSupplier;
 import java.util.function.Supplier;
 
 /**
@@ -70,6 +83,9 @@ import java.util.function.Supplier;
  * canonical evidence together with typed candidate and certificate objects.</p>
  */
 public final class RegelsucheDiscovery {
+    /** Numerical discovery configuration/result contract; independent of the generic domain SPI revision. */
+    public static final int SCIENTIFIC_API_REVISION = 2;
+
     private RegelsucheDiscovery() {
     }
 
@@ -82,6 +98,31 @@ public final class RegelsucheDiscovery {
     public static ScientificAntiderivatives.Result integrateEquation(ScientificFormula formula, int order,
             ScientificAntiderivatives.Limits limits) {
         return ScientificAntiderivatives.integrate(formula, order, limits);
+    }
+
+    /**
+     * Prepares first and second derivatives of one portable analytic formula on a declared
+     * smooth interval. It uses the shared symbolic differentiator and does not infer derivatives
+     * from noisy observations. The returned status distinguishes unsupported and unresolved cases.
+     */
+    public static ScientificDerivatives.Result differentiateEquation(ScientificFormula formula,
+            double lowerTime, double upperTime, IterationLimits limits) {
+        return ScientificDerivatives.differentiate(formula, lowerTime, upperTime, limits);
+    }
+
+    public static ScientificDerivatives.Result differentiateEquation(ScientificFormula formula,
+            double lowerTime, double upperTime, IterationLimits limits, BooleanSupplier cancellation) {
+        return ScientificDerivatives.differentiate(formula, lowerTime, upperTime, limits, cancellation);
+    }
+
+    /**
+     * Runs bounded exact cofactor interpolation, first-integral synthesis, or their composition.
+     * Completeness is relative to the request's declared rational support and ansatz; retained
+     * transport evidence can be independently replayed through {@link DarbouxDiscovery}.
+     */
+    public static DarbouxAnalysisRunEvidence analyzeDarboux(DarbouxAnalysisRequest request,
+            BooleanSupplier cancellation) {
+        return DarbouxDiscovery.analyze(request, cancellation);
     }
 
     /**
@@ -300,6 +341,16 @@ public final class RegelsucheDiscovery {
         return PreparedEquation.from(model);
     }
 
+    /** Encodes the actual bounded native predictor, retaining ordered arithmetic and runtime guards. */
+    public static byte[] encodeNativeProgram(ScientificNativeProgram program, int columns) {
+        return ScientificNativeProgramCodec.encode(program, columns);
+    }
+
+    /** Restores typed predictor data with its column schema; no displayed expression or executable source is parsed. */
+    public static ScientificNativeProgramCodec.Decoded decodeNativeProgram(byte[] bytes) {
+        return ScientificNativeProgramCodec.decode(bytes);
+    }
+
     /**
      * Infers a minimal constant-coefficient recurrence up to the given order from consecutive
      * integer samples, then factors its characteristic polynomial over the rationals.
@@ -331,6 +382,30 @@ public final class RegelsucheDiscovery {
     public static PolynomialFeedbackRefinement.Result refineFeedbackLaw(PolynomialFeedback.Model seed,
             double[] inputs, double[] outputs, int warmup, PolynomialFeedbackRefinement.Options options) {
         return PolynomialFeedbackRefinement.refine(seed, inputs, outputs, warmup, options);
+    }
+
+    /**
+     * Selects the existing QR feedback structure, compares one optional refinement
+     * on the chronological training-only validation tail, then refits the chosen
+     * arm on all supplied training data. Each refinement has its own full allowance.
+     * The result retains validation choice, final-refit status and any QR fallback.
+     */
+    public static Optional<PolynomialFeedbackSelection.Result> discoverRefinedFeedbackLaw(
+            double[] inputs, double[] outputs, int split, int warmup,
+            List<PolynomialFeedback.Shape> candidates, double relativeTolerance,
+            PolynomialFeedbackRefinement.Options options) {
+        return PolynomialFeedbackSelection.select(
+                inputs, outputs, split, warmup, candidates, relativeTolerance, options);
+    }
+
+    /**
+     * Fits a bounded stable two-pole filter driven by a symbolic input expansion, using fitting
+     * samples only. Initialize its typed state from past observations before forecasting an
+     * independent trajectory. Linear pole stability does not validate the input expression's domain.
+     */
+    public static StableSecondOrderDynamics.Fit fitStableInputDynamics(double[] inputs, double[] outputs,
+            StableSecondOrderDynamics.Configuration configuration) {
+        return StableSecondOrderDynamics.fit(inputs, outputs, configuration);
     }
 
     /** Fits an implicit harmonic balance from whole measured periods without numerical differentiation. */
@@ -434,6 +509,20 @@ public final class RegelsucheDiscovery {
         return DynamicsDiscovery.fitStateSpace(problem, options);
     }
 
+    /**
+     * Constructs a bounded control schedule and validates it by an independent finite-grid
+     * rollout. Explicit request rate constraints couple all construction knots. Acceptance
+     * is numerical trajectory evidence, not a continuous-time or physical-device certificate.
+     */
+    public static InverseControlDiscovery.Result designAndValidateOscillator(InverseControlDiscovery.Request request) {
+        return DynamicsDiscovery.designAndValidateOscillator(request);
+    }
+
+    public static InverseControlDiscovery.Result designAndValidateOscillator(InverseControlDiscovery.Request request,
+            BooleanSupplier cancellation) {
+        return DynamicsDiscovery.designAndValidateOscillator(request, cancellation);
+    }
+
     public static NoiseAwareParticleDynamics.RolloutSelection selectParticleRollouts(List<ParticleDynamics.Law> hypotheses,
             List<ParticleDynamics.Trajectory> selection, NoiseAwareParticleDynamics.RolloutOptions options) {
         return DynamicsDiscovery.selectRollouts(hypotheses, selection, options);
@@ -504,6 +593,16 @@ public final class RegelsucheDiscovery {
         return new AdditiveKnotCandidates(limits);
     }
 
+    /** Creates optional two-axis products of fitting-only knot features. */
+    public static KnotInteractionCandidates knotInteractionCandidateProvider() {
+        return new KnotInteractionCandidates();
+    }
+
+    /** Bounds interaction screening separately from common formula fitting. */
+    public static KnotInteractionCandidates knotInteractionCandidateProvider(KnotInteractionCandidates.Limits limits) {
+        return new KnotInteractionCandidates(limits);
+    }
+
     /** Creates optional elementary responses of a projection learned from fitting rows. */
     public static ProjectedResponseCandidates projectedResponseCandidateProvider() {
         return new ProjectedResponseCandidates();
@@ -551,26 +650,37 @@ public final class RegelsucheDiscovery {
 
     /** Declarative provider selection, sharing the CLI and active-experiment pipeline. */
     public static EquationSearchRun discoverConfiguredEquations(double[][] measurements, double[] targets,
-            EquationSearchOptions options, EquationProviderConfiguration configuration) {
-        return ScientificEquationDiscovery.discoverConfigured(measurements, targets, options, configuration);
+            EquationSearchConfiguration configuration) {
+        return ScientificEquationDiscovery.discoverConfigured(measurements, targets, configuration);
     }
 
     /** Declarative provider selection with complete-series holdouts. */
     public static EquationSearchRun discoverConfiguredEquations(double[][] measurements, double[] targets,
-            long[] seriesIds, EquationSearchOptions options, EquationProviderConfiguration configuration) {
-        return ScientificEquationDiscovery.discoverConfigured(measurements, targets, seriesIds, options, configuration);
+            long[] seriesIds, EquationSearchConfiguration configuration) {
+        return ScientificEquationDiscovery.discoverConfigured(measurements, targets, seriesIds, configuration);
     }
 
-    /** Explicit typed provider portfolios with independent local limits and a shared optional fit allowance. */
-    public static EquationSearchRun discoverConfiguredEquations(double[][] measurements, double[] targets,
-            EquationSearchOptions options, EquationProviderPlan configuration) {
-        return ScientificEquationDiscovery.discoverConfigured(measurements, targets, options, configuration);
+    /** Fresh configured folds and a final refit, retaining all final candidates and invocation evidence. */
+    public static ConfiguredEquationValidation.Run validateConfiguredEquations(double[][] measurements, double[] targets,
+            EquationSearchConfiguration configuration, RepeatedEquationValidation.Mode mode) {
+        return ConfiguredEquationValidation.fit(measurements, targets, configuration, mode);
     }
 
-    /** Portfolio discovery holding out complete series; scalar-only providers reject grouped data. */
-    public static EquationSearchRun discoverConfiguredEquations(double[][] measurements, double[] targets,
-            long[] seriesIds, EquationSearchOptions options, EquationProviderPlan configuration) {
-        return ScientificEquationDiscovery.discoverConfigured(measurements, targets, seriesIds, options, configuration);
+    /** Acquires observations with one cumulative provider allowance across the initial search and refits. */
+    public static ActiveEquationExperiments.Result runEquationExperiment(double[][] measurements, double[] targets,
+            List<ActiveEquationExperiments.Offer> offers, long observationBudget,
+            ActiveEquationExperiments.Options options,
+            java.util.function.ToDoubleFunction<ActiveEquationExperiments.Offer> observe) {
+        return ActiveEquationExperiments.run(measurements, targets, offers, observationBudget, options, observe);
+    }
+
+    /** Stops after an observation confirms a frozen forecast; the returned model precedes that observation. */
+    public static ActiveEquationExperiments.ConfirmationResult runEquationExperimentUntilConfirmed(
+            double[][] measurements, double[] targets, List<ActiveEquationExperiments.Offer> offers,
+            long observationBudget, ActiveEquationExperiments.Options options,
+            java.util.function.ToDoubleFunction<ActiveEquationExperiments.Offer> observe, double tolerance) {
+        return ActiveEquationExperiments.runUntilConfirmed(measurements, targets, offers,
+                observationBudget, options, observe, tolerance);
     }
 
     /** Uses the selected candidate sources and holds out complete target measurement series. */

@@ -1,0 +1,490 @@
+{
+  "tests": 307,
+  "failures": 0,
+  "errors": 0,
+  "skipped": 1,
+  "suites": 60,
+  "executed": 306,
+  "details": [
+    {
+      "module": "maven-build-contract",
+      "name": "de.regelsuche.build.MavenBuildContractTest",
+      "tests": 17,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 1
+    },
+    {
+      "module": "maven-build-contract",
+      "name": "de.regelsuche.build.MavenCandidateIndependentBenchmarkContractTest",
+      "tests": 28,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "maven-build-contract",
+      "name": "de.regelsuche.build.MavenCheckedProofWorkflowContractTest",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "maven-build-contract",
+      "name": "de.regelsuche.build.MavenContainerImagePathContractTest",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "maven-build-contract",
+      "name": "de.regelsuche.build.MavenContainerImagePolicyContractTest",
+      "tests": 7,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "maven-build-contract",
+      "name": "de.regelsuche.build.MavenDependencyManagementContractTest",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "maven-build-contract",
+      "name": "de.regelsuche.build.MavenDistributionArchiveGateContractTest",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "maven-build-contract",
+      "name": "de.regelsuche.build.MavenDistributionAssemblyContractTest",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "maven-build-contract",
+      "name": "de.regelsuche.build.MavenDocumentationContractTest",
+      "tests": 6,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "maven-build-contract",
+      "name": "de.regelsuche.build.MavenDocumentedCommandsContractTest",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "maven-build-contract",
+      "name": "de.regelsuche.build.MavenEmbeddedGraalPyMemoryContractTest",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "maven-build-contract",
+      "name": "de.regelsuche.build.MavenFastPreflightWorkflowContractTest",
+      "tests": 8,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "maven-build-contract",
+      "name": "de.regelsuche.build.MavenFrozenBenchmarkPythonContractTest",
+      "tests": 7,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "maven-build-contract",
+      "name": "de.regelsuche.build.MavenFrozenReproductionEnvironmentContractTest",
+      "tests": 41,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "maven-build-contract",
+      "name": "de.regelsuche.build.MavenGitFreeFullLifecycleContractTest",
+      "tests": 6,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "maven-build-contract",
+      "name": "de.regelsuche.build.MavenGradleDependencyParityContractTest",
+      "tests": 7,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "maven-build-contract",
+      "name": "de.regelsuche.build.MavenGradleHostRuntimeInventoryContractTest",
+      "tests": 8,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "maven-build-contract",
+      "name": "de.regelsuche.build.MavenHttpRetryContractTest",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "maven-build-contract",
+      "name": "de.regelsuche.build.MavenJavaDistributionSignatureContractTest",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "maven-build-contract",
+      "name": "de.regelsuche.build.MavenJmhPrecisionStudyV2WorkflowContractTest",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "maven-build-contract",
+      "name": "de.regelsuche.build.MavenJmhPrecisionStudyWorkflowContractTest",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "maven-build-contract",
+      "name": "de.regelsuche.build.MavenJmhRuntimeVersionContractTest",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "maven-build-contract",
+      "name": "de.regelsuche.build.MavenOptimizationSdkPackagingContractTest",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "maven-build-contract",
+      "name": "de.regelsuche.build.MavenOutputDirectoryContractTest",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "maven-build-contract",
+      "name": "de.regelsuche.build.MavenParallelAppBenchmarkOwnershipContractTest",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "maven-build-contract",
+      "name": "de.regelsuche.build.MavenParallelGradleCorrectnessContractTest",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "maven-build-contract",
+      "name": "de.regelsuche.build.MavenParallelHeldOutVerifierOwnershipContractTest",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "maven-build-contract",
+      "name": "de.regelsuche.build.MavenParallelMacroBatchOwnershipContractTest",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "maven-build-contract",
+      "name": "de.regelsuche.build.MavenParallelReleaseAdapterOwnershipContractTest",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "maven-build-contract",
+      "name": "de.regelsuche.build.MavenParallelSupplyChainEvidenceContractTest",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "maven-build-contract",
+      "name": "de.regelsuche.build.MavenParallelVerificationWorkflowContractTest",
+      "tests": 22,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "maven-build-contract",
+      "name": "de.regelsuche.build.MavenPlaywrightBootstrapContractTest",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "maven-build-contract",
+      "name": "de.regelsuche.build.MavenProductReactorContractTest",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "maven-build-contract",
+      "name": "de.regelsuche.build.MavenReleaseIssuePolicyContractTest",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "maven-build-contract",
+      "name": "de.regelsuche.build.MavenReleaseReadinessLifecycleContractTest",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "maven-build-contract",
+      "name": "de.regelsuche.build.MavenReleaseReadinessRetirementContractTest",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "maven-build-contract",
+      "name": "de.regelsuche.build.MavenReleaseWorkflowContractTest",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "maven-build-contract",
+      "name": "de.regelsuche.build.MavenSdkEvidenceRetentionContractTest",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "maven-build-contract",
+      "name": "de.regelsuche.build.MavenSeparatedJmhDependencyGraphContractTest",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "maven-build-contract",
+      "name": "de.regelsuche.build.MavenSeparatedSymPyRuntimeAuthorityContractTest",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "maven-build-contract",
+      "name": "de.regelsuche.build.MavenStudentSdkArchiveParityContractTest",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "maven-build-contract",
+      "name": "de.regelsuche.build.MavenStudentSdkConsumerInventoryContractTest",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "maven-build-contract",
+      "name": "de.regelsuche.build.MavenSympyRuntimeContractTest",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "maven-build-contract",
+      "name": "de.regelsuche.build.MavenTestReportFreshnessContractTest",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "maven-build-contract",
+      "name": "de.regelsuche.build.MavenTestTimeoutContractTest",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "maven-build-contract",
+      "name": "de.regelsuche.build.MavenVersionCatalogParityContractTest",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "maven-build-contract",
+      "name": "de.regelsuche.build.MavenVisualRegressionPolicyShapeContractTest",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "maven-build-contract",
+      "name": "de.regelsuche.build.MavenWebAssetParityContractTest",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "maven-build-contract",
+      "name": "de.regelsuche.build.MavenWorkflowSemanticsContractTest",
+      "tests": 13,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "regelsuche-core",
+      "name": "de.regelsuche.docs.StrategyCodeReferencesTest",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "regelsuche-discovery",
+      "name": "de.regelsuche.discovery.darboux.DarbouxAnalysisWorkflowTest",
+      "tests": 8,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "regelsuche-discovery",
+      "name": "de.regelsuche.discovery.darboux.DarbouxWorkflowTest",
+      "tests": 7,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "regelsuche-discovery-sdk",
+      "name": "de.regelsuche.sdk.discovery.DarbouxAnalysisCliTest",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "regelsuche-discovery-sdk",
+      "name": "de.regelsuche.sdk.discovery.DarbouxDiscoveryTest",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "regelsuche-discovery-sdk",
+      "name": "de.regelsuche.sdk.discovery.DarbouxDomainCliTest",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "regelsuche-discovery-sdk",
+      "name": "de.regelsuche.sdk.discovery.ResearchWorkflowCompositionTest",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "regelsuche-math-algorithms",
+      "name": "de.regelsuche.math.algorithms.dynamics.DarbouxIntegralsTest",
+      "tests": 9,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "regelsuche-math-algorithms",
+      "name": "de.regelsuche.math.algorithms.dynamics.DarbouxPolynomialsTest",
+      "tests": 15,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "regelsuche-math-algorithms",
+      "name": "de.regelsuche.math.algorithms.dynamics.DarbouxRationalSingularitiesTest",
+      "tests": 6,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "regelsuche-math-algorithms",
+      "name": "de.regelsuche.math.algorithms.dynamics.DarbouxSpectralSearchTest",
+      "tests": 7,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    }
+  ]
+}

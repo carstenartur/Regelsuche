@@ -8,7 +8,7 @@ import java.util.Comparator;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
-import java.util.function.DoubleUnaryOperator;
+import java.util.function.UnaryOperator;
 
 /** Sparse additive models over polynomials, unary responses and coordinate × response interactions. */
 final class CoupledTermSearch {
@@ -17,19 +17,19 @@ final class CoupledTermSearch {
     private static final int MAX_TERMS = 10;
     private static final int CANDIDATES_PER_SIZE_AND_LOSS = 3;
 
-    private record Response(String pattern, int complexity, DoubleUnaryOperator function) {}
+    private record Response(String pattern, int complexity, UnaryOperator<ScientificNativeProgram> function) {}
     private static final List<Response> RESPONSES = List.of(
-            new Response("sin($)", 2, Math::sin),
-            new Response("cos($)", 2, Math::cos),
-            new Response("Abs($)", 2, Math::abs),
-            new Response("Abs($)**(1/3)", 4, v -> Math.cbrt(Math.abs(v))),
-            new Response("sqrt(Abs($))", 3, v -> Math.sqrt(Math.abs(v))),
+            new Response("sin($)", 2, ScientificNativeProgram::sin),
+            new Response("cos($)", 2, ScientificNativeProgram::cos),
+            new Response("Abs($)", 2, ScientificNativeProgram::abs),
+            new Response("Abs($)**(1/3)", 4, v -> v.abs().cbrt()),
+            new Response("sqrt(Abs($))", 3, v -> v.abs().sqrt()),
             new Response("Abs($)**(2/3)", 4, v -> {
-                double root = Math.cbrt(Math.abs(v));
-                return root * root;
+                var root = v.abs().cbrt();
+                return root.multiply(root);
             }),
-            new Response("exp(-Abs($))", 4, v -> Math.exp(-Math.abs(v))),
-            new Response("log(1+Abs($))", 5, v -> Math.log1p(Math.abs(v))));
+            new Response("exp(-Abs($))", 4, v -> v.abs().negate().exp()),
+            new Response("log1p(Abs($))", 5, v -> v.abs().log1p()));
 
     private CoupledTermSearch() {}
 
@@ -69,13 +69,14 @@ final class CoupledTermSearch {
             SparseAdditiveSearch.addPowers(unary, x, axis);
             for (var response : RESPONSES) {
                 String expression = response.pattern.replace("$", "x" + axis);
+                var program = response.function.apply(ScientificNativeProgram.input(axis));
                 Column transformed = SparseAdditiveSearch.addColumn(full, x, expression, response.complexity,
-                        row -> response.function.applyAsDouble(row[axis]));
+                        program);
                 if (transformed != null) unary.add(transformed);
                 for (int i = 0; i < dimensions; i++) {
                     int factor = i;
                     Column product = SparseAdditiveSearch.addColumn(full, x, "x" + i + "*" + expression,
-                            2 + response.complexity, row -> row[factor] * response.function.applyAsDouble(row[axis]));
+                            2 + response.complexity, ScientificNativeProgram.input(factor).multiply(program));
                     if (product != null) pairs.get(i * dimensions + j).add(product);
                 }
             }

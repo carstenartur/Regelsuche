@@ -91,6 +91,12 @@ sie tatsächlich Laufzeitkomposition oder Infrastruktur ist.
 
 ## Wiederverwendung unterhalb der SDKs
 
+Die [SDK-Integrationsprüfung vom 12. Dezember 2026](discovery/sdk-integration-review-20261212.md)
+ordnet die numerischen Konfigurationen, Ergebnisobjekte und Budgetgrenzen ein.
+Sie dokumentiert den gemeinsamen Anschluss von Provider-Portfolios an aktive
+Messplanung und Streaming sowie die bewusst getrennten Verträge für Suchformeln
+und native Prädiktoren.
+
 Ein mathematisches Verfahren besitzt eine gemeinsame Implementierung in
 `regelsuche-math-algorithms`. Entscheidungen über mehrere Modelle und der
 Ablauf bezahlter Beobachtungen gehören nach `regelsuche-discovery`. Die

@@ -26,6 +26,9 @@ class WorkerContractTest(unittest.TestCase):
                 patch.object(worker.bridge, "candidates", return_value=["position", "2*position+3"]):
             est = cls.return_value.fit.return_value
             est.candidate_count_, est.rank_, est.family_ = 2, 2, "affine"
+            est.candidate_symbolic_ranks_, est.candidate_sources_ = (1, 2), ("symbolic", "symbolic")
+            est.pool_count_, est.selected_pool_index_ = 2, 2
+            est.provider_configuration_, est.provider_evidence_ = None, {}
             result = self.invoke(x_val=object(), meta=object())
             data, targets = cls.return_value.fit.call_args.args
             self.assertEqual(list(data.columns), ["position"])
@@ -43,6 +46,7 @@ class WorkerContractTest(unittest.TestCase):
             self.assertEqual(result["candidates"], ["position", "2*position+3"])
             self.assertEqual(result["candidate_extras"], {
                 "sdk_rank": [1, 2],
+                "pool_index": [1, 2], "source": ["symbolic", "symbolic"],
                 "expression_before_judge_spelling": ["position", "2*position+3"]})
 
     def test_judge_spelling_preserves_pool_and_selected_rank(self):
@@ -52,6 +56,9 @@ class WorkerContractTest(unittest.TestCase):
                 patch.object(worker.bridge, "candidates", return_value=originals):
             est = cls.return_value.fit.return_value
             est.candidate_count_, est.rank_, est.family_ = 2, 2, "signed"
+            est.candidate_symbolic_ranks_, est.candidate_sources_ = (1, 2), ("symbolic", "symbolic")
+            est.pool_count_, est.selected_pool_index_ = 2, 2
+            est.provider_configuration_, est.provider_evidence_ = None, {}
             result = self.invoke()
             self.assertEqual(len(result["candidates"]), 2)
             self.assertEqual(result["candidates"][0], originals[0])
@@ -75,7 +82,7 @@ class WorkerContractTest(unittest.TestCase):
 
     def test_unknown_options_and_nonfinite_budgets_are_rejected(self):
         for options in ({"profil": "joint"}, {"profile": "secret-answer"}, {"selection": "oracle"},
-                        {"selection": "cv"}, {"selection": "cv_regularized"},
+                        {"provider": "unknown"}, {"provider": "additive-knots,additive-knots"},
                         {"max_time": 0}, {"max_time": -1}, {"max_time": True},
                         {"max_time": float("inf")}, {"max_time": float("nan")}, {"max_time": "5"}):
             with self.subTest(options=options), self.assertRaises(ValueError):

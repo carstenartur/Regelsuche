@@ -1,0 +1,222 @@
+{
+  "schema": "regelsuche.stable-dynamics-qualification/v1",
+  "protocol_commit": "9b31c52",
+  "runtime_commit": "e4d8ba4",
+  "source_parent": "70854e6",
+  "rmse_source_commit": "41b8ba22f12a52fb734d3d21d0628ad043bb6f26",
+  "cases": 48,
+  "candidate_ablation_rows": 816,
+  "official_benchmark_data": false,
+  "sources": [
+    {
+      "bytes": 25812,
+      "sha256": "7f886e0ec5ae9113e82d5f69363101845a5a38ff8e3f68b6a5e5dbcf16552606",
+      "path_at_execution": "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/StableSecondOrderDynamics.java",
+      "role": "original local execution provenance; not a current-checkout requirement",
+      "archived_replay_source": "docs/research/stable-dynamics-20261212/source/StableSecondOrderDynamics.java"
+    },
+    {
+      "bytes": 4115,
+      "sha256": "515d93d0c0fa2491d9226c97ee4693c40d2c17c8d715a9130110a3243ba7cb74",
+      "path_at_execution": "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/numeric/RootMeanSquareError.java",
+      "role": "original local execution provenance; not a current-checkout requirement",
+      "archived_replay_source": "docs/research/stable-dynamics-20261212/source/RootMeanSquareError.java"
+    },
+    {
+      "bytes": 14704,
+      "sha256": "3b06669d3b392a29a25d29261626ac9d0ca919c9714e5de9c554cc756dae92bf",
+      "path_at_execution": "regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/StableSecondOrderDynamicsTest.java",
+      "role": "original local execution provenance; not a current-checkout requirement"
+    },
+    {
+      "bytes": 14588,
+      "sha256": "17b39dc23a1769a4adc2b3426d5d994f623623394a6ddaaa3faf77316b3de5dc",
+      "path_at_execution": "regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/StableDynamicsQualification.java",
+      "role": "original local execution provenance; not a current-checkout requirement",
+      "archived_replay_source": "docs/research/stable-dynamics-20261212/source/StableDynamicsQualification.java"
+    },
+    {
+      "bytes": 45467,
+      "sha256": "6145899f6fa7d278e7a22609a6ed2baab3eda1bfcad02b5ae41cecaa87dac992",
+      "path_at_execution": "regelsuche-discovery-sdk/src/main/java/de/regelsuche/sdk/discovery/RegelsucheDiscovery.java",
+      "role": "original local execution provenance; not a current-checkout requirement"
+    },
+    {
+      "bytes": 2437,
+      "sha256": "e90d5dd5d05e3fe11ef2789501326ba1c91030f9584a4265a99c7e4080309fff",
+      "path_at_execution": "regelsuche-discovery-sdk/src/test/java/de/regelsuche/sdk/discovery/StableInputDynamicsDiscoveryTest.java",
+      "role": "original local execution provenance; not a current-checkout requirement"
+    },
+    {
+      "bytes": 9532,
+      "sha256": "5b09714cab45d0b9934c66b8ced7ec6d1acf76e983fd932ed80e42a63b3b7113",
+      "path_at_execution": "regelsuche-math-algorithms/pom.xml",
+      "role": "original local execution provenance; not a current-checkout requirement"
+    },
+    {
+      "bytes": 11160,
+      "sha256": "e3ed6a39e8b68a2e7c7e4107824aec2a6901860edb3b7648f17b360e234b822a",
+      "path_at_execution": "regelsuche-discovery-sdk/pom.xml",
+      "role": "original local execution provenance; not a current-checkout requirement"
+    }
+  ],
+  "artifacts": [
+    {
+      "path": "docs/research/stable-dynamics-20261212/NUMERICS.md",
+      "bytes": 2930,
+      "sha256": "0d489aa2f2e09845483496e9b1de63f9006810390bfc55fe40574f9b322d77d8"
+    },
+    {
+      "path": "docs/research/stable-dynamics-20261212/PROTOCOL.md",
+      "bytes": 7796,
+      "sha256": "609902d7cf5a5338b84294887bbb6a2a51cea062059c76d971f94dbc296d4c93"
+    },
+    {
+      "path": "docs/research/stable-dynamics-20261212/README.md",
+      "bytes": 13110,
+      "sha256": "31480ea74e5c970cad8f072153dba4f96b3fee096f0237465bff56f11cba6075"
+    },
+    {
+      "path": "docs/research/stable-dynamics-20261212/archived-replay/core-javac.stderr.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "docs/research/stable-dynamics-20261212/archived-replay/core-javac.stdout.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "docs/research/stable-dynamics-20261212/archived-replay/incomplete-classpath.stderr.txt",
+      "bytes": 6510,
+      "sha256": "9efe8fab5c39240b9cdf34d1f6436a195265592ca23bbf55ddaa95da58f2a388"
+    },
+    {
+      "path": "docs/research/stable-dynamics-20261212/archived-replay/java-version.stderr.txt",
+      "bytes": 190,
+      "sha256": "dc25d4c269605476cbe8abf0a71814a943b1303a7249657c140d7e2878f5fa46"
+    },
+    {
+      "path": "docs/research/stable-dynamics-20261212/archived-replay/java-version.stdout.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "docs/research/stable-dynamics-20261212/archived-replay/model-javac.stderr.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "docs/research/stable-dynamics-20261212/archived-replay/model-javac.stdout.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "docs/research/stable-dynamics-20261212/archived-replay/panel.stderr.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "docs/research/stable-dynamics-20261212/archived-replay/panel.stdout.txt",
+      "bytes": 3576,
+      "sha256": "b531f9173397996cd8b5bfa97632cf6817472e063ad56cf2e94b491110e60105"
+    },
+    {
+      "path": "docs/research/stable-dynamics-20261212/archived-replay/replay-check.json",
+      "bytes": 275,
+      "sha256": "28e38adc6e4aa1cc960edc5952d3bcf125797f6a1addd3fe6324cc900622ff26"
+    },
+    {
+      "path": "docs/research/stable-dynamics-20261212/clean-maven.log",
+      "bytes": 43473,
+      "sha256": "4a867f7f172fe165b5ba11a188e5dccab94c3a097671e21b8bd24783813b00ca"
+    },
+    {
+      "path": "docs/research/stable-dynamics-20261212/complexity-nested-methods.json",
+      "bytes": 23368,
+      "sha256": "99575fbac9256a102e7113ace998cfaf071c52fafe9896edab1f011e7544f967"
+    },
+    {
+      "path": "docs/research/stable-dynamics-20261212/complexity-outer-methods.json",
+      "bytes": 7827,
+      "sha256": "06681ea2f57713c51444531f1e0465dd11e10ed31c0ba99128cf5826132333c7"
+    },
+    {
+      "path": "docs/research/stable-dynamics-20261212/first-test-failure.log",
+      "bytes": 24248,
+      "sha256": "3f5da4dafe88558e6748c1ee72af5b6c883a08e48c890b247d18577bf7b84e3f"
+    },
+    {
+      "path": "docs/research/stable-dynamics-20261212/reproduce.py",
+      "bytes": 4620,
+      "sha256": "a16a82296cc2e31785ed11be5857d74b058dcc9440cf684eece10de8fd66ee6e"
+    },
+    {
+      "path": "docs/research/stable-dynamics-20261212/run-01/candidates.csv",
+      "bytes": 139300,
+      "sha256": "fcb1c8e1dfae7f27686fcfed023e9c73345fc862f91412e33204dd942529d401"
+    },
+    {
+      "path": "docs/research/stable-dynamics-20261212/run-01/runtime.txt",
+      "bytes": 159,
+      "sha256": "cedbd90ea3225533ba21a57913db7a3f460d769a67ee1381073e27eef151d070"
+    },
+    {
+      "path": "docs/research/stable-dynamics-20261212/run-01/stdout.log",
+      "bytes": 3576,
+      "sha256": "b531f9173397996cd8b5bfa97632cf6817472e063ad56cf2e94b491110e60105"
+    },
+    {
+      "path": "docs/research/stable-dynamics-20261212/run-01/summary.json",
+      "bytes": 4075,
+      "sha256": "244776b90a8fff5fbe84399419476a472eff02c56ee370b3c9df8e815ab04da2"
+    },
+    {
+      "path": "docs/research/stable-dynamics-20261212/source/CenteredLeastSquares.java",
+      "bytes": 5756,
+      "sha256": "b572823a43bf99f502817979a0dfa46d81b87b245e1023652ce1d04caf50fa79"
+    },
+    {
+      "path": "docs/research/stable-dynamics-20261212/source/PolynomialFeedback.java",
+      "bytes": 8523,
+      "sha256": "49d1cf32013dccff5c0842992186ca8d80f71f31971f293a398875c30a831dee"
+    },
+    {
+      "path": "docs/research/stable-dynamics-20261212/source/RootMeanSquareError.java",
+      "bytes": 4115,
+      "sha256": "515d93d0c0fa2491d9226c97ee4693c40d2c17c8d715a9130110a3243ba7cb74"
+    },
+    {
+      "path": "docs/research/stable-dynamics-20261212/source/ScientificFormula.java",
+      "bytes": 10288,
+      "sha256": "755942e079ab9440f513c3a14a32f9ed6dc5d0c1f010bed30752e031865e3ff4"
+    },
+    {
+      "path": "docs/research/stable-dynamics-20261212/source/StableDynamicsQualification.java",
+      "bytes": 14588,
+      "sha256": "17b39dc23a1769a4adc2b3426d5d994f623623394a6ddaaa3faf77316b3de5dc"
+    },
+    {
+      "path": "docs/research/stable-dynamics-20261212/source/StableSecondOrderDynamics.java",
+      "bytes": 25812,
+      "sha256": "7f886e0ec5ae9113e82d5f69363101845a5a38ff8e3f68b6a5e5dbcf16552606"
+    },
+    {
+      "path": "docs/research/stable-dynamics-20261212/source/core-source.zip",
+      "bytes": 508811,
+      "sha256": "fffcbb676e87fce17cb1c64560f19b046a200f110895abf5faa68a2e44f3f326"
+    },
+    {
+      "path": "docs/research/stable-dynamics-20261212/source-bindings.json",
+      "bytes": 45146,
+      "sha256": "f226c840f1dcef15abbcc54a5cc40954e24d1e0d0aa34f6390dd3e6329ac1e26"
+    },
+    {
+      "path": "docs/research/stable-dynamics-20261212/summarize.py",
+      "bytes": 3312,
+      "sha256": "5c22fc1817b717232169c8722844e430556eef972af7e1d3b65946467ebb6de2"
+    }
+  ],
+  "replay_source_bindings": "docs/research/stable-dynamics-20261212/source-bindings.json",
+  "commit_objects_required_for_replay": false
+}

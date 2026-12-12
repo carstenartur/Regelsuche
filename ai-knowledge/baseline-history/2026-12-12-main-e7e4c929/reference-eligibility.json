@@ -1,0 +1,127 @@
+{
+  "schema": "regelsuche.accepted-context-reference-eligibility/v1",
+  "queried_on": "2026-12-12",
+  "candidate_is_reference": false,
+  "candidates": [
+    {
+      "query": {
+        "repo_full_name": "carstenartur/Regelsuche",
+        "commit_sha": "74f81772ca62b1c3a5748841c48a2d5b49b8a08e",
+        "event": "push"
+      },
+      "response": {
+        "content": [
+          {
+            "type": "text",
+            "text": "Action completed."
+          }
+        ],
+        "structuredContent": {
+          "workflow_runs": [
+            {
+              "id": 48965160657,
+              "name": "CI",
+              "status": "completed",
+              "conclusion": "failure",
+              "run_number": 8594,
+              "jobs_url": "https://api.github.com/repos/carstenartur/Regelsuche/actions/runs/48965160657/jobs",
+              "logs_url": "https://api.github.com/repos/carstenartur/Regelsuche/actions/runs/48965160657/logs",
+              "workflow_id": 282724469
+            }
+          ]
+        },
+        "isError": false
+      }
+    },
+    {
+      "query": {
+        "repo_full_name": "carstenartur/Regelsuche",
+        "commit_sha": "476bc9ca0be4045c96274f0909c94aedf22c2922",
+        "event": "push"
+      },
+      "response": {
+        "content": [
+          {
+            "type": "text",
+            "text": "Action completed."
+          }
+        ],
+        "structuredContent": {
+          "workflow_runs": [
+            {
+              "id": 48964047863,
+              "name": "CI",
+              "status": "completed",
+              "conclusion": "cancelled",
+              "run_number": 8591,
+              "jobs_url": "https://api.github.com/repos/carstenartur/Regelsuche/actions/runs/48964047863/jobs",
+              "logs_url": "https://api.github.com/repos/carstenartur/Regelsuche/actions/runs/48964047863/logs",
+              "workflow_id": 282724469
+            }
+          ]
+        },
+        "isError": false
+      }
+    },
+    {
+      "query": {
+        "repo_full_name": "carstenartur/Regelsuche",
+        "commit_sha": "760c0c6d615d2c008d88591e2da3ca792f3b89d5",
+        "event": "push"
+      },
+      "response": {
+        "content": [
+          {
+            "type": "text",
+            "text": "Action completed."
+          }
+        ],
+        "structuredContent": {
+          "workflow_runs": [
+            {
+              "id": 48963328517,
+              "name": "CI",
+              "status": "completed",
+              "conclusion": "cancelled",
+              "run_number": 8590,
+              "jobs_url": "https://api.github.com/repos/carstenartur/Regelsuche/actions/runs/48963328517/jobs",
+              "logs_url": "https://api.github.com/repos/carstenartur/Regelsuche/actions/runs/48963328517/logs",
+              "workflow_id": 282724469
+            }
+          ]
+        },
+        "isError": false
+      }
+    },
+    {
+      "query": {
+        "repo_full_name": "carstenartur/Regelsuche",
+        "commit_sha": "e7e4c9290e29f85a254eea6948124c87cdccc4f5",
+        "event": "push"
+      },
+      "response": {
+        "content": [
+          {
+            "type": "text",
+            "text": "Action completed."
+          }
+        ],
+        "structuredContent": {
+          "workflow_runs": [
+            {
+              "id": 48960248392,
+              "name": "CI",
+              "status": "completed",
+              "conclusion": "success",
+              "run_number": 8584,
+              "jobs_url": "https://api.github.com/repos/carstenartur/Regelsuche/actions/runs/48960248392/jobs",
+              "logs_url": "https://api.github.com/repos/carstenartur/Regelsuche/actions/runs/48960248392/logs",
+              "workflow_id": 282724469
+            }
+          ]
+        },
+        "isError": false
+      }
+    }
+  ]
+}

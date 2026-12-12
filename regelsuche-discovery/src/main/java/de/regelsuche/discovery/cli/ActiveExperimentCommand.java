@@ -3,6 +3,8 @@ package de.regelsuche.discovery.cli;
 import de.regelsuche.discovery.scientific.ActiveEquationExperiments;
 import de.regelsuche.discovery.scientific.ActiveEquationExperiments.Offer;
 import de.regelsuche.discovery.scientific.EquationProviderConfiguration;
+import de.regelsuche.discovery.scientific.EquationProviderPlan;
+import de.regelsuche.discovery.scientific.EquationSearchConfiguration;
 import de.regelsuche.discovery.scientific.ScientificSearchReport;
 import de.regelsuche.math.algorithms.scientific.EquationSearchOptions;
 import java.io.IOException;
@@ -19,16 +21,16 @@ public final class ActiveExperimentCommand {
 
     public static int run(String[] args, PrintStream out) {
         if (args.length != 4 && args.length != 6) {
-            out.println("domains experiment TRAIN.csv MENU.csv BUDGET SEED [--provider none|bidirectional]");
+            out.println("domains experiment TRAIN.csv MENU.csv BUDGET SEED [--provider NAME[,NAME...]|--provider-config CANONICAL]");
             out.println("Headerless CSV: training x0,...,xN,y; menu x0,...,xN,cost,absoluteError,reading.");
             return args.length == 1 && args[0].equals("--help") ? 0 : 1;
         }
         try {
-            var providers = EquationProviderConfiguration.none();
+            EquationProviderPlan providers = EquationProviderConfiguration.none();
             if (args.length == 6) {
                 providers = switch (args[4]) {
-                    case "--provider" -> EquationProviderConfiguration.named(args[5]);
-                    case "--provider-config" -> EquationProviderConfiguration.parse(args[5]);
+                    case "--provider" -> EquationProviderPlan.named(args[5]);
+                    case "--provider-config" -> EquationProviderPlan.parse(args[5]);
                     default -> throw new IllegalArgumentException("Unknown option " + args[4]);
                 };
             }
@@ -47,9 +49,9 @@ public final class ActiveExperimentCommand {
                 offers.add(offer);
                 readings.put(offer, row[inputs.length + 2]);
             }
-            var options = new ActiveEquationExperiments.Options(EquationSearchOptions.standard(), .05, 16, 2,
-                    ActiveEquationExperiments.Policy.DISAGREEMENT_PER_COST, Long.parseLong(args[3])).withProviders(providers);
-            var result = ActiveEquationExperiments.runConfigured(points.toArray(double[][]::new),
+            var options = new ActiveEquationExperiments.Options(new EquationSearchConfiguration(EquationSearchOptions.standard(), providers), .05, 16, 2,
+                    ActiveEquationExperiments.Policy.DISAGREEMENT_PER_COST, Long.parseLong(args[3]));
+            var result = ActiveEquationExperiments.run(points.toArray(double[][]::new),
                     targets.stream().mapToDouble(Double::doubleValue).toArray(), offers, Long.parseLong(args[2]),
                     options, paid -> Double.parseDouble(readings.get(paid)));
             for (var round : result.rounds()) {
@@ -61,7 +63,8 @@ public final class ActiveExperimentCommand {
             if (providers.enabled()) {
                 for (int i = 0; i < result.searchHistory().size(); i++) {
                     out.println("SEARCH_INVOCATION\t" + i);
-                    ScientificSearchReport.print(result.searchHistory().get(i), out);
+                    if (providers instanceof EquationProviderConfiguration) ScientificSearchReport.print(result.searchHistory().get(i), out);
+                    else ScientificSearchReport.printIndexed(result.searchHistory().get(i), out, "SEARCH_" + (i + 1) + "_");
                 }
             }
             return 0;

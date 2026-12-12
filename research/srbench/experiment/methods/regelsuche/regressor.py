@@ -1,5 +1,6 @@
 """CAVA SRBench adapter for the deterministic Java equation-discovery SDK."""
 
+import base64
 import keyword
 import math
 import os
@@ -22,6 +23,75 @@ PROFILES = ("joint", "recombined", "expanded", "projected", "decimal", "nested",
 CV_SELECTIONS = ("cv", "cv_symbolic", "cv_stable", "cv_regularized")
 REGULARIZED = frozenset(("ridge", "interaction", "quadratic"))
 SELECTIONS = ("parsimonious", "best", "relative", "extrapolation", "guarded", "bounded") + CV_SELECTIONS
+PORTFOLIO_NAMES = ("bidirectional", "projected-response", "polynomial-modulation", "additive-knots", "log-integral")
+PROVIDER_NAMES = PORTFOLIO_NAMES + ("knot-interactions", "dynamic-sparse")
+
+
+def _provider_request(provider, provider_config):
+    """Validate transport choices; Java owns typed limits and mathematical configuration."""
+    if not isinstance(provider, str) or not provider or len(provider) > 256:
+        raise ValueError("provider must be an explicit provider name or comma-separated portfolio")
+    names = PORTFOLIO_NAMES if provider == "portfolio" else tuple(provider.split(","))
+    if names != ("none",) and (len(names) != len(set(names)) or not set(names) <= set(PROVIDER_NAMES)):
+        raise ValueError("Unknown or duplicate equation provider")
+    if provider_config is not None:
+        if provider != "none":
+            raise ValueError("Use provider or provider_config, never both")
+        if (not isinstance(provider_config, str) or len(provider_config) > 16_384
+                or not provider_config.startswith(("equation-providers/v1;", "equation-providers/v2;"))):
+            raise ValueError("provider_config must be a canonical v1 or v2 configuration string")
+        return ["--provider-config", provider_config], None
+    return ([] if names == ("none",) else ["--provider", provider]), names
+
+
+def _configuration_names(configuration):
+    """Read only provider identities; typed limits are validated by the SDK, without a Python copy."""
+    parts = configuration.split(";")
+    entries = [part.split("=", 1) for part in parts[1:]]
+    if any(len(entry) != 2 for entry in entries) or len({entry[0] for entry in entries}) != len(entries):
+        raise ValueError("Invalid SDK provider configuration identity")
+    fields = dict(entries)
+    if parts[0] == "equation-providers/v1":
+        names = (fields.get("provider"),)
+        if names not in (("none",), ("bidirectional",)):
+            raise ValueError("Invalid SDK legacy provider identity")
+    elif parts[0] == "equation-providers/v2":
+        count = int(fields.get("count", "0"))
+        if not 1 <= count <= len(PROVIDER_NAMES) or str(count) != fields["count"]:
+            raise ValueError("Invalid SDK provider count")
+        names = tuple(fields.get(f"provider{i}") for i in range(count))
+        if len(set(names)) != count or not set(names) <= set(PROVIDER_NAMES):
+            raise ValueError("Invalid SDK portfolio identity")
+    else:
+        raise ValueError("Unsupported SDK provider identity")
+    return names
+
+
+def _provider_diagnostics(fields, requested, expected_names, configuration, selection):
+    evidence = {key: value for key, value in fields.items()
+                if key.startswith(("PROVIDER_", "CV_SEARCH_")) or key in
+                ("CV_SEARCHES", "OPTIONAL_WORK", "RANKING_VALIDATION_PREDICTIONS")}
+    if not requested:
+        if evidence:
+            raise ValueError("Unexpected SDK provider diagnostics")
+        return {}
+    actual = fields.get("PROVIDER_CONFIGURATION", "")
+    names = tuple(fields.get("PROVIDER_NAMES", "").split(","))
+    if (not actual or configuration is not None and actual != configuration
+            or expected_names is not None and names != expected_names
+            or names != _configuration_names(actual)):
+        raise ValueError("SDK did not confirm the requested provider configuration")
+    if selection in CV_SELECTIONS:
+        if fields.get("CV_SEARCHES") != "7":
+            raise ValueError("SDK did not report all seven configured searches")
+        for i in range(1, 8):
+            if names != ("none",) and fields.get(f"CV_SEARCH_{i}_PROVIDER_CONFIGURATION") != actual:
+                raise ValueError("SDK fold provider configuration differs")
+        for key in evidence:
+            match = re.match(r"CV_SEARCH_(\d+)_", key)
+            if match and not 1 <= int(match.group(1)) <= 7:
+                raise ValueError("Unexpected SDK fold evidence")
+    return dict(provider_configuration_=actual, provider_names_=names, provider_evidence_=evidence)
 
 
 def _raw_formula(formula):
@@ -77,18 +147,25 @@ def _columns(X):
 class RegelsucheRegressor(RegressorMixin, BaseEstimator):
     """Select a validated equation on the original feature and target units."""
 
-    def __init__(self, max_time=45, profile="joint", selection="parsimonious", export_candidates=False):
+    def __init__(self, max_time=45, profile="joint", selection="parsimonious", export_candidates=False,
+                 provider="none", provider_config=None, export_native=False):
         self.profile = profile
         self.selection = selection
         self.max_time = max_time
         self.export_candidates = export_candidates
+        self.provider = provider
+        self.provider_config = provider_config
+        self.export_native = export_native
 
     def fit(self, X, y):
         start = time.monotonic()
         # A failed refit must not expose the previous formula or selection evidence.
         for key in ("raw_model_", "symbolic_model_", "candidate_count_", "rank_", "family_",
                     "n_features_in_", "feature_names_in_", "cv_winner_", "cv_mse_", "cv_predictions_",
-                    "cv_rejected_", "cv_models_", "candidate_models_", "raw_candidates_"):
+                    "cv_rejected_", "cv_models_", "candidate_models_", "raw_candidates_", "candidate_sources_",
+                    "candidate_symbolic_ranks_", "pool_count_", "selected_pool_index_", "provider_configuration_",
+                    "provider_names_", "provider_evidence_", "native_program_", "native_limitations_",
+                    "native_semantics_", "native_classpath_", "ordered_formula_"):
             self.__dict__.pop(key, None)
         if not math.isfinite(self.max_time) or self.max_time <= 0:
             raise ValueError("max_time must be positive and finite")
@@ -98,8 +175,9 @@ class RegelsucheRegressor(RegressorMixin, BaseEstimator):
             raise ValueError(f"Unknown selection {self.selection!r}, expected one of {SELECTIONS}")
         if not isinstance(self.export_candidates, bool):
             raise ValueError("export_candidates must be a boolean")
-        if self.export_candidates and self.selection in CV_SELECTIONS:
-            raise ValueError("Candidate export is unsupported with cross-validation selections")
+        if not isinstance(self.export_native, bool):
+            raise ValueError("export_native must be a boolean")
+        provider_args, provider_names = _provider_request(self.provider, self.provider_config)
         names = _columns(X)
         data, targets = check_X_y(X, y, dtype=np.float64, y_numeric=True)
         rows, columns = data.shape
@@ -123,8 +201,11 @@ class RegelsucheRegressor(RegressorMixin, BaseEstimator):
             "--profile", self.profile,
             "--selection", self.selection,
         ]
+        command.extend(provider_args)
         if self.export_candidates:
             command.extend(("--export-candidates", "true"))
+        if self.export_native:
+            command.extend(("--export-native", "true"))
         run = subprocess.run(
             command,
             input=request,
@@ -146,6 +227,7 @@ class RegelsucheRegressor(RegressorMixin, BaseEstimator):
         if not fields.get("FORMULA") or not fields.get("FAMILY"):
             raise ValueError("Expected one validated SDK equation with family")
         cv = _cv_diagnostics(fields, self.selection, rows) if self.selection in CV_SELECTIONS else {}
+        providers = _provider_diagnostics(fields, bool(provider_args), provider_names, self.provider_config, self.selection)
         rank, count = int(fields.get("RANK", -1)), int(fields.get("CANDIDATES", -1))
         winner = cv.get("cv_winner_")
         if winner == "linear" or winner in REGULARIZED:
@@ -155,24 +237,30 @@ class RegelsucheRegressor(RegressorMixin, BaseEstimator):
             raise ValueError("Inconsistent SDK rank")
         raw = _raw_formula(fields["FORMULA"])
         symbolic = submission_expression(raw, columns)
-        raw_candidates, candidates = _candidate_export(fields, self.export_candidates, count, rank, raw, columns)
+        exported = _candidate_export(fields, self.export_candidates, count, rank, raw, columns, self.selection, cv)
+        native = _native_export(fields, self.export_native, columns, classpath)
         if time.monotonic() - start > self.max_time:
             raise TimeoutError("Regelsuche exceeded its fit budget")
         self.__dict__.update(cv)
+        self.__dict__.update(providers)
+        self.__dict__.update(exported)
+        self.__dict__.update(native)
         self.candidate_count_ = count
         self.rank_ = rank
         self.family_ = fields["FAMILY"]
         self.raw_model_ = raw
         self.symbolic_model_ = symbolic
         self.n_features_in_ = columns
-        if self.export_candidates:
-            self.raw_candidates_ = raw_candidates
-            self.candidate_models_ = candidates
         if names is not None:
             self.feature_names_in_ = np.asarray(names, dtype=object)
         return self
 
     def predict(self, X):
+        """Evaluate the displayed expression as required by the existing formula adapter."""
+        data = self._prediction_inputs(X)
+        return evaluate_equation(self.raw_model_, data)
+
+    def _prediction_inputs(self, X):
         check_is_fitted(self, "raw_model_")
         names = _columns(X)
         if names is not None and hasattr(self, "feature_names_in_"):
@@ -181,22 +269,153 @@ class RegelsucheRegressor(RegressorMixin, BaseEstimator):
         data = check_array(X, dtype=np.float64)
         if data.shape[1] != self.n_features_in_:
             raise ValueError("Wrong number of features")
-        return evaluate_equation(self.raw_model_, data)
+        return data
+
+    def predict_native(self, X):
+        """Replay the stored native predictor. No fit or fallback to display occurs."""
+        data = self._prediction_inputs(X)
+        if not self.export_native or not getattr(self, "native_program_", None):
+            raise ValueError("Native prediction requires export_native=True and an available stored program")
+        if len(data) > 1_000_000:
+            raise ValueError("Native replay supports at most one million rows per call")
+        program = self.native_program_
+        request = (struct.pack(">ii", 0x514E5031, len(program)) + program
+                   + struct.pack(">ii", *data.shape) + np.asarray(data, dtype=">f8").tobytes())
+        run = subprocess.run(
+            ["java", "-XX:ActiveProcessorCount=1", "-cp", self.native_classpath_,
+             "de.regelsuche.sdk.discovery.cli.EquationPredictCli"],
+            input=request, capture_output=True, timeout=self.max_time, check=False)
+        if run.returncode:
+            raise RuntimeError(run.stderr.decode("utf-8", errors="replace").strip())
+        if len(run.stdout) != 8 + len(data) * 8 or struct.unpack(">ii", run.stdout[:8]) != (0x514E5231, len(data)):
+            raise ValueError("Invalid native replay response")
+        return np.frombuffer(run.stdout, dtype=">f8", offset=8).astype(np.float64)
+
+    def audit_native_export(self, X):
+        """Compare native, displayed and submitted predictions without observing targets."""
+        data = self._prediction_inputs(X)
+        native = self.predict_native(X)
+        return {"points": len(data), "native_semantics": self.native_semantics_,
+                "limitations": self.native_limitations_,
+                "display": _prediction_comparison(native, evaluate_equation(self.raw_model_, data)),
+                "submission": _prediction_comparison(native, evaluate_equation(self.symbolic_model_, data))}
 
 
-def _candidate_export(fields, enabled, count, rank, raw, columns):
-    exported = {key: value for key, value in fields.items() if key.startswith("CANDIDATE_")}
+def _native_export(fields, enabled, columns, classpath):
+    keys = {key for key in fields if key.startswith("NATIVE_") or key == "ORDERED_FORMULA"}
     if not enabled:
-        if exported or "EXPORT_CANDIDATES" in fields:
+        if keys:
+            raise ValueError("Unexpected SDK native export")
+        return {}
+    common = {"NATIVE_STATUS", "NATIVE_LIMITATIONS"}
+    if fields.get("NATIVE_STATUS") == "unavailable":
+        if keys != common or fields.get("NATIVE_LIMITATIONS") != "OPAQUE_PREDICTOR":
+            raise ValueError("Inconsistent unavailable native predictor")
+        return {"native_program_": None, "native_limitations_": ("OPAQUE_PREDICTOR",),
+                "native_semantics_": None, "ordered_formula_": None}
+    required = common | {"NATIVE_SEMANTICS", "NATIVE_PROGRAM"}
+    if (fields.get("NATIVE_STATUS") != "available" or not required <= keys
+            or keys - required - {"ORDERED_FORMULA"}
+            or fields["NATIVE_SEMANTICS"] != "scientific-native-binary64/v1"):
+        raise ValueError("Incomplete native predictor export")
+    program = base64.b64decode(fields["NATIVE_PROGRAM"], validate=True)
+    if (not 12 <= len(program) <= 1_048_576
+            or struct.unpack(">iii", program[:12]) != (0x524E5031, columns, len(program) - 12)):
+        raise ValueError("Invalid native predictor envelope")
+    limitations = tuple(fields["NATIVE_LIMITATIONS"].split(",")) if fields["NATIVE_LIMITATIONS"] else ()
+    ordered = fields.get("ORDERED_FORMULA")
+    allowed = {"NONFINITE_LITERAL", "FINITE_GUARD", "DENOMINATOR_GUARD", "SIGNED_LOG_PRODUCT",
+               "CBRT", "LOG1P", "NEGATE"}
+    if (bool(ordered) == bool(limitations) or tuple(sorted(set(limitations))) != limitations
+            or not set(limitations) <= allowed):
+        raise ValueError("Inconsistent native expression projection")
+    return {"native_program_": program, "native_limitations_": limitations,
+            "native_semantics_": fields["NATIVE_SEMANTICS"], "native_classpath_": classpath,
+            "ordered_formula_": _raw_formula(ordered) if ordered else None}
+
+
+def _prediction_comparison(native, expression):
+    finite_native, finite_expression = np.isfinite(native), np.isfinite(expression)
+    common = finite_native & finite_expression
+    a, b = native[common].astype(np.float64), expression[common].astype(np.float64)
+    scale = np.maximum(np.abs(a), np.abs(b))
+    same_sign = np.signbit(a) == np.signbit(b)
+    difference = np.abs(np.subtract(a, b, out=np.zeros_like(a), where=same_sign))
+    relative = np.divide(difference, scale, out=np.zeros_like(a), where=scale != 0)
+    opposite_nonzero = ~same_sign & (scale != 0)
+    relative += np.divide(np.abs(a), scale, out=np.zeros_like(a), where=opposite_nonzero)
+    relative += np.divide(np.abs(b), scale, out=np.zeros_like(b), where=opposite_nonzero)
+    # An unrepresentable absolute difference is explicitly inf; relative error stays
+    # bounded by two even where longdouble has no wider range than binary64.
+    with np.errstate(over="ignore"):
+        delta = np.abs(a - b)
+    same_nonfinite = ((np.isnan(native) & np.isnan(expression))
+                      | (np.isposinf(native) & np.isposinf(expression))
+                      | (np.isneginf(native) & np.isneginf(expression)))
+    return {"finite_mask_disagreements": int(np.count_nonzero(finite_native != finite_expression)),
+            "nonfinite_class_disagreements": int(np.count_nonzero(~finite_native & ~finite_expression & ~same_nonfinite)),
+            "native_nonfinite": int(np.count_nonzero(~finite_native)),
+            "expression_nonfinite": int(np.count_nonzero(~finite_expression)),
+            "compared_finite": int(np.count_nonzero(common)),
+            "unequal_finite": int(np.count_nonzero(a != b)),
+            "signed_zero_disagreements": int(np.count_nonzero((native == 0) & (expression == 0)
+                                                               & (np.signbit(native) != np.signbit(expression)))),
+            "maximum_absolute_difference": float(np.max(delta, initial=0)),
+            "maximum_relative_difference": float(np.max(relative, initial=0))}
+
+
+def _candidate_export(fields, enabled, count, rank, raw, columns, selection, cv):
+    exported = {key: value for key, value in fields.items() if key.startswith("CANDIDATE_")}
+    metadata = {key: value for key, value in fields.items() if key.startswith("POOL_")}
+    if not enabled:
+        if exported or metadata or "EXPORT_CANDIDATES" in fields:
             raise ValueError("Unexpected SDK candidate export")
-        return (), ()
-    expected = {f"CANDIDATE_{i}" for i in range(1, count + 1)}
+        return {}
+    cross_validated = selection in CV_SELECTIONS
+    pool_count = int(fields.get("POOL_SIZE", -1)) if cross_validated else count
+    selected = int(fields.get("POOL_SELECTED_INDEX", -1)) if cross_validated else rank
+    if not 1 <= selected <= pool_count or pool_count > 1_000_000:
+        raise ValueError("Invalid SDK candidate pool size or selected index")
+    expected = {f"CANDIDATE_{i}" for i in range(1, pool_count + 1)}
     if fields.get("EXPORT_CANDIDATES") != "true" or exported.keys() != expected:
-        raise ValueError("SDK did not export the complete final candidate ranking")
-    raw_candidates = tuple(_raw_formula(exported[f"CANDIDATE_{i}"]) for i in range(1, count + 1))
-    if raw_candidates[rank - 1] != raw:
-        raise ValueError("SDK selected equation disagrees with its exported rank")
-    return raw_candidates, tuple(submission_expression(value, columns) for value in raw_candidates)
+        raise ValueError("SDK did not export the complete final candidate pool")
+    raw_candidates = tuple(_raw_formula(exported[f"CANDIDATE_{i}"]) for i in range(1, pool_count + 1))
+    if raw_candidates[selected - 1] != raw:
+        raise ValueError("SDK selected equation disagrees with its exported pool index")
+    sources = ("symbolic",) * pool_count
+    ranks = tuple(range(1, pool_count + 1))
+    if cross_validated:
+        expected_metadata = {"POOL_SIZE", "POOL_SELECTED_INDEX", "POOL_SYMBOLIC_COUNT"}
+        expected_metadata.update(f"POOL_SOURCE_{i}" for i in range(1, pool_count + 1))
+        expected_metadata.update(f"POOL_SYMBOLIC_RANK_{i}" for i in range(1, pool_count + 1))
+        if metadata.keys() != expected_metadata:
+            raise ValueError("Incomplete SDK candidate provenance")
+        symbolic = int(fields["POOL_SYMBOLIC_COUNT"])
+        sources = tuple(fields[f"POOL_SOURCE_{i}"] for i in range(1, pool_count + 1))
+        ranks = tuple(int(fields[f"POOL_SYMBOLIC_RANK_{i}"]) for i in range(1, pool_count + 1))
+        references = ("linear", "ridge", "interaction", "quadratic") if selection == "cv_regularized" else (
+            () if selection == "cv_symbolic" else ("linear",))
+        tail = sources[symbolic:]
+        if (not 0 <= symbolic <= pool_count or sources[:symbolic] != ("symbolic",) * symbolic
+                or ranks != tuple(range(1, symbolic + 1)) + (0,) * (pool_count - symbolic)
+                or tail != tuple(name for name in references if name in tail)):
+            raise ValueError("Inconsistent SDK candidate provenance")
+        if rank > 0:
+            if count != symbolic or selected != rank:
+                raise ValueError("SDK symbolic rank differs from its final pool")
+        elif sources[selected - 1] != cv["cv_winner_"]:
+            raise ValueError("SDK reference winner differs from its final pool")
+        if selection == "cv_regularized":
+            models = cv["cv_models_"]
+            if set(tail) & REGULARIZED != models.keys() or any(
+                    raw_candidates[sources.index(name)] != model for name, model in models.items()):
+                raise ValueError("SDK regularized refits differ from its final pool")
+    elif metadata:
+        raise ValueError("Unexpected SDK cross-validation pool metadata")
+    return dict(raw_candidates_=raw_candidates,
+                candidate_models_=tuple(submission_expression(value, columns) for value in raw_candidates),
+                candidate_sources_=sources, candidate_symbolic_ranks_=ranks,
+                pool_count_=pool_count, selected_pool_index_=selected)
 
 
 def model(est, X=None):

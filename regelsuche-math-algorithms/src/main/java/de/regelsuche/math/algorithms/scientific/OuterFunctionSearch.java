@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.function.DoubleUnaryOperator;
+import java.util.function.ToDoubleFunction;
 
 /** Fits the inverse link on training responses, then validates in the original response units. */
 final class OuterFunctionSearch {
@@ -41,9 +42,20 @@ final class OuterFunctionSearch {
             var stages = ForwardEquationSearch.fit(x, transformed, config.targetNmse(), config.maxTerms());
             for (int stage = 1; stage < stages.size(); stage++) {
                 EquationModel inner = stages.get(stage);
+                ToDoubleFunction<double[]> prediction = row -> evaluate(link, inner.predict(row));
+                if (inner.nativeProgram().isPresent()) {
+                    var argument = inner.nativeProgram().orElseThrow().requireFinite();
+                    var output = switch (link) {
+                        case EXP -> argument.exp();
+                        case NEGATIVE_EXP -> argument.exp().negate();
+                        case LOG -> argument.log();
+                        case RECIPROCAL -> ScientificNativeProgram.literal(1).divide(argument);
+                    };
+                    prediction = output.requireFinite();
+                }
                 candidates.add(new EquationModel(link.family, link.prefix + inner.expression() + link.suffix,
                         inner.complexity() + link.operators, inner.fittedParameterCount(),
-                        row -> evaluate(link, inner.predict(row))));
+                        prediction));
             }
         }
         return candidates;

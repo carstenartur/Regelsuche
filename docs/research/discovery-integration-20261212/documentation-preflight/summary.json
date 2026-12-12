@@ -1,0 +1,59 @@
+{
+  "source_commit_local": "6f2018200897a2f90032f653de2fc60c15182d50",
+  "source_binding": {
+    "pom.xml": "b1423fd307ff1b3f963a1dd0f75c6a78d78627ca8f77bf309e228628057873e9",
+    "maven-build-contract/pom.xml": "b8f81d5e1259dbf50cd6209d9f104b2afff014ce12b8a9d59c264bd9670d4093",
+    "maven-build-contract/src/test/java/de/regelsuche/build/MavenDocumentationContractTest.java": "d15e2b99d095cf337176559a1ccb6b3a6f831d3d4f7c0d8b555042b25d9ef89e",
+    "docs/research/stable-dynamics-20261212/PROTOCOL.md": "609902d7cf5a5338b84294887bbb6a2a51cea062059c76d971f94dbc296d4c93",
+    "docs/research/stable-dynamics-20261212/README.md": "31480ea74e5c970cad8f072153dba4f96b3fee096f0237465bff56f11cba6075"
+  },
+  "dependency": {
+    "coordinate": "org.commonmark:commonmark:0.32.0",
+    "scope": "test",
+    "sha256": "a7075291a1ff852df6e185963a0016d24913abf689f4f913d017d9ff19a14ac2"
+  },
+  "red": {
+    "tests": 6,
+    "failures": 2,
+    "errors": 0,
+    "skipped": 0
+  },
+  "first_preflight": {
+    "tests": 249,
+    "failures": 1,
+    "errors": 0,
+    "skipped": 1,
+    "failure": "Nested Maven lacked proxy/settings and failed to resolve maven-assembly-plugin; all six documentation tests passed."
+  },
+  "configured_preflight": {
+    "tests": 249,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 1,
+    "skip_details": [
+      {
+        "class": "de.regelsuche.build.MavenBuildContractTest",
+        "name": "checkoutReportRequiresExecutedWorkbenchImageTests",
+        "reason": "System property [regelsuche.tests.requireWorkbenchImageReport] does not exist"
+      }
+    ]
+  },
+  "command": [
+    "mvn",
+    "--batch-mode",
+    "--no-transfer-progress",
+    "-pl",
+    "maven-build-contract,regelsuche-core",
+    "-am",
+    "-Dtest=Maven*ContractTest,StrategyCodeReferencesTest",
+    "-Dsurefire.failIfNoSpecifiedTests=false",
+    "test"
+  ],
+  "local_environment": "Java 25, Maven 3.9.16, shared external Maven cache and existing proxy settings. MAVEN_ARGS propagates the same settings/cache to nested Maven; repository source and gate are unchanged between the two preflight runs.",
+  "review": "Independent review of exact three-file source hashes approved. Six tests include 16 inline-code/real-link controls; independent CRLF/Unicode/list/quote/heading probes passed. Frozen dynamics protocol and README are byte-identical.",
+  "raw_logs": {
+    "red.log.gz": "3569e2c021708d991eb60868b310e6f4a336f98599d57d1a6addc0a159261e30",
+    "first-preflight.log.gz": "30483b53f34540c3a4d996b24ea3db575d596e2ac5af9844063aed7851dec0ea",
+    "configured-preflight.log.gz": "27d94214f5e128d867c3538bfda5648f75f4032bcd0172120c878d5100288dbe"
+  }
+}

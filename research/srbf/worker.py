@@ -55,18 +55,18 @@ def _judge_expression(expression):
 
 
 def _configuration(options):
-    unknown = set(options) - {"profile", "selection", "max_time"}
+    unknown = set(options) - {"profile", "selection", "max_time", "provider", "provider_config"}
     if unknown:
         raise ValueError("Unknown worker options: " + ", ".join(sorted(unknown)))
     config = {"profile": options.get("profile", "joint"),
               "selection": options.get("selection", "parsimonious"),
-              "max_time": options.get("max_time", 45)}
+              "max_time": options.get("max_time", 45), "provider": options.get("provider", "none"),
+              "provider_config": options.get("provider_config")}
     if config["profile"] not in bridge.PROFILES:
         raise ValueError("Unknown Regelsuche profile")
     if config["selection"] not in bridge.SELECTIONS:
         raise ValueError("Unknown Regelsuche selection")
-    if config["selection"] in bridge.CV_SELECTIONS:
-        raise ValueError("srbf candidate export does not support cross-validation selections")
+    bridge._provider_request(config["provider"], config["provider_config"])
     limit = config["max_time"]
     if isinstance(limit, bool) or not isinstance(limit, (int, float)) or not math.isfinite(limit) or limit <= 0:
         raise ValueError("max_time must be a positive finite number of seconds")
@@ -90,9 +90,13 @@ def info(state):
     return {"method": "Regelsuche", "configuration": dict(state["configuration"]),
             "java_version": state["java_version"],
             "estimator_sha256": hashlib.sha256(Path(bridge.__file__).read_bytes()).hexdigest(),
-            "candidate_export": "complete_final_ranking",
+            "candidate_export": _export_kind(state["configuration"]),
             "judge_spelling": "sign_ieee_clip_round_v1",
             "solver": "de.regelsuche.sdk.discovery.cli.EquationFitCli"}
+
+
+def _export_kind(config):
+    return "complete_final_pool" if config["selection"] in bridge.CV_SELECTIONS else "complete_final_ranking"
 
 
 def fit(x, y, *, x_val, variables, meta, options, state):
@@ -125,9 +129,16 @@ def fit(x, y, *, x_val, variables, meta, options, state):
     # x_val and meta deliberately remain unused: no held-out input influences
     # fitting, and known catalog identities cannot choose solver settings.
     return {"expression": expression, "candidates": candidates,
-            "candidate_extras": {"sdk_rank": list(range(1, len(candidates) + 1)),
+            "candidate_extras": {"sdk_rank": list(estimator.candidate_symbolic_ranks_),
+                                 "pool_index": list(range(1, len(candidates) + 1)),
+                                 "source": list(estimator.candidate_sources_),
                                  "expression_before_judge_spelling": originals}, "fit_time": elapsed,
             "extra": {"profile": config["profile"], "selection": config["selection"],
+                      "provider": config["provider"], "provider_config": config["provider_config"],
+                      "provider_configuration": getattr(estimator, "provider_configuration_", None),
+                      "provider_evidence": getattr(estimator, "provider_evidence_", {}),
                       "sdk_candidate_count": estimator.candidate_count_,
                       "sdk_selected_rank": estimator.rank_, "sdk_family": estimator.family_,
-                      "candidate_export": "complete_final_ranking"}}
+                      "pool_candidate_count": estimator.pool_count_,
+                      "selected_pool_index": estimator.selected_pool_index_,
+                      "candidate_export": _export_kind(config)}}

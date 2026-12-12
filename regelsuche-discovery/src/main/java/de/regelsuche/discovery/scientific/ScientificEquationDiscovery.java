@@ -43,26 +43,14 @@ public final class ScientificEquationDiscovery {
 
     /** Declarative opt-in provider selection; the same path is used by CLI and active experiments. */
     public static EquationSearchRun discoverConfigured(double[][] measurements, double[] targets,
-            EquationSearchOptions options, EquationProviderConfiguration configuration) {
-        return new ConfiguredEquationSearch.Session(configuration).discover(measurements, targets, options);
+            EquationSearchConfiguration configuration) {
+        return new ConfiguredEquationSearch.Session(configuration).discover(measurements, targets);
     }
 
     /** Declarative provider selection with complete-series holdouts. */
     public static EquationSearchRun discoverConfigured(double[][] measurements, double[] targets,
-            long[] seriesIds, EquationSearchOptions options, EquationProviderConfiguration configuration) {
-        return new ConfiguredEquationSearch.Session(configuration).discover(measurements, targets, seriesIds, options);
-    }
-
-    /** Typed portfolios retain local preprocessing limits and share one optional fitting allowance. */
-    public static EquationSearchRun discoverConfigured(double[][] measurements, double[] targets,
-            EquationSearchOptions options, EquationProviderPlan configuration) {
-        return new ConfiguredEquationSearch.Session(configuration).discover(measurements, targets, options);
-    }
-
-    /** Scalar-graph providers reject grouped data before provider execution. */
-    public static EquationSearchRun discoverConfigured(double[][] measurements, double[] targets,
-            long[] seriesIds, EquationSearchOptions options, EquationProviderPlan configuration) {
-        return new ConfiguredEquationSearch.Session(configuration).discover(measurements, targets, seriesIds, options);
+            long[] seriesIds, EquationSearchConfiguration configuration) {
+        return new ConfiguredEquationSearch.Session(configuration).discover(measurements, targets, seriesIds);
     }
 
     /** Uses the selected candidate sources and holds out complete target measurement series. */

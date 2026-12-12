@@ -28,7 +28,7 @@ class ConfiguredEquationSearchTest {
         var x = inputs();
         var y = targets(x);
         var original = ScientificEquationDiscovery.discoverWithOptions(x, y, EquationSearchOptions.standard());
-        var configured = ScientificEquationDiscovery.discoverConfigured(x, y, EquationSearchOptions.standard(), EquationProviderConfiguration.none());
+        var configured = ScientificEquationDiscovery.discoverConfigured(x, y, EquationSearchConfiguration.standard());
         assertEquals(original.ranked().stream().map(r -> r.model().expression()).toList(),
                 configured.result().ranked().stream().map(r -> r.model().expression()).toList());
         assertEquals(original.diagnostics(), configured.result().diagnostics());
@@ -37,9 +37,9 @@ class ConfiguredEquationSearchTest {
     @Test void activeExperimentRetainsProviderChoiceAndSharesOneWorkAllowanceAcrossRefits() {
         var config = configuration(100_000);
         var x = inputs();
-        var options = new ActiveEquationExperiments.Options(EquationSearchOptions.standard(), .05, 8, 2,
-                ActiveEquationExperiments.Policy.UNIFORM, 4).withProviders(config);
-        var result = ActiveEquationExperiments.runConfigured(x, targets(x), List.of(
+        var options = new ActiveEquationExperiments.Options(new EquationSearchConfiguration(EquationSearchOptions.standard(), config), .05, 8, 2,
+                ActiveEquationExperiments.Policy.UNIFORM, 4);
+        var result = ActiveEquationExperiments.run(x, targets(x), List.of(
                 new ActiveEquationExperiments.Offer(new double[]{1.9}, 1, .01),
                 new ActiveEquationExperiments.Offer(new double[]{2.1}, 1, .01)), 2, options,
                 offer -> 2 + 3 * offer.inputs()[0]);
@@ -68,7 +68,7 @@ class ConfiguredEquationSearchTest {
     @Test void portableReportKeepsConfigurationGenerationAndLawPredictionsWithCanonicalRoundTrip() {
         var config = configuration(100_000);
         var x = inputs();
-        var search = ScientificEquationDiscovery.discoverConfigured(x, targets(x), EquationSearchOptions.standard(), config);
+        var search = ScientificEquationDiscovery.discoverConfigured(x, targets(x), new EquationSearchConfiguration(EquationSearchOptions.standard(), config));
         var providerModel = search.result().ranked().stream().filter(r -> r.model().family().equals("provider_bidirectional_equation"))
                 .findFirst().orElseThrow().model();
         var entry = new ScientificLawArchive.Entry("observed-law", List.of(ScientificLawArchive.Unit.ANONYMOUS), providerModel);

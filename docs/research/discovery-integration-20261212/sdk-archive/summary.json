@@ -1,0 +1,59 @@
+{
+  "source_base": "39d6007b0c7917d5d4407ce70b9b08d117b81676",
+  "source_patch": "fresh-evidence/working-tree.patch in qualification.zip",
+  "source_fix_commit_local": "da0167f0dd46f10e952c58369844279656a922ad",
+  "changed_source": {
+    "maven-build-contract/src/test/java/de/regelsuche/build/StudentSdkArchive.java": "9dcd967a1345205c61bf1a451c8cc21b3f77fa579bf3350a5394459749cb92db"
+  },
+  "qualification_archive_sha256": "6b87ec773b5ef89a13d28612524b40e9702e8ef40d2391fbb2010b38ea453ba6",
+  "parity": {
+    "identicalMemberDataAndMetadata": true,
+    "javaArchiveSha256": "1b255550b35b9ca29489932f767711cd7d2e006e82ed0b060b17a61d5c862fe2",
+    "productVersion": "0.5.5-SNAPSHOT",
+    "pythonArchiveSha256": "4164f26467be44cfa4844faf9b56886aea136013e13c61f5a26e29a5c0c4f38c",
+    "schema": "regelsuche.student-sdk-archive-parity/v1"
+  },
+  "member_count": 7691,
+  "gradle_consumer_count": 8,
+  "gradle_result": "success",
+  "gradle_progressive_consumers": {
+    "extension-runtime-java25": "success",
+    "finite-difference-domain-java25": "success",
+    "hello-rule-java25": "success",
+    "java-optimization-java25": "success",
+    "number-theory-plan-java25": "success",
+    "solver-adapter-java25": "success"
+  },
+  "dependency_cache_mode": "ISOLATED_EMPTY_GRADLE_USER_HOME_PER_CONSUMER",
+  "maven_status": "PASSED",
+  "maven_test_counts": {
+    "checked-math-java25": {
+      "tests": 25,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "hello-rule-java25": {
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    }
+  },
+  "strict_compile": {
+    "exit_code": 0,
+    "warnings": 0,
+    "sources": [
+      "MavenDocumentationContractTest.java",
+      "StudentSdkArchive.java"
+    ],
+    "flags": [
+      "--release",
+      "25",
+      "-Xlint:all",
+      "-Werror"
+    ],
+    "setup_note": "Initial attempt rejected the absent target/classes directory of the test-only module. That nonexistent directory was removed from the classpath; all source files and compiler warning flags were unchanged."
+  },
+  "scope": "Real archive and isolated consumer qualification. Full hosted aggregate CI is still a separate required merge gate."
+}

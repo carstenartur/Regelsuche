@@ -1,5 +1,6 @@
 package de.regelsuche.math.algorithms.scientific;
 
+import de.regelsuche.math.algorithms.numeric.RootMeanSquareError;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Objects;
@@ -91,6 +92,9 @@ public final class PolynomialFeedback {
      */
     public record Selection(Model refitted, double validationRmse) {}
 
+    /** The selected model fitted only on the prefix, before any full-data refit. */
+    public record FittingSelection(Model fitted, double validationRmse) {}
+
     public static Optional<Model> fit(double[] inputs, double[] outputs, Shape shape) {
         int start = shape.history(), n = outputs.length - start;
         if (inputs.length != outputs.length
@@ -132,6 +136,23 @@ public final class PolynomialFeedback {
             int warmup,
             List<Shape> candidates,
             double relativeTolerance) {
+        return selectFitted(inputs, outputs, split, warmup, candidates, relativeTolerance)
+                .flatMap(selected -> fit(inputs, outputs, selected.fitted().shape())
+                        .map(model -> new Selection(model, selected.validationRmse())));
+    }
+
+    /**
+     * Selects the same parsimonious QR candidate as {@link #select}, retaining its
+     * fitting-prefix model. Validation responses never enter that model's fit.
+     * A caller may compare an optional refinement before committing to a full refit.
+     */
+    public static Optional<FittingSelection> selectFitted(
+            double[] inputs,
+            double[] outputs,
+            int split,
+            int warmup,
+            List<Shape> candidates,
+            double relativeTolerance) {
         if (outputs.length != inputs.length
                 || split <= 0
                 || warmup < 1
@@ -144,8 +165,10 @@ public final class PolynomialFeedback {
         }
         double[] trainU = Arrays.copyOf(inputs, split), trainY = Arrays.copyOf(outputs, split);
         double[] valU = Arrays.copyOfRange(inputs, split, inputs.length);
+        double[] valY = Arrays.copyOfRange(outputs, split, outputs.length);
         double[] prefix = Arrays.copyOfRange(outputs, split, split + warmup);
         double[] errors = new double[candidates.size()];
+        Model[] models = new Model[candidates.size()];
         Arrays.fill(errors, Double.POSITIVE_INFINITY);
         double best = Double.POSITIVE_INFINITY;
         for (int i = 0; i < candidates.size(); i++) {
@@ -154,13 +177,9 @@ public final class PolynomialFeedback {
                 throw new IllegalArgumentException("insufficient initialization samples");
             Optional<Model> fit = fit(trainU, trainY, shape);
             if (fit.isEmpty()) continue;
-            double[] simulated = fit.orElseThrow().simulate(valU, prefix);
-            double sum = 0;
-            for (int j = warmup; j < valU.length; j++) {
-                double error = simulated[j] - outputs[split + j];
-                sum += error * error;
-            }
-            double rmse = Math.sqrt(sum / (valU.length - warmup));
+            models[i] = fit.orElseThrow();
+            double[] simulated = models[i].simulate(valU, prefix);
+            double rmse = RootMeanSquareError.compute(valY, simulated, warmup);
             if (Double.isFinite(rmse)) {
                 errors[i] = rmse;
                 best = Math.min(best, rmse);
@@ -177,9 +196,7 @@ public final class PolynomialFeedback {
             }
         }
         if (selected < 0) return Optional.empty();
-        double error = errors[selected];
-        return fit(inputs, outputs, candidates.get(selected))
-                .map(model -> new Selection(model, error));
+        return Optional.of(new FittingSelection(models[selected], errors[selected]));
     }
 
     /** The monotonic cubic has exactly one real root. Both initial bounds lie above the positive root. */

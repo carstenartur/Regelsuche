@@ -1,0 +1,289 @@
+[INFO] Scanning for projects...
+[INFO] ------------------------------------------------------------------------
+[INFO] Reactor Build Order:
+[INFO] 
+[INFO] Regelsuche                                                         [pom]
+[INFO] Regelsuche Core                                                    [jar]
+[INFO] Regelsuche E-Graph                                                 [jar]
+[INFO] Regelsuche Search                                                  [jar]
+[INFO] Regelsuche Validation                                              [jar]
+[INFO] Regelsuche Measurement Core                                        [jar]
+[INFO] Regelsuche Mathematical Algorithms                                 [jar]
+[INFO] 
+[INFO] --------------< io.github.carstenartur:regelsuche-parent >--------------
+[INFO] Building Regelsuche 0.5.5-SNAPSHOT                                 [1/7]
+[INFO]   from pom.xml
+[INFO] --------------------------------[ pom ]---------------------------------
+[INFO] 
+[INFO] --- enforcer:3.6.3:enforce (enforce-minimal-build-toolchain) @ regelsuche-parent ---
+[INFO] Rule 0: org.apache.maven.enforcer.rules.version.RequireMavenVersion passed
+[INFO] Rule 1: org.apache.maven.enforcer.rules.version.RequireJavaVersion passed
+[INFO] Rule 2: org.apache.maven.enforcer.rules.RequireNoRepositories passed
+[INFO] Rule 3: org.apache.maven.enforcer.rules.RequirePluginVersions passed
+[INFO] Rule 4: org.apache.maven.enforcer.rules.BannedPlugins passed
+[INFO] 
+[INFO] --- clean:3.5.0:clean (delete-stale-coverage-inputs) @ regelsuche-parent ---
+[INFO] 
+[INFO] --- clean:3.5.0:clean (delete-stale-test-reports) @ regelsuche-parent ---
+[INFO] 
+[INFO] --- jacoco:0.8.16:prepare-agent (prepare-agent) @ regelsuche-parent ---
+[INFO] argLine set to -javaagent:/workspace/scratch/acd1e38c6dea/m2/org/jacoco/org.jacoco.agent/0.8.16/org.jacoco.agent-0.8.16-runtime.jar=destfile=/workspace/scratch/acd1e38c6dea/Regelsuche-interactions/target/jacoco.exec
+[INFO] 
+[INFO] ---------------< io.github.carstenartur:regelsuche-core >---------------
+[INFO] Building Regelsuche Core 0.5.5-SNAPSHOT                            [2/7]
+[INFO]   from regelsuche-core/pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- enforcer:3.6.3:enforce (enforce-minimal-build-toolchain) @ regelsuche-core ---
+[INFO] Rule 2: org.apache.maven.enforcer.rules.RequireNoRepositories passed
+[INFO] Rule 3: org.apache.maven.enforcer.rules.RequirePluginVersions passed
+[INFO] Rule 4: org.apache.maven.enforcer.rules.BannedPlugins passed
+[INFO] 
+[INFO] --- clean:3.5.0:clean (delete-stale-coverage-inputs) @ regelsuche-core ---
+[INFO] Deleting /workspace/scratch/acd1e38c6dea/Regelsuche-interactions/regelsuche-core/target (includes = [jacoco.exec, site/jacoco/**], excludes = [])
+[INFO] 
+[INFO] --- clean:3.5.0:clean (delete-stale-test-reports) @ regelsuche-core ---
+[INFO] 
+[INFO] --- jacoco:0.8.16:prepare-agent (prepare-agent) @ regelsuche-core ---
+[INFO] argLine set to -javaagent:/workspace/scratch/acd1e38c6dea/m2/org/jacoco/org.jacoco.agent/0.8.16/org.jacoco.agent-0.8.16-runtime.jar=destfile=/workspace/scratch/acd1e38c6dea/Regelsuche-interactions/regelsuche-core/target/jacoco.exec
+[INFO] 
+[INFO] --- resources:3.5.0:resources (default-resources) @ regelsuche-core ---
+[INFO] Copying 9 resources from src/main/resources to target/classes
+[INFO] 
+[INFO] --- compiler:3.15.0:compile (default-compile) @ regelsuche-core ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- compiler:3.15.0:testCompile (declared-work-budget-strict-main) @ regelsuche-core ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- resources:3.5.0:testResources (default-testResources) @ regelsuche-core ---
+[INFO] Copying 1 resource from src/test/resources to target/test-classes
+[INFO] 
+[INFO] --- compiler:3.15.0:testCompile (default-testCompile) @ regelsuche-core ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- compiler:3.15.0:testCompile (declared-work-budget-strict-tests) @ regelsuche-core ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- surefire:3.5.4:test (default-test) @ regelsuche-core ---
+[INFO] 
+[INFO] --------------< io.github.carstenartur:regelsuche-egraph >--------------
+[INFO] Building Regelsuche E-Graph 0.5.5-SNAPSHOT                         [3/7]
+[INFO]   from regelsuche-egraph/pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- enforcer:3.6.3:enforce (enforce-minimal-build-toolchain) @ regelsuche-egraph ---
+[INFO] Rule 2: org.apache.maven.enforcer.rules.RequireNoRepositories passed
+[INFO] Rule 3: org.apache.maven.enforcer.rules.RequirePluginVersions passed
+[INFO] Rule 4: org.apache.maven.enforcer.rules.BannedPlugins passed
+[INFO] 
+[INFO] --- clean:3.5.0:clean (delete-stale-coverage-inputs) @ regelsuche-egraph ---
+[INFO] Deleting /workspace/scratch/acd1e38c6dea/Regelsuche-interactions/regelsuche-egraph/target (includes = [jacoco.exec, site/jacoco/**], excludes = [])
+[INFO] 
+[INFO] --- clean:3.5.0:clean (delete-stale-test-reports) @ regelsuche-egraph ---
+[INFO] 
+[INFO] --- jacoco:0.8.16:prepare-agent (prepare-agent) @ regelsuche-egraph ---
+[INFO] argLine set to -javaagent:/workspace/scratch/acd1e38c6dea/m2/org/jacoco/org.jacoco.agent/0.8.16/org.jacoco.agent-0.8.16-runtime.jar=destfile=/workspace/scratch/acd1e38c6dea/Regelsuche-interactions/regelsuche-egraph/target/jacoco.exec
+[INFO] 
+[INFO] --- resources:3.5.0:resources (default-resources) @ regelsuche-egraph ---
+[INFO] skip non existing resourceDirectory /workspace/scratch/acd1e38c6dea/Regelsuche-interactions/regelsuche-egraph/src/main/resources
+[INFO] 
+[INFO] --- compiler:3.15.0:compile (default-compile) @ regelsuche-egraph ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- compiler:3.15.0:testCompile (native-total-work-strict-main) @ regelsuche-egraph ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- resources:3.5.0:testResources (default-testResources) @ regelsuche-egraph ---
+[INFO] Copying 2 resources from src/test/resources to target/test-classes
+[INFO] 
+[INFO] --- compiler:3.15.0:testCompile (default-testCompile) @ regelsuche-egraph ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- compiler:3.15.0:testCompile (native-total-work-strict-tests) @ regelsuche-egraph ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- surefire:3.5.4:test (default-test) @ regelsuche-egraph ---
+[INFO] 
+[INFO] --------------< io.github.carstenartur:regelsuche-search >--------------
+[INFO] Building Regelsuche Search 0.5.5-SNAPSHOT                          [4/7]
+[INFO]   from regelsuche-search/pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- enforcer:3.6.3:enforce (enforce-minimal-build-toolchain) @ regelsuche-search ---
+[INFO] Rule 2: org.apache.maven.enforcer.rules.RequireNoRepositories passed
+[INFO] Rule 3: org.apache.maven.enforcer.rules.RequirePluginVersions passed
+[INFO] Rule 4: org.apache.maven.enforcer.rules.BannedPlugins passed
+[INFO] 
+[INFO] --- clean:3.5.0:clean (delete-stale-coverage-inputs) @ regelsuche-search ---
+[INFO] Deleting /workspace/scratch/acd1e38c6dea/Regelsuche-interactions/regelsuche-search/target (includes = [jacoco.exec, site/jacoco/**], excludes = [])
+[INFO] 
+[INFO] --- clean:3.5.0:clean (delete-stale-test-reports) @ regelsuche-search ---
+[INFO] 
+[INFO] --- jacoco:0.8.16:prepare-agent (prepare-agent) @ regelsuche-search ---
+[INFO] argLine set to -javaagent:/workspace/scratch/acd1e38c6dea/m2/org/jacoco/org.jacoco.agent/0.8.16/org.jacoco.agent-0.8.16-runtime.jar=destfile=/workspace/scratch/acd1e38c6dea/Regelsuche-interactions/regelsuche-search/target/jacoco.exec
+[INFO] 
+[INFO] --- resources:3.5.0:resources (default-resources) @ regelsuche-search ---
+[INFO] Copying 1 resource from src/main/resources to target/classes
+[INFO] 
+[INFO] --- compiler:3.15.0:compile (default-compile) @ regelsuche-search ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- compiler:3.15.0:testCompile (beam-pending-strict-main) @ regelsuche-search ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- compiler:3.15.0:testCompile (best-first-identity-strict-main) @ regelsuche-search ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- compiler:3.15.0:testCompile (computation-transport-strict-main) @ regelsuche-search ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- resources:3.5.0:testResources (default-testResources) @ regelsuche-search ---
+[INFO] Copying 1 resource from src/test/resources to target/test-classes
+[INFO] 
+[INFO] --- compiler:3.15.0:testCompile (default-testCompile) @ regelsuche-search ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- compiler:3.15.0:testCompile (beam-pending-strict-tests) @ regelsuche-search ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- compiler:3.15.0:testCompile (best-first-identity-strict-tests) @ regelsuche-search ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- compiler:3.15.0:testCompile (computation-transport-strict-tests) @ regelsuche-search ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- surefire:3.5.4:test (default-test) @ regelsuche-search ---
+[INFO] 
+[INFO] ------------< io.github.carstenartur:regelsuche-validation >------------
+[INFO] Building Regelsuche Validation 0.5.5-SNAPSHOT                      [5/7]
+[INFO]   from regelsuche-validation/pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- enforcer:3.6.3:enforce (enforce-minimal-build-toolchain) @ regelsuche-validation ---
+[INFO] Rule 2: org.apache.maven.enforcer.rules.RequireNoRepositories passed
+[INFO] Rule 3: org.apache.maven.enforcer.rules.RequirePluginVersions passed
+[INFO] Rule 4: org.apache.maven.enforcer.rules.BannedPlugins passed
+[INFO] 
+[INFO] --- clean:3.5.0:clean (delete-stale-coverage-inputs) @ regelsuche-validation ---
+[INFO] Deleting /workspace/scratch/acd1e38c6dea/Regelsuche-interactions/regelsuche-validation/target (includes = [jacoco.exec, site/jacoco/**], excludes = [])
+[INFO] 
+[INFO] --- clean:3.5.0:clean (delete-stale-test-reports) @ regelsuche-validation ---
+[INFO] 
+[INFO] --- jacoco:0.8.16:prepare-agent (prepare-agent) @ regelsuche-validation ---
+[INFO] argLine set to -javaagent:/workspace/scratch/acd1e38c6dea/m2/org/jacoco/org.jacoco.agent/0.8.16/org.jacoco.agent-0.8.16-runtime.jar=destfile=/workspace/scratch/acd1e38c6dea/Regelsuche-interactions/regelsuche-validation/target/jacoco.exec
+[INFO] 
+[INFO] --- resources:3.5.0:resources (default-resources) @ regelsuche-validation ---
+[INFO] skip non existing resourceDirectory /workspace/scratch/acd1e38c6dea/Regelsuche-interactions/regelsuche-validation/src/main/resources
+[INFO] 
+[INFO] --- compiler:3.15.0:compile (default-compile) @ regelsuche-validation ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- resources:3.5.0:testResources (default-testResources) @ regelsuche-validation ---
+[INFO] skip non existing resourceDirectory /workspace/scratch/acd1e38c6dea/Regelsuche-interactions/regelsuche-validation/src/test/resources
+[INFO] 
+[INFO] --- compiler:3.15.0:testCompile (default-testCompile) @ regelsuche-validation ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- surefire:3.5.4:test (default-test) @ regelsuche-validation ---
+[INFO] 
+[INFO] ---------< io.github.carstenartur:regelsuche-measurement-core >---------
+[INFO] Building Regelsuche Measurement Core 0.5.5-SNAPSHOT                [6/7]
+[INFO]   from regelsuche-measurement-core/pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- enforcer:3.6.3:enforce (enforce-minimal-build-toolchain) @ regelsuche-measurement-core ---
+[INFO] Rule 2: org.apache.maven.enforcer.rules.RequireNoRepositories passed
+[INFO] Rule 3: org.apache.maven.enforcer.rules.RequirePluginVersions passed
+[INFO] Rule 4: org.apache.maven.enforcer.rules.BannedPlugins passed
+[INFO] 
+[INFO] --- clean:3.5.0:clean (delete-stale-coverage-inputs) @ regelsuche-measurement-core ---
+[INFO] Deleting /workspace/scratch/acd1e38c6dea/Regelsuche-interactions/regelsuche-measurement-core/target (includes = [jacoco.exec, site/jacoco/**], excludes = [])
+[INFO] 
+[INFO] --- clean:3.5.0:clean (delete-stale-test-reports) @ regelsuche-measurement-core ---
+[INFO] 
+[INFO] --- jacoco:0.8.16:prepare-agent (prepare-agent) @ regelsuche-measurement-core ---
+[INFO] argLine set to -javaagent:/workspace/scratch/acd1e38c6dea/m2/org/jacoco/org.jacoco.agent/0.8.16/org.jacoco.agent-0.8.16-runtime.jar=destfile=/workspace/scratch/acd1e38c6dea/Regelsuche-interactions/regelsuche-measurement-core/target/jacoco.exec
+[INFO] 
+[INFO] --- resources:3.5.0:resources (default-resources) @ regelsuche-measurement-core ---
+[INFO] skip non existing resourceDirectory /workspace/scratch/acd1e38c6dea/Regelsuche-interactions/regelsuche-measurement-core/src/main/resources
+[INFO] 
+[INFO] --- compiler:3.15.0:compile (default-compile) @ regelsuche-measurement-core ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- resources:3.5.0:testResources (default-testResources) @ regelsuche-measurement-core ---
+[INFO] skip non existing resourceDirectory /workspace/scratch/acd1e38c6dea/Regelsuche-interactions/regelsuche-measurement-core/src/test/resources
+[INFO] 
+[INFO] --- compiler:3.15.0:testCompile (default-testCompile) @ regelsuche-measurement-core ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- surefire:3.5.4:test (default-test) @ regelsuche-measurement-core ---
+[INFO] 
+[INFO] ---------< io.github.carstenartur:regelsuche-math-algorithms >----------
+[INFO] Building Regelsuche Mathematical Algorithms 0.5.5-SNAPSHOT         [7/7]
+[INFO]   from regelsuche-math-algorithms/pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- enforcer:3.6.3:enforce (enforce-minimal-build-toolchain) @ regelsuche-math-algorithms ---
+[INFO] Rule 2: org.apache.maven.enforcer.rules.RequireNoRepositories passed
+[INFO] Rule 3: org.apache.maven.enforcer.rules.RequirePluginVersions passed
+[INFO] Rule 4: org.apache.maven.enforcer.rules.BannedPlugins passed
+[INFO] 
+[INFO] --- clean:3.5.0:clean (delete-stale-coverage-inputs) @ regelsuche-math-algorithms ---
+[INFO] Deleting /workspace/scratch/acd1e38c6dea/Regelsuche-interactions/regelsuche-math-algorithms/target (includes = [jacoco.exec, site/jacoco/**], excludes = [])
+[INFO] 
+[INFO] --- clean:3.5.0:clean (delete-stale-test-reports) @ regelsuche-math-algorithms ---
+[INFO] Deleting /workspace/scratch/acd1e38c6dea/Regelsuche-interactions/regelsuche-math-algorithms/target/surefire-reports
+[INFO] 
+[INFO] --- jacoco:0.8.16:prepare-agent (prepare-agent) @ regelsuche-math-algorithms ---
+[INFO] argLine set to -javaagent:/workspace/scratch/acd1e38c6dea/m2/org/jacoco/org.jacoco.agent/0.8.16/org.jacoco.agent-0.8.16-runtime.jar=destfile=/workspace/scratch/acd1e38c6dea/Regelsuche-interactions/regelsuche-math-algorithms/target/jacoco.exec
+[INFO] 
+[INFO] --- resources:3.5.0:resources (default-resources) @ regelsuche-math-algorithms ---
+[INFO] skip non existing resourceDirectory /workspace/scratch/acd1e38c6dea/Regelsuche-interactions/regelsuche-math-algorithms/src/main/resources
+[INFO] 
+[INFO] --- compiler:3.15.0:compile (default-compile) @ regelsuche-math-algorithms ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- compiler:3.15.0:testCompile (shared-power-strict-main) @ regelsuche-math-algorithms ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- resources:3.5.0:testResources (default-testResources) @ regelsuche-math-algorithms ---
+[INFO] skip non existing resourceDirectory /workspace/scratch/acd1e38c6dea/Regelsuche-interactions/regelsuche-math-algorithms/src/test/resources
+[INFO] 
+[INFO] --- compiler:3.15.0:testCompile (default-testCompile) @ regelsuche-math-algorithms ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- compiler:3.15.0:testCompile (shared-power-strict-tests) @ regelsuche-math-algorithms ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- surefire:3.5.4:test (default-test) @ regelsuche-math-algorithms ---
+[INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider
+[INFO] 
+[INFO] -------------------------------------------------------
+[INFO]  T E S T S
+[INFO] -------------------------------------------------------
+[INFO] Running de.regelsuche.math.algorithms.scientific.KnotInteractionCandidatesTest
+[INFO] Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.290 s -- in de.regelsuche.math.algorithms.scientific.KnotInteractionCandidatesTest
+[INFO] Running de.regelsuche.math.algorithms.scientific.KnotInteractionStudyTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 16.07 s -- in de.regelsuche.math.algorithms.scientific.KnotInteractionStudyTest
+[INFO] 
+[INFO] Results:
+[INFO] 
+[INFO] Tests run: 7, Failures: 0, Errors: 0, Skipped: 0
+[INFO] 
+[INFO] ------------------------------------------------------------------------
+[INFO] Reactor Summary for Regelsuche 0.5.5-SNAPSHOT:
+[INFO] 
+[INFO] Regelsuche ......................................... SUCCESS [  0.500 s]
+[INFO] Regelsuche Core .................................... SUCCESS [  0.448 s]
+[INFO] Regelsuche E-Graph ................................. SUCCESS [  0.085 s]
+[INFO] Regelsuche Search .................................. SUCCESS [  0.138 s]
+[INFO] Regelsuche Validation .............................. SUCCESS [  0.024 s]
+[INFO] Regelsuche Measurement Core ........................ SUCCESS [  0.016 s]
+[INFO] Regelsuche Mathematical Algorithms ................. SUCCESS [ 17.981 s]
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD SUCCESS
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  19.435 s
+[INFO] Finished at: 2026-12-12T10:50:05+01:00
+[INFO] ------------------------------------------------------------------------

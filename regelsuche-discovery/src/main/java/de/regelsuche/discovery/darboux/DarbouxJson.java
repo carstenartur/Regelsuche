@@ -30,7 +30,7 @@ public final class DarbouxJson {
     public static final String REQUEST_SCHEMA = "regelsuche.darboux-request/v1";
     public static final int MAX_REQUEST_CHARACTERS = 262_144;
     public static final int MAX_EVIDENCE_CHARACTERS = 16_777_216;
-    private static final JsonMapper JSON = JsonMapper.builder(JsonFactory.builder()
+    static final JsonMapper JSON = JsonMapper.builder(JsonFactory.builder()
         .streamReadConstraints(StreamReadConstraints.builder().maxNestingDepth(24).maxNumberLength(20)
             .maxStringLength(40_000).build()).enable(StreamReadFeature.STRICT_DUPLICATE_DETECTION).build())
         .enable(MapperFeature.SORT_PROPERTIES_ALPHABETICALLY)
@@ -65,6 +65,7 @@ public final class DarbouxJson {
     }
 
     public static String requestHash(DarbouxRequest request) { return HASH.contentHash(encodeRequest(request)); }
+    static String contentHash(String payload) { return HASH.contentHash(payload); }
 
     /** Exports every retained certificate even when a later resource stop made the search incomplete. */
     public static String encodeEvidence(DarbouxRunEvidence evidence) {
@@ -145,12 +146,12 @@ public final class DarbouxJson {
             document.pruning(), document.limits());
     }
 
-    private static List<TermDocument> terms(SparsePolynomial<ExactRational> polynomial) {
+    static List<TermDocument> terms(SparsePolynomial<ExactRational> polynomial) {
         return polynomial.terms().entrySet().stream().map(term -> new TermDocument(term.getKey().exponent(0),
             term.getKey().exponent(1), term.getValue().toString())).toList();
     }
 
-    private static SparsePolynomial<ExactRational> polynomial(List<TermDocument> terms, PolynomialRing<ExactRational> ring,
+    static SparsePolynomial<ExactRational> polynomial(List<TermDocument> terms, PolynomialRing<ExactRational> ring,
             int maximumBits) {
         if (terms.size() > 45) throw new IllegalArgumentException("DARBOUX_POLYNOMIAL_TERM_LIMIT");
         Map<Monomial, ExactRational> coefficients = new TreeMap<>(ring.monomialComparator());
@@ -165,7 +166,7 @@ public final class DarbouxJson {
         return new SparsePolynomial<>(ring, coefficients);
     }
 
-    private static ExactRational rational(String text, int maximumBits) {
+    static ExactRational rational(String text, int maximumBits) {
         // Check before BigInteger construction and gcd; decimal/exponent input is intentionally unsupported.
         int maximumCharacters = 2 * (int) Math.ceil(maximumBits * 0.302) + 3;
         if (text == null || text.length() > maximumCharacters || !text.matches("-?(0|[1-9][0-9]*)(/[1-9][0-9]*)?"))
@@ -178,22 +179,22 @@ public final class DarbouxJson {
         return new ExactRational(numerator, denominator);
     }
 
-    private static String canonical(Object value) {
+    static String canonical(Object value) {
         try { return JSON.writeValueAsString(value); }
         catch (IOException invalid) { throw new IllegalArgumentException("INVALID_DARBOUX_TRANSPORT", invalid); }
     }
-    private static void requireSize(String payload, int maximum) {
+    static void requireSize(String payload, int maximum) {
         if (payload == null || payload.length() > maximum) throw new IllegalArgumentException("DARBOUX_PAYLOAD_LIMIT");
     }
 
-    private record RingDocument(String coefficientDomain, List<String> variables, PolynomialRing.MonomialOrder monomialOrder) { }
-    private record TermDocument(int xPower, int yPower, String coefficient) { }
-    private record PointDocument(String x, String y) { }
-    private record FieldDocument(RingDocument ring, List<TermDocument> dx, List<TermDocument> dy) { }
+    record RingDocument(String coefficientDomain, List<String> variables, PolynomialRing.MonomialOrder monomialOrder) { }
+    record TermDocument(int xPower, int yPower, String coefficient) { }
+    record PointDocument(String x, String y) { }
+    record FieldDocument(RingDocument ring, List<TermDocument> dx, List<TermDocument> dy) { }
     private record RequestDocument(String schema, FieldDocument field, DarbouxRequest.Operation operation, int maximumDegree,
         List<TermDocument> prescribedCofactor, List<String> coefficientGrid, List<PointDocument> singularities,
         DarbouxPolynomials.Pruning pruning, IterationLimits limits) { }
-    private record CertificateDocument(List<TermDocument> polynomial, List<TermDocument> cofactor) { }
+    record CertificateDocument(List<TermDocument> polynomial, List<TermDocument> cofactor) { }
     private record ResultDocument(DarbouxPolynomials.Status status, String reason, long mathematicalWork,
         int cofactorSupportSize, long cofactorCandidates, long spectralRejections, long linearSolves,
         List<CertificateDocument> certificates) { }

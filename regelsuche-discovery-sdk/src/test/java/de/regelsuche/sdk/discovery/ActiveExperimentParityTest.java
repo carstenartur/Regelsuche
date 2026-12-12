@@ -1,6 +1,7 @@
 package de.regelsuche.sdk.discovery;
 
-import de.regelsuche.math.algorithms.scientific.EquationSearchOptions;
+import de.regelsuche.discovery.scientific.ActiveEquationExperiments;
+import de.regelsuche.discovery.scientific.EquationSearchConfiguration;
 import java.util.ArrayList;
 import java.util.List;
 import org.junit.jupiter.api.Test;
@@ -19,10 +20,10 @@ class ActiveExperimentParityTest {
         var unresolved = new ActiveEquationExperiments.Offer(new double[]{.5, .5}, 1, 1000.);
         var separating = new ActiveEquationExperiments.Offer(new double[]{1, -1}, 1, .01);
         var menu = List.of(unresolved, unresolved, separating, unresolved, unresolved);
-        var options = new ActiveEquationExperiments.Options(EquationSearchOptions.standard(), .05, 16, 2,
+        var options = new ActiveEquationExperiments.Options(EquationSearchConfiguration.standard(), .05, 16, 2,
                 ActiveEquationExperiments.Policy.DISAGREEMENT_PER_COST, 17);
 
-        var result = ActiveEquationExperiments.run(x, y, menu, 3, options, paid -> 1.25 * paid.inputs()[0] + .35);
+        var result = RegelsucheDiscovery.runEquationExperiment(x, y, menu, 3, options, paid -> 1.25 * paid.inputs()[0] + .35);
 
         // Recorded from the original SDK at b178c4c8. Skipping the first draw picks index 0 on round two.
         assertEquals(List.of(2, 1, 0), result.rounds().stream().map(r -> r.menuIndex()).toList());
@@ -43,9 +44,9 @@ class ActiveExperimentParityTest {
         var coreMenu = menu.stream().map(o -> new de.regelsuche.discovery.scientific.ActiveEquationExperiments.Offer(
                 o.inputs(), o.cost(), o.absoluteError())).toList();
         for (var policy : ActiveEquationExperiments.Policy.values()) {
-            var options = new ActiveEquationExperiments.Options(EquationSearchOptions.standard(), .05, 16, 2, policy, 17);
+            var options = new ActiveEquationExperiments.Options(EquationSearchConfiguration.standard(), .05, 16, 2, policy, 17);
             var paid = new ArrayList<ActiveEquationExperiments.Offer>();
-            var sdk = ActiveEquationExperiments.run(x, y, menu, 2, options, offer -> {
+            var sdk = RegelsucheDiscovery.runEquationExperiment(x, y, menu, 2, options, offer -> {
                 paid.add(offer);
                 return 1.6;
             });

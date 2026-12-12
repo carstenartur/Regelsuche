@@ -42,6 +42,15 @@ Die Mathematik liegt vollständig in `regelsuche-math-algorithms`:
   gewichtete Boxprojektion durch eine monotone, begrenzte duale Suche. Das
   Ergebnis wird in den ursprünglichen Einheiten erneut gegen die affine
   Gleichung geprüft. Restfehler und zulässige Restfehlertoleranz werden mitgeliefert.
+- `BoundedAffineScheduleProjection` koppelt auf ausdrücklichen Wunsch alle
+  Knoten durch physikalische Änderungsraten. Die Dykstra-Projektion auf Boxen,
+  affine Zeilen und vollständige obere/untere Differenzketten prüft primale
+  Zulässigkeit und einen numerischen dualen Abstand. Eine kleine begrenzte
+  Aktivmengenpolitur verwendet den vorhandenen QR-Kern. Der Oszillatoradapter
+  ist `designWithRates`.
+- `ScientificDerivatives` verwendet den vorhandenen Kerndifferenzierer für
+  einen gemeinsamen portablen Positionsbaum und seine ersten zwei Ableitungen.
+  Gebiets-, Arbeits- und Speichergrenzen bleiben explizit.
 - `InverseOscillatorDesign` bildet die Kontrollgleichungen aus expliziten
   Stichproben von Zeit, Position, Geschwindigkeit, Beschleunigung und Anregung.
   Dämpfung und Steifigkeit dürfen jeweils veränderlich oder durch gleiche
@@ -84,15 +93,18 @@ Genauigkeitsvertrag erfüllt. Dieser Status behauptet keine Optimierungskonverge
 
 ## Datenbedarf und Grenzen
 
-Die Zielableitungen sind Eingaben. Das Verfahren schätzt keine Ableitungen
+Die Zielableitungen sind Eingaben oder stammen aus einer begrenzten symbolischen
+Vorbereitung desselben Positionsbaums. Das Verfahren schätzt keine Ableitungen
 verrauschter Messungen. Konsistenz der Ableitungen, Anfangszustand und Güte des
 Anregungsmodells müssen durch eine unabhängige Vorwärtstrajektorie geprüft
 werden. Punktweise erfüllte Gleichungen allein reichen dafür nicht aus.
 
 Die skalierte Projektion wählt unter mehreren zulässigen Steuerungen den
 Punkt mit kleinster Referenzabweichung. Boxgrenzen sind Bestandteil des
-Vertrags; Grenzen für zeitliche Ableitungen der Steuerung und ein globaler
-Stabilitätsbeweis sind davon getrennte Anforderungen.
+Vertrags; die optionale gemeinsame Konstruktion erzwingt zusätzlich begrenzte
+Steigungen der stückweise linearen Kontrollen. Ein globaler Stabilitätsbeweis
+bleibt davon getrennt. Endliche Prüfverfeinerung kann Rasterfehler aufdecken,
+beweist aber keinen kontinuierlichen Trajektorienfehler.
 
 Die Standardgrenzen erlauben 4.096 Stichproben, insgesamt 262.144
 Projektionsauswertungen und höchstens 256 Auswertungen je Projektion.
@@ -146,3 +158,17 @@ Die Tests prüfen die Projektionsoptimalität unabhängig durch Aufzählung alle
 aktiven Grenzen in niedriger Dimension, Einheitenwechsel, exakte feste
 Grenzen, unmögliche Ziele, numerischen Unterlauf, Arbeitsgrenzen,
 Unterbrechung sowie unabhängige Trajektorienfehler.
+
+## Erweiterter Vergleich mit Änderungsraten
+
+Das [separate Panel vom 12. Dezember 2026](../inverse-slew-20261212/README.md)
+untersucht gleichzeitig veränderliche Kontrollen, tatsächliche Ratenbedingungen,
+konsistente symbolische Ableitungen, saubere und verrauschte Differenzen,
+Forcing-Mismatch und zwei akustisch skalierte Simulationen. Zwei negative
+Entwicklungsstände bleiben erhalten. Auf acht vor der letzten Implementierung
+festgelegten analytischen Fällen erfüllt der gekoppelte Pfad sechs zugleich
+ratenzulässige und genaue Trajektorien gegenüber null beim unabhängigen
+Basispfad, mit deutlich mehr Konstruktionsarbeit. Die fortbestehenden
+Ressourcen-, Rausch- und Mismatchgrenzen sind Bestandteil des Befunds. Dieses
+Panel ergänzt keine akustische Hardwarefunktion und ersetzt keine Identifikation
+unbekannter Dynamik.
