@@ -154,6 +154,13 @@ public final class ScientificNativeProgram implements ToDoubleFunction<double[]>
 
     public int nodeCount() { return root.nodes(); }
 
+    /**
+     * Projects only identical ordinary formula operations. Guards, specialized native
+     * arithmetic and unsupported function spellings are reported rather than removed.
+     * This accessor does not change algebraic search-seed or archive eligibility.
+     */
+    public ScientificExpressionExport expressionExport() { return ScientificExpressionExport.project(root); }
+
     @Override public double applyAsDouble(double[] inputs) { return root.evaluate(inputs, null, null); }
 
     /** Tracing executes the same node methods as ordinary prediction and bounds retained events. */
