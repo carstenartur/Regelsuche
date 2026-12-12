@@ -1,0 +1,29 @@
+
+Thanks for using JUnit! Support its development at https://junit.org/sponsoring
+
+╷
+└─ JUnit Jupiter ✔
+   └─ GraphOverlayBrowserFlowTest ✔
+      └─ An older graph response cannot overwrite a newer graph reload ✘ expected: <[true, true, true, true, true]> but was: <[false, false, false, false, true]>
+
+Failures (1):
+  JUnit Jupiter:GraphOverlayBrowserFlowTest:An older graph response cannot overwrite a newer graph reload
+    MethodSource [className = 'de.regelsuche.e2e.GraphOverlayBrowserFlowTest', methodName = 'graphReloadDiscardsStaleResponses', methodParameterTypes = '']
+    => org.opentest4j.AssertionFailedError: expected: <[true, true, true, true, true]> but was: <[false, false, false, false, true]>
+       org.junit.jupiter.api.Assertions.assertEquals(Assertions.java:1199)
+       de.regelsuche.e2e.GraphOverlayBrowserFlowTest.graphReloadDiscardsStaleResponses(GraphOverlayBrowserFlowTest.java:190)
+
+Test run finished after 2627 ms
+[         2 containers found      ]
+[         0 containers skipped    ]
+[         2 containers started    ]
+[         0 containers aborted    ]
+[         2 containers successful ]
+[         0 containers failed     ]
+[         1 tests found           ]
+[         0 tests skipped         ]
+[         1 tests started         ]
+[         0 tests aborted         ]
+[         0 tests successful      ]
+[         1 tests failed          ]
+
