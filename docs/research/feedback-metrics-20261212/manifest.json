@@ -1,0 +1,162 @@
+{
+  "base_commit": "bed4f9a",
+  "sources": [
+    {
+      "path": "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/numeric/RootMeanSquareError.java",
+      "bytes": 4115,
+      "sha256": "515d93d0c0fa2491d9226c97ee4693c40d2c17c8d715a9130110a3243ba7cb74"
+    },
+    {
+      "path": "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/PolynomialFeedback.java",
+      "bytes": 9428,
+      "sha256": "ddd884958ff432f7be79d389421bd24bbde4ceea9106929b2f72332e06e6dbac"
+    },
+    {
+      "path": "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/PolynomialFeedbackSelection.java",
+      "bytes": 3946,
+      "sha256": "3c8b9f387bc25460976ee4b26fdb4228f5d6f1e01b07d4581c5372666bdb12aa"
+    },
+    {
+      "path": "regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/numeric/RootMeanSquareErrorTest.java",
+      "bytes": 4154,
+      "sha256": "d8d8e7bfc1e0806716cb06e11be33c38eddaf5d7325c58235e3a711734999ff0"
+    },
+    {
+      "path": "regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/FeedbackValidationScaleTest.java",
+      "bytes": 1747,
+      "sha256": "daa471c29e4eefb35c5ddfd7542383dadbc9f0d8b2ce2d83bf15a30a4d49cada"
+    },
+    {
+      "path": "regelsuche-math-algorithms/pom.xml",
+      "bytes": 9525,
+      "sha256": "ede999c763fecf6aa43f6bcfc78afaf2cc842bb5c1f966ff652f852a0c905efe"
+    }
+  ],
+  "artifacts": [
+    {
+      "path": "README.md",
+      "bytes": 4371,
+      "sha256": "fb8fdf7d55065783e11e02dda754143be2213116e2369de09d5d78e786d15e82"
+    },
+    {
+      "path": "feedback-metrics-green.log",
+      "bytes": 20158,
+      "sha256": "dbd2ce0edd9ed677d391354cacefb8c4c405f07505fd2969ac5b11737ab7840b"
+    },
+    {
+      "path": "feedback-metrics-red.log",
+      "bytes": 24630,
+      "sha256": "fb657e1fd8be62cb0f66a6012be1c3ca977213569085992f3a163f6d4732b612"
+    },
+    {
+      "path": "feedback-metrics-review-green.log",
+      "bytes": 20034,
+      "sha256": "ad8f768c3bd229d52e36e151ae9c3c0bd4439d0adb18a2c14ca3e4ce05f32783"
+    },
+    {
+      "path": "feedback-metrics-review-red.log",
+      "bytes": 19980,
+      "sha256": "c95e2b8c2c9c118e3d88a6a70fb68a8c4ba51f009f5eda37424f8c31d9319035"
+    },
+    {
+      "path": "feedback-metrics-silverbox-comparison.json",
+      "bytes": 865,
+      "sha256": "0e9dd7921722aa5b4bc516044579bc9dcf713e31bb0bd7186d1079e0173f6843"
+    },
+    {
+      "path": "feedback-metrics-silverbox.log",
+      "bytes": 37447,
+      "sha256": "f16c769a04e356b615a38672553f9a02e7fc1cd2372ef40e3946812feddc9954"
+    },
+    {
+      "path": "feedback-metrics-silverbox.tsv",
+      "bytes": 3103,
+      "sha256": "ab8e84fe07a3e2d7910f1414eade2d520fad2ba70e1fbd9ccdd7b42361f63c93"
+    },
+    {
+      "path": "independent-review/BoundaryProbe.java",
+      "bytes": 1329,
+      "sha256": "6919c12c685f57e245e7322422ddae072de5239df714d9f3294d984adc0cf4dc"
+    },
+    {
+      "path": "independent-review/README.md",
+      "bytes": 2031,
+      "sha256": "0ca410b1377c6e74502b550d7a882253f6e7ce1718d26574c84799f590b6a513"
+    },
+    {
+      "path": "independent-review/artifact-manifest.json",
+      "bytes": 2557,
+      "sha256": "8aacc1f8bfd344711de97e8732b406a91ee57a154d05ba8a373dcbb07911da5e"
+    },
+    {
+      "path": "independent-review/reproduce.py",
+      "bytes": 7032,
+      "sha256": "3d9e4d49f41cdac87311dca6b6b0f7efc35d3c0c3a8f1b6c69b37868d4cbca1b"
+    },
+    {
+      "path": "independent-review/run-01/classes/BoundaryProbe.class",
+      "bytes": 2170,
+      "sha256": "224799415846d611fb59969e5b764ff87031a2623fddcefa2497fef0665f85f8"
+    },
+    {
+      "path": "independent-review/run-01/classes/de/regelsuche/math/algorithms/numeric/RootMeanSquareError.class",
+      "bytes": 2271,
+      "sha256": "3cfbbca4ab773b96c068eb1b4525bee0ff9f3f441b5020765ef8f32c5d83e721"
+    },
+    {
+      "path": "independent-review/run-01/java-input.tsv",
+      "bytes": 9220,
+      "sha256": "1f355cd278340cdbfa4bf1d0b024460d3061bee79a2e558036338b30efbba575"
+    },
+    {
+      "path": "independent-review/run-01/java-raw.stderr.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "independent-review/run-01/java-raw.stdout.tsv",
+      "bytes": 1958,
+      "sha256": "bc98e3e6f88bdff7b57868890ce2f9f40bedf4b9cc41313344bea8e56ae2c49c"
+    },
+    {
+      "path": "independent-review/run-01/java-version.txt",
+      "bytes": 190,
+      "sha256": "dc25d4c269605476cbe8abf0a71814a943b1303a7249657c140d7e2878f5fa46"
+    },
+    {
+      "path": "independent-review/run-01/javac.stderr.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "independent-review/run-01/javac.stdout.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "independent-review/run-01/results.json",
+      "bytes": 129069,
+      "sha256": "67c5cd98c113080b2eb13f21e9a49adb4951ef44483a8157d0ff1480602ea1ca"
+    },
+    {
+      "path": "independent-review/run-01/review.txt",
+      "bytes": 739,
+      "sha256": "df0d5cd8e58185dbbc6855e0755e79f2b3bd9295d739301634a6c28361dd37f6"
+    },
+    {
+      "path": "independent-review/run-01/summary.json",
+      "bytes": 810,
+      "sha256": "d49d5f2559825bf58cb192750dddd16784d093913922fc0b7696c077ee87f897"
+    },
+    {
+      "path": "independent-review/source/RootMeanSquareError.java",
+      "bytes": 4115,
+      "sha256": "515d93d0c0fa2491d9226c97ee4693c40d2c17c8d715a9130110a3243ba7cb74"
+    },
+    {
+      "path": "independent-review/source-bindings.json",
+      "bytes": 1500,
+      "sha256": "85aba796296a217254acbf31d992b80639ba969a3a43f853f170431c6a06a7ff"
+    }
+  ]
+}

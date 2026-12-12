@@ -1,0 +1,12 @@
+Independent exact-double Decimal(1200) boundary comparisons: 84 mismatches: 8
+(40, '0x1.6a09e667f3bc9p+1023', '0x1.6a09e667f3bcap+1023')
+(44, '0x1.6a09e667f3bcbp+1023', '0x1.6a09e667f3bcap+1023')
+(52, '0x1.6a09e667f3bcdp+1023', '0x1.6a09e667f3bccp+1023')
+(56, '0x1.6a09e667f3bcdp+1023', '0x1.6a09e667f3bcep+1023')
+(60, '0x1.ffffffffffffdp+1022', '0x1.ffffffffffffcp+1022')
+(61, '0x1.ffffffffffffdp+1022', '0x1.ffffffffffffcp+1022')
+(62, '0x1.ffffffffffffdp+1022', '0x1.ffffffffffffcp+1022')
+(65, '0x1.ffffffffffffep+1022', '0x1.ffffffffffffdp+1022')
+Finite/Infinity classification mismatches: 0
+Maximum finite ULP error: 1
+The original exact-bit expectation fails in the eight retained cases; this is not a correct-rounding qualification.

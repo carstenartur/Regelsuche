@@ -46,6 +46,7 @@ import de.regelsuche.math.algorithms.scientific.ConditionedWaveform;
 import de.regelsuche.math.algorithms.scientific.FrequencyLawResult;
 import de.regelsuche.math.algorithms.scientific.PolynomialFeedback;
 import de.regelsuche.math.algorithms.scientific.PolynomialFeedbackRefinement;
+import de.regelsuche.math.algorithms.scientific.PolynomialFeedbackSelection;
 import de.regelsuche.math.algorithms.scientific.OscillatorBalance;
 import de.regelsuche.math.algorithms.scientific.SinusoidalExcitation;
 import de.regelsuche.math.algorithms.sequence.BinomialPowerIdentities;
@@ -349,6 +350,20 @@ public final class RegelsucheDiscovery {
     public static PolynomialFeedbackRefinement.Result refineFeedbackLaw(PolynomialFeedback.Model seed,
             double[] inputs, double[] outputs, int warmup, PolynomialFeedbackRefinement.Options options) {
         return PolynomialFeedbackRefinement.refine(seed, inputs, outputs, warmup, options);
+    }
+
+    /**
+     * Selects the existing QR feedback structure, compares one optional refinement
+     * on the chronological training-only validation tail, then refits the chosen
+     * arm on all supplied training data. Each refinement has its own full allowance.
+     * The result retains validation choice, final-refit status and any QR fallback.
+     */
+    public static Optional<PolynomialFeedbackSelection.Result> discoverRefinedFeedbackLaw(
+            double[] inputs, double[] outputs, int split, int warmup,
+            List<PolynomialFeedback.Shape> candidates, double relativeTolerance,
+            PolynomialFeedbackRefinement.Options options) {
+        return PolynomialFeedbackSelection.select(
+                inputs, outputs, split, warmup, candidates, relativeTolerance, options);
     }
 
     /** Fits an implicit harmonic balance from whole measured periods without numerical differentiation. */

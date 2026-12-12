@@ -1,0 +1,66 @@
+{
+  "phase": "FROZEN_BEFORE_OFFICIAL_TEST",
+  "source_local_commit": "9a5a329160ae671d2020844ee9c795db87d4050c",
+  "source_tree": "54aa5be94f1a273e33ec4fe5a2a349954bee7a34",
+  "author_commit": "f9fb3883086870a27b31917ccde1f78c95d53cb2",
+  "source_hashes": {
+    "docs/research/silverbox/refinement-20261212/official-evaluation/PROTOCOL.md": "074fd1b621da54e77217cf0d8be6fd497818faf4afd83ccbd2f773b160ada538",
+    "docs/research/silverbox/refinement-20261212/official-evaluation/score_frozen.py": "9e66b371ec98ec6d01c6928b40d0a5f976b109820251033f96c2301627dff569",
+    "docs/research/silverbox/refinement-20261212/official-evaluation/evaluate.sh": "128e53a35c357e7f4c288f02be395b0dff7834ec4b3e154fc3817ca29b5e0955",
+    "docs/research/silverbox/refinement-20261212/verify_training.py": "476837272108495d65117854d1bdecc3af2ea49ceb7fd68f3e73aff32cdaa7a0",
+    "docs/research/silverbox/refinement-20261212/frozen-candidates.json": "60fb3c7a2859d117572827961559e435f4e1851baf88211ebce65ac8201c702a",
+    "docs/research/silverbox/refinement-20261212/evidence/first/models.tsv": "d64591ca0e8789f538b34dc05c846ed20367e30fc5a3edd105af86d9e51acffd",
+    "docs/research/silverbox/prepare.py": "462e11f175d962d3abc2f3f683a413b4371b4477cd7d361ad675cc80cb094142",
+    "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/PolynomialFeedback.java": "c835f3067cbe40293385a2151662d423bf9a09f04758b18d8da5756b4b8562b5",
+    "regelsuche-discovery-sdk/src/test/java/de/regelsuche/sdk/discovery/SilverboxFrozenEvaluationTest.java": "9f4885e8115a4b112dbeb58bfe034c78444bcb2ae03b9daaf91ec099e1da8e42",
+    "regelsuche-discovery-sdk/pom.xml": "14163bb3e1bafae20b5ae0e13966dbbc1c342c274dadf136f43e1da5c4681037",
+    "AUTHOR/nonlinear_benchmarks/__init__.py": "ae5a7221baa31607f065cdd3f1d73c4c34ff0021bcebaa72d1d5b88935bfd486",
+    "AUTHOR/nonlinear_benchmarks/benchmarks.py": "cf6749f3e1c34df5686ee4a1e2ec0909ad5c04fd8efefd64c18674cc2f61ee0b",
+    "AUTHOR/nonlinear_benchmarks/error_metrics.py": "479caaaf63c1785aa5ff4cdec140abbc6d4e95e68b5ac426755da6e8251348fd",
+    "AUTHOR/nonlinear_benchmarks/nanodrone_error_metrics.py": "6f799e5d38d360b24aae49d520e4534eec4e2d5e241de4378b64d2c444e0ca2a",
+    "AUTHOR/nonlinear_benchmarks/nanodrone_utils.py": "714ab61f67800828fa00767b56ca1de04dcbc7e2254965e03bfc9d6f87187db8",
+    "AUTHOR/nonlinear_benchmarks/not_splitted_benchmarks.py": "51283212b4b9463b4747eb74895d6e63c3010823ab7c859a73c6eba0e6d32c53",
+    "AUTHOR/nonlinear_benchmarks/utilities.py": "3fba253aa6be5f02642706e8dc13696fdcc82e62ea8c67ca8052460dd050b3ff",
+    "AUTHOR/pyproject.toml": "53c0886682facab028e8d2dcb5265b459bed36d44e7a7ff77b77b3f85214daf3"
+  },
+  "python": "3.12.16",
+  "packages": {
+    "numpy": "2.3.5",
+    "scipy": "1.17.0",
+    "progressbar2": "4.7.1",
+    "requests": "2.34.2",
+    "tqdm": "4.70.1",
+    "rarfile": "4.5"
+  },
+  "profiles": [
+    "linear",
+    "feedback"
+  ],
+  "arms": [
+    "baseline",
+    "refined"
+  ],
+  "segments": [
+    "multisine",
+    "arrow_full",
+    "arrow_no_extrapolation"
+  ],
+  "starts": [
+    105712,
+    100,
+    100
+  ],
+  "lengths": [
+    21688,
+    40475,
+    32000
+  ],
+  "warmup": 50,
+  "command": [
+    "bash",
+    "/workspace/scratch/acd1e38c6dea/Regelsuche-silverbox-qualification/docs/research/silverbox/refinement-20261212/official-evaluation/evaluate.sh",
+    "/workspace/scratch/acd1e38c6dea/silverbox-official-loader",
+    "/workspace/scratch/acd1e38c6dea/silverbox-official-cache",
+    "/workspace/scratch/acd1e38c6dea/silverbox-official-first"
+  ]
+}

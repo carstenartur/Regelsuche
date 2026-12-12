@@ -1,0 +1,79 @@
+{
+  "training_only": true,
+  "profiles": 2,
+  "replayed_errors": [
+    {
+      "profile": "linear",
+      "field": "fitting_initial_mV",
+      "independent_mV": 6.919201763599383,
+      "absolute_difference_mV": 5.329070518200751e-15
+    },
+    {
+      "profile": "linear",
+      "field": "fitting_final_mV",
+      "independent_mV": 6.883383032682633,
+      "absolute_difference_mV": 5.329070518200751e-15
+    },
+    {
+      "profile": "linear",
+      "field": "baseline_validation_mV",
+      "independent_mV": 6.167801401452195,
+      "absolute_difference_mV": 6.217248937900877e-15
+    },
+    {
+      "profile": "linear",
+      "field": "refined_validation_mV",
+      "independent_mV": 6.117672146874441,
+      "absolute_difference_mV": 1.1546319456101628e-14
+    },
+    {
+      "profile": "linear",
+      "field": "refitting_initial_mV",
+      "independent_mV": 6.72155525112645,
+      "absolute_difference_mV": 2.842170943040401e-14
+    },
+    {
+      "profile": "linear",
+      "field": "refitting_final_mV",
+      "independent_mV": 6.689276838926158,
+      "absolute_difference_mV": 5.329070518200751e-15
+    },
+    {
+      "profile": "feedback",
+      "field": "fitting_initial_mV",
+      "independent_mV": 0.23814579060587682,
+      "absolute_difference_mV": 7.216449660063518e-16
+    },
+    {
+      "profile": "feedback",
+      "field": "fitting_final_mV",
+      "independent_mV": 0.2184856094545718,
+      "absolute_difference_mV": 1.3600232051658168e-15
+    },
+    {
+      "profile": "feedback",
+      "field": "baseline_validation_mV",
+      "independent_mV": 0.23772072345197356,
+      "absolute_difference_mV": 5.551115123125783e-16
+    },
+    {
+      "profile": "feedback",
+      "field": "refined_validation_mV",
+      "independent_mV": 0.22122725611368552,
+      "absolute_difference_mV": 3.885780586188048e-16
+    },
+    {
+      "profile": "feedback",
+      "field": "refitting_initial_mV",
+      "independent_mV": 0.2373490525819228,
+      "absolute_difference_mV": 3.885780586188048e-16
+    },
+    {
+      "profile": "feedback",
+      "field": "refitting_final_mV",
+      "independent_mV": 0.21899019513470072,
+      "absolute_difference_mV": 1.304512053934559e-15
+    }
+  ],
+  "maximum_error_difference_mV": 2.842170943040401e-14
+}
