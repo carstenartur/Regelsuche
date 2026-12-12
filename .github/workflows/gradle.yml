@@ -13,6 +13,11 @@ on:
         required: false
         type: boolean
         default: false
+      srbf_qualification:
+        description: Run the complete pinned SRBF framework qualification, including stored fitter replays
+        required: false
+        type: boolean
+        default: false
 
 concurrency:
   group: >-
@@ -23,6 +28,44 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 permissions: { actions: read, contents: read, packages: read }
 jobs:
+  qualify-srbf:
+    if: >-
+      (github.event_name == 'workflow_dispatch' && inputs.srbf_qualification) ||
+      (github.event_name == 'create' && github.event.ref_type == 'branch' && github.event.ref == 'qualification/srbf-full-20261212')
+    permissions: { contents: read }
+    name: Pinned SRBF framework qualification
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: psaegert/srbf
+          ref: aa0d6fa6a499eb890166553ade236c5390d72bd1
+          path: upstream-srbf
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880
+        with: { distribution: temurin, java-version: '25', verify-signature: true, cache: maven }
+      - name: Run every unchanged upstream test through the Maven-local qualification
+        run: >-
+          mvn --batch-mode --no-transfer-progress -pl maven-build-contract -Psrbf-qualification
+          -Dregelsuche.srbf.provision=true
+          "-Dregelsuche.srbf.checkout=$GITHUB_WORKSPACE/upstream-srbf"
+          "-Dregelsuche.srbf.python=$RUNNER_TEMP/srbf-framework/bin/python" test
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always()
+        with:
+          name: srbf-framework-qualification
+          path: |
+            maven-build-contract/target/srbf-qualification/run-*/*.json
+            maven-build-contract/target/srbf-qualification/run-*/*.log
+            maven-build-contract/target/srbf-qualification/run-*/*.xml
+            maven-build-contract/target/surefire-reports/**
+          if-no-files-found: warn
+
   qualify-packed-parity:
     if: >-
       (github.event_name == 'pull_request' && github.head_ref == 'feature/joint-parity-xor') ||
@@ -552,6 +595,7 @@ jobs:
             maven-build-contract/target/cava-qualification/run-*/*.json
             maven-build-contract/target/cava-qualification/run-*/*.log
             maven-build-contract/target/cava-qualification/run-*/*.lock
+            maven-build-contract/target/cava-qualification/run-*/*.xml
             maven-build-contract/target/cava-qualification/run-*/original-test.sh
             maven-build-contract/target/cava-qualification/run-*/generated-Dockerfile.txt
           if-no-files-found: warn

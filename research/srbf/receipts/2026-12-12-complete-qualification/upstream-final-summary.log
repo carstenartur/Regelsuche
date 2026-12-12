@@ -1,0 +1,26 @@
+FAILED tests/test_eval/test_table.py::test_the_cache_serves_a_file_until_it_changes
+FAILED tests/test_eval/test_table.py::test_every_row_names_its_catalogs_benchmark_and_the_cache_does_not_hold_it
+FAILED tests/test_eval/test_table.py::test_every_row_names_its_problems_subset_and_the_cache_does_not_hold_it
+FAILED tests/test_eval/test_table.py::test_srbf_table_refuses_a_catalog_it_cannot_read_unless_told_to_leave_its_cells_empty
+FAILED tests/test_eval/test_table.py::test_srbf_table_refuses_a_problem_without_a_type_unless_told_to_leave_its_cell_empty
+FAILED tests/test_eval/test_table.py::test_srbf_table_reads_the_catalog_each_run_recorded_and_refuses_one_it_cannot_find
+FAILED tests/test_eval/test_table.py::test_cached_rows_are_read_one_file_at_a_time
+FAILED tests/test_eval/test_table.py::test_a_cache_entry_that_cannot_be_read_is_judged_again_and_stored
+FAILED tests/test_eval/test_table.py::test_a_ladder_counting_evaluations_samples_epochs_or_generations_is_read_like_any_other
+FAILED tests/test_eval/test_table.py::test_an_unreadable_file_is_reported_and_left_out
+FAILED tests/test_eval/test_table_robustness.py::test_a_file_that_hangs_is_judged_once_more_in_a_fresh_worker
+FAILED tests/test_eval/test_table_robustness.py::test_a_file_that_hangs_twice_is_left_out_and_the_rest_is_judged
+FAILED tests/test_eval/test_table_robustness.py::test_a_pool_that_is_slow_to_start_is_not_stalled
+FAILED tests/test_eval/test_table_robustness.py::test_the_rows_keep_the_files_order_whatever_order_they_finish_in
+FAILED tests/test_rekey_table_cache.py::test_a_cache_is_carried_to_a_new_fingerprint_and_checked
+SKIPPED [1] tests/test_eval/test_bingo_worker.py:245: could not import 'bingo': No module named 'bingo'
+SKIPPED [1] tests/test_eval/test_dso_worker.py:602: could not import 'numba': No module named 'numba'
+SKIPPED [1] tests/test_eval/test_gpgomea_worker.py:207: could not import 'pyGPGOMEA': No module named 'pyGPGOMEA'
+SKIPPED [1] tests/test_eval/test_operon_worker.py:105: could not import 'pyoperon.sklearn': No module named 'pyoperon'
+SKIPPED [1] tests/test_eval/test_qlattice_worker.py:327: could not import 'feyn': No module named 'feyn'
+SKIPPED [1] tests/test_eval/test_qlattice_worker.py:345: could not import 'feyn': No module named 'feyn'
+SKIPPED [1] tests/test_eval/test_qlattice_worker.py:365: could not import 'feyn': No module named 'feyn'
+SKIPPED [1] tests/test_eval/test_rilsrols_worker.py:217: could not import 'rils_rols.rils_rols': No module named 'rils_rols'
+SKIPPED [1] tests/test_eval/test_tisr_worker.py:341: no TiSR environment (scripts/envs/build_tisr_env.sh; SRBF_TISR_PYTHON or SRBF_ROOT)
+SKIPPED [1] tests/test_pairstats_parity.py:793: PAIRSTATS_ROWS names no rows directory
+15 failed, 2298 passed, 10 skipped, 1 xfailed, 28 warnings in 753.50s (0:12:33)

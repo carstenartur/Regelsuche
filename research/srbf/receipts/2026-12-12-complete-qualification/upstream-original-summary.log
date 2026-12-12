@@ -1,0 +1,87 @@
+FAILED tests/test_eval/test_table.py::test_the_cache_serves_a_file_until_it_changes
+FAILED tests/test_eval/test_table.py::test_every_row_names_its_catalogs_benchmark_and_the_cache_does_not_hold_it
+FAILED tests/test_eval/test_table.py::test_every_row_names_its_problems_subset_and_the_cache_does_not_hold_it
+FAILED tests/test_eval/test_table.py::test_srbf_table_refuses_a_catalog_it_cannot_read_unless_told_to_leave_its_cells_empty
+FAILED tests/test_eval/test_table.py::test_srbf_table_refuses_a_problem_without_a_type_unless_told_to_leave_its_cell_empty
+FAILED tests/test_eval/test_table.py::test_srbf_table_reads_the_catalog_each_run_recorded_and_refuses_one_it_cannot_find
+FAILED tests/test_eval/test_table.py::test_cached_rows_are_read_one_file_at_a_time
+FAILED tests/test_eval/test_table.py::test_a_cache_entry_that_cannot_be_read_is_judged_again_and_stored
+FAILED tests/test_eval/test_table.py::test_a_ladder_counting_evaluations_samples_epochs_or_generations_is_read_like_any_other
+FAILED tests/test_eval/test_table.py::test_an_unreadable_file_is_reported_and_left_out
+FAILED tests/test_eval/test_table_robustness.py::test_a_file_that_hangs_is_judged_once_more_in_a_fresh_worker
+FAILED tests/test_eval/test_table_robustness.py::test_a_file_that_hangs_twice_is_left_out_and_the_rest_is_judged
+FAILED tests/test_eval/test_table_robustness.py::test_a_pool_that_is_slow_to_start_is_not_stalled
+FAILED tests/test_eval/test_table_robustness.py::test_the_rows_keep_the_files_order_whatever_order_they_finish_in
+FAILED tests/test_fit_fixtures.py::test_the_candidate_path_reproduces_the_reference[cvgp-trigonometric-control-variable-datasets/inv_nv8_nt812_prog_39_totalvars_10_rand_2/acceptance]
+FAILED tests/test_fit_fixtures.py::test_the_candidate_path_reproduces_the_reference[cvgp-trigonometric-control-variable-datasets/inv_nv8_nt812_prog_19_totalvars_50_rand_7/restarts4]
+FAILED tests/test_fit_fixtures.py::test_the_candidate_path_reproduces_the_reference[ddrsr-simple-test-and-complex-test/complex-test3/restarts4]
+FAILED tests/test_fit_fixtures.py::test_the_candidate_path_reproduces_the_reference[decomposable-nsr-synthetic-e1-e13/E1.extrap/restarts4]
+FAILED tests/test_fit_fixtures.py::test_the_candidate_path_reproduces_the_reference[decomposable-nsr-synthetic-e1-e13/E1.extrap/scope_all]
+FAILED tests/test_fit_fixtures.py::test_the_candidate_path_reproduces_the_reference[e2e-in-domain-synthetic-validation-set/e2e-indomain-03552/acceptance]
+FAILED tests/test_fit_fixtures.py::test_the_candidate_path_reproduces_the_reference[e2e-in-domain-synthetic-validation-set/e2e-indomain-03844/acceptance]
+FAILED tests/test_fit_fixtures.py::test_the_candidate_path_reproduces_the_reference[e2e-in-domain-synthetic-validation-set/e2e-indomain-09520/acceptance]
+FAILED tests/test_fit_fixtures.py::test_the_candidate_path_reproduces_the_reference[eql-formulas-f-1-f-4-and-division-formula/F-2/acceptance]
+FAILED tests/test_fit_fixtures.py::test_the_candidate_path_reproduces_the_reference[erbench-eponymous/eponymous_177_alpha0.5/restarts4]
+FAILED tests/test_fit_fixtures.py::test_the_candidate_path_reproduces_the_reference[erbench-oeis/A172045_alpha0.5/restarts4]
+FAILED tests/test_fit_fixtures.py::test_the_candidate_path_reproduces_the_reference[erbench-phybench/phybench_62_alpha0.5/acceptance]
+FAILED tests/test_fit_fixtures.py::test_the_candidate_path_reproduces_the_reference[feynman-bonus/B13/scope_all]
+FAILED tests/test_fit_fixtures.py::test_the_candidate_path_reproduces_the_reference[feynman-bonus/B18/restarts4]
+FAILED tests/test_fit_fixtures.py::test_the_candidate_path_reproduces_the_reference[friedman-functions/friedman-additive/restarts4]
+FAILED tests/test_fit_fixtures.py::test_the_candidate_path_reproduces_the_reference[hep-llm-sr-angular-distribution-problems/ee_mumu_angular_ood/restarts4]
+FAILED tests/test_fit_fixtures.py::test_the_candidate_path_reproduces_the_reference[lasr-synthetic-equations/eq31/restarts4]
+FAILED tests/test_fit_fixtures.py::test_the_candidate_path_reproduces_the_reference[physo-astro/nfw-profile/restarts4]
+FAILED tests/test_fit_fixtures.py::test_the_candidate_path_reproduces_the_reference[scrbenchmark/FeynmanBonus9/restarts4]
+FAILED tests/test_fit_fixtures.py::test_the_candidate_path_reproduces_the_reference[shape-constrained-sr-synthetic/I.32.17/restarts4]
+FAILED tests/test_fit_fixtures.py::test_the_candidate_path_reproduces_the_reference[soose-fc/SOOSE-FC-049/restarts4]
+FAILED tests/test_fit_fixtures.py::test_the_candidate_path_reproduces_the_reference[srsd-dummy/B1/restarts4]
+FAILED tests/test_fit_fixtures.py::test_the_candidate_path_reproduces_the_reference[symbolicgpt-test-sets/sgpt-2v-756/restarts4]
+FAILED tests/test_fit_fixtures.py::test_the_candidate_path_reproduces_the_reference[symbolicgpt-test-sets/sgpt-gen-d3-152/acceptance]
+FAILED tests/test_fit_fixtures.py::test_the_candidate_path_reproduces_the_reference[symbolicgpt-test-sets/sgpt-gen-d4-136/restarts4]
+FAILED tests/test_fit_fixtures.py::test_the_candidate_path_reproduces_the_reference[vladislavleva/Vladislavleva-5/restarts4]
+FAILED tests/test_fit_fixtures.py::test_the_refiner_reproduces_the_reference[eql-formulas-f-1-f-4-and-division-formula/F-1.extrap/refiner_curve_fit_lm_cauchy]
+FAILED tests/test_fit_fixtures.py::test_the_refiner_reproduces_the_reference[erbench-syneq/syneq_4739_alpha1/refiner_minimize_bfgs_normal]
+FAILED tests/test_fit_fixtures.py::test_the_refiner_reproduces_the_reference[feynman/III.12.43/refiner_least_squares_trf_normal]
+FAILED tests/test_fit_fixtures.py::test_the_refiner_reproduces_the_reference[gp-benchmarks-sr-table/Korns-7/refiner_least_squares_dogbox_magspan]
+FAILED tests/test_fit_fixtures.py::test_the_refiner_reproduces_the_reference[gpu-lm-inner-constant-recovery-problems/constructed_shift_recip_9.5/refiner_minimize_bfgs_normal]
+FAILED tests/test_fit_fixtures.py::test_the_refiner_reproduces_the_reference[jin/Jin-4/refiner_minimize_lbfgsb_uniform]
+FAILED tests/test_fit_fixtures.py::test_the_refiner_reproduces_the_reference[lasr-synthetic-equations/eq23/refiner_curve_fit_lm_None]
+FAILED tests/test_fit_fixtures.py::test_the_refiner_reproduces_the_reference[phye2e-llm-generated-synthetic-formulas/phye2e-044/refiner_curve_fit_lm_cauchy]
+FAILED tests/test_fit_fixtures.py::test_the_refiner_reproduces_the_reference[phye2e-llm-generated-synthetic-formulas/phye2e-375/refiner_least_squares_trf_normal]
+FAILED tests/test_fit_fixtures.py::test_the_refiner_reproduces_the_reference[physo-astro/nfw-profile/refiner_curve_fit_lm_magspan]
+FAILED tests/test_fit_fixtures.py::test_the_refiner_reproduces_the_reference[physo-astro/expansion-law/refiner_curve_fit_lm_magspan]
+FAILED tests/test_fit_fixtures.py::test_the_refiner_reproduces_the_reference[reproduction-bias-not-included-test-sets/baseline-039/refiner_least_squares_dogbox_magspan]
+FAILED tests/test_fit_fixtures.py::test_the_refiner_reproduces_the_reference[symbolicgpt-bivariate-set/symdiff-valv9-0313/refiner_curve_fit_lm_uniform]
+FAILED tests/test_fit_fixtures.py::test_the_oracle_reproduces_the_reference[cvgp-trigonometric-control-variable-datasets/inv_nv8_nt812_prog_39_totalvars_10_rand_2/acceptance]
+FAILED tests/test_fit_fixtures.py::test_the_oracle_reproduces_the_reference[cvgp-trigonometric-control-variable-datasets/inv_nv8_nt812_prog_19_totalvars_50_rand_7/restarts4]
+FAILED tests/test_fit_fixtures.py::test_the_oracle_reproduces_the_reference[decomposable-nsr-synthetic-e1-e13/E1.extrap/restarts4]
+FAILED tests/test_fit_fixtures.py::test_the_oracle_reproduces_the_reference[decomposable-nsr-synthetic-e1-e13/E1.extrap/scope_all]
+FAILED tests/test_fit_fixtures.py::test_the_oracle_reproduces_the_reference[e2e-in-domain-synthetic-validation-set/e2e-indomain-03552/acceptance]
+FAILED tests/test_fit_fixtures.py::test_the_oracle_reproduces_the_reference[e2e-in-domain-synthetic-validation-set/e2e-indomain-03844/acceptance]
+FAILED tests/test_fit_fixtures.py::test_the_oracle_reproduces_the_reference[e2e-in-domain-synthetic-validation-set/e2e-indomain-09520/acceptance]
+FAILED tests/test_fit_fixtures.py::test_the_oracle_reproduces_the_reference[eql-formulas-f-1-f-4-and-division-formula/F-2/acceptance]
+FAILED tests/test_fit_fixtures.py::test_the_oracle_reproduces_the_reference[erbench-eponymous/eponymous_177_alpha0.5/restarts4]
+FAILED tests/test_fit_fixtures.py::test_the_oracle_reproduces_the_reference[erbench-oeis/A172045_alpha0.5/restarts4]
+FAILED tests/test_fit_fixtures.py::test_the_oracle_reproduces_the_reference[erbench-phybench/phybench_62_alpha0.5/acceptance]
+FAILED tests/test_fit_fixtures.py::test_the_oracle_reproduces_the_reference[feynman-bonus/B13/scope_all]
+FAILED tests/test_fit_fixtures.py::test_the_oracle_reproduces_the_reference[feynman-bonus/B18/restarts4]
+FAILED tests/test_fit_fixtures.py::test_the_oracle_reproduces_the_reference[friedman-functions/friedman-additive/restarts4]
+FAILED tests/test_fit_fixtures.py::test_the_oracle_reproduces_the_reference[hep-llm-sr-angular-distribution-problems/ee_mumu_angular_ood/restarts4]
+FAILED tests/test_fit_fixtures.py::test_the_oracle_reproduces_the_reference[lasr-synthetic-equations/eq31/restarts4]
+FAILED tests/test_fit_fixtures.py::test_the_oracle_reproduces_the_reference[physo-astro/nfw-profile/restarts4]
+FAILED tests/test_fit_fixtures.py::test_the_oracle_reproduces_the_reference[shape-constrained-sr-synthetic/I.32.17/restarts4]
+FAILED tests/test_fit_fixtures.py::test_the_oracle_reproduces_the_reference[srsd-dummy/B1/restarts4]
+FAILED tests/test_fit_fixtures.py::test_the_oracle_reproduces_the_reference[symbolicgpt-test-sets/sgpt-2v-756/restarts4]
+FAILED tests/test_fit_fixtures.py::test_the_oracle_reproduces_the_reference[symbolicgpt-test-sets/sgpt-gen-d3-152/acceptance]
+FAILED tests/test_rekey_table_cache.py::test_a_cache_is_carried_to_a_new_fingerprint_and_checked
+SKIPPED [1] tests/test_docs.py:168: mkdocs-material is not installed
+SKIPPED [1] tests/test_eval/test_bingo_worker.py:245: could not import 'bingo': No module named 'bingo'
+SKIPPED [1] tests/test_eval/test_dso_worker.py:602: could not import 'numba': No module named 'numba'
+SKIPPED [1] tests/test_eval/test_gpgomea_worker.py:207: could not import 'pyGPGOMEA': No module named 'pyGPGOMEA'
+SKIPPED [1] tests/test_eval/test_operon_worker.py:105: could not import 'pyoperon.sklearn': No module named 'pyoperon'
+SKIPPED [1] tests/test_eval/test_qlattice_worker.py:327: could not import 'feyn': No module named 'feyn'
+SKIPPED [1] tests/test_eval/test_qlattice_worker.py:345: could not import 'feyn': No module named 'feyn'
+SKIPPED [1] tests/test_eval/test_qlattice_worker.py:365: could not import 'feyn': No module named 'feyn'
+SKIPPED [1] tests/test_eval/test_rilsrols_worker.py:217: could not import 'rils_rols.rils_rols': No module named 'rils_rols'
+SKIPPED [1] tests/test_eval/test_tisr_worker.py:341: no TiSR environment (scripts/envs/build_tisr_env.sh; SRBF_TISR_PYTHON or SRBF_ROOT)
+SKIPPED [1] tests/test_pairstats_parity.py:793: PAIRSTATS_ROWS names no rows directory
+75 failed, 2237 passed, 11 skipped, 1 xfailed, 28 warnings in 807.44s (0:13:27)
