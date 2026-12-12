@@ -76,6 +76,9 @@ trace retention, immutable inputs, malformed/bounded transport, raw literal bits
 family coverage, and candidate-seed isolation. Existing power, rational, forward,
 portable dictionary, simple-constant and underflow tests remain green. The new
 codec and its tests are included in discovery's strict compiler gates.
+The standalone compatibility replay fixture is explicitly included in the
+mathematical module's strict test-compilation gate as well; the final added
+include passed `process-test-classes` with all compiler warnings fatal.
 
 Independent review found two compatibility regressions before finalization. Both
 were reproduced as failing tests and fixed with the optional native-construction
