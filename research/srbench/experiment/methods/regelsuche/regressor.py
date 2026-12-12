@@ -23,7 +23,7 @@ CV_SELECTIONS = ("cv", "cv_symbolic", "cv_stable", "cv_regularized")
 REGULARIZED = frozenset(("ridge", "interaction", "quadratic"))
 SELECTIONS = ("parsimonious", "best", "relative", "extrapolation", "guarded", "bounded") + CV_SELECTIONS
 PORTFOLIO_NAMES = ("bidirectional", "projected-response", "polynomial-modulation", "additive-knots", "log-integral")
-PROVIDER_NAMES = PORTFOLIO_NAMES + ("knot-interactions",)
+PROVIDER_NAMES = PORTFOLIO_NAMES + ("knot-interactions", "dynamic-sparse")
 
 
 def _provider_request(provider, provider_config):
