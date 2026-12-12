@@ -310,6 +310,7 @@ jobs:
           else
             echo 'GNU time unavailable; recording resource snapshots only.'
           fi
+          java -XshowSettings:vm -version 2>&1 || true
           free -h || true
           df -h "${GITHUB_WORKSPACE:-$PWD}" || true
           trap 'verification_status=$?; free -h || true; df -h "${GITHUB_WORKSPACE:-$PWD}" || true; exit "$verification_status"' EXIT
@@ -545,6 +546,7 @@ jobs:
           else
             echo 'GNU time unavailable; recording resource snapshots only.'
           fi
+          java -XshowSettings:vm -version 2>&1 || true
           free -h || true
           df -h "${GITHUB_WORKSPACE:-$PWD}" || true
           trap 'verification_status=$?; free -h || true; df -h "${GITHUB_WORKSPACE:-$PWD}" || true; exit "$verification_status"' EXIT
@@ -762,6 +764,7 @@ jobs:
           else
             echo 'GNU time unavailable; recording resource snapshots only.'
           fi
+          java -XshowSettings:vm -version 2>&1 || true
           free -h || true
           df -h "${GITHUB_WORKSPACE:-$PWD}" || true
           trap 'verification_status=$?; free -h || true; df -h "${GITHUB_WORKSPACE:-$PWD}" || true; exit "$verification_status"' EXIT
