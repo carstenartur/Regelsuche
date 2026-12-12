@@ -1,0 +1,98 @@
+{
+  "schema": "accepted-commit-filtered-ci-observation/v1",
+  "accepted_commit": "d6187057d41058ffcc3994156e245424524ca775",
+  "run_id": 48815780488,
+  "url": "https://github.com/carstenartur/Regelsuche/actions/runs/48815780488",
+  "conclusion": "success",
+  "source_authorities_passed": 14,
+  "aggregate_passed": true,
+  "report_publication_passed": true,
+  "optional_jobs_skipped": 5,
+  "head_commit_and_event_binding": "The retained original tool query explicitly filters this complete commit SHA and push event; its response hash matches the retained bytes.",
+  "run_detail_fields_not_returned": [
+    "head_sha",
+    "event",
+    "head_branch",
+    "created_at",
+    "updated_at"
+  ],
+  "query_receipt": "accepted-main-ci-query.json",
+  "source_authority_jobs": [
+    {
+      "id": 150102162919,
+      "name": "Fast build and workflow contracts",
+      "conclusion": "success"
+    },
+    {
+      "id": 150103159175,
+      "name": "Complete Maven product and Docker authority",
+      "conclusion": "success"
+    },
+    {
+      "id": 150103159234,
+      "name": "Fresh Maven Student SDK archive qualification",
+      "conclusion": "success"
+    },
+    {
+      "id": 150103159251,
+      "name": "Checked Lean and SMT proof authority",
+      "conclusion": "success"
+    },
+    {
+      "id": 150103159256,
+      "name": "Checkout-local Gradle authority",
+      "conclusion": "success"
+    },
+    {
+      "id": 150103159292,
+      "name": "Isolated JMH authority",
+      "conclusion": "success"
+    },
+    {
+      "id": 150103159319,
+      "name": "Complete Git-free Maven lifecycle",
+      "conclusion": "success"
+    },
+    {
+      "id": 150103159336,
+      "name": "Maven pinned native polynomial study",
+      "conclusion": "success"
+    },
+    {
+      "id": 150103159393,
+      "name": "Isolated SymPy runtime authority",
+      "conclusion": "success"
+    },
+    {
+      "id": 150103159396,
+      "name": "Maven pinned polynomial pilot",
+      "conclusion": "success"
+    },
+    {
+      "id": 150103159467,
+      "name": "Maven pinned checked-schema polynomial study",
+      "conclusion": "success"
+    },
+    {
+      "id": 150103159472,
+      "name": "Maven pinned typed polynomial study",
+      "conclusion": "success"
+    },
+    {
+      "id": 150103159639,
+      "name": "Independent clean and pinned scalar reproduction",
+      "conclusion": "success"
+    },
+    {
+      "id": 150110827275,
+      "name": "Typed source-only learning comparison",
+      "conclusion": "success"
+    }
+  ],
+  "original_response_sha256": {
+    "accepted-main-commit-response.json": "66fe11fa274d8ae7be8659d1b2903ed5e448861935e99a1d4e4553cf24a8ce63",
+    "accepted-main-ci-response.json": "990d1fc1ea5e8d0738b11a73c5d4b982650c680f4e50d6d913ac91264676386c",
+    "accepted-main-jobs-response.json": "73018ea7be54f73e4f0ec412697175819150b47ed8b2bd6bc0ddf5824ab41010",
+    "accepted-main-ci-query.json": "b863aec89aae28cb0d04253d654a1f4233ec586c3c5bd4c2240118c0f34482f9"
+  }
+}

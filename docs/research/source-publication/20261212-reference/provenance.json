@@ -1,0 +1,84 @@
+{
+  "api_commits_are_historical_freeze_commits": false,
+  "freeze_record_scope": "Existing original commitments only; none is created by publication.",
+  "group": "reference",
+  "historical_qualification": {
+    "original_all_seven_native_checks_passed": true,
+    "original_commit": "3917b8d836ab7b06d3580c751d77ce0745b84d52",
+    "original_tree": "f239cf7941af45c05ff37f40af5dd4de664ba6a5",
+    "publication_tree_qualification": "REQUIRED_SEPARATELY_NOT_PERFORMED_BY_THIS_PACKAGE",
+    "source_of_statement": "Previously completed qualification recorded in continuation state; not rerun here."
+  },
+  "historical_results_and_original_refs_modified": false,
+  "new_fit_audit_or_benchmark_performed": false,
+  "original_git_bundle": {
+    "advertised_refs": [
+      {
+        "commit": "3917b8d836ab7b06d3580c751d77ce0745b84d52",
+        "ref": "refs/heads/publication-original/20261212/reference"
+      }
+    ],
+    "bytes": 6817979,
+    "excluded_original_ancestor": "d6187057d41058ffcc3994156e245424524ca775",
+    "file": "frozen-source.bundle",
+    "format": "git-bundle-v2",
+    "prerequisites": [
+      {
+        "commit": "d6187057d41058ffcc3994156e245424524ca775",
+        "subject": "Merge pull request #1661 from carstenartur/research/erbench-prequalification-harness"
+      }
+    ],
+    "preserved_original_commits": [
+      {
+        "commit": "3917b8d836ab7b06d3580c751d77ce0745b84d52",
+        "parents": [
+          "d6187057d41058ffcc3994156e245424524ca775"
+        ],
+        "subject": "Record independently qualified main d6187057 context reference",
+        "tree": "f239cf7941af45c05ff37f40af5dd4de664ba6a5"
+      }
+    ],
+    "sha256": "dba9bce48a8c6bda55c4813eda7463f5bcf5f137ef19f80a3cc838833db17f0c",
+    "verification": {
+      "additional_delta_base_object_count": 5,
+      "every_required_object_present_in_received_pack": true,
+      "git_bundle_verify": "passed",
+      "git_index_pack_and_verify_pack": "passed",
+      "pack_object_count_after_thin_delta_completion": 33,
+      "required_nonprerequisite_object_count": 28,
+      "required_nonprerequisite_object_ids_sha256": "4e11bafbd895d87bee248d8c6547dcaed0cf1bafaae0b3f507c597352245bf59",
+      "scope": "Original object transport only; no experiment, fit or quality-gate run."
+    }
+  },
+  "original_protocol_and_freeze_records": [],
+  "original_source": {
+    "commit": "3917b8d836ab7b06d3580c751d77ce0745b84d52",
+    "parents": [
+      "d6187057d41058ffcc3994156e245424524ca775"
+    ],
+    "subject": "Record independently qualified main d6187057 context reference",
+    "tree": "f239cf7941af45c05ff37f40af5dd4de664ba6a5"
+  },
+  "original_tree_manifest": {
+    "entry_count": 9474,
+    "file": "original-tree-manifest.json.gz",
+    "gzip_mtime": 0,
+    "gzip_sha256": "e5e3968cf19a75b8b0491d827ba0603ca262ba26516537b9f96042077c1c7b15",
+    "uncompressed_sha256": "2417512c80f05482e7858ea22b6dc2e92491e7ef381d5470be60ae6ce912433e"
+  },
+  "public_base_prerequisite": "d6187057d41058ffcc3994156e245424524ca775",
+  "publication_delta": {
+    "inherited_reference_publication_paths": [],
+    "original_modes_changed": 0,
+    "original_paths_changed": 0,
+    "original_paths_removed": 0,
+    "own_additive_paths": [
+      "docs/research/source-publication/20261212-reference/README.md",
+      "docs/research/source-publication/20261212-reference/provenance.json",
+      "docs/research/source-publication/20261212-reference/original-tree-manifest.json.gz",
+      "docs/research/source-publication/20261212-reference/frozen-source.bundle"
+    ]
+  },
+  "publication_identity_note": "Final publication trees and commits are recorded externally after these files exist; no self-referential identity is embedded.",
+  "schema": "original-source-api-publication/v1"
+}

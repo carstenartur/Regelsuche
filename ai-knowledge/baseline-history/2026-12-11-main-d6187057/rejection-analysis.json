@@ -1,0 +1,42 @@
+{
+  "accepted_commit": "d6187057d41058ffcc3994156e245424524ca775",
+  "rejected_commit": "e9f9d88e0fdd081e4a55a912d9014b0a5a79df4c",
+  "weights": {
+    "classes": 260,
+    "tests": 140,
+    "docs": 180,
+    "dependencies": 35,
+    "capabilities": 80
+  },
+  "counts": {
+    "accepted_main": {
+      "classes": 2669,
+      "tests": 2037,
+      "docs": 1094,
+      "dependencies": 401,
+      "capabilities": 17
+    },
+    "rejected_candidate": {
+      "classes": 2669,
+      "tests": 2037,
+      "docs": 1095,
+      "dependencies": 401,
+      "capabilities": 17
+    }
+  },
+  "context_increase": 180,
+  "additional_document": "research/srbf/README.md",
+  "removed_documents": [],
+  "old_reference": 1176495,
+  "accepted_main_increase": 14940,
+  "rejected_candidate_increase": 15120,
+  "unchanged_allowance": 15000,
+  "rejected_excess": 120,
+  "code_complexity_deltas": {
+    "methodCount": 1,
+    "totalCyclomaticComplexity": 7,
+    "totalCognitiveComplexity": 9,
+    "methodsAboveCognitiveThreshold": 1
+  },
+  "qualification": "All code-complexity and hotspot gates pass; some complexity counts increase, so no blanket non-deterioration claim is made."
+}
