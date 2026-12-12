@@ -13,7 +13,7 @@ import java.util.function.Function;
 public final class InverseControlDomain implements DiscoveryDomain<InverseControlDomain.State,
         InverseControlDomain.Candidate, InverseControlDiscovery.Result> {
     public static final String ID = "inverse-control";
-    public static final String REVISION = "v1";
+    public static final String REVISION = "v2";
     private final BooleanSupplier cancellation;
     public InverseControlDomain() { this(() -> false); }
     public InverseControlDomain(BooleanSupplier cancellation) { this.cancellation = Objects.requireNonNull(cancellation); }
@@ -46,28 +46,28 @@ public final class InverseControlDomain implements DiscoveryDomain<InverseContro
 
     @Override public String domainId() { return ID; }
     @Override public String revision() { return REVISION; }
-    @Override public String stateType() { return "inverse-control-state/v1"; }
-    @Override public String candidateType() { return "inverse-control-evaluated-plan/v1"; }
-    @Override public String certificateType() { return "finite-grid-control-evidence/v1"; }
+    @Override public String stateType() { return "inverse-control-state/v2"; }
+    @Override public String candidateType() { return "inverse-control-evaluated-plan/v2"; }
+    @Override public String certificateType() { return "finite-grid-control-evidence/v2"; }
     @Override public StateGenerator<State> generator() { return new StateGenerator<>() {
-        @Override public String id() { return "portable-inverse-request/v1"; }
+        @Override public String id() { return "portable-inverse-request/v2"; }
         @Override public List<State> generate(DiscoverySeed seed) {
             return List.of(new State(new Session(InverseControlJson.decodeRequest(seed.payload()), cancellation), false));
         }
     }; }
     @Override public CanonicalCodec<State> stateCodec() {
-        return codec("inverse-control-state-json/v1", state -> state.result().map(InverseControlJson::encodeResult)
+        return codec("inverse-control-state-json/v2", state -> state.result().map(InverseControlJson::encodeResult)
                 .orElseGet(() -> InverseControlJson.encodeRequest(state.request())));
     }
     @Override public List<Invariant<State>> invariants() { return List.of(new Invariant<>() {
-        @Override public String id() { return "bound-inverse-request/v1"; }
+        @Override public String id() { return "bound-inverse-request/v2"; }
         @Override public InvariantResult check(State state) {
             return state.result().isEmpty() || state.result().orElseThrow().requestHash().equals(InverseControlJson.requestHash(state.request()))
                     ? InvariantResult.pass() : InvariantResult.fail("INVERSE_REQUEST_MISMATCH");
         }
     }); }
     @Override public List<TransitionOperator<State>> operators() { return List.of(new TransitionOperator<>() {
-        @Override public String id() { return "design-and-validate-once/v1"; }
+        @Override public String id() { return "design-and-validate-once/v2"; }
         @Override public List<Successor<State>> apply(State state) {
             if (state.complete) return List.of();
             var result = state.session.execute();
@@ -76,27 +76,27 @@ public final class InverseControlDomain implements DiscoveryDomain<InverseContro
         }
     }); }
     @Override public Objective<State> objective() { return new Objective<>() {
-        @Override public String id() { return "declared-trajectory-accuracy/v1"; }
+        @Override public String id() { return "declared-trajectory-accuracy/v2"; }
         @Override public ObjectiveAssessment assess(State state) {
             return new ObjectiveAssessment(state.complete && state.session.result.accepted() ? 1 : 0,
                     state.complete, state.result().map(InverseControlDomain::metrics).orElse(Map.of("workflowStatus", "PENDING")));
         }
     }; }
     @Override public CandidateExtractor<State, Candidate> candidateExtractor() { return new CandidateExtractor<>() {
-        @Override public String id() { return "bound-control-result/v1"; }
+        @Override public String id() { return "bound-control-result/v2"; }
         @Override public Candidate extract(CandidateContext<State> context) {
             return new Candidate(context.currentState().result().orElseThrow());
         }
     }; }
-    @Override public CanonicalCodec<Candidate> candidateCodec() { return codec("inverse-control-candidate-json/v1", c -> InverseControlJson.encodeResult(c.result)); }
+    @Override public CanonicalCodec<Candidate> candidateCodec() { return codec("inverse-control-candidate-json/v2", c -> InverseControlJson.encodeResult(c.result)); }
     @Override public CounterexampleGenerator<Candidate> counterexampleGenerator() { return new CounterexampleGenerator<>() {
-        @Override public String id() { return "retained-independent-grid-check/v1"; }
+        @Override public String id() { return "retained-independent-grid-check/v2"; }
         @Override public CounterexampleResult search(Candidate candidate, int attemptBudget) {
             return CounterexampleResult.noneFound(0, Map.of("scope", "no additional sampling; the bound workflow already includes independent rollout"));
         }
     }; }
     @Override public CandidateEvaluator<Candidate, InverseControlDiscovery.Result> evaluator() { return new CandidateEvaluator<>() {
-        @Override public String id() { return "finite-grid-control-acceptance/v1"; }
+        @Override public String id() { return "finite-grid-control-acceptance/v2"; }
         @Override public Evaluation<InverseControlDiscovery.Result> evaluate(Candidate candidate) {
             var result = candidate.result;
             return switch (result.decision()) {
@@ -106,15 +106,15 @@ public final class InverseControlDomain implements DiscoveryDomain<InverseContro
             };
         }
     }; }
-    @Override public CanonicalCodec<InverseControlDiscovery.Result> certificateCodec() { return codec("inverse-control-evidence-json/v1", InverseControlJson::encodeResult); }
+    @Override public CanonicalCodec<InverseControlDiscovery.Result> certificateCodec() { return codec("inverse-control-evidence-json/v2", InverseControlJson::encodeResult); }
     @Override public CertificateRenderer<InverseControlDiscovery.Result> certificateRenderer() { return new CertificateRenderer<>() {
-        @Override public String id() { return "finite-grid-control-json/v1"; }
+        @Override public String id() { return "finite-grid-control-json/v2"; }
         @Override public CertificateRendering render(InverseControlDiscovery.Result result) {
             return new CertificateRendering("finite-grid-control-acceptance", "json", InverseControlJson.encodeResult(result));
         }
     }; }
     @Override public EvidenceAdapter<State, Candidate, InverseControlDiscovery.Result> evidenceAdapter() { return new EvidenceAdapter<>() {
-        @Override public String id() { return "complete-inverse-workflow-evidence/v1"; }
+        @Override public String id() { return "complete-inverse-workflow-evidence/v2"; }
         @Override public DomainPayload adapt(Optional<State> initial, Optional<Candidate> candidate,
                 Optional<InverseControlDiscovery.Result> certificate) {
             var properties = new TreeMap<String, String>();
@@ -128,7 +128,7 @@ public final class InverseControlDomain implements DiscoveryDomain<InverseContro
                     properties.put("workflowResult", InverseControlJson.encodeResult(result));
                 }
             });
-            return new DomainPayload("inverse-control-workflow-evidence/v1", properties);
+            return new DomainPayload("inverse-control-workflow-evidence/v2", properties);
         }
     }; }
     private static Map<String, String> metrics(InverseControlDiscovery.Result r) {
