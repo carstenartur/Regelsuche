@@ -1,0 +1,104 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../../jacoco-resources/report.gif" type="image/gif"/><title>DynamicSparseSupportBeam.java</title><link rel="stylesheet" href="../../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../../index.html" class="el_report">Regelsuche Coverage</a> &gt; <a href="../index.html" class="el_bundle">regelsuche-math-algorithms</a> &gt; <a href="index.source.html" class="el_package">de.regelsuche.math.algorithms.scientific</a> &gt; <span class="el_source">DynamicSparseSupportBeam.java</span></div><h1>DynamicSparseSupportBeam.java</h1><pre class="source lang-java linenums">package de.regelsuche.math.algorithms.scientific;
+
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Comparator;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
+
+/** Bounded fitting-only search over sparse supports; actual QR error ranks shortlisted expansions. */
+final class DynamicSparseSupportBeam {
+<span class="fc" id="L12">    record Limits(int maxTerms, int beamWidth, int maxShortlist) {}</span>
+    record Support(List&lt;Integer&gt; indices, ResidualSpectrumSearch.Fit fit) {
+<span class="fc" id="L14">        Support { indices = List.copyOf(indices); }</span>
+    }
+<span class="fc" id="L16">    private record Choice(int index, double correlation) {}</span>
+
+    interface Work {
+        boolean reserve(long units);
+        boolean stopped();
+        ResidualSpectrumSearch.Fit fit(List&lt;Integer&gt; indices);
+        void retain(Support support);
+    }
+
+    private DynamicSparseSupportBeam() {}
+
+    static void search(double[][] directions, double[] target, Limits limits, Work work) {
+<span class="fc" id="L28">        var initial = initial(target, work);</span>
+<span class="pc bpc" id="L29" title="1 of 2 branches missed.">        if (initial == null) return;</span>
+<span class="fc" id="L30">        var beam = List.of(initial);</span>
+<span class="pc bpc" id="L31" title="1 of 4 branches missed.">        for (int count = 0; count &lt; limits.maxTerms() &amp;&amp; !work.stopped(); count++) {</span>
+<span class="fc" id="L32">            var expanded = expand(beam, directions, limits.maxShortlist(), work);</span>
+<span class="pc bpc" id="L33" title="1 of 2 branches missed.">            if (expanded.isEmpty()) return;</span>
+<span class="fc" id="L34">            expanded.sort(order(target.length));</span>
+<span class="fc" id="L35">            beam = List.copyOf(expanded.subList(0, Math.min(limits.beamWidth(), expanded.size())));</span>
+<span class="fc bfc" id="L36" title="All 2 branches covered.">            for (var support : beam) {</span>
+<span class="pc bpc" id="L37" title="1 of 2 branches missed.">                if (work.stopped()) break;</span>
+<span class="fc" id="L38">                work.retain(support);</span>
+<span class="fc" id="L39">            }</span>
+<span class="fc bfc" id="L40" title="All 2 branches covered.">            if (beam.getFirst().fit().sse() &lt;= 1e-24 * target.length) return;</span>
+        }
+<span class="fc" id="L42">    }</span>
+
+    private static Support initial(double[] target, Work work) {
+<span class="pc bpc" id="L45" title="1 of 2 branches missed.">        if (!work.reserve(5L * target.length)) return null;</span>
+<span class="fc" id="L46">        double mean = Arrays.stream(target).average().orElseThrow();</span>
+<span class="fc" id="L47">        double[] residual = Arrays.stream(target).map(value -&gt; value - mean).toArray();</span>
+<span class="fc" id="L48">        double sse = CoordinateDictionary.dot(residual, residual);</span>
+<span class="fc" id="L49">        return new Support(List.of(), new ResidualSpectrumSearch.Fit(new double[0], new double[0], mean, residual, sse));</span>
+    }
+
+    private static ArrayList&lt;Support&gt; expand(List&lt;Support&gt; beam, double[][] directions, int shortlist, Work work) {
+<span class="fc" id="L53">        var expanded = new ArrayList&lt;Support&gt;();</span>
+<span class="fc" id="L54">        var seen = new HashSet&lt;List&lt;Integer&gt;&gt;();</span>
+<span class="fc bfc" id="L55" title="All 2 branches covered.">        for (var current : beam) {</span>
+<span class="pc bpc" id="L56" title="1 of 2 branches missed.">            if (work.stopped()) break;</span>
+<span class="fc bfc" id="L57" title="All 2 branches covered.">            for (var candidate : shortlist(current, directions, shortlist, work)) {</span>
+<span class="pc bpc" id="L58" title="1 of 2 branches missed.">                if (work.stopped()) break;</span>
+<span class="fc" id="L59">                expandOne(current, candidate.index(), seen, expanded, work);</span>
+<span class="fc" id="L60">            }</span>
+<span class="fc" id="L61">        }</span>
+<span class="fc" id="L62">        return expanded;</span>
+    }
+
+    private static void expandOne(Support current, int candidate, Set&lt;List&lt;Integer&gt;&gt; seen,
+                                  List&lt;Support&gt; expanded, Work work) {
+<span class="fc" id="L67">        var indices = new ArrayList&lt;&gt;(current.indices());</span>
+<span class="fc" id="L68">        indices.add(candidate);</span>
+<span class="fc" id="L69">        indices.sort(Integer::compareTo);</span>
+<span class="fc bfc" id="L70" title="All 2 branches covered.">        if (!seen.add(indices)) return;</span>
+<span class="fc" id="L71">        var fit = work.fit(indices);</span>
+<span class="pc bpc" id="L72" title="2 of 6 branches missed.">        if (fit == null || !Double.isFinite(fit.sse()) || !(fit.sse() &lt; current.fit().sse())) return;</span>
+<span class="fc" id="L73">        expanded.add(new Support(indices, fit));</span>
+<span class="fc" id="L74">    }</span>
+
+    private static List&lt;Choice&gt; shortlist(Support support, double[][] directions, int limit, Work work) {
+<span class="fc" id="L77">        var candidates = new ArrayList&lt;Choice&gt;();</span>
+<span class="fc" id="L78">        var residual = support.fit().residual();</span>
+<span class="fc bfc" id="L79" title="All 2 branches covered.">        for (int index = 0; index &lt; directions.length; index++) {</span>
+<span class="fc bfc" id="L80" title="All 2 branches covered.">            if (support.indices().contains(index)) continue;</span>
+<span class="pc bpc" id="L81" title="1 of 2 branches missed.">            if (!work.reserve(2L * residual.length)) break;</span>
+<span class="fc" id="L82">            double correlation = Math.abs(CoordinateDictionary.dot(directions[index], residual));</span>
+<span class="pc bpc" id="L83" title="1 of 4 branches missed.">            if (Double.isFinite(correlation) &amp;&amp; correlation &gt; 0) candidates.add(new Choice(index, correlation));</span>
+        }
+<span class="fc" id="L85">        candidates.sort(Comparator.comparingDouble(Choice::correlation).reversed().thenComparingInt(Choice::index));</span>
+<span class="fc" id="L86">        return List.copyOf(candidates.subList(0, Math.min(limit, candidates.size())));</span>
+    }
+
+    private static Comparator&lt;Support&gt; order(int rows) {
+<span class="fc" id="L90">        return Comparator.comparingDouble((Support support) -&gt; Math.max(support.fit().sse(), 1e-24 * rows))</span>
+<span class="fc" id="L91">                .thenComparing(Support::indices, DynamicSparseSupportBeam::compareIndices);</span>
+    }
+
+    private static int compareIndices(List&lt;Integer&gt; left, List&lt;Integer&gt; right) {
+<span class="fc" id="L95">        int size = Integer.compare(left.size(), right.size());</span>
+<span class="pc bpc" id="L96" title="1 of 2 branches missed.">        if (size != 0) return size;</span>
+<span class="pc bpc" id="L97" title="1 of 2 branches missed.">        for (int index = 0; index &lt; left.size(); index++) {</span>
+<span class="fc" id="L98">            int order = Integer.compare(left.get(index), right.get(index));</span>
+<span class="fc bfc" id="L99" title="All 2 branches covered.">            if (order != 0) return order;</span>
+        }
+<span class="nc" id="L101">        return 0;</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

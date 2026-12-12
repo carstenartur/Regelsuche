@@ -1,0 +1,85 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../../jacoco-resources/report.gif" type="image/gif"/><title>ScientificExpressionExport.java</title><link rel="stylesheet" href="../../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../../index.html" class="el_report">Regelsuche Coverage</a> &gt; <a href="../index.html" class="el_bundle">regelsuche-math-algorithms</a> &gt; <a href="index.source.html" class="el_package">de.regelsuche.math.algorithms.scientific</a> &gt; <span class="el_source">ScientificExpressionExport.java</span></div><h1>ScientificExpressionExport.java</h1><pre class="source lang-java linenums">package de.regelsuche.math.algorithms.scientific;
+
+import java.util.EnumSet;
+import java.util.Objects;
+import java.util.Optional;
+import java.util.Set;
+
+/**
+ * Whether the actual native operation tree can be represented by the ordinary ordered
+ * formula language. This is not a certificate for a symbolic engine that simplifies
+ * expressions or a different implementation of transcendental functions.
+ */
+public record ScientificExpressionExport(Optional&lt;ScientificFormula&gt; orderedFormula, Set&lt;Limitation&gt; limitations) {
+<span class="fc" id="L14">    public enum Limitation {</span>
+<span class="fc" id="L15">        OPAQUE_PREDICTOR, NONFINITE_LITERAL, FINITE_GUARD, DENOMINATOR_GUARD,</span>
+<span class="fc" id="L16">        SIGNED_LOG_PRODUCT, CBRT, LOG1P, NEGATE</span>
+    }
+
+<span class="fc" id="L19">    public ScientificExpressionExport {</span>
+<span class="fc" id="L20">        Objects.requireNonNull(orderedFormula, &quot;orderedFormula&quot;);</span>
+<span class="fc" id="L21">        limitations = Set.copyOf(limitations);</span>
+<span class="pc bpc" id="L22" title="1 of 4 branches missed.">        if (orderedFormula.isPresent() == !limitations.isEmpty()) {</span>
+<span class="nc" id="L23">            throw new IllegalArgumentException(&quot;a formula projection must have no omitted native operations&quot;);</span>
+        }
+<span class="fc" id="L25">    }</span>
+
+    /** Inspects the executing predictor, never parsing its display expression. */
+    public static ScientificExpressionExport inspect(EquationModel model) {
+<span class="fc" id="L29">        return Objects.requireNonNull(model, &quot;model&quot;).nativeProgram()</span>
+<span class="fc" id="L30">                .map(ScientificNativeProgram::expressionExport)</span>
+<span class="fc" id="L31">                .orElseGet(() -&gt; new ScientificExpressionExport(Optional.empty(), Set.of(Limitation.OPAQUE_PREDICTOR)));</span>
+    }
+
+    static ScientificExpressionExport project(NativeScalarNode root) {
+<span class="fc" id="L35">        var limitations = EnumSet.noneOf(Limitation.class);</span>
+<span class="fc" id="L36">        var formula = project(root, limitations);</span>
+<span class="fc" id="L37">        return new ScientificExpressionExport(Optional.ofNullable(formula), limitations);</span>
+    }
+
+    private static ScientificFormula project(NativeScalarNode node, EnumSet&lt;Limitation&gt; limitations) {
+<span class="fc bfc" id="L41" title="All 6 branches covered.">        return switch (node) {</span>
+<span class="fc" id="L42">            case NativeScalarNode.Input input -&gt; ScientificFormula.input(input.column());</span>
+<span class="fc" id="L43">            case NativeScalarNode.Literal literal -&gt; literal(literal.value(), limitations);</span>
+<span class="fc" id="L44">            case NativeScalarNode.Scalar scalar -&gt; scalar(scalar, limitations);</span>
+<span class="fc" id="L45">            case NativeScalarNode.Finite finite -&gt; {</span>
+<span class="fc" id="L46">                limitations.add(Limitation.FINITE_GUARD);</span>
+<span class="fc" id="L47">                project(finite.operand(), limitations);</span>
+<span class="fc" id="L48">                yield null;</span>
+            }
+<span class="fc" id="L50">            case NativeScalarNode.Denominator denominator -&gt; {</span>
+<span class="fc" id="L51">                limitations.add(Limitation.DENOMINATOR_GUARD);</span>
+<span class="fc" id="L52">                project(denominator.sum(), limitations);</span>
+<span class="fc" id="L53">                project(denominator.magnitude(), limitations);</span>
+<span class="fc" id="L54">                yield null;</span>
+            }
+<span class="fc" id="L56">            case NativeScalarNode.LogProduct product -&gt; {</span>
+<span class="fc" id="L57">                limitations.add(Limitation.SIGNED_LOG_PRODUCT);</span>
+<span class="fc bfc" id="L58" title="All 2 branches covered.">                for (var factor : product.factors()) project(factor.base(), limitations);</span>
+<span class="fc" id="L59">                yield null;</span>
+            }
+        };
+    }
+
+    private static ScientificFormula literal(double value, EnumSet&lt;Limitation&gt; limitations) {
+<span class="fc bfc" id="L65" title="All 2 branches covered.">        if (Double.isFinite(value)) return ScientificFormula.literal(value);</span>
+<span class="fc" id="L66">        limitations.add(Limitation.NONFINITE_LITERAL);</span>
+<span class="fc" id="L67">        return null;</span>
+    }
+
+    private static ScientificFormula scalar(NativeScalarNode.Scalar scalar, EnumSet&lt;Limitation&gt; limitations) {
+<span class="fc" id="L71">        var left = project(scalar.left(), limitations);</span>
+<span class="fc bfc" id="L72" title="All 2 branches covered.">        var right = scalar.right() == null ? null : project(scalar.right(), limitations);</span>
+<span class="fc bfc" id="L73" title="All 4 branches covered.">        var unsupported = switch (scalar.operation()) {</span>
+<span class="fc" id="L74">            case CBRT -&gt; Limitation.CBRT;</span>
+<span class="fc" id="L75">            case LOG1P -&gt; Limitation.LOG1P;</span>
+<span class="fc" id="L76">            case NEGATE -&gt; Limitation.NEGATE;</span>
+<span class="fc" id="L77">            default -&gt; null;</span>
+        };
+<span class="fc bfc" id="L79" title="All 2 branches covered.">        if (unsupported != null) limitations.add(unsupported);</span>
+<span class="fc bfc" id="L80" title="All 8 branches covered.">        if (unsupported != null || left == null || scalar.right() != null &amp;&amp; right == null) return null;</span>
+<span class="fc" id="L81">        var operation = ScientificFormula.Op.valueOf(scalar.operation().name());</span>
+<span class="fc bfc" id="L82" title="All 2 branches covered.">        return right == null ? left.unary(operation) : left.binary(operation, right);</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

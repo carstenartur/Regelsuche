@@ -115,7 +115,7 @@ final class TermExchangeSearch {
 <span class="fc bfc" id="L115" title="All 2 branches covered.">                if (!(remaining &gt; MIN_INDEPENDENT_NORM)) continue;</span>
 <span class="fc" id="L116">                double correlation = dot(residual, design[j]);</span>
 <span class="fc" id="L117">                double gain = correlation * correlation / remaining;</span>
-<span class="pc bpc" id="L118" title="1 of 2 branches missed.">                if (gain &lt;= 1e-27) continue;</span>
+<span class="fc bfc" id="L118" title="All 2 branches covered.">                if (gain &lt;= 1e-27) continue;</span>
 <span class="fc" id="L119">                int pos = 0;</span>
 <span class="fc bfc" id="L120" title="All 4 branches covered.">                while (pos &lt; best.size() &amp;&amp; best.get(pos).gain &gt;= gain) pos++;</span>
 <span class="fc bfc" id="L121" title="All 2 branches covered.">                if (pos &lt; WIDTH) {</span>

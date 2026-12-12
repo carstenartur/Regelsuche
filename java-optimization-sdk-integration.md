@@ -92,6 +92,24 @@ packager invocation compiles and runs the real standalone consumer in a fresh
 directory. Output hashes, source identity, manifest and complete distribution
 bytes are checked by JUnit. Only after all checks pass is a success receipt written.
 
+The profile schedules the first build, second build and final comparison in three
+mandatory Surefire executions. Each retains the inherited 600-second fork limit;
+an empty phase selection fails. Neither full build nor its tests are reduced.
+The common run record binds a fresh nonce to the actual Maven launcher process
+and start time. All phases require the same clean Git revision and tree, toolchain
+paths, and hashes of every actual tracked input file. Input bytes are checked
+before and after each build. Completed phase receipts bind the entire retained
+distribution and SDK test-report inventories. A later Maven invocation, missing
+or interrupted phase, changed file, or reused receipt cannot complete the run.
+Existing logs and receipts are never overwritten. Select the complete class as
+shown above; invoking only a later phase is not a qualification or resume command.
+This remains a Git-based, opt-in SDK qualification. The ordinary `-Pfull` source
+archive build does not activate it or acquire a new Git dependency.
+The [phase scheduling qualification](qa/sdk-reproducibility-phases-20261212/qualification.json)
+retains the original timeout diagnosis, thirteen small contract checks and the
+five real Maven scheduling controls. These controls do not replace the two full
+SDK builds on the final source in CI.
+
 Evidence is retained beneath
 `maven-build-contract/target/surefire-reports/sdk-distribution-*/` and is included
 in the existing Maven artifact upload. Each run creates a fresh evidence directory;

@@ -166,7 +166,7 @@ final class NestedCoordinateSearch {
 <span class="fc bfc" id="L166" title="All 2 branches covered.">        if (relation == Relation.PRODUCT) {</span>
 <span class="fc bfc" id="L167" title="All 2 branches covered.">            for (int i = 0; i &lt; second.length; i++) {</span>
 <span class="fc" id="L168">                second[i] *= first[i];</span>
-<span class="pc bpc" id="L169" title="1 of 2 branches missed.">                if (!Double.isFinite(second[i])) { trace.fitRejected(); return; }</span>
+<span class="fc bfc" id="L169" title="All 2 branches covered.">                if (!Double.isFinite(second[i])) { trace.fitRejected(); return; }</span>
             }
         }
 <span class="fc" id="L172">        refits++;</span>

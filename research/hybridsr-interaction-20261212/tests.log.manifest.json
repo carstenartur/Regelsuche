@@ -1,0 +1,17 @@
+{
+  "format": "compressed-test-log/v1",
+  "original": {
+    "path": "tests.log",
+    "bytes": 22116,
+    "sha256": "8e50c72f7d9cf4fbc2fa8f8c805d8a0309231af8070980c2aa1ecf94e618c498",
+    "git_commit": "f8997abb8631c48231034d320a5fb2a63ffcdc57",
+    "git_blob": "bd8a5a89bc6c6d8d8ff4e81a295e8acf96211bb0"
+  },
+  "transport": {
+    "path": "tests.log.gz",
+    "compression": "gzip",
+    "bytes": 2272,
+    "sha256": "f01d31dcf5bcb03d89abaffb74388e990bea391529dbbdd0f450df460132e5ad"
+  },
+  "preservation": "Decompression reproduces every original byte, including Maven INFO-line whitespace. No log content was stripped or normalized."
+}

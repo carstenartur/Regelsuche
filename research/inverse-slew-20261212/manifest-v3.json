@@ -1,0 +1,178 @@
+{
+  "source_commit": "3549a8bfea0fe03c0c3f2f7699438d9964244582",
+  "base_commit": "fd37516cc582c3e89b8ca519ba023bf8f1d61333",
+  "java": "Temurin 25.0.5.1+2-LTS",
+  "maven": "3.10.2",
+  "platform": "Linux x86_64",
+  "scope": "Fixed numerical panel; counts are heterogeneous declared work, not a CPU/FLOP ratio. No continuous or robust-stability certificate.",
+  "source_and_artifact_sha256": {
+    "regelsuche-core/src/main/java/de/regelsuche/calculus/Differentiator.java": "c660d5b9e58d578d5a9a1abb9cd8a1c930d5e9bc7b18904861ca1051d409bc07",
+    "regelsuche-discovery-sdk/src/main/java/de/regelsuche/sdk/discovery/DynamicsDiscovery.java": "10c32ae8a8fbfb55b01c84242eff346ae15ec770680168aa5b5a7f6084415622",
+    "regelsuche-discovery-sdk/src/test/java/de/regelsuche/sdk/discovery/InverseControlPlatformTest.java": "d2686554c3b22de818c1fe6286189c166a6edf20f5e7a7604e4175fc425c1a84",
+    "regelsuche-discovery/src/main/java/de/regelsuche/discovery/dynamics/InverseControlDiscovery.java": "9b1fcd7a5e1da1be21ae6898fa0ff867ea21614f594c816b81796e3da3341bbd",
+    "regelsuche-discovery/src/main/java/de/regelsuche/discovery/dynamics/InverseControlDomain.java": "8523341e0b525785a67fd34e5183c347ad92949d82d8e9281ddf0e1eaaa82011",
+    "regelsuche-discovery/src/main/java/de/regelsuche/discovery/dynamics/InverseControlJson.java": "333308eece79f94304de38f9c8fda5f1c84f77fbb9a5a72641dae65b67ba5b60",
+    "regelsuche-discovery/src/test/java/de/regelsuche/discovery/dynamics/InverseControlDiscoveryTest.java": "4d34a183d06fcb73424c6780dc071be0556fb99b2d9d743154031e97664548da",
+    "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/AffineSchedulePolisher.java": "bd5f46f0e859a91a37fb46ed9b51e4ffa4376aeb6d677cda39a96837dfb81b4a",
+    "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/AffineScheduleSolver.java": "f1ae7ec4628ec64edf6d39c5495d03b9f3b5919bbddff001aea674fa3b72f7a0",
+    "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/BoundedAffineScheduleProjection.java": "8523fe7b88fdc3d6fd7e6c1eb764534109a8a201e68e4910a55601340e727ced",
+    "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/CenteredLeastSquares.java": "b572823a43bf99f502817979a0dfa46d81b87b245e1023652ce1d04caf50fa79",
+    "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/FormulaDomain.java": "c09786d0435d8b4458a5d738e7fd9e0cf8568d431dd9c7ab64da8ad3a787b0f0",
+    "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/InverseOscillatorDesign.java": "79715112aa41af18a47fc7234634270b6c27e81b204debf1ef33d8c5c824286a",
+    "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/MonotoneChainProjection.java": "dcdd25d668de2dc76f88810b4fd8f56fa3a7f93c066fcc059119897a7c5d9298",
+    "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/MultipleShooting.java": "d853e388ac26605043b7a950f9ec48ef24e85795f40fb895ffd85b22004584a8",
+    "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/ScientificDerivatives.java": "3b77fc4e9e241f94351f8928a272ce362a5c6a5581e7c4f52ad51c7f1c7b77b2",
+    "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/ScientificFormula.java": "755942e079ab9440f513c3a14a32f9ed6dc5d0c1f010bed30752e031865e3ff4",
+    "regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/BoundedAffineScheduleProjectionTest.java": "6bdd686047c70a32ddea07fab4b1e016f2241aa8ae0b2c1f12fd2781ae13fd97",
+    "regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/InverseSlewStudyTest.java": "aee1b4ea7106dcd551b3edb73dd4f4b7b5e004642911df33837afc5502d15fa5",
+    "regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/MonotoneChainProjectionTest.java": "4a233bcb99ff1c749bf496a3c5e232468983d27daebb0536eb1138cb3987da1b",
+    "regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/ScientificDerivativesTest.java": "3ffcc04382c6283610377445b3755cecb13e1d4981b03b191161df79575d87ed",
+    "docs/research/inverse-slew-20261212/README.md": "2426cbe5dde7cbf2a274deda3f05a49fcdb19eedea0cd8769b1dacf95e5aebf0",
+    "docs/research/inverse-slew-20261212/protocol-amendment-1.md": "554b38482ec9a8d0878b59f0da6608d44731411f2e450e06b0a477cfda10c0fb",
+    "docs/research/inverse-slew-20261212/protocol-block-confirmation.md": "dcc0206b1bbd0bf3e663048f0c47688251b6dc174accc59e579ed38663d4f171",
+    "docs/research/inverse-slew-20261212/protocol-face-confirmation.md": "49f1da90c0542ddd937e43d963b29ac7d3063c8df3a4556b83e96461a4e96c61",
+    "docs/research/inverse-slew-20261212/protocol.md": "557c110b153b58df6802a6985547f919435983bc768872a4342e9998cfc38958",
+    "docs/research/inverse-slew-20261212/results-v3.csv": "6bc8b899ed5b038feffc95f28a8a3ce74ee342e4cc8e06f0db753c977dfa842c",
+    "docs/research/inverse-slew-20261212/development-v3.csv": "21746be3f64cb417be47d47091d9ea423df07b82bc963e3042ce10554bc572a9",
+    "docs/research/inverse-slew-20261212/confirmation-v3.csv": "5157009fe4bc7ffca6125859c9d7a1e6322b516faf8ef4dc221f61f2a336dac3",
+    "docs/research/inverse-slew-20261212/witnesses-v3.csv": "720b6f4d92bb431d1ccebe31c2d7abc13dcffbbb977b096dbff95103bbe3c05f"
+  },
+  "compiled_class_sha256": {
+    "regelsuche-math-algorithms/target/classes/de/regelsuche/math/algorithms/scientific/AffineScheduleSolver$EvaluationLimit.class": "0e02f664a5f81363fc8dca0fb8036aa70d81a2afb48f1669edb6a1edb0021570",
+    "regelsuche-math-algorithms/target/classes/de/regelsuche/math/algorithms/scientific/AffineScheduleSolver.class": "bad4ffa207c1ebb2c9aebe9f8f44c68f64c4b5ddf25b22e29391cdf8b8470151",
+    "regelsuche-math-algorithms/target/classes/de/regelsuche/math/algorithms/scientific/AffineSchedulePolisher$Candidate.class": "2e54c495ad20a46d836f4bc6f30dd2a7dbc9a4e4624a14cce5651972a1bb0d0e",
+    "regelsuche-math-algorithms/target/classes/de/regelsuche/math/algorithms/scientific/AffineSchedulePolisher$Equality.class": "38dd99d1aa95c166e8bd6a7383396fdd3aa6c0b33df89255f8291f00b884f4a7",
+    "regelsuche-math-algorithms/target/classes/de/regelsuche/math/algorithms/scientific/AffineSchedulePolisher$Face.class": "972f0c3bb47dd00f346e32a92dfb8004b5a7ca17a2300bcbfa4ea02dba504bb9",
+    "regelsuche-math-algorithms/target/classes/de/regelsuche/math/algorithms/scientific/AffineSchedulePolisher$Inequality.class": "961a8e9378e938c2256ed8f0ec36770ce4867ae0bbfe47082b56d055b1cfa92c",
+    "regelsuche-math-algorithms/target/classes/de/regelsuche/math/algorithms/scientific/AffineSchedulePolisher.class": "a3f16fb09c4b9f01e86f1e1941aa5a8c5a9166b27d57734c0c27fe8789574cf8",
+    "regelsuche-math-algorithms/target/classes/de/regelsuche/math/algorithms/scientific/BoundedAffineScheduleProjection$Options.class": "5185a02c3e4c5fbeb54a3a03411177b802bbbb08533e5a68b68ced2a5b4be209",
+    "regelsuche-math-algorithms/target/classes/de/regelsuche/math/algorithms/scientific/BoundedAffineScheduleProjection$Request.class": "4d44bb10b118ae0dd122d61c16130e0e3759949d51c6888a732fa0e208d7925d",
+    "regelsuche-math-algorithms/target/classes/de/regelsuche/math/algorithms/scientific/BoundedAffineScheduleProjection$Result.class": "60ede6fff934651a9e7e1147eb35eb045861e8336e9c34de6956c7e46595d350",
+    "regelsuche-math-algorithms/target/classes/de/regelsuche/math/algorithms/scientific/BoundedAffineScheduleProjection$Schedule.class": "51663f95237e889bd5dd93b884206dbd8028549cda21077e4b6fa2e7a23a0bde",
+    "regelsuche-math-algorithms/target/classes/de/regelsuche/math/algorithms/scientific/BoundedAffineScheduleProjection.class": "a750ffb5e98a4d0dcb70032f160e218e799fc5acac59c3b5e7d52db541937724",
+    "regelsuche-math-algorithms/target/classes/de/regelsuche/math/algorithms/scientific/MonotoneChainProjection.class": "857a01b383fa2844c8c745e7db3fc51f9ed9e7f816a2c67129410e7bfc6a0eac",
+    "regelsuche-math-algorithms/target/classes/de/regelsuche/math/algorithms/scientific/ScientificDerivatives$1.class": "2720f97d2eef94b3e02d395a978d26731d3c14199baeea60dcf0969bd80eec12",
+    "regelsuche-math-algorithms/target/classes/de/regelsuche/math/algorithms/scientific/ScientificDerivatives$Adapter.class": "775f1a14679893e5d21d267592d6b63ad2dcade1af1580750b072aa3b9d68744",
+    "regelsuche-math-algorithms/target/classes/de/regelsuche/math/algorithms/scientific/ScientificDerivatives$Jet.class": "035b880ea70e36af771cc05594efda6e3107bef5d662b5bcb998e9e657ab824b",
+    "regelsuche-math-algorithms/target/classes/de/regelsuche/math/algorithms/scientific/ScientificDerivatives$Result.class": "85961786a01571fd7c604e7b8b2c127168159a32ff8b3b08f36a2cd75b050853",
+    "regelsuche-math-algorithms/target/classes/de/regelsuche/math/algorithms/scientific/ScientificDerivatives$Status.class": "aee6b2953e3b5bcd8bcf103dd82ee105d4aec3d104f453dd6cb6f6cec9b0f8ea",
+    "regelsuche-math-algorithms/target/classes/de/regelsuche/math/algorithms/scientific/ScientificDerivatives.class": "5af61c8f8697f086d9f76c090b9326763de33d1129df457ca8f05dde245d4a51",
+    "regelsuche-math-algorithms/target/classes/de/regelsuche/math/algorithms/scientific/InverseOscillatorDesign$Control.class": "077ce33798dca33f1ecd56b583c4121cdd224221ef6fb18b1228aff593a2c148",
+    "regelsuche-math-algorithms/target/classes/de/regelsuche/math/algorithms/scientific/InverseOscillatorDesign$Options.class": "e9113862f91410597d99e4d72179824d67c365339efdfc3501517f14f43e1529",
+    "regelsuche-math-algorithms/target/classes/de/regelsuche/math/algorithms/scientific/InverseOscillatorDesign$Problem.class": "c96ba8a9c870a9d064e039cc82eb085ef0a67be3e48926a9eba40b1988bf8f7a",
+    "regelsuche-math-algorithms/target/classes/de/regelsuche/math/algorithms/scientific/InverseOscillatorDesign$RateConstraints.class": "2183e6f96c63f97ad7bd35f3eeaf7e68618e0453681b413acf5c233472cae186",
+    "regelsuche-math-algorithms/target/classes/de/regelsuche/math/algorithms/scientific/InverseOscillatorDesign$Result.class": "7b2e5e0e389e3397292ef6f5a87fcd3776765355b963195e94c1a7b929209d9a",
+    "regelsuche-math-algorithms/target/classes/de/regelsuche/math/algorithms/scientific/InverseOscillatorDesign$Sample.class": "0a2877c5a323e82d87f5287e5f4d47b4cd9d8e5c5a4f377817292ced24bb1414",
+    "regelsuche-math-algorithms/target/classes/de/regelsuche/math/algorithms/scientific/InverseOscillatorDesign$Schedule$1.class": "2d0e2d85e8e7d7add1a2e7d76dd63f4271962a58bcf911f94dfa9a655f09aeb5",
+    "regelsuche-math-algorithms/target/classes/de/regelsuche/math/algorithms/scientific/InverseOscillatorDesign$Schedule.class": "063b783feacb1d42b2d6a4220274acb055ed9a2196686d9d9fef50191a5f8619",
+    "regelsuche-math-algorithms/target/classes/de/regelsuche/math/algorithms/scientific/InverseOscillatorDesign.class": "7bae0f34dad9f52e373eb1396ef2b157fadb970c2f78d24e907b6c5fba9201f1"
+  },
+  "focused_verification": {
+    "tests": 44,
+    "suites": [
+      {
+        "name": "de.regelsuche.math.algorithms.scientific.BoundedAffineScheduleProjectionTest",
+        "tests": "9",
+        "failures": "0",
+        "errors": "0",
+        "skipped": "0"
+      },
+      {
+        "name": "de.regelsuche.math.algorithms.scientific.InverseOscillatorDesignTest",
+        "tests": "5",
+        "failures": "0",
+        "errors": "0",
+        "skipped": "0"
+      },
+      {
+        "name": "de.regelsuche.math.algorithms.scientific.MonotoneChainProjectionTest",
+        "tests": "3",
+        "failures": "0",
+        "errors": "0",
+        "skipped": "0"
+      },
+      {
+        "name": "de.regelsuche.math.algorithms.scientific.ScientificDerivativesTest",
+        "tests": "6",
+        "failures": "0",
+        "errors": "0",
+        "skipped": "0"
+      },
+      {
+        "name": "de.regelsuche.discovery.dynamics.InverseControlDiscoveryTest",
+        "tests": "14",
+        "failures": "0",
+        "errors": "0",
+        "skipped": "0"
+      },
+      {
+        "name": "de.regelsuche.sdk.discovery.InverseControlPlatformTest",
+        "tests": "6",
+        "failures": "0",
+        "errors": "0",
+        "skipped": "0"
+      },
+      {
+        "name": "de.regelsuche.sdk.discovery.InverseOscillatorDiscoveryTest",
+        "tests": "1",
+        "failures": "0",
+        "errors": "0",
+        "skipped": "0"
+      }
+    ],
+    "maven_build": "SUCCESS",
+    "command": "mvn -P'!product-reactor' -pl regelsuche-discovery-sdk -am -Dtest=MonotoneChainProjectionTest,BoundedAffineScheduleProjectionTest,ScientificDerivativesTest,InverseControlDiscoveryTest,InverseControlPlatformTest,InverseOscillatorDesignTest,InverseOscillatorDiscoveryTest -Dsurefire.failIfNoSpecifiedTests=false test"
+  },
+  "study_verification": {
+    "opt_in_tests": 4,
+    "comparison_rows": 74,
+    "witness_rows": 19,
+    "maven_build": "SUCCESS on dedicated study run",
+    "final_source_replay": [
+      {
+        "artifact": "results-v3.csv",
+        "rows": 52,
+        "ignored_fields": [
+          "wall_nanos"
+        ],
+        "differences": 0,
+        "replay_sha256": "0f5d97c131c5dd46d91c60c2c00ed2572e2422cf2282f3827a9e1511d242b5e5"
+      },
+      {
+        "artifact": "development-v3.csv",
+        "rows": 6,
+        "ignored_fields": [
+          "wall_nanos"
+        ],
+        "differences": 0,
+        "replay_sha256": "89b8acd5f4008d0bb77f80c85223132dfd062d2bc8da61868e1cebc1cb9bf442"
+      },
+      {
+        "artifact": "confirmation-v3.csv",
+        "rows": 16,
+        "ignored_fields": [
+          "wall_nanos"
+        ],
+        "differences": 0,
+        "replay_sha256": "a8df9b5a1e2925ff29459f6d077a86f1482f12b4f7af4600b9bd0018da59f1a8"
+      },
+      {
+        "artifact": "witnesses-v3.csv",
+        "rows": 19,
+        "ignored_fields": [],
+        "differences": 0,
+        "replay_sha256": "720b6f4d92bb431d1ccebe31c2d7abc13dcffbbb977b096dbff95103bbe3c05f"
+      }
+    ],
+    "command": "mvn -P'!product-reactor' -pl regelsuche-math-algorithms -am -Dtest=InverseSlewStudyTest -Dregelsuche.inverse.slew.study=true -Dregelsuche.inverse.slew.output=target/results.csv -Dregelsuche.inverse.slew.confirmation.output=target/development.csv -Dregelsuche.inverse.slew.face.output=target/confirmation.csv -Dregelsuche.inverse.slew.witness.output=target/witnesses.csv -Dsurefire.failIfNoSpecifiedTests=false test"
+  },
+  "historical_sources": {
+    "v1": "snapshot-v1.zip with snapshot-v1-members.json",
+    "v2": "snapshot-v2.zip with snapshot-v2-members.json"
+  },
+  "review_corrections": [
+    "Typed unsupported foreign time axes and resource-limited excess formula depth before portable reconstruction.",
+    "Independent active-set test oracle decomposed into construction, face solve and inequality checks without changing enumerated faces.",
+    "Dense validation cap retained at1024; initial1025 study harness corrected to1023 before outcomes, preserving original protocol and amendment."
+  ]
+}

@@ -46,3 +46,52 @@
   url           = {https://arxiv.org/abs/2612.12898v1},
   note          = {Preprint, version 1, submitted 8 December 2026. Relevant loci: Equations 9, 10 and 13, and Appendix A, Equation 14.}
 }
+
+@incollection{boyle1986projection,
+  author        = {Boyle, James P. and Dykstra, Richard L.},
+  title         = {A Method for Finding Projections onto the Intersection of Convex Sets in Hilbert Spaces},
+  booktitle     = {Advances in Order Restricted Statistical Inference},
+  year          = {1986},
+  pages         = {28--47},
+  doi           = {10.1007/978-1-4613-9940-7_3},
+  url           = {https://doi.org/10.1007/978-1-4613-9940-7_3},
+  note          = {Cyclic convex-set projection with retained corrections. Regelsuche supplies its own finite-dimensional box, affine-row and slew-slab implementation.}
+}
+
+@article{birgin2005stopping,
+  author        = {Birgin, Ernesto G. and Raydan, Marcos},
+  title         = {Robust Stopping Criteria for Dykstra's Algorithm},
+  journal       = {SIAM Journal on Scientific Computing},
+  volume        = {26},
+  number        = {4},
+  pages         = {1405--1414},
+  year          = {2005},
+  doi           = {10.1137/03060062X},
+  url           = {https://doi.org/10.1137/03060062X},
+  note          = {Motivation for avoiding iterate-change-only termination. Regelsuche uses a numerical primal-feasibility and duality-gap check, not a claim of interval certification.}
+}
+
+@article{yeganova2009isotonic,
+  author        = {Yeganova, L. and Wilbur, W. J.},
+  title         = {Isotonic Regression under Lipschitz Constraint},
+  journal       = {Journal of Optimization Theory and Applications},
+  volume        = {141},
+  number        = {2},
+  pages         = {429--443},
+  year          = {2009},
+  doi           = {10.1007/s10957-008-9477-0},
+  url           = {https://pmc.ncbi.nlm.nih.gov/articles/PMC5815842/},
+  note          = {Inspected Section 2 for ordinary PAVA. Regelsuche independently implements the ordinary monotone projection, not the paper's separate LPAV algorithm.}
+}
+
+@article{goldfarb1983dual,
+  author        = {Goldfarb, D. and Idnani, A.},
+  title         = {A Numerically Stable Dual Method for Solving Strictly Convex Quadratic Programs},
+  journal       = {Mathematical Programming},
+  volume        = {27},
+  pages         = {1--33},
+  year          = {1983},
+  doi           = {10.1007/BF02591962},
+  url           = {https://doi.org/10.1007/BF02591962},
+  note          = {Dual active-set background; metadata and abstract inspected. Regelsuche's bounded active-face proposal with its existing QR kernel is not an implementation of the complete paper or its factor-update machinery.}
+}

@@ -1,0 +1,191 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../../jacoco-resources/report.gif" type="image/gif"/><title>DarbouxIntegrals.java</title><link rel="stylesheet" href="../../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../../index.html" class="el_report">Regelsuche Coverage</a> &gt; <a href="../index.html" class="el_bundle">regelsuche-math-algorithms</a> &gt; <a href="index.source.html" class="el_package">de.regelsuche.math.algorithms.dynamics</a> &gt; <span class="el_source">DarbouxIntegrals.java</span></div><h1>DarbouxIntegrals.java</h1><pre class="source lang-java linenums">package de.regelsuche.math.algorithms.dynamics;
+
+import de.regelsuche.math.algorithms.certificates.CertificateWork;
+import de.regelsuche.math.algorithms.equivalence.Rational;
+import de.regelsuche.math.algorithms.iteration.IterationLimits;
+import de.regelsuche.math.algorithms.linalg.ExactLinearSystem.ExactMatrix;
+import de.regelsuche.math.algorithms.linalg.ExactLinearSystem.RowOrigin;
+import de.regelsuche.math.algorithms.linalg.ExactRrefSolver;
+import de.regelsuche.polynomial.Monomial;
+import de.regelsuche.polynomial.SparsePolynomial;
+import de.regelsuche.representation.RepresentationBridge.Budget;
+import de.regelsuche.scalar.ExactRational;
+import java.math.BigInteger;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Objects;
+import java.util.TreeSet;
+import java.util.function.BooleanSupplier;
+import java.util.stream.IntStream;
+
+/**
+ * Exact first integrals P + sum(lambda_i log|p_i|) from declared Darboux factors.
+ * D(p_i)=q_i p_i reduces their construction to D(P)+sum(lambda_i q_i)=0.
+ * Source: Duarte et al., arXiv:2612.09890v1, section 1.1 and equation (3);
+ * this polynomial-plus-log ansatz and its bounded platform integration are an adaptation.
+ */
+public final class DarbouxIntegrals {
+    public static final int MAX_FACTORS = 32;
+    public static final String DOMAIN = &quot;each connected real component where every listed factor is nonzero&quot;;
+    private DarbouxIntegrals() { }
+
+<span class="fc" id="L32">    public enum Form { POLYNOMIAL_LOGARITHMIC, RATIONAL_PRODUCT }</span>
+<span class="fc" id="L33">    public enum Status { COMPLETE_FOR_DECLARED_ANSATZ, INCONCLUSIVE }</span>
+
+    public record Request(DarbouxPolynomials.Field field, int maximumPolynomialDegree,
+            List&lt;DarbouxPolynomials.Certificate&gt; factors) {
+<span class="fc" id="L37">        public Request {</span>
+<span class="fc" id="L38">            Objects.requireNonNull(field);</span>
+<span class="fc" id="L39">            factors = List.copyOf(factors);</span>
+<span class="pc bpc" id="L40" title="1 of 4 branches missed.">            if (maximumPolynomialDegree &lt; 0 || maximumPolynomialDegree &gt; DarbouxPolynomials.MAX_DEGREE</span>
+<span class="pc bpc" id="L41" title="1 of 2 branches missed.">                    || factors.size() &gt; MAX_FACTORS) throw new IllegalArgumentException(&quot;DARBOUX_INTEGRAL_INPUT_LIMIT&quot;);</span>
+<span class="fc bfc" id="L42" title="All 2 branches covered.">            for (var factor : factors) {</span>
+<span class="pc bpc" id="L43" title="1 of 4 branches missed.">                if (!field.equals(factor.source()) || factor.polynomial().isConstant())</span>
+<span class="fc" id="L44">                    throw new IllegalArgumentException(&quot;DARBOUX_INTEGRAL_FACTOR_SOURCE_OR_CONSTANT&quot;);</span>
+<span class="fc" id="L45">                DarbouxPolynomials.requireRing(field.dx(), factor.polynomial());</span>
+<span class="fc" id="L46">                DarbouxPolynomials.requireRing(field.dx(), factor.cofactor());</span>
+<span class="fc" id="L47">            }</span>
+<span class="fc" id="L48">        }</span>
+    }
+
+    /** A coefficient of log|factor|, or an integer power when the form is RATIONAL_PRODUCT. */
+    public record FactorTerm(SparsePolynomial&lt;ExactRational&gt; factor, ExactRational coefficient) {
+<span class="fc" id="L53">        public FactorTerm { Objects.requireNonNull(factor); Objects.requireNonNull(coefficient); }</span>
+    }
+
+    /** Proposed formula; construction alone does not establish a differential identity. */
+    public record Certificate(DarbouxPolynomials.Field source, Form form,
+            SparsePolynomial&lt;ExactRational&gt; polynomialPart, List&lt;FactorTerm&gt; factors) {
+<span class="fc" id="L59">        public Certificate {</span>
+<span class="fc" id="L60">            Objects.requireNonNull(source); Objects.requireNonNull(form); Objects.requireNonNull(polynomialPart);</span>
+<span class="fc" id="L61">            factors = List.copyOf(factors);</span>
+<span class="fc" id="L62">        }</span>
+<span class="nc" id="L63">        public String domain() { return DOMAIN; }</span>
+    }
+
+    /** Completeness is relative to the supplied factors and polynomial degree, modulo locally constant functions. */
+    public record Result(Status status, List&lt;Certificate&gt; certificates, String reason, long work) {
+<span class="fc" id="L68">        public Result { Objects.requireNonNull(status); certificates = List.copyOf(certificates); }</span>
+    }
+
+    public static Result synthesize(Request request, IterationLimits limits, BooleanSupplier cancellation) {
+<span class="fc" id="L72">        Objects.requireNonNull(request);</span>
+<span class="fc" id="L73">        var work = new CertificateWork(limits, cancellation);</span>
+<span class="fc" id="L74">        var retained = new ArrayList&lt;Certificate&gt;();</span>
+        try {
+<span class="fc" id="L76">            verifyFactors(request, work, cancellation);</span>
+<span class="fc" id="L77">            var basis = DarbouxPolynomials.basis(request.maximumPolynomialDegree(), work).stream()</span>
+<span class="fc bfc" id="L78" title="All 2 branches covered.">                .filter(m -&gt; m.totalDegree() != 0).toList();</span>
+<span class="fc" id="L79">            int columns = basis.size() + request.factors().size();</span>
+<span class="fc bfc" id="L80" title="All 2 branches covered.">            if (columns == 0) return new Result(Status.COMPLETE_FOR_DECLARED_ANSATZ, retained, &quot;EMPTY_DECLARED_ANSATZ&quot;, work.used());</span>
+<span class="fc" id="L81">            var images = new ArrayList&lt;SparsePolynomial&lt;ExactRational&gt;&gt;();</span>
+<span class="fc" id="L82">            var rows = new TreeSet&lt;&gt;(request.field().dx().ring().monomialComparator());</span>
+<span class="fc" id="L83">            long imageCells = factorCells(request);</span>
+<span class="fc bfc" id="L84" title="All 2 branches covered.">            for (var monomial : basis) {</span>
+                // Reserve the accumulated images before creating the next derivative image.
+<span class="fc" id="L86">                work.cells(imageCells + 8L * (request.field().dx().termCount() + request.field().dy().termCount() + 2));</span>
+<span class="fc" id="L87">                var polynomial = new SparsePolynomial&lt;&gt;(request.field().dx().ring(), java.util.Map.of(monomial, ExactRational.ONE));</span>
+<span class="fc" id="L88">                var image = DarbouxIntegralArithmetic.along(request.field(), polynomial, work);</span>
+<span class="fc" id="L89">                imageCells += image.termCount();</span>
+<span class="fc" id="L90">                work.cells(imageCells);</span>
+<span class="fc" id="L91">                images.add(image);</span>
+<span class="fc" id="L92">            }</span>
+<span class="fc bfc" id="L93" title="All 2 branches covered.">            for (var factor : request.factors()) images.add(factor.cofactor());</span>
+<span class="fc" id="L94">            images.forEach(p -&gt; rows.addAll(p.terms().keySet()));</span>
+<span class="pc bpc" id="L95" title="1 of 2 branches missed.">            if (rows.isEmpty()) rows.add(Monomial.one(2));</span>
+<span class="fc" id="L96">            long workspace = 8L * rows.size() * (columns + 1) + 6L * columns * (columns + 1) + factorCells(request);</span>
+<span class="fc" id="L97">            work.cells(workspace);</span>
+<span class="fc" id="L98">            var matrix = new ArrayList&lt;List&lt;Rational&gt;&gt;();</span>
+<span class="fc" id="L99">            var origins = new ArrayList&lt;RowOrigin&gt;();</span>
+<span class="fc bfc" id="L100" title="All 2 branches covered.">            for (var row : rows) {</span>
+<span class="fc" id="L101">                var values = new ArrayList&lt;Rational&gt;();</span>
+<span class="fc bfc" id="L102" title="All 2 branches covered.">                for (var image : images) {</span>
+<span class="fc" id="L103">                    work.charge(1);</span>
+<span class="fc" id="L104">                    values.add(Rational.fromExact(work.check(image.terms().getOrDefault(row, ExactRational.ZERO))));</span>
+<span class="fc" id="L105">                }</span>
+<span class="fc" id="L106">                matrix.add(values); origins.add(new RowOrigin(origins.size(), &quot;integral derivative &quot; + row.canonicalMaterial()));</span>
+<span class="fc" id="L107">            }</span>
+<span class="fc" id="L108">            var reduction = new ExactRrefSolver().solveHomogeneous(new ExactMatrix(matrix),</span>
+<span class="fc" id="L109">                IntStream.range(0, columns).mapToObj(i -&gt; &quot;h&quot; + i).toList(), origins,</span>
+<span class="fc" id="L110">                new Budget((int) Math.min(Integer.MAX_VALUE, work.remainingLimits().maximumWork())), work::charge);</span>
+<span class="pc bpc" id="L111" title="1 of 2 branches missed.">            if (reduction.status() == ExactRrefSolver.Status.BUDGET_INCONCLUSIVE) throw new CertificateWork.Stop(&quot;WORK_LIMIT&quot;);</span>
+<span class="pc" id="L112">            var kernel = reduction.reduction().orElseThrow(() -&gt; new IllegalStateException(&quot;DARBOUX_INTEGRAL_RREF_FAILED&quot;));</span>
+<span class="fc bfc" id="L113" title="All 2 branches covered.">            for (var vector : kernel.nullspaceBasis()) {</span>
+<span class="fc" id="L114">                var coefficients = vector.values().stream().map(r -&gt; work.check(r.exactValue())).toList();</span>
+<span class="fc" id="L115">                var certificate = certificate(request, basis, coefficients, work);</span>
+<span class="fc" id="L116">                retainVerified(request.field(), certificate, retained, workspace, work, cancellation);</span>
+<span class="pc bpc" id="L117" title="1 of 4 branches missed.">                if (certificate.polynomialPart().isZero() &amp;&amp; !certificate.factors().isEmpty())</span>
+<span class="fc" id="L118">                    retainVerified(request.field(), rationalProduct(certificate, work), retained, workspace, work, cancellation);</span>
+<span class="fc" id="L119">            }</span>
+<span class="fc" id="L120">            return new Result(Status.COMPLETE_FOR_DECLARED_ANSATZ, retained, &quot;DECLARED_INTEGRAL_ANSATZ_COMPLETE&quot;, work.used());</span>
+<span class="fc" id="L121">        } catch (CertificateWork.Stop stop) {</span>
+<span class="fc" id="L122">            return new Result(Status.INCONCLUSIVE, retained, stop.getMessage(), work.used());</span>
+        }
+    }
+
+    private static void verifyFactors(Request request, CertificateWork work, BooleanSupplier cancellation) {
+<span class="fc" id="L127">        long cells = factorCells(request);</span>
+<span class="fc" id="L128">        work.cells(cells);</span>
+<span class="fc bfc" id="L129" title="All 2 branches covered.">        for (var factor : request.factors()) {</span>
+<span class="fc" id="L130">            var verified = DarbouxVerifier.verify(request.field(), factor, work.remainingLimits(cells), cancellation);</span>
+<span class="fc" id="L131">            work.chargeCompleted(verified.work());</span>
+<span class="fc bfc" id="L132" title="All 2 branches covered.">            if (verified.inconclusive()) throw new CertificateWork.Stop(verified.reason());</span>
+<span class="fc bfc" id="L133" title="All 2 branches covered.">            if (!verified.valid()) throw new IllegalArgumentException(&quot;INVALID_DARBOUX_INTEGRAL_FACTOR: &quot; + verified.reason());</span>
+<span class="fc" id="L134">        }</span>
+<span class="fc" id="L135">    }</span>
+
+    private static Certificate certificate(Request request, List&lt;Monomial&gt; basis, List&lt;ExactRational&gt; vector,
+            CertificateWork work) {
+<span class="fc bfc" id="L139" title="All 2 branches covered.">        var scale = vector.stream().filter(v -&gt; !v.isZero()).findFirst().orElseThrow();</span>
+<span class="fc" id="L140">        var terms = DarbouxArithmetic.terms(request.field().dx().ring());</span>
+<span class="fc bfc" id="L141" title="All 2 branches covered.">        for (int i = 0; i &lt; basis.size(); i++) {</span>
+<span class="fc" id="L142">            var value = work.div(vector.get(i), scale);</span>
+<span class="fc bfc" id="L143" title="All 2 branches covered.">            if (!value.isZero()) terms.put(basis.get(i), value);</span>
+        }
+<span class="fc" id="L145">        var factors = new ArrayList&lt;FactorTerm&gt;();</span>
+<span class="fc bfc" id="L146" title="All 2 branches covered.">        for (int i = 0; i &lt; request.factors().size(); i++) {</span>
+<span class="fc" id="L147">            var value = work.div(vector.get(basis.size() + i), scale);</span>
+<span class="pc bpc" id="L148" title="1 of 2 branches missed.">            if (!value.isZero()) factors.add(new FactorTerm(request.factors().get(i).polynomial(), value));</span>
+        }
+<span class="fc" id="L150">        return new Certificate(request.field(), Form.POLYNOMIAL_LOGARITHMIC,</span>
+<span class="fc" id="L151">            new SparsePolynomial&lt;&gt;(request.field().dx().ring(), terms), factors);</span>
+    }
+
+    private static Certificate rationalProduct(Certificate additive, CertificateWork work) {
+<span class="fc" id="L155">        BigInteger denominator = BigInteger.ONE;</span>
+<span class="fc bfc" id="L156" title="All 2 branches covered.">        for (var term : additive.factors()) {</span>
+<span class="fc" id="L157">            var next = term.coefficient().denominator();</span>
+<span class="fc" id="L158">            denominator = work.check(denominator.divide(denominator.gcd(next)).multiply(next));</span>
+<span class="fc" id="L159">        }</span>
+<span class="fc" id="L160">        var integer = ExactRational.integer(denominator);</span>
+<span class="fc" id="L161">        var powers = new ArrayList&lt;FactorTerm&gt;();</span>
+<span class="fc bfc" id="L162" title="All 2 branches covered.">        for (var term : additive.factors()) powers.add(new FactorTerm(term.factor(), work.mul(term.coefficient(), integer)));</span>
+<span class="fc" id="L163">        return new Certificate(additive.source(), Form.RATIONAL_PRODUCT, additive.polynomialPart(), powers);</span>
+    }
+
+    private static void retainVerified(DarbouxPolynomials.Field field, Certificate certificate,
+            List&lt;Certificate&gt; retained, long workspace, CertificateWork work, BooleanSupplier cancellation) {
+<span class="fc" id="L168">        long live = workspace + cells(retained) + cells(List.of(certificate));</span>
+<span class="fc" id="L169">        var verified = DarbouxIntegralVerifier.verify(field, certificate, work.remainingLimits(live), cancellation);</span>
+<span class="fc" id="L170">        work.chargeCompleted(verified.work());</span>
+<span class="pc bpc" id="L171" title="1 of 2 branches missed.">        if (verified.inconclusive()) throw new CertificateWork.Stop(verified.reason());</span>
+<span class="fc bfc" id="L172" title="All 2 branches covered.">        if (&quot;LOCALLY_CONSTANT_INTEGRAL&quot;.equals(verified.reason())) return;</span>
+<span class="pc bpc" id="L173" title="1 of 2 branches missed.">        if (!verified.valid()) throw new IllegalStateException(&quot;DARBOUX_INTEGRAL_CERTIFICATE_REJECTED: &quot; + verified.reason());</span>
+<span class="fc" id="L174">        work.cells(live);</span>
+<span class="fc" id="L175">        retained.add(certificate);</span>
+<span class="fc" id="L176">    }</span>
+
+    private static long factorCells(Request request) {
+<span class="fc" id="L179">        return request.factors().stream().mapToLong(c -&gt; 1L + c.polynomial().termCount() + c.cofactor().termCount()).sum();</span>
+    }
+
+    static long cells(List&lt;Certificate&gt; certificates) {
+<span class="fc" id="L183">        long total = 0;</span>
+<span class="fc bfc" id="L184" title="All 2 branches covered.">        for (var certificate : certificates) {</span>
+<span class="fc" id="L185">            total += 1L + certificate.polynomialPart().termCount();</span>
+<span class="fc bfc" id="L186" title="All 2 branches covered.">            for (var factor : certificate.factors()) total += 1L + factor.factor().termCount();</span>
+<span class="fc" id="L187">        }</span>
+<span class="fc" id="L188">        return total;</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

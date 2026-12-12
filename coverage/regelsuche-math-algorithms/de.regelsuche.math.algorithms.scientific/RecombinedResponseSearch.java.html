@@ -134,7 +134,7 @@ final class RecombinedResponseSearch {
     }
 
     private static Fit evaluate(Structure structure, double a, double b, double[][] x, double[] y) {
-<span class="pc bpc" id="L137" title="1 of 8 branches missed.">        if (a == 0 || b == 0 || Math.abs(a) &gt; MAX_RATE || Math.abs(b) &gt; MAX_RATE) return null;</span>
+<span class="fc bfc" id="L137" title="All 8 branches covered.">        if (a == 0 || b == 0 || Math.abs(a) &gt; MAX_RATE || Math.abs(b) &gt; MAX_RATE) return null;</span>
 <span class="fc" id="L138">        var fit = profile(structure.left().evaluate(a, x), structure.right().evaluate(b, x), structure.product(), y);</span>
 <span class="pc bpc" id="L139" title="1 of 2 branches missed.">        return fit == null ? null : new Fit(a, b, fit);</span>
     }

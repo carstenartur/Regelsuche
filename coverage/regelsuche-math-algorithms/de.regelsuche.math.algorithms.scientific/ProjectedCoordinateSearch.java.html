@@ -145,7 +145,7 @@ final class ProjectedCoordinateSearch {
         // A dependence among f and y*g gives N(x) = y D(x). Let each new denominator
         // term fix the scale in turn so that D need not have a nonzero constant.
 <span class="fc bfc" id="L147" title="All 2 branches covered.">        for (var term : List.copyOf(base)) {</span>
-<span class="pc bpc" id="L148" title="1 of 2 branches missed.">            if (base.size() &gt;= x.length / 2) break;</span>
+<span class="fc bfc" id="L148" title="All 2 branches covered.">            if (base.size() &gt;= x.length / 2) break;</span>
 <span class="fc" id="L149">            var anchor = term.timesResponse(y);</span>
 <span class="fc" id="L150">            double[] values = scaled(anchor.values());</span>
 <span class="pc bpc" id="L151" title="1 of 2 branches missed.">            if (values == null) continue;</span>
@@ -159,7 +159,7 @@ final class ProjectedCoordinateSearch {
 <span class="fc" id="L159">    }</span>
 
     private void add(ScientificFormula formula) {
-<span class="pc bpc" id="L162" title="1 of 2 branches missed.">        if (base.size() &gt;= x.length / 3) return;</span>
+<span class="fc bfc" id="L162" title="All 2 branches covered.">        if (base.size() &gt;= x.length / 3) return;</span>
 <span class="fc" id="L163">        trace.proposed();</span>
 <span class="fc" id="L164">        var values = CoordinateDictionary.values(formula, x);</span>
 <span class="fc bfc" id="L165" title="All 2 branches covered.">        if (values == null) { trace.nonfiniteRejected(); return; }</span>
@@ -215,7 +215,7 @@ final class ProjectedCoordinateSearch {
     }
 
     private void offer(ScientificFormula formula, double[] target, List&lt;Residual&gt; pool) {
-<span class="pc bpc" id="L218" title="1 of 2 branches missed.">        if (pool.size() &gt;= MAX_INTERACTIONS) return;</span>
+<span class="fc bfc" id="L218" title="All 2 branches covered.">        if (pool.size() &gt;= MAX_INTERACTIONS) return;</span>
 <span class="fc" id="L219">        trace.proposed();</span>
 <span class="fc" id="L220">        var values = CoordinateDictionary.values(formula, x);</span>
 <span class="pc bpc" id="L221" title="1 of 2 branches missed.">        if (values == null) { trace.nonfiniteRejected(); return; }</span>

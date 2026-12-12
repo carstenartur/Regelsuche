@@ -199,11 +199,11 @@ public final class ScientificEquationSearch {
 <span class="fc" id="L199">        var ranked = rankWithDiagnostics(candidates, x, y, folds, diagnostics, &quot;ordinary_validation&quot;);</span>
 <span class="fc bfc" id="L200" title="All 2 branches covered.">        var simple = structures.contains(EquationSearchOptions.Structure.SIMPLE_CONSTANTS)</span>
 <span class="fc" id="L201">                ? SimpleConstantSearch.validate(ranked, x, y, folds[1], folds[2]) : Optional.&lt;RankedEquation&gt;empty();</span>
-<span class="pc bpc" id="L202" title="1 of 2 branches missed.">        if (simple.isPresent()) {</span>
-<span class="nc" id="L203">            var expanded = new ArrayList&lt;&gt;(ranked);</span>
-<span class="nc" id="L204">            expanded.add(simple.get());</span>
-<span class="nc" id="L205">            expanded.sort(ModelValidation.ORDER);</span>
-<span class="nc" id="L206">            ranked = expanded;</span>
+<span class="fc bfc" id="L202" title="All 2 branches covered.">        if (simple.isPresent()) {</span>
+<span class="fc" id="L203">            var expanded = new ArrayList&lt;&gt;(ranked);</span>
+<span class="fc" id="L204">            expanded.add(simple.get());</span>
+<span class="fc" id="L205">            expanded.sort(ModelValidation.ORDER);</span>
+<span class="fc" id="L206">            ranked = expanded;</span>
         }
 <span class="fc" id="L208">        var extra = coordinateAdditions(structures, fitX, fitY, validatedRational, acceptRational, diagnostics);</span>
         // Rational alternatives have already inspected validation folds. They cannot decide
@@ -251,8 +251,8 @@ public final class ScientificEquationSearch {
     private static BiConsumer&lt;EquationModel, EquationModel&gt; rationalAlternatives(double[][] x, double[] y, int[][] folds,
             List&lt;EquationModel&gt; validated, BiConsumer&lt;EquationModel, EquationModel&gt; recordPair) {
 <span class="fc" id="L253">        return (free, fixed) -&gt; {</span>
-<span class="pc bpc" id="L254" title="1 of 2 branches missed.">            if (RationalCoordinateFit.compatible(free, fixed, x, y, folds[1])</span>
-<span class="pc bpc" id="L255" title="1 of 2 branches missed.">                    &amp;&amp; RationalCoordinateFit.compatible(free, fixed, x, y, folds[2])) {</span>
+<span class="fc bfc" id="L254" title="All 2 branches covered.">            if (RationalCoordinateFit.compatible(free, fixed, x, y, folds[1])</span>
+<span class="fc bfc" id="L255" title="All 2 branches covered.">                    &amp;&amp; RationalCoordinateFit.compatible(free, fixed, x, y, folds[2])) {</span>
 <span class="fc" id="L256">                validated.add(fixed);</span>
 <span class="fc" id="L257">                recordPair.accept(free, fixed);</span>
             }
@@ -282,8 +282,8 @@ public final class ScientificEquationSearch {
 <span class="fc" id="L282">        combined.sort(ModelValidation.ORDER);</span>
         // Keep the earlier discrete alternative available, but its relative-error preference
         // only applies while the earlier portfolio still supplies the relative winner.
-<span class="pc bpc" id="L285" title="3 of 4 branches missed.">        if (simple.isPresent() &amp;&amp; EquationSearchResult.lowestRelativeTail(combined).filter(additions::contains).isPresent()) {</span>
-<span class="nc" id="L286">            simple = Optional.empty();</span>
+<span class="pc bpc" id="L285" title="1 of 4 branches missed.">        if (simple.isPresent() &amp;&amp; EquationSearchResult.lowestRelativeTail(combined).filter(additions::contains).isPresent()) {</span>
+<span class="fc" id="L286">            simple = Optional.empty();</span>
         }
 <span class="fc" id="L288">        return new ValidatedAdditions(combined, simple);</span>
     }

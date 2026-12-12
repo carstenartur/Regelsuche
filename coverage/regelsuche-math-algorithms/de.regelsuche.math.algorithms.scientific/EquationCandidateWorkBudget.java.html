@@ -8,8 +8,8 @@ public record EquationCandidateWorkBudget(EquationCandidateBudget fitting, long 
 
 <span class="fc" id="L9">    public EquationCandidateWorkBudget {</span>
 <span class="fc" id="L10">        Objects.requireNonNull(fitting, &quot;fitting&quot;);</span>
-<span class="pc bpc" id="L11" title="2 of 4 branches missed.">        if (maxGenerationEvaluations &lt; 0 || maxGenerationEvaluations &gt; 1_000_000_000_000L) {</span>
-<span class="nc" id="L12">            throw new IllegalArgumentException(&quot;invalid maxGenerationEvaluations&quot;);</span>
+<span class="pc bpc" id="L11" title="1 of 4 branches missed.">        if (maxGenerationEvaluations &lt; 0 || maxGenerationEvaluations &gt; 1_000_000_000_000L) {</span>
+<span class="fc" id="L12">            throw new IllegalArgumentException(&quot;invalid maxGenerationEvaluations&quot;);</span>
         }
 <span class="fc" id="L14">    }</span>
 

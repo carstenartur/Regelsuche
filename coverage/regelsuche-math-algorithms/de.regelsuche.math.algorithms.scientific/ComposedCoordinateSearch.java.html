@@ -187,7 +187,7 @@ final class ComposedCoordinateSearch {
 <span class="fc" id="L187">        var rows = CoordinateFactorRows.from(y, factor);</span>
 <span class="pc bpc" id="L188" title="1 of 2 branches missed.">        if (rows == null) return null;</span>
 <span class="fc" id="L189">        var target = hypothesis.link().transform(rows.select(y), rows.select(factor));</span>
-<span class="pc bpc" id="L190" title="1 of 2 branches missed.">        if (target == null) return null;</span>
+<span class="fc bfc" id="L190" title="All 2 branches covered.">        if (target == null) return null;</span>
 <span class="fc" id="L191">        var first = columns.get(hypothesis.first()).formula();</span>
 <span class="fc bfc" id="L192" title="All 2 branches covered.">        var terms = hypothesis.second() &lt; 0 ? List.of(first) : List.of(first, columns.get(hypothesis.second()).formula());</span>
 <span class="fc" id="L193">        double[][] values = new double[terms.size()][];</span>

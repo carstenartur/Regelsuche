@@ -1,0 +1,123 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../../jacoco-resources/report.gif" type="image/gif"/><title>BoundedAffineScheduleProjection.java</title><link rel="stylesheet" href="../../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../../index.html" class="el_report">Regelsuche Coverage</a> &gt; <a href="../index.html" class="el_bundle">regelsuche-math-algorithms</a> &gt; <a href="index.source.html" class="el_package">de.regelsuche.math.algorithms.scientific</a> &gt; <span class="el_source">BoundedAffineScheduleProjection.java</span></div><h1>BoundedAffineScheduleProjection.java</h1><pre class="source lang-java linenums">package de.regelsuche.math.algorithms.scientific;
+
+import de.regelsuche.math.algorithms.certificates.CertificateWork;
+import java.util.Objects;
+import java.util.Optional;
+
+/**
+ * Joint projection of a control schedule onto boxes, one affine equation per knot and slew limits.
+ * The objective is half the sum of squared, scaled departures from the supplied reference.
+ * Dykstra's corrections couple all knots; this is not greedy clipping of an independently fitted
+ * schedule. See Boyle and Dykstra (1986), doi:10.1007/978-1-4613-9940-7_3, and Birgin and
+ * Raydan (2005), doi:10.1137/03060062X, on unreliable iterate-change stopping criteria.
+ * Whole-chain projections use ordinary PAVA (Yeganova and Wilbur, 2009, Section 2,
+ * doi:10.1007/s10957-008-9477-0). A bounded small active-face proposal reuses the core QR
+ * kernel. Numerical primal feasibility and a duality gap are checked before returning a schedule.
+ */
+public final class BoundedAffineScheduleProjection {
+    private BoundedAffineScheduleProjection() {}
+
+    /** Rates are physical control units per time unit; zero requires a constant control. */
+    public record Request(double[] times, double[][] coefficients, double[] targets,
+                          double[] reference, double[] scales, BoxBounds bounds, double[] maximumRates) {
+<span class="fc" id="L23">        public Request {</span>
+<span class="fc" id="L24">            Objects.requireNonNull(bounds);</span>
+<span class="fc" id="L25">            times = times.clone();</span>
+<span class="fc" id="L26">            coefficients = copy(coefficients);</span>
+<span class="fc" id="L27">            targets = targets.clone();</span>
+<span class="fc" id="L28">            reference = reference.clone();</span>
+<span class="fc" id="L29">            scales = scales.clone();</span>
+<span class="fc" id="L30">            maximumRates = maximumRates.clone();</span>
+<span class="fc" id="L31">            int rows = times.length, columns = reference.length;</span>
+<span class="pc bpc" id="L32" title="8 of 16 branches missed.">            if (rows &lt; 2 || rows &gt; 4096 || columns &lt; 1 || columns &gt; 64 || targets.length != rows</span>
+                    || coefficients.length != rows || scales.length != columns
+<span class="pc bpc" id="L34" title="1 of 2 branches missed.">                    || maximumRates.length != columns || bounds.lower().length != columns)</span>
+<span class="nc" id="L35">                throw new IllegalArgumentException(&quot;matching bounded schedule dimensions required&quot;);</span>
+<span class="fc" id="L36">            double[] lower = bounds.lower(), upper = bounds.upper();</span>
+<span class="fc bfc" id="L37" title="All 2 branches covered.">            for (int j = 0; j &lt; columns; j++) {</span>
+<span class="pc bpc" id="L38" title="4 of 8 branches missed.">                if (!Double.isFinite(reference[j]) || reference[j] &lt; lower[j] || reference[j] &gt; upper[j]</span>
+<span class="pc bpc" id="L39" title="2 of 4 branches missed.">                        || !(scales[j] &gt; 0) || !Double.isFinite(scales[j])</span>
+<span class="pc bpc" id="L40" title="1 of 2 branches missed.">                        || !(maximumRates[j] &gt;= 0) || !Double.isFinite(maximumRates[j]))</span>
+<span class="nc" id="L41">                    throw new IllegalArgumentException(&quot;finite reference, positive scales and nonnegative rates required&quot;);</span>
+            }
+<span class="fc bfc" id="L43" title="All 2 branches covered.">            for (int i = 0; i &lt; rows; i++) {</span>
+<span class="pc bpc" id="L44" title="2 of 6 branches missed.">                if (!Double.isFinite(times[i]) || i &gt; 0 &amp;&amp; (!(times[i] &gt; times[i - 1])</span>
+<span class="pc bpc" id="L45" title="3 of 6 branches missed.">                        || !Double.isFinite(times[i] - times[i - 1])) || !Double.isFinite(targets[i])</span>
+                        || coefficients[i].length != columns)
+<span class="nc" id="L47">                    throw new IllegalArgumentException(&quot;finite increasing times and matching affine rows required&quot;);</span>
+<span class="pc bpc" id="L48" title="1 of 4 branches missed.">                for (double coefficient : coefficients[i]) if (!Double.isFinite(coefficient))</span>
+<span class="nc" id="L49">                    throw new IllegalArgumentException(&quot;finite affine coefficients required&quot;);</span>
+            }
+<span class="fc" id="L51">        }</span>
+<span class="fc" id="L52">        @Override public double[] times() { return times.clone(); }</span>
+<span class="fc" id="L53">        @Override public double[][] coefficients() { return copy(coefficients); }</span>
+<span class="fc" id="L54">        @Override public double[] targets() { return targets.clone(); }</span>
+<span class="fc" id="L55">        @Override public double[] reference() { return reference.clone(); }</span>
+<span class="fc" id="L56">        @Override public double[] scales() { return scales.clone(); }</span>
+<span class="fc" id="L57">        @Override public double[] maximumRates() { return maximumRates.clone(); }</span>
+    }
+
+    /**
+     * Declared work includes preparation, constraint projections/checks, PAVA insertions/merges,
+     * Gram inner products and reserved QR column-pair updates (inner length at most 256).
+     * These units have different costs and are neither scalar FLOP counts nor a runtime ratio.
+     * maximumSweeps bounds outer Dykstra cycles. Once, after 64 cycles, an eligible small problem
+     * may propose at most 128 active faces within the same evaluation and memory limits.
+     */
+    public record Options(int maximumSweeps, int maximumEvaluations, double absoluteTolerance,
+                          double relativeTolerance, double dualityTolerance) {
+<span class="fc" id="L69">        public Options {</span>
+<span class="pc bpc" id="L70" title="5 of 10 branches missed.">            if (maximumSweeps &lt; 1 || maximumSweeps &gt; 200_000 || maximumEvaluations &lt; 1</span>
+                    || maximumEvaluations &gt; 4_000_000 || !(absoluteTolerance &gt;= 0)
+<span class="pc bpc" id="L72" title="5 of 10 branches missed.">                    || !Double.isFinite(absoluteTolerance) || !(relativeTolerance &gt; 0)</span>
+                    || relativeTolerance &gt; .01 || !(dualityTolerance &gt; 0) || dualityTolerance &gt; .01)
+<span class="nc" id="L74">                throw new IllegalArgumentException(&quot;finite bounded schedule projection options required&quot;);</span>
+<span class="fc" id="L75">        }</span>
+<span class="nc" id="L76">        public static Options defaults() { return new Options(20_000, 262_144, 1e-10, 1e-10, 1e-10); }</span>
+    }
+
+    /**
+     * Equation residuals are in original equation units. Rate excess is the positive part of
+     * abs(control change) - maximumRate * time step, in control-increment units.
+     * The duality gap is numerical, not an interval certificate.
+     */
+    public record Schedule(double[][] controls, double maximumEquationResidual, double maximumRateExcess,
+                           double scaledSquaredDeparture, double numericalDualityGap) {
+<span class="fc" id="L86">        public Schedule {</span>
+<span class="fc" id="L87">            controls = copy(controls);</span>
+<span class="pc bpc" id="L88" title="2 of 4 branches missed.">            if (!nonnegative(maximumEquationResidual) || !nonnegative(maximumRateExcess)</span>
+<span class="pc bpc" id="L89" title="2 of 4 branches missed.">                    || !nonnegative(scaledSquaredDeparture) || !nonnegative(numericalDualityGap))</span>
+<span class="nc" id="L90">                throw new IllegalArgumentException(&quot;finite schedule diagnostics required&quot;);</span>
+<span class="fc" id="L91">        }</span>
+<span class="fc" id="L92">        @Override public double[][] controls() { return copy(controls); }</span>
+    }
+
+    /** Nonconvergence is RESOURCE_LIMIT. INFEASIBLE requires a witnessed impossible local row. */
+    public record Result(Optional&lt;Schedule&gt; schedule, BoundedAffineProjection.Status status,
+                         int sweeps, int evaluations, String reason) {
+<span class="fc" id="L98">        public Result {</span>
+<span class="fc" id="L99">            Objects.requireNonNull(schedule);</span>
+<span class="fc" id="L100">            Objects.requireNonNull(status);</span>
+<span class="fc" id="L101">            Objects.requireNonNull(reason);</span>
+<span class="pc bpc" id="L102" title="2 of 4 branches missed.">            if (sweeps &lt; 0 || evaluations &lt; 0</span>
+<span class="pc bpc" id="L103" title="1 of 4 branches missed.">                    || schedule.isPresent() != (status == BoundedAffineProjection.Status.FEASIBLE))</span>
+<span class="nc" id="L104">                throw new IllegalArgumentException(&quot;inconsistent schedule projection result&quot;);</span>
+<span class="fc" id="L105">        }</span>
+    }
+
+<span class="fc" id="L108">    public static Result project(Request request, Options options) { return project(request, options, null); }</span>
+
+    /** A shared ledger preserves the caller's cancellation, deadline, memory and work limits. */
+    public static Result project(Request request, Options options, CertificateWork work) {
+<span class="fc" id="L112">        return new AffineScheduleSolver(Objects.requireNonNull(request), Objects.requireNonNull(options), work).solve();</span>
+    }
+
+    static double[][] copy(double[][] values) {
+<span class="fc" id="L116">        double[][] result = new double[values.length][];</span>
+<span class="fc bfc" id="L117" title="All 2 branches covered.">        for (int i = 0; i &lt; values.length; i++) result[i] = values[i].clone();</span>
+<span class="fc" id="L118">        return result;</span>
+    }
+
+<span class="pc bpc" id="L121" title="2 of 4 branches missed.">    private static boolean nonnegative(double value) { return value &gt;= 0 &amp;&amp; Double.isFinite(value); }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

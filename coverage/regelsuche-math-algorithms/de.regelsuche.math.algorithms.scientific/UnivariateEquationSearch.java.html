@@ -92,22 +92,15 @@ final class UnivariateEquationSearch {
 <span class="fc" id="L92">                String z = &quot;((x&quot; + column + &quot;-(&quot; + center + &quot;))/&quot; + scale + &quot;)&quot;;</span>
 <span class="fc" id="L93">                String expression = Double.toString(coefficients[degree]);</span>
 <span class="fc" id="L94">                var coordinate = ScientificFormula.normalizedInput(column, center, scale);</span>
-<span class="fc" id="L95">                var polynomial = ScientificFormula.literal(coefficients[degree]);</span>
-<span class="fc bfc" id="L96" title="All 2 branches covered.">                for (int j = degree - 1; j &gt;= 0; j--) {</span>
-<span class="fc" id="L97">                    polynomial = polynomial.multiply(coordinate).add(ScientificFormula.literal(coefficients[j]));</span>
-<span class="fc" id="L98">                    expression = &quot;(&quot; + expression + &quot;*&quot; + z + &quot;+(&quot; + coefficients[j] + &quot;))&quot;;</span>
+<span class="fc bfc" id="L95" title="All 2 branches covered.">                for (int j = degree - 1; j &gt;= 0; j--) {</span>
+<span class="fc" id="L96">                    expression = &quot;(&quot; + expression + &quot;*&quot; + z + &quot;+(&quot; + coefficients[j] + &quot;))&quot;;</span>
                 }
-<span class="fc" id="L100">                polynomial = polynomial.withDirectEvaluator(row -&gt; {</span>
-<span class="fc" id="L101">                    double t = (row[column] - center) / scale;</span>
-<span class="fc" id="L102">                    double value = coefficients[coefficients.length - 1];</span>
-<span class="fc bfc" id="L103" title="All 2 branches covered.">                    for (int j = coefficients.length - 2; j &gt;= 0; j--) value = value * t + coefficients[j];</span>
-<span class="fc" id="L104">                    return value;</span>
-                }, 2 + 2 * degree);
-<span class="fc" id="L106">                result.putIfAbsent(expression, new EquationModel(&quot;least-squares-degree-&quot; + degree, expression,</span>
+<span class="fc" id="L98">                var polynomial = ScientificFormula.horner(coordinate, coefficients);</span>
+<span class="fc" id="L99">                result.putIfAbsent(expression, new EquationModel(&quot;least-squares-degree-&quot; + degree, expression,</span>
                     3 * degree + 1, degree + 1, polynomial));
             }
         }
-<span class="fc" id="L110">    }</span>
+<span class="fc" id="L103">    }</span>
 
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

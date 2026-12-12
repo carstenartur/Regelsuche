@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../../jacoco-resources/report.gif" type="image/gif"/><title>DarbouxAnalysisRequest.java</title><link rel="stylesheet" href="../../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../../index.html" class="el_report">Regelsuche Coverage</a> &gt; <a href="../index.html" class="el_bundle">regelsuche-discovery</a> &gt; <a href="index.source.html" class="el_package">de.regelsuche.discovery.darboux</a> &gt; <span class="el_source">DarbouxAnalysisRequest.java</span></div><h1>DarbouxAnalysisRequest.java</h1><pre class="source lang-java linenums">package de.regelsuche.discovery.darboux;
+
+import de.regelsuche.math.algorithms.dynamics.DarbouxIntegrals;
+import de.regelsuche.math.algorithms.dynamics.DarbouxPolynomials;
+import de.regelsuche.math.algorithms.dynamics.DarbouxSpectralSearch;
+import de.regelsuche.math.algorithms.iteration.IterationLimits;
+import java.util.List;
+import java.util.Objects;
+
+/** Exact declared fields and factors; measured trajectories are not implicitly rationalized. */
+public record DarbouxAnalysisRequest(DarbouxPolynomials.Field field, Operation operation, int maximumDegree,
+        List&lt;DarbouxPolynomials.Certificate&gt; factors, List&lt;DarbouxPolynomials.Point&gt; singularities, IterationLimits limits) {
+<span class="fc" id="L13">    public enum Operation {</span>
+<span class="fc" id="L14">        FIRST_INTEGRALS, SPECTRAL_COFACTORS, SPECTRAL_FIRST_INTEGRALS,</span>
+<span class="fc" id="L15">        AUTOMATIC_SPECTRAL_COFACTORS, AUTOMATIC_SPECTRAL_FIRST_INTEGRALS;</span>
+<span class="pc bpc" id="L16" title="1 of 4 branches missed.">        public boolean automatic() { return this == AUTOMATIC_SPECTRAL_COFACTORS || this == AUTOMATIC_SPECTRAL_FIRST_INTEGRALS; }</span>
+<span class="pc bpc" id="L17" title="1 of 4 branches missed.">        public boolean constructsIntegrals() { return this != SPECTRAL_COFACTORS &amp;&amp; this != AUTOMATIC_SPECTRAL_COFACTORS; }</span>
+    }
+<span class="fc" id="L19">    public DarbouxAnalysisRequest {</span>
+<span class="fc" id="L20">        Objects.requireNonNull(field); Objects.requireNonNull(operation); Objects.requireNonNull(limits);</span>
+<span class="fc" id="L21">        factors = List.copyOf(factors); singularities = List.copyOf(singularities);</span>
+<span class="pc bpc" id="L22" title="2 of 4 branches missed.">        if (limits.maximumWork() &gt; DarbouxRequest.MAXIMUM_WORK || limits.maximumTerms() &gt; DarbouxRequest.MAXIMUM_TERMS</span>
+<span class="pc bpc" id="L23" title="1 of 2 branches missed.">                || limits.timeoutMillis() &gt; DarbouxRequest.MAXIMUM_TIMEOUT_MILLIS)</span>
+<span class="nc" id="L24">            throw new IllegalArgumentException(&quot;DARBOUX_PORTABLE_LIMIT&quot;);</span>
+<span class="pc bpc" id="L25" title="1 of 4 branches missed.">        for (var variable : field.dx().ring().variables()) if (!variable.id().matches(&quot;[A-Za-z][A-Za-z0-9_]{0,63}&quot;))</span>
+<span class="nc" id="L26">            throw new IllegalArgumentException(&quot;DARBOUX_VARIABLE_IDENTIFIER&quot;);</span>
+<span class="fc bfc" id="L27" title="All 2 branches covered.">        if (operation == Operation.FIRST_INTEGRALS) {</span>
+<span class="fc" id="L28">            new DarbouxIntegrals.Request(field, maximumDegree, factors);</span>
+<span class="pc bpc" id="L29" title="1 of 2 branches missed.">            if (!singularities.isEmpty()) throw new IllegalArgumentException(&quot;INTEGRALS_REQUIRE_NO_SPECTRAL_POINTS&quot;);</span>
+        } else {
+<span class="fc" id="L31">            new DarbouxSpectralSearch.Request(field, maximumDegree, singularities);</span>
+<span class="pc bpc" id="L32" title="1 of 2 branches missed.">            if (!factors.isEmpty()) throw new IllegalArgumentException(&quot;SPECTRAL_FACTORS_ARE_DISCOVERED&quot;);</span>
+<span class="fc bfc" id="L33" title="All 4 branches covered.">            if (operation.automatic() &amp;&amp; !singularities.isEmpty()) throw new IllegalArgumentException(&quot;AUTOMATIC_SINGULARITIES_REQUIRE_EMPTY_LIST&quot;);</span>
+        }
+<span class="fc" id="L35">    }</span>
+    public static DarbouxAnalysisRequest integrals(DarbouxIntegrals.Request request, IterationLimits limits) {
+<span class="fc" id="L37">        return new DarbouxAnalysisRequest(request.field(), Operation.FIRST_INTEGRALS, request.maximumPolynomialDegree(),</span>
+<span class="fc" id="L38">            request.factors(), List.of(), limits);</span>
+    }
+    public static DarbouxAnalysisRequest spectral(DarbouxSpectralSearch.Request request, boolean constructIntegrals,
+            IterationLimits limits) {
+<span class="fc bfc" id="L42" title="All 2 branches covered.">        return new DarbouxAnalysisRequest(request.field(), constructIntegrals ? Operation.SPECTRAL_FIRST_INTEGRALS</span>
+<span class="fc" id="L43">            : Operation.SPECTRAL_COFACTORS, request.maximumDegree(), List.of(), request.singularities(), limits);</span>
+    }
+    public static DarbouxAnalysisRequest automatic(DarbouxPolynomials.Field field, int maximumDegree,
+            boolean constructIntegrals, IterationLimits limits) {
+<span class="pc bpc" id="L47" title="1 of 2 branches missed.">        return new DarbouxAnalysisRequest(field, constructIntegrals ? Operation.AUTOMATIC_SPECTRAL_FIRST_INTEGRALS</span>
+<span class="pc" id="L48">            : Operation.AUTOMATIC_SPECTRAL_COFACTORS, maximumDegree, List.of(), List.of(), limits);</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

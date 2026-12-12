@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../../jacoco-resources/report.gif" type="image/gif"/><title>MonotoneChainProjection.java</title><link rel="stylesheet" href="../../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../../index.html" class="el_report">Regelsuche Coverage</a> &gt; <a href="../index.html" class="el_bundle">regelsuche-math-algorithms</a> &gt; <a href="index.source.html" class="el_package">de.regelsuche.math.algorithms.scientific</a> &gt; <span class="el_source">MonotoneChainProjection.java</span></div><h1>MonotoneChainProjection.java</h1><pre class="source lang-java linenums">package de.regelsuche.math.algorithms.scientific;
+
+/**
+ * Equal-weight Euclidean projection onto a nondecreasing chain by pooling adjacent violators.
+ * See Yeganova and Wilbur (2009), doi:10.1007/s10957-008-9477-0, Section 2; only the
+ * ordinary PAVA projection is used here, not their separate Lipschitz regression algorithm.
+ */
+final class MonotoneChainProjection {
+    private MonotoneChainProjection() {}
+
+    static double[] project(double[] values, Runnable charge) {
+<span class="fc" id="L12">        double[] means = new double[values.length], result = new double[values.length];</span>
+<span class="fc" id="L13">        int[] sizes = new int[values.length];</span>
+<span class="fc" id="L14">        int blocks = 0;</span>
+<span class="fc bfc" id="L15" title="All 2 branches covered.">        for (double value : values) {</span>
+<span class="fc" id="L16">            charge.run();</span>
+<span class="fc bfc" id="L17" title="All 2 branches covered.">            if (!Double.isFinite(value)) throw new ArithmeticException(&quot;NONFINITE_MONOTONE_INPUT&quot;);</span>
+<span class="fc" id="L18">            means[blocks] = value;</span>
+<span class="fc" id="L19">            sizes[blocks++] = 1;</span>
+<span class="fc bfc" id="L20" title="All 4 branches covered.">            while (blocks &gt; 1 &amp;&amp; means[blocks - 2] &gt; means[blocks - 1]) {</span>
+<span class="fc" id="L21">                charge.run();</span>
+<span class="fc" id="L22">                int left = blocks - 2, total = sizes[left] + sizes[left + 1];</span>
+<span class="fc" id="L23">                means[left] = means[left] * (sizes[left] / (double) total)</span>
+                        + means[left + 1] * (sizes[left + 1] / (double) total);
+<span class="pc bpc" id="L25" title="1 of 2 branches missed.">                if (!Double.isFinite(means[left])) throw new ArithmeticException(&quot;NONFINITE_MONOTONE_MEAN&quot;);</span>
+<span class="fc" id="L26">                sizes[left] = total;</span>
+<span class="fc" id="L27">                blocks--;</span>
+<span class="fc" id="L28">            }</span>
+        }
+<span class="fc" id="L30">        int position = 0;</span>
+<span class="fc bfc" id="L31" title="All 2 branches covered.">        for (int block = 0; block &lt; blocks; block++)</span>
+<span class="fc bfc" id="L32" title="All 2 branches covered.">            for (int i = 0; i &lt; sizes[block]; i++) result[position++] = means[block];</span>
+<span class="fc" id="L33">        return result;</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

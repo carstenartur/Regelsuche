@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../../jacoco-resources/report.gif" type="image/gif"/><title>EquationPredictCli.java</title><link rel="stylesheet" href="../../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../../index.html" class="el_report">Regelsuche Coverage</a> &gt; <a href="../index.html" class="el_bundle">regelsuche-discovery-sdk</a> &gt; <a href="index.source.html" class="el_package">de.regelsuche.sdk.discovery.cli</a> &gt; <span class="el_source">EquationPredictCli.java</span></div><h1>EquationPredictCli.java</h1><pre class="source lang-java linenums">package de.regelsuche.sdk.discovery.cli;
+
+import de.regelsuche.sdk.discovery.RegelsucheDiscovery;
+import java.io.BufferedInputStream;
+import java.io.BufferedOutputStream;
+import java.io.DataInputStream;
+import java.io.DataOutputStream;
+import java.io.IOException;
+
+/** Replays an RNP1 predictor on anonymous inputs, without training targets or another search. */
+public final class EquationPredictCli {
+    static final int REQUEST_MAGIC = 0x514E5031; // QNP1
+    static final int RESPONSE_MAGIC = 0x514E5231; // QNR1
+    static final int MAX_PROGRAM_BYTES = 1_048_576;
+    static final int MAX_ROWS = 1_000_000;
+
+    private EquationPredictCli() {}
+
+    public static void main(String[] args) throws IOException {
+<span class="nc bnc" id="L20" title="All 2 branches missed.">        if (args.length != 0) throw new IllegalArgumentException(&quot;native replay takes only binary standard input&quot;);</span>
+<span class="nc" id="L21">        try (var input = new DataInputStream(new BufferedInputStream(System.in));</span>
+<span class="nc" id="L22">             var output = new DataOutputStream(new BufferedOutputStream(System.out))) {</span>
+<span class="nc" id="L23">            predict(input, output);</span>
+        }
+<span class="nc" id="L25">    }</span>
+
+    static void predict(DataInputStream input, DataOutputStream output) throws IOException {
+<span class="pc bpc" id="L28" title="1 of 2 branches missed.">        if (input.readInt() != REQUEST_MAGIC) throw new IllegalArgumentException(&quot;invalid native replay request&quot;);</span>
+<span class="fc" id="L29">        int length = input.readInt();</span>
+<span class="pc bpc" id="L30" title="1 of 4 branches missed.">        if (length &lt; 12 || length &gt; MAX_PROGRAM_BYTES) throw new IllegalArgumentException(&quot;invalid native program length&quot;);</span>
+<span class="fc" id="L31">        var decoded = RegelsucheDiscovery.decodeNativeProgram(input.readNBytes(length));</span>
+<span class="fc" id="L32">        int rows = input.readInt();</span>
+<span class="fc" id="L33">        int columns = input.readInt();</span>
+<span class="pc bpc" id="L34" title="2 of 6 branches missed.">        if (rows &lt; 0 || rows &gt; MAX_ROWS || columns != decoded.columns()) {</span>
+<span class="fc" id="L35">            throw new IllegalArgumentException(&quot;invalid native replay matrix dimensions&quot;);</span>
+        }
+<span class="fc" id="L37">        output.writeInt(RESPONSE_MAGIC);</span>
+<span class="fc" id="L38">        output.writeInt(rows);</span>
+<span class="fc" id="L39">        double[] row = new double[columns];</span>
+<span class="fc bfc" id="L40" title="All 2 branches covered.">        for (int i = 0; i &lt; rows; i++) {</span>
+<span class="fc bfc" id="L41" title="All 2 branches covered.">            for (int j = 0; j &lt; columns; j++) row[j] = input.readDouble();</span>
+            // Raw bits preserve signed zero and the executing JVM's NaN representation.
+<span class="fc" id="L43">            output.writeLong(Double.doubleToRawLongBits(decoded.program().applyAsDouble(row)));</span>
+        }
+<span class="fc bfc" id="L45" title="All 2 branches covered.">        if (input.read() != -1) throw new IllegalArgumentException(&quot;trailing native replay data&quot;);</span>
+<span class="fc" id="L46">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

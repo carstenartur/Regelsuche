@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../../jacoco-resources/report.gif" type="image/gif"/><title>DynamicSparseEquationCandidates.java</title><link rel="stylesheet" href="../../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../../index.html" class="el_report">Regelsuche Coverage</a> &gt; <a href="../index.html" class="el_bundle">regelsuche-math-algorithms</a> &gt; <a href="index.source.html" class="el_package">de.regelsuche.math.algorithms.scientific</a> &gt; <span class="el_source">DynamicSparseEquationCandidates.java</span></div><h1>DynamicSparseEquationCandidates.java</h1><pre class="source lang-java linenums">package de.regelsuche.math.algorithms.scientific;
+
+import java.util.List;
+import java.util.Objects;
+
+/**
+ * Optional fitting-only sparse sums and log-space products over a growing portable dictionary.
+ * Inspired by HybridSR, Voigt et al., arXiv:2612.12051v1, section 3.1. This bounded
+ * implementation uses the existing QR and ordinary common fitter; it is not the complete
+ * HybridSR portfolio. The downstream validation boundary and default profiles are unchanged.
+ */
+public final class DynamicSparseEquationCandidates implements EquationCandidateProvider {
+    /** Zero growth rounds supplies the fixed-dictionary ablation with identical other ceilings. */
+    public record Limits(int maxRows, int maxColumns, int maxTerms, int maxRounds, int maxProposals,
+                         long maxNodeEvaluations, long maxLinearWork, int beamWidth, int maxShortlist) {
+        /** Preserves the original single greedy path and its canonical configuration. */
+        public Limits(int maxRows, int maxColumns, int maxTerms, int maxRounds, int maxProposals,
+                      long maxNodeEvaluations, long maxLinearWork) {
+<span class="fc" id="L19">            this(maxRows, maxColumns, maxTerms, maxRounds, maxProposals, maxNodeEvaluations, maxLinearWork, 1, 1);</span>
+<span class="fc" id="L20">        }</span>
+<span class="fc" id="L21">        public Limits {</span>
+<span class="pc bpc" id="L22" title="14 of 36 branches missed.">            if (maxRows &lt; 8 || maxRows &gt; 256 || maxColumns &lt; 16 || maxColumns &gt; 512</span>
+                    || maxTerms &lt; 1 || maxTerms &gt; 8 || maxRounds &lt; 0 || maxRounds &gt; 8
+                    || maxProposals &lt; 0 || maxProposals &gt; 128
+                    || maxNodeEvaluations &lt; 0 || maxNodeEvaluations &gt; 100_000_000L
+                    || maxLinearWork &lt; 0 || maxLinearWork &gt; 1_000_000_000L
+                    || beamWidth &lt; 1 || beamWidth &gt; 16 || maxShortlist &lt; 1 || maxShortlist &gt; 32) {
+<span class="fc" id="L28">                throw new IllegalArgumentException(&quot;invalid dynamic sparse limits&quot;);</span>
+            }
+<span class="fc" id="L30">        }</span>
+<span class="fc" id="L31">        public static Limits standard() { return new Limits(96, 256, 4, 2, 24, 5_000_000, 20_000_000); }</span>
+        /** Explicit bounded support search; every trial QR shares the same local algebra allowance. */
+        public Limits withBeam(int width, int shortlist) {
+<span class="fc" id="L34">            return new Limits(maxRows, maxColumns, maxTerms, maxRounds, maxProposals,</span>
+                    maxNodeEvaluations, maxLinearWork, width, shortlist);
+        }
+<span class="fc bfc" id="L37" title="All 4 branches covered.">        boolean greedy() { return beamWidth == 1 &amp;&amp; maxShortlist == 1; }</span>
+    }
+
+    private final Limits limits;
+
+<span class="nc" id="L42">    public DynamicSparseEquationCandidates() { this(Limits.standard()); }</span>
+<span class="fc" id="L43">    public DynamicSparseEquationCandidates(Limits limits) { this.limits = Objects.requireNonNull(limits, &quot;limits&quot;); }</span>
+<span class="fc" id="L44">    @Override public String id() { return &quot;dynamic_sparse&quot;; }</span>
+<span class="nc" id="L45">    public Limits limits() { return limits; }</span>
+<span class="nc" id="L46">    @Override public List&lt;ScientificFormula&gt; propose(EquationCandidateContext context) { return generate(context).proposals(); }</span>
+    @Override public Generation generate(EquationCandidateContext context) {
+<span class="nc" id="L48">        return generate(context, Objects.requireNonNull(context, &quot;context&quot;).budget().maxEvaluations());</span>
+    }
+    @Override public Generation generate(EquationCandidateContext context, long assignedGeneration) {
+<span class="fc" id="L51">        new EquationCandidateWorkBudget(Objects.requireNonNull(context, &quot;context&quot;).budget(), assignedGeneration);</span>
+<span class="fc" id="L52">        return new DynamicSparseEquationRun(context, limits, assignedGeneration).generate();</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

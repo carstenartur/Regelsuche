@@ -52,7 +52,7 @@ final class SymbolicCoefficientRecovery {
     static EquationModel variant(EquationModel raw) {
 <span class="fc bfc" id="L53" title="All 4 branches covered.">        if (raw.fittedParameterCount() &lt; 1 || raw.signalComponent().isPresent()) return null;</span>
 <span class="fc" id="L54">        var formula = raw.formula().orElse(null);</span>
-<span class="fc bfc" id="L55" title="All 4 branches covered.">        if (formula == null || formula.portableTree().isEmpty()) return null;</span>
+<span class="pc bpc" id="L55" title="1 of 4 branches missed.">        if (formula == null || formula.portableTree().isEmpty()) return null;</span>
 <span class="fc" id="L56">        var candidate = rebuild(formula.tree(), false);</span>
 <span class="fc bfc" id="L57" title="All 2 branches covered.">        if (candidate.tree().equals(formula.tree())) return null;</span>
 <span class="fc" id="L58">        return new EquationModel(&quot;symbolic_coefficients_&quot; + raw.family(), candidate.expression(),</span>

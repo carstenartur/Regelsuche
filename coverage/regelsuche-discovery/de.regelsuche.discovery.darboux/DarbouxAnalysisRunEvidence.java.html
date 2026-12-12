@@ -1,0 +1,94 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../../jacoco-resources/report.gif" type="image/gif"/><title>DarbouxAnalysisRunEvidence.java</title><link rel="stylesheet" href="../../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../../index.html" class="el_report">Regelsuche Coverage</a> &gt; <a href="../index.html" class="el_bundle">regelsuche-discovery</a> &gt; <a href="index.source.html" class="el_package">de.regelsuche.discovery.darboux</a> &gt; <span class="el_source">DarbouxAnalysisRunEvidence.java</span></div><h1>DarbouxAnalysisRunEvidence.java</h1><pre class="source lang-java linenums">package de.regelsuche.discovery.darboux;
+
+import de.regelsuche.math.algorithms.dynamics.DarbouxIntegrals;
+import de.regelsuche.math.algorithms.dynamics.DarbouxPolynomials;
+import de.regelsuche.math.algorithms.dynamics.DarbouxSpectralSearch;
+import java.util.Objects;
+
+/** Whole-run transport claims; explicit identity replay is required to establish mathematical validity. */
+public record DarbouxAnalysisRunEvidence(DarbouxAnalysisRequest request, DarbouxSpectralSearch.Result spectral,
+        DarbouxIntegrals.Result integrals, String reason, long work) {
+    public static final String SCHEMA = &quot;regelsuche.darboux-analysis-run/v1&quot;;
+<span class="fc" id="L12">    public DarbouxAnalysisRunEvidence {</span>
+<span class="fc" id="L13">        Objects.requireNonNull(request);</span>
+<span class="fc" id="L14">        validateRunAccounting(request, reason, work);</span>
+<span class="fc" id="L15">        validateOperation(request.operation(), spectral, integrals);</span>
+<span class="fc" id="L16">        long spectralWork = validateSpectral(request, spectral);</span>
+<span class="fc" id="L17">        long integralWork = validateIntegrals(request, integrals);</span>
+<span class="pc bpc" id="L18" title="1 of 4 branches missed.">        if (spectralWork &gt; work || integralWork &gt; work - spectralWork)</span>
+<span class="fc" id="L19">            throw new IllegalArgumentException(&quot;DARBOUX_NESTED_WORK_EXCEEDS_TOTAL&quot;);</span>
+<span class="pc bpc" id="L20" title="1 of 2 branches missed.">        if (retainedCells(spectral, integrals) &gt; request.limits().maximumTerms())</span>
+<span class="nc" id="L21">            throw new IllegalArgumentException(&quot;DARBOUX_ANALYSIS_EVIDENCE_TERM_LIMIT&quot;);</span>
+<span class="fc" id="L22">    }</span>
+
+    private static void validateRunAccounting(DarbouxAnalysisRequest request, String reason, long work) {
+<span class="pc bpc" id="L25" title="4 of 8 branches missed.">        if (reason == null || !reason.matches(&quot;[A-Z_]{1,128}&quot;) || work &lt; 0 || work &gt; request.limits().maximumWork())</span>
+<span class="nc" id="L26">            throw new IllegalArgumentException(&quot;INVALID_DARBOUX_ANALYSIS_ACCOUNTING&quot;);</span>
+<span class="fc" id="L27">    }</span>
+
+    private static void validateOperation(DarbouxAnalysisRequest.Operation operation,
+            DarbouxSpectralSearch.Result spectral, DarbouxIntegrals.Result integrals) {
+<span class="pc bpc" id="L31" title="1 of 4 branches missed.">        if (operation == DarbouxAnalysisRequest.Operation.FIRST_INTEGRALS &amp;&amp; spectral != null</span>
+<span class="pc bpc" id="L32" title="1 of 4 branches missed.">                || !operation.constructsIntegrals() &amp;&amp; integrals != null)</span>
+<span class="nc" id="L33">            throw new IllegalArgumentException(&quot;DARBOUX_ANALYSIS_OPERATION_MISMATCH&quot;);</span>
+<span class="fc" id="L34">    }</span>
+
+    /** Validate the optional child and return its declared contribution to total work. */
+    private static long validateSpectral(DarbouxAnalysisRequest request, DarbouxSpectralSearch.Result spectral) {
+<span class="fc bfc" id="L38" title="All 2 branches covered.">        if (spectral == null) return 0;</span>
+<span class="fc" id="L39">        validateSpectralRank(spectral);</span>
+<span class="fc" id="L40">        validateSpectralCounters(spectral, request.limits().maximumWork());</span>
+<span class="pc bpc" id="L41" title="1 of 4 branches missed.">        for (var certificate : spectral.certificates()) if (!request.field().equals(certificate.source())</span>
+<span class="pc bpc" id="L42" title="1 of 2 branches missed.">                || certificate.polynomial().totalDegree() &gt; request.maximumDegree())</span>
+<span class="nc" id="L43">            throw new IllegalArgumentException(&quot;DARBOUX_SPECTRAL_SOURCE_MISMATCH&quot;);</span>
+<span class="fc" id="L44">        return spectral.work();</span>
+    }
+
+    private static void validateSpectralRank(DarbouxSpectralSearch.Result spectral) {
+<span class="pc bpc" id="L48" title="2 of 4 branches missed.">        if (spectral.cofactorSupportSize() &lt; 0 || spectral.cofactorSupportSize() &gt; 45</span>
+<span class="pc bpc" id="L49" title="2 of 4 branches missed.">                || spectral.interpolationRank() &lt; 0 || spectral.interpolationRank() &gt; spectral.cofactorSupportSize()</span>
+<span class="fc bfc" id="L50" title="All 2 branches covered.">                || spectral.status() == DarbouxSpectralSearch.Status.COMPLETE_FOR_RATIONAL_COFACTORS</span>
+<span class="pc bpc" id="L51" title="1 of 2 branches missed.">                    &amp;&amp; spectral.interpolationRank() != spectral.cofactorSupportSize())</span>
+<span class="nc" id="L52">            throw new IllegalArgumentException(&quot;INVALID_DARBOUX_SPECTRAL_ACCOUNTING&quot;);</span>
+<span class="fc" id="L53">    }</span>
+
+    private static void validateSpectralCounters(DarbouxSpectralSearch.Result spectral, long maximumWork) {
+<span class="pc bpc" id="L56" title="2 of 6 branches missed.">        if (spectral.work() &lt; 0 || spectral.work() &gt; maximumWork || spectral.spectralAssignments() &lt; 0</span>
+<span class="pc bpc" id="L57" title="2 of 4 branches missed.">                || spectral.spectralRejections() &lt; 0 || spectral.linearSolves() &lt; 0</span>
+<span class="pc bpc" id="L58" title="1 of 2 branches missed.">                || spectral.spectralRejections() &gt; spectral.spectralAssignments()</span>
+<span class="pc bpc" id="L59" title="1 of 2 branches missed.">                || spectral.linearSolves() &gt; spectral.spectralAssignments() - spectral.spectralRejections())</span>
+<span class="fc" id="L60">            throw new IllegalArgumentException(&quot;INVALID_DARBOUX_SPECTRAL_ACCOUNTING&quot;);</span>
+<span class="fc" id="L61">    }</span>
+
+    /** Validate the optional child and return its declared contribution to total work. */
+    private static long validateIntegrals(DarbouxAnalysisRequest request, DarbouxIntegrals.Result integrals) {
+<span class="fc bfc" id="L65" title="All 2 branches covered.">        if (integrals == null) return 0;</span>
+<span class="pc bpc" id="L66" title="1 of 4 branches missed.">        if (integrals.work() &lt; 0 || integrals.work() &gt; request.limits().maximumWork())</span>
+<span class="fc" id="L67">            throw new IllegalArgumentException(&quot;INVALID_DARBOUX_INTEGRAL_ACCOUNTING&quot;);</span>
+<span class="pc bpc" id="L68" title="1 of 4 branches missed.">        for (var certificate : integrals.certificates()) if (!request.field().equals(certificate.source())</span>
+<span class="pc bpc" id="L69" title="1 of 2 branches missed.">                || certificate.polynomialPart().totalDegree() &gt; request.maximumDegree())</span>
+<span class="nc" id="L70">            throw new IllegalArgumentException(&quot;DARBOUX_INTEGRAL_SOURCE_MISMATCH&quot;);</span>
+<span class="fc" id="L71">        return integrals.work();</span>
+    }
+
+    public boolean complete() {
+<span class="fc bfc" id="L75" title="All 2 branches covered.">        return &quot;DECLARED_DARBOUX_ANALYSIS_COMPLETE&quot;.equals(reason)</span>
+<span class="pc bpc" id="L76" title="1 of 4 branches missed.">            &amp;&amp; (request.operation() == DarbouxAnalysisRequest.Operation.FIRST_INTEGRALS || spectral != null</span>
+<span class="pc bpc" id="L77" title="1 of 2 branches missed.">                &amp;&amp; spectral.status() == DarbouxSpectralSearch.Status.COMPLETE_FOR_RATIONAL_COFACTORS)</span>
+<span class="pc bpc" id="L78" title="2 of 4 branches missed.">            &amp;&amp; (!request.operation().constructsIntegrals() || integrals != null</span>
+<span class="pc bpc" id="L79" title="1 of 2 branches missed.">                &amp;&amp; integrals.status() == DarbouxIntegrals.Status.COMPLETE_FOR_DECLARED_ANSATZ);</span>
+    }
+    public int verifiedIdentityCount() {
+<span class="pc bpc" id="L82" title="2 of 4 branches missed.">        return (spectral == null ? 0 : spectral.certificates().size()) + (integrals == null ? 0 : integrals.certificates().size());</span>
+    }
+    static long retainedCells(DarbouxSpectralSearch.Result spectral, DarbouxIntegrals.Result integrals) {
+<span class="fc" id="L85">        long count = 0;</span>
+<span class="fc bfc" id="L86" title="All 4 branches covered.">        if (spectral != null) for (var c : spectral.certificates()) count += 1L + c.polynomial().termCount() + c.cofactor().termCount();</span>
+<span class="fc bfc" id="L87" title="All 4 branches covered.">        if (integrals != null) for (var c : integrals.certificates()) {</span>
+<span class="fc" id="L88">            count += 1L + c.polynomialPart().termCount();</span>
+<span class="fc bfc" id="L89" title="All 2 branches covered.">            for (var factor : c.factors()) count += 1L + factor.factor().termCount();</span>
+<span class="fc" id="L90">        }</span>
+<span class="fc" id="L91">        return count;</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

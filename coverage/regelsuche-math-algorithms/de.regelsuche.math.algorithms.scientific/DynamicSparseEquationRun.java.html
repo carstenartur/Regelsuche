@@ -1,0 +1,335 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../../jacoco-resources/report.gif" type="image/gif"/><title>DynamicSparseEquationRun.java</title><link rel="stylesheet" href="../../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../../index.html" class="el_report">Regelsuche Coverage</a> &gt; <a href="../index.html" class="el_bundle">regelsuche-math-algorithms</a> &gt; <a href="index.source.html" class="el_package">de.regelsuche.math.algorithms.scientific</a> &gt; <span class="el_source">DynamicSparseEquationRun.java</span></div><h1>DynamicSparseEquationRun.java</h1><pre class="source lang-java linenums">package de.regelsuche.math.algorithms.scientific;
+
+import static de.regelsuche.math.algorithms.scientific.ScientificFormula.input;
+import static de.regelsuche.math.algorithms.scientific.ScientificFormula.literal;
+
+import de.regelsuche.ast.Expr;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Comparator;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.Set;
+import java.util.function.UnaryOperator;
+
+/** One invocation's bounded dictionary, fitting-only front and distinct work ledgers. */
+final class DynamicSparseEquationRun {
+<span class="fc" id="L21">    private static final List&lt;UnaryOperator&lt;ScientificFormula&gt;&gt; UNARY = List.of(</span>
+            ScientificFormula::sin, ScientificFormula::cos, ScientificFormula::exp,
+            ScientificFormula::log, ScientificFormula::sqrt, ScientificFormula::tanh,
+<span class="fc" id="L24">            formula -&gt; formula.pow(literal(2)), formula -&gt; literal(1).divide(formula));</span>
+<span class="fc" id="L25">    private record Term(ScientificFormula formula, double[] values, double[] direction) {}</span>
+
+    private final EquationCandidateContext context;
+    private final DynamicSparseEquationCandidates.Limits limits;
+    private final long nodeLimit;
+<span class="fc" id="L30">    private final List&lt;Term&gt; dictionary = new ArrayList&lt;&gt;();</span>
+<span class="fc" id="L31">    private final Set&lt;Expr&gt; seen = new HashSet&lt;&gt;();</span>
+<span class="fc" id="L32">    private final Map&lt;Expr, Term&gt; logged = new HashMap&lt;&gt;();</span>
+<span class="fc" id="L33">    private final Set&lt;Expr&gt; invalidLogs = new HashSet&lt;&gt;();</span>
+<span class="fc" id="L34">    private final List&lt;FittingFormulaArchive.Entry&gt; archive = new ArrayList&lt;&gt;();</span>
+<span class="fc" id="L35">    private final List&lt;ScientificFormula&gt; useful = new ArrayList&lt;&gt;();</span>
+<span class="fc" id="L36">    private final Set&lt;String&gt; reasons = new HashSet&lt;&gt;();</span>
+    private double[][] x;
+    private double[] target;
+    private double[] response;
+    private double[] logResponse;
+    private double scale;
+    private double sign;
+    private long nodes;
+    private long linearWork;
+    private int attempted;
+    private int fits;
+    private int rounds;
+<span class="fc" id="L48">    private String status = &quot;COMPLETED&quot;;</span>
+
+    DynamicSparseEquationRun(EquationCandidateContext context, DynamicSparseEquationCandidates.Limits limits,
+<span class="fc" id="L51">                             long assignedGeneration) {</span>
+<span class="fc" id="L52">        this.context = context;</span>
+<span class="fc" id="L53">        this.limits = limits;</span>
+<span class="fc" id="L54">        nodeLimit = Math.min(assignedGeneration, limits.maxNodeEvaluations());</span>
+<span class="fc" id="L55">    }</span>
+
+    EquationCandidateProvider.Generation generate() {
+<span class="fc bfc" id="L58" title="All 2 branches covered.">        if (stopped()) return result();</span>
+<span class="pc bpc" id="L59" title="2 of 4 branches missed.">        if (context.budget().maxCandidates() == 0 || context.budget().maxEvaluations() == 0</span>
+<span class="pc bpc" id="L60" title="2 of 6 branches missed.">                || limits.maxProposals() == 0 || nodeLimit == 0 || limits.maxLinearWork() == 0) {</span>
+<span class="fc" id="L61">            status = &quot;DISABLED&quot;;</span>
+<span class="fc" id="L62">            return result();</span>
+        }
+<span class="pc bpc" id="L64" title="1 of 2 branches missed.">        if (context.observationCount() &lt; 8) { status = &quot;INSUFFICIENT_DATA&quot;; return result(); }</span>
+<span class="fc bfc" id="L65" title="All 2 branches covered.">        if (!sample()) return result();</span>
+<span class="fc" id="L66">        initialize();</span>
+<span class="fc" id="L67">        double previous = Double.POSITIVE_INFINITY;</span>
+<span class="pc bpc" id="L68" title="1 of 4 branches missed.">        for (int round = 0; round &lt;= limits.maxRounds() &amp;&amp; !stopped(); round++) {</span>
+<span class="fc" id="L69">            useful.clear();</span>
+<span class="fc" id="L70">            sparse(false);</span>
+<span class="pc bpc" id="L71" title="1 of 4 branches missed.">            if (logResponse != null &amp;&amp; !stopped()) sparse(true);</span>
+<span class="fc" id="L72">            rounds++;</span>
+<span class="fc" id="L73">            double best = archive.stream().mapToDouble(FittingFormulaArchive.Entry::error).min().orElse(Double.POSITIVE_INFINITY);</span>
+<span class="fc bfc" id="L74" title="All 2 branches covered.">            if (round == limits.maxRounds()) { reasons.add(&quot;GROWTH_ROUNDS&quot;); break; }</span>
+<span class="fc bfc" id="L75" title="All 4 branches covered.">            if (round &gt; 0 &amp;&amp; !(best &lt; previous * (1 - 1e-10))) break;</span>
+<span class="fc" id="L76">            previous = best;</span>
+<span class="fc" id="L77">            int before = dictionary.size();</span>
+<span class="fc" id="L78">            grow();</span>
+<span class="pc bpc" id="L79" title="1 of 2 branches missed.">            if (dictionary.size() == before) break;</span>
+        }
+<span class="fc" id="L81">        return result();</span>
+    }
+
+    private boolean sample() {
+<span class="fc" id="L85">        var allX = context.measurements();</span>
+<span class="fc" id="L86">        var allY = context.targets();</span>
+<span class="fc" id="L87">        int count = Math.min(allY.length, limits.maxRows());</span>
+<span class="fc bfc" id="L88" title="All 2 branches covered.">        if (!linear(8L * count)) return false;</span>
+<span class="pc bpc" id="L89" title="1 of 2 branches missed.">        if (count &lt; allY.length) reasons.add(&quot;ROW_SAMPLE&quot;);</span>
+<span class="fc" id="L90">        x = new double[count][];</span>
+<span class="fc" id="L91">        target = new double[count];</span>
+<span class="fc" id="L92">        response = new double[count];</span>
+<span class="fc bfc" id="L93" title="All 2 branches covered.">        for (int row = 0; row &lt; count; row++) {</span>
+<span class="fc" id="L94">            int source = row * (allY.length - 1) / (count - 1);</span>
+<span class="fc" id="L95">            x[row] = allX[source];</span>
+<span class="fc" id="L96">            target[row] = allY[source];</span>
+<span class="fc" id="L97">            scale = Math.max(scale, Math.abs(target[row]));</span>
+        }
+<span class="pc bpc" id="L99" title="1 of 2 branches missed.">        if (!(scale &gt; 0)) { status = &quot;DEGENERATE&quot;; return false; }</span>
+<span class="fc bfc" id="L100" title="All 2 branches covered.">        for (int row = 0; row &lt; count; row++) response[row] = target[row] / scale;</span>
+<span class="pc bpc" id="L101" title="1 of 2 branches missed.">        if (BidirectionalEquationIndex.direction(response) == null) { status = &quot;DEGENERATE&quot;; return false; }</span>
+<span class="fc" id="L102">        logarithmicResponse();</span>
+<span class="fc bfc" id="L103" title="All 2 branches covered.">        return !stopped();</span>
+    }
+
+    private void logarithmicResponse() {
+<span class="fc" id="L107">        sign = Math.signum(response[0]);</span>
+<span class="pc bpc" id="L108" title="1 of 6 branches missed.">        if (sign == 0 || Arrays.stream(response).anyMatch(value -&gt; Math.signum(value) != sign)) return;</span>
+<span class="fc" id="L109">        var values = new double[response.length];</span>
+<span class="fc bfc" id="L110" title="All 2 branches covered.">        for (int row = 0; row &lt; values.length; row++) {</span>
+<span class="fc bfc" id="L111" title="All 2 branches covered.">            if (!nodes(2)) return;</span>
+<span class="fc" id="L112">            values[row] = Math.log(Math.abs(response[row]));</span>
+<span class="pc bpc" id="L113" title="1 of 2 branches missed.">            if (!Double.isFinite(values[row])) return;</span>
+        }
+<span class="fc" id="L115">        logResponse = values;</span>
+<span class="fc" id="L116">    }</span>
+
+    private void initialize() {
+<span class="fc" id="L119">        var axes = new ArrayList&lt;ScientificFormula&gt;();</span>
+<span class="fc bfc" id="L120" title="All 2 branches covered.">        for (int column = 0; column &lt; context.featureCount(); column++) {</span>
+<span class="fc" id="L121">            var axis = input(column);</span>
+<span class="fc" id="L122">            axes.add(axis);</span>
+<span class="fc" id="L123">            add(axis);</span>
+        }
+<span class="fc" id="L125">        context.seeds().stream().limit(12).forEach(this::add);</span>
+<span class="fc bfc" id="L126" title="All 4 branches covered.">        for (var operation : UNARY) for (var axis : axes) add(operation.apply(axis));</span>
+        // The fit archive can expose useful subexpressions without parsing display strings.
+<span class="fc bfc" id="L128" title="All 2 branches covered.">        for (var seed : context.seeds().stream().limit(8).toList()) {</span>
+<span class="fc bfc" id="L129" title="All 2 branches covered.">            for (var tree : FormulaTreeOps.subtrees(seed.tree()).stream().limit(16).toList()) {</span>
+<span class="fc bfc" id="L130" title="All 2 branches covered.">                if (!FormulaTreeOps.literal(tree)) add(ScientificFormula.fromPortableTree(tree, context.featureCount()));</span>
+<span class="fc" id="L131">            }</span>
+<span class="fc" id="L132">        }</span>
+<span class="fc" id="L133">    }</span>
+
+    private void add(ScientificFormula formula) {
+<span class="fc bfc" id="L136" title="All 4 branches covered.">        if (stopped() || seen.contains(formula.tree())) return;</span>
+<span class="fc bfc" id="L137" title="All 2 branches covered.">        if (dictionary.size() &gt;= limits.maxColumns()) { reasons.add(&quot;DICTIONARY_COLUMNS&quot;); return; }</span>
+<span class="pc bpc" id="L138" title="1 of 2 branches missed.">        if (attempted &gt;= 8 * limits.maxColumns()) { reasons.add(&quot;TERM_ATTEMPTS&quot;); return; }</span>
+<span class="fc" id="L139">        attempted++;</span>
+<span class="fc" id="L140">        seen.add(formula.tree());</span>
+<span class="fc" id="L141">        var term = term(formula);</span>
+<span class="fc bfc" id="L142" title="All 2 branches covered.">        if (term != null) dictionary.add(term);</span>
+<span class="fc" id="L143">    }</span>
+
+    private Term term(ScientificFormula formula) {
+<span class="fc" id="L146">        int size = FormulaTreeOps.nodes(formula.tree());</span>
+<span class="pc bpc" id="L147" title="1 of 4 branches missed.">        if (!linear(size) || !FormulaTreeOps.withinBounds(formula, context.featureCount(), context.budget())) return null;</span>
+<span class="fc" id="L148">        var values = values(formula);</span>
+<span class="fc bfc" id="L149" title="All 4 branches covered.">        if (values == null || !linear(8L * values.length)) return null;</span>
+<span class="fc" id="L150">        var direction = BidirectionalEquationIndex.direction(values);</span>
+<span class="fc bfc" id="L151" title="All 2 branches covered.">        return direction == null ? null : new Term(formula, values, direction);</span>
+    }
+
+    private List&lt;Term&gt; terms(boolean product) {
+<span class="fc bfc" id="L155" title="All 2 branches covered.">        if (!product) return List.copyOf(dictionary);</span>
+<span class="fc" id="L156">        var result = new ArrayList&lt;Term&gt;();</span>
+<span class="fc bfc" id="L157" title="All 2 branches covered.">        for (var source : dictionary) {</span>
+<span class="pc bpc" id="L158" title="1 of 2 branches missed.">            if (stopped()) break;</span>
+<span class="fc" id="L159">            var key = source.formula().tree();</span>
+<span class="pc bpc" id="L160" title="1 of 2 branches missed.">            if (invalidLogs.contains(key)) continue;</span>
+<span class="fc" id="L161">            var term = logged.get(key);</span>
+<span class="fc bfc" id="L162" title="All 2 branches covered.">            if (term == null) {</span>
+<span class="fc" id="L163">                term = term(source.formula().abs().log());</span>
+<span class="fc bfc" id="L164" title="All 2 branches covered.">                if (term == null) { invalidLogs.add(key); continue; }</span>
+<span class="fc" id="L165">                logged.put(key, term);</span>
+            }
+<span class="fc" id="L167">            result.add(term);</span>
+<span class="fc" id="L168">        }</span>
+<span class="fc" id="L169">        return result;</span>
+    }
+
+    private void sparse(boolean product) {
+<span class="fc" id="L173">        var pool = terms(product);</span>
+<span class="fc bfc" id="L174" title="All 2 branches covered.">        if (!limits.greedy()) { sparseBeam(pool, product); return; }</span>
+<span class="fc" id="L175">        var selected = new ArrayList&lt;Term&gt;();</span>
+<span class="fc bfc" id="L176" title="All 2 branches covered.">        double[] y = product ? logResponse : response;</span>
+<span class="fc" id="L177">        var residual = centered(y);</span>
+<span class="pc bpc" id="L178" title="1 of 2 branches missed.">        if (residual == null) return;</span>
+<span class="fc" id="L179">        double previous = Double.POSITIVE_INFINITY;</span>
+<span class="pc bpc" id="L180" title="1 of 4 branches missed.">        for (int count = 0; count &lt; limits.maxTerms() &amp;&amp; !stopped(); count++) {</span>
+<span class="fc" id="L181">            var choice = choose(pool, selected, residual);</span>
+<span class="pc bpc" id="L182" title="1 of 2 branches missed.">            if (choice == null) break;</span>
+<span class="fc" id="L183">            selected.add(choice);</span>
+<span class="fc" id="L184">            var fit = fit(selected, y);</span>
+<span class="pc bpc" id="L185" title="2 of 6 branches missed.">            if (fit == null || !Double.isFinite(fit.sse()) || !(fit.sse() &lt; previous)) break;</span>
+<span class="fc" id="L186">            previous = fit.sse();</span>
+<span class="fc" id="L187">            residual = fit.residual();</span>
+<span class="fc" id="L188">            retain(materialize(selected, fit, product), product);</span>
+<span class="fc" id="L189">            useful.add(choice.formula());</span>
+<span class="fc bfc" id="L190" title="All 2 branches covered.">            if (fit.sse() &lt;= 1e-24 * y.length) break;</span>
+        }
+<span class="fc" id="L192">    }</span>
+
+    private void sparseBeam(List&lt;Term&gt; pool, boolean product) {
+<span class="fc" id="L195">        reasons.add(&quot;SUPPORT_BEAM&quot;);</span>
+<span class="fc" id="L196">        reasons.add(&quot;SUPPORT_SHORTLIST&quot;);</span>
+<span class="fc" id="L197">        var directions = pool.stream().map(Term::direction).toArray(double[][]::new);</span>
+<span class="fc" id="L198">        var search = new DynamicSparseSupportBeam.Limits(limits.maxTerms(), limits.beamWidth(), limits.maxShortlist());</span>
+<span class="fc bfc" id="L199" title="All 2 branches covered.">        DynamicSparseSupportBeam.search(directions, product ? logResponse : response, search,</span>
+<span class="fc" id="L200">                new DynamicSparseSupportBeam.Work() {</span>
+<span class="fc" id="L201">                    @Override public boolean reserve(long units) { return linear(units); }</span>
+<span class="fc" id="L202">                    @Override public boolean stopped() { return DynamicSparseEquationRun.this.stopped(); }</span>
+                    @Override public ResidualSpectrumSearch.Fit fit(List&lt;Integer&gt; indices) {
+<span class="fc bfc" id="L204" title="All 2 branches covered.">                        return DynamicSparseEquationRun.this.fit(indices.stream().map(pool::get).toList(), product ? logResponse : response);</span>
+                    }
+                    @Override public void retain(DynamicSparseSupportBeam.Support support) {
+<span class="fc" id="L207">                        var selected = support.indices().stream().map(pool::get).toList();</span>
+<span class="fc" id="L208">                        DynamicSparseEquationRun.this.retain(materialize(selected, support.fit(), product), product);</span>
+<span class="fc" id="L209">                        selected.stream().map(Term::formula).forEach(useful::add);</span>
+<span class="fc" id="L210">                    }</span>
+                });
+<span class="fc" id="L212">    }</span>
+
+    private double[] centered(double[] values) {
+<span class="pc bpc" id="L215" title="1 of 2 branches missed.">        if (!linear(3L * values.length)) return null;</span>
+<span class="fc" id="L216">        double mean = Arrays.stream(values).average().orElseThrow();</span>
+<span class="fc" id="L217">        return Arrays.stream(values).map(value -&gt; value - mean).toArray();</span>
+    }
+
+    private Term choose(List&lt;Term&gt; pool, List&lt;Term&gt; selected, double[] residual) {
+<span class="fc" id="L221">        Term best = null;</span>
+<span class="fc" id="L222">        double correlation = 0;</span>
+<span class="fc bfc" id="L223" title="All 2 branches covered.">        for (var candidate : pool) {</span>
+<span class="fc bfc" id="L224" title="All 2 branches covered.">            if (selected.contains(candidate)) continue;</span>
+<span class="pc bpc" id="L225" title="1 of 2 branches missed.">            if (!linear(2L * residual.length)) return null;</span>
+<span class="fc" id="L226">            double value = Math.abs(CoordinateDictionary.dot(candidate.direction(), residual));</span>
+<span class="pc bpc" id="L227" title="1 of 4 branches missed.">            if (Double.isFinite(value) &amp;&amp; value &gt; correlation) { best = candidate; correlation = value; }</span>
+<span class="fc" id="L228">        }</span>
+<span class="fc" id="L229">        return best;</span>
+    }
+
+    private ResidualSpectrumSearch.Fit fit(List&lt;Term&gt; selected, double[] y) {
+<span class="fc" id="L233">        long count = selected.size();</span>
+        // Dimension-based reservation for QR, copies, centering and residual replay; not hardware FLOPs.
+<span class="fc" id="L235">        long reservation = y.length * (8 * count * count + 24 * count + 16) + 8 * count * count * count;</span>
+<span class="pc bpc" id="L236" title="1 of 2 branches missed.">        if (!linear(reservation)) return null;</span>
+<span class="fc" id="L237">        fits++;</span>
+<span class="fc" id="L238">        return ResidualSpectrumSearch.profile(selected.stream().map(Term::values).toArray(double[][]::new), y, new double[0]);</span>
+    }
+
+    private static ScientificFormula materialize(List&lt;Term&gt; selected, ResidualSpectrumSearch.Fit fit, boolean product) {
+<span class="fc" id="L242">        var formula = literal(fit.intercept());</span>
+<span class="fc bfc" id="L243" title="All 2 branches covered.">        for (int index = 0; index &lt; selected.size(); index++) {</span>
+<span class="fc" id="L244">            formula = formula.add(literal(fit.slopes()[index]).multiply(selected.get(index).formula()));</span>
+        }
+<span class="fc bfc" id="L246" title="All 2 branches covered.">        return product ? formula.exp() : formula;</span>
+    }
+
+    private void retain(ScientificFormula formula, boolean product) {
+        // Products are fitted to log(abs(y/scale)); preserve the observed constant sign explicitly.
+<span class="fc bfc" id="L251" title="All 2 branches covered.">        formula = literal(product ? sign * scale : scale).multiply(formula);</span>
+<span class="pc bpc" id="L252" title="1 of 2 branches missed.">        if (!linear(FormulaTreeOps.nodes(formula.tree())) || !ScientificFormulaFit.assessStructure(formula,</span>
+<span class="fc bfc" id="L253" title="All 2 branches covered.">                context.featureCount(), context.observationCount(), context.budget()).eligible()) return;</span>
+<span class="fc" id="L254">        var predicted = values(formula);</span>
+<span class="pc bpc" id="L255" title="2 of 4 branches missed.">        if (predicted == null || !linear(8L * target.length)) return;</span>
+<span class="fc" id="L256">        double error = BidirectionalEquationRun.normalizedError(predicted, target);</span>
+<span class="pc bpc" id="L257" title="1 of 2 branches missed.">        if (!Double.isFinite(error)) return;</span>
+<span class="fc" id="L258">        archive.add(new FittingFormulaArchive.Entry(formula, error));</span>
+<span class="pc bpc" id="L259" title="1 of 2 branches missed.">        if (archive.size() &gt; 2 * limits.maxProposals()) {</span>
+<span class="nc" id="L260">            var retained = FittingFormulaArchive.select(archive, limits.maxProposals());</span>
+<span class="nc" id="L261">            archive.clear();</span>
+<span class="nc" id="L262">            archive.addAll(retained);</span>
+        }
+<span class="fc" id="L264">    }</span>
+
+    private void grow() {
+<span class="fc" id="L267">        var starts = new LinkedHashMap&lt;Expr, ScientificFormula&gt;();</span>
+<span class="fc" id="L268">        archive.stream().sorted(Comparator.comparingDouble(FittingFormulaArchive.Entry::error)).limit(4)</span>
+<span class="fc" id="L269">                .forEach(entry -&gt; starts.putIfAbsent(entry.formula().tree(), entry.formula()));</span>
+<span class="fc" id="L270">        useful.stream().limit(8).forEach(formula -&gt; starts.putIfAbsent(formula.tree(), formula));</span>
+<span class="fc bfc" id="L271" title="All 4 branches covered.">        for (var operation : UNARY) for (var formula : starts.values()) add(operation.apply(formula));</span>
+<span class="fc" id="L272">        var factors = useful.stream().limit(8).toList();</span>
+<span class="fc bfc" id="L273" title="All 2 branches covered.">        for (int left = 0; left &lt; factors.size(); left++) {</span>
+<span class="fc bfc" id="L274" title="All 2 branches covered.">            for (int right = 0; right &lt; left; right++) {</span>
+<span class="fc" id="L275">                add(factors.get(left).multiply(factors.get(right)));</span>
+<span class="fc" id="L276">                add(factors.get(left).divide(factors.get(right)));</span>
+<span class="fc" id="L277">                add(factors.get(right).divide(factors.get(left)));</span>
+            }
+        }
+<span class="fc" id="L280">    }</span>
+
+    private double[] values(ScientificFormula formula) {
+<span class="fc" id="L283">        int size = FormulaTreeOps.nodes(formula.tree());</span>
+<span class="fc" id="L284">        var values = new double[x.length];</span>
+<span class="fc bfc" id="L285" title="All 2 branches covered.">        for (int row = 0; row &lt; values.length; row++) {</span>
+<span class="pc bpc" id="L286" title="1 of 2 branches missed.">            if (!nodes(size)) return null;</span>
+<span class="fc" id="L287">            values[row] = formula.applyAsDouble(x[row]);</span>
+<span class="fc bfc" id="L288" title="All 2 branches covered.">            if (!Double.isFinite(values[row])) return null;</span>
+        }
+<span class="fc" id="L290">        return values;</span>
+    }
+
+    private boolean nodes(long amount) {
+<span class="pc bpc" id="L294" title="1 of 2 branches missed.">        if (stopped()) return false;</span>
+<span class="fc bfc" id="L295" title="All 2 branches covered.">        if (amount &gt; nodeLimit - nodes) { status = &quot;WORK_LIMIT&quot;; reasons.add(&quot;GENERATION_EVALUATIONS&quot;); return false; }</span>
+<span class="fc" id="L296">        nodes += amount;</span>
+<span class="fc" id="L297">        return true;</span>
+    }
+
+    private boolean linear(long amount) {
+<span class="pc bpc" id="L301" title="1 of 2 branches missed.">        if (stopped()) return false;</span>
+<span class="fc bfc" id="L302" title="All 2 branches covered.">        if (amount &gt; limits.maxLinearWork() - linearWork) { status = &quot;WORK_LIMIT&quot;; reasons.add(&quot;LINEAR_WORK&quot;); return false; }</span>
+<span class="fc" id="L303">        linearWork += amount;</span>
+<span class="fc" id="L304">        return true;</span>
+    }
+
+    private boolean stopped() {
+<span class="fc bfc" id="L308" title="All 2 branches covered.">        if (Thread.currentThread().isInterrupted()) status = &quot;CANCELLED&quot;;</span>
+<span class="fc bfc" id="L309" title="All 4 branches covered.">        return status.equals(&quot;CANCELLED&quot;) || status.equals(&quot;WORK_LIMIT&quot;);</span>
+    }
+
+    private EquationCandidateProvider.Generation result() {
+<span class="fc" id="L313">        int count = Math.min(limits.maxProposals(), context.budget().maxCandidates());</span>
+<span class="fc" id="L314">        var proposals = FittingFormulaArchive.select(archive, count).stream().map(FittingFormulaArchive.Entry::formula).toList();</span>
+<span class="fc" id="L315">        var bounds = new LinkedHashMap&lt;String, Long&gt;();</span>
+<span class="fc" id="L316">        bounds.put(&quot;maxRows&quot;, (long) limits.maxRows());</span>
+<span class="fc" id="L317">        bounds.put(&quot;maxColumns&quot;, (long) limits.maxColumns());</span>
+<span class="fc" id="L318">        bounds.put(&quot;maxTerms&quot;, (long) limits.maxTerms());</span>
+<span class="fc" id="L319">        bounds.put(&quot;maxRounds&quot;, (long) limits.maxRounds());</span>
+<span class="fc" id="L320">        bounds.put(&quot;maxProposals&quot;, (long) limits.maxProposals());</span>
+<span class="fc" id="L321">        bounds.put(&quot;maxNodeEvaluations&quot;, limits.maxNodeEvaluations());</span>
+<span class="fc" id="L322">        bounds.put(&quot;maxLinearWork&quot;, limits.maxLinearWork());</span>
+<span class="fc bfc" id="L323" title="All 2 branches covered.">        if (!limits.greedy()) {</span>
+<span class="fc" id="L324">            bounds.put(&quot;beamWidth&quot;, (long) limits.beamWidth());</span>
+<span class="fc" id="L325">            bounds.put(&quot;maxShortlist&quot;, (long) limits.maxShortlist());</span>
+        }
+<span class="fc bfc" id="L327" title="All 2 branches covered.">        var counters = Map.of(&quot;rows&quot;, (long) (x == null ? 0 : x.length), &quot;columns&quot;, (long) dictionary.size(),</span>
+<span class="fc" id="L328">                &quot;termAttempts&quot;, (long) attempted, &quot;rounds&quot;, (long) rounds, &quot;qrFits&quot;, (long) fits,</span>
+<span class="fc" id="L329">                &quot;linearWork&quot;, linearWork, &quot;proposals&quot;, (long) proposals.size());</span>
+<span class="fc bfc" id="L330" title="All 2 branches covered.">        var evidence = new EquationGenerationEvidence(&quot;dynamic_sparse&quot;, limits.greedy() ? &quot;dynamic-sparse/v1&quot; : &quot;dynamic-sparse-beam/v1&quot;, status,</span>
+                EquationCandidateWorkBudget.GENERATION_UNIT, nodeLimit, nodes, bounds, counters, reasons);
+<span class="fc" id="L332">        return new EquationCandidateProvider.Generation(proposals, Optional.of(evidence));</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

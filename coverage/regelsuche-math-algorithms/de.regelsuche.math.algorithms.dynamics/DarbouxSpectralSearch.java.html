@@ -1,0 +1,202 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../../jacoco-resources/report.gif" type="image/gif"/><title>DarbouxSpectralSearch.java</title><link rel="stylesheet" href="../../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../../index.html" class="el_report">Regelsuche Coverage</a> &gt; <a href="../index.html" class="el_bundle">regelsuche-math-algorithms</a> &gt; <a href="index.source.html" class="el_package">de.regelsuche.math.algorithms.dynamics</a> &gt; <span class="el_source">DarbouxSpectralSearch.java</span></div><h1>DarbouxSpectralSearch.java</h1><pre class="source lang-java linenums">package de.regelsuche.math.algorithms.dynamics;
+
+import de.regelsuche.math.algorithms.certificates.CertificateWork;
+import de.regelsuche.math.algorithms.equivalence.Rational;
+import de.regelsuche.math.algorithms.iteration.IterationLimits;
+import de.regelsuche.math.algorithms.linalg.ExactLinearSystem.ExactMatrix;
+import de.regelsuche.math.algorithms.linalg.ExactLinearSystem.RowOrigin;
+import de.regelsuche.math.algorithms.linalg.ExactRrefReduction;
+import de.regelsuche.math.algorithms.linalg.ExactRrefSolver;
+import de.regelsuche.polynomial.Monomial;
+import de.regelsuche.polynomial.SparsePolynomial;
+import de.regelsuche.representation.RepresentationBridge.Budget;
+import de.regelsuche.scalar.ExactRational;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Objects;
+import java.util.TreeSet;
+import java.util.function.BooleanSupplier;
+import java.util.stream.IntStream;
+
+/**
+ * Grid-free rational cofactor interpolation at verified rational singularities.
+ * Implements Duarte et al., arXiv:2612.09890v1, Corollary 4.4 and closure (C1),
+ * on the entire shifted Newton support. Full column rank is required; face-family
+ * factoring and algebraic singularity solving are not silently substituted.
+ */
+public final class DarbouxSpectralSearch {
+    private DarbouxSpectralSearch() { }
+<span class="fc" id="L29">    public enum Status { COMPLETE_FOR_RATIONAL_COFACTORS, INCONCLUSIVE }</span>
+
+    public record Request(DarbouxPolynomials.Field field, int maximumDegree, List&lt;DarbouxPolynomials.Point&gt; singularities) {
+<span class="fc" id="L32">        public Request {</span>
+<span class="fc" id="L33">            Objects.requireNonNull(field); singularities = List.copyOf(singularities);</span>
+<span class="fc" id="L34">            new DarbouxPolynomials.Search(field, maximumDegree, List.of(ExactRational.ZERO), singularities,</span>
+                DarbouxPolynomials.Pruning.NEWTON_AND_SINGULARITIES);
+<span class="fc" id="L36">        }</span>
+    }
+
+    /** Complete means rational coefficients at the declared degree, only after full-rank enumeration finishes. */
+    public record Result(Status status, List&lt;DarbouxPolynomials.Certificate&gt; certificates, String reason, long work,
+            int cofactorSupportSize, int interpolationRank, long spectralAssignments, long spectralRejections,
+            long linearSolves, List&lt;DarbouxPolynomials.Point&gt; interpolationPoints) {
+<span class="fc" id="L43">        public Result { Objects.requireNonNull(status); certificates = List.copyOf(certificates);</span>
+<span class="fc" id="L44">            interpolationPoints = List.copyOf(interpolationPoints); }</span>
+    }
+
+    /** Exact automatic point discovery for the explicitly supported rational field classes, then the same C1 search. */
+    public static Result searchAutomatically(DarbouxPolynomials.Field field, int maximumDegree, IterationLimits limits,
+            BooleanSupplier cancellation) {
+<span class="fc" id="L50">        new Request(field, maximumDegree, List.of());</span>
+<span class="fc" id="L51">        var work = new CertificateWork(limits, cancellation);</span>
+        try {
+<span class="fc" id="L53">            var points = DarbouxRationalSingularities.discover(field, work.remainingLimits(), cancellation);</span>
+<span class="fc" id="L54">            work.chargeCompleted(points.work());</span>
+<span class="pc bpc" id="L55" title="1 of 2 branches missed.">            if (points.status() != DarbouxRationalSingularities.Status.COMPLETE_RATIONAL_POINTS)</span>
+<span class="nc" id="L56">                return new Result(Status.INCONCLUSIVE, List.of(), points.reason(), work.used(), 0, 0, 0, 0, 0, List.of());</span>
+<span class="fc" id="L57">            var result = search(new Request(field, maximumDegree, points.points()), work.remainingLimits(3L * points.points().size()), cancellation);</span>
+<span class="fc" id="L58">            work.chargeCompleted(result.work());</span>
+<span class="fc" id="L59">            return new Result(result.status(), result.certificates(), result.reason(), work.used(), result.cofactorSupportSize(),</span>
+<span class="fc" id="L60">                result.interpolationRank(), result.spectralAssignments(), result.spectralRejections(), result.linearSolves(), result.interpolationPoints());</span>
+<span class="nc" id="L61">        } catch (CertificateWork.Stop stop) {</span>
+<span class="nc" id="L62">            return new Result(Status.INCONCLUSIVE, List.of(), stop.getMessage(), work.used(), 0, 0, 0, 0, 0, List.of());</span>
+        }
+    }
+
+    public static Result search(Request request, IterationLimits limits, BooleanSupplier cancellation) {
+<span class="fc" id="L67">        Objects.requireNonNull(request);</span>
+<span class="fc" id="L68">        var work = new CertificateWork(limits, cancellation);</span>
+<span class="fc" id="L69">        var certificates = new ArrayList&lt;DarbouxPolynomials.Certificate&gt;();</span>
+<span class="fc" id="L70">        var tally = new DarbouxLinearSystem.Tally();</span>
+<span class="fc" id="L71">        var selected = new ArrayList&lt;DarbouxPolynomials.Point&gt;();</span>
+<span class="fc" id="L72">        int supportSize = 0;</span>
+<span class="fc" id="L73">        int rank = 0;</span>
+<span class="fc" id="L74">        long assignments = 0;</span>
+<span class="fc" id="L75">        long rejections = 0;</span>
+        try {
+<span class="fc" id="L77">            var support = DarbouxSupport.cofactorSupport(request.field(), DarbouxPolynomials.Pruning.NEWTON_AND_SINGULARITIES, work);</span>
+<span class="fc" id="L78">            supportSize = support.size();</span>
+<span class="fc" id="L79">            var spectra = DarbouxSupport.spectra(new DarbouxPolynomials.Search(request.field(), request.maximumDegree(),</span>
+<span class="fc" id="L80">                List.of(ExactRational.ZERO), request.singularities(), DarbouxPolynomials.Pruning.NEWTON_AND_SINGULARITIES), work);</span>
+<span class="fc bfc" id="L81" title="All 2 branches covered.">            if (support.isEmpty()) {</span>
+<span class="fc" id="L82">                prescribed(request, SparsePolynomial.zero(request.field().dx().ring()), certificates, tally, 0, work, cancellation);</span>
+<span class="fc" id="L83">                return result(Status.COMPLETE_FOR_RATIONAL_COFACTORS, certificates, &quot;EMPTY_SUPPORT_ZERO_COFACTOR_COMPLETE&quot;,</span>
+                    work, 0, 0, 1, 0, tally.solves, selected);
+            }
+<span class="pc bpc" id="L86" title="1 of 2 branches missed.">            if (spectra.isEmpty()) return result(Status.INCONCLUSIVE, certificates, &quot;INSUFFICIENT_SINGULARITY_RANK&quot;,</span>
+                work, supportSize, 0, 0, 0, 0, selected);
+<span class="fc" id="L88">            var evaluation = new ArrayList&lt;List&lt;Rational&gt;&gt;();</span>
+<span class="fc bfc" id="L89" title="All 2 branches covered.">            for (var monomial : support) {</span>
+<span class="fc" id="L90">                var row = new ArrayList&lt;Rational&gt;();</span>
+<span class="fc bfc" id="L91" title="All 2 branches covered.">                for (var spectrum : spectra) row.add(Rational.fromExact(monomialValue(monomial, spectrum.point(), work)));</span>
+<span class="fc" id="L92">                evaluation.add(row);</span>
+<span class="fc" id="L93">            }</span>
+<span class="fc" id="L94">            long workspace = 16L * supportSize * (spectra.size() + supportSize + 1);</span>
+<span class="fc" id="L95">            work.cells(workspace);</span>
+<span class="fc" id="L96">            var pivots = reduce(evaluation, work).coefficientPivots();</span>
+<span class="fc" id="L97">            rank = pivots.size();</span>
+<span class="fc bfc" id="L98" title="All 2 branches covered.">            if (rank != supportSize) return result(Status.INCONCLUSIVE, certificates, &quot;INSUFFICIENT_SINGULARITY_RANK&quot;,</span>
+                work, supportSize, rank, 0, 0, 0, selected);
+<span class="fc" id="L100">            var selectedSpectra = new ArrayList&lt;DarbouxSupport.Spectrum&gt;();</span>
+<span class="fc" id="L101">            var inverseSystem = new ArrayList&lt;List&lt;Rational&gt;&gt;();</span>
+<span class="fc bfc" id="L102" title="All 2 branches covered.">            for (int i = 0; i &lt; supportSize; i++) {</span>
+<span class="fc" id="L103">                int pointIndex = pivots.get(i).column();</span>
+<span class="fc" id="L104">                selected.add(spectra.get(pointIndex).point()); selectedSpectra.add(spectra.get(pointIndex));</span>
+<span class="fc" id="L105">                var row = new ArrayList&lt;Rational&gt;();</span>
+<span class="fc bfc" id="L106" title="All 2 branches covered.">                for (int j = 0; j &lt; supportSize; j++) row.add(evaluation.get(j).get(pointIndex));</span>
+<span class="fc bfc" id="L107" title="All 4 branches covered.">                for (int j = 0; j &lt; supportSize; j++) row.add(i == j ? Rational.ONE.negate() : Rational.ZERO);</span>
+<span class="fc" id="L108">                inverseSystem.add(row);</span>
+            }
+<span class="fc" id="L110">            var inverseColumns = reduce(inverseSystem, work).nullspaceBasis();</span>
+<span class="fc" id="L111">            var values = new ArrayList&lt;List&lt;ExactRational&gt;&gt;();</span>
+<span class="fc bfc" id="L112" title="All 2 branches covered.">            for (var spectrum : selectedSpectra) values.add(rationalSpectralValues(spectrum, request.maximumDegree(), work));</span>
+<span class="fc" id="L113">            int[] digits = new int[supportSize];</span>
+            do {
+<span class="fc" id="L115">                work.charge(1); assignments++;</span>
+<span class="fc" id="L116">                var terms = DarbouxArithmetic.terms(request.field().dx().ring());</span>
+<span class="fc bfc" id="L117" title="All 2 branches covered.">                for (int i = 0; i &lt; supportSize; i++) {</span>
+<span class="fc" id="L118">                    var coefficient = ExactRational.ZERO;</span>
+<span class="fc bfc" id="L119" title="All 2 branches covered.">                    for (int j = 0; j &lt; supportSize; j++) coefficient = work.add(coefficient,</span>
+<span class="fc" id="L120">                        work.mul(inverseColumns.get(j).get(i).exactValue(), values.get(j).get(digits[j])));</span>
+<span class="pc bpc" id="L121" title="1 of 2 branches missed.">                    if (Math.max(coefficient.numerator().abs().bitLength(), coefficient.denominator().bitLength())</span>
+<span class="nc" id="L122">                            &gt; DarbouxPolynomials.MAX_COFACTOR_BITS) throw new CertificateWork.Stop(&quot;COFACTOR_INPUT_BIT_LIMIT&quot;);</span>
+<span class="fc bfc" id="L123" title="All 2 branches covered.">                    if (!coefficient.isZero()) terms.put(support.get(i), coefficient);</span>
+                }
+<span class="fc" id="L125">                var cofactor = new SparsePolynomial&lt;&gt;(request.field().dx().ring(), terms);</span>
+<span class="fc bfc" id="L126" title="All 2 branches covered.">                if (!DarbouxSupport.spectralMatch(cofactor, request.maximumDegree(), spectra, work)) { rejections++; continue; }</span>
+<span class="fc" id="L127">                prescribed(request, cofactor, certificates, tally, workspace, work, cancellation);</span>
+<span class="fc bfc" id="L128" title="All 2 branches covered.">            } while (advance(digits, values, work));</span>
+<span class="fc" id="L129">            return result(Status.COMPLETE_FOR_RATIONAL_COFACTORS, certificates, &quot;FULL_RANK_RATIONAL_SPECTRUM_COMPLETE&quot;,</span>
+                work, supportSize, rank, assignments, rejections, tally.solves, selected);
+<span class="fc" id="L131">        } catch (CertificateWork.Stop stop) {</span>
+<span class="fc" id="L132">            return result(Status.INCONCLUSIVE, certificates, stop.getMessage(), work, supportSize, rank,</span>
+                assignments, rejections, tally.solves, selected);
+        }
+    }
+
+    private static void prescribed(Request request, SparsePolynomial&lt;ExactRational&gt; cofactor,
+            List&lt;DarbouxPolynomials.Certificate&gt; certificates, DarbouxLinearSystem.Tally tally,
+            long retainedWorkspace, CertificateWork work, BooleanSupplier cancellation) {
+<span class="fc" id="L140">        var nested = new CertificateWork(work.remainingLimits(retainedWorkspace), cancellation);</span>
+<span class="fc" id="L141">        try { DarbouxLinearSystem.solve(new DarbouxPolynomials.Prescription(request.field(), cofactor, request.maximumDegree()),</span>
+            certificates, false, tally, nested, cancellation); }
+<span class="fc" id="L143">        finally { work.chargeCompleted(nested.used()); }</span>
+<span class="fc" id="L144">    }</span>
+
+    private static ExactRrefReduction reduce(List&lt;List&lt;Rational&gt;&gt; matrix, CertificateWork work) {
+<span class="fc" id="L147">        int columns = matrix.getFirst().size();</span>
+<span class="fc" id="L148">        work.cells(8L * matrix.size() * (columns + 1) + 6L * columns * (columns + 1));</span>
+<span class="fc" id="L149">        var result = new ExactRrefSolver().solveHomogeneous(new ExactMatrix(matrix),</span>
+<span class="fc" id="L150">            IntStream.range(0, columns).mapToObj(i -&gt; &quot;s&quot; + i).toList(),</span>
+<span class="fc" id="L151">            IntStream.range(0, matrix.size()).mapToObj(i -&gt; new RowOrigin(i, &quot;spectral interpolation row &quot; + i)).toList(),</span>
+<span class="fc" id="L152">            new Budget((int) Math.min(Integer.MAX_VALUE, work.remainingLimits().maximumWork())), work::charge);</span>
+<span class="pc bpc" id="L153" title="1 of 2 branches missed.">        if (result.status() == ExactRrefSolver.Status.BUDGET_INCONCLUSIVE) throw new CertificateWork.Stop(&quot;WORK_LIMIT&quot;);</span>
+<span class="pc" id="L154">        return result.reduction().orElseThrow(() -&gt; new IllegalStateException(&quot;DARBOUX_SPECTRAL_RREF_FAILED&quot;));</span>
+    }
+
+    private static List&lt;ExactRational&gt; rationalSpectralValues(DarbouxSupport.Spectrum spectrum, int degree,
+            CertificateWork work) {
+<span class="fc" id="L159">        var values = new TreeSet&lt;ExactRational&gt;();</span>
+<span class="fc" id="L160">        var discriminant = work.check(spectrum.discriminant());</span>
+<span class="fc" id="L161">        ExactRational root = null;</span>
+<span class="fc bfc" id="L162" title="All 2 branches covered.">        if (discriminant.numerator().signum() &gt;= 0) {</span>
+<span class="fc" id="L163">            var numerator = work.check(discriminant.numerator().sqrt());</span>
+<span class="fc" id="L164">            var denominator = work.check(discriminant.denominator().sqrt());</span>
+<span class="fc bfc" id="L165" title="All 2 branches covered.">            if (numerator.multiply(numerator).equals(discriminant.numerator())</span>
+<span class="pc bpc" id="L166" title="1 of 2 branches missed.">                    &amp;&amp; denominator.multiply(denominator).equals(discriminant.denominator())) root = new ExactRational(numerator, denominator);</span>
+        }
+<span class="fc bfc" id="L168" title="All 2 branches covered.">        if (root == null) {</span>
+            // A rational value requires equal multiplicities for an irrational or nonreal conjugate pair.
+<span class="fc bfc" id="L170" title="All 2 branches covered.">            for (int k = 0; k &lt;= degree / 2; k++) values.add(work.mul(ExactRational.integer(k), spectrum.trace()));</span>
+        } else {
+<span class="fc" id="L172">            var first = work.div(work.add(spectrum.trace(), root), ExactRational.integer(2));</span>
+<span class="fc" id="L173">            var second = work.div(work.sub(spectrum.trace(), root), ExactRational.integer(2));</span>
+<span class="fc bfc" id="L174" title="All 4 branches covered.">            for (int i = 0; i &lt;= degree; i++) for (int j = 0; j &lt;= degree - i; j++) values.add(work.add(</span>
+<span class="fc" id="L175">                work.mul(ExactRational.integer(i), first), work.mul(ExactRational.integer(j), second)));</span>
+        }
+<span class="fc" id="L177">        return List.copyOf(values);</span>
+    }
+
+    private static ExactRational monomialValue(Monomial monomial, DarbouxPolynomials.Point point, CertificateWork work) {
+<span class="fc" id="L181">        var value = ExactRational.ONE;</span>
+<span class="fc bfc" id="L182" title="All 2 branches covered.">        for (int i = 0; i &lt; monomial.exponent(0); i++) value = work.mul(value, point.x());</span>
+<span class="fc bfc" id="L183" title="All 2 branches covered.">        for (int i = 0; i &lt; monomial.exponent(1); i++) value = work.mul(value, point.y());</span>
+<span class="fc" id="L184">        return value;</span>
+    }
+
+    private static boolean advance(int[] digits, List&lt;List&lt;ExactRational&gt;&gt; values, CertificateWork work) {
+<span class="fc bfc" id="L188" title="All 2 branches covered.">        for (int i = digits.length - 1; i &gt;= 0; i--) {</span>
+<span class="fc" id="L189">            work.charge(1);</span>
+<span class="fc bfc" id="L190" title="All 2 branches covered.">            if (++digits[i] &lt; values.get(i).size()) return true;</span>
+<span class="fc" id="L191">            digits[i] = 0;</span>
+        }
+<span class="fc" id="L193">        return false;</span>
+    }
+
+    private static Result result(Status status, List&lt;DarbouxPolynomials.Certificate&gt; certificates, String reason,
+            CertificateWork work, int support, int rank, long assignments, long rejected, long solves,
+            List&lt;DarbouxPolynomials.Point&gt; points) {
+<span class="fc" id="L199">        return new Result(status, certificates, reason, work.used(), support, rank, assignments, rejected, solves, points);</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

@@ -66,17 +66,17 @@ final class JointFrequencySearch {
 <span class="fc bfc" id="L66" title="All 6 branches covered.">        for (Fit fit : bySize) if (fit != null &amp;&amp; fit.sse() &lt;= 1e-24 * trend.sse()) return;</span>
 <span class="fc" id="L67">        Fit pair = bySize[2];</span>
 <span class="pc bpc" id="L68" title="2 of 6 branches missed.">        Fit anchor = pair != null &amp;&amp; bySize[1] != null &amp;&amp; pair.sse() &lt; .85 * bySize[1].sse() ? pair : bySize[1];</span>
-<span class="pc bpc" id="L69" title="2 of 4 branches missed.">        if (anchor == null || anchor.sse() &gt; .5 * trend.sse()) return;</span>
-<span class="nc" id="L70">        var weak = JointSpectrum.peaks(axis.z(), anchor.residual(), 0).stream()</span>
-<span class="nc bnc" id="L71" title="All 2 branches missed.">                .filter(p -&gt; Arrays.stream(anchor.omega()).allMatch(w -&gt; Math.abs(w - p.frequency()) &gt; .5 * Math.PI))</span>
-<span class="nc" id="L72">                .limit(2).toList();</span>
-<span class="nc bnc" id="L73" title="All 2 branches missed.">        for (int count = 1; count &lt;= weak.size(); count++) {</span>
+<span class="pc bpc" id="L69" title="1 of 4 branches missed.">        if (anchor == null || anchor.sse() &gt; .5 * trend.sse()) return;</span>
+<span class="fc" id="L70">        var weak = JointSpectrum.peaks(axis.z(), anchor.residual(), 0).stream()</span>
+<span class="pc bnc" id="L71" title="All 2 branches missed.">                .filter(p -&gt; Arrays.stream(anchor.omega()).allMatch(w -&gt; Math.abs(w - p.frequency()) &gt; .5 * Math.PI))</span>
+<span class="fc" id="L72">                .limit(2).toList();</span>
+<span class="pc bpc" id="L73" title="1 of 2 branches missed.">        for (int count = 1; count &lt;= weak.size(); count++) {</span>
 <span class="nc" id="L74">            double[] group = Arrays.copyOf(anchor.omega(), anchor.omega().length + count);</span>
 <span class="nc bnc" id="L75" title="All 2 branches missed.">            for (int j = 0; j &lt; count; j++) group[anchor.omega().length + j] = weak.get(j).frequency();</span>
 <span class="nc" id="L76">            fitGroup(axis, y, group, bySize, maxOmega);</span>
 <span class="nc bnc" id="L77" title="All 2 branches missed.">            if (exact(bySize, group.length, trend)) return;</span>
         }
-<span class="nc" id="L79">    }</span>
+<span class="fc" id="L79">    }</span>
 
     private static boolean exact(Fit[] bySize, int size, Fit trend) {
 <span class="pc bpc" id="L82" title="1 of 4 branches missed.">        return bySize[size] != null &amp;&amp; bySize[size].sse() &lt;= trend.sse() * 1e-24;</span>

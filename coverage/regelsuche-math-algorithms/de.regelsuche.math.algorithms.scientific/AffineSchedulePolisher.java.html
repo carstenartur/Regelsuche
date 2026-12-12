@@ -1,0 +1,204 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../../jacoco-resources/report.gif" type="image/gif"/><title>AffineSchedulePolisher.java</title><link rel="stylesheet" href="../../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../../index.html" class="el_report">Regelsuche Coverage</a> &gt; <a href="../index.html" class="el_bundle">regelsuche-math-algorithms</a> &gt; <a href="index.source.html" class="el_package">de.regelsuche.math.algorithms.scientific</a> &gt; <span class="el_source">AffineSchedulePolisher.java</span></div><h1>AffineSchedulePolisher.java</h1><pre class="source lang-java linenums">package de.regelsuche.math.algorithms.scientific;
+
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.HashSet;
+import java.util.List;
+
+/**
+ * Bounded active-face proposals for a small identity-Hessian quadratic program.
+ * Face equations use the existing column-pivoted QR kernel. This is a proposal mechanism:
+ * cycling, dependent faces or an unfinished correction return no candidate, and the caller
+ * independently checks primal feasibility and the original numerical duality gap. Dual
+ * active-set background: Goldfarb and Idnani (1983), doi:10.1007/BF02591962. This own bounded
+ * proposal reuses Regelsuche's QR and does not implement that paper's full factor updates.
+ */
+final class AffineSchedulePolisher {
+<span class="fc" id="L17">    record Candidate(double[][] point, double[][] boxes, double[] affine,</span>
+                     double[][] upper, double[][] lower) {}
+<span class="fc" id="L19">    private record Inequality(int first, int second, int sign, double bound, int kind, int row, int column) {</span>
+<span class="fc bfc" id="L20" title="All 2 branches covered.">        double norm() { return second &lt; 0 ? 1 : Math.sqrt(2); }</span>
+<span class="fc bfc" id="L21" title="All 2 branches covered.">        double value(double[] point) { return sign * (point[first] - (second &lt; 0 ? 0 : point[second])); }</span>
+        double[] normal(int dimension) {
+<span class="fc" id="L23">            double[] result = new double[dimension];</span>
+<span class="fc" id="L24">            result[first] = sign / norm();</span>
+<span class="pc bpc" id="L25" title="1 of 2 branches missed.">            if (second &gt;= 0) result[second] = -sign / norm();</span>
+<span class="fc" id="L26">            return result;</span>
+        }
+    }
+<span class="fc" id="L29">    private record Equality(int row, double[] normal, double bound, double norm) {}</span>
+<span class="fc" id="L30">    private record Face(double[] point, double[] coefficients, double[][] vectors) {}</span>
+    private final double[][] normals, rateBounds;
+    private final double[] rhs, lower, upper;
+    private final int rows, columns, dimension;
+    private final Runnable charge;
+<span class="fc" id="L35">    private final List&lt;Equality&gt; equalities = new ArrayList&lt;&gt;();</span>
+<span class="fc" id="L36">    private final List&lt;Inequality&gt; inequalities = new ArrayList&lt;&gt;();</span>
+<span class="fc" id="L37">    private final List&lt;Double&gt; seeds = new ArrayList&lt;&gt;();</span>
+
+    AffineSchedulePolisher(double[][] normals, double[] rhs, double[] lower, double[] upper,
+<span class="fc" id="L40">                           double[][] rateBounds, Runnable charge) {</span>
+<span class="fc" id="L41">        this.normals = normals; this.rhs = rhs; this.lower = lower; this.upper = upper;</span>
+<span class="fc" id="L42">        this.rateBounds = rateBounds; this.charge = charge;</span>
+<span class="fc" id="L43">        rows = normals.length; columns = lower.length; dimension = rows * columns;</span>
+<span class="fc" id="L44">    }</span>
+
+    Candidate propose(double[][] boxes, double[][] upperSlews, double[][] lowerSlews) {
+<span class="fc" id="L47">        prepare(boxes, upperSlews, lowerSlews);</span>
+<span class="fc" id="L48">        var active = initialFace();</span>
+<span class="fc" id="L49">        var seen = new HashSet&lt;List&lt;Integer&gt;&gt;();</span>
+<span class="pc bpc" id="L50" title="1 of 2 branches missed.">        for (int attempt = 0; attempt &lt; 128; attempt++) {</span>
+<span class="fc" id="L51">            charge.run();</span>
+<span class="fc" id="L52">            List&lt;Integer&gt; key = active.stream().sorted().toList();</span>
+<span class="pc bpc" id="L53" title="1 of 2 branches missed.">            if (!seen.add(key)) return null;</span>
+<span class="fc" id="L54">            Face face = solve(active);</span>
+<span class="fc bfc" id="L55" title="All 2 branches covered.">            if (face == null) {</span>
+<span class="pc bpc" id="L56" title="1 of 2 branches missed.">                if (active.isEmpty()) return null;</span>
+<span class="fc" id="L57">                active.remove(active.size() - 1);</span>
+<span class="fc" id="L58">                continue;</span>
+            }
+<span class="fc" id="L60">            int negative = negativeMultiplier(face, active.size());</span>
+<span class="fc bfc" id="L61" title="All 2 branches covered.">            if (negative &gt;= 0) { active.remove(negative); continue; }</span>
+<span class="fc" id="L62">            int violated = worstViolation(face.point());</span>
+<span class="fc bfc" id="L63" title="All 2 branches covered.">            if (violated &lt; 0) return candidate(face, active);</span>
+<span class="pc bpc" id="L64" title="1 of 2 branches missed.">            if (active.contains(violated)) return null;</span>
+<span class="fc bfc" id="L65" title="All 2 branches covered.">            if (active.size() + equalities.size() == dimension) {</span>
+<span class="fc" id="L66">                int blocking = blockingDual(face, active, violated);</span>
+<span class="pc bpc" id="L67" title="1 of 2 branches missed.">                if (blocking &lt; 0) return null;</span>
+<span class="fc" id="L68">                active.remove(blocking);</span>
+            }
+<span class="fc" id="L70">            active.add(violated);</span>
+        }
+<span class="nc" id="L72">        return null;</span>
+    }
+
+    private void prepare(double[][] boxes, double[][] upperSlews, double[][] lowerSlews) {
+<span class="fc bfc" id="L76" title="All 2 branches covered.">        for (int i = 0; i &lt; rows; i++) {</span>
+<span class="fc" id="L77">            charge.run();</span>
+<span class="fc" id="L78">            double norm = 0;</span>
+<span class="fc bfc" id="L79" title="All 2 branches covered.">            for (double value : normals[i]) norm = Math.hypot(norm, value);</span>
+<span class="pc bpc" id="L80" title="1 of 2 branches missed.">            if (norm &gt; 0) {</span>
+<span class="fc" id="L81">                double[] vector = new double[dimension];</span>
+<span class="fc bfc" id="L82" title="All 2 branches covered.">                for (int j = 0; j &lt; columns; j++) vector[i * columns + j] = normals[i][j] / norm;</span>
+<span class="fc" id="L83">                equalities.add(new Equality(i, vector, rhs[i] / norm, norm));</span>
+            }
+<span class="fc bfc" id="L85" title="All 2 branches covered.">            for (int j = 0; j &lt; columns; j++) {</span>
+<span class="fc" id="L86">                int first = i * columns + j;</span>
+<span class="fc" id="L87">                add(new Inequality(first, -1, 1, upper[j], 0, i, j), Math.max(0, boxes[i][j]));</span>
+<span class="fc" id="L88">                add(new Inequality(first, -1, -1, -lower[j], 0, i, j), Math.max(0, -boxes[i][j]));</span>
+<span class="fc bfc" id="L89" title="All 2 branches covered.">                if (i &lt; rows - 1) {</span>
+<span class="fc" id="L90">                    add(new Inequality(first, first + columns, -1, rateBounds[i][j], 1, i, j), upperSlews[i][j]);</span>
+<span class="fc" id="L91">                    add(new Inequality(first, first + columns, 1, rateBounds[i][j], 2, i, j), lowerSlews[i][j]);</span>
+                }
+            }
+        }
+<span class="fc" id="L95">    }</span>
+
+<span class="fc" id="L97">    private void add(Inequality inequality, double seed) { inequalities.add(inequality); seeds.add(seed); }</span>
+
+    private ArrayList&lt;Integer&gt; initialFace() {
+<span class="fc" id="L100">        var order = new ArrayList&lt;Integer&gt;();</span>
+<span class="fc bfc" id="L101" title="All 4 branches covered.">        for (int i = 0; i &lt; inequalities.size(); i++) if (seeds.get(i) &gt; 0) order.add(i);</span>
+<span class="fc" id="L102">        order.sort(Comparator.comparingDouble((Integer i) -&gt; seeds.get(i)).reversed().thenComparingInt(i -&gt; i));</span>
+<span class="fc" id="L103">        return new ArrayList&lt;&gt;(order.subList(0, Math.min(order.size(), dimension - equalities.size())));</span>
+    }
+
+    private Face solve(List&lt;Integer&gt; active) {
+<span class="fc" id="L107">        int count = equalities.size() + active.size();</span>
+<span class="pc bpc" id="L108" title="1 of 2 branches missed.">        if (count == 0) return new Face(new double[dimension], new double[0], new double[0][]);</span>
+<span class="fc" id="L109">        double[][] vectors = new double[count][];</span>
+<span class="fc" id="L110">        double[] response = new double[count];</span>
+<span class="fc bfc" id="L111" title="All 2 branches covered.">        for (int i = 0; i &lt; equalities.size(); i++) {</span>
+<span class="fc" id="L112">            vectors[i] = equalities.get(i).normal(); response[i] = equalities.get(i).bound();</span>
+        }
+<span class="fc bfc" id="L114" title="All 2 branches covered.">        for (int i = 0; i &lt; active.size(); i++) {</span>
+<span class="fc" id="L115">            Inequality constraint = inequalities.get(active.get(i));</span>
+<span class="fc" id="L116">            vectors[equalities.size() + i] = constraint.normal(dimension);</span>
+<span class="fc" id="L117">            response[equalities.size() + i] = constraint.bound() / constraint.norm();</span>
+        }
+<span class="fc" id="L119">        double[] coefficients = solveCoefficients(vectors, response);</span>
+<span class="fc bfc" id="L120" title="All 2 branches covered.">        if (coefficients == null) return null;</span>
+<span class="fc" id="L121">        double[] point = new double[dimension];</span>
+<span class="fc bfc" id="L122" title="All 2 branches covered.">        for (int i = 0; i &lt; count; i++) {</span>
+<span class="fc" id="L123">            charge.run();</span>
+<span class="pc bpc" id="L124" title="1 of 2 branches missed.">            if (!Double.isFinite(coefficients[i])) return null;</span>
+<span class="fc bfc" id="L125" title="All 2 branches covered.">            for (int j = 0; j &lt; dimension; j++) point[j] = Math.fma(coefficients[i], vectors[i][j], point[j]);</span>
+        }
+<span class="pc bpc" id="L127" title="1 of 4 branches missed.">        for (double value : point) if (!Double.isFinite(value)) return null;</span>
+<span class="fc" id="L128">        return new Face(point, coefficients, vectors);</span>
+    }
+
+    private double[] solveCoefficients(double[][] vectors, double[] response) {
+<span class="fc" id="L132">        int count = vectors.length;</span>
+<span class="fc" id="L133">        double[][] gram = new double[count][count];</span>
+<span class="fc bfc" id="L134" title="All 4 branches covered.">        for (int i = 0; i &lt; count; i++) for (int j = 0; j &lt; count; j++) {</span>
+<span class="fc" id="L135">            charge.run();</span>
+<span class="fc bfc" id="L136" title="All 2 branches covered.">            for (int k = 0; k &lt; dimension; k++) gram[i][j] = Math.fma(vectors[i][k], vectors[j][k], gram[i][j]);</span>
+        }
+        // Reserve one bounded column-pair unit per QR deflation; inner vector lengths are &lt;=256.
+<span class="fc bfc" id="L139" title="All 4 branches covered.">        for (int i = 0; i &lt; count; i++) for (int j = 0; j &lt; count; j++) charge.run();</span>
+<span class="fc" id="L140">        return CenteredLeastSquares.solveUncenteredFullRank(gram, response);</span>
+    }
+
+    /** At a full face a new violated normal is dependent. Move in dual space until one
+     * existing nonnegative multiplier blocks that direction, and release that inequality. */
+    private int blockingDual(Face face, List&lt;Integer&gt; active, int entering) {
+<span class="fc" id="L146">        double[] normal = inequalities.get(entering).normal(dimension);</span>
+<span class="fc" id="L147">        double[] response = new double[face.vectors().length];</span>
+<span class="fc bfc" id="L148" title="All 2 branches covered.">        for (int i = 0; i &lt; response.length; i++) {</span>
+<span class="fc" id="L149">            charge.run();</span>
+<span class="fc bfc" id="L150" title="All 2 branches covered.">            for (int j = 0; j &lt; dimension; j++) response[i] = Math.fma(face.vectors()[i][j], normal[j], response[i]);</span>
+        }
+<span class="fc" id="L152">        double[] direction = solveCoefficients(face.vectors(), response);</span>
+<span class="pc bpc" id="L153" title="1 of 2 branches missed.">        if (direction == null) return -1;</span>
+<span class="fc" id="L154">        double distance = Double.POSITIVE_INFINITY;</span>
+<span class="fc" id="L155">        int blocking = -1;</span>
+<span class="fc bfc" id="L156" title="All 2 branches covered.">        for (int i = 0; i &lt; active.size(); i++) {</span>
+<span class="fc" id="L157">            double change = direction[equalities.size() + i];</span>
+<span class="fc bfc" id="L158" title="All 2 branches covered.">            if (change &gt; 1e-12) {</span>
+<span class="fc" id="L159">                double step = Math.max(0, -face.coefficients()[equalities.size() + i]) / change;</span>
+<span class="fc bfc" id="L160" title="All 2 branches covered.">                if (step &lt; distance) { distance = step; blocking = i; }</span>
+            }
+        }
+<span class="fc" id="L163">        return blocking;</span>
+    }
+
+    private int negativeMultiplier(Face face, int activeSize) {
+<span class="fc" id="L167">        double largestPositiveCoefficient = 1e-12;</span>
+<span class="fc" id="L168">        int remove = -1;</span>
+<span class="fc bfc" id="L169" title="All 2 branches covered.">        for (int i = 0; i &lt; activeSize; i++) {</span>
+<span class="fc" id="L170">            double coefficient = face.coefficients()[equalities.size() + i];</span>
+<span class="fc bfc" id="L171" title="All 2 branches covered.">            if (coefficient &gt; largestPositiveCoefficient) { largestPositiveCoefficient = coefficient; remove = i; }</span>
+        }
+<span class="fc" id="L173">        return remove;</span>
+    }
+
+    private int worstViolation(double[] point) {
+<span class="fc" id="L177">        double worst = 1e-12;</span>
+<span class="fc" id="L178">        int index = -1;</span>
+<span class="fc bfc" id="L179" title="All 2 branches covered.">        for (int i = 0; i &lt; inequalities.size(); i++) {</span>
+<span class="fc" id="L180">            charge.run();</span>
+<span class="fc" id="L181">            Inequality constraint = inequalities.get(i);</span>
+<span class="fc" id="L182">            double violation = (constraint.value(point) - constraint.bound()) / constraint.norm();</span>
+<span class="fc bfc" id="L183" title="All 2 branches covered.">            if (violation &gt; worst) { worst = violation; index = i; }</span>
+        }
+<span class="fc" id="L185">        return index;</span>
+    }
+
+    private Candidate candidate(Face face, List&lt;Integer&gt; active) {
+<span class="fc" id="L189">        double[][] point = new double[rows][columns], boxes = new double[rows][columns];</span>
+<span class="fc" id="L190">        double[][] up = new double[rows - 1][columns], down = new double[rows - 1][columns];</span>
+<span class="fc" id="L191">        double[] affine = new double[rows];</span>
+<span class="fc bfc" id="L192" title="All 2 branches covered.">        for (int i = 0; i &lt; rows; i++) System.arraycopy(face.point(), i * columns, point[i], 0, columns);</span>
+<span class="fc bfc" id="L193" title="All 2 branches covered.">        for (int i = 0; i &lt; equalities.size(); i++) affine[equalities.get(i).row()] = -face.coefficients()[i] / equalities.get(i).norm();</span>
+<span class="fc bfc" id="L194" title="All 2 branches covered.">        for (int i = 0; i &lt; active.size(); i++) {</span>
+<span class="fc" id="L195">            Inequality constraint = inequalities.get(active.get(i));</span>
+<span class="fc" id="L196">            double multiplier = Math.max(0, -face.coefficients()[equalities.size() + i]) / constraint.norm();</span>
+<span class="pc bpc" id="L197" title="1 of 2 branches missed.">            if (constraint.kind() == 0) boxes[constraint.row()][constraint.column()] += constraint.sign() * multiplier;</span>
+<span class="fc bfc" id="L198" title="All 2 branches covered.">            else if (constraint.kind() == 1) up[constraint.row()][constraint.column()] = multiplier;</span>
+<span class="fc" id="L199">            else down[constraint.row()][constraint.column()] = multiplier;</span>
+        }
+<span class="fc" id="L201">        return new Candidate(point, boxes, affine, up, down);</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

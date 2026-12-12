@@ -154,30 +154,37 @@ public final class ScientificNativeProgram implements ToDoubleFunction&lt;double
 
 <span class="nc" id="L155">    public int nodeCount() { return root.nodes(); }</span>
 
-<span class="fc" id="L157">    @Override public double applyAsDouble(double[] inputs) { return root.evaluate(inputs, null, null); }</span>
+    /**
+     * Projects only identical ordinary formula operations. Guards, specialized native
+     * arithmetic and unsupported function spellings are reported rather than removed.
+     * This accessor does not change algebraic search-seed or archive eligibility.
+     */
+<span class="fc" id="L162">    public ScientificExpressionExport expressionExport() { return ScientificExpressionExport.project(root); }</span>
+
+<span class="fc" id="L164">    @Override public double applyAsDouble(double[] inputs) { return root.evaluate(inputs, null, null); }</span>
 
     /** Tracing executes the same node methods as ordinary prediction and bounds retained events. */
     public Trace trace(double[] inputs, int maximumEvents) {
-<span class="pc bpc" id="L161" title="1 of 4 branches missed.">        if (maximumEvents &lt; 0 || maximumEvents &gt; MAX_TRACE_EVENTS) throw new IllegalArgumentException(&quot;native trace limit outside range&quot;);</span>
-<span class="fc" id="L162">        var recorder = new Recorder(maximumEvents);</span>
-<span class="fc" id="L163">        double result = root.evaluate(inputs, recorder, &quot;root&quot;);</span>
-<span class="fc bfc" id="L164" title="All 2 branches covered.">        return new Trace(Double.doubleToRawLongBits(result), recorder.events, recorder.count, recorder.count &gt; recorder.events.size());</span>
+<span class="pc bpc" id="L168" title="1 of 4 branches missed.">        if (maximumEvents &lt; 0 || maximumEvents &gt; MAX_TRACE_EVENTS) throw new IllegalArgumentException(&quot;native trace limit outside range&quot;);</span>
+<span class="fc" id="L169">        var recorder = new Recorder(maximumEvents);</span>
+<span class="fc" id="L170">        double result = root.evaluate(inputs, recorder, &quot;root&quot;);</span>
+<span class="fc bfc" id="L171" title="All 2 branches covered.">        return new Trace(Double.doubleToRawLongBits(result), recorder.events, recorder.count, recorder.count &gt; recorder.events.size());</span>
     }
 
     static final class Recorder {
         private final int maximum;
-<span class="fc" id="L169">        private final List&lt;Event&gt; events = new ArrayList&lt;&gt;();</span>
+<span class="fc" id="L176">        private final List&lt;Event&gt; events = new ArrayList&lt;&gt;();</span>
         private long count;
 
-<span class="fc" id="L172">        Recorder(int maximum) { this.maximum = maximum; }</span>
+<span class="fc" id="L179">        Recorder(int maximum) { this.maximum = maximum; }</span>
 
         void record(String path, EventKind kind, String operation, double result, boolean rejected, double... operands) {
-<span class="fc" id="L175">            count++;</span>
-<span class="fc bfc" id="L176" title="All 2 branches covered.">            if (events.size() == maximum) return;</span>
-<span class="fc" id="L177">            var bits = new ArrayList&lt;Long&gt;(operands.length);</span>
-<span class="fc bfc" id="L178" title="All 2 branches covered.">            for (double operand : operands) bits.add(Double.doubleToRawLongBits(operand));</span>
-<span class="fc" id="L179">            events.add(new Event(path, kind, operation, bits, Double.doubleToRawLongBits(result), rejected));</span>
-<span class="fc" id="L180">        }</span>
+<span class="fc" id="L182">            count++;</span>
+<span class="fc bfc" id="L183" title="All 2 branches covered.">            if (events.size() == maximum) return;</span>
+<span class="fc" id="L184">            var bits = new ArrayList&lt;Long&gt;(operands.length);</span>
+<span class="fc bfc" id="L185" title="All 2 branches covered.">            for (double operand : operands) bits.add(Double.doubleToRawLongBits(operand));</span>
+<span class="fc" id="L186">            events.add(new Event(path, kind, operation, bits, Double.doubleToRawLongBits(result), rejected));</span>
+<span class="fc" id="L187">        }</span>
     }
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

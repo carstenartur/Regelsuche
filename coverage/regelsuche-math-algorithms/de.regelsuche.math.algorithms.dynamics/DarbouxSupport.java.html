@@ -49,7 +49,7 @@ final class DarbouxSupport {
 <span class="fc" id="L49">        var yx = DarbouxArithmetic.derivative(request.field().dy(), 0, work);</span>
 <span class="fc" id="L50">        var yy = DarbouxArithmetic.derivative(request.field().dy(), 1, work);</span>
 <span class="fc bfc" id="L51" title="All 2 branches covered.">        for (var point : request.singularities()) {</span>
-<span class="pc bpc" id="L52" title="1 of 2 branches missed.">            if (!DarbouxArithmetic.evaluate(request.field().dx(), point, work).isZero()</span>
+<span class="fc bfc" id="L52" title="All 2 branches covered.">            if (!DarbouxArithmetic.evaluate(request.field().dx(), point, work).isZero()</span>
 <span class="fc bfc" id="L53" title="All 2 branches covered.">                    || !DarbouxArithmetic.evaluate(request.field().dy(), point, work).isZero()) {</span>
 <span class="fc" id="L54">                throw new IllegalArgumentException(&quot;SUPPLIED_POINT_IS_NOT_A_SINGULARITY&quot;);</span>
             }

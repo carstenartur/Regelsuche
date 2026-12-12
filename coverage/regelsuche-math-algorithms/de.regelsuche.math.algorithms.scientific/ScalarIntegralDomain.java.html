@@ -28,9 +28,9 @@ final class ScalarIntegralDomain {
 <span class="fc bfc" id="L28" title="All 2 branches covered.">        if (function.arguments().size() == 1) return unary(operation, left);</span>
 <span class="fc" id="L29">        var right = interval(function.arguments().get(1), lower, upper, visit);</span>
 <span class="pc bpc" id="L30" title="1 of 2 branches missed.">        if (right == null) return null;</span>
-<span class="pc bpc" id="L31" title="2 of 6 branches missed.">        return switch (operation) {</span>
+<span class="pc bpc" id="L31" title="1 of 6 branches missed.">        return switch (operation) {</span>
 <span class="fc" id="L32">            case ADD -&gt; outward(left.lower + right.lower, left.upper + right.upper);</span>
-<span class="nc" id="L33">            case SUBTRACT -&gt; outward(left.lower - right.upper, left.upper - right.lower);</span>
+<span class="fc" id="L33">            case SUBTRACT -&gt; outward(left.lower - right.upper, left.upper - right.lower);</span>
 <span class="fc" id="L34">            case MULTIPLY -&gt; multiply(left, right);</span>
 <span class="fc bfc" id="L35" title="All 4 branches covered.">            case DIVIDE -&gt; right.lower &lt;= 0 &amp;&amp; right.upper &gt;= 0 ? null</span>
 <span class="fc" id="L36">                    : multiply(left, outward(1 / right.upper, 1 / right.lower));</span>
@@ -44,9 +44,9 @@ final class ScalarIntegralDomain {
 <span class="fc" id="L44">            case SIN, COS -&gt; new Range(-1, 1);</span>
 <span class="nc" id="L45">            case TANH -&gt; outward(Math.tanh(input.lower), Math.tanh(input.upper));</span>
 <span class="fc" id="L46">            case EXP -&gt; outward(Math.exp(input.lower), Math.exp(input.upper));</span>
-<span class="pc bpc" id="L47" title="1 of 2 branches missed.">            case LOG -&gt; input.lower &gt; 0 ? outward(Math.log(input.lower), Math.log(input.upper)) : null;</span>
-<span class="pc bpc" id="L48" title="1 of 2 branches missed.">            case SQRT -&gt; input.lower &gt;= 0 ? outward(Math.sqrt(input.lower), Math.sqrt(input.upper)) : null;</span>
-<span class="pc bpc" id="L49" title="2 of 4 branches missed.">            case ABS -&gt; input.lower &gt;= 0 ? input : input.upper &lt;= 0</span>
+<span class="fc bfc" id="L47" title="All 2 branches covered.">            case LOG -&gt; input.lower &gt; 0 ? outward(Math.log(input.lower), Math.log(input.upper)) : null;</span>
+<span class="fc bfc" id="L48" title="All 2 branches covered.">            case SQRT -&gt; input.lower &gt;= 0 ? outward(Math.sqrt(input.lower), Math.sqrt(input.upper)) : null;</span>
+<span class="pc bpc" id="L49" title="1 of 4 branches missed.">            case ABS -&gt; input.lower &gt;= 0 ? input : input.upper &lt;= 0</span>
 <span class="pc" id="L50">                    ? new Range(-input.upper, -input.lower) : new Range(0, Math.max(-input.lower, input.upper));</span>
 <span class="nc" id="L51">            default -&gt; null;</span>
         };
@@ -63,10 +63,10 @@ final class ScalarIntegralDomain {
 <span class="pc bpc" id="L63" title="1 of 2 branches missed.">        if (exponent.lower != exponent.upper) return null;</span>
 <span class="fc" id="L64">        double e = exponent.lower;</span>
 <span class="pc bpc" id="L65" title="1 of 2 branches missed.">        boolean integer = Math.rint(e) == e;</span>
-<span class="pc bpc" id="L66" title="5 of 10 branches missed.">        if (!integer &amp;&amp; base.lower &lt; 0 || e &lt; 0 &amp;&amp; base.lower &lt;= 0 &amp;&amp; base.upper &gt;= 0) return null;</span>
+<span class="pc bpc" id="L66" title="4 of 10 branches missed.">        if (!integer &amp;&amp; base.lower &lt; 0 || e &lt; 0 &amp;&amp; base.lower &lt;= 0 &amp;&amp; base.upper &gt;= 0) return null;</span>
 <span class="fc" id="L67">        double a = Math.pow(base.lower, e), b = Math.pow(base.upper, e);</span>
 <span class="fc" id="L68">        double low = Math.min(a, b), high = Math.max(a, b);</span>
-<span class="pc bpc" id="L69" title="4 of 10 branches missed.">        if (integer &amp;&amp; e &gt; 0 &amp;&amp; Math.IEEEremainder(e, 2) == 0 &amp;&amp; base.lower &lt;= 0 &amp;&amp; base.upper &gt;= 0) low = 0;</span>
+<span class="pc bpc" id="L69" title="2 of 10 branches missed.">        if (integer &amp;&amp; e &gt; 0 &amp;&amp; Math.IEEEremainder(e, 2) == 0 &amp;&amp; base.lower &lt;= 0 &amp;&amp; base.upper &gt;= 0) low = 0;</span>
 <span class="fc" id="L70">        return outward(low, high);</span>
     }
 

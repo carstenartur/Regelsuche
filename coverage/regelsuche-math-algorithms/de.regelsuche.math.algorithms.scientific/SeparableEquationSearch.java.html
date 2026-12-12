@@ -228,9 +228,9 @@ final class SeparableEquationSearch {
 <span class="fc bfc" id="L228" title="All 2 branches covered.">            int parameters = slopes.length + (intercept == 0 ? 0 : 1);</span>
 <span class="fc" id="L229">            EquationModel raw = model(slopes, intercept, link, parameters, false);</span>
 <span class="fc" id="L230">            EquationModel free = SimpleConstantSearch.withVariant(raw, () -&gt; {</span>
-<span class="nc" id="L231">                double[] fixed = Arrays.stream(slopes).map(SimpleConstantSearch::unit).toArray();</span>
-<span class="nc" id="L232">                double offsetUnit = SimpleConstantSearch.unit(intercept);</span>
-<span class="nc bnc" id="L233" title="All 4 branches missed.">                if (offsetUnit == intercept &amp;&amp; Arrays.equals(slopes, fixed)) return null;</span>
+<span class="fc" id="L231">                double[] fixed = Arrays.stream(slopes).map(SimpleConstantSearch::unit).toArray();</span>
+<span class="fc" id="L232">                double offsetUnit = SimpleConstantSearch.unit(intercept);</span>
+<span class="pc bpc" id="L233" title="2 of 4 branches missed.">                if (offsetUnit == intercept &amp;&amp; Arrays.equals(slopes, fixed)) return null;</span>
 <span class="nc bnc" id="L234" title="All 2 branches missed.">                int remaining = (int) Arrays.stream(fixed).filter(slope -&gt; Math.abs(slope) != 1).count();</span>
 <span class="nc bnc" id="L235" title="All 4 branches missed.">                if (offsetUnit != 0 &amp;&amp; Math.abs(offsetUnit) != 1) remaining++;</span>
 <span class="nc" id="L236">                return model(fixed, offsetUnit, link, remaining, true);</span>

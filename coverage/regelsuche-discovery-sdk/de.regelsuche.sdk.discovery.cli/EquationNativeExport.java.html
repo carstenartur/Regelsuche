@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../../jacoco-resources/report.gif" type="image/gif"/><title>EquationNativeExport.java</title><link rel="stylesheet" href="../../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../../index.html" class="el_report">Regelsuche Coverage</a> &gt; <a href="../index.html" class="el_bundle">regelsuche-discovery-sdk</a> &gt; <a href="index.source.html" class="el_package">de.regelsuche.sdk.discovery.cli</a> &gt; <span class="el_source">EquationNativeExport.java</span></div><h1>EquationNativeExport.java</h1><pre class="source lang-java linenums">package de.regelsuche.sdk.discovery.cli;
+
+import de.regelsuche.math.algorithms.scientific.EquationModel;
+import de.regelsuche.math.algorithms.scientific.ScientificExpressionExport;
+import de.regelsuche.math.algorithms.scientific.ScientificNativeProgram;
+import de.regelsuche.sdk.discovery.RegelsucheDiscovery;
+import java.io.PrintStream;
+import java.util.Base64;
+import java.util.stream.Collectors;
+
+/** Data-only export of the selected predictor; it neither fits nor chooses another model. */
+final class EquationNativeExport {
+    private EquationNativeExport() {}
+
+    static void print(EquationModel model, int columns, PrintStream out) {
+<span class="fc" id="L16">        var program = model.nativeProgram();</span>
+<span class="fc" id="L17">        var projection = program.map(ScientificNativeProgram::expressionExport)</span>
+<span class="fc" id="L18">                .orElseGet(() -&gt; ScientificExpressionExport.inspect(model));</span>
+<span class="fc bfc" id="L19" title="All 2 branches covered.">        out.println(&quot;NATIVE_STATUS\t&quot; + (program.isPresent() ? &quot;available&quot; : &quot;unavailable&quot;));</span>
+<span class="fc" id="L20">        out.println(&quot;NATIVE_LIMITATIONS\t&quot; + projection.limitations().stream().map(Enum::name)</span>
+<span class="fc" id="L21">                .sorted().collect(Collectors.joining(&quot;,&quot;)));</span>
+<span class="fc bfc" id="L22" title="All 2 branches covered.">        if (program.isEmpty()) return;</span>
+<span class="fc" id="L23">        out.println(&quot;NATIVE_SEMANTICS\t&quot; + ScientificNativeProgram.SEMANTICS);</span>
+<span class="fc" id="L24">        out.println(&quot;NATIVE_PROGRAM\t&quot; + Base64.getEncoder().encodeToString(</span>
+<span class="fc" id="L25">                RegelsucheDiscovery.encodeNativeProgram(program.orElseThrow(), columns)));</span>
+<span class="fc" id="L26">        projection.orderedFormula().ifPresent(formula -&gt; out.println(&quot;ORDERED_FORMULA\t&quot; + formula.expression()));</span>
+<span class="fc" id="L27">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

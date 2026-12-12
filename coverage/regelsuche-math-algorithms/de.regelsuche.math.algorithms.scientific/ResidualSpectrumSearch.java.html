@@ -43,7 +43,7 @@ final class ResidualSpectrumSearch {
 
         boolean resolved(double[] frequencies) {
 <span class="fc bfc" id="L45" title="All 2 branches covered.">            for (double frequency : frequencies) {</span>
-<span class="pc bpc" id="L46" title="1 of 4 branches missed.">                if (!(frequency &gt;= minOmega &amp;&amp; frequency &lt;= maxOmega)) return false;</span>
+<span class="fc bfc" id="L46" title="All 4 branches covered.">                if (!(frequency &gt;= minOmega &amp;&amp; frequency &lt;= maxOmega)) return false;</span>
             }
 <span class="fc bfc" id="L48" title="All 4 branches covered.">            return frequencies.length &lt; 2 || Math.abs(frequencies[0] - frequencies[1]) &gt;= Math.PI;</span>
         }

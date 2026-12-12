@@ -72,7 +72,7 @@ final class ModulatedHarmonicFit {
 <span class="fc bfc" id="L72" title="All 2 branches covered.">            for (double fraction = 1; fraction &gt;= 0.125; fraction *= 0.5) {</span>
 <span class="fc" id="L73">                double w = current.omega + fraction * delta[0];</span>
 <span class="fc" id="L74">                double k = current.rate + fraction * delta[1];</span>
-<span class="pc bpc" id="L75" title="2 of 10 branches missed.">                if (!(w &gt; 0 &amp;&amp; w &lt;= 17 * Math.PI &amp;&amp; Math.abs(k) &lt;= 8) || w == current.omega &amp;&amp; k == current.rate) continue;</span>
+<span class="pc bpc" id="L75" title="1 of 10 branches missed.">                if (!(w &gt; 0 &amp;&amp; w &lt;= 17 * Math.PI &amp;&amp; Math.abs(k) &lt;= 8) || w == current.omega &amp;&amp; k == current.rate) continue;</span>
 <span class="fc" id="L76">                var candidate = new ModulatedHarmonicFit(data, phase, w, envelope, k);</span>
 <span class="fc bfc" id="L77" title="All 2 branches covered.">                if (candidate.error() &lt; current.error()) {</span>
 <span class="fc" id="L78">                    next = candidate;</span>

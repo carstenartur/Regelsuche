@@ -138,12 +138,12 @@ public final class ScientificAntiderivatives {
 <span class="pc bpc" id="L138" title="1 of 2 branches missed.">        if (constant) return new Affine(0, value);</span>
 <span class="fc bfc" id="L139" title="All 6 branches covered.">        if (left.affine == null || right == null || right.affine == null) return null;</span>
 <span class="fc" id="L140">        Affine a = left.affine, b = right.affine;</span>
-<span class="pc bpc" id="L141" title="1 of 5 branches missed.">        var result = switch (op) {</span>
+<span class="fc bfc" id="L141" title="All 5 branches covered.">        var result = switch (op) {</span>
 <span class="fc" id="L142">            case ADD -&gt; new Affine(a.slope + b.slope, a.intercept + b.intercept);</span>
-<span class="nc" id="L143">            case SUBTRACT -&gt; new Affine(a.slope - b.slope, a.intercept - b.intercept);</span>
+<span class="fc" id="L143">            case SUBTRACT -&gt; new Affine(a.slope - b.slope, a.intercept - b.intercept);</span>
 <span class="fc bfc" id="L144" title="All 2 branches covered.">            case MULTIPLY -&gt; a.slope == 0 ? new Affine(a.intercept * b.slope, a.intercept * b.intercept)</span>
 <span class="pc bpc" id="L145" title="1 of 2 branches missed.">                    : b.slope == 0 ? new Affine(b.intercept * a.slope, b.intercept * a.intercept) : null;</span>
-<span class="pc bpc" id="L146" title="3 of 4 branches missed.">            case DIVIDE -&gt; b.slope == 0 &amp;&amp; b.intercept != 0 ? new Affine(a.slope / b.intercept, a.intercept / b.intercept) : null;</span>
+<span class="pc bpc" id="L146" title="1 of 4 branches missed.">            case DIVIDE -&gt; b.slope == 0 &amp;&amp; b.intercept != 0 ? new Affine(a.slope / b.intercept, a.intercept / b.intercept) : null;</span>
 <span class="fc" id="L147">            default -&gt; null;</span>
         };
 <span class="pc bpc" id="L149" title="2 of 6 branches missed.">        return result != null &amp;&amp; Double.isFinite(result.slope) &amp;&amp; Double.isFinite(result.intercept) ? result : null;</span>
@@ -164,7 +164,7 @@ public final class ScientificAntiderivatives {
 <span class="fc" id="L164">                throw failure(Status.UNSUPPORTED, &quot;products of nonconstant expressions are outside the bounded rules&quot;);</span>
             }
             case DIVIDE -&gt; {
-<span class="pc bpc" id="L167" title="3 of 4 branches missed.">                if (right.constant &amp;&amp; right.value != 0) yield integrate(left, order, work).divide(c(right.value));</span>
+<span class="pc bpc" id="L167" title="1 of 4 branches missed.">                if (right.constant &amp;&amp; right.value != 0) yield integrate(left, order, work).divide(c(right.value));</span>
 <span class="pc bpc" id="L168" title="1 of 2 branches missed.">                if (left.constant) yield c(left.value).multiply(power(right, -1, order));</span>
 <span class="nc" id="L169">                throw failure(Status.UNSUPPORTED, &quot;only a constant denominator or affine reciprocal is supported&quot;);</span>
             }
@@ -190,7 +190,7 @@ public final class ScientificAntiderivatives {
 <span class="fc bfc" id="L190" title="All 5 branches covered.">        return switch (node.op) {</span>
 <span class="fc" id="L191">            case ADD, SUBTRACT -&gt; needsGuard(node.left, order, work) | needsGuard(node.right, order, work);</span>
 <span class="pc bpc" id="L192" title="1 of 2 branches missed.">            case MULTIPLY -&gt; needsGuard(node.left.constant ? node.right : node.left, order, work);</span>
-<span class="pc bpc" id="L193" title="3 of 4 branches missed.">            case DIVIDE -&gt; node.right.constant &amp;&amp; needsGuard(node.left, order, work);</span>
+<span class="pc bpc" id="L193" title="1 of 4 branches missed.">            case DIVIDE -&gt; node.right.constant &amp;&amp; needsGuard(node.left, order, work);</span>
             case POWER -&gt; {
 <span class="fc" id="L195">                double p = node.right.value;</span>
 <span class="fc" id="L196">                double next = p + order;</span>

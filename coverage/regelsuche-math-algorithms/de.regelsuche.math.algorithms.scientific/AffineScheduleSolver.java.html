@@ -1,0 +1,301 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../../jacoco-resources/report.gif" type="image/gif"/><title>AffineScheduleSolver.java</title><link rel="stylesheet" href="../../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../../index.html" class="el_report">Regelsuche Coverage</a> &gt; <a href="../index.html" class="el_bundle">regelsuche-math-algorithms</a> &gt; <a href="index.source.html" class="el_package">de.regelsuche.math.algorithms.scientific</a> &gt; <span class="el_source">AffineScheduleSolver.java</span></div><h1>AffineScheduleSolver.java</h1><pre class="source lang-java linenums">package de.regelsuche.math.algorithms.scientific;
+
+import de.regelsuche.math.algorithms.certificates.CertificateWork;
+import java.util.Optional;
+import java.util.concurrent.CancellationException;
+
+/**
+ * Dykstra corrections for boxes, affine rows and whole upper/lower slew chains.
+ * Nonnegative edge multipliers represent the polar cones of the unbounded chain sets.
+ */
+final class AffineScheduleSolver {
+    private final BoundedAffineScheduleProjection.Options options;
+    private final CertificateWork work;
+    private final double[] times, targets, reference, scales, lower, upper, rates;
+    private final double[][] coefficients;
+    private double[][] point, boxes, normals, upperSlews, lowerSlews, rateBounds, rateOffsets;
+    private double[] multipliers, rhs, normalizedLower, normalizedUpper;
+    private int evaluations, sweeps;
+
+    AffineScheduleSolver(BoundedAffineScheduleProjection.Request request,
+<span class="fc" id="L21">                         BoundedAffineScheduleProjection.Options options, CertificateWork work) {</span>
+<span class="fc" id="L22">        this.options = options; this.work = work;</span>
+<span class="fc" id="L23">        times = request.times(); targets = request.targets(); reference = request.reference();</span>
+<span class="fc" id="L24">        scales = request.scales(); lower = request.bounds().lower(); upper = request.bounds().upper();</span>
+<span class="fc" id="L25">        rates = request.maximumRates(); coefficients = request.coefficients();</span>
+<span class="fc" id="L26">    }</span>
+
+    BoundedAffineScheduleProjection.Result solve() {
+        try {
+<span class="fc bfc" id="L30" title="All 2 branches covered.">            if (!prepare()) return result(BoundedAffineProjection.Status.INFEASIBLE, null, &quot;LOCAL_AFFINE_ROW_UNREACHABLE&quot;);</span>
+<span class="fc bfc" id="L31" title="All 2 branches covered.">            while (sweeps &lt; options.maximumSweeps()) {</span>
+<span class="fc" id="L32">                projectBoxes();</span>
+<span class="fc" id="L33">                projectAffineRows();</span>
+<span class="fc" id="L34">                projectSlews();</span>
+<span class="fc" id="L35">                sweeps++;</span>
+<span class="fc" id="L36">                var accepted = checkedSchedule();</span>
+<span class="fc bfc" id="L37" title="All 2 branches covered.">                if (accepted != null) return result(BoundedAffineProjection.Status.FEASIBLE, accepted, &quot;PRIMAL_AND_DUAL_TOLERANCES_MET&quot;);</span>
+<span class="fc bfc" id="L38" title="All 2 branches covered.">                if (sweeps == 64) {</span>
+<span class="fc" id="L39">                    var polished = polish();</span>
+<span class="fc bfc" id="L40" title="All 2 branches covered.">                    if (polished != null) return result(BoundedAffineProjection.Status.FEASIBLE, polished, &quot;POLISHED_PRIMAL_AND_DUAL_TOLERANCES_MET&quot;);</span>
+                }
+<span class="fc" id="L42">            }</span>
+<span class="fc" id="L43">            return result(BoundedAffineProjection.Status.RESOURCE_LIMIT, null, &quot;SWEEP_LIMIT&quot;);</span>
+<span class="fc" id="L44">        } catch (EvaluationLimit limit) {</span>
+<span class="fc" id="L45">            return result(BoundedAffineProjection.Status.RESOURCE_LIMIT, null, &quot;CONSTRAINT_EVALUATION_LIMIT&quot;);</span>
+<span class="fc" id="L46">        } catch (ArithmeticException numerical) {</span>
+<span class="fc" id="L47">            return result(BoundedAffineProjection.Status.NUMERICAL_FAILURE, null, numerical.getMessage());</span>
+        }
+    }
+
+    private BoundedAffineScheduleProjection.Schedule polish() {
+<span class="fc" id="L52">        int dimension = times.length * reference.length;</span>
+<span class="pc bpc" id="L53" title="1 of 2 branches missed.">        if (dimension &gt; 256) return null;</span>
+<span class="fc" id="L54">        long cells = 12L * dimension * dimension + 84L * dimension + 14L * times.length + 8L * reference.length;</span>
+<span class="pc bpc" id="L55" title="2 of 6 branches missed.">        if (cells &gt; 1_000_000 || work != null &amp;&amp; cells &gt; work.remainingLimits().maximumTerms()) return null;</span>
+<span class="pc bpc" id="L56" title="1 of 2 branches missed.">        if (work != null) work.cells(cells);</span>
+<span class="fc" id="L57">        var polisher = new AffineSchedulePolisher(normals, rhs, normalizedLower, normalizedUpper, rateBounds, this::charge);</span>
+<span class="fc" id="L58">        var candidate = polisher.propose(boxes, upperSlews, lowerSlews);</span>
+<span class="pc bpc" id="L59" title="1 of 2 branches missed.">        if (candidate == null) return null;</span>
+<span class="fc" id="L60">        double[][] oldPoint = point, oldBoxes = boxes, oldUpper = upperSlews, oldLower = lowerSlews;</span>
+<span class="fc" id="L61">        double[] oldAffine = multipliers;</span>
+<span class="fc" id="L62">        point = candidate.point(); boxes = candidate.boxes(); multipliers = candidate.affine();</span>
+<span class="fc" id="L63">        upperSlews = candidate.upper(); lowerSlews = candidate.lower();</span>
+<span class="fc" id="L64">        var accepted = checkedSchedule();</span>
+<span class="pc bpc" id="L65" title="1 of 2 branches missed.">        if (accepted == null) {</span>
+<span class="nc" id="L66">            point = oldPoint; boxes = oldBoxes; multipliers = oldAffine; upperSlews = oldUpper; lowerSlews = oldLower;</span>
+        }
+<span class="fc" id="L68">        return accepted;</span>
+    }
+
+    private boolean prepare() {
+<span class="fc" id="L72">        checkCancellation();</span>
+<span class="fc" id="L73">        int rows = times.length, columns = reference.length;</span>
+<span class="fc bfc" id="L74" title="All 2 branches covered.">        if (work != null) work.cells(20L * rows * columns + 14L * rows + 8L * columns);</span>
+<span class="fc" id="L75">        point = new double[rows][columns]; boxes = new double[rows][columns];</span>
+<span class="fc" id="L76">        normals = new double[rows][columns]; upperSlews = new double[rows - 1][columns];</span>
+<span class="fc" id="L77">        lowerSlews = new double[rows - 1][columns]; rateOffsets = new double[rows][columns];</span>
+<span class="fc" id="L78">        rateBounds = new double[rows - 1][columns]; multipliers = new double[rows]; rhs = new double[rows];</span>
+<span class="fc" id="L79">        normalizedLower = new double[columns]; normalizedUpper = new double[columns];</span>
+<span class="fc bfc" id="L80" title="All 2 branches covered.">        for (int j = 0; j &lt; columns; j++) {</span>
+<span class="fc" id="L81">            normalizedLower[j] = finite((lower[j] - reference[j]) / scales[j]);</span>
+<span class="fc" id="L82">            normalizedUpper[j] = finite((upper[j] - reference[j]) / scales[j]);</span>
+<span class="pc bpc" id="L83" title="4 of 8 branches missed.">            if (lower[j] != reference[j] &amp;&amp; normalizedLower[j] == 0</span>
+                    || upper[j] != reference[j] &amp;&amp; normalizedUpper[j] == 0)
+<span class="nc" id="L85">                throw new ArithmeticException(&quot;BOX_SCALE_UNDERFLOW&quot;);</span>
+        }
+<span class="fc bfc" id="L87" title="All 2 branches covered.">        for (int i = 0; i &lt; rows; i++) {</span>
+<span class="fc" id="L88">            charge();</span>
+<span class="fc bfc" id="L89" title="All 2 branches covered.">            if (!prepareRow(i)) return false;</span>
+<span class="fc bfc" id="L90" title="All 4 branches covered.">            if (i &gt; 0) for (int j = 0; j &lt; columns; j++) {</span>
+<span class="fc" id="L91">                double allowed = finite(rates[j] * (times[i] - times[i - 1]));</span>
+<span class="pc bpc" id="L92" title="1 of 4 branches missed.">                if (rates[j] != 0 &amp;&amp; allowed == 0) throw new ArithmeticException(&quot;RATE_SCALE_UNDERFLOW&quot;);</span>
+<span class="fc" id="L93">                rateBounds[i - 1][j] = finite(allowed / scales[j]);</span>
+<span class="pc bpc" id="L94" title="1 of 4 branches missed.">                if (allowed != 0 &amp;&amp; rateBounds[i - 1][j] == 0) throw new ArithmeticException(&quot;RATE_SCALE_UNDERFLOW&quot;);</span>
+<span class="fc" id="L95">                rateOffsets[i][j] = finite(rateOffsets[i - 1][j] + rateBounds[i - 1][j]);</span>
+            }
+        }
+<span class="fc" id="L98">        return true;</span>
+    }
+
+    private boolean prepareRow(int i) {
+<span class="fc" id="L102">        double minimum = 0, maximum = 0, magnitude = Math.abs(targets[i]), origin = 0, norm = 0;</span>
+<span class="fc bfc" id="L103" title="All 2 branches covered.">        for (int j = 0; j &lt; reference.length; j++) {</span>
+<span class="fc" id="L104">            double a = coefficients[i][j];</span>
+<span class="fc" id="L105">            double first = finite(a * lower[j]), second = finite(a * upper[j]);</span>
+<span class="fc" id="L106">            minimum = finite(minimum + Math.min(first, second));</span>
+<span class="fc" id="L107">            maximum = finite(maximum + Math.max(first, second));</span>
+<span class="fc" id="L108">            magnitude = finite(magnitude + Math.max(Math.abs(first), Math.abs(second)));</span>
+<span class="fc" id="L109">            origin = finite(Math.fma(a, reference[j], origin));</span>
+<span class="fc" id="L110">            normals[i][j] = finite(a * scales[j]);</span>
+<span class="fc bfc" id="L111" title="All 4 branches covered.">            if (a != 0 &amp;&amp; normals[i][j] == 0) throw new ArithmeticException(&quot;AFFINE_SCALE_UNDERFLOW&quot;);</span>
+<span class="fc" id="L112">            norm = finite(Math.hypot(norm, normals[i][j]));</span>
+        }
+<span class="fc" id="L114">        double tolerance = tolerance(magnitude);</span>
+<span class="pc bpc" id="L115" title="1 of 4 branches missed.">        if (targets[i] &lt; minimum - tolerance || targets[i] &gt; maximum + tolerance) return false;</span>
+<span class="fc" id="L116">        rhs[i] = finite(targets[i] - origin);</span>
+<span class="pc bpc" id="L117" title="3 of 4 branches missed.">        if (norm == 0) return Math.abs(rhs[i]) &lt;= tolerance;</span>
+<span class="fc" id="L118">        rhs[i] = finite(rhs[i] / norm);</span>
+<span class="fc bfc" id="L119" title="All 2 branches covered.">        for (int j = 0; j &lt; reference.length; j++) {</span>
+<span class="fc" id="L120">            double old = normals[i][j];</span>
+<span class="fc" id="L121">            normals[i][j] /= norm;</span>
+<span class="pc bpc" id="L122" title="1 of 4 branches missed.">            if (old != 0 &amp;&amp; normals[i][j] == 0) throw new ArithmeticException(&quot;AFFINE_NORMAL_UNDERFLOW&quot;);</span>
+        }
+<span class="fc" id="L124">        return true;</span>
+    }
+
+    private void projectBoxes() {
+<span class="fc bfc" id="L128" title="All 4 branches covered.">        for (int i = 0; i &lt; times.length; i++) for (int j = 0; j &lt; reference.length; j++) {</span>
+<span class="fc" id="L129">            charge();</span>
+<span class="fc" id="L130">            double input = finite(point[i][j] + boxes[i][j]);</span>
+<span class="fc" id="L131">            point[i][j] = Math.clamp(input, normalizedLower[j], normalizedUpper[j]);</span>
+<span class="fc" id="L132">            boxes[i][j] = finite(input - point[i][j]);</span>
+        }
+<span class="fc" id="L134">    }</span>
+
+    private void projectAffineRows() {
+<span class="fc bfc" id="L137" title="All 2 branches covered.">        for (int i = 0; i &lt; times.length; i++) {</span>
+<span class="fc" id="L138">            charge();</span>
+<span class="fc" id="L139">            double dot = 0, normSquared = 0;</span>
+<span class="fc bfc" id="L140" title="All 2 branches covered.">            for (int j = 0; j &lt; reference.length; j++) {</span>
+<span class="fc" id="L141">                point[i][j] = finite(Math.fma(multipliers[i], normals[i][j], point[i][j]));</span>
+<span class="fc" id="L142">                dot = finite(Math.fma(normals[i][j], point[i][j], dot));</span>
+<span class="fc" id="L143">                normSquared = finite(Math.fma(normals[i][j], normals[i][j], normSquared));</span>
+            }
+<span class="pc bpc" id="L145" title="1 of 2 branches missed.">            if (normSquared == 0) continue;</span>
+<span class="fc" id="L146">            multipliers[i] = finite((dot - rhs[i]) / normSquared);</span>
+<span class="fc bfc" id="L147" title="All 2 branches covered.">            for (int j = 0; j &lt; reference.length; j++)</span>
+<span class="fc" id="L148">                point[i][j] = finite(Math.fma(-multipliers[i], normals[i][j], point[i][j]));</span>
+        }
+<span class="fc" id="L150">    }</span>
+
+    private void projectSlews() {
+<span class="fc bfc" id="L153" title="All 2 branches covered.">        for (int j = 0; j &lt; reference.length; j++) {</span>
+<span class="fc" id="L154">            projectChain(j, 1, lowerSlews);</span>
+<span class="fc" id="L155">            projectChain(j, -1, upperSlews);</span>
+        }
+<span class="fc" id="L157">    }</span>
+
+    /**
+     * sign=1: u[i]-u[i+1] &lt;= bound; sign=-1: u[i+1]-u[i] &lt;= bound.
+     * The shift sign*u[i]+cumulativeBound[i] turns either chain into a nondecreasing cone.
+     * Its correction is A^T lambda with lambda&gt;=0, not an arbitrary finite-support vector.
+     */
+    private void projectChain(int column, int sign, double[][] multipliersByEdge) {
+<span class="fc" id="L165">        int count = times.length;</span>
+<span class="fc" id="L166">        double[] input = new double[count], shifted = new double[count];</span>
+<span class="fc" id="L167">        double inputMagnitude = 1;</span>
+<span class="fc" id="L168">        boolean alreadyFeasible = true;</span>
+<span class="fc bfc" id="L169" title="All 2 branches covered.">        for (int i = 0; i &lt; count; i++) {</span>
+<span class="fc" id="L170">            charge();</span>
+<span class="fc bfc" id="L171" title="All 2 branches covered.">            double edge = i &lt; count - 1 ? multipliersByEdge[i][column] : 0;</span>
+<span class="fc bfc" id="L172" title="All 2 branches covered.">            double previous = i &gt; 0 ? multipliersByEdge[i - 1][column] : 0;</span>
+<span class="fc" id="L173">            input[i] = finite(point[i][column] + sign * (edge - previous));</span>
+<span class="fc" id="L174">            inputMagnitude = Math.max(inputMagnitude, Math.abs(input[i]));</span>
+<span class="fc" id="L175">            shifted[i] = finite(sign * input[i] + rateOffsets[i][column]);</span>
+<span class="fc bfc" id="L176" title="All 4 branches covered.">            if (i &gt; 0) alreadyFeasible &amp;= sign * (input[i - 1] - input[i]) &lt;= rateBounds[i - 1][column];</span>
+        }
+<span class="fc bfc" id="L178" title="All 2 branches covered.">        if (alreadyFeasible) {</span>
+<span class="fc bfc" id="L179" title="All 2 branches covered.">            for (int i = 0; i &lt; count; i++) {</span>
+<span class="fc" id="L180">                point[i][column] = input[i];</span>
+<span class="fc bfc" id="L181" title="All 2 branches covered.">                if (i &lt; count - 1) multipliersByEdge[i][column] = 0;</span>
+            }
+<span class="fc" id="L183">            return;</span>
+        }
+<span class="fc" id="L185">        double[] projected = MonotoneChainProjection.project(shifted, this::charge);</span>
+<span class="fc" id="L186">        double prefix = 0, normalTolerance = finite(128 * Math.ulp(inputMagnitude) * count);</span>
+<span class="fc bfc" id="L187" title="All 2 branches covered.">        for (int i = 0; i &lt; count; i++) {</span>
+<span class="fc" id="L188">            charge();</span>
+<span class="fc" id="L189">            double correction = finite(input[i] - sign * (projected[i] - rateOffsets[i][column]));</span>
+<span class="fc" id="L190">            prefix = finite(prefix + correction);</span>
+<span class="fc bfc" id="L191" title="All 2 branches covered.">            if (i &lt; count - 1) {</span>
+<span class="fc" id="L192">                double multiplier = sign * prefix;</span>
+<span class="pc bpc" id="L193" title="1 of 2 branches missed.">                if (multiplier &lt; -normalTolerance) throw new ArithmeticException(&quot;MONOTONE_POLAR_CONE_UNRESOLVED&quot;);</span>
+<span class="fc" id="L194">                multipliersByEdge[i][column] = Math.max(0, multiplier);</span>
+            }
+        }
+<span class="pc bpc" id="L197" title="1 of 2 branches missed.">        if (Math.abs(prefix) &gt; normalTolerance) throw new ArithmeticException(&quot;MONOTONE_NORMAL_SUM_UNRESOLVED&quot;);</span>
+        // Reconstruct from nonnegative multipliers: the dual correction lies in the chain's
+        // polar cone even when pooling arithmetic leaves a tiny nonzero total residual.
+<span class="fc bfc" id="L200" title="All 2 branches covered.">        for (int i = 0; i &lt; count; i++) {</span>
+<span class="fc" id="L201">            charge();</span>
+<span class="fc bfc" id="L202" title="All 2 branches covered.">            double edge = i &lt; count - 1 ? multipliersByEdge[i][column] : 0;</span>
+<span class="fc bfc" id="L203" title="All 2 branches covered.">            double previous = i &gt; 0 ? multipliersByEdge[i - 1][column] : 0;</span>
+<span class="fc" id="L204">            point[i][column] = finite(input[i] - sign * (edge - previous));</span>
+        }
+<span class="fc" id="L206">    }</span>
+
+    private BoundedAffineScheduleProjection.Schedule checkedSchedule() {
+<span class="fc" id="L209">        int rows = times.length, columns = reference.length;</span>
+<span class="fc" id="L210">        double[][] controls = new double[rows][columns], normalized = new double[rows][columns];</span>
+<span class="fc" id="L211">        double maxResidual = 0, maxRateExcess = 0, squareDistance = 0;</span>
+<span class="fc" id="L212">        boolean feasible = true;</span>
+<span class="fc bfc" id="L213" title="All 2 branches covered.">        for (int i = 0; i &lt; rows; i++) {</span>
+<span class="fc" id="L214">            charge();</span>
+<span class="fc" id="L215">            double value = 0, magnitude = Math.abs(targets[i]);</span>
+<span class="fc bfc" id="L216" title="All 2 branches covered.">            for (int j = 0; j &lt; columns; j++) {</span>
+<span class="fc" id="L217">                controls[i][j] = Math.clamp(finite(Math.fma(scales[j], point[i][j], reference[j])), lower[j], upper[j]);</span>
+<span class="fc" id="L218">                normalized[i][j] = finite((controls[i][j] - reference[j]) / scales[j]);</span>
+<span class="fc" id="L219">                squareDistance = finite(Math.fma(normalized[i][j], normalized[i][j], squareDistance));</span>
+<span class="fc" id="L220">                value = finite(Math.fma(coefficients[i][j], controls[i][j], value));</span>
+<span class="fc" id="L221">                magnitude = finite(magnitude + Math.abs(finite(coefficients[i][j] * controls[i][j])));</span>
+<span class="fc bfc" id="L222" title="All 2 branches covered.">                if (i &gt; 0) {</span>
+<span class="fc" id="L223">                    charge();</span>
+<span class="fc" id="L224">                    double distance = Math.abs(finite(controls[i][j] - controls[i - 1][j]));</span>
+<span class="fc" id="L225">                    double allowed = finite(rates[j] * (times[i] - times[i - 1]));</span>
+<span class="fc" id="L226">                    double excess = Math.max(0, finite(distance - allowed));</span>
+<span class="fc" id="L227">                    maxRateExcess = Math.max(maxRateExcess, excess);</span>
+<span class="fc bfc" id="L228" title="All 2 branches covered.">                    feasible &amp;= excess &lt;= tolerance(Math.max(distance, allowed));</span>
+                }
+            }
+<span class="fc" id="L231">            double residual = Math.abs(finite(value - targets[i]));</span>
+<span class="fc" id="L232">            maxResidual = Math.max(maxResidual, residual);</span>
+<span class="fc bfc" id="L233" title="All 2 branches covered.">            feasible &amp;= residual &lt;= tolerance(magnitude);</span>
+        }
+<span class="fc bfc" id="L235" title="All 2 branches covered.">        if (!feasible) return null;</span>
+<span class="fc" id="L236">        double gap = dualityGap(normalized, squareDistance);</span>
+<span class="fc bfc" id="L237" title="All 2 branches covered.">        if (gap &gt; finite(options.dualityTolerance() * Math.max(1, squareDistance))) return null;</span>
+<span class="fc" id="L238">        return new BoundedAffineScheduleProjection.Schedule(controls, maxResidual, maxRateExcess, squareDistance, gap);</span>
+    }
+
+    /** Dual support functions of boxes, hyperplanes and shifted monotone cones.
+     * Each chain correction is A^T lambda with lambda &gt;= 0; its support is lambda^T bounds. */
+    private double dualityGap(double[][] candidate, double squareDistance) {
+<span class="fc" id="L244">        double gap = 0, magnitude = 1 + squareDistance;</span>
+<span class="fc bfc" id="L245" title="All 4 branches covered.">        for (int i = 0; i &lt; times.length; i++) for (int j = 0; j &lt; reference.length; j++) {</span>
+<span class="fc" id="L246">            charge();</span>
+<span class="fc" id="L247">            double sum = finite(boxes[i][j] + multipliers[i] * normals[i][j]);</span>
+<span class="fc bfc" id="L248" title="All 2 branches covered.">            if (i &gt; 0) sum = finite(sum + upperSlews[i - 1][j] - lowerSlews[i - 1][j]);</span>
+<span class="fc bfc" id="L249" title="All 2 branches covered.">            if (i &lt; times.length - 1) sum = finite(sum - upperSlews[i][j] + lowerSlews[i][j]);</span>
+<span class="fc" id="L250">            double stationary = finite(candidate[i][j] + sum);</span>
+<span class="fc" id="L251">            gap = finite(Math.fma(.5 * stationary, stationary, gap));</span>
+<span class="pc bpc" id="L252" title="1 of 2 branches missed.">            double support = finite(boxes[i][j] * ((boxes[i][j] &gt;= 0 ? normalizedUpper[j] : normalizedLower[j]) - candidate[i][j]));</span>
+<span class="fc" id="L253">            gap = finite(gap + support); magnitude = finite(magnitude + Math.abs(support));</span>
+        }
+<span class="fc bfc" id="L255" title="All 2 branches covered.">        for (int i = 0; i &lt; times.length; i++) {</span>
+<span class="fc" id="L256">            charge();</span>
+<span class="fc" id="L257">            double dot = 0;</span>
+<span class="fc bfc" id="L258" title="All 2 branches covered.">            for (int j = 0; j &lt; reference.length; j++) dot = finite(Math.fma(normals[i][j], candidate[i][j], dot));</span>
+<span class="fc" id="L259">            double support = finite(multipliers[i] * (rhs[i] - dot));</span>
+<span class="fc" id="L260">            gap = finite(gap + support); magnitude = finite(magnitude + Math.abs(support));</span>
+        }
+<span class="fc bfc" id="L262" title="All 4 branches covered.">        for (int i = 0; i &lt; times.length - 1; i++) for (int j = 0; j &lt; reference.length; j++) {</span>
+<span class="fc" id="L263">            charge();</span>
+<span class="fc" id="L264">            double difference = candidate[i + 1][j] - candidate[i][j];</span>
+<span class="fc" id="L265">            double support = finite(upperSlews[i][j] * (rateBounds[i][j] - difference)</span>
+                    + lowerSlews[i][j] * (rateBounds[i][j] + difference));
+<span class="fc" id="L267">            gap = finite(gap + support); magnitude = finite(magnitude + Math.abs(support));</span>
+        }
+        // A tolerance-feasible primal point can have tiny negative slack. Material negativity is
+        // not an optimality certificate and must not be hidden by clipping the reported gap.
+<span class="fc bfc" id="L271" title="All 2 branches covered.">        if (gap &lt; -finite(options.dualityTolerance() * magnitude)) return Double.MAX_VALUE;</span>
+<span class="fc" id="L272">        return Math.max(0, gap);</span>
+    }
+
+    private double tolerance(double magnitude) {
+<span class="fc" id="L276">        return finite(options.absoluteTolerance() + options.relativeTolerance() * magnitude);</span>
+    }
+    private void charge() {
+<span class="fc" id="L279">        checkCancellation();</span>
+<span class="fc bfc" id="L280" title="All 2 branches covered.">        if (evaluations == options.maximumEvaluations()) throw new EvaluationLimit();</span>
+<span class="fc bfc" id="L281" title="All 2 branches covered.">        if (work != null) work.charge(1);</span>
+<span class="fc" id="L282">        evaluations++;</span>
+<span class="fc" id="L283">    }</span>
+    private void checkCancellation() {
+<span class="fc bfc" id="L285" title="All 2 branches covered.">        if (Thread.currentThread().isInterrupted()) throw new CancellationException(&quot;schedule projection interrupted&quot;);</span>
+<span class="fc bfc" id="L286" title="All 2 branches covered.">        if (work != null) work.charge(0);</span>
+<span class="fc" id="L287">    }</span>
+    private BoundedAffineScheduleProjection.Result result(BoundedAffineProjection.Status status,
+            BoundedAffineScheduleProjection.Schedule schedule, String reason) {
+<span class="fc" id="L290">        return new BoundedAffineScheduleProjection.Result(Optional.ofNullable(schedule), status, sweeps, evaluations, reason);</span>
+    }
+    private static double finite(double value) {
+<span class="pc bpc" id="L293" title="1 of 2 branches missed.">        if (!Double.isFinite(value)) throw new ArithmeticException(&quot;NONFINITE_SCHEDULE_ARITHMETIC&quot;);</span>
+<span class="fc" id="L294">        return value;</span>
+    }
+    private static final class EvaluationLimit extends RuntimeException {
+        private static final long serialVersionUID = 1L;
+<span class="fc" id="L298">        EvaluationLimit() { super(null, null, false, false); }</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

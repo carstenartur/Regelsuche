@@ -1,0 +1,32 @@
+{
+  "base": "e53b9a6e4e7996b1d6eb43124c98a117fc9d5455",
+  "jdk": "25.0.5.1",
+  "maven": "3.10.2",
+  "suites": [
+    {
+      "name": "de.regelsuche.math.algorithms.dynamics.DarbouxRationalSingularitiesTest",
+      "tests": "6",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0"
+    },
+    {
+      "name": "de.regelsuche.math.algorithms.dynamics.DarbouxSpectralSearchTest",
+      "tests": "7",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0"
+    },
+    {
+      "name": "de.regelsuche.discovery.darboux.DarbouxAnalysisWorkflowTest",
+      "tests": "8",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0"
+    }
+  ],
+  "total_tests": 21,
+  "command": "mvn -P'!product-reactor' -pl regelsuche-discovery -am -Dtest=DarbouxRationalSingularitiesTest,DarbouxSpectralSearchTest,DarbouxAnalysisWorkflowTest -Dsurefire.failIfNoSpecifiedTests=false test",
+  "previous_result_unchanged": true,
+  "claim": "structure-preserving refactor and focused repeat of the existing automatic singularity mechanism; no new performance claim"
+}

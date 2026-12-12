@@ -106,7 +106,7 @@ final class LinkedRationalSearch {
         }
 
         Sum bind() {
-<span class="nc" id="L109">            return new Sum(groups.stream().map(g -&gt; new Weighted(g.group, SimpleConstantSearch.unit(g.weight))).toList());</span>
+<span class="fc" id="L109">            return new Sum(groups.stream().map(g -&gt; new Weighted(g.group, SimpleConstantSearch.unit(g.weight))).toList());</span>
         }
 
         boolean unit() {
@@ -168,9 +168,9 @@ final class LinkedRationalSearch {
 <span class="fc bfc" id="L168" title="All 2 branches covered.">            var prediction = ScientificNativeProgram.literal(amplitude).multiply(root ? fraction.sqrt() : fraction);</span>
 <span class="fc" id="L169">            var raw = new EquationModel(&quot;linked_rational&quot;, expression, complexity, parameters, prediction);</span>
 <span class="fc" id="L170">            return SimpleConstantSearch.withVariant(raw, () -&gt; {</span>
-<span class="nc" id="L171">                Sum p = numerator.bind(), q = denominator.bind();</span>
-<span class="nc" id="L172">                double bound = SimpleConstantSearch.unit(amplitude);</span>
-<span class="nc bnc" id="L173" title="All 6 branches missed.">                if (p.equals(numerator) &amp;&amp; q.equals(denominator) &amp;&amp; bound == amplitude) return null;</span>
+<span class="fc" id="L171">                Sum p = numerator.bind(), q = denominator.bind();</span>
+<span class="fc" id="L172">                double bound = SimpleConstantSearch.unit(amplitude);</span>
+<span class="pc bpc" id="L173" title="3 of 6 branches missed.">                if (p.equals(numerator) &amp;&amp; q.equals(denominator) &amp;&amp; bound == amplitude) return null;</span>
 <span class="nc" id="L174">                return new Shape(p, q, bound, root, negateQuotient)</span>
 <span class="nc bnc" id="L175" title="All 6 branches missed.">                        .model(bound == amplitude ? scaleText : Double.toString(bound), bound, freeScale &amp;&amp; bound == amplitude,</span>
 <span class="nc" id="L176">                                freeWeights - numerator.boundWeights() - denominator.boundWeights());</span>

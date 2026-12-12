@@ -120,9 +120,9 @@ final class FormulaDomain {
 <span class="nc" id="L120">            default -&gt; throw new IllegalArgumentException(&quot;Expected multiplication, division or square root&quot;);</span>
         };
 <span class="fc bfc" id="L122" title="All 2 branches covered.">        double product = op == Op.MULTIPLY ? rounded : a;</span>
-<span class="pc bpc" id="L123" title="1 of 4 branches missed.">        if (error == 0 &amp;&amp; Math.abs(product) &lt; Math.scalb(Double.MIN_NORMAL, 54)) {</span>
-<span class="nc bnc" id="L124" title="All 6 branches missed.">            if (rounded == 0 &amp;&amp; Math.copySign(1, rounded) == (upper ? -1 : 1)) return rounded;</span>
-<span class="nc bnc" id="L125" title="All 2 branches missed.">            return upper ? Math.nextUp(rounded) : Math.nextDown(rounded);</span>
+<span class="fc bfc" id="L123" title="All 4 branches covered.">        if (error == 0 &amp;&amp; Math.abs(product) &lt; Math.scalb(Double.MIN_NORMAL, 54)) {</span>
+<span class="pc bpc" id="L124" title="5 of 6 branches missed.">            if (rounded == 0 &amp;&amp; Math.copySign(1, rounded) == (upper ? -1 : 1)) return rounded;</span>
+<span class="fc bfc" id="L125" title="All 2 branches covered.">            return upper ? Math.nextUp(rounded) : Math.nextDown(rounded);</span>
         }
 <span class="fc" id="L127">        return directed(rounded, error, upper);</span>
     }
