@@ -16,12 +16,32 @@ Sie reduziert den kubischen Validierungs-RMSE von 0,237721 auf 0,221227 mV.
 Ein [getrennt eingefrorener Folgelauf](refinement-20261212/official-evaluation/README.md)
 verbessert anschließend alle drei kubischen Testwerte auf **0,225626 / 0,290589 /
 0,239058 mV**, darunter Arrow vollständig um **10,96 %**. Die lineare Kontrolle
-verschlechtert dort den Fehler leicht. Der neue [Berichtsentwurf v2](technical-report-v2-draft.md)
-ist zur Prüfung vorbereitet; die folgenden bereits eingereichten Werte und
-der veröffentlichte Bericht v1 bleiben unverändert.
-[PDF-Entwurf](technical-report-v2-draft.pdf) ·
-[Vorbereitete Einreichungsfelder](submission-v2-draft.md) ·
-[Dokumentprüfung und Dateihashes](report-v2-qa.json).
+verschlechtert dort den Fehler leicht. Die endgültige [Berichtsfassung v2](technical-report-v2.md)
+beschreibt die eingefrorene Auswertung und bindet die veröffentlichten
+Quellen. Der Bericht ist kein extern begutachteter Artikel; eine aktualisierte
+Wettbewerbsannahme wird daraus nicht abgeleitet. Die folgenden historisch
+eingereichten Werte und der veröffentlichte Bericht v1 bleiben unverändert.
+[Bericht v2 als PDF](technical-report-v2.pdf) ·
+[Vorbereitete Einreichungsfelder](submission-v2.md) ·
+[Abschlussprüfung und Dateihashes](report-v2-final-qa.json).
+
+Der [ursprüngliche Entwurf](technical-report-v2-draft.md), seine PDF-Datei und
+die [damalige Dokumentprüfung](https://github.com/carstenartur/Regelsuche/blob/fd37516cc582c3e89b8ca519ba023bf8f1d61333/docs/research/silverbox/report-v2-qa.json)
+bleiben erhalten. Die historische Prüfung bindet den Renderer an diesen
+damaligen Quellstand. Der um optionale Metadaten erweiterte Renderer erzeugt
+den ursprünglichen Entwurf weiterhin bytegleich. Die Abschlussprüfung
+kontrolliert alle 26 Koeffizienten, zwölf Ergebniswerte und neun PDF-Seiten;
+sie führt keine erneute Modellanpassung oder Testauswertung durch.
+
+Die endgültige Fassung wird vom Repository-Stamm mit demselben Renderer erzeugt:
+
+```bash
+python docs/research/silverbox/render_v2_draft.py \
+  --source docs/research/silverbox/technical-report-v2.md \
+  --output docs/research/silverbox/technical-report-v2.pdf
+```
+
+Ohne diese beiden Optionen bleibt die ursprüngliche Entwurfsfassung das Ziel.
 
 ## Gemessene Schaltung
 
