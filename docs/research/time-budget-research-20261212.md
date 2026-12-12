@@ -28,6 +28,28 @@ historischer Versuch bleibt ein Timeout. Seine nachträgliche Umdeutung in einen
 Erfolg oder eine Erhöhung des damaligen Limits wäre keine Verbesserung desselben
 Versuchs.
 
+## Was die neue Laufzeitdiagnose tatsächlich zeigt
+
+Eine [getrennt vorab festgelegte Trainingsdiagnose](erbench/tail-timeout-diagnosis-20261212/RESULTS.md)
+untersucht die lexikographisch erste und letzte der 16 gespeicherten Timeout-IDs
+mit dem Deadline-Produktstand `ff7e1a63`. Vier erste Prozesse scheitern nach
+abgeschlossener Suche beim Export an fehlenden Harness-Abhängigkeiten; ihre
+Fehler und Belege bleiben erhalten. Ein ausdrücklich gesonderter korrigierter
+Kontrolllauf verwendet dieselben Eingaben, Optionen und Grenzen nach einem
+vollständigen synthetischen Codec-Preflight. Die vier vollständigen Prozesse
+brauchen einschließlich JVM-Start, Export und nativer Rückprüfung
+2,525–3,077 Sekunden. Innerhalb jedes Falls bleiben die 327 beziehungsweise
+437 Kandidaten und ihre Trainingsvorhersage-Fingerprints gleich.
+
+Beide historischen Timeoutbeispiele reproduzieren unter diesen aktuellen,
+seriellen Bedingungen keinen Timeout. Die 30-Sekunden-Zulage wird in keinem
+Arm erreicht; eine Rettung durch vorzeitigen Suchabbruch ist somit nicht
+beobachtet. Externe Holdouts und Wettbewerbsgenauigkeit werden nicht geprüft.
+Der andere Produktstand, ein einzelner Prozess und der heutige Hostzustand
+erlauben keine Ursachenbehauptung über die damaligen Ausfälle. Der Befund
+belegt keine geretteten Wettbewerbshits und ersetzt weder die 16 historischen
+Timeouts noch das ursprüngliche `NOT_QUALIFIED`.
+
 ## Bereits vorhanden: keine erneute Erfindung bestehender Verfahren
 
 Der [Strategien-Index](https://github.com/carstenartur/Regelsuche/blob/64850fc511e3b611bb6ffa081d3682f42d327e08/docs/research/strategies.md)
@@ -196,6 +218,58 @@ kein Beleg für richtige Extrapolation.
 neuronaler Optimierer ist kein begründeter Sofortwechsel für das aktuelle
 45-Sekunden-Profil.
 
+### 6. Für Silverbox: diskrete Zustandsmodelle und segmentiertes Training
+
+**Zusätzliche Primärquelle:** Die Autorenimplementierung
+[Identax](https://github.com/roel-drenth/identax/blob/main/README.md)
+verbindet LPV-/NL-LFR-Zustandsmodelle, Daten- und Zustandsskalierung, segmentiertes
+Simulationstraining und Adam mit anschließender L-BFGS-Anpassung. Die
+[ausführbare Silverbox-Studie](https://github.com/roel-drenth/identax/blob/main/Examples/Silverbox_example.ipynb)
+legt Trainings-/Validierungsteilung und eine Initialisierung aus 50 Messwerten
+offen; diese 50 Werte je Datensatz werden aus der RMSE ausgeschlossen.
+Sie dokumentiert für LPV-LFR mit Multiple Shooting die gerundeten
+Test-RMSE 0,222 / 0,289 / 0,240 mV. Das Notebook verwendet 16 CPU-Geräte und
+protokolliert 172,4 Sekunden Training. Dies sind Autorenmessungen eines
+konkreten Notebooks, keine eigene Reproduktion und kein fairer Laufzeitvergleich
+mit Regelsuche. Die arXiv-Primärseite des neuen Identax-Manuskripts war beim
+Abruf nicht zugänglich; die Methodenaussagen hier stammen aus Repository
+und Notebook.
+
+**Anschlusslücke:** Regelsuche besitzt bereits kontinuierliches
+`MultipleShooting`, stabile Filter und die getrennt qualifizierte
+polynomiale Feedbacknachoptimierung. Daraus folgt noch kein diskretes
+LPV-LFR-Modell mit latenten Zuständen, Encoder und segmentiertem Training.
+Ein weiterer Solver mit demselben Namen wäre keine sinnvolle Ergänzung.
+Der Ausbau sollte den diskreten Übergang, erlaubte Initialisierungsdaten,
+Skalierung, Simulation und Ableitungen als wiederverwendbare Kernverträge
+beschreiben; SDK und Wettbewerbsadapter reichen diese nur weiter.
+
+**Versuch:** Zunächst dieselbe begrenzte Modellfamilie mit voller freier
+Simulation gegen segmentiertes Training vergleichen. Initialisierung,
+Trainings-/Validierungsauswahl und alle Rechenkosten werden vorab festgelegt.
+Neue latente Modellfamilien folgen als eigener Arm. Testdaten beeinflussen
+weder Struktur noch Parameter oder Abbruchregel. Der
+[vorhandene Teilnehmervergleich](participant-methods-20261212/README.md)
+bleibt die Grundlage für NL-LFR, SUBNET und stabile Residualblöcke.
+
+**Einordnung:** Die Regelsuche-v2-Werte 0,225626 / 0,290589 / 0,239058 mV
+liegen nahe bei diesem veröffentlichten Notebook-Beispiel. Die verwendeten
+Strukturvorkenntnisse, interne Datenteilung und Hardware unterscheiden sich.
+Daraus wird weder ein gemeinsamer Rang noch eine allgemeine Überlegenheit
+abgeleitet. Neue veröffentlichte Methoden können der kuratierten Ergebnisliste
+voraus sein; deshalb sind beide Quellen zu prüfen.
+
+Zwei weitere neue Quellen haben einen anderen Schwerpunkt:
+[Bayesian Tree-Adjoining Grammars](https://arxiv.org/abs/2609.31368)
+untersuchen gemeinsame Unsicherheit von Struktur und Parametern für dynamische
+Modelle. Das ist ein längerfristiger Kandidat für strukturierte Vorschläge,
+kein belegter schneller Ersatz für den aktuellen Fit. Die
+[Studie zur Bibliotheksgestaltung](https://arxiv.org/abs/2612.11976)
+trennt geringe Residuen von korrekter Struktur- und Koeffizientenrekonstruktion.
+Sie stützt die Notwendigkeit, Kandidatenabdeckung und numerische Kondition
+gesondert zu messen. Beide wurden über ihre arXiv-Metadaten/Abstracts gesichtet;
+eine vollständige Implementierungsbewertung steht aus.
+
 ## Wo weitere Recherche den größten Nutzen hat
 
 | Quelle | Gesuchte Erkenntnis | Aktuell belegter Einstieg |
@@ -205,6 +279,7 @@ neuronaler Optimierer ist kein begründeter Sofortwechsel für das aktuelle
 | Offizielle PySR-, Operon-, UDFS- und DSO-Repositories | Ausführbare Architektur, Budgets, Korrekturen und Reproduktion | [PySR](https://github.com/astroautomata/PySR), [Operon](https://github.com/heal-research/operon), [UDFS](https://github.com/kahlmeyer94/DAG_search), [DSO](https://github.com/dso-org/deep-symbolic-optimization) |
 | AMS Mathematics of Computation, SIAM-Numerik, numerische Primärarbeiten auf arXiv | Stabile lineare Algebra, rationale Approximation, Fehlergrenzen, Interpolation | Lawson/Minimax-Arbeit; direkte AMS-Recent-Seite war beim Abruf nicht zugänglich |
 | Veranstalter-Repositories und deren Auswerter | Tatsächliche Syntax, Prozesslimits und Bewertungsfehler | ERBench, SRBench/SRBF, nonlinearbenchmark.org |
+| IFAC, IEEE Control Systems Letters, Automatica und Autoren-Repositories zur Systemidentifikation | Initialisierung, latente Zustände, freie Simulation, segmentiertes Training und Stabilität | Identax, NL-LFR, SUBNET; vorhandene Regelsuche-Bausteine vor einem Neubau abgleichen |
 | OpenAI/math samt Versionshistorie | Wiederverwendbare konkrete mathematische Verfahren und formal prüfbare Aussagen | [History vom 12.12.2026](https://github.com/openai/math/blob/main/history.md) |
 
 Die neue OpenAI/math-Veröffentlichung vom 12. Dezember betrifft unter anderem
