@@ -1,4 +1,4 @@
-"""Render the Markdown v2 review draft with embedded fonts and verified equations."""
+"""Render a Silverbox Markdown report with embedded fonts and verified equations."""
 
 import argparse
 from datetime import datetime, timezone
@@ -151,10 +151,12 @@ def build(source, destination, temporary):
         sheet.setFont('Head', 7.5)
         sheet.setFillColor(BLUE)
         sheet.drawString(50, A4[1] - 27, 'REGELSUCHE / SILVERBOX TECHNICAL REPORT')
-        sheet.drawRightString(A4[0] - 50, A4[1] - 27, 'UNPUBLISHED REVIEW DRAFT')
+        sheet.drawRightString(A4[0] - 50, A4[1] - 27,
+                              front.get('page_label', 'UNPUBLISHED REVIEW DRAFT'))
         sheet.setStrokeColor(colors.HexColor('#bfd0d5'))
         sheet.line(50, A4[1] - 34, A4[0] - 50, A4[1] - 34)
-        sheet.drawString(50, 27, 'Version 2.0-draft | 12 December 2026 | Prior v1 DOI unchanged')
+        sheet.drawString(50, 27, front.get('footer',
+                         'Version 2.0-draft | 12 December 2026 | Prior v1 DOI unchanged'))
         sheet.drawRightString(A4[0] - 50, 27, str(doc.page))
         sheet.restoreState()
 
@@ -163,18 +165,21 @@ def build(source, destination, temporary):
 
     document = SimpleDocTemplate(str(destination), pagesize=A4, leftMargin=50, rightMargin=50,
                                  topMargin=49, bottomMargin=45,
-                                 title=front['title'] + ' - v2.0-draft', author=front['author'],
-                                 subject=front['subtitle'] + '; unpublished review draft')
+                                 title=front['title'] + ' - v' + front['version'], author=front['author'],
+                                 subject=front['subtitle'] + '; ' + front.get('pdf_status', 'unpublished review draft'))
     document.build(story, onFirstPage=furniture, onLaterPages=furniture, canvasmaker=deterministic_canvas)
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--temporary', type=Path, default=Path('target/pdf-qa/silverbox-v2'))
+    parser.add_argument('--source', type=Path)
+    parser.add_argument('--output', type=Path)
     args = parser.parse_args()
     root = Path(__file__).resolve().parent
     args.temporary.mkdir(parents=True, exist_ok=True)
-    build(root / 'technical-report-v2-draft.md', root / 'technical-report-v2-draft.pdf', args.temporary)
+    build(args.source or root / 'technical-report-v2-draft.md',
+          args.output or root / 'technical-report-v2-draft.pdf', args.temporary)
 
 
 if __name__ == '__main__':
