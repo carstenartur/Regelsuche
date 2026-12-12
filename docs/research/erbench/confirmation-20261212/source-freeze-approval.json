@@ -1,0 +1,100 @@
+{
+  "schema": "regelsuche-confirmation-independent-source-review/v1",
+  "reviewer": "/root/recover_local_state",
+  "reviewed_at_utc": "2026-12-12T01:48:05.708223+00:00",
+  "status": "PASS_FOR_RUNTIME_FREEZE",
+  "approved_to_freeze": true,
+  "harness_commit": "1c975a9b2c1404daeff22e7b7ea2e8766f3a582d",
+  "harness_tree": "2f0fb380b12d5ef19c1cbc1fabb671996ac01095",
+  "published_base": "54c51590552f132647f90fb6ed9358de8107092c",
+  "changed_files": [
+    "docs/research/erbench/confirmation-20261212/EXECUTION.md",
+    "docs/research/strategies.md",
+    "scripts/erbench/confirmation.py",
+    "scripts/erbench/confirmation_audit.py",
+    "scripts/erbench/confirmation_metrics.py",
+    "scripts/erbench/test_confirmation.py"
+  ],
+  "candidate": {
+    "commit": "d6187057d41058ffcc3994156e245424524ca775",
+    "profile": "translated",
+    "provider": "none",
+    "selection": "parsimonious().or(best)"
+  },
+  "historical": {
+    "commit": "b5b450ace959abe4892fc4694d846d8ddae694df",
+    "profile": "joint",
+    "selection": "parsimonious().or(best)"
+  },
+  "membership": {
+    "families": 256,
+    "paired_draws": 768,
+    "seeds": [
+      2026121201,
+      2026121202,
+      2026121203
+    ],
+    "raw_sha256": "113a2d5aaf8f0732ee8a87c0fb2a23d50d91ca89276f4067de23f6f39f2f6942",
+    "independent_derivation_passed": true
+  },
+  "build_review": {
+    "receipt_sha256": "4dd5916cc10b84ff8cbc7aafe4c6753ada7c8266a20980e014072a4b1fb16646",
+    "file_bindings_verified": 9462,
+    "maven_tool_files": 96,
+    "fit_classpath_entries": {
+      "translated": 25,
+      "submitted-joint": 26
+    },
+    "observer_in_fit_classpath": false,
+    "internal_snapshot_jars_in_fit_classpath": false,
+    "product_sources_clean_at_declared_commits": true
+  },
+  "controls_review": {
+    "receipt_sha256": "0eff58560dbaa2d38572b317c914662164fef8c8684720ec9cf85771794e7cba",
+    "tests_passed": 18,
+    "tests_skipped": 0,
+    "failures": 0,
+    "errors": 0,
+    "raw_log_and_all_final_source_hashes_verified": true,
+    "scope": "Constructed anonymous cases, process and resume controls; one real pinned author linear-score/target-audit control, no model fits or confirmation observations."
+  },
+  "accepted_contracts": [
+    "Exact unchanged two-arm source, selection and membership; no provider or filter added.",
+    "45s fit / 120s native limits, 768MiB heap, one logical CPU per fit, at most two fitting JVMs.",
+    "All successful and failed fitting attempts remain in fixed numerical denominators; no retry of started interrupted or failed fits.",
+    "All fits and raw ranked outputs freeze before external evaluation; original native implementations remain distinct from printed-formula evaluation.",
+    "Content-bound atomic receipts, exclusive coordinator lock, parent-death cleanup, .pending archive and repeated interrupted-failure recording preserve completed evidence.",
+    "Official symbolic time budgets remain 10s/4s with independent 30s infrastructure guard; UNKNOWN remains explicit.",
+    "Native gain and tail/risk thresholds unchanged; infinity versus infinity stays inconclusive and cannot qualify.",
+    "Candidate-specific additional qualification requires decided symbolic results for existing translated models, complete native reconstruction, real comparable export vectors, equal hit decisions and identical finite masks; no bitwise-value requirement.",
+    "Historical symbolic/export defects remain fully visible, without an additional candidate veto solely from the immutable reference export; failed fits remain explicitly not applicable for model-only conditions.",
+    "Generation is blocked until an actual published runtime/source freeze is read back and attested for PR1667."
+  ],
+  "files": {
+    "/tmp/regelsuche-translated-confirmation-20261212/repo/docs/research/erbench/confirmation-20261212/EXECUTION.md": "941c09de8ad3b2c392df81ffe64c5ca85f82f8121429bc044a21b608d349cf45",
+    "/tmp/regelsuche-translated-confirmation-20261212/repo/docs/research/strategies.md": "889fba9ac04f76c8dabdbe90ccad4ca56ca723b320c95419a54ba20080f1f12b",
+    "/tmp/regelsuche-translated-confirmation-20261212/repo/scripts/erbench/confirmation.py": "bc7c694c7687188c4ce0aeaf539affaddd92415263b1b895ad540ce87ecde46d",
+    "/tmp/regelsuche-translated-confirmation-20261212/repo/scripts/erbench/confirmation_audit.py": "0b09ada008a60aa7defed1b84403d4ce8524f44f1c091c4bb9d022c94820889c",
+    "/tmp/regelsuche-translated-confirmation-20261212/repo/scripts/erbench/confirmation_metrics.py": "c42dc8004b29cedc9d504ad6b90f9ceb9be827930f26e0bc39f7a952a465fe02",
+    "/tmp/regelsuche-translated-confirmation-20261212/repo/scripts/erbench/test_confirmation.py": "0be5c2357f160d28ea5014f4d3268bdec1a5f2a68f2f742178de58aeaef74677",
+    "/tmp/regelsuche-translated-confirmation-20261212/build/runtime-build.json": "4dd5916cc10b84ff8cbc7aafe4c6753ada7c8266a20980e014072a4b1fb16646",
+    "/tmp/regelsuche-translated-confirmation-20261212/build/maven-tool-inventory.json": "dba5a0b55ece3455cf3e91fc08f9057b9d170a1d37796e434d2bac61ec3a1fe9",
+    "/tmp/regelsuche-translated-confirmation-20261212/controls/preflight-controls.json": "0eff58560dbaa2d38572b317c914662164fef8c8684720ec9cf85771794e7cba",
+    "/tmp/regelsuche-translated-confirmation-20261212/controls/preflight-controls.log": "af6c1c0ece3b5a42f77095dfdd53acb5d3a1c0aaca21306a0abaf1d1e2010347",
+    "/tmp/regelsuche-translated-confirmation-preflight-review-20261212/membership-review.json": "b519f186afbee6fd36fcfcac89a69a71183842cebe60cc96ad4997ecacd7769e",
+    "/tmp/regelsuche-translated-confirmation-preflight-review-20261212/membership-source-review.json": "881eb3380b08aee644df6d1ff6f5aaef7b342bec2c88349ebf69707622c4dbd6",
+    "/tmp/regelsuche-translated-confirmation-preflight-review-20261212/historical-source-object-review.json": "4d2394297d494c11b4fa1d7bd861012f4e82feef71d9afd6b3e469245126733d",
+    "/tmp/regelsuche-translated-confirmation-preflight-review-20261212/plan-review.json": "7592660e08280fb164eeef5474e536679a3b88ead46d5a5c9459c5136e743634",
+    "/tmp/regelsuche-translated-confirmation-preflight-review-20261212/build-binding-review.json": "61d1c6af2ccf2758bb9db9fb91c9039be5a05abf44e93f8e71741cb09c43e7c3",
+    "/tmp/regelsuche-translated-confirmation-preflight-review-20261212/build-binding-final-review.json": "9bdad2ab250ba4790c87e10127bee5d1776f613c6a736b715fcf87119b2d3300"
+  },
+  "approved_to_generate_observations": false,
+  "remaining_pre_generation_steps": [
+    "Create the runtime freeze from these exact reviewed sources and actual JDK/Python/classpath bytes.",
+    "Independently verify the resulting runtime freeze.",
+    "Publish the complete pre-observation freeze and read back the exact remote file bytes, then create the publication attestation."
+  ],
+  "competition_submission_authorized": false,
+  "reviewer_performed_fits": 0,
+  "reviewer_generated_confirmation_observations": false
+}
