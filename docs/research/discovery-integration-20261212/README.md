@@ -77,3 +77,29 @@ besteht der unveränderte Prüflauf: 249 Tests erfasst, null Fehler, eine
 konfigurationsbedingt ausgelassene Prüfung des erst später erzeugten
 Workbench-Bildberichts. Diese spätere gehostete Pflichtprüfung wird dadurch
 nicht ersetzt. Der gesamte Produkt-Merge-Gate bleibt erforderlich.
+
+## Frisches SDK-Archiv und isolierte Verbraucher
+
+Die nächste vollständige CI fand eine reale Distributionsabweichung: Der native
+Java-Packer enthielt zwei neue numerische SDK-Anleitungen noch nicht, während
+der Python-Packer sie bereits mitlieferte. Die native Packliste wurde um genau
+diese beiden Dateien ergänzt. Der vorhandene Vergleich scheitert davor für
+Release- und Snapshot-Version und besteht danach; die Prüfung bleibt aktiv.
+
+Ein neuer Produzenten-Stage baut sämtliche SDK-Binär-, Source- und
+JavaDoc-Artefakte aus dem Quellstand. Für die Verbraucher werden ausschließlich
+externe Abhängigkeiten aus dem vorhandenen Cache übernommen; die Projektartefakte
+kommen aus dem neu erzeugten Archiv. Der reale Archivvergleich bestätigt
+7.691 gleiche Einträge einschließlich Metadaten und Reihenfolge. Die ZIP-Dateien
+selbst haben wegen ihrer unterschiedlichen ZIP-Implementierungen verschiedene
+Hashes, die im Paritätsbericht erhalten sind.
+
+Alle acht Gradle-Verbraucher bestehen mit je einem leeren Verbraucher-Cache.
+Die beiden zusätzlichen Maven-Verbraucher bestehen mit zwei beziehungsweise
+25 Tests sowie ihren Build-, Abhängigkeits- und CLI-Prüfungen. Auch der echte
+`MavenStudentSdkArchiveTest#qualifyConfiguredArchive` besteht ohne Auslassung.
+[Zusammenfassung und Quellenbindung](sdk-archive/summary.json) sowie das
+[vollständige lokale Evidenzarchiv](sdk-archive/qualification.zip) enthalten
+Befehle, Exitcodes, ursprünglichen Fehler, Paritätsinventar und Verbraucherberichte.
+Die beiden geänderten Java-Helfer sind zusätzlich mit Java 25, `-Xlint:all`
+und `-Werror` ohne Warnung kompiliert.
