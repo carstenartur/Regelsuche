@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+  <modelVersion>4.0.0</modelVersion>
+
+  <parent>
+    <groupId>io.github.carstenartur</groupId>
+    <artifactId>regelsuche-parent</artifactId>
+    <version>0.5.5-preview.3</version>
+    <relativePath>../pom.xml</relativePath>
+  </parent>
+
+  <artifactId>regelsuche-search</artifactId>
+  <name>Regelsuche Search</name>
+
+  <dependencies>
+    <dependency>
+      <groupId>io.github.carstenartur</groupId>
+      <artifactId>regelsuche-core</artifactId>
+    </dependency>
+    <dependency>
+      <groupId>io.github.carstenartur</groupId>
+      <artifactId>regelsuche-egraph</artifactId>
+    </dependency>
+    <dependency>
+      <groupId>com.fasterxml.jackson.core</groupId>
+      <artifactId>jackson-databind</artifactId>
+    </dependency>
+  </dependencies>
+  <build><plugins><plugin>
+    <groupId>org.apache.maven.plugins</groupId><artifactId>maven-compiler-plugin</artifactId>
+    <executions>
+      <execution><id>beam-pending-strict-main</id><phase>process-classes</phase><goals><goal>testCompile</goal></goals>
+        <configuration>
+          <compileSourceRoots><compileSourceRoot>${project.build.sourceDirectory}</compileSourceRoot></compileSourceRoots>
+          <outputDirectory>${project.build.directory}/strict-beam-classes</outputDirectory>
+          <testIncludes><testInclude>**/BeamSearchStrategy.java</testInclude></testIncludes>
+          <compilerArgs><arg>-Xlint:all</arg><arg>-Werror</arg></compilerArgs><failOnWarning>true</failOnWarning>
+        </configuration>
+      </execution>
+      <execution><id>beam-pending-strict-tests</id><phase>process-test-classes</phase><goals><goal>testCompile</goal></goals>
+        <configuration>
+          <outputDirectory>${project.build.directory}/strict-beam-test-classes</outputDirectory>
+          <testIncludes><testInclude>**/BeamPendingCandidatesTest.java</testInclude></testIncludes>
+          <compilerArgs><arg>-Xlint:all</arg><arg>-Werror</arg></compilerArgs><failOnWarning>true</failOnWarning>
+        </configuration>
+      </execution>
+      <execution><id>best-first-identity-strict-main</id><phase>process-classes</phase><goals><goal>testCompile</goal></goals>
+        <configuration>
+          <compileSourceRoots><compileSourceRoot>${project.build.sourceDirectory}</compileSourceRoot></compileSourceRoots>
+          <outputDirectory>${project.build.directory}/strict-identity-classes</outputDirectory>
+          <testIncludes><testInclude>**/BestFirstSearchStrategy.java</testInclude><testInclude>**/AStarSearchStrategy.java</testInclude></testIncludes>
+          <compilerArgs><arg>-Xlint:all</arg><arg>-Werror</arg></compilerArgs><failOnWarning>true</failOnWarning>
+        </configuration>
+      </execution>
+      <execution><id>best-first-identity-strict-tests</id><phase>process-test-classes</phase><goals><goal>testCompile</goal></goals>
+        <configuration>
+          <outputDirectory>${project.build.directory}/strict-identity-test-classes</outputDirectory>
+          <testIncludes><testInclude>**/BestFirstSyntaxContinuationTest.java</testInclude><testInclude>**/BestFirstContinuationQuotientTest.java</testInclude><testInclude>**/PolicyAwareBestFirstSearchStrategyTest.java</testInclude></testIncludes>
+          <compilerArgs><arg>-Xlint:all</arg><arg>-Werror</arg></compilerArgs><failOnWarning>true</failOnWarning>
+        </configuration>
+      </execution>
+      <!-- Lint the changed main source without replacing the complete reactor artifact. -->
+      <execution><id>computation-transport-strict-main</id><phase>process-classes</phase><goals><goal>testCompile</goal></goals>
+        <configuration>
+          <skip>false</skip>
+          <compileSourceRoots><compileSourceRoot>${project.build.sourceDirectory}</compileSourceRoot></compileSourceRoots>
+          <outputDirectory>${project.build.directory}/strict-classes</outputDirectory>
+          <testIncludes><testInclude>**/JointComputationPlan.java</testInclude></testIncludes>
+          <compilerArgs><arg>-Xlint:all</arg><arg>-Werror</arg></compilerArgs><failOnWarning>true</failOnWarning>
+        </configuration>
+      </execution>
+      <execution><id>computation-transport-strict-tests</id><phase>process-test-classes</phase><goals><goal>testCompile</goal></goals>
+        <configuration>
+          <outputDirectory>${project.build.directory}/strict-test-classes</outputDirectory>
+          <testIncludes><testInclude>**/JointComputationPlanTest.java</testInclude></testIncludes>
+          <compilerArgs><arg>-Xlint:all</arg><arg>-Werror</arg></compilerArgs><failOnWarning>true</failOnWarning>
+        </configuration>
+      </execution>
+    </executions>
+  </plugin></plugins></build>
+<profiles>
+    <profile><id>sdk-release</id><build><plugins>
+      <plugin><groupId>org.apache.maven.plugins</groupId><artifactId>maven-source-plugin</artifactId>
+        <executions><execution><id>sdk-sources</id><goals><goal>jar-no-fork</goal></goals></execution></executions></plugin>
+      <plugin><groupId>org.apache.maven.plugins</groupId><artifactId>maven-javadoc-plugin</artifactId>
+        <configuration><doclint>none</doclint><notimestamp>true</notimestamp><detectLinks>false</detectLinks></configuration>
+        <executions><execution><id>sdk-javadoc</id><goals><goal>jar</goal></goals></execution></executions></plugin>
+    </plugins></build></profile>
+</profiles>
+</project>

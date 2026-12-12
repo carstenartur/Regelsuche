@@ -1,0 +1,84 @@
+Picked up JAVA_TOOL_OPTIONS: -Xmx384m -XX:ActiveProcessorCount=2
+[INFO] Scanning for projects...
+[INFO] Loaded 24860 auto-discovered prefixes for remote repository central (prefixes-central.txt)
+[INFO] ------------------------------------------------------------------------
+[INFO] Reactor Build Order:
+[INFO] 
+[INFO] Regelsuche                                                         [pom]
+[INFO] Regelsuche Core                                                    [jar]
+[INFO] Regelsuche E-Graph                                                 [jar]
+[INFO] Regelsuche Search                                                  [jar]
+[INFO] Regelsuche Validation                                              [jar]
+[INFO] Regelsuche Measurement Core                                        [jar]
+[INFO] Regelsuche Mathematical Algorithms                                 [jar]
+[INFO] Regelsuche Java Computation Optimization SDK                       [jar]
+[INFO] Regelsuche Solver IR                                               [jar]
+[INFO] Regelsuche Solver Portfolio                                        [jar]
+[INFO] Regelsuche Discovery                                               [jar]
+[INFO] Regelsuche Extension API                                           [jar]
+[INFO] Regelsuche Discovery SDK                                           [jar]
+[INFO] 
+[INFO] --------------< io.github.carstenartur:regelsuche-parent >--------------
+[INFO] Building Regelsuche 0.5.5-preview.3                               [1/13]
+[INFO]   from pom.xml
+[INFO] --------------------------------[ pom ]---------------------------------
+[INFO] 
+[INFO] --- clean:3.5.0:clean (default-clean) @ regelsuche-parent ---
+[INFO] 
+[INFO] --- enforcer:3.6.3:enforce (enforce-minimal-build-toolchain) @ regelsuche-parent ---
+[INFO] Rule 0: org.apache.maven.enforcer.rules.version.RequireMavenVersion passed
+[INFO] Rule 1: org.apache.maven.enforcer.rules.version.RequireJavaVersion passed
+[INFO] Rule 2: org.apache.maven.enforcer.rules.RequireNoRepositories passed
+[INFO] Rule 3: org.apache.maven.enforcer.rules.RequirePluginVersions passed
+[INFO] Rule 4: org.apache.maven.enforcer.rules.BannedPlugins passed
+[INFO] 
+[INFO] --- clean:3.5.0:clean (delete-stale-coverage-inputs) @ regelsuche-parent ---
+[INFO] 
+[INFO] --- clean:3.5.0:clean (delete-stale-test-reports) @ regelsuche-parent ---
+[INFO] 
+[INFO] --- jacoco:0.8.16:prepare-agent (prepare-agent) @ regelsuche-parent ---
+[INFO] argLine set to -javaagent:/workspace/scratch/acd1e38c6dea/m2/org/jacoco/org.jacoco.agent/0.8.16/org.jacoco.agent-0.8.16-runtime.jar=destfile=/tmp/audio-regelsuche-preview3-source/target/jacoco.exec
+[INFO] 
+[INFO] --- jacoco:0.8.16:report (report) @ regelsuche-parent ---
+[INFO] Skipping JaCoCo execution due to missing execution data file.
+[INFO] 
+[INFO] --- install:3.1.4:install (default-install) @ regelsuche-parent ---
+[INFO] Installing /tmp/audio-regelsuche-preview3-source/pom.xml to /workspace/scratch/acd1e38c6dea/m2/io/github/carstenartur/regelsuche-parent/0.5.5-preview.3/regelsuche-parent-0.5.5-preview.3.pom
+[INFO] Hard link not supported for local repository at /workspace/scratch/acd1e38c6dea/m2, falling back to file copy. To suppress this message, set 'aether.installer.hardLink=false'.
+[INFO] 
+[INFO] ---------------< io.github.carstenartur:regelsuche-core >---------------
+[INFO] Building Regelsuche Core 0.5.5-preview.3                          [2/13]
+[INFO]   from regelsuche-core/pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[WARNING] The POM for org.apache.maven.plugins:maven-source-plugin:jar:3.4.0 is missing, no dependency information available
+[INFO] ------------------------------------------------------------------------
+[INFO] Reactor Summary for Regelsuche 0.5.5-preview.3:
+[INFO] 
+[INFO] Regelsuche E-Graph ................................. SKIPPED
+[INFO] Regelsuche Search .................................. SKIPPED
+[INFO] Regelsuche Validation .............................. SKIPPED
+[INFO] Regelsuche Measurement Core ........................ SKIPPED
+[INFO] Regelsuche Mathematical Algorithms ................. SKIPPED
+[INFO] Regelsuche Java Computation Optimization SDK ....... SKIPPED
+[INFO] Regelsuche Solver IR ............................... SKIPPED
+[INFO] Regelsuche Solver Portfolio ........................ SKIPPED
+[INFO] Regelsuche Discovery ............................... SKIPPED
+[INFO] Regelsuche Extension API ........................... SKIPPED
+[INFO] Regelsuche Discovery SDK ........................... SKIPPED
+[INFO] Regelsuche ......................................... SUCCESS [  0.633 s]
+[ERROR] Regelsuche Core .................................... FAILURE [  0.005 s]
+[INFO] ------------------------------------------------------------------------
+[ERROR] BUILD FAILURE
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  1.090 s
+[INFO] Finished at: 2026-12-12T15:04:46+01:00
+[INFO] ------------------------------------------------------------------------
+[ERROR] Plugin org.apache.maven.plugins:maven-source-plugin:3.4.0 or one of its dependencies could not be resolved:
+[ERROR] 	Cannot access central (https://repo.maven.apache.org/maven2) in offline mode and the artifact org.apache.maven.plugins:maven-source-plugin:jar:3.4.0 has not been downloaded from it before.
+[ERROR] -> [Help 1]
+[ERROR] 
+[ERROR] To see the full stack trace of the errors, re-run Maven with the -e switch.
+[ERROR] Re-run Maven using the -X switch to enable full debug logging.
+[ERROR] 
+[ERROR] For more information about the errors and possible solutions, please read the following articles:
+[ERROR] [Help 1] http://cwiki.apache.org/confluence/display/MAVEN/PluginResolutionException

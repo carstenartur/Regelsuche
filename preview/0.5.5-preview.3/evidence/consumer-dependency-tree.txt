@@ -1,0 +1,12 @@
+example:audio-discovery-preview-consumer:jar:1.0.0
++- io.github.carstenartur:regelsuche-discovery-sdk:jar:0.5.5-preview.3:compile
+|  +- io.github.carstenartur:regelsuche-discovery:jar:0.5.5-preview.3:compile
+|  |  +- io.github.carstenartur:regelsuche-solver-ir:jar:0.5.5-preview.3:compile
+|  |  +- io.github.carstenartur:regelsuche-core:jar:0.5.5-preview.3:compile
+|  |  \- io.github.carstenartur:regelsuche-validation:jar:0.5.5-preview.3:compile
+|  \- io.github.carstenartur:regelsuche-extension-api:jar:0.5.5-preview.3:compile
+\- io.github.carstenartur:regelsuche-optimization-sdk:jar:0.5.5-preview.3:compile
+   +- io.github.carstenartur:regelsuche-search:jar:0.5.5-preview.3:compile
+   |  \- io.github.carstenartur:regelsuche-egraph:jar:0.5.5-preview.3:compile
+   +- io.github.carstenartur:regelsuche-math-algorithms:jar:0.5.5-preview.3:compile
+   \- io.github.carstenartur:regelsuche-measurement-core:jar:0.5.5-preview.3:compile

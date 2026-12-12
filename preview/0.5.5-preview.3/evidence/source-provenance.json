@@ -1,0 +1,303 @@
+{
+  "sourceCommit": "e7e4c9290e29f85a254eea6948124c87cdccc4f5",
+  "sourceRepository": "https://github.com/carstenartur/Regelsuche",
+  "sourceVersion": "0.5.5-SNAPSHOT",
+  "previewVersion": "0.5.5-preview.3",
+  "modification": "Only exact Maven version elements changed; all implementation/test/gate source in the selected module closure unchanged.",
+  "selectedModules": [
+    "regelsuche-core",
+    "regelsuche-discovery",
+    "regelsuche-discovery-sdk",
+    "regelsuche-egraph",
+    "regelsuche-extension-api",
+    "regelsuche-math-algorithms",
+    "regelsuche-measurement-core",
+    "regelsuche-optimization-sdk",
+    "regelsuche-search",
+    "regelsuche-solver-ir",
+    "regelsuche-solver-portfolio",
+    "regelsuche-validation"
+  ],
+  "archivePaths": [
+    "AGENTS.md",
+    "LICENSE",
+    "README.md",
+    "app/pom.xml",
+    "build.gradle",
+    "examples/external-consumers/checked-math-java25/pom.xml",
+    "examples/external-consumers/extension-runtime-java25/pom.xml",
+    "examples/external-consumers/geometric-sequence-domain-java25/pom.xml",
+    "examples/external-consumers/hello-rule-java25/pom.xml",
+    "gradle.properties",
+    "maven-build-contract/pom.xml",
+    "playwright-bootstrap/pom.xml",
+    "pom.xml",
+    "regelsuche-autopilot/pom.xml",
+    "regelsuche-benchmarks/pom.xml",
+    "regelsuche-bom/pom.xml",
+    "regelsuche-browser-tests/pom.xml",
+    "regelsuche-cli/pom.xml",
+    "regelsuche-core",
+    "regelsuche-core/pom.xml",
+    "regelsuche-discovery",
+    "regelsuche-discovery-sdk",
+    "regelsuche-discovery-sdk/pom.xml",
+    "regelsuche-discovery/pom.xml",
+    "regelsuche-egraph",
+    "regelsuche-egraph/pom.xml",
+    "regelsuche-experiments/pom.xml",
+    "regelsuche-extension-api",
+    "regelsuche-extension-api/pom.xml",
+    "regelsuche-extension-runtime/pom.xml",
+    "regelsuche-integration-tests/pom.xml",
+    "regelsuche-jmh/pom.xml",
+    "regelsuche-learning/pom.xml",
+    "regelsuche-math-algorithms",
+    "regelsuche-math-algorithms/pom.xml",
+    "regelsuche-math-jas/pom.xml",
+    "regelsuche-math-sympy/pom.xml",
+    "regelsuche-measurement-core",
+    "regelsuche-measurement-core/pom.xml",
+    "regelsuche-optimization-sdk",
+    "regelsuche-optimization-sdk/pom.xml",
+    "regelsuche-persistence-hibernate/pom.xml",
+    "regelsuche-persistence/pom.xml",
+    "regelsuche-plugin-api/pom.xml",
+    "regelsuche-proof-tests/pom.xml",
+    "regelsuche-quality-aggregate/pom.xml",
+    "regelsuche-quality/pom.xml",
+    "regelsuche-release/pom.xml",
+    "regelsuche-search",
+    "regelsuche-search/pom.xml",
+    "regelsuche-solver-ir",
+    "regelsuche-solver-ir/pom.xml",
+    "regelsuche-solver-portfolio",
+    "regelsuche-solver-portfolio/pom.xml",
+    "regelsuche-sympy-jmh/pom.xml",
+    "regelsuche-validation",
+    "regelsuche-validation/pom.xml",
+    "research/benchmarks/bilinear-form-transfer/pom.xml",
+    "research/benchmarks/lp-reconstruction/pom.xml",
+    "research/benchmarks/operator-residual-search/pom.xml",
+    "settings.gradle"
+  ],
+  "pomChanges": [
+    {
+      "path": "app/pom.xml",
+      "oldSha256": "579020a75d1ca8f2a87fab5ef86e38ec402b3f5bf602afa3d774831b2673fbe0",
+      "newSha256": "372c1ee37ef5a7a77a355e64522646de08c7d68e65a2a84e06ade1a89886d0da",
+      "replacements": 1
+    },
+    {
+      "path": "maven-build-contract/pom.xml",
+      "oldSha256": "ad13845f602a9c068071bb76f3e714f9526bb4049d3371b037f2dbe3beaa5520",
+      "newSha256": "009db0818c48b047cd77271fa79cc3dea76f81590a5b293a9b6567e6dd01d0a4",
+      "replacements": 1
+    },
+    {
+      "path": "pom.xml",
+      "oldSha256": "d81d3cebbb3aa3fac3a1d5568f234bc32057e55e8506b0c239a2bddc0d2843b8",
+      "newSha256": "cf0ad8530b3c7ad4c3dbd9053013bdfd57ab42ccd0969fb054aaee61be88b4a6",
+      "replacements": 1
+    },
+    {
+      "path": "regelsuche-autopilot/pom.xml",
+      "oldSha256": "1b4af44f54a1771e4b373f3ad1e5e39accf4403f584c2dd3d81e9d7f87fbe489",
+      "newSha256": "d728bddc738b0f382d66f9c9975bd7a8bcba7fa034af9feca53b34d809028468",
+      "replacements": 1
+    },
+    {
+      "path": "regelsuche-benchmarks/pom.xml",
+      "oldSha256": "8141b7fef4acbda8051b66af5ead375b5ca9bf40517422daf0bbee5a7eb7f948",
+      "newSha256": "b185d76bfd1df1b589749c5ff4efea10980e9004d5fa5d3f9ce710f6e6edf070",
+      "replacements": 1
+    },
+    {
+      "path": "regelsuche-bom/pom.xml",
+      "oldSha256": "def58270d07ca6358167684472c4767d41b6599ffa9bf574e73d9154b6f88e7e",
+      "newSha256": "4fb1a578a646b585ceac9b8eaa762252da1d357aed2ba5c65480291a0b810e82",
+      "replacements": 1
+    },
+    {
+      "path": "regelsuche-browser-tests/pom.xml",
+      "oldSha256": "32fc7c8ebe6982d46835bb0b6d39e571353aa26ed11a0ad6efce172b155006a8",
+      "newSha256": "5e25103004c0adba62b0ecdfd9415c171d6e9a05927fc72640cf5dc2d99e1d0d",
+      "replacements": 1
+    },
+    {
+      "path": "regelsuche-cli/pom.xml",
+      "oldSha256": "daec00435bde057c93dc2ccf281af13963ab32c5d0099948d7b05ebd198cb8a8",
+      "newSha256": "32abaad813ac61c266e53b815b02fda2c8601b14a1d814cdc1635f00ffd51eae",
+      "replacements": 1
+    },
+    {
+      "path": "regelsuche-core/pom.xml",
+      "oldSha256": "9dd1545b07729965e6294f9818fb594b4d9dea0d7e20ce915d318653ab5e11b1",
+      "newSha256": "01108d0870ee3afebf1ae2942a0634c7cf28dedc36c2b66666f242a1c9f399d8",
+      "replacements": 1
+    },
+    {
+      "path": "regelsuche-discovery/pom.xml",
+      "oldSha256": "dc5d38a9699248f5d0533728dd119c7b18a08a7664c22d9054d2c20223677f97",
+      "newSha256": "9e9b1ffa1287d172d878f978817af7d8cb015c772534cb407bb2b16e2c878962",
+      "replacements": 1
+    },
+    {
+      "path": "regelsuche-discovery-sdk/pom.xml",
+      "oldSha256": "20866a490aa96794ff2a9e11202bb3872151fe82891542e74c71b0c4faa702a5",
+      "newSha256": "8e6b9de0826a32568510ffe06588d9efe344ef390528bd3c6713e6f9753f6d13",
+      "replacements": 1
+    },
+    {
+      "path": "regelsuche-egraph/pom.xml",
+      "oldSha256": "ab6ba20c3ee2e9d2aadcf35e350240c9503a8fae2747c47b2af19a331413dcfa",
+      "newSha256": "8353c46663b551c23f505ed0edce55f3bf3b27d5ef1f04855a87cf0651370462",
+      "replacements": 1
+    },
+    {
+      "path": "regelsuche-experiments/pom.xml",
+      "oldSha256": "5e35700de926f51a64bea6b248cf5869e0bfb3a34acbbbc9b5ea9d9c8e5ccd4e",
+      "newSha256": "c96af54bcb51834966f044dae7b838b33166b02ed2ec574a07d43783ab44cbf8",
+      "replacements": 1
+    },
+    {
+      "path": "regelsuche-extension-api/pom.xml",
+      "oldSha256": "e8b6d0b0347f37e8981a67324f8e8886e28543f805a377bacd5447f0c961d8e2",
+      "newSha256": "8965e34792c7814b4e8725de2cd088993bdee96cfeeb8dd7dbcb4a5736b5ba8e",
+      "replacements": 1
+    },
+    {
+      "path": "regelsuche-extension-runtime/pom.xml",
+      "oldSha256": "83d25f855d1f9716d2f9102effa9e6b8f6c4ac72a0d78c591a0c8ce0360dc5df",
+      "newSha256": "c162a0d778d759875205a98a012db31af07b6de70dc1447216eeb195c2c5142f",
+      "replacements": 1
+    },
+    {
+      "path": "regelsuche-integration-tests/pom.xml",
+      "oldSha256": "c7deb9aeb89989d4afddf085353469e6ce54ccf5c8950f1f60999fd66c6d31c4",
+      "newSha256": "32e19e6015c551beb3504fdcc7eeb05437e6d28c6fd601be3561845d24a4760d",
+      "replacements": 1
+    },
+    {
+      "path": "regelsuche-jmh/pom.xml",
+      "oldSha256": "1c6e25e7184c068cc996243160744214cdbf4c1c4ef33d0c4a489d5ab4011ff9",
+      "newSha256": "e4a9a77fab908667d7172bfc9e82e8d8d475540ac98dc3e21701529a2be83615",
+      "replacements": 1
+    },
+    {
+      "path": "regelsuche-learning/pom.xml",
+      "oldSha256": "9b911f66107bb611e6425534908b4cfdff018121ede55237a550be4bd0dcb07a",
+      "newSha256": "2392abb268004dc60b4a7fc237109d5c3faefd6e7bb3813492b895163c26b085",
+      "replacements": 1
+    },
+    {
+      "path": "regelsuche-math-algorithms/pom.xml",
+      "oldSha256": "eb577d698fb184dbbc6156d8a1107a1e053933a0f0d92ea4b5bd4d21a40ae910",
+      "newSha256": "5d624e210fc8a701dce773b7c26b8ffc20d33d9b87a6d159c4d64b480581d511",
+      "replacements": 1
+    },
+    {
+      "path": "regelsuche-math-jas/pom.xml",
+      "oldSha256": "adf1b8843ff95aa4bfac8e07b16dcbf6609982ec5dd6913688caa220383fd68f",
+      "newSha256": "5252a58d24b9673706b0f305234c8342ea85dcc88c825098e1f309838d592395",
+      "replacements": 1
+    },
+    {
+      "path": "regelsuche-math-sympy/pom.xml",
+      "oldSha256": "277a850dffcf00ba695fd9ac1e5f29433a1c2c947129ceb4ee0ad03c4057d324",
+      "newSha256": "5dbfe70c4a95c2b1543726d28f1b7aaee5ec97b667ed3245f804ff87a9efc748",
+      "replacements": 1
+    },
+    {
+      "path": "regelsuche-measurement-core/pom.xml",
+      "oldSha256": "ef269c2f00a2af4db7b75a7694f5bad2150966d670785a3a2c8f6c0e83159f3f",
+      "newSha256": "d2ebf3653e77291190598322ff53bf30a339d03dc7627d928209280fb40014b3",
+      "replacements": 1
+    },
+    {
+      "path": "regelsuche-optimization-sdk/pom.xml",
+      "oldSha256": "86e3ad8e643efa1132c42df4503ed19ac82fa7665f947b6e989aeedea6784bc5",
+      "newSha256": "8bbbae4ac379889fdeade534d99a9109fd174aed9319513bb471b4c0980977b8",
+      "replacements": 1
+    },
+    {
+      "path": "regelsuche-persistence/pom.xml",
+      "oldSha256": "0fcb774a6bbfd9927e2ff041d53623d87923c4991fa74d461d779712d6ac168b",
+      "newSha256": "6cf3087b97f9ea3e398b765d6482807ec5cf34bb4dcb2c54d0fb14a15a07fb53",
+      "replacements": 1
+    },
+    {
+      "path": "regelsuche-persistence-hibernate/pom.xml",
+      "oldSha256": "d77f07fd5e749e2ed048c8b927ac99b20671f9168ffe1d35766981ef45714ce9",
+      "newSha256": "8287bec661c44fffc1623e5471289a03c37e23295ba0c368f226fdd92011d1b0",
+      "replacements": 1
+    },
+    {
+      "path": "regelsuche-plugin-api/pom.xml",
+      "oldSha256": "8ae659f865d9d26c21767cba825ca1d5943f6d37a0601a808d30bab3ec395053",
+      "newSha256": "d18ba03c5e57e7469801219900e72f55457caea97f802b1cf650bb024f9b2974",
+      "replacements": 1
+    },
+    {
+      "path": "regelsuche-proof-tests/pom.xml",
+      "oldSha256": "54a02941e43c659cd578d0d81e21fe248797a6545cfbefb842fdbcf48bc49032",
+      "newSha256": "84ebfca3b05d95192d5506f9b2107981904ff2594428efd71e779f32dd4555b7",
+      "replacements": 1
+    },
+    {
+      "path": "regelsuche-quality/pom.xml",
+      "oldSha256": "1e180fc1818135f5b9bf30ecdbbb076e16adb13bd0cc6cc09d90f5490e53c854",
+      "newSha256": "3e830e28c892e63e57522b39628c369b535074e662479a05c28aa075c5cceecf",
+      "replacements": 1
+    },
+    {
+      "path": "regelsuche-quality-aggregate/pom.xml",
+      "oldSha256": "e49d1f7c618ebeb780cf60fd81cf2745638f4e63ef1888a1cb1fd130b5f481e9",
+      "newSha256": "4934a3515429af5802ff0375a82ae88ada6a8690dfa5ca97357d19b58481788b",
+      "replacements": 1
+    },
+    {
+      "path": "regelsuche-release/pom.xml",
+      "oldSha256": "99b81cfe355b1aad11a02aa0e5512dd98eb915f475dd45115696822ee335edc5",
+      "newSha256": "c4ab7af46ce6045497df7ca63e42dbb43d783b7135b878aded03702690ac3015",
+      "replacements": 1
+    },
+    {
+      "path": "regelsuche-search/pom.xml",
+      "oldSha256": "079caf53000964e3bd4b8f6f7d0216371b982f7619d99b3b3620a4c004553601",
+      "newSha256": "88fd74e1ecafce542c73dc675617815abd345069137d8ce7f48642c2b055f830",
+      "replacements": 1
+    },
+    {
+      "path": "regelsuche-solver-ir/pom.xml",
+      "oldSha256": "0e3489a058b8aab09c456425920cdc3b0cb63cd387fa5fe54e3c0d9da768acbe",
+      "newSha256": "a9c18a77970d0c6728817bacec3836613f31ca1be5fffebf44c769484d79313c",
+      "replacements": 1
+    },
+    {
+      "path": "regelsuche-solver-portfolio/pom.xml",
+      "oldSha256": "fccb34540f87604391e58f39b4f26eb03b3b0fd16f5552a62ce5950286739ae3",
+      "newSha256": "85ee731678674343fe942941de448b83218f76f088e91637c67602c54440f0ea",
+      "replacements": 1
+    },
+    {
+      "path": "regelsuche-sympy-jmh/pom.xml",
+      "oldSha256": "8d2bf07b4b83c8c989cec52dd141325fe93f643fcf07d3eb53fa77d90da02e7b",
+      "newSha256": "d571cec69ccba58be214ce16e306d9cf445fc8598335f1c5cac44a2b97ce7c5e",
+      "replacements": 1
+    },
+    {
+      "path": "regelsuche-validation/pom.xml",
+      "oldSha256": "76b591e8f9ca0a349e1264d5f8320c913f2295e3b209f792cff109c6a43b4501",
+      "newSha256": "a3b85d96675f1be5ad0f3d324adc3f318dee64420ae2211f7146985e907e57da",
+      "replacements": 1
+    },
+    {
+      "path": "research/benchmarks/lp-reconstruction/pom.xml",
+      "oldSha256": "33229f7594a53a8ef41307b71dbdb2174b5446eddf8fadf621cc4251d92fd51a",
+      "newSha256": "10d489ba6ae54c7d2d1ff9aa208b04d7150de8ca5e2c4008dad84c559099f2ed",
+      "replacements": 1
+    }
+  ],
+  "qualifiedSourceCi": "https://github.com/carstenartur/Regelsuche/actions/runs/48960248392"
+}

@@ -1,0 +1,415 @@
+Picked up JAVA_TOOL_OPTIONS: -Xmx128m -XX:ActiveProcessorCount=2
+[INFO] Scanning for projects...
+[INFO] Loaded 24860 auto-discovered prefixes for remote repository central (prefixes-central.txt)
+[INFO] ------------------------------------------------------------------------
+[INFO] Reactor Build Order:
+[INFO] 
+[INFO] Regelsuche Solver IR                                               [jar]
+[INFO] Regelsuche Solver Portfolio                                        [jar]
+[INFO] Regelsuche Discovery                                               [jar]
+[INFO] Regelsuche Extension API                                           [jar]
+[INFO] Regelsuche Discovery SDK                                           [jar]
+[INFO] 
+[INFO] ------------< io.github.carstenartur:regelsuche-solver-ir >-------------
+[INFO] Building Regelsuche Solver IR 0.5.5-preview.3                      [1/5]
+[INFO]   from pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- enforcer:3.6.3:enforce (enforce-minimal-build-toolchain) @ regelsuche-solver-ir ---
+[INFO] Rule 0: org.apache.maven.enforcer.rules.version.RequireMavenVersion passed
+[INFO] Rule 1: org.apache.maven.enforcer.rules.version.RequireJavaVersion passed
+[INFO] Rule 2: org.apache.maven.enforcer.rules.RequireNoRepositories passed
+[INFO] Rule 3: org.apache.maven.enforcer.rules.RequirePluginVersions passed
+[INFO] Rule 4: org.apache.maven.enforcer.rules.BannedPlugins passed
+[INFO] 
+[INFO] --- clean:3.5.0:clean (delete-stale-coverage-inputs) @ regelsuche-solver-ir ---
+[INFO] Deleting /tmp/audio-regelsuche-preview3-source/regelsuche-solver-ir/target (includes = [jacoco.exec, site/jacoco/**], excludes = [])
+[INFO] 
+[INFO] --- clean:3.5.0:clean (delete-stale-test-reports) @ regelsuche-solver-ir ---
+[INFO] Deleting /tmp/audio-regelsuche-preview3-source/regelsuche-solver-ir/target/failsafe-reports
+[INFO] 
+[INFO] --- jacoco:0.8.16:prepare-agent (prepare-agent) @ regelsuche-solver-ir ---
+[INFO] argLine set to -javaagent:/workspace/scratch/acd1e38c6dea/ci-sdk-archive-39d6007/fresh-stage/org/jacoco/org.jacoco.agent/0.8.16/org.jacoco.agent-0.8.16-runtime.jar=destfile=/tmp/audio-regelsuche-preview3-source/regelsuche-solver-ir/target/jacoco.exec
+[INFO] 
+[INFO] --- resources:3.5.0:resources (default-resources) @ regelsuche-solver-ir ---
+[INFO] skip non existing resourceDirectory /tmp/audio-regelsuche-preview3-source/regelsuche-solver-ir/src/main/resources
+[INFO] 
+[INFO] --- compiler:3.15.0:compile (default-compile) @ regelsuche-solver-ir ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- resources:3.5.0:testResources (default-testResources) @ regelsuche-solver-ir ---
+[INFO] skip non existing resourceDirectory /tmp/audio-regelsuche-preview3-source/regelsuche-solver-ir/src/test/resources
+[INFO] 
+[INFO] --- compiler:3.15.0:testCompile (default-testCompile) @ regelsuche-solver-ir ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- surefire:3.5.4:test (default-test) @ regelsuche-solver-ir ---
+[INFO] 
+[INFO] --- jar:3.5.1:jar (default-jar) @ regelsuche-solver-ir ---
+[INFO] 
+[INFO] --- source:3.4.0:jar-no-fork (sdk-sources) @ regelsuche-solver-ir ---
+[INFO] 
+[INFO] --- javadoc:3.12.0:jar (sdk-javadoc) @ regelsuche-solver-ir ---
+[INFO] Building jar: /tmp/audio-regelsuche-preview3-source/regelsuche-solver-ir/target/regelsuche-solver-ir-0.5.5-preview.3-javadoc.jar
+[INFO] 
+[INFO] --- failsafe:3.5.4:integration-test (default) @ regelsuche-solver-ir ---
+[INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider
+[INFO] 
+[INFO] -------------------------------------------------------
+[INFO]  T E S T S
+[INFO] -------------------------------------------------------
+Picked up JAVA_TOOL_OPTIONS: -Xmx128m -XX:ActiveProcessorCount=2
+[INFO] Running de.regelsuche.solver.ir.SolverIrPublicationIT
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.406 s -- in de.regelsuche.solver.ir.SolverIrPublicationIT
+[INFO] 
+[INFO] Results:
+[INFO] 
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0
+[INFO] 
+[INFO] 
+[INFO] --- jacoco:0.8.16:report (report) @ regelsuche-solver-ir ---
+[INFO] Loading execution data file /tmp/audio-regelsuche-preview3-source/regelsuche-solver-ir/target/jacoco.exec
+[INFO] Analyzed bundle 'Regelsuche Solver IR' with 62 classes
+[INFO] 
+[INFO] --- failsafe:3.5.4:verify (default) @ regelsuche-solver-ir ---
+[INFO] 
+[INFO] --- install:3.1.4:install (default-install) @ regelsuche-solver-ir ---
+[INFO] Installing /tmp/audio-regelsuche-preview3-source/regelsuche-solver-ir/pom.xml to /workspace/scratch/acd1e38c6dea/ci-sdk-archive-39d6007/fresh-stage/io/github/carstenartur/regelsuche-solver-ir/0.5.5-preview.3/regelsuche-solver-ir-0.5.5-preview.3.pom
+[INFO] Installing /tmp/audio-regelsuche-preview3-source/regelsuche-solver-ir/target/regelsuche-solver-ir-0.5.5-preview.3.jar to /workspace/scratch/acd1e38c6dea/ci-sdk-archive-39d6007/fresh-stage/io/github/carstenartur/regelsuche-solver-ir/0.5.5-preview.3/regelsuche-solver-ir-0.5.5-preview.3.jar
+[INFO] Installing /tmp/audio-regelsuche-preview3-source/regelsuche-solver-ir/target/regelsuche-solver-ir-0.5.5-preview.3-sources.jar to /workspace/scratch/acd1e38c6dea/ci-sdk-archive-39d6007/fresh-stage/io/github/carstenartur/regelsuche-solver-ir/0.5.5-preview.3/regelsuche-solver-ir-0.5.5-preview.3-sources.jar
+[INFO] Installing /tmp/audio-regelsuche-preview3-source/regelsuche-solver-ir/target/regelsuche-solver-ir-0.5.5-preview.3-javadoc.jar to /workspace/scratch/acd1e38c6dea/ci-sdk-archive-39d6007/fresh-stage/io/github/carstenartur/regelsuche-solver-ir/0.5.5-preview.3/regelsuche-solver-ir-0.5.5-preview.3-javadoc.jar
+[INFO] Hard link not supported for local repository at /workspace/scratch/acd1e38c6dea/ci-sdk-archive-39d6007/fresh-stage, falling back to file copy. To suppress this message, set 'aether.installer.hardLink=false'.
+[INFO] 
+[INFO] ---------< io.github.carstenartur:regelsuche-solver-portfolio >---------
+[INFO] Building Regelsuche Solver Portfolio 0.5.5-preview.3               [2/5]
+[INFO]   from /tmp/audio-regelsuche-preview3-source/regelsuche-solver-portfolio/pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- enforcer:3.6.3:enforce (enforce-minimal-build-toolchain) @ regelsuche-solver-portfolio ---
+[INFO] Rule 2: org.apache.maven.enforcer.rules.RequireNoRepositories passed
+[INFO] Rule 3: org.apache.maven.enforcer.rules.RequirePluginVersions passed
+[INFO] Rule 4: org.apache.maven.enforcer.rules.BannedPlugins passed
+[INFO] 
+[INFO] --- clean:3.5.0:clean (delete-stale-coverage-inputs) @ regelsuche-solver-portfolio ---
+[INFO] 
+[INFO] --- clean:3.5.0:clean (delete-stale-test-reports) @ regelsuche-solver-portfolio ---
+[INFO] 
+[INFO] --- jacoco:0.8.16:prepare-agent (prepare-agent) @ regelsuche-solver-portfolio ---
+[INFO] argLine set to -javaagent:/workspace/scratch/acd1e38c6dea/ci-sdk-archive-39d6007/fresh-stage/org/jacoco/org.jacoco.agent/0.8.16/org.jacoco.agent-0.8.16-runtime.jar=destfile=/tmp/audio-regelsuche-preview3-source/regelsuche-solver-portfolio/target/jacoco.exec
+[INFO] 
+[INFO] --- resources:3.5.0:resources (default-resources) @ regelsuche-solver-portfolio ---
+[INFO] skip non existing resourceDirectory /tmp/audio-regelsuche-preview3-source/regelsuche-solver-portfolio/src/main/resources
+[INFO] 
+[INFO] --- compiler:3.15.0:compile (default-compile) @ regelsuche-solver-portfolio ---
+[INFO] Recompiling the module because of changed source code.
+[INFO] Compiling 41 source files with javac [debug parameters release 25] to target/classes
+[INFO] 
+[INFO] --- resources:3.5.0:testResources (default-testResources) @ regelsuche-solver-portfolio ---
+[INFO] Copying 6 resources from src/test/resources to target/test-classes
+[INFO] 
+[INFO] --- compiler:3.15.0:testCompile (default-testCompile) @ regelsuche-solver-portfolio ---
+[INFO] Recompiling the module because of changed dependency.
+[INFO] Compiling 15 source files with javac [debug parameters release 25] to target/test-classes
+[INFO] 
+[INFO] --- surefire:3.5.4:test (default-test) @ regelsuche-solver-portfolio ---
+[INFO] 
+[INFO] --- jar:3.5.1:jar (default-jar) @ regelsuche-solver-portfolio ---
+[INFO] Building jar: /tmp/audio-regelsuche-preview3-source/regelsuche-solver-portfolio/target/regelsuche-solver-portfolio-0.5.5-preview.3.jar
+[INFO] 
+[INFO] --- jacoco:0.8.16:report (report) @ regelsuche-solver-portfolio ---
+[INFO] Skipping JaCoCo execution due to missing execution data file.
+[INFO] 
+[INFO] --- install:3.1.4:install (default-install) @ regelsuche-solver-portfolio ---
+[INFO] Installing /tmp/audio-regelsuche-preview3-source/regelsuche-solver-portfolio/pom.xml to /workspace/scratch/acd1e38c6dea/ci-sdk-archive-39d6007/fresh-stage/io/github/carstenartur/regelsuche-solver-portfolio/0.5.5-preview.3/regelsuche-solver-portfolio-0.5.5-preview.3.pom
+[INFO] Installing /tmp/audio-regelsuche-preview3-source/regelsuche-solver-portfolio/target/regelsuche-solver-portfolio-0.5.5-preview.3.jar to /workspace/scratch/acd1e38c6dea/ci-sdk-archive-39d6007/fresh-stage/io/github/carstenartur/regelsuche-solver-portfolio/0.5.5-preview.3/regelsuche-solver-portfolio-0.5.5-preview.3.jar
+[INFO] 
+[INFO] ------------< io.github.carstenartur:regelsuche-discovery >-------------
+[INFO] Building Regelsuche Discovery 0.5.5-preview.3                      [3/5]
+[INFO]   from /tmp/audio-regelsuche-preview3-source/regelsuche-discovery/pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- enforcer:3.6.3:enforce (enforce-minimal-build-toolchain) @ regelsuche-discovery ---
+[INFO] Rule 2: org.apache.maven.enforcer.rules.RequireNoRepositories passed
+[INFO] Rule 3: org.apache.maven.enforcer.rules.RequirePluginVersions passed
+[INFO] Rule 4: org.apache.maven.enforcer.rules.BannedPlugins passed
+[INFO] 
+[INFO] --- clean:3.5.0:clean (delete-stale-coverage-inputs) @ regelsuche-discovery ---
+[INFO] 
+[INFO] --- clean:3.5.0:clean (delete-stale-test-reports) @ regelsuche-discovery ---
+[INFO] 
+[INFO] --- jacoco:0.8.16:prepare-agent (prepare-agent) @ regelsuche-discovery ---
+[INFO] argLine set to -javaagent:/workspace/scratch/acd1e38c6dea/ci-sdk-archive-39d6007/fresh-stage/org/jacoco/org.jacoco.agent/0.8.16/org.jacoco.agent-0.8.16-runtime.jar=destfile=/tmp/audio-regelsuche-preview3-source/regelsuche-discovery/target/jacoco.exec
+[INFO] 
+[INFO] --- resources:3.5.0:resources (default-resources) @ regelsuche-discovery ---
+[INFO] Copying 7 resources from src/main/resources to target/classes
+[INFO] 
+[INFO] --- compiler:3.15.0:compile (default-compile) @ regelsuche-discovery ---
+[INFO] Recompiling the module because of changed source code.
+[INFO] Compiling 124 source files with javac [debug parameters release 25] to target/classes
+[INFO] 
+[INFO] --- compiler:3.15.0:testCompile (program-discovery-strict-main) @ regelsuche-discovery ---
+[INFO] Recompiling the module because of changed dependency.
+[INFO] Compiling 6 source files with javac [debug parameters release 25] to target/strict-classes
+[INFO] 
+[INFO] --- compiler:3.15.0:testCompile (exact-sequence-strict-main) @ regelsuche-discovery ---
+[INFO] Recompiling the module because of changed dependency.
+[INFO] Compiling 1 source file with javac [debug parameters release 25] to target/exact-sequence-strict-classes
+[INFO] 
+[INFO] --- compiler:3.15.0:testCompile (scientific-equation-strict-main) @ regelsuche-discovery ---
+[INFO] Recompiling the module because of changed dependency.
+[INFO] Compiling 9 source files with javac [debug parameters release 25] to target/strict-classes
+[INFO] 
+[INFO] --- compiler:3.15.0:testCompile (configured-formula-strict-main) @ regelsuche-discovery ---
+[INFO] Recompiling the module because of changed dependency.
+[INFO] Compiling 2 source files with javac [debug parameters release 25] to target/configured-formula-strict-classes
+[INFO] 
+[INFO] --- compiler:3.15.0:testCompile (target-free-work-projection-strict-main) @ regelsuche-discovery ---
+[INFO] Recompiling the module because of changed dependency.
+[INFO] Compiling 1 source file with javac [debug parameters release 25] to target/target-free-work-projection-strict-classes
+[INFO] 
+[INFO] --- compiler:3.15.0:testCompile (inverse-control-strict-main) @ regelsuche-discovery ---
+[INFO] Recompiling the module because of changed dependency.
+[INFO] Compiling 3 source files with javac [debug parameters release 25] to target/inverse-control-strict-classes
+[INFO] 
+[INFO] --- compiler:3.15.0:testCompile (darboux-domain-strict-main) @ regelsuche-discovery ---
+[INFO] Recompiling the module because of changed dependency.
+[INFO] Compiling 5 source files with javac [debug parameters release 25] to target/darboux-domain-strict-classes
+[INFO] 
+[INFO] --- resources:3.5.0:testResources (default-testResources) @ regelsuche-discovery ---
+[INFO] Copying 8 resources from src/test/resources to target/test-classes
+[INFO] 
+[INFO] --- compiler:3.15.0:testCompile (default-testCompile) @ regelsuche-discovery ---
+[INFO] Recompiling the module because of changed dependency.
+[INFO] Compiling 74 source files with javac [debug parameters release 25] to target/test-classes
+[INFO] /tmp/audio-regelsuche-preview3-source/regelsuche-discovery/src/test/java/de/regelsuche/discovery/domain/DomainDiscoveryEvidenceTest.java: Some input files use or override a deprecated API.
+[INFO] /tmp/audio-regelsuche-preview3-source/regelsuche-discovery/src/test/java/de/regelsuche/discovery/domain/DomainDiscoveryEvidenceTest.java: Recompile with -Xlint:deprecation for details.
+[INFO] 
+[INFO] --- compiler:3.15.0:testCompile (program-discovery-strict-tests) @ regelsuche-discovery ---
+[INFO] Recompiling the module because of changed dependency.
+[INFO] Compiling 3 source files with javac [debug parameters release 25] to target/strict-test-classes
+[INFO] 
+[INFO] --- compiler:3.15.0:testCompile (scientific-learning-strict-tests) @ regelsuche-discovery ---
+[INFO] Recompiling the module because of changed dependency.
+[INFO] Compiling 2 source files with javac [debug parameters release 25] to target/strict-test-classes
+[INFO] 
+[INFO] --- compiler:3.15.0:testCompile (configured-formula-strict-tests) @ regelsuche-discovery ---
+[INFO] Recompiling the module because of changed dependency.
+[INFO] Compiling 1 source file with javac [debug parameters release 25] to target/configured-formula-strict-test-classes
+[INFO] 
+[INFO] --- compiler:3.15.0:testCompile (target-free-work-projection-strict-tests) @ regelsuche-discovery ---
+[INFO] Recompiling the module because of changed dependency.
+[INFO] Compiling 1 source file with javac [debug parameters release 25] to target/target-free-work-projection-strict-test-classes
+[INFO] 
+[INFO] --- compiler:3.15.0:testCompile (inverse-control-strict-tests) @ regelsuche-discovery ---
+[INFO] Recompiling the module because of changed dependency.
+[INFO] Compiling 1 source file with javac [debug parameters release 25] to target/inverse-control-strict-test-classes
+[INFO] 
+[INFO] --- compiler:3.15.0:testCompile (darboux-domain-strict-tests) @ regelsuche-discovery ---
+[INFO] Recompiling the module because of changed dependency.
+[INFO] Compiling 1 source file with javac [debug parameters release 25] to target/darboux-domain-strict-test-classes
+[INFO] 
+[INFO] --- surefire:3.5.4:test (default-test) @ regelsuche-discovery ---
+[INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider
+[INFO] 
+[INFO] -------------------------------------------------------
+[INFO]  T E S T S
+[INFO] -------------------------------------------------------
+Picked up JAVA_TOOL_OPTIONS: -Xmx128m -XX:ActiveProcessorCount=2
+[INFO] Running de.regelsuche.discovery.scientific.SequenceMeasurementWorkflowTest
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.176 s -- in de.regelsuche.discovery.scientific.SequenceMeasurementWorkflowTest
+[INFO] 
+[INFO] Results:
+[INFO] 
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0
+[INFO] 
+[INFO] 
+[INFO] --- jar:3.5.1:jar (default-jar) @ regelsuche-discovery ---
+[INFO] Building jar: /tmp/audio-regelsuche-preview3-source/regelsuche-discovery/target/regelsuche-discovery-0.5.5-preview.3.jar
+[INFO] 
+[INFO] --- source:3.4.0:jar-no-fork (sdk-sources) @ regelsuche-discovery ---
+[INFO] Building jar: /tmp/audio-regelsuche-preview3-source/regelsuche-discovery/target/regelsuche-discovery-0.5.5-preview.3-sources.jar
+[INFO] 
+[INFO] --- javadoc:3.12.0:jar (sdk-javadoc) @ regelsuche-discovery ---
+[INFO] Building jar: /tmp/audio-regelsuche-preview3-source/regelsuche-discovery/target/regelsuche-discovery-0.5.5-preview.3-javadoc.jar
+[INFO] 
+[INFO] --- jacoco:0.8.16:report (report) @ regelsuche-discovery ---
+[INFO] Loading execution data file /tmp/audio-regelsuche-preview3-source/regelsuche-discovery/target/jacoco.exec
+[INFO] Analyzed bundle 'Regelsuche Discovery' with 511 classes
+[INFO] 
+[INFO] --- install:3.1.4:install (default-install) @ regelsuche-discovery ---
+[INFO] Installing /tmp/audio-regelsuche-preview3-source/regelsuche-discovery/pom.xml to /workspace/scratch/acd1e38c6dea/ci-sdk-archive-39d6007/fresh-stage/io/github/carstenartur/regelsuche-discovery/0.5.5-preview.3/regelsuche-discovery-0.5.5-preview.3.pom
+[INFO] Installing /tmp/audio-regelsuche-preview3-source/regelsuche-discovery/target/regelsuche-discovery-0.5.5-preview.3.jar to /workspace/scratch/acd1e38c6dea/ci-sdk-archive-39d6007/fresh-stage/io/github/carstenartur/regelsuche-discovery/0.5.5-preview.3/regelsuche-discovery-0.5.5-preview.3.jar
+[INFO] Installing /tmp/audio-regelsuche-preview3-source/regelsuche-discovery/target/regelsuche-discovery-0.5.5-preview.3-sources.jar to /workspace/scratch/acd1e38c6dea/ci-sdk-archive-39d6007/fresh-stage/io/github/carstenartur/regelsuche-discovery/0.5.5-preview.3/regelsuche-discovery-0.5.5-preview.3-sources.jar
+[INFO] Installing /tmp/audio-regelsuche-preview3-source/regelsuche-discovery/target/regelsuche-discovery-0.5.5-preview.3-javadoc.jar to /workspace/scratch/acd1e38c6dea/ci-sdk-archive-39d6007/fresh-stage/io/github/carstenartur/regelsuche-discovery/0.5.5-preview.3/regelsuche-discovery-0.5.5-preview.3-javadoc.jar
+[INFO] 
+[INFO] ----------< io.github.carstenartur:regelsuche-extension-api >-----------
+[INFO] Building Regelsuche Extension API 0.5.5-preview.3                  [4/5]
+[INFO]   from /tmp/audio-regelsuche-preview3-source/regelsuche-extension-api/pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- enforcer:3.6.3:enforce (enforce-minimal-build-toolchain) @ regelsuche-extension-api ---
+[INFO] Rule 2: org.apache.maven.enforcer.rules.RequireNoRepositories passed
+[INFO] Rule 3: org.apache.maven.enforcer.rules.RequirePluginVersions passed
+[INFO] Rule 4: org.apache.maven.enforcer.rules.BannedPlugins passed
+[INFO] 
+[INFO] --- clean:3.5.0:clean (delete-stale-coverage-inputs) @ regelsuche-extension-api ---
+[INFO] 
+[INFO] --- clean:3.5.0:clean (delete-stale-test-reports) @ regelsuche-extension-api ---
+[INFO] 
+[INFO] --- jacoco:0.8.16:prepare-agent (prepare-agent) @ regelsuche-extension-api ---
+[INFO] argLine set to -javaagent:/workspace/scratch/acd1e38c6dea/ci-sdk-archive-39d6007/fresh-stage/org/jacoco/org.jacoco.agent/0.8.16/org.jacoco.agent-0.8.16-runtime.jar=destfile=/tmp/audio-regelsuche-preview3-source/regelsuche-extension-api/target/jacoco.exec
+[INFO] 
+[INFO] --- resources:3.5.0:resources (default-resources) @ regelsuche-extension-api ---
+[INFO] skip non existing resourceDirectory /tmp/audio-regelsuche-preview3-source/regelsuche-extension-api/src/main/resources
+[INFO] 
+[INFO] --- compiler:3.15.0:compile (default-compile) @ regelsuche-extension-api ---
+[INFO] Recompiling the module because of changed source code.
+[INFO] Compiling 13 source files with javac [debug parameters release 25] to target/classes
+[INFO] 
+[INFO] --- resources:3.5.0:testResources (default-testResources) @ regelsuche-extension-api ---
+[INFO] skip non existing resourceDirectory /tmp/audio-regelsuche-preview3-source/regelsuche-extension-api/src/test/resources
+[INFO] 
+[INFO] --- compiler:3.15.0:testCompile (default-testCompile) @ regelsuche-extension-api ---
+[INFO] Recompiling the module because of changed dependency.
+[INFO] Compiling 3 source files with javac [debug parameters release 25] to target/test-classes
+[INFO] 
+[INFO] --- surefire:3.5.4:test (default-test) @ regelsuche-extension-api ---
+[INFO] 
+[INFO] --- jar:3.5.1:jar (default-jar) @ regelsuche-extension-api ---
+[INFO] Building jar: /tmp/audio-regelsuche-preview3-source/regelsuche-extension-api/target/regelsuche-extension-api-0.5.5-preview.3.jar
+[INFO] 
+[INFO] --- source:3.4.0:jar-no-fork (sdk-sources) @ regelsuche-extension-api ---
+[INFO] Building jar: /tmp/audio-regelsuche-preview3-source/regelsuche-extension-api/target/regelsuche-extension-api-0.5.5-preview.3-sources.jar
+[INFO] 
+[INFO] --- javadoc:3.12.0:jar (sdk-javadoc) @ regelsuche-extension-api ---
+[INFO] Building jar: /tmp/audio-regelsuche-preview3-source/regelsuche-extension-api/target/regelsuche-extension-api-0.5.5-preview.3-javadoc.jar
+[INFO] 
+[INFO] --- jacoco:0.8.16:report (report) @ regelsuche-extension-api ---
+[INFO] Skipping JaCoCo execution due to missing execution data file.
+[INFO] 
+[INFO] --- install:3.1.4:install (default-install) @ regelsuche-extension-api ---
+[INFO] Installing /tmp/audio-regelsuche-preview3-source/regelsuche-extension-api/pom.xml to /workspace/scratch/acd1e38c6dea/ci-sdk-archive-39d6007/fresh-stage/io/github/carstenartur/regelsuche-extension-api/0.5.5-preview.3/regelsuche-extension-api-0.5.5-preview.3.pom
+[INFO] Installing /tmp/audio-regelsuche-preview3-source/regelsuche-extension-api/target/regelsuche-extension-api-0.5.5-preview.3.jar to /workspace/scratch/acd1e38c6dea/ci-sdk-archive-39d6007/fresh-stage/io/github/carstenartur/regelsuche-extension-api/0.5.5-preview.3/regelsuche-extension-api-0.5.5-preview.3.jar
+[INFO] Installing /tmp/audio-regelsuche-preview3-source/regelsuche-extension-api/target/regelsuche-extension-api-0.5.5-preview.3-sources.jar to /workspace/scratch/acd1e38c6dea/ci-sdk-archive-39d6007/fresh-stage/io/github/carstenartur/regelsuche-extension-api/0.5.5-preview.3/regelsuche-extension-api-0.5.5-preview.3-sources.jar
+[INFO] Installing /tmp/audio-regelsuche-preview3-source/regelsuche-extension-api/target/regelsuche-extension-api-0.5.5-preview.3-javadoc.jar to /workspace/scratch/acd1e38c6dea/ci-sdk-archive-39d6007/fresh-stage/io/github/carstenartur/regelsuche-extension-api/0.5.5-preview.3/regelsuche-extension-api-0.5.5-preview.3-javadoc.jar
+[INFO] 
+[INFO] ----------< io.github.carstenartur:regelsuche-discovery-sdk >-----------
+[INFO] Building Regelsuche Discovery SDK 0.5.5-preview.3                  [5/5]
+[INFO]   from /tmp/audio-regelsuche-preview3-source/regelsuche-discovery-sdk/pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- enforcer:3.6.3:enforce (enforce-minimal-build-toolchain) @ regelsuche-discovery-sdk ---
+[INFO] Rule 2: org.apache.maven.enforcer.rules.RequireNoRepositories passed
+[INFO] Rule 3: org.apache.maven.enforcer.rules.RequirePluginVersions passed
+[INFO] Rule 4: org.apache.maven.enforcer.rules.BannedPlugins passed
+[INFO] 
+[INFO] --- clean:3.5.0:clean (delete-stale-coverage-inputs) @ regelsuche-discovery-sdk ---
+[INFO] 
+[INFO] --- clean:3.5.0:clean (delete-stale-test-reports) @ regelsuche-discovery-sdk ---
+[INFO] 
+[INFO] --- jacoco:0.8.16:prepare-agent (prepare-agent) @ regelsuche-discovery-sdk ---
+[INFO] argLine set to -javaagent:/workspace/scratch/acd1e38c6dea/ci-sdk-archive-39d6007/fresh-stage/org/jacoco/org.jacoco.agent/0.8.16/org.jacoco.agent-0.8.16-runtime.jar=destfile=/tmp/audio-regelsuche-preview3-source/regelsuche-discovery-sdk/target/jacoco.exec
+[INFO] 
+[INFO] --- resources:3.5.0:resources (default-resources) @ regelsuche-discovery-sdk ---
+[INFO] Copying 2 resources from src/main/resources to target/classes
+[INFO] 
+[INFO] --- compiler:3.15.0:compile (default-compile) @ regelsuche-discovery-sdk ---
+[INFO] Recompiling the module because of changed dependency.
+[INFO] Compiling 35 source files with javac [debug parameters release 25] to target/classes
+[INFO] 
+[INFO] --- compiler:3.15.0:testCompile (program-discovery-strict-main) @ regelsuche-discovery-sdk ---
+[INFO] Recompiling the module because of changed dependency.
+[INFO] Compiling 1 source file with javac [debug parameters release 25] to target/strict-classes
+[INFO] 
+[INFO] --- compiler:3.15.0:testCompile (exact-sequence-strict-main) @ regelsuche-discovery-sdk ---
+[INFO] Recompiling the module because of changed dependency.
+[INFO] Compiling 2 source files with javac [debug parameters release 25] to target/exact-sequence-strict-classes
+[INFO] 
+[INFO] --- compiler:3.15.0:testCompile (scientific-discovery-strict-main) @ regelsuche-discovery-sdk ---
+[INFO] Recompiling the module because of changed dependency.
+[INFO] Compiling 3 source files with javac [debug parameters release 25] to target/strict-classes
+[INFO] 
+[INFO] --- compiler:3.15.0:testCompile (configured-proposals-strict-main) @ regelsuche-discovery-sdk ---
+[INFO] Recompiling the module because of changed dependency.
+[INFO] Compiling 1 source file with javac [debug parameters release 25] to target/configured-proposals-strict-classes
+[INFO] 
+[INFO] --- compiler:3.15.0:testCompile (dynamics-strict-main) @ regelsuche-discovery-sdk ---
+[INFO] Recompiling the module because of changed dependency.
+[INFO] Compiling 5 source files with javac [debug parameters release 25] to target/dynamics-strict-classes
+[INFO] 
+[INFO] --- resources:3.5.0:testResources (default-testResources) @ regelsuche-discovery-sdk ---
+[INFO] Copying 4 resources from src/test/resources to target/test-classes
+[INFO] 
+[INFO] --- compiler:3.15.0:testCompile (default-testCompile) @ regelsuche-discovery-sdk ---
+[INFO] Recompiling the module because of changed dependency.
+[INFO] Compiling 132 source files with javac [debug parameters release 25] to target/test-classes
+[INFO] 
+[INFO] --- compiler:3.15.0:testCompile (equation-discovery-strict-tests) @ regelsuche-discovery-sdk ---
+[INFO] Recompiling the module because of changed dependency.
+[INFO] Compiling 21 source files with javac [debug parameters release 25] to target/strict-test-classes
+[INFO] 
+[INFO] --- compiler:3.15.0:testCompile (configured-proposals-strict-tests) @ regelsuche-discovery-sdk ---
+[INFO] Recompiling the module because of changed dependency.
+[INFO] Compiling 1 source file with javac [debug parameters release 25] to target/configured-proposals-strict-test-classes
+[INFO] 
+[INFO] --- compiler:3.15.0:testCompile (dynamics-strict-tests) @ regelsuche-discovery-sdk ---
+[INFO] Recompiling the module because of changed dependency.
+[INFO] Compiling 5 source files with javac [debug parameters release 25] to target/dynamics-strict-test-classes
+[INFO] 
+[INFO] --- surefire:3.5.4:test (default-test) @ regelsuche-discovery-sdk ---
+[INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider
+[INFO] 
+[INFO] -------------------------------------------------------
+[INFO]  T E S T S
+[INFO] -------------------------------------------------------
+Picked up JAVA_TOOL_OPTIONS: -Xmx128m -XX:ActiveProcessorCount=2
+[INFO] Running de.regelsuche.sdk.discovery.SequenceMeasurementPlanningTest
+[INFO] Tests run: 8, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.159 s -- in de.regelsuche.sdk.discovery.SequenceMeasurementPlanningTest
+[INFO] Running de.regelsuche.sdk.discovery.ScientificMeasurementReplayTest
+[WARNING] Tests run: 1, Failures: 0, Errors: 0, Skipped: 1, Time elapsed: 0.004 s -- in de.regelsuche.sdk.discovery.ScientificMeasurementReplayTest
+[INFO] Running de.regelsuche.sdk.discovery.ScientificMeasurementDesignTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 3.458 s -- in de.regelsuche.sdk.discovery.ScientificMeasurementDesignTest
+[INFO] Running de.regelsuche.sdk.discovery.ScientificJointSpectrumTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.129 s -- in de.regelsuche.sdk.discovery.ScientificJointSpectrumTest
+[INFO] Running de.regelsuche.sdk.discovery.ExactSequenceSpectrumTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.477 s -- in de.regelsuche.sdk.discovery.ExactSequenceSpectrumTest
+[INFO] Running de.regelsuche.sdk.discovery.ConditionedWaveformTest
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.052 s -- in de.regelsuche.sdk.discovery.ConditionedWaveformTest
+[INFO] 
+[INFO] Results:
+[INFO] 
+[WARNING] Tests run: 17, Failures: 0, Errors: 0, Skipped: 1
+[INFO] 
+[INFO] 
+[INFO] --- jar:3.5.1:jar (default-jar) @ regelsuche-discovery-sdk ---
+[INFO] Building jar: /tmp/audio-regelsuche-preview3-source/regelsuche-discovery-sdk/target/regelsuche-discovery-sdk-0.5.5-preview.3.jar
+[INFO] 
+[INFO] --- source:3.4.0:jar-no-fork (sdk-sources) @ regelsuche-discovery-sdk ---
+[INFO] Building jar: /tmp/audio-regelsuche-preview3-source/regelsuche-discovery-sdk/target/regelsuche-discovery-sdk-0.5.5-preview.3-sources.jar
+[INFO] 
+[INFO] --- javadoc:3.12.0:jar (sdk-javadoc) @ regelsuche-discovery-sdk ---
+[INFO] Building jar: /tmp/audio-regelsuche-preview3-source/regelsuche-discovery-sdk/target/regelsuche-discovery-sdk-0.5.5-preview.3-javadoc.jar
+[INFO] 
+[INFO] --- jacoco:0.8.16:report (report) @ regelsuche-discovery-sdk ---
+[INFO] Loading execution data file /tmp/audio-regelsuche-preview3-source/regelsuche-discovery-sdk/target/jacoco.exec
+[INFO] Analyzed bundle 'Regelsuche Discovery SDK' with 96 classes
+[INFO] 
+[INFO] --- install:3.1.4:install (default-install) @ regelsuche-discovery-sdk ---
+[INFO] Installing /tmp/audio-regelsuche-preview3-source/regelsuche-discovery-sdk/pom.xml to /workspace/scratch/acd1e38c6dea/ci-sdk-archive-39d6007/fresh-stage/io/github/carstenartur/regelsuche-discovery-sdk/0.5.5-preview.3/regelsuche-discovery-sdk-0.5.5-preview.3.pom
+[INFO] Installing /tmp/audio-regelsuche-preview3-source/regelsuche-discovery-sdk/target/regelsuche-discovery-sdk-0.5.5-preview.3.jar to /workspace/scratch/acd1e38c6dea/ci-sdk-archive-39d6007/fresh-stage/io/github/carstenartur/regelsuche-discovery-sdk/0.5.5-preview.3/regelsuche-discovery-sdk-0.5.5-preview.3.jar
+[INFO] Installing /tmp/audio-regelsuche-preview3-source/regelsuche-discovery-sdk/target/regelsuche-discovery-sdk-0.5.5-preview.3-sources.jar to /workspace/scratch/acd1e38c6dea/ci-sdk-archive-39d6007/fresh-stage/io/github/carstenartur/regelsuche-discovery-sdk/0.5.5-preview.3/regelsuche-discovery-sdk-0.5.5-preview.3-sources.jar
+[INFO] Installing /tmp/audio-regelsuche-preview3-source/regelsuche-discovery-sdk/target/regelsuche-discovery-sdk-0.5.5-preview.3-javadoc.jar to /workspace/scratch/acd1e38c6dea/ci-sdk-archive-39d6007/fresh-stage/io/github/carstenartur/regelsuche-discovery-sdk/0.5.5-preview.3/regelsuche-discovery-sdk-0.5.5-preview.3-javadoc.jar
+[INFO] ------------------------------------------------------------------------
+[INFO] Reactor Summary for Regelsuche Solver IR 0.5.5-preview.3:
+[INFO] 
+[INFO] Regelsuche Solver IR ............................... SUCCESS [  6.367 s]
+[INFO] Regelsuche Solver Portfolio ........................ SUCCESS [  2.979 s]
+[INFO] Regelsuche Discovery ............................... SUCCESS [ 13.694 s]
+[INFO] Regelsuche Extension API ........................... SUCCESS [  1.654 s]
+[INFO] Regelsuche Discovery SDK ........................... SUCCESS [ 10.856 s]
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD SUCCESS
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  35.890 s
+[INFO] Finished at: 2026-12-12T15:09:31+01:00
+[INFO] ------------------------------------------------------------------------
