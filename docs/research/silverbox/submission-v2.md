@@ -1,12 +1,14 @@
-# Silverbox version 2 submission - prepared, not sent
+# Silverbox version 2 submission - received, review pending
 
 The revised cubic model improves all three official test segments in the local
-frozen evaluation. The final technical report is prepared for publication. The original v1
-report and DOI remain separately citable. No revised form or email has been
-sent at this preparation stage; a publication receipt will record any
-subsequent external actions.
+frozen evaluation. The public version 2 report and revised results were submitted
+through the benchmark's official form on 12 December 2026. The form confirmed
+receipt; curator review and publication remain pending. The request explicitly
+asks to update the earlier entry without creating a duplicate. The original v1
+report and DOI remain separately citable. The [submission receipt](submission-v2-receipt-20261212.md)
+records the submitted source and report revisions. No separate email was sent.
 
-| Submission field | Prepared value |
+| Submission field | Submitted value |
 |---|---|
 | Author | Carsten Hammer |
 | Method | Regelsuche implicit polynomial feedback with validation-gated simulation refinement |
@@ -15,7 +17,7 @@ subsequent external actions.
 | Full-precision test RMSE, mV | [0.22562572427189417; 0.29058941534566884; 0.23905769843807184] |
 | Previous submitted rounded values | [0.247; 0.326; 0.252] mV |
 | Relative reduction vs frozen same-run QR baseline | [8.484%; 10.962%; 4.958%] |
-| Technical report | [Version 2.0, Markdown](technical-report-v2.md) · [PDF](technical-report-v2.pdf); stable public revision to be recorded in the publication receipt |
+| Technical report | [Version 2.0, Markdown](technical-report-v2.md) · [Submitted PDF revision](https://github.com/carstenartur/Regelsuche/blob/31094538ac4c773da1749159cce193ac42a6f1b9/docs/research/silverbox/technical-report-v2.pdf) |
 | Existing report retained | [Version 1.0, DOI](https://doi.org/10.5281/zenodo.25021937) |
 | Public project | [carstenartur/Regelsuche](https://github.com/carstenartur/Regelsuche) |
 | Verified local training snapshot | bed4f9afe8c2ea36b3371313fdc4f6ef061b93ae, with file-hash/source-snapshot evidence |
@@ -26,7 +28,7 @@ subsequent external actions.
 | Frozen coefficient/model artifacts | [Training table](refinement-20261212/evidence/first/models.tsv), [model fingerprints](refinement-20261212/frozen-candidates.json) |
 | Verification | [All twelve official model/segment results](refinement-20261212/official-evaluation/evidence/results.json); unchanged authors' loader/RMSE at f9fb388; independent native/analytic vector check |
 
-## Proposed method description
+## Submitted method description
 
 The original 42 polynomial-feedback structures and chronological split are
 unchanged. QR fits use the first 48,000 of 65,062 official training samples. Free
@@ -47,11 +49,11 @@ slightly worsens full-arrow error; its negative outcome remains reported.
 
 ## Publication and submission boundary
 
-The final report documents the original frozen evaluation. A submission
+The final report documents the original frozen evaluation. The submission
 uses the stable public revision of that report and the published code revision
 corresponding to its file hashes. Published evidence is retained in
 [PR #1680 source](https://github.com/carstenartur/Regelsuche/tree/3b28bca56006924b32dd0107d947673bf3d29430/docs/research/silverbox/refinement-20261212). The local execution commit identifiers
 above are provenance labels, not claims that those exact commits are accessible
 on GitHub. The existing v1 DOI must not be presented as if it already describes
-v2. Publication of a new report version, any DOI update and sending the revised
-result are separate subsequent actions.
+v2. Form receipt does not establish curator acceptance or a new leaderboard
+position. No new Zenodo report version or DOI update is claimed.

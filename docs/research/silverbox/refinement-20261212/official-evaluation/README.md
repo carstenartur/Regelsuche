@@ -3,8 +3,8 @@
 The already selected cubic refinement improves all three official test segments:
 **0.225626, 0.290589 and 0.239058 mV**, compared with the frozen QR baseline's
 **0.246541, 0.326365 and 0.251528 mV**. This is a local evaluation under the
-authors' official protocol. The new results have not been submitted to or
-accepted by the benchmark curator.
+authors' official protocol. The later [version 2 submission](../../submission-v2-receipt-20261212.md)
+was received on 12 December 2026; curator acceptance remains pending.
 
 ## Results retained in full
 
