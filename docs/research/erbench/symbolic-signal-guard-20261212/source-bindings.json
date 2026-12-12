@@ -1,0 +1,120 @@
+{
+  "additional_group_cleanup_regression": "Kill the isolated coordinator after an outer guard and its fork descendant are ready. Require both guard and descendant to be exited or zombies within bounded waits; always clean the isolated guard group.",
+  "additional_support_copies_for_existing_author_control": {
+    "docs/research/hybridsr/erbench-prequalification/initial-source-manifest.json": {
+      "original_path": "/tmp/regelsuche-translated-confirmation-20261212/repo/docs/research/hybridsr/erbench-prequalification/initial-source-manifest.json",
+      "sha256": "65b12ed5f2049bb1cd225284d4a03f7535d966f390cb49bc9858a031db1fe64f"
+    },
+    "scripts/erbench/equations.py": {
+      "original_path": "/tmp/regelsuche-translated-confirmation-20261212/repo/scripts/erbench/equations.py",
+      "sha256": "9ad0a1b2c374f41d74302019d72c75787041f2e3a6caf5194db1a732380b9f56"
+    },
+    "scripts/erbench/prepare.py": {
+      "original_path": "/tmp/regelsuche-translated-confirmation-20261212/repo/scripts/erbench/prepare.py",
+      "sha256": "4f6423177ab72dd6bab63257b50f216bca45dc1a6681199331df91a752d331c4"
+    }
+  },
+  "candidate_sha256": {
+    "confirmation.py": "20a423ec04d0a54ac879434679b890bdb5bf9a67daa99237dc53ec230ad736d9",
+    "test_confirmation.py": "0deebaabff5d0ba10e54bbb657bedbb9a3d1eb8f45ab7d889675cfdd202cad9e"
+  },
+  "correction": "Capture the PID of the original guard. Only that PID performs group cleanup. A fork descendant restores the default handler for the received SIGTERM and resends it to itself, retaining normal -SIGTERM termination and preserving the outer guard.",
+  "created_utc": "2026-12-12T04:12:58.099692+00:00",
+  "evidence_boundary": "This is a source-confirmed hazardous path, not an observed per-process signal trace or proof that every current -9 exit has that cause. No experiment was run. Memory pressure or another signal source is not ruled out for any individual exit. The reasoning does not depend on inheriting Linux PR_SET_PDEATHSIG.",
+  "existing_parentdeath_test": "Unchanged test_parent_death_kills_guarded_child retained for post-phase regression.",
+  "frozen_runtime_sha256": "0e3cb6bc72c78ebc657b49266f200b93bceb7b48e0ba1415df528bb51f576b5b",
+  "live_sources_modified": false,
+  "mechanism": [
+    "The diagnostic supervisor uses start_new_session=True, placing the outer symbolic worker in its own process group.",
+    "The original parent_guard installs a SIGTERM handler that unconditionally kills the current process group with SIGKILL.",
+    "The exact Python 3.12.16 standard-library source selects fork by default on Linux; forked multiprocessing children do not detach their group or reset SIGTERM in the inspected launch/bootstrap path.",
+    "The original author is_const_symbolic creates multiprocessing.Process, joins for its two-second budget, then calls terminate; popen_fork.terminate sends SIGTERM to the child.",
+    "A still-running fork descendant inherits the Python SIGTERM handler and process group, so its normal termination can kill the entire symbolic worker group. The get_alternatives helper has the same termination pattern."
+  ],
+  "new_model_or_symbolic_worker_started": false,
+  "new_regression": "Anonymous Linux subprocess in its own session; an explicitly forked waiting child is terminated with multiprocessing.Process.terminate. Require child exit -SIGTERM, guard exit 0, equal process-group IDs and distinct PIDs. No panel or author expressions are read.",
+  "original_copies": {
+    "confirmation.py": {
+      "original_path": "/tmp/regelsuche-translated-confirmation-20261212/repo/scripts/erbench/confirmation.py",
+      "sha256": "bc7c694c7687188c4ce0aeaf539affaddd92415263b1b895ad540ce87ecde46d"
+    },
+    "confirmation_audit.py": {
+      "original_path": "/tmp/regelsuche-translated-confirmation-20261212/repo/scripts/erbench/confirmation_audit.py",
+      "sha256": "0b09ada008a60aa7defed1b84403d4ce8524f44f1c091c4bb9d022c94820889c"
+    },
+    "confirmation_metrics.py": {
+      "original_path": "/tmp/regelsuche-translated-confirmation-20261212/repo/scripts/erbench/confirmation_metrics.py",
+      "sha256": "c42dc8004b29cedc9d504ad6b90f9ceb9be827930f26e0bc39f7a952a465fe02"
+    },
+    "external.py": {
+      "original_path": "/tmp/regelsuche-translated-confirmation-20261212/repo/scripts/erbench/external.py",
+      "sha256": "d10ae47348e4c00756928ddea949d30ffbc7832ef8a4aea8acbb7ed23b375e54"
+    },
+    "isolated_score.py": {
+      "original_path": "/tmp/regelsuche-translated-confirmation-20261212/repo/scripts/erbench/isolated_score.py",
+      "sha256": "852fd06fed56fa9ab16c9e6e4b0d6cb16bdda29f6ffbd3e348edb91769d40522"
+    },
+    "score.py": {
+      "original_path": "/tmp/regelsuche-translated-confirmation-20261212/repo/scripts/erbench/score.py",
+      "sha256": "b8299d57503cc3ef6a07dff37eebd0e4dbb74de138f16335f23ec7eaa9c373f0"
+    },
+    "test_confirmation.py": {
+      "original_path": "/tmp/regelsuche-translated-confirmation-20261212/repo/scripts/erbench/test_confirmation.py",
+      "sha256": "0be5c2357f160d28ea5014f4d3268bdec1a5f2a68f2f742178de58aeaef74677"
+    }
+  },
+  "patch_sha256": "f25be30ac63d32f78cacd6a2843f923219b4144afc0f3917f53d779ddf4668f8",
+  "persistent_draft_directory": "/workspace/scratch/f3ac6639f586/completion-current/symbolic-guard-fix-draft",
+  "protocol_or_execution_document_modified": false,
+  "public_case_repeated": false,
+  "schema": "erbench-symbolic-signal-static-review/v1",
+  "scratch_root": "/tmp/regelsuche-symbolic-guard-fix-20261212",
+  "source_commit": "1c975a9b2c1404daeff22e7b7ea2e8766f3a582d",
+  "source_only_syntax_validation": "Both candidate Python source files parse successfully with ast.parse; no imports, tests or worker commands were executed.",
+  "source_sha256": {
+    "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/multiprocessing/context.py": "63f15d3169f4453eb80af4ce673a193a0670941206673ab5192ea16a17e8419f",
+    "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/multiprocessing/popen_fork.py": "0a09db57e7fab7061c01a61778feea6e2b6bb02ccbc150332f2960b05258ef95",
+    "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/multiprocessing/process.py": "67f0c2a7a3a83c92dd024705bac18619a2e123c9df77c414beb81035ea4a0e18",
+    "/tmp/regelsuche-translated-confirmation-20261212/inputs/restored/source/author-data/src/utils.py": "2f1685f4c114f6c82133cd2d181a54755a6c8f1db43b14659766f5c62c9fe485",
+    "/tmp/regelsuche-translated-confirmation-20261212/repo/scripts/erbench/confirmation.py": "bc7c694c7687188c4ce0aeaf539affaddd92415263b1b895ad540ce87ecde46d",
+    "/tmp/regelsuche-translated-confirmation-20261212/repo/scripts/erbench/confirmation_audit.py": "0b09ada008a60aa7defed1b84403d4ce8524f44f1c091c4bb9d022c94820889c",
+    "/tmp/regelsuche-translated-confirmation-20261212/repo/scripts/erbench/isolated_score.py": "852fd06fed56fa9ab16c9e6e4b0d6cb16bdda29f6ffbd3e348edb91769d40522"
+  },
+  "static_peer_review": {
+    "correction": "Both rendezvous files now publish by atomic rename; the test waits for both.",
+    "execution": "None",
+    "production_fix": "No static production blocker; owner-only group cleanup and ordinary descendant termination are coherent.",
+    "reviewer": "review_pr1662",
+    "test_race_finding": "Ready/PID file existence could precede complete contents or the other file."
+  },
+  "status": "STATIC_INTERACTION_CONFIRMED_CORRECTION_DRAFT_NOT_EXECUTED",
+  "target_head_local_object_available": false,
+  "target_pr_head": "6cb857bb64f4c165c4c2681b00bba7f818c56fa9",
+  "target_remote_blob_comparison": {
+    "files": [
+      {
+        "bytes": 45953,
+        "git_blob": "038e8a614cf2ec6c2078cf5cffe7f8af1d05abf7",
+        "path": "scripts/erbench/confirmation.py",
+        "sha256": "bc7c694c7687188c4ce0aeaf539affaddd92415263b1b895ad540ce87ecde46d"
+      },
+      {
+        "bytes": 18812,
+        "git_blob": "30f70d48b0a589c2320f5630f2d4f0c31ce26a81",
+        "path": "scripts/erbench/test_confirmation.py",
+        "sha256": "0be5c2357f160d28ea5014f4d3268bdec1a5f2a68f2f742178de58aeaef74677"
+      },
+      {
+        "bytes": 554301,
+        "git_blob": "9f85b9ecf574b7a19a425a4e7ccc0527c7cb8e96",
+        "path": "docs/research/strategies.md",
+        "sha256": "889fba9ac04f76c8dabdbe90ccad4ca56ca723b320c95419a54ba20080f1f12b"
+      }
+    ],
+    "manifest_path": "/workspace/scratch/f3ac6639f586/completion-current/pr1667-guard-base/verified-manifest.json",
+    "manifest_sha256": "fdc8071d754db0ec46293c96912a028ef98d6fc56295b9da0eed7c01cd08f6e6",
+    "status": "exact baseline files match freshly read target head"
+  },
+  "test_execution": "DEFERRED until explicit parent authorization after the timed audit phases; no red or green result claimed.",
+  "updated_utc": "2026-12-12T04:18:58.726016+00:00"
+}

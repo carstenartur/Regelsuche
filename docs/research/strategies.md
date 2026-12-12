@@ -17,6 +17,26 @@ Bei wiederaufgenommenen Strategien bleiben frühere Befunde über ihre
 Versuchslinks auffindbar. Die [Pflegeanleitung](../documentation-conventions.md#codeverweise-im-strategien-index)
 erklärt, wie sich die Zeilenverweise neu erzeugen lassen.
 
+## SIGTERM bei verschachtelten Prüfprozessen
+
+- **Hypothese.** Der Eltern-Tod-Schutz darf nur den ursprünglichen Guard zum Töten seiner Prozessgruppe berechtigen; ein vom unveränderten Autorenprüfer erzeugtes Fork-Kind muss sein eigenes reguläres SIGTERM erhalten.
+- **Umsetzungsstand.** Die getrennt geprüfte Korrektur bindet den Handler an die ursprüngliche PID. Fork-Nachfahren stellen SIG_DFL wieder her und signalisieren ausschließlich sich selbst. Der ursprüngliche eingefrorene Bestätigungstreiber und sein Vorabplan bleiben unverändert erhalten.
+- **Befund.** Die [Ursachenanalyse mit Laufbelegen](erbench/symbolic-signal-guard-20261212/REPORT.md) reproduziert den Gruppenabbruch am ursprünglichen Guard mit Exitcode −9. Mit dem PID-Guard bestehen alle 20 konstruierten Kontrollen einschließlich vollständigem Elterntod-Gruppencleanup und dem echten Autorenprüfer auf `x_0 + 1`, ohne Fehler oder Auslassung. Ein erster Kandidatenlauf fand eine `/proc`-Beobachtungsrace im neuen Test; dieser Fehlversuch bleibt dokumentiert. Die endgültige Testdatei scheitert erneut am ursprünglichen Guard. Der kontrollierte Mechanismus erklärt nicht automatisch jeden historischen SIGKILL.
+- **Folgerung.** Die Infrastrukturkorrektur ist durch die getrennten Laufkontrollen belegt. Der ursprüngliche Lauf, seine UNKNOWN-Ergebnisse und unabhängigen Exportzertifikate bleiben erhalten. Die Korrektur verändert keine Modelle, Zeitbudgets, Auswertungsregeln oder Benchmarkdaten und autorisiert keine Wiederholung bereits gestarteter öffentlicher Fälle.
+
+- [`confirmation.py`](../../scripts/erbench/confirmation.py#L508) <!-- strategy-code: scripts/erbench/confirmation.py | def parent_guard(expected_parent, group_cleanup=False): -->
+- [`test_confirmation.py`](../../scripts/erbench/test_confirmation.py#L148) <!-- strategy-code: scripts/erbench/test_confirmation.py | def test_fork_child_terminate_preserves_guarded_parent(self): -->
+- [`test_confirmation.py`](../../scripts/erbench/test_confirmation.py#L202) <!-- strategy-code: scripts/erbench/test_confirmation.py | def test_parent_death_kills_guard_and_fork_descendant(self): -->
+
+## Getrennter Diagnoseaudit der eingefrorenen Symbolik
+
+- **Hypothese.** Der korrigierte SIGTERM-Guard kann unbekannte symbolische Urteile auf bereits eingefrorenen Modellen erklären, ohne neue Fits oder eine neue Wettbewerbswertung zu erzeugen.
+- **Umsetzungsstand.** Ein eigener Treiber übernimmt alle ursprünglichen Ausdrucksjobs und Armzuordnungen in ein neues, quellen- und laufzeitgebundenes Verzeichnis. Die bestehenden Ressourcenlimits und Autorenoperationen bleiben erhalten; ein begonnener Diagnoseversuch wird auch bei Unterbrechung nicht wiederholt.
+- **Befund.** Vor dem öffentlichen Lauf bestehen [46 Kontrollen](erbench/symbolic-signal-guard-20261212/DIAGNOSTIC_CONTROLS.md), darunter fünf neue Diagnosekontrollen und zwei konstruierte Jobs durch den echten Autorenprüfer. Der vollständige öffentliche Diagnoselauf steht noch aus.
+- **Folgerung.** Der [vorab geschriebene Diagnoseplan](erbench/symbolic-signal-guard-20261212/DIAGNOSTIC_PLAN.md) hält sämtliche 1.181 Jobs und 1.536 Zuordnungen fest. Spätere Diagnoseurteile bleiben getrennt vom ursprünglichen `NOT_QUALIFIED`; native Vorhersagen und ursprüngliche Ergebnisse werden nicht ersetzt.
+
+- [`diagnose_symbolic_guard.py`](../../scripts/erbench/diagnose_symbolic_guard.py#L78) <!-- strategy-code: scripts/erbench/diagnose_symbolic_guard.py | def plan(original, output): -->
+
 ## Vollständige Zustandsidentität für gewöhnliche BestFirst-Fortsetzungen
 
 - **Hypothese.** Mathematischer Wert und ungeordnete Anwendungsmenge reichen für syntax- oder pfadabhängige Fortsetzungen nicht aus.
@@ -234,6 +254,27 @@ erklärt, wie sich die Zeilenverweise neu erzeugen lassen.
 
 - [`ShortDecimalCoefficients.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/ShortDecimalCoefficients.java#L11) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/ShortDecimalCoefficients.java | final class ShortDecimalCoefficients { -->
 - [`NestedCoordinateSearch.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/NestedCoordinateSearch.java#L17) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/NestedCoordinateSearch.java | final class NestedCoordinateSearch { -->
+
+## Wiederaufnehmbare Bewertung eingefrorener ERBench-Formeln
+
+- **Hypothese.** Getrennte Prüfprozesse und dauerhaft gespeicherte Einzelergebnisse verhindern, dass ein einzelner Prozessabsturz alle bisherigen symbolischen Bewertungen verwirft.
+- **Umsetzungsstand.** Ein [separat festgelegter Audit](erbench/continuation-20261211/PROTOCOL.md) bewertet die unveränderten fünf historischen Modelltabellen. Syntaxumwandlung, Autorenauswerter und Identitätsdiagnose laufen in begrenzten Kindprozessen. Die Wiederaufnahme bindet Eingaben, Quellen, Protokoll, Abhängigkeiten und Checkpoints. Vorhandene native Ergebnisse bleiben unverändert; vom Wrapper erkannte symbolische Ausfälle werden ausdrücklich als unbekannt geführt. Die eigene interne Zwei-Sekunden-Grenze des unveränderten Autorenauswerters kann dagegen regulär einen nicht erfolgreichen Recovery-Test liefern; daraus folgt kein mathematischer Gegenbeweis.
+- **Befund.** 14 konstruierte Kontrollen prüfen Absturz, tödliches Signal, Zeitlimit, fehlende oder beschädigte Ausgaben, vollständige Armzuordnung, unveränderte native Daten und sichere Wiederaufnahme. Der [abgeschlossene getrennte Audit](erbench/continuation-20261211/README.md) erfasst alle 1.252 unterschiedlichen Jobs und 3.840 Arm-/Ziehungs-Zuordnungen. Gegenüber dem eingereichten Stand steigen beim kumulativen Profil `translated` bestätigte Identitäten von 20 auf 141 und erfolgreiche offizielle Recovery-Tests von 23 auf 152; offene begrenzte Urteile bleiben ausgewiesen. Alle 3.835 verfügbaren numerischen Export-/Native-Trefferentscheidungen stimmen überein, ohne einen Nachweis bitgleicher Vektoren. Ein geteilter Job scheitert mit erhaltenem Fehlerbeleg; alle übrigen Ergebnisse bleiben erhalten. Ein identischer Resume-Aufruf verändert keinen der 1.257 Belege, auch keine Änderungszeit. Dies ist ein öffentlicher nachträglicher Audit, keine neue geheime Wettbewerbswertung.
+- **Folgerung.** Die Infrastruktur verhindert den belegten Verlust von bereits abgeschlossenen Einzelergebnissen. Sie verbessert weder die Formelsuche noch historische Trefferzahlen und erklärt nicht nachträglich die unbekannte Ursache des ursprünglichen Worker-Absturzes. Die [gesonderte Risikodiagnose](erbench/continuation-20261211/risk-diagnosis/REPORT.md) trennt fehlende Ausgabe, Definitionsverletzung, Überlauf, native Exp-Schutzregeln und große endliche Extrapolationsfehler; sie verändert keine Modelle und belegt keinen Nutzen von Messausreißerfiltern. Der alte Versuch und seine No-go-Entscheidung bleiben erhalten. Die [Folgeentscheidung für translated](erbench/continuation-20261211/CONFIRMATION.md) verlangt einen eigenen Bestätigungsversuch.
+
+- [`isolated_score.py`](../../scripts/erbench/isolated_score.py#L487) <!-- strategy-code: scripts/erbench/isolated_score.py | def audit(args): -->
+
+## Vorab gebundene translated-Bestätigung
+
+- **Hypothese.** Der unveränderte kumulative Kandidat `d6187057` mit Profil `translated` könnte auf dem bereits festgelegten, vom ersten Panel getrennten öffentlichen Familienpanel mehr streng richtige native Formeln als die historische Referenz `b5b450ac` auswählen, ohne die festgelegten Prozess-, Nichtendlichkeits- und Extremfehlerrisiken zu verschlechtern.
+- **Umsetzungsstand.** Der [eigene Zweiarm-Ausführungsplan](erbench/confirmation-20261212/EXECUTION.md) setzt die unveränderte Mitgliedschaft mit 256 Familien und 768 gepaarten Ziehungen um. Ein vor Beobachtungen veröffentlichter Runtime-Freeze bindet Originalquellen, tatsächliche Klassen, geordnete Classpaths, Auswahl und Analysepakete. Atomare Einzelbelege verhindern Wiederholungen fehlgeschlagener Fits. Native Vektoren, begrenzte Symbolik und tatsächlich erfasste Exportvektoren bleiben getrennte Befunde. Alle Referenzfälle werden auditiert; die zusätzliche symbolische und Exportfreigabe betrifft den vorgesehenen Kandidaten.
+- **Befund.** Der [vollständige ursprüngliche Abschluss](erbench/confirmation-20261212/completed/RESULTS.md) umfasst 1.536 erfolgreiche Fits und native Rekonstruktionen: 161/768 strenge native Treffer der Referenz gegenüber 304/768 des Kandidaten, netto +18,6198 Prozentpunkte (familienweises 95%-Bootstrapintervall +14,1927 bis +23,1771). Extreme Fälle sinken von 47 auf 41, darunter sieben neu entstandene Fälle; beide p99-Werte bleiben unendlich. Alle 1.181 symbolischen Jobs besitzen erste terminale Belege, aber unbekannte Urteile bleiben bestehen. Beim Kandidaten unterscheiden sich zwei Export-/Native-Trefferentscheidungen und acht Endlichkeitsmasken. Die unabhängige Nachprüfung bestätigt alle 28.010 gebundenen Originaldateien und 24.794 Runtime-Dateien sowie sämtliche nativen und Exportvektoren, ohne neue Versuche.
+- **Folgerung.** Das ursprüngliche Urteil bleibt **NOT_QUALIFIED**, ohne Einreichungsfreigabe. Der numerische Zugewinn ist auf diesem öffentlichen Panel belegt; er ersetzt weder das unentschiedene p99-Gate noch die fehlgeschlagenen Symbolik-/Exportbedingungen. Spätere Guard- oder numerische Korrekturen erhalten eigene Quellen und eigene Ergebnisse. Originalplan, ursprüngliche Unknown-Belege und alle ersten Versuche bleiben unverändert.
+
+- [`confirmation.py`](../../scripts/erbench/confirmation.py#L186) <!-- strategy-code: scripts/erbench/confirmation.py | def freeze_source(args): -->
+- [`confirmation_audit.py`](../../scripts/erbench/confirmation_audit.py#L235) <!-- strategy-code: scripts/erbench/confirmation_audit.py | def diagnostic_phase(args, symbolic): -->
+- [`confirmation_metrics.py`](../../scripts/erbench/confirmation_metrics.py#L132) <!-- strategy-code: scripts/erbench/confirmation_metrics.py | def summarize_numerical(rows): -->
+- [`test_confirmation.py`](../../scripts/erbench/test_confirmation.py#L21) <!-- strategy-code: scripts/erbench/test_confirmation.py | class Receipts(unittest.TestCase): -->
 
 ## Bidirektionale Formelsuche über reversible Antwortpfade
 

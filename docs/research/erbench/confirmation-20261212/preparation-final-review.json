@@ -1,0 +1,400 @@
+{
+  "approved_preparation_for_fitting": true,
+  "checks": [
+    {
+      "check": "reviewed runtime raw SHA256",
+      "passed": true
+    },
+    {
+      "check": "publisher read-back attestation raw SHA256",
+      "passed": true
+    },
+    {
+      "check": "generation completion raw SHA256",
+      "passed": true
+    },
+    {
+      "check": "same reviewed harness commit",
+      "passed": true
+    },
+    {
+      "check": "run and publication bind same runtime",
+      "passed": true
+    },
+    {
+      "check": "run binds publisher attestation bytes",
+      "passed": true
+    },
+    {
+      "check": "read-back attestation scope",
+      "passed": true
+    },
+    {
+      "check": "publication and run commit equality",
+      "passed": true
+    },
+    {
+      "check": "retrieved publication commit tree",
+      "passed": true
+    },
+    {
+      "check": "retrieved publication commit parent",
+      "passed": true
+    },
+    {
+      "check": "22-file publication plan",
+      "passed": true
+    },
+    {
+      "check": "publication file docs/research/erbench/confirmation-20261212/EXECUTION.md",
+      "passed": true
+    },
+    {
+      "check": "publication file docs/research/strategies.md",
+      "passed": true
+    },
+    {
+      "check": "publication file scripts/erbench/confirmation.py",
+      "passed": true
+    },
+    {
+      "check": "publication file scripts/erbench/confirmation_audit.py",
+      "passed": true
+    },
+    {
+      "check": "publication file scripts/erbench/confirmation_metrics.py",
+      "passed": true
+    },
+    {
+      "check": "publication file scripts/erbench/test_confirmation.py",
+      "passed": true
+    },
+    {
+      "check": "publication file docs/research/erbench/confirmation-20261212/runtime-freeze.json.gz",
+      "passed": true
+    },
+    {
+      "check": "publication file docs/research/erbench/confirmation-20261212/runtime-build.json.gz",
+      "passed": true
+    },
+    {
+      "check": "publication file docs/research/erbench/confirmation-20261212/source-freeze-approval.json",
+      "passed": true
+    },
+    {
+      "check": "publication file docs/research/erbench/confirmation-20261212/preflight-controls.json",
+      "passed": true
+    },
+    {
+      "check": "publication file docs/research/erbench/confirmation-20261212/preflight-controls.log",
+      "passed": true
+    },
+    {
+      "check": "publication file docs/research/erbench/confirmation-20261212/analysis-deps-restoration.json",
+      "passed": true
+    },
+    {
+      "check": "publication file docs/research/erbench/confirmation-20261212/input-restoration.json",
+      "passed": true
+    },
+    {
+      "check": "publication file docs/research/erbench/confirmation-20261212/membership-source-review.json",
+      "passed": true
+    },
+    {
+      "check": "publication file docs/research/erbench/confirmation-20261212/historical-source-object-review.json",
+      "passed": true
+    },
+    {
+      "check": "publication file docs/research/erbench/confirmation-20261212/harness-source.bundle",
+      "passed": true
+    },
+    {
+      "check": "publication file docs/research/erbench/confirmation-20261212/runtime-freeze-final-review.json",
+      "passed": true
+    },
+    {
+      "check": "publication file docs/research/erbench/confirmation-20261212/maven-tool-inventory.json",
+      "passed": true
+    },
+    {
+      "check": "publication file docs/research/erbench/confirmation-20261212/membership-review.json",
+      "passed": true
+    },
+    {
+      "check": "publication file docs/research/erbench/confirmation-20261212/plan-review.json",
+      "passed": true
+    },
+    {
+      "check": "publication file docs/research/erbench/confirmation-20261212/build-binding-review.json",
+      "passed": true
+    },
+    {
+      "check": "publication file docs/research/erbench/confirmation-20261212/build-binding-final-review.json",
+      "passed": true
+    },
+    {
+      "check": "published compressed runtime decodes to reviewed raw freeze",
+      "passed": true
+    },
+    {
+      "check": "published code inventory equals reviewed runtime",
+      "passed": true
+    },
+    {
+      "check": "unchanged harness code docs/research/erbench/confirmation-20261212/EXECUTION.md",
+      "passed": true
+    },
+    {
+      "check": "unchanged harness code docs/research/strategies.md",
+      "passed": true
+    },
+    {
+      "check": "unchanged harness code scripts/erbench/confirmation.py",
+      "passed": true
+    },
+    {
+      "check": "unchanged harness code scripts/erbench/confirmation_audit.py",
+      "passed": true
+    },
+    {
+      "check": "unchanged harness code scripts/erbench/confirmation_metrics.py",
+      "passed": true
+    },
+    {
+      "check": "unchanged harness code scripts/erbench/test_confirmation.py",
+      "passed": true
+    },
+    {
+      "check": "unchanged preselected membership compressed and raw bytes",
+      "passed": true
+    },
+    {
+      "check": "runtime and run bind exact membership",
+      "passed": true
+    },
+    {
+      "check": "768 unique fixed IDs across 256 families",
+      "passed": true
+    },
+    {
+      "check": "three fixed seeds and same task representative in every family",
+      "passed": true
+    },
+    {
+      "check": "no family overlaps with excluded original panel",
+      "passed": true
+    },
+    {
+      "check": "public panel contains only anonymized IDs, blocks, status and runtime hash",
+      "passed": true
+    },
+    {
+      "check": "panel and sealed manifest exact fixed ID sets",
+      "passed": true
+    },
+    {
+      "check": "exact eight fixed blocks, each 32 families and 96 draws",
+      "passed": true
+    },
+    {
+      "check": "all 768 registered generation statuses retained",
+      "passed": true
+    },
+    {
+      "check": "generation freeze exact complete 3074-file inventory",
+      "passed": true
+    },
+    {
+      "check": "3077-file work inventory contains no fits, diagnostics, pending outputs or extra files",
+      "passed": true
+    },
+    {
+      "check": "no symlink aliases in preparation",
+      "passed": true
+    },
+    {
+      "check": "external scoring aliases and model execution artifacts absent",
+      "passed": true
+    },
+    {
+      "check": "all 3074 prepared artifact hashes match completion freeze",
+      "passed": true
+    },
+    {
+      "check": "all 768 start/result request chains, generation status and both input hashes match",
+      "passed": true
+    },
+    {
+      "check": "all 1536 matrix headers, lengths, 64-samples-per-dimension shapes and paired shapes match",
+      "passed": true
+    },
+    {
+      "check": "training and external matrices are 1536 distinct physical files",
+      "passed": true
+    },
+    {
+      "check": "no byte-identical full matrix shared across train and external sets",
+      "passed": true
+    },
+    {
+      "check": "independent header-only inventory matches preparation report",
+      "passed": true
+    },
+    {
+      "check": "preparation report count and no-fit statements match actual inventory",
+      "passed": true
+    },
+    {
+      "check": "preparation report binds exact run, panel, sealed manifest and complete receipt",
+      "passed": true
+    },
+    {
+      "check": "preparation report lineage matches actual publication",
+      "passed": true
+    },
+    {
+      "check": "first generation receipt mtime follows publisher attestation time (supplementary filesystem evidence)",
+      "passed": true
+    },
+    {
+      "check": "each start receipt mtime precedes its completion (supplementary filesystem evidence)",
+      "passed": true
+    },
+    {
+      "check": "runtime binds reviewed training transport source /tmp/regelsuche-translated-confirmation-20261212/repo/scripts/erbench/confirmation.py",
+      "passed": true
+    },
+    {
+      "check": "runtime binds reviewed training transport source /tmp/regelsuche-translated-confirmation-20261212/repo/scripts/erbench/prepare.py",
+      "passed": true
+    },
+    {
+      "check": "runtime binds reviewed training transport source /tmp/regelsuche-translated-confirmation-20261212/repo/scripts/erbench/isolated_score.py",
+      "passed": true
+    },
+    {
+      "check": "runtime binds reviewed training transport source /tmp/regelsuche-translated-confirmation-20261212/inputs/restored/source/author-data/src/benchmark.py",
+      "passed": true
+    },
+    {
+      "check": "runtime binds reviewed training transport source /tmp/regelsuche-translated-confirmation-20261212/repo/docs/research/hybridsr/erbench-prequalification/SubmittedErbenchReplay.java",
+      "passed": true
+    },
+    {
+      "check": "runtime binds reviewed training transport source /tmp/regelsuche-translated-confirmation-20261212/candidate/regelsuche-discovery-sdk/src/test/java/de/regelsuche/sdk/discovery/AdaptiveErbenchStudy.java",
+      "passed": true
+    },
+    {
+      "check": "review left every prepared file size, mtime, inode and inventory unchanged",
+      "passed": true
+    }
+  ],
+  "files": {
+    "/home/agent/regelsuche-translated-confirmation-run-20261212/generation.complete.json": "6da4b7ddc65d26935fa2134d1ad726aaf3ccf1ee28df49d9c5805fed8dccf5cf",
+    "/home/agent/regelsuche-translated-confirmation-run-20261212/panel.json": "32a1a8bb400d321601087ef554d4670bd2065220190f09a1ea692c6436d076b2",
+    "/home/agent/regelsuche-translated-confirmation-run-20261212/run.json": "5bea7ea2062dfc113b8496d0b1db7d1e0c4b971178fa7daf2c40f4ae5d51b27a",
+    "/home/agent/regelsuche-translated-confirmation-run-20261212/sealed-scoring/manifest.json": "8b15640a2aee986861e963d63826868806a524cd96d6a0083db5e9622978f07d",
+    "/tmp/regelsuche-translated-confirmation-20261212/publication/preparation-result.json": "dcdca1b992ef7011161a76f4058b7b78d638dd51835f6641db2e89f9bf53f22d",
+    "/tmp/regelsuche-translated-confirmation-20261212/publication/publication-plan.json": "b163b009e92622e9b0346559bd5a2edeed07a62c01c1a2e360be88d4283e015b",
+    "/tmp/regelsuche-translated-confirmation-20261212/publication/runtime-freeze.json": "0e3cb6bc72c78ebc657b49266f200b93bceb7b48e0ba1415df528bb51f576b5b",
+    "/tmp/regelsuche-translated-confirmation-20261212/publication/verified-publication.json": "3a22386724a07d257ee0710b773b379f59bfee9b183b753fbefc49b9796d40dc",
+    "/tmp/regelsuche-translated-confirmation-20261212/repo/docs/research/erbench/continuation-20261211/confirmation-membership.json.gz": "27e895880db24e02a63308eae817ea631cb3f896d72923b3136c4daaa73a4bec",
+    "/tmp/regelsuche-translated-confirmation-preflight-review-20261212/runtime-freeze-final-review.json": "3defe0a8ab0d3421ea01b08e095375b79cd502c8284c1654dd72de28d08398bc"
+  },
+  "harness_commit": "1c975a9b2c1404daeff22e7b7ea2e8766f3a582d",
+  "issues": [],
+  "limits": [
+    "No fit, native, symbolic, strict-recovery, target-replacement or numerical-risk result was computed or inspected.",
+    "The original generator overflow warning is retained; its target-effect diagnostic remains deferred until fit freeze.",
+    "Generation receipt mtimes only corroborate sequence; actual gate is the reviewed implementation plus bound remote read-back attestation.",
+    "768 successful generations establish complete preparation, not solver quality or submission qualification.",
+    "The published static preregistration flags remain historical; this new report records generation completion without modifying that freeze."
+  ],
+  "published_commit": "f9f8589948951648f0f8e570a748fe63ca38537a",
+  "published_tree": "ae9767718771aab088f25433548ec6374e6e273f",
+  "reviewed_at_utc": "2026-12-12T02:02:38.725904+00:00",
+  "reviewer": "/root/recover_local_state",
+  "schema": "regelsuche-translated-confirmation-preparation-independent-review/v1",
+  "status": "PASS_PREPARATION_FOR_FIT",
+  "submission_authorized": false,
+  "training_isolation_review": {
+    "author_generation": "Original author generator, seed mapping, 64 samples per dimension, noise probability 0 and alpha 0.5 remain as published; no resampling or replacement cases were introduced by the wrapper.",
+    "boundary": "This is verified information-flow separation in the reviewed harness, not an operating-system filesystem sandbox for an adversarial process.",
+    "fit_transport": "Frozen fit_block passes only panel/train/<anonymous ID>.bin to either original Java fit worker; both requests bind the same manifest train_sha256. Metadata is read by the trusted coordinator; formulas, family, seed and external matrices are not arguments to Java fitting.",
+    "matrices": "Only raw-byte SHA256 and 8-byte big-endian (rows,columns) headers were inspected; no numeric X/y decoding or target diagnostics.",
+    "native_phase_gate": "panel/scoring aliases are created only after verify_fits succeeds; neither aliases nor model outputs exist in this prepared state.",
+    "public_panel_keys": [
+      "generation",
+      "ids",
+      "runtime_sha256",
+      "segments"
+    ]
+  },
+  "verification": {
+    "blocks": [
+      96,
+      96,
+      96,
+      96,
+      96,
+      96,
+      96,
+      96
+    ],
+    "canonical_generation_receipts": 1536,
+    "derived_target_statistics_read": false,
+    "draws": 768,
+    "excluded_family_overlap": 0,
+    "families": 256,
+    "fits_performed": false,
+    "fits_started": 0,
+    "generation_bound_artifacts": 3074,
+    "generation_receipt_bytes": 1014012,
+    "metadata_header_inventories": {
+      "panel/train": {
+        "bytes": 4696064,
+        "matrices": 768,
+        "rows": 135552,
+        "width_distribution": {
+          "1": 111,
+          "2": 238,
+          "3": 231,
+          "4": 145,
+          "5": 14,
+          "6": 17,
+          "7": 10,
+          "8": 2
+        }
+      },
+      "sealed-scoring": {
+        "bytes": 4696064,
+        "matrices": 768,
+        "rows": 135552,
+        "width_distribution": {
+          "1": 111,
+          "2": 238,
+          "3": 231,
+          "4": 145,
+          "5": 14,
+          "6": 17,
+          "7": 10,
+          "8": 2
+        }
+      }
+    },
+    "native_attempts": 0,
+    "prepared_file_count": 3077,
+    "prepared_files_unchanged": true,
+    "prepared_logical_bytes": 11183964,
+    "published_file_bytes": 3036684,
+    "published_files": 22,
+    "regeneration_performed": false,
+    "seeds": [
+      2026121201,
+      2026121202,
+      2026121203
+    ]
+  },
+  "work": "/home/agent/regelsuche-translated-confirmation-run-20261212"
+}
