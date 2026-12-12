@@ -1,0 +1,34 @@
+{
+  "schema": "regelsuche-independent-build-binding-review/v1",
+  "reviewed_at_utc": "2026-12-12T01:45:59.726664+00:00",
+  "input": "/tmp/regelsuche-translated-confirmation-20261212/build/runtime-build.json",
+  "input_sha256": "4dd5916cc10b84ff8cbc7aafe4c6753ada7c8266a20980e014072a4b1fb16646",
+  "status": "PASS",
+  "files_verified": 9462,
+  "bytes_verified": 63966994,
+  "maven_tool_inventory_sha256": "dba5a0b55ece3455cf3e91fc08f9057b9d170a1d37796e434d2bac61ec3a1fe9",
+  "maven_tool_files": 96,
+  "maven_tool_bytes": 10869833,
+  "classpath_entries": {
+    "translated": 25,
+    "submitted-joint": 26
+  },
+  "prior_detail_review": "build-binding-review.json",
+  "source_presence_for_runtime_freeze": {
+    "repo": {
+      "source_files": 5294,
+      "missing": []
+    },
+    "candidate": {
+      "source_files": 5288,
+      "missing": []
+    },
+    "historical": {
+      "source_files": 4714,
+      "missing": []
+    }
+  },
+  "problems": [],
+  "execution_freeze_approved": false,
+  "new_fits_or_observations_by_reviewer": false
+}

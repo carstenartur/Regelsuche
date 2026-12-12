@@ -1,0 +1,30 @@
+{
+  "all_internal_checks_passed": true,
+  "checks": {
+    "256_prior_families": true,
+    "all_families_exact_three_seeds": true,
+    "candidate_exact": true,
+    "exactly_256_families": true,
+    "exactly_768_unique_ids": true,
+    "gzip_sha256_matches_summary": true,
+    "ids_follow_declared_formula": true,
+    "membership_sha256_matches_summary": true,
+    "no_prior_family_overlap": true,
+    "not_claimed_executed": true,
+    "one_representative_per_family": true,
+    "protocol_bytes_bound": true,
+    "reference_exact": true,
+    "sampler_bytes_bound": true
+  },
+  "execution_freeze_approved": false,
+  "membership_sha256": "113a2d5aaf8f0732ee8a87c0fb2a23d50d91ca89276f4067de23f6f39f2f6942",
+  "no_fits_executed_by_reviewer": true,
+  "no_observations_generated_by_reviewer": true,
+  "observed_utc": "2026-12-12T00:48:13.339224+00:00",
+  "phase": "membership_internal_checks_complete_waiting_for_new_harness_plan",
+  "protocol_sha256": "b42586871711bb0977479df9c988cab7a1cf3d1891e39f7a401315065ccc26e5",
+  "public_source_membership_rederivation": "pending_recovered_author_source_and_prior_manifest",
+  "reference_commit": "b93e48990fa5555a30614be33688521095166281",
+  "reference_repository": "/workspace/scratch/5c7824f29cdc/Regelsuche",
+  "schema": "regelsuche-erbench-confirmation-independent-preflight-review/v1"
+}

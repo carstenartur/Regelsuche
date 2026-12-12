@@ -244,6 +244,18 @@ erklärt, wie sich die Zeilenverweise neu erzeugen lassen.
 
 - [`isolated_score.py`](../../scripts/erbench/isolated_score.py#L487) <!-- strategy-code: scripts/erbench/isolated_score.py | def audit(args): -->
 
+## Vorab gebundene translated-Bestätigung
+
+- **Hypothese.** Der unveränderte kumulative Kandidat `d6187057` mit Profil `translated` könnte auf dem bereits festgelegten, vom ersten Panel getrennten öffentlichen Familienpanel mehr streng richtige native Formeln als die historische Referenz `b5b450ac` auswählen, ohne die festgelegten Prozess-, Nichtendlichkeits- und Extremfehlerrisiken zu verschlechtern.
+- **Umsetzungsstand.** Der [eigene Zweiarm-Ausführungsplan](erbench/confirmation-20261212/EXECUTION.md) setzt die unveränderte Mitgliedschaft mit 256 Familien und 768 gepaarten Ziehungen um. Ein vor Beobachtungen veröffentlichter Runtime-Freeze bindet Originalquellen, tatsächliche Klassen, geordnete Classpaths, Auswahl und Analysepakete. Atomare Einzelbelege verhindern Wiederholungen fehlgeschlagener Fits. Native Vektoren, begrenzte Symbolik und tatsächlich erfasste Exportvektoren bleiben getrennte Befunde. Alle Referenzfälle werden auditiert; die zusätzliche symbolische und Exportfreigabe betrifft den vorgesehenen Kandidaten.
+- **Befund.** Konstruierte Kontrollen prüfen Absturz, Zeitlimit, Elternprozess-Tod, beschädigte Belege, beide untersuchten Resume-Abbruchspuren, unveränderte abgeschlossene Dateien, Prozessrisikogrenzen und die unabhängige Erhaltung abgeschlossener Exportvorhersagen. Ein anonymer linearer Kontrollfall erreicht mit dem unveränderten Autoren-Scorer Recovery und Identität. Diese Infrastrukturkontrollen enthalten keine Beobachtungen des Bestätigungspanels und belegen keinen Kandidatengewinn. Beide unveränderten Java-Quellen sind getrennt kompiliert; die tatsächliche Laufzeitbindung erhält einen gesonderten Beleg.
+- **Folgerung.** Erst unabhängige Prüfung und zurückgelesene Veröffentlichung des vollständigen Vorab-Freeze öffnen die Erzeugung der festgelegten Beobachtungen. Die ursprünglichen nativen Gewinn- und Risikoschwellen bleiben maßgeblich. Kandidaten-UNKNOWN, abweichende Exportentscheidungen oder Endlichkeitsmasken bestehen die Zusatzqualifikation nicht. Eine Wettbewerbseinreichung bleibt bis zur gesonderten Qualifikation gesperrt.
+
+- [`confirmation.py`](../../scripts/erbench/confirmation.py#L186) <!-- strategy-code: scripts/erbench/confirmation.py | def freeze_source(args): -->
+- [`confirmation_audit.py`](../../scripts/erbench/confirmation_audit.py#L235) <!-- strategy-code: scripts/erbench/confirmation_audit.py | def diagnostic_phase(args, symbolic): -->
+- [`confirmation_metrics.py`](../../scripts/erbench/confirmation_metrics.py#L132) <!-- strategy-code: scripts/erbench/confirmation_metrics.py | def summarize_numerical(rows): -->
+- [`test_confirmation.py`](../../scripts/erbench/test_confirmation.py#L21) <!-- strategy-code: scripts/erbench/test_confirmation.py | class Receipts(unittest.TestCase): -->
+
 ## Bidirektionale Formelsuche über reversible Antwortpfade
 
 - **Hypothese.** Mehrere aufeinanderfolgende invertierbare Transformationen der beobachteten Antwort können Eingangsformulierungen erreichen, die direkte Aufzählung und einmalige inverse Antwortmodelle bei gleichem Suchrahmen verfehlen. Grundlage ist [Voigt, Wenig, Habeck und Giesen, HybridSR, arXiv:2612.12051v1, §§3.1–3.2](https://arxiv.org/abs/2612.12051v1).
