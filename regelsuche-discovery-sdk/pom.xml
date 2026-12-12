@@ -60,7 +60,9 @@
         <outputDirectory>${project.build.directory}/strict-classes</outputDirectory>
         <testIncludes><testInclude>**/RegelsucheDiscovery.java</testInclude>
           <testInclude>**/PreparedEquation.java</testInclude>
-          <testInclude>**/EquationFitCli.java</testInclude></testIncludes>
+          <testInclude>**/EquationFitCli.java</testInclude>
+          <testInclude>**/EquationNativeExport.java</testInclude>
+          <testInclude>**/EquationPredictCli.java</testInclude></testIncludes>
         <compilerArgs><arg>-Xlint:all</arg><arg>-Werror</arg></compilerArgs>
         <failOnWarning>true</failOnWarning>
       </configuration>
@@ -90,6 +92,7 @@
           <testInclude>**/ActiveExperimentParityTest.java</testInclude>
           <testInclude>**/EquationFitProviderCliTest.java</testInclude>
           <testInclude>**/EquationFitCliTest.java</testInclude>
+          <testInclude>**/EquationNativeExportTest.java</testInclude>
           <testInclude>**/PolynomialModulationDiscoveryTest.java</testInclude>
           <testInclude>**/ScientificLearningDiscoveryTest.java</testInclude>
           <testInclude>**/ScientificLearningStudyTest.java</testInclude>
@@ -143,7 +146,9 @@
           <testInclude>**/DarbouxDiscoveryTest.java</testInclude>
           <testInclude>**/InverseOscillatorDiscoveryTest.java</testInclude>
           <testInclude>**/InverseControlPlatformTest.java</testInclude>
+          <testInclude>**/ResearchWorkflowCompositionTest.java</testInclude>
           <testInclude>**/DarbouxDomainCliTest.java</testInclude>
+          <testInclude>**/Darboux*Test.java</testInclude>
         </testIncludes>
         <compilerArgs><arg>-Xlint:all</arg><arg>-Werror</arg></compilerArgs><failOnWarning>true</failOnWarning>
       </configuration>

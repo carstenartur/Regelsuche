@@ -1,0 +1,1523 @@
+{
+  "tests": 808,
+  "failures": 0,
+  "errors": 0,
+  "skipped": 44,
+  "suites": 189,
+  "executed": 764,
+  "sourceCommit": "eb030f19217b10456d9a5f33f5b785ae0fac62cb",
+  "details": [
+    {
+      "tests": 22,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "regelsuche-core",
+      "name": "de.regelsuche.calculus.DifferentiatorTest"
+    },
+    {
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "regelsuche-core",
+      "name": "de.regelsuche.docs.StrategyCodeReferencesTest"
+    },
+    {
+      "tests": 8,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "regelsuche-discovery",
+      "name": "de.regelsuche.discovery.darboux.DarbouxAnalysisWorkflowTest"
+    },
+    {
+      "tests": 7,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "regelsuche-discovery",
+      "name": "de.regelsuche.discovery.darboux.DarbouxWorkflowTest"
+    },
+    {
+      "tests": 14,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "regelsuche-discovery",
+      "name": "de.regelsuche.discovery.dynamics.InverseControlDiscoveryTest"
+    },
+    {
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "regelsuche-discovery",
+      "name": "de.regelsuche.discovery.scientific.ActiveProviderPortfolioTest"
+    },
+    {
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "regelsuche-discovery",
+      "name": "de.regelsuche.discovery.scientific.ConfiguredEquationSearchTest"
+    },
+    {
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "regelsuche-discovery",
+      "name": "de.regelsuche.discovery.scientific.ConfiguredEquationValidationTest"
+    },
+    {
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "regelsuche-discovery",
+      "name": "de.regelsuche.discovery.scientific.DynamicSparseProviderTest"
+    },
+    {
+      "tests": 6,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "regelsuche-discovery",
+      "name": "de.regelsuche.discovery.scientific.EquationProviderPortfolioTest"
+    },
+    {
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "regelsuche-discovery",
+      "name": "de.regelsuche.discovery.scientific.ScientificLearningCodecTest"
+    },
+    {
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "regelsuche-discovery",
+      "name": "de.regelsuche.discovery.scientific.ScientificNativeProgramCodecTest"
+    },
+    {
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "regelsuche-discovery-sdk",
+      "name": "de.regelsuche.sdk.discovery.ActiveEquationExperimentsTest"
+    },
+    {
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "regelsuche-discovery-sdk",
+      "name": "de.regelsuche.sdk.discovery.AdaptiveEquationDiscoveryTest"
+    },
+    {
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "regelsuche-discovery-sdk",
+      "name": "de.regelsuche.sdk.discovery.BidirectionalEquationDiscoveryTest"
+    },
+    {
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "regelsuche-discovery-sdk",
+      "name": "de.regelsuche.sdk.discovery.DarbouxAnalysisCliTest"
+    },
+    {
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "regelsuche-discovery-sdk",
+      "name": "de.regelsuche.sdk.discovery.DarbouxDiscoveryTest"
+    },
+    {
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "regelsuche-discovery-sdk",
+      "name": "de.regelsuche.sdk.discovery.DarbouxDomainCliTest"
+    },
+    {
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "regelsuche-discovery-sdk",
+      "name": "de.regelsuche.sdk.discovery.ExactObservedEquationTest"
+    },
+    {
+      "tests": 6,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "regelsuche-discovery-sdk",
+      "name": "de.regelsuche.sdk.discovery.InverseControlPlatformTest"
+    },
+    {
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "regelsuche-discovery-sdk",
+      "name": "de.regelsuche.sdk.discovery.InverseOscillatorDiscoveryTest"
+    },
+    {
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "regelsuche-discovery-sdk",
+      "name": "de.regelsuche.sdk.discovery.PreparedEquationTest"
+    },
+    {
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "regelsuche-discovery-sdk",
+      "name": "de.regelsuche.sdk.discovery.ResearchWorkflowCompositionTest"
+    },
+    {
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "regelsuche-discovery-sdk",
+      "name": "de.regelsuche.sdk.discovery.ResidualEquationDiscoveryTest"
+    },
+    {
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "regelsuche-discovery-sdk",
+      "name": "de.regelsuche.sdk.discovery.ScientificArchivePersistenceTest"
+    },
+    {
+      "tests": 6,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 6,
+      "module": "regelsuche-discovery-sdk",
+      "name": "de.regelsuche.sdk.discovery.ScientificBeamBenchmarkTest"
+    },
+    {
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 1,
+      "module": "regelsuche-discovery-sdk",
+      "name": "de.regelsuche.sdk.discovery.ScientificBlockedBenchmarkTest"
+    },
+    {
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "regelsuche-discovery-sdk",
+      "name": "de.regelsuche.sdk.discovery.ScientificCoefficientTransferTest"
+    },
+    {
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 1,
+      "module": "regelsuche-discovery-sdk",
+      "name": "de.regelsuche.sdk.discovery.ScientificCompositionBenchmarkTest"
+    },
+    {
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "regelsuche-discovery-sdk",
+      "name": "de.regelsuche.sdk.discovery.ScientificCompositionTransferTest"
+    },
+    {
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 2,
+      "module": "regelsuche-discovery-sdk",
+      "name": "de.regelsuche.sdk.discovery.ScientificConditionTransferStudyTest"
+    },
+    {
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 1,
+      "module": "regelsuche-discovery-sdk",
+      "name": "de.regelsuche.sdk.discovery.ScientificCoordinateTransferTest"
+    },
+    {
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 1,
+      "module": "regelsuche-discovery-sdk",
+      "name": "de.regelsuche.sdk.discovery.ScientificCoupledTransferTest"
+    },
+    {
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "regelsuche-discovery-sdk",
+      "name": "de.regelsuche.sdk.discovery.ScientificDiscriminationTest"
+    },
+    {
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 2,
+      "module": "regelsuche-discovery-sdk",
+      "name": "de.regelsuche.sdk.discovery.ScientificDynamicNoiseTest"
+    },
+    {
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 1,
+      "module": "regelsuche-discovery-sdk",
+      "name": "de.regelsuche.sdk.discovery.ScientificEquationBenchmarkTest"
+    },
+    {
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "regelsuche-discovery-sdk",
+      "name": "de.regelsuche.sdk.discovery.ScientificEquationDiscoveryTest"
+    },
+    {
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "regelsuche-discovery-sdk",
+      "name": "de.regelsuche.sdk.discovery.ScientificEquationTransferTest"
+    },
+    {
+      "tests": 6,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "regelsuche-discovery-sdk",
+      "name": "de.regelsuche.sdk.discovery.ScientificFactoredResponseTest"
+    },
+    {
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "regelsuche-discovery-sdk",
+      "name": "de.regelsuche.sdk.discovery.ScientificForwardTransferTest"
+    },
+    {
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 1,
+      "module": "regelsuche-discovery-sdk",
+      "name": "de.regelsuche.sdk.discovery.ScientificFrequencyPriorStudyTest"
+    },
+    {
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 1,
+      "module": "regelsuche-discovery-sdk",
+      "name": "de.regelsuche.sdk.discovery.ScientificHeldOutExpressionStudyTest"
+    },
+    {
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "regelsuche-discovery-sdk",
+      "name": "de.regelsuche.sdk.discovery.ScientificImplicitPowerTest"
+    },
+    {
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "regelsuche-discovery-sdk",
+      "name": "de.regelsuche.sdk.discovery.ScientificJointSpectrumTest"
+    },
+    {
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "regelsuche-discovery-sdk",
+      "name": "de.regelsuche.sdk.discovery.ScientificLawArchiveTest"
+    },
+    {
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 1,
+      "module": "regelsuche-discovery-sdk",
+      "name": "de.regelsuche.sdk.discovery.ScientificLearnedTransferTest"
+    },
+    {
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "regelsuche-discovery-sdk",
+      "name": "de.regelsuche.sdk.discovery.ScientificLearningDiscoveryTest"
+    },
+    {
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 1,
+      "module": "regelsuche-discovery-sdk",
+      "name": "de.regelsuche.sdk.discovery.ScientificLearningStudyTest"
+    },
+    {
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "regelsuche-discovery-sdk",
+      "name": "de.regelsuche.sdk.discovery.ScientificMeasurementDesignTest"
+    },
+    {
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 1,
+      "module": "regelsuche-discovery-sdk",
+      "name": "de.regelsuche.sdk.discovery.ScientificMeasurementReplayTest"
+    },
+    {
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "regelsuche-discovery-sdk",
+      "name": "de.regelsuche.sdk.discovery.ScientificOuterFunctionTest"
+    },
+    {
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 1,
+      "module": "regelsuche-discovery-sdk",
+      "name": "de.regelsuche.sdk.discovery.ScientificOutputPowerBenchmarkTest"
+    },
+    {
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "regelsuche-discovery-sdk",
+      "name": "de.regelsuche.sdk.discovery.ScientificOutputPowerTest"
+    },
+    {
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 1,
+      "module": "regelsuche-discovery-sdk",
+      "name": "de.regelsuche.sdk.discovery.ScientificPairedComparisonTest"
+    },
+    {
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 1,
+      "module": "regelsuche-discovery-sdk",
+      "name": "de.regelsuche.sdk.discovery.ScientificPendulumPrefixTest"
+    },
+    {
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 2,
+      "module": "regelsuche-discovery-sdk",
+      "name": "de.regelsuche.sdk.discovery.ScientificPendulumRecordTest"
+    },
+    {
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "regelsuche-discovery-sdk",
+      "name": "de.regelsuche.sdk.discovery.ScientificPredictionAndLawTest"
+    },
+    {
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "regelsuche-discovery-sdk",
+      "name": "de.regelsuche.sdk.discovery.ScientificPriorTransferTest"
+    },
+    {
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 1,
+      "module": "regelsuche-discovery-sdk",
+      "name": "de.regelsuche.sdk.discovery.ScientificSharedSelectionTest"
+    },
+    {
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 2,
+      "module": "regelsuche-discovery-sdk",
+      "name": "de.regelsuche.sdk.discovery.ScientificSignalTransferTest"
+    },
+    {
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "regelsuche-discovery-sdk",
+      "name": "de.regelsuche.sdk.discovery.ScientificSimpleConstantsTest"
+    },
+    {
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "regelsuche-discovery-sdk",
+      "name": "de.regelsuche.sdk.discovery.ScientificSimpleExponentTest"
+    },
+    {
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "regelsuche-discovery-sdk",
+      "name": "de.regelsuche.sdk.discovery.ScientificTwoPowerProductTest"
+    },
+    {
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 2,
+      "module": "regelsuche-discovery-sdk",
+      "name": "de.regelsuche.sdk.discovery.ScientificWaveTransferTest"
+    },
+    {
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "regelsuche-discovery-sdk",
+      "name": "de.regelsuche.sdk.discovery.StableInputDynamicsDiscoveryTest"
+    },
+    {
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "regelsuche-discovery-sdk",
+      "name": "de.regelsuche.sdk.discovery.TransientEquationDiscoveryTest"
+    },
+    {
+      "tests": 10,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "regelsuche-discovery-sdk",
+      "name": "de.regelsuche.sdk.discovery.cli.EquationFitCliTest"
+    },
+    {
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "regelsuche-discovery-sdk",
+      "name": "de.regelsuche.sdk.discovery.cli.EquationFitProviderCliTest"
+    },
+    {
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "regelsuche-math-algorithms",
+      "name": "de.regelsuche.math.algorithms.scientific.AdaptiveSearchDecisionTest"
+    },
+    {
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "regelsuche-math-algorithms",
+      "name": "de.regelsuche.math.algorithms.scientific.AdditiveKnotCandidatesTest"
+    },
+    {
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 1,
+      "module": "regelsuche-math-algorithms",
+      "name": "de.regelsuche.math.algorithms.scientific.AdditiveKnotStudyTest"
+    },
+    {
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "regelsuche-math-algorithms",
+      "name": "de.regelsuche.math.algorithms.scientific.BalancedFormulaResearchTest"
+    },
+    {
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 1,
+      "module": "regelsuche-math-algorithms",
+      "name": "de.regelsuche.math.algorithms.scientific.BalancedFormulaStudyTest"
+    },
+    {
+      "tests": 7,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "regelsuche-math-algorithms",
+      "name": "de.regelsuche.math.algorithms.scientific.BidirectionalEquationCandidatesTest"
+    },
+    {
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "regelsuche-math-algorithms",
+      "name": "de.regelsuche.math.algorithms.scientific.BidirectionalEquationStudyTest"
+    },
+    {
+      "tests": 8,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "regelsuche-math-algorithms",
+      "name": "de.regelsuche.math.algorithms.scientific.BidirectionalInvocationEvidenceTest"
+    },
+    {
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "regelsuche-math-algorithms",
+      "name": "de.regelsuche.math.algorithms.scientific.BoundedAffineProjectionContractTest"
+    },
+    {
+      "tests": 8,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "regelsuche-math-algorithms",
+      "name": "de.regelsuche.math.algorithms.scientific.BoundedAffineProjectionTest"
+    },
+    {
+      "tests": 9,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "regelsuche-math-algorithms",
+      "name": "de.regelsuche.math.algorithms.scientific.BoundedAffineScheduleProjectionTest"
+    },
+    {
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "regelsuche-math-algorithms",
+      "name": "de.regelsuche.math.algorithms.scientific.ChirpSearchTest"
+    },
+    {
+      "tests": 7,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "regelsuche-math-algorithms",
+      "name": "de.regelsuche.math.algorithms.scientific.CoefficientMeasurementTest"
+    },
+    {
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "regelsuche-math-algorithms",
+      "name": "de.regelsuche.math.algorithms.scientific.ComposedCoordinateDomainTest"
+    },
+    {
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "regelsuche-math-algorithms",
+      "name": "de.regelsuche.math.algorithms.scientific.DampedHarmonicSearchTest"
+    },
+    {
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "regelsuche-math-algorithms",
+      "name": "de.regelsuche.math.algorithms.scientific.DiscriminatingMeasurementTest"
+    },
+    {
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "regelsuche-math-algorithms",
+      "name": "de.regelsuche.math.algorithms.scientific.DynamicSparseBeamStudyTest"
+    },
+    {
+      "tests": 6,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "regelsuche-math-algorithms",
+      "name": "de.regelsuche.math.algorithms.scientific.DynamicSparseEquationCandidatesTest"
+    },
+    {
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "regelsuche-math-algorithms",
+      "name": "de.regelsuche.math.algorithms.scientific.DynamicSparseEquationStudyTest"
+    },
+    {
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "regelsuche-math-algorithms",
+      "name": "de.regelsuche.math.algorithms.scientific.DynamicSparsePipelineDiagnosisTest"
+    },
+    {
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "regelsuche-math-algorithms",
+      "name": "de.regelsuche.math.algorithms.scientific.DynamicSparseSupportBeamTest"
+    },
+    {
+      "tests": 6,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "regelsuche-math-algorithms",
+      "name": "de.regelsuche.math.algorithms.scientific.EquationCandidatePipelineTest"
+    },
+    {
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "regelsuche-math-algorithms",
+      "name": "de.regelsuche.math.algorithms.scientific.EquationCandidateSeriesContractTest"
+    },
+    {
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "regelsuche-math-algorithms",
+      "name": "de.regelsuche.math.algorithms.scientific.EquationSearchDiagnosticsIntegrationTest"
+    },
+    {
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "regelsuche-math-algorithms",
+      "name": "de.regelsuche.math.algorithms.scientific.ExactMultivariateSearchTest"
+    },
+    {
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "regelsuche-math-algorithms",
+      "name": "de.regelsuche.math.algorithms.scientific.ExactObservedPolynomialTest"
+    },
+    {
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "regelsuche-math-algorithms",
+      "name": "de.regelsuche.math.algorithms.scientific.ExperimentMathTest"
+    },
+    {
+      "tests": 11,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "regelsuche-math-algorithms",
+      "name": "de.regelsuche.math.algorithms.scientific.FairProviderBudgetTest"
+    },
+    {
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "regelsuche-math-algorithms",
+      "name": "de.regelsuche.math.algorithms.scientific.FeedbackValidationScaleTest"
+    },
+    {
+      "tests": 6,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "regelsuche-math-algorithms",
+      "name": "de.regelsuche.math.algorithms.scientific.FormulaDomainTest"
+    },
+    {
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "regelsuche-math-algorithms",
+      "name": "de.regelsuche.math.algorithms.scientific.FormulaDomainWitnessTest"
+    },
+    {
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "regelsuche-math-algorithms",
+      "name": "de.regelsuche.math.algorithms.scientific.ForwardEquationSearchTest"
+    },
+    {
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "regelsuche-math-algorithms",
+      "name": "de.regelsuche.math.algorithms.scientific.GrowthProfileSearchTest"
+    },
+    {
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "regelsuche-math-algorithms",
+      "name": "de.regelsuche.math.algorithms.scientific.HighFrequencySearchTest"
+    },
+    {
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "regelsuche-math-algorithms",
+      "name": "de.regelsuche.math.algorithms.scientific.InnerCoordinateSearchTest"
+    },
+    {
+      "tests": 6,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "regelsuche-math-algorithms",
+      "name": "de.regelsuche.math.algorithms.scientific.InnerFactorSearchTest"
+    },
+    {
+      "tests": 7,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "regelsuche-math-algorithms",
+      "name": "de.regelsuche.math.algorithms.scientific.InteractiveProviderPipelineTest"
+    },
+    {
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 1,
+      "module": "regelsuche-math-algorithms",
+      "name": "de.regelsuche.math.algorithms.scientific.InverseOscillatorDesignStudyTest"
+    },
+    {
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "regelsuche-math-algorithms",
+      "name": "de.regelsuche.math.algorithms.scientific.InverseOscillatorDesignTest"
+    },
+    {
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 4,
+      "module": "regelsuche-math-algorithms",
+      "name": "de.regelsuche.math.algorithms.scientific.InverseSlewStudyTest"
+    },
+    {
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "regelsuche-math-algorithms",
+      "name": "de.regelsuche.math.algorithms.scientific.JointCoordinateFitTest"
+    },
+    {
+      "tests": 6,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "regelsuche-math-algorithms",
+      "name": "de.regelsuche.math.algorithms.scientific.JointFrequencySearchTest"
+    },
+    {
+      "tests": 6,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "regelsuche-math-algorithms",
+      "name": "de.regelsuche.math.algorithms.scientific.KnotInteractionCandidatesTest"
+    },
+    {
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 1,
+      "module": "regelsuche-math-algorithms",
+      "name": "de.regelsuche.math.algorithms.scientific.KnotInteractionStudyTest"
+    },
+    {
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "regelsuche-math-algorithms",
+      "name": "de.regelsuche.math.algorithms.scientific.LinkedAdditiveSearchTest"
+    },
+    {
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "regelsuche-math-algorithms",
+      "name": "de.regelsuche.math.algorithms.scientific.LinkedRationalSearchTest"
+    },
+    {
+      "tests": 15,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "regelsuche-math-algorithms",
+      "name": "de.regelsuche.math.algorithms.scientific.LogIntegralEquationCandidatesTest"
+    },
+    {
+      "tests": 8,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "regelsuche-math-algorithms",
+      "name": "de.regelsuche.math.algorithms.scientific.ModelValidationTest"
+    },
+    {
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "regelsuche-math-algorithms",
+      "name": "de.regelsuche.math.algorithms.scientific.ModulatedHarmonicSearchTest"
+    },
+    {
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "regelsuche-math-algorithms",
+      "name": "de.regelsuche.math.algorithms.scientific.MonotoneChainProjectionTest"
+    },
+    {
+      "tests": 16,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "regelsuche-math-algorithms",
+      "name": "de.regelsuche.math.algorithms.scientific.MultiCoordinateSearchTest"
+    },
+    {
+      "tests": 8,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "regelsuche-math-algorithms",
+      "name": "de.regelsuche.math.algorithms.scientific.MultipleShootingEvaluationTest"
+    },
+    {
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "regelsuche-math-algorithms",
+      "name": "de.regelsuche.math.algorithms.scientific.MultipleShootingPureEvaluationTest"
+    },
+    {
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "regelsuche-math-algorithms",
+      "name": "de.regelsuche.math.algorithms.scientific.MultipleShootingTest"
+    },
+    {
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "regelsuche-math-algorithms",
+      "name": "de.regelsuche.math.algorithms.scientific.NativeFamilyProgramTest"
+    },
+    {
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "regelsuche-math-algorithms",
+      "name": "de.regelsuche.math.algorithms.scientific.NestedArgumentSearchTest"
+    },
+    {
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "regelsuche-math-algorithms",
+      "name": "de.regelsuche.math.algorithms.scientific.NestedCoordinateSearchTest"
+    },
+    {
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "regelsuche-math-algorithms",
+      "name": "de.regelsuche.math.algorithms.scientific.NestedSeparableFitsTest"
+    },
+    {
+      "tests": 10,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "regelsuche-math-algorithms",
+      "name": "de.regelsuche.math.algorithms.scientific.NmseSelectionTest"
+    },
+    {
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 1,
+      "module": "regelsuche-math-algorithms",
+      "name": "de.regelsuche.math.algorithms.scientific.NoiseAwareDynamicsStudyTest"
+    },
+    {
+      "tests": 10,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "regelsuche-math-algorithms",
+      "name": "de.regelsuche.math.algorithms.scientific.NoiseAwareParticleDynamicsTest"
+    },
+    {
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "regelsuche-math-algorithms",
+      "name": "de.regelsuche.math.algorithms.scientific.OneDimensionalOutlierStudyTest"
+    },
+    {
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "regelsuche-math-algorithms",
+      "name": "de.regelsuche.math.algorithms.scientific.OuterFunctionUnderflowTest"
+    },
+    {
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "regelsuche-math-algorithms",
+      "name": "de.regelsuche.math.algorithms.scientific.OutputPowerSearchTest"
+    },
+    {
+      "tests": 8,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "regelsuche-math-algorithms",
+      "name": "de.regelsuche.math.algorithms.scientific.ParsimoniousEquationTest"
+    },
+    {
+      "tests": 9,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "regelsuche-math-algorithms",
+      "name": "de.regelsuche.math.algorithms.scientific.ParticleDynamicsTest"
+    },
+    {
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 1,
+      "module": "regelsuche-math-algorithms",
+      "name": "de.regelsuche.math.algorithms.scientific.PolynomialFeedbackRefinementStudyTest"
+    },
+    {
+      "tests": 10,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "regelsuche-math-algorithms",
+      "name": "de.regelsuche.math.algorithms.scientific.PolynomialFeedbackRefinementTest"
+    },
+    {
+      "tests": 7,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "regelsuche-math-algorithms",
+      "name": "de.regelsuche.math.algorithms.scientific.PolynomialFeedbackSelectionTest"
+    },
+    {
+      "tests": 10,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "regelsuche-math-algorithms",
+      "name": "de.regelsuche.math.algorithms.scientific.PolynomialModulationCandidatesTest"
+    },
+    {
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 1,
+      "module": "regelsuche-math-algorithms",
+      "name": "de.regelsuche.math.algorithms.scientific.PolynomialModulationStudyTest"
+    },
+    {
+      "tests": 7,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "regelsuche-math-algorithms",
+      "name": "de.regelsuche.math.algorithms.scientific.PortableScientificUnaryTest"
+    },
+    {
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "regelsuche-math-algorithms",
+      "name": "de.regelsuche.math.algorithms.scientific.PortableSparseDictionaryTest"
+    },
+    {
+      "tests": 7,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "regelsuche-math-algorithms",
+      "name": "de.regelsuche.math.algorithms.scientific.PowerProductSearchTest"
+    },
+    {
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "regelsuche-math-algorithms",
+      "name": "de.regelsuche.math.algorithms.scientific.ProjectedCoordinateSearchTest"
+    },
+    {
+      "tests": 10,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "regelsuche-math-algorithms",
+      "name": "de.regelsuche.math.algorithms.scientific.ProjectedResponseCandidatesTest"
+    },
+    {
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 1,
+      "module": "regelsuche-math-algorithms",
+      "name": "de.regelsuche.math.algorithms.scientific.ProjectedResponseReferenceTest"
+    },
+    {
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 1,
+      "module": "regelsuche-math-algorithms",
+      "name": "de.regelsuche.math.algorithms.scientific.ProjectedResponseStudyTest"
+    },
+    {
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 1,
+      "module": "regelsuche-math-algorithms",
+      "name": "de.regelsuche.math.algorithms.scientific.ProjectionFailureDiagnosticTest"
+    },
+    {
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "regelsuche-math-algorithms",
+      "name": "de.regelsuche.math.algorithms.scientific.RecursiveFormulaSearchTest"
+    },
+    {
+      "tests": 6,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "regelsuche-math-algorithms",
+      "name": "de.regelsuche.math.algorithms.scientific.RegularizedResponseSurfacesTest"
+    },
+    {
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "regelsuche-math-algorithms",
+      "name": "de.regelsuche.math.algorithms.scientific.RelativeErrorSelectionTest"
+    },
+    {
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "regelsuche-math-algorithms",
+      "name": "de.regelsuche.math.algorithms.scientific.RepeatedEquationPoolTest"
+    },
+    {
+      "tests": 11,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "regelsuche-math-algorithms",
+      "name": "de.regelsuche.math.algorithms.scientific.RepeatedEquationValidationTest"
+    },
+    {
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "regelsuche-math-algorithms",
+      "name": "de.regelsuche.math.algorithms.scientific.ResidualSpectrumSearchTest"
+    },
+    {
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "regelsuche-math-algorithms",
+      "name": "de.regelsuche.math.algorithms.scientific.RobustCandidatesTest"
+    },
+    {
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "regelsuche-math-algorithms",
+      "name": "de.regelsuche.math.algorithms.scientific.RobustEquationFitTest"
+    },
+    {
+      "tests": 20,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "regelsuche-math-algorithms",
+      "name": "de.regelsuche.math.algorithms.scientific.ScalarTemplateScaleTest"
+    },
+    {
+      "tests": 7,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "regelsuche-math-algorithms",
+      "name": "de.regelsuche.math.algorithms.scientific.ScientificAntiderivativesTest"
+    },
+    {
+      "tests": 10,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "regelsuche-math-algorithms",
+      "name": "de.regelsuche.math.algorithms.scientific.ScientificConstraintSelectionTest"
+    },
+    {
+      "tests": 6,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "regelsuche-math-algorithms",
+      "name": "de.regelsuche.math.algorithms.scientific.ScientificDerivativesTest"
+    },
+    {
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "regelsuche-math-algorithms",
+      "name": "de.regelsuche.math.algorithms.scientific.ScientificFormulaConstraintsTest"
+    },
+    {
+      "tests": 7,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "regelsuche-math-algorithms",
+      "name": "de.regelsuche.math.algorithms.scientific.ScientificFormulaFitTest"
+    },
+    {
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "regelsuche-math-algorithms",
+      "name": "de.regelsuche.math.algorithms.scientific.ScientificFragmentArchiveTest"
+    },
+    {
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "regelsuche-math-algorithms",
+      "name": "de.regelsuche.math.algorithms.scientific.ScientificFragmentSearchTest"
+    },
+    {
+      "tests": 8,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "regelsuche-math-algorithms",
+      "name": "de.regelsuche.math.algorithms.scientific.ScientificNativeProgramTest"
+    },
+    {
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "regelsuche-math-algorithms",
+      "name": "de.regelsuche.math.algorithms.scientific.SearchControlTest"
+    },
+    {
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "regelsuche-math-algorithms",
+      "name": "de.regelsuche.math.algorithms.scientific.SearchDiagnosticsTest"
+    },
+    {
+      "tests": 6,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "regelsuche-math-algorithms",
+      "name": "de.regelsuche.math.algorithms.scientific.SensorLagTest"
+    },
+    {
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "regelsuche-math-algorithms",
+      "name": "de.regelsuche.math.algorithms.scientific.SeparableCoordinateFitTest"
+    },
+    {
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "regelsuche-math-algorithms",
+      "name": "de.regelsuche.math.algorithms.scientific.SeparableEquationSearchTest"
+    },
+    {
+      "tests": 7,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "regelsuche-math-algorithms",
+      "name": "de.regelsuche.math.algorithms.scientific.SharedCoordinateSearchTest"
+    },
+    {
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "regelsuche-math-algorithms",
+      "name": "de.regelsuche.math.algorithms.scientific.ShiftedPowerSearchTest"
+    },
+    {
+      "tests": 6,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "regelsuche-math-algorithms",
+      "name": "de.regelsuche.math.algorithms.scientific.ShortDecimalCoefficientsTest"
+    },
+    {
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "regelsuche-math-algorithms",
+      "name": "de.regelsuche.math.algorithms.scientific.SimpleConstantSearchTest"
+    },
+    {
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "regelsuche-math-algorithms",
+      "name": "de.regelsuche.math.algorithms.scientific.SingleSeriesCandidateContractTest"
+    },
+    {
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "regelsuche-math-algorithms",
+      "name": "de.regelsuche.math.algorithms.scientific.SparseAdditiveSearchTest"
+    },
+    {
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "regelsuche-math-algorithms",
+      "name": "de.regelsuche.math.algorithms.scientific.SparseRationalSearchTest"
+    },
+    {
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "regelsuche-math-algorithms",
+      "name": "de.regelsuche.math.algorithms.scientific.SpectralNoiseTest"
+    },
+    {
+      "tests": 20,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "regelsuche-math-algorithms",
+      "name": "de.regelsuche.math.algorithms.scientific.StableFormulaCandidatesTest"
+    },
+    {
+      "tests": 13,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "regelsuche-math-algorithms",
+      "name": "de.regelsuche.math.algorithms.scientific.StableSecondOrderDynamicsTest"
+    },
+    {
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "regelsuche-math-algorithms",
+      "name": "de.regelsuche.math.algorithms.scientific.StructuredHornerFormulaTest"
+    },
+    {
+      "tests": 6,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "regelsuche-math-algorithms",
+      "name": "de.regelsuche.math.algorithms.scientific.SymbolicCoefficientRecoveryTest"
+    },
+    {
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "regelsuche-math-algorithms",
+      "name": "de.regelsuche.math.algorithms.scientific.SymbolicCoefficientSelectionTest"
+    },
+    {
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "regelsuche-math-algorithms",
+      "name": "de.regelsuche.math.algorithms.scientific.TermExchangeSearchTest"
+    },
+    {
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "regelsuche-math-algorithms",
+      "name": "de.regelsuche.math.algorithms.scientific.TransientEquationFitTest"
+    },
+    {
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "regelsuche-math-algorithms",
+      "name": "de.regelsuche.math.algorithms.scientific.TranslatedResponseSearchTest"
+    },
+    {
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "regelsuche-math-algorithms",
+      "name": "de.regelsuche.math.algorithms.scientific.UnivariateEquationSearchTest"
+    },
+    {
+      "tests": 6,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "regelsuche-math-algorithms",
+      "name": "de.regelsuche.math.algorithms.scientific.WeakErrorsInVariablesTest"
+    },
+    {
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "regelsuche-math-algorithms",
+      "name": "de.regelsuche.math.algorithms.scientific.WeakPositionBalanceTest"
+    },
+    {
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "module": "regelsuche-math-algorithms",
+      "name": "de.regelsuche.math.algorithms.scientific.WeakTestFunctionsTest"
+    }
+  ]
+}

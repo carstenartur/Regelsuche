@@ -1,0 +1,42 @@
+{
+  "schema": "regelsuche-retained-resource-attempts/v1",
+  "archive": "resource-attempts.zip",
+  "attempts": [
+    {
+      "local_path": "/tmp/rsqual-all-maven-contracts-reviewed.log",
+      "archive_member": "rsqual-all-maven-contracts-reviewed.log",
+      "sha256": "244bd74d9b2714da41d23a7ba86fcb806bd11c676a0fda482f816132f3b15532",
+      "bytes": 3353,
+      "observed_exit_code": 137,
+      "passed_complete_scope": false
+    },
+    {
+      "local_path": "/tmp/rsqual-all-maven-contracts-gate-final.log",
+      "archive_member": "rsqual-all-maven-contracts-gate-final.log",
+      "sha256": "5e0623e414b5cafdd449199c5dd038faf2db263254065bc55dc81ed09cfb81eb",
+      "bytes": 12825,
+      "observed_exit_code": 137,
+      "passed_complete_scope": false
+    },
+    {
+      "local_path": "/tmp/rsqual-all-maven-contracts-gate-bounded.log",
+      "archive_member": "rsqual-all-maven-contracts-gate-bounded.log",
+      "sha256": "77c8e0b0093c37bf5d6338fe83f50b38e11c12faca7526ce92fc21047a7a871e",
+      "bytes": 15899,
+      "observed_exit_code": 137,
+      "passed_complete_scope": false
+    },
+    {
+      "local_path": "/tmp/rsqual-reviewed-gate-targeted.log",
+      "archive_member": "rsqual-reviewed-gate-targeted.log",
+      "sha256": "39a2812e64ee8b9795888d9d3f2bcf208ce98e8b3542bc8f8e646fd7e7fb3b21",
+      "bytes": 9246,
+      "observed_exit_code": 137,
+      "passed_complete_scope": false
+    }
+  ],
+  "interpretation": "Exit 137 was observed under local resource pressure. It does not by itself prove a particular host cause, and none of these attempts qualifies the complete scope. The existing 600-second fork cap and all test thresholds remain unchanged. The final targeted 32-test run passed afterwards.",
+  "latest_targeted_success": "qualification-contracts-final.log",
+  "previous_complete_fast_suite_success": "all-maven-contracts-reviewed.log",
+  "previous_complete_success_scope": "262 executed tests and 1 expected skip, before the final SKIP removal and two CAVA environment-neutralization arguments."
+}

@@ -1,0 +1,16 @@
+Using Python 3.12.16 environment at: /tmp/rsqual-framework-venv
+Resolved 2 packages in 4.67s
+Downloading numpy (15.0MiB)
+Downloading scipy (33.7MiB)
+ Downloaded numpy
+ Downloaded scipy
+Prepared 2 packages in 4.30s
+Uninstalled 2 packages in 29ms
+warning: Failed to hardlink files; falling back to full copy. This may lead to degraded performance.
+         If the cache and target directories are on different filesystems, hardlinking may not be supported.
+         If this is intentional, set `export UV_LINK_MODE=copy` or use `--link-mode=copy` to suppress this warning.
+Installed 2 packages in 286ms
+ - numpy==2.3.5
+ + numpy==2.5.5
+ - scipy==1.17.0
+ + scipy==1.18.1

@@ -1,0 +1,30 @@
+{
+  "candidateBeforeReference": "c46046ea9b82f30cea9ca7c3cc2361a450c8775c",
+  "measuredCommit": "974749eec91437444c5b0c5850c83da4bddc1033",
+  "acceptedReferenceCommit": "31094538ac4c773da1749159cce193ac42a6f1b9",
+  "policies": {
+    "config/quality/complexity-hotspots.json": "67cfc003891fcb8765a0d9999ce68fe4d65f357d189af21d099d6e3dbb3b50d4",
+    "ai-knowledge-verification/build.gradle": "d98aab126212c0a594a46faf9b94fc01b3adcbb98c491d6b2aeb5549792b891b",
+    "gradle/ai-knowledge-verification.gradle": "5745c2bfe9d8b2a2584334dbd25c159ee032239cc45a1ec7d847a12d24809782",
+    "gradle.properties": "2d0c622ff20ce78d0432c004df2dba7af170bdb50f5ce68faffdc5bcd1f1b285",
+    "settings.gradle": "4f0aede6b6e36d32fa8fc84f301bed1d98fe0d295d2775d0d1aa32a6a34265af",
+    "ai-knowledge/capabilities.seed.yaml": "16d64630109485ca14a5c1566d64084f3b932d7edf52bf70facd4274de0b8d0b",
+    "ai-knowledge/claims.seed.yaml": "013935ebad67ff3868602be8c68b73dba723610ad5ba728113f87e114f3dc108",
+    "config/ai-knowledge-capability-coverage.json": "9c1705776a062b5784cd9bad1cdc847878338f1ce32ac1fc66e7769ed98adbed"
+  },
+  "policyThresholdSelectorOrWeightChanged": false,
+  "baselineSha256": "97f0e9f3fdcaf29a7489c2ef17f804bb33812030e412794a246f59a455333967",
+  "baseline": {
+    "schemaVersion": 1,
+    "estimatedContextTokens": 1211445.0,
+    "conceptRadius": 158.0,
+    "dependencyRadius": 403.0,
+    "knowledgeDensity": 347.47058823529414,
+    "contextLocality": 0.0,
+    "compressionRatio": 0.009905526045342545,
+    "aiCognitiveComplexity": 1412.945,
+    "aiCognitiveDebt": 1352.3155882352942,
+    "aiContextDebt": 12.74,
+    "contextDebtModelVersion": "context-footprint-v3"
+  }
+}

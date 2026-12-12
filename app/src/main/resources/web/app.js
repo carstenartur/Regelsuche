@@ -979,7 +979,10 @@
     $('reloadPaths').addEventListener('click', loadPaths);
 
     /* ─── Graph tab ─── */
+    // Only the latest graph reload may update the view or its error state.
+    let graphRequestSequence = 0;
     $('reloadGraph').addEventListener('click', async () => {
+        const requestSequence = ++graphRequestSequence;
         window.__regelsucheGraphRendered = false;
         window.__regelsucheSemanticGraphRendered = false;
         const out = $('graphOutput');
@@ -1018,28 +1021,37 @@
                 };
                 const response = await fetch(semanticGraphUrl);
                 const data = await response.json();
+                if (requestSequence !== graphRequestSequence) return;
                 window.__lastGraphStats = Object.assign(
                     { semanticNodeCount: ((data && data.nodes) || []).length },
                     (data && data.stats) || {});
                 renderSemanticGraph(data);
                 const mermaidResp = await fetch('/api/exports/search-graph-semantic.mmd' + semanticQuery);
-                out.textContent = (await mermaidResp.text());
+                const mermaid = await mermaidResp.text();
+                if (requestSequence !== graphRequestSequence) return;
+                out.textContent = mermaid;
                 return;
             }
             if (interactive && mode === 'raw' && typeof cytoscape === 'function' && !window.__cytoscapeFailed) {
                 const response = await fetch('/api/search-graph' + filterQuery);
                 const data = await response.json();
+                if (requestSequence !== graphRequestSequence) return;
                 renderCytoscape(data);
                 const mermaidResp = await fetch('/api/exports/search-graph.mmd' + filterQuery);
-                out.textContent = await mermaidResp.text();
+                const mermaid = await mermaidResp.text();
+                if (requestSequence !== graphRequestSequence) return;
+                out.textContent = mermaid;
                 return;
             }
             const url = mode === 'raw'
                 ? ('/api/exports/search-graph.mmd' + filterQuery)
                 : ('/api/exports/search-graph-semantic.mmd' + semanticQuery);
             const response = await fetch(url);
-            out.textContent = await response.text();
+            const mermaid = await response.text();
+            if (requestSequence !== graphRequestSequence) return;
+            out.textContent = mermaid;
         } catch (ex) {
+            if (requestSequence !== graphRequestSequence) return;
             out.textContent = 'Fehler: ' + ex;
             window.__regelsucheGraphRendered = false;
         }

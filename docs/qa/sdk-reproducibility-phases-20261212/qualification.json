@@ -1,0 +1,136 @@
+{
+  "archive": {
+    "bytes": 1045423,
+    "member_count": 267,
+    "path": "complete-evidence.zip",
+    "sha256": "6f074f5542fc7345e6cedbc92f7da0dcf839933a6515b4db79f6784632ec6995"
+  },
+  "change": {
+    "all_original_distribution_assertions_retained": true,
+    "fork_exit_timeout_seconds": 60,
+    "fork_timeout_seconds_each": 600,
+    "fresh_archive_consumers_required": 2,
+    "full_clean_builds_required": 2,
+    "full_original_tests_retained": true,
+    "no_github_specific_authority": true,
+    "ordered_phases": [
+      "first",
+      "second",
+      "complete"
+    ],
+    "ordinary_git_free_profile_unchanged": true,
+    "source_and_session_bound_phase_receipts": true
+  },
+  "full_current_sdk_build_qualification": {
+    "local_double_build_run": false,
+    "reason": "The complete hosted product job must execute both unchanged full builds and final comparison on the final source; small lifecycle checks do not replace it.",
+    "status": "PENDING_HOSTED_CI"
+  },
+  "original_failure": {
+    "artifact": 16626323208,
+    "artifact_sha256": "d845b0d41c1964a26fb67cb86ab96c1b7cd960b02db4d70cc792b1f3e2b47e51",
+    "both_nested_builds": "SUCCESS",
+    "diagnosis_sha256": "eca8f51d0e69ac7d749714b1e2a2994337c194c612932a9b03efab0452a6b83b",
+    "fork_limit_seconds": 600,
+    "immediate_accepted_main_comparison_seconds_rounded": 328.4,
+    "job": 150695787711,
+    "new_three_study_suite_seconds_sum": 247.07,
+    "scope": "Method wall time and summed suite times are different measurements; remaining runtime difference is not attributed to load or product defects.",
+    "sdk_tests_per_build": 460,
+    "test_seconds": 752.072,
+    "unattributed_remaining_difference_seconds_approximate": 176.6,
+    "workflow_run": 48994191131
+  },
+  "schema": "regelsuche.sdk-reproducibility-phase-qualification/v1",
+  "small_checks": {
+    "compiled_source_count": 79,
+    "distinct_surefire_forks": [
+      {
+        "pid": 106,
+        "started": "2026-12-12T16:58:08.220Z"
+      },
+      {
+        "pid": 147,
+        "started": "2026-12-12T16:58:09.130Z"
+      },
+      {
+        "pid": 187,
+        "started": "2026-12-12T16:58:10.290Z"
+      }
+    ],
+    "git_free_inactive_opt_in_skips": 7,
+    "git_free_inactive_scope": "One ordinary probe passes; three synthetic and four actual SDK qualification methods stay explicitly inactive, as required without sdk-release.",
+    "harness_correction": {
+      "corrected_sha256": "07d9fed585d30007d7cd3e4e64003e4ed98902d94b15633a0f152a03fb825fab",
+      "finalizer_sha256": "74c28a2ed1fbe0b713e3e716cb6b6575d2b49a059b680f7c71d73d410746283d",
+      "initial_final_assertion": "Expected JUnit error; actual missing-Git command uses an existing JUnit assertion and correctly reports failure.",
+      "initial_sha256": "f9d0c769dfc4ea9b71eb8437316979785d3e163c4ed55bfde5a6a5219eb2fd29",
+      "original_output_files_unchanged": true,
+      "rerun_commands": 0,
+      "stale_hash_comparison": "Original harness compared every existing run file before and after the stale invocation and continued beyond that assertion."
+    },
+    "independent_review_sha256": "90c0c739cce54e52e69f8dbfb8ca3ea737dd4d6d7eb31cb62a8366ed7edbc8aa",
+    "probe_commands": [
+      {
+        "exit_code": 0,
+        "label": "active",
+        "log_sha256": "830fb201210526b64143c198f5d3a2021d3a5b0f4605c4467c7bb4015d2c97a2"
+      },
+      {
+        "exit_code": 1,
+        "label": "stale-complete",
+        "log_sha256": "1f2615a39d627c48e61677b3669363425a300c74829190adb74965925070fca8"
+      },
+      {
+        "exit_code": 0,
+        "label": "git-free-inactive",
+        "log_sha256": "df7c6459e44cb549f3f5d6cc791899c2b692598c1711114c95d00020fae295fb"
+      },
+      {
+        "exit_code": 1,
+        "label": "empty-selection",
+        "log_sha256": "b9f10d67b6f9c77612f9cd21a9838bb3019acc90a2d8a2cf06e675a0031eb2ba"
+      },
+      {
+        "exit_code": 1,
+        "label": "git-free-active",
+        "log_sha256": "a2c0d99ef3d64cbf869ea91d1780195bcf979a6b5949ed19456c3417d7172480"
+      }
+    ],
+    "probe_sha256": "fd34ddbb602605b4b801ed9daa1a6aa5800c2635131e3efedc968412f0d321cb",
+    "shared_maven_session": {
+      "pid": 5,
+      "started": "2026-12-12T16:58:04.120Z"
+    },
+    "status": "PASSED",
+    "unit_suites": [
+      {
+        "errors": 0,
+        "failures": 0,
+        "skipped": 0,
+        "suite": "de.regelsuche.build.SdkReproducibilityRunTest",
+        "tests": 11,
+        "xml_sha256": "dba5d72de25354c2bdee790536c0f0946f60fc40a277dce21385b846308d9d91"
+      },
+      {
+        "errors": 0,
+        "failures": 0,
+        "skipped": 0,
+        "suite": "de.regelsuche.build.MavenTestTimeoutContractTest",
+        "tests": 2,
+        "xml_sha256": "ce46af1aa83b5cbae1d3030b34c745120ab247d9c824e4008bb59d86214b462b"
+      }
+    ],
+    "unit_total": 13
+  },
+  "source_base_commit": "b7065e0b58fdd5063abd50d8f8c50d9c89556053",
+  "source_binding": "Exact edited source bytes are archived and hashed; no self-reference to a future evidence-containing Git commit.",
+  "source_files": {
+    "docs/java-optimization-sdk-integration.md": "ba783f7c39e05b1a8193f8a6abd032e6905686d29ee6c89c1c101944d6cb9fff",
+    "maven-build-contract/pom.xml": "178581ec1e2767b0f2969cc8f27301740aae9be3f89464bc40a34698526708d7",
+    "maven-build-contract/src/test/java/de/regelsuche/build/MavenOptimizationSdkDistributionTest.java": "379f8e64d799381c633f81d1dacee178afadcaa7c668c023750bd52c0e805fe6",
+    "maven-build-contract/src/test/java/de/regelsuche/build/MavenTestTimeoutContractTest.java": "8fa647572578e23b91aa93cf998ff7a570c29d91fc4435a0e621b700f4b7cb00",
+    "maven-build-contract/src/test/java/de/regelsuche/build/SdkReproducibilityRun.java": "0d28f93287cf2c2762b4df86cc4b538a0fdb77a7b48358dc69c729efba696542",
+    "maven-build-contract/src/test/java/de/regelsuche/build/SdkReproducibilityRunTest.java": "dcff9be01dfe1c29a975e7d7c0ed57583f0ed2e5384dce5242e454cf41c3068c"
+  }
+}

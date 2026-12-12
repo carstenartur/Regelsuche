@@ -1,0 +1,16 @@
+{
+  "schema": "regelsuche.darboux-analysis-request/v1",
+  "field": {
+    "ring": {"coefficientDomain": "Q", "variables": ["x", "y"], "monomialOrder": "GRADED_LEXICOGRAPHIC"},
+    "dx": [{"xPower": 1, "yPower": 0, "coefficient": "1"}, {"xPower": 1, "yPower": 1, "coefficient": "-1"}],
+    "dy": [{"xPower": 1, "yPower": 1, "coefficient": "1"}, {"xPower": 0, "yPower": 1, "coefficient": "-1"}]
+  },
+  "operation": "FIRST_INTEGRALS",
+  "maximumDegree": 1,
+  "factors": [
+    {"polynomial": [{"xPower": 1, "yPower": 0, "coefficient": "1"}], "cofactor": [{"xPower": 0, "yPower": 0, "coefficient": "1"}, {"xPower": 0, "yPower": 1, "coefficient": "-1"}]},
+    {"polynomial": [{"xPower": 0, "yPower": 1, "coefficient": "1"}], "cofactor": [{"xPower": 1, "yPower": 0, "coefficient": "1"}, {"xPower": 0, "yPower": 0, "coefficient": "-1"}]}
+  ],
+  "singularities": [],
+  "limits": {"maximumWork": 20000000, "maximumTerms": 300000, "timeoutMillis": 30000}
+}

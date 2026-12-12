@@ -1,6 +1,11 @@
 package de.regelsuche.sdk.discovery;
 
 import de.regelsuche.discovery.darboux.DarbouxDiscoveryDomain;
+import de.regelsuche.discovery.darboux.DarbouxAnalysisDomain;
+import de.regelsuche.discovery.darboux.DarbouxAnalysisJson;
+import de.regelsuche.discovery.darboux.DarbouxAnalysisRequest;
+import de.regelsuche.discovery.darboux.DarbouxAnalysisRunEvidence;
+import de.regelsuche.discovery.darboux.DarbouxAnalysisWorkflow;
 import de.regelsuche.discovery.darboux.DarbouxJson;
 import de.regelsuche.discovery.darboux.DarbouxRequest;
 import de.regelsuche.discovery.darboux.DarbouxRunEvidence;
@@ -13,6 +18,26 @@ import java.util.function.BooleanSupplier;
 /** Exact planar invariant discovery; all mathematics and verification remain in the shared kernel. */
 public final class DarbouxDiscovery {
     private DarbouxDiscovery() {}
+
+    public static DarbouxAnalysisRunEvidence analyze(DarbouxAnalysisRequest request, BooleanSupplier cancellation) {
+        return DarbouxAnalysisWorkflow.run(request, cancellation);
+    }
+
+    public static DarbouxAnalysisWorkflow.IdentityReplay verifyIdentities(DarbouxAnalysisRunEvidence evidence,
+            IterationLimits limits, BooleanSupplier cancellation) {
+        return DarbouxAnalysisWorkflow.verifyIdentities(evidence, limits, cancellation);
+    }
+
+    public static TypedDiscoveryDomain<DarbouxAnalysisRequest, DarbouxAnalysisDomain.State,
+            DarbouxAnalysisDomain.Candidate, DarbouxAnalysisRunEvidence> analysisDomain(BooleanSupplier cancellation) {
+        return TypedDiscoveryDomain.of(new DarbouxAnalysisDomain(cancellation), DarbouxDomainProvider.analysisInputCodec());
+    }
+
+    public static DarbouxAnalysisRunEvidence analysisEvidence(DiscoveryRun<?, ?> run) {
+        String encoded = run.evidence().domainEvidence().properties().get("darbouxAnalysisRun");
+        if (encoded == null) throw new IllegalArgumentException("DARBOUX_ANALYSIS_EVIDENCE_REQUIRED");
+        return DarbouxAnalysisJson.decodeEvidence(encoded);
+    }
 
     /** Typed opt-in binding to the ordinary domain runner. Mathematical limits are part of the request. */
     public static TypedDiscoveryDomain<DarbouxRequest, DarbouxDiscoveryDomain.State,

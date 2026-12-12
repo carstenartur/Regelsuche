@@ -1,0 +1,55 @@
+{
+  "date": "2026-12-12",
+  "status": "PUBLISHED_AS_AUTHORIZED_DRAFTS",
+  "transport": "Authenticated GitHub Git Data API; native Git transport had no credential. Initial published trees were checked for exact equality with the locally reviewed trees.",
+  "initialPublicationAndManifestRepair": [
+    {
+      "part": 1,
+      "branch": "feat/hybridsr-research-stack-20261212",
+      "base": "feat/stable-symbolic-dynamics-20261212",
+      "localHead": "e9b824b6fa1942e83bc3d17eeb5df02827f2c01e",
+      "initialTree": "afda4ff642a866ab30b8cbd38d7fbcc50ff42fad",
+      "initialPublishedHead": "f6a19b7c19ffe02a821c02b50bd5dc3bf0e49355",
+      "currentPublishedHead": "f6a19b7c19ffe02a821c02b50bd5dc3bf0e49355",
+      "pr": 1682,
+      "url": "https://github.com/carstenartur/Regelsuche/pull/1682",
+      "draft": true
+    },
+    {
+      "part": 2,
+      "branch": "feat/scope-research-stack-20261212",
+      "base": "feat/hybridsr-research-stack-20261212",
+      "localHead": "0e7021a698227d9496af1b733bbc2de73958f72f",
+      "initialTree": "9833a7ad4ae69e976e17addae89ed42b714c0dc9",
+      "initialPublishedHead": "0e58eb246e45931ec537e94240633690fbebcba4",
+      "currentPublishedHead": "1a1368bc08d332807530ac76367d08f71d150d2e",
+      "pr": 1683,
+      "url": "https://github.com/carstenartur/Regelsuche/pull/1683",
+      "draft": true
+    },
+    {
+      "part": 3,
+      "branch": "feat/inverse-research-stack-20261212",
+      "base": "feat/scope-research-stack-20261212",
+      "localHead": "e4f160bfcb101ceefa9734faebc7c791abac231c",
+      "initialTree": "913cfb9f9d3bdad4df1f3b5956d793720fcd8646",
+      "initialPublishedHead": "087c9eec213c8d729886f46199f41f5b789ac31e",
+      "currentPublishedHead": "aea346f5cd4536726090672421a3860c3c766cfb",
+      "pr": 1684,
+      "url": "https://github.com/carstenartur/Regelsuche/pull/1684",
+      "draft": true
+    },
+    {
+      "part": 4,
+      "branch": "feat/research-sdk-integration-stack-20261212",
+      "base": "feat/inverse-research-stack-20261212",
+      "localHead": "d1ae785e62d84863ab214c8c8e482ed95dc90739",
+      "initialTree": "fd3bc3e98b1c4c5e67e4d93dc7ef8932a69b8bf2",
+      "initialPublishedHead": "a13c7b27dd1cb36b3c0c8ac856d84a0c84fb24b0",
+      "currentPublishedHead": "a13c7b27dd1cb36b3c0c8ac856d84a0c84fb24b0",
+      "pr": 1685,
+      "url": "https://github.com/carstenartur/Regelsuche/pull/1685",
+      "draft": true
+    }
+  ]
+}

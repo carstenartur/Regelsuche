@@ -1,0 +1,50 @@
+{
+  "installed_source_manifest": {
+    "jars": {
+      "jackson-annotations-2.23.jar": "e5b60c3088e0887b290ff9226394354589a1dad583743944b7f5538661056b4c",
+      "jackson-core-2.23.0.jar": "449798beb4c4ec26de9cc25b39ca2198036883fb905ca968cbef7136d19a25d9",
+      "jackson-databind-2.23.0.jar": "abd1edd2736c764da03fe6cb7a9de70d48dd0a198aed131604c564bff62f9cc1",
+      "jackson-dataformat-yaml-2.23.0.jar": "971bce7e65b63c7f78965c29aa35370143f01e21a420d02bb3cde32069360689",
+      "regelsuche-core-0.5.5-SNAPSHOT.jar": "6ccc7880f19ae40247d98b23cc3b8f348eb1326cd7962ddd9ff47bf659055d78",
+      "regelsuche-discovery-0.5.5-SNAPSHOT.jar": "ccfb3064431f41354175abdf0944a25b01c55a38a58f922788268df12e28f988",
+      "regelsuche-discovery-sdk-0.5.5-SNAPSHOT.jar": "c7ba947c972ed3a0b3988412cf03a20ee90b1fa208a7af5fb9c3ecab856b8cd8",
+      "regelsuche-egraph-0.5.5-SNAPSHOT.jar": "efd042c72f219da479eaeb3e8a0b2b2e05e6ce29579deeeecc8385707c0694e9",
+      "regelsuche-extension-api-0.5.5-SNAPSHOT.jar": "f4ec80a8aa21cc62bcc12153476efbca454d613ba69ff2a01554b1bec118e044",
+      "regelsuche-math-algorithms-0.5.5-SNAPSHOT.jar": "317c2ca0d4f51ffb845759a5c5ab3806c9fe6272fc396b28bb701040be87c413",
+      "regelsuche-measurement-core-0.5.5-SNAPSHOT.jar": "1c16199cc2ca609707ba7d0bf88203895d40d93a647e522b8cfcbaeaadc72b7c",
+      "regelsuche-search-0.5.5-SNAPSHOT.jar": "ad724d522292a679a46b2fec22f2c10fedfdee89a13b848d0867a81844a5e464",
+      "regelsuche-solver-ir-0.5.5-SNAPSHOT.jar": "1f9b8cdc5c37373d58492635b117f21a3a360d16226f8ff7cb4f66b58853c5ef",
+      "regelsuche-validation-0.5.5-SNAPSHOT.jar": "d3c687cf25ee832fc251679698a3c08b06feab7a0a1c1101fe2622d4c3727ba3",
+      "snakeyaml-2.5.jar": "e6682acf1ace77508ef13649cbf4f8d09d2cf5457bdb61d25ffb6ac0233d78dd"
+    },
+    "python": {
+      "regelsuche_srbench_equations.py": "9ad0a1b2c374f41d74302019d72c75787041f2e3a6caf5194db1a732380b9f56",
+      "regelsuche_srbench_regressor.py": "b5dfd976a493c1cd213103ea163dd28471bb4987522534d89221a4fcc8a22a5c"
+    },
+    "schema": "regelsuche-benchmark-installation/v1",
+    "source_commit": "8289e8dc63edd81afe33ac71193cb0789ae3c5fd",
+    "source_dirty": true,
+    "source_tree": "a7f816ff9588925b9a672bcc595cc16a86db105f",
+    "tests_executed_by_install": false
+  },
+  "python_tests": {
+    "errors": "0",
+    "failures": "0",
+    "hostname": "4f61ad147d38",
+    "name": "pytest",
+    "skipped": "0",
+    "tests": "133",
+    "time": "39.917",
+    "timestamp": "2026-12-12T14:09:44.924082+01:00"
+  },
+  "schema": "regelsuche-adapter-qualification-source-bindings/v1",
+  "source_files_sha256": {
+    "research/srbench/experiment/methods/regelsuche/regressor.py": "b5dfd976a493c1cd213103ea163dd28471bb4987522534d89221a4fcc8a22a5c",
+    "research/srbench/installation.py": "4c330a46f67872677b2c4c5f5cde1cfd4980993fb244def535a560f02ca772f8",
+    "research/srbench/test_provider_catalog.py": "52687d9ba0fd75aff54635cfb44fdfe40b48ba9c2c843183084ab5b204e2825b",
+    "research/srbench/verify.sh": "f83a88d421672e1d67cc60d683db4a297862482449758fb010d2dc2b20bbedfb",
+    "research/srbf/verify_protocol.py": "a557be0d7db0bf5d3de175202ed6597a9cc3dd2a17ec31393d3034538917912e",
+    "research/srbf/worker.py": "b7b54e92126c50064299197dadc6d0e648b7061873c187f3c25f1ede5d5ee708"
+  },
+  "test_commit": "40c18fb5cfad0789bcced80ee3d6175a1e98af57"
+}

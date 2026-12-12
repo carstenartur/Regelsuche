@@ -1,0 +1,44 @@
+...F.................................................................... [ 55%]
+..........................................................                                        [100%]
+=================================== FAILURES ===================================
+_________ test_nondefault_configuration_and_diagnostics_survive_clone __________
+
+    def test_nondefault_configuration_and_diagnostics_survive_clone():
+        x = np.linspace(-2, 2, 64).reshape(-1, 1)
+        est = clone(RegelsucheRegressor(profile="robust", selection="bounded"))
+>       est.fit(x, x[:, 0] * 2 + 3)
+
+research/srbench/test_regressor.py:55: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+research/srbench/experiment/methods/regelsuche/regressor.py:209: in fit
+    run = subprocess.run(
+/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/subprocess.py:550: in run
+    stdout, stderr = process.communicate(input, timeout=timeout)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/subprocess.py:1209: in communicate
+    stdout, stderr = self._communicate(input, endtime, timeout)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/subprocess.py:2116: in _communicate
+    self._check_timeout(endtime, orig_timeout, stdout, stderr)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <Popen: returncode: -9 args: ['java', '-XX:ActiveProcessorCount=1', '-cp', '...>
+endtime = 21051.774524594, orig_timeout = 44.99983797599998, stdout_seq = []
+stderr_seq = [], skip_check_and_raise = False
+
+    def _check_timeout(self, endtime, orig_timeout, stdout_seq, stderr_seq,
+                       skip_check_and_raise=False):
+        """Convenience for checking if a timeout has expired."""
+        if endtime is None:
+            return
+        if skip_check_and_raise or _time() > endtime:
+>           raise TimeoutExpired(
+                    self.args, orig_timeout,
+                    output=b''.join(stdout_seq) if stdout_seq else None,
+                    stderr=b''.join(stderr_seq) if stderr_seq else None)
+E           subprocess.TimeoutExpired: Command '['java', '-XX:ActiveProcessorCount=1', '-cp', '/tmp/rsqual-worker-venv/share/regelsuche/*', 'de.regelsuche.sdk.discovery.cli.EquationFitCli', '--profile', 'robust', '--selection', 'bounded']' timed out after 44.99983797599998 seconds
+
+/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/subprocess.py:1253: TimeoutExpired
+=========================== short test summary info ============================
+FAILED research/srbench/test_regressor.py::test_nondefault_configuration_and_diagnostics_survive_clone
+1 failed, 129 passed, 47 subtests passed in 149.77s (0:02:29)

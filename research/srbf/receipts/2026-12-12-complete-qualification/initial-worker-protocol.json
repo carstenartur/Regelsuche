@@ -1,0 +1,34 @@
+{
+  "status": "passed",
+  "scope": "upstream wire protocol and real Java SDK; judge not run",
+  "upstream_commit": "aa0d6fa6a499eb890166553ade236c5390d72bd1",
+  "runner_sha256": "958d486e32d296886d247d0e45ca5e3722055384c16c1eb3163d23fc1a2bbf03",
+  "worker_info": {
+    "method": "Regelsuche",
+    "configuration": {
+      "profile": "joint",
+      "selection": "parsimonious",
+      "max_time": 15,
+      "provider": "none",
+      "provider_config": null
+    },
+    "java_version": "openjdk version \"25.0.5.1\" 2026-11-17 LTS",
+    "estimator_sha256": "35d79826bef4f4de14d96ac3c38a099bd27dcf447f16cfed9732e66642e03b1f",
+    "candidate_export": "complete_final_ranking",
+    "judge_spelling": "sign_ieee_clip_round_v1",
+    "solver": "de.regelsuche.sdk.discovery.cli.EquationFitCli"
+  },
+  "expression": "((3.483870967741935*((position-(-1.1102230246251565E-16))/1.7419354838709675))+3.0)",
+  "external_predictions": [
+    -3.5,
+    12.0
+  ],
+  "successful_fits": 2,
+  "failed_input_control": true,
+  "holdout_metadata_isolation": true,
+  "candidate_export": "complete_final_ranking",
+  "exported_candidates": 94,
+  "source_expressions_retained": true,
+  "selected_rank": 1,
+  "fit_seconds": 0.697275553997315
+}

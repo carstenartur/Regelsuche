@@ -1,0 +1,65 @@
+{
+  "protocol_commit": "212cbab77b74dd29f01035094f27e6368980cc86",
+  "source_parent_commit": "212cbab77b74dd29f01035094f27e6368980cc86",
+  "source_state": "implementation files identified individually by SHA-256",
+  "python": "3.12.16",
+  "numpy": "2.3.5",
+  "sympy": "1.14.0",
+  "controls": 4204,
+  "exported_expression": "asinh((Abs(x_0))*(0.5+0.5/(1+(Abs(x_0)))))",
+  "old": {
+    "finite_mask_disagreements": 0,
+    "unequal_finite": 2050,
+    "lost_positive_to_zero": 2044,
+    "maximum_absolute_difference": 2.220446049250313e-16,
+    "maximum_relative_difference": 1.0
+  },
+  "corrected": {
+    "finite_mask_disagreements": 0,
+    "unequal_finite": 6,
+    "lost_positive_to_zero": 0,
+    "maximum_absolute_difference": 1.1102230246251565e-16,
+    "maximum_relative_difference": 1.6017132519074588e-16
+  },
+  "sympy_lambdify": {
+    "finite_mask_disagreements": 0,
+    "unequal_finite": 6,
+    "lost_positive_to_zero": 0,
+    "maximum_absolute_difference": 1.1102230246251565e-16,
+    "maximum_relative_difference": 1.6017132519074588e-16
+  },
+  "decimal_800_digit_controls": 10,
+  "decimal_800_digit_result": {
+    "finite_mask_disagreements": 0,
+    "unequal_finite": 2,
+    "lost_positive_to_zero": 0,
+    "maximum_absolute_difference": 1.1102230246251565e-16,
+    "maximum_relative_difference": 1.6017132519074588e-16
+  },
+  "signed_domain_expression": "log(1+(x_0))",
+  "signed_domain_values_hex": [
+    "nan",
+    "-inf",
+    "0x0.0p+0",
+    "0x1.62e42fefa39efp-1"
+  ],
+  "vectors_sha256": "45d95957721d3f2a5d14271dc52a810bf420170366164a984b376bec0e47d9a0",
+  "sources": {
+    "scripts/erbench/equations.py": "6be136bc4cc29cdde28832a5113cb68198ce6df096787dcf31962330f5a3a486",
+    "research/srbench/test_native_export.py": "a362c2b7272e306dd986f6b6e3dd482774590bbcd5ed9ecd7527f01b891206b3",
+    "research/srbench/experiment/methods/regelsuche/regressor.py": "5228e2a03a1f0e13e1ef2878c1b56e35ca426c1e941e343f78ce6fa461b65dbd",
+    "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/CoupledTermSearch.java": "80ac3ac4bbf380c7450c0506c6cc27e17b24f4739c63e4bbc3ebd34f2a30bff7",
+    "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/ScientificExpressionExport.java": "8723329ea793cad6a049c0cc9bc13cd9508f4902bd84f0b46be3ca591f635d1e",
+    "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/ScientificNativeProgram.java": "863272cc86e1793ff5ab39dfea97e578eb0841edf789cbb7aedd3bc812a644bd",
+    "regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/ScientificExpressionExportTest.java": "59404389ad9d769dea2b54dbed692bf07516602aa88062bf6b32f1bb65d04e7d",
+    "regelsuche-discovery-sdk/src/main/java/de/regelsuche/sdk/discovery/cli/EquationFitCli.java": "d413dd077fb3d97d271c2df32dcf18ebe36865c467635388910c18510fdf0b85",
+    "regelsuche-discovery-sdk/src/main/java/de/regelsuche/sdk/discovery/cli/EquationNativeExport.java": "fdc3d9f8d9a8290e74de9282ecdf6b6eac2ce9ef08835006e606645ffe49b349",
+    "regelsuche-discovery-sdk/src/main/java/de/regelsuche/sdk/discovery/cli/EquationPredictCli.java": "700b108a58b9b681ab8cf7fd76c74f20bbe5eef98178d3f3a9a0d817d00eb71c",
+    "regelsuche-discovery-sdk/src/test/java/de/regelsuche/sdk/discovery/cli/EquationNativeExportTest.java": "9b0132ce027b21c26112744315889c124dea1ce767825f3a166541ed74be888c",
+    "docs/research/native-export-20261212/qualify.py": "7dbe20fd31a1bce9f492f7f1195ca3e5e63441017606d1c79ac5c96ba85adce1",
+    "docs/research/native-export-20261212/PROTOCOL.md": "52acd13c3133bee5c142350dd4da3d87b739cb763c775e1caa4a506cf5b98419"
+  },
+  "qualification": "CONSTRUCTED_EXPORT_CONTROLS_PASSED",
+  "external_erbench_judge_qualification": "NOT_ESTABLISHED",
+  "historical_benchmark_status": "UNCHANGED"
+}

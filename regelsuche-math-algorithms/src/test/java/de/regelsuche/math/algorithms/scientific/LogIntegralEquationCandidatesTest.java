@@ -8,6 +8,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.function.DoubleUnaryOperator;
@@ -53,6 +54,56 @@ class LogIntegralEquationCandidatesTest {
         assertTrue(result.diagnostics().unsupportedPrimitives() > 0);
         assertTrue(result.diagnostics().structuresAttempted() <= LogIntegralEquationCandidates.Limits.standard().maxStructures());
         assertTrue(result.diagnostics().evaluations() <= BUDGET.maxEvaluations());
+    }
+
+    @Test void eightPortableAffineSeedsDoNotDisplaceCanonicalMixedLogIntegrands() {
+        var seeds = new ArrayList<ScientificFormula>();
+        seeds.add(literal(2));
+        for (int i = 0; i < 7; i++) seeds.add(ScientificFormula.horner(input(0), new double[]{2 + i, 1.5 + i}));
+        DoubleUnaryOperator source = x -> Math.exp(.11 * x * x * x - .27 * x);
+        var result = new LogIntegralEquationCandidates().search(context(73, .4, 2.4, source, seeds));
+        var candidate = result.candidates().stream().filter(c -> c.fittingNmse() < 1e-24).findFirst().orElseThrow();
+        for (double point : new double[]{.2, .91, 2.67, 3.2}) {
+            assertEquals(source.applyAsDouble(point), candidate.formula().applyAsDouble(new double[]{point}), 1e-6);
+        }
+        var limits = LogIntegralEquationCandidates.Limits.standard();
+        assertTrue(result.diagnostics().structuresAttempted() <= limits.maxStructures());
+        assertTrue(result.diagnostics().preprocessingWork() <= limits.maxPreprocessingWork());
+        assertTrue(result.diagnostics().primitiveNodeVisits() <= limits.maxPrimitiveWork());
+        assertTrue(result.diagnostics().evaluations() <= limits.maxEvaluations());
+        assertTrue(result.diagnostics().linearAlgebraWork() <= limits.maxLinearAlgebraWork());
+    }
+
+    @Test void optionalSeedPairsUseOnlyRemainingCountedStructureWork() {
+        var seeds = List.of(literal(.3).multiply(input(0)).cos(), literal(.7).multiply(input(0)).sin());
+        var data = context(31, -3, 3, x -> Math.exp(.7 * Math.sin(.3 * x) + .4 * Math.cos(.7 * x)), seeds);
+        var limits = LogIntegralEquationCandidates.Limits.standard();
+        // Two seed singletons, twenty canonical singletons and all 66 canonical prefix pairs.
+        var before = new LogIntegralEquationCandidates(new LogIntegralEquationCandidates.Limits(512, 88, 8,
+                limits.maxPreprocessingWork(), limits.maxPrimitiveWork(), limits.maxEvaluations(),
+                limits.maxLinearAlgebraWork())).search(data);
+        var after = new LogIntegralEquationCandidates(new LogIntegralEquationCandidates.Limits(512, 89, 8,
+                limits.maxPreprocessingWork(), limits.maxPrimitiveWork(), limits.maxEvaluations(),
+                limits.maxLinearAlgebraWork())).search(data);
+        assertEquals(88, before.diagnostics().structuresAttempted());
+        assertEquals(89, after.diagnostics().structuresAttempted());
+        assertEquals(LogIntegralEquationCandidates.Termination.STRUCTURE_LIMIT, before.diagnostics().termination());
+        assertEquals(LogIntegralEquationCandidates.Termination.STRUCTURE_LIMIT, after.diagnostics().termination());
+        assertFalse(before.candidates().stream().anyMatch(c -> c.fittingNmse() < 1e-24));
+        assertTrue(after.candidates().stream().anyMatch(c -> c.fittingNmse() < 1e-24));
+    }
+
+    @Test void canonicalSeedDuplicatesDoNotRepeatCompletedCanonicalPairs() {
+        var limits = LogIntegralEquationCandidates.Limits.standard();
+        var allowance = new LogIntegralEquationCandidates.Limits(512, 128, 8,
+                limits.maxPreprocessingWork(), limits.maxPrimitiveWork(), limits.maxEvaluations(),
+                limits.maxLinearAlgebraWork());
+        for (var seeds : List.of(List.<ScientificFormula>of(), List.of(literal(1), input(0), input(0)))) {
+            var result = new LogIntegralEquationCandidates(allowance).search(
+                    context(31, -.7, 1.6, x -> Math.exp(.4 * x * x), seeds));
+            assertEquals(86, result.diagnostics().structuresAttempted());
+            assertEquals(LogIntegralEquationCandidates.Termination.COMPLETED, result.diagnostics().termination());
+        }
     }
 
     @Test void commonFitterRefinesThePortableGraphAgainstOriginalSignedObservations() {

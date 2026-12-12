@@ -105,11 +105,48 @@ class MavenCavaContainerQualificationTest {
         phases.put("method", "passed");
         phases.put("algorithm", "passed");
         MavenCavaContainerQualification.verifyContinuation(report, "this-run", REVISION, "algorithm", "evaluation");
+        assertThrows(IOException.class, () -> MavenCavaContainerQualification.verifyContinuation(report, "this-run", REVISION, "evaluation", "adapters"));
+        phases.put("evaluation", "passed");
+        MavenCavaContainerQualification.verifyContinuation(report, "this-run", REVISION, "evaluation", "adapters");
+        phases.remove("evaluation");
         phases.put("base", "failed");
         assertThrows(IOException.class, () -> MavenCavaContainerQualification.verifyContinuation(report, "this-run", REVISION, "algorithm", "evaluation"));
         phases.put("base", "passed");
         report.put("qualified", true);
         assertThrows(IOException.class, () -> MavenCavaContainerQualification.verifyContinuation(report, "this-run", REVISION, "algorithm", "evaluation"));
+    }
+
+    @Test
+    void syntheticAdapterChecksUseTheInstalledImageWithoutNetworkOrBenchmarkExecution() {
+        List<String> command = MavenCavaContainerQualification.adapterTestCommand(temporary, "fixture", IMAGE);
+        assertEquals("none", command.get(command.indexOf("--network") + 1));
+        assertTrue(command.contains("PYTEST_DISABLE_PLUGIN_AUTOLOAD=1"));
+        assertTrue(command.contains("PYTEST_ADDOPTS="));
+        assertTrue(command.contains("PYTEST_PLUGINS="));
+        assertTrue(command.contains("srbench/test_provider_catalog.py"));
+        assertTrue(command.contains("srbench/test_native_export.py"));
+        assertTrue(command.contains("srbf/test_worker.py"));
+        assertTrue(command.contains("srbf/test_export.py"));
+        assertTrue(command.contains("srbf/test_provider_transport.py"));
+        assertFalse(command.stream().anyMatch(value -> value.contains("run_examples") || value.contains("srbf run")));
+        assertTrue(MavenCavaContainerQualification.ADAPTER_TEST_FILES.contains("research/srbf/worker.py"));
+        assertThrows(IllegalArgumentException.class,
+            () -> MavenCavaContainerQualification.adapterTestCommand(temporary, "fixture", "latest"));
+    }
+
+    @Test
+    void everyExistingAdapterRegressionFileIsCopiedHashedAndExecuted() throws Exception {
+        Path root = MavenPomTestSupport.repositoryRoot();
+        List<String> command = MavenCavaContainerQualification.adapterTestCommand(temporary, "fixture", IMAGE);
+        for (String directory : List.of("srbench", "srbf")) {
+            try (var files = Files.list(root.resolve("research").resolve(directory))) {
+                for (Path test : files.filter(path -> path.getFileName().toString().matches("test_.*\\.py")).toList()) {
+                    String relative = directory + "/" + test.getFileName();
+                    assertTrue(MavenCavaContainerQualification.ADAPTER_TEST_FILES.contains("research/" + relative), relative);
+                    assertTrue(command.contains(relative), relative);
+                }
+            }
+        }
     }
 
     @Test
