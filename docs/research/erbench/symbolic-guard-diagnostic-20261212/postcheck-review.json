@@ -1,0 +1,17 @@
+{
+  "schema": "erbench-symbolic-guard-postcheck-review/v1",
+  "recorded_utc": "2026-12-12T05:41:05.529677+00:00",
+  "source_sha256": "004fa5c9c10458c90f4e43c19ea3860cef63e996c326a4065aee4370198baf6b",
+  "reviewer": "/root/github_status",
+  "verdict": "GO for corrected read-only postcheck after complete",
+  "scope": "Read-only verification, no fits or symbolic worker launches; output outside both sealed runs",
+  "review_findings_closed": [
+    "Native vector verification applies independently of export existence and kind; known scorer export requires component.",
+    "Both TSVs and all summary fields are reconstructed exactly from individual receipts."
+  ],
+  "diagnostic_complete_at_review": true,
+  "earlier_reviewed_source_sha256": "34b25a9b015d21f5529d691667cb885d9608e5ce093b226de47c4c13a6e94959",
+  "last_delta": "Exactly two conversions matrix(str) to matrix(Path(str)); no scoring, inventory, source binding, limit or job changes.",
+  "preserved_failed_attempt": "attempt-01-path-type-error",
+  "original_review_completed_before_diagnostic": true
+}

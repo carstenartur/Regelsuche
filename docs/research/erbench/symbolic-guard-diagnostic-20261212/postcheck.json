@@ -1,0 +1,220 @@
+{
+  "schema": "erbench-symbolic-guard-postcheck/v1",
+  "verified_at": "2026-12-12T05:41:20.854682+00:00",
+  "diagnostic_only": true,
+  "entry_authorized": false,
+  "original_qualification": "NOT_QUALIFIED",
+  "jobs": 1181,
+  "associations": 1536,
+  "unique_start_receipts": 1181,
+  "unique_completion_receipts": 1181,
+  "original_full_inventory_files": 28010,
+  "diagnostic_full_inventory_files": 8270,
+  "full_inventories_source_bindings_and_request_hashes_verified": true,
+  "plan_matches_separate_preexecution_copy": true,
+  "all_available_exports_pass_independent_strict_recomputation": true,
+  "all_available_native_vectors_pass_independent_strict_recomputation": true,
+  "native_vectors_independently_recomputed": 1536,
+  "all_known_scorer_export_decisions_agree": true,
+  "published_job_table_association_table_and_all_summary_fields_match_receipts": true,
+  "jobs_with_export_component": 1181,
+  "job_status_transitions": {
+    "ok -> ok": 842,
+    "partial -> partial": 37,
+    "worker_exit -> ok": 249,
+    "worker_exit -> partial": 52,
+    "worker_exit -> worker_exit": 1
+  },
+  "job_recovery_transitions": {
+    "0 -> 0": 669,
+    "1 -> 1": 210,
+    "UNKNOWN -> 0": 301,
+    "UNKNOWN -> UNKNOWN": 1
+  },
+  "job_relation_transitions": {
+    "UNKNOWN -> UNKNOWN": 90,
+    "UNKNOWN -> unconfirmed": 249,
+    "identity -> identity": 189,
+    "scale -> scale": 28,
+    "unconfirmed -> unconfirmed": 625
+  },
+  "diagnostic_unknown_statuses": {
+    "partial": 89,
+    "worker_exit": 1
+  },
+  "diagnostic_unknown_reasons": {
+    " identity: MemoryError": 28,
+    " identity: MemoryError identity: TimeoutError": 2,
+    " identity: TimeoutError": 59,
+    "MemoryError\n\nDuring handling of the above exception, another exception occurred:\n\nMemoryError\n\nDuring handling of the above exception, another exception occurred:\n\nTraceback (most recent call last):\n  File \"/home/agent/regelsuche-work-20261212/symbolic/scripts/erbench/score.py\", line 66, in score\n    result[\"relation\"] = classify(expression(entry[\"expression\"], x.shape[1], True),\n                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/agent/regelsuche-work-20261212/symbolic/scripts/erbench/isolated_score.py\", line 313, in call\n    result = function(*arguments)\n             ^^^^^^^^^^^^^^^^^^^^\n  File \"/home/agent/regelsuche-work-20261212/symbolic/scripts/erbench/score.py\", line 18, in classify\n    difference = sp.simplify(ref - pred)\n                 ^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/site-packages/sympy/simplify/simplify.py\", line 713, in simplify\n    expr = trigsimp(expr, deep=True)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/site-packages/sympy/simplify/trigsimp.py\", line 564, in trigsimp\n    expr_simplified = trigsimpfunc(expr)\n                      ^^^^^^^^^^^^^^^^^^\n  File \"/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/site-packages/sympy/simplify/trigsimp.py\", line 557, in <lambda>\n    'matching': (lambda x: futrig(x)),\n                           ^^^^^^^^^\n  File \"/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/site-packages/sympy/simplify/trigsimp.py\", line 1158, in futrig\n    e = bottom_up(e, _futrig)\n        ^^^^^^^^^^^^^^^^^^^^^\n  File \"/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/site-packages/sympy/core/traversal.py\", line 234, in bottom_up\n    args = tuple([bottom_up(a, F, atoms, nonbasic) for a in args])\n                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/site-packages/sympy/core/traversal.py\", line 237, in bottom_up\n    rv = F(rv)\n         ^^^^^\n  File \"/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/site-packages/sympy/simplify/trigsimp.py\", line 1225, in _futrig\n    e = greedy(tree, objective=Lops)(e)\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/site-packages/sympy/strategies/core.py\", line 150, in minrule\n    return min([rule(expr) for rule in rules], key=objective)\n                ^^^^^^^^^^\n  File \"/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/site-packages/sympy/strategies/core.py\", line 64, in chain_rl\n    expr = rule(expr)\n           ^^^^^^^^^^\n  File \"/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/site-packages/sympy/simplify/trigsimp.py\", line 1193, in <lambda>\n    lambda x: _eapply(factor, x, trigs),\n              ^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/site-packages/sympy/simplify/trigsimp.py\", line 1249, in _eapply\n    return func(e)\n           ^^^^^^^\n  File \"/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/site-packages/sympy/polys/polytools.py\", line 6735, in factor\n    return _generic_factor(f, gens, args, method='factor')\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/site-packages/sympy/polys/polytools.py\", line 6416, in _generic_factor\n    return _symbolic_factor(sympify(expr), opt, method)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/site-packages/sympy/polys/polytools.py\", line 6356, in _symbolic_factor\n    coeff, factors = _symbolic_factor_list(together(expr, fraction=opt['fraction']), opt, method)\n                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/site-packages/sympy/polys/polytools.py\", line 6312, in _symbolic_factor_list\n    poly, _ = _poly_from_expr(base, opt)\n              ^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/site-packages/sympy/polys/polytools.py\", line 4675, in _poly_from_expr\n    poly = Poly._from_dict(rep, opt)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/site-packages/sympy/polys/polytools.py\", line 269, in _from_dict\n    return cls.new(DMP.from_dict(rep, level, domain), *gens)\n                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/site-packages/sympy/polys/polyclasses.py\", line 213, in from_dict\n    rep = dmp_from_dict(rep, lev, dom)\n          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/site-packages/sympy/polys/densebasic.py\", line 1015, in dmp_from_dict\n    h.append(dmp_from_dict(coeff, v, K))\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/site-packages/sympy/polys/densebasic.py\", line 1015, in dmp_from_dict\n    h.append(dmp_from_dict(coeff, v, K))\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/site-packages/sympy/polys/densebasic.py\", line 1015, in dmp_from_dict\n    h.append(dmp_from_dict(coeff, v, K))\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^\n  [Previous line repeated 9 more times]\nMemoryError\n\nDuring handling of the above exception, another exception occurred:\n\nTraceback (most recent call last):\n  File \"/home/agent/regelsuche-work-20261212/symbolic/scripts/erbench/confirmation.py\", line 913, in <module>\n    main()\n  File \"/home/agent/regelsuche-work-20261212/symbolic/scripts/erbench/confirmation.py\", line 875, in main\n    function(Path(sys.argv[3]), Path(sys.argv[4]))\n  File \"/home/agent/regelsuche-work-20261212/symbolic/scripts/erbench/confirmation_audit.py\", line 78, in symbolic_child\n    c.isolated.worker(request_path, result_path)\n  File \"/home/agent/regelsuche-work-20261212/symbolic/scripts/erbench/isolated_score.py\", line 321, in worker\n    result = scorer.score(row, request[\"job\"][\"entry\"], x, y, tracked(\"recovery\", recovery))\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/agent/regelsuche-work-20261212/symbolic/scripts/erbench/score.py\", line 69, in score\n    result[\"diagnostic\"] += \" identity: \" + type(err).__name__\n                                            ^^^^^^^^^\n  File \"/home/agent/regelsuche-work-20261212/symbolic/scripts/erbench/score.py\", line 31, in timeout\n    raise TimeoutError()\nTimeoutError\n": 1
+  },
+  "diagnostic_signal_counts": {
+    "None": 1181
+  },
+  "export_bytes_disagree_jobs": [],
+  "export_comparison_unknown_jobs": [],
+  "arms": {
+    "submitted-joint": {
+      "associations": 768,
+      "comparable_decisions": 768,
+      "native_numerical": 161,
+      "diagnostic_export_numerical": 162,
+      "export_unknown": 0,
+      "export_kinds": {
+        "real": 768
+      },
+      "native_export_decision_disagreement_ids": [
+        "f0692a10144ea55d1ccd104a"
+      ],
+      "native_export_finite_mask_disagreement_ids": [
+        "091197174b5430f2ad574adf",
+        "24f05bd53dd55addf98421a3",
+        "2e8dfda639090481179f2f16",
+        "4536698f9ea5b3eb5bd044d2",
+        "574e3ca13443a978926fe058",
+        "b210304036e26d813596b352",
+        "f0692a10144ea55d1ccd104a"
+      ],
+      "native_export_vector_bytes_equal_cases": 245
+    },
+    "translated": {
+      "associations": 768,
+      "comparable_decisions": 768,
+      "native_numerical": 304,
+      "diagnostic_export_numerical": 306,
+      "export_unknown": 0,
+      "export_kinds": {
+        "real": 768
+      },
+      "native_export_decision_disagreement_ids": [
+        "bcefe9bca08eb723d801fef4",
+        "f0692a10144ea55d1ccd104a"
+      ],
+      "native_export_finite_mask_disagreement_ids": [
+        "091197174b5430f2ad574adf",
+        "24f05bd53dd55addf98421a3",
+        "4536698f9ea5b3eb5bd044d2",
+        "574e3ca13443a978926fe058",
+        "b210304036e26d813596b352",
+        "bcefe9bca08eb723d801fef4",
+        "e1b60fdd6edc0e8ac4f9ec6c",
+        "f0692a10144ea55d1ccd104a"
+      ],
+      "native_export_vector_bytes_equal_cases": 431
+    }
+  },
+  "files": {
+    "/workspace/scratch/0aa1e7fd75ea/symbolic-guard-diagnostic-run-20261212/plan.json": "785dd9fd1413029c83f61f042d11721c87d78375d0f4d08e98353f27fbcba640",
+    "/workspace/scratch/0aa1e7fd75ea/symbolic-guard-diagnostic-run-20261212/complete.json": "85069fa1beeba36c5b3b1607649e088e7c390b4ac66a1af8a0b770d9a99b402d",
+    "/workspace/scratch/0aa1e7fd75ea/symbolic-guard-diagnostic-run-20261212/summary.json": "edce60d7f94a90db4e0ab55307c927512ff7a06ce6acafb794cd62a49a3864a8",
+    "/workspace/scratch/f3ac6639f586/erbench-confirmation-run-20261212/complete.json": "2d46568c413912ef90bf11cbf1c49f4fd4c95cb05f0f34529b1ef10ed15ddd7a",
+    "/workspace/scratch/f3ac6639f586/erbench-confirmation-run-20261212/summary.json": "70913216b9454ea766cb47be768ec80cb37d7835e52e37ccba31ea968f7d51c8",
+    "/workspace/scratch/f3ac6639f586/erbench-confirmation-run-20261212/native-results.tsv": "663c44a0886d17e497cf84f78902f759989f212d0469521eb8f82057a1a01efd",
+    "/workspace/scratch/0aa1e7fd75ea/symbolic-guard-verification/diagnostic-preexecution/before-start.json": "01bc7bbc477c0d388ce7916f121321170f8ec32c7c298d620f8331c9048e1bda",
+    "/workspace/scratch/0aa1e7fd75ea/symbolic-guard-verification/diagnostic-postcheck/postcheck.py": "004fa5c9c10458c90f4e43c19ea3860cef63e996c326a4065aee4370198baf6b",
+    "/workspace/scratch/0aa1e7fd75ea/symbolic-guard-verification/diagnostic-postcheck/job-postcheck.tsv": "cbf3694ffc0a2b9b018f0f1be5af0d279b4f674dd73ed88a3b5203262d72024f",
+    "/workspace/scratch/0aa1e7fd75ea/symbolic-guard-verification/diagnostic-postcheck/native-export-comparison.tsv": "2f2e7d4cec8df6e4b622ec847bccdc36f54751350d7c5fa73d4ad70e09a2c659"
+  },
+  "diagnostic_binding": {
+    "code_files": {
+      "/home/agent/regelsuche-work-20261212/symbolic/docs/research/erbench/symbolic-signal-guard-20261212/DIAGNOSTIC_PLAN.md": "b5d0743e9ab67fc1a33edd2c7b4f5a62384567c60a13d9d18007723951d21cd0",
+      "/home/agent/regelsuche-work-20261212/symbolic/scripts/erbench/confirmation.py": "20a423ec04d0a54ac879434679b890bdb5bf9a67daa99237dc53ec230ad736d9",
+      "/home/agent/regelsuche-work-20261212/symbolic/scripts/erbench/confirmation_audit.py": "0b09ada008a60aa7defed1b84403d4ce8524f44f1c091c4bb9d022c94820889c",
+      "/home/agent/regelsuche-work-20261212/symbolic/scripts/erbench/confirmation_metrics.py": "c42dc8004b29cedc9d504ad6b90f9ceb9be827930f26e0bc39f7a952a465fe02",
+      "/home/agent/regelsuche-work-20261212/symbolic/scripts/erbench/diagnose_symbolic_guard.py": "fc2b5863eb1fcbb22ccba55544f90fccf33253d4c689b9001fa7a96c5a647981",
+      "/home/agent/regelsuche-work-20261212/symbolic/scripts/erbench/equations.py": "9ad0a1b2c374f41d74302019d72c75787041f2e3a6caf5194db1a732380b9f56",
+      "/home/agent/regelsuche-work-20261212/symbolic/scripts/erbench/external.py": "d10ae47348e4c00756928ddea949d30ffbc7832ef8a4aea8acbb7ed23b375e54",
+      "/home/agent/regelsuche-work-20261212/symbolic/scripts/erbench/isolated_score.py": "852fd06fed56fa9ab16c9e6e4b0d6cb16bdda29f6ffbd3e348edb91769d40522",
+      "/home/agent/regelsuche-work-20261212/symbolic/scripts/erbench/prepare.py": "4f6423177ab72dd6bab63257b50f216bca45dc1a6681199331df91a752d331c4",
+      "/home/agent/regelsuche-work-20261212/symbolic/scripts/erbench/score.py": "b8299d57503cc3ef6a07dff37eebd0e4dbb74de138f16335f23ec7eaa9c373f0",
+      "/home/agent/regelsuche-work-20261212/symbolic/scripts/erbench/test_diagnose_symbolic_guard.py": "c3785fca9b841d8b62ebc63b57f810c7b417025fcd2907ba5ec62d33cbb2bf80",
+      "/tmp/regelsuche-translated-confirmation-20261212/inputs/restored/source/author-data/src/benchmark.py": "122aee3f6d9741065555c629bb0439eeed7644ce8be9757374da4cf97a678d1d",
+      "/tmp/regelsuche-translated-confirmation-20261212/inputs/restored/source/author-data/src/metrics.py": "170a11eb039d5bb2aaaeb6e7b3cb03ac2db1ceab092f4a4fdfef9201b24786f1",
+      "/tmp/regelsuche-translated-confirmation-20261212/inputs/restored/source/author-data/src/regressors.py": "1c21f95c7d973517adb5f788583b624d24962edf9f90da0a97fefef70d90cb38",
+      "/tmp/regelsuche-translated-confirmation-20261212/inputs/restored/source/author-data/src/utils.py": "2f1685f4c114f6c82133cd2d181a54755a6c8f1db43b14659766f5c62c9fe485"
+    },
+    "cpus": [
+      0,
+      1
+    ],
+    "diagnostic_only": true,
+    "original": "/workspace/scratch/f3ac6639f586/erbench-confirmation-run-20261212",
+    "original_completion_sha256": "2d46568c413912ef90bf11cbf1c49f4fd4c95cb05f0f34529b1ef10ed15ddd7a",
+    "original_plan_sha256": "7cffbde283af3246025918679e6e9d237823f40a258fcaf606814c52e2330366",
+    "original_summary_sha256": "70913216b9454ea766cb47be768ec80cb37d7835e52e37ccba31ea968f7d51c8",
+    "output": "/workspace/scratch/0aa1e7fd75ea/symbolic-guard-diagnostic-run-20261212",
+    "runtime": {
+      "environment": {
+        "MKL_NUM_THREADS": "1",
+        "OMP_NUM_THREADS": "1",
+        "OPENBLAS_NUM_THREADS": "1",
+        "PYTHONDONTWRITEBYTECODE": "1",
+        "PYTHONHASHSEED": "0",
+        "SYMPY_GROUND_TYPES": "python"
+      },
+      "executable": "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3.12",
+      "executable_sha256": "23bc148d2b48964b621c5561ff2b81c1d9c7b717967a7491efbf12f4304882b5",
+      "java_injection_environment": {
+        "JAVA_TOOL_OPTIONS": "",
+        "JDK_JAVA_OPTIONS": "",
+        "LD_PRELOAD": "",
+        "_JAVA_OPTIONS": ""
+      },
+      "packages": {
+        "numpy": {
+          "implementation_files": 199,
+          "implementation_sha256": "74d5e2856ae9b8ca66ebbb223b6e262de8c91631070c06402d6a1d7c9cdde39a",
+          "metadata": "6002f29765e5bc1a3be4a1b92ed56b64968a0fecba73e7f81cd536d0c40f4fa3",
+          "version": "2.3.5"
+        },
+        "pandas": {
+          "implementation_files": 343,
+          "implementation_sha256": "2eaa26d158584c5321b34812abdbe62b6f31da94677602ed09998b67b956128f",
+          "metadata": "f05423139806d0d75d527aba42689260084dc7a2dad1f4f32b16770f97d1f70f",
+          "version": "2.2.3"
+        },
+        "scikit-learn": {
+          "implementation_files": 696,
+          "implementation_sha256": "d58ebb6d31e103b435a9ac453146718d0e80487cbfc49fd292b63028642ce8c1",
+          "metadata": "95a8f42f4170fc940a71fedfed4fd9353723eb44126130a971a072fe5305d967",
+          "version": "1.8.0"
+        },
+        "scipy": {
+          "implementation_files": 1087,
+          "implementation_sha256": "07d796ed46f34eb3e9ddaf3901b071f3eab802890626e3d963a095ef61ad8f19",
+          "metadata": "6a5fbbbd6ccb4bedd34782730dd78cb840429a82e2f69e55390af1b51bf7999b",
+          "version": "1.17.0"
+        },
+        "six": {
+          "implementation_files": 1,
+          "implementation_sha256": "7a795bf4c50a9f6086307f548a81e25140e68ec7f134249f3858c0615a3dcf82",
+          "metadata": "562042078c2752549f6d8a7c86dbc5dd708088a7be6d80672ec7b07100b72468",
+          "version": "1.17.0"
+        },
+        "sympy": {
+          "implementation_files": 1533,
+          "implementation_sha256": "1cfe05a2f38f4f048c27296476b6cf1ce11ce03e56232e9c46a3adc040e9207a",
+          "metadata": "b756c2fbfd5be05ac5bdb0ebca61f55618f30f633ed92d88a5687429313a7595",
+          "version": "1.14.0"
+        },
+        "tqdm": {
+          "implementation_files": 32,
+          "implementation_sha256": "744d7b51c35fc18ecbda8610dd85268e0d5a326c5a8941d9d5ce949baa3e27ea",
+          "metadata": "688a1632df525a198fec52dcfefb1246d31eacee9c035aacac2d7eaf8d8ff669",
+          "version": "4.67.1"
+        },
+        "zss": {
+          "implementation_files": 3,
+          "implementation_sha256": "6545d97bd15f0b40f4282785129647943ac9667cd695034fe61219f7d1f88571",
+          "metadata": "795d1beb2dab1c5403db031b5dd545bbe0b7e88842baf95e083cb4fccb5abcc5",
+          "version": "1.2.0"
+        }
+      },
+      "python": "3.12.16 (main, Oct 26 2026, 14:08:45) [Clang 23.1.3 ]",
+      "python_hash_randomization": 0,
+      "pythonpath": "/tmp/regelsuche-translated-confirmation-20261212/analysis-deps"
+    },
+    "schema": "erbench-symbolic-guard-diagnostic/v1/binding",
+    "workers": 2
+  }
+}
