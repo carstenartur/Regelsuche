@@ -144,6 +144,140 @@ class Processes(unittest.TestCase):
         self.assertEqual(self.run_child("pass")["status"], "missing_worker_result")
         self.assertEqual(self.run_child("out.write_text('{}')")["status"], "invalid_worker_result")
 
+    @unittest.skipUnless(sys.platform == "linux", "Linux fork and parent-death guard")
+    def test_fork_child_terminate_preserves_guarded_parent(self):
+        code = f"""
+import json
+import multiprocessing
+import os
+import signal
+import sys
+sys.path.insert(0, {str(c.HERE)!r})
+import confirmation as c
+c.parent_guard(os.getppid(), True)
+context = multiprocessing.get_context("fork")
+receiver, sender = context.Pipe(duplex=False)
+
+def wait_for_termination(ready):
+    ready.send({{"pid": os.getpid(), "group": os.getpgrp()}})
+    ready.close()
+    while True:
+        signal.pause()
+
+child = context.Process(target=wait_for_termination, args=(sender,))
+child.start()
+sender.close()
+try:
+    if not receiver.poll(3):
+        raise RuntimeError("forked control child did not become ready")
+    identity = receiver.recv()
+    child.terminate()
+    child.join(3)
+    if child.is_alive():
+        raise RuntimeError("forked control child ignored SIGTERM")
+    print(json.dumps({{"child_exit": child.exitcode, "child_pid": identity["pid"],
+        "child_group": identity["group"], "guard_pid": os.getpid(),
+        "guard_group": os.getpgrp(), "guard_survived": True}}), flush=True)
+finally:
+    if child.is_alive():
+        child.kill()
+    child.join(3)
+    receiver.close()
+"""
+        worker = subprocess.Popen([sys.executable, "-B", "-c", code], stdout=subprocess.PIPE,
+                                  stderr=subprocess.PIPE, text=True, start_new_session=True)
+        try:
+            stdout, stderr = worker.communicate(timeout=10)
+        finally:
+            audit.kill_group(worker)
+        self.assertEqual(worker.returncode, 0, stderr)
+        result = json.loads(stdout)
+        self.assertEqual(result["child_exit"], -signal.SIGTERM)
+        self.assertTrue(result["guard_survived"])
+        self.assertEqual(result["guard_pid"], result["guard_group"])
+        self.assertEqual(result["child_group"], result["guard_group"])
+        self.assertNotEqual(result["child_pid"], result["guard_pid"])
+
+    @unittest.skipUnless(sys.platform == "linux", "Linux fork and parent-death guard")
+    def test_parent_death_kills_guard_and_fork_descendant(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            base = Path(temporary)
+            pidfile, ready = base / "guard", base / "descendant"
+            guard_code = f"""
+import json
+import multiprocessing
+import os
+import signal
+import sys
+from pathlib import Path
+sys.path.insert(0, {str(c.HERE)!r})
+import confirmation as c
+c.parent_guard(int(sys.argv[1]), True)
+
+def wait_for_group_cleanup():
+    rendezvous = Path({str(ready)!r})
+    pending = rendezvous.with_name(rendezvous.name + ".pending")
+    pending.write_text(json.dumps({{"pid": os.getpid(), "group": os.getpgrp()}}))
+    pending.replace(rendezvous)
+    while True:
+        signal.pause()
+
+child = multiprocessing.get_context("fork").Process(target=wait_for_group_cleanup)
+child.start()
+child.join()
+"""
+            parent_code = f"""
+import os
+import subprocess
+import sys
+import time
+from pathlib import Path
+p = subprocess.Popen([sys.executable, "-B", "-c", {guard_code!r}, str(os.getpid())],
+                     start_new_session=True)
+rendezvous = Path({str(pidfile)!r})
+pending = rendezvous.with_name(rendezvous.name + ".pending")
+pending.write_text(str(p.pid))
+pending.replace(rendezvous)
+time.sleep(30)
+"""
+            parent = subprocess.Popen([sys.executable, "-B", "-c", parent_code], start_new_session=True)
+            guard = None
+            try:
+                deadline = time.monotonic() + 3
+                while (not ready.exists() or not pidfile.exists()) and time.monotonic() < deadline:
+                    time.sleep(.01)
+                self.assertTrue(ready.exists() and pidfile.exists(), "guard and descendant did not become ready")
+                guard = int(pidfile.read_text())
+                descendant = json.loads(ready.read_text())
+                self.assertEqual(descendant["group"], guard)
+                self.assertNotEqual(descendant["pid"], guard)
+                parent.kill()
+                parent.wait(timeout=3)
+                for pid in (guard, descendant["pid"]):
+                    deadline = time.monotonic() + 3
+                    while time.monotonic() < deadline:
+                        status = Path("/proc") / str(pid) / "stat"
+                        try:
+                            stopped = status.read_text().rsplit(") ", 1)[1].split()[0] == "Z"
+                        except (FileNotFoundError, ProcessLookupError):
+                            stopped = True
+                        if stopped:
+                            break
+                        time.sleep(.01)
+                    else:
+                        self.fail("guard or fork descendant survived coordinator death")
+            finally:
+                if parent.poll() is None:
+                    parent.kill()
+                parent.wait(timeout=3)
+                if guard is None and pidfile.exists():
+                    guard = int(pidfile.read_text())
+                if guard is not None:
+                    try:
+                        os.killpg(guard, signal.SIGKILL)
+                    except ProcessLookupError:
+                        pass
+
     def test_parent_death_kills_guarded_child(self):
         with tempfile.TemporaryDirectory() as temporary:
             base = Path(temporary)

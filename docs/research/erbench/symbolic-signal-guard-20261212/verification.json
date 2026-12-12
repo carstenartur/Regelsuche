@@ -1,0 +1,51 @@
+{
+  "schema": "regelsuche-symbolic-signal-guard-verification/v1",
+  "status": "CONSTRUCTED_CONTROLS_PASSED",
+  "tests": 20,
+  "failures": 0,
+  "skipped": 0,
+  "original_guard_regression_exit": 1,
+  "original_guard_worker_exit": -9,
+  "sources": {
+    "scripts/erbench/confirmation.py": "20a423ec04d0a54ac879434679b890bdb5bf9a67daa99237dc53ec230ad736d9",
+    "scripts/erbench/test_confirmation.py": "b442766f1cfe7e039756da3574461214a10e8d1df8509b034a3da0c3f329eba8"
+  },
+  "files": {
+    "evidence/green-candidate-v2.json": {
+      "sha256": "b21d146d2a78b09a86c77304df03ffeec7cc4a02fd634ff4cd7bdeedb0d5a87e",
+      "bytes": 1139
+    },
+    "evidence/green-candidate-v2.log": {
+      "sha256": "a33abeab7db073d87dc81bd2f85451ea3b46ab315a620cce7547ec48ceeb6a92",
+      "bytes": 3131
+    },
+    "evidence/green-candidate.json": {
+      "sha256": "d727732bf4d620a9f67625e3f675bbb1f2e4080e86440892195163011dccb7da",
+      "bytes": 901
+    },
+    "evidence/green-candidate.log": {
+      "sha256": "ee083ce3b7301699d49fedfa4311a03e01e21ea0f0473830b0c6a6e7036f934b",
+      "bytes": 3955
+    },
+    "evidence/red-original-v2.json": {
+      "sha256": "d31ae020e6fdaa206b2233351beae9401808473e74edbdf7be500c36640b153b",
+      "bytes": 823
+    },
+    "evidence/red-original-v2.log": {
+      "sha256": "4acf29c1353b7f872e09b306c7b55bce87485fe3e46ecff414621d1e5ff2a846",
+      "bytes": 843
+    },
+    "evidence/red-original.json": {
+      "sha256": "8c34bb9ee8153ca3e33b25eb37df9bce64b93a60859645e22d28f9eed69c1cc2",
+      "bytes": 820
+    },
+    "evidence/red-original.log": {
+      "sha256": "6130222f38896bd8a979a244dd72c02d7994f843a9a2243f13ec17a12d622cff",
+      "bytes": 843
+    }
+  },
+  "public_case_repeated": false,
+  "original_source_checkout_modified": false,
+  "original_execution_plan_modified": false,
+  "scope": "Anonymous process/provenance/numeric controls plus the pinned original author implementation on constructed x_0 + 1 only. Not a new benchmark result."
+}

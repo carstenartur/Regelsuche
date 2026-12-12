@@ -1,0 +1,21 @@
+{
+  "schema": "regelsuche-symbolic-guard-regression/v1",
+  "phase": "red-original-v2",
+  "time_utc": "2026-12-12T04:48:11.102427+00:00",
+  "cwd": "/workspace/scratch/0aa1e7fd75ea/symbolic-guard-verification/regression-on-original/scripts/erbench",
+  "command": [
+    "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+    "-B",
+    "-m",
+    "unittest",
+    "test_confirmation.Processes.test_fork_child_terminate_preserves_guarded_parent",
+    "-v"
+  ],
+  "exit_code": 1,
+  "seconds": 0.24591512201004662,
+  "log_sha256": "4acf29c1353b7f872e09b306c7b55bce87485fe3e46ecff414621d1e5ff2a846",
+  "sources": {
+    "confirmation.py": "bc7c694c7687188c4ce0aeaf539affaddd92415263b1b895ad540ce87ecde46d",
+    "test_confirmation.py": "b442766f1cfe7e039756da3574461214a10e8d1df8509b034a3da0c3f329eba8"
+  }
+}

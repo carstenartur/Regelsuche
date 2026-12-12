@@ -509,7 +509,17 @@ def parent_guard(expected_parent, group_cleanup=False):
     """Linux child cleanup also covers an abruptly killed parent coordinator."""
     requested = signal.SIGTERM if group_cleanup else signal.SIGKILL
     if group_cleanup:
-        signal.signal(signal.SIGTERM, lambda *_: os.killpg(os.getpgrp(), signal.SIGKILL))
+        guard_pid = os.getpid()
+
+        def terminate_guard_or_child(signum, _frame):
+            if os.getpid() == guard_pid:
+                os.killpg(os.getpgrp(), signal.SIGKILL)
+            else:
+                # A forked author child retains its own ordinary SIGTERM exit.
+                signal.signal(signum, signal.SIG_DFL)
+                os.kill(os.getpid(), signum)
+
+        signal.signal(signal.SIGTERM, terminate_guard_or_child)
     libc = ctypes.CDLL(None, use_errno=True)
     if libc.prctl(1, int(requested), 0, 0, 0) != 0:
         raise OSError(ctypes.get_errno(), "cannot install parent-death signal")
