@@ -15,6 +15,10 @@ import java.util.Set;
  * with a so-far unseen rule combination is allowed to re-visit even if its
  * score is not strictly better, so the rule miner gets diverse examples.&lt;/p&gt;
  *
+ * &lt;p&gt;Global minimum depth and depth at the best score are different statistics.
+ * The latter is unknown for legacy aggregated records until a matching or
+ * better score is observed with a known depth.&lt;/p&gt;
+ *
  * @see TranspositionTable
  */
 public record TranspositionEntry(
@@ -22,38 +26,54 @@ public record TranspositionEntry(
     String canonicalExpression,
     int bestScore,
     int minDepthSeen,
+    int bestScoreDepth,
     String bestKnownPathId,
     Set&lt;String&gt; reachedByRuleIds,
     int visitCount,
     Instant firstSeen,
     Instant lastSeen
 ) {
-<span class="fc" id="L31">    public TranspositionEntry {</span>
-<span class="pc bpc" id="L32" title="2 of 4 branches missed.">        if (canonicalHash == null || canonicalHash.isBlank()) {</span>
-<span class="nc" id="L33">            throw new IllegalArgumentException(&quot;canonicalHash must not be blank&quot;);</span>
+    /** The depth of an older aggregated best-score observation is unknown. */
+    public static final int UNKNOWN_BEST_SCORE_DEPTH = -1;
+
+    /** Source-compatible constructor for individual observations and legacy summaries. */
+    public TranspositionEntry(String canonicalHash, String canonicalExpression, int bestScore,
+            int minDepthSeen, String bestKnownPathId, Set&lt;String&gt; reachedByRuleIds,
+            int visitCount, Instant firstSeen, Instant lastSeen) {
+<span class="fc" id="L43">        this(canonicalHash, canonicalExpression, bestScore, minDepthSeen,</span>
+<span class="fc bfc" id="L44" title="All 2 branches covered.">            visitCount == 1 ? minDepthSeen : UNKNOWN_BEST_SCORE_DEPTH, bestKnownPathId,</span>
+            reachedByRuleIds, visitCount, firstSeen, lastSeen);
+<span class="fc" id="L46">    }</span>
+
+<span class="fc" id="L48">    public TranspositionEntry {</span>
+<span class="pc bpc" id="L49" title="2 of 4 branches missed.">        if (canonicalHash == null || canonicalHash.isBlank()) {</span>
+<span class="nc" id="L50">            throw new IllegalArgumentException(&quot;canonicalHash must not be blank&quot;);</span>
         }
-<span class="pc bpc" id="L35" title="1 of 2 branches missed.">        if (canonicalExpression == null) {</span>
-<span class="nc" id="L36">            canonicalExpression = &quot;&quot;;</span>
+<span class="pc bpc" id="L52" title="1 of 2 branches missed.">        if (canonicalExpression == null) {</span>
+<span class="nc" id="L53">            canonicalExpression = &quot;&quot;;</span>
         }
-<span class="pc bpc" id="L38" title="1 of 2 branches missed.">        if (minDepthSeen &lt; 0) {</span>
-<span class="nc" id="L39">            throw new IllegalArgumentException(&quot;minDepthSeen must not be negative&quot;);</span>
+<span class="pc bpc" id="L55" title="1 of 2 branches missed.">        if (minDepthSeen &lt; 0) {</span>
+<span class="nc" id="L56">            throw new IllegalArgumentException(&quot;minDepthSeen must not be negative&quot;);</span>
         }
-<span class="pc bpc" id="L41" title="1 of 2 branches missed.">        if (visitCount &lt; 1) {</span>
-<span class="nc" id="L42">            throw new IllegalArgumentException(&quot;visitCount must be &gt;= 1&quot;);</span>
+<span class="fc bfc" id="L58" title="All 4 branches covered.">        if (bestScoreDepth != UNKNOWN_BEST_SCORE_DEPTH &amp;&amp; bestScoreDepth &lt; minDepthSeen) {</span>
+<span class="fc" id="L59">            throw new IllegalArgumentException(&quot;bestScoreDepth must be unknown or at least minDepthSeen&quot;);</span>
         }
-<span class="pc bpc" id="L44" title="1 of 2 branches missed.">        reachedByRuleIds = reachedByRuleIds == null</span>
-<span class="nc" id="L45">            ? Set.of()</span>
-<span class="fc" id="L46">            : Collections.unmodifiableSet(new LinkedHashSet&lt;&gt;(reachedByRuleIds));</span>
-<span class="pc bpc" id="L47" title="1 of 2 branches missed.">        if (firstSeen == null) {</span>
-<span class="nc" id="L48">            firstSeen = Instant.EPOCH;</span>
+<span class="pc bpc" id="L61" title="1 of 2 branches missed.">        if (visitCount &lt; 1) {</span>
+<span class="nc" id="L62">            throw new IllegalArgumentException(&quot;visitCount must be &gt;= 1&quot;);</span>
         }
-<span class="pc bpc" id="L50" title="1 of 2 branches missed.">        if (lastSeen == null) {</span>
-<span class="nc" id="L51">            lastSeen = firstSeen;</span>
+<span class="pc bpc" id="L64" title="1 of 2 branches missed.">        reachedByRuleIds = reachedByRuleIds == null</span>
+<span class="nc" id="L65">            ? Set.of()</span>
+<span class="fc" id="L66">            : Collections.unmodifiableSet(new LinkedHashSet&lt;&gt;(reachedByRuleIds));</span>
+<span class="pc bpc" id="L67" title="1 of 2 branches missed.">        if (firstSeen == null) {</span>
+<span class="nc" id="L68">            firstSeen = Instant.EPOCH;</span>
         }
-<span class="pc bpc" id="L53" title="1 of 2 branches missed.">        if (bestKnownPathId == null) {</span>
-<span class="nc" id="L54">            bestKnownPathId = &quot;&quot;;</span>
+<span class="pc bpc" id="L70" title="1 of 2 branches missed.">        if (lastSeen == null) {</span>
+<span class="nc" id="L71">            lastSeen = firstSeen;</span>
         }
-<span class="fc" id="L56">    }</span>
+<span class="fc bfc" id="L73" title="All 2 branches covered.">        if (bestKnownPathId == null) {</span>
+<span class="fc" id="L74">            bestKnownPathId = &quot;&quot;;</span>
+        }
+<span class="fc" id="L76">    }</span>
 
     /** Returns a copy reflecting a new visit by {@code path}. */
     public TranspositionEntry merge(
@@ -63,25 +83,49 @@ public record TranspositionEntry(
         Set&lt;String&gt; newRuleIds,
         Instant now
     ) {
-<span class="fc" id="L66">        Set&lt;String&gt; merged = new LinkedHashSet&lt;&gt;(reachedByRuleIds);</span>
-<span class="pc bpc" id="L67" title="1 of 2 branches missed.">        if (newRuleIds != null) {</span>
-<span class="fc" id="L68">            merged.addAll(newRuleIds);</span>
+<span class="nc" id="L86">        return merge(newScore, newDepth, newDepth, newPathId, newRuleIds, now);</span>
+    }
+
+    /** Merge a recorded observation without treating its global minimum as its best-score depth. */
+    public TranspositionEntry merge(TranspositionEntry observation) {
+<span class="pc bpc" id="L91" title="1 of 2 branches missed.">        if (!canonicalHash.equals(observation.canonicalHash())) {</span>
+<span class="nc" id="L92">            throw new IllegalArgumentException(&quot;Cannot merge observations of different states&quot;);</span>
         }
-<span class="fc" id="L70">        int updatedBestScore = Math.min(bestScore, newScore);</span>
-<span class="fc" id="L71">        int updatedMinDepth = Math.min(minDepthSeen, newDepth);</span>
-<span class="pc bpc" id="L72" title="1 of 6 branches missed.">        String updatedBestPath = (newScore &lt; bestScore || (newScore == bestScore &amp;&amp; newDepth &lt; minDepthSeen))</span>
-<span class="pc bpc" id="L73" title="1 of 2 branches missed.">            ? (newPathId == null ? bestKnownPathId : newPathId)</span>
-<span class="fc" id="L74">            : bestKnownPathId;</span>
-<span class="fc" id="L75">        return new TranspositionEntry(</span>
+<span class="fc" id="L94">        return merge(observation.bestScore(), observation.minDepthSeen(), observation.bestScoreDepth(),</span>
+<span class="fc" id="L95">            observation.bestKnownPathId(), observation.reachedByRuleIds(), observation.lastSeen());</span>
+    }
+
+    private TranspositionEntry merge(int newScore, int newMinDepth, int newBestScoreDepth,
+            String newPathId, Set&lt;String&gt; newRuleIds, Instant now) {
+<span class="pc bpc" id="L100" title="1 of 2 branches missed.">        if (newMinDepth &lt; 0) {</span>
+<span class="nc" id="L101">            throw new IllegalArgumentException(&quot;newMinDepth must not be negative&quot;);</span>
+        }
+<span class="fc" id="L103">        Set&lt;String&gt; merged = new LinkedHashSet&lt;&gt;(reachedByRuleIds);</span>
+<span class="pc bpc" id="L104" title="1 of 2 branches missed.">        if (newRuleIds != null) {</span>
+<span class="fc" id="L105">            merged.addAll(newRuleIds);</span>
+        }
+<span class="fc" id="L107">        int updatedBestScore = Math.min(bestScore, newScore);</span>
+<span class="fc" id="L108">        int updatedMinDepth = Math.min(minDepthSeen, newMinDepth);</span>
+<span class="pc bpc" id="L109" title="1 of 2 branches missed.">        String candidatePath = newPathId == null ? &quot;&quot; : newPathId;</span>
+<span class="pc bpc" id="L110" title="1 of 6 branches missed.">        boolean knownDepthImprovement = newBestScoreDepth != UNKNOWN_BEST_SCORE_DEPTH</span>
+            &amp;&amp; (bestScoreDepth == UNKNOWN_BEST_SCORE_DEPTH || newBestScoreDepth &lt; bestScoreDepth);
+<span class="fc bfc" id="L112" title="All 2 branches covered.">        boolean fillsMissingPath = newBestScoreDepth == bestScoreDepth</span>
+<span class="pc bpc" id="L113" title="1 of 4 branches missed.">            &amp;&amp; bestKnownPathId.isEmpty() &amp;&amp; !candidatePath.isEmpty();</span>
+<span class="fc bfc" id="L114" title="All 8 branches covered.">        boolean replaceBest = newScore &lt; bestScore</span>
+            || (newScore == bestScore &amp;&amp; (knownDepthImprovement || fillsMissingPath));
+<span class="fc bfc" id="L116" title="All 2 branches covered.">        int updatedBestScoreDepth = replaceBest ? newBestScoreDepth : bestScoreDepth;</span>
+<span class="fc bfc" id="L117" title="All 2 branches covered.">        String updatedBestPath = replaceBest ? candidatePath : bestKnownPathId;</span>
+<span class="fc" id="L118">        return new TranspositionEntry(</span>
             canonicalHash,
             canonicalExpression,
             updatedBestScore,
             updatedMinDepth,
+            updatedBestScoreDepth,
             updatedBestPath,
             merged,
             visitCount + 1,
             firstSeen,
-<span class="pc bpc" id="L84" title="2 of 4 branches missed.">            now == null || now.isBefore(lastSeen) ? lastSeen : now</span>
+<span class="pc bpc" id="L128" title="2 of 4 branches missed.">            now == null || now.isBefore(lastSeen) ? lastSeen : now</span>
         );
     }
 }

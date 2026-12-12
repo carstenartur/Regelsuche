@@ -2596,349 +2596,351 @@ public class WebWorkbenchServer {
 <span class="nc" id="L2596">                        inner.property(&quot;canonicalExpression&quot;, e.canonicalExpression());</span>
 <span class="nc" id="L2597">                        inner.property(&quot;bestScore&quot;, e.bestScore());</span>
 <span class="nc" id="L2598">                        inner.property(&quot;minDepthSeen&quot;, e.minDepthSeen());</span>
-<span class="nc" id="L2599">                        inner.property(&quot;bestKnownPathId&quot;, e.bestKnownPathId());</span>
-<span class="nc" id="L2600">                        inner.stringArray(&quot;reachedByRuleIds&quot;,</span>
-<span class="nc" id="L2601">                            new java.util.ArrayList&lt;&gt;(e.reachedByRuleIds()));</span>
-<span class="nc" id="L2602">                        inner.property(&quot;visitCount&quot;, e.visitCount());</span>
-<span class="nc" id="L2603">                        inner.property(&quot;firstSeen&quot;, e.firstSeen().toString());</span>
-<span class="nc" id="L2604">                        inner.property(&quot;lastSeen&quot;, e.lastSeen().toString());</span>
-<span class="nc" id="L2605">                    })));</span>
-<span class="nc" id="L2606">                w.endObject();</span>
-<span class="nc" id="L2607">                sendJson(exchange, 200, w.toString());</span>
-<span class="nc" id="L2608">            }</span>
-<span class="fc" id="L2609">            case &quot;pruning&quot; -&gt; sendJson(exchange, 200, renderPruningDecisionsJson());</span>
+<span class="nc" id="L2599">                        inner.property(&quot;bestScoreDepth&quot;, e.bestScoreDepth());</span>
+<span class="nc" id="L2600">                        inner.property(&quot;bestKnownPathId&quot;, e.bestKnownPathId());</span>
+<span class="nc" id="L2601">                        inner.stringArray(&quot;reachedByRuleIds&quot;,</span>
+<span class="nc" id="L2602">                            new java.util.ArrayList&lt;&gt;(e.reachedByRuleIds()));</span>
+<span class="nc" id="L2603">                        inner.property(&quot;visitCount&quot;, e.visitCount());</span>
+<span class="nc" id="L2604">                        inner.property(&quot;firstSeen&quot;, e.firstSeen().toString());</span>
+<span class="nc" id="L2605">                        inner.property(&quot;lastSeen&quot;, e.lastSeen().toString());</span>
+<span class="nc" id="L2606">                    })));</span>
+<span class="nc" id="L2607">                w.endObject();</span>
+<span class="nc" id="L2608">                sendJson(exchange, 200, w.toString());</span>
+<span class="nc" id="L2609">            }</span>
+<span class="fc" id="L2610">            case &quot;pruning&quot; -&gt; sendJson(exchange, 200, renderPruningDecisionsJson());</span>
             case &quot;macros&quot; -&gt; {
-<span class="nc" id="L2611">                w.beginObject();</span>
-<span class="nc" id="L2612">                w.array(&quot;macros&quot;, arr -&gt; inventoryRepository.findAll().stream()</span>
-<span class="nc bnc" id="L2613" title="All 4 branches missed.">                    .filter(r -&gt; r.occurrenceCount() &gt; 0 || r.confidenceScore() &gt; 0)</span>
-<span class="nc" id="L2614">                    .forEach(r -&gt; arr.objectValue(inner -&gt; {</span>
-<span class="nc" id="L2615">                        inner.property(&quot;id&quot;, r.id());</span>
-<span class="nc" id="L2616">                        inner.property(&quot;leftPattern&quot;, r.leftPattern());</span>
-<span class="nc" id="L2617">                        inner.property(&quot;rightPattern&quot;, r.rightPattern());</span>
-<span class="nc" id="L2618">                        inner.property(&quot;occurrenceCount&quot;, r.occurrenceCount());</span>
-<span class="nc" id="L2619">                        inner.property(&quot;confidenceScore&quot;, r.confidenceScore());</span>
-<span class="nc" id="L2620">                        inner.property(&quot;averageImprovement&quot;, r.averageImprovement());</span>
-<span class="nc" id="L2621">                        inner.stringArray(&quot;supportingPathIds&quot;, r.supportingPathIds());</span>
-<span class="nc" id="L2622">                        inner.property(&quot;enabled&quot;, inventoryRepository.isEnabled(r.id()));</span>
-<span class="nc" id="L2623">                    })));</span>
-<span class="nc" id="L2624">                w.endObject();</span>
-<span class="nc" id="L2625">                sendJson(exchange, 200, w.toString());</span>
-<span class="nc" id="L2626">            }</span>
+<span class="nc" id="L2612">                w.beginObject();</span>
+<span class="nc" id="L2613">                w.array(&quot;macros&quot;, arr -&gt; inventoryRepository.findAll().stream()</span>
+<span class="nc bnc" id="L2614" title="All 4 branches missed.">                    .filter(r -&gt; r.occurrenceCount() &gt; 0 || r.confidenceScore() &gt; 0)</span>
+<span class="nc" id="L2615">                    .forEach(r -&gt; arr.objectValue(inner -&gt; {</span>
+<span class="nc" id="L2616">                        inner.property(&quot;id&quot;, r.id());</span>
+<span class="nc" id="L2617">                        inner.property(&quot;leftPattern&quot;, r.leftPattern());</span>
+<span class="nc" id="L2618">                        inner.property(&quot;rightPattern&quot;, r.rightPattern());</span>
+<span class="nc" id="L2619">                        inner.property(&quot;occurrenceCount&quot;, r.occurrenceCount());</span>
+<span class="nc" id="L2620">                        inner.property(&quot;confidenceScore&quot;, r.confidenceScore());</span>
+<span class="nc" id="L2621">                        inner.property(&quot;averageImprovement&quot;, r.averageImprovement());</span>
+<span class="nc" id="L2622">                        inner.stringArray(&quot;supportingPathIds&quot;, r.supportingPathIds());</span>
+<span class="nc" id="L2623">                        inner.property(&quot;enabled&quot;, inventoryRepository.isEnabled(r.id()));</span>
+<span class="nc" id="L2624">                    })));</span>
+<span class="nc" id="L2625">                w.endObject();</span>
+<span class="nc" id="L2626">                sendJson(exchange, 200, w.toString());</span>
+<span class="nc" id="L2627">            }</span>
             case &quot;universal&quot; -&gt; {
                 // Surfaces the top universal patterns + cross-task rule
                 // coverage so the workbench UI can show &quot;the moves that work
                 // everywhere&quot; — see GlobalMemoryService for the scoring rule.
-<span class="fc" id="L2631">                de.regelsuche.search.memory.GlobalMemoryService global =</span>
-<span class="fc" id="L2632">                    new de.regelsuche.search.memory.GlobalMemoryService(searchMemory.table());</span>
-<span class="fc" id="L2633">                java.time.Instant now = java.time.Instant.now();</span>
-<span class="fc" id="L2634">                var topPatterns = global.topUniversalPatterns(20, now);</span>
-<span class="fc" id="L2635">                java.util.Map&lt;String, Integer&gt; coverage = global.ruleCoverage();</span>
-<span class="fc" id="L2636">                w.beginObject();</span>
-<span class="fc" id="L2637">                w.property(&quot;size&quot;, searchMemory.table().size());</span>
-<span class="fc" id="L2638">                w.array(&quot;patterns&quot;, arr -&gt; topPatterns.forEach(entry -&gt;</span>
-<span class="nc" id="L2639">                    arr.objectValue(inner -&gt; {</span>
-<span class="nc" id="L2640">                        inner.property(&quot;canonicalHash&quot;, entry.canonicalHash());</span>
-<span class="nc" id="L2641">                        inner.property(&quot;canonicalExpression&quot;, entry.canonicalExpression());</span>
-<span class="nc" id="L2642">                        inner.property(&quot;universalityScore&quot;, global.universalityScore(entry, now));</span>
-<span class="nc" id="L2643">                        inner.property(&quot;visitCount&quot;, entry.visitCount());</span>
-<span class="nc" id="L2644">                        inner.property(&quot;bestScore&quot;, entry.bestScore());</span>
-<span class="nc" id="L2645">                        inner.property(&quot;minDepthSeen&quot;, entry.minDepthSeen());</span>
-<span class="nc" id="L2646">                        inner.property(&quot;bestKnownPathId&quot;, entry.bestKnownPathId());</span>
-<span class="nc" id="L2647">                        inner.stringArray(&quot;reachedByRuleIds&quot;,</span>
-<span class="nc" id="L2648">                            new java.util.ArrayList&lt;&gt;(entry.reachedByRuleIds()));</span>
-<span class="nc" id="L2649">                        inner.property(&quot;firstSeen&quot;, entry.firstSeen().toString());</span>
-<span class="nc" id="L2650">                        inner.property(&quot;lastSeen&quot;, entry.lastSeen().toString());</span>
-<span class="nc" id="L2651">                    })));</span>
-<span class="fc" id="L2652">                w.array(&quot;ruleCoverage&quot;, arr -&gt; coverage.forEach((ruleId, count) -&gt;</span>
-<span class="nc" id="L2653">                    arr.objectValue(inner -&gt; {</span>
-<span class="nc" id="L2654">                        inner.property(&quot;ruleId&quot;, ruleId);</span>
-<span class="nc" id="L2655">                        inner.property(&quot;coverage&quot;, count);</span>
-<span class="nc" id="L2656">                    })));</span>
-<span class="fc" id="L2657">                w.endObject();</span>
-<span class="fc" id="L2658">                sendJson(exchange, 200, w.toString());</span>
-<span class="fc" id="L2659">            }</span>
+<span class="fc" id="L2632">                de.regelsuche.search.memory.GlobalMemoryService global =</span>
+<span class="fc" id="L2633">                    new de.regelsuche.search.memory.GlobalMemoryService(searchMemory.table());</span>
+<span class="fc" id="L2634">                java.time.Instant now = java.time.Instant.now();</span>
+<span class="fc" id="L2635">                var topPatterns = global.topUniversalPatterns(20, now);</span>
+<span class="fc" id="L2636">                java.util.Map&lt;String, Integer&gt; coverage = global.ruleCoverage();</span>
+<span class="fc" id="L2637">                w.beginObject();</span>
+<span class="fc" id="L2638">                w.property(&quot;size&quot;, searchMemory.table().size());</span>
+<span class="fc" id="L2639">                w.array(&quot;patterns&quot;, arr -&gt; topPatterns.forEach(entry -&gt;</span>
+<span class="nc" id="L2640">                    arr.objectValue(inner -&gt; {</span>
+<span class="nc" id="L2641">                        inner.property(&quot;canonicalHash&quot;, entry.canonicalHash());</span>
+<span class="nc" id="L2642">                        inner.property(&quot;canonicalExpression&quot;, entry.canonicalExpression());</span>
+<span class="nc" id="L2643">                        inner.property(&quot;universalityScore&quot;, global.universalityScore(entry, now));</span>
+<span class="nc" id="L2644">                        inner.property(&quot;visitCount&quot;, entry.visitCount());</span>
+<span class="nc" id="L2645">                        inner.property(&quot;bestScore&quot;, entry.bestScore());</span>
+<span class="nc" id="L2646">                        inner.property(&quot;minDepthSeen&quot;, entry.minDepthSeen());</span>
+<span class="nc" id="L2647">                        inner.property(&quot;bestScoreDepth&quot;, entry.bestScoreDepth());</span>
+<span class="nc" id="L2648">                        inner.property(&quot;bestKnownPathId&quot;, entry.bestKnownPathId());</span>
+<span class="nc" id="L2649">                        inner.stringArray(&quot;reachedByRuleIds&quot;,</span>
+<span class="nc" id="L2650">                            new java.util.ArrayList&lt;&gt;(entry.reachedByRuleIds()));</span>
+<span class="nc" id="L2651">                        inner.property(&quot;firstSeen&quot;, entry.firstSeen().toString());</span>
+<span class="nc" id="L2652">                        inner.property(&quot;lastSeen&quot;, entry.lastSeen().toString());</span>
+<span class="nc" id="L2653">                    })));</span>
+<span class="fc" id="L2654">                w.array(&quot;ruleCoverage&quot;, arr -&gt; coverage.forEach((ruleId, count) -&gt;</span>
+<span class="nc" id="L2655">                    arr.objectValue(inner -&gt; {</span>
+<span class="nc" id="L2656">                        inner.property(&quot;ruleId&quot;, ruleId);</span>
+<span class="nc" id="L2657">                        inner.property(&quot;coverage&quot;, count);</span>
+<span class="nc" id="L2658">                    })));</span>
+<span class="fc" id="L2659">                w.endObject();</span>
+<span class="fc" id="L2660">                sendJson(exchange, 200, w.toString());</span>
+<span class="fc" id="L2661">            }</span>
             case &quot;&quot; -&gt; {
-<span class="fc" id="L2661">                w.beginObject();</span>
-<span class="fc" id="L2662">                w.property(&quot;size&quot;, searchMemory.table().size());</span>
-<span class="fc" id="L2663">                w.property(&quot;pruningDecisions&quot;, searchMemory.decisions().size());</span>
-<span class="fc" id="L2664">                w.object(&quot;links&quot;, l -&gt; {</span>
-<span class="fc" id="L2665">                    l.property(&quot;states&quot;, &quot;/api/memory/states&quot;);</span>
-<span class="fc" id="L2666">                    l.property(&quot;pruning&quot;, &quot;/api/memory/pruning&quot;);</span>
-<span class="fc" id="L2667">                    l.property(&quot;macros&quot;, &quot;/api/memory/macros&quot;);</span>
-<span class="fc" id="L2668">                    l.property(&quot;universal&quot;, &quot;/api/memory/universal&quot;);</span>
-<span class="fc" id="L2669">                });</span>
-<span class="fc" id="L2670">                w.endObject();</span>
-<span class="fc" id="L2671">                sendJson(exchange, 200, w.toString());</span>
-<span class="fc" id="L2672">            }</span>
-<span class="nc" id="L2673">            default -&gt; sendStatus(exchange, 404, &quot;unknown memory endpoint: &quot; + suffix);</span>
+<span class="fc" id="L2663">                w.beginObject();</span>
+<span class="fc" id="L2664">                w.property(&quot;size&quot;, searchMemory.table().size());</span>
+<span class="fc" id="L2665">                w.property(&quot;pruningDecisions&quot;, searchMemory.decisions().size());</span>
+<span class="fc" id="L2666">                w.object(&quot;links&quot;, l -&gt; {</span>
+<span class="fc" id="L2667">                    l.property(&quot;states&quot;, &quot;/api/memory/states&quot;);</span>
+<span class="fc" id="L2668">                    l.property(&quot;pruning&quot;, &quot;/api/memory/pruning&quot;);</span>
+<span class="fc" id="L2669">                    l.property(&quot;macros&quot;, &quot;/api/memory/macros&quot;);</span>
+<span class="fc" id="L2670">                    l.property(&quot;universal&quot;, &quot;/api/memory/universal&quot;);</span>
+<span class="fc" id="L2671">                });</span>
+<span class="fc" id="L2672">                w.endObject();</span>
+<span class="fc" id="L2673">                sendJson(exchange, 200, w.toString());</span>
+<span class="fc" id="L2674">            }</span>
+<span class="nc" id="L2675">            default -&gt; sendStatus(exchange, 404, &quot;unknown memory endpoint: &quot; + suffix);</span>
         }
-<span class="fc" id="L2675">    }</span>
+<span class="fc" id="L2677">    }</span>
 
     private void handleDemo(HttpExchange exchange) throws IOException {
-<span class="fc" id="L2678">        String path = exchange.getRequestURI().getPath();</span>
-<span class="fc" id="L2679">        String suffix = path.substring(&quot;/api/demo&quot;.length()).replaceFirst(&quot;^/&quot;, &quot;&quot;);</span>
-<span class="fc bfc" id="L2680" title="All 2 branches covered.">        if (suffix.isEmpty()) {</span>
+<span class="fc" id="L2680">        String path = exchange.getRequestURI().getPath();</span>
+<span class="fc" id="L2681">        String suffix = path.substring(&quot;/api/demo&quot;.length()).replaceFirst(&quot;^/&quot;, &quot;&quot;);</span>
+<span class="fc bfc" id="L2682" title="All 2 branches covered.">        if (suffix.isEmpty()) {</span>
             // List all available demos.
-<span class="fc" id="L2682">            JsonWriter writer = new JsonWriter();</span>
-<span class="fc" id="L2683">            writer.beginObject();</span>
-<span class="fc" id="L2684">            writer.array(&quot;demos&quot;, arr -&gt; de.regelsuche.demo.DemoCatalog.all().values().forEach(demo -&gt;</span>
-<span class="fc" id="L2685">                arr.objectValue(inner -&gt; {</span>
-<span class="fc" id="L2686">                    inner.property(&quot;id&quot;, demo.id());</span>
-<span class="fc" id="L2687">                    inner.property(&quot;title&quot;, demo.title());</span>
-<span class="fc" id="L2688">                    inner.property(&quot;description&quot;, demo.description());</span>
-<span class="fc" id="L2689">                    inner.property(&quot;expression&quot;, demo.expression());</span>
-<span class="fc" id="L2690">                    inner.property(&quot;inputType&quot;, demo.inputType().name());</span>
-<span class="fc" id="L2691">                    inner.property(&quot;profile&quot;, demo.profileName());</span>
-<span class="fc" id="L2692">                    inner.property(&quot;expectedHighlight&quot;, demo.expectedHighlight());</span>
-<span class="fc" id="L2693">                    inner.property(&quot;expectedResultExpression&quot;, demo.expectedResultExpression());</span>
-<span class="fc" id="L2694">                    inner.property(&quot;domain&quot;, demo.domain());</span>
-<span class="fc" id="L2695">                })));</span>
-<span class="fc" id="L2696">            writer.endObject();</span>
-<span class="fc" id="L2697">            sendJson(exchange, 200, writer.toString());</span>
-<span class="fc" id="L2698">            return;</span>
+<span class="fc" id="L2684">            JsonWriter writer = new JsonWriter();</span>
+<span class="fc" id="L2685">            writer.beginObject();</span>
+<span class="fc" id="L2686">            writer.array(&quot;demos&quot;, arr -&gt; de.regelsuche.demo.DemoCatalog.all().values().forEach(demo -&gt;</span>
+<span class="fc" id="L2687">                arr.objectValue(inner -&gt; {</span>
+<span class="fc" id="L2688">                    inner.property(&quot;id&quot;, demo.id());</span>
+<span class="fc" id="L2689">                    inner.property(&quot;title&quot;, demo.title());</span>
+<span class="fc" id="L2690">                    inner.property(&quot;description&quot;, demo.description());</span>
+<span class="fc" id="L2691">                    inner.property(&quot;expression&quot;, demo.expression());</span>
+<span class="fc" id="L2692">                    inner.property(&quot;inputType&quot;, demo.inputType().name());</span>
+<span class="fc" id="L2693">                    inner.property(&quot;profile&quot;, demo.profileName());</span>
+<span class="fc" id="L2694">                    inner.property(&quot;expectedHighlight&quot;, demo.expectedHighlight());</span>
+<span class="fc" id="L2695">                    inner.property(&quot;expectedResultExpression&quot;, demo.expectedResultExpression());</span>
+<span class="fc" id="L2696">                    inner.property(&quot;domain&quot;, demo.domain());</span>
+<span class="fc" id="L2697">                })));</span>
+<span class="fc" id="L2698">            writer.endObject();</span>
+<span class="fc" id="L2699">            sendJson(exchange, 200, writer.toString());</span>
+<span class="fc" id="L2700">            return;</span>
         }
-<span class="fc" id="L2700">        de.regelsuche.demo.DemoCatalog.Demo demo = de.regelsuche.demo.DemoCatalog.byId(suffix);</span>
-<span class="pc bpc" id="L2701" title="1 of 2 branches missed.">        if (demo == null) {</span>
-<span class="nc" id="L2702">            sendStatus(exchange, 404, &quot;unknown demo: &quot; + suffix);</span>
-<span class="nc" id="L2703">            return;</span>
+<span class="fc" id="L2702">        de.regelsuche.demo.DemoCatalog.Demo demo = de.regelsuche.demo.DemoCatalog.byId(suffix);</span>
+<span class="pc bpc" id="L2703" title="1 of 2 branches missed.">        if (demo == null) {</span>
+<span class="nc" id="L2704">            sendStatus(exchange, 404, &quot;unknown demo: &quot; + suffix);</span>
+<span class="nc" id="L2705">            return;</span>
         }
-<span class="fc" id="L2705">        String method = exchange.getRequestMethod();</span>
-<span class="pc bpc" id="L2706" title="2 of 4 branches missed.">        if (!&quot;GET&quot;.equalsIgnoreCase(method) &amp;&amp; !&quot;POST&quot;.equalsIgnoreCase(method)) {</span>
-<span class="nc" id="L2707">            sendStatus(exchange, 405, &quot;method not allowed&quot;);</span>
-<span class="nc" id="L2708">            return;</span>
+<span class="fc" id="L2707">        String method = exchange.getRequestMethod();</span>
+<span class="pc bpc" id="L2708" title="2 of 4 branches missed.">        if (!&quot;GET&quot;.equalsIgnoreCase(method) &amp;&amp; !&quot;POST&quot;.equalsIgnoreCase(method)) {</span>
+<span class="nc" id="L2709">            sendStatus(exchange, 405, &quot;method not allowed&quot;);</span>
+<span class="nc" id="L2710">            return;</span>
         }
-<span class="pc bpc" id="L2710" title="1 of 4 branches missed.">        if (&quot;macro-learning&quot;.equals(demo.id()) &amp;&amp; &quot;POST&quot;.equalsIgnoreCase(method)) {</span>
-<span class="fc" id="L2711">            sendJson(exchange, 200, runMacroLearningDemo());</span>
-<span class="fc" id="L2712">            return;</span>
+<span class="pc bpc" id="L2712" title="1 of 4 branches missed.">        if (&quot;macro-learning&quot;.equals(demo.id()) &amp;&amp; &quot;POST&quot;.equalsIgnoreCase(method)) {</span>
+<span class="fc" id="L2713">            sendJson(exchange, 200, runMacroLearningDemo());</span>
+<span class="fc" id="L2714">            return;</span>
         }
-<span class="fc" id="L2714">        de.regelsuche.demo.DemoService demoService =</span>
+<span class="fc" id="L2716">        de.regelsuche.demo.DemoService demoService =</span>
             new de.regelsuche.demo.DemoService(graphStore,
                 new de.regelsuche.transform.AstRewriteTransformationEngine(
-<span class="fc" id="L2717">                    de.regelsuche.demo.DemoRuleSet.rules()),</span>
+<span class="fc" id="L2719">                    de.regelsuche.demo.DemoRuleSet.rules()),</span>
                 searchMemory);
-<span class="fc" id="L2719">        demoService.useProofBridge(leanProofBridgeService);</span>
-<span class="fc" id="L2720">        de.regelsuche.demo.DemoService.DemoRunResult result = demoService.run(demo);</span>
-<span class="pc bpc" id="L2721" title="1 of 4 branches missed.">        if (result.constructionSummary() != null &amp;&amp; result.selectedPath() != null) {</span>
-<span class="fc" id="L2722">            historicalDemoReplay = new HistoricalDemoReplay(result.selectedPath().id(), result.constructionSummary());</span>
+<span class="fc" id="L2721">        demoService.useProofBridge(leanProofBridgeService);</span>
+<span class="fc" id="L2722">        de.regelsuche.demo.DemoService.DemoRunResult result = demoService.run(demo);</span>
+<span class="pc bpc" id="L2723" title="1 of 4 branches missed.">        if (result.constructionSummary() != null &amp;&amp; result.selectedPath() != null) {</span>
+<span class="fc" id="L2724">            historicalDemoReplay = new HistoricalDemoReplay(result.selectedPath().id(), result.constructionSummary());</span>
         }
-<span class="fc" id="L2724">        sendJson(exchange, 200, renderDemoBundle(result));</span>
-<span class="fc" id="L2725">    }</span>
+<span class="fc" id="L2726">        sendJson(exchange, 200, renderDemoBundle(result));</span>
+<span class="fc" id="L2727">    }</span>
 
-<span class="fc" id="L2727">    private record HistoricalDemoReplay(String pathId, HistoricalConstructionDemo.Summary summary) {}</span>
+<span class="fc" id="L2729">    private record HistoricalDemoReplay(String pathId, HistoricalConstructionDemo.Summary summary) {}</span>
 
     private String renderDemoBundle(de.regelsuche.demo.DemoService.DemoRunResult result) {
-<span class="fc" id="L2730">        de.regelsuche.demo.DemoCatalog.Demo demo = result.demo();</span>
-<span class="fc" id="L2731">        var macros = new de.regelsuche.mining.MacroRuleMiner().mine(graphStore.discoveredTransformations());</span>
-<span class="fc" id="L2732">        var known = new de.regelsuche.mining.KnownRuleRepository();</span>
-<span class="fc" id="L2733">        JsonWriter writer = new JsonWriter();</span>
-<span class="fc" id="L2734">        writer.beginObject();</span>
-<span class="fc" id="L2735">        writer.property(&quot;id&quot;, demo.id());</span>
-<span class="fc" id="L2736">        writer.property(&quot;title&quot;, demo.title());</span>
-<span class="fc" id="L2737">        writer.property(&quot;description&quot;, demo.description());</span>
-<span class="fc" id="L2738">        writer.property(&quot;expression&quot;, demo.expression());</span>
+<span class="fc" id="L2732">        de.regelsuche.demo.DemoCatalog.Demo demo = result.demo();</span>
+<span class="fc" id="L2733">        var macros = new de.regelsuche.mining.MacroRuleMiner().mine(graphStore.discoveredTransformations());</span>
+<span class="fc" id="L2734">        var known = new de.regelsuche.mining.KnownRuleRepository();</span>
+<span class="fc" id="L2735">        JsonWriter writer = new JsonWriter();</span>
+<span class="fc" id="L2736">        writer.beginObject();</span>
+<span class="fc" id="L2737">        writer.property(&quot;id&quot;, demo.id());</span>
+<span class="fc" id="L2738">        writer.property(&quot;title&quot;, demo.title());</span>
+<span class="fc" id="L2739">        writer.property(&quot;description&quot;, demo.description());</span>
+<span class="fc" id="L2740">        writer.property(&quot;expression&quot;, demo.expression());</span>
         // Stage 4+: ship a LaTeX rendering of the raw user expression
         // alongside the original ASCII string so the front-end demo banner
         // and &quot;Eingabe&quot; cells can typeset it via KaTeX instead of falling
         // back to a hand-styled ASCII fragment with literal `^`, `*`, `/`.
-<span class="fc" id="L2743">        String expressionLatex =</span>
-<span class="fc" id="L2744">            de.regelsuche.export.MathPresentation.DEFAULT.latex(demo.expression());</span>
-<span class="pc bpc" id="L2745" title="1 of 2 branches missed.">        if (!expressionLatex.isEmpty()) {</span>
-<span class="fc" id="L2746">            writer.property(&quot;expressionLatex&quot;, expressionLatex);</span>
+<span class="fc" id="L2745">        String expressionLatex =</span>
+<span class="fc" id="L2746">            de.regelsuche.export.MathPresentation.DEFAULT.latex(demo.expression());</span>
+<span class="pc bpc" id="L2747" title="1 of 2 branches missed.">        if (!expressionLatex.isEmpty()) {</span>
+<span class="fc" id="L2748">            writer.property(&quot;expressionLatex&quot;, expressionLatex);</span>
         }
-<span class="fc" id="L2748">        writer.property(&quot;inputType&quot;, demo.inputType().name());</span>
-<span class="fc" id="L2749">        writer.property(&quot;profile&quot;, demo.profileName());</span>
-<span class="fc" id="L2750">        writer.property(&quot;expectedHighlight&quot;, demo.expectedHighlight());</span>
-<span class="fc" id="L2751">        writer.property(&quot;expectedResultExpression&quot;, demo.expectedResultExpression());</span>
-<span class="fc" id="L2752">        writer.property(&quot;domain&quot;, demo.domain());</span>
-<span class="fc" id="L2753">        writer.property(&quot;expressionType&quot;, result.expressionType().name());</span>
-<span class="fc" id="L2754">        writer.property(&quot;comparatorFlipped&quot;, result.comparatorFlipped());</span>
-<span class="fc bfc" id="L2755" title="All 2 branches covered.">        if (!result.inputLatex().isEmpty()) {</span>
-<span class="fc" id="L2756">            writer.property(&quot;inputLatex&quot;, result.inputLatex());</span>
+<span class="fc" id="L2750">        writer.property(&quot;inputType&quot;, demo.inputType().name());</span>
+<span class="fc" id="L2751">        writer.property(&quot;profile&quot;, demo.profileName());</span>
+<span class="fc" id="L2752">        writer.property(&quot;expectedHighlight&quot;, demo.expectedHighlight());</span>
+<span class="fc" id="L2753">        writer.property(&quot;expectedResultExpression&quot;, demo.expectedResultExpression());</span>
+<span class="fc" id="L2754">        writer.property(&quot;domain&quot;, demo.domain());</span>
+<span class="fc" id="L2755">        writer.property(&quot;expressionType&quot;, result.expressionType().name());</span>
+<span class="fc" id="L2756">        writer.property(&quot;comparatorFlipped&quot;, result.comparatorFlipped());</span>
+<span class="fc bfc" id="L2757" title="All 2 branches covered.">        if (!result.inputLatex().isEmpty()) {</span>
+<span class="fc" id="L2758">            writer.property(&quot;inputLatex&quot;, result.inputLatex());</span>
         }
-<span class="fc bfc" id="L2758" title="All 2 branches covered.">        if (!result.resultLatex().isEmpty()) {</span>
-<span class="fc" id="L2759">            writer.property(&quot;resultLatex&quot;, result.resultLatex());</span>
+<span class="fc bfc" id="L2760" title="All 2 branches covered.">        if (!result.resultLatex().isEmpty()) {</span>
+<span class="fc" id="L2761">            writer.property(&quot;resultLatex&quot;, result.resultLatex());</span>
         }
-<span class="fc bfc" id="L2761" title="All 2 branches covered.">        if (result.constructionSummary() != null) {</span>
-<span class="fc" id="L2762">            writeConstructionSummary(writer, result.constructionSummary());</span>
+<span class="fc bfc" id="L2763" title="All 2 branches covered.">        if (result.constructionSummary() != null) {</span>
+<span class="fc" id="L2764">            writeConstructionSummary(writer, result.constructionSummary());</span>
         }
-<span class="fc bfc" id="L2764" title="All 2 branches covered.">        if (result.proofOutcome() != null) {</span>
-<span class="fc" id="L2765">            writer.object(&quot;proofOutcome&quot;, po -&gt; {</span>
-<span class="fc" id="L2766">                var outcome = result.proofOutcome();</span>
-<span class="fc" id="L2767">                po.property(&quot;proofStatus&quot;, outcome.candidate().proofStatus().name());</span>
-<span class="fc bfc" id="L2768" title="All 2 branches covered.">                if (outcome.execution() != null) {</span>
-<span class="fc" id="L2769">                    po.property(&quot;proverStatus&quot;, outcome.execution().status().name());</span>
-<span class="fc" id="L2770">                    po.property(&quot;exitCode&quot;, outcome.execution().exitCode());</span>
-<span class="fc" id="L2771">                    po.property(&quot;stdout&quot;, outcome.execution().stdout());</span>
-<span class="fc" id="L2772">                    po.property(&quot;stderr&quot;, outcome.execution().stderr());</span>
-<span class="fc" id="L2773">                    po.property(&quot;elapsedMillis&quot;, outcome.execution().durationMillis());</span>
+<span class="fc bfc" id="L2766" title="All 2 branches covered.">        if (result.proofOutcome() != null) {</span>
+<span class="fc" id="L2767">            writer.object(&quot;proofOutcome&quot;, po -&gt; {</span>
+<span class="fc" id="L2768">                var outcome = result.proofOutcome();</span>
+<span class="fc" id="L2769">                po.property(&quot;proofStatus&quot;, outcome.candidate().proofStatus().name());</span>
+<span class="fc bfc" id="L2770" title="All 2 branches covered.">                if (outcome.execution() != null) {</span>
+<span class="fc" id="L2771">                    po.property(&quot;proverStatus&quot;, outcome.execution().status().name());</span>
+<span class="fc" id="L2772">                    po.property(&quot;exitCode&quot;, outcome.execution().exitCode());</span>
+<span class="fc" id="L2773">                    po.property(&quot;stdout&quot;, outcome.execution().stdout());</span>
+<span class="fc" id="L2774">                    po.property(&quot;stderr&quot;, outcome.execution().stderr());</span>
+<span class="fc" id="L2775">                    po.property(&quot;elapsedMillis&quot;, outcome.execution().durationMillis());</span>
                 }
-<span class="pc bpc" id="L2775" title="1 of 2 branches missed.">                if (outcome.attempt() != null) {</span>
-<span class="fc" id="L2776">                    po.property(&quot;artifact&quot;, outcome.attempt().artifact());</span>
-<span class="fc" id="L2777">                    po.property(&quot;tool&quot;, outcome.attempt().tool());</span>
+<span class="pc bpc" id="L2777" title="1 of 2 branches missed.">                if (outcome.attempt() != null) {</span>
+<span class="fc" id="L2778">                    po.property(&quot;artifact&quot;, outcome.attempt().artifact());</span>
+<span class="fc" id="L2779">                    po.property(&quot;tool&quot;, outcome.attempt().tool());</span>
                 }
-<span class="fc" id="L2779">            });</span>
+<span class="fc" id="L2781">            });</span>
         }
-<span class="fc" id="L2781">        writer.property(&quot;canonicalTargetExpression&quot;,</span>
-<span class="fc bfc" id="L2782" title="All 2 branches covered.">            result.canonicalTargetExpression() == null ? &quot;&quot; : result.canonicalTargetExpression());</span>
-<span class="fc" id="L2783">        writer.property(&quot;rootExpression&quot;, result.rootExpression());</span>
-<span class="fc" id="L2784">        writer.property(&quot;targetReached&quot;, result.targetReached());</span>
-<span class="fc" id="L2785">        writer.stringArray(&quot;assumptions&quot;, result.assumptions());</span>
-<span class="fc" id="L2786">        writer.object(&quot;metrics&quot;, m -&gt; {</span>
-<span class="fc" id="L2787">            m.property(&quot;nodes&quot;, result.nodesSaved());</span>
-<span class="fc" id="L2788">            m.property(&quot;edges&quot;, result.edgesSaved());</span>
-<span class="fc" id="L2789">            m.property(&quot;pathsDiscovered&quot;, result.pathsDiscovered());</span>
-<span class="fc" id="L2790">            m.property(&quot;elapsedMillis&quot;, result.elapsedMillis());</span>
-<span class="fc" id="L2791">            m.property(&quot;identitiesFound&quot;, macros.size());</span>
-<span class="fc" id="L2792">            m.property(&quot;appliedRuleCount&quot;, result.appliedRuleIds().size());</span>
-<span class="fc" id="L2793">        });</span>
-<span class="fc" id="L2794">        writePath(writer, &quot;selectedPath&quot;, result.selectedPath());</span>
-<span class="fc" id="L2795">        writePath(writer, &quot;bestPath&quot;, result.bestPath());</span>
-<span class="fc" id="L2796">        writePath(writer, &quot;targetPath&quot;, result.targetPath());</span>
-<span class="fc" id="L2797">        writer.array(&quot;identities&quot;, arr -&gt; macros.forEach(macro -&gt;</span>
-<span class="fc" id="L2798">            arr.objectValue(inner -&gt; {</span>
-<span class="fc" id="L2799">                inner.property(&quot;id&quot;, macro.id());</span>
-<span class="fc" id="L2800">                inner.property(&quot;leftPattern&quot;, macro.leftPattern());</span>
-<span class="fc" id="L2801">                inner.property(&quot;rightPattern&quot;, macro.rightPattern());</span>
+<span class="fc" id="L2783">        writer.property(&quot;canonicalTargetExpression&quot;,</span>
+<span class="fc bfc" id="L2784" title="All 2 branches covered.">            result.canonicalTargetExpression() == null ? &quot;&quot; : result.canonicalTargetExpression());</span>
+<span class="fc" id="L2785">        writer.property(&quot;rootExpression&quot;, result.rootExpression());</span>
+<span class="fc" id="L2786">        writer.property(&quot;targetReached&quot;, result.targetReached());</span>
+<span class="fc" id="L2787">        writer.stringArray(&quot;assumptions&quot;, result.assumptions());</span>
+<span class="fc" id="L2788">        writer.object(&quot;metrics&quot;, m -&gt; {</span>
+<span class="fc" id="L2789">            m.property(&quot;nodes&quot;, result.nodesSaved());</span>
+<span class="fc" id="L2790">            m.property(&quot;edges&quot;, result.edgesSaved());</span>
+<span class="fc" id="L2791">            m.property(&quot;pathsDiscovered&quot;, result.pathsDiscovered());</span>
+<span class="fc" id="L2792">            m.property(&quot;elapsedMillis&quot;, result.elapsedMillis());</span>
+<span class="fc" id="L2793">            m.property(&quot;identitiesFound&quot;, macros.size());</span>
+<span class="fc" id="L2794">            m.property(&quot;appliedRuleCount&quot;, result.appliedRuleIds().size());</span>
+<span class="fc" id="L2795">        });</span>
+<span class="fc" id="L2796">        writePath(writer, &quot;selectedPath&quot;, result.selectedPath());</span>
+<span class="fc" id="L2797">        writePath(writer, &quot;bestPath&quot;, result.bestPath());</span>
+<span class="fc" id="L2798">        writePath(writer, &quot;targetPath&quot;, result.targetPath());</span>
+<span class="fc" id="L2799">        writer.array(&quot;identities&quot;, arr -&gt; macros.forEach(macro -&gt;</span>
+<span class="fc" id="L2800">            arr.objectValue(inner -&gt; {</span>
+<span class="fc" id="L2801">                inner.property(&quot;id&quot;, macro.id());</span>
+<span class="fc" id="L2802">                inner.property(&quot;leftPattern&quot;, macro.leftPattern());</span>
+<span class="fc" id="L2803">                inner.property(&quot;rightPattern&quot;, macro.rightPattern());</span>
                 // Stage 4+: KaTeX-ready LaTeX of the pattern endpoints so
                 // the identities list in the demo summary can render the
                 // pattern visually instead of as raw `*`/`^` ASCII.
-<span class="fc" id="L2805">                String leftPatternLatex = de.regelsuche.export.MathPresentation.DEFAULT</span>
-<span class="fc" id="L2806">                    .latex(macro.leftPattern());</span>
-<span class="fc" id="L2807">                String rightPatternLatex = de.regelsuche.export.MathPresentation.DEFAULT</span>
-<span class="fc" id="L2808">                    .latex(macro.rightPattern());</span>
-<span class="pc bpc" id="L2809" title="1 of 2 branches missed.">                if (!leftPatternLatex.isEmpty()) {</span>
-<span class="fc" id="L2810">                    inner.property(&quot;leftPatternLatex&quot;, leftPatternLatex);</span>
+<span class="fc" id="L2807">                String leftPatternLatex = de.regelsuche.export.MathPresentation.DEFAULT</span>
+<span class="fc" id="L2808">                    .latex(macro.leftPattern());</span>
+<span class="fc" id="L2809">                String rightPatternLatex = de.regelsuche.export.MathPresentation.DEFAULT</span>
+<span class="fc" id="L2810">                    .latex(macro.rightPattern());</span>
+<span class="pc bpc" id="L2811" title="1 of 2 branches missed.">                if (!leftPatternLatex.isEmpty()) {</span>
+<span class="fc" id="L2812">                    inner.property(&quot;leftPatternLatex&quot;, leftPatternLatex);</span>
                 }
-<span class="pc bpc" id="L2812" title="1 of 2 branches missed.">                if (!rightPatternLatex.isEmpty()) {</span>
-<span class="fc" id="L2813">                    inner.property(&quot;rightPatternLatex&quot;, rightPatternLatex);</span>
+<span class="pc bpc" id="L2814" title="1 of 2 branches missed.">                if (!rightPatternLatex.isEmpty()) {</span>
+<span class="fc" id="L2815">                    inner.property(&quot;rightPatternLatex&quot;, rightPatternLatex);</span>
                 }
-<span class="fc" id="L2815">                inner.property(&quot;occurrences&quot;, macro.occurrences());</span>
-<span class="fc" id="L2816">                inner.property(&quot;compressionRatio&quot;, macro.compressionRatio());</span>
-<span class="fc" id="L2817">                inner.property(&quot;proofStatus&quot;, macro.proofStatus().name());</span>
-<span class="fc" id="L2818">                inner.property(&quot;knownRuleStatus&quot;,</span>
-<span class="fc" id="L2819">                    known.statusFor(macro.leftPattern(), macro.rightPattern()).name());</span>
-<span class="fc" id="L2820">                inner.property(&quot;domain&quot;,</span>
-<span class="fc" id="L2821">                    new de.regelsuche.mining.MacroDomainInferrer().inferDomain(macro));</span>
-<span class="fc" id="L2822">            })));</span>
-<span class="fc" id="L2823">        writer.object(&quot;links&quot;, l -&gt; {</span>
-<span class="fc" id="L2824">            l.property(&quot;searchGraph&quot;, &quot;/api/search-graph&quot;);</span>
-<span class="fc" id="L2825">            l.property(&quot;semanticSearchGraph&quot;, &quot;/api/search-graph/semantic&quot;);</span>
-<span class="fc" id="L2826">            l.property(&quot;paths&quot;, &quot;/api/paths&quot;);</span>
-<span class="fc" id="L2827">            l.property(&quot;identities&quot;, &quot;/api/identities&quot;);</span>
-<span class="fc" id="L2828">            l.property(&quot;candidates&quot;, &quot;/api/candidates&quot;);</span>
-<span class="fc" id="L2829">            l.property(&quot;inventory&quot;, &quot;/api/inventory&quot;);</span>
-<span class="fc" id="L2830">            l.property(&quot;reportMarkdown&quot;, &quot;/api/exports/search-analysis-report.md&quot;);</span>
-<span class="fc" id="L2831">            l.property(&quot;reportLatex&quot;, &quot;/api/exports/search-analysis-report.tex&quot;);</span>
-<span class="fc" id="L2832">            l.property(&quot;reportJson&quot;, &quot;/api/exports/search-analysis-report.json&quot;);</span>
-<span class="fc" id="L2833">            l.property(&quot;searchGraphMermaid&quot;, &quot;/api/exports/search-graph.mmd&quot;);</span>
-<span class="fc" id="L2834">            l.property(&quot;searchGraphGraphMl&quot;, &quot;/api/exports/search-graph.graphml&quot;);</span>
-<span class="fc" id="L2835">            l.property(&quot;reportBundleZip&quot;, &quot;/api/exports/bundle.zip&quot;);</span>
-<span class="fc" id="L2836">            l.property(&quot;analyzeMove&quot;, &quot;/api/analyze/move?expression=&quot; + demo.expression());</span>
-<span class="fc" id="L2837">        });</span>
-<span class="fc" id="L2838">        writer.endObject();</span>
-<span class="fc" id="L2839">        return writer.toString();</span>
+<span class="fc" id="L2817">                inner.property(&quot;occurrences&quot;, macro.occurrences());</span>
+<span class="fc" id="L2818">                inner.property(&quot;compressionRatio&quot;, macro.compressionRatio());</span>
+<span class="fc" id="L2819">                inner.property(&quot;proofStatus&quot;, macro.proofStatus().name());</span>
+<span class="fc" id="L2820">                inner.property(&quot;knownRuleStatus&quot;,</span>
+<span class="fc" id="L2821">                    known.statusFor(macro.leftPattern(), macro.rightPattern()).name());</span>
+<span class="fc" id="L2822">                inner.property(&quot;domain&quot;,</span>
+<span class="fc" id="L2823">                    new de.regelsuche.mining.MacroDomainInferrer().inferDomain(macro));</span>
+<span class="fc" id="L2824">            })));</span>
+<span class="fc" id="L2825">        writer.object(&quot;links&quot;, l -&gt; {</span>
+<span class="fc" id="L2826">            l.property(&quot;searchGraph&quot;, &quot;/api/search-graph&quot;);</span>
+<span class="fc" id="L2827">            l.property(&quot;semanticSearchGraph&quot;, &quot;/api/search-graph/semantic&quot;);</span>
+<span class="fc" id="L2828">            l.property(&quot;paths&quot;, &quot;/api/paths&quot;);</span>
+<span class="fc" id="L2829">            l.property(&quot;identities&quot;, &quot;/api/identities&quot;);</span>
+<span class="fc" id="L2830">            l.property(&quot;candidates&quot;, &quot;/api/candidates&quot;);</span>
+<span class="fc" id="L2831">            l.property(&quot;inventory&quot;, &quot;/api/inventory&quot;);</span>
+<span class="fc" id="L2832">            l.property(&quot;reportMarkdown&quot;, &quot;/api/exports/search-analysis-report.md&quot;);</span>
+<span class="fc" id="L2833">            l.property(&quot;reportLatex&quot;, &quot;/api/exports/search-analysis-report.tex&quot;);</span>
+<span class="fc" id="L2834">            l.property(&quot;reportJson&quot;, &quot;/api/exports/search-analysis-report.json&quot;);</span>
+<span class="fc" id="L2835">            l.property(&quot;searchGraphMermaid&quot;, &quot;/api/exports/search-graph.mmd&quot;);</span>
+<span class="fc" id="L2836">            l.property(&quot;searchGraphGraphMl&quot;, &quot;/api/exports/search-graph.graphml&quot;);</span>
+<span class="fc" id="L2837">            l.property(&quot;reportBundleZip&quot;, &quot;/api/exports/bundle.zip&quot;);</span>
+<span class="fc" id="L2838">            l.property(&quot;analyzeMove&quot;, &quot;/api/analyze/move?expression=&quot; + demo.expression());</span>
+<span class="fc" id="L2839">        });</span>
+<span class="fc" id="L2840">        writer.endObject();</span>
+<span class="fc" id="L2841">        return writer.toString();</span>
     }
 
     private static void writeConstructionSummary(JsonWriter writer, HistoricalConstructionDemo.Summary summary) {
-<span class="fc" id="L2843">        var budget = summary.budget();</span>
-<span class="fc" id="L2844">        writer.object(&quot;constructionSummary&quot;, object -&gt; object</span>
-<span class="fc" id="L2845">            .property(&quot;goal&quot;, summary.goal().name())</span>
-<span class="fc" id="L2846">            .property(&quot;profile&quot;, summary.profile().name())</span>
-<span class="fc" id="L2847">            .property(&quot;totalWork&quot;, summary.totalWork())</span>
-<span class="fc" id="L2848">            .object(&quot;budget&quot;, value -&gt; value</span>
-<span class="fc" id="L2849">                .property(&quot;maxPrimitiveSteps&quot;, budget.maxPrimitiveSteps())</span>
-<span class="fc" id="L2850">                .property(&quot;maxSearchDepth&quot;, budget.maxSearchDepth())</span>
-<span class="fc" id="L2851">                .property(&quot;maxTheoryWork&quot;, budget.maxTheoryWork())</span>
-<span class="fc" id="L2852">                .property(&quot;maxStates&quot;, budget.maxStates())</span>
-<span class="fc" id="L2853">                .property(&quot;totalWork&quot;, budget.totalWork())</span>
-<span class="fc" id="L2854">                .property(&quot;maxComplexityDebt&quot;, budget.maxComplexityDebt()))</span>
-<span class="fc" id="L2855">            .array(&quot;steps&quot;, values -&gt; summary.steps().forEach(step -&gt; values.objectValue(value -&gt; value</span>
-<span class="fc" id="L2856">                .property(&quot;stepIndex&quot;, step.stepIndex())</span>
-<span class="fc" id="L2857">                .property(&quot;sourceExpression&quot;, step.sourceExpression())</span>
-<span class="fc" id="L2858">                .property(&quot;targetExpression&quot;, step.targetExpression())</span>
-<span class="fc" id="L2859">                .property(&quot;ruleId&quot;, step.ruleId())</span>
-<span class="fc" id="L2860">                .property(&quot;sourceKind&quot;, step.sourceKind().name())</span>
-<span class="fc" id="L2861">                .property(&quot;provenanceHash&quot;, step.provenanceHash())</span>
-<span class="fc" id="L2862">                .object(&quot;verification&quot;, verification -&gt; verification</span>
-<span class="fc" id="L2863">                    .property(&quot;accepted&quot;, step.verification().accepted())</span>
-<span class="fc" id="L2864">                    .property(&quot;work&quot;, step.verification().work())</span>
-<span class="fc" id="L2865">                    .property(&quot;reason&quot;, step.verification().reason())</span>
-<span class="fc" id="L2866">                    .stringArray(&quot;receipts&quot;, step.verification().receipts()))))));</span>
-<span class="fc" id="L2867">    }</span>
+<span class="fc" id="L2845">        var budget = summary.budget();</span>
+<span class="fc" id="L2846">        writer.object(&quot;constructionSummary&quot;, object -&gt; object</span>
+<span class="fc" id="L2847">            .property(&quot;goal&quot;, summary.goal().name())</span>
+<span class="fc" id="L2848">            .property(&quot;profile&quot;, summary.profile().name())</span>
+<span class="fc" id="L2849">            .property(&quot;totalWork&quot;, summary.totalWork())</span>
+<span class="fc" id="L2850">            .object(&quot;budget&quot;, value -&gt; value</span>
+<span class="fc" id="L2851">                .property(&quot;maxPrimitiveSteps&quot;, budget.maxPrimitiveSteps())</span>
+<span class="fc" id="L2852">                .property(&quot;maxSearchDepth&quot;, budget.maxSearchDepth())</span>
+<span class="fc" id="L2853">                .property(&quot;maxTheoryWork&quot;, budget.maxTheoryWork())</span>
+<span class="fc" id="L2854">                .property(&quot;maxStates&quot;, budget.maxStates())</span>
+<span class="fc" id="L2855">                .property(&quot;totalWork&quot;, budget.totalWork())</span>
+<span class="fc" id="L2856">                .property(&quot;maxComplexityDebt&quot;, budget.maxComplexityDebt()))</span>
+<span class="fc" id="L2857">            .array(&quot;steps&quot;, values -&gt; summary.steps().forEach(step -&gt; values.objectValue(value -&gt; value</span>
+<span class="fc" id="L2858">                .property(&quot;stepIndex&quot;, step.stepIndex())</span>
+<span class="fc" id="L2859">                .property(&quot;sourceExpression&quot;, step.sourceExpression())</span>
+<span class="fc" id="L2860">                .property(&quot;targetExpression&quot;, step.targetExpression())</span>
+<span class="fc" id="L2861">                .property(&quot;ruleId&quot;, step.ruleId())</span>
+<span class="fc" id="L2862">                .property(&quot;sourceKind&quot;, step.sourceKind().name())</span>
+<span class="fc" id="L2863">                .property(&quot;provenanceHash&quot;, step.provenanceHash())</span>
+<span class="fc" id="L2864">                .object(&quot;verification&quot;, verification -&gt; verification</span>
+<span class="fc" id="L2865">                    .property(&quot;accepted&quot;, step.verification().accepted())</span>
+<span class="fc" id="L2866">                    .property(&quot;work&quot;, step.verification().work())</span>
+<span class="fc" id="L2867">                    .property(&quot;reason&quot;, step.verification().reason())</span>
+<span class="fc" id="L2868">                    .stringArray(&quot;receipts&quot;, step.verification().receipts()))))));</span>
+<span class="fc" id="L2869">    }</span>
 
     private static void writePath(JsonWriter writer, String key,
                                   de.regelsuche.discovery.DiscoveredTransformation path) {
-<span class="pc bpc" id="L2871" title="1 of 2 branches missed.">        if (path == null) {</span>
-<span class="nc" id="L2872">            writer.nullProperty(key);</span>
-<span class="nc" id="L2873">            return;</span>
+<span class="pc bpc" id="L2873" title="1 of 2 branches missed.">        if (path == null) {</span>
+<span class="nc" id="L2874">            writer.nullProperty(key);</span>
+<span class="nc" id="L2875">            return;</span>
         }
         // Use the central MathPresentation so the LaTeX rendering goes
         // through the AST-based renderer (with safe fallback) rather than
         // raw string concatenation.
-<span class="fc" id="L2878">        de.regelsuche.export.MathPresentation latex = de.regelsuche.export.MathPresentation.DEFAULT;</span>
-<span class="fc" id="L2879">        writer.object(key, b -&gt; {</span>
-<span class="fc" id="L2880">            b.property(&quot;id&quot;, path.id());</span>
-<span class="fc" id="L2881">            b.property(&quot;originalExpression&quot;, path.originalExpression());</span>
-<span class="fc" id="L2882">            b.property(&quot;improvedExpression&quot;, path.improvedExpression());</span>
+<span class="fc" id="L2880">        de.regelsuche.export.MathPresentation latex = de.regelsuche.export.MathPresentation.DEFAULT;</span>
+<span class="fc" id="L2881">        writer.object(key, b -&gt; {</span>
+<span class="fc" id="L2882">            b.property(&quot;id&quot;, path.id());</span>
+<span class="fc" id="L2883">            b.property(&quot;originalExpression&quot;, path.originalExpression());</span>
+<span class="fc" id="L2884">            b.property(&quot;improvedExpression&quot;, path.improvedExpression());</span>
             // Stage 4+: dedicated LaTeX fields for the path endpoints so
             // the front-end can typeset the demo-summary banner and the
             // &quot;Treffer (selectedPath)&quot; row with KaTeX instead of ASCII.
-<span class="fc" id="L2886">            String originalLatex = latex.latex(path.originalExpression());</span>
-<span class="fc" id="L2887">            String improvedLatex = latex.latex(path.improvedExpression());</span>
-<span class="pc bpc" id="L2888" title="1 of 2 branches missed.">            if (!originalLatex.isEmpty()) {</span>
-<span class="fc" id="L2889">                b.property(&quot;originalExpressionLatex&quot;, originalLatex);</span>
+<span class="fc" id="L2888">            String originalLatex = latex.latex(path.originalExpression());</span>
+<span class="fc" id="L2889">            String improvedLatex = latex.latex(path.improvedExpression());</span>
+<span class="pc bpc" id="L2890" title="1 of 2 branches missed.">            if (!originalLatex.isEmpty()) {</span>
+<span class="fc" id="L2891">                b.property(&quot;originalExpressionLatex&quot;, originalLatex);</span>
             }
-<span class="pc bpc" id="L2891" title="1 of 2 branches missed.">            if (!improvedLatex.isEmpty()) {</span>
-<span class="fc" id="L2892">                b.property(&quot;improvedExpressionLatex&quot;, improvedLatex);</span>
+<span class="pc bpc" id="L2893" title="1 of 2 branches missed.">            if (!improvedLatex.isEmpty()) {</span>
+<span class="fc" id="L2894">                b.property(&quot;improvedExpressionLatex&quot;, improvedLatex);</span>
             }
-<span class="fc" id="L2894">            b.property(&quot;totalImprovement&quot;, path.totalImprovement());</span>
-<span class="fc" id="L2895">            b.property(&quot;steps&quot;, path.steps().size());</span>
-<span class="fc" id="L2896">            b.property(&quot;proofStatus&quot;, path.validationStatus().name());</span>
-<span class="fc" id="L2897">            b.array(&quot;stepDetails&quot;, arr -&gt; path.steps().forEach(step -&gt;</span>
-<span class="fc" id="L2898">                arr.objectValue(s -&gt; {</span>
-<span class="fc" id="L2899">                    s.property(&quot;index&quot;, step.index());</span>
-<span class="fc" id="L2900">                    s.property(&quot;beforeExpression&quot;, step.beforeExpression());</span>
-<span class="fc" id="L2901">                    s.property(&quot;afterExpression&quot;, step.afterExpression());</span>
+<span class="fc" id="L2896">            b.property(&quot;totalImprovement&quot;, path.totalImprovement());</span>
+<span class="fc" id="L2897">            b.property(&quot;steps&quot;, path.steps().size());</span>
+<span class="fc" id="L2898">            b.property(&quot;proofStatus&quot;, path.validationStatus().name());</span>
+<span class="fc" id="L2899">            b.array(&quot;stepDetails&quot;, arr -&gt; path.steps().forEach(step -&gt;</span>
+<span class="fc" id="L2900">                arr.objectValue(s -&gt; {</span>
+<span class="fc" id="L2901">                    s.property(&quot;index&quot;, step.index());</span>
+<span class="fc" id="L2902">                    s.property(&quot;beforeExpression&quot;, step.beforeExpression());</span>
+<span class="fc" id="L2903">                    s.property(&quot;afterExpression&quot;, step.afterExpression());</span>
                     // Stage 4+: matching LaTeX fields per step so the
                     // best-move block and replay views can KaTeX-typeset
                     // before/after expressions without a client-side
                     // ASCII fallback.
-<span class="fc" id="L2906">                    String beforeLatex = latex.latex(step.beforeExpression());</span>
-<span class="fc" id="L2907">                    String afterLatex = latex.latex(step.afterExpression());</span>
-<span class="pc bpc" id="L2908" title="1 of 2 branches missed.">                    if (!beforeLatex.isEmpty()) {</span>
-<span class="fc" id="L2909">                        s.property(&quot;beforeLatex&quot;, beforeLatex);</span>
+<span class="fc" id="L2908">                    String beforeLatex = latex.latex(step.beforeExpression());</span>
+<span class="fc" id="L2909">                    String afterLatex = latex.latex(step.afterExpression());</span>
+<span class="pc bpc" id="L2910" title="1 of 2 branches missed.">                    if (!beforeLatex.isEmpty()) {</span>
+<span class="fc" id="L2911">                        s.property(&quot;beforeLatex&quot;, beforeLatex);</span>
                     }
-<span class="pc bpc" id="L2911" title="1 of 2 branches missed.">                    if (!afterLatex.isEmpty()) {</span>
-<span class="fc" id="L2912">                        s.property(&quot;afterLatex&quot;, afterLatex);</span>
+<span class="pc bpc" id="L2913" title="1 of 2 branches missed.">                    if (!afterLatex.isEmpty()) {</span>
+<span class="fc" id="L2914">                        s.property(&quot;afterLatex&quot;, afterLatex);</span>
                     }
-<span class="fc" id="L2914">                    s.property(&quot;ruleId&quot;, step.ruleId());</span>
-<span class="fc" id="L2915">                    s.property(&quot;ruleKind&quot;, step.ruleKind().name());</span>
-<span class="fc" id="L2916">                    s.property(&quot;scoreBefore&quot;, step.scoreBefore());</span>
-<span class="fc" id="L2917">                    s.property(&quot;scoreAfter&quot;, step.scoreAfter());</span>
-<span class="fc" id="L2918">                    s.property(&quot;equivalencePreserving&quot;, step.equivalencePreserving());</span>
-<span class="fc" id="L2919">                })));</span>
-<span class="fc" id="L2920">        });</span>
-<span class="fc" id="L2921">    }</span>
+<span class="fc" id="L2916">                    s.property(&quot;ruleId&quot;, step.ruleId());</span>
+<span class="fc" id="L2917">                    s.property(&quot;ruleKind&quot;, step.ruleKind().name());</span>
+<span class="fc" id="L2918">                    s.property(&quot;scoreBefore&quot;, step.scoreBefore());</span>
+<span class="fc" id="L2919">                    s.property(&quot;scoreAfter&quot;, step.scoreAfter());</span>
+<span class="fc" id="L2920">                    s.property(&quot;equivalencePreserving&quot;, step.equivalencePreserving());</span>
+<span class="fc" id="L2921">                })));</span>
+<span class="fc" id="L2922">        });</span>
+<span class="fc" id="L2923">    }</span>
 
     private void handleProofStatus(HttpExchange exchange) throws IOException {
-<span class="nc bnc" id="L2924" title="All 2 branches missed.">        if (!&quot;GET&quot;.equalsIgnoreCase(exchange.getRequestMethod())) {</span>
-<span class="nc" id="L2925">            sendStatus(exchange, 405, &quot;method not allowed&quot;);</span>
-<span class="nc" id="L2926">            return;</span>
+<span class="nc bnc" id="L2926" title="All 2 branches missed.">        if (!&quot;GET&quot;.equalsIgnoreCase(exchange.getRequestMethod())) {</span>
+<span class="nc" id="L2927">            sendStatus(exchange, 405, &quot;method not allowed&quot;);</span>
+<span class="nc" id="L2928">            return;</span>
         }
-<span class="nc" id="L2928">        JsonWriter writer = new JsonWriter();</span>
-<span class="nc" id="L2929">        writer.beginObject();</span>
-<span class="nc" id="L2930">        writer.array(&quot;statuses&quot;, arr -&gt;</span>
-<span class="nc" id="L2931">            de.regelsuche.proof.ProofStatusDescription.all().values().forEach(d -&gt;</span>
-<span class="nc" id="L2932">                arr.objectValue(inner -&gt; {</span>
-<span class="nc" id="L2933">                    inner.property(&quot;status&quot;, d.status().name());</span>
-<span class="nc" id="L2934">                    inner.property(&quot;ordinal&quot;, d.status().ordinal());</span>
-<span class="nc" id="L2935">                    inner.property(&quot;label&quot;, d.label());</span>
-<span class="nc" id="L2936">                    inner.property(&quot;descriptionDe&quot;, d.summaryDe());</span>
-<span class="nc" id="L2937">                    inner.property(&quot;descriptionEn&quot;, d.summaryEn());</span>
-<span class="nc" id="L2938">                })));</span>
-<span class="nc" id="L2939">        writer.endObject();</span>
-<span class="nc" id="L2940">        sendJson(exchange, 200, writer.toString());</span>
-<span class="nc" id="L2941">    }</span>
+<span class="nc" id="L2930">        JsonWriter writer = new JsonWriter();</span>
+<span class="nc" id="L2931">        writer.beginObject();</span>
+<span class="nc" id="L2932">        writer.array(&quot;statuses&quot;, arr -&gt;</span>
+<span class="nc" id="L2933">            de.regelsuche.proof.ProofStatusDescription.all().values().forEach(d -&gt;</span>
+<span class="nc" id="L2934">                arr.objectValue(inner -&gt; {</span>
+<span class="nc" id="L2935">                    inner.property(&quot;status&quot;, d.status().name());</span>
+<span class="nc" id="L2936">                    inner.property(&quot;ordinal&quot;, d.status().ordinal());</span>
+<span class="nc" id="L2937">                    inner.property(&quot;label&quot;, d.label());</span>
+<span class="nc" id="L2938">                    inner.property(&quot;descriptionDe&quot;, d.summaryDe());</span>
+<span class="nc" id="L2939">                    inner.property(&quot;descriptionEn&quot;, d.summaryEn());</span>
+<span class="nc" id="L2940">                })));</span>
+<span class="nc" id="L2941">        writer.endObject();</span>
+<span class="nc" id="L2942">        sendJson(exchange, 200, writer.toString());</span>
+<span class="nc" id="L2943">    }</span>
 
     /**
      * POST /api/proof-bridge — body {@code {&quot;leftPattern&quot;: &quot;...&quot;, &quot;rightPattern&quot;: &quot;...&quot;,
@@ -2952,63 +2954,63 @@ public class WebWorkbenchServer {
      * an executor configured we report {@code SCRIPT_GENERATED}.&lt;/p&gt;
      */
     private void handleProofBridge(HttpExchange exchange) throws IOException {
-<span class="pc bpc" id="L2955" title="1 of 2 branches missed.">        if (!&quot;POST&quot;.equalsIgnoreCase(exchange.getRequestMethod())) {</span>
-<span class="nc" id="L2956">            sendStatus(exchange, 405, &quot;method not allowed&quot;);</span>
-<span class="nc" id="L2957">            return;</span>
+<span class="pc bpc" id="L2957" title="1 of 2 branches missed.">        if (!&quot;POST&quot;.equalsIgnoreCase(exchange.getRequestMethod())) {</span>
+<span class="nc" id="L2958">            sendStatus(exchange, 405, &quot;method not allowed&quot;);</span>
+<span class="nc" id="L2959">            return;</span>
         }
-<span class="fc" id="L2959">        WorkbenchRequestBodies.ProofBridgeRequest body =</span>
-<span class="fc" id="L2960">            requestBodies.readProofBridge(exchange);</span>
-<span class="fc" id="L2961">        String left = body.leftPattern();</span>
-<span class="fc" id="L2962">        String right = body.rightPattern();</span>
-<span class="pc bpc" id="L2963" title="1 of 4 branches missed.">        if (left.isBlank() || right.isBlank()) {</span>
-<span class="fc" id="L2964">            sendStatus(exchange, 400, &quot;leftPattern and rightPattern are required&quot;);</span>
-<span class="fc" id="L2965">            return;</span>
+<span class="fc" id="L2961">        WorkbenchRequestBodies.ProofBridgeRequest body =</span>
+<span class="fc" id="L2962">            requestBodies.readProofBridge(exchange);</span>
+<span class="fc" id="L2963">        String left = body.leftPattern();</span>
+<span class="fc" id="L2964">        String right = body.rightPattern();</span>
+<span class="pc bpc" id="L2965" title="1 of 4 branches missed.">        if (left.isBlank() || right.isBlank()) {</span>
+<span class="fc" id="L2966">            sendStatus(exchange, 400, &quot;leftPattern and rightPattern are required&quot;);</span>
+<span class="fc" id="L2967">            return;</span>
         }
-<span class="fc" id="L2967">        String tool = body.tool().toLowerCase(java.util.Locale.ROOT);</span>
+<span class="fc" id="L2969">        String tool = body.tool().toLowerCase(java.util.Locale.ROOT);</span>
         de.regelsuche.proof.ProofBridgeService service =
-<span class="pc bpc" id="L2969" title="1 of 2 branches missed.">            &quot;smt&quot;.equals(tool) ? smtProofBridgeService : leanProofBridgeService;</span>
-<span class="fc" id="L2970">        List&lt;de.regelsuche.assumption.Assumption&gt; assumptions = body.assumptions();</span>
-<span class="fc" id="L2971">        de.regelsuche.mining.RuleCandidate candidate = new de.regelsuche.mining.RuleCandidate(</span>
+<span class="pc bpc" id="L2971" title="1 of 2 branches missed.">            &quot;smt&quot;.equals(tool) ? smtProofBridgeService : leanProofBridgeService;</span>
+<span class="fc" id="L2972">        List&lt;de.regelsuche.assumption.Assumption&gt; assumptions = body.assumptions();</span>
+<span class="fc" id="L2973">        de.regelsuche.mining.RuleCandidate candidate = new de.regelsuche.mining.RuleCandidate(</span>
             left, right, 1, 1.0, 1, true, true, false,
-<span class="fc" id="L2973">            List.of(),</span>
+<span class="fc" id="L2975">            List.of(),</span>
             de.regelsuche.mining.RuleStatus.NEW,
             de.regelsuche.validation.CandidateProofStatus.SYMBOLICALLY_VERIFIED,
-<span class="fc" id="L2976">            Integer.toHexString((left + &quot;-&gt;&quot; + right).hashCode()),</span>
-<span class="fc" id="L2977">            List.of()</span>
+<span class="fc" id="L2978">            Integer.toHexString((left + &quot;-&gt;&quot; + right).hashCode()),</span>
+<span class="fc" id="L2979">            List.of()</span>
         );
-<span class="fc" id="L2979">        de.regelsuche.proof.ProofBridgeService.ProofAttemptOutcome outcome =</span>
-<span class="fc" id="L2980">            service.attemptWithDetails(candidate, assumptions);</span>
+<span class="fc" id="L2981">        de.regelsuche.proof.ProofBridgeService.ProofAttemptOutcome outcome =</span>
+<span class="fc" id="L2982">            service.attemptWithDetails(candidate, assumptions);</span>
 
-<span class="fc" id="L2982">        JsonWriter writer = new JsonWriter();</span>
-<span class="fc" id="L2983">        writer.beginObject();</span>
-<span class="fc" id="L2984">        writer.property(&quot;leftPattern&quot;, left);</span>
-<span class="fc" id="L2985">        writer.property(&quot;rightPattern&quot;, right);</span>
-<span class="fc" id="L2986">        writer.property(&quot;tool&quot;, tool);</span>
-<span class="fc" id="L2987">        writer.property(&quot;proofStatus&quot;, outcome.candidate().proofStatus().name());</span>
-<span class="fc bfc" id="L2988" title="All 2 branches covered.">        if (outcome.execution() != null) {</span>
-<span class="fc" id="L2989">            writer.property(&quot;proverStatus&quot;, outcome.execution().status().name());</span>
-<span class="fc" id="L2990">            writer.property(&quot;exitCode&quot;, outcome.execution().exitCode());</span>
-<span class="fc" id="L2991">            writer.property(&quot;stdout&quot;, outcome.execution().stdout());</span>
-<span class="fc" id="L2992">            writer.property(&quot;stderr&quot;, outcome.execution().stderr());</span>
-<span class="fc" id="L2993">            writer.property(&quot;elapsedMillis&quot;, outcome.execution().durationMillis());</span>
+<span class="fc" id="L2984">        JsonWriter writer = new JsonWriter();</span>
+<span class="fc" id="L2985">        writer.beginObject();</span>
+<span class="fc" id="L2986">        writer.property(&quot;leftPattern&quot;, left);</span>
+<span class="fc" id="L2987">        writer.property(&quot;rightPattern&quot;, right);</span>
+<span class="fc" id="L2988">        writer.property(&quot;tool&quot;, tool);</span>
+<span class="fc" id="L2989">        writer.property(&quot;proofStatus&quot;, outcome.candidate().proofStatus().name());</span>
+<span class="fc bfc" id="L2990" title="All 2 branches covered.">        if (outcome.execution() != null) {</span>
+<span class="fc" id="L2991">            writer.property(&quot;proverStatus&quot;, outcome.execution().status().name());</span>
+<span class="fc" id="L2992">            writer.property(&quot;exitCode&quot;, outcome.execution().exitCode());</span>
+<span class="fc" id="L2993">            writer.property(&quot;stdout&quot;, outcome.execution().stdout());</span>
+<span class="fc" id="L2994">            writer.property(&quot;stderr&quot;, outcome.execution().stderr());</span>
+<span class="fc" id="L2995">            writer.property(&quot;elapsedMillis&quot;, outcome.execution().durationMillis());</span>
         } else {
             // No executor configured — be explicit so the UI can show the
             // &quot;script generated only&quot; state instead of leaving the field
             // absent.
-<span class="fc" id="L2998">            writer.property(&quot;proverStatus&quot;,</span>
-<span class="fc" id="L2999">                de.regelsuche.proof.ProverExecutionResult.Status.SCRIPT_GENERATED.name());</span>
-<span class="fc" id="L3000">            writer.property(&quot;exitCode&quot;, -1);</span>
-<span class="fc" id="L3001">            writer.property(&quot;stdout&quot;, &quot;&quot;);</span>
-<span class="fc" id="L3002">            writer.property(&quot;stderr&quot;, &quot;&quot;);</span>
-<span class="fc" id="L3003">            writer.property(&quot;elapsedMillis&quot;, 0L);</span>
+<span class="fc" id="L3000">            writer.property(&quot;proverStatus&quot;,</span>
+<span class="fc" id="L3001">                de.regelsuche.proof.ProverExecutionResult.Status.SCRIPT_GENERATED.name());</span>
+<span class="fc" id="L3002">            writer.property(&quot;exitCode&quot;, -1);</span>
+<span class="fc" id="L3003">            writer.property(&quot;stdout&quot;, &quot;&quot;);</span>
+<span class="fc" id="L3004">            writer.property(&quot;stderr&quot;, &quot;&quot;);</span>
+<span class="fc" id="L3005">            writer.property(&quot;elapsedMillis&quot;, 0L);</span>
         }
-<span class="pc bpc" id="L3005" title="1 of 2 branches missed.">        if (outcome.attempt() != null) {</span>
-<span class="fc" id="L3006">            writer.property(&quot;artifact&quot;, outcome.attempt().artifact());</span>
-<span class="fc" id="L3007">            writer.property(&quot;artifactTool&quot;, outcome.attempt().tool());</span>
+<span class="pc bpc" id="L3007" title="1 of 2 branches missed.">        if (outcome.attempt() != null) {</span>
+<span class="fc" id="L3008">            writer.property(&quot;artifact&quot;, outcome.attempt().artifact());</span>
+<span class="fc" id="L3009">            writer.property(&quot;artifactTool&quot;, outcome.attempt().tool());</span>
         }
-<span class="fc" id="L3009">        writer.endObject();</span>
-<span class="fc" id="L3010">        sendJson(exchange, 200, writer.toString());</span>
-<span class="fc" id="L3011">    }</span>
+<span class="fc" id="L3011">        writer.endObject();</span>
+<span class="fc" id="L3012">        sendJson(exchange, 200, writer.toString());</span>
+<span class="fc" id="L3013">    }</span>
 
     // ── Proof Job REST API ─────────────────────────────────────────────────
     //
@@ -3022,256 +3024,256 @@ public class WebWorkbenchServer {
     //   GET    /api/proof/jobs/{id}/artifacts/{name}        → fetch file body
 
     private void handleProofJobs(HttpExchange exchange) throws IOException {
-<span class="pc bpc" id="L3025" title="1 of 2 branches missed.">        if (proofWorkbenchService == null) {</span>
-<span class="nc" id="L3026">            sendStatus(exchange, 503, &quot;proof workbench disabled &quot;</span>
+<span class="pc bpc" id="L3027" title="1 of 2 branches missed.">        if (proofWorkbenchService == null) {</span>
+<span class="nc" id="L3028">            sendStatus(exchange, 503, &quot;proof workbench disabled &quot;</span>
                 + &quot;(set REGELSUCHE_PROOF_ENABLED=true)&quot;);
-<span class="nc" id="L3028">            return;</span>
+<span class="nc" id="L3030">            return;</span>
         }
-<span class="fc" id="L3030">        String path = exchange.getRequestURI().getPath();</span>
+<span class="fc" id="L3032">        String path = exchange.getRequestURI().getPath();</span>
         // Strip &quot;/api/proof/jobs&quot; prefix and split.
-<span class="fc" id="L3032">        String suffix = path.substring(&quot;/api/proof/jobs&quot;.length());</span>
-<span class="fc" id="L3033">        String method = exchange.getRequestMethod().toUpperCase(Locale.ROOT);</span>
+<span class="fc" id="L3034">        String suffix = path.substring(&quot;/api/proof/jobs&quot;.length());</span>
+<span class="fc" id="L3035">        String method = exchange.getRequestMethod().toUpperCase(Locale.ROOT);</span>
 
-<span class="pc bpc" id="L3035" title="1 of 4 branches missed.">        if (suffix.isEmpty() || &quot;/&quot;.equals(suffix)) {</span>
-<span class="fc bfc" id="L3036" title="All 2 branches covered.">            if (&quot;GET&quot;.equals(method)) {</span>
-<span class="fc" id="L3037">                handleProofJobList(exchange);</span>
-<span class="pc bpc" id="L3038" title="1 of 2 branches missed.">            } else if (&quot;POST&quot;.equals(method)) {</span>
-<span class="fc" id="L3039">                handleProofJobCreate(exchange);</span>
+<span class="pc bpc" id="L3037" title="1 of 4 branches missed.">        if (suffix.isEmpty() || &quot;/&quot;.equals(suffix)) {</span>
+<span class="fc bfc" id="L3038" title="All 2 branches covered.">            if (&quot;GET&quot;.equals(method)) {</span>
+<span class="fc" id="L3039">                handleProofJobList(exchange);</span>
+<span class="pc bpc" id="L3040" title="1 of 2 branches missed.">            } else if (&quot;POST&quot;.equals(method)) {</span>
+<span class="fc" id="L3041">                handleProofJobCreate(exchange);</span>
             } else {
-<span class="nc" id="L3041">                sendStatus(exchange, 405, &quot;method not allowed&quot;);</span>
+<span class="nc" id="L3043">                sendStatus(exchange, 405, &quot;method not allowed&quot;);</span>
             }
-<span class="fc" id="L3043">            return;</span>
+<span class="fc" id="L3045">            return;</span>
         }
 
-<span class="fc" id="L3046">        String[] parts = suffix.substring(1).split(&quot;/&quot;, -1);</span>
-<span class="fc" id="L3047">        String jobId = parts[0];</span>
-<span class="fc bfc" id="L3048" title="All 2 branches covered.">        if (parts.length == 1) {</span>
-<span class="pc bpc" id="L3049" title="1 of 2 branches missed.">            if (&quot;GET&quot;.equals(method)) {</span>
-<span class="fc" id="L3050">                handleProofJobGet(exchange, jobId);</span>
+<span class="fc" id="L3048">        String[] parts = suffix.substring(1).split(&quot;/&quot;, -1);</span>
+<span class="fc" id="L3049">        String jobId = parts[0];</span>
+<span class="fc bfc" id="L3050" title="All 2 branches covered.">        if (parts.length == 1) {</span>
+<span class="pc bpc" id="L3051" title="1 of 2 branches missed.">            if (&quot;GET&quot;.equals(method)) {</span>
+<span class="fc" id="L3052">                handleProofJobGet(exchange, jobId);</span>
             } else {
-<span class="nc" id="L3052">                sendStatus(exchange, 405, &quot;method not allowed&quot;);</span>
+<span class="nc" id="L3054">                sendStatus(exchange, 405, &quot;method not allowed&quot;);</span>
             }
-<span class="fc" id="L3054">            return;</span>
+<span class="fc" id="L3056">            return;</span>
         }
-<span class="pc bpc" id="L3056" title="1 of 4 branches missed.">        if (parts.length == 2 &amp;&amp; &quot;cancel&quot;.equals(parts[1])) {</span>
-<span class="pc bpc" id="L3057" title="1 of 2 branches missed.">            if (&quot;POST&quot;.equals(method)) {</span>
-<span class="fc" id="L3058">                handleProofJobCancel(exchange, jobId);</span>
+<span class="pc bpc" id="L3058" title="1 of 4 branches missed.">        if (parts.length == 2 &amp;&amp; &quot;cancel&quot;.equals(parts[1])) {</span>
+<span class="pc bpc" id="L3059" title="1 of 2 branches missed.">            if (&quot;POST&quot;.equals(method)) {</span>
+<span class="fc" id="L3060">                handleProofJobCancel(exchange, jobId);</span>
             } else {
-<span class="nc" id="L3060">                sendStatus(exchange, 405, &quot;method not allowed&quot;);</span>
+<span class="nc" id="L3062">                sendStatus(exchange, 405, &quot;method not allowed&quot;);</span>
             }
-<span class="fc" id="L3062">            return;</span>
+<span class="fc" id="L3064">            return;</span>
         }
-<span class="pc bpc" id="L3064" title="2 of 4 branches missed.">        if (parts.length == 2 &amp;&amp; &quot;artifacts&quot;.equals(parts[1])) {</span>
-<span class="pc bpc" id="L3065" title="1 of 2 branches missed.">            if (&quot;GET&quot;.equals(method)) {</span>
-<span class="fc" id="L3066">                handleProofJobArtifactList(exchange, jobId);</span>
+<span class="pc bpc" id="L3066" title="2 of 4 branches missed.">        if (parts.length == 2 &amp;&amp; &quot;artifacts&quot;.equals(parts[1])) {</span>
+<span class="pc bpc" id="L3067" title="1 of 2 branches missed.">            if (&quot;GET&quot;.equals(method)) {</span>
+<span class="fc" id="L3068">                handleProofJobArtifactList(exchange, jobId);</span>
             } else {
-<span class="nc" id="L3068">                sendStatus(exchange, 405, &quot;method not allowed&quot;);</span>
+<span class="nc" id="L3070">                sendStatus(exchange, 405, &quot;method not allowed&quot;);</span>
             }
-<span class="fc" id="L3070">            return;</span>
+<span class="fc" id="L3072">            return;</span>
         }
-<span class="nc bnc" id="L3072" title="All 4 branches missed.">        if (parts.length == 3 &amp;&amp; &quot;artifacts&quot;.equals(parts[1])) {</span>
-<span class="nc bnc" id="L3073" title="All 2 branches missed.">            if (&quot;GET&quot;.equals(method)) {</span>
-<span class="nc" id="L3074">                handleProofJobArtifactRead(exchange, jobId, parts[2]);</span>
+<span class="nc bnc" id="L3074" title="All 4 branches missed.">        if (parts.length == 3 &amp;&amp; &quot;artifacts&quot;.equals(parts[1])) {</span>
+<span class="nc bnc" id="L3075" title="All 2 branches missed.">            if (&quot;GET&quot;.equals(method)) {</span>
+<span class="nc" id="L3076">                handleProofJobArtifactRead(exchange, jobId, parts[2]);</span>
             } else {
-<span class="nc" id="L3076">                sendStatus(exchange, 405, &quot;method not allowed&quot;);</span>
+<span class="nc" id="L3078">                sendStatus(exchange, 405, &quot;method not allowed&quot;);</span>
             }
-<span class="nc" id="L3078">            return;</span>
+<span class="nc" id="L3080">            return;</span>
         }
-<span class="nc" id="L3080">        sendStatus(exchange, 404, &quot;unknown proof endpoint: &quot; + path);</span>
-<span class="nc" id="L3081">    }</span>
+<span class="nc" id="L3082">        sendStatus(exchange, 404, &quot;unknown proof endpoint: &quot; + path);</span>
+<span class="nc" id="L3083">    }</span>
 
     private void handleProofJobList(HttpExchange exchange) throws IOException {
-<span class="fc" id="L3084">        var jobs = proofWorkbenchService.listJobs();</span>
-<span class="fc" id="L3085">        JsonWriter writer = new JsonWriter();</span>
-<span class="fc" id="L3086">        writer.beginObject();</span>
-<span class="fc" id="L3087">        writer.array(&quot;jobs&quot;, arr -&gt; jobs.forEach(job -&gt;</span>
-<span class="fc" id="L3088">            arr.objectValue(o -&gt; writeProofJobJson(o, job))));</span>
-<span class="fc" id="L3089">        writer.endObject();</span>
-<span class="fc" id="L3090">        sendJson(exchange, 200, writer.toString());</span>
-<span class="fc" id="L3091">    }</span>
+<span class="fc" id="L3086">        var jobs = proofWorkbenchService.listJobs();</span>
+<span class="fc" id="L3087">        JsonWriter writer = new JsonWriter();</span>
+<span class="fc" id="L3088">        writer.beginObject();</span>
+<span class="fc" id="L3089">        writer.array(&quot;jobs&quot;, arr -&gt; jobs.forEach(job -&gt;</span>
+<span class="fc" id="L3090">            arr.objectValue(o -&gt; writeProofJobJson(o, job))));</span>
+<span class="fc" id="L3091">        writer.endObject();</span>
+<span class="fc" id="L3092">        sendJson(exchange, 200, writer.toString());</span>
+<span class="fc" id="L3093">    }</span>
 
     private void handleProofJobCreate(HttpExchange exchange) throws IOException {
-<span class="fc" id="L3094">        WorkbenchRequestBodies.ProofJobCreateRequest body =</span>
-<span class="fc" id="L3095">            requestBodies.readProofJobCreate(exchange);</span>
-<span class="fc" id="L3096">        String left = body.leftPattern().trim();</span>
-<span class="fc" id="L3097">        String right = body.rightPattern().trim();</span>
-<span class="pc bpc" id="L3098" title="1 of 4 branches missed.">        if (left.isBlank() || right.isBlank()) {</span>
-<span class="fc" id="L3099">            sendStatus(exchange, 400, &quot;leftPattern and rightPattern are required&quot;);</span>
-<span class="fc" id="L3100">            return;</span>
+<span class="fc" id="L3096">        WorkbenchRequestBodies.ProofJobCreateRequest body =</span>
+<span class="fc" id="L3097">            requestBodies.readProofJobCreate(exchange);</span>
+<span class="fc" id="L3098">        String left = body.leftPattern().trim();</span>
+<span class="fc" id="L3099">        String right = body.rightPattern().trim();</span>
+<span class="pc bpc" id="L3100" title="1 of 4 branches missed.">        if (left.isBlank() || right.isBlank()) {</span>
+<span class="fc" id="L3101">            sendStatus(exchange, 400, &quot;leftPattern and rightPattern are required&quot;);</span>
+<span class="fc" id="L3102">            return;</span>
         }
-<span class="fc" id="L3102">        int priority = body.priority();</span>
-<span class="fc bfc" id="L3103" title="All 2 branches covered.">        if (priority &lt; 0) {</span>
-<span class="fc" id="L3104">            sendStatus(exchange, 400, &quot;priority must be &gt;= 0&quot;);</span>
-<span class="fc" id="L3105">            return;</span>
+<span class="fc" id="L3104">        int priority = body.priority();</span>
+<span class="fc bfc" id="L3105" title="All 2 branches covered.">        if (priority &lt; 0) {</span>
+<span class="fc" id="L3106">            sendStatus(exchange, 400, &quot;priority must be &gt;= 0&quot;);</span>
+<span class="fc" id="L3107">            return;</span>
         }
-<span class="fc" id="L3107">        String worker = body.worker().trim();</span>
-<span class="fc bfc" id="L3108" title="All 2 branches covered.">        if (!worker.isEmpty()) {</span>
-<span class="fc" id="L3109">            sendStatus(exchange, 400, &quot;worker selection is not supported&quot;);</span>
-<span class="fc" id="L3110">            return;</span>
+<span class="fc" id="L3109">        String worker = body.worker().trim();</span>
+<span class="fc bfc" id="L3110" title="All 2 branches covered.">        if (!worker.isEmpty()) {</span>
+<span class="fc" id="L3111">            sendStatus(exchange, 400, &quot;worker selection is not supported&quot;);</span>
+<span class="fc" id="L3112">            return;</span>
         }
-<span class="fc" id="L3112">        List&lt;de.regelsuche.assumption.Assumption&gt; assumptions = body.assumptions();</span>
-<span class="fc" id="L3113">        String jobId = proofWorkbenchService.submit(left, right, assumptions, priority);</span>
-<span class="fc" id="L3114">        var job = proofWorkbenchService.getJob(jobId).orElse(null);</span>
-<span class="fc" id="L3115">        JsonWriter writer = new JsonWriter();</span>
-<span class="fc" id="L3116">        writer.beginObject();</span>
-<span class="fc" id="L3117">        writer.property(&quot;jobId&quot;, jobId);</span>
-<span class="pc bpc" id="L3118" title="1 of 2 branches missed.">        if (job != null) {</span>
-<span class="fc" id="L3119">            writer.property(&quot;status&quot;, job.status().name());</span>
-<span class="fc" id="L3120">            writer.property(&quot;workerId&quot;, job.workerType());</span>
+<span class="fc" id="L3114">        List&lt;de.regelsuche.assumption.Assumption&gt; assumptions = body.assumptions();</span>
+<span class="fc" id="L3115">        String jobId = proofWorkbenchService.submit(left, right, assumptions, priority);</span>
+<span class="fc" id="L3116">        var job = proofWorkbenchService.getJob(jobId).orElse(null);</span>
+<span class="fc" id="L3117">        JsonWriter writer = new JsonWriter();</span>
+<span class="fc" id="L3118">        writer.beginObject();</span>
+<span class="fc" id="L3119">        writer.property(&quot;jobId&quot;, jobId);</span>
+<span class="pc bpc" id="L3120" title="1 of 2 branches missed.">        if (job != null) {</span>
+<span class="fc" id="L3121">            writer.property(&quot;status&quot;, job.status().name());</span>
+<span class="fc" id="L3122">            writer.property(&quot;workerId&quot;, job.workerType());</span>
         }
-<span class="fc" id="L3122">        writer.endObject();</span>
-<span class="fc" id="L3123">        sendJson(exchange, 201, writer.toString());</span>
-<span class="fc" id="L3124">    }</span>
+<span class="fc" id="L3124">        writer.endObject();</span>
+<span class="fc" id="L3125">        sendJson(exchange, 201, writer.toString());</span>
+<span class="fc" id="L3126">    }</span>
 
     private void handleProofJobGet(HttpExchange exchange, String jobId) throws IOException {
-<span class="fc" id="L3127">        var job = proofWorkbenchService.getJob(jobId);</span>
-<span class="fc bfc" id="L3128" title="All 2 branches covered.">        if (job.isEmpty()) {</span>
-<span class="fc" id="L3129">            sendStatus(exchange, 404, &quot;job not found: &quot; + jobId);</span>
-<span class="fc" id="L3130">            return;</span>
+<span class="fc" id="L3129">        var job = proofWorkbenchService.getJob(jobId);</span>
+<span class="fc bfc" id="L3130" title="All 2 branches covered.">        if (job.isEmpty()) {</span>
+<span class="fc" id="L3131">            sendStatus(exchange, 404, &quot;job not found: &quot; + jobId);</span>
+<span class="fc" id="L3132">            return;</span>
         }
-<span class="fc" id="L3132">        JsonWriter writer = new JsonWriter();</span>
-<span class="fc" id="L3133">        writer.beginObject();</span>
-<span class="fc" id="L3134">        writeProofJobJson(writer, job.get());</span>
-<span class="fc" id="L3135">        writer.endObject();</span>
-<span class="fc" id="L3136">        sendJson(exchange, 200, writer.toString());</span>
-<span class="fc" id="L3137">    }</span>
+<span class="fc" id="L3134">        JsonWriter writer = new JsonWriter();</span>
+<span class="fc" id="L3135">        writer.beginObject();</span>
+<span class="fc" id="L3136">        writeProofJobJson(writer, job.get());</span>
+<span class="fc" id="L3137">        writer.endObject();</span>
+<span class="fc" id="L3138">        sendJson(exchange, 200, writer.toString());</span>
+<span class="fc" id="L3139">    }</span>
 
     private void handleProofJobCancel(HttpExchange exchange, String jobId) throws IOException {
-<span class="fc" id="L3140">        var cancelled = proofWorkbenchService.cancel(jobId);</span>
-<span class="pc bpc" id="L3141" title="1 of 2 branches missed.">        if (cancelled.isEmpty()) {</span>
-<span class="nc" id="L3142">            sendStatus(exchange, 404, &quot;job not found: &quot; + jobId);</span>
-<span class="nc" id="L3143">            return;</span>
+<span class="fc" id="L3142">        var cancelled = proofWorkbenchService.cancel(jobId);</span>
+<span class="pc bpc" id="L3143" title="1 of 2 branches missed.">        if (cancelled.isEmpty()) {</span>
+<span class="nc" id="L3144">            sendStatus(exchange, 404, &quot;job not found: &quot; + jobId);</span>
+<span class="nc" id="L3145">            return;</span>
         }
-<span class="fc" id="L3145">        JsonWriter writer = new JsonWriter();</span>
-<span class="fc" id="L3146">        writer.beginObject();</span>
-<span class="fc" id="L3147">        writeProofJobJson(writer, cancelled.get());</span>
-<span class="fc" id="L3148">        writer.endObject();</span>
-<span class="fc" id="L3149">        sendJson(exchange, 200, writer.toString());</span>
-<span class="fc" id="L3150">    }</span>
+<span class="fc" id="L3147">        JsonWriter writer = new JsonWriter();</span>
+<span class="fc" id="L3148">        writer.beginObject();</span>
+<span class="fc" id="L3149">        writeProofJobJson(writer, cancelled.get());</span>
+<span class="fc" id="L3150">        writer.endObject();</span>
+<span class="fc" id="L3151">        sendJson(exchange, 200, writer.toString());</span>
+<span class="fc" id="L3152">    }</span>
 
     private void handleProofJobArtifactList(HttpExchange exchange, String jobId) throws IOException {
-<span class="pc bpc" id="L3153" title="1 of 2 branches missed.">        if (proofWorkbenchService.getJob(jobId).isEmpty()) {</span>
-<span class="nc" id="L3154">            sendStatus(exchange, 404, &quot;job not found: &quot; + jobId);</span>
-<span class="nc" id="L3155">            return;</span>
+<span class="pc bpc" id="L3155" title="1 of 2 branches missed.">        if (proofWorkbenchService.getJob(jobId).isEmpty()) {</span>
+<span class="nc" id="L3156">            sendStatus(exchange, 404, &quot;job not found: &quot; + jobId);</span>
+<span class="nc" id="L3157">            return;</span>
         }
-<span class="fc" id="L3157">        var names = proofWorkbenchService.listArtifacts(jobId);</span>
-<span class="fc" id="L3158">        JsonWriter writer = new JsonWriter();</span>
-<span class="fc" id="L3159">        writer.beginObject();</span>
-<span class="fc" id="L3160">        writer.property(&quot;jobId&quot;, jobId);</span>
-<span class="fc" id="L3161">        writer.array(&quot;artifacts&quot;, arr -&gt; names.forEach(arr::value));</span>
-<span class="fc" id="L3162">        writer.endObject();</span>
-<span class="fc" id="L3163">        sendJson(exchange, 200, writer.toString());</span>
-<span class="fc" id="L3164">    }</span>
+<span class="fc" id="L3159">        var names = proofWorkbenchService.listArtifacts(jobId);</span>
+<span class="fc" id="L3160">        JsonWriter writer = new JsonWriter();</span>
+<span class="fc" id="L3161">        writer.beginObject();</span>
+<span class="fc" id="L3162">        writer.property(&quot;jobId&quot;, jobId);</span>
+<span class="fc" id="L3163">        writer.array(&quot;artifacts&quot;, arr -&gt; names.forEach(arr::value));</span>
+<span class="fc" id="L3164">        writer.endObject();</span>
+<span class="fc" id="L3165">        sendJson(exchange, 200, writer.toString());</span>
+<span class="fc" id="L3166">    }</span>
 
     private void handleProofJobArtifactRead(HttpExchange exchange, String jobId, String name) throws IOException {
         // Defence-in-depth: refuse traversal even though the artifact repo
         // already validates ids.
-<span class="nc bnc" id="L3169" title="All 6 branches missed.">        if (name.contains(&quot;..&quot;) || name.contains(&quot;/&quot;) || name.contains(&quot;\\&quot;)) {</span>
-<span class="nc" id="L3170">            sendStatus(exchange, 400, &quot;invalid artifact name&quot;);</span>
-<span class="nc" id="L3171">            return;</span>
+<span class="nc bnc" id="L3171" title="All 6 branches missed.">        if (name.contains(&quot;..&quot;) || name.contains(&quot;/&quot;) || name.contains(&quot;\\&quot;)) {</span>
+<span class="nc" id="L3172">            sendStatus(exchange, 400, &quot;invalid artifact name&quot;);</span>
+<span class="nc" id="L3173">            return;</span>
         }
-<span class="nc" id="L3173">        var body = proofWorkbenchService.readArtifact(jobId, name);</span>
-<span class="nc bnc" id="L3174" title="All 2 branches missed.">        if (body.isEmpty()) {</span>
-<span class="nc" id="L3175">            sendStatus(exchange, 404, &quot;artifact not found: &quot; + jobId + &quot;/&quot; + name);</span>
-<span class="nc" id="L3176">            return;</span>
+<span class="nc" id="L3175">        var body = proofWorkbenchService.readArtifact(jobId, name);</span>
+<span class="nc bnc" id="L3176" title="All 2 branches missed.">        if (body.isEmpty()) {</span>
+<span class="nc" id="L3177">            sendStatus(exchange, 404, &quot;artifact not found: &quot; + jobId + &quot;/&quot; + name);</span>
+<span class="nc" id="L3178">            return;</span>
         }
-<span class="nc" id="L3178">        String contentType = &quot;text/plain; charset=utf-8&quot;;</span>
-<span class="nc bnc" id="L3179" title="All 2 branches missed.">        if (name.endsWith(&quot;.json&quot;)) {</span>
-<span class="nc" id="L3180">            contentType = &quot;application/json; charset=utf-8&quot;;</span>
+<span class="nc" id="L3180">        String contentType = &quot;text/plain; charset=utf-8&quot;;</span>
+<span class="nc bnc" id="L3181" title="All 2 branches missed.">        if (name.endsWith(&quot;.json&quot;)) {</span>
+<span class="nc" id="L3182">            contentType = &quot;application/json; charset=utf-8&quot;;</span>
         }
-<span class="nc" id="L3182">        send(exchange, 200, contentType, body.get());</span>
-<span class="nc" id="L3183">    }</span>
+<span class="nc" id="L3184">        send(exchange, 200, contentType, body.get());</span>
+<span class="nc" id="L3185">    }</span>
 
     private void writeProofJobJson(JsonWriter writer, de.regelsuche.proof.ProofJob job) {
-<span class="fc" id="L3186">        writer.property(&quot;id&quot;, job.id());</span>
-<span class="fc" id="L3187">        writer.property(&quot;leftPattern&quot;, job.leftPattern());</span>
-<span class="fc" id="L3188">        writer.property(&quot;rightPattern&quot;, job.rightPattern());</span>
-<span class="fc" id="L3189">        writer.property(&quot;status&quot;, job.status().name());</span>
-<span class="fc" id="L3190">        writer.property(&quot;priority&quot;, job.priority());</span>
-<span class="fc" id="L3191">        writer.property(&quot;retryCount&quot;, job.retryCount());</span>
-<span class="fc" id="L3192">        writer.property(&quot;maxRetries&quot;, job.maxRetries());</span>
-<span class="fc" id="L3193">        writer.property(&quot;workerId&quot;, job.workerType());</span>
-<span class="fc" id="L3194">        writer.property(&quot;createdAt&quot;, job.createdAt().toString());</span>
-<span class="fc" id="L3195">        writer.property(&quot;updatedAt&quot;, job.updatedAt().toString());</span>
-<span class="fc bfc" id="L3196" title="All 2 branches covered.">        writer.property(&quot;proofStatus&quot;, job.resultStatus() == null ? &quot;&quot; : job.resultStatus().name());</span>
-<span class="fc" id="L3197">        writer.property(&quot;errorMessage&quot;, job.errorMessage());</span>
-<span class="pc bpc" id="L3198" title="1 of 2 branches missed.">        if (job.attemptsStarted() != null) writer.property(&quot;attemptsStarted&quot;, job.attemptsStarted().intValue());</span>
-<span class="pc bpc" id="L3199" title="1 of 2 branches missed.">        if (job.attemptTimeoutMillis() != null) writer.property(&quot;attemptTimeoutMillis&quot;, job.attemptTimeoutMillis().longValue());</span>
-<span class="fc bfc" id="L3200" title="All 2 branches covered.">        if (job.cancellationRequestedAt() != null) {</span>
-<span class="fc" id="L3201">            writer.property(&quot;cancellationRequestedAt&quot;, job.cancellationRequestedAt().toString());</span>
-<span class="fc" id="L3202">            writer.property(&quot;stopReason&quot;, job.stopReason());</span>
+<span class="fc" id="L3188">        writer.property(&quot;id&quot;, job.id());</span>
+<span class="fc" id="L3189">        writer.property(&quot;leftPattern&quot;, job.leftPattern());</span>
+<span class="fc" id="L3190">        writer.property(&quot;rightPattern&quot;, job.rightPattern());</span>
+<span class="fc" id="L3191">        writer.property(&quot;status&quot;, job.status().name());</span>
+<span class="fc" id="L3192">        writer.property(&quot;priority&quot;, job.priority());</span>
+<span class="fc" id="L3193">        writer.property(&quot;retryCount&quot;, job.retryCount());</span>
+<span class="fc" id="L3194">        writer.property(&quot;maxRetries&quot;, job.maxRetries());</span>
+<span class="fc" id="L3195">        writer.property(&quot;workerId&quot;, job.workerType());</span>
+<span class="fc" id="L3196">        writer.property(&quot;createdAt&quot;, job.createdAt().toString());</span>
+<span class="fc" id="L3197">        writer.property(&quot;updatedAt&quot;, job.updatedAt().toString());</span>
+<span class="fc bfc" id="L3198" title="All 2 branches covered.">        writer.property(&quot;proofStatus&quot;, job.resultStatus() == null ? &quot;&quot; : job.resultStatus().name());</span>
+<span class="fc" id="L3199">        writer.property(&quot;errorMessage&quot;, job.errorMessage());</span>
+<span class="pc bpc" id="L3200" title="1 of 2 branches missed.">        if (job.attemptsStarted() != null) writer.property(&quot;attemptsStarted&quot;, job.attemptsStarted().intValue());</span>
+<span class="pc bpc" id="L3201" title="1 of 2 branches missed.">        if (job.attemptTimeoutMillis() != null) writer.property(&quot;attemptTimeoutMillis&quot;, job.attemptTimeoutMillis().longValue());</span>
+<span class="fc bfc" id="L3202" title="All 2 branches covered.">        if (job.cancellationRequestedAt() != null) {</span>
+<span class="fc" id="L3203">            writer.property(&quot;cancellationRequestedAt&quot;, job.cancellationRequestedAt().toString());</span>
+<span class="fc" id="L3204">            writer.property(&quot;stopReason&quot;, job.stopReason());</span>
         }
-<span class="fc" id="L3204">        writer.array(&quot;assumptions&quot;, arr -&gt; job.assumptions().forEach(a -&gt;</span>
-<span class="nc" id="L3205">            arr.objectValue(o -&gt; {</span>
-<span class="nc" id="L3206">                o.property(&quot;kind&quot;, a.kind().name());</span>
-<span class="nc" id="L3207">                o.property(&quot;expression&quot;, a.expression());</span>
-<span class="nc" id="L3208">                o.stringArray(&quot;symbols&quot;, a.symbols());</span>
-<span class="nc" id="L3209">            })));</span>
-<span class="fc" id="L3210">    }</span>
+<span class="fc" id="L3206">        writer.array(&quot;assumptions&quot;, arr -&gt; job.assumptions().forEach(a -&gt;</span>
+<span class="nc" id="L3207">            arr.objectValue(o -&gt; {</span>
+<span class="nc" id="L3208">                o.property(&quot;kind&quot;, a.kind().name());</span>
+<span class="nc" id="L3209">                o.property(&quot;expression&quot;, a.expression());</span>
+<span class="nc" id="L3210">                o.stringArray(&quot;symbols&quot;, a.symbols());</span>
+<span class="nc" id="L3211">            })));</span>
+<span class="fc" id="L3212">    }</span>
 
     private void handleBenchmark(HttpExchange exchange) throws IOException {
-<span class="pc bpc" id="L3213" title="1 of 2 branches missed.">        if (!&quot;GET&quot;.equalsIgnoreCase(exchange.getRequestMethod())) {</span>
-<span class="nc" id="L3214">            sendStatus(exchange, 405, &quot;method not allowed&quot;);</span>
-<span class="nc" id="L3215">            return;</span>
+<span class="pc bpc" id="L3215" title="1 of 2 branches missed.">        if (!&quot;GET&quot;.equalsIgnoreCase(exchange.getRequestMethod())) {</span>
+<span class="nc" id="L3216">            sendStatus(exchange, 405, &quot;method not allowed&quot;);</span>
+<span class="nc" id="L3217">            return;</span>
         }
-<span class="fc" id="L3217">        long started = System.nanoTime();</span>
-<span class="fc" id="L3218">        var suite = new de.regelsuche.benchmark.BenchmarkSuite();</span>
-<span class="fc" id="L3219">        List&lt;de.regelsuche.benchmark.BenchmarkScenarioResult&gt; results = suite.runAll();</span>
-<span class="fc" id="L3220">        long elapsedMillis = (System.nanoTime() - started) / 1_000_000L;</span>
-<span class="fc" id="L3221">        JsonWriter writer = new JsonWriter();</span>
-<span class="fc" id="L3222">        writer.beginObject();</span>
-<span class="fc" id="L3223">        writer.property(&quot;elapsedMillis&quot;, elapsedMillis);</span>
-<span class="fc" id="L3224">        writer.array(&quot;scenarios&quot;, scenarios -&gt; results.forEach(scenario -&gt;</span>
-<span class="fc" id="L3225">            scenarios.objectValue(s -&gt; {</span>
-<span class="fc" id="L3226">                s.property(&quot;name&quot;, scenario.name());</span>
-<span class="fc" id="L3227">                s.array(&quot;results&quot;, rows -&gt; scenario.results().forEach(row -&gt;</span>
-<span class="fc" id="L3228">                    rows.objectValue(r -&gt; {</span>
-<span class="fc" id="L3229">                        r.property(&quot;strategy&quot;, row.strategyName());</span>
-<span class="fc" id="L3230">                        r.property(&quot;expression&quot;, row.expression());</span>
-<span class="fc" id="L3231">                        r.property(&quot;exploredStates&quot;, row.exploredStates());</span>
-<span class="fc" id="L3232">                        r.property(&quot;visitedStates&quot;, row.visitedStates());</span>
-<span class="fc" id="L3233">                        r.property(&quot;bestImprovement&quot;, row.bestImprovement());</span>
-<span class="fc" id="L3234">                        r.property(&quot;shortestImprovingDepth&quot;, row.shortestImprovingDepth());</span>
-<span class="fc" id="L3235">                        r.property(&quot;expandedSteps&quot;, row.expandedSteps());</span>
-<span class="fc" id="L3236">                        r.property(&quot;distinctRules&quot;, row.distinctRules());</span>
-<span class="fc" id="L3237">                        r.property(&quot;elapsedMillis&quot;, row.elapsedMillis());</span>
-<span class="fc" id="L3238">                        r.property(&quot;proofStatus&quot;, row.proofStatus().name());</span>
-<span class="fc" id="L3239">                        r.property(&quot;found&quot;, row.found());</span>
+<span class="fc" id="L3219">        long started = System.nanoTime();</span>
+<span class="fc" id="L3220">        var suite = new de.regelsuche.benchmark.BenchmarkSuite();</span>
+<span class="fc" id="L3221">        List&lt;de.regelsuche.benchmark.BenchmarkScenarioResult&gt; results = suite.runAll();</span>
+<span class="fc" id="L3222">        long elapsedMillis = (System.nanoTime() - started) / 1_000_000L;</span>
+<span class="fc" id="L3223">        JsonWriter writer = new JsonWriter();</span>
+<span class="fc" id="L3224">        writer.beginObject();</span>
+<span class="fc" id="L3225">        writer.property(&quot;elapsedMillis&quot;, elapsedMillis);</span>
+<span class="fc" id="L3226">        writer.array(&quot;scenarios&quot;, scenarios -&gt; results.forEach(scenario -&gt;</span>
+<span class="fc" id="L3227">            scenarios.objectValue(s -&gt; {</span>
+<span class="fc" id="L3228">                s.property(&quot;name&quot;, scenario.name());</span>
+<span class="fc" id="L3229">                s.array(&quot;results&quot;, rows -&gt; scenario.results().forEach(row -&gt;</span>
+<span class="fc" id="L3230">                    rows.objectValue(r -&gt; {</span>
+<span class="fc" id="L3231">                        r.property(&quot;strategy&quot;, row.strategyName());</span>
+<span class="fc" id="L3232">                        r.property(&quot;expression&quot;, row.expression());</span>
+<span class="fc" id="L3233">                        r.property(&quot;exploredStates&quot;, row.exploredStates());</span>
+<span class="fc" id="L3234">                        r.property(&quot;visitedStates&quot;, row.visitedStates());</span>
+<span class="fc" id="L3235">                        r.property(&quot;bestImprovement&quot;, row.bestImprovement());</span>
+<span class="fc" id="L3236">                        r.property(&quot;shortestImprovingDepth&quot;, row.shortestImprovingDepth());</span>
+<span class="fc" id="L3237">                        r.property(&quot;expandedSteps&quot;, row.expandedSteps());</span>
+<span class="fc" id="L3238">                        r.property(&quot;distinctRules&quot;, row.distinctRules());</span>
+<span class="fc" id="L3239">                        r.property(&quot;elapsedMillis&quot;, row.elapsedMillis());</span>
+<span class="fc" id="L3240">                        r.property(&quot;proofStatus&quot;, row.proofStatus().name());</span>
+<span class="fc" id="L3241">                        r.property(&quot;found&quot;, row.found());</span>
                         // Quality metrics (&quot;Ampelstatus&quot; surface).
-<span class="fc bfc" id="L3241" title="All 2 branches covered.">                        if (row.expectedResultMatched() != null) {</span>
-<span class="fc" id="L3242">                            r.property(&quot;expectedResultMatched&quot;, row.expectedResultMatched());</span>
+<span class="fc bfc" id="L3243" title="All 2 branches covered.">                        if (row.expectedResultMatched() != null) {</span>
+<span class="fc" id="L3244">                            r.property(&quot;expectedResultMatched&quot;, row.expectedResultMatched());</span>
                         } else {
-<span class="fc" id="L3244">                            r.nullProperty(&quot;expectedResultMatched&quot;);</span>
+<span class="fc" id="L3246">                            r.nullProperty(&quot;expectedResultMatched&quot;);</span>
                         }
-<span class="fc" id="L3246">                        r.property(&quot;prunedStates&quot;, row.prunedStates());</span>
-<span class="fc" id="L3247">                        r.property(&quot;eGraphClasses&quot;, row.eGraphClasses());</span>
-<span class="fc" id="L3248">                        r.property(&quot;eGraphNodes&quot;, row.eGraphNodes());</span>
-<span class="fc" id="L3249">                        r.property(&quot;classesScanned&quot;, row.classesScanned());</span>
-<span class="fc" id="L3250">                        r.property(&quot;nodesScanned&quot;, row.nodesScanned());</span>
-<span class="fc" id="L3251">                        r.property(&quot;candidateClassesSkipped&quot;, row.candidateClassesSkipped());</span>
-<span class="fc" id="L3252">                        r.property(&quot;matchesFound&quot;, row.matchesFound());</span>
-<span class="fc" id="L3253">                        r.property(&quot;matcherCacheHits&quot;, row.matcherCacheHits());</span>
-<span class="fc" id="L3254">                        r.property(&quot;matcherCacheMisses&quot;, row.matcherCacheMisses());</span>
-<span class="fc" id="L3255">                        r.property(&quot;saturationIterations&quot;, row.saturationIterations());</span>
-<span class="fc" id="L3256">                        r.property(&quot;rulesFired&quot;, row.rulesFired());</span>
-<span class="fc" id="L3257">                        r.nullProperty(&quot;saturationSavings&quot;);</span>
-<span class="fc" id="L3258">                        r.property(&quot;saturationSavingsStatus&quot;, row.saturationSavingsStatus());</span>
-<span class="fc" id="L3259">                        r.property(&quot;saturationSavingsReason&quot;, row.saturationSavingsReason());</span>
-<span class="fc" id="L3260">                        r.property(&quot;learnedRuleUsed&quot;, row.learnedRuleUsed());</span>
-<span class="fc" id="L3261">                        r.property(&quot;exportBundleValid&quot;, row.exportBundleValid());</span>
-<span class="fc" id="L3262">                        r.property(&quot;quality&quot;, row.qualityLabel());</span>
-<span class="fc" id="L3263">                    })));</span>
-<span class="fc" id="L3264">            })));</span>
-<span class="fc" id="L3265">        writer.endObject();</span>
-<span class="fc" id="L3266">        sendJson(exchange, 200, writer.toString());</span>
-<span class="fc" id="L3267">    }</span>
+<span class="fc" id="L3248">                        r.property(&quot;prunedStates&quot;, row.prunedStates());</span>
+<span class="fc" id="L3249">                        r.property(&quot;eGraphClasses&quot;, row.eGraphClasses());</span>
+<span class="fc" id="L3250">                        r.property(&quot;eGraphNodes&quot;, row.eGraphNodes());</span>
+<span class="fc" id="L3251">                        r.property(&quot;classesScanned&quot;, row.classesScanned());</span>
+<span class="fc" id="L3252">                        r.property(&quot;nodesScanned&quot;, row.nodesScanned());</span>
+<span class="fc" id="L3253">                        r.property(&quot;candidateClassesSkipped&quot;, row.candidateClassesSkipped());</span>
+<span class="fc" id="L3254">                        r.property(&quot;matchesFound&quot;, row.matchesFound());</span>
+<span class="fc" id="L3255">                        r.property(&quot;matcherCacheHits&quot;, row.matcherCacheHits());</span>
+<span class="fc" id="L3256">                        r.property(&quot;matcherCacheMisses&quot;, row.matcherCacheMisses());</span>
+<span class="fc" id="L3257">                        r.property(&quot;saturationIterations&quot;, row.saturationIterations());</span>
+<span class="fc" id="L3258">                        r.property(&quot;rulesFired&quot;, row.rulesFired());</span>
+<span class="fc" id="L3259">                        r.nullProperty(&quot;saturationSavings&quot;);</span>
+<span class="fc" id="L3260">                        r.property(&quot;saturationSavingsStatus&quot;, row.saturationSavingsStatus());</span>
+<span class="fc" id="L3261">                        r.property(&quot;saturationSavingsReason&quot;, row.saturationSavingsReason());</span>
+<span class="fc" id="L3262">                        r.property(&quot;learnedRuleUsed&quot;, row.learnedRuleUsed());</span>
+<span class="fc" id="L3263">                        r.property(&quot;exportBundleValid&quot;, row.exportBundleValid());</span>
+<span class="fc" id="L3264">                        r.property(&quot;quality&quot;, row.qualityLabel());</span>
+<span class="fc" id="L3265">                    })));</span>
+<span class="fc" id="L3266">            })));</span>
+<span class="fc" id="L3267">        writer.endObject();</span>
+<span class="fc" id="L3268">        sendJson(exchange, 200, writer.toString());</span>
+<span class="fc" id="L3269">    }</span>
 
     private byte[] buildReportBundleZip() throws IOException {
-<span class="fc" id="L3270">        var report = new de.regelsuche.export.SearchAnalysisReportService();</span>
-<span class="fc" id="L3271">        var ctx = analysisReportContext();</span>
-<span class="fc" id="L3272">        var transformations = graphStore.discoveredTransformations();</span>
-<span class="fc" id="L3273">        var graph = buildSearchGraph();</span>
-<span class="fc" id="L3274">        var semanticGraph = buildSemanticSearchGraph(</span>
+<span class="fc" id="L3272">        var report = new de.regelsuche.export.SearchAnalysisReportService();</span>
+<span class="fc" id="L3273">        var ctx = analysisReportContext();</span>
+<span class="fc" id="L3274">        var transformations = graphStore.discoveredTransformations();</span>
+<span class="fc" id="L3275">        var graph = buildSearchGraph();</span>
+<span class="fc" id="L3276">        var semanticGraph = buildSemanticSearchGraph(</span>
             de.regelsuche.api.searchgraph.semantic.SemanticGraphViewMode.SEMANTIC,
             de.regelsuche.api.searchgraph.semantic.SemanticMacroStepDisplay.COMPACT,
             false,
@@ -3281,230 +3283,230 @@ public class WebWorkbenchServer {
             8,
             &quot;&quot;
         );
-<span class="fc" id="L3284">        java.io.ByteArrayOutputStream out = new java.io.ByteArrayOutputStream();</span>
-<span class="fc" id="L3285">        try (java.util.zip.ZipOutputStream zip = new java.util.zip.ZipOutputStream(out)) {</span>
-<span class="fc" id="L3286">            putZipEntry(zip, &quot;search-analysis-report.md&quot;, report.renderMarkdown(ctx));</span>
-<span class="fc" id="L3287">            putZipEntry(zip, &quot;search-analysis-report.tex&quot;, report.renderLatex(ctx));</span>
-<span class="fc" id="L3288">            putZipEntry(zip, &quot;search-analysis-report.json&quot;, report.renderJson(ctx));</span>
-<span class="fc" id="L3289">            putZipEntry(zip, &quot;transformations.md&quot;, exportService.exportMarkdown(transformations));</span>
-<span class="fc" id="L3290">            putZipEntry(zip, &quot;transformations.tex&quot;, exportService.exportLatex(transformations));</span>
-<span class="fc" id="L3291">            putZipEntry(zip, &quot;transformations.json&quot;, exportService.exportBundle(exportQuery.bundle()));</span>
-<span class="fc" id="L3292">            putZipEntry(zip, &quot;search-graph.mmd&quot;, exportService.exportSearchGraphMermaid(graph));</span>
-<span class="fc" id="L3293">            putZipEntry(zip, &quot;search-graph.graphml&quot;, exportService.exportSearchGraphGraphMl(graph));</span>
-<span class="fc" id="L3294">            putZipEntry(zip, &quot;search-graph.json&quot;, exportService.exportSearchGraphJson(graph));</span>
-<span class="fc" id="L3295">            putZipEntry(zip, &quot;search-graph-semantic.mmd&quot;,</span>
-<span class="fc" id="L3296">                de.regelsuche.api.searchgraph.semantic.SemanticSearchGraphJsonSerializer.toMermaid(semanticGraph));</span>
-<span class="fc" id="L3297">            putZipEntry(zip, &quot;search-graph-semantic.json&quot;,</span>
-<span class="fc" id="L3298">                de.regelsuche.api.searchgraph.semantic.SemanticSearchGraphJsonSerializer.toJson(semanticGraph));</span>
-<span class="fc" id="L3299">            putZipEntry(zip, &quot;best-path.md&quot;, exportService.exportBestPathMarkdown(transformations));</span>
-<span class="fc" id="L3300">            putZipEntry(zip, &quot;rule-inventory.json&quot;,</span>
-<span class="fc" id="L3301">                exportService.exportJson(List.of(), List.of(), inventoryRepository.findAll()));</span>
-<span class="fc" id="L3302">            putZipEntry(zip, &quot;pruning-decisions.json&quot;, renderPruningDecisionsJson());</span>
+<span class="fc" id="L3286">        java.io.ByteArrayOutputStream out = new java.io.ByteArrayOutputStream();</span>
+<span class="fc" id="L3287">        try (java.util.zip.ZipOutputStream zip = new java.util.zip.ZipOutputStream(out)) {</span>
+<span class="fc" id="L3288">            putZipEntry(zip, &quot;search-analysis-report.md&quot;, report.renderMarkdown(ctx));</span>
+<span class="fc" id="L3289">            putZipEntry(zip, &quot;search-analysis-report.tex&quot;, report.renderLatex(ctx));</span>
+<span class="fc" id="L3290">            putZipEntry(zip, &quot;search-analysis-report.json&quot;, report.renderJson(ctx));</span>
+<span class="fc" id="L3291">            putZipEntry(zip, &quot;transformations.md&quot;, exportService.exportMarkdown(transformations));</span>
+<span class="fc" id="L3292">            putZipEntry(zip, &quot;transformations.tex&quot;, exportService.exportLatex(transformations));</span>
+<span class="fc" id="L3293">            putZipEntry(zip, &quot;transformations.json&quot;, exportService.exportBundle(exportQuery.bundle()));</span>
+<span class="fc" id="L3294">            putZipEntry(zip, &quot;search-graph.mmd&quot;, exportService.exportSearchGraphMermaid(graph));</span>
+<span class="fc" id="L3295">            putZipEntry(zip, &quot;search-graph.graphml&quot;, exportService.exportSearchGraphGraphMl(graph));</span>
+<span class="fc" id="L3296">            putZipEntry(zip, &quot;search-graph.json&quot;, exportService.exportSearchGraphJson(graph));</span>
+<span class="fc" id="L3297">            putZipEntry(zip, &quot;search-graph-semantic.mmd&quot;,</span>
+<span class="fc" id="L3298">                de.regelsuche.api.searchgraph.semantic.SemanticSearchGraphJsonSerializer.toMermaid(semanticGraph));</span>
+<span class="fc" id="L3299">            putZipEntry(zip, &quot;search-graph-semantic.json&quot;,</span>
+<span class="fc" id="L3300">                de.regelsuche.api.searchgraph.semantic.SemanticSearchGraphJsonSerializer.toJson(semanticGraph));</span>
+<span class="fc" id="L3301">            putZipEntry(zip, &quot;best-path.md&quot;, exportService.exportBestPathMarkdown(transformations));</span>
+<span class="fc" id="L3302">            putZipEntry(zip, &quot;rule-inventory.json&quot;,</span>
+<span class="fc" id="L3303">                exportService.exportJson(List.of(), List.of(), inventoryRepository.findAll()));</span>
+<span class="fc" id="L3304">            putZipEntry(zip, &quot;pruning-decisions.json&quot;, renderPruningDecisionsJson());</span>
         }
-<span class="fc" id="L3304">        return out.toByteArray();</span>
+<span class="fc" id="L3306">        return out.toByteArray();</span>
     }
 
     private String renderPruningDecisionsJson() {
-<span class="fc" id="L3308">        de.regelsuche.json.JsonWriter w = new de.regelsuche.json.JsonWriter();</span>
-<span class="fc" id="L3309">        w.beginObject();</span>
-<span class="fc" id="L3310">        w.property(&quot;count&quot;, searchMemory.decisions().size());</span>
-<span class="fc" id="L3311">        w.array(&quot;decisions&quot;, arr -&gt; searchMemory.decisions().forEach(d -&gt;</span>
-<span class="fc" id="L3312">            arr.objectValue(inner -&gt; {</span>
-<span class="fc" id="L3313">                inner.property(&quot;expression&quot;, d.expression());</span>
-<span class="fc" id="L3314">                inner.property(&quot;canonicalHash&quot;, d.canonicalHash());</span>
-<span class="fc" id="L3315">                inner.property(&quot;reason&quot;, d.reason().name());</span>
-<span class="fc" id="L3316">                inner.property(&quot;explanation&quot;, d.explanation());</span>
-<span class="fc" id="L3317">            })));</span>
-<span class="fc" id="L3318">        w.endObject();</span>
-<span class="fc" id="L3319">        return w.toString();</span>
+<span class="fc" id="L3310">        de.regelsuche.json.JsonWriter w = new de.regelsuche.json.JsonWriter();</span>
+<span class="fc" id="L3311">        w.beginObject();</span>
+<span class="fc" id="L3312">        w.property(&quot;count&quot;, searchMemory.decisions().size());</span>
+<span class="fc" id="L3313">        w.array(&quot;decisions&quot;, arr -&gt; searchMemory.decisions().forEach(d -&gt;</span>
+<span class="fc" id="L3314">            arr.objectValue(inner -&gt; {</span>
+<span class="fc" id="L3315">                inner.property(&quot;expression&quot;, d.expression());</span>
+<span class="fc" id="L3316">                inner.property(&quot;canonicalHash&quot;, d.canonicalHash());</span>
+<span class="fc" id="L3317">                inner.property(&quot;reason&quot;, d.reason().name());</span>
+<span class="fc" id="L3318">                inner.property(&quot;explanation&quot;, d.explanation());</span>
+<span class="fc" id="L3319">            })));</span>
+<span class="fc" id="L3320">        w.endObject();</span>
+<span class="fc" id="L3321">        return w.toString();</span>
     }
 
     private static void putZipEntry(java.util.zip.ZipOutputStream zip, String name, String content)
         throws IOException {
-<span class="fc" id="L3324">        java.util.zip.ZipEntry entry = new java.util.zip.ZipEntry(name);</span>
-<span class="fc" id="L3325">        zip.putNextEntry(entry);</span>
-<span class="pc bpc" id="L3326" title="1 of 2 branches missed.">        if (content != null) {</span>
-<span class="fc" id="L3327">            zip.write(content.getBytes(StandardCharsets.UTF_8));</span>
+<span class="fc" id="L3326">        java.util.zip.ZipEntry entry = new java.util.zip.ZipEntry(name);</span>
+<span class="fc" id="L3327">        zip.putNextEntry(entry);</span>
+<span class="pc bpc" id="L3328" title="1 of 2 branches missed.">        if (content != null) {</span>
+<span class="fc" id="L3329">            zip.write(content.getBytes(StandardCharsets.UTF_8));</span>
         }
-<span class="fc" id="L3329">        zip.closeEntry();</span>
-<span class="fc" id="L3330">    }</span>
+<span class="fc" id="L3331">        zip.closeEntry();</span>
+<span class="fc" id="L3332">    }</span>
 
     private void handleStatic(HttpExchange exchange) throws IOException {
-<span class="fc" id="L3333">        String path = exchange.getRequestURI().getPath();</span>
-<span class="pc bpc" id="L3334" title="1 of 2 branches missed.">        if (path.contains(&quot;..&quot;)) {</span>
-<span class="nc" id="L3335">            sendStatus(exchange, 400, &quot;bad request&quot;);</span>
-<span class="nc" id="L3336">            return;</span>
+<span class="fc" id="L3335">        String path = exchange.getRequestURI().getPath();</span>
+<span class="pc bpc" id="L3336" title="1 of 2 branches missed.">        if (path.contains(&quot;..&quot;)) {</span>
+<span class="nc" id="L3337">            sendStatus(exchange, 400, &quot;bad request&quot;);</span>
+<span class="nc" id="L3338">            return;</span>
         }
-<span class="fc bfc" id="L3338" title="All 4 branches covered.">        if (&quot;/&quot;.equals(path) || &quot;/index.html&quot;.equals(path)) {</span>
-<span class="fc" id="L3339">            sendStaticResource(exchange, &quot;/web/index.html&quot;, &quot;text/html; charset=utf-8&quot;);</span>
-<span class="fc bfc" id="L3340" title="All 2 branches covered.">        } else if (path.startsWith(&quot;/static/&quot;)) {</span>
-<span class="fc" id="L3341">            String resource = &quot;/web&quot; + path.substring(&quot;/static&quot;.length());</span>
-<span class="fc" id="L3342">            sendStaticResource(exchange, resource, mimeFor(resource));</span>
-<span class="fc bfc" id="L3343" title="All 2 branches covered.">        } else if (path.startsWith(&quot;/vendor/&quot;)</span>
-<span class="fc bfc" id="L3344" title="All 2 branches covered.">            || path.equals(&quot;/app.js&quot;)</span>
-<span class="fc bfc" id="L3345" title="All 2 branches covered.">            || path.equals(&quot;/workbench-entry.js&quot;)</span>
-<span class="fc bfc" id="L3346" title="All 2 branches covered.">            || path.equals(&quot;/formula-input.js&quot;)</span>
-<span class="fc bfc" id="L3347" title="All 2 branches covered.">            || path.equals(&quot;/style.css&quot;)</span>
-<span class="fc bfc" id="L3348" title="All 2 branches covered.">            || path.equals(&quot;/run-workspace-state.js&quot;)</span>
-<span class="fc bfc" id="L3349" title="All 2 branches covered.">            || path.equals(&quot;/candidate-dossier-state.js&quot;)</span>
-<span class="fc bfc" id="L3350" title="All 2 branches covered.">            || path.equals(&quot;/candidate-dossier.js&quot;)</span>
-<span class="fc bfc" id="L3351" title="All 2 branches covered.">            || path.equals(&quot;/candidate-occurrence-review.js&quot;)</span>
-<span class="fc bfc" id="L3352" title="All 2 branches covered.">            || path.equals(&quot;/native-search-workspace.js&quot;)</span>
-<span class="fc bfc" id="L3353" title="All 2 branches covered.">            || path.equals(&quot;/run-workspace.js&quot;)</span>
-<span class="fc bfc" id="L3354" title="All 2 branches covered.">            || path.equals(&quot;/run-workspace.css&quot;)</span>
-<span class="fc bfc" id="L3355" title="All 2 branches covered.">            || path.equals(&quot;/rule-radar.js&quot;)</span>
-<span class="pc bpc" id="L3356" title="1 of 2 branches missed.">            || path.equals(&quot;/rule-radar.css&quot;)</span>
-<span class="nc bnc" id="L3357" title="All 2 branches missed.">            || path.equals(&quot;/discovery-domains.html&quot;)</span>
-<span class="nc bnc" id="L3358" title="All 2 branches missed.">            || path.equals(&quot;/discovery-domains.js&quot;)</span>
-<span class="nc bnc" id="L3359" title="All 2 branches missed.">            || path.equals(&quot;/discovery-domains.css&quot;)) {</span>
-<span class="fc" id="L3360">            sendStaticResource(exchange, &quot;/web&quot; + path, mimeFor(path));</span>
+<span class="fc bfc" id="L3340" title="All 4 branches covered.">        if (&quot;/&quot;.equals(path) || &quot;/index.html&quot;.equals(path)) {</span>
+<span class="fc" id="L3341">            sendStaticResource(exchange, &quot;/web/index.html&quot;, &quot;text/html; charset=utf-8&quot;);</span>
+<span class="fc bfc" id="L3342" title="All 2 branches covered.">        } else if (path.startsWith(&quot;/static/&quot;)) {</span>
+<span class="fc" id="L3343">            String resource = &quot;/web&quot; + path.substring(&quot;/static&quot;.length());</span>
+<span class="fc" id="L3344">            sendStaticResource(exchange, resource, mimeFor(resource));</span>
+<span class="fc bfc" id="L3345" title="All 2 branches covered.">        } else if (path.startsWith(&quot;/vendor/&quot;)</span>
+<span class="fc bfc" id="L3346" title="All 2 branches covered.">            || path.equals(&quot;/app.js&quot;)</span>
+<span class="fc bfc" id="L3347" title="All 2 branches covered.">            || path.equals(&quot;/workbench-entry.js&quot;)</span>
+<span class="fc bfc" id="L3348" title="All 2 branches covered.">            || path.equals(&quot;/formula-input.js&quot;)</span>
+<span class="fc bfc" id="L3349" title="All 2 branches covered.">            || path.equals(&quot;/style.css&quot;)</span>
+<span class="fc bfc" id="L3350" title="All 2 branches covered.">            || path.equals(&quot;/run-workspace-state.js&quot;)</span>
+<span class="fc bfc" id="L3351" title="All 2 branches covered.">            || path.equals(&quot;/candidate-dossier-state.js&quot;)</span>
+<span class="fc bfc" id="L3352" title="All 2 branches covered.">            || path.equals(&quot;/candidate-dossier.js&quot;)</span>
+<span class="fc bfc" id="L3353" title="All 2 branches covered.">            || path.equals(&quot;/candidate-occurrence-review.js&quot;)</span>
+<span class="fc bfc" id="L3354" title="All 2 branches covered.">            || path.equals(&quot;/native-search-workspace.js&quot;)</span>
+<span class="fc bfc" id="L3355" title="All 2 branches covered.">            || path.equals(&quot;/run-workspace.js&quot;)</span>
+<span class="fc bfc" id="L3356" title="All 2 branches covered.">            || path.equals(&quot;/run-workspace.css&quot;)</span>
+<span class="fc bfc" id="L3357" title="All 2 branches covered.">            || path.equals(&quot;/rule-radar.js&quot;)</span>
+<span class="pc bpc" id="L3358" title="1 of 2 branches missed.">            || path.equals(&quot;/rule-radar.css&quot;)</span>
+<span class="nc bnc" id="L3359" title="All 2 branches missed.">            || path.equals(&quot;/discovery-domains.html&quot;)</span>
+<span class="nc bnc" id="L3360" title="All 2 branches missed.">            || path.equals(&quot;/discovery-domains.js&quot;)</span>
+<span class="nc bnc" id="L3361" title="All 2 branches missed.">            || path.equals(&quot;/discovery-domains.css&quot;)) {</span>
+<span class="fc" id="L3362">            sendStaticResource(exchange, &quot;/web&quot; + path, mimeFor(path));</span>
         } else {
-<span class="nc" id="L3362">            sendStatus(exchange, 404, &quot;not found&quot;);</span>
+<span class="nc" id="L3364">            sendStatus(exchange, 404, &quot;not found&quot;);</span>
         }
-<span class="fc" id="L3364">    }</span>
+<span class="fc" id="L3366">    }</span>
 
     private String mimeFor(String resource) {
-<span class="fc bfc" id="L3367" title="All 2 branches covered.">        if (resource.endsWith(&quot;.html&quot;)) {</span>
-<span class="fc" id="L3368">            return &quot;text/html; charset=utf-8&quot;;</span>
+<span class="fc bfc" id="L3369" title="All 2 branches covered.">        if (resource.endsWith(&quot;.html&quot;)) {</span>
+<span class="fc" id="L3370">            return &quot;text/html; charset=utf-8&quot;;</span>
         }
-<span class="fc bfc" id="L3370" title="All 2 branches covered.">        if (resource.endsWith(&quot;.js&quot;)) {</span>
-<span class="fc" id="L3371">            return &quot;application/javascript; charset=utf-8&quot;;</span>
+<span class="fc bfc" id="L3372" title="All 2 branches covered.">        if (resource.endsWith(&quot;.js&quot;)) {</span>
+<span class="fc" id="L3373">            return &quot;application/javascript; charset=utf-8&quot;;</span>
         }
-<span class="fc bfc" id="L3373" title="All 2 branches covered.">        if (resource.endsWith(&quot;.css&quot;)) {</span>
-<span class="fc" id="L3374">            return &quot;text/css; charset=utf-8&quot;;</span>
+<span class="fc bfc" id="L3375" title="All 2 branches covered.">        if (resource.endsWith(&quot;.css&quot;)) {</span>
+<span class="fc" id="L3376">            return &quot;text/css; charset=utf-8&quot;;</span>
         }
-<span class="pc bpc" id="L3376" title="1 of 6 branches missed.">        if (resource.endsWith(&quot;.txt&quot;) || resource.endsWith(&quot;/LICENSE&quot;) || resource.endsWith(&quot;/NOTICE&quot;)) {</span>
-<span class="fc" id="L3377">            return &quot;text/plain; charset=utf-8&quot;;</span>
+<span class="pc bpc" id="L3378" title="1 of 6 branches missed.">        if (resource.endsWith(&quot;.txt&quot;) || resource.endsWith(&quot;/LICENSE&quot;) || resource.endsWith(&quot;/NOTICE&quot;)) {</span>
+<span class="fc" id="L3379">            return &quot;text/plain; charset=utf-8&quot;;</span>
         }
-<span class="pc bpc" id="L3379" title="1 of 2 branches missed.">        if (resource.endsWith(&quot;.woff2&quot;)) {</span>
-<span class="nc" id="L3380">            return &quot;font/woff2&quot;;</span>
+<span class="pc bpc" id="L3381" title="1 of 2 branches missed.">        if (resource.endsWith(&quot;.woff2&quot;)) {</span>
+<span class="nc" id="L3382">            return &quot;font/woff2&quot;;</span>
         }
-<span class="pc bpc" id="L3382" title="1 of 2 branches missed.">        if (resource.endsWith(&quot;.woff&quot;)) {</span>
-<span class="nc" id="L3383">            return &quot;font/woff&quot;;</span>
+<span class="pc bpc" id="L3384" title="1 of 2 branches missed.">        if (resource.endsWith(&quot;.woff&quot;)) {</span>
+<span class="nc" id="L3385">            return &quot;font/woff&quot;;</span>
         }
-<span class="pc bpc" id="L3385" title="1 of 2 branches missed.">        if (resource.endsWith(&quot;.ttf&quot;)) {</span>
-<span class="nc" id="L3386">            return &quot;font/ttf&quot;;</span>
+<span class="pc bpc" id="L3387" title="1 of 2 branches missed.">        if (resource.endsWith(&quot;.ttf&quot;)) {</span>
+<span class="nc" id="L3388">            return &quot;font/ttf&quot;;</span>
         }
-<span class="pc bpc" id="L3388" title="1 of 2 branches missed.">        if (resource.endsWith(&quot;.svg&quot;)) {</span>
-<span class="nc" id="L3389">            return &quot;image/svg+xml&quot;;</span>
+<span class="pc bpc" id="L3390" title="1 of 2 branches missed.">        if (resource.endsWith(&quot;.svg&quot;)) {</span>
+<span class="nc" id="L3391">            return &quot;image/svg+xml&quot;;</span>
         }
-<span class="pc bpc" id="L3391" title="3 of 4 branches missed.">        if (resource.endsWith(&quot;.json&quot;) || resource.endsWith(&quot;.map&quot;)) {</span>
-<span class="fc" id="L3392">            return &quot;application/json; charset=utf-8&quot;;</span>
+<span class="pc bpc" id="L3393" title="3 of 4 branches missed.">        if (resource.endsWith(&quot;.json&quot;) || resource.endsWith(&quot;.map&quot;)) {</span>
+<span class="fc" id="L3394">            return &quot;application/json; charset=utf-8&quot;;</span>
         }
-<span class="nc" id="L3394">        return &quot;application/octet-stream&quot;;</span>
+<span class="nc" id="L3396">        return &quot;application/octet-stream&quot;;</span>
     }
 
     private void sendStaticResource(HttpExchange exchange, String resource, String contentType) throws IOException {
-<span class="fc" id="L3398">        try (InputStream stream = WebWorkbenchServer.class.getResourceAsStream(resource)) {</span>
-<span class="pc bpc" id="L3399" title="1 of 2 branches missed.">            if (stream == null) {</span>
-<span class="nc" id="L3400">                sendStatus(exchange, 404, &quot;missing resource: &quot; + resource);</span>
-<span class="nc" id="L3401">                return;</span>
+<span class="fc" id="L3400">        try (InputStream stream = WebWorkbenchServer.class.getResourceAsStream(resource)) {</span>
+<span class="pc bpc" id="L3401" title="1 of 2 branches missed.">            if (stream == null) {</span>
+<span class="nc" id="L3402">                sendStatus(exchange, 404, &quot;missing resource: &quot; + resource);</span>
+<span class="nc" id="L3403">                return;</span>
             }
-<span class="fc" id="L3403">            ByteArrayOutputStream buffer = new ByteArrayOutputStream();</span>
-<span class="fc" id="L3404">            stream.transferTo(buffer);</span>
-<span class="fc" id="L3405">            byte[] bytes = buffer.toByteArray();</span>
-<span class="fc" id="L3406">            exchange.getResponseHeaders().add(&quot;Content-Type&quot;, contentType);</span>
-<span class="fc" id="L3407">            exchange.sendResponseHeaders(200, bytes.length);</span>
-<span class="fc" id="L3408">            try (OutputStream body = exchange.getResponseBody()) {</span>
-<span class="fc" id="L3409">                body.write(bytes);</span>
+<span class="fc" id="L3405">            ByteArrayOutputStream buffer = new ByteArrayOutputStream();</span>
+<span class="fc" id="L3406">            stream.transferTo(buffer);</span>
+<span class="fc" id="L3407">            byte[] bytes = buffer.toByteArray();</span>
+<span class="fc" id="L3408">            exchange.getResponseHeaders().add(&quot;Content-Type&quot;, contentType);</span>
+<span class="fc" id="L3409">            exchange.sendResponseHeaders(200, bytes.length);</span>
+<span class="fc" id="L3410">            try (OutputStream body = exchange.getResponseBody()) {</span>
+<span class="fc" id="L3411">                body.write(bytes);</span>
             }
-<span class="nc bnc" id="L3411" title="All 2 branches missed.">        }</span>
-<span class="fc" id="L3412">    }</span>
+<span class="nc bnc" id="L3413" title="All 2 branches missed.">        }</span>
+<span class="fc" id="L3414">    }</span>
 
     private String dtoListToJson(String wrapper, List&lt;?&gt; dtos) {
         // Reuse the existing export JSON shape for transformations.
-<span class="fc" id="L3416">        StringBuilder builder = new StringBuilder(&quot;{\&quot;&quot; + wrapper + &quot;\&quot;:[&quot;);</span>
-<span class="fc bfc" id="L3417" title="All 2 branches covered.">        for (int i = 0; i &lt; dtos.size(); i++) {</span>
-<span class="fc bfc" id="L3418" title="All 2 branches covered.">            if (i &gt; 0) {</span>
-<span class="fc" id="L3419">                builder.append(',');</span>
+<span class="fc" id="L3418">        StringBuilder builder = new StringBuilder(&quot;{\&quot;&quot; + wrapper + &quot;\&quot;:[&quot;);</span>
+<span class="fc bfc" id="L3419" title="All 2 branches covered.">        for (int i = 0; i &lt; dtos.size(); i++) {</span>
+<span class="fc bfc" id="L3420" title="All 2 branches covered.">            if (i &gt; 0) {</span>
+<span class="fc" id="L3421">                builder.append(',');</span>
             }
-<span class="fc" id="L3421">            builder.append(singleDtoJson(dtos.get(i)));</span>
+<span class="fc" id="L3423">            builder.append(singleDtoJson(dtos.get(i)));</span>
         }
-<span class="fc" id="L3423">        builder.append(&quot;]}&quot;);</span>
-<span class="fc" id="L3424">        return builder.toString();</span>
+<span class="fc" id="L3425">        builder.append(&quot;]}&quot;);</span>
+<span class="fc" id="L3426">        return builder.toString();</span>
     }
 
     private String singleDtoJson(Object dto) {
-<span class="pc bpc" id="L3428" title="1 of 2 branches missed.">        if (dto instanceof de.regelsuche.api.TransformationPathDto pathDto) {</span>
-<span class="fc" id="L3429">            JsonWriter writer = new JsonWriter();</span>
-<span class="fc" id="L3430">            writer.beginObject();</span>
-<span class="fc" id="L3431">            writer.property(&quot;id&quot;, pathDto.id());</span>
-<span class="fc" id="L3432">            writer.property(&quot;originalExpression&quot;, pathDto.originalExpression());</span>
-<span class="fc" id="L3433">            writer.property(&quot;improvedExpression&quot;, pathDto.improvedExpression());</span>
-<span class="fc" id="L3434">            writer.property(&quot;originalScore&quot;, pathDto.originalScore());</span>
-<span class="fc" id="L3435">            writer.property(&quot;improvedScore&quot;, pathDto.improvedScore());</span>
-<span class="fc" id="L3436">            writer.property(&quot;totalImprovement&quot;, pathDto.totalImprovement());</span>
-<span class="fc" id="L3437">            writer.property(&quot;validationStatus&quot;, pathDto.validationStatus());</span>
-<span class="pc bpc" id="L3438" title="1 of 2 branches missed.">            writer.property(&quot;discoveredAt&quot;, pathDto.discoveredAt() == null ? &quot;&quot; : pathDto.discoveredAt().toString());</span>
-<span class="fc" id="L3439">            writer.array(&quot;steps&quot;, w -&gt; pathDto.steps().forEach(step -&gt;</span>
-<span class="fc" id="L3440">                w.objectValue(inner -&gt; {</span>
-<span class="fc" id="L3441">                    inner.property(&quot;index&quot;, step.index());</span>
-<span class="fc" id="L3442">                    inner.property(&quot;beforeExpression&quot;, step.beforeExpression());</span>
-<span class="fc" id="L3443">                    inner.property(&quot;afterExpression&quot;, step.afterExpression());</span>
-<span class="fc" id="L3444">                    inner.property(&quot;ruleId&quot;, step.ruleId());</span>
-<span class="fc" id="L3445">                    inner.property(&quot;ruleKind&quot;, step.ruleKind());</span>
-<span class="fc" id="L3446">                    inner.property(&quot;scoreBefore&quot;, step.scoreBefore());</span>
-<span class="fc" id="L3447">                    inner.property(&quot;scoreAfter&quot;, step.scoreAfter());</span>
-<span class="fc" id="L3448">                    inner.property(&quot;equivalencePreserving&quot;, step.equivalencePreserving());</span>
-<span class="fc" id="L3449">                })));</span>
-<span class="fc" id="L3450">            writer.endObject();</span>
-<span class="fc" id="L3451">            return writer.toString();</span>
+<span class="pc bpc" id="L3430" title="1 of 2 branches missed.">        if (dto instanceof de.regelsuche.api.TransformationPathDto pathDto) {</span>
+<span class="fc" id="L3431">            JsonWriter writer = new JsonWriter();</span>
+<span class="fc" id="L3432">            writer.beginObject();</span>
+<span class="fc" id="L3433">            writer.property(&quot;id&quot;, pathDto.id());</span>
+<span class="fc" id="L3434">            writer.property(&quot;originalExpression&quot;, pathDto.originalExpression());</span>
+<span class="fc" id="L3435">            writer.property(&quot;improvedExpression&quot;, pathDto.improvedExpression());</span>
+<span class="fc" id="L3436">            writer.property(&quot;originalScore&quot;, pathDto.originalScore());</span>
+<span class="fc" id="L3437">            writer.property(&quot;improvedScore&quot;, pathDto.improvedScore());</span>
+<span class="fc" id="L3438">            writer.property(&quot;totalImprovement&quot;, pathDto.totalImprovement());</span>
+<span class="fc" id="L3439">            writer.property(&quot;validationStatus&quot;, pathDto.validationStatus());</span>
+<span class="pc bpc" id="L3440" title="1 of 2 branches missed.">            writer.property(&quot;discoveredAt&quot;, pathDto.discoveredAt() == null ? &quot;&quot; : pathDto.discoveredAt().toString());</span>
+<span class="fc" id="L3441">            writer.array(&quot;steps&quot;, w -&gt; pathDto.steps().forEach(step -&gt;</span>
+<span class="fc" id="L3442">                w.objectValue(inner -&gt; {</span>
+<span class="fc" id="L3443">                    inner.property(&quot;index&quot;, step.index());</span>
+<span class="fc" id="L3444">                    inner.property(&quot;beforeExpression&quot;, step.beforeExpression());</span>
+<span class="fc" id="L3445">                    inner.property(&quot;afterExpression&quot;, step.afterExpression());</span>
+<span class="fc" id="L3446">                    inner.property(&quot;ruleId&quot;, step.ruleId());</span>
+<span class="fc" id="L3447">                    inner.property(&quot;ruleKind&quot;, step.ruleKind());</span>
+<span class="fc" id="L3448">                    inner.property(&quot;scoreBefore&quot;, step.scoreBefore());</span>
+<span class="fc" id="L3449">                    inner.property(&quot;scoreAfter&quot;, step.scoreAfter());</span>
+<span class="fc" id="L3450">                    inner.property(&quot;equivalencePreserving&quot;, step.equivalencePreserving());</span>
+<span class="fc" id="L3451">                })));</span>
+<span class="fc" id="L3452">            writer.endObject();</span>
+<span class="fc" id="L3453">            return writer.toString();</span>
         }
-<span class="nc" id="L3453">        return &quot;{}&quot;;</span>
+<span class="nc" id="L3455">        return &quot;{}&quot;;</span>
     }
 
     private String queryParam(HttpExchange exchange, String name, String fallback) {
-<span class="fc" id="L3457">        String query = exchange.getRequestURI().getRawQuery();</span>
-<span class="pc bpc" id="L3458" title="1 of 4 branches missed.">        if (query == null || query.isBlank()) {</span>
-<span class="fc" id="L3459">            return fallback;</span>
+<span class="fc" id="L3459">        String query = exchange.getRequestURI().getRawQuery();</span>
+<span class="pc bpc" id="L3460" title="1 of 4 branches missed.">        if (query == null || query.isBlank()) {</span>
+<span class="fc" id="L3461">            return fallback;</span>
         }
-<span class="fc" id="L3461">        Map&lt;String, String&gt; parsed = new HashMap&lt;&gt;();</span>
-<span class="fc bfc" id="L3462" title="All 2 branches covered.">        for (String part : query.split(&quot;&amp;&quot;)) {</span>
-<span class="fc" id="L3463">            int idx = part.indexOf('=');</span>
-<span class="pc bpc" id="L3464" title="1 of 2 branches missed.">            if (idx &gt; 0) {</span>
-<span class="fc" id="L3465">                String rawValue = part.substring(idx + 1);</span>
+<span class="fc" id="L3463">        Map&lt;String, String&gt; parsed = new HashMap&lt;&gt;();</span>
+<span class="fc bfc" id="L3464" title="All 2 branches covered.">        for (String part : query.split(&quot;&amp;&quot;)) {</span>
+<span class="fc" id="L3465">            int idx = part.indexOf('=');</span>
+<span class="pc bpc" id="L3466" title="1 of 2 branches missed.">            if (idx &gt; 0) {</span>
+<span class="fc" id="L3467">                String rawValue = part.substring(idx + 1);</span>
                 String decoded;
                 try {
-<span class="fc" id="L3468">                    decoded = URLDecoder.decode(rawValue, StandardCharsets.UTF_8);</span>
-<span class="nc" id="L3469">                } catch (IllegalArgumentException ex) {</span>
-<span class="nc" id="L3470">                    decoded = rawValue;</span>
-<span class="fc" id="L3471">                }</span>
-<span class="fc" id="L3472">                parsed.put(part.substring(0, idx), decoded);</span>
+<span class="fc" id="L3470">                    decoded = URLDecoder.decode(rawValue, StandardCharsets.UTF_8);</span>
+<span class="nc" id="L3471">                } catch (IllegalArgumentException ex) {</span>
+<span class="nc" id="L3472">                    decoded = rawValue;</span>
+<span class="fc" id="L3473">                }</span>
+<span class="fc" id="L3474">                parsed.put(part.substring(0, idx), decoded);</span>
             }
         }
-<span class="fc" id="L3475">        return parsed.getOrDefault(name, fallback);</span>
+<span class="fc" id="L3477">        return parsed.getOrDefault(name, fallback);</span>
     }
 
     private void sendPayloadTooLarge(HttpExchange exchange, int limitBytes) throws IOException {
-<span class="fc" id="L3479">        JsonWriter writer = new JsonWriter().beginObject()</span>
-<span class="fc" id="L3480">            .property(&quot;error&quot;, true)</span>
-<span class="fc" id="L3481">            .property(&quot;code&quot;, &quot;PAYLOAD_TOO_LARGE&quot;)</span>
-<span class="fc" id="L3482">            .property(&quot;message&quot;, &quot;request body exceeds configured limit&quot;)</span>
-<span class="fc" id="L3483">            .property(&quot;limitBytes&quot;, limitBytes)</span>
-<span class="fc" id="L3484">            .endObject();</span>
-<span class="fc" id="L3485">        exchange.getResponseHeaders().set(&quot;Cache-Control&quot;, &quot;no-store&quot;);</span>
-<span class="fc" id="L3486">        sendJson(exchange, 413, writer.toString());</span>
-<span class="fc" id="L3487">    }</span>
+<span class="fc" id="L3481">        JsonWriter writer = new JsonWriter().beginObject()</span>
+<span class="fc" id="L3482">            .property(&quot;error&quot;, true)</span>
+<span class="fc" id="L3483">            .property(&quot;code&quot;, &quot;PAYLOAD_TOO_LARGE&quot;)</span>
+<span class="fc" id="L3484">            .property(&quot;message&quot;, &quot;request body exceeds configured limit&quot;)</span>
+<span class="fc" id="L3485">            .property(&quot;limitBytes&quot;, limitBytes)</span>
+<span class="fc" id="L3486">            .endObject();</span>
+<span class="fc" id="L3487">        exchange.getResponseHeaders().set(&quot;Cache-Control&quot;, &quot;no-store&quot;);</span>
+<span class="fc" id="L3488">        sendJson(exchange, 413, writer.toString());</span>
+<span class="fc" id="L3489">    }</span>
 
     private void sendJson(HttpExchange exchange, int status, String body) throws IOException {
-<span class="fc" id="L3490">        send(exchange, status, &quot;application/json; charset=utf-8&quot;, body);</span>
-<span class="fc" id="L3491">    }</span>
+<span class="fc" id="L3492">        send(exchange, status, &quot;application/json; charset=utf-8&quot;, body);</span>
+<span class="fc" id="L3493">    }</span>
 
     private void sendText(HttpExchange exchange, int status, String body) throws IOException {
-<span class="fc" id="L3494">        send(exchange, status, &quot;text/plain; charset=utf-8&quot;, body);</span>
-<span class="fc" id="L3495">    }</span>
+<span class="fc" id="L3496">        send(exchange, status, &quot;text/plain; charset=utf-8&quot;, body);</span>
+<span class="fc" id="L3497">    }</span>
 
     private void sendStatus(HttpExchange exchange, int status, String body) throws IOException {
-<span class="fc" id="L3498">        send(exchange, status, &quot;text/plain; charset=utf-8&quot;, body);</span>
-<span class="fc" id="L3499">    }</span>
+<span class="fc" id="L3500">        send(exchange, status, &quot;text/plain; charset=utf-8&quot;, body);</span>
+<span class="fc" id="L3501">    }</span>
 
     private void send(HttpExchange exchange, int status, String contentType, String body) throws IOException {
-<span class="fc" id="L3502">        byte[] bytes = body.getBytes(StandardCharsets.UTF_8);</span>
-<span class="fc" id="L3503">        exchange.getResponseHeaders().add(&quot;Content-Type&quot;, contentType);</span>
-<span class="fc" id="L3504">        exchange.sendResponseHeaders(status, bytes.length);</span>
-<span class="fc" id="L3505">        try (OutputStream stream = exchange.getResponseBody()) {</span>
-<span class="fc" id="L3506">            stream.write(bytes);</span>
+<span class="fc" id="L3504">        byte[] bytes = body.getBytes(StandardCharsets.UTF_8);</span>
+<span class="fc" id="L3505">        exchange.getResponseHeaders().add(&quot;Content-Type&quot;, contentType);</span>
+<span class="fc" id="L3506">        exchange.sendResponseHeaders(status, bytes.length);</span>
+<span class="fc" id="L3507">        try (OutputStream stream = exchange.getResponseBody()) {</span>
+<span class="fc" id="L3508">            stream.write(bytes);</span>
         }
-<span class="fc" id="L3508">    }</span>
+<span class="fc" id="L3510">    }</span>
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

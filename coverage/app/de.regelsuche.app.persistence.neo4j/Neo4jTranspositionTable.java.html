@@ -54,84 +54,85 @@ public final class Neo4jTranspositionTable implements TranspositionTable, AutoCl
     public synchronized TranspositionEntry record(TranspositionEntry entry) {
 <span class="nc" id="L55">        Optional&lt;TranspositionEntry&gt; existing = lookup(entry.canonicalHash());</span>
 <span class="nc" id="L56">        TranspositionEntry merged = existing</span>
-<span class="nc" id="L57">            .map(e -&gt; e.merge(</span>
-<span class="nc" id="L58">                entry.bestScore(),</span>
-<span class="nc" id="L59">                entry.minDepthSeen(),</span>
-<span class="nc" id="L60">                entry.bestKnownPathId(),</span>
-<span class="nc" id="L61">                entry.reachedByRuleIds(),</span>
-<span class="nc" id="L62">                entry.lastSeen()))</span>
-<span class="nc" id="L63">            .orElse(entry);</span>
-<span class="nc" id="L64">        try (Session session = driver.session()) {</span>
-<span class="nc" id="L65">            session.run(</span>
+<span class="nc" id="L57">            .map(e -&gt; e.merge(entry))</span>
+<span class="nc" id="L58">            .orElse(entry);</span>
+<span class="nc" id="L59">        try (Session session = driver.session()) {</span>
+<span class="nc" id="L60">            session.run(</span>
                 &quot;MERGE (t:TranspositionEntry {canonicalHash: $hash}) &quot;
                     + &quot;SET t.canonicalExpression = $expr, &quot;
                     + &quot;    t.bestScore = $bestScore, &quot;
                     + &quot;    t.minDepthSeen = $minDepth, &quot;
+                    + &quot;    t.bestScoreDepth = $bestScoreDepth, &quot;
                     + &quot;    t.bestKnownPathId = $bestPathId, &quot;
                     + &quot;    t.reachedByRuleIds = $ruleIds, &quot;
                     + &quot;    t.visitCount = $visitCount, &quot;
                     + &quot;    t.firstSeen = $firstSeen, &quot;
                     + &quot;    t.lastSeen = $lastSeen&quot;,
-<span class="nc" id="L75">                Map.ofEntries(</span>
-<span class="nc" id="L76">                    Map.entry(&quot;hash&quot;, merged.canonicalHash()),</span>
-<span class="nc" id="L77">                    Map.entry(&quot;expr&quot;, merged.canonicalExpression()),</span>
-<span class="nc" id="L78">                    Map.entry(&quot;bestScore&quot;, merged.bestScore()),</span>
-<span class="nc" id="L79">                    Map.entry(&quot;minDepth&quot;, merged.minDepthSeen()),</span>
-<span class="nc" id="L80">                    Map.entry(&quot;bestPathId&quot;, merged.bestKnownPathId()),</span>
-<span class="nc" id="L81">                    Map.entry(&quot;ruleIds&quot;, new ArrayList&lt;&gt;(merged.reachedByRuleIds())),</span>
-<span class="nc" id="L82">                    Map.entry(&quot;visitCount&quot;, merged.visitCount()),</span>
-<span class="nc" id="L83">                    Map.entry(&quot;firstSeen&quot;, merged.firstSeen().toString()),</span>
-<span class="nc" id="L84">                    Map.entry(&quot;lastSeen&quot;, merged.lastSeen().toString())</span>
+<span class="nc" id="L71">                Map.ofEntries(</span>
+<span class="nc" id="L72">                    Map.entry(&quot;hash&quot;, merged.canonicalHash()),</span>
+<span class="nc" id="L73">                    Map.entry(&quot;expr&quot;, merged.canonicalExpression()),</span>
+<span class="nc" id="L74">                    Map.entry(&quot;bestScore&quot;, merged.bestScore()),</span>
+<span class="nc" id="L75">                    Map.entry(&quot;minDepth&quot;, merged.minDepthSeen()),</span>
+<span class="nc" id="L76">                    Map.entry(&quot;bestScoreDepth&quot;, merged.bestScoreDepth()),</span>
+<span class="nc" id="L77">                    Map.entry(&quot;bestPathId&quot;, merged.bestKnownPathId()),</span>
+<span class="nc" id="L78">                    Map.entry(&quot;ruleIds&quot;, new ArrayList&lt;&gt;(merged.reachedByRuleIds())),</span>
+<span class="nc" id="L79">                    Map.entry(&quot;visitCount&quot;, merged.visitCount()),</span>
+<span class="nc" id="L80">                    Map.entry(&quot;firstSeen&quot;, merged.firstSeen().toString()),</span>
+<span class="nc" id="L81">                    Map.entry(&quot;lastSeen&quot;, merged.lastSeen().toString())</span>
                 )
-<span class="nc" id="L86">            ).consume();</span>
+<span class="nc" id="L83">            ).consume();</span>
         }
-<span class="nc" id="L88">        return merged;</span>
+<span class="nc" id="L85">        return merged;</span>
     }
 
     @Override
     public Collection&lt;TranspositionEntry&gt; entries() {
-<span class="nc" id="L93">        try (Session session = driver.session()) {</span>
-<span class="nc" id="L94">            Result result = session.run(&quot;MATCH (t:TranspositionEntry) RETURN t&quot;);</span>
-<span class="nc" id="L95">            List&lt;TranspositionEntry&gt; all = new ArrayList&lt;&gt;();</span>
-<span class="nc bnc" id="L96" title="All 2 branches missed.">            while (result.hasNext()) {</span>
-<span class="nc" id="L97">                all.add(toEntry(result.next().get(&quot;t&quot;)));</span>
+<span class="nc" id="L90">        try (Session session = driver.session()) {</span>
+<span class="nc" id="L91">            Result result = session.run(&quot;MATCH (t:TranspositionEntry) RETURN t&quot;);</span>
+<span class="nc" id="L92">            List&lt;TranspositionEntry&gt; all = new ArrayList&lt;&gt;();</span>
+<span class="nc bnc" id="L93" title="All 2 branches missed.">            while (result.hasNext()) {</span>
+<span class="nc" id="L94">                all.add(toEntry(result.next().get(&quot;t&quot;)));</span>
             }
-<span class="nc" id="L99">            return all;</span>
+<span class="nc" id="L96">            return all;</span>
         }
     }
 
     @Override
     public int size() {
-<span class="nc" id="L105">        try (Session session = driver.session()) {</span>
-<span class="nc" id="L106">            Record record = session.run(&quot;MATCH (t:TranspositionEntry) RETURN count(t) AS c&quot;).single();</span>
-<span class="nc" id="L107">            return record.get(&quot;c&quot;).asInt();</span>
+<span class="nc" id="L102">        try (Session session = driver.session()) {</span>
+<span class="nc" id="L103">            Record record = session.run(&quot;MATCH (t:TranspositionEntry) RETURN count(t) AS c&quot;).single();</span>
+<span class="nc" id="L104">            return record.get(&quot;c&quot;).asInt();</span>
         }
     }
 
     @Override
     public synchronized void clear() {
-<span class="nc" id="L113">        try (Session session = driver.session()) {</span>
-<span class="nc" id="L114">            session.run(&quot;MATCH (t:TranspositionEntry) DETACH DELETE t&quot;).consume();</span>
+<span class="nc" id="L110">        try (Session session = driver.session()) {</span>
+<span class="nc" id="L111">            session.run(&quot;MATCH (t:TranspositionEntry) DETACH DELETE t&quot;).consume();</span>
         }
-<span class="nc" id="L116">    }</span>
+<span class="nc" id="L113">    }</span>
 
     @Override
     public void close() {
-<span class="nc" id="L120">        driver.close();</span>
-<span class="nc" id="L121">    }</span>
+<span class="nc" id="L117">        driver.close();</span>
+<span class="nc" id="L118">    }</span>
 
     private static TranspositionEntry toEntry(Value node) {
-<span class="nc" id="L124">        List&lt;String&gt; ruleIds = node.get(&quot;reachedByRuleIds&quot;).asList(Value::asString);</span>
+<span class="nc" id="L121">        List&lt;String&gt; ruleIds = node.get(&quot;reachedByRuleIds&quot;).asList(Value::asString);</span>
+<span class="nc" id="L122">        int minDepth = node.get(&quot;minDepthSeen&quot;).asInt();</span>
+<span class="nc" id="L123">        int visits = Math.max(1, node.get(&quot;visitCount&quot;).asInt(1));</span>
+<span class="nc bnc" id="L124" title="All 2 branches missed.">        int legacyDepth = visits == 1 ? minDepth : TranspositionEntry.UNKNOWN_BEST_SCORE_DEPTH;</span>
 <span class="nc" id="L125">        return new TranspositionEntry(</span>
 <span class="nc" id="L126">            node.get(&quot;canonicalHash&quot;).asString(),</span>
 <span class="nc" id="L127">            node.get(&quot;canonicalExpression&quot;).asString(&quot;&quot;),</span>
 <span class="nc" id="L128">            node.get(&quot;bestScore&quot;).asInt(),</span>
-<span class="nc" id="L129">            node.get(&quot;minDepthSeen&quot;).asInt(),</span>
-<span class="nc" id="L130">            node.get(&quot;bestKnownPathId&quot;).asString(&quot;&quot;),</span>
+            minDepth,
+<span class="nc" id="L130">            node.get(&quot;bestScoreDepth&quot;).asInt(legacyDepth),</span>
+<span class="nc" id="L131">            node.get(&quot;bestKnownPathId&quot;).asString(&quot;&quot;),</span>
             new LinkedHashSet&lt;&gt;(ruleIds),
-<span class="nc" id="L132">            Math.max(1, node.get(&quot;visitCount&quot;).asInt(1)),</span>
-<span class="nc" id="L133">            Instant.parse(node.get(&quot;firstSeen&quot;).asString(Instant.EPOCH.toString())),</span>
-<span class="nc" id="L134">            Instant.parse(node.get(&quot;lastSeen&quot;).asString(Instant.EPOCH.toString()))</span>
+            visits,
+<span class="nc" id="L134">            Instant.parse(node.get(&quot;firstSeen&quot;).asString(Instant.EPOCH.toString())),</span>
+<span class="nc" id="L135">            Instant.parse(node.get(&quot;lastSeen&quot;).asString(Instant.EPOCH.toString()))</span>
         );
     }
 }

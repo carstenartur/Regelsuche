@@ -17,17 +17,19 @@
 <span class="fc" id="L17">    KEPT_NEW_RULE_COMBO(&quot;Zustand behalten – neue Regelkombination liefert frische Beweise.&quot;),</span>
     /** Re-visit kept because the new path is shallower than the recorded one. */
 <span class="fc" id="L19">    KEPT_LOWER_DEPTH(&quot;Zustand behalten – kürzerer Pfad gefunden.&quot;),</span>
+    /** The old summary did not retain the depth associated with its best score. */
+<span class="fc" id="L21">    KEPT_UNKNOWN_BEST_SCORE_DEPTH(&quot;Zustand behalten – Tiefe zur besten Altbewertung unbekannt.&quot;),</span>
     /** Pruned because the search budget (visited / depth) was exhausted. */
-<span class="fc" id="L21">    BUDGET_EXCEEDED(&quot;Zustand verworfen – Suchbudget überschritten.&quot;);</span>
+<span class="fc" id="L23">    BUDGET_EXCEEDED(&quot;Zustand verworfen – Suchbudget überschritten.&quot;);</span>
 
     private final String explanation;
 
-<span class="fc" id="L25">    PruningReason(String explanation) {</span>
-<span class="fc" id="L26">        this.explanation = explanation;</span>
-<span class="fc" id="L27">    }</span>
+<span class="fc" id="L27">    PruningReason(String explanation) {</span>
+<span class="fc" id="L28">        this.explanation = explanation;</span>
+<span class="fc" id="L29">    }</span>
 
     public String explanation() {
-<span class="fc" id="L30">        return explanation;</span>
+<span class="fc" id="L32">        return explanation;</span>
     }
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

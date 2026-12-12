@@ -58,117 +58,122 @@ public final class JsonFileTranspositionTable extends InMemoryTranspositionTable
 <span class="fc" id="L58">            List&lt;String&gt; ruleIds = MiniJson.parseStringArray(raw.getOrDefault(&quot;reachedByRuleIds&quot;, &quot;[]&quot;));</span>
 <span class="fc" id="L59">            String firstSeen = raw.getOrDefault(&quot;firstSeen&quot;, Instant.EPOCH.toString());</span>
 <span class="fc" id="L60">            String lastSeen = raw.getOrDefault(&quot;lastSeen&quot;, firstSeen);</span>
-<span class="fc" id="L61">            TranspositionEntry entry = new TranspositionEntry(</span>
-<span class="fc" id="L62">                raw.get(&quot;canonicalHash&quot;),</span>
-<span class="fc" id="L63">                raw.getOrDefault(&quot;canonicalExpression&quot;, &quot;&quot;),</span>
-<span class="fc" id="L64">                Integer.parseInt(raw.getOrDefault(&quot;bestScore&quot;, &quot;0&quot;)),</span>
-<span class="fc" id="L65">                Integer.parseInt(raw.getOrDefault(&quot;minDepthSeen&quot;, &quot;0&quot;)),</span>
-<span class="fc" id="L66">                raw.getOrDefault(&quot;bestKnownPathId&quot;, &quot;&quot;),</span>
+<span class="fc" id="L61">            int minDepth = Integer.parseInt(raw.getOrDefault(&quot;minDepthSeen&quot;, &quot;0&quot;));</span>
+<span class="fc" id="L62">            int visits = Math.max(1, Integer.parseInt(raw.getOrDefault(&quot;visitCount&quot;, &quot;1&quot;)));</span>
+<span class="fc bfc" id="L63" title="All 2 branches covered.">            int legacyDepth = visits == 1 ? minDepth : TranspositionEntry.UNKNOWN_BEST_SCORE_DEPTH;</span>
+<span class="fc" id="L64">            TranspositionEntry entry = new TranspositionEntry(</span>
+<span class="fc" id="L65">                raw.get(&quot;canonicalHash&quot;),</span>
+<span class="fc" id="L66">                raw.getOrDefault(&quot;canonicalExpression&quot;, &quot;&quot;),</span>
+<span class="fc" id="L67">                Integer.parseInt(raw.getOrDefault(&quot;bestScore&quot;, &quot;0&quot;)),</span>
+                minDepth,
+<span class="fc" id="L69">                Integer.parseInt(raw.getOrDefault(&quot;bestScoreDepth&quot;, Integer.toString(legacyDepth))),</span>
+<span class="fc" id="L70">                raw.getOrDefault(&quot;bestKnownPathId&quot;, &quot;&quot;),</span>
                 new LinkedHashSet&lt;&gt;(ruleIds),
-<span class="fc" id="L68">                Math.max(1, Integer.parseInt(raw.getOrDefault(&quot;visitCount&quot;, &quot;1&quot;))),</span>
-<span class="fc" id="L69">                Instant.parse(firstSeen),</span>
-<span class="fc" id="L70">                Instant.parse(lastSeen)</span>
+                visits,
+<span class="fc" id="L73">                Instant.parse(firstSeen),</span>
+<span class="fc" id="L74">                Instant.parse(lastSeen)</span>
             );
-<span class="fc" id="L72">            super.record(entry);</span>
-<span class="fc" id="L73">        }</span>
-<span class="fc" id="L74">    }</span>
+<span class="fc" id="L76">            super.record(entry);</span>
+<span class="fc" id="L77">        }</span>
+<span class="fc" id="L78">    }</span>
 
     @Override
     public synchronized TranspositionEntry record(TranspositionEntry entry) {
-<span class="fc" id="L78">        TranspositionEntry merged = super.record(entry);</span>
-<span class="fc" id="L79">        persist();</span>
-<span class="fc" id="L80">        return merged;</span>
+<span class="fc" id="L82">        TranspositionEntry merged = super.record(entry);</span>
+<span class="fc" id="L83">        persist();</span>
+<span class="fc" id="L84">        return merged;</span>
     }
 
     @Override
     public synchronized void clear() {
-<span class="nc" id="L85">        super.clear();</span>
-<span class="nc" id="L86">        persist();</span>
-<span class="nc" id="L87">    }</span>
+<span class="nc" id="L89">        super.clear();</span>
+<span class="nc" id="L90">        persist();</span>
+<span class="nc" id="L91">    }</span>
 
     @Override
     public synchronized void remove(String canonicalHash) {
-<span class="nc" id="L91">        super.remove(canonicalHash);</span>
-<span class="nc" id="L92">        persist();</span>
-<span class="nc" id="L93">    }</span>
+<span class="nc" id="L95">        super.remove(canonicalHash);</span>
+<span class="nc" id="L96">        persist();</span>
+<span class="nc" id="L97">    }</span>
 
     @Override
     synchronized boolean removeIfUnchanged(TranspositionEntry expected) {
-<span class="fc bfc" id="L97" title="All 2 branches covered.">        if (!super.removeIfUnchanged(expected)) {</span>
-<span class="fc" id="L98">            return false;</span>
+<span class="fc bfc" id="L101" title="All 2 branches covered.">        if (!super.removeIfUnchanged(expected)) {</span>
+<span class="fc" id="L102">            return false;</span>
         }
-<span class="fc" id="L100">        persist();</span>
-<span class="fc" id="L101">        return true;</span>
+<span class="fc" id="L104">        persist();</span>
+<span class="fc" id="L105">        return true;</span>
     }
 
     private void persist() {
-<span class="fc" id="L105">        StringBuilder builder = new StringBuilder();</span>
-<span class="fc" id="L106">        builder.append(&quot;{\n  \&quot;schemaVersion\&quot;: &quot;).append(GlobalMemoryService.SCHEMA_VERSION).append(&quot;,\n&quot;);</span>
-<span class="fc" id="L107">        builder.append(&quot;  \&quot;entries\&quot;: [\n&quot;);</span>
-<span class="fc" id="L108">        List&lt;TranspositionEntry&gt; all = new ArrayList&lt;&gt;(entries());</span>
-<span class="fc bfc" id="L109" title="All 2 branches covered.">        for (int i = 0; i &lt; all.size(); i++) {</span>
-<span class="fc" id="L110">            TranspositionEntry entry = all.get(i);</span>
-<span class="fc" id="L111">            builder.append(&quot;    {&quot;);</span>
-<span class="fc" id="L112">            builder.append(&quot;\&quot;canonicalHash\&quot;:&quot;).append(quote(entry.canonicalHash()));</span>
-<span class="fc" id="L113">            builder.append(&quot;,\&quot;canonicalExpression\&quot;:&quot;).append(quote(entry.canonicalExpression()));</span>
-<span class="fc" id="L114">            builder.append(&quot;,\&quot;bestScore\&quot;:&quot;).append(entry.bestScore());</span>
-<span class="fc" id="L115">            builder.append(&quot;,\&quot;minDepthSeen\&quot;:&quot;).append(entry.minDepthSeen());</span>
-<span class="fc" id="L116">            builder.append(&quot;,\&quot;bestKnownPathId\&quot;:&quot;).append(quote(entry.bestKnownPathId()));</span>
-<span class="fc" id="L117">            builder.append(&quot;,\&quot;reachedByRuleIds\&quot;:&quot;).append(stringArray(entry.reachedByRuleIds()));</span>
-<span class="fc" id="L118">            builder.append(&quot;,\&quot;visitCount\&quot;:&quot;).append(entry.visitCount());</span>
-<span class="fc" id="L119">            builder.append(&quot;,\&quot;firstSeen\&quot;:&quot;).append(quote(entry.firstSeen().toString()));</span>
-<span class="fc" id="L120">            builder.append(&quot;,\&quot;lastSeen\&quot;:&quot;).append(quote(entry.lastSeen().toString()));</span>
-<span class="fc" id="L121">            builder.append('}');</span>
-<span class="fc bfc" id="L122" title="All 2 branches covered.">            if (i &lt; all.size() - 1) {</span>
-<span class="fc" id="L123">                builder.append(',');</span>
+<span class="fc" id="L109">        StringBuilder builder = new StringBuilder();</span>
+<span class="fc" id="L110">        builder.append(&quot;{\n  \&quot;schemaVersion\&quot;: &quot;).append(GlobalMemoryService.SCHEMA_VERSION).append(&quot;,\n&quot;);</span>
+<span class="fc" id="L111">        builder.append(&quot;  \&quot;entries\&quot;: [\n&quot;);</span>
+<span class="fc" id="L112">        List&lt;TranspositionEntry&gt; all = new ArrayList&lt;&gt;(entries());</span>
+<span class="fc bfc" id="L113" title="All 2 branches covered.">        for (int i = 0; i &lt; all.size(); i++) {</span>
+<span class="fc" id="L114">            TranspositionEntry entry = all.get(i);</span>
+<span class="fc" id="L115">            builder.append(&quot;    {&quot;);</span>
+<span class="fc" id="L116">            builder.append(&quot;\&quot;canonicalHash\&quot;:&quot;).append(quote(entry.canonicalHash()));</span>
+<span class="fc" id="L117">            builder.append(&quot;,\&quot;canonicalExpression\&quot;:&quot;).append(quote(entry.canonicalExpression()));</span>
+<span class="fc" id="L118">            builder.append(&quot;,\&quot;bestScore\&quot;:&quot;).append(entry.bestScore());</span>
+<span class="fc" id="L119">            builder.append(&quot;,\&quot;minDepthSeen\&quot;:&quot;).append(entry.minDepthSeen());</span>
+<span class="fc" id="L120">            builder.append(&quot;,\&quot;bestScoreDepth\&quot;:&quot;).append(entry.bestScoreDepth());</span>
+<span class="fc" id="L121">            builder.append(&quot;,\&quot;bestKnownPathId\&quot;:&quot;).append(quote(entry.bestKnownPathId()));</span>
+<span class="fc" id="L122">            builder.append(&quot;,\&quot;reachedByRuleIds\&quot;:&quot;).append(stringArray(entry.reachedByRuleIds()));</span>
+<span class="fc" id="L123">            builder.append(&quot;,\&quot;visitCount\&quot;:&quot;).append(entry.visitCount());</span>
+<span class="fc" id="L124">            builder.append(&quot;,\&quot;firstSeen\&quot;:&quot;).append(quote(entry.firstSeen().toString()));</span>
+<span class="fc" id="L125">            builder.append(&quot;,\&quot;lastSeen\&quot;:&quot;).append(quote(entry.lastSeen().toString()));</span>
+<span class="fc" id="L126">            builder.append('}');</span>
+<span class="fc bfc" id="L127" title="All 2 branches covered.">            if (i &lt; all.size() - 1) {</span>
+<span class="fc" id="L128">                builder.append(',');</span>
             }
-<span class="fc" id="L125">            builder.append('\n');</span>
+<span class="fc" id="L130">            builder.append('\n');</span>
         }
-<span class="fc" id="L127">        builder.append(&quot;  ]\n}\n&quot;);</span>
+<span class="fc" id="L132">        builder.append(&quot;  ]\n}\n&quot;);</span>
         try {
-<span class="fc" id="L129">            AtomicJsonFile.writeUtf8(file, builder.toString());</span>
-<span class="nc" id="L130">        } catch (IOException ex) {</span>
-<span class="nc" id="L131">            throw new RuntimeException(&quot;Failed to persist transposition table to &quot; + file, ex);</span>
-<span class="fc" id="L132">        }</span>
-<span class="fc" id="L133">    }</span>
+<span class="fc" id="L134">            AtomicJsonFile.writeUtf8(file, builder.toString());</span>
+<span class="nc" id="L135">        } catch (IOException ex) {</span>
+<span class="nc" id="L136">            throw new RuntimeException(&quot;Failed to persist transposition table to &quot; + file, ex);</span>
+<span class="fc" id="L137">        }</span>
+<span class="fc" id="L138">    }</span>
 
     private static String stringArray(java.util.Set&lt;String&gt; values) {
-<span class="fc" id="L136">        StringBuilder b = new StringBuilder(&quot;[&quot;);</span>
-<span class="fc" id="L137">        int i = 0;</span>
-<span class="fc bfc" id="L138" title="All 2 branches covered.">        for (String v : values) {</span>
-<span class="fc bfc" id="L139" title="All 2 branches covered.">            if (i++ &gt; 0) {</span>
-<span class="fc" id="L140">                b.append(',');</span>
+<span class="fc" id="L141">        StringBuilder b = new StringBuilder(&quot;[&quot;);</span>
+<span class="fc" id="L142">        int i = 0;</span>
+<span class="fc bfc" id="L143" title="All 2 branches covered.">        for (String v : values) {</span>
+<span class="fc bfc" id="L144" title="All 2 branches covered.">            if (i++ &gt; 0) {</span>
+<span class="fc" id="L145">                b.append(',');</span>
             }
-<span class="fc" id="L142">            b.append(quote(v));</span>
-<span class="fc" id="L143">        }</span>
-<span class="fc" id="L144">        b.append(']');</span>
-<span class="fc" id="L145">        return b.toString();</span>
+<span class="fc" id="L147">            b.append(quote(v));</span>
+<span class="fc" id="L148">        }</span>
+<span class="fc" id="L149">        b.append(']');</span>
+<span class="fc" id="L150">        return b.toString();</span>
     }
 
     private static String quote(String value) {
-<span class="pc bpc" id="L149" title="1 of 2 branches missed.">        if (value == null) {</span>
-<span class="nc" id="L150">            return &quot;null&quot;;</span>
+<span class="pc bpc" id="L154" title="1 of 2 branches missed.">        if (value == null) {</span>
+<span class="nc" id="L155">            return &quot;null&quot;;</span>
         }
-<span class="fc" id="L152">        StringBuilder b = new StringBuilder(&quot;\&quot;&quot;);</span>
-<span class="fc bfc" id="L153" title="All 2 branches covered.">        for (int i = 0; i &lt; value.length(); i++) {</span>
-<span class="fc" id="L154">            char c = value.charAt(i);</span>
-<span class="pc bpc" id="L155" title="5 of 6 branches missed.">            switch (c) {</span>
-<span class="nc" id="L156">                case '\\' -&gt; b.append(&quot;\\\\&quot;);</span>
-<span class="nc" id="L157">                case '&quot;' -&gt; b.append(&quot;\\\&quot;&quot;);</span>
-<span class="nc" id="L158">                case '\n' -&gt; b.append(&quot;\\n&quot;);</span>
-<span class="nc" id="L159">                case '\r' -&gt; b.append(&quot;\\r&quot;);</span>
-<span class="nc" id="L160">                case '\t' -&gt; b.append(&quot;\\t&quot;);</span>
+<span class="fc" id="L157">        StringBuilder b = new StringBuilder(&quot;\&quot;&quot;);</span>
+<span class="fc bfc" id="L158" title="All 2 branches covered.">        for (int i = 0; i &lt; value.length(); i++) {</span>
+<span class="fc" id="L159">            char c = value.charAt(i);</span>
+<span class="pc bpc" id="L160" title="5 of 6 branches missed.">            switch (c) {</span>
+<span class="nc" id="L161">                case '\\' -&gt; b.append(&quot;\\\\&quot;);</span>
+<span class="nc" id="L162">                case '&quot;' -&gt; b.append(&quot;\\\&quot;&quot;);</span>
+<span class="nc" id="L163">                case '\n' -&gt; b.append(&quot;\\n&quot;);</span>
+<span class="nc" id="L164">                case '\r' -&gt; b.append(&quot;\\r&quot;);</span>
+<span class="nc" id="L165">                case '\t' -&gt; b.append(&quot;\\t&quot;);</span>
                 default -&gt; {
-<span class="pc bpc" id="L162" title="1 of 2 branches missed.">                    if (c &lt; 0x20) {</span>
-<span class="nc" id="L163">                        b.append(String.format(&quot;\\u%04x&quot;, (int) c));</span>
+<span class="pc bpc" id="L167" title="1 of 2 branches missed.">                    if (c &lt; 0x20) {</span>
+<span class="nc" id="L168">                        b.append(String.format(&quot;\\u%04x&quot;, (int) c));</span>
                     } else {
-<span class="fc" id="L165">                        b.append(c);</span>
+<span class="fc" id="L170">                        b.append(c);</span>
                     }
                 }
             }
         }
-<span class="fc" id="L170">        b.append('&quot;');</span>
-<span class="fc" id="L171">        return b.toString();</span>
+<span class="fc" id="L175">        b.append('&quot;');</span>
+<span class="fc" id="L176">        return b.toString();</span>
     }
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

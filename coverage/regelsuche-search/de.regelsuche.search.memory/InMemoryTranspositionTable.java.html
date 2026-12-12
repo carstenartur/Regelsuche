@@ -37,42 +37,36 @@ import java.util.concurrent.ConcurrentHashMap;
 <span class="fc" id="L37">            entries.put(entry.canonicalHash(), entry);</span>
 <span class="fc" id="L38">            return entry;</span>
         }
-<span class="fc" id="L40">        TranspositionEntry merged = existing.merge(</span>
-<span class="fc" id="L41">            entry.bestScore(),</span>
-<span class="fc" id="L42">            entry.minDepthSeen(),</span>
-<span class="fc" id="L43">            entry.bestKnownPathId(),</span>
-<span class="fc" id="L44">            entry.reachedByRuleIds(),</span>
-<span class="fc" id="L45">            entry.lastSeen()</span>
-        );
-<span class="fc" id="L47">        entries.put(merged.canonicalHash(), merged);</span>
-<span class="fc" id="L48">        return merged;</span>
+<span class="fc" id="L40">        TranspositionEntry merged = existing.merge(entry);</span>
+<span class="fc" id="L41">        entries.put(merged.canonicalHash(), merged);</span>
+<span class="fc" id="L42">        return merged;</span>
     }
 
     @Override
     public Collection&lt;TranspositionEntry&gt; entries() {
-<span class="fc" id="L53">        List&lt;TranspositionEntry&gt; copy = new ArrayList&lt;&gt;(entries.values());</span>
-<span class="fc" id="L54">        return Collections.unmodifiableCollection(copy);</span>
+<span class="fc" id="L47">        List&lt;TranspositionEntry&gt; copy = new ArrayList&lt;&gt;(entries.values());</span>
+<span class="fc" id="L48">        return Collections.unmodifiableCollection(copy);</span>
     }
 
     @Override
     public int size() {
-<span class="fc" id="L59">        return entries.size();</span>
+<span class="fc" id="L53">        return entries.size();</span>
     }
 
     @Override
     public synchronized void clear() {
-<span class="nc" id="L64">        entries.clear();</span>
-<span class="nc" id="L65">    }</span>
+<span class="nc" id="L58">        entries.clear();</span>
+<span class="nc" id="L59">    }</span>
 
     /**
      * Drop the entry for {@code canonicalHash}. No-op if no entry exists for the hash.
      */
     public synchronized void remove(String canonicalHash) {
-<span class="nc bnc" id="L71" title="All 2 branches missed.">        if (canonicalHash == null) {</span>
-<span class="nc" id="L72">            return;</span>
+<span class="nc bnc" id="L65" title="All 2 branches missed.">        if (canonicalHash == null) {</span>
+<span class="nc" id="L66">            return;</span>
         }
-<span class="nc" id="L74">        entries.remove(canonicalHash);</span>
-<span class="nc" id="L75">    }</span>
+<span class="nc" id="L68">        entries.remove(canonicalHash);</span>
+<span class="nc" id="L69">    }</span>
 
     /**
      * Evict only the unchanged entry observed by the collector. The reference
@@ -80,12 +74,12 @@ import java.util.concurrent.ConcurrentHashMap;
      * concurrent observation cannot be lost between the check and removal.
      */
     synchronized boolean removeIfUnchanged(TranspositionEntry expected) {
-<span class="nc" id="L83">        String hash = expected.canonicalHash();</span>
-<span class="nc bnc" id="L84" title="All 2 branches missed.">        if (entries.get(hash) != expected) {</span>
-<span class="nc" id="L85">            return false;</span>
+<span class="nc" id="L77">        String hash = expected.canonicalHash();</span>
+<span class="nc bnc" id="L78" title="All 2 branches missed.">        if (entries.get(hash) != expected) {</span>
+<span class="nc" id="L79">            return false;</span>
         }
-<span class="nc" id="L87">        entries.remove(hash);</span>
-<span class="nc" id="L88">        return true;</span>
+<span class="nc" id="L81">        entries.remove(hash);</span>
+<span class="nc" id="L82">        return true;</span>
     }
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>
