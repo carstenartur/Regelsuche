@@ -1,5 +1,24 @@
 # HybridSR, SCoPe and inverse dynamics: implementation audit
 
+## Delivery update: 12 December 2026
+
+The research and SDK work was integrated into `main` by
+[#1685](https://github.com/carstenartur/Regelsuche/pull/1685) at
+19:03:58 UTC, producing commit
+[`64850fc5`](https://github.com/carstenartur/Regelsuche/commit/64850fc511e3b611bb6ffa081d3682f42d327e08).
+The complete [PR qualification](https://github.com/carstenartur/Regelsuche/actions/runs/49003753193)
+passed before the merge. The individual heads #1682–#1684 were incorporated
+and closed; they are not outstanding deliveries.
+
+The later combined context check measured 1,225,985 weighted units, an increase
+of 14,540 over the independently qualified and merged `31094538` baseline
+(1,211,445), within the unchanged 15,000 allowance. All 17 hotspots passed.
+The earlier failed check and draft-publication descriptions below remain
+historical records of their named source revisions. The
+[qualification history](three-approach-qualification-20261212/README.md)
+distinguishes those stages from the completed PR integration. Post-merge CI,
+release publication and external benchmark acceptance are separate operations.
+
 ## Scope and evidence
 
 The audit starts from the combined discovery implementation at
@@ -168,7 +187,7 @@ mismatch remains outside the nominal accuracy thresholds, and the variable
 acoustic-scale case still exhausts its budget. All 74 comparison rows and 19
 separate feasible-plan witnesses are retained and independently replayed.
 
-## Integration qualification and delivery boundary
+## Historical integration qualification and initial delivery boundary
 
 The broad local Java 25 Maven run at `eb030f19` covers 189 suites: 808 reported
 tests, **764 executed successfully**, 44 explicitly conditional research tests
