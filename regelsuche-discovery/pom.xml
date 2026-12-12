@@ -81,6 +81,7 @@
         <outputDirectory>${project.build.directory}/strict-classes</outputDirectory>
         <testIncludes><testInclude>**/ScientificEquationDiscovery.java</testInclude>
           <testInclude>**/ScientificLearningCodec.java</testInclude>
+          <testInclude>**/ScientificNativeProgramCodec.java</testInclude>
           <testInclude>**/EquationProviderConfiguration.java</testInclude>
           <testInclude>**/ConfiguredEquationSearch.java</testInclude>
           <testInclude>**/ScientificSearchReport*.java</testInclude>
@@ -105,6 +106,7 @@
       <configuration>
         <outputDirectory>${project.build.directory}/strict-test-classes</outputDirectory>
         <testIncludes><testInclude>**/ScientificLearningCodecTest.java</testInclude>
+          <testInclude>**/ScientificNativeProgramCodecTest.java</testInclude>
           <testInclude>**/ConfiguredEquationSearchTest.java</testInclude></testIncludes>
         <compilerArgs><arg>-Xlint:all</arg><arg>-Werror</arg></compilerArgs><failOnWarning>true</failOnWarning>
       </configuration>

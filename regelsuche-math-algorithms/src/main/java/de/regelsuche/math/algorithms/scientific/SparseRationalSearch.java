@@ -55,6 +55,11 @@ final class SparseRationalSearch {
             return (x[index] - origin) / scale;
         }
 
+        ScientificNativeProgram program() {
+            return ScientificNativeProgram.input(index).subtract(ScientificNativeProgram.literal(origin))
+                    .divide(ScientificNativeProgram.literal(scale));
+        }
+
         String expression() {
             String text = "x" + index;
             if (origin != 0) text = "(" + text + "-(" + origin + "))";
@@ -70,6 +75,13 @@ final class SparseRationalSearch {
             if (b != null) v *= b.value(x);
             if (c != null) v *= c.value(x);
             return v;
+        }
+
+        ScientificNativeProgram program() {
+            var value = a.program();
+            if (b != null) value = value.multiply(b.program());
+            if (c != null) value = value.multiply(c.program());
+            return value;
         }
 
         String expression() {
@@ -280,6 +292,17 @@ final class SparseRationalSearch {
             return sum;
         }
 
+        ScientificNativeProgram program(boolean guardPole) {
+            var sum = ScientificNativeProgram.literal(constant);
+            var magnitude = ScientificNativeProgram.literal(Math.abs(constant));
+            for (Part part : parts) {
+                var term = ScientificNativeProgram.literal(part.coefficient).multiply(part.term.program());
+                sum = sum.add(term);
+                if (guardPole) magnitude = magnitude.add(term.abs());
+            }
+            return guardPole ? ScientificNativeProgram.guardedDenominator(sum, magnitude, true) : sum;
+        }
+
         String expression() {
             var out = new StringBuilder("(").append(constant);
             for (Part p : parts) out.append("+(").append(p.coefficient).append(")*").append(p.term.expression());
@@ -293,9 +316,9 @@ final class SparseRationalSearch {
         String expression = rootSign == 0 ? scale + "*" + quotient
                 : (scale * rootSign) + "*sqrt(" + quotient + ")";
         int parameters = numerator.parts.size() + denominator.parts.size() + 1;
-        return new EquationModel("sparse_rational", expression, complexity + (rootSign == 0 ? 0 : 1), parameters, x -> {
-            double value = numerator.value(x, false) / denominator.value(x, true);
-            return rootSign == 0 ? scale * value : (scale * rootSign) * Math.sqrt(value);
-        });
+        var value = numerator.program(false).divide(denominator.program(true));
+        var prediction = rootSign == 0 ? ScientificNativeProgram.literal(scale).multiply(value)
+                : ScientificNativeProgram.literal(scale * rootSign).multiply(value.sqrt());
+        return new EquationModel("sparse_rational", expression, complexity + (rootSign == 0 ? 0 : 1), parameters, prediction);
     }
 }

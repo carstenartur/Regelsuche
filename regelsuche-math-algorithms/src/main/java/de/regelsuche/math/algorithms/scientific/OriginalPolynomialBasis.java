@@ -34,6 +34,14 @@ record OriginalPolynomialBasis(List<Group> groups, boolean restricted) {
             return value;
         }
 
+        ScientificNativeProgram program() {
+            if (a < 0) return ScientificNativeProgram.literal(1);
+            var value = ScientificNativeProgram.input(a);
+            if (b >= 0) value = value.multiply(ScientificNativeProgram.input(b));
+            if (c >= 0) value = value.multiply(ScientificNativeProgram.input(c));
+            return value;
+        }
+
         String expression() {
             if (a < 0) return "1";
             String result = "x" + a;
@@ -70,6 +78,15 @@ record OriginalPolynomialBasis(List<Group> groups, boolean restricted) {
         double magnitude(double[] x) {
             double sum = 0;
             for (Member m : members) sum += Math.abs(m.ratio.value() * m.monomial.value(x));
+            return sum;
+        }
+
+        ScientificNativeProgram program(boolean magnitude) {
+            var sum = ScientificNativeProgram.literal(0);
+            for (Member member : members) {
+                var value = ScientificNativeProgram.literal(member.ratio.value()).multiply(member.monomial.program());
+                sum = sum.add(magnitude ? value.abs() : value);
+            }
             return sum;
         }
 

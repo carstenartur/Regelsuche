@@ -123,6 +123,17 @@ final class LinkedRationalSearch {
             return denominator && Math.abs(sum) <= 32 * Math.ulp(norm) ? Double.NaN : sum;
         }
 
+        ScientificNativeProgram program(boolean denominator) {
+            var sum = ScientificNativeProgram.literal(0);
+            var norm = ScientificNativeProgram.literal(0);
+            for (Weighted group : groups) {
+                sum = sum.add(ScientificNativeProgram.literal(group.weight).multiply(group.group.program(false)));
+                if (denominator) norm = norm.add(ScientificNativeProgram.literal(Math.abs(group.weight))
+                        .multiply(group.group.program(true)));
+            }
+            return denominator ? ScientificNativeProgram.guardedDenominator(sum, norm, false) : sum;
+        }
+
         String expression() {
             if (groups.size() == 1) return groups.getFirst().expression();
             return "(" + String.join("+", groups.stream().map(Weighted::expression).toList()) + ")";
@@ -152,11 +163,10 @@ final class LinkedRationalSearch {
             if (amplitude != 1) expression = scaleText + "*(" + expression + ")";
             int parameters = freeWeights + (freeScale ? 1 : 0);
             complexity += (negateQuotient ? 1 : 0) + (root ? 1 : 0) + (amplitude == 1 ? 0 : 2);
-            var raw = new EquationModel("linked_rational", expression, complexity, parameters, row -> {
-                double fraction = numerator.value(row, false) / denominator.value(row, true);
-                if (negateQuotient) fraction = -fraction;
-                return amplitude * (root ? Math.sqrt(fraction) : fraction);
-            });
+            var fraction = numerator.program(false).divide(denominator.program(true));
+            if (negateQuotient) fraction = fraction.negate();
+            var prediction = ScientificNativeProgram.literal(amplitude).multiply(root ? fraction.sqrt() : fraction);
+            var raw = new EquationModel("linked_rational", expression, complexity, parameters, prediction);
             return SimpleConstantSearch.withVariant(raw, () -> {
                 Sum p = numerator.bind(), q = denominator.bind();
                 double bound = SimpleConstantSearch.unit(amplitude);

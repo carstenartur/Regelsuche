@@ -12,12 +12,15 @@ final class ElementaryFactors {
     private static final List<Operation> OPERATIONS = List.of(
             new Operation("sin($)", 1, Math::sin, ScientificFormula::sin),
             new Operation("cos($)", 1, Math::cos, ScientificFormula::cos),
-            new Operation("exp($)", 1, Math::exp),
-            new Operation("log($)", 1, Math::log),
-            new Operation("(1-$**2)", 4, v -> 1 - v * v),
-            new Operation("(1+$**2)", 4, v -> 1 + v * v));
+            new Operation("exp($)", 1, Math::exp, null, ScientificNativeProgram::exp),
+            new Operation("log($)", 1, Math::log, null, ScientificNativeProgram::log),
+            new Operation("(1-$**2)", 4, v -> 1 - v * v, null,
+                    v -> ScientificNativeProgram.literal(1).subtract(v.multiply(v))),
+            new Operation("(1+$**2)", 4, v -> 1 + v * v, null,
+                    v -> ScientificNativeProgram.literal(1).add(v.multiply(v))));
     private static final List<Operation> PAIR_SHIFTS = List.of(
-            new Operation("(1+$)", 2, v -> 1 + v), new Operation("(1-$)", 2, v -> 1 - v));
+            new Operation("(1+$)", 2, v -> 1 + v, null, v -> ScientificNativeProgram.literal(1).add(v)),
+            new Operation("(1-$)", 2, v -> 1 - v, null, v -> ScientificNativeProgram.literal(1).subtract(v)));
 
     private ElementaryFactors() {}
 
@@ -57,6 +60,12 @@ final class ElementaryFactors {
                 result.add(new Factor(expression, argument.complexity() + op.cost, op.structured.apply(input)));
                 continue;
             }
+            var nativeInput = ScientificNativeProgram.of(argument.value());
+            if (op.nativeOperation != null && nativeInput.isPresent()) {
+                result.add(new Factor(expression, argument.complexity() + op.cost,
+                        op.nativeOperation.apply(nativeInput.orElseThrow().requireFinite())));
+                continue;
+            }
             result.add(new Factor(expression, argument.complexity() + op.cost,
                     row -> {
                         double value = argument.value().applyAsDouble(row);
@@ -65,7 +74,10 @@ final class ElementaryFactors {
         }
     }
 
-    private record Operation(String pattern, int cost, DoubleUnaryOperator function, UnaryOperator<ScientificFormula> structured) {
-        Operation(String pattern, int cost, DoubleUnaryOperator function) { this(pattern, cost, function, null); }
+    private record Operation(String pattern, int cost, DoubleUnaryOperator function,
+                             UnaryOperator<ScientificFormula> structured, UnaryOperator<ScientificNativeProgram> nativeOperation) {
+        Operation(String pattern, int cost, DoubleUnaryOperator function, UnaryOperator<ScientificFormula> structured) {
+            this(pattern, cost, function, structured, null);
+        }
     }
 }
