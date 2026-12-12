@@ -1,4 +1,4 @@
-name: Stop two source-bound obsolete main runs
+name: Stop recorded source-bound obsolete main runs
 on:
   push:
     branches: [maintenance/stop-obsolete-main-ci-20261212]
@@ -14,7 +14,7 @@ jobs:
     runs-on: ubuntu-22.04
     timeout-minutes: 5
     steps:
-      - name: Preserve current main and cancel only the two recorded obsolete runs
+      - name: Preserve current main and cancel only the recorded obsolete runs
         env:
           GH_TOKEN: ${{ github.token }}
         shell: bash
@@ -64,7 +64,9 @@ jobs:
 
           for target_spec in \
             '49033044352:b1096f78d2adbc1072d947554585db29500a7fc8' \
-            '49033247033:ca1fe6fef0632aaaca3d1f9a1b9b08e4939d6027'; do
+            '49033247033:ca1fe6fef0632aaaca3d1f9a1b9b08e4939d6027' \
+            '49037918885:551d0ba9a8d7bef27f0215ba03df545a9892a8c0' \
+            '49038962738:4ab78231dfd2e32cfbf9a9007dabe6cee98797af'; do
             target_run=${target_spec%%:*}
             expected_head=${target_spec#*:}
             if eligible "$target_run" "$expected_head"; then
