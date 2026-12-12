@@ -26,7 +26,9 @@ unset REGELSUCHE_CLASSPATH REGELSUCHE_REVISION
 REGELSUCHE_SOURCE="$root" bash "$dest/benchmark/algorithms/regelsuche/install.sh"
 export PYTHONPATH="$dest/benchmark/experiment:$REGELSUCHE_PYTHON_DIR"
 python "$adapter/installation.py" check --prefix "$CONDA_PREFIX"
-python -m pytest -q "$adapter/test_regressor.py" "$adapter/test_compare.py" "$adapter/test_surface_audit.py"
+python -m pytest -q "$adapter/test_regressor.py" "$adapter/test_provider_catalog.py" "$adapter/test_native_export.py" \
+  "$adapter/test_compare.py" "$adapter/test_surface_audit.py" \
+  "$root/research/srbf/test_worker.py" "$root/research/srbf/test_export.py" "$root/research/srbf/test_provider_transport.py"
 cd "$dest/benchmark/experiment"
 python -m pytest -q test_algorithm.py test_evaluate_model.py --ml regelsuche
 python "$adapter/run_examples.py" "${SRBENCH_RESULTS:-$root/target/srbench}"

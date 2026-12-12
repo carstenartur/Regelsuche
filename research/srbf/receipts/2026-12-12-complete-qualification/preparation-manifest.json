@@ -1,0 +1,63 @@
+{
+  "files": {
+    "rsqual-framework-install.log": {
+      "bytes": 1494,
+      "sha256": "641626540f5c7fbd08c674bda5d3d46e1fef88a83bddd951b2fa46c24069425a"
+    },
+    "rsqual-torch-install.log": {
+      "bytes": 533,
+      "sha256": "f0a498d5d92805d9df6d1faad6a74e6ed6ef1891d5d7c6b9825795903b7c5ef0"
+    },
+    "rsqual-science-pins.log": {
+      "bytes": 549,
+      "sha256": "b55a815f2f1c5abf750ef20f605b6add98e71bba95678e571f8d8d429913fa38"
+    },
+    "rsqual-science-pins-retry.log": {
+      "bytes": 653,
+      "sha256": "6cf6accea8eb169c0a9bc14fcb9846ef9e9fb4d43374986c3fd02495d5d7ea13"
+    },
+    "rsqual-framework-editable.log": {
+      "bytes": 329,
+      "sha256": "0088f96fc72fbd865589fe1b07a8c3b96cc36603c8091de1e145215dd9269075"
+    },
+    "rsqual-engine-install.log": {
+      "bytes": 201,
+      "sha256": "f952322ba0c35463f9e0510beaca77ed3cd6600fb188d3f668f7798f7a6cc616"
+    },
+    "rsqual-framework-environment.json": {
+      "bytes": 4414,
+      "sha256": "1bdc81c192f39d7a9e176e25445c16ea6bd3b391bf8838a9db0e9123335455ca"
+    },
+    "rsqual-maven-install.log": {
+      "bytes": 52666,
+      "sha256": "1d8c4177620084eb271a4bc4d1e58927eafa6adb860e719b8edf2efd95e3e6e6"
+    },
+    "rsqual-provider-fixed-install.log": {
+      "bytes": 46975,
+      "sha256": "ec7998ccba796c9982444735a2254cd2ccdcbd0700361dfa03d6d33034f96bb5"
+    },
+    "rsqual-dynamic-provider-before.log": {
+      "bytes": 1912,
+      "sha256": "c0539eaa8b7f49af03973529a597068e0310b9e9dfc0b4c350da1ce8a03c482d"
+    },
+    "rsqual-dynamic-provider-before-retry.log": {
+      "bytes": 3083,
+      "sha256": "bd47c38530551a6c8806c3cf05617fb8405bcf1901ff4ed9d1df61dfee740dbf"
+    },
+    "rsqual-adapter-python-baseline.log": {
+      "bytes": 19171,
+      "sha256": "f2042ea88076ecb25bfd30cbdb51e334c90eb601ec1a1550189fc3e2a36e07f9"
+    },
+    "rsqual-adapter-python-baseline.xml": {
+      "bytes": 33969,
+      "sha256": "a04bded53d046572016f389934d353b4d0baf8953b18e53d539fb6d26fe9c4e6"
+    }
+  },
+  "notes": [
+    "The first source checkout failed because /workspace was full; the isolated worktree was then created in /tmp.",
+    "A second simultaneous upstream checkout exhausted /tmp; Git removed its partial worktree automatically. pre-commit ran on the isolated original upstream checkout, left no changes, and pytest uses those unchanged sources.",
+    "The initial science dependency pinning failed during that storage exhaustion. The same pinned installation succeeded after the failed checkout was removed.",
+    "The first new provider control failed collection because the installed bridge was absent from PYTHONPATH; the corrected invocation reproduced the actual dynamic-sparse rejection.",
+    "The first broad added-test run had 11 failures in newly written assertions: bidirectional uses valid v1 identity; candidates_dropped belongs to the upstream runner, not direct worker results. These test assumptions were corrected without changing production; all 111 tests and 22 subtests then passed."
+  ]
+}

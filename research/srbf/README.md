@@ -7,6 +7,35 @@ Es gibt keinen zweiten mathematischen Solver. Die Standardkombination
 
 ## Stand und Grenzen
 
+Die [vollständige Qualifikation vom 12. Dezember](receipts/2026-12-12-complete-qualification/README.md)
+ergänzt die älteren Integrationsbelege: Alle sieben benannten Provider, alle
+vier CV-Regeln und die `INTERACTIVE`-Konfiguration erreichen den echten SDK-
+und Workerpfad. Nach den Native-Export-Korrekturen und der unabhängigen
+Umfangsprüfung bestehen alle acht Testdateien mit 130 Python-Tests
+und 47 Subtests sowie erneut der unveränderte Socket-Runner.
+Das Standardportfolio enthält weiterhin seine bisherigen fünf Provider.
+
+Alle originalen Upstream-pre-commit-Hooks bestehen. Der abschließende
+vollständige, unveränderte Aufruf `pytest tests` sammelt 2.324 Fälle:
+2.298 bestehen, 15 scheitern, zehn werden wegen fehlender optionaler
+Umgebungen oder Daten übersprungen und einer ist das originale erwartete
+XFAIL. Die 15 Fehler entstehen ausschließlich an der lokalen `AF_UNIX`-
+Sperre des Multiprocessing-Laufzeitsystems. Alle 951 gespeicherten
+Fitter-Fixture-Prüfungen bestehen mit den veröffentlichten NumPy-/SciPy-
+und SIMD-/BLAS-Pins. Die ersten fehlgeschlagenen Umgebungsstände bleiben
+mit ihren unveränderten Zählwerten dokumentiert. Das ist eine
+Framework-Qualifikation, keine Optimierung von Regelsuche an diesen Daten.
+
+Der [Maven-Einstieg unten](#vollständige-framework-qualifikation-über-maven)
+führt dieselben Originaltestdateien erschöpfend in getrennten begrenzten
+Prozessen aus und verweigert ohne passende Laufzeit die Qualifikation.
+Der neue vollständige Hosted-Nachweis und der CAVA-Containernachweis für
+diesen neuen Adapterstand müssen an dessen konkretem Commit entstehen.
+Der bereits bestandene [ältere CAVA-Lauf](../srbench/README.md#ergänzender-stand-vom-12-dezember-2026)
+bleibt an seinen ursprünglichen Commit gebunden.
+
+### Ursprünglicher Integrationsnachweis vom 11. Dezember
+
 Die [lokale Qualifikation](qualification.json) prüft die echte Installation,
 einen Java-Fit, das unveränderte Socket-Protokoll des festgeschriebenen
 Upstream-Runners und den tatsächlichen Framework-Befehl `srbf check`.
@@ -25,8 +54,9 @@ Nguyen-Problemen mit jeweils 512 Stütz- und 512 externen Punkten.
 Der originale Judge bewertet alle 195 bzw. 156 exportierten Kandidaten;
 beide ausgewählten Formeln erfüllen dort die numerische Recovery-Prüfung.
 Diese zwei neu gezogenen Samples sind ein Integrationstest. **Das ist kein
-srbf-Benchmarkresultat und kein gepaarter Leistungsgewinn.** Die vollständigen
-Kataloge und ein CAVA-Dockerlauf wurden nicht ausgeführt. Es gibt keine neue
+srbf-Benchmarkresultat und kein gepaarter Leistungsgewinn.** In diesem
+ursprünglichen Nachweis wurden vollständige Kataloge und CAVA-Docker nicht
+ausgeführt. Es gibt keine neue
 Einreichung und keinen nachgewiesenen Ranggewinn.
 Die Maven-Installation kompiliert die Tests und
 die vorhandenen strengen Compilerprüfungen; `-DskipTests=true` führt die
@@ -53,17 +83,18 @@ behalten ihre Bedeutung. Die Auswahl wird durch den Export nicht wiederholt.
 
 Die optionalen Worker-Einstellungen `provider` und `provider_config` reichen
 die [typisierten Providerpläne](../../docs/discovery/equation-provider-portfolios.md)
-an dieselbe CAVA-Brücke weiter. Neue Namen sind `projected-response`,
-`polynomial-modulation`, `additive-knots`, `log-integral` und `portfolio`
-(alle fünf einschließlich `bidirectional`); Kommalisten sind möglich.
+an dieselbe CAVA-Brücke weiter. Verfügbar sind `bidirectional`,
+`projected-response`, `polynomial-modulation`, `additive-knots`, `log-integral`,
+`knot-interactions` und `dynamic-sparse`; Kommalisten sind möglich.
+`portfolio` bezeichnet unverändert die ersten fünf dieser Provider.
 Jede CV-Teil- und Abschlusssuche erhält frische Provider und dieselben expliziten
 Grenzen. `max_time` begrenzt den vollständigen Worker-Fit. Die vom SDK bestätigte
 Konfiguration und indizierte Arbeitsdiagnostik bleiben in `extra` erhalten.
 
 Die ursprünglichen Qualifikationsbelege oben bleiben unverändert; diese
 zusätzlichen Integrationspfade sind kein neuer Wettbewerbsvergleich.
-**Vor einem Upstream-PR stehen
-die vollständigen Upstream-Prüfungen und der CAVA-Containerlauf noch aus.**
+Vor einem Upstream-PR bleiben ein erfolgreicher vollständiger Lauf auf einer
+`AF_UNIX`-fähigen Umgebung und der CAVA-Containerlauf des aktuellen Commits nötig.
 
 ## Schreibweise für den unveränderten Judge
 
@@ -153,7 +184,7 @@ nicht. Ausschließlich `x` und `y` dienen der Suche und internen Auswahl.
 Die externe Bewertung übernimmt der Framework-Judge aus der ausgegebenen
 Formel. Fitfehler werden als Fehler erhalten und liefern keine Ersatzformel.
 
-Die lokale Framework-Umgebung verwendet Python 3.12.16, srbf am in
+Die für diesen ursprünglichen Check gebundene Framework-Umgebung verwendet Python 3.12.16, srbf am in
 `upstream.json` festgelegten Commit, SimpliPy 0.15.1, symbolic-data 0.19.0
 und das CPU-Paket torch 2.15.0+cpu. Das Framework verlangt torch als
 Abhängigkeit; es wurden keine neuronalen Baselines oder Modellgewichte
@@ -179,26 +210,85 @@ Engine-Evaluator; dafür müssen auch die beiden installierten
 Python-Brückendateien importierbar sein.
 
 Ein weitergehender Lauf mit `srbf run` braucht einen zuvor festgelegten
-Vergleich und eine breitere Katalogprüfung. Die unveränderten Upstream-
-Prüfungen `pre-commit run --all-files` und `pytest tests` sowie der vollständige
-CAVA-Containerlauf stehen noch aus. Aus dem bestandenen Integrationstest
-folgt keine Freigabe zur erneuten Wettbewerbseinreichung.
+Vergleich und eine breitere Katalogprüfung. Die späteren vollständigen
+Upstream-Prüfungen und ihre verbleibende Laufzeitgrenze sind oben dokumentiert.
+Aus den Integrationstests folgt keine erneute Wettbewerbseinreichung.
 
-## Abgrenzung der noch offenen vollständigen Testsuite
+## Vollständige Framework-Qualifikation über Maven
+
+Der Einstieg benötigt Java 25, Maven, den unveränderten in `upstream.json`
+gebundenen SRBF-Checkout mit vollständiger Git-Historie sowie eine getrennte
+Python-3.12-Umgebung. Die Historie erhält die originale Bitgleichheitskontrolle
+gegen `103c0f90b08164c9dd73807b7d13ca43c46b542a:src/srbf/aggregate.py`.
+`qualification-requirements.txt` bindet die vier Pakete aus den Fixture-
+Metadaten und die verwendeten Test-/Dokumentationspakete. Das CPU-Paket
+`torch==2.15.0+cpu` stammt aus dem offiziellen CPU-Index; Modellgewichte
+oder fremde Solverumgebungen werden nicht eingerichtet.
+
+```bash
+mvn -B -ntp -pl maven-build-contract -Psrbf-qualification \
+  -Dregelsuche.srbf.checkout=/pfad/zum/gepinnten/srbf \
+  -Dregelsuche.srbf.python=/pfad/zur/framework-venv/bin/python test
+```
+
+Mit `-Dregelsuche.srbf.provision=true` legt derselbe Maven-Aufruf die noch
+nicht existierende Umgebung an. `regelsuche.srbf.bootstrapPython` kann den
+Python-3.12-Interpreter benennen; standardmäßig wird `python3` verwendet.
+Eine vorhandene Umgebung wird nicht überschrieben. Ohne diese Option
+wird der bereits vorbereitete Interpreter geprüft und wiederverwendet.
+
+Der Prüfer kontrolliert zuerst Quellcommit, unveränderte Originaldateien,
+Importherkunft, Paketversionen und `AF_UNIX`. Er übernimmt die beiden
+numerischen Variablen exakt aus dem [gepinnten Upstream-Workflow](https://github.com/psaegert/srbf/blob/aa0d6fa6a499eb890166553ade236c5390d72bd1/.github/workflows/pytest.yml):
+`OPENBLAS_CORETYPE=Haswell` und
+`NPY_DISABLE_CPU_FEATURES="X86_V4 AVX512_ICL AVX512_SPR"`.
+Die geerbten Variablen `PYTEST_ADDOPTS`, `PYTEST_PLUGINS` und pre-commit `SKIP`
+werden entfernt; automatische Pytest-Plugins sind deaktiviert. Anschließend
+laufen alle originalen pre-commit-Hooks und eine vollständige Testkollektion.
+Jede gesammelte Testdatei wird genau einer von sechs
+Kohorten zugewiesen. Der bestehende Maven-Fork-Timeout von 600 Sekunden
+bleibt für jeden Prozess erhalten; Testdateien, Testtoleranzen und die
+Original-XFAIL-/Skip-Regeln bleiben unverändert.
+
+Ein fehlgeschlagener Testlauf wird aufgezeichnet; die übrigen Kohorten
+laufen weiter. Erst der abschließende Gesamtprüfer entscheidet über
+`qualified`: Alle Kohorten müssen erfolgreich sein und jede der exakt 2.324
+gesammelten Fallidentitäten muss genau einmal in ihren JUnit-Ergebnissen
+vorkommen. Nur die zehn konkret festgelegten optionalen Skips und das originale
+XFAIL sind zulässig; zusätzliche Skips scheitern am Abschlussprüfer. Dies sind
+mehrere pytest-Prozesse mit demselben Originalquellstand; der oben
+dokumentierte lokale Nachlauf verwendete dagegen einen einzigen
+unveränderten `pytest tests`-Aufruf.
+Manifest, vollständige Kollektion, Paket-/CPU-Laufzeitbelege, Kommandos,
+Logs und XML liegen unter
+`maven-build-contract/target/srbf-qualification/run-*/`.
+
+Der vorhandene CI-Workflow bietet dafür den ausdrücklich ausgelösten Parameter
+`srbf_qualification=true` bei `workflow_dispatch` sowie das Anlegen genau des
+Branches `qualification/srbf-full-20261212`. Der Create-Trigger verlangt einen
+Branch, der Job hat nur lesenden Repositoryzugriff und lädt die vollständige
+Upstream-Historie. Normale Pushes und Pull Requests starten diese Fremdsuite
+nicht.
+Die normalen Produktläufe prüfen die eigenen synthetischen Adaptertests
+in der zusätzlichen CAVA-Phase. Sie starten nicht automatisch die fremden
+gespeicherten Fitter-Replays.
+
+## Frühere Quellprüfung vor der vollständigen Qualifikation
 
 Die [Quellprüfung vom 12. Dezember 2026](receipts/2026-12-12-upstream-scope.json)
-bezieht sich auf denselben vollständigen Upstream-Commit. Ein pauschaler
-Aufruf von `pytest tests` würde echte Fitter-Replays auslösen:
+bezog sich auf denselben vollständigen Upstream-Commit. Sie fand vor dem
+gesondert [festgelegten Qualifikationsumfang](receipts/2026-12-12-complete-qualification/protocol.json)
+statt. Ein vollständiger Aufruf von `pytest tests` löst echte Fitter-Replays aus:
 [`tests/test_fit_fixtures.py`](https://github.com/psaegert/srbf/blob/aa0d6fa6a499eb890166553ade236c5390d72bd1/tests/test_fit_fixtures.py)
 verwendet 348 gespeicherte Fälle zu 290 Problemen aus 88 Katalogen des
 Release 2026-12. Darunter sind 25 Fälle zu 22 ERBench-Problemen aus sechs
 Katalogen. Für diese Umfangsprüfung wurden nur Metadaten gezählt, keine
 Formeln, Targets oder Fitwerte ausgegeben oder bewertet. Diese Replays
-bleiben bis zu einer gesonderten Festlegung außerhalb der Transportqualifikation.
+blieben bis zu dieser gesonderten Festlegung außerhalb der Transportqualifikation.
 
 Folgende Dateien wurden auf ihre tatsächliche Datennutzung gelesen. Sie
 können getrennt von diesen gespeicherten Benchmark-Replays geprüft werden,
-sobald die festgeschriebene Framework-Umgebung verfügbar ist:
+und wurden anschließend im vollständigen Lauf mitgeprüft:
 
 | Upstream-Datei | Tatsächlicher Umfang |
 | --- | --- |
@@ -209,9 +299,9 @@ sobald die festgeschriebene Framework-Umgebung verfügbar ist:
 | `tests/test_baselines/test_brute_force_model.py` und `test_lample_charton_model.py` | Kleine konstruierte Ausdruckspools; echte lokale Fitkontrollen ohne gespeicherten Release-Katalog. |
 | `tests/test_eval/test_acceptance_recheck.py` | Echte Oracle-/Judge-Läufe auf einem ausdrücklich im Test konstruierten Spielzeugkatalog. |
 
-Dies ist eine positiv geprüfte Teilliste, keine Behauptung über alle übrigen
-Dateien. Auch die synthetischen Fitkontrollen wurden in dieser Fortsetzung
-nicht gestartet. `pre-commit run --all-files` führt nach seiner Konfiguration
+Dies war eine positiv geprüfte Teilliste, keine Behauptung über alle übrigen
+Dateien. In der damaligen Quellprüfung wurden auch die synthetischen Fitkontrollen
+noch nicht gestartet. `pre-commit run --all-files` führt nach seiner Konfiguration
 Format-, Flake8- und Mypy-Prüfungen aus; wegen automatisch ändernder Hooks
 gehört es in eine eigene Kopie des unveränderten Upstream-Stands.
 
@@ -221,10 +311,11 @@ Cacheorten fand sich keine erhaltene Framework-Umgebung. Das ist keine
 Behauptung einer Netzwerksperre: Eine getrennte Wiederherstellung anhand der
 bereits dokumentierten Paketversionen ist möglich. Bei dieser Quellprüfung
 wurden keine Modellpakete oder Gewichte installiert und keine Tests gestartet.
-Die komplette Upstream-Suite und pre-commit bleiben in diesem Nachweis offen.
+Die komplette Upstream-Suite und pre-commit blieben in diesem früheren Nachweis offen;
+der neue vollständige Befund steht oben.
 Der separat über Maven
 ausführbare [CAVA-Containercheck](../srbench/README.md#originalen-cava-container-über-maven-prüfen)
-prüft ausschließlich den CAVA-Vertrag und ersetzt diese offenen srbf-Prüfungen
+prüft den CAVA-Vertrag und die eigenen Adapterregressionen; er ersetzt die vollständigen srbf-Prüfungen
 nicht.
 
 ## Primärquellen
@@ -234,6 +325,6 @@ nicht.
 - [srbf: Framework-Abhängigkeiten](https://github.com/psaegert/srbf/blob/aa0d6fa6a499eb890166553ade236c5390d72bd1/pyproject.toml)
 - [CAVA: Regeln der Beitragseinreichung](https://github.com/cavalab/srbench/blob/1a15b21e78b2b2ae45e5c45679f53d00452e4b16/CONTRIBUTING.md)
 
-Geprüft am 11. Dezember 2026. Der srbf-Committext spricht von 0.23; die
+Quellenbindung erneut geprüft am 12. Dezember 2026. Der srbf-Committext spricht von 0.23; die
 ausgelesene `pyproject.toml` deklariert 0.22.0. Deshalb ist die Revision durch
 den vollständigen Commit-Hash gebunden und nicht aus dem Committext abgeleitet.

@@ -32,6 +32,66 @@
   </dependencies>
   <profiles>
     <profile>
+      <id>srbf-qualification</id>
+      <properties>
+        <maven.build.timestamp.format>yyyyMMdd-HHmmss-SSS</maven.build.timestamp.format>
+      </properties>
+      <build>
+        <plugins>
+          <plugin>
+            <groupId>org.apache.maven.plugins</groupId>
+            <artifactId>maven-surefire-plugin</artifactId>
+            <configuration>
+              <test>MavenSrbfQualificationTest</test>
+              <failIfNoTests>true</failIfNoTests>
+              <failIfNoSpecifiedTests>true</failIfNoSpecifiedTests>
+              <systemPropertyVariables>
+                <regelsuche.srbf.runId>${maven.build.timestamp}</regelsuche.srbf.runId>
+              </systemPropertyVariables>
+            </configuration>
+            <executions>
+              <execution>
+                <id>srbf-environment</id><phase>test</phase><goals><goal>test</goal></goals>
+                <configuration><test>MavenSrbfQualification#provisionEnvironment</test><reportNameSuffix>srbf-environment</reportNameSuffix></configuration>
+              </execution>
+              <execution>
+                <id>srbf-prepare</id><phase>test</phase><goals><goal>test</goal></goals>
+                <configuration><test>MavenSrbfQualification#prepare</test><reportNameSuffix>srbf-prepare</reportNameSuffix></configuration>
+              </execution>
+              <execution>
+                <id>srbf-core</id><phase>test</phase><goals><goal>test</goal></goals>
+                <configuration><test>MavenSrbfQualification#core</test><reportNameSuffix>srbf-core</reportNameSuffix></configuration>
+              </execution>
+              <execution>
+                <id>srbf-fixtures</id><phase>test</phase><goals><goal>test</goal></goals>
+                <configuration><test>MavenSrbfQualification#fixtures</test><reportNameSuffix>srbf-fixtures</reportNameSuffix></configuration>
+              </execution>
+              <execution>
+                <id>srbf-draws</id><phase>test</phase><goals><goal>test</goal></goals>
+                <configuration><test>MavenSrbfQualification#draws</test><reportNameSuffix>srbf-draws</reportNameSuffix></configuration>
+              </execution>
+              <execution>
+                <id>srbf-eval0</id><phase>test</phase><goals><goal>test</goal></goals>
+                <configuration><test>MavenSrbfQualification#eval0</test><reportNameSuffix>srbf-eval0</reportNameSuffix></configuration>
+              </execution>
+              <execution>
+                <id>srbf-eval1</id><phase>test</phase><goals><goal>test</goal></goals>
+                <configuration><test>MavenSrbfQualification#eval1</test><reportNameSuffix>srbf-eval1</reportNameSuffix></configuration>
+              </execution>
+              <execution>
+                <id>srbf-eval2</id><phase>test</phase><goals><goal>test</goal></goals>
+                <configuration><test>MavenSrbfQualification#eval2</test><reportNameSuffix>srbf-eval2</reportNameSuffix></configuration>
+              </execution>
+              <execution>
+                <id>srbf-complete</id><phase>test</phase><goals><goal>test</goal></goals>
+                <configuration><test>MavenSrbfQualification#complete</test><reportNameSuffix>srbf-complete</reportNameSuffix></configuration>
+              </execution>
+            </executions>
+          </plugin>
+        </plugins>
+      </build>
+    </profile>
+    <profile>
       <id>cava-qualification</id>
       <properties>
         <maven.build.timestamp.format>yyyyMMdd-HHmmss-SSS</maven.build.timestamp.format>
@@ -80,6 +140,14 @@
                 <configuration>
                   <test>MavenCavaContainerQualification#testEvaluation</test>
                   <reportNameSuffix>cava-evaluation</reportNameSuffix>
+                </configuration>
+              </execution>
+              <execution>
+                <id>cava-installed-adapter-regressions</id>
+                <phase>test</phase><goals><goal>test</goal></goals>
+                <configuration>
+                  <test>MavenCavaContainerQualification#testAdapters</test>
+                  <reportNameSuffix>cava-adapters</reportNameSuffix>
                 </configuration>
               </execution>
             </executions>

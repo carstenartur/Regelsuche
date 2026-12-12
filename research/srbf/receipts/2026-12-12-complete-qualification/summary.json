@@ -1,0 +1,154 @@
+{
+  "schema": "regelsuche-complete-adapter-qualification/v1",
+  "date": "2026-12-12",
+  "protocol": "protocol.json",
+  "scope": "Framework compatibility only; no Regelsuche optimization, benchmark comparison, or competition submission",
+  "upstream_precommit": {
+    "passed": true,
+    "hooks": [
+      "trailing-whitespace",
+      "requirements-txt-fixer",
+      "flake8",
+      "mypy"
+    ],
+    "source_changed": false
+  },
+  "upstream_runs": {
+    "upstream-original": {
+      "cases": 2324,
+      "passed": 2237,
+      "skipped": 11,
+      "xfailed": 1,
+      "failed": 75,
+      "failure_categories": {
+        "af_unix_permission_error": 15,
+        "numeric_fixture_mismatch": 60
+      },
+      "sanitized_junit": "upstream-original.xml.gz",
+      "summary_log": "upstream-original-summary.log"
+    },
+    "fixtures-package-pins": {
+      "cases": 951,
+      "passed": 936,
+      "failed": 15,
+      "failure_categories": {
+        "numeric_fixture_mismatch": 15
+      },
+      "sanitized_junit": "fixtures-package-pins.xml.gz",
+      "summary_log": "fixtures-package-pins-summary.log"
+    },
+    "fixtures-upstream-runtime": {
+      "cases": 951,
+      "passed": 951,
+      "failure_categories": {},
+      "sanitized_junit": "fixtures-upstream-runtime.xml.gz",
+      "summary_log": "fixtures-upstream-runtime-summary.log"
+    },
+    "upstream-final": {
+      "cases": 2324,
+      "passed": 2298,
+      "skipped": 10,
+      "xfailed": 1,
+      "failed": 15,
+      "failure_categories": {
+        "af_unix_permission_error": 15
+      },
+      "sanitized_junit": "upstream-final.xml.gz",
+      "summary_log": "upstream-final-summary.log"
+    }
+  },
+  "adapter_baseline": {
+    "tests_passed": 111,
+    "subtests_passed": 22,
+    "skipped": 0,
+    "source": "adapter-source-bindings.json",
+    "scope": "Five-file baseline subset; final complete eight-file matrix is recorded separately.",
+    "test_files": 5
+  },
+  "adapter_final": {
+    "test_files": 8,
+    "tests_passed": 130,
+    "subtests_passed": 47,
+    "skipped": 0,
+    "failed": 0,
+    "seconds": 45.19,
+    "source": "adapter-complete-runtime.json",
+    "junit": "adapter-python-complete.xml",
+    "original_worker_runner": "passed on same installed SDK",
+    "installed_sdk_check": "passed on same installed SDK"
+  },
+  "java_workflow_timeout_contracts": {
+    "tests": 32,
+    "failed": 0,
+    "skipped": 0,
+    "source_commit": "d2a8e0b053cf463a04b6dab1f66ce10e90b158df",
+    "log": "qualification-contracts-final.log",
+    "junit": "qualification-contracts-final.xml.gz"
+  },
+  "installer": {
+    "initial_and_provider_fixed": "passed, 12 reactor modules; tests compiled but intentionally not executed by installer",
+    "native_final": "passed on bounded-heap retry, all 12 reactor modules; actual installed artifact/hash/SDK check passed",
+    "native_final_runtime": "freshly installed SDK JARs and Python source from current in-tree installer; full matrix and original runner rerun on this installation",
+    "initial_native_attempt": "exit 137 during compile retained separately"
+  },
+  "local_maven_profile": "refused at explicit AF_UNIX preflight before test replay",
+  "hosted_complete_srbf": "pending a concrete hosted execution",
+  "current_cava_container": "pending a concrete execution at the new adapter commit",
+  "source_bindings": "source-bindings.json",
+  "raw_logs": "Raw local traces are retained with SHA-256, while published XML contains statuses and case IDs but no fixture predictions, coefficients, or expression mismatch values.",
+  "all_fast_maven_contracts": {
+    "reported": 263,
+    "executed_passed": 262,
+    "skipped": 1,
+    "failed": 0,
+    "seconds": 18.377,
+    "scope": "After main review fixes, before final SKIP removal and two CAVA environment-neutralization arguments; exact final gate source is covered by the separate 32-test result.",
+    "log": "all-maven-contracts-reviewed.log",
+    "later_resource_failures": "resource-attempts.json"
+  },
+  "live_strategy_references": "passed: StrategyCodeReferences --write and --check",
+  "adapter_native_peer_runtime": {
+    "tests_passed": 118,
+    "subtests_passed": 22,
+    "skipped": 0,
+    "failed": 0,
+    "seconds": 45.72,
+    "source": "adapter-final-runtime.json",
+    "original_worker_runner": "passed",
+    "test_files": 6
+  },
+  "adapter_installed_six_file_subset": {
+    "tests_passed": 118,
+    "subtests_passed": 22,
+    "skipped": 0,
+    "failed": 0,
+    "seconds": 46.31,
+    "source": "adapter-installed-runtime.json",
+    "original_worker_runner": "passed",
+    "installed_sdk_check": "passed",
+    "test_files": 6
+  },
+  "adapter_first_complete_attempt": {
+    "tests_passed": 129,
+    "tests_failed": 1,
+    "subtests_passed": 47,
+    "seconds": 149.77,
+    "reason": "unchanged 45-second timeout in existing synthetic clone/diagnostics test",
+    "log": "adapter-python-complete-first.log"
+  },
+  "all_fast_maven_contracts_initial_success": {
+    "reported": 259,
+    "executed_passed": 258,
+    "skipped": 1,
+    "failed": 0,
+    "seconds": 17.782,
+    "initial_environment_repairs": "Maven executable PATH, peer PROTOCOL documentation and propagation of the existing Maven repository to nested Maven invocations; earlier logs retained"
+  },
+  "review_corrections": [
+    "All eight existing adapter test files are copied, hashed and executed by CAVA; inventory contract prevents omissions.",
+    "Full upstream Git history and required historical blob are verified, preserving original historical parity control.",
+    "Collection and JUnit must contain exactly the same 2324 unique cases. Only ten named optional skips and the original XFAIL are allowed.",
+    "PYTEST_ADDOPTS, PYTEST_PLUGINS and pre-commit SKIP cannot silently select or suppress checks.",
+    "External full suite triggers only via explicit workflow_dispatch option or creation of exactly branch qualification/srbf-full-20261212."
+  ]
+}

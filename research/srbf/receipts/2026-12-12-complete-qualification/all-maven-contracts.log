@@ -1,0 +1,173 @@
+[INFO] Scanning for projects...
+[INFO] 
+[INFO] ------------< io.github.carstenartur:maven-build-contract >-------------
+[INFO] Building Regelsuche Maven Build Contract 0.5.5-SNAPSHOT
+[INFO]   from pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- enforcer:3.6.3:enforce (enforce-minimal-build-toolchain) @ maven-build-contract ---
+[INFO] Rule 0: org.apache.maven.enforcer.rules.version.RequireMavenVersion passed
+[INFO] Rule 1: org.apache.maven.enforcer.rules.version.RequireJavaVersion passed
+[INFO] Rule 2: org.apache.maven.enforcer.rules.RequireNoRepositories passed
+[INFO] Rule 3: org.apache.maven.enforcer.rules.RequirePluginVersions passed
+[INFO] Rule 4: org.apache.maven.enforcer.rules.BannedPlugins passed
+[INFO] 
+[INFO] --- clean:3.5.0:clean (delete-stale-coverage-inputs) @ maven-build-contract ---
+[INFO] Deleting /tmp/regelsuche-adapter-qualification-20261212/maven-build-contract/target (includes = [jacoco.exec, site/jacoco/**], excludes = [])
+[INFO] 
+[INFO] --- clean:3.5.0:clean (delete-stale-test-reports) @ maven-build-contract ---
+[INFO] Deleting /tmp/regelsuche-adapter-qualification-20261212/maven-build-contract/target/surefire-reports
+[INFO] 
+[INFO] --- jacoco:0.8.16:prepare-agent (prepare-agent) @ maven-build-contract ---
+[INFO] argLine set to -javaagent:/workspace/scratch/acd1e38c6dea/m2/org/jacoco/org.jacoco.agent/0.8.16/org.jacoco.agent-0.8.16-runtime.jar=destfile=/tmp/regelsuche-adapter-qualification-20261212/maven-build-contract/target/jacoco.exec
+[INFO] 
+[INFO] --- resources:3.5.0:resources (default-resources) @ maven-build-contract ---
+[INFO] skip non existing resourceDirectory /tmp/regelsuche-adapter-qualification-20261212/maven-build-contract/src/main/resources
+[INFO] 
+[INFO] --- compiler:3.15.0:compile (default-compile) @ maven-build-contract ---
+[INFO] No sources to compile
+[INFO] 
+[INFO] --- resources:3.5.0:testResources (default-testResources) @ maven-build-contract ---
+[INFO] skip non existing resourceDirectory /tmp/regelsuche-adapter-qualification-20261212/maven-build-contract/src/test/resources
+[INFO] 
+[INFO] --- compiler:3.15.0:testCompile (default-testCompile) @ maven-build-contract ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- surefire:3.5.4:test (default-test) @ maven-build-contract ---
+[INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider
+[INFO] 
+[INFO] -------------------------------------------------------
+[INFO]  T E S T S
+[INFO] -------------------------------------------------------
+[INFO] Running de.regelsuche.build.MavenWorkflowSemanticsContractTest
+workflowSemantics=VERIFIED workflows=2/2 verification=1 platform=1
+[INFO] Tests run: 13, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.579 s -- in de.regelsuche.build.MavenWorkflowSemanticsContractTest
+[INFO] Running de.regelsuche.build.MavenWebAssetParityContractTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.004 s -- in de.regelsuche.build.MavenWebAssetParityContractTest
+[INFO] Running de.regelsuche.build.MavenVisualRegressionPolicyShapeContractTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.008 s -- in de.regelsuche.build.MavenVisualRegressionPolicyShapeContractTest
+[INFO] Running de.regelsuche.build.MavenVersionCatalogParityContractTest
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.053 s -- in de.regelsuche.build.MavenVersionCatalogParityContractTest
+[INFO] Running de.regelsuche.build.MavenTestTimeoutContractTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.006 s -- in de.regelsuche.build.MavenTestTimeoutContractTest
+[INFO] Running de.regelsuche.build.MavenTestReportFreshnessContractTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.009 s -- in de.regelsuche.build.MavenTestReportFreshnessContractTest
+[INFO] Running de.regelsuche.build.MavenSympyRuntimeContractTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.034 s -- in de.regelsuche.build.MavenSympyRuntimeContractTest
+[INFO] Running de.regelsuche.build.MavenStudentSdkConsumerInventoryContractTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.522 s -- in de.regelsuche.build.MavenStudentSdkConsumerInventoryContractTest
+[INFO] Running de.regelsuche.build.MavenStudentSdkArchiveParityContractTest
+SLF4J(W): No SLF4J providers were found.
+SLF4J(W): Defaulting to no-operation (NOP) logger implementation
+SLF4J(W): See https://www.slf4j.org/codes.html#noProviders for further details.
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.673 s -- in de.regelsuche.build.MavenStudentSdkArchiveParityContractTest
+[INFO] Running de.regelsuche.build.MavenSrbfQualificationTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.016 s -- in de.regelsuche.build.MavenSrbfQualificationTest
+[INFO] Running de.regelsuche.build.MavenSeparatedSymPyRuntimeAuthorityContractTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.012 s -- in de.regelsuche.build.MavenSeparatedSymPyRuntimeAuthorityContractTest
+[INFO] Running de.regelsuche.build.MavenSeparatedJmhDependencyGraphContractTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.002 s -- in de.regelsuche.build.MavenSeparatedJmhDependencyGraphContractTest
+[INFO] Running de.regelsuche.build.MavenSdkEvidenceRetentionContractTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.004 s -- in de.regelsuche.build.MavenSdkEvidenceRetentionContractTest
+[INFO] Running de.regelsuche.build.MavenReleaseWorkflowContractTest
+releaseMetadata=VERIFIED version=9.8.7-SNAPSHOT mavenPoms=3 openapi=true
+releaseMetadata=VERIFIED version=9.8.7 mavenPoms=3 openapi=true
+releaseMetadata=VERIFIED version=9.8.7 mavenPoms=3 openapi=true
+releaseMetadata=VERIFIED version=9.9.0-SNAPSHOT mavenPoms=3 openapi=true
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.103 s -- in de.regelsuche.build.MavenReleaseWorkflowContractTest
+[INFO] Running de.regelsuche.build.MavenReleaseReadinessRetirementContractTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.004 s -- in de.regelsuche.build.MavenReleaseReadinessRetirementContractTest
+[INFO] Running de.regelsuche.build.MavenReleaseReadinessLifecycleContractTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.041 s -- in de.regelsuche.build.MavenReleaseReadinessLifecycleContractTest
+[INFO] Running de.regelsuche.build.MavenReleaseIssuePolicyContractTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.007 s -- in de.regelsuche.build.MavenReleaseIssuePolicyContractTest
+[INFO] Running de.regelsuche.build.MavenProductReactorContractTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.031 s -- in de.regelsuche.build.MavenProductReactorContractTest
+[INFO] Running de.regelsuche.build.MavenPlaywrightBootstrapContractTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.003 s -- in de.regelsuche.build.MavenPlaywrightBootstrapContractTest
+[INFO] Running de.regelsuche.build.MavenParallelVerificationWorkflowContractTest
+[INFO] Tests run: 22, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.409 s -- in de.regelsuche.build.MavenParallelVerificationWorkflowContractTest
+[INFO] Running de.regelsuche.build.MavenParallelSupplyChainEvidenceContractTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.002 s -- in de.regelsuche.build.MavenParallelSupplyChainEvidenceContractTest
+[INFO] Running de.regelsuche.build.MavenParallelReleaseAdapterOwnershipContractTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.002 s -- in de.regelsuche.build.MavenParallelReleaseAdapterOwnershipContractTest
+[INFO] Running de.regelsuche.build.MavenParallelMacroBatchOwnershipContractTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.001 s -- in de.regelsuche.build.MavenParallelMacroBatchOwnershipContractTest
+[INFO] Running de.regelsuche.build.MavenParallelHeldOutVerifierOwnershipContractTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.002 s -- in de.regelsuche.build.MavenParallelHeldOutVerifierOwnershipContractTest
+[INFO] Running de.regelsuche.build.MavenParallelGradleCorrectnessContractTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.001 s -- in de.regelsuche.build.MavenParallelGradleCorrectnessContractTest
+[INFO] Running de.regelsuche.build.MavenParallelAppBenchmarkOwnershipContractTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.002 s -- in de.regelsuche.build.MavenParallelAppBenchmarkOwnershipContractTest
+[INFO] Running de.regelsuche.build.MavenOutputDirectoryContractTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.001 s -- in de.regelsuche.build.MavenOutputDirectoryContractTest
+[INFO] Running de.regelsuche.build.MavenOptimizationSdkPackagingContractTest
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.144 s -- in de.regelsuche.build.MavenOptimizationSdkPackagingContractTest
+[INFO] Running de.regelsuche.build.MavenJmhRuntimeVersionContractTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.008 s -- in de.regelsuche.build.MavenJmhRuntimeVersionContractTest
+[INFO] Running de.regelsuche.build.MavenJmhPrecisionStudyWorkflowContractTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.020 s -- in de.regelsuche.build.MavenJmhPrecisionStudyWorkflowContractTest
+[INFO] Running de.regelsuche.build.MavenJmhPrecisionStudyV2WorkflowContractTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.017 s -- in de.regelsuche.build.MavenJmhPrecisionStudyV2WorkflowContractTest
+[INFO] Running de.regelsuche.build.MavenJavaDistributionSignatureContractTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.015 s -- in de.regelsuche.build.MavenJavaDistributionSignatureContractTest
+[INFO] Running de.regelsuche.build.MavenHttpRetryContractTest
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 5.725 s -- in de.regelsuche.build.MavenHttpRetryContractTest
+[INFO] Running de.regelsuche.build.MavenGradleHostRuntimeInventoryContractTest
+[INFO] Tests run: 8, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.019 s -- in de.regelsuche.build.MavenGradleHostRuntimeInventoryContractTest
+[INFO] Running de.regelsuche.build.MavenGradleDependencyParityContractTest
+[INFO] Tests run: 7, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.015 s -- in de.regelsuche.build.MavenGradleDependencyParityContractTest
+[INFO] Running de.regelsuche.build.MavenGitFreeFullLifecycleContractTest
+[INFO] Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.011 s -- in de.regelsuche.build.MavenGitFreeFullLifecycleContractTest
+[INFO] Running de.regelsuche.build.MavenFrozenReproductionEnvironmentContractTest
+[INFO] Tests run: 41, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.438 s -- in de.regelsuche.build.MavenFrozenReproductionEnvironmentContractTest
+[INFO] Running de.regelsuche.build.MavenFrozenBenchmarkPythonContractTest
+[INFO] Tests run: 7, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.026 s -- in de.regelsuche.build.MavenFrozenBenchmarkPythonContractTest
+[INFO] Running de.regelsuche.build.MavenFastPreflightWorkflowContractTest
+[INFO] Tests run: 8, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.139 s -- in de.regelsuche.build.MavenFastPreflightWorkflowContractTest
+[INFO] Running de.regelsuche.build.MavenEmbeddedGraalPyMemoryContractTest
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.004 s -- in de.regelsuche.build.MavenEmbeddedGraalPyMemoryContractTest
+[INFO] Running de.regelsuche.build.MavenDocumentedCommandsContractTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.004 s -- in de.regelsuche.build.MavenDocumentedCommandsContractTest
+[INFO] Running de.regelsuche.build.MavenDocumentationContractTest
+[INFO] Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.200 s -- in de.regelsuche.build.MavenDocumentationContractTest
+[INFO] Running de.regelsuche.build.MavenDistributionAssemblyContractTest
+distributionAssembly=VERIFIED snapshot-to-release/no-clean/removed-dependency runtime-and-transitive/test-scope-excluded ZIP-and-TAR
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 3.920 s -- in de.regelsuche.build.MavenDistributionAssemblyContractTest
+[INFO] Running de.regelsuche.build.MavenDistributionArchiveGateContractTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.016 s -- in de.regelsuche.build.MavenDistributionArchiveGateContractTest
+[INFO] Running de.regelsuche.build.MavenDependencyManagementContractTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.038 s -- in de.regelsuche.build.MavenDependencyManagementContractTest
+[INFO] Running de.regelsuche.build.MavenContainerImagePolicyContractTest
+containerImagePolicyStatus=PASSED
+containerImagePolicyFiles=17
+containerImagePolicyReport=/tmp/regelsuche-adapter-qualification-20261212/build/reports/quality/container-image-report.json
+[INFO] Tests run: 7, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.062 s -- in de.regelsuche.build.MavenContainerImagePolicyContractTest
+[INFO] Running de.regelsuche.build.MavenContainerImagePathContractTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.035 s -- in de.regelsuche.build.MavenContainerImagePathContractTest
+[INFO] Running de.regelsuche.build.MavenCheckedProofWorkflowContractTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.006 s -- in de.regelsuche.build.MavenCheckedProofWorkflowContractTest
+[INFO] Running de.regelsuche.build.MavenCavaContainerQualificationTest
+[INFO] Tests run: 11, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.400 s -- in de.regelsuche.build.MavenCavaContainerQualificationTest
+[INFO] Running de.regelsuche.build.MavenCandidateIndependentBenchmarkContractTest
+verifiedBenchmarkId=regelsuche-candidate-independent-autonomous-discovery-2026-07/v1
+canonicalSourceHash=sha256:b1b37434b731d915a6ea206a22b9a3d7d36a0214f519e9cfa83c24bd0a8f8bca
+splitCounts=TRAIN:6,VALIDATION:6,TEST:6
+splitUnitIsolation=VERIFIED
+executionStatus=NOT_STARTED
+[INFO] Tests run: 28, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.077 s -- in de.regelsuche.build.MavenCandidateIndependentBenchmarkContractTest
+[INFO] Running de.regelsuche.build.MavenBuildContractTest
+[Fatal Error] :1:10: DOCTYPE is disallowed when the feature "http://apache.org/xml/features/disallow-doctype-decl" set to true.
+[Fatal Error] :1:10: DOCTYPE is disallowed when the feature "http://apache.org/xml/features/disallow-doctype-decl" set to true.
+[WARNING] Tests run: 17, Failures: 0, Errors: 0, Skipped: 1, Time elapsed: 0.101 s -- in de.regelsuche.build.MavenBuildContractTest
+[INFO] 
+[INFO] Results:
+[INFO] 
+[WARNING] Tests run: 259, Failures: 0, Errors: 0, Skipped: 1
+[INFO] 
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD SUCCESS
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  17.782 s
+[INFO] Finished at: 2026-12-12T14:51:53+01:00
+[INFO] ------------------------------------------------------------------------

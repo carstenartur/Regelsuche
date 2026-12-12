@@ -1,0 +1,104 @@
+[INFO] Scanning for projects...
+[INFO] 
+[INFO] ------------< io.github.carstenartur:maven-build-contract >-------------
+[INFO] Building Regelsuche Maven Build Contract 0.5.5-SNAPSHOT
+[INFO]   from pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- enforcer:3.6.3:enforce (enforce-minimal-build-toolchain) @ maven-build-contract ---
+[INFO] Rule 0: org.apache.maven.enforcer.rules.version.RequireMavenVersion passed
+[INFO] Rule 1: org.apache.maven.enforcer.rules.version.RequireJavaVersion passed
+[INFO] Rule 2: org.apache.maven.enforcer.rules.RequireNoRepositories passed
+[INFO] Rule 3: org.apache.maven.enforcer.rules.RequirePluginVersions passed
+[INFO] Rule 4: org.apache.maven.enforcer.rules.BannedPlugins passed
+[INFO] 
+[INFO] --- clean:3.5.0:clean (delete-stale-coverage-inputs) @ maven-build-contract ---
+[INFO] Deleting /tmp/regelsuche-adapter-qualification-20261212/maven-build-contract/target (includes = [jacoco.exec, site/jacoco/**], excludes = [])
+[INFO] 
+[INFO] --- clean:3.5.0:clean (delete-stale-test-reports) @ maven-build-contract ---
+[INFO] Deleting /tmp/regelsuche-adapter-qualification-20261212/maven-build-contract/target/surefire-reports
+[INFO] 
+[INFO] --- jacoco:0.8.16:prepare-agent (prepare-agent) @ maven-build-contract ---
+[INFO] argLine set to -javaagent:/workspace/scratch/acd1e38c6dea/m2/org/jacoco/org.jacoco.agent/0.8.16/org.jacoco.agent-0.8.16-runtime.jar=destfile=/tmp/regelsuche-adapter-qualification-20261212/maven-build-contract/target/jacoco.exec
+[INFO] 
+[INFO] --- resources:3.5.0:resources (default-resources) @ maven-build-contract ---
+[INFO] skip non existing resourceDirectory /tmp/regelsuche-adapter-qualification-20261212/maven-build-contract/src/main/resources
+[INFO] 
+[INFO] --- compiler:3.15.0:compile (default-compile) @ maven-build-contract ---
+[INFO] No sources to compile
+[INFO] 
+[INFO] --- resources:3.5.0:testResources (default-testResources) @ maven-build-contract ---
+[INFO] skip non existing resourceDirectory /tmp/regelsuche-adapter-qualification-20261212/maven-build-contract/src/test/resources
+[INFO] 
+[INFO] --- compiler:3.15.0:testCompile (default-testCompile) @ maven-build-contract ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- surefire:3.5.4:test (default-test) @ maven-build-contract ---
+[INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider
+[INFO] 
+[INFO] -------------------------------------------------------
+[INFO]  T E S T S
+[INFO] -------------------------------------------------------
+[INFO] Running de.regelsuche.build.MavenSrbfQualificationTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.561 s -- in de.regelsuche.build.MavenSrbfQualificationTest
+[INFO] 
+[INFO] Results:
+[INFO] 
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0
+[INFO] 
+[INFO] 
+[INFO] --- surefire:3.5.4:test (srbf-environment) @ maven-build-contract ---
+[INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider
+[INFO] 
+[INFO] -------------------------------------------------------
+[INFO]  T E S T S
+[INFO] -------------------------------------------------------
+[INFO] Running de.regelsuche.build.MavenSrbfQualification
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.422 s -- in de.regelsuche.build.MavenSrbfQualification
+[INFO] 
+[INFO] Results:
+[INFO] 
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0
+[INFO] 
+[INFO] 
+[INFO] --- surefire:3.5.4:test (srbf-prepare) @ maven-build-contract ---
+[INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider
+[INFO] 
+[INFO] -------------------------------------------------------
+[INFO]  T E S T S
+[INFO] -------------------------------------------------------
+[INFO] Running de.regelsuche.build.MavenSrbfQualification
+SLF4J(W): No SLF4J providers were found.
+SLF4J(W): Defaulting to no-operation (NOP) logger implementation
+SLF4J(W): See https://www.slf4j.org/codes.html#noProviders for further details.
+[ERROR] Tests run: 1, Failures: 0, Errors: 1, Skipped: 0, Time elapsed: 1.618 s <<< FAILURE! -- in de.regelsuche.build.MavenSrbfQualification
+[ERROR] de.regelsuche.build.MavenSrbfQualification.prepare -- Time elapsed: 1.335 s <<< ERROR!
+java.io.IOException: The unchanged upstream multiprocessing tests require AF_UNIX: [Errno 1] Operation not permitted
+	at de.regelsuche.build.MavenSrbfQualification.validateEnvironment(MavenSrbfQualification.java:224)
+	at de.regelsuche.build.MavenSrbfQualification.prepare(MavenSrbfQualification.java:113)
+
+[INFO] 
+[INFO] Results:
+[INFO] 
+[ERROR] Errors: 
+[ERROR]   MavenSrbfQualification.prepare:113->validateEnvironment:224 IO The unchanged upstream multiprocessing tests require AF_UNIX: [Errno 1] Operation not permitted
+[INFO] 
+[ERROR] Tests run: 1, Failures: 0, Errors: 1, Skipped: 0
+[INFO] 
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD FAILURE
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  7.397 s
+[INFO] Finished at: 2026-12-12T14:40:02+01:00
+[INFO] ------------------------------------------------------------------------
+[ERROR] Failed to execute goal org.apache.maven.plugins:maven-surefire-plugin:3.5.4:test (srbf-prepare) on project maven-build-contract: 
+[ERROR] 
+[ERROR] See /tmp/regelsuche-adapter-qualification-20261212/maven-build-contract/target/surefire-reports for the individual test results.
+[ERROR] See dump files (if any exist) [date].dump, [date]-jvmRun[N].dump and [date].dumpstream.
+[ERROR] -> [Help 1]
+[ERROR] 
+[ERROR] To see the full stack trace of the errors, re-run Maven with the -e switch.
+[ERROR] Re-run Maven using the -X switch to enable full debug logging.
+[ERROR] 
+[ERROR] For more information about the errors and possible solutions, please read the following articles:
+[ERROR] [Help 1] http://cwiki.apache.org/confluence/display/MAVEN/MojoFailureException

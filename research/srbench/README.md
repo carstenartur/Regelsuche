@@ -14,7 +14,14 @@ geprüft. Dies ist ein Integrationsnachweis für diesen Commit, keine neue
 Wettbewerbswertung und kein Nachweis einer Upstream-Aufnahme. Spätere Änderungen
 am Adapter benötigen eine eigene Qualifikation.
 
-## Aktuelle Integrationsprüfung vom 11. Dezember 2026
+Die [nachfolgende lokale Adapterqualifikation](../srbf/receipts/2026-12-12-complete-qualification/README.md)
+prüft alle sieben Provider sowie vollständige CV- und Native-Exporte:
+Alle acht Testdateien mit 130 Python-Tests und 47 Subtests bestehen. Der bestehende CAVA-Maven-Einstieg
+führt diese synthetischen Regressionen inzwischen als zusätzliche Phase im
+tatsächlich installierten Methodenimage aus. Ein erfolgreicher Containerlauf
+dieser Erweiterung muss an den neuen Quellcommit gebunden werden.
+
+## Ursprüngliche Integrationsprüfung vom 11. Dezember 2026
 
 Die [Upstream-Quellenbindung](upstream.json) bestätigt den weiterhin
 verwendeten `dev`-Commit `1a15b21e78b2b2ae45e5c45679f53d00452e4b16` und
@@ -94,13 +101,23 @@ keine Vergleichsvarianten, keinen `run_examples.py`-Aufruf und keine Katalogrund
 Das installierte Manifest muss denselben Commit und Git-Baum sowie einen
 unveränderten Quellstand ausweisen.
 
+Eine anschließende eigene Phase prüft die synthetischen Adapter-, Provider-,
+CV-, Native- und Worker-Regressionen mit diesem installierten SDK. Ihre
+Alle acht Testdateien werden ebenfalls aus dem angegebenen Commit gelesen
+und gehasht; eine Inventarkontrolle schützt vor ausgelassenen Adaptertests.
+Geerbte Pytest-Auswahl- und Pluginparameter werden neutralisiert.
+Die beiden Original-CAVA-Kommandos bleiben unverändert. Auch diese zusätzliche
+Phase läuft ohne Netzwerk in einem eigenen, unverändert begrenzten Maven-Fork.
+Die JUnit-Datei `adapter-tests.xml` und ihr SHA-256 bleiben im Nachweis erhalten;
+`qualified` setzt jetzt zusätzlich den Erfolg dieser Phase voraus.
+
 Unter `maven-build-contract/target/cava-qualification/run-*/` bleiben
 Quellprüfsummen, beide Image-IDs, Installationsmanifest, die von CAVA
 geschriebene Conda-Paketliste `environment.lock`, Docker-Kommandos,
 Build-/Testlogs und der Erfolg oder Fehler erhalten. `qualified` wird erst
-nach erfolgreichem Abschluss aller vier Phasen wahr: Basisimage bauen,
+nach erfolgreichem Abschluss aller fünf Phasen wahr: Basisimage bauen,
 Methodenimage bauen, `test_algorithm.py` ausführen, `test_evaluate_model.py`
-ausführen. Jede Phase läuft in einer eigenen Surefire-Execution mit dem
+ausführen, eigene Adapterregressionen ausführen. Jede Phase läuft in einer eigenen Surefire-Execution mit dem
 unveränderten 600-Sekunden-Deckel. Die frühere Idee eines gemeinsamen
 Neun-Minuten-Forks wäre zu kurz: Schon die zwei ursprünglichen Fitbudgets
 betragen zusammen bis zu 720 Sekunden, noch ohne Imagebau. Jetzt bleibt
@@ -111,7 +128,7 @@ kann weiterhin als Timeout fehlschlagen. Die originale Alarm-Grace von
 weiteren 360 Sekunden ist keine zugesagte zusätzliche Fitzeit und wird
 durch den Maven-Deckel nicht erweitert.
 
-Eine einmalige, für den Maven-Aufruf erzeugte Kennung verbindet die vier
+Eine einmalige, für den Maven-Aufruf erzeugte Kennung verbindet die fünf
 Phasen. Das neue Ausgabeverzeichnis muss zuvor fehlen. Jede Folgestufe
 verlangt alle vorangegangenen Erfolge derselben Kennung und Revision und
 prüft die Quellhashes erneut; alte Erfolge werden nicht übernommen. Ein
@@ -342,8 +359,10 @@ Ein neuer Fit löscht die alten Diagnosen.
 Die optionalen Parameter `provider="none"` und `provider_config=None` erweitern
 die gewählte native Suchstrategie um einen
 [typisierten Providerplan](../../docs/discovery/equation-provider-portfolios.md).
-`provider` akzeptiert einzelne Namen, Kommalisten oder `portfolio` für alle fünf
-Anbieter. `provider_config` transportiert stattdessen eine vollständige
+`provider` akzeptiert die sieben Namen `bidirectional`, `projected-response`,
+`polynomial-modulation`, `additive-knots`, `log-integral`, `knot-interactions`
+und `dynamic-sparse`, deren Kommalisten oder `portfolio` für die bisherigen
+ersten fünf Anbieter. `provider_config` transportiert stattdessen eine vollständige
 kanonische v1-/v2-Konfiguration; beide Angaben werden nicht kombiniert.
 `provider_configuration_`, `provider_names_` und `provider_evidence_` enthalten
 die bestätigte Konfiguration und die indizierten SDK-Diagnosen.
