@@ -79,7 +79,7 @@ def test_rejects_bad_options_before_launch(kwargs):
 
 
 @pytest.mark.parametrize("provider", ["projected-response", "polynomial-modulation", "additive-knots",
-                                     "log-integral", "portfolio"])
+                                     "log-integral", "knot-interactions", "portfolio"])
 def test_typed_providers_reach_real_sdk_and_keep_configuration_after_clone(provider):
     x = np.linspace(.25, 2.25, 96).reshape(-1, 1)
     y = 2*x[:, 0] + 3
@@ -90,6 +90,19 @@ def test_typed_providers_reach_real_sdk_and_keep_configuration_after_clone(provi
     assert est.pool_count_ == est.candidate_count_ == len(est.candidate_models_)
     assert est.selected_pool_index_ == est.rank_
     np.testing.assert_allclose(est.predict([[.1], [3.]]), [3.2, 9.], atol=1e-8)
+
+
+def test_knot_interactions_reach_real_sdk_and_export_the_selected_predictor():
+    random = np.random.default_rng(71273)
+    x = random.uniform(-1.5, 1.5, (160, 2))
+    y = .2 + 1.4*np.abs(x[:, 0]+.31)*np.abs(x[:, 1]-.47)
+    est = RegelsucheRegressor(provider="knot-interactions", selection="best", export_candidates=True).fit(x, y)
+    assert est.provider_names_ == ("knot-interactions",)
+    assert est.family_ == "provider_knot_interactions"
+    assert est.raw_candidates_[est.selected_pool_index_-1] == est.raw_model_
+    external = random.uniform(-2.25, 2.25, (192, 2))
+    expected = .2 + 1.4*np.abs(external[:, 0]+.31)*np.abs(external[:, 1]-.47)
+    np.testing.assert_allclose(est.predict(external), expected, atol=1e-5, rtol=1e-5)
 
 
 @pytest.mark.parametrize("selection", ["cv", "cv_symbolic", "cv_stable", "cv_regularized"])

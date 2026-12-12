@@ -14,15 +14,16 @@ erhalten; kein Profil aktiviert die Provider automatisch.
 
 `EquationProviderPlan.named(...)` akzeptiert `none`, `bidirectional`,
 `projected-response`, `polynomial-modulation`, `additive-knots`, `log-integral`
-sowie Kommalisten ohne Wiederholungen. `portfolio` wählt alle fünf Anbieter in
-dieser Reihenfolge. Unbekannte Namen, leere Einträge und Wiederholungen werden
+und `knot-interactions` sowie Kommalisten ohne Wiederholungen. `portfolio` wählt
+weiterhin die bisherigen fünf Anbieter in der genannten Reihenfolge, ohne
+Knickprodukte. Unbekannte Namen, leere Einträge und Wiederholungen werden
 abgewiesen. Die Reihenfolge bleibt Teil der Konfiguration.
 
 Die Namen `none` und `bidirectional` erzeugen weiterhin den unveränderten
 dreikomponentigen `EquationProviderConfiguration`-Record mit seiner v1-Identität.
 Die neuen Konfigurationen verwenden `EquationProviderPortfolio` und typisierte
 Einträge `Bidirectional`, `ProjectedResponse`, `PolynomialModulation`,
-`AdditiveKnots` und `LogIntegral`. Jeder Eintrag übernimmt den vollständigen
+`AdditiveKnots`, `LogIntegral` und `KnotInteractions`. Jeder Eintrag übernimmt den vollständigen
 bestehenden `Limits`-Record des Kernanbieters.
 
 | Anbieter | Eigene Standardgrenzen je Aufruf |
@@ -31,7 +32,16 @@ bestehenden `Limits`-Record des Kernanbieters.
 | Projektionen | 64 Zeilen, 32 Nachbarn, 2 Richtungen, 512 Screenings, 2 Mio. Knotenauswertungen, 32 Vorschläge |
 | Polynommodulation | 512 Zeilen, Phasengrad 4, Hüllengrad 2, 2 Modi, 9 Fenster, Frequenzgitter 128, je 24 Verfeinerungen/Iterationen, 8 Vorschläge, 300 Mio. lokale Arbeitseinheiten |
 | Additive Knicke | 12 Knoten je Spalte, 4 Terme, 16 Vorschläge, 2 Mio. lokale Vorverarbeitungseinheiten |
+| Knickprodukte | 6 Knoten je Spalte, 4 Produktterme, 8 QR-Vorauswahlen je Schritt, 8 Vorschläge, 2 Mio. lokale Vorverarbeitungseinheiten |
 | Log-Integral | 512 Zeilen, 64 Strukturen, 8 Vorschläge, 300.000 Vorverarbeitungseinheiten, 20.000 primitive Arbeitseinheiten, je 2 Mio. Knotenauswertungen und lineare Algebraeinheiten |
+
+Knickprodukte verbinden jeweils zwei verschiedene Eingangsachsen. Im
+[konstruierten Vergleich](../research/knot-interactions-20261212/README.md)
+steigt die numerische Trefferzahl nach der Reviewkorrektur bei gleichen
+Obergrenzen von 18/48 auf 24/48; acht Gewinnen stehen zwei Verluste durch die
+Konkurrenz um das begrenzte Budget
+gegenüber. Das rechtfertigt eine ausdrückliche zusätzliche Option. Es ist kein
+vollständiges Tensorverfahren und keine Qualifikation für neue Wettbewerbswerte.
 
 Der neue Portfolio-Standard stellt **gemeinsam** 768 Kandidaten und 150 Mio.
 Fit-Knotenauswertungen bereit. Die Strukturobergrenzen sind 512 Knoten, Tiefe 24

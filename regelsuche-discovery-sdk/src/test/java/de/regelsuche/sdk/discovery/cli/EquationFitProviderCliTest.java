@@ -20,7 +20,7 @@ class EquationFitProviderCliTest {
 
     @Test void explicitlySelectsEachBoundedCapabilityAndThePortfolio() {
         for (String provider : new String[]{"projected-response", "polynomial-modulation", "additive-knots",
-                "log-integral", "portfolio", "projected-response,additive-knots"}) {
+                "log-integral", "knot-interactions", "portfolio", "projected-response,additive-knots"}) {
             assertDoesNotThrow(() -> EquationFitCli.Settings.parse("--provider", provider), provider);
         }
     }

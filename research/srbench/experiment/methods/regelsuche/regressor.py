@@ -22,14 +22,15 @@ PROFILES = ("joint", "recombined", "expanded", "projected", "decimal", "nested",
 CV_SELECTIONS = ("cv", "cv_symbolic", "cv_stable", "cv_regularized")
 REGULARIZED = frozenset(("ridge", "interaction", "quadratic"))
 SELECTIONS = ("parsimonious", "best", "relative", "extrapolation", "guarded", "bounded") + CV_SELECTIONS
-PROVIDER_NAMES = ("bidirectional", "projected-response", "polynomial-modulation", "additive-knots", "log-integral")
+PORTFOLIO_NAMES = ("bidirectional", "projected-response", "polynomial-modulation", "additive-knots", "log-integral")
+PROVIDER_NAMES = PORTFOLIO_NAMES + ("knot-interactions",)
 
 
 def _provider_request(provider, provider_config):
     """Validate transport choices; Java owns typed limits and mathematical configuration."""
     if not isinstance(provider, str) or not provider or len(provider) > 256:
         raise ValueError("provider must be an explicit provider name or comma-separated portfolio")
-    names = PROVIDER_NAMES if provider == "portfolio" else tuple(provider.split(","))
+    names = PORTFOLIO_NAMES if provider == "portfolio" else tuple(provider.split(","))
     if names != ("none",) and (len(names) != len(set(names)) or not set(names) <= set(PROVIDER_NAMES)):
         raise ValueError("Unknown or duplicate equation provider")
     if provider_config is not None:
@@ -55,7 +56,7 @@ def _configuration_names(configuration):
             raise ValueError("Invalid SDK legacy provider identity")
     elif parts[0] == "equation-providers/v2":
         count = int(fields.get("count", "0"))
-        if not 1 <= count <= 5 or str(count) != fields["count"]:
+        if not 1 <= count <= len(PROVIDER_NAMES) or str(count) != fields["count"]:
             raise ValueError("Invalid SDK provider count")
         names = tuple(fields.get(f"provider{i}") for i in range(count))
         if len(set(names)) != count or not set(names) <= set(PROVIDER_NAMES):

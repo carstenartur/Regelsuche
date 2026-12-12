@@ -1,0 +1,14 @@
+{
+  "original_source_commit": "64457e2ff599ccbdd6328df04e2fe3713c45d05a",
+  "change": "charge structural eligibility before AST construction and assessment; new regression test",
+  "sources": {
+    "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/KnotInteractionCandidates.java": "202ea8245a73198fc1153bd9f18a2c4a7bc14b5aea154f6423d0d6f46f2c5199",
+    "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/AdditiveKnotCandidates.java": "e823d7ccf2880b7e16ebd702ad2c003d6a025826fe6e0e9a07bd71de911346a2",
+    "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/ScientificFormulaFit.java": "b60fc5f189701165fea4d004c737e081a01ed275b12d6767816acd06b2966010",
+    "regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/KnotInteractionCandidatesTest.java": "a0b484149d622b3df2815abd18287915a734f0f8715fed1f9290dd41ee143ef0",
+    "regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/KnotInteractionStudyTest.java": "296a779e29e28ad533c9cb655cf6083eb08dd0fe905dc1fb8e90a5d852290a6a",
+    "docs/research/knot-interactions-20261212/PROTOCOL.md": "949d4877cde20ae6a2b1686fe0083dfcdfe7e05f1aac3f416d9d8fa2690f5163",
+    "docs/research/knot-interactions-20261212/analyze.py": "464539da4ad4011605728f9bdc9ccb2d4b9641e9eaff0732a7a8fbf51c64deb9"
+  },
+  "fixed_protocol": "PROTOCOL.md unchanged; review replay of exposed confirmation cases"
+}

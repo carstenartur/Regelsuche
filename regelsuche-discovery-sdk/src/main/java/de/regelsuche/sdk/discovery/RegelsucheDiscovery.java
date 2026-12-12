@@ -15,6 +15,7 @@ import de.regelsuche.discovery.scientific.ScientificLearningCodec;
 import de.regelsuche.discovery.scientific.ScientificNativeProgramCodec;
 import de.regelsuche.math.algorithms.scientific.EquationModel;
 import de.regelsuche.math.algorithms.scientific.AdditiveKnotCandidates;
+import de.regelsuche.math.algorithms.scientific.KnotInteractionCandidates;
 import de.regelsuche.math.algorithms.scientific.BidirectionalEquationCandidates;
 import de.regelsuche.math.algorithms.scientific.ProjectedResponseCandidates;
 import de.regelsuche.math.algorithms.scientific.PolynomialModulationCandidates;
@@ -519,6 +520,16 @@ public final class RegelsucheDiscovery {
     /** Bounds knot generation separately from the common formula fitting allowance. */
     public static AdditiveKnotCandidates additiveKnotCandidateProvider(AdditiveKnotCandidates.Limits limits) {
         return new AdditiveKnotCandidates(limits);
+    }
+
+    /** Creates optional two-axis products of fitting-only knot features. */
+    public static KnotInteractionCandidates knotInteractionCandidateProvider() {
+        return new KnotInteractionCandidates();
+    }
+
+    /** Bounds interaction screening separately from common formula fitting. */
+    public static KnotInteractionCandidates knotInteractionCandidateProvider(KnotInteractionCandidates.Limits limits) {
+        return new KnotInteractionCandidates(limits);
     }
 
     /** Creates optional elementary responses of a projection learned from fitting rows. */

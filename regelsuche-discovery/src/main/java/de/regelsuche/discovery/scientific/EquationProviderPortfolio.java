@@ -5,6 +5,7 @@ import de.regelsuche.math.algorithms.scientific.BidirectionalEquationCandidates;
 import de.regelsuche.math.algorithms.scientific.EquationCandidateBudget;
 import de.regelsuche.math.algorithms.scientific.EquationCandidateProvider;
 import de.regelsuche.math.algorithms.scientific.EquationCandidateWorkBudget;
+import de.regelsuche.math.algorithms.scientific.KnotInteractionCandidates;
 import de.regelsuche.math.algorithms.scientific.LogIntegralEquationCandidates;
 import de.regelsuche.math.algorithms.scientific.PolynomialModulationCandidates;
 import de.regelsuche.math.algorithms.scientific.ProjectedResponseCandidates;
@@ -26,7 +27,7 @@ public record EquationProviderPortfolio(List<Entry> entries, EquationCandidateWo
         implements EquationProviderPlan {
     private static final String VERSION = "equation-providers/v2";
 
-    public sealed interface Entry permits Bidirectional, ProjectedResponse, PolynomialModulation, AdditiveKnots, LogIntegral {
+    public sealed interface Entry permits Bidirectional, ProjectedResponse, PolynomialModulation, AdditiveKnots, LogIntegral, KnotInteractions {
         String name();
         EquationCandidateProvider create();
     }
@@ -56,11 +57,16 @@ public record EquationProviderPortfolio(List<Entry> entries, EquationCandidateWo
         @Override public String name() { return "log-integral"; }
         @Override public EquationCandidateProvider create() { return new LogIntegralEquationCandidates(limits); }
     }
+    public record KnotInteractions(KnotInteractionCandidates.Limits limits) implements Entry {
+        public KnotInteractions { Objects.requireNonNull(limits, "limits"); }
+        @Override public String name() { return "knot-interactions"; }
+        @Override public EquationCandidateProvider create() { return new KnotInteractionCandidates(limits); }
+    }
 
     public EquationProviderPortfolio {
         entries = List.copyOf(entries);
         Objects.requireNonNull(budget, "budget");
-        if (entries.isEmpty() || entries.size() > 5) throw new IllegalArgumentException("expected one to five providers");
+        if (entries.isEmpty() || entries.size() > 6) throw new IllegalArgumentException("expected one to six providers");
         var names = new HashSet<String>();
         for (var entry : entries) {
             if (!names.add(entry.name())) throw new IllegalArgumentException("duplicate equation provider: " + entry.name());
@@ -77,7 +83,7 @@ public record EquationProviderPortfolio(List<Entry> entries, EquationCandidateWo
                 EquationCandidateBudget.Allocation.FAIR).withGenerationEvaluations(20_000_000);
     }
 
-    /** "portfolio" enables all five entries; explicit comma lists retain the supplied order. */
+    /** "portfolio" keeps its original five entries; explicit comma lists retain the supplied order. */
     public static EquationProviderPortfolio named(String names) {
         Objects.requireNonNull(names, "names");
         String selection = names.equals("portfolio")
@@ -94,6 +100,7 @@ public record EquationProviderPortfolio(List<Entry> entries, EquationCandidateWo
             case "polynomial-modulation" -> new PolynomialModulation(PolynomialModulationCandidates.Limits.standard());
             case "additive-knots" -> new AdditiveKnots(AdditiveKnotCandidates.Limits.standard());
             case "log-integral" -> new LogIntegral(LogIntegralEquationCandidates.Limits.standard());
+            case "knot-interactions" -> new KnotInteractions(KnotInteractionCandidates.Limits.standard());
             default -> throw new IllegalArgumentException("Unsupported equation provider: " + name);
         };
     }
@@ -145,6 +152,9 @@ public record EquationProviderPortfolio(List<Entry> entries, EquationCandidateWo
                     new String[]{"rows", "structures", "proposals", "preprocessingWork", "primitiveWork", "nodeEvaluations", "linearAlgebraWork"},
                     l.maxRows(), l.maxStructures(), l.maxProposals(), l.maxPreprocessingWork(), l.maxPrimitiveWork(),
                     l.maxEvaluations(), l.maxLinearAlgebraWork());
+            case KnotInteractions(var l) -> append(fields, prefix,
+                    new String[]{"knotsPerColumn", "terms", "shortlist", "proposals", "preprocessingWork"},
+                    l.knotsPerColumn(), l.maxTerms(), l.maxShortlist(), l.maxProposals(), l.maxPreprocessingWork());
         }
     }
 
@@ -166,7 +176,7 @@ public record EquationProviderPortfolio(List<Entry> entries, EquationCandidateWo
         }
         try {
             int count = integer(fields, "count");
-            if (count < 1 || count > 5) throw new IllegalArgumentException("expected one to five providers");
+            if (count < 1 || count > 6) throw new IllegalArgumentException("expected one to six providers");
             var entries = new ArrayList<Entry>(count);
             for (int i = 0; i < count; i++) entries.add(readEntry(fields, "provider" + i));
             var fit = new EquationCandidateBudget(integer(fields, "candidates"), integer(fields, "nodes"), integer(fields, "depth"),
@@ -199,6 +209,9 @@ public record EquationProviderPortfolio(List<Entry> entries, EquationCandidateWo
             case "log-integral" -> new LogIntegral(new LogIntegralEquationCandidates.Limits(integer(fields, p + "rows"),
                     integer(fields, p + "structures"), integer(fields, p + "proposals"), number(fields, p + "preprocessingWork"),
                     integer(fields, p + "primitiveWork"), number(fields, p + "nodeEvaluations"), number(fields, p + "linearAlgebraWork")));
+            case "knot-interactions" -> new KnotInteractions(new KnotInteractionCandidates.Limits(integer(fields, p + "knotsPerColumn"),
+                    integer(fields, p + "terms"), integer(fields, p + "shortlist"), integer(fields, p + "proposals"),
+                    number(fields, p + "preprocessingWork")));
             default -> throw new IllegalArgumentException("unsupported configured equation provider");
         };
     }
