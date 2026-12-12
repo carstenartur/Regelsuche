@@ -1,0 +1,460 @@
+{
+  "date": "2026-12-12",
+  "scope": "API v2 integration; no new capability panel or official competition scoring",
+  "sdk_base_commit": "1f5c7186f99dd7e6abafccbd01812f785250957a",
+  "composition_commit_before_test_api_migration": "e6bb57efe2bb82e81dcebcf46d49fc8d4dda8412",
+  "original_interaction_commit": "615e93b8b63c380c7e4664fc9035dda4817ee442",
+  "post_composition_source_change": "KnotInteractionProviderTest migrated to EquationSearchConfiguration, Snapshot and decode; strategy links regenerated.",
+  "original_worktree_clean": true,
+  "java_summary": {
+    "tests": 69,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "build_success": true
+  },
+  "java_test_suites": [
+    {
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "class": "de.regelsuche.docs.StrategyCodeReferencesTest"
+    },
+    {
+      "tests": 6,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "class": "de.regelsuche.math.algorithms.scientific.KnotInteractionCandidatesTest"
+    },
+    {
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "class": "de.regelsuche.discovery.cli.ActiveExperimentCommandTest"
+    },
+    {
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "class": "de.regelsuche.discovery.scientific.KnotInteractionProviderTest"
+    },
+    {
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "class": "de.regelsuche.discovery.scientific.ConfiguredEquationSearchTest"
+    },
+    {
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "class": "de.regelsuche.discovery.scientific.ConfiguredEquationValidationTest"
+    },
+    {
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "class": "de.regelsuche.discovery.scientific.ActiveExperimentServiceTest"
+    },
+    {
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "class": "de.regelsuche.discovery.scientific.ScientificNativeProgramCodecTest"
+    },
+    {
+      "tests": 6,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "class": "de.regelsuche.discovery.scientific.EquationProviderPortfolioTest"
+    },
+    {
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "class": "de.regelsuche.discovery.scientific.ActiveProviderPortfolioTest"
+    },
+    {
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "class": "de.regelsuche.sdk.discovery.NativePredictorDiscoveryTest"
+    },
+    {
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "class": "de.regelsuche.sdk.discovery.ActiveEquationExperimentsTest"
+    },
+    {
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "class": "de.regelsuche.sdk.discovery.cli.EquationFitProviderCliTest"
+    },
+    {
+      "tests": 10,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "class": "de.regelsuche.sdk.discovery.cli.EquationFitCliTest"
+    },
+    {
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "class": "de.regelsuche.sdk.discovery.ActiveExperimentParityTest"
+    },
+    {
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "class": "de.regelsuche.sdk.discovery.PreparedEquationTest"
+    },
+    {
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "class": "de.regelsuche.sdk.discovery.ConfiguredProviderIntegrationTest"
+    },
+    {
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "class": "de.regelsuche.sdk.discovery.KnotInteractionDiscoveryTest"
+    },
+    {
+      "tests": 6,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "class": "de.regelsuche.cli.ScientificMonitorCommandTest"
+    },
+    {
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "class": "de.regelsuche.cli.ActiveExperimentCommandTest"
+    }
+  ],
+  "python_summary": {
+    "passed": 13,
+    "deselected": 32,
+    "warnings": 1,
+    "warning": "Host AnyIO plugin uses deprecated pytest type alias."
+  },
+  "sources": [
+    {
+      "path": "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/KnotInteractionCandidates.java",
+      "size": 13955,
+      "sha256": "202ea8245a73198fc1153bd9f18a2c4a7bc14b5aea154f6423d0d6f46f2c5199"
+    },
+    {
+      "path": "regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/KnotInteractionCandidatesTest.java",
+      "size": 7762,
+      "sha256": "a0b484149d622b3df2815abd18287915a734f0f8715fed1f9290dd41ee143ef0"
+    },
+    {
+      "path": "regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/KnotInteractionStudyTest.java",
+      "size": 10148,
+      "sha256": "296a779e29e28ad533c9cb655cf6083eb08dd0fe905dc1fb8e90a5d852290a6a"
+    },
+    {
+      "path": "regelsuche-discovery/src/main/java/de/regelsuche/discovery/scientific/EquationProviderPortfolio.java",
+      "size": 15458,
+      "sha256": "6f4c685d1dd4c3bc86bc2d0b2de1335fc63fd67ba303702003c44fe254644b6d"
+    },
+    {
+      "path": "regelsuche-discovery/src/main/java/de/regelsuche/discovery/scientific/EquationProviderPlan.java",
+      "size": 1483,
+      "sha256": "02a69091212645c51dbd997fae17c48ecf0f225a49a9d4da32566e73fa141912"
+    },
+    {
+      "path": "regelsuche-discovery/src/main/java/de/regelsuche/discovery/scientific/EquationSearchConfiguration.java",
+      "size": 1189,
+      "sha256": "aae3b8d196e1e4d6964c246052c55e25e4c75e2012fc2d914a225fa46dd8695d"
+    },
+    {
+      "path": "regelsuche-discovery/src/main/java/de/regelsuche/discovery/scientific/ConfiguredEquationSearch.java",
+      "size": 3219,
+      "sha256": "99a0b615bba363c093e358db3063dbd07921456f4de8c42fd806ecaaf1f862c5"
+    },
+    {
+      "path": "regelsuche-discovery/src/main/java/de/regelsuche/discovery/scientific/ConfiguredEquationValidation.java",
+      "size": 1450,
+      "sha256": "e0ebac77374f4d7a02b0805625a5bdea9ed830e6532cd54e332c819eea5cad39"
+    },
+    {
+      "path": "regelsuche-discovery/src/main/java/de/regelsuche/discovery/scientific/ActiveEquationExperiments.java",
+      "size": 10261,
+      "sha256": "ccac5962ef79157579af51180f828f324b40bbee8e8c8b0a67d8cd99ecf99590"
+    },
+    {
+      "path": "regelsuche-discovery/src/main/java/de/regelsuche/discovery/scientific/ScientificSearchReportCodec.java",
+      "size": 5705,
+      "sha256": "aee37a15f1d980c9da8e01ac40bbe833377c83e7cb93b2c21b037d5f2f83679d"
+    },
+    {
+      "path": "regelsuche-discovery/src/main/java/de/regelsuche/discovery/cli/ActiveExperimentCommand.java",
+      "size": 4769,
+      "sha256": "b4276e5f513bbc3da363e6f03b893de3c4b9bab5d1583d17944552ab4e5169e4"
+    },
+    {
+      "path": "regelsuche-discovery/src/test/java/de/regelsuche/discovery/scientific/KnotInteractionProviderTest.java",
+      "size": 3804,
+      "sha256": "268c9a78d6019ed110bbd54fd1dc2d75e8e8cfc6b96648da90e8da13c453c2c4"
+    },
+    {
+      "path": "regelsuche-discovery-sdk/src/main/java/de/regelsuche/sdk/discovery/RegelsucheDiscovery.java",
+      "size": 45373,
+      "sha256": "4ccc44b2312d0bfd8294264459455e9a6b4941435524016abd068130b8e5331b"
+    },
+    {
+      "path": "regelsuche-discovery-sdk/src/main/java/de/regelsuche/sdk/discovery/PreparedEquation.java",
+      "size": 4443,
+      "sha256": "9f36fc56806c9d678286c57bcb44c2afe63a3c4bdd4be4c0d1407f477885dc3d"
+    },
+    {
+      "path": "regelsuche-discovery-sdk/src/main/java/de/regelsuche/sdk/discovery/cli/EquationFitCli.java",
+      "size": 13766,
+      "sha256": "1819bad6be7c3aa0ea3b7107b690e72c337a63fe04b40603f690d165e8600f4a"
+    },
+    {
+      "path": "regelsuche-discovery-sdk/src/test/java/de/regelsuche/sdk/discovery/KnotInteractionDiscoveryTest.java",
+      "size": 2209,
+      "sha256": "d3d138461dd36840dba83c1acb8a14b8845ba5274f97db4a4102c6f3a153a7fd"
+    },
+    {
+      "path": "app/src/main/java/de/regelsuche/cli/ScientificMonitorCommand.java",
+      "size": 8166,
+      "sha256": "9072bea212ef60487ab3c70e02f93f915d5847ba313811f850c0e85c809ca030"
+    },
+    {
+      "path": "research/srbench/experiment/methods/regelsuche/regressor.py",
+      "size": 18159,
+      "sha256": "35d79826bef4f4de14d96ac3c38a099bd27dcf447f16cfed9732e66642e03b1f"
+    },
+    {
+      "path": "research/srbench/test_regressor.py",
+      "size": 14998,
+      "sha256": "a69b2c46c1c8d9e5f8e9da696b60ccd1dca8c6799e9d271cae8131517ee4c810"
+    },
+    {
+      "path": "scripts/erbench/equations.py",
+      "size": 3960,
+      "sha256": "9ad0a1b2c374f41d74302019d72c75787041f2e3a6caf5194db1a732380b9f56"
+    },
+    {
+      "path": "research/srbf/worker.py",
+      "size": 7601,
+      "sha256": "b7b54e92126c50064299197dadc6d0e648b7061873c187f3c25f1ede5d5ee708"
+    },
+    {
+      "path": "regelsuche-discovery/pom.xml",
+      "size": 11689,
+      "sha256": "99c85c7c205aa3d7f7d5eeecebb34dad099ac0b2e8bc8b1206bf22a587b1cce1"
+    },
+    {
+      "path": "regelsuche-discovery-sdk/pom.xml",
+      "size": 11156,
+      "sha256": "c6232c4d369bc9ed2b0bd41aab6437c22fc7603cd810a637fc0238e62af0c74f"
+    },
+    {
+      "path": "regelsuche-math-algorithms/pom.xml",
+      "size": 9371,
+      "sha256": "01a7089a40bac93a4c986f1cf56a6875263ed576af4a288d37c01ef35dd19cb2"
+    },
+    {
+      "path": "app/pom.xml",
+      "size": 19105,
+      "sha256": "d2d6b9e7ef76cc083cf720c3e142df0ed27094fb43e3519bf80c57f83f920178"
+    }
+  ],
+  "unchanged_original_files": [
+    {
+      "path": "docs/research/knot-interactions-20261212/FIX-ROUND-1.md",
+      "sha256": "8667ea979adb2dd3eb7fb71248c2cdbc0598a8365bde25cddc8299d4556dca5a",
+      "byte_identical_to_original": true
+    },
+    {
+      "path": "docs/research/knot-interactions-20261212/PROTOCOL.md",
+      "sha256": "949d4877cde20ae6a2b1686fe0083dfcdfe7e05f1aac3f416d9d8fa2690f5163",
+      "byte_identical_to_original": true
+    },
+    {
+      "path": "docs/research/knot-interactions-20261212/README.md",
+      "sha256": "1b45882ef806a61ecda06f180ed6940d1036b1dd95869976d8e7b2f76ec016cb",
+      "byte_identical_to_original": true
+    },
+    {
+      "path": "docs/research/knot-interactions-20261212/analyze.py",
+      "sha256": "464539da4ad4011605728f9bdc9ccb2d4b9641e9eaff0732a7a8fbf51c64deb9",
+      "byte_identical_to_original": true
+    },
+    {
+      "path": "docs/research/knot-interactions-20261212/budget-red.log",
+      "sha256": "40e77a0227733063ac2c91269a2b7990eee426e24f314d28878309d0cddf1a19",
+      "byte_identical_to_original": true
+    },
+    {
+      "path": "docs/research/knot-interactions-20261212/confirmation-replay.log",
+      "sha256": "e59feb42bd40e60b62a1632dbf30498ad8e6a720f8c3418ccdc2429a085801ce",
+      "byte_identical_to_original": true
+    },
+    {
+      "path": "docs/research/knot-interactions-20261212/confirmation-replay.tsv",
+      "sha256": "d18b81ab9a53c0c7e24cb28ad2e56de12728ea51d2f0c48fe46c9da06642d096",
+      "byte_identical_to_original": true
+    },
+    {
+      "path": "docs/research/knot-interactions-20261212/confirmation-summary.json",
+      "sha256": "4811253447fd5421bd45fa5b134792a8469e214706a2bdb172d245dd3da70042",
+      "byte_identical_to_original": true
+    },
+    {
+      "path": "docs/research/knot-interactions-20261212/confirmation.log",
+      "sha256": "b49687231c4d34f5cf28244114641b5e3d41523f9eb4fc5145fb251b1c423472",
+      "byte_identical_to_original": true
+    },
+    {
+      "path": "docs/research/knot-interactions-20261212/confirmation.tsv",
+      "sha256": "47375dff65e8d6484b67bd903c7260ff117f04530dd928f7bcf481ec61978205",
+      "byte_identical_to_original": true
+    },
+    {
+      "path": "docs/research/knot-interactions-20261212/development-summary.json",
+      "sha256": "8f8b34613be4297de6735671db85529e28af835eb99a2ed2702832bb0f19d216",
+      "byte_identical_to_original": true
+    },
+    {
+      "path": "docs/research/knot-interactions-20261212/development.log",
+      "sha256": "83ff11c69004cbb4fefe547000ae7fc3f21f30b8c7052e5e0d5ffcb33ba8bd38",
+      "byte_identical_to_original": true
+    },
+    {
+      "path": "docs/research/knot-interactions-20261212/development.tsv",
+      "sha256": "c7bb0a9ab4edd56ad088217379361d14bc14f8cba023de9411ec519c390c9921",
+      "byte_identical_to_original": true
+    },
+    {
+      "path": "docs/research/knot-interactions-20261212/final-java.log",
+      "sha256": "5ff6d8f12e155b64397ca3f3d85e3aaa2f52f5632d736b52374e9623f82a95fe",
+      "byte_identical_to_original": true
+    },
+    {
+      "path": "docs/research/knot-interactions-20261212/final-python.log",
+      "sha256": "7cf10ed873a4768d4d9cd2868c558131f2613b3f9dbc7e8f3288181358309cb8",
+      "byte_identical_to_original": true
+    },
+    {
+      "path": "docs/research/knot-interactions-20261212/initial-integration-python.log",
+      "sha256": "5fe42b48d166731516abca86896f2a00fad834092e2a83043160e9132c16d7fd",
+      "byte_identical_to_original": true
+    },
+    {
+      "path": "docs/research/knot-interactions-20261212/reviewed-confirmation.log",
+      "sha256": "c946753f2910080866679b36fec109df5280f91fc6fa014f4f9907f8c2a05769",
+      "byte_identical_to_original": true
+    },
+    {
+      "path": "docs/research/knot-interactions-20261212/reviewed-confirmation.tsv",
+      "sha256": "e9aa6cd7d83beba8dc937cead2f8637949e8154ea57d880966a3c647d2df09f2",
+      "byte_identical_to_original": true
+    },
+    {
+      "path": "docs/research/knot-interactions-20261212/reviewed-replay.log",
+      "sha256": "298aa7e45bc1dab63d98a0b4d3069dd4a375e071953f1e2b7af6100418f8b8f9",
+      "byte_identical_to_original": true
+    },
+    {
+      "path": "docs/research/knot-interactions-20261212/reviewed-replay.tsv",
+      "sha256": "7d60dc671915329168600c88d1b76c469bed2c772fe8874bccfd81c07845cc13",
+      "byte_identical_to_original": true
+    },
+    {
+      "path": "docs/research/knot-interactions-20261212/reviewed-source-manifest.json",
+      "sha256": "983f800173a0db7b0421725110ab0df711ae18008182d0ca092e51eb84b392a3",
+      "byte_identical_to_original": true
+    },
+    {
+      "path": "docs/research/knot-interactions-20261212/reviewed-summary.json",
+      "sha256": "e951265fed16ddb33610a8beb09128b1b35f9462768092ece7a7952acd5ff172",
+      "byte_identical_to_original": true
+    },
+    {
+      "path": "docs/research/knot-interactions-20261212/source-manifest.json",
+      "sha256": "efa8f64cc53bb33a61a6934ab1236ae3c9c2d7356b830f1a3067b361e948158a",
+      "byte_identical_to_original": true
+    },
+    {
+      "path": "docs/research/knot-interactions-20261212/unit-initial.log",
+      "sha256": "b8b5777aff7ba1de4105d64d7d817d3ed90e25c68048b75fe314b281d7ebe176",
+      "byte_identical_to_original": true
+    },
+    {
+      "path": "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/KnotInteractionCandidates.java",
+      "sha256": "202ea8245a73198fc1153bd9f18a2c4a7bc14b5aea154f6423d0d6f46f2c5199",
+      "byte_identical_to_original": true
+    },
+    {
+      "path": "regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/KnotInteractionCandidatesTest.java",
+      "sha256": "a0b484149d622b3df2815abd18287915a734f0f8715fed1f9290dd41ee143ef0",
+      "byte_identical_to_original": true
+    },
+    {
+      "path": "regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/KnotInteractionStudyTest.java",
+      "sha256": "296a779e29e28ad533c9cb655cf6083eb08dd0fe905dc1fb8e90a5d852290a6a",
+      "byte_identical_to_original": true
+    }
+  ],
+  "evidence": [
+    {
+      "path": "docs/research/knot-interactions-20261212/sdk-v2-integration/README.md",
+      "size": 5273,
+      "sha256": "2a406ff7e33e2a5a0dd3f8a5051e07d77c6bb20276f0272192e4c96daa31a1a7"
+    },
+    {
+      "path": "docs/research/knot-interactions-20261212/sdk-v2-integration/java-command.json",
+      "size": 1716,
+      "sha256": "af090ee2f1d03b8c99ffc55c11cc434592b618d6154db2784ba07f7934aaf5fd"
+    },
+    {
+      "path": "docs/research/knot-interactions-20261212/sdk-v2-integration/java-reactor-selection-failure.log",
+      "size": 552,
+      "sha256": "b3e1c277b44e38e4f1357d788a2e50a48e922f577e094d22643ef593530e3871"
+    },
+    {
+      "path": "docs/research/knot-interactions-20261212/sdk-v2-integration/java.log",
+      "size": 77552,
+      "sha256": "fcabaaf9fcf8864f06fbf1afa4168007ec8390370286eef1665126f9c09bfe4a"
+    },
+    {
+      "path": "docs/research/knot-interactions-20261212/sdk-v2-integration/python-command.json",
+      "size": 3042,
+      "sha256": "dd9a4076642af939f69d91619e276385c3cb091265df7d6dece46ad04101a69d"
+    },
+    {
+      "path": "docs/research/knot-interactions-20261212/sdk-v2-integration/python.log",
+      "size": 820,
+      "sha256": "bade87323a4e93597a0caf01ddef22da688db6fc9566f00e70cbfe75822c0728"
+    }
+  ]
+}

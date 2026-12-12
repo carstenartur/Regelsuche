@@ -2,6 +2,7 @@ package de.regelsuche.cli;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+import de.regelsuche.discovery.scientific.EquationProviderPlan;
 import java.io.BufferedReader;
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
@@ -17,6 +18,34 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
 class ScientificMonitorCommandTest {
+    @Test
+    void portfolioMonitorFitsOnceAndDoesNotUseStreamTargets(@TempDir Path directory) throws Exception {
+        Path training = directory.resolve("portfolio-train.csv");
+        String calibration = IntStream.range(0, 32).mapToObj(i -> (.5 + i / 32.) + "," + (3.5 + 3 * i / 32.))
+                .collect(Collectors.joining("\n"));
+        Files.writeString(training, calibration, StandardCharsets.UTF_8);
+        var providers = EquationProviderPlan.named("additive-knots");
+        var logs = new java.util.ArrayList<String>();
+        int index = 0;
+        for (var setting : java.util.List.of(new String[]{"--provider", "additive-knots"},
+                new String[]{"--provider-config", providers.canonical()})) {
+            var messages = new ByteArrayOutputStream();
+            try (var out = new PrintStream(messages, true, StandardCharsets.UTF_8)) {
+                String stream = index == 0 ? "2,8\n3,11\n" : "2,-9000\n3,8000\n";
+                var input = new ByteArrayInputStream(stream.getBytes(StandardCharsets.UTF_8));
+                assertEquals(0, ScientificMonitorCommand.run(new String[]{training.toString(), setting[0], setting[1],
+                        "--png", directory.resolve("portfolio-" + index++ + ".png").toString()}, input, out),
+                        messages.toString(StandardCharsets.UTF_8));
+            }
+            String log = messages.toString(StandardCharsets.UTF_8);
+            assertTrue(log.contains("PROVIDER_CONFIGURATION\t" + providers.canonical()));
+            assertEquals(1, log.lines().filter(line -> line.startsWith("OPTIONAL_WORK\tcandidates=")).count());
+            assertTrue(log.contains("2 Messpunkte verarbeitet"));
+            logs.add(log.lines().filter(line -> line.startsWith("Modell:")).findFirst().orElseThrow());
+        }
+        assertEquals(logs.getFirst(), logs.getLast());
+    }
+
     @Test
     void monitorRunsSelectedProviderAndRejectsUnsupportedSelection(@TempDir Path directory) throws Exception {
         Path training = directory.resolve("provider-train.csv");

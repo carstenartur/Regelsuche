@@ -1,0 +1,7 @@
+2026-12-12T10:05:59.5979248Z > Task :ai-knowledge-verification:verifyComplexityHotspots FAILED
+2026-12-12T10:05:59.6064557Z complexityHotspotStatus=FAILED
+2026-12-12T10:05:59.6074460Z complexityHotspotCount=17
+2026-12-12T10:05:59.6160351Z ##[error]Exception in thread "main" java.lang.IllegalStateException: ["NEW_HOTSPOT: regelsuche-discovery-sdk/src/main/java/de/regelsuche/sdk/discovery/cli/EquationFitCli.java :: static void fit(Settings settings, double[][] x, double[] y, boolean diagnostics, PrintStream out) (cognitive=39, cyclomatic=26)"]
+2026-12-12T10:05:59.6240862Z 	at de.regelsuche.quality.complexity.ComplexityHotspotReportMain.main(ComplexityHotspotReportMain.java:48)
+2026-12-12T10:06:56.8000992Z Execution failed for task ':ai-knowledge-verification:verifyComplexityHotspots' (registered in script 'gradle/ai-knowledge-verification.gradle').
+2026-12-12T10:06:56.8012536Z org.gradle.api.tasks.TaskExecutionException: Execution failed for task ':ai-knowledge-verification:verifyComplexityHotspots' (registered in script 'gradle/ai-knowledge-verification.gradle').

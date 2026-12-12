@@ -1,5 +1,7 @@
 package de.regelsuche.sdk.discovery;
 
+import de.regelsuche.discovery.scientific.EquationSearchConfiguration;
+
 import com.fasterxml.jackson.databind.ObjectMapper;
 import de.regelsuche.discovery.scientific.EquationProviderConfiguration;
 import de.regelsuche.math.algorithms.scientific.BidirectionalEquationCandidates;
@@ -86,7 +88,7 @@ public final class AdaptiveErbenchStudy {
         String id = input.getFileName().toString().replaceFirst("\\.bin$", "");
         long start = System.nanoTime();
         var configuration = configuration(arm);
-        var run = RegelsucheDiscovery.discoverConfiguredEquations(data.x(), data.y(), options(arm), configuration);
+        var run = RegelsucheDiscovery.discoverConfiguredEquations(data.x(), data.y(), new EquationSearchConfiguration(options(arm), configuration));
         var result = run.result();
         var selected = result.parsimonious().or(result::best);
         var portfolio = output.resolve("portfolio/" + id + ".tsv.gz");

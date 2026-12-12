@@ -10,6 +10,7 @@ BOM `io.github.carstenartur:regelsuche-bom` richtet sie ab 0.5.3 aus.
 | Java | 25 |
 | Java-Optimierungsfassade | `ComputationOptimizer.API_REVISION = 1`, `java25-numeric/v1` |
 | Discovery-SPI | `DiscoveryApi.VERSION = 1` |
+| Numerische Discovery-Aufrufe | `RegelsucheDiscovery.SCIENTIFIC_API_REVISION = 2` |
 | Bisherige Plugin-SPI | `apiVersion() = 1` (noch nicht migrierter Anwendungspfad) |
 | Generische Extension-/Plugin-SPI | `ExtensionApi.VERSION = 2` |
 | Core-Kompatibilität für Plugins | `1.0.0` |
@@ -47,6 +48,24 @@ Entfernung verlangt eine neue API-Revision und mindestens eine vollständige
 Produkt-Minor-Version Vorlauf mit `@Deprecated` sowie einem Migrationsleitfaden.
 Die Produktnummer ist unabhängig davon; ein Snapshot ist kein veröffentlichtes
 Release und kein Nachweis menschlicher Bedienbarkeit.
+
+### Freigegebene Vereinheitlichung der numerischen Discovery-API
+
+Der Projektverantwortliche hat am 12. Dezember 2026 ausdrücklich Änderungen
+ohne Rückwärtskompatibilität für die untersuchte SDK-API freigegeben. Die
+numerische Revision 2 bündelt Suchoptionen und Providerplan in
+`EquationSearchConfiguration`, verwendet einen gemeinsamen aktiven Ergebnisvertrag
+mit Suchhistorie und vereinheitlicht den Suchberichts-Codec. Die zusätzlichen
+SDK-Kopien der aktiven Discovery-Typen und v1-spezifische Überladungen entfallen
+ohne Deprecation-Vorlauf. Die [Migration mit Beispielen](discovery/sdk-integration-review-20261212.md)
+beschreibt die betroffenen Aufrufe. Aktuelle interne Verbraucher und ausführbare
+Qualifikationstreiber verwenden dieselbe API.
+
+Diese Freigabe ändert keine gespeicherten RSQ1-/RSQ2-Berichte, eingefrorenen
+Forschungsartefakte oder mathematischen Auswahlregeln. Generische Discovery-SPI,
+Plugin-SPI und Optimierungs-API behalten ihre Revisionen. Der gepinnte
+0.4.0-API-Vergleich bleibt als Prüfung dieser historischen Verträge bestehen;
+er wird nicht auf aktuelle Artefakte umgelenkt oder abgeschaltet.
 
 Die generische Extension-API liegt in `regelsuche-extension-api`, die kopflose
 Laufzeit in `regelsuche-extension-runtime`. Diese Revision-2-Pakete existierten in

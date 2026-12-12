@@ -1,6 +1,6 @@
 # Teilnehmermethoden: übertragbare Ideen und begrenzte Feedback-Nachoptimierung
 
-Stand: 12. Dezember 2026. **Entwicklungsbefund, keine neue Wettbewerbswertung.**
+Stand: 12. Dezember 2026. **Entwicklungsbefunde und eine getrennte lokale Silverbox-Auswertung nach offiziellem Protokoll; keine neue kuratierte Einreichung.**
 
 ## Quellen und Entscheidung
 
@@ -19,12 +19,12 @@ Architekturen.
 
 | Priorität | Teilnehmeransatz | Übertragbarer Mechanismus | Regelsuche: vorhandener Baustein und verbleibende Arbeit |
 | --- | --- | --- | --- |
-| 1 | Floren, Noël, Swevers: NL-LFR | Gute lineare/blockweise Initialisierung, danach Minimierung des vollständigen Simulationsfehlers | `PolynomialFeedback.fit` liefert einen QR-Start. Neu ist die unten geprüfte optionale Simulationserror-Nachoptimierung. BLA/latente NL-LFR-Initialisierung bleibt offen. |
-| 2 | Beintema, Tóth, Schoukens: SUBNET | Kürzere Simulationssegmente und aus der Vergangenheit geschätzte Anfangszustände erleichtern das Training | `MultipleShooting` existiert für kontinuierliche RK4-Systeme. Ein diskreter Zustandsencoder mit getrennter Qualifikation fehlt; der bestehende Baustein ist kein vollständiges SUBNET. |
+| 1 | Floren, Noël, Swevers: NL-LFR | Gute lineare/blockweise Initialisierung, danach Minimierung des vollständigen Simulationsfehlers | `PolynomialFeedbackSelection` verbindet Präfixfit, Validierungsauswahl und Vollfit. Die getrennte Silverbox-Qualifikation verbessert alle drei offiziellen Segmente. BLA/latente NL-LFR-Initialisierung bleibt offen. |
+| 2 | Beintema, Tóth, Schoukens: SUBNET | Kürzere Simulationssegmente und aus der Vergangenheit geschätzte Anfangszustände erleichtern das Training | `StableSecondOrderDynamics.initialize` schätzt zwei Filterzustände per QR aus vergangenen Eingaben und Ausgaben. Kein gelernter SUBNET-Encoder oder Teilsequenztraining; kontinuierliches `MultipleShooting` bleibt ein eigener Vertrag. |
 | 2 | Györök et al.: stabile LFR-Erweiterung | Physikalisches Modell plus gelernte Korrektur; Wohlgestelltheit und bei gewählter Variante Kontraktion der gesamten Struktur | Der implizite kubische Feedbackschritt hat eine monotone algebraische Lösung. Das ist keine globale dynamische Stabilitätsgarantie. Stabile Residualblöcke sind ein gesonderter Ausbau. |
-| 3 | Forgione/Piga: dynoNet | Differenzierbare lineare IIR-Blöcke mit statischen Nichtlinearitäten; stabile Parametrisierung geeigneter Filter | Wiederverwendbare dynamische Blöcke mit symbolisch gefundenen Nichtlinearitäten sind aussichtsreich für Wiener–Hammerstein. Sie fehlen als kombinierbare Suchfamilie. |
+| 3 | Forgione/Piga: dynoNet | Differenzierbare lineare IIR-Blöcke mit statischen Nichtlinearitäten; stabile Parametrisierung geeigneter Filter | `StableSecondOrderDynamics` verbindet vorgegebene symbolische Eingangsfunktionen mit einem stabilen Zweipolfilter und freiem Simulationsfit. Beliebige Blockketten und freie Nichtlinearitätssuche bleiben offen. |
 | 3 | Dehkordi et al.: normalisierte Gray-Box-Zustandsmodelle | Normalisierung auch der verborgenen Zustände während des Trainings | Zielskalierung ist teilweise vorhanden. Latente Zustände und Optimiererkoordinaten brauchen eigene, maßstabstreue Verträge; keine pauschale Behauptung, Normalisierung sei bereits vollständig. |
-| 4 | Saiapin/Batselier: TNKM | Niedrigrangige Tensorprodukte von Polynomen, Fourier- oder Splinebasen bilden Interaktionen ab | Die vorhandenen additiven Knicke erfassen keine allgemeinen Produktinteraktionen. Ein begrenzter CP-/TT-Provider wäre ein neuer Forschungsauftrag mit Rang- und Arbeitsbudget. |
+| 4 | Saiapin/Batselier: TNKM | Niedrigrangige Tensorprodukte von Polynomen, Fourier- oder Splinebasen bilden Interaktionen ab | `KnotInteractionCandidates` ergänzt begrenzte separierbare Produkte als optionalen typisierten Provider, einschließlich CV, aktiver Suche und Python. Der korrigierte Vergleich steigt von 18 auf 24/48 Treffer bei zwei Verlusten. Keine CP-/TT-Zerlegung oder ALS-Implementierung. |
 | Später | Rufolo et al.: In-context-Transformer | Vortrainiertes Dynamikmodell als Vorschlagsgeber oder Datenregularisierung | Ein kompletter Port ist derzeit nicht die erste Priorität. Inferenzzeit und umfangreiches Vortraining müssen getrennt gerechnet werden. |
 
 Primärquellen:
@@ -160,11 +160,25 @@ wurden nicht überschrieben und keine Schwellen anhand externer Fälle nachgeste
 
 ## Konsequenz für die Wettbewerbe
 
-Die Beobachtung rechtfertigt den optionalen wiederverwendbaren Kern und eine
-weitere, eigenständige Qualifikation auf realen Trainings-/Validierungsdaten.
-Sie rechtfertigt noch keine neue Silverbox-Einreichung. Dafür muss zunächst eine
-auf Trainings-/Validierungsdaten eingefrorene Modell- und Ressourcenentscheidung
-auf der offiziellen Aufteilung reproduziert werden. Der vorhandene Bericht
-müsste die neue Methode, Kosten und sämtliche drei offiziellen Fehlerwerte
-abbilden. Die übrigen genannten Architekturen bleiben ausdrücklich offene
-Forschungsarbeiten.
+Auf den ursprünglichen 24-Fälle-Vergleich folgte die getrennte
+[Silverbox-Qualifikation](../silverbox/refinement-20261212/README.md).
+Das ausschließlich auf Training und Validierung festgelegte kubische Modell
+wurde unter einem eigenen eingefrorenen [offiziellen Testplan](../silverbox/refinement-20261212/official-evaluation/README.md)
+ausgewertet. Die RMSE sinkt von `[0.246541; 0.326365; 0.251528]` auf
+`[0.225626; 0.290589; 0.239058]` mV. Eine lineare Kontrolle verschlechtert den
+vollständigen Arrow-Test und bleibt dokumentiert. Nach Testsichtung erfolgte
+kein weiterer Fit oder Variantenwechsel.
+
+Der [v2-Berichtsentwurf](../silverbox/technical-report-v2-draft.md) beschreibt
+Methode, Koeffizienten, Kosten und sämtliche Ergebnisse. Die bisherigen
+Einreichungswerte und der v1-Bericht sind dadurch noch nicht ersetzt. Eine
+aktualisierte Einreichung ist auf dieser konkreten Grundlage sinnvoll;
+Versand und Veröffentlichung einer neuen Berichts-/DOI-Version sind eigene Schritte.
+
+[Optionale Knot-Produkte](../knot-interactions-20261212/README.md) und
+[stabile symbolische Eingangsdynamik](../stable-dynamics-20261212/README.md)
+sind ebenfalls umgesetzt und getrennt untersucht. Ihre lokalen Vorteile gelten
+für die dokumentierten Familien und Kosten. Die dynamische Erweiterung verliert
+die Gegenprobe mit implizitem kubischem Feedback; die Knot-Erweiterung verliert
+zwei additive Fälle. BLA, vollständiges SUBNET, nichtlineare stabile
+LFR-Erweiterungen, CP/TT und Transformer sind weiterhin offene Arbeiten.

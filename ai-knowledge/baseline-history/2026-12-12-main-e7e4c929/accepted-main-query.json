@@ -1,0 +1,35 @@
+{
+  "schema": "regelsuche.accepted-main-ci-query/v1",
+  "queried_on": "2026-12-12",
+  "run_query": {
+    "tool": "github_fetch_commit_workflow_runs",
+    "arguments": {
+      "repo_full_name": "carstenartur/Regelsuche",
+      "commit_sha": "e7e4c9290e29f85a254eea6948124c87cdccc4f5",
+      "event": "push"
+    },
+    "response": "accepted-main-runs-response.json"
+  },
+  "jobs_query": {
+    "tool": "github_fetch_workflow_run_jobs",
+    "arguments": {
+      "repo_full_name": "carstenartur/Regelsuche",
+      "run_id": 48960248392
+    },
+    "response": "accepted-main-jobs-response.json"
+  },
+  "checks_query": {
+    "tool": "github_fetch",
+    "url": "https://api.github.com/repos/carstenartur/Regelsuche/commits/e7e4c9290e29f85a254eea6948124c87cdccc4f5/check-runs?per_page=100",
+    "response": "accepted-main-check-runs.json"
+  },
+  "artifact_query": {
+    "tool": "github_fetch_workflow_run_artifacts",
+    "arguments": {
+      "repo_full_name": "carstenartur/Regelsuche",
+      "run_id": 48960248392
+    },
+    "response": "accepted-main-artifacts-response.json"
+  },
+  "note": "The run-query connector omits head SHA, event and timestamps from each returned run. The exact input query is preserved; original artifact metadata separately binds run, main branch and full source SHA. No omitted fields are invented."
+}

@@ -1,0 +1,17 @@
+{
+  "cwd": "/workspace/scratch/acd1e38c6dea/Regelsuche-final-integration",
+  "source_commit": "0c71c236c48afa7e2fdbc48823cba52b1035a277",
+  "command": [
+    "/workspace/scratch/acd1e38c6dea/run-maven.sh",
+    "-B",
+    "-Pfull",
+    "-pl",
+    "app,regelsuche-quality",
+    "-am",
+    "-Dtest=StrategyCodeReferencesTest,RootMeanSquareErrorTest,PolynomialFeedbackRefinementTest,PolynomialFeedbackSelectionTest,FeedbackValidationScaleTest,FeedbackRefinementDiscoveryTest,DynamicsDiscoveryTest,KnotInteractionCandidatesTest,KnotInteractionProviderTest,KnotInteractionDiscoveryTest,EquationProviderPortfolioTest,ConfiguredEquationSearchTest,ConfiguredEquationValidationTest,ConfiguredProviderIntegrationTest,ActiveProviderPortfolioTest,ActiveExperimentServiceTest,ActiveEquationExperimentsTest,ActiveExperimentParityTest,ActiveExperimentCommandTest,ScientificMonitorCommandTest,EquationFitProviderCliTest,EquationFitCliTest,NativePredictorDiscoveryTest,PreparedEquationTest,ScientificNativeProgramCodecTest,StableSecondOrderDynamicsTest,StableInputDynamicsDiscoveryTest,ComplexityHotspotsTest",
+    "-Dsurefire.failIfNoSpecifiedTests=false",
+    "-Dregelsuche.complexityResult=/workspace/scratch/acd1e38c6dea/final-complexity/complexity.json",
+    "clean",
+    "test"
+  ]
+}

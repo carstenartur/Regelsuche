@@ -1,0 +1,172 @@
+{
+  "rows": 816,
+  "cases": 48,
+  "candidate_statuses": {
+    "FITTED": 176,
+    "NO_IDENTIFIABLE_FIT": 64,
+    "RESOURCE_LIMIT": 432,
+    "INITIAL_EVALUATION": 144
+  },
+  "selection": "Measured validation RMSE; clean output is analysis only.",
+  "family_medians": [
+    {
+      "family": "linear_complex",
+      "noise": 0.0,
+      "cases": 4,
+      "feedback": 7.371252991568335e-15,
+      "stable_initial": 1.0857590672597098e-14,
+      "stable_best": 1.0857590672597098e-14
+    },
+    {
+      "family": "linear_complex",
+      "noise": 0.02,
+      "cases": 4,
+      "feedback": 0.08923883823992537,
+      "stable_initial": 0.06734616370787672,
+      "stable_best": 0.019721228722365067
+    },
+    {
+      "family": "linear_real",
+      "noise": 0.0,
+      "cases": 4,
+      "feedback": 2.194218331220528e-15,
+      "stable_initial": 2.0965845078566872e-15,
+      "stable_best": 2.0965845078566872e-15
+    },
+    {
+      "family": "linear_real",
+      "noise": 0.02,
+      "cases": 4,
+      "feedback": 0.007837156609818152,
+      "stable_initial": 0.00759747331126477,
+      "stable_best": 0.007576427530700041
+    },
+    {
+      "family": "cubic_input",
+      "noise": 0.0,
+      "cases": 4,
+      "feedback": 1.1026570782833132,
+      "stable_initial": 9.661451233166903e-14,
+      "stable_best": 9.661451233166903e-14
+    },
+    {
+      "family": "cubic_input",
+      "noise": 0.02,
+      "cases": 4,
+      "feedback": 1.0052768096129734,
+      "stable_initial": 0.1349563360177809,
+      "stable_best": 0.04899235060347325
+    },
+    {
+      "family": "tanh_input",
+      "noise": 0.0,
+      "cases": 4,
+      "feedback": 0.25564134500205893,
+      "stable_initial": 1.7692891656205423e-14,
+      "stable_best": 1.7692891656205423e-14
+    },
+    {
+      "family": "tanh_input",
+      "noise": 0.02,
+      "cases": 4,
+      "feedback": 0.320146569635431,
+      "stable_initial": 0.1461065255024141,
+      "stable_best": 0.046600792088920595
+    },
+    {
+      "family": "wiener_mismatch",
+      "noise": 0.0,
+      "cases": 4,
+      "feedback": 0.5470888061642651,
+      "stable_initial": 0.5390742789765006,
+      "stable_best": 0.3435270052901429
+    },
+    {
+      "family": "wiener_mismatch",
+      "noise": 0.02,
+      "cases": 4,
+      "feedback": 0.5479858042194053,
+      "stable_initial": 0.5396122547177096,
+      "stable_best": 0.3424570886576862
+    },
+    {
+      "family": "implicit_feedback",
+      "noise": 0.0,
+      "cases": 4,
+      "feedback": 8.602081754621882e-16,
+      "stable_initial": 0.09116361461771419,
+      "stable_best": 0.09028275642859473
+    },
+    {
+      "family": "implicit_feedback",
+      "noise": 0.02,
+      "cases": 4,
+      "feedback": 0.01126103398121327,
+      "stable_initial": 0.0913995632281173,
+      "stable_best": 0.09077425941631267
+    }
+  ],
+  "noisy_clean_error_ablations": {
+    "all_bases": {
+      "initial": {
+        "pairs": 72,
+        "improved": 72,
+        "worse": 0,
+        "equal": 0,
+        "median_ratio": 0.5406366282288435
+      },
+      "last2": {
+        "pairs": 72,
+        "improved": 50,
+        "worse": 22,
+        "equal": 0,
+        "median_ratio": 0.9550479020772665
+      },
+      "zero": {
+        "pairs": 72,
+        "improved": 68,
+        "worse": 4,
+        "equal": 0,
+        "median_ratio": 0.20353899869188294
+      }
+    },
+    "selected_basis": {
+      "initial": {
+        "pairs": 24,
+        "improved": 24,
+        "worse": 0,
+        "equal": 0,
+        "median_ratio": 0.14778464142411085
+      },
+      "last2": {
+        "pairs": 24,
+        "improved": 19,
+        "worse": 5,
+        "equal": 0,
+        "median_ratio": 0.5313672810001171
+      },
+      "zero": {
+        "pairs": 24,
+        "improved": 23,
+        "worse": 1,
+        "equal": 0,
+        "median_ratio": 0.025924721717071872
+      }
+    }
+  },
+  "new_fits": 144,
+  "fit_statuses": {
+    "RESOURCE_LIMIT": 144
+  },
+  "per_case_new_fit_work": {
+    "fit_denominator_evaluations": [
+      192
+    ],
+    "fit_qr_solves": [
+      195
+    ],
+    "fit_reserved_work": [
+      1791337
+    ]
+  }
+}

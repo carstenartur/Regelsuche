@@ -23,18 +23,9 @@ public final class ScientificSearchReportCodec {
     private static final int MAX_BYTES = 4_194_304;
     private ScientificSearchReportCodec() {}
 
-    public record Snapshot(EquationProviderConfiguration providers, ScientificLawArchive laws,
+    public record Snapshot(EquationProviderPlan providers, ScientificLawArchive laws,
                            List<EquationSearchEvidence> searches) {
         public Snapshot {
-            searches = List.copyOf(searches);
-            validate(providers, laws, searches);
-        }
-    }
-
-    /** Additive report type for v1 or v2 plans; the historical Snapshot record retains its shape. */
-    public record ConfiguredSnapshot(EquationProviderPlan providers, ScientificLawArchive laws,
-                                     List<EquationSearchEvidence> searches) {
-        public ConfiguredSnapshot {
             searches = List.copyOf(searches);
             validate(providers, laws, searches);
         }
@@ -57,13 +48,8 @@ public final class ScientificSearchReportCodec {
         }
     }
 
-    public static byte[] encode(Snapshot snapshot) {
-        Objects.requireNonNull(snapshot, "snapshot");
-        return encode(new ConfiguredSnapshot(snapshot.providers(), snapshot.laws(), snapshot.searches()));
-    }
-
     /** v1 plans preserve the RSQ1 bytes; portfolios use the separate RSQ2 envelope. */
-    public static byte[] encode(ConfiguredSnapshot snapshot) {
+    public static byte[] encode(Snapshot snapshot) {
         Objects.requireNonNull(snapshot, "snapshot");
         try {
             var bytes = new ByteArrayOutputStream();
@@ -84,16 +70,8 @@ public final class ScientificSearchReportCodec {
         }
     }
 
-    public static Snapshot decode(byte[] document) {
-        var snapshot = decodeConfigured(document);
-        if (!(snapshot.providers() instanceof EquationProviderConfiguration configuration)) {
-            throw new IllegalArgumentException("portfolio report requires decodeConfigured");
-        }
-        return new Snapshot(configuration, snapshot.laws(), snapshot.searches());
-    }
-
     /** Reads both report versions without translating their configuration identities. */
-    public static ConfiguredSnapshot decodeConfigured(byte[] document) {
+    public static Snapshot decode(byte[] document) {
         Objects.requireNonNull(document, "document");
         bounded(document.length, MAX_BYTES);
         try {
@@ -110,7 +88,7 @@ public final class ScientificSearchReportCodec {
             var searches = new ArrayList<EquationSearchEvidence>(count);
             for (int i = 0; i < count; i++) searches.add(ScientificSearchDiagnosticsCodec.read(in, providers));
             if (in.read() != -1) throw new IllegalArgumentException("trailing scientific search report data");
-            var snapshot = new ConfiguredSnapshot(providers, laws, searches);
+            var snapshot = new Snapshot(providers, laws, searches);
             if (!java.util.Arrays.equals(document, encode(snapshot))) {
                 throw new IllegalArgumentException("noncanonical scientific search report");
             }

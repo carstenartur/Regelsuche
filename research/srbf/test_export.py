@@ -62,12 +62,13 @@ class CandidateExportTest(unittest.TestCase):
         with self.assertRaises(NotFittedError):
             est.predict([[1.]])
 
-    def test_cross_validation_export_is_rejected_before_starting_java(self):
-        with patch.object(bridge.subprocess, "run") as run:
-            for selection in bridge.CV_SELECTIONS:
-                with self.subTest(selection=selection), self.assertRaisesRegex(ValueError, "cross-validation"):
-                    bridge.RegelsucheRegressor(export_candidates=True, selection=selection).fit(self.x, self.x[:, 0])
-            run.assert_not_called()
+    def test_cross_validation_export_requires_pool_provenance(self):
+        for selection in bridge.CV_SELECTIONS:
+            fields = dict(self.fields, SELECTION=selection, CV_WINNER="best", CV_PREDICTIONS="24", CV_MSE_best="0")
+            if selection in ("cv_stable", "cv_regularized"):
+                fields["CV_REJECTED"] = ""
+            with self.subTest(selection=selection), self.assertRaises(ValueError):
+                self.invoke(fields, bridge.RegelsucheRegressor(export_candidates=True, selection=selection))
 
     def test_candidate_variable_names_are_replaced_simultaneously(self):
         est = bridge.RegelsucheRegressor(export_candidates=True)

@@ -43,9 +43,26 @@ verlangen bei Methoden mit mehreren finalen Kandidaten deren Export.
 Der Python-Adapter prüft die lückenlose Nummerierung, die Anzahl und die
 Gleichheit von ausgewählter Formel und Kandidat am gemeldeten Rang. srbf
 erhält alle Ausdrücke sowie den SDK-Rang jedes Eintrags. Es findet kein
-weiterer Fit statt. CV-Auswahlregeln werden für diesen Export ausdrücklich
-abgewiesen, solange ihr vollständiger finaler Bestand nicht verfügbar ist;
-der bestehende CAVA-CV-Pfad bleibt nutzbar. **Vor einem Upstream-PR stehen
+weiterer Fit für den Export statt. Der zusätzliche CV-Export enthält die
+vollständige endgültige symbolische Rangliste und anschließend die verfügbaren
+Referenzfits `linear`, `ridge`, `interaction`, `quadratic` in dieser Reihenfolge.
+Er trägt die Kennung `complete_final_pool`. `pool_index` und
+`selected_pool_index` bezeichnen Plätze in diesem Bestand; `sdk_rank` bleibt
+für Referenzfits null. Die bisherigen skalaren SDK-Rang- und Anzahlfelder
+behalten ihre Bedeutung. Die Auswahl wird durch den Export nicht wiederholt.
+
+Die optionalen Worker-Einstellungen `provider` und `provider_config` reichen
+die [typisierten Providerpläne](../../docs/discovery/equation-provider-portfolios.md)
+an dieselbe CAVA-Brücke weiter. Neue Namen sind `projected-response`,
+`polynomial-modulation`, `additive-knots`, `log-integral` und `portfolio`
+(alle fünf einschließlich `bidirectional`); Kommalisten sind möglich.
+Jede CV-Teil- und Abschlusssuche erhält frische Provider und dieselben expliziten
+Grenzen. `max_time` begrenzt den vollständigen Worker-Fit. Die vom SDK bestätigte
+Konfiguration und indizierte Arbeitsdiagnostik bleiben in `extra` erhalten.
+
+Die ursprünglichen Qualifikationsbelege oben bleiben unverändert; diese
+zusätzlichen Integrationspfade sind kein neuer Wettbewerbsvergleich.
+**Vor einem Upstream-PR stehen
 die vollständigen Upstream-Prüfungen und der CAVA-Containerlauf noch aus.**
 
 ## Schreibweise für den unveränderten Judge

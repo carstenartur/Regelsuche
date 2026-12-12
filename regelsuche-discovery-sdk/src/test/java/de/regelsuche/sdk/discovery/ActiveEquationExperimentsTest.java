@@ -2,7 +2,8 @@ package de.regelsuche.sdk.discovery;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-import de.regelsuche.math.algorithms.scientific.EquationSearchOptions;
+import de.regelsuche.discovery.scientific.ActiveEquationExperiments;
+import de.regelsuche.discovery.scientific.EquationSearchConfiguration;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.SplittableRandom;
@@ -11,7 +12,7 @@ import org.junit.jupiter.api.Test;
 
 class ActiveEquationExperimentsTest {
     private static ActiveEquationExperiments.Options options(ActiveEquationExperiments.Policy policy, long seed) {
-        return new ActiveEquationExperiments.Options(EquationSearchOptions.standard(), .05, 16, 2, policy, seed);
+        return new ActiveEquationExperiments.Options(EquationSearchConfiguration.standard(), .05, 16, 2, policy, seed);
     }
 
     private static double truth(double[] x, int driver, double slope) {
@@ -47,7 +48,7 @@ class ActiveEquationExperimentsTest {
                 for (var policy : ActiveEquationExperiments.Policy.values()) {
                     var calls = new AtomicInteger();
                     int column = driver;
-                    var result = ActiveEquationExperiments.run(x, y, offers, 3, options(policy, seed), offer -> {
+                    var result = RegelsucheDiscovery.runEquationExperiment(x, y, offers, 3, options(policy, seed), offer -> {
                         calls.incrementAndGet();
                         assertTrue(offer.cost() <= 3);
                         return truth(offer.inputs(), column, slope);
@@ -88,13 +89,13 @@ class ActiveEquationExperimentsTest {
         }
         var offer = new ActiveEquationExperiments.Offer(new double[]{2.}, 2, .01);
         var policy = options(ActiveEquationExperiments.Policy.UNIFORM, 21);
-        var outcome = ActiveEquationExperiments.run(x, y, List.of(offer, offer, offer), 5, policy,
+        var outcome = RegelsucheDiscovery.runEquationExperiment(x, y, List.of(offer, offer, offer), 5, policy,
                 ignored -> 2.2);
         assertEquals(4, outcome.spent());
         assertEquals(2, outcome.rounds().size());
         assertEquals(Math.sqrt(.02), outcome.rounds().getFirst().repeatNoise(), 1e-12);
         assertNotEquals(outcome.rounds().getFirst().repeatNoise(), outcome.rounds().getLast().repeatNoise());
-        assertThrows(IllegalArgumentException.class, () -> ActiveEquationExperiments.run(x, y, List.of(offer),
+        assertThrows(IllegalArgumentException.class, () -> RegelsucheDiscovery.runEquationExperiment(x, y, List.of(offer),
                 2, policy, ignored -> Double.NaN));
     }
     @Test
@@ -109,7 +110,7 @@ class ActiveEquationExperimentsTest {
         var offers = List.of(offer, offer, offer);
         var policy = options(ActiveEquationExperiments.Policy.UNIFORM, 17);
         var reads = new AtomicInteger();
-        var accepted = ActiveEquationExperiments.runUntilConfirmed(x, y, offers, 6, policy, paid -> {
+        var accepted = RegelsucheDiscovery.runEquationExperimentUntilConfirmed(x, y, offers, 6, policy, paid -> {
             reads.incrementAndGet();
             return 3 * paid.inputs()[0] + 2.005;
         }, .01);
@@ -118,14 +119,14 @@ class ActiveEquationExperimentsTest {
         assertEquals(10.25, accepted.confirmedPrediction().orElseThrow(), 1e-8);
         assertEquals(accepted.confirmedPrediction().orElseThrow(),
             accepted.result().equations().ranked().getFirst().model().predict(offer.inputs()), 0.0);
-        var rejected = ActiveEquationExperiments.runUntilConfirmed(x, y, offers, 2, policy, ignored -> -77., .01);
+        var rejected = RegelsucheDiscovery.runEquationExperimentUntilConfirmed(x, y, offers, 2, policy, ignored -> -77., .01);
         assertTrue(rejected.confirmedPrediction().isEmpty());
         assertEquals(2, rejected.result().spent());
-        var noBudget = ActiveEquationExperiments.runUntilConfirmed(x, y, offers, 1, policy,
+        var noBudget = RegelsucheDiscovery.runEquationExperimentUntilConfirmed(x, y, offers, 1, policy,
             ignored -> { throw new AssertionError("unaffordable observation"); }, .01);
         assertTrue(noBudget.confirmedPrediction().isEmpty());
         assertTrue(noBudget.result().rounds().isEmpty());
-        assertThrows(IllegalArgumentException.class, () -> ActiveEquationExperiments.runUntilConfirmed(
+        assertThrows(IllegalArgumentException.class, () -> RegelsucheDiscovery.runEquationExperimentUntilConfirmed(
             x, y, offers, 6, policy, ignored -> 0., Double.NaN));
     }
 }

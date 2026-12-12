@@ -2,6 +2,8 @@ package de.regelsuche.discovery.cli;
 
 import java.io.ByteArrayOutputStream;
 import java.io.PrintStream;
+import java.nio.charset.StandardCharsets;
+import de.regelsuche.discovery.scientific.EquationProviderPlan;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import org.junit.jupiter.api.Test;
@@ -9,6 +11,32 @@ import org.junit.jupiter.api.io.TempDir;
 import static org.junit.jupiter.api.Assertions.*;
 
 class ActiveExperimentCommandTest {
+    @Test
+    void namedAndCanonicalPortfoliosReachTheSameOfflineAcquisition(@TempDir Path temp) throws Exception {
+        var train = temp.resolve("train.csv");
+        var menu = Files.writeString(temp.resolve("menu.csv"), "1.25,1,.01,5.75\n", StandardCharsets.UTF_8);
+        var rows = new StringBuilder();
+        for (int i = 0; i < 32; i++) {
+            double x = .5 + i / 32.;
+            rows.append(x).append(',').append(2 + 3 * x).append('\n');
+        }
+        Files.writeString(train, rows, StandardCharsets.UTF_8);
+        var providers = EquationProviderPlan.named("additive-knots");
+        for (var setting : java.util.List.of(new String[]{"--provider", "additive-knots"},
+                new String[]{"--provider-config", providers.canonical()})) {
+            var bytes = new ByteArrayOutputStream();
+            try (var out = new PrintStream(bytes, true, StandardCharsets.UTF_8)) {
+                assertEquals(0, ActiveExperimentCommand.run(new String[]{train.toString(), menu.toString(),
+                        "1", "17", setting[0], setting[1]}, out), bytes.toString(StandardCharsets.UTF_8));
+            }
+            String log = bytes.toString(StandardCharsets.UTF_8);
+            assertTrue(log.contains("spent=1"));
+            assertTrue(log.contains("SEARCH_1_PROVIDER_CONFIGURATION\t" + providers.canonical()));
+            assertTrue(log.contains("SEARCH_1_OPTIONAL_WORK\tcandidates="));
+            assertTrue(log.contains("SEARCH_2_PROVIDER_CONFIGURATION\t" + providers.canonical()));
+        }
+    }
+
     @Test
     void reportsMalformedUtf8InEitherInput(@TempDir Path temp) throws Exception {
         var valid = Files.writeString(temp.resolve("valid.csv"), "1,2\n");

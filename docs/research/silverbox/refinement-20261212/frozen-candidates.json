@@ -1,0 +1,68 @@
+{
+  "status": "TRAINING_VALIDATION_ONLY",
+  "frozen_at_utc": "2026-12-12 09:47:14 UTC",
+  "source_local_commit": "bed4f9afe8c2ea36b3371313fdc4f6ef061b93ae",
+  "source_tree": "3281785baec1664247010e803f3d52d90ed7395b",
+  "protocol_sha256": "94be273cf68fd722f8b4d78a9dbfa0773c7ae49cf24f267a709543d7f5296e95",
+  "training_sha256": "ce8406d138c0ae825cf2c3b0e0450698f90cf248aef0fa4044b2160c21d8ed3f",
+  "official_test_evaluated": false,
+  "warmup": 50,
+  "models": {
+    "linear": {
+      "refinement_selected": true,
+      "baseline_validation_mV": 6.167801401452189,
+      "refined_validation_mV": 6.11767214687443,
+      "final_status": "CONVERGED",
+      "model": {
+        "output_lags": 2,
+        "input_lag": 2,
+        "degree": 1,
+        "implicit_cubic": false,
+        "coefficients": [
+          -0.0024815972140198638,
+          0.041861367251640594,
+          0.3845753584633297,
+          0.03837897120776006,
+          1.4586719582102994,
+          -0.9322903108893162
+        ]
+      },
+      "canonical_model_sha256": "bfbeb86d49b273a7a900c0145b19da8586e3a073c58c7072e8c167291568c864"
+    },
+    "feedback": {
+      "refinement_selected": true,
+      "baseline_validation_mV": 0.23772072345197412,
+      "refined_validation_mV": 0.2212272561136859,
+      "final_status": "CONVERGED",
+      "model": {
+        "output_lags": 3,
+        "input_lag": 8,
+        "degree": 3,
+        "implicit_cubic": true,
+        "coefficients": [
+          -0.003727619426407757,
+          0.039531966505040324,
+          0.41752531273955207,
+          0.19031441995487575,
+          0.06140975010208354,
+          -0.039612305095598835,
+          0.02884396598776018,
+          -0.01722338328703559,
+          0.0074967580022499885,
+          -0.001885486298038949,
+          0.9931617303415613,
+          0.015015284098488329,
+          -1.0437915368866897,
+          -0.22223017744693135,
+          0.007426634361290298,
+          -1.4205789328404477,
+          -0.45085555668735866,
+          0.00032766695020976976,
+          0.17583240603760622,
+          0.4342674889494074
+        ]
+      },
+      "canonical_model_sha256": "aa18dd5ad7037cf7dfa7c0dcefc7a24e1cfc9d79371ac2dcfdf41c3368b54f67"
+    }
+  }
+}

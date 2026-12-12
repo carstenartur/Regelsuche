@@ -38,21 +38,21 @@ final class PowerProductSearch {
         fitConfiguration(inputs, y, false, models, rational);
         int tried = 1;
         for (int i = 0; i < x[0].length && tried + 2 <= MAX_CONFIGURATIONS; i++) {
-            int index = i;
-            fitExtra(inputs, new Factor("(x" + i + "+1)", 3, row -> row[index] + 1), x, y, models, rational);
-            fitExtra(inputs, new Factor("(x" + i + "-1)", 3, row -> row[index] - 1), x, y, models, rational);
+            var input = ScientificNativeProgram.input(i);
+            fitExtra(inputs, new Factor("(x" + i + "+1)", 3, input.add(ScientificNativeProgram.literal(1))), x, y, models, rational);
+            fitExtra(inputs, new Factor("(x" + i + "-1)", 3, input.subtract(ScientificNativeProgram.literal(1))), x, y, models, rational);
             tried += 2;
         }
         for (int i = 0; i < x[0].length; i++) {
             for (int j = i + 1; j < x[0].length && tried + 3 <= MAX_CONFIGURATIONS; j++) {
-                int left = i;
-                int right = j;
+                var left = ScientificNativeProgram.input(i);
+                var right = ScientificNativeProgram.input(j);
                 String a = "x" + i;
                 String b = "x" + j;
-                fitExtra(inputs, new Factor("(" + a + "+" + b + ")", 3, row -> row[left] + row[right]), x, y, models, rational);
-                fitExtra(inputs, new Factor("(" + a + "-" + b + ")", 3, row -> row[left] - row[right]), x, y, models, rational);
+                fitExtra(inputs, new Factor("(" + a + "+" + b + ")", 3, left.add(right)), x, y, models, rational);
+                fitExtra(inputs, new Factor("(" + a + "-" + b + ")", 3, left.subtract(right)), x, y, models, rational);
                 fitExtra(inputs, new Factor("(" + a + "**2+" + b + "**2)", 7,
-                        row -> row[left] * row[left] + row[right] * row[right]), x, y, models, rational);
+                        left.multiply(left).add(right.multiply(right))), x, y, models, rational);
                 tried += 3;
             }
         }
@@ -165,7 +165,8 @@ final class PowerProductSearch {
         for (int i = 0; i < x[0].length; i++) {
             if (i == excluded) continue;
             int index = i;
-            Column col = new Column(new Factor("x" + i, 1, row -> row[index]), x);
+            var prediction = ScientificNativeProgram.describe(row -> row[index], () -> ScientificNativeProgram.input(index));
+            Column col = new Column(new Factor("x" + i, 1, prediction), x);
             if (col.variesInMagnitude()) {
                 inputs.add(col);
             }
@@ -198,8 +199,12 @@ final class PowerProductSearch {
 
     private static Factor shiftFactor(int feature, double shift, boolean reflected) {
         String value = "(x" + feature + (shift < 0 ? "-" : "+") + Math.abs(shift) + ")";
-        return reflected ? new Factor("(-" + value + ")", 4, row -> -(row[feature] + shift))
-                : new Factor(value, 3, row -> row[feature] + shift);
+        ToDoubleFunction<double[]> fallback = reflected ? row -> -(row[feature] + shift) : row -> row[feature] + shift;
+        var prediction = ScientificNativeProgram.describe(fallback, () -> {
+            var program = ScientificNativeProgram.input(feature).add(ScientificNativeProgram.literal(shift));
+            return reflected ? program.negate() : program;
+        });
+        return new Factor(reflected ? "(-" + value + ")" : value, reflected ? 4 : 3, prediction);
     }
 
     record Factor(String text, int complexity, ToDoubleFunction<double[]> value, Factor fixedShift) {
@@ -449,8 +454,18 @@ final class PowerProductSearch {
             }
         }
         String family = composed ? "composed_power_product" : "power_product";
+        ToDoubleFunction<double[]> prediction = row -> predict(factors, coefficient, row);
+        var nativeFactors = new ArrayList<ScientificNativeProgram.PowerFactor>();
+        for (var factor : factors) {
+            var base = ScientificNativeProgram.of(factor.base.value);
+            if (base.isEmpty()) break;
+            nativeFactors.add(new ScientificNativeProgram.PowerFactor(base.orElseThrow(), factor.exponent, factor.parity));
+        }
+        if (nativeFactors.size() == factors.size()) {
+            prediction = ScientificNativeProgram.describe(prediction, () -> ScientificNativeProgram.signedLogProduct(coefficient, nativeFactors));
+        }
         return new EquationModel(rational ? "simple_" + family : family, text.toString(), complexity,
-                parameters, row -> predict(factors, coefficient, row));
+                parameters, prediction);
     }
 
     private static double predict(List<PoweredFactor> factors, double coefficient, double[] row) {

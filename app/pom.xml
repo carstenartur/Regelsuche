@@ -70,6 +70,25 @@
         <groupId>org.apache.maven.plugins</groupId><artifactId>maven-compiler-plugin</artifactId>
         <executions>
           <execution>
+            <id>scientific-monitor-strict-main</id><phase>process-classes</phase>
+            <goals><goal>testCompile</goal></goals>
+            <configuration>
+              <compileSourceRoots><compileSourceRoot>${project.build.sourceDirectory}</compileSourceRoot></compileSourceRoots>
+              <outputDirectory>${project.build.directory}/scientific-monitor-strict-classes</outputDirectory>
+              <testIncludes><testInclude>**/ScientificMonitorCommand.java</testInclude></testIncludes>
+              <compilerArgs><arg>-Xlint:all</arg><arg>-Werror</arg></compilerArgs><failOnWarning>true</failOnWarning>
+            </configuration>
+          </execution>
+          <execution>
+            <id>scientific-monitor-strict-tests</id><phase>process-test-classes</phase>
+            <goals><goal>testCompile</goal></goals>
+            <configuration>
+              <outputDirectory>${project.build.directory}/scientific-monitor-strict-test-classes</outputDirectory>
+              <testIncludes><testInclude>**/ScientificMonitorCommandTest.java</testInclude></testIncludes>
+              <compilerArgs><arg>-Xlint:all</arg><arg>-Werror</arg></compilerArgs><failOnWarning>true</failOnWarning>
+            </configuration>
+          </execution>
+          <execution>
             <id>program-discovery-strict-tests</id><phase>process-test-classes</phase>
             <goals><goal>testCompile</goal></goals>
             <configuration>

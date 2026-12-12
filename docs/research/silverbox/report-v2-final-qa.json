@@ -1,0 +1,115 @@
+{
+  "status": "FINAL_REPORT_QA_COMPLETE",
+  "date": "2026-12-12",
+  "base_source_revision": "fd37516cc582c3e89b8ca519ba023bf8f1d61333",
+  "pages": 9,
+  "artifacts": {
+    "technical-report-v2.md": {
+      "sha256": "c9f9125839e445938225899d31a29b699d340e079925137c3647c6f24284246a",
+      "bytes": 23811
+    },
+    "technical-report-v2.pdf": {
+      "sha256": "ef3e60b5e23905010bb336ba1e85b58143dfd0dd8f823d81e7dd1921e88b2146",
+      "bytes": 284521
+    },
+    "submission-v2.md": {
+      "sha256": "8bce2933bdf182f8bdc9b49472b30aead6c1af50b10871322c36dc529cc9d00a",
+      "bytes": 4270
+    },
+    "render_v2_draft.py": {
+      "sha256": "1235a1157ba20ef45a963ee749ac6c1ef09e12d6cdb02f684fae6cf4abc962a0",
+      "bytes": 9707
+    }
+  },
+  "all_26_frozen_coefficients_present": true,
+  "all_12_official_scores_present_at_12_decimals": true,
+  "negative_linear_control_preserved": true,
+  "all_public_links_https": true,
+  "public_links": [
+    "https://github.com/carstenartur/Regelsuche/tree/3b28bca56006924b32dd0107d947673bf3d29430/docs/research/silverbox/refinement-20261212",
+    "https://doi.org/10.23919/ECC.2013.6669201",
+    "https://www.nonlinearbenchmark.org/benchmarks/silverbox",
+    "https://www.nonlinearbenchmark.org/results-reporting",
+    "https://www.nonlinearbenchmark.org/results-reporting",
+    "https://github.com/MaartenSchoukens/nonlinear_benchmarks/tree/f9fb3883086870a27b31917ccde1f78c95d53cb2",
+    "https://doi.org/10.5281/zenodo.25021937",
+    "https://arxiv.org/abs/2503.14409v3",
+    "https://doi.org/10.1109/LCSYS.2025.3580354",
+    "https://github.com/carstenartur/Regelsuche",
+    "https://github.com/carstenartur/Regelsuche"
+  ],
+  "draft_pdf_reproduced_byte_for_byte": true,
+  "draft_pdf_sha256": "7b856ce8362a2a16a0e165c5c00c2e66c7b5a90476a4d7c4381eb48df4ba3c3e",
+  "historical_draft_qa_source_revision": "fd37516cc582c3e89b8ca519ba023bf8f1d61333",
+  "page_geometry": [
+    {
+      "page": 1,
+      "outside_body_bounds": 0
+    },
+    {
+      "page": 2,
+      "outside_body_bounds": 0
+    },
+    {
+      "page": 3,
+      "outside_body_bounds": 0
+    },
+    {
+      "page": 4,
+      "outside_body_bounds": 0
+    },
+    {
+      "page": 5,
+      "outside_body_bounds": 0
+    },
+    {
+      "page": 6,
+      "outside_body_bounds": 0
+    },
+    {
+      "page": 7,
+      "outside_body_bounds": 0
+    },
+    {
+      "page": 8,
+      "outside_body_bounds": 0
+    },
+    {
+      "page": 9,
+      "outside_body_bounds": 0
+    }
+  ],
+  "visual_review": {
+    "all_nine_final_pages_inspected": true,
+    "render_command": "pdftoppm -scale-to 1200 -png technical-report-v2.pdf /tmp/regelsuche-silverbox-v2-pages/page",
+    "rendered_page_sha256": {
+      "1": "0b896ce0348af4b91db3bd59cd98191481f440884d5a17cb64ed0e590aecc435",
+      "2": "d754e331c4b386764a6d150f2d22cd27fbaeb613c83736eae14e549fb0957e14",
+      "3": "497aa3b9b30af298bbb99309db7d730900e546b1f36ae75e660aa76f6461f238",
+      "4": "e6b46fa4ea4f8b328a089d2797b73768ffe7151c0a7167a99a35205bcd4a4d9b",
+      "5": "fd569fc4afe4a352eee3f5610000217628b5e817682f748fe2738a0584d38f70",
+      "6": "456bbb552a55b40e934f2a1eacdc0c9abd1352092a39034c93da57537477b906",
+      "7": "5e8125b33911584b12c4b7ecd523f6a661720136e8fe710e9d3468fa0394194f",
+      "8": "9e7a4e6be1806f789d1e66b8cd6c02aced68fe03b8752698d0607317afa78551",
+      "9": "d49c0746b626ebdcd4f3da97310a2c95569c9253d5a0cfe0aec2cb1ef88a2a5b"
+    }
+  },
+  "scope": "Document finalization only. No new fit, model selection or official-test rerun. Original draft, original frozen scientific evidence and v1 are preserved.",
+  "documentation_contract": {
+    "command": "mvn -B -ntp -pl maven-build-contract -am -Dtest=MavenDocumentationContractTest -Dsurefire.failIfNoSpecifiedTests=false test",
+    "tests": 6,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "log": "report-v2-documentation-tests.log.gz",
+    "log_sha256": "ab0b4a25991780d62b6427d8e42463704d183b6f95442a4a0030baf8068e777a"
+  },
+  "independent_review": {
+    "status": "no_blocking_findings",
+    "scope": "Document-only diff, artifact hashes, relative links, v1/v2 DOI distinction, published source identity, 9-page PDF and 11 HTTPS links",
+    "corrections_applied": [
+      "explicit final renderer command",
+      "publication receipt wording is future conditional"
+    ]
+  }
+}

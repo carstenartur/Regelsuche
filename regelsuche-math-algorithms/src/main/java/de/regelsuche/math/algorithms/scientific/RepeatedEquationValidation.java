@@ -7,6 +7,7 @@ import java.util.EnumMap;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.Locale;
+import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
@@ -22,6 +23,60 @@ public final class RepeatedEquationValidation {
     private static final long SEED = 41_871L;
 
     private RepeatedEquationValidation() { }
+
+    /** Existing rule sets; this selects procedures, never individual formulas using external labels. */
+    public enum Mode { SYMBOLIC, LINEAR, STABLE, REGULARIZED }
+
+    /** Each callback receives only that search's training rows and must create a fresh procedure. */
+    @FunctionalInterface
+    public interface Discovery {
+        EquationSearchResult discover(double[][] inputs, double[] targets);
+    }
+
+    public enum Source {
+        SYMBOLIC, LINEAR, RIDGE, INTERACTION, QUADRATIC;
+        public String label() { return name().toLowerCase(Locale.ROOT); }
+    }
+
+    /** Symbolic rank is one-based; full-data reference fits have symbolic rank zero. */
+    public record Candidate(EquationModel model, Source source, int symbolicRank) {
+        public Candidate {
+            Objects.requireNonNull(model, "model");
+            Objects.requireNonNull(source, "source");
+            if (source == Source.SYMBOLIC ? symbolicRank < 1 : symbolicRank != 0) {
+                throw new IllegalArgumentException("candidate source and symbolic rank differ");
+            }
+        }
+    }
+
+    /** Complete final search followed by available linear, ridge, interaction and quadratic refits. */
+    public record DetailedResult(Result result, EquationSearchResult finalSearch, List<Candidate> candidates,
+                                 int selectedIndex) {
+        public DetailedResult {
+            Objects.requireNonNull(result, "result");
+            Objects.requireNonNull(finalSearch, "finalSearch");
+            candidates = List.copyOf(candidates);
+            if (selectedIndex < 1 || selectedIndex > candidates.size()
+                    || candidates.get(selectedIndex - 1).model() != result.model()) {
+                throw new IllegalArgumentException("selected model is absent from the final pool");
+            }
+            int symbolic = finalSearch.ranked().size();
+            if (candidates.size() < symbolic) throw new IllegalArgumentException("incomplete final symbolic pool");
+            for (int i = 0; i < symbolic; i++) {
+                var candidate = candidates.get(i);
+                if (candidate.source() != Source.SYMBOLIC || candidate.symbolicRank() != i + 1
+                        || candidate.model() != finalSearch.ranked().get(i).model()) {
+                    throw new IllegalArgumentException("final symbolic pool differs from its ranking");
+                }
+            }
+            int previous = Source.SYMBOLIC.ordinal();
+            for (int i = symbolic; i < candidates.size(); i++) {
+                int current = candidates.get(i).source().ordinal();
+                if (current <= previous) throw new IllegalArgumentException("reference sources must be unique and ordered");
+                previous = current;
+            }
+        }
+    }
 
     /** The count of held-out predictions is per eligible procedure. Direct fits have no SDK rank. */
     public record Result(EquationModel model, String winner, int rank, int candidates,
@@ -85,6 +140,24 @@ public final class RepeatedEquationValidation {
         return fit(x, y, true, true, true, (a, b) -> ScientificEquationSearch.discoverWithOptions(a, b, options));
     }
 
+    /**
+     * Same six fold searches and one final refit, retaining the complete final pool.
+     * Independent search allowances belong to the callback; a cumulative depleted session is not a CV procedure.
+     */
+    public static DetailedResult fitDetailed(double[][] x, double[] y, Mode mode, Discovery discover) {
+        Objects.requireNonNull(mode, "mode");
+        Objects.requireNonNull(discover, "discover");
+        double magnitude = checkedMagnitude(x, y);
+        var validation = new Validation(x, y, mode != Mode.SYMBOLIC,
+                mode == Mode.STABLE || mode == Mode.REGULARIZED, mode == Mode.REGULARIZED, discover::discover);
+        return validation.run(magnitude);
+    }
+
+    public static DetailedResult fitDetailed(double[][] x, double[] y, EquationSearchOptions options, Mode mode) {
+        Objects.requireNonNull(options, "options");
+        return fitDetailed(x, y, mode, (a, b) -> ScientificEquationSearch.discoverWithOptions(a, b, options));
+    }
+
     /** Replays all supplied training rows within one extra target span on either side. */
     public static Optional<RankedEquation> bounded(EquationSearchResult result, double[][] x, double[] y) {
         var range = Arrays.stream(y).summaryStatistics();
@@ -107,7 +180,7 @@ public final class RepeatedEquationValidation {
                       boolean includeRegularized, BiFunction<double[][], double[], EquationSearchResult> discover) {
         double magnitude = checkedMagnitude(x, y);
         var validation = new Validation(x, y, includeLinear, checkStability, includeRegularized, discover);
-        return validation.run(magnitude);
+        return validation.run(magnitude).result();
     }
 
     private static double checkedMagnitude(double[][] x, double[] y) {
@@ -155,7 +228,7 @@ public final class RepeatedEquationValidation {
             }
         }
 
-        Result run(double magnitude) {
+        DetailedResult run(double magnitude) {
             var random = new SplittableRandom(SEED);
             for (int repeat = 0; repeat < REPEATS; repeat++) {
                 int[] folds = partition(y.length, random);
@@ -163,7 +236,22 @@ public final class RepeatedEquationValidation {
             }
             var full = discover.apply(x, y);
             var refit = models(full, x, y, includeLinear, includeRegularized);
-            return result(full, refit, choose(refit, magnitude));
+            Rule winner = choose(refit, magnitude);
+            var result = result(full, refit, winner);
+            var candidates = new ArrayList<Candidate>();
+            for (int i = 0; i < full.ranked().size(); i++) {
+                candidates.add(new Candidate(full.ranked().get(i).model(), Source.SYMBOLIC, i + 1));
+            }
+            for (var rule : List.of(Rule.LINEAR, Rule.RIDGE, Rule.INTERACTION, Rule.QUADRATIC)) {
+                var model = refit.get(rule);
+                if (model != null) candidates.add(new Candidate(model, Source.valueOf(rule.name()), 0));
+            }
+            int selected = result.rank();
+            if (selected == 0) {
+                selected = 1 + IntStream.range(0, candidates.size())
+                        .filter(i -> candidates.get(i).source().label().equals(winner.label())).findFirst().orElseThrow();
+            }
+            return new DetailedResult(result, full, candidates, selected);
         }
 
         private void evaluateFold(int[] folds, int heldOut) {

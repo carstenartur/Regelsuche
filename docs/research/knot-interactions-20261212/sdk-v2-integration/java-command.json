@@ -1,0 +1,25 @@
+{
+  "cwd": "/workspace/scratch/acd1e38c6dea/Regelsuche-interactions-integrated",
+  "command": [
+    "/workspace/scratch/acd1e38c6dea/run-maven.sh",
+    "-B",
+    "-Pfull",
+    "-pl",
+    "app",
+    "-am",
+    "-Dtest=StrategyCodeReferencesTest,KnotInteractionCandidatesTest,KnotInteractionProviderTest,KnotInteractionDiscoveryTest,EquationProviderPortfolioTest,ConfiguredEquationSearchTest,ConfiguredEquationValidationTest,ConfiguredProviderIntegrationTest,ActiveProviderPortfolioTest,ActiveExperimentServiceTest,ActiveEquationExperimentsTest,ActiveExperimentParityTest,ActiveExperimentCommandTest,ScientificMonitorCommandTest,EquationFitProviderCliTest,EquationFitCliTest,NativePredictorDiscoveryTest,PreparedEquationTest,ScientificNativeProgramCodecTest",
+    "-Dsurefire.failIfNoSpecifiedTests=false",
+    "test"
+  ],
+  "initial_failed_invocation": [
+    "/workspace/scratch/acd1e38c6dea/run-maven.sh",
+    "-B",
+    "-pl",
+    "app",
+    "-am",
+    "-Dtest=StrategyCodeReferencesTest,KnotInteractionCandidatesTest,KnotInteractionProviderTest,KnotInteractionDiscoveryTest,EquationProviderPortfolioTest,ConfiguredEquationSearchTest,ConfiguredEquationValidationTest,ConfiguredProviderIntegrationTest,ActiveProviderPortfolioTest,ActiveExperimentServiceTest,ActiveEquationExperimentsTest,ActiveExperimentParityTest,ActiveExperimentCommandTest,ScientificMonitorCommandTest,EquationFitProviderCliTest,EquationFitCliTest,NativePredictorDiscoveryTest,PreparedEquationTest,ScientificNativeProgramCodecTest",
+    "-Dsurefire.failIfNoSpecifiedTests=false",
+    "test"
+  ],
+  "initial_failure": "The wrapper disables product-reactor, so app was absent until -Pfull was selected. No compile or test ran in that invocation."
+}

@@ -1,8 +1,10 @@
 # Gemeinsame mathematische Fähigkeiten
 
 Diese Entwicklerreferenz beschreibt die im Dezember 2026 aus den SDKs
-verlagerten Verfahren. Öffentliche SDK-Signaturen bleiben erhalten. Interne
-Aufrufer verwenden dieselben fachlichen Implementierungen ohne SDK-Abhängigkeit.
+verlagerten Verfahren. Interne Aufrufer verwenden dieselben fachlichen
+Implementierungen ohne SDK-Abhängigkeit. Die numerische SDK-Revision 2
+vereinheitlicht Konfiguration und aktive Ergebnisverträge; aktuelle Aufrufer
+verwenden die [neuen Signaturen](discovery/sdk-integration-review-20261212.md).
 
 ## Zuständigkeiten und Aufrufe
 
@@ -12,7 +14,7 @@ Aufrufer verwenden dieselben fachlichen Implementierungen ohne SDK-Abhängigkeit
 | Verifizierte DAG-Kompilation mit wiederverwendeten Speicherplätzen und generische Ausführung | `math.algorithms.power.CompiledPower` | `FixedPowerVerifier.compile`; der vollständige PowerTrial-Verbraucher verwendet diesen Einstieg |
 | Auswahl vollständiger Folgenprognosen und Export des tatsächlich gewählten Modells | `discovery.scientific.SequenceDiscovery` | `sdk.discovery.SequenceDiscovery` |
 | Minimax-Messplanung und exakte Referenzrekurrenz | `math.algorithms.sequence.SequenceMeasurementPlanner`, `PolynomialRecurrenceReference` | `SequenceMeasurementPlanning` und DLMF-Quellenadapter |
-| Budgetierte Käufe, erneute Anpassung und Bestätigungsstopp | `discovery.scientific.ActiveEquationExperiments` | Gleichnamige Discovery-SDK-Fassade |
+| Budgetierte Käufe, erneute Anpassung und Bestätigungsstopp | `discovery.scientific.ActiveEquationExperiments` | `sdk.discovery.RegelsucheDiscovery.runEquationExperiment` und `runEquationExperimentUntilConfirmed` |
 | Informationsgewinn pro Kosteneinheit und gepoolte Streuung wiederholter Einstellungen | `math.algorithms.scientific.OfferSelection`, `PooledRepeatNoise` | Vom Discovery-Dienst verwendet |
 
 Alle Paketnamen in der Tabelle beginnen mit `de.regelsuche.`. Die Module
@@ -82,8 +84,8 @@ beobachteten Werte und die vorher eingefrorenen Prognosen samt Formeln an.
 Der Dienst ist auch direkt mit einem vom Aufrufer bereitgestellten
 Beobachtungs-Callback verwendbar. Er ruft diesen genau einmal je Kauf auf.
 Das SDK bewahrt dabei die Identität des ursprünglich angebotenen Objekts.
-Beim bestätigenden Kauf liefert `runUntilConfirmed` das vorhergesagte Modell
-zurück, ohne es mit der bestätigenden Beobachtung erneut anzupassen.
+Beim bestätigenden Kauf liefert `RegelsucheDiscovery.runEquationExperimentUntilConfirmed`
+das vorhergesagte Modell zurück, ohne es mit der bestätigenden Beobachtung erneut anzupassen.
 Zufalls- und gezielte Auswahl behalten die bisherige Seed- und Ziehungsfolge.
 
 ## Prüfung und Reproduktion
