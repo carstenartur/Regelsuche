@@ -1,0 +1,67 @@
+{
+  "schema": "accepted-main-context-reference/v1",
+  "accepted": {
+    "revision": "d6187057d41058ffcc3994156e245424524ca775",
+    "tree": "eb432d3047e4ec948517ab4c9c23439cc3a40857",
+    "run": 48815780488,
+    "conclusion": "success",
+    "artifact": 16549235062,
+    "archive_sha256": "26de4e71ee73ceb013b34f48df83527a3ae4dd72ed35686648224fedb267fb5a",
+    "index_sha256": "03e0ab077f28798f4dd56a7b38bcc8ac2821de11f4595ac7db19967e982ef721",
+    "verified_members": 307,
+    "verified_tracked_blobs": {
+      ".github/workflows/gradle.yml": "73f1f855907a338bb0aaaba80937de6240dd536b",
+      "ai-knowledge/complexity-baseline.json": "ef29ac815f8f2b52e76bc0256d0f485af1e87cd5",
+      "config/quality/complexity-hotspots.json": "5670714ca96ec70342f7228c647687120b5757a1",
+      "docs/quality-acceptance-evidence.md": "bb5ae2cd9385fd72593c35c08e6ce84163f97784",
+      "gradle/quality-gates.gradle": "60980edcf20e136d835bd4f505597d4c3e7c4abf",
+      "regelsuche-quality/src/main/java/de/regelsuche/quality/complexity/ComplexityHotspotReportMain.java": "a4afc2ee4603b5fc63a2c056f25de7d5eaa1f0f7",
+      "regelsuche-release/src/main/java/de/regelsuche/release/QualityAcceptanceCollection.java": "3e107c96e67272012d0da8d5ea12ae270377c6da",
+      "regelsuche-release/src/main/resources/quality-collection/retention-map.json": "3e37ff083403c2a11ac65c876310f0752376da9b"
+    },
+    "members_sha256": {
+      "files/build/ai-knowledge/complexity.json": "523e697acd501812c2a946229ff30418a097be3f8b0675bf7d857e253fa5b8f1",
+      "files/build/ai-knowledge/check.json": "d903915636fde5f155de65c072bc2fe4ca9e8a2bf3f85695867fa86ce52ee9ba",
+      "files/build/reports/quality/complexity-hotspot-report.json": "1cd20a019fb92f3490df5f12301250cee5c4331befe1853cb8e781af5496af26",
+      "files/ai-knowledge/complexity-baseline.json": "135a5337d183cb5cf7e6813fb70ea4bb7c480b82abbd0432bad82dd0911da337"
+    },
+    "hotspots": 17,
+    "trend_violations": 0
+  },
+  "rejected": {
+    "pr": 1665,
+    "head": "1cee53d497b734061cce4f2f9f919ec81149a127",
+    "base": "d6187057d41058ffcc3994156e245424524ca775",
+    "run": 48883795039,
+    "artifact": 16574491222,
+    "archive_sha256": "3a30108c68bbd3b1284ce87599502d184974dd6fc22370001232d2b011e11f49",
+    "original_snapshot_sha256": "e7256219f8e0aa6ef8db8df3d05fa634e2a7860fe3add21e7d191fa72c8ba737",
+    "original_trend_sha256": "eb8dcc1cadff7b2832be21bc554680c58f34c2dbdefae8ea5b0b39905bf69cfe",
+    "original_check_sha256": "90c332d1a9a6e112833ed453b90e87c949b8a7e84953e6846ac71eaa2095188c",
+    "original_snapshot_and_trend_byte_replayed": true
+  },
+  "native": {
+    "repository": "carstenartur/ai-knowledge-extractor",
+    "version": "0.1.10",
+    "revision": "b409bed957c31d63ce7b6ef37205890f0f0ebd9a",
+    "java": "21.0.12.1",
+    "source_blobs": {
+      "TrendAnalyzer.java": "7964f1ecf2ad7fe9ab18c393a39c9112b92d28dd",
+      "ExtractionOptions.java": "5adbc86925c03d7a11e604ba91e3ec2fd657696f",
+      "JsonSupport.java": "efa421c9521d3c209544f86ef4ab1875a1352713"
+    },
+    "operation": "Map the nine scalar inputs and contextFootprint.schemaVersion directly from each original complexity.json; compile the three unmodified sources and invoke TrendAnalyzer.snapshot and TrendAnalyzer.trend with original thresholds; JsonSupport.toJson plus LF. The rejected snapshot and trend exactly match original bytes. Accepted snapshot and trend and reprojection are native local outputs.",
+    "thresholds": {
+      "maxCognitiveDebtIncrease": 10,
+      "maxConceptRadiusIncrease": 3,
+      "maxContextTokenIncrease": 15000,
+      "failOnWarnings": false
+    },
+    "output_sha256": {
+      "metrics-snapshot.json": "875c897a5f5e67372a2d2c36252c58d8a8501620289dd579582b04b44abb35c8",
+      "trend.json": "e3ddc3ba36bab74dba8992f01ddba0fe2b9d15677cc9be17e50e53900da807cc",
+      "rejected-1665-trend.json": "eb8dcc1cadff7b2832be21bc554680c58f34c2dbdefae8ea5b0b39905bf69cfe",
+      "reprojected-1665-trend.json": "45e93cba6b2436a49d3d3172159844ced4311446306dd3b4e0db8668e97d5860"
+    }
+  }
+}

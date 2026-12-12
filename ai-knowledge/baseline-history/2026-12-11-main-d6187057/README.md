@@ -86,3 +86,7 @@ the pending candidate's implementation changes.
 Every resulting reference or feature tree still requires its own fresh native
 measurement and full CI. The reference update does not qualify the srbf adapter,
 waive its remaining external benchmark checks or authorize publication.
+
+## Separately retained hosted evidence for #1665
+
+The hosted-evidence verification in [PR #1665](https://github.com/carstenartur/Regelsuche/pull/1665) is a separate provenance chain for the same accepted main reference. Its [original README at the qualified head](https://github.com/carstenartur/Regelsuche/blob/d780eff10daa8fed84f88d1d7d8c1cbb79a85652/ai-knowledge/baseline-history/2026-12-11-main-d6187057/README.md) records verification of the original hosted ZIP and 307 indexed members, and native replay of the rejected candidate's snapshot and trend. Retain the unchanged [hosted provenance](hosted-1665-provenance.json), [original +15,080 rejection](rejected-1665-trend.json) and [+140 reprojection](reprojected-1665-trend.json). The active snapshot and accepted-main trend are identical to the separate native reproduction above; neither pending candidate supplies baseline values. This historical reprojection is not fresh combined-tree qualification.

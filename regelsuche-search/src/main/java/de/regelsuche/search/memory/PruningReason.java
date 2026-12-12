@@ -17,6 +17,8 @@ public enum PruningReason {
     KEPT_NEW_RULE_COMBO("Zustand behalten – neue Regelkombination liefert frische Beweise."),
     /** Re-visit kept because the new path is shallower than the recorded one. */
     KEPT_LOWER_DEPTH("Zustand behalten – kürzerer Pfad gefunden."),
+    /** The old summary did not retain the depth associated with its best score. */
+    KEPT_UNKNOWN_BEST_SCORE_DEPTH("Zustand behalten – Tiefe zur besten Altbewertung unbekannt."),
     /** Pruned because the search budget (visited / depth) was exhausted. */
     BUDGET_EXCEEDED("Zustand verworfen – Suchbudget überschritten.");
 

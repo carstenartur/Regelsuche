@@ -58,14 +58,18 @@ public final class JsonFileTranspositionTable extends InMemoryTranspositionTable
             List<String> ruleIds = MiniJson.parseStringArray(raw.getOrDefault("reachedByRuleIds", "[]"));
             String firstSeen = raw.getOrDefault("firstSeen", Instant.EPOCH.toString());
             String lastSeen = raw.getOrDefault("lastSeen", firstSeen);
+            int minDepth = Integer.parseInt(raw.getOrDefault("minDepthSeen", "0"));
+            int visits = Math.max(1, Integer.parseInt(raw.getOrDefault("visitCount", "1")));
+            int legacyDepth = visits == 1 ? minDepth : TranspositionEntry.UNKNOWN_BEST_SCORE_DEPTH;
             TranspositionEntry entry = new TranspositionEntry(
                 raw.get("canonicalHash"),
                 raw.getOrDefault("canonicalExpression", ""),
                 Integer.parseInt(raw.getOrDefault("bestScore", "0")),
-                Integer.parseInt(raw.getOrDefault("minDepthSeen", "0")),
+                minDepth,
+                Integer.parseInt(raw.getOrDefault("bestScoreDepth", Integer.toString(legacyDepth))),
                 raw.getOrDefault("bestKnownPathId", ""),
                 new LinkedHashSet<>(ruleIds),
-                Math.max(1, Integer.parseInt(raw.getOrDefault("visitCount", "1"))),
+                visits,
                 Instant.parse(firstSeen),
                 Instant.parse(lastSeen)
             );
@@ -113,6 +117,7 @@ public final class JsonFileTranspositionTable extends InMemoryTranspositionTable
             builder.append(",\"canonicalExpression\":").append(quote(entry.canonicalExpression()));
             builder.append(",\"bestScore\":").append(entry.bestScore());
             builder.append(",\"minDepthSeen\":").append(entry.minDepthSeen());
+            builder.append(",\"bestScoreDepth\":").append(entry.bestScoreDepth());
             builder.append(",\"bestKnownPathId\":").append(quote(entry.bestKnownPathId()));
             builder.append(",\"reachedByRuleIds\":").append(stringArray(entry.reachedByRuleIds()));
             builder.append(",\"visitCount\":").append(entry.visitCount());
