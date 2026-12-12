@@ -33,6 +33,7 @@ import de.regelsuche.math.algorithms.scientific.ScientificAntiderivatives;
 import de.regelsuche.math.algorithms.scientific.ScientificDerivatives;
 import de.regelsuche.math.algorithms.iteration.IterationLimits;
 import de.regelsuche.math.algorithms.scientific.EquationSearchOptions;
+import de.regelsuche.math.algorithms.scientific.EquationSearchDeadline;
 import de.regelsuche.math.algorithms.scientific.ScientificLawArchive;
 import de.regelsuche.math.algorithms.scientific.ScientificFragmentArchive;
 import de.regelsuche.math.algorithms.scientific.ScientificFragmentSearch;
@@ -654,6 +655,18 @@ public final class RegelsucheDiscovery {
         return ScientificEquationDiscovery.discoverConfigured(measurements, targets, configuration);
     }
 
+    /** Optional invocation deadline, independent of deterministic configuration and work allowances. */
+    public static EquationSearchRun discoverConfiguredEquations(double[][] measurements, double[] targets,
+            EquationSearchConfiguration configuration, EquationSearchDeadline deadline) {
+        return ScientificEquationDiscovery.discoverConfigured(measurements, targets, configuration, deadline);
+    }
+
+    /** Optional invocation deadline with complete-series holdouts. */
+    public static EquationSearchRun discoverConfiguredEquations(double[][] measurements, double[] targets, long[] seriesIds,
+            EquationSearchConfiguration configuration, EquationSearchDeadline deadline) {
+        return ScientificEquationDiscovery.discoverConfigured(measurements, targets, seriesIds, configuration, deadline);
+    }
+
     /** Declarative provider selection with complete-series holdouts. */
     public static EquationSearchRun discoverConfiguredEquations(double[][] measurements, double[] targets,
             long[] seriesIds, EquationSearchConfiguration configuration) {
@@ -664,6 +677,12 @@ public final class RegelsucheDiscovery {
     public static ConfiguredEquationValidation.Run validateConfiguredEquations(double[][] measurements, double[] targets,
             EquationSearchConfiguration configuration, RepeatedEquationValidation.Mode mode) {
         return ConfiguredEquationValidation.fit(measurements, targets, configuration, mode);
+    }
+
+    /** One shared wall-clock allowance covers all validation folds and the final configured search. */
+    public static ConfiguredEquationValidation.Run validateConfiguredEquations(double[][] measurements, double[] targets,
+            EquationSearchConfiguration configuration, RepeatedEquationValidation.Mode mode, EquationSearchDeadline deadline) {
+        return ConfiguredEquationValidation.fit(measurements, targets, configuration, mode, deadline);
     }
 
     /** Acquires observations with one cumulative provider allowance across the initial search and refits. */

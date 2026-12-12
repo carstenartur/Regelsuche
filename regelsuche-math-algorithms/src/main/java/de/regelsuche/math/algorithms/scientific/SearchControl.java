@@ -7,23 +7,35 @@ import java.util.function.LongSupplier;
 final class SearchControl {
     private final EquationSearchBudget budget;
     private final LongSupplier clock;
+    private final EquationSearchDeadline deadline;
     private final long started;
     private int refits;
     private EquationSearchDiagnostics.Termination termination = EquationSearchDiagnostics.Termination.COMPLETED;
 
     SearchControl(EquationSearchBudget budget) {
-        this(budget, System::nanoTime);
+        this(budget, System::nanoTime, EquationSearchDeadline.unlimited());
+    }
+
+    SearchControl(EquationSearchBudget budget, EquationSearchDeadline deadline) {
+        this(budget, System::nanoTime, deadline);
     }
 
     SearchControl(EquationSearchBudget budget, LongSupplier clock) {
+        this(budget, clock, EquationSearchDeadline.unlimited());
+    }
+
+    private SearchControl(EquationSearchBudget budget, LongSupplier clock, EquationSearchDeadline deadline) {
         this.budget = Objects.requireNonNull(budget, "budget");
         this.clock = Objects.requireNonNull(clock, "clock");
+        this.deadline = Objects.requireNonNull(deadline, "deadline");
         started = clock.getAsLong();
     }
 
     boolean stopped() {
         if (termination != EquationSearchDiagnostics.Termination.COMPLETED) return true;
-        if (Thread.currentThread().isInterrupted()) {
+        if (deadline.stopRequested()) {
+            termination = deadline.termination();
+        } else if (Thread.currentThread().isInterrupted()) {
             termination = EquationSearchDiagnostics.Termination.CANCELLED;
         } else if (clock.getAsLong() - started >= budget.maxMillis() * 1_000_000L) {
             termination = EquationSearchDiagnostics.Termination.TIME_LIMIT;

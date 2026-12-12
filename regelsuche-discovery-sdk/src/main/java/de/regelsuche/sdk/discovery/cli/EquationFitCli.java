@@ -6,6 +6,7 @@ import de.regelsuche.discovery.scientific.EquationSearchConfiguration;
 import de.regelsuche.discovery.scientific.ScientificSearchReport;
 import de.regelsuche.math.algorithms.scientific.EquationModel;
 import de.regelsuche.math.algorithms.scientific.EquationSearchEvidence;
+import de.regelsuche.math.algorithms.scientific.EquationSearchDeadline;
 import de.regelsuche.math.algorithms.scientific.EquationSearchOptions;
 import de.regelsuche.math.algorithms.scientific.EquationSearchResult;
 import de.regelsuche.math.algorithms.scientific.RankedEquation;
@@ -86,7 +87,16 @@ public final class EquationFitCli {
     }
 
     record Settings(Profile profile, Selection selection, EquationProviderPlan providers,
-                    boolean exportCandidates, boolean providerRequested, boolean exportNative) {
+                    boolean exportCandidates, boolean providerRequested, boolean exportNative, Long searchMillis) {
+        Settings {
+            if (searchMillis != null && (searchMillis < 0 || searchMillis > 3_600_000)) {
+                throw new IllegalArgumentException("--search-millis expects 0 to 3600000");
+            }
+        }
+        Settings(Profile profile, Selection selection, EquationProviderPlan providers,
+                 boolean exportCandidates, boolean providerRequested, boolean exportNative) {
+            this(profile, selection, providers, exportCandidates, providerRequested, exportNative, null);
+        }
         Settings(Profile profile, Selection selection) {
             this(profile, selection, EquationProviderConfiguration.none(), false, false, false);
         }
@@ -105,6 +115,7 @@ public final class EquationFitCli {
             EquationProviderPlan providers = null;
             Boolean exportCandidates = null;
             Boolean exportNative = null;
+            Long searchMillis = null;
             for (int i = 0; i < args.length; i += 2) {
                 if (i + 1 == args.length) throw new IllegalArgumentException("Missing value for " + args[i]);
                 if (args[i].equals("--profile") && profile == null) {
@@ -122,6 +133,8 @@ public final class EquationFitCli {
                     exportCandidates = Boolean.valueOf(args[i + 1]);
                 } else if (args[i].equals("--export-native") && exportNative == null) {
                     exportNative = booleanOption(args[i], args[i + 1]);
+                } else if (args[i].equals("--search-millis") && searchMillis == null) {
+                    searchMillis = Long.valueOf(args[i + 1]);
                 } else {
                     throw new IllegalArgumentException("Unknown or duplicate argument " + args[i]);
                 }
@@ -129,7 +142,7 @@ public final class EquationFitCli {
             return new Settings(profile == null ? Profile.JOINT : profile,
                     selection == null ? Selection.PARSIMONIOUS : selection,
                     providers == null ? EquationProviderConfiguration.none() : providers,
-                    Boolean.TRUE.equals(exportCandidates), providers != null, Boolean.TRUE.equals(exportNative));
+                    Boolean.TRUE.equals(exportCandidates), providers != null, Boolean.TRUE.equals(exportNative), searchMillis);
         }
 
         private static boolean booleanOption(String option, String value) {
@@ -149,6 +162,7 @@ public final class EquationFitCli {
 
     public static void main(String[] args) throws Exception {
         var settings = Settings.parse(args);
+        var deadline = deadline(settings);
         try (var input = new DataInputStream(new BufferedInputStream(System.in))) {
             int rows = input.readInt();
             int columns = input.readInt();
@@ -166,14 +180,28 @@ public final class EquationFitCli {
                 y[i] = input.readDouble();
             }
             if (input.read() != -1) throw new IllegalArgumentException("Unexpected trailing matrix data");
-            fit(settings, x, y, args.length > 0, System.out);
+            fit(settings, x, y, args.length > 0, System.out, deadline);
         }
     }
 
     static void fit(Settings settings, double[][] x, double[] y, boolean diagnostics, PrintStream out) {
+        fit(settings, x, y, diagnostics, out, deadline(settings));
+    }
+
+    private static EquationSearchDeadline deadline(Settings settings) {
+        return settings.searchMillis() == null ? EquationSearchDeadline.unlimited()
+                : EquationSearchDeadline.afterMillis(settings.searchMillis());
+    }
+
+    private static void fit(Settings settings, double[][] x, double[] y, boolean diagnostics, PrintStream out,
+                            EquationSearchDeadline deadline) {
         var selected = settings.selection().crossValidated()
-                ? fitCrossValidated(settings, x, y, diagnostics, out)
-                : fitConfigured(settings, x, y, diagnostics, out);
+                ? fitCrossValidated(settings, x, y, diagnostics, out, deadline)
+                : fitConfigured(settings, x, y, diagnostics, out, deadline);
+        if (settings.searchMillis() != null) {
+            out.println("SEARCH_MILLIS\t" + settings.searchMillis());
+            out.println("SEARCH_TERMINATION\t" + deadline.termination());
+        }
         if (diagnostics) {
             out.println("PROFILE\t" + settings.profile().name().toLowerCase(Locale.ROOT));
             out.println("SELECTION\t" + settings.selection().name().toLowerCase(Locale.ROOT));
@@ -189,17 +217,17 @@ public final class EquationFitCli {
     private record FitSelection(EquationModel model, int symbolicRank, int symbolicCount) { }
 
     private static FitSelection fitCrossValidated(Settings settings, double[][] x, double[] y,
-                                                  boolean diagnostics, PrintStream out) {
+                                                  boolean diagnostics, PrintStream out, EquationSearchDeadline deadline) {
         var options = settings.profile().options;
         RepeatedEquationValidation.Result validation;
-        if (settings.exportCandidates() || settings.providerRequested()) {
+        if (settings.exportCandidates() || settings.providerRequested() || deadline.limited()) {
             var mode = switch (settings.selection()) {
                 case CV_REGULARIZED -> RepeatedEquationValidation.Mode.REGULARIZED;
                 case CV_STABLE -> RepeatedEquationValidation.Mode.STABLE;
                 case CV -> RepeatedEquationValidation.Mode.LINEAR;
                 default -> RepeatedEquationValidation.Mode.SYMBOLIC;
             };
-            var run = RegelsucheDiscovery.validateConfiguredEquations(x, y, settings.configuration(), mode);
+            var run = RegelsucheDiscovery.validateConfiguredEquations(x, y, settings.configuration(), mode, deadline);
             validation = run.validation().result();
             if (diagnostics && settings.providerRequested()) printValidationSearches(settings, run.searches(), out);
             if (settings.exportCandidates()) printPool(run.validation(), out);
@@ -240,8 +268,8 @@ public final class EquationFitCli {
     }
 
     private static FitSelection fitConfigured(Settings settings, double[][] x, double[] y,
-                                               boolean diagnostics, PrintStream out) {
-        var run = RegelsucheDiscovery.discoverConfiguredEquations(x, y, settings.configuration());
+                                               boolean diagnostics, PrintStream out, EquationSearchDeadline deadline) {
+        var run = RegelsucheDiscovery.discoverConfiguredEquations(x, y, settings.configuration(), deadline);
         var result = run.result();
         if (diagnostics && settings.providerRequested()) {
             out.println("PROVIDER_NAMES\t" + settings.providers().name());

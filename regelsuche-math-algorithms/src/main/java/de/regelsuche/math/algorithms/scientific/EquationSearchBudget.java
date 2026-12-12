@@ -7,6 +7,7 @@ package de.regelsuche.math.algorithms.scientific;
  * Time checks are cooperative; a running numerical operation finishes before the next check.
  * Refits count candidate refinement starts and priority regressions across all progressive levels,
  * not individual linear solves inside screening or refinement. Zero time or refits disables additional work.
+ * Use {@link EquationSearchDeadline} separately to stop before starting further ordinary candidate families.
  */
 public record EquationSearchBudget(long maxMillis, int maxRefits, int maxCoordinates, int maxLevels) {
     public EquationSearchBudget {
