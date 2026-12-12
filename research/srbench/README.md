@@ -1,5 +1,19 @@
 # Regelsuche in CAVA SRBench
 
+## Ergänzender Stand vom 12. Dezember 2026
+
+Der gepinnte CAVA-Container wurde inzwischen im vorhandenen GitHub-Job über
+denselben lokalen Maven-Einstieg erfolgreich qualifiziert:
+[Lauf 48917422480, Versuch 2, Maven product and Docker authority](https://github.com/carstenartur/Regelsuche/actions/runs/48917422480/job/150472100014).
+Der Schritt „Qualify the pinned CAVA container through the local Maven entry“
+ist erfolgreich. Der gebundene Quellstand lautet
+`095a2d30bbfdce1eac0e63abbcbdee7077567908`; das dazugehörige
+[Artefakt `cava-container-qualification`](https://github.com/carstenartur/Regelsuche/actions/runs/48917422480/artifacts/16597934272)
+bewahrt den Containernachweis. Status und Artefakt wurden am 12. Dezember erneut
+geprüft. Dies ist ein Integrationsnachweis für diesen Commit, keine neue
+Wettbewerbswertung und kein Nachweis einer Upstream-Aufnahme. Spätere Änderungen
+am Adapter benötigen eine eigene Qualifikation.
+
 ## Aktuelle Integrationsprüfung vom 11. Dezember 2026
 
 Die [Upstream-Quellenbindung](upstream.json) bestätigt den weiterhin
@@ -105,10 +119,11 @@ langsamer oder fehlgeschlagener Build liefert keinen Qualifikationsnachweis.
 Der vorhandene GitHub-Job für Maven und Docker ruft genau diesen Maven-Einstieg
 seriell auf und bewahrt die kompakten Nachweise als Artefakt auf.
 
-**Stand der lokalen Fortsetzung vom 12. Dezember 2026:** Hier fehlen
-Docker/Podman und ein erreichbarer Docker-Socket. Daher ist der tatsächliche
-Containerlauf weiterhin offen. Die Kontrollen des neuen Prüfers ersetzen
-diesen Lauf nicht. Die früheren Nachweise wurden nicht überschrieben.
+**Historischer Stand der lokalen Fortsetzung vom 12. Dezember 2026:** In dieser
+Umgebung fehlten Docker/Podman und ein erreichbarer Docker-Socket. Der lokale
+Versuch konnte deshalb keinen Containerlauf belegen. Die Kontrollen des neuen
+Prüfers ersetzen diesen Lauf nicht; der getrennte erfolgreiche GitHub-Lauf ist
+oben ausgewiesen. Die früheren Nachweise wurden nicht überschrieben.
 Die [gebundenen lokalen Belege](receipts/2026-12-12-container-controls.json)
 enthalten die 25 bestandenen Kontrollen, den tatsächlichen Maven-Ausführungsplan
 und den erwarteten Abbruch vor Fetch, Build oder Fit. Die unveränderten
