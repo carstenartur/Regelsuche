@@ -1,6 +1,24 @@
 # Qualification of the three-approach integration
 
-## Decision
+## Later integration: 12 December 2026
+
+The initial decision below applies to the explicitly named local candidate.
+The subsequent combined integration
+[#1685](https://github.com/carstenartur/Regelsuche/pull/1685) passed its complete
+[hosted PR run](https://github.com/carstenartur/Regelsuche/actions/runs/49003753193)
+and merged into `main` at 19:03:58 UTC as
+[`64850fc5`](https://github.com/carstenartur/Regelsuche/commit/64850fc511e3b611bb6ffa081d3682f42d327e08).
+The incorporated individual PRs #1682–#1684 are closed.
+
+The later native context check passed with 1,225,985 weighted units, +14,540
+against the already accepted `31094538` main reference of 1,211,445, under
+the unchanged 15,000 allowance. All 17 hotspots passed without exceptions.
+The [source-bound reference record](../../../ai-knowledge/baseline-history/2026-12-12-main-31094538/README.md)
+documents that independently qualified predecessor. Earlier failed attempts,
+source identities and measurements below remain unchanged. The merge does
+not revise their outcomes or create a new competition qualification.
+
+## Historical initial decision
 
 The local implementation is complete. The broad affected scientific/SDK suite
 passes, all new advertised outcomes have retained source-bound evidence, and
@@ -87,7 +105,7 @@ test that incorrectly equated rounded fitted initial state with exact fixture
 constants. The corrected test declares the actual model's physical initial
 state; the production initial-state consistency check remains unchanged.
 
-## Publication status
+## Historical initial publication status
 
 Automatic approval review initially rejected the attempted branch push because
 explicit publication permission was missing. The user then explicitly
