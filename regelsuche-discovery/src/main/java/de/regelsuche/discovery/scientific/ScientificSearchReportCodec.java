@@ -19,35 +19,56 @@ import java.util.Objects;
  */
 public final class ScientificSearchReportCodec {
     private static final int MAGIC = 0x52535131; // RSQ1
+    private static final int PORTFOLIO_MAGIC = 0x52535132; // RSQ2
     private static final int MAX_BYTES = 4_194_304;
     private ScientificSearchReportCodec() {}
 
     public record Snapshot(EquationProviderConfiguration providers, ScientificLawArchive laws,
                            List<EquationSearchEvidence> searches) {
         public Snapshot {
-            Objects.requireNonNull(providers, "providers");
-            Objects.requireNonNull(laws, "laws");
             searches = List.copyOf(searches);
-            bounded(searches.size(), 1024);
-            for (var search : searches) {
-                search.configuration().ifPresent(value -> {
-                    if (!value.equals(providers.canonical())) {
-                        throw new IllegalArgumentException("report configuration differs from invocation evidence");
-                    }
-                });
-                if (providers.enabled() && search.configuration().isEmpty()) {
-                    throw new IllegalArgumentException("configured report requires invocation-bound configuration");
+            validate(providers, laws, searches);
+        }
+    }
+
+    /** Additive report type for v1 or v2 plans; the historical Snapshot record retains its shape. */
+    public record ConfiguredSnapshot(EquationProviderPlan providers, ScientificLawArchive laws,
+                                     List<EquationSearchEvidence> searches) {
+        public ConfiguredSnapshot {
+            searches = List.copyOf(searches);
+            validate(providers, laws, searches);
+        }
+    }
+
+    private static void validate(EquationProviderPlan providers, ScientificLawArchive laws,
+                                 List<EquationSearchEvidence> searches) {
+        Objects.requireNonNull(providers, "providers");
+        Objects.requireNonNull(laws, "laws");
+        bounded(searches.size(), 1024);
+        for (var search : searches) {
+            search.configuration().ifPresent(value -> {
+                if (!value.equals(providers.canonical())) {
+                    throw new IllegalArgumentException("report configuration differs from invocation evidence");
                 }
+            });
+            if (providers.enabled() && search.configuration().isEmpty()) {
+                throw new IllegalArgumentException("configured report requires invocation-bound configuration");
             }
         }
     }
 
     public static byte[] encode(Snapshot snapshot) {
         Objects.requireNonNull(snapshot, "snapshot");
+        return encode(new ConfiguredSnapshot(snapshot.providers(), snapshot.laws(), snapshot.searches()));
+    }
+
+    /** v1 plans preserve the RSQ1 bytes; portfolios use the separate RSQ2 envelope. */
+    public static byte[] encode(ConfiguredSnapshot snapshot) {
+        Objects.requireNonNull(snapshot, "snapshot");
         try {
             var bytes = new ByteArrayOutputStream();
             var out = new DataOutputStream(bytes);
-            out.writeInt(MAGIC);
+            out.writeInt(snapshot.providers() instanceof EquationProviderConfiguration ? MAGIC : PORTFOLIO_MAGIC);
             writeText(out, snapshot.providers().canonical());
             byte[] laws = ScientificLawArchiveCodec.encode(snapshot.laws());
             out.writeInt(laws.length);
@@ -64,19 +85,32 @@ public final class ScientificSearchReportCodec {
     }
 
     public static Snapshot decode(byte[] document) {
+        var snapshot = decodeConfigured(document);
+        if (!(snapshot.providers() instanceof EquationProviderConfiguration configuration)) {
+            throw new IllegalArgumentException("portfolio report requires decodeConfigured");
+        }
+        return new Snapshot(configuration, snapshot.laws(), snapshot.searches());
+    }
+
+    /** Reads both report versions without translating their configuration identities. */
+    public static ConfiguredSnapshot decodeConfigured(byte[] document) {
         Objects.requireNonNull(document, "document");
         bounded(document.length, MAX_BYTES);
         try {
             var in = new DataInputStream(new ByteArrayInputStream(document));
-            if (in.readInt() != MAGIC) throw new IllegalArgumentException("unsupported scientific search report");
-            var providers = EquationProviderConfiguration.parse(readText(in));
+            int magic = in.readInt();
+            if (magic != MAGIC && magic != PORTFOLIO_MAGIC) throw new IllegalArgumentException("unsupported scientific search report");
+            var providers = EquationProviderPlan.parse(readText(in));
+            if ((magic == MAGIC) != (providers instanceof EquationProviderConfiguration)) {
+                throw new IllegalArgumentException("report and provider configuration versions differ");
+            }
             int length = bounded(in.readInt(), Math.min(1_048_576, in.available()));
             var laws = ScientificLawArchiveCodec.decode(in.readNBytes(length));
             int count = bounded(in.readInt(), 1024);
             var searches = new ArrayList<EquationSearchEvidence>(count);
             for (int i = 0; i < count; i++) searches.add(ScientificSearchDiagnosticsCodec.read(in, providers));
             if (in.read() != -1) throw new IllegalArgumentException("trailing scientific search report data");
-            var snapshot = new Snapshot(providers, laws, searches);
+            var snapshot = new ConfiguredSnapshot(providers, laws, searches);
             if (!java.util.Arrays.equals(document, encode(snapshot))) {
                 throw new IllegalArgumentException("noncanonical scientific search report");
             }

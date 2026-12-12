@@ -18,6 +18,13 @@ class EquationFitProviderCliTest {
         assertDoesNotThrow(() -> EquationFitCli.Settings.parse("--provider", "bidirectional"));
     }
 
+    @Test void explicitlySelectsEachBoundedCapabilityAndThePortfolio() {
+        for (String provider : new String[]{"projected-response", "polynomial-modulation", "additive-knots",
+                "log-integral", "portfolio", "projected-response,additive-knots"}) {
+            assertDoesNotThrow(() -> EquationFitCli.Settings.parse("--provider", provider), provider);
+        }
+    }
+
     @Test void realBinaryCliInvokesProviderAndReportsItsCanonicalConfigurationAndSeparateWork() throws Exception {
         var input = new ByteArrayOutputStream();
         try (var matrix = new DataOutputStream(input)) {

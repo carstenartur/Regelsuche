@@ -8,6 +8,7 @@ import de.regelsuche.discovery.scientific.ConfiguredFormulaProvider;
 import de.regelsuche.discovery.scientific.ExactSequenceSpectrum;
 import de.regelsuche.discovery.scientific.ScientificEquationDiscovery;
 import de.regelsuche.discovery.scientific.EquationProviderConfiguration;
+import de.regelsuche.discovery.scientific.EquationProviderPlan;
 import de.regelsuche.discovery.scientific.ScientificLawArchiveCodec;
 import de.regelsuche.discovery.scientific.ScientificLearningCodec;
 import de.regelsuche.math.algorithms.scientific.EquationModel;
@@ -546,6 +547,18 @@ public final class RegelsucheDiscovery {
     /** Declarative provider selection with complete-series holdouts. */
     public static EquationSearchRun discoverConfiguredEquations(double[][] measurements, double[] targets,
             long[] seriesIds, EquationSearchOptions options, EquationProviderConfiguration configuration) {
+        return ScientificEquationDiscovery.discoverConfigured(measurements, targets, seriesIds, options, configuration);
+    }
+
+    /** Explicit typed provider portfolios with independent local limits and a shared optional fit allowance. */
+    public static EquationSearchRun discoverConfiguredEquations(double[][] measurements, double[] targets,
+            EquationSearchOptions options, EquationProviderPlan configuration) {
+        return ScientificEquationDiscovery.discoverConfigured(measurements, targets, options, configuration);
+    }
+
+    /** Portfolio discovery holding out complete series; scalar-only providers reject grouped data. */
+    public static EquationSearchRun discoverConfiguredEquations(double[][] measurements, double[] targets,
+            long[] seriesIds, EquationSearchOptions options, EquationProviderPlan configuration) {
         return ScientificEquationDiscovery.discoverConfigured(measurements, targets, seriesIds, options, configuration);
     }
 

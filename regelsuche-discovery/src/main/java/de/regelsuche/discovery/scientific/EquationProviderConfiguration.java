@@ -15,7 +15,7 @@ import java.util.Objects;
  * HybridSR portfolio. FAIR is the existing pipeline reservation policy, not a new scheduler.
  */
 public record EquationProviderConfiguration(Provider provider, BidirectionalEquationCandidates.Limits limits,
-                                           EquationCandidateWorkBudget budget) {
+                                           EquationCandidateWorkBudget budget) implements EquationProviderPlan {
     public enum Provider { NONE, BIDIRECTIONAL }
     private static final String VERSION = "equation-providers/v1";
 
@@ -47,8 +47,12 @@ public record EquationProviderConfiguration(Provider provider, BidirectionalEqua
     public boolean enabled() { return provider != Provider.NONE; }
     public String name() { return provider == Provider.NONE ? "none" : "bidirectional"; }
 
-    List<EquationCandidateProvider> providers() {
+    public List<EquationCandidateProvider> providers() {
         return enabled() ? List.of(new BidirectionalEquationCandidates(limits)) : List.of();
+    }
+
+    @Override public EquationProviderConfiguration withBudget(EquationCandidateWorkBudget allowance) {
+        return new EquationProviderConfiguration(provider, limits, allowance);
     }
 
     /** Stable data-only identity; field order, integer spellings and version are part of the contract. */

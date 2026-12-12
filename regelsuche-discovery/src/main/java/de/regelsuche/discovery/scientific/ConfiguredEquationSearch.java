@@ -16,11 +16,15 @@ public final class ConfiguredEquationSearch {
 
     /** Invocation-local cooperative ledger; retains immutable evidence, never measurement arrays. */
     public static final class Session {
-        private final EquationProviderConfiguration configuration;
+        private final EquationProviderPlan configuration;
         private final List<EquationSearchEvidence> history = new ArrayList<>();
         private EquationCandidateWorkBudget remaining;
 
         public Session(EquationProviderConfiguration configuration) {
+            this((EquationProviderPlan) configuration);
+        }
+
+        public Session(EquationProviderPlan configuration) {
             this.configuration = Objects.requireNonNull(configuration, "configuration");
             remaining = configuration.budget();
         }
