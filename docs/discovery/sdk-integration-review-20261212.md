@@ -158,21 +158,43 @@ Prädiktor ausführbar. Ein fehlendes Programm wird nicht aus dem angezeigten
 Ausdruck rekonstruiert. Diese Metadaten erzeugen weder neue Suchkeime noch
 neue Einträge in algebraischen Gesetzesarchiven.
 
-## Weitere Anschlüsse
+## Weitere Anschlüsse und ihre Qualifikation
 
-| Baustein | Geeigneter Anschluss | Noch erforderlicher Nachweis |
+| Baustein | Umgesetzter Anschluss | Nachweis und Grenze |
 |---|---|---|
-| Feedback-Verfeinerung | Mathematikkern für Anpassung und zeitliche Validierung; dünner SDK-Aufruf | Auswahl auf echten, getrennten Trainings-/Validierungsdaten; erfolgreicher finaler Fit |
-| Zusätzliche Merkmalsinteraktionen | Weiterer optionaler `EquationCandidateProvider` mit typisiertem Portfolio-Eintrag | Nutzen gegen vorhandene additive Suche bei offengelegten Zusatzkosten |
-| Diskrete Zustandsencoder | Eigener zeitlicher Modell- und Fitvertrag unterhalb des SDK | Anfangszustand, freie Simulation, vollständige Trajektorien-Holdouts und Kostenbilanz |
-| Stabile dynamische Blöcke | Mathematischer Zustands-/Filterbaustein mit expliziter Stabilitätsbedingung; danach Discovery und SDK | Stabilität unter den tatsächlichen Annahmen und Qualität auf passenden Daten |
+| Feedback-Verfeinerung | `PolynomialFeedbackSelection` im Mathematikkern, dünner SDK-Aufruf `discoverRefinedFeedbackLaw` | Validierung wählt vor dem Vollfit; eingefrorene Silverbox-Auswertung verbessert alle drei offiziellen Segmente. Der v2-Bericht bleibt ein Entwurf. |
+| Merkmalsinteraktionen | `KnotInteractionCandidates`, typisierter `KnotInteractions`-Provider und gemeinsamer Suchdienst | 18 auf 24/48 Fälle bei gleichem gesamten Vorverarbeitungslimit, zusätzlichen Fitkosten und zwei Verlusten. Optionaler Anbieter. |
+| Diskreter Anfangszustand | `StableSecondOrderDynamics.initialize` mit ausschließlich vergangenen Eingaben und Ausgaben | Zwei Zustände per QR, kein gelernter SUBNET-Encoder. Die Initialisierung verbessert nicht jeden Fall. |
+| Stabile dynamische Blöcke | Mathematischer Zweipolfilter und `fitStableInputDynamics` als SDK-Einstieg | Symbolische Eingangsfunktion, eigene Zustands-, Fit- und Prognoseobjekte. Neue Eingangsfamilien profitieren, implizites kubisches Feedback bleibt beim bisherigen Modell besser. |
+| Fehlerbewertung über große Zahlenbereiche | Gemeinsames `numeric.RootMeanSquareError` für Feedbackwahl und Dynamik | Große und kleine endliche Restfehler bleiben bewertbar; unabhängig geprüfte Endlichkeitsgrenze. Kein allgemeiner Anspruch auf korrekt gerundete RMSE. |
+
+Die [Feedback-Qualifikation](../research/silverbox/refinement-20261212/README.md),
+der [Interaktionsvergleich](../research/knot-interactions-20261212/README.md),
+der [Dynamikvergleich](../research/stable-dynamics-20261212/README.md) und die
+[Numerikprüfung](../research/feedback-metrics-20261212/README.md) behalten eigene
+Datenteilungen, Gegenbeispiele und Arbeitsgrenzen.
+
+Der dynamische Fit erhält vorgegebene reine `ScientificFormula`-Eingangsfunktionen.
+Er erweitert damit die Wiederverwendung des bestehenden Formelkerns.
 
 Die vorhandene kontinuierliche Multiple-Shooting-Schnittstelle ersetzt
 keinen diskreten Zustandsencoder. Ein diskretes Zustandsmodell nur als
 gewöhnlichen Tabellen-Provider anzubieten würde Zeitabhängigkeiten und
 Anfangszustände verdecken. Eine deklarierte Begrenzung statischer Werte ist
-ebenso wenig ein Stabilitätsbeweis für ein dynamisches System. Für diese
-Erweiterungen ist zuerst der mathematische Vertrag zu qualifizieren.
+ebenso wenig ein Stabilitätsbeweis für ein dynamisches System. Die jeweiligen mathematischen Verträge sind in den verlinkten Entwicklungsstudien
+qualifiziert; daraus folgt keine globale Wettbewerbsüberlegenheit.
+
+Der [konkrete Zweipolanschluss](../research/stable-dynamics-20261212/README.md)
+setzt inzwischen genau diesen zeitlichen Vertrag um. `fitStableInputDynamics`
+akzeptiert Fitwerte und eine gemeinsame begrenzte Konfiguration; das Ergebnis
+enthält Modell, ersten und besten Fit sowie gemessene Arbeit. Ein typisierter
+Filterzustand verbindet die getrennten Aufrufe für Vergangenheit und Zukunft.
+Vorhandene `ScientificFormula`-Bäume werden wiederverwendet, ohne eine zweite
+SDK-Sprache oder eine allgemeine ungenutzte Zustandsraumschnittstelle zu schaffen.
+Die Pole betreffen den linearen Block; Ausdrucksdomänen und nichtlineare
+Rückkopplung bleiben eigenständige Bedingungen. Die Gegenprobe mit implizitem
+Feedback verhindert, aus diesem begrenzten Befund einen Ersatz der bisherigen
+Dynamikfamilie abzuleiten.
 
 ## Prüfung
 

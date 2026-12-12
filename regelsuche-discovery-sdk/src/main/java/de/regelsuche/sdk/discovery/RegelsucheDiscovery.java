@@ -47,6 +47,7 @@ import de.regelsuche.math.algorithms.scientific.FrequencyLawResult;
 import de.regelsuche.math.algorithms.scientific.PolynomialFeedback;
 import de.regelsuche.math.algorithms.scientific.PolynomialFeedbackRefinement;
 import de.regelsuche.math.algorithms.scientific.PolynomialFeedbackSelection;
+import de.regelsuche.math.algorithms.scientific.StableSecondOrderDynamics;
 import de.regelsuche.math.algorithms.scientific.OscillatorBalance;
 import de.regelsuche.math.algorithms.scientific.SinusoidalExcitation;
 import de.regelsuche.math.algorithms.sequence.BinomialPowerIdentities;
@@ -364,6 +365,16 @@ public final class RegelsucheDiscovery {
             PolynomialFeedbackRefinement.Options options) {
         return PolynomialFeedbackSelection.select(
                 inputs, outputs, split, warmup, candidates, relativeTolerance, options);
+    }
+
+    /**
+     * Fits a bounded stable two-pole filter driven by a symbolic input expansion, using fitting
+     * samples only. Initialize its typed state from past observations before forecasting an
+     * independent trajectory. Linear pole stability does not validate the input expression's domain.
+     */
+    public static StableSecondOrderDynamics.Fit fitStableInputDynamics(double[] inputs, double[] outputs,
+            StableSecondOrderDynamics.Configuration configuration) {
+        return StableSecondOrderDynamics.fit(inputs, outputs, configuration);
     }
 
     /** Fits an implicit harmonic balance from whole measured periods without numerical differentiation. */
