@@ -17,6 +17,18 @@ Bei wiederaufgenommenen Strategien bleiben frühere Befunde über ihre
 Versuchslinks auffindbar. Die [Pflegeanleitung](../documentation-conventions.md#codeverweise-im-strategien-index)
 erklärt, wie sich die Zeilenverweise neu erzeugen lassen.
 
+## Maßstabstreue Skalartemplates und ausdrückliche NMSE-Auflösung
+
+- **Hypothese.** Nichtnullwertige kleine Koeffizienten und in anderen Einheiten gemessene Antworten dürfen nicht allein durch eine absolute Rundungs- oder Supportschwelle verloren gehen. Eine gesonderte Auswahloption kann außerdem Unterschiede unterhalb des bisherigen NMSE-Floors untersuchen.
+- **Umsetzungsstand.** Die Legacy-Templates behalten endliche Nichtnullkoeffizienten; nur exakte Ganzzahlen, Nullen und Einsen werden vereinfacht dargestellt. Support und Residuen werden am tatsächlich ausgeführten Ausdruck geprüft, mit `max(abs(y))` als gemeinsamer Antwortskala und unveränderten ursprünglichen Zeilenindizes. Eingabekoordinaten und numerischer Rang besitzen getrennte Regeln. `nmseSelection(errorFloor)` ist eine zusätzliche Auswahl vorhandener Modelle; Standardranking, gespeicherte Scores und proportionale Fehlerauswahl bleiben erhalten.
+- **Befund.** Zwölf von zwanzig neuen Skalarkontrollen scheitern am vorherigen Code. Nach der Korrektur bestehen 55 gezielte Kerntests einschließlich zehn NMSE-Auswahlkontrollen und sechs Learning-Kompatibilitätstests. Der vollständige betroffene Maven-Reaktor bis einschließlich Learning besteht nach Aktualisierung der zunächst veralteten Strategie-Codeverweise: 5.652 erfasste Tests, davon 35 ausdrücklich übersprungen, ohne Fehler. Die [historische Skalierungsdiagnose](translated-stability/followup-scale/README.md) bleibt unverändert. Kein Wettbewerbsdatensatz wurde zur Behauptung eines zusätzlichen Gewinns erneut gewertet.
+- **Folgerung.** Die Korrektur entfernt belegte Antwortmaßeinheitenfehler. Ein niedrigerer NMSE-Floor bleibt eine bewusste Aufruferentscheidung und liefert weder einen Rauschschätzer noch fehlende Information aus bereits konstant gespeicherten Trainingswerten. Allgemeine Eingabekonditionierung und ein externer Leistungsgewinn bleiben gesondert nachzuweisen.
+
+- [`ScalarTemplateRegression.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/ScalarTemplateRegression.java#L9) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/ScalarTemplateRegression.java | public final class ScalarTemplateRegression { -->
+- [`EquationSearchResult.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/EquationSearchResult.java#L189) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/EquationSearchResult.java | public Optional<RankedEquation> nmseSelection(double errorFloor) { -->
+- [`ScalarTemplateScaleTest.java`](../../regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/ScalarTemplateScaleTest.java#L13) <!-- strategy-code: regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/ScalarTemplateScaleTest.java | class ScalarTemplateScaleTest { -->
+- [`NmseSelectionTest.java`](../../regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/NmseSelectionTest.java#L16) <!-- strategy-code: regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/NmseSelectionTest.java | class NmseSelectionTest { -->
+
 ## SIGTERM bei verschachtelten Prüfprozessen
 
 - **Hypothese.** Der Eltern-Tod-Schutz darf nur den ursprünglichen Guard zum Töten seiner Prozessgruppe berechtigen; ein vom unveränderten Autorenprüfer erzeugtes Fork-Kind muss sein eigenes reguläres SIGTERM erhalten.
@@ -541,7 +553,7 @@ erklärt, wie sich die Zeilenverweise neu erzeugen lassen.
 - **Folgerung.** Wenn ein fachlich zulässiger Bereich bekannt ist, diesen direkt angeben. Die heuristische Wahl und die strenge Intervallprüfung bleiben getrennte Optionen.
 
 - [`FormulaDomain.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/FormulaDomain.java#L15) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/FormulaDomain.java | final class FormulaDomain { -->
-- [`EquationSearchResult.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/EquationSearchResult.java#L62) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/EquationSearchResult.java | public Optional<RankedEquation> selectForBox(double[] lower, double[] upper, -->
+- [`EquationSearchResult.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/EquationSearchResult.java#L63) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/EquationSearchResult.java | public Optional<RankedEquation> selectForBox(double[] lower, double[] upper, -->
 - [`GuardedDomainTest.java`](../../regelsuche-discovery-sdk/src/test/java/de/regelsuche/sdk/discovery/GuardedDomainTest.java#L17) <!-- strategy-code: regelsuche-discovery-sdk/src/test/java/de/regelsuche/sdk/discovery/GuardedDomainTest.java | class GuardedDomainTest { -->
 
 ## Gezielte Gegenbeispiele bei unentschiedenen Formelintervallen
