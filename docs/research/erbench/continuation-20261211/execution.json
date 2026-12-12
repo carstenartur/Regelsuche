@@ -1,0 +1,26 @@
+{
+  "schema": "regelsuche-erbench-continuation-execution/v1",
+  "source_scorer_commit": "418c1da700b1978ef9587004722793e8b33dd403",
+  "binding_sha256": "76cf660c59d765d035205285bb551319eab4f09c7f41b6ef46382ef8da44be4b",
+  "original_input_archive_sha256": "125e14fdbd65115f25207f64c1f6d5a3639264dbf0d359675eb45246a9097fe1",
+  "audit_files_sha256": {
+    "binding.json": "f06c4f5cc5d1c11cb617ec560be4b57a58e50d2961006f1f72001e39f1a5166a",
+    "native-results.tsv": "b25940b34fe53fe2bee3d9a25a2ba031354866251e790a223deac4c72c082d1d",
+    "results.json": "6cb20caf2396e3a00bbe02c3eb071bcc27b66d3b20f24154f62a0b307abbe589",
+    "summary.json": "caa4266532be148052d50a88889ecdc69cf72ff9ad94e43e7d8273910efe5c1d",
+    "complete.json": "1b1e103933375443a1f68cbcd30d74622035014afa6c39a4f8971f9fcde06d2c"
+  },
+  "unique_expression_statuses": {
+    "ok": 1138,
+    "partial": 113,
+    "worker_exit": 1
+  },
+  "checkpointed": 1252,
+  "planned_rows": 3840,
+  "native_results_recomputed": false,
+  "original_study_completed": false,
+  "entry_authorized": false,
+  "delivery_artifact": "Regelsuche-Symbolaudit-2026-12-11.zip",
+  "resume_proof_sha256": "ad1c0f6d0a57797b2d9a9d482f1d8b358b7a6c95a8edacd8ec2a228c751585bd",
+  "scope": "All jobs accounted for; bounded unresolved judgments retained. Official author False may hide its internal two-second timeout. No retries or new fits."
+}
