@@ -169,22 +169,13 @@ public final class ScientificEquationSearch {
                 || options.structures().contains(EquationSearchOptions.Structure.SEARCH_DIAGNOSTICS));
         var control = options.structures().contains(EquationSearchOptions.Structure.MULTI_COORDINATE_LAWS)
                 ? new SearchControl(options.adaptiveSearch().orElseGet(EquationSearchBudget::standard), deadline) : null;
-        int[] sampled = sampleRows(measurements, targets, seriesIds, features);
-        int sampleSize = sampled.length;
-        ConditionFrequencySearch.Design experiment = null;
-        if (seriesIds != null && options.structures().contains(EquationSearchOptions.Structure.CONDITION_FREQUENCY_LAWS)) {
-            experiment = ConditionFrequencySearch.design(measurements, seriesIds);
-        }
-        long[] groups = experiment == null ? seriesIds : experiment.conditions();
-        if (experiment != null && sampleSize < targets.length) preserveThreeSeries(sampled, groups);
-        double[][] x = new double[sampleSize][];
-        double[] y = new double[sampleSize];
-        for (int i = 0; i < sampleSize; i++) {
-            x[i] = measurements[sampled[i]].clone();
-            y[i] = targets[sampled[i]];
-        }
-        int[][] folds = groups == null ? ValidationDesign.split(x)
-                : ValidationDesign.split(x, Arrays.stream(sampled).mapToLong(i -> groups[i]).toArray());
+        var sample = sampledObservations(measurements, targets, seriesIds, features, options);
+        int[] sampled = sample.rows();
+        var experiment = sample.experiment();
+        long[] groups = sample.groups();
+        double[][] x = sample.x();
+        double[] y = sample.y();
+        int[][] folds = sample.folds();
         double[][] fitX = Arrays.stream(folds[0]).mapToObj(i -> x[i]).toArray(double[][]::new);
         double[] fitY = Arrays.stream(folds[0]).mapToDouble(i -> y[i]).toArray();
         var unrestricted = new IdentityHashMap<EquationModel, EquationModel>();
@@ -263,6 +254,31 @@ public final class ScientificEquationSearch {
                 evidence.path(), evidence.alternatives(), simple, evidence.observed(), extrapolation,
                 invocationEvidence.diagnostics());
         return new EquationSearchRun(result, invocationEvidence);
+    }
+
+    private record SampledObservations(int[] rows, double[][] x, double[] y, int[][] folds,
+                                       long[] groups, ConditionFrequencySearch.Design experiment) {}
+
+    /** Prepares the same sampled observations and disjoint validation folds before any fitting. */
+    private static SampledObservations sampledObservations(double[][] measurements, double[] targets,
+            long[] seriesIds, int features, EquationSearchOptions options) {
+        int[] sampled = sampleRows(measurements, targets, seriesIds, features);
+        int sampleSize = sampled.length;
+        ConditionFrequencySearch.Design experiment = null;
+        if (seriesIds != null && options.structures().contains(EquationSearchOptions.Structure.CONDITION_FREQUENCY_LAWS)) {
+            experiment = ConditionFrequencySearch.design(measurements, seriesIds);
+        }
+        long[] groups = experiment == null ? seriesIds : experiment.conditions();
+        if (experiment != null && sampleSize < targets.length) preserveThreeSeries(sampled, groups);
+        double[][] x = new double[sampleSize][];
+        double[] y = new double[sampleSize];
+        for (int i = 0; i < sampleSize; i++) {
+            x[i] = measurements[sampled[i]].clone();
+            y[i] = targets[sampled[i]];
+        }
+        int[][] folds = groups == null ? ValidationDesign.split(x)
+                : ValidationDesign.split(x, Arrays.stream(sampled).mapToLong(i -> groups[i]).toArray());
+        return new SampledObservations(sampled, x, y, folds, groups, experiment);
     }
 
     private static void validateProviders(int features, List<EquationCandidateProvider> providers,
