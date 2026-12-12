@@ -1,0 +1,39 @@
+{
+  "schema": "translated-stability-archive-v2",
+  "created_at": "2026-12-12T05:11:43.764596+00:00",
+  "underflow_commit": "fafce0d4d6c54702cfbb5d8b55a6c304e2102a8d",
+  "retention": "Complete raw archive is saved separately from Git; not publicly hosted by this repository.",
+  "raw_study_archive": {
+    "name": "study-records.tar.gz",
+    "sha256": "88385ef27eaf85591a065cee02199d116078b8e5605e5f65681483ee1002e2bc",
+    "bytes": 29443248,
+    "files": 3138
+  },
+  "raw_study_file_manifest": {
+    "path": "raw-archive-files.tsv.gz",
+    "sha256": "161d5ff26eff5ac744728edf72f2a26c865bd8762215da533f58dddfadda790b"
+  },
+  "study_freeze_sha256": "6d1af786b7e2f106dd4c6f1647ee1100e58ff5368b41d0fdf1e76c8f7d541fd0",
+  "summary_sha256": "bfd143a3d373be3e5a511a2fa1e04be5f1a8acd960c076a02b06398b555bb3ee",
+  "scores_sha256": "630b550f49fe97692354e10cadf6bd7c5025413df0aee1db1c94a9ba1fa2e66a",
+  "reviewed_auditor_sha256": "0cc8513e5439903d6d0c5f7af6ee9318190fd8eeac2740dab9516350f84e5931",
+  "reviewed_audit_sha256": "cfc64e0e3a5bb1289d52ab734f166d485afb24604f2512f5ff3de01140c9fa00",
+  "auditor_controls_sha256": "b4ddd5b03f28410688afb6a501e3c7e8a27c035499b2ff0b759f562b2f82ee0e",
+  "scope": "96 deliberately enriched development draws + 12 constructed discovery draws, four arms; separate supplied-formula controls. No 768-draw or official score.",
+  "saved_archive": {
+    "name": "Regelsuche-Stabilitaetsstudie-2026-12-12.zip",
+    "sha256": "7f4daa282864174c71505637873c8280c8036e7399bcafaff7cba7756df0209f",
+    "bytes": 30127067,
+    "wrapper_files": 40
+  },
+  "saved_archive_contents": {
+    "path": "archive-contents.tsv",
+    "sha256": "87a76f4dcb6731c0ea8d2e2c566c7c3d90d1f61ec71ce348694f8675e2076e19"
+  },
+  "note": "The ZIP contains the pre-outer-checksum index; this repository index adds the ZIP checksum and wrapper inventory. No measurement file was changed.",
+  "presentation_transforms": {
+    "path": "presentation-transforms.json",
+    "sha256": "94ed59080d4fb3d5a90a0a1f8b15522eea5d647f075d2dc1912a0cde7eb85e73"
+  },
+  "scores_view_sha256": "9d2901efaf3d1fe9a222b8f7ec0d9aa8d664952f8d3f02ba8d7a55b2ded74e0f"
+}

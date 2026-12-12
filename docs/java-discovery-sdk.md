@@ -668,6 +668,31 @@ Formelbaums. Nicht abgesicherte Kontexte werden übersprungen. Vorbereitete
 Auswertungspläne behalten ihren bisherigen Vertrag für `double`-Rechenoperationen.
 [Abgedeckte Umformungen und Grenzfälle](research/stable-formula-candidates/README.md)
 
+Die Option lässt sich auch mit dem kumulativen `translated`-Aufruf verbinden:
+
+```java
+var translated = EquationSearchOptions.broadSearch()
+    .withJointCoordinatePairs().withSearchDiagnostics()
+    .withRecombinedResponses().withExpandedCoordinateLaws()
+    .withProjectedCoordinateLaws().withShortDecimalCoefficients()
+    .withNestedCoordinateLaws().withInnerCoordinateCoefficients()
+    .withSharedSubexpressions().withTranslatedResponses();
+var optionen = translated.withStableFormulaCandidates();
+var ergebnis = RegelsucheDiscovery.discoverEquationsWithOptions(
+    eingaenge, zielwerte, optionen);
+var auswahl = ergebnis.parsimonious().or(ergebnis::best);
+```
+
+Im [isolierten Vergleich](research/translated-stability/README.md) auf 96 bewusst
+angereicherten, bereits bekannten Entwicklungsfällen steigen strenge numerische Treffer
+damit von 27 auf 30; nichtendliche Fälle sinken von 24 auf 21. Alle drei Gewinne stammen
+aus einer bekannten Familie. Auf zwölf anschließend nach festem Protokoll konstruierten
+Ziehungen steigen die Treffer von sechs auf neun, mit drei Gewinnen bei Wurzelquotienten
+und unveränderten affinen sowie Rauschkontrollen. Die getrennte Unterlaufkorrektur des
+äußeren Exponentialmodells ist in derselben Studie als eigener Faktor gemessen. Diese
+Ergebnisse begründen die optionale Zusammensetzung, keine allgemeine Rangverbesserung
+oder Änderung des Standardprofils.
+
 ### Eine entdeckte Formel mit neuen Messungen verfeinern
 
 Ein früheres Discovery-Ergebnis lässt sich auch als Ganzes weitergeben. Die Kombination `options.withPrior(frueheresErgebnis).withResidualRefinement()` erprobt seinen früheren Gewinner als Ausgangspunkt für eine Korrektur. Auf den neuen Trainingsdaten konkurriert diese mit den frisch gefundenen Formeln. Der [Transfervergleich](research/learned-residual-transfer/README.md) erfasst den Aufwand für den Erwerb und die spätere Anpassung getrennt.
