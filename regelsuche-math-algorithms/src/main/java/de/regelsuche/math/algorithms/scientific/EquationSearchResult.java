@@ -1,5 +1,6 @@
 package de.regelsuche.math.algorithms.scientific;
 
+import java.util.Comparator;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
@@ -172,6 +173,46 @@ public record EquationSearchResult(int featureCount, int fitRows, int interiorVa
                                 Optional<RankedEquation> parsimonious) {
         this(featureCount, fitRows, interiorValidationRows, edgeValidationRows, ranked, measurement,
                 parsimonious, List.of());
+    }
+
+    /**
+     * Selects by the worse validation NMSE with a caller-chosen finite nonnegative error floor:
+     * {@code max(errorFloor, interiorNmse, edgeNmse) * (1 + 0.01 * complexity)}.
+     * The floor is dimensionless, in squared target-variation units, and expresses the caller's
+     * resolution rather than an estimate of measurement noise. The standard floor is {@code 1e-15};
+     * a smaller floor distinguishes more nearly exact fits, including numerical rounding differences.
+     * Ties prefer lower complexity, then expression order, as in the standard ranking.
+     * Only candidates with finite nonnegative NMSEs on both folds participate.
+     * Returns an existing entry without changing its stored standard {@code selectionScore},
+     * the ranked list, or the other selections. No new fitting or predictions are performed.
+     */
+    public Optional<RankedEquation> nmseSelection(double errorFloor) {
+        if (!Double.isFinite(errorFloor) || errorFloor < 0) {
+            throw new IllegalArgumentException("errorFloor must be finite and nonnegative");
+        }
+        double floor = errorFloor == 0 ? 0 : errorFloor;
+        Comparator<RankedEquation> order = (left, right) -> compareNmseScores(left, right, floor);
+        return ranked.stream()
+                .filter(candidate -> candidate.interiorNmse() >= 0 && candidate.edgeNmse() >= 0
+                        && Double.isFinite(candidate.interiorNmse()) && Double.isFinite(candidate.edgeNmse()))
+                .min(order.thenComparingInt(candidate -> candidate.model().complexity())
+                        .thenComparing(candidate -> candidate.model().expression()));
+    }
+
+    private static int compareNmseScores(RankedEquation left, RankedEquation right, double floor) {
+        double a = Math.max(floor, Math.max(left.interiorNmse(), left.edgeNmse()));
+        double b = Math.max(floor, Math.max(right.interiorNmse(), right.edgeNmse()));
+        double leftPenalty = 1 + 0.01 * left.model().complexity();
+        double rightPenalty = 1 + 0.01 * right.model().complexity();
+        double leftScore = a * leftPenalty;
+        double rightScore = b * rightPenalty;
+        if (Double.isInfinite(leftScore) && Double.isInfinite(rightScore)) {
+            // A legal large floor must not hide a resolved difference through product overflow.
+            double scale = Math.max(a, b);
+            leftScore = (a / scale) * leftPenalty;
+            rightScore = (b / scale) * rightPenalty;
+        }
+        return Double.compare(leftScore, rightScore);
     }
 
     /**

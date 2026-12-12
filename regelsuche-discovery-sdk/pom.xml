@@ -132,6 +132,7 @@
         <outputDirectory>${project.build.directory}/dynamics-strict-test-classes</outputDirectory>
         <testIncludes>
           <testInclude>**/DynamicsDiscoveryTest.java</testInclude>
+          <testInclude>**/FeedbackRefinementDiscoveryTest.java</testInclude>
           <testInclude>**/DarbouxDiscoveryTest.java</testInclude>
           <testInclude>**/InverseOscillatorDiscoveryTest.java</testInclude>
           <testInclude>**/InverseControlPlatformTest.java</testInclude>

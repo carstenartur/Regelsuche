@@ -42,6 +42,7 @@ import de.regelsuche.math.algorithms.scientific.RepeatedEquationValidation;
 import de.regelsuche.math.algorithms.scientific.ConditionedWaveform;
 import de.regelsuche.math.algorithms.scientific.FrequencyLawResult;
 import de.regelsuche.math.algorithms.scientific.PolynomialFeedback;
+import de.regelsuche.math.algorithms.scientific.PolynomialFeedbackRefinement;
 import de.regelsuche.math.algorithms.scientific.OscillatorBalance;
 import de.regelsuche.math.algorithms.scientific.SinusoidalExcitation;
 import de.regelsuche.math.algorithms.sequence.BinomialPowerIdentities;
@@ -322,6 +323,16 @@ public final class RegelsucheDiscovery {
     public static Optional<PolynomialFeedback.Selection> discoverFeedbackLaw(double[] inputs, double[] outputs,
             int split, int warmup, List<PolynomialFeedback.Shape> candidates, double relativeTolerance) {
         return PolynomialFeedback.select(inputs, outputs, split, warmup, candidates, relativeTolerance);
+    }
+
+    /**
+     * Optional bounded free-run refinement using fitting observations only.
+     * Select any returned improvement on independent validation trajectories;
+     * a local fitting improvement is not a stability or generalization guarantee.
+     */
+    public static PolynomialFeedbackRefinement.Result refineFeedbackLaw(PolynomialFeedback.Model seed,
+            double[] inputs, double[] outputs, int warmup, PolynomialFeedbackRefinement.Options options) {
+        return PolynomialFeedbackRefinement.refine(seed, inputs, outputs, warmup, options);
     }
 
     /** Fits an implicit harmonic balance from whole measured periods without numerical differentiation. */

@@ -265,10 +265,22 @@ final class SparseAdditiveSearch {
             return new EquationModel(family, expression.toString(), complexity, parameters, formula);
         }
         double offset = intercept;
-        return new EquationModel(family, expression.toString(), complexity, parameters, row -> {
+        ToDoubleFunction<double[]> prediction = row -> {
             double result = offset;
             for (Summand term : retained) result += term.coefficient * term.factor.applyAsDouble(row);
             return result;
-        });
+        };
+        var nativeTerms = terms.stream().map(term -> ScientificNativeProgram.of(term.column.evaluate)).toList();
+        if (nativeTerms.stream().allMatch(java.util.Optional::isPresent)) {
+            prediction = ScientificNativeProgram.describe(prediction, () -> {
+                var program = ScientificNativeProgram.literal(offset);
+                for (int i = 0; i < terms.size(); i++) {
+                    program = program.add(ScientificNativeProgram.literal(terms.get(i).slope)
+                            .multiply(nativeTerms.get(i).orElseThrow()));
+                }
+                return program;
+            });
+        }
+        return new EquationModel(family, expression.toString(), complexity, parameters, prediction);
     }
 }

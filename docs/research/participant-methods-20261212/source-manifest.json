@@ -1,0 +1,27 @@
+{
+  "note": "Local source commits identify the frozen development executions. Published thematic commits can have different Git ancestry. Source SHA-256 values bind the relevant bytes; reversing review-corrections.patch restores the original two changed source files.",
+  "snapshots": [
+    {
+      "label": "original",
+      "local_source_commit": "6c5d129a3896c5ee4da682b406e584fc6748a412",
+      "sources": {
+        "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/PolynomialFeedbackRefinement.java": "46d26b3e5620450868cc1ebab3f2ec306b72c9f174416f50e23e4cbbe8fcaa2c",
+        "regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/PolynomialFeedbackRefinementTest.java": "c9cc96720d28340d6d05900f3e357d08f6129d8b03418f65612626159f41f40e",
+        "regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/PolynomialFeedbackRefinementStudyTest.java": "d963743d2dc151620545956e1807641091b263b64edeb604e66f3c615baed394",
+        "docs/research/participant-methods-20261212/PROTOCOL.md": "81e8fce01dbe16dc5b8920b5e57bc9b92fba02ed4441078f0b91168a1af1cc50"
+      },
+      "results_sha256": "aa7d46f2a7009d85e63a57628035dcd46aea6317a65612daf69b7a111cb72e95"
+    },
+    {
+      "label": "reviewed",
+      "local_source_commit": "9feacf47a5193c54aad446625686be8d76c76b33",
+      "sources": {
+        "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/PolynomialFeedbackRefinement.java": "acd32daa1bb2745536a181af412458ab4efee5574cfdfd812c8a0b1d4e0cd12b",
+        "regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/PolynomialFeedbackRefinementTest.java": "e689359198b9de36f74d3c6f29eb3f2ef8036e0027a07493aa336cf0547b83cb",
+        "regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/PolynomialFeedbackRefinementStudyTest.java": "d963743d2dc151620545956e1807641091b263b64edeb604e66f3c615baed394",
+        "docs/research/participant-methods-20261212/PROTOCOL.md": "81e8fce01dbe16dc5b8920b5e57bc9b92fba02ed4441078f0b91168a1af1cc50"
+      },
+      "results_sha256": "76e62245b2441c6b66a6e4356649c5aec8fc909a76998d693b576b2e41d880ce"
+    }
+  ]
+}
