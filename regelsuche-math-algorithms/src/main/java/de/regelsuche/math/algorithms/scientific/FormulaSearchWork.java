@@ -12,6 +12,8 @@ final class FormulaSearchWork {
     private long reservedGenerationEvaluations;
     private int reservedCandidates;
     private boolean exhausted;
+    private boolean interactiveGrants;
+    private boolean fixedReservations;
 
     FormulaSearchWork(EquationCandidateBudget budget) { this(EquationCandidateWorkBudget.from(budget)); }
 
@@ -34,7 +36,7 @@ final class FormulaSearchWork {
     }
 
     FormulaSearchWork reserve(int candidateShare, long evaluationShare, long generationShare) {
-        if (shared != null || candidates != 0 || evaluations != 0 || generationEvaluations != 0) {
+        if (shared != null || interactiveGrants || candidates != 0 || evaluations != 0 || generationEvaluations != 0) {
             throw new IllegalStateException("reserve all shares before executing work");
         }
         if (candidateShare < 0 || evaluationShare < 0
@@ -46,7 +48,30 @@ final class FormulaSearchWork {
         reservedCandidates += candidateShare;
         reservedEvaluations += evaluationShare;
         reservedGenerationEvaluations += generationShare;
+        fixedReservations = true;
         return new FormulaSearchWork(budget.allowance(candidateShare, evaluationShare), this, generationShare);
+    }
+
+    /**
+     * A sequential grant from actual remaining work. Unlike fixed reservations, an unused
+     * grant does not withhold work from the next stage. Every actual charge still reaches
+     * this parent, so even an accidentally retained child cannot exceed the global ledger.
+     */
+    FormulaSearchWork interactiveShare(int stagesLeft) {
+        if (shared != null || fixedReservations) {
+            throw new IllegalStateException("interactive grants cannot mix with fixed reservations");
+        }
+        if (stagesLeft < 1) throw new IllegalArgumentException("expected a remaining stage");
+        var left = remaining();
+        int candidateShare = (int) ceilingShare(left.maxCandidates(), stagesLeft);
+        long evaluationShare = ceilingShare(left.maxEvaluations(), stagesLeft);
+        long generationShare = ceilingShare(generationRemaining(), stagesLeft);
+        interactiveGrants = true;
+        return new FormulaSearchWork(budget.allowance(candidateShare, evaluationShare), this, generationShare);
+    }
+
+    private static long ceilingShare(long remaining, int stages) {
+        return remaining / stages + (remaining % stages == 0 ? 0 : 1);
     }
 
     long evaluations() { return evaluations; }

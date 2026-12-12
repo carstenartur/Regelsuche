@@ -13,17 +13,17 @@ erhalten; kein Profil aktiviert die Provider automatisch.
 ## Auswahl und Grenzen
 
 `EquationProviderPlan.named(...)` akzeptiert `none`, `bidirectional`,
-`projected-response`, `polynomial-modulation`, `additive-knots`, `log-integral`
-und `knot-interactions` sowie Kommalisten ohne Wiederholungen. `portfolio` wählt
+`projected-response`, `polynomial-modulation`, `additive-knots`, `log-integral`,
+`knot-interactions` und `dynamic-sparse` sowie Kommalisten ohne Wiederholungen. `portfolio` wählt
 weiterhin die bisherigen fünf Anbieter in der genannten Reihenfolge, ohne
-Knickprodukte. Unbekannte Namen, leere Einträge und Wiederholungen werden
+Knickprodukte und dynamisches Wörterbuch. Unbekannte Namen, leere Einträge und Wiederholungen werden
 abgewiesen. Die Reihenfolge bleibt Teil der Konfiguration.
 
 Die Namen `none` und `bidirectional` erzeugen weiterhin den unveränderten
 dreikomponentigen `EquationProviderConfiguration`-Record mit seiner v1-Identität.
 Die neuen Konfigurationen verwenden `EquationProviderPortfolio` und typisierte
 Einträge `Bidirectional`, `ProjectedResponse`, `PolynomialModulation`,
-`AdditiveKnots`, `LogIntegral` und `KnotInteractions`. Jeder Eintrag übernimmt den vollständigen
+`AdditiveKnots`, `LogIntegral`, `KnotInteractions` und `DynamicSparse`. Jeder Eintrag übernimmt den vollständigen
 bestehenden `Limits`-Record des Kernanbieters.
 
 | Anbieter | Eigene Standardgrenzen je Aufruf |
@@ -34,6 +34,7 @@ bestehenden `Limits`-Record des Kernanbieters.
 | Additive Knicke | 12 Knoten je Spalte, 4 Terme, 16 Vorschläge, 2 Mio. lokale Vorverarbeitungseinheiten |
 | Knickprodukte | 6 Knoten je Spalte, 4 Produktterme, 8 QR-Vorauswahlen je Schritt, 8 Vorschläge, 2 Mio. lokale Vorverarbeitungseinheiten |
 | Log-Integral | 512 Zeilen, 64 Strukturen, 8 Vorschläge, 300.000 Vorverarbeitungseinheiten, 20.000 primitive Arbeitseinheiten, je 2 Mio. Knotenauswertungen und lineare Algebraeinheiten |
+| Dynamisches Wörterbuch | 96 Zeilen, 256 Spalten, 4 Sparse-Terme, 2 Wachstumsrunden, 24 Vorschläge, 5 Mio. instrumentierte Knotenoperationen und 20 Mio. getrennte dimensionsbasierte Algebraeinheiten |
 
 Knickprodukte verbinden jeweils zwei verschiedene Eingangsachsen. Im
 [konstruierten Vergleich](../research/knot-interactions-20261212/README.md)
@@ -49,16 +50,38 @@ und 32 Parameter; der Fitter erhält höchstens 24 Iterationen. Die Population
 beträgt 64, die optionale rekursive Grenze 6 Generationen, der Seed 4721.
 `FAIR` reserviert feste Anteile pro Anbieter und gegebenenfalls rekursiver Stufe;
 ungenutzte Anteile werden nicht neu verteilt. Die breiteren Grenzen sind
-ausdrücklich optional und werden vollständig serialisiert.
+ausdrücklich optional und werden vollständig serialisiert. `INTERACTIVE` ist
+eine zusätzliche ausdrückliche Zuteilung: Jeder Anbieter läuft einmal in der
+festgelegten Reihenfolge, bekommt einen Anteil der tatsächlich verbleibenden
+Arbeit und sieht ein begrenztes Archiv der zuvor auf Fitdaten angepassten
+Formeln. Weder Validierungsdaten noch Validierungswerte steuern dieses Archiv.
+Details und Grenzen stehen im [Interaktionsvertrag](../research/hybridsr-interaction-20261212/README.md).
 
 Die zusätzliche gemeinsame Generationszulage beträgt 20 Mio. Operationen der
 Einheit `formula-nodes-and-scalar-transforms/v1`. Der bidirektionale Anbieter
-instrumentiert diese Einheit. Die anderen Anbieter besitzen weiterhin ihre
+und das dynamische Wörterbuch instrumentieren diese Einheit. Die anderen Anbieter besitzen weiterhin ihre
 eigenen begrenzten Vorverarbeitungsrechnungen; diese werden nicht in die
 gemeinsame Generationszahl umetikettiert. Eine gemeinsame Generationszahl null
 behauptet daher keine Vorverarbeitungsarbeit null. `withBudget(...)` verändert
 den gemeinsamen Rahmen; lokale Grenzen bleiben explizit in den Einträgen.
 Diese deterministischen Grenzen sind keine CPU- oder Wandzeitmessungen.
+
+Das [dynamische Wörterbuch](../research/dynamic-sparse-20261212/README.md) ergänzt
+die bestehenden festen Sparse-Grammatiken durch wiederholte Erweiterung aus
+angepassten Ausdrücken und ausgewählten Termen. `maxRounds=0` liefert dieselbe
+Anfangsbasis ohne Wachstum für direkte Ablationen. Logarithmische Produkte
+setzen ein einheitliches beobachtetes Vorzeichen voraus; undefinierte Terme
+werden verworfen. Alle Vorschläge laufen durch den gemeinsamen Formel-Fitter
+und dieselben Holdouts. Der Anbieter ist keine vollständige HybridSR-Portierung.
+
+`DynamicSparseEquationCandidates.Limits.withBeam(4, 8)` aktiviert zusätzlich
+eine explizite begrenzte Suche über vier Sparse-Trägermengen und je acht
+Korrelationsvorschläge pro Erweiterung. Tatsächlicher QR-Anpassungsfehler
+entscheidet zwischen diesen Vorschlägen. Jeder Probe-Fit belastet denselben
+lokalen Algebraetat. Die Grenzen sind höchstens 16 Trägermengen und 32
+Vorschläge. Die bisherige Greedy-Konfiguration und ihre kanonischen Bytes
+bleiben die Vorgabe. Der [gesonderte Vergleich](../research/dynamic-sparse-beam-20261212/README.md)
+unterscheidet Rohvorschlagsabdeckung, gemeinsame Fits und ausgewählte Modelle.
 
 Modulation und Log-Integral erwarten einen einzelnen skalaren Graphen. Die
 gruppierten SDK-Einstiege weisen diese Anbieter vor ihrem Aufruf ab. Für
