@@ -148,7 +148,7 @@ class RegelsucheRegressor(RegressorMixin, BaseEstimator):
     """Select a validated equation on the original feature and target units."""
 
     def __init__(self, max_time=45, profile="joint", selection="parsimonious", export_candidates=False,
-                 provider="none", provider_config=None, export_native=False):
+                 provider="none", provider_config=None, export_native=False, search_time=None):
         self.profile = profile
         self.selection = selection
         self.max_time = max_time
@@ -156,6 +156,7 @@ class RegelsucheRegressor(RegressorMixin, BaseEstimator):
         self.provider = provider
         self.provider_config = provider_config
         self.export_native = export_native
+        self.search_time = search_time
 
     def fit(self, X, y):
         start = time.monotonic()
@@ -165,10 +166,14 @@ class RegelsucheRegressor(RegressorMixin, BaseEstimator):
                     "cv_rejected_", "cv_models_", "candidate_models_", "raw_candidates_", "candidate_sources_",
                     "candidate_symbolic_ranks_", "pool_count_", "selected_pool_index_", "provider_configuration_",
                     "provider_names_", "provider_evidence_", "native_program_", "native_limitations_",
-                    "native_semantics_", "native_classpath_", "ordered_formula_"):
+                    "native_semantics_", "native_classpath_", "ordered_formula_", "search_millis_", "search_termination_"):
             self.__dict__.pop(key, None)
         if not math.isfinite(self.max_time) or self.max_time <= 0:
             raise ValueError("max_time must be positive and finite")
+        if self.search_time is not None and (isinstance(self.search_time, bool)
+                or not math.isfinite(self.search_time) or not 0 <= self.search_time <= 3600
+                or self.search_time >= self.max_time):
+            raise ValueError("search_time must be finite, 0 to 3600 seconds, and less than max_time")
         if self.profile not in PROFILES:
             raise ValueError(f"Unknown profile {self.profile!r}, expected one of {PROFILES}")
         if self.selection not in SELECTIONS:
@@ -206,6 +211,16 @@ class RegelsucheRegressor(RegressorMixin, BaseEstimator):
             command.extend(("--export-candidates", "true"))
         if self.export_native:
             command.extend(("--export-native", "true"))
+        search_millis = None
+        if self.search_time is not None:
+            # This explicit inner allowance does not enlarge the existing end-to-end hard cap.
+            # Keep the caller's reserved startup/export margin after Python preparation too.
+            remaining = self.max_time - (time.monotonic() - start)
+            if remaining <= 0:
+                raise TimeoutError("Regelsuche exceeded its fit budget before JVM startup")
+            reserve = self.max_time - self.search_time
+            search_millis = max(0, math.floor(min(self.search_time, remaining - reserve) * 1000))
+            command.extend(("--search-millis", str(search_millis)))
         run = subprocess.run(
             command,
             input=request,
@@ -226,6 +241,14 @@ class RegelsucheRegressor(RegressorMixin, BaseEstimator):
             raise ValueError("SDK did not confirm profile and selection. Rebuild the patched SDK.")
         if not fields.get("FORMULA") or not fields.get("FAMILY"):
             raise ValueError("Expected one validated SDK equation with family")
+        search = {}
+        if search_millis is not None:
+            if (fields.get("SEARCH_MILLIS") != str(search_millis)
+                    or fields.get("SEARCH_TERMINATION") not in ("COMPLETED", "TIME_LIMIT", "CANCELLED")):
+                raise ValueError("SDK did not confirm the requested cooperative search deadline")
+            search = dict(search_millis_=search_millis, search_termination_=fields["SEARCH_TERMINATION"])
+        elif "SEARCH_MILLIS" in fields or "SEARCH_TERMINATION" in fields:
+            raise ValueError("Unexpected SDK search deadline diagnostics")
         cv = _cv_diagnostics(fields, self.selection, rows) if self.selection in CV_SELECTIONS else {}
         providers = _provider_diagnostics(fields, bool(provider_args), provider_names, self.provider_config, self.selection)
         rank, count = int(fields.get("RANK", -1)), int(fields.get("CANDIDATES", -1))
@@ -241,6 +264,7 @@ class RegelsucheRegressor(RegressorMixin, BaseEstimator):
         native = _native_export(fields, self.export_native, columns, classpath)
         if time.monotonic() - start > self.max_time:
             raise TimeoutError("Regelsuche exceeded its fit budget")
+        self.__dict__.update(search)
         self.__dict__.update(cv)
         self.__dict__.update(providers)
         self.__dict__.update(exported)

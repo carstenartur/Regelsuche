@@ -42,6 +42,18 @@ listed. The Maven publication test retains the partial diagnostic and fails. Sou
 not the execution history of arbitrary pre-existing local outputs; use a clean
 checkout and the unchanged gate lifecycle for acceptance.
 
+The release consumer `MavenReleaseCiQualificationTest` separately authenticates
+the exact repository's completed main-push CI run, its latest attempt, all
+required successful jobs and the final collection/upload steps. It verifies
+GitHub's artifact digest, original upload time, every retained byte binding,
+native passing outcomes and the collection commit/tree against the clean release
+source. It refuses missing, skipped, failed, stale, PR or fork execution evidence.
+Only that combined authenticated execution and source-bound collection may
+qualify a new release without repeating the full CI lifecycle. The collector's
+`COMPLETE` claim remains an availability claim. Release metadata validation,
+fresh packaging, SDK checks and publication are still executed separately;
+the qualification receipt is bound into the release manifest.
+
 The collector requires the policies' threshold, baseline and exception fields
 and the reference inventories needed to retain their files. Empty or scalar
 selectors and manifests cannot skip a section. These are structural availability

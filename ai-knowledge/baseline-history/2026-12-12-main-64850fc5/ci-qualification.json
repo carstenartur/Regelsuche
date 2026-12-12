@@ -1,0 +1,39 @@
+{
+  "schema": "regelsuche.accepted-main-original-pr-qualification/v1",
+  "acceptedCommit": "64850fc511e3b611bb6ffa081d3682f42d327e08",
+  "testedCheckout": "2a0e07193ac5c26e386248c18f897e0ddd048c01",
+  "tree": "8a40439f6fbadc240f069538c6ad00940ad80c0e",
+  "run": 49003753193,
+  "event": "pull_request",
+  "head": "fa61176194cf27be9a468e06ec644abe6dc40762",
+  "runAttempt": 1,
+  "runConclusion": "success",
+  "actualCiCheckJob": 150757880548,
+  "checks": 30,
+  "successfulChecks": 23,
+  "conditionalSkippedChecks": 7,
+  "ciWorkflowJobs": 22,
+  "successfulCiJobs": 15,
+  "conditionalSkippedCiJobs": 7,
+  "sourceAuthoritiesSuccessful": 14,
+  "requiredAggregateSteps": [
+    "Verify complete cross-authority coverage and render standard JaCoCo pages",
+    "Collect complete checkout-owned quality acceptance evidence",
+    "Record complete verification authority"
+  ],
+  "allRequiredAggregateStepsSuccessful": true,
+  "skippedJobNames": [
+    "Complete encoders on ${{ matrix.runner }}",
+    "JMH precision study replica ${{ matrix.replicate }}",
+    "JMH precision study v2 replica ${{ matrix.replicate }}",
+    "Pinned SRBF framework qualification",
+    "Publish generated reports",
+    "Retained JMH precision study analysis",
+    "Retained JMH precision study v2 analysis"
+  ],
+  "reportPublication": "skipped for pull_request event",
+  "mainPushCompletionClaimed": false,
+  "originalApiRunCreatedAt": "2026-12-12T17:26:26Z",
+  "originalApiRunUpdatedAt": "2026-12-12T19:03:20Z",
+  "mergedAt": "2026-12-12T19:03:58Z"
+}
