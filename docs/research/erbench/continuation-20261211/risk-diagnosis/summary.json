@@ -1,0 +1,95 @@
+{
+  "schema": "saved-native-risk-diagnosis/v1",
+  "draws": 768,
+  "families": 256,
+  "counts": {
+    "submitted-joint": {
+      "FINITE_NONEXTREME": 710,
+      "numerical_pass": 132,
+      "observed_nonfinite_points": 2156,
+      "external_points": 129408,
+      "finite_rmse_exactly_reproduced": 737,
+      "FINITE_EXTREME": 27,
+      "OBSERVED_NONFINITE": 31,
+      "diagnosed_nonfinite_cases_matching_native_mask": 26,
+      "unexplained_native_nonfinite_points": 277
+    },
+    "translated": {
+      "FINITE_NONEXTREME": 723,
+      "numerical_pass": 292,
+      "observed_nonfinite_points": 1483,
+      "external_points": 129408,
+      "finite_rmse_exactly_reproduced": 743,
+      "FINITE_EXTREME": 20,
+      "OBSERVED_NONFINITE": 24,
+      "diagnosed_nonfinite_cases_matching_native_mask": 18,
+      "unexplained_native_nonfinite_points": 373,
+      "MISSING_NATIVE": 1
+    }
+  },
+  "transitions": {
+    "FINITE_EXTREME->FINITE_EXTREME": 20,
+    "FINITE_EXTREME->FINITE_NONEXTREME": 6,
+    "FINITE_EXTREME->OBSERVED_NONFINITE": 1,
+    "FINITE_NONEXTREME->FINITE_NONEXTREME": 704,
+    "FINITE_NONEXTREME->MISSING_NATIVE": 1,
+    "FINITE_NONEXTREME->OBSERVED_NONFINITE": 5,
+    "OBSERVED_NONFINITE->FINITE_NONEXTREME": 13,
+    "OBSERVED_NONFINITE->OBSERVED_NONFINITE": 18
+  },
+  "paired": {
+    "numerical": {
+      "0->0": 475,
+      "0->1": 161,
+      "1->0": 1,
+      "1->1": 131
+    },
+    "extreme": {
+      "0->0": 704,
+      "0->1": 6,
+      "1->0": 19,
+      "1->1": 39
+    }
+  },
+  "witnessed_operation_case_counts_nonexclusive": {
+    "submitted-joint": {
+      "power_zero_base_negative_exponent": 1,
+      "sqrt_negative_argument": 4,
+      "exp_overflow_or_nonfinite": 12,
+      "power_negative_base_noninteger_exponent": 3,
+      "log_negative_argument": 7,
+      "log_zero_argument": 1,
+      "multiplication_overflow": 1
+    },
+    "translated": {
+      "power_zero_base_negative_exponent": 1,
+      "division_zero_denominator": 2,
+      "log_zero_argument": 7,
+      "exp_overflow_or_nonfinite": 5,
+      "power_negative_base_noninteger_exponent": 3,
+      "log_negative_argument": 5,
+      "sqrt_negative_argument": 1
+    }
+  },
+  "source_summary_counts": {
+    "submitted-joint": {
+      "nonfinite": 31,
+      "extreme": 58,
+      "missing_predictions": 0,
+      "numerical": 132
+    },
+    "translated": {
+      "nonfinite": 25,
+      "extreme": 45,
+      "missing_predictions": 1,
+      "numerical": 292
+    }
+  },
+  "limits": [
+    "Post-hoc diagnostic on public historical panel, not confirmatory evidence.",
+    "No new fits, no model changes, no official symbolic scoring, no new export pass/fail decisions.",
+    "Operation witnesses are nonexclusive and do not establish the model-selection cause.",
+    "Missing vectors remain unknown; process exit code None does not establish OOM or timeout.",
+    "No sampled zero denominator is not proof of pole-free behavior between sampled coordinates."
+  ]
+}

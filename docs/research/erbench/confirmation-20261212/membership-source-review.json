@@ -1,0 +1,27 @@
+{
+  "all_passed": true,
+  "checks": {
+    "complete_ordered_cases_equal_frozen_membership": true,
+    "excluded_exact_manifest": true,
+    "grouping_source_hash_matches": true,
+    "holdout_1065": true,
+    "new_old_overlap_zero": true,
+    "prior_exact_declared_256_family_set": true,
+    "prior_manifest_hash_matches": true,
+    "public_source_hash_matches": true,
+    "remaining_809": true,
+    "selected_256": true
+  },
+  "execution_freeze_approved": false,
+  "grouping_sha256": "4f6423177ab72dd6bab63257b50f216bca45dc1a6681199331df91a752d331c4",
+  "membership_sha256": "113a2d5aaf8f0732ee8a87c0fb2a23d50d91ca89276f4067de23f6f39f2f6942",
+  "method": "Read author CSV and previous manifest; load only frozen AST shape/digest function definitions; independently derive previous exclusions/new salted ordering/representatives/case IDs and compare every ordered case.",
+  "no_fits_executed": true,
+  "no_observations_generated": true,
+  "observed_utc": "2026-12-12T00:55:38.477764+00:00",
+  "prior_manifest": "/tmp/regelsuche-translated-confirmation-20261212/inputs/restored/study/sealed-scoring/manifest.json",
+  "prior_manifest_sha256": "fab1b272a6843426f105289af39af24785b9fe3a24dc2d23172e528ed29fe8bc",
+  "schema": "regelsuche-erbench-confirmation-independent-source-membership-review/v1",
+  "source_sha256": "03c0ceb53ed0348650c0a94ed5cd1e452325d2b7c7d3be68f9a458316eda33b1",
+  "source_train_csv": "/tmp/regelsuche-translated-confirmation-20261212/inputs/restored/source/author-data/train.csv"
+}

@@ -1,0 +1,1950 @@
+{
+  "all_git_object_hashes_match": true,
+  "all_paths_bound_to_historical_tree": true,
+  "blobs": [
+    {
+      "oid": "3c592e0d886ac5f95be42f07ea8f6120c8c337eb",
+      "paths": [
+        ".gitattributes"
+      ],
+      "sha256": "7a754fc4731f2c1dc45ba453fcba3a196e530c58842c35a1d6c84e800e62cd01",
+      "size": 3464
+    },
+    {
+      "oid": "6e603e8e41340b27e33bfe1162af0f000d21ae3e",
+      "paths": [
+        ".github/dependabot.yml"
+      ],
+      "sha256": "7a3946f711b20db194b839d8e477d814bd4bfd8e62b0820a8a3a746dbf4c1422",
+      "size": 3040
+    },
+    {
+      "oid": "b109c80b955b81a5a45ac541bc6ec475a3ed6a12",
+      "paths": [
+        ".github/workflows/gradle.yml"
+      ],
+      "sha256": "9ff88c1dbd9152bbc64f5303b852e416272e88f9b28ed16e64a3377dd52726e4",
+      "size": 70782
+    },
+    {
+      "oid": "ef16a073b6c71b657bb3c9077cf3b67b54c8d506",
+      "paths": [
+        "Dockerfile"
+      ],
+      "sha256": "95f5fda15764ef652f864dd9595e269db69d2a61d9e33c96b01e74e6033f08aa",
+      "size": 6960
+    },
+    {
+      "oid": "a84f8c3981540e5d2eebcf22fef9be9d9a3a5e07",
+      "paths": [
+        "Dockerfile.comparative-benchmarks"
+      ],
+      "sha256": "316d37b4837bc68623f82f73eec6fcc28f43e276e405262439a9f4fb6b4adca7",
+      "size": 2948
+    },
+    {
+      "oid": "f3a44f85ffbc6c0a27a86ccfecd2ba27602de066",
+      "paths": [
+        "Dockerfile.external-polynomial"
+      ],
+      "sha256": "073078528ee537e5f972c8e860e3d739a328114940392ad9cab8851086f1c0be",
+      "size": 749
+    },
+    {
+      "oid": "92d69d415d983bf53a782167a6612f35be3e1491",
+      "paths": [
+        "Dockerfile.external-proofs"
+      ],
+      "sha256": "1e069fa9adc40d3c5dc0c79c94ca6376c3e761817cb5fd4d949452aafa9df7a4",
+      "size": 1418
+    },
+    {
+      "oid": "71156c7045117210b1651faed88ac8a08b8df14d",
+      "paths": [
+        "Dockerfile.external-python"
+      ],
+      "sha256": "766d8b7ff2db70d35d3dca3eb03df5d57376c86e118c7eea6b316b932428f388",
+      "size": 703
+    },
+    {
+      "oid": "01f13d0430c37d16a262032b2f3294747c518ccf",
+      "paths": [
+        "Dockerfile.visual-regression"
+      ],
+      "sha256": "61c46be27068820cfa1185a8e7fd159800b18a7d64f2d3d0acea59f6aaf39677",
+      "size": 912
+    },
+    {
+      "oid": "124379fdcb8eabb60ca82e42fee16300b3f7d197",
+      "paths": [
+        "README.md"
+      ],
+      "sha256": "554caa51dce15e2f160123cecc71708fc9e4a2f44a4577c32defb7eeadace20a",
+      "size": 49117
+    },
+    {
+      "oid": "e3a9207b3eccc70f63edb29c67eae3cfaaf756a4",
+      "paths": [
+        "app/pom.xml"
+      ],
+      "sha256": "904cb1f92bf89c015a5288b7bbb4db5d4eddd1682fc9b8708236d60793d24081",
+      "size": 13190
+    },
+    {
+      "oid": "97b7ad7e403342ebf158f5201b34d570c625ba19",
+      "paths": [
+        "app/src/e2eTest/java/de/regelsuche/e2e/AdmissibleWorkbenchBrowserTest.java"
+      ],
+      "sha256": "86da5f8bdc2083c47e866021e8a4d084ac5550d2cdd7fac338b6b1f292170de2",
+      "size": 17465
+    },
+    {
+      "oid": "d80f7e5f3b502153e91a71a3c7b7521d75982afa",
+      "paths": [
+        "app/src/e2eTest/java/de/regelsuche/e2e/CandidateDossierBrowserTest.java"
+      ],
+      "sha256": "0a99d1be4ec8638b9b4aaee4acf44a05d445da0ebade532f6cd5de5602c1106d",
+      "size": 16733
+    },
+    {
+      "oid": "c5c4c7dd68639a4a087850e8d9cfe773cd64884c",
+      "paths": [
+        "app/src/e2eTest/java/de/regelsuche/e2e/DomainExportWorkspaceBrowserTest.java"
+      ],
+      "sha256": "4211277b10c0946dd43666503292018c335aaf009897cf5c694354ef87af34d0",
+      "size": 22457
+    },
+    {
+      "oid": "0fdd0273bdf7c1cd604f874e64e32868778020fd",
+      "paths": [
+        "app/src/e2eTest/java/de/regelsuche/e2e/LandingPageBrowserFlowTest.java"
+      ],
+      "sha256": "f76ee74524c29553ba59de54a03d47b45171422d73741c00c3ac8ecd930229d8",
+      "size": 41776
+    },
+    {
+      "oid": "1431cf5228b24c9395a80cba8694772cd0d2f8f6",
+      "paths": [
+        "app/src/e2eTest/java/de/regelsuche/e2e/MathRenderingVisualTest.java"
+      ],
+      "sha256": "98a84c4948c065299d00824499f38f66ea20442c6746011a9410523d2d116a15",
+      "size": 12049
+    },
+    {
+      "oid": "b468c368d18619befcbe2b242d1c962ae6905f98",
+      "paths": [
+        "app/src/e2eTest/java/de/regelsuche/e2e/NativeReplaySelectionBrowserTest.java"
+      ],
+      "sha256": "0f88d1821ebc9a29110a127a249d9c24846ab29f951913dae2566c530a720fe5",
+      "size": 36144
+    },
+    {
+      "oid": "dda9e384e5b2322c2fb28208f20ff91ac97e186c",
+      "paths": [
+        "app/src/e2eTest/java/de/regelsuche/e2e/OpenApiBrowserFlowTest.java"
+      ],
+      "sha256": "85d45c1c936a3d41eb130ec3ca73e1a6c0eb39548de2107bfd6ba797d9d45758",
+      "size": 4610
+    },
+    {
+      "oid": "b37391beddb5ed388a5eebfc9101626e81e6dd64",
+      "paths": [
+        "app/src/e2eTest/java/de/regelsuche/e2e/RetainedRunWorkbenchBrowserTest.java"
+      ],
+      "sha256": "da81e4fee5d690d66ac018b37d787dcb179d3d95d7ce3be2012e4cc263bcf6bb",
+      "size": 36854
+    },
+    {
+      "oid": "22ccd0636040414f31ad33afc68cec3a36994dde",
+      "paths": [
+        "app/src/e2eTest/java/de/regelsuche/e2e/SafeRuntimeBrowserTest.java"
+      ],
+      "sha256": "1241467b3248c536b6421703716c6b0ad4305c23ee2e60d1a486d6a1de82c552",
+      "size": 9437
+    },
+    {
+      "oid": "c0370e7b8e6841f0776074b619673ef1d9f4aa15",
+      "paths": [
+        "app/src/e2eTest/resources/run-workspace-state-controls.js"
+      ],
+      "sha256": "8adab09cfc3a10c1f1bd878f07cd0cdf005adf0942ae6bdd55335aaae0280b97",
+      "size": 5091
+    },
+    {
+      "oid": "788e5be66e1e6931f0bad1db8f5fec66a2cc6828",
+      "paths": [
+        "app/src/main/java/de/regelsuche/didactic/MisconceptionDetector.java"
+      ],
+      "sha256": "8748fa1857cfa653e569b2b8046a7f88806c5b4b4c62bd61a5296693c7ea36a5",
+      "size": 13425
+    },
+    {
+      "oid": "41ae2e4f833fdd5350a237c0050c92c910061c31",
+      "paths": [
+        "app/src/main/java/de/regelsuche/didactic/StudentStepValidator.java"
+      ],
+      "sha256": "0aaa5d128e01412dda0b8b6d548865f33233f351e824faea3140b18f10d7fad9",
+      "size": 5536
+    },
+    {
+      "oid": "d9e7b49ad3868168498ba8fcfd4d76af8485ba1e",
+      "paths": [
+        "app/src/main/java/de/regelsuche/didactic/analytics/DidacticAnalyticsService.java"
+      ],
+      "sha256": "396454f277c7a68f1639f8afeda0d158e982053be09dd5930a6fee1d5198a3d4",
+      "size": 4277
+    },
+    {
+      "oid": "2fb7ca3760b2922cddae337c797bb1893f895037",
+      "paths": [
+        "app/src/main/java/de/regelsuche/didactic/analytics/DidacticEvent.java"
+      ],
+      "sha256": "cf183c61e56d2c50704d78a9ff931620ab042b97edae526344ae6f4b3e9b8b17",
+      "size": 3272
+    },
+    {
+      "oid": "587c86ef9b80b499d14213c0480af253f9be8868",
+      "paths": [
+        "app/src/main/java/de/regelsuche/didactic/analytics/JsonFileDidacticEventStore.java"
+      ],
+      "sha256": "f8ef7f2833c8d5bd0f189c50e799d0e459515f589886a2401fd3859a78021290",
+      "size": 7960
+    },
+    {
+      "oid": "34cf3e989dc53d9fcbbe874a4f281910ac52fd4a",
+      "paths": [
+        "app/src/main/java/de/regelsuche/proof/CompositeProofWorker.java"
+      ],
+      "sha256": "742dcd7a06716be592763f8f276c12cf825f95c8875590684464834c2b71e2d4",
+      "size": 2825
+    },
+    {
+      "oid": "21e89ea7c4fb346b2b7086cec95db24d2b58b5c2",
+      "paths": [
+        "app/src/main/java/de/regelsuche/proof/LeanProofWorker.java"
+      ],
+      "sha256": "0356137c252b3de836559cf6489d78806e78c2729bf25d418a0b21104441f6d5",
+      "size": 2035
+    },
+    {
+      "oid": "ea36783367c146c743dccb7e920c45923823419c",
+      "paths": [
+        "app/src/main/java/de/regelsuche/proof/ProofJobScheduler.java"
+      ],
+      "sha256": "c491cf022d1da6a325f978d3443e3d7451d6b1a122eb25790593bfe32098c540",
+      "size": 17783
+    },
+    {
+      "oid": "09227f2e8a36b2486c2a1626f2e7c47f30631cf6",
+      "paths": [
+        "app/src/main/java/de/regelsuche/proof/ProofWorker.java"
+      ],
+      "sha256": "5ead21f4601d8ad342d204503e5c753e6407740b01ced7ad6e3b75050c2d4d62",
+      "size": 2629
+    },
+    {
+      "oid": "b39714b864df968d0002dd7a1543ea02a18e4ce0",
+      "paths": [
+        "app/src/main/java/de/regelsuche/proof/ProverExecutionResult.java"
+      ],
+      "sha256": "56d52c423e54622bd3122f2844079f20d624e01f522dd2f54ebaec4005d6f2d6",
+      "size": 1288
+    },
+    {
+      "oid": "0c86141df04dec8c1b801475e883619e35c607d4",
+      "paths": [
+        "app/src/main/java/de/regelsuche/proof/ProverExecutor.java"
+      ],
+      "sha256": "cacd8f379d6f3b3a3ddafd6e17a9e8f878e3cc7e33632c6e9cda3e7b51cd04da",
+      "size": 13573
+    },
+    {
+      "oid": "a1a996913e8bc069efbf0a88f9af0b090f05b7a2",
+      "paths": [
+        "app/src/main/java/de/regelsuche/proof/SmtProofWorker.java"
+      ],
+      "sha256": "f809669450151308f4e88844c75469b628130af5ec324640a8d9b088c5b5eb37",
+      "size": 2373
+    },
+    {
+      "oid": "5198152fff4880a7633a8bff0a5485cae837532f",
+      "paths": [
+        "app/src/main/java/de/regelsuche/web/DomainExportWorkspaceActions.java"
+      ],
+      "sha256": "2d1fedcf1e4fdb8696acd358358e1f2113c16d0788aa5fed5bd1b933295e0878",
+      "size": 20029
+    },
+    {
+      "oid": "dbcd192a8633778d1dd771b56ef99b8b43c9475f",
+      "paths": [
+        "app/src/main/java/de/regelsuche/web/ScopedCheckReceipts.java"
+      ],
+      "sha256": "c35a1de075f9313d9e42e43ff7565880b35d153b8cfa1ae56ca67085db46ff94",
+      "size": 5596
+    },
+    {
+      "oid": "f19b2036923f2da34e4e16dd280ce545eb3cad2d",
+      "paths": [
+        "app/src/main/java/de/regelsuche/web/WebWorkbenchServer.java"
+      ],
+      "sha256": "6d1de04beadec8bd4cc433d12d6a4d5989071617aec5607366d33ffeba99c96b",
+      "size": 170088
+    },
+    {
+      "oid": "2bc2b2f640bad1e7e62ccea5339efdbd848ba6a7",
+      "paths": [
+        "app/src/main/resources/web/app.js"
+      ],
+      "sha256": "9c2279595dbfd8be9ce075fceef0ca6dfe21abbe59dd565276a8289afb24b63d",
+      "size": 143314
+    },
+    {
+      "oid": "17345534090ab759651d68ef1dbe2d50cf6f78c0",
+      "paths": [
+        "app/src/main/resources/web/candidate-dossier-state.js"
+      ],
+      "sha256": "a6b78edec56f74505fbdf0fd9ef37e357fc9ecda2ba1e83ad29e3f6f3a48c42c",
+      "size": 15472
+    },
+    {
+      "oid": "74501096fe876256b8e23032a41fdb6639287128",
+      "paths": [
+        "app/src/main/resources/web/candidate-dossier.js"
+      ],
+      "sha256": "8f8f027b45e810c0c966b1ca7ade917195215b94605874b65a02eb1e95f33104",
+      "size": 41883
+    },
+    {
+      "oid": "0901d8a15df5f33f7ceab592431759fbee0bd63f",
+      "paths": [
+        "app/src/main/resources/web/candidate-occurrence-review.js"
+      ],
+      "sha256": "b370e3ad57b4f20ad1806ae7caab13182dead4dd93da27848257991c02b3d972",
+      "size": 11852
+    },
+    {
+      "oid": "2e49c855796850dcd544740a528e93be0714117b",
+      "paths": [
+        "app/src/main/resources/web/discovery-domains.js"
+      ],
+      "sha256": "b8c4f88076de9aebe3a370640c38a3031f2b93fa02a618c2b1ec67c4d5b9f992",
+      "size": 52472
+    },
+    {
+      "oid": "9fd20ee35785d778528d362361eaa06d3d4b4d5f",
+      "paths": [
+        "app/src/main/resources/web/index.html"
+      ],
+      "sha256": "7dc690c5e0f0d043b9370bd099484c4e657600cdac14127f1557c51ac96489ae",
+      "size": 47531
+    },
+    {
+      "oid": "88ea2690f95bb3783f5e2c8a3b83c636f315cb90",
+      "paths": [
+        "app/src/main/resources/web/openapi/index.html"
+      ],
+      "sha256": "d57428b6225201aedab8085373a1a3c00def4aec266614eeca8a23295444bd7a",
+      "size": 1276
+    },
+    {
+      "oid": "eb1018554abd8a3acc25096bcd191ed60254ad30",
+      "paths": [
+        "app/src/main/resources/web/openapi/openapi.json"
+      ],
+      "sha256": "ef1522b69081c90c0c6d6319330e272df377ee5cc55748331e6635704bafbef8",
+      "size": 155074
+    },
+    {
+      "oid": "2ef457a596090c5db1f2e45caa63eba21d4af4c6",
+      "paths": [
+        "app/src/main/resources/web/run-workspace-state.js"
+      ],
+      "sha256": "0d374c77edc1ab0ed844d0f7df8c890c83c3ba549286fc3b5e66e1d9c22dc008",
+      "size": 9258
+    },
+    {
+      "oid": "e8fb2707f5a9661d6e45f3a751a0f8015fad3bfe",
+      "paths": [
+        "app/src/main/resources/web/run-workspace.css"
+      ],
+      "sha256": "bcf3f32b9f30aef074003dd4a9ccf24649aa760d2420f02d99dd81d5edb0a6a4",
+      "size": 6167
+    },
+    {
+      "oid": "bd05a2ea03df170f11c5e104c4ba787eba2c48dc",
+      "paths": [
+        "app/src/main/resources/web/run-workspace.js"
+      ],
+      "sha256": "19f784679e294e2a331649ce2fc263df5150031faf4980f02dbde6a5db9b8b7b",
+      "size": 18130
+    },
+    {
+      "oid": "06db0e7f0a85085db230623c3dee8d14ca4268ea",
+      "paths": [
+        "app/src/main/resources/web/workbench-entry.js"
+      ],
+      "sha256": "87fd87e95e0767b78b419b80c9cb5ce1a8328adfd3b8ce13dbe6c26091f228ea",
+      "size": 14952
+    },
+    {
+      "oid": "5fe51b4a3ba27b5c9c5cc92388dcc07951ead17c",
+      "paths": [
+        "app/src/test/java/de/regelsuche/architecture/ArchitectureBoundariesTest.java"
+      ],
+      "sha256": "2c5b91a84b5628c105f06eef9b10ce6ce3d84022bcbdceab65749065980ac375",
+      "size": 16831
+    },
+    {
+      "oid": "38f835c44851dbd058e549457f27544787984cf6",
+      "paths": [
+        "app/src/test/java/de/regelsuche/architecture/AutopilotArchitectureBoundariesTest.java"
+      ],
+      "sha256": "846b3f41ddbf62056627ee1174146614e0bcc8303ed8705d529b090e37c5ec6d",
+      "size": 3586
+    },
+    {
+      "oid": "7e77803ea6c935627cb3a15b4c5fe2a9a553d915",
+      "paths": [
+        "app/src/test/java/de/regelsuche/architecture/ProofDockerfileBuildContextTest.java"
+      ],
+      "sha256": "9d884851176e638d70a219f5222540a695244d049c3f5900d1aec59af31b6aea",
+      "size": 6493
+    },
+    {
+      "oid": "00c2b5acbf1cc47a01fb7e75faa4c36fca720a1c",
+      "paths": [
+        "app/src/test/java/de/regelsuche/didactic/StudentStepValidatorTest.java"
+      ],
+      "sha256": "b1014bf9ad7c636961fddd3d79f7280b3d20219c20d79bd7b9c05ed699e6ef05",
+      "size": 2223
+    },
+    {
+      "oid": "eafbf46efb7380e74c6f9e89ac57cf679cff57f9",
+      "paths": [
+        "app/src/test/java/de/regelsuche/didactic/analytics/DidacticAnalyticsServiceTest.java"
+      ],
+      "sha256": "cf14aa108f1a26f9b6823697ace164ec44089cb2f17c772d94946a5a4f38e0cf",
+      "size": 3564
+    },
+    {
+      "oid": "955d07f2f3ffe732ba1df6552956bda5cf015574",
+      "paths": [
+        "app/src/test/java/de/regelsuche/proof/ProofCacheAdmissionTest.java"
+      ],
+      "sha256": "0caa97a58f9f2e522c0c6c2645f89f74dcc88d4c4b03f978938a197424e4ce6a",
+      "size": 7165
+    },
+    {
+      "oid": "98148058f73c7efdcf6f677c2fd7bb5f3489f4fd",
+      "paths": [
+        "app/src/test/java/de/regelsuche/proof/ProofWorkerTest.java"
+      ],
+      "sha256": "4878d33cec1eb80216bc461c62301b476d6d3361594942229f014f73cb6f7104",
+      "size": 6033
+    },
+    {
+      "oid": "f1e50c1933ebcd7fa41e8b5ebd990b3644a55498",
+      "paths": [
+        "app/src/test/java/de/regelsuche/web/DidacticApiTest.java"
+      ],
+      "sha256": "4b4f6b18cb0301b1fa75b40510581bbb3199de2a66b8a295c2c4d361f3a3087c",
+      "size": 9499
+    },
+    {
+      "oid": "16c7ada02762a5ebfd0ef864c691679f15cd4f36",
+      "paths": [
+        "app/src/test/java/de/regelsuche/web/DomainExportWorkspaceHttpTest.java"
+      ],
+      "sha256": "0bb86fec62002ff84264c58a1bd5cebcc9217d0bab4f6bc409171a4cd68d08fa",
+      "size": 34171
+    },
+    {
+      "oid": "afb7159e7d9c7fa7278451fa32c8208bac80a1fd",
+      "paths": [
+        "app/src/test/java/de/regelsuche/web/ScopedCandidateLeanHttpTest.java"
+      ],
+      "sha256": "76691de7c9e57fbd1f61104947331cf4e50da8011c65d20e420c37154ddcf121",
+      "size": 5833
+    },
+    {
+      "oid": "8c0e35391f3e3769a8dc8508a35b3914aa00ac4a",
+      "paths": [
+        "build.gradle"
+      ],
+      "sha256": "0c4e2217e2b754dc22022b5130d7026ffca0496fe6c91f5ebd2efd1ae12d78ae",
+      "size": 12937
+    },
+    {
+      "oid": "b4e82baeb8137a095cafadc093ff587b8e04e08f",
+      "paths": [
+        "config/quality/container-image-policy.json"
+      ],
+      "sha256": "159429c11f6e84c40dafd046fc15aa0caf7237929d78a1895275dc7a5251b536",
+      "size": 3055
+    },
+    {
+      "oid": "155de30f6fd6e12d6e95830735e03956fb83359b",
+      "paths": [
+        "docs/README.md"
+      ],
+      "sha256": "4aee8babd7378fa60456a53d56b1376106c7a431ccb53f405b65070bffa30aaf",
+      "size": 18728
+    },
+    {
+      "oid": "2661ef87188a5a6fad60ef340215533899911ea8",
+      "paths": [
+        "docs/ai-knowledge.md"
+      ],
+      "sha256": "7d6a80726a71cc25d5e1d6649e748562b53c33b6eaad82dab23f058366c3ec81",
+      "size": 60018
+    },
+    {
+      "oid": "477edc68408d6ee8f392094f7e4dae0d0d01639c",
+      "paths": [
+        "docs/architecture.md"
+      ],
+      "sha256": "1ec577b115b2d004a59402cd1d0ab39941fc7adea0245b7181306c7ee6cfe6e9",
+      "size": 28948
+    },
+    {
+      "oid": "c65a0f0d374babbda8dfef28fa7e0c573c74e7ad",
+      "paths": [
+        "docs/autonomous-discovery-walkthrough.md"
+      ],
+      "sha256": "b02956600d5f1d6b56de344cef345d034176570d5e8640d8329bc47e489b151c",
+      "size": 6610
+    },
+    {
+      "oid": "e414cfaf3b3e80263fb9906ac7dfa182249c5cb4",
+      "paths": [
+        "docs/candidate-independent-benchmark.md"
+      ],
+      "sha256": "31deb24b35cd7809849c0adcd893f6530ac1d3b894ffc496e301536f6baaa8d5",
+      "size": 2117
+    },
+    {
+      "oid": "5e46d93d94536e731084eeddfa4f0791d8102af3",
+      "paths": [
+        "docs/demo-gallery.md"
+      ],
+      "sha256": "63bb85432e107b646caceac096b449691bda79ed89849d142ed751fb8999967a",
+      "size": 14664
+    },
+    {
+      "oid": "24d4f13f1a8e7a6911462761fb3e9f14cf5ce252",
+      "paths": [
+        "docs/dependency-rules.md"
+      ],
+      "sha256": "c2e0192be58d464961b29ad51954c12c650909894d3eb88b47098506c17e378c",
+      "size": 12597
+    },
+    {
+      "oid": "63f519305e2738d6ce194159101adabf2b60ee4d",
+      "paths": [
+        "docs/developer-guide.md"
+      ],
+      "sha256": "627861893f083d9e2db88a58ea86da26fe82ca3801f829df730e53004bc393cf",
+      "size": 11825
+    },
+    {
+      "oid": "f04f0b8c8e0709234d1ba56fdadb04e9db749bc9",
+      "paths": [
+        "docs/didactic-learning-system.md"
+      ],
+      "sha256": "bd1fbe5d97e4aef2fcadd019770de63925b1f057e7a70be43653a5f839d50f15",
+      "size": 9352
+    },
+    {
+      "oid": "2c0b7a25760ee989b800e9a78baba5e4bb6a8c39",
+      "paths": [
+        "docs/discovery-status.md"
+      ],
+      "sha256": "ae869167e147fce887747fa226801340b7d962ac5ef6917ca0c6ecd0c89c5c0b",
+      "size": 23681
+    },
+    {
+      "oid": "5b2fb8fc3d0a7f196c26691eb74f011dd5d806d3",
+      "paths": [
+        "docs/domain-export-workspaces.md"
+      ],
+      "sha256": "a224ee225523cad35891aea03d386e0c212bdb8726a7044c36bb743b53df531b",
+      "size": 20036
+    },
+    {
+      "oid": "47b26c59099a60d083dc21b0b9eaef284d38e39e",
+      "paths": [
+        "docs/exact-numeric-ast.md"
+      ],
+      "sha256": "c816a4e6fa727c2b71a78d47ae3bfddbb5a6f2370fe19d0f6515f8a602e591d1",
+      "size": 6325
+    },
+    {
+      "oid": "4018bef380946af8553104f264f442d2b2842dd1",
+      "paths": [
+        "docs/examples/solver-ir/README.md"
+      ],
+      "sha256": "e06c911fb4a81870f2d682830e35b77433e778f401443aac83b6d12caa453a7e",
+      "size": 733
+    },
+    {
+      "oid": "acb68aea430885c386e9f1aa9229838be642f602",
+      "paths": [
+        "docs/forschungsnotizen/README.md"
+      ],
+      "sha256": "910f6508ceaca3c7b039ee6e4325f93c916a24c5eaaacf63b935eeff5112b96a",
+      "size": 6874
+    },
+    {
+      "oid": "e71fcad87c40290a80d3a8113f12246270933103",
+      "paths": [
+        "docs/forschungsnotizen/SHA256SUMS"
+      ],
+      "sha256": "a463217305edde70ff962618ba7d1835a1a78a9595dd8b9f379302b7a05e94b6",
+      "size": 2562
+    },
+    {
+      "oid": "b3712bca743efe12cb73c78e4a0c1aba1f54dde5",
+      "paths": [
+        "docs/forschungsnotizen/index.html"
+      ],
+      "sha256": "f19ecde38d3a87c6654fb97b90f0dd4ebc2eb3d71bed666ed8a40b84b5e267e6",
+      "size": 12603
+    },
+    {
+      "oid": "58ef92a2808f45eddd6d3bbb58713cc9859172ad",
+      "paths": [
+        "docs/forschungsnotizen/primachsenrekord/index.html"
+      ],
+      "sha256": "3796c9961a876aa554b2eb68ed81f9fe3e75ab02f997e4f7e1ec00ff13b21edf",
+      "size": 16142
+    },
+    {
+      "oid": "8ad0742427acfdf9c7c98271e3f1d8f2e72295f9",
+      "paths": [
+        "docs/forschungsnotizen/primquadrate/index.html"
+      ],
+      "sha256": "6e8184717056c7000ef2410b54a8a58b11819ff52b8cf22da51ca88256ad7dba",
+      "size": 10660
+    },
+    {
+      "oid": "fcba4b11e77633f9be2a51ed2ac0f8e9a1f076c3",
+      "paths": [
+        "docs/forschungsnotizen/primquadrate/kofaktoren.html"
+      ],
+      "sha256": "7822f3acd5597c2ed55c09eb5fa73571530560fa0bf1c3d60f24806408d6f160",
+      "size": 8750
+    },
+    {
+      "oid": "ad2aa66cfbc613c439808f94fc699b00cab05017",
+      "paths": [
+        "docs/generic-discovery-domain-verification.md"
+      ],
+      "sha256": "79393c08d83add29a8f85db4b3256355b4936f1b87ae2305c1a6adb936f204de",
+      "size": 1849
+    },
+    {
+      "oid": "f7e6db624ca128c9cc85c5623df4efb7e6da0a26",
+      "paths": [
+        "docs/generic-discovery-domains.md"
+      ],
+      "sha256": "ad4d0af007aca988301e7abc903b15a07458e35556f12ebb343b816869a724cd",
+      "size": 5461
+    },
+    {
+      "oid": "178c2fdce064ea6c24a6379bf6b0a67195be6195",
+      "paths": [
+        "docs/getting-started.md"
+      ],
+      "sha256": "4c093598af7a215c67f1abe59a95ae3ec8b4b5d985239bdeba8c4bcbe506ee3e",
+      "size": 11480
+    },
+    {
+      "oid": "081be6930b6f7280216a566230d3685da6901c51",
+      "paths": [
+        "docs/java-discovery-sdk.md"
+      ],
+      "sha256": "f1e5c483cc561a14bad2bc93f0f364304de8e8de997dd3005780f3b6bc6e07e1",
+      "size": 54265
+    },
+    {
+      "oid": "efb4c63b262955061e06f2dad7ab51f16dd603ca",
+      "paths": [
+        "docs/java-sdk-quickstart.md"
+      ],
+      "sha256": "00a6f6b338da835e8e7b3395d08dce2fa2e3bf13d98973cfe5d40a1e50cd1e5e",
+      "size": 16307
+    },
+    {
+      "oid": "9b12e8334800a6293bf3f8dfda3351561771de20",
+      "paths": [
+        "docs/maven-migration-phase2.md"
+      ],
+      "sha256": "444672278a52092f4dae295b3fba32e89999eff1a4e036ee24d45ee44880bad3",
+      "size": 6044
+    },
+    {
+      "oid": "7881427f2561d32697d2b0d482a63e85284408ca",
+      "paths": [
+        "docs/maven-migration.md"
+      ],
+      "sha256": "8e8ee6ca746df347bdc2db9f88565225da4a1e7e5e48816572dd3747201b967b",
+      "size": 6189
+    },
+    {
+      "oid": "caa7d52e6f4074eddcc178ca92eb9f573d69e296",
+      "paths": [
+        "docs/prepared-task-knowledge.md"
+      ],
+      "sha256": "0207ecc2cf3b356efb126644959498f125a78f3e294252f3fa73535ad8d96aff",
+      "size": 9309
+    },
+    {
+      "oid": "1a7edc6e945ff5d7a58a194c2189496718f041ba",
+      "paths": [
+        "docs/proof-bridge.md"
+      ],
+      "sha256": "ba94b0324398e145196ad1bec63545636b7787eefd1697b53a72924c1f171b77",
+      "size": 26636
+    },
+    {
+      "oid": "64a8eb671afa882deb6ab062fd59e86b34f1baee",
+      "paths": [
+        "docs/release-operations.md"
+      ],
+      "sha256": "eb3c6baa5fbacf3a7b2c8521e9a7b9f9d00ce9ab37b5f524ab27c89b9792e101",
+      "size": 23236
+    },
+    {
+      "oid": "631efe21ddedae4546dee927cfd6c05dca0b3b49",
+      "paths": [
+        "docs/reproduction-environment-maintenance.md"
+      ],
+      "sha256": "527bfe0e9c2d2635927d3174832f7258174f7a743587f314dcc89bc88d09dbcd",
+      "size": 12068
+    },
+    {
+      "oid": "c33a8f0b3b20966f5de957e0ac526bc159003ac1",
+      "paths": [
+        "docs/research/depth-scheduling/README.md"
+      ],
+      "sha256": "92bf79f28485bc123cbb159e293e460dd27e5f114bc38e46f82970e5b37bf31f",
+      "size": 4229
+    },
+    {
+      "oid": "8d9f6aab40b0d6a861b678daf6db043f28f5e47e",
+      "paths": [
+        "docs/research/erbench/README.md"
+      ],
+      "sha256": "4e7c1a2800500020d77f4b080779ea257cea129a483cc4aa57bb294e21f5aa14",
+      "size": 11297
+    },
+    {
+      "oid": "4bd4b1bec0db225ad0fae412b7c703bf53378860",
+      "paths": [
+        "docs/research/finite-search-knowledge-v2/README.md"
+      ],
+      "sha256": "6afff1652ea92b596e7221eb3305d2dcae0259b4496cba846d1dbd23f5fe58b5",
+      "size": 9421
+    },
+    {
+      "oid": "70aa4153d2364f794a9149c051987090211cff2b",
+      "paths": [
+        "docs/research/historical-sympy-comparison-2026-11-06.md"
+      ],
+      "sha256": "39e6d566c42534b79495cf355392a8511c39bc0f0412c9771106ba5a8a1dded9",
+      "size": 14918
+    },
+    {
+      "oid": "cfc0aab0da701977fed847fd13180e794fad21b9",
+      "paths": [
+        "docs/research/knowledge-lifecycle-improvement-2026-11-07.md"
+      ],
+      "sha256": "8ea0c2dc79dd5bc87e3a42ff14696f90fbbabea45ef601d2da2bc9842db671e9",
+      "size": 14571
+    },
+    {
+      "oid": "277e1dc55b9230d4086ede16f172f46adc5ff842",
+      "paths": [
+        "docs/research/native-scalar-saturation.md"
+      ],
+      "sha256": "3051cd3c7c6c6d5c0c35827491449dabab4b03fb684034f8b3e428671a5250d1",
+      "size": 11921
+    },
+    {
+      "oid": "11fa0c5c362b3cc32489841e7dcb249dd40bb2e3",
+      "paths": [
+        "docs/research/reversible-factor-search.md"
+      ],
+      "sha256": "91b66f5237f736e375841768a20e20aa6680d811db5cd0dd4145f5def6e82655",
+      "size": 5528
+    },
+    {
+      "oid": "f0feb8433095952f00d0fcb83fec36424eb6b29e",
+      "paths": [
+        "docs/research/scientific-equation-discovery.md"
+      ],
+      "sha256": "1ef13febd63a69f31a09438c160f1c568e75454599024afb7b405f0f048d9813",
+      "size": 13928
+    },
+    {
+      "oid": "dfa616500b8854f9c1d68c775ab437ffde4b26fc",
+      "paths": [
+        "docs/research/strategies.md"
+      ],
+      "sha256": "0afa8c4711f7c1d09ac0601d84da2e7239c77709bfa96424b83261ba0096c108",
+      "size": 363337
+    },
+    {
+      "oid": "e617f67b5d69cd7171169fe961ccfd027e56aef4",
+      "paths": [
+        "docs/research/tm-oeis/paired-diofantos/SequenceWorker.java"
+      ],
+      "sha256": "c942edc8510ca66de77fb094e1af7267e61e113790d6a2308a0d01c49593c8ea",
+      "size": 1681
+    },
+    {
+      "oid": "a727862e38e7af2e25a649f3ab99b8d4570cd973",
+      "paths": [
+        "docs/research/tm-oeis/paired-diofantos/compare.py"
+      ],
+      "sha256": "c42e31c22c4489c85ea63ed65fc65dd9f5f5a24f998cc1dc837186f4191e100a",
+      "size": 7441
+    },
+    {
+      "oid": "5a11bff3d8694339c728aa795485b29f4b8e7379",
+      "paths": [
+        "docs/rule-discovery.md"
+      ],
+      "sha256": "697ddd969ea73ff89b45f2e9d7f1b14bae49fcfd865bd95aec9d60d4ee2d1a38",
+      "size": 9471
+    },
+    {
+      "oid": "d5c76bd8cc114a7301423b0272280b2575d77dde",
+      "paths": [
+        "docs/schemas/regelsuche-domain-snapshot-assessment-v1.schema.json"
+      ],
+      "sha256": "7882f8c5a6a932ad973bcd18d4770a3ae2cef2f83a5586563bdf3622de566675",
+      "size": 28554
+    },
+    {
+      "oid": "b07865fd13bec19ce1056f3a2009ebaa6b2d0e20",
+      "paths": [
+        "docs/solver-ir-verification.md"
+      ],
+      "sha256": "4bbd6aa418011c0f9e63de81c56f3b5edce4b45539c6ac2f7dcd5114199dfd51",
+      "size": 2573
+    },
+    {
+      "oid": "b542d1c45b84dacae31bbd00c5bd011c0c84597e",
+      "paths": [
+        "docs/solver-neutral-ir.md"
+      ],
+      "sha256": "7568302b9a588eeca8f98dff55b21d5c802c506eb3160a6b01717b464f191448",
+      "size": 14564
+    },
+    {
+      "oid": "83a32a27ad973bb832d94c3e0ecd1a3ef119b244",
+      "paths": [
+        "docs/start-here.md"
+      ],
+      "sha256": "58d95db22efdbe7f56ee274f3d488990e53fe17f1491879ab5b844ef72b4b5b9",
+      "size": 4681
+    },
+    {
+      "oid": "407b18e658f8ecbf2bec0cab23b11c75739844d2",
+      "paths": [
+        "docs/testing.md"
+      ],
+      "sha256": "baa6f37b830785ad23afd42b64b3b69a72a6d8703874cf431bc524a3e4ee1b88",
+      "size": 19876
+    },
+    {
+      "oid": "507dd1cb02db0d0b78407cec92625962f9ed3ef6",
+      "paths": [
+        "docs/user-workflows.md"
+      ],
+      "sha256": "a7b6e746f132233292d5045dd111e7ec43de51162a7390cd5753854ce57af9be",
+      "size": 13699
+    },
+    {
+      "oid": "b38238799b335bbc2579009b73cd100c2cd6ef67",
+      "paths": [
+        "docs/web-workbench.md"
+      ],
+      "sha256": "2a8f0ca885e7690c2e3085a147ed5ce2e1ecc73f78fb560493024f568c9eae40",
+      "size": 10637
+    },
+    {
+      "oid": "483fdae8494ff5c13dad481828f99c701c219068",
+      "paths": [
+        "examples/external-consumers/checked-math-java25/README.md"
+      ],
+      "sha256": "1836dd9786044fade309f24150919cc2235582798220a562c1475632bb308c31",
+      "size": 7166
+    },
+    {
+      "oid": "250322836e22cf4ba441655b7be4ac5cff3ae9f7",
+      "paths": [
+        "gradle/ci-verification.gradle"
+      ],
+      "sha256": "79aa497305a2180a5fb08423e243d27eb68c2dac505cfb38e2917ec566dc746d",
+      "size": 18123
+    },
+    {
+      "oid": "f7b613fd9b5c7671acfc1d3bd62f0f3bced0bab3",
+      "paths": [
+        "gradle/run-historical-sympy-comparison.sh"
+      ],
+      "sha256": "967c25ba99f488e94bf218963e19651ac871ae8f55fe760d84407977f9aed5c1",
+      "size": 1141
+    },
+    {
+      "oid": "bc6bba4716c9b7e29350f9523cf00cbce61cbcc0",
+      "paths": [
+        "gradle/run-knowledge-lifecycle-improvement.sh"
+      ],
+      "sha256": "b913c5f5172c6c5112ae5c38380af5251675232c930164acf08d25297369daf0",
+      "size": 1161
+    },
+    {
+      "oid": "c74d4372ab712aba763c005104b555964a9c2644",
+      "paths": [
+        "gradle/run-native-polynomial-comparison.sh"
+      ],
+      "sha256": "94d630a8aed68c3553e8e307a423d47222772de71b01e6c40cf146ab649fe7a4",
+      "size": 830
+    },
+    {
+      "oid": "00cdac0306ea9d1fce36eb00d65c4da34c7a587a",
+      "paths": [
+        "gradle/visual-regression-verification.gradle"
+      ],
+      "sha256": "05359ebdcd42fd188dda9a518a1a833d664340c004b8fd8ea3062794cbb413c5",
+      "size": 3291
+    },
+    {
+      "oid": "2533c3bd76a2746425fa6a2216c21f0e851869b5",
+      "paths": [
+        "maven-build-contract/src/test/java/de/regelsuche/build/MavenCandidateIndependentBenchmarkContractTest.java"
+      ],
+      "sha256": "bc0f8e8270b6e7795bc4871d6cc83b857e619cf01d098a69fcceaa50638e5206",
+      "size": 23794
+    },
+    {
+      "oid": "645d60d27bb43b001a76567376cfea16699a390b",
+      "paths": [
+        "maven-build-contract/src/test/java/de/regelsuche/build/MavenFastPreflightWorkflowContractTest.java"
+      ],
+      "sha256": "9900df3d712e370a1650db64f7e2ea2fdbbfb40a6e2e1b980d5a3f163c17068e",
+      "size": 2877
+    },
+    {
+      "oid": "b4721b4b2795fdb67ed3e4c6fc5797a4e2a0f67a",
+      "paths": [
+        "maven-build-contract/src/test/java/de/regelsuche/build/MavenFrozenReproductionEnvironmentContractTest.java"
+      ],
+      "sha256": "c79eb89b6070a9a7794fa07a1df6cf7c04764b56c977f70d20833b3f89b120ff",
+      "size": 28068
+    },
+    {
+      "oid": "29d8b0ef173fa46a440b5b77c8a710ed75e8a264",
+      "paths": [
+        "maven-build-contract/src/test/java/de/regelsuche/build/MavenGradleDependencyParityContractTest.java"
+      ],
+      "sha256": "59c44e6815213775bf2546f1c4648f7fef93b9e7b22c8d65a355b32151470c75",
+      "size": 11620
+    },
+    {
+      "oid": "ebaaf514cebd95134d5be296a79a5d8c80e40aff",
+      "paths": [
+        "maven-build-contract/src/test/java/de/regelsuche/build/MavenGradleHostRuntimeInventoryContractTest.java"
+      ],
+      "sha256": "61b8fb05abd3569ea6618e31f332371e7024fb6919ac211c2a5dc8227bfa9dab",
+      "size": 15878
+    },
+    {
+      "oid": "b12a9d17bcea068b1ffed4bd602ea82c94683280",
+      "paths": [
+        "maven-build-contract/src/test/java/de/regelsuche/build/MavenParallelVerificationWorkflowContractTest.java"
+      ],
+      "sha256": "0ef4e5c55160c6fbc8a7c00f689db703490f112f1932aae43c83428be327359f",
+      "size": 57000
+    },
+    {
+      "oid": "5496bd6f9553715c361efcb914e0006e24f4b9b6",
+      "paths": [
+        "pom.xml"
+      ],
+      "sha256": "3a218ee56af43eef19c1a164c3179f4461a2864dd3133afe8c0a156da4edfe50",
+      "size": 25082
+    },
+    {
+      "oid": "40bac1a6e79a65e60ce8bb400686c2654ee6bcbb",
+      "paths": [
+        "regelsuche-benchmarks/src/main/java/de/regelsuche/benchmarks/ComparativeBenchmarkMain.java"
+      ],
+      "sha256": "676304bbf5a7b87d7d5de5d81c71ac63fe42edecd92e88ac96126a23165b068a",
+      "size": 7153
+    },
+    {
+      "oid": "cc74d52d3f88a01e0cfeba996c82842b6edce9eb",
+      "paths": [
+        "regelsuche-benchmarks/src/main/java/de/regelsuche/benchmarks/NativeScalarComparison.java"
+      ],
+      "sha256": "db15b6df6dd9304a87ec5a28197db60e02c5062988d6004460f95f040d41c7ed",
+      "size": 9151
+    },
+    {
+      "oid": "66ec6d3e0f23183ab283f4ff9e4ff1744ed64156",
+      "paths": [
+        "regelsuche-benchmarks/src/test/java/de/regelsuche/benchmarks/ComparativeBenchmarkMainCompletenessTest.java"
+      ],
+      "sha256": "ff9f0af37ced75fa09a6c756f0732d4c92c9e22aceeb9cc1e598ac79e6dd1982",
+      "size": 6543
+    },
+    {
+      "oid": "3d042b5613d83af67f1e10ea29741d4831731613",
+      "paths": [
+        "regelsuche-discovery-sdk/build.gradle"
+      ],
+      "sha256": "5011f97efd4f69898d0638bad326c380e0631fc6da4fc0e0962a4ae4f7bfbd94",
+      "size": 884
+    },
+    {
+      "oid": "decbe443f2ae0c497872c637ce6f34245ba76842",
+      "paths": [
+        "regelsuche-discovery-sdk/pom.xml"
+      ],
+      "sha256": "6b7f1d2d995c0cfcf8555504f6b5a656c3061984cf2efc4bdd3472a96146f17b",
+      "size": 1719
+    },
+    {
+      "oid": "d8533186847bfdf5c15c6c7428633faf82b987d2",
+      "paths": [
+        "regelsuche-discovery-sdk/src/main/java/de/regelsuche/sdk/discovery/RegelsucheDiscovery.java"
+      ],
+      "sha256": "4071c51a1a67a2af5a0112ce0b4315fa543e697548cdfadb63cd99b0337b02bc",
+      "size": 18406
+    },
+    {
+      "oid": "5941a691aa7e55b7a63cda8351e38e095a0498eb",
+      "paths": [
+        "regelsuche-discovery-sdk/src/main/java/de/regelsuche/sdk/discovery/SequenceDiscovery.java"
+      ],
+      "sha256": "6228d26644b4771f510d600b31e33e5f3ddfc3348d8aba88d7f173d586ac649f",
+      "size": 3789
+    },
+    {
+      "oid": "556404f97f3d7bc8bebaad78594b701885aa8af1",
+      "paths": [
+        "regelsuche-discovery-sdk/src/test/java/de/regelsuche/sdk/discovery/ErbenchRegressor.java"
+      ],
+      "sha256": "798a5892d712abe005a6511a16e5d37d0ff2b97518510f4a5522e45ef8c9466d",
+      "size": 3903
+    },
+    {
+      "oid": "df3f2c58d067954e0b5474afaa796652018668e9",
+      "paths": [
+        "regelsuche-discovery-sdk/src/test/java/de/regelsuche/sdk/discovery/ScientificFactoredResponseTest.java"
+      ],
+      "sha256": "1ec7e6b2e84f02a9935e6632dca207e16ace949b2658085bbadb3c6fad6199a3",
+      "size": 4736
+    },
+    {
+      "oid": "e0957cf6e5c04905588a526f33d6171d6e1b8cde",
+      "paths": [
+        "regelsuche-discovery-sdk/src/test/java/de/regelsuche/sdk/discovery/SequencePortfolioTest.java"
+      ],
+      "sha256": "4299e2101216d22bf34dec453ba1146e1fb67a4482819c7c78c903bd8fc8c52e",
+      "size": 2874
+    },
+    {
+      "oid": "29f488e2883a3a3ad7830e0cdcc7816c22d971c0",
+      "paths": [
+        "regelsuche-discovery/build.gradle"
+      ],
+      "sha256": "b31790ae2fa35ecd34938ad53c2094fe454278e94e75129a7ccd561a5d6bcd66",
+      "size": 18270
+    },
+    {
+      "oid": "fd7b4fb46d0346b113cf04f27a15f40bc6b06194",
+      "paths": [
+        "regelsuche-discovery/src/main/java/de/regelsuche/discovery/domain/DomainSnapshotAssessment.java"
+      ],
+      "sha256": "744bac187880107f704183ac73a728e2a57f7a3e22612e7da4cb1aab0293af3b",
+      "size": 9462
+    },
+    {
+      "oid": "f0c72a0521a11fabcecd4010907e296a02597215",
+      "paths": [
+        "regelsuche-discovery/src/main/java/de/regelsuche/discovery/domain/DomainSnapshotAssessmentRepository.java"
+      ],
+      "sha256": "ac14d8f64093955e83d25af65582a51e1f51e77de39998cf81dfbf44c397b473",
+      "size": 1236
+    },
+    {
+      "oid": "3fdc717714ce9a30629f472b78464b02105dc521",
+      "paths": [
+        "regelsuche-discovery/src/main/java/de/regelsuche/discovery/domain/ScopedLogicWorkspaceCheck.java"
+      ],
+      "sha256": "582971eaeaa98130e4f8844ee0ef911484591a25f927a24ce6129e10b8a00320",
+      "size": 8286
+    },
+    {
+      "oid": "99e46a98705d265d5ae99b8cea655362d55900e3",
+      "paths": [
+        "regelsuche-discovery/src/main/java/de/regelsuche/discovery/scientific/SequenceDiscovery.java"
+      ],
+      "sha256": "0a743d2b60222b23d531f5f5413baad07ed1cf03a7b6e27d7d2da6b9b64e3000",
+      "size": 10237
+    },
+    {
+      "oid": "28423690ca9684056a7c5754a289f71c387b1af9",
+      "paths": [
+        "regelsuche-discovery/src/test/java/de/regelsuche/discovery/domain/DomainDiscoveryEvidenceTest.java"
+      ],
+      "sha256": "2f2afdc53a34005195aee4a635d89e0b477078dbaaece1ea97920e5a6c64dd9f",
+      "size": 2766
+    },
+    {
+      "oid": "cd6ab952acfd4a85ac5e937a06d99bb805233362",
+      "paths": [
+        "regelsuche-discovery/src/test/java/de/regelsuche/discovery/domain/ScopedLogicWorkspaceTest.java"
+      ],
+      "sha256": "e425d7de3d7a16ade84853d01e3fc2e22e94ae5cd660d5da68fe55ea653d8554",
+      "size": 16566
+    },
+    {
+      "oid": "09cbc6c913895db4e8e64899670e3c0e49f768fb",
+      "paths": [
+        "regelsuche-experiments/src/main/java/de/regelsuche/benchmark/FiniteSearchKnowledgeComparison.java"
+      ],
+      "sha256": "b85a9395918f5facd9d28118ac448e4db8ed6d364722bc77e9970b0c3f2d0dd6",
+      "size": 13471
+    },
+    {
+      "oid": "da0d02a3941e53eb249d662cbe55b9cc345b6ff1",
+      "paths": [
+        "regelsuche-experiments/src/test/java/de/regelsuche/benchmark/FiniteSearchKnowledgeComparisonTest.java"
+      ],
+      "sha256": "c115ade6e71f81410c51d67e9ea71bcff227276c12aefe88a73591380e3a10c6",
+      "size": 1815
+    },
+    {
+      "oid": "07af92bf8c805aa5c39c64b501e952dd61e13911",
+      "paths": [
+        "regelsuche-experiments/src/test/java/de/regelsuche/benchmark/ReversibleFactorComparisonTest.java"
+      ],
+      "sha256": "de43b7fdeeb1a06eb339bb29b66a99e1b62a31d0dfd48683e18cc892ea886014",
+      "size": 5544
+    },
+    {
+      "oid": "2621a7185e14ffc77a414b20ae04499ab4902662",
+      "paths": [
+        "regelsuche-learning/pom.xml"
+      ],
+      "sha256": "1e830fcd012b6a4a970d38fcdf3d671c6e3f1eb31a8b6696a673a3f9fbc5857c",
+      "size": 3877
+    },
+    {
+      "oid": "1d7ba42a757b34610e4846e89084fac5af312a30",
+      "paths": [
+        "regelsuche-learning/src/main/java/de/regelsuche/mining/CandidateValidator.java"
+      ],
+      "sha256": "7372e7339141986b4b0a1155512b3e594d65dde760a44e58afd92eefecf27f02",
+      "size": 6185
+    },
+    {
+      "oid": "8776e55a9f1f6556c8e584bc8bc8eb6346de1fab",
+      "paths": [
+        "regelsuche-learning/src/main/java/de/regelsuche/mining/GeneralizedPattern.java"
+      ],
+      "sha256": "46ccc6eb8b4980b8c413676ce9865def12d514a16913228adfb4bc6974efc7c1",
+      "size": 1006
+    },
+    {
+      "oid": "f0f918cb59e80620478d6dd03a0100260c3c1a36",
+      "paths": [
+        "regelsuche-learning/src/main/java/de/regelsuche/mining/PatternGeneralizer.java"
+      ],
+      "sha256": "29af29222e4ca1f977ab5b36f3d996bc076f47f796f8729b9ab95b8072209850",
+      "size": 24586
+    },
+    {
+      "oid": "b0fddaa89b706071e1dedf17175c41d88b6f755b",
+      "paths": [
+        "regelsuche-learning/src/main/java/de/regelsuche/mining/RuleCandidateMiner.java"
+      ],
+      "sha256": "ed308672944a2d64b683c7dd80b3bcfb4ae7a83e777cff39ae51890017d5ada4",
+      "size": 15239
+    },
+    {
+      "oid": "521b246e0e803f2e08bfbe0eaff9cb6f0a7c45c6",
+      "paths": [
+        "regelsuche-math-algorithms/pom.xml"
+      ],
+      "sha256": "8f8fd6041d83aeeb362fd688113107bfd7ab90e23a0371ed2dcbfd7cb4929fc8",
+      "size": 6088
+    },
+    {
+      "oid": "96aa873577e822140ca076dc6c138db37d5d8611",
+      "paths": [
+        "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/modular/ModularComputationDomain.java"
+      ],
+      "sha256": "a71b22dd3b6d278302f4843518772a0f6dff887f977d605b2edd95ef65fb939d",
+      "size": 30731
+    },
+    {
+      "oid": "b56c62f8090e30165c46409e3dfb7724bb6ba382",
+      "paths": [
+        "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/polynomial/RationalDenominatorReduction.java"
+      ],
+      "sha256": "31c0c00dd04c493f164840551882c235e6b295ff072dd8dc2cfddc21f238478b",
+      "size": 11485
+    },
+    {
+      "oid": "9ac497b750a4a5b7cf87fe62e539a1481d6f2716",
+      "paths": [
+        "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/power/CompiledPower.java"
+      ],
+      "sha256": "bac15aaa638f6852a938d35eb1aafb363ab5c88001230d30983c198d5a511b77",
+      "size": 4850
+    },
+    {
+      "oid": "5e072ca94a4303d7346d03784136321aa814b7c0",
+      "paths": [
+        "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/power/FixedPowerOptimizer.java"
+      ],
+      "sha256": "208a1ff7c433300ca93ee7b30a921690adf3c9195be5af9e41d824fa1e2c3e78",
+      "size": 5286
+    },
+    {
+      "oid": "ff738153ef59b0a0b7d61736082c3cf77835436f",
+      "paths": [
+        "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/CenteredLeastSquares.java"
+      ],
+      "sha256": "a63780425b647ea2a7375c0cafdad118c6480a3970e567a51904cae16ad68b58",
+      "size": 5223
+    },
+    {
+      "oid": "0ad9aa3f3b4a68afaaf08362019968a0179f71c5",
+      "paths": [
+        "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/ComposedCoordinateSearch.java"
+      ],
+      "sha256": "a746d16565edb4a62f9fcf917fe55f53c5aa4ee31ded1698e44be65b13515dc5",
+      "size": 8823
+    },
+    {
+      "oid": "3146db1f7e91b91b50b9e9ecaca107f976dfb6ad",
+      "paths": [
+        "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/CoordinateDictionary.java"
+      ],
+      "sha256": "fec66decf7104805d67ec7182bb4ef6e1909b24fd36eb48fd391cb16afef0705",
+      "size": 4339
+    },
+    {
+      "oid": "3ceec308d77667e59cf6a3c33757fc4b518a4b2d",
+      "paths": [
+        "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/CoordinateResponse.java"
+      ],
+      "sha256": "c81794e4690bb81312303279a52ced179c2a5e5526a226fad61c5c2e3a29e69e",
+      "size": 1847
+    },
+    {
+      "oid": "96b7b1b2113b6cd8194596b98dc072fe1b2d1f68",
+      "paths": [
+        "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/ElementaryFactors.java"
+      ],
+      "sha256": "584a8834036a5dce9b0a38e99b4a976492a2b1901b0d18a495e2eb4f79d86b1e",
+      "size": 2774
+    },
+    {
+      "oid": "cdfa832b8fc988d04a42faf80daa83e7edb2fbe9",
+      "paths": [
+        "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/EquationModel.java"
+      ],
+      "sha256": "a78985f691de5b86546ad7cb7f44c84482fd440c0dadbf261a89178a11085a95",
+      "size": 3844
+    },
+    {
+      "oid": "7a09d134cd354b999812c8d8e93ab55efa5dd370",
+      "paths": [
+        "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/EquationSearchOptions.java"
+      ],
+      "sha256": "f1cad78f996fee85eef0cc943ee2c4af7a26885c2b145bd017e0663766b91d42",
+      "size": 13843
+    },
+    {
+      "oid": "0a59e819a172331069fbf090c53e408264980189",
+      "paths": [
+        "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/EquationSearchResult.java"
+      ],
+      "sha256": "d817a1c0886d1d4c7e0f27c52abb957e696bbca54793e8a9939d63068218d189",
+      "size": 12449
+    },
+    {
+      "oid": "466daede5a6a0c3fe481bd0951e607748c6fbbfb",
+      "paths": [
+        "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/JointSpectrum.java"
+      ],
+      "sha256": "96ad6ae1b385aa351c3c482b436b4679ee2b76d6006e57f57af684d1abf6dbec",
+      "size": 6956
+    },
+    {
+      "oid": "60c24172aef3b2c6c175e2ee6366702bac34acb9",
+      "paths": [
+        "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/ModelValidation.java"
+      ],
+      "sha256": "9404fcb85589f703d32abe5472918ed5a0873c81f5f4f22498a56476fbd6f30d",
+      "size": 15908
+    },
+    {
+      "oid": "ef61314c43d31396e4530cd894f967dc579f4e33",
+      "paths": [
+        "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/RationalCoordinateFit.java"
+      ],
+      "sha256": "b53cb7e9ed5242f96501f40e0bb596de4628b3403da885e41af262bb774b68f0",
+      "size": 4559
+    },
+    {
+      "oid": "82ab839b4bbf3761d32d602f25719661a6093bad",
+      "paths": [
+        "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/ScientificEquationSearch.java"
+      ],
+      "sha256": "9a8eeecf3416f71940d6c3394dd5d612a21a6b358d9cf9a70769a25ab8cc2dd8",
+      "size": 19249
+    },
+    {
+      "oid": "c7e6a2253690890e56accdf096a4a8f777a7f241",
+      "paths": [
+        "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/ScientificFormula.java"
+      ],
+      "sha256": "817430a34baf21d2d64146af03d63f3c9dc845034f29f44ccb1ad1c8fe583a51",
+      "size": 6907
+    },
+    {
+      "oid": "db19298521debde22544d39afac2f8e854a97703",
+      "paths": [
+        "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/SeparableEquationSearch.java"
+      ],
+      "sha256": "f60c20d21aa24430a6e515b67dee1719255c8b69f1ee3e8b7241dfb1a322466f",
+      "size": 14039
+    },
+    {
+      "oid": "7fdc79c22010584943aa1fe242375dbdadd7e129",
+      "paths": [
+        "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/SimpleConstantSearch.java"
+      ],
+      "sha256": "d1af4ceeaecc247c3db972127a7af47f5cbc8e3df2adde30df31407dfecf7bde",
+      "size": 5337
+    },
+    {
+      "oid": "eee6f7fad73369d272c8d0f1288b1d970783a985",
+      "paths": [
+        "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/SourceLawPortfolio.java"
+      ],
+      "sha256": "c61930c160e87ed40355d1a38bf7b8e70dd01bca1a0d5182a85b4665dddb5e15",
+      "size": 2144
+    },
+    {
+      "oid": "71440353cf8be40009612d49918515321284cb89",
+      "paths": [
+        "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/sequence/GeneratorBudget.java"
+      ],
+      "sha256": "2dda4598ad842f043de09183ee150344c339a846ac84ceb58eabe9e54f80cd52",
+      "size": 1089
+    },
+    {
+      "oid": "44488b6dd31a3d3087bf05ef63a6cf2b5df0f913",
+      "paths": [
+        "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/sequence/PolynomialRecurrences.java"
+      ],
+      "sha256": "6203128adea9bf11c1049fbb2d6dfc5ee4e1501d99560f71b1875de85f01afbd",
+      "size": 8669
+    },
+    {
+      "oid": "2f06a412dc598e7ac4af711a444047c493917ac2",
+      "paths": [
+        "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/sequence/RationalRecurrences.java"
+      ],
+      "sha256": "8c7419d8cecae4d2bb0bb819611ba800ff4742de4604af9e9761d4feb9238e72",
+      "size": 8381
+    },
+    {
+      "oid": "535976ea4224d02c5cd647ce3bcec2607d473f70",
+      "paths": [
+        "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/sequence/RecurrenceWork.java"
+      ],
+      "sha256": "b793620868887b3ff1df441c8d5b61616ef97db3dcc6666f72e19f43345c5083",
+      "size": 2499
+    },
+    {
+      "oid": "a6f19b3a3af250fe12a11da283dda86659b87194",
+      "paths": [
+        "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/sequence/SequenceGenerators.java"
+      ],
+      "sha256": "4afeebb5e673b0e23b149a6c16f55442610987fa6b53828497503da0ff7bf7f8",
+      "size": 13441
+    },
+    {
+      "oid": "94f5affb865c0c13c37b66db83a9a22170ce804e",
+      "paths": [
+        "regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/modular/ModularArithmeticCongruenceTest.java"
+      ],
+      "sha256": "831d9974e65e337c58d17806b4488452a89c78310ca4e43400f4f1eb4fbeff22",
+      "size": 8736
+    },
+    {
+      "oid": "de30460cff5f926d69f70dd17efbfba6b9d72c23",
+      "paths": [
+        "regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/modular/ModularComputationDomainTest.java"
+      ],
+      "sha256": "c14121a0e2cd82e5d3273baeac5daa8288db323c156032e1daec66c6d758237e",
+      "size": 7733
+    },
+    {
+      "oid": "b3c8f07dca93df4890bc6e05ab70212f7ce8be07",
+      "paths": [
+        "regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/polynomial/RationalDenominatorReductionTest.java"
+      ],
+      "sha256": "7d46710f874726c708aa2fa7dd236d090a5f6f68e3b323dd5c26ffc53d70778f",
+      "size": 8201
+    },
+    {
+      "oid": "2c4647fa707681e9b5c1f4969b2095fb1c8c93c4",
+      "paths": [
+        "regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/ComposedCoordinateDomainTest.java"
+      ],
+      "sha256": "ca224191b39d12ab42ac4eff0c76da4ce2c4d105eec1b7cff03d0d6f87620a21",
+      "size": 2287
+    },
+    {
+      "oid": "2c57844151347b3e9c0eb3f2fbc688df13058ee5",
+      "paths": [
+        "regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/JointCoordinateFitTest.java"
+      ],
+      "sha256": "8ec23ee21325ebcfd6f68a197059fcad172c8c6fca55e8a925227fa44ce1ed18",
+      "size": 3710
+    },
+    {
+      "oid": "0872d5b40a356521aa9e533a25036528231d8b2c",
+      "paths": [
+        "regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/ParsimoniousEquationTest.java"
+      ],
+      "sha256": "be61af60aae552181663b24ec787795a69cb33dc8f902f15480a6c6e5fefa8ad",
+      "size": 5120
+    },
+    {
+      "oid": "6a17bcbf80c37b45085ff2c9247fc59dec6109e7",
+      "paths": [
+        "regelsuche-optimization-sdk/README.md"
+      ],
+      "sha256": "36a73601b8b7b72a22f033beb7f62d3fbf5e6934b86d28236fcbc1b5224c9116",
+      "size": 38387
+    },
+    {
+      "oid": "a9ac9f6766ddfba7ad1e37cc0c90a4bc95b88367",
+      "paths": [
+        "regelsuche-optimization-sdk/pom.xml"
+      ],
+      "sha256": "876f4ca00c5a609292a10c0d207bc9aae2d440e9c4faf53d574b27bb4b4bb6e9",
+      "size": 5601
+    },
+    {
+      "oid": "748bdc6ec59d87295af796e54730cdebd31fa693",
+      "paths": [
+        "regelsuche-optimization-sdk/src/main/java/de/regelsuche/sdk/optimization/JavaCandidateGenerator.java"
+      ],
+      "sha256": "fdf38e5ab477afcf38770b765c8859b403605a881f671f1c1e999a8cf122ba38",
+      "size": 17319
+    },
+    {
+      "oid": "4d5f0ab60afa662682e9f9fee570f932092459f7",
+      "paths": [
+        "regelsuche-optimization-sdk/src/main/java/de/regelsuche/sdk/optimization/ModularBridge.java"
+      ],
+      "sha256": "c346b4c352f07f6adb5b9e84cb6c36bcf68c0cea59afeb81152ab86e9ac03260",
+      "size": 11271
+    },
+    {
+      "oid": "707ec69e75f6d61fe78ac29b696ddfe3c3d2cbd0",
+      "paths": [
+        "regelsuche-optimization-sdk/src/main/java/de/regelsuche/sdk/optimization/SemanticChecker.java"
+      ],
+      "sha256": "fc9f61ab085b6a2d16bf486a6219189267126155438b7d16ac341cda0dc92ef7",
+      "size": 27381
+    },
+    {
+      "oid": "f21d26643a92ffc74ea31d2ae5385bce1f792f95",
+      "paths": [
+        "regelsuche-optimization-sdk/src/main/java/de/regelsuche/sdk/optimization/SourceEvaluationTrace.java"
+      ],
+      "sha256": "92e941468fb386a9f15718ad034c0ab6be42414ede34b1762ce2573258d65181",
+      "size": 2794
+    },
+    {
+      "oid": "0b89b6c0848fa67e2ee13a7e052b6fb170c37c2b",
+      "paths": [
+        "regelsuche-optimization-sdk/src/main/java/de/regelsuche/sdk/optimization/VerificationWork.java"
+      ],
+      "sha256": "78dd747a4c11e2724bfdd091eb8f4ed4940db406cb7eebd88e52e9f8a655b04c",
+      "size": 2028
+    },
+    {
+      "oid": "802b73f33d2f170ef38138114850db6aa3f32479",
+      "paths": [
+        "regelsuche-optimization-sdk/src/main/java/de/regelsuche/sdk/optimization/algebra/BilinearProgramSdk.java"
+      ],
+      "sha256": "3758b6ffe548b0efde6e3ff832389a94c7b1f5084adae0d2b5b24c75a7dc6985",
+      "size": 11451
+    },
+    {
+      "oid": "05cdbdebbfcfb465936cdd6cc0614987e3bcc4ba",
+      "paths": [
+        "regelsuche-optimization-sdk/src/main/java/de/regelsuche/sdk/optimization/iteration/TableXorReductionSdk.java"
+      ],
+      "sha256": "f9fe13305c455591cd5ee578577250eebc239cce55bdf5dc1891ece91e53b239",
+      "size": 2681
+    },
+    {
+      "oid": "fbdbb8537fdd2fa6a553523f82f2a7750d038d53",
+      "paths": [
+        "regelsuche-optimization-sdk/src/main/java/de/regelsuche/sdk/optimization/power/FixedPowerOptimizer.java"
+      ],
+      "sha256": "c658c4698cef6fc8f74782e4be3ed9a219da0f450a612a1bbf7de057db98fc9d",
+      "size": 1012
+    },
+    {
+      "oid": "7a4f949e7b045fe511f5c2b63bd1a1de70733f30",
+      "paths": [
+        "regelsuche-optimization-sdk/src/test/java/de/regelsuche/sdk/optimization/SourceTraceSharingTest.java"
+      ],
+      "sha256": "653666a78045cc44ed56481769df2a22da7febb91dbb8a8d674ec099fe6f72bb",
+      "size": 4098
+    },
+    {
+      "oid": "37bf89abc5019c737bfca9b7e91e907814b504cb",
+      "paths": [
+        "regelsuche-optimization-sdk/src/test/java/de/regelsuche/sdk/optimization/algebra/BilinearProgramSdkTest.java"
+      ],
+      "sha256": "4441ca826c000f2a65458347cc189a469e1f206e1d246c989fe46aa31010addd",
+      "size": 8189
+    },
+    {
+      "oid": "04879b2289bf7faff69225785443060cc1313a51",
+      "paths": [
+        "regelsuche-release/pom.xml"
+      ],
+      "sha256": "6c17cf2ff5b39cbf1ac532610f703d48071eb777df34156904a51c24471933fe",
+      "size": 8746
+    },
+    {
+      "oid": "b0d018ade436d4b15faafac6ed03b39876edc05c",
+      "paths": [
+        "regelsuche-release/src/dockerIntegrationTest/java/de/regelsuche/release/AutonomousDiscoveryWalkthroughContainerTest.java"
+      ],
+      "sha256": "b648efcfeb236c3004cf81225bb7e587b6db1f56feb48e8503ee1aabadcc3750",
+      "size": 8403
+    },
+    {
+      "oid": "13214e7da175d2bb1b768aa4be5ea66faf93232e",
+      "paths": [
+        "regelsuche-release/src/maven-test/java/de/regelsuche/release/FrozenPolynomialStudyContainer.java"
+      ],
+      "sha256": "7ebf211223cd883828b2ac1963eea576cb5ee1d283a4ccde1014f0e80aef5813",
+      "size": 16735
+    },
+    {
+      "oid": "fd0a4df725bfbee0b06e19f1c8bb18626df0da54",
+      "paths": [
+        "regelsuche-release/src/test/java/de/regelsuche/release/DomainModelProofSchemaTest.java"
+      ],
+      "sha256": "de7846a220247ce4c381d99eac4e1e601d4c51cbf27f27c2f0a817d4fab36908",
+      "size": 18929
+    },
+    {
+      "oid": "bab46a3076199aa228fe6000364cccfc0b37e1d1",
+      "paths": [
+        "regelsuche-release/src/test/java/de/regelsuche/release/QualityAcceptanceCollectionTest.java"
+      ],
+      "sha256": "af59729a2f5894eba9c0abf8bd28a906bf5b31a154569f432d2bb73c809dceda",
+      "size": 9448
+    },
+    {
+      "oid": "8c2eb072e7f2f13473d35db0cad97b2d2b386aa2",
+      "paths": [
+        "regelsuche-release/src/test/resources/quality-collection/README.md"
+      ],
+      "sha256": "b5e61cbf8eaeddaae1f98f4e9e57d436e422ae693318b3d97c34ce88fa702ed6",
+      "size": 933
+    },
+    {
+      "oid": "3f0d6c58fe67b7d342f642b4be87fd27eb740a9a",
+      "paths": [
+        "regelsuche-release/src/test/resources/quality-collection/synthetic-reports.zip"
+      ],
+      "sha256": "fb03990b8ab961f12e8b16a09bad63bdc4908923c84ebd3f97c0482230e461c2",
+      "size": 11962
+    },
+    {
+      "oid": "10336e1dac3567b1e6d71fefcaa8c1fe88d04664",
+      "paths": [
+        "regelsuche-search/pom.xml"
+      ],
+      "sha256": "838077976f68883c36ac2e2846a7932b59090817c39c207709200138671c1b90",
+      "size": 1701
+    },
+    {
+      "oid": "7b32555ddc0c4dd8a14f580e64d0208642e6ae6e",
+      "paths": [
+        "regelsuche-search/src/main/java/de/regelsuche/search/program/JointComputationPlan.java"
+      ],
+      "sha256": "3597a2f8d8805723ec175bfdd6bd36b3d95b681f932d88315ce2386ec1b325f9",
+      "size": 10717
+    },
+    {
+      "oid": "dccb7807ffca59a1bdfb1b71c4f0fcb29962e8bd",
+      "paths": [
+        "regelsuche-search/src/main/java/de/regelsuche/search/program/LocalNeutralClosure.java"
+      ],
+      "sha256": "c0dceccaf1b24c6f94648007a5018fd1890eff1f0756b95bbffccf2018874c1e",
+      "size": 5207
+    },
+    {
+      "oid": "d38ab6c5d897e58c7ab66a89be7da79ece7eae72",
+      "paths": [
+        "regelsuche-search/src/main/java/de/regelsuche/search/reachability/BoundedReachabilityOracle.java"
+      ],
+      "sha256": "28f63b968fc8b0511549cfda4d1c4b99a82ce86a1aae20fadfa516c49464a5af",
+      "size": 37268
+    },
+    {
+      "oid": "9ee27b4924ce13a68329d5bdcc6b7d6e12ed1662",
+      "paths": [
+        "regelsuche-search/src/main/java/de/regelsuche/search/reachability/ReversibleFactorFragment.java"
+      ],
+      "sha256": "56380f7b7655959fbfeecfebb80e5f2e3a20387cc96d112d81fa6dd81770370b",
+      "size": 4182
+    },
+    {
+      "oid": "ffa77d5e7109d06a3d67bed8bf2f5264befcc434",
+      "paths": [
+        "regelsuche-search/src/main/java/de/regelsuche/search/reachability/ReversibleFactorSearch.java"
+      ],
+      "sha256": "2861b84a9640cd26f40ca7950216fa327d9528e7b2fe20657692635e9fb25fec",
+      "size": 7517
+    },
+    {
+      "oid": "8363a2c89b53a1ccdb44f315ddefe319fc72ac10",
+      "paths": [
+        "regelsuche-search/src/test/java/de/regelsuche/search/program/JointComputationPlanTest.java"
+      ],
+      "sha256": "91cf5bc6cf20d9261dd43f3a735117fc7f979748f13bd0173629632c55973b01",
+      "size": 6669
+    },
+    {
+      "oid": "be8ee4818c339a1c1a6ea457a39cae43458282dd",
+      "paths": [
+        "regelsuche-search/src/test/java/de/regelsuche/search/program/LocalNeutralClosureTest.java"
+      ],
+      "sha256": "e40db55cc25677b72c64e4dd292c5a0b5b338a8f532a195fd0eca0bf554f58a1",
+      "size": 2859
+    },
+    {
+      "oid": "9f48e8593ea8b9c344134d60788b29c18e66c842",
+      "paths": [
+        "regelsuche-search/src/test/java/de/regelsuche/search/reachability/FiniteFactorKnowledgeTest.java"
+      ],
+      "sha256": "aa48bda4b6b4bbbb01269804703278fcb04de393e82e9d0b69d3a6f81e2eba31",
+      "size": 12564
+    },
+    {
+      "oid": "2f1a3f527419cc0a219f3f26f94eb85e25f568cc",
+      "paths": [
+        "regelsuche-search/src/test/java/de/regelsuche/search/reachability/ReversibleFactorSearchTest.java"
+      ],
+      "sha256": "4bad0da04edcb2750ff7b92a4dfb3ff73eea9e4374bdc38d111b466d9ba3921d",
+      "size": 5961
+    },
+    {
+      "oid": "bac280289be4e555671d181325df746bca10daac",
+      "paths": [
+        "regelsuche-search/src/test/java/de/regelsuche/search/strategy/DepthSchedulingStudyTest.java"
+      ],
+      "sha256": "094aab7fffd572d0979cd53cd6f9653af52ab25dcfec320c1634c2f8102c99b3",
+      "size": 8997
+    },
+    {
+      "oid": "9229896992d06bcbf10bb0742b73401eeb7187c1",
+      "paths": [
+        "regelsuche-solver-ir/build.gradle"
+      ],
+      "sha256": "adaed76a12368fae08b4418566478a9ddd1ff17dd237752c06e366e14c144647",
+      "size": 1464
+    },
+    {
+      "oid": "053c86e4e9ffb2b89d71814ec3ed67b96b038dba",
+      "paths": [
+        "regelsuche-solver-ir/pom.xml"
+      ],
+      "sha256": "3dc51490a28322696beae0fe7a1b4872b3b77abce2a47b87266cdca4cb2e294a",
+      "size": 2141
+    },
+    {
+      "oid": "70664132dc510e4915aa3bcad4f5ae18385dbdbd",
+      "paths": [
+        "regelsuche-solver-ir/src/main/java/de/regelsuche/solver/ir/NativeScalarEvidence.java"
+      ],
+      "sha256": "a9667f14fc51d098f434a5358b2d973e7dcab4cc5ad04b6ee8ede17e2cb3ab59",
+      "size": 8123
+    },
+    {
+      "oid": "5c76df6ae62d66b8e62f59cb41cbc41c7e35f2b4",
+      "paths": [
+        "regelsuche-solver-ir/src/main/java/de/regelsuche/solver/ir/ScalarPolynomialProofWitness.java"
+      ],
+      "sha256": "d3a159003fa496ce2bfd1bff97ef605892cad81c704d2eeff5eb38888b732fcf",
+      "size": 2360
+    },
+    {
+      "oid": "aa52f9dd388c19352328063ef0d9ddbf6c4b6440",
+      "paths": [
+        "regelsuche-solver-ir/src/test/java/de/regelsuche/solver/ir/NativeScalarEvidenceTest.java"
+      ],
+      "sha256": "764127ed4b4f68f07ae74a9d2d6343d1f23efe8bbed6b6b019c56d2e4fc2b219",
+      "size": 3887
+    },
+    {
+      "oid": "48e0bf47644f677d2883a475e9c361f3c2227ea2",
+      "paths": [
+        "regelsuche-solver-ir/src/test/java/de/regelsuche/solver/ir/ScalarPolynomialProofWitnessTest.java"
+      ],
+      "sha256": "1d98e81e3499338ad3eb73387328613064a28a6de70e3b78a9f0ad7fc6fb2c6b",
+      "size": 1957
+    },
+    {
+      "oid": "c9a1386cdfa4282f76a064f4dc9792c35e9d7bc9",
+      "paths": [
+        "regelsuche-solver-ir/src/test/java/de/regelsuche/solver/ir/SolverIrMavenEvidenceTest.java"
+      ],
+      "sha256": "190c8090afd921efe665a8c039bf93ec697282e066a049751971f699cd0f1123",
+      "size": 13806
+    },
+    {
+      "oid": "615f6ba6de8cdc71c0c009f56d15a38508a699d8",
+      "paths": [
+        "regelsuche-solver-portfolio/src/main/java/de/regelsuche/solver/portfolio/Z3EqualityProofReplay.java"
+      ],
+      "sha256": "42b1d16211ab8cec24635fbf930d5f69a749695b91afaa2ececa6d6f86994210",
+      "size": 15892
+    },
+    {
+      "oid": "aad4c4ca7b7d87beb8158b003964e348218b028f",
+      "paths": [
+        "regelsuche-solver-portfolio/src/main/java/de/regelsuche/solver/portfolio/Z3PolynomialProofRewrites.java"
+      ],
+      "sha256": "4984332e22a02202d3d7989a40760d8e69953b3cee79aec6b6e2d5e47d0843c7",
+      "size": 11575
+    },
+    {
+      "oid": "26d6ab2141a433a967a79e3802b6c72beb3620e2",
+      "paths": [
+        "regelsuche-solver-portfolio/src/test/java/de/regelsuche/solver/portfolio/Z3EqualityProofReplayTest.java"
+      ],
+      "sha256": "bcc6a753f52fde0d173a8a07324d8cec38d345a266bf584314c5dbaf4101fb87",
+      "size": 37719
+    },
+    {
+      "oid": "2833ead253e0a7b61308b166d2c15d67fa2a33f2",
+      "paths": [
+        "regelsuche-solver-portfolio/src/test/java/de/regelsuche/solver/portfolio/Z3SmtSolverBackendTest.java"
+      ],
+      "sha256": "51f2bbe450ed0a9ad26a410af429f0e02d0e3e5c8b291efac5301a22596763db",
+      "size": 34332
+    },
+    {
+      "oid": "be6b7d3127aae9bb85351739af5426ad39932ac1",
+      "paths": [
+        "regelsuche-solver-portfolio/src/test/resources/z3-proof-replay/README.md"
+      ],
+      "sha256": "48a00714f064009fcdcb435c76679f2d483673ecd909a33338b71d02bb5d5d4c",
+      "size": 3308
+    },
+    {
+      "oid": "b269b779fd9439e39b8005d2a339b1f1a95be195",
+      "paths": [
+        "regelsuche-validation/src/main/java/de/regelsuche/validation/DeterministicCounterexampleSearchService.java"
+      ],
+      "sha256": "21078ddbf579ea95485f7a19ef600fe1a887f36a87acf1027158b771805db693",
+      "size": 36956
+    },
+    {
+      "oid": "b8eb9665bb69658966636dd851c02bef7cd7e400",
+      "paths": [
+        "regelsuche-validation/src/main/java/de/regelsuche/validation/ExactScalarWitnessSearch.java"
+      ],
+      "sha256": "f439b0d912ef013119f38946e7674d1e3c169f6b1ed7c862aac371fedd62adb4",
+      "size": 6327
+    },
+    {
+      "oid": "40777176cb26f934bc158fb9c24ac729aa31e5a8",
+      "paths": [
+        "regelsuche-validation/src/main/java/de/regelsuche/validation/RewriteRuleValidationService.java"
+      ],
+      "sha256": "0e3a123514d4789ec6a086d9e28c8e9d8f807f44bad4d05b02b650f0b82c6912",
+      "size": 3555
+    },
+    {
+      "oid": "c340aa3bf7ca3555a27713c94944bacfc435f791",
+      "paths": [
+        "regelsuche-validation/src/main/java/de/regelsuche/validation/RewriteValidationStatus.java"
+      ],
+      "sha256": "a36052f552d447d73b9bb23542fd684a9203fa15b8fd729fde4e00eaa04f2f3e",
+      "size": 116
+    },
+    {
+      "oid": "be7b9333841d89f9e3e9d023f27896469ab8b3a5",
+      "paths": [
+        "regelsuche-validation/src/test/java/de/regelsuche/validation/DeterministicCounterexampleSearchServiceTest.java"
+      ],
+      "sha256": "75c9fc1d30089c480c95996f992d365de7a50eacdc032507bdef40430c918a80",
+      "size": 10646
+    },
+    {
+      "oid": "1ffcc2678c96b99e1df5cadccb2495bb947cd4f3",
+      "paths": [
+        "regelsuche-validation/src/test/java/de/regelsuche/validation/RewriteRuleValidationServiceTest.java"
+      ],
+      "sha256": "00113d57146c5dcebbf31c29910031baf170b35cd8e4072a22d79ee1314f533e",
+      "size": 2179
+    },
+    {
+      "oid": "46d1cea5d53fb4d3a21d80152cb58ab4649199ac",
+      "paths": [
+        "scripts/discover_physics/run.py"
+      ],
+      "sha256": "6431a5764f101ff221a10c84352f259626e7301e46476ce72f452b858947c803",
+      "size": 6247
+    },
+    {
+      "oid": "549f26db88965151f7bdab0ffe1e31cdd2e16689",
+      "paths": [
+        "scripts/erbench/fit.py"
+      ],
+      "sha256": "6702da6eba36bed810ffaa6a15ad1e1a6360ec6483e379659a6bffe2e17def80",
+      "size": 6117
+    },
+    {
+      "oid": "6b6d10266678f0fe43c4e10efeb8991034238f5b",
+      "paths": [
+        "scripts/erbench/score.py"
+      ],
+      "sha256": "a0673e0e9e3cf918034fb6c1b0d9789075e6be11886dba8fb7bff176ed41362b",
+      "size": 7590
+    },
+    {
+      "oid": "d6aa4a98f04b2e5b3fd306e23ebb07727f88ed3b",
+      "paths": [
+        "scripts/external_polynomial_comparison/run_historical.py"
+      ],
+      "sha256": "f1f9c484ca2f2b27548560b87ef1f28a1e70d1b4dd455a12daf1968e2df3da94",
+      "size": 28617
+    },
+    {
+      "oid": "e4c2e917d9b1c1fb613d3609c4c3a3d12124eae3",
+      "paths": [
+        "scripts/external_polynomial_comparison/run_knowledge_lifecycle.py"
+      ],
+      "sha256": "c4889854282aa032680e9139bf79f21948bf8841168d5b15f3c9dbd496ce3434",
+      "size": 32066
+    },
+    {
+      "oid": "67e43cef75a8534306e5d23a0213971a6aca244d",
+      "paths": [
+        "scripts/external_polynomial_comparison/run_schema.py"
+      ],
+      "sha256": "8ae0752d6e8a03a092b5de84f911ef6c8f2b8b74ef4341ac5fd53e2c5011f7da",
+      "size": 49400
+    },
+    {
+      "oid": "4ce48c33d0335cd7be6e370878eb7cff044b7045",
+      "paths": [
+        "scripts/reproduce-native-scalar-saturation.sh"
+      ],
+      "sha256": "42698732f639e0375f4eeb4df3261894323940f309862e8f427b527f4878103a",
+      "size": 4083
+    },
+    {
+      "oid": "69153b35fd7d179a5f07c95e9b69cd6c4f1f2cbc",
+      "paths": [
+        "scripts/run-generic-discovery-domains-verification.sh"
+      ],
+      "sha256": "2fe59ba45b4feaeb15294a594cb36eeea7847c04b374d5d26b3fab66d599ce60",
+      "size": 1519
+    },
+    {
+      "oid": "f3b44c4184b3c29da4b3536140a66431d45a1382",
+      "paths": [
+        "scripts/run-solver-ir-verification.sh"
+      ],
+      "sha256": "90b172bc016f20be5edb99228671e151064c468f804d193078c7522e61b753d3",
+      "size": 797
+    },
+    {
+      "oid": "bf5d9022c3fccda58d17b1a2c65f6a3f718197ca",
+      "paths": [
+        "scripts/test-jmh-more-warmup-policy.py"
+      ],
+      "sha256": "0896df1054e6b048862d48c891b41e9a283ab68fab8a46be13fbdbedc9f6d4c3",
+      "size": 12427
+    },
+    {
+      "oid": "b27fc42c96262ec8683748ff307f8e711d4c3cdb",
+      "paths": [
+        "scripts/verify-candidate-independent-preregistration.py"
+      ],
+      "sha256": "a908959d3f153e71a658626e7574b77027f7467cba02a151e9af72c042be8b68",
+      "size": 7395
+    },
+    {
+      "oid": "e37f37ef30599570baa9d8c0988756565bc56f1d",
+      "paths": [
+        "scripts/verify-comparative-benchmark.py"
+      ],
+      "sha256": "83609efb40cebd7c2276afe88c0245daa0088b62f7067603f14ea6c2d574b48a",
+      "size": 12207
+    },
+    {
+      "oid": "4b254d21c3eb53b9af5775b9ffbdc730e53ed7a3",
+      "paths": [
+        "scripts/verify-generic-discovery-domains.py"
+      ],
+      "sha256": "0a85135177a1332efcd9017a50ac28fc31a6d2b776222b35db2faef70dd7a6e2",
+      "size": 6766
+    },
+    {
+      "oid": "deaca410168a1fb698fb39d8f4d4fb2446eb81dc",
+      "paths": [
+        "scripts/verify-solver-ir-evidence.py"
+      ],
+      "sha256": "109605fa18f46e6122d88a86bb784d9dc271b5570a5187aa2cb1b417be42423d",
+      "size": 4364
+    }
+  ],
+  "flags": {
+    "GIT_NO_LAZY_FETCH": "1",
+    "GIT_NO_REPLACE_OBJECTS": "1",
+    "GIT_OPTIONAL_LOCKS": "0"
+  },
+  "missing": [],
+  "network_requests": false,
+  "observed_utc": "2026-12-12T00:49:39.731914+00:00",
+  "repository_mutations": false,
+  "request_manifest": "/tmp/regelsuche-translated-confirmation-20261212/inputs/historical-missing-blobs.json",
+  "request_sha256": "6f125241fc99b3eee5b92d6a002a34181d96de15b4ee37eb87dabc2a0a76335f",
+  "revision": "b5b450ace959abe4892fc4694d846d8ddae694df",
+  "schema": "regelsuche-erbench-historical-source-object-review/v1",
+  "source_repository": "/workspace/scratch/43771cfa048a/Regelsuche",
+  "total_blob_bytes": 3602985,
+  "verified_blob_count": 241
+}

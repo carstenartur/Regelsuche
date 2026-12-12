@@ -99,6 +99,25 @@
                 <regelsuche.mavenLocalRepository>${settings.localRepository}</regelsuche.mavenLocalRepository>
               </systemPropertyVariables>
             </configuration>
+            <executions>
+              <execution>
+                <id>default-test</id>
+                <configuration>
+                  <excludedGroups>sdk-distribution-reproducibility</excludedGroups>
+                </configuration>
+              </execution>
+              <execution>
+                <id>sdk-distribution-reproducibility</id>
+                <phase>test</phase>
+                <goals><goal>test</goal></goals>
+                <configuration>
+                  <!-- Two clean SDK builds need their own bounded fork. Keep the
+                       inherited timeout and every build-contract test unchanged. -->
+                  <groups>sdk-distribution-reproducibility</groups>
+                  <reportNameSuffix>sdk-distribution-reproducibility</reportNameSuffix>
+                </configuration>
+              </execution>
+            </executions>
           </plugin>
         </plugins>
       </build>

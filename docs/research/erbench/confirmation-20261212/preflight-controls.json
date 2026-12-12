@@ -1,0 +1,34 @@
+{
+  "command": [
+    "python",
+    "-B",
+    "-m",
+    "unittest",
+    "discover",
+    "-s",
+    "scripts/erbench",
+    "-p",
+    "test_confirmation.py",
+    "-v"
+  ],
+  "cwd": "/tmp/regelsuche-translated-confirmation-20261212/repo",
+  "environment": {
+    "ERBENCH_CONFIRMATION_AUTHOR_SOURCE": "/tmp/regelsuche-translated-confirmation-20261212/inputs/restored/source/author-data",
+    "PYTHONDONTWRITEBYTECODE": "1",
+    "PYTHONHASHSEED": "0",
+    "PYTHONPATH": "/tmp/regelsuche-translated-confirmation-20261212/analysis-deps"
+  },
+  "exit_code": 0,
+  "files": {
+    "/tmp/regelsuche-translated-confirmation-20261212/controls/preflight-controls.log": "af6c1c0ece3b5a42f77095dfdd53acb5d3a1c0aaca21306a0abaf1d1e2010347",
+    "/tmp/regelsuche-translated-confirmation-20261212/repo/scripts/erbench/confirmation.py": "bc7c694c7687188c4ce0aeaf539affaddd92415263b1b895ad540ce87ecde46d",
+    "/tmp/regelsuche-translated-confirmation-20261212/repo/scripts/erbench/confirmation_audit.py": "0b09ada008a60aa7defed1b84403d4ce8524f44f1c091c4bb9d022c94820889c",
+    "/tmp/regelsuche-translated-confirmation-20261212/repo/scripts/erbench/confirmation_metrics.py": "c42dc8004b29cedc9d504ad6b90f9ceb9be827930f26e0bc39f7a952a465fe02",
+    "/tmp/regelsuche-translated-confirmation-20261212/repo/scripts/erbench/test_confirmation.py": "0be5c2357f160d28ea5014f4d3268bdec1a5f2a68f2f742178de58aeaef74677"
+  },
+  "models_fitted": false,
+  "new_confirmation_observations": false,
+  "scope": "constructed anonymous controls only; no confirmation data or fits",
+  "seconds": 3.725359161006054,
+  "tests": 18
+}

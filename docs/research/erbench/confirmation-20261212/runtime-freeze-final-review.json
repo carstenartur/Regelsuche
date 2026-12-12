@@ -1,0 +1,92 @@
+{
+  "schema": "regelsuche-independent-runtime-freeze-review/v1",
+  "reviewer": "/root/recover_local_state",
+  "reviewed_at_utc": "2026-12-12T01:51:16.470093+00:00",
+  "status": "PASS_FOR_PUBLICATION",
+  "runtime_freeze": "/tmp/regelsuche-translated-confirmation-20261212/publication/runtime-freeze.json",
+  "runtime_sha256": "0e3cb6bc72c78ebc657b49266f200b93bceb7b48e0ba1415df528bb51f576b5b",
+  "runtime_bytes": 6970438,
+  "runtime_envelope_verified": true,
+  "harness_commit": "1c975a9b2c1404daeff22e7b7ea2e8766f3a582d",
+  "build_receipt_sha256": "4dd5916cc10b84ff8cbc7aafe4c6753ada7c8266a20980e014072a4b1fb16646",
+  "source_review_sha256": "b32016b1e7db06a92c3eda03a3d1fde44d22bb0b7848ccdb37cb34936322a9f5",
+  "files_verified": 24794,
+  "bytes_verified": 365531552,
+  "classpath_directory_inventories_verified": 23,
+  "source_repositories": {
+    "/tmp/regelsuche-translated-confirmation-20261212/candidate": "d6187057d41058ffcc3994156e245424524ca775",
+    "/tmp/regelsuche-translated-confirmation-20261212/historical": "b5b450ace959abe4892fc4694d846d8ddae694df",
+    "/tmp/regelsuche-translated-confirmation-20261212/repo": "1c975a9b2c1404daeff22e7b7ea2e8766f3a582d"
+  },
+  "python_packages": {
+    "numpy": {
+      "version": "2.3.5",
+      "implementation_files": 199,
+      "match": true
+    },
+    "pandas": {
+      "version": "2.2.3",
+      "implementation_files": 343,
+      "match": true
+    },
+    "scikit-learn": {
+      "version": "1.8.0",
+      "implementation_files": 696,
+      "match": true
+    },
+    "scipy": {
+      "version": "1.17.0",
+      "implementation_files": 1087,
+      "match": true
+    },
+    "six": {
+      "version": "1.17.0",
+      "implementation_files": 1,
+      "match": true
+    },
+    "sympy": {
+      "version": "1.14.0",
+      "implementation_files": 1533,
+      "match": true
+    },
+    "tqdm": {
+      "version": "4.67.1",
+      "implementation_files": 32,
+      "match": true
+    },
+    "zss": {
+      "version": "1.2.0",
+      "implementation_files": 3,
+      "match": true
+    }
+  },
+  "python_implementation_files_verified": 3894,
+  "java_version": "openjdk version \"25.0.5.1\" 2026-11-17 LTS\nOpenJDK Runtime Environment Temurin-25.0.5.1+2 (build 25.0.5.1+2-LTS)\nOpenJDK 64-Bit Server VM Temurin-25.0.5.1+2 (build 25.0.5.1+2-LTS, mixed mode, sharing)\n",
+  "cpu_affinity": [
+    0,
+    1
+  ],
+  "fixed_settings": {
+    "bootstrap_replicates": 20000,
+    "bootstrap_seed": 2026121299,
+    "fit_seconds": 45,
+    "fit_workers": 2,
+    "heap_mib": 768,
+    "native_seconds": 120,
+    "symbolic_memory_mib": 768,
+    "symbolic_seconds": 30,
+    "symbolic_workers": 2
+  },
+  "publication_code_files": 6,
+  "pre_observation_flags": {
+    "new_observations_generated": false,
+    "models_fitted": false,
+    "entry_authorized": false
+  },
+  "issues": [],
+  "approved_for_publication": true,
+  "generation_requirement": "After actual publication, publisher must read back the exact committed source/runtime bytes and create the required verified_publication attestation before prepare.",
+  "competition_submission_authorized": false,
+  "reviewer_fits": 0,
+  "reviewer_new_confirmation_observations": false
+}

@@ -1,0 +1,66 @@
+{
+  "schema": "regelsuche-independent-build-binding-review/v1",
+  "reviewed_at_utc": "2026-12-12T01:30:19.818584+00:00",
+  "input": "/tmp/regelsuche-translated-confirmation-20261212/build/runtime-build.json",
+  "input_sha256": "8ce7f92a96f846186ce24481af6778473cee1daf8e603d1e682bf558704ffcce",
+  "source_checks": {
+    "candidate": {
+      "head": "d6187057d41058ffcc3994156e245424524ca775",
+      "tracked_clean": true
+    },
+    "historical": {
+      "head": "b5b450ace959abe4892fc4694d846d8ddae694df",
+      "tracked_clean": true
+    }
+  },
+  "files_verified": 9365,
+  "bytes_verified": 53075734,
+  "inventories": {
+    "candidate": {
+      "entries": 25,
+      "files": 5032,
+      "classes": 4995,
+      "missing_or_extra": []
+    },
+    "historical": {
+      "entries": 26,
+      "files": 4325,
+      "classes": 4289,
+      "missing_or_extra": []
+    }
+  },
+  "observer_jar_entries": [
+    "META-INF/",
+    "META-INF/MANIFEST.MF",
+    "META-INF/plexus/",
+    "META-INF/plexus/components.xml",
+    "qualification/",
+    "qualification/ClasspathEventSpy.class"
+  ],
+  "other_bound_files": [
+    "/tmp/regelsuche-translated-confirmation-20261212/build/candidate-classpath-inventory.json",
+    "/tmp/regelsuche-translated-confirmation-20261212/build/candidate-observed-test-compile.log",
+    "/tmp/regelsuche-translated-confirmation-20261212/build/candidate-reactor.classpath",
+    "/tmp/regelsuche-translated-confirmation-20261212/build/candidate-reactor.classpath.project",
+    "/tmp/regelsuche-translated-confirmation-20261212/build/candidate-test-compile.log",
+    "/tmp/regelsuche-translated-confirmation-20261212/build/candidate.classpath",
+    "/tmp/regelsuche-translated-confirmation-20261212/build/capture_runtime_build.py",
+    "/tmp/regelsuche-translated-confirmation-20261212/build/classpath-build-progress.json",
+    "/tmp/regelsuche-translated-confirmation-20261212/build/compile-classpath-observer.log",
+    "/tmp/regelsuche-translated-confirmation-20261212/build/compile-historical-replay.log",
+    "/tmp/regelsuche-translated-confirmation-20261212/build/compile-receipts.json",
+    "/tmp/regelsuche-translated-confirmation-20261212/build/historical-classpath-inventory.json",
+    "/tmp/regelsuche-translated-confirmation-20261212/build/historical-observed-test-compile.log",
+    "/tmp/regelsuche-translated-confirmation-20261212/build/historical-reactor.classpath",
+    "/tmp/regelsuche-translated-confirmation-20261212/build/historical-reactor.classpath.project",
+    "/tmp/regelsuche-translated-confirmation-20261212/build/historical-test-compile.log",
+    "/tmp/regelsuche-translated-confirmation-20261212/build/historical.classpath",
+    "/tmp/regelsuche-translated-confirmation-20261212/build/package-classpath-observer.log",
+    "/tmp/regelsuche-translated-confirmation-20261212/build/tooling/classes/META-INF/plexus/components.xml",
+    "/tmp/regelsuche-translated-confirmation-20261212/build/tooling/classpath-observer.jar",
+    "/tmp/regelsuche-translated-confirmation-20261212/build/tooling/source/qualification/ClasspathEventSpy.java",
+    "/tmp/regelsuche-translated-confirmation-20261212/repo/docs/research/hybridsr/erbench-prequalification/SubmittedErbenchReplay.java"
+  ],
+  "problems": [],
+  "execution_freeze_approved": false
+}

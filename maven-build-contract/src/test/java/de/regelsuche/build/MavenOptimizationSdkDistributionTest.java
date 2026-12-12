@@ -19,6 +19,7 @@ import java.util.concurrent.TimeUnit;
 import java.util.jar.JarFile;
 import javax.xml.XMLConstants;
 import javax.xml.parsers.DocumentBuilderFactory;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.condition.EnabledIfSystemProperty;
 import org.junit.jupiter.api.io.TempDir;
@@ -38,6 +39,7 @@ class MavenOptimizationSdkDistributionTest {
     }
 
     @Test
+    @Tag("sdk-distribution-reproducibility")
     @EnabledIfSystemProperty(named = "regelsuche.sdk.distribution", matches = "true")
     void twoCleanBuildsAndFreshConsumersProduceIdenticalSourceBoundDistributions() throws Exception {
         Path root = repositoryRoot();
