@@ -99,8 +99,8 @@ final class ReleaseCiQualification {
         require(text(run, "head_sha").equals(source.revision()) && text(run.required("head_commit"), "id").equals(source.revision())
             && text(run.required("head_commit"), "tree_id").equals(source.tree()), "stale source commit or tree");
         success(run, "CI run");
-        Instant started = time(run, "run_started_at"), completed = time(run, "updated_at");
-        require(!completed.isBefore(started) && !completed.isAfter(now), "invalid CI completion time");
+        Instant created = time(run, "created_at"), started = time(run, "run_started_at"), completed = time(run, "updated_at");
+        require(!started.isBefore(created) && !completed.isBefore(started) && !completed.isAfter(now), "invalid CI completion time");
     }
 
     private static Map<String, JsonNode> authorityJobs(Source source, JsonNode run, JsonNode jobs) {
@@ -122,7 +122,10 @@ final class ReleaseCiQualification {
         require(number(job, "run_id") == number(run, "id") && number(job, "run_attempt") == number(run, "run_attempt")
             && text(job, "head_sha").equals(source.revision()) && text(job, "head_branch").equals("main"), "foreign job: " + name);
         success(job, name);
-        require(!time(job, "started_at").isBefore(time(run, "run_started_at")) && !time(job, "completed_at").isAfter(time(run, "updated_at"))
+        // GitHub carries successful source jobs into a retry with new IDs and the
+        // current attempt, but retains their original execution timestamps.
+        String earliest = FINAL_JOB.equals(name) ? "run_started_at" : "created_at";
+        require(!time(job, "started_at").isBefore(time(run, earliest)) && !time(job, "completed_at").isAfter(time(run, "updated_at"))
             && !time(job, "completed_at").isBefore(time(job, "started_at")), "invalid job time: " + name);
     }
 
@@ -133,7 +136,11 @@ final class ReleaseCiQualification {
                 "Record complete verification authority")) {
             var matches = finalJob.required("steps").valueStream().filter(item -> step.equals(item.path("name").textValue())).toList();
             require(matches.size() == 1, "missing final authority step: " + step);
-            success(matches.getFirst(), step);
+            var execution = matches.getFirst();
+            success(execution, step);
+            require(!time(execution, "started_at").isBefore(time(finalJob, "started_at"))
+                && !time(execution, "completed_at").isAfter(time(finalJob, "completed_at"))
+                && !time(execution, "completed_at").isBefore(time(execution, "started_at")), "invalid final step time: " + step);
         }
     }
 
