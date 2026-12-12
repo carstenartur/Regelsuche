@@ -305,7 +305,7 @@ jobs:
           set -o pipefail
           mkdir -p build/logs
           verification_timer=()
-          if [[ -x /usr/bin/time ]]; then
+          if command -v /usr/bin/time >/dev/null 2>&1; then
             verification_timer=(/usr/bin/time -v)
           else
             echo 'GNU time unavailable; recording resource snapshots only.'
@@ -541,7 +541,7 @@ jobs:
         run: |
           set -euo pipefail
           verification_timer=()
-          if [[ -x /usr/bin/time ]]; then
+          if command -v /usr/bin/time >/dev/null 2>&1; then
             verification_timer=(/usr/bin/time -v)
           else
             echo 'GNU time unavailable; recording resource snapshots only.'
@@ -759,7 +759,7 @@ jobs:
         run: |
           set -euo pipefail
           verification_timer=()
-          if [[ -x /usr/bin/time ]]; then
+          if command -v /usr/bin/time >/dev/null 2>&1; then
             verification_timer=(/usr/bin/time -v)
           else
             echo 'GNU time unavailable; recording resource snapshots only.'

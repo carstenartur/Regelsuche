@@ -5,7 +5,9 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.io.IOException;
 import java.nio.file.Files;
+import java.util.List;
 import java.util.regex.Pattern;
+import java.util.stream.Collectors;
 import org.junit.jupiter.api.Test;
 
 /**
@@ -76,16 +78,17 @@ class MavenGitFreeFullLifecycleContractTest {
 
     @Test
     void selectedModuleSubsetCannotPretendToBeFullLifecycle() {
-        String valid = fixture();
-        verifyFullGitFreeLifecycle(valid);
-        assertThrows(AssertionError.class,
-            () -> verifyFullGitFreeLifecycle(valid.replace(FULL_COMMAND,
-                "mvn --batch-mode --no-transfer-progress -Pfull "
-                    + "-pl regelsuche-core -am verify")));
-        assertThrows(AssertionError.class,
-            () -> verifyFullGitFreeLifecycle(valid.replace(FULL_COMMAND,
-                "mvn --batch-mode --no-transfer-progress -Pfull "
-                    + "-DskipTests verify")));
+        for (String valid : List.of(fixture(), timedFixture())) {
+            verifyFullGitFreeLifecycle(valid);
+            assertThrows(AssertionError.class,
+                () -> verifyFullGitFreeLifecycle(valid.replace(FULL_COMMAND,
+                    "mvn --batch-mode --no-transfer-progress -Pfull "
+                        + "-pl regelsuche-core -am verify")));
+            assertThrows(AssertionError.class,
+                () -> verifyFullGitFreeLifecycle(valid.replace(FULL_COMMAND,
+                    "mvn --batch-mode --no-transfer-progress -Pfull "
+                        + "-DskipTests verify")));
+        }
     }
 
     @Test
@@ -127,6 +130,16 @@ class MavenGitFreeFullLifecycleContractTest {
             + "  unrelated-job:\n";
     }
 
+    private static String timedFixture() {
+        String fixture = fixture();
+        String marker = "        run: |\n";
+        int body = fixture.indexOf(marker, fixture.indexOf(STEP)) + marker.length();
+        return fixture.substring(0, body)
+            + MavenPomTestSupport.RESOURCE_TELEMETRY_PREAMBLE.indent(10)
+            + fixture.substring(body).replace(FULL_COMMAND,
+                MavenPomTestSupport.RESOURCE_TIMER_INVOCATION + FULL_COMMAND);
+    }
+
     @Test
     void jobBoundaryDoesNotDependOnAdjacentJobNameAndRejectsCrossJobEvidence() {
         String valid = fixture();
@@ -165,7 +178,8 @@ class MavenGitFreeFullLifecycleContractTest {
             "the full source lifecycle must use the same directory prepared by the archive step");
         assertTrue(block.contains("export REGELSUCHE_PREPARATION_REVISION="),
             "git-free tests need the authentic checkout revision");
-        assertTrue(block.lines().map(String::trim).anyMatch(FULL_COMMAND::equals),
+        String lifecycle = MavenPomTestSupport.withoutResourceTelemetry(literalRun(block));
+        assertTrue(lifecycle.lines().map(String::trim).anyMatch(FULL_COMMAND::equals),
             "unfiltered mvn -Pfull verify must run before report replay");
         assertTrue(block.contains("-pl maven-build-contract"),
             "final report checks need their own Maven/JUnit pass");
@@ -175,5 +189,15 @@ class MavenGitFreeFullLifecycleContractTest {
             "Postgres/Neo4j Failsafe reports must be checked");
         assertTrue(block.contains("-DfailIfNoTests=true test"),
             "the report checker cannot be silently skipped");
+    }
+
+    private static String literalRun(String step) {
+        String marker = "        run: |\n";
+        int start = step.indexOf(marker);
+        assertTrue(start >= 0, "the full source-archive step must declare its lifecycle");
+        return step.substring(start + marker.length()).lines()
+            .takeWhile(line -> line.isBlank() || line.startsWith("          "))
+            .map(line -> line.isBlank() ? "" : line.substring(10))
+            .collect(Collectors.joining("\n"));
     }
 }
