@@ -144,7 +144,8 @@ public final class GlobalMemoryService {
      * {@code visitCount < minVisits AND lastSeen older than retainOlderThan}.
      * The constraint must hold for both axes — a state visited rarely but
      * very recently is kept (still relevant), and a popular long-tail
-     * state is kept too (proven universality).</p>
+     * state is kept too (proven universality). A snapshot entry modified
+     * before eviction is retained for reconsideration in a later collection.</p>
      *
      * @return number of entries removed.
      */
@@ -158,11 +159,9 @@ public final class GlobalMemoryService {
         for (TranspositionEntry entry : snapshot) {
             boolean rare = entry.visitCount() < minVisits;
             boolean old = entry.lastSeen() != null && entry.lastSeen().isBefore(cutoff);
-            if (rare && old) {
-                if (table instanceof InMemoryTranspositionTable inMemory) {
-                    inMemory.remove(entry.canonicalHash());
-                    removed++;
-                }
+            if (rare && old && table instanceof InMemoryTranspositionTable inMemory
+                    && inMemory.removeIfUnchanged(entry)) {
+                removed++;
             }
         }
         return removed;

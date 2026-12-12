@@ -20,6 +20,10 @@ import org.neo4j.driver.Value;
 /**
  * Neo4j-backed {@link TranspositionTable} used by the optional Full Mode
  * ({@link de.regelsuche.persistence.GraphPersistenceMode#REMOTE_NEO4J}).
+ *
+ * <p>Read/merge/write and reset operations are serialized on this adapter
+ * instance. This does not coordinate separate adapters or processes writing
+ * to the same database.</p>
  */
 public final class Neo4jTranspositionTable implements TranspositionTable, AutoCloseable {
 
@@ -47,7 +51,7 @@ public final class Neo4jTranspositionTable implements TranspositionTable, AutoCl
     }
 
     @Override
-    public TranspositionEntry record(TranspositionEntry entry) {
+    public synchronized TranspositionEntry record(TranspositionEntry entry) {
         Optional<TranspositionEntry> existing = lookup(entry.canonicalHash());
         TranspositionEntry merged = existing
             .map(e -> e.merge(entry))
@@ -76,7 +80,7 @@ public final class Neo4jTranspositionTable implements TranspositionTable, AutoCl
                     Map.entry("firstSeen", merged.firstSeen().toString()),
                     Map.entry("lastSeen", merged.lastSeen().toString())
                 )
-            );
+            ).consume();
         }
         return merged;
     }
@@ -102,9 +106,9 @@ public final class Neo4jTranspositionTable implements TranspositionTable, AutoCl
     }
 
     @Override
-    public void clear() {
+    public synchronized void clear() {
         try (Session session = driver.session()) {
-            session.run("MATCH (t:TranspositionEntry) DETACH DELETE t");
+            session.run("MATCH (t:TranspositionEntry) DETACH DELETE t").consume();
         }
     }
 

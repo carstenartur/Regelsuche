@@ -54,19 +54,31 @@ public class InMemoryTranspositionTable implements TranspositionTable {
     }
 
     @Override
-    public void clear() {
+    public synchronized void clear() {
         entries.clear();
     }
 
     /**
-     * Drop the entry for {@code canonicalHash}. Used by
-     * {@link GlobalMemoryService#garbageCollect} to evict rare, old
-     * entries. No-op if no entry exists for the hash.
+     * Drop the entry for {@code canonicalHash}. No-op if no entry exists for the hash.
      */
-    public void remove(String canonicalHash) {
+    public synchronized void remove(String canonicalHash) {
         if (canonicalHash == null) {
             return;
         }
         entries.remove(canonicalHash);
+    }
+
+    /**
+     * Evict only the unchanged entry observed by the collector. The reference
+     * check and removal share the same lock as record, clear and remove, so a
+     * concurrent observation cannot be lost between the check and removal.
+     */
+    synchronized boolean removeIfUnchanged(TranspositionEntry expected) {
+        String hash = expected.canonicalHash();
+        if (entries.get(hash) != expected) {
+            return false;
+        }
+        entries.remove(hash);
+        return true;
     }
 }
