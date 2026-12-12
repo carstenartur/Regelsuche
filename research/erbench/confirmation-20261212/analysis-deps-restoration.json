@@ -1,0 +1,414 @@
+{
+  "status": "PASS",
+  "scope": "dependency restoration and import only; no author scorer, sampler, or fits executed",
+  "python": "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+  "packages": {
+    "six": "1.17.0",
+    "tqdm": "4.67.1",
+    "zss": "1.2.0"
+  },
+  "source_records_verified": {
+    "zss-1.2.0.dist-info": 10,
+    "tqdm-4.67.1.dist-info": 43,
+    "six-1.17.0.dist-info": 7
+  },
+  "build_tool_versions": {
+    "pip": "26.2.2",
+    "setuptools": "84.2.1",
+    "wheel": "0.48.0"
+  },
+  "distribution_provenance": [
+    {
+      "name": "tqdm",
+      "version": "4.67.1",
+      "archive": "/tmp/regelsuche-translated-confirmation-20261212/dependency-archives/tqdm-4.67.1-py3-none-any.whl",
+      "bytes": 78540,
+      "sha256": "26445eca388f82e72884e0d580d5464cd801a3ea01e63e5601bdff9ba6a48de2",
+      "metadata_source": "https://pypi.org/pypi/tqdm/4.67.1/json",
+      "distribution_source": "https://files.pythonhosted.org/packages/d0/30/dc54f88dd4a2b5dc8a0279bdd7270e735851848b762aeb1c1184ed1f6b14/tqdm-4.67.1-py3-none-any.whl"
+    },
+    {
+      "name": "zss",
+      "version": "1.2.0",
+      "archive": "/tmp/regelsuche-translated-confirmation-20261212/dependency-archives/zss-1.2.0.tar.gz",
+      "bytes": 9790,
+      "sha256": "07bb937441929ccb82961f4f7b80fbce9e2b20d0e46ddcbcbc1fcb094f585b50",
+      "metadata_source": "https://pypi.org/pypi/zss/1.2.0/json",
+      "distribution_source": "https://files.pythonhosted.org/packages/1e/d1/ed34d12f55d07cc1efb61d74fb2f64f46a705557f5bdd1ef1b810f0e2ec5/zss-1.2.0.tar.gz"
+    }
+  ],
+  "six_provenance": {
+    "name": "six",
+    "version": "1.17.0",
+    "source": "/opt/slicer/5.12.4/lib/Python/lib/python3.12/site-packages",
+    "source_record_verified_files": [
+      "six-1.17.0.dist-info/INSTALLER",
+      "six-1.17.0.dist-info/LICENSE",
+      "six-1.17.0.dist-info/METADATA",
+      "six-1.17.0.dist-info/REQUESTED",
+      "six-1.17.0.dist-info/WHEEL",
+      "six-1.17.0.dist-info/top_level.txt",
+      "six.py"
+    ],
+    "files": [
+      {
+        "path": "six-1.17.0.dist-info/INSTALLER",
+        "bytes": 4,
+        "sha256": "ceebae7b8927a3227e5303cf5e0f1f7b34bb542ad7250ac03fbcde36ec2f1508"
+      },
+      {
+        "path": "six-1.17.0.dist-info/LICENSE",
+        "bytes": 1066,
+        "sha256": "4375ba20e2b9c6c4e7cad2940a628fd90e95cc3d50ee92aae755715d8ba1fbd0"
+      },
+      {
+        "path": "six-1.17.0.dist-info/METADATA",
+        "bytes": 1658,
+        "sha256": "562042078c2752549f6d8a7c86dbc5dd708088a7be6d80672ec7b07100b72468"
+      },
+      {
+        "path": "six-1.17.0.dist-info/RECORD",
+        "bytes": 646,
+        "sha256": "9f1c0d6da86acfde698b1a0a31931cba957b2896a49bce80c4b0e3cac9d03aef"
+      },
+      {
+        "path": "six-1.17.0.dist-info/REQUESTED",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "path": "six-1.17.0.dist-info/WHEEL",
+        "bytes": 109,
+        "sha256": "a7178d5f925db427b9f0f51260ff6ea6673b8dd44f82f4f41a6f646f5487955c"
+      },
+      {
+        "path": "six-1.17.0.dist-info/top_level.txt",
+        "bytes": 4,
+        "sha256": "fe2547fe2604b445e70fc9d819062960552f9145bdb043b51986e478a4806a2b"
+      },
+      {
+        "path": "six.py",
+        "bytes": 34703,
+        "sha256": "c51c91f703d3d4b3696c923cb5fec213e05e75d9215393befac7f2fa6a3904df"
+      }
+    ]
+  },
+  "locally_built_zss_wheel_sha256": "1f8f323762944307e0820bcb09753e24246303b10a22b640214bcadcd80748bd",
+  "files": [
+    {
+      "path": "bin/tqdm",
+      "size": 211,
+      "sha256": "cda5456b72473034cd737b4ad3a6058775812baa6c9330802fc65624a924c009"
+    },
+    {
+      "path": "six-1.17.0.dist-info/INSTALLER",
+      "size": 4,
+      "sha256": "ceebae7b8927a3227e5303cf5e0f1f7b34bb542ad7250ac03fbcde36ec2f1508"
+    },
+    {
+      "path": "six-1.17.0.dist-info/LICENSE",
+      "size": 1066,
+      "sha256": "4375ba20e2b9c6c4e7cad2940a628fd90e95cc3d50ee92aae755715d8ba1fbd0"
+    },
+    {
+      "path": "six-1.17.0.dist-info/METADATA",
+      "size": 1658,
+      "sha256": "562042078c2752549f6d8a7c86dbc5dd708088a7be6d80672ec7b07100b72468"
+    },
+    {
+      "path": "six-1.17.0.dist-info/RECORD",
+      "size": 646,
+      "sha256": "9f1c0d6da86acfde698b1a0a31931cba957b2896a49bce80c4b0e3cac9d03aef"
+    },
+    {
+      "path": "six-1.17.0.dist-info/REQUESTED",
+      "size": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "six-1.17.0.dist-info/WHEEL",
+      "size": 109,
+      "sha256": "a7178d5f925db427b9f0f51260ff6ea6673b8dd44f82f4f41a6f646f5487955c"
+    },
+    {
+      "path": "six-1.17.0.dist-info/top_level.txt",
+      "size": 4,
+      "sha256": "fe2547fe2604b445e70fc9d819062960552f9145bdb043b51986e478a4806a2b"
+    },
+    {
+      "path": "six.py",
+      "size": 34703,
+      "sha256": "c51c91f703d3d4b3696c923cb5fec213e05e75d9215393befac7f2fa6a3904df"
+    },
+    {
+      "path": "tqdm/__init__.py",
+      "size": 1572,
+      "sha256": "f6640d6124aa3fdf496acb9b102d4f3892cc9a1924047e9c259c4f211e46da94"
+    },
+    {
+      "path": "tqdm/__main__.py",
+      "size": 30,
+      "sha256": "6d8b7d7846a845059d7a3107143f11131f63c5511d669b44085b15ec5e3d2279"
+    },
+    {
+      "path": "tqdm/_dist_ver.py",
+      "size": 23,
+      "sha256": "9b901d608fa307ebfa3f4549ffbd22b07fe9db813348e192c15bee0199a498a6"
+    },
+    {
+      "path": "tqdm/_main.py",
+      "size": 283,
+      "sha256": "f724af8268bfd92c38080a395035b44367717d3af26e8116187a217c2273d2c0"
+    },
+    {
+      "path": "tqdm/_monitor.py",
+      "size": 3699,
+      "sha256": "524bbe0cf5a0cc9edd3b908ad3cc4a24af84fc5eaa43e241de4b2e5dccd2611d"
+    },
+    {
+      "path": "tqdm/_tqdm.py",
+      "size": 283,
+      "sha256": "2df2c2b89e9ba6c568f718a59ad057c849b5bc69d4085ae5896f398f727e9c3e"
+    },
+    {
+      "path": "tqdm/_tqdm_gui.py",
+      "size": 287,
+      "sha256": "d371dcf0a6b2c49bde89e239fb4fb6346883a4bbf0f6365e9287c9515ec20b09"
+    },
+    {
+      "path": "tqdm/_tqdm_notebook.py",
+      "size": 307,
+      "sha256": "06e1e22eec6eeae11f64568f256dd13e93dac5a55cb44400de47522520cbd61c"
+    },
+    {
+      "path": "tqdm/_tqdm_pandas.py",
+      "size": 888,
+      "sha256": "73d8e9b5482280de9ac510e145de1189ff7c4e6c5ea297359c5345848a5b1541"
+    },
+    {
+      "path": "tqdm/_utils.py",
+      "size": 553,
+      "sha256": "ff813bddb7c38f87f5b37b0ce3634b1cdad90ce9228d9a16abe9fac562e4759f"
+    },
+    {
+      "path": "tqdm/asyncio.py",
+      "size": 2757,
+      "sha256": "2a9dab4a43517fd291a9adddf58a6079943b2fb1197f62a2e1b49ced43c8ca8a"
+    },
+    {
+      "path": "tqdm/auto.py",
+      "size": 871,
+      "sha256": "9c365f963ea9db32a48c108d068babae14bcd7361f672d7f750bdb724add5bca"
+    },
+    {
+      "path": "tqdm/autonotebook.py",
+      "size": 956,
+      "sha256": "61bf45e6e6a204f85f6c30c5a5bb681bc236614c37b9027cf6b5032db7d1eb0b"
+    },
+    {
+      "path": "tqdm/cli.py",
+      "size": 11010,
+      "sha256": "49b2a537c432676a207a7aadfb04ffa7afecc7638e7428c2ca1a190459e59b22"
+    },
+    {
+      "path": "tqdm/completion.sh",
+      "size": 946,
+      "sha256": "8fbf4a6d29a9223fc4d758df4df057ac69d44f3297569435bc6550becc83465e"
+    },
+    {
+      "path": "tqdm/contrib/__init__.py",
+      "size": 2494,
+      "sha256": "3a04b05579bebe50c9fb68a6b6843dcfca9da26e2c9cc491ced1fbd8a300f360"
+    },
+    {
+      "path": "tqdm/contrib/bells.py",
+      "size": 837,
+      "sha256": "631d47a860a61eb1120803bbd348f9c04fff24295e34e0c9c5e761d628cf2c3d"
+    },
+    {
+      "path": "tqdm/contrib/concurrent.py",
+      "size": 3986,
+      "sha256": "2b5ca3968292e5644d1728cb46d8740e65393c09c36c5d00f860f6ecdf89e1af"
+    },
+    {
+      "path": "tqdm/contrib/discord.py",
+      "size": 5243,
+      "sha256": "32d5482f5b3f7711f6d46e2c2fc141810e167a2db7868f449394fe0289a6bcd7"
+    },
+    {
+      "path": "tqdm/contrib/itertools.py",
+      "size": 774,
+      "sha256": "59d28a414e5e4b3b2a1eedbd48dfe81f5da1b98668d098a1aa88bdfa7561c33e"
+    },
+    {
+      "path": "tqdm/contrib/logging.py",
+      "size": 3760,
+      "sha256": "36c62d9cab6d8f698cac69b9f2611da396bd0cfff6beff29672ae2992b96ba50"
+    },
+    {
+      "path": "tqdm/contrib/slack.py",
+      "size": 4007,
+      "sha256": "78ffccaf9b10a27627887c7140d1ae7b78e4d899083e63d6159a886319ceba2d"
+    },
+    {
+      "path": "tqdm/contrib/telegram.py",
+      "size": 5008,
+      "sha256": "be7ffd4804cc6dbc27d8f01bcd20f2397e9abf7781074d5006e835d4fe07f8e8"
+    },
+    {
+      "path": "tqdm/contrib/utils_worker.py",
+      "size": 1207,
+      "sha256": "1c93f9333d52d71cb31247b625aa89dac60b1d7003628a367a94f9033437f1e0"
+    },
+    {
+      "path": "tqdm/dask.py",
+      "size": 1319,
+      "sha256": "f448b9f1e56a4e8b2c44b8407d6c9414276e5d82a398b9b091a5c8cbe08761fb"
+    },
+    {
+      "path": "tqdm/gui.py",
+      "size": 5479,
+      "sha256": "493201dcaf220f30e090d52a588a6f708feed0e1ad6c6372e4dc2900b5e17d6b"
+    },
+    {
+      "path": "tqdm/keras.py",
+      "size": 4373,
+      "sha256": "a29f6c0646faaba73a770db0274483d99c293caef233555b838975422cb7308a"
+    },
+    {
+      "path": "tqdm/notebook.py",
+      "size": 10895,
+      "sha256": "1ad67721aa4b2f5bfc58d0da4d2bcfc346c9193c9fa7bd557f3e470e7033c753"
+    },
+    {
+      "path": "tqdm/rich.py",
+      "size": 5021,
+      "sha256": "63230f9041d5c98515511dda74929b557dba89398d2a934c7f70c4aa69be9bad"
+    },
+    {
+      "path": "tqdm/std.py",
+      "size": 57461,
+      "sha256": "b568f3ebe4026bdd9aa988f3ecf21d90b50201f8b2fa525985e06d672208c8ed"
+    },
+    {
+      "path": "tqdm/tk.py",
+      "size": 6701,
+      "sha256": "1aed2ec17c0b0863d1187391762dd6bc12c68ac794a7fc715ff87f829f55a4ad"
+    },
+    {
+      "path": "tqdm/tqdm.1",
+      "size": 7889,
+      "sha256": "6882f250f9364b838f7bfb96cb63f800c8d47f4a10e8f516d272d85c1f815b02"
+    },
+    {
+      "path": "tqdm/utils.py",
+      "size": 11821,
+      "sha256": "e84d01430dd283bb8658a04cfdc0e7dcfe36b57b30461ce48206e10602c38e5f"
+    },
+    {
+      "path": "tqdm/version.py",
+      "size": 333,
+      "sha256": "fb5c968dfbb73f47a0855b32b071f4edf6f376200335177346d60fa8e6aa4760"
+    },
+    {
+      "path": "tqdm-4.67.1.dist-info/INSTALLER",
+      "size": 4,
+      "sha256": "ceebae7b8927a3227e5303cf5e0f1f7b34bb542ad7250ac03fbcde36ec2f1508"
+    },
+    {
+      "path": "tqdm-4.67.1.dist-info/LICENCE",
+      "size": 1985,
+      "sha256": "dc33252e829015e3b150086fb9b3a40f6ad6fb32c2f4610ce812fa677d35986a"
+    },
+    {
+      "path": "tqdm-4.67.1.dist-info/METADATA",
+      "size": 57675,
+      "sha256": "688a1632df525a198fec52dcfefb1246d31eacee9c035aacac2d7eaf8d8ff669"
+    },
+    {
+      "path": "tqdm-4.67.1.dist-info/RECORD",
+      "size": 4829,
+      "sha256": "b28ae0a1c02f397e7e6e0c8141a31b2b7da9f183e51e90dd3919a336db987d1e"
+    },
+    {
+      "path": "tqdm-4.67.1.dist-info/REQUESTED",
+      "size": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "tqdm-4.67.1.dist-info/WHEEL",
+      "size": 91,
+      "sha256": "3d9504c5d7fbd548bfb28ebb417a724ae1ed0a2dfe277c2f1783912ba93f4bc5"
+    },
+    {
+      "path": "tqdm-4.67.1.dist-info/direct_url.json",
+      "size": 306,
+      "sha256": "0c1183df0504ef13c726ab483592bde3a658a18afe69d648361e52fca448e0ff"
+    },
+    {
+      "path": "tqdm-4.67.1.dist-info/entry_points.txt",
+      "size": 39,
+      "sha256": "45e2421fb522dd9ca1e8cd7a1383a1b19d6853b5ad31709f6eda3206118edbd6"
+    },
+    {
+      "path": "tqdm-4.67.1.dist-info/top_level.txt",
+      "size": 5,
+      "sha256": "34b89424d7e673d02dd79b3b254462c2fa8c123522f46e4f30646b98c6333523"
+    },
+    {
+      "path": "zss/__init__.py",
+      "size": 279,
+      "sha256": "b47b06e077de683da0fd6de267f3ccccb50e669b1e4fec1500bbd527bc6528ad"
+    },
+    {
+      "path": "zss/compare.py",
+      "size": 10980,
+      "sha256": "58ed4cc093550f98ef4176eaeb0dcce301d3523d37f94c2f4c80f097fe824dfb"
+    },
+    {
+      "path": "zss/simple_tree.py",
+      "size": 2717,
+      "sha256": "ceaa8847f5900b20f03ce77066f28e3c48b7c8bdfa7a29c0f836ecd2978c054f"
+    },
+    {
+      "path": "zss-1.2.0.dist-info/INSTALLER",
+      "size": 4,
+      "sha256": "ceebae7b8927a3227e5303cf5e0f1f7b34bb542ad7250ac03fbcde36ec2f1508"
+    },
+    {
+      "path": "zss-1.2.0.dist-info/METADATA",
+      "size": 449,
+      "sha256": "795d1beb2dab1c5403db031b5dd545bbe0b7e88842baf95e083cb4fccb5abcc5"
+    },
+    {
+      "path": "zss-1.2.0.dist-info/RECORD",
+      "size": 993,
+      "sha256": "bcc54c4ec40a671585a02fcf130a393a989d3feea4749763cf79d9aa5830906d"
+    },
+    {
+      "path": "zss-1.2.0.dist-info/REQUESTED",
+      "size": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "zss-1.2.0.dist-info/WHEEL",
+      "size": 91,
+      "sha256": "98e75747d0b7c0c568bfb71263c3d8f970b3a374a6996087bc642be5cb09a1aa"
+    },
+    {
+      "path": "zss-1.2.0.dist-info/direct_url.json",
+      "size": 304,
+      "sha256": "4984a10ef142ad4e9a94eceb7314bb3cf017c60d53b9c73dc6f077c2fcd07df5"
+    },
+    {
+      "path": "zss-1.2.0.dist-info/licenses/LICENSE",
+      "size": 1783,
+      "sha256": "09c1ebe237d3bc51dd8d48d2ca77f0ad86e3d2db2239c9863e4ec4bf5e0036ce"
+    },
+    {
+      "path": "zss-1.2.0.dist-info/top_level.txt",
+      "size": 4,
+      "sha256": "d71ae2a639a7f09e6b700e8410b24e226c3654a7c1ee33a284ae914d0e8b5f49"
+    }
+  ]
+}

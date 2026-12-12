@@ -1,0 +1,21 @@
+{
+  "status": "pass",
+  "audited_at": "2026-12-12T05:07:42.314091+00:00",
+  "auditor_sha256": "0cc8513e5439903d6d0c5f7af6ee9318190fd8eeac2740dab9516350f84e5931",
+  "expected_attempts": 432,
+  "actual_attempts": 432,
+  "checks": {
+    "input_hashes": 324,
+    "probe_matrices": 108,
+    "selection_hashes": 432,
+    "ranked_selections": 432,
+    "endpoint_rows": 432,
+    "baseline_external_vectors": 96
+  },
+  "baseline_external_mismatches": [],
+  "maximum_relative_rmse_disagreement": 6.48557330855058e-16,
+  "inventory_files": 2737,
+  "inventory_sha256": "e68a93f4ab45409ab5fadeb8313fd1d2d803c13e9eff30757495bae58d471592",
+  "freeze_sha256": "6d1af786b7e2f106dd4c6f1647ee1100e58ff5368b41d0fdf1e76c8f7d541fd0",
+  "summary_sha256": "bfd143a3d373be3e5a511a2fa1e04be5f1a8acd960c076a02b06398b555bb3ee"
+}

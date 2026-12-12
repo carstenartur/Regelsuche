@@ -371,8 +371,8 @@ public record EquationSearchOptions(boolean outputPowers, boolean separableConst
     /** Fit-fold NMSE is residual sum of squares divided by the centered sum of squares of the target. */
     public record ForwardSearch(int maxTerms, double targetNmse, int beamWidth) {
         public ForwardSearch(int maxTerms, double targetNmse) {
-<span class="nc" id="L374">            this(maxTerms, targetNmse, 1);</span>
-<span class="nc" id="L375">        }</span>
+<span class="fc" id="L374">            this(maxTerms, targetNmse, 1);</span>
+<span class="fc" id="L375">        }</span>
 
 <span class="fc" id="L377">        public ForwardSearch {</span>
 <span class="fc bfc" id="L378" title="All 4 branches covered.">            if (beamWidth &lt; 1 || beamWidth &gt; 4) throw new IllegalArgumentException(&quot;beamWidth must be 1 to 4&quot;);</span>

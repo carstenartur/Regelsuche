@@ -1,0 +1,14 @@
+test_fork_child_terminate_preserves_guarded_parent (test_confirmation.Processes.test_fork_child_terminate_preserves_guarded_parent) ... FAIL
+
+======================================================================
+FAIL: test_fork_child_terminate_preserves_guarded_parent (test_confirmation.Processes.test_fork_child_terminate_preserves_guarded_parent)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/scratch/0aa1e7fd75ea/symbolic-guard-verification/regression-on-original/scripts/erbench/test_confirmation.py", line 193, in test_fork_child_terminate_preserves_guarded_parent
+    self.assertEqual(worker.returncode, 0, stderr)
+AssertionError: -9 != 0 : 
+
+----------------------------------------------------------------------
+Ran 1 test in 0.075s
+
+FAILED (failures=1)

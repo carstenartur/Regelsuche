@@ -10,8 +10,8 @@ final class OuterFunctionSearch {
     private OuterFunctionSearch() {}
 
 <span class="fc" id="L12">    private enum Link {</span>
-<span class="fc" id="L13">        EXP(&quot;exp_forward&quot;, &quot;exp(&quot;, &quot;)&quot;, 1, Math::log, OuterFunctionSearch::positiveExp),</span>
-<span class="fc" id="L14">        NEGATIVE_EXP(&quot;negative_exp_forward&quot;, &quot;-exp(&quot;, &quot;)&quot;, 2, y -&gt; Math.log(-y), v -&gt; -positiveExp(v)),</span>
+<span class="fc" id="L13">        EXP(&quot;exp_forward&quot;, &quot;exp(&quot;, &quot;)&quot;, 1, Math::log, Math::exp),</span>
+<span class="fc" id="L14">        NEGATIVE_EXP(&quot;negative_exp_forward&quot;, &quot;-exp(&quot;, &quot;)&quot;, 2, y -&gt; Math.log(-y), v -&gt; -Math.exp(v)),</span>
 <span class="fc" id="L15">        LOG(&quot;log_forward&quot;, &quot;log(&quot;, &quot;)&quot;, 1, OuterFunctionSearch::positiveExp, Math::log),</span>
 <span class="fc" id="L16">        RECIPROCAL(&quot;reciprocal_forward&quot;, &quot;(1/(&quot;, &quot;))&quot;, 2, v -&gt; 1.0 / v, v -&gt; 1.0 / v);</span>
 
@@ -49,15 +49,17 @@ final class OuterFunctionSearch {
 <span class="fc" id="L49">        return candidates;</span>
     }
 
+    /** A logarithm's inverse training transform must remain positive and invertible.
+     * Forward exponential predictions instead retain a correctly rounded zero. */
     private static double positiveExp(double x) {
-<span class="fc" id="L53">        double value = Math.exp(x);</span>
-<span class="pc bpc" id="L54" title="2 of 4 branches missed.">        return value &gt; 0 &amp;&amp; Double.isFinite(value) ? value : Double.NaN;</span>
+<span class="fc" id="L55">        double value = Math.exp(x);</span>
+<span class="pc bpc" id="L56" title="1 of 4 branches missed.">        return value &gt; 0 &amp;&amp; Double.isFinite(value) ? value : Double.NaN;</span>
     }
 
     private static double evaluate(Link link, double value) {
-<span class="pc bpc" id="L58" title="1 of 2 branches missed.">        if (!Double.isFinite(value)) return Double.NaN;</span>
-<span class="fc" id="L59">        double result = link.outer.applyAsDouble(value);</span>
-<span class="fc bfc" id="L60" title="All 2 branches covered.">        return Double.isFinite(result) ? result : Double.NaN;</span>
+<span class="fc bfc" id="L60" title="All 2 branches covered.">        if (!Double.isFinite(value)) return Double.NaN;</span>
+<span class="fc" id="L61">        double result = link.outer.applyAsDouble(value);</span>
+<span class="fc bfc" id="L62" title="All 2 branches covered.">        return Double.isFinite(result) ? result : Double.NaN;</span>
     }
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

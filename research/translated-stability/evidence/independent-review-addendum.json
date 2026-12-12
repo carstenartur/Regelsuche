@@ -1,0 +1,21 @@
+{
+  "schema": "translated-stability-independent-review-addendum/v1",
+  "reviewed_at_utc": "2026-12-12T05:08:53.203891+00:00",
+  "status": "PASS",
+  "original_review_sha256": "6ce95078b1604f2e12598c3162ee96c2909db4e5b86a7e2f9180a979cbcc356b",
+  "finding_closed": "The post-run auditor now raises AssertionError for a nonempty baseline mismatch list before writing a success report.",
+  "auditor_sha256": "0cc8513e5439903d6d0c5f7af6ee9318190fd8eeac2740dab9516350f84e5931",
+  "positive_audit_sha256": "cfc64e0e3a5bb1289d52ab734f166d485afb24604f2512f5ff3de01140c9fa00",
+  "negative_control_sha256": "b4ddd5b03f28410688afb6a501e3c7e8a27c035499b2ff0b759f562b2f82ee0e",
+  "verified": {
+    "source_hash_matches_both_control_receipts": true,
+    "positive_review_has_96_matching_vectors": true,
+    "negative_control_exit_code": 1,
+    "negative_control_created_success_report": false,
+    "recorded_mutation_is_exactly_one_ulp": true,
+    "original_native_vector_sha256_unchanged": true
+  },
+  "method": "Read-only inspection of the corrected auditor and its retained control receipts; independent math.nextafter and original-vector hash check. No fitting or scoring rerun.",
+  "historical_review_and_measurements_preserved": true,
+  "scientific_conclusions_unchanged": true
+}

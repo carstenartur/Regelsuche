@@ -1,0 +1,174 @@
+{
+  "api_commits_are_historical_freeze_commits": false,
+  "freeze_record_scope": "Existing original commitments only; none is created by publication.",
+  "group": "outliers",
+  "historical_intermediate_not_final_tip": {
+    "additional_walk_objects_fully_read_and_hashed": {
+      "blob": 8,
+      "commit": 1,
+      "tree": 4
+    },
+    "amended_successor": "a923847b417654cfa760fe7b90120d541f6105e4",
+    "commit": "66ee26c9bbafed565f8b500223555e44851955c5",
+    "differing_paths": [
+      "docs/research/one-dimensional-outliers/evidence.json",
+      "docs/research/one-dimensional-outliers/evidence.zip"
+    ],
+    "hash_mismatches": 0,
+    "initially_reachable_from_ref": false,
+    "missing": 0,
+    "old_blob_ids": [
+      "3e57adcabd162089ef3559500c50429a380878bd",
+      "41c47b4e383c28e7bce26b72aa93f58913042786"
+    ],
+    "parents": [
+      "b6d89345bb0b6f09c7031931b3fe32be1d87c787"
+    ],
+    "reflog_retained": true,
+    "tree": "4f851ca24a016ff050460b98bb008aada719b36b",
+    "unreadable": 0,
+    "walk_may_include_objects_shared_with_verified_snapshots": true
+  },
+  "historical_qualification": {
+    "original_all_seven_native_checks_passed": true,
+    "original_commit": "c2363c138b1db601da38ce7f78b489bec0deef2f",
+    "original_tree": "56c0707d258250cc5878709757499f400f00fb1d",
+    "publication_tree_qualification": "REQUIRED_SEPARATELY_NOT_PERFORMED_BY_THIS_PACKAGE",
+    "source_of_statement": "Previously completed qualification recorded in continuation state; not rerun here."
+  },
+  "historical_results_and_original_refs_modified": false,
+  "new_fit_audit_or_benchmark_performed": false,
+  "original_git_bundle": {
+    "advertised_refs": [
+      {
+        "commit": "c2363c138b1db601da38ce7f78b489bec0deef2f",
+        "ref": "refs/heads/publication-original/20261212/outliers"
+      },
+      {
+        "commit": "66ee26c9bbafed565f8b500223555e44851955c5",
+        "ref": "refs/heads/publication-original/20261212/outliers-result-before-amend"
+      }
+    ],
+    "bytes": 102710,
+    "excluded_original_ancestor": "3917b8d836ab7b06d3580c751d77ce0745b84d52",
+    "file": "frozen-source.bundle",
+    "format": "git-bundle-v2",
+    "prerequisites": [
+      {
+        "commit": "3917b8d836ab7b06d3580c751d77ce0745b84d52",
+        "subject": "Record independently qualified main d6187057 context reference"
+      },
+      {
+        "commit": "d6187057d41058ffcc3994156e245424524ca775",
+        "subject": "Merge pull request #1661 from carstenartur/research/erbench-prequalification-harness"
+      }
+    ],
+    "preserved_original_commits": [
+      {
+        "commit": "b6d89345bb0b6f09c7031931b3fe32be1d87c787",
+        "parents": [
+          "d6187057d41058ffcc3994156e245424524ca775"
+        ],
+        "subject": "research: freeze one dimensional impulse screening comparison",
+        "tree": "6f93fd26c2f633dd8bfd81ddb1f21c60cb2808b0"
+      },
+      {
+        "commit": "66ee26c9bbafed565f8b500223555e44851955c5",
+        "parents": [
+          "b6d89345bb0b6f09c7031931b3fe32be1d87c787"
+        ],
+        "subject": "research: retain paired outlier screening results and pulse counterexamples",
+        "tree": "4f851ca24a016ff050460b98bb008aada719b36b"
+      },
+      {
+        "commit": "a923847b417654cfa760fe7b90120d541f6105e4",
+        "parents": [
+          "b6d89345bb0b6f09c7031931b3fe32be1d87c787"
+        ],
+        "subject": "research: retain paired outlier screening results and pulse counterexamples",
+        "tree": "a7e39e7951af96aca9c452f0b31b693e0b227300"
+      },
+      {
+        "commit": "a42868c3ed28b234bdb9e2761d60e2001cb3de5c",
+        "parents": [
+          "a923847b417654cfa760fe7b90120d541f6105e4"
+        ],
+        "subject": "docs: index measured 1D outlier-filter tradeoffs",
+        "tree": "b60a0609d678ac64a3dc8f6fa905e589580f04c0"
+      },
+      {
+        "commit": "c2363c138b1db601da38ce7f78b489bec0deef2f",
+        "parents": [
+          "a42868c3ed28b234bdb9e2761d60e2001cb3de5c",
+          "3917b8d836ab7b06d3580c751d77ce0745b84d52"
+        ],
+        "subject": "Merge qualified accepted-main reference for outlier study",
+        "tree": "56c0707d258250cc5878709757499f400f00fb1d"
+      }
+    ],
+    "sha256": "0fa6747ddc68fc1cc3d3af6a0a7f6f927315894f67c63192a83bff53d77efdff",
+    "verification": {
+      "additional_delta_base_object_count": 8,
+      "every_required_object_present_in_received_pack": true,
+      "git_bundle_verify": "passed",
+      "git_index_pack_and_verify_pack": "passed",
+      "pack_object_count_after_thin_delta_completion": 52,
+      "required_nonprerequisite_object_count": 44,
+      "required_nonprerequisite_object_ids_sha256": "10e200d3692f739e399282f21068eeec40cef2ee8d346c0133b82c046c175bbb",
+      "scope": "Original object transport only; no experiment, fit or quality-gate run."
+    }
+  },
+  "original_protocol_and_freeze_records": [
+    {
+      "commit": "b6d89345bb0b6f09c7031931b3fe32be1d87c787",
+      "parents": [
+        "d6187057d41058ffcc3994156e245424524ca775"
+      ],
+      "role": "original_predeclared_study_protocol",
+      "subject": "research: freeze one dimensional impulse screening comparison",
+      "tree": "6f93fd26c2f633dd8bfd81ddb1f21c60cb2808b0"
+    }
+  ],
+  "original_source": {
+    "commit": "c2363c138b1db601da38ce7f78b489bec0deef2f",
+    "parents": [
+      "a42868c3ed28b234bdb9e2761d60e2001cb3de5c",
+      "3917b8d836ab7b06d3580c751d77ce0745b84d52"
+    ],
+    "subject": "Merge qualified accepted-main reference for outlier study",
+    "tree": "56c0707d258250cc5878709757499f400f00fb1d"
+  },
+  "original_tree_manifest": {
+    "entry_count": 9484,
+    "file": "original-tree-manifest.json.gz",
+    "gzip_mtime": 0,
+    "gzip_sha256": "746870a9d24b75362c2ea285057183f3e5a6cbd14c36a7fe4319875fae8a435f",
+    "uncompressed_sha256": "62fea5b195e3a304d3a5b3c3702d0423fb53edf1093bc56d111e7c52d1106fd5"
+  },
+  "public_base_prerequisite": "d6187057d41058ffcc3994156e245424524ca775",
+  "publication_delta": {
+    "inherited_reference_publication_paths": [
+      "docs/research/source-publication/20261212-reference/README.md",
+      "docs/research/source-publication/20261212-reference/provenance.json",
+      "docs/research/source-publication/20261212-reference/original-tree-manifest.json.gz",
+      "docs/research/source-publication/20261212-reference/frozen-source.bundle"
+    ],
+    "original_modes_changed": 0,
+    "original_paths_changed": 0,
+    "original_paths_removed": 0,
+    "own_additive_paths": [
+      "docs/research/source-publication/20261212-outliers/README.md",
+      "docs/research/source-publication/20261212-outliers/provenance.json",
+      "docs/research/source-publication/20261212-outliers/original-tree-manifest.json.gz",
+      "docs/research/source-publication/20261212-outliers/frozen-source.bundle"
+    ]
+  },
+  "publication_identity_note": "Final publication trees and commits are recorded externally after these files exist; no self-referential identity is embedded.",
+  "reference_bundle_dependency": {
+    "import_order": "Public base, original reference bundle, original feature bundle.",
+    "original_reference_commit": "3917b8d836ab7b06d3580c751d77ce0745b84d52",
+    "path": "docs/research/source-publication/20261212-reference/frozen-source.bundle",
+    "sha256": "dba9bce48a8c6bda55c4813eda7463f5bcf5f137ef19f80a3cc838833db17f0c"
+  },
+  "schema": "original-source-api-publication/v1"
+}

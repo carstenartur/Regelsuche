@@ -1,0 +1,169 @@
+{
+  "api_commits_are_historical_freeze_commits": false,
+  "freeze_record_scope": "Existing original commitments only; none is created by publication.",
+  "group": "intake",
+  "historical_qualification": {
+    "original_all_seven_native_checks_passed": true,
+    "original_commit": "b93e48990fa5555a30614be33688521095166281",
+    "original_tree": "4e35f8e8ec3f5d7c5d3151af6a3e3a602425f1f9",
+    "publication_tree_qualification": "REQUIRED_SEPARATELY_NOT_PERFORMED_BY_THIS_PACKAGE",
+    "source_of_statement": "Previously completed qualification recorded in continuation state; not rerun here."
+  },
+  "historical_results_and_original_refs_modified": false,
+  "new_fit_audit_or_benchmark_performed": false,
+  "original_git_bundle": {
+    "advertised_refs": [
+      {
+        "commit": "b93e48990fa5555a30614be33688521095166281",
+        "ref": "refs/heads/publication-original/20261212/intake"
+      }
+    ],
+    "bytes": 277912,
+    "excluded_original_ancestor": "3917b8d836ab7b06d3580c751d77ce0745b84d52",
+    "file": "frozen-source.bundle",
+    "format": "git-bundle-v2",
+    "prerequisites": [
+      {
+        "commit": "3917b8d836ab7b06d3580c751d77ce0745b84d52",
+        "subject": "Record independently qualified main d6187057 context reference"
+      },
+      {
+        "commit": "d6187057d41058ffcc3994156e245424524ca775",
+        "subject": "Merge pull request #1661 from carstenartur/research/erbench-prequalification-harness"
+      }
+    ],
+    "preserved_original_commits": [
+      {
+        "commit": "69fe351d3165ca7c236bddd2501bd29a2417b325",
+        "parents": [
+          "d6187057d41058ffcc3994156e245424524ca775"
+        ],
+        "subject": "docs: freeze separate ERBench audit and translated confirmation rules",
+        "tree": "f357bdb400f27ba5713c93da87439ce794b8da76"
+      },
+      {
+        "commit": "418c1da700b1978ef9587004722793e8b33dd403",
+        "parents": [
+          "69fe351d3165ca7c236bddd2501bd29a2417b325"
+        ],
+        "subject": "fix: retain isolated symbolic audit results across worker failures",
+        "tree": "fbe2d9a954df3558ecaa8739e75b8f148450dd19"
+      },
+      {
+        "commit": "f028b57eaf4173807cfd6520d7f495b1c7fe455c",
+        "parents": [
+          "418c1da700b1978ef9587004722793e8b33dd403"
+        ],
+        "subject": "research(erbench): fix separate translated confirmation membership",
+        "tree": "59ba4092d0a572f4efc8982b42bbd3c078ce00d7"
+      },
+      {
+        "commit": "f0c83a0c7c8f39f1a04c4911e707b42fff9db002",
+        "parents": [
+          "f028b57eaf4173807cfd6520d7f495b1c7fe455c"
+        ],
+        "subject": "research(erbench): diagnose frozen nonfinite and extreme predictions",
+        "tree": "1d3b30f87258b35db3bdbba3845f717df4d40f15"
+      },
+      {
+        "commit": "f8bf5009eddf0ac36512382cac56b2ab7532a6dc",
+        "parents": [
+          "f0c83a0c7c8f39f1a04c4911e707b42fff9db002"
+        ],
+        "subject": "research(erbench): retain complete isolated audit and resume evidence",
+        "tree": "99a327f489c29799fba82cbe9316d48a6c2db508"
+      },
+      {
+        "commit": "b93e48990fa5555a30614be33688521095166281",
+        "parents": [
+          "f8bf5009eddf0ac36512382cac56b2ab7532a6dc",
+          "3917b8d836ab7b06d3580c751d77ce0745b84d52"
+        ],
+        "subject": "Merge qualified accepted-main reference for ERBench audit",
+        "tree": "4e35f8e8ec3f5d7c5d3151af6a3e3a602425f1f9"
+      }
+    ],
+    "sha256": "27c2ba2e7d15f3e89204c95b5ec0ecd7a7613aee1c310dc7fabcd137384b968c",
+    "verification": {
+      "additional_delta_base_object_count": 9,
+      "every_required_object_present_in_received_pack": true,
+      "git_bundle_verify": "passed",
+      "git_index_pack_and_verify_pack": "passed",
+      "pack_object_count_after_thin_delta_completion": 63,
+      "required_nonprerequisite_object_count": 54,
+      "required_nonprerequisite_object_ids_sha256": "df754e8933af5f78fbccd3e432ded400bf6bbf8d940bd84e08fc44b079a53656",
+      "scope": "Original object transport only; no experiment, fit or quality-gate run."
+    }
+  },
+  "original_protocol_and_freeze_records": [
+    {
+      "commit": "69fe351d3165ca7c236bddd2501bd29a2417b325",
+      "parents": [
+        "d6187057d41058ffcc3994156e245424524ca775"
+      ],
+      "role": "original_protocol_commitment",
+      "subject": "docs: freeze separate ERBench audit and translated confirmation rules",
+      "tree": "f357bdb400f27ba5713c93da87439ce794b8da76"
+    },
+    {
+      "commit": "418c1da700b1978ef9587004722793e8b33dd403",
+      "parents": [
+        "69fe351d3165ca7c236bddd2501bd29a2417b325"
+      ],
+      "role": "original_isolated_scorer_checkpoint",
+      "subject": "fix: retain isolated symbolic audit results across worker failures",
+      "tree": "fbe2d9a954df3558ecaa8739e75b8f148450dd19"
+    },
+    {
+      "commit": "f028b57eaf4173807cfd6520d7f495b1c7fe455c",
+      "parents": [
+        "418c1da700b1978ef9587004722793e8b33dd403"
+      ],
+      "role": "confirmation_membership_only_no_executable_runtime_freeze_or_fits",
+      "subject": "research(erbench): fix separate translated confirmation membership",
+      "tree": "59ba4092d0a572f4efc8982b42bbd3c078ce00d7"
+    }
+  ],
+  "original_source": {
+    "commit": "b93e48990fa5555a30614be33688521095166281",
+    "parents": [
+      "f8bf5009eddf0ac36512382cac56b2ab7532a6dc",
+      "3917b8d836ab7b06d3580c751d77ce0745b84d52"
+    ],
+    "subject": "Merge qualified accepted-main reference for ERBench audit",
+    "tree": "4e35f8e8ec3f5d7c5d3151af6a3e3a602425f1f9"
+  },
+  "original_tree_manifest": {
+    "entry_count": 9492,
+    "file": "original-tree-manifest.json.gz",
+    "gzip_mtime": 0,
+    "gzip_sha256": "296396553f87c7ace79761d9fd2387eb45c669e20876c57f2144be009407ebd4",
+    "uncompressed_sha256": "db3e96691edea8397f79fc28c58213742275c2353be574c20fb335e601825633"
+  },
+  "public_base_prerequisite": "d6187057d41058ffcc3994156e245424524ca775",
+  "publication_delta": {
+    "inherited_reference_publication_paths": [
+      "docs/research/source-publication/20261212-reference/README.md",
+      "docs/research/source-publication/20261212-reference/provenance.json",
+      "docs/research/source-publication/20261212-reference/original-tree-manifest.json.gz",
+      "docs/research/source-publication/20261212-reference/frozen-source.bundle"
+    ],
+    "original_modes_changed": 0,
+    "original_paths_changed": 0,
+    "original_paths_removed": 0,
+    "own_additive_paths": [
+      "docs/research/source-publication/20261212-intake/README.md",
+      "docs/research/source-publication/20261212-intake/provenance.json",
+      "docs/research/source-publication/20261212-intake/original-tree-manifest.json.gz",
+      "docs/research/source-publication/20261212-intake/frozen-source.bundle"
+    ]
+  },
+  "publication_identity_note": "Final publication trees and commits are recorded externally after these files exist; no self-referential identity is embedded.",
+  "reference_bundle_dependency": {
+    "import_order": "Public base, original reference bundle, original feature bundle.",
+    "original_reference_commit": "3917b8d836ab7b06d3580c751d77ce0745b84d52",
+    "path": "docs/research/source-publication/20261212-reference/frozen-source.bundle",
+    "sha256": "dba9bce48a8c6bda55c4813eda7463f5bcf5f137ef19f80a3cc838833db17f0c"
+  },
+  "schema": "original-source-api-publication/v1"
+}

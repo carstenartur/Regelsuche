@@ -1,0 +1,102 @@
+{
+  "artifacts": {
+    "RESULTS.md": {
+      "bytes": 8341,
+      "sha256": "77f1f0c9b6ec3bb31eb84717bd08dbd5b1d011c3214092132f8ed35e90d8e075"
+    },
+    "audit_completion.py": {
+      "bytes": 18219,
+      "sha256": "3970e59074c67f0e9d50c0fd97c353cb85783047688008e9cce2126c3f23e6b8"
+    },
+    "availability.tsv": {
+      "original_bytes": 174766,
+      "original_sha256": "3f2a84fdd91f07143e3d85501f75012902b42e017334713c06831f42e77b0b88",
+      "retained_bytes": 30022,
+      "retained_file": "availability.tsv.gz",
+      "retained_sha256": "555d6c08570b93cf3ceb8288a4f36f05fb46f57a4fd2bbba54bd9325fb5fb8da"
+    },
+    "complete.json": {
+      "original_bytes": 4016574,
+      "original_sha256": "2d46568c413912ef90bf11cbf1c49f4fd4c95cb05f0f34529b1ef10ed15ddd7a",
+      "retained_bytes": 1554511,
+      "retained_file": "complete.json.gz",
+      "retained_sha256": "07c9e9920d691ac88c69c1a62da098f9292a63a7f57f9c2586c2303277d9ade1"
+    },
+    "completion-review.json": {
+      "bytes": 6711,
+      "sha256": "19249125db4496509009416046d46c012eb385c085f0a48a44f574e79570f7f8"
+    },
+    "native-results.tsv": {
+      "original_bytes": 756148,
+      "original_sha256": "663c44a0886d17e497cf84f78902f759989f212d0469521eb8f82057a1a01efd",
+      "retained_bytes": 310924,
+      "retained_file": "native-results.tsv.gz",
+      "retained_sha256": "cd5076b57558bef8ee617a6bd180e9f31bc4ea760522b20e4d3d402017aed5c8"
+    },
+    "summary.json": {
+      "original_bytes": 7621,
+      "original_sha256": "70913216b9454ea766cb47be768ec80cb37d7835e52e37ccba31ea968f7d51c8",
+      "retained_bytes": 7621,
+      "retained_file": "summary.json",
+      "retained_sha256": "70913216b9454ea766cb47be768ec80cb37d7835e52e37ccba31ea968f7d51c8"
+    },
+    "symbolic-results.tsv": {
+      "original_bytes": 775772,
+      "original_sha256": "0f554756e84126c5fe90ea8fdfb9725aa9196165b0b1255f70b90fa5e68adc59",
+      "retained_bytes": 190953,
+      "retained_file": "symbolic-results.tsv.gz",
+      "retained_sha256": "285a4f34d10fe21b08ef4b6b53875df90cfe8f45cb5c58ad11655c85ec479ba1"
+    },
+    "target-replacements.json": {
+      "original_bytes": 290848,
+      "original_sha256": "53b79de775abd5dd95dbb87e2f6b968415e0bcc1cda8d6eebe6f2e48123cb556",
+      "retained_bytes": 55689,
+      "retained_file": "target-replacements.json.gz",
+      "retained_sha256": "c8be193c07219843775e97249117bc2f756b311c362f2822109fa2ab9ebb6cf3"
+    }
+  },
+  "candidate_commit": "d6187057d41058ffcc3994156e245424524ca775",
+  "complete_original_artifact_set": {
+    "bound_by": "complete.json.gz",
+    "complete_seal_in_addition": true,
+    "coordinator_lock_excluded_from_original_seal": true,
+    "count": 28010
+  },
+  "entry_authorized": false,
+  "frozen_plan": {
+    "sha256": "941c09de8ad3b2c392df81ffe64c5ca85f82f8121429bc044a21b608d349cf45",
+    "url": "https://github.com/carstenartur/Regelsuche/blob/f9f8589948951648f0f8e570a748fe63ca38537a/docs/research/erbench/confirmation-20261212/EXECUTION.md"
+  },
+  "harness_commit": "1c975a9b2c1404daeff22e7b7ea2e8766f3a582d",
+  "membership_sha256": "113a2d5aaf8f0732ee8a87c0fb2a23d50d91ca89276f4067de23f6f39f2f6942",
+  "original_code_files": {
+    "/tmp/regelsuche-translated-confirmation-20261212/inputs/restored/source/author-data/src/benchmark.py": "122aee3f6d9741065555c629bb0439eeed7644ce8be9757374da4cf97a678d1d",
+    "/tmp/regelsuche-translated-confirmation-20261212/inputs/restored/source/author-data/src/metrics.py": "170a11eb039d5bb2aaaeb6e7b3cb03ac2db1ceab092f4a4fdfef9201b24786f1",
+    "/tmp/regelsuche-translated-confirmation-20261212/inputs/restored/source/author-data/src/regressors.py": "1c21f95c7d973517adb5f788583b624d24962edf9f90da0a97fefef70d90cb38",
+    "/tmp/regelsuche-translated-confirmation-20261212/inputs/restored/source/author-data/src/utils.py": "2f1685f4c114f6c82133cd2d181a54755a6c8f1db43b14659766f5c62c9fe485",
+    "/tmp/regelsuche-translated-confirmation-20261212/repo/scripts/erbench/confirmation.py": "bc7c694c7687188c4ce0aeaf539affaddd92415263b1b895ad540ce87ecde46d",
+    "/tmp/regelsuche-translated-confirmation-20261212/repo/scripts/erbench/confirmation_audit.py": "0b09ada008a60aa7defed1b84403d4ce8524f44f1c091c4bb9d022c94820889c",
+    "/tmp/regelsuche-translated-confirmation-20261212/repo/scripts/erbench/confirmation_metrics.py": "c42dc8004b29cedc9d504ad6b90f9ceb9be827930f26e0bc39f7a952a465fe02",
+    "/tmp/regelsuche-translated-confirmation-20261212/repo/scripts/erbench/equations.py": "9ad0a1b2c374f41d74302019d72c75787041f2e3a6caf5194db1a732380b9f56",
+    "/tmp/regelsuche-translated-confirmation-20261212/repo/scripts/erbench/external.py": "d10ae47348e4c00756928ddea949d30ffbc7832ef8a4aea8acbb7ed23b375e54",
+    "/tmp/regelsuche-translated-confirmation-20261212/repo/scripts/erbench/isolated_score.py": "852fd06fed56fa9ab16c9e6e4b0d6cb16bdda29f6ffbd3e348edb91769d40522",
+    "/tmp/regelsuche-translated-confirmation-20261212/repo/scripts/erbench/prepare.py": "4f6423177ab72dd6bab63257b50f216bca45dc1a6681199331df91a752d331c4",
+    "/tmp/regelsuche-translated-confirmation-20261212/repo/scripts/erbench/score.py": "b8299d57503cc3ef6a07dff37eebd0e4dbb74de138f16335f23ec7eaa9c373f0"
+  },
+  "original_envelopes": {
+    "fits.complete.json": "1e3a56b191fa6a1a0f2df2292d85f39af87c0142cfe5e2acf871fcfbff0d0c74",
+    "generation.complete.json": "6da4b7ddc65d26935fa2134d1ad726aaf3ccf1ee28df49d9c5805fed8dccf5cf",
+    "native.complete.json": "c3c0e9a7e52eda50ab7cb0bf69f91b0ef5590a111db808695a24bd9a3dd17466",
+    "numerical.complete.json": "f41596578d561447a78b4c50dd7df4e32cd20c9c5e840daca7fcd430ead9a2b3",
+    "replacements.complete.json": "70428c3b7da56cf45fd6c4b494414c2a6c7c7b5cfef976741764663766b32a6d",
+    "run.json": "5bea7ea2062dfc113b8496d0b1db7d1e0c4b971178fa7daf2c40f4ae5d51b27a",
+    "symbolic.complete.json": "5efab690c52fe22cd4487187f7bb156514b9a88f11f840ffbd0c5238f3991ea7"
+  },
+  "publication_sha256": "3a22386724a07d257ee0710b773b379f59bfee9b183b753fbefc49b9796d40dc",
+  "published_execution_commit": "f9f8589948951648f0f8e570a748fe63ca38537a",
+  "qualification": "NOT_QUALIFIED",
+  "reference_commit": "b5b450ace959abe4892fc4694d846d8ddae694df",
+  "runtime_sha256": "0e3cb6bc72c78ebc657b49266f200b93bceb7b48e0ba1415df528bb51f576b5b",
+  "schema": "erbench-final-source-results-binding/v1",
+  "scope": "Closed first-attempt public confirmation. No fitted or symbolic result recomputed or replaced. Full archive binding is external in archive-receipt.json to avoid a self-referential digest."
+}

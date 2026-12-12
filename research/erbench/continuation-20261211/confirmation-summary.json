@@ -1,0 +1,27 @@
+{
+  "schema": "regelsuche-translated-confirmation-membership/v1",
+  "candidate_product": "d6187057d41058ffcc3994156e245424524ca775",
+  "candidate_profile": "translated",
+  "candidate_provider": "none",
+  "candidate_selection": "parsimonious().or(best)",
+  "reference_product": "b5b450ace959abe4892fc4694d846d8ddae694df",
+  "reference_profile": "joint",
+  "upstream_revision": "95bf15c27de68c3f170ca6140d2e4a811c60344f",
+  "holdout_families": 1065,
+  "remaining_families": 809,
+  "selected_families": 256,
+  "draws": 768,
+  "seeds": [
+    2026121201,
+    2026121202,
+    2026121203
+  ],
+  "observations_generated": false,
+  "models_fitted": false,
+  "executable_runtime_frozen": false,
+  "entry_authorized": false,
+  "state": "membership_and_decision_fixed; execution_and_qualification_pending",
+  "membership_sha256": "113a2d5aaf8f0732ee8a87c0fb2a23d50d91ca89276f4067de23f6f39f2f6942",
+  "compressed_sha256": "27e895880db24e02a63308eae817ea631cb3f896d72923b3136c4daaa73a4bec",
+  "prior_family_overlap": 0
+}

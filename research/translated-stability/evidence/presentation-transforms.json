@@ -1,0 +1,32 @@
+{
+  "scope": "Repository presentation copies only; original execution and saved ZIP unchanged.",
+  "tables": [
+    {
+      "view": "panel.tsv",
+      "original_bytes_gzip": "panel-original.tsv.gz",
+      "original_sha256": "67117063bffbbeea7bd01d44579f641bffd9abe67beaa7cac1065ec395dffdc5",
+      "view_sha256": "471eb7f71c60f91655eca612fda1d4e28670128aa76082b5d4008d3120883545",
+      "rows_including_header": 109,
+      "all_cells_equal": true,
+      "transformation": "CSV quoting=QUOTE_ALL, LF line endings only; parsed field values unchanged."
+    },
+    {
+      "view": "scores.tsv",
+      "original_bytes_gzip": "scores-original.tsv.gz",
+      "original_sha256": "630b550f49fe97692354e10cadf6bd7c5025413df0aee1db1c94a9ba1fa2e66a",
+      "view_sha256": "9d2901efaf3d1fe9a222b8f7ec0d9aa8d664952f8d3f02ba8d7a55b2ded74e0f",
+      "rows_including_header": 433,
+      "all_cells_equal": true,
+      "transformation": "CSV quoting=QUOTE_ALL, LF line endings only; parsed field values unchanged."
+    },
+    {
+      "view": "residual-causes/residual-causes.tsv",
+      "original_bytes_gzip": "residual-causes/residual-causes-original.tsv.gz",
+      "original_sha256": "e39515fb618890ea4b91cd22da4086cc1fb91d050cab71693bf89669cf1073a2",
+      "view_sha256": "32e309489523d24713f8cf07918bd60ef4b168e90aa204156db962bdba60e5fd",
+      "rows_including_header": 34,
+      "all_cells_equal": true,
+      "transformation": "CSV quoting=QUOTE_ALL, LF line endings only; parsed field values unchanged."
+    }
+  ]
+}

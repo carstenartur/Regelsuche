@@ -114,3 +114,19 @@ mvn -o -B -ntp -Dmaven.repo.local=/absolute/path/to/existing/m2 \
 
 Implementation: `StableFormulaCandidates.java` in the scientific mathematical core. The component
 accepts only candidate models and the fitting matrices; it has no access to the benchmark scorer.
+
+## Subsequent isolated diagnostic
+
+The [2026-12-12 frozen 2×2 comparison](../translated-stability/README.md) isolates the existing
+stable option from a separate forward-exp underflow repair. On an enriched 96-draw development
+panel, stable candidates alone increase strict numerical successes from 27 to 30 and reduce
+nonfinite cases from 24 to 21, without a lost success. The three gains are seeds of the known
+log/exp family, not three unrelated discoveries. Combining the option with the underflow
+repair yields 32 successes and 15 nonfinite cases; 33 extreme cases remain.
+
+On twelve newly generated, prespecified discovery draws, stable candidates improve three
+root-quotient cases, bringing successes from six to nine and nonfinite cases from three to
+zero. Affine and independent-noise controls do not change. Separate supplied-formula checks
+cover 6,144 stress points and 104 genuine domain violations. The study retains the original
+scores and native models, checks baseline reproduction, and makes no full-panel or leaderboard
+claim. The SDK composition remains optional and does not change standard profiles.

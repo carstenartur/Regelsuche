@@ -1,0 +1,133 @@
+{
+  "api_commits_are_historical_freeze_commits": false,
+  "freeze_record_scope": "Existing original commitments only; none is created by publication.",
+  "group": "srbench",
+  "historical_qualification": {
+    "original_all_seven_native_checks_passed": true,
+    "original_commit": "56c36e91cfad4b724424147b66982331dffa185b",
+    "original_tree": "fa19cdeaec082bd2bcdf35755f2093ae2f905202",
+    "publication_tree_qualification": "REQUIRED_SEPARATELY_NOT_PERFORMED_BY_THIS_PACKAGE",
+    "source_of_statement": "Previously completed qualification recorded in continuation state; not rerun here."
+  },
+  "historical_results_and_original_refs_modified": false,
+  "new_fit_audit_or_benchmark_performed": false,
+  "original_git_bundle": {
+    "advertised_refs": [
+      {
+        "commit": "56c36e91cfad4b724424147b66982331dffa185b",
+        "ref": "refs/heads/publication-original/20261212/srbench"
+      }
+    ],
+    "bytes": 42844,
+    "excluded_original_ancestor": "3917b8d836ab7b06d3580c751d77ce0745b84d52",
+    "file": "frozen-source.bundle",
+    "format": "git-bundle-v2",
+    "prerequisites": [
+      {
+        "commit": "3917b8d836ab7b06d3580c751d77ce0745b84d52",
+        "subject": "Record independently qualified main d6187057 context reference"
+      },
+      {
+        "commit": "d6187057d41058ffcc3994156e245424524ca775",
+        "subject": "Merge pull request #1661 from carstenartur/research/erbench-prequalification-harness"
+      }
+    ],
+    "preserved_original_commits": [
+      {
+        "commit": "c9a1cb6b0a5a3339744b11667795d426724171ef",
+        "parents": [
+          "d6187057d41058ffcc3994156e245424524ca775"
+        ],
+        "subject": "Add local srbf worker and qualify benchmark installation contracts",
+        "tree": "6110b9b1996401d1d25fe23ae68c1fd68852d075"
+      },
+      {
+        "commit": "23177c613f29d1ad111e6c6eb2809f9e048f26d1",
+        "parents": [
+          "c9a1cb6b0a5a3339744b11667795d426724171ef"
+        ],
+        "subject": "Export complete SDK candidate rankings for benchmark workers on request",
+        "tree": "7c913bb1e0407993d99df9f71eb803102a4254ed"
+      },
+      {
+        "commit": "22ff8cb34bd344c574e1fe3fe809c397d505bf8e",
+        "parents": [
+          "23177c613f29d1ad111e6c6eb2809f9e048f26d1"
+        ],
+        "subject": "Qualify the pinned srbf judge with exact sign spelling",
+        "tree": "82ec69a79b670504bd64201e693abc2ed26c85fb"
+      },
+      {
+        "commit": "e9f9d88e0fdd081e4a55a912d9014b0a5a79df4c",
+        "parents": [
+          "22ff8cb34bd344c574e1fe3fe809c397d505bf8e"
+        ],
+        "subject": "docs: record benchmark candidate transport qualification",
+        "tree": "0fd3404688f459b5a36fe55fad7eb836b4577ae3"
+      },
+      {
+        "commit": "56c36e91cfad4b724424147b66982331dffa185b",
+        "parents": [
+          "e9f9d88e0fdd081e4a55a912d9014b0a5a79df4c",
+          "3917b8d836ab7b06d3580c751d77ce0745b84d52"
+        ],
+        "subject": "Merge qualified accepted-main reference for benchmark transport",
+        "tree": "fa19cdeaec082bd2bcdf35755f2093ae2f905202"
+      }
+    ],
+    "sha256": "bff45de9e2411ccfa6b0a4513239f1269f431b397d7207723203194a1d304762",
+    "verification": {
+      "additional_delta_base_object_count": 17,
+      "every_required_object_present_in_received_pack": true,
+      "git_bundle_verify": "passed",
+      "git_index_pack_and_verify_pack": "passed",
+      "pack_object_count_after_thin_delta_completion": 97,
+      "required_nonprerequisite_object_count": 80,
+      "required_nonprerequisite_object_ids_sha256": "8c73169f3cb6c5cb04b3e1ae5534e8b353532619f36e5e7c62f14f0cd06d1f43",
+      "scope": "Original object transport only; no experiment, fit or quality-gate run."
+    }
+  },
+  "original_protocol_and_freeze_records": [],
+  "original_source": {
+    "commit": "56c36e91cfad4b724424147b66982331dffa185b",
+    "parents": [
+      "e9f9d88e0fdd081e4a55a912d9014b0a5a79df4c",
+      "3917b8d836ab7b06d3580c751d77ce0745b84d52"
+    ],
+    "subject": "Merge qualified accepted-main reference for benchmark transport",
+    "tree": "fa19cdeaec082bd2bcdf35755f2093ae2f905202"
+  },
+  "original_tree_manifest": {
+    "entry_count": 9492,
+    "file": "original-tree-manifest.json.gz",
+    "gzip_mtime": 0,
+    "gzip_sha256": "dc7a6db5882e77fb3410fbe4c33d0ff013d2a162e34db4acf18771a0137a8756",
+    "uncompressed_sha256": "0e1f257d2bb3b2263e74aa1248373a529ef05d7427250005e221d1844dfad19b"
+  },
+  "public_base_prerequisite": "d6187057d41058ffcc3994156e245424524ca775",
+  "publication_delta": {
+    "inherited_reference_publication_paths": [
+      "docs/research/source-publication/20261212-reference/README.md",
+      "docs/research/source-publication/20261212-reference/provenance.json",
+      "docs/research/source-publication/20261212-reference/original-tree-manifest.json.gz",
+      "docs/research/source-publication/20261212-reference/frozen-source.bundle"
+    ],
+    "original_modes_changed": 0,
+    "original_paths_changed": 0,
+    "original_paths_removed": 0,
+    "own_additive_paths": [
+      "docs/research/source-publication/20261212-srbench/README.md",
+      "docs/research/source-publication/20261212-srbench/provenance.json",
+      "docs/research/source-publication/20261212-srbench/original-tree-manifest.json.gz",
+      "docs/research/source-publication/20261212-srbench/frozen-source.bundle"
+    ]
+  },
+  "publication_identity_note": "Final publication trees and commits are recorded externally after these files exist; no self-referential identity is embedded.",
+  "reference_bundle_dependency": {
+    "import_order": "Public base, original reference bundle, original feature bundle.",
+    "original_reference_commit": "3917b8d836ab7b06d3580c751d77ce0745b84d52",
+    "path": "docs/research/source-publication/20261212-reference/frozen-source.bundle",
+    "sha256": "dba9bce48a8c6bda55c4813eda7463f5bcf5f137ef19f80a3cc838833db17f0c"
+  },
+  "schema": "original-source-api-publication/v1"
+}
