@@ -4,16 +4,25 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import de.regelsuche.app.persistence.neo4j.Neo4jTranspositionTable;
 import de.regelsuche.graph.GraphEdge;
 import de.regelsuche.graph.Neo4jExpressionGraphStore;
+import de.regelsuche.search.memory.TranspositionEntry;
 import de.regelsuche.transform.RecordedExecution;
 import de.regelsuche.transform.RewriteKind;
 import de.regelsuche.transform.Transformation;
 import de.regelsuche.validation.CandidateProofStatus;
 import java.time.Duration;
+import java.time.Instant;
+import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
+import java.util.concurrent.TimeUnit;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -71,6 +80,64 @@ class Neo4jExpressionGraphStoreTest {
             assertEquals(utility, inventory.findById(rule.id()).orElseThrow().utilityEvidence());
             assertEquals(de.regelsuche.validation.CandidateProofStatus.OBSERVED,
                 inventory.findById(rule.id()).orElseThrow().proofStatus());
+        }
+    }
+
+    @Test
+    void concurrentTranspositionObservationsOnOneAdapterSurviveReconnect() throws Exception {
+        int workers = 8;
+        int visitsPerWorker = 8;
+        int observations = workers * visitsPerWorker;
+        Set<String> expectedRules = new HashSet<>();
+        expectedRules.add("seed");
+        for (int i = 0; i < observations; i++) {
+            expectedRules.add("rule-" + i);
+        }
+
+        try (var table = new Neo4jTranspositionTable(uri(), "neo4j", PASSWORD);
+             var executor = Executors.newFixedThreadPool(workers)) {
+            table.record(new TranspositionEntry("shared", "x", observations + 1,
+                observations + 1, "seed-path", Set.of("seed"), 1, Instant.EPOCH, Instant.EPOCH));
+            var ready = new CountDownLatch(workers);
+            var start = new CountDownLatch(1);
+            List<Future<?>> writes = new ArrayList<>();
+            for (int worker = 0; worker < workers; worker++) {
+                int offset = worker * visitsPerWorker;
+                writes.add(executor.submit(() -> {
+                    ready.countDown();
+                    start.await();
+                    for (int j = 0; j < visitsPerWorker; j++) {
+                        int index = offset + j;
+                        table.record(new TranspositionEntry("shared", "x", observations - index,
+                            observations - index, "path-" + index, Set.of("rule-" + index),
+                            1, Instant.EPOCH, Instant.EPOCH));
+                    }
+                    return null;
+                }));
+            }
+            try {
+                assertTrue(ready.await(10, TimeUnit.SECONDS));
+            } finally {
+                start.countDown();
+            }
+            for (Future<?> write : writes) {
+                write.get(30, TimeUnit.SECONDS);
+            }
+            assertEquals(1, table.size());
+            assertEquals(observations + 1, table.lookup("shared").orElseThrow().visitCount());
+        }
+        try (var reopened = new Neo4jTranspositionTable(uri(), "neo4j", PASSWORD)) {
+            var entry = reopened.lookup("shared").orElseThrow();
+            assertEquals(observations + 1, entry.visitCount());
+            assertEquals(expectedRules, entry.reachedByRuleIds());
+            assertEquals(1, entry.bestScore());
+            assertEquals(1, entry.minDepthSeen());
+            assertEquals("path-" + (observations - 1), entry.bestKnownPathId());
+            reopened.clear();
+            assertEquals(0, reopened.size());
+        }
+        try (var reopened = new Neo4jTranspositionTable(uri(), "neo4j", PASSWORD)) {
+            assertEquals(0, reopened.size());
         }
     }
 

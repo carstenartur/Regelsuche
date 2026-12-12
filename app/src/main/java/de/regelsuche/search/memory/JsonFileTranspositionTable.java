@@ -92,6 +92,15 @@ public final class JsonFileTranspositionTable extends InMemoryTranspositionTable
         persist();
     }
 
+    @Override
+    synchronized boolean removeIfUnchanged(TranspositionEntry expected) {
+        if (!super.removeIfUnchanged(expected)) {
+            return false;
+        }
+        persist();
+        return true;
+    }
+
     private void persist() {
         StringBuilder builder = new StringBuilder();
         builder.append("{\n  \"schemaVersion\": ").append(GlobalMemoryService.SCHEMA_VERSION).append(",\n");

@@ -1,0 +1,205 @@
+{
+  "schema": "regelsuche-underflow-sdk-reactor-verification/v1",
+  "scope": "mvn -o -pl regelsuche-discovery-sdk -am test; complete unit tests of the selected SDK reactor, not the complete application/Docker lifecycle",
+  "reports": 869,
+  "tests": 5059,
+  "failures": 0,
+  "errors": 0,
+  "skipped": 84,
+  "skipped_suites": [
+    {
+      "suite": "de.regelsuche.solver.portfolio.CheckedLeanRealTest",
+      "skipped": 10
+    },
+    {
+      "suite": "de.regelsuche.solver.portfolio.Z3SmtSolverBackendTest",
+      "skipped": 9
+    },
+    {
+      "suite": "de.regelsuche.search.strategy.DepthSchedulingStudyTest",
+      "skipped": 1
+    },
+    {
+      "suite": "de.regelsuche.math.algorithms.linalg.ExternalRecurrenceObservationStudyTest",
+      "skipped": 1
+    },
+    {
+      "suite": "de.regelsuche.math.algorithms.scientific.AdditiveKnotStudyTest",
+      "skipped": 1
+    },
+    {
+      "suite": "de.regelsuche.math.algorithms.scientific.BalancedFormulaStudyTest",
+      "skipped": 1
+    },
+    {
+      "suite": "de.regelsuche.math.algorithms.scientific.ProjectedResponseStudyTest",
+      "skipped": 1
+    },
+    {
+      "suite": "de.regelsuche.math.algorithms.scientific.InverseOscillatorDesignStudyTest",
+      "skipped": 1
+    },
+    {
+      "suite": "de.regelsuche.math.algorithms.scientific.NoiseAwareDynamicsStudyTest",
+      "skipped": 1
+    },
+    {
+      "suite": "de.regelsuche.math.algorithms.scientific.PolynomialModulationStudyTest",
+      "skipped": 1
+    },
+    {
+      "suite": "de.regelsuche.math.algorithms.scientific.ProjectedResponseReferenceTest",
+      "skipped": 1
+    },
+    {
+      "suite": "de.regelsuche.math.algorithms.scientific.ProjectionFailureDiagnosticTest",
+      "skipped": 1
+    },
+    {
+      "suite": "de.regelsuche.math.algorithms.sequence.LodaRecurrencesTest",
+      "skipped": 6
+    },
+    {
+      "suite": "de.regelsuche.math.algorithms.signals.LongOverlapVerifierTest",
+      "skipped": 1
+    },
+    {
+      "suite": "de.regelsuche.discovery.domain.ScopedLogicDiscoveryDomainTest",
+      "skipped": 1
+    },
+    {
+      "suite": "de.regelsuche.sdk.discovery.AdaptiveErbenchStudyTest",
+      "skipped": 1
+    },
+    {
+      "suite": "de.regelsuche.sdk.discovery.CertifiedLodaCatalogueTest",
+      "skipped": 2
+    },
+    {
+      "suite": "de.regelsuche.sdk.discovery.OscillatorStudyTest",
+      "skipped": 1
+    },
+    {
+      "suite": "de.regelsuche.sdk.discovery.PolynomialInterpolationDiscoveryTest",
+      "skipped": 2
+    },
+    {
+      "suite": "de.regelsuche.sdk.discovery.RadixValueTest",
+      "skipped": 1
+    },
+    {
+      "suite": "de.regelsuche.sdk.discovery.RecombinedResponseStudyTest",
+      "skipped": 1
+    },
+    {
+      "suite": "de.regelsuche.sdk.discovery.RecursiveFormulaStudyTest",
+      "skipped": 1
+    },
+    {
+      "suite": "de.regelsuche.sdk.discovery.ScientificBeamBenchmarkTest",
+      "skipped": 6
+    },
+    {
+      "suite": "de.regelsuche.sdk.discovery.ScientificBlockedBenchmarkTest",
+      "skipped": 1
+    },
+    {
+      "suite": "de.regelsuche.sdk.discovery.ScientificCompositionBenchmarkTest",
+      "skipped": 1
+    },
+    {
+      "suite": "de.regelsuche.sdk.discovery.ScientificConditionTransferStudyTest",
+      "skipped": 2
+    },
+    {
+      "suite": "de.regelsuche.sdk.discovery.ScientificCoordinateTransferTest",
+      "skipped": 1
+    },
+    {
+      "suite": "de.regelsuche.sdk.discovery.ScientificCoupledTransferTest",
+      "skipped": 1
+    },
+    {
+      "suite": "de.regelsuche.sdk.discovery.ScientificDynamicNoiseTest",
+      "skipped": 2
+    },
+    {
+      "suite": "de.regelsuche.sdk.discovery.ScientificEquationBenchmarkTest",
+      "skipped": 1
+    },
+    {
+      "suite": "de.regelsuche.sdk.discovery.ScientificFrequencyPriorStudyTest",
+      "skipped": 1
+    },
+    {
+      "suite": "de.regelsuche.sdk.discovery.ScientificHeldOutExpressionStudyTest",
+      "skipped": 1
+    },
+    {
+      "suite": "de.regelsuche.sdk.discovery.ScientificLearnedTransferTest",
+      "skipped": 1
+    },
+    {
+      "suite": "de.regelsuche.sdk.discovery.ScientificLearningStudyTest",
+      "skipped": 1
+    },
+    {
+      "suite": "de.regelsuche.sdk.discovery.ScientificMeasurementReplayTest",
+      "skipped": 1
+    },
+    {
+      "suite": "de.regelsuche.sdk.discovery.ScientificOutputPowerBenchmarkTest",
+      "skipped": 1
+    },
+    {
+      "suite": "de.regelsuche.sdk.discovery.ScientificPairedComparisonTest",
+      "skipped": 1
+    },
+    {
+      "suite": "de.regelsuche.sdk.discovery.ScientificPendulumPrefixTest",
+      "skipped": 1
+    },
+    {
+      "suite": "de.regelsuche.sdk.discovery.ScientificPendulumRecordTest",
+      "skipped": 2
+    },
+    {
+      "suite": "de.regelsuche.sdk.discovery.ScientificSharedSelectionTest",
+      "skipped": 1
+    },
+    {
+      "suite": "de.regelsuche.sdk.discovery.ScientificSignalTransferTest",
+      "skipped": 2
+    },
+    {
+      "suite": "de.regelsuche.sdk.discovery.ScientificWaveTransferTest",
+      "skipped": 2
+    },
+    {
+      "suite": "de.regelsuche.sdk.discovery.SevenRowDiscoveryTest",
+      "skipped": 1
+    },
+    {
+      "suite": "de.regelsuche.sdk.discovery.SevenRowSourceTest",
+      "skipped": 2
+    },
+    {
+      "suite": "de.regelsuche.sdk.discovery.ShiftedStripDiscoveryTest",
+      "skipped": 2
+    },
+    {
+      "suite": "de.regelsuche.sdk.discovery.SilverboxStudyTest",
+      "skipped": 1
+    },
+    {
+      "suite": "de.regelsuche.sdk.discovery.SparseLagCompetitionTest",
+      "skipped": 1
+    },
+    {
+      "suite": "de.regelsuche.sdk.discovery.SrbenchComparisonTest",
+      "skipped": 1
+    }
+  ],
+  "log_sha256": "b04e3797a386d74d65f5b6a05779b860b546e830163a90e65d6ffa8d5afa6fe0",
+  "build_success": true
+}
