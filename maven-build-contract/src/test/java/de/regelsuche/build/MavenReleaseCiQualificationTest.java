@@ -47,6 +47,59 @@ class MavenReleaseCiQualificationTest {
         assertEquals(fixture.artifact.required("digest"), receipt.required("artifactSha256"));
     }
 
+    @Test
+    void acceptsLatestAttemptWithCarriedSourceJobsAndFreshFinalEvidence() throws Exception {
+        var fixture = new Fixture(temp);
+        var originalMaven = fixture.existingJob("Complete Maven product and Docker authority").deepCopy();
+        fixture.retry();
+        var carriedMaven = fixture.existingJob("Complete Maven product and Docker authority");
+        assertTrue(carriedMaven.required("id").longValue() != originalMaven.required("id").longValue());
+        assertEquals(originalMaven.required("started_at"), carriedMaven.required("started_at"));
+        assertEquals(originalMaven.required("completed_at"), carriedMaven.required("completed_at"));
+        assertEquals(2, carriedMaven.required("run_attempt").intValue());
+        var receipt = fixture.verify();
+        assertEquals(2, receipt.required("runAttempt").intValue());
+        assertEquals("2026-12-01T11:00:00Z", receipt.required("runStartedAt").textValue());
+        assertEquals(201, receipt.required("artifactId").longValue());
+        assertEquals(15, receipt.required("requiredJobs").size());
+    }
+
+    @ParameterizedTest(name = "{0}")
+    @MethodSource("invalidRetryMetadata")
+    void rejectsUnboundCarryoverOrStaleFinalEvidence(String label, Consumer<Fixture> change) throws Exception {
+        var fixture = new Fixture(temp);
+        fixture.retry();
+        change.accept(fixture);
+        assertThrows(IllegalArgumentException.class, fixture::verify, label);
+    }
+
+    static Stream<Arguments> invalidRetryMetadata() {
+        Map<String, Consumer<Fixture>> cases = new LinkedHashMap<>();
+        cases.put("creation after attempt start", f -> f.run.put("created_at", "2026-12-01T11:00:01Z"));
+        cases.put("completion before attempt start", f -> f.run.put("updated_at", "2026-12-01T10:59:59Z"));
+        cases.put("source job before original run", f -> ((ObjectNode) f.jobs.get(0)).put("started_at", "2026-12-01T09:59:59Z"));
+        cases.put("carried job from another run", f -> ((ObjectNode) f.jobs.get(0)).put("run_id", 101));
+        cases.put("carried job from earlier attempt", f -> ((ObjectNode) f.jobs.get(0)).put("run_attempt", 1));
+        cases.put("carried job from another head", f -> ((ObjectNode) f.jobs.get(0)).put("head_sha", "b".repeat(40)));
+        cases.put("carried job from another branch", f -> ((ObjectNode) f.jobs.get(0)).put("head_branch", "release/request"));
+        cases.put("old final job", f -> {
+            var last = f.existingJob(ReleaseCiQualification.FINAL_JOB)
+                .put("started_at", "2026-12-01T10:25:00Z").put("completed_at", "2026-12-01T10:30:00Z");
+            last.required("steps").forEach(step -> ((ObjectNode) step)
+                .put("started_at", "2026-12-01T10:26:00Z").put("completed_at", "2026-12-01T10:26:30Z"));
+            f.artifact.put("created_at", "2026-12-01T10:27:00Z").put("updated_at", "2026-12-01T10:27:30Z");
+        });
+        cases.put("old final step", f -> ((ObjectNode) f.existingJob(ReleaseCiQualification.FINAL_JOB).required("steps").get(1))
+            .put("started_at", "2026-12-01T10:20:00Z").put("completed_at", "2026-12-01T10:20:30Z"));
+        cases.put("final step after final job", f -> ((ObjectNode) f.existingJob(ReleaseCiQualification.FINAL_JOB).required("steps").get(1))
+            .put("completed_at", "2026-12-01T11:25:01Z"));
+        cases.put("final step ends before it starts", f -> ((ObjectNode) f.existingJob(ReleaseCiQualification.FINAL_JOB).required("steps").get(1))
+            .put("completed_at", "2026-12-01T11:21:59Z"));
+        cases.put("old final artifact", f -> f.artifact
+            .put("created_at", "2026-12-01T10:20:00Z").put("updated_at", "2026-12-01T10:20:30Z"));
+        return cases.entrySet().stream().map(entry -> Arguments.of(entry.getKey(), entry.getValue()));
+    }
+
     @ParameterizedTest(name = "{0}")
     @MethodSource("invalidMetadata")
     void rejectsUnqualifiedExecutionMetadata(String label, Consumer<Fixture> change) throws Exception {
@@ -143,7 +196,8 @@ class MavenReleaseCiQualificationTest {
         final ObjectNode workflow = JSON.createObjectNode().put("id", 10).put("path", ReleaseCiQualification.WORKFLOW).put("state", "active");
         final ObjectNode run = JSON.createObjectNode().put("id", 100).put("workflow_id", 10).put("path", ReleaseCiQualification.WORKFLOW)
             .put("event", "push").put("head_branch", "main").put("head_sha", SHA).put("status", "completed").put("conclusion", "success")
-            .put("run_attempt", 1).put("run_started_at", "2026-12-01T10:00:00Z").put("updated_at", "2026-12-01T10:30:00Z");
+            .put("run_attempt", 1).put("created_at", "2026-12-01T10:00:00Z")
+            .put("run_started_at", "2026-12-01T10:00:00Z").put("updated_at", "2026-12-01T10:30:00Z");
         final ArrayNode jobs = JSON.createArrayNode();
         final ObjectNode artifact = JSON.createObjectNode().put("id", 200).put("name", "quality-acceptance-evidence").put("expired", false)
             .put("created_at", "2026-12-01T10:20:00Z").put("updated_at", "2026-12-01T10:20:00Z").put("expires_at", "2027-01-01T00:00:00Z");
@@ -167,7 +221,8 @@ class MavenReleaseCiQualificationTest {
             var steps = last.putArray("steps");
             for (String name : List.of("Verify complete cross-authority coverage and render standard JaCoCo pages",
                     "Collect complete checkout-owned quality acceptance evidence", "Retain quality acceptance index and bound source files",
-                    "Record complete verification authority")) steps.addObject().put("name", name).put("status", "completed").put("conclusion", "success");
+                    "Record complete verification authority")) steps.addObject().put("name", name).put("status", "completed").put("conclusion", "success")
+                .put("started_at", "2026-12-01T10:20:00Z").put("completed_at", "2026-12-01T10:20:00Z");
             artifact.putObject("workflow_run").put("id", 100).put("repository_id", 42).put("head_repository_id", 42).put("head_sha", SHA).put("head_branch", "main");
             tracked.put(ReleaseCiQualification.WORKFLOW, yaml.toString().getBytes(StandardCharsets.UTF_8));
             var plan = JSON.createObjectNode();
@@ -189,6 +244,26 @@ class MavenReleaseCiQualificationTest {
                 .put("head_sha", SHA).put("head_branch", "main").put("status", "completed").put("conclusion", "success")
                 .put("started_at", "2026-12-01T10:05:00Z").put("completed_at", "2026-12-01T10:25:00Z");
             return job;
+        }
+
+        ObjectNode existingJob(String name) {
+            return (ObjectNode) jobs.valueStream().filter(job -> name.equals(job.required("name").textValue()))
+                .findFirst().orElseThrow();
+        }
+
+        void retry() {
+            run.put("run_attempt", 2).put("run_started_at", "2026-12-01T11:00:00Z").put("updated_at", "2026-12-01T11:30:00Z");
+            jobs.forEach(job -> ((ObjectNode) job).put("id", job.required("id").longValue() + 10000).put("run_attempt", 2));
+            existingJob("Checkout-local Gradle authority")
+                .put("started_at", "2026-12-01T11:01:00Z").put("completed_at", "2026-12-01T11:20:00Z");
+            var last = existingJob(ReleaseCiQualification.FINAL_JOB)
+                .put("started_at", "2026-12-01T11:21:00Z").put("completed_at", "2026-12-01T11:25:00Z");
+            var steps = last.required("steps");
+            for (int i = 0; i < steps.size(); i++) {
+                ((ObjectNode) steps.get(i)).put("started_at", "2026-12-01T11:" + (21 + i) + ":00Z")
+                    .put("completed_at", "2026-12-01T11:" + (21 + i) + ":30Z");
+            }
+            artifact.put("id", 201).put("created_at", "2026-12-01T11:23:00Z").put("updated_at", "2026-12-01T11:23:30Z");
         }
 
         void archive() throws Exception {
