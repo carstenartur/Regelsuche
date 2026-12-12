@@ -176,14 +176,38 @@
                 </configuration>
               </execution>
               <execution>
-                <id>sdk-distribution-reproducibility</id>
+                <id>sdk-distribution-first</id>
                 <phase>test</phase>
                 <goals><goal>test</goal></goals>
                 <configuration>
-                  <!-- Two clean SDK builds need their own bounded fork. Keep the
-                       inherited timeout and every build-contract test unchanged. -->
-                  <groups>sdk-distribution-reproducibility</groups>
-                  <reportNameSuffix>sdk-distribution-reproducibility</reportNameSuffix>
+                  <!-- Every full clean build keeps the inherited 600-second fork
+                       limit; the final fork requires both fresh complete results. -->
+                  <groups>sdk-distribution-first</groups>
+                  <reportNameSuffix>sdk-distribution-first</reportNameSuffix>
+                  <failIfNoTests>true</failIfNoTests>
+                  <failIfNoSpecifiedTests>true</failIfNoSpecifiedTests>
+                </configuration>
+              </execution>
+              <execution>
+                <id>sdk-distribution-second</id>
+                <phase>test</phase>
+                <goals><goal>test</goal></goals>
+                <configuration>
+                  <groups>sdk-distribution-second</groups>
+                  <reportNameSuffix>sdk-distribution-second</reportNameSuffix>
+                  <failIfNoTests>true</failIfNoTests>
+                  <failIfNoSpecifiedTests>true</failIfNoSpecifiedTests>
+                </configuration>
+              </execution>
+              <execution>
+                <id>sdk-distribution-complete</id>
+                <phase>test</phase>
+                <goals><goal>test</goal></goals>
+                <configuration>
+                  <groups>sdk-distribution-complete</groups>
+                  <reportNameSuffix>sdk-distribution-complete</reportNameSuffix>
+                  <failIfNoTests>true</failIfNoTests>
+                  <failIfNoSpecifiedTests>true</failIfNoSpecifiedTests>
                 </configuration>
               </execution>
             </executions>

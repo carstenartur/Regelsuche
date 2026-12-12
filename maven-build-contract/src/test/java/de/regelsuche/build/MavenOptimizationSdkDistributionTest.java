@@ -15,6 +15,8 @@ import java.util.ArrayList;
 import java.util.HexFormat;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
+import java.util.TreeMap;
 import java.util.concurrent.TimeUnit;
 import java.util.jar.JarFile;
 import javax.xml.XMLConstants;
@@ -40,45 +42,31 @@ class MavenOptimizationSdkDistributionTest {
 
     @Test
     @Tag("sdk-distribution-reproducibility")
+    @Tag("sdk-distribution-first")
+    @EnabledIfSystemProperty(named = "regelsuche.sdk.distribution", matches = "true")
+    void firstCleanBuildAndFreshConsumer() throws Exception {
+        build(phase("first", true), "first");
+    }
+
+    @Test
+    @Tag("sdk-distribution-reproducibility")
+    @Tag("sdk-distribution-second")
+    @EnabledIfSystemProperty(named = "regelsuche.sdk.distribution", matches = "true")
+    void secondCleanBuildAndFreshConsumer() throws Exception {
+        build(phase("second", false), "second");
+    }
+
+    @Test
+    @Tag("sdk-distribution-reproducibility")
+    @Tag("sdk-distribution-complete")
     @EnabledIfSystemProperty(named = "regelsuche.sdk.distribution", matches = "true")
     void twoCleanBuildsAndFreshConsumersProduceIdenticalSourceBoundDistributions() throws Exception {
-        Path root = repositoryRoot();
-        Path reports = root.resolve("maven-build-contract/target/surefire-reports");
-        Files.createDirectories(reports);
-        Path evidence = Files.createTempDirectory(reports, "sdk-distribution-");
-        String revision = run(root, evidence.resolve("source-revision.txt"), "git", "rev-parse", "HEAD").trim();
-        String tree = run(root, evidence.resolve("source-tree.txt"), "git", "rev-parse", "HEAD^{tree}").trim();
-        String epoch = run(root, evidence.resolve("source-epoch.txt"), "git", "show", "-s", "--format=%ct", "HEAD").trim();
-        assertTrue(revision.matches("[0-9a-f]{40}"), revision);
-        assertTrue(tree.matches("[0-9a-f]{40}"), tree);
-        assertTrue(epoch.matches("[0-9]+"), epoch);
-        String javaHome = System.getProperty("java.home");
-        String maven = System.getProperty("os.name").toLowerCase(Locale.ROOT).contains("windows") ? "mvn.cmd" : "mvn";
-        Path repository = Path.of(System.getProperty("regelsuche.mavenLocalRepository")).toAbsolutePath();
-        run(root, evidence.resolve("java-version.txt"), Path.of(javaHome, "bin", "java").toString(), "-version");
-        run(root, evidence.resolve("maven-version.txt"), maven, "--version");
-        long expectedTests = -1;
-        List<Path> distributions = new ArrayList<>();
-        for (String attempt : List.of("first", "second")) {
-            Path output = evidence.resolve(attempt);
-            Path dependencies = evidence.resolve(attempt + "-dependencies");
-            // This reactor does not contain maven-build-contract: no recursive invocation of this test.
-            run(root, evidence.resolve(attempt + "-maven.log"), maven, "--batch-mode", "--no-transfer-progress",
-                "-Psdk-release", "-pl", "regelsuche-optimization-sdk", "-am", "clean", "install",
-                "-Dproject.build.outputTimestamp=" + epoch, "-Dmaven.repo.local=" + repository);
-            long tests = verifyTestReports(root, evidence.resolve(attempt + "-test-reports"));
-            if (expectedTests < 0) expectedTests = tests;
-            else assertEquals(expectedTests, tests, "Both clean builds must execute the same SDK test count");
-            run(root, evidence.resolve(attempt + "-dependencies.log"), maven, "--batch-mode", "--no-transfer-progress",
-                "-pl", "regelsuche-optimization-sdk", "dependency:copy-dependencies", "-DincludeScope=runtime",
-                "-DexcludeGroupIds=io.github.carstenartur", "-DoutputDirectory=" + dependencies,
-                "-Dmaven.repo.local=" + repository);
-            var result = OptimizationSdkArchive.create(root, repository, dependencies, output, evidence);
-            verifyDistribution(result, output, revision);
-            JSON.writerWithDefaultPrettyPrinter().writeValue(evidence.resolve(attempt + "-consumer.json").toFile(),
-                result);
-            distributions.add(output);
-        }
+        Phase phase = phase("complete", false);
+        Path evidence = phase.evidence();
+        var first = phase.run().verify("first");
+        var second = phase.run().verify("second");
+        assertEquals(first.sdkTests(), second.sdkTests(), "Both clean builds must execute the same SDK test count");
+        List<Path> distributions = List.of(evidence.resolve("first"), evidence.resolve("second"));
         List<Path> entries = relativeFiles(distributions.getFirst());
         assertFalse(entries.isEmpty(), "An empty distribution is not reproducibility evidence");
         assertEquals(entries, relativeFiles(distributions.getLast()));
@@ -86,15 +74,90 @@ class MavenOptimizationSdkDistributionTest {
             assertEquals(-1L, Files.mismatch(distributions.getFirst().resolve(relative), distributions.getLast().resolve(relative)),
                 "Distribution bytes differ: " + relative);
         }
+        unchanged(phase, "complete-after");
         var receipt = JSON.createObjectNode();
         receipt.put("status", "PASS");
-        receipt.put("sourceRevision", revision);
-        receipt.put("sourceTree", tree);
+        receipt.put("sourceRevision", phase.run().binding().revision());
+        receipt.put("sourceTree", phase.run().binding().tree());
+        receipt.put("sourceFilesSha256", phase.run().binding().sourceFilesSha256());
+        receipt.put("runNonce", phase.run().nonce());
         receipt.put("cleanBuilds", 2);
-        receipt.put("sdkTestsPerBuild", expectedTests);
+        receipt.put("sdkTestsPerBuild", first.sdkTests());
         receipt.put("freshConsumers", 2);
         receipt.put("identicalDistributionFiles", entries.size());
-        JSON.writerWithDefaultPrettyPrinter().writeValue(evidence.resolve("reproducibility.json").toFile(), receipt);
+        receipt.set("phaseReceipts", JSON.valueToTree(Map.of(
+            "first", SdkReproducibilityRun.hash(evidence.resolve("first-completed.json")),
+            "second", SdkReproducibilityRun.hash(evidence.resolve("second-completed.json")))));
+        phase.run().complete(receipt);
+    }
+
+    private record Phase(Path root, Path evidence, SdkReproducibilityRun run) {}
+
+    private static Phase phase(String name, boolean first) throws Exception {
+        Path root = repositoryRoot();
+        Path reports = root.resolve("maven-build-contract/target/surefire-reports");
+        Files.createDirectories(reports);
+        var session = SdkReproducibilityRun.mavenSession();
+        Path evidence = SdkReproducibilityRun.directory(reports, session);
+        if (first) Files.createDirectory(evidence);
+        var binding = binding(root, evidence, name + "-before", session);
+        var fork = SdkReproducibilityRun.ProcessIdentity.of(ProcessHandle.current());
+        var qualification = first ? SdkReproducibilityRun.create(evidence, binding, fork)
+            : SdkReproducibilityRun.open(evidence, binding, fork);
+        qualification.begin(name);
+        return new Phase(root, evidence, qualification);
+    }
+
+    private static SdkReproducibilityRun.Binding binding(Path root, Path evidence, String prefix,
+            SdkReproducibilityRun.ProcessIdentity session) throws Exception {
+        String revision = run(root, evidence.resolve(prefix + "-source-revision.txt"), "git", "rev-parse", "HEAD").trim();
+        String tree = run(root, evidence.resolve(prefix + "-source-tree.txt"), "git", "rev-parse", "HEAD^{tree}").trim();
+        String epoch = run(root, evidence.resolve(prefix + "-source-epoch.txt"), "git", "show", "-s", "--format=%ct", "HEAD").trim();
+        assertTrue(revision.matches("[0-9a-f]{40}"), revision);
+        assertTrue(tree.matches("[0-9a-f]{40}"), tree);
+        assertTrue(epoch.matches("[0-9]+"), epoch);
+        assertTrue(run(root, evidence.resolve(prefix + "-source-status.txt"), "git", "status", "--porcelain",
+            "--untracked-files=normal").isBlank(), "Qualification requires a clean committed source tree");
+        var files = new TreeMap<String, String>();
+        String tracked = run(root, evidence.resolve(prefix + "-tracked-files.txt"), "git", "ls-files", "-z");
+        for (String name : tracked.split("\0")) files.put(name, SdkReproducibilityRun.hash(root.resolve(name)));
+        assertFalse(files.isEmpty(), "No actual source inputs bound");
+        Path inventory = evidence.resolve(prefix + "-source-files.json");
+        SdkReproducibilityRun.writeNew(inventory, files);
+        return new SdkReproducibilityRun.Binding(revision, tree, epoch, SdkReproducibilityRun.hash(inventory),
+            root.toRealPath().toString(), Path.of(System.getProperty("regelsuche.mavenLocalRepository")).toRealPath().toString(),
+            Path.of(System.getProperty("java.home")).toRealPath().toString(), session);
+    }
+
+    private static void unchanged(Phase phase, String prefix) throws Exception {
+        assertEquals(phase.run().binding(), binding(phase.root(), phase.evidence(), prefix,
+            SdkReproducibilityRun.mavenSession()), "Actual source inputs or toolchain changed during qualification");
+    }
+
+    private static void build(Phase phase, String attempt) throws Exception {
+        Path root = phase.root();
+        Path evidence = phase.evidence();
+        var binding = phase.run().binding();
+        String maven = System.getProperty("os.name").toLowerCase(Locale.ROOT).contains("windows") ? "mvn.cmd" : "mvn";
+        Path repository = Path.of(binding.repository());
+        run(root, evidence.resolve(attempt + "-java-version.txt"), Path.of(binding.javaHome(), "bin", "java").toString(), "-version");
+        run(root, evidence.resolve(attempt + "-maven-version.txt"), maven, "--version");
+        Path output = evidence.resolve(attempt);
+        Path dependencies = evidence.resolve(attempt + "-dependencies");
+        // This reactor does not contain maven-build-contract: no recursive invocation of this test.
+        run(root, evidence.resolve(attempt + "-maven.log"), maven, "--batch-mode", "--no-transfer-progress",
+            "-Psdk-release", "-pl", "regelsuche-optimization-sdk", "-am", "clean", "install",
+            "-Dproject.build.outputTimestamp=" + binding.epoch(), "-Dmaven.repo.local=" + repository);
+        long tests = verifyTestReports(root, evidence.resolve(attempt + "-test-reports"));
+        run(root, evidence.resolve(attempt + "-dependencies.log"), maven, "--batch-mode", "--no-transfer-progress",
+            "-pl", "regelsuche-optimization-sdk", "dependency:copy-dependencies", "-DincludeScope=runtime",
+            "-DexcludeGroupIds=io.github.carstenartur", "-DoutputDirectory=" + dependencies,
+            "-Dmaven.repo.local=" + repository);
+        var result = OptimizationSdkArchive.create(root, repository, dependencies, output, evidence);
+        verifyDistribution(result, output, binding.revision());
+        SdkReproducibilityRun.writeNew(evidence.resolve(attempt + "-consumer.json"), result);
+        unchanged(phase, attempt + "-after");
+        phase.run().finish(attempt, tests);
     }
 
     private static void verifyDistribution(OptimizationSdkArchive.Result result, Path output, String revision)
@@ -158,7 +221,8 @@ class MavenOptimizationSdkDistributionTest {
         }
     }
 
-    private static String run(Path root, Path log, String... command) throws Exception {
+    static String run(Path root, Path log, String... command) throws Exception {
+        Files.createFile(log);
         Process process = new ProcessBuilder(command).directory(root.toFile())
             .redirectErrorStream(true).redirectOutput(log.toFile()).start();
         try {
