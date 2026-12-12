@@ -1,5 +1,6 @@
 """CAVA SRBench adapter for the deterministic Java equation-discovery SDK."""
 
+import base64
 import keyword
 import math
 import os
@@ -147,13 +148,14 @@ class RegelsucheRegressor(RegressorMixin, BaseEstimator):
     """Select a validated equation on the original feature and target units."""
 
     def __init__(self, max_time=45, profile="joint", selection="parsimonious", export_candidates=False,
-                 provider="none", provider_config=None):
+                 provider="none", provider_config=None, export_native=False):
         self.profile = profile
         self.selection = selection
         self.max_time = max_time
         self.export_candidates = export_candidates
         self.provider = provider
         self.provider_config = provider_config
+        self.export_native = export_native
 
     def fit(self, X, y):
         start = time.monotonic()
@@ -162,7 +164,8 @@ class RegelsucheRegressor(RegressorMixin, BaseEstimator):
                     "n_features_in_", "feature_names_in_", "cv_winner_", "cv_mse_", "cv_predictions_",
                     "cv_rejected_", "cv_models_", "candidate_models_", "raw_candidates_", "candidate_sources_",
                     "candidate_symbolic_ranks_", "pool_count_", "selected_pool_index_", "provider_configuration_",
-                    "provider_names_", "provider_evidence_"):
+                    "provider_names_", "provider_evidence_", "native_program_", "native_limitations_",
+                    "native_semantics_", "native_classpath_", "ordered_formula_"):
             self.__dict__.pop(key, None)
         if not math.isfinite(self.max_time) or self.max_time <= 0:
             raise ValueError("max_time must be positive and finite")
@@ -172,6 +175,8 @@ class RegelsucheRegressor(RegressorMixin, BaseEstimator):
             raise ValueError(f"Unknown selection {self.selection!r}, expected one of {SELECTIONS}")
         if not isinstance(self.export_candidates, bool):
             raise ValueError("export_candidates must be a boolean")
+        if not isinstance(self.export_native, bool):
+            raise ValueError("export_native must be a boolean")
         provider_args, provider_names = _provider_request(self.provider, self.provider_config)
         names = _columns(X)
         data, targets = check_X_y(X, y, dtype=np.float64, y_numeric=True)
@@ -199,6 +204,8 @@ class RegelsucheRegressor(RegressorMixin, BaseEstimator):
         command.extend(provider_args)
         if self.export_candidates:
             command.extend(("--export-candidates", "true"))
+        if self.export_native:
+            command.extend(("--export-native", "true"))
         run = subprocess.run(
             command,
             input=request,
@@ -231,11 +238,13 @@ class RegelsucheRegressor(RegressorMixin, BaseEstimator):
         raw = _raw_formula(fields["FORMULA"])
         symbolic = submission_expression(raw, columns)
         exported = _candidate_export(fields, self.export_candidates, count, rank, raw, columns, self.selection, cv)
+        native = _native_export(fields, self.export_native, columns, classpath)
         if time.monotonic() - start > self.max_time:
             raise TimeoutError("Regelsuche exceeded its fit budget")
         self.__dict__.update(cv)
         self.__dict__.update(providers)
         self.__dict__.update(exported)
+        self.__dict__.update(native)
         self.candidate_count_ = count
         self.rank_ = rank
         self.family_ = fields["FAMILY"]
@@ -247,6 +256,11 @@ class RegelsucheRegressor(RegressorMixin, BaseEstimator):
         return self
 
     def predict(self, X):
+        """Evaluate the displayed expression as required by the existing formula adapter."""
+        data = self._prediction_inputs(X)
+        return evaluate_equation(self.raw_model_, data)
+
+    def _prediction_inputs(self, X):
         check_is_fitted(self, "raw_model_")
         names = _columns(X)
         if names is not None and hasattr(self, "feature_names_in_"):
@@ -255,7 +269,91 @@ class RegelsucheRegressor(RegressorMixin, BaseEstimator):
         data = check_array(X, dtype=np.float64)
         if data.shape[1] != self.n_features_in_:
             raise ValueError("Wrong number of features")
-        return evaluate_equation(self.raw_model_, data)
+        return data
+
+    def predict_native(self, X):
+        """Replay the stored native predictor. No fit or fallback to display occurs."""
+        data = self._prediction_inputs(X)
+        if not self.export_native or not getattr(self, "native_program_", None):
+            raise ValueError("Native prediction requires export_native=True and an available stored program")
+        if len(data) > 1_000_000:
+            raise ValueError("Native replay supports at most one million rows per call")
+        program = self.native_program_
+        request = (struct.pack(">ii", 0x514E5031, len(program)) + program
+                   + struct.pack(">ii", *data.shape) + np.asarray(data, dtype=">f8").tobytes())
+        run = subprocess.run(
+            ["java", "-XX:ActiveProcessorCount=1", "-cp", self.native_classpath_,
+             "de.regelsuche.sdk.discovery.cli.EquationPredictCli"],
+            input=request, capture_output=True, timeout=self.max_time, check=False)
+        if run.returncode:
+            raise RuntimeError(run.stderr.decode("utf-8", errors="replace").strip())
+        if len(run.stdout) != 8 + len(data) * 8 or struct.unpack(">ii", run.stdout[:8]) != (0x514E5231, len(data)):
+            raise ValueError("Invalid native replay response")
+        return np.frombuffer(run.stdout, dtype=">f8", offset=8).astype(np.float64)
+
+    def audit_native_export(self, X):
+        """Compare native, displayed and submitted predictions without observing targets."""
+        data = self._prediction_inputs(X)
+        native = self.predict_native(X)
+        return {"points": len(data), "native_semantics": self.native_semantics_,
+                "limitations": self.native_limitations_,
+                "display": _prediction_comparison(native, evaluate_equation(self.raw_model_, data)),
+                "submission": _prediction_comparison(native, evaluate_equation(self.symbolic_model_, data))}
+
+
+def _native_export(fields, enabled, columns, classpath):
+    keys = {key for key in fields if key.startswith("NATIVE_") or key == "ORDERED_FORMULA"}
+    if not enabled:
+        if keys:
+            raise ValueError("Unexpected SDK native export")
+        return {}
+    common = {"NATIVE_STATUS", "NATIVE_LIMITATIONS"}
+    if fields.get("NATIVE_STATUS") == "unavailable":
+        if keys != common or fields.get("NATIVE_LIMITATIONS") != "OPAQUE_PREDICTOR":
+            raise ValueError("Inconsistent unavailable native predictor")
+        return {"native_program_": None, "native_limitations_": ("OPAQUE_PREDICTOR",),
+                "native_semantics_": None, "ordered_formula_": None}
+    required = common | {"NATIVE_SEMANTICS", "NATIVE_PROGRAM"}
+    if (fields.get("NATIVE_STATUS") != "available" or not required <= keys
+            or keys - required - {"ORDERED_FORMULA"}
+            or fields["NATIVE_SEMANTICS"] != "scientific-native-binary64/v1"):
+        raise ValueError("Incomplete native predictor export")
+    program = base64.b64decode(fields["NATIVE_PROGRAM"], validate=True)
+    if (not 12 <= len(program) <= 1_048_576
+            or struct.unpack(">iii", program[:12]) != (0x524E5031, columns, len(program) - 12)):
+        raise ValueError("Invalid native predictor envelope")
+    limitations = tuple(fields["NATIVE_LIMITATIONS"].split(",")) if fields["NATIVE_LIMITATIONS"] else ()
+    ordered = fields.get("ORDERED_FORMULA")
+    allowed = {"NONFINITE_LITERAL", "FINITE_GUARD", "DENOMINATOR_GUARD", "SIGNED_LOG_PRODUCT",
+               "CBRT", "LOG1P", "NEGATE"}
+    if (bool(ordered) == bool(limitations) or tuple(sorted(set(limitations))) != limitations
+            or not set(limitations) <= allowed):
+        raise ValueError("Inconsistent native expression projection")
+    return {"native_program_": program, "native_limitations_": limitations,
+            "native_semantics_": fields["NATIVE_SEMANTICS"], "native_classpath_": classpath,
+            "ordered_formula_": _raw_formula(ordered) if ordered else None}
+
+
+def _prediction_comparison(native, expression):
+    finite_native, finite_expression = np.isfinite(native), np.isfinite(expression)
+    common = finite_native & finite_expression
+    a, b = native[common].astype(np.longdouble), expression[common].astype(np.longdouble)
+    delta = np.abs(a - b)
+    scale = np.maximum(np.abs(a), np.abs(b))
+    relative = np.divide(delta, scale, out=np.zeros_like(delta), where=scale != 0)
+    same_nonfinite = ((np.isnan(native) & np.isnan(expression))
+                      | (np.isposinf(native) & np.isposinf(expression))
+                      | (np.isneginf(native) & np.isneginf(expression)))
+    return {"finite_mask_disagreements": int(np.count_nonzero(finite_native != finite_expression)),
+            "nonfinite_class_disagreements": int(np.count_nonzero(~finite_native & ~finite_expression & ~same_nonfinite)),
+            "native_nonfinite": int(np.count_nonzero(~finite_native)),
+            "expression_nonfinite": int(np.count_nonzero(~finite_expression)),
+            "compared_finite": int(np.count_nonzero(common)),
+            "unequal_finite": int(np.count_nonzero(a != b)),
+            "signed_zero_disagreements": int(np.count_nonzero((native == 0) & (expression == 0)
+                                                               & (np.signbit(native) != np.signbit(expression)))),
+            "maximum_absolute_difference": float(np.max(delta, initial=0)),
+            "maximum_relative_difference": float(np.max(relative, initial=0))}
 
 
 def _candidate_export(fields, enabled, count, rank, raw, columns, selection, cv):

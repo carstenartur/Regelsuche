@@ -58,6 +58,14 @@ def submission_expression(text, width):
             return "(" + emit(node.left) + op + emit(node.right) + ")"
         args = [emit(a) for a in node.args]
         if node.func.id == "log1p":
+            argument = node.args[0]
+            if (isinstance(argument, ast.Call) and isinstance(argument.func, ast.Name)
+                    and argument.func.id in ("abs", "Abs") and len(argument.args) == 1):
+                # z >= 0: sinh(log(1+z)) = z*(1/2+1/(2*(1+z))).
+                # This ordering neither loses tiny z in 1+z nor squares large z.
+                # A general signed argument cannot use this domain extension.
+                z = args[0]
+                return "asinh((" + z + ")*(0.5+0.5/(1+(" + z + "))))"
             return "log(1+(" + args[0] + "))"
         if node.func.id == "expm1":
             return "(exp(" + args[0] + ")-1)"
