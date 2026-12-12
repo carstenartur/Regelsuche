@@ -83,20 +83,15 @@ public final class EquationFitCli {
     }
 
     record Settings(Profile profile, Selection selection, EquationProviderPlan providers,
-                    boolean exportCandidates) {
+                    boolean exportCandidates, boolean providerRequested) {
         Settings(Profile profile, Selection selection) {
-            this(profile, selection, EquationProviderConfiguration.none(), false);
+            this(profile, selection, EquationProviderConfiguration.none(), false, false);
         }
         Settings(Profile profile, Selection selection, EquationProviderPlan providers) {
-            this(profile, selection, providers, false);
+            this(profile, selection, providers, false, true);
         }
-        Settings {
-            if (exportCandidates && selection.crossValidated()) {
-                throw new IllegalArgumentException("--export-candidates is unsupported with cross-validation selections; the complete final pool is not available");
-            }
-            if (providers.enabled() && selection.crossValidated()) {
-                throw new IllegalArgumentException("--provider is unsupported with cross-validation selections; use a holdout selection");
-            }
+        Settings(Profile profile, Selection selection, EquationProviderPlan providers, boolean exportCandidates) {
+            this(profile, selection, providers, exportCandidates, true);
         }
         static Settings parse(String... args) {
             Profile profile = null;
@@ -125,7 +120,7 @@ public final class EquationFitCli {
             return new Settings(profile == null ? Profile.JOINT : profile,
                     selection == null ? Selection.PARSIMONIOUS : selection,
                     providers == null ? EquationProviderConfiguration.none() : providers,
-                    Boolean.TRUE.equals(exportCandidates));
+                    Boolean.TRUE.equals(exportCandidates), providers != null);
         }
 
         private static <T extends Enum<T>> T named(T[] values, String name) {
@@ -165,11 +160,32 @@ public final class EquationFitCli {
         int count;
         if (settings.selection().crossValidated()) {
             var options = settings.profile().options;
-            var validation = switch (settings.selection()) {
-                case CV_REGULARIZED -> RepeatedEquationValidation.fitRegularized(x, y, options);
-                case CV_STABLE -> RepeatedEquationValidation.fitStable(x, y, options);
-                default -> RepeatedEquationValidation.fit(x, y, options, settings.selection() == Selection.CV);
-            };
+            RepeatedEquationValidation.Result validation;
+            if (settings.exportCandidates() || settings.providerRequested()) {
+                var mode = switch (settings.selection()) {
+                    case CV_REGULARIZED -> RepeatedEquationValidation.Mode.REGULARIZED;
+                    case CV_STABLE -> RepeatedEquationValidation.Mode.STABLE;
+                    case CV -> RepeatedEquationValidation.Mode.LINEAR;
+                    default -> RepeatedEquationValidation.Mode.SYMBOLIC;
+                };
+                var run = RegelsucheDiscovery.validateConfiguredEquations(x, y, options, settings.providers(), mode);
+                validation = run.validation().result();
+                if (diagnostics && settings.providerRequested()) {
+                    out.println("PROVIDER_CONFIGURATION\t" + settings.providers().canonical());
+                    out.println("PROVIDER_NAMES\t" + settings.providers().name());
+                    out.println("CV_SEARCHES\t" + run.searches().size());
+                    for (int i = 0; i < run.searches().size(); i++) {
+                        ScientificSearchReport.printIndexed(run.searches().get(i), out, "CV_SEARCH_" + (i + 1) + "_");
+                    }
+                }
+                if (settings.exportCandidates()) printPool(run.validation(), out);
+            } else {
+                validation = switch (settings.selection()) {
+                    case CV_REGULARIZED -> RepeatedEquationValidation.fitRegularized(x, y, options);
+                    case CV_STABLE -> RepeatedEquationValidation.fitStable(x, y, options);
+                    default -> RepeatedEquationValidation.fit(x, y, options, settings.selection() == Selection.CV);
+                };
+            }
             model = validation.model();
             rank = validation.rank();
             count = validation.candidates();
@@ -189,7 +205,12 @@ public final class EquationFitCli {
         } else {
             var run = RegelsucheDiscovery.discoverConfiguredEquations(x, y, settings.profile().options, settings.providers());
             var result = run.result();
-            if (diagnostics && settings.providers().enabled()) ScientificSearchReport.print(run.evidence(), out);
+            if (diagnostics && settings.providerRequested()) {
+                out.println("PROVIDER_NAMES\t" + settings.providers().name());
+                if (run.evidence().configuration().isEmpty()) out.println("PROVIDER_CONFIGURATION\t" + settings.providers().canonical());
+                if (settings.providers() instanceof EquationProviderConfiguration) ScientificSearchReport.print(run.evidence(), out);
+                else ScientificSearchReport.printIndexed(run.evidence(), out, "");
+            }
             var candidate = settings.selection().choose(result, x, y)
                     .orElseThrow(() -> new IllegalStateException("No validated equation for " + settings.selection()));
             model = candidate.model();
@@ -210,5 +231,18 @@ public final class EquationFitCli {
             out.println("RANK\t" + rank);
         }
         out.println("FORMULA\t" + model.expression());
+    }
+
+    private static void printPool(RepeatedEquationValidation.DetailedResult validation, PrintStream out) {
+        out.println("EXPORT_CANDIDATES\ttrue");
+        out.println("POOL_SIZE\t" + validation.candidates().size());
+        out.println("POOL_SELECTED_INDEX\t" + validation.selectedIndex());
+        out.println("POOL_SYMBOLIC_COUNT\t" + validation.finalSearch().ranked().size());
+        for (int i = 0; i < validation.candidates().size(); i++) {
+            var candidate = validation.candidates().get(i);
+            out.println("CANDIDATE_" + (i + 1) + "\t" + candidate.model().expression());
+            out.println("POOL_SOURCE_" + (i + 1) + "\t" + candidate.source().label());
+            out.println("POOL_SYMBOLIC_RANK_" + (i + 1) + "\t" + candidate.symbolicRank());
+        }
     }
 }

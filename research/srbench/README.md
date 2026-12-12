@@ -324,6 +324,26 @@ Fits `ridge`, `interaction` und `quadratic`. Bei `cv_regularized` enthält
 Trainingsdaten, auch bei verworfenen Regeln. Nur `raw_model_` ist ausgewählt.
 Ein neuer Fit löscht die alten Diagnosen.
 
+Die optionalen Parameter `provider="none"` und `provider_config=None` erweitern
+die gewählte native Suchstrategie um einen
+[typisierten Providerplan](../../docs/discovery/equation-provider-portfolios.md).
+`provider` akzeptiert einzelne Namen, Kommalisten oder `portfolio` für alle fünf
+Anbieter. `provider_config` transportiert stattdessen eine vollständige
+kanonische v1-/v2-Konfiguration; beide Angaben werden nicht kombiniert.
+`provider_configuration_`, `provider_names_` und `provider_evidence_` enthalten
+die bestätigte Konfiguration und die indizierten SDK-Diagnosen.
+
+Mit `export_candidates=True` stehen alle endgültigen Kandidaten in
+`candidate_models_` beziehungsweise `candidates(est, X)` bereit, auch bei CV.
+Der CV-Bestand enthält zuerst die vollständige symbolische Rangliste, dann die
+verfügbaren aktivierten Referenzfits. `candidate_sources_` und
+`candidate_symbolic_ranks_` benennen die Herkunft; Referenzfits haben Rang null.
+`selected_pool_index_` ist der separate einsbasierte Platz der ausgewählten
+Formel, `pool_count_` die vollständige Bestandsgröße. Die bisherigen Felder
+`rank_` und `candidate_count_` bleiben unverändert, auch bei Referenzgewinnern.
+Die sechs Fold-Suchen und die Abschlusssuche erhalten jeweils frische Provider
+mit demselben Budget. `max_time` gilt weiterhin für den gesamten Adapter-Fit.
+
 `guarded` und `bounded` prüfen bis zu 32 verschiedene validierte Ausdrücke.
 Sie können sich enthalten. Die Intervallprüfung braucht eine maschinenlesbare
 Darstellung und kann auch bei gültigen Formeln ergebnislos bleiben.

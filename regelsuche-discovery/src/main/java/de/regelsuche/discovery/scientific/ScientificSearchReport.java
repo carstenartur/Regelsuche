@@ -10,18 +10,30 @@ public final class ScientificSearchReport {
     private ScientificSearchReport() {}
 
     public static void print(EquationSearchEvidence diagnostics, PrintStream out) {
-        diagnostics.configuration().ifPresent(value -> out.println("PROVIDER_CONFIGURATION\t" + value));
+        print(diagnostics, out, "", false);
+    }
+
+    /** Unique wire keys for portfolios or multiple fold reports; the legacy text projection stays unchanged. */
+    public static void printIndexed(EquationSearchEvidence diagnostics, PrintStream out, String prefix) {
+        if (!prefix.matches("[A-Z0-9_]*")) throw new IllegalArgumentException("invalid diagnostics prefix");
+        print(diagnostics, out, prefix, true);
+    }
+
+    private static void print(EquationSearchEvidence diagnostics, PrintStream out, String prefix, boolean indexed) {
+        diagnostics.configuration().ifPresent(value -> out.println(prefix + "PROVIDER_CONFIGURATION\t" + value));
+        int index = 0;
         for (var generation : diagnostics.generations()) {
-            out.println("PROVIDER_GENERATION\t" + generation.provider() + "\t" + generation.implementation()
+            String key = "PROVIDER_GENERATION" + (indexed ? "_" + ++index : "");
+            out.println(prefix + key + "\t" + generation.provider() + "\t" + generation.implementation()
                     + "\tstatus=" + generation.status() + "\tunit=" + generation.unit()
                     + "\tassigned=" + generation.assignedUnits() + "\tconsumed=" + generation.consumedUnits()
                     + "\tlimits=" + new TreeMap<>(generation.limits()) + "\tcounters=" + new TreeMap<>(generation.counters())
                     + "\tlimitReasons=" + new TreeSet<>(generation.limitReasons()));
         }
-        diagnostics.optionalWork().ifPresent(work -> out.println("OPTIONAL_WORK\tcandidates=" + work.candidates()
+        diagnostics.optionalWork().ifPresent(work -> out.println(prefix + "OPTIONAL_WORK\tcandidates=" + work.candidates()
                 + "\tfittingNodeEvaluations=" + work.fittingEvaluations()
                 + "\tgenerationOperations=" + work.generationEvaluations()));
-        out.println("RANKING_VALIDATION_PREDICTIONS\t"
+        out.println(prefix + "RANKING_VALIDATION_PREDICTIONS\t"
                 + diagnostics.stages().stream().mapToLong(EquationSearchEvidence.Stage::validationPredictions).sum());
     }
 }

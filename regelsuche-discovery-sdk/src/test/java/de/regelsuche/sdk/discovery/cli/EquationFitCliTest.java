@@ -1,6 +1,7 @@
 package de.regelsuche.sdk.discovery.cli;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -9,6 +10,8 @@ import de.regelsuche.math.algorithms.scientific.EquationSearchOptions;
 import de.regelsuche.math.algorithms.scientific.EquationSearchResult;
 import de.regelsuche.math.algorithms.scientific.RankedEquation;
 import de.regelsuche.math.algorithms.scientific.ScientificFormula;
+import de.regelsuche.discovery.scientific.EquationProviderConfiguration;
+import de.regelsuche.math.algorithms.scientific.EquationCandidateBudget;
 import de.regelsuche.sdk.discovery.RegelsucheDiscovery;
 import de.regelsuche.sdk.discovery.cli.EquationFitCli.Profile;
 import de.regelsuche.sdk.discovery.cli.EquationFitCli.Selection;
@@ -17,10 +20,59 @@ import java.io.ByteArrayOutputStream;
 import java.io.PrintStream;
 import java.nio.charset.StandardCharsets;
 import java.util.List;
+import java.util.LinkedHashMap;
 import java.util.Optional;
 import org.junit.jupiter.api.Test;
 
 class EquationFitCliTest {
+    @Test void acceptsConfiguredCrossValidationAndCompleteCandidateExport() {
+        assertDoesNotThrow(() -> Settings.parse("--selection", "cv", "--provider", "additive-knots",
+                "--export-candidates", "true"));
+    }
+
+    @Test void completeCvExportRetainsReferenceWinnersAndUniqueIndexedProviderEvidence() {
+        double[][] x = new double[18][1];
+        double[] y = new double[x.length];
+        for (int i = 0; i < x.length; i++) { x[i][0] = i - 8; y[i] = 3 + 2 * x[i][0]; }
+        var allowance = new EquationCandidateBudget(8, 63, 12, 12, 0, 20_000, 8, 0, 17)
+                .withGenerationEvaluations(1000);
+        var configuration = EquationProviderConfiguration.bidirectional().withBudget(allowance);
+        for (String selection : List.of("cv", "cv_symbolic", "cv_stable", "cv_regularized")) {
+            var bytes = new ByteArrayOutputStream();
+            try (var out = new PrintStream(bytes, true, StandardCharsets.UTF_8)) {
+                EquationFitCli.fit(Settings.parse("--selection", selection, "--provider-config", configuration.canonical(),
+                        "--export-candidates", "true"), x, y, true, out);
+            }
+            var fields = new LinkedHashMap<String, String>();
+            bytes.toString(StandardCharsets.UTF_8).lines().forEach(line -> {
+                String[] pair = line.split("\t", 2);
+                assertEquals(2, pair.length);
+                assertEquals(null, fields.putIfAbsent(pair[0], pair[1]), "duplicate scalar wire key " + pair[0]);
+            });
+            int symbolic = Integer.parseInt(fields.get("POOL_SYMBOLIC_COUNT"));
+            int count = Integer.parseInt(fields.get("POOL_SIZE"));
+            int selected = Integer.parseInt(fields.get("POOL_SELECTED_INDEX"));
+            int references = selection.equals("cv_symbolic") ? 0 : selection.equals("cv_regularized") ? 3 : 1;
+            assertEquals(symbolic + references, count);
+            assertEquals(fields.get("FORMULA"), fields.get("CANDIDATE_" + selected));
+            assertEquals("7", fields.get("CV_SEARCHES"));
+            assertEquals(configuration.canonical(), fields.get("PROVIDER_CONFIGURATION"));
+            for (int i = 1; i <= 7; i++) assertEquals(configuration.canonical(), fields.get("CV_SEARCH_" + i + "_PROVIDER_CONFIGURATION"));
+            for (int i = 1; i <= symbolic; i++) {
+                assertEquals("symbolic", fields.get("POOL_SOURCE_" + i));
+                assertEquals(Integer.toString(i), fields.get("POOL_SYMBOLIC_RANK_" + i));
+            }
+            if (references > 0) {
+                assertEquals("linear", fields.get("CV_WINNER"));
+                assertEquals("0", fields.get("RANK"));
+                assertEquals("0", fields.get("CANDIDATES"));
+                assertEquals(symbolic + 1, selected);
+                assertEquals("linear", fields.get("POOL_SOURCE_" + selected));
+                assertEquals("0", fields.get("POOL_SYMBOLIC_RANK_" + selected));
+            }
+        }
+    }
+
     @Test
     void defaultsPreserveTheOriginalSearchAndEachStageAddsOneGenerator() {
         assertEquals(new Settings(Profile.JOINT, Selection.PARSIMONIOUS), Settings.parse());
@@ -127,8 +179,7 @@ class EquationFitCliTest {
         assertThrows(IllegalArgumentException.class, () -> Settings.parse("--export-candidates", "all"));
         assertThrows(IllegalArgumentException.class, () -> Settings.parse("--export-candidates", "false", "--export-candidates", "true"));
         for (String selection : List.of("cv", "cv_symbolic", "cv_stable", "cv_regularized")) {
-            assertThrows(IllegalArgumentException.class, () -> Settings.parse("--selection", selection,
-                    "--export-candidates", "true"));
+            assertTrue(Settings.parse("--selection", selection, "--export-candidates", "true").exportCandidates());
             assertEquals(false, Settings.parse("--selection", selection, "--export-candidates", "false").exportCandidates());
         }
     }

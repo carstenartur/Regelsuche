@@ -1,8 +1,8 @@
-# Typisierte Providerportfolios
+# Typisierte Providerportfolios und vollständige CV-Bestände
 
 Die optionalen Formelprovider werden im Mathematikkern ausgeführt. Discovery
 verbindet ihre typisierten Grenzen mit dem bestehenden gemeinsamen Fitter und
-den beiden internen Holdouts. SDK und CLI enthalten keine zusätzliche
+den beiden internen Holdouts. SDK, CLI und Python enthalten keine zusätzliche
 mathematische Implementierung. Die bisherigen Suchprofile und Standards bleiben
 erhalten; kein Profil aktiviert die Provider automatisch.
 
@@ -73,13 +73,67 @@ Der alte Leser bleibt für seine v1-Berichte unverändert nutzbar. Vollständige
 Providerkonfiguration und tatsächlich zugewiesene Restbudgets bleiben in den
 Berichten erhalten; das Format des enthaltenen Law-Archivs ändert sich nicht.
 
-## CLI
+## Kreuzvalidierung und Kandidatenbestand
+
+```java
+var validated = RegelsucheDiscovery.validateConfiguredEquations(
+        x, y, EquationSearchOptions.standard(), providers,
+        RepeatedEquationValidation.Mode.REGULARIZED);
+var detailed = validated.validation();
+var selected = detailed.candidates().get(detailed.selectedIndex() - 1);
+```
+
+`Mode.SYMBOLIC`, `LINEAR`, `STABLE` und `REGULARIZED` entsprechen den bisherigen
+CLI-Auswahlen `cv_symbolic`, `cv`, `cv_stable`, `cv_regularized`. Jeder der sechs
+Folds und die abschließende Suche erhält neue Provider und den vollständigen
+deklarierten Rahmen. Das ist eine Grenze je Suche, insgesamt höchstens sieben
+solche Suchbudgets. Die kumulative `ConfiguredEquationSearch.Session` für aktive
+Experimente behält dagegen ihren bestehenden Vertrag über mehrere Refits.
+
+`RepeatedEquationValidation.Result` behält seine Record-Form und seine Felder.
+`DetailedResult` hält zusätzlich den vollständigen abschließenden symbolischen
+Suchbestand und anschließend die verfügbaren aktivierten Referenzfits in der
+Reihenfolge `linear`, `ridge`, `interaction`, `quadratic`. Nicht erzeugbare
+Familien bekommen keinen künstlichen Eintrag. Verfügbare abschließende Refits
+bleiben auch dann sichtbar, wenn ihre Auswahlregel im Fold- oder Stabilitätstest
+ausgeschieden ist. Kein Fold-Modell gelangt in den finalen Export.
+
+Der ausgewählte Referenzfit hat wie bisher symbolischen Rang und Kandidatenzahl
+null. Sein **Poolindex** ist davon getrennt und einsbasiert. Der Export enthält
+für jeden Eintrag Herkunft und tatsächlichen symbolischen Rang; Referenzen
+haben Rang null. Für den Export findet kein zusätzlicher Fit statt.
+
+## CLI und Python
 
 ```text
---provider projected-response,additive-knots --selection parsimonious
+--provider projected-response,additive-knots --selection cv --export-candidates true
 --provider-config <kanonische-v1-oder-v2-Konfiguration>
 ```
 
-Die Integration der Provider mit Kreuzvalidierung und der Python-Brücke folgt
-in einem gesonderten Änderungsschritt. Dieser Stand erweitert den bereits
-konfigurierbaren SDK-/CLI-Holdoutpfad.
+```python
+est = RegelsucheRegressor(
+    provider="portfolio", selection="cv_regularized", export_candidates=True,
+    max_time=45,
+).fit(X, y)
+pool = candidates(est, X)
+selected = pool[est.selected_pool_index_ - 1]
+identity = est.provider_configuration_
+```
+
+`provider_config=identity` transportiert eine vollständige Konfiguration anstelle
+eines Namens. `provider` muss dann bei `none` bleiben. Die Parameter sind mit
+`sklearn.clone` kompatibel. Ein neuer Fit löscht vorherige Modelle, Kandidaten
+und Provider-/CV-Diagnosen, auch wenn der neue Fit scheitert. `max_time` gilt für
+den gesamten Adapter-Fit einschließlich aller CV-Aufrufe und des Exports.
+
+Im CV-Drahtformat ergänzen `POOL_SIZE`, `POOL_SELECTED_INDEX`,
+`POOL_SYMBOLIC_COUNT`, `POOL_SOURCE_i` und `POOL_SYMBOLIC_RANK_i` die bisherigen
+skalaren Felder. `CANDIDATE_i` enthält weiterhin den Ausdruck. Providerberichte
+besitzen eindeutige Indizes, Foldberichte Präfixe `CV_SEARCH_i_`; doppelte skalare
+Schlüssel bleiben ein Fehler. Der Python-Adapter überprüft vollständige
+Nummerierung, Provenienz und ausgewählte Formel, bevor er Fitted-State setzt.
+
+Der srbf-Worker verwendet dieselbe Brücke und bewahrt bestätigte Konfiguration,
+Arbeitsdiagnostik, SDK-Rang und Poolindex. Externe Prüfpunkte und Katalogmetadaten
+beeinflussen den Fit weiterhin nicht. Diese Integrationsverträge belegen keinen
+neuen Wettbewerbsrang oder allgemeinen Qualitätsgewinn.

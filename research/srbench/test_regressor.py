@@ -78,6 +78,88 @@ def test_rejects_bad_options_before_launch(kwargs):
         RegelsucheRegressor(**kwargs).fit(x, x[:, 0])
 
 
+@pytest.mark.parametrize("provider", ["projected-response", "polynomial-modulation", "additive-knots",
+                                     "log-integral", "portfolio"])
+def test_typed_providers_reach_real_sdk_and_keep_configuration_after_clone(provider):
+    x = np.linspace(.25, 2.25, 96).reshape(-1, 1)
+    y = 2*x[:, 0] + 3
+    est = clone(RegelsucheRegressor(provider=provider, export_candidates=True)).fit(x, y)
+    expected = ("bidirectional", "projected-response", "polynomial-modulation", "additive-knots", "log-integral")
+    assert est.provider_names_ == (expected if provider == "portfolio" else (provider,))
+    assert est.provider_configuration_.startswith("equation-providers/v2;")
+    assert est.pool_count_ == est.candidate_count_ == len(est.candidate_models_)
+    assert est.selected_pool_index_ == est.rank_
+    np.testing.assert_allclose(est.predict([[.1], [3.]]), [3.2, 9.], atol=1e-8)
+
+
+@pytest.mark.parametrize("selection", ["cv", "cv_symbolic", "cv_stable", "cv_regularized"])
+def test_real_configured_cv_exports_complete_final_pool_with_reference_provenance(selection):
+    from methods.regelsuche.regressor import candidates
+
+    x = pd.DataFrame({"position": np.arange(-12., 13.)})
+    y = 2*x["position"] + 3
+    est = RegelsucheRegressor(selection=selection, provider="bidirectional", export_candidates=True).fit(x, y)
+    assert est.provider_names_ == ("bidirectional",)
+    assert est.provider_evidence_["CV_SEARCHES"] == "7"
+    for i in range(1, 8):
+        assert est.provider_evidence_[f"CV_SEARCH_{i}_PROVIDER_CONFIGURATION"] == est.provider_configuration_
+    assert est.pool_count_ == len(candidates(est))
+    assert candidates(est)[est.selected_pool_index_-1] == model(est)
+    symbolic = sum(source == "symbolic" for source in est.candidate_sources_)
+    assert est.candidate_symbolic_ranks_[:symbolic] == tuple(range(1, symbolic+1))
+    if selection == "cv_symbolic":
+        assert symbolic == est.pool_count_ == est.candidate_count_
+        assert est.selected_pool_index_ == est.rank_
+    else:
+        assert est.cv_winner_ == "linear"
+        assert (est.rank_, est.candidate_count_) == (0, 0)
+        assert est.selected_pool_index_ == symbolic+1
+        expected = ("linear", "ridge", "quadratic") if selection == "cv_regularized" else ("linear",)
+        assert est.candidate_sources_[symbolic:] == expected
+        assert est.candidate_symbolic_ranks_[symbolic:] == (0,)*len(expected)
+    np.testing.assert_allclose(est.predict(pd.DataFrame({"position": [-3.25, 4.5]})), [-3.5, 12.], atol=1e-8)
+
+
+def test_canonical_provider_replay_and_refit_clear_old_configuration_evidence():
+    x = np.arange(24.).reshape(-1, 1)
+    y = 2*x[:, 0] + 3
+    original = RegelsucheRegressor(provider="additive-knots").fit(x, y)
+    replay = clone(RegelsucheRegressor(provider_config=original.provider_configuration_)).fit(x, y)
+    assert replay.raw_model_ == original.raw_model_
+    assert replay.provider_configuration_ == original.provider_configuration_
+    replay.set_params(provider_config=None).fit(x, y)
+    assert not hasattr(replay, "provider_configuration_")
+    assert not hasattr(replay, "provider_evidence_")
+    with pytest.raises(RuntimeError, match="noncanonical"):
+        replay.set_params(provider_config=original.provider_configuration_+";unknown=1").fit(x, y)
+    assert not hasattr(replay, "raw_model_")
+
+
+def test_real_srbf_worker_exports_reference_pool_and_confirmed_provider_identity():
+    import importlib.util
+    from pathlib import Path
+
+    path = Path(__file__).resolve().parents[1] / "srbf" / "worker.py"
+    spec = importlib.util.spec_from_file_location("regelsuche_worker_control", path)
+    worker = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(worker)
+    x = np.arange(-12., 13.).reshape(-1, 1)
+    options = dict(selection="cv_regularized", provider="additive-knots", max_time=30)
+    state = worker.load(options)
+    result = worker.fit(x, 2*x[:, 0]+3, x_val=object(), variables=["position"],
+                        meta=object(), options=options, state=state)
+    extra = result["extra"]
+    assert extra["sdk_selected_rank"] == extra["sdk_candidate_count"] == 0
+    assert result["expression"] == result["candidates"][extra["selected_pool_index"]-1]
+    assert len(result["candidates"]) == extra["pool_candidate_count"]
+    assert result["candidate_extras"]["source"][-3:] == ["linear", "ridge", "quadratic"]
+    assert result["candidate_extras"]["sdk_rank"][-3:] == [0, 0, 0]
+    assert extra["candidate_export"] == "complete_final_pool"
+    assert "provider_configuration" in extra, "worker must retain the SDK-confirmed typed limits"
+    assert extra["provider_configuration"].startswith("equation-providers/v2;")
+    assert extra["provider_evidence"]["CV_SEARCHES"] == "7"
+
+
 def test_old_sdk_must_not_silently_run_default(monkeypatch):
     import subprocess
     x = np.arange(10.0).reshape(-1, 1)

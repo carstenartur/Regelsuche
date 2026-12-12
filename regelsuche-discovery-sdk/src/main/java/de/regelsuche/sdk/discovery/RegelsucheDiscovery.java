@@ -9,6 +9,7 @@ import de.regelsuche.discovery.scientific.ExactSequenceSpectrum;
 import de.regelsuche.discovery.scientific.ScientificEquationDiscovery;
 import de.regelsuche.discovery.scientific.EquationProviderConfiguration;
 import de.regelsuche.discovery.scientific.EquationProviderPlan;
+import de.regelsuche.discovery.scientific.ConfiguredEquationValidation;
 import de.regelsuche.discovery.scientific.ScientificLawArchiveCodec;
 import de.regelsuche.discovery.scientific.ScientificLearningCodec;
 import de.regelsuche.math.algorithms.scientific.EquationModel;
@@ -37,6 +38,7 @@ import de.regelsuche.math.algorithms.scientific.SensorLag;
 import de.regelsuche.math.algorithms.scientific.ScientificFormula;
 import de.regelsuche.math.algorithms.scientific.EquationSearchResult;
 import de.regelsuche.math.algorithms.scientific.EquationSearchRun;
+import de.regelsuche.math.algorithms.scientific.RepeatedEquationValidation;
 import de.regelsuche.math.algorithms.scientific.ConditionedWaveform;
 import de.regelsuche.math.algorithms.scientific.FrequencyLawResult;
 import de.regelsuche.math.algorithms.scientific.PolynomialFeedback;
@@ -560,6 +562,12 @@ public final class RegelsucheDiscovery {
     public static EquationSearchRun discoverConfiguredEquations(double[][] measurements, double[] targets,
             long[] seriesIds, EquationSearchOptions options, EquationProviderPlan configuration) {
         return ScientificEquationDiscovery.discoverConfigured(measurements, targets, seriesIds, options, configuration);
+    }
+
+    /** Fresh configured folds and a final refit, retaining all final candidates and invocation evidence. */
+    public static ConfiguredEquationValidation.Run validateConfiguredEquations(double[][] measurements, double[] targets,
+            EquationSearchOptions options, EquationProviderPlan configuration, RepeatedEquationValidation.Mode mode) {
+        return ConfiguredEquationValidation.fit(measurements, targets, options, configuration, mode);
     }
 
     /** Uses the selected candidate sources and holds out complete target measurement series. */

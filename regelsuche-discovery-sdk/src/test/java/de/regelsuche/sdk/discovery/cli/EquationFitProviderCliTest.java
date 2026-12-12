@@ -55,7 +55,7 @@ class EquationFitProviderCliTest {
         var configuration = EquationProviderConfiguration.bidirectional();
         assertEquals(configuration, EquationFitCli.Settings.parse("--provider-config", configuration.canonical()).providers());
         assertThrows(IllegalArgumentException.class, () -> EquationFitCli.Settings.parse("--provider", "hybridsr"));
-        assertThrows(IllegalArgumentException.class, () -> EquationFitCli.Settings.parse("--provider", "bidirectional", "--selection", "cv"));
+        assertDoesNotThrow(() -> EquationFitCli.Settings.parse("--provider", "bidirectional", "--selection", "cv"));
         assertThrows(IllegalArgumentException.class, () -> EquationFitCli.Settings.parse("--provider", "none", "--provider", "bidirectional"));
         assertEquals(EquationProviderConfiguration.none(), EquationFitCli.Settings.parse().providers());
     }
