@@ -1,0 +1,681 @@
+{
+  "extractorVersion": "0.1.10",
+  "extractorCommit": "b409bed957c31d63ce7b6ef37205890f0f0ebd9a",
+  "extractorSources": [
+    {
+      "path": "/workspace/scratch/439a01492006/tooling/ai-knowledge-extractor-0.1.10/core/src/main/java/org/aiknowledge/core/AiKnowledgeArtifactVerifier.java",
+      "bytes": 23042,
+      "sha256": "ea28930e4d3e06b05efe853ac97042e42b309d4e36d76b7afcde681b6926315b"
+    },
+    {
+      "path": "/workspace/scratch/439a01492006/tooling/ai-knowledge-extractor-0.1.10/core/src/main/java/org/aiknowledge/core/AiKnowledgeRunner.java",
+      "bytes": 16607,
+      "sha256": "41a040aa14e22493b66716ad7eb05a4a529bddb9363b5debfe2949cd0b0b21bb"
+    },
+    {
+      "path": "/workspace/scratch/439a01492006/tooling/ai-knowledge-extractor-0.1.10/core/src/main/java/org/aiknowledge/core/BuildMetadata.java",
+      "bytes": 2867,
+      "sha256": "2adc08e5cfe459ea70397dffaf1b0e975955446b4fc66a0e8691123421bbaf43"
+    },
+    {
+      "path": "/workspace/scratch/439a01492006/tooling/ai-knowledge-extractor-0.1.10/core/src/main/java/org/aiknowledge/core/CapabilityEvidence.java",
+      "bytes": 2498,
+      "sha256": "4087d4911b0d7ca6055cba56325bf73bb04162c76ea1c133ee70c9d3cb97f2d3"
+    },
+    {
+      "path": "/workspace/scratch/439a01492006/tooling/ai-knowledge-extractor-0.1.10/core/src/main/java/org/aiknowledge/core/CodeComplexityAnalyzer.java",
+      "bytes": 12939,
+      "sha256": "d88f6747157b6dbe4996cbdd9d8fea07139a591541e208605ce88494db0df0f9"
+    },
+    {
+      "path": "/workspace/scratch/439a01492006/tooling/ai-knowledge-extractor-0.1.10/core/src/main/java/org/aiknowledge/core/ContextFootprintMetrics.java",
+      "bytes": 18426,
+      "sha256": "2fadc5f4bb621e088735f29d6b41471d905d6489a753b115bab1f0f8c166cb58"
+    },
+    {
+      "path": "/workspace/scratch/439a01492006/tooling/ai-knowledge-extractor-0.1.10/core/src/main/java/org/aiknowledge/core/EmpiricalBenchmarkSupport.java",
+      "bytes": 8961,
+      "sha256": "13e36d3ac3b2f0dad6089501bed004ed8cbaf0892b582cf95d09c059cdd9353f"
+    },
+    {
+      "path": "/workspace/scratch/439a01492006/tooling/ai-knowledge-extractor-0.1.10/core/src/main/java/org/aiknowledge/core/ExtractionOptions.java",
+      "bytes": 8461,
+      "sha256": "4e09d4181d5c7b0d5c06e14d13f70c15552175eee65ec39143171e0f25bed0be"
+    },
+    {
+      "path": "/workspace/scratch/439a01492006/tooling/ai-knowledge-extractor-0.1.10/core/src/main/java/org/aiknowledge/core/JavaSourceMetadata.java",
+      "bytes": 5068,
+      "sha256": "c8019e3a0f66c6f2e4339486f0e5c0f1f56fcad7d99c142b64bdf5138acbccdc"
+    },
+    {
+      "path": "/workspace/scratch/439a01492006/tooling/ai-knowledge-extractor-0.1.10/core/src/main/java/org/aiknowledge/core/JsonSupport.java",
+      "bytes": 2077,
+      "sha256": "f1c11d0d129ac36d1bea700fbbc3c94730261cce02bc71a145e8258f9f5928ad"
+    },
+    {
+      "path": "/workspace/scratch/439a01492006/tooling/ai-knowledge-extractor-0.1.10/core/src/main/java/org/aiknowledge/core/KnowledgeExtractionPipeline.java",
+      "bytes": 10066,
+      "sha256": "ac405ba819f41cd9f5deb59682dac10b36be6e7facf1f015a04ec9f85fb6cdf9"
+    },
+    {
+      "path": "/workspace/scratch/439a01492006/tooling/ai-knowledge-extractor-0.1.10/core/src/main/java/org/aiknowledge/core/KnowledgeQualityGate.java",
+      "bytes": 9907,
+      "sha256": "93047fc86c791a69cc6a5354f063d18d3292ab0d4dc055b71ed140e75a5b1b17"
+    },
+    {
+      "path": "/workspace/scratch/439a01492006/tooling/ai-knowledge-extractor-0.1.10/core/src/main/java/org/aiknowledge/core/MarkdownMetadata.java",
+      "bytes": 868,
+      "sha256": "fcc3292b36aef34a724c6ecf6db9d47d9a55d6a7da8f78e234fb12af3d7c80a3"
+    },
+    {
+      "path": "/workspace/scratch/439a01492006/tooling/ai-knowledge-extractor-0.1.10/core/src/main/java/org/aiknowledge/core/MavenMetadata.java",
+      "bytes": 1890,
+      "sha256": "6b2d2d091a1be23299e3d50e90c85eac528dfec88076c8bb1613b03f16c97509"
+    },
+    {
+      "path": "/workspace/scratch/439a01492006/tooling/ai-knowledge-extractor-0.1.10/core/src/main/java/org/aiknowledge/core/ModelProfileSupport.java",
+      "bytes": 8423,
+      "sha256": "bef8660d98b698de5fcca5fb092436de2e99ba18b7c9bcbf97cc224f8439b4c0"
+    },
+    {
+      "path": "/workspace/scratch/439a01492006/tooling/ai-knowledge-extractor-0.1.10/core/src/main/java/org/aiknowledge/core/ReportAnalyzer.java",
+      "bytes": 23439,
+      "sha256": "7d7bc7cd0220a5424c287c1c019d3bf488c578b81f3a303633cbd85ee13bd700"
+    },
+    {
+      "path": "/workspace/scratch/439a01492006/tooling/ai-knowledge-extractor-0.1.10/core/src/main/java/org/aiknowledge/core/RepositoryScanner.java",
+      "bytes": 481,
+      "sha256": "8d541e9fdfe3e4d33d95e9efe06cab8a6ca90119fbce54a88e2b3985fd71b726"
+    },
+    {
+      "path": "/workspace/scratch/439a01492006/tooling/ai-knowledge-extractor-0.1.10/core/src/main/java/org/aiknowledge/core/RepositorySnapshot.java",
+      "bytes": 643,
+      "sha256": "d40266fb192ffbb443e7c04c9491d310ee5aa1def01b5c82480f2b0add430ada"
+    },
+    {
+      "path": "/workspace/scratch/439a01492006/tooling/ai-knowledge-extractor-0.1.10/core/src/main/java/org/aiknowledge/core/ReviewContextGenerator.java",
+      "bytes": 19309,
+      "sha256": "4991f22467e908f0cb94e708b4f4bb40f74408488443abfad307edd908fc1e11"
+    },
+    {
+      "path": "/workspace/scratch/439a01492006/tooling/ai-knowledge-extractor-0.1.10/core/src/main/java/org/aiknowledge/core/SeedSupport.java",
+      "bytes": 9928,
+      "sha256": "93c40d1c5a7ba27d03f5dd880d3d7ff2983d4893fa70c32d8559d3de6cc4c9d2"
+    },
+    {
+      "path": "/workspace/scratch/439a01492006/tooling/ai-knowledge-extractor-0.1.10/core/src/main/java/org/aiknowledge/core/StableIo.java",
+      "bytes": 672,
+      "sha256": "f3a56731aff707b4b8f157aef716c5324582875873970ab970ea7914c166bde6"
+    },
+    {
+      "path": "/workspace/scratch/439a01492006/tooling/ai-knowledge-extractor-0.1.10/core/src/main/java/org/aiknowledge/core/StrictJsonReader.java",
+      "bytes": 10003,
+      "sha256": "03f0b86e39a43f31f987353dd22195deba9acff06442b06953781d04370b758e"
+    },
+    {
+      "path": "/workspace/scratch/439a01492006/tooling/ai-knowledge-extractor-0.1.10/core/src/main/java/org/aiknowledge/core/TrendAnalyzer.java",
+      "bytes": 10083,
+      "sha256": "17450bbe6c00bd16ee9ba45d6eb520b0e9b4403ba8c956cd71011ef0bc2179ae"
+    },
+    {
+      "path": "/workspace/scratch/439a01492006/tooling/ai-knowledge-extractor-0.1.10/core/src/main/java/org/aiknowledge/core/context/SeedContextGenerator.java",
+      "bytes": 407,
+      "sha256": "7b30c6c14235f77552a475a361bc6ce10ff99ba7fae773e34098a94a8c9e6d99"
+    },
+    {
+      "path": "/workspace/scratch/439a01492006/tooling/ai-knowledge-extractor-0.1.10/core/src/main/java/org/aiknowledge/core/javabasic/BasicJavaKnowledgeProvider.java",
+      "bytes": 6479,
+      "sha256": "82ab795881d5ab31462cc9917052748c53a5de3109b93a76cf8511cced5ddbda"
+    },
+    {
+      "path": "/workspace/scratch/439a01492006/tooling/ai-knowledge-extractor-0.1.10/core/src/main/java/org/aiknowledge/core/javajdt/JdtJavaKnowledgeProvider.java",
+      "bytes": 32274,
+      "sha256": "c206a19d5bbc5d8c3f57d74850718f6a3e5e5bf0f9fbc4267d4ebd008467319d"
+    },
+    {
+      "path": "/workspace/scratch/439a01492006/tooling/ai-knowledge-extractor-0.1.10/core/src/main/java/org/aiknowledge/core/javajdt/JdtSearchJavaKnowledgeProvider.java",
+      "bytes": 38896,
+      "sha256": "aa841eb138cc58dcfc60511a9e713955225baa20233929889a23b0e7900ce05f"
+    },
+    {
+      "path": "/workspace/scratch/439a01492006/tooling/ai-knowledge-extractor-0.1.10/core/src/main/java/org/aiknowledge/core/javaspi/JavaKnowledgeProvider.java",
+      "bytes": 193,
+      "sha256": "6f3b1b095ba077ca5a1184138ccae7f4c067a10997432c19d3ee3b514698ef46"
+    },
+    {
+      "path": "/workspace/scratch/439a01492006/tooling/ai-knowledge-extractor-0.1.10/core/src/main/java/org/aiknowledge/core/javaspi/JavaKnowledgeRequest.java",
+      "bytes": 1234,
+      "sha256": "5b4c7551200b058bb0f90c31f4da551ebf32d10aa945e36e0f1259a026370052"
+    },
+    {
+      "path": "/workspace/scratch/439a01492006/tooling/ai-knowledge-extractor-0.1.10/core/src/main/java/org/aiknowledge/core/javaspi/JavaKnowledgeResult.java",
+      "bytes": 1295,
+      "sha256": "f7d602aa76a78464fcfb1ccc381963099010c5d0bc81345a736501aa25a31368"
+    },
+    {
+      "path": "/workspace/scratch/439a01492006/tooling/ai-knowledge-extractor-0.1.10/core/src/main/java/org/aiknowledge/core/linker/CapabilityLinker.java",
+      "bytes": 9101,
+      "sha256": "cebae3d296f143a69bb3c62bfd371e2ba3d02f2cdc2f75fdf94097d3d08a0975"
+    },
+    {
+      "path": "/workspace/scratch/439a01492006/tooling/ai-knowledge-extractor-0.1.10/core/src/main/java/org/aiknowledge/core/linker/ClaimVerifier.java",
+      "bytes": 16841,
+      "sha256": "3b84f146693cb8d4d3692b16263c1b25237f7d5a569ae9075df2de5c283503f2"
+    },
+    {
+      "path": "/workspace/scratch/439a01492006/tooling/ai-knowledge-extractor-0.1.10/core/src/main/java/org/aiknowledge/core/model/RepositoryFacts.java",
+      "bytes": 1062,
+      "sha256": "39267bbab734aba1a4a5dd7ab3d5f5d38b6d2b04490b51ed85f58898ae7ed89a"
+    },
+    {
+      "path": "/workspace/scratch/439a01492006/tooling/ai-knowledge-extractor-0.1.10/core/src/main/java/org/aiknowledge/core/repositoryscan/BuildModuleScanner.java",
+      "bytes": 2172,
+      "sha256": "40a1ed66aa88077594609508dc3a7bc349f00855fd8c0c0e70ca349b01a735a0"
+    },
+    {
+      "path": "/workspace/scratch/439a01492006/tooling/ai-knowledge-extractor-0.1.10/core/src/main/java/org/aiknowledge/core/repositoryscan/MarkdownDocumentScanner.java",
+      "bytes": 1186,
+      "sha256": "9695c6cd432f68f3b9f74b416eba4a7540307fe73b80213de48b3ebd5eb16ed1"
+    },
+    {
+      "path": "/workspace/scratch/439a01492006/tooling/ai-knowledge-extractor-0.1.10/core/src/main/java/org/aiknowledge/core/repositoryscan/RepositoryEvidenceScanner.java",
+      "bytes": 5749,
+      "sha256": "d0b52b11ec28791025d2a622c19e213d77ba2759cabf037c102dcf1aec03f6b5"
+    },
+    {
+      "path": "/workspace/scratch/439a01492006/tooling/ai-knowledge-extractor-0.1.10/core/src/main/java/org/aiknowledge/core/repositoryscan/RepositoryFileInventoryScanner.java",
+      "bytes": 2441,
+      "sha256": "b89b02132c1f4f4fc753ef3bbe7b4752a8696dc9b3a12d1c37b79052a56756e0"
+    }
+  ],
+  "extractorDependencies": [
+    {
+      "path": "/home/agent/.m2/repository/org/eclipse/jdt/org.eclipse.jdt.core/3.41.0/org.eclipse.jdt.core-3.41.0.jar",
+      "bytes": 4378109,
+      "sha256": "88aff1ec4f6b52105971bdbbb5e1a0636b9046ee1bafc3b25b467172da9a079e"
+    },
+    {
+      "path": "/home/agent/.m2/repository/org/eclipse/platform/org.eclipse.core.resources/3.22.100/org.eclipse.core.resources-3.22.100.jar",
+      "bytes": 958540,
+      "sha256": "0d534030b9c76d0f7b8affc3b22d1a772506b64888e44d6b06806dd400792318"
+    },
+    {
+      "path": "/home/agent/.m2/repository/org/eclipse/platform/org.eclipse.core.expressions/3.9.400/org.eclipse.core.expressions-3.9.400.jar",
+      "bytes": 97692,
+      "sha256": "2d8ef98092c1260b6b7743c762a4b1cc4b1679f8fbbb94e1d254d91ca232bd49"
+    },
+    {
+      "path": "/home/agent/.m2/repository/net/java/dev/jna/jna/5.16.0/jna-5.16.0.jar",
+      "bytes": 2003058,
+      "sha256": "3f5233589a799eb66dc2969afa3433fb56859d3d787c58b9bc7dd9e86f0a250c"
+    },
+    {
+      "path": "/home/agent/.m2/repository/org/eclipse/platform/org.eclipse.osgi/3.23.0/org.eclipse.osgi-3.23.0.jar",
+      "bytes": 1566315,
+      "sha256": "1ac113541a19f0c72c0421fb24058defca7e3c6f282e5ee73f14d2768a9ae653"
+    },
+    {
+      "path": "/home/agent/.m2/repository/org/eclipse/platform/org.eclipse.core.runtime/3.33.0/org.eclipse.core.runtime-3.33.0.jar",
+      "bytes": 83188,
+      "sha256": "ff59efb6fb7d610d819d44777bd306860ec7926cd31ac95419e729edfb38cc02"
+    },
+    {
+      "path": "/home/agent/.m2/repository/org/eclipse/platform/org.eclipse.equinox.common/3.20.0/org.eclipse.equinox.common-3.20.0.jar",
+      "bytes": 164453,
+      "sha256": "617c5d7e759276b7e9ed363c56a6714b7f21d4a812d533fcb90e48723cc4c001"
+    },
+    {
+      "path": "/home/agent/.m2/repository/org/eclipse/platform/org.eclipse.core.jobs/3.15.500/org.eclipse.core.jobs-3.15.500.jar",
+      "bytes": 120412,
+      "sha256": "189199cd46a284220b7b97fd59218b533fe9fd8e0ad22258f674a3f2df4de7c9"
+    },
+    {
+      "path": "/home/agent/.m2/repository/org/eclipse/platform/org.eclipse.equinox.registry/3.12.300/org.eclipse.equinox.registry-3.12.300.jar",
+      "bytes": 206030,
+      "sha256": "e2145418ff639b44ff50e83b66848f40ae38c869db6b8f95044bbb5d0d652722"
+    },
+    {
+      "path": "/home/agent/.m2/repository/org/eclipse/platform/org.eclipse.equinox.preferences/3.11.300/org.eclipse.equinox.preferences-3.11.300.jar",
+      "bytes": 129801,
+      "sha256": "7f8b452ee5f9d836db8534c6bd1a29a2662352d868ff94856b6b54bc8032a999"
+    },
+    {
+      "path": "/home/agent/.m2/repository/org/osgi/org.osgi.service.prefs/1.1.2/org.osgi.service.prefs-1.1.2.jar",
+      "bytes": 20165,
+      "sha256": "43c7c870710e363405d422da653cce0d798a4537f76e4930f79bceadd3a55345"
+    },
+    {
+      "path": "/home/agent/.m2/repository/org/osgi/osgi.annotation/8.0.1/osgi.annotation-8.0.1.jar",
+      "bytes": 36875,
+      "sha256": "a0e8a4c362bd3600812f37b0ea45fba966c7bc049d01fed56a09ecc74082759e"
+    },
+    {
+      "path": "/home/agent/.m2/repository/org/eclipse/platform/org.eclipse.core.contenttype/3.9.600/org.eclipse.core.contenttype-3.9.600.jar",
+      "bytes": 107445,
+      "sha256": "d8a2974f5ec3d7cfb8e3e177aa7303babed0a1565dbe5416084a751044255002"
+    },
+    {
+      "path": "/home/agent/.m2/repository/org/eclipse/platform/org.eclipse.equinox.app/1.7.300/org.eclipse.equinox.app-1.7.300.jar",
+      "bytes": 95793,
+      "sha256": "ca5d75f9228510f19250ef947e340a7a2cdebd1a888efdf13a3f3a4b114d4d2e"
+    },
+    {
+      "path": "/home/agent/.m2/repository/org/eclipse/platform/org.eclipse.core.filesystem/1.11.100/org.eclipse.core.filesystem-1.11.100.jar",
+      "bytes": 79012,
+      "sha256": "e97dced18aac77726d8fce40c5a398146a995af7cf8caec1f7fc4a8afbc7a810"
+    },
+    {
+      "path": "/home/agent/.m2/repository/net/java/dev/jna/jna-platform/5.15.0/jna-platform-5.15.0.jar",
+      "bytes": 1376668,
+      "sha256": "18b7f6e7d34ce89309a6d9052ae1a987e8e64057e2f683e01e50f2f2b59cd153"
+    },
+    {
+      "path": "/home/agent/.m2/repository/org/eclipse/platform/org.eclipse.text/3.14.300/org.eclipse.text-3.14.300.jar",
+      "bytes": 360975,
+      "sha256": "a3e66c15596165de0869da6d18ce0d837eaa0584ff988a27c95618066e55cf04"
+    },
+    {
+      "path": "/home/agent/.m2/repository/org/eclipse/platform/org.eclipse.core.commands/3.12.300/org.eclipse.core.commands-3.12.300.jar",
+      "bytes": 122118,
+      "sha256": "c936d69ac4fee9da0d11dd4420d9d622d0c6b5f19e97a47d1f22cfd44d45282a"
+    },
+    {
+      "path": "/home/agent/.m2/repository/org/eclipse/jdt/ecj/3.41.0/ecj-3.41.0.jar",
+      "bytes": 3319427,
+      "sha256": "47bda183cd94a8bdb704f5b35690224f75b7d2fb563c8b8f9bbcfab987c3029b"
+    }
+  ],
+  "launcher": {
+    "path": "/workspace/scratch/439a01492006/tooling/NativeVerify.java",
+    "bytes": 887,
+    "sha256": "86da19d0f3549e8a78b1b483db88b222e94bc2406aadc2c1619a82696fd9414d"
+  },
+  "qualitySources": [
+    {
+      "path": "/home/agent/regelsuche-completion-cache-20261212/qualification/research-native-worktree/regelsuche-quality/src/main/java/de/regelsuche/quality/knowledge/AiKnowledgeArtifacts.java",
+      "bytes": 7340,
+      "sha256": "2e4a9a45aa6188a149bc4b8d71ebaedfeffd666f459b4fe929e6bc8d5c707298"
+    },
+    {
+      "path": "/home/agent/regelsuche-completion-cache-20261212/qualification/research-native-worktree/regelsuche-quality/src/main/java/de/regelsuche/quality/knowledge/AiKnowledgeArtifactsMain.java",
+      "bytes": 1861,
+      "sha256": "9bb133a91d340dce96055ef0d66dea9524e93acad657d6464a7100443a483e57"
+    },
+    {
+      "path": "/home/agent/regelsuche-completion-cache-20261212/qualification/research-native-worktree/regelsuche-quality/src/main/java/de/regelsuche/quality/knowledge/CapabilityCoverage.java",
+      "bytes": 6023,
+      "sha256": "63468d5ac1d3a9d7dd13777a728036053bb88706346917185e4535c704b6d3f7"
+    },
+    {
+      "path": "/home/agent/regelsuche-completion-cache-20261212/qualification/research-native-worktree/regelsuche-quality/src/main/java/de/regelsuche/quality/knowledge/ContextFootprint.java",
+      "bytes": 4843,
+      "sha256": "59ba0cdd79aeec0437459d8e573a929106a027e9212d522025362c2a9074de09"
+    },
+    {
+      "path": "/home/agent/regelsuche-completion-cache-20261212/qualification/research-native-worktree/regelsuche-quality/src/main/java/de/regelsuche/quality/complexity/ComplexityHotspotReportMain.java",
+      "bytes": 11161,
+      "sha256": "b2bb44548a2e65213258f8349253e45f68f2d556ff6c0adc86d36282092106fa"
+    }
+  ],
+  "qualityDependencies": [
+    {
+      "path": "/workspace/scratch/acd1e38c6dea/m2/com/fasterxml/jackson/core/jackson-databind/2.23.0/jackson-databind-2.23.0.jar",
+      "bytes": 1716668,
+      "sha256": "abd1edd2736c764da03fe6cb7a9de70d48dd0a198aed131604c564bff62f9cc1"
+    },
+    {
+      "path": "/workspace/scratch/acd1e38c6dea/m2/com/fasterxml/jackson/core/jackson-core/2.23.0/jackson-core-2.23.0.jar",
+      "bytes": 603520,
+      "sha256": "449798beb4c4ec26de9cc25b39ca2198036883fb905ca968cbef7136d19a25d9"
+    },
+    {
+      "path": "/workspace/scratch/acd1e38c6dea/m2/com/fasterxml/jackson/core/jackson-annotations/2.23/jackson-annotations-2.23.jar",
+      "bytes": 84212,
+      "sha256": "e5b60c3088e0887b290ff9226394354589a1dad583743944b7f5538661056b4c"
+    }
+  ],
+  "classes": [
+    {
+      "path": "extractor-classes/NativeVerify.class",
+      "bytes": 1516,
+      "sha256": "79748965b800225f7a184e8841d00d24b3c4c0d52955b9f3606cf8847a56b725"
+    },
+    {
+      "path": "extractor-classes/org/aiknowledge/core/AiKnowledgeArtifactVerifier$Profile.class",
+      "bytes": 1317,
+      "sha256": "79ab072a9877c48cf8770702da50550cdf600ab05c7a2528521506c9a62a3c42"
+    },
+    {
+      "path": "extractor-classes/org/aiknowledge/core/AiKnowledgeArtifactVerifier$VerificationReport.class",
+      "bytes": 3608,
+      "sha256": "3c5876ce5d62ad3f82bb358172e699e491f1a6c6d5ec34c1d865933fab88035c"
+    },
+    {
+      "path": "extractor-classes/org/aiknowledge/core/AiKnowledgeArtifactVerifier.class",
+      "bytes": 21722,
+      "sha256": "56c0775150fc2b9fabc31322329fedef3ad7d6c4db413fc188c0ab607c60de7c"
+    },
+    {
+      "path": "extractor-classes/org/aiknowledge/core/AiKnowledgeRunner$QualityGateResult.class",
+      "bytes": 2613,
+      "sha256": "c56e4d73f87590e2b9a8f8e25a2115b83f79b996fae80ddca164aa7e28f56477"
+    },
+    {
+      "path": "extractor-classes/org/aiknowledge/core/AiKnowledgeRunner.class",
+      "bytes": 12342,
+      "sha256": "8fb5d32eaa20d0c435c01a39e15b33e21c5dc26d147f5e2775a50446375c518f"
+    },
+    {
+      "path": "extractor-classes/org/aiknowledge/core/BuildMetadata.class",
+      "bytes": 3359,
+      "sha256": "a2c0589b96756a1d35ba00a92cd803f93925e8a650edf214b4dd37980d0b0e29"
+    },
+    {
+      "path": "extractor-classes/org/aiknowledge/core/CapabilityEvidence.class",
+      "bytes": 2661,
+      "sha256": "12198f27748ee74fdffcabdb79ec8cb4eb4d62a7b6613e8294344ef4f67c8dff"
+    },
+    {
+      "path": "extractor-classes/org/aiknowledge/core/CodeComplexityAnalyzer$ComplexityVisitor.class",
+      "bytes": 4717,
+      "sha256": "b99a0ca1497ca05eb97977fd410880bab9a6fd4ae4e70267461dd6ce537643df"
+    },
+    {
+      "path": "extractor-classes/org/aiknowledge/core/CodeComplexityAnalyzer.class",
+      "bytes": 10093,
+      "sha256": "cf329c5046db1c2fa5b551d43d52a0e058a1c6a95c6253e2e9754195d204c3d4"
+    },
+    {
+      "path": "extractor-classes/org/aiknowledge/core/ContextFootprintMetrics$CapabilitySamples.class",
+      "bytes": 3903,
+      "sha256": "1a7715c74068e586ce6bc5a095db0c70307edc346e6a5f36495417fcc2b2ff94"
+    },
+    {
+      "path": "extractor-classes/org/aiknowledge/core/ContextFootprintMetrics$Counters.class",
+      "bytes": 1629,
+      "sha256": "d236ecd2f0da17d0a2e8c7cbc69230b12d085ed07babdcb42da06547eed0c1c6"
+    },
+    {
+      "path": "extractor-classes/org/aiknowledge/core/ContextFootprintMetrics$FactSize.class",
+      "bytes": 1967,
+      "sha256": "0b58e80639d62b5e87e9c09b7d0d7558bbe6098d3338e5c9f58c3386f89b217e"
+    },
+    {
+      "path": "extractor-classes/org/aiknowledge/core/ContextFootprintMetrics$ModuleIndex.class",
+      "bytes": 1942,
+      "sha256": "69ca63bf940b3b8b99d4747673bed717f39e7a8aa88fa2aab3d7ce2fe8e78fba"
+    },
+    {
+      "path": "extractor-classes/org/aiknowledge/core/ContextFootprintMetrics.class",
+      "bytes": 15875,
+      "sha256": "43791f6be918eaeb340be0f847f98da1ffd3f901144527d27816e73591c6c26a"
+    },
+    {
+      "path": "extractor-classes/org/aiknowledge/core/EmpiricalBenchmarkSupport.class",
+      "bytes": 7853,
+      "sha256": "f634314fbc06dcda97edf5907cc405f62d4c615ca0c44a3de3d1cd58da9d1e2a"
+    },
+    {
+      "path": "extractor-classes/org/aiknowledge/core/ExtractionOptions.class",
+      "bytes": 7412,
+      "sha256": "27aff8f7bc569fab62b4cf88de0009379afee45aa5be809185fb89204198fc49"
+    },
+    {
+      "path": "extractor-classes/org/aiknowledge/core/JavaSourceMetadata.class",
+      "bytes": 4531,
+      "sha256": "cd0c095c625cd95556b02d24dc8a2081c5325933293f2247a20d2f6f9fb709ee"
+    },
+    {
+      "path": "extractor-classes/org/aiknowledge/core/JsonSupport.class",
+      "bytes": 2334,
+      "sha256": "6365ea915a96bd2a0230385f399e24e9ff5ad5b29b55d052a9dca15fb1ed2cb7"
+    },
+    {
+      "path": "extractor-classes/org/aiknowledge/core/KnowledgeExtractionPipeline$JavaSourceUnit.class",
+      "bytes": 1606,
+      "sha256": "2cb4efeb2ed635ddbaea74aba8c6ae9f7aaf441a2e22e3c0a87211e5efbb636a"
+    },
+    {
+      "path": "extractor-classes/org/aiknowledge/core/KnowledgeExtractionPipeline.class",
+      "bytes": 10887,
+      "sha256": "70375939c66d66b7fae76b90dffb59ded74a6245ba1562361c51883966989fad"
+    },
+    {
+      "path": "extractor-classes/org/aiknowledge/core/KnowledgeQualityGate.class",
+      "bytes": 6442,
+      "sha256": "b2feebf04eb9b27b6a105f18052553e3dcd1dd9fbcad1baa4d29fdc70b74a29e"
+    },
+    {
+      "path": "extractor-classes/org/aiknowledge/core/MarkdownMetadata.class",
+      "bytes": 938,
+      "sha256": "b41146ae424af72b344e086cac84bfee80e974c37b1891b925e934c2c697ffae"
+    },
+    {
+      "path": "extractor-classes/org/aiknowledge/core/MavenMetadata.class",
+      "bytes": 2708,
+      "sha256": "affdc9217a04cb75a0b750aa2aa4756fa17d1510970aee0e2095cc9a38feda4a"
+    },
+    {
+      "path": "extractor-classes/org/aiknowledge/core/ModelProfileSupport.class",
+      "bytes": 8291,
+      "sha256": "9c41a081d44031b33de918a547b557c58d615d0f53221d65b32e25394c02dbdb"
+    },
+    {
+      "path": "extractor-classes/org/aiknowledge/core/ReportAnalyzer.class",
+      "bytes": 20755,
+      "sha256": "423c5a9a153ce22dd9890785405ab735469b0184a105aa39bf1caadf54e6561a"
+    },
+    {
+      "path": "extractor-classes/org/aiknowledge/core/RepositoryScanner.class",
+      "bytes": 711,
+      "sha256": "5d4f4daf295338fb695339839bd6b67aebc0a888abfd2df4beaf07ac8e62285f"
+    },
+    {
+      "path": "extractor-classes/org/aiknowledge/core/RepositorySnapshot.class",
+      "bytes": 727,
+      "sha256": "81e5500672fd52c2ecb5bd8aaefd5420af1b2da68ae7fdf67df598d689d68aac"
+    },
+    {
+      "path": "extractor-classes/org/aiknowledge/core/ReviewContextGenerator.class",
+      "bytes": 15531,
+      "sha256": "5875141f3b0351813e8e28020fb004b20e55d0ea73368b95914f61296c044b40"
+    },
+    {
+      "path": "extractor-classes/org/aiknowledge/core/SeedSupport.class",
+      "bytes": 7834,
+      "sha256": "4e9affd2b0bb2c9cb08b7ff05b04daab0162656fd35dc7311d124ce3759e470f"
+    },
+    {
+      "path": "extractor-classes/org/aiknowledge/core/StableIo.class",
+      "bytes": 1789,
+      "sha256": "8cc7c21a9b4d7592c74edba98918a38a1565dc6db0cef7ccf540a185908b1afb"
+    },
+    {
+      "path": "extractor-classes/org/aiknowledge/core/StrictJsonReader$Parser.class",
+      "bytes": 6679,
+      "sha256": "2ec5e15f13dfaa042162cbb611cc6c6286f64e01c6079e04bd6b2badccd3798d"
+    },
+    {
+      "path": "extractor-classes/org/aiknowledge/core/StrictJsonReader.class",
+      "bytes": 1012,
+      "sha256": "cbccf2cb120eaedb46b2ce74ce4d272497428a5c27c73790bb8cab0d0e150245"
+    },
+    {
+      "path": "extractor-classes/org/aiknowledge/core/TrendAnalyzer.class",
+      "bytes": 7807,
+      "sha256": "a16d70b862e197521931667788db91b850c397ed6fbfee1c8c4fea2cf7e77b33"
+    },
+    {
+      "path": "extractor-classes/org/aiknowledge/core/context/SeedContextGenerator.class",
+      "bytes": 498,
+      "sha256": "e947250607eec83104b6bfb996291cc92068aea3bcea3cf476d206c245212f34"
+    },
+    {
+      "path": "extractor-classes/org/aiknowledge/core/javabasic/BasicJavaKnowledgeProvider.class",
+      "bytes": 7071,
+      "sha256": "4fa2fe464515b50c583314cb3ab8e8b5153a0d65b4891660d03eba738e649be9"
+    },
+    {
+      "path": "extractor-classes/org/aiknowledge/core/javajdt/JdtJavaKnowledgeProvider$1.class",
+      "bytes": 1381,
+      "sha256": "3cab895cf3cb4faa9872a0beb8b8640946d4f5184eb9b0fe9a911439bdfa81a7"
+    },
+    {
+      "path": "extractor-classes/org/aiknowledge/core/javajdt/JdtJavaKnowledgeProvider$ProjectIndex.class",
+      "bytes": 3112,
+      "sha256": "5f7ed511c095cb49590296408f1af76357adb8d22dbe022e3f51e7be9dd84691"
+    },
+    {
+      "path": "extractor-classes/org/aiknowledge/core/javajdt/JdtJavaKnowledgeProvider$SourceFacts.class",
+      "bytes": 4436,
+      "sha256": "2bab60859c29cc70626d1231cf1a4d1aec835d4e2ca8a043d74f195e65a4807c"
+    },
+    {
+      "path": "extractor-classes/org/aiknowledge/core/javajdt/JdtJavaKnowledgeProvider.class",
+      "bytes": 27297,
+      "sha256": "9f1569e2b37258d61e613b232d10cfb583ff600cc3177f01c17db784bacee71a"
+    },
+    {
+      "path": "extractor-classes/org/aiknowledge/core/javajdt/JdtSearchJavaKnowledgeProvider$1.class",
+      "bytes": 3643,
+      "sha256": "7df2eac93045fe925bd4dfd2d58bf1816493ae5e4068961df674d8148e1cc168"
+    },
+    {
+      "path": "extractor-classes/org/aiknowledge/core/javajdt/JdtSearchJavaKnowledgeProvider$RuntimeStart.class",
+      "bytes": 2009,
+      "sha256": "fdf74088ac79f5fafb6f4049221e3ba231d78932e4a5d81586135a303b386b02"
+    },
+    {
+      "path": "extractor-classes/org/aiknowledge/core/javajdt/JdtSearchJavaKnowledgeProvider$SearchIndex.class",
+      "bytes": 2908,
+      "sha256": "119be7a746595603d975b09aa5fb446ddcb2a3b08c25e5295caf98295a1671eb"
+    },
+    {
+      "path": "extractor-classes/org/aiknowledge/core/javajdt/JdtSearchJavaKnowledgeProvider$TypeSource.class",
+      "bytes": 1716,
+      "sha256": "da2486d7972118fbf3c7ea77a3405246ac84d32ec5257d632d03f94273f672ad"
+    },
+    {
+      "path": "extractor-classes/org/aiknowledge/core/javajdt/JdtSearchJavaKnowledgeProvider$WorkerMain.class",
+      "bytes": 2218,
+      "sha256": "fce05710040fc3b845415f652e957125d1e1302893c50d3a4d60c1659d6db935"
+    },
+    {
+      "path": "extractor-classes/org/aiknowledge/core/javajdt/JdtSearchJavaKnowledgeProvider$WorkerRequest.class",
+      "bytes": 7187,
+      "sha256": "86e6e886cd31b250e099d64caa635f09f10ef1de531af08acd7b57ea4dd90d4d"
+    },
+    {
+      "path": "extractor-classes/org/aiknowledge/core/javajdt/JdtSearchJavaKnowledgeProvider$WorkerResult.class",
+      "bytes": 4237,
+      "sha256": "4f64140063cab8fe5647ec8d792b2dfd765f3ef7fd91607c49abcad60938bf27"
+    },
+    {
+      "path": "extractor-classes/org/aiknowledge/core/javajdt/JdtSearchJavaKnowledgeProvider.class",
+      "bytes": 36827,
+      "sha256": "7f0b84921168fd7dbfef69a606585271de47b29306313968299c52c7349af42d"
+    },
+    {
+      "path": "extractor-classes/org/aiknowledge/core/javaspi/JavaKnowledgeProvider.class",
+      "bytes": 324,
+      "sha256": "45eb7828a4f33d86e9163537072c60ca8f736274f485e9fb30fe299679e13d09"
+    },
+    {
+      "path": "extractor-classes/org/aiknowledge/core/javaspi/JavaKnowledgeRequest.class",
+      "bytes": 3070,
+      "sha256": "1eda750c357485be62e68282f2e4ffaad180974a91f84e7d80a0a930c44d981e"
+    },
+    {
+      "path": "extractor-classes/org/aiknowledge/core/javaspi/JavaKnowledgeResult.class",
+      "bytes": 2846,
+      "sha256": "641e547efee9943dd9b0770717955f214c0554dc6a0b11865ebcfb1cac14740a"
+    },
+    {
+      "path": "extractor-classes/org/aiknowledge/core/linker/CapabilityLinker.class",
+      "bytes": 6585,
+      "sha256": "1172463db577b9e01d802116b1c335a52fa68b6f9a768aef239509579be9a5fc"
+    },
+    {
+      "path": "extractor-classes/org/aiknowledge/core/linker/ClaimVerifier.class",
+      "bytes": 11335,
+      "sha256": "413c3531f4de7414e598ae207e43c737a4a46a9ed90380e3c65a6b2320e37f90"
+    },
+    {
+      "path": "extractor-classes/org/aiknowledge/core/model/RepositoryFacts.class",
+      "bytes": 1379,
+      "sha256": "47a14954e7d29edebb02e459c714f1c3ec9a31bd48534abc4b5a24e66dc0e4e7"
+    },
+    {
+      "path": "extractor-classes/org/aiknowledge/core/repositoryscan/BuildModuleScanner.class",
+      "bytes": 2756,
+      "sha256": "41baf28872262d48d562325f576423ec8ab9ebab4815b15b3f1ca69e3d59a091"
+    },
+    {
+      "path": "extractor-classes/org/aiknowledge/core/repositoryscan/MarkdownDocumentScanner.class",
+      "bytes": 2046,
+      "sha256": "707fac13282f4aea34eb8da53cbe61d3379ae03398c876d1ad4670d6e27fe7d5"
+    },
+    {
+      "path": "extractor-classes/org/aiknowledge/core/repositoryscan/RepositoryEvidenceScanner.class",
+      "bytes": 6125,
+      "sha256": "13b6e96123aa576f3c1f99dbe669122bf0a74859478f5ec3adb0e7a99a6fbb5d"
+    },
+    {
+      "path": "extractor-classes/org/aiknowledge/core/repositoryscan/RepositoryFileInventoryScanner$1.class",
+      "bytes": 2412,
+      "sha256": "1e73113e356018ada20e84513fbf8280eba24e9873f5fcf1826411e603d82946"
+    },
+    {
+      "path": "extractor-classes/org/aiknowledge/core/repositoryscan/RepositoryFileInventoryScanner.class",
+      "bytes": 2991,
+      "sha256": "fbcf287ec641b90c62e0d0d36f2b7832d076077407a9215f338f228b67dfc68a"
+    },
+    {
+      "path": "quality-classes/de/regelsuche/quality/complexity/ComplexityHotspotReportMain.class",
+      "bytes": 15908,
+      "sha256": "35534b6efcb0c73c437401eb443dfb5ee159efd918097026544e215c541875f4"
+    },
+    {
+      "path": "quality-classes/de/regelsuche/quality/knowledge/AiKnowledgeArtifacts$Result.class",
+      "bytes": 1973,
+      "sha256": "7b2feb40364226f1ba3b1efc712561af8b794641114b8ca61f69e87e75563f64"
+    },
+    {
+      "path": "quality-classes/de/regelsuche/quality/knowledge/AiKnowledgeArtifacts.class",
+      "bytes": 9586,
+      "sha256": "c636c6157e7b34bd04de008fcdb682d49f7a9179e053c2f07dafe51322ac3124"
+    },
+    {
+      "path": "quality-classes/de/regelsuche/quality/knowledge/AiKnowledgeArtifactsMain.class",
+      "bytes": 3178,
+      "sha256": "2fd189aa92875fa953d3f242ad54ede63045d09a24d0ca662ad32e960a8b37e9"
+    },
+    {
+      "path": "quality-classes/de/regelsuche/quality/knowledge/CapabilityCoverage.class",
+      "bytes": 7428,
+      "sha256": "16b422025abc9e721421198e6b86fb831d6b627a5d6756894aa51578b3ca5251"
+    },
+    {
+      "path": "quality-classes/de/regelsuche/quality/knowledge/ContextFootprint.class",
+      "bytes": 5701,
+      "sha256": "97b6308b1bb955e6f70f415c38fe710eee224c0ca23d523c5d4ed5fbe5d89d70"
+    }
+  ],
+  "allClassesFreshlyCompiled": true,
+  "javaVersionOutput": "openjdk version \"25.0.5.1\" 2026-11-17 LTS\nOpenJDK Runtime Environment Temurin-25.0.5.1+2 (build 25.0.5.1+2-LTS)\nOpenJDK 64-Bit Server VM Temurin-25.0.5.1+2 (build 25.0.5.1+2-LTS, mixed mode, sharing)\n",
+  "javaBinary": {
+    "path": "/workspace/scratch/439a01492006/tooling/jdk-25.0.5.1+2/bin/java",
+    "bytes": 16264,
+    "sha256": "119be7dc09c11c805f4face21d268d4b05f807a56d5c6fca1956fc35f6d2c35b"
+  },
+  "javacBinary": {
+    "path": "/workspace/scratch/439a01492006/tooling/jdk-25.0.5.1+2/bin/javac",
+    "bytes": 16360,
+    "sha256": "beece0dfdfa2b16143618ef6ccf5a3ff49114cd9cf217331fc858e8befc4bca2"
+  },
+  "removedAmbientJavaOptions": [
+    "JAVA_TOOL_OPTIONS",
+    "JDK_JAVA_OPTIONS",
+    "_JAVA_OPTIONS"
+  ]
+}

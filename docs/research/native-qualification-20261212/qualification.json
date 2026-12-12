@@ -1,0 +1,79 @@
+{
+  "schema": "regelsuche.complete-native-qualification/v1",
+  "measuredCommit": "974749eec91437444c5b0c5850c83da4bddc1033",
+  "measuredTree": "fa1f8eded6219ca36d1e355da385a19cdd27d36d",
+  "sourceParentBeforeReference": "c46046ea9b82f30cea9ca7c3cc2361a450c8775c",
+  "acceptedReferenceCommit": "31094538ac4c773da1749159cce193ac42a6f1b9",
+  "isolatedReferenceCommit": "16342bc20ee51441adcea648e406844c0fe7a928",
+  "baselineSha256": "97f0e9f3fdcaf29a7489c2ef17f804bb33812030e412794a246f59a455333967",
+  "statuses": {
+    "native": 0,
+    "artifacts": 0,
+    "hotspots": 0
+  },
+  "nativeFullLifecycle": true,
+  "currentRepositoryArtifactAndSemanticCoveragePassed": true,
+  "hotspotViolations": [],
+  "currentHotspotCount": 17,
+  "activeExceptions": [],
+  "metrics": {
+    "schemaVersion": 1,
+    "estimatedContextTokens": 1225005.0,
+    "conceptRadius": 159.0,
+    "dependencyRadius": 403.0,
+    "knowledgeDensity": 351.5882352941176,
+    "contextLocality": 0.0,
+    "compressionRatio": 0.00979587838416986,
+    "aiCognitiveComplexity": 1426.505,
+    "aiCognitiveDebt": 1367.9932352941178,
+    "aiContextDebt": 12.67,
+    "contextDebtModelVersion": "context-footprint-v3"
+  },
+  "contextDelta": {
+    "baseline": 1211445.0,
+    "current": 1225005.0,
+    "absolute": 13560.0,
+    "percent": 1.1193244431237077
+  },
+  "unchangedAllowance": 15000.0,
+  "remainingContextUnits": 1440.0,
+  "methodComplexity": {
+    "methodCount": 37185,
+    "totalCyclomaticComplexity": 100058,
+    "maxMethodCyclomaticComplexity": 33,
+    "averageMethodCyclomaticComplexity": 2.69,
+    "totalCognitiveComplexity": 78054,
+    "maxMethodCognitiveComplexity": 64,
+    "averageMethodCognitiveComplexity": 2.1,
+    "methodsAboveCyclomaticThreshold": 1217,
+    "methodsAboveCognitiveThreshold": 866
+  },
+  "source": {
+    "trackedBlobs": 10216,
+    "byteExact": 10214,
+    "declaredCrLfTransforms": [
+      "app/src/main/scripts/regelsuche.bat",
+      "gradlew.bat"
+    ],
+    "unexplainedDifferences": 0,
+    "sourceUnchangedAfterRun": true
+  },
+  "extractor": {
+    "version": "0.1.10",
+    "commit": "b409bed957c31d63ce7b6ef37205890f0f0ebd9a",
+    "originalCoreSources": 37,
+    "originalRuntimeJars": 19,
+    "freshlyCompiled": true,
+    "compileRelease": 17,
+    "runtimeJava": 25
+  },
+  "qualityGateSourceFiles": 5,
+  "qualityGateStrictCompilation": {
+    "release": 25,
+    "proc": "none",
+    "lint": "all",
+    "warningsAsErrors": true
+  },
+  "scope": "Full local native verification and current repository artifact/semantic-coverage and hotspot gates; not a new complete product test matrix or hosted qualification.",
+  "laterSourceBoundary": "later-metadata-boundary.json"
+}

@@ -1,0 +1,48 @@
+{
+  "acceptedCommit": "31094538ac4c773da1749159cce193ac42a6f1b9",
+  "files": [
+    {
+      "path": "config/quality/complexity-hotspots.json",
+      "sha256": "67cfc003891fcb8765a0d9999ce68fe4d65f357d189af21d099d6e3dbb3b50d4",
+      "acceptedGitBlob": "5670714ca96ec70342f7228c647687120b5757a1"
+    },
+    {
+      "path": "ai-knowledge-verification/build.gradle",
+      "sha256": "d98aab126212c0a594a46faf9b94fc01b3adcbb98c491d6b2aeb5549792b891b",
+      "acceptedGitBlob": "adcdd3e98470fee319924204c8c35957c376fa01"
+    },
+    {
+      "path": "gradle/ai-knowledge-verification.gradle",
+      "sha256": "5745c2bfe9d8b2a2584334dbd25c159ee032239cc45a1ec7d847a12d24809782",
+      "acceptedGitBlob": "4d65edde1a1b6d0406fe923ef0ab1ee6bb37eaa6"
+    },
+    {
+      "path": "gradle.properties",
+      "sha256": "2d0c622ff20ce78d0432c004df2dba7af170bdb50f5ce68faffdc5bcd1f1b285",
+      "acceptedGitBlob": "7838b3d7efecc913e5dd91296583718ec37ff3cc"
+    },
+    {
+      "path": "settings.gradle",
+      "sha256": "4f0aede6b6e36d32fa8fc84f301bed1d98fe0d295d2775d0d1aa32a6a34265af",
+      "acceptedGitBlob": "6ffa7c42ae2b05bc49fb3f57a2477b9b21122d6e"
+    },
+    {
+      "path": "ai-knowledge/capabilities.seed.yaml",
+      "sha256": "16d64630109485ca14a5c1566d64084f3b932d7edf52bf70facd4274de0b8d0b",
+      "acceptedGitBlob": "fac75eafa652636cae6fb87ee8ca0d7ab68f3c15"
+    },
+    {
+      "path": "ai-knowledge/claims.seed.yaml",
+      "sha256": "013935ebad67ff3868602be8c68b73dba723610ad5ba728113f87e114f3dc108",
+      "acceptedGitBlob": "a71bda7d6a2cf2f28a5f14f2d2d0662e25d81036"
+    }
+  ],
+  "thresholds": {
+    "maxCognitiveDebtIncrease": 10.0,
+    "maxConceptRadiusIncrease": 3.0,
+    "maxContextTokenIncrease": 15000.0,
+    "failOnWarnings": false
+  },
+  "maximumNormalizedContextDebt": 21.7,
+  "policyThresholdSelectorOrWeightChanged": false
+}

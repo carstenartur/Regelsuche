@@ -1,0 +1,23 @@
+{
+  "schema": "regelsuche.native-later-source-boundary/v1",
+  "measuredCommit": "974749eec91437444c5b0c5850c83da4bddc1033",
+  "measuredTree": "fa1f8eded6219ca36d1e355da385a19cdd27d36d",
+  "laterRootCommit": "15099e86c7e2d311db6192dd9a414ccd7b6e5f10",
+  "laterRootParent": "c46046ea9b82f30cea9ca7c3cc2361a450c8775c",
+  "unmeasuredChanges": [
+    {
+      "path": "docs/research/discovery-integration-20261212/graph-request-order/classpath-manifest.json.gz",
+      "beforeSha256": "8e06c71d89442c43d10f8429bbb74c3452c8ff568c80098bbf980ba6a6f1f8e1",
+      "afterSha256": "68d89486ef4e737e644b8ad8f1fb839704362e1a0947c7297b1c2a13ef7dc1f1"
+    },
+    {
+      "path": "docs/research/discovery-integration-20261212/graph-request-order/qualification.json",
+      "beforeSha256": "d17734014a13b081c1b27f0df983a9a9713e506eb1079743bbf8ecc3da4a3b07",
+      "afterSha256": "fdd942481b49b46385bf4b49c703952109f1e45da19c138a786de211befa4d0b"
+    }
+  ],
+  "onlyTwoGraphReceiptMetadataFilesChanged": true,
+  "newProductTestMarkdownOrPolicySourceChanges": false,
+  "laterCommitFreshlyMeasuredByThisRun": false,
+  "note": "This metadata correction arrived after the measured run had started. The recorded green result belongs to the exact measured tree; final hosted CI must qualify subsequent sources and documentation."
+}

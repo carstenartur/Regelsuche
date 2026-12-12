@@ -172,9 +172,36 @@ not change which tasks, assertions or artifact contracts are executed.
 
 ## Context-debt trend baseline
 
+### Accepted main 31094538 after completed PR qualification and regular merge (2026-12-12)
+
+The active reference is actual merged main `31094538ac4c773da1749159cce193ac42a6f1b9`,
+tree `7ecc9f3ed200ae29cf5f117cc27a00290b916228`: **1,211,445** estimated context
+units, concept radius **158**, normalized context debt **12.74**. Original
+[PR CI 48979231210](https://github.com/carstenartur/Regelsuche/actions/runs/48979231210)
+passed all fourteen source authorities and aggregate `ciCheck` before the regular
+merge of #1681. The tested merge `a91681ef` and actual main have the identical
+complete source tree and ordered parents. Five optional studies and report
+publication were legitimately skipped for this PR event; no completed main-push
+run is claimed.
+
+The downloaded original acceptance artifact matches its API length and SHA-256;
+all **307 indexed members** and **67 tracked Git source copies** are verified.
+The unchanged native 0.1.10 `TrendAnalyzer.snapshot` and existing projection
+driver produce the complete eleven-field baseline from the complete original
+hosted reports. Accepted main passes its own committed e7e4c929 reference at
+**+13,630** under the unchanged **+15,000** allowance. The previous baseline and
+all older history remain byte-identical. The
+[source, CI, report and native projection provenance](../ai-knowledge/baseline-history/2026-12-12-main-31094538/README.md)
+records every binding. No candidate supplies reference values; each later tree
+still requires fresh native verification and full hosted qualification.
+
+The subsequent [complete research-tree native qualification](research/native-qualification-20261212/README.md)
+passes at **+13,560** with zero hotspot violations. Its exact measured tree and
+the later metadata boundary are recorded separately from this accepted reference.
+
 ### Accepted main e7e4c929 reference after completed main qualification (2026-12-12)
 
-The active reference is merged main `e7e4c9290e29f85a254eea6948124c87cdccc4f5`,
+The reference at this checkpoint was merged main `e7e4c9290e29f85a254eea6948124c87cdccc4f5`,
 tree `e9ea6cfefc2290cf65b0b0d9b6de1e0cbba60e92`: **1,197,815** estimated context
 units, concept radius **157**, normalized context debt **12.84**. Original
 [push/main CI 48960248392](https://github.com/carstenartur/Regelsuche/actions/runs/48960248392)
