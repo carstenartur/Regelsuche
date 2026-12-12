@@ -15,8 +15,8 @@ Umfangsprüfung bestehen alle acht Testdateien mit 130 Python-Tests
 und 47 Subtests sowie erneut der unveränderte Socket-Runner.
 Das Standardportfolio enthält weiterhin seine bisherigen fünf Provider.
 
-Alle originalen Upstream-pre-commit-Hooks bestehen. Der abschließende
-vollständige, unveränderte Aufruf `pytest tests` sammelt 2.324 Fälle:
+Im lokalen Nachlauf bestehen alle originalen Upstream-pre-commit-Hooks.
+Der abschließende vollständige, unveränderte Aufruf `pytest tests` sammelt 2.324 Fälle:
 2.298 bestehen, 15 scheitern, zehn werden wegen fehlender optionaler
 Umgebungen oder Daten übersprungen und einer ist das originale erwartete
 XFAIL. Die 15 Fehler entstehen ausschließlich an der lokalen `AF_UNIX`-
@@ -29,8 +29,17 @@ Framework-Qualifikation, keine Optimierung von Regelsuche an diesen Daten.
 Der [Maven-Einstieg unten](#vollständige-framework-qualifikation-über-maven)
 führt dieselben Originaltestdateien erschöpfend in getrennten begrenzten
 Prozessen aus und verweigert ohne passende Laufzeit die Qualifikation.
-Der neue vollständige Hosted-Nachweis und der CAVA-Containernachweis für
-diesen neuen Adapterstand müssen an dessen konkretem Commit entstehen.
+Der [vollständige Hosted-Nachweis](receipts/2026-12-12-complete-qualification/README.md#vollständiger-hosted-framework-nachweis)
+ist jetzt auf `95ea27347dd378a42e3ffb490cc36ae745f6d678` grün: alle 2.324
+gesammelten Fälle werden genau einmal zugeordnet; 2.313 bestehen, zehn
+zulässige optionale Skips und ein originales XFAIL bleiben erhalten. Alle
+951 Fixture-Prüfungen und alle vier originalen Hooks bestehen. Die sechs
+getrennten pytest-Kohorten verwenden unveränderte Tests und Grenzen.
+
+Dieser Lauf qualifiziert das festgeschriebene SRBF-Framework; er lädt
+keinen Regelsuche-SDK-Klassenpfad. Die Produkt-CI auf demselben `95ea`-Stand
+scheitert dagegen am Log-Integral-SDK-Test und erreicht die neue CAVA-Phase
+nicht. Der korrigierte Produktstand braucht seinen eigenen SDK-/CAVA-Nachweis.
 Der bereits bestandene [ältere CAVA-Lauf](../srbench/README.md#ergänzender-stand-vom-12-dezember-2026)
 bleibt an seinen ursprünglichen Commit gebunden.
 

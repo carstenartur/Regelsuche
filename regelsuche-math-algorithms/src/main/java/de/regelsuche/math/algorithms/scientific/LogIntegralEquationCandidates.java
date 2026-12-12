@@ -9,6 +9,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.Set;
 
 /**
  * Opt-in fitting-only proposals obtained by integrating a bounded source grammar
@@ -122,6 +123,7 @@ public final class LogIntegralEquationCandidates implements EquationCandidatePro
 
     private record Basis(ScientificFormula source, ScientificFormula primitive, double[] values) {}
     private record Fit(double[] coefficients, double score) {}
+    private record Grammar(List<ScientificFormula> sources, List<ScientificFormula> canonical) {}
 
     private final class Run {
         private final EquationCandidateContext context;
@@ -155,12 +157,13 @@ public final class LogIntegralEquationCandidates implements EquationCandidatePro
                         || limits.maxLinearAlgebraWork() == 0) stop(Termination.DISABLED);
                 prepare();
                 var grammar = grammar();
-                for (var source : grammar) consider(List.of(source));
-                // Linear closure of a bounded grammar prefix supplies mixed laws.
-                int pairTerms = Math.min(12, grammar.size());
-                for (int right = 1; right < pairTerms; right++) {
-                    for (int left = 0; left < right; left++) consider(List.of(grammar.get(left), grammar.get(right)));
-                }
+                for (var source : grammar.sources()) consider(List.of(source));
+                // Optional seeds retain singleton priority but cannot displace the canonical pair basis.
+                pairs(grammar.canonical(), Set.of());
+                var canonicalPrefix = new HashSet<Expr>();
+                grammar.canonical().stream().limit(12).forEach(source -> canonicalPrefix.add(source.tree()));
+                // Seed pairs use only remaining work; canonical pairs were already charged above.
+                pairs(grammar.sources(), canonicalPrefix);
             } catch (Stopped ignored) {
                 // Completed candidates remain available and all reserved work is reported.
             } catch (ArithmeticException ex) {
@@ -201,13 +204,21 @@ public final class LogIntegralEquationCandidates implements EquationCandidatePro
             if (!(span > 0) || !Double.isFinite(span)) stop(Termination.INVALID_GRAPH);
         }
 
-        private List<ScientificFormula> grammar() {
+        private Grammar grammar() {
             var result = new ArrayList<ScientificFormula>();
             var seen = new HashSet<Expr>();
             for (var seed : context.seeds()) {
                 if (result.size() == Math.min(8, structureLimit)) break;
                 append(result, seen, seed);
             }
+            var canonical = canonicalGrammar();
+            for (var source : canonical) if (seen.add(source.tree())) result.add(source);
+            return new Grammar(List.copyOf(result), canonical);
+        }
+
+        private List<ScientificFormula> canonicalGrammar() {
+            var result = new ArrayList<ScientificFormula>();
+            var seen = new HashSet<Expr>();
             var coordinate = ScientificFormula.input(0);
             append(result, seen, ScientificFormula.literal(1));
             append(result, seen, coordinate);
@@ -225,6 +236,19 @@ public final class LogIntegralEquationCandidates implements EquationCandidatePro
             append(result, seen, coordinate.tanh());
             append(result, seen, coordinate.multiply(coordinate.exp()));
             return List.copyOf(result);
+        }
+
+        private void pairs(List<ScientificFormula> sources, Set<Expr> alreadyPaired) {
+            int pairTerms = Math.min(12, sources.size());
+            for (int right = 1; right < pairTerms; right++) {
+                for (int left = 0; left < right; left++) {
+                    var a = sources.get(left);
+                    var b = sources.get(right);
+                    if (!alreadyPaired.contains(a.tree()) || !alreadyPaired.contains(b.tree())) {
+                        consider(List.of(a, b));
+                    }
+                }
+            }
         }
 
         private void append(List<ScientificFormula> result, HashSet<Expr> seen, ScientificFormula formula) {

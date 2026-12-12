@@ -1,0 +1,3571 @@
+{
+  "schema_version": 1,
+  "release_version": "0.5.5",
+  "status": "PREPARED_INTERVAL_AUDIT_NOT_RELEASE_ACCEPTANCE",
+  "audit_completed_utc": "2026-12-12T15:15:28.504068+00:00",
+  "user_date": "2026-12-12",
+  "user_timezone": "Europe/Berlin",
+  "repository": "https://github.com/carstenartur/Regelsuche",
+  "previous_published_semver_release": {
+    "tag": "v0.5.4",
+    "release_id": 466206434,
+    "published_at": "2026-12-02T11:29:24Z",
+    "tag_object": "ea4789c29eb8f73b2b32bcf3b7bc005ce9077049",
+    "commit": "40b391317f441f7b60292b67210e35767d81479c",
+    "tree": "d86d61f5bec25bed4ab0ebf875a0e031f676746f",
+    "merge_base_with_candidate": "f0b3ac94e263b831f7a12d0f3ece8a18a26fda2a",
+    "tag_commit_is_candidate_ancestor": false,
+    "published_semver_releases_checked": [
+      "v0.1.0",
+      "v0.1.1",
+      "v0.1.2",
+      "v0.1.3",
+      "v0.1.4",
+      "v0.2.0",
+      "v0.3.0",
+      "v0.4.0",
+      "v0.5.0",
+      "v0.5.1",
+      "v0.5.2",
+      "v0.5.3",
+      "v0.5.4"
+    ],
+    "note": "The previous release is a metadata-only child of the merge base outside main. Its distinct tag/commit identities are retained."
+  },
+  "accepted_main_at_audit": {
+    "commit": "31094538ac4c773da1749159cce193ac42a6f1b9",
+    "tree": "7ecc9f3ed200ae29cf5f117cc27a00290b916228",
+    "is_candidate_ancestor": true
+  },
+  "candidate": {
+    "commit": "95ea27347dd378a42e3ffb490cc36ae745f6d678",
+    "tree": "2d95f904ca8b9c1b9a646897bd73c0da7d9c7f65",
+    "parents": [
+      "4e2e3b0de9b2eba028c7c2449620c4f075ee1fdb"
+    ],
+    "public_url": "https://github.com/carstenartur/Regelsuche/commit/95ea27347dd378a42e3ffb490cc36ae745f6d678",
+    "local_same_tree_commit": "06fb3b8d5eaaa3b7b379c933b2a32e980f2e3f12",
+    "full_tree_equality_verified": true,
+    "pull_request": 1685,
+    "pull_request_base": "main",
+    "pull_request_draft": false
+  },
+  "final_release_identity": {
+    "source_main_commit": null,
+    "release_commit": null,
+    "tag": null,
+    "release_notes_sha256": null,
+    "status": "PENDING_FINAL_MAIN_MERGE_AND_RELEASE_QUALIFICATION"
+  },
+  "gates": {
+    "candidate_full_ci": "NOT_ACCEPTED_BY_THIS_AUDIT",
+    "final_main_full_ci": "PENDING",
+    "final_release_dry_run": "PENDING",
+    "published_artifact_and_consumer_qualification": "PENDING"
+  },
+  "interval": "v0.5.4..95ea27347dd378a42e3ffb490cc36ae745f6d678",
+  "counts": {
+    "listed_pull_requests": 230,
+    "confirmed_merges": 222,
+    "confirmed_merges_in_accepted_main": 217,
+    "confirmed_merges_only_in_candidate_branch": 5,
+    "closed_with_integrated_head_not_individually_merged": 4,
+    "open_research_pull_requests": 4,
+    "newly_completed_delivery_issues": 0
+  },
+  "classifications": {
+    "closed_integrated_head": [
+      1591,
+      1678,
+      1679,
+      1680
+    ],
+    "merged_in_accepted_main": [
+      1456,
+      1457,
+      1458,
+      1459,
+      1460,
+      1461,
+      1464,
+      1465,
+      1466,
+      1467,
+      1468,
+      1469,
+      1471,
+      1472,
+      1473,
+      1474,
+      1475,
+      1476,
+      1477,
+      1478,
+      1479,
+      1480,
+      1481,
+      1482,
+      1483,
+      1484,
+      1485,
+      1486,
+      1487,
+      1488,
+      1489,
+      1490,
+      1491,
+      1492,
+      1493,
+      1494,
+      1495,
+      1496,
+      1497,
+      1498,
+      1499,
+      1501,
+      1502,
+      1503,
+      1504,
+      1505,
+      1506,
+      1507,
+      1508,
+      1509,
+      1510,
+      1511,
+      1512,
+      1513,
+      1514,
+      1515,
+      1516,
+      1517,
+      1518,
+      1519,
+      1520,
+      1521,
+      1522,
+      1523,
+      1524,
+      1525,
+      1526,
+      1527,
+      1528,
+      1529,
+      1530,
+      1531,
+      1532,
+      1533,
+      1534,
+      1535,
+      1536,
+      1537,
+      1538,
+      1539,
+      1540,
+      1541,
+      1542,
+      1543,
+      1544,
+      1545,
+      1546,
+      1547,
+      1548,
+      1549,
+      1550,
+      1551,
+      1552,
+      1553,
+      1554,
+      1555,
+      1556,
+      1557,
+      1558,
+      1559,
+      1560,
+      1561,
+      1562,
+      1563,
+      1564,
+      1565,
+      1566,
+      1567,
+      1568,
+      1569,
+      1570,
+      1571,
+      1572,
+      1573,
+      1574,
+      1575,
+      1576,
+      1577,
+      1578,
+      1579,
+      1580,
+      1581,
+      1582,
+      1583,
+      1584,
+      1585,
+      1586,
+      1587,
+      1588,
+      1589,
+      1590,
+      1592,
+      1593,
+      1594,
+      1595,
+      1596,
+      1597,
+      1598,
+      1599,
+      1600,
+      1601,
+      1602,
+      1603,
+      1604,
+      1605,
+      1606,
+      1607,
+      1608,
+      1609,
+      1610,
+      1611,
+      1612,
+      1613,
+      1614,
+      1615,
+      1616,
+      1617,
+      1618,
+      1619,
+      1620,
+      1621,
+      1622,
+      1623,
+      1624,
+      1625,
+      1626,
+      1627,
+      1628,
+      1629,
+      1630,
+      1631,
+      1632,
+      1633,
+      1634,
+      1635,
+      1636,
+      1637,
+      1638,
+      1639,
+      1640,
+      1641,
+      1642,
+      1643,
+      1644,
+      1645,
+      1646,
+      1647,
+      1648,
+      1649,
+      1650,
+      1651,
+      1652,
+      1653,
+      1655,
+      1656,
+      1657,
+      1658,
+      1659,
+      1661,
+      1662,
+      1663,
+      1664,
+      1665,
+      1666,
+      1667,
+      1668,
+      1669,
+      1670,
+      1671,
+      1672,
+      1673,
+      1674,
+      1675,
+      1676,
+      1677,
+      1681,
+      1686
+    ],
+    "merged_in_candidate_branch": [
+      1687,
+      1688,
+      1689,
+      1690,
+      1691
+    ],
+    "open_research_head": [
+      1682,
+      1683,
+      1684,
+      1685
+    ]
+  },
+  "classification_rules": {
+    "merged_in_accepted_main": "GitHub merged_at is present; its actual merge commit is in both accepted main and candidate ancestry, outside the previous tag.",
+    "merged_in_candidate_branch": "GitHub merged_at is present; its actual merge commit is in candidate ancestry but not yet accepted-main ancestry, outside the previous tag.",
+    "closed_integrated_head": "GitHub records closed without merged_at; the exact head is in accepted-main and candidate ancestry, outside the previous tag. This is not an individual merge.",
+    "open_research_head": "The current open PR head is in candidate ancestry and outside the previous tag. Inclusion is source preparation, not main or release acceptance."
+  },
+  "csv": {
+    "path": "docs/releases/0.5.5-prs-2026-12-12.csv",
+    "rows": 230,
+    "sha256": "af1b6aa619721f19f934a8ae321468de6153b4a09a5fc7f4134b8a7c1532ccb9"
+  },
+  "historical_preservation": [
+    {
+      "path": "docs/releases/0.5.5-prs.csv",
+      "sha256": "6cada5b8c63f3f719dfa924462471936c04f086e27fd6c93edc36f273b2abe65",
+      "byte_identical_to_commit": "06fb3b8d5eaaa3b7b379c933b2a32e980f2e3f12"
+    },
+    {
+      "path": "docs/releases/0.5.5-audit.md",
+      "sha256": "aa5185c0a8b2ff67818b68d82a86a78766058971ce865e27dbaf128bf89da952",
+      "byte_identical_to_commit": "06fb3b8d5eaaa3b7b379c933b2a32e980f2e3f12"
+    }
+  ],
+  "historical_csv_reconciliation": {
+    "retained_rows": 199,
+    "all_actual_merge_commits_unchanged": true,
+    "additional_confirmed_merges": 23,
+    "additional_row_numbers": [
+      1591,
+      1662,
+      1663,
+      1664,
+      1665,
+      1666,
+      1667,
+      1668,
+      1669,
+      1670,
+      1671,
+      1672,
+      1673,
+      1674,
+      1675,
+      1676,
+      1677,
+      1678,
+      1679,
+      1680,
+      1681,
+      1682,
+      1683,
+      1684,
+      1685,
+      1686,
+      1687,
+      1688,
+      1689,
+      1690,
+      1691
+    ]
+  },
+  "discovery_and_completeness": {
+    "method": "Discovery uses the full three-page PR snapshot, the three-page merged search and all merge-PR references in the Git interval. Inclusion is decided only by exact Git ancestry, never by the date query alone.",
+    "pr_api_pages": 3,
+    "pr_api_records": 300,
+    "pr_number_range": [
+      1392,
+      1691
+    ],
+    "merged_search_records": 223,
+    "merged_search_incomplete": false,
+    "search_excluded_as_already_in_previous_tag": [
+      1455
+    ],
+    "interval_commit_count": 888,
+    "merge_message_pr_references": 149,
+    "merge_message_refs_outside_api_snapshot": [],
+    "historical_closed_alternatives_without_reachable_head": [
+      1462,
+      1463,
+      1470,
+      1500,
+      1654,
+      1660
+    ],
+    "historical_1591": {
+      "head": "292deffc8b25af9d117bcf8d36ced82113dc7db3",
+      "merged": false,
+      "integration_via_pr": 1592,
+      "integration_commit": "60b093012bc27fbe1589c55eb1501ed5a52a4bd1",
+      "source": "https://github.com/carstenartur/Regelsuche/pull/1591",
+      "reason": "Current body and Git ancestry confirm integration via #1592 despite the original accidental closing reference."
+    },
+    "hypothetical_open_or_closed_unmerged_merge_shas_used": false,
+    "git_graph_shallow": false,
+    "git_version": "git version 2.56.1",
+    "ancestry_sets": {
+      "previous_tag": {
+        "commits": 3349,
+        "sorted_sha_list_sha256": "99da42a1d1d1afea365974e454c5e2bc05111a54c45578ac6c3050c74a246ac0"
+      },
+      "accepted_main": {
+        "commits": 4212,
+        "sorted_sha_list_sha256": "42501b86f78947190b7be718a4f9e9812bbc13c65ea33234d9db32fdaff4fcdd"
+      },
+      "candidate": {
+        "commits": 4236,
+        "sorted_sha_list_sha256": "3d678bd12c064c7050b7eb6be934f4bc9ce15b80629cc5cc9c76607979d552b4"
+      }
+    },
+    "reproduction": [
+      "git merge-base 40b391317f441f7b60292b67210e35767d81479c 95ea27347dd378a42e3ffb490cc36ae745f6d678",
+      "git rev-list 40b391317f441f7b60292b67210e35767d81479c",
+      "git rev-list 31094538ac4c773da1749159cce193ac42a6f1b9",
+      "git rev-list 95ea27347dd378a42e3ffb490cc36ae745f6d678",
+      "For each CSV row, verify membership of proof_commit in the three complete ancestry sets."
+    ]
+  },
+  "issue_audit": {
+    "newly_completed_delivery_issues": [],
+    "closed_since_previous_release_search": {
+      "query": "repo:carstenartur/Regelsuche is:issue is:closed closed:>=2026-12-02",
+      "total_count": 0,
+      "incomplete_results": false,
+      "purpose": "Closure discovery only. Delivery requires bounded issue scope, evidence, completion comment and completed reason."
+    },
+    "assessments": [
+      {
+        "issue": 514,
+        "url": "https://github.com/carstenartur/Regelsuche/issues/514",
+        "title": "QA: make regression, runtime and supply-chain gates fail-closed",
+        "state": "closed",
+        "state_reason": "completed",
+        "closed_at": "2026-09-13T08:08:39Z",
+        "github_updated_at": "2026-09-13T08:08:39Z",
+        "body_sha256": "36b71d4abe953bc82df38b6e99dcb0aed67e106cff3a2aebec6ef0f09313b293",
+        "retrieved_at": "2026-12-12T15:06:24.307Z",
+        "new_delivery_completion": false,
+        "discussion_items_read": 41,
+        "assessment": "historical_qa_not_a_new_0.5.5_completion",
+        "successors": [],
+        "historical_delivered_prs": [],
+        "closing_scope_comment": null,
+        "boundary": "The current body retains historical unchecked boxes; no new full acceptance or automatic reopening is inferred."
+      },
+      {
+        "issue": 620,
+        "url": "https://github.com/carstenartur/Regelsuche/issues/620",
+        "title": "Delivered in 0.3.0: historical reachability atlas and evidence-backed architecture decision",
+        "state": "closed",
+        "state_reason": "completed",
+        "closed_at": "2026-08-23T15:18:53Z",
+        "github_updated_at": "2026-08-23T15:18:53Z",
+        "body_sha256": "3bc3cdf6f6dd8dd6af435f653408422ec74f8c1743e27da874cdd0ea18459c0f",
+        "retrieved_at": "2026-12-12T15:06:24.307Z",
+        "new_delivery_completion": false,
+        "discussion_items_read": 21,
+        "assessment": "historical_0.3.0_bounded_atlas",
+        "successors": [
+          747
+        ],
+        "historical_delivered_prs": [
+          622,
+          623,
+          625,
+          647,
+          681,
+          682,
+          686,
+          687,
+          690
+        ],
+        "closing_scope_comment": "https://github.com/carstenartur/Regelsuche/issues/620#issuecomment-5386746049"
+      },
+      {
+        "issue": 661,
+        "url": "https://github.com/carstenartur/Regelsuche/issues/661",
+        "title": "P1 enabling architecture: exact compact semantic value arena and history-independent search quotient",
+        "state": "open",
+        "state_reason": "reopened",
+        "closed_at": null,
+        "github_updated_at": "2026-12-12T10:44:10Z",
+        "body_sha256": "5f5e400e1accf3daab9a5216f3c3407449da51042fbe18b3298038d80656a5db",
+        "retrieved_at": "2026-12-12T15:06:24.307Z",
+        "new_delivery_completion": false,
+        "discussion_items_read": 27,
+        "assessment": "open_umbrella_or_delivery_issue_excluded_from_completed_issues"
+      },
+      {
+        "issue": 662,
+        "url": "https://github.com/carstenartur/Regelsuche/issues/662",
+        "title": "P1 enabling architecture: native AC, conditional rewrites and proof-carrying equality saturation",
+        "state": "open",
+        "state_reason": null,
+        "closed_at": null,
+        "github_updated_at": "2026-12-11T06:42:07Z",
+        "body_sha256": "a53bcc3c213fd5b64d2435c7a35e40e0326a2678dd03a08a71fa95afc60ffbc3",
+        "retrieved_at": "2026-12-12T15:06:24.307Z",
+        "new_delivery_completion": false,
+        "discussion_items_read": 8,
+        "assessment": "open_umbrella_or_delivery_issue_excluded_from_completed_issues"
+      },
+      {
+        "issue": 663,
+        "url": "https://github.com/carstenartur/Regelsuche/issues/663",
+        "title": "Delivered in 0.3.0: representation-discovery candidate and information-boundary foundation",
+        "state": "closed",
+        "state_reason": "completed",
+        "closed_at": "2026-08-23T15:57:58Z",
+        "github_updated_at": "2026-08-23T15:57:59Z",
+        "body_sha256": "518db46c8eb8a3e30445f2b843eb2d1c1f78d9b58440423464ae0c7bbf1e4f6d",
+        "retrieved_at": "2026-12-12T15:06:24.307Z",
+        "new_delivery_completion": false,
+        "discussion_items_read": 17,
+        "assessment": "historical_0.3.0_representation_foundation",
+        "successors": [
+          750
+        ],
+        "historical_delivered_prs": [
+          664,
+          666,
+          668,
+          671,
+          672,
+          690,
+          693,
+          694,
+          701,
+          702
+        ],
+        "closing_scope_comment": null,
+        "boundary": "Bounded historical delivered scope is recorded in the body; no fresh completion comment or 0.5.5 delivery is claimed."
+      },
+      {
+        "issue": 669,
+        "url": "https://github.com/carstenartur/Regelsuche/issues/669",
+        "title": "P1 product surface: discovery cockpit and reproducible run workspaces",
+        "state": "open",
+        "state_reason": "reopened",
+        "closed_at": null,
+        "github_updated_at": "2026-12-12T14:41:34Z",
+        "body_sha256": "ffe1365fc1862dca2d9fda9ded319ec2d19863d554396334c9132fbda278d503",
+        "retrieved_at": "2026-12-12T15:06:24.308Z",
+        "new_delivery_completion": false,
+        "discussion_items_read": 44,
+        "assessment": "open_umbrella_or_delivery_issue_excluded_from_completed_issues"
+      },
+      {
+        "issue": 696,
+        "url": "https://github.com/carstenartur/Regelsuche/issues/696",
+        "title": "P0 search scaling: indexed applicability, lazy learned moves and reusable search knowledge",
+        "state": "open",
+        "state_reason": null,
+        "closed_at": null,
+        "github_updated_at": "2026-12-12T06:35:34Z",
+        "body_sha256": "4fa90e535bae6b7c37bd9a6b339b033a73820fa099312cf00a9739b2d3d8d0a8",
+        "retrieved_at": "2026-12-12T15:06:24.308Z",
+        "new_delivery_completion": false,
+        "discussion_items_read": 26,
+        "assessment": "open_umbrella_or_delivery_issue_excluded_from_completed_issues"
+      },
+      {
+        "issue": 747,
+        "url": "https://github.com/carstenartur/Regelsuche/issues/747",
+        "title": "Bounded composition and reuse of a frozen learned rule in historical identities",
+        "state": "closed",
+        "state_reason": "completed",
+        "closed_at": "2026-09-01T04:25:13Z",
+        "github_updated_at": "2026-09-05T03:46:00Z",
+        "body_sha256": "4680fb30e5d2ff79384b8c482aab91a5e4baa996f0f80ae7fe20abd7a2c8ef52",
+        "retrieved_at": "2026-12-12T15:06:24.308Z",
+        "new_delivery_completion": false,
+        "discussion_items_read": 3,
+        "assessment": "historical_0.4.0_bounded_frozen_rule_composition",
+        "successors": [
+          750
+        ],
+        "historical_delivered_prs": [
+          833,
+          837,
+          838,
+          841
+        ],
+        "closing_scope_comment": "https://github.com/carstenartur/Regelsuche/issues/747#issuecomment-5549134134"
+      },
+      {
+        "issue": 748,
+        "url": "https://github.com/carstenartur/Regelsuche/issues/748",
+        "title": "P1 polynomial theory integration: verified factorization, derived-macro cache and held-out utility",
+        "state": "open",
+        "state_reason": null,
+        "closed_at": null,
+        "github_updated_at": "2026-12-08T06:48:33Z",
+        "body_sha256": "f648b2d4cabe437016e5334b0b4eb10feb5217877d6416316ba6727b7dd68866",
+        "retrieved_at": "2026-12-12T15:06:24.308Z",
+        "new_delivery_completion": false,
+        "discussion_items_read": 34,
+        "assessment": "open_umbrella_or_delivery_issue_excluded_from_completed_issues"
+      },
+      {
+        "issue": 749,
+        "url": "https://github.com/carstenartur/Regelsuche/issues/749",
+        "title": "P1 build-contract follow-up: finish Maven-only authority and remove required host scripts",
+        "state": "open",
+        "state_reason": "reopened",
+        "closed_at": null,
+        "github_updated_at": "2026-12-12T11:42:45Z",
+        "body_sha256": "83bb515809caa15e9bce7cf23923f8b45eec69519981496a6c4d130be0f58ad4",
+        "retrieved_at": "2026-12-12T15:06:24.308Z",
+        "new_delivery_completion": false,
+        "discussion_items_read": 150,
+        "assessment": "open_umbrella_or_delivery_issue_excluded_from_completed_issues"
+      },
+      {
+        "issue": 750,
+        "url": "https://github.com/carstenartur/Regelsuche/issues/750",
+        "title": "P0 representation-discovery follow-up: held-out material compression and capability bridges",
+        "state": "open",
+        "state_reason": null,
+        "closed_at": null,
+        "github_updated_at": "2026-12-11T09:41:48Z",
+        "body_sha256": "7a83383b43e8ea4b906f3e16e6b70f9a7e7be10b64f135bc7fbec209c6d246d1",
+        "retrieved_at": "2026-12-12T15:06:24.308Z",
+        "new_delivery_completion": false,
+        "discussion_items_read": 6,
+        "assessment": "open_umbrella_or_delivery_issue_excluded_from_completed_issues"
+      },
+      {
+        "issue": 874,
+        "url": "https://github.com/carstenartur/Regelsuche/issues/874",
+        "title": "P0 schematic proof-plan discovery: typed holes, residual obligations and learned tactics",
+        "state": "open",
+        "state_reason": null,
+        "closed_at": null,
+        "github_updated_at": "2026-12-08T20:02:48Z",
+        "body_sha256": "1f5c43e423b746d82ea55558b8641868e7215a719d73c8b9193497375b1d3e1a",
+        "retrieved_at": "2026-12-12T15:06:24.308Z",
+        "new_delivery_completion": false,
+        "discussion_items_read": 30,
+        "assessment": "open_umbrella_or_delivery_issue_excluded_from_completed_issues"
+      },
+      {
+        "issue": 1020,
+        "url": "https://github.com/carstenartur/Regelsuche/issues/1020",
+        "title": "P1 productize generic discovery snapshots across app, persistence, API and release surfaces",
+        "state": "open",
+        "state_reason": null,
+        "closed_at": null,
+        "github_updated_at": "2026-12-11T17:46:58Z",
+        "body_sha256": "de5518232c69e94cebcd25d6b5c4a05bc5ce74bc94c389e7d84807ad0d430146",
+        "retrieved_at": "2026-12-12T15:06:24.308Z",
+        "new_delivery_completion": false,
+        "discussion_items_read": 13,
+        "assessment": "open_umbrella_or_delivery_issue_excluded_from_completed_issues"
+      },
+      {
+        "issue": 1066,
+        "url": "https://github.com/carstenartur/Regelsuche/issues/1066",
+        "title": "Generic checked proof infrastructure: exact theorem binding, analytic semantics and axiom audit",
+        "state": "open",
+        "state_reason": null,
+        "closed_at": null,
+        "github_updated_at": "2026-12-09T13:38:23Z",
+        "body_sha256": "92185c77c7ec323ee648f83619a88c484966d785bf4675ad6c30d768e7bc1730",
+        "retrieved_at": "2026-12-12T15:06:24.309Z",
+        "new_delivery_completion": false,
+        "discussion_items_read": 44,
+        "assessment": "open_umbrella_or_delivery_issue_excluded_from_completed_issues"
+      }
+    ],
+    "historical_references_identified_as_prs_not_issues": [
+      1329,
+      1337,
+      1357,
+      1367,
+      1368,
+      1388
+    ],
+    "pr_discussions": {
+      "pull_requests": 230,
+      "items": 111,
+      "issue_comments": 110,
+      "review_submissions": 1,
+      "inline_review_comments": 0,
+      "retrieval_errors": 0
+    },
+    "issue_discussions": {
+      "issues": 14,
+      "items": 464,
+      "retrieval_errors": 0
+    },
+    "reference_method": "PR bodies, all normalized discussion/review contributions and interval commit messages were checked. Same-repository issue references were distinguished from PR numbers and foreign repository changelog links.",
+    "mutations_performed": false
+  },
+  "external_status_boundaries": {
+    "silverbox_v2_github_report": "PUBLIC",
+    "silverbox_v2_zenodo_version": "NOT_PUBLISHED",
+    "silverbox_v2_result_form": "NOT_SUBMITTED",
+    "silverbox_organizer_acceptance": "NOT_CLAIMED",
+    "erbench_entry_authorization": "NOT_GRANTED_BY_THIS_AUDIT",
+    "new_study_or_benchmark_execution": false
+  },
+  "notes_snapshot": {
+    "path": "docs/releases/0.5.5.md",
+    "sha256": "fd1342c4f05c3dc3cf039052f82ad957b1f28bfff29c1b06115d5d0a7bbcf5f3",
+    "final_manifest_binding_pending": true
+  },
+  "source_retention": "Normalized release, PR, issue and discussion identities and content hashes are retained here and in the bound CSV. Public API URLs remain mutable; original full response snapshots were retained for independent read-only review. These source facts do not certify CI or release acceptance.",
+  "public_api_sources": [
+    {
+      "url": "https://api.github.com/repos/carstenartur/Regelsuche/git/commits/95ea27347dd378a42e3ffb490cc36ae745f6d678",
+      "snapshot_sha256": "2a54d5412e4ec32dbf28753b2f3e6d34677452233396e1d320ecbbe92a13dad1",
+      "snapshot_bytes": 1445,
+      "snapshot_saved_utc": "2026-12-12T15:06:07.206127+00:00"
+    },
+    {
+      "url": "https://api.github.com/search/issues?q=repo%3Acarstenartur%2FRegelsuche%20is%3Aissue%20is%3Aclosed%20closed%3A%3E%3D2026-12-02&per_page=100&page=1",
+      "snapshot_sha256": "b010d59cce1901a0e0304ec1f72f7743356a6e9ec4b14799657ba9c354dfeaca",
+      "snapshot_bytes": 80,
+      "snapshot_saved_utc": "2026-12-12T15:03:05.119024+00:00"
+    },
+    {
+      "url": "https://api.github.com/repos/carstenartur/Regelsuche/compare/v0.5.4...31094538ac4c773da1749159cce193ac42a6f1b9?per_page=1",
+      "snapshot_sha256": "24ed0816127aa0bb9219fd53d7edd3b2ae402e5ac3415ba411494530dfe64708",
+      "snapshot_bytes": 1355276,
+      "snapshot_saved_utc": "2026-12-12T15:03:07.003056+00:00"
+    },
+    {
+      "url": "https://api.github.com/search/issues?q=repo%3Acarstenartur%2FRegelsuche%20is%3Apr%20merged%3A%3E%3D2026-12-02&sort=created&order=asc&per_page=100&page=1",
+      "snapshot_sha256": "cbe4cd9c8b847fe99176825ea57e98dfdfe21c1f3d8b5955594e21787d3718a1",
+      "snapshot_bytes": 695795,
+      "snapshot_saved_utc": "2026-12-12T15:03:05.583032+00:00"
+    },
+    {
+      "url": "https://api.github.com/search/issues?q=repo%3Acarstenartur%2FRegelsuche%20is%3Apr%20merged%3A%3E%3D2026-12-02&sort=created&order=asc&per_page=100&page=2",
+      "snapshot_sha256": "85fcc2bb3b9bedf7d1484f1c4f500f0cfc8245fcddc7840bb989cad310c41c01",
+      "snapshot_bytes": 781149,
+      "snapshot_saved_utc": "2026-12-12T15:03:06.063040+00:00"
+    },
+    {
+      "url": "https://api.github.com/search/issues?q=repo%3Acarstenartur%2FRegelsuche%20is%3Apr%20merged%3A%3E%3D2026-12-02&sort=created&order=asc&per_page=100&page=3",
+      "snapshot_sha256": "6566ca2eb4168c3fa7f012921d3fa898dff8e61ec3729627228c218ef277c924",
+      "snapshot_bytes": 172604,
+      "snapshot_saved_utc": "2026-12-12T15:03:06.503048+00:00"
+    },
+    {
+      "url": "https://api.github.com/repos/carstenartur/Regelsuche/pulls/1591",
+      "snapshot_sha256": "5a5270d677f54b41eb21c4a1c01e7cdb536711c27e386e5064a8ffc2f4207418",
+      "snapshot_bytes": 21021,
+      "snapshot_saved_utc": "2026-12-12T15:12:36.160725+00:00"
+    },
+    {
+      "url": "https://api.github.com/repos/carstenartur/Regelsuche/pulls/1678",
+      "snapshot_sha256": "482461b9dda81aa143ab3758d3713b3ff4b6bbe243e6e6264d00a747baac9ab5",
+      "snapshot_bytes": 20490,
+      "snapshot_saved_utc": "2026-12-12T15:04:36.596681+00:00"
+    },
+    {
+      "url": "https://api.github.com/repos/carstenartur/Regelsuche/pulls/1679",
+      "snapshot_sha256": "f2718c44e668a783d750f0914400a823f74f852795a4f262b9e15c489de86369",
+      "snapshot_bytes": 20348,
+      "snapshot_saved_utc": "2026-12-12T15:04:37.028688+00:00"
+    },
+    {
+      "url": "https://api.github.com/repos/carstenartur/Regelsuche/pulls/1680",
+      "snapshot_sha256": "064ca6122f332c50c9cbc48a9ab259f707eefa3503ba1c980cf3a60c01c897e8",
+      "snapshot_bytes": 21116,
+      "snapshot_saved_utc": "2026-12-12T15:04:37.468696+00:00"
+    },
+    {
+      "url": "https://api.github.com/repos/carstenartur/Regelsuche/pulls/1682",
+      "snapshot_sha256": "1d31ed3609f0094c0827f67b13af60fb05af675eab1a6d17242467366b50d402",
+      "snapshot_bytes": 20130,
+      "snapshot_saved_utc": "2026-12-12T15:04:37.904704+00:00"
+    },
+    {
+      "url": "https://api.github.com/repos/carstenartur/Regelsuche/pulls/1683",
+      "snapshot_sha256": "f3670efc6169274997aa6a19b3aff8df7ac1826257ba1629da642685e700b85e",
+      "snapshot_bytes": 20101,
+      "snapshot_saved_utc": "2026-12-12T15:04:38.336711+00:00"
+    },
+    {
+      "url": "https://api.github.com/repos/carstenartur/Regelsuche/pulls/1684",
+      "snapshot_sha256": "f363e56b000c0c1690ba9f049792bc95bbb6c366862c9c733bc5131802471e1f",
+      "snapshot_bytes": 20369,
+      "snapshot_saved_utc": "2026-12-12T15:04:38.768716+00:00"
+    },
+    {
+      "url": "https://api.github.com/repos/carstenartur/Regelsuche/pulls/1685",
+      "snapshot_sha256": "3c4cb176f16652b52a5966e89692abdd53da6067b3ffc2907c94b857ff6e45c2",
+      "snapshot_bytes": 21535,
+      "snapshot_saved_utc": "2026-12-12T15:06:07.778136+00:00"
+    },
+    {
+      "url": "https://api.github.com/repos/carstenartur/Regelsuche/pulls/1685",
+      "snapshot_sha256": "c5bec6eb6e24c706863caa039079e9de2aed66c05a297b453d44c6b9925aedfd",
+      "snapshot_bytes": 20822,
+      "snapshot_saved_utc": "2026-12-12T15:04:39.216721+00:00"
+    },
+    {
+      "url": "https://api.github.com/repos/carstenartur/Regelsuche/pulls/1688",
+      "snapshot_sha256": "ec9758c20c71a40d28f652eab4d3a677fba4919a91f90ea6634e46b84a5e6410",
+      "snapshot_bytes": 20436,
+      "snapshot_saved_utc": "2026-12-12T15:04:39.652725+00:00"
+    },
+    {
+      "url": "https://api.github.com/repos/carstenartur/Regelsuche/pulls/1691",
+      "snapshot_sha256": "93ff50fb979ce82c251a0740dd6895b0ce7d62ffe7c0d56d35731528d0d34e83",
+      "snapshot_bytes": 20858,
+      "snapshot_saved_utc": "2026-12-12T15:04:40.088730+00:00"
+    },
+    {
+      "url": "https://api.github.com/repos/carstenartur/Regelsuche/pulls?state=all&sort=created&direction=desc&per_page=100&page=1",
+      "snapshot_sha256": "860bd2f086f3cf33e0fc9bbc4e5aa37b2ff5a74d26c7b6ca71ae5b9f827639cd",
+      "snapshot_bytes": 2090017,
+      "snapshot_saved_utc": "2026-12-12T15:03:03.606611+00:00"
+    },
+    {
+      "url": "https://api.github.com/repos/carstenartur/Regelsuche/pulls?state=all&sort=created&direction=desc&per_page=100&page=2",
+      "snapshot_sha256": "153d504f38f9eb9e6c6a5bdb8d3b9dd90542c3361b87079fc89df49dd7e797cb",
+      "snapshot_bytes": 1939997,
+      "snapshot_saved_utc": "2026-12-12T15:03:04.139007+00:00"
+    },
+    {
+      "url": "https://api.github.com/repos/carstenartur/Regelsuche/pulls?state=all&sort=created&direction=desc&per_page=100&page=3",
+      "snapshot_sha256": "7b8ca011267646677459f4120dbed78541bbe49c839da9f992f7b508ecb0e15b",
+      "snapshot_bytes": 2049388,
+      "snapshot_saved_utc": "2026-12-12T15:03:04.691016+00:00"
+    },
+    {
+      "url": "https://api.github.com/repos/carstenartur/Regelsuche/git/tags/ea4789c29eb8f73b2b32bcf3b7bc005ce9077049",
+      "snapshot_sha256": "cfa337215eb51509c39d5299f15b9884c355e9417b9a6f4f55ccdd096a43e87e",
+      "snapshot_bytes": 708,
+      "snapshot_saved_utc": "2026-12-12T15:03:02.962986+00:00"
+    },
+    {
+      "url": "https://api.github.com/repos/carstenartur/Regelsuche/releases?per_page=100",
+      "snapshot_sha256": "b6ca38af83d6f4ac8cc765c48c51a06d587387d10206355fe719f8080ecf8c34",
+      "snapshot_bytes": 425289,
+      "snapshot_saved_utc": "2026-12-12T15:03:02.162971+00:00"
+    },
+    {
+      "url": "https://api.github.com/repos/carstenartur/Regelsuche/git/matching-refs/tags",
+      "snapshot_sha256": "271258ac6e7ab00d11bffc902feffe87095925815b5d21b73a23ea09a27352a9",
+      "snapshot_bytes": 4448,
+      "snapshot_saved_utc": "2026-12-12T15:03:02.562979+00:00"
+    }
+  ],
+  "pr_body_and_discussion_snapshots": [
+    {
+      "pull_request": 1456,
+      "body_sha256": "a71a4e64af8e1ec0fc474e3d6003513efc6546fd398138c72cf5ac76ec9a89b5",
+      "github_updated_at": "2026-12-02T08:34:04Z",
+      "retrieved_at": "2026-12-12T15:05:10.605Z",
+      "source": "https://github.com/carstenartur/Regelsuche/pull/1456",
+      "discussion_items": []
+    },
+    {
+      "pull_request": 1457,
+      "body_sha256": "ccb5ad66502fd732ff61b4f2fb401faafcfc9e999dab4683175f490d7173c209",
+      "github_updated_at": "2026-12-02T14:12:34Z",
+      "retrieved_at": "2026-12-12T15:05:10.605Z",
+      "source": "https://github.com/carstenartur/Regelsuche/pull/1457",
+      "discussion_items": []
+    },
+    {
+      "pull_request": 1458,
+      "body_sha256": "cb8c5550f5095d4c9e103636be4b11e2c4e55f480bfe0ac1ea44b546542b541b",
+      "github_updated_at": "2026-12-02T13:37:27Z",
+      "retrieved_at": "2026-12-12T15:05:10.605Z",
+      "source": "https://github.com/carstenartur/Regelsuche/pull/1458",
+      "discussion_items": []
+    },
+    {
+      "pull_request": 1459,
+      "body_sha256": "f3631440736b991e417d6340f66352bcaa280774cbbaabb967d9af74302cd2c7",
+      "github_updated_at": "2026-12-02T21:32:21Z",
+      "retrieved_at": "2026-12-12T15:05:10.605Z",
+      "source": "https://github.com/carstenartur/Regelsuche/pull/1459",
+      "discussion_items": []
+    },
+    {
+      "pull_request": 1460,
+      "body_sha256": "fe7aed25786bc361e829324e5037ce6b67603ad095e0ba8c6803db6304a45690",
+      "github_updated_at": "2026-12-02T23:39:18Z",
+      "retrieved_at": "2026-12-12T15:05:10.605Z",
+      "source": "https://github.com/carstenartur/Regelsuche/pull/1460",
+      "discussion_items": []
+    },
+    {
+      "pull_request": 1461,
+      "body_sha256": "9a4d96ffa3d863b6834255d883c153611951f9aa784370f733fe3d481dbdf44c",
+      "github_updated_at": "2026-12-03T04:33:57Z",
+      "retrieved_at": "2026-12-12T15:05:10.605Z",
+      "source": "https://github.com/carstenartur/Regelsuche/pull/1461",
+      "discussion_items": []
+    },
+    {
+      "pull_request": 1464,
+      "body_sha256": "049e71a5450f86a7048fd113318b2fe11f2065dcfc7e924bc14a3f1a50cf0428",
+      "github_updated_at": "2026-12-03T22:36:19Z",
+      "retrieved_at": "2026-12-12T15:05:10.605Z",
+      "source": "https://github.com/carstenartur/Regelsuche/pull/1464",
+      "discussion_items": []
+    },
+    {
+      "pull_request": 1465,
+      "body_sha256": "139adb7d3fad6f2af4d46cd2ecaa7807140150a96e31131c54600c306a357289",
+      "github_updated_at": "2026-12-03T08:34:46Z",
+      "retrieved_at": "2026-12-12T15:05:10.605Z",
+      "source": "https://github.com/carstenartur/Regelsuche/pull/1465",
+      "discussion_items": []
+    },
+    {
+      "pull_request": 1466,
+      "body_sha256": "2b99b6dbdc5943f0acdea37bd5798c020b8c541d46b91f957585efb94e06c143",
+      "github_updated_at": "2026-12-03T07:34:26Z",
+      "retrieved_at": "2026-12-12T15:05:10.605Z",
+      "source": "https://github.com/carstenartur/Regelsuche/pull/1466",
+      "discussion_items": []
+    },
+    {
+      "pull_request": 1467,
+      "body_sha256": "4543017e1ad268912a847fdeb22e3e53916a3551919e6452720685c7a05c9f34",
+      "github_updated_at": "2026-12-03T12:37:29Z",
+      "retrieved_at": "2026-12-12T15:05:10.605Z",
+      "source": "https://github.com/carstenartur/Regelsuche/pull/1467",
+      "discussion_items": []
+    },
+    {
+      "pull_request": 1468,
+      "body_sha256": "18b67c98655779f10d6844e2995e647c57a80408bd17e9d485831d811fda1a42",
+      "github_updated_at": "2026-12-04T17:12:33Z",
+      "retrieved_at": "2026-12-12T15:05:10.605Z",
+      "source": "https://github.com/carstenartur/Regelsuche/pull/1468",
+      "discussion_items": []
+    },
+    {
+      "pull_request": 1469,
+      "body_sha256": "95020f06ccb3c54f91e9aeec3c5872a3e08e18d82bad068c816b0aac1895bff5",
+      "github_updated_at": "2026-12-04T16:39:41Z",
+      "retrieved_at": "2026-12-12T15:05:10.605Z",
+      "source": "https://github.com/carstenartur/Regelsuche/pull/1469",
+      "discussion_items": [
+        {
+          "url": "https://github.com/carstenartur/Regelsuche/pull/1469#issuecomment-7409025772",
+          "id": 7409025772,
+          "created_at": "2026-12-04T10:39:46Z",
+          "updated_at": "2026-12-04T16:39:41Z",
+          "body_sha256": "d732e3b78ca2f588b7814001786691019dd2e4965dc2e74572e9c4d5d9c51ad8"
+        }
+      ]
+    },
+    {
+      "pull_request": 1471,
+      "body_sha256": "1d1b863797a158ad58abaede30b72c8dd1563474aba99d415c68e22537d7763d",
+      "github_updated_at": "2026-12-03T10:39:34Z",
+      "retrieved_at": "2026-12-12T15:05:10.605Z",
+      "source": "https://github.com/carstenartur/Regelsuche/pull/1471",
+      "discussion_items": []
+    },
+    {
+      "pull_request": 1472,
+      "body_sha256": "435335404d2e52eda5abab61e1a17183ad903119c3ae469c5615e07260df6f52",
+      "github_updated_at": "2026-12-03T19:36:23Z",
+      "retrieved_at": "2026-12-12T15:05:10.605Z",
+      "source": "https://github.com/carstenartur/Regelsuche/pull/1472",
+      "discussion_items": []
+    },
+    {
+      "pull_request": 1473,
+      "body_sha256": "a9d647150666b41baa6f8e80e3b38fc6f1d653273566a2b04dbd074ea1538445",
+      "github_updated_at": "2026-12-04T20:35:40Z",
+      "retrieved_at": "2026-12-12T15:05:10.605Z",
+      "source": "https://github.com/carstenartur/Regelsuche/pull/1473",
+      "discussion_items": []
+    },
+    {
+      "pull_request": 1474,
+      "body_sha256": "ae93e10a9d6046bbd4ff48c17adb9d57a3949aecdff7e8d933d99712c5ab6e96",
+      "github_updated_at": "2026-12-04T23:41:33Z",
+      "retrieved_at": "2026-12-12T15:05:10.605Z",
+      "source": "https://github.com/carstenartur/Regelsuche/pull/1474",
+      "discussion_items": [
+        {
+          "url": "https://github.com/carstenartur/Regelsuche/pull/1474#issuecomment-7427365763",
+          "id": 7427365763,
+          "created_at": "2026-12-04T23:41:33Z",
+          "updated_at": "2026-12-04T23:41:33Z",
+          "body_sha256": "e3331f761c6cd95b4d22f4f7e03f70f606ef85ea6b00ae7361605faf9e9700d6"
+        }
+      ]
+    },
+    {
+      "pull_request": 1475,
+      "body_sha256": "2433e188d8a80ebfca5b6edce4834e3b20546d7940d38f01f954910a6b1fac9f",
+      "github_updated_at": "2026-12-05T00:31:55Z",
+      "retrieved_at": "2026-12-12T15:05:10.605Z",
+      "source": "https://github.com/carstenartur/Regelsuche/pull/1475",
+      "discussion_items": []
+    },
+    {
+      "pull_request": 1476,
+      "body_sha256": "dc51ce6a7e985dc36b1a3a4cc2157164a26d7046579ab5208cb5e71744f4d3a3",
+      "github_updated_at": "2026-12-05T00:32:45Z",
+      "retrieved_at": "2026-12-12T15:05:10.605Z",
+      "source": "https://github.com/carstenartur/Regelsuche/pull/1476",
+      "discussion_items": []
+    },
+    {
+      "pull_request": 1477,
+      "body_sha256": "be0f61874291617c8e7005d063c3714cf85c7c51ca7070f2246c7527c455e7bd",
+      "github_updated_at": "2026-12-05T05:38:53Z",
+      "retrieved_at": "2026-12-12T15:05:10.605Z",
+      "source": "https://github.com/carstenartur/Regelsuche/pull/1477",
+      "discussion_items": [
+        {
+          "url": "https://github.com/carstenartur/Regelsuche/pull/1477#issuecomment-7428406027",
+          "id": 7428406027,
+          "created_at": "2026-12-05T00:35:03Z",
+          "updated_at": "2026-12-05T05:38:53Z",
+          "body_sha256": "0317fdb2fc3bac1c631cb4966fada3324b973e79a03851c31155d09304bedf3a"
+        }
+      ]
+    },
+    {
+      "pull_request": 1478,
+      "body_sha256": "c56ff982384047bb7b2095075ded7dc205a22475792c6038caba200b47327aab",
+      "github_updated_at": "2026-12-05T06:42:13Z",
+      "retrieved_at": "2026-12-12T15:05:10.605Z",
+      "source": "https://github.com/carstenartur/Regelsuche/pull/1478",
+      "discussion_items": [
+        {
+          "url": "https://github.com/carstenartur/Regelsuche/pull/1478#issuecomment-7433569216",
+          "id": 7433569216,
+          "created_at": "2026-12-05T06:42:13Z",
+          "updated_at": "2026-12-05T06:42:13Z",
+          "body_sha256": "90345917145a9705a3c98515a60f3e1a9dbb7fa915a7b92de0dd12c3c7d7d5fb"
+        }
+      ]
+    },
+    {
+      "pull_request": 1479,
+      "body_sha256": "137a0c50b12565e677171c27aa1a4d9cd0e8e43180ea4ac5afdd1feef215318b",
+      "github_updated_at": "2026-12-05T11:03:03Z",
+      "retrieved_at": "2026-12-12T15:05:21.324Z",
+      "source": "https://github.com/carstenartur/Regelsuche/pull/1479",
+      "discussion_items": []
+    },
+    {
+      "pull_request": 1480,
+      "body_sha256": "966f1e7c7eee797c4b34a749b34ece501005e8bf51acdf5cadc9b53b5c7dcfa4",
+      "github_updated_at": "2026-12-05T11:02:45Z",
+      "retrieved_at": "2026-12-12T15:05:21.324Z",
+      "source": "https://github.com/carstenartur/Regelsuche/pull/1480",
+      "discussion_items": [
+        {
+          "url": "https://github.com/carstenartur/Regelsuche/pull/1480#issuecomment-7433588225",
+          "id": 7433588225,
+          "created_at": "2026-12-05T06:43:42Z",
+          "updated_at": "2026-12-05T06:43:42Z",
+          "body_sha256": "d156a8d4fec5443d4df319c96c8298724550b87a6d0f5cf9125ce0ad899a0d6e"
+        },
+        {
+          "url": "https://github.com/carstenartur/Regelsuche/pull/1480#issuecomment-7434248285",
+          "id": 7434248285,
+          "created_at": "2026-12-05T07:35:43Z",
+          "updated_at": "2026-12-05T07:35:43Z",
+          "body_sha256": "21e06c69f6e69c615c677fb0767b98fe09ab1a9ec66e88fd1a1b973132c9bca8"
+        },
+        {
+          "url": "https://github.com/carstenartur/Regelsuche/pull/1480#issuecomment-7435779748",
+          "id": 7435779748,
+          "created_at": "2026-12-05T09:36:47Z",
+          "updated_at": "2026-12-05T09:36:47Z",
+          "body_sha256": "5de5f69745211b602de39d84cc22b541bbc1aa7275aac2da4083fd8e0c9d30b4"
+        }
+      ]
+    },
+    {
+      "pull_request": 1481,
+      "body_sha256": "f5afaa05c1431847b933a057f240dad0e09287a83043c13b773f7edbda2dcc3d",
+      "github_updated_at": "2026-12-05T11:02:17Z",
+      "retrieved_at": "2026-12-12T15:05:21.324Z",
+      "source": "https://github.com/carstenartur/Regelsuche/pull/1481",
+      "discussion_items": [
+        {
+          "url": "https://github.com/carstenartur/Regelsuche/pull/1481#issuecomment-7435056372",
+          "id": 7435056372,
+          "created_at": "2026-12-05T08:39:49Z",
+          "updated_at": "2026-12-05T08:39:49Z",
+          "body_sha256": "51ace04cc3c80d5cb1b9a21df3a82d57943450b78556187b086800595886a710"
+        }
+      ]
+    },
+    {
+      "pull_request": 1482,
+      "body_sha256": "85b308e052bb3bde6994d48a0740b542ceb288d458977400a9834ab46a9463d9",
+      "github_updated_at": "2026-12-05T11:02:54Z",
+      "retrieved_at": "2026-12-12T15:05:21.324Z",
+      "source": "https://github.com/carstenartur/Regelsuche/pull/1482",
+      "discussion_items": []
+    },
+    {
+      "pull_request": 1483,
+      "body_sha256": "3e89575d66eef78038235c897ab3445724ef7d140eeecd901d09d87ef3d0618b",
+      "github_updated_at": "2026-12-05T12:42:00Z",
+      "retrieved_at": "2026-12-12T15:05:21.324Z",
+      "source": "https://github.com/carstenartur/Regelsuche/pull/1483",
+      "discussion_items": [
+        {
+          "url": "https://github.com/carstenartur/Regelsuche/pull/1483#issuecomment-7435090902",
+          "id": 7435090902,
+          "created_at": "2026-12-05T08:42:31Z",
+          "updated_at": "2026-12-05T08:42:31Z",
+          "body_sha256": "3c90552adf58866cf1e33849dfda8b18a12930bbd3b78df543244c830a993018"
+        },
+        {
+          "url": "https://github.com/carstenartur/Regelsuche/pull/1483#issuecomment-7436553588",
+          "id": 7436553588,
+          "created_at": "2026-12-05T10:34:59Z",
+          "updated_at": "2026-12-05T10:34:59Z",
+          "body_sha256": "67351483052dddcf5c7712f9132ac1b3c6803c6bdf100f8a84a9ce77d8e353b5"
+        },
+        {
+          "url": "https://github.com/carstenartur/Regelsuche/pull/1483#issuecomment-7438149255",
+          "id": 7438149255,
+          "created_at": "2026-12-05T12:42:00Z",
+          "updated_at": "2026-12-05T12:42:00Z",
+          "body_sha256": "c875fe5ee0d51dbe508c6450f45c6e690054926baddb134c48317f776aa83af7"
+        }
+      ]
+    },
+    {
+      "pull_request": 1484,
+      "body_sha256": "721a6ffb3b72e3b7a5329b93f146063afc61a4ad33baaac1803be695ccd44655",
+      "github_updated_at": "2026-12-05T15:34:22Z",
+      "retrieved_at": "2026-12-12T15:05:21.324Z",
+      "source": "https://github.com/carstenartur/Regelsuche/pull/1484",
+      "discussion_items": []
+    },
+    {
+      "pull_request": 1485,
+      "body_sha256": "1d9aa3b5613df16fa3bef1caad34e3e9a1b34e00cbc045883704fa21a801e5f9",
+      "github_updated_at": "2026-12-05T17:38:47Z",
+      "retrieved_at": "2026-12-12T15:05:21.324Z",
+      "source": "https://github.com/carstenartur/Regelsuche/pull/1485",
+      "discussion_items": [
+        {
+          "url": "https://github.com/carstenartur/Regelsuche/pull/1485#issuecomment-7439839239",
+          "id": 7439839239,
+          "created_at": "2026-12-05T14:45:29Z",
+          "updated_at": "2026-12-05T14:45:29Z",
+          "body_sha256": "a898fee4deda419ddf3ddf9c6dfe49493d956500c65819a12c23be20b2be5e75"
+        },
+        {
+          "url": "https://github.com/carstenartur/Regelsuche/pull/1485#issuecomment-7440653465",
+          "id": 7440653465,
+          "created_at": "2026-12-05T15:41:36Z",
+          "updated_at": "2026-12-05T15:41:36Z",
+          "body_sha256": "31c58390a3856a97f936f2ab4523ac3e3fd8bef6a75f30dab76a1fe12edc0b46"
+        },
+        {
+          "url": "https://github.com/carstenartur/Regelsuche/pull/1485#issuecomment-7441493001",
+          "id": 7441493001,
+          "created_at": "2026-12-05T16:39:55Z",
+          "updated_at": "2026-12-05T16:39:55Z",
+          "body_sha256": "eec76e927a02e6d0dc853ef7cb31fe7c35b3bcd45ec36605b7bdcd4c98251c98"
+        }
+      ]
+    },
+    {
+      "pull_request": 1486,
+      "body_sha256": "3b088f4f4c239a618dc6148288ce084e5e29f6d3175a23653aae51df1c27a2c5",
+      "github_updated_at": "2026-12-05T15:34:33Z",
+      "retrieved_at": "2026-12-12T15:05:21.324Z",
+      "source": "https://github.com/carstenartur/Regelsuche/pull/1486",
+      "discussion_items": []
+    },
+    {
+      "pull_request": 1487,
+      "body_sha256": "8f77fdd56d498719a0cc6371073c8ecc3fdaec72323845d09e95612e0f351657",
+      "github_updated_at": "2026-12-05T17:41:23Z",
+      "retrieved_at": "2026-12-12T15:05:21.324Z",
+      "source": "https://github.com/carstenartur/Regelsuche/pull/1487",
+      "discussion_items": [
+        {
+          "url": "https://github.com/carstenartur/Regelsuche/pull/1487#issuecomment-7442380982",
+          "id": 7442380982,
+          "created_at": "2026-12-05T17:39:56Z",
+          "updated_at": "2026-12-05T17:41:23Z",
+          "body_sha256": "53d08c60fbfa7e4da54eae4ec4ee404869cc01c485e7105a2d58e0e05ec36901"
+        }
+      ]
+    },
+    {
+      "pull_request": 1488,
+      "body_sha256": "0f7c138bcf6d1d5e6cacae3941c3b733c046b4be5f21e7f534bcbe6daaa2882e",
+      "github_updated_at": "2026-12-05T20:28:03Z",
+      "retrieved_at": "2026-12-12T15:05:21.324Z",
+      "source": "https://github.com/carstenartur/Regelsuche/pull/1488",
+      "discussion_items": []
+    },
+    {
+      "pull_request": 1489,
+      "body_sha256": "bcb550affa3b4bbfc98735e59f9ee870348daf0ede9628e764abb8a9434a8cd4",
+      "github_updated_at": "2026-12-05T20:38:17Z",
+      "retrieved_at": "2026-12-12T15:05:21.324Z",
+      "source": "https://github.com/carstenartur/Regelsuche/pull/1489",
+      "discussion_items": [
+        {
+          "url": "https://github.com/carstenartur/Regelsuche/pull/1489#issuecomment-7444184358",
+          "id": 7444184358,
+          "created_at": "2026-12-05T19:40:50Z",
+          "updated_at": "2026-12-05T19:40:50Z",
+          "body_sha256": "5de49fc996fe1e43308004e4836e20857c0002bf8e3f8fbef25265574c0115bd"
+        },
+        {
+          "url": "https://github.com/carstenartur/Regelsuche/pull/1489#issuecomment-7444984330",
+          "id": 7444984330,
+          "created_at": "2026-12-05T20:38:17Z",
+          "updated_at": "2026-12-05T20:38:17Z",
+          "body_sha256": "ed4c9d2145b411f9b939b4aebbe07ff3a608d8322795f6f5919c966065c8a268"
+        }
+      ]
+    },
+    {
+      "pull_request": 1490,
+      "body_sha256": "1b9802a10f36bc2f5bf54a15095755825260073f7cc3d44f834f712047364924",
+      "github_updated_at": "2026-12-06T04:38:37Z",
+      "retrieved_at": "2026-12-12T15:05:21.324Z",
+      "source": "https://github.com/carstenartur/Regelsuche/pull/1490",
+      "discussion_items": [
+        {
+          "url": "https://github.com/carstenartur/Regelsuche/pull/1490#issuecomment-7449386314",
+          "id": 7449386314,
+          "created_at": "2026-12-06T01:42:28Z",
+          "updated_at": "2026-12-06T01:42:28Z",
+          "body_sha256": "92874a2b8c3cc1cee983d919419cb68c6eae35e8996f1bbb06218a9af2e70160"
+        },
+        {
+          "url": "https://github.com/carstenartur/Regelsuche/pull/1490#issuecomment-7450073110",
+          "id": 7450073110,
+          "created_at": "2026-12-06T02:37:05Z",
+          "updated_at": "2026-12-06T02:37:05Z",
+          "body_sha256": "4ffe7490a33ae379106839333524b87189cce43158ed7a78619b114e6672ec83"
+        }
+      ]
+    },
+    {
+      "pull_request": 1491,
+      "body_sha256": "3a065fa16c65c2a6bcfe3f6f504d2cfd597aa277ce3229e248cbd31ee7a281df",
+      "github_updated_at": "2026-12-06T04:41:20Z",
+      "retrieved_at": "2026-12-12T15:05:21.324Z",
+      "source": "https://github.com/carstenartur/Regelsuche/pull/1491",
+      "discussion_items": [
+        {
+          "url": "https://github.com/carstenartur/Regelsuche/pull/1491#issuecomment-7450851453",
+          "id": 7450851453,
+          "created_at": "2026-12-06T03:37:56Z",
+          "updated_at": "2026-12-06T03:37:56Z",
+          "body_sha256": "1ff18a4230a39747224a379e7a3e54822f36f9af4ed98b93393be1b44669f601"
+        },
+        {
+          "url": "https://github.com/carstenartur/Regelsuche/pull/1491#issuecomment-7451696612",
+          "id": 7451696612,
+          "created_at": "2026-12-06T04:41:20Z",
+          "updated_at": "2026-12-06T04:41:20Z",
+          "body_sha256": "8e3f21ac48772ef192069603c38af7d92c64969e225b9ddeac3227dd4a946f67"
+        }
+      ]
+    },
+    {
+      "pull_request": 1492,
+      "body_sha256": "b6f1ab0ff6f558cc34fe2845c40aee4ba7c7638bfe64e187fada3eb448b95b35",
+      "github_updated_at": "2026-12-06T06:22:59Z",
+      "retrieved_at": "2026-12-12T15:05:21.324Z",
+      "source": "https://github.com/carstenartur/Regelsuche/pull/1492",
+      "discussion_items": [
+        {
+          "url": "https://github.com/carstenartur/Regelsuche/pull/1492#issuecomment-7450852089",
+          "id": 7450852089,
+          "created_at": "2026-12-06T03:38:00Z",
+          "updated_at": "2026-12-06T03:38:00Z",
+          "body_sha256": "8734e809c2cd532e5f1e64b44313cdd6901fb7c64262f0409ac155f7c60879b7"
+        },
+        {
+          "url": "https://github.com/carstenartur/Regelsuche/pull/1492#issuecomment-7451696919",
+          "id": 7451696919,
+          "created_at": "2026-12-06T04:41:21Z",
+          "updated_at": "2026-12-06T04:41:21Z",
+          "body_sha256": "f5714c180193e033c29f15375ddf9e6646c31ffeeb27e6de59cd5491a26440be"
+        }
+      ]
+    },
+    {
+      "pull_request": 1493,
+      "body_sha256": "6fb64fd06be1f56e9617e1fc294d4649d97c73220dcfedfd5ec872bfbe38bd95",
+      "github_updated_at": "2026-12-06T06:23:13Z",
+      "retrieved_at": "2026-12-12T15:05:21.324Z",
+      "source": "https://github.com/carstenartur/Regelsuche/pull/1493",
+      "discussion_items": []
+    },
+    {
+      "pull_request": 1494,
+      "body_sha256": "c80a9f1b89c964eba278c261d8ddfa7b3bb7e7d915edced2583fca41199e643d",
+      "github_updated_at": "2026-12-06T06:23:28Z",
+      "retrieved_at": "2026-12-12T15:05:21.324Z",
+      "source": "https://github.com/carstenartur/Regelsuche/pull/1494",
+      "discussion_items": []
+    },
+    {
+      "pull_request": 1495,
+      "body_sha256": "9ae055af5620321b578f88579fad87e0d65b6d0b8ba623cd15fc298d4152e8d3",
+      "github_updated_at": "2026-12-06T06:41:32Z",
+      "retrieved_at": "2026-12-12T15:05:21.324Z",
+      "source": "https://github.com/carstenartur/Regelsuche/pull/1495",
+      "discussion_items": [
+        {
+          "url": "https://github.com/carstenartur/Regelsuche/pull/1495#issuecomment-7452419872",
+          "id": 7452419872,
+          "created_at": "2026-12-06T05:37:36Z",
+          "updated_at": "2026-12-06T05:37:36Z",
+          "body_sha256": "b4d1a3f6c2137448ae62fb62eed363a9170ce5ff597612bf252a50743fb41cff"
+        },
+        {
+          "url": "https://github.com/carstenartur/Regelsuche/pull/1495#issuecomment-7453149955",
+          "id": 7453149955,
+          "created_at": "2026-12-06T06:41:32Z",
+          "updated_at": "2026-12-06T06:41:32Z",
+          "body_sha256": "12b7d1b445c58a190bbc1972b2104fc8cb04a04a28d04f9ce3f501a76eb9f0d4"
+        }
+      ]
+    },
+    {
+      "pull_request": 1496,
+      "body_sha256": "b4b4f2588cadd3b9f3017bd527fea7e1e65a530d07a1a8f9b6075706f10debe1",
+      "github_updated_at": "2026-12-06T08:30:36Z",
+      "retrieved_at": "2026-12-12T15:05:21.324Z",
+      "source": "https://github.com/carstenartur/Regelsuche/pull/1496",
+      "discussion_items": [
+        {
+          "url": "https://github.com/carstenartur/Regelsuche/pull/1496#issuecomment-7453800636",
+          "id": 7453800636,
+          "created_at": "2026-12-06T07:37:22Z",
+          "updated_at": "2026-12-06T07:37:22Z",
+          "body_sha256": "94c58a2d457667ba2926d58b10b5ca46bc23a0a479a90061eb022c3bb14d6597"
+        }
+      ]
+    },
+    {
+      "pull_request": 1497,
+      "body_sha256": "2194925c3d10b5b8693c11ab3b46036afce350e3c84b2da7aef485e5400424d0",
+      "github_updated_at": "2026-12-06T08:35:34Z",
+      "retrieved_at": "2026-12-12T15:05:21.324Z",
+      "source": "https://github.com/carstenartur/Regelsuche/pull/1497",
+      "discussion_items": [
+        {
+          "url": "https://github.com/carstenartur/Regelsuche/pull/1497#issuecomment-7454489695",
+          "id": 7454489695,
+          "created_at": "2026-12-06T08:35:34Z",
+          "updated_at": "2026-12-06T08:35:34Z",
+          "body_sha256": "0a277d262de304eaec42249943bb1d85664747e36de47749a740148a9205fc16"
+        }
+      ]
+    },
+    {
+      "pull_request": 1498,
+      "body_sha256": "b1b38e1f89e71c5c10db8d3cc67e08fc62c6db78cc8dff2868b31b5082479f55",
+      "github_updated_at": "2026-12-06T09:10:32Z",
+      "retrieved_at": "2026-12-12T15:05:21.324Z",
+      "source": "https://github.com/carstenartur/Regelsuche/pull/1498",
+      "discussion_items": []
+    },
+    {
+      "pull_request": 1499,
+      "body_sha256": "8e633e80890efe0f23316400c47c1a1ab04ecbf5491c94eedf2a4e2f58fbff3a",
+      "github_updated_at": "2026-12-06T09:10:46Z",
+      "retrieved_at": "2026-12-12T15:05:21.324Z",
+      "source": "https://github.com/carstenartur/Regelsuche/pull/1499",
+      "discussion_items": [
+        {
+          "url": "https://github.com/carstenartur/Regelsuche/pull/1499#issuecomment-7453787443",
+          "id": 7453787443,
+          "created_at": "2026-12-06T07:36:10Z",
+          "updated_at": "2026-12-06T07:36:10Z",
+          "body_sha256": "7240f34f954504c48756b579250530ae9c1ce70506d201d1c1606129cf8a4881"
+        }
+      ]
+    },
+    {
+      "pull_request": 1501,
+      "body_sha256": "8b530b4800c9dc3e503bd0046a23b0f8d3cfe1aadb1e9e9d84a1484e85191013",
+      "github_updated_at": "2026-12-06T10:39:24Z",
+      "retrieved_at": "2026-12-12T15:05:21.324Z",
+      "source": "https://github.com/carstenartur/Regelsuche/pull/1501",
+      "discussion_items": [
+        {
+          "url": "https://github.com/carstenartur/Regelsuche/pull/1501#issuecomment-7455274437",
+          "id": 7455274437,
+          "created_at": "2026-12-06T09:39:21Z",
+          "updated_at": "2026-12-06T09:39:21Z",
+          "body_sha256": "7a9cbffae250ae69f3a3815250d3d14d887451dd4b76f9ba4f7d90713646412e"
+        },
+        {
+          "url": "https://github.com/carstenartur/Regelsuche/pull/1501#issuecomment-7456016250",
+          "id": 7456016250,
+          "created_at": "2026-12-06T10:39:24Z",
+          "updated_at": "2026-12-06T10:39:24Z",
+          "body_sha256": "894b292720e695818811086859927efb064acabd6b9bc80e827319f7212a2eb1"
+        }
+      ]
+    },
+    {
+      "pull_request": 1502,
+      "body_sha256": "28ad4e1bd0444fcbe3277e2d4318a23d60a24c5969c82c0814cd69f5283ff53f",
+      "github_updated_at": "2026-12-06T13:14:20Z",
+      "retrieved_at": "2026-12-12T15:05:21.324Z",
+      "source": "https://github.com/carstenartur/Regelsuche/pull/1502",
+      "discussion_items": [
+        {
+          "url": "https://github.com/carstenartur/Regelsuche/pull/1502#issuecomment-7456013727",
+          "id": 7456013727,
+          "created_at": "2026-12-06T10:39:11Z",
+          "updated_at": "2026-12-06T10:39:11Z",
+          "body_sha256": "36a88199ce2f42c4ad590b2c14162313768045509b47c53b5c1be33473116bf6"
+        }
+      ]
+    },
+    {
+      "pull_request": 1503,
+      "body_sha256": "176c83081602e1196e39a1bd11854cf9c79f3f55325b5ce390767740ff9e7cb5",
+      "github_updated_at": "2026-12-06T13:14:35Z",
+      "retrieved_at": "2026-12-12T15:05:21.324Z",
+      "source": "https://github.com/carstenartur/Regelsuche/pull/1503",
+      "discussion_items": []
+    },
+    {
+      "pull_request": 1504,
+      "body_sha256": "20d90b725122d15429e2c1abe935f3526dbcf46cf8d1ce9cbfd7e3499c3eb015",
+      "github_updated_at": "2026-12-06T14:40:12Z",
+      "retrieved_at": "2026-12-12T15:05:21.324Z",
+      "source": "https://github.com/carstenartur/Regelsuche/pull/1504",
+      "discussion_items": [
+        {
+          "url": "https://github.com/carstenartur/Regelsuche/pull/1504#issuecomment-7458287609",
+          "id": 7458287609,
+          "created_at": "2026-12-06T13:35:29Z",
+          "updated_at": "2026-12-06T13:35:29Z",
+          "body_sha256": "c08e63c4a9b506ab2369268342b04d50914c151415cfb12f2b751bcf68d4f5a4"
+        },
+        {
+          "url": "https://github.com/carstenartur/Regelsuche/pull/1504#issuecomment-7459188939",
+          "id": 7459188939,
+          "created_at": "2026-12-06T14:40:12Z",
+          "updated_at": "2026-12-06T14:40:12Z",
+          "body_sha256": "1919fa88dc4c0a64206a6fd7ba0cab6fc86b194b34f16ff5b75dab96ee347cae"
+        }
+      ]
+    },
+    {
+      "pull_request": 1505,
+      "body_sha256": "5f972062a31e99ac85ead47ebcc8aaf4166c5c1a0f78448afb01a6110a041ebc",
+      "github_updated_at": "2026-12-06T15:41:16Z",
+      "retrieved_at": "2026-12-12T15:05:22.865Z",
+      "source": "https://github.com/carstenartur/Regelsuche/pull/1505",
+      "discussion_items": [
+        {
+          "url": "https://github.com/carstenartur/Regelsuche/pull/1505#issuecomment-7456708608",
+          "id": 7456708608,
+          "created_at": "2026-12-06T11:35:15Z",
+          "updated_at": "2026-12-06T11:35:15Z",
+          "body_sha256": "b86a670171b2750e7f99321a6d783b0b1ac48355fcfcfe8025e797af56f55939"
+        },
+        {
+          "url": "https://github.com/carstenartur/Regelsuche/pull/1505#issuecomment-7459193832",
+          "id": 7459193832,
+          "created_at": "2026-12-06T14:40:33Z",
+          "updated_at": "2026-12-06T14:40:33Z",
+          "body_sha256": "5c26cc00b25536aa7ac24ee5f0c753761fc3738f732badda8a3070d6ecb7ae6d"
+        },
+        {
+          "url": "https://github.com/carstenartur/Regelsuche/pull/1505#issuecomment-7460064781",
+          "id": 7460064781,
+          "created_at": "2026-12-06T15:41:16Z",
+          "updated_at": "2026-12-06T15:41:16Z",
+          "body_sha256": "3577bb53ccea06b54755b3a4a765fcd9ea98ae866759f9fbe9b225d6f4ffde8d"
+        }
+      ]
+    },
+    {
+      "pull_request": 1506,
+      "body_sha256": "49e35870510577e6f79ba3c74b01d4db80f57486c77040e750449a766cf5c202",
+      "github_updated_at": "2026-12-06T17:38:24Z",
+      "retrieved_at": "2026-12-12T15:05:22.865Z",
+      "source": "https://github.com/carstenartur/Regelsuche/pull/1506",
+      "discussion_items": [
+        {
+          "url": "https://github.com/carstenartur/Regelsuche/pull/1506#issuecomment-7461779256",
+          "id": 7461779256,
+          "created_at": "2026-12-06T17:38:23Z",
+          "updated_at": "2026-12-06T17:38:23Z",
+          "body_sha256": "40e9dfef90927069a46a926d06a8d9aec1bdbecaa5c2e9e03369579bf90b1f85"
+        }
+      ]
+    },
+    {
+      "pull_request": 1507,
+      "body_sha256": "90acdf526d7f1377f5dbb145253aad6807465fb10df44d4a4cc196636b1ac78b",
+      "github_updated_at": "2026-12-06T20:38:32Z",
+      "retrieved_at": "2026-12-12T15:05:22.865Z",
+      "source": "https://github.com/carstenartur/Regelsuche/pull/1507",
+      "discussion_items": [
+        {
+          "url": "https://github.com/carstenartur/Regelsuche/pull/1507#issuecomment-7464530967",
+          "id": 7464530967,
+          "created_at": "2026-12-06T20:38:32Z",
+          "updated_at": "2026-12-06T20:38:32Z",
+          "body_sha256": "e8cdf5e315ac98ed0722a160e05f577017de42bed77e8a67a2781977f0490b73"
+        }
+      ]
+    },
+    {
+      "pull_request": 1508,
+      "body_sha256": "ee38157690c2766662270e6e4cb2fb795f869cbb2b6eba3f11871a2a4d753720",
+      "github_updated_at": "2026-12-06T19:47:20Z",
+      "retrieved_at": "2026-12-12T15:05:22.865Z",
+      "source": "https://github.com/carstenartur/Regelsuche/pull/1508",
+      "discussion_items": []
+    },
+    {
+      "pull_request": 1509,
+      "body_sha256": "f9ee2c8a6590ea67cde650363d56400cd30456f65e403b7d89d7ac129e45eb9b",
+      "github_updated_at": "2026-12-06T19:41:24Z",
+      "retrieved_at": "2026-12-12T15:05:22.865Z",
+      "source": "https://github.com/carstenartur/Regelsuche/pull/1509",
+      "discussion_items": [
+        {
+          "url": "https://github.com/carstenartur/Regelsuche/pull/1509#issuecomment-7462644224",
+          "id": 7462644224,
+          "created_at": "2026-12-06T18:37:13Z",
+          "updated_at": "2026-12-06T18:37:13Z",
+          "body_sha256": "7d8d2b22b6140bf552c805254047a7f8720066e53dad59ed0ae30dfd590e152e"
+        },
+        {
+          "url": "https://github.com/carstenartur/Regelsuche/pull/1509#issuecomment-7463616285",
+          "id": 7463616285,
+          "created_at": "2026-12-06T19:41:24Z",
+          "updated_at": "2026-12-06T19:41:24Z",
+          "body_sha256": "4ca52601ebf798543e6a21b0300ad320d4e1dc32d03c47e05afcec814404e3db"
+        }
+      ]
+    },
+    {
+      "pull_request": 1510,
+      "body_sha256": "b2555912fade48b9679e036eb3c98e0af371e83c2585324637b4230245aa5e41",
+      "github_updated_at": "2026-12-07T01:38:28Z",
+      "retrieved_at": "2026-12-12T15:05:22.865Z",
+      "source": "https://github.com/carstenartur/Regelsuche/pull/1510",
+      "discussion_items": [
+        {
+          "url": "https://github.com/carstenartur/Regelsuche/pull/1510#issuecomment-7469061880",
+          "id": 7469061880,
+          "created_at": "2026-12-07T01:38:28Z",
+          "updated_at": "2026-12-07T01:38:28Z",
+          "body_sha256": "ab36de3165ae4a1522d5bc62e1a5e57557f6c1d7bb2b9ca9ac44db2a265da859"
+        }
+      ]
+    },
+    {
+      "pull_request": 1511,
+      "body_sha256": "918f948492cb5f92ab7febcc7b526350b705d116cb5680643224643ddf48c156",
+      "github_updated_at": "2026-12-06T21:05:02Z",
+      "retrieved_at": "2026-12-12T15:05:22.865Z",
+      "source": "https://github.com/carstenartur/Regelsuche/pull/1511",
+      "discussion_items": []
+    },
+    {
+      "pull_request": 1512,
+      "body_sha256": "8e6a16bc1adc146a8d47132a5e9bca483785591ba4763e636a908e880cc62e2e",
+      "github_updated_at": "2026-12-06T21:03:50Z",
+      "retrieved_at": "2026-12-12T15:05:22.865Z",
+      "source": "https://github.com/carstenartur/Regelsuche/pull/1512",
+      "discussion_items": []
+    },
+    {
+      "pull_request": 1513,
+      "body_sha256": "d8dcb03b0b7d45deaf2d7bee6b151a90042d637813c749b875b40bce9c8c6662",
+      "github_updated_at": "2026-12-06T22:39:31Z",
+      "retrieved_at": "2026-12-12T15:05:22.865Z",
+      "source": "https://github.com/carstenartur/Regelsuche/pull/1513",
+      "discussion_items": [
+        {
+          "url": "https://github.com/carstenartur/Regelsuche/pull/1513#issuecomment-7466326572",
+          "id": 7466326572,
+          "created_at": "2026-12-06T22:39:31Z",
+          "updated_at": "2026-12-06T22:39:31Z",
+          "body_sha256": "fa345c47b24efb88397dc012f3c14a421df172713243cc7a92f924af2351a4d5"
+        }
+      ]
+    },
+    {
+      "pull_request": 1514,
+      "body_sha256": "a5ecbba958ea6b22f6339c078a71bed559b8e97c113600360194f8757d3252f2",
+      "github_updated_at": "2026-12-06T21:13:53Z",
+      "retrieved_at": "2026-12-12T15:05:22.865Z",
+      "source": "https://github.com/carstenartur/Regelsuche/pull/1514",
+      "discussion_items": []
+    },
+    {
+      "pull_request": 1515,
+      "body_sha256": "54f91f55e942c66d5f48ce8a278bbaad5ee9f3bd02d30747e856c7fdfe3ec9a0",
+      "github_updated_at": "2026-12-07T04:01:16Z",
+      "retrieved_at": "2026-12-12T15:05:22.865Z",
+      "source": "https://github.com/carstenartur/Regelsuche/pull/1515",
+      "discussion_items": []
+    },
+    {
+      "pull_request": 1516,
+      "body_sha256": "1de6261d1aba48faaafa9467986375673b0c5b356904d3485b617234ae481e97",
+      "github_updated_at": "2026-12-07T04:01:30Z",
+      "retrieved_at": "2026-12-12T15:05:22.865Z",
+      "source": "https://github.com/carstenartur/Regelsuche/pull/1516",
+      "discussion_items": []
+    },
+    {
+      "pull_request": 1517,
+      "body_sha256": "26f1690c81bab43f6ecc1705bb756de6ddf4f7da9788255b5b164bd29325fe47",
+      "github_updated_at": "2026-12-07T05:41:42Z",
+      "retrieved_at": "2026-12-12T15:05:22.865Z",
+      "source": "https://github.com/carstenartur/Regelsuche/pull/1517",
+      "discussion_items": [
+        {
+          "url": "https://github.com/carstenartur/Regelsuche/pull/1517#issuecomment-7473005212",
+          "id": 7473005212,
+          "created_at": "2026-12-07T05:41:42Z",
+          "updated_at": "2026-12-07T05:41:42Z",
+          "body_sha256": "fc73e5f35b3b327664488bb8fbbf2d29b490dd5f377a8c68e86cb9eafae9a878"
+        }
+      ]
+    },
+    {
+      "pull_request": 1518,
+      "body_sha256": "0ed5b746fcb748d03975d621a2b9a4663d2bc4f0b04d19f8e08abfd3fd312ed3",
+      "github_updated_at": "2026-12-07T04:02:04Z",
+      "retrieved_at": "2026-12-12T15:05:22.865Z",
+      "source": "https://github.com/carstenartur/Regelsuche/pull/1518",
+      "discussion_items": []
+    },
+    {
+      "pull_request": 1519,
+      "body_sha256": "123a254161bc5911532ebc4ac2f6e3e76bef1e151f37dd612f81e9b2898d9ee1",
+      "github_updated_at": "2026-12-07T04:02:20Z",
+      "retrieved_at": "2026-12-12T15:05:22.865Z",
+      "source": "https://github.com/carstenartur/Regelsuche/pull/1519",
+      "discussion_items": []
+    },
+    {
+      "pull_request": 1520,
+      "body_sha256": "4197b1a8a6af2628ca8d075fbed5b751e931d0280cac535b005a38b5d5bff38e",
+      "github_updated_at": "2026-12-07T08:41:14Z",
+      "retrieved_at": "2026-12-12T15:05:22.865Z",
+      "source": "https://github.com/carstenartur/Regelsuche/pull/1520",
+      "discussion_items": [
+        {
+          "url": "https://github.com/carstenartur/Regelsuche/pull/1520#issuecomment-7476557338",
+          "id": 7476557338,
+          "created_at": "2026-12-07T08:41:14Z",
+          "updated_at": "2026-12-07T08:41:14Z",
+          "body_sha256": "056af1a00d78cbb409d2d3380c81f0e81e5fa9a38fa19d27f4a7a2bc5cff8216"
+        }
+      ]
+    },
+    {
+      "pull_request": 1521,
+      "body_sha256": "ee0b7e6f86f250629cdec76c03cc8011f1e7dabb40fb9302ecfd37c6489c8376",
+      "github_updated_at": "2026-12-07T04:03:16Z",
+      "retrieved_at": "2026-12-12T15:05:22.865Z",
+      "source": "https://github.com/carstenartur/Regelsuche/pull/1521",
+      "discussion_items": []
+    },
+    {
+      "pull_request": 1522,
+      "body_sha256": "47ddf7446d86d99fac8f355701e89486ee1f64bdf7a1736ac8a280e934a7bec7",
+      "github_updated_at": "2026-12-07T08:44:15Z",
+      "retrieved_at": "2026-12-12T15:05:22.865Z",
+      "source": "https://github.com/carstenartur/Regelsuche/pull/1522",
+      "discussion_items": []
+    },
+    {
+      "pull_request": 1523,
+      "body_sha256": "5a8db8ef98d3de1c9d02e8f7f93889a56797b214d76fc6c1e20c7fec3e22e1de",
+      "github_updated_at": "2026-12-07T11:03:06Z",
+      "retrieved_at": "2026-12-12T15:05:22.865Z",
+      "source": "https://github.com/carstenartur/Regelsuche/pull/1523",
+      "discussion_items": []
+    },
+    {
+      "pull_request": 1524,
+      "body_sha256": "abebb067a380d5b30bc132302901467291cf8e79d296e5d9d80b4d676328415d",
+      "github_updated_at": "2026-12-07T16:01:50Z",
+      "retrieved_at": "2026-12-12T15:05:22.865Z",
+      "source": "https://github.com/carstenartur/Regelsuche/pull/1524",
+      "discussion_items": []
+    },
+    {
+      "pull_request": 1525,
+      "body_sha256": "0e5ae125b57181940c1e8a1d52583029adff927ea9d117fe1a3d5111d2de08a4",
+      "github_updated_at": "2026-12-07T18:10:46Z",
+      "retrieved_at": "2026-12-12T15:05:22.865Z",
+      "source": "https://github.com/carstenartur/Regelsuche/pull/1525",
+      "discussion_items": []
+    },
+    {
+      "pull_request": 1526,
+      "body_sha256": "2dbb9dfb3e9937bedef3ccf4b8fd83ff151316ab4cab0ce53f5f08330ff2065c",
+      "github_updated_at": "2026-12-07T09:04:29Z",
+      "retrieved_at": "2026-12-12T15:05:22.865Z",
+      "source": "https://github.com/carstenartur/Regelsuche/pull/1526",
+      "discussion_items": [
+        {
+          "url": "https://github.com/carstenartur/Regelsuche/pull/1526#issuecomment-7475270100",
+          "id": 7475270100,
+          "created_at": "2026-12-07T07:41:00Z",
+          "updated_at": "2026-12-07T07:41:00Z",
+          "body_sha256": "44b139d89b3e8c50e7f9825daa0287fc09d600d6a705304678223fb16b84e8e9"
+        }
+      ]
+    },
+    {
+      "pull_request": 1527,
+      "body_sha256": "521996704d7bf487c9c2efc30217a17b3c6343919ef9d884d2f0552646d3e458",
+      "github_updated_at": "2026-12-07T13:33:35Z",
+      "retrieved_at": "2026-12-12T15:05:22.865Z",
+      "source": "https://github.com/carstenartur/Regelsuche/pull/1527",
+      "discussion_items": []
+    },
+    {
+      "pull_request": 1528,
+      "body_sha256": "6996752c6a48ff8e5a3e67276684270508fb98690c738d42c44f705ad2d0af4d",
+      "github_updated_at": "2026-12-07T16:41:28Z",
+      "retrieved_at": "2026-12-12T15:05:22.865Z",
+      "source": "https://github.com/carstenartur/Regelsuche/pull/1528",
+      "discussion_items": []
+    },
+    {
+      "pull_request": 1529,
+      "body_sha256": "c7cb33dd23edb4cc254b58e27747feb7dc9bce5f33b99047d47024da60346405",
+      "github_updated_at": "2026-12-07T19:19:23Z",
+      "retrieved_at": "2026-12-12T15:05:22.865Z",
+      "source": "https://github.com/carstenartur/Regelsuche/pull/1529",
+      "discussion_items": []
+    },
+    {
+      "pull_request": 1530,
+      "body_sha256": "4164c09c2ab0700e981d5e9bb9476a4c43c5f962f1a6e9ad4f0ab0ff25cc6651",
+      "github_updated_at": "2026-12-08T02:28:28Z",
+      "retrieved_at": "2026-12-12T15:05:24.375Z",
+      "source": "https://github.com/carstenartur/Regelsuche/pull/1530",
+      "discussion_items": []
+    },
+    {
+      "pull_request": 1531,
+      "body_sha256": "7990e3945520a112f8d56743b42828db4694ffce7ad77adef30d2cdb7249e8ff",
+      "github_updated_at": "2026-12-07T19:19:44Z",
+      "retrieved_at": "2026-12-12T15:05:24.375Z",
+      "source": "https://github.com/carstenartur/Regelsuche/pull/1531",
+      "discussion_items": []
+    },
+    {
+      "pull_request": 1532,
+      "body_sha256": "c364369388c329695c72ff5cbca801c1f2a7cb2d123102b10fa803f7e8b6088c",
+      "github_updated_at": "2026-12-08T04:07:09Z",
+      "retrieved_at": "2026-12-12T15:05:24.375Z",
+      "source": "https://github.com/carstenartur/Regelsuche/pull/1532",
+      "discussion_items": []
+    },
+    {
+      "pull_request": 1533,
+      "body_sha256": "2e5249befb813ec7eab138fd0c74dd26846fc3c010fc351bc18dd21f51538d2a",
+      "github_updated_at": "2026-12-08T04:06:13Z",
+      "retrieved_at": "2026-12-12T15:05:24.375Z",
+      "source": "https://github.com/carstenartur/Regelsuche/pull/1533",
+      "discussion_items": []
+    },
+    {
+      "pull_request": 1534,
+      "body_sha256": "c87ec1505c386ca2e00d86ab2ab5c18e3328a6efb9b3db2cdee4735f6d3b4c05",
+      "github_updated_at": "2026-12-08T04:07:12Z",
+      "retrieved_at": "2026-12-12T15:05:24.375Z",
+      "source": "https://github.com/carstenartur/Regelsuche/pull/1534",
+      "discussion_items": []
+    },
+    {
+      "pull_request": 1535,
+      "body_sha256": "a47469881d2548d4fffd11f2f90b8b83d29d9ed5bd40e7f4c00560df5dec719c",
+      "github_updated_at": "2026-12-08T04:07:17Z",
+      "retrieved_at": "2026-12-12T15:05:24.375Z",
+      "source": "https://github.com/carstenartur/Regelsuche/pull/1535",
+      "discussion_items": []
+    },
+    {
+      "pull_request": 1536,
+      "body_sha256": "e5956bf65f1a341c0037353ec883a5b8f28c8a0a9ca7c4041b77331a9c7a17d2",
+      "github_updated_at": "2026-12-08T09:37:17Z",
+      "retrieved_at": "2026-12-12T15:05:24.375Z",
+      "source": "https://github.com/carstenartur/Regelsuche/pull/1536",
+      "discussion_items": [
+        {
+          "url": "https://github.com/carstenartur/Regelsuche/pull/1536#issuecomment-7507244901",
+          "id": 7507244901,
+          "created_at": "2026-12-08T05:38:06Z",
+          "updated_at": "2026-12-08T05:38:06Z",
+          "body_sha256": "0d502eb43245215b9af126e16cb4343db0b94c7a0527a5eb1d1beae3d66532df"
+        }
+      ]
+    },
+    {
+      "pull_request": 1537,
+      "body_sha256": "7afe519a47786bf6a15580e9de82301643525cf8aadffa6ee5811499faa88ba9",
+      "github_updated_at": "2026-12-08T04:06:57Z",
+      "retrieved_at": "2026-12-12T15:05:24.375Z",
+      "source": "https://github.com/carstenartur/Regelsuche/pull/1537",
+      "discussion_items": []
+    },
+    {
+      "pull_request": 1538,
+      "body_sha256": "a11eb94cbf63aefe191f791137913f7450138000c885b64267f3a6dab898bd3a",
+      "github_updated_at": "2026-12-07T23:39:59Z",
+      "retrieved_at": "2026-12-12T15:05:24.375Z",
+      "source": "https://github.com/carstenartur/Regelsuche/pull/1538",
+      "discussion_items": []
+    },
+    {
+      "pull_request": 1539,
+      "body_sha256": "00c0ffcc953aef21c2d8c7379bd067e5cc5e545b43e85c5ea3536999c333fd1e",
+      "github_updated_at": "2026-12-08T01:33:14Z",
+      "retrieved_at": "2026-12-12T15:05:24.375Z",
+      "source": "https://github.com/carstenartur/Regelsuche/pull/1539",
+      "discussion_items": []
+    },
+    {
+      "pull_request": 1540,
+      "body_sha256": "a693f7d4e4f25c38917f698bbaa418288ecb5456337c98bb88e96619d5718258",
+      "github_updated_at": "2026-12-08T13:37:59Z",
+      "retrieved_at": "2026-12-12T15:05:24.375Z",
+      "source": "https://github.com/carstenartur/Regelsuche/pull/1540",
+      "discussion_items": [
+        {
+          "url": "https://github.com/carstenartur/Regelsuche/pull/1540#issuecomment-7515747243",
+          "id": 7515747243,
+          "created_at": "2026-12-08T11:40:34Z",
+          "updated_at": "2026-12-08T11:40:34Z",
+          "body_sha256": "7edd1adde0f61bb701fd3fea8298da89d6803432a0db143237f75bec4c6dd77b"
+        },
+        {
+          "url": "https://github.com/carstenartur/Regelsuche/pull/1540#issuecomment-7518714724",
+          "id": 7518714724,
+          "created_at": "2026-12-08T13:37:59Z",
+          "updated_at": "2026-12-08T13:37:59Z",
+          "body_sha256": "49606a6f00d0d6cb102732654c6b2a0849c1adc8d214b1b88bc0bedd1e21a0a8"
+        }
+      ]
+    },
+    {
+      "pull_request": 1541,
+      "body_sha256": "e8db277cf31233df2823c2819663f039a6a24d91b28581cf02566e5936193800",
+      "github_updated_at": "2026-12-08T06:13:54Z",
+      "retrieved_at": "2026-12-12T15:05:24.375Z",
+      "source": "https://github.com/carstenartur/Regelsuche/pull/1541",
+      "discussion_items": []
+    },
+    {
+      "pull_request": 1542,
+      "body_sha256": "a02b6276813ce1f5c6b1b24345f2aaf04e0a87aeb3eb2593fe3e23c1d27b2146",
+      "github_updated_at": "2026-12-08T20:34:50Z",
+      "retrieved_at": "2026-12-12T15:05:24.375Z",
+      "source": "https://github.com/carstenartur/Regelsuche/pull/1542",
+      "discussion_items": [
+        {
+          "url": "https://github.com/carstenartur/Regelsuche/pull/1542#issuecomment-7525522300",
+          "id": 7525522300,
+          "created_at": "2026-12-08T17:38:00Z",
+          "updated_at": "2026-12-08T17:38:00Z",
+          "body_sha256": "7ebeba6e855d3d3817b2d18bcee047272fc7ede20ea3d24257d02390d1e0dc3d"
+        },
+        {
+          "url": "https://github.com/carstenartur/Regelsuche/pull/1542#issuecomment-7527087349",
+          "id": 7527087349,
+          "created_at": "2026-12-08T18:36:17Z",
+          "updated_at": "2026-12-08T18:36:17Z",
+          "body_sha256": "f6944a7178b8e9d37b2279340ed49b419094990fe195934c45e1376266f38ab1"
+        },
+        {
+          "url": "https://github.com/carstenartur/Regelsuche/pull/1542#issuecomment-7530429948",
+          "id": 7530429948,
+          "created_at": "2026-12-08T20:34:50Z",
+          "updated_at": "2026-12-08T20:34:50Z",
+          "body_sha256": "0835cede57b378a89b7097e4f70c1610f30a34d64738248808a920aa49aa8176"
+        }
+      ]
+    },
+    {
+      "pull_request": 1543,
+      "body_sha256": "bce6431ca179e2f68f6c6b57877ea09be7d27b91cbee8d007ea2a9567b920301",
+      "github_updated_at": "2026-12-08T04:07:21Z",
+      "retrieved_at": "2026-12-12T15:05:24.375Z",
+      "source": "https://github.com/carstenartur/Regelsuche/pull/1543",
+      "discussion_items": []
+    },
+    {
+      "pull_request": 1544,
+      "body_sha256": "b3db60779c88cb6162eca6cca0e4b614049281f2b56de48298c8d64b5c40ec6e",
+      "github_updated_at": "2026-12-08T20:58:31Z",
+      "retrieved_at": "2026-12-12T15:05:24.375Z",
+      "source": "https://github.com/carstenartur/Regelsuche/pull/1544",
+      "discussion_items": [
+        {
+          "url": "https://github.com/carstenartur/Regelsuche/pull/1544#issuecomment-7528809940",
+          "id": 7528809940,
+          "created_at": "2026-12-08T19:35:14Z",
+          "updated_at": "2026-12-08T20:58:31Z",
+          "body_sha256": "3c6c34020faf92adba7fbcdb83dbd80b84beabf994c4b3420521e755b3515476"
+        }
+      ]
+    },
+    {
+      "pull_request": 1545,
+      "body_sha256": "5fbcc97917e778c94728e69759ed7abc82c8b5d44ee5bed7d50cdb15d1c64e7e",
+      "github_updated_at": "2026-12-08T21:01:25Z",
+      "retrieved_at": "2026-12-12T15:05:24.375Z",
+      "source": "https://github.com/carstenartur/Regelsuche/pull/1545",
+      "discussion_items": []
+    },
+    {
+      "pull_request": 1546,
+      "body_sha256": "f9fef1845c4e37bd6f9bc011c38b93e1ccf5dd28c04e29fdfd203b80bad9bb59",
+      "github_updated_at": "2026-12-08T09:40:11Z",
+      "retrieved_at": "2026-12-12T15:05:24.375Z",
+      "source": "https://github.com/carstenartur/Regelsuche/pull/1546",
+      "discussion_items": []
+    },
+    {
+      "pull_request": 1547,
+      "body_sha256": "f8990fc75eddd9b52baa2537aa30c251602e87e5f09623248f702e44fad78d0c",
+      "github_updated_at": "2026-12-08T09:38:50Z",
+      "retrieved_at": "2026-12-12T15:05:24.375Z",
+      "source": "https://github.com/carstenartur/Regelsuche/pull/1547",
+      "discussion_items": []
+    },
+    {
+      "pull_request": 1548,
+      "body_sha256": "803797bcb5fc97fed579f0e5e92774ca8bc16a6bc9937da2326d72e4d271a1f8",
+      "github_updated_at": "2026-12-08T12:46:52Z",
+      "retrieved_at": "2026-12-12T15:05:24.375Z",
+      "source": "https://github.com/carstenartur/Regelsuche/pull/1548",
+      "discussion_items": []
+    },
+    {
+      "pull_request": 1549,
+      "body_sha256": "6053f607844c873c11aa6d754ce97a82d0fa7411a1817a771de93508305c2b10",
+      "github_updated_at": "2026-12-08T06:24:18Z",
+      "retrieved_at": "2026-12-12T15:05:24.375Z",
+      "source": "https://github.com/carstenartur/Regelsuche/pull/1549",
+      "discussion_items": []
+    },
+    {
+      "pull_request": 1550,
+      "body_sha256": "1355deb9052672102636c57faa801521ff51bc313e78412802c9685059e41bdf",
+      "github_updated_at": "2026-12-08T06:24:32Z",
+      "retrieved_at": "2026-12-12T15:05:24.375Z",
+      "source": "https://github.com/carstenartur/Regelsuche/pull/1550",
+      "discussion_items": []
+    },
+    {
+      "pull_request": 1551,
+      "body_sha256": "96eee8aeeccfa7b7d4230daf08dff33b1c2bd31ff96054a9f117dcd4efdd2c7d",
+      "github_updated_at": "2026-12-08T06:23:27Z",
+      "retrieved_at": "2026-12-12T15:05:24.375Z",
+      "source": "https://github.com/carstenartur/Regelsuche/pull/1551",
+      "discussion_items": []
+    },
+    {
+      "pull_request": 1552,
+      "body_sha256": "3ac941068bf55ad098838e7727cef0055b1b1388c26c23f50e425a34af815887",
+      "github_updated_at": "2026-12-08T12:47:08Z",
+      "retrieved_at": "2026-12-12T15:05:24.375Z",
+      "source": "https://github.com/carstenartur/Regelsuche/pull/1552",
+      "discussion_items": []
+    },
+    {
+      "pull_request": 1553,
+      "body_sha256": "0cb6c3fe9916d089649e538b240c65dc92111b37f20a4d101cc4d99fcb0d42cd",
+      "github_updated_at": "2026-12-08T14:25:46Z",
+      "retrieved_at": "2026-12-12T15:05:24.375Z",
+      "source": "https://github.com/carstenartur/Regelsuche/pull/1553",
+      "discussion_items": [
+        {
+          "url": "https://github.com/carstenartur/Regelsuche/pull/1553#issuecomment-7509876680",
+          "id": 7509876680,
+          "created_at": "2026-12-08T07:42:12Z",
+          "updated_at": "2026-12-08T07:42:12Z",
+          "body_sha256": "a7cdcb2d0e0712465164e3b2267d57c631191096373f4bc0fabfa97d581b0ca0"
+        },
+        {
+          "url": "https://github.com/carstenartur/Regelsuche/pull/1553#issuecomment-7517274956",
+          "id": 7517274956,
+          "created_at": "2026-12-08T12:42:15Z",
+          "updated_at": "2026-12-08T12:42:15Z",
+          "body_sha256": "6235911000c893b592c410174cc62a1306fcf146f492425703783174c12e4067"
+        }
+      ]
+    },
+    {
+      "pull_request": 1554,
+      "body_sha256": "0da7c636248be68b3dba4b84f03b35bc5717a84ab3e239be4c38ffac05bc436d",
+      "github_updated_at": "2026-12-08T16:03:01Z",
+      "retrieved_at": "2026-12-12T15:05:24.375Z",
+      "source": "https://github.com/carstenartur/Regelsuche/pull/1554",
+      "discussion_items": []
+    },
+    {
+      "pull_request": 1555,
+      "body_sha256": "2bad82ba02da0bf387adcdee2d5112f3e8602e69a1be0e5739fd845180eb8def",
+      "github_updated_at": "2026-12-08T16:03:19Z",
+      "retrieved_at": "2026-12-12T15:05:26.161Z",
+      "source": "https://github.com/carstenartur/Regelsuche/pull/1555",
+      "discussion_items": []
+    },
+    {
+      "pull_request": 1556,
+      "body_sha256": "0389fe8e26806d5df12fa8682bf694b2d357c08ee4451a3cb5fd23e06dc31ffc",
+      "github_updated_at": "2026-12-08T16:03:45Z",
+      "retrieved_at": "2026-12-12T15:05:26.162Z",
+      "source": "https://github.com/carstenartur/Regelsuche/pull/1556",
+      "discussion_items": []
+    },
+    {
+      "pull_request": 1557,
+      "body_sha256": "0a2dbc5a93ea2aedc444b7fa3fb117e6f9753ee3db418601f45a6897887858ad",
+      "github_updated_at": "2026-12-08T19:49:32Z",
+      "retrieved_at": "2026-12-12T15:05:26.162Z",
+      "source": "https://github.com/carstenartur/Regelsuche/pull/1557",
+      "discussion_items": [
+        {
+          "url": "https://github.com/carstenartur/Regelsuche/pull/1557#issuecomment-7528062097",
+          "id": 7528062097,
+          "created_at": "2026-12-08T19:09:42Z",
+          "updated_at": "2026-12-08T19:09:42Z",
+          "body_sha256": "c54ff9898c09f097d81949bb9887b5b894ae40d6ceebf9aa81b9383dc2fb8aa5"
+        }
+      ]
+    },
+    {
+      "pull_request": 1558,
+      "body_sha256": "0ebfdf8a9f378108277e4c2bf6de3e00a2a73982e4e4bb9e46415b21564adc44",
+      "github_updated_at": "2026-12-08T19:49:49Z",
+      "retrieved_at": "2026-12-12T15:05:26.162Z",
+      "source": "https://github.com/carstenartur/Regelsuche/pull/1558",
+      "discussion_items": []
+    },
+    {
+      "pull_request": 1559,
+      "body_sha256": "7a68596c47130e6000d195366491a5795710eeedfd9a0577cbe866b1cdbf1a35",
+      "github_updated_at": "2026-12-08T19:50:23Z",
+      "retrieved_at": "2026-12-12T15:05:26.162Z",
+      "source": "https://github.com/carstenartur/Regelsuche/pull/1559",
+      "discussion_items": []
+    },
+    {
+      "pull_request": 1560,
+      "body_sha256": "a270fb9a977586122196dd2d78070a77ad989bdd21f806e7ed0a6bdbe7c5fd02",
+      "github_updated_at": "2026-12-08T19:50:50Z",
+      "retrieved_at": "2026-12-12T15:05:26.162Z",
+      "source": "https://github.com/carstenartur/Regelsuche/pull/1560",
+      "discussion_items": [
+        {
+          "url": "https://github.com/carstenartur/Regelsuche/pull/1560#issuecomment-7527970875",
+          "id": 7527970875,
+          "created_at": "2026-12-08T19:06:32Z",
+          "updated_at": "2026-12-08T19:06:32Z",
+          "body_sha256": "60c29fb6435c1ffb605ebec4b1e6ab9553921e7ece6621aabf0b27dab6161ef7"
+        }
+      ]
+    },
+    {
+      "pull_request": 1561,
+      "body_sha256": "1a07f21c1b229ec0a8b065a77c6c8d310c0a1c4193e903be833f4256f2fbd41c",
+      "github_updated_at": "2026-12-08T21:53:50Z",
+      "retrieved_at": "2026-12-12T15:05:26.162Z",
+      "source": "https://github.com/carstenartur/Regelsuche/pull/1561",
+      "discussion_items": [
+        {
+          "url": "https://github.com/carstenartur/Regelsuche/pull/1561#issuecomment-7526845889",
+          "id": 7526845889,
+          "created_at": "2026-12-08T18:28:05Z",
+          "updated_at": "2026-12-08T18:28:05Z",
+          "body_sha256": "e80f0572e43af4fa27e3b7a197f0d1017efee838b6babb3c9354c33da6e04724"
+        },
+        {
+          "url": "https://github.com/carstenartur/Regelsuche/pull/1561#issuecomment-7528060818",
+          "id": 7528060818,
+          "created_at": "2026-12-08T19:09:39Z",
+          "updated_at": "2026-12-08T19:09:39Z",
+          "body_sha256": "0a24780f4d01f37bd6f0bf2b63a1d1e4ec5b2ed49a668863f81d4415381aa49f"
+        }
+      ]
+    },
+    {
+      "pull_request": 1562,
+      "body_sha256": "c477e2bd4a86353295d2ebf04c9efb3b26810c1eb6f83fae46463cb356250c04",
+      "github_updated_at": "2026-12-08T19:51:12Z",
+      "retrieved_at": "2026-12-12T15:05:26.162Z",
+      "source": "https://github.com/carstenartur/Regelsuche/pull/1562",
+      "discussion_items": []
+    },
+    {
+      "pull_request": 1563,
+      "body_sha256": "44b4efac52df524a7f6c0bd76873dfa07c03e5eca77c3b6be900224206fae4a8",
+      "github_updated_at": "2026-12-08T21:54:16Z",
+      "retrieved_at": "2026-12-12T15:05:26.162Z",
+      "source": "https://github.com/carstenartur/Regelsuche/pull/1563",
+      "discussion_items": [
+        {
+          "url": "https://github.com/carstenartur/Regelsuche/pull/1563#issuecomment-7532079663",
+          "id": 7532079663,
+          "created_at": "2026-12-08T21:39:06Z",
+          "updated_at": "2026-12-08T21:39:06Z",
+          "body_sha256": "82517c5ce16e84b7c5a0b2a0b1648bb22ceda8747bbf2c195a7b1ac5a6134c83"
+        }
+      ]
+    },
+    {
+      "pull_request": 1564,
+      "body_sha256": "1b13ed25880bd1872629e4766ad98a379f97d91453810363771cc109d0618465",
+      "github_updated_at": "2026-12-08T21:54:35Z",
+      "retrieved_at": "2026-12-12T15:05:26.162Z",
+      "source": "https://github.com/carstenartur/Regelsuche/pull/1564",
+      "discussion_items": [
+        {
+          "url": "https://github.com/carstenartur/Regelsuche/pull/1564#issuecomment-7532080837",
+          "id": 7532080837,
+          "created_at": "2026-12-08T21:39:09Z",
+          "updated_at": "2026-12-08T21:39:09Z",
+          "body_sha256": "ec0d91eeed0f4ac266612d8ce680ba919f6af1fa3fca1265c7cdc14e528570d8"
+        }
+      ]
+    },
+    {
+      "pull_request": 1565,
+      "body_sha256": "04c879fe5cfc477ac92b661d39a57718838c8ba66430d01bf262c87772bbf007",
+      "github_updated_at": "2026-12-08T21:54:51Z",
+      "retrieved_at": "2026-12-12T15:05:26.162Z",
+      "source": "https://github.com/carstenartur/Regelsuche/pull/1565",
+      "discussion_items": [
+        {
+          "url": "https://github.com/carstenartur/Regelsuche/pull/1565#issuecomment-7532081901",
+          "id": 7532081901,
+          "created_at": "2026-12-08T21:39:12Z",
+          "updated_at": "2026-12-08T21:39:12Z",
+          "body_sha256": "9e6cd67fb16828d58e559bf582fcbd63b959e382822255f5b3f7ba0e4f8e885a"
+        }
+      ]
+    },
+    {
+      "pull_request": 1566,
+      "body_sha256": "da878df252443254939d7af77872b5bbe5044fccf072ad80acb68d16cbf45cfa",
+      "github_updated_at": "2026-12-08T21:55:06Z",
+      "retrieved_at": "2026-12-12T15:05:26.162Z",
+      "source": "https://github.com/carstenartur/Regelsuche/pull/1566",
+      "discussion_items": []
+    },
+    {
+      "pull_request": 1567,
+      "body_sha256": "048c32b568727cbb85f4d698fe2a2cdc20b337dde3d3dea1326c6f35e1b54fec",
+      "github_updated_at": "2026-12-08T21:55:25Z",
+      "retrieved_at": "2026-12-12T15:05:26.162Z",
+      "source": "https://github.com/carstenartur/Regelsuche/pull/1567",
+      "discussion_items": []
+    },
+    {
+      "pull_request": 1568,
+      "body_sha256": "f61c9905ff9e4313aba9138e6248e92d0e757ea3571d9579512f820b6eb91a98",
+      "github_updated_at": "2026-12-08T22:52:33Z",
+      "retrieved_at": "2026-12-12T15:05:26.162Z",
+      "source": "https://github.com/carstenartur/Regelsuche/pull/1568",
+      "discussion_items": [
+        {
+          "url": "https://github.com/carstenartur/Regelsuche/pull/1568#issuecomment-7530749909",
+          "id": 7530749909,
+          "created_at": "2026-12-08T20:46:26Z",
+          "updated_at": "2026-12-08T21:05:37Z",
+          "body_sha256": "a3abdaf19b7435b2c5e15c6ac84e38fc4c68b689e996b1703ccb4691c74c9266"
+        },
+        {
+          "url": "https://github.com/carstenartur/Regelsuche/pull/1568#issuecomment-7533833186",
+          "id": 7533833186,
+          "created_at": "2026-12-08T22:52:33Z",
+          "updated_at": "2026-12-08T22:52:33Z",
+          "body_sha256": "355079fce2d898f68069fcfe56fada8e044f913b1c5be76b512b674de9b3da09"
+        }
+      ]
+    },
+    {
+      "pull_request": 1569,
+      "body_sha256": "4960d38a5257fb7d1864d84bb7769d59695eaabfe061dccf2c4a63e08e828018",
+      "github_updated_at": "2026-12-09T00:06:46Z",
+      "retrieved_at": "2026-12-12T15:05:26.162Z",
+      "source": "https://github.com/carstenartur/Regelsuche/pull/1569",
+      "discussion_items": [
+        {
+          "url": "https://github.com/carstenartur/Regelsuche/pull/1569#issuecomment-7535409313",
+          "id": 7535409313,
+          "created_at": "2026-12-09T00:06:38Z",
+          "updated_at": "2026-12-09T00:06:38Z",
+          "body_sha256": "3b50a38745f0c0cc4b8418dcd616671b983b9520c44bee40e822e6bd80e9bb44"
+        }
+      ]
+    },
+    {
+      "pull_request": 1570,
+      "body_sha256": "6f2b0dac74ba263672360bebc4b2927e4bfbeff182aaec793b45329afd33d220",
+      "github_updated_at": "2026-12-09T02:12:50Z",
+      "retrieved_at": "2026-12-12T15:05:26.162Z",
+      "source": "https://github.com/carstenartur/Regelsuche/pull/1570",
+      "discussion_items": []
+    },
+    {
+      "pull_request": 1571,
+      "body_sha256": "5288e41eea483afd616eec4c1c3e1e01e8d28341369fe19d8be7996e252887e4",
+      "github_updated_at": "2026-12-09T02:13:16Z",
+      "retrieved_at": "2026-12-12T15:05:26.162Z",
+      "source": "https://github.com/carstenartur/Regelsuche/pull/1571",
+      "discussion_items": []
+    },
+    {
+      "pull_request": 1572,
+      "body_sha256": "63159ddeafa60dbf7d8b424672a75c3320844bb2f435dbd30aa6a6441c5297c7",
+      "github_updated_at": "2026-12-09T05:55:56Z",
+      "retrieved_at": "2026-12-12T15:05:26.162Z",
+      "source": "https://github.com/carstenartur/Regelsuche/pull/1572",
+      "discussion_items": [
+        {
+          "url": "https://github.com/carstenartur/Regelsuche/pull/1572#issuecomment-7539408041",
+          "id": 7539408041,
+          "created_at": "2026-12-09T03:34:57Z",
+          "updated_at": "2026-12-09T05:42:39Z",
+          "body_sha256": "2849b1a248e8da27c5ef537f6b29000a655a5fa9d962922dafd561d9c790c913"
+        }
+      ]
+    },
+    {
+      "pull_request": 1573,
+      "body_sha256": "a860ab132fce9eb45095e44ccf0f5ae9a9fb4c82d2673caa982a481850eb308a",
+      "github_updated_at": "2026-12-09T05:56:10Z",
+      "retrieved_at": "2026-12-12T15:05:26.162Z",
+      "source": "https://github.com/carstenartur/Regelsuche/pull/1573",
+      "discussion_items": [
+        {
+          "url": "https://github.com/carstenartur/Regelsuche/pull/1573#issuecomment-7539482047",
+          "id": 7539482047,
+          "created_at": "2026-12-09T03:39:06Z",
+          "updated_at": "2026-12-09T05:42:42Z",
+          "body_sha256": "8079d3580950fc39a93c42fd2e6a4b581db5608088ed04119364a4fada0bfe10"
+        }
+      ]
+    },
+    {
+      "pull_request": 1574,
+      "body_sha256": "d54c695e8f430e64044decf680b1f371f2cfa203909f6b0b2e289133eaeb3984",
+      "github_updated_at": "2026-12-09T02:14:51Z",
+      "retrieved_at": "2026-12-12T15:05:26.162Z",
+      "source": "https://github.com/carstenartur/Regelsuche/pull/1574",
+      "discussion_items": []
+    },
+    {
+      "pull_request": 1575,
+      "body_sha256": "f31c179d9f02cd36d6427eb88ac28d58298e99939e021493a6321cad9e6d4ed8",
+      "github_updated_at": "2026-12-09T05:56:52Z",
+      "retrieved_at": "2026-12-12T15:05:26.162Z",
+      "source": "https://github.com/carstenartur/Regelsuche/pull/1575",
+      "discussion_items": [
+        {
+          "url": "https://github.com/carstenartur/Regelsuche/pull/1575#issuecomment-7539434414",
+          "id": 7539434414,
+          "created_at": "2026-12-09T03:36:24Z",
+          "updated_at": "2026-12-09T05:42:45Z",
+          "body_sha256": "b4660b63fe15ae611a739949b9bd7bfb62ef30ca795357fefeb715519b1aff0f"
+        }
+      ]
+    },
+    {
+      "pull_request": 1576,
+      "body_sha256": "e2a30e4288629261bcd3fddcd9eb88805cfe32af82a7a19ddfe21362b6ac93c0",
+      "github_updated_at": "2026-12-09T05:56:39Z",
+      "retrieved_at": "2026-12-12T15:05:26.162Z",
+      "source": "https://github.com/carstenartur/Regelsuche/pull/1576",
+      "discussion_items": [
+        {
+          "url": "https://github.com/carstenartur/Regelsuche/pull/1576#issuecomment-7539464075",
+          "id": 7539464075,
+          "created_at": "2026-12-09T03:38:06Z",
+          "updated_at": "2026-12-09T05:42:49Z",
+          "body_sha256": "e3678c9d699e55e7b4abd14a9c54bf4a5d48afe9d6ca216924088e451630343c"
+        }
+      ]
+    },
+    {
+      "pull_request": 1577,
+      "body_sha256": "400f72101e3eea362ac3098a67219ea2078b435919ea8700478bac43bd1d0f68",
+      "github_updated_at": "2026-12-09T05:57:06Z",
+      "retrieved_at": "2026-12-12T15:05:26.162Z",
+      "source": "https://github.com/carstenartur/Regelsuche/pull/1577",
+      "discussion_items": [
+        {
+          "url": "https://github.com/carstenartur/Regelsuche/pull/1577#issuecomment-7538352428",
+          "id": 7538352428,
+          "created_at": "2026-12-09T02:36:31Z",
+          "updated_at": "2026-12-09T04:40:14Z",
+          "body_sha256": "37f067ac9fce9ba56e58d0e8dee53039ff825753afb16da1d6ee4831d454acc5"
+        }
+      ]
+    },
+    {
+      "pull_request": 1578,
+      "body_sha256": "9be3982d27f043d3d92c43bdb842654e08d6217291a4b79619044a0eedd821a1",
+      "github_updated_at": "2026-12-09T12:40:51Z",
+      "retrieved_at": "2026-12-12T15:05:26.162Z",
+      "source": "https://github.com/carstenartur/Regelsuche/pull/1578",
+      "discussion_items": [
+        {
+          "url": "https://github.com/carstenartur/Regelsuche/pull/1578#issuecomment-7542907311",
+          "id": 7542907311,
+          "created_at": "2026-12-09T06:48:14Z",
+          "updated_at": "2026-12-09T12:40:51Z",
+          "body_sha256": "2b0d6cdea4107276bbeb58bae57a74fe94de25b5353d28b26208a7b2c40371dd"
+        },
+        {
+          "url": "https://github.com/carstenartur/Regelsuche/pull/1578#issuecomment-7543943210",
+          "id": 7543943210,
+          "created_at": "2026-12-09T07:37:17Z",
+          "updated_at": "2026-12-09T07:37:17Z",
+          "body_sha256": "dd946f18317ff9cda80fa67d7aac3ab7e32d694166f808bd5770ba71b2afe8ff"
+        }
+      ]
+    },
+    {
+      "pull_request": 1579,
+      "body_sha256": "a58eb9bcd1637f565da2e3b04194d7abed93779d94a5601ef0e8e63b91358c46",
+      "github_updated_at": "2026-12-09T13:23:18Z",
+      "retrieved_at": "2026-12-12T15:05:26.162Z",
+      "source": "https://github.com/carstenartur/Regelsuche/pull/1579",
+      "discussion_items": []
+    },
+    {
+      "pull_request": 1580,
+      "body_sha256": "6c148409dddce74e0b7ffa482d99addc4351a2d8e5511dec281c27ec5d08b7ce",
+      "github_updated_at": "2026-12-09T13:23:16Z",
+      "retrieved_at": "2026-12-12T15:05:27.877Z",
+      "source": "https://github.com/carstenartur/Regelsuche/pull/1580",
+      "discussion_items": []
+    },
+    {
+      "pull_request": 1581,
+      "body_sha256": "4ce9b0316aa986a2d7fbc9c77f893c74a4584da5134a39c86e1a76cc4a768291",
+      "github_updated_at": "2026-12-09T13:42:04Z",
+      "retrieved_at": "2026-12-12T15:05:27.877Z",
+      "source": "https://github.com/carstenartur/Regelsuche/pull/1581",
+      "discussion_items": [
+        {
+          "url": "https://github.com/carstenartur/Regelsuche/pull/1581#issuecomment-7552880776",
+          "id": 7552880776,
+          "created_at": "2026-12-09T13:39:34Z",
+          "updated_at": "2026-12-09T13:39:34Z",
+          "body_sha256": "9128ab412bbb7b6afb13f4e5ccfeed09638076487797978add8e61dd125d379b"
+        }
+      ]
+    },
+    {
+      "pull_request": 1582,
+      "body_sha256": "8d1d197f097aceb5edcbaf359cde0f3489068beeaf15173d4035cd1f5e4f06a5",
+      "github_updated_at": "2026-12-09T13:42:04Z",
+      "retrieved_at": "2026-12-12T15:05:27.877Z",
+      "source": "https://github.com/carstenartur/Regelsuche/pull/1582",
+      "discussion_items": []
+    },
+    {
+      "pull_request": 1583,
+      "body_sha256": "1aea099f56de0b2b70928692c161465aaa27e6fd0ae8d54feae42b6ee6114cc6",
+      "github_updated_at": "2026-12-09T13:42:02Z",
+      "retrieved_at": "2026-12-12T15:05:27.877Z",
+      "source": "https://github.com/carstenartur/Regelsuche/pull/1583",
+      "discussion_items": []
+    },
+    {
+      "pull_request": 1584,
+      "body_sha256": "8ed04e31f0f13cd15131f40bd156e6628148091186636b14cbe833ea8bceb93e",
+      "github_updated_at": "2026-12-09T14:38:28Z",
+      "retrieved_at": "2026-12-12T15:05:27.877Z",
+      "source": "https://github.com/carstenartur/Regelsuche/pull/1584",
+      "discussion_items": [
+        {
+          "url": "https://github.com/carstenartur/Regelsuche/pull/1584#issuecomment-7543951667",
+          "id": 7543951667,
+          "created_at": "2026-12-09T07:37:38Z",
+          "updated_at": "2026-12-09T07:37:38Z",
+          "body_sha256": "78f181b359edcae0fd7d83b43b4cc1d5220be1727f1951c17ac0315506bcca17"
+        }
+      ]
+    },
+    {
+      "pull_request": 1585,
+      "body_sha256": "10696f18477fb19c94e743b4d0dc98bd9fdd89cf1f11e23bd4f459ba5db9ea92",
+      "github_updated_at": "2026-12-09T14:38:28Z",
+      "retrieved_at": "2026-12-12T15:05:27.877Z",
+      "source": "https://github.com/carstenartur/Regelsuche/pull/1585",
+      "discussion_items": [
+        {
+          "url": "https://github.com/carstenartur/Regelsuche/pull/1585#issuecomment-7543952966",
+          "id": 7543952966,
+          "created_at": "2026-12-09T07:37:42Z",
+          "updated_at": "2026-12-09T07:37:42Z",
+          "body_sha256": "5ebf3aeb189a61cdf77f70a9052d9dbd6a37524b2ff2601db554b041220861af"
+        }
+      ]
+    },
+    {
+      "pull_request": 1586,
+      "body_sha256": "e0f885d97704a67154c2f7792d7aba3960842fecec0e12d6d7bd8ef9ecfb1fc4",
+      "github_updated_at": "2026-12-09T14:38:28Z",
+      "retrieved_at": "2026-12-12T15:05:27.877Z",
+      "source": "https://github.com/carstenartur/Regelsuche/pull/1586",
+      "discussion_items": []
+    },
+    {
+      "pull_request": 1587,
+      "body_sha256": "64bfb8ddd9394c14372a63f3b4e67601e6f4ba4c6928f2533b9fb8798a075a4d",
+      "github_updated_at": "2026-12-09T13:23:18Z",
+      "retrieved_at": "2026-12-12T15:05:27.877Z",
+      "source": "https://github.com/carstenartur/Regelsuche/pull/1587",
+      "discussion_items": [
+        {
+          "url": "https://github.com/carstenartur/Regelsuche/pull/1587#issuecomment-7546781702",
+          "id": 7546781702,
+          "created_at": "2026-12-09T09:38:47Z",
+          "updated_at": "2026-12-09T09:38:47Z",
+          "body_sha256": "d22e651615b2de2bfd21c86f2ff3761902ca56ac6e38b66f7fbb9b0ef6b398fb"
+        }
+      ]
+    },
+    {
+      "pull_request": 1588,
+      "body_sha256": "8c319b19f36e7e2849230fee8f116b9fdae4dedd92733f96f127915aa23e196c",
+      "github_updated_at": "2026-12-09T14:38:28Z",
+      "retrieved_at": "2026-12-12T15:05:27.877Z",
+      "source": "https://github.com/carstenartur/Regelsuche/pull/1588",
+      "discussion_items": []
+    },
+    {
+      "pull_request": 1589,
+      "body_sha256": "d2d99412778b0f477bffe6ac1385a893daedb8a2b8beed599abc916592cec6c0",
+      "github_updated_at": "2026-12-09T13:51:41Z",
+      "retrieved_at": "2026-12-12T15:05:27.877Z",
+      "source": "https://github.com/carstenartur/Regelsuche/pull/1589",
+      "discussion_items": []
+    },
+    {
+      "pull_request": 1590,
+      "body_sha256": "d38119eb8d3eccebcb5b01d57473ebed2669a9e2bf536816061c545f0595bf68",
+      "github_updated_at": "2026-12-09T14:38:28Z",
+      "retrieved_at": "2026-12-12T15:05:27.877Z",
+      "source": "https://github.com/carstenartur/Regelsuche/pull/1590",
+      "discussion_items": [
+        {
+          "url": "https://github.com/carstenartur/Regelsuche/pull/1590#issuecomment-7552881724",
+          "id": 7552881724,
+          "created_at": "2026-12-09T13:39:36Z",
+          "updated_at": "2026-12-09T13:39:36Z",
+          "body_sha256": "88bb579aa74811ed621c501412c7f4712d926589f0781fd6465a608b5c2674b0"
+        }
+      ]
+    },
+    {
+      "pull_request": 1591,
+      "body_sha256": "c8e8f7d4dda137e6f562d17b3a608834a05ad4ad4dccd76bcaaa24287c512569",
+      "github_updated_at": "2026-12-09T14:49:31Z",
+      "retrieved_at": "2026-12-12T15:12:36.285Z",
+      "source": "https://github.com/carstenartur/Regelsuche/pull/1591",
+      "discussion_items": []
+    },
+    {
+      "pull_request": 1592,
+      "body_sha256": "c102f14e1739fe9365d60741f527ec006b63965194466208a9ec460906d53bf5",
+      "github_updated_at": "2026-12-09T14:43:40Z",
+      "retrieved_at": "2026-12-12T15:05:27.877Z",
+      "source": "https://github.com/carstenartur/Regelsuche/pull/1592",
+      "discussion_items": []
+    },
+    {
+      "pull_request": 1593,
+      "body_sha256": "421def98af4458b6924e8d02dbd84a6055c8d454f3c39eaf450b1bf967300f24",
+      "github_updated_at": "2026-12-09T18:32:44Z",
+      "retrieved_at": "2026-12-12T15:05:27.877Z",
+      "source": "https://github.com/carstenartur/Regelsuche/pull/1593",
+      "discussion_items": [
+        {
+          "url": "https://github.com/carstenartur/Regelsuche/pull/1593#issuecomment-7558656455",
+          "id": 7558656455,
+          "created_at": "2026-12-09T16:43:35Z",
+          "updated_at": "2026-12-09T16:43:35Z",
+          "body_sha256": "497bf671f8157ba703c14c0eb0b592e1eeb6e20c61ca8c2e1991d9123bbb0c0a"
+        }
+      ]
+    },
+    {
+      "pull_request": 1594,
+      "body_sha256": "4bfadc1d174bd59fc35c73867ae6756edc5f74105d9c00ac39830e417a29dbba",
+      "github_updated_at": "2026-12-09T18:33:52Z",
+      "retrieved_at": "2026-12-12T15:05:27.877Z",
+      "source": "https://github.com/carstenartur/Regelsuche/pull/1594",
+      "discussion_items": []
+    },
+    {
+      "pull_request": 1595,
+      "body_sha256": "a6c980361ad439fe8971c333faa92a31231485c5d1f0fb3cafcb6bf4abed06f0",
+      "github_updated_at": "2026-12-09T18:34:52Z",
+      "retrieved_at": "2026-12-12T15:05:27.877Z",
+      "source": "https://github.com/carstenartur/Regelsuche/pull/1595",
+      "discussion_items": []
+    },
+    {
+      "pull_request": 1596,
+      "body_sha256": "251bec1998d0fcbc061766dab555cb85f60694f210965752a8a91a95d2e71782",
+      "github_updated_at": "2026-12-09T19:30:59Z",
+      "retrieved_at": "2026-12-12T15:05:27.877Z",
+      "source": "https://github.com/carstenartur/Regelsuche/pull/1596",
+      "discussion_items": [
+        {
+          "url": "https://github.com/carstenartur/Regelsuche/pull/1596#issuecomment-7558664062",
+          "id": 7558664062,
+          "created_at": "2026-12-09T16:43:50Z",
+          "updated_at": "2026-12-09T16:43:50Z",
+          "body_sha256": "7034c831b718846890ff9ce3de8af4a363360f33447a7856fb66d8d2ff8d5552"
+        },
+        {
+          "url": "https://github.com/carstenartur/Regelsuche/pull/1596#issuecomment-7560137357",
+          "id": 7560137357,
+          "created_at": "2026-12-09T17:34:51Z",
+          "updated_at": "2026-12-09T17:34:51Z",
+          "body_sha256": "052f6dc24da65475ec2db942b739a1f36358851d2bea9aa02821e04ad9834a05"
+        }
+      ]
+    },
+    {
+      "pull_request": 1597,
+      "body_sha256": "aa5e9867360ea11f351a726be9364bb45a3ded1dd8d785ac57abb64200fe35e1",
+      "github_updated_at": "2026-12-09T21:16:22Z",
+      "retrieved_at": "2026-12-12T15:05:27.877Z",
+      "source": "https://github.com/carstenartur/Regelsuche/pull/1597",
+      "discussion_items": [
+        {
+          "url": "https://github.com/carstenartur/Regelsuche/pull/1597#issuecomment-7561939575",
+          "id": 7561939575,
+          "created_at": "2026-12-09T18:41:43Z",
+          "updated_at": "2026-12-09T18:41:43Z",
+          "body_sha256": "138d0cdf93afb6a0eb24d817ec57a1c8c41192f7b0094b128090e0905729d707"
+        },
+        {
+          "url": "https://github.com/carstenartur/Regelsuche/pull/1597#issuecomment-7563563936",
+          "id": 7563563936,
+          "created_at": "2026-12-09T19:43:07Z",
+          "updated_at": "2026-12-09T19:43:07Z",
+          "body_sha256": "ffa0ae4e7cfa2d04f67d7108be98f53651eddd2a7255ab09c0cf23d7425bfa5a"
+        }
+      ]
+    },
+    {
+      "pull_request": 1598,
+      "body_sha256": "3bf3a528857e53e06641be4c7c1ef5dff12a195ebfc365e106c5f87f38c14beb",
+      "github_updated_at": "2026-12-09T19:41:50Z",
+      "retrieved_at": "2026-12-12T15:05:27.877Z",
+      "source": "https://github.com/carstenartur/Regelsuche/pull/1598",
+      "discussion_items": []
+    },
+    {
+      "pull_request": 1599,
+      "body_sha256": "891a429af32568679485574e887e1d554560a9eca75e5cfc08fa5eb841a12247",
+      "github_updated_at": "2026-12-09T22:27:01Z",
+      "retrieved_at": "2026-12-12T15:05:27.877Z",
+      "source": "https://github.com/carstenartur/Regelsuche/pull/1599",
+      "discussion_items": []
+    },
+    {
+      "pull_request": 1600,
+      "body_sha256": "ec95083c5c2431b595838b9912e9bf2065e289fd5e00df5d16f395f0ee2ba8d8",
+      "github_updated_at": "2026-12-09T19:41:37Z",
+      "retrieved_at": "2026-12-12T15:05:27.877Z",
+      "source": "https://github.com/carstenartur/Regelsuche/pull/1600",
+      "discussion_items": []
+    },
+    {
+      "pull_request": 1601,
+      "body_sha256": "9f91ec9f0b4c113eda0c45690987d2c871de8e03ca5c2a245bccfd63f5665c74",
+      "github_updated_at": "2026-12-09T20:51:37Z",
+      "retrieved_at": "2026-12-12T15:05:27.877Z",
+      "source": "https://github.com/carstenartur/Regelsuche/pull/1601",
+      "discussion_items": []
+    },
+    {
+      "pull_request": 1602,
+      "body_sha256": "04ae87cfef30b3fb25961efd17b99ac2ff47d18c08881523f7ca702238a09699",
+      "github_updated_at": "2026-12-09T19:41:25Z",
+      "retrieved_at": "2026-12-12T15:05:27.877Z",
+      "source": "https://github.com/carstenartur/Regelsuche/pull/1602",
+      "discussion_items": []
+    },
+    {
+      "pull_request": 1603,
+      "body_sha256": "c95e30dd7b32886bca8fd55e932fdd17a4538dae99190d2ba2033b1ae9857008",
+      "github_updated_at": "2026-12-09T20:41:58Z",
+      "retrieved_at": "2026-12-12T15:05:27.877Z",
+      "source": "https://github.com/carstenartur/Regelsuche/pull/1603",
+      "discussion_items": [
+        {
+          "url": "https://github.com/carstenartur/Regelsuche/pull/1603#issuecomment-7565184448",
+          "id": 7565184448,
+          "created_at": "2026-12-09T20:41:58Z",
+          "updated_at": "2026-12-09T20:41:58Z",
+          "body_sha256": "fd7f1f27c9ae655a73516b9d5069e3a8c06569e5ced89a6973a29002ff7cb071"
+        }
+      ]
+    },
+    {
+      "pull_request": 1604,
+      "body_sha256": "d58cef0d3de196521664212fff7aa8a9fe09d9dfccf01fc5296fa3ab01dbe46a",
+      "github_updated_at": "2026-12-09T22:42:33Z",
+      "retrieved_at": "2026-12-12T15:05:27.877Z",
+      "source": "https://github.com/carstenartur/Regelsuche/pull/1604",
+      "discussion_items": [
+        {
+          "url": "https://github.com/carstenartur/Regelsuche/pull/1604#pullrequestreview-6269820319",
+          "id": 6269820319,
+          "created_at": "2026-12-09T21:45:12Z",
+          "updated_at": null,
+          "body_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      ]
+    },
+    {
+      "pull_request": 1605,
+      "body_sha256": "614283044cef677d1546925b7cf42d44de225f78cf01f555cd913d4ee752d8a2",
+      "github_updated_at": "2026-12-10T01:25:57Z",
+      "retrieved_at": "2026-12-12T15:05:27.877Z",
+      "source": "https://github.com/carstenartur/Regelsuche/pull/1605",
+      "discussion_items": [
+        {
+          "url": "https://github.com/carstenartur/Regelsuche/pull/1605#issuecomment-7569574402",
+          "id": 7569574402,
+          "created_at": "2026-12-09T23:41:08Z",
+          "updated_at": "2026-12-09T23:41:08Z",
+          "body_sha256": "ea61efe0d99e4d1fb111e8ef446f5da5fcd98fd69bfe08f5d83694a211d7bafc"
+        }
+      ]
+    },
+    {
+      "pull_request": 1606,
+      "body_sha256": "7f56b4c5cc93cdda76aba0cc42bf696c3115fe3bc2e1d51c66487a3faf258e13",
+      "github_updated_at": "2026-12-10T01:23:45Z",
+      "retrieved_at": "2026-12-12T15:05:30.268Z",
+      "source": "https://github.com/carstenartur/Regelsuche/pull/1606",
+      "discussion_items": []
+    },
+    {
+      "pull_request": 1607,
+      "body_sha256": "6d4c2ebf661029c9797b3a5852b83feaca640e1a91e5776a125a8bca2577ef66",
+      "github_updated_at": "2026-12-10T01:15:29Z",
+      "retrieved_at": "2026-12-12T15:05:30.268Z",
+      "source": "https://github.com/carstenartur/Regelsuche/pull/1607",
+      "discussion_items": []
+    },
+    {
+      "pull_request": 1608,
+      "body_sha256": "11c8da843fcb20df586c51a7d5a48b7c34a4002a93ec08140973c97e88439d67",
+      "github_updated_at": "2026-12-10T01:19:34Z",
+      "retrieved_at": "2026-12-12T15:05:30.268Z",
+      "source": "https://github.com/carstenartur/Regelsuche/pull/1608",
+      "discussion_items": []
+    },
+    {
+      "pull_request": 1609,
+      "body_sha256": "97f9994d21cdb55d93ee0b4e98e68992410c08fd5fa8efc234ddcc3968a469c3",
+      "github_updated_at": "2026-12-10T01:23:41Z",
+      "retrieved_at": "2026-12-12T15:05:30.268Z",
+      "source": "https://github.com/carstenartur/Regelsuche/pull/1609",
+      "discussion_items": []
+    },
+    {
+      "pull_request": 1610,
+      "body_sha256": "875128208e20846f8605d72df7052f810c4fb24703f3e7905505e1c28ea4f4b7",
+      "github_updated_at": "2026-12-10T01:58:42Z",
+      "retrieved_at": "2026-12-12T15:05:30.268Z",
+      "source": "https://github.com/carstenartur/Regelsuche/pull/1610",
+      "discussion_items": []
+    },
+    {
+      "pull_request": 1611,
+      "body_sha256": "0ef545f4c2d2ce692f41baac4a49caaa57b6003de624161243b6d6bcae7611d3",
+      "github_updated_at": "2026-12-10T02:12:01Z",
+      "retrieved_at": "2026-12-12T15:05:30.268Z",
+      "source": "https://github.com/carstenartur/Regelsuche/pull/1611",
+      "discussion_items": []
+    },
+    {
+      "pull_request": 1612,
+      "body_sha256": "67adc4bd37fe772b7f0c9242ac9b0af5c481ea6ddcf862ebab735211c349d0de",
+      "github_updated_at": "2026-12-10T02:22:42Z",
+      "retrieved_at": "2026-12-12T15:05:30.268Z",
+      "source": "https://github.com/carstenartur/Regelsuche/pull/1612",
+      "discussion_items": []
+    },
+    {
+      "pull_request": 1613,
+      "body_sha256": "8eb155d2d6c8fbdec130362951d4829a8301ea5f67f81a086a64f54f94876178",
+      "github_updated_at": "2026-12-10T04:57:49Z",
+      "retrieved_at": "2026-12-12T15:05:30.268Z",
+      "source": "https://github.com/carstenartur/Regelsuche/pull/1613",
+      "discussion_items": [
+        {
+          "url": "https://github.com/carstenartur/Regelsuche/pull/1613#issuecomment-7572983450",
+          "id": 7572983450,
+          "created_at": "2026-12-10T02:35:58Z",
+          "updated_at": "2026-12-10T02:35:58Z",
+          "body_sha256": "35ca6cce1e43b4342317ebb1b3ac0ba77ea49553dc15432116670a8a696d1e82"
+        },
+        {
+          "url": "https://github.com/carstenartur/Regelsuche/pull/1613#issuecomment-7574099093",
+          "id": 7574099093,
+          "created_at": "2026-12-10T03:36:27Z",
+          "updated_at": "2026-12-10T03:36:27Z",
+          "body_sha256": "63cac33aa3873f0ad6c23fe12c1c06407d294cf2fc270441decd74507840aa81"
+        }
+      ]
+    },
+    {
+      "pull_request": 1614,
+      "body_sha256": "8e604cc7862842e482e4f9ca1823371511bc4ad9e0f88aa9c8ab177fcd8d726c",
+      "github_updated_at": "2026-12-10T03:07:23Z",
+      "retrieved_at": "2026-12-12T15:05:30.268Z",
+      "source": "https://github.com/carstenartur/Regelsuche/pull/1614",
+      "discussion_items": []
+    },
+    {
+      "pull_request": 1615,
+      "body_sha256": "e1f8b2e1ea04f6460577749c8088c5d7933c522a4952a998a0d79659d729fd5a",
+      "github_updated_at": "2026-12-10T07:13:30Z",
+      "retrieved_at": "2026-12-12T15:05:30.268Z",
+      "source": "https://github.com/carstenartur/Regelsuche/pull/1615",
+      "discussion_items": []
+    },
+    {
+      "pull_request": 1616,
+      "body_sha256": "3608cfb9759de9b266536e9f848cc688c3f46fff7b8ad18c98277ee52e4ffdd8",
+      "github_updated_at": "2026-12-10T10:32:25Z",
+      "retrieved_at": "2026-12-12T15:05:30.268Z",
+      "source": "https://github.com/carstenartur/Regelsuche/pull/1616",
+      "discussion_items": [
+        {
+          "url": "https://github.com/carstenartur/Regelsuche/pull/1616#issuecomment-7580382131",
+          "id": 7580382131,
+          "created_at": "2026-12-10T08:45:15Z",
+          "updated_at": "2026-12-10T10:32:25Z",
+          "body_sha256": "3e162421a9fa52140d1e0724739e1afecafe40f0f7ff7746f4b6cfc0506a87aa"
+        }
+      ]
+    },
+    {
+      "pull_request": 1617,
+      "body_sha256": "5cdb13e596dfa92d76cd2562ccdf90cc9b217bac1e6789e7440e4579e8ebea21",
+      "github_updated_at": "2026-12-10T11:15:21Z",
+      "retrieved_at": "2026-12-12T15:05:30.268Z",
+      "source": "https://github.com/carstenartur/Regelsuche/pull/1617",
+      "discussion_items": []
+    },
+    {
+      "pull_request": 1618,
+      "body_sha256": "3258af20b31c172c80e2c9198cb7541456335f9425390981b412124d7c0da096",
+      "github_updated_at": "2026-12-10T11:25:54Z",
+      "retrieved_at": "2026-12-12T15:05:30.268Z",
+      "source": "https://github.com/carstenartur/Regelsuche/pull/1618",
+      "discussion_items": []
+    },
+    {
+      "pull_request": 1619,
+      "body_sha256": "a1ec121ca8754c565d3cf43c50b188f06e9990fb47f539d3d1ebf970c247605d",
+      "github_updated_at": "2026-12-10T14:27:29Z",
+      "retrieved_at": "2026-12-12T15:05:30.268Z",
+      "source": "https://github.com/carstenartur/Regelsuche/pull/1619",
+      "discussion_items": []
+    },
+    {
+      "pull_request": 1620,
+      "body_sha256": "eb36d3896dc1befb81f21afb52eab43052e77364b43908d794239fcfcf751a34",
+      "github_updated_at": "2026-12-10T14:27:50Z",
+      "retrieved_at": "2026-12-12T15:05:30.268Z",
+      "source": "https://github.com/carstenartur/Regelsuche/pull/1620",
+      "discussion_items": [
+        {
+          "url": "https://github.com/carstenartur/Regelsuche/pull/1620#issuecomment-7588107081",
+          "id": 7588107081,
+          "created_at": "2026-12-10T13:47:47Z",
+          "updated_at": "2026-12-10T13:47:47Z",
+          "body_sha256": "14cba21b599ab4f811cfd874ac74a8bc7dcdf6eb9e841e638c7c7b94dab6b458"
+        }
+      ]
+    },
+    {
+      "pull_request": 1621,
+      "body_sha256": "94a98cad128e1cde7d2013b95955a65578ec861ff49e729f829149194bbfffa1",
+      "github_updated_at": "2026-12-10T14:28:09Z",
+      "retrieved_at": "2026-12-12T15:05:30.268Z",
+      "source": "https://github.com/carstenartur/Regelsuche/pull/1621",
+      "discussion_items": []
+    },
+    {
+      "pull_request": 1622,
+      "body_sha256": "5043ac97fba98a95d360a66a754497647e8cc9e1aec1dcafb318e4ed55819ab4",
+      "github_updated_at": "2026-12-10T17:46:24Z",
+      "retrieved_at": "2026-12-12T15:05:30.268Z",
+      "source": "https://github.com/carstenartur/Regelsuche/pull/1622",
+      "discussion_items": [
+        {
+          "url": "https://github.com/carstenartur/Regelsuche/pull/1622#issuecomment-7589646314",
+          "id": 7589646314,
+          "created_at": "2026-12-10T14:40:10Z",
+          "updated_at": "2026-12-10T17:46:24Z",
+          "body_sha256": "2bdf517a2d765d10954da240acf62e80a94e17f97cf6708431df5e2ec4007b58"
+        }
+      ]
+    },
+    {
+      "pull_request": 1623,
+      "body_sha256": "db6d5aa520ff0b1824877e0cfa15b2387a37b310d11fd327a7250cbf6f43b674",
+      "github_updated_at": "2026-12-10T14:32:12Z",
+      "retrieved_at": "2026-12-12T15:05:30.268Z",
+      "source": "https://github.com/carstenartur/Regelsuche/pull/1623",
+      "discussion_items": []
+    },
+    {
+      "pull_request": 1624,
+      "body_sha256": "4947fb9009eb172c001e012b534c687136c367c374c9d11b51e21f27fd304a78",
+      "github_updated_at": "2026-12-10T18:36:21Z",
+      "retrieved_at": "2026-12-12T15:05:30.268Z",
+      "source": "https://github.com/carstenartur/Regelsuche/pull/1624",
+      "discussion_items": [
+        {
+          "url": "https://github.com/carstenartur/Regelsuche/pull/1624#issuecomment-7596453794",
+          "id": 7596453794,
+          "created_at": "2026-12-10T18:36:21Z",
+          "updated_at": "2026-12-10T18:36:21Z",
+          "body_sha256": "243af93302fa37f362f819fdf0df2ebfddb01f097389f0a23c369ec1012f1bb6"
+        }
+      ]
+    },
+    {
+      "pull_request": 1625,
+      "body_sha256": "6bbafb6e21b00cbfff8e8fadacc24c2d1e532f83ddaf8f008cc39ee1025735b4",
+      "github_updated_at": "2026-12-10T17:46:27Z",
+      "retrieved_at": "2026-12-12T15:05:30.268Z",
+      "source": "https://github.com/carstenartur/Regelsuche/pull/1625",
+      "discussion_items": [
+        {
+          "url": "https://github.com/carstenartur/Regelsuche/pull/1625#issuecomment-7591562533",
+          "id": 7591562533,
+          "created_at": "2026-12-10T15:43:43Z",
+          "updated_at": "2026-12-10T17:46:27Z",
+          "body_sha256": "f16b5763919c5f5799324180a67c82518cd1c6cb5ad88cd9c533ecb94bb8800f"
+        }
+      ]
+    },
+    {
+      "pull_request": 1626,
+      "body_sha256": "74236b1626462970b573eeb884c09db75d0a7c9a44d7620c37a722da7f9c6f82",
+      "github_updated_at": "2026-12-10T20:34:22Z",
+      "retrieved_at": "2026-12-12T15:05:30.268Z",
+      "source": "https://github.com/carstenartur/Regelsuche/pull/1626",
+      "discussion_items": [
+        {
+          "url": "https://github.com/carstenartur/Regelsuche/pull/1626#issuecomment-7596511265",
+          "id": 7596511265,
+          "created_at": "2026-12-10T18:38:30Z",
+          "updated_at": "2026-12-10T18:38:30Z",
+          "body_sha256": "e3c11078aec6e3ab0f4887b6e273a9012cbb8b037e3905918d13aba5336ba67e"
+        },
+        {
+          "url": "https://github.com/carstenartur/Regelsuche/pull/1626#issuecomment-7599623477",
+          "id": 7599623477,
+          "created_at": "2026-12-10T20:34:22Z",
+          "updated_at": "2026-12-10T20:34:22Z",
+          "body_sha256": "3f7264aa014cdeafc4604a1b85446242ab21f77a12a5c3d44e4aa01ca07b304b"
+        }
+      ]
+    },
+    {
+      "pull_request": 1627,
+      "body_sha256": "17d47309366417d0f14cff3660944fff3ae25f5179feb09f8720a9e08b6ba854",
+      "github_updated_at": "2026-12-10T19:34:17Z",
+      "retrieved_at": "2026-12-12T15:05:30.268Z",
+      "source": "https://github.com/carstenartur/Regelsuche/pull/1627",
+      "discussion_items": [
+        {
+          "url": "https://github.com/carstenartur/Regelsuche/pull/1627#issuecomment-7598006929",
+          "id": 7598006929,
+          "created_at": "2026-12-10T19:34:17Z",
+          "updated_at": "2026-12-10T19:34:17Z",
+          "body_sha256": "4faf632cb47997d8d4c056f2413edb0c841d2ce1847fc950ffc387264a737549"
+        }
+      ]
+    },
+    {
+      "pull_request": 1628,
+      "body_sha256": "c9829211d83068902b543ac9a4fab9e2ba1df4ab2c9922fb85c50e07434a6c5f",
+      "github_updated_at": "2026-12-10T20:45:56Z",
+      "retrieved_at": "2026-12-12T15:05:30.268Z",
+      "source": "https://github.com/carstenartur/Regelsuche/pull/1628",
+      "discussion_items": []
+    },
+    {
+      "pull_request": 1629,
+      "body_sha256": "f25dfc24ae58bcfbef64c4ab734ffd70529e8ad6767677e7fbd1f198ee85cee5",
+      "github_updated_at": "2026-12-10T19:02:17Z",
+      "retrieved_at": "2026-12-12T15:05:30.268Z",
+      "source": "https://github.com/carstenartur/Regelsuche/pull/1629",
+      "discussion_items": [
+        {
+          "url": "https://github.com/carstenartur/Regelsuche/pull/1629#issuecomment-7596454538",
+          "id": 7596454538,
+          "created_at": "2026-12-10T18:36:23Z",
+          "updated_at": "2026-12-10T18:36:23Z",
+          "body_sha256": "d4cdee94ba65f47043a18ff208bf86468c3567585f58df15002e1847efeaa68b"
+        }
+      ]
+    },
+    {
+      "pull_request": 1630,
+      "body_sha256": "cb2ab12caaf9eb0a6374104c49f69537362d6050be97ed794c16381765df472c",
+      "github_updated_at": "2026-12-11T02:42:53Z",
+      "retrieved_at": "2026-12-12T15:05:30.268Z",
+      "source": "https://github.com/carstenartur/Regelsuche/pull/1630",
+      "discussion_items": [
+        {
+          "url": "https://github.com/carstenartur/Regelsuche/pull/1630#issuecomment-7596585354",
+          "id": 7596585354,
+          "created_at": "2026-12-10T18:41:17Z",
+          "updated_at": "2026-12-10T18:41:17Z",
+          "body_sha256": "b1026c58207f039b6346f2fd0ac7e2700415ccedefb5ea8f46209c2c7d494be6"
+        },
+        {
+          "url": "https://github.com/carstenartur/Regelsuche/pull/1630#issuecomment-7599617360",
+          "id": 7599617360,
+          "created_at": "2026-12-10T20:34:09Z",
+          "updated_at": "2026-12-10T20:35:57Z",
+          "body_sha256": "1a88952ba191b0b5ff4f76d8e030ab2a5a4c2ba35869eecf7a30449c6578374e"
+        },
+        {
+          "url": "https://github.com/carstenartur/Regelsuche/pull/1630#issuecomment-7607919566",
+          "id": 7607919566,
+          "created_at": "2026-12-11T02:42:53Z",
+          "updated_at": "2026-12-11T02:42:53Z",
+          "body_sha256": "0c960585dded29cd1b6c33232c4ea272c8e69e7117ca5ade934a5eb1b2d4a476"
+        }
+      ]
+    },
+    {
+      "pull_request": 1631,
+      "body_sha256": "11e74170856cc45688754a4f63ce3d3f16c1b57b8921509929dcecc2138802c7",
+      "github_updated_at": "2026-12-10T21:04:23Z",
+      "retrieved_at": "2026-12-12T15:05:31.796Z",
+      "source": "https://github.com/carstenartur/Regelsuche/pull/1631",
+      "discussion_items": []
+    },
+    {
+      "pull_request": 1632,
+      "body_sha256": "6ac29958000c8757796df43b0b0ff02934016efba6fb03fef9baf61519372bf9",
+      "github_updated_at": "2026-12-11T00:12:04Z",
+      "retrieved_at": "2026-12-12T15:05:31.796Z",
+      "source": "https://github.com/carstenartur/Regelsuche/pull/1632",
+      "discussion_items": []
+    },
+    {
+      "pull_request": 1633,
+      "body_sha256": "b231d38add629ea3725adfeb162073955afb445d34d1f312a0bb9c48734e861c",
+      "github_updated_at": "2026-12-10T23:42:13Z",
+      "retrieved_at": "2026-12-12T15:05:31.796Z",
+      "source": "https://github.com/carstenartur/Regelsuche/pull/1633",
+      "discussion_items": [
+        {
+          "url": "https://github.com/carstenartur/Regelsuche/pull/1633#issuecomment-7604302585",
+          "id": 7604302585,
+          "created_at": "2026-12-10T23:42:13Z",
+          "updated_at": "2026-12-10T23:42:13Z",
+          "body_sha256": "34c1b5e3ac94fe624be5cfd7516bbf59f4a118d88b56602b11a38286049dd4c4"
+        }
+      ]
+    },
+    {
+      "pull_request": 1634,
+      "body_sha256": "abe9eda37bd7cba0590004796d7e44e4f170e6493e16d242546286a2e0d3e6ee",
+      "github_updated_at": "2026-12-10T23:42:15Z",
+      "retrieved_at": "2026-12-12T15:05:31.796Z",
+      "source": "https://github.com/carstenartur/Regelsuche/pull/1634",
+      "discussion_items": [
+        {
+          "url": "https://github.com/carstenartur/Regelsuche/pull/1634#issuecomment-7604303159",
+          "id": 7604303159,
+          "created_at": "2026-12-10T23:42:15Z",
+          "updated_at": "2026-12-10T23:42:15Z",
+          "body_sha256": "18898814239dc97d0372bb346ab07fb9764a0b5c4ddddd7933ae8721763af289"
+        }
+      ]
+    },
+    {
+      "pull_request": 1635,
+      "body_sha256": "787a4293c93ee05a1ac95726813f624b64e1db2686698afa8520dd262d86d967",
+      "github_updated_at": "2026-12-11T02:01:36Z",
+      "retrieved_at": "2026-12-12T15:05:31.796Z",
+      "source": "https://github.com/carstenartur/Regelsuche/pull/1635",
+      "discussion_items": []
+    },
+    {
+      "pull_request": 1636,
+      "body_sha256": "99f578a6c4928a5b08e6322190d9eaee40695e6e3d1d04fe3548a10618a021c1",
+      "github_updated_at": "2026-12-11T00:12:24Z",
+      "retrieved_at": "2026-12-12T15:05:31.796Z",
+      "source": "https://github.com/carstenartur/Regelsuche/pull/1636",
+      "discussion_items": []
+    },
+    {
+      "pull_request": 1637,
+      "body_sha256": "1447ca416dc69d42905f72b3c437da882f57f28e6c8e3ba974870824d7fac527",
+      "github_updated_at": "2026-12-11T00:12:42Z",
+      "retrieved_at": "2026-12-12T15:05:31.796Z",
+      "source": "https://github.com/carstenartur/Regelsuche/pull/1637",
+      "discussion_items": [
+        {
+          "url": "https://github.com/carstenartur/Regelsuche/pull/1637#issuecomment-7601852518",
+          "id": 7601852518,
+          "created_at": "2026-12-10T21:58:28Z",
+          "updated_at": "2026-12-10T22:01:58Z",
+          "body_sha256": "ac5e1df7b8b69ed1b8988f8ee81ccb2d8361a342df1143e733fffd4a2f0f2ea1"
+        }
+      ]
+    },
+    {
+      "pull_request": 1638,
+      "body_sha256": "1b803eb8a895212dffd0fe799194f7ead6715cc712a7849bebc65d16da637acb",
+      "github_updated_at": "2026-12-11T04:36:52Z",
+      "retrieved_at": "2026-12-12T15:05:31.796Z",
+      "source": "https://github.com/carstenartur/Regelsuche/pull/1638",
+      "discussion_items": [
+        {
+          "url": "https://github.com/carstenartur/Regelsuche/pull/1638#issuecomment-7609994404",
+          "id": 7609994404,
+          "created_at": "2026-12-11T04:36:52Z",
+          "updated_at": "2026-12-11T04:36:52Z",
+          "body_sha256": "c653257007e135c732d9838c0ef4acae35e407e42578c1c4383372102dff8e88"
+        }
+      ]
+    },
+    {
+      "pull_request": 1639,
+      "body_sha256": "6bc9bb25a1801f8da5d10cbb66426bee0904aa0c20634fd4a62bf8877759dcfb",
+      "github_updated_at": "2026-12-11T04:36:53Z",
+      "retrieved_at": "2026-12-12T15:05:31.796Z",
+      "source": "https://github.com/carstenartur/Regelsuche/pull/1639",
+      "discussion_items": [
+        {
+          "url": "https://github.com/carstenartur/Regelsuche/pull/1639#issuecomment-7609994918",
+          "id": 7609994918,
+          "created_at": "2026-12-11T04:36:53Z",
+          "updated_at": "2026-12-11T04:36:53Z",
+          "body_sha256": "c7af33ad83e89fb0822701c042fa3766fb6c049e91ebc63a7853b75ed937d171"
+        }
+      ]
+    },
+    {
+      "pull_request": 1640,
+      "body_sha256": "18d0234bc4818aa893b4288f1106283c2d3398cc6416f8746c6e624349de4c77",
+      "github_updated_at": "2026-12-11T04:37:39Z",
+      "retrieved_at": "2026-12-12T15:05:31.796Z",
+      "source": "https://github.com/carstenartur/Regelsuche/pull/1640",
+      "discussion_items": [
+        {
+          "url": "https://github.com/carstenartur/Regelsuche/pull/1640#issuecomment-7610007910",
+          "id": 7610007910,
+          "created_at": "2026-12-11T04:37:39Z",
+          "updated_at": "2026-12-11T04:37:39Z",
+          "body_sha256": "d353690909ab7340e2af3eae9a29cf78153c7202876bf442d39fb68b38b9edae"
+        }
+      ]
+    },
+    {
+      "pull_request": 1641,
+      "body_sha256": "63cd1d330690631415c9d9c35556aa0c0df70eb9f52bbd5f3d8d1cd02cee11d0",
+      "github_updated_at": "2026-12-11T01:35:31Z",
+      "retrieved_at": "2026-12-12T15:05:31.796Z",
+      "source": "https://github.com/carstenartur/Regelsuche/pull/1641",
+      "discussion_items": []
+    },
+    {
+      "pull_request": 1642,
+      "body_sha256": "ff65fe90b51e826cb11396e0e010157ee7e4d57be33ecdeaa064b79631d62706",
+      "github_updated_at": "2026-12-11T08:13:30Z",
+      "retrieved_at": "2026-12-12T15:05:31.796Z",
+      "source": "https://github.com/carstenartur/Regelsuche/pull/1642",
+      "discussion_items": [
+        {
+          "url": "https://github.com/carstenartur/Regelsuche/pull/1642#issuecomment-7602804459",
+          "id": 7602804459,
+          "created_at": "2026-12-10T22:37:22Z",
+          "updated_at": "2026-12-11T04:36:34Z",
+          "body_sha256": "d8acb80f7a9adf673785e9d4fca50547f15a4310ec3815e8408e6760e4766b73"
+        }
+      ]
+    },
+    {
+      "pull_request": 1643,
+      "body_sha256": "acc3036b8dad7d687badd2f4a7a75b4c52bfd7ddb71590b715152207d9e84a68",
+      "github_updated_at": "2026-12-11T02:41:38Z",
+      "retrieved_at": "2026-12-12T15:05:31.796Z",
+      "source": "https://github.com/carstenartur/Regelsuche/pull/1643",
+      "discussion_items": []
+    },
+    {
+      "pull_request": 1644,
+      "body_sha256": "3f895699c4c04104d48d6e39947fa3d9f80f93afe0b829cb174b4d05042bb2c8",
+      "github_updated_at": "2026-12-11T02:38:52Z",
+      "retrieved_at": "2026-12-12T15:05:31.796Z",
+      "source": "https://github.com/carstenartur/Regelsuche/pull/1644",
+      "discussion_items": []
+    },
+    {
+      "pull_request": 1645,
+      "body_sha256": "19a6b898d183dd4eec9bb9aaad5edecb060715272e82c09e95bac1ed99726589",
+      "github_updated_at": "2026-12-11T08:43:43Z",
+      "retrieved_at": "2026-12-12T15:05:31.796Z",
+      "source": "https://github.com/carstenartur/Regelsuche/pull/1645",
+      "discussion_items": [
+        {
+          "url": "https://github.com/carstenartur/Regelsuche/pull/1645#issuecomment-7607961482",
+          "id": 7607961482,
+          "created_at": "2026-12-11T02:45:11Z",
+          "updated_at": "2026-12-11T02:45:11Z",
+          "body_sha256": "32bc7c565df410e1d7a9064e38ffd575243c8d9c5bb264d98dbcdf0fd4326e33"
+        }
+      ]
+    },
+    {
+      "pull_request": 1646,
+      "body_sha256": "faee0454c17a97c360253c222fa0dc28e9c953381b5c2cb630fb7f6e7e3f991e",
+      "github_updated_at": "2026-12-11T09:20:41Z",
+      "retrieved_at": "2026-12-12T15:05:31.796Z",
+      "source": "https://github.com/carstenartur/Regelsuche/pull/1646",
+      "discussion_items": []
+    },
+    {
+      "pull_request": 1647,
+      "body_sha256": "a4add061ce8696be50d29e84c95cf5ea4c248e299ffb43a580bd5d3c24b40157",
+      "github_updated_at": "2026-12-11T09:30:36Z",
+      "retrieved_at": "2026-12-12T15:05:31.796Z",
+      "source": "https://github.com/carstenartur/Regelsuche/pull/1647",
+      "discussion_items": []
+    },
+    {
+      "pull_request": 1648,
+      "body_sha256": "99f10282bcc03e34257b4331b76823ff359c3a6560524f9e0c1f5c3a8063d5ea",
+      "github_updated_at": "2026-12-11T09:32:30Z",
+      "retrieved_at": "2026-12-12T15:05:31.796Z",
+      "source": "https://github.com/carstenartur/Regelsuche/pull/1648",
+      "discussion_items": []
+    },
+    {
+      "pull_request": 1649,
+      "body_sha256": "d0490ddb432ded3355262f7c38955dd7ed141a6f9d45369c1411974aa48d1144",
+      "github_updated_at": "2026-12-11T09:34:13Z",
+      "retrieved_at": "2026-12-12T15:05:31.796Z",
+      "source": "https://github.com/carstenartur/Regelsuche/pull/1649",
+      "discussion_items": [
+        {
+          "url": "https://github.com/carstenartur/Regelsuche/pull/1649#issuecomment-7606706069",
+          "id": 7606706069,
+          "created_at": "2026-12-11T01:38:09Z",
+          "updated_at": "2026-12-11T03:35:13Z",
+          "body_sha256": "cc4678af00b30c912346fdf824863f6b0255b298e511f1f39db5683867771929"
+        }
+      ]
+    },
+    {
+      "pull_request": 1650,
+      "body_sha256": "4e7106943ab7b1eacfe2a34a959126bfcccf945f988695797bed9deaf366151a",
+      "github_updated_at": "2026-12-11T08:43:44Z",
+      "retrieved_at": "2026-12-12T15:05:31.796Z",
+      "source": "https://github.com/carstenartur/Regelsuche/pull/1650",
+      "discussion_items": [
+        {
+          "url": "https://github.com/carstenartur/Regelsuche/pull/1650#issuecomment-7612461284",
+          "id": 7612461284,
+          "created_at": "2026-12-11T06:43:05Z",
+          "updated_at": "2026-12-11T06:43:05Z",
+          "body_sha256": "c170efefed9af9a77ec458a9a734e3fc2a1732422ca3c0b27ffbe277dc9f61f4"
+        }
+      ]
+    },
+    {
+      "pull_request": 1651,
+      "body_sha256": "6a2161cdc094f9ad1d53efc525a20e21448b6b946fc3aea547f35dbf20c429e1",
+      "github_updated_at": "2026-12-11T03:38:06Z",
+      "retrieved_at": "2026-12-12T15:05:31.796Z",
+      "source": "https://github.com/carstenartur/Regelsuche/pull/1651",
+      "discussion_items": []
+    },
+    {
+      "pull_request": 1652,
+      "body_sha256": "c0c140c1001d71d739c9611daabbaf0151fb61918a8d1f1e83d56646fa66730b",
+      "github_updated_at": "2026-12-11T06:12:16Z",
+      "retrieved_at": "2026-12-12T15:05:31.796Z",
+      "source": "https://github.com/carstenartur/Regelsuche/pull/1652",
+      "discussion_items": []
+    },
+    {
+      "pull_request": 1653,
+      "body_sha256": "c55b7626df364bdd30854127ae767eb4ce8772415f20d3d811d0a216eacbd8a9",
+      "github_updated_at": "2026-12-11T06:10:01Z",
+      "retrieved_at": "2026-12-12T15:05:31.796Z",
+      "source": "https://github.com/carstenartur/Regelsuche/pull/1653",
+      "discussion_items": []
+    },
+    {
+      "pull_request": 1655,
+      "body_sha256": "57b591d3e72d25607b52ad611b42e889010df54c58c36ad01d1b43456245efbe",
+      "github_updated_at": "2026-12-11T06:57:25Z",
+      "retrieved_at": "2026-12-12T15:05:31.796Z",
+      "source": "https://github.com/carstenartur/Regelsuche/pull/1655",
+      "discussion_items": []
+    },
+    {
+      "pull_request": 1656,
+      "body_sha256": "4ab1dd880c96240ddfd0715ef4111bf91b94ce50d6a8d8119643eed0eafebd5f",
+      "github_updated_at": "2026-12-11T13:29:11Z",
+      "retrieved_at": "2026-12-12T15:05:31.796Z",
+      "source": "https://github.com/carstenartur/Regelsuche/pull/1656",
+      "discussion_items": []
+    },
+    {
+      "pull_request": 1657,
+      "body_sha256": "fd80285b2c24c12cd9dadc3878150ba7f5388c620b1e6b29acd0eb42f56329e6",
+      "github_updated_at": "2026-12-11T13:57:04Z",
+      "retrieved_at": "2026-12-12T15:05:33.367Z",
+      "source": "https://github.com/carstenartur/Regelsuche/pull/1657",
+      "discussion_items": []
+    },
+    {
+      "pull_request": 1658,
+      "body_sha256": "50a3f5d26ec094e578e9719dc70a02fbcbea86042fb7d0e4774782f6f3c57a67",
+      "github_updated_at": "2026-12-11T14:48:26Z",
+      "retrieved_at": "2026-12-12T15:05:33.367Z",
+      "source": "https://github.com/carstenartur/Regelsuche/pull/1658",
+      "discussion_items": []
+    },
+    {
+      "pull_request": 1659,
+      "body_sha256": "b0d95cfe8dc3343a2fb1fdc17d4380af0a4ab13a6530b029e565a528b913ec87",
+      "github_updated_at": "2026-12-11T13:21:33Z",
+      "retrieved_at": "2026-12-12T15:05:33.367Z",
+      "source": "https://github.com/carstenartur/Regelsuche/pull/1659",
+      "discussion_items": []
+    },
+    {
+      "pull_request": 1661,
+      "body_sha256": "3907f109b5135ce35491c4cd85263d14c9ddce1e46ef321a44858b4f3924e700",
+      "github_updated_at": "2026-12-11T15:38:07Z",
+      "retrieved_at": "2026-12-12T15:05:33.367Z",
+      "source": "https://github.com/carstenartur/Regelsuche/pull/1661",
+      "discussion_items": []
+    },
+    {
+      "pull_request": 1662,
+      "body_sha256": "93bf6192a72fa6e71f137039263bf538033d263f55cbd85facb064f635ee0aa3",
+      "github_updated_at": "2026-12-12T00:06:32Z",
+      "retrieved_at": "2026-12-12T15:05:33.367Z",
+      "source": "https://github.com/carstenartur/Regelsuche/pull/1662",
+      "discussion_items": []
+    },
+    {
+      "pull_request": 1663,
+      "body_sha256": "1c61ea7b4982e76fa417dcfafa5ecabba5bbb9588c6e71b830bd6d9837dbd214",
+      "github_updated_at": "2026-12-12T00:04:57Z",
+      "retrieved_at": "2026-12-12T15:05:33.367Z",
+      "source": "https://github.com/carstenartur/Regelsuche/pull/1663",
+      "discussion_items": [
+        {
+          "url": "https://github.com/carstenartur/Regelsuche/pull/1663#issuecomment-7631064969",
+          "id": 7631064969,
+          "created_at": "2026-12-11T18:45:41Z",
+          "updated_at": "2026-12-11T18:45:41Z",
+          "body_sha256": "d80bd9badfc0c409e00d50ca817f476c5c599b6c0b51bd2062d6587819c3ad60"
+        }
+      ]
+    },
+    {
+      "pull_request": 1664,
+      "body_sha256": "3472431e83c3342f115ad774ce55d2140e3667b4c7293ea86e86642d894a23f2",
+      "github_updated_at": "2026-12-12T00:05:20Z",
+      "retrieved_at": "2026-12-12T15:05:33.367Z",
+      "source": "https://github.com/carstenartur/Regelsuche/pull/1664",
+      "discussion_items": []
+    },
+    {
+      "pull_request": 1665,
+      "body_sha256": "e07df3ec2b17e9a2ce4bacde8d0fe25194c9d7a7b904fb73a4ca27404aac3268",
+      "github_updated_at": "2026-12-12T05:01:06Z",
+      "retrieved_at": "2026-12-12T15:05:33.367Z",
+      "source": "https://github.com/carstenartur/Regelsuche/pull/1665",
+      "discussion_items": [
+        {
+          "url": "https://github.com/carstenartur/Regelsuche/pull/1665#issuecomment-7641345021",
+          "id": 7641345021,
+          "created_at": "2026-12-12T01:32:58Z",
+          "updated_at": "2026-12-12T03:45:51Z",
+          "body_sha256": "784df56bd43db1d718ac7f6c18a96b45ab444c4427c1736bffc994e94ea70526"
+        }
+      ]
+    },
+    {
+      "pull_request": 1666,
+      "body_sha256": "fe13d10fc1f84c7cdb3ddde13569645ee88d3f3da21123b7f4d14a53fc2af102",
+      "github_updated_at": "2026-12-12T03:05:24Z",
+      "retrieved_at": "2026-12-12T15:05:33.367Z",
+      "source": "https://github.com/carstenartur/Regelsuche/pull/1666",
+      "discussion_items": []
+    },
+    {
+      "pull_request": 1667,
+      "body_sha256": "241db147ceb2621a323158ba0a13521141cd50cfcb5a1c0e8c91fb43678948d2",
+      "github_updated_at": "2026-12-12T06:22:41Z",
+      "retrieved_at": "2026-12-12T15:05:33.367Z",
+      "source": "https://github.com/carstenartur/Regelsuche/pull/1667",
+      "discussion_items": []
+    },
+    {
+      "pull_request": 1668,
+      "body_sha256": "ba44e344070e55971f2d59f1c1d06ec8fcd9878b0002687cb2c24e8ffbf8f12c",
+      "github_updated_at": "2026-12-12T06:24:32Z",
+      "retrieved_at": "2026-12-12T15:05:33.367Z",
+      "source": "https://github.com/carstenartur/Regelsuche/pull/1668",
+      "discussion_items": []
+    },
+    {
+      "pull_request": 1669,
+      "body_sha256": "3857fb65fc7929c0a5c0b4000c248a0a7363387673b73b0e92cafce19b496864",
+      "github_updated_at": "2026-12-12T06:38:23Z",
+      "retrieved_at": "2026-12-12T15:05:33.367Z",
+      "source": "https://github.com/carstenartur/Regelsuche/pull/1669",
+      "discussion_items": []
+    },
+    {
+      "pull_request": 1670,
+      "body_sha256": "fecb8921df8b0797332ea1c7453685399c63ef316990713fc4a2d430827af996",
+      "github_updated_at": "2026-12-12T07:32:55Z",
+      "retrieved_at": "2026-12-12T15:05:33.367Z",
+      "source": "https://github.com/carstenartur/Regelsuche/pull/1670",
+      "discussion_items": []
+    },
+    {
+      "pull_request": 1671,
+      "body_sha256": "d1415f3c717a723dca1bc3195c10322888fd0fae9ef940b3202f5aa698cf3217",
+      "github_updated_at": "2026-12-12T07:32:53Z",
+      "retrieved_at": "2026-12-12T15:05:33.367Z",
+      "source": "https://github.com/carstenartur/Regelsuche/pull/1671",
+      "discussion_items": []
+    },
+    {
+      "pull_request": 1672,
+      "body_sha256": "2e561e0eb9dd13bd58ee07d7a3b7eb13b86aded5203ad2db983d9adeb1039b71",
+      "github_updated_at": "2026-12-12T09:54:42Z",
+      "retrieved_at": "2026-12-12T15:05:33.367Z",
+      "source": "https://github.com/carstenartur/Regelsuche/pull/1672",
+      "discussion_items": []
+    },
+    {
+      "pull_request": 1673,
+      "body_sha256": "d9c2a5d53a85f8a162be4e11eb9283b5e563e9561628786455b044513c3c60bc",
+      "github_updated_at": "2026-12-12T10:28:31Z",
+      "retrieved_at": "2026-12-12T15:05:33.367Z",
+      "source": "https://github.com/carstenartur/Regelsuche/pull/1673",
+      "discussion_items": []
+    },
+    {
+      "pull_request": 1674,
+      "body_sha256": "a7b7f6738f2b3908a36b39841e84044c40ee65f274b5d81632e64568781d5ff9",
+      "github_updated_at": "2026-12-12T10:36:20Z",
+      "retrieved_at": "2026-12-12T15:05:33.367Z",
+      "source": "https://github.com/carstenartur/Regelsuche/pull/1674",
+      "discussion_items": []
+    },
+    {
+      "pull_request": 1675,
+      "body_sha256": "6018095ab1f757aee46f05b6fb87c1453524d6d4115ffca7b844ba0fe719cec6",
+      "github_updated_at": "2026-12-12T10:48:49Z",
+      "retrieved_at": "2026-12-12T15:05:33.367Z",
+      "source": "https://github.com/carstenartur/Regelsuche/pull/1675",
+      "discussion_items": []
+    },
+    {
+      "pull_request": 1676,
+      "body_sha256": "e0049e048d6bf81c5628b754b132e2deacb3ea6ce810889c7bdd7ae9ef8f9ac3",
+      "github_updated_at": "2026-12-12T14:36:10Z",
+      "retrieved_at": "2026-12-12T15:05:33.367Z",
+      "source": "https://github.com/carstenartur/Regelsuche/pull/1676",
+      "discussion_items": []
+    },
+    {
+      "pull_request": 1677,
+      "body_sha256": "c46236364eab4f94047a5da6640bb314ea1f0114b622b8892a44d2d64d223d79",
+      "github_updated_at": "2026-12-12T14:36:09Z",
+      "retrieved_at": "2026-12-12T15:05:33.367Z",
+      "source": "https://github.com/carstenartur/Regelsuche/pull/1677",
+      "discussion_items": []
+    },
+    {
+      "pull_request": 1678,
+      "body_sha256": "91b07d6979e2b33cd1213550f4e9227a2b6eca8fdf31f6e144922063aeef970f",
+      "github_updated_at": "2026-12-12T14:39:08Z",
+      "retrieved_at": "2026-12-12T15:05:33.367Z",
+      "source": "https://github.com/carstenartur/Regelsuche/pull/1678",
+      "discussion_items": []
+    },
+    {
+      "pull_request": 1679,
+      "body_sha256": "32c4a7dcbd3f1465bc4e4285548d27981e126a64eb167dff3cafb314d129c9a1",
+      "github_updated_at": "2026-12-12T14:39:10Z",
+      "retrieved_at": "2026-12-12T15:05:33.367Z",
+      "source": "https://github.com/carstenartur/Regelsuche/pull/1679",
+      "discussion_items": []
+    },
+    {
+      "pull_request": 1680,
+      "body_sha256": "5a0488e11bd7c71ff70f2450cb1c930879249ce3f4ce744764cee37877d253f7",
+      "github_updated_at": "2026-12-12T14:39:14Z",
+      "retrieved_at": "2026-12-12T15:05:33.367Z",
+      "source": "https://github.com/carstenartur/Regelsuche/pull/1680",
+      "discussion_items": []
+    },
+    {
+      "pull_request": 1681,
+      "body_sha256": "33ee62b6ad79e7b23a4431abf0633abef7d91cc3d206ece3a356d2abe9e0a659",
+      "github_updated_at": "2026-12-12T14:36:07Z",
+      "retrieved_at": "2026-12-12T15:05:33.367Z",
+      "source": "https://github.com/carstenartur/Regelsuche/pull/1681",
+      "discussion_items": [
+        {
+          "url": "https://github.com/carstenartur/Regelsuche/pull/1681#issuecomment-7651755337",
+          "id": 7651755337,
+          "created_at": "2026-12-12T12:41:12Z",
+          "updated_at": "2026-12-12T12:41:12Z",
+          "body_sha256": "668e1ec89cd3fca0380d96a53052c9f3e14d778206fef0e46496cb73b807545f"
+        }
+      ]
+    },
+    {
+      "pull_request": 1682,
+      "body_sha256": "f3a15bc173d82ed4fc7583c4d100fa6275950e4d3706d9780a49170c2d70a700",
+      "github_updated_at": "2026-12-12T12:47:42Z",
+      "retrieved_at": "2026-12-12T15:05:33.367Z",
+      "source": "https://github.com/carstenartur/Regelsuche/pull/1682",
+      "discussion_items": []
+    },
+    {
+      "pull_request": 1683,
+      "body_sha256": "dac41d76d266279a4ca624fc4813072106313f6de8348d784fdca9d722e6f702",
+      "github_updated_at": "2026-12-12T12:47:43Z",
+      "retrieved_at": "2026-12-12T15:05:34.762Z",
+      "source": "https://github.com/carstenartur/Regelsuche/pull/1683",
+      "discussion_items": []
+    },
+    {
+      "pull_request": 1684,
+      "body_sha256": "d99389ee0e580762bd9c3c104e9a72bf161972a04dd1756557ea314ac060d19f",
+      "github_updated_at": "2026-12-12T12:47:43Z",
+      "retrieved_at": "2026-12-12T15:05:34.762Z",
+      "source": "https://github.com/carstenartur/Regelsuche/pull/1684",
+      "discussion_items": []
+    },
+    {
+      "pull_request": 1685,
+      "body_sha256": "a34df6ff92668f6ad7c5b1d380e29f2a10534965d5038c2f1b210b5485fc804b",
+      "github_updated_at": "2026-12-12T15:05:11Z",
+      "retrieved_at": "2026-12-12T15:05:34.762Z",
+      "source": "https://github.com/carstenartur/Regelsuche/pull/1685",
+      "discussion_items": []
+    },
+    {
+      "pull_request": 1686,
+      "body_sha256": "581e6dfb8e19d0ceb1af1532eb8e4e3daef902bac25c21399bcf9c6d793a5f5f",
+      "github_updated_at": "2026-12-12T13:21:38Z",
+      "retrieved_at": "2026-12-12T15:05:34.762Z",
+      "source": "https://github.com/carstenartur/Regelsuche/pull/1686",
+      "discussion_items": []
+    },
+    {
+      "pull_request": 1687,
+      "body_sha256": "867b63b172c0e628770113f4d63cbefd6e7f730776d6292645aa492f03cfc0f7",
+      "github_updated_at": "2026-12-12T14:03:54Z",
+      "retrieved_at": "2026-12-12T15:05:34.762Z",
+      "source": "https://github.com/carstenartur/Regelsuche/pull/1687",
+      "discussion_items": []
+    },
+    {
+      "pull_request": 1688,
+      "body_sha256": "50403d9637f3d1a82b7be1d8bcd9e774665b9863922169b20f4b774551014a58",
+      "github_updated_at": "2026-12-12T14:42:31Z",
+      "retrieved_at": "2026-12-12T15:05:34.762Z",
+      "source": "https://github.com/carstenartur/Regelsuche/pull/1688",
+      "discussion_items": []
+    },
+    {
+      "pull_request": 1689,
+      "body_sha256": "34d3d3e9ec912e54281817d512ff1fc721f18d56dbf315e91a3334454da03c2c",
+      "github_updated_at": "2026-12-12T14:20:42Z",
+      "retrieved_at": "2026-12-12T15:05:34.762Z",
+      "source": "https://github.com/carstenartur/Regelsuche/pull/1689",
+      "discussion_items": []
+    },
+    {
+      "pull_request": 1690,
+      "body_sha256": "b09acbfdb6528857e8afadd29f3cc348925ae44258890623b27262e717cffc2d",
+      "github_updated_at": "2026-12-12T14:33:29Z",
+      "retrieved_at": "2026-12-12T15:05:34.762Z",
+      "source": "https://github.com/carstenartur/Regelsuche/pull/1690",
+      "discussion_items": []
+    },
+    {
+      "pull_request": 1691,
+      "body_sha256": "f2a7bf4ffdc72519aa8a1deaec748a500277a704953c19dae817a94987295820",
+      "github_updated_at": "2026-12-12T14:49:37Z",
+      "retrieved_at": "2026-12-12T15:05:34.762Z",
+      "source": "https://github.com/carstenartur/Regelsuche/pull/1691",
+      "discussion_items": []
+    }
+  ],
+  "remaining_steps": [
+    "Integrate any remaining authorized changes and rebind the final PR/issue interval.",
+    "Record actual final main and release metadata/tag commits.",
+    "Complete final source, full CI, release dry-run and artifact/consumer gates without changing their policies.",
+    "Bind final release notes and artifacts through RELEASE-MANIFEST.txt and SHA256SUMS.txt."
+  ]
+}

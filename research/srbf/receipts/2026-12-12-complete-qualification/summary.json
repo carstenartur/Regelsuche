@@ -92,8 +92,31 @@
     "initial_native_attempt": "exit 137 during compile retained separately"
   },
   "local_maven_profile": "refused at explicit AF_UNIX preflight before test replay",
-  "hosted_complete_srbf": "pending a concrete hosted execution",
-  "current_cava_container": "pending a concrete execution at the new adapter commit",
+  "hosted_complete_srbf": {
+    "status": "qualified_framework_only",
+    "source_commit": "95ea27347dd378a42e3ffb490cc36ae745f6d678",
+    "run_id": 48989243072,
+    "job_id": 150679713138,
+    "artifact_id": 16624096887,
+    "receipt": "hosted-95ea/qualification.json",
+    "independent_review": "hosted-95ea/independent-review.json",
+    "collected_and_unique_junit_cases": 2324,
+    "passed": 2313,
+    "failures": 0,
+    "errors": 0,
+    "optional_skips": 10,
+    "expected_xfail": 1,
+    "fixture_tests_passed": 951,
+    "original_hooks_passed": 4,
+    "sdk_runtime_bound": false
+  },
+  "current_cava_container": {
+    "status": "pending_new_product_execution",
+    "failed_source_commit": "95ea27347dd378a42e3ffb490cc36ae745f6d678",
+    "product_run_id": 48989249445,
+    "new_cava_phase": "not reached after LogIntegralDiscoveryTest failure",
+    "scope": "The green SRBF framework run does not qualify a changed Regelsuche SDK, adapter, CAVA container or later main tree."
+  },
   "source_bindings": "source-bindings.json",
   "raw_logs": "Raw local traces are retained with SHA-256, while published XML contains statuses and case IDs but no fixture predictions, coefficients, or expression mismatch values.",
   "all_fast_maven_contracts": {

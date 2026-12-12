@@ -20,9 +20,11 @@ endet mit Exit 137 und wird nicht als bestanden gewertet. Alle originalen
 Upstream-pre-commit-Hooks bestehen. Der vollständige unveränderte
 Upstream-Nachlauf besteht bis auf **15 `AF_UNIX`-Laufzeitfehler**;
 alle **951 gespeicherten Fitter-Fixture-Prüfungen bestehen**.
-Das ist kein vollständiger grüner Hosted- oder Containernachweis für den
-neuen Commit. Diese Ausführungen müssen gesondert an ihren Quellstand
-gebunden werden. [Maschinenlesbarer Befund](summary.json)
+Der anschließende [Hosted-Framework-Nachweis](#vollständiger-hosted-framework-nachweis)
+ist auf `95ea27347dd378a42e3ffb490cc36ae745f6d678` vollständig grün.
+Die früheren lokalen Fehler bleiben als eigene Läufe erhalten. Ein neuer
+SDK-/CAVA-Nachweis für den danach korrigierten Produktstand steht weiter aus.
+[Maschinenlesbarer Befund](summary.json)
 
 ## Die Umgebungsstände bleiben getrennt
 
@@ -63,6 +65,81 @@ GPGOMEA-, Operon-, QLattice-, RILS-ROLS- und TiSR-Umgebungen sowie externe
 `PAIRSTATS_ROWS`. Das eine XFAIL ist die bereits upstream markierte
 Zeitmessung beim Aufbau eines Katalogs. PySR/Julia, fremde neuronale
 Solver und Modellgewichte wurden nicht eingerichtet.
+
+## Vollständiger Hosted-Framework-Nachweis
+
+Der ausdrücklich über den Branch `qualification/srbf-full-20261212`
+ausgelöste [Lauf 48989243072](https://github.com/carstenartur/Regelsuche/actions/runs/48989243072)
+und sein [Qualifikationsjob 150679713138](https://github.com/carstenartur/Regelsuche/actions/runs/48989243072/job/150679713138)
+bestehen am veröffentlichten Commit
+`95ea27347dd378a42e3ffb490cc36ae745f6d678`, Baum
+`2d95f904ca8b9c1b9a646897bd73c0da7d9c7f65`. Die anderen 21 Zweige dieses
+gezielten Create-Laufs sind erwartungsgemäß übersprungen; dies ist keine
+vollständige Produkt-CI. Die unveränderten Quellen des Frameworks bleiben
+an `aa0d6fa6a499eb890166553ade236c5390d72bd1` und die historische
+Bitgleichheitskontrolle an `103c0f90b08164c9dd73807b7d13ca43c46b542a` gebunden.
+
+Die unabhängige Prüfung ordnet sämtliche **2.324 unterschiedlichen
+Collection-Namen genau einem JUnit-Fall** zu. Alle 88 Originaltestdateien
+sind vollständig und ohne Dopplung auf die sechs Kohorten verteilt:
+
+| Kohorte | Dateien | Fälle | Bestanden | Optionale Skips | Erwartetes XFAIL |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| core | 36 | 466 | 465 | 1 | 0 |
+| fixtures | 1 | 951 | 951 | 0 | 0 |
+| draws | 1 | 22 | 21 | 0 | 1 |
+| eval0 | 17 | 236 | 233 | 3 | 0 |
+| eval1 | 17 | 281 | 279 | 2 | 0 |
+| eval2 | 16 | 368 | 364 | 4 | 0 |
+| **Gesamt** | **88** | **2.324** | **2.313** | **10** | **1** |
+
+Alle Phasen liefern Exit 0; kein Fall scheitert. Die zehn optionalen Skips
+und das originale XFAIL entsprechen genau der zuvor geprüften Liste.
+Die vier originalen Hooks `trim trailing whitespace`, `fix requirements.txt`,
+`flake8` und `mypy` bestehen. Ihre ursprüngliche Warnung zu veralteten
+pre-commit-Stufennamen bleibt im [Originalprotokoll](hosted-95ea/original-precommit.log)
+erhalten. Der Maven-Fork-Deckel bleibt 600 Sekunden, jede Pytest-Kohorte
+hat weiter 480 Sekunden und die JUnit-Methode 540 Sekunden. Dies sind sechs
+getrennte Originaltestprozesse, kein erneut behaupteter einzelner
+`pytest tests`-Prozess.
+
+Die Hosted-Umgebung unterstützt `AF_UNIX` und verwendet Python 3.12.3,
+NumPy 2.5.5, SciPy 1.18.1, SimpliPy 0.15.1, symbolic-data 0.19.0 und
+torch 2.15.0+cpu. Beide ursprünglichen Numerikpins bleiben unverändert:
+`OPENBLAS_CORETYPE=Haswell` und
+`NPY_DISABLE_CPU_FEATURES="X86_V4 AVX512_ICL AVX512_SPR"`.
+[Umgebung](hosted-95ea/environment.json), [Originalkommandos](hosted-95ea/commands.json)
+und [Gate-/Quellbindung](hosted-95ea/source-bindings.json) halten die konkrete
+Ausführung fest. Kein Upstream-Test, keine Toleranz und keine Prozessgrenze
+wurden für diesen Erfolg geändert.
+
+Das [Originalartefakt 16624096887](https://github.com/carstenartur/Regelsuche/actions/runs/48989243072/artifacts/16624096887)
+hat 159.973 Bytes und SHA-256
+`a712c835f59b4f09351a86319cbf72f0ebf8629ccd9b205ff96125045b41b7a9`.
+Alle 56 Originalmitglieder wurden einzeln nachgehasht. Die
+[Qualifikation](hosted-95ea/qualification.json), der bytegleich übernommene
+[unabhängige Review](hosted-95ea/independent-review.json) und die
+[Einzeldateibindung](hosted-95ea/retained-manifest.json) verbinden Run, Job,
+Artefakt, Quellbaum und Ergebnis. Die [Fallinventur](hosted-95ea/case-inventory.json.gz)
+und das [sanitisierte JUnit](hosted-95ea/sanitized-junit.xml.gz) binden jeden
+vollständigen Fallnamen über SHA-256; parametrisierte Fixture-Ausdrücke,
+Koeffizienten und numerische Mismatch-Werte werden nicht in diese Belege
+übernommen. Die Rohdaten bleiben im separaten Originalartefakt; sein
+[Mitgliedermanifest](hosted-95ea/artifact-members.json) und der Hash des
+separat erhaltenen Joblogs erlauben den Abgleich.
+
+**Geltungsbereich.** Dieser Maven-Einstieg lädt ausschließlich das gepinnte
+SRBF-Framework und dessen Testumgebung, keinen Regelsuche-SDK-Klassenpfad.
+Der Befund bleibt für diese unveränderte Framework-/Gate-/Paketkombination
+verwendbar, wenn ausschließlich unabhängiger SDK- oder Mathematikkerncode
+geändert wird. Er qualifiziert dadurch keinen späteren Produktstand.
+Die [Produkt-CI 48989249445](https://github.com/carstenartur/Regelsuche/actions/runs/48989249445)
+auf demselben `95ea`-Commit scheitert in Gradle, Maven-Produktlauf und
+Git-freiem Lauf am unveränderten Log-Integral-SDK-Test; die neue CAVA-Phase
+wird nicht erreicht. Die anschließende Produktkorrektur benötigt einen
+neuen SDK-/CAVA-Lauf an ihrem eigenen Quellstand. Die älteren 15 lokalen
+`AF_UNIX`-Fehler, der ältere CAVA-Nachweis und sämtliche Benchmarkgrenzen
+werden durch den grünen Frameworklauf nicht umgedeutet.
 
 ## Eigener Adapter und Quellenbindung
 
@@ -129,7 +206,8 @@ der Produktionsvertrag wurde dafür nicht verändert.
 `4cf550209` und die unabhängig geprüfte Korrektur `d2a8e0b053` ergänzen den bestehenden CAVA-Containerpfad um eine getrennte
 Phase mit allen eigenen synthetischen Adapterregressionen. Die beiden
 Original-CAVA-Kommandos bleiben unverändert. Der aktuelle Containerlauf
-ist lokal mangels Docker nicht ausführbar und bleibt offen.
+ist lokal mangels Docker nicht ausführbar. Die spätere Produkt-CI auf `95ea`
+erreicht ihn wegen des vorherigen SDK-Fehlers nicht; der Nachweis bleibt offen.
 
 `-Psrbf-qualification` prüft und inventarisiert eine separate
 Framework-Umgebung, führt originales pre-commit aus, sammelt alle
