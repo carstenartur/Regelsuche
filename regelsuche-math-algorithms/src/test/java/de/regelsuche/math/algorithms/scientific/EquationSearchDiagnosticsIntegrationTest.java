@@ -36,16 +36,34 @@ class EquationSearchDiagnosticsIntegrationTest {
         assertEquals(EquationSearchDiagnostics.Termination.TIME_LIMIT, bounded.diagnostics().termination());
     }
 
-    @Test void interruptionPreservesTheOrdinaryPortfolioAndTheInterruptFlag() {
+    @Test void interruptionKeepsValidatedFallbackAndFlagWithoutOptionalSearchWork() {
         var data = observations();
         var options = EquationSearchOptions.standard().withSharedSubexpressions();
-        var ordinary = ScientificEquationSearch.discoverWithOptions(data.x(), data.y(), options);
         try {
             Thread.currentThread().interrupt();
             var cancelled = ScientificEquationSearch.discoverWithOptions(data.x(), data.y(),
                     options.withAdaptiveSearch(EquationSearchBudget.standard()));
-            assertEquals(expressions(ordinary), expressions(cancelled));
             assertEquals(EquationSearchDiagnostics.Termination.CANCELLED, cancelled.diagnostics().termination());
+            assertEquals(1, cancelled.ranked().size());
+            var fallback = cancelled.best().orElseThrow();
+            assertEquals("mean", fallback.model().family());
+            var folds = ValidationDesign.split(data.x());
+            assertEquals(folds[0].length, cancelled.fitRows());
+            assertEquals(folds[1].length, cancelled.interiorValidationRows());
+            assertEquals(folds[2].length, cancelled.edgeValidationRows());
+            double fittingMean = java.util.Arrays.stream(folds[0]).mapToDouble(i -> data.y()[i]).average().orElseThrow();
+            for (double[] row : data.x()) {
+                assertTrue(Double.isFinite(fallback.model().predict(row)));
+                assertEquals(fittingMean, fallback.model().predict(row), 1e-15);
+            }
+            assertTrue(Double.isFinite(fallback.interiorNmse()) && fallback.interiorNmse() > 0);
+            assertTrue(Double.isFinite(fallback.edgeNmse()) && fallback.edgeNmse() > 0);
+            var stages = cancelled.diagnostics().stages();
+            assertEquals(List.of("ordinary_validation"), stages.stream().map(EquationSearchDiagnostics.Stage::generator).toList());
+            assertEquals(1, stages.getFirst().proposed());
+            assertEquals(1, stages.getFirst().accepted());
+            assertEquals(0, stages.stream().mapToLong(EquationSearchDiagnostics.Stage::refits).sum());
+            assertEquals(0, stages.stream().mapToLong(EquationSearchDiagnostics.Stage::evaluations).sum());
             assertTrue(Thread.currentThread().isInterrupted());
         } finally {
             Thread.interrupted();
