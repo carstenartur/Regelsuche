@@ -62,14 +62,20 @@ class MavenFastPreflightWorkflowContractTest {
         assertTrue(tests.stream().noneMatch(test -> test.startsWith("!")),
             "preflight must not exclude required tests");
         assertTrue(tests.containsAll(List.of("Maven*ContractTest", "StrategyCodeReferencesTest",
-            "MavenCuratedReleaseNotesTest", "MavenReleasePluginLifecycleTest")),
-            "release-notes and real release-plugin checks must run before expensive builds");
+            "MavenCuratedReleaseNotesTest", "MavenReleasePluginLifecycleTest", "MavenIndependentReproductionBootstrapTest")),
+            "release-notes, release-plugin and independent bootstrap checks must run before expensive builds");
         var releaseIntegration = Pattern.compile(
             "(?:^|\\s)(['\"]?)-Dregelsuche\\.releasePlugin\\.integration=([^\\s'\"]+)\\1(?=\\s|$)")
             .matcher(invocation);
         assertTrue(releaseIntegration.find(), "preflight must explicitly activate the real release-plugin lifecycle");
         assertEquals("true", releaseIntegration.group(2), "the real release-plugin lifecycle must be enabled");
         assertFalse(releaseIntegration.find(), "a later property must not override release-plugin activation");
+        var bootstrapIntegration = Pattern.compile(
+            "(?:^|\\s)(['\"]?)-Dregelsuche\\.reproduction\\.bootstrap=([^\\s'\"]+)\\1(?=\\s|$)")
+            .matcher(invocation);
+        assertTrue(bootstrapIntegration.find(), "preflight must explicitly activate the actual Maven bootstrap");
+        assertEquals("true", bootstrapIntegration.group(2), "the actual Maven bootstrap must be enabled");
+        assertFalse(bootstrapIntegration.find(), "a later property must not override bootstrap activation");
         assertFalse(commands.contains("-DskipTests"));
         assertFalse(commands.contains("continue-on-error"));
         verifySupplyChainPreflight(preflight);
@@ -167,6 +173,29 @@ class MavenFastPreflightWorkflowContractTest {
             assertTrue(run.contains(property), "the negative control must change the actual activation property");
             step.put("run", run.replace(property, replacement));
             assertThrows(AssertionError.class, () -> verifyPrerequisites(changed), replacement);
+        }
+    }
+
+    @Test
+    void rejectsOmittedDisabledOrShadowedBootstrapQualification() throws Exception {
+        var jobs = (ObjectNode) new ObjectMapper(new YAMLFactory()).readTree(Files.readString(
+            MavenPomTestSupport.repositoryRoot().resolve(".github/workflows/gradle.yml"))).path("jobs");
+        verifyPrerequisites(jobs);
+        String property = "-Dregelsuche.reproduction.bootstrap=true";
+        String run = jobs.at("/preflight-contracts/steps").valueStream()
+            .filter(step -> step.path("name").asText().equals(
+                "Check build contracts and live strategy references before expensive execution"))
+            .findFirst().orElseThrow().path("run").asText();
+        for (String invalid : List.of(run.replace(",MavenIndependentReproductionBootstrapTest", ""),
+                run.replace(property, ""), run.replace(property, "-Dregelsuche.reproduction.bootstrap=false"),
+                run.replace(property, property + " -Dregelsuche.reproduction.bootstrap=false"))) {
+            var changed = jobs.deepCopy();
+            var step = (ObjectNode) changed.at("/preflight-contracts/steps").valueStream()
+                .filter(candidate -> candidate.path("name").asText().equals(
+                    "Check build contracts and live strategy references before expensive execution"))
+                .findFirst().orElseThrow();
+            step.put("run", invalid);
+            assertThrows(AssertionError.class, () -> verifyPrerequisites(changed), invalid);
         }
     }
 
