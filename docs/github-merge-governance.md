@@ -16,11 +16,15 @@ mvn -B -ntp -pl maven-build-contract -am \
   -Dsurefire.failIfNoSpecifiedTests=false test
 ```
 
-This focused source-contract check does not query or change GitHub's live ruleset.
+This focused source-contract check does not query or change GitHub's live
+protection rules.
 
-## Required default-branch policy
+<a id="required-default-branch-policy"></a>
 
-For `main`, the GitHub ruleset must satisfy all of the following invariants:
+## Intended default-branch ruleset policy
+
+The versioned policy declares the following intended invariants for the `main`
+ruleset. They are not a statement of the effective live merge requirements:
 
 - required status context: `Checkout-local ciCheck`;
 - required-check provider: GitHub Actions integration id `15368`;
@@ -55,19 +59,35 @@ adapter does not authorize a rerun; the Java authority contract still rejects a
 recreated or repeated authority attempt. A future showcase version requires a
 separately reviewed authority contract.
 
-## Remote ruleset audit
+<a id="remote-ruleset-audit"></a>
 
-GitHub rulesets are mutable platform state and cannot be proven solely from a
-plain checkout. After creating or changing the default-branch ruleset, verify
-in GitHub that:
+## Effective branch-protection audit
+
+GitHub [combines applicable rulesets with classic branch protection](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-rulesets/about-rulesets);
+the most restrictive requirement applies. Inspect both layers for `main` and the
+actual merging identity. A ruleset requiring zero approving reviews does not
+override a classic rule requiring an approval. A difference from the intended
+policy must be reported; it does not authorize weakening live protection.
+
+These settings are mutable platform state and cannot be proven from a plain
+checkout. Before merge, verify in GitHub that:
 
 1. the required context is exactly `Checkout-local ciCheck`;
 2. the provider is GitHub Actions integration `15368`;
 3. strict/up-to-date required checks are enabled;
-4. no routine repository role or automation identity has an always-bypass;
+4. all applicable rulesets and classic branch protection have been checked for
+   the merging identity's bypass permissions, including the classic
+   [administrator exception](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-protected-branches/about-protected-branches);
 5. a pending or failed `Checkout-local ciCheck` blocks merge;
 6. moving `main` makes an out-of-date pull request update before merge;
-7. a green, current pull request can still be merged normally.
+7. the effective approving-review count and unresolved-thread requirements are
+   met by the actual GitHub review state; independent source reviews and
+   `COMMENTED` reviews are not approving reviews.
+
+A successful ordinary REST merge request, even with an expected head SHA and no
+explicit bypass option, does not prove that no administrator or other permission
+exception was used. Record CI/source qualification, GitHub approving reviews,
+effective protection and the merge result separately.
 
 Do not add another workflow merely to manufacture a required status name. The
 current CI product command is:
