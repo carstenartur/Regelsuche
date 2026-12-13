@@ -10,9 +10,12 @@ import de.regelsuche.input.InputType;
 import de.regelsuche.parse.ExpressionFormatter;
 import de.regelsuche.parse.ExpressionParser;
 import de.regelsuche.transform.RewriteRule;
+import de.regelsuche.transform.ConditionalPatternRewriteRule;
+import de.regelsuche.transform.EquivalenceAwarePatternMatcher;
 import de.regelsuche.transform.Transformation;
 import de.regelsuche.transform.TransformationEngine;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Set;
@@ -259,12 +262,16 @@ public final class PluginAwareAstRewriteTransformationEngine implements Transfor
         }
         if (!rule.matches(subtree)) {
             if (attempts != null) {
+                boolean rejectedGuard = rule instanceof ConditionalPatternRewriteRule conditional
+                    && EquivalenceAwarePatternMatcher.match(conditional.source(), subtree,
+                        new HashMap<>(), conditional.recognitionProfile());
                 attempts.add(new RuleAttempt(
                     rule.id(),
                     formattedSubtree,
                     AstVisitorPhase.DURING_SEARCH.name(),
                     false,
-                    RuleRejectionReason.PATTERN_MISMATCH
+                    rejectedGuard ? RuleRejectionReason.CONDITION_FAILED : RuleRejectionReason.PATTERN_MISMATCH,
+                    rejectedGuard ? "A concrete required condition is false or undefined" : ""
                 ));
             }
             return null;

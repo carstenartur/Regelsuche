@@ -25,7 +25,7 @@ class PluginRuntimeDebugTest {
               tags:
                 - school
               conditions:
-                - domain: integers
+                - integer: A
 
             rule cycle_forward:
               pattern: A + 1
@@ -54,7 +54,7 @@ class PluginRuntimeDebugTest {
         ))) {
             PluginAwareAstRewriteTransformationEngine engine = runtime.createTransformationEngine();
             engine.enableDebugMode();
-            engine.transform("(a + b)^2");
+            engine.transform("0.5 * 1");
 
             RuleDebugReport report = engine.lastDebugReport();
 
