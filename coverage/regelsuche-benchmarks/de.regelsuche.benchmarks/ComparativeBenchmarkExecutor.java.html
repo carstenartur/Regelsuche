@@ -232,18 +232,18 @@ import java.util.Objects;
 <span class="pc bpc" id="L232" title="1 of 2 branches missed.">        boolean produced = simplification.outcome()</span>
             == ExternalSymPySimplificationBaseline.Outcome.PRODUCED;
 <span class="pc bpc" id="L234" title="1 of 2 branches missed.">        boolean matched = produced</span>
-<span class="fc bfc" id="L235" title="All 2 branches covered.">            &amp;&amp; referenceHash.equals(</span>
-<span class="fc" id="L236">                canonicalHash(simplification.producedExpression()));</span>
+<span class="pc bnc" id="L235" title="All 2 branches missed.">            &amp;&amp; referenceHash.equals(</span>
+<span class="nc" id="L236">                canonicalHash(simplification.producedExpression()));</span>
 <span class="pc bpc" id="L237" title="3 of 4 branches missed.">        Disposition disposition = switch (simplification.outcome()) {</span>
-<span class="fc" id="L238">            case PRODUCED -&gt; Disposition.EXECUTED;</span>
-<span class="nc" id="L239">            case UNAVAILABLE -&gt; Disposition.FILTERED_UNSUPPORTED;</span>
+<span class="nc" id="L238">            case PRODUCED -&gt; Disposition.EXECUTED;</span>
+<span class="fc" id="L239">            case UNAVAILABLE -&gt; Disposition.FILTERED_UNSUPPORTED;</span>
 <span class="nc" id="L240">            case TIMEOUT -&gt; Disposition.TIMED_OUT;</span>
 <span class="nc" id="L241">            case ERROR -&gt; Disposition.FAILED;</span>
         };
 <span class="pc bpc" id="L243" title="3 of 4 branches missed.">        ObservedVerdict verdict = switch (simplification.outcome()) {</span>
-<span class="fc bfc" id="L244" title="All 2 branches covered.">            case PRODUCED -&gt; matched</span>
-<span class="fc" id="L245">                ? ObservedVerdict.TARGET_REACHED : ObservedVerdict.UNKNOWN;</span>
-<span class="nc" id="L246">            case UNAVAILABLE -&gt; ObservedVerdict.UNSUPPORTED;</span>
+<span class="nc bnc" id="L244" title="All 2 branches missed.">            case PRODUCED -&gt; matched</span>
+<span class="nc" id="L245">                ? ObservedVerdict.TARGET_REACHED : ObservedVerdict.UNKNOWN;</span>
+<span class="fc" id="L246">            case UNAVAILABLE -&gt; ObservedVerdict.UNSUPPORTED;</span>
 <span class="nc" id="L247">            case TIMEOUT -&gt; ObservedVerdict.TIMEOUT;</span>
 <span class="nc" id="L248">            case ERROR -&gt; ObservedVerdict.ERROR;</span>
         };
@@ -262,10 +262,10 @@ import java.util.Objects;
             1,
             executedWork);
 <span class="fc" id="L264">        EvidenceMetrics evidence = new EvidenceMetrics(</span>
-<span class="fc bfc" id="L265" title="All 2 branches covered.">            matched</span>
-<span class="fc" id="L266">                ? &quot;REFERENCE_FORM_REACHED&quot;</span>
+<span class="pc bpc" id="L265" title="1 of 2 branches missed.">            matched</span>
+<span class="nc" id="L266">                ? &quot;REFERENCE_FORM_REACHED&quot;</span>
 <span class="pc bpc" id="L267" title="1 of 2 branches missed.">                : produced ? &quot;REFERENCE_FORM_NOT_REACHED&quot;</span>
-<span class="pc" id="L268">                    : simplification.outcome().name(),</span>
+<span class="fc" id="L268">                    : simplification.outcome().name(),</span>
             &quot;NOT_REQUESTED&quot;,
             &quot;NOT_REQUESTED&quot;,
             &quot;&quot;,
@@ -286,7 +286,7 @@ import java.util.Objects;
             resources,
             evidence,
 <span class="fc" id="L288">            Map.of(</span>
-<span class="fc bfc" id="L289" title="All 2 branches covered.">                &quot;referenceFormReached&quot;, matched ? 1L : 0L,</span>
+<span class="pc bpc" id="L289" title="1 of 2 branches missed.">                &quot;referenceFormReached&quot;, matched ? 1L : 0L,</span>
                 &quot;declaredAssumptions&quot;,
 <span class="fc" id="L291">                    (long) contract.declaredAssumptions().size(),</span>
 <span class="pc bpc" id="L292" title="1 of 2 branches missed.">                &quot;producedExpression&quot;, produced ? 1L : 0L),</span>

@@ -118,7 +118,7 @@ final class ExternalSymPySimplificationBaseline {
     }
 
     String detail() {
-<span class="nc" id="L121">        return detail;</span>
+<span class="fc" id="L121">        return detail;</span>
     }
 
     String configurationHash() {
@@ -146,56 +146,56 @@ final class ExternalSymPySimplificationBaseline {
 <span class="fc" id="L146">        Objects.requireNonNull(inputExpression, &quot;inputExpression&quot;);</span>
 <span class="fc" id="L147">        Objects.requireNonNull(contract, &quot;contract&quot;);</span>
 <span class="pc bpc" id="L148" title="1 of 2 branches missed.">        if (!available) {</span>
-<span class="nc" id="L149">            return new Simplification(</span>
-<span class="nc" id="L150">                Outcome.UNAVAILABLE, &quot;&quot;, List.of(&quot;BACKEND_UNAVAILABLE&quot;));</span>
+<span class="fc" id="L149">            return new Simplification(</span>
+<span class="fc" id="L150">                Outcome.UNAVAILABLE, &quot;&quot;, List.of(&quot;BACKEND_UNAVAILABLE&quot;));</span>
         }
-<span class="fc" id="L152">        List&lt;String&gt; command = new ArrayList&lt;&gt;(</span>
-<span class="fc" id="L153">            List.of(python, &quot;-c&quot;, script, inputExpression));</span>
-<span class="fc" id="L154">        List&lt;String&gt; unbound = new ArrayList&lt;&gt;();</span>
+<span class="nc" id="L152">        List&lt;String&gt; command = new ArrayList&lt;&gt;(</span>
+<span class="nc" id="L153">            List.of(python, &quot;-c&quot;, script, inputExpression));</span>
+<span class="nc" id="L154">        List&lt;String&gt; unbound = new ArrayList&lt;&gt;();</span>
         for (SimplificationAssumptionContract.Declaration declaration
-<span class="fc bfc" id="L156" title="All 2 branches covered.">                : contract.declarations()) {</span>
-<span class="pc bpc" id="L157" title="1 of 2 branches missed.">            if (declaration.symbolScoped()) {</span>
+<span class="nc bnc" id="L156" title="All 2 branches missed.">                : contract.declarations()) {</span>
+<span class="nc bnc" id="L157" title="All 2 branches missed.">            if (declaration.symbolScoped()) {</span>
 <span class="nc" id="L158">                command.add(declaration.subject() + '|'</span>
 <span class="nc" id="L159">                    + declaration.kind().externalAssumptionName());</span>
             } else {
-<span class="fc" id="L161">                unbound.add(declaration.canonicalText());</span>
+<span class="nc" id="L161">                unbound.add(declaration.canonicalText());</span>
             }
-<span class="fc" id="L163">        }</span>
-<span class="fc" id="L164">        ExternalCommand.Output output = ExternalCommand.run(command, timeout);</span>
-<span class="pc bpc" id="L165" title="1 of 2 branches missed.">        if (!output.available()) {</span>
+<span class="nc" id="L163">        }</span>
+<span class="nc" id="L164">        ExternalCommand.Output output = ExternalCommand.run(command, timeout);</span>
+<span class="nc bnc" id="L165" title="All 2 branches missed.">        if (!output.available()) {</span>
 <span class="nc" id="L166">            return new Simplification(</span>
 <span class="nc" id="L167">                Outcome.ERROR, &quot;&quot;, List.of(&quot;EXTERNAL_PROCESS_UNAVAILABLE&quot;));</span>
         }
-<span class="pc bpc" id="L169" title="1 of 2 branches missed.">        if (output.timedOut()) {</span>
+<span class="nc bnc" id="L169" title="All 2 branches missed.">        if (output.timedOut()) {</span>
 <span class="nc" id="L170">            return new Simplification(</span>
 <span class="nc" id="L171">                Outcome.TIMEOUT, &quot;&quot;, List.of(&quot;EXTERNAL_PROCESS_TIMEOUT&quot;));</span>
         }
-<span class="pc bpc" id="L173" title="1 of 2 branches missed.">        if (output.exitCode() != 0) {</span>
+<span class="nc bnc" id="L173" title="All 2 branches missed.">        if (output.exitCode() != 0) {</span>
 <span class="nc" id="L174">            return new Simplification(</span>
 <span class="nc" id="L175">                Outcome.ERROR, &quot;&quot;, List.of(&quot;EXTERNAL_PROCESS_FAILED&quot;));</span>
         }
-<span class="fc" id="L177">        List&lt;String&gt; lines = output.stdout().lines()</span>
-<span class="fc" id="L178">            .map(String::trim)</span>
-<span class="pc bpc" id="L179" title="1 of 2 branches missed.">            .filter(line -&gt; !line.isBlank())</span>
-<span class="fc" id="L180">            .toList();</span>
-<span class="fc" id="L181">        boolean notApplicable = lines.contains(NOT_APPLICABLE_MARKER);</span>
-<span class="fc" id="L182">        String produced = lines.stream()</span>
-<span class="fc bfc" id="L183" title="All 2 branches covered.">            .filter(line -&gt; !NOT_APPLICABLE_MARKER.equals(line))</span>
-<span class="pc" id="L184">            .reduce((first, second) -&gt; second)</span>
-<span class="fc" id="L185">            .orElse(&quot;&quot;);</span>
-<span class="pc bpc" id="L186" title="1 of 2 branches missed.">        if (produced.isEmpty()) {</span>
+<span class="nc" id="L177">        List&lt;String&gt; lines = output.stdout().lines()</span>
+<span class="nc" id="L178">            .map(String::trim)</span>
+<span class="nc bnc" id="L179" title="All 2 branches missed.">            .filter(line -&gt; !line.isBlank())</span>
+<span class="nc" id="L180">            .toList();</span>
+<span class="nc" id="L181">        boolean notApplicable = lines.contains(NOT_APPLICABLE_MARKER);</span>
+<span class="nc" id="L182">        String produced = lines.stream()</span>
+<span class="nc bnc" id="L183" title="All 2 branches missed.">            .filter(line -&gt; !NOT_APPLICABLE_MARKER.equals(line))</span>
+<span class="nc" id="L184">            .reduce((first, second) -&gt; second)</span>
+<span class="nc" id="L185">            .orElse(&quot;&quot;);</span>
+<span class="nc bnc" id="L186" title="All 2 branches missed.">        if (produced.isEmpty()) {</span>
 <span class="nc" id="L187">            return new Simplification(</span>
 <span class="nc" id="L188">                Outcome.ERROR, &quot;&quot;, List.of(&quot;EMPTY_EXTERNAL_OUTPUT&quot;));</span>
         }
-<span class="fc" id="L190">        List&lt;String&gt; issues = new ArrayList&lt;&gt;();</span>
-<span class="fc bfc" id="L191" title="All 2 branches covered.">        if (notApplicable) {</span>
-<span class="fc" id="L192">            issues.add(&quot;NATIVE_OPERATION_NOT_APPLICABLE_RETURNS_INPUT&quot;);</span>
+<span class="nc" id="L190">        List&lt;String&gt; issues = new ArrayList&lt;&gt;();</span>
+<span class="nc bnc" id="L191" title="All 2 branches missed.">        if (notApplicable) {</span>
+<span class="nc" id="L192">            issues.add(&quot;NATIVE_OPERATION_NOT_APPLICABLE_RETURNS_INPUT&quot;);</span>
         }
-<span class="fc bfc" id="L194" title="All 2 branches covered.">        if (!unbound.isEmpty()) {</span>
-<span class="fc" id="L195">            issues.add(</span>
+<span class="nc bnc" id="L194" title="All 2 branches missed.">        if (!unbound.isEmpty()) {</span>
+<span class="nc" id="L195">            issues.add(</span>
                 &quot;COMPOSITE_SIDE_CONDITIONS_NOT_BINDABLE_AS_SYMBOL_ASSUMPTIONS&quot;);
         }
-<span class="fc" id="L198">        return new Simplification(</span>
+<span class="nc" id="L198">        return new Simplification(</span>
             Outcome.PRODUCED,
             produced,
             issues);
@@ -240,15 +240,15 @@ final class ExternalSymPySimplificationBaseline {
 <span class="fc" id="L240">            List.of(python, &quot;-c&quot;, &quot;import sympy; print(sympy.__version__)&quot;),</span>
 <span class="fc" id="L241">            Duration.ofSeconds(5));</span>
 <span class="pc bpc" id="L242" title="3 of 6 branches missed.">        if (!output.available() || output.timedOut() || output.exitCode() != 0) {</span>
-<span class="nc" id="L243">            return new RuntimeDetection(</span>
+<span class="fc" id="L243">            return new RuntimeDetection(</span>
                 &quot;unavailable&quot;,
                 python,
                 false,
-<span class="nc" id="L247">                normalize(output.stdout() + &quot; &quot; + output.stderr()));</span>
+<span class="fc" id="L247">                normalize(output.stdout() + &quot; &quot; + output.stderr()));</span>
         }
-<span class="fc" id="L249">        String version = normalize(output.stdout());</span>
-<span class="fc" id="L250">        return new RuntimeDetection(</span>
-<span class="pc bpc" id="L251" title="1 of 2 branches missed.">            version.isBlank() ? &quot;system&quot; : version,</span>
+<span class="nc" id="L249">        String version = normalize(output.stdout());</span>
+<span class="nc" id="L250">        return new RuntimeDetection(</span>
+<span class="nc bnc" id="L251" title="All 2 branches missed.">            version.isBlank() ? &quot;system&quot; : version,</span>
             python,
             true,
             version);

@@ -10,12 +10,13 @@ it cannot change the meaning of existing artifacts or receipts.
 | Definitions | Maintenance owner |
 | --- | --- |
 | `Dockerfile`, `Dockerfile.autopilot`, `Dockerfile.comparative-benchmarks`, `Dockerfile.external-proofs`, `Dockerfile.proof`, `Dockerfile.release-readiness`, `Dockerfile.walkthrough` | Routine Dependabot Docker updates, with the existing Java-major restriction and exact image-policy review |
-| `Dockerfile.external-polynomial`, `Dockerfile.external-python`, `Dockerfile.native-scalar` | Routine Temurin-stage updates under the Java-25 contract; the Python stage retains the qualified benchmark runtime and requires an explicit migration |
+| `Dockerfile.external-polynomial`, `Dockerfile.external-python`, `Dockerfile.native-scalar`, `Dockerfile.maven-verification` | Routine Temurin-stage updates under the Java-25 contract; the Python stage retains the qualified benchmark/verifier runtime and requires an explicit migration |
+| `Dockerfile.maven-public-reproduction` | Two explicitly named local image arguments; Maven must supply inspected immutable SHA-256 image IDs. It declares no independently updatable remote image. |
 | `Dockerfile.visual-regression` | Routine Docker updates, with the existing Playwright dependency/image equality contract |
-| `Dockerfile.target-free-held-out-reproduction`, `reproduction/Dockerfile.reproduction`, `reproduction/environments/v2/Dockerfile.reproduction`, `reproduction/environments/v3/Dockerfile.reproduction`, `reproduction/environments/v4/Dockerfile.reproduction` | Explicit versioned reproduction-environment migration |
+| `Dockerfile.target-free-held-out-reproduction`, `reproduction/Dockerfile.reproduction`, `reproduction/environments/v2/Dockerfile.reproduction`, `reproduction/environments/v3/Dockerfile.reproduction`, `reproduction/environments/v4/Dockerfile.reproduction`, `reproduction/environments/v5/Dockerfile.reproduction` | Explicit versioned reproduction-environment migration |
 | `Dockerfile.safe-runtime-qualification` | Explicit versioned public runtime reproduction migration; same pinned base image, separate public qualification authority |
 
-The current v1 reproduction image is
+The retained v1 reproduction image is
 `eclipse-temurin:25.0.3_9-jdk-noble@sha256:3eb81ed94d8c1a34422f19f8188548bdf02cae69c91d0328afdbb7abed90f617`.
 Both definitions, all three reproduction v1 schemas and their paths remain
 unchanged. The v1 Java verifier and receipt checks retain their existing image and schema identities. Existing artifacts continue
@@ -26,7 +27,7 @@ schema byte identities from `fc55f6cffe5d69bd2e517d0e36bdb0d5f5de4812`. This add
 two identities without editing any of the five earlier retained files. It does
 not reopen the historical experiments or change the fixed public case manifest.
 
-`.github/dependabot.yml` excludes the six frozen definitions through literal
+`.github/dependabot.yml` excludes the seven frozen definitions through literal
 `exclude-paths` entries on the root Docker job. GitHub documents these as file
 or directory exclusions relative to the update entry's directory, distinct
 from dependency-name `ignore` rules. Its Docker fetcher reads matching files
@@ -47,7 +48,7 @@ entries in `config/quality/container-image-policy.json` before qualification.
 
 ## Python ownership inside mixed benchmark images
 
-The three mixed Python/Java images above retain
+The four mixed Python/Java images above retain
 `python:3.12.12-slim-bookworm@sha256:593bd06efe90efa80dc4eee3948be7c0fde4134606dd40d8dd8dbcade98e669c`.
 The Maven polynomial pilot, native study and shared frozen-study runner require
 exactly Python 3.12.12, SymPy 1.14.0 and mpmath 1.3.0 at execution. The offline
@@ -58,7 +59,7 @@ comparison contracts.
 The root Docker job therefore has one exact `dependency-name: python` ignore
 rule without version or update-type exceptions. The
 [benchmark Python contract](../maven-build-contract/src/test/java/de/regelsuche/build/MavenFrozenBenchmarkPythonContractTest.java)
-checks that the root Python image inventory consists of exactly these three
+checks that the root Python image inventory consists of exactly these four
 files, their Python references and policy declarations retain the qualified pin,
 and the narrow ownership rule is present. Adding another root Python image
 requires an explicit ownership review; it cannot silently inherit this ignore.
@@ -79,9 +80,9 @@ Dependabot treats the second version component as minor. See its
 
 `MavenFrozenReproductionEnvironmentContractTest` verifies the actual parsed
 Dependabot configuration and the declared Docker inventory. The current contract
-deliberately accepts one root Docker job and six literal exclusions. Additional
+deliberately accepts one root Docker job and seven literal exclusions. Additional
 jobs, broader exclusions, dependency allow-lists, redirected targets or disabled
-routine Temurin updates require an explicit ownership review. The eleven routine Dockerfiles listed above remain eligible for maintenance.
+routine Temurin updates require an explicit ownership review. Ordinary remote image stages remain eligible for maintenance; the two local image IDs are established by the current Maven execution.
 
 The contract also preserves the SHA-256 of the two v1 Dockerfiles and three v1
 reproduction schemas as retained at commit
@@ -91,7 +92,7 @@ formatting change fails. These byte identities are part of the historical
 environment contract; a migration adds identities instead of updating these
 expected hashes.
 
-The seven v1 files and the four files for each of v2, v3 and v4 also have explicit
+The seven v1 files and the four files for each of v2, v3, v4 and v5 also have explicit
 `text eol=lf` attributes. Their
 content-addressed bytes therefore survive a checkout with `core.autocrlf=true`.
 
@@ -114,21 +115,33 @@ mvn -pl maven-build-contract -am \
 
 These controls exercise configuration and temporary mutations of checkout
 inputs. They do not execute Dependabot's hosted service or regenerate scientific
-evidence. Full Gradle/`ciCheck`, Maven/product/Docker, JMH and SymPy qualification
-remain separate required authorities.
+evidence. The full Maven product/Docker, JMH and SymPy qualifications remain
+separate required authorities.
 
-## Current Gradle 9.9.3 toolchain transition
+## Current Maven toolchain transition
 
-New independent-reproduction artifacts use [v4](../reproduction/environments/v4/environment.json).
+Current independent-reproduction artifacts use [v5](../reproduction/environments/v5/environment.json).
+The descriptor binds Maven 3.10.2, its complete SHA-512 from the
+[Maven Central distribution checksum](https://repo.maven.apache.org/maven2/org/apache/maven/apache-maven/3.10.2/apache-maven-3.10.2-bin.tar.gz.sha512),
+Temurin 25.0.5.1_2, the new Dockerfile and both new schemas. V1–v4 files retain
+their original bytes. The two bundles are compared before the real v5 artifact
+is built and executed offline. Its complete source archive is verified against
+the raw commit and tree witness before execution. See the
+[Maven coverage and reproduction inventory](maven-verification-migration.md).
+
+## Retained Gradle 9.9.3 toolchain transition
+
+The previous independent-reproduction artifacts use [v4](../reproduction/environments/v4/environment.json).
 The Gradle distribution SHA-256 is `4f2135b741f272acc88c168a52202a0a63fceee0cd61ee753da79694cd2b1e4b`, and the wrapper JAR remains
 `621008afc4f5d59357fcf06ffa644dd5aade5e091bdc363742710445f73cdaf8`, both confirmed by the
 [official Gradle 9.9.3 release metadata](https://github.com/gradle/gradle-distributions/releases/tag/v9.9.3).
 The Temurin digest, supported architectures, runtime user and network policies
-remain unchanged. The student starter and external consumer use Gradle 9.9.3.
+remain unchanged. At the v4 revision, the student starter and external consumer
+used Gradle 9.9.3.
 
 The new descriptor records the v3 environment, Dockerfile and schema byte
 identities at `db151f1d6db4f3521f029a66603d2c99f8713ab2`. All v1–v3 files remain immutable.
-The verifier dispatches v1–v4 by artifact identity and exact receipt schema,
+At that revision, the verifier dispatched v1–v4 by artifact identity and exact receipt schema,
 including damaged manifests. Its checkout lifecycle tests cover cross-version
 receipt rejection, substituted descriptors and wrapper pins, and current-version
 artifact determinism. A fresh qualification is required before integration;
@@ -158,8 +171,8 @@ At the v3 revision, the verifier selected v1, v2 or v3 from the artifact identit
 uses the exact bundled receipt-schema bytes to retain that version's negative
 receipt. It rejects unknown versions, substituted descriptors, wrapper pins,
 schema bytes and receipts from another version. The existing lifecycle gate
-exercises these historical contracts alongside current v3 artifact determinism
-and receipt semantics. These local controls do not claim an independent rerun
+exercised these historical contracts alongside v3 artifact determinism
+and receipt semantics. These local controls did not claim an independent rerun
 of retained historical scientific results.
 
 ## Retained Gradle 9.9.1 toolchain transition
@@ -174,9 +187,11 @@ receipts keep their original environment, Dockerfile and schema identities.
 Replay of a v1 artifact requires its original bundle or the matching source
 checkout and recorded inputs. The predecessor descriptor records the source and
 contract identities for v1 without assigning an identity to an unavailable bundle.
-The current held-out receipt already binds the Git revision, exact Gradle
+The held-out receipt at that revision bound the Git revision, exact Gradle
 checksum, image ID and Dockerfile/schema hashes for every run. Its v1 schema
-allows a new checksum per revision, and its Gradle and Docker gates still run.
+allows a new checksum per revision. Those original Gradle entry points remain
+historical protocol definitions; the current Maven lifecycle uses the native
+verification owners described in the migration inventory above.
 
 ## Future environment migrations
 
@@ -185,7 +200,7 @@ following as one reviewed migration.
 
 1. Record the reason and select the exact new Temurin tag and index digest.
    Introduce a versioned environment descriptor with a new identity and content
-   hash. Bind the image, supported platforms, Gradle distribution/checksum,
+   hash. Bind the image, supported platforms, build-tool distribution/checksum,
    runtime user and build/evaluation network policies in that descriptor.
 2. Add new versioned definitions for the affected reproduction lanes. Generate their
    pinned image references from the descriptor, or validate every reference
@@ -213,5 +228,5 @@ following as one reviewed migration.
 6. Extend maintenance ownership to the new frozen definitions while retaining
    every historical exclusion and hash. Add negative controls for mismatched descriptors,
    consumers, schemas, image pairs and version dispatch. Qualify the complete
-   migration with all Gradle/`ciCheck`, Maven/product/Docker, JMH and SymPy
+   migration with all Maven/product/Docker, JMH and SymPy
    authorities on its final commit before publishing it.

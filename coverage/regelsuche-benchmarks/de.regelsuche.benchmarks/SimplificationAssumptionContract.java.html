@@ -68,7 +68,7 @@ final class SimplificationAssumptionContract {
     }
 
     List&lt;Declaration&gt; declarations() {
-<span class="fc" id="L71">        return declarations;</span>
+<span class="nc" id="L71">        return declarations;</span>
     }
 
     /** @return the canonical declaration texts associated with the case. */
@@ -130,8 +130,8 @@ final class SimplificationAssumptionContract {
          *     only shape the current external adapter can bind as a symbol assumption
          */
         boolean symbolScoped() {
-<span class="pc bpc" id="L133" title="1 of 2 branches missed.">            return kind != Kind.OTHER</span>
-<span class="pc bpc" id="L134" title="1 of 2 branches missed.">                &amp;&amp; subject.matches(&quot;[A-Za-z_][A-Za-z0-9_]*&quot;);</span>
+<span class="nc bnc" id="L133" title="All 2 branches missed.">            return kind != Kind.OTHER</span>
+<span class="nc bnc" id="L134" title="All 2 branches missed.">                &amp;&amp; subject.matches(&quot;[A-Za-z_][A-Za-z0-9_]*&quot;);</span>
         }
 
         String canonicalMaterial() {

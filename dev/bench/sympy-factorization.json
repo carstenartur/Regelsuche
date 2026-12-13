@@ -8,56 +8,56 @@
     "measurements" : [ {
       "id" : "cpython-one-shot-end-to-end",
       "benchmark" : "de.regelsuche.math.sympy.SymPyFactorizationBenchmarks.cpythonOneShotEndToEnd",
-      "scoreMillis" : 261.53032583333334,
-      "scoreErrorMillis" : 87.47498260274527,
+      "scoreMillis" : 164.57579342857142,
+      "scoreErrorMillis" : 9.863329937315392,
       "forks" : 1,
       "warmupIterations" : 2,
       "measurementIterations" : 3
     }, {
       "id" : "graalpy-backend-warm",
       "benchmark" : "de.regelsuche.math.sympy.SymPyFactorizationBenchmarks.graalPyBackendWarm",
-      "scoreMillis" : 10.632604965524813,
-      "scoreErrorMillis" : 7.565862498808059,
+      "scoreMillis" : 6.806897729985983,
+      "scoreErrorMillis" : 14.117736663423058,
       "forks" : 1,
       "warmupIterations" : 2,
       "measurementIterations" : 3
     }, {
       "id" : "graalpy-end-to-end-cold",
       "benchmark" : "de.regelsuche.math.sympy.SymPyFactorizationBenchmarks.graalPyEndToEndCold",
-      "scoreMillis" : 3311.2098930000006,
-      "scoreErrorMillis" : 3687.1601015605684,
+      "scoreMillis" : 2265.6797943333336,
+      "scoreErrorMillis" : 2324.105499227046,
       "forks" : 1,
       "warmupIterations" : 2,
       "measurementIterations" : 3
     }, {
       "id" : "graalpy-end-to-end-warm",
       "benchmark" : "de.regelsuche.math.sympy.SymPyFactorizationBenchmarks.graalPyEndToEndWarm",
-      "scoreMillis" : 11.550621831543053,
-      "scoreErrorMillis" : 10.062553050011335,
+      "scoreMillis" : 7.167104695559611,
+      "scoreErrorMillis" : 6.229607307795023,
       "forks" : 1,
       "warmupIterations" : 2,
       "measurementIterations" : 3
     }, {
       "id" : "native-backend-warm",
       "benchmark" : "de.regelsuche.math.sympy.SymPyFactorizationBenchmarks.nativeBackendWarm",
-      "scoreMillis" : 0.08654340661728417,
-      "scoreErrorMillis" : 0.04181730461895221,
+      "scoreMillis" : 0.05782183454291728,
+      "scoreErrorMillis" : 0.0037833533604766977,
       "forks" : 1,
       "warmupIterations" : 2,
       "measurementIterations" : 3
     }, {
       "id" : "native-end-to-end-warm",
       "benchmark" : "de.regelsuche.math.sympy.SymPyFactorizationBenchmarks.nativeEndToEndWarm",
-      "scoreMillis" : 0.10374374074241438,
-      "scoreErrorMillis" : 0.15660152870912306,
+      "scoreMillis" : 0.06833303920223531,
+      "scoreErrorMillis" : 0.0011879763049145865,
       "forks" : 1,
       "warmupIterations" : 2,
       "measurementIterations" : 3
     } ],
     "ratios" : {
-      "graalpyWarmToNativeWarmEndToEnd" : 111.33801180566762,
-      "graalpyColdToWarmEndToEnd" : 286.6694054477286,
-      "cpythonOneShotToGraalpyWarmEndToEnd" : 22.642099243447863
+      "graalpyWarmToNativeWarmEndToEnd" : 104.8849104215631,
+      "graalpyColdToWarmEndToEnd" : 316.1220451735606,
+      "cpythonOneShotToGraalpyWarmEndToEnd" : 22.962660714379485
     }
   },
   "generalComparison" : {
@@ -76,41 +76,41 @@
       "measurements" : [ {
         "id" : "graalpy-general-backend-warm",
         "benchmark" : "de.regelsuche.math.sympy.GeneralUnivariateFactorizationBenchmarks.graalPyGeneralBackendWarm",
-        "scoreMillis" : 4.935624525384472,
-        "scoreErrorMillis" : 1.2850511679843806,
+        "scoreMillis" : 2.758570886260993,
+        "scoreErrorMillis" : 0.5373858806375332,
         "forks" : 3,
         "warmupIterations" : 3,
         "measurementIterations" : 5
       }, {
         "id" : "graalpy-general-end-to-end-warm",
         "benchmark" : "de.regelsuche.math.sympy.GeneralUnivariateFactorizationBenchmarks.graalPyGeneralEndToEndWarm",
-        "scoreMillis" : 5.010036796848152,
-        "scoreErrorMillis" : 0.9875549726766559,
+        "scoreMillis" : 3.027819430675524,
+        "scoreErrorMillis" : 0.72084743972163,
         "forks" : 3,
         "warmupIterations" : 3,
         "measurementIterations" : 5
       }, {
         "id" : "native-general-backend-warm",
         "benchmark" : "de.regelsuche.math.sympy.GeneralUnivariateFactorizationBenchmarks.nativeGeneralBackendWarm",
-        "scoreMillis" : 1.3999430483422193,
-        "scoreErrorMillis" : 0.31092150283370557,
+        "scoreMillis" : 0.7074440680748284,
+        "scoreErrorMillis" : 0.2498553463119835,
         "forks" : 3,
         "warmupIterations" : 3,
         "measurementIterations" : 5
       }, {
         "id" : "native-general-end-to-end-warm",
         "benchmark" : "de.regelsuche.math.sympy.GeneralUnivariateFactorizationBenchmarks.nativeGeneralEndToEndWarm",
-        "scoreMillis" : 1.8118393691247403,
-        "scoreErrorMillis" : 0.39390234484626796,
+        "scoreMillis" : 0.7734438126671083,
+        "scoreErrorMillis" : 0.2193539503096778,
         "forks" : 3,
         "warmupIterations" : 3,
         "measurementIterations" : 5
       } ],
       "ratios" : {
-        "graalpyToNativeWarmBackend" : 3.5255895096797873,
-        "graalpyToNativeWarmEndToEnd" : 2.7651660970742626,
-        "nativeVerifierInclusiveToBackend" : 1.294223626647012,
-        "graalpyVerifierInclusiveToBackend" : 1.0150765665177668
+        "graalpyToNativeWarmBackend" : 3.899348387736019,
+        "graalpyToNativeWarmEndToEnd" : 3.9147244842964484,
+        "nativeVerifierInclusiveToBackend" : 1.0932932334451335,
+        "graalpyVerifierInclusiveToBackend" : 1.0976043594730585
       }
     }, {
       "caseId" : "z-content-mixed-degree4",
@@ -123,41 +123,41 @@
       "measurements" : [ {
         "id" : "graalpy-general-backend-warm",
         "benchmark" : "de.regelsuche.math.sympy.GeneralUnivariateFactorizationBenchmarks.graalPyGeneralBackendWarm",
-        "scoreMillis" : 7.858225095069119,
-        "scoreErrorMillis" : 1.7867969809797315,
+        "scoreMillis" : 4.825045371277134,
+        "scoreErrorMillis" : 1.0487724412298693,
         "forks" : 3,
         "warmupIterations" : 3,
         "measurementIterations" : 5
       }, {
         "id" : "graalpy-general-end-to-end-warm",
         "benchmark" : "de.regelsuche.math.sympy.GeneralUnivariateFactorizationBenchmarks.graalPyGeneralEndToEndWarm",
-        "scoreMillis" : 8.281972935176993,
-        "scoreErrorMillis" : 1.7918415996355168,
+        "scoreMillis" : 4.589678412338542,
+        "scoreErrorMillis" : 1.0937262647686032,
         "forks" : 3,
         "warmupIterations" : 3,
         "measurementIterations" : 5
       }, {
         "id" : "native-general-backend-warm",
         "benchmark" : "de.regelsuche.math.sympy.GeneralUnivariateFactorizationBenchmarks.nativeGeneralBackendWarm",
-        "scoreMillis" : 2.4301674324652263,
-        "scoreErrorMillis" : 0.402613047795373,
+        "scoreMillis" : 1.19796892188371,
+        "scoreErrorMillis" : 0.3328044236008154,
         "forks" : 3,
         "warmupIterations" : 3,
         "measurementIterations" : 5
       }, {
         "id" : "native-general-end-to-end-warm",
         "benchmark" : "de.regelsuche.math.sympy.GeneralUnivariateFactorizationBenchmarks.nativeGeneralEndToEndWarm",
-        "scoreMillis" : 2.3400111316383616,
-        "scoreErrorMillis" : 0.656827293336537,
+        "scoreMillis" : 1.23501871746152,
+        "scoreErrorMillis" : 0.3979508393475011,
         "forks" : 3,
         "warmupIterations" : 3,
         "measurementIterations" : 5
       } ],
       "ratios" : {
-        "graalpyToNativeWarmBackend" : 3.2336146843584053,
-        "graalpyToNativeWarmEndToEnd" : 3.5392878363695477,
-        "nativeVerifierInclusiveToBackend" : 0.9629011978259425,
-        "graalpyVerifierInclusiveToBackend" : 1.0539241158125856
+        "graalpyToNativeWarmBackend" : 4.027688267313427,
+        "graalpyToNativeWarmEndToEnd" : 3.716282472035931,
+        "nativeVerifierInclusiveToBackend" : 1.0309271759066605,
+        "graalpyVerifierInclusiveToBackend" : 0.9512197418205225
       }
     }, {
       "caseId" : "z-large-coefficient-degree4",
@@ -170,41 +170,41 @@
       "measurements" : [ {
         "id" : "graalpy-general-backend-warm",
         "benchmark" : "de.regelsuche.math.sympy.GeneralUnivariateFactorizationBenchmarks.graalPyGeneralBackendWarm",
-        "scoreMillis" : 7.117655426048615,
-        "scoreErrorMillis" : 1.390631688881603,
+        "scoreMillis" : 4.489298989330219,
+        "scoreErrorMillis" : 1.0854451820274142,
         "forks" : 3,
         "warmupIterations" : 3,
         "measurementIterations" : 5
       }, {
         "id" : "graalpy-general-end-to-end-warm",
         "benchmark" : "de.regelsuche.math.sympy.GeneralUnivariateFactorizationBenchmarks.graalPyGeneralEndToEndWarm",
-        "scoreMillis" : 7.284878007485984,
-        "scoreErrorMillis" : 1.39078737203951,
+        "scoreMillis" : 4.438435628268352,
+        "scoreErrorMillis" : 0.8538517039108111,
         "forks" : 3,
         "warmupIterations" : 3,
         "measurementIterations" : 5
       }, {
         "id" : "native-general-backend-warm",
         "benchmark" : "de.regelsuche.math.sympy.GeneralUnivariateFactorizationBenchmarks.nativeGeneralBackendWarm",
-        "scoreMillis" : 2.275538839609646,
-        "scoreErrorMillis" : 0.683319812060498,
+        "scoreMillis" : 1.0312266952518003,
+        "scoreErrorMillis" : 0.17893771375319728,
         "forks" : 3,
         "warmupIterations" : 3,
         "measurementIterations" : 5
       }, {
         "id" : "native-general-end-to-end-warm",
         "benchmark" : "de.regelsuche.math.sympy.GeneralUnivariateFactorizationBenchmarks.nativeGeneralEndToEndWarm",
-        "scoreMillis" : 2.882503318665222,
-        "scoreErrorMillis" : 0.7689918699811217,
+        "scoreMillis" : 1.4531183417928455,
+        "scoreErrorMillis" : 0.3620767108626954,
         "forks" : 3,
         "warmupIterations" : 3,
         "measurementIterations" : 5
       } ],
       "ratios" : {
-        "graalpyToNativeWarmBackend" : 3.127898896803538,
-        "graalpyToNativeWarmEndToEnd" : 2.5272748032287904,
-        "nativeVerifierInclusiveToBackend" : 1.266734396482416,
-        "graalpyVerifierInclusiveToBackend" : 1.0234940540708646
+        "graalpyToNativeWarmBackend" : 4.353358005568351,
+        "graalpyToNativeWarmEndToEnd" : 3.054421309411212,
+        "nativeVerifierInclusiveToBackend" : 1.4091162966238278,
+        "graalpyVerifierInclusiveToBackend" : 0.9886700883182976
       }
     }, {
       "caseId" : "z-eisenstein-irreducible-degree5",
@@ -217,41 +217,41 @@
       "measurements" : [ {
         "id" : "graalpy-general-backend-warm",
         "benchmark" : "de.regelsuche.math.sympy.GeneralUnivariateFactorizationBenchmarks.graalPyGeneralBackendWarm",
-        "scoreMillis" : 3.3571367164355124,
-        "scoreErrorMillis" : 0.6679080506072356,
+        "scoreMillis" : 2.1077056009768382,
+        "scoreErrorMillis" : 0.43834198610013564,
         "forks" : 3,
         "warmupIterations" : 3,
         "measurementIterations" : 5
       }, {
         "id" : "graalpy-general-end-to-end-warm",
         "benchmark" : "de.regelsuche.math.sympy.GeneralUnivariateFactorizationBenchmarks.graalPyGeneralEndToEndWarm",
-        "scoreMillis" : 3.334677232655031,
-        "scoreErrorMillis" : 0.8273960859827588,
+        "scoreMillis" : 2.092840042078656,
+        "scoreErrorMillis" : 0.41546598672623986,
         "forks" : 3,
         "warmupIterations" : 3,
         "measurementIterations" : 5
       }, {
         "id" : "native-general-backend-warm",
         "benchmark" : "de.regelsuche.math.sympy.GeneralUnivariateFactorizationBenchmarks.nativeGeneralBackendWarm",
-        "scoreMillis" : 1.250645073831766,
-        "scoreErrorMillis" : 0.41709069592961917,
+        "scoreMillis" : 0.6170045028730787,
+        "scoreErrorMillis" : 0.21773537651352043,
         "forks" : 3,
         "warmupIterations" : 3,
         "measurementIterations" : 5
       }, {
         "id" : "native-general-end-to-end-warm",
         "benchmark" : "de.regelsuche.math.sympy.GeneralUnivariateFactorizationBenchmarks.nativeGeneralEndToEndWarm",
-        "scoreMillis" : 1.278816428513005,
-        "scoreErrorMillis" : 0.39480275281817173,
+        "scoreMillis" : 0.7403953562848288,
+        "scoreErrorMillis" : 0.24052241722768922,
         "forks" : 3,
         "warmupIterations" : 3,
         "measurementIterations" : 5
       } ],
       "ratios" : {
-        "graalpyToNativeWarmBackend" : 2.6843241033603644,
-        "graalpyToNativeWarmEndToEnd" : 2.607627770729033,
-        "nativeVerifierInclusiveToBackend" : 1.0225254592775284,
-        "graalpyVerifierInclusiveToBackend" : 0.9933099287644359
+        "graalpyToNativeWarmBackend" : 3.4160295284107596,
+        "graalpyToNativeWarmEndToEnd" : 2.8266520370686172,
+        "nativeVerifierInclusiveToBackend" : 1.1999837162244054,
+        "graalpyVerifierInclusiveToBackend" : 0.9929470420862891
       }
     }, {
       "caseId" : "z-repeated-degree6",
@@ -264,41 +264,41 @@
       "measurements" : [ {
         "id" : "graalpy-general-backend-warm",
         "benchmark" : "de.regelsuche.math.sympy.GeneralUnivariateFactorizationBenchmarks.graalPyGeneralBackendWarm",
-        "scoreMillis" : 8.214768022714235,
-        "scoreErrorMillis" : 2.050647352252199,
+        "scoreMillis" : 4.834420393535543,
+        "scoreErrorMillis" : 1.14080474686219,
         "forks" : 3,
         "warmupIterations" : 3,
         "measurementIterations" : 5
       }, {
         "id" : "graalpy-general-end-to-end-warm",
         "benchmark" : "de.regelsuche.math.sympy.GeneralUnivariateFactorizationBenchmarks.graalPyGeneralEndToEndWarm",
-        "scoreMillis" : 7.979210013919123,
-        "scoreErrorMillis" : 1.4967472176983077,
+        "scoreMillis" : 4.576746383999878,
+        "scoreErrorMillis" : 0.894025589746117,
         "forks" : 3,
         "warmupIterations" : 3,
         "measurementIterations" : 5
       }, {
         "id" : "native-general-backend-warm",
         "benchmark" : "de.regelsuche.math.sympy.GeneralUnivariateFactorizationBenchmarks.nativeGeneralBackendWarm",
-        "scoreMillis" : 2.673503765187225,
-        "scoreErrorMillis" : 0.7483943371530385,
+        "scoreMillis" : 1.3208830148789075,
+        "scoreErrorMillis" : 0.5109611332391535,
         "forks" : 3,
         "warmupIterations" : 3,
         "measurementIterations" : 5
       }, {
         "id" : "native-general-end-to-end-warm",
         "benchmark" : "de.regelsuche.math.sympy.GeneralUnivariateFactorizationBenchmarks.nativeGeneralEndToEndWarm",
-        "scoreMillis" : 2.9553144970567637,
-        "scoreErrorMillis" : 0.6391795596673061,
+        "scoreMillis" : 1.6703127717092365,
+        "scoreErrorMillis" : 0.4857772154402712,
         "forks" : 3,
         "warmupIterations" : 3,
         "measurementIterations" : 5
       } ],
       "ratios" : {
-        "graalpyToNativeWarmBackend" : 3.0726599788943845,
-        "graalpyToNativeWarmEndToEnd" : 2.69995292273148,
-        "nativeVerifierInclusiveToBackend" : 1.1054087656576776,
-        "graalpyVerifierInclusiveToBackend" : 0.97132505651483
+        "graalpyToNativeWarmBackend" : 3.659991338429574,
+        "graalpyToNativeWarmEndToEnd" : 2.7400535166335813,
+        "nativeVerifierInclusiveToBackend" : 1.2645425468373996,
+        "graalpyVerifierInclusiveToBackend" : 0.9467001235804358
       }
     }, {
       "caseId" : "z-sparse-cyclotomic-degree6",
@@ -311,41 +311,41 @@
       "measurements" : [ {
         "id" : "graalpy-general-backend-warm",
         "benchmark" : "de.regelsuche.math.sympy.GeneralUnivariateFactorizationBenchmarks.graalPyGeneralBackendWarm",
-        "scoreMillis" : 5.308875424294805,
-        "scoreErrorMillis" : 0.8159421413961696,
+        "scoreMillis" : 2.798629646505224,
+        "scoreErrorMillis" : 0.5437715662624253,
         "forks" : 3,
         "warmupIterations" : 3,
         "measurementIterations" : 5
       }, {
         "id" : "graalpy-general-end-to-end-warm",
         "benchmark" : "de.regelsuche.math.sympy.GeneralUnivariateFactorizationBenchmarks.graalPyGeneralEndToEndWarm",
-        "scoreMillis" : 5.979209439620719,
-        "scoreErrorMillis" : 1.60687108787065,
+        "scoreMillis" : 2.845799523110962,
+        "scoreErrorMillis" : 0.6617057038910379,
         "forks" : 3,
         "warmupIterations" : 3,
         "measurementIterations" : 5
       }, {
         "id" : "native-general-backend-warm",
         "benchmark" : "de.regelsuche.math.sympy.GeneralUnivariateFactorizationBenchmarks.nativeGeneralBackendWarm",
-        "scoreMillis" : 2.641900277555053,
-        "scoreErrorMillis" : 0.7531118941661274,
+        "scoreMillis" : 1.4666885403933436,
+        "scoreErrorMillis" : 0.39393581933304017,
         "forks" : 3,
         "warmupIterations" : 3,
         "measurementIterations" : 5
       }, {
         "id" : "native-general-end-to-end-warm",
         "benchmark" : "de.regelsuche.math.sympy.GeneralUnivariateFactorizationBenchmarks.nativeGeneralEndToEndWarm",
-        "scoreMillis" : 2.677841868328058,
-        "scoreErrorMillis" : 0.8320326094017417,
+        "scoreMillis" : 1.7756411805820058,
+        "scoreErrorMillis" : 0.42725639943165966,
         "forks" : 3,
         "warmupIterations" : 3,
         "measurementIterations" : 5
       } ],
       "ratios" : {
-        "graalpyToNativeWarmBackend" : 2.009491224705841,
-        "graalpyToNativeWarmEndToEnd" : 2.232846349270769,
-        "nativeVerifierInclusiveToBackend" : 1.0136044464200091,
-        "graalpyVerifierInclusiveToBackend" : 1.1262666688802472
+        "graalpyToNativeWarmBackend" : 1.9081281195220043,
+        "graalpyToNativeWarmEndToEnd" : 1.6026884002420962,
+        "nativeVerifierInclusiveToBackend" : 1.210646385841268,
+        "graalpyVerifierInclusiveToBackend" : 1.0168546333612385
       }
     }, {
       "caseId" : "q-linear-pair-degree2",
@@ -358,41 +358,41 @@
       "measurements" : [ {
         "id" : "graalpy-general-backend-warm",
         "benchmark" : "de.regelsuche.math.sympy.GeneralUnivariateFactorizationBenchmarks.graalPyGeneralBackendWarm",
-        "scoreMillis" : 7.180965860415915,
-        "scoreErrorMillis" : 1.3561554351169174,
+        "scoreMillis" : 3.580137494406053,
+        "scoreErrorMillis" : 0.7438102228871647,
         "forks" : 3,
         "warmupIterations" : 3,
         "measurementIterations" : 5
       }, {
         "id" : "graalpy-general-end-to-end-warm",
         "benchmark" : "de.regelsuche.math.sympy.GeneralUnivariateFactorizationBenchmarks.graalPyGeneralEndToEndWarm",
-        "scoreMillis" : 8.124670352850947,
-        "scoreErrorMillis" : 1.6237582385886784,
+        "scoreMillis" : 4.450567536082638,
+        "scoreErrorMillis" : 0.642971110738108,
         "forks" : 3,
         "warmupIterations" : 3,
         "measurementIterations" : 5
       }, {
         "id" : "native-general-backend-warm",
         "benchmark" : "de.regelsuche.math.sympy.GeneralUnivariateFactorizationBenchmarks.nativeGeneralBackendWarm",
-        "scoreMillis" : 1.5571145646952007,
-        "scoreErrorMillis" : 0.378628827138171,
+        "scoreMillis" : 0.7368762607486398,
+        "scoreErrorMillis" : 0.2802311511788767,
         "forks" : 3,
         "warmupIterations" : 3,
         "measurementIterations" : 5
       }, {
         "id" : "native-general-end-to-end-warm",
         "benchmark" : "de.regelsuche.math.sympy.GeneralUnivariateFactorizationBenchmarks.nativeGeneralEndToEndWarm",
-        "scoreMillis" : 1.7031181209329742,
-        "scoreErrorMillis" : 0.46410834815687646,
+        "scoreMillis" : 1.05946584034094,
+        "scoreErrorMillis" : 0.27111429934407283,
         "forks" : 3,
         "warmupIterations" : 3,
         "measurementIterations" : 5
       } ],
       "ratios" : {
-        "graalpyToNativeWarmBackend" : 4.611713243990857,
-        "graalpyToNativeWarmEndToEnd" : 4.770467915871991,
-        "nativeVerifierInclusiveToBackend" : 1.093765455380191,
-        "graalpyVerifierInclusiveToBackend" : 1.1314174876721073
+        "graalpyToNativeWarmBackend" : 4.858532816308619,
+        "graalpyToNativeWarmEndToEnd" : 4.200765486360965,
+        "nativeVerifierInclusiveToBackend" : 1.4377798509407276,
+        "graalpyVerifierInclusiveToBackend" : 1.2431275455304798
       }
     }, {
       "caseId" : "q-eisenstein-irreducible-degree4",
@@ -405,41 +405,41 @@
       "measurements" : [ {
         "id" : "graalpy-general-backend-warm",
         "benchmark" : "de.regelsuche.math.sympy.GeneralUnivariateFactorizationBenchmarks.graalPyGeneralBackendWarm",
-        "scoreMillis" : 4.8098608682909685,
-        "scoreErrorMillis" : 0.956283468324608,
+        "scoreMillis" : 2.744902916063508,
+        "scoreErrorMillis" : 0.5678034200687962,
         "forks" : 3,
         "warmupIterations" : 3,
         "measurementIterations" : 5
       }, {
         "id" : "graalpy-general-end-to-end-warm",
         "benchmark" : "de.regelsuche.math.sympy.GeneralUnivariateFactorizationBenchmarks.graalPyGeneralEndToEndWarm",
-        "scoreMillis" : 5.392075725944606,
-        "scoreErrorMillis" : 1.7309967426962733,
+        "scoreMillis" : 2.835323839302897,
+        "scoreErrorMillis" : 0.5185635506309444,
         "forks" : 3,
         "warmupIterations" : 3,
         "measurementIterations" : 5
       }, {
         "id" : "native-general-backend-warm",
         "benchmark" : "de.regelsuche.math.sympy.GeneralUnivariateFactorizationBenchmarks.nativeGeneralBackendWarm",
-        "scoreMillis" : 1.279309535040876,
-        "scoreErrorMillis" : 0.34585821230091146,
+        "scoreMillis" : 0.5661363811421298,
+        "scoreErrorMillis" : 0.18916337569740965,
         "forks" : 3,
         "warmupIterations" : 3,
         "measurementIterations" : 5
       }, {
         "id" : "native-general-end-to-end-warm",
         "benchmark" : "de.regelsuche.math.sympy.GeneralUnivariateFactorizationBenchmarks.nativeGeneralEndToEndWarm",
-        "scoreMillis" : 1.3081897365354562,
-        "scoreErrorMillis" : 0.4224367406121978,
+        "scoreMillis" : 0.6673451818172108,
+        "scoreErrorMillis" : 0.22008173642296913,
         "forks" : 3,
         "warmupIterations" : 3,
         "measurementIterations" : 5
       } ],
       "ratios" : {
-        "graalpyToNativeWarmBackend" : 3.7597318995494593,
-        "graalpyToNativeWarmEndToEnd" : 4.1217841535928175,
-        "nativeVerifierInclusiveToBackend" : 1.0225748348648533,
-        "graalpyVerifierInclusiveToBackend" : 1.1210460912688538
+        "graalpyToNativeWarmBackend" : 4.848483523574143,
+        "graalpyToNativeWarmEndToEnd" : 4.248661587069803,
+        "nativeVerifierInclusiveToBackend" : 1.1787710594943592,
+        "graalpyVerifierInclusiveToBackend" : 1.032941392101788
       }
     }, {
       "caseId" : "q-repeated-degree5",
@@ -452,41 +452,41 @@
       "measurements" : [ {
         "id" : "graalpy-general-backend-warm",
         "benchmark" : "de.regelsuche.math.sympy.GeneralUnivariateFactorizationBenchmarks.graalPyGeneralBackendWarm",
-        "scoreMillis" : 6.7928300329349485,
-        "scoreErrorMillis" : 1.2950720623723784,
+        "scoreMillis" : 4.224804201945791,
+        "scoreErrorMillis" : 0.9616348560443848,
         "forks" : 3,
         "warmupIterations" : 3,
         "measurementIterations" : 5
       }, {
         "id" : "graalpy-general-end-to-end-warm",
         "benchmark" : "de.regelsuche.math.sympy.GeneralUnivariateFactorizationBenchmarks.graalPyGeneralEndToEndWarm",
-        "scoreMillis" : 9.804543617537911,
-        "scoreErrorMillis" : 2.1208567107218967,
+        "scoreMillis" : 4.564200727505161,
+        "scoreErrorMillis" : 0.8444497683595764,
         "forks" : 3,
         "warmupIterations" : 3,
         "measurementIterations" : 5
       }, {
         "id" : "native-general-backend-warm",
         "benchmark" : "de.regelsuche.math.sympy.GeneralUnivariateFactorizationBenchmarks.nativeGeneralBackendWarm",
-        "scoreMillis" : 0.24544274563071575,
-        "scoreErrorMillis" : 0.11160117417953286,
+        "scoreMillis" : 0.1250787894454367,
+        "scoreErrorMillis" : 0.04332666331517041,
         "forks" : 3,
         "warmupIterations" : 3,
         "measurementIterations" : 5
       }, {
         "id" : "native-general-end-to-end-warm",
         "benchmark" : "de.regelsuche.math.sympy.GeneralUnivariateFactorizationBenchmarks.nativeGeneralEndToEndWarm",
-        "scoreMillis" : 0.45028209625215676,
-        "scoreErrorMillis" : 0.14999287541351183,
+        "scoreMillis" : 0.2152014420835612,
+        "scoreErrorMillis" : 0.06415675402648935,
         "forks" : 3,
         "warmupIterations" : 3,
         "measurementIterations" : 5
       } ],
       "ratios" : {
-        "graalpyToNativeWarmBackend" : 27.67582319648263,
-        "graalpyToNativeWarmEndToEnd" : 21.774224867353805,
-        "nativeVerifierInclusiveToBackend" : 1.8345708083368448,
-        "graalpyVerifierInclusiveToBackend" : 1.4433665453133242
+        "graalpyToNativeWarmBackend" : 33.77714335641842,
+        "graalpyToNativeWarmEndToEnd" : 21.208969063194814,
+        "nativeVerifierInclusiveToBackend" : 1.7205270616840982,
+        "graalpyVerifierInclusiveToBackend" : 1.0803342615033036
       }
     } ]
   }
