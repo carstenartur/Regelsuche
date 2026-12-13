@@ -66,7 +66,10 @@ python3 verify.py
 
 The script writes `target/software-reproduction.log` and
 `target/software-reproduction-receipt.json`, binding source and resolved-JAR
-hashes, tool versions, process exit status and expected observations. Every
+hashes, tool versions, process exit status and expected observations. It requires
+the three Java sources and service registration, captures their current bytes,
+and builds them in a fresh temporary directory. Existing `target/classes` and
+old source timestamps cannot supply a successful result. Every
 attempt is also preserved under `target/software-reproduction-runs/`; the two
 top-level files are convenience copies of the latest attempt. `--maven /path/to/mvn`
 selects an executable; `--offline` explicitly records cache-only execution.
@@ -75,6 +78,12 @@ removes the target directory. Do not edit them into passing results. The receipt
 deliberately makes no claim of external independence or competition
 qualification; a reviewer records independence separately in the
 [external evaluation protocol](../../docs/external-evaluation.md).
+
+Maintainers can run the source-binding regression controls with
+`python3 -m unittest -v test_verify`. This requires already cached Maven
+dependencies and JDK 25; `REGELSUCHE_EXAMPLES_MAVEN` selects the Maven executable.
+The controls compile a real baseline and check missing sources, changed sources
+with old timestamps, and preservation of a failed attempt before a later pass.
 
 These examples verify installation and bounded behavior. They do not reproduce
 the ERBench or Silverbox campaigns, assess first-time-user success rates, prove

@@ -4,7 +4,7 @@ WORKDIR /workspace
 
 # Copy Gradle wrapper and build scripts first to leverage Docker layer caching
 # for dependency downloads.
-COPY gradlew gradle.properties release.properties settings.gradle build.gradle ./
+COPY gradlew gradle.properties product-version.properties settings.gradle build.gradle ./
 COPY gradle ./gradle
 # app/build.gradle reads the versioned JMH policy during configuration.
 COPY config ./config

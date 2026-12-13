@@ -1,0 +1,177 @@
+# Archived one-time preregistered JMH protocols. This directory is not executed by GitHub Actions.
+# Original job definitions are retained for historical evidence/negative-control replay.
+name: Historical JMH precision studies v1 and v2
+on:
+  pull_request:
+    branches: [main]
+permissions: { actions: read, contents: read, packages: read }
+jobs:
+  jmh-precision-study:
+    name: JMH precision study replica ${{ matrix.replicate }}
+    if: >-
+      github.event_name == 'pull_request' && github.event.action == 'opened' && github.run_attempt == 1 &&
+      github.head_ref == 'codex/issue-981-jmh-precision-study' && github.repository == 'carstenartur/Regelsuche' &&
+      github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-22.04
+    timeout-minutes: 75
+    strategy:
+      fail-fast: false
+      max-parallel: 3
+      matrix:
+        replicate: [1, 2, 3]
+    env:
+      GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      REGELSUCHE_STUDY_REPLICATE: ${{ matrix.replicate }}
+    steps:
+      - name: Start the complete replica wall-clock budget
+        run: echo "REGELSUCHE_STUDY_JOB_START=$(date +%s)" >> "$GITHUB_ENV"
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        timeout-minutes: 5
+        with: { fetch-depth: 0, ref: '${{ github.sha }}' }
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880
+        timeout-minutes: 5
+        with: { distribution: temurin, java-version: '25', verify-signature: true, problem-matcher: true }
+      - uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c
+        timeout-minutes: 5
+        with: { cache-cleanup: on-success }
+      - name: Install the same isolated benchmark prerequisites
+        timeout-minutes: 5
+        run: |
+          sudo rm -f /etc/apt/sources.list.d/google-chrome.list /etc/apt/sources.list.d/google-chrome.sources
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            patchelf=0.14.3-1 \
+            python3-venv
+      - name: Collect the preregistered protocols without retries
+        timeout-minutes: 60
+        run: >-
+          python3 -B scripts/run-jmh-precision-study-v1.py
+          --replicate "$REGELSUCHE_STUDY_REPLICATE"
+          --job-start-epoch "$REGELSUCHE_STUDY_JOB_START"
+          --output "build/reports/jmh-precision-study-v1/replicate-$REGELSUCHE_STUDY_REPLICATE"
+      - name: Retain every replica outcome and its original raw evidence
+        if: ${{ always() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: jmh-precision-study-v1-replicate-${{ matrix.replicate }}
+          path: build/reports/jmh-precision-study-v1/replicate-${{ matrix.replicate }}
+          if-no-files-found: error
+
+  jmh-precision-study-report:
+    name: Retained JMH precision study analysis
+    needs: jmh-precision-study
+    if: >-
+      ${{ always() && !cancelled() && github.event_name == 'pull_request' && github.event.action == 'opened' &&
+      github.run_attempt == 1 && github.head_ref == 'codex/issue-981-jmh-precision-study' &&
+      github.repository == 'carstenartur/Regelsuche' && github.event.pull_request.head.repo.full_name == github.repository }}
+    runs-on: ubuntu-22.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with: { fetch-depth: 0, ref: '${{ github.sha }}' }
+      - name: Download every available replica, including failed collections
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          pattern: jmh-precision-study-v1-replicate-*
+          path: retained
+          merge-multiple: false
+      - name: Revalidate all three replicas or retain an incomplete-evidence report
+        if: ${{ always() && !cancelled() }}
+        run: >-
+          python3 -B scripts/report-jmh-precision-study-v1.py
+          --replicate retained/jmh-precision-study-v1-replicate-1
+          --replicate retained/jmh-precision-study-v1-replicate-2
+          --replicate retained/jmh-precision-study-v1-replicate-3
+          --output build/reports/jmh-precision-study-v1/analysis
+      - name: Retain canonical analysis including errors and null outcomes
+        if: ${{ always() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: jmh-precision-study-v1-analysis
+          path: build/reports/jmh-precision-study-v1/analysis
+          if-no-files-found: error
+
+  jmh-precision-study-v2:
+    name: JMH precision study v2 replica ${{ matrix.replicate }}
+    if: >-
+      github.event_name == 'pull_request' && github.event.action == 'opened' && github.run_attempt == 1 &&
+      github.head_ref == 'codex/issue-981-jmh-precision-study-v2' && github.repository == 'carstenartur/Regelsuche' &&
+      github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-22.04
+    timeout-minutes: 75
+    strategy:
+      fail-fast: false
+      max-parallel: 3
+      matrix:
+        replicate: [1, 2, 3]
+    env:
+      GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      REGELSUCHE_STUDY_REPLICATE: ${{ matrix.replicate }}
+    steps:
+      - name: Start the complete replica wall-clock budget
+        run: echo "REGELSUCHE_STUDY_JOB_START=$(date +%s)" >> "$GITHUB_ENV"
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        timeout-minutes: 5
+        with: { fetch-depth: 0, ref: '${{ github.sha }}' }
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880
+        timeout-minutes: 5
+        with: { distribution: temurin, java-version: '25', verify-signature: true, problem-matcher: true }
+      - uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c
+        timeout-minutes: 5
+        with: { cache-cleanup: on-success }
+      - name: Install the same isolated benchmark prerequisites
+        timeout-minutes: 5
+        run: |
+          sudo rm -f /etc/apt/sources.list.d/google-chrome.list /etc/apt/sources.list.d/google-chrome.sources
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            patchelf=0.14.3-1 \
+            python3-venv
+      - name: Collect the preregistered protocols without retries
+        timeout-minutes: 60
+        run: >-
+          python3 -B scripts/run-jmh-precision-study-v2.py
+          --replicate "$REGELSUCHE_STUDY_REPLICATE"
+          --job-start-epoch "$REGELSUCHE_STUDY_JOB_START"
+          --output "build/reports/jmh-precision-study-v2/replicate-$REGELSUCHE_STUDY_REPLICATE"
+      - name: Retain every replica outcome and its original raw evidence
+        if: ${{ always() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: jmh-precision-study-v2-replicate-${{ matrix.replicate }}
+          path: build/reports/jmh-precision-study-v2/replicate-${{ matrix.replicate }}
+          if-no-files-found: error
+
+  jmh-precision-study-v2-report:
+    name: Retained JMH precision study v2 analysis
+    needs: jmh-precision-study-v2
+    if: >-
+      ${{ always() && !cancelled() && github.event_name == 'pull_request' && github.event.action == 'opened' &&
+      github.run_attempt == 1 && github.head_ref == 'codex/issue-981-jmh-precision-study-v2' &&
+      github.repository == 'carstenartur/Regelsuche' && github.event.pull_request.head.repo.full_name == github.repository }}
+    runs-on: ubuntu-22.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with: { fetch-depth: 0, ref: '${{ github.sha }}' }
+      - name: Download every available replica, including failed collections
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          pattern: jmh-precision-study-v2-replicate-*
+          path: retained
+          merge-multiple: false
+      - name: Revalidate all three replicas or retain an incomplete-evidence report
+        if: ${{ always() && !cancelled() }}
+        run: >-
+          python3 -B scripts/report-jmh-precision-study-v2.py
+          --replicate retained/jmh-precision-study-v2-replicate-1
+          --replicate retained/jmh-precision-study-v2-replicate-2
+          --replicate retained/jmh-precision-study-v2-replicate-3
+          --output build/reports/jmh-precision-study-v2/analysis
+      - name: Retain canonical analysis including errors and null outcomes
+        if: ${{ always() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: jmh-precision-study-v2-analysis
+          path: build/reports/jmh-precision-study-v2/analysis
+          if-no-files-found: error

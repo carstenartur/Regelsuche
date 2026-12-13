@@ -7,6 +7,7 @@ import json
 import os
 import platform
 import subprocess
+import tempfile
 from datetime import datetime, timezone
 from pathlib import Path
 from xml.etree import ElementTree
@@ -27,6 +28,20 @@ REQUIRED = (
     "unseen-points=VERIFIED_3",
 )
 
+REQUIRED_INPUTS = (
+    "pom.xml",
+    "verify.py",
+    "src/main/java/example/HelloRule.java",
+    "src/main/java/example/CheckedPairReduction.java",
+    "src/main/java/example/EquationDiscovery.java",
+    "src/main/resources/META-INF/services/de.regelsuche.plugin.RegelsuchePlugin",
+)
+
+
+def input_snapshot(root):
+    paths = [root / "pom.xml", root / "verify.py", *sorted((root / "src").rglob("*"))]
+    return {str(path.relative_to(root)): path.read_bytes() for path in paths if path.is_file()}
+
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
@@ -39,48 +54,61 @@ def main():
     now = datetime.now(timezone.utc)
     attempt = output / "software-reproduction-runs" / now.strftime("%Y%m%dT%H%M%S.%fZ")
     attempt.mkdir(parents=True, exist_ok=False)
-    inputs = [root / "pom.xml", Path(__file__).resolve(), *sorted((root / "src").rglob("*"))]
-    hashes = {str(path.relative_to(root)): hashlib.sha256(path.read_bytes()).hexdigest()
-              for path in inputs if path.is_file()}
-    command = [args.maven, "--batch-mode", "--no-transfer-progress"]
+    inputs = input_snapshot(root)
+    hashes = {name: hashlib.sha256(content).hexdigest() for name, content in inputs.items()}
+    missing_inputs = [name for name in REQUIRED_INPUTS if name not in inputs]
+    executable = str(Path(args.maven).expanduser().resolve()) if os.sep in args.maven else args.maven
+    command = [executable, "--batch-mode", "--no-transfer-progress"]
     if args.offline:
         command.append("--offline")
     command.append("verify")
     started = now.isoformat()
     namespace = {"m": "http://maven.apache.org/POM/4.0.0"}
-    release = ElementTree.parse(root / "pom.xml").findtext("m:properties/m:regelsuche.version", namespaces=namespace)
-    try:
-        versions = subprocess.run([args.maven, "--version"], cwd=root, text=True,
-                                  stdout=subprocess.PIPE, stderr=subprocess.STDOUT, check=False)
-        completed = subprocess.run(command, cwd=root, text=True,
-                                   stdout=subprocess.PIPE, stderr=subprocess.STDOUT, check=False)
-        log = completed.stdout
-        exit_code = completed.returncode
-        tool_versions = versions.stdout
-    except OSError as error:
-        log = f"{type(error).__name__}: {error}\n"
-        exit_code = 127
-        tool_versions = "unavailable"
-    # Keep execution failures and missing output visible; markers alone cannot pass.
-    missing = [line for line in REQUIRED if line not in log.splitlines()]
-    unchanged = all((root / name).is_file()
-                    and hashlib.sha256((root / name).read_bytes()).hexdigest() == digest
-                    for name, digest in hashes.items())
-    classpath = output / "runtime-classpath.txt"
+    release = None
     artifacts = []
     unavailable_artifacts = []
-    if exit_code == 0 and classpath.is_file():
-        for item in classpath.read_text(encoding="utf-8").strip().split(os.pathsep):
-            path = Path(item)
-            if path.is_file():
-                artifacts.append({"file": path.name,
-                                  "sha256": hashlib.sha256(path.read_bytes()).hexdigest(),
-                                  "bytes": path.stat().st_size})
-            else:
-                unavailable_artifacts.append(path.name)
-    passed = exit_code == 0 and not missing and unchanged and bool(artifacts) and not unavailable_artifacts
+    tool_versions = "unavailable"
+    try:
+        if missing_inputs:
+            raise ValueError("Missing required inputs: " + ", ".join(missing_inputs))
+        release = ElementTree.fromstring(inputs["pom.xml"]).findtext(
+            "m:properties/m:regelsuche.version", namespaces=namespace)
+        # Compile exactly the captured input bytes in a fresh directory. In
+        # particular, old target/classes and their timestamps cannot authorize a
+        # new receipt. Attempt history stays outside this disposable build.
+        with tempfile.TemporaryDirectory(prefix="regelsuche-software-build-") as temporary:
+            build = Path(temporary)
+            for name, content in inputs.items():
+                path = build / name
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.write_bytes(content)
+            versions = subprocess.run([executable, "--version"], cwd=build, text=True,
+                                      stdout=subprocess.PIPE, stderr=subprocess.STDOUT, check=False)
+            tool_versions = versions.stdout
+            completed = subprocess.run(command, cwd=build, text=True,
+                                       stdout=subprocess.PIPE, stderr=subprocess.STDOUT, check=False)
+            log = completed.stdout
+            exit_code = completed.returncode
+            classpath = build / "target/runtime-classpath.txt"
+            if exit_code == 0 and classpath.is_file():
+                for item in classpath.read_text(encoding="utf-8").strip().split(os.pathsep):
+                    path = Path(item)
+                    if path.is_file():
+                        artifacts.append({"file": path.name,
+                                          "sha256": hashlib.sha256(path.read_bytes()).hexdigest(),
+                                          "bytes": path.stat().st_size})
+                    else:
+                        unavailable_artifacts.append(path.name)
+    except (OSError, ValueError, ElementTree.ParseError) as error:
+        log = f"{type(error).__name__}: {error}\n"
+        exit_code = 127
+    # Keep execution failures and missing output visible; markers alone cannot pass.
+    missing = [line for line in REQUIRED if line not in log.splitlines()]
+    unchanged = input_snapshot(root) == inputs
+    passed = (exit_code == 0 and not missing and not missing_inputs and unchanged
+              and bool(artifacts) and not unavailable_artifacts)
     receipt = {
-        "schema": "regelsuche-software-examples/v1",
+        "schema": "regelsuche-software-examples/v2",
         "status": "PASSED" if passed else "FAILED",
         "scope": "released API examples and their embedded assertions",
         "release": release,
@@ -93,6 +121,8 @@ def main():
         "offline": args.offline,
         "tools": tool_versions,
         "input_sha256": hashes,
+        "missing_required_inputs": missing_inputs,
+        "build_isolation": "fresh temporary directory containing captured inputs only",
         "inputs_unchanged_during_execution": unchanged,
         "runtime_artifacts": artifacts,
         "unavailable_runtime_artifacts": unavailable_artifacts,

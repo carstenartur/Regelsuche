@@ -1,9 +1,7 @@
 package de.regelsuche.quality.knowledge;
 
-import static java.nio.charset.StandardCharsets.UTF_8;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import java.nio.file.Files;
@@ -66,17 +64,20 @@ class AiKnowledgeArtifactsTest {
     }
 
     @Test
-    void requiredAdapterUsesTheJavaAuthorityAndRetainsNativeProduction() throws Exception {
-        String adapter = Files.readString(
-            KnowledgeFixture.repository().resolve("gradle/ai-knowledge-verification.gradle"), UTF_8);
-        assertTrue(adapter.contains("dependsOn ':regelsuche-quality:test'"));
-        assertTrue(adapter.contains("mainClass = 'de.regelsuche.quality.knowledge.AiKnowledgeArtifactsMain'"));
-        assertTrue(adapter.contains("dependsOn pluginLifecycle, verifyAiKnowledgeCoverageControls"));
-        assertTrue(adapter.contains("dependsOn pluginArtifactVerification, verifyComplexityHotspots"));
-        for (String retired : List.of("aiKnowledgePython", "verify-ai-knowledge-artifacts.py",
-                "test_ai_knowledge_coverage.py")) {
-            assertFalse(adapter.contains(retired), "required artifact authority still uses " + retired);
-        }
+    void nativeMavenPolicyKeepsTheQualifiedReleaseAndAllExistingRatchets() throws Exception {
+        JsonNode policy = new com.fasterxml.jackson.databind.ObjectMapper().readTree(KnowledgeFixture.repository()
+            .resolve("config/quality/ai-knowledge-maven-policy.json").toFile());
+        assertEquals("0.1.10", policy.at("/release/version").asText());
+        assertEquals("75fbcd25df9f4ad32b047e809ed1a237fb7967bdc9637c397de4ed9b36ce48af",
+            policy.at("/release/sha256").asText());
+        assertEquals(21.7, policy.required("maxCognitiveDebt").doubleValue());
+        assertEquals(65, policy.required("maxMethodCognitiveComplexity").intValue());
+        assertEquals(35, policy.required("maxMethodCyclomaticComplexity").intValue());
+        assertEquals(4.0, policy.required("maxAverageMethodCognitiveComplexity").doubleValue());
+        assertEquals(4.0, policy.required("maxAverageMethodCyclomaticComplexity").doubleValue());
+        assertEquals(10.0, policy.required("maxCognitiveDebtIncrease").doubleValue());
+        assertEquals(3.0, policy.required("maxConceptRadiusIncrease").doubleValue());
+        assertEquals(15000.0, policy.required("maxContextTokenIncrease").doubleValue());
     }
 
     private static List<String> strings(JsonNode array) {

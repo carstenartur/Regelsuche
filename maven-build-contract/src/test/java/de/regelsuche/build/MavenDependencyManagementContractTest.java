@@ -3,6 +3,7 @@ package de.regelsuche.build;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.io.IOException;
@@ -25,6 +26,16 @@ import org.w3c.dom.Node;
 import org.xml.sax.SAXException;
 
 class MavenDependencyManagementContractTest {
+  private static final String RELEASE_MANAGER =
+      "org.apache.maven.release:maven-release-manager";
+  private static final String PLEXUS_UTILS = "org.codehaus.plexus:plexus-utils";
+  private static final String UNUSED_JGIT_PROVIDER =
+      "org.apache.maven.scm:maven-scm-provider-jgit";
+  private static final Map<String, String> RELEASE_SUPPORT_VERSIONS =
+      Map.of(
+          RELEASE_MANAGER, "${maven.release.plugin.version}",
+          PLEXUS_UTILS, "${maven.release.plexus.utils.version}");
+
   private static final Set<String> MANAGED_EXTERNAL_DEPENDENCIES =
       Set.of(
           "com.fasterxml.jackson.core:jackson-databind",
@@ -193,6 +204,170 @@ class MavenDependencyManagementContractTest {
         }
       }
     }
+  }
+
+  @Test
+  void releaseSupportDependenciesAreAlignedForTheHelperAndThePlugin()
+      throws Exception {
+    assertReleaseSupportAlignment(parse(repositoryRoot().resolve("pom.xml")), releaseHelperPom());
+  }
+
+  @Test
+  void releasePluginCannotRelyOnProjectDependencyManagement()
+      throws Exception {
+    Document parent = parse(repositoryRoot().resolve("pom.xml"));
+    Document helper = releaseHelperPom();
+    assertReleaseSupportAlignment(parent, helper);
+    for (String coordinate : RELEASE_SUPPORT_VERSIONS.keySet()) {
+      Document changed = (Document) parent.cloneNode(true);
+      Element dependency = releasePluginDependencies(changed).get(coordinate);
+      dependency.getParentNode().removeChild(dependency);
+      assertNotNull(managedDependencies(changed).get(coordinate),
+          "the negative control must retain the project-managed version");
+      var failure = assertThrows(AssertionError.class,
+          () -> assertReleaseSupportAlignment(changed, helper));
+      assertTrue(failure.getMessage().contains("release plugin dependency " + coordinate));
+    }
+  }
+
+  @Test
+  void releaseDependencyAlignmentRejectsMissingManagedArtifacts()
+      throws Exception {
+    Document parent = parse(repositoryRoot().resolve("pom.xml"));
+    Document helper = releaseHelperPom();
+    assertReleaseSupportAlignment(parent, helper);
+    for (String coordinate : RELEASE_SUPPORT_VERSIONS.keySet()) {
+      Document changed = (Document) parent.cloneNode(true);
+      Element dependency = managedDependencies(changed).get(coordinate);
+      dependency.getParentNode().removeChild(dependency);
+      assertNotNull(releasePluginDependencies(changed).get(coordinate),
+          "the negative control must retain the plugin override");
+      var failure = assertThrows(AssertionError.class,
+          () -> assertReleaseSupportAlignment(changed, helper));
+      assertTrue(failure.getMessage().contains("managed release dependency " + coordinate));
+    }
+  }
+
+  @Test
+  void releaseSupportRejectsMissingJgitProviderExclusionInEitherRealm()
+      throws Exception {
+    Document parent = parse(repositoryRoot().resolve("pom.xml"));
+    Document helper = releaseHelperPom();
+    assertReleaseSupportAlignment(parent, helper);
+    for (boolean pluginRealm : List.of(false, true)) {
+      Document changed = (Document) parent.cloneNode(true);
+      Map<String, Element> dependencies = pluginRealm
+          ? releasePluginDependencies(changed) : managedDependencies(changed);
+      Element manager = dependencies.get(RELEASE_MANAGER);
+      manager.removeChild(directChild(manager, "exclusions"));
+      var failure = assertThrows(AssertionError.class,
+          () -> assertReleaseSupportAlignment(changed, helper));
+      assertTrue(failure.getMessage().contains("JGit SCM exclusion"));
+    }
+  }
+
+  @Test
+  void releaseDependencyAlignmentRejectsAnUnpatchedPlexusProperty()
+      throws Exception {
+    Document parent = parse(repositoryRoot().resolve("pom.xml"));
+    Document helper = releaseHelperPom();
+    assertReleaseSupportAlignment(parent, helper);
+    Element properties = directChild(parent.getDocumentElement(), "properties");
+    directChild(properties, "maven.release.plexus.utils.version").setTextContent("4.0.2");
+    var failure = assertThrows(AssertionError.class,
+        () -> assertReleaseSupportAlignment(parent, helper));
+    assertTrue(failure.getMessage().contains("maven.release.plexus.utils.version"));
+  }
+
+  @Test
+  void releaseHelperRequiresProvidedManagedDependencies() throws Exception {
+    Document parent = parse(repositoryRoot().resolve("pom.xml"));
+    Document helper = releaseHelperPom();
+    assertReleaseSupportAlignment(parent, helper);
+    for (String coordinate : RELEASE_SUPPORT_VERSIONS.keySet()) {
+      Document runtimeDependency = (Document) helper.cloneNode(true);
+      directChild(releaseHelperDependencies(runtimeDependency).get(coordinate), "scope")
+          .setTextContent("compile");
+      assertThrows(AssertionError.class,
+          () -> assertReleaseSupportAlignment(parent, runtimeDependency), coordinate);
+      Document overriddenVersion = (Document) helper.cloneNode(true);
+      Element dependency = releaseHelperDependencies(overriddenVersion).get(coordinate);
+      Element version = overriddenVersion.createElementNS(dependency.getNamespaceURI(), "version");
+      version.setTextContent(RELEASE_SUPPORT_VERSIONS.get(coordinate));
+      dependency.appendChild(version);
+      assertThrows(AssertionError.class,
+          () -> assertReleaseSupportAlignment(parent, overriddenVersion), coordinate);
+    }
+  }
+
+  private static void assertReleaseSupportAlignment(Document parent, Document helper) {
+    Element properties = directChild(parent.getDocumentElement(), "properties");
+    requiredChildText(properties, "maven.release.plugin.version");
+    assertEquals("4.0.3", directChildText(properties, "maven.release.plexus.utils.version"),
+        "maven.release.plexus.utils.version must retain the reviewed directory-traversal fix");
+    assertEquals("${maven.release.plugin.version}", directChildText(releasePlugin(parent), "version"),
+        "the release manager overrides must follow the actual Maven Release Plugin");
+    Map<String, Element> managed = managedDependencies(parent);
+    Map<String, Element> plugin = releasePluginDependencies(parent);
+    Map<String, Element> helperDependencies = releaseHelperDependencies(helper);
+    // Project dependencyManagement does not control a Maven plugin's own realm.
+    for (var entry : RELEASE_SUPPORT_VERSIONS.entrySet()) {
+      String coordinate = entry.getKey();
+      Element managedDependency = managed.get(coordinate);
+      assertNotNull(managedDependency, "missing managed release dependency " + coordinate);
+      assertEquals(entry.getValue(), directChildText(managedDependency, "version"),
+          "managed release dependency " + coordinate + " must use the shared version");
+      Element pluginDependency = plugin.get(coordinate);
+      assertNotNull(pluginDependency, "missing release plugin dependency " + coordinate);
+      assertEquals(entry.getValue(), directChildText(pluginDependency, "version"),
+          "release plugin dependency " + coordinate + " must use the shared version");
+      Element helperDependency = helperDependencies.get(coordinate);
+      assertNotNull(helperDependency, "missing provided helper dependency " + coordinate);
+      assertEquals("provided", directChildText(helperDependency, "scope"),
+          "helper dependency " + coordinate + " must be supplied by the release plugin");
+      assertNull(directChild(helperDependency, "version"),
+          "helper dependency " + coordinate + " must inherit the managed version");
+    }
+    assertUnusedJgitProviderExcluded(managed.get(RELEASE_MANAGER), "project manager");
+    assertUnusedJgitProviderExcluded(plugin.get(RELEASE_MANAGER), "plugin manager");
+  }
+
+  private static void assertUnusedJgitProviderExcluded(Element manager, String label) {
+    Element exclusions = directChild(manager, "exclusions");
+    assertNotNull(exclusions, label + " is missing the JGit SCM exclusion");
+    var coordinates = uniqueByCoordinate(directChildren(exclusions, "exclusion"),
+        MavenDependencyManagementContractTest::dependencyCoordinate, label + " exclusion");
+    assertEquals(Set.of(UNUSED_JGIT_PROVIDER), coordinates.keySet(),
+        label + " must retain the exact JGit SCM exclusion and the native Git provider");
+  }
+
+  private static Document releaseHelperPom() throws Exception {
+    return parse(repositoryRoot().resolve("maven-build-contract/pom.xml"));
+  }
+
+  private static Map<String, Element> releaseHelperDependencies(Document helper) {
+    Element dependencies = directChild(helper.getDocumentElement(), "dependencies");
+    assertNotNull(dependencies, "missing release helper dependencies");
+    return uniqueByCoordinate(directChildren(dependencies, "dependency"),
+        MavenDependencyManagementContractTest::dependencyCoordinate, "release helper dependency");
+  }
+
+  private static Map<String, Element> releasePluginDependencies(Document parent) {
+    Element dependencies = directChild(releasePlugin(parent), "dependencies");
+    assertNotNull(dependencies, "missing Maven Release Plugin dependencies");
+    return uniqueByCoordinate(directChildren(dependencies, "dependency"),
+        MavenDependencyManagementContractTest::dependencyCoordinate, "release plugin dependency");
+  }
+
+  private static Element releasePlugin(Document parent) {
+    Element build = directChild(parent.getDocumentElement(), "build");
+    Element plugins = directChild(build, "plugins");
+    assertNotNull(plugins, "missing active root build plugins");
+    Element release = uniqueByCoordinate(directChildren(plugins, "plugin"),
+        MavenDependencyManagementContractTest::pluginCoordinate, "active plugin")
+        .get("org.apache.maven.plugins:maven-release-plugin");
+    assertNotNull(release, "missing active Maven Release Plugin");
+    return release;
   }
 
   private static boolean isBomManaged(String coordinate) {

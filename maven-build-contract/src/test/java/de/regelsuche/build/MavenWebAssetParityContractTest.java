@@ -1,62 +1,45 @@
 package de.regelsuche.build;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.*;
 
-import java.io.IOException;
-import java.nio.file.Files;
-import java.nio.file.Path;
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
+import java.util.List;
 import org.junit.jupiter.api.Test;
+import org.w3c.dom.Element;
 
 class MavenWebAssetParityContractTest {
-  private static final Pattern GRADLE_CYTOSCAPE_VERSION = Pattern.compile(
-      "webAssets\\s+'org\\.webjars\\.npm:cytoscape:([^']+)'");
-  private static final Pattern MAVEN_CYTOSCAPE_VERSION = Pattern.compile(
-      "<cytoscape\\.version>([^<]+)</cytoscape\\.version>");
-
   @Test
-  void cytoscapeVersionAndPackagingStayAlignedAcrossBuildSystems()
-      throws IOException {
-    Path root = repositoryRoot();
-    String gradle = Files.readString(root.resolve("app/build.gradle"));
-    String maven = Files.readString(root.resolve("app/pom.xml"));
+  void cytoscapePackagingUsesOneMavenVersionAndReplacesTheRetainedSnapshot() throws Exception {
+    var root = MavenPomTestSupport.repositoryRoot();
+    var model = MavenVersionTestSupport.model(root.resolve("app/pom.xml"));
+    MavenVersionTestSupport.property(model, "cytoscape.version");
+    var unpack = execution(model, "unpack-cytoscape-assets");
+    assertEquals("generate-resources", MavenPomTestSupport.directChildText(unpack, "phase"));
+    assertEquals(List.of("unpack"), MavenVersionTestSupport.elements(unpack, "goal").stream()
+        .map(n -> n.getTextContent().trim()).toList());
+    var artifact = MavenVersionTestSupport.unique(MavenVersionTestSupport.coordinates(unpack,
+        "artifactItem", "org.webjars.npm:cytoscape"), "Cytoscape WebJar");
+    assertEquals("${cytoscape.version}", MavenPomTestSupport.directChildText(artifact, "version"));
+    String includes = MavenPomTestSupport.directChildText(artifact, "includes");
+    for (String file : List.of("dist/cytoscape.min.js", "LICENSE", "README.md"))
+      assertTrue(includes.contains("META-INF/resources/webjars/cytoscape/${cytoscape.version}/" + file), file);
 
-    assertEquals(
-        requiredMatch(GRADLE_CYTOSCAPE_VERSION, gradle, "Gradle Cytoscape"),
-        requiredMatch(MAVEN_CYTOSCAPE_VERSION, maven, "Maven Cytoscape"),
-        "Gradle and Maven must package the same Cytoscape revision");
-    assertTrue(
-        maven.contains("<id>unpack-cytoscape-assets</id>"),
-        "Maven must resolve the declared Cytoscape WebJar");
-    assertTrue(
-        maven.contains("<id>copy-cytoscape-assets</id>"),
-        "Maven must replace the checked-in snapshot in the product output");
-    assertTrue(
-        maven.contains("dist/cytoscape.min.js"),
-        "Maven must package the production Cytoscape bundle");
+    var copy = execution(model, "copy-cytoscape-assets");
+    assertEquals("process-resources", MavenPomTestSupport.directChildText(copy, "phase"));
+    var config = MavenPomTestSupport.directChild(copy, "configuration");
+    assertEquals("true", MavenPomTestSupport.directChildText(config, "overwrite"));
+    assertEquals("${project.build.outputDirectory}/web/vendor/cytoscape",
+        MavenPomTestSupport.directChildText(config, "outputDirectory"));
+    for (var directory : MavenVersionTestSupport.elements(config, "directory"))
+      assertTrue(directory.getTextContent().trim().startsWith(
+          "${project.build.directory}/generated-resources/cytoscape-webjar/META-INF/resources/webjars/cytoscape/${cytoscape.version}"));
+    var resources = MavenPomTestSupport.directChild(MavenPomTestSupport.directChild(model, "build"), "resources");
+    assertTrue(MavenVersionTestSupport.elements(resources, "exclude").stream()
+        .anyMatch(n -> "web/vendor/cytoscape/**".equals(n.getTextContent().trim())),
+        "the retained source snapshot must not override the versioned WebJar output");
   }
 
-  private static String requiredMatch(
-      Pattern pattern,
-      String source,
-      String label
-  ) {
-    Matcher matcher = pattern.matcher(source);
-    assertTrue(matcher.find(), () -> label + " version is missing");
-    String value = matcher.group(1).trim();
-    assertTrue(!value.isBlank(), () -> label + " version is blank");
-    assertTrue(!matcher.find(), () -> label + " version is declared twice");
-    return value;
-  }
-
-  private static Path repositoryRoot() {
-    String configured = System.getProperty("regelsuche.repositoryRoot");
-    assertNotNull(
-        configured,
-        "Maven must expose maven.multiModuleProjectDirectory to tests");
-    return Path.of(configured).toAbsolutePath().normalize();
+  private static Element execution(Element model, String id) {
+    return MavenVersionTestSupport.unique(MavenVersionTestSupport.elements(model, "execution").stream()
+        .filter(e -> id.equals(MavenPomTestSupport.directChildText(e, "id"))).toList(), id);
   }
 }

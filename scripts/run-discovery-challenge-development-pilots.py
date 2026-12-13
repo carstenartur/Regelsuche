@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Execute and retain the development-only pilots selected by issue #390.
 
-The script is intentionally CI-agnostic. It invokes ordinary Gradle/JUnit tests,
-checks their XML reports, and writes a deterministic receipt. It does not run the
+The script is intentionally CI-agnostic. Maven reuses the already completed
+reactor's JUnit XML; the legacy mode can invoke Gradle/JUnit tests. It does not run the
 candidate-independent benchmark and does not authorize any novelty claim.
 """
 
@@ -123,6 +123,14 @@ PILOTS = (
 )
 
 
+def maven_report(pilot: Pilot) -> Path:
+    # The full Maven proof worker runs the real solver tests with container Z3.
+    # Its host Surefire counterpart deliberately has no native-Z3 requirement.
+    if pilot.challenge_id == "rational-assumption-rewrites":
+        return Path("regelsuche-proof-tests/target/reports/checked-proof/regelsuche-solver-portfolio-jupiter.xml")
+    return Path(str(pilot.report).replace("/build/test-results/test/", "/target/surefire-reports/"))
+
+
 def load_portfolio(root: Path) -> dict:
     path = root / PORTFOLIO_PATH
     try:
@@ -142,8 +150,14 @@ def load_portfolio(root: Path) -> dict:
     return portfolio
 
 
-def run_pilot(root: Path, pilot: Pilot, reuse_test_results: bool) -> dict:
+def run_pilot(root: Path, pilot: Pilot, reuse_test_results: bool, authority: str = "gradle") -> dict:
     command = pilot.command()
+    report = pilot.report
+    if authority == "maven":
+        if not reuse_test_results:
+            raise RuntimeError("Maven pilots must reuse the completed reactor, never start nested tests")
+        report = maven_report(pilot)
+        command = ["mvn", "-Pfull", "verify"]
     if not reuse_test_results:
         completed = subprocess.run(command, cwd=root, check=False)
         if completed.returncode != 0:
@@ -152,19 +166,25 @@ def run_pilot(root: Path, pilot: Pilot, reuse_test_results: bool) -> dict:
                 f"{completed.returncode}: {' '.join(command)}"
             )
 
-    report_path = root / pilot.report
+    report_path = root / report
     if not report_path.is_file():
         mode = "reused" if reuse_test_results else "executed"
         raise RuntimeError(
             f"pilot {pilot.challenge_id} produced no JUnit XML after {mode} test run: "
-            f"{pilot.report}"
+            f"{report}"
         )
     suite = ET.parse(report_path).getroot()
     failures = int(suite.get("failures", "0"))
     errors = int(suite.get("errors", "0"))
     skipped = int(suite.get("skipped", "0"))
-    methods = sorted(testcase.get("name", "") for testcase in suite.findall("testcase"))
-    missing = sorted(set(pilot.expected_methods) - set(methods))
+    expected_class = pilot.report.stem.removeprefix("TEST-")
+    cases = [testcase for testcase in suite.findall("testcase") if testcase.get("classname") == expected_class]
+    failures = max(failures, sum(testcase.find("failure") is not None for testcase in cases))
+    errors = max(errors, sum(testcase.find("error") is not None for testcase in cases))
+    skipped = max(skipped, sum(testcase.find("skipped") is not None for testcase in cases))
+    methods = sorted(testcase.get("name", "") for testcase in cases)
+    missing = sorted({method.removesuffix("()") for method in pilot.expected_methods}
+                     - {method.removesuffix("()") for method in methods})
     if failures or errors or skipped or missing:
         raise RuntimeError(
             f"pilot {pilot.challenge_id} incomplete: failures={failures}, "
@@ -179,7 +199,7 @@ def run_pilot(root: Path, pilot: Pilot, reuse_test_results: bool) -> dict:
         "limitation": pilot.limitation,
         "outcome": "PASSED",
         "purpose": pilot.purpose,
-        "reportPath": pilot.report.as_posix(),
+        "reportPath": report.as_posix(),
     }
 
 
@@ -215,6 +235,7 @@ def write_report(root: Path, output: Path, portfolio: dict, pilots: list[dict]) 
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--root", type=Path, default=Path("."))
+    parser.add_argument("--authority", choices=["maven", "gradle"], default="gradle")
     parser.add_argument(
         "--output",
         type=Path,
@@ -234,7 +255,7 @@ def main() -> int:
     try:
         portfolio = load_portfolio(root)
         results = [
-            run_pilot(root, pilot, args.reuse_test_results) for pilot in PILOTS
+            run_pilot(root, pilot, args.reuse_test_results, args.authority) for pilot in PILOTS
         ]
         write_report(root, args.output, portfolio, results)
     except (RuntimeError, ET.ParseError) as exc:

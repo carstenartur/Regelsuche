@@ -86,7 +86,8 @@ def verify_inputs(root: Path, manifest: dict) -> dict:
 def compile_plugin(app_home: Path, directory: Path) -> Path:
     classes = directory / "plugin-classes"
     classes.mkdir(parents=True)
-    checked(["javac", "--release", "25", "-encoding", "UTF-8", "-cp", str(app_home / "lib/*"), "-d", classes,
+    classpath = os.pathsep.join((str(app_home / "regelsuche.jar"), str(app_home / "lib/*")))
+    checked(["javac", "--release", "25", "-encoding", "UTF-8", "-cp", classpath, "-d", classes,
              REPOSITORY / "reproduction/safe-runtime/QualificationPlugin.java"])
     plugin = directory / "plugins/public-qualification.jar"
     plugin.parent.mkdir()
@@ -102,7 +103,9 @@ def compile_plugin(app_home: Path, directory: Path) -> Path:
 
 def physical_identity(app_home: Path, plugin: Path) -> dict:
     jars = sorted((app_home / "lib").glob("*.jar"))
-    require(jars and (app_home / "bin/app").is_file(), "expected the installed application distribution")
+    if (app_home / "regelsuche.jar").is_file():
+        jars.append(app_home / "regelsuche.jar")
+    require(jars and launcher(app_home).is_file(), "expected the installed application distribution")
     sources, found = {plugin}, set()
     for jar in jars:
         with zipfile.ZipFile(jar) as archive:
@@ -128,6 +131,12 @@ def physical_identity(app_home: Path, plugin: Path) -> dict:
         "pluginHash": content_hash(plugin.read_bytes())}
 
 
+def launcher(app_home: Path) -> Path:
+    """Use the real Maven distribution; retain the old name for historical input fixtures."""
+    current = app_home / "bin/regelsuche"
+    return current if current.is_file() else app_home / "bin/app"
+
+
 class Runtime:
     def __init__(self, app_home: Path, inputs: Path, working: Path, variant="valid"):
         self.home, self.working = app_home.resolve(), working.resolve()
@@ -141,7 +150,7 @@ class Runtime:
         with tempfile.NamedTemporaryFile(dir=self.working, suffix=".json") as request:
             request.write(value)
             request.flush()
-            return subprocess.run([str(self.home / "bin/app"), "transform",
+            return subprocess.run([str(launcher(self.home)), "transform",
                                    "--runtime-replay" if replay else "--runtime-request", request.name],
                                   cwd=self.working, env=self.env, stdout=subprocess.PIPE, stderr=subprocess.PIPE, timeout=120)
 
@@ -151,7 +160,7 @@ class Runtime:
             probe.bind(("127.0.0.1", 0))
             port = probe.getsockname()[1]
         with tempfile.TemporaryFile() as log:
-            process = subprocess.Popen([str(self.home / "bin/app"), "serve", "--host", "127.0.0.1", "--port", str(port)],
+            process = subprocess.Popen([str(launcher(self.home)), "serve", "--host", "127.0.0.1", "--port", str(port)],
                                        cwd=self.working, env=self.env, stdout=log, stderr=log)
             try:
                 deadline = time.monotonic() + 60

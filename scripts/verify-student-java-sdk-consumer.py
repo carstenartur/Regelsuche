@@ -83,11 +83,11 @@ def run(
 def read_version(root: Path) -> str:
     entries = [
         line.strip().removeprefix("version=").strip()
-        for line in (root / "release.properties").read_text(encoding="utf-8").splitlines()
+        for line in (root / "product-version.properties").read_text(encoding="utf-8").splitlines()
         if line.strip().startswith("version=")
     ]
     if len(entries) != 1 or not entries[0]:
-        raise RuntimeError("release.properties must declare one version")
+        raise RuntimeError("product-version.properties must declare one version")
     return entries[0]
 
 

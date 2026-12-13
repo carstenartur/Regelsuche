@@ -127,8 +127,19 @@ jobs:
       - name: Check build contracts and live strategy references before expensive execution
         run: >-
           mvn --batch-mode --no-transfer-progress -pl maven-build-contract,regelsuche-core -am
-          '-Dtest=Maven*ContractTest,StrategyCodeReferencesTest'
+          '-Dtest=Maven*ContractTest,StrategyCodeReferencesTest,MavenCuratedReleaseNotesTest,MavenReleasePluginLifecycleTest'
+          -Dregelsuche.releasePlugin.integration=true
           -Dsurefire.failIfNoSpecifiedTests=false test
+      - name: Check the complete Maven dependency inventory before expensive execution
+        shell: bash
+        run: |
+          set -euo pipefail
+          supply_chain_started=$(date --utc +%Y-%m-%dT%H:%M:%SZ)
+          mvn --batch-mode --no-transfer-progress -Pfull dependency:tree@export-current-maven-dependency-graph
+          mvn --batch-mode --no-transfer-progress -pl regelsuche-quality \
+            -Dtest=MavenSupplyChainPreflight \
+            "-Dregelsuche.preflight.graphStartedAt=$supply_chain_started" \
+            -DfailIfNoTests=true -Dsurefire.failIfNoSpecifiedTests=true test
       - name: Restore only the separately qualified managed reader seed
         id: maven-reader-seed
         if: ${{ ((github.event_name == 'push' && github.ref == 'refs/heads/main') || github.event_name == 'pull_request') && steps.maven-submission-cache.outputs.cache-hit != 'true' }}
@@ -229,116 +240,42 @@ jobs:
           path: |
             maven-build-contract/target/surefire-reports/**
             regelsuche-core/target/surefire-reports/**
+            regelsuche-quality/target/surefire-reports/**
+            regelsuche-quality/target/reports/quality/supply-chain-preflight/**
           if-no-files-found: error
 
-  gradle-verification:
+  released-software-examples:
+    name: Three workflows using released Maven artifacts
     needs: preflight-contracts
-    name: ${{ github.event_name == 'create' && 'Showcase train-freeze Gradle authority' || 'Checkout-local Gradle authority' }}
-    if: github.event_name != 'create' || (github.event.ref_type == 'branch' && github.event.ref == 'showcase/train-freeze-authority-v1')
-    runs-on: ubuntu-22.04
-    timeout-minutes: 300
-    env:
-      AI_KNOWLEDGE_EXTRACTOR_ENABLED: 'true'
-      GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-      REGELSUCHE_AUTHORITY_GITHUB_SHA: ${{ github.sha }}
-      REGELSUCHE_CI_TASK: ${{ github.event_name == 'create' && github.event.ref_type == 'branch' && github.event.ref == 'showcase/train-freeze-authority-v1' && 'authorizedShowcaseTrainFreeze' || 'ciCheck' }}
-      ORG_GRADLE_PROJECT_separateSympyRuntimeAuthority: 'true'
-      REGELSUCHE_SEPARATE_SYMPY_RUNTIME_AUTHORITY: required-by-workflow
+    if: github.event_name != 'create'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
-        with: { fetch-depth: 0 }
+        with:
+          persist-credentials: false
       - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880
         with:
           distribution: temurin
           java-version: '25'
-          problem-matcher: true
           verify-signature: true
-          cache: maven
-          # This job bootstraps Playwright but never fills the full Maven reactor cache.
-          cache-dependency-path: playwright-bootstrap/pom.xml
-      - uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c
-        with: { cache-cleanup: on-success }
-      - name: Check local coverage report dependencies without running the tests
-        run: |
-          set -o pipefail
-          mkdir -p build/logs
-          env -u GITHUB_SHA -u ORG_GRADLE_PROJECT_separateSympyRuntimeAuthority -u REGELSUCHE_SEPARATE_SYMPY_RUNTIME_AUTHORITY \
-            ./gradlew --no-daemon --no-configuration-cache --dry-run --console=plain \
-            -I gradle/check-coverage-report-graph.init.gradle :verifyCoverageRegression 2>&1 | tee build/logs/coverage-graph-local.log
-      - name: Install checkout prerequisites
-        run: |
-          # Chrome is preinstalled by the runner; this checkout installs no Google apt packages.
-          sudo rm -f /etc/apt/sources.list.d/google-chrome.list /etc/apt/sources.list.d/google-chrome.sources
-          # GraalPy isolates native modules beside the private extracted tree
-          # and invokes patchelf to relocate each context-local ELF copy.
-          # Prefer the official HTTPS archive, but keep the runner's signed Ubuntu
-          # mirror list as a bounded fallback when archive/security HTTPS fails.
-          mirrorlist=/etc/apt/apt-mirrors.txt
-          original_mirrorlist="$(mktemp)"
-          trap 'rm -f "$original_mirrorlist"' EXIT
-          if test -f "$mirrorlist"; then
-            cp "$mirrorlist" "$original_mirrorlist"
-            sudo sed -i 's#http://azure.archive.ubuntu.com/ubuntu#https://archive.ubuntu.com/ubuntu#g' "$mirrorlist"
-          fi
-          # Include Playwright's Chromium dependencies in the same bounded mirror recovery.
-          install_checkout_packages() {
-            local -a apt_options=(-o Acquire::http::Timeout=30 -o Acquire::https::Timeout=30 -o Acquire::Retries=1)
-            sudo apt-get "${apt_options[@]}" update &&
-              sudo apt-get "${apt_options[@]}" install -y --no-install-recommends \
-                patchelf=0.14.3-1 \
-                python3-venv \
-                z3=4.8.12-1 &&
-              mvn --batch-mode --no-transfer-progress \
-                -f playwright-bootstrap/pom.xml \
-                org.codehaus.mojo:exec-maven-plugin:3.5.0:java
-          }
-          if ! install_checkout_packages; then
-            if ! grep -Fq 'http://azure.archive.ubuntu.com/ubuntu' "$original_mirrorlist"; then
-              exit 1
-            fi
-            echo 'Official HTTPS mirror failed; retrying with the original signed Ubuntu mirror list.'
-            sudo cp "$original_mirrorlist" "$mirrorlist"
-            install_checkout_packages
-          fi
-      - name: Run the checkout-owned Gradle authority without duplicate JMH or loaded SymPy runtime work
-        run: |
-          set -o pipefail
-          mkdir -p build/logs
-          verification_timer=()
-          if command -v /usr/bin/time >/dev/null 2>&1; then
-            verification_timer=(/usr/bin/time -v)
-          else
-            echo 'GNU time unavailable; recording resource snapshots only.'
-          fi
-          java -XshowSettings:vm -version 2>&1 || true
-          free -h || true
-          df -h "${GITHUB_WORKSPACE:-$PWD}" || true
-          trap 'verification_status=$?; free -h || true; df -h "${GITHUB_WORKSPACE:-$PWD}" || true; exit "$verification_status"' EXIT
-          "${verification_timer[@]}" env -u GITHUB_SHA ./gradlew --no-daemon --no-configuration-cache -PseparateJmhAuthority=true "$REGELSUCHE_CI_TASK" --parallel --console=plain --stacktrace -I gradle/check-coverage-report-graph.init.gradle 2>&1 | tee build/logs/ci-check.log
-      - name: Retain Gradle verification evidence
-        if: ${{ always() && !cancelled() }}
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+      - name: Prepare the ordinary released consumer outside the checkout
+        run: cp -R reproduction/software "$RUNNER_TEMP/regelsuche-software-examples"
+      - name: Run the checkout-owned Maven verification
+        working-directory: ${{ runner.temp }}/regelsuche-software-examples
+        env:
+          MAVEN_OPTS: -Xmx512m -XX:ActiveProcessorCount=2
+        run: mvn --batch-mode --no-transfer-progress verify > verification.log 2>&1
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always()
         with:
-          name: ${{ github.event_name == 'create' && github.event.ref_type == 'branch' && github.event.ref == 'showcase/train-freeze-authority-v1' && format('proof-carrying-showcase-train-freeze-{0}-{1}', github.sha, github.run_id) || 'repository-verification' }}
+          name: released-software-examples
           path: |
-            build/logs/**
-            build/distributions/regelsuche-sdk-*.zip
-            build/reports/**
-            build/ai-knowledge/**
-            build/independent-reproduction/**
-            build/proof-carrying-showcase/**
-            public/**
-            **/build/reports/**
-            **/build/test-results/**
-            **/build/discovery-artifacts/**
-            docs/generated/**
-            !build/reports/student-java-sdk/isolated-gradle-user-home/**
-            !build/reports/student-java-sdk/generated-gradle-user-home/**
-            !build/reports/student-java-sdk/hello-rule-java25-gradle-cache/**
-            !build/reports/student-java-sdk/finite-difference-domain-java25-gradle-cache/**
-            !build/reports/student-java-sdk/solver-adapter-java25-gradle-cache/**
-            !build/reports/student-java-sdk/number-theory-plan-java25-gradle-cache/**
-          include-hidden-files: true
+            ${{ runner.temp }}/regelsuche-software-examples/pom.xml
+            ${{ runner.temp }}/regelsuche-software-examples/src/**
+            ${{ runner.temp }}/regelsuche-software-examples/verification.log
+            ${{ runner.temp }}/regelsuche-software-examples/target/runtime-classpath.txt
+            ${{ runner.temp }}/regelsuche-software-examples/target/*.jar
           if-no-files-found: warn
 
   jmh-verification:
@@ -441,7 +378,7 @@ jobs:
   maven-product-verification:
     needs: preflight-contracts
     name: Complete Maven product and Docker authority
-    if: github.event_name != 'create'
+    if: github.event_name != 'create' || (github.event.ref_type == 'branch' && github.event.ref == 'showcase/train-freeze-authority-v1')
     runs-on: ubuntu-22.04
     timeout-minutes: 180
     env:
@@ -551,6 +488,12 @@ jobs:
           df -h "${GITHUB_WORKSPACE:-$PWD}" || true
           trap 'verification_status=$?; free -h || true; df -h "${GITHUB_WORKSPACE:-$PWD}" || true; exit "$verification_status"' EXIT
           "${verification_timer[@]}" mvn --batch-mode --no-transfer-progress -Pfull,sdk-release,web-workbench-image verify
+      - name: Execute the authorized showcase after complete Maven verification
+        if: github.event_name == 'create' && github.event.ref_type == 'branch' && github.event.ref == 'showcase/train-freeze-authority-v1'
+        run: >-
+          java --enable-native-access=ALL-UNNAMED
+          -cp "app/target/classes:$(cat app/target/runtime-classpath.txt)"
+          de.regelsuche.evolution.ProofCarryingShowcaseTrainFreezeAuthorityCommand
       - name: Retain the original full Maven reactor reports
         if: ${{ always() && !cancelled() && steps.full_maven_product.outcome != 'skipped' }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
@@ -627,7 +570,14 @@ jobs:
         with:
           name: maven-product-verification
           path: |
-            build/reports/released-sdk-maven-consumers/**
+            target/ai-knowledge/**
+            target/reports/quality/supply-chain/**
+            build/reports/**
+            **/target/reports/**
+            **/build/reports/**
+            public/**
+            docs/generated/**
+            build/proof-carrying-showcase/**
             build/reports/python-client/**
             app/target/reports/hidden-rule-pilot/**
             regelsuche-solver-ir/target/reports/solver-ir/**
@@ -640,6 +590,12 @@ jobs:
             **/target/failsafe-reports/**
             **/target/discovery-artifacts/**
             public/maven-tests/**
+            !build/reports/student-java-sdk/isolated-gradle-user-home/**
+            !build/reports/student-java-sdk/generated-gradle-user-home/**
+            !build/reports/student-java-sdk/hello-rule-java25-gradle-cache/**
+            !build/reports/student-java-sdk/finite-difference-domain-java25-gradle-cache/**
+            !build/reports/student-java-sdk/solver-adapter-java25-gradle-cache/**
+            !build/reports/student-java-sdk/number-theory-plan-java25-gradle-cache/**
           include-hidden-files: true
           if-no-files-found: warn
 
@@ -864,7 +820,7 @@ jobs:
             cache_source="$dependency_cache"
           fi
           java "$source_path/StudentSdkStageCache.java" "$cache_source" "$repository" | tee "$evidence/stage-cache.log"
-          version=$(sed -n 's/^version=//p' release.properties)
+          version=$(sed -n 's/^version=//p' product-version.properties)
           archive="$work/regelsuche-sdk-${version}.zip"
           mvn --batch-mode --no-transfer-progress -Psdk-release \
             -pl regelsuche-discovery-sdk,regelsuche-optimization-sdk,regelsuche-plugin-api,regelsuche-extension-api,regelsuche-extension-runtime,regelsuche-bom -am \
@@ -1367,7 +1323,7 @@ jobs:
 
   verification:
     name: ${{ github.event_name == 'create' && 'Showcase train-freeze authority v1' || 'Checkout-local ciCheck' }}
-    needs: [preflight-contracts, gradle-verification, jmh-verification, sympy-runtime-verification, maven-product-verification, maven-git-free-verification, typed-external-polynomial-comparison, checked-proofs, native-scalar-reproduction, maven-polynomial-qualification, maven-native-polynomial-study, maven-typed-polynomial-study, maven-schema-polynomial-study, maven-student-sdk-archive-qualification]
+    needs: [preflight-contracts, jmh-verification, sympy-runtime-verification, maven-product-verification, maven-git-free-verification, typed-external-polynomial-comparison, checked-proofs, native-scalar-reproduction, maven-polynomial-qualification, maven-native-polynomial-study, maven-typed-polynomial-study, maven-schema-polynomial-study, maven-student-sdk-archive-qualification, released-software-examples]
     if: >-
       ${{ always() && (github.event_name != 'create' || (github.event.ref_type == 'branch' && github.event.ref == 'showcase/train-freeze-authority-v1')) }}
     runs-on: ubuntu-22.04
@@ -1375,30 +1331,30 @@ jobs:
     steps:
       - name: Reject incomplete verification authority
         if: >-
-          ${{ needs.preflight-contracts.result != 'success' || needs.gradle-verification.result != 'success' || needs.jmh-verification.result != 'success' || needs.sympy-runtime-verification.result != 'success' || (github.event_name != 'create' && (needs.maven-product-verification.result != 'success' || needs.maven-git-free-verification.result != 'success' || needs.typed-external-polynomial-comparison.result != 'success' || needs.checked-proofs.result != 'success' || needs.native-scalar-reproduction.result != 'success' || needs.maven-polynomial-qualification.result != 'success' || needs.maven-native-polynomial-study.result != 'success' || needs.maven-typed-polynomial-study.result != 'success' || needs.maven-schema-polynomial-study.result != 'success' || needs.maven-student-sdk-archive-qualification.result != 'success')) }}
+          ${{ needs.preflight-contracts.result != 'success' || needs.jmh-verification.result != 'success' || needs.sympy-runtime-verification.result != 'success' || needs.maven-product-verification.result != 'success' || (github.event_name != 'create' && (needs.maven-git-free-verification.result != 'success' || needs.typed-external-polynomial-comparison.result != 'success' || needs.checked-proofs.result != 'success' || needs.native-scalar-reproduction.result != 'success' || needs.maven-polynomial-qualification.result != 'success' || needs.maven-native-polynomial-study.result != 'success' || needs.maven-typed-polynomial-study.result != 'success' || needs.maven-schema-polynomial-study.result != 'success' || needs.maven-student-sdk-archive-qualification.result != 'success' || needs.released-software-examples.result != 'success')) }}
         run: exit 1
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
       - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880
         with: { distribution: temurin, java-version: '25', verify-signature: true, problem-matcher: true, cache: maven }
-      - name: Download project-parallel Gradle coverage evidence
+      - name: Download native Maven acceptance evidence
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
         with:
-          name: ${{ github.event_name == 'create' && github.event.ref_type == 'branch' && github.event.ref == 'showcase/train-freeze-authority-v1' && format('proof-carrying-showcase-train-freeze-{0}-{1}', github.sha, github.run_id) || 'repository-verification' }}
+          name: maven-product-verification
           path: .
-      - name: Download isolated SymPy coverage evidence
+      - name: Download the complete measured Maven reactor
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
         with:
-          name: sympy-runtime-verification
-          path: build/authority-evidence/sympy
+          name: maven-full-reactor-verification
+          path: build/authority-evidence/maven
       - name: Download isolated JMH acceptance evidence
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
         with:
           name: jmh-verification
           path: .
-      - name: Verify complete cross-authority coverage and render standard JaCoCo pages
+      - name: Verify complete Maven coverage and render standard JaCoCo pages
         run: >-
           mvn --batch-mode --no-transfer-progress -pl regelsuche-quality
-          -Pverify-cross-authority-coverage -Dregelsuche.coverage.publish=true -DskipTests verify
+          -Pverify-maven-coverage -DskipTests verify
       - name: Collect complete checkout-owned quality acceptance evidence
         id: acceptance_evidence
         env:
@@ -1417,18 +1373,18 @@ jobs:
           if-no-files-found: error
       - name: Retain converged coverage evidence
         if: >-
-          ${{ always() && !cancelled() && needs.gradle-verification.result == 'success' && needs.jmh-verification.result == 'success' && needs.sympy-runtime-verification.result == 'success' && (github.event_name == 'create' || (needs.maven-product-verification.result == 'success' && needs.maven-git-free-verification.result == 'success')) }}
+          ${{ always() && !cancelled() && needs.jmh-verification.result == 'success' && needs.sympy-runtime-verification.result == 'success' && needs.maven-product-verification.result == 'success' && (github.event_name == 'create' || needs.maven-git-free-verification.result == 'success') }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
           name: coverage-verification
           path: |
-            build/reports/quality/coverage-report.json
-            build/reports/quality/coverage-report.md
+            regelsuche-quality-aggregate/target/reports/coverage/coverage-report.json
+            regelsuche-quality-aggregate/target/reports/coverage/coverage-report.md
             public/coverage/**
           include-hidden-files: true
           if-no-files-found: error
       - name: Record complete verification authority
-        run: echo "Preflight=${{ needs.preflight-contracts.result }} Gradle=${{ needs.gradle-verification.result }} JMH=${{ needs.jmh-verification.result }} SymPy=${{ needs.sympy-runtime-verification.result }} Maven=${{ needs.maven-product-verification.result }} MavenGitFree=${{ needs.maven-git-free-verification.result }} TypedPolynomial=${{ needs.typed-external-polynomial-comparison.result }} MavenPolynomial=${{ needs.maven-polynomial-qualification.result }} MavenNativePolynomial=${{ needs.maven-native-polynomial-study.result }} MavenTypedPolynomial=${{ needs.maven-typed-polynomial-study.result }} MavenStudentSdkArchive=${{ needs.maven-student-sdk-archive-qualification.result }} MavenSchemaPolynomial=${{ needs.maven-schema-polynomial-study.result }} Coverage=success"
+        run: echo "Preflight=${{ needs.preflight-contracts.result }} JMH=${{ needs.jmh-verification.result }} SymPy=${{ needs.sympy-runtime-verification.result }} Maven=${{ needs.maven-product-verification.result }} MavenGitFree=${{ needs.maven-git-free-verification.result }} TypedPolynomial=${{ needs.typed-external-polynomial-comparison.result }} MavenPolynomial=${{ needs.maven-polynomial-qualification.result }} MavenNativePolynomial=${{ needs.maven-native-polynomial-study.result }} MavenTypedPolynomial=${{ needs.maven-typed-polynomial-study.result }} MavenStudentSdkArchive=${{ needs.maven-student-sdk-archive-qualification.result }} MavenSchemaPolynomial=${{ needs.maven-schema-polynomial-study.result }} Coverage=success"
 
   publish-pages:
     name: Publish generated reports
@@ -1439,7 +1395,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
-        with: { name: repository-verification, path: . }
+        with: { name: maven-product-verification, path: . }
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
         with: { name: jmh-verification, path: . }
       - name: Remove producer-local coverage before restoring the complete report
@@ -1476,173 +1432,3 @@ jobs:
           user_name: github-actions[bot]
           user_email: github-actions[bot]@users.noreply.github.com
           commit_message: Publish generated reports (${{ github.sha }})
-
-  jmh-precision-study:
-    name: JMH precision study replica ${{ matrix.replicate }}
-    if: >-
-      github.event_name == 'pull_request' && github.event.action == 'opened' && github.run_attempt == 1 &&
-      github.head_ref == 'codex/issue-981-jmh-precision-study' && github.repository == 'carstenartur/Regelsuche' &&
-      github.event.pull_request.head.repo.full_name == github.repository
-    runs-on: ubuntu-22.04
-    timeout-minutes: 75
-    strategy:
-      fail-fast: false
-      max-parallel: 3
-      matrix:
-        replicate: [1, 2, 3]
-    env:
-      GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-      REGELSUCHE_STUDY_REPLICATE: ${{ matrix.replicate }}
-    steps:
-      - name: Start the complete replica wall-clock budget
-        run: echo "REGELSUCHE_STUDY_JOB_START=$(date +%s)" >> "$GITHUB_ENV"
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
-        timeout-minutes: 5
-        with: { fetch-depth: 0, ref: '${{ github.sha }}' }
-      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880
-        timeout-minutes: 5
-        with: { distribution: temurin, java-version: '25', verify-signature: true, problem-matcher: true }
-      - uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c
-        timeout-minutes: 5
-        with: { cache-cleanup: on-success }
-      - name: Install the same isolated benchmark prerequisites
-        timeout-minutes: 5
-        run: |
-          sudo rm -f /etc/apt/sources.list.d/google-chrome.list /etc/apt/sources.list.d/google-chrome.sources
-          sudo apt-get update
-          sudo apt-get install -y --no-install-recommends \
-            patchelf=0.14.3-1 \
-            python3-venv
-      - name: Collect the preregistered protocols without retries
-        timeout-minutes: 60
-        run: >-
-          python3 -B scripts/run-jmh-precision-study-v1.py
-          --replicate "$REGELSUCHE_STUDY_REPLICATE"
-          --job-start-epoch "$REGELSUCHE_STUDY_JOB_START"
-          --output "build/reports/jmh-precision-study-v1/replicate-$REGELSUCHE_STUDY_REPLICATE"
-      - name: Retain every replica outcome and its original raw evidence
-        if: ${{ always() }}
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
-        with:
-          name: jmh-precision-study-v1-replicate-${{ matrix.replicate }}
-          path: build/reports/jmh-precision-study-v1/replicate-${{ matrix.replicate }}
-          if-no-files-found: error
-
-  jmh-precision-study-report:
-    name: Retained JMH precision study analysis
-    needs: jmh-precision-study
-    if: >-
-      ${{ always() && !cancelled() && github.event_name == 'pull_request' && github.event.action == 'opened' &&
-      github.run_attempt == 1 && github.head_ref == 'codex/issue-981-jmh-precision-study' &&
-      github.repository == 'carstenartur/Regelsuche' && github.event.pull_request.head.repo.full_name == github.repository }}
-    runs-on: ubuntu-22.04
-    timeout-minutes: 5
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
-        with: { fetch-depth: 0, ref: '${{ github.sha }}' }
-      - name: Download every available replica, including failed collections
-        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
-        with:
-          pattern: jmh-precision-study-v1-replicate-*
-          path: retained
-          merge-multiple: false
-      - name: Revalidate all three replicas or retain an incomplete-evidence report
-        if: ${{ always() && !cancelled() }}
-        run: >-
-          python3 -B scripts/report-jmh-precision-study-v1.py
-          --replicate retained/jmh-precision-study-v1-replicate-1
-          --replicate retained/jmh-precision-study-v1-replicate-2
-          --replicate retained/jmh-precision-study-v1-replicate-3
-          --output build/reports/jmh-precision-study-v1/analysis
-      - name: Retain canonical analysis including errors and null outcomes
-        if: ${{ always() }}
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
-        with:
-          name: jmh-precision-study-v1-analysis
-          path: build/reports/jmh-precision-study-v1/analysis
-          if-no-files-found: error
-
-  jmh-precision-study-v2:
-    name: JMH precision study v2 replica ${{ matrix.replicate }}
-    if: >-
-      github.event_name == 'pull_request' && github.event.action == 'opened' && github.run_attempt == 1 &&
-      github.head_ref == 'codex/issue-981-jmh-precision-study-v2' && github.repository == 'carstenartur/Regelsuche' &&
-      github.event.pull_request.head.repo.full_name == github.repository
-    runs-on: ubuntu-22.04
-    timeout-minutes: 75
-    strategy:
-      fail-fast: false
-      max-parallel: 3
-      matrix:
-        replicate: [1, 2, 3]
-    env:
-      GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-      REGELSUCHE_STUDY_REPLICATE: ${{ matrix.replicate }}
-    steps:
-      - name: Start the complete replica wall-clock budget
-        run: echo "REGELSUCHE_STUDY_JOB_START=$(date +%s)" >> "$GITHUB_ENV"
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
-        timeout-minutes: 5
-        with: { fetch-depth: 0, ref: '${{ github.sha }}' }
-      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880
-        timeout-minutes: 5
-        with: { distribution: temurin, java-version: '25', verify-signature: true, problem-matcher: true }
-      - uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c
-        timeout-minutes: 5
-        with: { cache-cleanup: on-success }
-      - name: Install the same isolated benchmark prerequisites
-        timeout-minutes: 5
-        run: |
-          sudo rm -f /etc/apt/sources.list.d/google-chrome.list /etc/apt/sources.list.d/google-chrome.sources
-          sudo apt-get update
-          sudo apt-get install -y --no-install-recommends \
-            patchelf=0.14.3-1 \
-            python3-venv
-      - name: Collect the preregistered protocols without retries
-        timeout-minutes: 60
-        run: >-
-          python3 -B scripts/run-jmh-precision-study-v2.py
-          --replicate "$REGELSUCHE_STUDY_REPLICATE"
-          --job-start-epoch "$REGELSUCHE_STUDY_JOB_START"
-          --output "build/reports/jmh-precision-study-v2/replicate-$REGELSUCHE_STUDY_REPLICATE"
-      - name: Retain every replica outcome and its original raw evidence
-        if: ${{ always() }}
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
-        with:
-          name: jmh-precision-study-v2-replicate-${{ matrix.replicate }}
-          path: build/reports/jmh-precision-study-v2/replicate-${{ matrix.replicate }}
-          if-no-files-found: error
-
-  jmh-precision-study-v2-report:
-    name: Retained JMH precision study v2 analysis
-    needs: jmh-precision-study-v2
-    if: >-
-      ${{ always() && !cancelled() && github.event_name == 'pull_request' && github.event.action == 'opened' &&
-      github.run_attempt == 1 && github.head_ref == 'codex/issue-981-jmh-precision-study-v2' &&
-      github.repository == 'carstenartur/Regelsuche' && github.event.pull_request.head.repo.full_name == github.repository }}
-    runs-on: ubuntu-22.04
-    timeout-minutes: 5
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
-        with: { fetch-depth: 0, ref: '${{ github.sha }}' }
-      - name: Download every available replica, including failed collections
-        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
-        with:
-          pattern: jmh-precision-study-v2-replicate-*
-          path: retained
-          merge-multiple: false
-      - name: Revalidate all three replicas or retain an incomplete-evidence report
-        if: ${{ always() && !cancelled() }}
-        run: >-
-          python3 -B scripts/report-jmh-precision-study-v2.py
-          --replicate retained/jmh-precision-study-v2-replicate-1
-          --replicate retained/jmh-precision-study-v2-replicate-2
-          --replicate retained/jmh-precision-study-v2-replicate-3
-          --output build/reports/jmh-precision-study-v2/analysis
-      - name: Retain canonical analysis including errors and null outcomes
-        if: ${{ always() }}
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
-        with:
-          name: jmh-precision-study-v2-analysis
-          path: build/reports/jmh-precision-study-v2/analysis
-          if-no-files-found: error

@@ -66,7 +66,7 @@ Copying only the snippet above is not a complete application.
 
 ## Explore a path in the Workbench
 
-For an installation-free view, [open the recorded demo](../demos/recorded-discovery.html)
+For an installation-free view, [open the recorded demo](https://carstenartur.github.io/Regelsuche/demos/recorded-discovery.html)
 and inspect its two retained search paths. It is a historical recording, with
 its original statuses and [source metadata](../demos/README.md).
 

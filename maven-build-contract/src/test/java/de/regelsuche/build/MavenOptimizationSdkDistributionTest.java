@@ -44,16 +44,16 @@ class MavenOptimizationSdkDistributionTest {
     @Tag("sdk-distribution-reproducibility")
     @Tag("sdk-distribution-first")
     @EnabledIfSystemProperty(named = "regelsuche.sdk.distribution", matches = "true")
-    void firstCleanBuildAndFreshConsumer() throws Exception {
-        build(phase("first", true), "first");
+    void firstCleanBuildAndFreshConsumer(@TempDir Path scratch) throws Exception {
+        build(phase("first", true), "first", scratch);
     }
 
     @Test
     @Tag("sdk-distribution-reproducibility")
     @Tag("sdk-distribution-second")
     @EnabledIfSystemProperty(named = "regelsuche.sdk.distribution", matches = "true")
-    void secondCleanBuildAndFreshConsumer() throws Exception {
-        build(phase("second", false), "second");
+    void secondCleanBuildAndFreshConsumer(@TempDir Path scratch) throws Exception {
+        build(phase("second", false), "second", scratch);
     }
 
     @Test
@@ -134,10 +134,14 @@ class MavenOptimizationSdkDistributionTest {
             SdkReproducibilityRun.mavenSession()), "Actual source inputs or toolchain changed during qualification");
     }
 
-    private static void build(Phase phase, String attempt) throws Exception {
-        Path root = phase.root();
+    private static void build(Phase phase, String attempt, Path scratch) throws Exception {
         Path evidence = phase.evidence();
         var binding = phase.run().binding();
+        // A nested clean in the calling reactor deletes its already generated
+        // AI knowledge, dependency graph, coverage and test evidence. Each SDK
+        // attempt must own its checkout as well as its distribution outputs.
+        Path root = cleanCheckout(phase.root(), binding.revision(), binding.tree(),
+            scratch.resolve("source"), evidence, attempt);
         String maven = System.getProperty("os.name").toLowerCase(Locale.ROOT).contains("windows") ? "mvn.cmd" : "mvn";
         Path repository = Path.of(binding.repository());
         run(root, evidence.resolve(attempt + "-java-version.txt"), Path.of(binding.javaHome(), "bin", "java").toString(), "-version");
@@ -158,6 +162,20 @@ class MavenOptimizationSdkDistributionTest {
         SdkReproducibilityRun.writeNew(evidence.resolve(attempt + "-consumer.json"), result);
         unchanged(phase, attempt + "-after");
         phase.run().finish(attempt, tests);
+    }
+
+    static Path cleanCheckout(Path source, String revision, String tree, Path checkout,
+            Path evidence, String attempt) throws Exception {
+        run(source, evidence.resolve(attempt + "-clone.log"), "git", "clone", "--shared", "--no-checkout",
+            "--", source.toString(), checkout.toString());
+        run(checkout, evidence.resolve(attempt + "-checkout.log"), "git", "checkout", "--detach", revision);
+        assertEquals(revision, run(checkout, evidence.resolve(attempt + "-checkout-revision.txt"),
+            "git", "rev-parse", "HEAD").trim());
+        assertEquals(tree, run(checkout, evidence.resolve(attempt + "-checkout-tree.txt"),
+            "git", "rev-parse", "HEAD^{tree}").trim());
+        assertTrue(run(checkout, evidence.resolve(attempt + "-checkout-status.txt"),
+            "git", "status", "--porcelain", "--untracked-files=normal").isBlank());
+        return checkout;
     }
 
     private static void verifyDistribution(OptimizationSdkArchive.Result result, Path output, String revision)

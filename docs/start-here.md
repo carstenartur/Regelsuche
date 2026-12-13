@@ -4,7 +4,7 @@ Regelsuche lets you inspect symbolic derivations, search for equations in
 measurements and derive checked computation plans. Use the browser Workbench
 for interactive exploration or the Java SDK for your own programs.
 
-**Try it first:** [open the recorded demo](demos/recorded-discovery.html).
+**Try it first:** [open the recorded demo](https://carstenartur.github.io/Regelsuche/demos/recorded-discovery.html).
 You can inspect a retained search trace without installing Java. It is a
 recording with historical evidence and SDK 0.5.2 output, not a live search or a
 new 0.5.5 benchmark. [Provenance](demos/README.md).
@@ -62,5 +62,5 @@ and their limitations. [Human usability validation](java-sdk-human-dx.md) and
 [independent external reproduction](independent-reproduction.md) have separate
 protocols; an automated check does not stand in for either.
 
-[Public homepage](index.html) · [Documentation index](README.md) ·
+[Public homepage](https://carstenartur.github.io/Regelsuche/) · [Documentation index](README.md) ·
 [Deutscher Einstieg](getting-started.md).

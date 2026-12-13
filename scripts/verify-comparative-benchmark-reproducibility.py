@@ -74,6 +74,7 @@ def compare(left_root: Path, right_root: Path, label: str) -> None:
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--root", type=Path, default=Path("."))
+    parser.add_argument("--authority", choices=("maven", "gradle"), default="gradle")
     parser.add_argument("--run-a", type=Path, required=True)
     parser.add_argument("--run-b", type=Path, required=True)
     parser.add_argument("--container-run", type=Path, required=True)
@@ -101,8 +102,8 @@ def main() -> int:
                  str(root / args.hidden_rule_container))
         for retained_root in (run_b, container_run):
             validate(retained_root, composer, "--bundle")
-        compare(run_a, run_b, "gradle-repeat")
-        compare(run_a, container_run, "gradle-container")
+        compare(run_a, run_b, f"{args.authority}-repeat")
+        compare(run_a, container_run, f"{args.authority}-container")
     except (RuntimeError, OSError, ValueError) as error:
         print(f"comparative benchmark reproduction invalid: {error}", file=sys.stderr)
         return 1

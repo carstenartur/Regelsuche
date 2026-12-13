@@ -51,6 +51,11 @@ binding keeps it local. See [Getting Started](docs/getting-started.md) for
 setup, source builds and troubleshooting. Source-build instructions follow the
 checkout's [build and test guide](docs/testing.md).
 
+Source builds use **JDK 25 and Maven 3.9.9+**. `mvn test` runs the ordinary
+JUnit suites; `mvn -Pfull verify` adds the container, quality and reproduction
+checks and requires Docker. The [Maven verification guide](docs/maven-verification-migration.md)
+explains the focused profiles and their prerequisites.
+
 <a id="erster-ablauf-einen-rechenweg-verstehen"></a>
 ## First Workbench run: understand a derivation
 

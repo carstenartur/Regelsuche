@@ -13,7 +13,7 @@ page changes. [Deutscher Dokumentationsindex](README.md) · [English start](star
 | Published software | **0.5.5**, Java 25, Maven Central group `io.github.carstenartur` | [GitHub release](https://github.com/carstenartur/Regelsuche/releases/tag/v0.5.5), [release sources at `817dbfd6`](https://github.com/carstenartur/Regelsuche/tree/817dbfd6dac52b7efb2db48ab205a69b4472de54), [release notes](releases/0.5.5.md) |
 | Development | **0.5.6-SNAPSHOT**; a source build is not a published release | [Maven project version](../pom.xml) and [main](https://github.com/carstenartur/Regelsuche/tree/main) |
 | First use | Three English workflows use released **0.5.5** dependencies | [Symbolic exploration](tutorials/symbolic-exploration.md), [equation discovery](tutorials/equation-discovery.md), [checked Java plans](tutorials/checked-java-plans.md) |
-| Recorded browser demo | Historical Sophie-Germain trace and SDK **0.5.2** recording | [Open demo](demos/recorded-discovery.html), [provenance](demos/README.md) |
+| Recorded browser demo | Historical Sophie-Germain trace and SDK **0.5.2** recording | [Open demo](https://carstenartur.github.io/Regelsuche/demos/recorded-discovery.html), [provenance](demos/README.md) |
 | Human usability and independent reproduction | No completed external session is claimed by this documentation change | [Human-DX protocol](java-sdk-human-dx.md), [independent reproduction](independent-reproduction.md) |
 
 Use the [SDK quickstart](java-sdk-quickstart.md) for published artifacts and the

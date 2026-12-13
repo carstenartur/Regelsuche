@@ -18,7 +18,7 @@ import org.w3c.dom.Element;
 /** Run the actual Workbench, its complete Java browser suite and the pixel baselines in one network namespace. */
 class BrowserSuiteContainerIT {
     private static final String SCREENSHOTS = "app/src/e2eTest/resources/screenshots";
-    private static final List<String> INPUTS = List.of("README.md", "settings.gradle", "app/build.gradle",
+    private static final List<String> INPUTS = List.of("README.md", "pom.xml", "regelsuche-browser-tests/pom.xml",
         "Dockerfile.visual-regression", SCREENSHOTS, "docs/assets/ast-rule-radar.svg",
         "docs/index.html", "docs/demos/recorded-discovery.html",
         "docs/generated/autonomous-discovery-walkthrough-exact-v2/representative-search.svg");
@@ -66,9 +66,18 @@ class BrowserSuiteContainerIT {
             for (var entry : baselines) {
                 String baseline = entry.getKey();
                 assertTrue(baseline.matches("[a-z0-9-]+\\.png"));
-                String actual = baseline.substring(0, baseline.length() - 4) + ".actual.png";
+                String stem = baseline.substring(0, baseline.length() - 4);
+                String actual = stem + ".actual.png";
                 worker.copyFileFromContainer("/workspace/results/visual/" + actual, reports.resolve(actual).toString());
                 assertTrue(Files.size(reports.resolve(actual)) > 0, actual);
+                String comparison = stem + ".comparison.json";
+                worker.copyFileFromContainer("/workspace/results/visual/" + comparison, reports.resolve(comparison).toString());
+                JsonNode receipt = new ObjectMapper().readTree(reports.resolve(comparison).toFile());
+                assertEquals("PASSED", receipt.required("status").asText());
+                if (receipt.required("changedPixels").asLong() > 0) {
+                    String difference = stem + ".diff.png";
+                    worker.copyFileFromContainer("/workspace/results/visual/" + difference, reports.resolve(difference).toString());
+                }
             }
         }
     }

@@ -13,7 +13,7 @@ import unittest
 
 MODULE = Path(__file__).with_name("reproduce.py")
 REPOSITORY = MODULE.resolve().parents[2]
-REVISION_RESOURCE = Path("app/build/generated/source-revision/META-INF/regelsuche/source-revision")
+REVISION_RESOURCE = Path("app/target/classes/META-INF/regelsuche/source-revision")
 
 
 def load_reproducer():
@@ -79,29 +79,41 @@ def output_tree(
 
 def revision_build_fixture(root: Path) -> tuple[Path, str]:
     repository, revision = git_repository(root)
-    (repository / "settings.gradle").write_text("rootProject.name = 'revision-control'\ninclude 'app'\n")
     app = repository / "app"
     app.mkdir()
-    source = (REPOSITORY / "app/build.gradle").read_text()
-    task = source.split("def sourceRevisionOutput =", 1)[1].split("tasks.named('processResources')", 1)[0]
-    (app / "build.gradle").write_text("plugins { id 'java' }\ndef sourceRevisionOutput =" + task)
     shutil.copytree(REPOSITORY / "app/src/buildProvenance", app / "src/buildProvenance")
     return repository, revision
 
 
-def revision_build(repository: Path, declared: str | None = None, environment: str | None = None,
-                   configuration_cache: bool = False):
-    command = [str(REPOSITORY / "gradlew"), "--offline", "--no-daemon",
-               "--configuration-cache" if configuration_cache else "--no-configuration-cache",
-               "--max-workers=1", "-Dorg.gradle.jvmargs=-Xmx192m -XX:MaxMetaspaceSize=192m",
-               "-p", str(repository), ":app:writeSourceRevision"]
-    if declared is not None:
-        command.append("-PregelsucheRepositoryRevision=" + declared)
+def revision_build(repository: Path, declared: str | None = None, environment: str | None = None):
+    """Exercise the exact annotation processor bound to Maven generate-resources.
+
+    No build daemon, host Python or second build system is needed. The archive
+    declaration and producing-checkout/environment conflicts remain independent
+    inputs to the processor, just as in an exported Maven source archive.
+    """
+    source = repository / "app/src/buildProvenance"
+    (source / "source-revision").write_text("$Format:%H$\n" if declared is None else declared + "\n")
+    classes = repository / "app/target/revision-writer"
+    classes.mkdir(parents=True, exist_ok=True)
+    output = repository / "app/target/classes"
+    shutil.rmtree(output, ignore_errors=True)
+    output.mkdir()
     env = os.environ.copy()
     env.pop("REGELSUCHE_PREPARATION_REVISION", None)
-    env.pop("ORG_GRADLE_PROJECT_regelsucheRepositoryRevision", None)
     if environment is not None:
         env["REGELSUCHE_PREPARATION_REVISION"] = environment
+    compile_processor = subprocess.run(
+        ["javac", "--release", "25", "-proc:none", "-d", str(classes),
+         str(source / "java/de/regelsuche/buildprovenance/SourceRevisionProcessor.java")],
+        cwd=repository, env=env, text=True, stdout=subprocess.PIPE,
+        stderr=subprocess.STDOUT, check=False)
+    if compile_processor.returncode:
+        return compile_processor
+    command = ["javac", "--release", "25", "-processorpath", str(classes),
+               "-processor", "de.regelsuche.buildprovenance.SourceRevisionProcessor",
+               "-AregelsucheSourceRoot=" + str(repository), "-d", str(output),
+               str(source / "marker/SourceRevisionMarker.java")]
     return subprocess.run(command, cwd=repository, env=env, text=True,
                           stdout=subprocess.PIPE, stderr=subprocess.STDOUT, check=False)
 
@@ -117,14 +129,13 @@ class SafeRuntimeReproductionTest(unittest.TestCase):
             self.assertEqual(expected, (repository / REVISION_RESOURCE).read_bytes())
             container_source = root / "git-free"
             shutil.copytree(repository, container_source,
-                            ignore=shutil.ignore_patterns(".git", ".gradle", "build"))
+                            ignore=shutil.ignore_patterns(".git", "target"))
             self.assertFalse((container_source / ".git").exists())
-            observed = revision_build(container_source, revision, configuration_cache=True)
+            observed = revision_build(container_source, revision)
             self.assertEqual(0, observed.returncode, observed.stdout)
             self.assertEqual(expected, (container_source / REVISION_RESOURCE).read_bytes())
-            repeated = revision_build(container_source, revision, configuration_cache=True)
+            repeated = revision_build(container_source, revision)
             self.assertEqual(0, repeated.returncode, repeated.stdout)
-            self.assertIn("Configuration cache entry reused", repeated.stdout)
             self.assertEqual(expected, (container_source / REVISION_RESOURCE).read_bytes())
 
     def test_declared_revision_cannot_hide_conflicting_or_malformed_provenance(self):

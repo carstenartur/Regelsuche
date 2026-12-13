@@ -13,6 +13,7 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ArrayNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
+import com.fasterxml.jackson.dataformat.yaml.YAMLFactory;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
@@ -95,11 +96,10 @@ class MavenWorkflowSemanticsContractTest {
     private static final Pattern RUN_DIRECTIVE = Pattern.compile(
         "^(\\s*)(?:-\\s*)?run:\\s*(.*)$"
     );
-    private static final Pattern GRADLE_INVOCATION =
-        Pattern.compile("\\./gradlew\\b");
-    private static final Pattern CI_TASK_ON_INVOCATION = Pattern.compile(
-        "(?:\\bciCheck\\b|\\$\\{?REGELSUCHE_CI_TASK\\}?)"
-    );
+    private static final Pattern GRADLE_INVOCATION = Pattern.compile(
+        "(?<![A-Za-z0-9_.-])(?:\\./gradlew(?:\\.bat)?|gradle(?:\\.bat)?)(?=\\s|$|[;&|<>$])");
+    private static final Pattern JOB_HEADER = Pattern.compile("(?m)^  [A-Za-z0-9_-]+:\\s*$");
+    private static final Pattern PRODUCT_JOB = Pattern.compile("(?m)^  maven-product-verification:\\s*$");
 
     // Transitional host drivers are frozen, not blessed as Maven authority.
     // Each retained line may occur at most once and can disappear during migration.
@@ -151,14 +151,18 @@ class MavenWorkflowSemanticsContractTest {
         "python3 -B scripts/package-optimization-sdk.py \\"
     );
 
+    // Platform-only inspection of archive metadata and bytes, never extraction.
+    private static final String RELEASE_ARCHIVE_INSPECTION_COMMAND =
+        "python3 -I - \"$VERSION\" \"$JAR\" \"$TAR\" \"$ZIP\" <<'PY'";
+
     @Test
     void repositoryWorkflowsSatisfyTheCheckoutOwnedContract()
             throws IOException {
         VerificationResult result = verify(repositoryRoot());
 
-        assertEquals(2, result.workflowCount());
+        assertEquals(3, result.workflowCount());
         assertEquals(1, result.verificationWorkflowCount());
-        assertEquals(1, result.platformWorkflowCount());
+        assertEquals(2, result.platformWorkflowCount());
         assertEquals("Checkout-local ciCheck", result.requiredCheck());
         System.out.println(
             "workflowSemantics=VERIFIED workflows="
@@ -170,6 +174,46 @@ class MavenWorkflowSemanticsContractTest {
                 + " platform="
                 + result.platformWorkflowCount()
         );
+    }
+
+    @Test
+    void mavenDependencySubmissionIsRestrictedToMainWithoutAnotherBuild()
+            throws IOException {
+        JsonNode workflow = new ObjectMapper(new YAMLFactory()).readTree(
+            repositoryRoot().resolve(".github/workflows/maven-dependency-submission.yml").toFile());
+        Set<String> triggers = new TreeSet<>();
+        workflow.required("on").fieldNames().forEachRemaining(triggers::add);
+        assertEquals(Set.of("push", "workflow_dispatch"), triggers);
+        assertEquals("main", workflow.at("/on/push/branches/0").asText());
+        assertEquals(1, workflow.at("/on/push/branches").size());
+        assertEquals("read", workflow.at("/permissions/contents").asText());
+        assertEquals(1, workflow.required("permissions").size());
+        assertEquals(1, workflow.required("jobs").size());
+        JsonNode job = workflow.at("/jobs/submit-maven");
+        assertEquals("github.repository == 'carstenartur/Regelsuche' && github.ref == 'refs/heads/main'",
+            job.required("if").asText().strip().replaceAll("\\s+", " "));
+        assertEquals("write", job.at("/permissions/contents").asText());
+        assertEquals(1, job.required("permissions").size());
+        assertFalse(job.has("continue-on-error"));
+        JsonNode steps = job.required("steps");
+        assertEquals(3, steps.size(), "checkout, Java/cache setup and graph submission only");
+        for (JsonNode step : steps) {
+            assertFalse(step.has("run"), "submission must not add another reactor build");
+            assertFalse(step.has("continue-on-error"), "failed submission must fail the job");
+        }
+        assertEquals("${{ github.sha }}", steps.get(0).at("/with/ref").asText());
+        assertFalse(steps.get(0).at("/with/persist-credentials").asBoolean(true));
+        assertEquals("25", steps.get(1).at("/with/java-version").asText());
+        assertEquals("temurin", steps.get(1).at("/with/distribution").asText());
+        assertEquals("maven", steps.get(1).at("/with/cache").asText());
+        assertTrue(steps.get(1).at("/with/verify-signature").asBoolean());
+        assertEquals("advanced-security/maven-dependency-submission-action@a64327a7329c9939cf675e458452febe1894a70c",
+            steps.get(2).required("uses").asText());
+        assertEquals("--no-transfer-progress --strict-checksums --global-settings .mvn/managed-submission-settings.xml -Pfull",
+            steps.get(2).at("/with/maven-args").asText());
+        assertEquals(".mvn/managed-submission-settings.xml",
+            steps.get(2).at("/with/settings-file").asText());
+        assertEquals("regelsuche-maven-full", steps.get(2).at("/with/correlator").asText());
     }
 
     @Test
@@ -360,6 +404,26 @@ class MavenWorkflowSemanticsContractTest {
     }
 
     @Test
+    void releaseArchiveInspectionIsAllowedOnlyOnceAndOnlyInTheReleaseWorkflow() {
+        String prefix = "jobs:\n  release:\n    steps:\n      - run: |\n          ";
+        String release = prefix + RELEASE_ARCHIVE_INSPECTION_COMMAND + "\n";
+        assertFalse(hasCategory(scanPlatformHostRuntimes("release.yml", release),
+            "undeclared-host-runtime"));
+        assertTrue(hasCategory(scanPlatformHostRuntimes("release.yml",
+            release + "          " + RELEASE_ARCHIVE_INSPECTION_COMMAND + "\n"),
+            "undeclared-host-runtime"));
+        for (String changed : List.of(
+                RELEASE_ARCHIVE_INSPECTION_COMMAND.replace("-I ", ""),
+                RELEASE_ARCHIVE_INSPECTION_COMMAND.replace("$ZIP", "$OTHER_ARCHIVE"),
+                RELEASE_ARCHIVE_INSPECTION_COMMAND + " && python3 -c 'print(1)'")) {
+            assertTrue(hasCategory(scanPlatformHostRuntimes("release.yml", prefix + changed + "\n"),
+                "undeclared-host-runtime"), changed);
+        }
+        assertTrue(hasCategory(scanPlatformHostRuntimes("maven-dependency-submission.yml", release),
+            "undeclared-host-runtime"));
+    }
+
+    @Test
     void releaseRuntimeGuardParsesYamlBlockHeadersWithCommentsAndIndentIndicators() {
         String grandfathered =
             "python3 .github/scripts/update-release-metadata.py \"$VERSION\" --check";
@@ -531,62 +595,40 @@ class MavenWorkflowSemanticsContractTest {
             );
         }
 
-        assertViolation(
-            validWorkflow().replace("./gradlew", "echo"),
-            governance,
-            "missing-gradle-entrypoint"
-        );
-        assertViolation(
-            validWorkflow()
-                + "\n      - run: ./gradlew test\n"
-                + "      - run: ./gradlew check\n",
-            governance,
-            "too-many-gradle-entrypoints"
-        );
-        assertViolation(
-            workflow(
-                "Checkout-local ciCheck",
-                "Showcase train-freeze authority v1",
-                "./gradlew ciCheck && ./gradlew test && ./gradlew check"
-            ),
-            governance,
-            "too-many-gradle-entrypoints"
-        );
+        assertViolation(validWorkflow().replace("mvn ", "echo "), governance,
+            "missing-complete-maven-product-verification");
+        for (String invocation : List.of("./gradlew test", "./gradlew ciCheck", "gradle check", "./gradlew.bat test"))
+            assertViolation(validWorkflow() + "\n      - run: " + invocation + "\n", governance,
+                "retired-gradle-authority");
+        assertViolation(validWorkflow() + "\n  gradle-verification:\n    steps:\n      - run: echo legacy\n",
+            governance, "retired-gradle-authority");
+        assertViolation(validWorkflow() + "\n      - uses: gradle/actions/setup-gradle@revision\n",
+            governance, "retired-gradle-authority");
+        assertViolation(validWorkflow().replace("  maven-product-verification:", "  unrelated:"),
+            governance, "missing-maven-product-authority");
 
-        String misleadingCiText = workflow(
-            "Checkout-local ciCheck",
-            "Showcase train-freeze authority v1",
-            "./gradlew test"
-        ) + "\n    env:\n      COMMAND: ./gradlew ciCheck\n";
-        assertViolation(
-            misleadingCiText,
-            governance,
-            "missing-ci-entrypoint"
-        );
-        String commentedCiText = workflow(
-            "Checkout-local ciCheck",
-            "Showcase train-freeze authority v1",
-            "./gradlew test"
-        ) + """
-
-                  - run: |
-                      # ./gradlew ciCheck
-                      echo no-op
-            """;
-        assertViolation(
-            commentedCiText,
-            governance,
-            "missing-ci-entrypoint"
-        );
-        assertNoViolation(
-            workflow(
-                "Checkout-local ciCheck",
-                "Showcase train-freeze authority v1",
-                "./gradlew \"$REGELSUCHE_CI_TASK\""
-            ),
-            governance,
-            "missing-ci-entrypoint"
-        );
+        for (String incomplete : List.of(
+                "mvn -Pfull test", "mvn verify", "mvn -Pfull -DskipTests verify",
+                "mvn -Pfull -DskipTests=true verify", "mvn -Pfull -DskipITs=true verify",
+                "mvn -Pfull -Dmaven.test.skip=true verify", "mvn -Pfull -Dtest=OneTest verify",
+                "mvn -Pfull -Dit.test=OneIT verify", "mvn -Pfull -pl regelsuche-core -am verify",
+                "mvn -Pfull -N verify", "mvn -Pfull --file other/pom.xml verify",
+                "mvn -Pfull -rf :regelsuche-app verify", "mvn -Pfull --fail-never verify",
+                "mvn -Pfull,!full verify", "mvn -Pfull verify || true")) {
+            assertViolation(workflow("Checkout-local ciCheck", "Showcase train-freeze authority v1", incomplete),
+                governance, "missing-complete-maven-product-verification");
+        }
+        String misleadingCiText = workflow("Checkout-local ciCheck", "Showcase train-freeze authority v1", "echo no-op")
+            + "\n    env:\n      COMMAND: mvn -Pfull verify\n";
+        assertViolation(misleadingCiText, governance, "missing-complete-maven-product-verification");
+        String commentedCiText = workflow("Checkout-local ciCheck", "Showcase train-freeze authority v1", "echo no-op")
+            + "\n      - run: |\n          # mvn -Pfull verify\n          echo no-op\n";
+        assertViolation(commentedCiText, governance, "missing-complete-maven-product-verification");
+        assertNoViolation(workflow("Checkout-local ciCheck", "Showcase train-freeze authority v1",
+            "mvn --batch-mode --no-transfer-progress -Pfull,sdk-release,web-workbench-image verify"),
+            governance, "missing-complete-maven-product-verification");
+        assertNoViolation(workflow("Checkout-local ciCheck", "Showcase train-freeze authority v1",
+            "mvn -Pfull -DskipTests=false verify"), governance, "missing-complete-maven-product-verification");
 
         assertViolation(
             validWorkflow().replace(
@@ -913,40 +955,30 @@ class MavenWorkflowSemanticsContractTest {
                 ));
             }
         }
-        long invocationCount = commandLines.stream()
-            .mapToLong(command -> GRADLE_INVOCATION.matcher(command)
-                .results()
-                .count())
-            .sum();
-        if (invocationCount == 0) {
-            violations.add(new Violation(
-                workflow,
-                1,
-                "missing-gradle-entrypoint",
-                "no checkout-local Gradle invocation found"
-            ));
+        if (commandLines.stream().anyMatch(command -> GRADLE_INVOCATION.matcher(command).find())
+                || Pattern.compile("(?m)^  [A-Za-z0-9_-]*gradle[A-Za-z0-9_-]*:").matcher(text).find()
+                || Pattern.compile("(?m)^\\s*-?\\s*uses:\\s*['\"]?gradle/").matcher(text).find()) {
+            violations.add(new Violation(workflow, 1, "retired-gradle-authority",
+                "CI must not invoke Gradle or retain a Gradle authority/setup job"));
         }
-        if (invocationCount > 2) {
-            violations.add(new Violation(
-                workflow,
-                1,
-                "too-many-gradle-entrypoints",
-                "found "
-                    + invocationCount
-                    + " Gradle invocations; expected at most two"
-            ));
-        }
-        boolean invokesCiTask = commandLines.stream()
-            .filter(command -> GRADLE_INVOCATION.matcher(command).find())
-            .anyMatch(command ->
-                CI_TASK_ON_INVOCATION.matcher(command).find());
-        if (!invokesCiTask) {
-            violations.add(new Violation(
-                workflow,
-                1,
-                "missing-ci-entrypoint",
-                "no Gradle invocation runs ciCheck or REGELSUCHE_CI_TASK"
-            ));
+        Matcher product = PRODUCT_JOB.matcher(text);
+        if (!product.find()) {
+            violations.add(new Violation(workflow, 1, "missing-maven-product-authority",
+                "complete Maven verification must run in maven-product-verification"));
+        } else {
+            int start = product.end();
+            Matcher next = JOB_HEADER.matcher(text);
+            int end = next.find(start) ? next.start() : text.length();
+            String body = text.substring(start, end).replace("\\\r\n", " ").replace("\\\n", " ");
+            long complete = workflowRunCommands(body.lines().toList()).stream()
+                .filter(MavenWorkflowSemanticsContractTest::completeMavenProductCommand).count();
+            if (complete != 1) violations.add(new Violation(workflow, 1,
+                complete == 0 ? "missing-complete-maven-product-verification" : "duplicate-complete-maven-product-verification",
+                "the product authority must execute one complete mvn -Pfull verify, without selectors or skip flags"));
+            if (product.find()) violations.add(new Violation(workflow, 1, "duplicate-maven-product-authority",
+                "maven-product-verification must be a unique job"));
+            if (Pattern.compile("(?m)^\\s*continue-on-error:\\s*(?:true|\\$\\{)").matcher(body).find())
+                violations.add(new Violation(workflow, 1, "weakened-maven-product-authority", "product failures must fail CI"));
         }
 
         String compact = text.replaceAll("\\s+", " ").trim();
@@ -975,6 +1007,38 @@ class MavenWorkflowSemanticsContractTest {
         return List.copyOf(violations);
     }
 
+    private static boolean completeMavenProductCommand(String command) {
+        String prefix = "\"${verification_timer[@]}\" ";
+        if (command.startsWith(prefix)) command = command.substring(prefix.length());
+        if (!command.startsWith("mvn ") || command.contains("||") || command.contains("&&")
+                || command.contains(";") || command.contains("|")) return false;
+        List<String> tokens = List.of(command.strip().split("\\s+"));
+        if (!tokens.contains("verify")) return false;
+        Set<String> profiles = new TreeSet<>();
+        for (int i = 1; i < tokens.size(); i++) {
+            String token = tokens.get(i);
+            if (token.equals("-P") || token.equals("--activate-profiles")) {
+                if (++i >= tokens.size()) return false;
+                profiles.addAll(List.of(tokens.get(i).split(",")));
+            } else if (token.startsWith("-P")) profiles.addAll(List.of(token.substring(2).split(",")));
+            else if (token.startsWith("--activate-profiles=")) profiles.addAll(List.of(token.substring("--activate-profiles=".length()).split(",")));
+            else if (token.equals("-N") || token.equals("--non-recursive") || token.startsWith("-pl")
+                    || token.startsWith("--projects") || token.startsWith("-rf") || token.startsWith("--resume")
+                    || token.equals("-r") || token.equals("-fn") || token.equals("--fail-never")
+                    || token.startsWith("--file") || (token.startsWith("-f") && !token.equals("-fae") && !token.equals("-ff"))) return false;
+            if (token.startsWith("-D")) {
+                String property = token.substring(2);
+                int equals = property.indexOf('=');
+                String name = equals < 0 ? property : property.substring(0, equals);
+                String value = equals < 0 ? "true" : property.substring(equals + 1);
+                if (name.equals("test") || name.equals("it.test")) return false;
+                if ((name.toLowerCase(java.util.Locale.ROOT).contains("skip")
+                        || name.equals("maven.test.failure.ignore")) && !value.equalsIgnoreCase("false")) return false;
+            }
+        }
+        return profiles.contains("full") && !profiles.contains("!full") && !profiles.contains("-full");
+    }
+
     private static List<Violation> scanPlatformHostRuntimes(
         String workflow,
         String text
@@ -986,7 +1050,9 @@ class MavenWorkflowSemanticsContractTest {
             if (!DIRECT_HOST_INTERPRETER.matcher(command).find()) {
                 continue;
             }
-            if (LEGACY_RELEASE_HOST_COMMANDS.contains(command)
+            if (workflow.equals("release.yml")
+                    && (LEGACY_RELEASE_HOST_COMMANDS.contains(command)
+                        || RELEASE_ARCHIVE_INSPECTION_COMMAND.equals(command))
                     && alreadyUsed.add(command)) {
                 continue;
             }
@@ -1256,7 +1322,7 @@ class MavenWorkflowSemanticsContractTest {
         return workflow(
             "Checkout-local ciCheck",
             "Showcase train-freeze authority v1",
-            "./gradlew ciCheck"
+            "mvn --batch-mode --no-transfer-progress -Pfull verify"
         );
     }
 
@@ -1268,11 +1334,16 @@ class MavenWorkflowSemanticsContractTest {
         return """
             name: CI
             jobs:
-              verification:
-                name: ${{ github.event_name == 'create' && '%s' || '%s' }}
+              maven-product-verification:
+                name: Complete Maven product and Docker authority
                 steps:
                   - run: %s
-            """.formatted(createContext, requiredContext, command);
+              verification:
+                name: ${{ github.event_name == 'create' && '%s' || '%s' }}
+                needs: maven-product-verification
+                steps:
+                  - run: echo complete
+            """.formatted(command, createContext, requiredContext);
     }
 
     private static void assertViolation(

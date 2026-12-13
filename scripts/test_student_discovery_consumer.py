@@ -52,7 +52,7 @@ class StudentDiscoveryConsumerTest(unittest.TestCase):
             else:
                 self.write(self.root / "examples/external-consumers" / name / "keep.txt", "maintained consumer")
         self.write(self.root / verifier.GENERATOR_RELATIVE, "# fixture generator\n")
-        self.write(self.root / "release.properties", "version=0.4.0-SNAPSHOT\n")
+        self.write(self.root / "product-version.properties", "version=0.4.0-SNAPSHOT\n")
 
     def argv(self, repository=None):
         return [str(SCRIPT), "--repository-root", str(self.root),

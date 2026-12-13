@@ -6,6 +6,7 @@ from __future__ import annotations
 import argparse
 import gzip
 import hashlib
+import io
 import json
 import os
 from pathlib import Path, PurePosixPath
@@ -19,13 +20,16 @@ from typing import Any, Iterable
 from independent_reproduction_environment import (
     ARTIFACT_SCHEMA_V4,
     ARTIFACT_V4,
+    ARTIFACT_V5,
     DESCRIPTOR_BUNDLE,
     DESCRIPTOR_SHA256,
     DESCRIPTOR_SOURCE,
     DOCKERFILE_V4,
     ENVIRONMENT_MODULE,
+    MAVEN_SOURCE_MODULE,
     RECEIPT_SCHEMA_V4,
     repository_descriptor,
+    environment_contract,
 )
 
 CLAIM_POLICY = "REPRODUCTION_DOES_NOT_IMPLY_EXTERNAL_NOVELTY"
@@ -209,7 +213,16 @@ def parse_properties(path: Path) -> dict[str, str]:
     return result
 
 
-def validate_environment(repository: Path, environment: dict[str, Any]) -> None:
+def validate_environment(repository: Path, environment: dict[str, Any], artifact_schema: str = ARTIFACT_V4) -> None:
+    if artifact_schema == ARTIFACT_V5:
+        contract = environment_contract(artifact_schema)
+        for field, checksum in (("dockerfile", "containerDefinitionSha256"),
+                                ("artifactSchemaSource", "artifactSchemaSha256"),
+                                ("receiptSchemaSource", "receiptSchemaSha256")):
+            path = repository / contract[field]
+            if path.is_symlink() or not path.is_file() or sha256_file(path) != environment[checksum]:
+                raise ValueError(f"v5 Maven reproduction environment file differs: {path}")
+        return
     properties = parse_properties(
         repository / "gradle/wrapper/gradle-wrapper.properties"
     )
@@ -248,6 +261,27 @@ def create_source_archive(repository: Path, revision: str, output: Path) -> None
     with output.open("wb") as raw:
         with gzip.GzipFile(filename="", mode="wb", fileobj=raw, mtime=0) as zipped:
             zipped.write(archive)
+
+
+def create_registered_source_archive(repository: Path, revision: str, receipt: Path, output: Path) -> None:
+    from maven_reproduction_source import registration, verify_directory, verify_registration
+    registered = registration(receipt)
+    members = verify_directory(repository, registered, revision)
+    _, tree, _ = verify_registration(registered)
+    output.parent.mkdir(parents=True, exist_ok=True)
+    with output.open("wb") as raw:
+        with gzip.GzipFile(filename="", mode="wb", fileobj=raw, mtime=0) as zipped:
+            with tarfile.open(fileobj=zipped, mode="w", format=tarfile.PAX_FORMAT) as archive:
+                for name, row in sorted(members.items()):
+                    source = repository / name
+                    data = source.read_bytes()
+                    if "template" in row:
+                        data = data.replace(b"$Format:%H$", revision.encode("ascii")).replace(b"$Format:%T$", tree.encode("ascii"))
+                    info = tarfile.TarInfo("regelsuche-source/" + name)
+                    info.size, info.mode = len(data), row["mode"] & 0o777
+                    info.uid = info.gid = info.mtime = 0
+                    info.uname = info.gname = "root"
+                    archive.addfile(info, io.BytesIO(data))
 
 
 def normalized_tar_info(relative: PurePosixPath, path: Path) -> tarfile.TarInfo:
@@ -386,6 +420,8 @@ def main() -> None:
     )
     parser.add_argument("--output-directory", type=Path, required=True)
     parser.add_argument("--archive-output", type=Path, required=True)
+    parser.add_argument("--artifact-schema", choices=[ARTIFACT_V4, ARTIFACT_V5], default=ARTIFACT_V4)
+    parser.add_argument("--source-registration", type=Path)
     args = parser.parse_args()
 
     repository = args.repository_root.resolve()
@@ -397,13 +433,19 @@ def main() -> None:
     if not TAG_RE.fullmatch(release_tag):
         raise SystemExit("release tag/label contains unsupported characters")
 
-    validate_source_identity(
-        repository, revision, release_tag, args.release_tag_status
-    )
-    environment = repository_descriptor(repository)
-    validate_environment(repository, environment)
+    artifact_schema = args.artifact_schema
+    contract = environment_contract(artifact_schema)
+    if artifact_schema == ARTIFACT_V5:
+        if args.source_registration is None or args.release_tag_status != "DEVELOPMENT_REVISION":
+            raise ValueError("v5 requires a verified source-tree registration and conservative development status")
+        from maven_reproduction_source import registration, verify_directory
+        verify_directory(repository, registration(args.source_registration), revision)
+    else:
+        validate_source_identity(repository, revision, release_tag, args.release_tag_status)
+    environment = repository_descriptor(repository, artifact_schema)
+    validate_environment(repository, environment, artifact_schema)
     if args.architecture not in environment["architectures"]:
-        raise ValueError("architecture is outside the v4 reproduction environment")
+        raise ValueError("architecture is outside the registered reproduction environment")
 
     card = load_unique(walkthrough / "result-card.json")
     validate_result_card(card, revision)
@@ -421,12 +463,17 @@ def main() -> None:
     prepare_managed_directory(bundle)
     copy_tree(walkthrough, bundle / "expected")
 
-    create_source_archive(repository, revision, bundle / "source/regelsuche-source.tar.gz")
+    if artifact_schema == ARTIFACT_V5:
+        create_registered_source_archive(repository, revision, args.source_registration, bundle / "source/regelsuche-source.tar.gz")
+        copy_required(args.source_registration, bundle / "source/source-tree.json")
+        copy_required(repository / MAVEN_SOURCE_MODULE, bundle / MAVEN_SOURCE_MODULE)
+    else:
+        create_source_archive(repository, revision, bundle / "source/regelsuche-source.tar.gz")
     copy_required(
-        repository / DOCKERFILE_V4,
+        repository / contract["dockerfile"],
         bundle / "environment/Dockerfile.reproduction",
     )
-    copy_required(repository / DESCRIPTOR_SOURCE, bundle / DESCRIPTOR_BUNDLE)
+    copy_required(repository / contract["descriptorSource"], bundle / DESCRIPTOR_BUNDLE)
     copy_required(
         repository / ENVIRONMENT_MODULE,
         bundle / ENVIRONMENT_MODULE,
@@ -447,11 +494,11 @@ def main() -> None:
         executable=True,
     )
     copy_required(
-        repository / ARTIFACT_SCHEMA_V4,
+        repository / contract["artifactSchemaSource"],
         bundle / "schemas/artifact-manifest.schema.json",
     )
     copy_required(
-        repository / RECEIPT_SCHEMA_V4,
+        repository / contract["receiptSchemaSource"],
         bundle / "schemas/reproduction-receipt.schema.json",
     )
     copy_required(
@@ -505,7 +552,7 @@ def main() -> None:
         else "DEVELOPMENT_READY_FOR_INDEPENDENT_EXECUTION"
     )
     manifest: dict[str, Any] = {
-        "schema": ARTIFACT_V4,
+        "schema": artifact_schema,
         "artifactId": (
             "regelsuche-autonomous-discovery-reproduction/"
             f"{release_tag}/{revision}"
@@ -523,12 +570,12 @@ def main() -> None:
             ),
         },
         "declaredEnvironment": {
-            "environmentDescriptorSha256": DESCRIPTOR_SHA256,
+            "environmentDescriptorSha256": contract["descriptorSha256"],
             "javaImage": environment["javaImage"],
             "javaImageIndexDigest": environment["javaImage"].split("@", 1)[1],
-            "gradleDistribution": environment["gradleDistribution"],
-            "gradleDistributionUrl": environment["gradleDistributionUrl"],
-            "gradleDistributionSha256": environment["gradleDistributionSha256"],
+            **({key: environment[key] for key in ("mavenDistribution", "mavenDistributionUrl", "mavenDistributionSha512")}
+               if artifact_schema == ARTIFACT_V5 else
+               {key: environment[key] for key in ("gradleDistribution", "gradleDistributionUrl", "gradleDistributionSha256")}),
             "operatingSystem": "ubuntu-24.04-noble-container",
             "architecture": args.architecture,
             "containerDefinitionPath": "environment/Dockerfile.reproduction",
@@ -613,6 +660,9 @@ def main() -> None:
         "files": all_file_references(bundle),
         "externalAttestationStatus": "NOT_COLLECTED",
     }
+    if artifact_schema == ARTIFACT_V5:
+        manifest["source"]["registrationPath"] = "source/source-tree.json"
+        manifest["source"]["registrationSha256"] = sha256_file(bundle / "source/source-tree.json")
     manifest["contentHash"] = sha256_bytes(canonical_bytes(manifest))
     (bundle / "artifact-manifest.json").write_text(
         json.dumps(manifest, ensure_ascii=False, indent=2, sort_keys=True) + "\n",

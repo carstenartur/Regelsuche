@@ -117,7 +117,7 @@ def package(root, repository, version, output):
     mapping = {**policy, 'productVersion': version, 'artifacts': ledger,
                'distribution': 'GitHub Release SDK archive', 'publicMavenCentral': False}
     members['sdk-compatibility.json'] = (json.dumps(mapping, indent=2, sort_keys=True) + '\n').encode()
-    inputs = ['LICENSE', 'release.properties', 'gradlew', 'gradlew.bat',
+    inputs = ['LICENSE', 'product-version.properties', 'gradlew', 'gradlew.bat',
               'gradle/wrapper/gradle-wrapper.jar', 'gradle/wrapper/gradle-wrapper.properties',
               'scripts/create-student-discovery-domain.py', 'docs/java-discovery-sdk.md',
               'docs/java-sdk-quickstart.md', 'docs/java-sdk-api-policy.md',

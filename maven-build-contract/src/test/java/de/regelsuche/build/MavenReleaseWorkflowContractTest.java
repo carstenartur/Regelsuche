@@ -1,163 +1,146 @@
 package de.regelsuche.build;
 
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.*;
 
-import java.io.IOException;
-import java.nio.charset.StandardCharsets;
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.dataformat.yaml.YAMLFactory;
 import java.nio.file.Files;
-import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.List;
 import org.junit.jupiter.api.Test;
 
-/** Guards the fail-closed publication semantics of the platform release workflow. */
+/** Platform authorization and ordering complement the real local Apache-plugin lifecycle test. */
 class MavenReleaseWorkflowContractTest {
-    private static final String OPENAPI_PATH =
-        "app/src/main/resources/web/openapi/openapi.json";
-
-    @Test
-    void releaseSdkBuildPinsInputJarTimestampsToTheSourceCommit()
-            throws IOException {
-        String workflow = Files.readString(
-            MavenPomTestSupport.repositoryRoot().resolve(".github/workflows/release.yml"),
-            StandardCharsets.UTF_8
-        );
-        int start = workflow.indexOf("- name: Build independent Java SDK distribution");
-        int end = workflow.indexOf("- name: Collect and inspect release artifacts", start);
-        assertTrue(start >= 0 && end > start, "release SDK packaging step must exist");
-        String sdkStep = workflow.substring(start, end);
-        assertTrue(
-            sdkStep.contains("SDK_SOURCE_EPOCH=$(git show -s --format=%ct HEAD)"),
-            "SDK input timestamps must derive from the committed release source"
-        );
-        int build = sdkStep.indexOf("mvn --batch-mode --no-transfer-progress -Psdk-release");
-        int packageSdk = sdkStep.indexOf("-Dtest=MavenStudentSdkArchiveTest#packageConfiguredRepository", build);
-        assertTrue(build >= 0 && packageSdk > build, "SDK modules must be built before packaging");
-        String install = sdkStep.substring(build, packageSdk);
-        assertTrue(install.contains("-Dproject.build.outputTimestamp=\"$SDK_SOURCE_EPOCH\""),
-            "SDK Maven build must receive the source timestamp used by the reproduction contract");
-        assertTrue(install.contains("-DskipTests clean install"),
-            "SDK packaging must rebuild its Maven inputs from clean module outputs");
-        int oldTag = sdkStep.indexOf("elif [[ \"$EXISTING_TAG\" == 'true' ]]; then", packageSdk);
-        int oldProducer = sdkStep.indexOf("python3 -B scripts/package-student-sdk.py", packageSdk);
-        int missingProducer = sdkStep.indexOf("Missing Maven Student SDK archive producer in a new release", oldProducer);
-        assertTrue(oldTag > packageSdk && oldProducer > oldTag && missingProducer > oldProducer,
-            "only an existing historical tag may use the old Student SDK producer");
-        int prepareOptimization = sdkStep.indexOf("dependency:copy-dependencies", missingProducer);
-        int packageOptimization = sdkStep.indexOf(
-            "-Dtest=MavenOptimizationSdkDistributionTest#packageConfiguredDistribution", prepareOptimization);
-        int oldOptimizationTag = sdkStep.indexOf("elif [[ \"$EXISTING_TAG\" == 'true' ]]; then", packageOptimization);
-        int oldOptimizationProducer = sdkStep.indexOf("python3 -B scripts/package-optimization-sdk.py", missingProducer);
-        int missingOptimization = sdkStep.indexOf("Missing Maven optimizer SDK archive producer in a new release",
-            oldOptimizationProducer);
-        assertTrue(prepareOptimization > missingProducer && packageOptimization > prepareOptimization
-            && oldOptimizationTag > packageOptimization && oldOptimizationProducer > oldOptimizationTag
-            && missingOptimization > oldOptimizationProducer,
-            "fresh releases must use the staged Maven optimizer producer and fail when it is absent");
-        assertTrue(sdkStep.substring(packageOptimization, oldOptimizationTag)
-            .contains("-Dregelsuche.sdk.optimizationRepository=$SDK_REPOSITORY"),
-            "the Maven producer must receive the isolated repository used to stage SDK artifacts");
+    @Test void prepareProducesBothCommitsBeforeAnyPublicationAndUsesTheCompleteReactor() throws Exception {
+        var workflow = workflow();
+        var steps = workflow.at("/jobs/prepare/steps");
+        int qualification = index(steps, "Qualify complete CI for the exact main source");
+        int bootstrap = index(steps, "Bootstrap the versioned release extension");
+        int prepare = index(steps, "Maven prepare creates release and next SNAPSHOT commits");
+        int artifact = index(steps, "Retain complete Maven preparation and CI provenance");
+        int pr = index(steps, "Open protected release preparation PR");
+        int ci = index(steps, "Start required CI for the exact prepared branch");
+        assertTrue(qualification < bootstrap && bootstrap < prepare && prepare < artifact && artifact < pr && pr < ci);
+        String command = steps.get(prepare).path("run").asText();
+        assertTrue(command.contains("-Pfull release:prepare") && command.contains("-DpushChanges=false"));
+        assertTrue(command.contains("-DdevelopmentVersion=\"$NEXT_VERSION\"") && !command.contains("release:update-versions"));
+        assertTrue(steps.get(qualification).path("run").asText().contains("MavenReleaseCiQualificationTest#qualifyConfiguredMain"));
+        assertTrue(steps.get(qualification).path("run").asText().contains("-Dregelsuche.releaseCi.sourceRevision=\"$SOURCE_COMMIT\""));
+        for (var step : steps) {
+            String run = step.path("run").asText();
+            assertFalse(run.contains("gh release create") || run.contains("clean deploy") || run.contains("git push origin \"refs/tags/"));
+            assertFalse(step.has("continue-on-error"));
+        }
+        assertEquals("inputs.dry_run != true", steps.get(pr).path("if").asText());
+        assertTrue(steps.get(pr).path("run").asText().contains("Merge this PR with a merge commit"));
+        assertEquals("write", workflow.at("/jobs/prepare/permissions/actions").asText());
+        assertEquals("read", workflow.at("/permissions/actions").asText());
+        assertFalse(workflow.at("/jobs/perform/permissions/actions").asText().equals("write"));
+        assertEquals("inputs.dry_run != true", steps.get(ci).path("if").asText());
+        assertTrue(steps.get(ci).path("run").asText().contains("= \"$DEVELOPMENT_COMMIT\""));
+        assertTrue(steps.get(ci).path("run").asText().contains("gh workflow run gradle.yml --repo \"$GITHUB_REPOSITORY\" --ref \"release/prepare-v${VERSION}\""));
     }
 
-    @Test
-    void releaseUsesCuratedNotesAndTheCompleteProductGate()
-            throws IOException {
-        Path root = MavenPomTestSupport.repositoryRoot();
-        String workflow = Files.readString(
-            root.resolve(".github/workflows/release.yml"),
-            StandardCharsets.UTF_8
-        );
-
-        assertTrue(
-            workflow.contains("- name: Validate curated release notes"),
-            "release must reject a missing or malformed curated notes file"
-        );
-        assertTrue(
-            workflow.contains("NOTES=\"docs/releases/${VERSION}.md\""),
-            "release notes must be selected from the exact release version"
-        );
-        assertTrue(
-            workflow.contains("mvn --batch-mode --no-transfer-progress -Pfull,sdk-release verify"),
-            "existing-tag recovery must retain the complete Maven product and Docker contract"
-        );
-        assertTrue(
-            workflow.contains("release_notes_sha256=$(sha256sum \"$NOTES\""),
-            "release manifest must bind the curated notes bytes"
-        );
-        assertTrue(
-            workflow.contains("openapi_sha256=$(sha256sum " + OPENAPI_PATH),
-            "release manifest must bind the public OpenAPI bytes"
-        );
-        assertTrue(
-            workflow.contains("--notes-file \"docs/releases/${VERSION}.md\""),
-            "GitHub Release body must come from the curated notes file"
-        );
-        assertTrue(
-            workflow.contains("Published release body differs from docs/releases/${VERSION}.md"),
-            "publication verification must compare the remote body with the source file"
-        );
-        assertFalse(
-            workflow.contains("--generate-notes"),
-            "automatically generated notes would bypass the audited semantic interval"
-        );
-
-        long openApiReferences = workflow.lines()
-            .filter(line -> line.contains(OPENAPI_PATH))
-            .count();
-        assertTrue(
-            openApiReferences >= 3,
-            "OpenAPI must be staged for the release commit, hashed in the manifest "
-                + "and included in the next-development PR"
-        );
-
-        int notesValidation = workflow.indexOf(
-            "- name: Validate curated release notes"
-        );
-        int releaseTag = workflow.indexOf(
-            "- name: Create and push release tag"
-        );
-        assertTrue(
-            notesValidation >= 0 && releaseTag > notesValidation,
-            "curated notes must be validated before the first publication mutation"
-        );
+    @Test void performRequiresMergedAncestryBeforeTagsAndDeploysOnlyThroughApachePerform() throws Exception {
+        var workflow = workflow();
+        var steps = workflow.at("/jobs/perform/steps");
+        int proof = index(steps, "Verify merged preparation and exact qualified source");
+        int bootstrap = index(steps, "Bootstrap extension at the current development version");
+        int tag = index(steps, "Publish the already merged prepared tag");
+        int perform = index(steps, "Maven perform builds fresh release distributions from the tag");
+        int central = index(steps, "Maven perform publishes only the Java SDK closure to Central");
+        int publish = index(steps, "Create GitHub Release");
+        assertTrue(proof < bootstrap && bootstrap < tag && tag < perform && perform < central && central < publish);
+        assertTrue(steps.get(proof).path("run").asText().contains("-Dregelsuche.releasePreparation.operation=verify"));
+        for (int execution : List.of(perform, central)) {
+            String run = steps.get(execution).path("run").asText();
+            assertTrue(run.contains("release:perform") && run.contains("-DlocalCheckout=true"));
+            assertTrue(run.contains("-Dproject.build.outputTimestamp=${SOURCE_EPOCH}"));
+        }
+        assertTrue(steps.get(central).path("run").asText().contains("-pl :regelsuche-discovery-sdk,:regelsuche-optimization-sdk,"));
+        assertTrue(steps.get(central).path("run").asText().contains("-Dgoals='clean deploy'"));
+        assertEquals("target/release-checkout", steps.get(publish).path("working-directory").asText());
+        assertTrue(steps.get(publish).path("run").asText().contains("--notes-file \"docs/releases/${VERSION}.md\""));
+        String text = Files.readString(MavenPomTestSupport.repositoryRoot().resolve(".github/workflows/release.yml"));
+        assertFalse(text.contains("./gradlew") || text.contains("ReleaseFollowUp") || text.contains("releaseMetadata.operation="));
+        assertFalse(text.contains("git tag -a") || text.contains("--generate-notes"));
+        assertTrue(text.contains("product_version_sha256=$(sha256sum product-version.properties"));
+        assertTrue(text.contains("openapi_sha256=$(sha256sum app/src/main/resources/web/openapi/openapi.json"));
+        assertTrue(text.contains("printf 'ci_qualification=%s\\n'"));
     }
 
-    @Test
-    void releaseReusesOnlyAuthenticatedExactMainCiAndStillPackagesFresh() throws IOException {
-        String workflow = Files.readString(MavenPomTestSupport.repositoryRoot().resolve(".github/workflows/release.yml"), StandardCharsets.UTF_8);
-        int qualify = workflow.indexOf("- name: Qualify complete CI for the exact main source");
-        int compatibility = workflow.indexOf("- name: Set up Gradle compatibility gate");
-        int metadata = workflow.indexOf("- name: Prepare release metadata commit");
-        assertTrue(qualify > 0 && compatibility > qualify && metadata > compatibility,
-            "source qualification must finish before publication metadata or legacy verification");
-        String qualification = workflow.substring(qualify, compatibility);
-        assertTrue(qualification.contains("steps.release-state.outputs.tag_exists != 'true'")
-            && qualification.contains("MavenReleaseCiQualificationTest#qualifyConfiguredMain")
-            && qualification.contains("-Dregelsuche.releaseCi.sourceRevision=\"$SOURCE_COMMIT\"")
-            && qualification.contains("test -s build/reports/release-ci-qualification/qualification.json"),
-            "a new release must consume an exact-source receipt and fail when none is produced");
-        assertFalse(qualification.contains("continue-on-error") || qualification.contains("|| true"),
-            "qualification failure must stop publication");
-        assertEquals(5L, workflow.lines().filter(line -> line.contains("&& steps.release-qualification.outputs.qualified != 'true'")).count(),
-            "only authenticated qualification may replace the two complete verification commands and their setup/retention");
-        assertTrue(workflow.contains("printf 'ci_qualification=%s\\n'"), "the existing checksummed manifest must retain the qualification receipt");
-        assertTrue(workflow.contains("- name: Build Maven release distributions")
-            && workflow.contains("- name: Build independent Java SDK distribution")
-            && workflow.contains("- name: Validate release metadata"), "release-specific verification and fresh packaging remain required");
+    @Test void packagingSelectsTheCompleteAssetClosureWithoutReplayingForcedQualificationSuites() throws Exception {
+        var root = MavenPomTestSupport.repositoryRoot();
+        var roots = List.of("regelsuche-app", "regelsuche-discovery-sdk", "regelsuche-optimization-sdk",
+            "regelsuche-plugin-api", "regelsuche-extension-api", "regelsuche-extension-runtime", "regelsuche-bom");
+        var steps = workflow().at("/jobs/perform/steps");
+        String run = steps.get(index(steps, "Maven perform builds fresh release distributions from the tag")).path("run").asText();
+        assertTrue(run.contains("-pl " + roots.stream().map(a -> ":" + a).collect(java.util.stream.Collectors.joining(",")) + " -am "));
+        assertTrue(run.contains("-DreleaseProfiles=full,sdk-release") && run.contains("-Dgoals='clean install'"));
+        var models = new java.util.HashMap<String, org.w3c.dom.Element>();
+        for (var pom : ReleaseMetadata.verifyPoms(root, ReleaseMetadata.version(root))) {
+            var model = MavenPomTestSupport.parse(pom).getDocumentElement();
+            models.put(MavenPomTestSupport.directChildText(model, "artifactId"), model);
+        }
+        var selected = new java.util.HashSet<String>();
+        var pending = new java.util.ArrayDeque<>(roots);
+        pending.add("regelsuche-parent");
+        while (!pending.isEmpty()) {
+            String artifact = pending.remove();
+            if (!selected.add(artifact)) continue;
+            var model = models.get(artifact);
+            assertNotNull(model, artifact);
+            var containers = new ArrayList<org.w3c.dom.Element>();
+            containers.add(model);
+            var profiles = MavenPomTestSupport.directChild(model, "profiles");
+            if (profiles != null) for (var n = profiles.getFirstChild(); n != null; n = n.getNextSibling()) {
+                if (n instanceof org.w3c.dom.Element profile && java.util.Set.of("full", "sdk-release")
+                        .contains(MavenPomTestSupport.directChildText(profile, "id"))) containers.add(profile);
+            }
+            for (var container : containers) {
+                var dependencies = MavenPomTestSupport.directChild(container, "dependencies");
+                if (dependencies != null) for (var n = dependencies.getFirstChild(); n != null; n = n.getNextSibling()) {
+                    if (n instanceof org.w3c.dom.Element dependency && "io.github.carstenartur".equals(MavenPomTestSupport.directChildText(dependency, "groupId")))
+                        pending.add(MavenPomTestSupport.directChildText(dependency, "artifactId"));
+                }
+                var build = MavenPomTestSupport.directChild(container, "build");
+                var plugins = MavenPomTestSupport.directChild(build, "plugins");
+                if (plugins != null) for (var n = plugins.getFirstChild(); n != null; n = n.getNextSibling()) {
+                    if (!(n instanceof org.w3c.dom.Element plugin)) continue;
+                    String id = MavenPomTestSupport.directChildText(plugin, "artifactId");
+                    if (!java.util.Set.of("maven-surefire-plugin", "maven-failsafe-plugin").contains(id)) continue;
+                    var skip = plugin.getElementsByTagNameNS("*", "skipTests");
+                    for (int i = 0; i < skip.getLength(); i++) assertNotEquals("false", skip.item(i).getTextContent().trim(),
+                        artifact + " forces qualification tests in the packaging reactor; keep that authority in the qualified full CI");
+                }
+            }
+        }
+        var policy = new ObjectMapper().readTree(root.resolve("config/sdk/public-api.json").toFile());
+        for (var module : policy.path("modules")) assertTrue(selected.contains(module.asText()), module.asText());
+        assertTrue(selected.contains("regelsuche-bom") && selected.contains("regelsuche-app"));
+        assertFalse(selected.contains("regelsuche-quality-aggregate") || selected.contains("maven-build-contract"));
     }
 
-    @Test
-    void releaseMetadataContractIncludesThePublicOpenApiVersion(@org.junit.jupiter.api.io.TempDir Path root)
-            throws Exception {
-        MavenReleaseMetadataTransitionTest.fixture(root);
-        ReleaseMetadataTransition.write(root, "9.8.7", java.time.LocalDate.parse("2026-11-18"));
-        var mapper = new com.fasterxml.jackson.databind.ObjectMapper();
-        var openApi = root.resolve(OPENAPI_PATH);
-        org.junit.jupiter.api.Assertions.assertEquals("9.8.7", mapper.readTree(openApi.toFile()).at("/info/version").textValue());
-        ReleaseMetadataTransition.write(root, "9.9.0-SNAPSHOT", null);
-        org.junit.jupiter.api.Assertions.assertEquals("9.9.0-SNAPSHOT", mapper.readTree(openApi.toFile()).at("/info/version").textValue());
-        Files.writeString(openApi, Files.readString(openApi).replace("9.9.0-SNAPSHOT", "9.8.7"));
-        org.junit.jupiter.api.Assertions.assertThrows(IllegalArgumentException.class,
-            () -> MavenReleaseMetadataAlignmentTest.verify(root, "9.9.0-SNAPSHOT"));
+    @Test void extensionKeepsStandardApacheLifecycleAndAddsOnlyPublicationMetadata() {
+        var standard = new org.apache.maven.shared.release.strategies.DefaultStrategy();
+        var strategy = new ReleaseStrategy();
+        var prepare = new ArrayList<>(strategy.getPreparePhases());
+        prepare.removeIf(p -> p.startsWith("regelsuche-sync-"));
+        prepare.replaceAll(p -> p.startsWith("regelsuche-scm-commit-") ? p.substring("regelsuche-".length()) : p);
+        assertEquals(standard.getPreparePhases(), prepare);
+        assertEquals(standard.getPerformPhases(), strategy.getPerformPhases());
+        assertEquals(-1, strategy.getPreparePhases().indexOf(null));
+        assertEquals(strategy.getPreparePhases().size(), strategy.getPreparePhases().stream().distinct().count());
+        assertFalse(ReleaseCommitFiles.METADATA.contains("release.properties"));
+        assertFalse(ReleaseCommitFiles.METADATA.stream().anyMatch(p -> p.endsWith("pom.xml")));
+    }
+
+    private static JsonNode workflow() throws Exception {
+        return new ObjectMapper(new YAMLFactory()).readTree(Files.readString(MavenPomTestSupport.repositoryRoot().resolve(".github/workflows/release.yml")));
+    }
+    private static int index(JsonNode steps, String name) {
+        for (int i = 0; i < steps.size(); i++) if (name.equals(steps.get(i).path("name").asText())) return i;
+        throw new AssertionError("Missing release step: " + name);
     }
 }

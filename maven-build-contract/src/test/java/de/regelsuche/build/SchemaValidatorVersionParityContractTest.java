@@ -7,16 +7,15 @@ import java.util.regex.Pattern;
 import org.junit.jupiter.api.Test;
 
 class SchemaValidatorVersionParityContractTest {
-    @Test void gradleMavenAndRuntimeValidatorIdentityAgree() throws Exception {
+    @Test void managedMavenDependencyAndRuntimeValidatorIdentityAgree() throws Exception {
         var root = MavenPomTestSupport.repositoryRoot();
-        var properties = MavenPomTestSupport.directChild(
-                MavenPomTestSupport.parse(root.resolve("pom.xml")).getDocumentElement(), "properties");
-        String maven = MavenPomTestSupport.directChildTexts(properties, "json.schema.validator.version").getFirst();
-        String gradle = version("com\\.networknt:json-schema-validator:([^'\"]+)",
-                Files.readString(root.resolve("regelsuche-release/build.gradle")));
+        var parent = MavenVersionTestSupport.model(root.resolve("pom.xml"));
+        String maven = MavenVersionTestSupport.property(parent, "json.schema.validator.version");
+        MavenVersionTestSupport.managedDependency(parent, "com.networknt:json-schema-validator", "json.schema.validator.version");
+        MavenVersionTestSupport.dependency(MavenVersionTestSupport.model(root.resolve("regelsuche-release/pom.xml")),
+            "com.networknt:json-schema-validator");
         String runtime = version("VALIDATOR_VERSION\\s*=\\s*\"([^\"]+)\"",
                 Files.readString(root.resolve("regelsuche-release/src/main/java/de/regelsuche/release/ReleaseEvidenceJson.java")));
-        assertEquals(gradle, maven, "Both build systems must compile the same validator API");
         assertEquals(maven, runtime, "Runtime validator identity must bind the actual dependency");
     }
 

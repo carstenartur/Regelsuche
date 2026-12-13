@@ -34,19 +34,32 @@ public final class CoveragePages {
     }
 
     static void publish(Path root, Path output, Path isolatedSympyInputs) throws IOException {
-        Gate gate = Gate.read(root);
+        publish(root, output, isolatedSympyInputs, false);
+    }
+
+    /** Render the measured Maven reactor without consulting legacy Gradle output. */
+    public static void publishMaven(Path root, Path output) throws IOException {
+        publish(root, output, null, true);
+    }
+
+    private static void publish(Path root, Path output, Path isolatedSympyInputs, boolean maven) throws IOException {
+        Gate gate = Gate.read(root, maven);
         Map<String, Path> inputs = new LinkedHashMap<>();
         for (String module : gate.modules().keySet()) {
             Path directory = SYMPY.equals(module) && isolatedSympyInputs != null
-                ? isolatedSympyInputs : Path.of(module).resolve(JACOCO).resolve("inputs");
+                ? isolatedSympyInputs : Path.of(module).resolve(maven ? Path.of("target/site/jacoco") : JACOCO).resolve("inputs");
             inputs.put(module, root.resolve(directory));
         }
         JacocoAggregateReport.write(output, inputs);
-        String percent = writeBadge(root, output, gate);
+        String percent = writeBadge(root, output, gate, maven);
         System.out.println("Coverage: " + percent + "% lines");
     }
 
     static String writeBadge(Path root, Path output, Gate gate) throws IOException {
+        return writeBadge(root, output, gate, false);
+    }
+
+    static String writeBadge(Path root, Path output, Gate gate, boolean maven) throws IOException {
         var rendered = readXml(output.resolve("jacoco.xml"), true);
         if (!rendered.modules().keySet().equals(gate.modules().keySet())
                 || !Files.isRegularFile(output.resolve("index.html"))) {
@@ -55,7 +68,8 @@ public final class CoveragePages {
         var totals = emptyCounters();
         for (var entry : gate.modules().entrySet()) {
             String module = entry.getKey();
-            var measured = readXml(root.resolve(module).resolve(JACOCO).resolve("jacocoTestReport.xml"), false).totals();
+            Path report = maven ? Path.of("target/site/jacoco/jacoco.xml") : JACOCO.resolve("jacocoTestReport.xml");
+            var measured = readXml(root.resolve(module).resolve(report), false).totals();
             if (!rendered.modules().get(module).equals(measured)) {
                 throw new IOException("Rendered JaCoCo counters differ from measured report: " + module);
             }
@@ -180,8 +194,14 @@ public final class CoveragePages {
 
     record Gate(Map<String, JsonNode> modules, JsonNode aggregate) {
         static Gate read(Path root) throws IOException {
+            return read(root, false);
+        }
+
+        static Gate read(Path root, boolean maven) throws IOException {
             JsonNode policy = COVERAGE_JSON.readTree(root.resolve("config/quality/coverage-policy.json").toFile());
-            JsonNode gate = COVERAGE_JSON.readTree(root.resolve("build/reports/quality/coverage-report.json").toFile());
+            String report = maven ? "regelsuche-quality-aggregate/target/reports/coverage/coverage-report.json"
+                : "build/reports/quality/coverage-report.json";
+            JsonNode gate = COVERAGE_JSON.readTree(root.resolve(report).toFile());
             if (policy == null || gate == null || !CoverageRegression.POLICY_SCHEMA.equals(policy.path("schema").asText())
                     || !CoverageRegression.REPORT_SCHEMA.equals(gate.path("schema").asText())
                     || !"PASSED".equals(gate.path("status").asText())

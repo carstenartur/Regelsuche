@@ -29,24 +29,29 @@ import javax.xml.parsers.DocumentBuilderFactory;
 public final class QualityAcceptanceCollection {
     static final ObjectMapper JSON = JsonMapper.builder().enable(StreamReadFeature.STRICT_DUPLICATE_DETECTION)
         .enable(DeserializationFeature.FAIL_ON_TRAILING_TOKENS).build();
-    private static final String QUALITY = "build/reports/quality/";
-    private static final String HISTORY = QUALITY + "jmh-history/";
     private static final String VISUAL = "app/src/e2eTest/resources/screenshots/";
-    private static final String INVENTORY = QUALITY + "supply-chain/";
-    private static final String SCAN = INVENTORY + "vulnerability/";
-    private static final String SCAN_POLICY = "config/quality/supply-chain-vulnerability-policy.json";
+    private final String historyDirectory;
+    private final String inventoryDirectory;
+    private final String scanDirectory;
+    private final String scanPolicy;
+    private final String visualReportDirectory;
+    private final String httpReport;
     private final OwnedReleaseEvidenceFiles source;
     private final JsonNode plan;
     private final ObjectNode sections;
     private final ArrayNode problems = JSON.createArrayNode();
     private final Map<String, byte[]> files = new TreeMap<>();
 
-    private QualityAcceptanceCollection(OwnedReleaseEvidenceFiles source) throws IOException {
+    private QualityAcceptanceCollection(OwnedReleaseEvidenceFiles source, JsonNode plan) {
         this.source = source;
-        try (var stream = QualityAcceptanceCollection.class.getResourceAsStream("/quality-collection/retention-map.json")) {
-            if (stream == null) throw new IOException("missing quality retention map");
-            plan = JSON.readTree(stream);
-        }
+        this.plan = plan;
+        var layout = plan.required("layout");
+        historyDirectory = text(layout, "historyDirectory");
+        inventoryDirectory = text(layout, "inventoryDirectory");
+        scanDirectory = inventoryDirectory + "vulnerability/";
+        scanPolicy = text(layout, "scanPolicy");
+        visualReportDirectory = text(layout, "visualReportDirectory");
+        httpReport = text(layout, "httpReport");
         sections = plan.required("sections").deepCopy();
         for (var entry : sections.properties()) {
             ObjectNode section = (ObjectNode) entry.getValue();
@@ -56,12 +61,20 @@ public final class QualityAcceptanceCollection {
     }
 
     public static ObjectNode collect(Path root, Path output, ObjectNode checkout) throws IOException {
+        try (var stream = QualityAcceptanceCollection.class.getResourceAsStream("/quality-collection/retention-map.json")) {
+            if (stream == null) throw new IOException("missing quality retention map");
+            return collect(root, output, checkout, JSON.readTree(stream));
+        }
+    }
+
+    /** The historical test corpus supplies its frozen layout explicitly. */
+    static ObjectNode collect(Path root, Path output, ObjectNode checkout, JsonNode plan) throws IOException {
         require(checkout.required("revision").asText().matches("[0-9a-f]{40}") && checkout.required("tree").asText().matches("[0-9a-f]{40}")
             && checkout.required("trackedChangesPresent").isBoolean(), "invalid checkout identity");
         require(output.startsWith("build/reports/quality") && output.getNameCount() > 3
             && output.equals(output.normalize()), "output must be a fresh child of build/reports/quality");
         try (var reader = new OwnedReleaseEvidenceFiles(root)) {
-            var collection = new QualityAcceptanceCollection(reader);
+            var collection = new QualityAcceptanceCollection(reader, plan);
             collection.read();
             return collection.publish(root, output, checkout);
         }
@@ -84,6 +97,11 @@ public final class QualityAcceptanceCollection {
             for (var report : group.getValue()) document(group.getKey(), report.get(0).textValue(),
                 report.get(1).textValue(), report.get(2).textValue(), report.get(3), null, null);
         }
+        var layout = plan.required("layout");
+        if (layout.has("aiKnowledgeDirectory")) special("complexity", () -> NativeQualityCollectionBindings.aiKnowledge(
+            path -> retain("complexity", path, null), text(layout, "aiKnowledgeDirectory"), text(layout, "aiKnowledgePolicy")));
+        if (layout.has("resolutionInputs")) special("inventory", () -> NativeQualityCollectionBindings.mavenResolution(
+            path -> retain("inventory", path, null), text(layout, "resolutionInputs"), text(layout, "inventoryPolicy")));
         special("history", this::history);
         special("visual", this::visual);
         special("http", this::http);
@@ -203,7 +221,7 @@ public final class QualityAcceptanceCollection {
     private void history() {
         var policy = document("history", "config/quality/jmh-history-policy.json");
         if (policy != null) for (var reference : policy.required("snapshots")) bound("history", "", reference);
-        var history = document("history", HISTORY + "history.json");
+        var history = document("history", historyDirectory + "history.json");
         if (history == null) return;
         var contract = document("history", "config/quality/jmh-regression-policy-v2.json");
         if (contract == null) throw new IllegalArgumentException("benchmark policy unavailable");
@@ -216,7 +234,7 @@ public final class QualityAcceptanceCollection {
         for (String chart : charts) {
             Path child = Path.of(chart);
             require(Path.of("charts").equals(child.getParent()) && chart.endsWith(".svg"), "invalid history chart child");
-            retain("history", HISTORY + chart, null);
+            retain("history", historyDirectory + chart, null);
         }
     }
 
@@ -235,7 +253,7 @@ public final class QualityAcceptanceCollection {
                         || !hasExactCount(entry.getValue().required("byteLength"), data.length))
                     problem("visual", baseline, new IllegalArgumentException("baseline policy binding differs"));
             }
-            String stem = "build/reports/visual-regression/" + name.substring(0, name.length() - 4);
+            String stem = visualReportDirectory + name.substring(0, name.length() - 4);
             String path = stem + ".comparison.json";
             var receipt = document("visual", path, "regelsuche.visual-comparison/v1", "status",
                 fields("changedPixels","totalPixels","diffRatio","channelTolerance","maxDiffRatio","baselineSha256","actualSha256"), null, null);
@@ -256,7 +274,7 @@ public final class QualityAcceptanceCollection {
 
     private void http() throws Exception {
         String name = "de.regelsuche.web.WebWorkbenchServerRequestLimitTest";
-        String path = "app/build/test-results/test/TEST-" + name + ".xml";
+        String path = httpReport;
         byte[] bytes = retain("http", path, null);
         if (bytes == null) return;
         var factory = DocumentBuilderFactory.newInstance();
@@ -280,11 +298,11 @@ public final class QualityAcceptanceCollection {
 
     private void vulnerability() {
         String section = "vulnerability";
-        var latest = scanDocument(SCAN + "latest.json", null, null, "LATEST_SCAN");
-        var policy = document(section, SCAN_POLICY);
+        var latest = scanDocument(scanDirectory + "latest.json", null, null, "LATEST_SCAN");
+        var policy = document(section, scanPolicy);
         if (latest == null || policy == null) return;
         Path directory = Path.of(text(latest, "run"));
-        require(Path.of(SCAN + "runs").equals(directory.getParent()) && directory.normalize().equals(directory),
+        require(Path.of(scanDirectory + "runs").equals(directory.getParent()) && directory.normalize().equals(directory),
             "latest scanner run is not a direct retained run child");
         String run = directory + "/";
         String evidencePath = run + "vulnerability-evidence.json";
@@ -293,7 +311,7 @@ public final class QualityAcceptanceCollection {
             latest.required("evidenceHash"), null);
         if (evidence == null) return;
         if (!evidence.required("decision").equals(latest.required("decision")))
-            problem(section, SCAN + "latest.json", new IllegalArgumentException("latest decision binding differs"));
+            problem(section, scanDirectory + "latest.json", new IllegalArgumentException("latest decision binding differs"));
         scannerAuthorities(policy, evidence, run);
         scannerInputs(evidence, run);
         scannerExecution(evidence, run);
@@ -304,10 +322,10 @@ public final class QualityAcceptanceCollection {
         String section = "vulnerability";
         String dbPath = text(policy.required("databaseManifest"), "path");
         String scannerPath = text(policy.required("scannerManifest"), "path");
-        for (var member : List.of(List.of("bom.json", "rawBomHash", INVENTORY + "bom.json"),
-                List.of("dependency-inventory.json", "inventoryHash", INVENTORY + "dependency-inventory.json"),
-                List.of("inventory-evidence-v1.json", "inventoryEvidenceHash", INVENTORY + "supply-chain-evidence.json"),
-                List.of("vulnerability-policy.json", "policyHash", SCAN_POLICY),
+        for (var member : List.of(List.of("bom.json", "rawBomHash", inventoryDirectory + "bom.json"),
+                List.of("dependency-inventory.json", "inventoryHash", inventoryDirectory + "dependency-inventory.json"),
+                List.of("inventory-evidence-v1.json", "inventoryEvidenceHash", inventoryDirectory + "supply-chain-evidence.json"),
+                List.of("vulnerability-policy.json", "policyHash", scanPolicy),
                 List.of("database-manifest.json", "databaseManifestHash", dbPath),
                 List.of("scanner-manifest.json", "scannerManifestHash", scannerPath))) {
             var hash = evidence.required(member.get(1));
@@ -324,7 +342,7 @@ public final class QualityAcceptanceCollection {
             db.required("licenses").forEach(refs::add);
             for (String field : List.of("license", "release", "tag", "checksums", "provenance")) refs.add(scanner.required(field));
             for (var ref : refs) { bound(section, "", ref); bound(section, run + "authority/", ref); }
-            for (String path : List.of(SCAN_POLICY, text(policy, "inventoryPolicy"), dbPath, scannerPath)) {
+            for (String path : List.of(scanPolicy, text(policy, "inventoryPolicy"), dbPath, scannerPath)) {
                 byte[] bytes = retain(section, path, null);
                 if (bytes != null) retain(section, run + "authority/" + path, JSON.getNodeFactory().textNode(sha256(bytes)));
             }
@@ -340,7 +358,7 @@ public final class QualityAcceptanceCollection {
         String section = "vulnerability";
         var inputs = scanDocument(run + "scanner-inputs.json", null, evidence.required("scannerInputsHash"), "SCANNER_INPUTS");
         if (inputs != null) {
-            var inventory = document(section, INVENTORY + "dependency-inventory.json");
+            var inventory = document(section, inventoryDirectory + "dependency-inventory.json");
             require(inventory != null, "missing resolved inventory");
             var components = inputs.required("components");
             sameInventory(Set.copyOf(column(inventory.required("components"), "purl")), column(components, "purl"),

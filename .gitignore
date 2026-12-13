@@ -30,3 +30,14 @@ docs/assets/gifs/
 # Only committed snapshots (checked in manually) are tracked; the bulk of the
 # generated JSON files are excluded to avoid noise in the diff.
 docs/ai-knowledge/*.json
+
+# Java package directories are source even though their basename is build.
+!maven-build-contract/src/main/java/de/regelsuche/build/
+!maven-build-contract/src/test/java/de/regelsuche/build/
+
+# Maven Release Plugin transient state; never product or SDK input.
+/release.properties
+**/pom.xml.releaseBackup
+**/pom.xml.tag
+**/pom.xml.next
+**/release-pom.xml

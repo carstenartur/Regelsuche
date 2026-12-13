@@ -1,6 +1,6 @@
 plugins { id 'java-platform'; id 'maven-publish' }
 def releaseProperties = new Properties()
-rootProject.file('release.properties').withInputStream { releaseProperties.load(it) }
+rootProject.file('product-version.properties').withInputStream { releaseProperties.load(it) }
 group = 'io.github.carstenartur'
 version = releaseProperties.getProperty('version')
 dependencies { constraints {

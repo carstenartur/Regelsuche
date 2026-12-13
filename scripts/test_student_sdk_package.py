@@ -73,7 +73,7 @@ class SdkPackageTest(unittest.TestCase):
         self.repo = self.root / 'repository'
         self.version = '0.5.0'
         self.write('config/sdk/public-api.json', json.dumps({'modules': ['regelsuche-discovery-sdk']}))
-        for path in ('LICENSE', 'release.properties', 'gradlew', 'gradlew.bat',
+        for path in ('LICENSE', 'product-version.properties', 'gradlew', 'gradlew.bat',
                      'gradle/wrapper/gradle-wrapper.jar', 'gradle/wrapper/gradle-wrapper.properties',
                      'scripts/create-student-discovery-domain.py', 'docs/java-discovery-sdk.md',
                      'docs/java-sdk-quickstart.md', 'docs/java-sdk-api-policy.md',

@@ -5,13 +5,13 @@ Suche, kumulativem Lernen und geprüfter Rechenoptimierung. Sie ordnet Seiten
 nach Zielgruppe und Aufgabe. Die [Forschungsmethodik](research-methodology.md)
 erläutert die untersuchten Verfahren und die Rolle von Referenzmessungen.
 
-**Öffentliche Startseite:** [Regelsuche](index.html). **Aktueller Stand:**
+**Öffentliche Startseite:** [Regelsuche](https://carstenartur.github.io/Regelsuche/). **Aktueller Stand:**
 [Release, Entwicklung, Benchmarks und Einreichungen](discovery-status.md).
 
 English: [Start here](start-here.md) · [Symbolic exploration](tutorials/symbolic-exploration.md)
 · [Equation discovery](tutorials/equation-discovery.md) · [Checked Java plans](tutorials/checked-java-plans.md).
 Alle drei Tutorials verwenden das veröffentlichte SDK **0.5.5** mit Java 25.
-Ohne Installation: [aufgezeichnete Demo](demos/recorded-discovery.html).
+Ohne Installation: [aufgezeichnete Demo](https://carstenartur.github.io/Regelsuche/demos/recorded-discovery.html).
 Der [Maven-Schnellstart](java-sdk-quickstart.md) beschreibt den vollständigen Einstieg.
 
 ## Der passende Einstieg

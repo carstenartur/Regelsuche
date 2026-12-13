@@ -1,471 +1,416 @@
 # Testing und Verifikation
 
-Regelsuche besitzt einen repositoryweiten Verifikationsvertrag, der unabhängig
-von GitHub Actions aus einem normalen Checkout ausführbar ist. Testauswahl,
-Fixtures, Assertions, Evidence-Prüfung und Erfolgsentscheidung liegen in
-Gradle, JUnit und den versionierten Skripten des Repositorys.
+Maven ist die aktuelle Build- und Verifikationsautorität. Testauswahl,
+Fixtures, Assertions und Erfolgsentscheidungen liegen in den POMs, JUnit
+und den versionierten Java-/Python-Verifiern des Repositorys. Docker-Worker
+führen die dafür vorgesehenen Browser-, Python-, Datenbank- und
+Proof-Prüfungen aus. Ein zusätzlicher Gradle-Volljob ist nicht erforderlich.
 
-## Welcher Task ist der richtige?
+## Welcher Aufruf ist der richtige?
 
-| Ziel | Befehl | Typische Dauer und Voraussetzungen |
+Alle Befehle beginnen im Repository-Root mit JDK 25 und Maven 3.9.9+ aus der
+3.x-Linie. Die Tabelle unterscheidet Entwicklungsprüfungen von den
+vollständigen Qualifikationen.
+
+| Ziel | Befehl | Umfang und zusätzliche Voraussetzungen |
 | --- | --- | --- |
-| schneller Modultest | `./gradlew :<modul>:test` | JDK 25; für `regelsuche-math-sympy` unter Linux zusätzlich `patchelf` |
-| Anwendungstests | `./gradlew :app:test` | JDK 25 |
-| Browserfluss | `./gradlew :app:e2eTest` | JDK 25, Chromium/Playwright |
-| Containerintegration | `./gradlew :app:dockerE2eTest` | JDK 25, Docker |
-| alle Gradle-Testschichten | `./gradlew test` | JDK 25, je nach Tests Docker/Tools und unter Linux `patchelf` |
-| Tests plus Vertragsprüfung | `./gradlew check` | JDK 25, Python-`venv`, unter Linux `patchelf` |
-| strikte Reproduktion | `./gradlew fullCheck` | zusätzlich Docker, externe Solver und unter Linux `patchelf` |
-| autoritativer CI-Lebenszyklus | `./gradlew --no-configuration-cache ciCheck` | vollständige CI-Toolchain einschließlich `patchelf` |
+| gezielter Modultest | `mvn -B -ntp -pl regelsuche-core -am test` | Modul und benötigte Reaktorabhängigkeiten |
+| Anwendungstests | `mvn -B -ntp -pl app -am test` | aktuelle App-Produzenten und ihre Abhängigkeiten |
+| normales Produkt einschließlich Release-Readiness | `mvn -B -ntp verify` | Standardprofil `product-reactor`; native Evidence-Prüfung unter Linux amd64 |
+| vollständiger Maven-Reaktor | `mvn -B -ntp -Pfull verify` | Docker, Linux amd64; vollständige Tests, Messungen und Reproduktion |
+| vollständiger CI-Produktjob | `mvn -B -ntp -Pfull,sdk-release,web-workbench-image verify` | zusätzlich SDK-Verbraucher und tatsächliches Workbench-Image |
+| Browser- und Pixelprüfung | `mvn -B -ntp -Pfull -pl regelsuche-browser-tests -am verify` | gepinnter Playwright-Worker; Docker |
+| Datenbank- und Containerintegration | `mvn -B -ntp -Pfull,web-workbench-image -pl regelsuche-integration-tests -am verify` | PostgreSQL, Neo4j und Workbench-Image über Testcontainers |
+| vollständige SymPy-Laufzeitprüfung | `mvn -B -ntp -Pfull -pl regelsuche-math-sympy -am verify` | ursprüngliche Laufzeitsuite im gepinnten Linux-Worker |
+| reale Lean-/SMT-Qualifikation | `mvn -B -ntp -Pchecked-proofs -pl regelsuche-proof-tests -am verify` | gepinnte Solver und zwei unabhängige Mathlib-Projekte |
+| isolierte JMH-Qualifikation | zwei Aufrufe im Abschnitt [JMH](#isolierte-jmh-qualifikation) | eigener Messlauf; nicht gleichzeitig mit anderen Lasttests ausführen |
+| Git-freier Vollnachbau | `mvn -B -ntp -Pfull verify` im registrierten Quellarchiv | vorherige Quellbaumregistrierung und anschließende Berichtsprüfung |
 
-`allTests` ist ein expliziter Alias für `test`.
+`-pl` begrenzt den Reaktor, `-am` ergänzt seine Abhängigkeiten. Ein gezielter
+Modullauf belegt nur diesen Umfang. `test` führt die normalen Surefire-Tests
+aus; die Failsafe-Prüfungen gehören zum Lebenszyklus bis `verify`.
+`-DskipTests` ist kein erfolgreicher vollständiger Verifikationslauf.
+Einige verpflichtende Gates überschreiben diese Option ausdrücklich.
+Die unabhängige Reproduktion im Vollprofil verlangt einen sauberen,
+committed Quellstand. Für Änderungen vor dem Commit stehen die normalen
+und gezielten Entwicklungsprüfungen zur Verfügung.
+
+Die kurze CI-Vorprüfung lässt sich separat ausführen:
+
+```sh
+mvn -B -ntp -pl maven-build-contract,regelsuche-core -am \
+  '-Dtest=Maven*ContractTest,StrategyCodeReferencesTest' \
+  -Dsurefire.failIfNoSpecifiedTests=false test
+```
 
 ## Testschichten
 
 ### Modul- und Komponententests
 
-Jedes Java-Modul besitzt JUnit-5-Tests für seine fachliche Verantwortung. Diese
-Tests sollen schnell, deterministisch und frei von nicht benötigter
-Infrastruktur sein.
+Die Java-Module verwenden JUnit Jupiter. Fachliche Tests sollen deterministisch
+sein und nur die benötigte Infrastruktur starten. Portable SymPy-Verträge
+laufen beispielsweise mit:
 
-Die portablen SymPy-Tests laufen mit
-`mvn -pl regelsuche-math-sympy -am verify`. Das Vollprofil führt die gesamte
-ursprüngliche Suite einschließlich GraalPy-Kaltstart, Timeout-Erholung und
-CPython-Kontrolllauf in einem per Digest fixierten Linux-Container aus.
-
-```bash
-mvn -Pfull -pl regelsuche-math-sympy -am verify
+```sh
+mvn -B -ntp -pl regelsuche-math-sympy -am verify
 ```
 
-Jede Testklasse erhält eine frische JVM mit JaCoCo-Instrumentierung. Maven
-erhält je Klasse das JUnit-XML und beide Ausgabeströme unter
-`regelsuche-math-sympy/target/reports/sympy-runtime/`. Die JaCoCo-Daten des
-Workers fließen in den regulären Modulbericht unter `target/site/jacoco/` ein.
-Im direkten Vergleich von CI-Lauf 44812027827 führten beide Produzenten alle
-24 Testmethoden in neun Klassen ohne Skip aus. Die sechs JaCoCo-Zählerarten
-waren identisch, einschließlich 638 erfasster Linien und 228 erfasster Zweige.
-Der eigenständige CI-Job verwendet seither ausschließlich den Maven-Worker.
+Das SymPy-Vollprofil führt außerdem die gesamte ursprüngliche Laufzeitsuite
+mit GraalPy-Kaltstart, Timeout-Erholung und CPython-Kontrolllauf im gepinnten
+Container aus. Jede Testklasse erhält eine frische JVM mit JaCoCo. JUnit-XML
+und Ausgabeströme liegen unter
+`regelsuche-math-sympy/target/reports/sympy-runtime/`; die Ausführungsdaten
+fließen in den normalen Modulbericht unter `target/site/jacoco/` ein.
+
+Der Vergleich aus CI-Lauf 44812027827 ist ein **historischer Paritätsnachweis**:
+Damals führten beide Produzenten 24 Testmethoden in neun Klassen ohne Skip aus.
+Die sechs JaCoCo-Zählerarten waren identisch, einschließlich 638 erfasster
+Linien und 228 erfasster Zweige. Diese Zahlen sind keine Messung des jeweils
+aktuellen Checkouts.
 
 ### Browser-E2E
 
-`:app:e2eTest` startet eine reale lokale Workbench auf einem zufälligen Port und
-steuert Chromium mit Playwright. Die Tests prüfen sichtbare Nutzerflüsse,
-Zustände, Downloads und semantische Darstellung.
+`regelsuche-browser-tests` startet dieselben echten Workbench-Flows und
+Screenshot-Vergleiche im per Digest fixierten Playwright-Image aus der
+visuellen Richtlinie. Geprüft werden sichtbare Zustände, Downloads und
+semantische Darstellung sowie sieben PNG-Baselines: Demo, Replay,
+Graph-Inspector, Graph-Overlay, gespeicherter Replay-Schritt, Regelradar und
+Beweisverpflichtung eines tatsächlich gestarteten nativen Laufs.
 
-Das Maven-Vollprofil startet dieselben Browser- und Screenshot-Tests in dem
-per Digest fixierten Playwright-Image aus der visuellen Richtlinie. Für einen
-gezielten Lauf mit Docker, JDK 25 und Maven gilt
+Der Host erhält JUnit-XML, Vergleichs-PNGs, Standardausgabe und das Evidence-Archiv
+unter `regelsuche-browser-tests/target/reports/browser/`. Fehlende Docker-Runtime,
+fehlende Bilder, übersprungene Tests und Pixelabweichungen über der versionierten
+Toleranz lassen diese Prüfung fehlschlagen. Der reguläre Worker aktualisiert
+keine Baselines oder Dokumentationsmedien.
 
-```bash
-mvn -Pfull -pl regelsuche-browser-tests -am verify
+### Containerintegration und externe Solver
+
+`regelsuche-integration-tests` prüft die tatsächlichen PostgreSQL- und
+Neo4j-Verträge über Testcontainers und zufällige Ports. Das zusätzliche Profil
+`web-workbench-image` nimmt die Workbench-Image-Prüfung auf. Ein fehlender
+Docker-Daemon erfüllt den Vollvertrag nicht.
+
+`regelsuche-proof-tests` verwendet den Linux-amd64-Worker mit Lean 4.19.0,
+Z3 4.8.12 und cvc5 1.0.3. Zwei unabhängige Lake-Projekte laden denselben
+fixierten Mathlib-Commit. Neben den ursprünglichen Proof-Testklassen müssen
+die echten SMT-Binärdateien erfüllbare und unerfüllbare Eingaben entscheiden.
+`regelsuche-proof-tests/target/reports/checked-proof/` enthält Lake-Manifeste,
+JUnit-Nachweise, Eingaben, Antworten und die archivierten Proof-Artefakte.
+
+Technische Nichtverfügbarkeit bleibt von mathematischer Refutation oder
+Bestätigung getrennt. Die Discovery-Pilotprüfung verwendet für den
+Z3-Vertrag den tatsächlich ausgeführten Containerbericht, nicht eine
+Host-Surefire-Suite mit wegen fehlendem Host-Z3 übersprungenen Fällen.
+
+### Script-, AI- und Supply-Chain-Verträge
+
+Die verbleibenden Script-Assertions sind an Maven/JUnit gebunden. Der
+Script-Worker prüft frische Domain-Lifecycle-, Plugin-, Capability- und
+Release-Belege, Dokumentationslinks, Python-Negativkontrollen und die
+wiederverwendeten tatsächlichen Pilot-Testberichte. Er startet dafür keinen
+zweiten Testreaktor. Seine Eingaben und Entscheidungen liegen unter
+`regelsuche-quality-aggregate/target/reports/maven-script-verification/`.
+
+Die AI-Prüfung ist im Vollprofil verpflichtend. Maven/JUnit verwendet die
+öffentliche Originalengine des AI-Knowledge-Extractors aus der in
+`config/quality/ai-knowledge-maven-policy.json` fixierten Version mit
+Bytezahl und SHA-256. Ein GitHub-Packages-Login und
+`AI_KNOWLEDGE_EXTRACTOR_ENABLED` sind für diesen Maven-Pfad nicht erforderlich.
+Der versionierte Downloadcache liegt im konfigurierten lokalen Maven-Repository;
+fehlende Offline-Artefakte oder abweichende Hashes lassen die Prüfung scheitern.
+Frische Ausgaben und der Ausführungsbeleg liegen unter `target/ai-knowledge/`.
+Die bestehenden Komplexitätsgrenzen und die versionierte Baseline bleiben
+verbindlich.
+
+Für die Supply Chain erzeugt Maven pro Modul einen ungefilterten
+`dependency-tree.json`. Der letzte Reaktorbaustein bindet die vollständige
+Modulliste, Quell-POMs und Originalgraphen und erzeugt daraus CycloneDX,
+Inventar und `resolution-inputs.json`. Der anschließende echte OSV-Lauf verwendet
+die eigene Maven-Vulnerability-Policy. Die Ergebnisse liegen unter
+`regelsuche-quality-aggregate/target/reports/quality/supply-chain/`.
+Die historischen Gradle-Policies und Scannerbelege behalten ihre frühere
+Bedeutung; sie werden nicht zu aktuellen Maven-Messungen erklärt.
+
+## Vollprofil und Reihenfolge der Entscheidungen
+
+Der letzte Reaktorbaustein `regelsuche-quality-aggregate` erhält die bereits
+erzeugten Produktberichte. Vor den langen unabhängigen Produktbauten entscheidet
+er nacheinander:
+
+1. qualifizierte Release-Readiness mit dem tatsächlichen App-Bericht;
+2. Script- und Dokumentationsverträge;
+3. native AI- und Maven-Supply-Chain-Prüfung;
+4. Coverage gegen die eingefrorenen Modul- und Gesamtgrenzen;
+5. Prüfung des installierten Python-Clients.
+
+Diese Failsafe-Ausführungen binden jeweils `integration-test` und `verify`
+zusammen in die Phase `integration-test`. Ein Fehler stoppt deshalb sofort.
+Erst danach beginnt `MavenPublicReproductionIT` mit unabhängigen Maven-Produkten,
+dem v5-Quellartefakt, dem tatsächlichen öffentlichen Docker-ENTRYPOINT und den
+byteweisen Vergleichsprüfungen. Der normale Lebenszyklus ohne `full` behält
+die verpflichtende qualifizierte Release-Readiness. Der Distributionsaudit
+prüft die Archive bereits in `package`.
+
+### Getrennte CI-Produzenten
+
+Der Workflow startet die deklarierten Qualifikationen in unabhängigen Checkouts.
+Dazu gehören die isolierten JMH- und SymPy-Aufrufe, der vollständige
+Maven-Produktjob, der vollständige Git-freie Nachbau sowie die ausdrücklich
+registrierten Proof-, SDK- und Forschungsprofile. Die Aufrufe sind in
+[`.github/workflows/gradle.yml`](../.github/workflows/gradle.yml) sichtbar.
+Der historische Dateiname bedeutet keine Gradle-Buildpflicht.
+
+Der stabile Checkname `Checkout-local ciCheck` bleibt für Branch-Protection
+erhalten. Er wird erst erfolgreich, wenn alle für das Ereignis erforderlichen
+Maven-Produzenten und die abschließende Coverage-Prüfung erfolgreich waren.
+Auch das autorisierte Showcase-Ereignis verlangt den vollständigen
+Maven-Produktjob; dessen Showcase-Kommando läuft erst nach erfolgreicher
+Produktverifikation. Die ereignisabhängigen zusätzlichen Forschungsjobs sind
+im Workflow ausdrücklich abgegrenzt.
+
+### Coverage aus tatsächlichen Maven-Messungen
+
+Das Vollprofil bewertet die JaCoCo-XML-Dateien der in
+`config/quality/coverage-policy.json` deklarierten Produktmodule. Ein fehlendes
+Modul, ein veralteter Bericht oder eine unterschrittene Linien- oder Zweiggrenze
+lässt die Prüfung scheitern. Maven entfernt die bisherigen lokalen
+Ausführungsdaten vor jedem Modulbuild. Berichte liegen unter
+`regelsuche-quality-aggregate/target/reports/coverage/`.
+
+Für die spätere Veröffentlichung behält der Produzent die tatsächlichen
+Klassen, Quellen und Ausführungsdaten unter
+`<modul>/target/site/jacoco/inputs/`. Nach Übernahme des vollständigen
+Maven-Artefakts nach `build/authority-evidence/maven` führt die Konvergenz aus:
+
+```sh
+mvn -B -ntp -pl regelsuche-quality -Pverify-maven-coverage -DskipTests verify
 ```
 
-Der Worker startet die echte Workbench und vergleicht sieben versionierte PNG-Baselines.
-Vier Bilder zeigen Demo, Replay, Graph-Inspector und Graph-Overlay. Drei weitere
-zeigen den gespeicherten Replay-Schritt, den Regelradar und die Beweisverpflichtung
-für denselben Kandidaten und dieselbe Kante eines im Browser gestarteten nativen Laufs.
-Der Host erhält JUnit-XML,
-Screenshots, Standardausgabe und das vollständige Evidence-Archiv unter
-`regelsuche-browser-tests/target/reports/browser/`. Eine fehlende Docker-Runtime,
-fehlende Vergleichsbilder, abgebrochene Tests und Pixelabweichungen über der
-versionierten Toleranz lassen den Lauf fehlschlagen.
+Dieses Profil erzwingt seine eigene Coverage-Prüfung trotz `-DskipTests`.
+Eine fehlende Eingabewurzel oder fehlende Module erzeugen einen Fehler.
+Der Renderer prüft die Messungen erneut und schreibt die normalen
+JaCoCo-Seiten nach `public/coverage/`. Dabei werden echte Maven-Messungen
+verwendet; ein alter Gradle-Bericht ersetzt keinen fehlenden Maven-Bericht.
+Der isolierte SymPy-Lauf behält seinen eigenen Nachweis; die Vollreaktor-Coverage
+enthält bereits den SymPy-Worker dieses Vollreaktors.
 
-### Container-E2E
+### Git-freier Maven-Vollnachbau
 
-`:app:dockerE2eTest` baut und startet die tatsächlichen Projektimages über
-Testcontainers. PostgreSQL-, Proof- und Runtime-Integration werden mit
-zufälligen Host-Ports und ohne GitHub-Service-Container geprüft.
+Der Job **Complete Git-free Maven lifecycle** baut dieselbe registrierte
+Revision in einem frisch extrahierten Quellarchiv ohne Git-Metadaten. Er
+verwendet das Profil `full`; es gibt dafür keinen erfundenen zweiten
+Produktlebenszyklus. Die Source-Tree-Registrierung bindet Commit, Baum,
+Dateien und Dateimodi. Das Archiv erhält diese Registrierung vor dem Build.
 
-### Externe Solver
+Nach erfolgreicher Registrierung und Archivprüfung läuft im Archiv:
 
-Solver-Tests verwenden echte ausführbare Backends, wenn der jeweilige Vertrag
-dies verlangt. Technische Nichtverfügbarkeit bleibt von mathematischer
-Refutation oder Bestätigung getrennt.
-
-Für die reale Lean- und SMT-Prüfung startet das Maven-Vollprofil einen
-Linux-amd64-Worker mit Lean 4.19.0, Z3 4.8.12 und cvc5 1.0.3. Darin laden
-zwei unabhängige Lake-Projekte denselben fixierten Mathlib-Commit. Die
-16 bisherigen Proof-Testklassen laufen gegen die gepackte Java-Anwendung.
-Die Solver beantworten zusätzlich je eine erfüllbare und unerfüllbare
-SMT-LIB-Eingabe. Die eigenständige Qualifikation läuft mit
-
-```bash
-mvn -Pchecked-proofs -pl regelsuche-proof-tests -am verify
+```sh
+export REGELSUCHE_PREPARATION_REVISION="<registrierter 40-stelliger Commit>"
+mvn -B -ntp -Pfull verify
+mvn -B -ntp -pl maven-build-contract \
+  -Dregelsuche.sourceArchiveMode=true \
+  -Dregelsuche.sourceArchiveContainerMode=true -DfailIfNoTests=true test
 ```
 
-`regelsuche-proof-tests/target/reports/checked-proof/` enthält die beiden
-Lake-Manifeste, die JUnit-Nachweise, Solver-Eingaben und -Antworten sowie
-Archive der Proof-Versuche beider Module. Das CI führt die gepinnte
-Docker-Qualifikation neben der bisherigen Solver-Qualifikation aus.
+Der letzte Aufruf prüft die tatsächlich entstandenen Surefire- und
+Failsafe-Nachweise der deklarierten Module und Containerprüfungen. Er startet
+keinen zweiten Vollreaktor. Das vollständige Registrierungs- und
+Extraktionsrezept steht beim Job im Workflow; ein beliebiges Verzeichnis ohne
+Git-Metadaten ist noch kein verifiziertes Quellarchiv.
 
-### Evidence- und Vertragsverifier
+### Isolierte JMH-Qualifikation
 
-Gradle-Tasks und Skripte prüfen unter anderem:
+Der erste Aufruf prüft Mess- und Auswertungsverträge, der zweite erzeugt die
+frischen Messungen mit den unveränderten Grenzwerten. Beide müssen erfolgreich
+sein. Die Faktorisierung läuft im gepinnten Container.
 
-- JSON-Schemas, strikte Codecs und kanonische Serialisierung;
-- Hashbindungen, Lineage und Manifestvollständigkeit;
-- Ressourcenbilanzen und mandatory evaluations;
-- Split-, Leakage- und Informationsparitätsregeln;
-- Capability- und Claim-Konsistenz;
-- Plugin-Artefakt-, Index- und Trust-State-Verträge;
-- byteidentische Gradle-/Container-Reproduktion;
-- Dokumentationslinks, Mathematik und generierte Seiten;
-- die semantische Schlankheit der GitHub-Workflows.
-
-## Die vier Repository-Lebenszyklen
-
-### `test`
-
-```bash
-./gradlew test
+```sh
+mvn -B -ntp -pl regelsuche-quality \
+  -Dtest=JmhWarmupMigrationTest,JmhRegressionV3VerifierTest,JmhPublicationTest,JmhAllocationReportMainTest,SympyFactorizationReportTest verify && \
+mvn -B -ntp --fail-at-end -Pjmh-qualification \
+  -pl regelsuche-jmh,regelsuche-sympy-jmh -am -DskipTests verify
 ```
 
-Führt alle Gradle-`Test`-Tasks aus. Dazu gehören je nach Modul auch Browser- und
-Container-Testquellen. Bedingte Infrastruktur wird innerhalb der JUnit-Verträge
-klassifiziert.
-
-### `check`
-
-```bash
-./gradlew check
-```
-
-Ergänzt Tests um checkout-lokale Konsistenz- und Evidence-Prüfungen. Dieser Task
-ist der normale Merge-Gate für Änderungen ohne vollständige externe
-Reproduktionspflicht.
-
-### `fullCheck`
-
-```bash
-./gradlew fullCheck
-```
-
-Ergänzt `check` um strikte Docker-, Solver-, Benchmark- und
-Reproduktionsverträge. Er darf externe Infrastruktur voraussetzen und soll bei
-fehlender Pflichtinfrastruktur nicht stillschweigend erfolgreich sein.
-
-### `ciCheck`
-
-```bash
-./gradlew --no-configuration-cache ciCheck
-```
-
-Ist der vollständige autoritative Verifikationsaufruf eines normalen Checkouts.
-Er führt den gesamten Repositoryvertrag aus und erzeugt zusätzlich die
-veröffentlichbaren Coverage-, Test-, Benchmark- und Dokumentationsartefakte.
-
-Ein roter GitHub-Lauf muss vom selben Commit mit diesem Befehl reproduzierbar
-sein. GitHub-spezifische Veröffentlichungsjobs dürfen das Ergebnis nicht
-verändern.
-
-### Parallele CI-Autoritäten ohne reduzierte Aussagekraft
-
-Bei normalen `push`- und `pull_request`-Läufen verkürzt GitHub Actions
- ausschließlich die Wandzeit des vollständigen Checkout-Vertrags. Vier
-unabhängige, frische Checkouts beginnen gleichzeitig:
-
-1. die checkout-lokale Gradle-Korrektheitsautorität ohne doppelte JMH- und
-   geladene SymPy-Laufzeitarbeit;
-2. den isolierten Maven-JMH-Lauf für 29 Latenzmessungen, sechs Allokationsmessungen und 42 Faktorisierungsfälle;
-3. die vollständige SymPy-Laufzeit- und JaCoCo-Prüfung im gepinnten Maven-Worker
-   auf einem eigenen Runner;
-4. der vollständige Maven-Produkt- und Docker-Vertrag.
-
-Der Showcase-Train-Freeze-Lauf über das `create`-Ereignis verwendet dagegen
-nur Gradle, JMH und SymPy. Der Maven-Produkt-/Docker-Job ist für dieses Ereignis
-bewusst nicht erforderlich; der Konvergenzcheck behandelt diese Ausnahme
-explizit und weiterhin fail-closed.
-
-Die Delegation der SymPy-Laufzeittests ist doppelt fail-closed: Sowohl die
-Gradle-Property als auch der Workflow-Autorisierungsmarker müssen vorhanden
-sein. Ein normaler lokaler `ciCheck` besitzt keinen solchen Marker und bleibt
-deshalb vollständig.
-
-Der stabile erforderliche Check `Checkout-local ciCheck` wird erst erfolgreich,
-wenn alle für das Ereignis erforderlichen Produzenten erfolgreich waren. Danach
-führt ein eigener Konvergenzschritt den isolierten SymPy-JaCoCo-Bericht mit der
-projektparallelen Coverage zusammen und wendet den unveränderten
-repositoryweiten Coverage-Verifier an. Kein Benchmark, Test, Threshold oder
-negativer Ausgang wird durch die Parallelisierung entfernt. Zwischen den
-Produzenten werden keine Build-Ausgaben wiederverwendet; nur abgeschlossene
-Evidence-Artefakte gelangen in die Konvergenz.
-
-### Native Coverage im Maven-Vollprofil
-
-Der letzte Reaktorbaustein wertet die JaCoCo-XML-Dateien der 23 Produktmodule
-gegen `config/quality/coverage-policy.json` aus. Maven entfernt die lokalen
-Ausführungsdaten vor jedem Modulbuild. Ein fehlendes Modul, ein veralteter
-Bericht, ein zusätzlicher erfasster Produktbaustein oder eine unterschrittene
-Linien- oder Zweiggrenze lässt die Verifikation fehlschlagen. Der native
-Bericht liegt unter `regelsuche-quality-aggregate/target/reports/coverage/`.
-Die aus Gradle und isolierter SymPy-Ausführung zusammengeführten Vergleichsdaten
-bleiben zur laufenden Qualifikation gesondert verfügbar.
-
-### Git-freier Maven-Vollprofil-Nachbau
-
-Der CI-Job **Complete Git-free Maven lifecycle** startet parallel zu
-**Complete Maven product and Docker authority** auf einem eigenen Runner.
-Er registriert dieselbe CI-Revision und extrahiert sie mit `git archive` in
-ein frisches Verzeichnis **ohne `.git`**. Dort wird der ungefilterte Maven-Reaktor mit
-`mvn -Pfull verify` geprüft; nicht nur eine ausgewählte `-pl`-Teilmenge.
-Die tatsächliche Checkout-Revision wird für die vorhandenen
-Vorbereitungstests ausdrücklich mit `REGELSUCHE_PREPARATION_REVISION`
-übergeben, statt sie im Archiv zu erfinden.
-
-Erst **nach** der Maven-Ausführung prüft ein getrennter JUnit-Lauf die
-Surefire-Berichte der fünf deklarierten Kernmodule und die ausgeführten
-PostgreSQL-/Neo4j-/Docker-Tests aus Failsafe. Fehlende, ausschließlich
-übersprungene oder fehlgeschlagene Nachweise gelten nicht als Erfolg.
-Die Repository-Vertragsprüfung lehnt eine Rückkehr zum selektiven
-Quellarchiv-Replay und das Abschalten der Prüftests ab. Der Pflichtcheck
-`Checkout-local ciCheck` wartet bei regulären Läufen auf beide Maven-Jobs
-und verlangt für beide einen erfolgreichen Abschluss.
-
-Dieser Nachbau ist ein **zusätzlicher Reproduktionsnachweis**: Die
-verbleibenden Gradle-, Python-/Shell- und Host-Autoritäten sind noch nicht
-entfernt. Solange diese bestehen, ist `mvn -Pfull verify` noch **nicht**
-die alleinige autoritative CI-/Release-Lifecycle-Entscheidung.
+Die Messungen sind nacheinander und ohne weitere rechenintensive Prozesse auf
+demselben Rechner auszuführen. Ein lokaler Lauf belegt keine unabhängige
+Reproduktion auf einem separaten Runner. Die zugehörigen Failsafe-Messprüfungen
+bleiben im zweiten Aufruf verpflichtend; `-DskipTests` ersetzt sie nicht.
 
 ## Externe Voraussetzungen
 
-### Playwright auf Linux
+### Linux, native Dateiprüfung und GraalPy
 
-```bash
-mvn --batch-mode --no-transfer-progress -f playwright-bootstrap/pom.xml \
+Die Release-Evidence-Prüfung verwendet POSIX-Verzeichnisdeskriptoren mit
+`O_NOFOLLOW` über die JDK-FFM-Schnittstelle. Ihr qualifizierter Pfad ist Linux
+amd64 mit aktiviertem Native Access. Maven setzt das erforderliche Flag bei
+den betroffenen Prüfungen. Fehlende Funktionen oder eine nicht unterstützte
+Plattform führen zu `UNSUPPORTED_PLATFORM` beziehungsweise
+`UNSUPPORTED_NATIVE_ACCESS`. Gewöhnliche portable Modultests sind davon
+unabhängig. Details: [Release-Evidence-Integrität](release-evidence-task-reuse.md#evidence-integrity).
+
+Die native GraalPy-SymPy-Laufzeit verwendet `python.IsolateNativeModules=true`
+und benötigt unter Linux `patchelf`, um ELF-Bibliotheken für neue Kontexte zu
+relokieren. Die geladenen Maven-Laufzeit- und Faktorisierungstests laufen im
+Worker aus `Dockerfile.external-python`; dieser provisioniert seine gepinnte
+Debian-Version selbst. Wer diese native Laufzeit ausdrücklich direkt auf dem
+Host ausführt, muss dort eine passende `patchelf`-Installation bereitstellen.
+Das ist eine Laufzeitanforderung dieses Pfads und keine pauschale Voraussetzung
+für jeden Maven- oder App-Build. Technisches Bootstrap-Versagen ist kein
+mathematisches Ergebnis.
+
+### Docker und Python-Verifier
+
+Docker muss für den aktuellen Benutzer erreichbar sein. Testcontainers baut
+die tatsächlichen Dockerfiles und verwendet zufällige Ports. Für Imagebau und
+Abhängigkeitsauflösung kann Netz benötigt werden; die ausgewerteten
+öffentlichen Reproduktionsläufe sind anschließend ausdrücklich offline.
+
+Die verbleibenden Python-Verifier laufen in den dafür gebauten Images mit
+festgelegten Paketen. Ein Host-`build/verification-venv` gehört zum früheren
+Gradle-Pfad und ist keine Maven-Gate-Voraussetzung. Eigenständige Aufrufe alter
+Hilfsskripte können weiterhin deren separat dokumentierte Umgebung verlangen.
+
+### Playwright direkt auf dem Host
+
+Der reguläre Maven-Browserworker enthält seine Browserbibliotheken bereits.
+Für bewusst direkt auf dem Host ausgeführte Aufnahmen oder Browsertests unter
+Linux gibt es den eigenständigen Bootstrap:
+
+```sh
+mvn -B -ntp -f playwright-bootstrap/pom.xml \
   org.codehaus.mojo:exec-maven-plugin:3.5.0:java
 ```
 
-Der eigenständige, auf Playwright 1.65.0 festgelegte Maven-Bootstrap installiert
-Chromium-Hostbibliotheken, ohne den Hauptreaktor zu kompilieren. Das ist nur
-eine Vorbereitung; die fachlichen Tests und Qualitätsentscheidungen bleiben
-separat. Bis zur vollständigen Migration ist die CI weiterhin gemischt.
+Er installiert die Chromium-Hostbibliotheken der im POM festgelegten
+Playwright-Version, ohne den Hauptreaktor zu kompilieren oder fachliche
+Browserprüfungen auszuführen.
 
-### GraalPy-Isolation nativer Module auf Linux
+## Fokussierte Entwicklung
 
-Der eingebettete SymPy-Adapter setzt `python.IsolateNativeModules=true`, damit
-ein nach Timeout verworfener GraalPy-Context innerhalb derselben JVM sicher
-durch einen neuen Context ersetzt werden kann. GraalPy kopiert und relokiert
-dazu native ELF-Bibliotheken und startet hierfür das Hostwerkzeug `patchelf`.
+Surefire-Klassen und Methoden können gezielt ausgewählt werden:
 
-Unter Ubuntu 22.04 entspricht die von CI und Release verwendete Toolchain:
-
-```bash
-sudo apt-get update
-sudo apt-get install -y --no-install-recommends \
-  patchelf=0.14.3-1 \
-  python3-venv \
-  z3=4.8.12-1
+```sh
+mvn -B -ntp -pl regelsuche-core -am \
+  -Dtest=StrategyCodeReferencesTest -Dsurefire.failIfNoSpecifiedTests=false test
 ```
 
-Diese Installation provisioniert nur die Hostwerkzeuge. Die Testauswahl,
-Erfolgsentscheidung und mathematische Prüfung bleiben vollständig im Checkout.
-Fehlt `patchelf`, muss der GraalPy-Bootstrap technisch fehlschlagen; der Fall
-darf nicht als mathematische Nichtzerlegbarkeit umgedeutet werden.
+Bei einem Reaktorfilter erlaubt `surefire.failIfNoSpecifiedTests=false` den
+Abhängigkeitsmodulen, keine passende Testklasse zu besitzen. Im eigentlichen
+Zielmodul muss der gewünschte Test wirklich ausgeführt werden. Für
+verpflichtende Container- und Reproduktionsprüfungen sind die oben genannten
+Maven-Module und Profile vorgesehen. Ein Unit-Testfilter kann sie nicht als
+vollständig geprüft ausweisen.
 
-### Docker
+## Testdaten, historische Befunde und saubere Checkouts
 
-Der Docker-Daemon muss für den aktuellen Benutzer erreichbar sein. Tests
-verwenden Testcontainers, bauen die realen Dockerfiles und vergeben zufällige
-Ports.
+Fixtures gehören zum fachlichen Test oder zu einer versionierten
+Experimentquelle. Zufallsbasierte Tests verwenden festgelegte Seeds und
+strikte Grenzen. Kanonische Evidence enthält keine Wandzeit, temporären Pfade
+oder Plattformadressen. Identische Eingaben müssen entsprechend ihrem Vertrag
+semantisch gleiche oder byteidentische Ergebnisse liefern. Ein nicht
+ausgeführter Fall bleibt `SKIPPED`, `UNSUPPORTED` oder `NOT_EVALUATED`.
 
-### Python-Verifier
+Ein normaler Maven-Test-, Build- oder Verifikationslauf verändert keine
+versionierten Quelldateien. Neue Build-Ausgaben gehören grundsätzlich unter
+`target/`. Einige bestehende Java-Belegerzeuger und Benchmark-Verträge behalten
+bewusst ihre benannten `build/reports`-Pfade; deren Name macht sie nicht zu
+Gradle-Ergebnissen. Der Collector prüft die ausdrücklich registrierten
+Eingaben und ihre Hashbindungen. Ein Dirty-Worktree-Gate wird nicht durch das
+Ignorieren erzeugter Quelländerungen umgangen.
 
-Die gepinnte Umgebung wird unter `build/verification-venv` erzeugt. Verifier
-starten Gradle nicht rekursiv, sondern prüfen die im selben Taskgraphen erzeugten
-Artefakte.
-
-Der Release-Readiness-Verifier benötigt zusätzlich POSIX-Verzeichnisdeskriptoren
-mit `O_NOFOLLOW`; diese Dateigrenze ist unter Linux kontrolliert. Ohne die
-erforderlichen Funktionen endet er ausdrücklich mit `UNSUPPORTED_PLATFORM`,
-auch im aggregierten `check`-Pfad. Ein nicht unterstütztes System erhält keine
-erfolgreiche Qualifikation. Gewöhnliche Java-Modultests sind davon unabhängig;
-Windows und andere nicht ausgeführte Plattformen sind für diesen Verifier nicht
-qualifiziert. Details stehen bei der
-[Release-Evidence-Integrität](release-evidence-task-reuse.md#evidence-integrity).
-
-### AI-Knowledge-Vertrag
-
-Der optionale Vertrag wird explizit aktiviert:
-
-```bash
-GITHUB_ACTOR=<github-user> \
-GITHUB_TOKEN=<package-read-token> \
-AI_KNOWLEDGE_EXTRACTOR_ENABLED=true \
-  ./gradlew --no-configuration-cache ciCheck
-```
-
-Für die gemeinsame Entwicklung kann ein lokaler Checkout eingebunden werden:
-
-```bash
-AI_KNOWLEDGE_EXTRACTOR_ENABLED=true \
-  ./gradlew --no-configuration-cache \
-  -PuseLocalAiKnowledgeExtractor=true \
-  -PaiKnowledgeExtractorCheckout=../ai-knowledge-extractor \
-  ciCheck
-```
-
-## Fokussierte Ausführung
-
-Einzelne Klassen oder Methoden lassen sich mit dem normalen Gradle-Filter
-starten:
-
-```bash
-./gradlew :app:dockerE2eTest \
-  --tests de.regelsuche.dockere2e.ScientificDiscoveryPostgresE2ETest
-
-./gradlew :regelsuche-solver-portfolio:test \
-  --tests de.regelsuche.solver.portfolio.Z3SmtSolverBackendTest.systemZ3ReturnsRealProofObject
-```
-
-Repositoryweite JUnit-Tags:
-
-```bash
-./gradlew test -PincludeTestTags=external-prover
-./gradlew test -PexcludeTestTags=external-prover
-./gradlew test -PexcludeTestTags=external-prover,slow
-```
-
-Die JMH-Qualifikation erfolgt direkt über die beiden Maven-Aufrufe des
-isolierten CI-Jobs. Beide Aufrufe müssen erfolgreich sein; der erste prüft die
-Mess- und Auswertungsverträge, der zweite führt die frischen Messungen mit
-unveränderten Grenzwerten aus. JDK 25 und Maven 3.9 werden vorausgesetzt.
-
-```bash
-mvn --batch-mode --no-transfer-progress -pl regelsuche-quality -Dtest=JmhWarmupMigrationTest,JmhRegressionV3VerifierTest,JmhPublicationTest,JmhAllocationReportMainTest,SympyFactorizationReportTest verify &&
-mvn --batch-mode --no-transfer-progress --fail-at-end -Pjmh-qualification -pl regelsuche-jmh,regelsuche-sympy-jmh -am -DskipTests verify
-```
-
-Die Aufrufe sind nacheinander und ohne weitere rechenintensive Prozesse auf
-demselben Rechner auszuführen. Ein lokaler Lauf belegt keine unabhängige
-Reproduktion auf einem separaten Runner. Der bisherige JMH-Shell-Wrapper
-wird nicht mehr benötigt. Der Gradle-Kompatibilitätstask bleibt bis zur
-vollständigen Migration in #749 erhalten.
-
-Weitere fokussierte Verträge (noch Gradle-Kompatibilitätspfade):
-
-```bash
-./gradlew verifyPluginArtifactIndexEvidence
-./gradlew verifyPluginArtifactTrustEvidence
-./gradlew verifyPluginTrustStoreRevisionEvidence
-./gradlew verifyComparativeBenchmarks
-./gradlew verifyDiscoveryChallengeDevelopmentPilots
-```
-
-Convenience-Skripte dürfen lediglich an diese checkout-eigenen Tasks delegieren.
-
-Der Track-B-Replay von `verifyComparativeBenchmarks` verwendet den exakten
-Validator mit konstanten Nennern aus [Revision `c1f3a273`](https://github.com/carstenartur/Regelsuche/commit/c1f3a273d6d0a81e9862f8564729dfcf3cd35c89).
+Der **historische Track-B-Replay** des früheren Tasks
+`verifyComparativeBenchmarks` verwendet den exakten Validator mit konstanten
+Nennern aus [Revision `c1f3a273`](https://github.com/carstenartur/Regelsuche/commit/c1f3a273d6d0a81e9862f8564729dfcf3cd35c89).
 Beide Suchverfahren bestätigen 19 von 20 Fällen. Je 38 von 40 Negativprüfungen
-werden ausgeführt, ohne eine falsche Regelanwendung zu finden. Die v2-Zusammenfassung
-führt diese Messung neben den beiden früheren eingefrorenen Ergebnissen auf.
-Checkout und gepinnter Container müssen die 138.533 Bytes des neuen Berichts
-mit SHA-256 `1af25ae8e84e3d0e88d7fe1d3a8547b99bf35afb877e0318bfa95f0511801fdc`
-bytegleich reproduzieren.
+werden ausgeführt, ohne eine falsche Regelanwendung zu finden. Die
+v2-Zusammenfassung stellt diese Messung neben die beiden früheren eingefrorenen
+Ergebnisse. Die erhaltenen 138.533 Bytes mit SHA-256
+`1af25ae8e84e3d0e88d7fe1d3a8547b99bf35afb877e0318bfa95f0511801fdc`
+bleiben ein historischer Reproduktionsvertrag. Die Maven-Reproduktion prüft
+weiterhin diese ursprünglichen Bytes und erklärt sie nicht zu einer neuen
+Messung des aktuellen Suchverfahrens.
 
-## Testdaten und Determinismus
+## Reports und Fehlerdiagnose
 
-- Fixtures gehören zum fachlichen Test oder zu einer versionierten
-  Experimentquelle im Repository.
-- Zufallsbasierte Tests verwenden retained Seeds und strikte Grenzen.
-- Kanonische Evidence enthält keine Wandzeit, temporären Pfade oder
-  Plattformadressen.
-- Wiederholte Läufe mit identischen Eingaben müssen semantisch identische,
-  bei entsprechendem Vertrag byteidentische Ergebnisse liefern.
-- Ein nicht ausgeführter Fall bleibt `SKIPPED`, `UNSUPPORTED` oder
-  `NOT_EVALUATED`; er wird nicht aus einer Gesamtzahl entfernt.
+| Inhalt | Aktueller Pfad |
+| --- | --- |
+| Unit-Tests | `<modul>/target/surefire-reports/` |
+| Integrationstests | `<modul>/target/failsafe-reports/` |
+| JaCoCo und zurückbehaltene Render-Eingaben | `<modul>/target/site/jacoco/` |
+| Gesamt-Coverage | `regelsuche-quality-aggregate/target/reports/coverage/` |
+| Qualifizierte Release-Readiness | `regelsuche-quality-aggregate/target/reports/release-readiness-qualified/` |
+| Script-Assertions | `regelsuche-quality-aggregate/target/reports/maven-script-verification/` |
+| Öffentliche Maven-/v5-Reproduktion | `regelsuche-quality-aggregate/target/reports/maven-public-reproduction/` |
+| Native AI-Erzeugung | `target/ai-knowledge/` |
+| Maven-SBOM und OSV-Läufe | `regelsuche-quality-aggregate/target/reports/quality/supply-chain/` |
+| Gesammelte Qualitätsbelege | `build/reports/quality/acceptance-evidence/` |
 
-## Checkout-Sauberkeit
+Zuerst den ersten fachlichen Fehler und die konkrete Assertion prüfen. Danach
+technische Nichtverfügbarkeit von einem mathematischen Ergebnis unterscheiden,
+Inputs und Hashbindungen vergleichen und den kleinsten betroffenen Lauf
+wiederholen. Ein erneuter Vollbuild ist nicht der erste Diagnoseschritt.
 
-Ein normaler Test-, Build- oder `ciCheck`-Lauf darf keine tracked Quelldatei
-verändern. Abhängigkeitsabgeleitete Ressourcen, generierte Reports und
-Zwischenergebnisse gehören unter `build/` oder in einen ausdrücklich
-versionierten, separat geprüften Generierungsworkflow.
-
-Ein Dirty-Worktree-Gate darf nicht durch Ignorieren erzeugter Änderungen
-umgangen werden. Zuerst ist zu klären, warum ein Build in den Source Tree
-schreibt.
-
-## Reports und Diagnoseartefakte
-
-Bei einem Fehler zuerst den kleinsten fehlschlagenden Task und dessen Artefakte
-prüfen:
-
-- JUnit XML und HTML unter `<modul>/build/test-results` und
-  `<modul>/build/reports/tests`;
-- JaCoCo unter `<modul>/build/reports/jacoco`;
-- Verifier-Ausgaben und Manifeste unter `build/` beziehungsweise den
-  modulspezifischen Reportverzeichnissen;
-- Containerlogs in den Testreports;
-- zentralen CI-Log unter `build/logs/ci-check.log`.
-
-### Triage-Reihenfolge
-
-1. erster fachlicher Fehler;
-2. fehlgeschlagener Task und konkrete Assertion;
-3. technische Infrastruktur oder mathematisches Ergebnis unterscheiden;
-4. kanonische Inputs, Hashes und Ressourcenbilanz vergleichen;
-5. erst danach einen Fix an Test oder Implementierung vornehmen.
+Bei Speicher- oder Platzproblemen die tatsächlich gestarteten JVMs und
+Docker-Images messen. Maven-Abhängigkeiten liegen im konfigurierten lokalen
+Repository und sollten zwischen Builds erhalten bleiben. `mvn clean` entfernt
+Build-Ausgaben, nicht den Abhängigkeitscache. Die nativen AI-/Scannerdownloads
+verwenden ebenfalls versionierte, hashgeprüfte Einträge im Maven-Repository.
+Ein Offline-Lauf kann nur bereits vollständig vorhandene Eingaben verwenden.
 
 ## Dokumentationsaufnahmen
 
-Screenshots und Videos sind ein bewusster Ausgabemodus derselben Browser-Tests:
+Aufnahmen sind ein bewusster Ausgabemodus vorhandener Browsertests. Der zu
+zeigende Quellstand muss committed sein. Der normale Containerworker reicht
+`regelsuche.recordDocs` nicht an seine JVM weiter und schreibt keine
+versionierten Medien. Für eine ausdrückliche lokale Galerieaufnahme können
+die mit Maven zusammengestellten Browserklassen direkt gestartet werden:
 
-```bash
-./gradlew :app:e2eTest -Pregelsuche.recordDocs=true
+```sh
+mvn -B -ntp -Pfull -pl regelsuche-browser-tests -am -DskipTests package
+java --enable-native-access=ALL-UNNAMED \
+  -Dregelsuche.recordDocs=true -Dregelsuche.repositoryRoot="$PWD" \
+  -cp "regelsuche-browser-tests/target/test-classes:regelsuche-browser-tests/target/browser-lib/*" \
+  org.junit.platform.console.ConsoleLauncher execute --fail-if-no-tests \
+  --select-class=de.regelsuche.e2e.HistoricalConstructionBrowserTest \
+  --select-class=de.regelsuche.e2e.PairReductionBrowserFlowTest \
+  --select-class=de.regelsuche.e2e.PublicDiscoveryComparisonBrowserTest \
+  --reports-dir=regelsuche-browser-tests/target/reports/documentation-capture
 ```
 
-Die Desktop- und Mobilaufnahmen der [Galerie](demo-gallery.md) lassen sich
-gezielt mit den folgenden Tests erneuern. Der getestete Quellstand muss als Commit
-vorliegen. Die Tests prüfen sichtbare Ergebnisse in der laufenden Workbench,
-bevor sie die PNG-Dateien unter `docs/assets/screenshots/` schreiben.
+Dieser optionale Hostlauf benötigt zusätzlich Git, Chromium und dessen
+Hostbibliotheken. Die Tests prüfen sichtbare Ergebnisse vor dem Schreiben nach
+`docs/assets/screenshots/`. Jede PNG erhält eine JSON-Datei mit UTC-Aufnahmezeit,
+Git-Revision, Szenario, Eingabe, Route, Viewport und PNG-Hash. Desktop- und
+Mobilansicht sowie die Metadaten sind vor Übernahme gemeinsam zu prüfen.
+`NativeReplaySelectionBrowserTest` besitzt zusätzliche Aufnahmen der
+gebundenen Schritte und Kanten.
 
-```bash
-./gradlew --no-configuration-cache :app:e2eTest -Pregelsuche.recordDocs=true \
-  --tests de.regelsuche.e2e.HistoricalConstructionBrowserTest \
-  --tests de.regelsuche.e2e.PairReductionBrowserFlowTest \
-  --tests de.regelsuche.e2e.PublicDiscoveryComparisonBrowserTest
+Die Algebra-Nachweise der Galerie haben einen eigenen Java-Generator. Nach
+dem Maven-App-Package erzeugt dieser Aufruf die aktuelle exakte Suchvariante:
+
+```sh
+java --enable-native-access=ALL-UNNAMED \
+  -cp "app/target/classes:$(cat app/target/runtime-classpath.txt)" \
+  de.regelsuche.docs.DocsDiscoveryGalleryGenerator .
 ```
 
-Zu jeder Galerie-PNG gehört eine gleichnamige JSON-Datei mit Aufnahmezeit in
-UTC, Git-Revision, Szenario, Eingabe, Route, Viewport und SHA-256 der PNG-Datei.
-Prüfe nach der Aufnahme die Desktop- und schmale Ansicht sowie die Zuordnung
-der Metadaten zu den Bildern.
+Er schreibt bewusst nach `docs/generated/discovery/`. Für die ursprünglichen
+historischen Bytes ist stattdessen
+`DocsDiscoveryGalleryGenerator --historical-application-history-v1 .` vorgesehen.
+`GeneratedDiscoveryEvidenceReproducibilityTest` prüft die erhaltenen
+historischen Bytes und zwei deterministische aktuelle Ausgaben getrennt.
+Änderungen an sichtbaren Flows werden zusammen mit Browsertests, Handbuch und
+gegebenenfalls neu aufgenommenen Medien gepflegt.
 
-`NativeReplaySelectionBrowserTest` prüft zusätzlich das Auswählen gebundener
-Schritte und Kanten im nativen Dossier. Der optionale Aufnahmemodus zeichnet
-diese Bedienkontrollen separat auf.
+## GitHub-Grenze und weiterführende Dokumentation
 
-Ein normaler `ciCheck` aktualisiert keine Dokumentationsmedien. Änderungen an
-sichtbaren Flows müssen UI, Browser-E2E, Handbuch und gegebenenfalls Screenshots
-gemeinsam aktualisieren.
+`gradle.yml` ist der beibehaltene Workflow-Dateiname für Runner-Provisionierung,
+Maven-Aufrufe, Zusammenführung und Veröffentlichung der erzeugten Ergebnisse.
+`release.yml` bindet Maven Release Plugin sowie die GitHub-spezifischen
+Tag-, Release- und Pull-Request-Schritte. Die Maven-Buildverträge prüfen diese
+Grenzen; fachliche Assertions verbleiben im Checkout.
 
-Die Algebra-Nachweise der Galerie haben einen eigenen Generierungsschritt.
-`./gradlew :app:generateDiscoveryGallery` schreibt die Detailseite und ihre
-Artefakte unter `docs/generated/discovery/`. Der Regressionstest prüft, dass
-der Lauf die redaktionelle [Workbench-Galerie](demo-gallery.md) erhält.
-Die dort erhaltenen ursprünglichen Nachweise werden ausdrücklich mit
-`DocsDiscoveryGalleryGenerator.historicalReplay()` beziehungsweise dem CLI-Flag
-`--historical-application-history-v1` reproduziert. Die gewöhnliche Generierung
-verwendet die aktuelle exakte Suchidentität. Der Maven-Test
-`GeneratedDiscoveryEvidenceReproducibilityTest` prüft sowohl die unveränderten
-historischen Bytes als auch zwei deterministische aktuelle Ausgaben und ihre
-abweichenden Suchbelege.
-
-## GitHub-Grenze
-
-Unter `.github/workflows/` verbleiben nur Plattformadapter:
-
-- `gradle.yml` provisioniert unabhängige Runner, ruft ausschließlich
-  checkout-eigene Autoritäten auf, konvergiert deren Evidence und veröffentlicht
-  bereits erzeugte Ergebnisse;
-- `release.yml` führt GitHub-spezifische Tag-, Release- und Pull-Request-
-  Operationen aus.
-
-`verifyWorkflowSemantics` blockiert workfloweigene Assertions, alternative
-Testauswahl und fachliche Parallelpipelines.
-
-## Siehe auch
-
+- [Aktueller Maven-Betrieb und Migrationsstand](maven-migration.md)
 - [Testing-Strategie](testing-strategy.md)
 - [Developer Guide](developer-guide.md)
 - [Architektur](architecture.md)
