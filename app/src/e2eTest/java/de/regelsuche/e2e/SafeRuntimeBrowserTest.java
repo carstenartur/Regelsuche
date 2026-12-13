@@ -44,6 +44,35 @@ class SafeRuntimeBrowserTest {
         finally { context.close(); }
     }
 
+    @Test void runtimeStatusDistinguishesSuccessfulReplayFromCompletedSearch() throws Exception {
+        select("DIRECT_V1", "x+0", "ast_add_zero_right");
+        page.locator("[name=runtimeWork]").fill("0");
+        var response = page.waitForResponse(r -> r.url().endsWith("/api/search"), this::submit);
+        assertEquals("BUDGET_INCONCLUSIVE", new ObjectMapper().readTree(response.text())
+            .at("/evidence/status").asText());
+        var status = page.locator("#searchStatus");
+        assertEquals("status", status.getAttribute("class"));
+        assertTrue(status.textContent().contains("Suchlauf unvollständig"), status.textContent());
+
+        var download = page.waitForDownload(() -> page.locator("#runtimeExport").click());
+        Path artifact = temporary.resolve("budget-status.json");
+        download.saveAs(artifact);
+        page.reload();
+        page.locator("#runtimeImport").setInputFiles(artifact);
+        page.waitForFunction("document.querySelector('#runtimeSummary').textContent.includes('Gesamter Replay bestätigt')");
+        assertEquals("status", status.getAttribute("class"));
+        assertTrue(status.textContent().contains("Runtime-Replay bestätigt"), status.textContent());
+        assertTrue(status.textContent().contains("Suchlauf unvollständig"), status.textContent());
+        assertFalse(page.locator("#runtimeExport").isDisabled());
+
+        select("DIRECT_V1", "x+0", "ast_add_zero_right");
+        page.locator("[name=runtimeWork]").fill("1000");
+        var success = page.waitForResponse(r -> r.url().endsWith("/api/search"), this::submit);
+        assertEquals("SUCCESS", new ObjectMapper().readTree(success.text()).at("/evidence/status").asText());
+        assertEquals("status ok", status.getAttribute("class"));
+        assertFalse(status.textContent().contains("Suchlauf unvollständig"), status.textContent());
+    }
+
     @Test void explicitProfilesKeepGuardsVisibleAndExportReplaysAfterReload() throws Exception {
         assertEquals("", page.locator("#runtimeProfile").inputValue());
         select("SAFE_PREPARATION_V4", "4*x^2-y^2", "ast_square_difference_factor");
