@@ -127,7 +127,7 @@ jobs:
       - name: Check build contracts and live strategy references before expensive execution
         run: >-
           mvn --batch-mode --no-transfer-progress -pl maven-build-contract,regelsuche-core -am
-          '-Dtest=Maven*ContractTest,StrategyCodeReferencesTest'
+          '-Dtest=Maven*ContractTest,StrategyCodeReferencesTest,MavenCuratedReleaseNotesTest'
           -Dsurefire.failIfNoSpecifiedTests=false test
       - name: Restore only the separately qualified managed reader seed
         id: maven-reader-seed

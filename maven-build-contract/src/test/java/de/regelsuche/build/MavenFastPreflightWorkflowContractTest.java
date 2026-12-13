@@ -8,6 +8,7 @@ import com.fasterxml.jackson.databind.node.ObjectNode;
 import com.fasterxml.jackson.dataformat.yaml.YAMLFactory;
 import java.nio.file.Files;
 import java.util.List;
+import java.util.regex.Pattern;
 import org.junit.jupiter.api.Test;
 
 /** Cheap structural failures must stop costly authorities without serializing them against each other. */
@@ -38,7 +39,24 @@ class MavenFastPreflightWorkflowContractTest {
         assertTrue(preflight.path("timeout-minutes").asInt() > 0 && preflight.path("timeout-minutes").asInt() <= 10);
         String commands = preflight.path("steps").toString();
         assertTrue(commands.contains("-pl maven-build-contract,regelsuche-core"));
-        assertTrue(commands.contains("Maven*ContractTest,StrategyCodeReferencesTest"));
+        String contractRun = preflight.path("steps").valueStream()
+            .filter(step -> step.path("name").asText().equals(
+                "Check build contracts and live strategy references before expensive execution"))
+            .findFirst().orElseThrow().path("run").asText();
+        List<String> invocations = contractRun.lines().map(String::strip)
+            .filter(line -> !line.isEmpty() && !line.startsWith("#")).toList();
+        assertEquals(1, invocations.size(), "preflight must execute one direct Maven command");
+        String invocation = invocations.getFirst();
+        assertTrue(invocation.startsWith("mvn ") && invocation.endsWith(" test"));
+        var selection = Pattern.compile("(?:^|\\s)(['\"]?)-Dtest=([^\\s'\"]+)\\1(?=\\s|$)")
+            .matcher(invocation);
+        assertTrue(selection.find(), "preflight must select the cheap contract tests");
+        List<String> tests = List.of(selection.group(2).split(","));
+        assertFalse(selection.find(), "a later selector must not override the required tests");
+        assertTrue(tests.stream().noneMatch(test -> test.startsWith("!")),
+            "preflight must not exclude required tests");
+        assertTrue(tests.containsAll(List.of("Maven*ContractTest", "StrategyCodeReferencesTest",
+            "MavenCuratedReleaseNotesTest")), "release-notes workflow checks must run before expensive builds");
         assertFalse(commands.contains("-DskipTests"));
         assertFalse(commands.contains("continue-on-error"));
         for (String name : AUTHORITIES) {
@@ -76,6 +94,29 @@ class MavenFastPreflightWorkflowContractTest {
             if (needs.get(i).asText().equals("maven-product-verification")) { needs.remove(i); break; }
         }
         assertThrows(AssertionError.class, () -> verifyPrerequisites(detachedProduct));
+    }
+
+    @Test
+    void rejectsReleaseNotesChecksOmittedFromThePreflightSelection() throws Exception {
+        var jobs = (ObjectNode) new ObjectMapper(new YAMLFactory()).readTree(Files.readString(
+            MavenPomTestSupport.repositoryRoot().resolve(".github/workflows/gradle.yml"))).path("jobs");
+        String run = jobs.at("/preflight-contracts/steps").valueStream()
+            .map(step -> step.path("run").asText()).filter(command -> command.contains("-Dtest="))
+            .findFirst().orElseThrow();
+        String omitted = run.replace(",MavenCuratedReleaseNotesTest", "");
+        for (String invalid : List.of(
+                omitted + "\n# MavenCuratedReleaseNotesTest must be selected, not merely mentioned.\n",
+                "# '-Dtest=Maven*ContractTest,StrategyCodeReferencesTest,MavenCuratedReleaseNotesTest'\n" + omitted,
+                run.replace("MavenCuratedReleaseNotesTest", "MavenCuratedReleaseNotesTest,!MavenCuratedReleaseNotesTest"),
+                run.replace(" test", " '-Dtest=StrategyCodeReferencesTest' test"))) {
+            ObjectNode changed = jobs.deepCopy();
+            for (JsonNode step : changed.at("/preflight-contracts/steps")) {
+                if (step.path("run").asText().contains("-Dtest=")) {
+                    ((ObjectNode) step).put("run", invalid);
+                }
+            }
+            assertThrows(AssertionError.class, () -> verifyPrerequisites(changed), invalid);
+        }
     }
 
     @Test
