@@ -50,7 +50,7 @@ public record RewriteApplicabilitySchema(
     ) {
         PatternRewriteRule checked = Objects.requireNonNull(rule, "rule");
         List<RequiredAssumptionTemplate> requiredAssumptions =
-            inferNonZeroDenominatorAssumptions(checked);
+            inferNonZeroDenominatorAssumptions(checked.source(), checked.target());
         String schemaRevision = requiredAssumptions.isEmpty()
             ? "pattern-rule-source/v1:"
             : "pattern-rule-source-with-inferred-denominators/v1:";
@@ -219,11 +219,16 @@ public record RewriteApplicabilitySchema(
         }
     }
 
-    private static List<RequiredAssumptionTemplate>
-            inferNonZeroDenominatorAssumptions(PatternRewriteRule rule) {
+    /**
+     * Infers nonzero factors required by denominators on either side of a
+     * directed rewrite. Repeated factors are retained once, in encounter order;
+     * an explicit literal zero denominator is invalid at declaration time.
+     */
+    public static List<RequiredAssumptionTemplate> inferNonZeroDenominatorAssumptions(
+            PatternExpr source, PatternExpr target) {
         Set<PatternExpr> denominators = new LinkedHashSet<>();
-        collectDenominators(rule.source(), denominators);
-        collectDenominators(rule.target(), denominators);
+        collectDenominators(Objects.requireNonNull(source, "source"), denominators);
+        collectDenominators(Objects.requireNonNull(target, "target"), denominators);
         return denominators.stream()
             .map(RequiredAssumptionTemplate::nonZero)
             .toList();
