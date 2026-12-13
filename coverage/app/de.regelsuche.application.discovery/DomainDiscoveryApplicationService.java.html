@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../../jacoco-resources/report.gif" type="image/gif"/><title>DomainDiscoveryApplicationService.java</title><link rel="stylesheet" href="../../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../../index.html" class="el_report">Regelsuche Coverage</a> &gt; <a href="../index.html" class="el_bundle">app</a> &gt; <a href="index.source.html" class="el_package">de.regelsuche.application.discovery</a> &gt; <span class="el_source">DomainDiscoveryApplicationService.java</span></div><h1>DomainDiscoveryApplicationService.java</h1><pre class="source lang-java linenums">package de.regelsuche.application.discovery;
+
+import de.regelsuche.json.JsonWriter;
+import de.regelsuche.sdk.discovery.*;
+import java.util.Arrays;
+import java.util.Map;
+import java.util.Objects;
+import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.stream.Collectors;
+
+/**
+ * Host-selected domain catalog and campaign execution, independent of HTTP.
+ * Both direct providers and admitted generic extensions reach the same
+ * {@link RegelsucheDiscovery#forRegistration} execution path. Request input
+ * cannot grant authority to a provider class or replace its provenance.
+ */
+public final class DomainDiscoveryApplicationService {
+<span class="fc" id="L19">    private static final Map&lt;HostConfiguration, DomainDiscoveryApplicationService&gt; HOSTS =</span>
+        new ConcurrentHashMap&lt;&gt;();
+
+    private final DiscoveryDomainCatalog catalog;
+
+<span class="fc" id="L24">    public DomainDiscoveryApplicationService(DiscoveryDomainCatalog catalog) { this.catalog = catalog; }</span>
+
+    public static DomainDiscoveryApplicationService forHost(ClassLoader loader, String enabledClasses) {
+<span class="fc" id="L27">        Objects.requireNonNull(loader, &quot;loader&quot;);</span>
+<span class="fc" id="L28">        Set&lt;String&gt; enabled = Arrays.stream(enabledClasses.split(&quot;,&quot;, -1)).map(String::trim)</span>
+<span class="fc bfc" id="L29" title="All 2 branches covered.">            .filter(value -&gt; !value.isEmpty()).collect(Collectors.toUnmodifiableSet());</span>
+<span class="fc" id="L30">        var key = new HostConfiguration(loader, enabled);</span>
+<span class="fc" id="L31">        return HOSTS.computeIfAbsent(key, configuration -&gt; new DomainDiscoveryApplicationService(</span>
+<span class="fc" id="L32">            DiscoveryDomainCatalog.load(configuration.loader(), configuration.enabled())));</span>
+    }
+
+    public String catalogJson() {
+<span class="fc" id="L36">        return new JsonWriter().beginObject().property(&quot;apiVersion&quot;, DiscoveryApi.VERSION)</span>
+<span class="fc" id="L37">            .array(&quot;domains&quot;, array -&gt; catalog.registrations().forEach(entry -&gt; array.objectValue(item -&gt;</span>
+<span class="fc" id="L38">                item.property(&quot;providerId&quot;, entry.providerId()).property(&quot;providerVersion&quot;, entry.providerVersion())</span>
+<span class="fc" id="L39">                    .property(&quot;domainId&quot;, entry.domain().domainId()).property(&quot;revision&quot;, entry.domain().revision())</span>
+<span class="fc" id="L40">                    .property(&quot;artifactSha256&quot;, entry.artifact().orElseThrow().artifactSha256()))))</span>
+<span class="fc" id="L41">            .endObject().toString();</span>
+    }
+
+    public String run(Map&lt;String, Object&gt; input) {
+<span class="fc bfc" id="L45" title="All 2 branches covered.">        if (!input.keySet().equals(Set.of(&quot;providerId&quot;, &quot;domainId&quot;, &quot;revision&quot;, &quot;campaignId&quot;, &quot;seed&quot;, &quot;budget&quot;))) {</span>
+<span class="fc" id="L46">            throw new IllegalArgumentException(&quot;provide providerId, domainId, revision, campaignId, seed and budget only&quot;);</span>
+        }
+<span class="fc" id="L48">        var entry = catalog.find(text(input, &quot;domainId&quot;), text(input, &quot;revision&quot;))</span>
+<span class="fc" id="L49">            .filter(value -&gt; value.providerId().equals(text(input, &quot;providerId&quot;)))</span>
+<span class="fc" id="L50">            .orElseThrow(() -&gt; new IllegalArgumentException(&quot;domain is not enabled by this host&quot;));</span>
+<span class="fc bfc" id="L51" title="All 3 branches covered.">        var budget = switch (text(input, &quot;budget&quot;)) {</span>
+<span class="fc" id="L52">            case &quot;small&quot; -&gt; DiscoveryBudgets.small();</span>
+<span class="fc" id="L53">            case &quot;tiny&quot; -&gt; DiscoveryBudgets.tiny();</span>
+<span class="fc" id="L54">            default -&gt; throw new IllegalArgumentException(&quot;budget must be small or tiny&quot;);</span>
+        };
+<span class="fc" id="L56">        return RegelsucheDiscovery.forRegistration(entry).campaign(text(input, &quot;campaignId&quot;))</span>
+<span class="fc" id="L57">            .seed(&quot;workbench-seed&quot;, text(input, &quot;seed&quot;), &quot;discovery-domain-workbench&quot;)</span>
+<span class="fc" id="L58">            .budget(budget).run().canonicalEvidence();</span>
+    }
+
+    private static String text(Map&lt;String, Object&gt; input, String name) {
+<span class="pc bpc" id="L62" title="1 of 4 branches missed.">        if (!(input.get(name) instanceof String value) || value.isBlank()) {</span>
+<span class="fc" id="L63">            throw new IllegalArgumentException(name + &quot; must be non-empty text&quot;);</span>
+        }
+<span class="fc" id="L65">        return value;</span>
+    }
+
+<span class="fc" id="L68">    private record HostConfiguration(ClassLoader loader, Set&lt;String&gt; enabled) {</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

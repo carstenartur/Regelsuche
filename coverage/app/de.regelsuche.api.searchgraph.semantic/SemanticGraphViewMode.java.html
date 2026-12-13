@@ -10,12 +10,12 @@
 <span class="pc bpc" id="L10" title="2 of 4 branches missed.">        if (value == null || value.isBlank()) {</span>
 <span class="nc" id="L11">            return SEMANTIC;</span>
         }
-<span class="pc bpc" id="L13" title="4 of 5 branches missed.">        return switch (value.trim().toLowerCase(java.util.Locale.ROOT)) {</span>
+<span class="pc bpc" id="L13" title="2 of 5 branches missed.">        return switch (value.trim().toLowerCase(java.util.Locale.ROOT)) {</span>
 <span class="fc" id="L14">            case &quot;semantic&quot; -&gt; SEMANTIC;</span>
-<span class="nc" id="L15">            case &quot;mainpath&quot;, &quot;main_path&quot;, &quot;main-path&quot; -&gt; MAIN_PATH;</span>
+<span class="fc" id="L15">            case &quot;mainpath&quot;, &quot;main_path&quot;, &quot;main-path&quot; -&gt; MAIN_PATH;</span>
 <span class="nc" id="L16">            case &quot;complexity&quot;, &quot;complexity_map&quot; -&gt; COMPLEXITY;</span>
 <span class="nc" id="L17">            case &quot;raw&quot; -&gt; RAW;</span>
-<span class="nc" id="L18">            default -&gt; SEMANTIC;</span>
+<span class="fc" id="L18">            default -&gt; SEMANTIC;</span>
         };
     }
 }

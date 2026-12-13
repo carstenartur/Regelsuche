@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../../jacoco-resources/report.gif" type="image/gif"/><title>DiscoveryDomainRoutes.java</title><link rel="stylesheet" href="../../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../../index.html" class="el_report">Regelsuche Coverage</a> &gt; <a href="../index.html" class="el_bundle">app</a> &gt; <a href="index.source.html" class="el_package">de.regelsuche.web</a> &gt; <span class="el_source">DiscoveryDomainRoutes.java</span></div><h1>DiscoveryDomainRoutes.java</h1><pre class="source lang-java linenums">package de.regelsuche.web;
+
+import de.regelsuche.application.discovery.DomainDiscoveryApplicationService;
+
+import com.sun.net.httpserver.HttpExchange;
+import de.regelsuche.http.StreamingJsonRequestBody;
+import java.io.IOException;
+import java.nio.file.Path;
+import static de.regelsuche.web.WorkbenchHttpTransport.sendJson;
+import static de.regelsuche.web.WorkbenchHttpTransport.sendStatus;
+
+/** Host-enabled domain discovery HTTP adapter. */
+final class DiscoveryDomainRoutes {
+    private final WebSecurityConfig securityConfig;
+    private final Path representationRunDirectory;
+
+<span class="fc" id="L17">    DiscoveryDomainRoutes(WebSecurityConfig securityConfig, Path representationRunDirectory) {</span>
+<span class="fc" id="L18">        this.securityConfig = securityConfig;</span>
+<span class="fc" id="L19">        this.representationRunDirectory = representationRunDirectory;</span>
+<span class="fc" id="L20">    }</span>
+
+    void handleDiscoveryDomains(HttpExchange exchange) throws IOException {
+<span class="fc bfc" id="L23" title="All 2 branches covered.">        if (exchange.getRequestURI().getPath().startsWith(DomainExportWorkspaceActions.BASE)) {</span>
+<span class="fc" id="L24">            DomainExportWorkspaceActions.handle(exchange,</span>
+<span class="fc" id="L25">                representationRunDirectory.resolveSibling(representationRunDirectory.getFileName() + &quot;-domain-exports&quot;),</span>
+<span class="fc" id="L26">                securityConfig.maxRequestBytes());</span>
+<span class="fc" id="L27">            return;</span>
+        }
+        try {
+<span class="fc" id="L30">            var workbench = DomainDiscoveryApplicationService.forHost(getClass().getClassLoader(),</span>
+<span class="fc" id="L31">                System.getProperty(&quot;regelsuche.discovery.providers&quot;, &quot;&quot;));</span>
+<span class="fc bfc" id="L32" title="All 2 branches covered.">            if (&quot;GET&quot;.equals(exchange.getRequestMethod())) {</span>
+<span class="fc" id="L33">                sendJson(exchange, 200, workbench.catalogJson());</span>
+            } else {
+<span class="fc" id="L35">                var input = new StreamingJsonRequestBody(Math.min(</span>
+<span class="fc" id="L36">                    1024 * 1024, securityConfig.maxRequestBytes())).readObject(exchange);</span>
+<span class="nc" id="L37">                sendJson(exchange, 200, workbench.run(input));</span>
+            }
+<span class="fc" id="L39">        } catch (IllegalArgumentException | IllegalStateException | java.util.ServiceConfigurationError exception) {</span>
+<span class="fc" id="L40">            sendStatus(exchange, 400, exception.getMessage());</span>
+<span class="fc" id="L41">        }</span>
+<span class="fc" id="L42">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

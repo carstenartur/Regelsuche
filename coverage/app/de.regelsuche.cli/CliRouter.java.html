@@ -103,7 +103,7 @@ public class CliRouter {
 <span class="nc" id="L103">            return 1;</span>
         }
 <span class="fc" id="L105">        try (var input = java.nio.file.Files.newInputStream(java.nio.file.Path.of(args[1]))) {</span>
-<span class="fc" id="L106">            var json = new de.regelsuche.web.StreamingJsonRequestBody(4 * 1024 * 1024).readObject(input);</span>
+<span class="fc" id="L106">            var json = new de.regelsuche.http.StreamingJsonRequestBody(4 * 1024 * 1024).readObject(input);</span>
 <span class="pc bpc" id="L107" title="1 of 2 branches missed.">            if (args[0].equals(&quot;solve&quot;)) {</span>
 <span class="nc" id="L108">                out.print(de.regelsuche.math.algorithms.linalg.LinearRepresentationJson.solve(json));</span>
 <span class="pc bpc" id="L109" title="1 of 2 branches missed.">            } else if (args[0].equals(&quot;verify-solution&quot;)) {</span>
@@ -231,7 +231,7 @@ public class CliRouter {
             }
 <span class="fc" id="L232">            try (var input = java.nio.file.Files.newInputStream(java.nio.file.Path.of(args[1]));</span>
 <span class="fc" id="L233">                    var runtime = de.regelsuche.runtime.SafeRuntimeAdapter.open(PluginRuntimeConfig.defaults())) {</span>
-<span class="fc" id="L234">                var json = new de.regelsuche.web.StreamingJsonRequestBody(</span>
+<span class="fc" id="L234">                var json = new de.regelsuche.http.StreamingJsonRequestBody(</span>
 <span class="fc" id="L235">                    de.regelsuche.runtime.RuntimeArtifactLimits.MAX_ARTIFACT_BYTES).readObject(input);</span>
 <span class="fc bfc" id="L236" title="All 2 branches covered.">                out.print(args[0].equals(&quot;--runtime-replay&quot;) ? runtime.replay(json) : runtime.analyze(json));</span>
 <span class="fc" id="L237">                return 0;</span>
@@ -696,7 +696,7 @@ public class CliRouter {
 <span class="nc" id="L696">                Path source = Paths.get(rest[0]);</span>
                 try {
 <span class="nc" id="L698">                    String json = java.nio.file.Files.readString(source);</span>
-<span class="nc" id="L699">                    de.regelsuche.export.ExportBundle bundle =</span>
+<span class="nc" id="L699">                    de.regelsuche.export.model.ExportBundle bundle =</span>
 <span class="nc" id="L700">                        new de.regelsuche.export.DefaultTransformationImportService().importJson(json);</span>
 <span class="nc" id="L701">                    inventoryRepository.importBundle(bundle);</span>
 <span class="nc" id="L702">                    out.println(&quot;Imported &quot; + bundle.reusableRules().size()</span>

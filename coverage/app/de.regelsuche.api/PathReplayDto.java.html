@@ -3,9 +3,9 @@
 import de.regelsuche.discovery.DiscoveredTransformation;
 import de.regelsuche.discovery.TransformationStep;
 import de.regelsuche.explain.ExplanationService;
-import de.regelsuche.export.MathDiff;
-import de.regelsuche.export.MathPresentation;
-import de.regelsuche.mining.MacroMoveExpansion;
+import de.regelsuche.presentation.MathDiff;
+import de.regelsuche.presentation.MathPresentation;
+import de.regelsuche.graph.replay.MacroMoveExpansion;
 import de.regelsuche.transform.RecordedExecution;
 import java.util.ArrayList;
 import java.util.List;
@@ -185,12 +185,12 @@ public record PathReplayDto(
 <span class="fc" id="L185">        }</span>
 
         /**
-         * Stage 5 — structured {@link de.regelsuche.export.layout.MathLayout MathLayout}
+         * Stage 5 — structured {@link de.regelsuche.presentation.MathLayout MathLayout}
          * for this step (the &quot;to&quot; side, which is what the UI shows for the
          * step's result row). Derived on demand from {@link #toLatex()}
          * and {@link #toExpression()}.
          */
-        public de.regelsuche.export.layout.MathLayout layout() {
+        public de.regelsuche.presentation.MathLayout layout() {
 <span class="fc" id="L194">            return MATH.layoutWithDiff(</span>
                 fromExpression,
                 toExpression,
@@ -245,13 +245,13 @@ public record PathReplayDto(
 
     /**
      * Stage 5 — structured aligned-derivation
-     * {@link de.regelsuche.export.layout.MathLayout MathLayout} for this
+     * {@link de.regelsuche.presentation.MathLayout MathLayout} for this
      * replay. Derived on demand from the contained steps via
      * {@link MathPresentation#derivationLayout(java.util.List)} so the
      * record itself stays codec-compatible while still exposing the
      * layout pipeline to layout-aware front-ends and exports.
      */
-    public de.regelsuche.export.layout.MathLayout derivationLayout() {
+    public de.regelsuche.presentation.MathLayout derivationLayout() {
 <span class="fc" id="L255">        List&lt;MathPresentation.DerivationStep&gt; derivation = new ArrayList&lt;&gt;(steps.size());</span>
 <span class="fc bfc" id="L256" title="All 2 branches covered.">        for (ReplayStep step : steps) {</span>
 <span class="fc" id="L257">            derivation.add(new MathPresentation.DerivationStep(</span>

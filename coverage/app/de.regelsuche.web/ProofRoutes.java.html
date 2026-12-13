@@ -1,0 +1,300 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../../jacoco-resources/report.gif" type="image/gif"/><title>ProofRoutes.java</title><link rel="stylesheet" href="../../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../../index.html" class="el_report">Regelsuche Coverage</a> &gt; <a href="../index.html" class="el_bundle">app</a> &gt; <a href="index.source.html" class="el_package">de.regelsuche.web</a> &gt; <span class="el_source">ProofRoutes.java</span></div><h1>ProofRoutes.java</h1><pre class="source lang-java linenums">package de.regelsuche.web;
+
+import com.sun.net.httpserver.HttpExchange;
+import de.regelsuche.json.JsonWriter;
+import de.regelsuche.mining.RuleCandidate;
+import de.regelsuche.validation.CandidateProofStatus;
+import java.io.IOException;
+import java.util.List;
+import java.util.Locale;
+import static de.regelsuche.web.WorkbenchHttpTransport.sendJson;
+import static de.regelsuche.web.WorkbenchHttpTransport.sendStatus;
+import static de.regelsuche.web.WorkbenchHttpTransport.send;
+
+/** Proof bridge and asynchronous proof-job HTTP adapters. */
+final class ProofRoutes {
+    private final WorkbenchRequestBodies requestBodies;
+    private final de.regelsuche.proof.ProofBridgeService leanProofBridgeService;
+    private final de.regelsuche.proof.ProofBridgeService smtProofBridgeService;
+    private final de.regelsuche.proof.ProofWorkbenchService proofWorkbenchService;
+
+    ProofRoutes(
+        WorkbenchRequestBodies requestBodies,
+        de.regelsuche.proof.ProofBridgeService leanProofBridgeService,
+        de.regelsuche.proof.ProofBridgeService smtProofBridgeService,
+        de.regelsuche.proof.ProofWorkbenchService proofWorkbenchService
+<span class="fc" id="L26">    ) {</span>
+<span class="fc" id="L27">        this.requestBodies = requestBodies;</span>
+<span class="fc" id="L28">        this.leanProofBridgeService = leanProofBridgeService;</span>
+<span class="fc" id="L29">        this.smtProofBridgeService = smtProofBridgeService;</span>
+<span class="fc" id="L30">        this.proofWorkbenchService = proofWorkbenchService;</span>
+<span class="fc" id="L31">    }</span>
+
+    void handleProofStatus(HttpExchange exchange) throws IOException {
+<span class="nc bnc" id="L34" title="All 2 branches missed.">        if (!&quot;GET&quot;.equalsIgnoreCase(exchange.getRequestMethod())) {</span>
+<span class="nc" id="L35">            sendStatus(exchange, 405, &quot;method not allowed&quot;);</span>
+<span class="nc" id="L36">            return;</span>
+        }
+<span class="nc" id="L38">        JsonWriter writer = new JsonWriter();</span>
+<span class="nc" id="L39">        writer.beginObject();</span>
+<span class="nc" id="L40">        writer.array(&quot;statuses&quot;, arr -&gt;</span>
+<span class="nc" id="L41">            de.regelsuche.proof.ProofStatusDescription.all().values().forEach(d -&gt;</span>
+<span class="nc" id="L42">                arr.objectValue(inner -&gt; {</span>
+<span class="nc" id="L43">                    inner.property(&quot;status&quot;, d.status().name());</span>
+<span class="nc" id="L44">                    inner.property(&quot;ordinal&quot;, d.status().ordinal());</span>
+<span class="nc" id="L45">                    inner.property(&quot;label&quot;, d.label());</span>
+<span class="nc" id="L46">                    inner.property(&quot;descriptionDe&quot;, d.summaryDe());</span>
+<span class="nc" id="L47">                    inner.property(&quot;descriptionEn&quot;, d.summaryEn());</span>
+<span class="nc" id="L48">                })));</span>
+<span class="nc" id="L49">        writer.endObject();</span>
+<span class="nc" id="L50">        sendJson(exchange, 200, writer.toString());</span>
+<span class="nc" id="L51">    }</span>
+
+    void handleProofBridge(HttpExchange exchange) throws IOException {
+<span class="pc bpc" id="L54" title="1 of 2 branches missed.">        if (!&quot;POST&quot;.equalsIgnoreCase(exchange.getRequestMethod())) {</span>
+<span class="nc" id="L55">            sendStatus(exchange, 405, &quot;method not allowed&quot;);</span>
+<span class="nc" id="L56">            return;</span>
+        }
+<span class="fc" id="L58">        WorkbenchRequestBodies.ProofBridgeRequest body =</span>
+<span class="fc" id="L59">            requestBodies.readProofBridge(exchange);</span>
+<span class="fc" id="L60">        String left = body.leftPattern();</span>
+<span class="fc" id="L61">        String right = body.rightPattern();</span>
+<span class="pc bpc" id="L62" title="1 of 4 branches missed.">        if (left.isBlank() || right.isBlank()) {</span>
+<span class="fc" id="L63">            sendStatus(exchange, 400, &quot;leftPattern and rightPattern are required&quot;);</span>
+<span class="fc" id="L64">            return;</span>
+        }
+<span class="fc" id="L66">        String tool = body.tool().toLowerCase(java.util.Locale.ROOT);</span>
+        de.regelsuche.proof.ProofBridgeService service =
+<span class="pc bpc" id="L68" title="1 of 2 branches missed.">            &quot;smt&quot;.equals(tool) ? smtProofBridgeService : leanProofBridgeService;</span>
+<span class="fc" id="L69">        List&lt;de.regelsuche.assumption.Assumption&gt; assumptions = body.assumptions();</span>
+<span class="fc" id="L70">        de.regelsuche.mining.RuleCandidate candidate = new de.regelsuche.mining.RuleCandidate(</span>
+            left, right, 1, 1.0, 1, true, true, false,
+<span class="fc" id="L72">            List.of(),</span>
+            de.regelsuche.mining.RuleStatus.NEW,
+            de.regelsuche.validation.CandidateProofStatus.SYMBOLICALLY_VERIFIED,
+<span class="fc" id="L75">            Integer.toHexString((left + &quot;-&gt;&quot; + right).hashCode()),</span>
+<span class="fc" id="L76">            List.of()</span>
+        );
+<span class="fc" id="L78">        de.regelsuche.proof.ProofBridgeService.ProofAttemptOutcome outcome =</span>
+<span class="fc" id="L79">            service.attemptWithDetails(candidate, assumptions);</span>
+
+<span class="fc" id="L81">        JsonWriter writer = new JsonWriter();</span>
+<span class="fc" id="L82">        writer.beginObject();</span>
+<span class="fc" id="L83">        writer.property(&quot;leftPattern&quot;, left);</span>
+<span class="fc" id="L84">        writer.property(&quot;rightPattern&quot;, right);</span>
+<span class="fc" id="L85">        writer.property(&quot;tool&quot;, tool);</span>
+<span class="fc" id="L86">        writer.property(&quot;proofStatus&quot;, outcome.candidate().proofStatus().name());</span>
+<span class="fc bfc" id="L87" title="All 2 branches covered.">        if (outcome.execution() != null) {</span>
+<span class="fc" id="L88">            writer.property(&quot;proverStatus&quot;, outcome.execution().status().name());</span>
+<span class="fc" id="L89">            writer.property(&quot;exitCode&quot;, outcome.execution().exitCode());</span>
+<span class="fc" id="L90">            writer.property(&quot;stdout&quot;, outcome.execution().stdout());</span>
+<span class="fc" id="L91">            writer.property(&quot;stderr&quot;, outcome.execution().stderr());</span>
+<span class="fc" id="L92">            writer.property(&quot;elapsedMillis&quot;, outcome.execution().durationMillis());</span>
+        } else {
+            // No executor configured — be explicit so the UI can show the
+            // &quot;script generated only&quot; state instead of leaving the field
+            // absent.
+<span class="fc" id="L97">            writer.property(&quot;proverStatus&quot;,</span>
+<span class="fc" id="L98">                de.regelsuche.proof.ProverExecutionResult.Status.SCRIPT_GENERATED.name());</span>
+<span class="fc" id="L99">            writer.property(&quot;exitCode&quot;, -1);</span>
+<span class="fc" id="L100">            writer.property(&quot;stdout&quot;, &quot;&quot;);</span>
+<span class="fc" id="L101">            writer.property(&quot;stderr&quot;, &quot;&quot;);</span>
+<span class="fc" id="L102">            writer.property(&quot;elapsedMillis&quot;, 0L);</span>
+        }
+<span class="pc bpc" id="L104" title="1 of 2 branches missed.">        if (outcome.attempt() != null) {</span>
+<span class="fc" id="L105">            writer.property(&quot;artifact&quot;, outcome.attempt().artifact());</span>
+<span class="fc" id="L106">            writer.property(&quot;artifactTool&quot;, outcome.attempt().tool());</span>
+        }
+<span class="fc" id="L108">        writer.endObject();</span>
+<span class="fc" id="L109">        sendJson(exchange, 200, writer.toString());</span>
+<span class="fc" id="L110">    }</span>
+
+    void handleProofJobs(HttpExchange exchange) throws IOException {
+<span class="pc bpc" id="L113" title="1 of 2 branches missed.">        if (proofWorkbenchService == null) {</span>
+<span class="nc" id="L114">            sendStatus(exchange, 503, &quot;proof workbench disabled &quot;</span>
+                + &quot;(set REGELSUCHE_PROOF_ENABLED=true)&quot;);
+<span class="nc" id="L116">            return;</span>
+        }
+<span class="fc" id="L118">        String path = exchange.getRequestURI().getPath();</span>
+        // Strip &quot;/api/proof/jobs&quot; prefix and split.
+<span class="fc" id="L120">        String suffix = path.substring(&quot;/api/proof/jobs&quot;.length());</span>
+<span class="fc" id="L121">        String method = exchange.getRequestMethod().toUpperCase(Locale.ROOT);</span>
+
+<span class="pc bpc" id="L123" title="1 of 4 branches missed.">        if (suffix.isEmpty() || &quot;/&quot;.equals(suffix)) {</span>
+<span class="fc bfc" id="L124" title="All 2 branches covered.">            if (&quot;GET&quot;.equals(method)) {</span>
+<span class="fc" id="L125">                handleProofJobList(exchange);</span>
+<span class="pc bpc" id="L126" title="1 of 2 branches missed.">            } else if (&quot;POST&quot;.equals(method)) {</span>
+<span class="fc" id="L127">                handleProofJobCreate(exchange);</span>
+            } else {
+<span class="nc" id="L129">                sendStatus(exchange, 405, &quot;method not allowed&quot;);</span>
+            }
+<span class="fc" id="L131">            return;</span>
+        }
+
+<span class="fc" id="L134">        String[] parts = suffix.substring(1).split(&quot;/&quot;, -1);</span>
+<span class="fc" id="L135">        String jobId = parts[0];</span>
+<span class="fc bfc" id="L136" title="All 2 branches covered.">        if (parts.length == 1) {</span>
+<span class="pc bpc" id="L137" title="1 of 2 branches missed.">            if (&quot;GET&quot;.equals(method)) {</span>
+<span class="fc" id="L138">                handleProofJobGet(exchange, jobId);</span>
+            } else {
+<span class="nc" id="L140">                sendStatus(exchange, 405, &quot;method not allowed&quot;);</span>
+            }
+<span class="fc" id="L142">            return;</span>
+        }
+<span class="pc bpc" id="L144" title="1 of 4 branches missed.">        if (parts.length == 2 &amp;&amp; &quot;cancel&quot;.equals(parts[1])) {</span>
+<span class="pc bpc" id="L145" title="1 of 2 branches missed.">            if (&quot;POST&quot;.equals(method)) {</span>
+<span class="fc" id="L146">                handleProofJobCancel(exchange, jobId);</span>
+            } else {
+<span class="nc" id="L148">                sendStatus(exchange, 405, &quot;method not allowed&quot;);</span>
+            }
+<span class="fc" id="L150">            return;</span>
+        }
+<span class="pc bpc" id="L152" title="2 of 4 branches missed.">        if (parts.length == 2 &amp;&amp; &quot;artifacts&quot;.equals(parts[1])) {</span>
+<span class="pc bpc" id="L153" title="1 of 2 branches missed.">            if (&quot;GET&quot;.equals(method)) {</span>
+<span class="fc" id="L154">                handleProofJobArtifactList(exchange, jobId);</span>
+            } else {
+<span class="nc" id="L156">                sendStatus(exchange, 405, &quot;method not allowed&quot;);</span>
+            }
+<span class="fc" id="L158">            return;</span>
+        }
+<span class="nc bnc" id="L160" title="All 4 branches missed.">        if (parts.length == 3 &amp;&amp; &quot;artifacts&quot;.equals(parts[1])) {</span>
+<span class="nc bnc" id="L161" title="All 2 branches missed.">            if (&quot;GET&quot;.equals(method)) {</span>
+<span class="nc" id="L162">                handleProofJobArtifactRead(exchange, jobId, parts[2]);</span>
+            } else {
+<span class="nc" id="L164">                sendStatus(exchange, 405, &quot;method not allowed&quot;);</span>
+            }
+<span class="nc" id="L166">            return;</span>
+        }
+<span class="nc" id="L168">        sendStatus(exchange, 404, &quot;unknown proof endpoint: &quot; + path);</span>
+<span class="nc" id="L169">    }</span>
+
+    private void handleProofJobList(HttpExchange exchange) throws IOException {
+<span class="fc" id="L172">        var jobs = proofWorkbenchService.listJobs();</span>
+<span class="fc" id="L173">        JsonWriter writer = new JsonWriter();</span>
+<span class="fc" id="L174">        writer.beginObject();</span>
+<span class="fc" id="L175">        writer.array(&quot;jobs&quot;, arr -&gt; jobs.forEach(job -&gt;</span>
+<span class="fc" id="L176">            arr.objectValue(o -&gt; writeProofJobJson(o, job))));</span>
+<span class="fc" id="L177">        writer.endObject();</span>
+<span class="fc" id="L178">        sendJson(exchange, 200, writer.toString());</span>
+<span class="fc" id="L179">    }</span>
+
+    private void handleProofJobCreate(HttpExchange exchange) throws IOException {
+<span class="fc" id="L182">        WorkbenchRequestBodies.ProofJobCreateRequest body =</span>
+<span class="fc" id="L183">            requestBodies.readProofJobCreate(exchange);</span>
+<span class="fc" id="L184">        String left = body.leftPattern().trim();</span>
+<span class="fc" id="L185">        String right = body.rightPattern().trim();</span>
+<span class="pc bpc" id="L186" title="1 of 4 branches missed.">        if (left.isBlank() || right.isBlank()) {</span>
+<span class="fc" id="L187">            sendStatus(exchange, 400, &quot;leftPattern and rightPattern are required&quot;);</span>
+<span class="fc" id="L188">            return;</span>
+        }
+<span class="fc" id="L190">        int priority = body.priority();</span>
+<span class="fc bfc" id="L191" title="All 2 branches covered.">        if (priority &lt; 0) {</span>
+<span class="fc" id="L192">            sendStatus(exchange, 400, &quot;priority must be &gt;= 0&quot;);</span>
+<span class="fc" id="L193">            return;</span>
+        }
+<span class="fc" id="L195">        String worker = body.worker().trim();</span>
+<span class="fc bfc" id="L196" title="All 2 branches covered.">        if (!worker.isEmpty()) {</span>
+<span class="fc" id="L197">            sendStatus(exchange, 400, &quot;worker selection is not supported&quot;);</span>
+<span class="fc" id="L198">            return;</span>
+        }
+<span class="fc" id="L200">        List&lt;de.regelsuche.assumption.Assumption&gt; assumptions = body.assumptions();</span>
+<span class="fc" id="L201">        String jobId = proofWorkbenchService.submit(left, right, assumptions, priority);</span>
+<span class="fc" id="L202">        var job = proofWorkbenchService.getJob(jobId).orElse(null);</span>
+<span class="fc" id="L203">        JsonWriter writer = new JsonWriter();</span>
+<span class="fc" id="L204">        writer.beginObject();</span>
+<span class="fc" id="L205">        writer.property(&quot;jobId&quot;, jobId);</span>
+<span class="pc bpc" id="L206" title="1 of 2 branches missed.">        if (job != null) {</span>
+<span class="fc" id="L207">            writer.property(&quot;status&quot;, job.status().name());</span>
+<span class="fc" id="L208">            writer.property(&quot;workerId&quot;, job.workerType());</span>
+        }
+<span class="fc" id="L210">        writer.endObject();</span>
+<span class="fc" id="L211">        sendJson(exchange, 201, writer.toString());</span>
+<span class="fc" id="L212">    }</span>
+
+    private void handleProofJobGet(HttpExchange exchange, String jobId) throws IOException {
+<span class="fc" id="L215">        var job = proofWorkbenchService.getJob(jobId);</span>
+<span class="fc bfc" id="L216" title="All 2 branches covered.">        if (job.isEmpty()) {</span>
+<span class="fc" id="L217">            sendStatus(exchange, 404, &quot;job not found: &quot; + jobId);</span>
+<span class="fc" id="L218">            return;</span>
+        }
+<span class="fc" id="L220">        JsonWriter writer = new JsonWriter();</span>
+<span class="fc" id="L221">        writer.beginObject();</span>
+<span class="fc" id="L222">        writeProofJobJson(writer, job.get());</span>
+<span class="fc" id="L223">        writer.endObject();</span>
+<span class="fc" id="L224">        sendJson(exchange, 200, writer.toString());</span>
+<span class="fc" id="L225">    }</span>
+
+    private void handleProofJobCancel(HttpExchange exchange, String jobId) throws IOException {
+<span class="fc" id="L228">        var cancelled = proofWorkbenchService.cancel(jobId);</span>
+<span class="pc bpc" id="L229" title="1 of 2 branches missed.">        if (cancelled.isEmpty()) {</span>
+<span class="nc" id="L230">            sendStatus(exchange, 404, &quot;job not found: &quot; + jobId);</span>
+<span class="nc" id="L231">            return;</span>
+        }
+<span class="fc" id="L233">        JsonWriter writer = new JsonWriter();</span>
+<span class="fc" id="L234">        writer.beginObject();</span>
+<span class="fc" id="L235">        writeProofJobJson(writer, cancelled.get());</span>
+<span class="fc" id="L236">        writer.endObject();</span>
+<span class="fc" id="L237">        sendJson(exchange, 200, writer.toString());</span>
+<span class="fc" id="L238">    }</span>
+
+    private void handleProofJobArtifactList(HttpExchange exchange, String jobId) throws IOException {
+<span class="pc bpc" id="L241" title="1 of 2 branches missed.">        if (proofWorkbenchService.getJob(jobId).isEmpty()) {</span>
+<span class="nc" id="L242">            sendStatus(exchange, 404, &quot;job not found: &quot; + jobId);</span>
+<span class="nc" id="L243">            return;</span>
+        }
+<span class="fc" id="L245">        var names = proofWorkbenchService.listArtifacts(jobId);</span>
+<span class="fc" id="L246">        JsonWriter writer = new JsonWriter();</span>
+<span class="fc" id="L247">        writer.beginObject();</span>
+<span class="fc" id="L248">        writer.property(&quot;jobId&quot;, jobId);</span>
+<span class="fc" id="L249">        writer.array(&quot;artifacts&quot;, arr -&gt; names.forEach(arr::value));</span>
+<span class="fc" id="L250">        writer.endObject();</span>
+<span class="fc" id="L251">        sendJson(exchange, 200, writer.toString());</span>
+<span class="fc" id="L252">    }</span>
+
+    private void handleProofJobArtifactRead(HttpExchange exchange, String jobId, String name) throws IOException {
+        // Defence-in-depth: refuse traversal even though the artifact repo
+        // already validates ids.
+<span class="nc bnc" id="L257" title="All 6 branches missed.">        if (name.contains(&quot;..&quot;) || name.contains(&quot;/&quot;) || name.contains(&quot;\\&quot;)) {</span>
+<span class="nc" id="L258">            sendStatus(exchange, 400, &quot;invalid artifact name&quot;);</span>
+<span class="nc" id="L259">            return;</span>
+        }
+<span class="nc" id="L261">        var body = proofWorkbenchService.readArtifact(jobId, name);</span>
+<span class="nc bnc" id="L262" title="All 2 branches missed.">        if (body.isEmpty()) {</span>
+<span class="nc" id="L263">            sendStatus(exchange, 404, &quot;artifact not found: &quot; + jobId + &quot;/&quot; + name);</span>
+<span class="nc" id="L264">            return;</span>
+        }
+<span class="nc" id="L266">        String contentType = &quot;text/plain; charset=utf-8&quot;;</span>
+<span class="nc bnc" id="L267" title="All 2 branches missed.">        if (name.endsWith(&quot;.json&quot;)) {</span>
+<span class="nc" id="L268">            contentType = &quot;application/json; charset=utf-8&quot;;</span>
+        }
+<span class="nc" id="L270">        send(exchange, 200, contentType, body.get());</span>
+<span class="nc" id="L271">    }</span>
+
+    private void writeProofJobJson(JsonWriter writer, de.regelsuche.proof.ProofJob job) {
+<span class="fc" id="L274">        writer.property(&quot;id&quot;, job.id());</span>
+<span class="fc" id="L275">        writer.property(&quot;leftPattern&quot;, job.leftPattern());</span>
+<span class="fc" id="L276">        writer.property(&quot;rightPattern&quot;, job.rightPattern());</span>
+<span class="fc" id="L277">        writer.property(&quot;status&quot;, job.status().name());</span>
+<span class="fc" id="L278">        writer.property(&quot;priority&quot;, job.priority());</span>
+<span class="fc" id="L279">        writer.property(&quot;retryCount&quot;, job.retryCount());</span>
+<span class="fc" id="L280">        writer.property(&quot;maxRetries&quot;, job.maxRetries());</span>
+<span class="fc" id="L281">        writer.property(&quot;workerId&quot;, job.workerType());</span>
+<span class="fc" id="L282">        writer.property(&quot;createdAt&quot;, job.createdAt().toString());</span>
+<span class="fc" id="L283">        writer.property(&quot;updatedAt&quot;, job.updatedAt().toString());</span>
+<span class="fc bfc" id="L284" title="All 2 branches covered.">        writer.property(&quot;proofStatus&quot;, job.resultStatus() == null ? &quot;&quot; : job.resultStatus().name());</span>
+<span class="fc" id="L285">        writer.property(&quot;errorMessage&quot;, job.errorMessage());</span>
+<span class="pc bpc" id="L286" title="1 of 2 branches missed.">        if (job.attemptsStarted() != null) writer.property(&quot;attemptsStarted&quot;, job.attemptsStarted().intValue());</span>
+<span class="pc bpc" id="L287" title="1 of 2 branches missed.">        if (job.attemptTimeoutMillis() != null) writer.property(&quot;attemptTimeoutMillis&quot;, job.attemptTimeoutMillis().longValue());</span>
+<span class="fc bfc" id="L288" title="All 2 branches covered.">        if (job.cancellationRequestedAt() != null) {</span>
+<span class="fc" id="L289">            writer.property(&quot;cancellationRequestedAt&quot;, job.cancellationRequestedAt().toString());</span>
+<span class="fc" id="L290">            writer.property(&quot;stopReason&quot;, job.stopReason());</span>
+        }
+<span class="fc" id="L292">        writer.array(&quot;assumptions&quot;, arr -&gt; job.assumptions().forEach(a -&gt;</span>
+<span class="nc" id="L293">            arr.objectValue(o -&gt; {</span>
+<span class="nc" id="L294">                o.property(&quot;kind&quot;, a.kind().name());</span>
+<span class="nc" id="L295">                o.property(&quot;expression&quot;, a.expression());</span>
+<span class="nc" id="L296">                o.stringArray(&quot;symbols&quot;, a.symbols());</span>
+<span class="nc" id="L297">            })));</span>
+<span class="fc" id="L298">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

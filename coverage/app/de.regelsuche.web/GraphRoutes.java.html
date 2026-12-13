@@ -1,0 +1,446 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../../jacoco-resources/report.gif" type="image/gif"/><title>GraphRoutes.java</title><link rel="stylesheet" href="../../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../../index.html" class="el_report">Regelsuche Coverage</a> &gt; <a href="../index.html" class="el_bundle">app</a> &gt; <a href="index.source.html" class="el_package">de.regelsuche.web</a> &gt; <span class="el_source">GraphRoutes.java</span></div><h1>GraphRoutes.java</h1><pre class="source lang-java linenums">package de.regelsuche.web;
+
+import com.sun.net.httpserver.HttpExchange;
+import de.regelsuche.application.query.TransformationQueryService;
+import de.regelsuche.application.query.WorkbenchGraphQueries;
+import de.regelsuche.discovery.DiscoveredTransformation;
+import de.regelsuche.explain.ExplanationService;
+import de.regelsuche.export.TransformationExportService;
+import de.regelsuche.graph.ExpressionGraphStore;
+import de.regelsuche.inventory.RuleInventoryRepository;
+import de.regelsuche.json.JsonWriter;
+import de.regelsuche.mining.KnownRuleRepository;
+import de.regelsuche.presentation.MathLayoutJsonWriter;
+import java.io.IOException;
+import java.util.List;
+import static de.regelsuche.web.HistoricalDemoReplayState.writeConstructionSummary;
+import static de.regelsuche.web.WorkbenchHttpTransport.parseIntParam;
+import static de.regelsuche.web.WorkbenchHttpTransport.parseBooleanParam;
+import static de.regelsuche.web.WorkbenchHttpTransport.queryParam;
+import static de.regelsuche.web.WorkbenchHttpTransport.sendJson;
+import static de.regelsuche.web.WorkbenchHttpTransport.sendText;
+import static de.regelsuche.web.WorkbenchHttpTransport.sendStatus;
+
+/** Paths, replay, graph views and identity promotion over retained results. */
+final class GraphRoutes {
+    private final ExpressionGraphStore graphStore;
+    private final RuleInventoryRepository inventoryRepository;
+    private final TransformationExportService exportService;
+    private final TransformationQueryService transformationQuery;
+    private final ExplanationService explanationService;
+    private final WorkbenchGraphQueries graphQueries;
+    private final HistoricalDemoReplayState historicalReplay;
+
+    GraphRoutes(
+        ExpressionGraphStore graphStore,
+        RuleInventoryRepository inventoryRepository,
+        TransformationExportService exportService,
+        TransformationQueryService transformationQuery,
+        ExplanationService explanationService,
+        WorkbenchGraphQueries graphQueries,
+        HistoricalDemoReplayState historicalReplay
+<span class="fc" id="L42">    ) {</span>
+<span class="fc" id="L43">        this.graphStore = graphStore;</span>
+<span class="fc" id="L44">        this.inventoryRepository = inventoryRepository;</span>
+<span class="fc" id="L45">        this.exportService = exportService;</span>
+<span class="fc" id="L46">        this.transformationQuery = transformationQuery;</span>
+<span class="fc" id="L47">        this.explanationService = explanationService;</span>
+<span class="fc" id="L48">        this.graphQueries = graphQueries;</span>
+<span class="fc" id="L49">        this.historicalReplay = historicalReplay;</span>
+<span class="fc" id="L50">    }</span>
+
+    void handlePaths(HttpExchange exchange) throws IOException {
+<span class="fc" id="L53">        String path = exchange.getRequestURI().getPath();</span>
+<span class="fc" id="L54">        String suffix = path.substring(&quot;/api/paths&quot;.length());</span>
+<span class="fc bfc" id="L55" title="All 2 branches covered.">        if (suffix.startsWith(&quot;/&quot;)) {</span>
+<span class="fc" id="L56">            suffix = suffix.substring(1);</span>
+        }
+<span class="pc bpc" id="L58" title="1 of 2 branches missed.">        if (suffix.startsWith(&quot;compare&quot;)) {</span>
+<span class="nc" id="L59">            handlePathComparison(exchange);</span>
+<span class="nc" id="L60">            return;</span>
+        }
+<span class="fc bfc" id="L62" title="All 2 branches covered.">        if (suffix.isEmpty()) {</span>
+<span class="fc" id="L63">            String sortParam = queryParam(exchange, &quot;sort&quot;, &quot;score&quot;);</span>
+<span class="fc" id="L64">            int limit = parseIntParam(queryParam(exchange, &quot;limit&quot;, &quot;0&quot;), 0);</span>
+<span class="fc" id="L65">            de.regelsuche.paths.PathSorters.Mode mode = de.regelsuche.paths.PathSorters.Mode.parse(sortParam);</span>
+<span class="fc" id="L66">            List&lt;de.regelsuche.discovery.DiscoveredTransformation&gt; sorted =</span>
+<span class="fc" id="L67">                new de.regelsuche.paths.PathSorters().sort(graphStore.discoveredTransformations(), mode);</span>
+<span class="pc bpc" id="L68" title="1 of 4 branches missed.">            if (limit &gt; 0 &amp;&amp; sorted.size() &gt; limit) {</span>
+<span class="nc" id="L69">                sorted = sorted.subList(0, limit);</span>
+            }
+<span class="fc" id="L71">            List&lt;de.regelsuche.api.TransformationPathDto&gt; dtos = sorted.stream()</span>
+<span class="fc" id="L72">                .map(de.regelsuche.api.TransformationPathDto::from)</span>
+<span class="fc" id="L73">                .toList();</span>
+<span class="fc" id="L74">            sendJson(exchange, 200, dtoListToJson(&quot;transformations&quot;, dtos));</span>
+<span class="fc" id="L75">            return;</span>
+        }
+        // /api/paths/{id} or /api/paths/{id}/replay
+<span class="pc bpc" id="L78" title="1 of 2 branches missed.">        if (suffix.endsWith(&quot;/replay&quot;)) {</span>
+<span class="fc" id="L79">            String pathId = suffix.substring(0, suffix.length() - &quot;/replay&quot;.length());</span>
+<span class="fc" id="L80">            var match = graphStore.discoveredTransformations().stream()</span>
+<span class="fc" id="L81">                .filter(t -&gt; t.id().equals(pathId))</span>
+<span class="fc" id="L82">                .findFirst();</span>
+<span class="pc bpc" id="L83" title="1 of 2 branches missed.">            if (match.isEmpty()) {</span>
+<span class="nc" id="L84">                sendStatus(exchange, 404, &quot;path not found&quot;);</span>
+<span class="nc" id="L85">                return;</span>
+            }
+<span class="fc" id="L87">            var retainedPath = match.get();</span>
+<span class="fc" id="L88">            sendJson(exchange, 200, replayJson(retainedPath, de.regelsuche.api.PathReplayDto.from(</span>
+                retainedPath,
+                explanationService,
+<span class="fc" id="L91">                graphQueries.macroExpansionsFor(retainedPath)</span>
+            )));
+<span class="fc" id="L93">            return;</span>
+        }
+<span class="nc" id="L95">        final String singleId = suffix;</span>
+<span class="nc" id="L96">        transformationQuery.pathById(singleId).ifPresentOrElse(</span>
+            dto -&gt; {
+                try {
+<span class="nc" id="L99">                    sendJson(exchange, 200, singleDtoJson(dto));</span>
+<span class="nc" id="L100">                } catch (IOException ex) {</span>
+                    // already logged by JDK HttpServer
+<span class="nc" id="L102">                }</span>
+<span class="nc" id="L103">            },</span>
+            () -&gt; {
+                try {
+<span class="nc" id="L106">                    sendStatus(exchange, 404, &quot;path not found&quot;);</span>
+<span class="nc" id="L107">                } catch (IOException ignored) {</span>
+<span class="nc" id="L108">                }</span>
+<span class="nc" id="L109">            }</span>
+        );
+<span class="nc" id="L111">    }</span>
+
+    void handleSearchGraph(HttpExchange exchange) throws IOException {
+<span class="fc" id="L114">        var graph = filteredGraph(exchange, graphQueries);</span>
+<span class="fc" id="L115">        sendJson(exchange, 200, de.regelsuche.api.searchgraph.SearchGraphJsonSerializer.toJson(graph));</span>
+<span class="fc" id="L116">    }</span>
+
+    void handleSemanticSearchGraph(HttpExchange exchange) throws IOException {
+<span class="fc" id="L119">        var graph = semanticGraph(exchange, graphQueries);</span>
+<span class="fc" id="L120">        sendJson(exchange, 200, de.regelsuche.api.searchgraph.semantic.SemanticSearchGraphJsonSerializer.toJson(graph));</span>
+<span class="fc" id="L121">    }</span>
+
+    static de.regelsuche.api.searchgraph.SearchGraphDto filteredGraph(
+        HttpExchange exchange, WorkbenchGraphQueries graphQueries
+    ) {
+<span class="fc" id="L126">        de.regelsuche.api.searchgraph.SearchGraphDto graph = graphQueries.buildSearchGraph();</span>
+<span class="fc" id="L127">        String filterExpr = queryParam(exchange, &quot;filter&quot;, &quot;&quot;);</span>
+<span class="fc bfc" id="L128" title="All 2 branches covered.">        if (!filterExpr.isBlank()) {</span>
+<span class="fc" id="L129">            graph = de.regelsuche.api.searchgraph.SearchGraphFilter.parse(filterExpr).apply(graph);</span>
+        }
+<span class="fc" id="L131">        return graph;</span>
+    }
+
+    static de.regelsuche.api.searchgraph.semantic.SemanticSearchGraphDto semanticGraph(
+        HttpExchange exchange, WorkbenchGraphQueries graphQueries
+    ) {
+<span class="fc" id="L137">        de.regelsuche.api.searchgraph.semantic.SemanticGraphViewMode mode =</span>
+<span class="fc" id="L138">            de.regelsuche.api.searchgraph.semantic.SemanticGraphViewMode.parse(</span>
+<span class="fc" id="L139">                queryParam(exchange, &quot;mode&quot;, &quot;semantic&quot;));</span>
+<span class="fc" id="L140">        de.regelsuche.api.searchgraph.semantic.SemanticMacroStepDisplay showMacroSteps =</span>
+<span class="fc" id="L141">            de.regelsuche.api.searchgraph.semantic.SemanticMacroStepDisplay.parse(</span>
+<span class="fc" id="L142">                queryParam(exchange, &quot;showMacroSteps&quot;, &quot;compact&quot;));</span>
+<span class="fc" id="L143">        boolean showLowSignal = parseBooleanParam(queryParam(exchange, &quot;showLowSignal&quot;, &quot;false&quot;));</span>
+<span class="fc" id="L144">        boolean showAlternatives = parseBooleanParam(queryParam(exchange, &quot;showAlternatives&quot;, &quot;true&quot;));</span>
+<span class="fc" id="L145">        boolean showVariants = parseBooleanParam(queryParam(exchange, &quot;showVariants&quot;, &quot;false&quot;));</span>
+<span class="fc" id="L146">        int maxAlternatives = parseIntParam(queryParam(exchange, &quot;maxAlternatives&quot;, &quot;12&quot;), 12);</span>
+<span class="fc" id="L147">        int maxVariantsPerCluster = parseIntParam(queryParam(exchange, &quot;maxVariantsPerCluster&quot;, &quot;8&quot;), 8);</span>
+<span class="fc" id="L148">        String pathId = queryParam(exchange, &quot;pathId&quot;, &quot;&quot;);</span>
+<span class="fc" id="L149">        return graphQueries.buildSemanticSearchGraph(</span>
+            mode,
+            showMacroSteps,
+            showLowSignal,
+            showAlternatives,
+            showVariants,
+            maxAlternatives,
+            maxVariantsPerCluster,
+            pathId
+        );
+    }
+
+    private void handlePathComparison(HttpExchange exchange) throws IOException {
+<span class="nc" id="L162">        String leftId = queryParam(exchange, &quot;left&quot;, &quot;&quot;);</span>
+<span class="nc" id="L163">        String rightId = queryParam(exchange, &quot;right&quot;, &quot;&quot;);</span>
+<span class="nc bnc" id="L164" title="All 4 branches missed.">        if (leftId.isBlank() || rightId.isBlank()) {</span>
+<span class="nc" id="L165">            sendStatus(exchange, 400, &quot;left and right query parameters are required&quot;);</span>
+<span class="nc" id="L166">            return;</span>
+        }
+<span class="nc" id="L168">        var transformations = graphStore.discoveredTransformations();</span>
+<span class="nc" id="L169">        var leftMatch = transformations.stream().filter(t -&gt; t.id().equals(leftId)).findFirst();</span>
+<span class="nc" id="L170">        var rightMatch = transformations.stream().filter(t -&gt; t.id().equals(rightId)).findFirst();</span>
+<span class="nc bnc" id="L171" title="All 4 branches missed.">        if (leftMatch.isEmpty() || rightMatch.isEmpty()) {</span>
+<span class="nc" id="L172">            sendStatus(exchange, 404, &quot;left or right path not found&quot;);</span>
+<span class="nc" id="L173">            return;</span>
+        }
+<span class="nc" id="L175">        de.regelsuche.paths.PathComparisonDto dto =</span>
+<span class="nc" id="L176">            new de.regelsuche.paths.PathComparisonService().compare(leftMatch.get(), rightMatch.get());</span>
+<span class="nc" id="L177">        sendJson(exchange, 200, pathComparisonToJson(dto));</span>
+<span class="nc" id="L178">    }</span>
+
+    private String pathComparisonToJson(de.regelsuche.paths.PathComparisonDto dto) {
+<span class="nc" id="L181">        JsonWriter writer = new JsonWriter();</span>
+<span class="nc" id="L182">        writer.beginObject();</span>
+<span class="nc" id="L183">        writer.property(&quot;leftPathId&quot;, dto.leftPathId());</span>
+<span class="nc" id="L184">        writer.property(&quot;rightPathId&quot;, dto.rightPathId());</span>
+<span class="nc" id="L185">        writer.stringArray(&quot;sharedNodes&quot;, dto.sharedNodes());</span>
+<span class="nc" id="L186">        writer.stringArray(&quot;sharedRules&quot;, dto.sharedRules());</span>
+<span class="nc" id="L187">        writer.stringArray(&quot;leftOnlySteps&quot;, dto.leftOnlySteps());</span>
+<span class="nc" id="L188">        writer.stringArray(&quot;rightOnlySteps&quot;, dto.rightOnlySteps());</span>
+<span class="nc" id="L189">        writer.array(&quot;leftScoreSeries&quot;, w -&gt; dto.leftScoreSeries().forEach(w::value));</span>
+<span class="nc" id="L190">        writer.array(&quot;rightScoreSeries&quot;, w -&gt; dto.rightScoreSeries().forEach(w::value));</span>
+<span class="nc" id="L191">        writer.property(&quot;leftTeachingScore&quot;, dto.leftTeachingScore());</span>
+<span class="nc" id="L192">        writer.property(&quot;rightTeachingScore&quot;, dto.rightTeachingScore());</span>
+<span class="nc" id="L193">        writer.property(&quot;leftProofStatus&quot;, dto.leftProofStatus().name());</span>
+<span class="nc" id="L194">        writer.property(&quot;rightProofStatus&quot;, dto.rightProofStatus().name());</span>
+<span class="nc" id="L195">        writer.property(&quot;leftAssumptionSteps&quot;, dto.leftAssumptionSteps());</span>
+<span class="nc" id="L196">        writer.property(&quot;rightAssumptionSteps&quot;, dto.rightAssumptionSteps());</span>
+<span class="nc" id="L197">        writer.property(&quot;shorterPath&quot;, dto.shorterPath());</span>
+<span class="nc" id="L198">        writer.property(&quot;teachingPreferredPath&quot;, dto.teachingPreferredPath());</span>
+<span class="nc" id="L199">        writer.property(&quot;fewerAssumptionsPath&quot;, dto.fewerAssumptionsPath());</span>
+<span class="nc" id="L200">        writer.endObject();</span>
+<span class="nc" id="L201">        return writer.toString();</span>
+    }
+
+    void handleIdentities(HttpExchange exchange) throws IOException {
+<span class="fc" id="L205">        String path = exchange.getRequestURI().getPath();</span>
+<span class="fc" id="L206">        String suffix = path.substring(&quot;/api/identities&quot;.length()).replaceFirst(&quot;^/&quot;, &quot;&quot;);</span>
+<span class="fc" id="L207">        de.regelsuche.mining.MacroRuleMiner macroMiner = new de.regelsuche.mining.MacroRuleMiner();</span>
+<span class="fc" id="L208">        de.regelsuche.mining.KnownRuleRepository known = new de.regelsuche.mining.KnownRuleRepository();</span>
+<span class="fc" id="L209">        var macros = macroMiner.mine(graphStore.discoveredTransformations());</span>
+
+<span class="pc bpc" id="L211" title="3 of 4 branches missed.">        if (suffix.endsWith(&quot;/promote&quot;) &amp;&amp; &quot;POST&quot;.equalsIgnoreCase(exchange.getRequestMethod())) {</span>
+<span class="nc" id="L212">            String identityId = suffix.substring(0, suffix.length() - &quot;/promote&quot;.length());</span>
+<span class="nc" id="L213">            var match = macros.stream().filter(m -&gt; m.id().equals(identityId)).findFirst();</span>
+<span class="nc bnc" id="L214" title="All 2 branches missed.">            if (match.isEmpty()) {</span>
+<span class="nc" id="L215">                sendStatus(exchange, 404, &quot;identity not found&quot;);</span>
+<span class="nc" id="L216">                return;</span>
+            }
+<span class="nc" id="L218">            var candidate = match.get();</span>
+            // Use the macro miner's own stable id rather than the truncated
+            // 32-bit hashCode (which can collide and overwrite existing rules).
+<span class="nc" id="L221">            String ruleId = &quot;macro-&quot; + candidate.id();</span>
+<span class="nc" id="L222">            de.regelsuche.inventory.ReusableRule rule = new de.regelsuche.inventory.ReusableRule(</span>
+                ruleId,
+<span class="nc" id="L224">                candidate.leftPattern(),</span>
+<span class="nc" id="L225">                candidate.rightPattern(),</span>
+<span class="nc" id="L226">                List.of(),</span>
+<span class="nc" id="L227">                candidate.proofStatus(),</span>
+<span class="nc" id="L228">                known.statusFor(candidate.leftPattern(), candidate.rightPattern()),</span>
+<span class="nc" id="L229">                candidate.occurrences(),</span>
+<span class="nc" id="L230">                candidate.compressionRatio(),</span>
+<span class="nc" id="L231">                java.time.Instant.now()</span>
+            );
+<span class="nc" id="L233">            inventoryRepository.save(rule);</span>
+            // Discovery+ domain tag: infer from the macro's atomic rule-id
+            // sequence (equation_*/inequality_*/calculus_*/linalg_* …) and
+            // store it as an inventory tag so the UI can filter by domain.
+<span class="nc" id="L237">            String domain = new de.regelsuche.mining.MacroDomainInferrer()</span>
+<span class="nc" id="L238">                .inferDomain(candidate);</span>
+<span class="nc" id="L239">            inventoryRepository.addTag(ruleId, domain);</span>
+<span class="nc" id="L240">            sendJson(exchange, 200,</span>
+<span class="nc" id="L241">                &quot;{\&quot;promotedRuleId\&quot;:\&quot;&quot; + escapeJson(ruleId) + &quot;\&quot;,\&quot;domain\&quot;:\&quot;&quot;</span>
+<span class="nc" id="L242">                    + escapeJson(domain) + &quot;\&quot;}&quot;);</span>
+<span class="nc" id="L243">            return;</span>
+        }
+<span class="pc bpc" id="L245" title="3 of 4 branches missed.">        if (!suffix.isEmpty() &amp;&amp; !&quot;GET&quot;.equalsIgnoreCase(exchange.getRequestMethod())) {</span>
+<span class="nc" id="L246">            sendStatus(exchange, 405, &quot;method not allowed&quot;);</span>
+<span class="nc" id="L247">            return;</span>
+        }
+
+        // GET /api/identities -&gt; list
+<span class="fc" id="L251">        de.regelsuche.mining.MacroDomainInferrer domainInferrer =</span>
+            new de.regelsuche.mining.MacroDomainInferrer();
+<span class="fc" id="L253">        JsonWriter writer = new JsonWriter();</span>
+<span class="fc" id="L254">        writer.beginObject();</span>
+<span class="fc" id="L255">        writer.array(&quot;identities&quot;, w -&gt; macros.forEach(macro -&gt; {</span>
+<span class="nc" id="L256">            var dto = de.regelsuche.api.IdentityReportDto.from(</span>
+<span class="nc" id="L257">                macro, known.statusFor(macro.leftPattern(), macro.rightPattern()));</span>
+<span class="nc" id="L258">            w.objectValue(inner -&gt; {</span>
+<span class="nc" id="L259">                inner.property(&quot;id&quot;, dto.id());</span>
+<span class="nc" id="L260">                inner.property(&quot;leftPattern&quot;, dto.leftPattern());</span>
+<span class="nc" id="L261">                inner.property(&quot;rightPattern&quot;, dto.rightPattern());</span>
+<span class="nc" id="L262">                inner.stringArray(&quot;ruleIdSequence&quot;, dto.ruleIdSequence());</span>
+<span class="nc" id="L263">                inner.property(&quot;occurrences&quot;, dto.occurrences());</span>
+<span class="nc" id="L264">                inner.property(&quot;compressionRatio&quot;, dto.compressionRatio());</span>
+<span class="nc" id="L265">                inner.property(&quot;proofStatus&quot;, dto.proofStatus().name());</span>
+<span class="nc" id="L266">                inner.property(&quot;knownRuleStatus&quot;, dto.knownRuleStatus().name());</span>
+<span class="nc" id="L267">                inner.stringArray(&quot;supportingTransformationIds&quot;, dto.supportingTransformationIds());</span>
+<span class="nc" id="L268">                inner.property(&quot;domain&quot;, domainInferrer.inferDomain(macro));</span>
+<span class="nc" id="L269">            });</span>
+<span class="nc" id="L270">        }));</span>
+<span class="fc" id="L271">        writer.endObject();</span>
+<span class="fc" id="L272">        sendJson(exchange, 200, writer.toString());</span>
+<span class="fc" id="L273">    }</span>
+
+    private String replayJson(DiscoveredTransformation path, de.regelsuche.api.PathReplayDto dto) {
+<span class="fc" id="L276">        var bibliography = exportService.literatureCatalog().numbering();</span>
+<span class="fc" id="L277">        JsonWriter writer = new JsonWriter();</span>
+<span class="fc" id="L278">        writer.beginObject();</span>
+<span class="fc" id="L279">        writer.property(&quot;pathId&quot;, dto.pathId());</span>
+<span class="fc" id="L280">        var historical = historicalReplay.latest;</span>
+<span class="pc bpc" id="L281" title="1 of 4 branches missed.">        if (historical != null &amp;&amp; historical.pathId().equals(path.id())) {</span>
+<span class="fc" id="L282">            writeConstructionSummary(writer, historical.summary());</span>
+        }
+<span class="fc" id="L284">        writer.property(&quot;alignedDerivationLatex&quot;, dto.alignedDerivationLatex());</span>
+<span class="fc" id="L285">        writer.property(&quot;alignedDerivationLatexWithDiff&quot;, dto.alignedDerivationLatexWithDiff());</span>
+<span class="fc" id="L286">        MathLayoutJsonWriter.write(writer, &quot;derivationLayout&quot;, dto.derivationLayout());</span>
+<span class="fc" id="L287">        writer.array(&quot;steps&quot;, w -&gt; {</span>
+<span class="fc bfc" id="L288" title="All 2 branches covered.">            for (int i = 0; i &lt; dto.steps().size(); i++) {</span>
+<span class="fc" id="L289">                var step = dto.steps().get(i);</span>
+<span class="fc" id="L290">                var retainedStep = path.steps().get(i);</span>
+<span class="fc" id="L291">                var citations = bibliography.forStep(path, retainedStep);</span>
+<span class="fc" id="L292">                w.objectValue(inner -&gt; {</span>
+<span class="fc" id="L293">                    inner.property(&quot;stepIndex&quot;, step.stepIndex());</span>
+<span class="fc" id="L294">                    inner.property(&quot;fromExpression&quot;, step.fromExpression());</span>
+<span class="fc" id="L295">                    inner.property(&quot;fromLatex&quot;, step.fromLatex());</span>
+<span class="fc" id="L296">                    inner.property(&quot;toExpression&quot;, step.toExpression());</span>
+<span class="fc" id="L297">                    inner.property(&quot;toLatex&quot;, step.toLatex());</span>
+<span class="fc" id="L298">                    inner.property(&quot;ruleId&quot;, step.ruleId());</span>
+<span class="fc bfc" id="L299" title="All 2 branches covered.">                    if (retainedStep.ruleRevision() != null) inner.property(&quot;ruleRevision&quot;, retainedStep.ruleRevision());</span>
+<span class="fc" id="L300">                    inner.property(&quot;literatureOccurrence&quot;, de.regelsuche.literature.RuleLiteratureCatalog.occurrence(path, retainedStep));</span>
+<span class="fc bfc" id="L301" title="All 2 branches covered.">                    if (!citations.isEmpty()) {</span>
+<span class="fc" id="L302">                        inner.array(&quot;citations&quot;, array -&gt; citations.forEach(citation -&gt; array.objectValue(item -&gt; item</span>
+<span class="fc" id="L303">                            .property(&quot;number&quot;, citation.number()).property(&quot;role&quot;, citation.role().name())</span>
+<span class="fc" id="L304">                            .property(&quot;label&quot;, citation.role().label()).property(&quot;relation&quot;, citation.relation().name())</span>
+<span class="fc" id="L305">                            .property(&quot;relationLabel&quot;, citation.relation().label())</span>
+<span class="fc" id="L306">                            .stringArray(&quot;assumptions&quot;, citation.assumptions()).property(&quot;rationale&quot;, citation.rationale()))));</span>
+                    }
+<span class="fc" id="L308">                    de.regelsuche.transform.RecordedExecution.writeOptional(inner, step.execution());</span>
+<span class="fc" id="L309">                    inner.property(&quot;ruleExplanation&quot;, step.ruleExplanation());</span>
+<span class="fc" id="L310">                    inner.property(&quot;scoreDelta&quot;, step.scoreDelta());</span>
+<span class="fc" id="L311">                    inner.property(&quot;equivalencePreserving&quot;, step.equivalencePreserving());</span>
+<span class="fc" id="L312">                    inner.property(&quot;comparatorFlipped&quot;, step.comparatorFlipped());</span>
+<span class="fc" id="L313">                    writeReplaySpanArray(inner, &quot;changedFromSpans&quot;, step.changedFromSpans());</span>
+<span class="fc" id="L314">                    writeReplaySpanArray(inner, &quot;changedToSpans&quot;, step.changedToSpans());</span>
+<span class="fc" id="L315">                    writeReplayMacroExpansion(inner, step.macroMoveExpansion());</span>
+<span class="fc" id="L316">                    MathLayoutJsonWriter.write(inner, &quot;layout&quot;, step.layout());</span>
+<span class="fc" id="L317">                });</span>
+            }
+<span class="fc" id="L319">        });</span>
+<span class="fc" id="L320">        var sources = bibliography.bibliography();</span>
+<span class="fc bfc" id="L321" title="All 2 branches covered.">        if (!sources.isEmpty()) {</span>
+<span class="fc" id="L322">            writer.array(&quot;sources&quot;, array -&gt; {</span>
+<span class="fc bfc" id="L323" title="All 2 branches covered.">                for (int i = 0; i &lt; sources.size(); i++) {</span>
+<span class="fc" id="L324">                    var source = sources.get(i);</span>
+<span class="fc" id="L325">                    int number = i + 1;</span>
+<span class="fc" id="L326">                    array.objectValue(item -&gt; item.property(&quot;number&quot;, number).property(&quot;id&quot;, source.id())</span>
+<span class="fc" id="L327">                        .property(&quot;description&quot;, source.description()).property(&quot;url&quot;, source.url())</span>
+<span class="fc" id="L328">                        .property(&quot;identifier&quot;, source.identifier()).property(&quot;version&quot;, source.version())</span>
+<span class="fc" id="L329">                        .property(&quot;locator&quot;, source.locator()));</span>
+                }
+<span class="fc" id="L331">            });</span>
+        }
+<span class="fc" id="L333">        writer.endObject();</span>
+<span class="fc" id="L334">        return writer.toString();</span>
+    }
+
+    private static void writeReplayMacroExpansion(
+        JsonWriter writer,
+        de.regelsuche.graph.replay.MacroMoveExpansion expansion
+    ) {
+<span class="fc bfc" id="L341" title="All 2 branches covered.">        if (expansion == null) {</span>
+<span class="fc" id="L342">            writer.nullProperty(&quot;macroMoveExpansion&quot;);</span>
+<span class="fc" id="L343">            return;</span>
+        }
+<span class="fc" id="L345">        writer.object(&quot;macroMoveExpansion&quot;, macro -&gt; {</span>
+<span class="fc" id="L346">            macro.property(&quot;macroRuleId&quot;, expansion.macroRuleId());</span>
+<span class="fc" id="L347">            macro.property(&quot;fromExpression&quot;, expansion.fromExpression());</span>
+<span class="fc" id="L348">            macro.property(&quot;toExpression&quot;, expansion.toExpression());</span>
+<span class="fc" id="L349">            macro.property(&quot;compressionRatio&quot;, expansion.compressionRatio());</span>
+<span class="fc" id="L350">            macro.property(&quot;expanded&quot;, expansion.expanded());</span>
+<span class="fc" id="L351">            macro.stringArray(&quot;supportingPathIds&quot;, expansion.supportingPathIds());</span>
+<span class="pc bpc" id="L352" title="1 of 2 branches missed.">            if (!expansion.assumptions().isEmpty()) macro.stringArray(&quot;assumptions&quot;, expansion.assumptions());</span>
+<span class="fc" id="L353">            macro.object(&quot;stats&quot;, stats -&gt; {</span>
+<span class="fc" id="L354">                stats.property(&quot;timesConsidered&quot;, expansion.stats().timesConsidered());</span>
+<span class="fc" id="L355">                stats.property(&quot;timesApplied&quot;, expansion.stats().timesApplied());</span>
+<span class="fc" id="L356">                stats.property(&quot;timesImprovedScore&quot;, expansion.stats().timesImprovedScore());</span>
+<span class="fc" id="L357">                stats.property(&quot;averageCostReduction&quot;, expansion.stats().averageCostReduction());</span>
+<span class="fc" id="L358">                stats.stringArray(&quot;usefulForGoals&quot;, expansion.stats().usefulForGoals());</span>
+<span class="fc" id="L359">            });</span>
+<span class="fc" id="L360">            macro.array(&quot;atomicSteps&quot;, steps -&gt; expansion.atomicSteps().forEach(step -&gt;</span>
+<span class="fc" id="L361">                steps.objectValue(inner -&gt; {</span>
+<span class="fc" id="L362">                    inner.property(&quot;index&quot;, step.index());</span>
+<span class="fc" id="L363">                    inner.property(&quot;beforeExpression&quot;, step.beforeExpression());</span>
+<span class="fc" id="L364">                    inner.property(&quot;afterExpression&quot;, step.afterExpression());</span>
+<span class="fc" id="L365">                    inner.property(&quot;ruleId&quot;, step.ruleId());</span>
+<span class="fc" id="L366">                    inner.property(&quot;ruleKind&quot;, step.ruleKind().name());</span>
+<span class="fc" id="L367">                    inner.property(&quot;scoreBefore&quot;, step.scoreBefore());</span>
+<span class="fc" id="L368">                    inner.property(&quot;scoreAfter&quot;, step.scoreAfter());</span>
+<span class="fc" id="L369">                    inner.property(&quot;equivalencePreserving&quot;, step.equivalencePreserving());</span>
+<span class="fc" id="L370">                    inner.property(&quot;explanation&quot;, step.explanation());</span>
+<span class="pc bpc" id="L371" title="1 of 2 branches missed.">                    if (!step.assumptions().isEmpty()) inner.stringArray(&quot;assumptions&quot;, step.assumptions());</span>
+<span class="fc" id="L372">                    de.regelsuche.transform.RecordedExecution.writeOptional(inner, step.execution());</span>
+<span class="fc" id="L373">                })));</span>
+<span class="fc" id="L374">        });</span>
+<span class="fc" id="L375">    }</span>
+
+    private static void writeReplaySpanArray(JsonWriter writer, String key, java.util.List&lt;int[]&gt; spans) {
+<span class="fc" id="L378">        writer.array(key, w -&gt; {</span>
+<span class="fc bfc" id="L379" title="All 2 branches covered.">            for (int[] span : spans) {</span>
+<span class="pc bpc" id="L380" title="1 of 2 branches missed.">                int start = span.length &gt; 0 ? span[0] : 0;</span>
+<span class="pc bpc" id="L381" title="1 of 2 branches missed.">                int length = span.length &gt; 1 ? span[1] : 0;</span>
+<span class="fc" id="L382">                w.arrayValue(inner -&gt; inner.value(start).value(length));</span>
+<span class="fc" id="L383">            }</span>
+<span class="fc" id="L384">        });</span>
+<span class="fc" id="L385">    }</span>
+
+    void handleGraph(HttpExchange exchange) throws IOException {
+<span class="nc" id="L388">        String path = exchange.getRequestURI().getPath();</span>
+<span class="nc" id="L389">        String suffix = path.substring(&quot;/api/graph&quot;.length()).replaceFirst(&quot;^/&quot;, &quot;&quot;);</span>
+<span class="nc bnc" id="L390" title="All 2 branches missed.">        if (suffix.isEmpty()) {</span>
+<span class="nc" id="L391">            sendText(exchange, 200, exportService.exportMermaid(graphStore.discoveredTransformations()));</span>
+        } else {
+<span class="nc" id="L393">            List&lt;DiscoveredTransformation&gt; filtered = graphStore.discoveredTransformations().stream()</span>
+<span class="nc" id="L394">                .filter(t -&gt; t.id().equals(suffix))</span>
+<span class="nc" id="L395">                .toList();</span>
+<span class="nc" id="L396">            sendText(exchange, 200, exportService.exportMermaid(filtered));</span>
+        }
+<span class="nc" id="L398">    }</span>
+
+    private static String dtoListToJson(String wrapper, List&lt;?&gt; dtos) {
+        // Reuse the existing export JSON shape for transformations.
+<span class="fc" id="L402">        StringBuilder builder = new StringBuilder(&quot;{\&quot;&quot; + wrapper + &quot;\&quot;:[&quot;);</span>
+<span class="fc bfc" id="L403" title="All 2 branches covered.">        for (int i = 0; i &lt; dtos.size(); i++) {</span>
+<span class="fc bfc" id="L404" title="All 2 branches covered.">            if (i &gt; 0) {</span>
+<span class="fc" id="L405">                builder.append(',');</span>
+            }
+<span class="fc" id="L407">            builder.append(singleDtoJson(dtos.get(i)));</span>
+        }
+<span class="fc" id="L409">        builder.append(&quot;]}&quot;);</span>
+<span class="fc" id="L410">        return builder.toString();</span>
+    }
+
+    private static String singleDtoJson(Object dto) {
+<span class="pc bpc" id="L414" title="1 of 2 branches missed.">        if (dto instanceof de.regelsuche.api.TransformationPathDto pathDto) {</span>
+<span class="fc" id="L415">            JsonWriter writer = new JsonWriter();</span>
+<span class="fc" id="L416">            writer.beginObject();</span>
+<span class="fc" id="L417">            writer.property(&quot;id&quot;, pathDto.id());</span>
+<span class="fc" id="L418">            writer.property(&quot;originalExpression&quot;, pathDto.originalExpression());</span>
+<span class="fc" id="L419">            writer.property(&quot;improvedExpression&quot;, pathDto.improvedExpression());</span>
+<span class="fc" id="L420">            writer.property(&quot;originalScore&quot;, pathDto.originalScore());</span>
+<span class="fc" id="L421">            writer.property(&quot;improvedScore&quot;, pathDto.improvedScore());</span>
+<span class="fc" id="L422">            writer.property(&quot;totalImprovement&quot;, pathDto.totalImprovement());</span>
+<span class="fc" id="L423">            writer.property(&quot;validationStatus&quot;, pathDto.validationStatus());</span>
+<span class="pc bpc" id="L424" title="1 of 2 branches missed.">            writer.property(&quot;discoveredAt&quot;, pathDto.discoveredAt() == null ? &quot;&quot; : pathDto.discoveredAt().toString());</span>
+<span class="fc" id="L425">            writer.array(&quot;steps&quot;, w -&gt; pathDto.steps().forEach(step -&gt;</span>
+<span class="fc" id="L426">                w.objectValue(inner -&gt; {</span>
+<span class="fc" id="L427">                    inner.property(&quot;index&quot;, step.index());</span>
+<span class="fc" id="L428">                    inner.property(&quot;beforeExpression&quot;, step.beforeExpression());</span>
+<span class="fc" id="L429">                    inner.property(&quot;afterExpression&quot;, step.afterExpression());</span>
+<span class="fc" id="L430">                    inner.property(&quot;ruleId&quot;, step.ruleId());</span>
+<span class="fc" id="L431">                    inner.property(&quot;ruleKind&quot;, step.ruleKind());</span>
+<span class="fc" id="L432">                    inner.property(&quot;scoreBefore&quot;, step.scoreBefore());</span>
+<span class="fc" id="L433">                    inner.property(&quot;scoreAfter&quot;, step.scoreAfter());</span>
+<span class="fc" id="L434">                    inner.property(&quot;equivalencePreserving&quot;, step.equivalencePreserving());</span>
+<span class="fc" id="L435">                })));</span>
+<span class="fc" id="L436">            writer.endObject();</span>
+<span class="fc" id="L437">            return writer.toString();</span>
+        }
+<span class="nc" id="L439">        return &quot;{}&quot;;</span>
+    }
+
+    private static String escapeJson(String value) {
+<span class="nc" id="L443">        return value.replace(&quot;\\&quot;, &quot;\\\\&quot;).replace(&quot;\&quot;&quot;, &quot;\\\&quot;&quot;);</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

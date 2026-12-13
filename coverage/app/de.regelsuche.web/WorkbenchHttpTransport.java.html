@@ -1,0 +1,303 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../../jacoco-resources/report.gif" type="image/gif"/><title>WorkbenchHttpTransport.java</title><link rel="stylesheet" href="../../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../../index.html" class="el_report">Regelsuche Coverage</a> &gt; <a href="../index.html" class="el_bundle">app</a> &gt; <a href="index.source.html" class="el_package">de.regelsuche.web</a> &gt; <span class="el_source">WorkbenchHttpTransport.java</span></div><h1>WorkbenchHttpTransport.java</h1><pre class="source lang-java linenums">package de.regelsuche.web;
+
+import com.sun.net.httpserver.BasicAuthenticator;
+import com.sun.net.httpserver.HttpContext;
+import com.sun.net.httpserver.HttpExchange;
+import com.sun.net.httpserver.HttpHandler;
+import com.sun.net.httpserver.HttpServer;
+import com.sun.net.httpserver.HttpsConfigurator;
+import com.sun.net.httpserver.HttpsServer;
+import de.regelsuche.http.BoundedRequestBody;
+import de.regelsuche.http.StreamingJsonRequestBody;
+import de.regelsuche.json.JsonWriter;
+import java.io.ByteArrayOutputStream;
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.OutputStream;
+import java.net.InetSocketAddress;
+import java.net.URLDecoder;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.security.KeyStore;
+import java.util.HashMap;
+import java.util.Map;
+import javax.net.ssl.KeyManagerFactory;
+import javax.net.ssl.SSLContext;
+
+/** Embedded HTTP lifecycle, decoding, assets and the authorization, TLS and OpenAPI boundary. */
+final class WorkbenchHttpTransport {
+    private final String host;
+    private final int port;
+    private final WebSecurityConfig securityConfig;
+    private HttpServer server;
+
+<span class="fc" id="L34">    WorkbenchHttpTransport(String host, int port, WebSecurityConfig securityConfig) {</span>
+<span class="fc" id="L35">        this.host = host;</span>
+<span class="fc" id="L36">        this.port = port;</span>
+<span class="fc" id="L37">        this.securityConfig = securityConfig;</span>
+<span class="fc" id="L38">    }</span>
+
+    void start(Map&lt;String, HttpHandler&gt; handlers) throws IOException {
+<span class="pc bpc" id="L41" title="1 of 2 branches missed.">        if (securityConfig.isTlsEnabled()) {</span>
+<span class="nc" id="L42">            HttpsServer httpsServer = HttpsServer.create(new InetSocketAddress(host, port), 0);</span>
+<span class="nc" id="L43">            httpsServer.setHttpsConfigurator(buildHttpsConfigurator(securityConfig));</span>
+<span class="nc" id="L44">            server = httpsServer;</span>
+<span class="nc" id="L45">        } else {</span>
+<span class="fc" id="L46">            server = HttpServer.create(new InetSocketAddress(host, port), 0);</span>
+        }
+<span class="fc" id="L48">        OpenApiRouteRegistry routeRegistry = OpenApiRouteRegistry.load();</span>
+<span class="fc" id="L49">        registerApiContexts(routeRegistry, handlers);</span>
+<span class="fc" id="L50">        secure(server.createContext(&quot;/&quot;, this::handleStatic));</span>
+<span class="fc" id="L51">        server.setExecutor(null);</span>
+<span class="fc" id="L52">        server.start();</span>
+<span class="fc" id="L53">    }</span>
+
+    private void registerApiContexts(OpenApiRouteRegistry routeRegistry, Map&lt;String, HttpHandler&gt; handlers) {
+<span class="pc bpc" id="L56" title="1 of 2 branches missed.">        if (!handlers.keySet().equals(routeRegistry.contexts())) {</span>
+<span class="nc" id="L57">            throw new IllegalStateException(&quot;OpenAPI contexts do not match server handlers: handlers=&quot;</span>
+<span class="nc" id="L58">                + handlers.keySet() + &quot;, openApi=&quot; + routeRegistry.contexts());</span>
+        }
+<span class="fc" id="L60">        handlers.forEach((context, handler) -&gt; secure(server.createContext(</span>
+            context,
+<span class="fc" id="L62">            enforceOpenApiRoute(routeRegistry, context, handler)</span>
+        )));
+<span class="fc" id="L64">    }</span>
+
+    private HttpHandler enforceOpenApiRoute(
+        OpenApiRouteRegistry routeRegistry,
+        String context,
+        HttpHandler delegate
+    ) {
+<span class="fc" id="L71">        return exchange -&gt; {</span>
+<span class="fc" id="L72">            OpenApiRouteRegistry.Match match = routeRegistry.match(</span>
+                context,
+<span class="fc" id="L74">                exchange.getRequestURI().getPath(),</span>
+<span class="fc" id="L75">                exchange.getRequestMethod()</span>
+            );
+<span class="fc bfc" id="L77" title="All 2 branches covered.">            if (match.status() == OpenApiRouteRegistry.MatchStatus.NOT_FOUND) {</span>
+<span class="fc" id="L78">                sendStatus(exchange, 404, &quot;API route not found&quot;);</span>
+<span class="fc" id="L79">                return;</span>
+            }
+<span class="fc bfc" id="L81" title="All 2 branches covered.">            if (match.status() == OpenApiRouteRegistry.MatchStatus.METHOD_NOT_ALLOWED) {</span>
+<span class="fc" id="L82">                exchange.getResponseHeaders().set(&quot;Allow&quot;, String.join(&quot;, &quot;, match.allowedMethods()));</span>
+<span class="fc" id="L83">                sendStatus(exchange, 405, &quot;method not allowed&quot;);</span>
+<span class="fc" id="L84">                return;</span>
+            }
+            try {
+<span class="fc" id="L87">                delegate.handle(exchange);</span>
+<span class="fc" id="L88">            } catch (BoundedRequestBody.PayloadTooLargeException exception) {</span>
+<span class="fc" id="L89">                sendPayloadTooLarge(exchange, exception.limitBytes());</span>
+<span class="fc" id="L90">            } catch (StreamingJsonRequestBody.MalformedJsonRequestException exception) {</span>
+<span class="fc" id="L91">                sendStatus(exchange, 400, &quot;invalid JSON request body&quot;);</span>
+<span class="fc" id="L92">            }</span>
+<span class="fc" id="L93">        };</span>
+    }
+
+    private void secure(HttpContext context) {
+<span class="fc bfc" id="L97" title="All 2 branches covered.">        if (!securityConfig.isAuthEnabled()) {</span>
+<span class="fc" id="L98">            return;</span>
+        }
+<span class="fc" id="L100">        context.setAuthenticator(new BasicAuthenticator(securityConfig.realm()) {</span>
+            @Override
+            public boolean checkCredentials(String suppliedUsername, String suppliedPassword) {
+<span class="pc bpc" id="L103" title="1 of 2 branches missed.">                return constantTimeEquals(suppliedUsername, securityConfig.username())</span>
+<span class="fc bfc" id="L104" title="All 2 branches covered.">                    &amp;&amp; constantTimeEquals(suppliedPassword, securityConfig.password());</span>
+            }
+        });
+<span class="fc" id="L107">    }</span>
+
+    private static boolean constantTimeEquals(String left, String right) {
+<span class="pc bpc" id="L110" title="2 of 4 branches missed.">        if (left == null || right == null) {</span>
+<span class="nc" id="L111">            return false;</span>
+        }
+<span class="fc" id="L113">        byte[] a = left.getBytes(StandardCharsets.UTF_8);</span>
+<span class="fc" id="L114">        byte[] b = right.getBytes(StandardCharsets.UTF_8);</span>
+<span class="fc bfc" id="L115" title="All 2 branches covered.">        if (a.length != b.length) {</span>
+            // Still iterate to avoid trivially leaking length differences via timing.
+<span class="fc" id="L117">            int diff = a.length ^ b.length;</span>
+<span class="fc bfc" id="L118" title="All 2 branches covered.">            for (int i = 0; i &lt; Math.min(a.length, b.length); i++) {</span>
+<span class="fc" id="L119">                diff |= a[i] ^ b[i];</span>
+            }
+<span class="pc bpc" id="L121" title="1 of 2 branches missed.">            return diff == 0;</span>
+        }
+<span class="fc" id="L123">        int diff = 0;</span>
+<span class="fc bfc" id="L124" title="All 2 branches covered.">        for (int i = 0; i &lt; a.length; i++) {</span>
+<span class="fc" id="L125">            diff |= a[i] ^ b[i];</span>
+        }
+<span class="pc bpc" id="L127" title="1 of 2 branches missed.">        return diff == 0;</span>
+    }
+
+    private static HttpsConfigurator buildHttpsConfigurator(WebSecurityConfig config) {
+        try {
+<span class="nc" id="L132">            KeyStore keystore = KeyStore.getInstance(config.keystoreType());</span>
+<span class="nc" id="L133">            try (InputStream input = Files.newInputStream(config.keystorePath())) {</span>
+<span class="nc" id="L134">                keystore.load(input, config.keystorePassword());</span>
+            }
+            KeyManagerFactory keyManagerFactory =
+<span class="nc" id="L137">                KeyManagerFactory.getInstance(KeyManagerFactory.getDefaultAlgorithm());</span>
+<span class="nc" id="L138">            keyManagerFactory.init(keystore, config.keystorePassword());</span>
+<span class="nc" id="L139">            SSLContext sslContext = SSLContext.getInstance(&quot;TLS&quot;);</span>
+<span class="nc" id="L140">            sslContext.init(keyManagerFactory.getKeyManagers(), null, null);</span>
+<span class="nc" id="L141">            return new HttpsConfigurator(sslContext);</span>
+<span class="nc" id="L142">        } catch (Exception ex) {</span>
+<span class="nc" id="L143">            throw new IllegalStateException(&quot;Unable to initialize TLS context&quot;, ex);</span>
+        }
+    }
+
+    void stop() {
+<span class="pc bpc" id="L148" title="1 of 2 branches missed.">        if (server != null) server.stop(0);</span>
+<span class="fc" id="L149">    }</span>
+
+    public int boundPort() {
+<span class="pc bpc" id="L152" title="1 of 2 branches missed.">        return server == null ? -1 : server.getAddress().getPort();</span>
+    }
+
+    static int parseIntParam(String value, int fallback) {
+        try {
+<span class="fc" id="L157">            return Integer.parseInt(value);</span>
+<span class="fc" id="L158">        } catch (NumberFormatException ex) {</span>
+<span class="fc" id="L159">            return fallback;</span>
+        }
+    }
+
+    static boolean parseBooleanParam(String value) {
+<span class="fc bfc" id="L164" title="All 6 branches covered.">        return &quot;true&quot;.equalsIgnoreCase(value) || &quot;1&quot;.equals(value) || &quot;yes&quot;.equalsIgnoreCase(value);</span>
+    }
+
+    static String queryParam(HttpExchange exchange, String name, String fallback) {
+<span class="fc" id="L168">        String query = exchange.getRequestURI().getRawQuery();</span>
+<span class="pc bpc" id="L169" title="1 of 4 branches missed.">        if (query == null || query.isBlank()) {</span>
+<span class="fc" id="L170">            return fallback;</span>
+        }
+<span class="fc" id="L172">        Map&lt;String, String&gt; parsed = new HashMap&lt;&gt;();</span>
+<span class="fc bfc" id="L173" title="All 2 branches covered.">        for (String part : query.split(&quot;&amp;&quot;)) {</span>
+<span class="fc" id="L174">            int idx = part.indexOf('=');</span>
+<span class="fc bfc" id="L175" title="All 2 branches covered.">            if (idx &gt; 0) {</span>
+<span class="fc" id="L176">                String rawValue = part.substring(idx + 1);</span>
+                String decoded;
+                try {
+<span class="fc" id="L179">                    decoded = URLDecoder.decode(rawValue, StandardCharsets.UTF_8);</span>
+<span class="nc" id="L180">                } catch (IllegalArgumentException ex) {</span>
+<span class="nc" id="L181">                    decoded = rawValue;</span>
+<span class="fc" id="L182">                }</span>
+<span class="fc" id="L183">                parsed.put(part.substring(0, idx), decoded);</span>
+            }
+        }
+<span class="fc" id="L186">        return parsed.getOrDefault(name, fallback);</span>
+    }
+
+    static void sendPayloadTooLarge(HttpExchange exchange, int limitBytes) throws IOException {
+<span class="fc" id="L190">        JsonWriter writer = new JsonWriter().beginObject()</span>
+<span class="fc" id="L191">            .property(&quot;error&quot;, true)</span>
+<span class="fc" id="L192">            .property(&quot;code&quot;, &quot;PAYLOAD_TOO_LARGE&quot;)</span>
+<span class="fc" id="L193">            .property(&quot;message&quot;, &quot;request body exceeds configured limit&quot;)</span>
+<span class="fc" id="L194">            .property(&quot;limitBytes&quot;, limitBytes)</span>
+<span class="fc" id="L195">            .endObject();</span>
+<span class="fc" id="L196">        exchange.getResponseHeaders().set(&quot;Cache-Control&quot;, &quot;no-store&quot;);</span>
+<span class="fc" id="L197">        sendJson(exchange, 413, writer.toString());</span>
+<span class="fc" id="L198">    }</span>
+
+    static void sendJson(HttpExchange exchange, int status, String body) throws IOException {
+<span class="fc" id="L201">        send(exchange, status, &quot;application/json; charset=utf-8&quot;, body);</span>
+<span class="fc" id="L202">    }</span>
+
+    static void sendText(HttpExchange exchange, int status, String body) throws IOException {
+<span class="fc" id="L205">        send(exchange, status, &quot;text/plain; charset=utf-8&quot;, body);</span>
+<span class="fc" id="L206">    }</span>
+
+    static void sendStatus(HttpExchange exchange, int status, String body) throws IOException {
+<span class="fc" id="L209">        send(exchange, status, &quot;text/plain; charset=utf-8&quot;, body);</span>
+<span class="fc" id="L210">    }</span>
+
+    static void send(HttpExchange exchange, int status, String contentType, String body) throws IOException {
+<span class="fc" id="L213">        byte[] bytes = body.getBytes(StandardCharsets.UTF_8);</span>
+<span class="fc" id="L214">        exchange.getResponseHeaders().add(&quot;Content-Type&quot;, contentType);</span>
+<span class="fc" id="L215">        exchange.sendResponseHeaders(status, bytes.length);</span>
+<span class="fc" id="L216">        try (OutputStream stream = exchange.getResponseBody()) {</span>
+<span class="fc" id="L217">            stream.write(bytes);</span>
+        }
+<span class="fc" id="L219">    }</span>
+
+    private void handleStatic(HttpExchange exchange) throws IOException {
+<span class="fc" id="L222">        String path = exchange.getRequestURI().getPath();</span>
+<span class="fc bfc" id="L223" title="All 2 branches covered.">        if (path.contains(&quot;..&quot;)) {</span>
+<span class="fc" id="L224">            sendStatus(exchange, 400, &quot;bad request&quot;);</span>
+<span class="fc" id="L225">            return;</span>
+        }
+<span class="fc bfc" id="L227" title="All 4 branches covered.">        if (&quot;/&quot;.equals(path) || &quot;/index.html&quot;.equals(path)) {</span>
+<span class="fc" id="L228">            sendStaticResource(exchange, &quot;/web/index.html&quot;, &quot;text/html; charset=utf-8&quot;);</span>
+<span class="fc bfc" id="L229" title="All 2 branches covered.">        } else if (path.startsWith(&quot;/static/&quot;)) {</span>
+<span class="fc" id="L230">            String resource = &quot;/web&quot; + path.substring(&quot;/static&quot;.length());</span>
+<span class="fc" id="L231">            sendStaticResource(exchange, resource, mimeFor(resource));</span>
+<span class="fc bfc" id="L232" title="All 2 branches covered.">        } else if (path.startsWith(&quot;/vendor/&quot;)</span>
+<span class="fc bfc" id="L233" title="All 2 branches covered.">            || path.equals(&quot;/app.js&quot;)</span>
+<span class="fc bfc" id="L234" title="All 2 branches covered.">            || path.equals(&quot;/workbench-entry.js&quot;)</span>
+<span class="fc bfc" id="L235" title="All 2 branches covered.">            || path.equals(&quot;/formula-input.js&quot;)</span>
+<span class="fc bfc" id="L236" title="All 2 branches covered.">            || path.equals(&quot;/style.css&quot;)</span>
+<span class="fc bfc" id="L237" title="All 2 branches covered.">            || path.equals(&quot;/run-workspace-state.js&quot;)</span>
+<span class="fc bfc" id="L238" title="All 2 branches covered.">            || path.equals(&quot;/candidate-dossier-state.js&quot;)</span>
+<span class="fc bfc" id="L239" title="All 2 branches covered.">            || path.equals(&quot;/candidate-dossier.js&quot;)</span>
+<span class="fc bfc" id="L240" title="All 2 branches covered.">            || path.equals(&quot;/candidate-occurrence-review.js&quot;)</span>
+<span class="fc bfc" id="L241" title="All 2 branches covered.">            || path.equals(&quot;/native-search-workspace.js&quot;)</span>
+<span class="fc bfc" id="L242" title="All 2 branches covered.">            || path.equals(&quot;/run-workspace.js&quot;)</span>
+<span class="fc bfc" id="L243" title="All 2 branches covered.">            || path.equals(&quot;/run-workspace.css&quot;)</span>
+<span class="fc bfc" id="L244" title="All 2 branches covered.">            || path.equals(&quot;/rule-radar.js&quot;)</span>
+<span class="pc bpc" id="L245" title="1 of 2 branches missed.">            || path.equals(&quot;/rule-radar.css&quot;)</span>
+<span class="nc bnc" id="L246" title="All 2 branches missed.">            || path.equals(&quot;/discovery-domains.html&quot;)</span>
+<span class="nc bnc" id="L247" title="All 2 branches missed.">            || path.equals(&quot;/discovery-domains.js&quot;)</span>
+<span class="nc bnc" id="L248" title="All 2 branches missed.">            || path.equals(&quot;/discovery-domains.css&quot;)) {</span>
+<span class="fc" id="L249">            sendStaticResource(exchange, &quot;/web&quot; + path, mimeFor(path));</span>
+        } else {
+<span class="nc" id="L251">            sendStatus(exchange, 404, &quot;not found&quot;);</span>
+        }
+<span class="fc" id="L253">    }</span>
+
+    private String mimeFor(String resource) {
+<span class="fc bfc" id="L256" title="All 2 branches covered.">        if (resource.endsWith(&quot;.html&quot;)) {</span>
+<span class="fc" id="L257">            return &quot;text/html; charset=utf-8&quot;;</span>
+        }
+<span class="fc bfc" id="L259" title="All 2 branches covered.">        if (resource.endsWith(&quot;.js&quot;)) {</span>
+<span class="fc" id="L260">            return &quot;application/javascript; charset=utf-8&quot;;</span>
+        }
+<span class="fc bfc" id="L262" title="All 2 branches covered.">        if (resource.endsWith(&quot;.css&quot;)) {</span>
+<span class="fc" id="L263">            return &quot;text/css; charset=utf-8&quot;;</span>
+        }
+<span class="pc bpc" id="L265" title="1 of 6 branches missed.">        if (resource.endsWith(&quot;.txt&quot;) || resource.endsWith(&quot;/LICENSE&quot;) || resource.endsWith(&quot;/NOTICE&quot;)) {</span>
+<span class="fc" id="L266">            return &quot;text/plain; charset=utf-8&quot;;</span>
+        }
+<span class="pc bpc" id="L268" title="1 of 2 branches missed.">        if (resource.endsWith(&quot;.woff2&quot;)) {</span>
+<span class="nc" id="L269">            return &quot;font/woff2&quot;;</span>
+        }
+<span class="pc bpc" id="L271" title="1 of 2 branches missed.">        if (resource.endsWith(&quot;.woff&quot;)) {</span>
+<span class="nc" id="L272">            return &quot;font/woff&quot;;</span>
+        }
+<span class="pc bpc" id="L274" title="1 of 2 branches missed.">        if (resource.endsWith(&quot;.ttf&quot;)) {</span>
+<span class="nc" id="L275">            return &quot;font/ttf&quot;;</span>
+        }
+<span class="pc bpc" id="L277" title="1 of 2 branches missed.">        if (resource.endsWith(&quot;.svg&quot;)) {</span>
+<span class="nc" id="L278">            return &quot;image/svg+xml&quot;;</span>
+        }
+<span class="pc bpc" id="L280" title="3 of 4 branches missed.">        if (resource.endsWith(&quot;.json&quot;) || resource.endsWith(&quot;.map&quot;)) {</span>
+<span class="fc" id="L281">            return &quot;application/json; charset=utf-8&quot;;</span>
+        }
+<span class="nc" id="L283">        return &quot;application/octet-stream&quot;;</span>
+    }
+
+    private void sendStaticResource(HttpExchange exchange, String resource, String contentType) throws IOException {
+<span class="fc" id="L287">        try (InputStream stream = WorkbenchHttpTransport.class.getResourceAsStream(resource)) {</span>
+<span class="fc bfc" id="L288" title="All 2 branches covered.">            if (stream == null) {</span>
+<span class="fc" id="L289">                sendStatus(exchange, 404, &quot;missing resource: &quot; + resource);</span>
+<span class="fc" id="L290">                return;</span>
+            }
+<span class="fc" id="L292">            ByteArrayOutputStream buffer = new ByteArrayOutputStream();</span>
+<span class="fc" id="L293">            stream.transferTo(buffer);</span>
+<span class="fc" id="L294">            byte[] bytes = buffer.toByteArray();</span>
+<span class="fc" id="L295">            exchange.getResponseHeaders().add(&quot;Content-Type&quot;, contentType);</span>
+<span class="fc" id="L296">            exchange.sendResponseHeaders(200, bytes.length);</span>
+<span class="fc" id="L297">            try (OutputStream body = exchange.getResponseBody()) {</span>
+<span class="fc" id="L298">                body.write(bytes);</span>
+            }
+<span class="pc bpc" id="L300" title="1 of 2 branches missed.">        }</span>
+<span class="fc" id="L301">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

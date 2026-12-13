@@ -45,7 +45,7 @@ public record SearchGraphNodeDto(
 <span class="fc bfc" id="L45" title="All 2 branches covered.">            if (!latex.isBlank()) {</span>
 <span class="fc" id="L46">                expressionLatex = latex;</span>
             } else {
-<span class="fc" id="L48">                expressionLatex = de.regelsuche.export.MathPresentation.DEFAULT.latex(expression);</span>
+<span class="fc" id="L48">                expressionLatex = de.regelsuche.presentation.MathPresentation.DEFAULT.latex(expression);</span>
             }
         }
 <span class="fc" id="L51">    }</span>
@@ -97,16 +97,16 @@ public record SearchGraphNodeDto(
 <span class="fc" id="L97">    }</span>
 
     /**
-     * Stage 5 — structured {@link de.regelsuche.export.layout.MathLayout MathLayout}
+     * Stage 5 — structured {@link de.regelsuche.presentation.MathLayout MathLayout}
      * for the node's expression. Derived on demand from {@link #expressionLatex()}
-     * via {@link de.regelsuche.export.MathPresentation#layout(String)} with an
+     * via {@link de.regelsuche.presentation.MathPresentation#layout(String)} with an
      * ARIA label sourced from the raw {@link #expression()}. Layout-aware
      * front-end overlays consume this via {@code renderMathLayout(layout, host)}.
      */
-    public de.regelsuche.export.layout.MathLayout layout() {
-<span class="fc" id="L107">        return de.regelsuche.export.layout.MathLayout.fromLatexFragment(</span>
+    public de.regelsuche.presentation.MathLayout layout() {
+<span class="fc" id="L107">        return de.regelsuche.presentation.MathLayout.fromLatexFragment(</span>
             expressionLatex,
-<span class="fc" id="L109">            de.regelsuche.export.layout.AstAriaRenderer.ariaLabel(expression)</span>
+<span class="fc" id="L109">            de.regelsuche.presentation.AstAriaRenderer.ariaLabel(expression)</span>
         );
     }
 }

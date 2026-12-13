@@ -1,0 +1,140 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../../jacoco-resources/report.gif" type="image/gif"/><title>PluginRoutes.java</title><link rel="stylesheet" href="../../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../../index.html" class="el_report">Regelsuche Coverage</a> &gt; <a href="../index.html" class="el_bundle">app</a> &gt; <a href="index.source.html" class="el_package">de.regelsuche.web</a> &gt; <span class="el_source">PluginRoutes.java</span></div><h1>PluginRoutes.java</h1><pre class="source lang-java linenums">package de.regelsuche.web;
+
+import com.sun.net.httpserver.HttpExchange;
+import de.regelsuche.json.JsonWriter;
+import de.regelsuche.plugin.PluginCatalogEntry;
+import de.regelsuche.plugin.PluginRuntime;
+import de.regelsuche.plugin.PluginRuntimeConfig;
+import java.io.IOException;
+import static de.regelsuche.web.WorkbenchHttpTransport.queryParam;
+import static de.regelsuche.web.WorkbenchHttpTransport.sendJson;
+import static de.regelsuche.web.WorkbenchHttpTransport.sendStatus;
+
+/** Read-only inspection of the legacy rewrite-plugin runtime. */
+final class PluginRoutes {
+    private final PluginRuntimeConfig pluginRuntimeConfig;
+
+<span class="fc" id="L17">    PluginRoutes(PluginRuntimeConfig pluginRuntimeConfig) {</span>
+<span class="fc" id="L18">        this.pluginRuntimeConfig = pluginRuntimeConfig;</span>
+<span class="fc" id="L19">    }</span>
+
+    void handlePlugins(HttpExchange exchange) throws IOException {
+<span class="pc bpc" id="L22" title="1 of 2 branches missed.">        if (!&quot;GET&quot;.equalsIgnoreCase(exchange.getRequestMethod())) {</span>
+<span class="nc" id="L23">            sendStatus(exchange, 405, &quot;method not allowed&quot;);</span>
+<span class="nc" id="L24">            return;</span>
+        }
+<span class="fc" id="L26">        String suffix = exchange.getRequestURI().getPath().substring(&quot;/api/plugins&quot;.length()).replaceFirst(&quot;^/&quot;, &quot;&quot;);</span>
+<span class="fc" id="L27">        String activeProfile = queryParam(exchange, &quot;profile&quot;,</span>
+<span class="pc bpc" id="L28" title="1 of 2 branches missed.">            pluginRuntimeConfig.activeProfile() == null ? &quot;&quot; : pluginRuntimeConfig.activeProfile());</span>
+<span class="fc" id="L29">        try (PluginRuntime runtime = new PluginRuntime(new PluginRuntimeConfig(</span>
+<span class="fc" id="L30">            pluginRuntimeConfig.pluginsDirectory(),</span>
+<span class="fc" id="L31">            pluginRuntimeConfig.rulesDirectory(),</span>
+<span class="fc" id="L32">            pluginRuntimeConfig.loadClasspathPlugins(),</span>
+<span class="fc" id="L33">            pluginRuntimeConfig.disabledPluginIds(),</span>
+<span class="fc" id="L34">            pluginRuntimeConfig.disabledRuleIds(),</span>
+            activeProfile
+        ))) {
+<span class="fc bfc" id="L37" title="All 2 branches covered.">            if (suffix.isEmpty()) {</span>
+<span class="fc" id="L38">                sendJson(exchange, 200, renderPluginRuntimeJson(runtime));</span>
+<span class="fc" id="L39">                return;</span>
+            }
+<span class="pc bpc" id="L41" title="1 of 3 branches missed.">            switch (suffix) {</span>
+<span class="fc" id="L42">                case &quot;rules&quot; -&gt; sendJson(exchange, 200, renderPluginRulesJson(runtime));</span>
+<span class="fc" id="L43">                case &quot;profiles&quot; -&gt; sendJson(exchange, 200, renderPluginProfilesJson(runtime));</span>
+<span class="nc" id="L44">                default -&gt; sendStatus(exchange, 404, &quot;unknown plugin endpoint: &quot; + suffix);</span>
+            }
+<span class="fc" id="L46">        }</span>
+<span class="fc" id="L47">    }</span>
+
+    private String renderPluginRuntimeJson(PluginRuntime runtime) {
+<span class="fc" id="L50">        JsonWriter writer = new JsonWriter();</span>
+<span class="fc" id="L51">        writer.beginObject();</span>
+<span class="pc bpc" id="L52" title="1 of 2 branches missed.">        writer.property(&quot;activeProfile&quot;, runtime.activeProfile() == null ? &quot;&quot; : runtime.activeProfile());</span>
+<span class="fc" id="L53">        writer.array(&quot;plugins&quot;, array -&gt; runtime.loadedPlugins().forEach(plugin -&gt; {</span>
+<span class="fc" id="L54">            PluginCatalogEntry entry = PluginCatalogEntry.from(plugin);</span>
+<span class="fc" id="L55">            array.objectValue(inner -&gt; {</span>
+<span class="fc" id="L56">                inner.property(&quot;id&quot;, entry.id());</span>
+<span class="fc" id="L57">                inner.property(&quot;name&quot;, entry.name());</span>
+<span class="fc" id="L58">                inner.property(&quot;version&quot;, entry.version());</span>
+<span class="fc" id="L59">                inner.property(&quot;source&quot;, entry.source());</span>
+<span class="fc" id="L60">                inner.property(&quot;enabled&quot;, entry.enabled());</span>
+<span class="fc" id="L61">                inner.property(&quot;apiVersion&quot;, entry.apiVersion());</span>
+<span class="fc" id="L62">                inner.property(&quot;minimumCoreVersion&quot;, entry.minimumCoreVersion());</span>
+<span class="fc" id="L63">                inner.property(&quot;compatibility&quot;, entry.compatibility());</span>
+<span class="fc" id="L64">                inner.stringArray(&quot;compatibilityIssues&quot;, entry.compatibilityIssues());</span>
+<span class="fc" id="L65">                inner.stringArray(&quot;capabilities&quot;, entry.capabilities());</span>
+<span class="fc" id="L66">                inner.array(&quot;dependencies&quot;, dependencies -&gt; entry.dependencies().forEach(dependency -&gt;</span>
+<span class="fc" id="L67">                dependencies.objectValue(value -&gt; {</span>
+<span class="fc" id="L68">                    value.property(&quot;pluginId&quot;, dependency.pluginId());</span>
+<span class="fc" id="L69">                    value.property(&quot;versionConstraint&quot;, dependency.versionConstraint());</span>
+<span class="fc" id="L70">                    value.property(&quot;optional&quot;, dependency.optional());</span>
+<span class="fc" id="L71">                    value.property(&quot;status&quot;, dependency.status());</span>
+<span class="fc" id="L72">                })</span>
+                ));
+<span class="fc" id="L74">                inner.property(&quot;provenance&quot;, entry.provenance());</span>
+<span class="fc" id="L75">                inner.property(&quot;signaturePresent&quot;, entry.signaturePresent());</span>
+<span class="fc" id="L76">                inner.property(&quot;signatureVerified&quot;, entry.signatureVerified());</span>
+<span class="fc" id="L77">                inner.property(&quot;trustedSource&quot;, entry.trustedSource());</span>
+<span class="fc" id="L78">                inner.stringArray(&quot;trustWarnings&quot;, entry.trustWarnings());</span>
+<span class="fc" id="L79">            });</span>
+<span class="fc" id="L80">        }));</span>
+<span class="fc" id="L81">        writer.array(&quot;rules&quot;, array -&gt; writePluginRules(runtime, array));</span>
+<span class="fc" id="L82">        writer.array(&quot;profiles&quot;, array -&gt; writePluginProfiles(runtime, array));</span>
+<span class="fc" id="L83">        writer.array(&quot;diagnostics&quot;, array -&gt; runtime.diagnostics().forEach(diagnostic -&gt; array.objectValue(inner -&gt; {</span>
+<span class="fc" id="L84">            inner.property(&quot;source&quot;, diagnostic.source());</span>
+<span class="fc" id="L85">            inner.property(&quot;message&quot;, diagnostic.message());</span>
+<span class="fc" id="L86">        })));</span>
+<span class="fc" id="L87">        writer.endObject();</span>
+<span class="fc" id="L88">        return writer.toString();</span>
+    }
+
+    private String renderPluginRulesJson(PluginRuntime runtime) {
+<span class="fc" id="L92">        JsonWriter writer = new JsonWriter();</span>
+<span class="fc" id="L93">        writer.beginObject();</span>
+<span class="pc bpc" id="L94" title="1 of 2 branches missed.">        writer.property(&quot;activeProfile&quot;, runtime.activeProfile() == null ? &quot;&quot; : runtime.activeProfile());</span>
+<span class="fc" id="L95">        writer.array(&quot;rules&quot;, array -&gt; writePluginRules(runtime, array));</span>
+<span class="fc" id="L96">        writer.endObject();</span>
+<span class="fc" id="L97">        return writer.toString();</span>
+    }
+
+    private String renderPluginProfilesJson(PluginRuntime runtime) {
+<span class="fc" id="L101">        JsonWriter writer = new JsonWriter();</span>
+<span class="fc" id="L102">        writer.beginObject();</span>
+<span class="fc bfc" id="L103" title="All 2 branches covered.">        writer.property(&quot;activeProfile&quot;, runtime.activeProfile() == null ? &quot;&quot; : runtime.activeProfile());</span>
+<span class="fc" id="L104">        writer.array(&quot;profiles&quot;, array -&gt; writePluginProfiles(runtime, array));</span>
+<span class="fc" id="L105">        writer.endObject();</span>
+<span class="fc" id="L106">        return writer.toString();</span>
+    }
+
+    private void writePluginRules(PluginRuntime runtime, JsonWriter array) {
+<span class="fc" id="L110">        runtime.registeredRules().forEach(rule -&gt; array.objectValue(inner -&gt; {</span>
+<span class="fc" id="L111">            inner.property(&quot;id&quot;, rule.id());</span>
+<span class="fc" id="L112">            inner.property(&quot;type&quot;, rule.type());</span>
+<span class="fc" id="L113">            inner.property(&quot;source&quot;, rule.source());</span>
+<span class="fc" id="L114">            inner.property(&quot;enabled&quot;, rule.enabled());</span>
+<span class="fc" id="L115">            inner.property(&quot;explanation&quot;, rule.explanation());</span>
+<span class="fc" id="L116">            inner.stringArray(&quot;tags&quot;, rule.tags());</span>
+<span class="fc" id="L117">        }));</span>
+<span class="fc" id="L118">        runtime.macroRegistry().registrations().forEach(macro -&gt; array.objectValue(inner -&gt; {</span>
+<span class="fc" id="L119">            inner.property(&quot;id&quot;, macro.id());</span>
+<span class="fc" id="L120">            inner.property(&quot;type&quot;, &quot;macro&quot;);</span>
+<span class="fc" id="L121">            inner.property(&quot;source&quot;, macro.source());</span>
+<span class="fc" id="L122">            inner.property(&quot;enabled&quot;, macro.enabled());</span>
+<span class="fc" id="L123">            inner.property(&quot;explanation&quot;, macro.macro().explanation());</span>
+<span class="fc" id="L124">            inner.stringArray(&quot;tags&quot;, macro.macro().tags());</span>
+<span class="fc" id="L125">        }));</span>
+<span class="fc" id="L126">    }</span>
+
+    private void writePluginProfiles(PluginRuntime runtime, JsonWriter array) {
+<span class="pc" id="L129">        runtime.profiles().forEach(profile -&gt; array.objectValue(inner -&gt; {</span>
+<span class="nc" id="L130">            inner.property(&quot;id&quot;, profile.id());</span>
+<span class="nc" id="L131">            inner.property(&quot;source&quot;, profile.source());</span>
+<span class="nc" id="L132">            inner.property(&quot;active&quot;, profile.id().equals(runtime.activeProfile()));</span>
+<span class="nc" id="L133">            inner.stringArray(&quot;enableTags&quot;, profile.enableTags());</span>
+<span class="nc" id="L134">            inner.stringArray(&quot;disableTags&quot;, profile.disableTags());</span>
+<span class="nc" id="L135">            inner.stringArray(&quot;whitelist&quot;, profile.whitelist());</span>
+<span class="nc" id="L136">            inner.stringArray(&quot;blacklist&quot;, profile.blacklist());</span>
+<span class="nc" id="L137">        }));</span>
+<span class="fc" id="L138">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

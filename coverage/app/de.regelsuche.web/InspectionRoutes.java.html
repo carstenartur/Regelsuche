@@ -1,0 +1,262 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../../jacoco-resources/report.gif" type="image/gif"/><title>InspectionRoutes.java</title><link rel="stylesheet" href="../../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../../index.html" class="el_report">Regelsuche Coverage</a> &gt; <a href="../index.html" class="el_bundle">app</a> &gt; <a href="index.source.html" class="el_package">de.regelsuche.web</a> &gt; <span class="el_source">InspectionRoutes.java</span></div><h1>InspectionRoutes.java</h1><pre class="source lang-java linenums">package de.regelsuche.web;
+
+import com.sun.net.httpserver.HttpExchange;
+import de.regelsuche.application.query.WorkbenchGraphQueries;
+import de.regelsuche.explain.ExplanationService;
+import de.regelsuche.graph.ExpressionGraphStore;
+import de.regelsuche.json.JsonWriter;
+import java.io.IOException;
+import java.util.Locale;
+import static de.regelsuche.web.WorkbenchHttpTransport.queryParam;
+import static de.regelsuche.web.WorkbenchHttpTransport.sendJson;
+import static de.regelsuche.web.WorkbenchHttpTransport.sendText;
+import static de.regelsuche.web.WorkbenchHttpTransport.sendStatus;
+
+/** Explanation, move analysis and local rule inspection HTTP adapters. */
+final class InspectionRoutes {
+    private final ExpressionGraphStore graphStore;
+    private final WorkbenchRequestBodies requestBodies;
+    private final ExplanationService explanationService;
+    private final WorkbenchGraphQueries graphQueries;
+
+    InspectionRoutes(
+        ExpressionGraphStore graphStore,
+        WorkbenchRequestBodies requestBodies,
+        ExplanationService explanationService,
+        WorkbenchGraphQueries graphQueries
+<span class="fc" id="L27">    ) {</span>
+<span class="fc" id="L28">        this.graphStore = graphStore;</span>
+<span class="fc" id="L29">        this.requestBodies = requestBodies;</span>
+<span class="fc" id="L30">        this.explanationService = explanationService;</span>
+<span class="fc" id="L31">        this.graphQueries = graphQueries;</span>
+<span class="fc" id="L32">    }</span>
+
+    void handleExplain(HttpExchange exchange) throws IOException {
+<span class="nc" id="L35">        String path = exchange.getRequestURI().getPath();</span>
+<span class="nc" id="L36">        String suffix = path.substring(&quot;/api/explain&quot;.length()).replaceFirst(&quot;^/&quot;, &quot;&quot;);</span>
+<span class="nc bnc" id="L37" title="All 2 branches missed.">        if (suffix.isEmpty()) {</span>
+<span class="nc" id="L38">            sendStatus(exchange, 400, &quot;expected /api/explain/{pathId}&quot;);</span>
+<span class="nc" id="L39">            return;</span>
+        }
+<span class="nc" id="L41">        String form = queryParam(exchange, &quot;form&quot;, &quot;SCHOOL&quot;).toUpperCase(Locale.ROOT);</span>
+        ExplanationService.Form formEnum;
+        try {
+<span class="nc" id="L44">            formEnum = ExplanationService.Form.valueOf(form);</span>
+<span class="nc" id="L45">        } catch (IllegalArgumentException ex) {</span>
+<span class="nc" id="L46">            sendStatus(exchange, 400, &quot;invalid form: &quot; + form);</span>
+<span class="nc" id="L47">            return;</span>
+<span class="nc" id="L48">        }</span>
+<span class="nc" id="L49">        var match = graphStore.discoveredTransformations().stream()</span>
+<span class="nc" id="L50">            .filter(t -&gt; t.id().equals(suffix))</span>
+<span class="nc" id="L51">            .findFirst();</span>
+<span class="nc bnc" id="L52" title="All 2 branches missed.">        if (match.isEmpty()) {</span>
+<span class="nc" id="L53">            sendStatus(exchange, 404, &quot;path not found&quot;);</span>
+<span class="nc" id="L54">            return;</span>
+        }
+<span class="nc bnc" id="L56" title="All 2 branches missed.">        if (formEnum == ExplanationService.Form.JSON) {</span>
+<span class="nc" id="L57">            sendJson(exchange, 200, explanationService.renderPath(match.get(), formEnum));</span>
+        } else {
+<span class="nc" id="L59">            sendText(exchange, 200, explanationService.renderPath(match.get(), formEnum));</span>
+        }
+<span class="nc" id="L61">    }</span>
+
+    void handleAnalyze(HttpExchange exchange) throws IOException {
+<span class="nc" id="L64">        String path = exchange.getRequestURI().getPath();</span>
+<span class="nc" id="L65">        String suffix = path.substring(&quot;/api/analyze&quot;.length()).replaceFirst(&quot;^/&quot;, &quot;&quot;);</span>
+<span class="nc bnc" id="L66" title="All 2 branches missed.">        if (!&quot;move&quot;.equals(suffix)) {</span>
+<span class="nc" id="L67">            sendStatus(exchange, 404, &quot;expected /api/analyze/move?expression=...&quot;);</span>
+<span class="nc" id="L68">            return;</span>
+        }
+<span class="nc" id="L70">        String expression = queryParam(exchange, &quot;expression&quot;, &quot;&quot;);</span>
+<span class="nc bnc" id="L71" title="All 2 branches missed.">        if (expression.isBlank()) {</span>
+<span class="nc" id="L72">            sendStatus(exchange, 400, &quot;expression query parameter is required&quot;);</span>
+<span class="nc" id="L73">            return;</span>
+        }
+<span class="nc" id="L75">        de.regelsuche.api.searchgraph.SearchGraphDto graph = graphQueries.buildSearchGraph();</span>
+<span class="nc" id="L76">        de.regelsuche.analyze.MoveAnalysisDto analysis =</span>
+<span class="nc" id="L77">            new de.regelsuche.analyze.MoveAnalysisService().analyze(graph, expression);</span>
+<span class="nc" id="L78">        sendJson(exchange, 200, moveAnalysisToJson(analysis));</span>
+<span class="nc" id="L79">    }</span>
+
+    void handleInspect(HttpExchange exchange) throws IOException {
+<span class="fc" id="L82">        String apiPath = exchange.getRequestURI().getPath();</span>
+<span class="fc" id="L83">        String suffix = apiPath.substring(&quot;/api/inspect&quot;.length()).replaceFirst(&quot;^/&quot;, &quot;&quot;);</span>
+<span class="fc bfc" id="L84" title="All 2 branches covered.">        if (&quot;formula&quot;.equals(suffix)) {</span>
+<span class="fc" id="L85">            var input = requestBodies.readSearch(exchange);</span>
+            try {
+<span class="fc" id="L87">                sendJson(exchange, 200, FormulaPreview.parse(input.expression(), input.type()));</span>
+<span class="nc" id="L88">            } catch (de.regelsuche.parse.ExpressionParser.Diagnostic diagnostic) {</span>
+<span class="nc" id="L89">                sendJson(exchange, 422, new JsonWriter().beginObject()</span>
+<span class="nc" id="L90">                    .property(&quot;message&quot;, diagnostic.getMessage())</span>
+<span class="nc" id="L91">                    .property(&quot;startInclusive&quot;, diagnostic.startInclusive())</span>
+<span class="nc" id="L92">                    .property(&quot;endExclusive&quot;, diagnostic.endExclusive()).endObject().toString());</span>
+<span class="nc" id="L93">            } catch (IllegalArgumentException invalid) {</span>
+<span class="nc" id="L94">                sendStatus(exchange, 400, invalid.getMessage());</span>
+<span class="pc" id="L95">            }</span>
+<span class="fc" id="L96">            return;</span>
+        }
+<span class="fc bfc" id="L98" title="All 2 branches covered.">        if (&quot;tree/apply&quot;.equals(suffix)) {</span>
+<span class="fc" id="L99">            handleInspectApply(exchange);</span>
+<span class="fc" id="L100">            return;</span>
+        }
+<span class="pc bpc" id="L102" title="1 of 2 branches missed.">        if (!&quot;tree&quot;.equals(suffix)) {</span>
+<span class="nc" id="L103">            sendStatus(exchange, 404, &quot;expected /api/inspect/tree?expression=...&quot;);</span>
+<span class="nc" id="L104">            return;</span>
+        }
+<span class="pc bpc" id="L106" title="1 of 2 branches missed.">        if (!&quot;GET&quot;.equalsIgnoreCase(exchange.getRequestMethod())) {</span>
+<span class="nc" id="L107">            sendStatus(exchange, 405, &quot;method not allowed&quot;);</span>
+<span class="nc" id="L108">            return;</span>
+        }
+<span class="fc" id="L110">        String expression = queryParam(exchange, &quot;expression&quot;, &quot;&quot;);</span>
+<span class="fc bfc" id="L111" title="All 2 branches covered.">        if (expression.isBlank()) {</span>
+<span class="fc" id="L112">            sendStatus(exchange, 400, &quot;expression query parameter is required&quot;);</span>
+<span class="fc" id="L113">            return;</span>
+        }
+<span class="fc" id="L115">        String selectedPathKey = queryParam(exchange, &quot;selectedPathKey&quot;, &quot;&quot;);</span>
+<span class="fc" id="L116">        de.regelsuche.ide.RuleInspectionDto dto =</span>
+<span class="fc" id="L117">                new de.regelsuche.ide.RuleInspectionService().inspect(</span>
+                        expression,
+<span class="fc bfc" id="L119" title="All 2 branches covered.">                        selectedPathKey.isBlank() ? null : selectedPathKey);</span>
+<span class="fc" id="L120">        sendJson(exchange, 200, ruleInspectionToJson(dto));</span>
+<span class="fc" id="L121">    }</span>
+
+    private void handleInspectApply(HttpExchange exchange) throws IOException {
+<span class="pc bpc" id="L124" title="1 of 2 branches missed.">        if (!&quot;POST&quot;.equalsIgnoreCase(exchange.getRequestMethod())) {</span>
+<span class="nc" id="L125">            sendStatus(exchange, 405, &quot;method not allowed&quot;);</span>
+<span class="nc" id="L126">            return;</span>
+        }
+<span class="fc" id="L128">        WorkbenchRequestBodies.InspectApplyRequest body =</span>
+<span class="fc" id="L129">            requestBodies.readInspectApply(exchange);</span>
+<span class="fc" id="L130">        String expression = body.expression();</span>
+<span class="fc" id="L131">        String pathKey = body.pathKey();</span>
+<span class="fc" id="L132">        String matchId = body.matchId();</span>
+<span class="fc" id="L133">        int matchIndex = body.matchIndex();</span>
+<span class="pc bpc" id="L134" title="4 of 8 branches missed.">        if (expression.isBlank() || pathKey.isBlank() || (matchId.isBlank() &amp;&amp; matchIndex &lt; 0)) {</span>
+<span class="fc" id="L135">            sendStatus(exchange, 400, &quot;expression, pathKey and matchId (or legacy matchIndex) are required&quot;);</span>
+<span class="fc" id="L136">            return;</span>
+        }
+
+<span class="fc" id="L139">        de.regelsuche.ide.RuleInspectionService service = new de.regelsuche.ide.RuleInspectionService();</span>
+<span class="fc" id="L140">        de.regelsuche.ide.RuleInspectionDto inspection = service.inspect(expression, pathKey);</span>
+<span class="fc" id="L141">        var selectedPosition = inspection.positions().stream()</span>
+<span class="fc" id="L142">                .filter(position -&gt; pathKey.equals(position.pathKey()))</span>
+<span class="fc" id="L143">                .findFirst();</span>
+<span class="pc bpc" id="L144" title="1 of 2 branches missed.">        if (selectedPosition.isEmpty()) {</span>
+<span class="nc" id="L145">            sendStatus(exchange, 409, &quot;selected position no longer exists&quot;);</span>
+<span class="nc" id="L146">            return;</span>
+        }
+<span class="pc bpc" id="L148" title="1 of 2 branches missed.">        if (matchIndex &gt;= selectedPosition.get().matches().size()) {</span>
+<span class="nc" id="L149">            sendStatus(exchange, 409, &quot;selected match no longer exists&quot;);</span>
+<span class="nc" id="L150">            return;</span>
+        }
+<span class="fc" id="L152">        de.regelsuche.ide.RuleInspectionDto.RuleMatch match = null;</span>
+<span class="fc" id="L153">        int resolvedMatchIndex = -1;</span>
+<span class="pc bpc" id="L154" title="1 of 2 branches missed.">        if (!matchId.isBlank()) {</span>
+<span class="pc bpc" id="L155" title="1 of 2 branches missed.">            for (int i = 0; i &lt; selectedPosition.get().matches().size(); i++) {</span>
+<span class="fc" id="L156">                de.regelsuche.ide.RuleInspectionDto.RuleMatch candidate = selectedPosition.get().matches().get(i);</span>
+<span class="fc bfc" id="L157" title="All 2 branches covered.">                if (matchId.equals(candidate.matchId())) {</span>
+<span class="fc" id="L158">                    match = candidate;</span>
+<span class="fc" id="L159">                    resolvedMatchIndex = i;</span>
+<span class="fc" id="L160">                    break;</span>
+                }
+            }
+<span class="pc bpc" id="L163" title="1 of 2 branches missed.">            if (match == null) {</span>
+<span class="nc" id="L164">                sendStatus(exchange, 409, &quot;selected match no longer exists&quot;);</span>
+<span class="nc" id="L165">                return;</span>
+            }
+        } else {
+<span class="nc" id="L168">            match = selectedPosition.get().matches().get(matchIndex);</span>
+<span class="nc" id="L169">            resolvedMatchIndex = matchIndex;</span>
+        }
+<span class="pc bpc" id="L171" title="3 of 6 branches missed.">        if (!match.applicable() || match.expressionAfter() == null || match.expressionAfter().isBlank()) {</span>
+<span class="nc" id="L172">            sendStatus(exchange, 409, &quot;selected match is not applicable&quot;);</span>
+<span class="nc" id="L173">            return;</span>
+        }
+<span class="fc" id="L175">        de.regelsuche.ide.RuleInspectionDto refreshed = service.inspect(match.expressionAfter(), pathKey);</span>
+
+<span class="fc" id="L177">        JsonWriter writer = new JsonWriter();</span>
+<span class="fc" id="L178">        writer.beginObject();</span>
+<span class="fc" id="L179">        writer.property(&quot;expressionBefore&quot;, expression);</span>
+<span class="fc" id="L180">        writer.property(&quot;expressionAfter&quot;, match.expressionAfter());</span>
+<span class="fc" id="L181">        writer.property(&quot;pathKey&quot;, pathKey);</span>
+<span class="fc" id="L182">        writer.property(&quot;matchId&quot;, match.matchId());</span>
+<span class="fc" id="L183">        writer.property(&quot;matchIndex&quot;, resolvedMatchIndex);</span>
+<span class="fc" id="L184">        writer.property(&quot;kind&quot;, match.kind());</span>
+<span class="fc" id="L185">        writer.object(&quot;inspection&quot;, inspectionWriter -&gt; writeRuleInspection(inspectionWriter, refreshed));</span>
+<span class="fc" id="L186">        writer.endObject();</span>
+<span class="fc" id="L187">        sendJson(exchange, 200, writer.toString());</span>
+<span class="fc" id="L188">    }</span>
+
+    private String ruleInspectionToJson(de.regelsuche.ide.RuleInspectionDto dto) {
+<span class="fc" id="L191">        JsonWriter writer = new JsonWriter();</span>
+<span class="fc" id="L192">        writer.beginObject();</span>
+<span class="fc" id="L193">        writeRuleInspection(writer, dto);</span>
+<span class="fc" id="L194">        writer.endObject();</span>
+<span class="fc" id="L195">        return writer.toString();</span>
+    }
+
+    private void writeRuleInspection(JsonWriter writer, de.regelsuche.ide.RuleInspectionDto dto) {
+<span class="fc" id="L199">        writer.property(&quot;expression&quot;, dto.expression());</span>
+<span class="fc" id="L200">        writer.array(&quot;positions&quot;, pw -&gt; dto.positions().forEach(pos -&gt;</span>
+<span class="fc" id="L201">                pw.objectValue(pobj -&gt; {</span>
+<span class="fc" id="L202">                    pobj.property(&quot;pathKey&quot;, pos.pathKey());</span>
+<span class="fc" id="L203">                    pobj.property(&quot;subtree&quot;, pos.subtree());</span>
+<span class="fc" id="L204">                    pobj.property(&quot;selected&quot;, pos.selected());</span>
+<span class="fc" id="L205">                    pobj.array(&quot;matches&quot;, mw -&gt; pos.matches().forEach(match -&gt;</span>
+<span class="fc" id="L206">                            mw.objectValue(mobj -&gt; {</span>
+<span class="fc" id="L207">                        mobj.property(&quot;matchId&quot;, match.matchId());</span>
+<span class="fc" id="L208">                        mobj.property(&quot;enumeratorId&quot;, match.enumeratorId());</span>
+<span class="fc" id="L209">                        mobj.property(&quot;kind&quot;, match.kind());</span>
+<span class="fc" id="L210">                        mobj.property(&quot;applicable&quot;, match.applicable());</span>
+<span class="fc" id="L211">                                mobj.property(&quot;rewriteBefore&quot;, match.rewriteBefore());</span>
+<span class="fc" id="L212">                                mobj.property(&quot;rewriteAfter&quot;, match.rewriteAfter());</span>
+<span class="fc" id="L213">                                mobj.property(&quot;subtreeBefore&quot;, match.subtreeBefore());</span>
+<span class="fc" id="L214">                                mobj.property(&quot;subtreeAfter&quot;, match.subtreeAfter());</span>
+<span class="fc" id="L215">                                mobj.property(&quot;expressionAfter&quot;, match.expressionAfter());</span>
+<span class="fc" id="L216">                                mobj.array(&quot;bindings&quot;, bw -&gt; match.bindings().forEach(binding -&gt;</span>
+<span class="fc" id="L217">                                        bw.objectValue(bobj -&gt; {</span>
+<span class="fc" id="L218">                                            bobj.property(&quot;name&quot;, binding.name());</span>
+<span class="fc" id="L219">                                            bobj.property(&quot;value&quot;, binding.value());</span>
+<span class="fc" id="L220">                                            bobj.property(&quot;kind&quot;, binding.kind());</span>
+<span class="fc" id="L221">                                        })));</span>
+<span class="fc" id="L222">                            })));</span>
+<span class="fc" id="L223">                })));</span>
+<span class="fc" id="L224">    }</span>
+
+    private String moveAnalysisToJson(de.regelsuche.analyze.MoveAnalysisDto a) {
+<span class="nc" id="L227">        JsonWriter w = new JsonWriter();</span>
+<span class="nc" id="L228">        w.beginObject();</span>
+<span class="nc" id="L229">        w.property(&quot;expression&quot;, a.expression());</span>
+<span class="nc" id="L230">        w.property(&quot;reason&quot;, a.reason());</span>
+<span class="nc" id="L231">        w.property(&quot;mostUsefulRule&quot;, a.mostUsefulRule());</span>
+<span class="nc bnc" id="L232" title="All 2 branches missed.">        if (a.bestMove() != null) {</span>
+<span class="nc" id="L233">            w.object(&quot;bestMove&quot;, inner -&gt; writeMove(inner, a.bestMove()));</span>
+        }
+<span class="nc" id="L235">        w.array(&quot;alternatives&quot;, arr -&gt; {</span>
+<span class="nc bnc" id="L236" title="All 2 branches missed.">            for (var m : a.alternatives()) {</span>
+<span class="nc" id="L237">                arr.objectValue(o -&gt; writeMove(o, m));</span>
+<span class="nc" id="L238">            }</span>
+<span class="nc" id="L239">        });</span>
+<span class="nc" id="L240">        w.array(&quot;deadEnds&quot;, arr -&gt; {</span>
+<span class="nc bnc" id="L241" title="All 2 branches missed.">            for (var m : a.deadEnds()) {</span>
+<span class="nc" id="L242">                arr.objectValue(o -&gt; writeMove(o, m));</span>
+<span class="nc" id="L243">            }</span>
+<span class="nc" id="L244">        });</span>
+<span class="nc" id="L245">        w.endObject();</span>
+<span class="nc" id="L246">        return w.toString();</span>
+    }
+
+    private static void writeMove(JsonWriter w, de.regelsuche.analyze.MoveAnalysisDto.Move m) {
+<span class="nc" id="L250">        w.property(&quot;ruleId&quot;, m.ruleId());</span>
+<span class="nc" id="L251">        w.property(&quot;ruleKind&quot;, m.ruleKind());</span>
+<span class="nc" id="L252">        w.property(&quot;toExpression&quot;, m.toExpression());</span>
+<span class="nc" id="L253">        w.property(&quot;toLatex&quot;, m.toLatex());</span>
+<span class="nc" id="L254">        w.property(&quot;scoreDelta&quot;, m.scoreDelta());</span>
+<span class="nc" id="L255">        w.property(&quot;deadEnd&quot;, m.deadEnd());</span>
+<span class="nc" id="L256">        w.property(&quot;isBest&quot;, m.isBest());</span>
+<span class="nc" id="L257">        w.property(&quot;equivalencePreserving&quot;, m.equivalencePreserving());</span>
+<span class="nc" id="L258">        w.stringArray(&quot;assumptions&quot;, m.assumptions());</span>
+<span class="nc" id="L259">        w.stringArray(&quot;pathIds&quot;, m.pathIds());</span>
+<span class="nc" id="L260">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

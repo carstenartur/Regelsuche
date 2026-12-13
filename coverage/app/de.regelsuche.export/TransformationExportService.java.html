@@ -1,5 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../../jacoco-resources/report.gif" type="image/gif"/><title>TransformationExportService.java</title><link rel="stylesheet" href="../../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../../index.html" class="el_report">Regelsuche Coverage</a> &gt; <a href="../index.html" class="el_bundle">app</a> &gt; <a href="index.source.html" class="el_package">de.regelsuche.export</a> &gt; <span class="el_source">TransformationExportService.java</span></div><h1>TransformationExportService.java</h1><pre class="source lang-java linenums">package de.regelsuche.export;
 
+import de.regelsuche.export.model.ExportBundle;
+
 import de.regelsuche.api.IdentityReportDto;
 import de.regelsuche.api.searchgraph.SearchGraphDto;
 import de.regelsuche.api.searchgraph.SearchGraphEdgeDto;
@@ -22,7 +24,7 @@ public interface TransformationExportService {
     String exportLatex(List&lt;DiscoveredTransformation&gt; transformations);
 
     default RuleLiteratureCatalog literatureCatalog() {
-<span class="nc" id="L25">        return RuleLiteratureCatalog.empty();</span>
+<span class="nc" id="L27">        return RuleLiteratureCatalog.empty();</span>
     }
 
     String exportJson(List&lt;DiscoveredTransformation&gt; transformations, List&lt;ReusableRule&gt; rules);
@@ -32,7 +34,7 @@ public interface TransformationExportService {
         List&lt;RuleCandidate&gt; candidates,
         List&lt;ReusableRule&gt; rules
     ) {
-<span class="nc" id="L35">        return exportJson(transformations, rules);</span>
+<span class="nc" id="L37">        return exportJson(transformations, rules);</span>
     }
 
     /**
@@ -45,18 +47,18 @@ public interface TransformationExportService {
         List&lt;RuleCandidate&gt; candidates,
         List&lt;ReusableRule&gt; rules
     ) throws IOException {
-<span class="nc" id="L48">        destination.write(exportJson(transformations, candidates, rules));</span>
-<span class="nc" id="L49">    }</span>
+<span class="nc" id="L50">        destination.write(exportJson(transformations, candidates, rules));</span>
+<span class="nc" id="L51">    }</span>
 
     default String exportBundle(ExportBundle bundle) {
-<span class="nc" id="L52">        return exportJson(bundle.transformations(), bundle.ruleCandidates(), bundle.reusableRules());</span>
+<span class="nc" id="L54">        return exportJson(bundle.transformations(), bundle.ruleCandidates(), bundle.reusableRules());</span>
     }
 
     String exportMermaid(List&lt;DiscoveredTransformation&gt; transformations);
 
     /** Serialises a {@link SearchGraphDto} to the JSON shape consumed by the UI. */
     default String exportSearchGraphJson(SearchGraphDto searchGraph) {
-<span class="fc" id="L59">        return SearchGraphJsonSerializer.toJson(searchGraph);</span>
+<span class="fc" id="L61">        return SearchGraphJsonSerializer.toJson(searchGraph);</span>
     }
 
     /**
@@ -65,40 +67,40 @@ public interface TransformationExportService {
      * fallback in the UI.
      */
     default String exportSearchGraphMermaid(SearchGraphDto searchGraph) {
-<span class="fc" id="L68">        StringBuilder builder = new StringBuilder(&quot;graph TD\n&quot;);</span>
-<span class="fc" id="L69">        java.util.Map&lt;String, String&gt; nodeIds = new java.util.LinkedHashMap&lt;&gt;();</span>
-<span class="fc" id="L70">        int counter = 0;</span>
-<span class="fc bfc" id="L71" title="All 2 branches covered.">        for (SearchGraphNodeDto node : searchGraph.nodes()) {</span>
-<span class="fc" id="L72">            String safe = &quot;N&quot; + counter++;</span>
-<span class="fc" id="L73">            nodeIds.put(node.id(), safe);</span>
-<span class="fc" id="L74">            builder.append(&quot;  &quot;).append(safe)</span>
-<span class="fc" id="L75">                .append(&quot;[\&quot;&quot;).append(node.expression().replace(&quot;\&quot;&quot;, &quot;'&quot;)).append(&quot;\&quot;]\n&quot;);</span>
-<span class="fc" id="L76">        }</span>
-<span class="fc bfc" id="L77" title="All 2 branches covered.">        for (SearchGraphEdgeDto edge : searchGraph.edges()) {</span>
-<span class="fc" id="L78">            String from = nodeIds.get(edge.from());</span>
-<span class="fc" id="L79">            String to = nodeIds.get(edge.to());</span>
-<span class="pc bpc" id="L80" title="2 of 4 branches missed.">            if (from == null || to == null) {</span>
+<span class="fc" id="L70">        StringBuilder builder = new StringBuilder(&quot;graph TD\n&quot;);</span>
+<span class="fc" id="L71">        java.util.Map&lt;String, String&gt; nodeIds = new java.util.LinkedHashMap&lt;&gt;();</span>
+<span class="fc" id="L72">        int counter = 0;</span>
+<span class="fc bfc" id="L73" title="All 2 branches covered.">        for (SearchGraphNodeDto node : searchGraph.nodes()) {</span>
+<span class="fc" id="L74">            String safe = &quot;N&quot; + counter++;</span>
+<span class="fc" id="L75">            nodeIds.put(node.id(), safe);</span>
+<span class="fc" id="L76">            builder.append(&quot;  &quot;).append(safe)</span>
+<span class="fc" id="L77">                .append(&quot;[\&quot;&quot;).append(node.expression().replace(&quot;\&quot;&quot;, &quot;'&quot;)).append(&quot;\&quot;]\n&quot;);</span>
+<span class="fc" id="L78">        }</span>
+<span class="fc bfc" id="L79" title="All 2 branches covered.">        for (SearchGraphEdgeDto edge : searchGraph.edges()) {</span>
+<span class="fc" id="L80">            String from = nodeIds.get(edge.from());</span>
+<span class="fc" id="L81">            String to = nodeIds.get(edge.to());</span>
+<span class="pc bpc" id="L82" title="2 of 4 branches missed.">            if (from == null || to == null) {</span>
                 // Skip edges that reference nodes not present in the graph
                 // rather than silently redirecting them to a placeholder.
-<span class="nc" id="L83">                continue;</span>
+<span class="nc" id="L85">                continue;</span>
             }
-<span class="fc" id="L85">            builder.append(&quot;  &quot;).append(from).append(&quot; --&gt;|&quot;)</span>
-<span class="fc" id="L86">                .append(edge.ruleId().replace(&quot;\&quot;&quot;, &quot;'&quot;))</span>
-<span class="fc" id="L87">                .append(&quot;| &quot;).append(to).append('\n');</span>
-<span class="fc" id="L88">        }</span>
-<span class="fc bfc" id="L89" title="All 2 branches covered.">        for (SearchGraphNodeDto node : searchGraph.nodes()) {</span>
-<span class="fc" id="L90">            String safe = nodeIds.get(node.id());</span>
-<span class="fc bfc" id="L91" title="All 2 branches covered.">            if (node.isBest()) {</span>
-<span class="fc" id="L92">                builder.append(&quot;  class &quot;).append(safe).append(&quot; best;\n&quot;);</span>
-<span class="pc bpc" id="L93" title="1 of 2 branches missed.">            } else if (node.isDeadEnd()) {</span>
-<span class="nc" id="L94">                builder.append(&quot;  class &quot;).append(safe).append(&quot; deadend;\n&quot;);</span>
+<span class="fc" id="L87">            builder.append(&quot;  &quot;).append(from).append(&quot; --&gt;|&quot;)</span>
+<span class="fc" id="L88">                .append(edge.ruleId().replace(&quot;\&quot;&quot;, &quot;'&quot;))</span>
+<span class="fc" id="L89">                .append(&quot;| &quot;).append(to).append('\n');</span>
+<span class="fc" id="L90">        }</span>
+<span class="fc bfc" id="L91" title="All 2 branches covered.">        for (SearchGraphNodeDto node : searchGraph.nodes()) {</span>
+<span class="fc" id="L92">            String safe = nodeIds.get(node.id());</span>
+<span class="fc bfc" id="L93" title="All 2 branches covered.">            if (node.isBest()) {</span>
+<span class="fc" id="L94">                builder.append(&quot;  class &quot;).append(safe).append(&quot; best;\n&quot;);</span>
+<span class="pc bpc" id="L95" title="1 of 2 branches missed.">            } else if (node.isDeadEnd()) {</span>
+<span class="nc" id="L96">                builder.append(&quot;  class &quot;).append(safe).append(&quot; deadend;\n&quot;);</span>
             }
-<span class="fc" id="L96">        }</span>
-<span class="fc bfc" id="L97" title="All 2 branches covered.">        if (!searchGraph.nodes().isEmpty()) {</span>
-<span class="fc" id="L98">            builder.append(&quot;  classDef best fill:#cfe2ff,stroke:#1a73e8,stroke-width:2px;\n&quot;);</span>
-<span class="fc" id="L99">            builder.append(&quot;  classDef deadend fill:#fce8e6,stroke:#ea4335;\n&quot;);</span>
+<span class="fc" id="L98">        }</span>
+<span class="fc bfc" id="L99" title="All 2 branches covered.">        if (!searchGraph.nodes().isEmpty()) {</span>
+<span class="fc" id="L100">            builder.append(&quot;  classDef best fill:#cfe2ff,stroke:#1a73e8,stroke-width:2px;\n&quot;);</span>
+<span class="fc" id="L101">            builder.append(&quot;  classDef deadend fill:#fce8e6,stroke:#ea4335;\n&quot;);</span>
         }
-<span class="fc" id="L101">        return builder.toString();</span>
+<span class="fc" id="L103">        return builder.toString();</span>
     }
 
     /**
@@ -106,43 +108,43 @@ public interface TransformationExportService {
      * use in tools like yEd / Gephi.
      */
     default String exportSearchGraphGraphMl(SearchGraphDto searchGraph) {
-<span class="fc" id="L109">        StringBuilder builder = new StringBuilder();</span>
-<span class="fc" id="L110">        builder.append(&quot;&lt;?xml version=\&quot;1.0\&quot; encoding=\&quot;UTF-8\&quot;?&gt;\n&quot;);</span>
-<span class="fc" id="L111">        builder.append(&quot;&lt;graphml xmlns=\&quot;http://graphml.graphdrawing.org/xmlns\&quot;&gt;\n&quot;);</span>
-<span class="fc" id="L112">        builder.append(&quot;  &lt;key id=\&quot;d_expression\&quot; for=\&quot;node\&quot; attr.name=\&quot;expression\&quot; attr.type=\&quot;string\&quot;/&gt;\n&quot;);</span>
-<span class="fc" id="L113">        builder.append(&quot;  &lt;key id=\&quot;d_score\&quot; for=\&quot;node\&quot; attr.name=\&quot;score\&quot; attr.type=\&quot;int\&quot;/&gt;\n&quot;);</span>
-<span class="fc" id="L114">        builder.append(&quot;  &lt;key id=\&quot;d_best\&quot; for=\&quot;node\&quot; attr.name=\&quot;isBest\&quot; attr.type=\&quot;boolean\&quot;/&gt;\n&quot;);</span>
-<span class="fc" id="L115">        builder.append(&quot;  &lt;key id=\&quot;d_deadend\&quot; for=\&quot;node\&quot; attr.name=\&quot;isDeadEnd\&quot; attr.type=\&quot;boolean\&quot;/&gt;\n&quot;);</span>
-<span class="fc" id="L116">        builder.append(&quot;  &lt;key id=\&quot;d_rule\&quot; for=\&quot;edge\&quot; attr.name=\&quot;ruleId\&quot; attr.type=\&quot;string\&quot;/&gt;\n&quot;);</span>
-<span class="fc" id="L117">        builder.append(&quot;  &lt;graph id=\&quot;G\&quot; edgedefault=\&quot;directed\&quot;&gt;\n&quot;);</span>
-<span class="fc bfc" id="L118" title="All 2 branches covered.">        for (SearchGraphNodeDto node : searchGraph.nodes()) {</span>
-<span class="fc" id="L119">            builder.append(&quot;    &lt;node id=\&quot;&quot;).append(xmlAttr(node.id())).append(&quot;\&quot;&gt;\n&quot;);</span>
-<span class="fc" id="L120">            builder.append(&quot;      &lt;data key=\&quot;d_expression\&quot;&gt;&quot;).append(xmlText(node.expression())).append(&quot;&lt;/data&gt;\n&quot;);</span>
-<span class="fc" id="L121">            builder.append(&quot;      &lt;data key=\&quot;d_score\&quot;&gt;&quot;).append(node.score()).append(&quot;&lt;/data&gt;\n&quot;);</span>
-<span class="fc" id="L122">            builder.append(&quot;      &lt;data key=\&quot;d_best\&quot;&gt;&quot;).append(node.isBest()).append(&quot;&lt;/data&gt;\n&quot;);</span>
-<span class="fc" id="L123">            builder.append(&quot;      &lt;data key=\&quot;d_deadend\&quot;&gt;&quot;).append(node.isDeadEnd()).append(&quot;&lt;/data&gt;\n&quot;);</span>
-<span class="fc" id="L124">            builder.append(&quot;    &lt;/node&gt;\n&quot;);</span>
-<span class="fc" id="L125">        }</span>
-<span class="fc" id="L126">        int edgeIndex = 0;</span>
-<span class="fc bfc" id="L127" title="All 2 branches covered.">        for (SearchGraphEdgeDto edge : searchGraph.edges()) {</span>
-<span class="fc" id="L128">            builder.append(&quot;    &lt;edge id=\&quot;e&quot;).append(edgeIndex++).append(&quot;\&quot; source=\&quot;&quot;)</span>
-<span class="fc" id="L129">                .append(xmlAttr(edge.from())).append(&quot;\&quot; target=\&quot;&quot;)</span>
-<span class="fc" id="L130">                .append(xmlAttr(edge.to())).append(&quot;\&quot;&gt;\n&quot;);</span>
-<span class="fc" id="L131">            builder.append(&quot;      &lt;data key=\&quot;d_rule\&quot;&gt;&quot;).append(xmlText(edge.ruleId())).append(&quot;&lt;/data&gt;\n&quot;);</span>
-<span class="fc" id="L132">            builder.append(&quot;    &lt;/edge&gt;\n&quot;);</span>
-<span class="fc" id="L133">        }</span>
-<span class="fc" id="L134">        builder.append(&quot;  &lt;/graph&gt;\n&lt;/graphml&gt;\n&quot;);</span>
-<span class="fc" id="L135">        return builder.toString();</span>
+<span class="fc" id="L111">        StringBuilder builder = new StringBuilder();</span>
+<span class="fc" id="L112">        builder.append(&quot;&lt;?xml version=\&quot;1.0\&quot; encoding=\&quot;UTF-8\&quot;?&gt;\n&quot;);</span>
+<span class="fc" id="L113">        builder.append(&quot;&lt;graphml xmlns=\&quot;http://graphml.graphdrawing.org/xmlns\&quot;&gt;\n&quot;);</span>
+<span class="fc" id="L114">        builder.append(&quot;  &lt;key id=\&quot;d_expression\&quot; for=\&quot;node\&quot; attr.name=\&quot;expression\&quot; attr.type=\&quot;string\&quot;/&gt;\n&quot;);</span>
+<span class="fc" id="L115">        builder.append(&quot;  &lt;key id=\&quot;d_score\&quot; for=\&quot;node\&quot; attr.name=\&quot;score\&quot; attr.type=\&quot;int\&quot;/&gt;\n&quot;);</span>
+<span class="fc" id="L116">        builder.append(&quot;  &lt;key id=\&quot;d_best\&quot; for=\&quot;node\&quot; attr.name=\&quot;isBest\&quot; attr.type=\&quot;boolean\&quot;/&gt;\n&quot;);</span>
+<span class="fc" id="L117">        builder.append(&quot;  &lt;key id=\&quot;d_deadend\&quot; for=\&quot;node\&quot; attr.name=\&quot;isDeadEnd\&quot; attr.type=\&quot;boolean\&quot;/&gt;\n&quot;);</span>
+<span class="fc" id="L118">        builder.append(&quot;  &lt;key id=\&quot;d_rule\&quot; for=\&quot;edge\&quot; attr.name=\&quot;ruleId\&quot; attr.type=\&quot;string\&quot;/&gt;\n&quot;);</span>
+<span class="fc" id="L119">        builder.append(&quot;  &lt;graph id=\&quot;G\&quot; edgedefault=\&quot;directed\&quot;&gt;\n&quot;);</span>
+<span class="fc bfc" id="L120" title="All 2 branches covered.">        for (SearchGraphNodeDto node : searchGraph.nodes()) {</span>
+<span class="fc" id="L121">            builder.append(&quot;    &lt;node id=\&quot;&quot;).append(xmlAttr(node.id())).append(&quot;\&quot;&gt;\n&quot;);</span>
+<span class="fc" id="L122">            builder.append(&quot;      &lt;data key=\&quot;d_expression\&quot;&gt;&quot;).append(xmlText(node.expression())).append(&quot;&lt;/data&gt;\n&quot;);</span>
+<span class="fc" id="L123">            builder.append(&quot;      &lt;data key=\&quot;d_score\&quot;&gt;&quot;).append(node.score()).append(&quot;&lt;/data&gt;\n&quot;);</span>
+<span class="fc" id="L124">            builder.append(&quot;      &lt;data key=\&quot;d_best\&quot;&gt;&quot;).append(node.isBest()).append(&quot;&lt;/data&gt;\n&quot;);</span>
+<span class="fc" id="L125">            builder.append(&quot;      &lt;data key=\&quot;d_deadend\&quot;&gt;&quot;).append(node.isDeadEnd()).append(&quot;&lt;/data&gt;\n&quot;);</span>
+<span class="fc" id="L126">            builder.append(&quot;    &lt;/node&gt;\n&quot;);</span>
+<span class="fc" id="L127">        }</span>
+<span class="fc" id="L128">        int edgeIndex = 0;</span>
+<span class="fc bfc" id="L129" title="All 2 branches covered.">        for (SearchGraphEdgeDto edge : searchGraph.edges()) {</span>
+<span class="fc" id="L130">            builder.append(&quot;    &lt;edge id=\&quot;e&quot;).append(edgeIndex++).append(&quot;\&quot; source=\&quot;&quot;)</span>
+<span class="fc" id="L131">                .append(xmlAttr(edge.from())).append(&quot;\&quot; target=\&quot;&quot;)</span>
+<span class="fc" id="L132">                .append(xmlAttr(edge.to())).append(&quot;\&quot;&gt;\n&quot;);</span>
+<span class="fc" id="L133">            builder.append(&quot;      &lt;data key=\&quot;d_rule\&quot;&gt;&quot;).append(xmlText(edge.ruleId())).append(&quot;&lt;/data&gt;\n&quot;);</span>
+<span class="fc" id="L134">            builder.append(&quot;    &lt;/edge&gt;\n&quot;);</span>
+<span class="fc" id="L135">        }</span>
+<span class="fc" id="L136">        builder.append(&quot;  &lt;/graph&gt;\n&lt;/graphml&gt;\n&quot;);</span>
+<span class="fc" id="L137">        return builder.toString();</span>
     }
 
     /** Markdown rendering of the single best path for didactic distribution. */
     default String exportBestPathMarkdown(List&lt;DiscoveredTransformation&gt; transformations) {
-<span class="fc" id="L140">        Optional&lt;DiscoveredTransformation&gt; best = transformations.stream()</span>
-<span class="fc" id="L141">            .max(java.util.Comparator.comparingInt(DiscoveredTransformation::totalImprovement));</span>
-<span class="fc bfc" id="L142" title="All 2 branches covered.">        if (best.isEmpty()) {</span>
-<span class="fc" id="L143">            return &quot;# Best Path\n\n_Keine erfolgreichen Pfade gefunden._\n&quot;;</span>
+<span class="fc" id="L142">        Optional&lt;DiscoveredTransformation&gt; best = transformations.stream()</span>
+<span class="fc" id="L143">            .max(java.util.Comparator.comparingInt(DiscoveredTransformation::totalImprovement));</span>
+<span class="fc bfc" id="L144" title="All 2 branches covered.">        if (best.isEmpty()) {</span>
+<span class="fc" id="L145">            return &quot;# Best Path\n\n_Keine erfolgreichen Pfade gefunden._\n&quot;;</span>
         }
-<span class="fc" id="L145">        return exportMarkdown(List.of(best.get()));</span>
+<span class="fc" id="L147">        return exportMarkdown(List.of(best.get()));</span>
     }
 
     /**
@@ -156,53 +158,53 @@ public interface TransformationExportService {
         List&lt;RuleCandidate&gt; candidates,
         List&lt;IdentityReportDto&gt; identities
     ) {
-<span class="fc" id="L159">        StringBuilder builder = new StringBuilder();</span>
-<span class="fc" id="L160">        builder.append(&quot;\\documentclass{article}\n\\begin{document}\n&quot;);</span>
-<span class="fc" id="L161">        builder.append(&quot;\\section*{Suchgraph-Bericht}\n&quot;);</span>
-<span class="fc" id="L162">        builder.append(&quot;Knoten: &quot;).append(searchGraph.stats().nodesVisited())</span>
-<span class="fc" id="L163">            .append(&quot;, Kanten: &quot;).append(searchGraph.stats().edgesGenerated())</span>
-<span class="fc" id="L164">            .append(&quot;, Sackgassen: &quot;).append(searchGraph.stats().deadEnds())</span>
-<span class="fc" id="L165">            .append(&quot;, Bester Score: &quot;).append(searchGraph.stats().bestScore())</span>
-<span class="fc" id="L166">            .append(&quot;\n\n&quot;);</span>
-<span class="fc" id="L167">        builder.append(&quot;\\section*{Bester Pfad}\n&quot;);</span>
-<span class="fc" id="L168">        builder.append(exportLatex(transformations.stream()</span>
-<span class="fc" id="L169">            .max(java.util.Comparator.comparingInt(DiscoveredTransformation::totalImprovement))</span>
-<span class="fc" id="L170">            .map(List::of).orElse(List.of())));</span>
-<span class="fc" id="L171">        builder.append(&quot;\n\n\\section*{Regelkandidaten}\n&quot;);</span>
-<span class="pc bpc" id="L172" title="1 of 2 branches missed.">        for (RuleCandidate candidate : candidates) {</span>
-<span class="nc" id="L173">            builder.append(&quot;\\textbf{&quot;).append(candidate.leftPattern())</span>
-<span class="nc" id="L174">                .append(&quot; $\\to$ &quot;).append(candidate.rightPattern())</span>
-<span class="nc" id="L175">                .append(&quot;} – Status: &quot;).append(candidate.proofStatus().name()).append(&quot;\\\\\n&quot;);</span>
-<span class="nc" id="L176">        }</span>
-<span class="fc" id="L177">        builder.append(&quot;\n\\section*{Emergent Identities}\n&quot;);</span>
-<span class="pc bpc" id="L178" title="1 of 2 branches missed.">        for (IdentityReportDto identity : identities) {</span>
-<span class="nc" id="L179">            builder.append(&quot;\\textbf{&quot;).append(identity.leftPattern())</span>
-<span class="nc" id="L180">                .append(&quot; $\\to$ &quot;).append(identity.rightPattern())</span>
-<span class="nc" id="L181">                .append(&quot;} – occurrences: &quot;).append(identity.occurrences())</span>
-<span class="nc" id="L182">                .append(&quot;, bekannt: &quot;).append(identity.knownRuleStatus().name())</span>
-<span class="nc" id="L183">                .append(&quot;\\\\\n&quot;);</span>
-<span class="nc" id="L184">        }</span>
-<span class="fc" id="L185">        builder.append(&quot;\\end{document}\n&quot;);</span>
-<span class="fc" id="L186">        return builder.toString();</span>
+<span class="fc" id="L161">        StringBuilder builder = new StringBuilder();</span>
+<span class="fc" id="L162">        builder.append(&quot;\\documentclass{article}\n\\begin{document}\n&quot;);</span>
+<span class="fc" id="L163">        builder.append(&quot;\\section*{Suchgraph-Bericht}\n&quot;);</span>
+<span class="fc" id="L164">        builder.append(&quot;Knoten: &quot;).append(searchGraph.stats().nodesVisited())</span>
+<span class="fc" id="L165">            .append(&quot;, Kanten: &quot;).append(searchGraph.stats().edgesGenerated())</span>
+<span class="fc" id="L166">            .append(&quot;, Sackgassen: &quot;).append(searchGraph.stats().deadEnds())</span>
+<span class="fc" id="L167">            .append(&quot;, Bester Score: &quot;).append(searchGraph.stats().bestScore())</span>
+<span class="fc" id="L168">            .append(&quot;\n\n&quot;);</span>
+<span class="fc" id="L169">        builder.append(&quot;\\section*{Bester Pfad}\n&quot;);</span>
+<span class="fc" id="L170">        builder.append(exportLatex(transformations.stream()</span>
+<span class="fc" id="L171">            .max(java.util.Comparator.comparingInt(DiscoveredTransformation::totalImprovement))</span>
+<span class="fc" id="L172">            .map(List::of).orElse(List.of())));</span>
+<span class="fc" id="L173">        builder.append(&quot;\n\n\\section*{Regelkandidaten}\n&quot;);</span>
+<span class="pc bpc" id="L174" title="1 of 2 branches missed.">        for (RuleCandidate candidate : candidates) {</span>
+<span class="nc" id="L175">            builder.append(&quot;\\textbf{&quot;).append(candidate.leftPattern())</span>
+<span class="nc" id="L176">                .append(&quot; $\\to$ &quot;).append(candidate.rightPattern())</span>
+<span class="nc" id="L177">                .append(&quot;} – Status: &quot;).append(candidate.proofStatus().name()).append(&quot;\\\\\n&quot;);</span>
+<span class="nc" id="L178">        }</span>
+<span class="fc" id="L179">        builder.append(&quot;\n\\section*{Emergent Identities}\n&quot;);</span>
+<span class="pc bpc" id="L180" title="1 of 2 branches missed.">        for (IdentityReportDto identity : identities) {</span>
+<span class="nc" id="L181">            builder.append(&quot;\\textbf{&quot;).append(identity.leftPattern())</span>
+<span class="nc" id="L182">                .append(&quot; $\\to$ &quot;).append(identity.rightPattern())</span>
+<span class="nc" id="L183">                .append(&quot;} – occurrences: &quot;).append(identity.occurrences())</span>
+<span class="nc" id="L184">                .append(&quot;, bekannt: &quot;).append(identity.knownRuleStatus().name())</span>
+<span class="nc" id="L185">                .append(&quot;\\\\\n&quot;);</span>
+<span class="nc" id="L186">        }</span>
+<span class="fc" id="L187">        builder.append(&quot;\\end{document}\n&quot;);</span>
+<span class="fc" id="L188">        return builder.toString();</span>
     }
 
     private static String xmlText(String value) {
-<span class="pc bpc" id="L190" title="1 of 2 branches missed.">        if (value == null) {</span>
-<span class="nc" id="L191">            return &quot;&quot;;</span>
+<span class="pc bpc" id="L192" title="1 of 2 branches missed.">        if (value == null) {</span>
+<span class="nc" id="L193">            return &quot;&quot;;</span>
         }
-<span class="fc" id="L193">        return value.replace(&quot;&amp;&quot;, &quot;&amp;amp;&quot;).replace(&quot;&lt;&quot;, &quot;&amp;lt;&quot;).replace(&quot;&gt;&quot;, &quot;&amp;gt;&quot;);</span>
+<span class="fc" id="L195">        return value.replace(&quot;&amp;&quot;, &quot;&amp;amp;&quot;).replace(&quot;&lt;&quot;, &quot;&amp;lt;&quot;).replace(&quot;&gt;&quot;, &quot;&amp;gt;&quot;);</span>
     }
 
     private static String xmlAttr(String value) {
-<span class="fc" id="L197">        return xmlText(value).replace(&quot;\&quot;&quot;, &quot;&amp;quot;&quot;);</span>
+<span class="fc" id="L199">        return xmlText(value).replace(&quot;\&quot;&quot;, &quot;&amp;quot;&quot;);</span>
     }
 
     default void writeExports(Path exportDirectory, List&lt;DiscoveredTransformation&gt; transformations, List&lt;ReusableRule&gt; rules)
         throws IOException {
-<span class="nc" id="L202">        Files.createDirectories(exportDirectory);</span>
-<span class="nc" id="L203">        Files.writeString(exportDirectory.resolve(&quot;discovered-transformations.md&quot;), exportMarkdown(transformations));</span>
-<span class="nc" id="L204">        Files.writeString(exportDirectory.resolve(&quot;rule-inventory.json&quot;), exportJson(transformations, rules));</span>
-<span class="nc" id="L205">        Files.writeString(exportDirectory.resolve(&quot;transformation-graph.mmd&quot;), exportMermaid(transformations));</span>
-<span class="nc" id="L206">    }</span>
+<span class="nc" id="L204">        Files.createDirectories(exportDirectory);</span>
+<span class="nc" id="L205">        Files.writeString(exportDirectory.resolve(&quot;discovered-transformations.md&quot;), exportMarkdown(transformations));</span>
+<span class="nc" id="L206">        Files.writeString(exportDirectory.resolve(&quot;rule-inventory.json&quot;), exportJson(transformations, rules));</span>
+<span class="nc" id="L207">        Files.writeString(exportDirectory.resolve(&quot;transformation-graph.mmd&quot;), exportMermaid(transformations));</span>
+<span class="nc" id="L208">    }</span>
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

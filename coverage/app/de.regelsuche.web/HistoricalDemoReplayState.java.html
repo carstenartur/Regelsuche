@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../../jacoco-resources/report.gif" type="image/gif"/><title>HistoricalDemoReplayState.java</title><link rel="stylesheet" href="../../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../../index.html" class="el_report">Regelsuche Coverage</a> &gt; <a href="../index.html" class="el_bundle">app</a> &gt; <a href="index.source.html" class="el_package">de.regelsuche.web</a> &gt; <span class="el_source">HistoricalDemoReplayState.java</span></div><h1>HistoricalDemoReplayState.java</h1><pre class="source lang-java linenums">package de.regelsuche.web;
+
+import de.regelsuche.demo.HistoricalConstructionDemo;
+import de.regelsuche.json.JsonWriter;
+
+/** Shared historical-demo display state; publishing the replay summary remains atomic. */
+<span class="fc" id="L7">final class HistoricalDemoReplayState {</span>
+    volatile HistoricalDemoReplay latest;
+
+<span class="fc" id="L10">    record HistoricalDemoReplay(String pathId, HistoricalConstructionDemo.Summary summary) {}</span>
+
+    static void writeConstructionSummary(JsonWriter writer, HistoricalConstructionDemo.Summary summary) {
+<span class="fc" id="L13">        var budget = summary.budget();</span>
+<span class="fc" id="L14">        writer.object(&quot;constructionSummary&quot;, object -&gt; object</span>
+<span class="fc" id="L15">            .property(&quot;goal&quot;, summary.goal().name())</span>
+<span class="fc" id="L16">            .property(&quot;profile&quot;, summary.profile().name())</span>
+<span class="fc" id="L17">            .property(&quot;totalWork&quot;, summary.totalWork())</span>
+<span class="fc" id="L18">            .object(&quot;budget&quot;, value -&gt; value</span>
+<span class="fc" id="L19">                .property(&quot;maxPrimitiveSteps&quot;, budget.maxPrimitiveSteps())</span>
+<span class="fc" id="L20">                .property(&quot;maxSearchDepth&quot;, budget.maxSearchDepth())</span>
+<span class="fc" id="L21">                .property(&quot;maxTheoryWork&quot;, budget.maxTheoryWork())</span>
+<span class="fc" id="L22">                .property(&quot;maxStates&quot;, budget.maxStates())</span>
+<span class="fc" id="L23">                .property(&quot;totalWork&quot;, budget.totalWork())</span>
+<span class="fc" id="L24">                .property(&quot;maxComplexityDebt&quot;, budget.maxComplexityDebt()))</span>
+<span class="fc" id="L25">            .array(&quot;steps&quot;, values -&gt; summary.steps().forEach(step -&gt; values.objectValue(value -&gt; value</span>
+<span class="fc" id="L26">                .property(&quot;stepIndex&quot;, step.stepIndex())</span>
+<span class="fc" id="L27">                .property(&quot;sourceExpression&quot;, step.sourceExpression())</span>
+<span class="fc" id="L28">                .property(&quot;targetExpression&quot;, step.targetExpression())</span>
+<span class="fc" id="L29">                .property(&quot;ruleId&quot;, step.ruleId())</span>
+<span class="fc" id="L30">                .property(&quot;sourceKind&quot;, step.sourceKind().name())</span>
+<span class="fc" id="L31">                .property(&quot;provenanceHash&quot;, step.provenanceHash())</span>
+<span class="fc" id="L32">                .object(&quot;verification&quot;, verification -&gt; verification</span>
+<span class="fc" id="L33">                    .property(&quot;accepted&quot;, step.verification().accepted())</span>
+<span class="fc" id="L34">                    .property(&quot;work&quot;, step.verification().work())</span>
+<span class="fc" id="L35">                    .property(&quot;reason&quot;, step.verification().reason())</span>
+<span class="fc" id="L36">                    .stringArray(&quot;receipts&quot;, step.verification().receipts()))))));</span>
+<span class="fc" id="L37">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

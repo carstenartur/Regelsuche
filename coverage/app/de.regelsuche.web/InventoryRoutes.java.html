@@ -1,0 +1,97 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../../jacoco-resources/report.gif" type="image/gif"/><title>InventoryRoutes.java</title><link rel="stylesheet" href="../../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../../index.html" class="el_report">Regelsuche Coverage</a> &gt; <a href="../index.html" class="el_bundle">app</a> &gt; <a href="index.source.html" class="el_package">de.regelsuche.web</a> &gt; <span class="el_source">InventoryRoutes.java</span></div><h1>InventoryRoutes.java</h1><pre class="source lang-java linenums">package de.regelsuche.web;
+
+import com.sun.net.httpserver.HttpExchange;
+import de.regelsuche.application.query.RuleInventoryQueryService;
+import de.regelsuche.export.DefaultTransformationImportService;
+import de.regelsuche.export.model.ExportBundle;
+import de.regelsuche.inventory.RuleInventoryRepository;
+import de.regelsuche.json.JsonWriter;
+import java.io.IOException;
+import java.util.List;
+import static de.regelsuche.web.WorkbenchHttpTransport.sendJson;
+import static de.regelsuche.web.WorkbenchHttpTransport.sendStatus;
+
+/** Inventory and candidate HTTP representations and bundle import. */
+final class InventoryRoutes {
+    private final RuleInventoryRepository inventoryRepository;
+    private final WorkbenchRequestBodies requestBodies;
+    private final RuleInventoryQueryService inventoryQuery;
+
+    InventoryRoutes(
+        RuleInventoryRepository inventoryRepository,
+        WorkbenchRequestBodies requestBodies,
+        RuleInventoryQueryService inventoryQuery
+<span class="fc" id="L24">    ) {</span>
+<span class="fc" id="L25">        this.inventoryRepository = inventoryRepository;</span>
+<span class="fc" id="L26">        this.requestBodies = requestBodies;</span>
+<span class="fc" id="L27">        this.inventoryQuery = inventoryQuery;</span>
+<span class="fc" id="L28">    }</span>
+
+    void handleCandidates(HttpExchange exchange) throws IOException {
+<span class="nc" id="L31">        StringBuilder json = new StringBuilder(&quot;{\&quot;candidates\&quot;:[&quot;);</span>
+<span class="nc" id="L32">        boolean first = true;</span>
+<span class="nc bnc" id="L33" title="All 2 branches missed.">        for (var dto : inventoryQuery.ruleCandidateDtos()) {</span>
+<span class="nc bnc" id="L34" title="All 2 branches missed.">            if (!first) {</span>
+<span class="nc" id="L35">                json.append(',');</span>
+            }
+<span class="nc" id="L37">            first = false;</span>
+<span class="nc" id="L38">            JsonWriter writer = new JsonWriter();</span>
+<span class="nc" id="L39">            writer.beginObject();</span>
+<span class="nc" id="L40">            writer.property(&quot;leftPattern&quot;, dto.leftPattern());</span>
+<span class="nc" id="L41">            writer.property(&quot;rightPattern&quot;, dto.rightPattern());</span>
+<span class="nc" id="L42">            writer.property(&quot;examplesCount&quot;, dto.examplesCount());</span>
+<span class="nc" id="L43">            writer.property(&quot;averageScoreImprovement&quot;, dto.averageScoreImprovement());</span>
+<span class="nc" id="L44">            writer.property(&quot;maximumScoreImprovement&quot;, dto.maximumScoreImprovement());</span>
+<span class="nc" id="L45">            writer.property(&quot;equivalenceVerified&quot;, dto.equivalenceVerified());</span>
+<span class="nc" id="L46">            writer.property(&quot;status&quot;, dto.status());</span>
+<span class="nc" id="L47">            writer.property(&quot;proofStatus&quot;, dto.proofStatus());</span>
+<span class="nc" id="L48">            writer.endObject();</span>
+<span class="nc" id="L49">            json.append(writer);</span>
+<span class="nc" id="L50">        }</span>
+<span class="nc" id="L51">        json.append(&quot;]}&quot;);</span>
+<span class="nc" id="L52">        sendJson(exchange, 200, json.toString());</span>
+<span class="nc" id="L53">    }</span>
+
+    void handleInventory(HttpExchange exchange) throws IOException {
+<span class="fc" id="L56">        String method = exchange.getRequestMethod();</span>
+<span class="fc bfc" id="L57" title="All 2 branches covered.">        if (&quot;GET&quot;.equalsIgnoreCase(method)) {</span>
+<span class="fc" id="L58">            StringBuilder json = new StringBuilder(&quot;{\&quot;rules\&quot;:[&quot;);</span>
+<span class="fc" id="L59">            boolean first = true;</span>
+<span class="pc bpc" id="L60" title="1 of 2 branches missed.">            for (var dto : inventoryQuery.reusableRules()) {</span>
+<span class="nc bnc" id="L61" title="All 2 branches missed.">                if (!first) {</span>
+<span class="nc" id="L62">                    json.append(',');</span>
+                }
+<span class="nc" id="L64">                first = false;</span>
+<span class="nc" id="L65">                JsonWriter writer = new JsonWriter();</span>
+<span class="nc" id="L66">                writer.beginObject();</span>
+<span class="nc" id="L67">                writer.property(&quot;id&quot;, dto.id());</span>
+<span class="nc" id="L68">                writer.property(&quot;leftPattern&quot;, dto.leftPattern());</span>
+<span class="nc" id="L69">                writer.property(&quot;rightPattern&quot;, dto.rightPattern());</span>
+<span class="nc" id="L70">                writer.property(&quot;proofStatus&quot;, dto.proofStatus());</span>
+<span class="nc" id="L71">                writer.property(&quot;enabled&quot;, inventoryRepository.isEnabled(dto.id()));</span>
+<span class="nc" id="L72">                writer.stringArray(&quot;tags&quot;, List.copyOf(inventoryRepository.tagsOf(dto.id())));</span>
+<span class="nc" id="L73">                writer.endObject();</span>
+<span class="nc" id="L74">                json.append(writer);</span>
+<span class="nc" id="L75">            }</span>
+<span class="fc" id="L76">            json.append(&quot;]}&quot;);</span>
+<span class="fc" id="L77">            sendJson(exchange, 200, json.toString());</span>
+<span class="fc" id="L78">            return;</span>
+        }
+<span class="pc bpc" id="L80" title="1 of 2 branches missed.">        if (&quot;POST&quot;.equalsIgnoreCase(method)) {</span>
+            // POST /api/inventory with JSON body { &quot;json&quot;: &quot;...&quot; } imports a bundle.
+<span class="fc" id="L82">            WorkbenchRequestBodies.InventoryImportRequest body =</span>
+<span class="fc" id="L83">                requestBodies.readInventoryImport(exchange);</span>
+<span class="fc" id="L84">            String bundleJson = body.json();</span>
+<span class="pc bpc" id="L85" title="1 of 2 branches missed.">            if (bundleJson.isBlank()) {</span>
+<span class="fc" id="L86">                sendStatus(exchange, 400, &quot;missing 'json' field&quot;);</span>
+<span class="fc" id="L87">                return;</span>
+            }
+<span class="nc" id="L89">            ExportBundle bundle = new DefaultTransformationImportService().importJson(bundleJson);</span>
+<span class="nc" id="L90">            inventoryRepository.importBundle(bundle);</span>
+<span class="nc" id="L91">            sendJson(exchange, 200, &quot;{\&quot;imported\&quot;:&quot; + bundle.reusableRules().size() + &quot;}&quot;);</span>
+<span class="nc" id="L92">            return;</span>
+        }
+<span class="nc" id="L94">        sendStatus(exchange, 405, &quot;method not allowed&quot;);</span>
+<span class="nc" id="L95">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

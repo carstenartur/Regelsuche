@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../../jacoco-resources/report.gif" type="image/gif"/><title>BenchmarkRoutes.java</title><link rel="stylesheet" href="../../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../../index.html" class="el_report">Regelsuche Coverage</a> &gt; <a href="../index.html" class="el_bundle">app</a> &gt; <a href="index.source.html" class="el_package">de.regelsuche.web</a> &gt; <span class="el_source">BenchmarkRoutes.java</span></div><h1>BenchmarkRoutes.java</h1><pre class="source lang-java linenums">package de.regelsuche.web;
+
+import com.sun.net.httpserver.HttpExchange;
+import de.regelsuche.json.JsonWriter;
+import java.io.IOException;
+import java.util.List;
+import static de.regelsuche.web.WorkbenchHttpTransport.sendJson;
+import static de.regelsuche.web.WorkbenchHttpTransport.sendStatus;
+
+/** Benchmark results with explicit quality and availability fields. */
+<span class="fc" id="L11">final class BenchmarkRoutes {</span>
+    void handleBenchmark(HttpExchange exchange) throws IOException {
+<span class="pc bpc" id="L13" title="1 of 2 branches missed.">        if (!&quot;GET&quot;.equalsIgnoreCase(exchange.getRequestMethod())) {</span>
+<span class="nc" id="L14">            sendStatus(exchange, 405, &quot;method not allowed&quot;);</span>
+<span class="nc" id="L15">            return;</span>
+        }
+<span class="fc" id="L17">        long started = System.nanoTime();</span>
+<span class="fc" id="L18">        var suite = new de.regelsuche.benchmark.BenchmarkSuite();</span>
+<span class="fc" id="L19">        List&lt;de.regelsuche.benchmark.BenchmarkScenarioResult&gt; results = suite.runAll();</span>
+<span class="fc" id="L20">        long elapsedMillis = (System.nanoTime() - started) / 1_000_000L;</span>
+<span class="fc" id="L21">        JsonWriter writer = new JsonWriter();</span>
+<span class="fc" id="L22">        writer.beginObject();</span>
+<span class="fc" id="L23">        writer.property(&quot;elapsedMillis&quot;, elapsedMillis);</span>
+<span class="fc" id="L24">        writer.array(&quot;scenarios&quot;, scenarios -&gt; results.forEach(scenario -&gt;</span>
+<span class="fc" id="L25">            scenarios.objectValue(s -&gt; {</span>
+<span class="fc" id="L26">                s.property(&quot;name&quot;, scenario.name());</span>
+<span class="fc" id="L27">                s.array(&quot;results&quot;, rows -&gt; scenario.results().forEach(row -&gt;</span>
+<span class="fc" id="L28">                    rows.objectValue(r -&gt; {</span>
+<span class="fc" id="L29">                        r.property(&quot;strategy&quot;, row.strategyName());</span>
+<span class="fc" id="L30">                        r.property(&quot;expression&quot;, row.expression());</span>
+<span class="fc" id="L31">                        r.property(&quot;exploredStates&quot;, row.exploredStates());</span>
+<span class="fc" id="L32">                        r.property(&quot;visitedStates&quot;, row.visitedStates());</span>
+<span class="fc" id="L33">                        r.property(&quot;bestImprovement&quot;, row.bestImprovement());</span>
+<span class="fc" id="L34">                        r.property(&quot;shortestImprovingDepth&quot;, row.shortestImprovingDepth());</span>
+<span class="fc" id="L35">                        r.property(&quot;expandedSteps&quot;, row.expandedSteps());</span>
+<span class="fc" id="L36">                        r.property(&quot;distinctRules&quot;, row.distinctRules());</span>
+<span class="fc" id="L37">                        r.property(&quot;elapsedMillis&quot;, row.elapsedMillis());</span>
+<span class="fc" id="L38">                        r.property(&quot;proofStatus&quot;, row.proofStatus().name());</span>
+<span class="fc" id="L39">                        r.property(&quot;found&quot;, row.found());</span>
+                        // Quality metrics (&quot;Ampelstatus&quot; surface).
+<span class="fc bfc" id="L41" title="All 2 branches covered.">                        if (row.expectedResultMatched() != null) {</span>
+<span class="fc" id="L42">                            r.property(&quot;expectedResultMatched&quot;, row.expectedResultMatched());</span>
+                        } else {
+<span class="fc" id="L44">                            r.nullProperty(&quot;expectedResultMatched&quot;);</span>
+                        }
+<span class="fc" id="L46">                        r.property(&quot;prunedStates&quot;, row.prunedStates());</span>
+<span class="fc" id="L47">                        r.property(&quot;eGraphClasses&quot;, row.eGraphClasses());</span>
+<span class="fc" id="L48">                        r.property(&quot;eGraphNodes&quot;, row.eGraphNodes());</span>
+<span class="fc" id="L49">                        r.property(&quot;classesScanned&quot;, row.classesScanned());</span>
+<span class="fc" id="L50">                        r.property(&quot;nodesScanned&quot;, row.nodesScanned());</span>
+<span class="fc" id="L51">                        r.property(&quot;candidateClassesSkipped&quot;, row.candidateClassesSkipped());</span>
+<span class="fc" id="L52">                        r.property(&quot;matchesFound&quot;, row.matchesFound());</span>
+<span class="fc" id="L53">                        r.property(&quot;matcherCacheHits&quot;, row.matcherCacheHits());</span>
+<span class="fc" id="L54">                        r.property(&quot;matcherCacheMisses&quot;, row.matcherCacheMisses());</span>
+<span class="fc" id="L55">                        r.property(&quot;saturationIterations&quot;, row.saturationIterations());</span>
+<span class="fc" id="L56">                        r.property(&quot;rulesFired&quot;, row.rulesFired());</span>
+<span class="fc" id="L57">                        r.nullProperty(&quot;saturationSavings&quot;);</span>
+<span class="fc" id="L58">                        r.property(&quot;saturationSavingsStatus&quot;, row.saturationSavingsStatus());</span>
+<span class="fc" id="L59">                        r.property(&quot;saturationSavingsReason&quot;, row.saturationSavingsReason());</span>
+<span class="fc" id="L60">                        r.property(&quot;learnedRuleUsed&quot;, row.learnedRuleUsed());</span>
+<span class="fc" id="L61">                        r.property(&quot;exportBundleValid&quot;, row.exportBundleValid());</span>
+<span class="fc" id="L62">                        r.property(&quot;quality&quot;, row.qualityLabel());</span>
+<span class="fc" id="L63">                    })));</span>
+<span class="fc" id="L64">            })));</span>
+<span class="fc" id="L65">        writer.endObject();</span>
+<span class="fc" id="L66">        sendJson(exchange, 200, writer.toString());</span>
+<span class="fc" id="L67">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

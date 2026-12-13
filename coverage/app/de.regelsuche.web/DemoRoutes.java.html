@@ -1,0 +1,365 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../../jacoco-resources/report.gif" type="image/gif"/><title>DemoRoutes.java</title><link rel="stylesheet" href="../../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../../index.html" class="el_report">Regelsuche Coverage</a> &gt; <a href="../index.html" class="el_bundle">app</a> &gt; <a href="index.source.html" class="el_package">de.regelsuche.web</a> &gt; <span class="el_source">DemoRoutes.java</span></div><h1>DemoRoutes.java</h1><pre class="source lang-java linenums">package de.regelsuche.web;
+
+import com.sun.net.httpserver.HttpExchange;
+import de.regelsuche.discovery.DiscoveredTransformation;
+import de.regelsuche.equivalence.SymPyEquivalenceService;
+import de.regelsuche.graph.ExpressionGraphStore;
+import de.regelsuche.inventory.RuleInventoryRepository;
+import de.regelsuche.json.JsonWriter;
+import de.regelsuche.mining.KnownRuleRepository;
+import de.regelsuche.scoring.ExpressionScorer;
+import de.regelsuche.search.SearchProfile;
+import de.regelsuche.transform.AstRewriteTransformationEngine;
+import java.io.IOException;
+import java.util.List;
+import java.util.Map;
+import static de.regelsuche.web.HistoricalDemoReplayState.writeConstructionSummary;
+import static de.regelsuche.web.WorkbenchHttpTransport.sendJson;
+import static de.regelsuche.web.WorkbenchHttpTransport.sendStatus;
+
+/** Demo execution and its existing workbench JSON contract. */
+final class DemoRoutes {
+    private final ExpressionGraphStore graphStore;
+    private final RuleInventoryRepository inventoryRepository;
+    private final de.regelsuche.search.memory.SearchMemory searchMemory;
+    private final de.regelsuche.proof.ProofBridgeService leanProofBridgeService;
+    private final HistoricalDemoReplayState historicalReplay;
+
+    DemoRoutes(
+        ExpressionGraphStore graphStore,
+        RuleInventoryRepository inventoryRepository,
+        de.regelsuche.search.memory.SearchMemory searchMemory,
+        de.regelsuche.proof.ProofBridgeService leanProofBridgeService,
+        HistoricalDemoReplayState historicalReplay
+<span class="fc" id="L34">    ) {</span>
+<span class="fc" id="L35">        this.graphStore = graphStore;</span>
+<span class="fc" id="L36">        this.inventoryRepository = inventoryRepository;</span>
+<span class="fc" id="L37">        this.searchMemory = searchMemory;</span>
+<span class="fc" id="L38">        this.leanProofBridgeService = leanProofBridgeService;</span>
+<span class="fc" id="L39">        this.historicalReplay = historicalReplay;</span>
+<span class="fc" id="L40">    }</span>
+
+    void handleDemo(HttpExchange exchange) throws IOException {
+<span class="fc" id="L43">        String path = exchange.getRequestURI().getPath();</span>
+<span class="fc" id="L44">        String suffix = path.substring(&quot;/api/demo&quot;.length()).replaceFirst(&quot;^/&quot;, &quot;&quot;);</span>
+<span class="fc bfc" id="L45" title="All 2 branches covered.">        if (suffix.isEmpty()) {</span>
+            // List all available demos.
+<span class="fc" id="L47">            JsonWriter writer = new JsonWriter();</span>
+<span class="fc" id="L48">            writer.beginObject();</span>
+<span class="fc" id="L49">            writer.array(&quot;demos&quot;, arr -&gt; de.regelsuche.demo.DemoCatalog.all().values().forEach(demo -&gt;</span>
+<span class="fc" id="L50">                arr.objectValue(inner -&gt; {</span>
+<span class="fc" id="L51">                    inner.property(&quot;id&quot;, demo.id());</span>
+<span class="fc" id="L52">                    inner.property(&quot;title&quot;, demo.title());</span>
+<span class="fc" id="L53">                    inner.property(&quot;description&quot;, demo.description());</span>
+<span class="fc" id="L54">                    inner.property(&quot;expression&quot;, demo.expression());</span>
+<span class="fc" id="L55">                    inner.property(&quot;inputType&quot;, demo.inputType().name());</span>
+<span class="fc" id="L56">                    inner.property(&quot;profile&quot;, demo.profileName());</span>
+<span class="fc" id="L57">                    inner.property(&quot;expectedHighlight&quot;, demo.expectedHighlight());</span>
+<span class="fc" id="L58">                    inner.property(&quot;expectedResultExpression&quot;, demo.expectedResultExpression());</span>
+<span class="fc" id="L59">                    inner.property(&quot;domain&quot;, demo.domain());</span>
+<span class="fc" id="L60">                })));</span>
+<span class="fc" id="L61">            writer.endObject();</span>
+<span class="fc" id="L62">            sendJson(exchange, 200, writer.toString());</span>
+<span class="fc" id="L63">            return;</span>
+        }
+<span class="fc" id="L65">        de.regelsuche.demo.DemoCatalog.Demo demo = de.regelsuche.demo.DemoCatalog.byId(suffix);</span>
+<span class="pc bpc" id="L66" title="1 of 2 branches missed.">        if (demo == null) {</span>
+<span class="nc" id="L67">            sendStatus(exchange, 404, &quot;unknown demo: &quot; + suffix);</span>
+<span class="nc" id="L68">            return;</span>
+        }
+<span class="fc" id="L70">        String method = exchange.getRequestMethod();</span>
+<span class="pc bpc" id="L71" title="2 of 4 branches missed.">        if (!&quot;GET&quot;.equalsIgnoreCase(method) &amp;&amp; !&quot;POST&quot;.equalsIgnoreCase(method)) {</span>
+<span class="nc" id="L72">            sendStatus(exchange, 405, &quot;method not allowed&quot;);</span>
+<span class="nc" id="L73">            return;</span>
+        }
+<span class="pc bpc" id="L75" title="1 of 4 branches missed.">        if (&quot;macro-learning&quot;.equals(demo.id()) &amp;&amp; &quot;POST&quot;.equalsIgnoreCase(method)) {</span>
+<span class="fc" id="L76">            sendJson(exchange, 200, runMacroLearningDemo());</span>
+<span class="fc" id="L77">            return;</span>
+        }
+<span class="fc" id="L79">        de.regelsuche.demo.DemoService demoService =</span>
+            new de.regelsuche.demo.DemoService(graphStore,
+                new de.regelsuche.transform.AstRewriteTransformationEngine(
+<span class="fc" id="L82">                    de.regelsuche.demo.DemoRuleSet.rules()),</span>
+                searchMemory);
+<span class="fc" id="L84">        demoService.useProofBridge(leanProofBridgeService);</span>
+<span class="fc" id="L85">        de.regelsuche.demo.DemoService.DemoRunResult result = demoService.run(demo);</span>
+<span class="pc bpc" id="L86" title="1 of 4 branches missed.">        if (result.constructionSummary() != null &amp;&amp; result.selectedPath() != null) {</span>
+<span class="fc" id="L87">            historicalReplay.latest = new HistoricalDemoReplayState.HistoricalDemoReplay(result.selectedPath().id(), result.constructionSummary());</span>
+        }
+<span class="fc" id="L89">        sendJson(exchange, 200, renderDemoBundle(result));</span>
+<span class="fc" id="L90">    }</span>
+
+    private String runMacroLearningDemo() {
+<span class="fc" id="L93">        String[] expressions = {&quot;(x+1)^2&quot;, &quot;(x+2)^2&quot;, &quot;(x+3)^2&quot;, &quot;(x+7)^2&quot;};</span>
+<span class="fc" id="L94">        de.regelsuche.learning.MacroRuleLearningService learner =</span>
+            new de.regelsuche.learning.MacroRuleLearningService(inventoryRepository);
+<span class="fc" id="L96">        de.regelsuche.canonical.ExpressionCanonicalizer canonicalizer =</span>
+            new de.regelsuche.canonical.ExpressionCanonicalizer();
+<span class="fc" id="L98">        de.regelsuche.scoring.ExpressionScorer scorer = new de.regelsuche.scoring.ExpressionScorer();</span>
+<span class="fc" id="L99">        de.regelsuche.transform.TransformationEngine engine =</span>
+            new de.regelsuche.transform.AstRewriteTransformationEngine(
+<span class="fc" id="L101">                de.regelsuche.demo.DemoRuleSet.rules());</span>
+<span class="fc" id="L102">        de.regelsuche.equivalence.SymPyEquivalenceService equivalence =</span>
+            new de.regelsuche.equivalence.SymPyEquivalenceService();
+<span class="fc" id="L104">        List&lt;java.util.Map&lt;String, Object&gt;&gt; stepReports = new java.util.ArrayList&lt;&gt;();</span>
+<span class="fc" id="L105">        List&lt;de.regelsuche.mining.SuccessfulTransformationPath&gt; aggregated = new java.util.ArrayList&lt;&gt;();</span>
+<span class="fc" id="L106">        long firstRunSteps = -1, firstRunMillis = -1, lastRunSteps = -1, lastRunMillis = -1;</span>
+<span class="fc" id="L107">        boolean usedLearnedRule = false;</span>
+<span class="fc" id="L108">        double lastConfidence = 0.0;</span>
+<span class="fc" id="L109">        List&lt;Double&gt; confidenceTrace = new java.util.ArrayList&lt;&gt;();</span>
+<span class="fc bfc" id="L110" title="All 2 branches covered.">        for (int i = 0; i &lt; expressions.length; i++) {</span>
+<span class="fc" id="L111">            String expr = expressions[i];</span>
+<span class="fc" id="L112">            long t0 = System.nanoTime();</span>
+<span class="fc" id="L113">            String root = canonicalizer.canonicalize(expr);</span>
+<span class="fc" id="L114">            de.regelsuche.scoring.ExpressionScore before = scorer.score(root);</span>
+<span class="fc" id="L115">            de.regelsuche.search.SearchProfile profile = de.regelsuche.search.SearchProfile.DISCOVERY_PLUS;</span>
+<span class="fc" id="L116">            de.regelsuche.search.strategy.SearchProblem problem =</span>
+                new de.regelsuche.search.strategy.SearchProblem(
+<span class="fc" id="L118">                    root, engine, scorer, canonicalizer, profile.heuristic())</span>
+<span class="fc" id="L119">                    .withMemory(searchMemory);</span>
+<span class="fc" id="L120">            List&lt;de.regelsuche.search.strategy.SearchState&gt; states =</span>
+<span class="fc" id="L121">                profile.newStrategy().search(problem);</span>
+<span class="fc" id="L122">            long elapsed = (System.nanoTime() - t0) / 1_000_000L;</span>
+<span class="fc" id="L123">            int stepsOnBest = 0;</span>
+<span class="fc" id="L124">            de.regelsuche.search.strategy.SearchState best = null;</span>
+<span class="fc" id="L125">            boolean usedLearnedHere = false;</span>
+<span class="fc bfc" id="L126" title="All 2 branches covered.">            for (de.regelsuche.search.strategy.SearchState s : states) {</span>
+<span class="pc bpc" id="L127" title="1 of 4 branches missed.">                if (s.depth() == 0 || !equivalence.areEquivalent(root, s.expression())) {</span>
+<span class="nc" id="L128">                    continue;</span>
+                }
+<span class="pc bpc" id="L130" title="1 of 4 branches missed.">                if (best == null || s.depth() &lt; best.depth()) {</span>
+<span class="fc" id="L131">                    best = s;</span>
+                }
+<span class="fc" id="L133">                aggregated.add(new de.regelsuche.mining.SuccessfulTransformationPath(</span>
+<span class="fc" id="L134">                    &quot;macro-&quot; + i + &quot;-d&quot; + s.depth() + &quot;-&quot; + Integer.toHexString(s.canonicalHash().hashCode()),</span>
+<span class="fc" id="L135">                    root, s.expression(), s.path(), s.appliedRuleIds(),</span>
+<span class="fc" id="L136">                    before, s.score(), true, &quot;macro-demo&quot;,</span>
+<span class="fc" id="L137">                    java.util.Map.of(&quot;variable&quot;, &quot;x&quot;)));</span>
+<span class="fc bfc" id="L138" title="All 2 branches covered.">                for (String rid : s.appliedRuleIds()) {</span>
+<span class="pc bpc" id="L139" title="2 of 4 branches missed.">                    if (rid != null &amp;&amp; rid.startsWith(&quot;macro_&quot;)) {</span>
+<span class="nc" id="L140">                        usedLearnedHere = true;</span>
+                    }
+<span class="fc" id="L142">                }</span>
+<span class="fc" id="L143">            }</span>
+<span class="pc bpc" id="L144" title="1 of 2 branches missed.">            if (best != null) {</span>
+<span class="fc" id="L145">                stepsOnBest = best.appliedRuleIds().size();</span>
+            }
+<span class="fc" id="L147">            de.regelsuche.learning.MacroLearningResult learning = learner.learn(aggregated);</span>
+<span class="fc bfc" id="L148" title="All 2 branches covered.">            double confidence = learning.touchedRules().isEmpty()</span>
+<span class="fc" id="L149">                ? 0.0 : learning.touchedRules().get(0).confidenceScore();</span>
+<span class="fc" id="L150">            confidenceTrace.add(confidence);</span>
+<span class="fc" id="L151">            lastConfidence = confidence;</span>
+<span class="fc bfc" id="L152" title="All 2 branches covered.">            if (i == 0) {</span>
+<span class="fc" id="L153">                firstRunSteps = stepsOnBest;</span>
+<span class="fc" id="L154">                firstRunMillis = elapsed;</span>
+            }
+<span class="fc bfc" id="L156" title="All 2 branches covered.">            if (i == expressions.length - 1) {</span>
+<span class="fc" id="L157">                lastRunSteps = stepsOnBest;</span>
+<span class="fc" id="L158">                lastRunMillis = elapsed;</span>
+<span class="fc" id="L159">                usedLearnedRule = usedLearnedHere;</span>
+            }
+<span class="fc" id="L161">            stepReports.add(java.util.Map.of(</span>
+<span class="fc" id="L162">                &quot;index&quot;, i,</span>
+                &quot;expression&quot;, expr,
+<span class="fc" id="L164">                &quot;stepCount&quot;, stepsOnBest,</span>
+<span class="fc" id="L165">                &quot;elapsedMillis&quot;, elapsed,</span>
+<span class="fc" id="L166">                &quot;confidenceScore&quot;, confidence,</span>
+<span class="fc" id="L167">                &quot;learnedRulesActive&quot;, inventoryRepository.findEnabled().stream()</span>
+<span class="fc" id="L168">                    .filter(r -&gt; r.id().startsWith(&quot;macro_&quot;)).count()</span>
+            ));
+        }
+<span class="fc" id="L171">        de.regelsuche.json.JsonWriter w = new de.regelsuche.json.JsonWriter();</span>
+<span class="fc" id="L172">        w.beginObject();</span>
+<span class="fc" id="L173">        w.property(&quot;id&quot;, &quot;macro-learning&quot;);</span>
+<span class="fc" id="L174">        w.property(&quot;title&quot;, de.regelsuche.demo.DemoCatalog.byId(&quot;macro-learning&quot;).title());</span>
+<span class="fc" id="L175">        w.property(&quot;usedLearnedRule&quot;, usedLearnedRule);</span>
+<span class="fc" id="L176">        w.property(&quot;finalConfidenceScore&quot;, lastConfidence);</span>
+<span class="fc" id="L177">        w.array(&quot;confidenceTrace&quot;, arr -&gt; confidenceTrace.forEach(v -&gt; arr.value(v.toString())));</span>
+<span class="fc" id="L178">        final long fSteps = firstRunSteps, fMs = firstRunMillis;</span>
+<span class="fc" id="L179">        final long lSteps = lastRunSteps, lMs = lastRunMillis;</span>
+<span class="fc" id="L180">        w.object(&quot;speedup&quot;, s -&gt; {</span>
+<span class="fc" id="L181">            s.property(&quot;firstRunSteps&quot;, fSteps);</span>
+<span class="fc" id="L182">            s.property(&quot;firstRunMillis&quot;, fMs);</span>
+<span class="fc" id="L183">            s.property(&quot;lastRunSteps&quot;, lSteps);</span>
+<span class="fc" id="L184">            s.property(&quot;lastRunMillis&quot;, lMs);</span>
+<span class="fc" id="L185">        });</span>
+<span class="fc" id="L186">        w.array(&quot;steps&quot;, arr -&gt; stepReports.forEach(rep -&gt; arr.objectValue(inner -&gt; {</span>
+<span class="fc" id="L187">            inner.property(&quot;index&quot;, (int) rep.get(&quot;index&quot;));</span>
+<span class="fc" id="L188">            inner.property(&quot;expression&quot;, (String) rep.get(&quot;expression&quot;));</span>
+<span class="fc" id="L189">            inner.property(&quot;stepCount&quot;, (int) rep.get(&quot;stepCount&quot;));</span>
+<span class="fc" id="L190">            inner.property(&quot;elapsedMillis&quot;, (long) rep.get(&quot;elapsedMillis&quot;));</span>
+<span class="fc" id="L191">            inner.property(&quot;confidenceScore&quot;, (double) rep.get(&quot;confidenceScore&quot;));</span>
+<span class="fc" id="L192">            inner.property(&quot;learnedRulesActive&quot;, (long) rep.get(&quot;learnedRulesActive&quot;));</span>
+<span class="fc" id="L193">        })));</span>
+<span class="fc" id="L194">        w.endObject();</span>
+<span class="fc" id="L195">        return w.toString();</span>
+    }
+
+    private String renderDemoBundle(de.regelsuche.demo.DemoService.DemoRunResult result) {
+<span class="fc" id="L199">        de.regelsuche.demo.DemoCatalog.Demo demo = result.demo();</span>
+<span class="fc" id="L200">        var macros = new de.regelsuche.mining.MacroRuleMiner().mine(graphStore.discoveredTransformations());</span>
+<span class="fc" id="L201">        var known = new de.regelsuche.mining.KnownRuleRepository();</span>
+<span class="fc" id="L202">        JsonWriter writer = new JsonWriter();</span>
+<span class="fc" id="L203">        writer.beginObject();</span>
+<span class="fc" id="L204">        writer.property(&quot;id&quot;, demo.id());</span>
+<span class="fc" id="L205">        writer.property(&quot;title&quot;, demo.title());</span>
+<span class="fc" id="L206">        writer.property(&quot;description&quot;, demo.description());</span>
+<span class="fc" id="L207">        writer.property(&quot;expression&quot;, demo.expression());</span>
+        // Stage 4+: ship a LaTeX rendering of the raw user expression
+        // alongside the original ASCII string so the front-end demo banner
+        // and &quot;Eingabe&quot; cells can typeset it via KaTeX instead of falling
+        // back to a hand-styled ASCII fragment with literal `^`, `*`, `/`.
+<span class="fc" id="L212">        String expressionLatex =</span>
+<span class="fc" id="L213">            de.regelsuche.presentation.MathPresentation.DEFAULT.latex(demo.expression());</span>
+<span class="pc bpc" id="L214" title="1 of 2 branches missed.">        if (!expressionLatex.isEmpty()) {</span>
+<span class="fc" id="L215">            writer.property(&quot;expressionLatex&quot;, expressionLatex);</span>
+        }
+<span class="fc" id="L217">        writer.property(&quot;inputType&quot;, demo.inputType().name());</span>
+<span class="fc" id="L218">        writer.property(&quot;profile&quot;, demo.profileName());</span>
+<span class="fc" id="L219">        writer.property(&quot;expectedHighlight&quot;, demo.expectedHighlight());</span>
+<span class="fc" id="L220">        writer.property(&quot;expectedResultExpression&quot;, demo.expectedResultExpression());</span>
+<span class="fc" id="L221">        writer.property(&quot;domain&quot;, demo.domain());</span>
+<span class="fc" id="L222">        writer.property(&quot;expressionType&quot;, result.expressionType().name());</span>
+<span class="fc" id="L223">        writer.property(&quot;comparatorFlipped&quot;, result.comparatorFlipped());</span>
+<span class="fc bfc" id="L224" title="All 2 branches covered.">        if (!result.inputLatex().isEmpty()) {</span>
+<span class="fc" id="L225">            writer.property(&quot;inputLatex&quot;, result.inputLatex());</span>
+        }
+<span class="fc bfc" id="L227" title="All 2 branches covered.">        if (!result.resultLatex().isEmpty()) {</span>
+<span class="fc" id="L228">            writer.property(&quot;resultLatex&quot;, result.resultLatex());</span>
+        }
+<span class="fc bfc" id="L230" title="All 2 branches covered.">        if (result.constructionSummary() != null) {</span>
+<span class="fc" id="L231">            writeConstructionSummary(writer, result.constructionSummary());</span>
+        }
+<span class="fc bfc" id="L233" title="All 2 branches covered.">        if (result.proofOutcome() != null) {</span>
+<span class="fc" id="L234">            writer.object(&quot;proofOutcome&quot;, po -&gt; {</span>
+<span class="fc" id="L235">                var outcome = result.proofOutcome();</span>
+<span class="fc" id="L236">                po.property(&quot;proofStatus&quot;, outcome.candidate().proofStatus().name());</span>
+<span class="fc bfc" id="L237" title="All 2 branches covered.">                if (outcome.execution() != null) {</span>
+<span class="fc" id="L238">                    po.property(&quot;proverStatus&quot;, outcome.execution().status().name());</span>
+<span class="fc" id="L239">                    po.property(&quot;exitCode&quot;, outcome.execution().exitCode());</span>
+<span class="fc" id="L240">                    po.property(&quot;stdout&quot;, outcome.execution().stdout());</span>
+<span class="fc" id="L241">                    po.property(&quot;stderr&quot;, outcome.execution().stderr());</span>
+<span class="fc" id="L242">                    po.property(&quot;elapsedMillis&quot;, outcome.execution().durationMillis());</span>
+                }
+<span class="pc bpc" id="L244" title="1 of 2 branches missed.">                if (outcome.attempt() != null) {</span>
+<span class="fc" id="L245">                    po.property(&quot;artifact&quot;, outcome.attempt().artifact());</span>
+<span class="fc" id="L246">                    po.property(&quot;tool&quot;, outcome.attempt().tool());</span>
+                }
+<span class="fc" id="L248">            });</span>
+        }
+<span class="fc" id="L250">        writer.property(&quot;canonicalTargetExpression&quot;,</span>
+<span class="fc bfc" id="L251" title="All 2 branches covered.">            result.canonicalTargetExpression() == null ? &quot;&quot; : result.canonicalTargetExpression());</span>
+<span class="fc" id="L252">        writer.property(&quot;rootExpression&quot;, result.rootExpression());</span>
+<span class="fc" id="L253">        writer.property(&quot;targetReached&quot;, result.targetReached());</span>
+<span class="fc" id="L254">        writer.stringArray(&quot;assumptions&quot;, result.assumptions());</span>
+<span class="fc" id="L255">        writer.object(&quot;metrics&quot;, m -&gt; {</span>
+<span class="fc" id="L256">            m.property(&quot;nodes&quot;, result.nodesSaved());</span>
+<span class="fc" id="L257">            m.property(&quot;edges&quot;, result.edgesSaved());</span>
+<span class="fc" id="L258">            m.property(&quot;pathsDiscovered&quot;, result.pathsDiscovered());</span>
+<span class="fc" id="L259">            m.property(&quot;elapsedMillis&quot;, result.elapsedMillis());</span>
+<span class="fc" id="L260">            m.property(&quot;identitiesFound&quot;, macros.size());</span>
+<span class="fc" id="L261">            m.property(&quot;appliedRuleCount&quot;, result.appliedRuleIds().size());</span>
+<span class="fc" id="L262">        });</span>
+<span class="fc" id="L263">        writePath(writer, &quot;selectedPath&quot;, result.selectedPath());</span>
+<span class="fc" id="L264">        writePath(writer, &quot;bestPath&quot;, result.bestPath());</span>
+<span class="fc" id="L265">        writePath(writer, &quot;targetPath&quot;, result.targetPath());</span>
+<span class="fc" id="L266">        writer.array(&quot;identities&quot;, arr -&gt; macros.forEach(macro -&gt;</span>
+<span class="fc" id="L267">            arr.objectValue(inner -&gt; {</span>
+<span class="fc" id="L268">                inner.property(&quot;id&quot;, macro.id());</span>
+<span class="fc" id="L269">                inner.property(&quot;leftPattern&quot;, macro.leftPattern());</span>
+<span class="fc" id="L270">                inner.property(&quot;rightPattern&quot;, macro.rightPattern());</span>
+                // Stage 4+: KaTeX-ready LaTeX of the pattern endpoints so
+                // the identities list in the demo summary can render the
+                // pattern visually instead of as raw `*`/`^` ASCII.
+<span class="fc" id="L274">                String leftPatternLatex = de.regelsuche.presentation.MathPresentation.DEFAULT</span>
+<span class="fc" id="L275">                    .latex(macro.leftPattern());</span>
+<span class="fc" id="L276">                String rightPatternLatex = de.regelsuche.presentation.MathPresentation.DEFAULT</span>
+<span class="fc" id="L277">                    .latex(macro.rightPattern());</span>
+<span class="pc bpc" id="L278" title="1 of 2 branches missed.">                if (!leftPatternLatex.isEmpty()) {</span>
+<span class="fc" id="L279">                    inner.property(&quot;leftPatternLatex&quot;, leftPatternLatex);</span>
+                }
+<span class="pc bpc" id="L281" title="1 of 2 branches missed.">                if (!rightPatternLatex.isEmpty()) {</span>
+<span class="fc" id="L282">                    inner.property(&quot;rightPatternLatex&quot;, rightPatternLatex);</span>
+                }
+<span class="fc" id="L284">                inner.property(&quot;occurrences&quot;, macro.occurrences());</span>
+<span class="fc" id="L285">                inner.property(&quot;compressionRatio&quot;, macro.compressionRatio());</span>
+<span class="fc" id="L286">                inner.property(&quot;proofStatus&quot;, macro.proofStatus().name());</span>
+<span class="fc" id="L287">                inner.property(&quot;knownRuleStatus&quot;,</span>
+<span class="fc" id="L288">                    known.statusFor(macro.leftPattern(), macro.rightPattern()).name());</span>
+<span class="fc" id="L289">                inner.property(&quot;domain&quot;,</span>
+<span class="fc" id="L290">                    new de.regelsuche.mining.MacroDomainInferrer().inferDomain(macro));</span>
+<span class="fc" id="L291">            })));</span>
+<span class="fc" id="L292">        writer.object(&quot;links&quot;, l -&gt; {</span>
+<span class="fc" id="L293">            l.property(&quot;searchGraph&quot;, &quot;/api/search-graph&quot;);</span>
+<span class="fc" id="L294">            l.property(&quot;semanticSearchGraph&quot;, &quot;/api/search-graph/semantic&quot;);</span>
+<span class="fc" id="L295">            l.property(&quot;paths&quot;, &quot;/api/paths&quot;);</span>
+<span class="fc" id="L296">            l.property(&quot;identities&quot;, &quot;/api/identities&quot;);</span>
+<span class="fc" id="L297">            l.property(&quot;candidates&quot;, &quot;/api/candidates&quot;);</span>
+<span class="fc" id="L298">            l.property(&quot;inventory&quot;, &quot;/api/inventory&quot;);</span>
+<span class="fc" id="L299">            l.property(&quot;reportMarkdown&quot;, &quot;/api/exports/search-analysis-report.md&quot;);</span>
+<span class="fc" id="L300">            l.property(&quot;reportLatex&quot;, &quot;/api/exports/search-analysis-report.tex&quot;);</span>
+<span class="fc" id="L301">            l.property(&quot;reportJson&quot;, &quot;/api/exports/search-analysis-report.json&quot;);</span>
+<span class="fc" id="L302">            l.property(&quot;searchGraphMermaid&quot;, &quot;/api/exports/search-graph.mmd&quot;);</span>
+<span class="fc" id="L303">            l.property(&quot;searchGraphGraphMl&quot;, &quot;/api/exports/search-graph.graphml&quot;);</span>
+<span class="fc" id="L304">            l.property(&quot;reportBundleZip&quot;, &quot;/api/exports/bundle.zip&quot;);</span>
+<span class="fc" id="L305">            l.property(&quot;analyzeMove&quot;, &quot;/api/analyze/move?expression=&quot; + demo.expression());</span>
+<span class="fc" id="L306">        });</span>
+<span class="fc" id="L307">        writer.endObject();</span>
+<span class="fc" id="L308">        return writer.toString();</span>
+    }
+
+    private static void writePath(JsonWriter writer, String key,
+                                  de.regelsuche.discovery.DiscoveredTransformation path) {
+<span class="pc bpc" id="L313" title="1 of 2 branches missed.">        if (path == null) {</span>
+<span class="nc" id="L314">            writer.nullProperty(key);</span>
+<span class="nc" id="L315">            return;</span>
+        }
+        // Use the central MathPresentation so the LaTeX rendering goes
+        // through the AST-based renderer (with safe fallback) rather than
+        // raw string concatenation.
+<span class="fc" id="L320">        de.regelsuche.presentation.MathPresentation latex = de.regelsuche.presentation.MathPresentation.DEFAULT;</span>
+<span class="fc" id="L321">        writer.object(key, b -&gt; {</span>
+<span class="fc" id="L322">            b.property(&quot;id&quot;, path.id());</span>
+<span class="fc" id="L323">            b.property(&quot;originalExpression&quot;, path.originalExpression());</span>
+<span class="fc" id="L324">            b.property(&quot;improvedExpression&quot;, path.improvedExpression());</span>
+            // Stage 4+: dedicated LaTeX fields for the path endpoints so
+            // the front-end can typeset the demo-summary banner and the
+            // &quot;Treffer (selectedPath)&quot; row with KaTeX instead of ASCII.
+<span class="fc" id="L328">            String originalLatex = latex.latex(path.originalExpression());</span>
+<span class="fc" id="L329">            String improvedLatex = latex.latex(path.improvedExpression());</span>
+<span class="pc bpc" id="L330" title="1 of 2 branches missed.">            if (!originalLatex.isEmpty()) {</span>
+<span class="fc" id="L331">                b.property(&quot;originalExpressionLatex&quot;, originalLatex);</span>
+            }
+<span class="pc bpc" id="L333" title="1 of 2 branches missed.">            if (!improvedLatex.isEmpty()) {</span>
+<span class="fc" id="L334">                b.property(&quot;improvedExpressionLatex&quot;, improvedLatex);</span>
+            }
+<span class="fc" id="L336">            b.property(&quot;totalImprovement&quot;, path.totalImprovement());</span>
+<span class="fc" id="L337">            b.property(&quot;steps&quot;, path.steps().size());</span>
+<span class="fc" id="L338">            b.property(&quot;proofStatus&quot;, path.validationStatus().name());</span>
+<span class="fc" id="L339">            b.array(&quot;stepDetails&quot;, arr -&gt; path.steps().forEach(step -&gt;</span>
+<span class="fc" id="L340">                arr.objectValue(s -&gt; {</span>
+<span class="fc" id="L341">                    s.property(&quot;index&quot;, step.index());</span>
+<span class="fc" id="L342">                    s.property(&quot;beforeExpression&quot;, step.beforeExpression());</span>
+<span class="fc" id="L343">                    s.property(&quot;afterExpression&quot;, step.afterExpression());</span>
+                    // Stage 4+: matching LaTeX fields per step so the
+                    // best-move block and replay views can KaTeX-typeset
+                    // before/after expressions without a client-side
+                    // ASCII fallback.
+<span class="fc" id="L348">                    String beforeLatex = latex.latex(step.beforeExpression());</span>
+<span class="fc" id="L349">                    String afterLatex = latex.latex(step.afterExpression());</span>
+<span class="pc bpc" id="L350" title="1 of 2 branches missed.">                    if (!beforeLatex.isEmpty()) {</span>
+<span class="fc" id="L351">                        s.property(&quot;beforeLatex&quot;, beforeLatex);</span>
+                    }
+<span class="pc bpc" id="L353" title="1 of 2 branches missed.">                    if (!afterLatex.isEmpty()) {</span>
+<span class="fc" id="L354">                        s.property(&quot;afterLatex&quot;, afterLatex);</span>
+                    }
+<span class="fc" id="L356">                    s.property(&quot;ruleId&quot;, step.ruleId());</span>
+<span class="fc" id="L357">                    s.property(&quot;ruleKind&quot;, step.ruleKind().name());</span>
+<span class="fc" id="L358">                    s.property(&quot;scoreBefore&quot;, step.scoreBefore());</span>
+<span class="fc" id="L359">                    s.property(&quot;scoreAfter&quot;, step.scoreAfter());</span>
+<span class="fc" id="L360">                    s.property(&quot;equivalencePreserving&quot;, step.equivalencePreserving());</span>
+<span class="fc" id="L361">                })));</span>
+<span class="fc" id="L362">        });</span>
+<span class="fc" id="L363">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

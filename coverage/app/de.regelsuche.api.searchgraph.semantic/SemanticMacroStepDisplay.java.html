@@ -8,10 +8,10 @@
 <span class="pc bpc" id="L8" title="2 of 4 branches missed.">        if (value == null || value.isBlank()) {</span>
 <span class="nc" id="L9">            return COMPACT;</span>
         }
-<span class="pc bpc" id="L11" title="2 of 3 branches missed.">        return switch (value.trim().toLowerCase(java.util.Locale.ROOT)) {</span>
-<span class="nc" id="L12">            case &quot;didactic&quot;, &quot;docs&quot;, &quot;documentation&quot; -&gt; DIDACTIC;</span>
+<span class="fc bfc" id="L11" title="All 3 branches covered.">        return switch (value.trim().toLowerCase(java.util.Locale.ROOT)) {</span>
+<span class="fc" id="L12">            case &quot;didactic&quot;, &quot;docs&quot;, &quot;documentation&quot; -&gt; DIDACTIC;</span>
 <span class="fc" id="L13">            case &quot;compact&quot;, &quot;semantic&quot; -&gt; COMPACT;</span>
-<span class="nc" id="L14">            default -&gt; COMPACT;</span>
+<span class="fc" id="L14">            default -&gt; COMPACT;</span>
         };
     }
 }

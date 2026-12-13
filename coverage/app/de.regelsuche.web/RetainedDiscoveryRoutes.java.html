@@ -1,0 +1,353 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../../jacoco-resources/report.gif" type="image/gif"/><title>RetainedDiscoveryRoutes.java</title><link rel="stylesheet" href="../../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../../index.html" class="el_report">Regelsuche Coverage</a> &gt; <a href="../index.html" class="el_bundle">app</a> &gt; <a href="index.source.html" class="el_package">de.regelsuche.web</a> &gt; <span class="el_source">RetainedDiscoveryRoutes.java</span></div><h1>RetainedDiscoveryRoutes.java</h1><pre class="source lang-java linenums">package de.regelsuche.web;
+
+import com.sun.net.httpserver.HttpExchange;
+import de.regelsuche.discovery.representation.RepresentationDiscoveryRunWorkspace;
+import de.regelsuche.http.BoundedRequestBody;
+import de.regelsuche.json.JsonWriter;
+import java.io.IOException;
+import java.io.InputStream;
+import java.nio.file.Path;
+import java.util.Locale;
+import static de.regelsuche.web.WorkbenchHttpTransport.queryParam;
+import static de.regelsuche.web.WorkbenchHttpTransport.sendJson;
+
+/** Retained discovery run, evidence and asynchronous native-search routes. */
+final class RetainedDiscoveryRoutes {
+    private final WebSecurityConfig securityConfig;
+    private final de.regelsuche.radar.RuleRadarHttpHandler ruleRadarHandler;
+    private final Path representationRunDirectory;
+    private final LiteratureWorkbenchActions literatureActions;
+    private final NativeSearchOperations nativeSearchOperations;
+    static final String REPRESENTATION_RUN_CONTEXT =
+        &quot;/api/discovery-runs&quot;;
+    private static final String REPRESENTATION_RUN_INDEX_SCHEMA =
+        &quot;regelsuche.representation-discovery-run-index/v1&quot;;
+    private static final int DEFAULT_REPRESENTATION_RUN_LIST_LIMIT = 100;
+    private static final int MAX_REPRESENTATION_RUN_LIST_LIMIT = 500;
+
+    RetainedDiscoveryRoutes(
+        WebSecurityConfig securityConfig,
+        de.regelsuche.radar.RuleRadarHttpHandler ruleRadarHandler,
+        Path representationRunDirectory,
+        LiteratureWorkbenchActions literatureActions,
+        NativeSearchOperations nativeSearchOperations
+<span class="fc" id="L34">    ) {</span>
+<span class="fc" id="L35">        this.securityConfig = securityConfig;</span>
+<span class="fc" id="L36">        this.ruleRadarHandler = ruleRadarHandler;</span>
+<span class="fc" id="L37">        this.representationRunDirectory = representationRunDirectory;</span>
+<span class="fc" id="L38">        this.literatureActions = literatureActions;</span>
+<span class="fc" id="L39">        this.nativeSearchOperations = nativeSearchOperations;</span>
+<span class="fc" id="L40">    }</span>
+
+    void handleRepresentationDiscoveryRuns(
+        HttpExchange exchange
+    ) throws IOException {
+        try {
+<span class="fc" id="L46">            String suffix = representationRunSuffix(exchange);</span>
+<span class="fc bfc" id="L47" title="All 4 branches covered.">            if (suffix.equals(&quot;operations&quot;) || suffix.startsWith(&quot;operations/&quot;)) {</span>
+<span class="fc" id="L48">                RetainedRunActions.handleOperation(exchange, nativeSearchOperations, suffix, securityConfig.maxRequestBytes());</span>
+<span class="fc bfc" id="L49" title="All 2 branches covered.">            } else if (suffix.contains(&quot;/candidate-evidence&quot;)) {</span>
+<span class="fc" id="L50">                CandidateEvidenceRoute.handle(exchange, representationRunDirectory, suffix, ruleRadarHandler.service(), securityConfig.maxRequestBytes());</span>
+<span class="fc bfc" id="L51" title="All 2 branches covered.">            } else if (suffix.contains(&quot;/literature/&quot;)) {</span>
+<span class="fc" id="L52">                literatureActions.handle(exchange, suffix);</span>
+<span class="fc bfc" id="L53" title="All 2 branches covered.">            } else if (suffix.contains(&quot;/&quot;)) {</span>
+<span class="fc" id="L54">                RetainedRunActions.handle(exchange, representationRunDirectory,</span>
+<span class="fc" id="L55">                    suffix, securityConfig.maxRequestBytes());</span>
+<span class="fc bfc" id="L56" title="All 2 branches covered.">            } else if (!suffix.isEmpty()) {</span>
+<span class="fc" id="L57">                loadRepresentationRun(exchange, suffix);</span>
+<span class="fc bfc" id="L58" title="All 2 branches covered.">            } else if (&quot;GET&quot;.equals(exchange.getRequestMethod())) {</span>
+<span class="fc" id="L59">                listRepresentationRuns(exchange);</span>
+            } else {
+<span class="fc" id="L61">                retainRepresentationRun(exchange);</span>
+            }
+<span class="fc" id="L63">        } catch (InvalidRepresentationRunDigestException exception) {</span>
+<span class="fc" id="L64">            sendRepresentationRunError(</span>
+                exchange,
+                400,
+                &quot;INVALID_RUN_DIGEST&quot;,
+<span class="fc" id="L68">                representationRunErrorMessage(exception)</span>
+            );
+<span class="fc" id="L70">        } catch (IllegalArgumentException exception) {</span>
+<span class="fc" id="L71">            sendRepresentationRunError(</span>
+                exchange,
+                400,
+                &quot;INVALID_RUN_WORKSPACE&quot;,
+<span class="fc" id="L75">                representationRunErrorMessage(exception)</span>
+            );
+<span class="fc" id="L77">        } catch (RepresentationDiscoveryRunWorkspace</span>
+                .ImmutableRunConflictException exception) {
+<span class="fc" id="L79">            sendRepresentationRunError(</span>
+                exchange,
+                409,
+                &quot;IMMUTABLE_RUN_CONFLICT&quot;,
+<span class="fc" id="L83">                representationRunErrorMessage(exception)</span>
+            );
+<span class="nc" id="L85">        } catch (IllegalStateException exception) {</span>
+<span class="nc" id="L86">            sendRepresentationRunError(</span>
+                exchange,
+                500,
+                &quot;RUN_REPOSITORY_FAILURE&quot;,
+<span class="nc" id="L90">                representationRunErrorMessage(exception)</span>
+            );
+<span class="fc" id="L92">        }</span>
+<span class="fc" id="L93">    }</span>
+
+    private void retainRepresentationRun(HttpExchange exchange)
+            throws IOException {
+<span class="fc" id="L97">        requireRepresentationRunJson(exchange);</span>
+        byte[] body;
+<span class="fc" id="L99">        try (InputStream input = BoundedRequestBody.open(</span>
+                exchange,
+<span class="fc" id="L101">                securityConfig.maxRequestBytes())) {</span>
+<span class="fc" id="L102">            body = input.readAllBytes();</span>
+        }
+<span class="fc" id="L104">        RepresentationDiscoveryRunWorkspace workspace =</span>
+<span class="fc" id="L105">            RepresentationDiscoveryRunWorkspace.fromCanonicalBytes(body);</span>
+<span class="fc" id="L106">        RepresentationDiscoveryRunWorkspace retained =</span>
+<span class="fc" id="L107">            RepresentationDiscoveryRunWorkspace.retain(</span>
+                representationRunDirectory,
+                workspace
+            );
+<span class="fc" id="L111">        String digest = representationRunDigest(retained.runId());</span>
+<span class="fc" id="L112">        exchange.getResponseHeaders().set(</span>
+            &quot;Location&quot;,
+            REPRESENTATION_RUN_CONTEXT + &quot;/&quot; + digest
+        );
+<span class="fc" id="L116">        exchange.getResponseHeaders().set(</span>
+            &quot;ETag&quot;,
+<span class="fc" id="L118">            representationRunEtag(retained.runId())</span>
+        );
+<span class="fc" id="L120">        exchange.getResponseHeaders().set(&quot;Cache-Control&quot;, &quot;no-store&quot;);</span>
+<span class="fc" id="L121">        sendJson(exchange, 201, retained.toCanonicalJson());</span>
+<span class="fc" id="L122">    }</span>
+
+    private void listRepresentationRuns(HttpExchange exchange)
+            throws IOException {
+<span class="fc" id="L126">        int offset = representationRunQueryInt(</span>
+            exchange,
+            &quot;offset&quot;,
+            0,
+            0,
+            Integer.MAX_VALUE
+        );
+<span class="fc" id="L133">        int limit = representationRunQueryInt(</span>
+            exchange,
+            &quot;limit&quot;,
+            DEFAULT_REPRESENTATION_RUN_LIST_LIMIT,
+            1,
+            MAX_REPRESENTATION_RUN_LIST_LIMIT
+        );
+<span class="fc" id="L140">        RepresentationDiscoveryRunWorkspace.RetainedPage page =</span>
+<span class="fc" id="L141">            RepresentationDiscoveryRunWorkspace.listRetainedPage(</span>
+                representationRunDirectory,
+                offset,
+                limit
+            );
+
+<span class="fc" id="L147">        JsonWriter writer = new JsonWriter().beginObject()</span>
+<span class="fc" id="L148">            .property(&quot;schema&quot;, REPRESENTATION_RUN_INDEX_SCHEMA)</span>
+<span class="fc" id="L149">            .property(&quot;total&quot;, page.total())</span>
+<span class="fc" id="L150">            .property(&quot;offset&quot;, page.offset())</span>
+<span class="fc" id="L151">            .property(&quot;limit&quot;, page.limit())</span>
+<span class="fc" id="L152">            .array(&quot;runs&quot;, array -&gt; page.runs().forEach(run -&gt;</span>
+<span class="fc" id="L153">                array.objectValue(object -&gt;</span>
+<span class="fc" id="L154">                    writeRepresentationRunSummary(object, run))))</span>
+<span class="fc" id="L155">            .endObject();</span>
+<span class="fc" id="L156">        exchange.getResponseHeaders().set(&quot;Cache-Control&quot;, &quot;no-store&quot;);</span>
+<span class="fc" id="L157">        sendJson(exchange, 200, writer.toString());</span>
+<span class="fc" id="L158">    }</span>
+
+    private void loadRepresentationRun(
+        HttpExchange exchange,
+        String digest
+    ) throws IOException {
+<span class="fc bfc" id="L164" title="All 2 branches covered.">        if (!digest.matches(&quot;[0-9a-f]{64}&quot;)) {</span>
+<span class="fc" id="L165">            throw new InvalidRepresentationRunDigestException(</span>
+                &quot;run path must contain a lowercase SHA-256 digest&quot;
+            );
+        }
+<span class="fc" id="L169">        String runId = &quot;sha256:&quot; + digest;</span>
+<span class="fc" id="L170">        var workspace =</span>
+<span class="fc" id="L171">            RepresentationDiscoveryRunWorkspace.findRetained(</span>
+                representationRunDirectory,
+                runId
+            );
+<span class="fc bfc" id="L175" title="All 2 branches covered.">        if (workspace.isEmpty()) {</span>
+<span class="fc" id="L176">            sendRepresentationRunError(</span>
+                exchange,
+                404,
+                &quot;RUN_NOT_FOUND&quot;,
+                &quot;representation-discovery run not found&quot;
+            );
+<span class="fc" id="L182">            return;</span>
+        }
+<span class="fc" id="L184">        exchange.getResponseHeaders().set(</span>
+            &quot;ETag&quot;,
+<span class="fc" id="L186">            representationRunEtag(runId)</span>
+        );
+<span class="fc" id="L188">        exchange.getResponseHeaders().set(</span>
+            &quot;Cache-Control&quot;,
+            &quot;private, max-age=0, must-revalidate&quot;
+        );
+<span class="fc" id="L192">        sendJson(exchange, 200, workspace.get().toCanonicalJson());</span>
+<span class="fc" id="L193">    }</span>
+
+    private static void writeRepresentationRunSummary(
+        JsonWriter writer,
+        RepresentationDiscoveryRunWorkspace run
+    ) {
+<span class="fc" id="L199">        writer.property(&quot;runId&quot;, run.runId())</span>
+<span class="fc" id="L200">            .property(&quot;relation&quot;, run.relation().name())</span>
+<span class="fc" id="L201">            .property(&quot;parentRunId&quot;, run.parentRunId())</span>
+<span class="fc" id="L202">            .property(&quot;domainId&quot;, run.input().domainId())</span>
+<span class="fc" id="L203">            .property(&quot;inputSchema&quot;, run.input().inputSchema())</span>
+<span class="fc" id="L204">            .property(&quot;displayText&quot;, run.input().displayText())</span>
+<span class="fc" id="L205">            .property(</span>
+                &quot;informationTrack&quot;,
+<span class="fc" id="L207">                run.plan().informationTrack().name()</span>
+            )
+<span class="fc" id="L209">            .property(</span>
+                &quot;searchStrategyId&quot;,
+<span class="fc" id="L211">                run.plan().searchStrategyId()</span>
+            )
+<span class="fc" id="L213">            .property(&quot;searchProfileId&quot;, run.plan().searchProfileId())</span>
+<span class="fc" id="L214">            .property(&quot;objectiveId&quot;, run.plan().objectiveId())</span>
+<span class="fc" id="L215">            .property(&quot;state&quot;, run.outcome().state().name())</span>
+<span class="fc" id="L216">            .property(&quot;reason&quot;, run.outcome().terminalReason())</span>
+<span class="fc" id="L217">            .property(</span>
+                &quot;configuredWork&quot;,
+<span class="fc" id="L219">                run.outcome().configuredWork()</span>
+            )
+<span class="fc" id="L221">            .property(&quot;consumedWork&quot;, run.outcome().consumedWork())</span>
+<span class="fc" id="L222">            .property(</span>
+                &quot;repositoryCommit&quot;,
+<span class="fc" id="L224">                run.revisions().repositoryCommit()</span>
+            )
+<span class="fc" id="L226">            .property(</span>
+                &quot;applicationRevision&quot;,
+<span class="fc" id="L228">                run.revisions().applicationRevision()</span>
+            )
+<span class="fc" id="L230">            .array(</span>
+                &quot;artifacts&quot;,
+<span class="fc" id="L232">                artifacts -&gt; run.artifacts().forEach(reference -&gt;</span>
+<span class="fc" id="L233">                    artifacts.objectValue(artifact -&gt; artifact</span>
+<span class="fc" id="L234">                        .property(&quot;role&quot;, reference.role().name())</span>
+<span class="fc" id="L235">                        .property(</span>
+                            &quot;status&quot;,
+<span class="fc" id="L237">                            reference.status().name()</span>
+                        )
+<span class="fc" id="L239">                        .property(</span>
+                            &quot;artifactSchema&quot;,
+<span class="fc" id="L241">                            reference.artifactSchema()</span>
+                        )
+<span class="fc" id="L243">                        .property(</span>
+                            &quot;contentHash&quot;,
+<span class="fc" id="L245">                            reference.targetContentHash()</span>
+                        )
+<span class="fc" id="L247">                        .property(&quot;detail&quot;, reference.detail())))</span>
+            );
+<span class="fc" id="L249">    }</span>
+
+    private static String representationRunSuffix(
+        HttpExchange exchange
+    ) {
+<span class="fc" id="L254">        String path = exchange.getRequestURI().getPath();</span>
+<span class="fc bfc" id="L255" title="All 2 branches covered.">        if (!path.equals(REPRESENTATION_RUN_CONTEXT)</span>
+<span class="pc bpc" id="L256" title="1 of 2 branches missed.">                &amp;&amp; !path.startsWith(REPRESENTATION_RUN_CONTEXT + &quot;/&quot;)) {</span>
+<span class="nc" id="L257">            throw new IllegalArgumentException(</span>
+                &quot;request path is outside the discovery-run context&quot;
+            );
+        }
+<span class="fc" id="L261">        String suffix = path.substring(REPRESENTATION_RUN_CONTEXT.length());</span>
+<span class="fc bfc" id="L262" title="All 2 branches covered.">        if (suffix.startsWith(&quot;/&quot;)) {</span>
+<span class="fc" id="L263">            suffix = suffix.substring(1);</span>
+        }
+<span class="fc bfc" id="L265" title="All 2 branches covered.">        if (suffix.endsWith(&quot;/&quot;)) {</span>
+<span class="fc" id="L266">            suffix = suffix.substring(0, suffix.length() - 1);</span>
+        }
+<span class="fc" id="L268">        return suffix;</span>
+    }
+
+    private int representationRunQueryInt(
+        HttpExchange exchange,
+        String name,
+        int fallback,
+        int minimum,
+        int maximum
+    ) {
+<span class="fc" id="L278">        String value = queryParam(</span>
+            exchange,
+            name,
+<span class="fc" id="L281">            Integer.toString(fallback)</span>
+        );
+        try {
+<span class="fc" id="L284">            int parsed = Integer.parseInt(value);</span>
+<span class="fc bfc" id="L285" title="All 4 branches covered.">            if (parsed &lt; minimum || parsed &gt; maximum) {</span>
+<span class="fc" id="L286">                throw new IllegalArgumentException(</span>
+                    &quot;query parameter '&quot; + name + &quot;' must be between &quot;
+                        + minimum + &quot; and &quot; + maximum
+                );
+            }
+<span class="fc" id="L291">            return parsed;</span>
+<span class="fc" id="L292">        } catch (NumberFormatException exception) {</span>
+<span class="fc" id="L293">            throw new IllegalArgumentException(</span>
+                &quot;query parameter '&quot; + name + &quot;' must be an integer&quot;,
+                exception
+            );
+        }
+    }
+
+    private static void requireRepresentationRunJson(
+        HttpExchange exchange
+    ) {
+<span class="fc" id="L303">        String contentType = exchange.getRequestHeaders().getFirst(</span>
+            &quot;Content-Type&quot;
+        );
+<span class="pc bpc" id="L306" title="1 of 2 branches missed.">        if (contentType == null</span>
+<span class="fc" id="L307">                || !contentType.toLowerCase(Locale.ROOT)</span>
+<span class="fc bfc" id="L308" title="All 2 branches covered.">                    .startsWith(&quot;application/json&quot;)) {</span>
+<span class="fc" id="L309">            throw new IllegalArgumentException(</span>
+                &quot;Content-Type must be application/json&quot;
+            );
+        }
+<span class="fc" id="L313">    }</span>
+
+    private static String representationRunDigest(String runId) {
+<span class="fc" id="L316">        return runId.substring(&quot;sha256:&quot;.length());</span>
+    }
+
+    private static String representationRunEtag(String runId) {
+<span class="fc" id="L320">        return &quot;\&quot;&quot; + representationRunDigest(runId) + &quot;\&quot;&quot;;</span>
+    }
+
+    private static String representationRunErrorMessage(
+        RuntimeException exception
+    ) {
+<span class="fc" id="L326">        String message = exception.getMessage();</span>
+<span class="pc bpc" id="L327" title="2 of 4 branches missed.">        return message == null || message.isBlank()</span>
+<span class="nc" id="L328">            ? exception.getClass().getSimpleName()</span>
+<span class="fc" id="L329">            : message;</span>
+    }
+
+    private void sendRepresentationRunError(
+        HttpExchange exchange,
+        int status,
+        String code,
+        String message
+    ) throws IOException {
+<span class="fc" id="L338">        JsonWriter writer = new JsonWriter().beginObject()</span>
+<span class="fc" id="L339">            .property(&quot;error&quot;, true)</span>
+<span class="fc" id="L340">            .property(&quot;code&quot;, code)</span>
+<span class="fc" id="L341">            .property(&quot;message&quot;, message)</span>
+<span class="fc" id="L342">            .endObject();</span>
+<span class="fc" id="L343">        exchange.getResponseHeaders().set(&quot;Cache-Control&quot;, &quot;no-store&quot;);</span>
+<span class="fc" id="L344">        sendJson(exchange, status, writer.toString());</span>
+<span class="fc" id="L345">    }</span>
+    private static final class InvalidRepresentationRunDigestException extends IllegalArgumentException {
+        private InvalidRepresentationRunDigestException(String message) {
+<span class="fc" id="L348">            super(message);</span>
+<span class="fc" id="L349">        }</span>
+    }
+
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

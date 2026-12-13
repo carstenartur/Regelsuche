@@ -1,0 +1,176 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../../jacoco-resources/report.gif" type="image/gif"/><title>WorkbenchExportService.java</title><link rel="stylesheet" href="../../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../../index.html" class="el_report">Regelsuche Coverage</a> &gt; <a href="../index.html" class="el_bundle">app</a> &gt; <a href="index.source.html" class="el_package">de.regelsuche.application.export</a> &gt; <span class="el_source">WorkbenchExportService.java</span></div><h1>WorkbenchExportService.java</h1><pre class="source lang-java linenums">package de.regelsuche.application.export;
+
+import de.regelsuche.application.query.ExportQueryService;
+import de.regelsuche.application.query.WorkbenchGraphQueries;
+import de.regelsuche.application.query.SearchMemoryJson;
+import de.regelsuche.discovery.DiscoveredTransformation;
+import de.regelsuche.export.TransformationExportService;
+import de.regelsuche.graph.ExpressionGraphStore;
+import de.regelsuche.inventory.RuleInventoryRepository;
+import de.regelsuche.search.memory.SearchMemory;
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.util.List;
+import java.util.Locale;
+
+/** Retained-result exports and report bundles, without transport or request state. */
+public final class WorkbenchExportService {
+    private final ExpressionGraphStore graphStore;
+    private final RuleInventoryRepository inventoryRepository;
+    private final TransformationExportService exportService;
+    private final ExportQueryService exportQuery;
+    private final SearchMemory searchMemory;
+    private final WorkbenchGraphQueries graphQueries;
+
+    public WorkbenchExportService(ExpressionGraphStore graphStore, RuleInventoryRepository inventoryRepository,
+            TransformationExportService exportService, ExportQueryService exportQuery, SearchMemory searchMemory,
+<span class="fc" id="L27">            WorkbenchGraphQueries graphQueries) {</span>
+<span class="fc" id="L28">        this.graphStore = graphStore;</span>
+<span class="fc" id="L29">        this.inventoryRepository = inventoryRepository;</span>
+<span class="fc" id="L30">        this.exportService = exportService;</span>
+<span class="fc" id="L31">        this.exportQuery = exportQuery;</span>
+<span class="fc" id="L32">        this.searchMemory = searchMemory;</span>
+<span class="fc" id="L33">        this.graphQueries = graphQueries;</span>
+<span class="fc" id="L34">    }</span>
+
+    public String renderClusterMarkdown(String clusterId) {
+<span class="nc" id="L37">        de.regelsuche.api.searchgraph.SearchGraphDto graph = graphQueries.buildSearchGraph();</span>
+<span class="nc" id="L38">        de.regelsuche.api.searchgraph.SearchGraphClusterDto cluster = graph.clusters().stream()</span>
+<span class="nc" id="L39">            .filter(c -&gt; c.id().equals(clusterId))</span>
+<span class="nc" id="L40">            .findFirst()</span>
+<span class="nc" id="L41">            .orElse(null);</span>
+<span class="nc bnc" id="L42" title="All 2 branches missed.">        if (cluster == null) {</span>
+<span class="nc" id="L43">            return &quot;# Cluster nicht gefunden: &quot; + clusterId + &quot;\n&quot;;</span>
+        }
+<span class="nc" id="L45">        StringBuilder sb = new StringBuilder();</span>
+<span class="nc" id="L46">        sb.append(&quot;# Cluster: &quot;).append(cluster.label()).append(&quot;\n\n&quot;);</span>
+<span class="nc" id="L47">        sb.append(&quot;- **Id:** `&quot;).append(cluster.id()).append(&quot;`\n&quot;);</span>
+<span class="nc" id="L48">        sb.append(&quot;- **Typ:** &quot;).append(cluster.type().name()).append(&quot;\n&quot;);</span>
+<span class="nc" id="L49">        sb.append(&quot;- **Cohesion:** &quot;).append(String.format(Locale.ROOT, &quot;%.3f&quot;, cluster.cohesionScore())).append(&quot;\n&quot;);</span>
+<span class="nc" id="L50">        sb.append(&quot;- **Knoten:** &quot;).append(cluster.nodeIds().size()).append(&quot;\n&quot;);</span>
+<span class="nc bnc" id="L51" title="All 2 branches missed.">        if (!cluster.supportingPathIds().isEmpty()) {</span>
+<span class="nc" id="L52">            sb.append(&quot;- **Supporting paths:** &quot;).append(String.join(&quot;, &quot;, cluster.supportingPathIds())).append(&quot;\n&quot;);</span>
+        }
+<span class="nc" id="L54">        sb.append(&quot;\n## Knoten\n\n&quot;);</span>
+<span class="nc bnc" id="L55" title="All 2 branches missed.">        for (String n : cluster.nodeIds()) {</span>
+<span class="nc" id="L56">            sb.append(&quot;- `&quot;).append(n).append(&quot;`\n&quot;);</span>
+<span class="nc" id="L57">        }</span>
+<span class="nc" id="L58">        return sb.toString();</span>
+    }
+
+    public String renderPathLatex(String pathId) {
+<span class="fc" id="L62">        var match = graphStore.discoveredTransformations().stream()</span>
+<span class="fc" id="L63">            .filter(t -&gt; t.id().equals(pathId))</span>
+<span class="fc" id="L64">            .findFirst();</span>
+<span class="pc bpc" id="L65" title="1 of 2 branches missed.">        if (match.isEmpty()) {</span>
+<span class="nc" id="L66">            return null;</span>
+        }
+<span class="fc" id="L68">        return exportService.exportLatex(List.of(match.get()));</span>
+    }
+
+    public String renderIdentityMarkdown(String identityId) {
+<span class="nc" id="L72">        var macros = new de.regelsuche.mining.MacroRuleMiner().mine(graphStore.discoveredTransformations());</span>
+<span class="nc" id="L73">        var match = macros.stream().filter(m -&gt; m.id().equals(identityId)).findFirst();</span>
+<span class="nc bnc" id="L74" title="All 2 branches missed.">        if (match.isEmpty()) {</span>
+<span class="nc" id="L75">            return null;</span>
+        }
+<span class="nc" id="L77">        var macro = match.get();</span>
+<span class="nc" id="L78">        StringBuilder sb = new StringBuilder();</span>
+<span class="nc" id="L79">        sb.append(&quot;# Identität &quot;).append(macro.id()).append(&quot;\n\n&quot;);</span>
+<span class="nc" id="L80">        sb.append(&quot;- **Pattern:** `&quot;).append(macro.leftPattern()).append(&quot;` → `&quot;)</span>
+<span class="nc" id="L81">            .append(macro.rightPattern()).append(&quot;`\n&quot;);</span>
+<span class="nc" id="L82">        sb.append(&quot;- **Sequenz:** &quot;).append(String.join(&quot; → &quot;, macro.ruleIdSequence())).append(&quot;\n&quot;);</span>
+<span class="nc" id="L83">        sb.append(&quot;- **Vorkommen:** &quot;).append(macro.occurrences()).append(&quot;\n&quot;);</span>
+<span class="nc" id="L84">        sb.append(&quot;- **Proof:** &quot;).append(macro.proofStatus().name()).append(&quot;\n&quot;);</span>
+<span class="nc" id="L85">        sb.append(&quot;- **Supporting Pfade:** &quot;)</span>
+<span class="nc" id="L86">            .append(String.join(&quot;, &quot;, macro.supportingTransformationIds())).append(&quot;\n&quot;);</span>
+<span class="nc" id="L87">        return sb.toString();</span>
+    }
+
+    public de.regelsuche.export.SearchAnalysisReportService.SearchAnalysisReportContext analysisReportContext() {
+<span class="fc" id="L91">        var transformations = graphStore.discoveredTransformations();</span>
+<span class="fc" id="L92">        var best = transformations.stream()</span>
+<span class="fc" id="L93">            .max(java.util.Comparator.comparingInt(DiscoveredTransformation::totalImprovement))</span>
+<span class="fc" id="L94">            .orElse(null);</span>
+        java.util.List&lt;DiscoveredTransformation&gt; alternatives;
+<span class="fc bfc" id="L96" title="All 2 branches covered.">        if (best != null) {</span>
+<span class="fc bfc" id="L97" title="All 2 branches covered.">            alternatives = transformations.stream().filter(t -&gt; !t.id().equals(best.id())).toList();</span>
+        } else {
+<span class="fc" id="L99">            alternatives = java.util.List.of();</span>
+        }
+<span class="fc" id="L101">        var macros = new de.regelsuche.mining.MacroRuleMiner().mine(transformations);</span>
+<span class="fc" id="L102">        var known = new de.regelsuche.mining.KnownRuleRepository();</span>
+<span class="fc" id="L103">        var identities = macros.stream()</span>
+<span class="fc" id="L104">            .map(m -&gt; de.regelsuche.api.IdentityReportDto.from(m, known.statusFor(m.leftPattern(), m.rightPattern())))</span>
+<span class="fc" id="L105">            .toList();</span>
+<span class="fc" id="L106">        java.util.Set&lt;String&gt; assumptions = new java.util.LinkedHashSet&lt;&gt;();</span>
+<span class="fc bfc" id="L107" title="All 2 branches covered.">        for (var t : transformations) {</span>
+<span class="fc bfc" id="L108" title="All 2 branches covered.">            for (var step : t.steps()) {</span>
+<span class="pc bpc" id="L109" title="1 of 2 branches missed.">                if (!step.equivalencePreserving()) {</span>
+<span class="nc" id="L110">                    assumptions.add(&quot;Pfad &quot; + t.id() + &quot;, Schritt &quot; + step.index() + &quot;: &quot; + step.ruleId());</span>
+                }
+<span class="fc" id="L112">            }</span>
+<span class="fc" id="L113">        }</span>
+<span class="fc" id="L114">        return new de.regelsuche.export.SearchAnalysisReportService.SearchAnalysisReportContext(</span>
+<span class="fc bfc" id="L115" title="All 2 branches covered.">            best == null ? &quot;&quot; : best.originalExpression(),</span>
+            &quot;DISCOVERY&quot;,
+<span class="fc" id="L117">            java.util.List.of(&quot;core&quot;),</span>
+<span class="fc" id="L118">            graphQueries.buildSearchGraph(),</span>
+            best,
+            alternatives,
+            macros,
+            identities,
+            new java.util.ArrayList&lt;&gt;(assumptions),
+<span class="fc" id="L124">            inventoryRepository.findAll()</span>
+        );
+    }
+
+    public byte[] buildReportBundleZip() throws IOException {
+<span class="fc" id="L129">        var report = new de.regelsuche.export.SearchAnalysisReportService();</span>
+<span class="fc" id="L130">        var ctx = analysisReportContext();</span>
+<span class="fc" id="L131">        var transformations = graphStore.discoveredTransformations();</span>
+<span class="fc" id="L132">        var graph = graphQueries.buildSearchGraph();</span>
+<span class="fc" id="L133">        var semanticGraph = graphQueries.buildSemanticSearchGraph(</span>
+            de.regelsuche.api.searchgraph.semantic.SemanticGraphViewMode.SEMANTIC,
+            de.regelsuche.api.searchgraph.semantic.SemanticMacroStepDisplay.COMPACT,
+            false,
+            true,
+            false,
+            12,
+            8,
+            &quot;&quot;
+        );
+<span class="fc" id="L143">        java.io.ByteArrayOutputStream out = new java.io.ByteArrayOutputStream();</span>
+<span class="fc" id="L144">        try (java.util.zip.ZipOutputStream zip = new java.util.zip.ZipOutputStream(out)) {</span>
+<span class="fc" id="L145">            putZipEntry(zip, &quot;search-analysis-report.md&quot;, report.renderMarkdown(ctx));</span>
+<span class="fc" id="L146">            putZipEntry(zip, &quot;search-analysis-report.tex&quot;, report.renderLatex(ctx));</span>
+<span class="fc" id="L147">            putZipEntry(zip, &quot;search-analysis-report.json&quot;, report.renderJson(ctx));</span>
+<span class="fc" id="L148">            putZipEntry(zip, &quot;transformations.md&quot;, exportService.exportMarkdown(transformations));</span>
+<span class="fc" id="L149">            putZipEntry(zip, &quot;transformations.tex&quot;, exportService.exportLatex(transformations));</span>
+<span class="fc" id="L150">            putZipEntry(zip, &quot;transformations.json&quot;, exportService.exportBundle(exportQuery.bundle()));</span>
+<span class="fc" id="L151">            putZipEntry(zip, &quot;search-graph.mmd&quot;, exportService.exportSearchGraphMermaid(graph));</span>
+<span class="fc" id="L152">            putZipEntry(zip, &quot;search-graph.graphml&quot;, exportService.exportSearchGraphGraphMl(graph));</span>
+<span class="fc" id="L153">            putZipEntry(zip, &quot;search-graph.json&quot;, exportService.exportSearchGraphJson(graph));</span>
+<span class="fc" id="L154">            putZipEntry(zip, &quot;search-graph-semantic.mmd&quot;,</span>
+<span class="fc" id="L155">                de.regelsuche.api.searchgraph.semantic.SemanticSearchGraphJsonSerializer.toMermaid(semanticGraph));</span>
+<span class="fc" id="L156">            putZipEntry(zip, &quot;search-graph-semantic.json&quot;,</span>
+<span class="fc" id="L157">                de.regelsuche.api.searchgraph.semantic.SemanticSearchGraphJsonSerializer.toJson(semanticGraph));</span>
+<span class="fc" id="L158">            putZipEntry(zip, &quot;best-path.md&quot;, exportService.exportBestPathMarkdown(transformations));</span>
+<span class="fc" id="L159">            putZipEntry(zip, &quot;rule-inventory.json&quot;,</span>
+<span class="fc" id="L160">                exportService.exportJson(List.of(), List.of(), inventoryRepository.findAll()));</span>
+<span class="fc" id="L161">            putZipEntry(zip, &quot;pruning-decisions.json&quot;, SearchMemoryJson.renderPruningDecisionsJson(searchMemory));</span>
+        }
+<span class="fc" id="L163">        return out.toByteArray();</span>
+    }
+
+    private static void putZipEntry(java.util.zip.ZipOutputStream zip, String name, String content)
+        throws IOException {
+<span class="fc" id="L168">        java.util.zip.ZipEntry entry = new java.util.zip.ZipEntry(name);</span>
+<span class="fc" id="L169">        zip.putNextEntry(entry);</span>
+<span class="pc bpc" id="L170" title="1 of 2 branches missed.">        if (content != null) {</span>
+<span class="fc" id="L171">            zip.write(content.getBytes(StandardCharsets.UTF_8));</span>
+        }
+<span class="fc" id="L173">        zip.closeEntry();</span>
+<span class="fc" id="L174">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

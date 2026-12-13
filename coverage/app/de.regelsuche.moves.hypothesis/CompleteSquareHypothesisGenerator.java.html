@@ -5,7 +5,7 @@ import de.regelsuche.ast.Expr;
 import de.regelsuche.ast.FunctionExpr;
 import de.regelsuche.ast.NumberExpr;
 import de.regelsuche.ast.VariableExpr;
-import de.regelsuche.moves.RewriteMoveKind;
+import de.regelsuche.moves.model.RewriteMoveKind;
 import java.util.ArrayList;
 import de.regelsuche.scalar.ExactRational;
 import java.util.HashMap;

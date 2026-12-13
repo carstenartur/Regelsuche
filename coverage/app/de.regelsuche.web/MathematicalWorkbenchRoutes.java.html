@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../../jacoco-resources/report.gif" type="image/gif"/><title>MathematicalWorkbenchRoutes.java</title><link rel="stylesheet" href="../../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../../index.html" class="el_report">Regelsuche Coverage</a> &gt; <a href="../index.html" class="el_bundle">app</a> &gt; <a href="index.source.html" class="el_package">de.regelsuche.web</a> &gt; <span class="el_source">MathematicalWorkbenchRoutes.java</span></div><h1>MathematicalWorkbenchRoutes.java</h1><pre class="source lang-java linenums">package de.regelsuche.web;
+
+import com.sun.net.httpserver.HttpExchange;
+import de.regelsuche.http.StreamingJsonRequestBody;
+import java.io.IOException;
+import static de.regelsuche.web.WorkbenchHttpTransport.sendJson;
+import static de.regelsuche.web.WorkbenchHttpTransport.sendStatus;
+
+/** Typed mathematical requests delegated to the existing capability services. */
+final class MathematicalWorkbenchRoutes {
+    private final WebSecurityConfig securityConfig;
+    private final WorkbenchRequestBodies requestBodies;
+<span class="fc" id="L13">    private final CnfCountingRoute cnfCounting = new CnfCountingRoute();</span>
+
+<span class="fc" id="L15">    MathematicalWorkbenchRoutes(WebSecurityConfig securityConfig, WorkbenchRequestBodies requestBodies) {</span>
+<span class="fc" id="L16">        this.securityConfig = securityConfig;</span>
+<span class="fc" id="L17">        this.requestBodies = requestBodies;</span>
+<span class="fc" id="L18">    }</span>
+
+    void handlePairReductions(HttpExchange exchange) throws IOException {
+        try {
+<span class="fc" id="L22">            var input = new StreamingJsonRequestBody(Math.min(32 * 1024, securityConfig.maxRequestBytes()))</span>
+<span class="fc" id="L23">                .readObject(exchange);</span>
+<span class="fc" id="L24">            sendJson(exchange, 200, PairReductionWorkbench.analyze(input));</span>
+<span class="fc" id="L25">        } catch (IllegalArgumentException exception) {</span>
+<span class="fc" id="L26">            sendStatus(exchange, 400, exception.getMessage());</span>
+<span class="fc" id="L27">        }</span>
+<span class="fc" id="L28">    }</span>
+
+    void handleCertificateDemos(HttpExchange exchange) throws IOException {
+<span class="fc" id="L31">        String path = exchange.getRequestURI().getPath();</span>
+<span class="pc bpc" id="L32" title="1 of 2 branches missed.">        String demoPath = path.endsWith(&quot;/&quot;) ? path.substring(0, path.length() - 1) : path;</span>
+<span class="fc bfc" id="L33" title="All 2 branches covered.">        if (demoPath.startsWith(CnfCountingRoute.BASE)) {</span>
+<span class="fc" id="L34">            cnfCounting.handle(exchange, demoPath.substring(CnfCountingRoute.BASE.length()), securityConfig.maxRequestBytes());</span>
+<span class="fc" id="L35">            return;</span>
+        }
+<span class="pc bpc" id="L37" title="1 of 4 branches missed.">        String result = switch (demoPath) {</span>
+<span class="fc" id="L38">            case &quot;/api/certificate-demos/hall&quot; -&gt; CertificateDemoWorkbench.hall();</span>
+<span class="fc" id="L39">            case &quot;/api/certificate-demos/montgomery&quot; -&gt; CertificateDemoWorkbench.montgomery();</span>
+<span class="fc" id="L40">            case &quot;/api/certificate-demos/pair-reduction&quot; -&gt; CertificateDemoWorkbench.pairReduction();</span>
+<span class="nc" id="L41">            default -&gt; throw new IllegalStateException(&quot;Unknown certificate demo route: &quot; + path);</span>
+        };
+<span class="fc" id="L43">        exchange.getResponseHeaders().set(&quot;Cache-Control&quot;, &quot;no-store&quot;);</span>
+<span class="fc" id="L44">        sendJson(exchange, 200, result);</span>
+<span class="fc" id="L45">    }</span>
+
+    void handleMatrixRepresentations(HttpExchange exchange) throws IOException {
+<span class="fc" id="L48">        String path = exchange.getRequestURI().getPath();</span>
+<span class="fc bfc" id="L49" title="All 2 branches covered.">        if (path.equals(&quot;/api/representations/study&quot;)) {</span>
+<span class="fc" id="L50">            sendJson(exchange, 200, RepresentationStudy.json());</span>
+<span class="fc" id="L51">            return;</span>
+        }
+<span class="fc" id="L53">        boolean replay = exchange.getRequestURI().getPath().endsWith(&quot;/replay&quot;);</span>
+        try {
+            String json;
+<span class="fc bfc" id="L56" title="All 2 branches covered.">            if (path.startsWith(&quot;/api/representations/solve&quot;)) {</span>
+<span class="fc" id="L57">                var body = requestBodies.readLinearRepresentation(exchange);</span>
+<span class="fc bfc" id="L58" title="All 2 branches covered.">                json = replay ? de.regelsuche.math.algorithms.linalg.LinearRepresentationJson.replay(body)</span>
+<span class="fc" id="L59">                    : de.regelsuche.math.algorithms.linalg.LinearRepresentationJson.solve(body);</span>
+<span class="fc bfc" id="L60" title="All 2 branches covered.">                if (replay) exchange.getResponseHeaders().set(&quot;X-Representation-Replay&quot;, &quot;VERIFIED&quot;);</span>
+<span class="fc bfc" id="L61" title="All 2 branches covered.">            } else if (replay) {</span>
+<span class="fc" id="L62">                json = de.regelsuche.math.algorithms.linalg.MatrixPreparationJson.replay(</span>
+<span class="fc" id="L63">                    requestBodies.readMatrixRepresentationArtifact(exchange));</span>
+<span class="fc" id="L64">                exchange.getResponseHeaders().set(&quot;X-Representation-Replay&quot;, &quot;VERIFIED&quot;);</span>
+            } else {
+<span class="fc" id="L66">                var request = requestBodies.readMatrixPreparation(exchange);</span>
+<span class="fc" id="L67">                var analysis = new de.regelsuche.math.algorithms.linalg.MatrixPreparation().analyze(request);</span>
+<span class="fc" id="L68">                json = de.regelsuche.math.algorithms.linalg.MatrixPreparationJson.toJson(analysis);</span>
+            }
+<span class="fc" id="L70">            sendJson(exchange, 200, json);</span>
+<span class="fc" id="L71">        } catch (IllegalArgumentException | ArithmeticException exception) {</span>
+<span class="fc bfc" id="L72" title="All 2 branches covered.">            sendStatus(exchange, replay ? 409 : 400, exception.getMessage());</span>
+<span class="fc" id="L73">        }</span>
+<span class="fc" id="L74">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

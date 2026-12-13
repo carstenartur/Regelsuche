@@ -3,10 +3,10 @@
 import de.regelsuche.api.IdentityReportDto;
 import de.regelsuche.api.PathReplayDto;
 import de.regelsuche.discovery.TransformationStep;
-import de.regelsuche.export.layout.MathLayoutJsonWriter;
+import de.regelsuche.presentation.MathLayoutJsonWriter;
 import de.regelsuche.json.JsonReader;
 import de.regelsuche.json.JsonWriter;
-import de.regelsuche.mining.MacroMoveExpansion;
+import de.regelsuche.graph.replay.MacroMoveExpansion;
 import de.regelsuche.validation.CandidateProofStatus;
 import de.regelsuche.validation.CounterexampleSearchService;
 import de.regelsuche.mining.MacroRuleCandidate;
@@ -288,7 +288,7 @@ public final class SearchGraphRecordCodec {
 <span class="fc" id="L288">            .map(m -&gt; {</span>
 <span class="fc" id="L289">                String ruleId = stringValue(m.get(&quot;ruleId&quot;), &quot;&quot;);</span>
 <span class="fc" id="L290">                String ruleLatex = stringValue(m.get(&quot;ruleLatex&quot;),</span>
-<span class="fc" id="L291">                    de.regelsuche.export.MathPresentation.DEFAULT.ruleLatex(ruleId));</span>
+<span class="fc" id="L291">                    de.regelsuche.presentation.MathPresentation.DEFAULT.ruleLatex(ruleId));</span>
 <span class="fc" id="L292">                return new SearchGraphEdgeDto(</span>
 <span class="fc" id="L293">                    stringValue(m.get(&quot;from&quot;), &quot;&quot;),</span>
 <span class="fc" id="L294">                    stringValue(m.get(&quot;to&quot;), &quot;&quot;),</span>
@@ -378,7 +378,7 @@ public final class SearchGraphRecordCodec {
 <span class="fc" id="L378">            stringValue(values.get(&quot;fromExpression&quot;), &quot;&quot;), stringValue(values.get(&quot;toExpression&quot;), &quot;&quot;),</span>
 <span class="fc" id="L379">            steps, stringList(values.get(&quot;supportingPathIds&quot;)), stringList(values.get(&quot;assumptions&quot;)),</span>
 <span class="fc" id="L380">            doubleValue(values.get(&quot;compressionRatio&quot;), 1), booleanValue(values.get(&quot;expanded&quot;), false),</span>
-<span class="fc" id="L381">            new de.regelsuche.mining.MacroMoveStatistics(intValue(stats.get(&quot;timesConsidered&quot;), 0),</span>
+<span class="fc" id="L381">            new de.regelsuche.graph.replay.MacroMoveStatistics(intValue(stats.get(&quot;timesConsidered&quot;), 0),</span>
 <span class="fc" id="L382">                intValue(stats.get(&quot;timesApplied&quot;), 0), intValue(stats.get(&quot;timesImprovedScore&quot;), 0),</span>
 <span class="fc" id="L383">                doubleValue(stats.get(&quot;averageCostReduction&quot;), 0), stringList(stats.get(&quot;usefulForGoals&quot;))));</span>
     }
@@ -398,7 +398,7 @@ public final class SearchGraphRecordCodec {
 <span class="fc" id="L398">                    intValue(m.get(&quot;scoreDelta&quot;), 0),</span>
 <span class="fc" id="L399">                    booleanValue(m.get(&quot;equivalencePreserving&quot;), true),</span>
 <span class="fc" id="L400">                    booleanValue(m.get(&quot;comparatorFlipped&quot;),</span>
-<span class="fc" id="L401">                        de.regelsuche.export.MathPresentation.detectComparatorFlip(</span>
+<span class="fc" id="L401">                        de.regelsuche.presentation.MathPresentation.detectComparatorFlip(</span>
 <span class="fc" id="L402">                            stringValue(m.get(&quot;ruleId&quot;), &quot;&quot;),</span>
 <span class="fc" id="L403">                            stringValue(m.get(&quot;fromExpression&quot;), &quot;&quot;),</span>
 <span class="fc" id="L404">                            stringValue(m.get(&quot;toExpression&quot;), &quot;&quot;))),</span>

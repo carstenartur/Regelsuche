@@ -1,5 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../../jacoco-resources/report.gif" type="image/gif"/><title>WorkbenchRequestBodies.java</title><link rel="stylesheet" href="../../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../../index.html" class="el_report">Regelsuche Coverage</a> &gt; <a href="../index.html" class="el_bundle">app</a> &gt; <a href="index.source.html" class="el_package">de.regelsuche.web</a> &gt; <span class="el_source">WorkbenchRequestBodies.java</span></div><h1>WorkbenchRequestBodies.java</h1><pre class="source lang-java linenums">package de.regelsuche.web;
 
+import de.regelsuche.http.StreamingJsonRequestBody;
+
 import com.sun.net.httpserver.HttpExchange;
 import de.regelsuche.assumption.Assumption;
 import de.regelsuche.input.InputType;
@@ -21,177 +23,177 @@ import java.util.Objects;
 final class WorkbenchRequestBodies {
     de.regelsuche.math.algorithms.linalg.MatrixPreparation.Request readMatrixPreparation(HttpExchange exchange)
             throws IOException {
-<span class="fc" id="L24">        return de.regelsuche.math.algorithms.linalg.MatrixPreparationJson.readRequest(json.readObject(exchange));</span>
+<span class="fc" id="L26">        return de.regelsuche.math.algorithms.linalg.MatrixPreparationJson.readRequest(json.readObject(exchange));</span>
     }
 
     java.util.Map&lt;String, Object&gt; readLinearRepresentation(HttpExchange exchange) throws IOException {
-<span class="fc" id="L28">        return json.readObject(exchange);</span>
+<span class="fc" id="L30">        return json.readObject(exchange);</span>
     }
 
     java.util.Map&lt;String, Object&gt; readMatrixRepresentationArtifact(HttpExchange exchange) throws IOException {
-<span class="fc" id="L32">        return json.readObject(exchange);</span>
+<span class="fc" id="L34">        return json.readObject(exchange);</span>
     }
 
     private final StreamingJsonRequestBody json;
 
-<span class="fc" id="L37">    WorkbenchRequestBodies(StreamingJsonRequestBody json) {</span>
-<span class="fc" id="L38">        this.json = Objects.requireNonNull(json, &quot;json&quot;);</span>
-<span class="fc" id="L39">    }</span>
+<span class="fc" id="L39">    WorkbenchRequestBodies(StreamingJsonRequestBody json) {</span>
+<span class="fc" id="L40">        this.json = Objects.requireNonNull(json, &quot;json&quot;);</span>
+<span class="fc" id="L41">    }</span>
 
     SearchRequest readSearch(HttpExchange exchange) throws IOException {
-<span class="fc" id="L42">        return json.readObject(exchange, object -&gt; {</span>
-<span class="fc" id="L43">            String expression = &quot;&quot;;</span>
-<span class="fc" id="L44">            String type = InputType.TERM.name();</span>
-<span class="fc" id="L45">            String profile = SearchProfile.FAST_SIMPLIFY.name();</span>
-<span class="fc" id="L46">            String goal = &quot;&quot;;</span>
-<span class="fc" id="L47">            java.util.Map&lt;String, Object&gt; runtimeRequest = null;</span>
-<span class="fc" id="L48">            java.util.Map&lt;String, Object&gt; runtimeArtifact = null;</span>
-<span class="fc" id="L49">            java.util.Map&lt;String, Object&gt; continuation = null;</span>
-<span class="fc" id="L50">            boolean otherFields = false;</span>
-<span class="fc bfc" id="L51" title="All 2 branches covered.">            while (object.nextField()) {</span>
-<span class="fc bfc" id="L52" title="All 4 branches covered.">                if (!object.fieldName().equals(&quot;runtimeRequest&quot;) &amp;&amp; !object.fieldName().equals(&quot;runtimeArtifact&quot;)) otherFields = true;</span>
-<span class="fc bfc" id="L53" title="All 8 branches covered.">                switch (object.fieldName()) {</span>
-<span class="fc" id="L54">                    case &quot;runtimeRequest&quot; -&gt; runtimeRequest = object.readNullableObject(StreamingJsonRequestBody.ObjectCursor::readRemainingObject);</span>
-<span class="fc" id="L55">                    case &quot;runtimeArtifact&quot; -&gt; runtimeArtifact = object.readNullableObject(StreamingJsonRequestBody.ObjectCursor::readRemainingObject);</span>
-<span class="fc" id="L56">                    case &quot;continuation&quot; -&gt; continuation = object.readNullableObject(StreamingJsonRequestBody.ObjectCursor::readRemainingObject);</span>
-<span class="fc" id="L57">                    case &quot;expression&quot; -&gt; expression = stringOr(</span>
-<span class="fc" id="L58">                        object.readNullableString(), &quot;&quot;);</span>
-<span class="fc" id="L59">                    case &quot;type&quot; -&gt; type = stringOr(</span>
-<span class="fc" id="L60">                        object.readNullableString(), InputType.TERM.name());</span>
-<span class="fc" id="L61">                    case &quot;profile&quot; -&gt; profile = stringOr(</span>
-<span class="fc" id="L62">                        object.readNullableString(),</span>
-<span class="fc" id="L63">                        SearchProfile.FAST_SIMPLIFY.name());</span>
-<span class="fc" id="L64">                    case &quot;goal&quot; -&gt; goal = stringOr(</span>
-<span class="fc" id="L65">                        object.readNullableString(), &quot;&quot;);</span>
-<span class="fc" id="L66">                    default -&gt; object.skipValue();</span>
-<span class="fc" id="L67">                }</span>
+<span class="fc" id="L44">        return json.readObject(exchange, object -&gt; {</span>
+<span class="fc" id="L45">            String expression = &quot;&quot;;</span>
+<span class="fc" id="L46">            String type = InputType.TERM.name();</span>
+<span class="fc" id="L47">            String profile = SearchProfile.FAST_SIMPLIFY.name();</span>
+<span class="fc" id="L48">            String goal = &quot;&quot;;</span>
+<span class="fc" id="L49">            java.util.Map&lt;String, Object&gt; runtimeRequest = null;</span>
+<span class="fc" id="L50">            java.util.Map&lt;String, Object&gt; runtimeArtifact = null;</span>
+<span class="fc" id="L51">            java.util.Map&lt;String, Object&gt; continuation = null;</span>
+<span class="fc" id="L52">            boolean otherFields = false;</span>
+<span class="fc bfc" id="L53" title="All 2 branches covered.">            while (object.nextField()) {</span>
+<span class="fc bfc" id="L54" title="All 4 branches covered.">                if (!object.fieldName().equals(&quot;runtimeRequest&quot;) &amp;&amp; !object.fieldName().equals(&quot;runtimeArtifact&quot;)) otherFields = true;</span>
+<span class="fc bfc" id="L55" title="All 8 branches covered.">                switch (object.fieldName()) {</span>
+<span class="fc" id="L56">                    case &quot;runtimeRequest&quot; -&gt; runtimeRequest = object.readNullableObject(StreamingJsonRequestBody.ObjectCursor::readRemainingObject);</span>
+<span class="fc" id="L57">                    case &quot;runtimeArtifact&quot; -&gt; runtimeArtifact = object.readNullableObject(StreamingJsonRequestBody.ObjectCursor::readRemainingObject);</span>
+<span class="fc" id="L58">                    case &quot;continuation&quot; -&gt; continuation = object.readNullableObject(StreamingJsonRequestBody.ObjectCursor::readRemainingObject);</span>
+<span class="fc" id="L59">                    case &quot;expression&quot; -&gt; expression = stringOr(</span>
+<span class="fc" id="L60">                        object.readNullableString(), &quot;&quot;);</span>
+<span class="fc" id="L61">                    case &quot;type&quot; -&gt; type = stringOr(</span>
+<span class="fc" id="L62">                        object.readNullableString(), InputType.TERM.name());</span>
+<span class="fc" id="L63">                    case &quot;profile&quot; -&gt; profile = stringOr(</span>
+<span class="fc" id="L64">                        object.readNullableString(),</span>
+<span class="fc" id="L65">                        SearchProfile.FAST_SIMPLIFY.name());</span>
+<span class="fc" id="L66">                    case &quot;goal&quot; -&gt; goal = stringOr(</span>
+<span class="fc" id="L67">                        object.readNullableString(), &quot;&quot;);</span>
+<span class="fc" id="L68">                    default -&gt; object.skipValue();</span>
+<span class="fc" id="L69">                }</span>
             }
-<span class="fc" id="L69">            return new SearchRequest(expression, type, profile, goal, runtimeRequest, runtimeArtifact, continuation, otherFields);</span>
+<span class="fc" id="L71">            return new SearchRequest(expression, type, profile, goal, runtimeRequest, runtimeArtifact, continuation, otherFields);</span>
         });
     }
 
     DiscoverRequest readDiscover(HttpExchange exchange) throws IOException {
-<span class="fc" id="L74">        return json.readObject(exchange, object -&gt; {</span>
-<span class="fc" id="L75">            int min = 1;</span>
-<span class="fc" id="L76">            int max = 3;</span>
-<span class="fc bfc" id="L77" title="All 2 branches covered.">            while (object.nextField()) {</span>
-<span class="fc bfc" id="L78" title="All 3 branches covered.">                switch (object.fieldName()) {</span>
-<span class="fc" id="L79">                    case &quot;min&quot; -&gt; min = intOr(object.readNullableInt(), 1);</span>
-<span class="fc" id="L80">                    case &quot;max&quot; -&gt; max = intOr(object.readNullableInt(), 3);</span>
-<span class="fc" id="L81">                    default -&gt; object.skipValue();</span>
-<span class="fc" id="L82">                }</span>
+<span class="fc" id="L76">        return json.readObject(exchange, object -&gt; {</span>
+<span class="fc" id="L77">            int min = 1;</span>
+<span class="fc" id="L78">            int max = 3;</span>
+<span class="fc bfc" id="L79" title="All 2 branches covered.">            while (object.nextField()) {</span>
+<span class="fc bfc" id="L80" title="All 3 branches covered.">                switch (object.fieldName()) {</span>
+<span class="fc" id="L81">                    case &quot;min&quot; -&gt; min = intOr(object.readNullableInt(), 1);</span>
+<span class="fc" id="L82">                    case &quot;max&quot; -&gt; max = intOr(object.readNullableInt(), 3);</span>
+<span class="fc" id="L83">                    default -&gt; object.skipValue();</span>
+<span class="fc" id="L84">                }</span>
             }
-<span class="fc" id="L84">            return new DiscoverRequest(min, max);</span>
+<span class="fc" id="L86">            return new DiscoverRequest(min, max);</span>
         });
     }
 
     InventoryImportRequest readInventoryImport(HttpExchange exchange)
             throws IOException {
-<span class="fc" id="L90">        return json.readObject(exchange, object -&gt; {</span>
-<span class="fc" id="L91">            String source = &quot;&quot;;</span>
-<span class="fc bfc" id="L92" title="All 2 branches covered.">            while (object.nextField()) {</span>
-<span class="fc bfc" id="L93" title="All 2 branches covered.">                if (object.fieldName().equals(&quot;json&quot;)) {</span>
-<span class="fc" id="L94">                    source = stringOr(object.readNullableString(), &quot;&quot;);</span>
+<span class="fc" id="L92">        return json.readObject(exchange, object -&gt; {</span>
+<span class="fc" id="L93">            String source = &quot;&quot;;</span>
+<span class="fc bfc" id="L94" title="All 2 branches covered.">            while (object.nextField()) {</span>
+<span class="fc bfc" id="L95" title="All 2 branches covered.">                if (object.fieldName().equals(&quot;json&quot;)) {</span>
+<span class="fc" id="L96">                    source = stringOr(object.readNullableString(), &quot;&quot;);</span>
                 } else {
-<span class="fc" id="L96">                    object.skipValue();</span>
+<span class="fc" id="L98">                    object.skipValue();</span>
                 }
             }
-<span class="fc" id="L99">            return new InventoryImportRequest(source);</span>
+<span class="fc" id="L101">            return new InventoryImportRequest(source);</span>
         });
     }
 
     InspectApplyRequest readInspectApply(HttpExchange exchange)
             throws IOException {
-<span class="fc" id="L105">        return json.readObject(exchange, object -&gt; {</span>
-<span class="fc" id="L106">            String expression = &quot;&quot;;</span>
-<span class="fc" id="L107">            String pathKey = &quot;&quot;;</span>
-<span class="fc" id="L108">            String matchId = &quot;&quot;;</span>
-<span class="fc" id="L109">            int matchIndex = -1;</span>
-<span class="fc bfc" id="L110" title="All 2 branches covered.">            while (object.nextField()) {</span>
-<span class="fc bfc" id="L111" title="All 5 branches covered.">                switch (object.fieldName()) {</span>
-<span class="fc" id="L112">                    case &quot;expression&quot; -&gt; expression = stringOr(</span>
-<span class="fc" id="L113">                        object.readNullableString(), &quot;&quot;);</span>
-<span class="fc" id="L114">                    case &quot;pathKey&quot; -&gt; pathKey = stringOr(</span>
+<span class="fc" id="L107">        return json.readObject(exchange, object -&gt; {</span>
+<span class="fc" id="L108">            String expression = &quot;&quot;;</span>
+<span class="fc" id="L109">            String pathKey = &quot;&quot;;</span>
+<span class="fc" id="L110">            String matchId = &quot;&quot;;</span>
+<span class="fc" id="L111">            int matchIndex = -1;</span>
+<span class="fc bfc" id="L112" title="All 2 branches covered.">            while (object.nextField()) {</span>
+<span class="fc bfc" id="L113" title="All 5 branches covered.">                switch (object.fieldName()) {</span>
+<span class="fc" id="L114">                    case &quot;expression&quot; -&gt; expression = stringOr(</span>
 <span class="fc" id="L115">                        object.readNullableString(), &quot;&quot;);</span>
-<span class="fc" id="L116">                    case &quot;matchId&quot; -&gt; matchId = stringOr(</span>
+<span class="fc" id="L116">                    case &quot;pathKey&quot; -&gt; pathKey = stringOr(</span>
 <span class="fc" id="L117">                        object.readNullableString(), &quot;&quot;);</span>
-<span class="pc" id="L118">                    case &quot;matchIndex&quot; -&gt; matchIndex = intOr(</span>
-<span class="nc" id="L119">                        object.readNullableInt(), -1);</span>
-<span class="fc" id="L120">                    default -&gt; object.skipValue();</span>
-<span class="fc" id="L121">                }</span>
+<span class="fc" id="L118">                    case &quot;matchId&quot; -&gt; matchId = stringOr(</span>
+<span class="fc" id="L119">                        object.readNullableString(), &quot;&quot;);</span>
+<span class="pc" id="L120">                    case &quot;matchIndex&quot; -&gt; matchIndex = intOr(</span>
+<span class="nc" id="L121">                        object.readNullableInt(), -1);</span>
+<span class="fc" id="L122">                    default -&gt; object.skipValue();</span>
+<span class="fc" id="L123">                }</span>
             }
-<span class="fc" id="L123">            return new InspectApplyRequest(</span>
+<span class="fc" id="L125">            return new InspectApplyRequest(</span>
                 expression, pathKey, matchId, matchIndex);
         });
     }
 
     DidacticStepRequest readDidacticStep(HttpExchange exchange)
             throws IOException {
-<span class="fc" id="L130">        return json.readObject(exchange, object -&gt; {</span>
-<span class="fc" id="L131">            String currentExpression = &quot;&quot;;</span>
-<span class="fc" id="L132">            String studentStep = &quot;&quot;;</span>
-<span class="fc" id="L133">            String difficulty = &quot;MITTELSTUFE&quot;;</span>
-<span class="fc bfc" id="L134" title="All 2 branches covered.">            while (object.nextField()) {</span>
-<span class="fc bfc" id="L135" title="All 4 branches covered.">                switch (object.fieldName()) {</span>
-<span class="fc" id="L136">                    case &quot;currentExpression&quot; -&gt; currentExpression = stringOr(</span>
-<span class="fc" id="L137">                        object.readNullableString(), &quot;&quot;);</span>
-<span class="fc" id="L138">                    case &quot;studentStep&quot; -&gt; studentStep = stringOr(</span>
+<span class="fc" id="L132">        return json.readObject(exchange, object -&gt; {</span>
+<span class="fc" id="L133">            String currentExpression = &quot;&quot;;</span>
+<span class="fc" id="L134">            String studentStep = &quot;&quot;;</span>
+<span class="fc" id="L135">            String difficulty = &quot;MITTELSTUFE&quot;;</span>
+<span class="fc bfc" id="L136" title="All 2 branches covered.">            while (object.nextField()) {</span>
+<span class="fc bfc" id="L137" title="All 4 branches covered.">                switch (object.fieldName()) {</span>
+<span class="fc" id="L138">                    case &quot;currentExpression&quot; -&gt; currentExpression = stringOr(</span>
 <span class="fc" id="L139">                        object.readNullableString(), &quot;&quot;);</span>
-<span class="fc" id="L140">                    case &quot;difficulty&quot; -&gt; difficulty = stringOr(</span>
-<span class="fc" id="L141">                        object.readNullableString(), &quot;MITTELSTUFE&quot;);</span>
-<span class="fc" id="L142">                    default -&gt; object.skipValue();</span>
-<span class="fc" id="L143">                }</span>
+<span class="fc" id="L140">                    case &quot;studentStep&quot; -&gt; studentStep = stringOr(</span>
+<span class="fc" id="L141">                        object.readNullableString(), &quot;&quot;);</span>
+<span class="fc" id="L142">                    case &quot;difficulty&quot; -&gt; difficulty = stringOr(</span>
+<span class="fc" id="L143">                        object.readNullableString(), &quot;MITTELSTUFE&quot;);</span>
+<span class="fc" id="L144">                    default -&gt; object.skipValue();</span>
+<span class="fc" id="L145">                }</span>
             }
-<span class="fc" id="L145">            return new DidacticStepRequest(</span>
+<span class="fc" id="L147">            return new DidacticStepRequest(</span>
                 currentExpression, studentStep, difficulty);
         });
     }
 
     DidacticHintRequest readDidacticHint(HttpExchange exchange)
             throws IOException {
-<span class="fc" id="L152">        return json.readObject(exchange, object -&gt; {</span>
-<span class="fc" id="L153">            String currentExpression = &quot;&quot;;</span>
-<span class="fc" id="L154">            String pedagogyProfile = &quot;SCHOOL&quot;;</span>
-<span class="fc bfc" id="L155" title="All 2 branches covered.">            while (object.nextField()) {</span>
-<span class="fc bfc" id="L156" title="All 3 branches covered.">                switch (object.fieldName()) {</span>
-<span class="fc" id="L157">                    case &quot;currentExpression&quot; -&gt; currentExpression = stringOr(</span>
-<span class="fc" id="L158">                        object.readNullableString(), &quot;&quot;);</span>
-<span class="fc" id="L159">                    case &quot;pedagogyProfile&quot; -&gt; pedagogyProfile = stringOr(</span>
-<span class="fc" id="L160">                        object.readNullableString(), &quot;SCHOOL&quot;);</span>
-<span class="fc" id="L161">                    default -&gt; object.skipValue();</span>
-<span class="fc" id="L162">                }</span>
+<span class="fc" id="L154">        return json.readObject(exchange, object -&gt; {</span>
+<span class="fc" id="L155">            String currentExpression = &quot;&quot;;</span>
+<span class="fc" id="L156">            String pedagogyProfile = &quot;SCHOOL&quot;;</span>
+<span class="fc bfc" id="L157" title="All 2 branches covered.">            while (object.nextField()) {</span>
+<span class="fc bfc" id="L158" title="All 3 branches covered.">                switch (object.fieldName()) {</span>
+<span class="fc" id="L159">                    case &quot;currentExpression&quot; -&gt; currentExpression = stringOr(</span>
+<span class="fc" id="L160">                        object.readNullableString(), &quot;&quot;);</span>
+<span class="fc" id="L161">                    case &quot;pedagogyProfile&quot; -&gt; pedagogyProfile = stringOr(</span>
+<span class="fc" id="L162">                        object.readNullableString(), &quot;SCHOOL&quot;);</span>
+<span class="fc" id="L163">                    default -&gt; object.skipValue();</span>
+<span class="fc" id="L164">                }</span>
             }
-<span class="fc" id="L164">            return new DidacticHintRequest(</span>
+<span class="fc" id="L166">            return new DidacticHintRequest(</span>
                 currentExpression, pedagogyProfile);
         });
     }
 
     ProofBridgeRequest readProofBridge(HttpExchange exchange)
             throws IOException {
-<span class="fc" id="L171">        return json.readObject(exchange, object -&gt; {</span>
-<span class="fc" id="L172">            String leftPattern = &quot;&quot;;</span>
-<span class="fc" id="L173">            String rightPattern = &quot;&quot;;</span>
-<span class="fc" id="L174">            String tool = &quot;&quot;;</span>
-<span class="fc" id="L175">            String backend = &quot;&quot;;</span>
-<span class="fc" id="L176">            List&lt;Assumption&gt; assumptions = List.of();</span>
-<span class="fc bfc" id="L177" title="All 2 branches covered.">            while (object.nextField()) {</span>
-<span class="pc bpc" id="L178" title="1 of 6 branches missed.">                switch (object.fieldName()) {</span>
-<span class="fc" id="L179">                    case &quot;leftPattern&quot; -&gt; leftPattern = stringOr(</span>
-<span class="fc" id="L180">                        object.readNullableString(), &quot;&quot;);</span>
-<span class="fc" id="L181">                    case &quot;rightPattern&quot; -&gt; rightPattern = stringOr(</span>
+<span class="fc" id="L173">        return json.readObject(exchange, object -&gt; {</span>
+<span class="fc" id="L174">            String leftPattern = &quot;&quot;;</span>
+<span class="fc" id="L175">            String rightPattern = &quot;&quot;;</span>
+<span class="fc" id="L176">            String tool = &quot;&quot;;</span>
+<span class="fc" id="L177">            String backend = &quot;&quot;;</span>
+<span class="fc" id="L178">            List&lt;Assumption&gt; assumptions = List.of();</span>
+<span class="fc bfc" id="L179" title="All 2 branches covered.">            while (object.nextField()) {</span>
+<span class="pc bpc" id="L180" title="1 of 6 branches missed.">                switch (object.fieldName()) {</span>
+<span class="fc" id="L181">                    case &quot;leftPattern&quot; -&gt; leftPattern = stringOr(</span>
 <span class="fc" id="L182">                        object.readNullableString(), &quot;&quot;);</span>
-<span class="fc" id="L183">                    case &quot;tool&quot; -&gt; tool = stringOr(</span>
+<span class="fc" id="L183">                    case &quot;rightPattern&quot; -&gt; rightPattern = stringOr(</span>
 <span class="fc" id="L184">                        object.readNullableString(), &quot;&quot;);</span>
-<span class="nc" id="L185">                    case &quot;backend&quot; -&gt; backend = stringOr(</span>
-<span class="nc" id="L186">                        object.readNullableString(), &quot;&quot;);</span>
-<span class="fc" id="L187">                    case &quot;assumptions&quot; -&gt; assumptions = readAssumptions(object);</span>
-<span class="fc" id="L188">                    default -&gt; object.skipValue();</span>
-<span class="fc" id="L189">                }</span>
+<span class="fc" id="L185">                    case &quot;tool&quot; -&gt; tool = stringOr(</span>
+<span class="fc" id="L186">                        object.readNullableString(), &quot;&quot;);</span>
+<span class="nc" id="L187">                    case &quot;backend&quot; -&gt; backend = stringOr(</span>
+<span class="nc" id="L188">                        object.readNullableString(), &quot;&quot;);</span>
+<span class="fc" id="L189">                    case &quot;assumptions&quot; -&gt; assumptions = readAssumptions(object);</span>
+<span class="fc" id="L190">                    default -&gt; object.skipValue();</span>
+<span class="fc" id="L191">                }</span>
             }
-<span class="fc" id="L191">            return new ProofBridgeRequest(</span>
+<span class="fc" id="L193">            return new ProofBridgeRequest(</span>
                 leftPattern,
                 rightPattern,
-<span class="fc" id="L194">                firstNonBlank(tool, backend, &quot;lean4&quot;),</span>
+<span class="fc" id="L196">                firstNonBlank(tool, backend, &quot;lean4&quot;),</span>
                 assumptions
             );
         });
@@ -199,53 +201,53 @@ final class WorkbenchRequestBodies {
 
     ProofJobCreateRequest readProofJobCreate(HttpExchange exchange)
             throws IOException {
-<span class="fc" id="L202">        return json.readObject(exchange, object -&gt; {</span>
-<span class="fc" id="L203">            String leftPattern = &quot;&quot;;</span>
-<span class="fc" id="L204">            String rightPattern = &quot;&quot;;</span>
-<span class="fc" id="L205">            int priority = 0;</span>
-<span class="fc" id="L206">            String worker = &quot;&quot;;</span>
-<span class="fc" id="L207">            List&lt;Assumption&gt; assumptions = List.of();</span>
-<span class="fc bfc" id="L208" title="All 2 branches covered.">            while (object.nextField()) {</span>
-<span class="fc bfc" id="L209" title="All 6 branches covered.">                switch (object.fieldName()) {</span>
-<span class="fc" id="L210">                    case &quot;leftPattern&quot; -&gt; leftPattern = stringOr(</span>
-<span class="fc" id="L211">                        object.readNullableString(), &quot;&quot;);</span>
-<span class="fc" id="L212">                    case &quot;rightPattern&quot; -&gt; rightPattern = stringOr(</span>
+<span class="fc" id="L204">        return json.readObject(exchange, object -&gt; {</span>
+<span class="fc" id="L205">            String leftPattern = &quot;&quot;;</span>
+<span class="fc" id="L206">            String rightPattern = &quot;&quot;;</span>
+<span class="fc" id="L207">            int priority = 0;</span>
+<span class="fc" id="L208">            String worker = &quot;&quot;;</span>
+<span class="fc" id="L209">            List&lt;Assumption&gt; assumptions = List.of();</span>
+<span class="fc bfc" id="L210" title="All 2 branches covered.">            while (object.nextField()) {</span>
+<span class="fc bfc" id="L211" title="All 6 branches covered.">                switch (object.fieldName()) {</span>
+<span class="fc" id="L212">                    case &quot;leftPattern&quot; -&gt; leftPattern = stringOr(</span>
 <span class="fc" id="L213">                        object.readNullableString(), &quot;&quot;);</span>
-<span class="fc" id="L214">                    case &quot;priority&quot; -&gt; priority = intOr(</span>
-<span class="fc" id="L215">                        object.readNullableInt(), 0);</span>
-<span class="fc" id="L216">                    case &quot;worker&quot; -&gt; worker = stringOr(</span>
-<span class="fc" id="L217">                        object.readNullableString(), &quot;&quot;);</span>
-<span class="fc" id="L218">                    case &quot;assumptions&quot; -&gt; assumptions = readAssumptions(object);</span>
-<span class="fc" id="L219">                    default -&gt; object.skipValue();</span>
-<span class="fc" id="L220">                }</span>
+<span class="fc" id="L214">                    case &quot;rightPattern&quot; -&gt; rightPattern = stringOr(</span>
+<span class="fc" id="L215">                        object.readNullableString(), &quot;&quot;);</span>
+<span class="fc" id="L216">                    case &quot;priority&quot; -&gt; priority = intOr(</span>
+<span class="fc" id="L217">                        object.readNullableInt(), 0);</span>
+<span class="fc" id="L218">                    case &quot;worker&quot; -&gt; worker = stringOr(</span>
+<span class="fc" id="L219">                        object.readNullableString(), &quot;&quot;);</span>
+<span class="fc" id="L220">                    case &quot;assumptions&quot; -&gt; assumptions = readAssumptions(object);</span>
+<span class="fc" id="L221">                    default -&gt; object.skipValue();</span>
+<span class="fc" id="L222">                }</span>
             }
-<span class="fc" id="L222">            return new ProofJobCreateRequest(</span>
+<span class="fc" id="L224">            return new ProofJobCreateRequest(</span>
                 leftPattern, rightPattern, priority, worker, assumptions);
         });
     }
 
     private static String stringOr(String value, String fallback) {
-<span class="pc bpc" id="L228" title="1 of 2 branches missed.">        return value == null ? fallback : value;</span>
+<span class="pc bpc" id="L230" title="1 of 2 branches missed.">        return value == null ? fallback : value;</span>
     }
 
     private static int intOr(Integer value, int fallback) {
-<span class="pc bpc" id="L232" title="1 of 2 branches missed.">        return value == null ? fallback : value;</span>
+<span class="pc bpc" id="L234" title="1 of 2 branches missed.">        return value == null ? fallback : value;</span>
     }
 
     private static String firstNonBlank(String... values) {
-<span class="pc bpc" id="L236" title="1 of 2 branches missed.">        for (String value : values) {</span>
-<span class="pc bpc" id="L237" title="1 of 4 branches missed.">            if (value != null &amp;&amp; !value.isBlank()) {</span>
-<span class="fc" id="L238">                return value;</span>
+<span class="pc bpc" id="L238" title="1 of 2 branches missed.">        for (String value : values) {</span>
+<span class="pc bpc" id="L239" title="1 of 4 branches missed.">            if (value != null &amp;&amp; !value.isBlank()) {</span>
+<span class="fc" id="L240">                return value;</span>
             }
         }
-<span class="nc" id="L241">        return &quot;&quot;;</span>
+<span class="nc" id="L243">        return &quot;&quot;;</span>
     }
 
     private static List&lt;Assumption&gt; readAssumptions(
         StreamingJsonRequestBody.ObjectCursor object
     ) throws IOException {
-<span class="fc" id="L247">        return object.readStringOrObjectArray(</span>
-<span class="fc" id="L248">            value -&gt; createAssumption(&quot;CUSTOM_PREDICATE&quot;, value, List.of()),</span>
+<span class="fc" id="L249">        return object.readStringOrObjectArray(</span>
+<span class="fc" id="L250">            value -&gt; createAssumption(&quot;CUSTOM_PREDICATE&quot;, value, List.of()),</span>
             WorkbenchRequestBodies::decodeAssumption
         );
     }
@@ -253,20 +255,20 @@ final class WorkbenchRequestBodies {
     private static Assumption decodeAssumption(
         StreamingJsonRequestBody.ObjectCursor object
     ) throws IOException {
-<span class="fc" id="L256">        String kind = &quot;CUSTOM_PREDICATE&quot;;</span>
-<span class="fc" id="L257">        String expression = &quot;&quot;;</span>
-<span class="fc" id="L258">        List&lt;String&gt; symbols = List.of();</span>
-<span class="fc bfc" id="L259" title="All 2 branches covered.">        while (object.nextField()) {</span>
-<span class="pc bpc" id="L260" title="1 of 4 branches missed.">            switch (object.fieldName()) {</span>
-<span class="fc" id="L261">                case &quot;kind&quot; -&gt; kind = stringOr(</span>
-<span class="fc" id="L262">                    object.readNullableString(), &quot;CUSTOM_PREDICATE&quot;);</span>
-<span class="fc" id="L263">                case &quot;expression&quot; -&gt; expression = stringOr(</span>
-<span class="fc" id="L264">                    object.readNullableString(), &quot;&quot;);</span>
-<span class="fc" id="L265">                case &quot;symbols&quot; -&gt; symbols = object.readStringArray();</span>
-<span class="nc" id="L266">                default -&gt; object.skipValue();</span>
-<span class="fc" id="L267">            }</span>
+<span class="fc" id="L258">        String kind = &quot;CUSTOM_PREDICATE&quot;;</span>
+<span class="fc" id="L259">        String expression = &quot;&quot;;</span>
+<span class="fc" id="L260">        List&lt;String&gt; symbols = List.of();</span>
+<span class="fc bfc" id="L261" title="All 2 branches covered.">        while (object.nextField()) {</span>
+<span class="pc bpc" id="L262" title="1 of 4 branches missed.">            switch (object.fieldName()) {</span>
+<span class="fc" id="L263">                case &quot;kind&quot; -&gt; kind = stringOr(</span>
+<span class="fc" id="L264">                    object.readNullableString(), &quot;CUSTOM_PREDICATE&quot;);</span>
+<span class="fc" id="L265">                case &quot;expression&quot; -&gt; expression = stringOr(</span>
+<span class="fc" id="L266">                    object.readNullableString(), &quot;&quot;);</span>
+<span class="fc" id="L267">                case &quot;symbols&quot; -&gt; symbols = object.readStringArray();</span>
+<span class="nc" id="L268">                default -&gt; object.skipValue();</span>
+<span class="fc" id="L269">            }</span>
         }
-<span class="fc" id="L269">        return createAssumption(kind, expression, symbols);</span>
+<span class="fc" id="L271">        return createAssumption(kind, expression, symbols);</span>
     }
 
     private static Assumption createAssumption(
@@ -274,37 +276,37 @@ final class WorkbenchRequestBodies {
         String rawExpression,
         List&lt;String&gt; rawSymbols
     ) throws StreamingJsonRequestBody.MalformedJsonRequestException {
-<span class="pc bpc" id="L277" title="1 of 2 branches missed.">        String expression = rawExpression == null ? &quot;&quot; : rawExpression.trim();</span>
-<span class="pc bpc" id="L278" title="1 of 2 branches missed.">        if (expression.isEmpty()) {</span>
-<span class="nc" id="L279">            throw new StreamingJsonRequestBody.MalformedJsonRequestException(</span>
+<span class="pc bpc" id="L279" title="1 of 2 branches missed.">        String expression = rawExpression == null ? &quot;&quot; : rawExpression.trim();</span>
+<span class="pc bpc" id="L280" title="1 of 2 branches missed.">        if (expression.isEmpty()) {</span>
+<span class="nc" id="L281">            throw new StreamingJsonRequestBody.MalformedJsonRequestException(</span>
                 &quot;assumption expression must not be blank&quot;);
         }
-<span class="pc bpc" id="L282" title="2 of 4 branches missed.">        String kindName = rawKind == null || rawKind.isBlank()</span>
-<span class="nc" id="L283">            ? &quot;CUSTOM_PREDICATE&quot;</span>
-<span class="fc" id="L284">            : rawKind.trim().toUpperCase(Locale.ROOT).replace('-', '_');</span>
-<span class="pc bpc" id="L285" title="2 of 3 branches missed.">        kindName = switch (kindName) {</span>
-<span class="nc" id="L286">            case &quot;CUSTOM&quot; -&gt; &quot;CUSTOM_PREDICATE&quot;;</span>
-<span class="nc" id="L287">            case &quot;DOMAIN&quot; -&gt; &quot;DOMAIN_MEMBERSHIP&quot;;</span>
-<span class="fc" id="L288">            default -&gt; kindName;</span>
+<span class="pc bpc" id="L284" title="2 of 4 branches missed.">        String kindName = rawKind == null || rawKind.isBlank()</span>
+<span class="nc" id="L285">            ? &quot;CUSTOM_PREDICATE&quot;</span>
+<span class="fc" id="L286">            : rawKind.trim().toUpperCase(Locale.ROOT).replace('-', '_');</span>
+<span class="pc bpc" id="L287" title="2 of 3 branches missed.">        kindName = switch (kindName) {</span>
+<span class="nc" id="L288">            case &quot;CUSTOM&quot; -&gt; &quot;CUSTOM_PREDICATE&quot;;</span>
+<span class="nc" id="L289">            case &quot;DOMAIN&quot; -&gt; &quot;DOMAIN_MEMBERSHIP&quot;;</span>
+<span class="fc" id="L290">            default -&gt; kindName;</span>
         };
         Assumption.Kind kind;
         try {
-<span class="fc" id="L292">            kind = Assumption.Kind.valueOf(kindName);</span>
-<span class="nc" id="L293">        } catch (IllegalArgumentException exception) {</span>
+<span class="fc" id="L294">            kind = Assumption.Kind.valueOf(kindName);</span>
+<span class="nc" id="L295">        } catch (IllegalArgumentException exception) {</span>
             // Retain the historical API behaviour: unknown custom labels are
             // accepted as free-form predicates instead of becoming 500s.
-<span class="nc" id="L296">            kind = Assumption.Kind.CUSTOM_PREDICATE;</span>
-<span class="fc" id="L297">        }</span>
-<span class="pc bpc" id="L298" title="1 of 2 branches missed.">        List&lt;String&gt; symbols = rawSymbols == null</span>
-<span class="nc" id="L299">            ? List.of()</span>
-<span class="fc" id="L300">            : List.copyOf(new LinkedHashSet&lt;&gt;(rawSymbols.stream()</span>
-<span class="pc bpc" id="L301" title="2 of 4 branches missed.">                .filter(value -&gt; value != null &amp;&amp; !value.isBlank())</span>
-<span class="fc" id="L302">                .map(String::trim)</span>
-<span class="fc" id="L303">                .toList()));</span>
-<span class="fc" id="L304">        return new Assumption(kind, expression, symbols);</span>
+<span class="nc" id="L298">            kind = Assumption.Kind.CUSTOM_PREDICATE;</span>
+<span class="fc" id="L299">        }</span>
+<span class="pc bpc" id="L300" title="1 of 2 branches missed.">        List&lt;String&gt; symbols = rawSymbols == null</span>
+<span class="nc" id="L301">            ? List.of()</span>
+<span class="fc" id="L302">            : List.copyOf(new LinkedHashSet&lt;&gt;(rawSymbols.stream()</span>
+<span class="pc bpc" id="L303" title="2 of 4 branches missed.">                .filter(value -&gt; value != null &amp;&amp; !value.isBlank())</span>
+<span class="fc" id="L304">                .map(String::trim)</span>
+<span class="fc" id="L305">                .toList()));</span>
+<span class="fc" id="L306">        return new Assumption(kind, expression, symbols);</span>
     }
 
-<span class="fc" id="L307">    record SearchRequest(</span>
+<span class="fc" id="L309">    record SearchRequest(</span>
         String expression,
         String type,
         String profile,
@@ -316,13 +318,13 @@ final class WorkbenchRequestBodies {
     ) {
     }
 
-<span class="fc" id="L319">    record DiscoverRequest(int min, int max) {</span>
+<span class="fc" id="L321">    record DiscoverRequest(int min, int max) {</span>
     }
 
-<span class="fc" id="L322">    record InventoryImportRequest(String json) {</span>
+<span class="fc" id="L324">    record InventoryImportRequest(String json) {</span>
     }
 
-<span class="fc" id="L325">    record InspectApplyRequest(</span>
+<span class="fc" id="L327">    record InspectApplyRequest(</span>
         String expression,
         String pathKey,
         String matchId,
@@ -330,14 +332,14 @@ final class WorkbenchRequestBodies {
     ) {
     }
 
-<span class="fc" id="L333">    record DidacticStepRequest(</span>
+<span class="fc" id="L335">    record DidacticStepRequest(</span>
         String currentExpression,
         String studentStep,
         String difficulty
     ) {
     }
 
-<span class="fc" id="L340">    record DidacticHintRequest(</span>
+<span class="fc" id="L342">    record DidacticHintRequest(</span>
         String currentExpression,
         String pedagogyProfile
     ) {
@@ -349,9 +351,9 @@ final class WorkbenchRequestBodies {
         String tool,
         List&lt;Assumption&gt; assumptions
     ) {
-<span class="fc" id="L352">        ProofBridgeRequest {</span>
-<span class="fc" id="L353">            assumptions = List.copyOf(assumptions);</span>
-<span class="fc" id="L354">        }</span>
+<span class="fc" id="L354">        ProofBridgeRequest {</span>
+<span class="fc" id="L355">            assumptions = List.copyOf(assumptions);</span>
+<span class="fc" id="L356">        }</span>
     }
 
     record ProofJobCreateRequest(
@@ -361,9 +363,9 @@ final class WorkbenchRequestBodies {
         String worker,
         List&lt;Assumption&gt; assumptions
     ) {
-<span class="fc" id="L364">        ProofJobCreateRequest {</span>
-<span class="fc" id="L365">            assumptions = List.copyOf(assumptions);</span>
-<span class="fc" id="L366">        }</span>
+<span class="fc" id="L366">        ProofJobCreateRequest {</span>
+<span class="fc" id="L367">            assumptions = List.copyOf(assumptions);</span>
+<span class="fc" id="L368">        }</span>
     }
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

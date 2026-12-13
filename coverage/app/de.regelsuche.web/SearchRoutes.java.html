@@ -1,0 +1,135 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../../jacoco-resources/report.gif" type="image/gif"/><title>SearchRoutes.java</title><link rel="stylesheet" href="../../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../../index.html" class="el_report">Regelsuche Coverage</a> &gt; <a href="../index.html" class="el_bundle">app</a> &gt; <a href="index.source.html" class="el_package">de.regelsuche.web</a> &gt; <span class="el_source">SearchRoutes.java</span></div><h1>SearchRoutes.java</h1><pre class="source lang-java linenums">package de.regelsuche.web;
+
+import com.sun.net.httpserver.HttpExchange;
+import de.regelsuche.application.SearchApplicationService;
+import de.regelsuche.input.InputRequest;
+import de.regelsuche.input.InputType;
+import de.regelsuche.json.JsonWriter;
+import de.regelsuche.plugin.PluginRuntimeConfig;
+import de.regelsuche.search.SearchProfile;
+import java.io.IOException;
+import java.util.Locale;
+import java.util.Map;
+import static de.regelsuche.web.WorkbenchHttpTransport.sendJson;
+import static de.regelsuche.web.WorkbenchHttpTransport.sendStatus;
+
+/** HTTP requests for expression search and candidate discovery. */
+final class SearchRoutes {
+    private final SearchApplicationService searchApplication;
+    private final WebSecurityConfig securityConfig;
+    private final WorkbenchRequestBodies requestBodies;
+    private final PluginRuntimeConfig pluginRuntimeConfig;
+
+    SearchRoutes(
+        SearchApplicationService searchApplication,
+        WebSecurityConfig securityConfig,
+        WorkbenchRequestBodies requestBodies,
+        PluginRuntimeConfig pluginRuntimeConfig
+<span class="fc" id="L28">    ) {</span>
+<span class="fc" id="L29">        this.searchApplication = searchApplication;</span>
+<span class="fc" id="L30">        this.securityConfig = securityConfig;</span>
+<span class="fc" id="L31">        this.requestBodies = requestBodies;</span>
+<span class="fc" id="L32">        this.pluginRuntimeConfig = pluginRuntimeConfig;</span>
+<span class="fc" id="L33">    }</span>
+
+    void handleSearch(HttpExchange exchange) throws IOException {
+<span class="pc bpc" id="L36" title="1 of 2 branches missed.">        if (!&quot;POST&quot;.equalsIgnoreCase(exchange.getRequestMethod())) {</span>
+<span class="nc" id="L37">            sendStatus(exchange, 405, &quot;method not allowed&quot;);</span>
+<span class="nc" id="L38">            return;</span>
+        }
+<span class="fc" id="L40">        WorkbenchRequestBodies.SearchRequest body = requestBodies.readSearch(exchange);</span>
+<span class="fc bfc" id="L41" title="All 4 branches covered.">        if (body.runtimeRequest() != null || body.runtimeArtifact() != null) {</span>
+<span class="pc bpc" id="L42" title="1 of 6 branches missed.">            if (body.otherFields() || (body.runtimeRequest() != null &amp;&amp; body.runtimeArtifact() != null)) {</span>
+<span class="fc" id="L43">                sendStatus(exchange, 400, &quot;supply only runtimeRequest or runtimeArtifact&quot;);</span>
+<span class="fc" id="L44">                return;</span>
+            }
+<span class="fc bfc" id="L46" title="All 2 branches covered.">            boolean replay = body.runtimeArtifact() != null;</span>
+<span class="fc" id="L47">            try (var runtime = de.regelsuche.runtime.SafeRuntimeAdapter.open(pluginRuntimeConfig)) {</span>
+<span class="fc bfc" id="L48" title="All 2 branches covered.">                String result = replay ? runtime.replay(body.runtimeArtifact()) : runtime.analyze(body.runtimeRequest());</span>
+<span class="fc" id="L49">                de.regelsuche.runtime.RuntimeArtifactLimits.requireReplayable(result, securityConfig.maxRequestBytes());</span>
+<span class="fc bfc" id="L50" title="All 2 branches covered.">                if (replay) exchange.getResponseHeaders().set(&quot;X-Runtime-Replay&quot;, &quot;VERIFIED&quot;);</span>
+<span class="fc" id="L51">                sendJson(exchange, 200, result);</span>
+<span class="fc" id="L52">            } catch (de.regelsuche.runtime.RuntimeArtifactLimits.ArtifactTooLargeException exception) {</span>
+<span class="fc" id="L53">                exchange.getResponseHeaders().set(&quot;Cache-Control&quot;, &quot;no-store&quot;);</span>
+<span class="fc" id="L54">                sendJson(exchange, 413, new JsonWriter().beginObject().property(&quot;error&quot;, true)</span>
+<span class="fc" id="L55">                    .property(&quot;code&quot;, &quot;RUNTIME_ARTIFACT_TOO_LARGE&quot;).property(&quot;message&quot;, exception.getMessage())</span>
+<span class="fc" id="L56">                    .property(&quot;limitBytes&quot;, exception.limitBytes()).property(&quot;actualBytes&quot;, exception.actualBytes())</span>
+<span class="fc" id="L57">                    .endObject().toString());</span>
+<span class="fc" id="L58">            } catch (IllegalArgumentException exception) {</span>
+<span class="fc bfc" id="L59" title="All 2 branches covered.">                sendStatus(exchange, replay ? 409 : 400, exception.getMessage());</span>
+<span class="fc" id="L60">            }</span>
+<span class="fc" id="L61">            return;</span>
+        }
+<span class="fc" id="L63">        String expression = body.expression();</span>
+<span class="fc" id="L64">        String typeName = body.type().toUpperCase(Locale.ROOT);</span>
+<span class="fc" id="L65">        String profileName = body.profile().toUpperCase(Locale.ROOT);</span>
+<span class="fc" id="L66">        String goalName = body.goal().toUpperCase(Locale.ROOT);</span>
+<span class="fc bfc" id="L67" title="All 2 branches covered.">        if (expression.isBlank()) {</span>
+<span class="fc" id="L68">            sendStatus(exchange, 400, &quot;expression must not be blank&quot;);</span>
+<span class="fc" id="L69">            return;</span>
+        }
+        InputType type;
+        SearchProfile profile;
+        de.regelsuche.scoring.cost.TransformationGoal goal;
+        try {
+<span class="fc" id="L75">            type = InputType.valueOf(typeName);</span>
+<span class="fc" id="L76">            profile = SearchProfile.valueOf(profileName);</span>
+<span class="fc bfc" id="L77" title="All 2 branches covered.">            goal = goalName.isBlank()</span>
+<span class="fc" id="L78">                ? profile.defaultGoal()</span>
+<span class="fc" id="L79">                : de.regelsuche.scoring.cost.TransformationGoal.valueOf(goalName);</span>
+<span class="fc" id="L80">        } catch (IllegalArgumentException ex) {</span>
+<span class="fc" id="L81">            sendStatus(exchange, 400, ex.getMessage());</span>
+<span class="fc" id="L82">            return;</span>
+<span class="fc" id="L83">        }</span>
+<span class="fc bfc" id="L84" title="All 2 branches covered.">        if (profile == SearchProfile.PREPARED_QUOTIENT_DISCOVERY) {</span>
+<span class="pc bpc" id="L85" title="1 of 2 branches missed.">            if (type != InputType.TERM) {</span>
+<span class="nc" id="L86">                sendStatus(exchange, 400, &quot;prepared quotient requires TERM input&quot;);</span>
+<span class="nc" id="L87">                return;</span>
+            }
+            try {
+<span class="pc bpc" id="L90" title="1 of 2 branches missed.">                var context = body.continuation() == null ? java.util.Map.&lt;String, Object&gt;of() : body.continuation();</span>
+<span class="fc" id="L91">                sendJson(exchange, 200, de.regelsuche.runtime.SafeRuntimeAdapter.analyzePreparedQuotient(expression, goal, context));</span>
+<span class="nc" id="L92">            } catch (IllegalArgumentException invalid) {</span>
+<span class="nc" id="L93">                sendStatus(exchange, 400, invalid.getMessage());</span>
+<span class="fc" id="L94">            }</span>
+<span class="fc" id="L95">            return;</span>
+        }
+<span class="pc bpc" id="L97" title="1 of 2 branches missed.">        if (body.continuation() != null) {</span>
+<span class="nc" id="L98">            sendStatus(exchange, 400, &quot;continuation options require PREPARED_QUOTIENT_DISCOVERY&quot;);</span>
+<span class="nc" id="L99">            return;</span>
+        }
+<span class="fc" id="L101">        var result = searchApplication.search(new InputRequest(type, expression), profile, goal);</span>
+<span class="fc" id="L102">        JsonWriter writer = new JsonWriter();</span>
+<span class="fc" id="L103">        writer.beginObject();</span>
+<span class="fc" id="L104">        writer.property(&quot;profile&quot;, profile.name());</span>
+<span class="fc" id="L105">        writer.property(&quot;goal&quot;, goal.name());</span>
+<span class="fc" id="L106">        writer.property(&quot;inputType&quot;, type.name());</span>
+<span class="fc" id="L107">        writer.property(&quot;expression&quot;, expression);</span>
+<span class="fc" id="L108">        writer.property(&quot;successes&quot;, result.successes());</span>
+<span class="fc" id="L109">        result.bestSolution().ifPresentOrElse(</span>
+            best -&gt; {
+<span class="fc" id="L111">                writer.property(&quot;bestExpression&quot;, best.simplifiedExpression());</span>
+<span class="fc" id="L112">                writer.property(&quot;improvement&quot;, best.improvement());</span>
+<span class="fc" id="L113">            },</span>
+<span class="nc" id="L114">            () -&gt; writer.nullProperty(&quot;bestExpression&quot;)</span>
+        );
+<span class="fc" id="L116">        writer.endObject();</span>
+<span class="fc" id="L117">        sendJson(exchange, 200, writer.toString());</span>
+<span class="fc" id="L118">    }</span>
+
+    void handleDiscover(HttpExchange exchange) throws IOException {
+<span class="pc bpc" id="L121" title="1 of 2 branches missed.">        if (!&quot;POST&quot;.equalsIgnoreCase(exchange.getRequestMethod())) {</span>
+<span class="nc" id="L122">            sendStatus(exchange, 405, &quot;method not allowed&quot;);</span>
+<span class="nc" id="L123">            return;</span>
+        }
+<span class="fc" id="L125">        WorkbenchRequestBodies.DiscoverRequest body = requestBodies.readDiscover(exchange);</span>
+<span class="fc" id="L126">        var result = searchApplication.discover(body.min(), body.max());</span>
+<span class="fc" id="L127">        JsonWriter writer = new JsonWriter();</span>
+<span class="fc" id="L128">        writer.beginObject();</span>
+<span class="fc" id="L129">        writer.property(&quot;ruleCandidates&quot;, result.ruleCandidates());</span>
+<span class="fc" id="L130">        writer.property(&quot;transformations&quot;, result.transformations());</span>
+<span class="fc" id="L131">        writer.endObject();</span>
+<span class="fc" id="L132">        sendJson(exchange, 200, writer.toString());</span>
+<span class="fc" id="L133">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

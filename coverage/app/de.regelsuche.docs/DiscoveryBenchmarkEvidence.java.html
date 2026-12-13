@@ -126,7 +126,7 @@ public record DiscoveryBenchmarkEvidence(
             List&lt;de.regelsuche.knowledge.SearchEffect&gt; searchEffect,
             List&lt;String&gt; tags,
             @com.fasterxml.jackson.annotation.JsonInclude(com.fasterxml.jackson.annotation.JsonInclude.Include.NON_NULL)
-            de.regelsuche.moves.RewriteMove rewriteMove) {
+            de.regelsuche.moves.model.RewriteMove rewriteMove) {
 <span class="fc" id="L130">        public EvidenceEdge {</span>
 <span class="pc bpc" id="L131" title="1 of 2 branches missed.">            operatorId = operatorId == null ? &quot;&quot; : operatorId;</span>
 <span class="pc bpc" id="L132" title="1 of 2 branches missed.">            assumptions = assumptions == null ? List.of() : List.copyOf(assumptions);</span>

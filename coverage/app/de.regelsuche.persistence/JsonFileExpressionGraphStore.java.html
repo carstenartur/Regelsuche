@@ -4,7 +4,7 @@ import de.regelsuche.util.AtomicJsonFile;
 import de.regelsuche.discovery.DiscoveredTransformation;
 import de.regelsuche.export.DefaultTransformationExportService;
 import de.regelsuche.export.DefaultTransformationImportService;
-import de.regelsuche.export.ExportBundle;
+import de.regelsuche.export.model.ExportBundle;
 import de.regelsuche.graph.GraphEdge;
 import de.regelsuche.graph.InMemoryExpressionGraphStore;
 import de.regelsuche.inventory.ReusableRule;

@@ -1,0 +1,365 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../../jacoco-resources/report.gif" type="image/gif"/><title>DidacticRoutes.java</title><link rel="stylesheet" href="../../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../../index.html" class="el_report">Regelsuche Coverage</a> &gt; <a href="../index.html" class="el_bundle">app</a> &gt; <a href="index.source.html" class="el_package">de.regelsuche.web</a> &gt; <span class="el_source">DidacticRoutes.java</span></div><h1>DidacticRoutes.java</h1><pre class="source lang-java linenums">package de.regelsuche.web;
+
+import com.sun.net.httpserver.HttpExchange;
+import de.regelsuche.graph.ExpressionGraphStore;
+import de.regelsuche.json.JsonWriter;
+import java.io.IOException;
+import java.nio.file.Path;
+import java.util.Locale;
+import java.util.Map;
+import static de.regelsuche.web.WorkbenchHttpTransport.sendJson;
+import static de.regelsuche.web.WorkbenchHttpTransport.sendStatus;
+import static de.regelsuche.web.WorkbenchHttpTransport.send;
+
+/** Student checks, hints, replay, analytics and educational exports. */
+final class DidacticRoutes {
+    private final ExpressionGraphStore graphStore;
+    private final WorkbenchRequestBodies requestBodies;
+    private final de.regelsuche.didactic.analytics.DidacticEventStore didacticEventStore;
+    private final de.regelsuche.didactic.analytics.DidacticAnalyticsService didacticAnalytics;
+    private final de.regelsuche.didactic.StudentStepValidator didacticStepValidator;
+    private final de.regelsuche.didactic.export.EducationalExporter didacticExporter;
+
+    DidacticRoutes(
+        ExpressionGraphStore graphStore,
+        WorkbenchRequestBodies requestBodies,
+        de.regelsuche.didactic.analytics.DidacticEventStore didacticEventStore,
+        de.regelsuche.didactic.analytics.DidacticAnalyticsService didacticAnalytics,
+        de.regelsuche.didactic.StudentStepValidator didacticStepValidator,
+        de.regelsuche.didactic.export.EducationalExporter didacticExporter
+<span class="fc" id="L30">    ) {</span>
+<span class="fc" id="L31">        this.graphStore = graphStore;</span>
+<span class="fc" id="L32">        this.requestBodies = requestBodies;</span>
+<span class="fc" id="L33">        this.didacticEventStore = didacticEventStore;</span>
+<span class="fc" id="L34">        this.didacticAnalytics = didacticAnalytics;</span>
+<span class="fc" id="L35">        this.didacticStepValidator = didacticStepValidator;</span>
+<span class="fc" id="L36">        this.didacticExporter = didacticExporter;</span>
+<span class="fc" id="L37">    }</span>
+
+    void handleDidactic(HttpExchange exchange) throws IOException {
+<span class="fc" id="L40">        String path = exchange.getRequestURI().getPath();</span>
+<span class="fc" id="L41">        String suffix = path.substring(&quot;/api/didactic&quot;.length()).replaceFirst(&quot;^/&quot;, &quot;&quot;);</span>
+<span class="fc bfc" id="L42" title="All 2 branches covered.">        if (suffix.startsWith(&quot;step-check&quot;)) {</span>
+<span class="fc" id="L43">            handleDidacticStepCheck(exchange);</span>
+<span class="fc" id="L44">            return;</span>
+        }
+<span class="fc bfc" id="L46" title="All 2 branches covered.">        if (suffix.startsWith(&quot;hint/&quot;)) {</span>
+<span class="fc" id="L47">            handleDidacticHint(exchange, suffix.substring(&quot;hint/&quot;.length()));</span>
+<span class="fc" id="L48">            return;</span>
+        }
+<span class="pc bpc" id="L50" title="1 of 2 branches missed.">        if (suffix.startsWith(&quot;hint&quot;)) {</span>
+<span class="nc" id="L51">            sendStatus(exchange, 400, &quot;expected /api/didactic/hint/{pathId}&quot;);</span>
+<span class="nc" id="L52">            return;</span>
+        }
+<span class="fc bfc" id="L54" title="All 2 branches covered.">        if (suffix.startsWith(&quot;misconceptions&quot;)) {</span>
+<span class="fc" id="L55">            handleDidacticMisconceptions(exchange);</span>
+<span class="fc" id="L56">            return;</span>
+        }
+<span class="fc bfc" id="L58" title="All 2 branches covered.">        if (suffix.startsWith(&quot;analytics&quot;)) {</span>
+<span class="fc" id="L59">            handleDidacticAnalytics(exchange);</span>
+<span class="fc" id="L60">            return;</span>
+        }
+<span class="fc bfc" id="L62" title="All 2 branches covered.">        if (suffix.startsWith(&quot;replay/&quot;)) {</span>
+<span class="fc" id="L63">            handleDidacticReplay(exchange, suffix.substring(&quot;replay/&quot;.length()));</span>
+<span class="fc" id="L64">            return;</span>
+        }
+<span class="pc bpc" id="L66" title="1 of 2 branches missed.">        if (suffix.startsWith(&quot;replay&quot;)) {</span>
+<span class="nc" id="L67">            sendStatus(exchange, 400, &quot;expected /api/didactic/replay/{pathId}&quot;);</span>
+<span class="nc" id="L68">            return;</span>
+        }
+<span class="pc bpc" id="L70" title="1 of 2 branches missed.">        if (suffix.startsWith(&quot;export/&quot;)) {</span>
+<span class="fc" id="L71">            handleDidacticExport(exchange, suffix.substring(&quot;export/&quot;.length()));</span>
+<span class="fc" id="L72">            return;</span>
+        }
+<span class="nc bnc" id="L74" title="All 2 branches missed.">        if (suffix.startsWith(&quot;export&quot;)) {</span>
+<span class="nc" id="L75">            sendStatus(exchange, 400,</span>
+                &quot;expected /api/didactic/export/{worksheet|solution|teacher}/{pathId}.md&quot;);
+<span class="nc" id="L77">            return;</span>
+        }
+<span class="nc bnc" id="L79" title="All 2 branches missed.">        if (suffix.isEmpty()) {</span>
+<span class="nc" id="L80">            JsonWriter writer = new JsonWriter();</span>
+<span class="nc" id="L81">            writer.beginObject();</span>
+<span class="nc" id="L82">            writer.object(&quot;endpoints&quot;, inner -&gt; {</span>
+<span class="nc" id="L83">                inner.property(&quot;stepCheck&quot;, &quot;/api/didactic/step-check&quot;);</span>
+<span class="nc" id="L84">                inner.property(&quot;hint&quot;, &quot;/api/didactic/hint/{pathId}&quot;);</span>
+<span class="nc" id="L85">                inner.property(&quot;misconceptions&quot;, &quot;/api/didactic/misconceptions&quot;);</span>
+<span class="nc" id="L86">                inner.property(&quot;analytics&quot;, &quot;/api/didactic/analytics&quot;);</span>
+<span class="nc" id="L87">                inner.property(&quot;replay&quot;, &quot;/api/didactic/replay/{pathId}&quot;);</span>
+<span class="nc" id="L88">                inner.property(&quot;exportWorksheet&quot;, &quot;/api/didactic/export/worksheet/{pathId}.md&quot;);</span>
+<span class="nc" id="L89">                inner.property(&quot;exportSolution&quot;,  &quot;/api/didactic/export/solution/{pathId}.md&quot;);</span>
+<span class="nc" id="L90">                inner.property(&quot;exportTeacher&quot;,   &quot;/api/didactic/export/teacher/{pathId}.md&quot;);</span>
+<span class="nc" id="L91">            });</span>
+<span class="nc" id="L92">            writer.endObject();</span>
+<span class="nc" id="L93">            sendJson(exchange, 200, writer.toString());</span>
+<span class="nc" id="L94">            return;</span>
+        }
+<span class="nc" id="L96">        sendStatus(exchange, 404, &quot;unknown didactic endpoint: &quot; + suffix);</span>
+<span class="nc" id="L97">    }</span>
+
+    private void handleDidacticStepCheck(HttpExchange exchange) throws IOException {
+<span class="pc bpc" id="L100" title="1 of 2 branches missed.">        if (!&quot;POST&quot;.equalsIgnoreCase(exchange.getRequestMethod())) {</span>
+<span class="nc" id="L101">            sendStatus(exchange, 405, &quot;method not allowed&quot;);</span>
+<span class="nc" id="L102">            return;</span>
+        }
+<span class="fc" id="L104">        WorkbenchRequestBodies.DidacticStepRequest body =</span>
+<span class="fc" id="L105">            requestBodies.readDidacticStep(exchange);</span>
+<span class="fc" id="L106">        String currentExpression = body.currentExpression();</span>
+<span class="fc" id="L107">        String studentStep = body.studentStep();</span>
+<span class="fc" id="L108">        String difficulty = body.difficulty();</span>
+<span class="pc bpc" id="L109" title="1 of 4 branches missed.">        if (currentExpression.isBlank() || studentStep.isBlank()) {</span>
+<span class="fc" id="L110">            sendStatus(exchange, 400,</span>
+                &quot;currentExpression and studentStep are required&quot;);
+<span class="fc" id="L112">            return;</span>
+        }
+        de.regelsuche.didactic.DifficultyLevel level;
+        try {
+<span class="fc" id="L116">            level = de.regelsuche.didactic.DifficultyLevel.valueOf(</span>
+<span class="fc" id="L117">                difficulty.toUpperCase(Locale.ROOT));</span>
+<span class="fc" id="L118">        } catch (IllegalArgumentException ex) {</span>
+<span class="fc" id="L119">            sendStatus(exchange, 400, &quot;invalid difficulty: &quot; + difficulty);</span>
+<span class="fc" id="L120">            return;</span>
+<span class="fc" id="L121">        }</span>
+<span class="fc" id="L122">        de.regelsuche.didactic.StudentStepValidator.Result result =</span>
+<span class="fc" id="L123">            didacticStepValidator.validate(currentExpression, studentStep, level);</span>
+
+<span class="fc" id="L125">        didacticEventStore.record(de.regelsuche.didactic.analytics.DidacticEvent.stepCheck(</span>
+<span class="fc" id="L126">            java.time.Instant.now(),</span>
+            level,
+<span class="fc" id="L128">            result.evidence().status(),</span>
+<span class="fc" id="L129">            result.didacticallyAppropriate(),</span>
+<span class="fc" id="L130">            result.misconception().map(de.regelsuche.didactic.MisconceptionRule::id).orElse(null)</span>
+        ));
+
+<span class="fc" id="L133">        JsonWriter writer = new JsonWriter();</span>
+<span class="fc" id="L134">        writer.beginObject();</span>
+<span class="fc bfc" id="L135" title="All 2 branches covered.">        if (result.decided()) {</span>
+<span class="fc" id="L136">            writer.property(&quot;correct&quot;, result.correct());</span>
+<span class="fc" id="L137">            writer.property(&quot;didacticallyAppropriate&quot;, result.didacticallyAppropriate());</span>
+        } else {
+<span class="fc" id="L139">            writer.nullProperty(&quot;correct&quot;);</span>
+<span class="fc" id="L140">            writer.nullProperty(&quot;didacticallyAppropriate&quot;);</span>
+        }
+<span class="fc" id="L142">        writer.property(&quot;evidenceStatus&quot;, result.evidence().status().name());</span>
+<span class="fc" id="L143">        writer.property(&quot;evidence&quot;, result.evidence().evidence());</span>
+<span class="fc" id="L144">        writer.property(&quot;message&quot;, result.message());</span>
+<span class="fc" id="L145">        writer.property(&quot;difficulty&quot;, level.name());</span>
+<span class="fc" id="L146">        result.misconception().ifPresent(rule -&gt; writer.object(&quot;misconception&quot;, inner -&gt; {</span>
+<span class="fc" id="L147">            inner.property(&quot;id&quot;, rule.id());</span>
+<span class="fc" id="L148">            inner.property(&quot;wrongRulePattern&quot;, rule.wrongRulePattern());</span>
+<span class="fc" id="L149">            inner.property(&quot;typicalCause&quot;, rule.typicalCause());</span>
+<span class="fc" id="L150">            inner.property(&quot;explanation&quot;, rule.explanation());</span>
+<span class="fc" id="L151">            inner.property(&quot;correctionSuggestion&quot;, rule.correctionSuggestion());</span>
+<span class="fc" id="L152">        }));</span>
+<span class="fc" id="L153">        writer.endObject();</span>
+<span class="fc" id="L154">        sendJson(exchange, 200, writer.toString());</span>
+<span class="fc" id="L155">    }</span>
+
+    private void handleDidacticHint(HttpExchange exchange, String pathId) throws IOException {
+<span class="pc bpc" id="L158" title="1 of 2 branches missed.">        if (!&quot;POST&quot;.equalsIgnoreCase(exchange.getRequestMethod())) {</span>
+<span class="nc" id="L159">            sendStatus(exchange, 405, &quot;method not allowed&quot;);</span>
+<span class="nc" id="L160">            return;</span>
+        }
+<span class="pc bpc" id="L162" title="1 of 2 branches missed.">        if (pathId.isBlank()) {</span>
+<span class="nc" id="L163">            sendStatus(exchange, 400, &quot;expected /api/didactic/hint/{pathId}&quot;);</span>
+<span class="nc" id="L164">            return;</span>
+        }
+<span class="fc" id="L166">        var match = graphStore.discoveredTransformations().stream()</span>
+<span class="fc" id="L167">            .filter(t -&gt; t.id().equals(pathId))</span>
+<span class="fc" id="L168">            .findFirst();</span>
+<span class="fc bfc" id="L169" title="All 2 branches covered.">        if (match.isEmpty()) {</span>
+<span class="fc" id="L170">            sendStatus(exchange, 404, &quot;path not found&quot;);</span>
+<span class="fc" id="L171">            return;</span>
+        }
+<span class="fc" id="L173">        WorkbenchRequestBodies.DidacticHintRequest body =</span>
+<span class="fc" id="L174">            requestBodies.readDidacticHint(exchange);</span>
+<span class="fc" id="L175">        String currentExpression = body.currentExpression();</span>
+<span class="fc" id="L176">        String profile = body.pedagogyProfile();</span>
+
+        de.regelsuche.didactic.PedagogyProfile profileEnum;
+        try {
+<span class="fc" id="L180">            profileEnum = de.regelsuche.didactic.PedagogyProfile.valueOf(</span>
+<span class="fc" id="L181">                profile.toUpperCase(Locale.ROOT));</span>
+<span class="nc" id="L182">        } catch (IllegalArgumentException ex) {</span>
+<span class="nc" id="L183">            sendStatus(exchange, 400, &quot;invalid pedagogyProfile: &quot; + profile);</span>
+<span class="nc" id="L184">            return;</span>
+<span class="fc" id="L185">        }</span>
+<span class="fc" id="L186">        var hints = new de.regelsuche.didactic.HintGenerator()</span>
+<span class="fc" id="L187">            .hintsFor(match.get(), currentExpression, profileEnum);</span>
+
+<span class="pc bpc" id="L189" title="1 of 2 branches missed.">        de.regelsuche.didactic.HintGenerator.Strength deliveredStrength = hints.isEmpty()</span>
+<span class="nc" id="L190">            ? null</span>
+<span class="fc" id="L191">            : hints.get(hints.size() - 1).strength();</span>
+<span class="fc" id="L192">        didacticEventStore.record(de.regelsuche.didactic.analytics.DidacticEvent.hint(</span>
+<span class="fc" id="L193">            java.time.Instant.now(),</span>
+            pathId,
+            profileEnum,
+            deliveredStrength
+        ));
+
+<span class="fc" id="L199">        JsonWriter writer = new JsonWriter();</span>
+<span class="fc" id="L200">        writer.beginObject();</span>
+<span class="fc" id="L201">        writer.property(&quot;pathId&quot;, pathId);</span>
+<span class="fc" id="L202">        writer.property(&quot;pedagogyProfile&quot;, profileEnum.name());</span>
+<span class="fc" id="L203">        writer.array(&quot;hints&quot;, arr -&gt; hints.forEach(hint -&gt;</span>
+<span class="fc" id="L204">            arr.objectValue(inner -&gt; {</span>
+<span class="fc" id="L205">                inner.property(&quot;strength&quot;, hint.strength().name());</span>
+<span class="fc" id="L206">                inner.property(&quot;text&quot;, hint.text());</span>
+<span class="fc" id="L207">            })));</span>
+<span class="fc" id="L208">        writer.endObject();</span>
+<span class="fc" id="L209">        sendJson(exchange, 200, writer.toString());</span>
+<span class="fc" id="L210">    }</span>
+
+    private void handleDidacticMisconceptions(HttpExchange exchange) throws IOException {
+<span class="fc" id="L213">        var detector = new de.regelsuche.didactic.MisconceptionDetector();</span>
+<span class="fc" id="L214">        JsonWriter writer = new JsonWriter();</span>
+<span class="fc" id="L215">        writer.beginObject();</span>
+<span class="fc" id="L216">        writer.array(&quot;misconceptions&quot;, arr -&gt; detector.catalogue().forEach(rule -&gt;</span>
+<span class="fc" id="L217">            arr.objectValue(inner -&gt; {</span>
+<span class="fc" id="L218">                inner.property(&quot;id&quot;, rule.id());</span>
+<span class="fc" id="L219">                inner.property(&quot;wrongRulePattern&quot;, rule.wrongRulePattern());</span>
+<span class="fc" id="L220">                inner.property(&quot;typicalCause&quot;, rule.typicalCause());</span>
+<span class="fc" id="L221">                inner.property(&quot;explanation&quot;, rule.explanation());</span>
+<span class="fc" id="L222">                inner.property(&quot;correctionSuggestion&quot;, rule.correctionSuggestion());</span>
+<span class="fc" id="L223">            })));</span>
+<span class="fc" id="L224">        writer.endObject();</span>
+<span class="fc" id="L225">        sendJson(exchange, 200, writer.toString());</span>
+<span class="fc" id="L226">    }</span>
+
+    private void handleDidacticAnalytics(HttpExchange exchange) throws IOException {
+<span class="fc" id="L229">        var snapshot = didacticAnalytics.snapshot();</span>
+<span class="fc" id="L230">        JsonWriter writer = new JsonWriter();</span>
+<span class="fc" id="L231">        writer.beginObject();</span>
+<span class="fc" id="L232">        writer.property(&quot;totalEvents&quot;, snapshot.totalEvents());</span>
+<span class="fc" id="L233">        writer.property(&quot;stepChecks&quot;, snapshot.stepChecks());</span>
+<span class="fc" id="L234">        writer.property(&quot;hints&quot;, snapshot.hints());</span>
+<span class="fc" id="L235">        writer.property(&quot;correctSteps&quot;, snapshot.correctSteps());</span>
+<span class="fc" id="L236">        writer.property(&quot;incorrectSteps&quot;, snapshot.incorrectSteps());</span>
+<span class="fc" id="L237">        writer.property(&quot;undecidedSteps&quot;, snapshot.undecidedSteps());</span>
+<span class="fc" id="L238">        writer.property(&quot;didacticallyAppropriateSteps&quot;, snapshot.didacticallyAppropriateSteps());</span>
+<span class="fc" id="L239">        writer.property(&quot;accuracy&quot;, snapshot.accuracy());</span>
+<span class="fc" id="L240">        writer.property(&quot;appropriateness&quot;, snapshot.appropriateness());</span>
+<span class="fc" id="L241">        writer.object(&quot;misconceptionFrequency&quot;, inner -&gt; snapshot.misconceptionFrequency()</span>
+<span class="fc" id="L242">            .forEach(inner::property));</span>
+<span class="fc" id="L243">        writer.object(&quot;stepChecksByDifficulty&quot;, inner -&gt; snapshot.stepChecksByDifficulty()</span>
+<span class="fc" id="L244">            .forEach((k, v) -&gt; inner.property(k.name(), v)));</span>
+<span class="fc" id="L245">        writer.object(&quot;hintsByStrength&quot;, inner -&gt; snapshot.hintsByStrength()</span>
+<span class="fc" id="L246">            .forEach((k, v) -&gt; inner.property(k.name(), v)));</span>
+<span class="fc" id="L247">        writer.object(&quot;hintsByProfile&quot;, inner -&gt; snapshot.hintsByProfile()</span>
+<span class="fc" id="L248">            .forEach((k, v) -&gt; inner.property(k.name(), v)));</span>
+<span class="fc" id="L249">        writer.endObject();</span>
+<span class="fc" id="L250">        sendJson(exchange, 200, writer.toString());</span>
+<span class="fc" id="L251">    }</span>
+
+    private void handleDidacticReplay(HttpExchange exchange, String pathId) throws IOException {
+<span class="pc bpc" id="L254" title="1 of 2 branches missed.">        if (pathId.isBlank()) {</span>
+<span class="nc" id="L255">            sendStatus(exchange, 400, &quot;expected /api/didactic/replay/{pathId}&quot;);</span>
+<span class="nc" id="L256">            return;</span>
+        }
+<span class="fc" id="L258">        var match = graphStore.discoveredTransformations().stream()</span>
+<span class="fc" id="L259">            .filter(t -&gt; t.id().equals(pathId))</span>
+<span class="fc" id="L260">            .findFirst();</span>
+<span class="fc bfc" id="L261" title="All 2 branches covered.">        if (match.isEmpty()) {</span>
+<span class="fc" id="L262">            sendStatus(exchange, 404, &quot;path not found&quot;);</span>
+<span class="fc" id="L263">            return;</span>
+        }
+<span class="fc" id="L265">        var derivation = match.get();</span>
+<span class="fc" id="L266">        JsonWriter writer = new JsonWriter();</span>
+<span class="fc" id="L267">        writer.beginObject();</span>
+<span class="fc" id="L268">        writer.property(&quot;pathId&quot;, pathId);</span>
+<span class="fc" id="L269">        writer.property(&quot;originalExpression&quot;, derivation.originalExpression());</span>
+<span class="fc" id="L270">        writer.property(&quot;improvedExpression&quot;, derivation.improvedExpression());</span>
+<span class="fc" id="L271">        writer.array(&quot;steps&quot;, arr -&gt; derivation.steps().forEach(step -&gt;</span>
+<span class="fc" id="L272">            arr.objectValue(inner -&gt; {</span>
+<span class="fc" id="L273">                inner.property(&quot;index&quot;, step.index());</span>
+<span class="fc" id="L274">                inner.property(&quot;beforeExpression&quot;, step.beforeExpression());</span>
+<span class="fc" id="L275">                inner.property(&quot;afterExpression&quot;, step.afterExpression());</span>
+<span class="fc" id="L276">                inner.property(&quot;ruleId&quot;, step.ruleId());</span>
+<span class="fc" id="L277">                inner.property(&quot;ruleKind&quot;, step.ruleKind().name());</span>
+<span class="fc" id="L278">                inner.property(&quot;explanation&quot;, step.explanation());</span>
+<span class="fc" id="L279">                inner.stringArray(&quot;assumptions&quot;, step.assumptions());</span>
+<span class="fc" id="L280">                de.regelsuche.transform.RecordedExecution.writeOptional(inner, step.execution());</span>
+<span class="fc" id="L281">                inner.array(&quot;diffTokens&quot;, tokensArr -&gt;</span>
+<span class="fc" id="L282">                    de.regelsuche.didactic.SymbolDiff.diff(</span>
+<span class="fc" id="L283">                            step.beforeExpression(), step.afterExpression())</span>
+<span class="fc" id="L284">                        .forEach(token -&gt; tokensArr.objectValue(tokenObj -&gt; {</span>
+<span class="fc" id="L285">                            tokenObj.property(&quot;text&quot;, token.text());</span>
+<span class="fc" id="L286">                            tokenObj.property(&quot;change&quot;, token.change().name());</span>
+<span class="fc" id="L287">                        })));</span>
+<span class="fc" id="L288">            })));</span>
+<span class="fc" id="L289">        writer.endObject();</span>
+<span class="fc" id="L290">        sendJson(exchange, 200, writer.toString());</span>
+<span class="fc" id="L291">    }</span>
+
+    private void handleDidacticExport(HttpExchange exchange, String suffix) throws IOException {
+        // suffix is e.g. &quot;worksheet/some-path-id.md&quot;
+<span class="fc" id="L295">        int slash = suffix.indexOf('/');</span>
+<span class="pc bpc" id="L296" title="2 of 4 branches missed.">        if (slash &lt;= 0 || slash &gt;= suffix.length() - 1) {</span>
+<span class="nc" id="L297">            sendStatus(exchange, 400,</span>
+                &quot;expected /api/didactic/export/{worksheet|solution|teacher}/{pathId}.md&quot;);
+<span class="nc" id="L299">            return;</span>
+        }
+<span class="fc" id="L301">        String kind = suffix.substring(0, slash);</span>
+<span class="fc" id="L302">        String rest = suffix.substring(slash + 1);</span>
+<span class="pc bpc" id="L303" title="1 of 2 branches missed.">        if (rest.endsWith(&quot;.md&quot;)) {</span>
+<span class="fc" id="L304">            rest = rest.substring(0, rest.length() - 3);</span>
+        }
+<span class="pc bpc" id="L306" title="1 of 2 branches missed.">        if (rest.isBlank()) {</span>
+<span class="nc" id="L307">            sendStatus(exchange, 400, &quot;missing pathId&quot;);</span>
+<span class="nc" id="L308">            return;</span>
+        }
+<span class="fc" id="L310">        final String pathId = rest;</span>
+<span class="fc" id="L311">        var match = graphStore.discoveredTransformations().stream()</span>
+<span class="fc" id="L312">            .filter(t -&gt; t.id().equals(pathId))</span>
+<span class="fc" id="L313">            .findFirst();</span>
+<span class="pc bpc" id="L314" title="1 of 2 branches missed.">        if (match.isEmpty()) {</span>
+<span class="nc" id="L315">            sendStatus(exchange, 404, &quot;path not found&quot;);</span>
+<span class="nc" id="L316">            return;</span>
+        }
+<span class="fc bfc" id="L318" title="All 4 branches covered.">        String body = switch (kind.toLowerCase(Locale.ROOT)) {</span>
+<span class="fc" id="L319">            case &quot;worksheet&quot; -&gt; didacticExporter.worksheet(match.get());</span>
+<span class="fc" id="L320">            case &quot;solution&quot;  -&gt; didacticExporter.solution(match.get());</span>
+<span class="fc" id="L321">            case &quot;teacher&quot;   -&gt; didacticExporter.teacherMode(match.get());</span>
+<span class="fc" id="L322">            default          -&gt; null;</span>
+        };
+<span class="fc bfc" id="L324" title="All 2 branches covered.">        if (body == null) {</span>
+<span class="fc" id="L325">            sendStatus(exchange, 404, &quot;unknown export kind: &quot; + kind);</span>
+<span class="fc" id="L326">            return;</span>
+        }
+<span class="fc" id="L328">        send(exchange, 200, &quot;text/markdown; charset=utf-8&quot;, body);</span>
+<span class="fc" id="L329">    }</span>
+
+    static de.regelsuche.didactic.analytics.DidacticEventStore createDidacticEventStore() {
+<span class="fc" id="L332">        Map&lt;String, String&gt; env = System.getenv();</span>
+<span class="fc" id="L333">        String jsonPath = readConfig(env, &quot;REGELSUCHE_DIDACTIC_EVENT_STORE&quot;);</span>
+<span class="pc bpc" id="L334" title="1 of 2 branches missed.">        if (!jsonPath.isBlank()) {</span>
+            try {
+<span class="nc" id="L336">                return new de.regelsuche.didactic.analytics.JsonFileDidacticEventStore(Path.of(jsonPath));</span>
+<span class="nc" id="L337">            } catch (IOException ex) {</span>
+<span class="nc" id="L338">                throw new IllegalStateException(&quot;Unable to initialize didactic event store at &quot; + jsonPath, ex);</span>
+            }
+        }
+<span class="fc" id="L341">        int maxEvents = parsePositiveInt(readConfig(env, &quot;REGELSUCHE_DIDACTIC_EVENT_MAX&quot;), 5000);</span>
+<span class="fc" id="L342">        return new de.regelsuche.didactic.analytics.InMemoryDidacticEventStore(maxEvents);</span>
+    }
+
+    private static String readConfig(Map&lt;String, String&gt; env, String key) {
+<span class="fc" id="L346">        String value = env.get(key);</span>
+<span class="pc bpc" id="L347" title="3 of 4 branches missed.">        if (value == null || value.isBlank()) {</span>
+<span class="fc" id="L348">            value = System.getProperty(key);</span>
+        }
+<span class="pc bpc" id="L350" title="1 of 2 branches missed.">        return value == null ? &quot;&quot; : value.trim();</span>
+    }
+
+    private static int parsePositiveInt(String value, int fallback) {
+<span class="pc bpc" id="L354" title="2 of 4 branches missed.">        if (value == null || value.isBlank()) {</span>
+<span class="fc" id="L355">            return fallback;</span>
+        }
+        try {
+<span class="nc" id="L358">            int parsed = Integer.parseInt(value.trim());</span>
+<span class="nc bnc" id="L359" title="All 2 branches missed.">            return parsed &gt; 0 ? parsed : fallback;</span>
+<span class="nc" id="L360">        } catch (NumberFormatException ex) {</span>
+<span class="nc" id="L361">            return fallback;</span>
+        }
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

@@ -1,0 +1,132 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../../jacoco-resources/report.gif" type="image/gif"/><title>ExportRoutes.java</title><link rel="stylesheet" href="../../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../../index.html" class="el_report">Regelsuche Coverage</a> &gt; <a href="../index.html" class="el_bundle">app</a> &gt; <a href="index.source.html" class="el_package">de.regelsuche.web</a> &gt; <span class="el_source">ExportRoutes.java</span></div><h1>ExportRoutes.java</h1><pre class="source lang-java linenums">package de.regelsuche.web;
+
+import com.sun.net.httpserver.HttpExchange;
+import de.regelsuche.application.export.WorkbenchExportService;
+import de.regelsuche.application.query.ExportQueryService;
+import de.regelsuche.application.query.WorkbenchGraphQueries;
+import de.regelsuche.discovery.DiscoveredTransformation;
+import de.regelsuche.export.TransformationExportService;
+import de.regelsuche.graph.ExpressionGraphStore;
+import java.io.IOException;
+import java.io.OutputStream;
+import java.util.List;
+import java.util.Locale;
+import static de.regelsuche.web.WorkbenchHttpTransport.sendJson;
+import static de.regelsuche.web.WorkbenchHttpTransport.sendText;
+import static de.regelsuche.web.WorkbenchHttpTransport.sendStatus;
+
+/** Export HTTP media types and routing; report assembly belongs to the application service. */
+final class ExportRoutes {
+    private final ExpressionGraphStore graphStore;
+    private final TransformationExportService exportService;
+    private final ExportQueryService exportQuery;
+    private final WorkbenchGraphQueries graphQueries;
+    private final WorkbenchExportService workbenchExports;
+
+    ExportRoutes(ExpressionGraphStore graphStore, TransformationExportService exportService,
+            ExportQueryService exportQuery, WorkbenchGraphQueries graphQueries,
+<span class="fc" id="L28">            WorkbenchExportService workbenchExports) {</span>
+<span class="fc" id="L29">        this.graphStore = graphStore;</span>
+<span class="fc" id="L30">        this.exportService = exportService;</span>
+<span class="fc" id="L31">        this.exportQuery = exportQuery;</span>
+<span class="fc" id="L32">        this.graphQueries = graphQueries;</span>
+<span class="fc" id="L33">        this.workbenchExports = workbenchExports;</span>
+<span class="fc" id="L34">    }</span>
+
+    void handleExports(HttpExchange exchange) throws IOException {
+<span class="fc" id="L37">        String path = exchange.getRequestURI().getPath();</span>
+<span class="fc" id="L38">        String format = path.substring(&quot;/api/exports&quot;.length()).replaceFirst(&quot;^/&quot;, &quot;&quot;);</span>
+<span class="pc bpc" id="L39" title="1 of 2 branches missed.">        if (format.isEmpty()) {</span>
+<span class="nc" id="L40">            sendJson(exchange, 200, exportService.exportBundle(exportQuery.bundle()));</span>
+<span class="nc" id="L41">            return;</span>
+        }
+        // Sub-resource exports: /api/exports/cluster/{id}.md, /path/{id}.tex, /identity/{id}.md
+<span class="pc bpc" id="L44" title="3 of 4 branches missed.">        if (format.startsWith(&quot;cluster/&quot;) &amp;&amp; format.endsWith(&quot;.md&quot;)) {</span>
+<span class="nc" id="L45">            String clusterId = format.substring(&quot;cluster/&quot;.length(), format.length() - &quot;.md&quot;.length());</span>
+<span class="nc" id="L46">            sendText(exchange, 200, workbenchExports.renderClusterMarkdown(clusterId));</span>
+<span class="nc" id="L47">            return;</span>
+        }
+<span class="pc bpc" id="L49" title="1 of 4 branches missed.">        if (format.startsWith(&quot;path/&quot;) &amp;&amp; format.endsWith(&quot;.tex&quot;)) {</span>
+<span class="fc" id="L50">            String pathId = format.substring(&quot;path/&quot;.length(), format.length() - &quot;.tex&quot;.length());</span>
+<span class="fc" id="L51">            String tex = workbenchExports.renderPathLatex(pathId);</span>
+<span class="pc bpc" id="L52" title="1 of 2 branches missed.">            if (tex == null) {</span>
+<span class="nc" id="L53">                sendStatus(exchange, 404, &quot;path not found: &quot; + pathId);</span>
+<span class="nc" id="L54">                return;</span>
+            }
+<span class="fc" id="L56">            sendText(exchange, 200, tex);</span>
+<span class="fc" id="L57">            return;</span>
+        }
+<span class="pc bpc" id="L59" title="3 of 4 branches missed.">        if (format.startsWith(&quot;identity/&quot;) &amp;&amp; format.endsWith(&quot;.md&quot;)) {</span>
+<span class="nc" id="L60">            String identityId = format.substring(&quot;identity/&quot;.length(), format.length() - &quot;.md&quot;.length());</span>
+<span class="nc" id="L61">            String md = workbenchExports.renderIdentityMarkdown(identityId);</span>
+<span class="nc bnc" id="L62" title="All 2 branches missed.">            if (md == null) {</span>
+<span class="nc" id="L63">                sendStatus(exchange, 404, &quot;identity not found: &quot; + identityId);</span>
+<span class="nc" id="L64">                return;</span>
+            }
+<span class="nc" id="L66">            sendText(exchange, 200, md);</span>
+<span class="nc" id="L67">            return;</span>
+        }
+<span class="fc bfc" id="L69" title="All 2 branches covered.">        if (format.equals(&quot;bundle.zip&quot;)) {</span>
+<span class="fc" id="L70">            byte[] zipBytes = workbenchExports.buildReportBundleZip();</span>
+<span class="fc" id="L71">            exchange.getResponseHeaders().add(&quot;Content-Type&quot;, &quot;application/zip&quot;);</span>
+<span class="fc" id="L72">            exchange.getResponseHeaders().add(</span>
+                &quot;Content-Disposition&quot;, &quot;attachment; filename=\&quot;regelsuche-report-bundle.zip\&quot;&quot;);
+<span class="fc" id="L74">            exchange.sendResponseHeaders(200, zipBytes.length);</span>
+<span class="fc" id="L75">            try (OutputStream body = exchange.getResponseBody()) {</span>
+<span class="fc" id="L76">                body.write(zipBytes);</span>
+            }
+<span class="fc" id="L78">            return;</span>
+        }
+<span class="fc bfc" id="L80" title="All 2 branches covered.">        if (format.startsWith(&quot;search-analysis-report&quot;)) {</span>
+<span class="fc" id="L81">            var report = new de.regelsuche.export.SearchAnalysisReportService();</span>
+<span class="fc" id="L82">            var ctx = workbenchExports.analysisReportContext();</span>
+<span class="pc bpc" id="L83" title="1 of 4 branches missed.">            switch (format) {</span>
+<span class="fc" id="L84">                case &quot;search-analysis-report.md&quot; -&gt; sendText(exchange, 200, report.renderMarkdown(ctx));</span>
+<span class="fc" id="L85">                case &quot;search-analysis-report.tex&quot; -&gt; sendText(exchange, 200, report.renderLatex(ctx));</span>
+<span class="fc" id="L86">                case &quot;search-analysis-report.json&quot; -&gt; sendJson(exchange, 200, report.renderJson(ctx));</span>
+<span class="nc" id="L87">                default -&gt; sendStatus(exchange, 404, &quot;unknown analysis report format: &quot; + format);</span>
+            }
+<span class="fc" id="L89">            return;</span>
+        }
+<span class="fc" id="L91">        List&lt;DiscoveredTransformation&gt; transformations = graphStore.discoveredTransformations();</span>
+<span class="pc bpc" id="L92" title="3 of 12 branches missed.">        switch (format.toLowerCase(Locale.ROOT)) {</span>
+<span class="nc" id="L93">            case &quot;markdown&quot;, &quot;md&quot; -&gt; sendText(exchange, 200, exportService.exportMarkdown(transformations));</span>
+<span class="nc" id="L94">            case &quot;latex&quot;, &quot;tex&quot; -&gt; sendText(exchange, 200, exportService.exportLatex(transformations));</span>
+<span class="fc" id="L95">            case &quot;mermaid&quot;, &quot;mmd&quot; -&gt; sendText(exchange, 200, exportService.exportMermaid(transformations));</span>
+<span class="fc" id="L96">            case &quot;json&quot; -&gt; sendJson(exchange, 200, exportService.exportBundle(exportQuery.bundle()));</span>
+            case &quot;search-graph&quot;, &quot;search-graph.json&quot; -&gt; {
+<span class="fc" id="L98">                var graph = GraphRoutes.filteredGraph(exchange, graphQueries);</span>
+<span class="fc" id="L99">                sendJson(exchange, 200, exportService.exportSearchGraphJson(graph));</span>
+<span class="fc" id="L100">            }</span>
+            case &quot;search-graph-semantic&quot;, &quot;search-graph-semantic.json&quot; -&gt; {
+<span class="fc" id="L102">                var graph = GraphRoutes.semanticGraph(exchange, graphQueries);</span>
+<span class="fc" id="L103">                sendJson(exchange, 200, de.regelsuche.api.searchgraph.semantic.SemanticSearchGraphJsonSerializer.toJson(graph));</span>
+<span class="fc" id="L104">            }</span>
+            case &quot;search-graph.mmd&quot; -&gt; {
+<span class="fc" id="L106">                var graph = GraphRoutes.filteredGraph(exchange, graphQueries);</span>
+<span class="fc" id="L107">                sendText(exchange, 200, exportService.exportSearchGraphMermaid(graph));</span>
+<span class="fc" id="L108">            }</span>
+            case &quot;search-graph-semantic.mmd&quot; -&gt; {
+<span class="fc" id="L110">                var graph = GraphRoutes.semanticGraph(exchange, graphQueries);</span>
+<span class="fc" id="L111">                sendText(exchange, 200, de.regelsuche.api.searchgraph.semantic.SemanticSearchGraphJsonSerializer.toMermaid(graph));</span>
+<span class="fc" id="L112">            }</span>
+            case &quot;search-graph.graphml&quot; -&gt; {
+<span class="fc" id="L114">                var graph = GraphRoutes.filteredGraph(exchange, graphQueries);</span>
+<span class="fc" id="L115">                sendText(exchange, 200, exportService.exportSearchGraphGraphMl(graph));</span>
+<span class="fc" id="L116">            }</span>
+<span class="fc" id="L117">            case &quot;best-path.md&quot;, &quot;best-path&quot; -&gt; sendText(exchange, 200, exportService.exportBestPathMarkdown(transformations));</span>
+            case &quot;identity-report.tex&quot;, &quot;identity-report&quot; -&gt; {
+<span class="fc" id="L119">                var macros = new de.regelsuche.mining.MacroRuleMiner().mine(transformations);</span>
+<span class="fc" id="L120">                var known = new de.regelsuche.mining.KnownRuleRepository();</span>
+<span class="fc" id="L121">                var identities = macros.stream()</span>
+<span class="pc" id="L122">                    .map(m -&gt; de.regelsuche.api.IdentityReportDto.from(</span>
+<span class="nc" id="L123">                        m, known.statusFor(m.leftPattern(), m.rightPattern())))</span>
+<span class="fc" id="L124">                    .toList();</span>
+<span class="fc" id="L125">                sendText(exchange, 200, exportService.exportIdentityReportLatex(</span>
+<span class="fc" id="L126">                    graphQueries.buildSearchGraph(), transformations, graphStore.ruleCandidates(), identities));</span>
+<span class="fc" id="L127">            }</span>
+<span class="nc" id="L128">            default -&gt; sendStatus(exchange, 404, &quot;unknown format: &quot; + format);</span>
+        }
+<span class="fc" id="L130">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>
