@@ -75,7 +75,7 @@ class MavenProductReactorContractTest {
     assertEquals(
         developmentVersion(root),
         reactorVersion,
-        "release.properties and the Maven reactor must use the same development version");
+        "product-version.properties and the Maven reactor must use the same development version");
 
     Element productProfile = profile(parent, "product-reactor");
     assertNotNull(productProfile, "missing product-reactor Maven profile");
@@ -152,11 +152,11 @@ class MavenProductReactorContractTest {
 
   private static String developmentVersion(Path root) throws IOException {
     List<String> declarations =
-        Files.readAllLines(root.resolve("release.properties")).stream()
+        Files.readAllLines(root.resolve("product-version.properties")).stream()
             .map(String::trim)
             .filter(line -> line.startsWith("version="))
             .toList();
-    assertEquals(1, declarations.size(), "release.properties must declare one version");
+    assertEquals(1, declarations.size(), "product-version.properties must declare one version");
     return declarations.getFirst().substring("version=".length()).trim();
   }
 

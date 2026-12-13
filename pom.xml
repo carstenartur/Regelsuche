@@ -101,6 +101,7 @@
     <maven.deploy.plugin.version>3.1.4</maven.deploy.plugin.version>
     <maven.source.plugin.version>3.4.0</maven.source.plugin.version>
     <maven.javadoc.plugin.version>3.12.0</maven.javadoc.plugin.version>
+    <maven.release.plugin.version>3.3.1</maven.release.plugin.version>
     <maven.site.plugin.version>3.22.0</maven.site.plugin.version>
     <maven.enforcer.plugin.version>3.6.3</maven.enforcer.plugin.version>
     <commons.compress.version>1.28.0</commons.compress.version>
@@ -111,6 +112,10 @@
 
   <dependencyManagement>
     <dependencies>
+      <!-- Compile-only API for the Maven Release Plugin extension. -->
+      <dependency><groupId>org.apache.maven.release</groupId><artifactId>maven-release-manager</artifactId><version>${maven.release.plugin.version}</version></dependency>
+      <dependency><groupId>org.apache.maven</groupId><artifactId>maven-core</artifactId><version>${maven.minimum.version}</version></dependency>
+      <dependency><groupId>javax.inject</groupId><artifactId>javax.inject</artifactId><version>1</version></dependency>
       <dependency><groupId>org.eclipse.jgit</groupId><artifactId>org.eclipse.jgit</artifactId><version>${jgit.version}</version></dependency>
       <dependency><groupId>org.apache.commons</groupId><artifactId>commons-compress</artifactId><version>${commons.compress.version}</version></dependency>
       <dependency><groupId>org.commonmark</groupId><artifactId>commonmark</artifactId><version>${commonmark.version}</version></dependency>
@@ -220,6 +225,28 @@
     </pluginManagement>
 
     <plugins>
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-release-plugin</artifactId>
+        <version>${maven.release.plugin.version}</version>
+        <inherited>false</inherited>
+        <configuration>
+          <autoVersionSubmodules>true</autoVersionSubmodules>
+          <pushChanges>false</pushChanges>
+          <commitByProject>false</commitByProject>
+          <tagNameFormat>v@{project.version}</tagNameFormat>
+          <releaseStrategyId>regelsuche</releaseStrategyId>
+          <scmCommentPrefix>[release] </scmCommentPrefix>
+          <scmReleaseCommitComment>@{prefix}Release @{releaseLabel}</scmReleaseCommitComment>
+          <scmDevelopmentCommitComment>@{prefix}Prepare next development version</scmDevelopmentCommitComment>
+        </configuration>
+        <dependencies>
+          <dependency>
+            <groupId>io.github.carstenartur</groupId><artifactId>maven-build-contract</artifactId>
+            <version>${project.version}</version>
+          </dependency>
+        </dependencies>
+      </plugin>
       <plugin>
         <groupId>org.apache.maven.plugins</groupId><artifactId>maven-enforcer-plugin</artifactId>
         <executions><execution><id>enforce-minimal-build-toolchain</id><phase>validate</phase><goals><goal>enforce</goal></goals><configuration><rules>

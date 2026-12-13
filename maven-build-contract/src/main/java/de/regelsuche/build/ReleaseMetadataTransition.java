@@ -19,7 +19,7 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.regex.Pattern;
 
-/** Plan and verify the complete release transition in a private source projection before replacing checked-in bytes. */
+/** Derives publication metadata from the POM version already selected by Maven Release Plugin. */
 final class ReleaseMetadataTransition {
     private static final String OPENAPI = "app/src/main/resources/web/openapi/openapi.json";
     private static final String ORCID = "https://orcid.org/0009-0005-1047-6381";
@@ -29,7 +29,7 @@ final class ReleaseMetadataTransition {
         if (!version.matches("[0-9]+\\.[0-9]+\\.[0-9]+(?:-SNAPSHOT)?") || version.endsWith("-SNAPSHOT") != (releaseDay == null))
             throw new IllegalArgumentException("Version and release date disagree");
         Path lock = root.resolve("target/release-metadata.lock");
-        MavenReleaseMetadataAlignmentTest.checkNoSymbolicPath(lock);
+        ReleaseMetadata.checkNoSymbolicPath(lock);
         Files.createDirectories(lock.getParent());
         try (var channel = FileChannel.open(lock, StandardOpenOption.CREATE, StandardOpenOption.WRITE, LinkOption.NOFOLLOW_LINKS);
              var ignored = channel.lock()) {
@@ -38,15 +38,11 @@ final class ReleaseMetadataTransition {
     }
 
     private static void transition(Path root, String version, LocalDate date) throws Exception {
-        String current = MavenReleaseMetadataAlignmentTest.oneVersion(readWriterInput(root.resolve("release.properties")));
-        var poms = MavenReleaseMetadataAlignmentTest.verify(root, current);
+        if (!version.equals(ReleaseMetadata.version(root)))
+            throw new IllegalArgumentException("Only Maven Release Plugin may select the POM version");
+        var poms = ReleaseMetadata.verifyPoms(root, version);
         var updates = new LinkedHashMap<Path, String>();
-        for (var path : poms.stream().sorted().toList()) {
-            String text = readWriterInput(path);
-            var pattern = Pattern.compile("(<artifactId>regelsuche-parent</artifactId>\\s*<version>)" + Pattern.quote(current) + "(</version>)");
-            updates.put(root.relativize(path), pattern.matcher(text).replaceFirst("$1" + version + "$2"));
-        }
-        updates.put(Path.of("release.properties"), readWriterInput(root.resolve("release.properties"))
+        updates.put(Path.of("product-version.properties"), readWriterInput(root.resolve("product-version.properties"))
             .replaceAll("(?m)^[ \\t]*version[ \\t]*=.*$", "version=" + version));
         String cff = readWriterInput(root.resolve("CITATION.cff")).replaceAll("(?m)^version: .*$", "version: \"" + version + "\"");
         if (date == null) cff = cff.replaceAll("(?m)^date-released: .*\\n?", "");
@@ -62,12 +58,17 @@ final class ReleaseMetadataTransition {
 
         Path stage = Files.createTempDirectory("regelsuche-release-transition-");
         try {
+            for (Path pom : poms) {
+                Path stagedPom = stage.resolve(root.relativize(pom));
+                Files.createDirectories(stagedPom.getParent());
+                Files.copy(pom, stagedPom);
+            }
             for (var entry : updates.entrySet()) {
                 Path staged = stage.resolve(entry.getKey());
                 Files.createDirectories(staged.getParent());
                 Files.writeString(staged, entry.getValue());
             }
-            MavenReleaseMetadataAlignmentTest.verify(stage, version);
+            ReleaseMetadata.verify(stage, version);
             replaceAll(root, updates);
         } finally {
             try (var files = Files.walk(stage)) {

@@ -43,7 +43,7 @@ class MavenReleaseMetadataAlignmentTest {
     @Test
     void checkedInReactorAndPublicationMetadataAgree() throws Exception {
         Path root = MavenPomTestSupport.repositoryRoot();
-        String declared = oneVersion(Files.readString(root.resolve("release.properties")));
+        String declared = ReleaseMetadata.version(root);
         String requested = System.getProperty("regelsuche.expectedDevelopmentVersion", declared);
         verify(root, requested);
     }
@@ -53,7 +53,7 @@ class MavenReleaseMetadataAlignmentTest {
             throws Exception {
         Path root = fixture(temp);
         for (String relative : List.of(
-                "release.properties", "CITATION.cff", "CITATION.md",
+                "product-version.properties", "CITATION.cff", "CITATION.md",
                 ".zenodo.json", "codemeta.json", OPENAPI, "pom.xml",
                 "child/pom.xml")) {
             Path file = root.resolve(relative);
@@ -70,7 +70,7 @@ class MavenReleaseMetadataAlignmentTest {
             throws Exception {
         Path root = fixture(temp);
         for (String relative : List.of(
-                "release.properties", "CITATION.cff", "CITATION.md",
+                "product-version.properties", "CITATION.cff", "CITATION.md",
                 ".zenodo.json", "codemeta.json", OPENAPI, "pom.xml",
                 "child/pom.xml")) {
             Path file = root.resolve(relative);
@@ -108,45 +108,6 @@ class MavenReleaseMetadataAlignmentTest {
     }
 
     @Test
-    void currentReleaseWorkflowUsesMavenAndRetainsAnOldTagFallback() throws Exception {
-        String workflow = Files.readString(MavenPomTestSupport.repositoryRoot()
-            .resolve(".github/workflows/release.yml"));
-        String heading = "      - name: Validate release metadata and Maven versions\n";
-        int start = workflow.indexOf(heading);
-        require(start >= 0, "release verification step missing");
-        int end = workflow.indexOf("\n      - name: ", start + heading.length());
-        require(end > start, "release verification step boundary missing");
-        String step = workflow.substring(start, end);
-        require(step.contains("if [[ -f maven-build-contract/src/test/java/"
-                + "de/regelsuche/build/MavenReleaseMetadataAlignmentTest.java ]]; then"),
-            "current-source Maven verifier not selected");
-        require(step.contains("-Dtest=MavenReleaseMetadataAlignmentTest")
-                && step.contains("-Dregelsuche.expectedDevelopmentVersion=")
-                && step.contains("mvn --batch-mode --no-transfer-progress"),
-            "release verifier must run the existing Maven/JUnit authority");
-        require(step.contains("EXISTING_TAG: ${{ steps.release-state.outputs.tag_exists }}"),
-            "release verifier must receive the actual tag-existence decision");
-        require(step.contains("if [[ \"$EXISTING_TAG\" != 'true' ]]; then\n"
-                + "              echo \"::error::Missing Maven release metadata verifier in a new release\" >&2\n"
-                + "              exit 1\n"
-                + "            fi\n"
-                + "            python3 .github/scripts/update-release-metadata.py "
-                + "\"$VERSION\" --check\n"
-                + "          fi"),
-            "missing Maven authority must fail closed on fresh releases and fall back only on old tags");
-        require(step.indexOf("mvn --batch-mode") < step.indexOf("else\n"),
-            "Maven must be the preferred verification path");
-        String jdkHeading = "      - name: Set up JDK 25\n";
-        int jdkStart = workflow.indexOf(jdkHeading);
-        require(jdkStart >= 0, "JDK provisioning step missing");
-        int jdkEnd = workflow.indexOf("\n      - name: ", jdkStart + jdkHeading.length());
-        require(jdkEnd > jdkStart
-                && workflow.substring(jdkStart, jdkEnd)
-                    .contains("steps.release-state.outputs.tag_exists == 'true'"),
-            "existing tags must provision JDK 25 before Maven verification");
-    }
-
-    @Test
     void rejectsPartialMetadataAndUnlistedProfileModules(@TempDir Path temp) throws Exception {
         Path root = fixture(temp);
         assertDoesNotThrow(() -> verify(root, "1.2.3-SNAPSHOT"));
@@ -154,7 +115,7 @@ class MavenReleaseMetadataAlignmentTest {
         Files.writeString(openapi, "{\"info\":{\"version\":\"1.2.4-SNAPSHOT\"}}");
         assertThrows(IllegalArgumentException.class, () -> verify(root, "1.2.3-SNAPSHOT"));
         Files.writeString(openapi, "{\"info\":{\"version\":\"1.2.3-SNAPSHOT\"}}");
-        Path properties = root.resolve("release.properties");
+        Path properties = root.resolve("product-version.properties");
         Files.writeString(properties, "version=1.2.3-SNAPSHOT\nversion=1.2.3-SNAPSHOT\n");
         assertThrows(IllegalArgumentException.class, () -> verify(root, "1.2.3-SNAPSHOT"));
         Files.writeString(properties, "version=1.2.3-SNAPSHOT\n");
@@ -180,205 +141,11 @@ class MavenReleaseMetadataAlignmentTest {
     }
 
     static Set<Path> verify(Path root, String expected) throws Exception {
-        require(expected != null && expected.matches("[0-9]+\\.[0-9]+\\.[0-9]+(?:-SNAPSHOT)?"),
-            "invalid required release version");
-        require(expected.equals(oneVersion(read(root, "release.properties"))),
-            "release.properties version differs from expected " + expected);
-        String cff = read(root, "CITATION.cff");
-        require(Pattern.compile("(?m)^version:[ \\t]*[\"']?"
-            + Pattern.quote(expected) + "[\"']?[ \\t]*$")
-            .matcher(cff).find(), "CITATION.cff version differs");
-        String citation = read(root, "CITATION.md");
-        require(citation.contains("Version " + expected + ".")
-                && Pattern.compile("(?m)^[ \\t]*version[ \\t]*=[ \\t]*\\{"
-                    + Pattern.quote(expected) + "\\},[ \\t]*$")
-                    .matcher(citation).find(),
-            "CITATION.md prose or BibTeX version differs");
-        for (String path : List.of(".zenodo.json", "codemeta.json")) {
-            require(expected.equals(jsonVersion(root.resolve(path), "version")),
-                path + " version differs");
-        }
-        require(expected.equals(jsonVersion(root.resolve(OPENAPI), "info", "version")),
-            "OpenAPI info.version differs");
-        verifyPublicationDates(root, expected);
-
-        Set<Path> visited = new HashSet<>();
-        visitPom(root.toAbsolutePath().normalize(),
-            root.toAbsolutePath().normalize().resolve("pom.xml"), expected,
-            new HashSet<>(), visited);
-        require(!visited.isEmpty(), "no Maven POMs visited");
-        System.out.println("releaseMetadata=VERIFIED version=" + expected
-            + " mavenPoms=" + visited.size() + " openapi=true");
-        return Set.copyOf(visited);
+        return ReleaseMetadata.verify(root, expected);
     }
 
-    private static void verifyPublicationDates(Path root, String version) throws IOException {
-        String cff = read(root, "CITATION.cff");
-        String citation = read(root, "CITATION.md");
-        String cffDate = singleDateLine(cff,
-            Pattern.compile("(?m)^date-released[ \\t]*:[ \\t]*([^\\r\\n]*)$"),
-            false, "CITATION.cff date-released");
-        String citationDate = singleDateLine(citation,
-            Pattern.compile("(?m)^[ \\t]*date[ \\t]*=[ \\t]*([^\\r\\n]*)$"),
-            true, "CITATION.md BibTeX date");
-        String zenodoDate = optionalJsonString(root.resolve(".zenodo.json"),
-            "publication_date");
-        String codemetaDate = optionalJsonString(root.resolve("codemeta.json"),
-            "datePublished");
-        if (version.endsWith("-SNAPSHOT")) {
-            require(cffDate == null && citationDate == null
-                    && zenodoDate == null && codemetaDate == null,
-                "snapshot metadata must not retain publication dates");
-            return;
-        }
-        require(cffDate != null && citationDate != null
-                && zenodoDate != null && codemetaDate != null,
-            "published metadata must declare all four release dates");
-        require(cffDate.equals(citationDate) && cffDate.equals(zenodoDate)
-                && cffDate.equals(codemetaDate),
-            "release dates differ across CFF, BibTeX, Zenodo and CodeMeta");
-        require(cffDate.matches("\\d{4}-\\d{2}-\\d{2}"),
-            "publication date must be an ISO local date");
-        try {
-            require(cffDate.equals(LocalDate.parse(cffDate).toString()),
-                "publication date must be canonical ISO local date");
-        } catch (DateTimeParseException exception) {
-            throw new IllegalArgumentException("invalid calendar date: " + cffDate, exception);
-        }
-    }
-
-    private static String singleDateLine(String text, Pattern pattern,
-            boolean bibtex, String field) {
-        Matcher matcher = pattern.matcher(text);
-        if (!matcher.find()) return null;
-        String value = matcher.group(1).trim();
-        require(!matcher.find(), "duplicate " + field);
-        if (bibtex) {
-            Matcher wrapped = Pattern.compile("\\{([^{}]*)\\},").matcher(value);
-            require(wrapped.matches(), "malformed " + field);
-            return wrapped.group(1);
-        }
-        if ((value.startsWith("\"") && value.endsWith("\""))
-                || (value.startsWith("'") && value.endsWith("'"))) {
-            value = value.substring(1, value.length() - 1);
-        }
-        return value;
-    }
-
-    private static String optionalJsonString(Path path, String key) throws IOException {
-        checkNoSymbolicPath(path);
-        try (JsonParser parser = JSON_FACTORY.createParser(path.toFile())) {
-            JsonNode root = JSON.readTree(parser);
-            require(root != null && root.isObject(), "not a JSON object: " + path);
-            require(parser.nextToken() == null, "trailing JSON content: " + path);
-            JsonNode value = root.get(key);
-            if (value == null) return null;
-            require(value.isTextual(), "non-string publication date: " + path);
-            return value.textValue();
-        }
-    }
-
-    private static String jsonVersion(Path path, String... keys) throws IOException {
-        checkNoSymbolicPath(path);
-        try (JsonParser parser = JSON_FACTORY.createParser(path.toFile())) {
-            JsonNode node = JSON.readTree(parser);
-            require(node != null && node.isObject(), "not a JSON object: " + path);
-            for (String key : keys) {
-                require(node.isObject() && node.has(key),
-                    "missing JSON metadata " + key + ": " + path);
-                node = node.get(key);
-            }
-            require(node.isTextual(), "metadata version must be textual: " + path);
-            require(parser.nextToken() == null, "trailing JSON content: " + path);
-            return node.textValue();
-        }
-    }
-
-    static String oneVersion(String properties) {
-        Matcher matcher = VERSION_LINE.matcher(properties);
-        require(matcher.find(), "release.properties has no version");
-        String version = matcher.group(1);
-        require(!matcher.find(), "release.properties declares more than one version");
-        return version;
-    }
-
-    private static String read(Path root, String path) throws IOException {
-        Path file = root.resolve(path);
-        checkNoSymbolicPath(file);
-        return Files.readString(file, StandardCharsets.UTF_8);
-    }
-
-    private static void visitPom(Path root, Path pom, String version,
-            Set<Path> active, Set<Path> visited) throws Exception {
-        require(pom.normalize().startsWith(root), "Maven module escaped repository");
-        checkNoSymbolicPath(pom);
-        require(Files.isRegularFile(pom), "missing Maven POM: " + pom);
-        require(!active.contains(pom), "cyclic Maven reactor module: " + pom);
-        if (visited.contains(pom)) return;
-        active.add(pom);
-        Document document = MavenPomTestSupport.parse(pom);
-        Element project = document.getDocumentElement();
-        require("project".equals(project.getLocalName())
-                && "http://maven.apache.org/POM/4.0.0".equals(project.getNamespaceURI()),
-            "unexpected Maven POM namespace: " + pom);
-        Element parent = MavenPomTestSupport.directChild(project, "parent");
-        if (pom.equals(root.resolve("pom.xml"))) {
-            require("regelsuche-parent".equals(
-                MavenPomTestSupport.directChildText(project, "artifactId")),
-                "unexpected root Maven artifact");
-            require(version.equals(MavenPomTestSupport.directChildText(project, "version")),
-                "root POM version differs");
-        } else {
-            require(parent != null && "regelsuche-parent".equals(
-                MavenPomTestSupport.directChildText(parent, "artifactId")),
-                "module does not inherit Regelsuche parent: " + pom);
-            require(version.equals(MavenPomTestSupport.directChildText(parent, "version")),
-                "module parent version differs: " + pom);
-            String ownVersion = MavenPomTestSupport.directChildText(project, "version");
-            require(ownVersion == null || version.equals(ownVersion),
-                "module declares conflicting own version: " + pom);
-        }
-        List<String> modules = new ArrayList<>();
-        Element directModules = MavenPomTestSupport.directChild(project, "modules");
-        if (directModules != null) {
-            modules.addAll(MavenPomTestSupport.directChildTexts(directModules, "module"));
-        }
-        Element profiles = MavenPomTestSupport.directChild(project, "profiles");
-        for (Element profile : children(profiles, "profile")) {
-            Element profileModules = MavenPomTestSupport.directChild(profile, "modules");
-            if (profileModules != null) {
-                modules.addAll(MavenPomTestSupport.directChildTexts(profileModules, "module"));
-            }
-        }
-        for (String name : modules) {
-            require(MODULE.matcher(name).matches() && !List.of(name.split("/")).contains(".."), "invalid Maven module path: " + name);
-            Path child = pom.getParent().resolve(name).resolve("pom.xml").normalize();
-            require(child.startsWith(root), "Maven module escaped repository: " + name);
-            visitPom(root, child, version, active, visited);
-        }
-        active.remove(pom);
-        visited.add(pom);
-    }
-
-    private static List<Element> children(Element parent, String name) {
-        List<Element> result = new ArrayList<>();
-        if (parent != null) {
-            for (Node node = parent.getFirstChild(); node != null; node = node.getNextSibling()) {
-                if (node instanceof Element element && name.equals(element.getLocalName())) {
-                    result.add(element);
-                }
-            }
-        }
-        return result;
-    }
-
-    static void checkNoSymbolicPath(Path path) {
-        Path absolute = path.toAbsolutePath().normalize();
-        for (Path parent = absolute; parent != null; parent = parent.getParent()) {
-            require(!Files.isSymbolicLink(parent), "symlink in metadata path: " + parent);
-        }
-    }
-
+    static String oneVersion(String properties) { return ReleaseMetadata.oneVersion(properties); }
+    static void checkNoSymbolicPath(Path path) { ReleaseMetadata.checkNoSymbolicPath(path); }
     private static void require(boolean condition, String message) {
         if (!condition) throw new IllegalArgumentException(message);
     }
@@ -402,7 +169,7 @@ class MavenReleaseMetadataAlignmentTest {
     private static Path fixture(Path root) throws IOException {
         Files.createDirectories(root.resolve("child"));
         Files.createDirectories(root.resolve("app/src/main/resources/web/openapi"));
-        Files.writeString(root.resolve("release.properties"), "version=1.2.3-SNAPSHOT\n");
+        Files.writeString(root.resolve("product-version.properties"), "version=1.2.3-SNAPSHOT\n");
         Files.writeString(root.resolve("CITATION.cff"), "version: \"1.2.3-SNAPSHOT\"\n");
         Files.writeString(root.resolve("CITATION.md"),
             "Version 1.2.3-SNAPSHOT.\n  version = {1.2.3-SNAPSHOT},\n");

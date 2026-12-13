@@ -90,7 +90,7 @@ def verifySdkConsumer = tasks.register(
         '--gradle', gradleExecutable,
         '--published-repository', sdkRepository.absolutePath
     )
-    inputs.file('release.properties')
+    inputs.file('product-version.properties')
     inputs.file('scripts/create-student-discovery-domain.py')
     inputs.file('scripts/verify-student-java-sdk-consumer.py')
     inputs.files('gradlew', 'gradlew.bat', 'gradle/wrapper/gradle-wrapper.jar',

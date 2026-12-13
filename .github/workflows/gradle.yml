@@ -864,7 +864,7 @@ jobs:
             cache_source="$dependency_cache"
           fi
           java "$source_path/StudentSdkStageCache.java" "$cache_source" "$repository" | tee "$evidence/stage-cache.log"
-          version=$(sed -n 's/^version=//p' release.properties)
+          version=$(sed -n 's/^version=//p' product-version.properties)
           archive="$work/regelsuche-sdk-${version}.zip"
           mvn --batch-mode --no-transfer-progress -Psdk-release \
             -pl regelsuche-discovery-sdk,regelsuche-optimization-sdk,regelsuche-plugin-api,regelsuche-extension-api,regelsuche-extension-runtime,regelsuche-bom -am \
