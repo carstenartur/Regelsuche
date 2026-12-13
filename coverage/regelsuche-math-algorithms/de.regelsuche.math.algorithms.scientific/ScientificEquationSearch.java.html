@@ -237,20 +237,20 @@ public final class ScientificEquationSearch {
 <span class="fc" id="L237">        ranked = combined.ranked();</span>
 <span class="fc" id="L238">        simple = combined.relative();</span>
 <span class="fc bfc" id="L239" title="All 2 branches covered.">        var choices = deadline.stopRequested()</span>
-<span class="fc" id="L240">                ? new CoefficientChoices(ranked, ModelValidation.parsimonious(ranked, x, y, folds[1], folds[2]), simple)</span>
-<span class="fc" id="L241">                : refineCoefficientChoices(structures, ranked, simple, x, y, folds, unrestricted);</span>
+<span class="fc" id="L240">                ? new CoefficientChoices(ranked, ModelValidation.parsimonious(ranked, x, y, folds[1], folds[2], deadline), simple)</span>
+<span class="fc" id="L241">                : refineCoefficientChoices(structures, ranked, simple, x, y, folds, unrestricted, deadline);</span>
 <span class="fc" id="L242">        ranked = choices.ranked();</span>
 <span class="fc" id="L243">        var parsimonious = choices.parsimonious();</span>
 <span class="fc" id="L244">        simple = choices.relative();</span>
 <span class="fc" id="L245">        var evidence = collectEvidence(ranked, forward, observed);</span>
 <span class="pc bpc" id="L246" title="3 of 4 branches missed.">        var extrapolation = structures.contains(EquationSearchOptions.Structure.EXTRAPOLATION_SELECTION) &amp;&amp; !deadline.stopRequested()</span>
 <span class="pc" id="L247">                ? ExtrapolationSelection.onTrainingBox(ranked, parsimonious, x, y) : Optional.&lt;RankedEquation&gt;empty();</span>
-<span class="fc bfc" id="L248" title="All 2 branches covered.">        if (deadline.termination() != EquationSearchDiagnostics.Termination.COMPLETED) termination = deadline.termination();</span>
-<span class="fc" id="L249">        var invocationEvidence = diagnostics.evidence(termination);</span>
-<span class="fc" id="L250">        var result = new EquationSearchResult(features, fitX.length, folds[1].length, folds[2].length,</span>
-<span class="fc" id="L251">                ranked, ModelValidation.propose(ranked, x, y, measurements),</span>
-                parsimonious,
-<span class="fc" id="L253">                ModelValidation.compareCoefficients(ranked, unrestricted, x, y, folds[1], folds[2]),</span>
+<span class="fc" id="L248">        var proposal = ModelValidation.propose(ranked, x, y, measurements, deadline);</span>
+<span class="fc" id="L249">        var comparisons = ModelValidation.compareCoefficients(ranked, unrestricted, x, y, folds[1], folds[2], deadline);</span>
+<span class="fc bfc" id="L250" title="All 2 branches covered.">        if (deadline.stopRequested()) termination = deadline.termination();</span>
+<span class="fc" id="L251">        var invocationEvidence = diagnostics.evidence(termination);</span>
+<span class="fc" id="L252">        var result = new EquationSearchResult(features, fitX.length, folds[1].length, folds[2].length,</span>
+                ranked, proposal, parsimonious, comparisons,
 <span class="fc" id="L254">                evidence.path(), evidence.alternatives(), simple, evidence.observed(), extrapolation,</span>
 <span class="fc" id="L255">                invocationEvidence.diagnostics());</span>
 <span class="fc" id="L256">        return new EquationSearchRun(result, invocationEvidence);</span>
@@ -338,14 +338,14 @@ public final class ScientificEquationSearch {
     /** Refines already selected coefficients after hypothesis generation and validation have finished. */
     private static CoefficientChoices refineCoefficientChoices(Set&lt;EquationSearchOptions.Structure&gt; structures,
             List&lt;RankedEquation&gt; ranked, Optional&lt;RankedEquation&gt; simple, double[][] x, double[] y, int[][] folds,
-            IdentityHashMap&lt;EquationModel, EquationModel&gt; unrestricted) {
-<span class="fc" id="L342">        var parsimonious = ModelValidation.parsimonious(ranked, x, y, folds[1], folds[2]);</span>
-<span class="fc bfc" id="L343" title="All 2 branches covered.">        if (structures.contains(EquationSearchOptions.Structure.SHORT_DECIMAL_COEFFICIENTS)) {</span>
+            IdentityHashMap&lt;EquationModel, EquationModel&gt; unrestricted, EquationSearchDeadline deadline) {
+<span class="fc" id="L342">        var parsimonious = ModelValidation.parsimonious(ranked, x, y, folds[1], folds[2], deadline);</span>
+<span class="pc bpc" id="L343" title="1 of 4 branches missed.">        if (structures.contains(EquationSearchOptions.Structure.SHORT_DECIMAL_COEFFICIENTS) &amp;&amp; !deadline.stopRequested()) {</span>
 <span class="fc" id="L344">            var refined = decimalVariants(ranked, parsimonious, x, y, folds, unrestricted);</span>
 <span class="fc" id="L345">            ranked = refined.ranked();</span>
 <span class="fc" id="L346">            parsimonious = refined.choice();</span>
         }
-<span class="fc bfc" id="L348" title="All 2 branches covered.">        if (structures.contains(EquationSearchOptions.Structure.SYMBOLIC_COEFFICIENT_RECOVERY)) {</span>
+<span class="pc bpc" id="L348" title="1 of 4 branches missed.">        if (structures.contains(EquationSearchOptions.Structure.SYMBOLIC_COEFFICIENT_RECOVERY) &amp;&amp; !deadline.stopRequested()) {</span>
 <span class="pc bpc" id="L349" title="1 of 2 branches missed.">            var relative = simple.isPresent() ? simple : EquationSearchResult.lowestRelativeTail(ranked);</span>
 <span class="fc" id="L350">            var recovered = SymbolicCoefficientRecovery.apply(ranked, parsimonious, relative, x, y, folds, unrestricted);</span>
 <span class="fc" id="L351">            ranked = recovered.ranked();</span>
@@ -429,7 +429,7 @@ public final class ScientificEquationSearch {
 <span class="fc" id="L429">            extra.addAll(translated);</span>
 <span class="fc" id="L430">            stage.finish();</span>
         }
-<span class="pc bpc" id="L432" title="1 of 4 branches missed.">        if (structures.contains(EquationSearchOptions.Structure.SHARED_SUBEXPRESSIONS) &amp;&amp; !deadline.stopRequested()) {</span>
+<span class="fc bfc" id="L432" title="All 4 branches covered.">        if (structures.contains(EquationSearchOptions.Structure.SHARED_SUBEXPRESSIONS) &amp;&amp; !deadline.stopRequested()) {</span>
 <span class="fc" id="L433">            var stage = diagnostics.stage(&quot;shared_coordinate&quot;, 0);</span>
 <span class="fc" id="L434">            extra.addAll(SharedCoordinateSearch.fit(x, y, stage));</span>
 <span class="fc" id="L435">            stage.finish();</span>
@@ -607,11 +607,11 @@ public final class ScientificEquationSearch {
     }
 
     private static void validateRow(double[] row, double target, int features, int index) {
-<span class="pc bpc" id="L610" title="3 of 6 branches missed.">        if (row == null || row.length != features || !Double.isFinite(target)) {</span>
-<span class="nc" id="L611">            throw new IllegalArgumentException(&quot;inconsistent or nonfinite observation at row &quot; + index);</span>
+<span class="pc bpc" id="L610" title="2 of 6 branches missed.">        if (row == null || row.length != features || !Double.isFinite(target)) {</span>
+<span class="fc" id="L611">            throw new IllegalArgumentException(&quot;inconsistent or nonfinite observation at row &quot; + index);</span>
         }
 <span class="fc bfc" id="L613" title="All 2 branches covered.">        for (double value : row) {</span>
-<span class="pc bpc" id="L614" title="1 of 2 branches missed.">            if (!Double.isFinite(value)) throw new IllegalArgumentException(&quot;nonfinite feature at row &quot; + index);</span>
+<span class="fc bfc" id="L614" title="All 2 branches covered.">            if (!Double.isFinite(value)) throw new IllegalArgumentException(&quot;nonfinite feature at row &quot; + index);</span>
         }
 <span class="fc" id="L616">    }</span>
 

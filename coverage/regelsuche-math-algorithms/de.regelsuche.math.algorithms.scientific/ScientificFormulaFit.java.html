@@ -17,7 +17,7 @@ import java.util.Optional;
  * repeated equal numeric values are not an assertion that parameters are tied.
  */
 public final class ScientificFormulaFit {
-<span class="fc" id="L20">    public enum Status { FITTED, ITERATION_LIMIT, CANDIDATE_LIMIT, EVALUATION_LIMIT, CANCELLED, NONFINITE_DOMAIN,</span>
+<span class="fc" id="L20">    public enum Status { FITTED, ITERATION_LIMIT, CANDIDATE_LIMIT, EVALUATION_LIMIT, TIME_LIMIT, CANCELLED, NONFINITE_DOMAIN,</span>
 <span class="fc" id="L21">        INVALID_FORMULA, PARAMETER_LIMIT, NUMERICAL_FAILURE }</span>
 
     /** A bounded numerical iterate is not an identity proof or a validation result. */
@@ -162,7 +162,7 @@ public final class ScientificFormulaFit {
 <span class="fc" id="L162">            double residual = fitter.response[i] - prediction / fitter.scale;</span>
 <span class="fc" id="L163">            error += residual * residual;</span>
         }
-<span class="pc bpc" id="L165" title="3 of 4 branches missed.">        double nmse = fitter.variance == 0 ? error == 0 ? 0 : Double.POSITIVE_INFINITY : error / fitter.variance;</span>
+<span class="pc bpc" id="L165" title="1 of 4 branches missed.">        double nmse = fitter.variance == 0 ? error == 0 ? 0 : Double.POSITIVE_INFINITY : error / fitter.variance;</span>
 <span class="fc" id="L166">        var model = new EquationModel(family, formula.expression(), Math.max(1, formula.operationCount() + parameters), parameters, formula);</span>
 <span class="fc" id="L167">        return new Result(Optional.of(model), refined.status, parameters, refined.iterations, work.evaluations() - start, nmse);</span>
     }
@@ -172,91 +172,95 @@ public final class ScientificFormulaFit {
     }
 
     private static Status stopStatus(FormulaSearchWork work, Status otherwise) {
-<span class="pc bpc" id="L175" title="1 of 2 branches missed.">        if (work.cancelled()) return Status.CANCELLED;</span>
-<span class="fc bfc" id="L176" title="All 2 branches covered.">        return work.exhausted() ? Status.EVALUATION_LIMIT : otherwise;</span>
+<span class="fc bfc" id="L175" title="All 2 branches covered.">        if (work.deadline().stopRequested()) {</span>
+<span class="pc bpc" id="L176" title="1 of 2 branches missed.">            return work.deadline().termination() == EquationSearchDiagnostics.Termination.CANCELLED</span>
+<span class="pc" id="L177">                    ? Status.CANCELLED : Status.TIME_LIMIT;</span>
+        }
+<span class="pc bpc" id="L179" title="1 of 2 branches missed.">        if (work.cancelled()) return Status.CANCELLED;</span>
+<span class="fc bfc" id="L180" title="All 2 branches covered.">        return work.exhausted() ? Status.EVALUATION_LIMIT : otherwise;</span>
     }
 
     /** The signs and scalar factors of outer terms belong to their free linear coefficient. */
     private static void collectTerms(Expr tree, List&lt;Expr&gt; terms) {
-<span class="fc bfc" id="L181" title="All 4 branches covered.">        if (tree instanceof FunctionExpr function &amp;&amp; !ScientificFormula.isLiteral(function)) {</span>
-<span class="fc" id="L182">            var op = ScientificFormula.operation(function);</span>
-<span class="fc bfc" id="L183" title="All 4 branches covered.">            if (op == ScientificFormula.Op.ADD || op == ScientificFormula.Op.SUBTRACT) {</span>
-<span class="fc bfc" id="L184" title="All 2 branches covered.">                for (var child : function.arguments()) collectTerms(child, terms);</span>
-<span class="fc" id="L185">                return;</span>
+<span class="fc bfc" id="L185" title="All 4 branches covered.">        if (tree instanceof FunctionExpr function &amp;&amp; !ScientificFormula.isLiteral(function)) {</span>
+<span class="fc" id="L186">            var op = ScientificFormula.operation(function);</span>
+<span class="fc bfc" id="L187" title="All 4 branches covered.">            if (op == ScientificFormula.Op.ADD || op == ScientificFormula.Op.SUBTRACT) {</span>
+<span class="fc bfc" id="L188" title="All 2 branches covered.">                for (var child : function.arguments()) collectTerms(child, terms);</span>
+<span class="fc" id="L189">                return;</span>
             }
         }
-<span class="fc" id="L188">        var term = stripScalarFactors(tree);</span>
-<span class="fc bfc" id="L189" title="All 6 branches covered.">        if (!FormulaTreeOps.literal(term) &amp;&amp; (hasFreeLiteral(term) || !terms.contains(term))) terms.add(term);</span>
-<span class="fc" id="L190">    }</span>
+<span class="fc" id="L192">        var term = stripScalarFactors(tree);</span>
+<span class="fc bfc" id="L193" title="All 6 branches covered.">        if (!FormulaTreeOps.literal(term) &amp;&amp; (hasFreeLiteral(term) || !terms.contains(term))) terms.add(term);</span>
+<span class="fc" id="L194">    }</span>
 
     /** Equal shapes with free constants still carry distinct parameter occurrences. */
     private static boolean hasFreeLiteral(Expr tree) {
-<span class="fc bfc" id="L194" title="All 2 branches covered.">        if (!(tree instanceof FunctionExpr function)) return false;</span>
-<span class="fc bfc" id="L195" title="All 2 branches covered.">        if (ScientificFormula.isLiteral(function)) return true;</span>
-<span class="fc" id="L196">        var op = ScientificFormula.operation(function);</span>
-<span class="fc bfc" id="L197" title="All 2 branches covered.">        for (int i = 0; i &lt; function.arguments().size(); i++) {</span>
-<span class="fc" id="L198">            var child = function.arguments().get(i);</span>
-<span class="fc bfc" id="L199" title="All 4 branches covered.">            if (i == 1 &amp;&amp; discreteExponent(op, child)) continue;</span>
-<span class="fc bfc" id="L200" title="All 2 branches covered.">            if (hasFreeLiteral(child)) return true;</span>
+<span class="fc bfc" id="L198" title="All 2 branches covered.">        if (!(tree instanceof FunctionExpr function)) return false;</span>
+<span class="fc bfc" id="L199" title="All 2 branches covered.">        if (ScientificFormula.isLiteral(function)) return true;</span>
+<span class="fc" id="L200">        var op = ScientificFormula.operation(function);</span>
+<span class="fc bfc" id="L201" title="All 2 branches covered.">        for (int i = 0; i &lt; function.arguments().size(); i++) {</span>
+<span class="fc" id="L202">            var child = function.arguments().get(i);</span>
+<span class="fc bfc" id="L203" title="All 4 branches covered.">            if (i == 1 &amp;&amp; discreteExponent(op, child)) continue;</span>
+<span class="fc bfc" id="L204" title="All 2 branches covered.">            if (hasFreeLiteral(child)) return true;</span>
         }
-<span class="fc" id="L202">        return false;</span>
+<span class="fc" id="L206">        return false;</span>
     }
 
     private static boolean discreteExponent(ScientificFormula.Op op, Expr tree) {
-<span class="fc bfc" id="L206" title="All 4 branches covered.">        if (op != ScientificFormula.Op.POWER || !FormulaTreeOps.literal(tree)) return false;</span>
-<span class="fc" id="L207">        double exponent = ScientificFormula.literalValue((FunctionExpr) tree);</span>
-<span class="fc bfc" id="L208" title="All 2 branches covered.">        return Math.rint(exponent) == exponent;</span>
+<span class="fc bfc" id="L210" title="All 4 branches covered.">        if (op != ScientificFormula.Op.POWER || !FormulaTreeOps.literal(tree)) return false;</span>
+<span class="fc" id="L211">        double exponent = ScientificFormula.literalValue((FunctionExpr) tree);</span>
+<span class="fc bfc" id="L212" title="All 2 branches covered.">        return Math.rint(exponent) == exponent;</span>
     }
 
     private static Expr stripScalarFactors(Expr tree) {
-<span class="fc bfc" id="L212" title="All 4 branches covered.">        if (tree instanceof FunctionExpr function &amp;&amp; !ScientificFormula.isLiteral(function)</span>
-<span class="fc bfc" id="L213" title="All 2 branches covered.">                &amp;&amp; ScientificFormula.operation(function) == ScientificFormula.Op.MULTIPLY) {</span>
-<span class="fc" id="L214">            var left = stripScalarFactors(function.argument());</span>
-<span class="fc" id="L215">            var right = stripScalarFactors(function.arguments().get(1));</span>
-<span class="fc bfc" id="L216" title="All 2 branches covered.">            if (FormulaTreeOps.literal(left)) return right;</span>
-<span class="fc bfc" id="L217" title="All 2 branches covered.">            if (FormulaTreeOps.literal(right)) return left;</span>
-<span class="fc" id="L218">            return new FunctionExpr(function.name(), List.of(left, right));</span>
+<span class="fc bfc" id="L216" title="All 4 branches covered.">        if (tree instanceof FunctionExpr function &amp;&amp; !ScientificFormula.isLiteral(function)</span>
+<span class="fc bfc" id="L217" title="All 2 branches covered.">                &amp;&amp; ScientificFormula.operation(function) == ScientificFormula.Op.MULTIPLY) {</span>
+<span class="fc" id="L218">            var left = stripScalarFactors(function.argument());</span>
+<span class="fc" id="L219">            var right = stripScalarFactors(function.arguments().get(1));</span>
+<span class="fc bfc" id="L220" title="All 2 branches covered.">            if (FormulaTreeOps.literal(left)) return right;</span>
+<span class="fc bfc" id="L221" title="All 2 branches covered.">            if (FormulaTreeOps.literal(right)) return left;</span>
+<span class="fc" id="L222">            return new FunctionExpr(function.name(), List.of(left, right));</span>
         }
-<span class="fc" id="L220">        return tree;</span>
+<span class="fc" id="L224">        return tree;</span>
     }
 
-<span class="fc" id="L223">    private record Node(ScientificFormula.Op op, int input, double literal, int parameter, Node left, Node right, int nodes) {</span>
+<span class="fc" id="L227">    private record Node(ScientificFormula.Op op, int input, double literal, int parameter, Node left, Node right, int nodes) {</span>
         double evaluate(double[] row, double[] parameters) {
-<span class="fc bfc" id="L225" title="All 2 branches covered.">            if (input &gt;= 0) return row[input];</span>
-<span class="fc bfc" id="L226" title="All 2 branches covered.">            if (parameter &gt;= 0) return parameters[parameter];</span>
-<span class="fc bfc" id="L227" title="All 2 branches covered.">            if (op == null) return literal;</span>
-<span class="fc bfc" id="L228" title="All 2 branches covered.">            return op.evaluate(left.evaluate(row, parameters), right == null ? 0 : right.evaluate(row, parameters));</span>
+<span class="fc bfc" id="L229" title="All 2 branches covered.">            if (input &gt;= 0) return row[input];</span>
+<span class="fc bfc" id="L230" title="All 2 branches covered.">            if (parameter &gt;= 0) return parameters[parameter];</span>
+<span class="fc bfc" id="L231" title="All 2 branches covered.">            if (op == null) return literal;</span>
+<span class="fc bfc" id="L232" title="All 2 branches covered.">            return op.evaluate(left.evaluate(row, parameters), right == null ? 0 : right.evaluate(row, parameters));</span>
         }
 
         ScientificFormula materialize(double[] parameters) {
-<span class="fc bfc" id="L232" title="All 2 branches covered.">            if (input &gt;= 0) return ScientificFormula.input(input);</span>
-<span class="fc bfc" id="L233" title="All 2 branches covered.">            if (parameter &gt;= 0) return ScientificFormula.literal(parameters[parameter]);</span>
-<span class="fc bfc" id="L234" title="All 2 branches covered.">            if (op == null) return ScientificFormula.literal(literal);</span>
-<span class="fc" id="L235">            var first = left.materialize(parameters);</span>
-<span class="fc bfc" id="L236" title="All 2 branches covered.">            return right == null ? first.unary(op) : first.binary(op, right.materialize(parameters));</span>
+<span class="fc bfc" id="L236" title="All 2 branches covered.">            if (input &gt;= 0) return ScientificFormula.input(input);</span>
+<span class="fc bfc" id="L237" title="All 2 branches covered.">            if (parameter &gt;= 0) return ScientificFormula.literal(parameters[parameter]);</span>
+<span class="fc bfc" id="L238" title="All 2 branches covered.">            if (op == null) return ScientificFormula.literal(literal);</span>
+<span class="fc" id="L239">            var first = left.materialize(parameters);</span>
+<span class="fc bfc" id="L240" title="All 2 branches covered.">            return right == null ? first.unary(op) : first.binary(op, right.materialize(parameters));</span>
         }
     }
 
     private static Node compile(Expr tree, List&lt;Double&gt; parameters, boolean fixed) {
-<span class="fc bfc" id="L241" title="All 2 branches covered.">        if (tree instanceof VariableExpr variable) return new Node(null, variable.name().charAt(1) - '0', 0, -1, null, null, 1);</span>
-<span class="fc" id="L242">        var function = (FunctionExpr) tree;</span>
-<span class="fc bfc" id="L243" title="All 2 branches covered.">        if (ScientificFormula.isLiteral(function)) {</span>
-<span class="fc" id="L244">            double value = ScientificFormula.literalValue(function);</span>
-<span class="fc bfc" id="L245" title="All 2 branches covered.">            int parameter = fixed ? -1 : parameters.size();</span>
-<span class="fc bfc" id="L246" title="All 2 branches covered.">            if (!fixed) parameters.add(value);</span>
-<span class="fc" id="L247">            return new Node(null, -1, value, parameter, null, null, 1);</span>
+<span class="fc bfc" id="L245" title="All 2 branches covered.">        if (tree instanceof VariableExpr variable) return new Node(null, variable.name().charAt(1) - '0', 0, -1, null, null, 1);</span>
+<span class="fc" id="L246">        var function = (FunctionExpr) tree;</span>
+<span class="fc bfc" id="L247" title="All 2 branches covered.">        if (ScientificFormula.isLiteral(function)) {</span>
+<span class="fc" id="L248">            double value = ScientificFormula.literalValue(function);</span>
+<span class="fc bfc" id="L249" title="All 2 branches covered.">            int parameter = fixed ? -1 : parameters.size();</span>
+<span class="fc bfc" id="L250" title="All 2 branches covered.">            if (!fixed) parameters.add(value);</span>
+<span class="fc" id="L251">            return new Node(null, -1, value, parameter, null, null, 1);</span>
         }
-<span class="fc" id="L249">        var op = ScientificFormula.operation(function);</span>
-<span class="fc" id="L250">        Node left = compile(function.argument(), parameters, fixed);</span>
-<span class="fc" id="L251">        Node right = null;</span>
-<span class="fc bfc" id="L252" title="All 2 branches covered.">        if (function.arguments().size() == 2) {</span>
-<span class="fc" id="L253">            Expr second = function.arguments().get(1);</span>
-<span class="pc bpc" id="L254" title="1 of 4 branches missed.">            right = compile(second, parameters, fixed || discreteExponent(op, second));</span>
+<span class="fc" id="L253">        var op = ScientificFormula.operation(function);</span>
+<span class="fc" id="L254">        Node left = compile(function.argument(), parameters, fixed);</span>
+<span class="fc" id="L255">        Node right = null;</span>
+<span class="fc bfc" id="L256" title="All 2 branches covered.">        if (function.arguments().size() == 2) {</span>
+<span class="fc" id="L257">            Expr second = function.arguments().get(1);</span>
+<span class="pc bpc" id="L258" title="1 of 4 branches missed.">            right = compile(second, parameters, fixed || discreteExponent(op, second));</span>
         }
-<span class="fc bfc" id="L256" title="All 2 branches covered.">        return new Node(op, -1, 0, -1, left, right, 1 + left.nodes + (right == null ? 0 : right.nodes));</span>
+<span class="fc bfc" id="L260" title="All 2 branches covered.">        return new Node(op, -1, 0, -1, left, right, 1 + left.nodes + (right == null ? 0 : right.nodes));</span>
     }
 
-<span class="fc" id="L259">    private record Trial(double[] parameters, double[][] columns, ResidualSpectrumSearch.Fit fit) {}</span>
+<span class="fc" id="L263">    private record Trial(double[] parameters, double[][] columns, ResidualSpectrumSearch.Fit fit) {}</span>
 
     private static final class Fitter {
         private final List&lt;Node&gt; terms;
@@ -265,92 +269,92 @@ public final class ScientificFormulaFit {
         private final FormulaSearchWork work;
         private final double scale;
         private final double variance;
-<span class="fc" id="L268">        private Status lastFailure = Status.NONFINITE_DOMAIN;</span>
+<span class="fc" id="L272">        private Status lastFailure = Status.NONFINITE_DOMAIN;</span>
 
-<span class="fc" id="L270">        private Fitter(List&lt;Node&gt; terms, double[][] x, double[] y, FormulaSearchWork work) {</span>
-<span class="fc" id="L271">            this.terms = terms;</span>
-<span class="fc" id="L272">            this.x = x;</span>
-<span class="fc" id="L273">            this.work = work;</span>
-<span class="fc" id="L274">            double magnitude = Arrays.stream(y).map(Math::abs).max().orElse(0);</span>
-<span class="pc bpc" id="L275" title="1 of 2 branches missed.">            scale = magnitude == 0 ? 1 : magnitude;</span>
-<span class="fc" id="L276">            response = Arrays.stream(y).map(value -&gt; value / scale).toArray();</span>
-<span class="fc" id="L277">            double mean = Arrays.stream(response).average().orElseThrow();</span>
-<span class="fc" id="L278">            variance = Arrays.stream(response).map(value -&gt; (value - mean) * (value - mean)).sum();</span>
-<span class="fc" id="L279">        }</span>
+<span class="fc" id="L274">        private Fitter(List&lt;Node&gt; terms, double[][] x, double[] y, FormulaSearchWork work) {</span>
+<span class="fc" id="L275">            this.terms = terms;</span>
+<span class="fc" id="L276">            this.x = x;</span>
+<span class="fc" id="L277">            this.work = work;</span>
+<span class="fc" id="L278">            double magnitude = Arrays.stream(y).map(Math::abs).max().orElse(0);</span>
+<span class="pc bpc" id="L279" title="1 of 2 branches missed.">            scale = magnitude == 0 ? 1 : magnitude;</span>
+<span class="fc" id="L280">            response = Arrays.stream(y).map(value -&gt; value / scale).toArray();</span>
+<span class="fc" id="L281">            double mean = Arrays.stream(response).average().orElseThrow();</span>
+<span class="fc" id="L282">            variance = Arrays.stream(response).map(value -&gt; (value - mean) * (value - mean)).sum();</span>
+<span class="fc" id="L283">        }</span>
 
         private double[][] columns(double[] parameters) {
-<span class="pc bpc" id="L282" title="1 of 2 branches missed.">            if (!Arrays.stream(parameters).allMatch(Double::isFinite)) return null;</span>
-<span class="fc" id="L283">            var result = new double[terms.size()][x.length];</span>
-<span class="fc bfc" id="L284" title="All 2 branches covered.">            for (int j = 0; j &lt; terms.size(); j++) {</span>
-<span class="fc" id="L285">                var term = terms.get(j);</span>
-<span class="fc bfc" id="L286" title="All 2 branches covered.">                for (int i = 0; i &lt; x.length; i++) {</span>
-<span class="fc bfc" id="L287" title="All 2 branches covered.">                    if (!work.evaluate(term.nodes)) return null;</span>
-<span class="fc" id="L288">                    result[j][i] = term.evaluate(x[i], parameters);</span>
-<span class="fc bfc" id="L289" title="All 2 branches covered.">                    if (!Double.isFinite(result[j][i])) return null;</span>
+<span class="pc bpc" id="L286" title="1 of 2 branches missed.">            if (!Arrays.stream(parameters).allMatch(Double::isFinite)) return null;</span>
+<span class="fc" id="L287">            var result = new double[terms.size()][x.length];</span>
+<span class="fc bfc" id="L288" title="All 2 branches covered.">            for (int j = 0; j &lt; terms.size(); j++) {</span>
+<span class="fc" id="L289">                var term = terms.get(j);</span>
+<span class="fc bfc" id="L290" title="All 2 branches covered.">                for (int i = 0; i &lt; x.length; i++) {</span>
+<span class="fc bfc" id="L291" title="All 2 branches covered.">                    if (!work.evaluate(term.nodes)) return null;</span>
+<span class="fc" id="L292">                    result[j][i] = term.evaluate(x[i], parameters);</span>
+<span class="fc bfc" id="L293" title="All 2 branches covered.">                    if (!Double.isFinite(result[j][i])) return null;</span>
                 }
             }
-<span class="fc" id="L292">            return result;</span>
+<span class="fc" id="L296">            return result;</span>
         }
 
         private Trial profile(double[] parameters) {
-<span class="fc" id="L296">            var columns = columns(parameters);</span>
-<span class="pc bpc" id="L297" title="1 of 6 branches missed.">            if (columns == null || work.exhausted() || work.cancelled()) return null;</span>
-<span class="fc" id="L298">            var fit = ResidualSpectrumSearch.profile(columns, response, new double[0]);</span>
-<span class="pc bpc" id="L299" title="2 of 4 branches missed.">            if (!Double.isFinite(fit.sse()) || !Double.isFinite(fit.intercept())</span>
-<span class="pc bpc" id="L300" title="1 of 2 branches missed.">                    || !Arrays.stream(fit.slopes()).allMatch(Double::isFinite)) {</span>
-<span class="nc" id="L301">                lastFailure = Status.NUMERICAL_FAILURE;</span>
-<span class="nc" id="L302">                return null;</span>
+<span class="fc" id="L300">            var columns = columns(parameters);</span>
+<span class="pc bpc" id="L301" title="1 of 6 branches missed.">            if (columns == null || work.exhausted() || work.cancelled()) return null;</span>
+<span class="fc" id="L302">            var fit = ResidualSpectrumSearch.profile(columns, response, new double[0]);</span>
+<span class="pc bpc" id="L303" title="2 of 4 branches missed.">            if (!Double.isFinite(fit.sse()) || !Double.isFinite(fit.intercept())</span>
+<span class="pc bpc" id="L304" title="1 of 2 branches missed.">                    || !Arrays.stream(fit.slopes()).allMatch(Double::isFinite)) {</span>
+<span class="nc" id="L305">                lastFailure = Status.NUMERICAL_FAILURE;</span>
+<span class="nc" id="L306">                return null;</span>
             }
-<span class="fc" id="L304">            return new Trial(parameters, columns, fit);</span>
+<span class="fc" id="L308">            return new Trial(parameters, columns, fit);</span>
         }
 
         private Trial descend(Trial current, double[] delta, double damping) {
-<span class="pc bpc" id="L308" title="1 of 6 branches missed.">            for (int backtrack = 0; backtrack &lt; 10 &amp;&amp; !work.exhausted() &amp;&amp; !work.cancelled(); backtrack++, damping *= 0.5) {</span>
-<span class="fc" id="L309">                double[] next = current.parameters.clone();</span>
-<span class="fc bfc" id="L310" title="All 2 branches covered.">                for (int j = 0; j &lt; next.length; j++) next[j] += damping * delta[j];</span>
-<span class="fc" id="L311">                var trial = profile(next);</span>
-<span class="fc bfc" id="L312" title="All 4 branches covered.">                if (trial != null &amp;&amp; trial.fit.sse() &lt; current.fit.sse()) return trial;</span>
+<span class="pc bpc" id="L312" title="1 of 6 branches missed.">            for (int backtrack = 0; backtrack &lt; 10 &amp;&amp; !work.exhausted() &amp;&amp; !work.cancelled(); backtrack++, damping *= 0.5) {</span>
+<span class="fc" id="L313">                double[] next = current.parameters.clone();</span>
+<span class="fc bfc" id="L314" title="All 2 branches covered.">                for (int j = 0; j &lt; next.length; j++) next[j] += damping * delta[j];</span>
+<span class="fc" id="L315">                var trial = profile(next);</span>
+<span class="fc bfc" id="L316" title="All 4 branches covered.">                if (trial != null &amp;&amp; trial.fit.sse() &lt; current.fit.sse()) return trial;</span>
             }
-<span class="fc" id="L314">            return null;</span>
+<span class="fc" id="L318">            return null;</span>
         }
 
         private double[] step(Trial current) {
-<span class="fc" id="L318">            int nonlinear = current.parameters.length;</span>
-<span class="fc" id="L319">            var jacobian = new double[nonlinear + terms.size() + 1][x.length];</span>
-<span class="fc bfc" id="L320" title="All 2 branches covered.">            for (int j = 0; j &lt; nonlinear; j++) {</span>
-<span class="fc" id="L321">                double h = Math.cbrt(Math.ulp(1.0)) * Math.max(1, Math.abs(current.parameters[j]));</span>
-<span class="fc" id="L322">                var upper = current.parameters.clone();</span>
-<span class="fc" id="L323">                var lower = current.parameters.clone();</span>
-<span class="fc" id="L324">                upper[j] += h;</span>
-<span class="fc" id="L325">                lower[j] -= h;</span>
-<span class="fc" id="L326">                var plus = columns(upper);</span>
-<span class="fc" id="L327">                var minus = columns(lower);</span>
-<span class="pc bpc" id="L328" title="2 of 8 branches missed.">                if (work.exhausted() || work.cancelled() || plus == null &amp;&amp; minus == null) return null;</span>
-<span class="pc bpc" id="L329" title="1 of 4 branches missed.">                double distance = plus != null &amp;&amp; minus != null ? 2 * h : h;</span>
-<span class="pc bpc" id="L330" title="1 of 2 branches missed.">                if (plus == null) plus = current.columns;</span>
-<span class="fc bfc" id="L331" title="All 2 branches covered.">                if (minus == null) minus = current.columns;</span>
-<span class="fc bfc" id="L332" title="All 4 branches covered.">                for (int term = 0; term &lt; terms.size(); term++) for (int i = 0; i &lt; x.length; i++) {</span>
-<span class="fc" id="L333">                    jacobian[j][i] += current.fit.slopes()[term] * (plus[term][i] - minus[term][i]) / distance;</span>
+<span class="fc" id="L322">            int nonlinear = current.parameters.length;</span>
+<span class="fc" id="L323">            var jacobian = new double[nonlinear + terms.size() + 1][x.length];</span>
+<span class="fc bfc" id="L324" title="All 2 branches covered.">            for (int j = 0; j &lt; nonlinear; j++) {</span>
+<span class="fc" id="L325">                double h = Math.cbrt(Math.ulp(1.0)) * Math.max(1, Math.abs(current.parameters[j]));</span>
+<span class="fc" id="L326">                var upper = current.parameters.clone();</span>
+<span class="fc" id="L327">                var lower = current.parameters.clone();</span>
+<span class="fc" id="L328">                upper[j] += h;</span>
+<span class="fc" id="L329">                lower[j] -= h;</span>
+<span class="fc" id="L330">                var plus = columns(upper);</span>
+<span class="fc" id="L331">                var minus = columns(lower);</span>
+<span class="pc bpc" id="L332" title="2 of 8 branches missed.">                if (work.exhausted() || work.cancelled() || plus == null &amp;&amp; minus == null) return null;</span>
+<span class="pc bpc" id="L333" title="1 of 4 branches missed.">                double distance = plus != null &amp;&amp; minus != null ? 2 * h : h;</span>
+<span class="pc bpc" id="L334" title="1 of 2 branches missed.">                if (plus == null) plus = current.columns;</span>
+<span class="fc bfc" id="L335" title="All 2 branches covered.">                if (minus == null) minus = current.columns;</span>
+<span class="fc bfc" id="L336" title="All 4 branches covered.">                for (int term = 0; term &lt; terms.size(); term++) for (int i = 0; i &lt; x.length; i++) {</span>
+<span class="fc" id="L337">                    jacobian[j][i] += current.fit.slopes()[term] * (plus[term][i] - minus[term][i]) / distance;</span>
                 }
-<span class="pc bpc" id="L335" title="1 of 2 branches missed.">                if (!Arrays.stream(jacobian[j]).allMatch(Double::isFinite)) return null;</span>
+<span class="pc bpc" id="L339" title="1 of 2 branches missed.">                if (!Arrays.stream(jacobian[j]).allMatch(Double::isFinite)) return null;</span>
             }
-<span class="fc" id="L337">            Arrays.fill(jacobian[nonlinear], 1);</span>
-<span class="fc bfc" id="L338" title="All 2 branches covered.">            for (int term = 0; term &lt; terms.size(); term++) jacobian[nonlinear + 1 + term] = current.columns[term].clone();</span>
-<span class="fc" id="L339">            return CenteredLeastSquares.solve(jacobian, current.fit.residual().clone(), false);</span>
+<span class="fc" id="L341">            Arrays.fill(jacobian[nonlinear], 1);</span>
+<span class="fc bfc" id="L342" title="All 2 branches covered.">            for (int term = 0; term &lt; terms.size(); term++) jacobian[nonlinear + 1 + term] = current.columns[term].clone();</span>
+<span class="fc" id="L343">            return CenteredLeastSquares.solve(jacobian, current.fit.residual().clone(), false);</span>
         }
 
         private ScientificFormula materialize(Trial fit) {
-<span class="fc" id="L343">            double intercept = fit.fit.intercept() * scale;</span>
-<span class="pc bpc" id="L344" title="1 of 2 branches missed.">            if (!Double.isFinite(intercept)) return null;</span>
-<span class="fc" id="L345">            ScientificFormula result = ScientificFormula.literal(intercept);</span>
-<span class="fc bfc" id="L346" title="All 2 branches covered.">            for (int j = 0; j &lt; terms.size(); j++) {</span>
-<span class="fc" id="L347">                double slope = fit.fit.slopes()[j] * scale;</span>
-<span class="pc bpc" id="L348" title="1 of 2 branches missed.">                if (!Double.isFinite(slope)) return null;</span>
+<span class="fc" id="L347">            double intercept = fit.fit.intercept() * scale;</span>
+<span class="pc bpc" id="L348" title="1 of 2 branches missed.">            if (!Double.isFinite(intercept)) return null;</span>
+<span class="fc" id="L349">            ScientificFormula result = ScientificFormula.literal(intercept);</span>
+<span class="fc bfc" id="L350" title="All 2 branches covered.">            for (int j = 0; j &lt; terms.size(); j++) {</span>
+<span class="fc" id="L351">                double slope = fit.fit.slopes()[j] * scale;</span>
+<span class="pc bpc" id="L352" title="1 of 2 branches missed.">                if (!Double.isFinite(slope)) return null;</span>
                 // Retain zero coefficients: dropping a term could erase its real-domain restriction.
-<span class="fc" id="L350">                var term = ScientificFormula.literal(slope).multiply(terms.get(j).materialize(fit.parameters));</span>
-<span class="fc" id="L351">                result = result.add(term);</span>
+<span class="fc" id="L354">                var term = ScientificFormula.literal(slope).multiply(terms.get(j).materialize(fit.parameters));</span>
+<span class="fc" id="L355">                result = result.add(term);</span>
             }
-<span class="fc" id="L353">            return result;</span>
+<span class="fc" id="L357">            return result;</span>
         }
     }
 }

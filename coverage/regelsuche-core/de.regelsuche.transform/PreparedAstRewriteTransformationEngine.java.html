@@ -154,17 +154,17 @@ public final class PreparedAstRewriteTransformationEngine
 
     /** Uses precise binary grouping for the syntax of successor states. */
     public PreparedTransformations transformPreparedStructurally(Expr root) {
-<span class="nc" id="L157">        return transformPrepared(root, true);</span>
+<span class="fc" id="L157">        return transformPrepared(root, true);</span>
     }
 
     private PreparedTransformations transformPrepared(Expr root, boolean preserveStructure) {
-<span class="nc" id="L161">        AstRewriteTransport.requireBounded(root);</span>
-<span class="nc" id="L162">        var work = new RewriteWork();</span>
-<span class="nc" id="L163">        return new PreparedTransformations(transformParsed(root, work, preserveStructure), work.nodeVisits, work.ruleAttempts);</span>
+<span class="fc" id="L161">        AstRewriteTransport.requireBounded(root);</span>
+<span class="fc" id="L162">        var work = new RewriteWork();</span>
+<span class="fc" id="L163">        return new PreparedTransformations(transformParsed(root, work, preserveStructure), work.nodeVisits, work.ruleAttempts);</span>
     }
 
     public record PreparedTransformations(List&lt;Transformation&gt; transformations, long nodeVisits, long ruleAttempts) {
-<span class="nc" id="L167">        public PreparedTransformations { transformations = List.copyOf(transformations); }</span>
+<span class="fc" id="L167">        public PreparedTransformations { transformations = List.copyOf(transformations); }</span>
     }
 
     private static final class RewriteWork {
@@ -208,7 +208,7 @@ public final class PreparedAstRewriteTransformationEngine
     }
 
     private static String format(Expr expression, boolean preserveStructure) {
-<span class="pc bpc" id="L211" title="1 of 2 branches missed.">        return preserveStructure ? ExpressionFormatter.formatStructure(expression) : ExpressionFormatter.format(expression);</span>
+<span class="fc bfc" id="L211" title="All 2 branches covered.">        return preserveStructure ? ExpressionFormatter.formatStructure(expression) : ExpressionFormatter.format(expression);</span>
     }
 
     /** Typed sibling of the historical string path; called only by the opt-in transport. */
@@ -278,13 +278,13 @@ public final class PreparedAstRewriteTransformationEngine
 <span class="fc" id="L278">    }</span>
 
     private List&lt;RewriteResult&gt; rewriteEverywhere(Expr subtree, boolean retainLegacyHash, RewriteWork work) {
-<span class="pc bpc" id="L281" title="1 of 2 branches missed.">        if (work != null) work.nodeVisits++;</span>
+<span class="fc bfc" id="L281" title="All 2 branches covered.">        if (work != null) work.nodeVisits++;</span>
 <span class="fc bfc" id="L282" title="All 2 branches covered.">        List&lt;RewriteResult&gt; results = retainLegacyHash ? new ArrayList&lt;&gt;() : null;</span>
 <span class="fc" id="L283">        RetainedOperation.Frame owned = null;</span>
         try {
 <span class="fc" id="L285">            String subtreeHash = null;</span>
 <span class="fc bfc" id="L286" title="All 4 branches covered.">            for (RewriteRule rule : ruleIndex == null ? rules : ruleIndex.candidates(subtree)) {</span>
-<span class="pc bpc" id="L287" title="1 of 2 branches missed.">                if (work != null) work.ruleAttempts++;</span>
+<span class="fc bfc" id="L287" title="All 2 branches covered.">                if (work != null) work.ruleAttempts++;</span>
 <span class="fc" id="L288">                Expr rewritten = applyIfMatched(rule, subtree);</span>
 <span class="fc bfc" id="L289" title="All 4 branches covered.">                if (!retainLegacyHash &amp;&amp; rewritten != null) AstRewriteTransport.requireBounded(rewritten);</span>
 <span class="pc bpc" id="L290" title="1 of 4 branches missed.">                if (rewritten == null || rewritten.equals(subtree)) continue;</span>

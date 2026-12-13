@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../../jacoco-resources/report.gif" type="image/gif"/><title>EquationModelCapabilities.java</title><link rel="stylesheet" href="../../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../../index.html" class="el_report">Regelsuche Coverage</a> &gt; <a href="../index.html" class="el_bundle">regelsuche-math-algorithms</a> &gt; <a href="index.source.html" class="el_package">de.regelsuche.math.algorithms.scientific</a> &gt; <span class="el_source">EquationModelCapabilities.java</span></div><h1>EquationModelCapabilities.java</h1><pre class="source lang-java linenums">package de.regelsuche.math.algorithms.scientific;
+
+import java.util.EnumSet;
+import java.util.Objects;
+import java.util.Optional;
+import java.util.Set;
+
+/**
+ * Consumer representations of one executing predictor. Display text is not an executable
+ * authority. A structured family formula, an archive-compatible scalar tree, a native
+ * program and an ordered expression are distinct capabilities. The archive and transport
+ * codecs still enforce their declared column, metadata and document-size limits.
+ * No capability certifies an external symbolic consumer's simplification or numerics.
+ */
+public record EquationModelCapabilities(Optional&lt;ScientificFormula&gt; structuredFormula,
+        Optional&lt;ScientificFormula&gt; archiveFormula, Optional&lt;ScientificNativeProgram&gt; nativeProgram,
+        ScientificExpressionExport expressionExport) {
+<span class="fc" id="L18">    public enum Capability { STRUCTURED_FORMULA, ARCHIVE_FORMULA, NATIVE_PROGRAM, ORDERED_EXPRESSION }</span>
+
+<span class="fc" id="L20">    public EquationModelCapabilities {</span>
+<span class="fc" id="L21">        Objects.requireNonNull(structuredFormula, &quot;structuredFormula&quot;);</span>
+<span class="fc" id="L22">        Objects.requireNonNull(archiveFormula, &quot;archiveFormula&quot;);</span>
+<span class="fc" id="L23">        Objects.requireNonNull(nativeProgram, &quot;nativeProgram&quot;);</span>
+<span class="fc" id="L24">        Objects.requireNonNull(expressionExport, &quot;expressionExport&quot;);</span>
+<span class="pc bpc" id="L25" title="1 of 4 branches missed.">        if (archiveFormula.isPresent() &amp;&amp; archiveFormula.orElseThrow().portableTree().isEmpty()) {</span>
+<span class="nc" id="L26">            throw new IllegalArgumentException(&quot;archive capability requires an executable scalar tree&quot;);</span>
+        }
+<span class="pc bpc" id="L28" title="1 of 4 branches missed.">        if (nativeProgram.isEmpty() &amp;&amp; expressionExport.orderedFormula().isPresent()) {</span>
+<span class="nc" id="L29">            throw new IllegalArgumentException(&quot;ordered expression requires an executing native description&quot;);</span>
+        }
+<span class="fc" id="L31">    }</span>
+
+    /** Inspects the selected model without parsing its display text or selecting a replacement. */
+    public static EquationModelCapabilities inspect(EquationModel model) {
+<span class="fc" id="L35">        Objects.requireNonNull(model, &quot;model&quot;);</span>
+<span class="fc" id="L36">        var nativeProgram = model.nativeProgram();</span>
+<span class="fc" id="L37">        var projection = nativeProgram.map(ScientificNativeProgram::expressionExport)</span>
+<span class="fc" id="L38">                .orElseGet(() -&gt; new ScientificExpressionExport(Optional.empty(),</span>
+<span class="fc" id="L39">                        Set.of(ScientificExpressionExport.Limitation.OPAQUE_PREDICTOR)));</span>
+<span class="pc bpc" id="L40" title="1 of 2 branches missed.">        var archiveFormula = model.signalComponent().isEmpty()</span>
+<span class="fc" id="L41">                ? model.archiveFormula().filter(EquationModelCapabilities::archiveCompatible)</span>
+<span class="pc" id="L42">                : Optional.&lt;ScientificFormula&gt;empty();</span>
+<span class="fc" id="L43">        return new EquationModelCapabilities(model.formula(), archiveFormula, nativeProgram, projection);</span>
+    }
+
+    private static boolean archiveCompatible(ScientificFormula formula) {
+<span class="fc" id="L47">        return formula.portableTree().filter(tree -&gt; {</span>
+            try {
+                // Use the archive language's own validator. A native program can support
+                // wider or deeper expressions than this independently bounded format.
+<span class="fc" id="L51">                ScientificFormula.fromPortableTree(tree, 8);</span>
+<span class="fc" id="L52">                return true;</span>
+<span class="fc" id="L53">            } catch (IllegalArgumentException ex) { return false; }</span>
+<span class="fc" id="L54">        }).isPresent();</span>
+    }
+
+    public Set&lt;Capability&gt; available() {
+<span class="fc" id="L58">        var available = EnumSet.noneOf(Capability.class);</span>
+<span class="fc bfc" id="L59" title="All 2 branches covered.">        if (structuredFormula.isPresent()) available.add(Capability.STRUCTURED_FORMULA);</span>
+<span class="fc bfc" id="L60" title="All 2 branches covered.">        if (archiveFormula.isPresent()) available.add(Capability.ARCHIVE_FORMULA);</span>
+<span class="fc bfc" id="L61" title="All 2 branches covered.">        if (nativeProgram.isPresent()) available.add(Capability.NATIVE_PROGRAM);</span>
+<span class="fc bfc" id="L62" title="All 2 branches covered.">        if (expressionExport.orderedFormula().isPresent()) available.add(Capability.ORDERED_EXPRESSION);</span>
+<span class="fc" id="L63">        return Set.copyOf(available);</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

@@ -46,8 +46,8 @@ public record EquationSearchEvidence(List&lt;Stage&gt; stages, EquationSearchDia
     }
 
     public static EquationSearchEvidence empty() {
-<span class="fc" id="L49">        return new EquationSearchEvidence(List.of(), EquationSearchDiagnostics.Termination.COMPLETED, 0,</span>
-<span class="fc" id="L50">                List.of(), Optional.empty(), Optional.empty());</span>
+<span class="nc" id="L49">        return new EquationSearchEvidence(List.of(), EquationSearchDiagnostics.Termination.COMPLETED, 0,</span>
+<span class="nc" id="L50">                List.of(), Optional.empty(), Optional.empty());</span>
     }
 
     public EquationSearchEvidence withConfiguration(String canonicalConfiguration) {

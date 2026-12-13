@@ -31,7 +31,7 @@ final class SearchDiagnostics {
     EquationSearchEvidence evidence(EquationSearchDiagnostics.Termination termination) {
 <span class="fc bfc" id="L32" title="All 2 branches covered.">        return enabled ? new EquationSearchEvidence(stages.stream().map(Recorder::snapshot).toList(),</span>
 <span class="fc" id="L33">                termination, Math.max(0, System.nanoTime() - started), generations, optionalWork, Optional.empty())</span>
-<span class="fc" id="L34">                : EquationSearchEvidence.empty();</span>
+<span class="fc" id="L34">                : new EquationSearchEvidence(List.of(), termination, 0, List.of(), Optional.empty(), Optional.empty());</span>
     }
 
 <span class="pc bpc" id="L37" title="1 of 2 branches missed.">    void generation(EquationGenerationEvidence evidence) { if (enabled) generations.add(evidence); }</span>

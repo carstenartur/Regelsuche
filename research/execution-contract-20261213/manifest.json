@@ -1,0 +1,194 @@
+{
+  "artifact_sha256": {
+    "ActiveCancellationControl.java": "50ee4740727204c991c4829f6f26d402a90eac675acef9910608c3fe3a1deb94",
+    "adapter-runtime.json.gz": "06575b213c4c136a8b1fcec3d9f72e4293c0da45332990f35a503da47a695877",
+    "baseline-regressions.patch": "40d82d2b76d63697becd6c556d89f7d0c4909f4fc96b45f9f89770b99d2c3e90",
+    "control-logs.tar.gz": "eeb025e9106374071f6e14b7970114214921e1c594d47a8c99cc066ab49fb654",
+    "implementation.bundle": "691e052c60948cec71971ae62b86e4284743da57d0908e28359bc1f2bba7e31c",
+    "python-head-bound.log": "2619ab460767e01c156c70a773595f6cb4bb00c32a7379a23dbad2e015a55125"
+  },
+  "baseline_commit": "4faea4f290b0d957e1b8fbeab8b09eb1dde7d996",
+  "changed_source_sha256": {
+    "regelsuche-discovery-sdk/src/main/java/de/regelsuche/sdk/discovery/RegelsucheDiscovery.java": "6dba947372e79ef17741695a8fb7bb1bc868bdb97e7cd2b6ad98a076718e1066",
+    "regelsuche-discovery-sdk/src/main/java/de/regelsuche/sdk/discovery/cli/EquationFitCli.java": "cc779e2f7f8626d8b3a4fe4b093e0d118993f7211e9f103a6b420827a1dcfe2c",
+    "regelsuche-discovery-sdk/src/main/java/de/regelsuche/sdk/discovery/cli/EquationNativeExport.java": "e3b7728eea335398a5801ed559399d5d7b0542448621734f3f17ce50299ee965",
+    "regelsuche-discovery-sdk/src/test/java/de/regelsuche/sdk/discovery/ActiveEquationExperimentsTest.java": "2a382f92bd24e6b4db3e711bc31bbca0c203e953eb71ff0abba2e757b5aa6cb1",
+    "regelsuche-discovery-sdk/src/test/java/de/regelsuche/sdk/discovery/cli/EquationDeadlineCliTest.java": "682ae608d2fc620d7176125b538536ff24027d57b3615373b8450b7532719f96",
+    "regelsuche-discovery-sdk/src/test/java/de/regelsuche/sdk/discovery/cli/EquationNativeExportTest.java": "c96e7fdfd9e422b98b6a7dcd49be3970f6b3adb771c7b2916771819189b0f3ac",
+    "regelsuche-discovery/src/main/java/de/regelsuche/discovery/scientific/ActiveEquationExperiments.java": "01176aa4cb903b08c4bcd54227279235ed3ba45f317843d33c12f9a5489bedd6",
+    "regelsuche-discovery/src/main/java/de/regelsuche/discovery/scientific/ConfiguredEquationSearch.java": "d0c5cfd53ec1b6801d2b143156a5f2fc5f0a0de32260bfdf26485b0b1fb82393",
+    "regelsuche-discovery/src/main/java/de/regelsuche/discovery/scientific/ConfiguredFormulaProvider.java": "f5d636a7ce951f659f6a5a587cb13ad34115187d234c17c9dbf455ac73db05a0",
+    "regelsuche-discovery/src/test/java/de/regelsuche/discovery/scientific/ConfiguredEquationSearchTest.java": "c9b2bb44482c4077427efcb02f2241932a88b2b70eae7b6e229f11d3b4c8176e",
+    "regelsuche-discovery/src/test/java/de/regelsuche/discovery/scientific/ConfiguredFormulaProviderTest.java": "9d979241e21e5de16fda35aee4d6d0d8e7a132bcb0f1f8c9173bacac458e378f",
+    "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/EquationCandidatePipeline.java": "551a31d984953f094999f0b6650eb232d9e28c31b764ec18172fb7933a377836",
+    "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/EquationCandidateProvider.java": "3ffba6547c490fbc9d302624679b445a0b1fc4896bbc1d5f60f52f9a900b463b",
+    "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/EquationModel.java": "e3c162fbf63eee1fcc57ff240f0d64a72e8245f9f57b7a0d1e5ae9067699d122",
+    "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/EquationModelCapabilities.java": "5a19eb8101f7bc523193931303b0117b7cda2a262ad385e3df69ca97a89dcd73",
+    "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/EquationSearchDeadline.java": "6b577603b469f11405db0c64ba47bf20fa2efeedfb32a525e0b5d03886e10146",
+    "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/FormulaSearchWork.java": "e71579e1fe1d2d91cb452da36a76bc9a4006e414b82d39bc89a03b1e27e9b203",
+    "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/ModelValidation.java": "1f519a1677291fc0804c7fc81cfec67dd7b8f57bd37602a37727a7b69ce8f1af",
+    "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/ScientificEquationSearch.java": "2414b018f88bb0635a25f33953a56f66460912e4bd7e6376c25bf25c544a2767",
+    "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/ScientificFormulaFit.java": "e26542bc4a023de9c1722e4f994069e2bfdba3ed085aec445cc26e4237ef02a2",
+    "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/SearchDiagnostics.java": "16429dcc56b51cca546c25a74a63ac0443ca1bd9ddb4a700c65e4abbe669b63a",
+    "regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/EquationModelCapabilitiesTest.java": "ea888290aefe752e0761efe68f69a2cd7db6a2944bd774fbb279185052349d28",
+    "regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/EquationSearchDeadlineTest.java": "2751766f439ed92d346bf3c2f3083e7b07c4a56235f178e3bc51a5e9edf57910",
+    "regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/ModelValidationTest.java": "bbfec2be937bf032d71e0e81f2cf4664c5826d8a3840647ab703c68ceb5d59a1",
+    "research/srbench/experiment/methods/regelsuche/regressor.py": "420a264a481db98025d48986dbd69027eadcc3c352184c3263afa6c200f39ee1",
+    "research/srbench/test_native_export.py": "ac3c9710d23f163304e298f0222db9c755afa2611d70bda745378990a331b1b2",
+    "research/srbench/test_search_deadline.py": "20c119b0f8e6ad060759d7d37ffda8f08890e278b612b5393f2650ec893a35ac"
+  },
+  "competition_cases_loaded": 0,
+  "earlier_python_complete_unfrozen_runtime": {
+    "errors": 0,
+    "failures": 0,
+    "log": "python-complete.log",
+    "skipped": 0,
+    "tests": 94
+  },
+  "final_deadline_class_after_retention_control": {
+    "errors": 0,
+    "failures": 0,
+    "log": "retention-boundary.log",
+    "overlap_with_combined": 12,
+    "skipped": 0,
+    "tests": 13
+  },
+  "final_java_combined": {
+    "classes": [
+      {
+        "class": "de.regelsuche.math.algorithms.scientific.ScientificFormulaFitTest",
+        "tests": 7
+      },
+      {
+        "class": "de.regelsuche.math.algorithms.scientific.ScientificExpressionExportTest",
+        "tests": 4
+      },
+      {
+        "class": "de.regelsuche.math.algorithms.scientific.RepeatedEquationValidationTest",
+        "tests": 11
+      },
+      {
+        "class": "de.regelsuche.math.algorithms.scientific.ModelValidationTest",
+        "tests": 10
+      },
+      {
+        "class": "de.regelsuche.math.algorithms.scientific.EquationSearchDeadlineTest",
+        "tests": 12
+      },
+      {
+        "class": "de.regelsuche.math.algorithms.scientific.EquationModelCapabilitiesTest",
+        "tests": 5
+      },
+      {
+        "class": "de.regelsuche.math.algorithms.scientific.EquationCandidatePipelineTest",
+        "tests": 6
+      },
+      {
+        "class": "de.regelsuche.discovery.scientific.ConfiguredFormulaProviderTest",
+        "tests": 14
+      },
+      {
+        "class": "de.regelsuche.discovery.scientific.ConfiguredEquationSearchTest",
+        "tests": 5
+      },
+      {
+        "class": "de.regelsuche.sdk.discovery.ActiveEquationExperimentsTest",
+        "tests": 5
+      },
+      {
+        "class": "de.regelsuche.sdk.discovery.cli.EquationNativeExportTest",
+        "tests": 4
+      },
+      {
+        "class": "de.regelsuche.sdk.discovery.cli.EquationFitProviderCliTest",
+        "tests": 5
+      },
+      {
+        "class": "de.regelsuche.sdk.discovery.cli.EquationFitCliTest",
+        "tests": 10
+      },
+      {
+        "class": "de.regelsuche.sdk.discovery.cli.EquationDeadlineCliTest",
+        "tests": 4
+      }
+    ],
+    "errors": 0,
+    "failures": 0,
+    "log": "java-reviewed.log",
+    "skipped": 0,
+    "tests": 102
+  },
+  "final_python": {
+    "errors": 0,
+    "failures": 0,
+    "frozen_file_count": 20626,
+    "implementation_commit": "0fcec43ebd5f51fe8953be41a535d9692a7361b3",
+    "log": "python-head-bound.log",
+    "note": "Exact compiled-runtime repeat after the final optional-comparison guard; earlier completed adapter run remains retained.",
+    "runtime_hashes_unchanged_after_execution": true,
+    "runtime_manifest": "adapter-runtime.json.gz",
+    "skipped": 0,
+    "tests": 94
+  },
+  "implementation_commit": "0fcec43ebd5f51fe8953be41a535d9692a7361b3",
+  "initial_java_reproduction": {
+    "errors": 0,
+    "failures": 2,
+    "log": "before.log",
+    "skipped": 0,
+    "tests": 8
+  },
+  "initial_python_setup": {
+    "errors": 11,
+    "failed": 2,
+    "log": "python-final.log",
+    "passed": 81,
+    "reason": "missing installed regelsuche_srbench_regressor bridge alias"
+  },
+  "interrupted_maven_runs": [
+    {
+      "cause": "OS killed process; underlying cause not established",
+      "exit_code": 137,
+      "log": "core-first.log"
+    },
+    {
+      "cause": "OS killed process; underlying cause not established",
+      "exit_code": 137,
+      "log": "java-after.log"
+    },
+    {
+      "cause": "OS killed process; underlying cause not established",
+      "exit_code": 137,
+      "log": "java-verified.log"
+    }
+  ],
+  "java": "OpenJDK 25.0.5.1+2",
+  "log_sha256": {
+    "active-after.log": "f35d5a908dbf53f9cc8496bf3985a0881b5bb1086122468dc5bce6bb4c87daae",
+    "active-before.log": "eab548b70dd10215d695d0dbdcc16839cf8f89621ddcbacd8fb178c10f92c079",
+    "before.log": "7dbd5dcc8c765719d413e3977f386de349926efb52aca5bc9a7c996f307868ab",
+    "core-after.log": "a477f21783a9826c67b8abdfec86d711f6e768c3b5b497858cad01a7e7f58d64",
+    "core-first.log": "e934c43faf707b333bf7fd90561bf66aadfdf2ca89de00f282dfa7a0e2486806",
+    "export-before.log": "fb8def95c3478dba84b6f727a67c79e858e23fafd4274af4cc42342aaa2a599e",
+    "java-after.log": "4f25f15cff921baa311fed66ea5a8f5bfe153274b43fee00a984776d073f03eb",
+    "java-complete.log": "05a483610d3b378e28feca4125358e40f3e7ea1ea9d94895b73a9b0ec9b0edc1",
+    "java-final.log": "0a183483bf597d80d08e546bbe3a6a1570a5ab7a2f4ee306e33996dd55b23b0c",
+    "java-reviewed.log": "270c9d22abec3d75a3c73cc67e2d9d1ff1a60c482ce2e1f51d031d35e9235168",
+    "java-verified.log": "fbebfce8ae19fa1b9a53699959cf65595b9d2325b581a395f6593e947a2fde3b",
+    "pytest-install.log": "b4240ee9b4e75dc125bbdc72edba506ac5c6c550ba42efa94f68f520a4112f24",
+    "python-complete.log": "db0c0b3d578e8a7e597e16df2c08d0adb27d3f9cd092688ae808ccca389336f2",
+    "python-final.log": "b1244a10a6fe45329a90223b50e8e93349009d9b6170a3349bbf622f51389b8e",
+    "retention-boundary.log": "ca0dcc2c1f1d8a27a19ccf7df2e4d0449e8c45ac9b36737ab7d477b2e5d3953c"
+  },
+  "maven": "3.10.2",
+  "purpose": "constructed implementation controls; no competition qualification",
+  "pytest": "9.2.0",
+  "python_packages": {
+    "numpy": "2.3.5",
+    "pandas": "2.2.3",
+    "scikit-learn": "1.8.0",
+    "sympy": "1.14.0"
+  },
+  "schema": "equation-execution-contract-controls/v1",
+  "scientific_qualification": "unchanged: NOT_QUALIFIED"
+}

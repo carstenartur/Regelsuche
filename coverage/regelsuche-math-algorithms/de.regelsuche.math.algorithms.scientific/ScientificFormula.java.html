@@ -236,7 +236,7 @@ public final class ScientificFormula implements ToDoubleFunction&lt;double[]&gt;
     }
 
     private static void checkPortable(Expr node, int columns, int depth, int[] remaining) {
-<span class="pc bpc" id="L239" title="1 of 4 branches missed.">        if (depth &gt; 64 || --remaining[0] &lt; 0) throw new IllegalArgumentException(&quot;formula exceeds the archive bounds&quot;);</span>
+<span class="fc bfc" id="L239" title="All 4 branches covered.">        if (depth &gt; 64 || --remaining[0] &lt; 0) throw new IllegalArgumentException(&quot;formula exceeds the archive bounds&quot;);</span>
 <span class="fc bfc" id="L240" title="All 2 branches covered.">        if (node instanceof VariableExpr variable) {</span>
 <span class="fc" id="L241">            String name = variable.name();</span>
 <span class="pc bpc" id="L242" title="3 of 8 branches missed.">            if (name.length() != 2 || name.charAt(0) != 'x' || name.charAt(1) &lt; '0' || name.charAt(1) &gt;= '0' + columns) {</span>

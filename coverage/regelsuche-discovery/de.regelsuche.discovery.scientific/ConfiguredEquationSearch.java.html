@@ -33,34 +33,37 @@ public final class ConfiguredEquationSearch {
 <span class="fc" id="L33">        }</span>
 
 <span class="fc" id="L35">        public List&lt;EquationSearchEvidence&gt; history() { return List.copyOf(history); }</span>
-<span class="nc" id="L36">        public EquationCandidateWorkBudget remaining() { return remaining; }</span>
+<span class="fc" id="L36">        public EquationCandidateWorkBudget remaining() { return remaining; }</span>
+
+        /** Requests cooperative cancellation; this method may be called by another thread. */
+<span class="fc" id="L39">        public void cancel() { deadline.cancel(); }</span>
 
         public EquationSearchRun discover(double[][] inputs, double[] targets) {
-<span class="fc" id="L39">            return discover(inputs, targets, null);</span>
+<span class="fc" id="L42">            return discover(inputs, targets, null);</span>
         }
 
         public EquationSearchRun discover(double[][] inputs, double[] targets, long[] seriesIds) {
-<span class="fc" id="L43">            var providers = configuration.providers();</span>
-<span class="fc" id="L44">            var options = configuration.options();</span>
-<span class="fc bfc" id="L45" title="All 2 branches covered.">            var assignment = providers.enabled() ? remaining</span>
-<span class="fc" id="L46">                    : EquationCandidateWorkBudget.from(options.recursiveSearch().orElse(remaining.fitting()));</span>
-<span class="pc bpc" id="L47" title="1 of 2 branches missed.">            var search = seriesIds == null</span>
-<span class="fc" id="L48">                    ? ScientificEquationSearch.discoverWithEvidence(inputs, targets, options, providers.providers(), assignment, deadline)</span>
-<span class="pc" id="L49">                    : ScientificEquationSearch.discoverWithEvidence(inputs, targets, seriesIds, options, providers.providers(), assignment, deadline);</span>
-<span class="fc bfc" id="L50" title="All 2 branches covered.">            if (providers.enabled()) search.evidence().optionalWork().ifPresent(this::charge);</span>
-<span class="fc bfc" id="L51" title="All 2 branches covered.">            var evidence = providers.enabled() ? search.evidence().withConfiguration(providers.canonical()) : search.evidence();</span>
-<span class="fc" id="L52">            history.add(evidence);</span>
-<span class="fc" id="L53">            return new EquationSearchRun(search.result(), evidence);</span>
+<span class="fc" id="L46">            var providers = configuration.providers();</span>
+<span class="fc" id="L47">            var options = configuration.options();</span>
+<span class="fc bfc" id="L48" title="All 2 branches covered.">            var assignment = providers.enabled() ? remaining</span>
+<span class="fc" id="L49">                    : EquationCandidateWorkBudget.from(options.recursiveSearch().orElse(remaining.fitting()));</span>
+<span class="pc bpc" id="L50" title="1 of 2 branches missed.">            var search = seriesIds == null</span>
+<span class="fc" id="L51">                    ? ScientificEquationSearch.discoverWithEvidence(inputs, targets, options, providers.providers(), assignment, deadline)</span>
+<span class="pc" id="L52">                    : ScientificEquationSearch.discoverWithEvidence(inputs, targets, seriesIds, options, providers.providers(), assignment, deadline);</span>
+<span class="fc bfc" id="L53" title="All 2 branches covered.">            if (providers.enabled()) search.evidence().optionalWork().ifPresent(this::charge);</span>
+<span class="fc bfc" id="L54" title="All 2 branches covered.">            var evidence = providers.enabled() ? search.evidence().withConfiguration(providers.canonical()) : search.evidence();</span>
+<span class="fc" id="L55">            history.add(evidence);</span>
+<span class="fc" id="L56">            return new EquationSearchRun(search.result(), evidence);</span>
         }
 
         private void charge(EquationSearchEvidence.Work work) {
-<span class="fc" id="L57">            var fitting = remaining.fitting();</span>
-<span class="fc" id="L58">            remaining = new EquationCandidateWorkBudget(new EquationCandidateBudget(</span>
-<span class="fc" id="L59">                    fitting.maxCandidates() - work.candidates(), fitting.maxNodes(), fitting.maxDepth(),</span>
-<span class="fc" id="L60">                    fitting.maxParameters(), fitting.maxIterations(), fitting.maxEvaluations() - work.fittingEvaluations(),</span>
-<span class="fc" id="L61">                    fitting.maxPopulation(), fitting.maxGenerations(), fitting.seed(), fitting.allocation()),</span>
-<span class="fc" id="L62">                    remaining.maxGenerationEvaluations() - work.generationEvaluations());</span>
-<span class="fc" id="L63">        }</span>
+<span class="fc" id="L60">            var fitting = remaining.fitting();</span>
+<span class="fc" id="L61">            remaining = new EquationCandidateWorkBudget(new EquationCandidateBudget(</span>
+<span class="fc" id="L62">                    fitting.maxCandidates() - work.candidates(), fitting.maxNodes(), fitting.maxDepth(),</span>
+<span class="fc" id="L63">                    fitting.maxParameters(), fitting.maxIterations(), fitting.maxEvaluations() - work.fittingEvaluations(),</span>
+<span class="fc" id="L64">                    fitting.maxPopulation(), fitting.maxGenerations(), fitting.seed(), fitting.allocation()),</span>
+<span class="fc" id="L65">                    remaining.maxGenerationEvaluations() - work.generationEvaluations());</span>
+<span class="fc" id="L66">        }</span>
     }
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

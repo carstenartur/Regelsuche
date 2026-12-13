@@ -1,0 +1,6 @@
+Adapter SHA256: 2222a52e505f4253e7d17675119e1e63d73adb5680d01572c7f875fde8bf40d6
+Regression test SHA256: 924e30bf84fb96cb2d71884e98de012dddc6e7bc5dd35f7892add87910a80f3f
+Command: ['/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3', '-m', 'pytest', '-q', 'research/srbench/test_native_export.py', '-k', 'complex_consumer_predictions or real_consumer_predictions']
+..................................                                       [100%]
+34 passed, 13 deselected in 1.35s
+Exit: 0

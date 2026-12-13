@@ -421,7 +421,7 @@ public record ExactRational(
 <span class="fc" id="L421">        Throwable primary = null;</span>
         try {
 <span class="fc" id="L423">            Objects.requireNonNull(other, &quot;other&quot;);</span>
-<span class="pc bpc" id="L424" title="1 of 4 branches missed.">            if (this == other || equals(other)) {</span>
+<span class="fc bfc" id="L424" title="All 4 branches covered.">            if (this == other || equals(other)) {</span>
 <span class="fc" id="L425">                return 0;</span>
             }
 <span class="fc" id="L427">            BigInteger denominatorGcd = keep(owned, 0, denominator.gcd(other.denominator));</span>

@@ -1,12 +1,14 @@
 <?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../../jacoco-resources/report.gif" type="image/gif"/><title>EquationSearchDeadline.java</title><link rel="stylesheet" href="../../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../../index.html" class="el_report">Regelsuche Coverage</a> &gt; <a href="../index.html" class="el_bundle">regelsuche-math-algorithms</a> &gt; <a href="index.source.html" class="el_package">de.regelsuche.math.algorithms.scientific</a> &gt; <span class="el_source">EquationSearchDeadline.java</span></div><h1>EquationSearchDeadline.java</h1><pre class="source lang-java linenums">package de.regelsuche.math.algorithms.scientific;
 
 import java.util.Objects;
+import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.LongSupplier;
 
 /**
- * Explicit, thread-confined wall-clock allowance shared by one invocation or sequential folds.
- * Checks occur between candidate families and inside the common formula fitting ledger.
- * A running family, caller callback, data preparation and final validation are cooperative:
+ * Explicit wall-clock allowance shared by one invocation or sequential folds.
+ * Checks occur between candidate families, inside the common formula fitting ledger and
+ * around optional post-search work. A running family, caller callback, data preparation
+ * and mandatory validation of completed candidates are cooperative:
  * this is not a hard process deadline. Completed candidates are still independently validated.
  * Callers must reserve time for those operations, startup, transport and export, and retain
  * any external hard limit. This runtime control is separate from deterministic search settings.
@@ -15,42 +17,69 @@ public final class EquationSearchDeadline {
     private final long maximumNanos;
     private final LongSupplier clock;
     private final long started;
-<span class="fc" id="L18">    private EquationSearchDiagnostics.Termination termination = EquationSearchDiagnostics.Termination.COMPLETED;</span>
+<span class="fc" id="L20">    private final AtomicReference&lt;EquationSearchDiagnostics.Termination&gt; termination =</span>
+            new AtomicReference&lt;&gt;(EquationSearchDiagnostics.Termination.COMPLETED);
 
-<span class="fc" id="L20">    private EquationSearchDeadline() {</span>
-<span class="fc" id="L21">        maximumNanos = -1;</span>
-<span class="pc" id="L22">        clock = () -&gt; 0;</span>
-<span class="fc" id="L23">        started = 0;</span>
-<span class="fc" id="L24">    }</span>
+<span class="fc" id="L23">    private EquationSearchDeadline() {</span>
+<span class="fc" id="L24">        maximumNanos = -1;</span>
+<span class="pc" id="L25">        clock = () -&gt; 0;</span>
+<span class="fc" id="L26">        started = 0;</span>
+<span class="fc" id="L27">    }</span>
 
-<span class="fc" id="L26">    EquationSearchDeadline(long milliseconds, LongSupplier clock) {</span>
-<span class="fc bfc" id="L27" title="All 4 branches covered.">        if (milliseconds &lt; 0 || milliseconds &gt; 3_600_000) {</span>
-<span class="fc" id="L28">            throw new IllegalArgumentException(&quot;search milliseconds must be 0 to 3600000&quot;);</span>
+<span class="fc" id="L29">    EquationSearchDeadline(long milliseconds, LongSupplier clock) {</span>
+<span class="fc bfc" id="L30" title="All 4 branches covered.">        if (milliseconds &lt; 0 || milliseconds &gt; 3_600_000) {</span>
+<span class="fc" id="L31">            throw new IllegalArgumentException(&quot;search milliseconds must be 0 to 3600000&quot;);</span>
         }
-<span class="fc" id="L30">        maximumNanos = milliseconds * 1_000_000L;</span>
-<span class="fc" id="L31">        this.clock = Objects.requireNonNull(clock, &quot;clock&quot;);</span>
-<span class="fc" id="L32">        started = clock.getAsLong();</span>
-<span class="fc" id="L33">    }</span>
+<span class="fc" id="L33">        maximumNanos = milliseconds * 1_000_000L;</span>
+<span class="fc" id="L34">        this.clock = Objects.requireNonNull(clock, &quot;clock&quot;);</span>
+<span class="fc" id="L35">        started = clock.getAsLong();</span>
+<span class="fc" id="L36">    }</span>
 
     /** Starts the allowance now; zero requests only the validated fitting-fold mean. */
     public static EquationSearchDeadline afterMillis(long milliseconds) {
-<span class="fc" id="L37">        return new EquationSearchDeadline(milliseconds, System::nanoTime);</span>
+<span class="fc" id="L40">        return new EquationSearchDeadline(milliseconds, System::nanoTime);</span>
     }
 
-    /** Preserves the existing full-portfolio contract, including its legacy interruption behavior. */
-<span class="fc" id="L41">    public static EquationSearchDeadline unlimited() { return new EquationSearchDeadline(); }</span>
+    /** Searches the full portfolio unless interrupted or explicitly cancelled. */
+<span class="fc" id="L44">    public static EquationSearchDeadline unlimited() { return new EquationSearchDeadline(); }</span>
 
-<span class="fc bfc" id="L43" title="All 2 branches covered.">    public boolean limited() { return maximumNanos &gt;= 0; }</span>
+<span class="fc bfc" id="L46" title="All 2 branches covered.">    public boolean limited() { return maximumNanos &gt;= 0; }</span>
 
     /** Last observed stop reason. Reading it does not start, extend or resample the allowance. */
-<span class="fc" id="L46">    public EquationSearchDiagnostics.Termination termination() { return termination; }</span>
+<span class="fc" id="L49">    public EquationSearchDiagnostics.Termination termination() { return termination.get(); }</span>
 
-    boolean stopRequested() {
-<span class="fc bfc" id="L49" title="All 2 branches covered.">        if (!limited()) return false;</span>
-<span class="fc bfc" id="L50" title="All 2 branches covered.">        if (termination != EquationSearchDiagnostics.Termination.COMPLETED) return true;</span>
-<span class="fc bfc" id="L51" title="All 2 branches covered.">        if (Thread.currentThread().isInterrupted()) termination = EquationSearchDiagnostics.Termination.CANCELLED;</span>
-<span class="fc bfc" id="L52" title="All 2 branches covered.">        else if (clock.getAsLong() - started &gt;= maximumNanos) termination = EquationSearchDiagnostics.Termination.TIME_LIMIT;</span>
-<span class="fc bfc" id="L53" title="All 2 branches covered.">        return termination != EquationSearchDiagnostics.Termination.COMPLETED;</span>
+    /** May be called from another thread; the first observed stop reason remains authoritative. */
+    public void cancel() {
+<span class="fc" id="L53">        stop(EquationSearchDiagnostics.Termination.CANCELLED);</span>
+<span class="fc" id="L54">    }</span>
+
+    /** Observes interruption without clearing it, including for an unlimited invocation. */
+    public boolean stopRequested() {
+<span class="fc bfc" id="L58" title="All 2 branches covered.">        if (termination() != EquationSearchDiagnostics.Termination.COMPLETED) return true;</span>
+<span class="fc bfc" id="L59" title="All 2 branches covered.">        if (Thread.currentThread().isInterrupted()) cancel();</span>
+<span class="fc bfc" id="L60" title="All 4 branches covered.">        else if (limited() &amp;&amp; clock.getAsLong() - started &gt;= maximumNanos) {</span>
+<span class="fc" id="L61">            stop(EquationSearchDiagnostics.Termination.TIME_LIMIT);</span>
+        }
+<span class="fc bfc" id="L63" title="All 2 branches covered.">        return termination() != EquationSearchDiagnostics.Termination.COMPLETED;</span>
     }
+
+    /**
+     * Remaining time for a cooperative consumer, zero after a stop and Long.MAX_VALUE
+     * for an active unlimited invocation. Reading this value never starts a new allowance.
+     */
+    public long remainingNanos() {
+<span class="fc bfc" id="L71" title="All 2 branches covered.">        if (stopRequested()) return 0;</span>
+<span class="pc bpc" id="L72" title="1 of 2 branches missed.">        if (!limited()) return Long.MAX_VALUE;</span>
+<span class="nc" id="L73">        long remaining = maximumNanos - (clock.getAsLong() - started);</span>
+<span class="nc bnc" id="L74" title="All 2 branches missed.">        if (remaining &lt;= 0) {</span>
+<span class="nc" id="L75">            stop(EquationSearchDiagnostics.Termination.TIME_LIMIT);</span>
+<span class="nc" id="L76">            return 0;</span>
+        }
+<span class="nc" id="L78">        return remaining;</span>
+    }
+
+    private void stop(EquationSearchDiagnostics.Termination reason) {
+<span class="fc" id="L82">        termination.compareAndSet(EquationSearchDiagnostics.Termination.COMPLETED, reason);</span>
+<span class="fc" id="L83">    }</span>
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

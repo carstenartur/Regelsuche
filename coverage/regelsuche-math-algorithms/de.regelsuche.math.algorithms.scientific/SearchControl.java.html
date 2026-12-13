@@ -33,10 +33,10 @@ final class SearchControl {
 
     boolean stopped() {
 <span class="fc bfc" id="L35" title="All 2 branches covered.">        if (termination != EquationSearchDiagnostics.Termination.COMPLETED) return true;</span>
-<span class="pc bpc" id="L36" title="1 of 2 branches missed.">        if (deadline.stopRequested()) {</span>
-<span class="nc" id="L37">            termination = deadline.termination();</span>
-<span class="fc bfc" id="L38" title="All 2 branches covered.">        } else if (Thread.currentThread().isInterrupted()) {</span>
-<span class="fc" id="L39">            termination = EquationSearchDiagnostics.Termination.CANCELLED;</span>
+<span class="fc bfc" id="L36" title="All 2 branches covered.">        if (deadline.stopRequested()) {</span>
+<span class="fc" id="L37">            termination = deadline.termination();</span>
+<span class="pc bpc" id="L38" title="1 of 2 branches missed.">        } else if (Thread.currentThread().isInterrupted()) {</span>
+<span class="nc" id="L39">            termination = EquationSearchDiagnostics.Termination.CANCELLED;</span>
 <span class="fc bfc" id="L40" title="All 2 branches covered.">        } else if (clock.getAsLong() - started &gt;= budget.maxMillis() * 1_000_000L) {</span>
 <span class="fc" id="L41">            termination = EquationSearchDiagnostics.Termination.TIME_LIMIT;</span>
 <span class="pc bpc" id="L42" title="1 of 2 branches missed.">        } else if (budget.maxRefits() == 0) {</span>

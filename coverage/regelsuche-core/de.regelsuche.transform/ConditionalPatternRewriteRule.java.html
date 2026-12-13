@@ -1,0 +1,343 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../../jacoco-resources/report.gif" type="image/gif"/><title>ConditionalPatternRewriteRule.java</title><link rel="stylesheet" href="../../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../../index.html" class="el_report">Regelsuche Coverage</a> &gt; <a href="../index.html" class="el_bundle">regelsuche-core</a> &gt; <a href="index.source.html" class="el_package">de.regelsuche.transform</a> &gt; <span class="el_source">ConditionalPatternRewriteRule.java</span></div><h1>ConditionalPatternRewriteRule.java</h1><pre class="source lang-java linenums">package de.regelsuche.transform;
+
+import de.regelsuche.assumption.Assumption;
+import de.regelsuche.ast.BinaryExpr;
+import de.regelsuche.ast.BinaryOperator;
+import de.regelsuche.ast.Expr;
+import de.regelsuche.ast.FunctionExpr;
+import de.regelsuche.ast.NumberExpr;
+import de.regelsuche.canonical.ExpressionCanonicalizer;
+import de.regelsuche.knowledge.RuleDescriptor;
+import de.regelsuche.retention.RetainedGraph;
+import de.regelsuche.retention.RetainedOperation;
+import de.regelsuche.scalar.ExactRational;
+import java.lang.ref.WeakReference;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Objects;
+import java.util.Set;
+
+/**
+ * A pattern rewrite with operational, typed side conditions.
+ *
+ * &lt;p&gt;Every application checks the same complete match and condition preparation.
+ * Conditions resolved to rational numbers by bounded exact normalization are
+ * decided locally; undecided conditions remain attached to the application. Syntactic
+ * denominators in the source, target, and explicit conditions add their
+ * required nonzero conditions to the applicability schema.&lt;/p&gt;
+ *
+ * &lt;p&gt;Concrete bindings, instantiated conditions, and results are rejected if they contain
+ * a division whose denominator evaluates to exact zero, or a zero base raised
+ * to a nonpositive integral power. Integral powers use the canonicalizer's
+ * bounded positive-power folding, with an exact reciprocal for negative
+ * exponents. This is a bounded numeric check, not a general domain prover:
+ * symbolic predicates such as
+ * {@code REAL(a / b)} remain intact, without inventing additional symbolic
+ * requirements absent from the schema. Canonicalization uses no assumption
+ * context, so conditional identities cannot discharge their own guards.&lt;/p&gt;
+ *
+ * &lt;p&gt;This class deliberately composes {@link PatternRewriteRule}: consumers
+ * must use the ordinary {@link RewriteRule} contract rather than a native
+ * pattern-only path that has no channel for conditions.&lt;/p&gt;
+ */
+public final class ConditionalPatternRewriteRule
+        implements RewriteRule.RewriteApplicabilitySchemaProvider, RetainedGraph.View {
+    private final PatternRewriteRule patternRule;
+    private final List&lt;RequiredAssumptionTemplate&gt; requiredAssumptions;
+<span class="fc" id="L50">    private final ExpressionCanonicalizer canonicalizer = new ExpressionCanonicalizer();</span>
+<span class="fc" id="L51">    private final ThreadLocal&lt;WeakReference&lt;PreparedApplication&gt;&gt; preparedApplication = new ThreadLocal&lt;&gt;();</span>
+
+    /**
+     * Creates a normalization rule declared equivalence preserving under its
+     * complete conditions. The caller is responsible for establishing that
+     * equivalence; constructing a rule does not check or prove the equation.
+     */
+    public ConditionalPatternRewriteRule(String id, PatternExpr source, PatternExpr target,
+            List&lt;RequiredAssumptionTemplate&gt; requiredAssumptions) {
+<span class="fc" id="L60">        this(id, source, target, requiredAssumptions, RewriteKind.NORMALIZE, false, 0, true);</span>
+<span class="fc" id="L61">    }</span>
+
+    /**
+     * Creates a rule with explicit execution metadata. All target and condition
+     * placeholders must be bound by the source pattern in this direction.
+     * Literal variables are fixed symbols, not placeholder bindings.
+     */
+    public ConditionalPatternRewriteRule(String id, PatternExpr source, PatternExpr target,
+            List&lt;RequiredAssumptionTemplate&gt; requiredAssumptions, RewriteKind kind,
+            boolean mayIncreaseComplexity, int estimatedCostDelta,
+<span class="fc" id="L71">            boolean equivalencePreservingByConstruction) {</span>
+<span class="fc" id="L72">        patternRule = new PatternRewriteRule(id, source, target,</span>
+<span class="fc" id="L73">            Objects.requireNonNull(kind, &quot;kind&quot;), mayIncreaseComplexity,</span>
+            estimatedCostDelta, equivalencePreservingByConstruction);
+<span class="fc" id="L75">        var declared = List.copyOf(Objects.requireNonNull(requiredAssumptions, &quot;requiredAssumptions&quot;));</span>
+<span class="fc" id="L76">        var merged = new LinkedHashSet&lt;&gt;(declared);</span>
+<span class="fc" id="L77">        merged.addAll(RewriteApplicabilitySchema.inferNonZeroDenominatorAssumptions(source, target));</span>
+<span class="fc bfc" id="L78" title="All 2 branches covered.">        for (var condition : declared) {</span>
+<span class="fc" id="L79">            merged.addAll(RewriteApplicabilitySchema.inferNonZeroDenominatorAssumptions(</span>
+<span class="fc" id="L80">                condition.expressionPattern(), condition.expressionPattern()));</span>
+<span class="fc" id="L81">        }</span>
+<span class="fc" id="L82">        this.requiredAssumptions = List.copyOf(merged);</span>
+
+<span class="fc" id="L84">        var bound = new LinkedHashSet&lt;String&gt;();</span>
+<span class="fc" id="L85">        collectPlaceholders(source, bound);</span>
+<span class="fc" id="L86">        requireBound(target, bound, &quot;target&quot;);</span>
+<span class="fc bfc" id="L87" title="All 2 branches covered.">        for (var condition : this.requiredAssumptions) {</span>
+<span class="fc" id="L88">            requireBound(condition.expressionPattern(), bound, &quot;condition&quot;);</span>
+<span class="fc" id="L89">        }</span>
+<span class="fc" id="L90">    }</span>
+
+    @Override
+    public String id() {
+<span class="fc" id="L94">        return patternRule.id();</span>
+    }
+
+    public PatternExpr source() {
+<span class="fc" id="L98">        return patternRule.source();</span>
+    }
+
+    public PatternExpr target() {
+<span class="fc" id="L102">        return patternRule.target();</span>
+    }
+
+    /** Explicit conditions followed by inferred source, target, and guard denominator conditions. */
+    public List&lt;RequiredAssumptionTemplate&gt; requiredAssumptions() {
+<span class="fc" id="L107">        return requiredAssumptions;</span>
+    }
+
+    public RecognitionProfile recognitionProfile() {
+<span class="fc" id="L111">        return patternRule.recognitionProfile();</span>
+    }
+
+    @Override
+    public RewriteKind kind() {
+<span class="fc" id="L116">        return patternRule.kind();</span>
+    }
+
+    @Override
+    public boolean mayIncreaseComplexity() {
+<span class="fc" id="L121">        return patternRule.mayIncreaseComplexity();</span>
+    }
+
+    @Override
+    public int estimatedCostDelta() {
+<span class="fc" id="L126">        return patternRule.estimatedCostDelta();</span>
+    }
+
+    @Override
+    public boolean isEquivalencePreservingByConstruction() {
+<span class="fc" id="L131">        return patternRule.isEquivalencePreservingByConstruction();</span>
+    }
+
+    @Override
+    public RuleDescriptor descriptor() {
+<span class="fc" id="L136">        return patternRule.descriptor();</span>
+    }
+
+    @Override
+    public boolean mayEmitAssumptions() {
+<span class="pc bpc" id="L141" title="1 of 2 branches missed.">        return !requiredAssumptions.isEmpty();</span>
+    }
+
+    @Override
+    public RewriteApplicabilitySchema applicabilitySchema() {
+<span class="fc" id="L146">        return new RewriteApplicabilitySchema(&quot;conditional-pattern-source/v1:&quot; + id(),</span>
+<span class="fc" id="L147">            this, source(), recognitionProfile(), requiredAssumptions);</span>
+    }
+
+    @Override
+    public boolean matches(Expr subtree) {
+<span class="fc bfc" id="L152" title="All 2 branches covered.">        return prepare(subtree) != null;</span>
+    }
+
+    @Override
+    public Expr apply(Expr subtree) {
+<span class="fc" id="L157">        var prepared = prepare(subtree);</span>
+<span class="fc bfc" id="L158" title="All 2 branches covered.">        if (prepared == null) {</span>
+<span class="fc" id="L159">            throw new IllegalArgumentException(&quot;Rule does not match subtree or a required condition is false&quot;);</span>
+        }
+<span class="fc" id="L161">        return prepared.result();</span>
+    }
+
+    @Override
+    public List&lt;Assumption&gt; assumptions(Expr subtree) {
+<span class="fc" id="L166">        var prepared = prepare(subtree);</span>
+<span class="fc bfc" id="L167" title="All 2 branches covered.">        return prepared == null ? List.of() : prepared.assumptions();</span>
+    }
+
+    private PreparedApplication prepare(Expr subtree) {
+<span class="fc" id="L171">        Objects.requireNonNull(subtree, &quot;subtree&quot;);</span>
+<span class="fc" id="L172">        var reference = preparedApplication.get();</span>
+<span class="fc bfc" id="L173" title="All 2 branches covered.">        var previous = reference == null ? null : reference.get();</span>
+<span class="fc bfc" id="L174" title="All 4 branches covered.">        if (previous != null &amp;&amp; previous.subtree() == subtree) {</span>
+<span class="fc" id="L175">            return previous;</span>
+        }
+<span class="fc" id="L177">        preparedApplication.remove();</span>
+
+<span class="fc" id="L179">        Map&lt;String, Expr&gt; bindings = new HashMap&lt;&gt;();</span>
+<span class="fc" id="L180">        List&lt;Assumption&gt; residual = new ArrayList&lt;&gt;();</span>
+<span class="fc" id="L181">        try (var retained = RetainedOperation.retain(this, subtree, bindings, residual)) {</span>
+<span class="fc bfc" id="L182" title="All 2 branches covered.">            if (!EquivalenceAwarePatternMatcher.match(source(), subtree, bindings, recognitionProfile())) {</span>
+<span class="fc" id="L183">                return null;</span>
+            }
+<span class="fc bfc" id="L185" title="All 2 branches covered.">            if (hasUndefinedNumericOperation(subtree)) {</span>
+<span class="fc" id="L186">                return null;</span>
+            }
+<span class="fc bfc" id="L188" title="All 2 branches covered.">            for (var condition : requiredAssumptions) {</span>
+<span class="fc" id="L189">                Expr instantiated = condition.expressionPattern().instantiate(bindings);</span>
+<span class="fc" id="L190">                try (var guard = RetainedOperation.retain(instantiated)) {</span>
+<span class="fc bfc" id="L191" title="All 2 branches covered.">                    if (hasUndefinedNumericOperation(instantiated)) {</span>
+<span class="fc" id="L192">                        return null;</span>
+                    }
+<span class="fc" id="L194">                    Expr normalized = canonicalizer.canonicalize(instantiated);</span>
+<span class="fc" id="L195">                    ExactRational number = exactNumber(normalized);</span>
+<span class="fc bfc" id="L196" title="All 2 branches covered.">                    if (number != null) {</span>
+<span class="fc bfc" id="L197" title="All 2 branches covered.">                        if (!satisfied(condition.kind(), number)) {</span>
+<span class="fc" id="L198">                            return null;</span>
+                        }
+                    } else {
+<span class="fc" id="L201">                        residual.add(condition.instantiate(bindings));</span>
+                    }
+<span class="pc bpc" id="L203" title="2 of 4 branches missed.">                }</span>
+<span class="fc" id="L204">            }</span>
+<span class="fc" id="L205">            Expr result = target().instantiate(bindings);</span>
+<span class="fc" id="L206">            try (var target = RetainedOperation.retain(result)) {</span>
+<span class="fc bfc" id="L207" title="All 2 branches covered.">                if (hasUndefinedNumericOperation(result)) {</span>
+<span class="fc" id="L208">                    return null;</span>
+                }
+<span class="fc" id="L210">                var prepared = new PreparedApplication(subtree, result, List.copyOf(residual));</span>
+<span class="fc" id="L211">                preparedApplication.set(new WeakReference&lt;&gt;(prepared));</span>
+<span class="fc" id="L212">                return RetainedOperation.produced(prepared);</span>
+<span class="pc bpc" id="L213" title="1 of 2 branches missed.">            }</span>
+<span class="pc bpc" id="L214" title="5 of 10 branches missed.">        }</span>
+    }
+
+    private boolean hasUndefinedNumericOperation(Expr expression) {
+<span class="fc bfc" id="L218" title="All 2 branches covered.">        if (expression instanceof BinaryExpr operation) {</span>
+<span class="pc bpc" id="L219" title="1 of 4 branches missed.">            if (hasUndefinedNumericOperation(operation.left()) || hasUndefinedNumericOperation(operation.right())) {</span>
+<span class="fc" id="L220">                return true;</span>
+            }
+<span class="fc bfc" id="L222" title="All 2 branches covered.">            if (operation.operator() == BinaryOperator.DIV) {</span>
+<span class="fc" id="L223">                ExactRational denominator = exactNumber(canonicalizer.canonicalize(operation.right()));</span>
+<span class="fc bfc" id="L224" title="All 4 branches covered.">                return denominator != null &amp;&amp; denominator.isZero();</span>
+            }
+<span class="fc bfc" id="L226" title="All 2 branches covered.">            if (operation.operator() == BinaryOperator.POW) {</span>
+<span class="fc" id="L227">                ExactRational exponent = exactNumber(canonicalizer.canonicalize(operation.right()));</span>
+<span class="pc bpc" id="L228" title="2 of 6 branches missed.">                if (exponent != null &amp;&amp; exponent.isInteger() &amp;&amp; exponent.signum() &lt;= 0) {</span>
+<span class="fc" id="L229">                    ExactRational base = exactNumber(canonicalizer.canonicalize(operation.left()));</span>
+<span class="pc bpc" id="L230" title="1 of 4 branches missed.">                    return base != null &amp;&amp; base.isZero();</span>
+                }
+<span class="fc" id="L232">            }</span>
+<span class="fc bfc" id="L233" title="All 2 branches covered.">        } else if (expression instanceof FunctionExpr function) {</span>
+<span class="fc bfc" id="L234" title="All 2 branches covered.">            for (Expr argument : function.arguments()) {</span>
+<span class="fc bfc" id="L235" title="All 2 branches covered.">                if (hasUndefinedNumericOperation(argument)) {</span>
+<span class="fc" id="L236">                    return true;</span>
+                }
+<span class="fc" id="L238">            }</span>
+        }
+<span class="fc" id="L240">        return false;</span>
+    }
+
+    /**
+     * The canonicalizer renders negative constants as {@code 0 - magnitude}.
+     * Decode that representation before asking it to fold a containing numeric
+     * operation, such as a fraction with a negative numerator or denominator.
+     * All arithmetic folding remains the canonicalizer's bounded responsibility.
+     */
+    private ExactRational exactNumber(Expr normalized) {
+<span class="fc" id="L250">        ExactRational literal = signedLiteral(normalized);</span>
+<span class="fc bfc" id="L251" title="All 4 branches covered.">        if (literal != null || !(normalized instanceof BinaryExpr operation)) {</span>
+<span class="fc" id="L252">            return literal;</span>
+        }
+<span class="fc" id="L254">        ExactRational left = exactNumber(operation.left());</span>
+<span class="fc bfc" id="L255" title="All 2 branches covered.">        if (left == null) {</span>
+<span class="fc" id="L256">            return null;</span>
+        }
+<span class="fc" id="L258">        ExactRational right = exactNumber(operation.right());</span>
+<span class="fc bfc" id="L259" title="All 2 branches covered.">        if (right == null) {</span>
+<span class="fc" id="L260">            return null;</span>
+        }
+<span class="pc bpc" id="L262" title="2 of 6 branches missed.">        if (operation.operator() == BinaryOperator.POW &amp;&amp; right.isInteger() &amp;&amp; right.signum() &lt; 0) {</span>
+<span class="pc bpc" id="L263" title="1 of 2 branches missed.">            if (left.isZero()) {</span>
+<span class="nc" id="L264">                return null;</span>
+            }
+<span class="fc" id="L266">            Expr reciprocalBase = new NumberExpr(left.reciprocal());</span>
+<span class="fc" id="L267">            try (var reciprocal = RetainedOperation.retain(reciprocalBase)) {</span>
+<span class="fc" id="L268">                Expr folded = canonicalizer.canonicalize(new BinaryExpr(reciprocalBase,</span>
+<span class="fc" id="L269">                    BinaryOperator.POW, new NumberExpr(right.negate())));</span>
+<span class="fc" id="L270">                return signedLiteral(folded);</span>
+            }
+        }
+<span class="fc" id="L273">        Expr folded = canonicalizer.canonicalize(new BinaryExpr(</span>
+<span class="fc" id="L274">            new NumberExpr(left), operation.operator(), new NumberExpr(right)));</span>
+<span class="fc" id="L275">        return signedLiteral(folded);</span>
+    }
+
+    private static ExactRational signedLiteral(Expr expression) {
+<span class="fc bfc" id="L279" title="All 2 branches covered.">        if (expression instanceof NumberExpr number) {</span>
+<span class="fc" id="L280">            return number.value();</span>
+        }
+<span class="fc bfc" id="L282" title="All 2 branches covered.">        if (expression instanceof BinaryExpr operation</span>
+<span class="fc bfc" id="L283" title="All 2 branches covered.">                &amp;&amp; operation.operator() == BinaryOperator.SUB</span>
+<span class="fc bfc" id="L284" title="All 4 branches covered.">                &amp;&amp; operation.left() instanceof NumberExpr zero &amp;&amp; zero.value().isZero()</span>
+<span class="fc bfc" id="L285" title="All 2 branches covered.">                &amp;&amp; operation.right() instanceof NumberExpr magnitude) {</span>
+<span class="fc" id="L286">            return magnitude.value().negate();</span>
+        }
+<span class="fc" id="L288">        return null;</span>
+    }
+
+    private static boolean satisfied(Assumption.Kind kind, ExactRational value) {
+<span class="pc bpc" id="L292" title="1 of 7 branches missed.">        return switch (kind) {</span>
+<span class="fc bfc" id="L293" title="All 2 branches covered.">            case NON_ZERO, INVERTIBLE -&gt; !value.isZero();</span>
+<span class="fc bfc" id="L294" title="All 2 branches covered.">            case POSITIVE -&gt; value.signum() &gt; 0;</span>
+<span class="fc bfc" id="L295" title="All 2 branches covered.">            case NON_NEGATIVE -&gt; value.signum() &gt;= 0;</span>
+<span class="fc" id="L296">            case INTEGER -&gt; value.isInteger();</span>
+<span class="fc bfc" id="L297" title="All 4 branches covered.">            case NATURAL -&gt; value.isInteger() &amp;&amp; value.signum() &gt;= 0;</span>
+<span class="fc" id="L298">            case REAL, RATIONAL -&gt; true;</span>
+<span class="nc" id="L299">            default -&gt; throw new IllegalArgumentException(&quot;unsupported condition kind: &quot; + kind);</span>
+        };
+    }
+
+    private static void requireBound(PatternExpr pattern, Set&lt;String&gt; bound, String location) {
+<span class="fc" id="L304">        var names = new LinkedHashSet&lt;String&gt;();</span>
+<span class="fc" id="L305">        collectPlaceholders(pattern, names);</span>
+<span class="fc" id="L306">        names.removeAll(bound);</span>
+<span class="fc bfc" id="L307" title="All 2 branches covered.">        if (!names.isEmpty()) {</span>
+<span class="fc" id="L308">            throw new IllegalArgumentException(&quot;unbound &quot; + location + &quot; placeholders: &quot; + names);</span>
+        }
+<span class="fc" id="L310">    }</span>
+
+    private static void collectPlaceholders(PatternExpr pattern, Set&lt;String&gt; names) {
+<span class="fc bfc" id="L313" title="All 5 branches covered.">        switch (pattern) {</span>
+<span class="fc" id="L314">            case PatternExpr.Placeholder placeholder -&gt; names.add(placeholder.name());</span>
+<span class="fc" id="L315">            case PatternExpr.Operation operation -&gt; {</span>
+<span class="fc" id="L316">                collectPlaceholders(operation.left(), names);</span>
+<span class="fc" id="L317">                collectPlaceholders(operation.right(), names);</span>
+<span class="fc" id="L318">            }</span>
+<span class="fc" id="L319">            case PatternExpr.Function function -&gt; function.arguments().forEach(argument -&gt; collectPlaceholders(argument, names));</span>
+<span class="fc" id="L320">            case PatternExpr.LiteralNumber ignored -&gt; { }</span>
+<span class="fc" id="L321">            case PatternExpr.LiteralVariable ignored -&gt; { }</span>
+        }
+<span class="fc" id="L323">    }</span>
+
+    @Override
+    public void retainedReferences(RetainedGraph.Visitor visitor) {
+<span class="fc" id="L327">        visitor.reference(patternRule);</span>
+<span class="fc" id="L328">        visitor.reference(requiredAssumptions);</span>
+<span class="fc" id="L329">        visitor.reference(canonicalizer);</span>
+<span class="fc" id="L330">        visitor.reference(preparedApplication);</span>
+<span class="fc" id="L331">    }</span>
+
+<span class="fc" id="L333">    private record PreparedApplication(Expr subtree, Expr result, List&lt;Assumption&gt; assumptions)</span>
+            implements RetainedGraph.View {
+        @Override
+        public void retainedReferences(RetainedGraph.Visitor visitor) {
+<span class="nc" id="L337">            visitor.reference(subtree);</span>
+<span class="nc" id="L338">            visitor.reference(result);</span>
+<span class="nc" id="L339">            visitor.reference(assumptions);</span>
+<span class="nc" id="L340">        }</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

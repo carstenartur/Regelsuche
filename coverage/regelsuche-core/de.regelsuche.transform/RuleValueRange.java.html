@@ -1,0 +1,274 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../../jacoco-resources/report.gif" type="image/gif"/><title>RuleValueRange.java</title><link rel="stylesheet" href="../../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../../index.html" class="el_report">Regelsuche Coverage</a> &gt; <a href="../index.html" class="el_bundle">regelsuche-core</a> &gt; <a href="index.source.html" class="el_package">de.regelsuche.transform</a> &gt; <span class="el_source">RuleValueRange.java</span></div><h1>RuleValueRange.java</h1><pre class="source lang-java linenums">package de.regelsuche.transform;
+
+import de.regelsuche.assumption.Assumption;
+import de.regelsuche.ast.BinaryOperator;
+import de.regelsuche.scalar.ExactRational;
+import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.Objects;
+
+/**
+ * Immutable, nonempty real interval with exact rational finite endpoints.
+ *
+ * &lt;p&gt;Use {@link #requirements(PatternExpr)} to attach a range to a Java rule
+ * without constructing DSL text. The resulting templates retain the real
+ * domain and the interval's open or closed bounds. For example:&lt;/p&gt;
+ *
+ * &lt;pre&gt;{@code
+ * PatternExpr x = PatternExpr.var(&quot;x&quot;);
+ * List&lt;RequiredAssumptionTemplate&gt; guards =
+ *     RuleValueRange.closedOpen(0, 10).requirements(x);
+ * }&lt;/pre&gt;
+ *
+ * &lt;p&gt;Endpoints and membership comparisons never use floating-point
+ * approximations. Finite endpoints must be non-null; reversed intervals and
+ * intervals with equal endpoints and any open boundary are rejected. A closed
+ * interval with equal endpoints is a valid singleton.&lt;/p&gt;
+ */
+public final class RuleValueRange {
+<span class="fc" id="L29">    private static final RuleValueRange UNBOUNDED = new RuleValueRange(null, null);</span>
+
+    private final Bound lower;
+    private final Bound upper;
+
+<span class="fc" id="L34">    private RuleValueRange(Bound lower, Bound upper) {</span>
+<span class="fc bfc" id="L35" title="All 4 branches covered.">        if (lower != null &amp;&amp; upper != null) {</span>
+<span class="fc" id="L36">            int comparison = lower.value().compareTo(upper.value());</span>
+<span class="fc bfc" id="L37" title="All 2 branches covered.">            if (comparison &gt; 0) {</span>
+<span class="fc" id="L38">                throw new IllegalArgumentException(&quot;lower endpoint must not exceed upper endpoint&quot;);</span>
+            }
+<span class="fc bfc" id="L40" title="All 6 branches covered.">            if (comparison == 0 &amp;&amp; (!lower.inclusive() || !upper.inclusive())) {</span>
+<span class="fc" id="L41">                throw new IllegalArgumentException(&quot;equal endpoints require a closed singleton interval&quot;);</span>
+            }
+        }
+<span class="fc" id="L44">        this.lower = lower;</span>
+<span class="fc" id="L45">        this.upper = upper;</span>
+<span class="fc" id="L46">    }</span>
+
+    /**
+     * Returns {@code [lower, upper]}, including both exact endpoints.
+     *
+     * @throws NullPointerException if either endpoint is null
+     * @throws IllegalArgumentException if the lower endpoint exceeds the upper
+     */
+    public static RuleValueRange closed(ExactRational lower, ExactRational upper) {
+<span class="fc" id="L55">        return bounded(lower, true, upper, true);</span>
+    }
+
+    /** Returns {@code [lower, upper]} with exact integral endpoints. */
+    public static RuleValueRange closed(long lower, long upper) {
+<span class="fc" id="L60">        return closed(ExactRational.integer(lower), ExactRational.integer(upper));</span>
+    }
+
+    /**
+     * Returns {@code (lower, upper)}, excluding both exact endpoints.
+     *
+     * @throws NullPointerException if either endpoint is null
+     * @throws IllegalArgumentException if the lower endpoint is not less than the upper
+     */
+    public static RuleValueRange open(ExactRational lower, ExactRational upper) {
+<span class="fc" id="L70">        return bounded(lower, false, upper, false);</span>
+    }
+
+    /** Returns {@code (lower, upper)} with exact integral endpoints. */
+    public static RuleValueRange open(long lower, long upper) {
+<span class="fc" id="L75">        return open(ExactRational.integer(lower), ExactRational.integer(upper));</span>
+    }
+
+    /**
+     * Returns {@code [lower, upper)}, including only the lower exact endpoint.
+     *
+     * @throws NullPointerException if either endpoint is null
+     * @throws IllegalArgumentException if the lower endpoint is not less than the upper
+     */
+    public static RuleValueRange closedOpen(ExactRational lower, ExactRational upper) {
+<span class="fc" id="L85">        return bounded(lower, true, upper, false);</span>
+    }
+
+    /** Returns {@code [lower, upper)} with exact integral endpoints. */
+    public static RuleValueRange closedOpen(long lower, long upper) {
+<span class="fc" id="L90">        return closedOpen(ExactRational.integer(lower), ExactRational.integer(upper));</span>
+    }
+
+    /**
+     * Returns {@code (lower, upper]}, including only the upper exact endpoint.
+     *
+     * @throws NullPointerException if either endpoint is null
+     * @throws IllegalArgumentException if the lower endpoint is not less than the upper
+     */
+    public static RuleValueRange openClosed(ExactRational lower, ExactRational upper) {
+<span class="fc" id="L100">        return bounded(lower, false, upper, true);</span>
+    }
+
+    /** Returns {@code (lower, upper]} with exact integral endpoints. */
+    public static RuleValueRange openClosed(long lower, long upper) {
+<span class="fc" id="L105">        return openClosed(ExactRational.integer(lower), ExactRational.integer(upper));</span>
+    }
+
+    /**
+     * Returns all real values greater than or equal to the exact lower endpoint.
+     *
+     * @throws NullPointerException if the endpoint is null
+     */
+    public static RuleValueRange atLeast(ExactRational lower) {
+<span class="fc" id="L114">        return new RuleValueRange(new Bound(Objects.requireNonNull(lower, &quot;lower&quot;), true), null);</span>
+    }
+
+    /** Returns all real values greater than or equal to the integral lower endpoint. */
+    public static RuleValueRange atLeast(long lower) {
+<span class="fc" id="L119">        return atLeast(ExactRational.integer(lower));</span>
+    }
+
+    /**
+     * Returns all real values strictly greater than the exact lower endpoint.
+     *
+     * @throws NullPointerException if the endpoint is null
+     */
+    public static RuleValueRange greaterThan(ExactRational lower) {
+<span class="fc" id="L128">        return new RuleValueRange(new Bound(Objects.requireNonNull(lower, &quot;lower&quot;), false), null);</span>
+    }
+
+    /** Returns all real values strictly greater than the integral lower endpoint. */
+    public static RuleValueRange greaterThan(long lower) {
+<span class="fc" id="L133">        return greaterThan(ExactRational.integer(lower));</span>
+    }
+
+    /**
+     * Returns all real values less than or equal to the exact upper endpoint.
+     *
+     * @throws NullPointerException if the endpoint is null
+     */
+    public static RuleValueRange atMost(ExactRational upper) {
+<span class="fc" id="L142">        return new RuleValueRange(null, new Bound(Objects.requireNonNull(upper, &quot;upper&quot;), true));</span>
+    }
+
+    /** Returns all real values less than or equal to the integral upper endpoint. */
+    public static RuleValueRange atMost(long upper) {
+<span class="fc" id="L147">        return atMost(ExactRational.integer(upper));</span>
+    }
+
+    /**
+     * Returns all real values strictly less than the exact upper endpoint.
+     *
+     * @throws NullPointerException if the endpoint is null
+     */
+    public static RuleValueRange lessThan(ExactRational upper) {
+<span class="fc" id="L156">        return new RuleValueRange(null, new Bound(Objects.requireNonNull(upper, &quot;upper&quot;), false));</span>
+    }
+
+    /** Returns all real values strictly less than the integral upper endpoint. */
+    public static RuleValueRange lessThan(long upper) {
+<span class="fc" id="L161">        return lessThan(ExactRational.integer(upper));</span>
+    }
+
+    /**
+     * Returns the whole real line. Its requirements still include real-domain
+     * membership, even though neither side has a finite bound.
+     */
+    public static RuleValueRange unbounded() {
+<span class="fc" id="L169">        return UNBOUNDED;</span>
+    }
+
+    /**
+     * Tests whether an exact rational value belongs to this real interval.
+     *
+     * @throws NullPointerException if the value is null
+     */
+    public boolean contains(ExactRational value) {
+<span class="fc" id="L178">        Objects.requireNonNull(value, &quot;value&quot;);</span>
+<span class="fc bfc" id="L179" title="All 2 branches covered.">        if (lower != null) {</span>
+<span class="fc" id="L180">            int comparison = value.compareTo(lower.value());</span>
+<span class="fc bfc" id="L181" title="All 6 branches covered.">            if (comparison &lt; 0 || (comparison == 0 &amp;&amp; !lower.inclusive())) {</span>
+<span class="fc" id="L182">                return false;</span>
+            }
+        }
+<span class="fc bfc" id="L185" title="All 2 branches covered.">        if (upper != null) {</span>
+<span class="fc" id="L186">            int comparison = value.compareTo(upper.value());</span>
+<span class="fc bfc" id="L187" title="All 6 branches covered.">            if (comparison &gt; 0 || (comparison == 0 &amp;&amp; !upper.inclusive())) {</span>
+<span class="fc" id="L188">                return false;</span>
+            }
+        }
+<span class="fc" id="L191">        return true;</span>
+    }
+
+    /** Tests an integral value for interval membership without rounding. */
+    public boolean contains(long value) {
+<span class="fc" id="L196">        return contains(ExactRational.integer(value));</span>
+    }
+
+    /**
+     * Compiles this interval into typed assumptions about a pattern expression.
+     *
+     * &lt;p&gt;The immutable result is ordered as real-domain membership, lower
+     * bound, then upper bound, omitting absent bounds and structural duplicates.
+     * A lower bound uses {@code expression - lower}; an upper bound uses
+     * {@code upper - expression}. Closed boundaries require
+     * {@link Assumption.Kind#NON_NEGATIVE}; open boundaries require
+     * {@link Assumption.Kind#POSITIVE}. Exact endpoints are retained as numeric
+     * pattern nodes.&lt;/p&gt;
+     *
+     * &lt;p&gt;The expression can be a placeholder or a compound pattern. Templates
+     * are instantiated through their ordinary binding contract; this method
+     * neither evaluates them nor claims that symbolic requirements are proven.&lt;/p&gt;
+     *
+     * @param expression the expression whose real value must lie in this interval
+     * @return the ordered, immutable, duplicate-free assumption templates
+     * @throws NullPointerException if the expression is null
+     */
+    public List&lt;RequiredAssumptionTemplate&gt; requirements(PatternExpr expression) {
+<span class="fc" id="L219">        Objects.requireNonNull(expression, &quot;expression&quot;);</span>
+<span class="fc" id="L220">        var requirements = new LinkedHashSet&lt;RequiredAssumptionTemplate&gt;();</span>
+<span class="fc" id="L221">        requirements.add(new RequiredAssumptionTemplate(Assumption.Kind.REAL, expression));</span>
+<span class="fc bfc" id="L222" title="All 2 branches covered.">        if (lower != null) {</span>
+<span class="fc" id="L223">            requirements.add(lower.requirement(</span>
+<span class="fc" id="L224">                PatternExpr.op(BinaryOperator.SUB, expression, PatternExpr.num(lower.value()))));</span>
+        }
+<span class="fc bfc" id="L226" title="All 2 branches covered.">        if (upper != null) {</span>
+<span class="fc" id="L227">            requirements.add(upper.requirement(</span>
+<span class="fc" id="L228">                PatternExpr.op(BinaryOperator.SUB, PatternExpr.num(upper.value()), expression)));</span>
+        }
+<span class="fc" id="L230">        return List.copyOf(requirements);</span>
+    }
+
+    /** Compares exact endpoint values and whether each boundary is included. */
+    @Override
+    public boolean equals(Object other) {
+<span class="pc bpc" id="L236" title="1 of 4 branches missed.">        return this == other || other instanceof RuleValueRange range</span>
+<span class="fc bfc" id="L237" title="All 4 branches covered.">            &amp;&amp; Objects.equals(lower, range.lower) &amp;&amp; Objects.equals(upper, range.upper);</span>
+    }
+
+    /** Returns a hash of the exact endpoint values and their boundary kinds. */
+    @Override
+    public int hashCode() {
+<span class="fc" id="L243">        return Objects.hash(lower, upper);</span>
+    }
+
+    /** Returns interval notation using canonical rational text for finite endpoints. */
+    @Override
+    public String toString() {
+<span class="nc bnc" id="L249" title="All 2 branches missed.">        String left = lower == null ? &quot;(-infinity&quot; :</span>
+<span class="nc bnc" id="L250" title="All 2 branches missed.">            (lower.inclusive() ? &quot;[&quot; : &quot;(&quot;) + lower.value().canonicalText();</span>
+<span class="nc bnc" id="L251" title="All 2 branches missed.">        String right = upper == null ? &quot;+infinity)&quot; :</span>
+<span class="nc bnc" id="L252" title="All 2 branches missed.">            upper.value().canonicalText() + (upper.inclusive() ? &quot;]&quot; : &quot;)&quot;);</span>
+<span class="nc" id="L253">        return left + &quot;, &quot; + right;</span>
+    }
+
+    private static RuleValueRange bounded(
+        ExactRational lower,
+        boolean includesLower,
+        ExactRational upper,
+        boolean includesUpper
+    ) {
+<span class="fc" id="L262">        return new RuleValueRange(</span>
+<span class="fc" id="L263">            new Bound(Objects.requireNonNull(lower, &quot;lower&quot;), includesLower),</span>
+<span class="fc" id="L264">            new Bound(Objects.requireNonNull(upper, &quot;upper&quot;), includesUpper));</span>
+    }
+
+<span class="fc" id="L267">    private record Bound(ExactRational value, boolean inclusive) {</span>
+        private RequiredAssumptionTemplate requirement(PatternExpr difference) {
+<span class="fc bfc" id="L269" title="All 2 branches covered.">            return inclusive ? RequiredAssumptionTemplate.nonNegative(difference)</span>
+<span class="fc" id="L270">                : RequiredAssumptionTemplate.positive(difference);</span>
+        }
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

@@ -38,13 +38,30 @@ public interface EquationCandidateProvider {
     }
 
     /**
+     * Shares the invocation's existing runtime allowance with cooperative generators.
+     * Legacy callbacks keep their implementation and may overrun while already executing.
+     * A consumer must not reset or replace this allowance with a fresh timeout.
+     */
+    default Generation generate(EquationCandidateContext context, long assignedGeneration,
+                                EquationSearchDeadline deadline) {
+<span class="fc" id="L47">        Objects.requireNonNull(deadline, &quot;deadline&quot;);</span>
+<span class="fc bfc" id="L48" title="All 2 branches covered.">        return deadline.stopRequested() ? new Generation(List.of(), Optional.empty())</span>
+<span class="fc" id="L49">                : generate(context, assignedGeneration);</span>
+    }
+
+    /**
      * Whether this provider interprets its rows as one scalar graph. Grouped entry points
      * reject such providers before invocation because the context does not carry series IDs.
      * Callers using the ungrouped entry point are responsible for supplying one graph.
      */
-<span class="nc" id="L45">    default boolean requiresSingleSeries() { return false; }</span>
+<span class="nc" id="L57">    default boolean requiresSingleSeries() { return false; }</span>
 
-    /** Called once for each attempted common fit, before any holdout validation of that proposal. */
-<span class="fc" id="L48">    default void observe(EquationCandidateFeedback feedback) {}</span>
+    /** Called for an attempted common fit while runtime remains, before holdout validation. */
+<span class="fc" id="L60">    default void observe(EquationCandidateFeedback feedback) {}</span>
+
+    /** The same invocation allowance also covers cooperative feedback processing. */
+    default void observe(EquationCandidateFeedback feedback, EquationSearchDeadline deadline) {
+<span class="fc bfc" id="L64" title="All 2 branches covered.">        if (!Objects.requireNonNull(deadline, &quot;deadline&quot;).stopRequested()) observe(feedback);</span>
+<span class="fc" id="L65">    }</span>
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

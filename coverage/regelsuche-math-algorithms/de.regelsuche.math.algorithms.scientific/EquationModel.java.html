@@ -82,19 +82,24 @@ public record EquationModel(String family, String expression, int complexity, in
 <span class="fc" id="L82">        return ScientificNativeProgram.of(prediction);</span>
     }
 
+    /** Distinguishes consumer representations without treating display text as an executable contract. */
+    public EquationModelCapabilities capabilities() {
+<span class="fc" id="L87">        return EquationModelCapabilities.inspect(this);</span>
+    }
+
     /** Removes only this class's prediction-preserving fitted-tone metadata wrapper. */
     static ToDoubleFunction&lt;double[]&gt; underlyingPredictor(ToDoubleFunction&lt;double[]&gt; evaluator) {
-<span class="fc bfc" id="L87" title="All 2 branches covered.">        return evaluator instanceof FittedTones fit ? fit.prediction() : evaluator;</span>
+<span class="fc bfc" id="L92" title="All 2 branches covered.">        return evaluator instanceof FittedTones fit ? fit.prediction() : evaluator;</span>
     }
 
     /** Constructs a hypothesis whose continuous parameter count is unknown. */
     public EquationModel(String family, String expression, int complexity, ToDoubleFunction&lt;double[]&gt; evaluator) {
-<span class="fc" id="L92">        this(family, expression, complexity, -1, evaluator);</span>
-<span class="fc" id="L93">    }</span>
+<span class="fc" id="L97">        this(family, expression, complexity, -1, evaluator);</span>
+<span class="fc" id="L98">    }</span>
 
     /** Evaluates one observation. An undefined real value can produce NaN or infinity. */
     public double predict(double[] inputs) {
-<span class="fc" id="L97">        return evaluator.applyAsDouble(inputs);</span>
+<span class="fc" id="L102">        return evaluator.applyAsDouble(inputs);</span>
     }
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>
