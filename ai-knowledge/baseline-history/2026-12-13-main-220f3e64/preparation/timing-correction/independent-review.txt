@@ -1,0 +1,25 @@
+Independent narrow source review — skipped-job timestamps
+Reviewer: review_public_materials
+Review date: 2026-12-13
+Status: CLEARED — no findings within the narrow source-review scope.
+
+Bound source:
+Original preserved verifier SHA-256: 66c51bd2803ff0a6e6429b7f4df1698e4796f3f9a1801022b0e706a411b90217
+Reviewed new verifier: verify_checkpoint_skipped_job_times.py
+New verifier SHA-256: 63219bd6a0793348ca68638be4671540e1d9606c20fbf489518cfb3abdd582b0
+Complete narrow diff SHA-256: 1d29af396747b7f73dfff348e6d2436e9c676af1b1bcaf4adeb4c744aba3a6bb
+Unchanged prepared profile SHA-256: af55421683d512a8ed99ce5adaf0f162842830a70e3c0a042ac961a788ddfff4
+Focused control source SHA-256: cb211f6dbfc4802d4845c902d58de8cad1c93738e4a41adfbf02afc5607e27f8
+Verification receipt SHA-256: e443af5367914187368bf86bd705d38aabf85ac94648c9410443c26c7e0b93fe
+
+Scope and findings:
+The actual complete source diff was compared with the supplied narrow diff and matched exactly. Only the verify_ci timestamp predicate changed. The new branch applies solely to an explicitly expected skipped job, after unchanged authority, conclusion, run and head checks. Both original skipped-job timestamps must independently fall at or after the run start and, for pull_request qualification, at or before the real merge. No RAW timestamps are reordered or modified. Successful jobs retain the original timing predicate verbatim, including start <= end. Timestamp parsing still occurs before either branch.
+
+Existing evidence inspected:
+The actual RAW API input has 17 jobs: 14 successful and three expected skipped jobs with one-second reversed timestamps. The retained red control failed with exit 1 against the initially identical 66c51 source copy. The retained green component-control run finished with exit 0 and four successful unittest methods. Its 40 in-memory negative mutations cover reversed timestamps for all 14 successful jobs, both timestamp fields outside both qualification-window boundaries for all three skipped jobs (12 mutations), and all 14 required-success jobs changed to skipped with matching linked checks. The controls assert the corresponding specific failure messages and preserve valid window bounds when testing successful-job ordering.
+
+Source and preservation verification:
+All source pins and the diff pin matched the actual files. Before/after preservation inventories matched; all 44 protected files were independently rehashed and remained unchanged, including the original verifier, profile, RAW inputs and failed-stage evidence.
+
+Qualification boundary:
+This document records the earlier completed narrow source review and inspection of existing component-control evidence. It does not qualify a complete accepted-checkpoint stage, a native projection, baseline adoption, external preservation or the combined candidate. No tests or projections were started by this reviewer. A subsequent actual execution and package review require their own source-bound receipts.

@@ -1,0 +1,209 @@
+{
+  "schema": "regelsuche.accepted-checkpoint-prepared-rules/v1",
+  "purpose": "Reviewed native Maven checkpoint profile; no candidate context metrics or baseline values.",
+  "repositoryFullName": "carstenartur/Regelsuche",
+  "policyReferenceCommit": "fe1d329996e93ca08e16a5294f494d7cb7ed07c8",
+  "reviewedMavenCarrierCommit": "c40e11aa20038720edcd00539fa7c35a1318807b",
+  "historicalManifestSha256": "90624bc1a0289d5a2804b300c716141a85595d7315550b788266d164214fd4b9",
+  "historicalDriverPath": "ai-knowledge/baseline-history/2026-11-24-main-f183aedd/ProjectionDriver.java",
+  "extractorVersion": "0.1.10",
+  "extractorCommit": "b409bed957c31d63ce7b6ef37205890f0f0ebd9a",
+  "sources": [
+    {
+      "path": "/home/agent/regelsuche-readiness-projection/verified-inputs/ExtractionOptions.java",
+      "bytes": 8461,
+      "sha256": "4e09d4181d5c7b0d5c06e14d13f70c15552175eee65ec39143171e0f25bed0be"
+    },
+    {
+      "path": "/home/agent/regelsuche-readiness-projection/verified-inputs/JsonSupport.java",
+      "bytes": 2077,
+      "sha256": "f1c11d0d129ac36d1bea700fbbc3c94730261cce02bc71a145e8258f9f5928ad"
+    },
+    {
+      "path": "/home/agent/regelsuche-readiness-projection/verified-inputs/StableIo.java",
+      "bytes": 672,
+      "sha256": "f3a56731aff707b4b8f157aef716c5324582875873970ab970ea7914c166bde6"
+    },
+    {
+      "path": "/home/agent/regelsuche-readiness-projection/verified-inputs/TrendAnalyzer.java",
+      "bytes": 10083,
+      "sha256": "17450bbe6c00bd16ee9ba45d6eb520b0e9b4403ba8c956cd71011ef0bc2179ae"
+    },
+    {
+      "path": "/home/agent/regelsuche-readiness-projection/ProjectionDriver.java",
+      "bytes": 1560,
+      "sha256": "cc538f449e04082e795347fac54044e44dab3ad0daafef64c914287ae958fa82"
+    }
+  ],
+  "dependencies": [
+    {
+      "path": "/home/agent/.m2/repository/com/fasterxml/jackson/core/jackson-databind/2.23.0/jackson-databind-2.23.0.jar",
+      "bytes": 1716668,
+      "sha256": "abd1edd2736c764da03fe6cb7a9de70d48dd0a198aed131604c564bff62f9cc1"
+    },
+    {
+      "path": "/home/agent/.m2/repository/com/fasterxml/jackson/core/jackson-core/2.23.0/jackson-core-2.23.0.jar",
+      "bytes": 603520,
+      "sha256": "449798beb4c4ec26de9cc25b39ca2198036883fb905ca968cbef7136d19a25d9"
+    },
+    {
+      "path": "/home/agent/.m2/repository/com/fasterxml/jackson/core/jackson-annotations/2.23/jackson-annotations-2.23.jar",
+      "bytes": 84212,
+      "sha256": "e5b60c3088e0887b290ff9226394354589a1dad583743944b7f5538661056b4c"
+    }
+  ],
+  "jdk": "/workspace/scratch/439a01492006/tooling/jdk-25.0.5.1+2",
+  "originalPolicyFiles": {
+    "config/quality/complexity-hotspots.json": {
+      "sha256": "67cfc003891fcb8765a0d9999ce68fe4d65f357d189af21d099d6e3dbb3b50d4",
+      "bytes": 7741
+    },
+    "ai-knowledge-verification/build.gradle": {
+      "sha256": "d98aab126212c0a594a46faf9b94fc01b3adcbb98c491d6b2aeb5549792b891b",
+      "bytes": 1156
+    },
+    "gradle/ai-knowledge-verification.gradle": {
+      "sha256": "5745c2bfe9d8b2a2584334dbd25c159ee032239cc45a1ec7d847a12d24809782",
+      "bytes": 3776
+    },
+    "gradle.properties": {
+      "sha256": "2d0c622ff20ce78d0432c004df2dba7af170bdb50f5ce68faffdc5bcd1f1b285",
+      "bytes": 370
+    },
+    "settings.gradle": {
+      "sha256": "4f0aede6b6e36d32fa8fc84f301bed1d98fe0d295d2775d0d1aa32a6a34265af",
+      "bytes": 8144
+    },
+    "ai-knowledge/capabilities.seed.yaml": {
+      "sha256": "16d64630109485ca14a5c1566d64084f3b932d7edf52bf70facd4274de0b8d0b",
+      "bytes": 20351
+    },
+    "ai-knowledge/claims.seed.yaml": {
+      "sha256": "013935ebad67ff3868602be8c68b73dba723610ad5ba728113f87e114f3dc108",
+      "bytes": 6232
+    }
+  },
+  "mavenMeasurementCarriers": {
+    "config/quality/ai-knowledge-maven-policy.json": {
+      "sha256": "a3e9e5dfbad52891b1fdde31fc2616c6b7aec04d3b7f267433468c87a6fb3957",
+      "bytes": 704
+    },
+    "regelsuche-quality/src/main/java/de/regelsuche/quality/knowledge/ReleasedAiKnowledgeExtractor.java": {
+      "sha256": "a2c465a95b3d26d1f8e0d3c80036723dee8f5b76ec76861fe0bfb38ca7629299",
+      "bytes": 5946
+    },
+    "regelsuche-quality/src/main/java/de/regelsuche/quality/knowledge/ReleasedAiKnowledgeJar.java": {
+      "sha256": "130f3d49abaac565a64a0d0df2da5c11e9a4c2a6608ee9a81dc6869f735c2bf7",
+      "bytes": 5680
+    },
+    "regelsuche-release/src/main/java/de/regelsuche/release/NativeQualityCollectionBindings.java": {
+      "sha256": "744afe20852ecd14f9328ff74f1de5db5c60243b7b1f5da9538c91fd3591abb8",
+      "bytes": 10908
+    },
+    "regelsuche-release/src/main/resources/quality-collection/retention-map.json": {
+      "sha256": "eda3503dd10506a2b18a427d7583a4e67db98c9d5101e662b53ae15eb6fc21fe",
+      "bytes": 16711
+    },
+    "maven-build-contract/src/test/java/de/regelsuche/build/MavenFastPreflightWorkflowContractTest.java": {
+      "sha256": "9aeeb16d63162ef86d3720290e5fe3d1e9f8e75a1f04ee6e724ae960053def1a",
+      "bytes": 36122
+    },
+    "maven-build-contract/src/test/java/de/regelsuche/build/MavenFrozenReproductionEnvironmentContractTest.java": {
+      "sha256": "86b39ca6d1cdb154a05c18a973efa896c8e2d31a2311f7e0df2f03932df7f1f9",
+      "bytes": 33576
+    },
+    "maven-build-contract/src/test/java/de/regelsuche/build/MavenIndependentReproductionBootstrapTest.java": {
+      "sha256": "f705519dbe39d00ed1cafa9d50e5ab905aeef93ffcd3c285095a4bf71fe95066",
+      "bytes": 2719
+    },
+    "reproduction/environments/v5/Dockerfile.reproduction": {
+      "sha256": "3ffdf36df67dde61e157b7f18a6b67b5ada034e774a72b87844cb6ab8d3d8d4b",
+      "bytes": 1562
+    },
+    "reproduction/environments/v5/environment.json": {
+      "sha256": "7818927ceebe14ae25177e0c1fc5abcb8e97bcc4522d0823c618f208761b8969",
+      "bytes": 1927
+    },
+    "scripts/independent_reproduction_environment.py": {
+      "sha256": "1b8b36283c3a46c1ae451ea542fafe90da9c18f578df996c36176f03d7420a12",
+      "bytes": 4677
+    }
+  },
+  "nativePolicy": {
+    "schema": "regelsuche.ai-knowledge-native-policy/v1",
+    "release": {
+      "version": "0.1.10",
+      "url": "https://github.com/carstenartur/ai-knowledge-extractor/releases/download/v0.1.10/core-0.1.10.jar",
+      "sha256": "75fbcd25df9f4ad32b047e809ed1a237fb7967bdc9637c397de4ed9b36ce48af",
+      "bytes": 196336
+    },
+    "javaProvider": "basic",
+    "jdtVersion": "3.41.0",
+    "failOnWarnings": false,
+    "maxCognitiveDebt": 21.7,
+    "maxMethodCognitiveComplexity": 65,
+    "maxMethodCyclomaticComplexity": 35,
+    "maxAverageMethodCognitiveComplexity": 4.0,
+    "maxAverageMethodCyclomaticComplexity": 4.0,
+    "maxCognitiveDebtIncrease": 10.0,
+    "maxConceptRadiusIncrease": 3.0,
+    "maxContextTokenIncrease": 15000.0
+  },
+  "workflowPath": ".github/workflows/gradle.yml",
+  "workflowSha256": "d006e6a65a3c9545d000904195da5ffbec6fee59240fc79748db4b1d70183728",
+  "requiredSuccessfulJobs": [
+    "Fast build and workflow contracts",
+    "Isolated JMH authority",
+    "Isolated SymPy runtime authority",
+    "Complete Maven product and Docker authority",
+    "Complete Git-free Maven lifecycle",
+    "Fresh Maven Student SDK archive qualification",
+    "Maven pinned polynomial pilot",
+    "Maven pinned native polynomial study",
+    "Maven pinned typed polynomial study",
+    "Maven pinned checked-schema polynomial study",
+    "Typed source-only learning comparison",
+    "Checked Lean and SMT proof authority",
+    "Independent clean and pinned scalar reproduction",
+    "Checkout-local ciCheck"
+  ],
+  "optionalJobNames": [
+    "Pinned SRBF framework qualification",
+    "Complete encoders on ${{ matrix.runner }}"
+  ],
+  "publishJobName": "Publish generated reports",
+  "requiredAggregateSteps": [
+    "Verify complete Maven coverage and render standard JaCoCo pages",
+    "Collect complete checkout-owned quality acceptance evidence",
+    "Retain quality acceptance index and bound source files",
+    "Record complete verification authority"
+  ],
+  "nativeDirectory": "target/ai-knowledge/",
+  "artifactName": "quality-acceptance-evidence",
+  "snapshotFields": [
+    "schemaVersion",
+    "estimatedContextTokens",
+    "conceptRadius",
+    "dependencyRadius",
+    "knowledgeDensity",
+    "contextLocality",
+    "compressionRatio",
+    "aiCognitiveComplexity",
+    "aiCognitiveDebt",
+    "aiContextDebt",
+    "contextDebtModelVersion"
+  ],
+  "tokenWeights": {
+    "classes": 260,
+    "tests": 140,
+    "docs": 180,
+    "dependencies": 35,
+    "capabilities": 80
+  },
+  "historicalManifestGitPath": "ai-knowledge/baseline-history/2026-12-12-main-64850fc5/projection-sources-dependencies.json",
+  "nativeEngineJar": {
+    "path": "/home/agent/.m2/repository/regelsuche-tools/ai-knowledge-extractor/0.1.10/75fbcd25df9f4ad32b047e809ed1a237fb7967bdc9637c397de4ed9b36ce48af/core-0.1.10.jar",
+    "bytes": 196336,
+    "sha256": "75fbcd25df9f4ad32b047e809ed1a237fb7967bdc9637c397de4ed9b36ce48af"
+  }
+}

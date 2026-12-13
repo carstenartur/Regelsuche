@@ -53,7 +53,8 @@ must identify release 0.5.5 and development 0.5.6-SNAPSHOT separately.
 - [x] Complete English tutorials for all three main workflows.
 - [x] Check local targets/anchors; execute supported first-use
   commands against released artifacts and record actual results.
-- [ ] Complete the new homepage browser-layout check in the full integrated CI.
+- [x] Complete the new homepage browser-layout check in the full Git-free
+  Maven lifecycle for the public entry: all three viewport runs passed.
 - [x] Commit and obtain a fresh review of usability, facts and release binding.
 
 ## Task 2: Application boundaries
@@ -144,6 +145,16 @@ The current PRs are [Maven authority #1704](https://github.com/carstenartur/Rege
 and [execution reliability #1708](https://github.com/carstenartur/Regelsuche/pull/1708).
 Their current checks and merge records, rather than this source-review snapshot,
 record the eventual integration outcome.
+
+At 15:00 UTC, the Maven authority had been merged normally as
+`220f3e6442026c65bf7e1650c7e4771dd283e4e8`, with the same tree and ordered
+parents as its successfully qualified test merge. The public-entry source
+`75d61784ac907abddd0112c8ae72ebe1e716d53c` had also completed
+[its full CI](https://github.com/carstenartur/Regelsuche/actions/runs/49113305887).
+The original browser XML from its successful Git-free job records 252 tests
+with no failures, errors or skips, including all three homepage viewport runs.
+The combined architecture and execution changes still require their own final
+qualification and deployment; neither earlier success substitutes for that.
 
 The replacement workspace reconstructed the published commits. The additional
 HTTP-helper consolidation was newly implemented and reviewed at
