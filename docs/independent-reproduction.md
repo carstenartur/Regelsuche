@@ -21,7 +21,10 @@ artifact twice into isolated output directories and verifies the complete
 lifecycle. It builds the distributed `independent-reproduction` Docker target
 from that actual artifact and runs it with the evaluated network disabled.
 The source builds package only the required modules; they do not rerun the
-product suite. Python runs inside the pinned verifier container. See the
+product suite. Each host-built comparison classpath runs separately inside the
+pinned verifier, which supplies the external SymPy and Z3 baselines; no host
+Python installation is needed. The third comparison still uses the independently
+container-built classpath, and all three result trees must match. See the
 [complete migration and coverage map](maven-verification-migration.md).
 
 GitHub Actions is only a provisioning and artifact-retention adapter. It does

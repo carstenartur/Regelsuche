@@ -72,10 +72,6 @@ class MavenPublicReproductionIT {
                     replayEvidence(checkout, revision, module, reports.resolve(label + "-" + module + "-evidence.log"));
                 hostJava(checkout, revision, "regelsuche-release", WALKTHROUGH, reports.resolve(label + "-walkthrough.log"),
                     reports.resolve("walkthrough/" + label).toString(), "--repository-revision", revision);
-                hostJava(checkout, revision, "regelsuche-benchmarks", BENCHMARK, reports.resolve(label + "-comparative.log"),
-                    "--public", checkout.toString(), reports.resolve("comparative/" + label).toString());
-                hostJava(checkout, revision, "regelsuche-benchmarks", BENCHMARK, reports.resolve(label + "-shared.log"),
-                    "--shared-rewrite-fragment", reports.resolve("shared/" + label + ".json").toString());
                 hostJava(checkout, revision, "regelsuche-release", RELEASE, reports.resolve(label + "-release-readiness.log"),
                     reports.resolve("release-readiness/" + label).toString(), "--hidden-rule-report",
                     checkout.resolve("app/target/reports/hidden-rule-pilot/report.json").toString(), "--qualify-candidate", "--require-ready");
@@ -93,19 +89,35 @@ class MavenPublicReproductionIT {
                 .withBuildImageCmdModifier(command -> command.withPlatform(ARCHITECTURE));
             Path artifact;
             String verifierId;
-            try (var verifier = offline(verifierImage).withWorkingDirectory("/source")) {
+            try (var verifier = offline(verifierImage).withWorkingDirectory("/source")
+                    .withEnv("REGELSUCHE_PREPARATION_REVISION", revision)) {
                 copy(verifier, archive, "/input/source.tar");
                 copy(verifier, registration, "/input/source.json");
                 copy(verifier, reports.resolve("walkthrough/first"), "/walkthrough");
                 for (String label : checkouts.keySet()) {
                     copy(verifier, temporary.resolve(label + "-product"), "/products/" + label);
                     copy(verifier, temporary.resolve(label + "-inputs"), "/inputs/" + label);
+                    // These are the independently host-built classes and
+                    // dependencies. Only their external SymPy/Z3 runtime comes
+                    // from the pinned verifier; the host needs no Python install.
+                    for (String input : List.of("classes", "dependency"))
+                        copy(verifier, checkouts.get(label).resolve("regelsuche-benchmarks/target/" + input),
+                            "/host/" + label + "/regelsuche-benchmarks/target/" + input);
                 }
                 verifier.start();
                 verifierId = inspectedImageId(verifier);
                 receipt.put("verifierImageId", verifierId);
                 run(verifier, reports, "extract-verifier-source", "sh", "-ec", "mkdir -p /source; tar -xf /input/source.tar -C /source");
                 for (String label : List.of("first", "second")) {
+                    String classpath = "/host/" + label + "/regelsuche-benchmarks/target/classes:"
+                        + "/host/" + label + "/regelsuche-benchmarks/target/dependency/*";
+                    run(verifier, reports, label + "-comparative", "java", "-Xmx384m", "--enable-native-access=ALL-UNNAMED",
+                        "-cp", classpath, BENCHMARK, "--public", "/source", "/comparative/" + label);
+                    run(verifier, reports, label + "-shared", "java", "-Xmx384m", "--enable-native-access=ALL-UNNAMED",
+                        "-cp", classpath, BENCHMARK, "--shared-rewrite-fragment", "/shared/" + label + ".json");
+                    collect(verifier, "/comparative/" + label, reports, "comparative", label);
+                    Files.createDirectories(reports.resolve("shared"));
+                    verifier.copyFileFromContainer("/shared/" + label + ".json", reports.resolve("shared/" + label + ".json").toString());
                     runSafe(verifier, reports, revision, label, "/products/" + label, "/inputs/" + label, "/safe/" + label);
                 }
                 for (String label : List.of("a", "b")) {

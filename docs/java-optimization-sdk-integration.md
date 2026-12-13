@@ -88,6 +88,9 @@ The test calls the normal SDK Maven reactor and the existing production packager
 not a replacement build or numerical test framework. That nested reactor excludes
 the build-contract module, so it cannot recursively call this test. Every original
 SDK test must run without failures, errors or skips in each clean build. Each
+clean build uses a separate local clone of the bound commit and tree, so its
+`clean` phase cannot remove or overwrite evidence from the calling Maven reactor.
+Ignored build outputs are absent from both new checkouts. Each
 packager invocation compiles and runs the real standalone consumer in a fresh
 directory. Output hashes, source identity, manifest and complete distribution
 bytes are checked by JUnit. Only after all checks pass is a success receipt written.
