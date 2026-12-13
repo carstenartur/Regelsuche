@@ -4,7 +4,7 @@ Zwei Sensoren zeigen bei der Kalibrierung immer denselben Wert. Eine Reaktionsgr
 
 ## Eine Messung unter erreichbaren Bedingungen planen
 
-Das Ergebnis von `RegelsucheDiscovery.discoverEquationsWithOptions(...)` bietet dafür `designMeasurement`. Im folgenden Beispiel sind bis zu 16 verschiedene Formelausdrücke zugelassen, die auf beiden internen Validierungsmengen jeweils höchstens 0,05 NMSE erreichen. Die Fehlerschranke beträgt 0,02 Einheiten der Zielgröße.
+Das Ergebnis von `RegelsucheDiscovery.discoverEquationsWithOptions(...)` bietet dafür `designMeasurement`. Im folgenden Beispiel sind bis zu 16 verschiedene Prädiktoren zugelassen, die auf beiden internen Validierungsmengen jeweils höchstens 0,05 NMSE erreichen. Die Fehlerschranke beträgt 0,02 Einheiten der Zielgröße.
 
 ```java
 var plan = ergebnis.designMeasurement(erreichbareEinstellungen, 0.02, 0.05, 16);
@@ -17,7 +17,7 @@ if (plan.isPresent()) {
 }
 ```
 
-Die Einstellungen werden vom Anwender vorgegeben, einschließlich der erlaubten Kombinationen von Zustandsgrößen. Eine zweite Variante nimmt eine eigene absolute Schranke je Einstellung entgegen. Die ersten ausreichend validierten Kandidaten werden in der ursprünglichen Rangfolge aufgenommen. Jeder abweichende Ausdruck zählt einmal. Algebraisch äquivalente Schreibweisen können weiterhin mehrfach vertreten sein.
+Die Einstellungen werden vom Anwender vorgegeben, einschließlich der erlaubten Kombinationen von Zustandsgrößen. Eine zweite Variante nimmt eine eigene absolute Schranke je Einstellung entgegen. Die ersten ausreichend validierten Kandidaten werden in der ursprünglichen Rangfolge aufgenommen. Gleiche kanonische native Prädiktorbäume zählen einmal, einschließlich ihrer Operationsreihenfolge, Guards und Literalbits. Für opake Prädiktoren erlaubt nur dasselbe Auswerterobjekt eine Zusammenfassung. Anzeigetexte bestimmen diese Identität nicht. Verschiedene ausführbare Bäume können mathematisch äquivalent sein und bleiben dann getrennte Kandidaten. Der [Vertragsvergleich vom 13. Dezember](#prädiktoridentität-am-13-dezember-2026) belegt diese Korrektur; die historischen Chemieauswertungen unten behalten ihre damalige textbasierte Kandidatenauswahl.
 
 Für jede erreichbare Einstellung sortiert der Kern die Vorhersagen. Er minimiert die größte Zahl der Kandidaten, deren Vorhersagen mit einer einzigen Messung verträglich bleiben könnten. Die Rechnung behandelt Unterschiede nahe der Rundungsgenauigkeit konservativ. Bei Gleichstand zählen zunächst die unterscheidbaren Paare und dann der größte Abstand zwischen ihren Vorhersageintervallen. Ein Vorschlag erfordert endliche Vorhersagen aller zugelassenen Kandidaten und mindestens ein unterscheidbares Paar. Ein tatsächlich gemessener Wert kann mehrere oder keine der Formeln stützen. Die Ergebnisse sind an die angegebene Auflösung und die betrachteten Formeln gebunden.
 
@@ -69,7 +69,83 @@ Bei `crk9` und `crk27` erfüllt die Auswahl mit der zusätzlichen Blockvalidieru
 
 [Alle 144 Aufgaben-Ziehungen](scientific-equation-discovery/discrimination/decisions.tsv) · [Alle Einzelmessungen](scientific-equation-discovery/discrimination/measurements.tsv). Die Entscheidungen enthalten je zwei Bits in der Reihenfolge ID und OOD. Die Einzelmessungen geben den Index im angebotenen Menü, die Zahl geprüfter Formeln und den verbleibenden Kandidatenbestand nach der Messung an. Ein Index von −1 steht für eine Enthaltung.
 
+## Prädiktoridentität am 13. Dezember 2026
+
+**Hypothese.** Die bereits vorhandene native Beschreibung kann verhindern, dass
+gleiche Anzeigetexte verschiedene ausführbare Hypothesen verdecken oder bloße
+Umbenennungen das Kandidatenlimit verbrauchen. Das ist eine Vertragshypothese,
+keine Behauptung über einen zusätzlichen Wettbewerbserfolg.
+
+**Umsetzung.** `DiscriminatingMeasurement` verwendet
+`ScientificNativeProgram.tree()` als kanonischen Schlüssel. Die begrenzte native
+Darstellung besteht bereits und erhält die ausgeführten Operationen, ihre
+Reihenfolge, Guards und Binary64-Literalbits. Es gibt keine algebraische
+Normalisierung und keinen neuen Messplanungseinstieg. Fehlt diese Beschreibung,
+werden ausschließlich gleiche Auswerterobjekte zusammengefasst. Die erste
+ausreichend validierte Hypothese jeder Gruppe behält ihre Trainingsrangfolge;
+das Kandidatenlimit gilt danach. Beide Holdoutgrenzen, Messfehlerintervalle und
+die Bewertung erreichbarer Einstellungen bleiben erhalten.
+
+**Befund.** Am Produktstand `f7f57246` scheitern sechs der sieben neuen
+Regressionen: Vier erwarten einen Messvorschlag, der wegen der textbasierten
+Zusammenfassung fehlt, und zwei erwarten drei statt zwei erhaltene Prädiktoren.
+Der unveränderte siebte neue Test prüft Validierungsfilter und Kandidatenlimit
+vor der Vorhersage. Nach der Korrektur bestehen alle elf Tests dieser Klasse
+sowie siebzehn bestehende Nachbarprüfungen. Der reguläre Java-25-Maven-Lauf führt
+auch die vorhandene strenge Produktions- und Testkompilierung aus.
+
+| Lauf | Prüfungen | Assertion-Fehler | Testfehler | Ausgelassen |
+| --- | ---: | ---: | ---: | ---: |
+| Neue Regressionen und bestehende Messplanung, Produkt vor der Korrektur | 11 | 2 | 4 fehlende Messvorschläge | 0 |
+| Dieselbe Klasse nach der Korrektur | 11 | 0 | 0 | 0 |
+| Zusätzlich: Wiederholungsstreuung/Kostenauswahl, native Programme und Verbraucherfähigkeiten | 17 | 0 | 0 | 0 |
+
+Die Kontrollen unterscheiden native Prädiktoren trotz gleicher Beschriftung,
+fassen gleiche native Bäume trotz verschiedener Beschriftung zusammen und
+erhalten andere Operationsreihenfolgen, Guards und die beiden Nullvorzeichen.
+Opake Funktionen bleiben bei gleicher Beschriftung getrennt; die gemeinsame
+Auswerterinstanz wird nur einmal prognostiziert. Ein weiterer Test verlangt,
+dass unzureichend validierte oder hinter dem Kandidatenlimit liegende
+Prädiktoren überhaupt nicht ausgeführt werden.
+
+Der erste Offline-Start endete bereits vor der Kompilierung, weil
+`maven-enforcer-plugin:3.6.3` noch nicht im lokalen Cache lag. Er ist ein eigener
+Einrichtungsfehler und kein roter Regressionstest. Der folgende reguläre Lauf
+beschaffte die unveränderten Abhängigkeiten; die Prüfung nach der Korrektur lief
+offline. [Einrichtungslog](measurement-predictor-identity-20261213/bootstrap-offline.log.gz),
+[roter Lauf](measurement-predictor-identity-20261213/before.log.gz),
+[grüner Lauf](measurement-predictor-identity-20261213/after.log.gz) und
+[Quell- und Logbindung](measurement-predictor-identity-20261213/evidence.json)
+halten diese Versuche getrennt fest.
+
+**Folgerung.** Die bestehende Messplanung arbeitet nun mit den tatsächlich
+beschriebenen Prädiktoren statt mit ihren Namen. Gleichheit an endlich vielen
+Messstellen beweist weiterhin keine Modellgleichheit. Verschiedene opake
+Auswerter können denselben mathematischen Zusammenhang darstellen; dafür gibt
+es hier keinen Gleichheitsbeleg. Der Test betrifft die übergebene Rangliste,
+nicht mögliche Zusammenfassungen in vorgelagerten Suchfamilien. Es wurden
+weder Chemie- noch DiscoverPhysics-Daten neu gewertet, keine zusätzliche
+Messkampagne ausgeführt und kein Laufzeitvorteil gemessen. Die bestehenden
+empirischen Ergebnisse und ihre Einschränkungen bleiben bestehen.
+
 ## Reproduktion
+
+### Gezielte Vertragsprüfung
+
+Mit Java 25 und Maven 3.9.9 oder neuer aus der 3.x-Linie im vollständigen
+Checkout:
+
+```sh
+mvn --batch-mode --no-transfer-progress -pl regelsuche-math-algorithms -am \
+  -Dtest=DiscriminatingMeasurementTest,ExperimentMathTest,ScientificNativeProgramTest,EquationModelCapabilitiesTest \
+  -Dsurefire.failIfNoSpecifiedTests=false test
+```
+
+Die Option für nicht vorhandene Testnamen gilt den vorgelagerten Reaktormodulen;
+die vier genannten Klassen müssen im Mathematikmodul tatsächlich ausgeführt
+werden. Der dokumentierte Lauf zählt dort 28 Tests ohne Auslassungen.
+
+### Historischer Chemie-Vergleich
 
 Die [Datenaufbereitung](scientific-equation-discovery.md#reproduktion) erzeugt je Trainingsziehung ein eigenes Verzeichnis. Der folgende Maven-Aufruf erwartet die bereits aufbereiteten Ziehungen 41871, 121, 2025 und 777. Die Dateien `models.tsv`, `measurements.tsv` und `scores.tsv` enthalten die vollständigen Entscheidungen und Einzelwerte je Lauf.
 

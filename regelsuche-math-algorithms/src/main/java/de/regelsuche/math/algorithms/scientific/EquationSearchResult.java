@@ -243,9 +243,12 @@ public record EquationSearchResult(int featureCount, int fitRows, int interiorVa
 
     /**
      * Chooses one of the caller's feasible points to distinguish the leading, adequately validated
-     * expressions. The bound includes permitted model error and measurement uncertainty in target units.
+     * predictors. The bound includes permitted model error and measurement uncertainty in target units.
      * A candidate must meet maxValidationNmse on both training holdouts. At most maxCandidates
-     * distinct expressions are retained in training rank order (at least two must be requested).
+     * distinct predictors are retained in training rank order (at least two must be requested).
+     * Equal canonical native programs count once, preserving operation order, guards and literal bits.
+     * Opaque predictors are shared only when their evaluator is the same object; display labels do not
+     * establish identity. Equal predictions at the offered points do not establish model equivalence.
      * Empty means no offered point separates two of these predictions at the stated resolution.
      */
     public Optional<DiscriminatingMeasurement> designMeasurement(double[][] feasibleInputs, double absoluteError,
