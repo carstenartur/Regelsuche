@@ -1,0 +1,124 @@
+{
+  "status": "NEW DIAGNOSTIC REBINDING OF ORIGINAL CI INPUTS; NOT AN OLD LOCAL RECEIPT",
+  "runId": 49096209593,
+  "jobId": 151024329887,
+  "artifactId": 16668619129,
+  "runConclusion": "failure",
+  "actualCheckedOutMerge": {
+    "sha": "fc9677b3cb8908814243d2507620075665df3d3e",
+    "tree": "60a9fabeb02e4c5abccca1352e1f1ad89d2a5542",
+    "parents": [
+      "fe1d329996e93ca08e16a5294f494d7cb7ed07c8",
+      "ed736abb5a9b158e175585a243c2d525adadaa9b"
+    ]
+  },
+  "publishedHead": {
+    "sha": "ed736abb5a9b158e175585a243c2d525adadaa9b",
+    "tree": "60a9fabeb02e4c5abccca1352e1f1ad89d2a5542",
+    "parents": [
+      "722c1b8e1871a09f33e562f1e2577eb00dc41b39",
+      "fe1d329996e93ca08e16a5294f494d7cb7ed07c8"
+    ]
+  },
+  "sameCompleteTree": true,
+  "archive": {
+    "path": "/home/agent/regelsuche-recovery/pr1707-maven-product-verification.zip",
+    "bytes": 34346613,
+    "sha256": "2cf198ef0a72c9c35bea8c8c1b2f37c69384e00b4d58829c478445d3c7ded9a4"
+  },
+  "artifactMetadataSource": {
+    "path": "/home/agent/regelsuche-recovery/root-store/recoveryArtifacts49096209593.json",
+    "bytes": 16354,
+    "sha256": "4f83f9440c51231b81c0c6e1425308db372d253d227722b3791ce20731a6bca3"
+  },
+  "artifact": {
+    "id": 16668619129,
+    "name": "maven-product-verification",
+    "size_in_bytes": 34346613,
+    "url": "https://api.github.com/repos/carstenartur/Regelsuche/actions/artifacts/16668619129",
+    "archive_download_url": "https://api.github.com/repos/carstenartur/Regelsuche/actions/artifacts/16668619129/zip",
+    "expired": false,
+    "created_at": "2026-12-13T10:24:21Z",
+    "expires_at": "2027-03-13T10:04:57Z",
+    "updated_at": "2026-12-13T10:24:21Z",
+    "digest": "sha256:2cf198ef0a72c9c35bea8c8c1b2f37c69384e00b4d58829c478445d3c7ded9a4",
+    "workflow_run": {
+      "id": 49096209593,
+      "repository_id": 1243764016,
+      "head_repository_id": 1243764016,
+      "head_branch": "refactor/application-boundaries-20261213",
+      "head_sha": "ed736abb5a9b158e175585a243c2d525adadaa9b"
+    }
+  },
+  "originalMembers": {
+    "target/ai-knowledge/classes.json": {
+      "bytes": 18523129,
+      "sha256": "ec36fb7743f3af82b5ef5f0abcc2c246cede4fa5ae94f909fb65bc03b991e4e4"
+    },
+    "target/ai-knowledge/tests.json": {
+      "bytes": 13890974,
+      "sha256": "c4650751b68bf234fd35d37cbb37f7839d48345216a533a3ad7a2515fa15ac48"
+    },
+    "target/ai-knowledge/docs.json": {
+      "bytes": 1131956,
+      "sha256": "0a9210bb5831176cd3e4101bd70489ea207ba2998025befa4b6722d3f6de9edc"
+    },
+    "target/ai-knowledge/dependencies.json": {
+      "bytes": 62122,
+      "sha256": "d05122bca5c0fc076a0834b9af8d480f1a799fc7a47a97bc16996b6d4f8d526f"
+    },
+    "target/ai-knowledge/capabilities.json": {
+      "bytes": 181574,
+      "sha256": "1f4b73edf5268447eee91975471bb777f2f4a4d6f15465b24b4399f4e6a25564"
+    },
+    "target/ai-knowledge/complexity.json": {
+      "bytes": 20942,
+      "sha256": "27c04ac7a34a3b9768e45960646dca3157a47f5ed0e028ff55b54a83378b40e9"
+    },
+    "target/ai-knowledge/index.json": {
+      "bytes": 212,
+      "sha256": "c385b63fe8863dc2ed92c083607f28a8df030cb4cd689674376508e44c47c053"
+    },
+    "target/ai-knowledge/check.json": {
+      "bytes": 10184,
+      "sha256": "7210400ee0ad7402f0e439b768f772da64774c37df64abf208e9c03ced023354"
+    },
+    "target/ai-knowledge/trend.json": {
+      "bytes": 2192,
+      "sha256": "6dcd2d9b9e42ddabd2669bb7122d9066ab5171be671df6e93fe11627b5ad131f"
+    }
+  },
+  "originalNativeDecision": {
+    "passed": false,
+    "trendPassed": false,
+    "estimatedContextTokens": 1241540,
+    "oldReference": 1225985.0,
+    "contextIncrease": 15555,
+    "unchangedLimit": 15000
+  },
+  "allOriginalInventoryPathsPresentInGitTree": true,
+  "rawApiAndLogBindings": [
+    {
+      "path": "/home/agent/regelsuche-recovery/architecture/diagnostic-df6cc35c/original-api/workflow-run.json",
+      "bytes": 13952,
+      "sha256": "a4d06c59fd9cd2a53e6ea0cf61535fd48c5f375de8789e985412cd42490d1c20"
+    },
+    {
+      "path": "/home/agent/regelsuche-recovery/architecture/diagnostic-df6cc35c/original-api/workflow-jobs.json",
+      "bytes": 50879,
+      "sha256": "92fe5f582ec67ffe580bf6a40640189c60d57e36917836bab007a59333fd94ce"
+    },
+    {
+      "path": "/home/agent/regelsuche-recovery/architecture/diagnostic-df6cc35c/original-api/tested-merge.json",
+      "bytes": 1328071,
+      "sha256": "2e0f120c5a46732fd6768a42a4bbdfd7fba99e04614c7175ae6d4eed442afeab"
+    },
+    {
+      "path": "/home/agent/regelsuche-recovery/architecture/diagnostic-df6cc35c/original-api/product-job.log",
+      "bytes": 1544132,
+      "sha256": "5b996b6e716e1faff5fbb50b95a164f315bc502496f7b6aad00f89e69e39809b"
+    }
+  ],
+  "lostOldLocalFullProbeAndCrosscheckReceiptsRecovered": false,
+  "basis": "Fresh raw hosted run/job/checkout logs + immutable test-merge API tree + original ZIP; original complete inventory facts are read directly from the original hosted reports."
+}

@@ -1,5 +1,7 @@
 package de.regelsuche.web;
 
+import de.regelsuche.http.StreamingJsonRequestBody;
+
 import com.sun.net.httpserver.HttpExchange;
 import de.regelsuche.assumption.Assumption;
 import de.regelsuche.input.InputType;

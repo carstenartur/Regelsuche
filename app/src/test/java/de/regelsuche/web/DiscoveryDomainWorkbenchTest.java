@@ -1,5 +1,7 @@
 package de.regelsuche.web;
 
+import de.regelsuche.application.discovery.DomainDiscoveryApplicationService;
+
 import static org.junit.jupiter.api.Assertions.*;
 import de.regelsuche.discovery.domain.DiscoveryDomain;
 import de.regelsuche.discovery.domain.DiscoveryDomain.*;
@@ -49,21 +51,21 @@ class DiscoveryDomainWorkbenchTest {
     }
 
     @Test void noProviderIsEnabledByDefault() {
-        var service = DiscoveryDomainWorkbench.forHost(getClass().getClassLoader(), "");
+        var service = DomainDiscoveryApplicationService.forHost(getClass().getClassLoader(), "");
         assertTrue(service.catalogJson().contains("\"domains\":[]"));
         assertThrows(IllegalArgumentException.class, () -> service.run(input("small", "candidate")));
-        assertThrows(IllegalArgumentException.class, () -> DiscoveryDomainWorkbench.forHost(
+        assertThrows(IllegalArgumentException.class, () -> DomainDiscoveryApplicationService.forHost(
             getClass().getClassLoader(), "not.installed.Provider"));
     }
 
     @Test void reusesWorkbenchForTheSameHostConfiguration() {
         var loader = getClass().getClassLoader();
-        assertSame(DiscoveryDomainWorkbench.forHost(loader, ""),
-            DiscoveryDomainWorkbench.forHost(loader, "  "));
+        assertSame(DomainDiscoveryApplicationService.forHost(loader, ""),
+            DomainDiscoveryApplicationService.forHost(loader, "  "));
     }
 
     @Test void explicitlyEnabledProgramProviderConfirmsTheOrderedModelThroughWorkbench() throws Exception {
-        var service = DiscoveryDomainWorkbench.forHost(getClass().getClassLoader(), ProgramPlanDomainProvider.class.getName());
+        var service = DomainDiscoveryApplicationService.forHost(getClass().getClassLoader(), ProgramPlanDomainProvider.class.getName());
         assertTrue(service.catalogJson().contains("\"domainId\":\"program-plan\""));
         var source = new ProgramPlan.BinaryPowerLoop("public-state-machine", BigInteger.valueOf(511), true);
         var evidence = new com.fasterxml.jackson.databind.ObjectMapper().readTree(service.run(programInput(source)));
@@ -75,7 +77,7 @@ class DiscoveryDomainWorkbenchTest {
     }
 
     @Test void workbenchNeverConfirmsAnAccumulatorWithOpenCallerObligations() throws Exception {
-        var service = DiscoveryDomainWorkbench.forHost(getClass().getClassLoader(), ProgramPlanDomainProvider.class.getName());
+        var service = DomainDiscoveryApplicationService.forHost(getClass().getClassLoader(), ProgramPlanDomainProvider.class.getName());
         var source = new ProgramPlan.ArrayReduction("histogram-fold", OrderedScalarReduction.Scalar.INT32, 1,
             List.of(OrderedScalarReduction.Axis.TERM, OrderedScalarReduction.Axis.BLOCK), 8, 24);
         var evidence = new com.fasterxml.jackson.databind.ObjectMapper().readTree(service.run(programInput(source)));
@@ -84,7 +86,7 @@ class DiscoveryDomainWorkbenchTest {
         assertTrue(evidence.path("certificate").isNull());
         assertTrue(property(evidence, "analysis").contains("OPEN"));
         assertEquals("false", property(evidence, "javaRewriteAuthorized"));
-        assertThrows(IllegalArgumentException.class, () -> DiscoveryDomainWorkbench.forHost(
+        assertThrows(IllegalArgumentException.class, () -> DomainDiscoveryApplicationService.forHost(
             getClass().getClassLoader(), "").run(programInput(source)), "HTTP input cannot enable this provider");
     }
 
@@ -101,7 +103,7 @@ class DiscoveryDomainWorkbenchTest {
     }
 
     @Test void runsOnlyHostSelectedDomainAndKeepsNegativeEvidence() {
-        var service = new DiscoveryDomainWorkbench(DiscoveryDomainCatalog.fromProviders(List.of(new Provider())));
+        var service = new DomainDiscoveryApplicationService(DiscoveryDomainCatalog.fromProviders(List.of(new Provider())));
         assertTrue(service.catalogJson().contains("artifactSha256"));
         assertTrue(service.run(input("small", "candidate")).contains("\"outcome\":\"CONFIRMED\""));
         assertTrue(service.run(input("small", "wrong")).contains("\"outcome\":\"REFUTED\""));

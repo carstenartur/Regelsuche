@@ -1,0 +1,134 @@
+{
+  "schema": "regelsuche.http-cleanup.history-recovery/v1",
+  "artifactKind": "secondary-reconstruction-guidance",
+  "origin": "Retained messages and architecture-review history in the reviewing agent's own conversation",
+  "originalPatchRecovered": false,
+  "originalPatchBytesAvailable": false,
+  "originalTestSourcesRecovered": false,
+  "originalLogsRecovered": false,
+  "originalDiffHashVerifiedInCurrentEnvironment": false,
+  "reconstructionImplemented": false,
+  "testsExecutedInCurrentRecovery": false,
+  "nativeProjectionExecuted": false,
+  "repositoryMutated": false,
+  "pushed": false,
+  "noOtherAgentOrSessionInternalLogsRead": true,
+  "identities": {
+    "publishedBase": "ed736abb5a9b158e175585a243c2d525adadaa9b",
+    "reviewedLocalBase": "ad2477c83e0a5c956379f084e232a19308fa89fe",
+    "historicalBaseTree": "60a9fabeb02e4c5abccca1352e1f1ad89d2a5542",
+    "cleanupCommitKnownPrefixOnly": "6829b300",
+    "historicalDiffSha256UnverifiedNow": "0e3ec9c4d9d5822897bac424477f948b42c4037740be953295882b37ffd866d4",
+    "historicalChangedFileCount": 21
+  },
+  "recordedChanges": {
+    "helperOwners": {
+      "WorkbenchHttpSupport": "WorkbenchHttpTransport",
+      "StaticWorkbenchAssets": "WorkbenchHttpTransport",
+      "WorkbenchJson": "GraphRoutes (private)"
+    },
+    "sharedGraphHelpers": [
+      "GraphRoutes.filteredGraph",
+      "GraphRoutes.semanticGraph"
+    ],
+    "sharedHelpersAlsoUsedBy": "ExportRoutes",
+    "exactSignaturesAndMemberLayoutRecovered": false,
+    "otherRouteGroupsReportedBodyUnchangedExceptHelperReferencesOrImports": 12,
+    "newExternalWebPackageDependenciesReported": false,
+    "policiesOrHistoricalComplexityLimitsChanged": false
+  },
+  "queryContracts": [
+    "Split raw query into parameters before decoding values",
+    "Decode values; do not additionally decode parameter names",
+    "Last duplicate value wins, including an empty final value",
+    "Preserve the original malformed-value fallback; exact fallback return is not retained here",
+    "Preserve all original defaults and limits",
+    "Use the same graph/filter/semantic option interpretation for graph and export"
+  ],
+  "testsFromHistoricalCollaboratorMessages": {
+    "newQueryControls": {
+      "className": "WebWorkbenchServerTest",
+      "count": 3,
+      "exactMethodNamesRecovered": false
+    },
+    "newGraphExportControls": {
+      "className": "SearchGraphEndpointsTest",
+      "count": 4,
+      "exactMethodNamesRecovered": false
+    },
+    "prechangeGraphEndpointCharacterization": {
+      "passed": 12,
+      "total": 12,
+      "source": "Implementer message; original logs now missing"
+    },
+    "compilation": {
+      "productionFiles": 15,
+      "testClasses": 2,
+      "resultReported": "success",
+      "originalReceiptBasename": "http-cleanup-compile.json"
+    },
+    "incompleteAttempts": [
+      "HTTP cohort terminated with JVM exit -9",
+      "Isolated server attempt had passing query controls, SocketTimeouts, and eventual exit -9"
+    ],
+    "finalMinimalControl": {
+      "source": "Implementer message preserved in reviewer conversation; not a current log verification",
+      "passed": 12,
+      "total": 12,
+      "skips": 0,
+      "exitCode": 0,
+      "elapsedSeconds": 2.19,
+      "heapMiB": 192,
+      "maxRssKiB": 174932,
+      "originalDiffHashReportedUnchanged": true,
+      "selectorAreas": [
+        "3 query-decoding controls",
+        "4 graph/export option controls",
+        "index",
+        "assets",
+        "Basic Auth",
+        "bundle and individual exports",
+        "fixed-length and chunked request size limits"
+      ],
+      "exactSelectorCommandRecovered": false
+    }
+  },
+  "reviewFromRetainedHistory": {
+    "result": "No findings on the original diff",
+    "scope": [
+      "HTTP statuses and headers",
+      "authentication and transport behavior",
+      "URI decoding and duplicate parameters",
+      "browser assets",
+      "graph/export parity",
+      "unchanged limits",
+      "no new package cycles"
+    ],
+    "appliesToNewReconstruction": false,
+    "fullCiClaimed": false
+  },
+  "historicalCardinalityDiagnostics": {
+    "architectureBefore": 1241540,
+    "architectureAfter": 1240760,
+    "oldReference": 1225985,
+    "architectureIncreaseOverOldReference": 14775,
+    "combinedLaterReported": 1245360,
+    "fullNativeQualification": false
+  },
+  "explicitlyCheckedOriginalPathsNowMissing": [
+    "/tmp/regelsuche-remediation/architecture",
+    "/tmp/regelsuche-remediation/task2-http-cleanup-minimal.log",
+    "/tmp/regelsuche-remediation/task2-http-cleanup-minimal-status.json",
+    "/tmp/regelsuche-remediation/task2-graph-query-characterization-corrected.log",
+    "/tmp/regelsuche-remediation/task2-graph-query-characterization-corrected-status.json",
+    "/tmp/regelsuche-remediation/http-cleanup-compile.json",
+    "/tmp/regelsuche-remediation/http-cleanup-source-overlay.json",
+    "/tmp/regelsuche-remediation/native-pr1707-http-cleanup-bounded-cardinality.json",
+    "/tmp/regelsuche-remediation/native-combined-http-cleanup-bounded-cardinality.json",
+    "/workspace/scratch/c44db88610aa/Regelsuche-audit/.superpowers/sdd/2026-12-13-product-readiness/task-2-ci-followup.json",
+    "/workspace/scratch/c44db88610aa/Regelsuche-audit/.superpowers/sdd/2026-12-13-product-readiness/task-2-report.md"
+  ],
+  "sourceOfPathInventory": "Only concretely known task-specific paths were checked; no general filesystem or session-log search",
+  "nextStep": "Reimplement from the secured published base, give it new identities, and create new review/test evidence; never label it byte-identical to the missing original without finding and verifying original bytes"
+}
+

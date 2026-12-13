@@ -1,7 +1,7 @@
 package de.regelsuche.api.searchgraph;
 
-import de.regelsuche.export.LaTeXMathRenderer;
-import de.regelsuche.export.MathRenderer;
+import de.regelsuche.presentation.LaTeXMathRenderer;
+import de.regelsuche.presentation.MathRenderer;
 import de.regelsuche.graph.GraphEdge;
 import de.regelsuche.graph.GraphSnapshot;
 import de.regelsuche.validation.CandidateProofStatus;
@@ -145,7 +145,7 @@ public final class SearchGraphAssembler {
                 status,
                 clusterId,
                 de.regelsuche.api.searchgraph.SearchExpression.classify(expr),
-                de.regelsuche.export.MathPresentation.DEFAULT.latex(expr)
+                de.regelsuche.presentation.MathPresentation.DEFAULT.latex(expr)
             ));
         }
 
@@ -159,7 +159,7 @@ public final class SearchGraphAssembler {
                 edge.fromExpression(),
                 edge.toExpression(),
                 edge.transformationRule(),
-                de.regelsuche.export.MathPresentation.DEFAULT.ruleLatex(edge.transformationRule()),
+                de.regelsuche.presentation.MathPresentation.DEFAULT.ruleLatex(edge.transformationRule()),
                 edge.rewriteKind(),
                 edge.scoreAfter() - edge.scoreBefore(),
                 edge.execution() == null ? List.of() : edge.execution().assumptions(),

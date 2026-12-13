@@ -103,7 +103,7 @@ public class CliRouter {
             return 1;
         }
         try (var input = java.nio.file.Files.newInputStream(java.nio.file.Path.of(args[1]))) {
-            var json = new de.regelsuche.web.StreamingJsonRequestBody(4 * 1024 * 1024).readObject(input);
+            var json = new de.regelsuche.http.StreamingJsonRequestBody(4 * 1024 * 1024).readObject(input);
             if (args[0].equals("solve")) {
                 out.print(de.regelsuche.math.algorithms.linalg.LinearRepresentationJson.solve(json));
             } else if (args[0].equals("verify-solution")) {
@@ -231,7 +231,7 @@ public class CliRouter {
             }
             try (var input = java.nio.file.Files.newInputStream(java.nio.file.Path.of(args[1]));
                     var runtime = de.regelsuche.runtime.SafeRuntimeAdapter.open(PluginRuntimeConfig.defaults())) {
-                var json = new de.regelsuche.web.StreamingJsonRequestBody(
+                var json = new de.regelsuche.http.StreamingJsonRequestBody(
                     de.regelsuche.runtime.RuntimeArtifactLimits.MAX_ARTIFACT_BYTES).readObject(input);
                 out.print(args[0].equals("--runtime-replay") ? runtime.replay(json) : runtime.analyze(json));
                 return 0;
@@ -696,7 +696,7 @@ public class CliRouter {
                 Path source = Paths.get(rest[0]);
                 try {
                     String json = java.nio.file.Files.readString(source);
-                    de.regelsuche.export.ExportBundle bundle =
+                    de.regelsuche.export.model.ExportBundle bundle =
                         new de.regelsuche.export.DefaultTransformationImportService().importJson(json);
                     inventoryRepository.importBundle(bundle);
                     out.println("Imported " + bundle.reusableRules().size()

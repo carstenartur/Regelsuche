@@ -5,40 +5,50 @@ Fachliche Verantwortungen werden in eigenständigen Modulen gehalten; `app` blei
 Web, konkrete CLI, Bootstrap und technische Adapter.
 
 `pom.xml` und die jeweiligen Modul-POMs beschreiben den Maven-Reaktor und seine
-Abhängigkeiten. `settings.gradle` und `build.gradle` bleiben für die bestehenden
-zusätzlichen Gradle-Gates relevant. Während der Migration gelten beide
-Prüfwege; ein Maven-Modultest ersetzt keine Browser-/Reproduktionsqualifikation.
+Abhängigkeiten. Maven bindet auch die vollständigen Qualitäts-, Browser- und
+Reproduktionsprüfungen ein. Ein einzelner Maven-Modultest ersetzt diese
+Qualifikationen nicht; historische Gradle-Belege behalten ihren damaligen Umfang.
 Diese Seite erklärt die beabsichtigte Verantwortung und darf keine abweichende zweite Dependency-Definition erzeugen.
 
 ## Modulübersicht
 
-| Modul (Gradle-Schreibweise) | Verantwortung | Typische direkte Grundlagen |
+| Modulverzeichnis | Verantwortung | Typische direkte Grundlagen |
 | --- | --- | --- |
-| `:regelsuche-core` | AST, Parser, kanonische Identität, Annahmen und atomare Transformationen | keine Projektabhängigkeit |
-| `:regelsuche-extension-api` | suchunabhängige Extension Points, Plugin-Verträge, Kataloge und Herkunftsmetadaten | Core (API-Lifecycle-Annotationen) |
-| `:regelsuche-extension-runtime` | Headless-Lifecycle, transaktionale Katalogpublikation und Zulassung externer Artefakte | Extension API |
-| `:regelsuche-egraph` | E-Graph, Equality Saturation und E-Matching | Core |
-| `:regelsuche-search` | Suchprobleme, Strategien, Budgets, Scoring und Search Memory | Core, E-Graph |
-| `:regelsuche-validation` | Äquivalenz-, Validation- und Counterexample-Verträge | Core |
-| `:regelsuche-measurement-core` | interne Algorithmen für Abdeckung, Messkanalauswahl, Graphkontrast und Lichtplanung | keine Projektabhängigkeit |
-| `:regelsuche-math-algorithms` | reine mathematische Algorithmen und interne Referenzverfahren | Core, Validation, Search, Measurement Core |
-| `:regelsuche-math-jas` | optional isolierte JAS-nahe Adapter | Validation |
-| `:regelsuche-math-sympy` | optionaler typisierter SymPy-Faktorisierungsadapter, eingebettete GraalPy-Runtime und CPython-Kontrolltransport | Core |
-| `:regelsuche-solver-ir` | solver-neutrale Obligationen, Übersetzungen, Ergebnisse und Executions | Core, Search, Validation, Math Algorithms |
-| `:regelsuche-solver-portfolio` | capability-aware Backend-Auswahl, Budgets, Cache und Konflikte | Solver IR |
-| `:regelsuche-learning` | Mining, Anti-Unification, Kandidaten, schematische Beweispläne und Rewrite-Program-Lernen | Core, Search, Validation, Math Algorithms, Solver IR |
-| `:regelsuche-discovery` | domänenneutrale Discovery-Typen, Profile und Lifecycle-Handoff sowie solverneutrale Beweisdomänen | Core, Search, Validation, Solver IR, Math Algorithms |
-| `:regelsuche-optimization-sdk` | externe Fassade für typisierte numerische Rechenpläne, Messplanung und unabhängige Java-Semantikprüfung | Search, Math Algorithms, Measurement Core |
-| `:regelsuche-discovery-sdk` | kleine externe Java-25-Fassade, Domain-Builder und ServiceLoader-SPI | Discovery |
-| `:regelsuche-experiments` | Experiment-, Corpus-, Budget- und Evidence-DAG-Verträge | Search, Validation, Discovery, Math Algorithms |
-| `:regelsuche-benchmarks` | track-spezifische Vergleiche und Informationsparität | Search, Solver IR, Solver Portfolio |
-| `:regelsuche-persistence` | technologiearme Persistenzports, Konfiguration und Checkpoints | Core |
-| `:regelsuche-persistence-hibernate` | PostgreSQL, Hibernate ORM/Search, Migrationen und relationale Repositories | Persistence und benötigte Fachmodule |
-| `:regelsuche-autopilot` | Composition von Experiment-, Learning- und Campaign-Verträgen | Experiments, Learning |
-| `:regelsuche-release` | Qualification, Evidence Profiles, Utility und Reproduktionsartefakte | explizite obere Fachmodule |
-| `:regelsuche-cli` | projektunabhängige CLI-Primitiven und Optionsverarbeitung | keine Projektabhängigkeit |
-| `:app` | Composition Root, Web-Workbench, konkrete CLI, Docker-/Runtime-Wiring | produktive Fachmodule und Adapter |
-| `:ai-knowledge-verification` | optionaler Consumer-Vertrag des externen AI-Knowledge-Extractors | nur bei expliziter Aktivierung |
+| `regelsuche-core` | AST, Parser, kanonische Identität, Annahmen und atomare Transformationen | keine Projektabhängigkeit |
+| `regelsuche-extension-api` | suchunabhängige Extension Points, Plugin-Verträge, Kataloge und Herkunftsmetadaten | Core (API-Lifecycle-Annotationen) |
+| `regelsuche-extension-runtime` | Headless-Lifecycle, transaktionale Katalogpublikation und Zulassung externer Artefakte | Extension API |
+| `regelsuche-egraph` | E-Graph, Equality Saturation und E-Matching | Core |
+| `regelsuche-search` | Suchprobleme, Strategien, Budgets, Scoring und Search Memory | Core, E-Graph |
+| `regelsuche-validation` | Äquivalenz-, Validation- und Counterexample-Verträge | Core |
+| `regelsuche-measurement-core` | interne Algorithmen für Abdeckung, Messkanalauswahl, Graphkontrast und Lichtplanung | keine Projektabhängigkeit |
+| `regelsuche-math-algorithms` | reine mathematische Algorithmen und interne Referenzverfahren | Core, Validation, Search, Measurement Core |
+| `regelsuche-math-jas` | optional isolierte JAS-nahe Adapter | Validation |
+| `regelsuche-math-sympy` | optionaler typisierter SymPy-Faktorisierungsadapter, eingebettete GraalPy-Runtime und CPython-Kontrolltransport | Core |
+| `regelsuche-solver-ir` | solver-neutrale Obligationen, Übersetzungen, Ergebnisse und Executions | Core, Search, Validation, Math Algorithms |
+| `regelsuche-solver-portfolio` | capability-aware Backend-Auswahl, Budgets, Cache und Konflikte | Solver IR |
+| `regelsuche-learning` | Mining, Anti-Unification, Kandidaten, schematische Beweispläne und Rewrite-Program-Lernen | Core, Search, Validation, Math Algorithms, Solver IR |
+| `regelsuche-discovery` | domänenneutrale Discovery-Typen, Profile und Lifecycle-Handoff sowie solverneutrale Beweisdomänen | Core, Search, Validation, Solver IR, Math Algorithms |
+| `regelsuche-optimization-sdk` | externe Fassade für typisierte numerische Rechenpläne, Messplanung und unabhängige Java-Semantikprüfung | Search, Math Algorithms, Measurement Core |
+| `regelsuche-discovery-sdk` | kleine externe Java-25-Fassade, Domain-Builder und ServiceLoader-SPI | Discovery |
+| `regelsuche-experiments` | Experiment-, Corpus-, Budget- und Evidence-DAG-Verträge | Search, Validation, Discovery, Math Algorithms |
+| `regelsuche-benchmarks` | track-spezifische Vergleiche und Informationsparität | Search, Solver IR, Solver Portfolio |
+| `regelsuche-persistence` | technologiearme Persistenzports, Konfiguration und Checkpoints | Core |
+| `regelsuche-persistence-hibernate` | PostgreSQL, Hibernate ORM/Search, Migrationen und relationale Repositories | Persistence und benötigte Fachmodule |
+| `regelsuche-autopilot` | Composition von Experiment-, Learning- und Campaign-Verträgen | Experiments, Learning |
+| `regelsuche-release` | Qualification, Evidence Profiles, Utility und Reproduktionsartefakte | explizite obere Fachmodule |
+| `regelsuche-cli` | projektunabhängige CLI-Primitiven und Optionsverarbeitung | keine Projektabhängigkeit |
+| `app` | Composition Root, Web-Workbench, konkrete CLI, Docker-/Runtime-Wiring | produktive Fachmodule und Adapter |
+| `regelsuche-plugin-api` | portable Regel- und Plugin-Verträge für externe Java-Consumer | Search |
+| `regelsuche-bom` | Versionsabgleich veröffentlichter Bibliotheken, ohne Laufzeitcode | keine Laufzeitabhängigkeit |
+| `regelsuche-quality` | Architektur-, Qualitäts- und Evidenzprüfer | Quellen und Berichte des Reaktors |
+| `regelsuche-quality-aggregate` | vollständige Qualitätsentscheidung aus frischen Reaktorberichten | Quality, App, Release |
+| `maven-build-contract` | Maven-, Workflow- und Release-Verträge | POMs und Buildquellen |
+| `regelsuche-browser-tests` | isolierte Browser- und Pixelprüfung | App und gepinnter Browser-Worker |
+| `regelsuche-integration-tests` | Datenbank- und Workbench-Containerintegration | App und Testcontainers |
+| `regelsuche-proof-tests` | tatsächliche Lean-/SMT-Prüfung | Benchmarks, App und gepinnte Solver |
+| `regelsuche-jmh` | isolierte Such-/E-Graph-Messungen | Search, E-Graph, Quality |
+| `regelsuche-sympy-jmh` | isolierte Messungen des SymPy-Adapters | Math SymPy, Math Algorithms, Quality |
+| `playwright-bootstrap` | Vorbereitung der Browserabhängigkeiten | keine fachliche Projektabhängigkeit |
 
 ## Build- und Auslieferungsstand
 
@@ -52,16 +62,17 @@ mvn --batch-mode --no-transfer-progress package
 Das standardmäßig aktive Profil `product-reactor` ergänzt die Basis um
 Hibernate-Persistenz, Autopilot, Release, Benchmarks, `app` und Qualitätsaggregation.
 `package` erzeugt JAR und ZIP/TAR-Distributionen unter `app/target/`.
-`-Pfull` aktiviert zusätzlich das Integrationstestmodul; `verify` verlangt die
+`-Pfull` aktiviert zusätzlich die vollständigen Prüfmodule; `verify` verlangt die
 jeweiligen Docker-/Solver-/Browser- und Release-Prüfvoraussetzungen. Die
 zusätzlichen Module `regelsuche-bom`, `regelsuche-quality`,
 `regelsuche-quality-aggregate` und `maven-build-contract` gehören ebenfalls zum
-Root-POM. Die Maven-Migration entfernt kein bestehendes geschütztes Gradle-Gate;
-die konkreten CI-Autoritäten stehen in [Testing](testing.md).
+Root-POM. Die konkreten Prüfprofile und Voraussetzungen stehen in
+[Testing](testing.md).
 
 Die externe SDK-Verwendung benötigt diesen Reaktor nicht: Das veröffentlichte
-[SDK-ZIP 0.5.2](java-sdk-quickstart.md) enthält ein Maven-Repository mit den elf
-öffentlichen SDK-Modulen, BOM und Parent-POM.
+[Maven-SDK 0.5.5](java-sdk-quickstart.md) wird über veröffentlichte Artefakte und
+die zugehörige BOM bezogen. Das [unabhängige Beispielprojekt](../reproduction/software/)
+führt drei Arbeitsabläufe ohne Produktreaktor aus.
 
 ## Schichten
 
@@ -91,31 +102,31 @@ Modul-Kante. Verbindliche Richtungen stehen in
 
 ## Mathematischer Kern
 
-`:regelsuche-core` bildet die innerste Grenze. Es enthält keine
+`regelsuche-core` bildet die innerste Grenze. Es enthält keine
 Datenbanktreiber, Webserver, Containerlogik, Polyglot-Runtime oder externen
 Prozessadapter.
 
-`:regelsuche-egraph`, `:regelsuche-search` und `:regelsuche-validation` bauen auf
+`regelsuche-egraph`, `regelsuche-search` und `regelsuche-validation` bauen auf
 dieser Grundlage auf, ohne die äußere Runtime zu kennen. Dadurch können
 Suchsemantik und mathematische Regeln unabhängig von Web und Persistenz getestet
 werden.
 
-Reine allgemeine Verfahren liegen in `:regelsuche-math-algorithms`. Technische
+Reine allgemeine Verfahren liegen in `regelsuche-math-algorithms`. Technische
 Mathematikadapter bleiben in eigenen Modulen. Insbesondere kapselt
-`:regelsuche-math-sympy` GraalPy, das eingebettete Python-Paket und den
+`regelsuche-math-sympy` GraalPy, das eingebettete Python-Paket und den
 CPython-Kontrolltransport hinter dem im Core definierten
 `FactorizationEngine`-Vertrag. Details stehen unter
 [Eingebettete SymPy-Faktorisierung](sympy-factorization-adapter.md).
 
 ## Generische Erweiterungsgrenze
 
-`:regelsuche-extension-api` hängt direkt nur von `:regelsuche-core` ab und
+`regelsuche-extension-api` hängt direkt nur von `regelsuche-core` ab und
 verwendet dessen API-Lifecycle-Annotationen. Die Verträge benötigen weder Search
-noch Discovery, Web oder Persistenz. `:regelsuche-extension-runtime` baut direkt
+noch Discovery, Web oder Persistenz. `regelsuche-extension-runtime` baut direkt
 nur auf der Extension API auf; es besitzt den Headless-Lifecycle, die
 transaktionale Katalogpublikation und die Zulassungsgrenze für externe JARs.
 
-Die bestehenden Anwendungsplugins in `:regelsuche-plugin-api` und die Discovery-
+Die bestehenden Anwendungsplugins in `regelsuche-plugin-api` und die Discovery-
 SPI sind dadurch noch nicht migriert. Die neuen Module dürfen diese oberen
 Schichten nicht als Rückabhängigkeit einführen. `ArchitectureBoundariesTest`
 prüft beide erlaubten direkten Kanten ausdrücklich. Öffentliche Verträge und
@@ -123,12 +134,12 @@ Laufzeitgrenzen beschreibt [Generische Erweiterungen](generic-extensions.md).
 
 ## Solver- und Benchmark-Grenze
 
-`:regelsuche-solver-ir` definiert mathematische Problem- und Ergebnisverträge.
-`:regelsuche-solver-portfolio` entscheidet über Backend-Ausführung, Budget und
+`regelsuche-solver-ir` definiert mathematische Problem- und Ergebnisverträge.
+`regelsuche-solver-portfolio` entscheidet über Backend-Ausführung, Budget und
 Aggregation. Ein Portfolio-Report ist Ausführungsevidence; mathematische
 Bestätigung bleibt an eine konkrete Solver Execution gebunden.
 
-`:regelsuche-benchmarks` darf Suchstrategien und externe Backends unter einem
+`regelsuche-benchmarks` darf Suchstrategien und externe Backends unter einem
 expliziten Parity-Vertrag verbinden. Es darf keine zweite Solver-IR und keinen
 universellen Capability-Score einführen.
 
@@ -138,17 +149,17 @@ Verifier-Grenze.
 
 ## Learning, Discovery, SDK und Experimente
 
-- `:regelsuche-learning` enthält portable Candidate- und Programmlernlogik;
-- `:regelsuche-discovery` enthält domänenneutrale Discovery- und Handoff-
+- `regelsuche-learning` enthält portable Candidate- und Programmlernlogik;
+- `regelsuche-discovery` enthält domänenneutrale Discovery- und Handoff-
   Verträge. Seine beweisführenden Domänen sehen nur den Solver-IR-Port;
   die echte Lean-Ausführung und unabhängige Rekonstruktion verbleiben im
   äußeren Solver-Portfolio-Adapter;
-- `:regelsuche-discovery-sdk` bietet darüber eine schmale externe Fassade,
+- `regelsuche-discovery-sdk` bietet darüber eine schmale externe Fassade,
   einen boilerplatearmen Domain-Builder und die Provider-SPI, ohne Web- oder
   Persistenzabhängigkeiten einzuführen;
-- `:regelsuche-experiments` beschreibt eingefrorene Inputs, Budgets, Runner und
+- `regelsuche-experiments` beschreibt eingefrorene Inputs, Budgets, Runner und
   Evidence-DAGs;
-- `:regelsuche-autopilot` komponiert diese Bausteine zu einer begrenzten
+- `regelsuche-autopilot` komponiert diese Bausteine zu einer begrenzten
   Campaign, ohne die inneren Verträge umzudefinieren.
 
 Das SDK ist eine äußere Benutzungsschicht. Es darf Statusbedeutungen,
@@ -159,9 +170,9 @@ nicht transitiv erhalten.
 
 ## Persistenzgrenze
 
-`:regelsuche-persistence` enthält Ports und Konfiguration ohne Hibernate oder
+`regelsuche-persistence` enthält Ports und Konfiguration ohne Hibernate oder
 Datenbanktreiber. Relationale Implementierung, Migration und Suchindex liegen
-in `:regelsuche-persistence-hibernate`.
+in `regelsuche-persistence-hibernate`.
 
 Datei-, Graph- und Webadapter, die nur für die konkrete Anwendung nötig sind,
 dürfen in `app` verbleiben, bis eine stabile allgemeine Portgrenze vorhanden
@@ -208,7 +219,7 @@ Ein neues Modul benötigt:
 - einen öffentlichen Port oder klar begrenzte API;
 - unabhängige Tests;
 - dokumentierte Auswirkungen auf Evidence und Versionierung;
-- Aktualisierung von Root-/Modul-POMs, den weiterhin benötigten Gradle-Verträgen, dieser Seite und
+- Aktualisierung von Root-/Modul-POMs, der betroffenen Maven-Prüfverträge, dieser Seite und
   [Dependency-Regeln](dependency-rules.md).
 
 Reine Verzeichnisorganisation oder die Umgehung eines bestehenden Zyklus ohne

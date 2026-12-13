@@ -405,6 +405,24 @@ def container_definition_failures(root: Path, manifest: dict[str, Any]) -> list[
             base = descriptor["javaImage"]
         except (OSError, ValueError, KeyError) as error:
             return [f"invalid v5 container environment: {error}"]
+        # verify_artifact still binds every Dockerfile byte to the frozen descriptor.
+        # v5 adds one internal bootstrap stage; its complete stage chain is fixed.
+        expected_stages = [
+            f"FROM {base} AS maven-bootstrap",
+            "FROM maven-bootstrap AS build",
+            "FROM build AS independent-reproduction",
+        ]
+        lines = [line.strip() for line in text.splitlines() if line.strip()]
+        if not lines or lines[0] != expected_stages[0]:
+            failures.append("container definition does not use the frozen base digest")
+        stages = [line for line in lines if line.split(maxsplit=1)[0].upper() == "FROM"]
+        if stages != expected_stages:
+            failures.append("v5 container definition differs from its frozen stage chain")
+        if environment.get("javaImage") != base:
+            failures.append("manifest Java image differs from the frozen base")
+        if environment.get("javaImageIndexDigest") != base.split("@", 1)[1]:
+            failures.append("manifest Java image digest differs from the frozen base")
+        return failures
     expected = f"FROM {base} AS build"
     lines = [line.strip() for line in text.splitlines() if line.strip()]
     if not lines or lines[0] != expected:

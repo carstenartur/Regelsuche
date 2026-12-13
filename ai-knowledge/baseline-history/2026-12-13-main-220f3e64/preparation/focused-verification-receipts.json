@@ -1,0 +1,92 @@
+[
+  {
+    "name": "red-missing-metric-guard",
+    "argv": [
+      "python3",
+      "run_regression_red_control.py"
+    ],
+    "cwd": "/home/agent/regelsuche-recovery/architecture/reconstructed-checkpoint",
+    "startedAt": "2026-12-13T13:28:10.942764+00:00",
+    "completedAt": "2026-12-13T13:28:11.165102+00:00",
+    "actualExitCode": 1,
+    "expectedExitCode": 1,
+    "log": {
+      "path": "/home/agent/regelsuche-recovery/architecture/reconstructed-checkpoint/red-control.log",
+      "bytes": 12650,
+      "sha256": "c4764e67b294e1b9fa657d57775f29f8fbb676ecc6dbd25422a373aa07b9c87e"
+    },
+    "verifier": {
+      "path": "/home/agent/regelsuche-recovery/architecture/reconstructed-checkpoint/verify_checkpoint.py",
+      "bytes": 48898,
+      "sha256": "66c51bd2803ff0a6e6429b7f4df1698e4796f3f9a1801022b0e706a411b90217"
+    },
+    "testSource": {
+      "path": "/home/agent/regelsuche-recovery/architecture/reconstructed-checkpoint/test_verify_checkpoint.py",
+      "bytes": 26474,
+      "sha256": "4299663830d205ff96b24585298fd3c565b0effc079d834f3216a4a0f7df7e03"
+    },
+    "fixtureBoundary": "Synthetic API/index/Maven receipt fixtures only; real fe1 ZIP test is archive integrity only. No Java/native projection or new checkpoint qualification."
+  },
+  {
+    "name": "final-focused-python",
+    "argv": [
+      "python3",
+      "-m",
+      "unittest",
+      "-v",
+      "test_verify_checkpoint"
+    ],
+    "cwd": "/home/agent/regelsuche-recovery/architecture/reconstructed-checkpoint",
+    "startedAt": "2026-12-13T13:28:11.165738+00:00",
+    "completedAt": "2026-12-13T13:28:12.377487+00:00",
+    "actualExitCode": 0,
+    "expectedExitCode": 0,
+    "log": {
+      "path": "/home/agent/regelsuche-recovery/architecture/reconstructed-checkpoint/focused-tests-receipted.log",
+      "bytes": 5401,
+      "sha256": "592864cb3075e3197d35d6f16fc430c543a66b8585dd8656e3a77cf9e5a33819"
+    },
+    "verifier": {
+      "path": "/home/agent/regelsuche-recovery/architecture/reconstructed-checkpoint/verify_checkpoint.py",
+      "bytes": 48898,
+      "sha256": "66c51bd2803ff0a6e6429b7f4df1698e4796f3f9a1801022b0e706a411b90217"
+    },
+    "testSource": {
+      "path": "/home/agent/regelsuche-recovery/architecture/reconstructed-checkpoint/test_verify_checkpoint.py",
+      "bytes": 26474,
+      "sha256": "4299663830d205ff96b24585298fd3c565b0effc079d834f3216a4a0f7df7e03"
+    },
+    "fixtureBoundary": "Synthetic API/index/Maven receipt fixtures only; real fe1 ZIP test is archive integrity only. No Java/native projection or new checkpoint qualification."
+  },
+  {
+    "name": "input-only-binding",
+    "argv": [
+      "python3",
+      "verify_checkpoint.py",
+      "--check-inputs",
+      "--repository",
+      "/workspace/scratch/c44db88610aa/Regelsuche-audit"
+    ],
+    "cwd": "/home/agent/regelsuche-recovery/architecture/reconstructed-checkpoint",
+    "startedAt": "2026-12-13T13:28:12.377858+00:00",
+    "completedAt": "2026-12-13T13:28:12.791775+00:00",
+    "actualExitCode": 0,
+    "expectedExitCode": 0,
+    "log": {
+      "path": "/home/agent/regelsuche-recovery/architecture/reconstructed-checkpoint/input-check-final.stdout.json",
+      "bytes": 2780,
+      "sha256": "7dbeb89053a801d2deaf08a129a5e81c9243ec6a2937380887673bbeee202be8"
+    },
+    "verifier": {
+      "path": "/home/agent/regelsuche-recovery/architecture/reconstructed-checkpoint/verify_checkpoint.py",
+      "bytes": 48898,
+      "sha256": "66c51bd2803ff0a6e6429b7f4df1698e4796f3f9a1801022b0e706a411b90217"
+    },
+    "testSource": {
+      "path": "/home/agent/regelsuche-recovery/architecture/reconstructed-checkpoint/test_verify_checkpoint.py",
+      "bytes": 26474,
+      "sha256": "4299663830d205ff96b24585298fd3c565b0effc079d834f3216a4a0f7df7e03"
+    },
+    "fixtureBoundary": "Synthetic API/index/Maven receipt fixtures only; real fe1 ZIP test is archive integrity only. No Java/native projection or new checkpoint qualification."
+  }
+]

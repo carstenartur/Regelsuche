@@ -1,7 +1,7 @@
 package de.regelsuche.api.searchgraph;
 
 import de.regelsuche.json.JsonWriter;
-import de.regelsuche.export.layout.MathLayoutJsonWriter;
+import de.regelsuche.presentation.MathLayoutJsonWriter;
 import java.util.Map;
 
 /**

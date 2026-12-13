@@ -106,8 +106,8 @@ class MavenFrozenReproductionEnvironmentContractTest {
         "810b9e604096226f573023db33eb90da59f74ebe9740f8d8ebf9812d7bbfe56f");
 
     private static final Map<String, String> V5_SHA256 = Map.of(
-        INDEPENDENT_V5_DOCKERFILE, "267072cbcdc7d4b3ef0d17bdf5007bf9360972db608caf0b126b960080fb9b92",
-        "reproduction/environments/v5/environment.json", "b01be07b4e95d9702647ef69072bb290435b010bba80a1ef38e300f93d7446f3",
+        INDEPENDENT_V5_DOCKERFILE, "3ffdf36df67dde61e157b7f18a6b67b5ada034e774a72b87844cb6ab8d3d8d4b",
+        "reproduction/environments/v5/environment.json", "7818927ceebe14ae25177e0c1fc5abcb8e97bcc4522d0823c618f208761b8969",
         "docs/schemas/regelsuche-independent-reproduction-artifact-v5.schema.json", "defa567cb62a1cce92471f30627218d1f3127631d1c8ff7a5a7be8927f79c957",
         "docs/schemas/regelsuche-independent-reproduction-receipt-v5.schema.json", "16f8cc0800db23f437de30bfdd937d88af175f1c88a4cf8e91521f413e57cb8f");
 

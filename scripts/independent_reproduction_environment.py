@@ -52,7 +52,7 @@ RECEIPT_SCHEMA_V4 = (
 ENVIRONMENT_CONTRACTS = {
     ARTIFACT_V5: {
         "descriptorSource": "reproduction/environments/v5/environment.json",
-        "descriptorSha256": "sha256:b01be07b4e95d9702647ef69072bb290435b010bba80a1ef38e300f93d7446f3",
+        "descriptorSha256": "sha256:7818927ceebe14ae25177e0c1fc5abcb8e97bcc4522d0823c618f208761b8969",
         "dockerfile": "reproduction/environments/v5/Dockerfile.reproduction",
         "artifactSchemaSource": "docs/schemas/regelsuche-independent-reproduction-artifact-v5.schema.json",
         "receiptSchemaSource": "docs/schemas/regelsuche-independent-reproduction-receipt-v5.schema.json",

@@ -1,0 +1,99 @@
+{
+  "schema": "regelsuche.direct-verifier-invocation/v1",
+  "argv": [
+    "python3",
+    "/home/agent/regelsuche-recovery/architecture/reconstructed-checkpoint/verify_checkpoint_skipped_job_times.py",
+    "--rules",
+    "/home/agent/regelsuche-recovery/architecture/reconstructed-checkpoint/prepared-rules.json",
+    "--request",
+    "/home/agent/regelsuche-recovery/architecture/next-accepted-checkpoint-1704/request.actual.json",
+    "--stage-name",
+    "pr1704-main-220f3e644202-run-49113224404-a1-skipped-times-v2",
+    "--project"
+  ],
+  "cwd": "/workspace/scratch/c44db88610aa/Regelsuche-audit",
+  "stageName": "pr1704-main-220f3e644202-run-49113224404-a1-skipped-times-v2",
+  "recordedBeforeInvocationAt": "2026-12-13T14:59:59.632102+00:00",
+  "toolStartObservation": {
+    "current_time": "2026-12-13 14:59:59 UTC"
+  },
+  "toolEndObservation": {
+    "current_time": "2026-12-13 15:00:06 UTC"
+  },
+  "initialToolResult": {
+    "chunk_id": "44403d",
+    "wall_time_seconds": 1.000800136,
+    "session_id": 66376,
+    "original_token_count": 0,
+    "output": ""
+  },
+  "actualToolResult": {
+    "chunk_id": "7bc506",
+    "wall_time_seconds": 4.2199e-05,
+    "exit_code": 0,
+    "original_token_count": 0,
+    "output": ""
+  },
+  "normalProcessExit": true,
+  "exitCode": 0,
+  "terminatedByTool": false,
+  "signal": null,
+  "tool": {
+    "path": "/home/agent/regelsuche-recovery/architecture/reconstructed-checkpoint/verify_checkpoint_skipped_job_times.py",
+    "bytes": 49265,
+    "sha256": "63219bd6a0793348ca68638be4671540e1d9606c20fbf489518cfb3abdd582b0"
+  },
+  "profile": {
+    "path": "/home/agent/regelsuche-recovery/architecture/reconstructed-checkpoint/prepared-rules.json",
+    "bytes": 10225,
+    "sha256": "af55421683d512a8ed99ce5adaf0f162842830a70e3c0a042ac961a788ddfff4"
+  },
+  "request": {
+    "path": "/home/agent/regelsuche-recovery/architecture/next-accepted-checkpoint-1704/request.actual.json",
+    "bytes": 1649,
+    "sha256": "ce956c2c56a759a8f00e77f3b785b2850d21d2d8634b5ae056bc805ec43eaefd"
+  },
+  "after": {
+    "tool": {
+      "path": "/home/agent/regelsuche-recovery/architecture/reconstructed-checkpoint/verify_checkpoint_skipped_job_times.py",
+      "bytes": 49265,
+      "sha256": "63219bd6a0793348ca68638be4671540e1d9606c20fbf489518cfb3abdd582b0"
+    },
+    "profile": {
+      "path": "/home/agent/regelsuche-recovery/architecture/reconstructed-checkpoint/prepared-rules.json",
+      "bytes": 10225,
+      "sha256": "af55421683d512a8ed99ce5adaf0f162842830a70e3c0a042ac961a788ddfff4"
+    },
+    "request": {
+      "path": "/home/agent/regelsuche-recovery/architecture/next-accepted-checkpoint-1704/request.actual.json",
+      "bytes": 1649,
+      "sha256": "ce956c2c56a759a8f00e77f3b785b2850d21d2d8634b5ae056bc805ec43eaefd"
+    }
+  },
+  "stdout": {
+    "path": "/home/agent/regelsuche-recovery/architecture/next-accepted-checkpoint-1704/root-execution/pr1704-main-220f3e644202-run-49113224404-a1-skipped-times-v2/root-verifier-stdout.log",
+    "bytes": 215,
+    "sha256": "d734ed8ac2f210550b9d2c8ab0275cfca2533cee981c84a8b3b3ee6987bafa77"
+  },
+  "stderr": {
+    "path": "/home/agent/regelsuche-recovery/architecture/next-accepted-checkpoint-1704/root-execution/pr1704-main-220f3e644202-run-49113224404-a1-skipped-times-v2/root-verifier-stderr.log",
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "stageVerification": {
+    "path": "/home/agent/regelsuche-recovery/architecture/reconstructed-checkpoint/staging/pr1704-main-220f3e644202-run-49113224404-a1-skipped-times-v2/verification.json",
+    "bytes": 892,
+    "sha256": "5ac8d12d2f95601a3027fb52a45474a5f2eb7707f28a151d0fdc3bf2ed1d8f9c"
+  },
+  "nativeProjectionExecuted": true,
+  "nativeProjectionVerified": true,
+  "checkpointReadyForReview": true,
+  "baselineInstalled": false,
+  "priorFailedAttempt": {
+    "stageName": "pr1704-main-220f3e644202-run-49113224404-a1",
+    "toolSha256": "66c51bd2803ff0a6e6429b7f4df1698e4796f3f9a1801022b0e706a411b90217",
+    "exitCode": 1,
+    "nativeProjectionExecuted": false,
+    "receiptSha256": "458be3e867c5359d5a53ca94c5cd3ae511df3d4d1c600a9e1b831d317a99d9f1"
+  }
+}

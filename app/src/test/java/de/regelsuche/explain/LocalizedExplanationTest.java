@@ -6,7 +6,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import de.regelsuche.api.PathReplayDto;
 import de.regelsuche.discovery.DiscoveredTransformation;
 import de.regelsuche.discovery.TransformationStep;
-import de.regelsuche.export.layout.AstAriaRenderer;
+import de.regelsuche.presentation.AstAriaRenderer;
 import de.regelsuche.validation.CandidateProofStatus;
 import de.regelsuche.scoring.ExpressionScore;
 import de.regelsuche.transform.RewriteKind;
@@ -148,7 +148,7 @@ class LocalizedExplanationTest {
     void mathReplayContainsAriaDescriptions() {
         PathReplayDto dto = PathReplayDto.from(samplePath(), new ExplanationService());
         for (PathReplayDto.ReplayStep step : dto.steps()) {
-            de.regelsuche.export.layout.MathLayout layout = step.layout();
+            de.regelsuche.presentation.MathLayout layout = step.layout();
             assertFalse(layout.ariaLabel().isBlank(),
                 "Every ReplayStep layout must carry a non-blank aria-label for screen readers");
         }

@@ -1,5 +1,7 @@
 package de.regelsuche.export;
 
+import de.regelsuche.export.model.ExportBundle;
+
 import de.regelsuche.api.IdentityReportDto;
 import de.regelsuche.api.searchgraph.SearchGraphDto;
 import de.regelsuche.api.searchgraph.SearchGraphEdgeDto;

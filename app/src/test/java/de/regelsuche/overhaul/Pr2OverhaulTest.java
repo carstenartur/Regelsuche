@@ -12,7 +12,7 @@ import de.regelsuche.equivalence.SymPyEquivalenceService;
 import de.regelsuche.example.AlgebraicExampleGenerator;
 import de.regelsuche.export.DefaultTransformationExportService;
 import de.regelsuche.export.DefaultTransformationImportService;
-import de.regelsuche.export.ExportBundle;
+import de.regelsuche.export.model.ExportBundle;
 import de.regelsuche.export.TransformationImportService;
 import de.regelsuche.graph.GraphEdge;
 import de.regelsuche.graph.InMemoryExpressionGraphStore;

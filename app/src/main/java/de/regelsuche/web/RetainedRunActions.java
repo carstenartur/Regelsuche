@@ -1,5 +1,8 @@
 package de.regelsuche.web;
 
+import de.regelsuche.http.BoundedRequestBody;
+import de.regelsuche.http.StreamingJsonRequestBody;
+
 import static de.regelsuche.discovery.representation.RepresentationDiscoveryArtifactReference.ArtifactRole.CANDIDATE_DOSSIERS;
 
 import com.fasterxml.jackson.core.StreamReadFeature;

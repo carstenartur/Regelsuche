@@ -1,5 +1,7 @@
 package de.regelsuche.export;
 
+import de.regelsuche.export.model.ExportBundle;
+
 /**
  * Imports a previously exported {@link ExportBundle} from JSON.
  *

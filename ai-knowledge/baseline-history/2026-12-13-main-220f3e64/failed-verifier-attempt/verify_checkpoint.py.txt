@@ -1,0 +1,799 @@
+#!/usr/bin/env python3
+"""NEW reconstruction after environment loss. Offline verification; staging only.
+
+This is not the lost d199d76d verifier. It never writes to the project, fetches Git,
+changes a policy, supplies candidate metrics, or installs a baseline. Raw GitHub
+metadata must be independently acquired and reviewed; JSON is not a signature.
+"""
+from __future__ import annotations
+
+import argparse
+import copy
+import datetime as dt
+import gzip
+import hashlib
+import json
+import math
+import os
+from pathlib import Path, PurePosixPath
+import re
+import stat
+import subprocess
+import sys
+import zipfile
+
+ROOT = Path(__file__).resolve().parent
+RECOVERY = ROOT.parent
+REFERENCE = "fe1d329996e93ca08e16a5294f494d7cb7ed07c8"
+OLD_CARRIER = "c40e11aa20038720edcd00539fa7c35a1318807b"
+CARRIER = "4a2868741efc0cbb8a2159df19361195ed904025"
+CARRIER_TREE = "e748513ac763f3f7967ca51e694804af5d7c71cf"
+OLD_RULES_HASH = "26cb2c5a6ea4d6fea33a055cb6528ce51e7a684fb885a4c0fad85a0e0ea97e64"
+MANIFEST_HASH = "90624bc1a0289d5a2804b300c716141a85595d7315550b788266d164214fd4b9"
+HISTORY_PREFIX = "ai-knowledge/baseline-history/"
+BASELINE = "ai-knowledge/complexity-baseline.json"
+RETENTION = "regelsuche-release/src/main/resources/quality-collection/retention-map.json"
+NATIVE_POLICY = "config/quality/ai-knowledge-maven-policy.json"
+NATIVE_METRICS = (
+    "estimatedContextTokens", "conceptRadius", "dependencyRadius", "knowledgeDensity",
+    "contextLocality", "compressionRatio", "aiCognitiveComplexity", "aiCognitiveDebt", "aiContextDebt",
+)
+SNAPSHOT_FIELDS = {"schemaVersion", "contextDebtModelVersion", *NATIVE_METRICS}
+METADATA_KEYS = {
+    "acceptedCommit", "testedMergeCommit", "mainRef", "pullRequest",
+    "workflowRun", "jobs", "checkRuns", "artifacts",
+}
+REQUEST_KEYS = {
+    "schema", "repository", "repositoryFullName", "acceptedCommit", "testedMergeCommit",
+    "prHeadCommit", "prNumber", "qualificationEvent", "workflowRunId", "workflowRunAttempt",
+    "artifactId", "artifactZip", "metadata",
+}
+BOOTSTRAP_DELTA = {
+    "maven-build-contract/src/test/java/de/regelsuche/build/MavenIndependentReproductionBootstrapTest.java",
+    "scripts/test-independent-reproduction-container.py", "scripts/verify-independent-reproduction.py",
+}
+
+
+class VerificationError(Exception):
+    pass
+
+
+def require(condition, message):
+    if not condition:
+        raise VerificationError(message)
+
+
+def sha(data):
+    return hashlib.sha256(data).hexdigest()
+
+
+def blob_id(data):
+    return hashlib.sha1(b"blob " + str(len(data)).encode("ascii") + b"\0" + data).hexdigest()
+
+
+def describe(path):
+    path = Path(path)
+    data = path.read_bytes()
+    return {"path": str(path), "bytes": len(data), "sha256": sha(data)}
+
+
+def json_pairs(pairs):
+    result = {}
+    for key, value in pairs:
+        require(key not in result, "Duplicate JSON object key: " + key)
+        result[key] = value
+    return result
+
+
+def parse_json(data, name="JSON"):
+    def reject_constant(value):
+        raise VerificationError("Non-finite JSON constant in " + name + ": " + value)
+    try:
+        return json.loads(data, object_pairs_hook=json_pairs, parse_constant=reject_constant)
+    except (ValueError, UnicodeError) as error:
+        raise VerificationError("Invalid " + name + ": " + str(error)) from error
+
+
+def read_json(path):
+    return parse_json(Path(path).read_bytes(), str(path))
+
+
+def write_json(path, value):
+    Path(path).write_text(json.dumps(value, indent=2, allow_nan=False) + "\n", encoding="utf-8")
+
+
+def whole(value, name, minimum=0):
+    require(type(value) is int and value >= minimum, "Invalid integer " + name)
+    return value
+
+
+def number(value, name):
+    require(type(value) in (int, float), "Invalid finite number " + name)
+    try:
+        finite = math.isfinite(value) and math.isfinite(float(value))
+    except OverflowError:
+        finite = False
+    require(finite, "Invalid finite number " + name)
+    return value
+
+
+def relative_path(value):
+    require(isinstance(value, str) and value and "\\" not in value and "\0" not in value,
+            "Invalid relative path")
+    path = PurePosixPath(value)
+    require(value != "." and not path.is_absolute() and path.as_posix() == value and
+            all(part not in ("", ".", "..") for part in path.parts), "Noncanonical relative path: " + value)
+    return value
+
+
+def commit_id(value, name):
+    require(isinstance(value, str) and re.fullmatch(r"[0-9a-f]{40}", value), "Invalid full commit: " + name)
+    return value
+
+
+def timestamp(value, name):
+    require(isinstance(value, str), "Missing timestamp: " + name)
+    try:
+        result = dt.datetime.fromisoformat(value.replace("Z", "+00:00"))
+    except ValueError as error:
+        raise VerificationError("Invalid timestamp: " + name) from error
+    require(result.utcoffset() is not None, "Timezone missing: " + name)
+    return result
+
+
+def exact_map(actual, expected, name):
+    """Numeric equality may allow int/double, but never bool as an integer."""
+    require(type(actual) is dict and set(actual) == set(expected), "Different fields: " + name)
+    for key, value in expected.items():
+        other = actual[key]
+        if type(value) is bool:
+            require(type(other) is bool and other is value, "Different boolean: " + name + "." + key)
+        elif type(value) in (int, float):
+            number(other, name + "." + key)
+            require(other == value, "Different number: " + name + "." + key)
+        else:
+            require(type(other) is type(value) and other == value, "Different value: " + name + "." + key)
+
+
+class Git:
+    def __init__(self, repository):
+        self.repository = Path(repository).resolve(strict=True)
+        self.env = dict(os.environ, GIT_NO_LAZY_FETCH="1", GIT_OPTIONAL_LOCKS="0", GIT_TERMINAL_PROMPT="0")
+
+    def run(self, *args):
+        result = subprocess.run(["git", "-c", "core.hooksPath=/dev/null", *args],
+                                cwd=self.repository, env=self.env, stdout=subprocess.PIPE,
+                                stderr=subprocess.PIPE, timeout=60, check=False)
+        require(result.returncode == 0, "Read-only Git command failed: " + " ".join(args) +
+                " (exit " + str(result.returncode) + "): " + result.stderr.decode(errors="replace")[:1500])
+        return result.stdout
+
+    def identity(self, revision):
+        commit_id(revision, "Git revision")
+        require(self.run("rev-parse", revision + "^{commit}").decode().strip() == revision,
+                "Git object is not exact commit")
+        values = self.run("show", "-s", "--format=%H%n%T%n%P", revision).decode().splitlines()
+        return {"sha": values[0], "tree": values[1], "parents": values[2].split() if len(values) > 2 else []}
+
+    def read(self, revision, path):
+        return self.run("show", commit_id(revision, "revision") + ":" + relative_path(path))
+
+    def tracked(self, revision):
+        result = {}
+        for item in self.run("ls-tree", "-rz", "--full-tree", commit_id(revision, "revision")).split(b"\0"):
+            if item:
+                info, name = item.split(b"\t", 1)
+                mode, kind, oid = info.decode().split()
+                path = relative_path(name.decode("utf-8"))
+                require(path not in result, "Duplicate Git tree path")
+                result[path] = {"mode": mode, "kind": kind, "oid": oid}
+        return result
+
+
+def binding(data):
+    return {"bytes": len(data), "sha256": sha(data)}
+
+
+def verify_binding(data, expected, name):
+    require(type(expected) is dict and whole(expected.get("bytes"), name + " bytes") == len(data)
+            and expected.get("sha256") == sha(data), "Byte/hash binding differs: " + name)
+
+
+def historical_identity(items):
+    result = {}
+    for item in items:
+        name = Path(item["path"]).name
+        require(name not in result, "Duplicate historical runtime name: " + name)
+        result[name] = {"bytes": item["bytes"], "sha256": item["sha256"]}
+    return result
+
+
+def build_profile(git):
+    """Rebind paths/carrier only; verify frozen original profile before any output."""
+    old_bytes = (RECOVERY / "exact-source/prepared-rules.json").read_bytes()
+    require(sha(old_bytes) == OLD_RULES_HASH, "Original c40 prepared rules differ")
+    old = parse_json(old_bytes)
+    require(git.identity(CARRIER)["tree"] == CARRIER_TREE, "Reviewed new carrier tree differs")
+    actual_delta = set(git.run("diff", "--name-only", OLD_CARRIER, CARRIER).decode().splitlines())
+    require(actual_delta == BOOTSTRAP_DELTA, "Carrier refresh exceeds reviewed bootstrap delta")
+    profile = copy.deepcopy(old)
+    profile["purpose"] = "NEW reconstructed preparation after environment loss; pending independent review; no accepted checkpoint or candidate metric values."
+    profile["reviewedMavenCarrierCommit"] = CARRIER
+    profile["reviewedMavenCarrierTree"] = CARRIER_TREE
+    profile["reconstruction"] = {"oldRulesSha256": OLD_RULES_HASH, "oldCarrier": OLD_CARRIER,
+                                 "reviewedChangedPaths": sorted(BOOTSTRAP_DELTA),
+                                 "lostOriginalVerifierSha256": "d199d76d5abc16dec2590a91185a67d133aea1d3e0bc7a924b79583047667b1c"}
+    for path, expected in old["originalPolicyFiles"].items():
+        before, after = git.read(REFERENCE, path), git.read(CARRIER, path)
+        verify_binding(before, expected, path)
+        require(before == after, "Original measurement file changed: " + path)
+    require(len(old["originalPolicyFiles"]) == 7, "Seven-policy authority differs")
+    for path, expected in old["mavenMeasurementCarriers"].items():
+        before, after = git.read(OLD_CARRIER, path), git.read(CARRIER, path)
+        verify_binding(before, expected, path)
+        require(path in BOOTSTRAP_DELTA or before == after, "Unreviewed measurement carrier change: " + path)
+        profile["mavenMeasurementCarriers"][path] = binding(after)
+    for path in sorted(BOOTSTRAP_DELTA):
+        profile["mavenMeasurementCarriers"][path] = binding(git.read(CARRIER, path))
+    reference_tree, carrier_tree = git.tracked(REFERENCE), git.tracked(CARRIER)
+    history = {p: v for p, v in reference_tree.items() if p.startswith(HISTORY_PREFIX)}
+    require(history and {p: v for p, v in carrier_tree.items() if p.startswith(HISTORY_PREFIX)} == history,
+            "Original checkpoint history changed")
+    require(git.read(CARRIER, BASELINE) == git.read(REFERENCE, BASELINE) and
+            carrier_tree[BASELINE] == reference_tree[BASELINE], "Active old baseline changed")
+    for path in old["originalPolicyFiles"]:
+        require(reference_tree[path] == carrier_tree[path], "Original policy Git mode/blob differs: " + path)
+    require(parse_json(git.read(CARRIER, NATIVE_POLICY)) == old["nativePolicy"], "Native policy changed")
+    require(sha(git.read(CARRIER, old["workflowPath"])) == old["workflowSha256"], "Reviewed workflow differs")
+    manifest_bytes = (RECOVERY / "original-historical/historical-projection-sources-dependencies.json").read_bytes()
+    require(sha(manifest_bytes) == MANIFEST_HASH == old["historicalManifestSha256"], "Historical manifest differs")
+    require(manifest_bytes == git.read(REFERENCE, old["historicalManifestGitPath"]), "Manifest Git binding differs")
+    historical = parse_json(manifest_bytes)
+    for group in ("sources", "dependencies"):
+        require(historical_identity(old[group]) == historical_identity(historical[group]), "Historical runtime bindings differ")
+        relocated = []
+        for item in historical[group]:
+            name = Path(item["path"]).name
+            if group == "dependencies":
+                path = RECOVERY / "runtime" / name
+            elif name == "ProjectionDriver.java":
+                path = RECOVERY / "original-historical" / name
+                require(path.read_bytes() == git.read(REFERENCE, old["historicalDriverPath"]), "Historical driver differs")
+            else:
+                path = RECOVERY / "remote-immutable-inputs/verified-inputs" / name
+            verify_binding(path.read_bytes(), item, name)
+            relocated.append(describe(path))
+        profile[group] = relocated
+    engine = RECOVERY / "runtime/core-0.1.10.jar"
+    verify_binding(engine.read_bytes(), old["nativeEngineJar"], "Native released engine")
+    profile["nativeEngineJar"] = describe(engine)
+    profile["jdk"] = "/home/agent/regelsuche-tools/jdk-25.0.5.1+2"
+    profile["runtimeExecutables"] = {n: describe(Path(profile["jdk"]) / "bin" / n) for n in ("java", "javac")}
+    profile["unchangedHistoricalFiles"] = len(history)
+    profile["requiredPrNumber"] = 1704
+    return profile
+
+
+def verify_runtime(rules):
+    historical = read_json(RECOVERY / "original-historical/historical-projection-sources-dependencies.json")
+    for group in ("sources", "dependencies"):
+        require(historical_identity(rules[group]) == historical_identity(historical[group]), "Runtime identity differs")
+        for item in rules[group]:
+            verify_binding(Path(item["path"]).read_bytes(), item, item["path"])
+    verify_binding(Path(rules["nativeEngineJar"]["path"]).read_bytes(), rules["nativeEngineJar"], "Engine JAR")
+    verify_binding(Path(rules["nativeEngineJar"]["path"]).read_bytes(), rules["nativePolicy"]["release"], "Policy engine JAR")
+    for name in ("java", "javac"):
+        executable = Path(rules["jdk"]) / "bin" / name
+        verify_binding(executable.read_bytes(), rules["runtimeExecutables"][name], name)
+        require(os.access(executable, os.X_OK), "JDK executable unavailable: " + name)
+    return {"extractorVersion": rules["extractorVersion"], "extractorCommit": rules["extractorCommit"],
+            "historicalManifestSha256": MANIFEST_HASH,
+            "historicalManifest": describe(RECOVERY / "original-historical/historical-projection-sources-dependencies.json"),
+            "sources": rules["sources"], "dependencies": rules["dependencies"],
+            "engine": rules["nativeEngineJar"], "executables": rules["runtimeExecutables"],
+            "allOriginalHashesMatch": True, "nativeProjectionExecuted": False}
+
+
+def validate_request(request, rules):
+    require(type(request) is dict and set(request) == REQUEST_KEYS, "Unexpected or missing request fields")
+    require(request["schema"] == "regelsuche.accepted-checkpoint-request/v1", "Wrong request schema")
+    require(request["repositoryFullName"] == rules["repositoryFullName"], "Wrong repository")
+    for field in ("acceptedCommit", "testedMergeCommit", "prHeadCommit"):
+        commit_id(request[field], field)
+    for field in ("prNumber", "workflowRunId", "workflowRunAttempt", "artifactId"):
+        whole(request[field], field, 1)
+    require(request["prNumber"] == rules["requiredPrNumber"] and request["prHeadCommit"] == CARRIER,
+            "PR identity is outside the reviewed carrier")
+    require(request["qualificationEvent"] in ("pull_request", "push"), "Unsupported qualification event")
+    require(type(request["metadata"]) is dict and set(request["metadata"]) == METADATA_KEYS, "Incomplete raw metadata")
+    for field in ("repository", "artifactZip"):
+        require(isinstance(request[field], str) and Path(request[field]).is_absolute(), "Expected absolute " + field)
+    for key, path in request["metadata"].items():
+        require(isinstance(path, str) and Path(path).is_absolute() and Path(path).is_file(), "Missing metadata: " + key)
+
+
+def api_identity(value):
+    require(type(value) is dict, "Commit API response is not an object")
+    sha_value = commit_id(value.get("sha"), "API commit")
+    trees = [x["sha"] for x in (value.get("tree"), value.get("commit", {}).get("tree")) if type(x) is dict]
+    require(trees and len(set(trees)) == 1, "Missing or conflicting API commit trees")
+    tree = commit_id(trees[0], "API tree")
+    require(type(value.get("parents")) is list, "API parents missing")
+    parents = [commit_id(x.get("sha"), "API parent") for x in value["parents"]]
+    return {"sha": sha_value, "tree": tree, "parents": parents}
+
+
+def verify_source_parity(request, metadata, git):
+    accepted, tested = git.identity(request["acceptedCommit"]), git.identity(request["testedMergeCommit"])
+    require(api_identity(metadata["acceptedCommit"]) == accepted, "Accepted commit API/Git mismatch")
+    require(api_identity(metadata["testedMergeCommit"]) == tested, "Test-merge API/Git mismatch")
+    require(accepted["tree"] == tested["tree"] and accepted["parents"] == tested["parents"] and
+            len(accepted["parents"]) == 2 and accepted["parents"][1] == request["prHeadCommit"],
+            "Accepted merge differs from qualified merge tree/ordered parents")
+    main = metadata["mainRef"]
+    if "ref" in main:
+        require(main["ref"] == "refs/heads/main" and main.get("object", {}).get("sha") == accepted["sha"], "Main ref differs")
+    else:
+        require(main.get("name") == "main" and main.get("commit", {}).get("sha") == accepted["sha"], "Main branch differs")
+    pr = metadata["pullRequest"]
+    require(type(pr.get("number")) is int and pr["number"] == request["prNumber"] and
+            pr.get("merged") is True and pr.get("state") == "closed" and pr.get("merge_commit_sha") == accepted["sha"] and
+            pr.get("head", {}).get("sha") == request["prHeadCommit"] and pr.get("base", {}).get("ref") == "main" and
+            pr.get("base", {}).get("repo", {}).get("full_name") == request["repositoryFullName"], "PR is not the actual accepted merge")
+    timestamp(pr.get("merged_at"), "PR merge time")
+    return {"acceptedCommit": accepted["sha"], "testedMerge": tested["sha"],
+            "acceptedIdentity": accepted, "testedMergeIdentity": tested, "identicalTree": accepted["tree"],
+            "orderedParents": accepted["parents"], "prHead": request["prHeadCommit"], "pr": request["prNumber"],
+            "mergedAt": pr["merged_at"], "mainRefSnapshotVerified": True}
+
+
+def complete_list(container, key):
+    require(type(container) is dict and type(container.get(key)) is list, "Missing raw API list: " + key)
+    values = container[key]
+    require(whole(container.get("total_count"), key + " total_count") == len(values), "Truncated API list: " + key)
+    ids = [whole(item.get("id"), key + " id", 1) for item in values]
+    require(len(set(ids)) == len(ids), "Duplicate API id: " + key)
+    return values
+
+
+def verify_ci(request, metadata, rules, parity):
+    run = metadata["workflowRun"]
+    run_id, attempt, event = request["workflowRunId"], request["workflowRunAttempt"], request["qualificationEvent"]
+    head = request["prHeadCommit"] if event == "pull_request" else request["acceptedCommit"]
+    require(type(run.get("id")) is int and run["id"] == run_id and type(run.get("run_attempt")) is int and
+            run["run_attempt"] == attempt and run.get("event") == event and run.get("head_sha") == head and
+            run.get("repository", {}).get("full_name") == rules["repositoryFullName"] and
+            run.get("path") == rules["workflowPath"] and run.get("status") == "completed" and
+            run.get("conclusion") == "success", "Run is not the complete qualified authority")
+    merged = timestamp(parity["mergedAt"], "merge")
+    run_started = timestamp(run.get("run_started_at"), "run started")
+    if event == "push":
+        require(run.get("head_branch") == "main" and run_started >= merged, "Push qualification is not post-merge main")
+    jobs = complete_list(metadata["jobs"], "jobs")
+    expected = {name: "success" for name in rules["requiredSuccessfulJobs"]}
+    expected.update({name: "skipped" for name in rules["optionalJobNames"]})
+    expected[rules["publishJobName"]] = "skipped" if event == "pull_request" else "success"
+    require(len(jobs) == len(expected) and {j.get("name") for j in jobs} == set(expected), "Job authorities differ or duplicate")
+    by_id = {}
+    for job in jobs:
+        require(type(job.get("run_id")) is int and job["run_id"] == run_id and job.get("status") == "completed" and
+                job.get("conclusion") == expected[job["name"]], "Incomplete/failed required job: " + job["name"])
+        for key, value in (("run_attempt", attempt), ("head_sha", head)):
+            if key in job:
+                require(type(job[key]) is type(value) and job[key] == value, "Job run/head mismatch: " + key)
+        start, end = timestamp(job.get("started_at"), "job started"), timestamp(job.get("completed_at"), "job completed")
+        require(run_started <= start <= end and (event != "pull_request" or end <= merged), "Job timing is not qualified before merge")
+        by_id[job["id"]] = job
+    aggregate = next(j for j in jobs if j["name"] == "Checkout-local ciCheck")
+    steps = aggregate.get("steps")
+    require(type(steps) is list, "Aggregate steps absent")
+    for name in rules["requiredAggregateSteps"]:
+        matches = [step for step in steps if step.get("name") == name]
+        require(len(matches) == 1 and matches[0].get("status") == "completed" and
+                matches[0].get("conclusion") == "success", "Required aggregate step not successful: " + name)
+    checks = complete_list(metadata["checkRuns"], "check_runs")
+    linked = {}
+    prefix = "https://github.com/" + rules["repositoryFullName"] + "/actions/runs/" + str(run_id) + "/job/"
+    for check in checks:
+        require(check.get("head_sha") == head and check.get("status") == "completed" and
+                check.get("conclusion") in ("success", "skipped"), "Head check is not complete and successful/optional")
+        url = check.get("details_url") or ""
+        if "/actions/runs/" + str(run_id) + "/" in url:
+            require(url.startswith(prefix) and re.fullmatch(r"[0-9]+(?:\?[^#]*)?", url[len(prefix):]), "Unrecognized qualified check URL")
+            job_id = int(url[len(prefix):].split("?", 1)[0])
+            require(job_id in by_id and job_id not in linked, "Duplicate or unmatched run check")
+            job = by_id[job_id]
+            require(check["name"] == job["name"] and check["conclusion"] == job["conclusion"], "Run check/job differs")
+            linked[job_id] = check["id"]
+    require(set(linked) == set(by_id), "Missing head check for an authority job")
+    return {"runId": run_id, "attempt": attempt, "event": event, "head": head,
+            "completeJobs": len(jobs), "successfulJobs": [j["name"] for j in jobs if j["conclusion"] == "success"],
+            "skippedJobs": [j["name"] for j in jobs if j["conclusion"] == "skipped"],
+            "completeHeadChecks": len(checks), "aggregateJob": aggregate["id"],
+            "requiredAggregateSteps": rules["requiredAggregateSteps"], "postMergeMainPushClaimed": event == "push"}
+
+
+def verify_unchanged_policies(git, accepted, rules):
+    reference_tree, tree = git.tracked(REFERENCE), git.tracked(accepted)
+    carrier_tree = git.tracked(CARRIER)
+    original_history = {p: v for p, v in reference_tree.items() if p.startswith(HISTORY_PREFIX)}
+    require({p: v for p, v in tree.items() if p.startswith(HISTORY_PREFIX)} == original_history, "Historical authority changed")
+    files = {}
+    for group in ("originalPolicyFiles", "mavenMeasurementCarriers"):
+        for path, expected in rules[group].items():
+            authority = reference_tree if group == "originalPolicyFiles" else carrier_tree
+            require(tree.get(path) == authority.get(path), "Policy/carrier mode/blob changed: " + path)
+            content = git.read(accepted, path)
+            verify_binding(content, expected, path)
+            files[path] = {**binding(content), "gitBlobSha1": tree[path]["oid"]}
+    baseline = git.read(accepted, BASELINE)
+    require(baseline == git.read(REFERENCE, BASELINE) and tree[BASELINE] == reference_tree[BASELINE],
+            "Accepted predecessor changed its own old baseline")
+    require(sha(git.read(accepted, rules["workflowPath"])) == rules["workflowSha256"], "Qualified workflow carrier differs")
+    for path in (rules["historicalManifestGitPath"], rules["historicalDriverPath"]):
+        require(git.read(accepted, path) == git.read(REFERENCE, path), "Historical projection authority differs")
+    return {"referenceCommit": REFERENCE, "reviewedCarrier": CARRIER, "acceptedCommit": accepted,
+            "originalPolicyCount": len(rules["originalPolicyFiles"]), "unchangedHistoricalFiles": len(original_history),
+            "files": files, "originalFiles": {p: files[p] for p in rules["originalPolicyFiles"]},
+            "historicalFilesPreserved": len(original_history),
+            "previousReference": binding(baseline), "workflowSha256": rules["workflowSha256"],
+            "allByteIdentical": True}, tree
+
+
+def archive_digest(path):
+    h, length = hashlib.sha256(), 0
+    with Path(path).open("rb") as stream:
+        for block in iter(lambda: stream.read(1024 * 1024), b""):
+            length += len(block)
+            h.update(block)
+    return {"path": str(path), "bytes": length, "sha256": h.hexdigest()}
+
+
+def verify_zip_members(archive, expected_revision, expected_tree, tracked, retention, select_paths):
+    """All ZIP entries, all index members, every tracked original blob; no extraction."""
+    with zipfile.ZipFile(archive) as zip_file:
+        infos = zip_file.infolist()
+        names = [entry.filename for entry in infos]
+        require(len(names) == len(set(names)), "Duplicate ZIP member")
+        for info in infos:
+            relative_path(info.filename)
+            require(not info.is_dir() and not info.flag_bits & 1 and
+                    not stat.S_ISLNK(info.external_attr >> 16), "Unsupported ZIP member: " + info.filename)
+        require({"index.json", "index.md"} <= set(names), "Collection wrappers missing")
+        raw_index = zip_file.read("index.json")
+        index = parse_json(raw_index, "acceptance index")
+        require(index.get("schema") == "regelsuche.quality.acceptance-evidence-index/v1" and
+                index.get("completeness") == "COMPLETE" and index.get("problems") == [], "Collection incomplete")
+        checkout = index.get("checkout", {})
+        require(checkout.get("revision") == expected_revision and checkout.get("tree") == expected_tree and
+                checkout.get("trackedChangesPresent") is False, "Collection checkout identity differs/dirty")
+        sections = index.get("sections")
+        require(type(sections) is dict and set(sections) == set(retention["sections"]), "Retention sections differ")
+        required_tracked = set(retention["policies"])
+        for name, spec in retention["sections"].items():
+            require(sections[name].get("availability") == "RETAINED", "Section not retained: " + name)
+            for key in ("policyFiles", "supportFiles"):
+                require(sections[name].get(key) == spec[key], "Section source map differs: " + name + "." + key)
+                required_tracked.update(spec[key])
+        entries = index.get("files")
+        require(type(entries) is list and entries, "Empty/missing collection file index")
+        indexed, tracked_receipts, selected = {}, {}, {}
+        for entry in entries:
+            source, path = relative_path(entry.get("sourcePath")), relative_path(entry.get("path"))
+            require(source not in indexed and path == "files/" + source, "Duplicate/aliased collection source: " + source)
+            require(path in names, "Indexed member missing: " + path)
+            data = zip_file.read(path)
+            require(whole(entry.get("bytes"), source + " bytes") == len(data) and
+                    entry.get("sha256") == "sha256:" + sha(data), "Indexed length/hash differs: " + source)
+            indexed[source] = {"path": path, **binding(data)}
+            if source in tracked:
+                expected = tracked[source]
+                require(expected["kind"] == "blob" and expected["mode"] in ("100644", "100755") and
+                        blob_id(data) == expected["oid"], "Tracked source blob differs: " + source)
+                tracked_receipts[source] = {**binding(data), "gitBlobSha1": expected["oid"]}
+            if source in select_paths:
+                selected[source] = data
+        require(set(names) == {e["path"] for e in indexed.values()} | {"index.json", "index.md"}, "Unindexed ZIP members")
+        require(required_tracked <= set(tracked_receipts), "Required tracked policy/support file missing")
+        require(set(select_paths) <= set(selected), "Requested original native inputs missing")
+        for reports in retention["reports"].values():
+            for path, schema, status_key, fields in reports:
+                require(path in indexed, "Required report absent: " + path)
+                report = parse_json(zip_file.read(indexed[path]["path"]), path)
+                if schema is not None:
+                    require(type(report) is dict and report.get("schema") == schema, "Report schema differs: " + path)
+                if status_key is not None:
+                    require(type(report) is dict and status_key in report, "Report status field missing: " + path)
+                require(not fields or type(report) is dict and set(fields) <= set(report), "Report fields missing: " + path)
+        wrappers = {p: binding(zip_file.read(p)) for p in ("index.json", "index.md")}
+        return {"verifiedFiles": len(indexed), "trackedGitBlobMatches": len(tracked_receipts),
+                "indexedFiles": indexed, "trackedPaths": tracked_receipts, "collectionWrappers": wrappers,
+                "completeRetentionIsNotGateSuccess": True}, selected, raw_index
+
+
+def verify_artifact(request, metadata, rules, parity, git, tracked):
+    artifacts = complete_list(metadata["artifacts"], "artifacts")
+    matches = [a for a in artifacts if a["id"] == request["artifactId"]]
+    require(len(matches) == 1, "Artifact id missing/ambiguous")
+    artifact = matches[0]
+    require(artifact.get("name") == rules["artifactName"] and artifact.get("expired") is False, "Wrong/expired acceptance artifact")
+    run = artifact.get("workflow_run", {})
+    head = request["prHeadCommit"] if request["qualificationEvent"] == "pull_request" else request["acceptedCommit"]
+    require(type(run.get("id")) is int and run["id"] == request["workflowRunId"] and run.get("head_sha") == head,
+            "Artifact run/source differs")
+    aggregates = [j for j in complete_list(metadata["jobs"], "jobs") if j.get("name") == "Checkout-local ciCheck"]
+    require(len(aggregates) == 1, "Artifact aggregate authority missing/ambiguous")
+    aggregate = aggregates[0]
+    created = timestamp(artifact.get("created_at"), "artifact creation")
+    require(timestamp(aggregate.get("started_at"), "aggregate start") <= created <=
+            timestamp(aggregate.get("completed_at"), "aggregate completion"),
+            "Artifact was not created by this qualification attempt")
+    digest = archive_digest(request["artifactZip"])
+    require(whole(artifact.get("size_in_bytes"), "Artifact byte length", 1) == digest["bytes"] and
+            artifact.get("digest") == "sha256:" + digest["sha256"], "Original ZIP digest/length differs")
+    collection_revision = request["testedMergeCommit"] if request["qualificationEvent"] == "pull_request" else request["acceptedCommit"]
+    retention = parse_json(git.read(request["acceptedCommit"], RETENTION))
+    native = rules["nativeDirectory"]
+    select = {BASELINE, NATIVE_POLICY, *(native + f for f in ("index.json", "complexity.json", "check.json", "native-maven-extraction.json"))}
+    verified, selected, raw_index = verify_zip_members(request["artifactZip"], collection_revision,
+                                                       parity["identicalTree"], tracked, retention, select)
+    return {"archive": digest, "archiveBytes": digest["bytes"], "archiveSha256": digest["sha256"],
+            "artifactId": artifact["id"], **verified}, selected, raw_index
+
+
+def original_snapshot_binding(complexity):
+    require(type(complexity) is dict, "Original complexity is not an object")
+    result = {"schemaVersion": 1}
+    for field in NATIVE_METRICS:
+        require(field in complexity, "Missing original numeric snapshot field: " + field)
+        result[field] = float(number(complexity[field], "original " + field))
+    footprint = complexity.get("contextFootprint")
+    require(type(footprint) is dict and "schemaVersion" in footprint, "Missing original contextFootprint.schemaVersion")
+    schema = number(footprint["schemaVersion"], "original contextFootprint.schemaVersion")
+    require(schema == 3, "Original context footprint differs from prepared schema 3")
+    result["contextDebtModelVersion"] = "context-footprint-v" + str(int(schema))
+    return result
+
+
+def method_thresholds(policy):
+    return {**{k: policy[k] for k in ("maxMethodCognitiveComplexity", "maxMethodCyclomaticComplexity",
+                                      "maxAverageMethodCognitiveComplexity", "maxAverageMethodCyclomaticComplexity")},
+            "maxMethodsAboveCognitiveThreshold": 2147483647, "maxMethodsAboveCyclomaticThreshold": 2147483647}
+
+
+def trend_thresholds(policy):
+    return {k: policy[k] for k in ("maxCognitiveDebtIncrease", "maxConceptRadiusIncrease", "maxContextTokenIncrease", "failOnWarnings")}
+
+
+def verify_native_reports(selected, rules):
+    native = rules["nativeDirectory"]
+    index, complexity, check, receipt = [parse_json(selected[native + name], name) for name in
+                                        ("index.json", "complexity.json", "check.json", "native-maven-extraction.json")]
+    policy_bytes = selected[NATIVE_POLICY]
+    policy = parse_json(policy_bytes)
+    require(policy == rules["nativePolicy"], "Retained native policy differs")
+    require(receipt.get("schema") == "regelsuche.native-ai-extraction/v1" and
+            receipt.get("engine") == "org.aiknowledge.core.AiKnowledgeRunner.verify" and
+            receipt.get("engineVersion") == policy["release"]["version"] and
+            receipt.get("engineSha256") == policy["release"]["sha256"] and receipt.get("policySha256") == sha(policy_bytes),
+            "Original native receipt engine/policy binding differs")
+    for filename, field in (("index.json", "indexSha256"), ("complexity.json", "complexitySha256"), ("check.json", "checkSha256")):
+        require(receipt.get(field) == sha(selected[native + filename]), "Native receipt report hash differs: " + filename)
+    snapshot_binding = original_snapshot_binding(complexity)
+    require(check.get("passed") is True and check.get("trendPassed") is True and
+            type(check.get("trendViolationCount")) is int and check["trendViolationCount"] == 0 and
+            check.get("violations") == [] and check.get("knowledgeQualityGates", {}).get("passed") is True,
+            "Original native decision/trend did not pass completely")
+    exact_map(check.get("trendThresholds"), trend_thresholds(policy), "original trend thresholds")
+    exact_map(check.get("methodComplexityThresholds"), method_thresholds(policy), "original method thresholds")
+    exact_map({k: check.get(k) for k in ("maxCognitiveDebt", "failOnWarnings")},
+              {k: policy[k] for k in ("maxCognitiveDebt", "failOnWarnings")}, "original debt policy")
+    exact_map(complexity.get("thresholds"), {**method_thresholds(policy), "maxCognitiveDebt": policy["maxCognitiveDebt"],
+              "failOnWarnings": policy["failOnWarnings"], "modelProfileDirectory": "ai-knowledge"}, "original complexity thresholds")
+    require(type(complexity.get("schemaVersion")) is int and complexity["schemaVersion"] == 1 and
+            type(index.get("schemaVersion")) is int and index["schemaVersion"] == 1, "Native report schema differs")
+    require(type(complexity.get("codeComplexity")) is dict and check.get("codeComplexity") == complexity["codeComplexity"] and
+            check.get("contextFootprint") == complexity["contextFootprint"], "Original check/complexity measurements differ")
+    costs = complexity.get("aiCostDrivers", {})
+    drivers = costs.get("tokenCostDrivers")
+    require(type(drivers) is dict and set(drivers) == set(rules["tokenWeights"]), "Native count driver fields differ")
+    total = 0
+    for category, weight in rules["tokenWeights"].items():
+        driver = drivers[category]
+        count = whole(driver.get("count"), category + " count")
+        require(type(driver.get("tokenWeight")) is int and driver["tokenWeight"] == weight and
+                type(driver.get("estimatedTokens")) is int and driver["estimatedTokens"] == count * weight and
+                type(index.get("counts", {}).get(category)) is int and index["counts"][category] == count, "Native count binding differs: " + category)
+        total += count * weight
+    require(number(costs.get("estimatedContextTokens"), "cost total") == total == snapshot_binding["estimatedContextTokens"], "Native weighted cardinality differs")
+    previous = parse_json(selected[BASELINE])
+    verify_snapshot(previous, "original previous reference")
+    return {"originalPassed": True, "originalTrendPassed": True, "originalTrendViolationCount": 0,
+            "originalCheckPassed": True, "originalOwnReferenceTrendPassed": True,
+            "policySha256": sha(policy_bytes), "engineSha256": policy["release"]["sha256"],
+            "engine": policy["release"], "allNineNumericOriginalFieldsValidated": True,
+            "originalSnapshotBinding": snapshot_binding, "weightedCounts": drivers, "estimatedContextTokens": total,
+            "previousReference": binding(selected[BASELINE]), "unchangedThresholds": trend_thresholds(policy)}, check, complexity
+
+
+def verify_snapshot(snapshot, name):
+    require(type(snapshot) is dict and set(snapshot) == SNAPSHOT_FIELDS, "Incomplete eleven-field " + name)
+    require(type(snapshot["schemaVersion"]) is int and snapshot["schemaVersion"] == 1 and
+            snapshot["contextDebtModelVersion"] == "context-footprint-v3", "Wrong schema/model: " + name)
+    for field in NATIVE_METRICS:
+        number(snapshot[field], name + "." + field)
+
+
+def verify_projection(snapshot, trend, previous, complexity, rules):
+    verify_snapshot(snapshot, "native snapshot")
+    verify_snapshot(previous, "previous reference")
+    exact_map(snapshot, original_snapshot_binding(complexity), "all eleven original snapshot mappings")
+    require(type(trend.get("schemaVersion")) is int and trend["schemaVersion"] == 1 and
+            trend.get("baselinePresent") is True and trend.get("passed") is True and
+            type(trend.get("violationCount")) is int and trend["violationCount"] == 0 and
+            trend.get("violations") == [] and trend.get("warnings") == [], "Native trend did not pass with complete comparable original baseline")
+    exact_map(trend.get("thresholds"), trend_thresholds(rules["nativePolicy"]), "native trend thresholds")
+    exact_map(trend.get("current"), snapshot, "native trend current")
+    exact_map(trend.get("baseline"), {k: v for k, v in previous.items() if k != "schemaVersion"}, "complete native baseline")
+    require(type(trend.get("deltas")) is dict and set(trend["deltas"]) == set(NATIVE_METRICS), "Native trend omitted a metric")
+    for field in NATIVE_METRICS:
+        before, now = float(previous[field]), float(snapshot[field])
+        absolute = now - before
+        percent = (0.0 if now == 0.0 else 100.0) if before == 0.0 else absolute * 100.0 / abs(before)
+        exact_map(trend["deltas"][field], {"baseline": before, "current": now, "absolute": absolute, "percent": percent}, "native delta " + field)
+    return {"allElevenFieldsBoundToOriginal": True, "allNineDeltasBound": True,
+            "completeComparablePreviousReference": True, "originalPolicyUnchanged": True, "nativeTrendPassed": True}
+
+
+def run_retained(command, stage, log_name, commands):
+    environment = dict(os.environ)
+    for key in ("JAVA_TOOL_OPTIONS", "JDK_JAVA_OPTIONS", "_JAVA_OPTIONS", "CLASSPATH"):
+        environment.pop(key, None)
+    record = {"argv": command, "cwd": str(stage), "log": log_name,
+              "startedAt": dt.datetime.now(dt.timezone.utc).isoformat()}
+    commands.append(record)
+    try:
+        with (stage / log_name).open("wb") as log:
+            process = subprocess.run(command, cwd=stage, env=environment, stdout=log, stderr=subprocess.STDOUT,
+                                     timeout=60, check=False)
+        record["exitCode"] = process.returncode
+    except subprocess.TimeoutExpired:
+        record["exitCode"] = None
+        record["timedOut"] = True
+        raise VerificationError("Bounded projection command timed out: " + log_name)
+    finally:
+        record["completedAt"] = dt.datetime.now(dt.timezone.utc).isoformat()
+        if (stage / log_name).exists():
+            record["logBinding"] = describe(stage / log_name)
+        write_json(stage / "projection-commands.json", commands)
+    require(record["exitCode"] == 0, "Projection command failed, actual exit " + str(record["exitCode"]) + ": " + log_name)
+
+
+def project(stage, rules, selected, complexity):
+    verify_runtime(rules)
+    classes, seed = stage / "projection-classes", stage / "previous-seed"
+    classes.mkdir()
+    seed.mkdir()
+    (seed / "complexity-baseline.json").write_bytes(selected[BASELINE])
+    cp = os.pathsep.join(item["path"] for item in rules["dependencies"])
+    java, javac = (str(Path(rules["jdk"]) / "bin" / n) for n in ("java", "javac"))
+    commands = []
+    run_retained([javac, "-J-Xmx128m", "-J-XX:ActiveProcessorCount=1", "--release", "17", "-cp", cp,
+                  "-d", str(classes), *[item["path"] for item in rules["sources"]]], stage, "projection-compile.log", commands)
+    run_retained([java, "-Xmx128m", "-XX:ActiveProcessorCount=1", "-cp", str(classes) + os.pathsep + cp,
+                  "org.aiknowledge.core.ProjectionDriver", str(stage / "native-inputs/complexity.json"),
+                  str(stage / "native-inputs/check.json"), str(seed), str(stage / "metrics-snapshot.json"),
+                  str(stage / "accepted-trend.json")], stage, "projection.log", commands)
+    compiled = [{**describe(path), "path": path.relative_to(classes).as_posix()} for path in sorted(classes.rglob("*.class"))]
+    write_json(stage / "projection-sources-dependencies.json", {"extractorVersion": rules["extractorVersion"],
+               "extractorCommit": rules["extractorCommit"], "sources": rules["sources"], "dependencies": rules["dependencies"],
+               "classes": compiled, "freshCompilation": True, "compileRelease": 17})
+    runtime = {"executables": rules["runtimeExecutables"], "boundedHeapMiB": 128, "activeProcessorCount": 1}
+    for name, executable in (("java", java), ("javac", javac)):
+        result = subprocess.run([executable, "-version"], stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+                                timeout=30, check=False, env={k: v for k, v in os.environ.items() if k not in
+                                ("JAVA_TOOL_OPTIONS", "JDK_JAVA_OPTIONS", "_JAVA_OPTIONS", "CLASSPATH")})
+        require(result.returncode == 0, "Cannot retain runtime identity")
+        runtime[name] = {"exitCode": result.returncode, "version": result.stdout.decode(errors="strict")}
+    write_json(stage / "runtime.json", runtime)
+    result = verify_projection(read_json(stage / "metrics-snapshot.json"), read_json(stage / "accepted-trend.json"),
+                               parse_json(selected[BASELINE]), complexity, rules)
+    result.update({"snapshotSha256": sha((stage / "metrics-snapshot.json").read_bytes()),
+                   "previousReferenceSha256": sha(selected[BASELINE]),
+                   "originalAcceptedSnapshotBytesDownloaded": False})
+    write_json(stage / "projection-verification.json", result)
+    return result
+
+
+def new_stage(name, repository):
+    require(re.fullmatch(r"[a-zA-Z0-9][a-zA-Z0-9_.-]{0,100}", name) is not None, "Invalid stage name")
+    staging = ROOT / "staging"
+    require(not staging.is_symlink() and not ROOT.is_relative_to(Path(repository).resolve()), "Stage must be outside repository")
+    staging.mkdir(exist_ok=True)
+    require(staging.resolve() == staging, "Staging path is redirected")
+    stage = staging / name
+    stage.mkdir(exist_ok=False)
+    return stage
+
+
+def execute(request_path, stage_name, do_project, rules_path):
+    request_bytes, rules_bytes = Path(request_path).read_bytes(), Path(rules_path).read_bytes()
+    request, rules = parse_json(request_bytes), parse_json(rules_bytes)
+    validate_request(request, rules)
+    git = Git(request["repository"])
+    require(rules == build_profile(git), "Prepared rules differ from reconstructed reviewed-input profile")
+    stage = new_stage(stage_name, request["repository"])
+    verification = {"schema": "regelsuche.accepted-checkpoint-verification/v1", "verified": False,
+                    "reconstructedVerifier": describe(__file__), "preparedRules": binding(rules_bytes),
+                    "preparedRulesSha256": sha(rules_bytes),
+                    "repositoryWritten": False, "baselineInstalled": False, "nativeProjectionExecuted": False}
+    try:
+        (stage / "original-request.json").write_bytes(request_bytes)
+        (stage / "prepared-rules.json").write_bytes(rules_bytes)
+        (stage / "original-api-metadata").mkdir()
+        metadata = {}
+        for key, path in request["metadata"].items():
+            data = Path(path).read_bytes()
+            metadata[key] = parse_json(data, key)
+            (stage / "original-api-metadata" / (key + ".json")).write_bytes(data)
+        runtime = verify_runtime(rules)
+        write_json(stage / "verified-runtime-inputs.json", runtime)
+        parity = verify_source_parity(request, metadata, git)
+        write_json(stage / "source-parity.json", parity)
+        ci = verify_ci(request, metadata, rules, parity)
+        write_json(stage / "ci-qualification.json", ci)
+        unchanged, tracked = verify_unchanged_policies(git, request["acceptedCommit"], rules)
+        write_json(stage / "unchanged-policies.json", unchanged)
+        artifact, selected, raw_index = verify_artifact(request, metadata, rules, parity, git, tracked)
+        write_json(stage / "artifact-verification.json", artifact)
+        (stage / "accepted-index.json.gz").write_bytes(gzip.compress(raw_index, mtime=0))
+        (stage / "native-inputs").mkdir()
+        for name in ("index.json", "complexity.json", "check.json", "native-maven-extraction.json"):
+            (stage / "native-inputs" / name).write_bytes(selected[rules["nativeDirectory"] + name])
+        (stage / "previous-reference.json").write_bytes(selected[BASELINE])
+        native, check, complexity = verify_native_reports(selected, rules)
+        write_json(stage / "native-report-verification.json", native)
+        if do_project:
+            verification["nativeProjectionExecuted"] = True
+            project(stage, rules, selected, complexity)
+        verification.update({"verified": True, "acceptedCommit": request["acceptedCommit"],
+                             "nativeProjectionVerified": do_project, "checkpointReadyForReview": do_project,
+                             "automaticInstallationSupported": False})
+    except Exception as error:
+        verification["failure"] = {"type": type(error).__name__, "message": str(error)}
+        raise
+    finally:
+        verification["completedAt"] = dt.datetime.now(dt.timezone.utc).isoformat()
+        write_json(stage / "verification.json", verification)
+    return stage
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--rules", type=Path, default=ROOT / "prepared-rules.json")
+    parser.add_argument("--check-inputs", action="store_true")
+    parser.add_argument("--repository", type=Path)
+    parser.add_argument("--request", type=Path)
+    parser.add_argument("--stage-name")
+    parser.add_argument("--project", action="store_true")
+    args = parser.parse_args()
+    try:
+        if args.check_inputs:
+            require(args.repository is not None and not args.request and not args.project and not args.stage_name,
+                    "Input preparation must be separate from accepted verification")
+            rules = read_json(args.rules)
+            require(rules == build_profile(Git(args.repository)), "Prepared rules differ")
+            print(json.dumps({"inputHashesVerified": True, "runtime": verify_runtime(rules),
+                              "acceptedCheckpointQualified": False, "nativeProjectionExecuted": False}))
+        else:
+            require(args.request is not None and args.stage_name is not None, "Request and fresh stage-name required")
+            stage = execute(args.request, args.stage_name, args.project, args.rules)
+            print(json.dumps({"stage": str(stage), "nativeProjectionRequested": args.project, "repositoryWritten": False}))
+        return 0
+    except (VerificationError, OSError, KeyError, TypeError, zipfile.BadZipFile, subprocess.TimeoutExpired) as error:
+        print(json.dumps({"verified": False, "error": str(error), "type": type(error).__name__}), file=sys.stderr)
+        return 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())

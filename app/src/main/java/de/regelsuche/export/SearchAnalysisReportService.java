@@ -1,5 +1,7 @@
 package de.regelsuche.export;
 
+import de.regelsuche.presentation.AstLatexRenderer;
+
 import de.regelsuche.api.IdentityReportDto;
 import de.regelsuche.api.searchgraph.SearchGraphDto;
 import de.regelsuche.api.searchgraph.SearchGraphStatsDto;

@@ -1,7 +1,7 @@
 package de.regelsuche.moves.enumerate;
 
-import de.regelsuche.moves.MoveParameter;
-import de.regelsuche.moves.MoveParameterKind;
+import de.regelsuche.moves.model.MoveParameter;
+import de.regelsuche.moves.model.MoveParameterKind;
 import java.util.ArrayList;
 import java.util.List;
 
