@@ -35,6 +35,38 @@ consumers, JMH executions and frozen polynomial studies are reused. The native A
 dependency graph and CycloneDX producers have their own aggregate executions.
 None of these is replaced by the adapters in this document.
 
+## Maven dependency submission and the GitHub setting
+
+The explicit [Maven dependency submission workflow](../.github/workflows/maven-dependency-submission.yml)
+runs on pushes to `main` and by manual dispatch on `main` in
+`carstenartur/Regelsuche`. It checks out the triggering commit, uses Temurin JDK 25
+and the Maven dependency cache, and invokes the official
+[Maven submission action at the pinned v6.0.1 commit](https://github.com/advanced-security/maven-dependency-submission-action/tree/a64327a7329c9939cf675e458452febe1894a70c)
+with `-Pfull`. Its `depgraph-maven-plugin:4.0.3:graph` invocation collects the
+reactor's dependency POMs; it adds no compile, test, package, install or verify
+phase. Dependency or submission failures fail the job. A required internal
+snapshot build would be an integration failure to investigate, not permission to
+add another full build. The existing managed-submission settings preserve the
+HTTPS Central repository identity and external HTTP blocker.
+
+GitHub's separate **Automatic dependency submission** service still recognizes
+the retained Gradle manifests. It creates Maven and Gradle runs under one managed
+workflow; adding this explicit Maven workflow does not disable that service.
+Complete the switch in this order:
+
+1. Let this workflow successfully submit the full Maven snapshot for a `main`
+   commit. Check the submission action's successful snapshot message and the
+   repository's dependency graph for that commit.
+2. In repository **Settings → Advanced Security → Dependency graph**, set only
+   **Automatic dependency submission** to **Disabled**. Leave **Dependency graph**,
+   Dependabot alerts and Dependabot security updates enabled. The explicit Maven
+   workflow continues to submit through the dependency submission API.
+
+Change and verify this repository security setting separately after the successful
+submission. A workflow commit does not change it. GitHub documents the
+[automatic service's repository-wide setting](https://docs.github.com/en/code-security/how-tos/secure-your-supply-chain/secure-your-dependencies/submit-dependencies-automatically)
+and the [explicit dependency submission API](https://docs.github.com/en/code-security/how-tos/secure-your-supply-chain/secure-your-dependencies/use-dependency-submission-api).
+
 ## Reproduction builds are deliberately smaller than product verification
 
 For each of two independently admitted source copies, the reproduction gate runs:

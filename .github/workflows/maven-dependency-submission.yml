@@ -1,0 +1,52 @@
+name: Maven dependency submission
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: maven-dependency-submission-main
+  cancel-in-progress: false
+
+jobs:
+  submit-maven:
+    name: Submit the full Maven dependency graph
+    if: >-
+      github.repository == 'carstenartur/Regelsuche' &&
+      github.ref == 'refs/heads/main'
+    runs-on: ubuntu-22.04
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    env:
+      MAVEN_OPTS: -Xms64m -Xmx512m
+    steps:
+      - name: Checkout the triggering main commit
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+
+      - name: Set up JDK 25 and the Maven dependency cache
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: '25'
+          verify-signature: true
+          cache: maven
+          cache-dependency-path: |
+            **/pom.xml
+            .mvn/maven.config
+            .mvn/managed-submission-settings.xml
+
+      - name: Generate and submit the full Maven dependency snapshot
+        # This action collects POM dependencies; it does not compile or test the reactor.
+        uses: advanced-security/maven-dependency-submission-action@a64327a7329c9939cf675e458452febe1894a70c # v6.0.1
+        with:
+          settings-file: .mvn/managed-submission-settings.xml
+          maven-args: --no-transfer-progress --strict-checksums --global-settings .mvn/managed-submission-settings.xml -Pfull
+          correlator: regelsuche-maven-full

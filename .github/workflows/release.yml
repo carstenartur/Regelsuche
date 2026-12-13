@@ -392,28 +392,6 @@ jobs:
         run: |
           set -euo pipefail
 
-          validate_archive_root() {
-            local format="$1"
-            local archive="$2"
-            local expected_prefix="$3"
-            local entries entry
-            if [[ "$format" == 'zip' ]]; then
-              entries=$(unzip -Z1 "$archive")
-            else
-              entries=$(tar -tf "$archive")
-            fi
-            if [[ -z "$entries" ]]; then
-              echo "::error::Archive is empty: $archive"
-              return 1
-            fi
-            while IFS= read -r entry; do
-              if [[ "$entry" != "${expected_prefix}"* ]]; then
-                echo "::error::Archive entry outside ${expected_prefix}: ${entry}"
-                return 1
-              fi
-            done <<< "$entries"
-          }
-
           rm -rf release-artifacts
           mkdir -p release-artifacts
 
@@ -428,23 +406,56 @@ jobs:
             fi
           done
 
-          if ! unzip -p "$JAR" META-INF/MANIFEST.MF | tr -d '\r' |
-               grep -Fqx "Implementation-Version: ${VERSION}"; then
-            echo "::error::Application JAR does not expose Implementation-Version ${VERSION}"
-            exit 1
-          fi
-          validate_archive_root zip "$ZIP" "regelsuche-${VERSION}/"
-          validate_archive_root tar "$TAR" "regelsuche-${VERSION}/"
+          # Inspect archive metadata and bytes without extracting or executing members.
+          # Isolated mode keeps checkout files and PYTHONPATH out of stdlib imports.
+          python3 -I - "$VERSION" "$JAR" "$TAR" "$ZIP" <<'PY'
+          import sys
+          import tarfile
+          import zipfile
+          from pathlib import Path
+
+          version, jar_path, tar_path, zip_path = sys.argv[1:]
+
+          def require_members(path, members, prefix=None):
+              if not members:
+                  raise SystemExit(f"::error::Archive is empty: {path}")
+              if prefix is not None:
+                  for member in members:
+                      if not member.startswith(prefix):
+                          raise SystemExit(f"::error::Archive entry outside {prefix}: {member}")
+
+          def inspect_zip(path, prefix=None, check_crc=False):
+              with zipfile.ZipFile(path, "r") as archive:
+                  require_members(path, archive.namelist(), prefix)
+                  if check_crc:
+                      invalid = archive.testzip()
+                      if invalid is not None:
+                          raise SystemExit(f"::error::Invalid ZIP member in {path}: {invalid}")
+
+          try:
+              with zipfile.ZipFile(jar_path, "r") as archive:
+                  manifest = archive.read("META-INF/MANIFEST.MF").replace(b"\r", b"").split(b"\n")
+                  if f"Implementation-Version: {version}".encode() not in manifest:
+                      raise SystemExit(f"::error::Application JAR does not expose Implementation-Version {version}")
+              inspect_zip(zip_path, f"regelsuche-{version}/")
+              with tarfile.open(tar_path, "r:*") as archive:
+                  members = [member.name.rstrip("/") + "/" if member.isdir() else member.name
+                             for member in archive.getmembers()]
+                  require_members(tar_path, members, f"regelsuche-{version}/")
+              if Path("config/sdk/public-api.json").is_file():
+                  inspect_zip(f"app/target/regelsuche-sdk-{version}.zip", f"regelsuche-sdk-{version}/")
+                  inspect_zip(f"app/target/regelsuche-optimization-sdk-{version}.zip", check_crc=True)
+          except Exception as error:
+              raise SystemExit(f"::error::Invalid release archive: {error}") from error
+          PY
 
           cp "$JAR" "$TAR" "$ZIP" release-artifacts/
           if [[ -f config/sdk/public-api.json ]]; then
             SDK="app/target/regelsuche-sdk-${VERSION}.zip"
             test -s "$SDK"
-            validate_archive_root zip "$SDK" "regelsuche-sdk-${VERSION}/"
             cp "$SDK" release-artifacts/
             OPTIMIZATION_SDK="app/target/regelsuche-optimization-sdk-${VERSION}.zip"
             test -s "$OPTIMIZATION_SDK"
-            unzip -tq "$OPTIMIZATION_SDK"
             cp "$OPTIMIZATION_SDK" release-artifacts/
           fi
           {

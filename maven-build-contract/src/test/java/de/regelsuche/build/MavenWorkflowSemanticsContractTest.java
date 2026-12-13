@@ -13,6 +13,7 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ArrayNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
+import com.fasterxml.jackson.dataformat.yaml.YAMLFactory;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
@@ -150,14 +151,18 @@ class MavenWorkflowSemanticsContractTest {
         "python3 -B scripts/package-optimization-sdk.py \\"
     );
 
+    // Platform-only inspection of archive metadata and bytes, never extraction.
+    private static final String RELEASE_ARCHIVE_INSPECTION_COMMAND =
+        "python3 -I - \"$VERSION\" \"$JAR\" \"$TAR\" \"$ZIP\" <<'PY'";
+
     @Test
     void repositoryWorkflowsSatisfyTheCheckoutOwnedContract()
             throws IOException {
         VerificationResult result = verify(repositoryRoot());
 
-        assertEquals(2, result.workflowCount());
+        assertEquals(3, result.workflowCount());
         assertEquals(1, result.verificationWorkflowCount());
-        assertEquals(1, result.platformWorkflowCount());
+        assertEquals(2, result.platformWorkflowCount());
         assertEquals("Checkout-local ciCheck", result.requiredCheck());
         System.out.println(
             "workflowSemantics=VERIFIED workflows="
@@ -169,6 +174,46 @@ class MavenWorkflowSemanticsContractTest {
                 + " platform="
                 + result.platformWorkflowCount()
         );
+    }
+
+    @Test
+    void mavenDependencySubmissionIsRestrictedToMainWithoutAnotherBuild()
+            throws IOException {
+        JsonNode workflow = new ObjectMapper(new YAMLFactory()).readTree(
+            repositoryRoot().resolve(".github/workflows/maven-dependency-submission.yml").toFile());
+        Set<String> triggers = new TreeSet<>();
+        workflow.required("on").fieldNames().forEachRemaining(triggers::add);
+        assertEquals(Set.of("push", "workflow_dispatch"), triggers);
+        assertEquals("main", workflow.at("/on/push/branches/0").asText());
+        assertEquals(1, workflow.at("/on/push/branches").size());
+        assertEquals("read", workflow.at("/permissions/contents").asText());
+        assertEquals(1, workflow.required("permissions").size());
+        assertEquals(1, workflow.required("jobs").size());
+        JsonNode job = workflow.at("/jobs/submit-maven");
+        assertEquals("github.repository == 'carstenartur/Regelsuche' && github.ref == 'refs/heads/main'",
+            job.required("if").asText().strip().replaceAll("\\s+", " "));
+        assertEquals("write", job.at("/permissions/contents").asText());
+        assertEquals(1, job.required("permissions").size());
+        assertFalse(job.has("continue-on-error"));
+        JsonNode steps = job.required("steps");
+        assertEquals(3, steps.size(), "checkout, Java/cache setup and graph submission only");
+        for (JsonNode step : steps) {
+            assertFalse(step.has("run"), "submission must not add another reactor build");
+            assertFalse(step.has("continue-on-error"), "failed submission must fail the job");
+        }
+        assertEquals("${{ github.sha }}", steps.get(0).at("/with/ref").asText());
+        assertFalse(steps.get(0).at("/with/persist-credentials").asBoolean(true));
+        assertEquals("25", steps.get(1).at("/with/java-version").asText());
+        assertEquals("temurin", steps.get(1).at("/with/distribution").asText());
+        assertEquals("maven", steps.get(1).at("/with/cache").asText());
+        assertTrue(steps.get(1).at("/with/verify-signature").asBoolean());
+        assertEquals("advanced-security/maven-dependency-submission-action@a64327a7329c9939cf675e458452febe1894a70c",
+            steps.get(2).required("uses").asText());
+        assertEquals("--no-transfer-progress --strict-checksums --global-settings .mvn/managed-submission-settings.xml -Pfull",
+            steps.get(2).at("/with/maven-args").asText());
+        assertEquals(".mvn/managed-submission-settings.xml",
+            steps.get(2).at("/with/settings-file").asText());
+        assertEquals("regelsuche-maven-full", steps.get(2).at("/with/correlator").asText());
     }
 
     @Test
@@ -356,6 +401,26 @@ class MavenWorkflowSemanticsContractTest {
         }
         assertTrue(hasCategory(scanPlatformHostRuntimes("release.yml",
             release + "      - run: npm test\n"), "undeclared-host-runtime"));
+    }
+
+    @Test
+    void releaseArchiveInspectionIsAllowedOnlyOnceAndOnlyInTheReleaseWorkflow() {
+        String prefix = "jobs:\n  release:\n    steps:\n      - run: |\n          ";
+        String release = prefix + RELEASE_ARCHIVE_INSPECTION_COMMAND + "\n";
+        assertFalse(hasCategory(scanPlatformHostRuntimes("release.yml", release),
+            "undeclared-host-runtime"));
+        assertTrue(hasCategory(scanPlatformHostRuntimes("release.yml",
+            release + "          " + RELEASE_ARCHIVE_INSPECTION_COMMAND + "\n"),
+            "undeclared-host-runtime"));
+        for (String changed : List.of(
+                RELEASE_ARCHIVE_INSPECTION_COMMAND.replace("-I ", ""),
+                RELEASE_ARCHIVE_INSPECTION_COMMAND.replace("$ZIP", "$OTHER_ARCHIVE"),
+                RELEASE_ARCHIVE_INSPECTION_COMMAND + " && python3 -c 'print(1)'")) {
+            assertTrue(hasCategory(scanPlatformHostRuntimes("release.yml", prefix + changed + "\n"),
+                "undeclared-host-runtime"), changed);
+        }
+        assertTrue(hasCategory(scanPlatformHostRuntimes("maven-dependency-submission.yml", release),
+            "undeclared-host-runtime"));
     }
 
     @Test
@@ -985,7 +1050,9 @@ class MavenWorkflowSemanticsContractTest {
             if (!DIRECT_HOST_INTERPRETER.matcher(command).find()) {
                 continue;
             }
-            if (LEGACY_RELEASE_HOST_COMMANDS.contains(command)
+            if (workflow.equals("release.yml")
+                    && (LEGACY_RELEASE_HOST_COMMANDS.contains(command)
+                        || RELEASE_ARCHIVE_INSPECTION_COMMAND.equals(command))
                     && alreadyUsed.add(command)) {
                 continue;
             }
