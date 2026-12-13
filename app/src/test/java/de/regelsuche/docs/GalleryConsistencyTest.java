@@ -2,6 +2,7 @@ package de.regelsuche.docs;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.fasterxml.jackson.databind.JsonNode;
@@ -12,6 +13,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Set;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -22,8 +24,8 @@ class GalleryConsistencyTest {
     private static final ObjectMapper JSON = new ObjectMapper().findAndRegisterModules();
     private static final Path REPO_ROOT = locateRepoRoot();
     private static final Pattern GENERATED_LINK = Pattern.compile("generated/discovery/([^)]*(?:evidence\\.json|search-space\\.svg))");
-    private static final Pattern README_EVIDENCE_ROW = Pattern.compile(
-        "\\|\\s*(Complete square|Sophie-Germain)\\s*\\|\\s*yes\\s*\\|\\s*yes\\s*\\|\\s*yes\\s*\\|\\s*\\[([^\\]]+)]\\(([^)]+)\\)");
+    private static final Pattern README_EVIDENCE_LINK = Pattern.compile(
+        "\\[([^\\]]+)]\\((docs/generated/discovery/([^/)]+)/evidence\\.json)\\)");
     private final DiscoveryEvidenceSchemaV1 schema = new DiscoveryEvidenceSchemaV1();
 
     @Test
@@ -103,24 +105,59 @@ class GalleryConsistencyTest {
     @Test
     void readmeLinksResolveAndClaimsMatchGeneratedEvidence() throws IOException {
         String readme = Files.readString(REPO_ROOT.resolve("README.md"), StandardCharsets.UTF_8);
-        Matcher matcher = README_EVIDENCE_ROW.matcher(readme);
-        int rows = 0;
+        assertReadmeEvidence(readme);
+        assertTrue(Files.exists(REPO_ROOT.resolve("docs/demo-gallery.md")), "README gallery target must exist");
+        assertFalse(readme.contains("search-space-sophie-germain-compact.svg"), "README must not use old manual/curated main graphics");
+    }
+
+    @Test
+    void readmeCannotDropDuplicateOrBreakPublicEvidenceReferences() throws IOException {
+        String readme = Files.readString(REPO_ROOT.resolve("README.md"), StandardCharsets.UTF_8);
+        assertReadmeEvidence(readme);
+        String target = "docs/generated/discovery/sophie-germain/evidence.json";
+        assertTrue(readme.contains(target), "negative controls must replace an actual reference");
+        for (String invalid : List.of("docs/demo-gallery.md",
+                "docs/generated/discovery/complete-square/evidence.json",
+                "docs/generated/discovery/missing/evidence.json")) {
+            assertThrows(AssertionError.class, () -> assertReadmeEvidence(readme.replace(target, invalid)), invalid);
+        }
+        String identity = JSON.readTree(REPO_ROOT.resolve(target).toFile()).path("canonicalEvidenceId").asText();
+        Pattern link = Pattern.compile("\\[[^\\]]+]\\(" + Pattern.quote(target) + "\\)");
+        for (String delimiter : List.of("", "`", "``")) {
+            String valid = "[" + delimiter + identity + delimiter + "](" + target + ")";
+            assertReadmeEvidence(link.matcher(readme).replaceAll(Matcher.quoteReplacement(valid)));
+            String invalid = "[" + delimiter + DiscoveryEvidenceSchemaV1.SCHEMA_ID
+                + "#sha256:WRONG" + delimiter + "](" + target + ")";
+            assertThrows(AssertionError.class, () -> assertReadmeEvidence(
+                link.matcher(readme).replaceAll(Matcher.quoteReplacement(invalid))), invalid);
+        }
+    }
+
+    private void assertReadmeEvidence(String readme) throws IOException {
+        Matcher matcher = README_EVIDENCE_LINK.matcher(readme);
+        Set<String> scenarios = new HashSet<>();
+        int links = 0;
         while (matcher.find()) {
-            rows++;
-            String canonicalLinkText = matcher.group(2);
-            Path evidencePath = REPO_ROOT.resolve(matcher.group(3)).normalize();
-            assertTrue(canonicalLinkText.startsWith(DiscoveryEvidenceSchemaV1.SCHEMA_ID + "#sha256:"), canonicalLinkText);
-            assertTrue(Files.exists(evidencePath), "README evidence link must exist: " + matcher.group(3));
+            links++;
+            assertTrue(scenarios.add(matcher.group(3)), "README must not duplicate an evidence scenario");
+            Path evidencePath = REPO_ROOT.resolve(matcher.group(2)).normalize();
+            assertTrue(evidencePath.startsWith(REPO_ROOT.resolve("docs/generated/discovery")));
+            assertTrue(Files.exists(evidencePath), "README evidence link must exist: " + matcher.group(2));
             JsonNode evidence = JSON.readTree(evidencePath.toFile());
-            assertEquals(canonicalLinkText, evidence.path("canonicalEvidenceId").asText(), matcher.group(1));
+            String canonicalId = evidence.path("canonicalEvidenceId").asText();
+            assertTrue(canonicalId.startsWith(DiscoveryEvidenceSchemaV1.SCHEMA_ID + "#sha256:"), canonicalId);
+            schema.assertValidDocument(evidence, evidencePath.getParent());
+            String label = matcher.group(1).strip().replaceAll("^`+|`+$", "").strip();
+            if (label.startsWith(DiscoveryEvidenceSchemaV1.SCHEMA_ID + "#sha256:")) {
+                assertEquals(canonicalId, label, "a displayed canonical identity must match its record");
+            }
             assertTrue(evidence.path("success").asBoolean(), matcher.group(1));
             assertFalse(evidence.path("bridgeRulesUsed").isEmpty(), matcher.group(1));
             assertFalse(evidence.path("learnedMacros").isEmpty(), matcher.group(1));
             assertFalse(evidence.path("reusedMacros").isEmpty(), matcher.group(1));
         }
-        assertEquals(2, rows, "README must list both generated public evidence scenarios");
-        assertTrue(Files.exists(REPO_ROOT.resolve("docs/demo-gallery.md")), "README gallery target must exist");
-        assertFalse(readme.contains("search-space-sophie-germain-compact.svg"), "README must not use old manual/curated main graphics");
+        assertEquals(2, links, "README must link both generated public evidence scenarios");
+        assertEquals(Set.of("complete-square", "sophie-germain"), scenarios);
     }
 
     @Test
@@ -159,7 +196,7 @@ class GalleryConsistencyTest {
     private static Path locateRepoRoot() {
         Path candidate = Paths.get(".").toAbsolutePath().normalize();
         for (int i = 0; i < 6; i++) {
-            if (Files.exists(candidate.resolve("README.md")) && Files.exists(candidate.resolve("settings.gradle"))) {
+            if (Files.exists(candidate.resolve("README.md")) && Files.exists(candidate.resolve("pom.xml"))) {
                 return candidate;
             }
             candidate = candidate.getParent();
