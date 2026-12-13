@@ -103,6 +103,8 @@
     <maven.source.plugin.version>3.4.0</maven.source.plugin.version>
     <maven.javadoc.plugin.version>3.12.0</maven.javadoc.plugin.version>
     <maven.release.plugin.version>3.3.1</maven.release.plugin.version>
+    <!-- CVE-2025-67030: 4.0.2 is affected; 4.0.3 is the fixed 4.x release. -->
+    <maven.release.plexus.utils.version>4.0.3</maven.release.plexus.utils.version>
     <maven.site.plugin.version>3.22.0</maven.site.plugin.version>
     <maven.enforcer.plugin.version>3.6.3</maven.enforcer.plugin.version>
     <commons.compress.version>1.28.0</commons.compress.version>
@@ -114,7 +116,14 @@
   <dependencyManagement>
     <dependencies>
       <!-- Compile-only API for the Maven Release Plugin extension. -->
-      <dependency><groupId>org.apache.maven.release</groupId><artifactId>maven-release-manager</artifactId><version>${maven.release.plugin.version}</version></dependency>
+      <dependency>
+        <groupId>org.apache.maven.release</groupId><artifactId>maven-release-manager</artifactId><version>${maven.release.plugin.version}</version>
+        <!-- The release uses the default native Git provider, not the optional JGit
+             SCM provider which pulls Apache SSHD 2.7.0 (CVE-2022-45047, CVE-2024-41909). -->
+        <exclusions>
+          <exclusion><groupId>org.apache.maven.scm</groupId><artifactId>maven-scm-provider-jgit</artifactId></exclusion>
+        </exclusions>
+      </dependency>
       <dependency><groupId>org.apache.maven</groupId><artifactId>maven-core</artifactId><version>${maven.minimum.version}</version></dependency>
       <dependency><groupId>javax.inject</groupId><artifactId>javax.inject</artifactId><version>1</version></dependency>
       <dependency><groupId>org.eclipse.jgit</groupId><artifactId>org.eclipse.jgit</artifactId><version>${jgit.version}</version></dependency>
@@ -244,6 +253,19 @@
           <scmDevelopmentCommitComment>@{prefix}Prepare next development version</scmDevelopmentCommitComment>
         </configuration>
         <dependencies>
+          <!-- Apply the same remediation to the plugin's isolated dependency realm;
+               project dependencyManagement does not mediate plugin dependencies. -->
+          <dependency>
+            <groupId>org.apache.maven.release</groupId><artifactId>maven-release-manager</artifactId>
+            <version>${maven.release.plugin.version}</version>
+            <exclusions>
+              <exclusion><groupId>org.apache.maven.scm</groupId><artifactId>maven-scm-provider-jgit</artifactId></exclusion>
+            </exclusions>
+          </dependency>
+          <dependency>
+            <groupId>org.codehaus.plexus</groupId><artifactId>plexus-utils</artifactId>
+            <version>${maven.release.plexus.utils.version}</version>
+          </dependency>
           <dependency>
             <groupId>io.github.carstenartur</groupId><artifactId>maven-build-contract</artifactId>
             <version>${project.version}</version>

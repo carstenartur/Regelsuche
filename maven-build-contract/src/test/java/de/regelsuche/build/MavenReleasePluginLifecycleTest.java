@@ -99,12 +99,15 @@ class MavenReleasePluginLifecycleTest {
         int pluginStart = parent.lastIndexOf("      <plugin>", parent.indexOf("<artifactId>maven-release-plugin</artifactId>"));
         int pluginEnd = parent.indexOf("      </plugin>", pluginStart) + "      </plugin>".length();
         String releasePlugin = parent.substring(pluginStart, pluginEnd);
+        String plexusVersion = MavenPomTestSupport.directChildText(
+            MavenPomTestSupport.directChild(MavenPomTestSupport.parse(source.resolve("pom.xml")).getDocumentElement(), "properties"),
+            "maven.release.plexus.utils.version");
         Files.writeString(root.resolve("pom.xml"), """
             <project xmlns="http://maven.apache.org/POM/4.0.0">
               <modelVersion>4.0.0</modelVersion><groupId>io.github.carstenartur</groupId>
               <artifactId>regelsuche-parent</artifactId><version>91.0.0-SNAPSHOT</version><packaging>pom</packaging>
               <scm><connection>scm:git:%s</connection><developerConnection>scm:git:%s</developerConnection><url>%s</url></scm>
-              <properties><maven.compiler.release>25</maven.compiler.release><maven.release.plugin.version>3.3.1</maven.release.plugin.version></properties>
+              <properties><maven.compiler.release>25</maven.compiler.release><maven.release.plugin.version>3.3.1</maven.release.plugin.version><maven.release.plexus.utils.version>%s</maven.release.plexus.utils.version></properties>
               <modules><module>maven-build-contract</module></modules>
               <profiles><profile><id>full</id><modules><module>profile</module></modules></profile></profiles>
               <build><pluginManagement><plugins>
@@ -116,7 +119,7 @@ class MavenReleasePluginLifecycleTest {
                 <plugin><artifactId>maven-surefire-plugin</artifactId><version>3.5.4</version></plugin>
               </plugins></pluginManagement><plugins>%s</plugins></build>
             </project>
-            """.formatted(remote.toUri(), remote.toUri(), remote.toUri(), releasePlugin));
+            """.formatted(remote.toUri(), remote.toUri(), remote.toUri(), plexusVersion, releasePlugin));
         String start = """
             <project xmlns="http://maven.apache.org/POM/4.0.0"><modelVersion>4.0.0</modelVersion>
               <parent><groupId>io.github.carstenartur</groupId><artifactId>regelsuche-parent</artifactId>
@@ -126,7 +129,10 @@ class MavenReleasePluginLifecycleTest {
         Files.createDirectories(root.resolve("maven-build-contract"));
         Files.writeString(root.resolve("maven-build-contract/pom.xml"), start + """
               <artifactId>maven-build-contract</artifactId><dependencies>
-                <dependency><groupId>org.apache.maven.release</groupId><artifactId>maven-release-manager</artifactId><version>3.3.1</version><scope>provided</scope></dependency>
+                <dependency><groupId>org.apache.maven.release</groupId><artifactId>maven-release-manager</artifactId><version>3.3.1</version><scope>provided</scope>
+                  <exclusions><exclusion><groupId>org.apache.maven.scm</groupId><artifactId>maven-scm-provider-jgit</artifactId></exclusion></exclusions>
+                </dependency>
+                <dependency><groupId>org.codehaus.plexus</groupId><artifactId>plexus-utils</artifactId><version>${maven.release.plexus.utils.version}</version><scope>provided</scope></dependency>
                 <dependency><groupId>org.apache.maven</groupId><artifactId>maven-core</artifactId><version>3.9.9</version><scope>provided</scope></dependency>
                 <dependency><groupId>javax.inject</groupId><artifactId>javax.inject</artifactId><version>1</version><scope>provided</scope></dependency>
                 <dependency><groupId>com.fasterxml.jackson.core</groupId><artifactId>jackson-databind</artifactId><version>2.23.0</version></dependency>
