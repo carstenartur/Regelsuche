@@ -1,6 +1,6 @@
 package de.regelsuche.moves.hypothesis;
 
-import de.regelsuche.moves.RewriteMoveKind;
+import de.regelsuche.moves.model.RewriteMoveKind;
 import java.util.Comparator;
 import java.util.List;
 

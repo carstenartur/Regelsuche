@@ -9,7 +9,7 @@ import de.regelsuche.api.searchgraph.SearchGraphNodeDto;
 import de.regelsuche.discovery.DiscoveredTransformation;
 import de.regelsuche.discovery.TransformationStep;
 import de.regelsuche.explain.ExplanationService;
-import de.regelsuche.export.layout.MathLayout;
+import de.regelsuche.presentation.MathLayout;
 import de.regelsuche.validation.CandidateProofStatus;
 import de.regelsuche.scoring.ExpressionScore;
 import de.regelsuche.transform.RewriteKind;

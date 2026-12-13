@@ -24,5 +24,17 @@
     {"sourceFile":"regelsuche-core/src/main/java/de/regelsuche/transform/PatternMatchAnalyzer.java","type":"de.regelsuche.transform.PatternMatchAnalyzer","signature":"private static PartialState structuralCompare(PatternExpr pattern, Expr expression, int limit)","cyclomaticComplexity":18,"cognitiveComplexity":34,"maxNestingDepth":4},
     {"sourceFile":"regelsuche-learning/src/main/java/de/regelsuche/mining/OpenTargetHypothesisCandidateAdapter.java","type":"de.regelsuche.mining.OpenTargetHypothesisCandidateAdapter","signature":"private static void validate(OpenTargetConjecture conjecture, EvaluationReport evaluation, Instant createdAt)","cyclomaticComplexity":26,"cognitiveComplexity":25,"maxNestingDepth":1}
   ],
-  "exceptions": []
+  "exceptions": [],
+  "methodRelocations": [
+    {
+      "from": {"sourceFile":"app/src/main/java/de/regelsuche/export/layout/AstAriaRenderer.java","signature":"public static String ariaLabel(String expression, Locale locale)"},
+      "to": {"sourceFile":"app/src/main/java/de/regelsuche/presentation/AstAriaRenderer.java","type":"de.regelsuche.presentation.AstAriaRenderer","signature":"public static String ariaLabel(String expression, Locale locale)"},
+      "reason": "Shared mathematical presentation now owns both accessible and visual renderers; the implementation and measured limits are unchanged."
+    },
+    {
+      "from": {"sourceFile":"app/src/main/java/de/regelsuche/web/WebWorkbenchServer.java","signature":"private void handleExports(HttpExchange exchange)"},
+      "to": {"sourceFile":"app/src/main/java/de/regelsuche/web/ExportRoutes.java","type":"de.regelsuche.web.ExportRoutes","signature":"void handleExports(HttpExchange exchange)"},
+      "reason": "The server delegates export HTTP routing to its dedicated adapter; the original complexity baseline remains authoritative."
+    }
+  ]
 }

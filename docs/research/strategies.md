@@ -2135,7 +2135,7 @@ Beim lokalen Abschluss mit neutralen Elementen erhält Revision 2 die ursprüngl
 - **Folgerung.** Ein gespeicherter Backendstatus bleibt die Beobachtung seines ursprünglichen Laufs. Eine neue formale Prüfung wird ausdrücklich neu ausgeführt. Manipulierte, nur neu gehashte oder unerreichbare Statusbelege werden zurückgewiesen.
 
 - [`ScopedCheckReceipts.java`](../../app/src/main/java/de/regelsuche/web/ScopedCheckReceipts.java#L22) <!-- strategy-code: app/src/main/java/de/regelsuche/web/ScopedCheckReceipts.java | final class ScopedCheckReceipts { -->
-- [`CnfCountingRoute.java`](../../app/src/main/java/de/regelsuche/web/CnfCountingRoute.java#L10) <!-- strategy-code: app/src/main/java/de/regelsuche/web/CnfCountingRoute.java | final class CnfCountingRoute { -->
+- [`CnfCountingRoute.java`](../../app/src/main/java/de/regelsuche/web/CnfCountingRoute.java#L12) <!-- strategy-code: app/src/main/java/de/regelsuche/web/CnfCountingRoute.java | final class CnfCountingRoute { -->
 - [`CnfCountingRouteTest.java`](../../app/src/test/java/de/regelsuche/web/CnfCountingRouteTest.java#L19) <!-- strategy-code: app/src/test/java/de/regelsuche/web/CnfCountingRouteTest.java | class CnfCountingRouteTest { -->
 
 

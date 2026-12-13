@@ -7,7 +7,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import de.regelsuche.api.searchgraph.SearchExpression;
 import de.regelsuche.assumption.Assumption;
-import de.regelsuche.export.MatrixLatexRenderer;
+import de.regelsuche.presentation.MatrixLatexRenderer;
 import de.regelsuche.graph.GraphEdge;
 import de.regelsuche.graph.GraphSnapshot;
 import de.regelsuche.graph.InMemoryExpressionGraphStore;

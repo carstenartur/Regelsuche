@@ -3,9 +3,9 @@ package de.regelsuche.api;
 import de.regelsuche.discovery.DiscoveredTransformation;
 import de.regelsuche.discovery.TransformationStep;
 import de.regelsuche.explain.ExplanationService;
-import de.regelsuche.export.MathDiff;
-import de.regelsuche.export.MathPresentation;
-import de.regelsuche.mining.MacroMoveExpansion;
+import de.regelsuche.presentation.MathDiff;
+import de.regelsuche.presentation.MathPresentation;
+import de.regelsuche.graph.replay.MacroMoveExpansion;
 import de.regelsuche.transform.RecordedExecution;
 import java.util.ArrayList;
 import java.util.List;
@@ -185,12 +185,12 @@ public record PathReplayDto(
         }
 
         /**
-         * Stage 5 — structured {@link de.regelsuche.export.layout.MathLayout MathLayout}
+         * Stage 5 — structured {@link de.regelsuche.presentation.MathLayout MathLayout}
          * for this step (the "to" side, which is what the UI shows for the
          * step's result row). Derived on demand from {@link #toLatex()}
          * and {@link #toExpression()}.
          */
-        public de.regelsuche.export.layout.MathLayout layout() {
+        public de.regelsuche.presentation.MathLayout layout() {
             return MATH.layoutWithDiff(
                 fromExpression,
                 toExpression,
@@ -245,13 +245,13 @@ public record PathReplayDto(
 
     /**
      * Stage 5 — structured aligned-derivation
-     * {@link de.regelsuche.export.layout.MathLayout MathLayout} for this
+     * {@link de.regelsuche.presentation.MathLayout MathLayout} for this
      * replay. Derived on demand from the contained steps via
      * {@link MathPresentation#derivationLayout(java.util.List)} so the
      * record itself stays codec-compatible while still exposing the
      * layout pipeline to layout-aware front-ends and exports.
      */
-    public de.regelsuche.export.layout.MathLayout derivationLayout() {
+    public de.regelsuche.presentation.MathLayout derivationLayout() {
         List<MathPresentation.DerivationStep> derivation = new ArrayList<>(steps.size());
         for (ReplayStep step : steps) {
             derivation.add(new MathPresentation.DerivationStep(

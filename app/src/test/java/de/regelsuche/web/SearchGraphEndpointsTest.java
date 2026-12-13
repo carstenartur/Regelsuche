@@ -11,7 +11,7 @@ import de.regelsuche.export.DefaultTransformationExportService;
 import de.regelsuche.graph.GraphEdge;
 import de.regelsuche.graph.InMemoryExpressionGraphStore;
 import de.regelsuche.inventory.InMemoryRuleInventoryRepository;
-import de.regelsuche.mining.MacroMoveExpansion;
+import de.regelsuche.graph.replay.MacroMoveExpansion;
 import de.regelsuche.validation.CandidateProofStatus;
 import de.regelsuche.scoring.ExpressionScore;
 import de.regelsuche.transform.RewriteKind;

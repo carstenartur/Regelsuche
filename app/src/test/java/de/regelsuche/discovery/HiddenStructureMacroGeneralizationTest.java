@@ -12,7 +12,7 @@ import de.regelsuche.learning.MacroLearningResult;
 import de.regelsuche.learning.MacroRuleLearningService;
 import de.regelsuche.mining.GoalAwareMacroMoveSelector;
 import de.regelsuche.mining.KnownRuleRepository;
-import de.regelsuche.mining.MacroMoveExpansion;
+import de.regelsuche.graph.replay.MacroMoveExpansion;
 import de.regelsuche.mining.MacroMoveTransformationEngine;
 import de.regelsuche.mining.RuleCandidate;
 import de.regelsuche.mining.RuleCandidateMiner;

@@ -160,7 +160,7 @@ final class SearchTraceCollector {
         return new TraceGraph(evidenceNodes, evidenceEdges);
     }
 
-    private de.regelsuche.moves.RewriteMove deriveMove(MutableEdge edge) {
+    private de.regelsuche.moves.model.RewriteMove deriveMove(MutableEdge edge) {
         return moveDeriver.derive(new de.regelsuche.moves.RewriteMoveDeriver.MoveDerivationRequest(
                 edge.rawFrom,
                 edge.rawTo,

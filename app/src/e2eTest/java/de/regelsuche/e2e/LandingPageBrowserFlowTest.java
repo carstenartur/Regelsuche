@@ -853,25 +853,69 @@ class LandingPageBrowserFlowTest {
         assertThat(detail).hasText("");
     }
 
+    @ParameterizedTest
+    @ValueSource(ints = {390, 1400})
+    void pathExplanationsCanBeSelectedByKeyboard(int width) {
+        page.setViewportSize(width, 900);
+        installPathExplanationFixture(true);
+        var rows = page.locator("#pathsList .list-item");
+        var buttons = page.locator("#pathsList").getByRole(AriaRole.BUTTON);
+        var detail = page.locator("#pathDetail");
+        assertThat(buttons).hasCount(2);
+        assertThat(rows.nth(1)).hasAttribute("class", "list-item");
+        assertTrue((Boolean) rows.nth(1).evaluate("el => el.tabIndex === -1"));
+
+        page.locator("#pathFormat").focus();
+        page.keyboard().press("Tab");
+        assertThat(buttons.nth(0)).isFocused();
+        assertThat(buttons.nth(0)).hasAttribute("aria-controls", "pathDetail");
+        assertEquals("3px", buttons.nth(0).evaluate("el => getComputedStyle(el).outlineWidth"));
+        page.keyboard().press("Enter");
+        page.waitForFunction("() => window.pendingExplanations.length === 1");
+        assertTrue((Boolean) page.evaluate("() => window.pendingExplanations[0].url.startsWith('/api/explain/first?')"));
+        finishPathExplanation(0, "First keyboard explanation", 200);
+        assertThat(detail).hasText("First keyboard explanation");
+
+        page.keyboard().press("Tab");
+        assertThat(buttons.nth(1)).isFocused();
+        page.keyboard().press("Space");
+        page.waitForFunction("() => window.pendingExplanations.length === 2");
+        assertTrue((Boolean) page.evaluate("() => window.pendingExplanations[1].url.startsWith('/api/explain/second?')"));
+        finishPathExplanation(1, "Second keyboard explanation", 200);
+        assertThat(detail).hasText("Second keyboard explanation");
+
+        buttons.nth(0).click();
+        page.waitForFunction("() => window.pendingExplanations.length === 3");
+        finishPathExplanation(2, "Pointer explanation", 200);
+        assertThat(detail).hasText("Pointer explanation");
+    }
+
     private void installPathExplanationFixture() {
+        installPathExplanationFixture(false);
+    }
+
+    private void installPathExplanationFixture(boolean includeUnlinked) {
         page.evaluate("""
-            (() => {
+            includeUnlinked => {
               const originalFetch = window.fetch;
+              const paths = [
+                {id:'first',originalExpression:'a + 0',improvedExpression:'a'},
+                {id:'second',originalExpression:'b + 0',improvedExpression:'b'}
+              ];
+              if (includeUnlinked) paths.splice(1, 0, {originalExpression:'z + 0',improvedExpression:'z'});
               window.pendingExplanations = [];
               window.fetch = (url, options) => {
-                if (url === '/api/paths') return Promise.resolve(new Response(JSON.stringify({paths:[
-                  {id:'first',originalExpression:'a + 0',improvedExpression:'a'},
-                  {id:'second',originalExpression:'b + 0',improvedExpression:'b'}
-                ]}), {status:200,headers:{'Content-Type':'application/json'}}));
+                if (url === '/api/paths') return Promise.resolve(new Response(JSON.stringify({paths}),
+                  {status:200,headers:{'Content-Type':'application/json'}}));
                 if (url.startsWith('/api/explain/')) return new Promise((resolve,reject) =>
-                  window.pendingExplanations.push({resolve,reject}));
+                  window.pendingExplanations.push({url,resolve,reject}));
                 if (url === '/api/search') return Promise.resolve(new Response('current search failed', {status:500}));
                 return originalFetch(url, options);
               };
               window.RegelsucheWorkbench.activateTab('paths');
-            })()
-            """);
-        assertThat(page.locator("#pathsList .list-item")).hasCount(2);
+            }
+            """, includeUnlinked);
+        assertThat(page.locator("#pathsList .list-item")).hasCount(includeUnlinked ? 3 : 2);
     }
 
     private void finishPathExplanation(int index, String body, int status) {
