@@ -27,7 +27,7 @@ can inspect how it was obtained and where its claim ends.
 | --- | --- | --- |
 | Current build | [CI runs on `main`](https://github.com/carstenartur/Regelsuche/actions/workflows/gradle.yml?query=branch%3Amain) | Open the run for the commit you are inspecting, including pending and failed jobs. |
 | Tests, coverage and performance | [Tests](https://carstenartur.github.io/Regelsuche/maven-tests/) · [Coverage](https://carstenartur.github.io/Regelsuche/coverage/) · [JMH](https://carstenartur.github.io/Regelsuche/dev/bench/) | Reports and endpoint badges describe the last successfully deployed `main` run. They can lag newer commits. [How to read them](docs/quality-dashboards.md). |
-| Available software | [Release 0.5.5](https://github.com/carstenartur/Regelsuche/releases/tag/v0.5.5) · development **0.5.6-SNAPSHOT** | Use the released SDK for the tutorials; source development has its own version. |
+| Available software | [Release 0.5.5](https://github.com/carstenartur/Regelsuche/releases/tag/v0.5.5) · Development: 0.5.6-SNAPSHOT | Use the released SDK for the tutorials; source development has its own version. |
 | Research and submissions | [Current research status](docs/discovery-status.md) · [Published manuscripts](https://carstenartur.github.io/Regelsuche/forschungsnotizen/) | Read the dated result, its evidence and its review status. A passing build alone does not qualify a mathematical claim. |
 
 The software DOI above identifies the archived **0.1.0** release; use the version
