@@ -754,9 +754,11 @@
     let searchGeneration = 0;
     let searchController = null;
     let pathsRequestGeneration = 0;
+    let pathDetailRequestGeneration = 0;
     function beginSearchRequest() {
         searchGeneration++;
         pathsRequestGeneration++;
+        clearPathDetail();
         const paths = $('pathsList');
         delete paths.dataset.loaded;
         delete paths.dataset.loading;
@@ -808,6 +810,18 @@
                 + (typed.solving && typed.solving.rref ? ' · Exaktes System: ' + typed.solving.rref.classification : '');
             $('runtimeCandidates').append(item);
         }
+        return evidence.status;
+    }
+
+    function reportRuntimeStatus(status, replayed) {
+        const prefix = replayed ? 'Runtime-Replay bestätigt. ' : '';
+        if (status === 'TECHNICAL_FAILURE') {
+            setStatus(prefix + 'Suchlauf unvollständig: technischer Fehler.', 'error');
+        } else if (status === 'BUDGET_INCONCLUSIVE') {
+            setStatus(prefix + 'Suchlauf unvollständig: Such- oder Prüfgrenze erreicht.');
+        } else {
+            setStatus(replayed ? 'Runtime-Replay bestätigt.' : 'Suche abgeschlossen. Ergebnis und Nachweise stehen unten.', 'ok');
+        }
     }
 
     function clearRuntimeArtifact() {
@@ -842,8 +856,7 @@
             if (request.generation !== searchGeneration) return;
             $('searchOutput').textContent = text;
             if (!response.ok) throw new Error(text);
-            showRuntimeArtifact(text, true);
-            setStatus('Runtime-Replay bestätigt.', 'ok');
+            reportRuntimeStatus(showRuntimeArtifact(text, true), true);
         } catch (error) {
             if (request.generation !== searchGeneration) return;
             setStatus('Prüfung fehlgeschlagen: ' + error.message, 'error');
@@ -891,9 +904,12 @@
             if (request.generation !== searchGeneration) return;
             $('searchOutput').textContent = text;
             if (response.ok) {
-                if (runtimeSelected) showRuntimeArtifact(text, false);
-                else window.RegelsucheWorkbench.renderSearchResult(JSON.parse(text));
-                setStatus('Suche abgeschlossen. Ergebnis und Nachweise stehen unten.', 'ok');
+                if (runtimeSelected) {
+                    reportRuntimeStatus(showRuntimeArtifact(text, false), false);
+                } else {
+                    window.RegelsucheWorkbench.renderSearchResult(JSON.parse(text));
+                    setStatus('Suche abgeschlossen. Ergebnis und Nachweise stehen unten.', 'ok');
+                }
                 // Refresh paths/candidates in the background.
                 loadPaths(request.generation).catch(() => {});
             } else {
@@ -913,6 +929,7 @@
         // for those callers as well as explicit post-search refreshes.
         const generation = typeof expectedGeneration === 'number' ? expectedGeneration : searchGeneration;
         const requestGeneration = ++pathsRequestGeneration;
+        clearPathDetail();
         const out = $('pathsList');
         delete out.dataset.loaded;
         out.dataset.loading = '1';
@@ -964,14 +981,24 @@
         });
     }
 
+    function clearPathDetail() {
+        pathDetailRequestGeneration++;
+        $('pathDetail').textContent = '';
+    }
+
     async function explainPath(id) {
+        const requestGeneration = ++pathDetailRequestGeneration;
         const form = $('pathFormat').value || 'SCHOOL';
         const out = $('pathDetail');
         out.textContent = 'Lade Erklärung (' + form + ') …';
         try {
             const response = await fetch('/api/explain/' + encodeURIComponent(id) + '?form=' + form);
-            out.textContent = await response.text();
+            const text = await response.text();
+            if (requestGeneration !== pathDetailRequestGeneration) return;
+            if (!response.ok) throw new Error('HTTP ' + response.status + ': ' + text);
+            out.textContent = text;
         } catch (ex) {
+            if (requestGeneration !== pathDetailRequestGeneration) return;
             out.textContent = 'Fehler: ' + ex;
         }
     }

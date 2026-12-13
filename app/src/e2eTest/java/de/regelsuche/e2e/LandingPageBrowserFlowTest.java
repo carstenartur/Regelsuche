@@ -798,6 +798,101 @@ class LandingPageBrowserFlowTest {
     }
 
     @Test
+    void olderPathExplanationsCannotOverwriteTheLatestSelection() {
+        installPathExplanationFixture();
+        var rows = page.locator("#pathsList .list-item");
+        var detail = page.locator("#pathDetail");
+        rows.nth(0).click();
+        rows.nth(1).click();
+        page.waitForFunction("() => window.pendingExplanations.length === 2");
+        finishPathExplanation(1, "Second explanation", 200);
+        assertThat(detail).hasText("Second explanation");
+        finishPathExplanation(0, "First explanation", 200);
+        assertThat(detail).hasText("Second explanation");
+
+        rows.nth(0).click();
+        rows.nth(1).click();
+        page.waitForFunction("() => window.pendingExplanations.length === 4");
+        finishPathExplanation(3, "Latest explanation", 200);
+        rejectPathExplanation(2);
+        assertThat(detail).hasText("Latest explanation");
+
+        rows.nth(0).click();
+        page.waitForFunction("() => window.pendingExplanations.length === 5");
+        finishPathExplanation(4, "missing path", 404);
+        assertThat(detail).containsText("Fehler:");
+        assertThat(detail).containsText("HTTP 404: missing path");
+    }
+
+    @Test
+    void reloadingPathsOrStartingANewSearchInvalidatesTheExplanation() {
+        installPathExplanationFixture();
+        var rows = page.locator("#pathsList .list-item");
+        var detail = page.locator("#pathDetail");
+        rows.nth(0).click();
+        page.waitForFunction("() => window.pendingExplanations.length === 1");
+        finishPathExplanation(0, "Previous explanation", 200);
+        assertThat(detail).hasText("Previous explanation");
+        page.locator("#reloadPaths").click();
+        assertThat(detail).hasText("");
+        assertThat(rows).hasCount(2);
+
+        rows.nth(0).click();
+        page.waitForFunction("() => window.pendingExplanations.length === 2");
+        page.locator("#reloadPaths").click();
+        assertThat(rows).hasCount(2);
+        finishPathExplanation(1, "Stale after reload", 200);
+        assertThat(detail).hasText("");
+
+        rows.nth(1).click();
+        page.waitForFunction("() => window.pendingExplanations.length === 3");
+        page.evaluate("window.RegelsucheWorkbench.activateTab('workbench')");
+        page.locator("#searchForm button[type='submit']").click();
+        page.waitForFunction("() => document.getElementById('searchResultSummary').textContent.includes('current search failed')");
+        rejectPathExplanation(2);
+        assertThat(detail).hasText("");
+    }
+
+    private void installPathExplanationFixture() {
+        page.evaluate("""
+            (() => {
+              const originalFetch = window.fetch;
+              window.pendingExplanations = [];
+              window.fetch = (url, options) => {
+                if (url === '/api/paths') return Promise.resolve(new Response(JSON.stringify({paths:[
+                  {id:'first',originalExpression:'a + 0',improvedExpression:'a'},
+                  {id:'second',originalExpression:'b + 0',improvedExpression:'b'}
+                ]}), {status:200,headers:{'Content-Type':'application/json'}}));
+                if (url.startsWith('/api/explain/')) return new Promise((resolve,reject) =>
+                  window.pendingExplanations.push({resolve,reject}));
+                if (url === '/api/search') return Promise.resolve(new Response('current search failed', {status:500}));
+                return originalFetch(url, options);
+              };
+              window.RegelsucheWorkbench.activateTab('paths');
+            })()
+            """);
+        assertThat(page.locator("#pathsList .list-item")).hasCount(2);
+    }
+
+    private void finishPathExplanation(int index, String body, int status) {
+        page.evaluate("""
+            async ([index,body,status]) => {
+              window.pendingExplanations[index].resolve({ok:status===200,status,text:async()=>body});
+              await new Promise(requestAnimationFrame);
+            }
+            """, List.of(index, body, status));
+    }
+
+    private void rejectPathExplanation(int index) {
+        page.evaluate("""
+            async index => {
+              window.pendingExplanations[index].reject(new Error('late transport error'));
+              await new Promise(requestAnimationFrame);
+            }
+            """, index);
+    }
+
+    @Test
     void obsoleteSearchOrImportCannotOverwriteTheCurrentResult() {
         // Deliberately ignore AbortSignal to exercise the generation fence even
         // when cancellation cannot stop an already completed transport.
