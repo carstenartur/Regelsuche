@@ -79,9 +79,9 @@ class AutonomousDiscoveryWalkthroughTest {
         String readme = Files.readString(root.resolve("README.md")).replaceAll("\\s+", " ");
         assertTrue(readme.contains(
                 "](docs/generated/autonomous-discovery-walkthrough-exact-state-v4/representative-search.svg)"));
-        assertTrue(readme.contains("| Verbesserte Basis | " + (representative.baselineReached() ? "ja" : "nein")
+        assertTrue(readme.contains("| Improved baseline | " + (representative.baselineReached() ? "yes" : "no")
                 + " | " + representative.baselineExploredStates() + " | " + representative.baselinePathLength() + " |"));
-        assertTrue(readme.contains("| Mit gelernter Regel | " + (representative.candidateReached() ? "ja" : "nein")
+        assertTrue(readme.contains("| With learned rule | " + (representative.candidateReached() ? "yes" : "no")
                 + " | " + representative.candidateExploredStates() + " | " + representative.candidatePathLength() + " |"));
     }
 
