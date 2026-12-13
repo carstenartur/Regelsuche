@@ -78,6 +78,10 @@ Reproduktionsprüfungen ein. Dafür wird zusätzlich Docker benötigt.
 und die [Zuordnung der Prüfungen zu Maven](docs/maven-verification-migration.md)
 beschreiben die jeweiligen Prüfumfänge.
 
+Historische Forschungsarchive werden bei Bedarf aus der Git-Historie
+wiederhergestellt. [Archivierung und Wiederherstellung](docs/maintenance/README.md)
+erklärt die festen Fundstellen, Prüfsummen und die weiterhin benötigten Testdaten.
+
 Der vollständige Einstieg einschließlich Sicherheitshinweisen und
 Fehlerdiagnose steht in [Getting Started](docs/getting-started.md).
 

@@ -488,7 +488,7 @@ PR #1387 initially measured 894,885 tokens, exceeding the former reference by
 18,785. Replaying that same measurement against accepted main gives +3,900
 tokens, zero change in concept radius and a passing trend. The full gate must
 run on subsequent source changes. The [provenance](../ai-knowledge/baseline-history/2026-11-24-main-31549319/provenance.json)
-binds both original GitHub artifacts, the input [native reports](../ai-knowledge/baseline-history/2026-11-24-main-31549319/original-reports.zip)
+binds both original GitHub artifacts, the input [native reports](https://github.com/carstenartur/Regelsuche/blob/2897509b4299c7793bd53884fd9b4b6fd3c400e4/ai-knowledge/baseline-history/2026-11-24-main-31549319/original-reports.zip)
 and the [replayed decision](../ai-knowledge/baseline-history/2026-11-24-main-31549319/replayed-trend.json).
 Both runs use the existing [projection driver](../ai-knowledge/baseline-history/2026-11-24-main-f183aedd/ProjectionDriver.java).
 
@@ -1030,6 +1030,12 @@ Future advances require an independently qualified predecessor and retained
 provenance; a failing candidate cannot establish its own baseline.
 
 ## Historical baseline provenance
+
+Compressed historical reports, indexes and reproduction bundles are retained at
+an immutable Git commit instead of being copied into every current checkout.
+The [archive index and restoration guide](../ai-knowledge/baseline-history/ARCHIVE-HISTORY.md)
+records all 65 files, their sizes and SHA-256 values. Current baseline inputs and
+the two historical complexity test fixtures remain in the checkout.
 
 The learned-rule scheduling work was originally measured against independently
 green `main` `b0fc59be75d61e5005a924d853780225651eb334` after #951/#952. CI run

@@ -9,18 +9,23 @@ read-only supplement; it changes no model or scoring criterion.
 `archive-index.json` records each original archive's byte count and SHA-256, followed
 by its storage files in reassembly order. Each storage file also has its byte count,
 SHA-256 and Git blob SHA. Binary parts contain consecutive original bytes; nothing
-was recompressed, removed or rewritten inside an archive. The superseded v1
-parts are available from the [immutable Git-history index](ARCHIVE-HISTORY.md);
-current checkouts retain the actual-main baseline and the scored v2 archives.
+was recompressed, removed or rewritten inside an archive. The actual-main baseline
+and the scored v2 bodies are restored on demand from the fixed storage commit
+[`2897509b4299c7793bd53884fd9b4b6fd3c400e4`](https://github.com/carstenartur/Regelsuche/commit/2897509b4299c7793bd53884fd9b4b6fd3c400e4).
+The [shared storage manifest](../../../maintenance/archived-evidence-20261213.json)
+binds their original paths and bytes without changing `archive-index.json`.
+The [immutable Git-history index](ARCHIVE-HISTORY.md) links all bodies, including
+the superseded v1 parts at their separate historical anchor. Current checkouts
+retain the original indices, reviewable tables, audits and frozen study sources.
 
 | Archive | Role | Storage |
 | --- | --- | --- |
-| `main-baseline.tar.xz` | Independently frozen actual-main joint/shared baseline | One complete file |
-| `superseded-v1-controls.tar.xz` | **SUPERSEDED / UNSCORED** v1 control evidence | [Git history: two ordered parts](ARCHIVE-HISTORY.md) |
-| `superseded-v1-regression.tar.xz` | **SUPERSEDED / UNSCORED** v1 regression evidence | [Git history: six ordered parts](ARCHIVE-HISTORY.md) |
-| `v2-controls.tar.xz` | Frozen, scored v2 controls; [independent audit](audit-v2-controls.md) | Two ordered parts |
-| `v2-regression.tar.xz` | Frozen, scored v2 public regression; [independent audit](audit-v2-regression.md) | Seven ordered parts |
-| `v2-fresh.tar.xz` | Frozen, scored v2 previously unused families; [independent audit](audit-v2-fresh.md) | One complete file |
+| `main-baseline.tar.xz` | Independently frozen actual-main joint/shared baseline | [Git history: complete file](ARCHIVE-HISTORY.md#v2-and-actual-main-baseline) |
+| `superseded-v1-controls.tar.xz` | **SUPERSEDED / UNSCORED** v1 control evidence | [Git history: two ordered parts](ARCHIVE-HISTORY.md#historical-unscored-erbench-v1-archives) |
+| `superseded-v1-regression.tar.xz` | **SUPERSEDED / UNSCORED** v1 regression evidence | [Git history: six ordered parts](ARCHIVE-HISTORY.md#historical-unscored-erbench-v1-archives) |
+| `v2-controls.tar.xz` | Frozen, scored v2 controls; [independent audit](audit-v2-controls.md) | [Git history: two ordered parts](ARCHIVE-HISTORY.md#v2-and-actual-main-baseline) |
+| `v2-regression.tar.xz` | Frozen, scored v2 public regression; [independent audit](audit-v2-regression.md) | [Git history: seven ordered parts](ARCHIVE-HISTORY.md#v2-and-actual-main-baseline) |
+| `v2-fresh.tar.xz` | Frozen, scored v2 previously unused families; [independent audit](audit-v2-fresh.md) | [Git history: complete file](ARCHIVE-HISTORY.md#v2-and-actual-main-baseline) |
 
 The v1 source/build freeze was superseded after behavior-preserving CI complexity
 refactors. Its original fitting and native evidence is retained in Git history for audit only.
@@ -93,27 +98,37 @@ concurrent timed study, place independent auditing on a separate idle CPU.
 The earlier audit/scoring overlap and subsequent CPU8 isolation are disclosed
 in [audit-execution-provenance.json](audit-execution-provenance.json).
 
-## Reassemble and verify current scored evidence
+## Restore, reassemble and verify v2 and main baseline
 
-From the repository root, concatenate the current v2 parts into a temporary
-directory outside the checkout. Verify the whole-archive hashes before opening
-any archive. The separate [historical-audit instructions](ARCHIVE-HISTORY.md)
-restore the superseded v1 archives on demand:
+From the repository root, restore the eleven v2/baseline storage files into a
+temporary directory outside the checkout, then concatenate the original ordered
+parts. Verify the whole-archive hashes before opening any archive. The separate
+[historical-audit instructions](ARCHIVE-HISTORY.md#restore-for-a-historical-audit)
+restore the superseded v1 archives from `c41d7c3ffb0598d135fc1581602e05a9cdfbdf86`:
 
 ```bash
-cd docs/research/adaptive-erbench/evidence
+set -euo pipefail
 evidence_output=$(mktemp -d)
-cat v2-controls.tar.xz.part-001 \
-    v2-controls.tar.xz.part-002 \
-    > "$evidence_output/v2-controls.tar.xz"
-cat v2-regression.tar.xz.part-001 \
-    v2-regression.tar.xz.part-002 \
-    v2-regression.tar.xz.part-003 \
-    v2-regression.tar.xz.part-004 \
-    v2-regression.tar.xz.part-005 \
-    v2-regression.tar.xz.part-006 \
-    v2-regression.tar.xz.part-007 \
-    > "$evidence_output/v2-regression.tar.xz"
+python3 scripts/maintenance/restore-historical-evidence.py --group erbench --output "$evidence_output/restored"
+evidence_restored="$evidence_output/restored/docs/research/adaptive-erbench/evidence"
+(
+    cd "$evidence_restored"
+    cat v2-controls.tar.xz.part-001 \
+        v2-controls.tar.xz.part-002 \
+        > "$evidence_output/v2-controls.tar.xz"
+    cat v2-regression.tar.xz.part-001 \
+        v2-regression.tar.xz.part-002 \
+        v2-regression.tar.xz.part-003 \
+        v2-regression.tar.xz.part-004 \
+        v2-regression.tar.xz.part-005 \
+        v2-regression.tar.xz.part-006 \
+        v2-regression.tar.xz.part-007 \
+        > "$evidence_output/v2-regression.tar.xz"
+    sha256sum -c <<'SHA256'
+546cb5f7333e7133181f50ea59799dfe303c1873627bf6464146520e882b8af3  main-baseline.tar.xz
+dee68a3e8e2a3e35076ff773281b3c7cde38db0bf62d2efcba89c26f1d7d074e  v2-fresh.tar.xz
+SHA256
+)
 (
     cd "$evidence_output"
     sha256sum -c <<'SHA256'
@@ -121,14 +136,19 @@ bda64e1875d37cf7cca083484582e4005c133607b624faf4037021c592f82e04  v2-controls.ta
 79cf28f9170c9f4597f152debb287154d213c4fff06f90b4bdba5922264e88ba  v2-regression.tar.xz
 SHA256
 )
-sha256sum -c <<'SHA256'
-546cb5f7333e7133181f50ea59799dfe303c1873627bf6464146520e882b8af3  main-baseline.tar.xz
-dee68a3e8e2a3e35076ff773281b3c7cde38db0bf62d2efcba89c26f1d7d074e  v2-fresh.tar.xz
-SHA256
+python3 docs/research/adaptive-erbench/pack.py verify "$evidence_output/v2-controls.tar.xz"
+python3 docs/research/adaptive-erbench/pack.py verify "$evidence_output/v2-regression.tar.xz"
+python3 docs/research/adaptive-erbench/pack.py verify "$evidence_restored/v2-fresh.tar.xz"
+python3 docs/research/adaptive-erbench/pack.py verify "$evidence_restored/main-baseline.tar.xz"
 ```
 
-The [historical index](ARCHIVE-HISTORY.md) retains the v1 archive sizes, hashes
-and immutable part links. The v2 control archive is
+The restore helper preserves the original storage files and checks their bound
+identities. The existing `pack.py verify` then checks each complete archive's
+portable manifest and fit/native/source-freeze bindings; it does not rerun fitting
+or scoring. The verifier, `study.py`, archive index and frozen manifests are unchanged.
+
+The [historical index](ARCHIVE-HISTORY.md) retains archive sizes, hashes and immutable
+links for both storage anchors. The v2 control archive is
 **11,630,844 bytes**. The baseline is **7,020,352 bytes**. The ordered part
 sizes and individual part hashes in `archive-index.json` support checking a partial
 download before reassembly.

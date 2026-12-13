@@ -339,6 +339,24 @@ can be partial, and its retained logs are the evidence for that limitation.
 
 ## Complete compressed evidence
 
+The completed v2 panels and the independent actual-main baseline are retained as
+eleven unchanged storage files (**66,268,844 bytes**) in the fixed Git commit
+[`2897509b4299c7793bd53884fd9b4b6fd3c400e4`](https://github.com/carstenartur/Regelsuche/commit/2897509b4299c7793bd53884fd9b4b6fd3c400e4).
+Current checkouts keep the reviewable tables, audits, original archive index and
+frozen study programs. Restore the complete archive bodies only when needed:
+
+```bash
+evidence_output=$(mktemp -d)
+python3 scripts/maintenance/restore-historical-evidence.py --group erbench --output "$evidence_output/restored"
+```
+
+Run this from the repository root. The helper restores the original repository-relative
+paths below `$evidence_output/restored`. Follow the [evidence guide](evidence/README.md#restore-reassemble-and-verify-v2-and-main-baseline)
+to concatenate the restored parts and run the unchanged SHA-256 and `pack.py verify`
+checks. The [immutable history index](evidence/ARCHIVE-HISTORY.md) links all eleven
+files and retains the separate v1 anchor and **SUPERSEDED / UNSCORED** classification.
+The storage move changes no experiment, source/build freeze or scientific result.
+
 `pack.py create PANEL_DIRECTORY OUTPUT.tar.xz` retains all frozen choices,
 portfolios, typed trees, diagnostics, native selected vectors and score tables. It
 groups files by draw so identical portfolios compress together without modifying their

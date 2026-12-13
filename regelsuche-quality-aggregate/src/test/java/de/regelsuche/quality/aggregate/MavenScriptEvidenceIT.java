@@ -99,6 +99,8 @@ class MavenScriptEvidenceIT {
                     "test-maven-reproduction-source.py")) {
                 command(worker, reports, commands, script, "python", "-B", "scripts/" + script);
             }
+            command(worker, reports, commands, "historical-evidence-restore-controls",
+                "python", "-B", "scripts/maintenance/test_restore_historical_evidence.py");
             String release = MavenQualifiedReleaseReadinessIT.OUTPUT + "/release-readiness-";
             String qualifier = "regelsuche-release/build/reports/domain-generic-qualification/qualification-";
             command(worker, reports, commands, "capability-generation", "python", "-B", "scripts/generate-capability-status.py",

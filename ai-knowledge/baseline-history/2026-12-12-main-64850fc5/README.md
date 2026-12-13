@@ -54,7 +54,7 @@ Coverage convergence, acceptance collection and authority recording all passed.
 
 [artifact-verification.json](artifact-verification.json) records every member,
 source-copy binding and the verification method.
-[accepted-index.json.gz](accepted-index.json.gz) losslessly retains the original
+[accepted-index.json.gz](https://github.com/carstenartur/Regelsuche/blob/2897509b4299c7793bd53884fd9b4b6fd3c400e4/ai-knowledge/baseline-history/2026-12-12-main-64850fc5/accepted-index.json.gz) losslessly retains the original
 index. [accepted-check.json](accepted-check.json) and
 [accepted-complexity.json](accepted-complexity.json) are complete,
 byte-identical original hosted reports. The original check passes the absolute,
