@@ -41,11 +41,27 @@ verification is not authorization to reuse evidence for the original program.
 unaltered original trace, source assumptions and checker revision. The SDK
 cannot prove that an adapter supplied a faithful trace of Java source it never
 receives. The adapter must recheck source/environment freshness before applying.
-The combined implementation uses checker revision `java-numeric-independent/v8`
-and generator revision `java-core-algebra-proposals/v5` for established premises,
-typed shift transport and modular arithmetic congruence. The preceding feature
-branches independently used checker v7 and generator v4; their evidence is stale
-for this combined implementation. Public API signatures are unchanged.
+
+## Evidence revisions
+
+The authoritative revision identifiers are `SemanticChecker.REVISION` in
+[`SemanticChecker.java`](../regelsuche-optimization-sdk/src/main/java/de/regelsuche/sdk/optimization/SemanticChecker.java)
+and `JavaCandidateGenerator.REVISION` in
+[`JavaCandidateGenerator.java`](../regelsuche-optimization-sdk/src/main/java/de/regelsuche/sdk/optimization/JavaCandidateGenerator.java).
+[`ComputationOptimizer`](../regelsuche-optimization-sdk/src/main/java/de/regelsuche/sdk/optimization/ComputationOptimizer.java)
+writes both into `VerificationEvidence`. Its `reverify` path recomputes the proof
+and compares the complete evidence and runtime obligations before replaying an
+optional search derivation. A changed revision or another changed binding makes
+the previous candidate inadmissible for that request.
+
+The following is a source snapshot checked on **13 December 2026**, at Regelsuche
+[`f7f57246bfe2d676bea578476c8393296b8643f1`](https://github.com/carstenartur/Regelsuche/commit/f7f57246bfe2d676bea578476c8393296b8643f1).
+For another checkout, read its source constants and emitted evidence.
+
+| Source constant | Value at the recorded commit |
+| --- | --- |
+| `SemanticChecker.REVISION` | `java-numeric-independent/v16-explicit-binary-fields` |
+| `JavaCandidateGenerator.REVISION` | `java-core-algebra-proposals/v16-explicit-binary-fields` |
 
 ## Congruence inside a positive modular reduction
 
@@ -65,18 +81,14 @@ cannot replace a normalized output. The Java facade still checks every original
 and candidate intermediate's magnitude and totality, then applies the unchanged
 runtime cost gate; congruence alone does not authorize an optimization.
 
-## Current qualification boundary
+## Distribution qualification
 
-The source-sharing regression tests were executed by Maven in CI run
-`37339028975` on `7a9e0495326bb82b5d75cdea149a01726675aa29`: both shared-value
-positive cases failed; the missing-operation negative passed. The SDK suite
-contained 50 tests, two failures and no errors or skips. That is pre-fix evidence,
-not a claim of current success.
-
-`MavenOptimizationSdkDistributionTest` now owns the two real builds, fresh
+[`MavenOptimizationSdkDistributionTest`](../maven-build-contract/src/test/java/de/regelsuche/build/MavenOptimizationSdkDistributionTest.java)
+owns the two real builds, fresh
 standalone consumers, source/provenance checks and byte comparisons. It is enabled
-by the existing `sdk-release` profile. The existing CI command already invokes
-`mvn -Pfull,sdk-release verify`; no additional workflow or relaxed policy is needed.
+by the existing `sdk-release` profile. The
+[existing CI workflow](../.github/workflows/gradle.yml) enables that profile
+alongside `full`; the qualification runs through the normal Maven build.
 For a focused qualification, run from a clean committed checkout with Java 25:
 
 ```sh
@@ -120,15 +132,65 @@ old receipts cannot qualify a partial or failed execution. A profile-disabled
 invocation does not count as distribution acceptance. The exact checked-out commit
 is recorded, including a CI merge commit when that is the checkout being tested.
 
-The first successful source-bound builds on `a2c069f298e2` executed 51 SDK tests
-per build and produced identical complete distributions. However, introducing a
-third workflow violated the repository's two-workflow governance test. That
-workflow is removed rather than changing the policy; its successful SDK tests
-remain historical evidence, not a pass of the complete repository contract.
-Fresh execution through Maven/JUnit must qualify the current source.
+## Historical qualification records
 
-Sandbox must consume the resulting actual JAR bytes and matching provenance,
-not just edit a revision string alongside an older binary. The existing embedded
-`b99787c55af6` artifact does not qualify these later SDK sources. Do not merge the
-consumer on the strength of unrelated green SDK tests or close the umbrella issue
-before the final SDK/adapter combination has been tested.
+The earlier combined implementation used checker `java-numeric-independent/v8`
+and generator `java-core-algebra-proposals/v5` for established premises, typed
+shift transport and modular arithmetic congruence. Its preceding feature branches
+used checker v7 and generator v4. These identifiers describe those earlier
+implementations; evidence from them does not match the later source snapshot above.
+
+The source-sharing regression tests were executed by Maven in CI run
+[`37339028975`](https://github.com/carstenartur/Regelsuche/actions/runs/37339028975)
+on [`7a9e0495326bb82b5d75cdea149a01726675aa29`](https://github.com/carstenartur/Regelsuche/commit/7a9e0495326bb82b5d75cdea149a01726675aa29):
+both shared-value positive cases failed; the missing-operation negative passed.
+The SDK suite contained 50 tests, two failures and no errors or skips. This
+pre-fix record keeps its original source and outcome.
+
+The first successful source-bound builds on
+[`a2c069f298e2`](https://github.com/carstenartur/Regelsuche/commit/a2c069f298e2)
+executed 51 SDK tests
+per build and produced identical complete distributions. However, introducing a
+third workflow violated the then-applicable two-workflow governance test. The
+additional workflow was removed. Its successful SDK tests remain evidence for
+that source; the complete repository contract failed at that stage.
+
+An earlier Sandbox integration embedded the `b99787c55af6` artifact. The warning
+that those bytes could not qualify later SDK sources belongs to that integration
+stage. The dependency selected by the later consumer is recorded below. A new
+SDK/adapter combination requires qualification of its actual bytes, provenance
+and source adapter together.
+
+## Sandbox dependency snapshot — 13 December 2026
+
+Read at Sandbox
+[`8aebc210b09f30553c0831bbcf2df09d3de272bc`](https://github.com/carstenartur/sandbox/commit/8aebc210b09f30553c0831bbcf2df09d3de272bc),
+the [qualification receipt](https://github.com/carstenartur/sandbox/blob/8aebc210b09f30553c0831bbcf2df09d3de272bc/sandbox_math_cleanup/lib/qualification.json)
+selects the following published runtime. The
+[parent POM](https://github.com/carstenartur/sandbox/blob/8aebc210b09f30553c0831bbcf2df09d3de272bc/pom.xml)
+sets `regelsuche.version` to the same version; the
+[cleanup POM](https://github.com/carstenartur/sandbox/blob/8aebc210b09f30553c0831bbcf2df09d3de272bc/sandbox_math_cleanup/pom.xml)
+uses that dependency and embeds its runtime closure.
+
+| Receipt field | Value at the recorded Sandbox commit |
+| --- | --- |
+| Artifact | `io.github.carstenartur:regelsuche-optimization-sdk:0.5.5` |
+| Distribution | Maven Central |
+| Regelsuche source revision | `817dbfd6dac52b7efb2db48ab205a69b4472de54` |
+| Regelsuche source tree | `136cbdbda4dbf0aef24a768299beb72b0322802a` |
+| SDK JAR SHA-256 | `5055f8b42a6e413babae1ab0f53b1ebab4d14470eba700321a2e9ee0f000df66` |
+
+[`SdkBootstrap`](https://github.com/carstenartur/sandbox/blob/8aebc210b09f30553c0831bbcf2df09d3de272bc/qa/regelsuche-sdk-bootstrap/src/main/java/org/sandbox/bootstrap/SdkBootstrap.java)
+reads this receipt, validates its artifact inventory and verifies the hashes of
+the selected JARs and POMs. The
+[consumer admission reference](https://github.com/carstenartur/sandbox/blob/8aebc210b09f30553c0831bbcf2df09d3de272bc/sandbox_math_cleanup/GENERIC_CHECKED_PLANS.md)
+records which checked SDK families have ordinary Java extraction and Apply support,
+and which require a separate source contract. Updating the dependency alone does
+not admit another family.
+
+This snapshot establishes the declared consumer dependency and its enforcement
+path. It does not record a new run of the distribution or end-to-end consumer
+qualification, or qualify a later Regelsuche checkout. For another Sandbox
+revision, read its
+[qualification receipt](https://github.com/carstenartur/sandbox/blob/main/sandbox_math_cleanup/lib/qualification.json)
+and the matching source and test evidence at that revision.

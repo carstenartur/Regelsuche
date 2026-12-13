@@ -3,7 +3,20 @@
 **Maintained overview: 13 December 2026.** This is the current entry for software
 availability, development, benchmark qualification and external submission.
 An experiment keeps its original source revision, data and result when this
-page changes. [Deutscher Dokumentationsindex](README.md) · [English start](start-here.md).
+page changes. [Documentation map](README.md#wo-was-liegt) · [English start](start-here.md)
+· [Research notes and preprints](https://carstenartur.github.io/Regelsuche/forschungsnotizen/).
+
+## Check the live software status
+
+[![CI](https://github.com/carstenartur/Regelsuche/actions/workflows/gradle.yml/badge.svg?branch=main)](https://github.com/carstenartur/Regelsuche/actions/workflows/gradle.yml?query=branch%3Amain)
+[![Tests](https://img.shields.io/endpoint?url=https://carstenartur.github.io/Regelsuche/maven-tests/badge.json)](https://carstenartur.github.io/Regelsuche/maven-tests/)
+[![Coverage](https://img.shields.io/endpoint?url=https://carstenartur.github.io/Regelsuche/coverage/badge.json)](https://carstenartur.github.io/Regelsuche/coverage/)
+[![Performance](https://img.shields.io/endpoint?url=https://carstenartur.github.io/Regelsuche/dev/bench/badge.json)](https://carstenartur.github.io/Regelsuche/dev/bench/)
+
+CI runs identify the commit under test. The three published report badges refer
+to the last successful Pages deployment and can lag newer commits. Open the
+[CI run for the commit you mean](https://github.com/carstenartur/Regelsuche/actions/workflows/gradle.yml?query=branch%3Amain)
+and the linked report when interpreting a badge. [Dashboard sources and publication rules](quality-dashboards.md).
 
 <a id="zusammenfassung"></a>
 ## Release and development
@@ -18,10 +31,26 @@ page changes. [Deutscher Dokumentationsindex](README.md) · [English start](star
 
 Use the [SDK quickstart](java-sdk-quickstart.md) for published artifacts and the
 [availability matrix](mathematical-capabilities.md) for API scope. Build authority
-and the active Maven transition are maintained in [Testing](testing.md) and
-[Maven migration](maven-migration.md), including the work tracked in
-[PR #1704](https://github.com/carstenartur/Regelsuche/pull/1704). A local test,
+is documented in [Testing](testing.md) and
+[Maven verification](maven-verification-migration.md). The native Maven verification
+path was integrated in [PR #1704](https://github.com/carstenartur/Regelsuche/pull/1704).
+A local test,
 CI qualification, merge and public deployment are separate events.
+
+## Published mathematical work
+
+The [research collection](https://carstenartur.github.io/Regelsuche/forschungsnotizen/)
+is the reading entry for the existing Primachsenraum and Regelsuche manuscripts.
+Its [version catalogue](forschungsnotizen/README.md) links dated PDFs, current
+reading editions and reproduction material. These are distinct from the
+software experiments indexed under `docs/research/`.
+
+| Work | Existing result and current boundary |
+| --- | --- |
+| [Jacobsthal](https://carstenartur.github.io/Regelsuche/forschungsnotizen/jacobsthal/index.html) · [English](https://carstenartur.github.io/Regelsuche/forschungsnotizen/jacobsthal/english.html) | The 28 November note already derives an additional logarithmic factor from the cited quantitative sieve theorem. The 13 December HTML addendum makes constant choices and inversion explicit; PDF v1 is unchanged. The added factor has no project-owned formal proof, and priority and independent mathematical review remain open. |
+| [Golomb–Keller and recurring prime gaps](https://carstenartur.github.io/Regelsuche/forschungsnotizen/primzahlluecken/index.html) | The public manuscripts state their bounds and implications, including the relation to the smallest recurring prime gap. They do not decide whether infinitely many twin primes exist. |
+| [Shifted tableaux](https://carstenartur.github.io/Regelsuche/forschungsnotizen/verschobene-streifen/index.html) | The 8 December manuscript gives the minimal recurrence order at each fixed height, an exact counting comparison and applications. |
+| [Applications in five fields](https://carstenartur.github.io/Regelsuche/forschungsnotizen/anwendungen/index.html) | Existing geometry, physics, chemistry and biology examples include exact certificates and negative efficiency findings. Each example retains its original model and scope. |
 
 <a id="implementierter-umfang"></a>
 ## Supported workflows and their limits

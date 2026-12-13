@@ -44,6 +44,9 @@
     .status { background: white; border-block: 1px solid var(--line); }
     .status .wrap { padding-block: 1.6rem; }
     .status p { margin-block: .4rem; }
+    .badges { display: flex; flex-wrap: wrap; align-items: center; gap: .55rem; margin-block: .9rem; }
+    .badges a { display: inline-flex; min-height: 2rem; align-items: center; }
+    .badges img { max-width: 100%; height: auto; }
     .german { border-top: 1px solid var(--line); padding-top: 2.3rem; }
     footer { border-top: 1px solid var(--line); padding-block: 1.5rem 2.5rem; color: var(--muted); }
     footer p { margin-block: .6rem; }
@@ -65,6 +68,8 @@
       <nav aria-label="Main navigation">
         <a href="#workflows">English</a>
         <a href="#deutsch" lang="de">Deutsch</a>
+        <a href="forschungsnotizen/">Research notes</a>
+        <a href="#status">Status</a>
         <a href="https://github.com/carstenartur/Regelsuche">GitHub</a>
       </nav>
     </div>
@@ -79,6 +84,7 @@
         <div class="actions">
           <a class="button primary" href="demos/recorded-discovery.html">Open the recorded demo</a>
           <a class="button" href="https://github.com/carstenartur/Regelsuche/blob/main/docs/start-here.md">Start with the Java SDK</a>
+          <a class="button" href="forschungsnotizen/">Read the research notes</a>
         </div>
         <p class="note">No installation needed for the demo. It shows retained historical
           runs, including SDK 0.5.2, with <a href="https://github.com/carstenartur/Regelsuche/blob/main/docs/demos/README.md">their provenance</a>.</p>
@@ -120,18 +126,44 @@
       </div>
     </section>
 
-    <div class="status">
+    <div class="status" id="status">
       <div class="wrap">
+        <h2>Check the project status</h2>
+        <div class="badges" aria-label="Build and quality reports">
+          <a href="https://github.com/carstenartur/Regelsuche/actions/workflows/gradle.yml?query=branch%3Amain"><img src="https://github.com/carstenartur/Regelsuche/actions/workflows/gradle.yml/badge.svg?branch=main" alt="CI on main"></a>
+          <a href="maven-tests/"><img src="https://img.shields.io/endpoint?url=https://carstenartur.github.io/Regelsuche/maven-tests/badge.json" alt="Maven test report"></a>
+          <a href="coverage/"><img src="https://img.shields.io/endpoint?url=https://carstenartur.github.io/Regelsuche/coverage/badge.json" alt="Coverage report"></a>
+          <a href="dev/bench/"><img src="https://img.shields.io/endpoint?url=https://carstenartur.github.io/Regelsuche/dev/bench/badge.json" alt="Performance report"></a>
+        </div>
         <p><strong>Published: <a href="https://github.com/carstenartur/Regelsuche/releases/tag/v0.5.5">0.5.5</a>.
           Development: 0.5.6-SNAPSHOT.</strong></p>
         <p>Release availability, benchmark limits and external submission status are maintained in the
           <a href="https://github.com/carstenartur/Regelsuche/blob/main/docs/discovery-status.md">current overview</a>.
-          An available API, a measured result and independent external acceptance are separate claims.</p>
+          CI identifies the commit being tested; report badges describe the last successful Pages deployment and may lag newer commits.
+          <a href="https://github.com/carstenartur/Regelsuche/blob/main/docs/quality-dashboards.md">Report sources and badge meanings</a>.</p>
       </div>
     </div>
 
-    <section class="wrap" aria-labelledby="evidence-heading">
-      <h2 id="evidence-heading">Follow the evidence</h2>
+    <section class="wrap" id="research" aria-labelledby="evidence-heading">
+      <h2 id="evidence-heading">Research notes and evidence</h2>
+      <div class="cards">
+        <article class="card">
+          <h3>Mathematical manuscripts</h3>
+          <p>Read the existing Jacobsthal derivation, Golomb–Keller bounds, prime-gap results and exact counting studies from Primachsenraum and Regelsuche.</p>
+          <a href="forschungsnotizen/">Open the research collection</a>
+          <p><a href="forschungsnotizen/jacobsthal/english.html">Jacobsthal in English</a> · <a href="forschungsnotizen/jacobsthal/">Jacobsthal auf Deutsch</a></p>
+        </article>
+        <article class="card">
+          <h3>Experiments and reproduction</h3>
+          <p>Follow hypotheses to software, comparison methods, measurements and negative results. Each retained experiment keeps its original source revision.</p>
+          <a href="https://github.com/carstenartur/Regelsuche/blob/main/docs/research/strategies.md">Browse the strategy index</a>
+        </article>
+        <article class="card">
+          <h3>Find the right document</h3>
+          <p>Locate manuals, current status, mathematical reading editions, versioned PDFs and the papers about the software.</p>
+          <a href="https://github.com/carstenartur/Regelsuche/blob/main/docs/README.md#wo-was-liegt">Open the documentation map</a>
+        </article>
+      </div>
       <p>The <a href="https://github.com/carstenartur/Regelsuche/blob/main/docs/research/strategies.md">research strategy index</a>
         links hypotheses, implementations, comparisons and negative results.
         The <a href="https://github.com/carstenartur/Regelsuche/blob/main/docs/demo-gallery.md">gallery</a>
@@ -152,11 +184,15 @@
       <p><a href="https://github.com/carstenartur/Regelsuche/blob/main/docs/README.md">Dokumentationsindex</a>
         · <a href="https://github.com/carstenartur/Regelsuche/blob/main/docs/web-ui-user-guide.md">Workbench-Handbuch</a>
         · <a href="https://github.com/carstenartur/Regelsuche/blob/main/docs/mathematical-capabilities.md">Mathematische APIs und Grenzen</a></p>
+      <p>Die <a href="forschungsnotizen/">Forschungsnotizen und Preprints</a> enthalten die vorhandenen mathematischen Arbeiten,
+        darunter <a href="forschungsnotizen/jacobsthal/">Jacobsthal</a> und die <a href="forschungsnotizen/anwendungen/">Anwendungen in fünf Fachgebieten</a>.
+        <a href="https://github.com/carstenartur/Regelsuche/blob/main/docs/README.md#wo-was-liegt">So ist die Ablage aufgebaut</a>.</p>
     </section>
   </main>
   <footer>
     <div class="wrap">
       <p><a href="https://github.com/carstenartur/Regelsuche/blob/main/docs/README.md">Documentation</a>
+        · <a href="forschungsnotizen/">Research notes</a>
         · <a href="https://github.com/carstenartur/Regelsuche/blob/main/CITATION.cff">Citation</a>
         · <a href="https://github.com/carstenartur/Regelsuche/blob/main/LICENSE">MIT license</a></p>
       <p class="note">Regelsuche is a research workbench. Its claims are bounded by the linked contracts and evidence.</p>

@@ -1,7 +1,14 @@
 # Regelsuche
 
 [![CI](https://github.com/carstenartur/Regelsuche/actions/workflows/gradle.yml/badge.svg?branch=main)](https://github.com/carstenartur/Regelsuche/actions/workflows/gradle.yml)
+[![Tests](https://img.shields.io/endpoint?url=https://carstenartur.github.io/Regelsuche/maven-tests/badge.json)](https://carstenartur.github.io/Regelsuche/maven-tests/)
 [![Coverage](https://img.shields.io/endpoint?url=https://carstenartur.github.io/Regelsuche/coverage/badge.json)](https://carstenartur.github.io/Regelsuche/coverage/)
+[![Performance](https://img.shields.io/endpoint?url=https://carstenartur.github.io/Regelsuche/dev/bench/badge.json)](https://carstenartur.github.io/Regelsuche/dev/bench/)
+
+[![Release](https://img.shields.io/github/v/release/carstenartur/Regelsuche)](https://github.com/carstenartur/Regelsuche/releases/latest)
+[![SBOM](https://img.shields.io/badge/SBOM-CycloneDX-informational?logo=owasp&style=flat)](https://github.com/carstenartur/Regelsuche/dependency-graph/sbom)
+[![MIT license](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+[![Archived software DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.20951900.svg)](https://doi.org/10.5281/zenodo.20951900)
 
 **Explore symbolic derivations, discover equations from measurements, and check
 Java computation plans.** Regelsuche is a Java 25 research workbench and SDK.
@@ -9,14 +16,23 @@ It exposes the alternatives, assumptions and checks behind a result so that you
 can inspect how it was obtained and where its claim ends.
 
 [**Open the demo**](https://carstenartur.github.io/Regelsuche/demos/recorded-discovery.html)
+· [**Research notes / Forschungsnotizen**](https://carstenartur.github.io/Regelsuche/forschungsnotizen/)
+· [**Status and reports**](#status-and-reports)
 · [English start](docs/start-here.md) · [Deutscher Einstieg](docs/getting-started.md)
-· [Documentation](docs/README.md) · [Current status](docs/discovery-status.md)
+· [Documentation map](docs/README.md#wo-was-liegt)
 
-**Published: [0.5.5](https://github.com/carstenartur/Regelsuche/releases/tag/v0.5.5).
-Development: 0.5.6-SNAPSHOT.** The [current overview](docs/discovery-status.md)
-keeps release, benchmark and submission status separate. The recorded demo uses
-retained historical evidence, including SDK 0.5.2; its provenance is shown in
-[the demo notes](docs/demos/README.md).
+## Status and reports
+
+| What you want to check | Where to look | What the status means |
+| --- | --- | --- |
+| Current build | [CI runs on `main`](https://github.com/carstenartur/Regelsuche/actions/workflows/gradle.yml?query=branch%3Amain) | Open the run for the commit you are inspecting, including pending and failed jobs. |
+| Tests, coverage and performance | [Tests](https://carstenartur.github.io/Regelsuche/maven-tests/) · [Coverage](https://carstenartur.github.io/Regelsuche/coverage/) · [JMH](https://carstenartur.github.io/Regelsuche/dev/bench/) | Reports and endpoint badges describe the last successfully deployed `main` run. They can lag newer commits. [How to read them](docs/quality-dashboards.md). |
+| Available software | [Release 0.5.5](https://github.com/carstenartur/Regelsuche/releases/tag/v0.5.5) · development **0.5.6-SNAPSHOT** | Use the released SDK for the tutorials; source development has its own version. |
+| Research and submissions | [Current research status](docs/discovery-status.md) · [Published manuscripts](https://carstenartur.github.io/Regelsuche/forschungsnotizen/) | Read the dated result, its evidence and its review status. A passing build alone does not qualify a mathematical claim. |
+
+The software DOI above identifies the archived **0.1.0** release; use the version
+actually used in an experiment when [citing it](CITATION.md). The recorded demo uses
+retained historical evidence, including SDK 0.5.2, with [explicit provenance](docs/demos/README.md).
 
 <a id="einen-ein-pass-algorithmus-aus-einer-paarsumme-herleiten"></a>
 <a id="geprüfte-rechenpläne-herleiten"></a>
@@ -76,24 +92,41 @@ requires the separate [proof workflow](docs/proof-workbench.md).
 <a id="einen-gelernten-pfad-untersuchen"></a>
 ## Research and evidence
 
-Learning is useful when acquisition, selection, loading and verification costs
-are repaid on later tasks. The [research overview](docs/discovery-status.md)
-links positive results, failed transfer and unresolved limits. The
-[strategy index](docs/research/strategies.md) connects each hypothesis to its
-implementation and retained experiment.
+The [public research collection](https://carstenartur.github.io/Regelsuche/forschungsnotizen/)
+contains the existing mathematical manuscripts from **Primachsenraum and
+Regelsuche**, with proofs, dated PDFs and reproduction materials. The
+[repository catalogue](docs/forschungsnotizen/README.md) explains the versions.
+
+| Topic | What is already available | Read or reproduce |
+| --- | --- | --- |
+| Jacobsthal's function | A written derivation of an additional power of `log k` in an upper bound, using the cited quantitative sieve theorem; priority and independent mathematical review remain open. | [Existing note and dated constants addendum](https://carstenartur.github.io/Regelsuche/forschungsnotizen/jacobsthal/) · [English](https://carstenartur.github.io/Regelsuche/forschungsnotizen/jacobsthal/english.html) |
+| Greedy offsets and prime gaps | Golomb–Keller bounds, finite certificates and the relation to the smallest recurring prime gap, each with its stated scope. | [Number-theory manuscripts](https://carstenartur.github.io/Regelsuche/forschungsnotizen/#dezember) |
+| Checked algorithmic reductions | For exact integers, the pair sum `sum(i<j, (a_i-a_j)^2)` becomes `n*sum(a_i^2)-sum(a_i)^2`: one pass instead of pair enumeration. | [Executable SDK tutorial and independent verifier](docs/tutorials/checked-java-plans.md) |
+| Models and informative measurements | Equation fitting and prospective measurement selection are implemented; examples and comparison protocols distinguish predictions, observations and validation. | [Discovery SDK](docs/java-discovery-sdk.md) · [Silverbox v2 report and submission](docs/research/silverbox/submission-v2.md) |
+| Java source optimization | Regelsuche supplies checked plans; Sandbox connects supported plans to Eclipse analysis, preview and source rewriting. Whole-call performance needs the relevant measurement. | [Current integration and retained qualification](docs/java-optimization-sdk-integration.md) |
+
+The [strategy index](docs/research/strategies.md) connects software hypotheses to
+implementations, experiments and negative results. The [current overview](docs/discovery-status.md)
+tracks their status. The linked lifecycle studies report acquisition, selection,
+loading and verification costs within their declared cost models.
+
+<details>
+<summary>A retained example of learned reuse</summary>
 
 For example, the [autonomous discovery walkthrough](docs/autonomous-discovery-walkthrough.md)
 retains this known development case:
 
-| Variante | Ziel erreicht | Untersuchte Zustände | Umformungen |
+| Variant | Goal reached | States visited | Transformations |
 | --- | --- | ---: | ---: |
-| Verbesserte Basis | ja | 26 | 3 |
-| Mit gelernter Regel | ja | 3 | 1 |
+| Improved baseline | yes | 26 | 3 |
+| With learned rule | yes | 3 | 1 |
 
 [Inspect its retained search graph](docs/generated/autonomous-discovery-walkthrough-exact-state-v4/representative-search.svg).
 These are visited states and transformations, not measured speedups or a full
 learning-cost balance. This is project-local reuse, with no claim of external
 mathematical novelty.
+
+</details>
 
 <a id="sophie-germain-in-der-workbench-faktorisieren"></a>
 <a id="ein-früherer-sophie-germain-suchlauf"></a>
@@ -160,9 +193,15 @@ It is not a prerequisite for the standard demo. Read the
 <a id="zitation-und-lizenz"></a>
 ## Documentation and citation
 
-The [documentation index](docs/README.md) organizes user, developer and research
-references. The [earlier detailed README](https://github.com/carstenartur/Regelsuche/blob/4faea4f290b0d957e1b8fbeab8b09eb1dde7d996/README.md)
-preserves the pre-audit presentation and its historical links.
+| Location | Purpose |
+| --- | --- |
+| [Documentation map](docs/README.md#wo-was-liegt) | Find the software manuals, current status and reference material. |
+| [Research notes](docs/forschungsnotizen/README.md) | Published mathematical reading editions, versioned manuscripts and their reproduction packages. |
+| [Research strategies](docs/research/strategies.md) | Software experiments, hypotheses, comparisons and recorded failures. |
+| [Software and methods papers](paper/README.md) | Manuscript drafts about Regelsuche and the evidence supporting their claims. |
+
+Historical results keep their original dates, source revisions and filenames.
+The catalogue links a later edition or addendum where one exists.
 
 For released software, use the [v0.5.5 citation](https://github.com/carstenartur/Regelsuche/blob/v0.5.5/CITATION.cff).
 The [current citation metadata](CITATION.cff) follows the development version.

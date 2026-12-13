@@ -8,17 +8,26 @@
   <link rel="stylesheet" href="stil.css">
 </head>
 <body>
-  <header class="masthead"><a href="https://github.com/carstenartur/Regelsuche">Regelsuche</a> · <a href="#dezember">Primzahllücken und Muster vom 8. Dezember</a></header>
+  <header class="masthead"><a href="../">Regelsuche</a> · <a href="https://github.com/carstenartur/Regelsuche/blob/main/docs/README.md#wo-was-liegt">Dokumentation und Ablage</a> · <a href="https://github.com/carstenartur/Regelsuche/blob/main/docs/discovery-status.md">Aktueller Status</a></header>
   <main>
     <h1>Forschungsnotizen und Preprints</h1>
     <p class="intro">Manuskripte aus Primachsenraum und Regelsuche mit Beweisen, Rechenbelegen und offenen Fragen. Carsten Hammer hat das Projekt initiiert. Generative KI war an Herleitungen, Prüfprogrammen und Texten erheblich beteiligt. Eine unabhängige fachliche Begutachtung steht aus.</p>
-    <nav aria-label="Arbeiten auf dieser Seite"><a href="#silverbox">Silverbox-Bericht</a> · <a href="#streifen">Verschobene Tableaux</a> · <a href="#anwendungen">Fünf Fachgebiete</a> · <a href="#dezember">Forschungsnotizen im Dezember</a> · <a href="#november">Forschungsnotizen im November</a> · <a href="#einordnung">Physik und Kryptographie</a> · <a href="#golomb-keller">Golomb–Keller</a> · <a href="#greedy">Primteiler</a> · <a href="#begleitnotizen">Begleitnotizen</a> · <a href="#methoden">Regelsuche-Methoden</a></nav>
+    <p>Hier stehen die veröffentlichten mathematischen Lesefassungen und Manuskripte. Der <a href="https://github.com/carstenartur/Regelsuche/blob/main/docs/forschungsnotizen/README.md">Quellen- und Versionskatalog</a> verbindet sie mit PDFs und Prüfprogrammen. Eine datierte HTML-Ergänzung verändert die bereits archivierte PDF-Fassung nicht. <a href="https://github.com/carstenartur/Regelsuche/blob/main/docs/quality-dashboards.md">Build-, Test- und Performanceberichte</a> dokumentieren den Softwarestand.</p>
+    <nav aria-label="Arbeiten auf dieser Seite"><a href="#jacobsthal">Jacobsthal</a> · <a href="#silverbox">Silverbox-Bericht</a> · <a href="#streifen">Verschobene Tableaux</a> · <a href="#anwendungen">Fünf Fachgebiete</a> · <a href="#dezember">Primzahllücken und Rangfolge</a> · <a href="#november">Primachsen und Greedy-Folgen</a> · <a href="#einordnung">Physik und Kryptographie</a> · <a href="#golomb-keller">Golomb–Keller</a> · <a href="#greedy">Primteiler</a> · <a href="#begleitnotizen">Begleitnotizen</a> · <a href="#methoden">Regelsuche-Methoden</a></nav>
+
+    <article class="entry" id="jacobsthal">
+      <p class="meta">Forschungsnotiz · 28. November 2026 · HTML-Ergänzung vom 13. Dezember 2026</p>
+      <h2><a href="jacobsthal/">Eine Folgerung für die Jacobsthal-Funktion</a></h2>
+      <p>Die vorhandene Herleitung gewinnt aus dem quantitativen Siebsatz des zitierten OpenAI-Preprints eine zusätzliche Potenz von log&nbsp;<i>k</i> im Nenner der Jacobsthal-Schranke. Die datierte Ergänzung macht die Wahl der Konstanten und den Übergang zur Schranke explizit. Priorität und unabhängige fachliche Begutachtung bleiben offen.</p>
+      <p><a href="jacobsthal/index.html">Deutsche Lesefassung</a> · <a href="jacobsthal/english.html" lang="en" hreflang="en">English proof sketch</a> · <a href="jacobsthal/index.html#konstanten">Konstanten und Quantoren</a> · <a href="jacobsthal/jacobsthal-v1.pdf">Unveränderte PDF v1 vom 28. November</a></p>
+    </article>
 
     <article class="entry" id="silverbox">
-      <p class="meta">Technischer Bericht · 9. Dezember 2026 · Englisch</p>
-      <h2 lang="en"><a href="https://doi.org/10.5281/zenodo.25021937">Implicit Polynomial Feedback Identification for the Silverbox Benchmark</a></h2>
-      <p>Der Bericht erklärt die Methode hinter den eingereichten Silverbox-Ergebnissen: Modellgleichung, Schätzung aller 20 Koeffizienten, Auswahl aus 42 Kandidaten und freie Simulation auf den offiziellen Testabschnitten. Datenaufteilung, Initialisierung, Vergleich mit einem linearen Modell und Reproduktionsanleitung sind vollständig angegeben. Die bekannte Duffing-Physik motivierte die untersuchte Modellfamilie.</p>
-      <p><a href="https://doi.org/10.5281/zenodo.25021937">Zenodo · DOI: 10.5281/zenodo.25021937</a> · <a href="../research/silverbox/technical-report-v1.pdf" hreflang="en">Technischer Bericht v1.0 (PDF)</a> · <a href="https://github.com/carstenartur/Regelsuche/blob/main/docs/research/silverbox/technical-report-v1.md" hreflang="en">Markdown-Fassung</a> · <a href="https://github.com/carstenartur/Regelsuche/blob/main/docs/research/silverbox/submission.md">Einreichungswerte und Reproduktion</a></p>
+      <p class="meta">Technischer Bericht v2 · Eingereicht am 12. Dezember 2026 · Englisch</p>
+      <h2 lang="en"><a href="../research/silverbox/technical-report-v2.pdf">Implicit Polynomial Feedback Identification for the Silverbox Benchmark</a></h2>
+      <p>Version 2 beschreibt die verfeinerte Identifikation und die freie Simulation auf den offiziellen Testabschnitten. Der Bericht hält Modell, Datenteilung, Auswahlverfahren, Vergleich und Reproduktion fest. Die Einreichung und ihr Eingangsbeleg sind dokumentiert; die Prüfung durch die Kuratoren steht aus.</p>
+      <p><a href="../research/silverbox/technical-report-v2.pdf" hreflang="en">Technischer Bericht v2 (PDF)</a> · <a href="https://github.com/carstenartur/Regelsuche/blob/main/docs/research/silverbox/technical-report-v2.md" hreflang="en">Markdown-Fassung v2</a> · <a href="https://github.com/carstenartur/Regelsuche/blob/main/docs/research/silverbox/submission-v2.md">Einreichung und Reproduktion</a> · <a href="https://github.com/carstenartur/Regelsuche/blob/main/docs/research/silverbox/submission-v2-receipt-20261212.md">Eingangsbeleg</a></p>
+      <p class="meta">Archiv: <a href="https://doi.org/10.5281/zenodo.25021937">DOI der Version 1</a> · <a href="../research/silverbox/technical-report-v1.pdf" hreflang="en">PDF v1 vom 9. Dezember</a>. Dieser DOI bezeichnet weiterhin Version 1.</p>
     </article>
 
     <article class="entry" id="streifen">
@@ -48,7 +57,7 @@
 
     <section class="entry" id="november">
       <p class="meta">28. November 2026 · Deutsche Arbeitsfassungen</p>
-      <h2>Neue Forschungsnotizen</h2>
+      <h2>Primachsen und Greedy-Folgen</h2>
       <dl class="papers">
         <dt><a href="primachsenrekord/">Der erste Rekord einer dritten Primachse</a> · <a aria-label="Der erste Rekord einer dritten Primachse als PDF, Fassung 2" href="primachsenrekord/primachsenrekord-v2.pdf">PDF v2</a></dt>
         <dd>Bei der festen Basis {2, 127} gibt es eine Primzahl <i>q</i>, die den Rekord erstmals bei <i>q</i><sup>31</sup> verbessert. Für <i>q</i> = 191 lässt sich ein erster Gewinn bei Exponent 7 vollständig nachrechnen. Der <a href="primachsenrekord/teilbasen.html">Nachtrag über Teilbasen</a> bestimmt aus den Maximierern, welche Teilbasen denselben Rekord erreichen.</dd>
@@ -62,8 +71,6 @@
         <dd>Wie sich mit kleineren Primmoduln der Sättigungszeitpunkt 60.530 modulo 1.217 und die spätere Ablehnung von 62.816 nachweisen lassen.</dd>
         <dt><a href="verschiebung-drei/">Golomb–Keller bei Verschiebung um drei</a> · <a aria-label="Nachtrag zur Verschiebung um drei als PDF" href="verschiebung-drei/verschiebung-drei-v1.pdf">PDF</a></dt>
         <dd>Der Nachtrag zu v6 verschärft die Schranke für den möglichen Überschuss auf 10<sup>−14.764.337</sup>. Die Frage nach exakter Gleichheit bleibt offen.</dd>
-        <dt><a href="jacobsthal/">Eine Folgerung für die Jacobsthal-Funktion</a> · <a href="jacobsthal/english.html" lang="en" hreflang="en">English proof sketch</a> · <a aria-label="Folgerung für die Jacobsthal-Funktion als PDF" href="jacobsthal/jacobsthal-v1.pdf">PDF</a></dt>
-        <dd>Ein quantitatives Siebresultat des OpenAI-Preprints liefert eine zusätzliche Potenz von log&nbsp;<i>k</i> im Nenner der formulierten Jacobsthal-Schranke. Die Notiz legt die Herleitung und den Stand der Prioritätsfrage offen.</dd>
       </dl>
     </section>
 
