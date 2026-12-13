@@ -754,9 +754,11 @@
     let searchGeneration = 0;
     let searchController = null;
     let pathsRequestGeneration = 0;
+    let pathDetailRequestGeneration = 0;
     function beginSearchRequest() {
         searchGeneration++;
         pathsRequestGeneration++;
+        clearPathDetail();
         const paths = $('pathsList');
         delete paths.dataset.loaded;
         delete paths.dataset.loading;
@@ -913,6 +915,7 @@
         // for those callers as well as explicit post-search refreshes.
         const generation = typeof expectedGeneration === 'number' ? expectedGeneration : searchGeneration;
         const requestGeneration = ++pathsRequestGeneration;
+        clearPathDetail();
         const out = $('pathsList');
         delete out.dataset.loaded;
         out.dataset.loading = '1';
@@ -964,14 +967,24 @@
         });
     }
 
+    function clearPathDetail() {
+        pathDetailRequestGeneration++;
+        $('pathDetail').textContent = '';
+    }
+
     async function explainPath(id) {
+        const requestGeneration = ++pathDetailRequestGeneration;
         const form = $('pathFormat').value || 'SCHOOL';
         const out = $('pathDetail');
         out.textContent = 'Lade Erklärung (' + form + ') …';
         try {
             const response = await fetch('/api/explain/' + encodeURIComponent(id) + '?form=' + form);
-            out.textContent = await response.text();
+            const text = await response.text();
+            if (requestGeneration !== pathDetailRequestGeneration) return;
+            if (!response.ok) throw new Error('HTTP ' + response.status + ': ' + text);
+            out.textContent = text;
         } catch (ex) {
+            if (requestGeneration !== pathDetailRequestGeneration) return;
             out.textContent = 'Fehler: ' + ex;
         }
     }
