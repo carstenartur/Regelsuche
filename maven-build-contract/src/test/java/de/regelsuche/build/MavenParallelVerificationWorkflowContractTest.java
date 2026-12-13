@@ -4,6 +4,7 @@ import static de.regelsuche.build.MavenPomTestSupport.directChild;
 import static de.regelsuche.build.MavenPomTestSupport.directChildText;
 import static de.regelsuche.build.MavenPomTestSupport.directChildTexts;
 import static de.regelsuche.build.MavenPomTestSupport.parse;
+import static de.regelsuche.build.MavenPomTestSupport.withoutResourceTelemetry;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
@@ -503,7 +504,8 @@ class MavenParallelVerificationWorkflowContractTest {
     var workflow = YAML.readTree(Files.readString(repositoryRoot().resolve(".github/workflows/gradle.yml")));
     var steps = workflow.required("jobs").required("maven-product-verification")
         .required("steps").valueStream().toList();
-    var product = steps.stream().filter(step -> FULL_MAVEN_COMMAND.equals(step.path("run").asText().strip()))
+    var product = steps.stream().filter(step -> FULL_MAVEN_COMMAND.equals(
+        withoutResourceTelemetry(step.path("run").asText())))
         .findFirst().orElseThrow();
     assertFalse(steps.stream().anyMatch(step ->
         step.path("run").asText().contains("-Dregelsuche.qualityAcceptance.registerArchive=true")),
@@ -559,7 +561,8 @@ class MavenParallelVerificationWorkflowContractTest {
         .required("steps").valueStream().toList();
     var snapshot = steps.stream().filter(step -> "full_maven_reports".equals(step.path("id").asText()))
         .findFirst().orElseThrow(() -> new AssertionError("missing full-reactor report snapshot"));
-    var product = steps.stream().filter(step -> FULL_MAVEN_COMMAND.equals(step.path("run").asText().strip()))
+    var product = steps.stream().filter(step -> FULL_MAVEN_COMMAND.equals(
+        withoutResourceTelemetry(step.path("run").asText())))
         .findFirst().orElseThrow();
     int produced = steps.indexOf(product);
     int captured = steps.indexOf(snapshot);
@@ -575,6 +578,29 @@ class MavenParallelVerificationWorkflowContractTest {
     assertEquals("${{ steps.full_maven_reports.outputs.root }}",
         replay.required("env").required("REGELSUCHE_MAVEN_REPORT_ROOT").asText());
     assertTrue(replay.path("run").asText().contains("-Dregelsuche.tests.mavenReportRoot=${REGELSUCHE_MAVEN_REPORT_ROOT:?}"));
+  }
+
+  @Test
+  void resourceTelemetryPreservesTheSingleFullProductCommand() {
+    String timed = MavenPomTestSupport.RESOURCE_TELEMETRY_PREAMBLE
+        + MavenPomTestSupport.RESOURCE_TIMER_INVOCATION + FULL_MAVEN_COMMAND;
+    for (String valid : List.of(FULL_MAVEN_COMMAND, timed)) {
+      assertEquals(FULL_MAVEN_COMMAND, withoutResourceTelemetry(valid));
+      assertFalse(FULL_MAVEN_COMMAND.equals(withoutResourceTelemetry(valid + "\nmvn test")),
+          "a second Maven lifecycle in the same step must not replace the original reports");
+      assertFalse(FULL_MAVEN_COMMAND.equals(withoutResourceTelemetry(
+          valid.replace(" verify", " -DskipTests verify"))));
+    }
+    for (String invalid : List.of(
+        timed.replace("verification_timer=(/usr/bin/time -v)", "verification_timer=(echo)"),
+        timed.replace("exit \"$verification_status\"", "exit 0"),
+        timed.replace(MavenPomTestSupport.RESOURCE_TIMER_INVOCATION,
+            "verification_timer=(echo)\n" + MavenPomTestSupport.RESOURCE_TIMER_INVOCATION),
+        timed.replace(MavenPomTestSupport.RESOURCE_TIMER_INVOCATION,
+            MavenPomTestSupport.RESOURCE_TIMER_INVOCATION + "echo ignored\n"
+                + MavenPomTestSupport.RESOURCE_TIMER_INVOCATION))) {
+      assertThrows(AssertionError.class, () -> withoutResourceTelemetry(invalid));
+    }
   }
 
   @Test

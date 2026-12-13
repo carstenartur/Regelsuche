@@ -3,6 +3,7 @@ package de.regelsuche.discovery.scientific;
 import de.regelsuche.math.algorithms.scientific.EquationCandidateBudget;
 import de.regelsuche.math.algorithms.scientific.EquationCandidateWorkBudget;
 import de.regelsuche.math.algorithms.scientific.EquationSearchEvidence;
+import de.regelsuche.math.algorithms.scientific.EquationSearchDeadline;
 import de.regelsuche.math.algorithms.scientific.EquationSearchRun;
 import de.regelsuche.math.algorithms.scientific.ScientificEquationSearch;
 import java.util.ArrayList;
@@ -16,10 +17,17 @@ public final class ConfiguredEquationSearch {
     /** Invocation-local cooperative ledger; retains immutable evidence, never measurement arrays. */
     public static final class Session {
         private final EquationSearchConfiguration configuration;
+        private final EquationSearchDeadline deadline;
         private final List<EquationSearchEvidence> history = new ArrayList<>();
         private EquationCandidateWorkBudget remaining;
 
         public Session(EquationSearchConfiguration configuration) {
+            this(configuration, EquationSearchDeadline.unlimited());
+        }
+
+        /** Shares a runtime allowance across this session's sequential searches. */
+        public Session(EquationSearchConfiguration configuration, EquationSearchDeadline deadline) {
+            this.deadline = Objects.requireNonNull(deadline, "deadline");
             this.configuration = Objects.requireNonNull(configuration, "configuration");
             remaining = configuration.providers().budget();
         }
@@ -37,8 +45,8 @@ public final class ConfiguredEquationSearch {
             var assignment = providers.enabled() ? remaining
                     : EquationCandidateWorkBudget.from(options.recursiveSearch().orElse(remaining.fitting()));
             var search = seriesIds == null
-                    ? ScientificEquationSearch.discoverWithEvidence(inputs, targets, options, providers.providers(), assignment)
-                    : ScientificEquationSearch.discoverWithEvidence(inputs, targets, seriesIds, options, providers.providers(), assignment);
+                    ? ScientificEquationSearch.discoverWithEvidence(inputs, targets, options, providers.providers(), assignment, deadline)
+                    : ScientificEquationSearch.discoverWithEvidence(inputs, targets, seriesIds, options, providers.providers(), assignment, deadline);
             if (providers.enabled()) search.evidence().optionalWork().ifPresent(this::charge);
             var evidence = providers.enabled() ? search.evidence().withConfiguration(providers.canonical()) : search.evidence();
             history.add(evidence);

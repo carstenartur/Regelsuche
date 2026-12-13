@@ -4,6 +4,7 @@ import de.regelsuche.math.algorithms.scientific.EquationModel;
 import de.regelsuche.math.algorithms.scientific.EquationCandidateBudget;
 import de.regelsuche.math.algorithms.scientific.EquationCandidateProvider;
 import de.regelsuche.math.algorithms.scientific.EquationSearchOptions;
+import de.regelsuche.math.algorithms.scientific.EquationSearchDeadline;
 import de.regelsuche.math.algorithms.scientific.EquationSearchResult;
 import de.regelsuche.math.algorithms.scientific.EquationSearchRun;
 import de.regelsuche.math.algorithms.scientific.FrequencyLawResult;
@@ -45,6 +46,18 @@ public final class ScientificEquationDiscovery {
     public static EquationSearchRun discoverConfigured(double[][] measurements, double[] targets,
             EquationSearchConfiguration configuration) {
         return new ConfiguredEquationSearch.Session(configuration).discover(measurements, targets);
+    }
+
+    /** Optional runtime allowance; completed candidates retain ordinary holdout validation. */
+    public static EquationSearchRun discoverConfigured(double[][] measurements, double[] targets,
+            EquationSearchConfiguration configuration, EquationSearchDeadline deadline) {
+        return new ConfiguredEquationSearch.Session(configuration, deadline).discover(measurements, targets);
+    }
+
+    /** Optional runtime allowance with complete-series holdouts. */
+    public static EquationSearchRun discoverConfigured(double[][] measurements, double[] targets, long[] seriesIds,
+            EquationSearchConfiguration configuration, EquationSearchDeadline deadline) {
+        return new ConfiguredEquationSearch.Session(configuration, deadline).discover(measurements, targets, seriesIds);
     }
 
     /** Declarative provider selection with complete-series holdouts. */

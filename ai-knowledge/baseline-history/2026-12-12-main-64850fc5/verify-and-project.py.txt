@@ -1,0 +1,148 @@
+from pathlib import Path
+import collections, gzip, hashlib, json, os, shutil, subprocess, time, zipfile
+repo=Path('/workspace/scratch/c73128d33955/Regelsuche')
+base=Path('/home/agent/regelsuche-completion-cache-20261212')
+work=base/'qualification/main-reference-64850fc5'
+meta=work
+hist=repo/'ai-knowledge/baseline-history/2026-12-12-main-64850fc5'
+accepted='64850fc511e3b611bb6ffa081d3682f42d327e08'
+tested='2a0e07193ac5c26e386248c18f897e0ddd048c01'
+head='fa61176194cf27be9a468e06ec644abe6dc40762'
+expected_tree='8a40439f6fbadc240f069538c6ad00940ad80c0e'
+extractor_commit='b409bed957c31d63ce7b6ef37205890f0f0ebd9a'
+def git(*args):
+    env=os.environ.copy();env['GIT_NO_LAZY_FETCH']='1'
+    return subprocess.check_output(['git',*args],cwd=repo,env=env)
+def sha(data): return hashlib.sha256(data).hexdigest()
+def save(name,value): (hist/name).write_text(json.dumps(value,indent=2,ensure_ascii=False)+'\n')
+def describe(p): return {'path':str(p),'bytes':p.stat().st_size,'sha256':sha(p.read_bytes())}
+# The candidate checkout is sparse and may contain unrelated authorized changes.
+# All reference values and source identities are read from the immutable accepted commit.
+assert git('rev-parse',accepted).decode().strip()==accepted
+accepted_git=json.loads((meta/'main-commit.json').read_text())
+tested_git=json.loads((meta/'test-merge-commit.json').read_text())
+parents=git('show','-s','--format=%P',accepted).decode().strip().split()
+tree=git('rev-parse',accepted+'^{tree}').decode().strip()
+assert tree==expected_tree==accepted_git['tree']['sha']==tested_git['tree']['sha']
+assert parents==[p['sha'] for p in accepted_git['parents']]==[p['sha'] for p in tested_git['parents']]
+assert accepted_git['sha']==accepted and tested_git['sha']==tested
+assert git('rev-parse',tested+'^{tree}').decode().strip()==tree
+pr=json.loads((work/'pr.json').read_text())
+assert pr['merged'] and pr['merge_commit_sha']==accepted and pr['head']['sha']==head
+run=json.loads((work/'run.json').read_text())
+assert (run['id'],run['event'],run['head_sha'],run['status'],run['conclusion'],run['run_attempt'])==(49003753193,'pull_request',head,'completed','success',1)
+checks=json.loads((meta/'head-check-runs.json').read_text())
+assert checks['total_count']==len(checks['check_runs'])==30
+assert all(c['head_sha']==head and c['status']=='completed' and c['conclusion'] in ('success','skipped') for c in checks['check_runs'])
+assert collections.Counter(c['conclusion'] for c in checks['check_runs'])=={'success':23,'skipped':7}
+jobs=json.loads((meta/'jobs.json').read_text())
+assert jobs['total_count']==len(jobs['jobs'])==22
+assert collections.Counter(j['conclusion'] for j in jobs['jobs'])=={'success':15,'skipped':7}
+run_checks=[c for c in checks['check_runs'] if '/runs/49003753193/' in c['details_url']]
+assert {j['id'] for j in jobs['jobs']}=={c['id'] for c in run_checks}
+ci=next(j for j in jobs['jobs'] if j['name']=='Checkout-local ciCheck')
+assert ci['id']==150757880548 and ci['conclusion']=='success'
+required_steps=['Verify complete cross-authority coverage and render standard JaCoCo pages','Collect complete checkout-owned quality acceptance evidence','Record complete verification authority']
+assert all(next(s for s in ci['steps'] if s['name']==name)['conclusion']=='success' for name in required_steps)
+optional_names={'Pinned SRBF framework qualification','Retained JMH precision study analysis','Retained JMH precision study v2 analysis','Complete encoders on ${{ matrix.runner }}','JMH precision study v2 replica ${{ matrix.replicate }}','JMH precision study replica ${{ matrix.replicate }}','Publish generated reports'}
+assert {j['name'] for j in jobs['jobs'] if j['conclusion']=='skipped'}==optional_names
+assert len([j for j in jobs['jobs'] if j['conclusion']=='success' and j['id']!=ci['id']])==14
+artifact=next(a for a in json.loads((meta/'artifacts.json').read_text())['artifacts'] if a['id']==16632754846)
+assert artifact['workflow_run']['id']==run['id'] and artifact['workflow_run']['head_sha']==head
+archive=work/'quality-acceptance-pr-1685-run-49003753193-artifact-16632754846.zip'
+archive_data=archive.read_bytes()
+assert len(archive_data)==artifact['size_in_bytes']==29446794
+assert 'sha256:'+sha(archive_data)==artifact['digest']=='sha256:914952fccd1e8121d421bada0da47a016a89cccae62a7a7607843b3307085e0c'
+tracked={}
+for line in git('ls-tree','-r','--full-tree',accepted).decode().splitlines():
+    info,path=line.split('\t',1);mode,kind,oid=info.split();tracked[path]=(mode,kind,oid)
+hist.mkdir(parents=True,exist_ok=False)
+verified=[];source_copies=[]
+with zipfile.ZipFile(archive) as z:
+    raw_index=z.read('index.json');index=json.loads(raw_index)
+    assert index['checkout']=={'revision':tested,'tree':tree,'trackedChangesPresent':False}
+    assert index['completeness']=='COMPLETE' and index['problems']==[]
+    names=z.namelist();assert len(names)==len(set(names))
+    seen=set()
+    for item in index['files']:
+        name=item['path'];assert name not in seen;seen.add(name)
+        content=z.read(name)
+        assert len(content)==item['bytes'] and 'sha256:'+sha(content)==item['sha256'],name
+        verified.append({'path':name,'sourcePath':item['sourcePath'],'bytes':len(content),'sha256':sha(content)})
+        source=item['sourcePath']
+        if source in tracked:
+            mode,kind,oid=tracked[source]
+            git_blob=hashlib.sha1(b'blob '+str(len(content)).encode('ascii')+b'\0'+content).hexdigest()
+            assert kind=='blob' and git_blob==oid,source
+            source_copies.append({'path':source,'gitBlob':oid,'sha256':sha(content),'bytes':len(content)})
+    assert set(names)==seen|{'index.json','index.md'}
+    assert len(verified)==307 and len(source_copies)==67
+    wrappers=[{'path':n,'bytes':len(z.read(n)),'sha256':sha(z.read(n))} for n in ('index.json','index.md')]
+    (hist/'accepted-index.json.gz').write_bytes(gzip.compress(raw_index,mtime=0))
+    for name in ('check.json','complexity.json'):
+        (hist/('accepted-'+name)).write_bytes(z.read('files/build/ai-knowledge/'+name))
+    previous=git('show',accepted+':ai-knowledge/complexity-baseline.json')
+    assert previous==z.read('files/ai-knowledge/complexity-baseline.json')==git('show','HEAD:ai-knowledge/complexity-baseline.json')
+    if (repo/'ai-knowledge/complexity-baseline.json').exists():
+        assert previous==(repo/'ai-knowledge/complexity-baseline.json').read_bytes()
+    (hist/'previous-reference.json').write_bytes(previous)
+check=json.loads((hist/'accepted-check.json').read_text())
+assert check['passed'] and check['trendPassed'] and check['trendViolationCount']==0 and check['violations']==[]
+save('artifact-verification.json',{'schema':'regelsuche.accepted-context-artifact-verification/v1','acceptedCommit':accepted,'testedCheckout':tested,'identicalTree':tree,'archiveBytes':len(archive_data),'archiveSha256':sha(archive_data),'artifactId':16632754846,'verifiedFiles':len(verified),'trackedGitBlobMatches':len(source_copies),'trackedSourceVerificationMethod':'Compute SHA-1 over the Git blob header and each complete artifact source-copy byte sequence, then compare to the immutable accepted commit ls-tree blob ID; no source-blob download or candidate file supplies the expected identity.','trackedPaths':source_copies,'indexedFiles':verified,'collectionWrapperFiles':wrappers,'indexDecompressedBytes':len(raw_index),'indexDecompressedSha256':sha(raw_index),'completeRetentionIsNotGateSuccess':True})
+for src,name in [(meta/'main-commit.json','accepted-main-git.json'),(meta/'test-merge-commit.json','tested-merge-git.json'),(meta/'head-check-runs.json','original-head-check-runs.json'),(meta/'jobs.json','original-pr-jobs.json'),(meta/'artifacts.json','original-artifact-metadata.json'),(work/'run.json','original-run.json'),(work/'pr.json','original-merged-pr.json')]: shutil.copyfile(src,hist/name)
+save('source-parity.json',{'schema':'regelsuche.accepted-main-pr-tree-parity/v1','acceptedCommit':accepted,'acceptedTree':tree,'acceptedOrderedParents':parents,'testedMerge':tested,'testedTree':tested_git['tree']['sha'],'testedOrderedParents':[p['sha'] for p in tested_git['parents']],'completeTreeEqual':True,'orderedParentsEqual':True,'originalPrHead':head,'pr':1685,'regularMergeTime':pr['merged_at'],'acceptancePrecedent':'../2026-12-11-main-7587702a/README.md','postMergeMainPushCompletionClaimed':False})
+save('ci-qualification.json',{'schema':'regelsuche.accepted-main-original-pr-qualification/v1','acceptedCommit':accepted,'testedCheckout':tested,'tree':tree,'run':run['id'],'event':'pull_request','head':head,'runAttempt':run['run_attempt'],'runConclusion':'success','actualCiCheckJob':ci['id'],'checks':30,'successfulChecks':23,'conditionalSkippedChecks':7,'ciWorkflowJobs':22,'successfulCiJobs':15,'conditionalSkippedCiJobs':7,'sourceAuthoritiesSuccessful':14,'requiredAggregateSteps':required_steps,'allRequiredAggregateStepsSuccessful':True,'skippedJobNames':sorted(optional_names),'reportPublication':'skipped for pull_request event','mainPushCompletionClaimed':False,'originalApiRunCreatedAt':run['created_at'],'originalApiRunUpdatedAt':run['updated_at'],'mergedAt':pr['merged_at']})
+policy_paths=['config/quality/complexity-hotspots.json','ai-knowledge-verification/build.gradle','gradle/ai-knowledge-verification.gradle','gradle.properties','settings.gradle','ai-knowledge/capabilities.seed.yaml','ai-knowledge/claims.seed.yaml']
+policy_bindings=[]
+for path in policy_paths:
+    content=git('show',accepted+':'+path)
+    assert content==git('show','HEAD:'+path)
+    if (repo/path).exists():
+        assert content==(repo/path).read_bytes()
+    policy_bindings.append({'path':path,'sha256':sha(content),'acceptedGitBlob':tracked[path][2]})
+save('unchanged-policies.json',{'acceptedCommit':accepted,'files':policy_bindings,'thresholds':check['trendThresholds'],'maximumNormalizedContextDebt':check['maxCognitiveDebt'],'policyThresholdSelectorOrWeightChanged':False})
+# Reuse the pre-existing source projection contract, freshly compiled against its unchanged inputs.
+extractor=Path('/workspace/scratch/439a01492006/tooling/ai-knowledge-extractor-0.1.10/core/src/main/java/org/aiknowledge/core')
+source_paths=[extractor/(name+'.java') for name in ('ExtractionOptions','JsonSupport','StableIo','TrendAnalyzer')]
+driver=work/'ProjectionDriver.java'
+driver_content=Path('/tmp/regelsuche-main-reference-31094538-20261212/ai-knowledge/baseline-history/2026-11-24-main-f183aedd/ProjectionDriver.java').read_bytes()
+driver_oid=hashlib.sha1(b'blob '+str(len(driver_content)).encode('ascii')+b'\0'+driver_content).hexdigest()
+assert driver_oid==tracked['ai-knowledge/baseline-history/2026-11-24-main-f183aedd/ProjectionDriver.java'][2]
+driver.write_bytes(driver_content)
+original=json.loads(git('show',accepted+':ai-knowledge/baseline-history/2026-12-12-main-31094538/projection-sources-dependencies.json'))
+expected_sources={Path(s['path']).name:s['sha256'] for s in original['sources']}
+for p in [*source_paths,driver]: assert sha(p.read_bytes())==expected_sources[p.name],str(p)
+dependencies=[Path(d['path']) for d in original['dependencies']]
+for p,d in zip(dependencies,original['dependencies']): assert sha(p.read_bytes())==d['sha256']
+classpath=':'.join(str(p) for p in dependencies)
+classes=work/'projection-classes';classes.mkdir()
+jdk=Path('/workspace/scratch/439a01492006/tooling/jdk-25.0.5.1+2')
+env=os.environ.copy()
+for key in ('JAVA_TOOL_OPTIONS','JDK_JAVA_OPTIONS','_JAVA_OPTIONS'): env.pop(key,None)
+commands=[]
+def execute(label,cmd):
+    commands.append({'label':label,'argv':cmd,'workingDirectory':str(repo)})
+    start=time.monotonic()
+    with (hist/(label+'.log')).open('wb') as log:
+        p=subprocess.run(cmd,cwd=repo,stdout=log,stderr=subprocess.STDOUT,env=env)
+    commands[-1].update({'exitCode':p.returncode,'seconds':round(time.monotonic()-start,3)})
+    save('projection-commands.json',commands)
+    assert p.returncode==0,label
+execute('projection-compile',[str(jdk/'bin/javac'),'-J-Xmx256m','--release','17','-cp',classpath,'-d',str(classes),*[str(p) for p in source_paths],str(driver)])
+old_seed=work/'previous-seed';old_seed.mkdir();(old_seed/'complexity-baseline.json').write_bytes(previous)
+execute('projection',[str(jdk/'bin/java'),'-Xmx256m','-XX:-UsePerfData','-cp',str(classes)+':'+classpath,'org.aiknowledge.core.ProjectionDriver',str(hist/'accepted-complexity.json'),str(hist/'accepted-check.json'),str(old_seed),str(hist/'metrics-snapshot.json'),str(hist/'accepted-trend.json')])
+snapshot=(hist/'metrics-snapshot.json').read_bytes();metrics=json.loads(snapshot)
+assert len(metrics)==11 and metrics['schemaVersion']==1
+assert metrics['estimatedContextTokens']==1225985 and metrics['conceptRadius']==159 and metrics['aiContextDebt']==12.66
+trend=json.loads((hist/'accepted-trend.json').read_text())
+assert trend['passed'] and trend['violationCount']==0 and trend['thresholds']==check['trendThresholds']
+assert trend['deltas']['estimatedContextTokens']['absolute']==14540
+save('projection-sources-dependencies.json',{'extractorVersion':'0.1.10','extractorCommit':extractor_commit,'sources':[describe(p) for p in [*source_paths,driver]],'dependencies':[describe(p) for p in dependencies],'classes':[{'path':str(p.relative_to(classes)),'bytes':p.stat().st_size,'sha256':sha(p.read_bytes())} for p in sorted(classes.rglob('*.class'))],'freshCompilation':True,'compileRelease':17})
+java_version=subprocess.check_output([str(jdk/'bin/java'),'-version'],stderr=subprocess.STDOUT,env=env).decode()
+save('runtime.json',{'javaVersionOutput':java_version,'javaBinary':describe(jdk/'bin/java'),'javacBinary':describe(jdk/'bin/javac'),'javaReleaseFile':describe(jdk/'release'),'removedAmbientJavaOptions':['JAVA_TOOL_OPTIONS','JDK_JAVA_OPTIONS','_JAVA_OPTIONS'],'heapMegabytes':256})
+save('projection-verification.json',{'schema':'regelsuche.accepted-context-snapshot-projection/v1','source':'Complete original hosted complexity/check reports, native TrendAnalyzer.snapshot; original metrics-snapshot.json bytes were not downloaded.','extractorVersion':'0.1.10','extractorCommit':extractor_commit,'driver':'../2026-11-24-main-f183aedd/ProjectionDriver.java','driverSha256':sha(driver.read_bytes()),'allElevenNativeSnapshotFieldsRetained':True,'snapshotSha256':sha(snapshot),'previousReferenceSha256':sha(previous),'acceptedAgainstOwnCommittedReferencePassed':True,'acceptedAgainstOwnCommittedReferenceDelta':14540,'unchangedAllowance':15000,'pendingCandidateSuppliesReferenceValues':False,'freshCandidateExtractionClaimed':False})
+(repo/'ai-knowledge/complexity-baseline.json').write_bytes(snapshot)
+assert (repo/'ai-knowledge/complexity-baseline.json').read_bytes()==snapshot
+save('provenance.json',{'schema':'regelsuche.accepted-context-reference/v1','acceptedCommit':accepted,'acceptedTree':tree,'testedMerge':tested,'testedTree':tree,'orderedParentsEqual':True,'originalCi':run['id'],'originalCiEvent':'pull_request','originalCiHead':head,'actualCiCheckJob':ci['id'],'acceptedAt':pr['merged_at'],'artifactId':16632754846,'archiveBytes':len(archive_data),'archiveSha256':sha(archive_data),'verifiedIndexedMembers':307,'verifiedTrackedSourceCopies':67,'trackedSourceVerificationMethod':'Complete artifact source-copy Git blob SHA-1 identities matched to accepted ls-tree; archive and member SHA-256 verified independently.','baselineSource':'Complete unchanged native eleven-field projection of full original hosted reports from the already fully qualified PR tree, after regular merge to byte-identical actual main.','pendingCandidateSuppliesReferenceValues':False,'postMergeMainPushCompletionClaimed':False,'originalAcceptedMetricsSnapshotDownloaded':False,'activeBaselineByteIdenticalToGeneratedSnapshot':True,'acceptedMetrics':metrics,'acceptedSnapshotSha256':sha(snapshot),'previousReference':{'acceptedCommit':'31094538ac4c773da1749159cce193ac42a6f1b9','file':'previous-reference.json','sha256':sha(previous)},'unchangedPolicySha256':{p['path']:p['sha256'] for p in policy_bindings},'workflowSha256':sha(git('show',accepted+':.github/workflows/gradle.yml')),'projectionIsFreshCandidateQualification':False})
+shutil.copyfile(Path(__file__),hist/'verify-and-project.py.txt')
+print(json.dumps({'history':str(hist),'acceptedCommit':accepted,'testedMerge':tested,'tree':tree,'verifiedArtifactMembers':len(verified),'trackedSourceCopies':len(source_copies),'snapshotFields':len(metrics),'metrics':metrics,'delta':trend['deltas']['estimatedContextTokens']['absolute'],'snapshotSha256':sha(snapshot),'previousReferenceSha256':sha(previous)},indent=2))

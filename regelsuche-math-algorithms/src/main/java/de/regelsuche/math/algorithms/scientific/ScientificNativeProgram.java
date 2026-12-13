@@ -9,9 +9,11 @@ import java.util.function.ToDoubleFunction;
 import java.util.function.Supplier;
 
 /**
- * An executable, immutable description of a native binary64 predictor. Runtime guards and
- * ordered log-space products are retained explicitly. This is deliberately separate from
- * {@link ScientificFormula}: a native program is not an algebraic proposal or a search seed.
+ * An executable, immutable binary64 description of a predictor. Runtime guards and
+ * ordered log-space products are retained explicitly. Typed direct loops can describe
+ * an output-equivalent ordered expansion of reused pure expressions: its replay events
+ * are not a count of the optimized source loop's work. This is deliberately separate
+ * from {@link ScientificFormula}: a native program is not an algebraic proposal or a search seed.
  */
 public final class ScientificNativeProgram implements ToDoubleFunction<double[]> {
     public static final String SEMANTICS = "scientific-native-binary64/v1";
@@ -76,9 +78,11 @@ public final class ScientificNativeProgram implements ToDoubleFunction<double[]>
         return new ScientificNativeProgram(new NativeScalarNode.Literal(value));
     }
 
-    /** Adapts only an actually executing portable formula; opaque direct evaluators stay opaque. */
+    /** Adapts only an executing typed formula or typed direct operation; arbitrary callbacks stay opaque. */
     public static Optional<ScientificNativeProgram> fromFormula(ScientificFormula formula) {
         Objects.requireNonNull(formula, "formula");
+        var direct = formula.nativeDescription();
+        if (direct.isPresent()) return direct;
         return formula.portableTree().flatMap(tree -> {
             try { return Optional.of(new ScientificNativeProgram(NativeProgramTrees.formula(tree))); }
             catch (IllegalArgumentException ex) { return Optional.empty(); }
@@ -86,9 +90,10 @@ public final class ScientificNativeProgram implements ToDoubleFunction<double[]>
     }
 
     static Optional<ScientificNativeProgram> of(ToDoubleFunction<double[]> evaluator) {
-        var raw = SimpleConstantSearch.underlyingPredictor(evaluator);
+        var raw = EquationModel.underlyingPredictor(SimpleConstantSearch.underlyingPredictor(evaluator));
         if (raw != evaluator) return of(raw);
         if (raw instanceof ScientificNativeProgram program) return Optional.of(program);
+        if (raw instanceof NativeSourcePredictor source) return source.nativeProgram();
         return raw instanceof ScientificFormula formula ? fromFormula(formula) : Optional.empty();
     }
 
@@ -110,12 +115,24 @@ public final class ScientificNativeProgram implements ToDoubleFunction<double[]>
     public ScientificNativeProgram atan() { return unary(NativeScalarNode.Operation.ATAN); }
     public ScientificNativeProgram sign() { return unary(NativeScalarNode.Operation.SIGN); }
     public ScientificNativeProgram exp() { return unary(NativeScalarNode.Operation.EXP); }
+    public ScientificNativeProgram expm1() { return unary(NativeScalarNode.Operation.EXPM1); }
     public ScientificNativeProgram log() { return unary(NativeScalarNode.Operation.LOG); }
     public ScientificNativeProgram abs() { return unary(NativeScalarNode.Operation.ABS); }
     public ScientificNativeProgram sqrt() { return unary(NativeScalarNode.Operation.SQRT); }
     public ScientificNativeProgram cbrt() { return unary(NativeScalarNode.Operation.CBRT); }
     public ScientificNativeProgram log1p() { return unary(NativeScalarNode.Operation.LOG1P); }
     public ScientificNativeProgram negate() { return unary(NativeScalarNode.Operation.NEGATE); }
+
+    /** Rebinds only input-column identities, retaining all guards and operation ordering. */
+    public ScientificNativeProgram remapColumns(int... columns) {
+        Objects.requireNonNull(columns, "columns");
+        if (columns.length < 1 || columns.length > MAX_COLUMNS) throw new IllegalArgumentException("invalid native column mapping");
+        int[] retained = columns.clone();
+        for (int column : retained) {
+            if (column < 0 || column >= MAX_COLUMNS) throw new IllegalArgumentException("native column mapping outside range");
+        }
+        return new ScientificNativeProgram(NativeProgramTrees.remap(root, retained));
+    }
 
     /** Returns the operand unchanged when finite, including either sign of zero; otherwise NaN. */
     public ScientificNativeProgram requireFinite() {
@@ -135,11 +152,11 @@ public final class ScientificNativeProgram implements ToDoubleFunction<double[]>
         return new ScientificNativeProgram(new NativeScalarNode.LogProduct(coefficient, retained));
     }
 
-    private ScientificNativeProgram unary(NativeScalarNode.Operation operation) {
+    ScientificNativeProgram unary(NativeScalarNode.Operation operation) {
         return new ScientificNativeProgram(new NativeScalarNode.Scalar(operation, root, null));
     }
 
-    private ScientificNativeProgram binary(NativeScalarNode.Operation operation, ScientificNativeProgram other) {
+    ScientificNativeProgram binary(NativeScalarNode.Operation operation, ScientificNativeProgram other) {
         return new ScientificNativeProgram(new NativeScalarNode.Scalar(operation, root, Objects.requireNonNull(other).root));
     }
 
@@ -163,7 +180,7 @@ public final class ScientificNativeProgram implements ToDoubleFunction<double[]>
 
     @Override public double applyAsDouble(double[] inputs) { return root.evaluate(inputs, null, null); }
 
-    /** Tracing executes the same node methods as ordinary prediction and bounds retained events. */
+    /** Tracing executes this program's node methods and bounds retained replay events, not source-loop work. */
     public Trace trace(double[] inputs, int maximumEvents) {
         if (maximumEvents < 0 || maximumEvents > MAX_TRACE_EVENTS) throw new IllegalArgumentException("native trace limit outside range");
         var recorder = new Recorder(maximumEvents);

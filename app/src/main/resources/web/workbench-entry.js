@@ -212,6 +212,24 @@
 
     const unsupportedOutcomes = new Set(['UNSUPPORTED', 'DOMAIN_UNSUPPORTED', 'ASSUMPTION_REQUIRED', 'NONLINEAR']);
 
+    const incompleteRuntimeStatuses = new Set(['TECHNICAL_FAILURE', 'BUDGET_INCONCLUSIVE']);
+
+    function renderIncompleteRuntime(host, status, outcomes) {
+        if (!incompleteRuntimeStatuses.has(status)) return false;
+        const technical = status === 'TECHNICAL_FAILURE';
+        append(host, 'p', technical
+            ? 'Die Runtime meldet einen technischen Fehler. Der Lauf ist unvollständig; der Fehler ist kein mathematisches Gegenbeispiel.'
+            : 'Eine Such- oder Prüfgrenze wurde erreicht. Der Lauf ist unvollständig; daraus folgt kein mathematischer Negativnachweis.',
+            technical ? 'status error' : 'result-empty');
+        const reasons = new Set(outcomes.filter(outcome => incompleteRuntimeStatuses.has(outcome.status))
+            .map(outcome => [outcome.status, outcome.detailCode].filter(Boolean).join(': ')));
+        if (reasons.size) {
+            const list = append(host, 'ul');
+            reasons.forEach(reason => append(append(list, 'li'), 'code', reason));
+        }
+        return true;
+    }
+
     function renderSearchResult(data, options = {}) {
         const host = byId('searchResultSummary');
         host.replaceChildren();
@@ -229,9 +247,14 @@
         const candidate = candidates[0] && candidates[0].candidate;
         const best = runtime ? candidate && candidate.expression : data && data.bestExpression;
         const status = runtime ? runtime.status : data && (data.stopReason || data.status);
+        const incomplete = runtime && renderIncompleteRuntime(host, status, outcomes);
         if (best) {
-            append(host, 'p', runtime ? 'Ein geprüfter Kandidat aus diesem Lauf:' : 'Bester gefundener Ausdruck:');
+            const headline = incomplete ? 'Bereits geprüfter Kandidat aus dem unvollständigen Lauf:'
+                : runtime ? 'Ein geprüfter Kandidat aus diesem Lauf:' : 'Bester gefundener Ausdruck:';
+            append(host, 'p', headline);
             append(host, 'code', (expression ? expression + ' → ' : '') + best, 'result-expression');
+        } else if (incomplete) {
+            append(host, 'p', 'In diesem unvollständigen Lauf wurde kein geprüfter Umformungskandidat gespeichert.', 'result-empty');
         } else if (runtime && status === 'UNSUPPORTED') {
             append(host, 'p', 'Die angeforderte Umformung wird in diesem Lauf nicht unterstützt.', 'result-empty');
             const reasons = new Set(outcomes.filter(outcome => unsupportedOutcomes.has(outcome.status))
@@ -262,7 +285,9 @@
         append(host, 'h4', 'Was wurde geprüft?');
         if (runtime) {
             if (options.replayed) append(host, 'p', 'Das importierte Artefakt wurde vom Server frisch nachgerechnet.');
-            append(host, 'p', candidate ? 'Die Runtime hat ihre Kandidaten mit den gebundenen Ausführungsregeln geprüft.'
+            append(host, 'p', candidate
+                ? incomplete ? 'Der angezeigte Kandidat wurde mit den gebundenen Ausführungsregeln geprüft; der übrige Lauf ist nicht abschließend geprüft.'
+                    : 'Die Runtime hat ihre Kandidaten mit den gebundenen Ausführungsregeln geprüft.'
                 : 'Dieser Lauf enthält keinen geprüften Umformungskandidaten.');
             append(host, 'p', 'Ein Replay bestätigt die Ausführung; die mathematische Beweiskraft hängt von Regeln, Modell und Voraussetzungen ab.');
         } else {

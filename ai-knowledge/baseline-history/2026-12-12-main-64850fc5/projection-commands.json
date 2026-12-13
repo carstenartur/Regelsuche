@@ -1,0 +1,42 @@
+[
+  {
+    "label": "projection-compile",
+    "argv": [
+      "/workspace/scratch/439a01492006/tooling/jdk-25.0.5.1+2/bin/javac",
+      "-J-Xmx256m",
+      "--release",
+      "17",
+      "-cp",
+      "/workspace/scratch/acd1e38c6dea/m2/com/fasterxml/jackson/core/jackson-databind/2.23.0/jackson-databind-2.23.0.jar:/workspace/scratch/acd1e38c6dea/m2/com/fasterxml/jackson/core/jackson-core/2.23.0/jackson-core-2.23.0.jar:/workspace/scratch/acd1e38c6dea/m2/com/fasterxml/jackson/core/jackson-annotations/2.23/jackson-annotations-2.23.jar",
+      "-d",
+      "/home/agent/regelsuche-completion-cache-20261212/qualification/main-reference-64850fc5/projection-classes",
+      "/workspace/scratch/439a01492006/tooling/ai-knowledge-extractor-0.1.10/core/src/main/java/org/aiknowledge/core/ExtractionOptions.java",
+      "/workspace/scratch/439a01492006/tooling/ai-knowledge-extractor-0.1.10/core/src/main/java/org/aiknowledge/core/JsonSupport.java",
+      "/workspace/scratch/439a01492006/tooling/ai-knowledge-extractor-0.1.10/core/src/main/java/org/aiknowledge/core/StableIo.java",
+      "/workspace/scratch/439a01492006/tooling/ai-knowledge-extractor-0.1.10/core/src/main/java/org/aiknowledge/core/TrendAnalyzer.java",
+      "/home/agent/regelsuche-completion-cache-20261212/qualification/main-reference-64850fc5/ProjectionDriver.java"
+    ],
+    "workingDirectory": "/workspace/scratch/c73128d33955/Regelsuche",
+    "exitCode": 0,
+    "seconds": 1.055
+  },
+  {
+    "label": "projection",
+    "argv": [
+      "/workspace/scratch/439a01492006/tooling/jdk-25.0.5.1+2/bin/java",
+      "-Xmx256m",
+      "-XX:-UsePerfData",
+      "-cp",
+      "/home/agent/regelsuche-completion-cache-20261212/qualification/main-reference-64850fc5/projection-classes:/workspace/scratch/acd1e38c6dea/m2/com/fasterxml/jackson/core/jackson-databind/2.23.0/jackson-databind-2.23.0.jar:/workspace/scratch/acd1e38c6dea/m2/com/fasterxml/jackson/core/jackson-core/2.23.0/jackson-core-2.23.0.jar:/workspace/scratch/acd1e38c6dea/m2/com/fasterxml/jackson/core/jackson-annotations/2.23/jackson-annotations-2.23.jar",
+      "org.aiknowledge.core.ProjectionDriver",
+      "/workspace/scratch/c73128d33955/Regelsuche/ai-knowledge/baseline-history/2026-12-12-main-64850fc5/accepted-complexity.json",
+      "/workspace/scratch/c73128d33955/Regelsuche/ai-knowledge/baseline-history/2026-12-12-main-64850fc5/accepted-check.json",
+      "/home/agent/regelsuche-completion-cache-20261212/qualification/main-reference-64850fc5/previous-seed",
+      "/workspace/scratch/c73128d33955/Regelsuche/ai-knowledge/baseline-history/2026-12-12-main-64850fc5/metrics-snapshot.json",
+      "/workspace/scratch/c73128d33955/Regelsuche/ai-knowledge/baseline-history/2026-12-12-main-64850fc5/accepted-trend.json"
+    ],
+    "workingDirectory": "/workspace/scratch/c73128d33955/Regelsuche",
+    "exitCode": 0,
+    "seconds": 0.384
+  }
+]

@@ -45,6 +45,36 @@ class ScientificNativeProgramTest {
         assertExecutions(quotient.exp(), new double[] {0}, 0.0);
     }
 
+    @Test void expm1RetainsTinyArgumentsAndSignedZeroThroughNativeTransport() {
+        var program = ScientificNativeProgram.input(0).expm1();
+        for (double value : PROBES) assertExecutions(program, new double[] {value}, Math.expm1(value));
+        double tiny = Math.scalb(1.0, -54);
+        assertBits(0, Math.exp(tiny) - 1);
+        assertBits(tiny, program.applyAsDouble(new double[] {tiny}));
+        assertTrue(program.expressionExport().limitations().contains(ScientificExpressionExport.Limitation.EXPM1));
+        assertTrue(program.expressionExport().orderedFormula().isEmpty());
+        assertEquals("expm1", program.trace(new double[] {tiny}, 10).events().getLast().operation());
+    }
+
+    @Test void inputRemappingRetainsAllNativeOperationsGuardsAndBounds() {
+        var x = ScientificNativeProgram.input(0);
+        var y = ScientificNativeProgram.input(1);
+        var denominator = ScientificNativeProgram.guardedDenominator(x.requireFinite(), y.abs(), true);
+        var program = denominator.expm1().add(ScientificNativeProgram.signedLogProduct(-2,
+                List.of(new ScientificNativeProgram.PowerFactor(y, .5, -1))));
+        int[] mapping = {2, 0};
+        var mapped = program.remapColumns(mapping);
+        mapping[0] = 1;
+        for (double a : PROBES) for (double b : PROBES) {
+            double[] row = {b, 999, a};
+            assertExecutions(mapped, row, program.applyAsDouble(new double[] {a, b}));
+        }
+        assertThrows(IllegalArgumentException.class, () -> program.remapColumns(0));
+        assertThrows(IllegalArgumentException.class, () -> program.remapColumns());
+        assertThrows(IllegalArgumentException.class, () -> program.remapColumns(-1, 0));
+        assertThrows(IllegalArgumentException.class, () -> program.remapColumns(64, 0));
+    }
+
     @Test void signedLogProductsPreserveNativeDomainParityAndEvaluationOrder() {
         var x = ScientificNativeProgram.input(0);
         var y = ScientificNativeProgram.input(1);

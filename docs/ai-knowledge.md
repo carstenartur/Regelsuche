@@ -172,9 +172,35 @@ not change which tasks, assertions or artifact contracts are executed.
 
 ## Context-debt trend baseline
 
+### Accepted main 64850fc5 after completed PR qualification and regular merge (2026-12-12)
+
+The active reference is actual merged main `64850fc511e3b611bb6ffa081d3682f42d327e08`,
+tree `8a40439f6fbadc240f069538c6ad00940ad80c0e`: **1,225,985** estimated context
+units, concept radius **159**, normalized context debt **12.66**. Original
+[PR CI 49003753193](https://github.com/carstenartur/Regelsuche/actions/runs/49003753193)
+passed all fourteen source authorities and aggregate `ciCheck` before the regular
+merge of #1685. The tested merge `2a0e0719` and actual main have the identical
+complete source tree and ordered parents. The workflow has 15 successful jobs
+and seven conditional skips: six optional studies and report publication for
+this PR event. No completed main-push run is claimed.
+
+The original acceptance artifact matches its API length and SHA-256. All
+**307 indexed members** match their length and SHA-256; all **67 tracked source
+copies** match accepted-main Git blob identities computed from their complete
+bytes and Git headers. The unchanged native 0.1.10 `TrendAnalyzer.snapshot`
+and existing projection driver produce the complete eleven-field baseline
+from the complete original hosted reports. Accepted main passes its own
+committed 31094538 reference at **+14,540** under the unchanged **+15,000**
+allowance. All seven policy, selector and seed files remain unchanged, as do
+the previous baseline and older history. The
+[source, CI, report and native projection provenance](../ai-knowledge/baseline-history/2026-12-12-main-64850fc5/README.md)
+records every binding and the sparse-checkout verification method. No candidate
+supplies reference values; each later tree still requires fresh native
+verification and full hosted qualification.
+
 ### Accepted main 31094538 after completed PR qualification and regular merge (2026-12-12)
 
-The active reference is actual merged main `31094538ac4c773da1749159cce193ac42a6f1b9`,
+The reference at this checkpoint was actual merged main `31094538ac4c773da1749159cce193ac42a6f1b9`,
 tree `7ecc9f3ed200ae29cf5f117cc27a00290b916228`: **1,211,445** estimated context
 units, concept radius **158**, normalized context debt **12.74**. Original
 [PR CI 48979231210](https://github.com/carstenartur/Regelsuche/actions/runs/48979231210)

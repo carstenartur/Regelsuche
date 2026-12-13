@@ -156,6 +156,60 @@ class SafeRuntimeBrowserTest {
         assertFalse(noMatch.contains("ihre Kandidaten mit den gebundenen Ausführungsregeln geprüft"), noMatch);
     }
 
+    @Test void exhaustedRuntimeBudgetIsVisibleWithoutExpertDetailsAndAfterReplay() throws Exception {
+        select("DIRECT_V1", "x+0", "ast_add_zero_right");
+        page.locator("[name=runtimeWork]").fill("0");
+        var response = page.waitForResponse(r -> r.url().endsWith("/api/search"), this::submit);
+        var evidence = new ObjectMapper().readTree(response.text()).required("evidence");
+        assertEquals("BUDGET_INCONCLUSIVE", evidence.required("status").asText());
+        assertEquals("SETUP_BUDGET_EXHAUSTED", evidence.required("outcomes").get(0).required("detailCode").asText());
+        var summary = page.locator("#searchResultSummary");
+        page.waitForCondition(() -> summary.innerText().contains("Laufstatus: BUDGET_INCONCLUSIVE"));
+        String visible = summary.innerText();
+        assertTrue(visible.contains("kein mathematischer Negativnachweis"), visible);
+        assertTrue(visible.contains("SETUP_BUDGET_EXHAUSTED"), visible);
+        assertFalse(visible.contains("Kein besserer Ausdruck"), visible);
+        assertFalse(page.locator("#searchOutput").isVisible());
+
+        var download = page.waitForDownload(() -> page.locator("#runtimeExport").click());
+        Path artifact = temporary.resolve("exhausted.json");
+        download.saveAs(artifact);
+        page.reload();
+        page.locator("#runtimeImport").setInputFiles(artifact);
+        page.waitForFunction("document.querySelector('#runtimeSummary').textContent.includes('Gesamter Replay bestätigt')");
+        String replay = summary.innerText();
+        assertTrue(replay.contains("frisch nachgerechnet"), replay);
+        assertTrue(replay.contains("kein mathematischer Negativnachweis"), replay);
+        assertTrue(replay.contains("SETUP_BUDGET_EXHAUSTED"), replay);
+        assertFalse(replay.contains("Kein besserer Ausdruck"), replay);
+    }
+
+    @Test void incompleteRuntimeSummaryDistinguishesPartialCandidatesFromCompletedSearch() {
+        // Controlled UI inputs: no fabricated backend failure or proof is claimed.
+        for (String status : List.of("TECHNICAL_FAILURE", "BUDGET_INCONCLUSIVE")) {
+            for (boolean withCandidate : List.of(false, true)) {
+                var outcomes = new ArrayList<Map<String, Object>>();
+                outcomes.add(Map.of("status", status, "detailCode", "CONTROLLED_LIMIT_OR_FAILURE"));
+                if (withCandidate) {
+                    outcomes.add(Map.of("status", "DIRECT_MATCH_AVAILABLE", "candidate",
+                        Map.of("expression", "x", "retainedAssumptions", List.of())));
+                }
+                page.evaluate("artifact => window.RegelsucheWorkbench.renderSearchResult(artifact)",
+                    Map.of("schema", "regelsuche.safe-runtime-artifact/v1", "evidence",
+                        Map.of("status", status, "request", Map.of("source", "x+0"),
+                            "outcomes", outcomes, "retainedAssumptions", List.of())));
+                String visible = page.locator("#searchResultSummary").innerText();
+                assertTrue(visible.contains("Der Lauf ist unvollständig"), visible);
+                assertTrue(visible.contains("CONTROLLED_LIMIT_OR_FAILURE"), visible);
+                assertTrue(visible.contains("Laufstatus: " + status), visible);
+                assertFalse(visible.contains("Kein besserer Ausdruck"), visible);
+                assertEquals(withCandidate, visible.contains("Bereits geprüfter Kandidat"), visible);
+                assertEquals(withCandidate, visible.contains("x+0 → x"), visible);
+                assertFalse(visible.contains("ihre Kandidaten mit den gebundenen Ausführungsregeln geprüft"), visible);
+            }
+        }
+    }
+
     @Test void structuredAssumptionsAndDomainsRoundTripThroughTheRuntimeRequest() {
         page.setViewportSize(390, 844);
         var add = page.locator("#addRuntimeAssumption");

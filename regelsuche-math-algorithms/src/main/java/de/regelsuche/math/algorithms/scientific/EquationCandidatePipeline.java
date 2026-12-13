@@ -35,13 +35,20 @@ final class EquationCandidatePipeline {
     static Result fitWithWork(List<EquationModel> generationEvidence, double[][] fitX, double[] fitY,
                       Optional<EquationCandidateBudget> recursiveBudget, List<EquationCandidateProvider> callbacks,
                       EquationCandidateWorkBudget providerBudget, SearchDiagnostics diagnostics) {
+        return fitWithWork(generationEvidence, fitX, fitY, recursiveBudget, callbacks, providerBudget, diagnostics,
+                EquationSearchDeadline.unlimited());
+    }
+
+    static Result fitWithWork(List<EquationModel> generationEvidence, double[][] fitX, double[] fitY,
+                      Optional<EquationCandidateBudget> recursiveBudget, List<EquationCandidateProvider> callbacks,
+                      EquationCandidateWorkBudget providerBudget, SearchDiagnostics diagnostics, EquationSearchDeadline deadline) {
         if (recursiveBudget.isEmpty() && callbacks.isEmpty()) {
             return new Result(List.of(), EquationSearchDiagnostics.Termination.COMPLETED);
         }
         var providers = providers(callbacks);
         var assignment = providerBudget == null ? EquationCandidateWorkBudget.from(recursiveBudget.orElseThrow()) : providerBudget;
         var budget = assignment.fitting();
-        var work = new FormulaSearchWork(assignment);
+        var work = new FormulaSearchWork(assignment, deadline);
         if (work.stopped()) {
             diagnostics.optionalWork(assignment, work);
             return new Result(List.of(), work.termination());

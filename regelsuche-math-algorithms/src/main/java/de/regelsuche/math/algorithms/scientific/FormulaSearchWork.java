@@ -5,6 +5,7 @@ final class FormulaSearchWork {
     private final EquationCandidateBudget budget;
     private final long generationLimit;
     private final FormulaSearchWork shared;
+    private final EquationSearchDeadline deadline;
     private long evaluations;
     private int candidates;
     private long reservedEvaluations;
@@ -18,13 +19,19 @@ final class FormulaSearchWork {
     FormulaSearchWork(EquationCandidateBudget budget) { this(EquationCandidateWorkBudget.from(budget)); }
 
     FormulaSearchWork(EquationCandidateWorkBudget budget) {
-        this(budget.fitting(), null, budget.maxGenerationEvaluations());
+        this(budget, EquationSearchDeadline.unlimited());
     }
 
-    private FormulaSearchWork(EquationCandidateBudget budget, FormulaSearchWork shared, long generationLimit) {
+    FormulaSearchWork(EquationCandidateWorkBudget budget, EquationSearchDeadline deadline) {
+        this(budget.fitting(), null, budget.maxGenerationEvaluations(), deadline);
+    }
+
+    private FormulaSearchWork(EquationCandidateBudget budget, FormulaSearchWork shared, long generationLimit,
+                              EquationSearchDeadline deadline) {
         this.budget = budget;
         this.shared = shared;
         this.generationLimit = generationLimit;
+        this.deadline = java.util.Objects.requireNonNull(deadline, "deadline");
     }
 
     /**
@@ -49,7 +56,7 @@ final class FormulaSearchWork {
         reservedEvaluations += evaluationShare;
         reservedGenerationEvaluations += generationShare;
         fixedReservations = true;
-        return new FormulaSearchWork(budget.allowance(candidateShare, evaluationShare), this, generationShare);
+        return new FormulaSearchWork(budget.allowance(candidateShare, evaluationShare), this, generationShare, deadline);
     }
 
     /**
@@ -67,7 +74,7 @@ final class FormulaSearchWork {
         long evaluationShare = ceilingShare(left.maxEvaluations(), stagesLeft);
         long generationShare = ceilingShare(generationRemaining(), stagesLeft);
         interactiveGrants = true;
-        return new FormulaSearchWork(budget.allowance(candidateShare, evaluationShare), this, generationShare);
+        return new FormulaSearchWork(budget.allowance(candidateShare, evaluationShare), this, generationShare, deadline);
     }
 
     private static long ceilingShare(long remaining, int stages) {
@@ -80,7 +87,7 @@ final class FormulaSearchWork {
     boolean exhausted() { return exhausted || evaluations >= budget.maxEvaluations()
             || shared != null && shared.exhausted(); }
     boolean cancelled() { return Thread.currentThread().isInterrupted(); }
-    boolean stopped() { return exhausted() || cancelled() || candidates >= budget.maxCandidates()
+    boolean stopped() { return deadline.stopRequested() || exhausted() || cancelled() || candidates >= budget.maxCandidates()
             || shared != null && shared.stopped(); }
     EquationCandidateBudget remaining() {
         return budget.remaining(candidates, evaluations);
@@ -107,7 +114,7 @@ final class FormulaSearchWork {
 
     boolean evaluate(long nodes) {
         if (nodes < 0) throw new IllegalArgumentException("evaluation charge must be nonnegative");
-        if (cancelled()) return false;
+        if (deadline.stopRequested() || cancelled()) return false;
         if (nodes > budget.maxEvaluations() - evaluations) {
             exhausted = true;
             return false;
@@ -118,6 +125,7 @@ final class FormulaSearchWork {
     }
 
     EquationSearchDiagnostics.Termination termination() {
+        if (deadline.stopRequested()) return deadline.termination();
         if (cancelled()) return EquationSearchDiagnostics.Termination.CANCELLED;
         if (exhausted()) return EquationSearchDiagnostics.Termination.EVALUATION_LIMIT;
         if (candidates >= budget.maxCandidates()) return EquationSearchDiagnostics.Termination.CANDIDATE_LIMIT;

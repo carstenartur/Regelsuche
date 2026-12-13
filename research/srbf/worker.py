@@ -55,7 +55,7 @@ def _judge_expression(expression):
 
 
 def _configuration(options):
-    unknown = set(options) - {"profile", "selection", "max_time", "provider", "provider_config"}
+    unknown = set(options) - {"profile", "selection", "max_time", "provider", "provider_config", "search_time"}
     if unknown:
         raise ValueError("Unknown worker options: " + ", ".join(sorted(unknown)))
     config = {"profile": options.get("profile", "joint"),
@@ -70,6 +70,12 @@ def _configuration(options):
     limit = config["max_time"]
     if isinstance(limit, bool) or not isinstance(limit, (int, float)) or not math.isfinite(limit) or limit <= 0:
         raise ValueError("max_time must be a positive finite number of seconds")
+    if "search_time" in options:
+        search = options["search_time"]
+        if (isinstance(search, bool) or not isinstance(search, (int, float)) or not math.isfinite(search)
+                or not 0 <= search <= 3600 or search >= limit):
+            raise ValueError("search_time must be finite, 0 to 3600 seconds, and less than max_time")
+        config["search_time"] = search
     return config
 
 
@@ -119,7 +125,10 @@ def fit(x, y, *, x_val, variables, meta, options, state):
     remaining = config["max_time"] - (time.monotonic() - started)
     if remaining <= 0:
         raise TimeoutError("Regelsuche exhausted its fit budget before fitting")
-    estimator = bridge.RegelsucheRegressor(**dict(config, max_time=remaining), export_candidates=True).fit(data, y)
+    fitting = dict(config, max_time=remaining)
+    if "search_time" in fitting:
+        fitting["search_time"] = max(0, fitting["search_time"] - (config["max_time"] - remaining))
+    estimator = bridge.RegelsucheRegressor(**fitting, export_candidates=True).fit(data, y)
     expression = _judge_expression(bridge.model(estimator, data))
     originals = bridge.candidates(estimator, data)
     candidates = [_judge_expression(candidate) for candidate in originals]
@@ -137,6 +146,8 @@ def fit(x, y, *, x_val, variables, meta, options, state):
                       "provider": config["provider"], "provider_config": config["provider_config"],
                       "provider_configuration": getattr(estimator, "provider_configuration_", None),
                       "provider_evidence": getattr(estimator, "provider_evidence_", {}),
+                      "search_millis": getattr(estimator, "search_millis_", None),
+                      "search_termination": getattr(estimator, "search_termination_", None),
                       "sdk_candidate_count": estimator.candidate_count_,
                       "sdk_selected_rank": estimator.rank_, "sdk_family": estimator.family_,
                       "pool_candidate_count": estimator.pool_count_,

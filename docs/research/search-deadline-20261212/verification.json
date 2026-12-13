@@ -1,0 +1,40 @@
+{
+  "schema": "search-deadline-source/v1",
+  "parent": "64850fc511e3b611bb6ffa081d3682f42d327e08",
+  "files": {
+    "regelsuche-discovery-sdk/src/main/java/de/regelsuche/sdk/discovery/RegelsucheDiscovery.java": "1250015e5b02e5185f137160caae10ba3fd6348dd730e299356b5aef9059bb8f",
+    "regelsuche-discovery-sdk/src/main/java/de/regelsuche/sdk/discovery/cli/EquationFitCli.java": "6e8c62c8f2c6b83c1b40dd78fc41d59dd353a3625f4f299b58f68811468ee100",
+    "regelsuche-discovery-sdk/src/test/java/de/regelsuche/sdk/discovery/cli/EquationDeadlineCliTest.java": "b72da025cea191a9c7335a78cfc07431256f4da2dbf4378c12c2442e651a9060",
+    "regelsuche-discovery/src/main/java/de/regelsuche/discovery/scientific/ConfiguredEquationSearch.java": "a85f56173f890f31a708c220ff3ce23b60e57dc8f457dab13cb3f201c18dff42",
+    "regelsuche-discovery/src/main/java/de/regelsuche/discovery/scientific/ConfiguredEquationValidation.java": "eba62216238630e4aefcf4bacc38ad2f1ec69fe8c90f39182b9d54f617c3e765",
+    "regelsuche-discovery/src/main/java/de/regelsuche/discovery/scientific/ScientificEquationDiscovery.java": "712d134143f317a247509b58a6d370d6d673709f53fcc6e3cbddce40329592b9",
+    "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/EquationCandidatePipeline.java": "6ddaf532196d94c8810c321370fac1952751f5dc9a896e7245c4241789c62290",
+    "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/EquationSearchBudget.java": "ed56d9bae13a591cf2efb31e6275b517338e93c697cba480a74b8b3baa0568fb",
+    "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/EquationSearchDeadline.java": "e60ee087abb5b59e236dd2c06b63b5c04ddd6b481c36d2b4f850006dd9c8862a",
+    "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/EquationSearchDiagnostics.java": "a1a10442d8122e4f27385017d74dbaeba588f540f484bb1ad52f583601cee5f6",
+    "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/FormulaSearchWork.java": "400f6c7364ba1c9b90a897a2f89e460cc0511bf861ab92bcdde2845b8407f1ee",
+    "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/ScientificEquationSearch.java": "5017a6d5b9b77aa5ff6bacd0386b458d01c847084deeaac283e29b461ade2064",
+    "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/SearchControl.java": "320070073d62ca1d0389e1dcc463e3f04c85c174edb2dfeae68e2c0ec1e56e50",
+    "regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/EquationSearchDeadlineTest.java": "fd8d7c41a34cf812312c473eddb83c63ffa09fa9b994bb3fd82dd015bc68b3bc",
+    "research/srbench/experiment/methods/regelsuche/regressor.py": "070ab2ad87603093c7a8ea1692334f7d7e223e7f8172038382f8c194fb2d76dd",
+    "research/srbench/test_search_deadline.py": "06faf1c1d35d14471899e6629c6732fea7474a92280809d055db57790492c797",
+    "research/srbf/worker.py": "b6121896a48dd5d3822d11e277c57760c39294caad5229e06e7ecc658656cbbb"
+  },
+  "java_tests": {
+    "executed": 34,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "python_tests": {
+    "tests": 63,
+    "subtests": 22,
+    "failures": 0
+  },
+  "limitations": [
+    "not a whole-product CI claim",
+    "single-run synthetic runtime observations",
+    "no historical case rerun",
+    "cooperative allowance may overrun a running family"
+  ]
+}

@@ -119,3 +119,16 @@ def test_prediction_audit_retains_disagreements_and_signed_zero(monkeypatch):
     assert result["unequal_finite"] == 2
     assert result["maximum_relative_difference"] == 2
     assert np.isposinf(result["maximum_absolute_difference"])
+
+
+def test_expm1_is_an_explicit_native_limitation_not_a_silent_formula_rewrite():
+    program = struct.pack(">iii", 0x524E5031, 1, 0)
+    fields = {"NATIVE_STATUS": "available", "NATIVE_LIMITATIONS": "EXPM1,FINITE_GUARD",
+              "NATIVE_SEMANTICS": "scientific-native-binary64/v1",
+              "NATIVE_PROGRAM": base64.b64encode(program).decode("ascii")}
+    parsed = _native_export(fields, True, 1, "unused")
+    assert parsed["native_limitations_"] == ("EXPM1", "FINITE_GUARD")
+    assert parsed["ordered_formula_"] is None
+    fields["ORDERED_FORMULA"] = "exp(x0)-1"
+    with pytest.raises(ValueError, match="projection"):
+        _native_export(fields, True, 1, "unused")
