@@ -260,13 +260,27 @@ jobs:
           distribution: temurin
           java-version: '25'
           verify-signature: true
+      - name: Restore only the released consumer dependency repository
+        id: released-consumer-cache
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ runner.temp }}/regelsuche-released-maven-repository
+          key: ${{ runner.os }}-${{ runner.arch }}-jdk25-released-consumer-v1-${{ hashFiles('reproduction/software/pom.xml') }}
       - name: Prepare the ordinary released consumer outside the checkout
         run: cp -R reproduction/software "$RUNNER_TEMP/regelsuche-software-examples"
       - name: Run the checkout-owned Maven verification
+        id: released-consumer-verify
         working-directory: ${{ runner.temp }}/regelsuche-software-examples
         env:
           MAVEN_OPTS: -Xmx512m -XX:ActiveProcessorCount=2
-        run: mvn --batch-mode --no-transfer-progress verify > verification.log 2>&1
+          RELEASED_MAVEN_OFFLINE: ${{ steps.released-consumer-cache.outputs.cache-hit == 'true' && '--offline' || '' }}
+        run: mvn --batch-mode --no-transfer-progress $RELEASED_MAVEN_OFFLINE "-Dmaven.repo.local=$RUNNER_TEMP/regelsuche-released-maven-repository" verify > verification.log 2>&1
+      - name: Save verified released consumer dependencies on main only
+        if: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' && steps.released-consumer-cache.outputs.cache-hit != 'true' && steps.released-consumer-verify.outcome == 'success' }}
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ runner.temp }}/regelsuche-released-maven-repository
+          key: ${{ steps.released-consumer-cache.outputs.cache-primary-key }}
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         if: always()
         with:
