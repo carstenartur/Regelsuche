@@ -3,8 +3,8 @@ package de.regelsuche.web;
 import com.sun.net.httpserver.HttpExchange;
 import de.regelsuche.http.StreamingJsonRequestBody;
 import java.io.IOException;
-import static de.regelsuche.web.WorkbenchHttpSupport.sendJson;
-import static de.regelsuche.web.WorkbenchHttpSupport.sendStatus;
+import static de.regelsuche.web.WorkbenchHttpTransport.sendJson;
+import static de.regelsuche.web.WorkbenchHttpTransport.sendStatus;
 
 /** Typed mathematical requests delegated to the existing capability services. */
 final class MathematicalWorkbenchRoutes {

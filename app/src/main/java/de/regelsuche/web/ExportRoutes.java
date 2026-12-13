@@ -11,12 +11,9 @@ import java.io.IOException;
 import java.io.OutputStream;
 import java.util.List;
 import java.util.Locale;
-import static de.regelsuche.web.WorkbenchHttpSupport.parseIntParam;
-import static de.regelsuche.web.WorkbenchHttpSupport.parseBooleanParam;
-import static de.regelsuche.web.WorkbenchHttpSupport.queryParam;
-import static de.regelsuche.web.WorkbenchHttpSupport.sendJson;
-import static de.regelsuche.web.WorkbenchHttpSupport.sendText;
-import static de.regelsuche.web.WorkbenchHttpSupport.sendStatus;
+import static de.regelsuche.web.WorkbenchHttpTransport.sendJson;
+import static de.regelsuche.web.WorkbenchHttpTransport.sendText;
+import static de.regelsuche.web.WorkbenchHttpTransport.sendStatus;
 
 /** Export HTTP media types and routing; report assembly belongs to the application service. */
 final class ExportRoutes {
@@ -98,57 +95,23 @@ final class ExportRoutes {
             case "mermaid", "mmd" -> sendText(exchange, 200, exportService.exportMermaid(transformations));
             case "json" -> sendJson(exchange, 200, exportService.exportBundle(exportQuery.bundle()));
             case "search-graph", "search-graph.json" -> {
-                var graph = graphQueries.buildSearchGraph();
-                String filterExpr = queryParam(exchange, "filter", "");
-                if (!filterExpr.isBlank()) {
-                    graph = de.regelsuche.api.searchgraph.SearchGraphFilter.parse(filterExpr).apply(graph);
-                }
+                var graph = GraphRoutes.filteredGraph(exchange, graphQueries);
                 sendJson(exchange, 200, exportService.exportSearchGraphJson(graph));
             }
             case "search-graph-semantic", "search-graph-semantic.json" -> {
-                var graph = graphQueries.buildSemanticSearchGraph(
-                    de.regelsuche.api.searchgraph.semantic.SemanticGraphViewMode.parse(
-                        queryParam(exchange, "mode", "semantic")),
-                    de.regelsuche.api.searchgraph.semantic.SemanticMacroStepDisplay.parse(
-                        queryParam(exchange, "showMacroSteps", "compact")),
-                    parseBooleanParam(queryParam(exchange, "showLowSignal", "false")),
-                    parseBooleanParam(queryParam(exchange, "showAlternatives", "true")),
-                    parseBooleanParam(queryParam(exchange, "showVariants", "false")),
-                    parseIntParam(queryParam(exchange, "maxAlternatives", "12"), 12),
-                    parseIntParam(queryParam(exchange, "maxVariantsPerCluster", "8"), 8),
-                    queryParam(exchange, "pathId", "")
-                );
+                var graph = GraphRoutes.semanticGraph(exchange, graphQueries);
                 sendJson(exchange, 200, de.regelsuche.api.searchgraph.semantic.SemanticSearchGraphJsonSerializer.toJson(graph));
             }
             case "search-graph.mmd" -> {
-                var graph = graphQueries.buildSearchGraph();
-                String filterExpr = queryParam(exchange, "filter", "");
-                if (!filterExpr.isBlank()) {
-                    graph = de.regelsuche.api.searchgraph.SearchGraphFilter.parse(filterExpr).apply(graph);
-                }
+                var graph = GraphRoutes.filteredGraph(exchange, graphQueries);
                 sendText(exchange, 200, exportService.exportSearchGraphMermaid(graph));
             }
             case "search-graph-semantic.mmd" -> {
-                var graph = graphQueries.buildSemanticSearchGraph(
-                    de.regelsuche.api.searchgraph.semantic.SemanticGraphViewMode.parse(
-                        queryParam(exchange, "mode", "semantic")),
-                    de.regelsuche.api.searchgraph.semantic.SemanticMacroStepDisplay.parse(
-                        queryParam(exchange, "showMacroSteps", "compact")),
-                    parseBooleanParam(queryParam(exchange, "showLowSignal", "false")),
-                    parseBooleanParam(queryParam(exchange, "showAlternatives", "true")),
-                    parseBooleanParam(queryParam(exchange, "showVariants", "false")),
-                    parseIntParam(queryParam(exchange, "maxAlternatives", "12"), 12),
-                    parseIntParam(queryParam(exchange, "maxVariantsPerCluster", "8"), 8),
-                    queryParam(exchange, "pathId", "")
-                );
+                var graph = GraphRoutes.semanticGraph(exchange, graphQueries);
                 sendText(exchange, 200, de.regelsuche.api.searchgraph.semantic.SemanticSearchGraphJsonSerializer.toMermaid(graph));
             }
             case "search-graph.graphml" -> {
-                var graph = graphQueries.buildSearchGraph();
-                String filterExpr = queryParam(exchange, "filter", "");
-                if (!filterExpr.isBlank()) {
-                    graph = de.regelsuche.api.searchgraph.SearchGraphFilter.parse(filterExpr).apply(graph);
-                }
+                var graph = GraphRoutes.filteredGraph(exchange, graphQueries);
                 sendText(exchange, 200, exportService.exportSearchGraphGraphMl(graph));
             }
             case "best-path.md", "best-path" -> sendText(exchange, 200, exportService.exportBestPathMarkdown(transformations));

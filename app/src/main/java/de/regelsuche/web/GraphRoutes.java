@@ -14,15 +14,12 @@ import de.regelsuche.presentation.MathLayoutJsonWriter;
 import java.io.IOException;
 import java.util.List;
 import static de.regelsuche.web.HistoricalDemoReplayState.writeConstructionSummary;
-import static de.regelsuche.web.WorkbenchHttpSupport.parseIntParam;
-import static de.regelsuche.web.WorkbenchHttpSupport.parseBooleanParam;
-import static de.regelsuche.web.WorkbenchHttpSupport.queryParam;
-import static de.regelsuche.web.WorkbenchHttpSupport.sendJson;
-import static de.regelsuche.web.WorkbenchHttpSupport.sendText;
-import static de.regelsuche.web.WorkbenchHttpSupport.sendStatus;
-import static de.regelsuche.web.WorkbenchJson.dtoListToJson;
-import static de.regelsuche.web.WorkbenchJson.singleDtoJson;
-import static de.regelsuche.web.WorkbenchJson.escapeJson;
+import static de.regelsuche.web.WorkbenchHttpTransport.parseIntParam;
+import static de.regelsuche.web.WorkbenchHttpTransport.parseBooleanParam;
+import static de.regelsuche.web.WorkbenchHttpTransport.queryParam;
+import static de.regelsuche.web.WorkbenchHttpTransport.sendJson;
+import static de.regelsuche.web.WorkbenchHttpTransport.sendText;
+import static de.regelsuche.web.WorkbenchHttpTransport.sendStatus;
 
 /** Paths, replay, graph views and identity promotion over retained results. */
 final class GraphRoutes {
@@ -114,15 +111,29 @@ final class GraphRoutes {
     }
 
     void handleSearchGraph(HttpExchange exchange) throws IOException {
+        var graph = filteredGraph(exchange, graphQueries);
+        sendJson(exchange, 200, de.regelsuche.api.searchgraph.SearchGraphJsonSerializer.toJson(graph));
+    }
+
+    void handleSemanticSearchGraph(HttpExchange exchange) throws IOException {
+        var graph = semanticGraph(exchange, graphQueries);
+        sendJson(exchange, 200, de.regelsuche.api.searchgraph.semantic.SemanticSearchGraphJsonSerializer.toJson(graph));
+    }
+
+    static de.regelsuche.api.searchgraph.SearchGraphDto filteredGraph(
+        HttpExchange exchange, WorkbenchGraphQueries graphQueries
+    ) {
         de.regelsuche.api.searchgraph.SearchGraphDto graph = graphQueries.buildSearchGraph();
         String filterExpr = queryParam(exchange, "filter", "");
         if (!filterExpr.isBlank()) {
             graph = de.regelsuche.api.searchgraph.SearchGraphFilter.parse(filterExpr).apply(graph);
         }
-        sendJson(exchange, 200, de.regelsuche.api.searchgraph.SearchGraphJsonSerializer.toJson(graph));
+        return graph;
     }
 
-    void handleSemanticSearchGraph(HttpExchange exchange) throws IOException {
+    static de.regelsuche.api.searchgraph.semantic.SemanticSearchGraphDto semanticGraph(
+        HttpExchange exchange, WorkbenchGraphQueries graphQueries
+    ) {
         de.regelsuche.api.searchgraph.semantic.SemanticGraphViewMode mode =
             de.regelsuche.api.searchgraph.semantic.SemanticGraphViewMode.parse(
                 queryParam(exchange, "mode", "semantic"));
@@ -135,7 +146,7 @@ final class GraphRoutes {
         int maxAlternatives = parseIntParam(queryParam(exchange, "maxAlternatives", "12"), 12);
         int maxVariantsPerCluster = parseIntParam(queryParam(exchange, "maxVariantsPerCluster", "8"), 8);
         String pathId = queryParam(exchange, "pathId", "");
-        var graph = graphQueries.buildSemanticSearchGraph(
+        return graphQueries.buildSemanticSearchGraph(
             mode,
             showMacroSteps,
             showLowSignal,
@@ -145,7 +156,6 @@ final class GraphRoutes {
             maxVariantsPerCluster,
             pathId
         );
-        sendJson(exchange, 200, de.regelsuche.api.searchgraph.semantic.SemanticSearchGraphJsonSerializer.toJson(graph));
     }
 
     private void handlePathComparison(HttpExchange exchange) throws IOException {
@@ -385,5 +395,51 @@ final class GraphRoutes {
                 .toList();
             sendText(exchange, 200, exportService.exportMermaid(filtered));
         }
+    }
+
+    private static String dtoListToJson(String wrapper, List<?> dtos) {
+        // Reuse the existing export JSON shape for transformations.
+        StringBuilder builder = new StringBuilder("{\"" + wrapper + "\":[");
+        for (int i = 0; i < dtos.size(); i++) {
+            if (i > 0) {
+                builder.append(',');
+            }
+            builder.append(singleDtoJson(dtos.get(i)));
+        }
+        builder.append("]}");
+        return builder.toString();
+    }
+
+    private static String singleDtoJson(Object dto) {
+        if (dto instanceof de.regelsuche.api.TransformationPathDto pathDto) {
+            JsonWriter writer = new JsonWriter();
+            writer.beginObject();
+            writer.property("id", pathDto.id());
+            writer.property("originalExpression", pathDto.originalExpression());
+            writer.property("improvedExpression", pathDto.improvedExpression());
+            writer.property("originalScore", pathDto.originalScore());
+            writer.property("improvedScore", pathDto.improvedScore());
+            writer.property("totalImprovement", pathDto.totalImprovement());
+            writer.property("validationStatus", pathDto.validationStatus());
+            writer.property("discoveredAt", pathDto.discoveredAt() == null ? "" : pathDto.discoveredAt().toString());
+            writer.array("steps", w -> pathDto.steps().forEach(step ->
+                w.objectValue(inner -> {
+                    inner.property("index", step.index());
+                    inner.property("beforeExpression", step.beforeExpression());
+                    inner.property("afterExpression", step.afterExpression());
+                    inner.property("ruleId", step.ruleId());
+                    inner.property("ruleKind", step.ruleKind());
+                    inner.property("scoreBefore", step.scoreBefore());
+                    inner.property("scoreAfter", step.scoreAfter());
+                    inner.property("equivalencePreserving", step.equivalencePreserving());
+                })));
+            writer.endObject();
+            return writer.toString();
+        }
+        return "{}";
+    }
+
+    private static String escapeJson(String value) {
+        return value.replace("\\", "\\\\").replace("\"", "\\\"");
     }
 }

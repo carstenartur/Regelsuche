@@ -7,10 +7,10 @@ import de.regelsuche.graph.ExpressionGraphStore;
 import de.regelsuche.json.JsonWriter;
 import java.io.IOException;
 import java.util.Locale;
-import static de.regelsuche.web.WorkbenchHttpSupport.queryParam;
-import static de.regelsuche.web.WorkbenchHttpSupport.sendJson;
-import static de.regelsuche.web.WorkbenchHttpSupport.sendText;
-import static de.regelsuche.web.WorkbenchHttpSupport.sendStatus;
+import static de.regelsuche.web.WorkbenchHttpTransport.queryParam;
+import static de.regelsuche.web.WorkbenchHttpTransport.sendJson;
+import static de.regelsuche.web.WorkbenchHttpTransport.sendText;
+import static de.regelsuche.web.WorkbenchHttpTransport.sendStatus;
 
 /** Explanation, move analysis and local rule inspection HTTP adapters. */
 final class InspectionRoutes {

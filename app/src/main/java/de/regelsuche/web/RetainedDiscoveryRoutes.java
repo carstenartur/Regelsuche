@@ -8,8 +8,8 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.nio.file.Path;
 import java.util.Locale;
-import static de.regelsuche.web.WorkbenchHttpSupport.queryParam;
-import static de.regelsuche.web.WorkbenchHttpSupport.sendJson;
+import static de.regelsuche.web.WorkbenchHttpTransport.queryParam;
+import static de.regelsuche.web.WorkbenchHttpTransport.sendJson;
 
 /** Retained discovery run, evidence and asynchronous native-search routes. */
 final class RetainedDiscoveryRoutes {

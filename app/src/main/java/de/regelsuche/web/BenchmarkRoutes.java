@@ -4,8 +4,8 @@ import com.sun.net.httpserver.HttpExchange;
 import de.regelsuche.json.JsonWriter;
 import java.io.IOException;
 import java.util.List;
-import static de.regelsuche.web.WorkbenchHttpSupport.sendJson;
-import static de.regelsuche.web.WorkbenchHttpSupport.sendStatus;
+import static de.regelsuche.web.WorkbenchHttpTransport.sendJson;
+import static de.regelsuche.web.WorkbenchHttpTransport.sendStatus;
 
 /** Benchmark results with explicit quality and availability fields. */
 final class BenchmarkRoutes {

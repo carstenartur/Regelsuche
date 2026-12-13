@@ -7,9 +7,9 @@ import java.io.IOException;
 import java.nio.file.Path;
 import java.util.Locale;
 import java.util.Map;
-import static de.regelsuche.web.WorkbenchHttpSupport.sendJson;
-import static de.regelsuche.web.WorkbenchHttpSupport.sendStatus;
-import static de.regelsuche.web.WorkbenchHttpSupport.send;
+import static de.regelsuche.web.WorkbenchHttpTransport.sendJson;
+import static de.regelsuche.web.WorkbenchHttpTransport.sendStatus;
+import static de.regelsuche.web.WorkbenchHttpTransport.send;
 
 /** Student checks, hints, replay, analytics and educational exports. */
 final class DidacticRoutes {

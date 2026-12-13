@@ -7,9 +7,9 @@ import de.regelsuche.validation.CandidateProofStatus;
 import java.io.IOException;
 import java.util.List;
 import java.util.Locale;
-import static de.regelsuche.web.WorkbenchHttpSupport.sendJson;
-import static de.regelsuche.web.WorkbenchHttpSupport.sendStatus;
-import static de.regelsuche.web.WorkbenchHttpSupport.send;
+import static de.regelsuche.web.WorkbenchHttpTransport.sendJson;
+import static de.regelsuche.web.WorkbenchHttpTransport.sendStatus;
+import static de.regelsuche.web.WorkbenchHttpTransport.send;
 
 /** Proof bridge and asynchronous proof-job HTTP adapters. */
 final class ProofRoutes {

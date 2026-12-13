@@ -10,8 +10,8 @@ import de.regelsuche.search.SearchProfile;
 import java.io.IOException;
 import java.util.Locale;
 import java.util.Map;
-import static de.regelsuche.web.WorkbenchHttpSupport.sendJson;
-import static de.regelsuche.web.WorkbenchHttpSupport.sendStatus;
+import static de.regelsuche.web.WorkbenchHttpTransport.sendJson;
+import static de.regelsuche.web.WorkbenchHttpTransport.sendStatus;
 
 /** HTTP requests for expression search and candidate discovery. */
 final class SearchRoutes {

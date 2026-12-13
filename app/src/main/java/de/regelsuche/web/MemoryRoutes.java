@@ -7,8 +7,8 @@ import de.regelsuche.inventory.RuleInventoryRepository;
 import de.regelsuche.json.JsonWriter;
 import java.io.IOException;
 import java.util.Map;
-import static de.regelsuche.web.WorkbenchHttpSupport.sendJson;
-import static de.regelsuche.web.WorkbenchHttpSupport.sendStatus;
+import static de.regelsuche.web.WorkbenchHttpTransport.sendJson;
+import static de.regelsuche.web.WorkbenchHttpTransport.sendStatus;
 
 /** Read-only search memory and pruning views. */
 final class MemoryRoutes {

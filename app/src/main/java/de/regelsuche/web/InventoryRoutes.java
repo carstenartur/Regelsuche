@@ -8,8 +8,8 @@ import de.regelsuche.inventory.RuleInventoryRepository;
 import de.regelsuche.json.JsonWriter;
 import java.io.IOException;
 import java.util.List;
-import static de.regelsuche.web.WorkbenchHttpSupport.sendJson;
-import static de.regelsuche.web.WorkbenchHttpSupport.sendStatus;
+import static de.regelsuche.web.WorkbenchHttpTransport.sendJson;
+import static de.regelsuche.web.WorkbenchHttpTransport.sendStatus;
 
 /** Inventory and candidate HTTP representations and bundle import. */
 final class InventoryRoutes {

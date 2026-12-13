@@ -2,25 +2,29 @@ package de.regelsuche.web;
 
 import com.sun.net.httpserver.BasicAuthenticator;
 import com.sun.net.httpserver.HttpContext;
+import com.sun.net.httpserver.HttpExchange;
 import com.sun.net.httpserver.HttpHandler;
 import com.sun.net.httpserver.HttpServer;
 import com.sun.net.httpserver.HttpsConfigurator;
 import com.sun.net.httpserver.HttpsServer;
 import de.regelsuche.http.BoundedRequestBody;
 import de.regelsuche.http.StreamingJsonRequestBody;
+import de.regelsuche.json.JsonWriter;
+import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
+import java.io.OutputStream;
 import java.net.InetSocketAddress;
+import java.net.URLDecoder;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.security.KeyStore;
+import java.util.HashMap;
 import java.util.Map;
 import javax.net.ssl.KeyManagerFactory;
 import javax.net.ssl.SSLContext;
-import static de.regelsuche.web.WorkbenchHttpSupport.sendPayloadTooLarge;
-import static de.regelsuche.web.WorkbenchHttpSupport.sendStatus;
 
-/** Embedded HTTP lifecycle and the common authorization, TLS and OpenAPI boundary. */
+/** Embedded HTTP lifecycle, decoding, assets and the authorization, TLS and OpenAPI boundary. */
 final class WorkbenchHttpTransport {
     private final String host;
     private final int port;
@@ -43,7 +47,7 @@ final class WorkbenchHttpTransport {
         }
         OpenApiRouteRegistry routeRegistry = OpenApiRouteRegistry.load();
         registerApiContexts(routeRegistry, handlers);
-        secure(server.createContext("/", new StaticWorkbenchAssets()::handleStatic));
+        secure(server.createContext("/", this::handleStatic));
         server.setExecutor(null);
         server.start();
     }
@@ -146,5 +150,153 @@ final class WorkbenchHttpTransport {
 
     public int boundPort() {
         return server == null ? -1 : server.getAddress().getPort();
+    }
+
+    static int parseIntParam(String value, int fallback) {
+        try {
+            return Integer.parseInt(value);
+        } catch (NumberFormatException ex) {
+            return fallback;
+        }
+    }
+
+    static boolean parseBooleanParam(String value) {
+        return "true".equalsIgnoreCase(value) || "1".equals(value) || "yes".equalsIgnoreCase(value);
+    }
+
+    static String queryParam(HttpExchange exchange, String name, String fallback) {
+        String query = exchange.getRequestURI().getRawQuery();
+        if (query == null || query.isBlank()) {
+            return fallback;
+        }
+        Map<String, String> parsed = new HashMap<>();
+        for (String part : query.split("&")) {
+            int idx = part.indexOf('=');
+            if (idx > 0) {
+                String rawValue = part.substring(idx + 1);
+                String decoded;
+                try {
+                    decoded = URLDecoder.decode(rawValue, StandardCharsets.UTF_8);
+                } catch (IllegalArgumentException ex) {
+                    decoded = rawValue;
+                }
+                parsed.put(part.substring(0, idx), decoded);
+            }
+        }
+        return parsed.getOrDefault(name, fallback);
+    }
+
+    static void sendPayloadTooLarge(HttpExchange exchange, int limitBytes) throws IOException {
+        JsonWriter writer = new JsonWriter().beginObject()
+            .property("error", true)
+            .property("code", "PAYLOAD_TOO_LARGE")
+            .property("message", "request body exceeds configured limit")
+            .property("limitBytes", limitBytes)
+            .endObject();
+        exchange.getResponseHeaders().set("Cache-Control", "no-store");
+        sendJson(exchange, 413, writer.toString());
+    }
+
+    static void sendJson(HttpExchange exchange, int status, String body) throws IOException {
+        send(exchange, status, "application/json; charset=utf-8", body);
+    }
+
+    static void sendText(HttpExchange exchange, int status, String body) throws IOException {
+        send(exchange, status, "text/plain; charset=utf-8", body);
+    }
+
+    static void sendStatus(HttpExchange exchange, int status, String body) throws IOException {
+        send(exchange, status, "text/plain; charset=utf-8", body);
+    }
+
+    static void send(HttpExchange exchange, int status, String contentType, String body) throws IOException {
+        byte[] bytes = body.getBytes(StandardCharsets.UTF_8);
+        exchange.getResponseHeaders().add("Content-Type", contentType);
+        exchange.sendResponseHeaders(status, bytes.length);
+        try (OutputStream stream = exchange.getResponseBody()) {
+            stream.write(bytes);
+        }
+    }
+
+    private void handleStatic(HttpExchange exchange) throws IOException {
+        String path = exchange.getRequestURI().getPath();
+        if (path.contains("..")) {
+            sendStatus(exchange, 400, "bad request");
+            return;
+        }
+        if ("/".equals(path) || "/index.html".equals(path)) {
+            sendStaticResource(exchange, "/web/index.html", "text/html; charset=utf-8");
+        } else if (path.startsWith("/static/")) {
+            String resource = "/web" + path.substring("/static".length());
+            sendStaticResource(exchange, resource, mimeFor(resource));
+        } else if (path.startsWith("/vendor/")
+            || path.equals("/app.js")
+            || path.equals("/workbench-entry.js")
+            || path.equals("/formula-input.js")
+            || path.equals("/style.css")
+            || path.equals("/run-workspace-state.js")
+            || path.equals("/candidate-dossier-state.js")
+            || path.equals("/candidate-dossier.js")
+            || path.equals("/candidate-occurrence-review.js")
+            || path.equals("/native-search-workspace.js")
+            || path.equals("/run-workspace.js")
+            || path.equals("/run-workspace.css")
+            || path.equals("/rule-radar.js")
+            || path.equals("/rule-radar.css")
+            || path.equals("/discovery-domains.html")
+            || path.equals("/discovery-domains.js")
+            || path.equals("/discovery-domains.css")) {
+            sendStaticResource(exchange, "/web" + path, mimeFor(path));
+        } else {
+            sendStatus(exchange, 404, "not found");
+        }
+    }
+
+    private String mimeFor(String resource) {
+        if (resource.endsWith(".html")) {
+            return "text/html; charset=utf-8";
+        }
+        if (resource.endsWith(".js")) {
+            return "application/javascript; charset=utf-8";
+        }
+        if (resource.endsWith(".css")) {
+            return "text/css; charset=utf-8";
+        }
+        if (resource.endsWith(".txt") || resource.endsWith("/LICENSE") || resource.endsWith("/NOTICE")) {
+            return "text/plain; charset=utf-8";
+        }
+        if (resource.endsWith(".woff2")) {
+            return "font/woff2";
+        }
+        if (resource.endsWith(".woff")) {
+            return "font/woff";
+        }
+        if (resource.endsWith(".ttf")) {
+            return "font/ttf";
+        }
+        if (resource.endsWith(".svg")) {
+            return "image/svg+xml";
+        }
+        if (resource.endsWith(".json") || resource.endsWith(".map")) {
+            return "application/json; charset=utf-8";
+        }
+        return "application/octet-stream";
+    }
+
+    private void sendStaticResource(HttpExchange exchange, String resource, String contentType) throws IOException {
+        try (InputStream stream = WorkbenchHttpTransport.class.getResourceAsStream(resource)) {
+            if (stream == null) {
+                sendStatus(exchange, 404, "missing resource: " + resource);
+                return;
+            }
+            ByteArrayOutputStream buffer = new ByteArrayOutputStream();
+            stream.transferTo(buffer);
+            byte[] bytes = buffer.toByteArray();
+            exchange.getResponseHeaders().add("Content-Type", contentType);
+            exchange.sendResponseHeaders(200, bytes.length);
+            try (OutputStream body = exchange.getResponseBody()) {
+                body.write(bytes);
+            }
+        }
     }
 }

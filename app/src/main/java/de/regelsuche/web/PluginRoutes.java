@@ -6,9 +6,9 @@ import de.regelsuche.plugin.PluginCatalogEntry;
 import de.regelsuche.plugin.PluginRuntime;
 import de.regelsuche.plugin.PluginRuntimeConfig;
 import java.io.IOException;
-import static de.regelsuche.web.WorkbenchHttpSupport.queryParam;
-import static de.regelsuche.web.WorkbenchHttpSupport.sendJson;
-import static de.regelsuche.web.WorkbenchHttpSupport.sendStatus;
+import static de.regelsuche.web.WorkbenchHttpTransport.queryParam;
+import static de.regelsuche.web.WorkbenchHttpTransport.sendJson;
+import static de.regelsuche.web.WorkbenchHttpTransport.sendStatus;
 
 /** Read-only inspection of the legacy rewrite-plugin runtime. */
 final class PluginRoutes {
