@@ -1,0 +1,103 @@
+[
+  {
+    "name": "hello-rule-java25",
+    "tree": "ebf1f6eb2f9aefa3f28f71c124e9cb8a621adb0e",
+    "main": "example.HelloRule",
+    "runs": 1,
+    "modules": [
+      "regelsuche-core",
+      "regelsuche-egraph",
+      "regelsuche-plugin-api",
+      "regelsuche-search"
+    ],
+    "tests": [
+      "example.HelloRuleTest#loadsAndReplaysExactIdentity",
+      "example.HelloRuleTest#refusesDifferentRightOperand"
+    ]
+  },
+  {
+    "name": "checked-math-java25",
+    "tree": "d37e4dd28ac2a3f33625201ca57e59806d763188",
+    "main": "example.CheckedMathExamples",
+    "runs": 1,
+    "modules": [
+      "regelsuche-core",
+      "regelsuche-egraph",
+      "regelsuche-math-algorithms",
+      "regelsuche-measurement-core",
+      "regelsuche-optimization-sdk",
+      "regelsuche-search",
+      "regelsuche-validation"
+    ],
+    "tests": [
+      "example.CheckedMathExamplesTest#comparesRationalFormulasAtMatrixCenters",
+      "example.CheckedMathExamplesTest#computesTheConvolutionWithThreeProducts",
+      "example.CheckedMathExamplesTest#countsAllAndConditionalAssignments",
+      "example.CheckedMathExamplesTest#executesSpectralRepairAndKeepsTheCheaperBaseline",
+      "example.CheckedMathExamplesTest#executesTheOptimizedComposedStages",
+      "example.CheckedMathExamplesTest#keepsBothDefinedAndUndefinedQuotientComponents",
+      "example.CheckedMathExamplesTest#preservesTheOriginalMatrixInverseDomain",
+      "example.CheckedMathExamplesTest#retainsTheWinningCreditsAndStrategy",
+      "example.CheckedMathExamplesTest#runsEveryFiniteDiscoveryDesignFromExternalArtifacts",
+      "example.CheckedMathExamplesTest#usesTheNewBoundedApisFromTheResolvedSdk",
+      "example.CheckedMathExamplesTest#verifiesThePotentialOnItsActiveDomain",
+      "example.ConstrainedSamplingAndNetworksTest#packagedSdkReproducesTheDeclaredSamplingNullAndTopologyResults",
+      "example.CrossDomainExamplesTest#correlationsReverseTheStrictInformationOrder",
+      "example.CrossDomainExamplesTest#decimalBoundsRoundAwayFromTheInterior",
+      "example.CrossDomainExamplesTest#evenParityCouplingBeatsEveryDeterministicMap",
+      "example.CrossDomainExamplesTest#fourCycleLaplacianHasThreePositiveEigenvaluesAtLeastTwo",
+      "example.CrossDomainExamplesTest#reactionDiscoveryCombinesTheOpposingDisplacementsAtAb",
+      "example.FamilyCertificatesTest#externalSdkExecutesAndVerifiesAllFourFamilies",
+      "example.MeasurementPlanningConsumerTest#computeAnExactDitherContrast",
+      "example.MeasurementPlanningConsumerTest#distinguishProvenFocusCoverageFromAnIncumbent",
+      "example.MeasurementPlanningConsumerTest#publishedMeasurementSignaturesExposeOnlyJdkAndSdkTypes",
+      "example.MeasurementPlanningConsumerTest#selectMicrophonePairsAndScoreHeldOutMeasurements",
+      "example.MeasurementPlanningConsumerTest#selectSixCalibratedLightsFromEight",
+      "example.ObservationDiscoveryTest#externalConsumerDiscoversAndIndependentlyChecksSixSourceModels",
+      "example.SignalApproximationExamplesTest#externalSdkProgramsExposeBothImprovementsAndControl"
+    ]
+  },
+  {
+    "name": "geometric-sequence-domain-java25",
+    "tree": "e7fa1fd34fa91454cc6fa68acc7abbbc04e3b466",
+    "main": "example.GeometricSequenceExample",
+    "runs": 2,
+    "modules": [
+      "regelsuche-core",
+      "regelsuche-discovery",
+      "regelsuche-discovery-sdk",
+      "regelsuche-egraph",
+      "regelsuche-extension-api",
+      "regelsuche-math-algorithms",
+      "regelsuche-measurement-core",
+      "regelsuche-search",
+      "regelsuche-solver-ir",
+      "regelsuche-validation"
+    ],
+    "tests": [
+      "example.GeometricSequenceDomainTest#confirmsTheHeldOutMultiplierAndRetainsEarlierCounterexamples",
+      "example.GeometricSequenceDomainTest#exposesBudgetExhaustionInsteadOfReturningAPartialSuccess",
+      "example.GeometricSequenceDomainTest#providerIsDiscoveredWithoutApplicationInternals",
+      "example.GeometricSequenceDomainTest#refutesAnIncompatibleHoldout",
+      "example.GeometricSequenceTypedInputTest#codecPreservesLegacyPayloadAndTheDocumentedDefault",
+      "example.GeometricSequenceTypedInputTest#rejectsTrailingEmptyFields",
+      "example.GeometricSequenceTypedInputTest#rejectsUnknownMalformedDuplicateAndTruncatedFields",
+      "example.GeometricSequenceTypedInputTest#typedAndSerializedInputsHaveIdenticalEvidence",
+      "example.GeometricSequenceTypedInputTest#typedInputRetainsRefutationAndBudgetSemantics"
+    ]
+  },
+  {
+    "name": "extension-runtime-java25",
+    "tree": "ef08b5475fc478bc4e147538cfd248bc1696623e",
+    "main": "example.Main",
+    "runs": 2,
+    "modules": [
+      "regelsuche-core",
+      "regelsuche-extension-api",
+      "regelsuche-extension-runtime"
+    ],
+    "tests": [
+      "example.ExtensionRuntimeConsumerTest#classpathPluginContributesTypedExtensionWithStableReloadIdentity"
+    ]
+  }
+]

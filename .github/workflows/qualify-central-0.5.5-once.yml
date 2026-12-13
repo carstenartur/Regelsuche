@@ -1,0 +1,40 @@
+name: Independent Central 0.5.5 qualification
+on:
+  push:
+    branches: [maintenance/qualify-central-v0.5.5]
+    paths:
+      - '.github/workflows/qualify-central-0.5.5-once.yml'
+permissions:
+  contents: read
+concurrency:
+  group: independent-central-0.5.5
+  cancel-in-progress: false
+jobs:
+  qualify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+          sparse-checkout: |
+            .github/qualification
+            examples/external-consumers
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880
+        with:
+          distribution: temurin
+          java-version: '25'
+          verify-signature: true
+      - name: Run four isolated consumers against published Central
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 .github/qualification/central-0.5.5.py "$RUNNER_TEMP/central-0.5.5-evidence" "$RUNNER_TEMP/central-0.5.5-work"
+      - name: Retain original evidence (also on failure)
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: central-0.5.5-consumer-qualification
+          path: ${{ runner.temp }}/central-0.5.5-evidence
+          if-no-files-found: error
