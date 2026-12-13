@@ -53,12 +53,15 @@ class EquationNativeExportTest {
     @Test void exportDoesNotEraseGuardsOrInventAnOpaquePredictor() {
         var x = ScientificNativeProgram.input(0);
         var pure = export(new EquationModel("pure", "other", 1, x));
+        assertEquals("NATIVE_PROGRAM,ORDERED_EXPRESSION", pure.get("MODEL_CAPABILITIES"));
         assertEquals("x0", pure.get("ORDERED_FORMULA"));
         assertEquals("", pure.get("NATIVE_LIMITATIONS"));
         var guarded = export(new EquationModel("guarded", "x0", 1, x.requireFinite()));
+        assertEquals("NATIVE_PROGRAM", guarded.get("MODEL_CAPABILITIES"));
         assertEquals("FINITE_GUARD", guarded.get("NATIVE_LIMITATIONS"));
         assertFalse(guarded.containsKey("ORDERED_FORMULA"));
         var opaque = export(new EquationModel("opaque", "x0", 1, row -> row[0] + 1));
+        assertEquals("", opaque.get("MODEL_CAPABILITIES"));
         assertEquals("unavailable", opaque.get("NATIVE_STATUS"));
         assertEquals("OPAQUE_PREDICTOR", opaque.get("NATIVE_LIMITATIONS"));
         assertFalse(opaque.containsKey("NATIVE_PROGRAM"));

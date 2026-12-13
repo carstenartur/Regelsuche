@@ -82,6 +82,7 @@ final class FormulaSearchWork {
     }
 
     long evaluations() { return evaluations; }
+    EquationSearchDeadline deadline() { return deadline; }
     long generationEvaluations() { return generationEvaluations; }
     int candidates() { return candidates; }
     boolean exhausted() { return exhausted || evaluations >= budget.maxEvaluations()

@@ -1,0 +1,58 @@
+{
+  "added_files_sha256": {
+    "/tmp/regelsuche-remediation/reliability/research/srbench/experiment/methods/regelsuche/regressor.py": "2222a52e505f4253e7d17675119e1e63d73adb5680d01572c7f875fde8bf40d6",
+    "/tmp/regelsuche-remediation/reliability/research/srbench/test_native_export.py": "924e30bf84fb96cb2d71884e98de012dddc6e7bc5dd35f7892add87910a80f3f",
+    "/tmp/regelsuche-remediation/reliability/research/srbench/test_provider_catalog.py": "52687d9ba0fd75aff54635cfb44fdfe40b48ba9c2c843183084ab5b204e2825b",
+    "/tmp/regelsuche-remediation/reliability/research/srbench/test_regressor.py": "a69b2c46c1c8d9e5f8e9da696b60ccd1dca8c6799e9d271cae8131517ee4c810",
+    "/tmp/regelsuche-remediation/reliability/research/srbench/test_search_deadline.py": "20c119b0f8e6ad060759d7d37ffda8f08890e278b612b5393f2650ec893a35ac",
+    "/tmp/regelsuche-task3-complex-python-modules/regelsuche_srbench_equations.py": "6be136bc4cc29cdde28832a5113cb68198ce6df096787dcf31962330f5a3a486",
+    "/tmp/regelsuche-task3-complex-python-modules/regelsuche_srbench_regressor.py": "2222a52e505f4253e7d17675119e1e63d73adb5680d01572c7f875fde8bf40d6"
+  },
+  "base_manifest": "../execution-contract-20261213/adapter-runtime.json.gz",
+  "base_manifest_sha256": "06575b213c4c136a8b1fcec3d9f72e4293c0da45332990f35a503da47a695877",
+  "changed_files_sha256": {
+    ".pytest_cache/v/cache/nodeids": "01ba568839368b94bb751399729c0b1f6c42c4fa89631752a1d27845fa116f75",
+    "docs/research/execution-contract-20261213/README.md": "dca3dbf5042ad504d53f7d92b354f78dced5769c29e489aa707da62c2c0ab65c",
+    "docs/research/execution-contract-20261213/manifest.json": "738eb174a035763b6cf6d70fa797174591538cb1a52d6680cf7dc22daa297431",
+    "research/srbench/__pycache__/test_native_export.cpython-312-pytest-9.2.0.pyc": "bc444c545aabfddaa68f524a4bc0fd76cbe5d7ed894379f8f42f3e7ee4218fdd",
+    "research/srbench/experiment/methods/regelsuche/__pycache__/regressor.cpython-312.pyc": "301b43869e8d836f6af055f998895e4c95a72db7bfa12a5aa9c2ba955fd2f07d",
+    "research/srbench/experiment/methods/regelsuche/regressor.py": "2222a52e505f4253e7d17675119e1e63d73adb5680d01572c7f875fde8bf40d6",
+    "research/srbench/test_native_export.py": "924e30bf84fb96cb2d71884e98de012dddc6e7bc5dd35f7892add87910a80f3f"
+  },
+  "command": [
+    "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+    "-m",
+    "pytest",
+    "-q",
+    "research/srbench/test_regressor.py",
+    "research/srbench/test_provider_catalog.py",
+    "research/srbench/test_native_export.py",
+    "research/srbench/test_search_deadline.py"
+  ],
+  "environment": {
+    "JAVA_TOOL_OPTIONS": "-Xmx512m -XX:ActiveProcessorCount=2",
+    "PYTEST_DISABLE_PLUGIN_AUTOLOAD": "1",
+    "PYTHONPATH": "/tmp/regelsuche-task3-python-deps:/tmp/regelsuche-task3-complex-python-modules:research/srbench/experiment:research/srbench",
+    "REGELSUCHE_CLASSPATH": "/tmp/regelsuche-remediation/reliability/regelsuche-discovery-sdk/target/test-classes:/tmp/regelsuche-remediation/reliability/regelsuche-discovery-sdk/target/classes:/tmp/regelsuche-remediation/reliability/regelsuche-discovery/target/classes:/tmp/regelsuche-remediation/reliability/regelsuche-solver-ir/target/classes:/tmp/regelsuche-remediation/reliability/regelsuche-core/target/classes:/home/agent/.m2/repository/com/fasterxml/jackson/core/jackson-annotations/2.23/jackson-annotations-2.23.jar:/home/agent/.m2/repository/com/fasterxml/jackson/dataformat/jackson-dataformat-yaml/2.23.0/jackson-dataformat-yaml-2.23.0.jar:/home/agent/.m2/repository/org/yaml/snakeyaml/2.5/snakeyaml-2.5.jar:/tmp/regelsuche-remediation/reliability/regelsuche-search/target/classes:/tmp/regelsuche-remediation/reliability/regelsuche-egraph/target/classes:/tmp/regelsuche-remediation/reliability/regelsuche-validation/target/classes:/tmp/regelsuche-remediation/reliability/regelsuche-math-algorithms/target/classes:/tmp/regelsuche-remediation/reliability/regelsuche-measurement-core/target/classes:/home/agent/.m2/repository/com/fasterxml/jackson/core/jackson-databind/2.23.0/jackson-databind-2.23.0.jar:/home/agent/.m2/repository/com/fasterxml/jackson/core/jackson-core/2.23.0/jackson-core-2.23.0.jar:/tmp/regelsuche-remediation/reliability/regelsuche-extension-api/target/classes:/home/agent/.m2/repository/org/junit/jupiter/junit-jupiter/6.1.3/junit-jupiter-6.1.3.jar:/home/agent/.m2/repository/org/junit/jupiter/junit-jupiter-api/6.1.3/junit-jupiter-api-6.1.3.jar:/home/agent/.m2/repository/org/opentest4j/opentest4j/1.3.0/opentest4j-1.3.0.jar:/home/agent/.m2/repository/org/junit/platform/junit-platform-commons/6.1.3/junit-platform-commons-6.1.3.jar:/home/agent/.m2/repository/org/apiguardian/apiguardian-api/1.1.2/apiguardian-api-1.1.2.jar:/home/agent/.m2/repository/org/jspecify/jspecify/1.0.0/jspecify-1.0.0.jar:/home/agent/.m2/repository/org/junit/jupiter/junit-jupiter-params/6.1.3/junit-jupiter-params-6.1.3.jar:/home/agent/.m2/repository/org/junit/jupiter/junit-jupiter-engine/6.1.3/junit-jupiter-engine-6.1.3.jar:/home/agent/.m2/repository/org/junit/platform/junit-platform-engine/6.1.3/junit-platform-engine-6.1.3.jar:"
+  },
+  "frozen_path_entries": 20631,
+  "implementation_commit": "4904d73a828503e5407d989158bcee25db606bbc",
+  "java_bin": "/workspace/scratch/439a01492006/tooling/jdk-25.0.5.1+2/bin",
+  "packages": {
+    "numpy": "2.3.5",
+    "pandas": "2.2.3",
+    "pytest": "9.2.0",
+    "scikit-learn": "1.8.0",
+    "sympy": "1.14.0"
+  },
+  "python": "3.12.16 (main, Oct 26 2026, 14:08:45) [Clang 23.1.3 ]",
+  "removed_files": [
+    "/tmp/regelsuche-task3-python-modules/regelsuche_srbench_equations.py",
+    "/tmp/regelsuche-task3-python-modules/regelsuche_srbench_regressor.py"
+  ],
+  "returncode": 0,
+  "runtime_hashes_unchanged": true,
+  "schema": "regelsuche-execution-runtime-delta/v1",
+  "unique_resolved_files": 15437,
+  "working_directory": "/tmp/regelsuche-remediation/reliability"
+}

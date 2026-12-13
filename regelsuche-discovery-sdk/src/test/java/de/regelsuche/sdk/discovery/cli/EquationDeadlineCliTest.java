@@ -16,6 +16,22 @@ import java.util.LinkedHashMap;
 import org.junit.jupiter.api.Test;
 
 class EquationDeadlineCliTest {
+    @Test void unlimitedCancellationIsExportedWithoutPretendingATimeLimitWasConfigured() {
+        var x = inputs();
+        var y = java.util.Arrays.stream(x).mapToDouble(row -> 2 * row[0] + 3).toArray();
+        var bytes = new ByteArrayOutputStream();
+        try (var out = new PrintStream(bytes, true, StandardCharsets.UTF_8)) {
+            Thread.currentThread().interrupt();
+            EquationFitCli.fit(EquationFitCli.Settings.parse("--export-native", "true"), x, y, true, out);
+            assertTrue(Thread.currentThread().isInterrupted());
+        } finally { Thread.interrupted(); }
+        var output = bytes.toString(StandardCharsets.UTF_8);
+        assertTrue(output.contains("SEARCH_TERMINATION\tCANCELLED\n"));
+        assertTrue(output.contains("FAMILY\tmean\n"));
+        assertTrue(output.contains("NATIVE_STATUS\tavailable\n"));
+        assertTrue(!output.contains("SEARCH_MILLIS\t"));
+    }
+
     @Test void cliExportsTheValidatedFallbackAndExplicitTruncation() {
         var x = inputs();
         var y = java.util.Arrays.stream(x).mapToDouble(row -> 2 * row[0] + 3).toArray();
@@ -35,6 +51,7 @@ class EquationDeadlineCliTest {
         assertEquals("1", fields.get("CANDIDATES"));
         assertTrue(fields.containsKey("FORMULA"));
         assertTrue(fields.containsKey("NATIVE_PROGRAM"));
+        assertEquals("ARCHIVE_FORMULA,NATIVE_PROGRAM,ORDERED_EXPRESSION,STRUCTURED_FORMULA", fields.get("MODEL_CAPABILITIES"));
     }
 
     @Test void oneDeadlineSurvivesAllSevenConfiguredValidationSearches() {
