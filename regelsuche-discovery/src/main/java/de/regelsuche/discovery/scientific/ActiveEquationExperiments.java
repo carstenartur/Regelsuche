@@ -1,6 +1,7 @@
 package de.regelsuche.discovery.scientific;
 
 import de.regelsuche.math.algorithms.scientific.DiscriminatingMeasurement;
+import de.regelsuche.math.algorithms.scientific.EquationSearchDeadline;
 import de.regelsuche.math.algorithms.scientific.EquationSearchEvidence;
 import de.regelsuche.math.algorithms.scientific.EquationSearchResult;
 import java.util.ArrayList;
@@ -67,7 +68,13 @@ public final class ActiveEquationExperiments {
      */
     public static Result run(double[][] initialInputs, double[] initialTargets, List<Offer> menu, long budget,
                              Options options, ToDoubleFunction<Offer> observe) {
-        return acquire(initialInputs, initialTargets, menu, budget, options, observe, OptionalDouble.empty()).result();
+        return run(initialInputs, initialTargets, menu, budget, options, observe, EquationSearchDeadline.unlimited());
+    }
+
+    /** Shares one allowance across fitting and acquisition boundaries; an in-flight observation is cooperative. */
+    public static Result run(double[][] initialInputs, double[] initialTargets, List<Offer> menu, long budget,
+                             Options options, ToDoubleFunction<Offer> observe, EquationSearchDeadline deadline) {
+        return acquire(initialInputs, initialTargets, menu, budget, options, observe, OptionalDouble.empty(), deadline).result();
     }
 
     /** A confirmed prediction refers to the last paid observation and the returned, pre-observation model. */
@@ -82,15 +89,23 @@ public final class ActiveEquationExperiments {
      */
     public static ConfirmationResult runUntilConfirmed(double[][] initialInputs, double[] initialTargets,
             List<Offer> menu, long budget, Options options, ToDoubleFunction<Offer> observe, double tolerance) {
+        return runUntilConfirmed(initialInputs, initialTargets, menu, budget, options, observe, tolerance,
+                EquationSearchDeadline.unlimited());
+    }
+
+    /** The same invocation allowance covers every search and the boundary before purchasing another observation. */
+    public static ConfirmationResult runUntilConfirmed(double[][] initialInputs, double[] initialTargets,
+            List<Offer> menu, long budget, Options options, ToDoubleFunction<Offer> observe, double tolerance,
+            EquationSearchDeadline deadline) {
         if (!Double.isFinite(tolerance) || tolerance < 0) {
             throw new IllegalArgumentException("confirmation tolerance must be finite and nonnegative");
         }
-        return acquire(initialInputs, initialTargets, menu, budget, options, observe, OptionalDouble.of(tolerance));
+        return acquire(initialInputs, initialTargets, menu, budget, options, observe, OptionalDouble.of(tolerance), deadline);
     }
 
     private static ConfirmationResult acquire(double[][] initialInputs, double[] initialTargets,
             List<Offer> menu, long budget, Options options,
-            ToDoubleFunction<Offer> observe, OptionalDouble tolerance) {
+            ToDoubleFunction<Offer> observe, OptionalDouble tolerance, EquationSearchDeadline deadline) {
         Objects.requireNonNull(options, "options");
         Objects.requireNonNull(observe);
         if (budget < 0 || initialInputs.length != initialTargets.length) {
@@ -99,7 +114,7 @@ public final class ActiveEquationExperiments {
         var points = new ArrayList<double[]>(initialInputs.length);
         for (var point : initialInputs) points.add(point.clone());
         var targets = new ArrayList<Double>(Arrays.stream(initialTargets).boxed().toList());
-        var session = new ConfiguredEquationSearch.Session(options.search());
+        var session = new ConfiguredEquationSearch.Session(options.search(), deadline);
         var equations = fit(points, targets, session);
         var offers = List.copyOf(menu);
         var remaining = menuIndices(offers, equations.featureCount());
@@ -108,7 +123,7 @@ public final class ActiveEquationExperiments {
         var rounds = new ArrayList<Round>();
         var random = new SplittableRandom(options.seed);
         long spent = 0;
-        while (spent < budget) {
+        while (spent < budget && !deadline.stopRequested()) {
             long left = budget - spent;
             remaining.removeIf(index -> offers.get(index).cost > left);
             if (remaining.isEmpty()) break;
@@ -116,6 +131,7 @@ public final class ActiveEquationExperiments {
             var choice = chooseOffer(equations, offers, remaining, sd, options, random);
             var offer = offers.get(choice.index());
             var prediction = confirmationForecast(equations, offer, options, tolerance);
+            if (deadline.stopRequested()) break;
             double observed = observe.applyAsDouble(offer);
             if (!Double.isFinite(observed)) throw new IllegalArgumentException("observation must be finite");
             rounds.add(new Round(choice.index(), offer.cost, observed, sd, choice.forecast()));

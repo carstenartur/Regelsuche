@@ -17,7 +17,7 @@ import java.util.Optional;
  * repeated equal numeric values are not an assertion that parameters are tied.
  */
 public final class ScientificFormulaFit {
-    public enum Status { FITTED, ITERATION_LIMIT, CANDIDATE_LIMIT, EVALUATION_LIMIT, CANCELLED, NONFINITE_DOMAIN,
+    public enum Status { FITTED, ITERATION_LIMIT, CANDIDATE_LIMIT, EVALUATION_LIMIT, TIME_LIMIT, CANCELLED, NONFINITE_DOMAIN,
         INVALID_FORMULA, PARAMETER_LIMIT, NUMERICAL_FAILURE }
 
     /** A bounded numerical iterate is not an identity proof or a validation result. */
@@ -172,6 +172,10 @@ public final class ScientificFormulaFit {
     }
 
     private static Status stopStatus(FormulaSearchWork work, Status otherwise) {
+        if (work.deadline().stopRequested()) {
+            return work.deadline().termination() == EquationSearchDiagnostics.Termination.CANCELLED
+                    ? Status.CANCELLED : Status.TIME_LIMIT;
+        }
         if (work.cancelled()) return Status.CANCELLED;
         return work.exhausted() ? Status.EVALUATION_LIMIT : otherwise;
     }

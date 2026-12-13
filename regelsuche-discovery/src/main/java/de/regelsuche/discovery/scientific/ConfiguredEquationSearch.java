@@ -35,6 +35,9 @@ public final class ConfiguredEquationSearch {
         public List<EquationSearchEvidence> history() { return List.copyOf(history); }
         public EquationCandidateWorkBudget remaining() { return remaining; }
 
+        /** Requests cooperative cancellation; this method may be called by another thread. */
+        public void cancel() { deadline.cancel(); }
+
         public EquationSearchRun discover(double[][] inputs, double[] targets) {
             return discover(inputs, targets, null);
         }

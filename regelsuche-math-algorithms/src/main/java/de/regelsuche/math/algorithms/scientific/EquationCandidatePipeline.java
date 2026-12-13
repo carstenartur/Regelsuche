@@ -197,7 +197,8 @@ final class EquationCandidatePipeline {
             var stage = diagnostics.stage("provider_" + provider.id, 0);
             List<ScientificFormula> proposals;
             try {
-                var generation = Objects.requireNonNull(provider.callback.generate(context(share), share.generationRemaining()), "provider generation");
+                var generation = Objects.requireNonNull(provider.callback.generate(context(share),
+                        share.generationRemaining(), share.deadline()), "provider generation");
                 generation.evidence().ifPresent(evidence -> {
                     if (!provider.id.equals(evidence.provider())
                             || !EquationCandidateWorkBudget.GENERATION_UNIT.equals(evidence.unit())
@@ -231,19 +232,19 @@ final class EquationCandidatePipeline {
             stage.refit();
             var result = ScientificFormulaFit.fit("provider_" + provider.id, proposal, x, y, budget, share);
             stage.evaluations(result.evaluations());
-            observe(provider, proposal, result, stage);
             if (result.model().isPresent() && Double.isFinite(result.fittingNmse())) {
                 stage.accepted();
                 fitted.add(new Fitted(result.model().orElseThrow(), result.fittingNmse()));
                 if (fitted.size() > 2 * budget.maxPopulation()) trimFits();
             } else if (result.status() == ScientificFormulaFit.Status.NONFINITE_DOMAIN) stage.nonfiniteRejected();
             else stage.fitFailed();
+            if (!share.deadline().stopRequested()) observe(provider, proposal, result, stage, share.deadline());
         }
 
         private static void observe(Provider provider, ScientificFormula proposal, ScientificFormulaFit.Result result,
-                SearchDiagnostics.Recorder stage) {
+                SearchDiagnostics.Recorder stage, EquationSearchDeadline deadline) {
             try {
-                provider.callback.observe(new EquationCandidateFeedback(proposal, result));
+                provider.callback.observe(new EquationCandidateFeedback(proposal, result), deadline);
             } catch (RuntimeException ex) {
                 stage.providerFailed();
             }

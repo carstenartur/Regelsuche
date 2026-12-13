@@ -38,12 +38,29 @@ public interface EquationCandidateProvider {
     }
 
     /**
+     * Shares the invocation's existing runtime allowance with cooperative generators.
+     * Legacy callbacks keep their implementation and may overrun while already executing.
+     * A consumer must not reset or replace this allowance with a fresh timeout.
+     */
+    default Generation generate(EquationCandidateContext context, long assignedGeneration,
+                                EquationSearchDeadline deadline) {
+        Objects.requireNonNull(deadline, "deadline");
+        return deadline.stopRequested() ? new Generation(List.of(), Optional.empty())
+                : generate(context, assignedGeneration);
+    }
+
+    /**
      * Whether this provider interprets its rows as one scalar graph. Grouped entry points
      * reject such providers before invocation because the context does not carry series IDs.
      * Callers using the ungrouped entry point are responsible for supplying one graph.
      */
     default boolean requiresSingleSeries() { return false; }
 
-    /** Called once for each attempted common fit, before any holdout validation of that proposal. */
+    /** Called for an attempted common fit while runtime remains, before holdout validation. */
     default void observe(EquationCandidateFeedback feedback) {}
+
+    /** The same invocation allowance also covers cooperative feedback processing. */
+    default void observe(EquationCandidateFeedback feedback, EquationSearchDeadline deadline) {
+        if (!Objects.requireNonNull(deadline, "deadline").stopRequested()) observe(feedback);
+    }
 }
