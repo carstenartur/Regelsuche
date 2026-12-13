@@ -31,7 +31,7 @@ final class SearchDiagnostics {
     EquationSearchEvidence evidence(EquationSearchDiagnostics.Termination termination) {
         return enabled ? new EquationSearchEvidence(stages.stream().map(Recorder::snapshot).toList(),
                 termination, Math.max(0, System.nanoTime() - started), generations, optionalWork, Optional.empty())
-                : EquationSearchEvidence.empty();
+                : new EquationSearchEvidence(List.of(), termination, 0, List.of(), Optional.empty(), Optional.empty());
     }
 
     void generation(EquationGenerationEvidence evidence) { if (enabled) generations.add(evidence); }

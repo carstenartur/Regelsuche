@@ -36,11 +36,20 @@ elif [[ -z "$source_dir" ]]; then
     fi
 fi
 cli="$source_dir/regelsuche-discovery-sdk/src/main/java/de/regelsuche/sdk/discovery/cli/EquationFitCli.java"
+supports_cv_validation() {
+    # This is a source-compatibility guard; runtime qualification remains separate.
+    # Retain the historical direct facade path, or require both mode mappings
+    # together with the shared configured-validation entry used by current CLIs.
+    { grep -Fq 'RepeatedEquationValidation.fitStable(' "$cli" &&
+      grep -Fq 'RepeatedEquationValidation.fitRegularized(' "$cli"; } ||
+    { grep -Eq 'case[[:space:]]+CV_STABLE[[:space:]]*->[[:space:]]*RepeatedEquationValidation[.]Mode[.]STABLE[[:space:]]*;' "$cli" &&
+      grep -Eq 'case[[:space:]]+CV_REGULARIZED[[:space:]]*->[[:space:]]*RepeatedEquationValidation[.]Mode[.]REGULARIZED[[:space:]]*;' "$cli" &&
+      grep -Eq 'RegelsucheDiscovery[.]validateConfiguredEquations[[:space:]]*[(]' "$cli"; }
+}
 if ! grep -q -- '--profile' "$cli" || ! grep -q -- '--selection' "$cli" ||
         ! grep -q 'CV_SYMBOLIC' "$cli" || ! grep -q 'CV_STABLE' "$cli" ||
-        ! grep -Fq 'RepeatedEquationValidation.fitStable(' "$cli" ||
-        ! grep -q 'CV_REGULARIZED' "$cli" || ! grep -Fq 'RepeatedEquationValidation.fitRegularized(' "$cli" ||
-        ! grep -Fq 'CV_MODEL_' "$cli"; then
+        ! grep -q 'CV_REGULARIZED' "$cli" || ! grep -Fq 'CV_MODEL_' "$cli" ||
+        ! supports_cv_validation; then
     echo 'The selected SDK lacks SRBench profiles, refit stability checks or regularized models.' >&2
     exit 2
 fi

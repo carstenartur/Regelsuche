@@ -2,6 +2,7 @@ package de.regelsuche.math.algorithms.scientific;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -80,6 +81,49 @@ class EquationSearchDeadlineTest {
         }
     }
 
+    @Test void unlimitedSearchStillHonorsCancellationAndRetainsAValidatedFallback() {
+        try {
+            Thread.currentThread().interrupt();
+            var x = inputs();
+            var run = ScientificEquationSearch.discoverWithEvidence(x, targets(x), EquationSearchOptions.standard(),
+                    List.of(), EquationCandidateWorkBudget.from(EquationCandidateBudget.standard()),
+                    EquationSearchDeadline.unlimited());
+            assertEquals(EquationSearchDiagnostics.Termination.CANCELLED, run.evidence().termination());
+            assertEquals(1, run.result().ranked().size());
+            assertEquals("mean", run.result().best().orElseThrow().model().family());
+            assertTrue(run.result().interiorValidationRows() > 0);
+            assertTrue(run.result().edgeValidationRows() > 0);
+            assertTrue(Thread.currentThread().isInterrupted());
+        } finally {
+            Thread.interrupted();
+        }
+    }
+
+    @Test void feedbackMustNotStartAfterTheSharedAllowanceExpiresDuringFitting() {
+        // Sweep deterministic stopping boundaries, including the end of a fit. This
+        // does not use sleeps or depend on the speed of a particular machine.
+        for (int stopAfter = 0; stopAfter < 40; stopAfter++) {
+            var ticks = new AtomicInteger();
+            int allowance = stopAfter;
+            var deadline = new EquationSearchDeadline(1,
+                    () -> ticks.getAndIncrement() <= allowance ? 0 : 1_000_000);
+            EquationCandidateProvider provider = new EquationCandidateProvider() {
+                @Override public String id() { return "feedback"; }
+                @Override public List<ScientificFormula> propose(EquationCandidateContext fitting) {
+                    return List.of(ScientificFormula.literal(2));
+                }
+                @Override public void observe(EquationCandidateFeedback feedback) {
+                    assertEquals(EquationSearchDiagnostics.Termination.COMPLETED, deadline.termination(),
+                            "feedback started after fitting had observed the stop");
+                }
+            };
+            EquationCandidatePipeline.fitWithWork(List.of(), new double[][] {{0}, {1}, {2}, {3}},
+                    new double[] {2, 2, 2, 2}, java.util.Optional.empty(), List.of(provider),
+                    EquationCandidateWorkBudget.from(EquationCandidateBudget.standard()),
+                    new SearchDiagnostics(true), deadline);
+        }
+    }
+
     @Test void durationBoundsAndMonotonicWraparoundAreExplicit() {
         assertThrows(IllegalArgumentException.class, () -> EquationSearchDeadline.afterMillis(-1));
         assertThrows(IllegalArgumentException.class, () -> EquationSearchDeadline.afterMillis(3_600_001));
@@ -115,6 +159,127 @@ class EquationSearchDeadlineTest {
         assertEquals(EquationSearchDiagnostics.Termination.TIME_LIMIT, run.evidence().termination());
         var selected = run.result().parsimonious().or(run.result()::best).orElseThrow().model();
         for (var row : x) assertEquals(2 * row[0] + 3, selected.predict(row), 1e-10);
+    }
+
+    @Test void explicitCancellationSharesOneLedgerAndRetainsTheCompletedProviderModel() {
+        var deadline = EquationSearchDeadline.unlimited();
+        var feedbackCalls = new AtomicInteger();
+        EquationCandidateProvider provider = new EquationCandidateProvider() {
+            @Override public String id() { return "completed"; }
+            @Override public List<ScientificFormula> propose(EquationCandidateContext fitting) {
+                return List.of(ScientificFormula.input(0));
+            }
+            @Override public Generation generate(EquationCandidateContext fitting, long assigned,
+                                                  EquationSearchDeadline received) {
+                assertSame(deadline, received);
+                return EquationCandidateProvider.super.generate(fitting, assigned, received);
+            }
+            @Override public void observe(EquationCandidateFeedback feedback, EquationSearchDeadline received) {
+                assertSame(deadline, received);
+                assertTrue(feedback.fit().model().isPresent());
+                feedbackCalls.incrementAndGet();
+                received.cancel();
+            }
+        };
+        var x = inputs();
+        var run = ScientificEquationSearch.discoverWithEvidence(x, targets(x), EquationSearchOptions.standard(),
+                List.of(provider), EquationCandidateWorkBudget.from(EquationCandidateBudget.standard()), deadline);
+        assertEquals(1, feedbackCalls.get());
+        assertEquals(EquationSearchDiagnostics.Termination.CANCELLED, run.evidence().termination());
+        var completed = run.result().ranked().stream()
+                .filter(row -> row.model().family().equals("provider_completed")).findFirst().orElseThrow();
+        assertTrue(completed.interiorNmse() < 1e-20 && completed.edgeNmse() < 1e-20);
+        var portable = completed.model().nativeProgram().orElseThrow();
+        for (var row : x) assertEquals(completed.model().predict(row), portable.applyAsDouble(row));
+        assertTrue(run.result().measurement().isEmpty());
+    }
+
+    @Test void timeLimitImmediatelyBeforeFeedbackKeepsTheCompletedFitAndBothHoldoutChecks() {
+        var complete = feedbackBoundary(Integer.MAX_VALUE);
+        assertEquals(1, complete.feedbackCalls());
+        assertTrue(complete.checkpoints() > 0);
+        var limited = feedbackBoundary(complete.checkpoints());
+        assertEquals(0, limited.feedbackCalls());
+        assertEquals(EquationSearchDiagnostics.Termination.TIME_LIMIT, limited.run().evidence().termination());
+        var before = complete.run().result().ranked().stream()
+                .filter(row -> row.model().family().equals("provider_boundary")).findFirst().orElseThrow();
+        var after = limited.run().result().ranked().stream()
+                .filter(row -> row.model().family().equals("provider_boundary")).findFirst().orElseThrow();
+        assertEquals(before.interiorNmse(), after.interiorNmse());
+        assertEquals(before.edgeNmse(), after.edgeNmse());
+        assertEquals(before.selectionScore(), after.selectionScore());
+        assertTrue(after.interiorNmse() < 1e-20 && after.edgeNmse() < 1e-20);
+        for (var row : inputs()) assertEquals(Double.doubleToLongBits(before.model().predict(row)),
+                Double.doubleToLongBits(after.model().predict(row)));
+        var validation = limited.run().evidence().stages().stream()
+                .filter(stage -> stage.diagnostics().generator().equals("additional_validation")).findFirst().orElseThrow();
+        assertEquals(limited.run().result().interiorValidationRows() + limited.run().result().edgeValidationRows(),
+                validation.validationPredictions());
+        assertTrue(after.model().nativeProgram().isPresent());
+    }
+
+    private record FeedbackBoundary(EquationSearchRun run, int checkpoints, int feedbackCalls) {}
+
+    private static FeedbackBoundary feedbackBoundary(int stopAt) {
+        var fitting = new java.util.concurrent.atomic.AtomicBoolean();
+        var checkpoints = new AtomicInteger();
+        var feedbackCalls = new AtomicInteger();
+        var deadline = new EquationSearchDeadline(1,
+                () -> fitting.get() && checkpoints.incrementAndGet() >= stopAt ? 1_000_000 : 0);
+        EquationCandidateProvider provider = new EquationCandidateProvider() {
+            @Override public String id() { return "boundary"; }
+            @Override public List<ScientificFormula> propose(EquationCandidateContext context) {
+                fitting.set(true);
+                return List.of(ScientificFormula.input(0));
+            }
+            @Override public void observe(EquationCandidateFeedback feedback) {
+                assertTrue(feedback.fit().model().isPresent());
+                feedbackCalls.incrementAndGet();
+                fitting.set(false);
+            }
+        };
+        var x = inputs();
+        var run = ScientificEquationSearch.discoverWithEvidence(x, targets(x), EquationSearchOptions.standard(),
+                List.of(provider), EquationCandidateWorkBudget.from(EquationCandidateBudget.standard()), deadline);
+        return new FeedbackBoundary(run, checkpoints.get(), feedbackCalls.get());
+    }
+
+    @Test void cancellationCanBeRequestedFromAnotherThreadAndNeverClearsAnEarlierCause() throws InterruptedException {
+        var deadline = EquationSearchDeadline.unlimited();
+        assertEquals(Long.MAX_VALUE, deadline.remainingNanos());
+        var canceller = Thread.ofPlatform().start(deadline::cancel);
+        canceller.join();
+        assertTrue(deadline.stopRequested());
+        assertEquals(0, deadline.remainingNanos());
+        assertEquals(EquationSearchDiagnostics.Termination.CANCELLED, deadline.termination());
+        var expired = EquationSearchDeadline.afterMillis(0);
+        assertEquals(0, expired.remainingNanos());
+        expired.cancel();
+        assertEquals(EquationSearchDiagnostics.Termination.TIME_LIMIT, expired.termination());
+    }
+
+    @Test void expiredFitReportsTimeLimitRatherThanAnEvaluationOrNumericalFailure() {
+        var budget = EquationCandidateBudget.standard();
+        var result = ScientificFormulaFit.fit("expired", ScientificFormula.input(0),
+                new double[][] {{0}, {1}, {2}, {3}}, new double[] {0, 1, 2, 3}, budget,
+                new FormulaSearchWork(EquationCandidateWorkBudget.from(budget), EquationSearchDeadline.afterMillis(0)));
+        assertEquals(ScientificFormulaFit.Status.TIME_LIMIT, result.status());
+        assertTrue(result.model().isEmpty());
+        assertEquals(0, result.evaluations());
+    }
+
+    @Test void expiredSearchStillRejectsNonfiniteObservations() {
+        var x = inputs();
+        var y = targets(x);
+        y[7] = Double.NaN;
+        assertThrows(IllegalArgumentException.class, () -> ScientificEquationSearch.discoverWithEvidence(x, y,
+                EquationSearchOptions.standard(), List.of(), EquationCandidateWorkBudget.from(EquationCandidateBudget.standard()),
+                EquationSearchDeadline.afterMillis(0)));
+        y[7] = 3;
+        x[7][0] = Double.POSITIVE_INFINITY;
+        assertThrows(IllegalArgumentException.class, () -> ScientificEquationSearch.discoverWithEvidence(x, y,
+                EquationSearchOptions.standard(), List.of(), EquationCandidateWorkBudget.from(EquationCandidateBudget.standard()),
+                EquationSearchDeadline.afterMillis(0)));
     }
 
     private static double[][] inputs() {

@@ -1,0 +1,52 @@
+--- a/regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/EquationSearchDeadlineTest.java
++++ b/regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/EquationSearchDeadlineTest.java
+@@ -80,6 +80,49 @@
+         }
+     }
+ 
++    @Test void unlimitedSearchStillHonorsCancellationAndRetainsAValidatedFallback() {
++        try {
++            Thread.currentThread().interrupt();
++            var x = inputs();
++            var run = ScientificEquationSearch.discoverWithEvidence(x, targets(x), EquationSearchOptions.standard(),
++                    List.of(), EquationCandidateWorkBudget.from(EquationCandidateBudget.standard()),
++                    EquationSearchDeadline.unlimited());
++            assertEquals(EquationSearchDiagnostics.Termination.CANCELLED, run.evidence().termination());
++            assertEquals(1, run.result().ranked().size());
++            assertEquals("mean", run.result().best().orElseThrow().model().family());
++            assertTrue(run.result().interiorValidationRows() > 0);
++            assertTrue(run.result().edgeValidationRows() > 0);
++            assertTrue(Thread.currentThread().isInterrupted());
++        } finally {
++            Thread.interrupted();
++        }
++    }
++
++    @Test void feedbackMustNotStartAfterTheSharedAllowanceExpiresDuringFitting() {
++        // Sweep deterministic stopping boundaries, including the end of a fit. This
++        // does not use sleeps or depend on the speed of a particular machine.
++        for (int stopAfter = 0; stopAfter < 40; stopAfter++) {
++            var ticks = new AtomicInteger();
++            int allowance = stopAfter;
++            var deadline = new EquationSearchDeadline(1,
++                    () -> ticks.getAndIncrement() <= allowance ? 0 : 1_000_000);
++            EquationCandidateProvider provider = new EquationCandidateProvider() {
++                @Override public String id() { return "feedback"; }
++                @Override public List<ScientificFormula> propose(EquationCandidateContext fitting) {
++                    return List.of(ScientificFormula.literal(2));
++                }
++                @Override public void observe(EquationCandidateFeedback feedback) {
++                    assertEquals(EquationSearchDiagnostics.Termination.COMPLETED, deadline.termination(),
++                            "feedback started after fitting had observed the stop");
++                }
++            };
++            EquationCandidatePipeline.fitWithWork(List.of(), new double[][] {{0}, {1}, {2}, {3}},
++                    new double[] {2, 2, 2, 2}, java.util.Optional.empty(), List.of(provider),
++                    EquationCandidateWorkBudget.from(EquationCandidateBudget.standard()),
++                    new SearchDiagnostics(true), deadline);
++        }
++    }
++
+     @Test void durationBoundsAndMonotonicWraparoundAreExplicit() {
+         assertThrows(IllegalArgumentException.class, () -> EquationSearchDeadline.afterMillis(-1));
+         assertThrows(IllegalArgumentException.class, () -> EquationSearchDeadline.afterMillis(3_600_001));
