@@ -127,8 +127,19 @@ jobs:
       - name: Check build contracts and live strategy references before expensive execution
         run: >-
           mvn --batch-mode --no-transfer-progress -pl maven-build-contract,regelsuche-core -am
-          '-Dtest=Maven*ContractTest,StrategyCodeReferencesTest,MavenCuratedReleaseNotesTest'
+          '-Dtest=Maven*ContractTest,StrategyCodeReferencesTest,MavenCuratedReleaseNotesTest,MavenReleasePluginLifecycleTest'
+          -Dregelsuche.releasePlugin.integration=true
           -Dsurefire.failIfNoSpecifiedTests=false test
+      - name: Check the complete Maven dependency inventory before expensive execution
+        shell: bash
+        run: |
+          set -euo pipefail
+          supply_chain_started=$(date --utc +%Y-%m-%dT%H:%M:%SZ)
+          mvn --batch-mode --no-transfer-progress -Pfull dependency:tree@export-current-maven-dependency-graph
+          mvn --batch-mode --no-transfer-progress -pl regelsuche-quality \
+            -Dtest=MavenSupplyChainPreflight \
+            "-Dregelsuche.preflight.graphStartedAt=$supply_chain_started" \
+            -DfailIfNoTests=true -Dsurefire.failIfNoSpecifiedTests=true test
       - name: Restore only the separately qualified managed reader seed
         id: maven-reader-seed
         if: ${{ ((github.event_name == 'push' && github.ref == 'refs/heads/main') || github.event_name == 'pull_request') && steps.maven-submission-cache.outputs.cache-hit != 'true' }}
@@ -229,6 +240,8 @@ jobs:
           path: |
             maven-build-contract/target/surefire-reports/**
             regelsuche-core/target/surefire-reports/**
+            regelsuche-quality/target/surefire-reports/**
+            regelsuche-quality/target/reports/quality/supply-chain-preflight/**
           if-no-files-found: error
 
   jmh-verification:

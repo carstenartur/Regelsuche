@@ -15,6 +15,12 @@ import org.junit.jupiter.api.Test;
 class MavenFastPreflightWorkflowContractTest {
     private static final String MAIN_PUSH = "github.event_name == 'push' && github.ref == 'refs/heads/main'";
     private static final String QUALIFY_CACHE = "(" + MAIN_PUSH + ") || github.event_name == 'pull_request'";
+    private static final String SUPPLY_CHAIN_STEP =
+        "Check the complete Maven dependency inventory before expensive execution";
+    private static final String SUPPLY_CHAIN_STARTED =
+        "supply_chain_started=$(date --utc +%Y-%m-%dT%H:%M:%SZ)";
+    private static final String SUPPLY_CHAIN_GRAPH =
+        "mvn --batch-mode --no-transfer-progress -Pfull dependency:tree@export-current-maven-dependency-graph";
     private static final List<String> AUTHORITIES = List.of(
         "jmh-verification", "sympy-runtime-verification", "maven-product-verification",
         "maven-git-free-verification", "maven-student-sdk-archive-qualification", "maven-polynomial-qualification",
@@ -56,9 +62,17 @@ class MavenFastPreflightWorkflowContractTest {
         assertTrue(tests.stream().noneMatch(test -> test.startsWith("!")),
             "preflight must not exclude required tests");
         assertTrue(tests.containsAll(List.of("Maven*ContractTest", "StrategyCodeReferencesTest",
-            "MavenCuratedReleaseNotesTest")), "release-notes workflow checks must run before expensive builds");
+            "MavenCuratedReleaseNotesTest", "MavenReleasePluginLifecycleTest")),
+            "release-notes and real release-plugin checks must run before expensive builds");
+        var releaseIntegration = Pattern.compile(
+            "(?:^|\\s)(['\"]?)-Dregelsuche\\.releasePlugin\\.integration=([^\\s'\"]+)\\1(?=\\s|$)")
+            .matcher(invocation);
+        assertTrue(releaseIntegration.find(), "preflight must explicitly activate the real release-plugin lifecycle");
+        assertEquals("true", releaseIntegration.group(2), "the real release-plugin lifecycle must be enabled");
+        assertFalse(releaseIntegration.find(), "a later property must not override release-plugin activation");
         assertFalse(commands.contains("-DskipTests"));
         assertFalse(commands.contains("continue-on-error"));
+        verifySupplyChainPreflight(preflight);
         for (String name : AUTHORITIES) {
             assertEquals("preflight-contracts", jobs.path(name).path("needs").asText(), name);
             assertFalse(jobs.path(name).path("if").asText().contains("always()"), name);
@@ -117,6 +131,146 @@ class MavenFastPreflightWorkflowContractTest {
             }
             assertThrows(AssertionError.class, () -> verifyPrerequisites(changed), invalid);
         }
+    }
+
+    @Test
+    void rejectsReleasePluginLifecycleOmittedFromThePreflightSelection() throws Exception {
+        var jobs = (ObjectNode) new ObjectMapper(new YAMLFactory()).readTree(Files.readString(
+            MavenPomTestSupport.repositoryRoot().resolve(".github/workflows/gradle.yml"))).path("jobs");
+        verifyPrerequisites(jobs);
+        var step = (ObjectNode) jobs.at("/preflight-contracts/steps").valueStream()
+            .filter(candidate -> candidate.path("name").asText().equals(
+                "Check build contracts and live strategy references before expensive execution"))
+            .findFirst().orElseThrow();
+        String run = step.path("run").asText();
+        String omitted = run.replace("MavenReleasePluginLifecycleTest,", "")
+            .replace(",MavenReleasePluginLifecycleTest", "");
+        assertNotEquals(run, omitted, "the negative control must remove the actual selected class");
+        step.put("run", omitted + "\n# MavenReleasePluginLifecycleTest remains required.\n");
+        assertThrows(AssertionError.class, () -> verifyPrerequisites(jobs));
+    }
+
+    @Test
+    void rejectsMissingDisabledOrShadowedReleasePluginActivation() throws Exception {
+        var jobs = (ObjectNode) new ObjectMapper(new YAMLFactory()).readTree(Files.readString(
+            MavenPomTestSupport.repositoryRoot().resolve(".github/workflows/gradle.yml"))).path("jobs");
+        verifyPrerequisites(jobs);
+        String property = "-Dregelsuche.releasePlugin.integration=true";
+        for (String replacement : List.of("", "-Dregelsuche.releasePlugin.integration=false",
+                property + " -Dregelsuche.releasePlugin.integration=false")) {
+            var changed = jobs.deepCopy();
+            var step = (ObjectNode) changed.at("/preflight-contracts/steps").valueStream()
+                .filter(candidate -> candidate.path("name").asText().equals(
+                    "Check build contracts and live strategy references before expensive execution"))
+                .findFirst().orElseThrow();
+            String run = step.path("run").asText();
+            assertTrue(run.contains(property), "the negative control must change the actual activation property");
+            step.put("run", run.replace(property, replacement));
+            assertThrows(AssertionError.class, () -> verifyPrerequisites(changed), replacement);
+        }
+    }
+
+    @Test
+    void fullSupplyChainPreflightRunsBeforeTheManagedReaderSeed() throws Exception {
+        verifySupplyChainPreflight(preflight());
+    }
+
+    @Test
+    void rejectsMissingOrReducedSupplyChainGraphs() throws Exception {
+        var baseline = preflight();
+        verifySupplyChainPreflight(baseline);
+        String script = supplyChainStep(baseline).path("run").asText();
+        for (String graph : List.of("", SUPPLY_CHAIN_GRAPH.replace("-Pfull ", ""),
+                SUPPLY_CHAIN_GRAPH.replace("-Pfull ", "-Pfull -pl maven-build-contract "),
+                SUPPLY_CHAIN_GRAPH + " -Dscope=runtime",
+                SUPPLY_CHAIN_GRAPH + " -Dincludes=io.github.carstenartur:*",
+                SUPPLY_CHAIN_GRAPH + " -Dexcludes=org.apache.sshd:*",
+                SUPPLY_CHAIN_GRAPH.replace("dependency:tree@export-current-maven-dependency-graph", "dependency:tree"))) {
+            var changed = baseline.deepCopy();
+            supplyChainStep(changed).put("run", script.replace(SUPPLY_CHAIN_GRAPH, graph));
+            assertThrows(AssertionError.class, () -> verifySupplyChainPreflight(changed), graph);
+        }
+        var missing = baseline.deepCopy();
+        var steps = (com.fasterxml.jackson.databind.node.ArrayNode) missing.path("steps");
+        steps.remove(steps.valueStream().toList().indexOf(supplyChainStep(missing)));
+        assertThrows(AssertionError.class, () -> verifySupplyChainPreflight(missing));
+    }
+
+    @Test
+    void rejectsLateSupplyChainTimestampsAndConditionalExecution() throws Exception {
+        var baseline = preflight();
+        verifySupplyChainPreflight(baseline);
+        String script = supplyChainStep(baseline).path("run").asText();
+        var lateTimestamp = baseline.deepCopy();
+        supplyChainStep(lateTimestamp).put("run", script.replace(SUPPLY_CHAIN_STARTED + "\n", "")
+            .replace(SUPPLY_CHAIN_GRAPH, SUPPLY_CHAIN_GRAPH + "\n" + SUPPLY_CHAIN_STARTED));
+        assertThrows(AssertionError.class, () -> verifySupplyChainPreflight(lateTimestamp));
+        for (String field : List.of("if", "continue-on-error")) {
+            var conditional = baseline.deepCopy();
+            supplyChainStep(conditional).put(field, "${{ github.event_name == 'push' }}");
+            assertThrows(AssertionError.class, () -> verifySupplyChainPreflight(conditional), field);
+        }
+        var ignoredFailure = baseline.deepCopy();
+        supplyChainStep(ignoredFailure).put("run", script.replace(SUPPLY_CHAIN_GRAPH, SUPPLY_CHAIN_GRAPH + " || true"));
+        assertThrows(AssertionError.class, () -> verifySupplyChainPreflight(ignoredFailure));
+    }
+
+    @Test
+    void rejectsSupplyChainAdaptersThatCanPassWithoutTheRequiredTests() throws Exception {
+        var baseline = preflight();
+        verifySupplyChainPreflight(baseline);
+        String script = supplyChainStep(baseline).path("run").asText();
+        for (String invalid : List.of(
+                script.replace("-Dtest=MavenSupplyChainPreflight", "-Dtest=OtherTest"),
+                script.replace("-DfailIfNoTests=true", "-DfailIfNoTests=false"),
+                script.replace("-Dsurefire.failIfNoSpecifiedTests=true", ""),
+                script.replace("-DfailIfNoTests=true", "-DskipTests -DfailIfNoTests=true"),
+                script.replace("$supply_chain_started", "$(date --utc +%Y-%m-%dT%H:%M:%SZ)"))) {
+            var changed = baseline.deepCopy();
+            supplyChainStep(changed).put("run", invalid);
+            assertThrows(AssertionError.class, () -> verifySupplyChainPreflight(changed), invalid);
+        }
+    }
+
+    @Test
+    void rejectsSupplyChainVerificationAfterTheManagedReaderSeed() throws Exception {
+        var changed = preflight();
+        verifySupplyChainPreflight(changed);
+        var steps = (com.fasterxml.jackson.databind.node.ArrayNode) changed.path("steps");
+        var supplyChain = supplyChainStep(changed);
+        steps.remove(steps.valueStream().toList().indexOf(supplyChain));
+        steps.add(supplyChain);
+        assertThrows(AssertionError.class, () -> verifySupplyChainPreflight(changed));
+    }
+
+    private static void verifySupplyChainPreflight(JsonNode job) {
+        var step = supplyChainStep(job);
+        assertFalse(step.has("if"), "the current full dependency inventory is mandatory for every preflight");
+        assertFalse(step.has("continue-on-error"), "a failed supply-chain scan must stop expensive jobs");
+        assertEquals("bash", step.path("shell").asText());
+        var commands = step.path("run").asText().replace("\\\r\n", " ").replace("\\\n", " ")
+            .lines().map(String::strip).filter(line -> !line.isEmpty() && !line.startsWith("#"))
+            .map(line -> line.replaceAll("\\s+", " ")).toList();
+        assertEquals(4, commands.size(), "capture freshness, generate every module graph, then run the scanner");
+        assertEquals("set -euo pipefail", commands.get(0));
+        assertEquals(SUPPLY_CHAIN_STARTED, commands.get(1), "capture the timestamp before graph generation");
+        assertEquals(SUPPLY_CHAIN_GRAPH, commands.get(2),
+            "the full dependency goal must not select modules, filter scopes/artifacts, or run a product build");
+        assertEquals("mvn --batch-mode --no-transfer-progress -pl regelsuche-quality "
+            + "-Dtest=MavenSupplyChainPreflight "
+            + "\"-Dregelsuche.preflight.graphStartedAt=$supply_chain_started\" "
+            + "-DfailIfNoTests=true -Dsurefire.failIfNoSpecifiedTests=true test", commands.get(3),
+            "the explicit quality adapter must require executed tests and the original graph timestamp");
+        var steps = job.path("steps").valueStream().toList();
+        assertTrue(steps.indexOf(step) < steps.indexOf(submissionStep(job, "maven-reader-seed")),
+            "fresh vulnerability failures must stop the managed-reader work too");
+    }
+
+    private static ObjectNode supplyChainStep(JsonNode job) {
+        var matches = job.path("steps").valueStream()
+            .filter(step -> step.path("name").asText().equals(SUPPLY_CHAIN_STEP)).toList();
+        assertEquals(1, matches.size(), "exactly one mandatory full dependency preflight is required");
+        return (ObjectNode) matches.getFirst();
     }
 
     @Test

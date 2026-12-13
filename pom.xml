@@ -127,6 +127,7 @@
       <dependency><groupId>org.apache.maven</groupId><artifactId>maven-core</artifactId><version>${maven.minimum.version}</version></dependency>
       <dependency><groupId>javax.inject</groupId><artifactId>javax.inject</artifactId><version>1</version></dependency>
       <dependency><groupId>org.eclipse.jgit</groupId><artifactId>org.eclipse.jgit</artifactId><version>${jgit.version}</version></dependency>
+      <dependency><groupId>org.codehaus.plexus</groupId><artifactId>plexus-utils</artifactId><version>${maven.release.plexus.utils.version}</version></dependency>
       <dependency><groupId>org.apache.commons</groupId><artifactId>commons-compress</artifactId><version>${commons.compress.version}</version></dependency>
       <dependency><groupId>org.commonmark</groupId><artifactId>commonmark</artifactId><version>${commonmark.version}</version></dependency>
       <dependency><groupId>org.junit.platform</groupId><artifactId>junit-platform-console</artifactId><version>${junit.version}</version></dependency>
