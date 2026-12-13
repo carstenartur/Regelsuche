@@ -297,11 +297,75 @@ Brüche innerhalb von Bedingungen sind weiterhin zulässig. Eine solche Regel
 wird nicht stillschweigend aus einer ansonsten erfolgreichen Exportdatei
 weggelassen.
 
+## Rechenwege ausführen
+
+Mit einer CLI-Distribution aus dem aktuellen Checkout lässt sich das Beispiel
+vom Repository-Stamm aus ausführen. `CLI` bezeichnet deren Startskript:
+
+```bash
+CLI=/absoluter/pfad/zur/aktuellen-distribution/bin/regelsuche
+sh "$CLI" rules validate examples/lean-real-rules.regelsuche
+sh "$CLI" rules calc '2/2 + 0' \
+  --file examples/lean-real-rules.regelsuche \
+  --steps Algebra.cancel_self,Algebra.remove_zero
+sh "$CLI" rules calc 'x/x + 0' \
+  --file examples/lean-real-rules.regelsuche \
+  --steps Algebra.cancel_self,Algebra.remove_zero
+```
+
+Der konkrete Rechenweg lautet `2 / 2 + 0 → 1 + 0 → 1`; seine Bedingungen
+werden erfüllt. Beim symbolischen Weg `x / x + 0 → 1 + 0 → 1` bleiben
+`x ∈ R` und `x != 0` sichtbar. Die Ausgabe enthält die tatsächlichen
+geordneten Ausdrücke, Regel-IDs, offenen Annahmen je Schritt und die am Ende
+gesammelten Bedingungen. Sie kennzeichnet Deklarationen als ungeprüft.
+
+`--steps` wählt ausschließlich registrierte Regeln aus der angegebenen Datei
+und ihren Imports aus. Jeder Schritt muss genau eine Transformation der
+bestehenden AST-Engine liefern. Keine anwendbare Transformation oder mehrere
+passende Positionen führen zu `Calculation failed` mit Schritt und Regel-ID
+(Exitcode 2). Eine fehlende oder leere Schrittliste ist ein Aufruffehler
+(Exitcode 1). Eine solche Ausgabe stellt einen ausgeführten Rechenweg unter
+seinen Bedingungen dar; sie ist kein von Lean geprüfter Beweis.
+
+Der offene Intervallrand lässt sich separat prüfen:
+
+```bash
+sh "$CLI" rules calc '1/4 + 0' \
+  --file examples/lean-real-rules.regelsuche --steps Algebra.bounded_add_zero
+sh "$CLI" rules calc '1/3 + 0' \
+  --file examples/lean-real-rules.regelsuche --steps Algebra.bounded_add_zero
+```
+
+Der erste Aufruf liefert `1 / 4`; beim zweiten ist die obere Bedingung falsch,
+also gibt es keinen anwendbaren Schritt.
+
+## Lean-Export
+
+```bash
+sh "$CLI" rules lean-export examples/lean-real-rules.regelsuche \
+  --rule Algebra.cancel_self --out exports/cancel-self.lean
+```
+
+Dieser Befehl erzeugt über die gemeinsame `LeanProofBridge` und Solver-IR ein
+Artefakt für genau die gewählte registrierte Richtung einschließlich ihrer
+Bedingungen. Er startet keinen Prover. Die Erfolgsmeldung lautet
+`Lean artifact generated/unverified: <absoluter Pfad>`.
+Eine vom Backend nicht unterstützte Semantik ist ein Fehler; dabei wird eine
+bestehende Zieldatei nicht durch ein Ersatzartefakt überschrieben.
+
+Der Export importiert keinen beliebigen Lean-Quelltext und führt keine
+benutzerdefinierten Lean-Makros aus. Die Prüfgrenze, das gepinnte Lean/mathlib-
+Projekt und die Bedingungen für eine echte Bestätigung beschreibt die
+[Proof-Bridge](proof-bridge.md#generation-is-not-confirmation).
+Die neue Syntax und die Rechenweg-Ausgabe begründen keinen gemessenen
+Benchmarkvorteil.
+
 ## Historisches portables Faktorisierungspaket mit 0.5.2
 
 Der folgende Reproduktionsweg betrifft ausschließlich das Legacy-Format der
-veröffentlichten Version 0.5.2. Die typisierten Binder und Dateiimporte
-setzen die neuere Implementierung dieses Checkouts voraus.
+veröffentlichten Version 0.5.2. Die typisierten Binder, Dateiimporte,
+`rules calc` und `rules lean-export` oben setzen die neuere Implementierung
+dieses Checkouts voraus.
 
 Kopiere [factorization.regelsuche](../examples/factorization.regelsuche) und
 [factorization-export-profile.rules](../examples/factorization-export-profile.rules)

@@ -144,6 +144,8 @@ public class App {
         System.out.println(
             "  rules profiles [--dir PATH] [--profile ID]");
         System.out.println("  rules debug <expression> [--dir PATH]");
+        System.out.println("  rules calc <expression> --file <file.regelsuche> --steps <rule-id,...>");
+        System.out.println("  rules lean-export <file.regelsuche> --rule <registered-rule-id> --out <path>");
         System.out.println(
             "  rules import <file-or-dir> [--into PATH]");
         System.out.println(

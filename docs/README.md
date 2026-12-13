@@ -34,7 +34,7 @@ Der [Maven-Schnellstart](java-sdk-quickstart.md) beschreibt den vollständigen E
 | Claims und Evidence korrekt einordnen | [Capability-Status](generated/capability-status.md), [Glossar](glossary.md) und [Release Readiness](release-readiness.md) |
 | die Architektur verstehen oder Code ändern | [Architektur](architecture.md) und [Developer Guide](developer-guide.md) |
 | einen Release durchführen | [Release-Betrieb](release-operations.md) |
-| Regeln oder Plugins entwickeln | [Erweiterungssystem](extension-system.md) |
+| Regeln oder Plugins entwickeln | [Erweiterungssystem](extension-system.md), [typisierte Regeldateien](rule-files.md) und [Java-Umformungsprogramme mit Wertebereichen](java-rewrite-programs.md#exact-value-ranges-and-conditional-java-rules) |
 | Java-Berechnungen optimieren oder einen CAS anbinden | [Java-Optimierungs-SDK](../regelsuche-optimization-sdk/README.md) und [JDT/CAS-Architektur](superpowers/specs/2026-10-26-typed-cas-computation-design.md) |
 | Summen, Rekurrenzen und Paarberechnungen in geprüfte Pläne überführen | [Endliche Summen und Iterationen](../regelsuche-optimization-sdk/FINITE_SERIES.md) und [Standalone-Summen-CLI](../regelsuche-optimization-sdk/README.md#standalone-counted-sum-cli) |
 | Quellen an Regeln und Herleitungen binden | [Literaturreferenzen und private Vorarbeitsprüfung](literature-references.md) |
@@ -255,8 +255,11 @@ Die Regeln für Pflege, Sprache, Claim-Grenzen und generierte Abschnitte stehen 
 - [Plugin-Veröffentlichung, Kompatibilität und Governance](plugin-publishing-governance.md) —
   reproduzierbarer Publishing-Ablauf, Versionierung, Kuration, Security,
   Incident Response und Revocation.
-- [Regeldateien](rule-files.md) — `.regelsuche`-/`.rules`-DSL, Profile,
-  Import/Export und Debugging.
+- [Regeldateien](rule-files.md) — typisierte Real-Regeln, ausführbare Bedingungen,
+  lokale Imports, Profile, Rechenwege und ungeprüfter Lean-Export.
+- [Java-Umformungsprogramme](java-rewrite-programs.md) — bestehende Engines
+  kombinieren und [exakte Wertebereiche](java-rewrite-programs.md#exact-value-ranges-and-conditional-java-rules)
+  direkt als typisierte Regelbedingungen angeben.
 - [Knowledge Packs](knowledge-packs.md) — kuratierte Regelbestände mit
   Provenienz und Reviewstatus.
 - [Regel-Tiers und Ablation](rule-tiers.md) — Kernel, First-Party-Packs,
