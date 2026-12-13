@@ -7,8 +7,16 @@ request is green.
 
 The intended platform policy is versioned in
 [`config/github-merge-governance-policy.json`](../config/github-merge-governance-policy.json).
-The checkout verifies the parts that can be derived from repository content via
-`./gradlew verifyWorkflowSemantics`.
+The checkout verifies the parts that can be derived from repository content in
+`MavenWorkflowSemanticsContractTest`. From the repository root:
+
+```bash
+mvn -B -ntp -pl maven-build-contract -am \
+  -Dtest=MavenWorkflowSemanticsContractTest \
+  -Dsurefire.failIfNoSpecifiedTests=false test
+```
+
+This focused source-contract check does not query or change GitHub's live ruleset.
 
 ## Required default-branch policy
 
@@ -62,10 +70,17 @@ in GitHub that:
 7. a green, current pull request can still be merged normally.
 
 Do not add another workflow merely to manufacture a required status name. The
-authoritative verification command remains:
+current CI product command is:
 
 ```bash
-./gradlew --no-configuration-cache ciCheck
+mvn -B -ntp -Pfull,sdk-release,web-workbench-image verify
 ```
 
-GitHub Actions is only the platform adapter around that command.
+The required `Checkout-local ciCheck` result also requires the separate Maven
+authorities declared in the central workflow, including isolated JMH, SymPy,
+Git-free verification and the applicable scientific profiles, followed by the
+coverage and collection steps. The product command alone does not replace those
+jobs. [Testing](testing.md) describes the current commands and boundaries.
+The retained workflow filename `gradle.yml` and required check name do not imply
+a Gradle invocation. GitHub Actions provisions and connects these checkout-owned
+decisions; it does not supply a second definition of success.

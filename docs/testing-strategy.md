@@ -5,27 +5,27 @@ Module werden schnell und deterministisch geprüft; Infrastruktur, Browser,
 Container und externe Solver werden erst in den dafür verantwortlichen äußeren
 Schichten einbezogen.
 
-Diese Seite beschreibt die **Strategie**. Konkrete Tasks, Voraussetzungen und
+Diese Seite beschreibt die **Strategie**. Konkrete Maven-Aufrufe, Voraussetzungen und
 Triage stehen in [Testing und Verifikation](testing.md).
 
 ## Testschichten
 
-| Schicht | Hauptfrage | Infrastruktur | Typischer Task |
+| Schicht | Hauptfrage | Infrastruktur | Verantwortlicher Prüfumfang |
 | --- | --- | --- | --- |
-| Core | Ist AST-, Parser-, Identitäts-, Annahmen- und Regel-Semantik korrekt? | keine | `:regelsuche-core:test` |
-| E-Graph | Sind E-Matching, Merge und Saturation deterministisch? | keine | `:regelsuche-egraph:test` |
-| Search | Sind Strategie, Budget, Tie-Break, Memory und Work Accounting korrekt? | keine | `:regelsuche-search:test` |
-| Validation | Werden Äquivalenz, Annahmen, Refutation und Inconclusive korrekt getrennt? | JVM, optionale Adapter | `:regelsuche-validation:test` |
-| Math Algorithms | Liefern begrenzte Algorithmen die deklarierte Semantik? | überwiegend JVM | `:regelsuche-math-algorithms:test` |
+| Core | Ist AST-, Parser-, Identitäts-, Annahmen- und Regel-Semantik korrekt? | keine | Modultests in `regelsuche-core` |
+| E-Graph | Sind E-Matching, Merge und Saturation deterministisch? | keine | Modultests in `regelsuche-egraph` |
+| Search | Sind Strategie, Budget, Tie-Break, Memory und Work Accounting korrekt? | keine | Modultests in `regelsuche-search` |
+| Validation | Werden Äquivalenz, Annahmen, Refutation und Inconclusive korrekt getrennt? | JVM, optionale Adapter | Modultests in `regelsuche-validation` |
+| Math Algorithms | Liefern begrenzte Algorithmen die deklarierte Semantik? | überwiegend JVM | Modultests in `regelsuche-math-algorithms` |
 | Solver IR und Portfolio | Bleiben Obligation, Translation, Resultat, Execution und Backend-Auswahl getrennt? | reale Solver nur in fokussierten Tests | Modul- und Portfolio-Tests |
 | Learning und Discovery | Sind Candidate Formation, Lineage, Mutation, Handoff und Grenzen reproduzierbar? | keine App-Infrastruktur | Modul-Tests |
 | Experiments und Benchmarks | Sind Corpus, Parity, Budgets, Matrix und negative Outcomes vollständig? | externe Tools nur trackbezogen | Experiment-/Benchmark-Tests |
-| Persistence Ports | Sind Konfiguration, Checkpoints und atomare Dateioperationen korrekt? | Temp-Dateien | `:regelsuche-persistence:test` |
+| Persistence Ports | Sind Konfiguration, Checkpoints und atomare Dateioperationen korrekt? | Temp-Dateien | Modultests in `regelsuche-persistence` |
 | Relationale Adapter | Funktionieren Migration, ORM, Search Index und Repository-Verträge? | Testcontainers/PostgreSQL | Hibernate- und Docker-E2E |
-| App Integration | Ist das Runtime-Wiring über CLI, HTTP, Persistence und Proof konsistent? | JVM, optionale Adapter | `:app:test` |
-| Browser-E2E | Kann ein Nutzer den sichtbaren Flow vollständig ausführen? | Playwright, reale lokale Workbench | `:app:e2eTest` |
-| Container-E2E | Enthalten reale Images die erwartete Runtime und Assets? | Docker/Testcontainers | `:app:dockerE2eTest` |
-| Evidence und Release | Sind Hashes, Manifeste, Claims und Reproduktion vollständig gebunden? | Gradle, Python, Docker, Solver je Vertrag | Verifier, `fullCheck`, `ciCheck` |
+| App Integration | Ist das Runtime-Wiring über CLI, HTTP, Persistence und Proof konsistent? | JVM, optionale Adapter | Modultests in `app` |
+| Browser-E2E | Kann ein Nutzer den sichtbaren Flow vollständig ausführen? | gepinnter Playwright-Worker, reale Workbench | `regelsuche-browser-tests` im Profil `full` |
+| Container-E2E | Enthalten reale Images die erwartete Runtime und Assets? | Docker/Testcontainers | `regelsuche-integration-tests`, bei Imageprüfung zusätzlich `web-workbench-image` |
+| Evidence und Release | Sind Hashes, Manifeste, Claims und Reproduktion vollständig gebunden? | Maven, Java-/Python-Verifier und Docker je Vertrag | Maven-`verify`, Profil `full` und die getrennten Qualifikationen aus [Testing](testing.md) |
 | Performance | Bleibt eine eingefrorene Messpolitik innerhalb ihrer Ratchets? | JMH und gepinnte Umgebung | Benchmark-Verifier |
 
 ## Grundprinzipien

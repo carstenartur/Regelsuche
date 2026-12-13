@@ -1,14 +1,22 @@
 # Browser demo E2E reliability
 
-The browser demo suite is part of the checkout-local Gradle verification contract. GitHub Actions does not own retry rules, expected UI state or replay-selection semantics.
+The browser demo suite is part of the checkout-local Maven verification contract.
+GitHub Actions does not own retry rules, expected UI state or replay-selection
+semantics.
 
 ## Authoritative command
 
 ```bash
-./gradlew :app:e2eTest
+mvn -B -ntp -Pfull -pl regelsuche-browser-tests -am verify
 ```
 
-Root `./gradlew test` and `./gradlew fullCheck` include the same Gradle-owned browser tests according to the central verification lifecycle.
+Run this command from the repository root with JDK 25, Maven 3.9.9+ in the 3.x
+line and a reachable Docker daemon. `BrowserSuiteContainerIT` starts the pinned
+Playwright worker and retains JUnit XML, logs and visual comparisons under
+`regelsuche-browser-tests/target/reports/browser/`. The root `mvn -Pfull verify`
+includes this same Maven-owned browser suite. The retained Gradle browser tasks
+are separate legacy entry points; they are not an additional current CI gate.
+See [Testing](testing.md#browser-e2e) for the full execution boundary.
 
 ## Demo completion contract
 

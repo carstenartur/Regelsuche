@@ -10,15 +10,16 @@ Für die meisten Änderungen:
 
 - JDK 25;
 - Git;
-- Maven 3.9.9 oder neuer aus der 3.x-Linie;
-- für die zusätzlich bestehenden Gradle-Gates der eingecheckte Wrapper.
+- Maven 3.9.9 oder neuer aus der 3.x-Linie.
 
-Für Browser-, Container- und vollständige Evidence-Tests zusätzlich:
+Für die vollständigen Browser-, Container-, Solver- und Evidence-Prüfungen:
 
-- Docker;
-- Python 3 mit `venv`;
-- auf Linux die Playwright-Hostbibliotheken;
-- für strikte Solver-Verträge die dokumentierte Z3-Version.
+- Linux AMD64 und ein erreichbarer Docker-Daemon;
+- Netz für noch nicht vorhandene Abhängigkeiten und gepinnte Worker-Images.
+
+Die Maven-Worker provisionieren ihre Python-, Playwright- und Solver-Laufzeiten.
+Direkt auf dem Host ausgeführte Hilfsskripte oder Dokumentationsaufnahmen
+benötigen deren gesondert dokumentierte Hostvoraussetzungen.
 
 Die genaue Zuordnung von Tasks und Voraussetzungen steht in
 [Testing](testing.md).
@@ -34,7 +35,7 @@ Zugriff führt zu `UNSUPPORTED_NATIVE_ACCESS`.
 
 Diese Grenze betrifft auch das normale `mvn verify` und `mvn -Pfull verify`,
 die beide die verpflichtende Java-Release-Prüfung ausführen, sowie die
-Gradle-Prüfwege, die diese Release-Evidence konsumieren. Die vorhandenen
+historischen Gradle-Prüfwege, die diese Release-Evidence konsumieren. Die vorhandenen
 Build-Einstiegspunkte konfigurieren den nativen Zugriff; für einen direkten
 Java-Aufruf gilt der dokumentierte Launcher-Vertrag. Details stehen unter
 [Java-Release-Verifikation](release-readiness-java-verification.md).
@@ -67,7 +68,9 @@ regelsuche-autopilot/             Campaign-Orchestrierung
 regelsuche-release/               Qualification und Reproduktion
 regelsuche-cli/                   CLI-Primitiven
 app/                              Web, konkrete CLI und Runtime-Wiring
-gradle/                           checkout-eigene Verifikationslogik
+maven-build-contract/             Maven-, Workflow- und Dokumentationsverträge
+regelsuche-quality*/              Qualitätsproduzenten und Verifikationsaggregate
+gradle/                           erhaltene historische Build-/Evidence-Verträge
 scripts/                          unabhängige Verifier und Renderer
 docs/                             Handbücher, Architektur und Forschung
 research/                         eingefrorene Experimentquellen
@@ -77,8 +80,9 @@ paper/                            evidenzgebundene Manuskriptartefakte
 
 Das Root-`pom.xml` und seine Profile sind das Maven-Modulverzeichnis.
 `mvn --batch-mode --no-transfer-progress test` prüft den normalen Java-Produktreaktor;
-`mvn package` erzeugt die Distributionen unter `app/target/`. `settings.gradle`
-bleibt das Modulverzeichnis des zusätzlich erforderlichen Gradle-Vertrags. Fachliche
+`mvn package` erzeugt die Distributionen unter `app/target/`. Die aktuelle
+Verifikation wird vollständig von Maven getragen; erhaltene Gradle-Dateien
+beschreiben ihre historischen und ausdrücklich benannten Standalonewege. Fachliche
 Abhängigkeitsrichtungen stehen in [Dependency-Regeln](dependency-rules.md).
 
 ## Empfohlener Arbeitsablauf
@@ -89,12 +93,14 @@ Abhängigkeitsrichtungen stehen in [Dependency-Regeln](dependency-rules.md).
    vorschnell in `app` oder einen Infrastrukturadapter legen.
 3. **Positive und negative Semantik zuerst charakterisieren.** Insbesondere
    Annahmen, Fehlerzustände, Budgets, Nullresultate und unsupported cases.
-4. **Fokussierten Task ausführen.** Kurze lokale Schleife statt sofortigem
-   `ciCheck`.
+4. **Fokussierten Modultest ausführen.** Zuerst den betroffenen Bereich mit
+   `mvn -pl <modul> -am test` prüfen.
 5. **Dokumentation und externe Verträge aktualisieren.** Nur die jeweils
    maßgebliche Quelle ändern.
-6. **Repositoryvertrag ausführen.** Vor dem Merge mindestens `check`, für
-   relevante Änderungen `fullCheck` oder `ciCheck`.
+6. **Repositoryvertrag ausführen.** Die passende Maven-Qualifikation aus
+   [Testing](testing.md) ausführen. Vor dem Merge müssen alle für das Ereignis
+   erforderlichen Produzenten und der aggregierte Check `Checkout-local ciCheck`
+   erfolgreich sein; ein gezielter Modultest erfüllt nicht den Vollvertrag.
 7. **Checkout-Sauberkeit prüfen.** Ein normaler Verifikationslauf darf keine
    tracked Dateien als Nebeneffekt verändern.
 
@@ -102,19 +108,26 @@ Abhängigkeitsrichtungen stehen in [Dependency-Regeln](dependency-rules.md).
 
 | Zweck | Befehl |
 | --- | --- |
-| Modul kompilieren | `./gradlew :<modul>:compileJava` |
-| Modultests | `./gradlew :<modul>:test` |
-| Anwendungstests | `./gradlew :app:test` |
-| Browser-E2E | `./gradlew :app:e2eTest` |
-| Container-E2E | `./gradlew :app:dockerE2eTest` |
-| alle Gradle-Testschichten | `./gradlew test` |
-| Tests plus Vertragsprüfung | `./gradlew check` |
-| Docker-/Solver-/Reproduktionsverträge | `./gradlew fullCheck` |
-| autoritativer CI-Lebenszyklus | `./gradlew --no-configuration-cache ciCheck` |
-| Anwendung lokal starten | `./gradlew run` |
-| Distribution bauen | `./gradlew :app:installDist` |
+| Modul kompilieren | `mvn -B -ntp -pl <modul> -am compile` |
+| Modultests | `mvn -B -ntp -pl <modul> -am test` |
+| Anwendungstests | `mvn -B -ntp -pl app -am test` |
+| Browser-E2E | `mvn -B -ntp -Pfull -pl regelsuche-browser-tests -am verify` |
+| Container-E2E | `mvn -B -ntp -Pfull,web-workbench-image -pl regelsuche-integration-tests -am verify` |
+| normales Produkt einschließlich Release-Readiness | `mvn -B -ntp verify` |
+| vollständiger Maven-Reaktor | `mvn -B -ntp -Pfull verify` |
+| Produktreaktor des CI-Produktjobs | `mvn -B -ntp -Pfull,sdk-release,web-workbench-image verify` |
+| Distribution bauen | `mvn -B -ntp -pl app -am package` |
 | Standardimage bauen | `docker build --build-arg "REGELSUCHE_PREPARATION_REVISION=$(git rev-parse HEAD)" -t regelsuche .` |
 | Proof-Image bauen | `docker build -f Dockerfile.proof -t regelsuche-proof .` |
+
+Der CI-Produktjob prüft danach zusätzlich die tatsächlich ausgeführten
+Workbench-Image-Tests, rendert die zurückbehaltenen Maven-Testberichte und
+führt die gepinnte CAVA-Containerqualifikation aus. Der vollständige
+CI-Vertrag umfasst außerdem die getrennten JMH-, SymPy-,
+Git-freien und fachlichen Qualifikationen aus [Testing](testing.md).
+Der Checkname `Checkout-local ciCheck` bleibt für Branch-Protection erhalten;
+er bezeichnet keinen zusätzlichen Gradle-Lauf. Der [lokale Produktstart](getting-started.md#alternative-ohne-docker)
+verwendet die mit Maven gebaute Anwendung.
 
 ## Architekturregeln
 
@@ -150,7 +163,8 @@ Abhängigkeitsrichtungen stehen in [Dependency-Regeln](dependency-rules.md).
 
 ### GitHub Actions
 
-Verifikationssemantik gehört in Gradle, JUnit oder `scripts/`. Workflows dürfen:
+Verifikationssemantik gehört in Maven-POMs, JUnit und die versionierten
+Java-/Python-Verifier. Workflows dürfen:
 
 - Runner und Werkzeuge provisionieren;
 - den checkout-eigenen Einstiegspunkt ausführen;
@@ -222,22 +236,20 @@ alternativen fachlichen Erfolgsregeln definieren.
 - Aktueller Forschungsstand steht ausschließlich in `discovery-status.md`.
 - Generierte Status- und Ergebnisdateien unter `docs/generated/` werden nicht
   manuell editiert.
-- Screenshots und Videos werden durch Browser-E2E bewusst neu erzeugt:
-
-```bash
-./gradlew :app:e2eTest -Pregelsuche.recordDocs=true
-```
-
-- Ein normaler Build oder `ciCheck` darf den Source Tree nicht verändern.
+- Screenshots und Videos werden mit dem ausdrücklich aktivierten
+  [Aufnahmemodus der Browsertests](testing.md#dokumentationsaufnahmen) erzeugt.
+  Der reguläre Maven-Browserworker aktualisiert keine versionierten Medien.
+- Ein normaler Build oder Verifikationslauf darf den Source Tree nicht verändern.
 - Für jede Dokumentänderung gelten
   [Dokumentationskonventionen](documentation-conventions.md) und
   [Qualitätscheckliste](documentation-quality-checklist.md).
 
 ## Fehleranalyse
 
-1. den ersten fachlichen Fehler suchen, nicht nur den letzten Gradle-Stacktrace;
-2. zugehörige JUnit-, Verifier- und Containerartefakte unter `build/` prüfen;
-3. den kleinsten fehlschlagenden Task lokal reproduzieren;
+1. den ersten fachlichen Fehler suchen, nicht nur die letzte Maven-Zusammenfassung;
+2. zugehörige Surefire-, Failsafe- und Verifierberichte unter `target/` sowie
+   die ausdrücklich gebundenen Evidence-Pfade aus [Testing](testing.md#reports-und-fehlerdiagnose) prüfen;
+3. den kleinsten fehlschlagenden Maven-Aufruf lokal reproduzieren;
 4. bei Evidence-Fehlern Eingaben, kanonische Hashes und Vollständigkeitsbilanz
    vergleichen;
 5. externe Infrastrukturfehler getrennt von mathematischen Ergebnissen
