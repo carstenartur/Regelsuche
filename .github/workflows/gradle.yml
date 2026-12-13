@@ -122,20 +122,14 @@ jobs:
           # Capture the POM hash before tests can create additional POM files.
           key: ${{ runner.os }}-jdk21-temurin-maven-${{ hashFiles('**/pom.xml') }}
           lookup-only: true
-      - name: Verify the pinned independent Maven bootstrap before expensive execution
-        shell: bash
-        run: |
-          set -euo pipefail
-          bootstrap_image="regelsuche-maven-v5-bootstrap:${GITHUB_SHA}"
-          docker build --target maven-bootstrap --tag "$bootstrap_image" - < reproduction/environments/v5/Dockerfile.reproduction
-          docker run --rm --network none --entrypoint mvn "$bootstrap_image" --version
       - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880
         with: { distribution: temurin, java-version: '25', verify-signature: true, cache: maven }
       - name: Check build contracts and live strategy references before expensive execution
         run: >-
           mvn --batch-mode --no-transfer-progress -pl maven-build-contract,regelsuche-core -am
-          '-Dtest=Maven*ContractTest,StrategyCodeReferencesTest,MavenCuratedReleaseNotesTest,MavenReleasePluginLifecycleTest'
+          '-Dtest=Maven*ContractTest,StrategyCodeReferencesTest,MavenCuratedReleaseNotesTest,MavenReleasePluginLifecycleTest,MavenIndependentReproductionBootstrapTest'
           -Dregelsuche.releasePlugin.integration=true
+          -Dregelsuche.reproduction.bootstrap=true
           -Dsurefire.failIfNoSpecifiedTests=false test
       - name: Check the complete Maven dependency inventory before expensive execution
         shell: bash
