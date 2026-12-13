@@ -1,0 +1,106 @@
+{
+  "schema": "regelsuche.native-coverage-complexity-integration/v1",
+  "recorded_utc": "2026-12-12T20:47:14.218624+00:00",
+  "source_commit": "80220afb9588e722bd5a355357c6de874a588fc9",
+  "source_tree": "7f096e48d85e8dae9f856240f4a60ad3fcafc8f9",
+  "local_same_tree_commit": "a8677027e7b49e3293aef79032bd9e9086ae7eee",
+  "full_scan_checkout_commit": "4c1bdde8460187a4329cc066d351a4430b97d4fc",
+  "scope": "Private method extraction only. Same sampling, validation-fold construction, deadline checkpoints, trace validation and arithmetic order. No policy, threshold, baseline, public API or benchmark-result change.",
+  "source_sha256": {
+    "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/ScientificEquationSearch.java": "79147f6f79244cf60d52be54c307d442c6482ae8aa674fbb505ecc116bfe56ed",
+    "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/ScientificFormulaConditioning.java": "1dfd6bead3c9567abe65731bc3d470bb0193a815e81e78996ac1c68bfdc36f79",
+    "config/quality/complexity-hotspots.json": "67cfc003891fcb8765a0d9999ce68fe4d65f357d189af21d099d6e3dbb3b50d4",
+    "ai-knowledge/complexity-baseline.json": "865d5fab4b25858199cc10ce85d0011071cedcdf71d0fc4b01774b17c6807e12",
+    "regelsuche-quality/src/main/java/de/regelsuche/quality/complexity/ComplexityHotspotReportMain.java": "b2bb44548a2e65213258f8349253e45f68f2d556ff6c0adc86d36282092106fa"
+  },
+  "focused_regressions": [
+    {
+      "commit": "4db429335b82afa4a67e3cf2d8e19c25b7408cbe",
+      "tests": 16,
+      "suites": [
+        "EquationSearchDeadlineTest",
+        "EquationCandidateSeriesContractTest",
+        "EquationDeadlineCliTest",
+        "ConditionFrequencyDiscoveryTest"
+      ],
+      "log": "deadline-search-complexity-tests-retry.log",
+      "log_sha256": "82adbebc6fcf2555bc52e2b15cf08b57d196c54f677101fd91268e59394be9da",
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "commit": "51c41c5bd85f691c28387b61cd35e7dada7c3f86",
+      "tests": 10,
+      "suites": [
+        "ScientificFormulaConditioningTest"
+      ],
+      "log": "conditioning-complexity-maven.log",
+      "log_sha256": "5e672cdd0f8daa9734ae46b4cf0efa6194f18db5db8da20179f8e484446db6eb",
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    }
+  ],
+  "full_complexity_gate": {
+    "status": "PASSED",
+    "method_count": 37279,
+    "current_hotspots": 17,
+    "violations": [],
+    "measurement_sha256": "92730787773e8f2b2a3575c3462698d4c28c6f37672cb30b4a57d19d99350a8d",
+    "original_report_sha256": "1cd20a019fb92f3490df5f12301250cee5c4331befe1853cb8e781af5496af26",
+    "measurement_scope": "Pinned released extractor contract; not a claim that every nested type is independently scanned."
+  },
+  "method_metrics": {
+    "discoverRun": {
+      "before": [
+        31,
+        32
+      ],
+      "after": [
+        24,
+        25
+      ]
+    },
+    "sampledObservations": {
+      "after": [
+        7,
+        8
+      ]
+    },
+    "analyze": {
+      "before": [
+        43,
+        27
+      ],
+      "after": [
+        11,
+        10
+      ]
+    },
+    "accumulateTrace": {
+      "after": [
+        4,
+        5
+      ]
+    },
+    "nodeLogVariance": {
+      "after": [
+        12,
+        14
+      ]
+    },
+    "order": "cognitive, cyclomatic"
+  },
+  "observed_build_failure": {
+    "status": "EXIT_137_DURING_TEST_COMPILATION_BEFORE_TESTS",
+    "log_sha256": "10f88d094ad9c25d58412546da0c9256bcd41e90959b1cad92cb8ac2cf526587",
+    "resolution": "Separate successful retry with smaller Maven/test heaps; no source or gate relaxation."
+  },
+  "boundaries": [
+    "The earlier 47 Java plus 18 Python combined-source receipt is retained unchanged for its original source.",
+    "These follow-up checks cover the subsequent private-method refactors and the final full complexity scan.",
+    "The complete hosted product CI remains a separate required gate.",
+    "No fit, external accuracy, competition score, or historical qualification was recomputed."
+  ]
+}

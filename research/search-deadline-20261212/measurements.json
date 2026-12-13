@@ -1,0 +1,113 @@
+{
+  "schema": "synthetic-search-deadline/v1",
+  "baseline_commit": "64850fc511e3b611bb6ffa081d3682f42d327e08",
+  "synthetic_seed": 20261212,
+  "java": "OpenJDK25.0.5.1+2",
+  "active_processor_count": 1,
+  "heap_mib": 768,
+  "trials_per_configuration": 1,
+  "baseline_first_case_jfr_enabled": true,
+  "full_mode_claim": "same portfolio fingerprints, no statistical speedup claim",
+  "limited_mode_claim": "cooperative work policy on synthetic controls, not hard deadline or benchmark qualification",
+  "before": [
+    {
+      "features": 3,
+      "rows": 192,
+      "family": 0,
+      "ELAPSED_NANOS": "1568870127",
+      "CANDIDATES": "589",
+      "FORMULA": "exp(0.9539029354030182+(0.031010382523544724)*x1**2*x0+(-6.035509284770526E-4)*x1**5+(-0.037352883141139576)*x0**2*x1+(-0.004874222675137449)*exp((x0-x1))+(-0.098821240500796)*x0+(-0.005924415167907489)*x1*exp(-x1**2)+(0.0032155051012281786)*cos((x0/x1))+(-0.11050808403462128)*(1-(x0*x1)**2)+(0.3793038639391289)*x0*x1+(-0.008809325922311607)*exp((x0*x1)))",
+      "PORTFOLIO_HASH": "12263100833716871688"
+    },
+    {
+      "features": 8,
+      "rows": 1024,
+      "family": 1,
+      "ELAPSED_NANOS": "4001399324",
+      "CANDIDATES": "323",
+      "FORMULA": "2.984518973992352*((-0.049340056446650266+(0.9364317060366014)*x0+(-0.15072518597781573)*x1+(-0.6166463166468652)*x0*x0+(0.15803346116420935)*x0*x1+(0.22239345148410475)*x1*x1)/(0.625830401379834+(0.3372114827229818)*x0))",
+      "PORTFOLIO_HASH": "980925352453760928"
+    },
+    {
+      "features": 8,
+      "rows": 1024,
+      "family": 2,
+      "ELAPSED_NANOS": "4331111481",
+      "CANDIDATES": "363",
+      "FORMULA": "((x1+x0)/((x1*x0)-(-1.0)))",
+      "PORTFOLIO_HASH": "17204116669918970546"
+    }
+  ],
+  "after": [
+    {
+      "features": 3,
+      "rows": 192,
+      "family": 0,
+      "budget_millis": null,
+      "exit_code": 0,
+      "process_seconds": 1.5195275799997034,
+      "ELAPSED_NANOS": "1415038911",
+      "CANDIDATES": "589",
+      "TERMINATION": "COMPLETED",
+      "FORMULA": "exp(0.9539029354030182+(0.031010382523544724)*x1**2*x0+(-6.035509284770526E-4)*x1**5+(-0.037352883141139576)*x0**2*x1+(-0.004874222675137449)*exp((x0-x1))+(-0.098821240500796)*x0+(-0.005924415167907489)*x1*exp(-x1**2)+(0.0032155051012281786)*cos((x0/x1))+(-0.11050808403462128)*(1-(x0*x1)**2)+(0.3793038639391289)*x0*x1+(-0.008809325922311607)*exp((x0*x1)))",
+      "PORTFOLIO_HASH": "12263100833716871688",
+      "SELECTED_MAX_TRAINING_ERROR": "0.003280332097546225"
+    },
+    {
+      "features": 8,
+      "rows": 1024,
+      "family": 1,
+      "budget_millis": null,
+      "exit_code": 0,
+      "process_seconds": 3.92953729799774,
+      "ELAPSED_NANOS": "3796406016",
+      "CANDIDATES": "323",
+      "TERMINATION": "COMPLETED",
+      "FORMULA": "2.984518973992352*((-0.049340056446650266+(0.9364317060366014)*x0+(-0.15072518597781573)*x1+(-0.6166463166468652)*x0*x0+(0.15803346116420935)*x0*x1+(0.22239345148410475)*x1*x1)/(0.625830401379834+(0.3372114827229818)*x0))",
+      "PORTFOLIO_HASH": "980925352453760928",
+      "SELECTED_MAX_TRAINING_ERROR": "0.08319900361540206"
+    },
+    {
+      "features": 8,
+      "rows": 1024,
+      "family": 2,
+      "budget_millis": null,
+      "exit_code": 0,
+      "process_seconds": 4.240374675995554,
+      "ELAPSED_NANOS": "4108310454",
+      "CANDIDATES": "363",
+      "TERMINATION": "COMPLETED",
+      "FORMULA": "((x1+x0)/((x1*x0)-(-1.0)))",
+      "PORTFOLIO_HASH": "17204116669918970546",
+      "SELECTED_MAX_TRAINING_ERROR": "0.0"
+    },
+    {
+      "features": 8,
+      "rows": 1024,
+      "family": 1,
+      "budget_millis": 1000,
+      "exit_code": 0,
+      "process_seconds": 1.2683717229956528,
+      "ELAPSED_NANOS": "1138499016",
+      "CANDIDATES": "187",
+      "TERMINATION": "TIME_LIMIT",
+      "FORMULA": "2.984518973992352*((-0.049340056446650266+(0.9364317060366014)*x0+(-0.15072518597781573)*x1+(-0.6166463166468652)*x0*x0+(0.15803346116420935)*x0*x1+(0.22239345148410475)*x1*x1)/(0.625830401379834+(0.3372114827229818)*x0))",
+      "PORTFOLIO_HASH": "6678067104677853544",
+      "SELECTED_MAX_TRAINING_ERROR": "0.08319900361540206"
+    },
+    {
+      "features": 8,
+      "rows": 1024,
+      "family": 2,
+      "budget_millis": 1000,
+      "exit_code": 0,
+      "process_seconds": 1.426372538000578,
+      "ELAPSED_NANOS": "1261245582",
+      "CANDIDATES": "205",
+      "TERMINATION": "TIME_LIMIT",
+      "FORMULA": "((x0+x1)/((x0*x1+1)))",
+      "PORTFOLIO_HASH": "9871856230605858717",
+      "SELECTED_MAX_TRAINING_ERROR": "0.0"
+    }
+  ]
+}

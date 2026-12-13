@@ -1,0 +1,262 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../../jacoco-resources/report.gif" type="image/gif"/><title>ScientificFormulaConditioning.java</title><link rel="stylesheet" href="../../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../../index.html" class="el_report">Regelsuche Coverage</a> &gt; <a href="../index.html" class="el_bundle">regelsuche-math-algorithms</a> &gt; <a href="index.source.html" class="el_package">de.regelsuche.math.algorithms.scientific</a> &gt; <span class="el_source">ScientificFormulaConditioning.java</span></div><h1>ScientificFormulaConditioning.java</h1><pre class="source lang-java linenums">package de.regelsuche.math.algorithms.scientific;
+
+import de.regelsuche.ast.Expr;
+import de.regelsuche.ast.FunctionExpr;
+import de.regelsuche.ast.VariableExpr;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
+import java.util.Locale;
+import java.util.Objects;
+import java.util.OptionalDouble;
+
+/**
+ * Optional, bounded estimate of relative local-noise amplification in a native expression tree.
+ * The EIC-inspired model gives each leaf/operation occurrence independent unit noise and propagates
+ * its variance with local relative derivatives. It is not a floating-point error certificate, a
+ * domain certificate, or a model-selection rule. Repeated inputs are separate tree occurrences;
+ * correlated errors in a shared computation graph are not modeled.
+ *
+ * &lt;p&gt;Predictions and intermediates come from {@link ScientificNativeProgram#trace(double[], int)}
+ * without rewriting or reassociating the native operations. The smooth derivative model is
+ * evaluated at these binary64 intermediates. Every consumed value must be finite and nonzero;
+ * zeros, guards, opaque predictors and unsupported operations produce {@link Status#UNKNOWN}.
+ * Variances are accumulated in the log domain so their squares need not fit in binary64.
+ * Nothing invokes this diagnostic automatically during fitting or ranking.
+ */
+public final class ScientificFormulaConditioning {
+    public static final int MAX_SAMPLES = 1_024;
+<span class="fc" id="L29">    private static final double LOG_TEN = Math.log(10);</span>
+
+    private ScientificFormulaConditioning() {}
+
+<span class="fc" id="L33">    public enum Status { ESTIMATED, UNKNOWN }</span>
+
+<span class="fc" id="L35">    public enum Reason {</span>
+<span class="fc" id="L36">        TREE_NOISE_MODEL, OPAQUE_MODEL, NODE_LIMIT, SAMPLE_LIMIT, EMPTY_SAMPLES,</span>
+<span class="fc" id="L37">        GUARDED_PROGRAM, UNSUPPORTED_OPERATION, NONFINITE_VALUE, SINGULAR_VALUE,</span>
+<span class="fc" id="L38">        UNEXPECTED_TRACE</span>
+    }
+
+    /** A hard bound, not an instruction to select or truncate the caller's samples. */
+    public record Limits(int maximumNodes, int maximumSamples) {
+<span class="fc" id="L43">        public Limits {</span>
+<span class="pc bpc" id="L44" title="2 of 8 branches missed.">            if (maximumNodes &lt; 1 || maximumNodes &gt; ScientificNativeProgram.MAX_NODES</span>
+                    || maximumSamples &lt; 1 || maximumSamples &gt; MAX_SAMPLES) {
+<span class="fc" id="L46">                throw new IllegalArgumentException(&quot;conditioning limits outside native node / sample bounds&quot;);</span>
+            }
+<span class="fc" id="L48">        }</span>
+
+<span class="fc" id="L50">        public static Limits defaults() { return new Limits(256, 128); }</span>
+    }
+
+    /**
+     * Score = max over tree nodes of log10(sqrt(mean sample noise variance)). Only ESTIMATED has
+     * a finite score. The path identifies the maximum node or first unsupported/singular node;
+     * it is empty when no node was examined. Work includes a whole native trace even when a
+     * subsequent diagnostic check rejects one of its intermediates.
+     */
+    public record Result(Status status, Reason reason, OptionalDouble score, String nodePath,
+                         int completedSamples, long evaluatedNodeEvents) {
+<span class="fc" id="L61">        public Result {</span>
+<span class="fc" id="L62">            Objects.requireNonNull(status, &quot;status&quot;);</span>
+<span class="fc" id="L63">            Objects.requireNonNull(reason, &quot;reason&quot;);</span>
+<span class="fc" id="L64">            Objects.requireNonNull(score, &quot;score&quot;);</span>
+<span class="fc" id="L65">            Objects.requireNonNull(nodePath, &quot;nodePath&quot;);</span>
+<span class="pc bpc" id="L66" title="2 of 6 branches missed.">            if (completedSamples &lt; 0 || evaluatedNodeEvents &lt; 0</span>
+<span class="pc bpc" id="L67" title="2 of 8 branches missed.">                    || (status == Status.ESTIMATED) != score.isPresent()</span>
+                    || (status == Status.ESTIMATED) != (reason == Reason.TREE_NOISE_MODEL)
+<span class="pc bpc" id="L69" title="2 of 6 branches missed.">                    || score.isPresent() &amp;&amp; (!Double.isFinite(score.getAsDouble()) || score.getAsDouble() &lt; 0)) {</span>
+<span class="nc" id="L70">                throw new IllegalArgumentException(&quot;inconsistent conditioning result&quot;);</span>
+            }
+<span class="fc" id="L72">        }</span>
+    }
+
+    /** Never calls an opaque evaluator or reconstructs executable meaning from display text. */
+    public static Result analyze(EquationModel model, double[][] samples, Limits limits) {
+<span class="fc" id="L77">        Objects.requireNonNull(model, &quot;model&quot;);</span>
+<span class="fc" id="L78">        Objects.requireNonNull(samples, &quot;samples&quot;);</span>
+<span class="fc" id="L79">        Objects.requireNonNull(limits, &quot;limits&quot;);</span>
+<span class="fc" id="L80">        return model.nativeProgram().map(program -&gt; analyze(program, samples, limits))</span>
+<span class="fc" id="L81">                .orElseGet(() -&gt; unknown(Reason.OPAQUE_MODEL, &quot;&quot;, 0, 0));</span>
+    }
+
+    /**
+     * Examines exactly the supplied input rows, without labels, sampling, fitting or selection.
+     * Oversized requests return UNKNOWN before prediction. Inputs are borrowed read-only for the
+     * duration of this call; callers must not mutate them concurrently. Missing referenced columns
+     * are an invalid request. Unreferenced columns need not be finite.
+     */
+    public static Result analyze(ScientificNativeProgram program, double[][] samples, Limits limits) {
+<span class="fc" id="L91">        Objects.requireNonNull(program, &quot;program&quot;);</span>
+<span class="fc" id="L92">        Objects.requireNonNull(samples, &quot;samples&quot;);</span>
+<span class="fc" id="L93">        Objects.requireNonNull(limits, &quot;limits&quot;);</span>
+<span class="fc bfc" id="L94" title="All 2 branches covered.">        if (program.nodeCount() &gt; limits.maximumNodes()) return unknown(Reason.NODE_LIMIT, &quot;&quot;, 0, 0);</span>
+<span class="fc bfc" id="L95" title="All 2 branches covered.">        if (samples.length &gt; limits.maximumSamples()) return unknown(Reason.SAMPLE_LIMIT, &quot;&quot;, 0, 0);</span>
+<span class="fc bfc" id="L96" title="All 2 branches covered.">        if (samples.length == 0) return unknown(Reason.EMPTY_SAMPLES, &quot;&quot;, 0, 0);</span>
+<span class="fc" id="L97">        int completed = 0;</span>
+<span class="fc" id="L98">        long work = 0;</span>
+        try {
+<span class="fc" id="L100">            var plan = new ArrayList&lt;Node&gt;(program.nodeCount());</span>
+<span class="fc" id="L101">            append(program.tree(), &quot;root&quot;, plan);</span>
+<span class="pc bpc" id="L102" title="1 of 2 branches missed.">            if (plan.size() != program.nodeCount()) throw new Unknown(Reason.UNEXPECTED_TRACE, &quot;root&quot;);</span>
+<span class="fc" id="L103">            int columns = plan.stream().mapToInt(Node::column).max().orElse(-1) + 1;</span>
+<span class="fc" id="L104">            double[] logTotals = new double[plan.size()];</span>
+<span class="fc" id="L105">            Arrays.fill(logTotals, Double.NEGATIVE_INFINITY);</span>
+<span class="fc" id="L106">            double[] logVariances = new double[plan.size()];</span>
+<span class="fc bfc" id="L107" title="All 2 branches covered.">            for (double[] row : samples) {</span>
+<span class="fc" id="L108">                Objects.requireNonNull(row, &quot;sample row&quot;);</span>
+<span class="fc bfc" id="L109" title="All 2 branches covered.">                if (row.length &lt; columns) throw new IllegalArgumentException(&quot;sample lacks a referenced input column&quot;);</span>
+<span class="fc" id="L110">                var trace = program.trace(row, plan.size());</span>
+<span class="fc" id="L111">                work += trace.evaluatedEvents();</span>
+<span class="fc" id="L112">                accumulateTrace(trace, plan, logVariances, logTotals);</span>
+<span class="fc" id="L113">                completed++;</span>
+            }
+<span class="fc" id="L115">            double maximum = 0;</span>
+<span class="fc" id="L116">            String maximumPath = &quot;root&quot;;</span>
+<span class="fc bfc" id="L117" title="All 2 branches covered.">            for (int i = 0; i &lt; plan.size(); i++) {</span>
+<span class="fc" id="L118">                double candidate = (logTotals[i] - Math.log(samples.length)) / (2 * LOG_TEN);</span>
+<span class="fc bfc" id="L119" title="All 2 branches covered.">                if (candidate &gt; maximum) {</span>
+<span class="fc" id="L120">                    maximum = candidate;</span>
+<span class="fc" id="L121">                    maximumPath = plan.get(i).path();</span>
+                }
+            }
+<span class="fc" id="L124">            return new Result(Status.ESTIMATED, Reason.TREE_NOISE_MODEL, OptionalDouble.of(maximum),</span>
+                    maximumPath, completed, work);
+<span class="fc" id="L126">        } catch (Unknown unknown) {</span>
+<span class="fc" id="L127">            return unknown(unknown.reason, unknown.path, completed, work);</span>
+        }
+    }
+
+    private static void accumulateTrace(ScientificNativeProgram.Trace trace, List&lt;Node&gt; plan,
+            double[] logVariances, double[] logTotals) {
+<span class="pc bpc" id="L133" title="2 of 4 branches missed.">        if (trace.truncated() || trace.events().size() != plan.size()</span>
+<span class="pc bpc" id="L134" title="1 of 2 branches missed.">                || trace.evaluatedEvents() != plan.size()) {</span>
+<span class="nc" id="L135">            throw new Unknown(Reason.UNEXPECTED_TRACE, &quot;root&quot;);</span>
+        }
+<span class="fc bfc" id="L137" title="All 2 branches covered.">        for (int i = 0; i &lt; plan.size(); i++) {</span>
+<span class="fc" id="L138">            double logVariance = nodeLogVariance(plan.get(i), trace.events().get(i), logVariances);</span>
+<span class="fc" id="L139">            logVariances[i] = logVariance;</span>
+<span class="fc" id="L140">            logTotals[i] = logAdd(logTotals[i], logVariance);</span>
+        }
+<span class="fc" id="L142">    }</span>
+
+    private static double nodeLogVariance(Node node, ScientificNativeProgram.Event event, double[] logVariances) {
+<span class="pc bpc" id="L145" title="2 of 4 branches missed.">        if (!node.path().equals(event.path()) || node.kind() != event.kind()</span>
+<span class="pc bpc" id="L146" title="2 of 4 branches missed.">                || !node.symbol().equals(event.operation()) || event.rejected()) {</span>
+<span class="nc" id="L147">            throw new Unknown(Reason.UNEXPECTED_TRACE, node.path());</span>
+        }
+<span class="fc" id="L149">        double value = event.result();</span>
+<span class="fc bfc" id="L150" title="All 2 branches covered.">        if (!Double.isFinite(value)) throw new Unknown(Reason.NONFINITE_VALUE, node.path());</span>
+<span class="fc bfc" id="L151" title="All 2 branches covered.">        if (value == 0) throw new Unknown(Reason.SINGULAR_VALUE, node.path());</span>
+<span class="fc" id="L152">        double logVariance = 0;</span>
+<span class="fc bfc" id="L153" title="All 2 branches covered.">        if (node.operation() != null) {</span>
+<span class="pc bpc" id="L154" title="1 of 2 branches missed.">            if (event.operandBits().size() != node.operation().arity) {</span>
+<span class="nc" id="L155">                throw new Unknown(Reason.UNEXPECTED_TRACE, node.path());</span>
+            }
+<span class="fc" id="L157">            double a = Double.longBitsToDouble(event.operandBits().getFirst());</span>
+<span class="fc" id="L158">            double logLeft = logRelativeDerivative(node.operation(), a, value);</span>
+<span class="fc" id="L159">            logVariance = logAdd(logVariance, 2 * logLeft + logVariances[node.left()]);</span>
+<span class="fc bfc" id="L160" title="All 2 branches covered.">            if (node.right() &gt;= 0) {</span>
+<span class="fc" id="L161">                double b = Double.longBitsToDouble(event.operandBits().get(1));</span>
+<span class="pc bpc" id="L162" title="1 of 3 branches missed.">                double logRight = switch (node.operation()) {</span>
+<span class="fc" id="L163">                    case ADD, SUBTRACT -&gt; logAbs(b) - logAbs(value);</span>
+<span class="fc" id="L164">                    case MULTIPLY, DIVIDE -&gt; 0;</span>
+<span class="nc" id="L165">                    default -&gt; throw new Unknown(Reason.UNSUPPORTED_OPERATION, node.path());</span>
+                };
+<span class="fc" id="L167">                logVariance = logAdd(logVariance, 2 * logRight + logVariances[node.right()]);</span>
+            }
+        }
+<span class="pc bpc" id="L170" title="1 of 2 branches missed.">        if (!Double.isFinite(logVariance)) throw new Unknown(Reason.NONFINITE_VALUE, node.path());</span>
+<span class="fc" id="L171">        return logVariance;</span>
+    }
+
+<span class="fc" id="L174">    private record Node(String path, ScientificNativeProgram.EventKind kind, String symbol,</span>
+                        NativeScalarNode.Operation operation, int left, int right, int column) {}
+
+    /** Builds a postorder plan from typed native data, not from an equation's display string. */
+    private static int append(Expr tree, String path, List&lt;Node&gt; plan) {
+        Node node;
+<span class="fc bfc" id="L180" title="All 2 branches covered.">        if (tree instanceof VariableExpr variable) {</span>
+<span class="fc" id="L181">            node = new Node(path, ScientificNativeProgram.EventKind.INPUT, &quot;input&quot;, null, -1, -1,</span>
+<span class="fc" id="L182">                    Integer.parseInt(variable.name().substring(1)));</span>
+<span class="pc bpc" id="L183" title="1 of 4 branches missed.">        } else if (tree instanceof FunctionExpr function &amp;&amp; ScientificFormula.isLiteral(function)) {</span>
+<span class="fc" id="L184">            node = new Node(path, ScientificNativeProgram.EventKind.LITERAL, &quot;literal&quot;, null, -1, -1, -1);</span>
+<span class="pc bpc" id="L185" title="1 of 2 branches missed.">        } else if (tree instanceof FunctionExpr function) {</span>
+<span class="fc" id="L186">            String name = function.name();</span>
+<span class="pc bpc" id="L187" title="1 of 4 branches missed.">            if (name.equals(&quot;native_finite&quot;) || name.equals(&quot;native_denominator&quot;)</span>
+<span class="fc bfc" id="L188" title="All 2 branches covered.">                    || name.equals(&quot;native_finite_denominator&quot;)) {</span>
+<span class="fc" id="L189">                throw new Unknown(Reason.GUARDED_PROGRAM, path);</span>
+            }
+            NativeScalarNode.Operation operation;
+            try {
+<span class="pc bpc" id="L193" title="1 of 2 branches missed.">                if (!name.startsWith(&quot;native_&quot;)) throw new IllegalArgumentException();</span>
+<span class="fc" id="L194">                operation = NativeScalarNode.Operation.valueOf(name.substring(7).toUpperCase(Locale.ROOT));</span>
+<span class="fc" id="L195">            } catch (IllegalArgumentException ex) {</span>
+<span class="fc" id="L196">                throw new Unknown(Reason.UNSUPPORTED_OPERATION, path);</span>
+<span class="fc" id="L197">            }</span>
+<span class="fc bfc" id="L198" title="All 2 branches covered.">            if (!supported(operation)) throw new Unknown(Reason.UNSUPPORTED_OPERATION, path);</span>
+<span class="pc bpc" id="L199" title="1 of 2 branches missed.">            if (function.arguments().size() != operation.arity) throw new Unknown(Reason.UNEXPECTED_TRACE, path);</span>
+<span class="fc" id="L200">            int left = append(function.argument(), path + &quot;/0&quot;, plan);</span>
+<span class="fc bfc" id="L201" title="All 2 branches covered.">            int right = operation.arity == 2 ? append(function.arguments().get(1), path + &quot;/1&quot;, plan) : -1;</span>
+<span class="fc" id="L202">            node = new Node(path, ScientificNativeProgram.EventKind.OPERATION, operation.symbol(), operation,</span>
+                    left, right, -1);
+<span class="fc" id="L204">        } else {</span>
+<span class="nc" id="L205">            throw new Unknown(Reason.UNSUPPORTED_OPERATION, path);</span>
+        }
+<span class="fc" id="L207">        plan.add(node);</span>
+<span class="fc" id="L208">        return plan.size() - 1;</span>
+    }
+
+    private static boolean supported(NativeScalarNode.Operation operation) {
+<span class="fc bfc" id="L212" title="All 2 branches covered.">        return switch (operation) {</span>
+            case ADD, SUBTRACT, MULTIPLY, DIVIDE, SIN, COS, TANH, ATAN, EXP, LOG,
+<span class="fc" id="L214">                    ABS, SQRT, CBRT, LOG1P, NEGATE -&gt; true;</span>
+<span class="fc" id="L215">            default -&gt; false;</span>
+        };
+    }
+
+    /** log |a * derivative(operation, a) / value|, avoiding squared or product intermediates. */
+    private static double logRelativeDerivative(NativeScalarNode.Operation operation, double a, double value) {
+<span class="pc bpc" id="L221" title="1 of 12 branches missed.">        return switch (operation) {</span>
+<span class="fc" id="L222">            case ADD, SUBTRACT -&gt; logAbs(a) - logAbs(value);</span>
+<span class="fc" id="L223">            case MULTIPLY, DIVIDE, ABS, NEGATE -&gt; 0;</span>
+<span class="fc" id="L224">            case SQRT -&gt; -Math.log(2);</span>
+<span class="fc" id="L225">            case CBRT -&gt; -Math.log(3);</span>
+<span class="fc" id="L226">            case EXP -&gt; logAbs(a);</span>
+<span class="fc" id="L227">            case LOG -&gt; -logAbs(value);</span>
+<span class="fc" id="L228">            case LOG1P -&gt; logAbs(a) - Math.log1p(a) - logAbs(value);</span>
+<span class="fc" id="L229">            case SIN -&gt; logAbs(a) + logAbs(Math.cos(a)) - logAbs(value);</span>
+<span class="fc" id="L230">            case COS -&gt; logAbs(a) + logAbs(Math.sin(a)) - logAbs(value);</span>
+<span class="fc" id="L231">            case ATAN -&gt; logAbs(a) - 2 * Math.log(Math.hypot(1, a)) - logAbs(value);</span>
+<span class="fc" id="L232">            case TANH -&gt; logAbs(a) + Math.log(4) - 2 * Math.abs(a)</span>
+<span class="fc" id="L233">                    - 2 * Math.log1p(Math.exp(-2 * Math.abs(a))) - logAbs(value);</span>
+<span class="nc" id="L234">            default -&gt; throw new IllegalArgumentException(&quot;unsupported local derivative&quot;);</span>
+        };
+    }
+
+<span class="fc" id="L238">    private static double logAbs(double value) { return Math.log(Math.abs(value)); }</span>
+
+    private static double logAdd(double a, double b) {
+<span class="fc" id="L241">        double maximum = Math.max(a, b);</span>
+<span class="pc bpc" id="L242" title="1 of 2 branches missed.">        if (maximum == Double.NEGATIVE_INFINITY) return maximum;</span>
+<span class="fc" id="L243">        return maximum + Math.log1p(Math.exp(Math.min(a, b) - maximum));</span>
+    }
+
+    private static Result unknown(Reason reason, String path, int completed, long work) {
+<span class="fc" id="L247">        return new Result(Status.UNKNOWN, reason, OptionalDouble.empty(), path, completed, work);</span>
+    }
+
+    private static final class Unknown extends RuntimeException {
+        @java.io.Serial private static final long serialVersionUID = 1L;
+        private final Reason reason;
+        private final String path;
+
+        private Unknown(Reason reason, String path) {
+<span class="fc" id="L256">            super(reason.name(), null, false, false);</span>
+<span class="fc" id="L257">            this.reason = reason;</span>
+<span class="fc" id="L258">            this.path = path;</span>
+<span class="fc" id="L259">        }</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

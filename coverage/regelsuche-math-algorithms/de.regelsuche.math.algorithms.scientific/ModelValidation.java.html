@@ -226,7 +226,7 @@ final class ModelValidation {
 
     static Optional&lt;MeasurementProposal&gt; propose(List&lt;RankedEquation&gt; ranked, double[][] x, double[] y,
                                                 double[][] allObservedInputs) {
-<span class="pc bpc" id="L229" title="1 of 2 branches missed.">        if (ranked.size() &lt; 2) return Optional.empty();</span>
+<span class="fc bfc" id="L229" title="All 2 branches covered.">        if (ranked.size() &lt; 2) return Optional.empty();</span>
 <span class="fc" id="L230">        RankedEquation first = ranked.getFirst();</span>
 <span class="fc" id="L231">        double bestError = Math.max(first.interiorNmse(), first.edgeNmse());</span>
 <span class="fc" id="L232">        double cutoff = Math.min(MAX_PROBE_NMSE, Math.max(1e-8, 4 * bestError));</span>

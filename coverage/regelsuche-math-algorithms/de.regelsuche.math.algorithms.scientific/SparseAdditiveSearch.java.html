@@ -272,7 +272,7 @@ final class SparseAdditiveSearch {
         };
 <span class="fc" id="L273">        var nativeTerms = terms.stream().map(term -&gt; ScientificNativeProgram.of(term.column.evaluate)).toList();</span>
 <span class="fc bfc" id="L274" title="All 2 branches covered.">        if (nativeTerms.stream().allMatch(java.util.Optional::isPresent)) {</span>
-<span class="fc" id="L275">            prediction = ScientificNativeProgram.describe(prediction, () -&gt; {</span>
+<span class="fc" id="L275">            prediction = new NativePredictor(prediction, () -&gt; {</span>
 <span class="fc" id="L276">                var program = ScientificNativeProgram.literal(offset);</span>
 <span class="fc bfc" id="L277" title="All 2 branches covered.">                for (int i = 0; i &lt; terms.size(); i++) {</span>
 <span class="fc" id="L278">                    program = program.add(ScientificNativeProgram.literal(terms.get(i).slope)</span>
@@ -282,6 +282,17 @@ final class SparseAdditiveSearch {
             });
         }
 <span class="fc" id="L284">        return new EquationModel(family, expression.toString(), complexity, parameters, prediction);</span>
+    }
+
+    static final class NativePredictor extends NativeSourcePredictor {
+        private final ToDoubleFunction&lt;double[]&gt; prediction;
+
+        private NativePredictor(ToDoubleFunction&lt;double[]&gt; prediction, java.util.function.Supplier&lt;ScientificNativeProgram&gt; factory) {
+<span class="fc" id="L291">            super(factory);</span>
+<span class="fc" id="L292">            this.prediction = prediction;</span>
+<span class="fc" id="L293">        }</span>
+
+<span class="fc" id="L295">        @Override public double applyAsDouble(double[] row) { return prediction.applyAsDouble(row); }</span>
     }
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

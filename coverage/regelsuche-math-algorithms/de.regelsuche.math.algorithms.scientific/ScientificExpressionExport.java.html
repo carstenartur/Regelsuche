@@ -13,7 +13,7 @@ import java.util.Set;
 public record ScientificExpressionExport(Optional&lt;ScientificFormula&gt; orderedFormula, Set&lt;Limitation&gt; limitations) {
 <span class="fc" id="L14">    public enum Limitation {</span>
 <span class="fc" id="L15">        OPAQUE_PREDICTOR, NONFINITE_LITERAL, FINITE_GUARD, DENOMINATOR_GUARD,</span>
-<span class="fc" id="L16">        SIGNED_LOG_PRODUCT, CBRT, LOG1P, NEGATE</span>
+<span class="fc" id="L16">        SIGNED_LOG_PRODUCT, CBRT, LOG1P, NEGATE, EXPM1</span>
     }
 
 <span class="fc" id="L19">    public ScientificExpressionExport {</span>
@@ -70,16 +70,17 @@ public record ScientificExpressionExport(Optional&lt;ScientificFormula&gt; order
     private static ScientificFormula scalar(NativeScalarNode.Scalar scalar, EnumSet&lt;Limitation&gt; limitations) {
 <span class="fc" id="L71">        var left = project(scalar.left(), limitations);</span>
 <span class="fc bfc" id="L72" title="All 2 branches covered.">        var right = scalar.right() == null ? null : project(scalar.right(), limitations);</span>
-<span class="fc bfc" id="L73" title="All 4 branches covered.">        var unsupported = switch (scalar.operation()) {</span>
+<span class="fc bfc" id="L73" title="All 5 branches covered.">        var unsupported = switch (scalar.operation()) {</span>
 <span class="fc" id="L74">            case CBRT -&gt; Limitation.CBRT;</span>
 <span class="fc" id="L75">            case LOG1P -&gt; Limitation.LOG1P;</span>
 <span class="fc" id="L76">            case NEGATE -&gt; Limitation.NEGATE;</span>
-<span class="fc" id="L77">            default -&gt; null;</span>
+<span class="fc" id="L77">            case EXPM1 -&gt; Limitation.EXPM1;</span>
+<span class="fc" id="L78">            default -&gt; null;</span>
         };
-<span class="fc bfc" id="L79" title="All 2 branches covered.">        if (unsupported != null) limitations.add(unsupported);</span>
-<span class="fc bfc" id="L80" title="All 8 branches covered.">        if (unsupported != null || left == null || scalar.right() != null &amp;&amp; right == null) return null;</span>
-<span class="fc" id="L81">        var operation = ScientificFormula.Op.valueOf(scalar.operation().name());</span>
-<span class="fc bfc" id="L82" title="All 2 branches covered.">        return right == null ? left.unary(operation) : left.binary(operation, right);</span>
+<span class="fc bfc" id="L80" title="All 2 branches covered.">        if (unsupported != null) limitations.add(unsupported);</span>
+<span class="fc bfc" id="L81" title="All 8 branches covered.">        if (unsupported != null || left == null || scalar.right() != null &amp;&amp; right == null) return null;</span>
+<span class="fc" id="L82">        var operation = ScientificFormula.Op.valueOf(scalar.operation().name());</span>
+<span class="fc bfc" id="L83" title="All 2 branches covered.">        return right == null ? left.unary(operation) : left.binary(operation, right);</span>
     }
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

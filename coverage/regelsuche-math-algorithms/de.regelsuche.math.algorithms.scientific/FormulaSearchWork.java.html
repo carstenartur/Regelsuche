@@ -5,6 +5,7 @@ final class FormulaSearchWork {
     private final EquationCandidateBudget budget;
     private final long generationLimit;
     private final FormulaSearchWork shared;
+    private final EquationSearchDeadline deadline;
     private long evaluations;
     private int candidates;
     private long reservedEvaluations;
@@ -15,41 +16,47 @@ final class FormulaSearchWork {
     private boolean interactiveGrants;
     private boolean fixedReservations;
 
-<span class="fc" id="L18">    FormulaSearchWork(EquationCandidateBudget budget) { this(EquationCandidateWorkBudget.from(budget)); }</span>
+<span class="fc" id="L19">    FormulaSearchWork(EquationCandidateBudget budget) { this(EquationCandidateWorkBudget.from(budget)); }</span>
 
     FormulaSearchWork(EquationCandidateWorkBudget budget) {
-<span class="fc" id="L21">        this(budget.fitting(), null, budget.maxGenerationEvaluations());</span>
-<span class="fc" id="L22">    }</span>
+<span class="fc" id="L22">        this(budget, EquationSearchDeadline.unlimited());</span>
+<span class="fc" id="L23">    }</span>
 
-<span class="fc" id="L24">    private FormulaSearchWork(EquationCandidateBudget budget, FormulaSearchWork shared, long generationLimit) {</span>
-<span class="fc" id="L25">        this.budget = budget;</span>
-<span class="fc" id="L26">        this.shared = shared;</span>
-<span class="fc" id="L27">        this.generationLimit = generationLimit;</span>
-<span class="fc" id="L28">    }</span>
+    FormulaSearchWork(EquationCandidateWorkBudget budget, EquationSearchDeadline deadline) {
+<span class="fc" id="L26">        this(budget.fitting(), null, budget.maxGenerationEvaluations(), deadline);</span>
+<span class="fc" id="L27">    }</span>
+
+    private FormulaSearchWork(EquationCandidateBudget budget, FormulaSearchWork shared, long generationLimit,
+<span class="fc" id="L30">                              EquationSearchDeadline deadline) {</span>
+<span class="fc" id="L31">        this.budget = budget;</span>
+<span class="fc" id="L32">        this.shared = shared;</span>
+<span class="fc" id="L33">        this.generationLimit = generationLimit;</span>
+<span class="fc" id="L34">        this.deadline = java.util.Objects.requireNonNull(deadline, &quot;deadline&quot;);</span>
+<span class="fc" id="L35">    }</span>
 
     /**
      * Reserve disjoint shares before executing any work. The parent records actual charges;
      * the child enforces its reservation. An unused share stays reserved for this invocation.
      */
     FormulaSearchWork reserve(int candidateShare, long evaluationShare) {
-<span class="fc" id="L35">        return reserve(candidateShare, evaluationShare, 0);</span>
+<span class="fc" id="L42">        return reserve(candidateShare, evaluationShare, 0);</span>
     }
 
     FormulaSearchWork reserve(int candidateShare, long evaluationShare, long generationShare) {
-<span class="pc bpc" id="L39" title="3 of 10 branches missed.">        if (shared != null || interactiveGrants || candidates != 0 || evaluations != 0 || generationEvaluations != 0) {</span>
-<span class="fc" id="L40">            throw new IllegalStateException(&quot;reserve all shares before executing work&quot;);</span>
+<span class="pc bpc" id="L46" title="3 of 10 branches missed.">        if (shared != null || interactiveGrants || candidates != 0 || evaluations != 0 || generationEvaluations != 0) {</span>
+<span class="fc" id="L47">            throw new IllegalStateException(&quot;reserve all shares before executing work&quot;);</span>
         }
-<span class="pc bpc" id="L42" title="2 of 4 branches missed.">        if (candidateShare &lt; 0 || evaluationShare &lt; 0</span>
-<span class="pc bpc" id="L43" title="1 of 2 branches missed.">                || candidateShare &gt; budget.maxCandidates() - reservedCandidates</span>
-<span class="pc bpc" id="L44" title="2 of 6 branches missed.">                || evaluationShare &gt; budget.maxEvaluations() - reservedEvaluations || generationShare &lt; 0</span>
+<span class="pc bpc" id="L49" title="2 of 4 branches missed.">        if (candidateShare &lt; 0 || evaluationShare &lt; 0</span>
+<span class="pc bpc" id="L50" title="1 of 2 branches missed.">                || candidateShare &gt; budget.maxCandidates() - reservedCandidates</span>
+<span class="pc bpc" id="L51" title="2 of 6 branches missed.">                || evaluationShare &gt; budget.maxEvaluations() - reservedEvaluations || generationShare &lt; 0</span>
                 || generationShare &gt; generationLimit - reservedGenerationEvaluations) {
-<span class="fc" id="L46">            throw new IllegalArgumentException(&quot;reservation exceeds the global allowance&quot;);</span>
+<span class="fc" id="L53">            throw new IllegalArgumentException(&quot;reservation exceeds the global allowance&quot;);</span>
         }
-<span class="fc" id="L48">        reservedCandidates += candidateShare;</span>
-<span class="fc" id="L49">        reservedEvaluations += evaluationShare;</span>
-<span class="fc" id="L50">        reservedGenerationEvaluations += generationShare;</span>
-<span class="fc" id="L51">        fixedReservations = true;</span>
-<span class="fc" id="L52">        return new FormulaSearchWork(budget.allowance(candidateShare, evaluationShare), this, generationShare);</span>
+<span class="fc" id="L55">        reservedCandidates += candidateShare;</span>
+<span class="fc" id="L56">        reservedEvaluations += evaluationShare;</span>
+<span class="fc" id="L57">        reservedGenerationEvaluations += generationShare;</span>
+<span class="fc" id="L58">        fixedReservations = true;</span>
+<span class="fc" id="L59">        return new FormulaSearchWork(budget.allowance(candidateShare, evaluationShare), this, generationShare, deadline);</span>
     }
 
     /**
@@ -58,70 +65,71 @@ final class FormulaSearchWork {
      * this parent, so even an accidentally retained child cannot exceed the global ledger.
      */
     FormulaSearchWork interactiveShare(int stagesLeft) {
-<span class="fc bfc" id="L61" title="All 4 branches covered.">        if (shared != null || fixedReservations) {</span>
-<span class="fc" id="L62">            throw new IllegalStateException(&quot;interactive grants cannot mix with fixed reservations&quot;);</span>
+<span class="fc bfc" id="L68" title="All 4 branches covered.">        if (shared != null || fixedReservations) {</span>
+<span class="fc" id="L69">            throw new IllegalStateException(&quot;interactive grants cannot mix with fixed reservations&quot;);</span>
         }
-<span class="pc bpc" id="L64" title="1 of 2 branches missed.">        if (stagesLeft &lt; 1) throw new IllegalArgumentException(&quot;expected a remaining stage&quot;);</span>
-<span class="fc" id="L65">        var left = remaining();</span>
-<span class="fc" id="L66">        int candidateShare = (int) ceilingShare(left.maxCandidates(), stagesLeft);</span>
-<span class="fc" id="L67">        long evaluationShare = ceilingShare(left.maxEvaluations(), stagesLeft);</span>
-<span class="fc" id="L68">        long generationShare = ceilingShare(generationRemaining(), stagesLeft);</span>
-<span class="fc" id="L69">        interactiveGrants = true;</span>
-<span class="fc" id="L70">        return new FormulaSearchWork(budget.allowance(candidateShare, evaluationShare), this, generationShare);</span>
+<span class="pc bpc" id="L71" title="1 of 2 branches missed.">        if (stagesLeft &lt; 1) throw new IllegalArgumentException(&quot;expected a remaining stage&quot;);</span>
+<span class="fc" id="L72">        var left = remaining();</span>
+<span class="fc" id="L73">        int candidateShare = (int) ceilingShare(left.maxCandidates(), stagesLeft);</span>
+<span class="fc" id="L74">        long evaluationShare = ceilingShare(left.maxEvaluations(), stagesLeft);</span>
+<span class="fc" id="L75">        long generationShare = ceilingShare(generationRemaining(), stagesLeft);</span>
+<span class="fc" id="L76">        interactiveGrants = true;</span>
+<span class="fc" id="L77">        return new FormulaSearchWork(budget.allowance(candidateShare, evaluationShare), this, generationShare, deadline);</span>
     }
 
     private static long ceilingShare(long remaining, int stages) {
-<span class="fc bfc" id="L74" title="All 2 branches covered.">        return remaining / stages + (remaining % stages == 0 ? 0 : 1);</span>
+<span class="fc bfc" id="L81" title="All 2 branches covered.">        return remaining / stages + (remaining % stages == 0 ? 0 : 1);</span>
     }
 
-<span class="fc" id="L77">    long evaluations() { return evaluations; }</span>
-<span class="fc" id="L78">    long generationEvaluations() { return generationEvaluations; }</span>
-<span class="fc" id="L79">    int candidates() { return candidates; }</span>
-<span class="fc bfc" id="L80" title="All 6 branches covered.">    boolean exhausted() { return exhausted || evaluations &gt;= budget.maxEvaluations()</span>
-<span class="pc bpc" id="L81" title="1 of 2 branches missed.">            || shared != null &amp;&amp; shared.exhausted(); }</span>
-<span class="fc" id="L82">    boolean cancelled() { return Thread.currentThread().isInterrupted(); }</span>
-<span class="fc bfc" id="L83" title="All 8 branches covered.">    boolean stopped() { return exhausted() || cancelled() || candidates &gt;= budget.maxCandidates()</span>
-<span class="pc bpc" id="L84" title="1 of 2 branches missed.">            || shared != null &amp;&amp; shared.stopped(); }</span>
+<span class="fc" id="L84">    long evaluations() { return evaluations; }</span>
+<span class="fc" id="L85">    long generationEvaluations() { return generationEvaluations; }</span>
+<span class="fc" id="L86">    int candidates() { return candidates; }</span>
+<span class="fc bfc" id="L87" title="All 6 branches covered.">    boolean exhausted() { return exhausted || evaluations &gt;= budget.maxEvaluations()</span>
+<span class="pc bpc" id="L88" title="1 of 2 branches missed.">            || shared != null &amp;&amp; shared.exhausted(); }</span>
+<span class="fc" id="L89">    boolean cancelled() { return Thread.currentThread().isInterrupted(); }</span>
+<span class="fc bfc" id="L90" title="All 10 branches covered.">    boolean stopped() { return deadline.stopRequested() || exhausted() || cancelled() || candidates &gt;= budget.maxCandidates()</span>
+<span class="pc bpc" id="L91" title="1 of 2 branches missed.">            || shared != null &amp;&amp; shared.stopped(); }</span>
     EquationCandidateBudget remaining() {
-<span class="fc" id="L86">        return budget.remaining(candidates, evaluations);</span>
+<span class="fc" id="L93">        return budget.remaining(candidates, evaluations);</span>
     }
 
-<span class="fc" id="L89">    long generationRemaining() { return generationLimit - generationEvaluations; }</span>
-<span class="fc" id="L90">    long generationLimit() { return generationLimit; }</span>
+<span class="fc" id="L96">    long generationRemaining() { return generationLimit - generationEvaluations; }</span>
+<span class="fc" id="L97">    long generationLimit() { return generationLimit; }</span>
 
     /** Charges returned, cooperatively measured generation work; never adds unlike units to fitting work. */
     void generated(long units) {
-<span class="pc bpc" id="L94" title="1 of 4 branches missed.">        if (units &lt; 0 || units &gt; generationLimit - generationEvaluations) {</span>
-<span class="fc" id="L95">            throw new IllegalArgumentException(&quot;provider generation exceeds its reservation&quot;);</span>
+<span class="pc bpc" id="L101" title="1 of 4 branches missed.">        if (units &lt; 0 || units &gt; generationLimit - generationEvaluations) {</span>
+<span class="fc" id="L102">            throw new IllegalArgumentException(&quot;provider generation exceeds its reservation&quot;);</span>
         }
-<span class="fc bfc" id="L97" title="All 2 branches covered.">        if (shared != null) shared.generated(units);</span>
-<span class="fc" id="L98">        generationEvaluations += units;</span>
-<span class="fc" id="L99">    }</span>
+<span class="fc bfc" id="L104" title="All 2 branches covered.">        if (shared != null) shared.generated(units);</span>
+<span class="fc" id="L105">        generationEvaluations += units;</span>
+<span class="fc" id="L106">    }</span>
 
     boolean candidate() {
-<span class="fc bfc" id="L102" title="All 2 branches covered.">        if (stopped()) return false;</span>
-<span class="pc bpc" id="L103" title="1 of 4 branches missed.">        if (shared != null &amp;&amp; !shared.candidate()) return false;</span>
-<span class="fc" id="L104">        candidates++;</span>
-<span class="fc" id="L105">        return true;</span>
+<span class="fc bfc" id="L109" title="All 2 branches covered.">        if (stopped()) return false;</span>
+<span class="pc bpc" id="L110" title="1 of 4 branches missed.">        if (shared != null &amp;&amp; !shared.candidate()) return false;</span>
+<span class="fc" id="L111">        candidates++;</span>
+<span class="fc" id="L112">        return true;</span>
     }
 
     boolean evaluate(long nodes) {
-<span class="fc bfc" id="L109" title="All 2 branches covered.">        if (nodes &lt; 0) throw new IllegalArgumentException(&quot;evaluation charge must be nonnegative&quot;);</span>
-<span class="pc bpc" id="L110" title="1 of 2 branches missed.">        if (cancelled()) return false;</span>
-<span class="fc bfc" id="L111" title="All 2 branches covered.">        if (nodes &gt; budget.maxEvaluations() - evaluations) {</span>
-<span class="fc" id="L112">            exhausted = true;</span>
-<span class="fc" id="L113">            return false;</span>
+<span class="fc bfc" id="L116" title="All 2 branches covered.">        if (nodes &lt; 0) throw new IllegalArgumentException(&quot;evaluation charge must be nonnegative&quot;);</span>
+<span class="pc bpc" id="L117" title="2 of 4 branches missed.">        if (deadline.stopRequested() || cancelled()) return false;</span>
+<span class="fc bfc" id="L118" title="All 2 branches covered.">        if (nodes &gt; budget.maxEvaluations() - evaluations) {</span>
+<span class="fc" id="L119">            exhausted = true;</span>
+<span class="fc" id="L120">            return false;</span>
         }
-<span class="pc bpc" id="L115" title="1 of 4 branches missed.">        if (shared != null &amp;&amp; !shared.evaluate(nodes)) return false;</span>
-<span class="fc" id="L116">        evaluations += nodes;</span>
-<span class="fc" id="L117">        return true;</span>
+<span class="pc bpc" id="L122" title="1 of 4 branches missed.">        if (shared != null &amp;&amp; !shared.evaluate(nodes)) return false;</span>
+<span class="fc" id="L123">        evaluations += nodes;</span>
+<span class="fc" id="L124">        return true;</span>
     }
 
     EquationSearchDiagnostics.Termination termination() {
-<span class="fc bfc" id="L121" title="All 2 branches covered.">        if (cancelled()) return EquationSearchDiagnostics.Termination.CANCELLED;</span>
-<span class="fc bfc" id="L122" title="All 2 branches covered.">        if (exhausted()) return EquationSearchDiagnostics.Termination.EVALUATION_LIMIT;</span>
-<span class="fc bfc" id="L123" title="All 2 branches covered.">        if (candidates &gt;= budget.maxCandidates()) return EquationSearchDiagnostics.Termination.CANDIDATE_LIMIT;</span>
-<span class="fc" id="L124">        return EquationSearchDiagnostics.Termination.COMPLETED;</span>
+<span class="fc bfc" id="L128" title="All 2 branches covered.">        if (deadline.stopRequested()) return deadline.termination();</span>
+<span class="fc bfc" id="L129" title="All 2 branches covered.">        if (cancelled()) return EquationSearchDiagnostics.Termination.CANCELLED;</span>
+<span class="fc bfc" id="L130" title="All 2 branches covered.">        if (exhausted()) return EquationSearchDiagnostics.Termination.EVALUATION_LIMIT;</span>
+<span class="fc bfc" id="L131" title="All 2 branches covered.">        if (candidates &gt;= budget.maxCandidates()) return EquationSearchDiagnostics.Termination.CANDIDATE_LIMIT;</span>
+<span class="fc" id="L132">        return EquationSearchDiagnostics.Termination.COMPLETED;</span>
     }
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

@@ -9,7 +9,7 @@ import java.util.Objects;
  * they cannot determine whether a rejected expression was the unknown true equation.
  */
 public record EquationSearchDiagnostics(List&lt;Stage&gt; stages, Termination termination, long elapsedNanos) {
-    /** Why optional adaptive work ended; completion does not certify the selected equation. */
+    /** Why candidate generation ended; completion does not certify the selected equation. */
 <span class="fc" id="L13">    public enum Termination { COMPLETED, SUFFICIENT_FIT, TIME_LIMIT, REFIT_LIMIT, CANCELLED,</span>
 <span class="fc" id="L14">        CANDIDATE_LIMIT, EVALUATION_LIMIT, GENERATION_LIMIT }</span>
 

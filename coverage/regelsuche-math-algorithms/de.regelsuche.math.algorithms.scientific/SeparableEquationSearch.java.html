@@ -277,7 +277,7 @@ final class SeparableEquationSearch {
                 };
 <span class="fc" id="L278">                return new EquationModel(family, link.expression(inner), cost, parameters, prediction);</span>
             }
-<span class="fc" id="L280">            return new EquationModel(family, link.expression(inner), cost, parameters, row -&gt; {</span>
+<span class="fc" id="L280">            java.util.function.ToDoubleFunction&lt;double[]&gt; prediction = row -&gt; {</span>
 <span class="fc" id="L281">                double l = left.value().applyAsDouble(row);</span>
 <span class="fc" id="L282">                double r = right.value().applyAsDouble(row);</span>
 <span class="fc bfc" id="L283" title="All 3 branches covered.">                double value = switch (shape) {</span>
@@ -286,19 +286,53 @@ final class SeparableEquationSearch {
 <span class="fc" id="L286">                    case SHIFTED_PRODUCT -&gt; l * (a * r + b);</span>
                 };
 <span class="fc" id="L288">                return link.inverse(intercept + value);</span>
-            });
+            };
+<span class="fc" id="L290">            var nativeLeft = ScientificNativeProgram.of(left.value());</span>
+<span class="fc" id="L291">            var nativeRight = ScientificNativeProgram.of(right.value());</span>
+<span class="pc bpc" id="L292" title="2 of 4 branches missed.">            if (nativeLeft.isPresent() &amp;&amp; nativeRight.isPresent()) {</span>
+<span class="fc" id="L293">                prediction = new NativePredictor(prediction, () -&gt; {</span>
+<span class="fc" id="L294">                    var l = nativeLeft.orElseThrow();</span>
+<span class="fc" id="L295">                    var r = nativeRight.orElseThrow();</span>
+<span class="fc" id="L296">                    var slopeA = ScientificNativeProgram.literal(a);</span>
+<span class="fc" id="L297">                    var slopeB = ScientificNativeProgram.literal(b);</span>
+<span class="fc bfc" id="L298" title="All 3 branches covered.">                    var combined = switch (shape) {</span>
+<span class="fc" id="L299">                        case SUM -&gt; slopeA.multiply(l).add(slopeB.multiply(r));</span>
+<span class="fc" id="L300">                        case PRODUCT -&gt; slopeA.multiply(l.multiply(r));</span>
+<span class="fc" id="L301">                        case SHIFTED_PRODUCT -&gt; l.multiply(slopeA.multiply(r).add(slopeB));</span>
+                    };
+<span class="fc" id="L303">                    var value = ScientificNativeProgram.literal(intercept).add(combined);</span>
+<span class="fc bfc" id="L304" title="All 3 branches covered.">                    return switch (link) {</span>
+<span class="fc" id="L305">                        case DIRECT -&gt; value;</span>
+<span class="fc" id="L306">                        case LOG -&gt; value.exp();</span>
+<span class="fc" id="L307">                        case RECIPROCAL -&gt; ScientificNativeProgram.literal(1).divide(value);</span>
+                    };
+                });
+            }
+<span class="fc" id="L311">            return new EquationModel(family, link.expression(inner), cost, parameters, prediction);</span>
         }
     }
 
+    static final class NativePredictor extends NativeSourcePredictor {
+        private final java.util.function.ToDoubleFunction&lt;double[]&gt; prediction;
+
+        private NativePredictor(java.util.function.ToDoubleFunction&lt;double[]&gt; prediction,
+                java.util.function.Supplier&lt;ScientificNativeProgram&gt; factory) {
+<span class="fc" id="L320">            super(factory);</span>
+<span class="fc" id="L321">            this.prediction = prediction;</span>
+<span class="fc" id="L322">        }</span>
+
+<span class="fc" id="L324">        @Override public double applyAsDouble(double[] row) { return prediction.applyAsDouble(row); }</span>
+    }
+
     private static String scaled(double factor, String term, boolean restricted) {
-<span class="fc bfc" id="L294" title="All 4 branches covered.">        if (restricted &amp;&amp; factor == -1) return &quot;-(&quot; + term + &quot;)&quot;;</span>
-<span class="fc bfc" id="L295" title="All 2 branches covered.">        return factor == 1 ? term : &quot;(&quot; + factor + &quot;)*&quot; + term;</span>
+<span class="fc bfc" id="L328" title="All 4 branches covered.">        if (restricted &amp;&amp; factor == -1) return &quot;-(&quot; + term + &quot;)&quot;;</span>
+<span class="fc bfc" id="L329" title="All 2 branches covered.">        return factor == 1 ? term : &quot;(&quot; + factor + &quot;)*&quot; + term;</span>
     }
 
     private static double snap(double value) {
-<span class="fc" id="L299">        double nearest = Math.rint(value);</span>
-<span class="pc bpc" id="L300" title="1 of 6 branches missed.">        return nearest != 0 &amp;&amp; Math.abs(nearest) &lt; 1e6 &amp;&amp; Math.abs(value - nearest) &lt;= 32 * Math.ulp(value)</span>
-<span class="fc" id="L301">                ? nearest : value;</span>
+<span class="fc" id="L333">        double nearest = Math.rint(value);</span>
+<span class="pc bpc" id="L334" title="1 of 6 branches missed.">        return nearest != 0 &amp;&amp; Math.abs(nearest) &lt; 1e6 &amp;&amp; Math.abs(value - nearest) &lt;= 32 * Math.ulp(value)</span>
+<span class="fc" id="L335">                ? nearest : value;</span>
     }
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

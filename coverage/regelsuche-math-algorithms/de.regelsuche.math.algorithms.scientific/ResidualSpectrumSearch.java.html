@@ -168,43 +168,26 @@ final class ResidualSpectrumSearch {
 <span class="fc" id="L168">                expression.append(&quot;+(&quot;).append(b[2 + 2 * j]).append(&quot;)*sin(&quot;).append(angle).append(&quot;)&quot;)</span>
 <span class="fc" id="L169">                        .append(&quot;+(&quot;).append(b[3 + 2 * j]).append(&quot;)*cos(&quot;).append(angle).append(&quot;)&quot;);</span>
             }
-<span class="fc" id="L171">            var coordinate = ScientificFormula.normalizedInput(feature, origin, scale);</span>
-<span class="fc" id="L172">            var predictor = coordinate.quadraticTrend(constant, b[0], b[1]);</span>
-<span class="fc bfc" id="L173" title="All 2 branches covered.">            for (int j = 0; j &lt; frequencies.length; j++) {</span>
-<span class="fc" id="L174">                var phase = ScientificFormula.literal(frequencies[j]).multiply(coordinate);</span>
-<span class="fc" id="L175">                var sine = ScientificFormula.literal(b[2 + 2 * j]).multiply(phase.sin());</span>
-<span class="fc" id="L176">                var cosine = ScientificFormula.literal(b[3 + 2 * j]).multiply(phase.cos());</span>
-<span class="fc" id="L177">                predictor = predictor.add(sine.add(cosine));</span>
-            }
-            // The existing native loop already shares the coordinate and each tone's phase.
-<span class="fc" id="L180">            predictor = predictor.withDirectEvaluator(row -&gt; {</span>
-<span class="fc" id="L181">                double t = (row[feature] - origin) / scale;</span>
-<span class="fc" id="L182">                double value = constant + b[0] * t + b[1] * t * t;</span>
-<span class="fc bfc" id="L183" title="All 2 branches covered.">                for (int j = 0; j &lt; frequencies.length; j++) {</span>
-<span class="fc" id="L184">                    double phase = frequencies[j] * t;</span>
-<span class="fc" id="L185">                    value += b[2 + 2 * j] * Math.sin(phase) + b[3 + 2 * j] * Math.cos(phase);</span>
-                }
-<span class="fc" id="L187">                return value;</span>
-            }, 7 + 7 * frequencies.length);
-<span class="fc" id="L189">            return new EquationModel(family,</span>
-<span class="fc" id="L190">                    expression.toString(), 10 + 12 * omega.length, 3 + 3 * omega.length, predictor, new SignalComponent.Periodic(feature, axis.min, axis.max, angular), tones);</span>
+<span class="fc" id="L171">            var predictor = ScientificFormula.spectralTrend(feature, origin, scale, constant, b, frequencies);</span>
+<span class="fc" id="L172">            return new EquationModel(family,</span>
+<span class="fc" id="L173">                    expression.toString(), 10 + 12 * omega.length, 3 + 3 * omega.length, predictor, new SignalComponent.Periodic(feature, axis.min, axis.max, angular), tones);</span>
         }
     }
 
     static Fit fitAt(double[] z, double[] y, double[] frequencies) {
-<span class="fc" id="L195">        return profile(columns(z, frequencies), y, frequencies);</span>
+<span class="fc" id="L178">        return profile(columns(z, frequencies), y, frequencies);</span>
     }
 
     static Fit profile(double[][] terms, double[] y, double[] frequencies) {
-<span class="fc" id="L199">        double[][] work = Arrays.stream(terms).map(double[]::clone).toArray(double[][]::new);</span>
-<span class="fc" id="L200">        double[] slopes = CenteredLeastSquares.solve(work, y.clone());</span>
-<span class="fc" id="L201">        double[] residual = y.clone();</span>
-<span class="fc bfc" id="L202" title="All 2 branches covered.">        for (int j = 0; j &lt; slopes.length; j++) {</span>
-<span class="fc bfc" id="L203" title="All 2 branches covered.">            for (int i = 0; i &lt; y.length; i++) residual[i] -= slopes[j] * terms[j][i];</span>
+<span class="fc" id="L182">        double[][] work = Arrays.stream(terms).map(double[]::clone).toArray(double[][]::new);</span>
+<span class="fc" id="L183">        double[] slopes = CenteredLeastSquares.solve(work, y.clone());</span>
+<span class="fc" id="L184">        double[] residual = y.clone();</span>
+<span class="fc bfc" id="L185" title="All 2 branches covered.">        for (int j = 0; j &lt; slopes.length; j++) {</span>
+<span class="fc bfc" id="L186" title="All 2 branches covered.">            for (int i = 0; i &lt; y.length; i++) residual[i] -= slopes[j] * terms[j][i];</span>
         }
-<span class="fc" id="L205">        double intercept = Arrays.stream(residual).average().orElseThrow();</span>
-<span class="fc bfc" id="L206" title="All 2 branches covered.">        for (int i = 0; i &lt; residual.length; i++) residual[i] -= intercept;</span>
-<span class="fc" id="L207">        return new Fit(frequencies, slopes, intercept, residual, Arrays.stream(residual).map(v -&gt; v * v).sum());</span>
+<span class="fc" id="L188">        double intercept = Arrays.stream(residual).average().orElseThrow();</span>
+<span class="fc bfc" id="L189" title="All 2 branches covered.">        for (int i = 0; i &lt; residual.length; i++) residual[i] -= intercept;</span>
+<span class="fc" id="L190">        return new Fit(frequencies, slopes, intercept, residual, Arrays.stream(residual).map(v -&gt; v * v).sum());</span>
     }
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>
