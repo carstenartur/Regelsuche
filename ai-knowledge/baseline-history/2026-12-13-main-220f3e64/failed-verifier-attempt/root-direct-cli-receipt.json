@@ -1,0 +1,79 @@
+{
+  "schema": "regelsuche.direct-verifier-invocation/v1",
+  "argv": [
+    "python3",
+    "/home/agent/regelsuche-recovery/architecture/reconstructed-checkpoint/verify_checkpoint.py",
+    "--rules",
+    "/home/agent/regelsuche-recovery/architecture/reconstructed-checkpoint/prepared-rules.json",
+    "--request",
+    "/home/agent/regelsuche-recovery/architecture/next-accepted-checkpoint-1704/request.actual.json",
+    "--stage-name",
+    "pr1704-main-220f3e644202-run-49113224404-a1",
+    "--project"
+  ],
+  "cwd": "/workspace/scratch/c44db88610aa/Regelsuche-audit",
+  "stageName": "pr1704-main-220f3e644202-run-49113224404-a1",
+  "recordedBeforeInvocationAt": "2026-12-13T14:52:36.959117+00:00",
+  "toolStartObservation": {
+    "current_time": "2026-12-13 14:52:55 UTC"
+  },
+  "toolEndObservation": {
+    "current_time": "2026-12-13 14:52:55 UTC"
+  },
+  "actualToolResult": {
+    "chunk_id": "13fbf4",
+    "wall_time_seconds": 0.335058569,
+    "exit_code": 1,
+    "original_token_count": 0,
+    "output": ""
+  },
+  "normalProcessExit": true,
+  "exitCode": 1,
+  "terminatedByTool": false,
+  "signal": null,
+  "tool": {
+    "path": "/home/agent/regelsuche-recovery/architecture/reconstructed-checkpoint/verify_checkpoint.py",
+    "bytes": 48898,
+    "sha256": "66c51bd2803ff0a6e6429b7f4df1698e4796f3f9a1801022b0e706a411b90217"
+  },
+  "profile": {
+    "path": "/home/agent/regelsuche-recovery/architecture/reconstructed-checkpoint/prepared-rules.json",
+    "bytes": 10225,
+    "sha256": "af55421683d512a8ed99ce5adaf0f162842830a70e3c0a042ac961a788ddfff4"
+  },
+  "request": {
+    "path": "/home/agent/regelsuche-recovery/architecture/next-accepted-checkpoint-1704/request.actual.json",
+    "bytes": 1649,
+    "sha256": "ce956c2c56a759a8f00e77f3b785b2850d21d2d8634b5ae056bc805ec43eaefd"
+  },
+  "after": {
+    "tool": {
+      "path": "/home/agent/regelsuche-recovery/architecture/reconstructed-checkpoint/verify_checkpoint.py",
+      "bytes": 48898,
+      "sha256": "66c51bd2803ff0a6e6429b7f4df1698e4796f3f9a1801022b0e706a411b90217"
+    },
+    "profile": {
+      "path": "/home/agent/regelsuche-recovery/architecture/reconstructed-checkpoint/prepared-rules.json",
+      "bytes": 10225,
+      "sha256": "af55421683d512a8ed99ce5adaf0f162842830a70e3c0a042ac961a788ddfff4"
+    },
+    "request": {
+      "path": "/home/agent/regelsuche-recovery/architecture/next-accepted-checkpoint-1704/request.actual.json",
+      "bytes": 1649,
+      "sha256": "ce956c2c56a759a8f00e77f3b785b2850d21d2d8634b5ae056bc805ec43eaefd"
+    }
+  },
+  "stdout": {
+    "path": "/home/agent/regelsuche-recovery/architecture/next-accepted-checkpoint-1704/root-execution/pr1704-main-220f3e644202-run-49113224404-a1/root-verifier-stdout.log",
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "stderr": {
+    "path": "/home/agent/regelsuche-recovery/architecture/next-accepted-checkpoint-1704/root-execution/pr1704-main-220f3e644202-run-49113224404-a1/root-verifier-stderr.log",
+    "bytes": 102,
+    "sha256": "806b8a0825900aebab972ecd70d5cf923d7eb32c3bae810a9cd6c74f7ce866e7"
+  },
+  "nativeProjectionExecuted": false,
+  "checkpointReadyForReview": false,
+  "failure": "GitHub reports inverted timestamps on explicitly skipped jobs; original metadata and failed stage retained."
+}

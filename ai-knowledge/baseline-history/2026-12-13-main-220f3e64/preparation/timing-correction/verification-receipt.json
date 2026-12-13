@@ -1,0 +1,107 @@
+{
+  "schema": "regelsuche.skipped-job-timing-review/v1",
+  "reviewStatus": "PENDING_INDEPENDENT_REVIEW",
+  "recordedAt": "2026-12-13T14:57:04.697655+00:00",
+  "scope": "Only verify_ci component controls; not a new whole-checkpoint verification or projection.",
+  "sourcePins": {
+    "path": "/home/agent/regelsuche-recovery/architecture/reconstructed-checkpoint/review-skipped-job-times-20261213/source-pins.json",
+    "bytes": 1513,
+    "sha256": "aaca672c3817c2afab15355c834675822ccb90d791130835734fe8bd3ec795b5"
+  },
+  "originalFailedStage": {
+    "path": "/home/agent/regelsuche-recovery/architecture/reconstructed-checkpoint/staging/pr1704-main-220f3e644202-run-49113224404-a1",
+    "verification": {
+      "path": "/home/agent/regelsuche-recovery/architecture/reconstructed-checkpoint/staging/pr1704-main-220f3e644202-run-49113224404-a1/verification.json",
+      "bytes": 808,
+      "sha256": "fedf65764cd514d65503550767a966652a9864f3e77cb76dfc6c1b29feff0c51"
+    },
+    "verified": false,
+    "nativeProjectionExecuted": false,
+    "originalFailureMessage": "Job timing is not qualified before merge"
+  },
+  "actualRawInput": {
+    "runId": 49113224404,
+    "runAttempt": 1,
+    "acceptedCommit": "220f3e6442026c65bf7e1650c7e4771dd283e4e8",
+    "runStartedAt": "2026-12-13T13:06:07Z",
+    "mergedAt": "2026-12-13T14:49:28Z",
+    "successfulJobs": 14,
+    "skippedJobs": [
+      {
+        "id": 151077557764,
+        "name": "Pinned SRBF framework qualification",
+        "started_at": "2026-12-13T13:06:08Z",
+        "completed_at": "2026-12-13T13:06:07Z"
+      },
+      {
+        "id": 151077557997,
+        "name": "Complete encoders on ${{ matrix.runner }}",
+        "started_at": "2026-12-13T13:06:08Z",
+        "completed_at": "2026-12-13T13:06:07Z"
+      },
+      {
+        "id": 151110601878,
+        "name": "Publish generated reports",
+        "started_at": "2026-12-13T14:48:40Z",
+        "completed_at": "2026-12-13T14:48:39Z"
+      }
+    ]
+  },
+  "before": {
+    "redControl": {
+      "path": "/home/agent/regelsuche-recovery/architecture/reconstructed-checkpoint/review-skipped-job-times-20261213/red-actual-raw.log",
+      "bytes": 1758,
+      "sha256": "3eb3942977d09459d9cbda1dc2530e298deb8de8fc78ca7bb75198431b6f136c"
+    },
+    "toolObservation": {
+      "path": "/home/agent/regelsuche-recovery/architecture/reconstructed-checkpoint/review-skipped-job-times-20261213/red-tool-observation.json",
+      "bytes": 463,
+      "sha256": "fdd7cdf036063de8b63bf5a4140055f068790aaa37b2556ccd8e635e1269d87f"
+    },
+    "verifierSha256AtInvocation": "66c51bd2803ff0a6e6429b7f4df1698e4796f3f9a1801022b0e706a411b90217",
+    "actualProcessExitCode": 1,
+    "result": "The unmodified real RAW input fails only the old job-ordering condition; 1 focused regression test errors."
+  },
+  "after": {
+    "focusedTests": {
+      "path": "/home/agent/regelsuche-recovery/architecture/reconstructed-checkpoint/review-skipped-job-times-20261213/green-focused-tests.log",
+      "bytes": 858,
+      "sha256": "c9b63395cbeac844b80b02c6e2ca573e6ace8fb4fac3354ddcb9d2de20be7527"
+    },
+    "toolObservation": {
+      "path": "/home/agent/regelsuche-recovery/architecture/reconstructed-checkpoint/review-skipped-job-times-20261213/green-tool-observation.json",
+      "bytes": 499,
+      "sha256": "d8ac7038951bc299a707a8ec529d12d43c8b179c1c36b6d539b1581c7165b1a2"
+    },
+    "actualProcessExitCode": 0,
+    "unittestMethods": 4,
+    "unmodifiedRealRawCaseAccepted": true,
+    "negativeInMemoryMutationCounts": {
+      "reverseTimeForAllSuccessfulJobs": 14,
+      "eitherTimestampOutsideEitherWindowForAllSkippedJobs": 12,
+      "eachRequiredSuccessAuthorityChangedToSkippedWithMatchingCheck": 14
+    },
+    "testElapsedSecondsFromUnittestLog": 0.127
+  },
+  "preservation": {
+    "protectedFileCount": 44,
+    "allProtectedFilesUnchanged": true,
+    "beforeManifest": {
+      "path": "/home/agent/regelsuche-recovery/architecture/reconstructed-checkpoint/review-skipped-job-times-20261213/protected-inputs.before.json",
+      "bytes": 11821,
+      "sha256": "f7e19552e03c7f94c3d27a239efe7c0f179e45d228fb44876aa5c69c01a1e71c"
+    },
+    "afterManifest": {
+      "path": "/home/agent/regelsuche-recovery/architecture/reconstructed-checkpoint/review-skipped-job-times-20261213/protected-inputs.after.json",
+      "bytes": 11514,
+      "sha256": "c938847cb99b2feaaa1cdc88623d6261defa4ff5b4bc276656237c94b683b2e0"
+    },
+    "sameStageDirectories": true,
+    "originalRawBytesEdited": false,
+    "nativeProjectionExecuted": false,
+    "repositoryChanged": false,
+    "baselineInstalled": false,
+    "adoptionHashMappingsRefreshed": false
+  },
+  "pending": "Fresh independent narrow review before any adoption mapping refresh or actual new staging invocation."
+}

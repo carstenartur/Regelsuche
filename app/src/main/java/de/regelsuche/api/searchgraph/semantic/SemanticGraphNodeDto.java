@@ -1,6 +1,6 @@
 package de.regelsuche.api.searchgraph.semantic;
 
-import de.regelsuche.export.layout.MathLayout;
+import de.regelsuche.presentation.MathLayout;
 import java.util.List;
 
 public record SemanticGraphNodeDto(

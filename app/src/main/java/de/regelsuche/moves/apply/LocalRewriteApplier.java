@@ -2,7 +2,7 @@ package de.regelsuche.moves.apply;
 
 import de.regelsuche.ast.Expr;
 import de.regelsuche.moves.MoveCandidateTransformationEngine;
-import de.regelsuche.moves.MoveParameter;
+import de.regelsuche.moves.model.MoveParameter;
 import de.regelsuche.moves.MoveRealizer;
 import de.regelsuche.moves.enumerate.Depth1MoveEnumerator.CandidateMove;
 import de.regelsuche.moves.enumerate.TreePosition;

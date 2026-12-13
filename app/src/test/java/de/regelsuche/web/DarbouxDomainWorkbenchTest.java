@@ -1,5 +1,7 @@
 package de.regelsuche.web;
 
+import de.regelsuche.application.discovery.DomainDiscoveryApplicationService;
+
 import de.regelsuche.sdk.discovery.DarbouxDomainProvider;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -14,9 +16,9 @@ class DarbouxDomainWorkbenchTest {
         var input = Map.<String, Object>of("providerId", "regelsuche-darboux-planar", "domainId", "darboux-planar",
             "revision", "v1", "campaignId", "workbench-oscillator", "seed", seed, "budget", "tiny");
         var loader = getClass().getClassLoader();
-        var disabled = DiscoveryDomainWorkbench.forHost(loader, "");
+        var disabled = DomainDiscoveryApplicationService.forHost(loader, "");
         assertThrows(IllegalArgumentException.class, () -> disabled.run(input));
-        var enabled = DiscoveryDomainWorkbench.forHost(loader, DarbouxDomainProvider.class.getName());
+        var enabled = DomainDiscoveryApplicationService.forHost(loader, DarbouxDomainProvider.class.getName());
         assertTrue(enabled.catalogJson().contains("darboux-planar"));
         String evidence = enabled.run(input);
         assertTrue(evidence.contains("EXACT_IDENTITIES_IN_COMPLETE_DECLARED_DOMAIN"));

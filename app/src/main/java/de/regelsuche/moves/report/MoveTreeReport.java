@@ -1,7 +1,7 @@
 package de.regelsuche.moves.report;
 
-import de.regelsuche.moves.MoveOrdinal;
-import de.regelsuche.moves.RewriteMove;
+import de.regelsuche.moves.model.MoveOrdinal;
+import de.regelsuche.moves.model.RewriteMove;
 import de.regelsuche.moves.enumerate.Depth1MoveEnumerator;
 import java.util.List;
 

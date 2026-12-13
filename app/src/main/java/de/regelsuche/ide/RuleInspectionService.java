@@ -4,7 +4,7 @@ import de.regelsuche.ide.RuleInspectionDto.Binding;
 import de.regelsuche.ide.RuleInspectionDto.PositionResult;
 import de.regelsuche.ide.RuleInspectionDto.RuleMatch;
 import de.regelsuche.moves.MoveRealizer;
-import de.regelsuche.moves.MoveParameter;
+import de.regelsuche.moves.model.MoveParameter;
 import de.regelsuche.moves.apply.LocalRewriteApplier;
 import de.regelsuche.moves.enumerate.TreeLocalMoveEnumerator;
 import de.regelsuche.moves.enumerate.TreeLocalMoveEnumerator.LocalCandidateMove;

@@ -1,0 +1,127 @@
+test_missing_every_original_numeric_field_rejected (test_verify_checkpoint.NumericAndNativeControls.test_missing_every_original_numeric_field_rejected) ... 
+  test_missing_every_original_numeric_field_rejected (test_verify_checkpoint.NumericAndNativeControls.test_missing_every_original_numeric_field_rejected) (field='estimatedContextTokens') ... FAIL
+  test_missing_every_original_numeric_field_rejected (test_verify_checkpoint.NumericAndNativeControls.test_missing_every_original_numeric_field_rejected) (field='conceptRadius') ... FAIL
+  test_missing_every_original_numeric_field_rejected (test_verify_checkpoint.NumericAndNativeControls.test_missing_every_original_numeric_field_rejected) (field='dependencyRadius') ... FAIL
+  test_missing_every_original_numeric_field_rejected (test_verify_checkpoint.NumericAndNativeControls.test_missing_every_original_numeric_field_rejected) (field='knowledgeDensity') ... FAIL
+  test_missing_every_original_numeric_field_rejected (test_verify_checkpoint.NumericAndNativeControls.test_missing_every_original_numeric_field_rejected) (field='contextLocality') ... FAIL
+  test_missing_every_original_numeric_field_rejected (test_verify_checkpoint.NumericAndNativeControls.test_missing_every_original_numeric_field_rejected) (field='compressionRatio') ... FAIL
+  test_missing_every_original_numeric_field_rejected (test_verify_checkpoint.NumericAndNativeControls.test_missing_every_original_numeric_field_rejected) (field='aiCognitiveComplexity') ... FAIL
+  test_missing_every_original_numeric_field_rejected (test_verify_checkpoint.NumericAndNativeControls.test_missing_every_original_numeric_field_rejected) (field='aiCognitiveDebt') ... FAIL
+  test_missing_every_original_numeric_field_rejected (test_verify_checkpoint.NumericAndNativeControls.test_missing_every_original_numeric_field_rejected) (field='aiContextDebt') ... FAIL
+test_missing_and_wrong_concept_radius_rejected_before_projection (test_verify_checkpoint.NumericAndNativeControls.test_missing_and_wrong_concept_radius_rejected_before_projection) ... 
+  test_missing_and_wrong_concept_radius_rejected_before_projection (test_verify_checkpoint.NumericAndNativeControls.test_missing_and_wrong_concept_radius_rejected_before_projection) (transform=<function NumericAndNativeControls.test_missing_and_wrong_concept_radius_rejected_before_projection.<locals>.<lambda> at 0x7f22673df420>) ... FAIL
+  test_missing_and_wrong_concept_radius_rejected_before_projection (test_verify_checkpoint.NumericAndNativeControls.test_missing_and_wrong_concept_radius_rejected_before_projection) (transform=<function NumericAndNativeControls.test_missing_and_wrong_concept_radius_rejected_before_projection.<locals>.<lambda> at 0x7f22673f49a0>) ... FAIL
+  test_missing_and_wrong_concept_radius_rejected_before_projection (test_verify_checkpoint.NumericAndNativeControls.test_missing_and_wrong_concept_radius_rejected_before_projection) (transform=<function NumericAndNativeControls.test_missing_and_wrong_concept_radius_rejected_before_projection.<locals>.<lambda> at 0x7f22673f4720>) ... FAIL
+
+======================================================================
+FAIL: test_missing_every_original_numeric_field_rejected (test_verify_checkpoint.NumericAndNativeControls.test_missing_every_original_numeric_field_rejected) (field='estimatedContextTokens')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/agent/regelsuche-recovery/architecture/reconstructed-checkpoint/test_verify_checkpoint.py", line 132, in test_missing_every_original_numeric_field_rejected
+    with self.assertRaisesRegex(v.VerificationError, 'Missing original numeric snapshot field'):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: VerificationError not raised
+
+======================================================================
+FAIL: test_missing_every_original_numeric_field_rejected (test_verify_checkpoint.NumericAndNativeControls.test_missing_every_original_numeric_field_rejected) (field='conceptRadius')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/agent/regelsuche-recovery/architecture/reconstructed-checkpoint/test_verify_checkpoint.py", line 132, in test_missing_every_original_numeric_field_rejected
+    with self.assertRaisesRegex(v.VerificationError, 'Missing original numeric snapshot field'):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: VerificationError not raised
+
+======================================================================
+FAIL: test_missing_every_original_numeric_field_rejected (test_verify_checkpoint.NumericAndNativeControls.test_missing_every_original_numeric_field_rejected) (field='dependencyRadius')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/agent/regelsuche-recovery/architecture/reconstructed-checkpoint/test_verify_checkpoint.py", line 132, in test_missing_every_original_numeric_field_rejected
+    with self.assertRaisesRegex(v.VerificationError, 'Missing original numeric snapshot field'):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: VerificationError not raised
+
+======================================================================
+FAIL: test_missing_every_original_numeric_field_rejected (test_verify_checkpoint.NumericAndNativeControls.test_missing_every_original_numeric_field_rejected) (field='knowledgeDensity')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/agent/regelsuche-recovery/architecture/reconstructed-checkpoint/test_verify_checkpoint.py", line 132, in test_missing_every_original_numeric_field_rejected
+    with self.assertRaisesRegex(v.VerificationError, 'Missing original numeric snapshot field'):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: VerificationError not raised
+
+======================================================================
+FAIL: test_missing_every_original_numeric_field_rejected (test_verify_checkpoint.NumericAndNativeControls.test_missing_every_original_numeric_field_rejected) (field='contextLocality')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/agent/regelsuche-recovery/architecture/reconstructed-checkpoint/test_verify_checkpoint.py", line 132, in test_missing_every_original_numeric_field_rejected
+    with self.assertRaisesRegex(v.VerificationError, 'Missing original numeric snapshot field'):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: VerificationError not raised
+
+======================================================================
+FAIL: test_missing_every_original_numeric_field_rejected (test_verify_checkpoint.NumericAndNativeControls.test_missing_every_original_numeric_field_rejected) (field='compressionRatio')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/agent/regelsuche-recovery/architecture/reconstructed-checkpoint/test_verify_checkpoint.py", line 132, in test_missing_every_original_numeric_field_rejected
+    with self.assertRaisesRegex(v.VerificationError, 'Missing original numeric snapshot field'):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: VerificationError not raised
+
+======================================================================
+FAIL: test_missing_every_original_numeric_field_rejected (test_verify_checkpoint.NumericAndNativeControls.test_missing_every_original_numeric_field_rejected) (field='aiCognitiveComplexity')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/agent/regelsuche-recovery/architecture/reconstructed-checkpoint/test_verify_checkpoint.py", line 132, in test_missing_every_original_numeric_field_rejected
+    with self.assertRaisesRegex(v.VerificationError, 'Missing original numeric snapshot field'):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: VerificationError not raised
+
+======================================================================
+FAIL: test_missing_every_original_numeric_field_rejected (test_verify_checkpoint.NumericAndNativeControls.test_missing_every_original_numeric_field_rejected) (field='aiCognitiveDebt')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/agent/regelsuche-recovery/architecture/reconstructed-checkpoint/test_verify_checkpoint.py", line 132, in test_missing_every_original_numeric_field_rejected
+    with self.assertRaisesRegex(v.VerificationError, 'Missing original numeric snapshot field'):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: VerificationError not raised
+
+======================================================================
+FAIL: test_missing_every_original_numeric_field_rejected (test_verify_checkpoint.NumericAndNativeControls.test_missing_every_original_numeric_field_rejected) (field='aiContextDebt')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/agent/regelsuche-recovery/architecture/reconstructed-checkpoint/test_verify_checkpoint.py", line 132, in test_missing_every_original_numeric_field_rejected
+    with self.assertRaisesRegex(v.VerificationError, 'Missing original numeric snapshot field'):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: VerificationError not raised
+
+======================================================================
+FAIL: test_missing_and_wrong_concept_radius_rejected_before_projection (test_verify_checkpoint.NumericAndNativeControls.test_missing_and_wrong_concept_radius_rejected_before_projection) (transform=<function NumericAndNativeControls.test_missing_and_wrong_concept_radius_rejected_before_projection.<locals>.<lambda> at 0x7f22673df420>)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/agent/regelsuche-recovery/architecture/reconstructed-checkpoint/test_verify_checkpoint.py", line 181, in test_missing_and_wrong_concept_radius_rejected_before_projection
+    with self.assertRaises(v.VerificationError):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: VerificationError not raised
+
+======================================================================
+FAIL: test_missing_and_wrong_concept_radius_rejected_before_projection (test_verify_checkpoint.NumericAndNativeControls.test_missing_and_wrong_concept_radius_rejected_before_projection) (transform=<function NumericAndNativeControls.test_missing_and_wrong_concept_radius_rejected_before_projection.<locals>.<lambda> at 0x7f22673f49a0>)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/agent/regelsuche-recovery/architecture/reconstructed-checkpoint/test_verify_checkpoint.py", line 181, in test_missing_and_wrong_concept_radius_rejected_before_projection
+    with self.assertRaises(v.VerificationError):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: VerificationError not raised
+
+======================================================================
+FAIL: test_missing_and_wrong_concept_radius_rejected_before_projection (test_verify_checkpoint.NumericAndNativeControls.test_missing_and_wrong_concept_radius_rejected_before_projection) (transform=<function NumericAndNativeControls.test_missing_and_wrong_concept_radius_rejected_before_projection.<locals>.<lambda> at 0x7f22673f4720>)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/agent/regelsuche-recovery/architecture/reconstructed-checkpoint/test_verify_checkpoint.py", line 181, in test_missing_and_wrong_concept_radius_rejected_before_projection
+    with self.assertRaises(v.VerificationError):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: VerificationError not raised
+
+----------------------------------------------------------------------
+Ran 2 tests in 0.054s
+
+FAILED (failures=12)

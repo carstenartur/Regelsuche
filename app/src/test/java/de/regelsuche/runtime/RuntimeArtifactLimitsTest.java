@@ -1,6 +1,6 @@
 package de.regelsuche.runtime;
 
-import de.regelsuche.web.StreamingJsonRequestBody;
+import de.regelsuche.http.StreamingJsonRequestBody;
 import de.regelsuche.web.WebSecurityConfig;
 import java.io.ByteArrayInputStream;
 import java.nio.charset.StandardCharsets;

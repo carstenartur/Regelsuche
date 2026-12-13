@@ -82,7 +82,7 @@ public final class DiscoveryCampaignFiveRunner {
     /**
      * Builds and writes the {@code move-tree-report.json} / {@code .md} artefacts
      * from the first successful campaign path, modelling every applied step as a
-     * countable {@link de.regelsuche.moves.RewriteMove}.
+     * countable {@link de.regelsuche.moves.model.RewriteMove}.
      */
     MoveTreeReport writeMoveTreeReport(Path outputDirectory) {
         MoveTreeReport moveTree = buildMoveTreeReport();

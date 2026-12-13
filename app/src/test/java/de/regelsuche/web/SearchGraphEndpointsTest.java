@@ -5,13 +5,20 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import de.regelsuche.api.searchgraph.SearchGraphFilter;
+import de.regelsuche.api.searchgraph.SearchGraphJsonSerializer;
+import de.regelsuche.api.searchgraph.semantic.SemanticGraphViewMode;
+import de.regelsuche.api.searchgraph.semantic.SemanticMacroStepDisplay;
+import de.regelsuche.api.searchgraph.semantic.SemanticSearchGraphJsonSerializer;
+import de.regelsuche.application.query.WorkbenchGraphQueries;
 import de.regelsuche.discovery.DiscoveredTransformation;
 import de.regelsuche.discovery.TransformationStep;
 import de.regelsuche.export.DefaultTransformationExportService;
 import de.regelsuche.graph.GraphEdge;
 import de.regelsuche.graph.InMemoryExpressionGraphStore;
 import de.regelsuche.inventory.InMemoryRuleInventoryRepository;
-import de.regelsuche.mining.MacroMoveExpansion;
+import de.regelsuche.json.JsonReader;
+import de.regelsuche.graph.replay.MacroMoveExpansion;
 import de.regelsuche.validation.CandidateProofStatus;
 import de.regelsuche.scoring.ExpressionScore;
 import de.regelsuche.transform.RewriteKind;
@@ -21,7 +28,9 @@ import java.net.HttpURLConnection;
 import java.net.URI;
 import java.nio.charset.StandardCharsets;
 import java.time.Instant;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -178,6 +187,89 @@ class SearchGraphEndpointsTest {
 
         String identityTex = get("/api/exports/identity-report.tex");
         assertTrue(identityTex.contains("\\documentclass"));
+    }
+
+    @Test
+    void graphAndExportsApplyTheLastDecodedFilter() throws IOException {
+        seedTransformations();
+        String query = "?filter=rule%3Dremove_zero&filter=rule%3Dmissing";
+        var graph = SearchGraphFilter.parse("rule=missing")
+            .apply(new WorkbenchGraphQueries(graphStore).buildSearchGraph());
+        assertTrue(graph.nodes().isEmpty());
+        assertTrue(graph.edges().isEmpty());
+        var exports = new DefaultTransformationExportService();
+        assertEquals(graphWithoutLiveMemory(SearchGraphJsonSerializer.toJson(graph)),
+            graphWithoutLiveMemory(get("/api/search-graph" + query)));
+        assertEquals(graphWithoutLiveMemory(exports.exportSearchGraphJson(graph)),
+            graphWithoutLiveMemory(get("/api/exports/search-graph.json" + query)));
+        assertEquals(exports.exportSearchGraphMermaid(graph), get("/api/exports/search-graph.mmd" + query));
+        assertEquals(exports.exportSearchGraphGraphMl(graph), get("/api/exports/search-graph.graphml" + query));
+    }
+
+    @Test
+    void emptyLastFilterRestoresTheUnfilteredGraphAcrossFormats() throws IOException {
+        seedTransformations();
+        String query = "?filter=rule%3Dmissing&filter=";
+        for (String endpoint : List.of("/api/search-graph", "/api/exports/search-graph.json")) {
+            assertEquals(graphWithoutLiveMemory(get(endpoint)),
+                graphWithoutLiveMemory(get(endpoint + query)), endpoint);
+        }
+        for (String endpoint : List.of("/api/exports/search-graph.mmd", "/api/exports/search-graph.graphml")) {
+            assertEquals(get(endpoint), get(endpoint + query), endpoint);
+        }
+    }
+
+    private Map<String, Object> graphWithoutLiveMemory(String json) {
+        Map<String, Object> graph = new LinkedHashMap<>(new JsonReader(json).readObject());
+        Map<?, ?> stats = new LinkedHashMap<>((Map<?, ?>) graph.get("stats"));
+        // The existing response samples process memory separately for each request.
+        Object memory = stats.remove("memoryUsage");
+        assertTrue(memory instanceof Number && ((Number) memory).longValue() > 0);
+        graph.put("stats", stats);
+        return graph;
+    }
+
+    @Test
+    void semanticGraphAndExportsShareDecodedOptions() throws IOException {
+        seedTransformations();
+        String query = "?mode=raw&mode=main%2Dpath&showMacroSteps=docs"
+            + "&showLowSignal=YES&showAlternatives=0&showVariants=1"
+            + "&maxAlternatives=3&maxVariantsPerCluster=2&pathId=path%2D2";
+        var graph = new WorkbenchGraphQueries(graphStore).buildSemanticSearchGraph(
+            SemanticGraphViewMode.MAIN_PATH, SemanticMacroStepDisplay.DIDACTIC,
+            true, false, true, 3, 2, "path-2");
+        String expected = SemanticSearchGraphJsonSerializer.toJson(graph);
+        assertEquals(expected, get("/api/search-graph/semantic" + query));
+        assertEquals(expected, get("/api/exports/search-graph-semantic.json" + query));
+        assertEquals(SemanticSearchGraphJsonSerializer.toMermaid(graph),
+            get("/api/exports/search-graph-semantic.mmd" + query));
+    }
+
+    @Test
+    void semanticGraphKeepsDefaultsAndLimitsAcrossExports() throws IOException {
+        seedTransformations();
+        for (String query : List.of("",
+                "?mode=unknown&showMacroSteps=unknown&maxAlternatives=bad&maxVariantsPerCluster=2147483648",
+                "?maxAlternatives=3&maxAlternatives=&maxVariantsPerCluster=5&maxVariantsPerCluster=",
+                "?maxAlternatives=-1&maxVariantsPerCluster=-1")) {
+            String body = get("/api/search-graph/semantic" + query);
+            Map<?, ?> view = (Map<?, ?>) new JsonReader(body).readObject().get("view");
+            assertEquals("SEMANTIC", view.get("mode"), query);
+            assertEquals("COMPACT", view.get("showMacroSteps"), query);
+            assertEquals(false, view.get("showLowSignal"), query);
+            assertEquals(true, view.get("showAlternatives"), query);
+            assertEquals(false, view.get("showVariants"), query);
+            int alternatives = query.contains("-1") ? 0 : 12;
+            int variants = query.contains("-1") ? 0 : 8;
+            assertEquals(alternatives, ((Number) view.get("maxAlternatives")).intValue(), query);
+            assertEquals(variants, ((Number) view.get("maxVariantsPerCluster")).intValue(), query);
+            assertEquals(body, get("/api/exports/search-graph-semantic.json" + query), query);
+            var graph = new WorkbenchGraphQueries(graphStore).buildSemanticSearchGraph(
+                SemanticGraphViewMode.SEMANTIC, SemanticMacroStepDisplay.COMPACT,
+                false, true, false, alternatives, variants, "");
+            assertEquals(SemanticSearchGraphJsonSerializer.toMermaid(graph),
+                get("/api/exports/search-graph-semantic.mmd" + query), query);
+        }
     }
 
     private void seedTransformations() {

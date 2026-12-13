@@ -3,8 +3,8 @@ package de.regelsuche.moves.enumerate;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import de.regelsuche.moves.MoveParameter;
-import de.regelsuche.moves.MoveParameterKind;
+import de.regelsuche.moves.model.MoveParameter;
+import de.regelsuche.moves.model.MoveParameterKind;
 import java.util.List;
 import org.junit.jupiter.api.Test;
 

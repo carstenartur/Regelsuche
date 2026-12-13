@@ -1,6 +1,6 @@
 package de.regelsuche.ide;
 
-import de.regelsuche.moves.MoveParameter;
+import de.regelsuche.moves.model.MoveParameter;
 import de.regelsuche.moves.enumerate.TreeLocalMoveEnumerator.LocalCandidateMove;
 import de.regelsuche.moves.enumerate.TreePosition;
 import java.util.List;

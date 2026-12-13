@@ -122,10 +122,10 @@ Aktualisieren der Zeilennummern erhalten.
 | HTTP-Vertrag | OpenAPI 3.1 und lokale Swagger UI |
 | aktueller Forschungsstand | `discovery-status.md` |
 | Capability-/Claim-Status | generierte Capability-Matrix und Evidence |
-| Modul- und Dependency-Grenzen | Gradle, `module-structure.md`, `dependency-rules.md` |
+| Modul- und Dependency-Grenzen | Maven-POMs, `module-structure.md`, `dependency-rules.md` |
 | Architekturentscheidungen | ADRs unter `docs/adr/` |
 | JSON-Strukturen | versionierte Schemas unter `docs/schemas/` |
-| Test- und CI-Semantik | Gradle, JUnit und `scripts/` im Checkout |
+| Test- und CI-Semantik | Maven, JUnit und versionierte Java-/Python-Verifier im Checkout |
 
 Eine Seite verweist auf die verbindliche Quelle, statt eine zweite, später
 abweichende Kopie zu pflegen.

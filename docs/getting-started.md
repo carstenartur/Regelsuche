@@ -1,12 +1,28 @@
 # Getting Started
 
-Ohne Installation: [aufgezeichnete Browserdemo](demos/recorded-discovery.html).
-Externe Java-Integration: [veröffentlichtes SDK 0.5.4 mit Maven-Beispiel](java-sdk-quickstart.md).
+Ohne Installation: [aufgezeichnete Browserdemo](https://carstenartur.github.io/Regelsuche/demos/recorded-discovery.html).
+Externe Java-Integration: [veröffentlichtes SDK 0.5.5 mit Maven-Beispiel](java-sdk-quickstart.md).
 English overview: [Start here](start-here.md).
 
-Diese Anleitung führt von einem leeren Checkout zur ersten nachvollziehbaren
-Suche. Für die Standarddemo sind weder PostgreSQL noch Neo4j oder ein externer
-Solver erforderlich.
+Diese Anleitung beschreibt den **aktuellen Quellstand 0.5.6-SNAPSHOT** und
+führt zur ersten nachvollziehbaren Suche. Für die Standarddemo sind weder
+PostgreSQL noch Neo4j oder ein externer Solver erforderlich. Der
+[Release-Einstieg im README](../README.md#schnellstart) baut ausdrücklich die
+veröffentlichten **v0.5.5-Quellen**; [Release und Entwicklung](discovery-status.md)
+bleiben getrennt.
+
+## Quellcheckout vorbereiten
+
+Mit Git erhältst du den aktuellen Entwicklungsstand:
+
+```bash
+git clone --depth 1 https://github.com/carstenartur/Regelsuche.git
+cd Regelsuche
+```
+
+Alle folgenden Befehle beginnen in diesem Verzeichnis. Wenn ein Checkout schon
+vorliegt, verwende dessen eigene Anleitung und Version. Für einen reinen
+SDK-Consumer genügt der [Maven-Schnellstart](java-sdk-quickstart.md).
 
 ## Voraussetzungen
 

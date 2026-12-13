@@ -14,8 +14,8 @@ import de.regelsuche.evolution.ExactFinitePolynomialPlanCandidateEvidenceVerifie
 import de.regelsuche.evolution.ExactFinitePolynomialPlanReplayArtifactVerifier.LoadedArtifact;
 import de.regelsuche.graph.*;
 import de.regelsuche.math.algorithms.equivalence.ExactFinitePolynomialHoleSolver.HoleDomain;
-import de.regelsuche.mining.MacroMoveExpansion;
-import de.regelsuche.mining.MacroMoveStatistics;
+import de.regelsuche.graph.replay.MacroMoveExpansion;
+import de.regelsuche.graph.replay.MacroMoveStatistics;
 import de.regelsuche.persistence.JsonFileExpressionGraphStore;
 import de.regelsuche.scoring.ExpressionScorer;
 import de.regelsuche.search.program.RewritePrograms;

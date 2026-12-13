@@ -73,7 +73,7 @@ record RewriteResult(
 )
 ```
 
-`rule` is a `RewriteMove` (existing type in `de.regelsuche.moves`) constructed
+`rule` is a `RewriteMove` (shared value in `de.regelsuche.moves.model`) constructed
 from the candidate's kind, parameter, and the before/after pair. It carries the
 `moveId`, `ordinal`, and `assumptions` that the search infrastructure already
 expects.

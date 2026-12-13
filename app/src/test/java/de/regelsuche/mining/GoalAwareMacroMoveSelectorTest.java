@@ -6,7 +6,6 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import de.regelsuche.inventory.InMemoryRuleInventoryRepository;
 import de.regelsuche.inventory.ReusableRule;
-import de.regelsuche.mining.RuleStatus;
 import de.regelsuche.validation.CandidateProofStatus;
 import java.time.Instant;
 import java.util.List;
