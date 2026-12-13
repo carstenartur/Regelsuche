@@ -40,6 +40,23 @@ class CoveragePagesContractTest {
         assertEquals("coverage (lines)", badge.path("label").asText());
     }
 
+    @Test
+    void mavenPublicationRequiresMavenMeasurementsAndIgnoresLegacyOutputs() throws Exception {
+        fixture();
+        Path nativeGate = temporary.resolve("regelsuche-quality-aggregate/target/reports/coverage/coverage-report.json");
+        Path nativeReport = temporary.resolve(MODULE + "/target/site/jacoco/jacoco.xml");
+        Files.createDirectories(nativeGate.getParent());
+        Files.createDirectories(nativeReport.getParent());
+        Files.move(temporary.resolve("build/reports/quality/coverage-report.json"), nativeGate);
+        Files.move(canonical(), nativeReport);
+        write("build/reports/quality/coverage-report.json", "stale invalid Gradle data");
+        assertEquals("90.00", CoveragePages.writeBadge(temporary, temporary.resolve("public/coverage"),
+            CoveragePages.Gate.read(temporary, true), true));
+        Files.delete(nativeReport);
+        assertThrows(IOException.class, () -> CoveragePages.writeBadge(temporary, temporary.resolve("public/coverage"),
+            CoveragePages.Gate.read(temporary, true), true));
+    }
+
     @ParameterizedTest
     @ValueSource(strings = {"missing-group", "duplicate-group", "different-counts", "aggregate-drift",
         "failed-gate", "missing-html", "missing-canonical", "duplicate-counter", "duplicate-gate-module",
@@ -93,7 +110,7 @@ class CoveragePagesContractTest {
         int end = workflow.indexOf("\n  publish-pages:", start);
         String verification = workflow.substring(start, end);
         int coverageGate = verification.indexOf("mvn --batch-mode --no-transfer-progress -pl regelsuche-quality\n"
-            + "          -Pverify-cross-authority-coverage -Dregelsuche.coverage.publish=true -DskipTests verify");
+            + "          -Pverify-maven-coverage -DskipTests verify");
         assertTrue(coverageGate >= 0);
         assertTrue(coverageGate < verification.indexOf("Collect complete checkout-owned quality acceptance evidence"));
         assertFalse(verification.contains("scripts/generate-ci-pages.py"));
@@ -101,11 +118,10 @@ class CoveragePagesContractTest {
         assertFalse(workflow.contains("NativeCodeCoverage"));
         assertFalse(workflow.contains("code-quality: write"));
         assertFalse(workflow.contains("nativeCoverageRuntime"));
-        String adapter = Files.readString(root.resolve("regelsuche-quality/build.gradle"));
-        assertTrue(adapter.contains("reports/quality/coverage-report-runtime"));
-        assertTrue(adapter.contains("REGELSUCHE_SEPARATE_SYMPY_RUNTIME_AUTHORITY"));
-        assertTrue(adapter.contains("args '--tests-only'"));
-        assertTrue(adapter.contains("dependsOn ':verifyCoverageRegression'"));
+        assertTrue(verification.contains("name: maven-full-reactor-verification"));
+        assertTrue(verification.contains("path: build/authority-evidence/maven"));
+        assertFalse(verification.contains("gradle-verification"));
+        assertFalse(verification.contains("./gradlew"));
     }
 
     private void fixture() throws Exception {

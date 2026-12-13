@@ -254,12 +254,6 @@ jobs:
           server-username: CENTRAL_USERNAME
           server-password: CENTRAL_PASSWORD
 
-      - name: Install pinned GraalPy packaging prerequisite
-        run: |
-          set -euo pipefail
-          sudo apt-get update
-          sudo apt-get install -y --no-install-recommends patchelf=0.14.3-1
-
       - name: Load only a successful preparation from this workflow
         env:
           VERSION: ${{ inputs.release_version }}

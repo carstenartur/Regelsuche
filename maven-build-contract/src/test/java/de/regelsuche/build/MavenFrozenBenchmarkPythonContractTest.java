@@ -31,7 +31,7 @@ class MavenFrozenBenchmarkPythonContractTest {
     private static final String PYTHON = "python:3.12.12-slim-bookworm@sha256:"
         + "593bd06efe90efa80dc4eee3948be7c0fde4134606dd40d8dd8dbcade98e669c";
     private static final Set<String> FILES = Set.of("Dockerfile.external-polynomial",
-        "Dockerfile.external-python", "Dockerfile.native-scalar");
+        "Dockerfile.external-python", "Dockerfile.native-scalar", "Dockerfile.maven-verification");
     private static final Pattern FROM = Pattern.compile("(?im)^\\s*FROM\\s+(?:--platform=\\S+\\s+)?(\\S+)");
 
     @Test
@@ -42,7 +42,7 @@ class MavenFrozenBenchmarkPythonContractTest {
     }
 
     @Test
-    void theExplicitThreeImageScopeRemainsEligibleForJavaUpdates(@TempDir Path temporary) throws IOException {
+    void theExplicitFourImageScopeRemainsEligibleForJavaUpdates(@TempDir Path temporary) throws IOException {
         fixture(temporary);
         assertDoesNotThrow(() -> verify(temporary));
     }
@@ -93,12 +93,12 @@ class MavenFrozenBenchmarkPythonContractTest {
     void newPythonImageRequiresAnExplicitOwnershipReview(@TempDir Path temporary) throws IOException {
         fixture(temporary);
         Files.writeString(temporary.resolve("Dockerfile.new-python"), "FROM " + PYTHON + "\n");
-        violation(temporary, "exactly the three benchmark images");
+        violation(temporary, "exactly the four benchmark and verifier images");
     }
 
     private static void verify(Path root) throws IOException {
         Map<String, List<String>> pythonImages = pythonImages(root);
-        require(pythonImages.keySet().equals(FILES), "Python ownership requires exactly the three benchmark images");
+        require(pythonImages.keySet().equals(FILES), "Python ownership requires exactly the four benchmark and verifier images");
         JsonNode declarations = JSON.readTree(root.resolve(POLICY).toFile()).required("files");
         for (String file : FILES) {
             require(pythonImages.get(file).equals(List.of(PYTHON)), "retained Python image changed: " + file);

@@ -14,32 +14,8 @@ class MavenEmbeddedGraalPyMemoryContractTest {
   void nativeRuntimeQualificationUsesBoundedHeapAndExplicitForkPolicies()
       throws IOException {
     Path root = repositoryRoot();
-    String gradle = Files.readString(
-        root.resolve("regelsuche-math-sympy/build.gradle"));
     String maven = Files.readString(
         root.resolve("regelsuche-math-sympy/pom.xml"));
-
-    assertTrue(
-        gradle.contains("def embeddedRuntimeInitialHeap = '512m'"),
-        "Gradle must declare the embedded-runtime initial heap once");
-    assertTrue(
-        gradle.contains("def embeddedRuntimeMaximumHeap = '2g'"),
-        "Gradle must declare the bounded embedded-runtime maximum heap once");
-    assertTrue(
-        gradle.contains("minHeapSize = embeddedRuntimeInitialHeap"),
-        "Gradle tests must use the declared initial heap");
-    assertTrue(
-        gradle.contains("maxHeapSize = embeddedRuntimeMaximumHeap"),
-        "Gradle tests must use the declared maximum heap");
-    assertTrue(
-        gradle.contains("forkEvery = 1"),
-        "Gradle must retire native runtime state between lifecycle test classes");
-    assertTrue(
-        gradle.contains("\"-Xms${embeddedRuntimeInitialHeap}\""),
-        "JMH must use the same initial heap contract");
-    assertTrue(
-        gradle.contains("\"-Xmx${embeddedRuntimeMaximumHeap}\""),
-        "JMH must use the same maximum heap contract");
 
     assertTrue(
         maven.contains(
@@ -51,34 +27,35 @@ class MavenEmbeddedGraalPyMemoryContractTest {
     assertTrue(
         maven.contains("<reuseForks>true</reuseForks>"),
         "Maven must preserve one JaCoCo-complete worker with the enlarged heap");
+    String worker = runtimeWorker(root);
+    assertTrue(worker.contains("for (String name : classes) {")
+        && worker.contains("worker.execInContainer(\"java\", \"--enable-native-access=ALL-UNNAMED\", \"-Xms512m\", \"-Xmx2g\", JVM_AGENT,"),
+        "every native runtime class must execute in a fresh bounded JVM with coverage");
+    assertTrue(worker.contains("\"--select-class=\" + PACKAGE + \".\" + name"),
+        "the isolated worker must retire native state between lifecycle test classes");
+    assertTrue(benchmarkWorker(root).contains(
+        "\"-jvmArgs\", \"--enable-native-access=ALL-UNNAMED -Xms512m -Xmx2g -Dregelsuche.sympy.python=/usr/local/bin/python\""),
+        "actual JMH forks must preserve the same bounded heap and native-access authority");
   }
 
   @Test
-  void jmhReceivesThePinnedControlInterpreterWithoutExecTaskApis()
+  void jmhReceivesThePinnedContainerInterpreter()
       throws IOException {
     Path root = repositoryRoot();
-    String gradle = Files.readString(
-        root.resolve("regelsuche-math-sympy/build.gradle"));
+    String worker = benchmarkWorker(root);
     String processEngine = Files.readString(root.resolve(
         "regelsuche-math-sympy/src/main/java/de/regelsuche/math/sympy/"
             + "ProcessSymPyFactorizationEngine.java"));
 
-    assertTrue(
-        gradle.contains("def symPyPythonProperty = 'regelsuche.sympy.python'"),
-        "Gradle must name the JVM property shared with the process engine");
-    assertTrue(
-        gradle.contains(
-            "\"-D${symPyPythonProperty}=${verificationPython.get().asFile.absolutePath}\""),
-        "the JMH fork must receive the prepared CPython executable as a JVM property");
-    assertTrue(
-        gradle.contains("tasks.named('jmh') { task ->")
-            && gradle.contains(
-                "task.dependsOn rootProject.tasks.named('prepareVerificationEnvironment')"),
-        "JMH must prepare the pinned verification environment before it starts");
-    assertTrue(
-        !gradle.contains(
-            "tasks.named('jmh') { task ->\n    configureTestProcessBaseline(task)"),
-        "JMHTask must not be configured through the unsupported environment method");
+    assertTrue(worker.contains("-Dregelsuche.sympy.python=/usr/local/bin/python"),
+        "the JMH fork must receive the pinned worker interpreter as a JVM property");
+    assertTrue(worker.contains("root.resolve(\"Dockerfile.external-python\")")
+        && worker.contains("root.resolve(\"regelsuche-sympy-jmh/requirements.txt\")")
+        && worker.indexOf("worker.start();") < worker.indexOf("worker.execInContainer(\"java\""),
+        "the pinned interpreter and locked packages must be provisioned before measurement");
+    String image = Files.readString(root.resolve("Dockerfile.external-python"));
+    assertTrue(image.contains("--no-deps --require-hashes -r /tmp/requirements.txt"),
+        "the control interpreter must use the hash-bound package closure");
     assertTrue(
         processEngine.contains(
             "public static final String PYTHON_EXECUTABLE_PROPERTY ="),
@@ -90,23 +67,21 @@ class MavenEmbeddedGraalPyMemoryContractTest {
   }
 
   @Test
-  void jmhUberJarRetainsTruffleMultiReleaseSemantics()
-      throws IOException {
+  void jmhRetainsOriginalDependencyJarsAndTheirMultiReleaseSemantics()
+      throws Exception {
     Path root = repositoryRoot();
-    String gradle = Files.readString(
-        root.resolve("regelsuche-math-sympy/build.gradle"));
-
-    assertTrue(
-        gradle.contains("tasks.named('jmhJar') { task ->"),
-        "the repackaged JMH runtime must configure its aggregate manifest");
-    assertTrue(
-        gradle.contains(
-            "task.manifest.attributes 'Multi-Release': 'true'"),
-        "Truffle's META-INF/versions classes require the standard multi-release marker");
-    assertTrue(
-        gradle.contains(
-            "Truffle ships version-specific implementations under META-INF/versions"),
-        "the non-obvious uber-JAR requirement must remain documented next to the build fix");
+    var model = MavenVersionTestSupport.model(root.resolve("regelsuche-sympy-jmh/pom.xml"));
+    var staging = MavenVersionTestSupport.plugin(model, "org.apache.maven.plugins:maven-dependency-plugin");
+    assertTrue(MavenVersionTestSupport.elements(staging, "goal").stream()
+        .anyMatch(goal -> "copy-dependencies".equals(goal.getTextContent().trim())));
+    String pom = Files.readString(root.resolve("regelsuche-sympy-jmh/pom.xml"));
+    assertTrue(pom.contains("<includeScope>runtime</includeScope><includeTypes>jar</includeTypes>"));
+    assertFalse(pom.contains("maven-shade-plugin") || pom.contains("maven-assembly-plugin"),
+        "the worker must keep original Truffle manifests and META-INF/versions entries");
+    String worker = benchmarkWorker(root);
+    assertTrue(worker.contains("target.resolve(\"benchmark-lib\")), \"/benchmark/lib\"")
+        && worker.contains("\"/benchmark/benchmarks.jar:/benchmark/lib/*\""),
+        "measurement must use the copied original runtime JARs rather than a flattened archive");
   }
 
   @Test
@@ -150,5 +125,15 @@ class MavenEmbeddedGraalPyMemoryContractTest {
         configured,
         "Maven must expose maven.multiModuleProjectDirectory to tests");
     return Path.of(configured).toAbsolutePath().normalize();
+  }
+
+  private static String runtimeWorker(Path root) throws IOException {
+    return Files.readString(root.resolve(
+        "regelsuche-math-sympy/src/maven-test/java/de/regelsuche/math/sympy/SympyRuntimeContainerIT.java"));
+  }
+
+  private static String benchmarkWorker(Path root) throws IOException {
+    return Files.readString(root.resolve(
+        "regelsuche-sympy-jmh/src/test/java/de/regelsuche/benchmark/SympyFactorizationContainerIT.java"));
   }
 }

@@ -47,12 +47,15 @@ class MavenFrozenReproductionEnvironmentContractTest {
     private static final String INDEPENDENT_V4_DOCKERFILE =
         "reproduction/environments/v4/Dockerfile.reproduction";
     private static final String V4_DESCRIPTOR = "reproduction/environments/v4/environment.json";
+    private static final String INDEPENDENT_V5_DOCKERFILE = "reproduction/environments/v5/Dockerfile.reproduction";
+    private static final String V5_IMAGE = "eclipse-temurin:25.0.5.1_2-jdk-noble@sha256:"
+        + "e1a6ad3d4280bd8c0e501c240b51c85534caf2322a2ae9156fc64ed263f3892f";
     private static final String WRAPPER_PROPERTIES = "gradle/wrapper/gradle-wrapper.properties";
     private static final String WRAPPER_JAR = "gradle/wrapper/gradle-wrapper.jar";
     private static final Set<String> FROZEN_DOCKERFILES = Set.of(
         "Dockerfile.target-free-held-out-reproduction", "reproduction/Dockerfile.reproduction",
         "Dockerfile.safe-runtime-qualification", INDEPENDENT_V2_DOCKERFILE, INDEPENDENT_V3_DOCKERFILE,
-        INDEPENDENT_V4_DOCKERFILE);
+        INDEPENDENT_V4_DOCKERFILE, INDEPENDENT_V5_DOCKERFILE);
     // Original five v1 identities retained at 8afeda1a538c6726b0f6b8a6c8014dfcced0fbe2.
     // Additive public runtime definition/schema retained at fc55f6cffe5d69bd2e517d0e36bdb0d5f5de4812.
     // Future environments add a new version; they never replace these identities.
@@ -102,19 +105,26 @@ class MavenFrozenReproductionEnvironmentContractTest {
         "docs/schemas/regelsuche-independent-reproduction-receipt-v4.schema.json",
         "810b9e604096226f573023db33eb90da59f74ebe9740f8d8ebf9812d7bbfe56f");
 
+    private static final Map<String, String> V5_SHA256 = Map.of(
+        INDEPENDENT_V5_DOCKERFILE, "267072cbcdc7d4b3ef0d17bdf5007bf9360972db608caf0b126b960080fb9b92",
+        "reproduction/environments/v5/environment.json", "b01be07b4e95d9702647ef69072bb290435b010bba80a1ef38e300f93d7446f3",
+        "docs/schemas/regelsuche-independent-reproduction-artifact-v5.schema.json", "defa567cb62a1cce92471f30627218d1f3127631d1c8ff7a5a7be8927f79c957",
+        "docs/schemas/regelsuche-independent-reproduction-receipt-v5.schema.json", "16f8cc0800db23f437de30bfdd937d88af175f1c88a4cf8e91521f413e57cb8f");
+
     @Test
     void repositorySeparatesRoutineImagesFromFrozenV1Evidence() throws IOException {
         var result = evaluate(repositoryRoot());
         assertTrue(result.violations().isEmpty(), result.violations().toString());
         assertEquals(Set.of("Dockerfile", "Dockerfile.autopilot", "Dockerfile.comparative-benchmarks",
             "Dockerfile.external-proofs", "Dockerfile.external-polynomial", "Dockerfile.external-python",
+            "Dockerfile.maven-verification", "Dockerfile.maven-public-reproduction",
             "Dockerfile.native-scalar", "Dockerfile.proof", "Dockerfile.release-readiness",
             "Dockerfile.visual-regression", "Dockerfile.walkthrough"),
             result.routineDockerfiles());
     }
 
     @Test
-    void activeGradleWrapperMatchesFrozenV4EnvironmentBeforeExpensiveBuilds() throws IOException {
+    void historicalGradleWrapperMatchesFrozenV4EnvironmentBeforeArchiveVerification() throws IOException {
         var violations = wrapperViolations(repositoryRoot());
         assertTrue(violations.isEmpty(), violations.toString());
     }
@@ -282,7 +292,7 @@ class MavenFrozenReproductionEnvironmentContractTest {
     @ParameterizedTest
     @ValueSource(strings = {"Dockerfile.target-free-held-out-reproduction", "reproduction/Dockerfile.reproduction",
         "Dockerfile.safe-runtime-qualification", INDEPENDENT_V2_DOCKERFILE, INDEPENDENT_V3_DOCKERFILE,
-        INDEPENDENT_V4_DOCKERFILE})
+        INDEPENDENT_V4_DOCKERFILE, INDEPENDENT_V5_DOCKERFILE})
     void removingAnyFrozenExclusionFailsClosed(String removed, @TempDir Path temporary)
             throws IOException {
         fixture(temporary);
@@ -311,7 +321,8 @@ class MavenFrozenReproductionEnvironmentContractTest {
             throws IOException {
         fixture(temporary);
         for (String path : FROZEN_DOCKERFILES) {
-            replaceImageAndPolicy(temporary, path, V1_IMAGE, "example/new-environment:25.0.5");
+            replaceImageAndPolicy(temporary, path, path.equals(INDEPENDENT_V5_DOCKERFILE) ? V5_IMAGE : V1_IMAGE,
+                "example/new-environment:25.0.5");
         }
 
         assertViolation(temporary, "v1 bytes changed");
@@ -375,12 +386,24 @@ class MavenFrozenReproductionEnvironmentContractTest {
     }
 
     @ParameterizedTest
-    @ValueSource(strings = {"v2", "v3", "v4"})
+    @ValueSource(strings = {
+        INDEPENDENT_V5_DOCKERFILE, "reproduction/environments/v5/environment.json",
+        "docs/schemas/regelsuche-independent-reproduction-artifact-v5.schema.json",
+        "docs/schemas/regelsuche-independent-reproduction-receipt-v5.schema.json"})
+    void v5MavenEnvironmentBytesAreFrozen(String relative, @TempDir Path temporary) throws IOException {
+        fixture(temporary);
+        Path path = temporary.resolve(relative);
+        Files.writeString(path, Files.readString(path) + "\n");
+        assertViolation(temporary, "v5 bytes changed: " + relative);
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"v2", "v3", "v4", "v5"})
     void imageAndPolicyUpdateCannotRedefineVersionedEnvironment(
             String version, @TempDir Path temporary) throws IOException {
         fixture(temporary);
         String relative = "reproduction/environments/" + version + "/Dockerfile.reproduction";
-        replaceImageAndPolicy(temporary, relative, V1_IMAGE, "example/new-environment:25.0.5");
+        replaceImageAndPolicy(temporary, relative, version.equals("v5") ? V5_IMAGE : V1_IMAGE, "example/new-environment:25.0.5");
 
         assertViolation(temporary, version + " bytes changed: " + relative);
         assertViolation(temporary, version + " image policy changed: " + relative);
@@ -472,8 +495,10 @@ class MavenFrozenReproductionEnvironmentContractTest {
             if (Path.of(path).getParent() == null && !exclusions.contains(path)) routine.add(path);
         });
         for (String path : FROZEN_DOCKERFILES) {
-            if (!policy.path(path).equals(JSON.createArrayNode().add(V1_IMAGE))) {
-                String version = INDEPENDENT_V4_DOCKERFILE.equals(path) ? "v4"
+            String expectedImage = INDEPENDENT_V5_DOCKERFILE.equals(path) ? V5_IMAGE : V1_IMAGE;
+            if (!policy.path(path).equals(JSON.createArrayNode().add(expectedImage))) {
+                String version = INDEPENDENT_V5_DOCKERFILE.equals(path) ? "v5"
+                    : INDEPENDENT_V4_DOCKERFILE.equals(path) ? "v4"
                     : INDEPENDENT_V3_DOCKERFILE.equals(path) ? "v3"
                     : INDEPENDENT_V2_DOCKERFILE.equals(path) ? "v2" : "v1";
                 violations.add(version + " image policy changed: " + path);
@@ -483,6 +508,7 @@ class MavenFrozenReproductionEnvironmentContractTest {
         checkFrozenBytes(root, V2_SHA256, "v2", violations);
         checkFrozenBytes(root, V3_SHA256, "v3", violations);
         checkFrozenBytes(root, V4_SHA256, "v4", violations);
+        checkFrozenBytes(root, V5_SHA256, "v5", violations);
         return new Evaluation(Set.copyOf(routine), List.copyOf(violations));
     }
 
@@ -504,6 +530,7 @@ class MavenFrozenReproductionEnvironmentContractTest {
         paths.addAll(V2_SHA256.keySet());
         paths.addAll(V3_SHA256.keySet());
         paths.addAll(V4_SHA256.keySet());
+        paths.addAll(V5_SHA256.keySet());
         paths.addAll(List.of(DEPENDABOT, IMAGE_POLICY, "Dockerfile"));
         for (String relative : paths) {
             Path target = destination.resolve(relative);

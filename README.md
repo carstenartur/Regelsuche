@@ -61,18 +61,22 @@ docker run --rm -p 127.0.0.1:8080:8080 regelsuche
 Danach `http://127.0.0.1:8080/` öffnen. Die Bindung an `127.0.0.1` hält die
 Demo lokal; sie verwendet HTTP ohne Anmeldung.
 
-Ohne Docker genügt für den vorhandenen Entwicklungslauncher JDK 25:
+Mit JDK 25 und Maven 3.9.9+ lässt sich die Workbench auch lokal starten:
 
 ```bash
-./gradlew run
+mvn --batch-mode --no-transfer-progress -pl app -am -DskipTests package
+java --enable-native-access=ALL-UNNAMED \
+  -cp "app/target/classes:$(cat app/target/runtime-classpath.txt)" \
+  de.regelsuche.App serve --host 127.0.0.1 --port 8080
 ```
 
-Der Java-Produktbuild besitzt inzwischen einen vollständigen Maven-Reaktor:
-`mvn --batch-mode --no-transfer-progress test` führt die normalen JUnit-Tests
-mit JDK 25 und Maven 3.9.9+ aus; `mvn package` erzeugt die Distributionen unter
-`app/target/`. Die bestehenden Gradle-/Reproduktions-Gates bleiben während der
-Migration zusätzlich erforderlich. [Build- und Modulstand](docs/module-structure.md)
-und [Testing](docs/testing.md) unterscheiden diese Prüfumfänge.
+Maven ist das maßgebliche Buildsystem. `mvn test` führt die normalen
+JUnit-Tests aus; `mvn package` erzeugt die Distributionen unter `app/target/`.
+Das Vollprofil `mvn -Pfull verify` schließt die Container-, Qualitäts- und
+Reproduktionsprüfungen ein. Dafür wird zusätzlich Docker benötigt.
+[Build- und Modulstand](docs/module-structure.md), [Testing](docs/testing.md)
+und die [Zuordnung der Prüfungen zu Maven](docs/maven-verification-migration.md)
+beschreiben die jeweiligen Prüfumfänge.
 
 Der vollständige Einstieg einschließlich Sicherheitshinweisen und
 Fehlerdiagnose steht in [Getting Started](docs/getting-started.md).
@@ -732,10 +736,10 @@ Details und Produktionsgrenzen stehen in
 
 | Modus | Zweck | Start |
 | --- | --- | --- |
-| Standarddemo | lokale Workbench ohne externe Infrastruktur | `docker run` oder `./gradlew run` |
+| Standarddemo | lokale Workbench ohne externe Infrastruktur | `docker run` oder Maven-Paketierung und `App serve` wie im Schnellstart |
 | Full Mode | PostgreSQL, Hibernate ORM/Search und optionale Neo4j-Provenienz | `docker compose up --build` |
 | Proof-Image | Z3 und cvc5; Lean optional | `Dockerfile.proof` |
-| Forschungsreproduktion | Evidence- und Containerverträge aus dem Checkout | `./gradlew --no-configuration-cache ciCheck` und spezialisierte Reproduktionstasks |
+| Forschungsreproduktion | Evidence- und Containerverträge aus dem Checkout | `mvn -Pfull verify` und die dokumentierten Maven-Qualifikationsprofile |
 
 Die lokale Demo verwendet HTTP ohne Anmeldung. Für externe Erreichbarkeit sind
 authentifiziertes TLS, eigene Zugangsdaten und eine geeignete Betriebsumgebung
@@ -750,15 +754,16 @@ Standarddemo nicht empfohlen und nur in bewusst isolierten Umgebungen sinnvoll.
 Die Test- und Evidence-Logik liegt im Repository, nicht in GitHub Actions:
 
 ```bash
-./gradlew test                              # alle Gradle-Testschichten
-./gradlew check                             # Tests plus checkout-lokale Vertragsprüfung
-./gradlew fullCheck                         # zusätzlich Docker-, Solver- und Reproduktionsverträge
-./gradlew --no-configuration-cache ciCheck  # exakter autoritativer CI-Lebenszyklus
+mvn --batch-mode --no-transfer-progress test
+mvn --batch-mode --no-transfer-progress -Pfull verify
+mvn --batch-mode --no-transfer-progress -Pfull,sdk-release,web-workbench-image verify
 ```
 
-GitHub Actions provisioniert nur die Umgebung und veröffentlicht bereits lokal
-erzeugte Ergebnisse. Details und fokussierte Tasks beschreibt
-[Testing](docs/testing.md).
+Der letzte Befehl entspricht dem vollständigen Produktjob der CI. JMH,
+SymPy, Git-freie Quellen und die spezialisierten Studien besitzen eigene
+Maven-Prüfprofile und getrennte CI-Jobs. Die Abschlussprüfung übernimmt die
+aktuell erzeugten Maven-Berichte. [Testing](docs/testing.md) beschreibt diese
+Profile, ihre Voraussetzungen und die fokussierten Prüfungen.
 
 ## Dokumentation nach Zielgruppe
 

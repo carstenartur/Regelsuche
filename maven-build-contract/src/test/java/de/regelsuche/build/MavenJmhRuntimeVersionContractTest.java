@@ -1,51 +1,42 @@
 package de.regelsuche.build;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.*;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
-import java.nio.file.Files;
-import java.nio.file.Path;
 import java.util.List;
-import java.util.regex.Pattern;
 import org.junit.jupiter.api.Test;
 
-/** A Gradle plugin update must not silently replace the frozen JMH runtime. */
+/** Maven runtime and annotation processor must preserve the frozen measurement identity. */
 class MavenJmhRuntimeVersionContractTest {
-    private static final Pattern PIN = Pattern.compile(
-        "(?m)^\\s*jmhVersion\\s*=\\s*['\"]([^'\"]+)['\"]"
-    );
-
-    @Test
-    void bothBenchmarkModulesPinTheFrozenMeasurementRuntime() throws Exception {
-        Path root = MavenPomTestSupport.repositoryRoot();
+    @Test void bothBenchmarkModulesUseTheFrozenManagedMeasurementRuntime() throws Exception {
+        var root = MavenPomTestSupport.repositoryRoot();
         String expected = new ObjectMapper().readTree(root.resolve(
             "config/quality/jmh-regression-policy-more-warmup-v1.json"
         ).toFile()).path("execution").path("jmhVersion").asText();
         assertFalse(expected.isBlank(), "The measurement policy must name its JMH runtime");
-
-        for (String module : List.of("app", "regelsuche-math-sympy")) {
-            String source = Files.readString(root.resolve(module).resolve("build.gradle"));
-            assertEquals(expected, pinnedVersion(source),
-                module + " must not inherit a different runtime from the JMH plugin");
+        var parent = MavenVersionTestSupport.model(root.resolve("pom.xml"));
+        assertEquals(expected, MavenVersionTestSupport.property(parent, "jmh.version"));
+        for (String artifact : List.of("jmh-core", "jmh-generator-annprocess"))
+            MavenVersionTestSupport.managedDependency(parent, "org.openjdk.jmh:" + artifact, "jmh.version");
+        for (String module : List.of("regelsuche-jmh", "regelsuche-sympy-jmh")) {
+            var model = MavenVersionTestSupport.model(root.resolve(module).resolve("pom.xml"));
+            MavenVersionTestSupport.dependency(model, "org.openjdk.jmh:jmh-core");
+            var compiler = MavenVersionTestSupport.plugin(model, "org.apache.maven.plugins:maven-compiler-plugin");
+            var processor = MavenVersionTestSupport.unique(MavenVersionTestSupport.coordinates(compiler,
+                "path", "org.openjdk.jmh:jmh-generator-annprocess"), module + " measurement processor");
+            assertNull(MavenPomTestSupport.directChild(processor, "version"),
+                "annotation processing and runtime must share the managed JMH identity");
         }
     }
 
-    @Test
-    void missingAndDuplicateRuntimePinsAreRejected() {
-        assertThrows(AssertionError.class, () -> pinnedVersion("jmh {}"));
-        assertThrows(AssertionError.class, () -> pinnedVersion(
-            "jmhVersion = 'first'\njmhVersion = 'second'\n"));
-        assertEquals("fixture", pinnedVersion("    jmhVersion = 'fixture'\n"));
-    }
-
-    private static String pinnedVersion(String source) {
-        var matcher = PIN.matcher(source);
-        assertTrue(matcher.find(), "An explicit JMH runtime version is required");
-        String version = matcher.group(1);
-        assertFalse(matcher.find(), "The JMH runtime version must be unambiguous");
-        return version;
+    @Test void missingAndDuplicateRuntimePinsAreRejected() throws Exception {
+        var parent = MavenVersionTestSupport.model(MavenPomTestSupport.repositoryRoot().resolve("pom.xml"));
+        var properties = MavenPomTestSupport.directChild(parent, "properties");
+        var pin = MavenPomTestSupport.directChild(properties, "jmh.version");
+        properties.appendChild(pin.cloneNode(true));
+        assertThrows(AssertionError.class, () -> MavenVersionTestSupport.property(parent, "jmh.version"));
+        properties.removeChild(pin);
+        properties.removeChild(MavenPomTestSupport.directChild(properties, "jmh.version"));
+        assertThrows(AssertionError.class, () -> MavenVersionTestSupport.property(parent, "jmh.version"));
     }
 }

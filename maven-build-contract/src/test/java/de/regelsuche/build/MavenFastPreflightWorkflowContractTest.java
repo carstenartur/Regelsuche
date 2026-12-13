@@ -15,7 +15,7 @@ class MavenFastPreflightWorkflowContractTest {
     private static final String MAIN_PUSH = "github.event_name == 'push' && github.ref == 'refs/heads/main'";
     private static final String QUALIFY_CACHE = "(" + MAIN_PUSH + ") || github.event_name == 'pull_request'";
     private static final List<String> AUTHORITIES = List.of(
-        "gradle-verification", "jmh-verification", "sympy-runtime-verification", "maven-product-verification",
+        "jmh-verification", "sympy-runtime-verification", "maven-product-verification",
         "maven-git-free-verification", "maven-student-sdk-archive-qualification", "maven-polynomial-qualification",
         "maven-native-polynomial-study", "maven-typed-polynomial-study", "maven-schema-polynomial-study",
         "checked-proofs", "native-scalar-reproduction");
@@ -24,6 +24,13 @@ class MavenFastPreflightWorkflowContractTest {
     void staticPreflightIsAFailClosedPrerequisiteForEveryRequiredAuthority() throws Exception {
         String text = Files.readString(MavenPomTestSupport.repositoryRoot().resolve(".github/workflows/gradle.yml"));
         var jobs = new ObjectMapper(new YAMLFactory()).readTree(text).path("jobs");
+        verifyPrerequisites(jobs);
+    }
+
+    private static void verifyPrerequisites(JsonNode jobs) {
+        assertFalse(jobs.has("gradle-verification"), "Gradle is no longer a product authority");
+        assertFalse(jobs.toString().contains("./gradlew") || jobs.toString().contains("gradle/actions/"),
+            "required CI must execute the Maven-owned lifecycle");
         var preflight = jobs.path("preflight-contracts");
         assertFalse(preflight.isMissingNode(), "a failing cheap contract must be noticed before expensive execution");
         assertFalse(preflight.has("needs"));
@@ -43,9 +50,32 @@ class MavenFastPreflightWorkflowContractTest {
             archives.required("needs").valueStream().map(n -> n.asText()).toList());
         assertFalse(archives.required("if").asText().contains("always()"));
         var aggregate = jobs.path("verification");
-        assertTrue(aggregate.path("needs").toString().contains("preflight-contracts"));
+        var required = new java.util.HashSet<>(AUTHORITIES);
+        required.add("preflight-contracts");
+        required.add("typed-external-polynomial-comparison");
+        assertEquals(required, aggregate.path("needs").valueStream().map(JsonNode::asText)
+            .collect(java.util.stream.Collectors.toSet()), "the aggregate must depend on every Maven authority");
         assertTrue(aggregate.path("if").asText().contains("always()"));
         assertTrue(aggregate.path("steps").toString().contains("needs.preflight-contracts.result != 'success'"));
+    }
+
+    @Test
+    void rejectsLegacyGradleAuthorityAndMissingMavenPreflightDependencies() throws Exception {
+        var root = MavenPomTestSupport.repositoryRoot();
+        var jobs = (ObjectNode) new ObjectMapper(new YAMLFactory())
+            .readTree(Files.readString(root.resolve(".github/workflows/gradle.yml"))).path("jobs");
+        var oldAuthority = jobs.deepCopy();
+        oldAuthority.set("gradle-verification", jobs.path("maven-product-verification").deepCopy());
+        assertThrows(AssertionError.class, () -> verifyPrerequisites(oldAuthority));
+        var missingPrerequisite = jobs.deepCopy();
+        ((ObjectNode) missingPrerequisite.path("maven-product-verification")).remove("needs");
+        assertThrows(AssertionError.class, () -> verifyPrerequisites(missingPrerequisite));
+        var detachedProduct = jobs.deepCopy();
+        var needs = (com.fasterxml.jackson.databind.node.ArrayNode) detachedProduct.path("verification").path("needs");
+        for (int i = 0; i < needs.size(); i++) {
+            if (needs.get(i).asText().equals("maven-product-verification")) { needs.remove(i); break; }
+        }
+        assertThrows(AssertionError.class, () -> verifyPrerequisites(detachedProduct));
     }
 
     @Test

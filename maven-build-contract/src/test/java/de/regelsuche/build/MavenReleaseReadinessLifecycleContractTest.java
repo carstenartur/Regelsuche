@@ -30,20 +30,59 @@ class MavenReleaseReadinessLifecycleContractTest {
             assertEquals("test", value(aggregate,
                 "/project/dependencies/dependency[artifactId='" + dependency + "']/scope"));
         }
-        String execution = PLUGINS + "[artifactId='maven-surefire-plugin']/executions/"
+        String execution = PLUGINS + "[artifactId='maven-failsafe-plugin']/executions/"
             + "execution[id='verify-qualified-release-readiness']";
-        assertEquals("verify", value(aggregate, execution + "/phase"));
-        assertEquals("test", value(aggregate, execution + "/goals/goal"));
+        assertImmediateDecision(aggregate, execution);
         assertEquals("de.regelsuche.quality.aggregate.MavenQualifiedReleaseReadinessIT",
             value(aggregate, execution + "/configuration/test"));
-        for (String flag : List.of("skip", "skipTests"))
+        for (String flag : List.of("skip", "skipTests", "skipITs"))
             assertEquals("false", value(aggregate, execution + "/configuration/" + flag));
         for (String flag : List.of("failIfNoTests", "failIfNoSpecifiedTests"))
             assertEquals("true", value(aggregate, execution + "/configuration/" + flag));
         assertEquals("@{argLine} --enable-native-access=ALL-UNNAMED",
             value(aggregate, execution + "/configuration/argLine"));
+        assertEquals("${maven.multiModuleProjectDirectory}", value(aggregate,
+            execution + "/configuration/systemPropertyVariables/regelsuche.repositoryRoot"));
+        assertEquals("${project.build.directory}/failsafe-reports/qualified-release-summary.xml",
+            value(aggregate, execution + "/configuration/summaryFile"));
         freshOutput(aggregate, "delete-stale-qualified-release-evidence",
             "regelsuche-quality-aggregate/target/reports/release-readiness-qualified");
+    }
+
+    @Test
+    void failuresStopBeforeIndependentProductBuildsAndNativeChecksRetainJacoco() throws Exception {
+        Document aggregate = pom("regelsuche-quality-aggregate");
+        String full = "/project/profiles/profile[id='full']/build/plugins/"
+            + "plugin[artifactId='maven-failsafe-plugin']/executions/execution";
+        assertEquals("verify-maven-script-evidence", value(aggregate, full + "[1]/id"));
+        assertEquals("verify-maven-public-reproduction", value(aggregate, full + "[last()]/id"));
+        for (String id : List.of("verify-maven-script-evidence", "verify-native-ai-knowledge-and-maven-supply-chain",
+                "verify-native-module-coverage", "verify-installed-python-client")) {
+            String execution = full + "[id='" + id + "']";
+            assertImmediateDecision(aggregate, execution);
+            assertEquals("1", value(aggregate, "count(" + execution
+                + "/following-sibling::execution[id='verify-maven-public-reproduction'])"));
+            assertEquals("false", value(aggregate, execution + "/configuration/skipTests"));
+            for (String flag : List.of("failIfNoTests", "failIfNoSpecifiedTests"))
+                assertEquals("true", value(aggregate, execution + "/configuration/" + flag));
+        }
+        assertEquals("${project.build.directory}/failsafe-reports/script-evidence-summary.xml", value(aggregate,
+            full + "[id='verify-maven-script-evidence']/configuration/summaryFile"));
+        assertEquals("@{argLine} --enable-native-access=ALL-UNNAMED", value(aggregate,
+            full + "[id='verify-maven-public-reproduction']/configuration/argLine"));
+        assertEquals("${project.build.directory}/failsafe-reports/public-reproduction-summary.xml", value(aggregate,
+            full + "[id='verify-maven-public-reproduction']/configuration/summaryFile"));
+        assertEquals("0", value(aggregate, "count(" + PLUGINS
+            + "[artifactId='maven-surefire-plugin']/executions/execution[id='verify-qualified-release-readiness'])"));
+        assertEquals("package", value(aggregate, PLUGINS
+            + "[artifactId='maven-surefire-plugin']/executions/execution[id='verify-distribution-archives']/phase"));
+    }
+
+    private static void assertImmediateDecision(Document document, String execution) throws Exception {
+        assertEquals("integration-test", value(document, execution + "/phase"));
+        assertEquals("2", value(document, "count(" + execution + "/goals/goal)"));
+        assertEquals("integration-test", value(document, execution + "/goals/goal[1]"));
+        assertEquals("verify", value(document, execution + "/goals/goal[2]"));
     }
 
     @Test

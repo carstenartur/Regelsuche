@@ -4,6 +4,8 @@ import static org.junit.jupiter.api.Assertions.*;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import de.regelsuche.quality.coverage.CoverageRegressionMain;
+import de.regelsuche.quality.coverage.CoveragePages;
+import de.regelsuche.quality.coverage.MavenCoverageInputs;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.Instant;
@@ -23,5 +25,7 @@ class MavenCoverageIT {
         }
         assertEquals(0, CoverageRegressionMain.run(new String[]{"--layout", "maven", "--root", root.toString()},
             System.out, System.err));
+        MavenCoverageInputs.retain(root);
+        CoveragePages.publishMaven(root, root.resolve("public/coverage"));
     }
 }

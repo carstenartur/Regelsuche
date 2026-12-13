@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import copy
+import argparse
 import json
 import sys
 from importlib.metadata import PackageNotFoundError, version
@@ -38,6 +39,10 @@ def load(path: Path) -> dict:
 
 
 def main() -> int:
+    global ROOT
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--report-root", type=Path, default=ROOT)
+    ROOT = parser.parse_args().report_root
     try:
         installed = version("jsonschema")
     except PackageNotFoundError:

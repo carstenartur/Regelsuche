@@ -15,37 +15,39 @@ class MavenReleaseReadinessRetirementContractTest {
     private static final Path ROOT = Path.of(System.getProperty("regelsuche.repositoryRoot"));
 
     @Test
-    void requiredJavaConsumerWaitsForProductionWhileRetainedReaderDoesNotGenerate() throws Exception {
-        String release = Files.readString(ROOT.resolve("regelsuche-release/build.gradle"));
-        String required = task(release, "verifyQualifiedReleaseReadinessJava");
-        assertTrue(required.contains("JavaExec"));
-        assertTrue(required.contains("tasks.named('runQualifiedReleaseReadinessWithHiddenRuleEvidence')"),
-            "the consumer itself must depend on generation, not a sibling root task");
-        for (String block : List.of(required, task(release, "verifyRetainedReleaseReadinessJava"))) {
-            assertTrue(block.contains("mainClass = 'de.regelsuche.release.ReleaseReadinessEvidenceVerifier'"));
-            assertTrue(block.contains("classpath = sourceSets.main.runtimeClasspath"));
-            assertTrue(block.contains("--enable-native-access=ALL-UNNAMED"));
-            assertTrue(block.contains("docs/schemas"));
+    void requiredMavenConsumerWaitsForProductionWhileRetainedReaderDoesNotGenerate() throws Exception {
+        var aggregate = MavenVersionTestSupport.model(ROOT.resolve("regelsuche-quality-aggregate/pom.xml"));
+        for (String artifact : List.of("regelsuche-app", "regelsuche-release")) {
+            var dependency = MavenVersionTestSupport.unique(MavenVersionTestSupport.coordinates(
+                MavenPomTestSupport.directChild(aggregate, "dependencies"), "dependency", "io.github.carstenartur:" + artifact)
+                .stream().filter(d -> MavenPomTestSupport.directChild(d, "type") == null).toList(), artifact + " producer");
+            assertEquals("test", MavenPomTestSupport.directChildText(dependency, "scope"));
+            assertNull(MavenPomTestSupport.directChild(dependency, "version"));
         }
-        String retained = task(release, "verifyRetainedReleaseReadinessJava");
-        assertFalse(retained.contains("runQualified"));
-        assertTrue(retained.contains("dependsOn tasks.named('classes')"));
+        var verification = MavenVersionTestSupport.unique(MavenVersionTestSupport.elements(aggregate, "execution").stream()
+            .filter(e -> "verify-qualified-release-readiness".equals(MavenPomTestSupport.directChildText(e, "id"))).toList(),
+            "qualified release lifecycle");
+        var config = MavenPomTestSupport.directChild(verification, "configuration");
+        assertEquals("de.regelsuche.quality.aggregate.MavenQualifiedReleaseReadinessIT",
+            MavenPomTestSupport.directChildText(config, "test"));
+        assertEquals("@{argLine} --enable-native-access=ALL-UNNAMED", MavenPomTestSupport.directChildText(config, "argLine"));
 
-        String root = Files.readString(ROOT.resolve("build.gradle"));
-        String gate = task(root, "verifyReleaseReadinessEvidence");
-        assertTrue(gate.contains("repositoryTest"));
-        assertTrue(gate.contains("testReleaseReadinessEvidence"));
-        assertTrue(gate.contains(":regelsuche-release:verifyQualifiedReleaseReadinessJava"));
-        assertTrue(task(root, "testReleaseReadinessEvidence").contains(":regelsuche-release:test"));
-        assertTrue(root.contains("mustRunAfter repositoryTest"));
-        String reproduction = task(root, "verifyReleaseReadinessDockerReproduction");
-        assertTrue(reproduction.contains(":regelsuche-release:installDist"));
-        assertTrue(reproduction.contains("REGELSUCHE_RELEASE_VERIFIER_JAVA"));
-        assertTrue(reproduction.contains("javaLauncher.get().executablePath.asFile.absolutePath"));
-        for (String block : List.of(gate, task(root, "testReleaseReadinessEvidence"), reproduction)) {
-            assertFalse(block.contains("prepareVerificationEnvironment"));
-            assertFalse(block.contains("PYTHON"));
-        }
+        String producer = Files.readString(ROOT.resolve(
+            "regelsuche-quality-aggregate/src/test/java/de/regelsuche/quality/aggregate/MavenQualifiedReleaseReadinessIT.java"));
+        int generated = producer.indexOf("runner.runQualified(input)");
+        int written = producer.indexOf("runner.write(output, run)");
+        int verified = producer.indexOf("ReleaseReadinessEvidenceVerifier.verify(output, root.resolve(\"docs/schemas\"))");
+        assertTrue(generated >= 0 && generated < written && written < verified,
+            "the actual Maven consumer must verify the output of the current production");
+        assertTrue(producer.contains("app/target/reports/hidden-rule-pilot/report.json"));
+        String retained = Files.readString(ROOT.resolve(
+            "regelsuche-release/src/main/java/de/regelsuche/release/ReleaseReadinessEvidenceVerifier.java"));
+        assertFalse(retained.contains("new ReleaseReadinessRunner") || retained.contains(".runQualified("),
+            "the retained reader must not generate the evidence it is meant to verify");
+        String reproduction = Files.readString(ROOT.resolve(
+            "regelsuche-quality-aggregate/src/test/java/de/regelsuche/release/MavenPublicReproductionIT.java"));
+        assertTrue(reproduction.contains("--enable-native-access=ALL-UNNAMED"));
+        assertTrue(reproduction.contains("ReleaseReadinessEvidenceVerifier.verify("));
     }
 
     @Test
@@ -112,11 +114,4 @@ class MavenReleaseReadinessRetirementContractTest {
         throw new AssertionError("missing release step " + name);
     }
 
-    private static String task(String source, String name) {
-        int start = source.indexOf("tasks.register('" + name + "'");
-        assertTrue(start >= 0, "missing task " + name);
-        int end = source.indexOf("\n}", start);
-        assertTrue(end > start, "missing task boundary " + name);
-        return source.substring(start, end);
-    }
 }

@@ -37,11 +37,17 @@ final class PinnedOsvScanner {
             require(Files.isRegularFile(binary, LinkOption.NOFOLLOW_LINKS) && !Files.isSymbolicLink(binary),
                 "pre-provisioned scanner must be a regular file");
         } else {
-            binary = checked(root, Path.of("build/tools/osv-scanner/" + text(manifest, "sha256").substring(7)
+            String repository = System.getProperty("regelsuche.maven.localRepository");
+            Path cacheRoot = repository == null || repository.isBlank() ? root : Path.of(repository).toAbsolutePath();
+            String cachePath = repository == null || repository.isBlank() ? "build/tools/" : "regelsuche-tools/";
+            binary = checked(cacheRoot, Path.of(cachePath + "osv-scanner/" + text(manifest, "sha256").substring(7)
                 + "/osv-scanner"));
             if (!Files.exists(binary)) {
+                boolean offline = Boolean.getBoolean("regelsuche.maven.offline")
+                    || "offline=true".equals(System.getProperty("regelsuche.maven.offline"));
+                require(!offline, "pinned OSV scanner is absent from the Maven cache; an online Maven run is required");
                 JsonNode release = read(boundFile(root, manifest.path("release")));
-                download(root, manifest, binary, Duration.ofSeconds(120), assetApi(manifest, release));
+                download(cacheRoot, manifest, binary, Duration.ofSeconds(120), assetApi(manifest, release));
             }
         }
         verifyBinary(manifest, binary);

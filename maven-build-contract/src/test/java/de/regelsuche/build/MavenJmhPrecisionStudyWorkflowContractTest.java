@@ -34,6 +34,12 @@ class MavenJmhPrecisionStudyWorkflowContractTest {
     @Test
     void parsedWorkflowBindsExactlyThreeOneTimeReplicasAndRetainsFailures() throws IOException {
         verify(workflow(), policy());
+        JsonNode active = YAML.readTree(Files.readString(root().resolve(".github/workflows/gradle.yml")));
+        assertTrue(active.required("jobs").required("verification").required("needs").isArray());
+        for (var entry : active.required("jobs").properties())
+            assertFalse(entry.getKey().startsWith("jmh-precision-study"), "historical one-time studies are retired from active CI");
+        for (JsonNode need : active.required("jobs").required("verification").required("needs"))
+            assertFalse(need.asText().startsWith("jmh-precision-study"));
     }
 
     @Test
@@ -123,9 +129,6 @@ class MavenJmhPrecisionStudyWorkflowContractTest {
         assertEquals(REPORT, compact(analysis.path("run").asText()));
         assertEquals("always() && !cancelled()", expression(analysis.path("if")));
         retained(report, DIRECTORY + "/analysis", "jmh-precision-study-v1-analysis");
-        for (JsonNode need : tree.path("jobs").path("verification").path("needs")) {
-            assertFalse(need.asText().startsWith("jmh-precision-study"));
-        }
     }
 
     private static void retained(JsonNode job, String path, String name) {
@@ -165,7 +168,7 @@ class MavenJmhPrecisionStudyWorkflowContractTest {
     }
 
     private static ObjectNode workflow() throws IOException {
-        return (ObjectNode) YAML.readTree(Files.readString(root().resolve(".github/workflows/gradle.yml")));
+        return (ObjectNode) YAML.readTree(Files.readString(root().resolve(".github/historical-workflows/ci-jmh-precision-v1-v2.yml")));
     }
 
     private static JsonNode policy() throws IOException {

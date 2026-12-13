@@ -13,8 +13,9 @@ Usage: ./reproduce.sh --output PATH [--environment-id ID]
 
 The immutable artifact is verified before execution. The container build uses
 only the bound source archive and digest-pinned definition. The evaluated run
-uses a non-root user, Gradle offline mode and Docker --network none. A canonical
-receipt is retained on successful reproduction and on evaluated-run failure.
+uses the artifact's fixed offline entry point, a non-root user and Docker
+--network none. A canonical receipt is retained on successful reproduction and
+on evaluated-run failure.
 EOF
 }
 

@@ -1,0 +1,25 @@
+# Both build arguments are immutable local image IDs recorded by the Maven IT.
+ARG SOURCE_IMAGE
+ARG VERIFIER_IMAGE
+FROM ${SOURCE_IMAGE} AS source
+FROM ${VERIFIER_IMAGE} AS public-reproduction
+COPY --from=source /workspace /workspace
+COPY --from=source /opt/apache-maven-3.10.2 /opt/maven
+COPY --from=source /root/.m2 /root/.m2
+ENV PATH="/opt/maven/bin:${PATH}" REGELSUCHE_SYMPY_PYTHON=/usr/local/bin/python
+WORKDIR /workspace
+ARG REGELSUCHE_PREPARATION_REVISION
+ENV REGELSUCHE_PREPARATION_REVISION=${REGELSUCHE_PREPARATION_REVISION}
+RUN mvn --batch-mode --no-transfer-progress -pl app,regelsuche-benchmarks,regelsuche-release -am \
+        -DskipTests package org.apache.maven.plugins:maven-dependency-plugin:3.8.1:copy-dependencies -DincludeScope=test
+RUN for module in app regelsuche-experiments regelsuche-release; do \
+        (cd "$module" && java -Xmx384m --enable-native-access=ALL-UNNAMED -cp 'target/test-classes:target/classes:target/dependency/*' \
+            /workspace/reproduction/maven/EvidenceReplay.java /workspace "$module") || exit "$?"; \
+    done
+RUN java -Xmx384m -cp 'regelsuche-learning/target/test-classes:regelsuche-learning/target/classes:regelsuche-learning/target/dependency/*' \
+        de.regelsuche.evolution.LearnedRuntimeProductFixtureWriter /inputs \
+    && python -c 'from pathlib import Path; import zipfile; archives=list(Path("app/target").glob("regelsuche-*.zip")); assert len(archives)==1, archives; zipfile.ZipFile(archives[0]).extractall("/products"); products=list(Path("/products").iterdir()); assert len(products)==1; products[0].rename("/product")' \
+    && chmod 0755 /product/bin/regelsuche \
+    && useradd --create-home --uid 10001 reproducer && mkdir -p /out && chown reproducer:reproducer /out
+USER reproducer
+ENTRYPOINT ["sleep", "infinity"]

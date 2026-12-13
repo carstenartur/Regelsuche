@@ -11,45 +11,38 @@ import java.util.List;
 import org.junit.jupiter.api.Test;
 import org.w3c.dom.Element;
 
+/** Retained test identity; all current dependency authority belongs to Maven. */
 class MavenGradleDependencyParityContractTest {
-  private static final List<String> JACKSON_DATABIND_BUILD_FILES = List.of(
-      "regelsuche-core/build.gradle",
-      "regelsuche-experiments/build.gradle",
-      "regelsuche-discovery/build.gradle",
-      "regelsuche-discovery-sdk/build.gradle",
-      "regelsuche-learning/build.gradle",
-      "regelsuche-math-sympy/build.gradle",
-      "regelsuche-quality/build.gradle",
-      "regelsuche-release/build.gradle",
-      "regelsuche-solver-ir/build.gradle");
+  private static final List<String> JACKSON_DATABIND_MODULES = List.of(
+      "regelsuche-core", "regelsuche-experiments", "regelsuche-discovery",
+      "regelsuche-learning", "regelsuche-math-sympy",
+      "regelsuche-quality", "regelsuche-release", "regelsuche-solver-ir");
 
   @Test
-  void jacksonVersionsStayAlignedAcrossMavenAndGradle()
-      throws IOException {
+  void jacksonConsumersUseTheManagedMavenVersions()
+      throws Exception {
     Path root = repositoryRoot();
-    String version = mavenProperty(root, "jackson.version");
-
-    for (String relative : JACKSON_DATABIND_BUILD_FILES) {
-      assertDependency(root, relative,
-          "com.fasterxml.jackson.core:jackson-databind", version);
-    }
-    assertDependency(root, "regelsuche-experiments/build.gradle",
-        "com.fasterxml.jackson.core:jackson-annotations",
-        mavenProperty(root, "jackson.annotations.version"));
-    assertDependency(root, "regelsuche-core/build.gradle",
-        "com.fasterxml.jackson.dataformat:jackson-dataformat-yaml", version);
-    assertDependency(root, "app/build.gradle",
-        "com.fasterxml.jackson.dataformat:jackson-dataformat-yaml", version);
+    var parent = MavenVersionTestSupport.model(root.resolve("pom.xml"));
+    MavenVersionTestSupport.managedDependency(parent, "com.fasterxml.jackson.core:jackson-databind", "jackson.version");
+    MavenVersionTestSupport.managedDependency(parent, "com.fasterxml.jackson.core:jackson-annotations", "jackson.annotations.version");
+    MavenVersionTestSupport.managedDependency(parent, "com.fasterxml.jackson.dataformat:jackson-dataformat-yaml", "jackson.version");
+    MavenVersionTestSupport.managedDependency(parent, "com.fasterxml.jackson.datatype:jackson-datatype-jsr310", "jackson.version");
+    for (String module : JACKSON_DATABIND_MODULES)
+      assertDependency(root, module, "com.fasterxml.jackson.core:jackson-databind");
+    assertDependency(root, "regelsuche-experiments", "com.fasterxml.jackson.core:jackson-annotations");
+    assertDependency(root, "regelsuche-core", "com.fasterxml.jackson.dataformat:jackson-dataformat-yaml");
+    assertDependency(root, "app", "com.fasterxml.jackson.dataformat:jackson-dataformat-yaml");
+    assertDependency(root, "regelsuche-learning", "com.fasterxml.jackson.datatype:jackson-datatype-jsr310");
+    assertDependency(root, "regelsuche-discovery-sdk", "io.github.carstenartur:regelsuche-discovery");
   }
 
   @Test
-  void neo4jTransportBomStaysAlignedAcrossMavenAndGradle()
+  void neo4jTransportUsesOneManagedMavenBom()
       throws Exception {
     Path root = repositoryRoot();
-    String version = mavenProperty(root, "netty.version");
-    assertDependency(root, "app/build.gradle", "io.netty:netty-bom", version);
-
     var pom = MavenPomTestSupport.parse(root.resolve("pom.xml")).getDocumentElement();
+    MavenVersionTestSupport.managedDependency(pom, "io.netty:netty-bom", "netty.version");
+    assertDependency(root, "app", "org.neo4j.driver:neo4j-java-driver");
     var management = MavenPomTestSupport.directChild(pom, "dependencyManagement");
     var dependencies = MavenPomTestSupport.directChild(management, "dependencies");
     assertNotNull(dependencies, "Maven dependency management must declare its BOMs");
@@ -71,63 +64,53 @@ class MavenGradleDependencyParityContractTest {
   }
 
   @Test
-  void graalvmVersionStaysAlignedAcrossMavenAndGradle()
-      throws IOException {
+  void graalvmConsumersUseTheManagedMavenRuntime()
+      throws Exception {
     Path root = repositoryRoot();
-    assertDependency(root, "app/build.gradle",
-        "org.graalvm.polyglot:polyglot",
-        mavenProperty(root, "graalvm.polyglot.version"));
+    MavenVersionTestSupport.managedDependency(MavenVersionTestSupport.model(root.resolve("pom.xml")),
+        "org.graalvm.polyglot:polyglot", "graalvm.polyglot.version");
+    assertDependency(root, "app", "org.graalvm.polyglot:polyglot");
+    assertDependency(root, "regelsuche-math-sympy", "org.graalvm.polyglot:polyglot");
   }
 
   @Test
-  void embeddedGraalpyVersionStaysAlignedAcrossMavenAndGradle()
-      throws IOException {
+  void embeddedGraalpyPluginRuntimeAndPythonPackagesAreExplicitlyBound()
+      throws Exception {
     Path root = repositoryRoot();
-    String version = mavenProperty(root, "graalpy.version");
-    String buildFile = "regelsuche-math-sympy/build.gradle";
-    String content = Files.readString(root.resolve(buildFile));
-
-    assertTrue(
-        content.contains("id 'org.graalvm.python' version '" + version + "'"),
-        () -> buildFile + " must pin the GraalPy plugin to " + version);
-    assertTrue(
-        content.contains("polyglotVersion = '" + version + "'"),
-        () -> buildFile + " must pin the injected runtime to " + version);
-    assertTrue(
-        content.contains("community = false"),
-        () -> buildFile
-            + " must select the canonical OSS GraalPy artifact used by Maven");
-    assertTrue(
-        content.contains("'sympy==1.14.0'"),
-        () -> buildFile + " must pin SymPy 1.14.0");
-    assertTrue(
-        content.contains("'mpmath==1.3.0'"),
-        () -> buildFile + " must pin mpmath 1.3.0");
+    var parent = MavenVersionTestSupport.model(root.resolve("pom.xml"));
+    MavenVersionTestSupport.managedPlugin(parent, "org.graalvm.python:graalpy-maven-plugin", "graalpy.version");
+    var runtime = MavenVersionTestSupport.managedDependency(parent, "org.graalvm.polyglot:python", "graalpy.version");
+    assertEquals("pom", MavenPomTestSupport.directChildText(runtime, "type"));
+    MavenVersionTestSupport.managedDependency(parent, "org.graalvm.python:python-embedding", "graalpy.version");
+    assertEquals(MavenVersionTestSupport.property(parent, "graalpy.version"),
+        MavenVersionTestSupport.property(parent, "graalvm.polyglot.version"), "polyglot and embedded runtime APIs must agree");
+    var module = MavenVersionTestSupport.model(root.resolve("regelsuche-math-sympy/pom.xml"));
+    assertEquals("pom", MavenPomTestSupport.directChildText(
+        MavenVersionTestSupport.dependency(module, "org.graalvm.polyglot:python"), "type"));
+    MavenVersionTestSupport.dependency(module, "org.graalvm.python:python-embedding");
+    var plugin = MavenVersionTestSupport.plugin(module, "org.graalvm.python:graalpy-maven-plugin");
+    assertEquals(List.of("mpmath==1.3.0", "sympy==1.14.0"),
+        MavenVersionTestSupport.elements(plugin, "package").stream().map(Element::getTextContent).map(String::trim).toList());
+    assertTrue(MavenVersionTestSupport.elements(plugin, "goal").stream()
+        .anyMatch(goal -> "process-graalpy-resources".equals(goal.getTextContent().trim())));
   }
 
   @Test
-  void embeddedGraalpyNativeAccessIsExplicitInBothReactors()
+  void embeddedGraalpyNativeAccessIsExplicitInMavenAndIsolatedWorkers()
       throws IOException {
     Path root = repositoryRoot();
-    String gradle = Files.readString(
-        root.resolve("regelsuche-math-sympy/build.gradle"));
     String maven = Files.readString(
         root.resolve("regelsuche-math-sympy/pom.xml"));
     String argument = "--enable-native-access=ALL-UNNAMED";
 
     assertTrue(
-        gradle.contains("def nativeAccessArgument = '" + argument + "'"),
-        "Gradle must name the required classpath native-access authority");
-    assertTrue(
-        gradle.contains("jvmArgs nativeAccessArgument"),
-        "Gradle tests must authorize the pinned native Python modules");
-    assertTrue(
-        gradle.contains("jvmArgs = [")
-            && gradle.contains("nativeAccessArgument,"),
-        "Gradle JMH forks must authorize the same native modules");
-    assertTrue(
         maven.contains("<argLine>@{argLine} " + argument),
         "Maven tests must preserve JaCoCo and authorize native access");
+    for (String source : List.of(
+        "regelsuche-math-sympy/src/maven-test/java/de/regelsuche/math/sympy/SympyRuntimeContainerIT.java",
+        "regelsuche-sympy-jmh/src/test/java/de/regelsuche/benchmark/SympyFactorizationContainerIT.java"))
+      assertTrue(Files.readString(root.resolve(source)).contains(argument),
+          source + " must authorize the same native modules in the actual worker");
   }
 
   @Test
@@ -173,14 +156,18 @@ class MavenGradleDependencyParityContractTest {
             ".apply(GraalPyResources.forVirtualFileSystem(fileSystem))"),
         "native isolation must not run directly inside the read-only VFS");
 
-    for (String workflow : List.of(
-        ".github/workflows/gradle.yml",
-        ".github/workflows/release.yml")) {
-      String content = Files.readString(root.resolve(workflow));
-      assertTrue(
-          content.contains("patchelf=0.14.3-1"),
-          () -> workflow
-              + " must provision the pinned Ubuntu 22.04 patchelf package");
+    String image = Files.readString(root.resolve("Dockerfile.external-python"));
+    assertTrue(image.contains("patchelf=0.14.3-1+b1"),
+        "the actual Debian runtime worker must provision its pinned native-relocation tool");
+    assertTrue(image.contains("--no-deps --require-hashes -r /tmp/requirements.txt"),
+        "the executed worker must use the hash-bound Python package closure");
+    for (String source : List.of(
+        "regelsuche-math-sympy/src/maven-test/java/de/regelsuche/math/sympy/SympyRuntimeContainerIT.java",
+        "regelsuche-sympy-jmh/src/test/java/de/regelsuche/benchmark/SympyFactorizationContainerIT.java")) {
+      String content = Files.readString(root.resolve(source));
+      assertTrue(content.contains("root.resolve(\"Dockerfile.external-python\")")
+          && content.contains("root.resolve(\"regelsuche-sympy-jmh/requirements.txt\")"),
+          source + " must execute inside the declared toolchain");
     }
 
     String adapterDocumentation = Files.readString(
@@ -188,7 +175,7 @@ class MavenGradleDependencyParityContractTest {
     String testingDocumentation = Files.readString(
         root.resolve("docs/testing.md"));
     assertTrue(
-        adapterDocumentation.contains("patchelf=0.14.3-1"),
+        adapterDocumentation.contains("patchelf"),
         "the adapter documentation must expose the native-isolation prerequisite");
     assertTrue(
         adapterDocumentation.contains(
@@ -198,30 +185,25 @@ class MavenGradleDependencyParityContractTest {
         adapterDocumentation.contains("forExternalDirectory"),
         "the adapter documentation must name the supported runtime configuration");
     assertTrue(
-        testingDocumentation.contains("patchelf=0.14.3-1"),
+        testingDocumentation.contains("patchelf"),
         "the checkout testing documentation must expose the same prerequisite");
   }
 
   @Test
-  void embeddedGraalpyLockIsSharedAndComplete()
-      throws IOException {
+  void embeddedGraalpyLockIsMavenOwnedAndComplete()
+      throws Exception {
     Path root = repositoryRoot();
     Path module = root.resolve("regelsuche-math-sympy");
-    String version = mavenProperty(root, "graalpy.version");
-    String gradle = Files.readString(module.resolve("build.gradle"));
+    String version = MavenVersionTestSupport.property(MavenVersionTestSupport.model(root.resolve("pom.xml")), "graalpy.version");
     String maven = Files.readString(module.resolve("pom.xml"));
     Path lockPath = module.resolve("graalpy.lock");
 
     assertTrue(
-        gradle.contains(
-            "graalPyLockFile = file(\"$projectDir/graalpy.lock\")"),
-        "Gradle must consume the committed module-local GraalPy lock");
-    assertTrue(
         maven.contains(
             "<graalPyLockFile>${project.basedir}/graalpy.lock</graalPyLockFile>"),
-        "Maven must consume the same committed GraalPy lock");
+        "Maven must consume the committed module-local GraalPy lock");
     assertTrue(Files.isRegularFile(lockPath),
-        "the shared GraalPy lock must be committed");
+        "the GraalPy lock must be committed");
 
     String lock = Files.readString(lockPath);
     assertTrue(lock.contains("# graalpy-version: " + version),
@@ -240,31 +222,10 @@ class MavenGradleDependencyParityContractTest {
 
   private static void assertDependency(
       Path root,
-      String relative,
-      String coordinate,
-      String version
-  ) throws IOException {
-    String content = Files.readString(root.resolve(relative));
-    String declaration = "'" + coordinate + ":" + version + "'";
-    assertTrue(
-        content.contains(declaration),
-        () -> relative + " must declare " + declaration);
-  }
-
-  private static String mavenProperty(Path root, String name)
-      throws IOException {
-    String pom = Files.readString(root.resolve("pom.xml"));
-    String startTag = "<" + name + ">";
-    String endTag = "</" + name + ">";
-    int start = pom.indexOf(startTag);
-    int end = pom.indexOf(endTag);
-    assertTrue(start >= 0 && end > start,
-        () -> "Missing Maven property " + name);
-    String value = pom.substring(start + startTag.length(), end).trim();
-    assertTrue(!value.isBlank(), () -> name + " must not be blank");
-    assertTrue(pom.indexOf(startTag, start + 1) < 0,
-        () -> name + " must be declared once");
-    return value;
+      String module,
+      String coordinate
+  ) throws Exception {
+    MavenVersionTestSupport.dependency(MavenVersionTestSupport.model(root.resolve(module).resolve("pom.xml")), coordinate);
   }
 
   private static Path repositoryRoot() {

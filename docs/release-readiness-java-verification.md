@@ -18,10 +18,12 @@ The first lifecycle-integration step now also uses current Maven production:
 1. `HiddenRulePilotCampaignTest` writes the unchanged twenty-case report and its
    separate runtime report below `app/target/reports/hidden-rule-pilot`.
 2. The final `regelsuche-quality-aggregate` module explicitly depends on App and
-   Release. Its required `verify-qualified-release-readiness` execution at
-   `verify` calls the existing `ReleaseReadinessRunner.runQualified` with that
-   actual App report. The existing pinned 1/2/4 campaign executions and
-   qualification work are unchanged.
+   Release. Its required `verify-qualified-release-readiness` Failsafe execution
+   calls the existing `ReleaseReadinessRunner.runQualified` with that actual App
+   report. Both Failsafe goals, `integration-test` and `verify`, run in the
+   `integration-test` phase. A failed decision stops the reactor before the
+   expensive independent product builds. The existing pinned 1/2/4 campaign
+   executions and qualification work are unchanged.
 3. The runner writes to
    `regelsuche-quality-aggregate/target/reports/release-readiness-qualified`.
    The existing Java verifier validates that root against `docs/schemas` before

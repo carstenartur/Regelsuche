@@ -52,6 +52,12 @@
   </properties>
 
   <dependencies>
+    <dependency><groupId>org.eclipse.jgit</groupId><artifactId>org.eclipse.jgit</artifactId><scope>test</scope></dependency>
+    <dependency><groupId>org.apache.commons</groupId><artifactId>commons-compress</artifactId><scope>test</scope></dependency>
+    <dependency>
+      <groupId>io.github.carstenartur</groupId><artifactId>regelsuche-release</artifactId>
+      <type>test-jar</type><scope>test</scope>
+    </dependency>
     <dependency>
       <groupId>org.testcontainers</groupId><artifactId>testcontainers-junit-jupiter</artifactId><scope>test</scope>
     </dependency>
@@ -127,21 +133,6 @@
           </systemPropertyVariables>
         </configuration>
         <executions>
-          <!-- This decision uses current App production and the existing Java
-               release authority; it is required by both verify lifecycles. -->
-          <execution>
-            <id>verify-qualified-release-readiness</id>
-            <phase>verify</phase>
-            <goals><goal>test</goal></goals>
-            <configuration>
-              <test>de.regelsuche.quality.aggregate.MavenQualifiedReleaseReadinessIT</test>
-              <skip>false</skip>
-              <skipTests>false</skipTests>
-              <failIfNoTests>true</failIfNoTests>
-              <failIfNoSpecifiedTests>true</failIfNoSpecifiedTests>
-              <argLine>@{argLine} --enable-native-access=ALL-UNNAMED</argLine>
-            </configuration>
-          </execution>
           <!-- This is a package-integrity gate, not a repeat of the test suite.
                The release workflow's -DskipTests package must still inspect
                the actual archives after the SNAPSHOT-to-release transition. -->
@@ -162,6 +153,28 @@
           </execution>
         </executions>
       </plugin>
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId><artifactId>maven-failsafe-plugin</artifactId>
+        <executions>
+          <!-- Both goals run before subsequent integrations, so failed current
+               release evidence prevents expensive independent reproduction. -->
+          <execution>
+            <id>verify-qualified-release-readiness</id>
+            <phase>integration-test</phase>
+            <goals><goal>integration-test</goal><goal>verify</goal></goals>
+            <configuration>
+              <test>de.regelsuche.quality.aggregate.MavenQualifiedReleaseReadinessIT</test>
+              <summaryFile>${project.build.directory}/failsafe-reports/qualified-release-summary.xml</summaryFile>
+              <skip>false</skip><skipTests>false</skipTests><skipITs>false</skipITs>
+              <failIfNoTests>true</failIfNoTests><failIfNoSpecifiedTests>true</failIfNoSpecifiedTests>
+              <argLine>@{argLine} --enable-native-access=ALL-UNNAMED</argLine>
+              <systemPropertyVariables>
+                <regelsuche.repositoryRoot>${maven.multiModuleProjectDirectory}</regelsuche.repositoryRoot>
+              </systemPropertyVariables>
+            </configuration>
+          </execution>
+        </executions>
+      </plugin>
     </plugins>
   </build>
 
@@ -172,10 +185,67 @@
         <plugins>
           <plugin>
             <groupId>org.apache.maven.plugins</groupId>
+            <artifactId>maven-clean-plugin</artifactId>
+            <executions><execution>
+              <id>delete-stale-native-quality-evidence</id>
+              <phase>initialize</phase><goals><goal>clean</goal></goals>
+              <configuration>
+                <excludeDefaultDirectories>true</excludeDefaultDirectories>
+                <filesets><fileset>
+                  <directory>${maven.multiModuleProjectDirectory}</directory>
+                  <includes>
+                    <include>regelsuche-quality-aggregate/target/reports/quality/complexity-hotspot-report.*</include>
+                    <include>regelsuche-quality-aggregate/target/reports/quality/supply-chain/bom.json</include>
+                    <include>regelsuche-quality-aggregate/target/reports/quality/supply-chain/dependency-inventory.json</include>
+                    <include>regelsuche-quality-aggregate/target/reports/quality/supply-chain/supply-chain-evidence.*</include>
+                    <include>regelsuche-quality-aggregate/target/reports/quality/supply-chain/resolution-inputs.json</include>
+                    <include>regelsuche-quality-aggregate/target/reports/quality/supply-chain/vulnerability/latest.json</include>
+                  </includes>
+                  <followSymlinks>false</followSymlinks>
+                </fileset></filesets>
+              </configuration>
+            </execution></executions>
+          </plugin>
+          <plugin>
+            <groupId>org.apache.maven.plugins</groupId>
             <artifactId>maven-failsafe-plugin</artifactId>
             <executions>
               <execution>
+                <id>verify-maven-script-evidence</id>
+                <phase>integration-test</phase>
+                <goals><goal>integration-test</goal><goal>verify</goal></goals>
+                <configuration>
+                  <test>de.regelsuche.quality.aggregate.MavenScriptEvidenceIT</test>
+                  <summaryFile>${project.build.directory}/failsafe-reports/script-evidence-summary.xml</summaryFile>
+                  <skip>false</skip><skipTests>false</skipTests><skipITs>false</skipITs>
+                  <failIfNoTests>true</failIfNoTests><failIfNoSpecifiedTests>true</failIfNoSpecifiedTests>
+                  <forkedProcessTimeoutInSeconds>1800</forkedProcessTimeoutInSeconds>
+                  <systemPropertyVariables>
+                    <regelsuche.repositoryRoot>${maven.multiModuleProjectDirectory}</regelsuche.repositoryRoot>
+                    <regelsuche.reactorStart>${maven.build.timestamp}</regelsuche.reactorStart>
+                  </systemPropertyVariables>
+                </configuration>
+              </execution>
+              <execution>
+                <id>verify-native-ai-knowledge-and-maven-supply-chain</id>
+                <phase>integration-test</phase>
+                <goals><goal>integration-test</goal><goal>verify</goal></goals>
+                <configuration>
+                  <test>de.regelsuche.quality.aggregate.MavenAiKnowledgeIT,de.regelsuche.quality.aggregate.MavenSupplyChainIT</test>
+                  <summaryFile>${project.build.directory}/failsafe-reports/native-quality-summary.xml</summaryFile>
+                  <skip>false</skip><skipTests>false</skipTests><skipITs>false</skipITs>
+                  <failIfNoTests>true</failIfNoTests><failIfNoSpecifiedTests>true</failIfNoSpecifiedTests>
+                  <systemPropertyVariables>
+                    <regelsuche.repositoryRoot>${maven.multiModuleProjectDirectory}</regelsuche.repositoryRoot>
+                    <regelsuche.reactorStart>${maven.build.timestamp}</regelsuche.reactorStart>
+                    <regelsuche.maven.localRepository>${settings.localRepository}</regelsuche.maven.localRepository>
+                    <regelsuche.maven.offline>offline=${settings.offline}</regelsuche.maven.offline>
+                  </systemPropertyVariables>
+                </configuration>
+              </execution>
+              <execution>
                 <id>verify-native-module-coverage</id>
+                <phase>integration-test</phase>
                 <goals><goal>integration-test</goal><goal>verify</goal></goals>
                 <configuration>
                   <test>de.regelsuche.quality.aggregate.MavenCoverageIT</test>
@@ -189,6 +259,7 @@
               </execution>
               <execution>
                 <id>verify-installed-python-client</id>
+                <phase>integration-test</phase>
                 <goals><goal>integration-test</goal><goal>verify</goal></goals>
                 <configuration>
                   <test>de.regelsuche.quality.aggregate.MavenPythonClientDistributionIT</test>
@@ -200,6 +271,23 @@
                   <systemPropertyVariables>
                     <regelsuche.repositoryRoot>${maven.multiModuleProjectDirectory}</regelsuche.repositoryRoot>
                     <regelsuche.distributionVersion>${releaseVersion}</regelsuche.distributionVersion>
+                  </systemPropertyVariables>
+                </configuration>
+              </execution>
+              <execution>
+                <id>verify-maven-public-reproduction</id>
+                <goals><goal>integration-test</goal><goal>verify</goal></goals>
+                <configuration>
+                  <test>de.regelsuche.release.MavenPublicReproductionIT</test>
+                  <summaryFile>${project.build.directory}/failsafe-reports/public-reproduction-summary.xml</summaryFile>
+                  <skip>false</skip><skipTests>false</skipTests><skipITs>false</skipITs>
+                  <failIfNoTests>true</failIfNoTests><failIfNoSpecifiedTests>true</failIfNoSpecifiedTests>
+                  <forkedProcessTimeoutInSeconds>7200</forkedProcessTimeoutInSeconds>
+                  <argLine>@{argLine} --enable-native-access=ALL-UNNAMED</argLine>
+                  <systemPropertyVariables>
+                    <regelsuche.repositoryRoot>${maven.multiModuleProjectDirectory}</regelsuche.repositoryRoot>
+                    <regelsuche.mavenHome>${maven.home}</regelsuche.mavenHome>
+                    <regelsuche.localRepository>${settings.localRepository}</regelsuche.localRepository>
                   </systemPropertyVariables>
                 </configuration>
               </execution>

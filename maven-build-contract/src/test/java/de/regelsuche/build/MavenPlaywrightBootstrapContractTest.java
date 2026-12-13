@@ -5,66 +5,55 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import java.io.IOException;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import org.junit.jupiter.api.Test;
 
 class MavenPlaywrightBootstrapContractTest {
-  private static final String PLAYWRIGHT_VERSION = "1.65.2";
-  private static final String PLAYWRIGHT_COORDINATE =
-      "com.microsoft.playwright:playwright:" + PLAYWRIGHT_VERSION;
-
   @Test
   void ciBootstrapUsesPinnedMavenCliWithoutCompilingTheMainReactor()
-      throws IOException {
+      throws Exception {
     Path root = repositoryRoot();
-    String appBuild = Files.readString(root.resolve("app/build.gradle"));
-    String bootstrap = Files.readString(
-        root.resolve("playwright-bootstrap/build.gradle"));
-    String settings = Files.readString(
-        root.resolve("playwright-bootstrap/settings.gradle"));
+    var parent = MavenVersionTestSupport.model(root.resolve("pom.xml"));
+    String version = MavenVersionTestSupport.property(parent, "playwright.version");
+    MavenVersionTestSupport.managedDependency(parent, "com.microsoft.playwright:playwright", "playwright.version");
+    var browser = MavenVersionTestSupport.model(root.resolve("regelsuche-browser-tests/pom.xml"));
+    var dependency = MavenVersionTestSupport.dependency(browser, "com.microsoft.playwright:playwright");
+    assertEquals("test", MavenPomTestSupport.directChildText(dependency, "scope"));
+    var bootstrap = MavenVersionTestSupport.model(root.resolve("playwright-bootstrap/pom.xml"));
     String mavenBootstrap = Files.readString(
         root.resolve("playwright-bootstrap/pom.xml"));
     String workflow = Files.readString(
         root.resolve(".github/workflows/gradle.yml"));
 
-    assertEquals(2, occurrences(appBuild, PLAYWRIGHT_COORDINATE),
-        "the browser and Docker E2E source sets must share one pinned Playwright version");
-    assertTrue(
-        bootstrap.contains("playwrightVersion = '" + PLAYWRIGHT_VERSION + "'"),
-        "the isolated bootstrap must use the application Playwright version");
-    assertTrue(
-        bootstrap.contains("playwrightCli playwrightCoordinate"),
-        "the bootstrap must resolve only the dedicated Playwright CLI configuration");
-    assertTrue(
-        bootstrap.contains("classpath = configurations.playwrightCli"),
-        "the CLI task must not use an application source-set runtime classpath");
-    assertTrue(
-        bootstrap.contains("args 'install-deps', 'chromium'"),
-        "the isolated task must retain the existing Chromium host-dependency command");
-    assertFalse(bootstrap.contains("project(':"),
-        "the bootstrap must not depend on a production module");
-    assertFalse(bootstrap.contains("sourceSets"),
-        "the bootstrap must not compile application source sets");
-    assertTrue(
-        settings.contains("regelsuche-playwright-bootstrap"),
-        "the bootstrap must remain an independent Gradle build");
-
-    assertTrue(mavenBootstrap.contains(
-        "<playwright.version>" + PLAYWRIGHT_VERSION + "</playwright.version>"),
-        "the isolated Maven bootstrap must use the application Playwright version");
+    assertEquals(version, MavenVersionTestSupport.property(bootstrap, "playwright.version"),
+        "the independent Maven bootstrap must use the managed browser version");
+    assertEquals("pom", MavenPomTestSupport.directChildText(bootstrap, "packaging"));
+    assertTrue(MavenPomTestSupport.directChild(bootstrap, "parent") == null,
+        "the host-dependency bootstrap must not activate the product parent lifecycle");
+    var cli = MavenVersionTestSupport.unique(MavenVersionTestSupport.elements(
+        MavenPomTestSupport.directChild(bootstrap, "dependencies"), "dependency"), "isolated CLI dependency");
+    assertEquals("com.microsoft.playwright", MavenPomTestSupport.directChildText(cli, "groupId"));
+    assertEquals("playwright", MavenPomTestSupport.directChildText(cli, "artifactId"));
+    assertEquals("${playwright.version}", MavenPomTestSupport.directChildText(cli, "version"));
+    var visual = new ObjectMapper().readTree(root.resolve(
+        "app/src/e2eTest/resources/screenshots/visual-regression-policy.json").toFile()).path("environment");
+    assertEquals(version, visual.path("playwrightVersion").asText());
+    assertTrue(visual.path("containerImage").asText().startsWith("mcr.microsoft.com/playwright/java:v" + version + "-"),
+        "the actual visual worker image must match the managed Java client");
     assertTrue(mavenBootstrap.contains(
         "<mainClass>com.microsoft.playwright.CLI</mainClass>"));
     assertTrue(mavenBootstrap.contains("<argument>install-deps</argument>"));
     assertTrue(mavenBootstrap.contains("<argument>chromium</argument>"));
+    assertTrue(mavenBootstrap.contains("<classpathScope>runtime</classpathScope>"));
     assertFalse(mavenBootstrap.contains("<modules>"),
         "the Maven bootstrap must not configure or compile the main reactor");
-    assertEquals(3, occurrences(workflow, "-f playwright-bootstrap/pom.xml"),
-        "the Gradle, checkout Maven and Git-free Maven authorities must use the independent Maven bootstrap");
-    assertEquals(3, occurrences(workflow,
-        "org.codehaus.mojo:exec-maven-plugin:3.5.0:java"),
-        "the Gradle, checkout Maven and Git-free Maven authorities must run the pinned Maven CLI");
+    assertEquals(2, occurrences(workflow, "-f playwright-bootstrap/pom.xml"),
+        "the checkout Maven and Git-free Maven authorities must use the independent Maven bootstrap");
+    assertEquals(2, occurrences(workflow,
+        "org.codehaus.mojo:exec-maven-plugin:" + MavenVersionTestSupport.property(bootstrap, "exec-maven-plugin.version") + ":java"),
+        "the checkout Maven and Git-free Maven authorities must run the pinned Maven CLI");
     assertFalse(workflow.contains(
         "./gradlew --no-daemon -p playwright-bootstrap "
             + "installPlaywrightHostDependencies --console=plain"),

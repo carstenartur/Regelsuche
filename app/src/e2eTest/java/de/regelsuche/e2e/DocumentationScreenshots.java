@@ -73,7 +73,7 @@ final class DocumentationScreenshots {
     private static Path repositoryRoot() throws IOException {
         Path path = Path.of(System.getProperty("regelsuche.repositoryRoot", ".")).toAbsolutePath().normalize();
         for (Path current = path; current != null; current = current.getParent()) {
-            if (Files.isRegularFile(current.resolve("settings.gradle"))
+            if (Files.isRegularFile(current.resolve("pom.xml"))
                     && Files.isRegularFile(current.resolve("README.md"))) return current;
         }
         throw new IOException("Cannot locate the Regelsuche checkout from " + path);

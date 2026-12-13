@@ -57,9 +57,14 @@ class MavenContainerImagePolicyContractTest {
     private static final Path VISUAL_POLICY_PATH = Path.of(
         "app/src/e2eTest/resources/screenshots/visual-regression-policy.json"
     );
-    private static final Path APP_BUILD_PATH = Path.of("app/build.gradle");
+    private static final Path PARENT_POM_PATH = Path.of("pom.xml");
+    private static final Path BROWSER_POM_PATH = Path.of("regelsuche-browser-tests/pom.xml");
     private static final String VISUAL_DOCKERFILE =
         "Dockerfile.visual-regression";
+    private static final String MAVEN_PUBLIC_DOCKERFILE = "Dockerfile.maven-public-reproduction";
+    private static final Path MAVEN_PUBLIC_PRODUCER = Path.of(
+        "regelsuche-quality-aggregate/src/test/java/de/regelsuche/release/MavenPublicReproductionIT.java");
+    private static final List<String> MAVEN_LOCAL_IMAGES = List.of("${SOURCE_IMAGE}", "${VERIFIER_IMAGE}");
 
     private static final Set<String> POLICY_FIELDS = Set.of(
         "schema", "policy", "files"
@@ -81,11 +86,6 @@ class MavenContainerImagePolicyContractTest {
     private static final Pattern PLAYWRIGHT_VERSION_PATTERN = Pattern.compile(
         "[0-9]+\\.[0-9]+\\.[0-9]+"
     );
-    private static final Pattern PLAYWRIGHT_DEPENDENCY_PATTERN =
-        Pattern.compile(
-            "com[.]microsoft[.]playwright:playwright:"
-                + "([0-9]+[.][0-9]+[.][0-9]+)"
-        );
 
     @Test
     void repositoryContainerImagesSatisfyTheCheckoutOwnedContract()
@@ -356,6 +356,7 @@ class MavenContainerImagePolicyContractTest {
             List<String> actual = externalImages(root.resolve(relative));
             actualByFile.put(relative, actual);
             List<String> rowViolations = new ArrayList<>();
+            boolean localMavenImages = boundLocalMavenImages(root, relative, actual);
             if (!actual.equals(expected)) {
                 rowViolations.add(
                     "external image sequence differs: expected "
@@ -365,7 +366,7 @@ class MavenContainerImagePolicyContractTest {
                 );
             }
             for (String reference : actual) {
-                if (!isDigestOrExactVersion(reference)) {
+                if (!isDigestOrExactVersion(reference) && !localMavenImages) {
                     rowViolations.add(
                         "floating or insufficiently versioned image reference: "
                             + reference
@@ -455,12 +456,10 @@ class MavenContainerImagePolicyContractTest {
             );
         }
 
-        List<String> dependencyVersions = playwrightDependencyVersions(
-            root.resolve(APP_BUILD_PATH)
-        );
+        List<String> dependencyVersions = playwrightDependencyVersions(root);
         if (dependencyVersions.isEmpty()) {
             violations.add(
-                "no Playwright Java dependency found in app/build.gradle"
+                "no unambiguous managed Playwright Java dependency found in Maven POMs"
             );
         } else if (version == null
                 || !dependencyVersions.equals(List.of(version))) {
@@ -483,19 +482,35 @@ class MavenContainerImagePolicyContractTest {
         );
     }
 
-    private static List<String> playwrightDependencyVersions(Path path)
+    private static List<String> playwrightDependencyVersions(Path root)
             throws IOException {
-        if (!Files.isRegularFile(path, LinkOption.NOFOLLOW_LINKS)) {
+        Path parentPom = root.resolve(PARENT_POM_PATH);
+        Path browserPom = root.resolve(BROWSER_POM_PATH);
+        if (!Files.isRegularFile(parentPom, LinkOption.NOFOLLOW_LINKS)
+                || !Files.isRegularFile(browserPom, LinkOption.NOFOLLOW_LINKS)) {
             return List.of();
         }
-        Matcher matcher = PLAYWRIGHT_DEPENDENCY_PATTERN.matcher(
-            Files.readString(path, StandardCharsets.UTF_8)
-        );
-        Set<String> versions = new TreeSet<>();
-        while (matcher.find()) {
-            versions.add(matcher.group(1));
+        try {
+            var parent = MavenPomTestSupport.parse(parentPom).getDocumentElement();
+            var properties = MavenPomTestSupport.directChild(parent, "properties");
+            if (properties == null) return List.of();
+            var versions = MavenPomTestSupport.directChildTexts(properties, "playwright.version");
+            if (versions.size() != 1 || !PLAYWRIGHT_VERSION_PATTERN.matcher(versions.getFirst()).matches())
+                return List.of();
+            var management = MavenPomTestSupport.directChild(parent, "dependencyManagement");
+            var managed = MavenVersionTestSupport.coordinates(MavenPomTestSupport.directChild(management, "dependencies"),
+                "dependency", "com.microsoft.playwright:playwright");
+            if (managed.size() != 1 || !"${playwright.version}".equals(
+                    MavenPomTestSupport.directChildText(managed.getFirst(), "version"))) return List.of();
+            var browser = MavenPomTestSupport.parse(browserPom).getDocumentElement();
+            var consumers = MavenVersionTestSupport.coordinates(MavenPomTestSupport.directChild(browser, "dependencies"),
+                "dependency", "com.microsoft.playwright:playwright");
+            if (consumers.size() != 1 || MavenPomTestSupport.directChild(consumers.getFirst(), "version") != null)
+                return List.of();
+            return versions;
+        } catch (javax.xml.parsers.ParserConfigurationException | org.xml.sax.SAXException invalidPom) {
+            throw new IOException("invalid Maven Playwright version authority", invalidPom);
         }
-        return List.copyOf(versions);
     }
 
     private static List<String> sourceTreeDockerfiles(Path root)
@@ -586,6 +601,43 @@ class MavenContainerImagePolicyContractTest {
         return !tag.isBlank()
             && !"latest".equalsIgnoreCase(tag)
             && EXACT_VERSION_PATTERN.matcher(tag).find();
+    }
+
+    private static boolean boundLocalMavenImages(Path root, String file, List<String> images) throws IOException {
+        if (!MAVEN_PUBLIC_DOCKERFILE.equals(file) || !MAVEN_LOCAL_IMAGES.equals(images)
+                || !Files.isRegularFile(root.resolve(MAVEN_PUBLIC_PRODUCER), LinkOption.NOFOLLOW_LINKS)) return false;
+        List<String> lines = Files.readAllLines(root.resolve(file));
+        for (String argument : List.of("SOURCE_IMAGE", "VERIFIER_IMAGE")) {
+            if (lines.stream().filter(line -> line.strip().startsWith("ARG " + argument)).toList()
+                    .equals(List.of("ARG " + argument))) continue;
+            return false;
+        }
+        String producer = Files.readString(root.resolve(MAVEN_PUBLIC_PRODUCER));
+        return producer.contains("verifierId = inspectedImageId(verifier)")
+            && producer.contains("independentId = inspectedImageId(independent)")
+            && producer.contains("withBuildArg(\"SOURCE_IMAGE\", independentId)")
+            && producer.contains("withBuildArg(\"VERIFIER_IMAGE\", verifierId)")
+            && producer.contains("return requireImageId(worker.getContainerInfo().getImageId())")
+            && producer.contains("image.matches(\"sha256:[0-9a-f]{64}\")");
+    }
+
+    @Test
+    void onlyInspectedLocalMavenImagesMayUseTheTwoNamedBuildArguments(@TempDir Path temporary) throws IOException {
+        Path root = repositoryRoot();
+        assertTrue(boundLocalMavenImages(root, MAVEN_PUBLIC_DOCKERFILE, MAVEN_LOCAL_IMAGES));
+        assertFalse(boundLocalMavenImages(root, "Dockerfile.other", MAVEN_LOCAL_IMAGES));
+        assertFalse(boundLocalMavenImages(root, MAVEN_PUBLIC_DOCKERFILE, List.of("${UNTRUSTED_IMAGE}")));
+        Files.copy(root.resolve(MAVEN_PUBLIC_DOCKERFILE), temporary.resolve(MAVEN_PUBLIC_DOCKERFILE));
+        Files.createDirectories(temporary.resolve(MAVEN_PUBLIC_PRODUCER).getParent());
+        Files.copy(root.resolve(MAVEN_PUBLIC_PRODUCER), temporary.resolve(MAVEN_PUBLIC_PRODUCER));
+        assertTrue(boundLocalMavenImages(temporary, MAVEN_PUBLIC_DOCKERFILE, MAVEN_LOCAL_IMAGES));
+        String dockerfile = Files.readString(temporary.resolve(MAVEN_PUBLIC_DOCKERFILE));
+        Files.writeString(temporary.resolve(MAVEN_PUBLIC_DOCKERFILE), dockerfile.replace("ARG SOURCE_IMAGE", "ARG SOURCE_IMAGE=example:latest"));
+        assertFalse(boundLocalMavenImages(temporary, MAVEN_PUBLIC_DOCKERFILE, MAVEN_LOCAL_IMAGES));
+        Files.writeString(temporary.resolve(MAVEN_PUBLIC_DOCKERFILE), dockerfile);
+        String producer = Files.readString(temporary.resolve(MAVEN_PUBLIC_PRODUCER));
+        Files.writeString(temporary.resolve(MAVEN_PUBLIC_PRODUCER), producer.replace("independentId = inspectedImageId(independent)", "independentId = \"mutable:latest\""));
+        assertFalse(boundLocalMavenImages(temporary, MAVEN_PUBLIC_DOCKERFILE, MAVEN_LOCAL_IMAGES));
     }
 
     private static Policy parsePolicy(JsonNode value) {
@@ -781,14 +833,27 @@ class MavenContainerImagePolicyContractTest {
         environment.put("containerImage", image);
         environment.put("playwrightVersion", policyVersion);
         writeJson(root.resolve(VISUAL_POLICY_PATH), visual);
-        Files.createDirectories(root.resolve(APP_BUILD_PATH).getParent());
         Files.writeString(
-            root.resolve(APP_BUILD_PATH),
-            "e2eTestImplementation 'com.microsoft.playwright:playwright:"
-                + dependencyVersion
-                + "'\n",
+            root.resolve(PARENT_POM_PATH),
+            """
+            <project xmlns="http://maven.apache.org/POM/4.0.0">
+              <properties><playwright.version>%s</playwright.version></properties>
+              <dependencyManagement><dependencies><dependency>
+                <groupId>com.microsoft.playwright</groupId><artifactId>playwright</artifactId>
+                <version>${playwright.version}</version>
+              </dependency></dependencies></dependencyManagement>
+            </project>
+            """.formatted(dependencyVersion),
             StandardCharsets.UTF_8
         );
+        Files.createDirectories(root.resolve(BROWSER_POM_PATH).getParent());
+        Files.writeString(root.resolve(BROWSER_POM_PATH), """
+            <project xmlns="http://maven.apache.org/POM/4.0.0">
+              <dependencies><dependency><groupId>com.microsoft.playwright</groupId>
+                <artifactId>playwright</artifactId><scope>test</scope>
+              </dependency></dependencies>
+            </project>
+            """, StandardCharsets.UTF_8);
     }
 
     private static void requireExactFields(

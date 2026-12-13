@@ -1,207 +1,101 @@
-# Maven migration status
+# Maven build and migration status
 
-Issue [#632](https://github.com/carstenartur/Regelsuche/issues/632) reduces the
-required developer toolchain to:
+Maven owns the current product build and its required CI decisions. The default
+reactor runs the product's Java/JUnit tests; `full` adds the complete module set,
+container integrations, native quality producers and independent reproduction.
+JDK 25 and Maven 3.9.9 or a newer Maven 3.x release are required. The full profile
+also needs Docker for the pinned external runtimes.
 
-1. JDK 25;
-2. Maven 3.9.9 or a newer Maven 3.x release;
-3. Docker only for tests that require a real database, browser, solver or other
-   external runtime.
+## Current commands
 
-Python, Bash, Perl, Node, npm and Gradle are not part of the target host-side
-build contract. During the migration Gradle remains temporarily present only so
-that the existing protected gate can verify each Maven tranche before the
-single authoritative build is switched.
-
-## Phase 1 scope
-
-The first Maven reactor covers a coherent Java/JUnit core slice:
-
-- `regelsuche-core`;
-- `regelsuche-egraph`;
-- `regelsuche-search`;
-- `regelsuche-validation`;
-- `regelsuche-math-algorithms`;
-- `maven-build-contract`.
-
-It compiles all main sources in these modules and runs their existing JUnit
-Jupiter tests with Maven Surefire. The build-contract module additionally checks
-that:
-
-- the declared reactor modules and parent relationships are complete;
-- Java 25 and the Maven 3.9.x range are fail-closed through Maven Enforcer;
-- JUnit is executed through a pinned Surefire version;
-- Maven POMs do not activate plugins or executables that introduce host-side
-  scripting runtimes.
-
-## Reproduce this tranche
-
-From a source checkout or source archive:
-
-```text
+```sh
 mvn --batch-mode --no-transfer-progress test
+mvn --batch-mode --no-transfer-progress -Pfull verify
+mvn --batch-mode --no-transfer-progress -Pfull,sdk-release,web-workbench-image verify
 ```
 
-A focused module run including required upstream modules is:
+The third command is the current CI product invocation. Required JMH, isolated
+SymPy, Git-free verification and specialized scientific studies remain separate
+Maven authorities. Their commands and selection boundaries are documented in
+[Testing](testing.md). The protected check retains its established
+`Checkout-local ciCheck` name and workflow filename for branch protection.
+There is no active Gradle product job or Gradle setup in that workflow.
 
-```text
-mvn --batch-mode --no-transfer-progress \
-  -pl regelsuche-search -am test
-```
+The four completed JMH precision-study workflow jobs are preserved verbatim in
+`.github/historical-workflows/ci-jmh-precision-v1-v2.yml`. This directory is not
+executed by GitHub Actions. Their original protocol/negative-control tests still
+run, and additionally verify their absence from active CI. Historical v1–v4
+reproduction environments and scientific evidence retain their original meaning.
+The current independently packaged Maven reproduction uses format v5.
 
-The build-contract test can be run alone with:
+## Required producers and actual Maven inputs
 
-```text
-mvn --batch-mode --no-transfer-progress \
-  -pl maven-build-contract -am \
-  -Dtest=MavenBuildContractTest test
-```
+| Decision | Current producer and inputs |
+| --- | --- |
+| AI extraction and context/complexity policy | The pinned original AI Knowledge Extractor core runs under Maven. Its verified release JAR is cached once in the Maven repository; current outputs and its bound execution receipt live in `target/ai-knowledge/`. |
+| Dependency inventory and CycloneDX | Maven Dependency Plugin 3.8.1 emits each module's complete JSON dependency graph. The aggregate validates every POM, coordinate and graph, then writes the native inventory and BOM. |
+| Vulnerabilities | The existing pinned OSV scanner consumes that fresh Maven inventory. Missing, stale or failed scans cannot reuse an older passing decision. |
+| Coverage | Every declared module contributes its current `target/site/jacoco` report and matching class/source/execution inputs. The complete Maven measurements include the SymPy container measurements. |
+| Final collection | The collector retains native reports, original graph/POM inputs, AI receipts and policies. Hashes and the complete module set are checked; Gradle report paths cannot satisfy the live collection. |
+| Cross-module script and reproduction checks | Maven/JUnit owns their lifecycle, inputs and decisions. Remaining independent Python validators run in a pinned verifier container. The full assertion mapping is in the migration inventory below. |
 
-No GitHub API, Git checkout metadata or host-side interpreter is used by these
-commands.
+The [remaining-assertion migration inventory](maven-verification-migration.md)
+records each former task, its actual Maven owner and preserved criterion.
+The aggregate checks qualified readiness, script inputs, AI/supply chain,
+coverage and the installed Python client before starting the long independent
+package/reproduction runs. Each early Failsafe decision completes immediately;
+a missing input no longer waits for those later builds before failing.
 
-The Maven product CI also replays the **five first-slice Maven modules**
-(`regelsuche-core`, `regelsuche-egraph`, `regelsuche-search`,
-`regelsuche-validation`, `regelsuche-math-algorithms`) plus
-`maven-build-contract` with `-am test` in a temporary directory unpacked
-from `git archive HEAD`. The Maven/JUnit
-`regelsuche.sourceArchiveMode=true` guard checks that `.git` metadata is
-absent. Every one of the five modules must produce nonempty Surefire XML with
-at least one actually executed test and zero failures or errors. The Java
-contract rejects missing, empty, exclusively skipped, invalid or unsafe XML
-reports, including an omitted module that was not built in the archive.
-`failIfNoTests=true` separately prevents an empty Maven test phase from
-passing. The clean archive prevents stale `target` outputs from masquerading
-as new test execution. Git is used by the CI adapter to *create* the input
-archive, not by the Maven replay. The assertions remain in Java/JUnit,
-not in GitHub Actions shell commands.
+The final CI job re-evaluates retained Maven coverage in an isolated artifact
+root so its own compilation cannot overwrite the measured class files:
 
-The same CI source archive is additionally subjected to the Maven `full`
-profile for `regelsuche-integration-tests` and its reactor dependencies:
-
-```text
-mvn --batch-mode --no-transfer-progress \
-  -Pfull -pl regelsuche-integration-tests -am verify
-mvn --batch-mode --no-transfer-progress \
-  -pl maven-build-contract -Dregelsuche.sourceArchiveContainerMode=true \
-  -DfailIfNoTests=true test
-```
-
-The second command checks the freshly produced Failsafe XML for an actually
-executed Docker availability test and actual pinned PostgreSQL and Neo4j
-container-backed suites. Missing reports, skipped-only tests, errors, invalid
-counts, and unsafe XML fail the JUnit contract. A reachable Docker daemon
-alone is insufficient: both database suites must execute. This qualification
-is separate from the initial five-module Surefire replay; it is **not** a
-release, a study, or evidence of mathematical validity.
-
-This remains a **limited source-archive replay**, not a demonstration of an
-entire independent `mvn -Pfull verify` product lifecycle with all evidence
-producers and browser, solver and SymPy boundaries. Gradle/host-authoritative
-steps still remain. The broader Maven-only criteria A–E in
-[issue #749](https://github.com/carstenartur/Regelsuche/issues/749)
-are therefore still open.
-
-## JMH decision-path migration (issue #749)
-
-The active Gradle compatibility gate now invokes the Java/JUnit
-`JmhRegressionV3Main` on JDK 25 with the six-warmup v2/v3 policy pair.
-Its mandatory `testJmhRegressionVerifier` characterization also delegates
-to a native JUnit task. The same Maven test launches the production Java CLI
-for all 17 cases captured from the unchanged historical Python command,
-with the child `PATH` set to an empty directory to check command discovery.
-It verifies
-every exit code, complete JSON and Markdown report, and the absence of
-reports for invalid policies. A wiring guard rejects restoring the retired
-Python `Exec` dependency. The historical scripts and their original input
-metadata remain immutable comparison sources; the Java tests consume frozen
-expectations instead of requiring that interpreter during verification.
-See [CLI parity and reproduction](performance-history.md#required-cli-characterization).
-
-The JMH producer, other quality gates and their host-side harnesses still
-require separate migration. Missing, inconclusive and failed data remain
-non-green. The ordinary affected-module `verify` lifecycle retains its two
-original CI decision replays. This is a bounded step toward Maven ownership;
-it does not establish that `mvn verify` has replaced all CI decision paths.
-
-## AI knowledge artifact verification (issue #749)
-
-The required structural and semantic artifact check now runs
-`AiKnowledgeArtifactsMain` on Java 25. Its compatibility task delegates to
-the same Java/JUnit controls executed by Maven. Twelve required files,
-strict JSON field uniqueness, evidence, schema-v3 measurements and actual
-capability/context-pack membership retain their existing checks. The native
-extractor, its lifecycle, context budget and method-hotspot gate remain in
-place.
-
-The frozen fixture records 97 outcomes from the unchanged historical Python
-verifier. Java preserves 95 decisions and their normalized diagnostics,
-including its exact non-finite number tokens at top level and inside objects.
-Two explicit corrections reject `null` in `evidence.json` and
-`complexity.json`: those values previously bypassed the respective required
-checks. Eleven representative artifact cases run through the real Java CLI
-with no executable discoverable through `PATH`; Maven does not invoke Python
-to generate its expected results. Changed main and test sources compile with
-`-Xlint:all -Werror`.
-
-After a real native extraction, Maven can verify the retained files without
-running or replacing their producer:
-
-```text
+```sh
 mvn --batch-mode --no-transfer-progress -pl regelsuche-quality \
-  -Pverify-ai-knowledge-artifacts \
-  -Dregelsuche.aiKnowledge.artifactRoot=/absolute/path/to/ai-knowledge verify
+  -Pverify-maven-coverage -DskipTests verify
 ```
 
-This is a read-only replay against the checkout's coverage contract, not a
-new measurement or an accepted complexity baseline. It retires the two
-required Python artifact-verification entry points; the remaining
-Gradle-owned producer and other host tools still keep #749 open.
-The [recorded qualification](maven/ai-knowledge-java/README.md) retains the
-source hashes, original test output and native decision reports.
+That profile deliberately requires its Failsafe verification even though ordinary
+unit tests are skipped for this replay. Missing input is a failure, not a skipped
+test. It renders standard JaCoCo pages using the measured inputs and the same
+coverage policy. It does not execute another product test suite.
 
-## Split CI coverage decision (issue #749)
+## Release and version ownership
 
-The required `verification` job uses the `verify-cross-authority-coverage`
-Maven profile and Failsafe to join the isolated SymPy JaCoCo XML and apply the
-existing coverage policy to all retained module reports. It writes the
-canonical JSON and Markdown consumed by the existing coverage publisher and
-evidence collector. The Gradle/SymPy measurements and Pages renderer remain
-part of the current CI workflow. See the
-[coverage evidence replay command](quality-acceptance-evidence.md#ci-retention-and-remaining-acceptance).
+The Root POM owns the version. Apache Maven Release Plugin prepares all reactor
+POMs, the six supplementary metadata files and both version commits: release,
+then the next development snapshot. The protected preparation PR must retain and
+merge both commits before the prepared tag is published. `perform` builds from
+that exact tag. It packages the application and SDK dependency closure without
+rerunning the already qualified complete product suite.
 
-## Transitional verification
+`product-version.properties` is a derived compatibility input. The name
+`release.properties` is reserved for Maven Release Plugin's transient state.
+See [release operations](release-operations.md) for the actual prepare/perform
+commands, source-bound CI qualification and recovery rules.
 
-The frozen candidate-independent benchmark preregistration is now checked only
-by `MavenCandidateIndependentBenchmarkContractTest`. Its former host Python
-verifier has been removed. The existing Gradle task is a compatibility alias
-to the Maven build-contract slice, so the active transitional CI and a local
-Maven run use the same strict JSON, visibility, budget and split-isolation rules.
-The retained corpus has the unchanged canonical SHA-256
-`b1b37434b731d915a6ea206a22b9a3d7d36a0214f519e9cfa83c24bd0a8f8bca`.
-This retires one host interpreter decision path; the other evidence producers
-listed below and their Gradle/host bindings still require migration.
+## Historical migration stages
 
-Until all modules and evidence gates have moved, the existing Gradle `check`
-invokes this Maven reactor as a transition guard. That does not make Gradle part
-of the target architecture; it prevents a Maven POM from drifting while the
-remaining modules are migrated.
+The earlier phase-one, phase-two and phase-three implementations explain how the
+reactor was introduced. Their limited scopes are historical descriptions; they
+do not define today's CI coverage. Gradle sources that describe historical
+protocols remain available for those comparisons, while current dependency and
+plugin maintenance follows Maven's parent and module POMs. Reproducible frozen
+research inputs are not deleted or relabelled as new measurements.
 
-The migration is not complete until:
+## Build storage and cache boundaries
 
-- every Java module is present in the Maven reactor;
-- integration tests run through JUnit Jupiter and Maven Failsafe/Testcontainers;
-- existing Python and required shell verifier logic has moved to Java/JUnit;
-- CI invokes Maven directly;
-- Gradle files and the Gradle wrapper are removed.
+Use one working tree per active change. A clean obsolete worktree can be removed
+with `git worktree remove` after preserving any untracked scientific results;
+its retained branch or merged commit can recreate it later. Ordinary compiled
+`target` files and old build logs do not need a permanent copy in every checkout.
+Deleting a tracked file on the current branch does not erase its earlier Git
+versions, but a full Git clone still contains reachable historical objects.
 
-## External runtimes
-
-A non-Java implementation such as PostgreSQL, Neo4j, Chromium, SymPy, Z3, cvc5
-or Lean may run in a pinned Docker image. JUnit/Testcontainers must own startup,
-resource limits, timeout, input/output binding and result classification. The
-developer must not install those systems or their implementation languages on
-the host.
+External dependency caches are shared across builds. Project output and prior
+quality verdicts are excluded from cache seeding. The separate Git-free
+qualification uses fresh source/output directories and reuses only permitted
+external dependency bytes. The measured cache-origin problem and the qualified
+managed-reader cache are documented below.
 
 ## Managed Maven dependency-submission cache
 

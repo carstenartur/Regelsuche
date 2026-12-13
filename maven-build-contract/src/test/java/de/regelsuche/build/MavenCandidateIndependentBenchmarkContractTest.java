@@ -159,20 +159,20 @@ class MavenCandidateIndependentBenchmarkContractTest {
     }
 
     @Test
-    void compatibilityGateDelegatesToMavenWithoutAHostPythonVerifier()
-            throws IOException {
+    void nativeGateRunsInMavenPreflightWithoutAHostPythonVerifier()
+            throws Exception {
         Path root = repositoryRoot();
-        String build = Files.readString(root.resolve("build.gradle"), StandardCharsets.UTF_8);
-        String declaration = "tasks.register('verifyCandidateIndependentBenchmark'";
-        int start = build.indexOf(declaration);
-        assertTrue(start >= 0, "the compatibility entry point must remain available");
-        int end = build.indexOf("\n}", start);
-        assertTrue(end > start, "the compatibility entry point must have a body");
-        String task = build.substring(start, end);
-        assertTrue(task.contains("dependsOn ':regelsuche-core:verifyMavenCoreReactor'"),
-            "the compatibility gate must run the same Maven/JUnit contract as a plain checkout");
-        assertFalse(task.contains("Exec"), "the retired gate must not invoke a host process");
-        assertFalse(task.contains("commandLine"), "the retired gate must not invoke a host process");
+        var parent = MavenVersionTestSupport.model(root.resolve("pom.xml"));
+        assertTrue(MavenPomTestSupport.directChildTexts(MavenPomTestSupport.directChild(parent, "modules"), "module")
+            .contains("maven-build-contract"), "the native contract must run in the default Maven reactor");
+        var workflow = new ObjectMapper(new com.fasterxml.jackson.dataformat.yaml.YAMLFactory())
+            .readTree(root.resolve(".github/workflows/gradle.yml").toFile());
+        var steps = workflow.at("/jobs/preflight-contracts/steps");
+        boolean selected = steps.valueStream().map(step -> step.path("run").asText()).anyMatch(run ->
+            run.contains("-pl maven-build-contract,regelsuche-core -am")
+                && run.contains("-Dtest=Maven*ContractTest,StrategyCodeReferencesTest")
+                && run.strip().endsWith(" test"));
+        assertTrue(selected, "the cheap native preregistration contract must precede expensive product work");
         assertFalse(Files.exists(root.resolve("scripts/verify-candidate-independent-preregistration.py")),
             "one native contract must own preregistration validation");
     }

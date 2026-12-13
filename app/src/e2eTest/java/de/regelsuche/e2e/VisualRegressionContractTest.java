@@ -63,11 +63,15 @@ class VisualRegressionContractTest {
         assertTrue(dockerfile.lines().anyMatch(line -> line.equals("FROM " + containerImage)),
             "Dockerfile.visual-regression must use the policy-bound image " + containerImage);
 
-        String appBuild = Files.readString(requiredPath(List.of(
-            Path.of("app", "build.gradle"),
-            Path.of("build.gradle"))));
-        assertTrue(appBuild.contains("com.microsoft.playwright:playwright:" + playwrightVersion),
-            "app/build.gradle must use the policy-bound Playwright version " + playwrightVersion);
+        Path root = Path.of(System.getProperty("regelsuche.repositoryRoot")).toAbsolutePath().normalize();
+        String rootPom = Files.readString(root.resolve("pom.xml"));
+        assertTrue(rootPom.contains("<playwright.version>" + playwrightVersion + "</playwright.version>"),
+            "The Maven reactor must use the policy-bound Playwright version " + playwrightVersion);
+        assertTrue(rootPom.contains("<artifactId>playwright</artifactId><version>${playwright.version}</version>"),
+            "The Maven dependency management must apply the pinned Playwright version");
+        String browserPom = Files.readString(root.resolve("regelsuche-browser-tests/pom.xml"));
+        assertTrue(browserPom.contains("<artifactId>playwright</artifactId><scope>test</scope>"),
+            "The browser suite must consume the managed Playwright dependency");
     }
 
     @Test
