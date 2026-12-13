@@ -125,11 +125,15 @@ class MavenCavaContainerQualificationTest {
         assertTrue(command.contains("PYTEST_PLUGINS="));
         assertTrue(command.contains("srbench/test_provider_catalog.py"));
         assertTrue(command.contains("srbench/test_native_export.py"));
+        assertTrue(command.contains("srbench/test_installation.py"));
         assertTrue(command.contains("srbf/test_worker.py"));
         assertTrue(command.contains("srbf/test_export.py"));
         assertTrue(command.contains("srbf/test_provider_transport.py"));
         assertFalse(command.stream().anyMatch(value -> value.contains("run_examples") || value.contains("srbf run")));
         assertTrue(MavenCavaContainerQualification.ADAPTER_TEST_FILES.contains("research/srbf/worker.py"));
+        assertTrue(MavenCavaContainerQualification.ADAPTER_TEST_FILES.contains("research/srbench/algorithms/regelsuche/install.sh"));
+        assertTrue(MavenCavaContainerQualification.ADAPTER_TEST_FILES.contains(
+            "regelsuche-discovery-sdk/src/main/java/de/regelsuche/sdk/discovery/cli/EquationFitCli.java"));
         assertThrows(IllegalArgumentException.class,
             () -> MavenCavaContainerQualification.adapterTestCommand(temporary, "fixture", "latest"));
     }
