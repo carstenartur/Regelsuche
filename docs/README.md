@@ -5,15 +5,20 @@ Suche, kumulativem Lernen und geprüfter Rechenoptimierung. Sie ordnet Seiten
 nach Zielgruppe und Aufgabe. Die [Forschungsmethodik](research-methodology.md)
 erläutert die untersuchten Verfahren und die Rolle von Referenzmessungen.
 
-English entry: [Start here](start-here.md). Without installation:
-[recorded discovery demo](demos/recorded-discovery.html). For external Java code:
-[released SDK and Maven quickstart](java-sdk-quickstart.md).
+**Öffentliche Startseite:** [Regelsuche](index.html). **Aktueller Stand:**
+[Release, Entwicklung, Benchmarks und Einreichungen](discovery-status.md).
+
+English: [Start here](start-here.md) · [Symbolic exploration](tutorials/symbolic-exploration.md)
+· [Equation discovery](tutorials/equation-discovery.md) · [Checked Java plans](tutorials/checked-java-plans.md).
+Alle drei Tutorials verwenden das veröffentlichte SDK **0.5.5** mit Java 25.
+Ohne Installation: [aufgezeichnete Demo](demos/recorded-discovery.html).
+Der [Maven-Schnellstart](java-sdk-quickstart.md) beschreibt den vollständigen Einstieg.
 
 ## Der passende Einstieg
 
 | Ich möchte … | Empfohlener Einstieg |
 | --- | --- |
-| die Änderungen seit 0.5.4 prüfen | [Quellstand 0.5.5-SNAPSHOT](releases/0.5.5.md) |
+| Release und Entwicklung unterscheiden | [Veröffentlichtes 0.5.5](releases/0.5.5.md) und [aktueller Stand 0.5.6-SNAPSHOT](discovery-status.md) |
 | Regelsuche ausprobieren | [Getting Started](getting-started.md) |
 | die Web-Workbench bedienen | [Web-Workbench](web-workbench.md) und [Benutzerhandbuch](web-ui-user-guide.md) |
 | einen vollständigen Anwendungsfall nachvollziehen | [User Workflows](user-workflows.md) und [Demo Gallery](demo-gallery.md) |
@@ -50,14 +55,14 @@ Regelsuche verwendet je Informationstyp genau eine maßgebliche Quelle:
 | Capability- und Claim-Status | generierte Capability-Matrix und gebundene Evidence |
 | Architekturentscheidungen | Architekturtexte und ADRs unter `docs/adr/` |
 | maschinenlesbare Verträge | versionierte JSON-Schemas unter `docs/schemas/` |
-| Build- und Testsemantik | Maven-POMs und JUnit; zusätzliche bestehende Gradle-/Reproduktions-Gates im Checkout |
+| Build- und Testsemantik | Maven-POMs, JUnit und versionierte Java-/Python-Verifier; vollständige Profile laut Testing |
 
 Die Regeln für Pflege, Sprache, Claim-Grenzen und generierte Abschnitte stehen in
 [Dokumentationskonventionen](documentation-conventions.md).
 
 ## Nutzung und Produkt
 
-- [Getting Started](getting-started.md) — Standarddemo, lokaler Gradle-Start,
+- [Getting Started](getting-started.md) — Standarddemo, lokaler Start,
   Full Mode, Sicherheit und erste Schritte.
 - [Web-Workbench](web-workbench.md) — fachliche Bereiche und sichtbare
   Ergebnisse der Oberfläche.
@@ -84,10 +89,21 @@ Die Regeln für Pflege, Sprache, Claim-Grenzen und generierte Abschnitte stehen 
 
 ### Status und Claim-Grenzen
 
-- [Silverbox: technischer Bericht](https://doi.org/10.5281/zenodo.25021937) —
-  vollständige Methode der eingereichten Benchmarkwerte, Koeffizienten und
-  Reproduktion; [PDF](research/silverbox/technical-report-v1.pdf) ·
-  [Markdown-Fassung](research/silverbox/technical-report-v1.md).
+- [Softwarebericht](../paper/software-paper.md) — begrenzter Bericht über Bedarf,
+  Architektur, veröffentlichte Arbeitsabläufe und ihre Nachweise.
+- [Ausführbare Release-Beispiele](../reproduction/software/) — drei unabhängige
+  Maven-Consumer mit Gegenprüfungen und maschinenlesbarem Ausführungsbeleg.
+- [Nachweise und Claim-Grenzen](research/product-readiness.md) — Zuordnung von
+  Softwarefunktionen, internen Vergleichen und externen Ergebnissen.
+- [Unabhängige Erprobung](external-evaluation.md) — ausführbare Aufgaben und
+  noch nicht erhobene Teilnehmerdaten.
+
+- [Silverbox Version 2](research/silverbox/submission-v2.md) — am 12. Dezember
+  2026 eingereicht; [Eingang bestätigt, Kuratorenprüfung offen](research/silverbox/submission-v2-receipt-20261212.md).
+  [Bericht und Koeffizienten](research/silverbox/technical-report-v2.md) ·
+  [PDF](research/silverbox/technical-report-v2.pdf).
+  Der [Version-1-Bericht mit eigenem DOI](https://doi.org/10.5281/zenodo.25021937)
+  bleibt getrennt erhalten.
 
 - [Forschungsfragen und Vergleichsmethodik](research-methodology.md)
 - [Aktueller Discovery- und Forschungsstand](discovery-status.md)
@@ -206,6 +222,7 @@ Die Regeln für Pflege, Sprache, Claim-Grenzen und generierte Abschnitte stehen 
 
 ## Architektur und Entwicklung
 
+- [Mitwirken und Support](../CONTRIBUTING.md) — Änderungspfad, Prüfungen und Kontakt über Issues.
 - [Architektur](architecture.md) — Systemkontext, Schichten, Trust-Grenzen und
   zentrale Ausführungsflüsse.
 - [ADR: Domänenbewusster Polynomkern statt Quartik-API](adr/domain-aware-polynomial-factorization.md) —
@@ -214,12 +231,12 @@ Die Regeln für Pflege, Sprache, Claim-Grenzen und generierte Abschnitte stehen 
 - [Sicherer Regelvorbereitungskoordinator](safe-rule-preparation-coordinator.md)
   — gemeinsame Policy-Grenze zwischen direkter Ausführung, nativen
   Exact-Spezialisten, lokaler Bridge-Suche und verifiziertem Replay.
-- [Modulstruktur](module-structure.md) — exakte Gradle-Module und Paketzuordnung.
+- [Modulstruktur](module-structure.md) — Maven-Module und fachliche Zuständigkeiten.
 - [Dependency-Regeln](dependency-rules.md) — erlaubte und verbotene
   Abhängigkeitsrichtungen.
 - [Developer Guide](developer-guide.md) — lokaler Entwicklungsablauf und
   Änderungstypen.
-- [Testing](testing.md) — autoritative Gradle-Lebenszyklen und Diagnose.
+- [Testing](testing.md) — Maven-Lebenszyklen, vollständige Prüfprofile und Diagnose.
 - [GitHub Merge Governance](github-merge-governance.md) — required Check,
   Up-to-date-Policy, Bypass-Grenze und Remote-Ruleset-Audit.
 - [Testing-Strategie](testing-strategy.md) — Testschichten und Zuständigkeiten.

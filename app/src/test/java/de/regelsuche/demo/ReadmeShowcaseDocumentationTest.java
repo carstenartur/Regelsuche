@@ -15,72 +15,59 @@ class ReadmeShowcaseDocumentationTest {
     private static final Path REPO_ROOT = locateRepoRoot();
 
     @Test
-    void readmeLeadsWithWorkflowAndKeepsEvidenceBackedExtensionExamples() throws IOException {
+    void readmeLeadsToReleasedWorkflowsAndKeepsBoundEvidence() throws IOException {
         String readme = Files.readString(REPO_ROOT.resolve("README.md"), StandardCharsets.UTF_8);
-        int quickstart = readme.indexOf("## Schnellstart");
-        assertTrue(quickstart > 0, "README must contain the supported quickstart");
-        int workflow = readme.indexOf("## Erster Ablauf: einen Rechenweg verstehen");
-        int research = readme.indexOf("## Lernen muss sich auf unbekannten Fällen auszahlen");
-        int extensions = readme.indexOf("## In wenigen Zeilen erweitern");
-        assertTrue(workflow > quickstart,
-            "README must lead from installation into the first user workflow");
-        assertTrue(research > workflow && extensions > workflow,
-            "README must present the first workflow before research and extension details");
-
-        String firstWorkflow = readme.substring(workflow, readme.indexOf("\n## ", workflow + 1));
-        for (String step : List.of("(x+3)^2", "**Pfade**", "**Replay**", "**Exporte**", "Markdown", "LaTeX")) {
-            assertTrue(firstWorkflow.contains(step),
-                "README first workflow must include: " + step);
-        }
-
-        assertContains(readme, "docs/assets/ast-rule-radar.svg");
-        assertContains(
-            readme,
-            "docs/generated/discovery/sophie-germain/search-space.svg"
-        );
-        assertContains(
-            readme,
+        int workflows = readme.indexOf("docs/tutorials/symbolic-exploration.md");
+        int research = readme.indexOf("## Research and evidence");
+        assertTrue(workflows > 0 && research > workflows,
+            "First use must be discoverable before research details");
+        for (String target : List.of(
+            "docs/start-here.md", "docs/getting-started.md", "docs/java-sdk-quickstart.md",
+            "docs/tutorials/symbolic-exploration.md", "docs/tutorials/equation-discovery.md",
+            "docs/tutorials/checked-java-plans.md", "docs/discovery-status.md",
+            "docs/demo-gallery.md", "docs/java-discovery-sdk.md",
+            "docs/generated/discovery/complete-square/evidence.json",
+            "docs/generated/discovery/sophie-germain/evidence.json",
             "docs/generated/autonomous-discovery-walkthrough-exact-state-v4/representative-search.svg"
-        );
-        assertContains(
-            readme,
-            "docs/assets/screenshots/pair-reduction-result.png"
-        );
-        assertContains(readme, "rule difference_of_squares:");
-        assertContains(readme, "firstApplicable(");
-        assertContains(readme, "docs/java-discovery-sdk.md");
-        assertContains(
-            readme, "GeometricSequenceDomainProvider.typedDomain()"
-        );
-        assertContains(readme, "var input = new Input(");
-        assertContains(readme, ".seed(\"powers-of-two\", input,");
-        assertContains(
-            readme, "assertThat(run).isConfirmed().hasContentAddressedEvidence()"
-        );
-
-        String normalized = readme.replaceAll("\\s+", " ");
-        assertTrue(
-            normalized.contains("keine Behauptung externer mathematischer Neuheit"),
-            "The showcase must retain the external-novelty claim boundary"
-        );
-        assertTrue(
-            normalized.contains("CONFIRMED` gilt für diesen endlichen Prüfbereich"),
-            "The SDK example must not present finite sequence checks as a general proof"
-        );
-
-        for (String relative : List.of(
-            "docs/assets/ast-rule-radar.svg",
-            "docs/generated/discovery/sophie-germain/search-space.svg",
-            "docs/generated/autonomous-discovery-walkthrough-exact-state-v4/representative-search.svg",
-            "docs/assets/screenshots/pair-reduction-result.png",
-            "docs/java-discovery-sdk.md",
-            "examples/external-consumers/geometric-sequence-domain-java25/README.md"
         )) {
-            assertTrue(
-                Files.isRegularFile(REPO_ROOT.resolve(relative)),
-                "README showcase asset must exist: " + relative
-            );
+            assertContains(readme, target);
+            assertTrue(Files.isRegularFile(REPO_ROOT.resolve(target)),
+                "Public entry target must exist: " + target);
         }
+        assertContains(readme, "releases/tag/v0.5.5");
+        assertContains(readme, "Development: 0.5.6-SNAPSHOT");
+        assertContains(readme, "id=\"schnellstart\"");
+        for (String step : List.of("(x+3)^2", "**Pfade**", "**Replay**", "**Exporte**", "Markdown", "LaTeX")) {
+            assertContains(readme, step);
+        }
+        String normalized = readme.replaceAll("\\s+", " ");
+        assertTrue(normalized.contains("no claim of external mathematical novelty"),
+            "Retained reuse must keep its external-novelty boundary");
+        assertTrue(normalized.contains("not measured speedups"),
+            "Search-state counts must not become a runtime claim");
+    }
+
+    @Test
+    void pagesRootOffersLanguagesDemoAndCompleteTutorials() throws IOException {
+        String page = Files.readString(REPO_ROOT.resolve("docs/index.html"), StandardCharsets.UTF_8);
+        assertContains(page, "<html lang=\"en\">");
+        assertContains(page, "name=\"viewport\"");
+        assertContains(page, "href=\"#main\"");
+        assertContains(page, "href=\"#deutsch\"");
+        assertContains(page, "lang=\"de\"");
+        assertContains(page, "href=\"demos/recorded-discovery.html\"");
+        assertTrue(Files.isRegularFile(REPO_ROOT.resolve("docs/demos/recorded-discovery.html")),
+            "The demo must survive the existing docs-to-Pages-root copy");
+        for (String target : List.of("start-here.md", "getting-started.md",
+                "tutorials/symbolic-exploration.md", "tutorials/equation-discovery.md",
+                "tutorials/checked-java-plans.md", "discovery-status.md")) {
+            assertContains(page, "https://github.com/carstenartur/Regelsuche/blob/main/docs/" + target);
+            assertTrue(Files.isRegularFile(REPO_ROOT.resolve("docs").resolve(target)), target);
+        }
+        assertTrue(!page.contains("href=\"/demos/"),
+            "Pages project-relative links must retain the /Regelsuche/ prefix");
+        assertTrue(!page.matches("(?s).*href=\"(?!https://)[^\"]*\\.md(?:#[^\"]*)?\".*"),
+            "Static Pages must link to rendered Markdown documentation");
     }
 
     private static void assertContains(String readme, String needle) {

@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Regelsuche: explore symbolic derivations, discover equations from measurements, and check Java computation plans. Start with a recorded demo or a released Java SDK tutorial.">
+  <title>Regelsuche — explore, discover, check</title>
+  <style>
+    :root { color-scheme: light; --ink: #172d35; --muted: #3f5861; --paper: #f5f8f6; --line: #c6d5d0; --accent: #00614e; }
+    * { box-sizing: border-box; }
+    html { scroll-padding-top: 1.5rem; }
+    body { margin: 0; background: var(--paper); color: var(--ink); font: 1rem/1.65 system-ui, -apple-system, "Segoe UI", sans-serif; }
+    a { color: var(--accent); text-underline-offset: .2em; overflow-wrap: anywhere; }
+    a:hover { text-decoration-thickness: .16em; }
+    a:focus-visible { outline: 3px solid #a35400; outline-offset: 5px; border-radius: 2px; }
+    .wrap { width: min(72rem, 100% - 2.5rem); margin-inline: auto; }
+    .skip { position: absolute; left: 1rem; top: -6rem; padding: .8rem 1rem; background: white; z-index: 1; }
+    .skip:focus { top: .7rem; }
+    header { border-bottom: 1px solid var(--line); }
+    .top { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: .6rem 2rem; padding-block: 1.1rem; }
+    .wordmark { font-size: 1.3rem; font-weight: 750; letter-spacing: -.03em; text-decoration: none; color: var(--ink); }
+    nav { display: flex; flex-wrap: wrap; gap: .7rem 1.5rem; }
+    nav a { min-height: 2.75rem; display: inline-flex; align-items: center; }
+    .hero { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 3.5rem; align-items: center; padding-block: 4.5rem 3rem; }
+    .eyebrow { font-size: .82rem; text-transform: uppercase; letter-spacing: .12em; font-weight: 750; color: var(--accent); }
+    h1 { font-size: clamp(2.4rem, 6vw, 4.3rem); line-height: 1.08; letter-spacing: -.045em; margin: .8rem 0 1.3rem; max-width: 13ch; }
+    h2 { font-size: clamp(1.6rem, 3vw, 2rem); line-height: 1.25; letter-spacing: -.02em; }
+    h3 { font-size: 1.2rem; line-height: 1.35; margin-top: 0; }
+    p { max-width: 69ch; }
+    .lead { font-size: 1.14rem; color: var(--muted); }
+    .actions { display: flex; flex-wrap: wrap; gap: .8rem; margin-block: 1.6rem 1rem; }
+    .button { display: inline-flex; justify-content: center; align-items: center; min-height: 3rem; border-radius: .35rem; padding: .65rem 1.1rem; border: 1px solid var(--accent); font-weight: 650; text-decoration: none; }
+    .primary { color: white; background: var(--accent); }
+    .note { font-size: .9rem; color: var(--muted); }
+    .example { padding: 2rem; background: #e7efea; border: 1px solid #b5cabe; border-radius: .6rem; }
+    .example p { margin-block: .6rem; }
+    .math { font-family: Georgia, "Times New Roman", serif; font-size: clamp(1.45rem, 3.6vw, 2rem); line-height: 1.6; overflow-wrap: anywhere; }
+    .example hr { border: 0; border-top: 1px solid #b5cabe; margin-block: 1.3rem; }
+    section { padding-block: 1.4rem 2.5rem; }
+    .cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; }
+    .card { padding: 1.5rem; border: 1px solid var(--line); border-radius: .5rem; background: white; }
+    .card p { color: var(--muted); }
+    .card a { display: inline-block; padding-block: .4rem; font-weight: 650; }
+    .status { background: white; border-block: 1px solid var(--line); }
+    .status .wrap { padding-block: 1.6rem; }
+    .status p { margin-block: .4rem; }
+    .german { border-top: 1px solid var(--line); padding-top: 2.3rem; }
+    footer { border-top: 1px solid var(--line); padding-block: 1.5rem 2.5rem; color: var(--muted); }
+    footer p { margin-block: .6rem; }
+    code { font-size: .94em; overflow-wrap: anywhere; }
+    @media (max-width: 50rem) {
+      .hero { grid-template-columns: 1fr; gap: 1.6rem; padding-block: 2.5rem 1.2rem; }
+      h1 { max-width: 18ch; }
+      .cards { grid-template-columns: 1fr; }
+      .example { padding: 1.3rem; }
+    }
+    @media (max-width: 25rem) { .wrap { width: calc(100% - 2rem); } .actions .button { width: 100%; } }
+  </style>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header>
+    <div class="wrap top">
+      <a class="wordmark" href="./" aria-label="Regelsuche home">Regelsuche</a>
+      <nav aria-label="Main navigation">
+        <a href="#workflows">English</a>
+        <a href="#deutsch" lang="de">Deutsch</a>
+        <a href="https://github.com/carstenartur/Regelsuche">GitHub</a>
+      </nav>
+    </div>
+  </header>
+  <main id="main" tabindex="-1">
+    <div class="wrap hero">
+      <div>
+        <p class="eyebrow">A mathematics workbench · Java 25</p>
+        <h1>See how a result is found.</h1>
+        <p class="lead">Explore symbolic derivations, discover equations from measurements,
+          and derive checked computation plans. Inspect the alternatives, assumptions and evidence behind each result.</p>
+        <div class="actions">
+          <a class="button primary" href="demos/recorded-discovery.html">Open the recorded demo</a>
+          <a class="button" href="https://github.com/carstenartur/Regelsuche/blob/main/docs/start-here.md">Start with the Java SDK</a>
+        </div>
+        <p class="note">No installation needed for the demo. It shows retained historical
+          runs, including SDK 0.5.2, with <a href="https://github.com/carstenartur/Regelsuche/blob/main/docs/demos/README.md">their provenance</a>.</p>
+      </div>
+      <aside class="example" aria-label="Example symbolic derivation">
+        <p class="eyebrow">A first symbolic example</p>
+        <p class="math">(x + 3)<sup>2</sup></p>
+        <p>Expand the product. Collect like terms.</p>
+        <p class="math">x<sup>2</sup> + 6x + 9</p>
+        <hr>
+        <p>Follow the rule at each step, compare paths and replay the derivation.</p>
+        <p class="note">A replay shows what executed. Mathematical and formal proof claims have their own checks.</p>
+      </aside>
+    </div>
+
+    <section class="wrap" id="workflows" aria-labelledby="workflow-heading">
+      <h2 id="workflow-heading">Choose a first workflow</h2>
+      <p>Three complete English tutorials use released SDK 0.5.5. You need JDK 25
+        and Maven 3.9.9 or later in the 3.x line. SDK examples run without a web server.</p>
+      <div class="cards">
+        <article class="card">
+          <h3>Explore a symbolic derivation</h3>
+          <p>Apply a rule, reject an input that does not match, then replay the result.
+            Continue with paths and exports in the Workbench.</p>
+          <a href="https://github.com/carstenartur/Regelsuche/blob/main/docs/tutorials/symbolic-exploration.md">Follow the symbolic tutorial</a>
+        </article>
+        <article class="card">
+          <h3>Discover an equation</h3>
+          <p>Pass measurements to the Java API, inspect validation and test the selected
+            model on points kept outside fitting.</p>
+          <a href="https://github.com/carstenartur/Regelsuche/blob/main/docs/tutorials/equation-discovery.md">Follow the equation tutorial</a>
+        </article>
+        <article class="card">
+          <h3>Check a computation plan</h3>
+          <p>Derive an exact pair reduction, independently verify its plan and compare
+            the result with a direct calculation.</p>
+          <a href="https://github.com/carstenartur/Regelsuche/blob/main/docs/tutorials/checked-java-plans.md">Follow the checked-plan tutorial</a>
+        </article>
+      </div>
+    </section>
+
+    <div class="status">
+      <div class="wrap">
+        <p><strong>Published: <a href="https://github.com/carstenartur/Regelsuche/releases/tag/v0.5.5">0.5.5</a>.
+          Development: 0.5.6-SNAPSHOT.</strong></p>
+        <p>Release availability, benchmark limits and external submission status are maintained in the
+          <a href="https://github.com/carstenartur/Regelsuche/blob/main/docs/discovery-status.md">current overview</a>.
+          An available API, a measured result and independent external acceptance are separate claims.</p>
+      </div>
+    </div>
+
+    <section class="wrap" aria-labelledby="evidence-heading">
+      <h2 id="evidence-heading">Follow the evidence</h2>
+      <p>The <a href="https://github.com/carstenartur/Regelsuche/blob/main/docs/research/strategies.md">research strategy index</a>
+        links hypotheses, implementations, comparisons and negative results.
+        The <a href="https://github.com/carstenartur/Regelsuche/blob/main/docs/demo-gallery.md">gallery</a>
+        shows retained search graphs and Workbench examples. Historical measurements keep their original source revisions.</p>
+      <p>A small fitting error does not prove a physical law. A checked mathematical
+        plan still needs a source adapter that preserves Java effects, exceptions and numeric behavior.</p>
+    </section>
+
+    <section class="wrap german" id="deutsch" lang="de" aria-labelledby="german-heading">
+      <h2 id="german-heading">Auf Deutsch beginnen</h2>
+      <p>Regelsuche macht Rechenwege, Annahmen und Prüfergebnisse sichtbar.
+        Probiere zuerst die aufgezeichnete Demo aus oder starte die Workbench lokal.
+        Der Einstieg beschreibt Installation, erste Suche, Replay und Export.</p>
+      <div class="actions">
+        <a class="button primary" href="demos/recorded-discovery.html">Aufgezeichnete Demo öffnen</a>
+        <a class="button" href="https://github.com/carstenartur/Regelsuche/blob/main/docs/getting-started.md">Installation und erster Ablauf</a>
+      </div>
+      <p><a href="https://github.com/carstenartur/Regelsuche/blob/main/docs/README.md">Dokumentationsindex</a>
+        · <a href="https://github.com/carstenartur/Regelsuche/blob/main/docs/web-ui-user-guide.md">Workbench-Handbuch</a>
+        · <a href="https://github.com/carstenartur/Regelsuche/blob/main/docs/mathematical-capabilities.md">Mathematische APIs und Grenzen</a></p>
+    </section>
+  </main>
+  <footer>
+    <div class="wrap">
+      <p><a href="https://github.com/carstenartur/Regelsuche/blob/main/docs/README.md">Documentation</a>
+        · <a href="https://github.com/carstenartur/Regelsuche/blob/main/CITATION.cff">Citation</a>
+        · <a href="https://github.com/carstenartur/Regelsuche/blob/main/LICENSE">MIT license</a></p>
+      <p class="note">Regelsuche is a research workbench. Its claims are bounded by the linked contracts and evidence.</p>
+    </div>
+  </footer>
+</body>
+</html>

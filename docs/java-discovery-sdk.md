@@ -19,35 +19,41 @@ Der Domänenautor definiert Zustände, legale Übergänge, mindestens eine
 Invariante, Zielfunktion, Kandidatenbildung, Gegenbeispielsuche, unabhängigen
 Evaluator und Zertifikat. Ein leerer Gegenbeispielfund ist niemals ein Beweis.
 
-Weiterführend: [15-Minuten-Quickstart](java-sdk-quickstart.md), [Domain-Tutorial](java-sdk-domain-tutorial.md), [API-Vertrag und Release-Distributionsweg](java-sdk-api-policy.md), [typsichere Java-Integration](type-safe-java-integration.md).
+Weiterführend: [Release-Quickstart](java-sdk-quickstart.md), [Domain-Tutorial](java-sdk-domain-tutorial.md), [API-Vertrag und Release-Distributionsweg](java-sdk-api-policy.md), [typsichere Java-Integration](type-safe-java-integration.md).
 
 ## Abhängigkeit
 
 Für veröffentlichte Discovery-Funktionen ist die Maven-Central-Koordinate
-`io.github.carstenartur:regelsuche-discovery-sdk:0.5.4`. Die Java-Pakete beginnen mit
+`io.github.carstenartur:regelsuche-discovery-sdk:0.5.5`. Die Java-Pakete beginnen mit
 `de.regelsuche`. Der [SDK-Quickstart](java-sdk-quickstart.md) beschreibt die BOM und
 den Betrieb aus einem vollständigen SDK-Archiv. Bei einem älteren Archiv gelten die
 mitgelieferten Koordinaten, Javadocs und API-Revisionen.
 
-Für die hier beschriebene wissenschaftliche Gleichungssuche benötigt ein Consumer
-den Quellstand `0.5.5-SNAPSHOT`. Im Regelsuche-Hauptverzeichnis installiert der folgende
-Befehl mit JDK 25 und Maven 3.9.9 oder neuer aus der 3.x-Linie das SDK und seine
-Regelsuche-Abhängigkeiten im lokalen Maven-Repository.
-
-```bash
-mvn -pl regelsuche-discovery-sdk -am install
-```
-
-Das externe Maven-Projekt bindet die Fassade über diese Abhängigkeit ein.
+Die wissenschaftliche Gleichungssuche ist im veröffentlichten SDK **0.5.5**
+enthalten. Ein Consumer benötigt dafür keinen eigenen Regelsuche-Reaktorbuild.
+Das [englische Gleichungs-Tutorial](tutorials/equation-discovery.md) zeigt einen
+vollständigen, gegen veröffentlichte Artefakte ausführbaren Einstieg mit Java 25
+und Maven 3.9.9 oder neuer aus der 3.x-Linie.
 
 ```xml
 <dependency>
   <groupId>io.github.carstenartur</groupId>
   <artifactId>regelsuche-discovery-sdk</artifactId>
-  <version>0.5.5-SNAPSHOT</version>
+  <version>0.5.5</version>
 </dependency>
 ```
 
+Für spätere API-Änderungen an `main` gilt der Quellstand **0.5.6-SNAPSHOT**.
+Die [aktuelle Übersicht](discovery-status.md) trennt diese Entwicklung vom
+Release und von den Quellen historischer Versuche. Für ein erzeugtes
+Erweiterungsprojekt, das ausdrücklich den aktuellen Quellstand benötigt,
+installiert der folgende Befehl im Repository-Stamm dessen passende SDK-Module:
+
+```bash
+mvn -pl regelsuche-discovery-sdk -am install
+```
+
+Dieser Quellbuild ist vom veröffentlichten Consumer-Pfad getrennt.
 Die Checkout-Prüfung baut das Beispiel aus einer frischen Kopie außerhalb des
 Multi-Projekts und mit einem leeren eigenen `GRADLE_USER_HOME`. Interne
 Projektabhängigkeiten, ein globaler Dependency-Cache oder gleichnamige
@@ -155,7 +161,7 @@ Weitere Prüfungen decken Gegenbeispielanzahl, ausgeführte Ressourcen,
 
 ## Wissenschaftliche Gleichungen aus Messreihen suchen
 
-Der Aufruf ist im oben beschriebenen Java-25-Quellstand verfügbar. Jede Zeile enthält
+Der Aufruf ist im oben beschriebenen Java-25-Release 0.5.5 verfügbar. Jede Zeile enthält
 die Eingangsgrößen einer Beobachtung. Der Zielvektor enthält pro Zeile einen Messwert.
 Das Beispiel verwendet die Fassade `de.regelsuche.sdk.discovery.RegelsucheDiscovery`.
 
@@ -994,7 +1000,7 @@ verwendet den Standardpfad des lokalen Maven-Repositorys.
 cd ../my-first-regelsuche-domain
 ./gradlew clean test run \
   -PregelsucheRepository="$HOME/.m2/repository" \
-  -PregelsucheVersion=0.5.5-SNAPSHOT
+  -PregelsucheVersion=0.5.6-SNAPSHOT
 ```
 
 Unter Windows wird `gradlew.bat` statt `./gradlew` verwendet. Java 25 und ein
