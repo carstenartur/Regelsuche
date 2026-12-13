@@ -24,6 +24,9 @@ class MavenIndependentReproductionBootstrapTest {
         Files.createDirectories(reports);
         Path evidence = Files.createTempDirectory(reports, "run-");
         String image = "regelsuche-maven-v5-bootstrap:" + UUID.randomUUID();
+        MavenCavaContainerQualification.command(root, evidence, "container-definition", List.of(
+            "python3", "-B", "scripts/test-independent-reproduction-container.py"), Duration.ofMinutes(1));
+        System.out.print(Files.readString(evidence.resolve("container-definition.log")));
         MavenCavaContainerQualification.command(root, evidence, "build", List.of(
             "docker", "build", "--target", "maven-bootstrap", "--file",
             root.resolve("reproduction/environments/v5/Dockerfile.reproduction").toString(),
