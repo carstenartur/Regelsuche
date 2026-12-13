@@ -1,5 +1,7 @@
 package de.regelsuche.export;
 
+import de.regelsuche.export.model.ExportBundle;
+
 import de.regelsuche.discovery.DiscoveredTransformation;
 import de.regelsuche.discovery.TransformationStep;
 import de.regelsuche.inventory.ReusableRule;

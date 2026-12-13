@@ -1,0 +1,22 @@
+{
+  "schema": "regelsuche.accepted-checkpoint-verification/v1",
+  "verified": false,
+  "reconstructedVerifier": {
+    "path": "/home/agent/regelsuche-recovery/architecture/reconstructed-checkpoint/verify_checkpoint.py",
+    "bytes": 48898,
+    "sha256": "66c51bd2803ff0a6e6429b7f4df1698e4796f3f9a1801022b0e706a411b90217"
+  },
+  "preparedRules": {
+    "bytes": 10225,
+    "sha256": "af55421683d512a8ed99ce5adaf0f162842830a70e3c0a042ac961a788ddfff4"
+  },
+  "preparedRulesSha256": "af55421683d512a8ed99ce5adaf0f162842830a70e3c0a042ac961a788ddfff4",
+  "repositoryWritten": false,
+  "baselineInstalled": false,
+  "nativeProjectionExecuted": false,
+  "failure": {
+    "type": "VerificationError",
+    "message": "Job timing is not qualified before merge"
+  },
+  "completedAt": "2026-12-13T14:52:55.608325+00:00"
+}

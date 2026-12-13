@@ -5,12 +5,11 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import de.regelsuche.api.searchgraph.SearchExpression;
 import de.regelsuche.benchmark.BenchmarkScenarioResult;
 import de.regelsuche.benchmark.BenchmarkSuite;
 import de.regelsuche.calculus.CalculusDerivativeRules;
 import de.regelsuche.discovery.TransformationStep;
-import de.regelsuche.export.MatrixLatexRenderer;
+import de.regelsuche.presentation.MatrixLatexRenderer;
 import de.regelsuche.export.SearchAnalysisReportService;
 import de.regelsuche.graph.GraphEdge;
 import de.regelsuche.graph.InMemoryExpressionGraphStore;

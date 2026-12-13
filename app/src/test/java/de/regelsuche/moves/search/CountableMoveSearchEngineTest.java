@@ -6,7 +6,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import de.regelsuche.moves.MoveCandidateTransformationEngine;
 import de.regelsuche.moves.RewriteMoveDeriver;
-import de.regelsuche.moves.RewriteMoveKind;
+import de.regelsuche.moves.model.RewriteMoveKind;
 import de.regelsuche.moves.enumerate.Depth1MoveEnumerator;
 import de.regelsuche.scoring.ExpressionScorer;
 import de.regelsuche.transform.Transformation;

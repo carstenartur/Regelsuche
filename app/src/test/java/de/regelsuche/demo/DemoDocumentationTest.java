@@ -50,10 +50,11 @@ class DemoDocumentationTest {
         assertTrue(
             readme.contains("Killer-Demo Standard")
                 || readme.contains("Standardmodus der Killer-Demo")
-                || readme.contains("Standard"),
+                || readme.contains("Standard")
+                || readme.contains("standard local demo"),
             "README must mark the single Docker image as the standard mode");
         // It must explicitly state "no external infrastructure required".
-        assertTrue(readme.contains("ohne externe"),
+        assertTrue(readme.contains("ohne externe") || readme.contains("no external database"),
             "README must state explicitly that the standard mode needs no external infrastructure");
     }
 
@@ -75,7 +76,7 @@ class DemoDocumentationTest {
         // And the README must explicitly say that Compose is NOT a
         // prerequisite for the demo.
         assertTrue(readme.contains("nur optional") || readme.contains("nicht Voraussetzung")
-                || readme.contains("nur optionaler"),
+                || readme.contains("nur optionaler") || readme.contains("not a prerequisite"),
             "README must explicitly state Compose is only optional / not a prerequisite");
 
         // The actual compose file must exist (so the documentation has a
@@ -288,6 +289,10 @@ class DemoDocumentationTest {
         Set<String> anchors = new HashSet<>();
         while (matcher.find()) {
             anchors.add(githubAnchor(matcher.group(1)));
+        }
+        Matcher explicit = Pattern.compile("<[^>]+\\bid=[\"']([^\"']+)[\"']").matcher(markdown);
+        while (explicit.find()) {
+            anchors.add(explicit.group(1));
         }
         return anchors;
     }

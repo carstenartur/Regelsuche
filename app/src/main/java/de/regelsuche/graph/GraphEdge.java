@@ -1,7 +1,7 @@
 package de.regelsuche.graph;
 
 import de.regelsuche.validation.CandidateProofStatus;
-import de.regelsuche.mining.MacroMoveExpansion;
+import de.regelsuche.graph.replay.MacroMoveExpansion;
 import de.regelsuche.transform.RewriteKind;
 import de.regelsuche.transform.RecordedExecution;
 

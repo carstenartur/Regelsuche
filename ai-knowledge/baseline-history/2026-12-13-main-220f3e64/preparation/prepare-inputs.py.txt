@@ -1,0 +1,45 @@
+#!/usr/bin/env python3
+"""NEW reconstructed preparation, not the recovered c6b951a3 original.
+
+Checks immutable old profile, history, runtime and reviewed 4a286 carrier. Writes
+only new local preparation files. Never qualifies a predecessor or runs Java.
+"""
+import argparse
+from pathlib import Path
+import sys
+from verify_checkpoint import ROOT, Git, build_profile, verify_runtime, write_json, describe, VerificationError
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--repository", type=Path, required=True)
+    args = parser.parse_args()
+    try:
+        profile = build_profile(Git(args.repository))
+        verified = verify_runtime(profile)
+        destination = ROOT / "prepared-rules.json"
+        if destination.exists():
+            raise VerificationError("Preparation output already exists; preserve/review it before rerunning")
+        write_json(destination, profile)
+        write_json(ROOT / "prepared-input-verification.json", {
+            "status": "NEW RECONSTRUCTION / PENDING INDEPENDENT REVIEW",
+            "preparedRules": describe(destination), "preparationSource": describe(__file__),
+            "verifierSource": describe(ROOT / "verify_checkpoint.py"),
+            "reviewedCarrierCommit": profile["reviewedMavenCarrierCommit"],
+            "reviewedCarrierTree": profile["reviewedMavenCarrierTree"],
+            "sevenOriginalPoliciesByteIdentical": True,
+            "unchangedHistoricalFiles": profile["unchangedHistoricalFiles"],
+            "exactlyBoundCarrierFiles": len(profile["mavenMeasurementCarriers"]),
+            "unchangedHistoricalRuntime": verified,
+            "repositoryWritten": False, "acceptedCheckpointQualified": False,
+            "nativeProjectionExecuted": False, "baselineInstalled": False,
+        })
+        print(str(destination))
+        return 0
+    except (VerificationError, OSError, KeyError) as error:
+        print(str(error), file=sys.stderr)
+        return 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())

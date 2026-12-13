@@ -4,7 +4,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.SerializationFeature;
 import de.regelsuche.canonical.ExpressionCanonicalizer;
 import de.regelsuche.moves.MoveCandidateTransformationEngine;
-import de.regelsuche.moves.RewriteMove;
+import de.regelsuche.moves.model.RewriteMove;
 import de.regelsuche.moves.search.CountableMoveSearchEngine;
 import de.regelsuche.moves.search.CountableMoveSearchEngine.CountableMoveSearchResult;
 import de.regelsuche.moves.search.SearchConfiguration;

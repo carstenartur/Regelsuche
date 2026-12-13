@@ -1,5 +1,11 @@
 package de.regelsuche.moves;
 
+import de.regelsuche.moves.model.MoveParameter;
+import de.regelsuche.moves.model.MoveParameterKind;
+import de.regelsuche.moves.model.MoveOrdinal;
+import de.regelsuche.moves.model.RewriteMoveKind;
+import de.regelsuche.moves.model.RewriteMove;
+
 import de.regelsuche.canonical.ExpressionCanonicalizer;
 import java.util.ArrayList;
 import java.util.LinkedHashSet;

@@ -1,5 +1,9 @@
 package de.regelsuche.moves;
 
+import de.regelsuche.moves.model.MoveParameter;
+import de.regelsuche.moves.model.MoveOrdinal;
+import de.regelsuche.moves.model.RewriteMove;
+
 import de.regelsuche.canonical.ExpressionCanonicalizer;
 import de.regelsuche.moves.enumerate.Depth1MoveEnumerator;
 import de.regelsuche.parse.ExpressionFormatter;

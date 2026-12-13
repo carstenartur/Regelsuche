@@ -64,6 +64,62 @@ class WebWorkbenchServerTest {
     }
 
     @Test
+    void staticAssetsKeepContentTypesAndErrorResponses() throws IOException {
+        for (var asset : Map.of("/app.js", "application/javascript; charset=utf-8",
+                "/style.css", "text/css; charset=utf-8",
+                "/static/style.css", "text/css; charset=utf-8").entrySet()) {
+            HttpURLConnection connection = open(asset.getKey());
+            assertEquals(200, connection.getResponseCode(), asset.getKey());
+            assertEquals(asset.getValue(), connection.getContentType(), asset.getKey());
+            try (var body = connection.getInputStream()) {
+                assertTrue(body.readAllBytes().length > 0, asset.getKey());
+            }
+        }
+        HttpURLConnection missing = open("/static/missing-http-cleanup-resource.json");
+        assertEquals(404, missing.getResponseCode());
+        assertEquals("text/plain; charset=utf-8", missing.getContentType());
+        try (var body = missing.getErrorStream()) {
+            assertEquals("missing resource: /web/missing-http-cleanup-resource.json",
+                new String(body.readAllBytes(), StandardCharsets.UTF_8));
+        }
+        HttpURLConnection traversal = open("/static/%2e%2e/style.css");
+        assertEquals(400, traversal.getResponseCode());
+        try (var body = traversal.getErrorStream()) {
+            assertEquals("bad request", new String(body.readAllBytes(), StandardCharsets.UTF_8));
+        }
+    }
+
+    @Test
+    void queryValuesDecodeAfterRawParameterSplitting() throws IOException {
+        assertEquals("alpha&profile=beta + ä",
+            activeProfile("?profile=alpha%26profile%3Dbeta+%2B+%C3%A4"));
+    }
+
+    @Test
+    void queryKeepsTheLastDuplicateIncludingAnEmptyValue() throws IOException {
+        assertEquals("last=value", activeProfile("?profile=first&profile=last%3Dvalue"));
+        assertEquals("", activeProfile("?profile=first&profile="));
+        assertEquals("first", activeProfile("?profile=first&profile"));
+    }
+
+    @Test
+    void queryNamesRemainRawAndValuesDecodeOnlyOnce() throws IOException {
+        assertEquals("literal", activeProfile("?profile=literal&%70rofile=encoded"));
+        assertEquals("%26", activeProfile("?profile=%2526"));
+        assertEquals("", activeProfile("?%70rofile=encoded"));
+    }
+
+    private String activeProfile(String query) throws IOException {
+        HttpURLConnection connection = open("/api/plugins/profiles" + query);
+        assertEquals(200, connection.getResponseCode());
+        assertEquals("application/json; charset=utf-8", connection.getContentType());
+        try (var stream = connection.getInputStream()) {
+            String body = new String(stream.readAllBytes(), StandardCharsets.UTF_8);
+            return (String) new JsonReader(body).readObject().get("activeProfile");
+        }
+    }
+
+    @Test
     void derivesAPairReductionFromAnEditableSummand() throws IOException {
         var connection = postPairReduction("""
             {"columns":["x"],"summand":"(x_i-x_j)^2","rowCount":100000,

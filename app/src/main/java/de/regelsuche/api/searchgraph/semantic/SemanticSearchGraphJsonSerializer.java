@@ -1,6 +1,6 @@
 package de.regelsuche.api.searchgraph.semantic;
 
-import de.regelsuche.export.layout.MathLayoutJsonWriter;
+import de.regelsuche.presentation.MathLayoutJsonWriter;
 import de.regelsuche.json.JsonWriter;
 
 public final class SemanticSearchGraphJsonSerializer {

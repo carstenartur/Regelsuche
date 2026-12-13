@@ -1,5 +1,7 @@
 package de.regelsuche.web;
 
+import de.regelsuche.http.StreamingJsonRequestBody;
+
 import com.sun.net.httpserver.HttpExchange;
 import de.regelsuche.math.algorithms.combinatorics.FiniteConstraintCnf;
 import java.io.IOException;

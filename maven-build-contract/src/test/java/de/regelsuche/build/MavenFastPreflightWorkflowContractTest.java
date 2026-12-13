@@ -25,7 +25,7 @@ class MavenFastPreflightWorkflowContractTest {
         "jmh-verification", "sympy-runtime-verification", "maven-product-verification",
         "maven-git-free-verification", "maven-student-sdk-archive-qualification", "maven-polynomial-qualification",
         "maven-native-polynomial-study", "maven-typed-polynomial-study", "maven-schema-polynomial-study",
-        "checked-proofs", "native-scalar-reproduction");
+        "checked-proofs", "native-scalar-reproduction", "released-software-examples");
 
     @Test
     void staticPreflightIsAFailClosedPrerequisiteForEveryRequiredAuthority() throws Exception {
@@ -95,6 +95,22 @@ class MavenFastPreflightWorkflowContractTest {
             .collect(java.util.stream.Collectors.toSet()), "the aggregate must depend on every Maven authority");
         assertTrue(aggregate.path("if").asText().contains("always()"));
         assertTrue(aggregate.path("steps").toString().contains("needs.preflight-contracts.result != 'success'"));
+        assertTrue(aggregate.path("steps").toString().contains("needs.released-software-examples.result != 'success'"),
+            "a failed released consumer must reject the aggregate");
+    }
+
+    @Test
+    void rejectsReleasedConsumerFailureOmittedFromTheAggregate() throws Exception {
+        var jobs = (ObjectNode) new ObjectMapper(new YAMLFactory()).readTree(Files.readString(
+            MavenPomTestSupport.repositoryRoot().resolve(".github/workflows/gradle.yml"))).path("jobs");
+        verifyPrerequisites(jobs);
+        for (JsonNode step : jobs.at("/verification/steps")) {
+            if (step.path("if").asText().contains("needs.released-software-examples.result")) {
+                ((ObjectNode) step).put("if", step.path("if").asText().replace(
+                    " || needs.released-software-examples.result != 'success'", ""));
+            }
+        }
+        assertThrows(AssertionError.class, () -> verifyPrerequisites(jobs));
     }
 
     @Test

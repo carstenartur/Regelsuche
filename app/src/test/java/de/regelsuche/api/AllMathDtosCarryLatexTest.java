@@ -18,7 +18,7 @@ import org.junit.jupiter.api.Test;
 /**
  * Stage 1 pin: every DTO that ferries a mathematical expression from the
  * backend to the UI must carry a non-null {@code latex} field rendered
- * through {@link de.regelsuche.export.MathPresentation}. This protects
+ * through {@link de.regelsuche.presentation.MathPresentation}. This protects
  * against regressions where new DTO fields are added that silently emit
  * AST-plaintext only.
  */

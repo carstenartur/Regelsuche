@@ -3,10 +3,10 @@ package de.regelsuche.api.searchgraph;
 import de.regelsuche.api.IdentityReportDto;
 import de.regelsuche.api.PathReplayDto;
 import de.regelsuche.discovery.TransformationStep;
-import de.regelsuche.export.layout.MathLayoutJsonWriter;
+import de.regelsuche.presentation.MathLayoutJsonWriter;
 import de.regelsuche.json.JsonReader;
 import de.regelsuche.json.JsonWriter;
-import de.regelsuche.mining.MacroMoveExpansion;
+import de.regelsuche.graph.replay.MacroMoveExpansion;
 import de.regelsuche.validation.CandidateProofStatus;
 import de.regelsuche.validation.CounterexampleSearchService;
 import de.regelsuche.mining.MacroRuleCandidate;
@@ -288,7 +288,7 @@ public final class SearchGraphRecordCodec {
             .map(m -> {
                 String ruleId = stringValue(m.get("ruleId"), "");
                 String ruleLatex = stringValue(m.get("ruleLatex"),
-                    de.regelsuche.export.MathPresentation.DEFAULT.ruleLatex(ruleId));
+                    de.regelsuche.presentation.MathPresentation.DEFAULT.ruleLatex(ruleId));
                 return new SearchGraphEdgeDto(
                     stringValue(m.get("from"), ""),
                     stringValue(m.get("to"), ""),
@@ -378,7 +378,7 @@ public final class SearchGraphRecordCodec {
             stringValue(values.get("fromExpression"), ""), stringValue(values.get("toExpression"), ""),
             steps, stringList(values.get("supportingPathIds")), stringList(values.get("assumptions")),
             doubleValue(values.get("compressionRatio"), 1), booleanValue(values.get("expanded"), false),
-            new de.regelsuche.mining.MacroMoveStatistics(intValue(stats.get("timesConsidered"), 0),
+            new de.regelsuche.graph.replay.MacroMoveStatistics(intValue(stats.get("timesConsidered"), 0),
                 intValue(stats.get("timesApplied"), 0), intValue(stats.get("timesImprovedScore"), 0),
                 doubleValue(stats.get("averageCostReduction"), 0), stringList(stats.get("usefulForGoals"))));
     }
@@ -398,7 +398,7 @@ public final class SearchGraphRecordCodec {
                     intValue(m.get("scoreDelta"), 0),
                     booleanValue(m.get("equivalencePreserving"), true),
                     booleanValue(m.get("comparatorFlipped"),
-                        de.regelsuche.export.MathPresentation.detectComparatorFlip(
+                        de.regelsuche.presentation.MathPresentation.detectComparatorFlip(
                             stringValue(m.get("ruleId"), ""),
                             stringValue(m.get("fromExpression"), ""),
                             stringValue(m.get("toExpression"), ""))),

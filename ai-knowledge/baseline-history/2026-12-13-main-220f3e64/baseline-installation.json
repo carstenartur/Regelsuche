@@ -1,0 +1,425 @@
+{
+  "schema": "regelsuche.baseline-installation/v1",
+  "status": "INSTALLED_LOCALLY_PENDING_FRESH_CANDIDATE_CI",
+  "authorization": {
+    "providedBy": "coordinating agent /root",
+    "scope": "Actual adoption into the named final architecture worktree, exact reviewed 78-file package, one actual review TXT, one actual installation JSON and byte-identical complete snapshot; no tests/projection/policy change; local commit only after byte/scope verification.",
+    "acceptedCommit": "220f3e6442026c65bf7e1650c7e4771dd283e4e8",
+    "requiredSnapshotSha256": "dbcb53176de8a811176aacf10611cf7134e28466c0aeee6d7e000670e0ae16a7"
+  },
+  "worktree": "/tmp/regelsuche-remediation/architecture",
+  "branch": "refactor/application-boundaries-accepted-20261213",
+  "preAdoptionCommit": "500559958a3e162aaa95a086008038ca29dfe603",
+  "preAdoptionTree": "105a21f41acb6b11603d82d9bcfc6db8bde08136",
+  "historyDirectory": "ai-knowledge/baseline-history/2026-12-13-main-220f3e64",
+  "activeBaselinePath": "ai-knowledge/complexity-baseline.json",
+  "materializedOriginalAt": "2026-12-13T15:18:30.197693+00:00",
+  "originalTrackedBaseline": {
+    "commit": "500559958a3e162aaa95a086008038ca29dfe603",
+    "path": "ai-knowledge/complexity-baseline.json",
+    "bytes": 343,
+    "sha256": "865d5fab4b25858199cc10ce85d0011071cedcdf71d0fc4b01774b17c6807e12",
+    "gitBlobSha1": "dd57d97c32b08c2535912d1b0c6411a9849ffc01"
+  },
+  "materializedOriginal": {
+    "path": "/tmp/regelsuche-remediation/architecture/ai-knowledge/complexity-baseline.json",
+    "bytes": 343,
+    "sha256": "865d5fab4b25858199cc10ce85d0011071cedcdf71d0fc4b01774b17c6807e12"
+  },
+  "materializedOriginalByteEquality": true,
+  "sourceSnapshot": {
+    "path": "/home/agent/regelsuche-recovery/architecture/next-accepted-checkpoint-1704/review-packages/pr1704-main-220f3e644202-run-49113224404-a1-skipped-times-v2/metrics-snapshot.json",
+    "bytes": 341,
+    "sha256": "dbcb53176de8a811176aacf10611cf7134e28466c0aeee6d7e000670e0ae16a7"
+  },
+  "historySnapshot": {
+    "path": "/tmp/regelsuche-remediation/architecture/ai-knowledge/baseline-history/2026-12-13-main-220f3e64/metrics-snapshot.json",
+    "bytes": 341,
+    "sha256": "dbcb53176de8a811176aacf10611cf7134e28466c0aeee6d7e000670e0ae16a7"
+  },
+  "installedAt": "2026-12-13T15:18:30.218344+00:00",
+  "installedBytes": 341,
+  "installedSha256": "dbcb53176de8a811176aacf10611cf7134e28466c0aeee6d7e000670e0ae16a7",
+  "byteIdenticalToGeneratedSnapshot": true,
+  "baselineInstalled": true,
+  "independentPriorPackageReview": {
+    "source": {
+      "path": "/home/agent/regelsuche-recovery/architecture/adoption-plan-63219/independent-package-review.txt",
+      "bytes": 8511,
+      "sha256": "0b24e1ff851778b897cec2ab404df490d80839eceefe9b877286f64ce4d34d26"
+    },
+    "retainedPath": "independent-package-review.txt",
+    "scope": "Actual source/stage/provenance/package/prose review before installation; does not claim independent review of this later installation."
+  },
+  "reviewedExternalPackage": {
+    "path": "/home/agent/regelsuche-recovery/architecture/next-accepted-checkpoint-1704/review-packages/pr1704-main-220f3e644202-run-49113224404-a1-skipped-times-v2",
+    "manifest": {
+      "path": "/home/agent/regelsuche-recovery/architecture/next-accepted-checkpoint-1704/review-packages/pr1704-main-220f3e644202-run-49113224404-a1-skipped-times-v2/adoption-manifest.json",
+      "bytes": 108630,
+      "sha256": "0a4ea97d8bde3ddc2eae80df5915a6a5c831905ead47042bb013bbcb06682ff6"
+    },
+    "packagingReceipt": {
+      "path": "/home/agent/regelsuche-recovery/architecture/adoption-plan-63219/packaging-receipt.json",
+      "bytes": 15914,
+      "sha256": "15f85070da2ffb5d128dfffe14701c0b3215feff789d403156d199aa3cb995f1"
+    },
+    "initialRepositoryCopyByteEquality": true,
+    "initialCopyFileCount": 78,
+    "initialCopyVerifiedAt": "2026-12-13T15:18:30.217838+00:00"
+  },
+  "previousReferencePreserved": {
+    "path": "/tmp/regelsuche-remediation/architecture/ai-knowledge/baseline-history/2026-12-13-main-220f3e64/previous-reference.json",
+    "bytes": 343,
+    "sha256": "865d5fab4b25858199cc10ce85d0011071cedcdf71d0fc4b01774b17c6807e12"
+  },
+  "existingHistoryAndPolicyScope": {
+    "existingHistoryFiles": 1108,
+    "existingPolicyCarrierFiles": 20,
+    "beforeCommit": "500559958a3e162aaa95a086008038ca29dfe603",
+    "adopterReadOnlyScopeCheck": "Unchanged existing tracked files; only new history directory, active baseline and previously reviewed Root prose diff are permitted."
+  },
+  "actualGitChangePathsAtReceiptCreation": [
+    {
+      "path": "ai-knowledge/baseline-history/2026-12-13-main-220f3e64/README.md",
+      "porcelainStatus": "??"
+    },
+    {
+      "path": "ai-knowledge/baseline-history/2026-12-13-main-220f3e64/accepted-check.json",
+      "porcelainStatus": "??"
+    },
+    {
+      "path": "ai-knowledge/baseline-history/2026-12-13-main-220f3e64/accepted-complexity.json",
+      "porcelainStatus": "??"
+    },
+    {
+      "path": "ai-knowledge/baseline-history/2026-12-13-main-220f3e64/accepted-index.json.gz",
+      "porcelainStatus": "??"
+    },
+    {
+      "path": "ai-knowledge/baseline-history/2026-12-13-main-220f3e64/accepted-trend.json",
+      "porcelainStatus": "??"
+    },
+    {
+      "path": "ai-knowledge/baseline-history/2026-12-13-main-220f3e64/adoption-manifest.json",
+      "porcelainStatus": "??"
+    },
+    {
+      "path": "ai-knowledge/baseline-history/2026-12-13-main-220f3e64/artifact-verification.json",
+      "porcelainStatus": "??"
+    },
+    {
+      "path": "ai-knowledge/baseline-history/2026-12-13-main-220f3e64/baseline-installation.json",
+      "porcelainStatus": "??"
+    },
+    {
+      "path": "ai-knowledge/baseline-history/2026-12-13-main-220f3e64/ci-qualification.json",
+      "porcelainStatus": "??"
+    },
+    {
+      "path": "ai-knowledge/baseline-history/2026-12-13-main-220f3e64/failed-verifier-attempt/root-direct-cli-receipt.json",
+      "porcelainStatus": "??"
+    },
+    {
+      "path": "ai-knowledge/baseline-history/2026-12-13-main-220f3e64/failed-verifier-attempt/root-verifier-stderr.log",
+      "porcelainStatus": "??"
+    },
+    {
+      "path": "ai-knowledge/baseline-history/2026-12-13-main-220f3e64/failed-verifier-attempt/root-verifier-stdout.log",
+      "porcelainStatus": "??"
+    },
+    {
+      "path": "ai-knowledge/baseline-history/2026-12-13-main-220f3e64/failed-verifier-attempt/verification.json",
+      "porcelainStatus": "??"
+    },
+    {
+      "path": "ai-knowledge/baseline-history/2026-12-13-main-220f3e64/failed-verifier-attempt/verify_checkpoint.py.txt",
+      "porcelainStatus": "??"
+    },
+    {
+      "path": "ai-knowledge/baseline-history/2026-12-13-main-220f3e64/historical-secondary-observations.json",
+      "porcelainStatus": "??"
+    },
+    {
+      "path": "ai-knowledge/baseline-history/2026-12-13-main-220f3e64/independent-package-review.txt",
+      "porcelainStatus": "??"
+    },
+    {
+      "path": "ai-knowledge/baseline-history/2026-12-13-main-220f3e64/metrics-snapshot.json",
+      "porcelainStatus": "??"
+    },
+    {
+      "path": "ai-knowledge/baseline-history/2026-12-13-main-220f3e64/native-report-verification.json",
+      "porcelainStatus": "??"
+    },
+    {
+      "path": "ai-knowledge/baseline-history/2026-12-13-main-220f3e64/original-api-metadata/acceptedCommit.json",
+      "porcelainStatus": "??"
+    },
+    {
+      "path": "ai-knowledge/baseline-history/2026-12-13-main-220f3e64/original-api-metadata/artifacts.json",
+      "porcelainStatus": "??"
+    },
+    {
+      "path": "ai-knowledge/baseline-history/2026-12-13-main-220f3e64/original-api-metadata/checkRuns.json",
+      "porcelainStatus": "??"
+    },
+    {
+      "path": "ai-knowledge/baseline-history/2026-12-13-main-220f3e64/original-api-metadata/jobs.json",
+      "porcelainStatus": "??"
+    },
+    {
+      "path": "ai-knowledge/baseline-history/2026-12-13-main-220f3e64/original-api-metadata/mainRef.json",
+      "porcelainStatus": "??"
+    },
+    {
+      "path": "ai-knowledge/baseline-history/2026-12-13-main-220f3e64/original-api-metadata/pullRequest.json",
+      "porcelainStatus": "??"
+    },
+    {
+      "path": "ai-knowledge/baseline-history/2026-12-13-main-220f3e64/original-api-metadata/testedMergeCommit.json",
+      "porcelainStatus": "??"
+    },
+    {
+      "path": "ai-knowledge/baseline-history/2026-12-13-main-220f3e64/original-api-metadata/workflowRun.json",
+      "porcelainStatus": "??"
+    },
+    {
+      "path": "ai-knowledge/baseline-history/2026-12-13-main-220f3e64/original-native-index.json",
+      "porcelainStatus": "??"
+    },
+    {
+      "path": "ai-knowledge/baseline-history/2026-12-13-main-220f3e64/original-native-maven-extraction.json",
+      "porcelainStatus": "??"
+    },
+    {
+      "path": "ai-knowledge/baseline-history/2026-12-13-main-220f3e64/original-request.json",
+      "porcelainStatus": "??"
+    },
+    {
+      "path": "ai-knowledge/baseline-history/2026-12-13-main-220f3e64/preparation/checkpoint-verifier-review.md.gz",
+      "porcelainStatus": "??"
+    },
+    {
+      "path": "ai-knowledge/baseline-history/2026-12-13-main-220f3e64/preparation/focused-tests-final.log",
+      "porcelainStatus": "??"
+    },
+    {
+      "path": "ai-knowledge/baseline-history/2026-12-13-main-220f3e64/preparation/focused-tests-receipted.log",
+      "porcelainStatus": "??"
+    },
+    {
+      "path": "ai-knowledge/baseline-history/2026-12-13-main-220f3e64/preparation/focused-verification-receipts.json",
+      "porcelainStatus": "??"
+    },
+    {
+      "path": "ai-knowledge/baseline-history/2026-12-13-main-220f3e64/preparation/original-c40-prepared-rules.json",
+      "porcelainStatus": "??"
+    },
+    {
+      "path": "ai-knowledge/baseline-history/2026-12-13-main-220f3e64/preparation/prepare-inputs.py.txt",
+      "porcelainStatus": "??"
+    },
+    {
+      "path": "ai-knowledge/baseline-history/2026-12-13-main-220f3e64/preparation/recovery-manifest.json",
+      "porcelainStatus": "??"
+    },
+    {
+      "path": "ai-knowledge/baseline-history/2026-12-13-main-220f3e64/preparation/red-control.log",
+      "porcelainStatus": "??"
+    },
+    {
+      "path": "ai-knowledge/baseline-history/2026-12-13-main-220f3e64/preparation/run_regression_red_control.py",
+      "porcelainStatus": "??"
+    },
+    {
+      "path": "ai-knowledge/baseline-history/2026-12-13-main-220f3e64/preparation/test_verify_checkpoint.py",
+      "porcelainStatus": "??"
+    },
+    {
+      "path": "ai-knowledge/baseline-history/2026-12-13-main-220f3e64/preparation/timing-correction/green-focused-tests.log",
+      "porcelainStatus": "??"
+    },
+    {
+      "path": "ai-knowledge/baseline-history/2026-12-13-main-220f3e64/preparation/timing-correction/green-tool-observation.json",
+      "porcelainStatus": "??"
+    },
+    {
+      "path": "ai-knowledge/baseline-history/2026-12-13-main-220f3e64/preparation/timing-correction/independent-review.txt",
+      "porcelainStatus": "??"
+    },
+    {
+      "path": "ai-knowledge/baseline-history/2026-12-13-main-220f3e64/preparation/timing-correction/narrow-verifier.diff",
+      "porcelainStatus": "??"
+    },
+    {
+      "path": "ai-knowledge/baseline-history/2026-12-13-main-220f3e64/preparation/timing-correction/protected-inputs.after.json",
+      "porcelainStatus": "??"
+    },
+    {
+      "path": "ai-knowledge/baseline-history/2026-12-13-main-220f3e64/preparation/timing-correction/protected-inputs.before.json",
+      "porcelainStatus": "??"
+    },
+    {
+      "path": "ai-knowledge/baseline-history/2026-12-13-main-220f3e64/preparation/timing-correction/red-actual-raw.log",
+      "porcelainStatus": "??"
+    },
+    {
+      "path": "ai-knowledge/baseline-history/2026-12-13-main-220f3e64/preparation/timing-correction/red-tool-observation.json",
+      "porcelainStatus": "??"
+    },
+    {
+      "path": "ai-knowledge/baseline-history/2026-12-13-main-220f3e64/preparation/timing-correction/source-pins.json",
+      "porcelainStatus": "??"
+    },
+    {
+      "path": "ai-knowledge/baseline-history/2026-12-13-main-220f3e64/preparation/timing-correction/test_verify_checkpoint_skipped_job_times.py",
+      "porcelainStatus": "??"
+    },
+    {
+      "path": "ai-knowledge/baseline-history/2026-12-13-main-220f3e64/preparation/timing-correction/verification-receipt.json",
+      "porcelainStatus": "??"
+    },
+    {
+      "path": "ai-knowledge/baseline-history/2026-12-13-main-220f3e64/prepared-rules.json",
+      "porcelainStatus": "??"
+    },
+    {
+      "path": "ai-knowledge/baseline-history/2026-12-13-main-220f3e64/previous-reference.json",
+      "porcelainStatus": "??"
+    },
+    {
+      "path": "ai-knowledge/baseline-history/2026-12-13-main-220f3e64/projection-commands.json",
+      "porcelainStatus": "??"
+    },
+    {
+      "path": "ai-knowledge/baseline-history/2026-12-13-main-220f3e64/projection-compile.log",
+      "porcelainStatus": "??"
+    },
+    {
+      "path": "ai-knowledge/baseline-history/2026-12-13-main-220f3e64/projection-sources-dependencies.json",
+      "porcelainStatus": "??"
+    },
+    {
+      "path": "ai-knowledge/baseline-history/2026-12-13-main-220f3e64/projection-verification.json",
+      "porcelainStatus": "??"
+    },
+    {
+      "path": "ai-knowledge/baseline-history/2026-12-13-main-220f3e64/projection.log",
+      "porcelainStatus": "??"
+    },
+    {
+      "path": "ai-knowledge/baseline-history/2026-12-13-main-220f3e64/rejected-pr1707/archive-recovery-receipt.json",
+      "porcelainStatus": "??"
+    },
+    {
+      "path": "ai-knowledge/baseline-history/2026-12-13-main-220f3e64/rejected-pr1707/check.json",
+      "porcelainStatus": "??"
+    },
+    {
+      "path": "ai-knowledge/baseline-history/2026-12-13-main-220f3e64/rejected-pr1707/complexity.json",
+      "porcelainStatus": "??"
+    },
+    {
+      "path": "ai-knowledge/baseline-history/2026-12-13-main-220f3e64/rejected-pr1707/index.json",
+      "porcelainStatus": "??"
+    },
+    {
+      "path": "ai-knowledge/baseline-history/2026-12-13-main-220f3e64/rejected-pr1707/original-ci-source-binding.json",
+      "porcelainStatus": "??"
+    },
+    {
+      "path": "ai-knowledge/baseline-history/2026-12-13-main-220f3e64/rejected-pr1707/original-tested-merge.json.gz",
+      "porcelainStatus": "??"
+    },
+    {
+      "path": "ai-knowledge/baseline-history/2026-12-13-main-220f3e64/rejected-pr1707/original-workflow-jobs.json",
+      "porcelainStatus": "??"
+    },
+    {
+      "path": "ai-knowledge/baseline-history/2026-12-13-main-220f3e64/rejected-pr1707/original-workflow-run.json",
+      "porcelainStatus": "??"
+    },
+    {
+      "path": "ai-knowledge/baseline-history/2026-12-13-main-220f3e64/rejected-pr1707/trend.json",
+      "porcelainStatus": "??"
+    },
+    {
+      "path": "ai-knowledge/baseline-history/2026-12-13-main-220f3e64/retention/qa-maven-reference-library-readback.json",
+      "porcelainStatus": "??"
+    },
+    {
+      "path": "ai-knowledge/baseline-history/2026-12-13-main-220f3e64/retention/qa-maven-reference-library-save.json",
+      "porcelainStatus": "??"
+    },
+    {
+      "path": "ai-knowledge/baseline-history/2026-12-13-main-220f3e64/retention/qa-originals-library-readback.json",
+      "porcelainStatus": "??"
+    },
+    {
+      "path": "ai-knowledge/baseline-history/2026-12-13-main-220f3e64/retention/qa-originals-library-save.json",
+      "porcelainStatus": "??"
+    },
+    {
+      "path": "ai-knowledge/baseline-history/2026-12-13-main-220f3e64/retention/retention-originals-observed.json",
+      "porcelainStatus": "??"
+    },
+    {
+      "path": "ai-knowledge/baseline-history/2026-12-13-main-220f3e64/runtime.json",
+      "porcelainStatus": "??"
+    },
+    {
+      "path": "ai-knowledge/baseline-history/2026-12-13-main-220f3e64/source-parity.json",
+      "porcelainStatus": "??"
+    },
+    {
+      "path": "ai-knowledge/baseline-history/2026-12-13-main-220f3e64/unchanged-policies.json",
+      "porcelainStatus": "??"
+    },
+    {
+      "path": "ai-knowledge/baseline-history/2026-12-13-main-220f3e64/verification.json",
+      "porcelainStatus": "??"
+    },
+    {
+      "path": "ai-knowledge/baseline-history/2026-12-13-main-220f3e64/verified-runtime-inputs.json",
+      "porcelainStatus": "??"
+    },
+    {
+      "path": "ai-knowledge/baseline-history/2026-12-13-main-220f3e64/verifier-launch-receipt.json",
+      "porcelainStatus": "??"
+    },
+    {
+      "path": "ai-knowledge/baseline-history/2026-12-13-main-220f3e64/verifier-stderr.log",
+      "porcelainStatus": "??"
+    },
+    {
+      "path": "ai-knowledge/baseline-history/2026-12-13-main-220f3e64/verifier-stdout.log",
+      "porcelainStatus": "??"
+    },
+    {
+      "path": "ai-knowledge/baseline-history/2026-12-13-main-220f3e64/verify-and-project.py.txt",
+      "porcelainStatus": "??"
+    },
+    {
+      "path": "ai-knowledge/complexity-baseline.json",
+      "porcelainStatus": " M"
+    },
+    {
+      "path": "docs/superpowers/plans/2026-12-13-product-readiness.md",
+      "porcelainStatus": " M"
+    }
+  ],
+  "authorizedExistingProseDiff": {
+    "path": "/tmp/regelsuche-remediation/architecture/docs/superpowers/plans/2026-12-13-product-readiness.md",
+    "bytes": 9360,
+    "sha256": "a99ed8a48b507d0dbdb43f5b92bfb3bc8f0757031b3a6d1bec643d287cc09049"
+  },
+  "nativeProjectionExecutedByAdopter": false,
+  "testsExecutedByAdopter": false,
+  "candidateFreshCi": {
+    "status": "NOT_ESTABLISHED_BY_THIS_CHECKPOINT",
+    "commit": null,
+    "runId": null
+  },
+  "scopeOfTruth": "Observed local installation only; original stage reports retain their original phase flags unchanged.",
+  "gitScopeObservedAt": "2026-12-13T15:18:30.252526+00:00"
+}

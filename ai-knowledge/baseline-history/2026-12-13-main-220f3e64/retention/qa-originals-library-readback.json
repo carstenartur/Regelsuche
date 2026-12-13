@@ -1,0 +1,263 @@
+{
+  "schema": "regelsuche.private-archive-readback/v1",
+  "verifiedAt": "2026-12-13T14:07:42.229663+00:00",
+  "libraryFileId": "libfile_fde3_f-60e68f3304a88191a4da5ba19a1d1a66_ad233d4c8da88191b9d2f798e9d5afb8",
+  "fileId": "file_000000002cf881f4be165f71ab355742",
+  "version": 0,
+  "name": "Regelsuche-QA-Originalbelege-20261213.zip",
+  "originalPath": "/workspace/scratch/c44db88610aa/Regelsuche-QA-Originalbelege-20261213.zip",
+  "readbackPath": "/workspace/scratch/c44db88610aa/qa-originals-readback-20261213/Regelsuche-QA-Originalbelege-20261213.zip",
+  "bytes": 35033637,
+  "sha256": "fa519b88960a58ac92b53692b501e52551fd9df85c3dead692011541293c6973",
+  "byteForByteEqual": true,
+  "allPayloadMembersVerified": true,
+  "payloadMembers": 48,
+  "readbackFromSavedProviderObject": true,
+  "access": "owner-private",
+  "retention": "Saved provider item; no expiry was supplied in the save receipt. This observation does not guarantee indefinite or public availability.",
+  "publicAvailabilityClaimed": false,
+  "originalFailedCiPreservedAsFailure": true,
+  "diagnosticRemainsDiagnostic": true,
+  "members": [
+    {
+      "path": "original-pr1707/artifact-16668619129.zip",
+      "bytes": 34346613,
+      "sha256": "2cf198ef0a72c9c35bea8c8c1b2f37c69384e00b4d58829c478445d3c7ded9a4"
+    },
+    {
+      "path": "diagnostic-df6cc35c/README.md",
+      "bytes": 7098,
+      "sha256": "f0529e843e3f8532f6dd7ffd2d28a528cac01ae6b0e460a5bc3bbd39dbf66cbd"
+    },
+    {
+      "path": "diagnostic-df6cc35c/combined-root-all-changed-path-contributions.json",
+      "bytes": 56114,
+      "sha256": "3cf1f07d38f7036e9f3b56498f99c1af749d4f49e86059906762ad229487202b"
+    },
+    {
+      "path": "diagnostic-df6cc35c/combined-root-native-probe.log",
+      "bytes": 248,
+      "sha256": "400dc842f0ad0d011b5f918954f9dabbf20a07a6f193a8777bf401480e8566cc"
+    },
+    {
+      "path": "diagnostic-df6cc35c/combined-root-partial-native-cardinality.json",
+      "bytes": 39302,
+      "sha256": "50f5972e0f3e7c494d62e30b55a912aae0f4deaf4e5d655a8a3cb939802bfbca"
+    },
+    {
+      "path": "diagnostic-df6cc35c/combined-root-source-bindings.json",
+      "bytes": 102187,
+      "sha256": "f08dfabffc1fed54e8652ed60234cc4aadfafd5182b0f44ce2011d21a5967d04"
+    },
+    {
+      "path": "diagnostic-df6cc35c/commands.json",
+      "bytes": 6045,
+      "sha256": "f0e2f3b52aec0457836e0f2917bbcad5f23fc680b50b166c1d62c4e2b378916f"
+    },
+    {
+      "path": "diagnostic-df6cc35c/compile-unchanged-native-probe.log",
+      "bytes": 180,
+      "sha256": "a066953da1ded704cc608fc8de925d4d81d214106f3a94f876fd1f65b164944f"
+    },
+    {
+      "path": "diagnostic-df6cc35c/diagnose.py",
+      "bytes": 18754,
+      "sha256": "7676674c35aa4ae3905a494a59cc57ad426a53c1a9be25b2dd8e24c538bf6628"
+    },
+    {
+      "path": "diagnostic-df6cc35c/diagnose.stderr.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "diagnostic-df6cc35c/diagnose.stdout.log",
+      "bytes": 1646,
+      "sha256": "6c051c9258c1386240def0efd285746c85fcdb3db0073184c6e083f95802231f"
+    },
+    {
+      "path": "diagnostic-df6cc35c/diagnosis.json",
+      "bytes": 13360,
+      "sha256": "709a0c0f08e95573f12cae0d3a7358691393c5172afb7ea5449c282cf35abfac"
+    },
+    {
+      "path": "diagnostic-df6cc35c/native-carrier-sources/ReleasedAiKnowledgeExtractor.java",
+      "bytes": 5946,
+      "sha256": "a2c465a95b3d26d1f8e0d3c80036723dee8f5b76ec76861fe0bfb38ca7629299"
+    },
+    {
+      "path": "diagnostic-df6cc35c/native-carrier-sources/ReleasedAiKnowledgeJar.java",
+      "bytes": 5680,
+      "sha256": "130f3d49abaac565a64a0d0df2da5c11e9a4c2a6608ee9a81dc6869f735c2bf7"
+    },
+    {
+      "path": "diagnostic-df6cc35c/native-classes/de/regelsuche/quality/knowledge/ReleasedAiKnowledgeExtractor.class",
+      "bytes": 10187,
+      "sha256": "d71a0de6839b5257aa130510573b7db346e8292262ff1fd2dd5de53eea38ac17"
+    },
+    {
+      "path": "diagnostic-df6cc35c/native-classes/de/regelsuche/quality/knowledge/ReleasedAiKnowledgeJar.class",
+      "bytes": 9842,
+      "sha256": "77d39fe5dd3f80cbad0c278112acdd919a1df4a728ff3b81e62f7b45bac0d8c1"
+    },
+    {
+      "path": "diagnostic-df6cc35c/native-classes/org/aiknowledge/core/NativeCardinalityProbe.class",
+      "bytes": 8929,
+      "sha256": "3c32e16cad0b029ff637ef4e06f6dc92ab65f607da5cd58c400cf3bc551dbe3b"
+    },
+    {
+      "path": "diagnostic-df6cc35c/native-manifest-crosscheck.json",
+      "bytes": 5371,
+      "sha256": "bd10036db39bccf5345130ead8d21d6a0bfa82a3205564175b0d7c9bb70d2eb5"
+    },
+    {
+      "path": "diagnostic-df6cc35c/native-manifest-crosscheck.log",
+      "bytes": 598,
+      "sha256": "4a7e1f6d4c301fe02c2380b8012081f19d0b2a73baa24c529600409dc4183887"
+    },
+    {
+      "path": "diagnostic-df6cc35c/native-runtime-binding.json",
+      "bytes": 3328,
+      "sha256": "265a846cfc1c1d2208a10ec5cf94a79c30c38b2e0662e80c0c5557215dccbc90"
+    },
+    {
+      "path": "diagnostic-df6cc35c/native-source-authorities/MavenMetadata.java",
+      "bytes": 1890,
+      "sha256": "6b2d2d091a1be23299e3d50e90c85eac528dfec88076c8bb1613b03f16c97509"
+    },
+    {
+      "path": "diagnostic-df6cc35c/native-source-authorities/MavenMetadata.java.source-binding.json",
+      "bytes": 345,
+      "sha256": "63c885cd74835dbb74c5e9f56d20c1ce368b8315f2e679af3c05e858b7a96106"
+    },
+    {
+      "path": "diagnostic-df6cc35c/native-source-authorities/ReportAnalyzer.java",
+      "bytes": 23439,
+      "sha256": "7d7bc7cd0220a5424c287c1c019d3bf488c578b81f3a303633cbd85ee13bd700"
+    },
+    {
+      "path": "diagnostic-df6cc35c/native-source-authorities/ReportAnalyzer.java.source-binding.json",
+      "bytes": 347,
+      "sha256": "fefeee134684ea447d76fa71f9fcc66c271ad1d06d7c187c68189ae4b55279c0"
+    },
+    {
+      "path": "diagnostic-df6cc35c/native-source-authorities/javabasic/BasicJavaKnowledgeProvider.java",
+      "bytes": 6479,
+      "sha256": "82ab795881d5ab31462cc9917052748c53a5de3109b93a76cf8511cced5ddbda"
+    },
+    {
+      "path": "diagnostic-df6cc35c/native-source-authorities/javabasic/BasicJavaKnowledgeProvider.java.source-binding.json",
+      "bytes": 368,
+      "sha256": "e41464d4a06496e6f2eabf5a34e41070312eee37f1dce6b3a062a838101b3bc5"
+    },
+    {
+      "path": "diagnostic-df6cc35c/native-source-authorities/repositoryscan/BuildModuleScanner.java",
+      "bytes": 2172,
+      "sha256": "40a1ed66aa88077594609508dc3a7bc349f00855fd8c0c0e70ca349b01a735a0"
+    },
+    {
+      "path": "diagnostic-df6cc35c/native-source-authorities/repositoryscan/BuildModuleScanner.java.source-binding.json",
+      "bytes": 365,
+      "sha256": "76367e3ca8e26fbbfca592ee97b7db107205f57d62b053a56f5c918ea1c77cd5"
+    },
+    {
+      "path": "diagnostic-df6cc35c/native-source-authorities/repositoryscan/MarkdownDocumentScanner.java",
+      "bytes": 1186,
+      "sha256": "9695c6cd432f68f3b9f74b416eba4a7540307fe73b80213de48b3ebd5eb16ed1"
+    },
+    {
+      "path": "diagnostic-df6cc35c/native-source-authorities/repositoryscan/MarkdownDocumentScanner.java.source-binding.json",
+      "bytes": 370,
+      "sha256": "23d6f89c7b476e8990de5124a4bd4792df99ba94e328e7ab7ac8b1818a3ed097"
+    },
+    {
+      "path": "diagnostic-df6cc35c/native-source-authorities/repositoryscan/RepositoryFileInventoryScanner.java",
+      "bytes": 2441,
+      "sha256": "b89b02132c1f4f4fc753ef3bbe7b4752a8696dc9b3a12d1c37b79052a56756e0"
+    },
+    {
+      "path": "diagnostic-df6cc35c/native-source-authorities/repositoryscan/RepositoryFileInventoryScanner.java.source-binding.json",
+      "bytes": 377,
+      "sha256": "22e04108cbb664bfd4eff12bd09b61e0a946c351b635cc0a68f168165b14a0fd"
+    },
+    {
+      "path": "diagnostic-df6cc35c/original-api/product-job.log",
+      "bytes": 1544132,
+      "sha256": "5b996b6e716e1faff5fbb50b95a164f315bc502496f7b6aad00f89e69e39809b"
+    },
+    {
+      "path": "diagnostic-df6cc35c/original-api/tested-merge.json",
+      "bytes": 1328071,
+      "sha256": "2e0f120c5a46732fd6768a42a4bbdfd7fba99e04614c7175ae6d4eed442afeab"
+    },
+    {
+      "path": "diagnostic-df6cc35c/original-api/workflow-jobs.json",
+      "bytes": 50879,
+      "sha256": "92fe5f582ec67ffe580bf6a40640189c60d57e36917836bab007a59333fd94ce"
+    },
+    {
+      "path": "diagnostic-df6cc35c/original-api/workflow-run.json",
+      "bytes": 13952,
+      "sha256": "a4d06c59fd9cd2a53e6ea0cf61535fd48c5f375de8789e985412cd42490d1c20"
+    },
+    {
+      "path": "diagnostic-df6cc35c/original-ci-reference.json",
+      "bytes": 636222,
+      "sha256": "f5d197eec5eca9c5a9151edd0625f32fa9c52dc0bc8f05ed503b440420f3a6ed"
+    },
+    {
+      "path": "diagnostic-df6cc35c/original-ci-source-binding.json",
+      "bytes": 4907,
+      "sha256": "20fa997af20cdf5a8f98bfd4c8f78fead68f37582d1e5fcb5e92d6132fca85ff"
+    },
+    {
+      "path": "diagnostic-df6cc35c/original-pr1707-native-probe.log",
+      "bytes": 250,
+      "sha256": "76326cd61c0d31adcf2d4600eba916602d12cfabc0fb952ccb93ab5c6af803ee"
+    },
+    {
+      "path": "diagnostic-df6cc35c/original-pr1707-partial-native-cardinality.json",
+      "bytes": 37442,
+      "sha256": "bac4d31227c801a3aaec4d2c17e558329f6404844628665e8f85caae8e954a91"
+    },
+    {
+      "path": "diagnostic-df6cc35c/original-pr1707-source-bindings.json",
+      "bytes": 82060,
+      "sha256": "2cb3f4f40d27479fb7fa26e4012859ec5aaa901c5ef29cc14dfc6335bf618e75"
+    },
+    {
+      "path": "diagnostic-df6cc35c/outer-process-receipt.json",
+      "bytes": 1042,
+      "sha256": "651915e92df172d4ccb7b7f8731aafdb3ba72f850366009ad3af77b4323d0c93"
+    },
+    {
+      "path": "diagnostic-df6cc35c/pr1704-test-merge-all-changed-path-contributions.json",
+      "bytes": 95432,
+      "sha256": "1a2c0f8df1052fcee390aa2574a5f70064ed98e6fc335b93cee82e2fff574efa"
+    },
+    {
+      "path": "diagnostic-df6cc35c/pr1704-test-merge-native-probe.log",
+      "bytes": 252,
+      "sha256": "30cf8dfadb8a7155b5b009cf93f8e97cbbfe06ca5b92d123b54f6f511e83bc21"
+    },
+    {
+      "path": "diagnostic-df6cc35c/pr1704-test-merge-partial-native-cardinality.json",
+      "bytes": 35605,
+      "sha256": "ac939e9efbaf5700f0b3684fb00713acf99c8e64c592868a057e3305c1a5b39b"
+    },
+    {
+      "path": "diagnostic-df6cc35c/pr1704-test-merge-source-bindings.json",
+      "bytes": 73659,
+      "sha256": "fd17fe40b052c1b5ddd2ad12c80323329f94dbf44fcf21b68e10dd9e9956e862"
+    },
+    {
+      "path": "diagnostic-df6cc35c/temporary-tree-cleanup.json",
+      "bytes": 209,
+      "sha256": "e5f7022045b9ff2a25d10fa34ae6c46626f5b7f55d80e08f8c2b8cc38098c085"
+    },
+    {
+      "path": "diagnostic-df6cc35c/verify_diagnostic_manifests.py",
+      "bytes": 2023,
+      "sha256": "d2ac68a2d99fee3bc2faed55f85800701fcaea257dbd85241b8673caa903490a"
+    }
+  ]
+}

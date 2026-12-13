@@ -1,0 +1,67 @@
+{
+  "originalPassed": true,
+  "originalTrendPassed": true,
+  "originalTrendViolationCount": 0,
+  "originalCheckPassed": true,
+  "originalOwnReferenceTrendPassed": true,
+  "policySha256": "a3e9e5dfbad52891b1fdde31fc2616c6b7aec04d3b7f267433468c87a6fb3957",
+  "engineSha256": "75fbcd25df9f4ad32b047e809ed1a237fb7967bdc9637c397de4ed9b36ce48af",
+  "engine": {
+    "version": "0.1.10",
+    "url": "https://github.com/carstenartur/ai-knowledge-extractor/releases/download/v0.1.10/core-0.1.10.jar",
+    "sha256": "75fbcd25df9f4ad32b047e809ed1a237fb7967bdc9637c397de4ed9b36ce48af",
+    "bytes": 196336
+  },
+  "allNineNumericOriginalFieldsValidated": true,
+  "originalSnapshotBinding": {
+    "schemaVersion": 1,
+    "estimatedContextTokens": 1235280.0,
+    "conceptRadius": 160.0,
+    "dependencyRadius": 420.0,
+    "knowledgeDensity": 354.6470588235294,
+    "contextLocality": 0.0,
+    "compressionRatio": 0.009714396735962697,
+    "aiCognitiveComplexity": 1445.28,
+    "aiCognitiveDebt": 1379.1270588235295,
+    "aiContextDebt": 12.62,
+    "contextDebtModelVersion": "context-footprint-v3"
+  },
+  "weightedCounts": {
+    "classes": {
+      "count": 2729,
+      "tokenWeight": 260,
+      "estimatedTokens": 709540
+    },
+    "tests": {
+      "count": 2108,
+      "tokenWeight": 140,
+      "estimatedTokens": 295120
+    },
+    "docs": {
+      "count": 1192,
+      "tokenWeight": 180,
+      "estimatedTokens": 214560
+    },
+    "dependencies": {
+      "count": 420,
+      "tokenWeight": 35,
+      "estimatedTokens": 14700
+    },
+    "capabilities": {
+      "count": 17,
+      "tokenWeight": 80,
+      "estimatedTokens": 1360
+    }
+  },
+  "estimatedContextTokens": 1235280,
+  "previousReference": {
+    "bytes": 343,
+    "sha256": "865d5fab4b25858199cc10ce85d0011071cedcdf71d0fc4b01774b17c6807e12"
+  },
+  "unchangedThresholds": {
+    "maxCognitiveDebtIncrease": 10.0,
+    "maxConceptRadiusIncrease": 3.0,
+    "maxContextTokenIncrease": 15000.0,
+    "failOnWarnings": false
+  }
+}

@@ -89,6 +89,109 @@ Backend darf nicht stillschweigend zusätzliche Semantik in den Kern einführen.
 `app` ist die äußere Hülle. Neue fachliche Logik soll nur dort verbleiben, wenn
 sie tatsächlich Laufzeitkomposition oder Infrastruktur ist.
 
+## Grenzen innerhalb der Anwendung
+
+Die Paketprüfung löst Verweise auf tatsächlich in `app` deklarierte Klassen
+auf. Das ist bei den vorhandenen geteilten Java-Paketnamen entscheidend:
+`de.regelsuche.mining.RuleCandidate` gehört zum Lernmodul, während
+`RuleDiscoveryService` die Anwendung mit ihrem Graphspeicher verbindet.
+Ein Import aus demselben Paketnamen beweist deshalb noch keine Rückkante auf
+die Anwendung. Die Prüfung lässt javac die tatsächlichen Symbole auflösen und
+ordnet ihre deklarierenden Klassen den Anwendungsquellen zu. Das erfasst
+vollqualifizierte Verwendungen, verschachtelte Typen und statische Member.
+Wildcard-Imports erzeugen erst dann eine Kante, wenn ein aufgelöstes Symbol
+zu einer Anwendungsklasse gehört. Unbenutzte Typen im selben Paket,
+gleichnamige lokale Variablen und Kommentare erzeugen keine Kante.
+
+Im Ausgangsstand `4faea4f290` bildeten `api`, `api.searchgraph`, `explain`,
+`export`, `export.layout`, `graph`, `inventory`, `learning`, `mining` und
+`provenance` eine gemeinsame zyklische Komponente. Die folgenden
+Verantwortlichkeiten trennen ihre Gegenrichtungen:
+
+| Frühere Gegenrichtungen und konkrete Verbraucher | Aktueller Eigentümer |
+| --- | --- |
+| Die Query-Dienste in `api` brauchten Exporter und Graphspeicher; die Exporter verwendeten API-Ergebniswerte. | `application.query` besitzt `ExportQueryService`, `RuleInventoryQueryService` und `TransformationQueryService`. Die Ergebnis-DTOs bleiben in `api`. |
+| `PathReplayDto`, Suchgraph-DTOs und `ExplanationService` brauchten mathematische Darstellung aus `export`; Exporter brauchten dieselben DTOs. `export.layout` griff seinerseits auf Renderer und `MathPresentation` zurück. | `presentation` besitzt Renderer, Layoutwerte, Ausdrucksdifferenzen und Literaturdarstellung gemeinsam. DTOs, Erklärung und Export verwenden diese HTTP-unabhängige Darstellung. |
+| `RuleInventoryRepository` und API-Bundle-DTOs verwendeten den Exportcontainer aus dem Exporter-Paket. | `export.model.ExportBundle` ist der unveränderliche Transportwert. Seine Bestandteile bleiben die bestehenden Discovery-, Kandidaten- und Regelwerte. |
+| `GraphEdge` verwendete `mining.MacroMoveExpansion`; `RuleDiscoveryService` verwendete den Graphspeicher. | `graph.replay` besitzt `MacroMoveExpansion` und `MacroMoveStatistics`. Mining und Graphpersistenz teilen dieselben Replaywerte. |
+| `Neo4jSearchGraphRepository` im Suchgraphpaket verwendete den Provenienzassembler; dieser brauchte wiederum die Suchgraphwerte. | `persistence.neo4j` besitzt den konkreten Neo4j-Adapter. Der Port `SearchGraphRepository` und seine Werte kennen diesen Adapter nicht. |
+| Der Regelradar verwendete Body-Parser aus `web`, während die Workbench den Radar aufrief. | `http` besitzt `BoundedRequestBody` und `StreamingJsonRequestBody`. Radar und Workbench verwenden dieselben Größen- und JSON-Grenzen. |
+| `MoveCandidateTransformationEngine` und `MoveRealizer` verwendeten `moves.enumerate`; die Enumeratoren importierten gemeinsame Werte aus `moves`. | `moves.model` besitzt `MoveParameter`, `MoveParameterKind`, `MoveOrdinal`, `RewriteMoveKind` und `RewriteMove`. Enumeration, Realisierung, Suche und Berichte verwenden dieselben unveränderten Werte. |
+
+Diese Verschiebungen ändern Java-Importpfade innerhalb der Anwendung. Die
+HTTP-Felder, Statuscodes, Exportformate, gespeicherten Graph- und Replaywerte
+sowie ServiceLoader-Namen bleiben bestehen. Die veröffentlichten Artefakte
+und historischen Versuchsdaten werden dadurch nicht umgeschrieben.
+
+`RuntimeCodeIdentity` bindet die vollständigen ausgelieferten Klassenbytes.
+Der umgebaute Produktstand erhält deshalb einen neuen
+Implementierungsfingerprint. Ein früheres Safe-Runtime-Artefakt behält
+seinen eingefrorenen Binärstand als Replay-Autorität; ein Replay gegen einen
+anderen Build darf weiterhin ausdrücklich an der Identitätsprüfung scheitern.
+Die Paketverschiebung ersetzt diese Prüfung nicht durch eine Alias- oder
+Kompatibilitätsbehauptung.
+
+`ApplicationPackageBoundariesTest` prüft alle tatsächlich in `app` deklarierten
+Pakete auf Zyklen. Es gibt keine Paket-Positivliste: Auch neue, nur mittelbar
+erreichbare oder vollständig getrennte Paketgruppen unterliegen derselben
+Prüfung. Die Maven-Modulrichtung und das SDK-Verbot in inneren Modulen bleiben
+eigene Architekturprüfungen.
+
+### Workbench als Komposition und HTTP-Adapter
+
+`WebWorkbenchServer` verbindet Dienste und Routen und besitzt deren
+Lebenszyklus. `WorkbenchHttpTransport` übernimmt Listener, TLS,
+Authentifizierung und die gemeinsame OpenAPI-Prüfung vor jeder Route. Das
+betrifft auch falsche HTTP-Methoden, unbekannte Unterpfade, ungültiges JSON
+und zu große Request-Bodies. Statische Ressourcen haben einen eigenen
+Adapter. Die HTTP-Status- und Medienverträge bleiben an dieser Grenze.
+
+| Anwendungsfall | HTTP-Adapter | Bestehende oder gemeinsame Ausführung |
+| --- | --- | --- |
+| Ausdruckssuche und Kandidatenbildung | `SearchRoutes` | `SearchApplicationService` besitzt Suchläufe und deren Worker-Freigabe; sichere Ausführung und Replay verwenden weiterhin `SafeRuntimeAdapter`. |
+| Pfade, Graphen und Replay | `GraphRoutes` | `WorkbenchGraphQueries` berechnet die Sichten und bindet Makroexpansionen weiterhin an Pfad, Schritt und eindeutige Kante. |
+| Export und Berichte | `ExportRoutes` | `WorkbenchExportService` erstellt Berichte und ZIP-Inhalt aus denselben Graph- und Inventarwerten. |
+| Erklärung und Regelinspektion | `InspectionRoutes` | Die bestehenden Explanation-, MoveAnalysis- und RuleInspection-Dienste bleiben die fachlichen Implementierungen. |
+| Didaktik | `DidacticRoutes` | Validator, Hint-, Analytics- und Exportdienste verwenden denselben Event Store wie zuvor. |
+| Beweise und Jobs | `ProofRoutes` | `ProofBridgeService` und `ProofWorkbenchService` behalten Ausführung, Status und Abbruch der asynchronen Jobs. |
+| Gespeicherte Discovery-Läufe | `RetainedDiscoveryRoutes` | Die bestehenden Run-, Evidence-, Literatur- und NativeSearch-Dienste behalten Speicherung und asynchronen Betrieb. |
+| Domänenregistrierungen | `DiscoveryDomainRoutes` | `DomainDiscoveryApplicationService` wählt ausschließlich vom Host freigegebene Provider aus und delegiert an die Discovery-Fassade. |
+| Weitere Sichten | `InventoryRoutes`, `PluginRoutes`, `MemoryRoutes`, `DemoRoutes`, `BenchmarkRoutes`, `MathematicalWorkbenchRoutes` | Kleine Adapter für Inventar, Plugin-Katalog, Suchgedächtnis, Demos, Benchmarks und bestehende mathematische Fähigkeiten. |
+
+Die Beendigung des Servers schließt weiterhin NativeSearch und den Radar.
+Ein Suchaufruf gibt seine eigenen Worker im `finally`-Block frei. Die
+historische Demo teilt ihren Replayhinweis über einen eigenen atomar
+publizierten Zustand; eine andere Route erzeugt diesen Hinweis nicht neu.
+
+### Erweiterungseinstiege und getrennte Autorität
+
+Installierte generische Erweiterungen und ausdrücklich freigegebene
+`DiscoveryDomainProvider` münden bereits in denselben fachlichen Einstieg:
+`RegelsucheDiscovery.forRegistration(...).campaign(...).run()`.
+`DomainDiscoveryApplicationService` besitzt die Host-Auswahl für die
+Workbench; `InstalledDiscoveryCommand` verwendet weiterhin `DiscoveryCli`
+mit dem aus dem zugelassenen Extension-Katalog gebildeten Domain-Katalog.
+Die jeweiligen Seed-IDs, Herkunftsangaben, CLI-Exitcodes und
+Installationsnachweise bleiben sichtbar. Die Workbench aktiviert keinen
+Provider anhand eines Klassennamens aus einem HTTP-Request.
+
+Der ältere `PluginRuntime` hat einen anderen Vertrag: Rewrite-Regeln,
+AST-Visitorzustand, Profile, Deaktivierung und Replay der aktiven Regeln.
+Er ist weiterhin der Besitzer dieses Ablaufs, einschließlich der
+CLI-/HTTP-Anbindung über `SafeRuntimeAdapter`. Der generische
+`ExtensionRuntime` aktiviert dagegen typisierte Beiträge aus einer
+zugelassenen Installation. Eine generische Registrierung erteilt keine
+Rewrite- oder Replay-Autorität. Eine Zusammenlegung dieser beiden SPIs
+würde diese Unterschiede verlieren; es gibt dafür keinen zweiten
+mathematischen Discovery-Solver, der konsolidiert werden müsste.
+
+Bei verlagerten Komplexitäts-Hotspots bindet `methodRelocations` in der
+Qualitätspolitik die neue, exakte Quell-/Methodenidentität an ihren
+ursprünglichen Messwert. Die Limits und historischen Baseline-Zeilen bleiben
+unverändert. Doppelte Zuordnungen oder eine gleichzeitige Beanspruchung
+desselben Budgets durch alten und neuen Code sind Fehler. Ein eigener Test
+prüft, dass Zielklasse und Methodensignatur im Checkout tatsächlich bestehen.
+
 ## Wiederverwendung unterhalb der SDKs
 
 Die [SDK-Integrationsprüfung vom 12. Dezember 2026](discovery/sdk-integration-review-20261212.md)
