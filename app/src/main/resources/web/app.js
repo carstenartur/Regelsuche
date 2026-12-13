@@ -960,24 +960,30 @@
         }
         out.innerHTML = '';
         list.forEach((path) => {
-            const div = document.createElement('div');
-            div.className = 'list-item clickable';
-            const title = document.createElement('h4');
+            const actionable = Boolean(path.id);
+            const row = document.createElement(actionable ? 'button' : 'div');
+            row.className = actionable ? 'list-item clickable path-action' : 'list-item';
+            if (actionable) {
+                row.type = 'button';
+                row.setAttribute('aria-controls', 'pathDetail');
+            }
+            const title = document.createElement(actionable ? 'span' : 'h4');
+            if (actionable) title.className = 'path-title';
             const target = path.improvedExpression || path.simplifiedExpression || '?';
             title.textContent = (path.originalExpression || '?') + ' → ' + target;
-            div.appendChild(title);
-            const meta = document.createElement('div');
+            row.appendChild(title);
+            const meta = document.createElement(actionable ? 'span' : 'div');
             meta.className = 'meta';
             const depth = (path.steps && path.steps.length) || path.depth || 0;
             const improvement = path.totalImprovement != null ? path.totalImprovement : (path.improvement || 0);
             meta.textContent = 'Tiefe ' + depth
                 + ' · Verbesserung ' + improvement
                 + (path.id ? ' · id=' + path.id : '');
-            div.appendChild(meta);
-            if (path.id) {
-                div.addEventListener('click', () => explainPath(path.id));
+            row.appendChild(meta);
+            if (actionable) {
+                row.addEventListener('click', () => explainPath(path.id));
             }
-            out.appendChild(div);
+            out.appendChild(row);
         });
     }
 

@@ -176,6 +176,9 @@ button.danger:hover { background: #fecaca; }
 .list-item.clickable:hover { background: #eef2ff; }
 .list-item h4 { margin: 0 0 0.2rem 0; font-size: 0.95rem; font-family: ui-monospace, monospace; }
 .list-item .meta { font-size: 0.8rem; color: #6b7280; }
+button.path-action { width: 100%; min-width: 0; text-align: left; font: inherit; color: inherit; overflow-wrap: anywhere; }
+.path-action .path-title { display: block; margin: 0 0 0.2rem 0; font-size: 0.95rem; font-family: ui-monospace, monospace; font-weight: bold; }
+.path-action .meta { display: block; }
 .list-item .tags { margin-top: 0.4rem; display: flex; flex-wrap: wrap; gap: 0.3rem; }
 .list-item .tag {
     background: #e0e7ff;
