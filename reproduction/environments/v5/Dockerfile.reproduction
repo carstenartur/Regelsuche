@@ -1,0 +1,22 @@
+FROM eclipse-temurin:25.0.5.1_2-jdk-noble@sha256:e1a6ad3d4280bd8c0e501c240b51c85534caf2322a2ae9156fc64ed263f3892f AS maven-bootstrap
+WORKDIR /workspace
+ARG MAVEN_URL=https://repo.maven.apache.org/maven2/org/apache/maven/apache-maven/3.10.2/apache-maven-3.10.2-bin.tar.gz
+ADD ${MAVEN_URL} /tmp/maven.tar.gz
+RUN echo '57d2db6b37e7582119137ade544557bba741b29e62109ef81539a2bdfd6d0e641fdd5d8edb014af1816d0510deac6fac8f347433b3a1aa36316ba85aa77b8119  /tmp/maven.tar.gz' | sha512sum --check \
+    && tar -xzf /tmp/maven.tar.gz -C /opt && rm /tmp/maven.tar.gz
+ENV PATH="/opt/apache-maven-3.10.2/bin:${PATH}"
+
+FROM maven-bootstrap AS build
+COPY source/regelsuche-source.tar.gz /tmp/regelsuche-source.tar.gz
+RUN tar -xzf /tmp/regelsuche-source.tar.gz --strip-components=1 \
+    && rm /tmp/regelsuche-source.tar.gz \
+    && mvn --batch-mode --no-transfer-progress -pl regelsuche-release -am -DskipTests package \
+        org.apache.maven.plugins:maven-dependency-plugin:3.8.1:copy-dependencies -DincludeScope=runtime
+
+FROM build AS independent-reproduction
+ARG REGELSUCHE_REPOSITORY_REVISION
+ENV REGELSUCHE_REPOSITORY_REVISION=${REGELSUCHE_REPOSITORY_REVISION}
+RUN useradd --create-home --uid 10001 reproducer && mkdir -p /out && chown reproducer:reproducer /out
+USER reproducer
+VOLUME ["/out"]
+ENTRYPOINT ["/bin/sh", "-ec", "exec java --enable-native-access=ALL-UNNAMED -cp 'regelsuche-release/target/classes:regelsuche-release/target/dependency/*' de.regelsuche.release.AutonomousDiscoveryWalkthroughMain /out --repository-revision \"$REGELSUCHE_REPOSITORY_REVISION\""]

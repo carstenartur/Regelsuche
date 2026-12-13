@@ -1,0 +1,20 @@
+{
+  "schema": "regelsuche.ai-knowledge-native-policy/v1",
+  "release": {
+    "version": "0.1.10",
+    "url": "https://github.com/carstenartur/ai-knowledge-extractor/releases/download/v0.1.10/core-0.1.10.jar",
+    "sha256": "75fbcd25df9f4ad32b047e809ed1a237fb7967bdc9637c397de4ed9b36ce48af",
+    "bytes": 196336
+  },
+  "javaProvider": "basic",
+  "jdtVersion": "3.41.0",
+  "failOnWarnings": false,
+  "maxCognitiveDebt": 21.7,
+  "maxMethodCognitiveComplexity": 65,
+  "maxMethodCyclomaticComplexity": 35,
+  "maxAverageMethodCognitiveComplexity": 4.0,
+  "maxAverageMethodCyclomaticComplexity": 4.0,
+  "maxCognitiveDebtIncrease": 10.0,
+  "maxConceptRadiusIncrease": 3.0,
+  "maxContextTokenIncrease": 15000.0
+}

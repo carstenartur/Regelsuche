@@ -8,17 +8,21 @@ ARTIFACT_V1 = "regelsuche.independent-reproduction-artifact/v1"
 ARTIFACT_V2 = "regelsuche.independent-reproduction-artifact/v2"
 ARTIFACT_V3 = "regelsuche.independent-reproduction-artifact/v3"
 ARTIFACT_V4 = "regelsuche.independent-reproduction-artifact/v4"
+ARTIFACT_V5 = "regelsuche.independent-reproduction-artifact/v5"
 RECEIPT_V1 = "regelsuche.independent-reproduction-receipt/v1"
 RECEIPT_V2 = "regelsuche.independent-reproduction-receipt/v2"
 RECEIPT_V3 = "regelsuche.independent-reproduction-receipt/v3"
 RECEIPT_V4 = "regelsuche.independent-reproduction-receipt/v4"
+RECEIPT_V5 = "regelsuche.independent-reproduction-receipt/v5"
 RECEIPT_BY_ARTIFACT = {
     ARTIFACT_V1: RECEIPT_V1,
     ARTIFACT_V2: RECEIPT_V2,
     ARTIFACT_V3: RECEIPT_V3,
     ARTIFACT_V4: RECEIPT_V4,
+    ARTIFACT_V5: RECEIPT_V5,
 }
 ENVIRONMENT_MODULE = "scripts/independent_reproduction_environment.py"
+MAVEN_SOURCE_MODULE = "scripts/maven_reproduction_source.py"
 DESCRIPTOR_SOURCE = "reproduction/environments/v4/environment.json"
 DESCRIPTOR_BUNDLE = "environment/environment.json"
 DESCRIPTOR_SHA256 = (
@@ -46,6 +50,13 @@ RECEIPT_SCHEMA_V4 = (
     "docs/schemas/regelsuche-independent-reproduction-receipt-v4.schema.json"
 )
 ENVIRONMENT_CONTRACTS = {
+    ARTIFACT_V5: {
+        "descriptorSource": "reproduction/environments/v5/environment.json",
+        "descriptorSha256": "sha256:7818927ceebe14ae25177e0c1fc5abcb8e97bcc4522d0823c618f208761b8969",
+        "dockerfile": "reproduction/environments/v5/Dockerfile.reproduction",
+        "artifactSchemaSource": "docs/schemas/regelsuche-independent-reproduction-artifact-v5.schema.json",
+        "receiptSchemaSource": "docs/schemas/regelsuche-independent-reproduction-receipt-v5.schema.json",
+    },
     ARTIFACT_V2: {
         "descriptorSource": "reproduction/environments/v2/environment.json",
         "descriptorSha256": "sha256:5bef9ba990903fc48eea7aa18955bc7d87d16c1278712459285a9f4138cab348",

@@ -24,6 +24,7 @@ from independent_reproduction_environment import (
     DOCKERFILE_V4,
     ENVIRONMENT_MODULE,
     RECEIPT_V4,
+    RECEIPT_BY_ARTIFACT,
     checked_descriptor,
     repository_descriptor,
 )
@@ -530,7 +531,7 @@ def verify_receipt(repository: Path, artifact: Path, receipt: Path) -> dict[str,
 def verify_receipt_version_dispatch(repository: Path, temporary: Path) -> None:
     """Damaged bundles retain their own version and never accept another version's receipt."""
     fixtures: list[tuple[Path, Path]] = []
-    for version in ("v1", "v2", "v3", "v4"):
+    for version in ("v1", "v2", "v3", "v4", "v5"):
         artifact = temporary / f"receipt-dispatch-{version}"
         (artifact / "schemas").mkdir(parents=True)
         shutil.copyfile(
@@ -644,6 +645,7 @@ def verify_environment_negatives(repository: Path, artifact: Path, temporary: Pa
     shutil.copytree(artifact, negative_root)
     manifest_path = negative_root / "artifact-manifest.json"
     manifest_bytes = manifest_path.read_bytes()
+    version = json.loads(manifest_bytes)["schema"].rsplit("/", 1)[1]
     command = [
         sys.executable,
         str(repository / "scripts/verify-independent-reproduction.py"),
@@ -710,12 +712,12 @@ def verify_environment_negatives(repository: Path, artifact: Path, temporary: Pa
     for relative, verify_command, diagnostic in (
         (
             ENVIRONMENT_MODULE, command,
-            f"manifest v4 environment file is missing: {ENVIRONMENT_MODULE}",
+            f"manifest {version} environment file is missing: {ENVIRONMENT_MODULE}",
         ),
         (
             "source/regelsuche-source.tar.gz",
             [str(negative_root / "reproduce.sh"), "--verify-only"],
-            "v4 source archive is absent from the file inventory",
+            f"{version} source archive is absent from the file inventory",
         ),
     ):
         original = artifact / relative
@@ -741,6 +743,9 @@ def verify_receipt_semantics(
     reports: Path,
     temporary: Path,
 ) -> dict[str, str]:
+    artifact_schema = load_unique(artifact / "artifact-manifest.json")["schema"]
+    receipt_schema = RECEIPT_BY_ARTIFACT[artifact_schema]
+    version = artifact_schema.rsplit("/", 1)[1]
     observed = artifact / "expected"
     first_path = reports / "reproduction-receipt-first.json"
     second_path = reports / "reproduction-receipt-second-metadata.json"
@@ -775,7 +780,7 @@ def verify_receipt_semantics(
     )
     first = verify_receipt(repository, artifact, first_path)
     second = verify_receipt(repository, artifact, second_path)
-    require(first["schema"] == second["schema"] == RECEIPT_V4, "receipt schema is not v4")
+    require(first["schema"] == second["schema"] == receipt_schema, "receipt schema differs from artifact")
     require(
         first["reproductionStatus"] == "EXACT_BYTE_REPRODUCED",
         "first receipt is not exact",
@@ -853,7 +858,7 @@ def verify_receipt_semantics(
         expect_success=False,
     )
     corrupt = verify_receipt(repository, corrupt_root, corrupt_receipt)
-    require(corrupt["schema"] == RECEIPT_V4, "corrupt artifact lost v4 receipt identity")
+    require(corrupt["schema"] == receipt_schema, "corrupt artifact lost its receipt identity")
     require(
         corrupt["reproductionStatus"] == "NOT_REPRODUCED",
         "unreadable manifest did not retain NOT_REPRODUCED",
@@ -878,11 +883,11 @@ def verify_receipt_semantics(
     )
     damaged = verify_receipt(repository, corrupt_root, missing_descriptor_receipt)
     require(
-        damaged["schema"] == RECEIPT_V4 and damaged["reproductionStatus"] == "NOT_REPRODUCED",
-        "missing descriptor must preserve the frozen v4 negative receipt",
+        damaged["schema"] == receipt_schema and damaged["reproductionStatus"] == "NOT_REPRODUCED",
+        "missing descriptor must preserve the frozen negative receipt",
     )
     require(
-        any(message.startswith("invalid v4 reproduction environment descriptor:")
+        any(message.startswith(f"invalid {version} reproduction environment descriptor:")
             for message in damaged["semanticComparison"]["inputArtifactFailures"]),
         "missing descriptor diagnostic was lost",
     )

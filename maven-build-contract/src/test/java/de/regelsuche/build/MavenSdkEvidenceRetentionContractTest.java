@@ -13,17 +13,26 @@ import org.junit.jupiter.api.Test;
 /** Keeps SDK dependency downloads out of artifacts without dropping evidence. */
 class MavenSdkEvidenceRetentionContractTest {
     private static final List<String> RETAINED = List.of(
-        "build/logs/**",
-        "build/distributions/regelsuche-sdk-*.zip",
+        "target/ai-knowledge/**",
+        "target/reports/quality/supply-chain/**",
         "build/reports/**",
-        "build/ai-knowledge/**",
-        "build/independent-reproduction/**",
-        "build/proof-carrying-showcase/**",
-        "public/**",
+        "**/target/reports/**",
         "**/build/reports/**",
-        "**/build/test-results/**",
-        "**/build/discovery-artifacts/**",
-        "docs/generated/**"
+        "public/**",
+        "docs/generated/**",
+        "build/proof-carrying-showcase/**",
+        "build/reports/python-client/**",
+        "app/target/reports/hidden-rule-pilot/**",
+        "regelsuche-solver-ir/target/reports/solver-ir/**",
+        "regelsuche-discovery/target/reports/domain-discovery/**",
+        "regelsuche-jmh/target/reports/jmh/**",
+        "regelsuche-sympy-jmh/target/reports/jmh/**",
+        "regelsuche-browser-tests/target/reports/browser/**",
+        "regelsuche-quality-aggregate/target/reports/release-readiness-qualified/**",
+        "**/target/surefire-reports/**",
+        "**/target/failsafe-reports/**",
+        "**/target/discovery-artifacts/**",
+        "public/maven-tests/**"
     );
     private static final List<String> EXCLUDED = List.of(
         "!build/reports/student-java-sdk/isolated-gradle-user-home/**",
@@ -35,7 +44,7 @@ class MavenSdkEvidenceRetentionContractTest {
     );
 
     @Test
-    void excludesOnlyTheSixDisposableSdkCachesAfterAllEvidencePatterns()
+    void retainsNativeMavenEvidenceAndExcludesDisposableSdkCaches()
             throws Exception {
         String configured = System.getProperty("regelsuche.repositoryRoot");
         assertTrue(configured != null && !configured.isBlank(),
@@ -43,8 +52,8 @@ class MavenSdkEvidenceRetentionContractTest {
         String workflow = Files.readString(Path.of(configured).resolve(
             ".github/workflows/gradle.yml"));
         String retention = between(workflow,
-            "      - name: Retain Gradle verification evidence\n",
-            "\n  jmh-verification:\n");
+            "      - name: Retain Maven product verification evidence\n",
+            "\n  maven-git-free-verification:\n");
         assertTrue(retention.contains("actions/upload-artifact@"));
         assertTrue(retention.contains("include-hidden-files: true"),
             "hidden evidence must not be dropped to hide dependency caches");
@@ -73,7 +82,7 @@ class MavenSdkEvidenceRetentionContractTest {
             () -> validatePatterns(broadExclusion));
 
         List<String> missingReports = new ArrayList<>(expected);
-        missingReports.remove("**/build/test-results/**");
+        missingReports.remove("**/target/surefire-reports/**");
         assertThrows(AssertionError.class, () -> validatePatterns(missingReports));
 
         List<String> laterReinclusion = new ArrayList<>(expected);

@@ -43,7 +43,7 @@ class MavenReleaseCiQualificationTest {
         assertEquals("authenticated-main-ci", receipt.required("mode").textValue());
         assertEquals(Fixture.SHA, receipt.required("sourceRevision").textValue());
         assertEquals(Fixture.TREE, receipt.required("sourceTree").textValue());
-        assertEquals(15, receipt.required("requiredJobs").size());
+        assertEquals(14, receipt.required("requiredJobs").size());
         assertEquals(fixture.artifact.required("digest"), receipt.required("artifactSha256"));
     }
 
@@ -61,7 +61,7 @@ class MavenReleaseCiQualificationTest {
         assertEquals(2, receipt.required("runAttempt").intValue());
         assertEquals("2026-12-01T11:00:00Z", receipt.required("runStartedAt").textValue());
         assertEquals(201, receipt.required("artifactId").longValue());
-        assertEquals(15, receipt.required("requiredJobs").size());
+        assertEquals(14, receipt.required("requiredJobs").size());
     }
 
     @ParameterizedTest(name = "{0}")
@@ -128,7 +128,7 @@ class MavenReleaseCiQualificationTest {
         cases.put("incomplete authority", f -> ((ObjectNode) f.jobs.get(0)).put("status", "queued"));
         cases.put("job from an earlier attempt", f -> ((ObjectNode) f.jobs.get(0)).put("run_attempt", 2));
         cases.put("duplicate authority", f -> f.jobs.add(f.jobs.get(0).deepCopy()));
-        cases.put("skipped collection", f -> ((ObjectNode) f.jobs.get(14).required("steps").get(1)).put("conclusion", "skipped"));
+        cases.put("skipped collection", f -> ((ObjectNode) f.existingJob(ReleaseCiQualification.FINAL_JOB).required("steps").get(1)).put("conclusion", "skipped"));
         cases.put("expired artifact", f -> f.artifact.put("expired", true));
         cases.put("foreign artifact", f -> ((ObjectNode) f.artifact.required("workflow_run")).put("id", 999));
         cases.put("artifact from an earlier attempt", f -> f.artifact.put("created_at", "2026-12-01T09:00:00Z"));
@@ -219,7 +219,7 @@ class MavenReleaseCiQualificationTest {
             });
             var last = job(ReleaseCiQualification.FINAL_JOB);
             var steps = last.putArray("steps");
-            for (String name : List.of("Verify complete cross-authority coverage and render standard JaCoCo pages",
+            for (String name : List.of("Verify complete Maven coverage and render standard JaCoCo pages",
                     "Collect complete checkout-owned quality acceptance evidence", "Retain quality acceptance index and bound source files",
                     "Record complete verification authority")) steps.addObject().put("name", name).put("status", "completed").put("conclusion", "success")
                 .put("started_at", "2026-12-01T10:20:00Z").put("completed_at", "2026-12-01T10:20:00Z");
@@ -254,7 +254,7 @@ class MavenReleaseCiQualificationTest {
         void retry() {
             run.put("run_attempt", 2).put("run_started_at", "2026-12-01T11:00:00Z").put("updated_at", "2026-12-01T11:30:00Z");
             jobs.forEach(job -> ((ObjectNode) job).put("id", job.required("id").longValue() + 10000).put("run_attempt", 2));
-            existingJob("Checkout-local Gradle authority")
+            existingJob("Isolated JMH authority")
                 .put("started_at", "2026-12-01T11:01:00Z").put("completed_at", "2026-12-01T11:20:00Z");
             var last = existingJob(ReleaseCiQualification.FINAL_JOB)
                 .put("started_at", "2026-12-01T11:21:00Z").put("completed_at", "2026-12-01T11:25:00Z");

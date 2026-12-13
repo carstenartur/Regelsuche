@@ -65,6 +65,7 @@
     <maven.compiler.release>25</maven.compiler.release>
     <maven.minimum.version>3.9.9</maven.minimum.version>
     <maven.maximum.exclusive.version>4.0.0</maven.maximum.exclusive.version>
+    <aiKnowledge.jdt.version>3.41.0</aiKnowledge.jdt.version>
     <playwright.version>1.65.2</playwright.version>
     <jmh.version>1.36</jmh.version>
     <jgit.version>7.8.0.202609011348-r</jgit.version>
@@ -101,6 +102,9 @@
     <maven.deploy.plugin.version>3.1.4</maven.deploy.plugin.version>
     <maven.source.plugin.version>3.4.0</maven.source.plugin.version>
     <maven.javadoc.plugin.version>3.12.0</maven.javadoc.plugin.version>
+    <maven.release.plugin.version>3.3.1</maven.release.plugin.version>
+    <!-- CVE-2025-67030: 4.0.2 is affected; 4.0.3 is the fixed 4.x release. -->
+    <maven.release.plexus.utils.version>4.0.3</maven.release.plexus.utils.version>
     <maven.site.plugin.version>3.22.0</maven.site.plugin.version>
     <maven.enforcer.plugin.version>3.6.3</maven.enforcer.plugin.version>
     <commons.compress.version>1.28.0</commons.compress.version>
@@ -111,7 +115,19 @@
 
   <dependencyManagement>
     <dependencies>
+      <!-- Compile-only API for the Maven Release Plugin extension. -->
+      <dependency>
+        <groupId>org.apache.maven.release</groupId><artifactId>maven-release-manager</artifactId><version>${maven.release.plugin.version}</version>
+        <!-- The release uses the default native Git provider, not the optional JGit
+             SCM provider which pulls Apache SSHD 2.7.0 (CVE-2022-45047, CVE-2024-41909). -->
+        <exclusions>
+          <exclusion><groupId>org.apache.maven.scm</groupId><artifactId>maven-scm-provider-jgit</artifactId></exclusion>
+        </exclusions>
+      </dependency>
+      <dependency><groupId>org.apache.maven</groupId><artifactId>maven-core</artifactId><version>${maven.minimum.version}</version></dependency>
+      <dependency><groupId>javax.inject</groupId><artifactId>javax.inject</artifactId><version>1</version></dependency>
       <dependency><groupId>org.eclipse.jgit</groupId><artifactId>org.eclipse.jgit</artifactId><version>${jgit.version}</version></dependency>
+      <dependency><groupId>org.codehaus.plexus</groupId><artifactId>plexus-utils</artifactId><version>${maven.release.plexus.utils.version}</version></dependency>
       <dependency><groupId>org.apache.commons</groupId><artifactId>commons-compress</artifactId><version>${commons.compress.version}</version></dependency>
       <dependency><groupId>org.commonmark</groupId><artifactId>commonmark</artifactId><version>${commonmark.version}</version></dependency>
       <dependency><groupId>org.junit.platform</groupId><artifactId>junit-platform-console</artifactId><version>${junit.version}</version></dependency>
@@ -159,6 +175,7 @@
       <dependency><groupId>org.graalvm.polyglot</groupId><artifactId>python</artifactId><version>${graalpy.version}</version><type>pom</type></dependency>
       <dependency><groupId>org.graalvm.python</groupId><artifactId>python-embedding</artifactId><version>${graalpy.version}</version></dependency>
       <dependency><groupId>org.jacoco</groupId><artifactId>org.jacoco.report</artifactId><version>${jacoco.report.version}</version></dependency>
+      <dependency><groupId>org.eclipse.jdt</groupId><artifactId>org.eclipse.jdt.core</artifactId><version>${aiKnowledge.jdt.version}</version></dependency>
 
       <dependency><groupId>io.github.carstenartur</groupId><artifactId>regelsuche-core</artifactId><version>${project.version}</version></dependency>
       <dependency><groupId>io.github.carstenartur</groupId><artifactId>regelsuche-egraph</artifactId><version>${project.version}</version></dependency>
@@ -185,6 +202,7 @@
       <dependency><groupId>io.github.carstenartur</groupId><artifactId>regelsuche-quality-aggregate</artifactId><version>${project.version}</version></dependency>
       <dependency><groupId>io.github.carstenartur</groupId><artifactId>regelsuche-autopilot</artifactId><version>${project.version}</version></dependency>
       <dependency><groupId>io.github.carstenartur</groupId><artifactId>regelsuche-release</artifactId><version>${project.version}</version></dependency>
+      <dependency><groupId>io.github.carstenartur</groupId><artifactId>regelsuche-release</artifactId><version>${project.version}</version><type>test-jar</type></dependency>
       <dependency><groupId>io.github.carstenartur</groupId><artifactId>regelsuche-benchmarks</artifactId><version>${project.version}</version></dependency>
       <dependency><groupId>io.github.carstenartur</groupId><artifactId>regelsuche-app</artifactId><version>${project.version}</version></dependency>
       <!-- Test sources are managed independently of the production JAR. -->
@@ -220,6 +238,41 @@
     </pluginManagement>
 
     <plugins>
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-release-plugin</artifactId>
+        <version>${maven.release.plugin.version}</version>
+        <inherited>false</inherited>
+        <configuration>
+          <autoVersionSubmodules>true</autoVersionSubmodules>
+          <pushChanges>false</pushChanges>
+          <commitByProject>false</commitByProject>
+          <tagNameFormat>v@{project.version}</tagNameFormat>
+          <releaseStrategyId>regelsuche</releaseStrategyId>
+          <scmCommentPrefix>[release] </scmCommentPrefix>
+          <scmReleaseCommitComment>@{prefix}Release @{releaseLabel}</scmReleaseCommitComment>
+          <scmDevelopmentCommitComment>@{prefix}Prepare next development version</scmDevelopmentCommitComment>
+        </configuration>
+        <dependencies>
+          <!-- Apply the same remediation to the plugin's isolated dependency realm;
+               project dependencyManagement does not mediate plugin dependencies. -->
+          <dependency>
+            <groupId>org.apache.maven.release</groupId><artifactId>maven-release-manager</artifactId>
+            <version>${maven.release.plugin.version}</version>
+            <exclusions>
+              <exclusion><groupId>org.apache.maven.scm</groupId><artifactId>maven-scm-provider-jgit</artifactId></exclusion>
+            </exclusions>
+          </dependency>
+          <dependency>
+            <groupId>org.codehaus.plexus</groupId><artifactId>plexus-utils</artifactId>
+            <version>${maven.release.plexus.utils.version}</version>
+          </dependency>
+          <dependency>
+            <groupId>io.github.carstenartur</groupId><artifactId>maven-build-contract</artifactId>
+            <version>${project.version}</version>
+          </dependency>
+        </dependencies>
+      </plugin>
       <plugin>
         <groupId>org.apache.maven.plugins</groupId><artifactId>maven-enforcer-plugin</artifactId>
         <executions><execution><id>enforce-minimal-build-toolchain</id><phase>validate</phase><goals><goal>enforce</goal></goals><configuration><rules>
@@ -383,6 +436,18 @@
         <module>regelsuche-proof-tests</module>
         <module>regelsuche-quality-aggregate</module>
       </modules>
+      <build><plugins><plugin>
+        <groupId>org.apache.maven.plugins</groupId><artifactId>maven-dependency-plugin</artifactId>
+        <executions><execution>
+          <id>export-current-maven-dependency-graph</id>
+          <phase>prepare-package</phase><goals><goal>tree</goal></goals>
+          <configuration>
+            <outputType>json</outputType>
+            <outputFile>${project.build.directory}/reports/quality/supply-chain/dependency-tree.json</outputFile>
+            <appendOutput>false</appendOutput><verbose>false</verbose>
+          </configuration>
+        </execution></executions>
+      </plugin></plugins></build>
     </profile>
   </profiles>
 </project>

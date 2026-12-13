@@ -64,7 +64,7 @@ class QualityAcceptanceCollectionTest {
     @Test void retainsAllOriginalPolicyAndResultBytesWithoutReevaluatingTheDecisions() throws Exception {
         assemble();
         Path output = Path.of("build/reports/quality/captured");
-        var index = QualityAcceptanceCollection.collect(root, output, identity());
+        var index = collectHistorical(root, output, identity());
         assertEquals("COMPLETE", index.required("completeness").asText(), index.required("problems")::toString);
         var policy = JSON.readTree(root.resolve("app/src/e2eTest/resources/screenshots/visual-regression-policy.json").toFile());
         var expectedComparisons = policy.required("baselines").propertyStream().map(entry ->
@@ -110,7 +110,7 @@ class QualityAcceptanceCollectionTest {
                                 Files.write(path, bytes.readAllBytes());
                             }
                         }
-                        var result = QualityAcceptanceCollection.collect(root, destination, identity());
+                        var result = collectHistorical(root, destination, identity());
                         assertEquals(control.required("completeness"), result.required("completeness"), result::toString);
                         for (var entry : control.required("sections").properties())
                             assertEquals(entry.getValue(), result.required("sections").required(entry.getKey()).required("availability"), entry.getKey());
@@ -141,10 +141,10 @@ class QualityAcceptanceCollectionTest {
         Path target = Path.of("build/reports/quality/captured");
         Files.createDirectories(root.resolve(target));
         assertThrows(java.nio.file.FileAlreadyExistsException.class,
-            () -> QualityAcceptanceCollection.collect(root, target, identity()));
+            () -> collectHistorical(root, target, identity()));
         Path link = target.resolveSibling("link");
         Files.createSymbolicLink(root.resolve(link), root.getParent());
-        assertThrows(IllegalArgumentException.class, () -> QualityAcceptanceCollection.collect(root, link.resolve("escape"), identity()));
+        assertThrows(IllegalArgumentException.class, () -> collectHistorical(root, link.resolve("escape"), identity()));
     }
 
     @Test void rejectsAHistoryBenchmarkCountThatWrapsToTheActualCount() throws Exception {
@@ -169,13 +169,45 @@ class QualityAcceptanceCollectionTest {
     }
 
     private void assertUnavailableSection(String section) throws Exception {
-        var captured = QualityAcceptanceCollection.collect(root, Path.of("build/reports/quality/wrapped-count"), identity());
+        var captured = collectHistorical(root, Path.of("build/reports/quality/wrapped-count"), identity());
         assertEquals("INCOMPLETE", captured.required("completeness").asText());
         assertEquals("UNAVAILABLE", captured.required("sections").required(section).required("availability").asText());
     }
 
     private static BigInteger wrappedCount(ObjectNode object, String field) {
         return object.required(field).bigIntegerValue().add(BigInteger.ONE.shiftLeft(Long.SIZE));
+    }
+
+    private static ObjectNode collectHistorical(Path root, Path output, ObjectNode checkout) throws Exception {
+        try (var stream = QualityAcceptanceCollectionTest.class.getResourceAsStream("/quality-collection/gradle-v1-retention-map.json")) {
+            var plan = (ObjectNode) JSON.readTree(stream);
+            plan.putObject("layout")
+                .put("historyDirectory", "build/reports/quality/jmh-history/")
+                .put("inventoryDirectory", "build/reports/quality/supply-chain/")
+                .put("scanPolicy", "config/quality/supply-chain-vulnerability-policy.json")
+                .put("visualReportDirectory", "build/reports/visual-regression/")
+                .put("httpReport", "app/build/test-results/test/TEST-de.regelsuche.web.WebWorkbenchServerRequestLimitTest.xml");
+            return QualityAcceptanceCollection.collect(root, output, checkout, plan);
+        }
+    }
+
+    @Test void liveCollectorRejectsLegacyBuildOutputs() throws Exception {
+        assemble();
+        var result = QualityAcceptanceCollection.collect(root, Path.of("build/reports/quality/maven-rejection"), identity());
+        assertEquals("INCOMPLETE", result.required("completeness").asText());
+        assertEquals("UNAVAILABLE", result.required("sections").required("coverage").required("availability").asText());
+        assertEquals("UNAVAILABLE", result.required("sections").required("http").required("availability").asText());
+    }
+
+    @Test void liveCollectorReadsTheActualMavenRequestLimitSuite() throws Exception {
+        assemble();
+        Path target = root.resolve("app/target/surefire-reports/TEST-de.regelsuche.web.WebWorkbenchServerRequestLimitTest.xml");
+        Files.createDirectories(target.getParent());
+        Files.copy(root.resolve("app/build/test-results/test/" + target.getFileName()), target);
+        var result = QualityAcceptanceCollection.collect(root, Path.of("build/reports/quality/maven-http"), identity());
+        assertEquals("RETAINED", result.required("sections").required("http").required("availability").asText());
+        assertTrue(result.required("files").valueStream().anyMatch(row ->
+            row.required("sourcePath").asText().equals(root.relativize(target).toString())));
     }
 
     private static com.fasterxml.jackson.databind.node.ObjectNode identity() {

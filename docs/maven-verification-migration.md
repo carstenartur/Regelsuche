@@ -1,0 +1,177 @@
+# Maven verification and current-source reproduction
+
+The authoritative routine build is `mvn -Pfull verify`. Its host needs JDK 25,
+Maven and a reachable Docker daemon. Python, OpenSSL and Z3 used by the remaining
+independent validators run inside `Dockerfile.maven-verification`; they are not
+additional host installations. A missing Docker daemon or missing evidence is a
+failure, not a skipped qualification.
+
+The ordinary Maven reactor owns the product tests. The final aggregate module
+owns checks that need products from several earlier modules. A Gradle task name
+is retained below only to identify the assertion being migrated.
+
+## Coverage of the remaining Gradle-only assertions
+
+| Former entry point | Maven owner | Preserved assertion and evidence |
+| --- | --- | --- |
+| `verifyDomainLifecycleHandoffEvidence` | `MavenScriptEvidenceIT` | Existing schema/hash/linkage verifier consumes the current Discovery and Autopilot lifecycle exports. Every input file must have been produced after this reactor started. |
+| `verifyDomainGenericQualificationEvidence` | `MavenScriptEvidenceIT` | The existing Java `DomainGenericQualificationRunner` produces three clean domain runs, verifies their retained product bytes, then the existing independent Python verifier checks schemas, source linkage and rejection controls. |
+| `generateCapabilityStatusForVerification`, `verifyCapabilityStatus` | `MavenScriptEvidenceIT` | The checked-in capability JSON, Markdown and linked claim text must still equal regeneration from the current qualified release report and newly generated domain evidence. `--check --check-docs` is retained. |
+| `verifyWorkbenchCertificateApi` | `MavenScriptEvidenceIT` | The original OpenAPI certificate schema controls run unchanged in the verifier container. |
+| Plugin index, artifact trust and trust-store revision validators | `MavenScriptEvidenceIT` | The existing Python validators still inspect schemas, canonical hashes, signatures and negative controls over current App output. |
+| Plugin index and trust-store revision determinism tasks | `PluginEvidenceDeterminismTest` in App | The exact existing Java evidence producers run twice. The output is cleared between runs; the complete JSON file set and every byte must match. A missing second output cannot reuse a first-run file. |
+| `verifyDiscoveryChallengeDevelopmentPilots` | `MavenScriptEvidenceIT` | The same three pilots and required methods are checked in fresh Maven JUnit XML. The rational-assumption pilot uses the existing checked-proof container's actual Z3 report; the other two use Surefire. Method names must belong to the registered class. Missing, skipped, failed or errored methods fail; no nested tests are scheduled. |
+| JMH precision study v1, v2 and JAR identity controls | `MavenScriptEvidenceIT` | The original finite Python process, policy and ZIP controls remain. These controls start no benchmark campaign. Actual Maven JMH authorities remain separate. |
+| Four completed one-time JMH precision workflow jobs | `.github/historical-workflows/ci-jmh-precision-v1-v2.yml` plus Maven protocol contracts | The original job definitions are retained unchanged outside active workflows. Their protocol tests read that archive and also require that active CI does not contain those completed jobs. This preserves historical instructions without an active Gradle setup or invocation. |
+| `verifyComparativeBenchmarks` | `MavenPublicReproductionIT` | Two independently packaged source copies and a separately built container reproduce the public bundle. Existing Python validation and complete file/byte comparisons remain. Hidden-rule comparison, shared rewrite fragment and all three preparation panels retain their additional byte checks. The public bundle still has its original historical-evidence meaning. |
+| `verifySolverPortfolioEvidence` | `MavenPublicReproductionIT` | The existing portfolio Java producer executes real SymPy/Z3 in the offline worker. Z3 4.8.12 and the original schema, outcome and hash controls are required. |
+| `verifyReleaseReadinessDockerReproduction` | `MavenPublicReproductionIT` | Qualified release readiness is generated from current App hidden-rule output in the source builds and independent container. The existing Java evidence verifier and full file/byte comparison remain. The main reactor's own qualified release readiness gate also remains. |
+| SAFE runtime input verification, product qualification, forgery control and reproduction | `MavenPublicReproductionIT` | The original fixed input writer, independent leaf/program verification, CLI/HTTP observations, fresh replay, expiry controls and self-consistent forgery rejection are retained. The complete canonical artifact trees from two independent host Maven builds and a container Maven build must match. Python orchestration executes the actual distributed Maven product in offline workers. |
+| `verifyIndependentReproductionArtifact`, `independentReproductionContainerTest` | `MavenPublicReproductionIT`, reproduction format v5 | Two complete bundles and their archives must be identical. The distributed v5 source artifact is actually built with Maven in its own pinned image and replays the walkthrough offline. The original security/receipt controls remain, including historical v1–v4 dispatch, wrong-environment substitution, output ownership, missing inputs, corrupted manifests and extra observations. |
+| `authorizedShowcaseTrainFreeze` | Maven-produced App, followed by its existing Java authority command | The complete Maven verification finishes first. Only the reserved branch-creation event invokes the command; its existing committed authority, exact commit, run identity and single-attempt checks remain. |
+
+Already native Maven product tests, browser/proof integrations, released SDK
+consumers, JMH executions and frozen polynomial studies are reused. The native AI,
+dependency graph and CycloneDX producers have their own aggregate executions.
+None of these is replaced by the adapters in this document.
+
+## Maven dependency submission and the GitHub setting
+
+The explicit [Maven dependency submission workflow](../.github/workflows/maven-dependency-submission.yml)
+runs on pushes to `main` and by manual dispatch on `main` in
+`carstenartur/Regelsuche`. It checks out the triggering commit, uses Temurin JDK 25
+and the Maven dependency cache, and invokes the official
+[Maven submission action at the pinned v6.0.1 commit](https://github.com/advanced-security/maven-dependency-submission-action/tree/a64327a7329c9939cf675e458452febe1894a70c)
+with `-Pfull`. Its `depgraph-maven-plugin:4.0.3:graph` invocation collects the
+reactor's dependency POMs; it adds no compile, test, package, install or verify
+phase. Dependency or submission failures fail the job. A required internal
+snapshot build would be an integration failure to investigate, not permission to
+add another full build. The existing managed-submission settings preserve the
+HTTPS Central repository identity and external HTTP blocker.
+
+GitHub's separate **Automatic dependency submission** service still recognizes
+the retained Gradle manifests. It creates Maven and Gradle runs under one managed
+workflow; adding this explicit Maven workflow does not disable that service.
+Complete the switch in this order:
+
+1. Let this workflow successfully submit the full Maven snapshot for a `main`
+   commit. Check the submission action's successful snapshot message and the
+   repository's dependency graph for that commit.
+2. In repository **Settings → Advanced Security → Dependency graph**, set only
+   **Automatic dependency submission** to **Disabled**. Leave **Dependency graph**,
+   Dependabot alerts and Dependabot security updates enabled. The explicit Maven
+   workflow continues to submit through the dependency submission API.
+
+Change and verify this repository security setting separately after the successful
+submission. A workflow commit does not change it. GitHub documents the
+[automatic service's repository-wide setting](https://docs.github.com/en/code-security/how-tos/secure-your-supply-chain/secure-your-dependencies/submit-dependencies-automatically)
+and the [explicit dependency submission API](https://docs.github.com/en/code-security/how-tos/secure-your-supply-chain/secure-your-dependencies/use-dependency-submission-api).
+
+## Reproduction builds are deliberately smaller than product verification
+
+For each of two independently admitted source copies, the reproduction gate runs:
+
+```sh
+mvn --batch-mode --no-transfer-progress \
+  -pl app,regelsuche-benchmarks,regelsuche-release -am -DskipTests package \
+  org.apache.maven.plugins:maven-dependency-plugin:3.8.1:copy-dependencies \
+  -DincludeScope=test -Dmaven.repo.local=/the/current/maven/cache
+```
+
+There is no `full`, `verify`, `install` or aggregate module in these nested builds.
+Test classes are compiled because a small number contain the established evidence
+writers; no Surefire or Failsafe suite is scheduled. The source launcher
+`reproduction/maven/EvidenceReplay.java` calls exactly seven no-argument methods:
+three App hidden-rule/report/source-boundary producers, three preparation-panel
+producers, and the existing Track F qualification replay. These are the same
+scientific producers used by the original reproduction contract. Their assertions
+remain active and an exception fails the enclosing Maven integration test.
+
+The standalone v5 image first packages only the Release dependency closure. The
+public reproduction image extends that independently built source environment
+with the App and Benchmarks closure. Its two base-image arguments come directly
+from inspected immutable local `sha256:` image IDs, checked before Docker receives
+them. They cannot select arbitrary tags or a different remote image. This lets
+the walkthrough, comparative bundle, release readiness and SAFE runtime checks
+share the resulting compiled artifacts and dependency cache.
+
+The ordinary full reactor and its separate Git-free verification each still own
+one actual product suite. Scientific reproduction does not grant permission to
+run that whole suite again in each source copy.
+
+Qualified release readiness completes before the additional script checks; both
+finish their Failsafe result verification before the independent package builds
+start. The long public reproduction execution is last, so a missing input,
+invalid report or failed script stops the lifecycle before those builds.
+
+## Source identity and format v5
+
+`reproduction/environments/v5/environment.json` binds the new Maven environment,
+schemas, Dockerfile, JDK image and Maven 3.10.2 distribution checksum. It records
+v4 as its predecessor. The existing v1–v4 Dockerfiles, descriptors and schemas
+are unchanged. Their format, substitution and damaged-receipt controls continue
+to run; routine verification does not rebuild a current product with their old
+Gradle environments.
+
+The current source is bound to the Git commit bytes and a complete tree witness.
+The existing Java source admission and archive helpers verify this before any
+source build. The independent Python verifier reconstructs the Git tree and
+checks every source-archive member, blob and executable mode against the same
+commit witness. It permits only the explicitly witnessed archive substitutions;
+a changed file, mismatched revision, omitted member, symlink or traversal fails.
+This also works for a Git-free source archive without inventing a new revision.
+
+All three runs retain the existing qualification criteria. Their new build
+environment and source identity do not relabel old measurements or authorize
+external novelty, promotion, public evidence, or broader SAFE-runtime coverage.
+
+The distributed artifact retains the existing `reproduce.sh` verification and
+receipt protocol. That download's standalone launcher still declares Python and
+Docker in its manifest; the Maven lifecycle exercises it inside the verifier
+container. Those artifact-consumer requirements are separate from the Maven host
+contract above.
+
+## Retained results and failure behavior
+
+The aggregate module writes current-run output below:
+
+```text
+regelsuche-quality-aggregate/target/reports/maven-script-verification/
+regelsuche-quality-aggregate/target/reports/maven-public-reproduction/
+```
+
+Each directory has `verification.json` with `RUNNING`, `FAILED` or `PASSED`.
+The script receipt also records input SHA-256 values, the reactor start time,
+every command and its exit code. The reproduction receipt records the exact
+source revision/tree and inspected image IDs. Logs contain stdout/stderr for the
+individual stages, so a failed producer is distinguishable from a failed byte
+comparison. Earlier files cannot satisfy freshness checks.
+
+The public reproduction directory contains `comparative`, `shared`,
+`preparation`, `release-readiness`, `walkthrough`, `safe-runtime`,
+`solver-portfolio`, `independent-controls`, and the one distributed
+`independent-artifact-v5.tar.gz`. The two independent source copies, extracted
+products and transport archives are temporary test workspaces. They are removed
+by the test lifecycle; they are not new tracked evidence archives or permanent
+checkouts.
+
+The domain, source-witness, image-ID, stale-input, XML and exact-tree negative
+controls have ordinary focused tests. The full Docker reproduction is required
+in CI and cannot be inferred from those small tests alone.
+
+## Reserved showcase event
+
+After the full Maven verification succeeds, the reserved create-event job uses
+the App's recorded Maven runtime classpath:
+
+```sh
+java --enable-native-access=ALL-UNNAMED \
+  -cp "app/target/classes:$(cat app/target/runtime-classpath.txt)" \
+  de.regelsuche.evolution.ProofCarryingShowcaseTrainFreezeAuthorityCommand
+```
+
+The command runs from the repository root with the already existing GitHub
+authority environment. It is not attached ahead of Failsafe's final result check,
+and it is not part of an ordinary pull-request build. Its output remains under
+`build/proof-carrying-showcase/` and its own authority code rejects an already
+consumed execution.

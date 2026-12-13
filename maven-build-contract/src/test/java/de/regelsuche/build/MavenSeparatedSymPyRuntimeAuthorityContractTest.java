@@ -12,15 +12,11 @@ import org.junit.jupiter.api.Test;
 class MavenSeparatedSymPyRuntimeAuthorityContractTest {
 
   @Test
-  void projectParallelCiRunsUnchangedSymPyRuntimeTestsOnAnIndependentRunner()
+  void mavenCiRunsUnchangedSymPyRuntimeTestsOnAnIndependentRunner()
       throws IOException {
     Path root = repositoryRoot();
     String workflow = Files.readString(root.resolve(
         ".github/workflows/gradle.yml"));
-    String gradle = section(
-        workflow,
-        "  gradle-verification:\n",
-        "  jmh-verification:\n");
     String jmh = section(
         workflow,
         "  jmh-verification:\n",
@@ -30,12 +26,8 @@ class MavenSeparatedSymPyRuntimeAuthorityContractTest {
         "  sympy-runtime-verification:\n",
         "  maven-product-verification:\n");
 
-    assertTrue(gradle.contains(
-        "ORG_GRADLE_PROJECT_separateSympyRuntimeAuthority: 'true'"));
-    assertTrue(gradle.contains(
-        "REGELSUCHE_SEPARATE_SYMPY_RUNTIME_AUTHORITY: required-by-workflow"));
-    assertFalse(gradle.contains("sympyRuntimeAuthority"),
-        "the loaded correctness runner must not execute the isolated runtime graph");
+    assertFalse(workflow.contains("gradle-verification"));
+    assertFalse(workflow.contains("ORG_GRADLE_PROJECT_"));
 
     assertTrue(jmh.contains("-pl regelsuche-jmh,regelsuche-sympy-jmh -am -DskipTests verify"));
     assertFalse(jmh.contains("setup-gradle"));
@@ -91,11 +83,10 @@ class MavenSeparatedSymPyRuntimeAuthorityContractTest {
   }
 
   @Test
-  void moduleBoundaryIsFailClosedAndKeepsLocalCiCheckComplete()
+  void mavenModuleBoundaryKeepsTheCompleteBoundedRuntimeQualification()
       throws IOException {
     Path root = repositoryRoot();
-    String build = Files.readString(root.resolve(
-        "regelsuche-math-sympy/build.gradle"));
+    String build = Files.readString(root.resolve("regelsuche-math-sympy/pom.xml"));
     assertFalse(Files.exists(root.resolve("gradle/run-isolated-sympy-runtime-authority.sh")));
     String bootstrapTest = Files.readString(root.resolve(
         "regelsuche-math-sympy/src/test/java/de/regelsuche/math/sympy/"
@@ -104,18 +95,12 @@ class MavenSeparatedSymPyRuntimeAuthorityContractTest {
         "regelsuche-math-sympy/src/test/java/de/regelsuche/math/sympy/"
             + "GraalPySymPyRuntimeTest.java"));
 
-    assertTrue(build.contains(
-        "providers.gradleProperty(\n    'separateSympyRuntimeAuthority'"));
-    assertTrue(build.contains(
-        "REGELSUCHE_SEPARATE_SYMPY_RUNTIME_AUTHORITY"));
-    assertTrue(build.contains("required-by-workflow"));
-    assertTrue(build.contains(
-        "separateSympyRuntimeAuthority != sympyRuntimeAuthorityAuthorized"));
-    assertTrue(build.contains("tasks.named('test').configure"));
-    assertTrue(build.contains("tasks.named('jacocoTestReport').configure"));
-    assertFalse(build.contains("tasks.register('sympyRuntimeAuthority')"));
-    assertFalse(build.contains("maxParallelForks"));
-    assertFalse(build.contains("filter {"));
+    assertTrue(build.contains("<test>de.regelsuche.math.sympy.SympyRuntimeContainerIT</test>"));
+    assertTrue(build.contains("<skipTests>false</skipTests>"));
+    assertTrue(build.contains("<failIfNoTests>true</failIfNoTests>"));
+    assertTrue(build.contains("<failIfNoSpecifiedTests>true</failIfNoSpecifiedTests>"));
+    assertTrue(build.contains("<goal>integration-test</goal><goal>verify</goal>"));
+    assertFalse(build.contains("REGELSUCHE_SEPARATE_SYMPY_RUNTIME_AUTHORITY"));
 
     assertTrue(bootstrapTest.contains("Duration.ofSeconds(20)"),
         "the bootstrap cold-start assertion must remain bounded");

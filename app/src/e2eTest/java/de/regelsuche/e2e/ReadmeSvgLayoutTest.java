@@ -107,7 +107,7 @@ class ReadmeSvgLayoutTest {
     private static Path repositoryRoot() {
         Path candidate = Path.of("").toAbsolutePath().normalize();
         for (int index = 0; index < 6 && candidate != null; index++) {
-            if (Files.isRegularFile(candidate.resolve("settings.gradle"))
+            if (Files.isRegularFile(candidate.resolve("pom.xml"))
                     && Files.isRegularFile(candidate.resolve("README.md"))) {
                 return candidate;
             }

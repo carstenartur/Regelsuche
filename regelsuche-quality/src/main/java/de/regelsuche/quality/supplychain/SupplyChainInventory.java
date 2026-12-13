@@ -28,8 +28,13 @@ public final class SupplyChainInventory {
     }
 
     public static void generate(Path root, Path raw, Path directory) throws IOException {
+        generate(root, raw, directory, Path.of("config/quality/supply-chain-policy.json"));
+    }
+
+    /** A live producer supplies its own policy; the original policy remains a replay input. */
+    public static void generate(Path root, Path raw, Path directory, Path policyPath) throws IOException {
         Path out = checked(root, directory);
-        var policy = read(file(root, Path.of("config/quality/supply-chain-policy.json")));
+        var policy = read(file(root, policyPath));
         validatePolicy(policy);
         var bom = read(file(root, raw));
         require("CycloneDX".equals(text(bom, "bomFormat")) && "1.6".equals(text(bom, "specVersion"))

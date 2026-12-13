@@ -1,6 +1,6 @@
 {
   "schema": "regelsuche.quality.container-image-policy/v1",
-  "policy": "Every tracked Dockerfile must be declared. External FROM references must match this contract exactly. Digest pins are preferred; exact component versions are accepted and floating, major-only or latest tags are rejected.",
+  "policy": "Every tracked Dockerfile must be declared. External FROM references must match this contract exactly. Digest pins are preferred; exact component versions are accepted and floating, major-only or latest tags are rejected. Only Dockerfile.maven-public-reproduction accepts the two declared build arguments, both supplied from inspected immutable local SHA-256 image IDs by MavenPublicReproductionIT.",
   "files": {
     "Dockerfile": [
       "maven:3.10.0-eclipse-temurin-25-noble",
@@ -29,6 +29,14 @@
     "Dockerfile.native-scalar": [
       "eclipse-temurin:25.0.5.1_2-jdk-noble@sha256:e1a6ad3d4280bd8c0e501c240b51c85534caf2322a2ae9156fc64ed263f3892f",
       "python:3.12.12-slim-bookworm@sha256:593bd06efe90efa80dc4eee3948be7c0fde4134606dd40d8dd8dbcade98e669c"
+    ],
+    "Dockerfile.maven-verification": [
+      "eclipse-temurin:25.0.5.1_2-jdk-noble@sha256:e1a6ad3d4280bd8c0e501c240b51c85534caf2322a2ae9156fc64ed263f3892f",
+      "python:3.12.12-slim-bookworm@sha256:593bd06efe90efa80dc4eee3948be7c0fde4134606dd40d8dd8dbcade98e669c"
+    ],
+    "Dockerfile.maven-public-reproduction": [
+      "${SOURCE_IMAGE}",
+      "${VERIFIER_IMAGE}"
     ],
     "Dockerfile.proof": [
       "maven:3.10.0-eclipse-temurin-25-noble",
@@ -61,6 +69,9 @@
     ],
     "reproduction/environments/v4/Dockerfile.reproduction": [
       "eclipse-temurin:25.0.3_9-jdk-noble@sha256:3eb81ed94d8c1a34422f19f8188548bdf02cae69c91d0328afdbb7abed90f617"
+    ],
+    "reproduction/environments/v5/Dockerfile.reproduction": [
+      "eclipse-temurin:25.0.5.1_2-jdk-noble@sha256:e1a6ad3d4280bd8c0e501c240b51c85534caf2322a2ae9156fc64ed263f3892f"
     ]
   }
 }

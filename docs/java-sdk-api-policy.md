@@ -14,7 +14,7 @@ BOM `io.github.carstenartur:regelsuche-bom` richtet sie ab 0.5.3 aus.
 | Bisherige Plugin-SPI | `apiVersion() = 1` (noch nicht migrierter Anwendungspfad) |
 | Generische Extension-/Plugin-SPI | `ExtensionApi.VERSION = 2` |
 | Core-Kompatibilität für Plugins | `1.0.0` |
-| Produktversion | `release.properties`, im Release konkret im Manifest |
+| Produktversion | `product-version.properties`, im Release konkret im Manifest |
 | Stabile SDK-Pakete | `de.regelsuche.api`, exakt `de.regelsuche.sdk.discovery`, `de.regelsuche.sdk.optimization`, `de.regelsuche.extension`, `de.regelsuche.extension.runtime` |
 | Stabile Plugin-Klassen | die explizite Klassenliste in `public-api.json`, ausschließlich aus `regelsuche-plugin-api` |
 | Experimentell | `de.regelsuche.sdk.discovery.python`, `de.regelsuche.sdk.discovery.cli` |

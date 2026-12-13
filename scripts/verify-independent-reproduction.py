@@ -20,13 +20,16 @@ from typing import Any, Iterable
 sys.dont_write_bytecode = True
 from independent_reproduction_environment import (
     ARTIFACT_V1,
+    ARTIFACT_V5,
     DESCRIPTOR_BUNDLE,
     ENVIRONMENT_MODULE,
+    MAVEN_SOURCE_MODULE,
     RECEIPT_BY_ARTIFACT,
     RECEIPT_V1,
     RECEIPT_V2,
     RECEIPT_V3,
     RECEIPT_V4,
+    RECEIPT_V5,
     checked_descriptor,
     environment_contract,
 )
@@ -47,6 +50,7 @@ RECEIPT_SCHEMA_SHA256 = {
     RECEIPT_V2: "sha256:b267a2fc555551820163b0e028458532ae2108fff177599bfca3d90c7b2c63cd",
     RECEIPT_V3: "sha256:871e0d4a948b5e96b407ccef6c1a0a7c5217b75b2ec1a63c686ec667efa76048",
     RECEIPT_V4: "sha256:810b9e604096226f573023db33eb90da59f74ebe9740f8d8ebf9812d7bbfe56f",
+    RECEIPT_V5: "sha256:16f8cc0800db23f437de30bfdd937d88af175f1c88a4cf8e91521f413e57cb8f",
 }
 GRADLE_DISTRIBUTION = "gradle-9.7.1-bin.zip"
 GRADLE_DISTRIBUTION_SHA256 = (
@@ -196,6 +200,13 @@ def inspect_source_archive(
         "regelsuche-source/scripts/verify-independent-reproduction.py",
         "regelsuche-source/regelsuche-release/src/main/java/de/regelsuche/release/AutonomousDiscoveryWalkthroughRunner.java",
     }
+    maven = manifest.get("schema") == ARTIFACT_V5
+    if maven:
+        required_members -= {"regelsuche-source/gradlew", "regelsuche-source/settings.gradle",
+                             "regelsuche-source/gradle/wrapper/gradle-wrapper.jar",
+                             "regelsuche-source/gradle/wrapper/gradle-wrapper.properties"}
+        required_members.update({"regelsuche-source/pom.xml", "regelsuche-source/regelsuche-release/pom.xml",
+                                 "regelsuche-source/" + MAVEN_SOURCE_MODULE})
     bound_members = {}
     if descriptor is not None:
         contract = environment_contract(manifest["schema"])
@@ -206,11 +217,23 @@ def inspect_source_archive(
             contract["artifactSchemaSource"]: descriptor["artifactSchemaSha256"],
             contract["receiptSchemaSource"]: descriptor["receiptSchemaSha256"],
             ENVIRONMENT_MODULE: refs.get(ENVIRONMENT_MODULE, {}).get("sha256"),
-            "gradle/wrapper/gradle-wrapper.jar": descriptor["gradleWrapperJarSha256"],
         }
+        if maven:
+            bound_members[MAVEN_SOURCE_MODULE] = refs.get(MAVEN_SOURCE_MODULE, {}).get("sha256")
+        else:
+            bound_members["gradle/wrapper/gradle-wrapper.jar"] = descriptor["gradleWrapperJarSha256"]
         required_members.update(f"regelsuche-source/{name}" for name in bound_members)
     try:
         with tarfile.open(path, "r:gz") as archive:
+            if maven:
+                from maven_reproduction_source import registration, verify_archive
+                source_receipt = path.parent / "source-tree.json"
+                expected_hash = manifest.get("source", {}).get("registrationSha256")
+                if (manifest.get("source", {}).get("registrationPath") != "source/source-tree.json"
+                        or refs.get("source/source-tree.json", {}).get("sha256") != expected_hash
+                        or source_receipt.is_symlink() or sha256_file(source_receipt) != expected_hash):
+                    raise ValueError("Maven source registration hash or inventory differs")
+                verify_archive(archive, registration(source_receipt), manifest["source"]["revision"])
             members = archive.getmembers()
             if not members:
                 return ["source archive is empty"]
@@ -241,7 +264,7 @@ def inspect_source_archive(
             properties_member = by_name.get(
                 "regelsuche-source/gradle/wrapper/gradle-wrapper.properties"
             )
-            if properties_member is not None:
+            if properties_member is not None and not maven:
                 handle = archive.extractfile(properties_member)
                 if handle is None:
                     failures.append("Gradle wrapper properties are unreadable")
@@ -375,7 +398,32 @@ def container_definition_failures(root: Path, manifest: dict[str, Any]) -> list[
         text = path.read_text(encoding="utf-8")
     except (OSError, UnicodeError, ValueError) as exc:
         return [f"container definition is unreadable: {exc}"]
-    expected = f"FROM {BASE_IMAGE} AS build"
+    base = BASE_IMAGE
+    if manifest.get("schema") == ARTIFACT_V5:
+        try:
+            descriptor = checked_descriptor((root / DESCRIPTOR_BUNDLE).read_bytes(), ARTIFACT_V5)
+            base = descriptor["javaImage"]
+        except (OSError, ValueError, KeyError) as error:
+            return [f"invalid v5 container environment: {error}"]
+        # verify_artifact still binds every Dockerfile byte to the frozen descriptor.
+        # v5 adds one internal bootstrap stage; its complete stage chain is fixed.
+        expected_stages = [
+            f"FROM {base} AS maven-bootstrap",
+            "FROM maven-bootstrap AS build",
+            "FROM build AS independent-reproduction",
+        ]
+        lines = [line.strip() for line in text.splitlines() if line.strip()]
+        if not lines or lines[0] != expected_stages[0]:
+            failures.append("container definition does not use the frozen base digest")
+        stages = [line for line in lines if line.split(maxsplit=1)[0].upper() == "FROM"]
+        if stages != expected_stages:
+            failures.append("v5 container definition differs from its frozen stage chain")
+        if environment.get("javaImage") != base:
+            failures.append("manifest Java image differs from the frozen base")
+        if environment.get("javaImageIndexDigest") != base.split("@", 1)[1]:
+            failures.append("manifest Java image digest differs from the frozen base")
+        return failures
+    expected = f"FROM {base} AS build"
     lines = [line.strip() for line in text.splitlines() if line.strip()]
     if not lines or lines[0] != expected:
         failures.append("container definition does not use the frozen base digest")
@@ -388,9 +436,9 @@ def container_definition_failures(root: Path, manifest: dict[str, Any]) -> list[
         failures.append(
             "container definition has an additional or unpinned external base"
         )
-    if environment.get("javaImage") != BASE_IMAGE:
+    if environment.get("javaImage") != base:
         failures.append("manifest Java image differs from the frozen base")
-    if environment.get("javaImageIndexDigest") != BASE_IMAGE_INDEX_DIGEST:
+    if environment.get("javaImageIndexDigest") != base.split("@", 1)[1]:
         failures.append("manifest Java image digest differs from the frozen base")
     return failures
 
@@ -402,17 +450,19 @@ def versioned_environment_failures(
     contract = environment_contract(manifest["schema"])
     version = manifest["schema"].rsplit("/", 1)[1]
     environment = manifest.get("declaredEnvironment", {})
-    for field in (
-        "javaImage", "gradleDistribution", "gradleDistributionUrl",
-        "gradleDistributionSha256", "containerDefinitionSha256", "runtimeUser",
-        "evaluatedRunNetworkPolicy", "buildNetworkPolicy",
-    ):
+    build_fields = (("mavenDistribution", "mavenDistributionUrl", "mavenDistributionSha512")
+                    if manifest["schema"] == ARTIFACT_V5 else
+                    ("gradleDistribution", "gradleDistributionUrl", "gradleDistributionSha256"))
+    for field in ("javaImage", *build_fields, "containerDefinitionSha256", "runtimeUser",
+                  "evaluatedRunNetworkPolicy", "buildNetworkPolicy"):
         if environment.get(field) != descriptor[field]:
             failures.append(f"manifest {version} environment differs: {field}")
     if environment.get("architecture") not in descriptor["architectures"]:
         failures.append(f"manifest architecture is outside the {version} environment")
     if ENVIRONMENT_MODULE not in refs:
         failures.append(f"manifest {version} environment file is missing: {ENVIRONMENT_MODULE}")
+    if manifest["schema"] == ARTIFACT_V5 and MAVEN_SOURCE_MODULE not in refs:
+        failures.append(f"manifest v5 source verifier is missing: {MAVEN_SOURCE_MODULE}")
     if environment.get("environmentDescriptorSha256") != contract["descriptorSha256"]:
         failures.append(f"manifest {version} environment descriptor checksum differs")
     for relative, expected in (

@@ -1,21 +1,12 @@
 version: 2
 
-registries:
-  gradle-plugin-portal:
-    type: maven-repository
-    url: https://plugins.gradle.org/m2
-    username: dummy # Required by Dependabot for a declared Maven registry.
-    password: dummy # The public plugin portal does not authenticate this value.
-
 updates:
-  # The root Gradle build includes every subproject through settings.gradle.
+  # The root Maven reactor manages the product dependency and plugin versions.
   # Bundle only routine minor/patch maintenance with similar risk. Dependencies
   # not matched by these groups remain eligible for their own reviewable PRs,
   # including major, UI-sensitive, GraalVM and Playwright updates.
-  - package-ecosystem: gradle
+  - package-ecosystem: maven
     directory: /
-    registries:
-      - gradle-plugin-portal
     schedule:
       interval: weekly
     groups:
@@ -33,13 +24,13 @@ updates:
           - "patch"
       build-tooling-maintenance:
         patterns:
-          - "gradle-wrapper"
+          - "org.apache.maven.plugins:*"
         update-types:
           - "minor"
           - "patch"
 
   # Keep all action families used by the ordinary CI and release workflows in
-  # scope, including actions/*, gradle/actions, peaceiris/actions-gh-pages and
+  # scope, including actions/*, peaceiris/actions-gh-pages and
   # peter-evans/create-pull-request. Immutable SHA pins remain visible and are
   # updated together with their readable version comments.
   - package-ecosystem: github-actions
@@ -68,11 +59,12 @@ updates:
       - "reproduction/environments/v2/Dockerfile.reproduction"
       - "reproduction/environments/v3/Dockerfile.reproduction"
       - "reproduction/environments/v4/Dockerfile.reproduction"
+      - "reproduction/environments/v5/Dockerfile.reproduction"
       - "Dockerfile.safe-runtime-qualification"
     schedule:
       interval: weekly
     ignore:
-      # These three root benchmark images execute the retained Python 3.12.12
+      # These four root benchmark/verifier images execute the retained Python 3.12.12
       # comparison contract. The build contract checks their exact inventory,
       # pins and this dependency-specific ownership rule. Keep their Java
       # stages eligible; a Python migration needs a new qualified environment.

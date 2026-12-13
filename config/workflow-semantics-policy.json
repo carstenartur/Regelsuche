@@ -1,10 +1,11 @@
 {
   "schema": "regelsuche.workflow-semantics-policy/v2",
-  "maximumWorkflowCount": 2,
+  "maximumWorkflowCount": 3,
   "verificationWorkflows": [
     "gradle.yml"
   ],
   "platformWorkflows": [
+    "maven-dependency-submission.yml",
     "release.yml"
   ]
 }

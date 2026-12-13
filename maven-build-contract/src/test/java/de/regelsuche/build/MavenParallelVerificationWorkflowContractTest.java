@@ -38,20 +38,17 @@ class MavenParallelVerificationWorkflowContractTest {
   private static final String GIT_FREE_AUTHORITY = "maven-git-free-verification";
   private static final String FULL_CACHE_SETUP =
       "${{ steps.full-reactor-cache.outputs.cache-matched-key == '' && 'maven' || '' }}";
-  private static final String COVERAGE_PROFILE = "verify-cross-authority-coverage";
-  private static final String PUBLISH_COVERAGE = "regelsuche.coverage.publish";
+  private static final String COVERAGE_PROFILE = "verify-maven-coverage";
   private static final String COVERAGE_MAVEN_COMMAND =
       "mvn --batch-mode --no-transfer-progress -pl regelsuche-quality"
-          + " -P" + COVERAGE_PROFILE + " -D" + PUBLISH_COVERAGE + "=true -DskipTests verify";
-  private static final String COVERAGE_STEP = "Verify complete cross-authority coverage and render standard JaCoCo pages";
-  private static final String ISOLATED_COVERAGE_REPORT = "regelsuche.coverage.isolatedReport";
-  private static final String COVERAGE_MAIN =
-      "de.regelsuche.quality.coverage.CoverageRegressionMain";
+          + " -P" + COVERAGE_PROFILE + " -DskipTests verify";
+  private static final String COVERAGE_STEP = "Verify complete Maven coverage and render standard JaCoCo pages";
+  private static final String MAVEN_COVERAGE_ROOT = "regelsuche.coverage.mavenEvidenceRoot";
 
   private static final Set<String> SHOWCASE_AUTHORITIES = Set.of(
-      "preflight-contracts", "gradle-verification", "jmh-verification", "sympy-runtime-verification");
+      "preflight-contracts", "maven-product-verification", "jmh-verification", "sympy-runtime-verification");
   private static final Set<String> REQUIRED_ROUTINE_AUTHORITIES = Set.of(
-      "maven-product-verification", GIT_FREE_AUTHORITY,
+      GIT_FREE_AUTHORITY,
       "typed-external-polynomial-comparison", "checked-proofs", "native-scalar-reproduction",
       "maven-polynomial-qualification", "maven-native-polynomial-study", "maven-typed-polynomial-study",
       "maven-schema-polynomial-study", "maven-student-sdk-archive-qualification");
@@ -64,8 +61,7 @@ class MavenParallelVerificationWorkflowContractTest {
   void checkoutAuthoritiesKeepPinnedPackagesAndBoundedMirrorFallback() throws IOException {
     JsonNode jobs = YAML.readTree(repositoryRoot().resolve(
         ".github/workflows/gradle.yml").toFile()).required("jobs");
-    for (String authority : List.of("gradle-verification", "maven-product-verification",
-        GIT_FREE_AUTHORITY)) {
+    for (String authority : List.of("maven-product-verification", GIT_FREE_AUTHORITY)) {
       String script = jobs.required(authority).required("steps").valueStream()
           .map(step -> step.path("run").asText())
           .filter(run -> run.contains("install_checkout_packages()"))
@@ -122,8 +118,6 @@ class MavenParallelVerificationWorkflowContractTest {
     int compatibilityStage = comparative.indexOf("FROM runtime AS scalar-compatibility");
     assertTrue(compatibilityStage >= 0 && !comparative.substring(0, compatibilityStage).contains("--native-scalar-comparison"));
     assertTrue(comparative.substring(compatibilityStage).contains("--native-scalar-comparison"));
-    assertTrue(Files.readString(root.resolve("gradle/ci-verification.gradle")).contains(
-        "'docker', 'build', '--target', 'runtime', '-f', 'Dockerfile.comparative-benchmarks'"));
     assertTrue(Files.readString(root.resolve("scripts/reproduce-native-scalar-saturation.sh")).contains(
         "docker build --target scalar-compatibility"));
     var jobs = YAML.readTree(Files.readString(root.resolve(".github/workflows/gradle.yml"))).required("jobs");
@@ -153,12 +147,6 @@ class MavenParallelVerificationWorkflowContractTest {
     Path root = repositoryRoot();
     String workflow = Files.readString(root.resolve(
         ".github/workflows/gradle.yml"));
-    String coverageGate = Files.readString(root.resolve(
-        "gradle/quality-gates.gradle"));
-    String gradle = section(
-        workflow,
-        "  gradle-verification:\n",
-        "  jmh-verification:\n");
     String jmh = section(
         workflow,
         "  jmh-verification:\n",
@@ -180,38 +168,10 @@ class MavenParallelVerificationWorkflowContractTest {
         "missing workflow section publish-pages");
     String publication = workflow.substring(publicationStart);
 
-    assertTrue(gradle.contains("actions/checkout@"),
-        "the Gradle authority must start from its own checkout");
-    assertTrue(gradle.contains("-f playwright-bootstrap/pom.xml"),
-        "the checkout authority must install browser prerequisites via Maven");
-    assertTrue(gradle.contains(
-        "org.codehaus.mojo:exec-maven-plugin:3.5.0:java"),
-        "the independent pinned Playwright CLI must remain the bootstrap");
-    assertTrue(gradle.contains("cache: maven"),
-        "the checkout authority must cache its Maven bootstrap dependencies");
-    assertFalse(gradle.contains("installPlaywrightHostDependencies"),
-        "the checkout authority must no longer run the Gradle browser bootstrap");
-    assertTrue(gradle.contains(
-        "./gradlew --no-daemon --no-configuration-cache "
-            + "-PseparateJmhAuthority=true "
-            + "\"$REGELSUCHE_CI_TASK\""));
-    assertFalse(gradle.contains(FULL_MAVEN_COMMAND),
-        "Maven must not remain serialized behind the Gradle authority");
-    assertFalse(gradle.contains("jmhAuthority"),
-        "the correctness runner must not execute the isolated benchmark graph");
-
-    assertTrue(coverageGate.contains(
-        "providers.gradleProperty(\n    'separateSympyRuntimeAuthority'"));
-    assertTrue(coverageGate.contains(
-        "REGELSUCHE_SEPARATE_SYMPY_RUNTIME_AUTHORITY"));
-    assertTrue(coverageGate.contains(
-        "def deferCoverageToWorkflowConvergence ="));
-    assertTrue(coverageGate.contains(
-        "separateSympyRuntimeCoverageAuthorization "
-            + "== 'required-by-workflow'"));
-    assertTrue(coverageGate.contains(
-        "onlyIf {\n        !deferCoverageToWorkflowConvergence\n    }"),
-        "only the workflow-authorized split may defer the aggregate gate");
+    assertFalse(workflow.contains("  gradle-verification:"),
+        "Maven owns complete product verification; no duplicate Gradle job may remain");
+    assertFalse(workflow.contains("./gradlew"));
+    assertFalse(workflow.contains("gradle/actions/setup-gradle@"));
 
     assertTrue(jmh.contains("name: Isolated JMH authority"));
     assertTrue(jmh.contains("actions/checkout@"),
@@ -286,7 +246,6 @@ class MavenParallelVerificationWorkflowContractTest {
 
     JsonNode jobs = YAML.readTree(workflow).required("jobs");
     assertRequiredAuthorities(jobs);
-    assertEquals("playwright-bootstrap/pom.xml", mavenCacheInputs(jobs.required("gradle-verification"), "maven"));
     String fullCacheInputs = "**/pom.xml\n.mvn/maven.config";
     assertEquals(fullCacheInputs, mavenCacheInputs(jobs.required("maven-product-verification"), FULL_CACHE_SETUP));
     assertEquals(fullCacheInputs, mavenCacheInputs(jobs.required(GIT_FREE_AUTHORITY), FULL_CACHE_SETUP));
@@ -308,27 +267,27 @@ class MavenParallelVerificationWorkflowContractTest {
         "- name: Reject incomplete verification authority");
     int checkout = convergence.indexOf("- uses: actions/checkout@");
     int coverage = convergence.indexOf("- name: " + COVERAGE_STEP);
-    int sympyDownload = convergence.indexOf("- name: Download isolated SymPy coverage evidence");
-    assertTrue(rejection >= 0 && checkout > rejection && sympyDownload > checkout
-        && coverage > sympyDownload,
-        "coverage must follow successful producers, checkout and the isolated evidence download");
+    int mavenDownload = convergence.indexOf("- name: Download the complete measured Maven reactor");
+    assertTrue(rejection >= 0 && checkout > rejection && mavenDownload > checkout
+        && coverage > mavenDownload,
+        "coverage must follow successful producers, checkout and the original Maven measurement download");
     JsonNode coverageStep = jobs.required("verification").required("steps")
         .valueStream().filter(step -> COVERAGE_STEP.equals(step.path("name").asText()))
         .findFirst().orElseThrow();
     assertEquals(COVERAGE_MAVEN_COMMAND, coverageStep.path("run").asText().strip());
     assertFalse(coverageStep.has("if"), "the coverage decision must run for every converged authority set");
     assertFalse(coverageStep.has("continue-on-error"), "a failed coverage decision must fail convergence");
-    assertTrue(convergence.contains("'repository-verification'"));
-    assertTrue(convergence.contains("name: sympy-runtime-verification"));
-    assertTrue(convergence.contains(
-        "path: build/authority-evidence/sympy"));
+    assertTrue(convergence.contains("name: maven-product-verification"));
+    assertTrue(convergence.contains("name: maven-full-reactor-verification"));
+    assertTrue(convergence.contains("path: build/authority-evidence/maven"));
+    assertFalse(convergence.contains("repository-verification"));
+    assertFalse(convergence.contains("build/authority-evidence/sympy"));
     assertFalse(convergence.contains("test -f"),
         "evidence assertions must remain checkout-owned");
     assertFalse(convergence.contains("test ! -e"),
         "staleness assertions must remain checkout-owned");
     assertFalse(convergence.contains("install -D"),
         "evidence joining must remain checkout-owned");
-    assertTrue(coverageGate.contains("mainClass = '" + COVERAGE_MAIN + "'"));
     assertTrue(convergence.contains("name: coverage-verification"));
     assertTrue(convergence.contains(
         "needs.sympy-runtime-verification.result == 'success'"),
@@ -337,8 +296,8 @@ class MavenParallelVerificationWorkflowContractTest {
         .valueStream().filter(step -> "coverage-verification".equals(step.path("with").path("name").asText()))
         .findFirst().orElseThrow();
     assertTrue(compact(coverageRetention.required("if").asText()).contains(
-        "(github.event_name == 'create' || (needs.maven-product-verification.result == 'success' && "
-            + "needs." + GIT_FREE_AUTHORITY + ".result == 'success'))"),
+        "needs.maven-product-verification.result == 'success' && (github.event_name == 'create' || "
+            + "needs." + GIT_FREE_AUTHORITY + ".result == 'success')"),
         "routine coverage retention must require both Maven authorities");
     assertTrue(convergence.contains("if-no-files-found: error"),
         "the converged coverage report must be retained fail closed");
@@ -357,7 +316,7 @@ class MavenParallelVerificationWorkflowContractTest {
 
     assertTrue(publication.contains("needs: verification"),
         "publication must wait for all converged authorities");
-    assertTrue(publication.contains("name: repository-verification"));
+    assertTrue(publication.contains("name: maven-product-verification"));
     assertTrue(publication.contains("name: jmh-verification"),
         "published benchmark pages must come from the isolated authority");
     assertTrue(publication.contains("name: coverage-verification"),
@@ -952,38 +911,37 @@ class MavenParallelVerificationWorkflowContractTest {
   }
 
   @Test
-  void coverageJoinUsesTheSameJavaDecisionWithMandatoryFailsafeReplay() throws Exception {
+  void coverageReplayUsesOriginalMavenMeasurementsAndMandatoryFailsafe() throws Exception {
     Path root = repositoryRoot();
     Element pom = parse(root.resolve("regelsuche-quality/pom.xml")).getDocumentElement();
     Element profile = requiredChild(directChild(pom, "profiles"), "profile", "id", COVERAGE_PROFILE);
-    assertEquals("build/authority-evidence/sympy/site/jacoco/jacoco.xml",
-        directChildText(directChild(profile, "properties"), ISOLATED_COVERAGE_REPORT));
+    assertEquals("build/authority-evidence/maven",
+        directChildText(directChild(profile, "properties"), MAVEN_COVERAGE_ROOT));
     Element plugins = directChild(directChild(profile, "build"), "plugins");
     Element failsafe = requiredChild(plugins, "plugin", "artifactId", "maven-failsafe-plugin");
     Element execution = requiredChild(directChild(failsafe, "executions"),
-        "execution", "id", "verify-retained-split-coverage");
+        "execution", "id", "verify-retained-maven-coverage");
     assertEquals(List.of("integration-test", "verify"), directChildTexts(directChild(execution, "goals"), "goal"));
 
     Element configuration = directChild(execution, "configuration");
-    assertEquals("de.regelsuche.quality.coverage.IsolatedCoverageInputTest#verifyRetainedSplitCoverage",
+    assertEquals("de.regelsuche.quality.coverage.MavenCoverageEvidenceIT",
         directChildText(configuration, "test"));
-    assertEquals("false", directChildText(configuration, "skipTests"));
+    for (String skip : List.of("skip", "skipTests", "skipITs")) {
+      assertEquals("false", directChildText(configuration, skip));
+    }
     assertEquals("true", directChildText(configuration, "failIfNoTests"));
     assertEquals("true", directChildText(configuration, "failIfNoSpecifiedTests"));
     Element properties = directChild(configuration, "systemPropertyVariables");
     assertEquals("${maven.multiModuleProjectDirectory}", directChildText(properties, "regelsuche.repositoryRoot"));
-    assertEquals("${" + ISOLATED_COVERAGE_REPORT + "}", directChildText(properties, ISOLATED_COVERAGE_REPORT));
-    assertEquals("${" + PUBLISH_COVERAGE + "}", directChildText(properties, PUBLISH_COVERAGE));
+    assertEquals("${" + MAVEN_COVERAGE_ROOT + "}", directChildText(properties, MAVEN_COVERAGE_ROOT));
 
     String replay = compact(Files.readString(root.resolve(
-        "regelsuche-quality/src/test/java/de/regelsuche/quality/coverage/IsolatedCoverageInputTest.java")));
-    assertTrue(replay.contains("String isolatedReport = System.getProperty(\"" + ISOLATED_COVERAGE_REPORT + "\");"));
-    int decision = replay.indexOf("assertEquals(0, CoverageRegressionMain.run(new String[]{\"--root\", folder,"
-        + " \"--isolated-report\", isolatedReport}, System.out, System.err));");
+        "regelsuche-quality/src/test/java/de/regelsuche/quality/coverage/MavenCoverageEvidenceIT.java")));
+    int decision = replay.indexOf("assertEquals(0, CoverageRegressionMain.run(new String[]{\"--layout\", \"maven\", \"--root\", evidence.toString()}");
     assertTrue(decision >= 0,
-        "the Maven replay must pass the isolated report to the shared Java verifier and reject a nonzero exit");
-    assertTrue(replay.indexOf("if (Boolean.getBoolean(\"" + PUBLISH_COVERAGE + "\"))", decision) > decision);
-    assertTrue(replay.indexOf("CoveragePages.publish(root, root.resolve(\"public/coverage\"), inputs)", decision) > decision);
+        "Maven must re-evaluate the measured complete reactor and reject a nonzero exit");
+    assertTrue(replay.indexOf("CoveragePages.publishMaven(evidence, checkout.resolve(\"public/coverage\"))", decision) > decision);
+    assertFalse(replay.contains("EnabledIfSystemProperty"), "missing input must fail rather than skip");
   }
 
   @Test
@@ -1002,63 +960,48 @@ class MavenParallelVerificationWorkflowContractTest {
   }
 
   @Test
-  void jmhSeparationMovesOnlyTheUnchangedBenchmarkAuthority()
-      throws IOException {
+  void isolatedJmhAuthorityRunsTheCompleteNativeMavenMeasurements() throws Exception {
     Path root = repositoryRoot();
-    String settings = Files.readString(root.resolve("settings.gradle"));
-    String separation = Files.readString(root.resolve(
-        "gradle/separated-jmh-authority.gradle"));
-    assertFalse(Files.exists(root.resolve("gradle/run-isolated-jmh-authority.sh")));
-
-    int sympyPolicy = settings.indexOf(
-        "gradle/sympy-factorization-verification.gradle");
-    int separatedPolicy = settings.indexOf(
-        "gradle/separated-jmh-authority.gradle");
-    assertTrue(sympyPolicy >= 0 && separatedPolicy > sympyPolicy,
-        "the separation boundary must configure already registered tasks");
-
-    assertTrue(separation.contains(
-        "providers.gradleProperty(\n    'separateJmhAuthority')"));
-    assertTrue(separation.contains("'verifyJmhRegression'"));
-    assertTrue(separation.contains("'verifyJmhBenchmark'"));
-    assertTrue(separation.contains("'runJmhAllocationBenchmark'"));
-    assertTrue(separation.contains("'verifyJmhAllocationBenchmark'"));
-    assertTrue(separation.contains(
-        "'verifySymPyFactorizationBenchmark'"));
-    assertFalse(separation.contains("tasks.register('jmhAuthority')"));
-    assertFalse(separation.contains("warmup"));
-    assertFalse(separation.contains("iteration"));
-    assertFalse(separation.contains("fork"));
-    assertFalse(separation.contains("include"));
-    assertFalse(separation.contains("exclude"),
-        "the separation layer must not alter benchmark selection or policy");
-
-
+    JsonNode job = YAML.readTree(root.resolve(".github/workflows/gradle.yml").toFile())
+        .required("jobs").required("jmh-verification");
+    assertEquals("preflight-contracts", job.required("needs").asText());
+    assertFalse(job.has("continue-on-error"));
+    String commands = job.required("steps").valueStream().map(step -> step.path("run").asText())
+        .collect(java.util.stream.Collectors.joining("\n"));
+    assertTrue(commands.contains("--fail-at-end -Pjmh-qualification"));
+    assertTrue(commands.contains("-pl regelsuche-jmh,regelsuche-sympy-jmh -am -DskipTests verify"));
+    assertFalse(commands.contains("./gradlew"));
+    assertFalse(commands.contains("--parallel"), "isolated measurements must retain their serial policy");
+    for (var measurement : java.util.Map.of(
+        "regelsuche-jmh", "de.regelsuche.benchmark.ApplicationBenchmarksIT",
+        "regelsuche-sympy-jmh", "de.regelsuche.benchmark.SympyFactorizationContainerIT").entrySet()) {
+      Element module = parse(root.resolve(measurement.getKey()).resolve("pom.xml")).getDocumentElement();
+      Element failsafe = requiredChild(directChild(directChild(module, "build"), "plugins"),
+          "plugin", "artifactId", "maven-failsafe-plugin");
+      Element configuration = directChild(failsafe, "configuration");
+      assertEquals(measurement.getValue(), directChildText(configuration, "test"));
+      assertEquals("false", directChildText(configuration, "skipTests"));
+      assertEquals("true", directChildText(configuration, "failIfNoTests"));
+      assertEquals("true", directChildText(configuration, "failIfNoSpecifiedTests"));
+      assertEquals(List.of("integration-test", "verify"), directChildTexts(
+          directChild(directChild(directChild(failsafe, "executions"), "execution"), "goals"), "goal"));
+    }
   }
 
   @Test
-  void mavenBootstrapUsesTheSamePinnedPlaywrightCliAsGradleAndTheApp()
-      throws IOException {
+  void mavenBootstrapUsesTheSamePinnedPlaywrightCliAsTheProduct() throws Exception {
     Path root = repositoryRoot();
-    String appBuild = Files.readString(root.resolve("app/build.gradle"));
-    String gradleBootstrap = Files.readString(root.resolve(
-        "playwright-bootstrap/build.gradle"));
-    String mavenBootstrap = Files.readString(root.resolve(
-        "playwright-bootstrap/pom.xml"));
-
-    String coordinate =
-        "com.microsoft.playwright:playwright:" + PLAYWRIGHT_VERSION;
-    assertEquals(2, occurrences(appBuild, coordinate));
-    assertTrue(gradleBootstrap.contains(
-        "playwrightVersion = '" + PLAYWRIGHT_VERSION + "'"));
-    assertTrue(mavenBootstrap.contains(
-        "<playwright.version>" + PLAYWRIGHT_VERSION
-            + "</playwright.version>"));
-    assertTrue(mavenBootstrap.contains(
-        "<exec-maven-plugin.version>3.5.0"
-            + "</exec-maven-plugin.version>"));
-    assertTrue(mavenBootstrap.contains(
-        "<mainClass>com.microsoft.playwright.CLI</mainClass>"));
+    Element parent = parse(root.resolve("pom.xml")).getDocumentElement();
+    assertEquals(PLAYWRIGHT_VERSION, directChildText(directChild(parent, "properties"), "playwright.version"));
+    Element managed = requiredChild(directChild(directChild(parent, "dependencyManagement"), "dependencies"),
+        "dependency", "artifactId", "playwright");
+    assertEquals("${playwright.version}", directChildText(managed, "version"));
+    Element browser = parse(root.resolve("regelsuche-browser-tests/pom.xml")).getDocumentElement();
+    assertNotNull(requiredChild(directChild(browser, "dependencies"), "dependency", "artifactId", "playwright"));
+    String mavenBootstrap = Files.readString(root.resolve("playwright-bootstrap/pom.xml"));
+    assertTrue(mavenBootstrap.contains("<playwright.version>" + PLAYWRIGHT_VERSION + "</playwright.version>"));
+    assertTrue(mavenBootstrap.contains("<exec-maven-plugin.version>3.5.0</exec-maven-plugin.version>"));
+    assertTrue(mavenBootstrap.contains("<mainClass>com.microsoft.playwright.CLI</mainClass>"));
     assertTrue(mavenBootstrap.contains("<argument>install-deps</argument>"));
     assertTrue(mavenBootstrap.contains("<argument>chromium</argument>"));
     assertFalse(mavenBootstrap.contains("<modules>"),

@@ -1,0 +1,29 @@
+{
+  "schema": "regelsuche.independent-reproduction-environment/v5",
+  "artifactSchema": "regelsuche.independent-reproduction-artifact/v5",
+  "artifactSchemaSha256": "sha256:defa567cb62a1cce92471f30627218d1f3127631d1c8ff7a5a7be8927f79c957",
+  "receiptSchema": "regelsuche.independent-reproduction-receipt/v5",
+  "receiptSchemaSha256": "sha256:16f8cc0800db23f437de30bfdd937d88af175f1c88a4cf8e91521f413e57cb8f",
+  "javaImage": "eclipse-temurin:25.0.5.1_2-jdk-noble@sha256:e1a6ad3d4280bd8c0e501c240b51c85534caf2322a2ae9156fc64ed263f3892f",
+  "mavenDistribution": "apache-maven-3.10.2-bin.tar.gz",
+  "mavenDistributionUrl": "https://repo.maven.apache.org/maven2/org/apache/maven/apache-maven/3.10.2/apache-maven-3.10.2-bin.tar.gz",
+  "mavenDistributionSha512": "57d2db6b37e7582119137ade544557bba741b29e62109ef81539a2bdfd6d0e641fdd5d8edb014af1816d0510deac6fac8f347433b3a1aa36316ba85aa77b8119",
+  "architectures": [
+    "linux/amd64",
+    "linux/arm64"
+  ],
+  "containerDefinitionSha256": "sha256:3ffdf36df67dde61e157b7f18a6b67b5ada034e774a72b87844cb6ab8d3d8d4b",
+  "runtimeUser": "reproducer:10001",
+  "evaluatedRunNetworkPolicy": "DISABLED",
+  "buildNetworkPolicy": "DEPENDENCY_RESOLUTION_ONLY",
+  "predecessor": {
+    "sourceRevision": "7d3a70465f40c8dfd4dcb0e25d8c7d5f20b0db6d",
+    "environmentSchema": "regelsuche.independent-reproduction-environment/v4",
+    "environmentDescriptorSha256": "sha256:faf3a9fef42a182fff15a8ea6f7b2e5beaa7d2fbb3272a62c68e62997047d55b",
+    "artifactSchema": "regelsuche.independent-reproduction-artifact/v4",
+    "artifactSchemaSha256": "sha256:000ac60e2c4d851b387d2b6aa2590ad44b5627f251d5f0ca1de781254ece4458",
+    "receiptSchema": "regelsuche.independent-reproduction-receipt/v4",
+    "receiptSchemaSha256": "sha256:810b9e604096226f573023db33eb90da59f74ebe9740f8d8ebf9812d7bbfe56f",
+    "containerDefinitionSha256": "sha256:067ac4683481a5301d68082c9ba9dcb91600cd8944afea36b11bd564a7eee3d0"
+  }
+}

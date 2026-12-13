@@ -1,49 +1,42 @@
 name: Release
 
-# Maven owns build, signing and Central publication. The workflow provisions
-# the environment and manages GitHub tags, releases and development branches.
-
+# prepare creates BOTH version commits and a local tag. The preparation PR must
+# pass ordinary branch protection and preserve those commits before perform.
+# Apache Maven Release Plugin owns POM rewriting, SCM commits, tags and checkout.
 on:
   workflow_dispatch:
     inputs:
+      phase:
+        description: 'prepare opens the release PR; perform publishes its merged, source-bound result'
+        type: choice
+        options: [prepare, perform]
+        default: prepare
+        required: true
+      release_version:
+        description: 'perform only: exact prepared release X.Y.Z'
+        type: string
+        default: ''
+      preparation_run_id:
+        description: 'perform only: successful prepare workflow run containing the immutable preparation artifact'
+        type: string
+        default: ''
       next_development_version:
-        description: 'Optional exact next version (X.Y.Z-SNAPSHOT); leave empty to use the increment choice'
-        required: false
+        description: 'prepare: optional exact next X.Y.Z-SNAPSHOT'
         type: string
         default: ''
       next_version_increment:
-        description: 'Select the conventional next version when no exact version is supplied'
-        required: true
+        description: 'prepare: increment when no exact next version is supplied'
         type: choice
+        options: [patch, minor, major]
         default: patch
-        options:
-          - patch
-          - minor
-          - major
-      skip_tests:
-        description: 'Emergency only: package without repeating the full checkout verification'
-        required: false
-        type: boolean
-        default: false
       dry_run:
-        description: 'Build and validate release artifacts without publishing or opening a follow-up PR'
-        required: false
+        description: 'prepare both commits and the local tag, retaining evidence without pushing a branch or publishing'
         type: boolean
         default: false
       publish_maven_central:
-        description: 'Publish the Java SDK libraries to Maven Central'
-        required: false
+        description: 'perform: also publish the Java SDK libraries to Maven Central'
         type: boolean
         default: false
-  push:
-    branches:
-      - 'release/dry-run-v*-next-v*-SNAPSHOT'
-      - 'release/run-v*-next-v*-SNAPSHOT'
-      - 'release/central-v*-next-v*-SNAPSHOT'
-    paths:
-      - '.github/release-request'
-    tags:
-      - 'v[0-9]+.[0-9]+.[0-9]+'
 
 permissions:
   actions: read
@@ -63,621 +56,341 @@ defaults:
     shell: bash
 
 jobs:
-  release:
-    name: Verify, package and publish
+  prepare:
+    name: Prepare release and next development version
+    if: inputs.phase == 'prepare'
+    permissions:
+      actions: write
+      contents: write
+      pull-requests: write
+      packages: read
     runs-on: ubuntu-22.04
-    timeout-minutes: 300
-    env:
-      AI_KNOWLEDGE_EXTRACTOR_ENABLED: 'true'
-      GITHUB_TOKEN: ${{ github.token }}
+    timeout-minutes: 30
     steps:
+      - name: Require authoritative main
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REF" = refs/heads/main
+
       - name: Checkout authoritative source
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
-          ref: ${{ startsWith(github.ref, 'refs/tags/') && github.ref_name || 'main' }}
-
-      - name: Resolve versions, trigger and remote state
-        id: release-state
-        env:
-          INPUT_EXACT_NEXT: ${{ inputs.next_development_version }}
-          INPUT_NEXT_INCREMENT: ${{ inputs.next_version_increment }}
-          INPUT_DRY_RUN: ${{ inputs.dry_run }}
-          INPUT_SKIP_TESTS: ${{ inputs.skip_tests }}
-          INPUT_MAVEN_CENTRAL: ${{ inputs.publish_maven_central }}
-        run: |
-          set -euo pipefail
-          PUBLISH_CENTRAL=false
-
-          trim() {
-            local value="$1"
-            value="${value#"${value%%[![:space:]]*}"}"
-            value="${value%"${value##*[![:space:]]}"}"
-            printf '%s' "$value"
-          }
-
-          current_development_version() {
-            sed -n 's/^version=//p' release.properties | head -n 1 | tr -d '[:space:]'
-          }
-
-          next_from_increment() {
-            local release="$1"
-            local increment="$2"
-            local major minor patch
-            IFS='.' read -r major minor patch <<< "$release"
-            case "$increment" in
-              patch) printf '%s.%s.%s-SNAPSHOT' "$major" "$minor" "$((10#$patch + 1))" ;;
-              minor) printf '%s.%s.0-SNAPSHOT' "$major" "$((10#$minor + 1))" ;;
-              major) printf '%s.0.0-SNAPSHOT' "$((10#$major + 1))" ;;
-              *)
-                echo "::error::Unsupported next_version_increment '$increment'" >&2
-                return 1
-                ;;
-            esac
-          }
-
-          next_is_newer() {
-            local release="$1"
-            local next="${2%-SNAPSHOT}"
-            local release_major release_minor release_patch
-            local next_major next_minor next_patch
-            IFS='.' read -r release_major release_minor release_patch <<< "$release"
-            IFS='.' read -r next_major next_minor next_patch <<< "$next"
-            if (( 10#$next_major != 10#$release_major )); then
-              (( 10#$next_major > 10#$release_major ))
-            elif (( 10#$next_minor != 10#$release_minor )); then
-              (( 10#$next_minor > 10#$release_minor ))
-            else
-              (( 10#$next_patch > 10#$release_patch ))
-            fi
-          }
-
-          resolve_branch_request() {
-            local mode="$1"
-            local prefix="release/${mode}-v"
-            local request="${GITHUB_REF_NAME#${prefix}}"
-            local trigger_sha main_sha
-            local -a commit_parts changed_files request_lines
-
-            RELEASE_VERSION="${request%%-next-v*}"
-            EXACT_NEXT="${request#*-next-v}"
-            TAG="v${RELEASE_VERSION}"
-            MANAGED_RELEASE=true
-            INCREMENT=patch
-            SKIP_TESTS=false
-            RELEASE_TRIGGER="branch:${mode}"
-            if [[ "$mode" == 'dry-run' ]]; then
-              DRY_RUN=true
-            else
-              DRY_RUN=false
-            fi
-            if [[ "$mode" == 'central' ]]; then
-              PUBLISH_CENTRAL=true
-            fi
-
-            git fetch --no-tags origin \
-              '+refs/heads/main:refs/remotes/origin/main' \
-              "+${GITHUB_REF}:refs/remotes/origin/release-request-trigger"
-            trigger_sha=$(git rev-parse refs/remotes/origin/release-request-trigger)
-            main_sha=$(git rev-parse refs/remotes/origin/main)
-            if [[ "$trigger_sha" != "$GITHUB_SHA" ]]; then
-              echo "::error::Release request ref moved while the workflow was starting"
-              exit 1
-            fi
-
-            read -r -a commit_parts <<< "$(git rev-list --parents -n 1 "$trigger_sha")"
-            if (( ${#commit_parts[@]} != 2 )); then
-              echo "::error::A release request must be one non-merge commit on top of main"
-              exit 1
-            fi
-            if [[ "${commit_parts[1]}" != "$main_sha" ]]; then
-              echo "::error::Release request parent ${commit_parts[1]} is not current main ${main_sha}"
-              exit 1
-            fi
-
-            mapfile -t changed_files < <(
-              git diff-tree --no-commit-id --name-only -r "$trigger_sha"
-            )
-            if (( ${#changed_files[@]} != 1 )) || \
-               [[ "${changed_files[0]}" != '.github/release-request' ]]; then
-              echo "::error::A release request commit may change only .github/release-request"
-              printf 'Changed path: %s\n' "${changed_files[@]:-<none>}"
-              exit 1
-            fi
-
-            mapfile -t request_lines < <(
-              git show "${trigger_sha}:.github/release-request" | tr -d '\r'
-            )
-            if (( ${#request_lines[@]} != 3 )) || \
-               [[ "${request_lines[0]}" != "mode=${mode}" ]] || \
-               [[ "${request_lines[1]}" != "release=${RELEASE_VERSION}" ]] || \
-               [[ "${request_lines[2]}" != "next=${EXACT_NEXT}" ]]; then
-              echo "::error::Release request payload does not match its branch name"
-              exit 1
-            fi
-
-            CURRENT=$(current_development_version)
-            if [[ "$CURRENT" != "${RELEASE_VERSION}-SNAPSHOT" ]]; then
-              echo "::error::Branch requests ${RELEASE_VERSION}, but main is at ${CURRENT}"
-              exit 1
-            fi
-          }
-
-          if [[ "$GITHUB_REF" == refs/tags/* ]]; then
-            MANAGED_RELEASE=false
-            TAG="$GITHUB_REF_NAME"
-            RELEASE_VERSION="${TAG#v}"
-            EXACT_NEXT=''
-            INCREMENT=patch
-            DRY_RUN=false
-            SKIP_TESTS=false
-            RELEASE_TRIGGER='tag-recovery'
-          elif [[ "$GITHUB_REF_NAME" == release/dry-run-v*-next-v*-SNAPSHOT ]]; then
-            resolve_branch_request 'dry-run'
-          elif [[ "$GITHUB_REF_NAME" == release/run-v*-next-v*-SNAPSHOT ]]; then
-            resolve_branch_request 'run'
-          elif [[ "$GITHUB_REF_NAME" == release/central-v*-next-v*-SNAPSHOT ]]; then
-            resolve_branch_request 'central'
-          elif [[ "$GITHUB_EVENT_NAME" == 'workflow_dispatch' ]]; then
-            if [[ "$GITHUB_REF_NAME" != 'main' ]]; then
-              echo "::error::Manual releases must be dispatched from main"
-              exit 1
-            fi
-            MANAGED_RELEASE=true
-            CURRENT=$(current_development_version)
-            if [[ -z "$CURRENT" || "$CURRENT" != *-SNAPSHOT ]]; then
-              echo "::error::release.properties must contain exactly one development SNAPSHOT version"
-              exit 1
-            fi
-            RELEASE_VERSION="${CURRENT%-SNAPSHOT}"
-            TAG="v${RELEASE_VERSION}"
-            EXACT_NEXT=$(trim "${INPUT_EXACT_NEXT:-}")
-            INCREMENT="${INPUT_NEXT_INCREMENT:-patch}"
-            DRY_RUN="${INPUT_DRY_RUN:-false}"
-            SKIP_TESTS="${INPUT_SKIP_TESTS:-false}"
-            PUBLISH_CENTRAL="${INPUT_MAVEN_CENTRAL:-false}"
-            RELEASE_TRIGGER='workflow-dispatch'
-          else
-            echo "::error::Unsupported release trigger: ${GITHUB_EVENT_NAME} ${GITHUB_REF}"
-            exit 1
-          fi
-
-          if ! [[ "$RELEASE_VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
-            echo "::error::Invalid release version '$RELEASE_VERSION'; expected X.Y.Z"
-            exit 1
-          fi
-          if [[ "$DRY_RUN" != 'true' && "$DRY_RUN" != 'false' ]]; then
-            echo "::error::Invalid dry_run value '$DRY_RUN'"
-            exit 1
-          fi
-          if [[ "$SKIP_TESTS" != 'true' && "$SKIP_TESTS" != 'false' ]]; then
-            echo "::error::Invalid skip_tests value '$SKIP_TESTS'"
-            exit 1
-          fi
-
-          if [[ -n "$EXACT_NEXT" ]]; then
-            NEXT_VERSION="$EXACT_NEXT"
-          else
-            NEXT_VERSION=$(next_from_increment "$RELEASE_VERSION" "$INCREMENT")
-          fi
-          if ! [[ "$NEXT_VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+-SNAPSHOT$ ]]; then
-            echo "::error::Invalid next development version '$NEXT_VERSION'"
-            exit 1
-          fi
-          if ! next_is_newer "$RELEASE_VERSION" "$NEXT_VERSION"; then
-            echo "::error::Next development version ${NEXT_VERSION} must be newer than release ${RELEASE_VERSION}"
-            exit 1
-          fi
-
-          TAG_EXISTS=false
-          RELEASE_EXISTS=false
-          if git ls-remote --exit-code --tags origin "refs/tags/${TAG}" >/dev/null 2>&1; then
-            TAG_EXISTS=true
-            git fetch --force origin "refs/tags/${TAG}:refs/tags/${TAG}"
-          fi
-          if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
-            RELEASE_EXISTS=true
-          fi
-          if [[ "$RELEASE_EXISTS" == true && "$TAG_EXISTS" != true ]]; then
-            echo "::error::GitHub Release ${TAG} exists without its required Git tag"
-            exit 1
-          fi
-
-          if [[ "$TAG_EXISTS" == true ]]; then
-            git checkout --detach "$TAG"
-            TAG_VERSION=$(git show "${TAG}^{commit}:release.properties" |
-              sed -n 's/^version=//p' | head -n 1 | tr -d '[:space:]')
-            if [[ "$TAG_VERSION" != "$RELEASE_VERSION" ]]; then
-              echo "::error::Tag $TAG contains version '$TAG_VERSION', expected '$RELEASE_VERSION'"
-              exit 1
-            fi
-          fi
-
-          if [[ "$RELEASE_EXISTS" == true ]]; then
-            PUBLICATION_REQUIRED=false
-          else
-            PUBLICATION_REQUIRED=true
-          fi
-          SERIES="${RELEASE_VERSION%.*}"
-          {
-            echo "managed_release=$MANAGED_RELEASE"
-            echo "release_trigger=$RELEASE_TRIGGER"
-            echo "release_version=$RELEASE_VERSION"
-            echo "next_version=$NEXT_VERSION"
-            echo "tag=$TAG"
-            echo "tag_exists=$TAG_EXISTS"
-            echo "release_exists=$RELEASE_EXISTS"
-            echo "publication_required=$PUBLICATION_REQUIRED"
-            echo "maintenance_branch=maintenance/${SERIES}.x"
-            echo "dry_run=$DRY_RUN"
-            echo "skip_tests=$SKIP_TESTS"
-            echo "publish_central=$PUBLISH_CENTRAL"
-            echo "source_commit=$(git rev-parse HEAD)"
-          } >> "$GITHUB_OUTPUT"
+          ref: main
 
       - name: Set up JDK 25
-        if: >-
-          steps.release-state.outputs.publication_required == 'true'
-          || steps.release-state.outputs.publish_central == 'true'
-          || steps.release-state.outputs.tag_exists == 'true'
         uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with:
           distribution: temurin
           java-version: '25'
-          problem-matcher: true
+          verify-signature: true
+          cache: maven
+
+      - name: Resolve versions from the Root POM
+        id: versions
+        env:
+          NEXT_VERSION: ${{ inputs.next_development_version }}
+          INCREMENT: ${{ inputs.next_version_increment }}
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          mvn --batch-mode --no-transfer-progress -pl maven-build-contract -am \
+            -Dtest=MavenReleasePreparationTest#configuredPreparation \
+            -Dregelsuche.releasePreparation.operation=resolve \
+            -Dregelsuche.releasePreparation.next="$NEXT_VERSION" \
+            -Dregelsuche.releasePreparation.increment="$INCREMENT" test
+          echo "source_commit=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+
+      - name: Validate curated release notes
+        env:
+          VERSION: ${{ steps.versions.outputs.version }}
+        run: |
+          set -euo pipefail
+          mvn --batch-mode --no-transfer-progress -pl maven-build-contract -am \
+            -Dtest=MavenCuratedReleaseNotesTest \
+            -Dregelsuche.expectedCuratedReleaseNotesVersion="$VERSION" test
+          test -z "$(git status --porcelain --untracked-files=all)"
+
+      - name: Qualify complete CI for the exact main source
+        id: qualification
+        env:
+          SOURCE_COMMIT: ${{ steps.versions.outputs.source_commit }}
+        run: |
+          set -euo pipefail
+          mvn --batch-mode --no-transfer-progress -pl maven-build-contract -am \
+            -Dtest=MavenReleaseCiQualificationTest#qualifyConfiguredMain \
+            -Dregelsuche.releaseCi.qualify=true \
+            -Dregelsuche.releaseCi.sourceRevision="$SOURCE_COMMIT" test
+          test -s build/reports/release-ci-qualification/qualification.json
+
+      - name: Bootstrap the versioned release extension
+        run: |
+          set -euo pipefail
+          mvn --batch-mode --no-transfer-progress -pl maven-build-contract -am -DskipTests install
+
+      - name: Maven prepare creates release and next SNAPSHOT commits
+        id: prepared
+        env:
+          VERSION: ${{ steps.versions.outputs.version }}
+          NEXT_VERSION: ${{ steps.versions.outputs.next }}
+          SOURCE_COMMIT: ${{ steps.versions.outputs.source_commit }}
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$SOURCE_COMMIT"
+          test -z "$(git status --porcelain --untracked-files=all)"
+          if git ls-remote --exit-code origin "refs/tags/v${VERSION}" >/dev/null 2>&1; then
+            echo '::error::Release tag already exists; published versions are immutable'
+            exit 1
+          fi
+          git config user.name 'github-actions[bot]'
+          git config user.email 'github-actions[bot]@users.noreply.github.com'
+          git switch -c "release/prepare-v${VERSION}"
+          # Full source verification was authenticated above for this exact source.
+          # These short goals validate the metadata transformation, not a second product build.
+          mvn --batch-mode --no-transfer-progress -Pfull release:prepare \
+            -DreleaseVersion="$VERSION" -DdevelopmentVersion="$NEXT_VERSION" \
+            -Dtag="v${VERSION}" -DpushChanges=false -Dresume=false \
+            -DpreparationGoals=validate -DcompletionGoals=validate
+          mvn --batch-mode --no-transfer-progress -pl maven-build-contract -am \
+            -Dtest=MavenReleasePreparationTest#configuredPreparation \
+            -Dregelsuche.releasePreparation.operation=record \
+            -Dregelsuche.releasePreparation.source="$SOURCE_COMMIT" \
+            -Dregelsuche.releasePreparation.version="$VERSION" \
+            -Dregelsuche.releasePreparation.next="$NEXT_VERSION" test
+          git bundle create target/release-preparation/prepared.bundle \
+            "refs/heads/release/prepare-v${VERSION}" "refs/tags/v${VERSION}" "^${SOURCE_COMMIT}"
+          git bundle verify target/release-preparation/prepared.bundle
+
+      - name: Retain complete Maven preparation and CI provenance
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: release-preparation
+          path: target/release-preparation/*
+          if-no-files-found: error
+          retention-days: 90
+
+      - name: Open protected release preparation PR
+        if: inputs.dry_run != true
+        env:
+          VERSION: ${{ steps.versions.outputs.version }}
+          NEXT_VERSION: ${{ steps.versions.outputs.next }}
+          SOURCE_COMMIT: ${{ steps.versions.outputs.source_commit }}
+        run: |
+          set -euo pipefail
+          test "$(git ls-remote origin refs/heads/main | cut -f1)" = "$SOURCE_COMMIT"
+          git push origin "HEAD:refs/heads/release/prepare-v${VERSION}"
+          cat > target/release-preparation/pr-body.md <<BODY
+          Maven Release Plugin prepared release ${VERSION} and the next development version ${NEXT_VERSION}.
+
+          The qualified functional source is ${SOURCE_COMMIT}. Both commits contain their POM and publication metadata changes.
+          Merge this PR with a merge commit after its required checks succeed. Squash and rebase would discard the bound release ancestry.
+          After merging, run Release with phase perform, version ${VERSION}, and preparation run ${GITHUB_RUN_ID}.
+          No release tag, Central artifact, or GitHub Release has been published by prepare.
+
+          The normal CI workflow is explicitly dispatched on this exact preparation branch. All required checks and ordinary PR review remain required.
+          BODY
+          gh pr create --repo "$GITHUB_REPOSITORY" --base main --head "release/prepare-v${VERSION}" \
+            --title "Prepare release ${VERSION} and development ${NEXT_VERSION}" \
+            --body-file target/release-preparation/pr-body.md
+
+      - name: Start required CI for the exact prepared branch
+        if: inputs.dry_run != true
+        env:
+          VERSION: ${{ steps.versions.outputs.version }}
+          DEVELOPMENT_COMMIT: ${{ steps.prepared.outputs.development_commit }}
+        run: |
+          set -euo pipefail
+          test "$(git ls-remote origin "refs/heads/release/prepare-v${VERSION}" | cut -f1)" = "$DEVELOPMENT_COMMIT"
+          gh workflow run gradle.yml --repo "$GITHUB_REPOSITORY" --ref "release/prepare-v${VERSION}"
+
+      - name: Preparation summary
+        if: always()
+        env:
+          VERSION: ${{ steps.versions.outputs.version }}
+          NEXT_VERSION: ${{ steps.versions.outputs.next }}
+        run: |
+          {
+            echo '## Maven release preparation'
+            echo "Release: ${VERSION}; next development: ${NEXT_VERSION}."
+            echo "Preparation run: ${GITHUB_RUN_ID}. Both version commits must be merged before perform."
+          } >> "$GITHUB_STEP_SUMMARY"
+
+  perform:
+    name: Publish merged Maven preparation
+    if: inputs.phase == 'perform'
+    runs-on: ubuntu-22.04
+    timeout-minutes: 180
+    steps:
+      - name: Validate perform request
+        env:
+          VERSION: ${{ inputs.release_version }}
+          PREPARATION_RUN: ${{ inputs.preparation_run_id }}
+          DRY_RUN: ${{ inputs.dry_run }}
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REF" = refs/heads/main
+          [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          [[ "$PREPARATION_RUN" =~ ^[1-9][0-9]*$ ]]
+          test "$DRY_RUN" != true
+          if gh release view "v${VERSION}" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            echo '::error::This release is already published; it will not be overwritten'
+            exit 1
+          fi
+
+      - name: Checkout protected main
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          ref: main
+
+      - name: Set up JDK 25
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: '25'
           verify-signature: true
           cache: maven
           server-id: central
           server-username: CENTRAL_USERNAME
           server-password: CENTRAL_PASSWORD
 
-      - name: Validate development metadata and Maven versions
-        if: >-
-          steps.release-state.outputs.publication_required == 'true'
-          && steps.release-state.outputs.tag_exists != 'true'
+      - name: Load only a successful preparation from this workflow
         env:
-          DEVELOPMENT_VERSION: ${{ steps.release-state.outputs.release_version }}-SNAPSHOT
+          VERSION: ${{ inputs.release_version }}
+          PREPARATION_RUN: ${{ inputs.preparation_run_id }}
+        run: |
+          set -euo pipefail
+          mkdir -p target/release-preparation
+          gh api "repos/${GITHUB_REPOSITORY}/actions/runs/${PREPARATION_RUN}" \
+            > target/release-preparation-run.json
+          jq -e --arg repo "$GITHUB_REPOSITORY" \
+            '.path == ".github/workflows/release.yml" and .event == "workflow_dispatch" and
+             .head_branch == "main" and .status == "completed" and .conclusion == "success" and
+             .repository.full_name == $repo and .head_repository.full_name == $repo' \
+            target/release-preparation-run.json >/dev/null
+          gh run download "$PREPARATION_RUN" --repo "$GITHUB_REPOSITORY" \
+            --name release-preparation --dir target/release-preparation
+          test "$(jq -r '.head_sha' target/release-preparation-run.json)" = \
+            "$(jq -r '.sourceRevision' target/release-preparation/preparation.json)"
+          git bundle verify target/release-preparation/prepared.bundle
+          git fetch target/release-preparation/prepared.bundle \
+            "refs/heads/release/prepare-v${VERSION}:refs/remotes/prepared/release" \
+            "refs/tags/v${VERSION}:refs/tags/v${VERSION}"
+          git fetch --no-tags origin '+refs/heads/main:refs/remotes/origin/main'
+
+      - name: Verify merged preparation and exact qualified source
+        id: prepared
+        env:
+          VERSION: ${{ inputs.release_version }}
         run: |
           set -euo pipefail
           mvn --batch-mode --no-transfer-progress -pl maven-build-contract -am \
-            -Dtest=MavenReleaseMetadataAlignmentTest \
-            -Dsurefire.failIfNoSpecifiedTests=false \
-            -Dregelsuche.expectedDevelopmentVersion="$DEVELOPMENT_VERSION" test
-
-      - name: Validate curated release notes
-        if: steps.release-state.outputs.publication_required == 'true'
-        env:
-          VERSION: ${{ steps.release-state.outputs.release_version }}
-          EXISTING_TAG: ${{ steps.release-state.outputs.tag_exists }}
-        run: |
-          set -euo pipefail
-          if [[ -f maven-build-contract/src/test/java/de/regelsuche/build/MavenCuratedReleaseNotesTest.java ]]; then
-            # Current releases use the same Maven/JUnit authority as the build contract.
-            mvn --batch-mode --no-transfer-progress -pl maven-build-contract -am \
-              -Dtest=MavenCuratedReleaseNotesTest \
-              -Dsurefire.failIfNoSpecifiedTests=false \
-              -Dregelsuche.expectedCuratedReleaseNotesVersion="$VERSION" test
-          else
-            # Historic-tag recovery only. Missing Java authority on a fresh release is fatal.
-            if [[ "$EXISTING_TAG" != 'true' ]]; then
-              echo "::error::Missing Maven curated release-notes verifier in a new release" >&2
-              exit 1
-            fi
-            NOTES="docs/releases/${VERSION}.md"
-            if [[ ! -s "$NOTES" ]]; then
-              echo "::error::Missing curated release notes: ${NOTES}"
-              exit 1
-            fi
-            if [[ "$(head -n 1 "$NOTES" | tr -d '\r')" != "# Regelsuche ${VERSION}" ]]; then
-              echo "::error::Curated release notes must start with '# Regelsuche ${VERSION}'"
-              exit 1
-            fi
-            git diff --check -- "$NOTES"
-          fi
+            -Dtest=MavenReleasePreparationTest#configuredPreparation \
+            -Dregelsuche.releasePreparation.operation=verify \
+            -Dregelsuche.releasePreparation.version="$VERSION" test
 
       - name: Check Maven Central credentials
-        if: >-
-          steps.release-state.outputs.publish_central == 'true'
-          && steps.release-state.outputs.dry_run != 'true'
+        if: inputs.publish_maven_central == true
         env:
           CENTRAL_USERNAME: ${{ secrets.CENTRAL_USERNAME }}
           CENTRAL_PASSWORD: ${{ secrets.CENTRAL_PASSWORD }}
           MAVEN_GPG_KEY: ${{ secrets.MAVEN_GPG_KEY }}
         run: |
           set -euo pipefail
-          missing=0
           for name in CENTRAL_USERNAME CENTRAL_PASSWORD MAVEN_GPG_KEY; do
             if [[ -z "${!name}" ]]; then
               echo "::error::Missing repository secret $name"
-              missing=1
+              exit 1
             fi
           done
-          exit "$missing"
 
-      - name: Qualify complete CI for the exact main source
-        id: release-qualification
-        if: >-
-          steps.release-state.outputs.publication_required == 'true'
-          && steps.release-state.outputs.skip_tests != 'true'
-          && steps.release-state.outputs.tag_exists != 'true'
+      - name: Bootstrap extension at the current development version
+        run: |
+          set -euo pipefail
+          mvn --batch-mode --no-transfer-progress -pl maven-build-contract -am -DskipTests install
+          cp target/release-preparation/release.properties release.properties
+
+      - name: Publish the already merged prepared tag
         env:
-          SOURCE_COMMIT: ${{ steps.release-state.outputs.source_commit }}
+          VERSION: ${{ inputs.release_version }}
         run: |
           set -euo pipefail
-          mvn --batch-mode --no-transfer-progress -pl maven-build-contract -am \
-            -Dtest=MavenReleaseCiQualificationTest#qualifyConfiguredMain \
-            -Dsurefire.failIfNoSpecifiedTests=false \
-            -Dregelsuche.releaseCi.qualify=true \
-            -Dregelsuche.releaseCi.sourceRevision="$SOURCE_COMMIT" test
-          test -s build/reports/release-ci-qualification/qualification.json
-
-      - name: Retain authenticated main CI qualification
-        if: steps.release-qualification.outputs.qualified == 'true'
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
-        with:
-          name: release-ci-qualification
-          path: build/reports/release-ci-qualification/qualification.json
-          if-no-files-found: error
-
-      # Existing-tag recovery retains its full checkout verification, including
-      # tags created before the authenticated main-CI consumer was introduced.
-      - name: Set up Gradle compatibility gate
-        if: >-
-          steps.release-state.outputs.publication_required == 'true'
-          && steps.release-state.outputs.skip_tests != 'true'
-          && steps.release-qualification.outputs.qualified != 'true'
-        uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
-        with:
-          cache-cleanup: on-success
-
-      - name: Install checkout prerequisites
-        if: >-
-          steps.release-state.outputs.publication_required == 'true'
-          && steps.release-state.outputs.skip_tests != 'true'
-          && steps.release-qualification.outputs.qualified != 'true'
-        run: |
-          set -euo pipefail
-          sudo apt-get update
-          sudo apt-get install -y --no-install-recommends \
-            patchelf=0.14.3-1 \
-            python3-venv \
-            z3=4.8.12-1
-          ./gradlew --no-daemon \
-            :app:installPlaywrightHostDependencies \
-            --console=plain
-
-      - name: Run checkout-owned compatibility verification
-        if: >-
-          steps.release-state.outputs.publication_required == 'true'
-          && steps.release-state.outputs.skip_tests != 'true'
-          && steps.release-qualification.outputs.qualified != 'true'
-        run: |
-          set -euo pipefail
-          mkdir -p build/logs
-          set -o pipefail
-          env -u GITHUB_SHA ./gradlew \
-            --no-daemon \
-            --no-configuration-cache \
-            ciCheck \
-            --console=plain \
-            --stacktrace \
-            2>&1 | tee build/logs/release-ci-check.log
-
-      - name: Verify the complete Maven product and Docker contract
-        if: >-
-          steps.release-state.outputs.publication_required == 'true'
-          && steps.release-state.outputs.skip_tests != 'true'
-          && steps.release-qualification.outputs.qualified != 'true'
-        run: |
-          set -euo pipefail
-          mvn --batch-mode --no-transfer-progress -Pfull,sdk-release verify
-
-      - name: Retain Maven release-readiness evidence
-        if: >-
-          always() && !cancelled()
-          && steps.release-state.outputs.publication_required == 'true'
-          && steps.release-state.outputs.skip_tests != 'true'
-          && steps.release-qualification.outputs.qualified != 'true'
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
-        with:
-          name: maven-release-readiness-verification
-          path: |
-            app/target/reports/hidden-rule-pilot/**
-            regelsuche-quality-aggregate/target/reports/release-readiness-qualified/**
-          if-no-files-found: warn
-
-      - name: Run emergency assembly-only verification
-        if: >-
-          steps.release-state.outputs.publication_required == 'true'
-          && steps.release-state.outputs.skip_tests == 'true'
-        env:
-          VERSION: ${{ steps.release-state.outputs.release_version }}
-        run: |
-          set -euo pipefail
-          mvn --batch-mode --no-transfer-progress \
-            -DreleaseVersion="$VERSION" \
-            -DskipTests \
-            package
-
-      - name: Verify checkout remains unchanged
-        if: steps.release-state.outputs.publication_required == 'true'
-        run: |
-          set -euo pipefail
-          STATUS=$(git status --porcelain --untracked-files=all)
-          if [[ -n "$STATUS" ]]; then
-            echo "::error::Verification changed checkout-owned files"
-            printf '%s\n' "$STATUS"
-            git diff --stat
-            git diff --check
+          REMOTE_TAG=$(git ls-remote origin "refs/tags/v${VERSION}" | cut -f1)
+          LOCAL_TAG=$(git rev-parse "refs/tags/v${VERSION}")
+          if [[ -n "$REMOTE_TAG" && "$REMOTE_TAG" != "$LOCAL_TAG" ]]; then
+            echo '::error::Existing release tag differs from the merged preparation'
             exit 1
           fi
+          git push origin "refs/tags/v${VERSION}"
 
-      - name: Prepare release metadata commit
-        if: >-
-          steps.release-state.outputs.publication_required == 'true'
-          && steps.release-state.outputs.tag_exists != 'true'
+      - name: Maven perform builds fresh release distributions from the tag
         env:
-          VERSION: ${{ steps.release-state.outputs.release_version }}
+          VERSION: ${{ inputs.release_version }}
+          RELEASE_COMMIT: ${{ steps.prepared.outputs.release_commit }}
         run: |
           set -euo pipefail
-          git config user.name 'github-actions[bot]'
-          git config user.email 'github-actions[bot]@users.noreply.github.com'
-          mvn --batch-mode --no-transfer-progress -pl maven-build-contract -am \
-            -Dtest=MavenReleaseMetadataTransitionTest#executeRequestedTransition \
-            -Dsurefire.failIfNoSpecifiedTests=false -Dregelsuche.releaseMetadata.operation=release \
-            -Dregelsuche.releaseMetadata.version="$VERSION" test
-          git add -- \
-            CITATION.cff \
-            CITATION.md \
-            .zenodo.json \
-            codemeta.json \
-            release.properties \
-            app/src/main/resources/web/openapi/openapi.json \
-            pom.xml \
-            */pom.xml
-          git diff --cached --check
-          if git diff --cached --quiet; then
-            echo "::error::Release metadata update produced no commit"
-            exit 1
-          fi
-          git commit -m "Release version ${VERSION}"
+          SOURCE_EPOCH=$(git show -s --format=%ct "$RELEASE_COMMIT")
+          # Only the application and public SDK closure are packaging inputs. The
+          # separately qualified full-reactor authorities must not run again here.
+          mvn --batch-mode --no-transfer-progress release:perform \
+            -DlocalCheckout=true -DworkingDirectory="$PWD/target/release-checkout" \
+            -Dgoals='clean install' -DreleaseProfiles=full,sdk-release \
+            -Darguments="-pl :regelsuche-app,:regelsuche-discovery-sdk,:regelsuche-optimization-sdk,:regelsuche-plugin-api,:regelsuche-extension-api,:regelsuche-extension-runtime,:regelsuche-bom -am -DskipTests -Dproject.build.outputTimestamp=${SOURCE_EPOCH}"
+          test "$(git -C target/release-checkout rev-parse HEAD)" = "$RELEASE_COMMIT"
 
       - name: Validate release metadata and Maven versions
-        if: >-
-          steps.release-state.outputs.publication_required == 'true'
-          || steps.release-state.outputs.tag_exists == 'true'
+        working-directory: target/release-checkout
         env:
-          VERSION: ${{ steps.release-state.outputs.release_version }}
-          EXISTING_TAG: ${{ steps.release-state.outputs.tag_exists }}
+          VERSION: ${{ inputs.release_version }}
         run: |
           set -euo pipefail
-          # Newer source trees own this read-only check through Maven/JUnit.
-          # Older already-published tags lack the Java verifier and must stay
-          # replayable without changing their historical source.
-          if [[ -f maven-build-contract/src/test/java/de/regelsuche/build/MavenReleaseMetadataAlignmentTest.java ]]; then
-            mvn --batch-mode --no-transfer-progress -pl maven-build-contract -am \
-              -Dtest=MavenReleaseMetadataAlignmentTest \
-              -Dsurefire.failIfNoSpecifiedTests=false \
-              -Dregelsuche.expectedDevelopmentVersion="$VERSION" test
-          else
-            # The Python compatibility check is allowed only when replaying an
-            # already-existing tag that predates the Java verifier. A fresh
-            # release must fail closed if Maven/JUnit authority is absent.
-            if [[ "$EXISTING_TAG" != 'true' ]]; then
-              echo "::error::Missing Maven release metadata verifier in a new release" >&2
-              exit 1
-            fi
-            python3 .github/scripts/update-release-metadata.py "$VERSION" --check
-          fi
+          mvn --batch-mode --no-transfer-progress -pl maven-build-contract -am \
+            -Dtest=MavenReleaseMetadataAlignmentTest,MavenCuratedReleaseNotesTest \
+            -Dregelsuche.expectedDevelopmentVersion="$VERSION" \
+            -Dregelsuche.expectedCuratedReleaseNotesVersion="$VERSION" test
           test -z "$(git status --porcelain --untracked-files=all)"
 
-      - name: Build Maven release distributions
-        if: steps.release-state.outputs.publication_required == 'true'
+      - name: Package independent Java SDK distributions from performed artifacts
+        working-directory: target/release-checkout
         env:
-          VERSION: ${{ steps.release-state.outputs.release_version }}
+          VERSION: ${{ inputs.release_version }}
         run: |
           set -euo pipefail
-          mvn --batch-mode --no-transfer-progress \
-            -DreleaseVersion="$VERSION" \
-            -DskipTests \
-            package
-
-      - name: Build independent Java SDK distribution
-        if: steps.release-state.outputs.publication_required == 'true'
-        env:
-          VERSION: ${{ steps.release-state.outputs.release_version }}
-          EXISTING_TAG: ${{ steps.release-state.outputs.tag_exists }}
-        run: |
-          set -euo pipefail
-          # Old tags predate the SDK archive contract and remain replayable.
-          if [[ -f config/sdk/public-api.json ]]; then
-            SDK_REPOSITORY="${RUNNER_TEMP}/regelsuche-sdk-release-repository"
-            SDK_SOURCE_EPOCH=$(git show -s --format=%ct HEAD)
-            mvn --batch-mode --no-transfer-progress -Psdk-release \
-              -pl regelsuche-discovery-sdk,regelsuche-optimization-sdk,regelsuche-plugin-api,regelsuche-extension-api,regelsuche-extension-runtime,regelsuche-bom -am \
-              -Dproject.build.outputTimestamp="$SDK_SOURCE_EPOCH" \
-              -Dmaven.repo.local="$SDK_REPOSITORY" -DskipTests clean install
-            if [[ -f maven-build-contract/src/test/java/de/regelsuche/build/StudentSdkArchive.java ]]; then
-              mvn --batch-mode --no-transfer-progress -pl maven-build-contract -am \
-                -Dtest=MavenStudentSdkArchiveTest#packageConfiguredRepository \
-                -Dregelsuche.studentSdk.package=true \
-                "-Dregelsuche.studentSdk.repository=$SDK_REPOSITORY" \
-                "-Dregelsuche.studentSdk.version=$VERSION" \
-                "-Dregelsuche.studentSdk.output=$PWD/app/target/regelsuche-sdk-${VERSION}.zip" test
-            elif [[ "$EXISTING_TAG" == 'true' ]]; then
-              # Replay only an existing tag that predates the Java archive producer.
-              python3 -B scripts/package-student-sdk.py \
-                --repository "$SDK_REPOSITORY" --version "$VERSION" \
-                --output "app/target/regelsuche-sdk-${VERSION}.zip"
-            else
-              echo "::error::Missing Maven Student SDK archive producer in a new release" >&2
-              exit 1
-            fi
-
-            # Publish the existing qualified standalone runtime closure as well.
-            # Eclipse consumers can then copy released bytes instead of rebuilding
-            # a source-bound development artifact after publication.
-            SDK_DEPENDENCIES="${RUNNER_TEMP}/regelsuche-optimization-release-dependencies"
-            SDK_STANDALONE="${RUNNER_TEMP}/regelsuche-optimization-release"
-            mvn --batch-mode --no-transfer-progress \
-              -Dmaven.repo.local="$SDK_REPOSITORY" \
-              -pl regelsuche-optimization-sdk dependency:copy-dependencies \
-              -DincludeScope=runtime -DexcludeGroupIds=io.github.carstenartur \
-              -DoutputDirectory="$SDK_DEPENDENCIES"
-            if [[ -f maven-build-contract/src/test/java/de/regelsuche/build/OptimizationSdkArchive.java ]]; then
-              mvn --batch-mode --no-transfer-progress -pl maven-build-contract -am \
-                -Dtest=MavenOptimizationSdkDistributionTest#packageConfiguredDistribution \
-                -Dregelsuche.sdk.packageOptimization=true \
-                "-Dregelsuche.sdk.optimizationRepository=$SDK_REPOSITORY" \
-                "-Dregelsuche.sdk.optimizationDependencies=$SDK_DEPENDENCIES" \
-                "-Dregelsuche.sdk.optimizationOutput=$SDK_STANDALONE" test
-            elif [[ "$EXISTING_TAG" == 'true' ]]; then
-              # Replay only existing tags that predate the Java optimizer archive.
-              python3 -B scripts/package-optimization-sdk.py \
-                --external-dependencies "$SDK_DEPENDENCIES" \
-                --output "$SDK_STANDALONE" --java-home "$JAVA_HOME"
-            else
-              echo "::error::Missing Maven optimizer SDK archive producer in a new release" >&2
-              exit 1
-            fi
-            source_revision=$(git rev-parse HEAD)
-            standalone_version="${VERSION}-issue1657-${source_revision:0:12}"
-            cp "$SDK_STANDALONE/regelsuche-optimization-sdk-${standalone_version}.zip" \
-              "app/target/regelsuche-optimization-sdk-${VERSION}.zip"
-          fi
+          # perform installed these exact, freshly rebuilt versioned artifacts already.
+          # Packaging selects their declared closure; it does not rebuild SDK modules again.
+          SDK_REPOSITORY="$HOME/.m2/repository"
+          mvn --batch-mode --no-transfer-progress -pl maven-build-contract -am \
+            -Dtest=MavenStudentSdkArchiveTest#packageConfiguredRepository \
+            -Dregelsuche.studentSdk.package=true \
+            -Dregelsuche.studentSdk.repository="$SDK_REPOSITORY" \
+            -Dregelsuche.studentSdk.version="$VERSION" \
+            -Dregelsuche.studentSdk.output="$PWD/app/target/regelsuche-sdk-${VERSION}.zip" test
+          SDK_DEPENDENCIES="${RUNNER_TEMP}/regelsuche-optimization-release-dependencies"
+          SDK_STANDALONE="${RUNNER_TEMP}/regelsuche-optimization-release"
+          mvn --batch-mode --no-transfer-progress -pl regelsuche-optimization-sdk dependency:copy-dependencies \
+            -DincludeScope=runtime -DexcludeGroupIds=io.github.carstenartur \
+            -DoutputDirectory="$SDK_DEPENDENCIES"
+          mvn --batch-mode --no-transfer-progress -pl maven-build-contract -am \
+            -Dtest=MavenOptimizationSdkDistributionTest#packageConfiguredDistribution \
+            -Dregelsuche.sdk.packageOptimization=true \
+            -Dregelsuche.sdk.optimizationRepository="$SDK_REPOSITORY" \
+            -Dregelsuche.sdk.optimizationDependencies="$SDK_DEPENDENCIES" \
+            -Dregelsuche.sdk.optimizationOutput="$SDK_STANDALONE" test
+          source_revision=$(git rev-parse HEAD)
+          standalone_version="${VERSION}-issue1657-${source_revision:0:12}"
+          cp "$SDK_STANDALONE/regelsuche-optimization-sdk-${standalone_version}.zip" \
+            "app/target/regelsuche-optimization-sdk-${VERSION}.zip"
 
       - name: Collect and inspect release artifacts
-        if: steps.release-state.outputs.publication_required == 'true'
         id: artifacts
+        working-directory: target/release-checkout
         env:
-          VERSION: ${{ steps.release-state.outputs.release_version }}
-          TAG: ${{ steps.release-state.outputs.tag }}
-          SOURCE_COMMIT: ${{ steps.release-state.outputs.source_commit }}
-          CI_QUALIFIED: ${{ steps.release-qualification.outputs.qualified }}
+          VERSION: ${{ inputs.release_version }}
+          TAG: v${{ inputs.release_version }}
+          SOURCE_COMMIT: ${{ steps.prepared.outputs.source_commit }}
+          CI_QUALIFIED: 'true'
         run: |
           set -euo pipefail
-
-          validate_archive_root() {
-            local format="$1"
-            local archive="$2"
-            local expected_prefix="$3"
-            local entries entry
-            if [[ "$format" == 'zip' ]]; then
-              entries=$(unzip -Z1 "$archive")
-            else
-              entries=$(tar -tf "$archive")
-            fi
-            if [[ -z "$entries" ]]; then
-              echo "::error::Archive is empty: $archive"
-              return 1
-            fi
-            while IFS= read -r entry; do
-              if [[ "$entry" != "${expected_prefix}"* ]]; then
-                echo "::error::Archive entry outside ${expected_prefix}: ${entry}"
-                return 1
-              fi
-            done <<< "$entries"
-          }
 
           rm -rf release-artifacts
           mkdir -p release-artifacts
@@ -693,23 +406,56 @@ jobs:
             fi
           done
 
-          if ! unzip -p "$JAR" META-INF/MANIFEST.MF | tr -d '\r' |
-               grep -Fqx "Implementation-Version: ${VERSION}"; then
-            echo "::error::Application JAR does not expose Implementation-Version ${VERSION}"
-            exit 1
-          fi
-          validate_archive_root zip "$ZIP" "regelsuche-${VERSION}/"
-          validate_archive_root tar "$TAR" "regelsuche-${VERSION}/"
+          # Inspect archive metadata and bytes without extracting or executing members.
+          # Isolated mode keeps checkout files and PYTHONPATH out of stdlib imports.
+          python3 -I - "$VERSION" "$JAR" "$TAR" "$ZIP" <<'PY'
+          import sys
+          import tarfile
+          import zipfile
+          from pathlib import Path
+
+          version, jar_path, tar_path, zip_path = sys.argv[1:]
+
+          def require_members(path, members, prefix=None):
+              if not members:
+                  raise SystemExit(f"::error::Archive is empty: {path}")
+              if prefix is not None:
+                  for member in members:
+                      if not member.startswith(prefix):
+                          raise SystemExit(f"::error::Archive entry outside {prefix}: {member}")
+
+          def inspect_zip(path, prefix=None, check_crc=False):
+              with zipfile.ZipFile(path, "r") as archive:
+                  require_members(path, archive.namelist(), prefix)
+                  if check_crc:
+                      invalid = archive.testzip()
+                      if invalid is not None:
+                          raise SystemExit(f"::error::Invalid ZIP member in {path}: {invalid}")
+
+          try:
+              with zipfile.ZipFile(jar_path, "r") as archive:
+                  manifest = archive.read("META-INF/MANIFEST.MF").replace(b"\r", b"").split(b"\n")
+                  if f"Implementation-Version: {version}".encode() not in manifest:
+                      raise SystemExit(f"::error::Application JAR does not expose Implementation-Version {version}")
+              inspect_zip(zip_path, f"regelsuche-{version}/")
+              with tarfile.open(tar_path, "r:*") as archive:
+                  members = [member.name.rstrip("/") + "/" if member.isdir() else member.name
+                             for member in archive.getmembers()]
+                  require_members(tar_path, members, f"regelsuche-{version}/")
+              if Path("config/sdk/public-api.json").is_file():
+                  inspect_zip(f"app/target/regelsuche-sdk-{version}.zip", f"regelsuche-sdk-{version}/")
+                  inspect_zip(f"app/target/regelsuche-optimization-sdk-{version}.zip", check_crc=True)
+          except Exception as error:
+              raise SystemExit(f"::error::Invalid release archive: {error}") from error
+          PY
 
           cp "$JAR" "$TAR" "$ZIP" release-artifacts/
           if [[ -f config/sdk/public-api.json ]]; then
             SDK="app/target/regelsuche-sdk-${VERSION}.zip"
             test -s "$SDK"
-            validate_archive_root zip "$SDK" "regelsuche-sdk-${VERSION}/"
             cp "$SDK" release-artifacts/
             OPTIMIZATION_SDK="app/target/regelsuche-optimization-sdk-${VERSION}.zip"
             test -s "$OPTIMIZATION_SDK"
-            unzip -tq "$OPTIMIZATION_SDK"
             cp "$OPTIMIZATION_SDK" release-artifacts/
           fi
           {
@@ -720,12 +466,12 @@ jobs:
             echo "release_commit=$(git rev-parse HEAD)"
             echo "release_notes_file=${NOTES}"
             echo "release_notes_sha256=$(sha256sum "$NOTES" | awk '{print $1}')"
-            echo "release_properties_sha256=$(sha256sum release.properties | awk '{print $1}')"
+            echo "product_version_sha256=$(sha256sum product-version.properties | awk '{print $1}')"
             echo "openapi_sha256=$(sha256sum app/src/main/resources/web/openapi/openapi.json | awk '{print $1}')"
             echo "root_pom_sha256=$(sha256sum pom.xml | awk '{print $1}')"
             if [[ "$CI_QUALIFIED" == 'true' ]]; then
-              test -s build/reports/release-ci-qualification/qualification.json
-              printf 'ci_qualification=%s\n' "$(cat build/reports/release-ci-qualification/qualification.json)"
+              test -s ../release-preparation/qualification.json
+              printf 'ci_qualification=%s\n' "$(cat ../release-preparation/qualification.json)"
             fi
           } > release-artifacts/RELEASE-MANIFEST.txt
           (
@@ -744,52 +490,67 @@ jobs:
           echo "name=regelsuche-${VERSION}-artifacts" >> "$GITHUB_OUTPUT"
 
       - name: Retain release artifacts
-        if: steps.release-state.outputs.publication_required == 'true'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: ${{ steps.artifacts.outputs.name }}
-          path: release-artifacts/**
+          path: target/release-checkout/release-artifacts/**
           if-no-files-found: error
 
-      - name: Create and push release tag
-        if: >-
-          steps.release-state.outputs.publication_required == 'true'
-          && steps.release-state.outputs.dry_run != 'true'
-          && steps.release-state.outputs.tag_exists != 'true'
-        env:
-          TAG: ${{ steps.release-state.outputs.tag }}
-          VERSION: ${{ steps.release-state.outputs.release_version }}
-        run: |
-          set -euo pipefail
-          git tag -a "$TAG" -m "Release $VERSION"
-          git push origin "$TAG"
-
-      - name: Publish Java SDK libraries to Maven Central
-        if: >-
-          steps.release-state.outputs.publish_central == 'true'
-          && steps.release-state.outputs.dry_run != 'true'
+      - name: Maven perform publishes only the Java SDK closure to Central
+        if: inputs.publish_maven_central == true
         env:
           CENTRAL_USERNAME: ${{ secrets.CENTRAL_USERNAME }}
           CENTRAL_PASSWORD: ${{ secrets.CENTRAL_PASSWORD }}
           MAVEN_GPG_KEY: ${{ secrets.MAVEN_GPG_KEY }}
           MAVEN_GPG_PASSPHRASE: ${{ secrets.MAVEN_GPG_PASSPHRASE }}
+          RELEASE_COMMIT: ${{ steps.prepared.outputs.release_commit }}
         run: |
           set -euo pipefail
-          SOURCE_EPOCH=$(git show -s --format=%ct HEAD)
-          mvn --batch-mode --no-transfer-progress -Psdk-release,maven-central \
-            -pl :regelsuche-discovery-sdk,:regelsuche-optimization-sdk,:regelsuche-plugin-api,:regelsuche-extension-api,:regelsuche-extension-runtime,:regelsuche-bom -am \
-            -Dproject.build.outputTimestamp="$SOURCE_EPOCH" \
-            -Dgpg.signer=bc -Dcentral.skipUpload=false \
-            -Dcentral.autoPublish=true -Dcentral.waitUntil=published clean deploy
+          # Apache perform owns the fresh tag checkout and the deployment invocation.
+          # Keep the published closure identical to the existing SDK Central contract.
+          cp target/release-preparation/release.properties release.properties
+          SOURCE_EPOCH=$(git show -s --format=%ct "$RELEASE_COMMIT")
+          mvn --batch-mode --no-transfer-progress release:perform \
+            -DlocalCheckout=true -DworkingDirectory="$PWD/target/central-checkout" \
+            -Dgoals='clean deploy' -DreleaseProfiles=sdk-release,maven-central \
+            -Darguments="-pl :regelsuche-discovery-sdk,:regelsuche-optimization-sdk,:regelsuche-plugin-api,:regelsuche-extension-api,:regelsuche-extension-runtime,:regelsuche-bom -am -DskipTests -Dproject.build.outputTimestamp=${SOURCE_EPOCH} -Dgpg.signer=bc -Dcentral.skipUpload=false -Dcentral.autoPublish=true -Dcentral.waitUntil=published"
+
+      - name: Create GitHub Release
+        working-directory: target/release-checkout
+        env:
+          VERSION: ${{ inputs.release_version }}
+        run: |
+          set -euo pipefail
+          gh release create "v${VERSION}" --repo "$GITHUB_REPOSITORY" --verify-tag \
+            --title "Regelsuche ${VERSION}" --notes-file "docs/releases/${VERSION}.md" release-artifacts/*
+
+      - name: Verify published release assets and notes
+        working-directory: target/release-checkout
+        env:
+          VERSION: ${{ inputs.release_version }}
+        run: |
+          set -euo pipefail
+          EXPECTED=$(printf '%s\n' RELEASE-MANIFEST.txt SHA256SUMS.txt \
+            "regelsuche-${VERSION}.jar" "regelsuche-${VERSION}.tar" "regelsuche-${VERSION}.zip" \
+            "regelsuche-sdk-${VERSION}.zip" "regelsuche-optimization-sdk-${VERSION}.zip" | sort)
+          ACTUAL=$(gh release view "v${VERSION}" --repo "$GITHUB_REPOSITORY" --json assets --jq '.assets[].name' | sort)
+          test "$ACTUAL" = "$EXPECTED"
+          EXPECTED_NOTES=$(cat "docs/releases/${VERSION}.md")
+          ACTUAL_NOTES=$(gh release view "v${VERSION}" --repo "$GITHUB_REPOSITORY" --json body --jq '.body')
+          if [[ "$ACTUAL_NOTES" != "$EXPECTED_NOTES" ]]; then
+            echo "::error::Published release body differs from docs/releases/${VERSION}.md"
+            exit 1
+          fi
+          test "$(gh release view "v${VERSION}" --repo "$GITHUB_REPOSITORY" --json isDraft --jq '.isDraft')" = false
+          test "$(gh release view "v${VERSION}" --repo "$GITHUB_REPOSITORY" --json isPrerelease --jq '.isPrerelease')" = false
 
       - name: Update maintenance branch
-        if: steps.release-state.outputs.dry_run != 'true'
         env:
-          TAG: ${{ steps.release-state.outputs.tag }}
-          BRANCH: ${{ steps.release-state.outputs.maintenance_branch }}
-          VERSION: ${{ steps.release-state.outputs.release_version }}
+          TAG: v${{ inputs.release_version }}
+          VERSION: ${{ inputs.release_version }}
         run: |
           set -euo pipefail
+          BRANCH="maintenance/${VERSION%.*}.x"
           if ! git rev-parse --verify "${TAG}^{commit}" >/dev/null 2>&1; then
             git fetch --force origin "refs/tags/${TAG}:refs/tags/${TAG}"
           fi
@@ -812,169 +573,15 @@ jobs:
               origin "${TARGET_SHA}:refs/heads/${BRANCH}"
           fi
 
-      - name: Create GitHub Release
-        if: >-
-          steps.release-state.outputs.publication_required == 'true'
-          && steps.release-state.outputs.dry_run != 'true'
-          && steps.release-state.outputs.release_exists != 'true'
-        env:
-          TAG: ${{ steps.release-state.outputs.tag }}
-          VERSION: ${{ steps.release-state.outputs.release_version }}
-        run: |
-          set -euo pipefail
-          gh release create "$TAG" \
-            --repo "$GITHUB_REPOSITORY" \
-            --verify-tag \
-            --title "Regelsuche ${VERSION}" \
-            --notes-file "docs/releases/${VERSION}.md" \
-            release-artifacts/*
-
-      - name: Verify published GitHub Release
-        if: steps.release-state.outputs.dry_run != 'true'
-        id: published-release
-        env:
-          TAG: ${{ steps.release-state.outputs.tag }}
-          VERSION: ${{ steps.release-state.outputs.release_version }}
-        run: |
-          set -euo pipefail
-          EXPECTED=$(printf '%s\n' \
-            RELEASE-MANIFEST.txt \
-            SHA256SUMS.txt \
-            "regelsuche-${VERSION}.jar" \
-            "regelsuche-${VERSION}.tar" \
-            "regelsuche-${VERSION}.zip" | sort)
-
-          if [[ -f config/sdk/public-api.json ]]; then
-            EXPECTED=$(printf '%s\n' "$EXPECTED" \
-              "regelsuche-sdk-${VERSION}.zip" \
-              "regelsuche-optimization-sdk-${VERSION}.zip" | sort)
-          fi
-
-          ACTUAL=''
-          for attempt in {1..10}; do
-            if CANDIDATE=$(gh release view "$TAG" \
-              --repo "$GITHUB_REPOSITORY" \
-              --json assets \
-              --jq '.assets[].name' 2>/dev/null); then
-              ACTUAL=$(printf '%s\n' "$CANDIDATE" | sort)
-              if [[ "$ACTUAL" == "$EXPECTED" ]]; then
-                break
-              fi
-            else
-              ACTUAL=''
-            fi
-            sleep 2
-          done
-          if [[ "$ACTUAL" != "$EXPECTED" ]]; then
-            echo "::error::Published asset set differs from the release contract"
-            echo 'Expected:'
-            printf '%s\n' "$EXPECTED"
-            echo 'Actual:'
-            printf '%s\n' "$ACTUAL"
-            exit 1
-          fi
-
-          EXPECTED_NOTES=$(cat "docs/releases/${VERSION}.md")
-          ACTUAL_NOTES=$(gh release view "$TAG" \
-            --repo "$GITHUB_REPOSITORY" \
-            --json body \
-            --jq '.body')
-          if [[ "$ACTUAL_NOTES" != "$EXPECTED_NOTES" ]]; then
-            echo "::error::Published release body differs from docs/releases/${VERSION}.md"
-            exit 1
-          fi
-
-          if [[ "$(gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json isDraft --jq '.isDraft')" != false ]]; then
-            echo "::error::Release ${TAG} is still a draft"
-            exit 1
-          fi
-          if [[ "$(gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json isPrerelease --jq '.isPrerelease')" != false ]]; then
-            echo "::error::Release ${TAG} was unexpectedly marked as a prerelease"
-            exit 1
-          fi
-          URL=$(gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json url --jq '.url')
-          echo "release_url=$URL" >> "$GITHUB_OUTPUT"
-
-      # Keep Docker-owned build output untouched; see docs/release-follow-up-isolation.md.
-      - name: Restore authoritative main for follow-up
-        if: >-
-          steps.release-state.outputs.dry_run != 'true'
-          && steps.release-state.outputs.managed_release == 'true'
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          fetch-depth: 0
-          ref: main
-          path: .release-follow-up
-
-      - name: Prepare next development metadata
-        id: next-development
-        if: >-
-          steps.release-state.outputs.dry_run != 'true'
-          && steps.release-state.outputs.managed_release == 'true'
-        working-directory: .release-follow-up
-        env:
-          RELEASE_VERSION: ${{ steps.release-state.outputs.release_version }}
-          NEXT_VERSION: ${{ steps.release-state.outputs.next_version }}
-        run: |
-          set -euo pipefail
-          mvn --batch-mode --no-transfer-progress -pl maven-build-contract -am \
-            -Dtest=MavenReleaseMetadataTransitionTest#executeRequestedTransition \
-            -Dsurefire.failIfNoSpecifiedTests=false -Dregelsuche.releaseMetadata.operation=follow-up \
-            -Dregelsuche.releaseMetadata.predecessor="$RELEASE_VERSION" \
-            -Dregelsuche.releaseMetadata.version="$NEXT_VERSION" test
-          git diff --check
-
-      - name: Open next development metadata PR
-        if: steps.next-development.outputs.required == 'true'
-        uses: peter-evans/create-pull-request@3ffccacd46053766916f087ce41d627c0b8cf2d1 # v8
-        with:
-          path: .release-follow-up
-          branch: release/prepare-next-${{ steps.release-state.outputs.next_version }}
-          base: main
-          delete-branch: false
-          commit-message: Prepare next development version ${{ steps.release-state.outputs.next_version }}
-          title: Prepare next development version ${{ steps.release-state.outputs.next_version }}
-          body: |
-            Automated follow-up after release ${{ steps.release-state.outputs.release_version }}.
-
-            Changes:
-            - update release.properties
-            - update CITATION.cff
-            - update CITATION.md
-            - update .zenodo.json
-            - update codemeta.json
-            - update embedded OpenAPI info.version
-            - update the Maven reactor and every module POM
-            - remove release-only date metadata from the development snapshot
-          add-paths: |
-            CITATION.cff
-            CITATION.md
-            .zenodo.json
-            codemeta.json
-            release.properties
-            app/src/main/resources/web/openapi/openapi.json
-            pom.xml
-            */pom.xml
-
       - name: Release summary
         if: always()
+        env:
+          VERSION: ${{ inputs.release_version }}
+          NEXT_VERSION: ${{ steps.prepared.outputs.next }}
+          RELEASE_COMMIT: ${{ steps.prepared.outputs.release_commit }}
         run: |
           {
-            echo "## Release workflow";
-            echo "";
-            echo "| Field | Value |";
-            echo "|-------|-------|";
-            echo "| Trigger | ${{ steps.release-state.outputs.release_trigger }} |";
-            echo "| Version | ${{ steps.release-state.outputs.release_version }} |";
-            echo "| Tag | ${{ steps.release-state.outputs.tag }} |";
-            echo "| Existing tag at start | ${{ steps.release-state.outputs.tag_exists }} |";
-            echo "| Existing GitHub Release at start | ${{ steps.release-state.outputs.release_exists }} |";
-            echo "| Publication required | ${{ steps.release-state.outputs.publication_required }} |";
-            echo "| Next development version | ${{ steps.release-state.outputs.next_version }} |";
-            echo "| Maintenance branch | ${{ steps.release-state.outputs.maintenance_branch }} |";
-            echo "| Curated notes | docs/releases/${{ steps.release-state.outputs.release_version }}.md |";
-            echo "| Dry run | ${{ steps.release-state.outputs.dry_run }} |";
-            echo "| Tests skipped | ${{ steps.release-state.outputs.skip_tests }} |";
-            echo "| Qualified main CI run | ${{ steps.release-qualification.outputs.run_id }} |";
-            echo "| GitHub Release | ${{ steps.published-release.outputs.release_url }} |";
+            echo '## Maven release publication'
+            echo "Release: ${VERSION}; immutable release commit: ${RELEASE_COMMIT}."
+            echo "Development ${NEXT_VERSION} was merged before this publication."
           } >> "$GITHUB_STEP_SUMMARY"

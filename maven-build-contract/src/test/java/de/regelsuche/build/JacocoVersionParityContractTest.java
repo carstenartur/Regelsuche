@@ -2,51 +2,54 @@ package de.regelsuche.build;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.HashSet;
-import java.util.regex.Pattern;
+import java.util.List;
 import org.junit.jupiter.api.Test;
 
 /** Measuring and rendering with different analyzers changes filtered counters. */
 class JacocoVersionParityContractTest {
-    private static final Pattern TOOL = Pattern.compile("toolVersion\\s*=\\s*['\"]([^'\"]+)['\"]");
-    private static final Pattern REPORT = Pattern.compile("org\\.jacoco:org\\.jacoco\\.report:([^'\"]+)");
-
     @Test void allMeasurementAndRenderingAnalyzersUseTheSamePinnedVersion() throws Exception {
         Path root = MavenPomTestSupport.repositoryRoot();
-        var properties = MavenPomTestSupport.directChild(
-                MavenPomTestSupport.parse(root.resolve("pom.xml")).getDocumentElement(), "properties");
-        String measured = MavenPomTestSupport.directChildTexts(properties, "jacoco.version").getFirst();
-        String rendered = MavenPomTestSupport.directChildTexts(properties, "jacoco.report.version").getFirst();
+        var parent = MavenVersionTestSupport.model(root.resolve("pom.xml"));
+        String measured = MavenVersionTestSupport.property(parent, "jacoco.version");
+        String rendered = MavenVersionTestSupport.property(parent, "jacoco.report.version");
         assertEquals(measured, rendered, "Maven measurement and report runtime must agree");
-        assertEquals(measured, version(REPORT, Files.readString(root.resolve("regelsuche-quality/build.gradle"))),
-                "Gradle aggregate renderer must agree with Maven");
+        MavenVersionTestSupport.managedPlugin(parent, "org.jacoco:jacoco-maven-plugin", "jacoco.version");
+        MavenVersionTestSupport.managedDependency(parent, "org.jacoco:org.jacoco.report", "jacoco.report.version");
+        var measurement = MavenVersionTestSupport.plugin(parent, "org.jacoco:jacoco-maven-plugin");
+        assertEquals(List.of("prepare-agent", "report"), MavenVersionTestSupport.elements(measurement, "goal")
+            .stream().map(n -> n.getTextContent().trim()).toList());
+        MavenVersionTestSupport.dependency(MavenVersionTestSupport.model(root.resolve("regelsuche-quality/pom.xml")),
+            "org.jacoco:org.jacoco.report");
         var checked = new HashSet<String>();
-        try (var modules = Files.list(root)) {
-            for (Path module : modules.filter(Files::isDirectory).sorted().toList()) {
-                Path build = module.resolve("build.gradle");
-                if (!Files.isRegularFile(build)) continue;
-                String source = Files.readString(build);
-                if (!source.contains("id 'jacoco'")) continue;
-                assertEquals(measured, version(TOOL, source), module.getFileName().toString());
-                checked.add(module.getFileName().toString());
+        for (Path pom : ReleaseMetadata.verifyPoms(root, ReleaseMetadata.version(root))) {
+            if (pom.equals(root.resolve("pom.xml"))) continue;
+            var module = MavenVersionTestSupport.model(pom);
+            var properties = MavenPomTestSupport.directChild(module, "properties");
+            if (properties != null) for (String property : List.of("jacoco.version", "jacoco.report.version"))
+                assertTrue(MavenPomTestSupport.directChildTexts(properties, property).isEmpty(),
+                    pom + " must inherit the one analyzer authority");
+            for (var plugin : MavenVersionTestSupport.coordinates(module, "plugin", "org.jacoco:jacoco-maven-plugin")) {
+                assertNull(MavenPomTestSupport.directChild(plugin, "version"), pom + " must inherit JaCoCo");
             }
+            for (var agent : MavenVersionTestSupport.coordinates(module, "artifactItem", "org.jacoco:org.jacoco.agent")) {
+                assertEquals("${jacoco.version}", MavenPomTestSupport.directChildText(agent, "version"),
+                    pom + " must stage the measured analyzer version in its container worker");
+            }
+            checked.add(pom.getParent().getFileName().toString());
         }
         assertTrue(checked.containsAll(java.util.Set.of("app", "regelsuche-core", "regelsuche-search")));
     }
 
-    @Test void duplicateOrMissingVersionPinsAreRejected() {
-        assertThrows(AssertionError.class, () -> version(TOOL, "jacoco {}"));
-        assertThrows(AssertionError.class, () -> version(TOOL, "toolVersion='one'\ntoolVersion='two'"));
-        assertEquals("fixture-version", version(TOOL, "jacoco { toolVersion = 'fixture-version' }"));
-    }
-
-    private static String version(Pattern pattern, String source) {
-        var matcher = pattern.matcher(source);
-        assertTrue(matcher.find(), "An explicit JaCoCo version pin is required");
-        String result = matcher.group(1);
-        assertFalse(matcher.find(), "JaCoCo version pin must be unambiguous");
-        return result;
+    @Test void duplicateOrMissingMavenVersionPinsAreRejected() throws Exception {
+        var parent = MavenVersionTestSupport.model(MavenPomTestSupport.repositoryRoot().resolve("pom.xml"));
+        var properties = MavenPomTestSupport.directChild(parent, "properties");
+        var pin = MavenPomTestSupport.directChild(properties, "jacoco.version");
+        properties.appendChild(pin.cloneNode(true));
+        assertThrows(AssertionError.class, () -> MavenVersionTestSupport.property(parent, "jacoco.version"));
+        properties.removeChild(pin);
+        properties.removeChild(MavenPomTestSupport.directChild(properties, "jacoco.version"));
+        assertThrows(AssertionError.class, () -> MavenVersionTestSupport.property(parent, "jacoco.version"));
     }
 }

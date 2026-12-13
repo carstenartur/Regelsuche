@@ -32,7 +32,6 @@ final class ReleaseCiQualification {
     static final String FINAL_JOB = "Checkout-local ciCheck";
     static final Map<String, String> AUTHORITIES = Map.ofEntries(
         Map.entry("preflight-contracts", "Fast build and workflow contracts"),
-        Map.entry("gradle-verification", "Checkout-local Gradle authority"),
         Map.entry("jmh-verification", "Isolated JMH authority"),
         Map.entry("sympy-runtime-verification", "Isolated SymPy runtime authority"),
         Map.entry("maven-product-verification", "Complete Maven product and Docker authority"),
@@ -131,7 +130,7 @@ final class ReleaseCiQualification {
 
     private static void finalSteps(JsonNode finalJob) {
         require(finalJob.required("steps").isArray(), "missing final authority steps");
-        for (String step : List.of("Verify complete cross-authority coverage and render standard JaCoCo pages",
+        for (String step : List.of("Verify complete Maven coverage and render standard JaCoCo pages",
                 "Collect complete checkout-owned quality acceptance evidence", "Retain quality acceptance index and bound source files",
                 "Record complete verification authority")) {
             var matches = finalJob.required("steps").valueStream().filter(item -> step.equals(item.path("name").textValue())).toList();

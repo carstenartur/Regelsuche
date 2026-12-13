@@ -17,6 +17,8 @@
   <properties><regelsuche.skipReleasedSdkConsumers>true</regelsuche.skipReleasedSdkConsumers></properties>
 
   <dependencies>
+    <!-- The public, hash-pinned upstream extractor release uses this exact parser version. -->
+    <dependency><groupId>org.eclipse.jdt</groupId><artifactId>org.eclipse.jdt.core</artifactId><scope>test</scope></dependency>
     <dependency><groupId>org.apache.commons</groupId><artifactId>commons-compress</artifactId><scope>test</scope></dependency>
     <dependency><groupId>org.eclipse.jgit</groupId><artifactId>org.eclipse.jgit</artifactId><scope>test</scope></dependency>
     <dependency>
@@ -77,6 +79,8 @@
           <systemPropertyVariables>
             <regelsuche.repositoryRoot>${maven.multiModuleProjectDirectory}</regelsuche.repositoryRoot>
             <regelsuche.maven.reactor>true</regelsuche.maven.reactor>
+            <regelsuche.maven.localRepository>${settings.localRepository}</regelsuche.maven.localRepository>
+            <regelsuche.maven.offline>offline=${settings.offline}</regelsuche.maven.offline>
             <regelsuche.quality.outputDirectory>${project.build.directory}/reports/quality/jmh-history</regelsuche.quality.outputDirectory>
           </systemPropertyVariables>
         </configuration>
@@ -117,7 +121,63 @@
     </plugins>
   </build>
   <profiles>
-    <profile><id>full</id><properties><regelsuche.skipReleasedSdkConsumers>false</regelsuche.skipReleasedSdkConsumers></properties></profile>
+    <profile>
+      <id>verify-maven-coverage</id>
+      <properties><regelsuche.coverage.mavenEvidenceRoot>build/authority-evidence/maven</regelsuche.coverage.mavenEvidenceRoot></properties>
+      <build><plugins><plugin>
+        <groupId>org.apache.maven.plugins</groupId><artifactId>maven-failsafe-plugin</artifactId>
+        <executions><execution>
+          <id>verify-retained-maven-coverage</id><goals><goal>integration-test</goal><goal>verify</goal></goals>
+          <configuration>
+            <test>de.regelsuche.quality.coverage.MavenCoverageEvidenceIT</test>
+            <summaryFile>${project.build.directory}/failsafe-reports/maven-coverage-summary.xml</summaryFile>
+            <skip>false</skip><skipTests>false</skipTests><skipITs>false</skipITs>
+            <failIfNoTests>true</failIfNoTests><failIfNoSpecifiedTests>true</failIfNoSpecifiedTests>
+            <systemPropertyVariables>
+              <regelsuche.repositoryRoot>${maven.multiModuleProjectDirectory}</regelsuche.repositoryRoot>
+              <regelsuche.coverage.mavenEvidenceRoot>${regelsuche.coverage.mavenEvidenceRoot}</regelsuche.coverage.mavenEvidenceRoot>
+            </systemPropertyVariables>
+          </configuration>
+        </execution></executions>
+      </plugin></plugins></build>
+    </profile>
+    <profile>
+      <id>full</id>
+      <properties><regelsuche.skipReleasedSdkConsumers>false</regelsuche.skipReleasedSdkConsumers></properties>
+      <build><plugins>
+        <plugin>
+          <groupId>org.apache.maven.plugins</groupId><artifactId>maven-clean-plugin</artifactId>
+          <executions><execution>
+            <id>delete-stale-native-ai-knowledge</id><phase>initialize</phase><goals><goal>clean</goal></goals>
+            <configuration><excludeDefaultDirectories>true</excludeDefaultDirectories>
+              <filesets><fileset>
+                <directory>${maven.multiModuleProjectDirectory}</directory>
+                <includes><include>target/ai-knowledge</include><include>target/ai-knowledge/**</include></includes>
+                <followSymlinks>false</followSymlinks>
+              </fileset></filesets>
+            </configuration>
+          </execution></executions>
+        </plugin>
+        <plugin>
+          <groupId>org.apache.maven.plugins</groupId><artifactId>maven-failsafe-plugin</artifactId>
+          <executions><execution>
+            <id>generate-native-ai-knowledge</id><goals><goal>integration-test</goal><goal>verify</goal></goals>
+            <configuration>
+              <test>de.regelsuche.quality.knowledge.NativeAiKnowledgeProducerIT</test>
+              <summaryFile>${project.build.directory}/failsafe-reports/native-ai-producer-summary.xml</summaryFile>
+              <skip>false</skip><skipTests>false</skipTests><skipITs>false</skipITs>
+              <failIfNoTests>true</failIfNoTests><failIfNoSpecifiedTests>true</failIfNoSpecifiedTests>
+              <forkedProcessTimeoutInSeconds>600</forkedProcessTimeoutInSeconds>
+              <systemPropertyVariables>
+                <regelsuche.repositoryRoot>${maven.multiModuleProjectDirectory}</regelsuche.repositoryRoot>
+                <regelsuche.maven.localRepository>${settings.localRepository}</regelsuche.maven.localRepository>
+                <regelsuche.maven.offline>offline=${settings.offline}</regelsuche.maven.offline>
+              </systemPropertyVariables>
+            </configuration>
+          </execution></executions>
+        </plugin>
+      </plugins></build>
+    </profile>
     <profile><id>released-sdk-consumers</id><properties><regelsuche.skipReleasedSdkConsumers>false</regelsuche.skipReleasedSdkConsumers></properties></profile>
     <profile>
       <id>verify-ai-knowledge-artifacts</id>

@@ -11,6 +11,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Arrays;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.concurrent.atomic.AtomicReference;
 import javax.xml.parsers.DocumentBuilderFactory;
@@ -81,6 +82,41 @@ class JacocoAggregateReportTest {
         Path output = temporary.resolve("report");
         assertThrows(IOException.class, () -> JacocoAggregateReport.write(output, Map.of("missing", input)));
         assertFalse(Files.exists(output));
+    }
+
+    @Test
+    void nativeMavenInputsProduceTheSameMeasuredPagesWithoutGradleDirectories() throws Exception {
+        Path measured = measuredModule("native-input", true);
+        Path root = temporary.resolve("maven");
+        Path module = root.resolve("regelsuche-core");
+        for (String part : List.of("classes", "sources")) {
+            Path destination = module.resolve(part.equals("classes") ? "target/classes" : "src/main/java");
+            try (var files = Files.walk(measured.resolve(part))) {
+                for (Path source : files.filter(Files::isRegularFile).toList()) {
+                    Path target = destination.resolve(measured.resolve(part).relativize(source));
+                    Files.createDirectories(target.getParent());
+                    Files.copy(source, target);
+                }
+            }
+        }
+        Files.copy(measured.resolve("execution-data/test.exec"), module.resolve("target/jacoco.exec"));
+        JacocoAggregateReport.write(module.resolve("target/site/jacoco"), Map.of("regelsuche-core", measured));
+        Path policy = root.resolve("config/quality/coverage-policy.json");
+        Files.createDirectories(policy.getParent());
+        Files.writeString(policy, """
+            {"schema":"regelsuche.quality.coverage-policy/v1","ratchetPolicy":"native fixture",
+             "aggregate":{"lineMinimumPercent":100,"branchMinimumPercent":100},
+             "modules":{"regelsuche-core":{"lineMinimumPercent":100,"branchMinimumPercent":100}}}
+            """);
+        assertEquals(0, CoverageRegressionMain.run(new String[]{"--root", root.toString(), "--layout", "maven"},
+            System.out, System.err));
+        MavenCoverageInputs.retain(root);
+        CoveragePages.publishMaven(root, root.resolve("public/coverage"));
+        assertTrue(Files.readString(root.resolve("public/coverage/badge.json")).contains("100.00%"));
+        assertTrue(Files.isRegularFile(root.resolve("public/coverage/regelsuche-core/index.html")));
+        assertFalse(Files.exists(root.resolve("build")), "Maven coverage must not need a Gradle directory");
+        Files.delete(module.resolve("target/jacoco.exec"));
+        assertThrows(IOException.class, () -> MavenCoverageInputs.retain(root));
     }
 
     @Test

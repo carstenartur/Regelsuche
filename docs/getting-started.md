@@ -10,19 +10,23 @@ Solver erforderlich.
 
 ## Voraussetzungen
 
-Drei Wege führen zur ersten Demo.
+Zwei Wege führen zur ersten Demo.
 
 - **Docker:** aktueller Docker-Daemon; keine lokale Java-Installation nötig.
 - **Lokaler Java-Produktbuild:** JDK 25 und Maven 3.9.9+ aus der 3.x-Linie;
   `mvn test` prüft die normalen JUnit-Tests, `mvn package` erstellt die
   ZIP-/TAR-Distributionen unter `app/target/`. Nach dem Entpacken startet
-  `bin/regelsuche` die Anwendung mit ihrem `lib`-Verzeichnis.
-- **Vorhandener Entwicklungslauncher:** `./gradlew run` mit JDK 25. Der Wrapper
-  und die zusätzlichen Gradle-Verifikationsgates bleiben während der Migration erhalten.
+  `bin/regelsuche serve --host 127.0.0.1 --port 8080` die Workbench mit ihrem
+  `lib`-Verzeichnis.
 
-Für `fullCheck`, Datenbanktests und vollständige Forschungsreproduktion werden
-zusätzlich Docker, Python-`venv` und die jeweils dokumentierten externen
-Werkzeuge benötigt. Siehe [Testing](testing.md).
+Der aktuelle Build- und Verifikationsvertrag liegt in Maven. Die nativen
+Release-Evidence-Prüfungen verwenden einen Linux-amd64-Host. Das Vollprofil
+`mvn -Pfull verify` benötigt zusätzlich Docker und für die unabhängige
+Reproduktion einen sauberen, committed Quellstand. Gepinnte Python-, Browser- und
+Proof-Worker bringen ihre Werkzeuge im Container mit. Wer eine native
+GraalPy-Laufzeit direkt auf Linux startet, muss außerdem deren Anforderungen
+wie `patchelf` erfüllen. Die Profile, Grenzen und getrennten
+Reproduktionsläufe sind in [Testing](testing.md) beschrieben.
 
 ## 1. Standarddemo starten
 
@@ -46,11 +50,18 @@ HTTP ohne Anmeldung und ist nicht für eine öffentliche Bereitstellung gedacht.
 ### Alternative ohne Docker
 
 ```bash
-./gradlew run
+mvn -B -ntp -pl app -am -DskipTests package
+java --enable-native-access=ALL-UNNAMED \
+  -cp "app/target/classes:$(cat app/target/runtime-classpath.txt)" \
+  de.regelsuche.App serve --host 127.0.0.1 --port 8080
 ```
 
-Der Server verwendet ebenfalls `http://127.0.0.1:8080/` und legt lokale Daten
-im konfigurierten Dateispeicher ab.
+Der Server verwendet ebenfalls `http://127.0.0.1:8080/`. Ohne zusätzliche
+Persistenzkonfiguration bleiben seine Daten im Arbeitsspeicher. Für lokale
+Dateispeicherung vor dem Start `REGELSUCHE_PERSISTENCE_MODE=JSON_FILE` setzen;
+der Standardpfad ist `./data/regelsuche`. Der erste Befehl erzeugt die Anwendung
+und ihre Reaktorabhängigkeiten; `-DskipTests` ist hier nur für den Startbuild
+gedacht. Für eine Prüfung die folgenden Verifikationsbefehle verwenden.
 
 ## 2. Eine geführte Suche ausführen
 
@@ -203,18 +214,24 @@ Mit `--series` ist jede Trainingszeile `serienID,x0,...,xN,y`. Ohne diese Option
 Für einen gewöhnlichen Entwicklungscheck:
 
 ```bash
-./gradlew check
+mvn -B -ntp verify
 ```
 
-Für den vollständigen, auch in CI verwendeten Lebenszyklus:
+Für den vollständigen Maven-Reaktor einschließlich der verpflichtenden
+Container- und Reproduktionsprüfungen:
 
 ```bash
-./gradlew --no-configuration-cache ciCheck
+mvn -B -ntp -Pfull verify
 ```
 
-`ciCheck` ist absichtlich umfangreich. Für schnelle lokale Zyklen stehen
-modul- und schichtspezifische Tasks zur Verfügung; siehe
-[Developer Guide](developer-guide.md) und [Testing](testing.md).
+Der Produktjob in CI ergänzt die Profile `sdk-release` und
+`web-workbench-image`. Isolierte JMH-Messungen, SymPy-Laufzeitqualifikation
+und der vollständige Nachbau aus einem registrierten Git-freien Quellarchiv
+haben eigene Maven-Aufrufe. Der weiterhin so benannte GitHub-Pflichtcheck
+`Checkout-local ciCheck` sammelt diese Entscheidungen; er startet keinen
+Gradle-Lebenszyklus. Für kurze lokale Zyklen genügen gezielte Modulprüfungen,
+zum Beispiel `mvn -B -ntp -pl regelsuche-core -am test`.
+Die genaue Abgrenzung steht in [Testing](testing.md).
 
 Die CI startet mit einer kurzen Vertragsprüfung, bevor die langen
 unabhängigen Prüfjobs anlaufen. Dieselbe Vorprüfung lässt sich lokal ausführen:
@@ -237,7 +254,7 @@ docker run --rm -p 127.0.0.1:8081:8080 regelsuche
 
 Öffne anschließend `http://127.0.0.1:8081/`.
 
-### Browser-E2E kann Chromium nicht starten
+### Ein direkt auf dem Host gestarteter Browser kann Chromium nicht starten
 
 Installiere auf Linux einmalig die von Playwright benötigten Hostbibliotheken:
 
@@ -247,7 +264,9 @@ mvn --batch-mode --no-transfer-progress -f playwright-bootstrap/pom.xml \
 ```
 
 Das installiert nur Chromium-Hostbibliotheken über den eigenständigen,
-versionierten Maven-Bootstrap; es führt keine Browser-Tests aus.
+versionierten Maven-Bootstrap; es führt keine Browser-Tests aus. Der reguläre
+Browserlauf `mvn -Pfull -pl regelsuche-browser-tests -am verify` verwendet
+stattdessen das gepinnte Playwright-Image und benötigt Docker.
 
 ### Docker-/Datenbanktests werden übersprungen oder schlagen fehl
 
@@ -258,7 +277,10 @@ GitHub-Service-Container sind nicht erforderlich.
 ### Ein Evidence-Verifier blockiert
 
 Nicht umgehen. Prüfe den ersten fachlichen Fehler im Log sowie die erzeugten
-Artefakte unter den jeweiligen `build/`-Verzeichnissen. Ein Blocker soll
+Artefakte unter `<modul>/target/surefire-reports`, `target/failsafe-reports`
+und `target/reports`. Einige unverändert übernommene Belegerzeuger schreiben
+weiterhin in ausdrücklich benannte `build/reports`-Pfade; die vollständige
+Zuordnung steht in [Testing](testing.md). Ein Blocker soll
 fehlende, inkonsistente oder nicht reproduzierbare Evidence sichtbar machen.
 
 ## Nächste Schritte

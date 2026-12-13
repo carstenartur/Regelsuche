@@ -36,7 +36,7 @@ final class StudentSdkArchive {
     private static final List<String> EXAMPLES = List.of("hello-rule-java25", "geometric-sequence-domain-java25",
         "finite-difference-domain-java25", "solver-adapter-java25", PINNED_EXAMPLE,
         "extension-runtime-java25", "java-optimization-java25", "checked-math-java25");
-    private static final List<String> INPUTS = List.of("LICENSE", "release.properties", "gradlew", "gradlew.bat",
+    private static final List<String> INPUTS = List.of("LICENSE", "product-version.properties", "gradlew", "gradlew.bat",
         "gradle/wrapper/gradle-wrapper.jar", "gradle/wrapper/gradle-wrapper.properties",
         "scripts/create-student-discovery-domain.py", "docs/java-discovery-sdk.md", "docs/java-sdk-quickstart.md",
         "docs/java-sdk-api-policy.md", "docs/discovery/sdk-integration-review-20261212.md",
