@@ -19,7 +19,7 @@ import java.util.List;
         try {
 <span class="fc" id="L20">            return new ProofAttempt(CandidateProofStatus.FORMALLY_PROVABLE,</span>
 <span class="fc" id="L21">                LeanSolverBackend.artifact(obligation), &quot;lean4&quot;);</span>
-<span class="nc" id="L22">        } catch (IllegalArgumentException unsupported) { return unsupported(unsupported); }</span>
+<span class="fc" id="L22">        } catch (IllegalArgumentException unsupported) { return unsupported(unsupported); }</span>
     }
 
     private static ProofAttempt unsupported(IllegalArgumentException exception) {

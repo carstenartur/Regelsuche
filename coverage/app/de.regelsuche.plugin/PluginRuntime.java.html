@@ -4,14 +4,11 @@ import de.regelsuche.knowledge.KnowledgePackRegistry;
 import de.regelsuche.knowledge.KnowledgePackSelection;
 import de.regelsuche.knowledge.RuleInventoryBuilder;
 import de.regelsuche.knowledge.RuleInventoryManifest;
-import de.regelsuche.mining.RulePatternParser;
-import de.regelsuche.transform.PatternExpr;
-import de.regelsuche.transform.PatternRewriteRule;
-import de.regelsuche.transform.RewriteKind;
 import de.regelsuche.transform.RewriteRule;
 import java.io.IOException;
 import java.net.URL;
 import java.net.URLClassLoader;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.security.MessageDigest;
@@ -30,206 +27,205 @@ import java.util.Set;
 import java.util.logging.Logger;
 
 public final class PluginRuntime implements AutoCloseable {
-<span class="fc" id="L33">    private static final Logger LOGGER = Logger.getLogger(PluginRuntime.class.getName());</span>
+<span class="fc" id="L30">    private static final Logger LOGGER = Logger.getLogger(PluginRuntime.class.getName());</span>
 
     private final PluginRuntimeConfig config;
-<span class="fc" id="L36">    private final RuleFileLoader ruleFileLoader = new RuleFileLoader();</span>
-<span class="fc" id="L37">    private RuleRegistry ruleRegistry = new RuleRegistry();</span>
-<span class="fc" id="L38">    private TransformationRegistry transformationRegistry = new TransformationRegistry();</span>
-<span class="fc" id="L39">    private AstVisitorRegistry astVisitorRegistry = new AstVisitorRegistry();</span>
-<span class="fc" id="L40">    private MacroRegistry macroRegistry = new MacroRegistry();</span>
-<span class="fc" id="L41">    private SearchStrategyRegistry searchStrategyRegistry = new SearchStrategyRegistry();</span>
-<span class="fc" id="L42">    private HeuristicRegistry heuristicRegistry = new HeuristicRegistry();</span>
-<span class="fc" id="L43">    private CostFunctionRegistry costFunctionRegistry = new CostFunctionRegistry();</span>
-<span class="fc" id="L44">    private RendererRegistry rendererRegistry = new RendererRegistry();</span>
-<span class="fc" id="L45">    private ExplanationRegistry explanationRegistry = new ExplanationRegistry();</span>
-<span class="fc" id="L46">    private ParserExtensionRegistry parserExtensionRegistry = new ParserExtensionRegistry();</span>
-<span class="fc" id="L47">    private ExampleRegistry exampleRegistry = new ExampleRegistry();</span>
-<span class="fc" id="L48">    private List&lt;LoadedPlugin&gt; loadedPlugins = List.of();</span>
-<span class="fc" id="L49">    private List&lt;RuntimeDiagnostic&gt; diagnostics = List.of();</span>
-<span class="fc" id="L50">    private List&lt;PatternTransformation&gt; macroTransformations = List.of();</span>
-<span class="fc" id="L51">    private List&lt;RuleConflictDetector.RuleConflict&gt; conflicts = List.of();</span>
-<span class="fc" id="L52">    private List&lt;RuleConflictDetector.CyclicConflict&gt; cyclicConflicts = List.of();</span>
-<span class="fc" id="L53">    private List&lt;RuleProfile&gt; profiles = List.of();</span>
-<span class="fc" id="L54">    private List&lt;LoadedRuleFile&gt; loadedRuleFiles = List.of();</span>
-<span class="fc" id="L55">    private List&lt;RuleDebugMetadata&gt; debugMetadata = List.of();</span>
+<span class="fc" id="L33">    private final RuleFileLoader ruleFileLoader = new RuleFileLoader();</span>
+<span class="fc" id="L34">    private RuleRegistry ruleRegistry = new RuleRegistry();</span>
+<span class="fc" id="L35">    private TransformationRegistry transformationRegistry = new TransformationRegistry();</span>
+<span class="fc" id="L36">    private AstVisitorRegistry astVisitorRegistry = new AstVisitorRegistry();</span>
+<span class="fc" id="L37">    private MacroRegistry macroRegistry = new MacroRegistry();</span>
+<span class="fc" id="L38">    private SearchStrategyRegistry searchStrategyRegistry = new SearchStrategyRegistry();</span>
+<span class="fc" id="L39">    private HeuristicRegistry heuristicRegistry = new HeuristicRegistry();</span>
+<span class="fc" id="L40">    private CostFunctionRegistry costFunctionRegistry = new CostFunctionRegistry();</span>
+<span class="fc" id="L41">    private RendererRegistry rendererRegistry = new RendererRegistry();</span>
+<span class="fc" id="L42">    private ExplanationRegistry explanationRegistry = new ExplanationRegistry();</span>
+<span class="fc" id="L43">    private ParserExtensionRegistry parserExtensionRegistry = new ParserExtensionRegistry();</span>
+<span class="fc" id="L44">    private ExampleRegistry exampleRegistry = new ExampleRegistry();</span>
+<span class="fc" id="L45">    private List&lt;LoadedPlugin&gt; loadedPlugins = List.of();</span>
+<span class="fc" id="L46">    private List&lt;RuntimeDiagnostic&gt; diagnostics = List.of();</span>
+<span class="fc" id="L47">    private List&lt;RewriteRule&gt; macroTransformations = List.of();</span>
+<span class="fc" id="L48">    private List&lt;RuleConflictDetector.RuleConflict&gt; conflicts = List.of();</span>
+<span class="fc" id="L49">    private List&lt;RuleConflictDetector.CyclicConflict&gt; cyclicConflicts = List.of();</span>
+<span class="fc" id="L50">    private List&lt;RuleProfile&gt; profiles = List.of();</span>
+<span class="fc" id="L51">    private List&lt;LoadedRuleFile&gt; loadedRuleFiles = List.of();</span>
+<span class="fc" id="L52">    private List&lt;RuleDebugMetadata&gt; debugMetadata = List.of();</span>
     private URLClassLoader externalPluginClassLoader;
 
     public PluginRuntime() {
-<span class="nc" id="L59">        this(PluginRuntimeConfig.defaults());</span>
-<span class="nc" id="L60">    }</span>
+<span class="nc" id="L56">        this(PluginRuntimeConfig.defaults());</span>
+<span class="nc" id="L57">    }</span>
 
-<span class="fc" id="L62">    public PluginRuntime(PluginRuntimeConfig config) {</span>
-<span class="fc" id="L63">        this.config = config;</span>
-<span class="fc" id="L64">        reload();</span>
-<span class="fc" id="L65">    }</span>
+<span class="fc" id="L59">    public PluginRuntime(PluginRuntimeConfig config) {</span>
+<span class="fc" id="L60">        this.config = config;</span>
+<span class="fc" id="L61">        reload();</span>
+<span class="fc" id="L62">    }</span>
 
     public void reload() {
-<span class="fc" id="L68">        closeQuietly();</span>
-<span class="fc" id="L69">        this.ruleRegistry = new RuleRegistry();</span>
-<span class="fc" id="L70">        this.transformationRegistry = new TransformationRegistry();</span>
-<span class="fc" id="L71">        this.astVisitorRegistry = new AstVisitorRegistry();</span>
-<span class="fc" id="L72">        this.macroRegistry = new MacroRegistry();</span>
-<span class="fc" id="L73">        this.searchStrategyRegistry = new SearchStrategyRegistry();</span>
-<span class="fc" id="L74">        this.heuristicRegistry = new HeuristicRegistry();</span>
-<span class="fc" id="L75">        this.costFunctionRegistry = new CostFunctionRegistry();</span>
-<span class="fc" id="L76">        this.rendererRegistry = new RendererRegistry();</span>
-<span class="fc" id="L77">        this.explanationRegistry = new ExplanationRegistry();</span>
-<span class="fc" id="L78">        this.parserExtensionRegistry = new ParserExtensionRegistry();</span>
-<span class="fc" id="L79">        this.exampleRegistry = new ExampleRegistry();</span>
-<span class="fc" id="L80">        List&lt;LoadedPlugin&gt; discoveredPlugins = new ArrayList&lt;&gt;();</span>
-<span class="fc" id="L81">        List&lt;RuntimeDiagnostic&gt; discoveredDiagnostics = new ArrayList&lt;&gt;();</span>
-<span class="fc bfc" id="L82" title="All 2 branches covered.">        if (config.loadClasspathPlugins()) {</span>
-<span class="fc" id="L83">            loadPlugins(ServiceLoader.load(RegelsuchePlugin.class), &quot;classpath&quot;, discoveredPlugins, discoveredDiagnostics);</span>
+<span class="fc" id="L65">        closeQuietly();</span>
+<span class="fc" id="L66">        this.ruleRegistry = new RuleRegistry();</span>
+<span class="fc" id="L67">        this.transformationRegistry = new TransformationRegistry();</span>
+<span class="fc" id="L68">        this.astVisitorRegistry = new AstVisitorRegistry();</span>
+<span class="fc" id="L69">        this.macroRegistry = new MacroRegistry();</span>
+<span class="fc" id="L70">        this.searchStrategyRegistry = new SearchStrategyRegistry();</span>
+<span class="fc" id="L71">        this.heuristicRegistry = new HeuristicRegistry();</span>
+<span class="fc" id="L72">        this.costFunctionRegistry = new CostFunctionRegistry();</span>
+<span class="fc" id="L73">        this.rendererRegistry = new RendererRegistry();</span>
+<span class="fc" id="L74">        this.explanationRegistry = new ExplanationRegistry();</span>
+<span class="fc" id="L75">        this.parserExtensionRegistry = new ParserExtensionRegistry();</span>
+<span class="fc" id="L76">        this.exampleRegistry = new ExampleRegistry();</span>
+<span class="fc" id="L77">        List&lt;LoadedPlugin&gt; discoveredPlugins = new ArrayList&lt;&gt;();</span>
+<span class="fc" id="L78">        List&lt;RuntimeDiagnostic&gt; discoveredDiagnostics = new ArrayList&lt;&gt;();</span>
+<span class="fc bfc" id="L79" title="All 2 branches covered.">        if (config.loadClasspathPlugins()) {</span>
+<span class="fc" id="L80">            loadPlugins(ServiceLoader.load(RegelsuchePlugin.class), &quot;classpath&quot;, discoveredPlugins, discoveredDiagnostics);</span>
         }
-<span class="fc" id="L85">        loadExternalPlugins(discoveredPlugins, discoveredDiagnostics);</span>
-<span class="fc" id="L86">        this.profiles = List.of();</span>
-<span class="fc" id="L87">        List&lt;LoadedRuleFile&gt; discoveredRuleFiles = new ArrayList&lt;&gt;();</span>
-<span class="fc" id="L88">        loadRuleFiles(discoveredDiagnostics, discoveredRuleFiles);</span>
-<span class="fc" id="L89">        List&lt;RuleDebugMetadata&gt; discoveredDebugMetadata = new ArrayList&lt;&gt;();</span>
-<span class="fc" id="L90">        disableConfiguredRules(discoveredDebugMetadata);</span>
-<span class="fc" id="L91">        applyActiveProfile(discoveredDiagnostics, discoveredDebugMetadata);</span>
-<span class="fc" id="L92">        this.macroTransformations = buildMacroTransformations(discoveredDiagnostics);</span>
-<span class="fc" id="L93">        List&lt;RuleConflictDetector.ConflictCandidate&gt; conflictCandidates = buildConflictCandidates();</span>
-<span class="fc" id="L94">        this.conflicts = RuleConflictDetector.detect(conflictCandidates);</span>
-<span class="fc bfc" id="L95" title="All 2 branches covered.">        for (RuleConflictDetector.RuleConflict conflict : conflicts) {</span>
-<span class="fc" id="L96">            discoveredDiagnostics.add(new RuntimeDiagnostic(</span>
+<span class="fc" id="L82">        loadExternalPlugins(discoveredPlugins, discoveredDiagnostics);</span>
+<span class="fc" id="L83">        this.profiles = List.of();</span>
+<span class="fc" id="L84">        List&lt;LoadedRuleFile&gt; discoveredRuleFiles = new ArrayList&lt;&gt;();</span>
+<span class="fc" id="L85">        loadRuleFiles(discoveredDiagnostics, discoveredRuleFiles);</span>
+<span class="fc" id="L86">        List&lt;RuleDebugMetadata&gt; discoveredDebugMetadata = new ArrayList&lt;&gt;();</span>
+<span class="fc" id="L87">        disableConfiguredRules(discoveredDebugMetadata);</span>
+<span class="fc" id="L88">        applyActiveProfile(discoveredDiagnostics, discoveredDebugMetadata);</span>
+<span class="fc" id="L89">        this.macroTransformations = buildMacroTransformations(discoveredDiagnostics);</span>
+<span class="fc" id="L90">        List&lt;RuleConflictDetector.ConflictCandidate&gt; conflictCandidates = buildConflictCandidates();</span>
+<span class="fc" id="L91">        this.conflicts = RuleConflictDetector.detect(conflictCandidates);</span>
+<span class="fc bfc" id="L92" title="All 2 branches covered.">        for (RuleConflictDetector.RuleConflict conflict : conflicts) {</span>
+<span class="fc" id="L93">            discoveredDiagnostics.add(new RuntimeDiagnostic(</span>
                 &quot;rule-conflict&quot;,
-<span class="fc" id="L98">                &quot;Competing rules share the same source pattern: &quot; + String.join(&quot;, &quot;, conflict.ruleIds())</span>
+<span class="fc" id="L95">                &quot;Competing rules share the same source pattern: &quot; + String.join(&quot;, &quot;, conflict.ruleIds())</span>
             ));
-<span class="fc" id="L100">        }</span>
-<span class="fc" id="L101">        this.cyclicConflicts = RuleConflictDetector.detectCycles(conflictCandidates);</span>
-<span class="fc bfc" id="L102" title="All 2 branches covered.">        for (RuleConflictDetector.CyclicConflict cycle : cyclicConflicts) {</span>
-<span class="fc" id="L103">            discoveredDiagnostics.add(new RuntimeDiagnostic(</span>
+<span class="fc" id="L97">        }</span>
+<span class="fc" id="L98">        this.cyclicConflicts = RuleConflictDetector.detectCycles(conflictCandidates);</span>
+<span class="fc bfc" id="L99" title="All 2 branches covered.">        for (RuleConflictDetector.CyclicConflict cycle : cyclicConflicts) {</span>
+<span class="fc" id="L100">            discoveredDiagnostics.add(new RuntimeDiagnostic(</span>
                 &quot;rule-cycle&quot;,
-<span class="fc" id="L105">                &quot;Inverse rules can loop indefinitely: &quot; + String.join(&quot;, &quot;, cycle.ruleIds())</span>
+<span class="fc" id="L102">                &quot;Inverse rules can loop indefinitely: &quot; + String.join(&quot;, &quot;, cycle.ruleIds())</span>
             ));
-<span class="fc" id="L107">            int cycleRiskIndex = cyclicConflicts.indexOf(cycle) + 1;</span>
-<span class="fc bfc" id="L108" title="All 2 branches covered.">            for (String ruleId : cycle.ruleIds()) {</span>
-<span class="fc" id="L109">                discoveredDebugMetadata.add(new RuleDebugMetadata(</span>
+<span class="fc" id="L104">            int cycleRiskIndex = cyclicConflicts.indexOf(cycle) + 1;</span>
+<span class="fc bfc" id="L105" title="All 2 branches covered.">            for (String ruleId : cycle.ruleIds()) {</span>
+<span class="fc" id="L106">                discoveredDebugMetadata.add(new RuleDebugMetadata(</span>
                     ruleId,
                     RuleRejectionReason.CYCLE_RISK,
                     &quot;cycle-risk-index=&quot; + cycleRiskIndex,
-<span class="fc" id="L113">                    &quot;inverse cycle with &quot; + String.join(&quot;, &quot;, cycle.ruleIds())</span>
+<span class="fc" id="L110">                    &quot;inverse cycle with &quot; + String.join(&quot;, &quot;, cycle.ruleIds())</span>
                 ));
-<span class="fc" id="L115">            }</span>
-<span class="fc" id="L116">        }</span>
-<span class="fc" id="L117">        appendConditionDebugMetadata(discoveredDebugMetadata);</span>
-<span class="fc" id="L118">        loadedPlugins = List.copyOf(enrichCatalogMetadata(discoveredPlugins));</span>
-<span class="fc" id="L119">        loadedRuleFiles = List.copyOf(discoveredRuleFiles);</span>
-<span class="fc" id="L120">        debugMetadata = List.copyOf(discoveredDebugMetadata);</span>
-<span class="fc" id="L121">        diagnostics = List.copyOf(discoveredDiagnostics);</span>
-<span class="fc" id="L122">    }</span>
+<span class="fc" id="L112">            }</span>
+<span class="fc" id="L113">        }</span>
+<span class="fc" id="L114">        loadedPlugins = List.copyOf(enrichCatalogMetadata(discoveredPlugins));</span>
+<span class="fc" id="L115">        loadedRuleFiles = List.copyOf(discoveredRuleFiles);</span>
+<span class="fc" id="L116">        debugMetadata = List.copyOf(discoveredDebugMetadata);</span>
+<span class="fc" id="L117">        diagnostics = List.copyOf(discoveredDiagnostics);</span>
+<span class="fc" id="L118">    }</span>
 
     public PluginReloadResult reloadWithResult() {
-<span class="fc" id="L125">        Map&lt;String, PluginSnapshot&gt; previousPlugins = pluginSnapshots();</span>
-<span class="fc" id="L126">        Map&lt;String, RuleFileSnapshot&gt; previousRuleFiles = ruleFileSnapshots();</span>
-<span class="fc" id="L127">        reload();</span>
-<span class="fc" id="L128">        List&lt;PluginReloadChange&gt; pluginChanges = diffSnapshots(previousPlugins, pluginSnapshots());</span>
-<span class="fc" id="L129">        List&lt;PluginReloadChange&gt; ruleFileChanges = diffSnapshots(previousRuleFiles, ruleFileSnapshots());</span>
-<span class="fc" id="L130">        return new PluginReloadResult(pluginChanges, ruleFileChanges, diagnostics, conflicts, cyclicConflicts);</span>
+<span class="fc" id="L121">        Map&lt;String, PluginSnapshot&gt; previousPlugins = pluginSnapshots();</span>
+<span class="fc" id="L122">        Map&lt;String, RuleFileSnapshot&gt; previousRuleFiles = ruleFileSnapshots();</span>
+<span class="fc" id="L123">        reload();</span>
+<span class="fc" id="L124">        List&lt;PluginReloadChange&gt; pluginChanges = diffSnapshots(previousPlugins, pluginSnapshots());</span>
+<span class="fc" id="L125">        List&lt;PluginReloadChange&gt; ruleFileChanges = diffSnapshots(previousRuleFiles, ruleFileSnapshots());</span>
+<span class="fc" id="L126">        return new PluginReloadResult(pluginChanges, ruleFileChanges, diagnostics, conflicts, cyclicConflicts);</span>
     }
 
     private Map&lt;String, PluginSnapshot&gt; pluginSnapshots() {
-<span class="fc" id="L134">        Map&lt;String, PluginSnapshot&gt; snapshots = new LinkedHashMap&lt;&gt;();</span>
-<span class="pc bpc" id="L135" title="1 of 2 branches missed.">        for (LoadedPlugin plugin : loadedPlugins) {</span>
-<span class="nc" id="L136">            snapshots.put(plugin.id(), PluginSnapshot.from(plugin));</span>
-<span class="nc" id="L137">        }</span>
-<span class="fc" id="L138">        return snapshots;</span>
+<span class="fc" id="L130">        Map&lt;String, PluginSnapshot&gt; snapshots = new LinkedHashMap&lt;&gt;();</span>
+<span class="pc bpc" id="L131" title="1 of 2 branches missed.">        for (LoadedPlugin plugin : loadedPlugins) {</span>
+<span class="nc" id="L132">            snapshots.put(plugin.id(), PluginSnapshot.from(plugin));</span>
+<span class="nc" id="L133">        }</span>
+<span class="fc" id="L134">        return snapshots;</span>
     }
 
     private Map&lt;String, RuleFileSnapshot&gt; ruleFileSnapshots() {
-<span class="fc" id="L142">        Map&lt;String, RuleFileSnapshot&gt; snapshots = new LinkedHashMap&lt;&gt;();</span>
-<span class="fc bfc" id="L143" title="All 2 branches covered.">        for (LoadedRuleFile ruleFile : loadedRuleFiles) {</span>
-<span class="fc" id="L144">            snapshots.put(ruleFile.path(), RuleFileSnapshot.from(ruleFile));</span>
-<span class="fc" id="L145">        }</span>
-<span class="fc" id="L146">        return snapshots;</span>
+<span class="fc" id="L138">        Map&lt;String, RuleFileSnapshot&gt; snapshots = new LinkedHashMap&lt;&gt;();</span>
+<span class="fc bfc" id="L139" title="All 2 branches covered.">        for (LoadedRuleFile ruleFile : loadedRuleFiles) {</span>
+<span class="fc" id="L140">            snapshots.put(ruleFile.path(), RuleFileSnapshot.from(ruleFile));</span>
+<span class="fc" id="L141">        }</span>
+<span class="fc" id="L142">        return snapshots;</span>
     }
 
     private &lt;T&gt; List&lt;PluginReloadChange&gt; diffSnapshots(Map&lt;String, T&gt; before, Map&lt;String, T&gt; after) {
-<span class="fc" id="L150">        List&lt;PluginReloadChange&gt; changes = new ArrayList&lt;&gt;();</span>
-<span class="fc" id="L151">        Set&lt;String&gt; ids = new HashSet&lt;&gt;();</span>
-<span class="fc" id="L152">        ids.addAll(before.keySet());</span>
-<span class="fc" id="L153">        ids.addAll(after.keySet());</span>
-<span class="fc" id="L154">        ids.stream().sorted().forEach(id -&gt; {</span>
-<span class="fc" id="L155">            T previous = before.get(id);</span>
-<span class="fc" id="L156">            T current = after.get(id);</span>
-<span class="fc bfc" id="L157" title="All 2 branches covered.">            if (previous == null) {</span>
-<span class="fc" id="L158">                changes.add(new PluginReloadChange(id, PluginReloadChange.ChangeType.ADDED));</span>
-<span class="fc bfc" id="L159" title="All 2 branches covered.">            } else if (current == null) {</span>
-<span class="fc" id="L160">                changes.add(new PluginReloadChange(id, PluginReloadChange.ChangeType.REMOVED));</span>
-<span class="fc bfc" id="L161" title="All 2 branches covered.">            } else if (!previous.equals(current)) {</span>
-<span class="fc" id="L162">                changes.add(new PluginReloadChange(id, PluginReloadChange.ChangeType.CHANGED));</span>
+<span class="fc" id="L146">        List&lt;PluginReloadChange&gt; changes = new ArrayList&lt;&gt;();</span>
+<span class="fc" id="L147">        Set&lt;String&gt; ids = new HashSet&lt;&gt;();</span>
+<span class="fc" id="L148">        ids.addAll(before.keySet());</span>
+<span class="fc" id="L149">        ids.addAll(after.keySet());</span>
+<span class="fc" id="L150">        ids.stream().sorted().forEach(id -&gt; {</span>
+<span class="fc" id="L151">            T previous = before.get(id);</span>
+<span class="fc" id="L152">            T current = after.get(id);</span>
+<span class="fc bfc" id="L153" title="All 2 branches covered.">            if (previous == null) {</span>
+<span class="fc" id="L154">                changes.add(new PluginReloadChange(id, PluginReloadChange.ChangeType.ADDED));</span>
+<span class="fc bfc" id="L155" title="All 2 branches covered.">            } else if (current == null) {</span>
+<span class="fc" id="L156">                changes.add(new PluginReloadChange(id, PluginReloadChange.ChangeType.REMOVED));</span>
+<span class="fc bfc" id="L157" title="All 2 branches covered.">            } else if (!previous.equals(current)) {</span>
+<span class="fc" id="L158">                changes.add(new PluginReloadChange(id, PluginReloadChange.ChangeType.CHANGED));</span>
             }
-<span class="fc" id="L164">        });</span>
-<span class="fc" id="L165">        return List.copyOf(changes);</span>
+<span class="fc" id="L160">        });</span>
+<span class="fc" id="L161">        return List.copyOf(changes);</span>
     }
 
     public PluginRuntimeConfig config() {
-<span class="fc" id="L169">        return config;</span>
+<span class="fc" id="L165">        return config;</span>
     }
 
     public RuleRegistry ruleRegistry() {
-<span class="fc" id="L173">        return ruleRegistry;</span>
+<span class="fc" id="L169">        return ruleRegistry;</span>
     }
 
     public TransformationRegistry transformationRegistry() {
-<span class="fc" id="L177">        return transformationRegistry;</span>
+<span class="fc" id="L173">        return transformationRegistry;</span>
     }
 
     public AstVisitorRegistry astVisitorRegistry() {
-<span class="fc" id="L181">        return astVisitorRegistry;</span>
+<span class="fc" id="L177">        return astVisitorRegistry;</span>
     }
 
     public MacroRegistry macroRegistry() {
-<span class="fc" id="L185">        return macroRegistry;</span>
+<span class="fc" id="L181">        return macroRegistry;</span>
     }
 
     public SearchStrategyRegistry searchStrategyRegistry() {
-<span class="fc" id="L189">        return searchStrategyRegistry;</span>
+<span class="fc" id="L185">        return searchStrategyRegistry;</span>
     }
 
     public HeuristicRegistry heuristicRegistry() {
-<span class="fc" id="L193">        return heuristicRegistry;</span>
+<span class="fc" id="L189">        return heuristicRegistry;</span>
     }
 
     public CostFunctionRegistry costFunctionRegistry() {
-<span class="fc" id="L197">        return costFunctionRegistry;</span>
+<span class="fc" id="L193">        return costFunctionRegistry;</span>
     }
 
     public RendererRegistry rendererRegistry() {
-<span class="fc" id="L201">        return rendererRegistry;</span>
+<span class="fc" id="L197">        return rendererRegistry;</span>
     }
 
     public ExplanationRegistry explanationRegistry() {
-<span class="fc" id="L205">        return explanationRegistry;</span>
+<span class="fc" id="L201">        return explanationRegistry;</span>
     }
 
     public ParserExtensionRegistry parserExtensionRegistry() {
-<span class="fc" id="L209">        return parserExtensionRegistry;</span>
+<span class="fc" id="L205">        return parserExtensionRegistry;</span>
     }
 
     public ExampleRegistry exampleRegistry() {
-<span class="fc" id="L213">        return exampleRegistry;</span>
+<span class="fc" id="L209">        return exampleRegistry;</span>
     }
 
     public List&lt;LoadedPlugin&gt; loadedPlugins() {
-<span class="fc" id="L217">        return loadedPlugins;</span>
+<span class="fc" id="L213">        return loadedPlugins;</span>
     }
 
     public List&lt;RuntimeDiagnostic&gt; diagnostics() {
-<span class="fc" id="L221">        return diagnostics;</span>
+<span class="fc" id="L217">        return diagnostics;</span>
     }
 
     public PluginAwareAstRewriteTransformationEngine createTransformationEngine() {
-<span class="fc" id="L225">        KnowledgePackSelection selection = config.knowledgePackSelection();</span>
-<span class="fc" id="L226">        List&lt;RewriteRule&gt; combined = new ArrayList&lt;&gt;(</span>
-<span class="fc" id="L227">            de.regelsuche.transform.AstRewriteTransformationEngine.defaultRules(selection));</span>
-<span class="fc" id="L228">        combined.addAll(new KnowledgePackRegistry().enabledRules(selection));</span>
-<span class="fc" id="L229">        combined.addAll(ruleRegistry.enabledRules());</span>
-<span class="fc" id="L230">        combined.addAll(transformationRegistry.enabledTransformations());</span>
-<span class="fc" id="L231">        combined.addAll(macroTransformations);</span>
-<span class="fc" id="L232">        return new PluginAwareAstRewriteTransformationEngine(</span>
+<span class="fc" id="L221">        KnowledgePackSelection selection = config.knowledgePackSelection();</span>
+<span class="fc" id="L222">        List&lt;RewriteRule&gt; combined = new ArrayList&lt;&gt;(</span>
+<span class="fc" id="L223">            de.regelsuche.transform.AstRewriteTransformationEngine.defaultRules(selection));</span>
+<span class="fc" id="L224">        combined.addAll(new KnowledgePackRegistry().enabledRules(selection));</span>
+<span class="fc" id="L225">        combined.addAll(ruleRegistry.enabledRules());</span>
+<span class="fc" id="L226">        combined.addAll(transformationRegistry.enabledTransformations());</span>
+<span class="fc" id="L227">        combined.addAll(macroTransformations);</span>
+<span class="fc" id="L228">        return new PluginAwareAstRewriteTransformationEngine(</span>
             combined,
             astVisitorRegistry,
             12,
@@ -239,7 +235,7 @@ public final class PluginRuntime implements AutoCloseable {
     }
 
     public KnowledgePackSelection knowledgePackSelection() {
-<span class="nc" id="L242">        return config.knowledgePackSelection();</span>
+<span class="nc" id="L238">        return config.knowledgePackSelection();</span>
     }
 
     /**
@@ -249,114 +245,114 @@ public final class PluginRuntime implements AutoCloseable {
      * that an ablation run can be declared by profile id plus manifest hash.
      */
     public RuleInventoryManifest ruleInventoryManifest() {
-<span class="fc" id="L252">        KnowledgePackSelection selection = config.knowledgePackSelection();</span>
-<span class="fc" id="L253">        RuleInventoryBuilder builder = new RuleInventoryBuilder(selection)</span>
-<span class="fc" id="L254">            .withCorePacks()</span>
-<span class="fc" id="L255">            .withKnowledgePacks(new KnowledgePackRegistry());</span>
-<span class="fc" id="L256">        Map&lt;String, List&lt;String&gt;&gt; enabledRuleIdsByPlugin = new LinkedHashMap&lt;&gt;();</span>
-<span class="fc" id="L257">        Map&lt;String, List&lt;String&gt;&gt; disabledRuleIdsByPlugin = new LinkedHashMap&lt;&gt;();</span>
-<span class="fc bfc" id="L258" title="All 2 branches covered.">        for (RegisteredRuleView rule : registeredRules()) {</span>
-<span class="fc bfc" id="L259" title="All 2 branches covered.">            Map&lt;String, List&lt;String&gt;&gt; target = rule.enabled() ? enabledRuleIdsByPlugin : disabledRuleIdsByPlugin;</span>
-<span class="fc" id="L260">            target.computeIfAbsent(rule.source(), key -&gt; new ArrayList&lt;&gt;()).add(rule.id());</span>
-<span class="fc" id="L261">        }</span>
-<span class="fc" id="L262">        Set&lt;String&gt; sources = new LinkedHashSet&lt;&gt;(enabledRuleIdsByPlugin.keySet());</span>
-<span class="fc" id="L263">        sources.addAll(disabledRuleIdsByPlugin.keySet());</span>
-<span class="fc bfc" id="L264" title="All 2 branches covered.">        for (String source : sources) {</span>
-<span class="fc" id="L265">            List&lt;String&gt; enabled = enabledRuleIdsByPlugin.getOrDefault(source, List.of());</span>
-<span class="fc bfc" id="L266" title="All 2 branches covered.">            if (!enabled.isEmpty()) {</span>
-<span class="fc" id="L267">                builder.addPluginPack(source, enabled, true);</span>
+<span class="fc" id="L248">        KnowledgePackSelection selection = config.knowledgePackSelection();</span>
+<span class="fc" id="L249">        RuleInventoryBuilder builder = new RuleInventoryBuilder(selection)</span>
+<span class="fc" id="L250">            .withCorePacks()</span>
+<span class="fc" id="L251">            .withKnowledgePacks(new KnowledgePackRegistry());</span>
+<span class="fc" id="L252">        Map&lt;String, List&lt;String&gt;&gt; enabledRuleIdsByPlugin = new LinkedHashMap&lt;&gt;();</span>
+<span class="fc" id="L253">        Map&lt;String, List&lt;String&gt;&gt; disabledRuleIdsByPlugin = new LinkedHashMap&lt;&gt;();</span>
+<span class="fc bfc" id="L254" title="All 2 branches covered.">        for (RegisteredRuleView rule : registeredRules()) {</span>
+<span class="fc bfc" id="L255" title="All 2 branches covered.">            Map&lt;String, List&lt;String&gt;&gt; target = rule.enabled() ? enabledRuleIdsByPlugin : disabledRuleIdsByPlugin;</span>
+<span class="fc" id="L256">            target.computeIfAbsent(rule.source(), key -&gt; new ArrayList&lt;&gt;()).add(rule.id());</span>
+<span class="fc" id="L257">        }</span>
+<span class="fc" id="L258">        Set&lt;String&gt; sources = new LinkedHashSet&lt;&gt;(enabledRuleIdsByPlugin.keySet());</span>
+<span class="fc" id="L259">        sources.addAll(disabledRuleIdsByPlugin.keySet());</span>
+<span class="fc bfc" id="L260" title="All 2 branches covered.">        for (String source : sources) {</span>
+<span class="fc" id="L261">            List&lt;String&gt; enabled = enabledRuleIdsByPlugin.getOrDefault(source, List.of());</span>
+<span class="fc bfc" id="L262" title="All 2 branches covered.">            if (!enabled.isEmpty()) {</span>
+<span class="fc" id="L263">                builder.addPluginPack(source, enabled, true);</span>
             }
-<span class="fc" id="L269">            List&lt;String&gt; disabled = disabledRuleIdsByPlugin.getOrDefault(source, List.of());</span>
-<span class="fc bfc" id="L270" title="All 2 branches covered.">            if (!disabled.isEmpty()) {</span>
-<span class="fc" id="L271">                builder.addPluginPack(source + &quot; (disabled)&quot;, disabled, false);</span>
+<span class="fc" id="L265">            List&lt;String&gt; disabled = disabledRuleIdsByPlugin.getOrDefault(source, List.of());</span>
+<span class="fc bfc" id="L266" title="All 2 branches covered.">            if (!disabled.isEmpty()) {</span>
+<span class="fc" id="L267">                builder.addPluginPack(source + &quot; (disabled)&quot;, disabled, false);</span>
             }
-<span class="fc" id="L273">        }</span>
-<span class="fc" id="L274">        return builder.build();</span>
+<span class="fc" id="L269">        }</span>
+<span class="fc" id="L270">        return builder.build();</span>
     }
 
-    public List&lt;PatternTransformation&gt; macroTransformations() {
-<span class="fc" id="L278">        return macroTransformations;</span>
+    public List&lt;RewriteRule&gt; macroTransformations() {
+<span class="fc" id="L274">        return macroTransformations;</span>
     }
 
     public List&lt;RuleConflictDetector.RuleConflict&gt; conflicts() {
-<span class="fc" id="L282">        return conflicts;</span>
+<span class="fc" id="L278">        return conflicts;</span>
     }
 
     public List&lt;RuleConflictDetector.CyclicConflict&gt; cyclicConflicts() {
-<span class="fc" id="L286">        return cyclicConflicts;</span>
+<span class="fc" id="L282">        return cyclicConflicts;</span>
     }
 
     public List&lt;RuleProfile&gt; profiles() {
-<span class="fc" id="L290">        return profiles;</span>
+<span class="fc" id="L286">        return profiles;</span>
     }
 
     public String activeProfile() {
-<span class="fc" id="L294">        return config.activeProfile();</span>
+<span class="fc" id="L290">        return config.activeProfile();</span>
     }
 
     public List&lt;LoadedRuleFile&gt; loadedRuleFiles() {
-<span class="fc" id="L298">        return loadedRuleFiles;</span>
+<span class="fc" id="L294">        return loadedRuleFiles;</span>
     }
 
     public List&lt;RegisteredRuleView&gt; registeredRules() {
-<span class="fc" id="L302">        Map&lt;String, RegisteredRuleView&gt; all = new LinkedHashMap&lt;&gt;();</span>
-<span class="fc bfc" id="L303" title="All 2 branches covered.">        for (RuleRegistry.RuleRegistration registration : ruleRegistry.registrations()) {</span>
-<span class="fc" id="L304">            all.put(registration.id(), new RegisteredRuleView(</span>
-<span class="fc" id="L305">                registration.id(),</span>
-<span class="fc" id="L306">                registration.source(),</span>
-<span class="fc" id="L307">                registration.explanation(),</span>
-<span class="fc" id="L308">                registration.tags(),</span>
-<span class="fc" id="L309">                registration.conditions(),</span>
-<span class="fc" id="L310">                registration.enabled(),</span>
+<span class="fc" id="L298">        Map&lt;String, RegisteredRuleView&gt; all = new LinkedHashMap&lt;&gt;();</span>
+<span class="fc bfc" id="L299" title="All 2 branches covered.">        for (RuleRegistry.RuleRegistration registration : ruleRegistry.registrations()) {</span>
+<span class="fc" id="L300">            all.put(registration.id(), new RegisteredRuleView(</span>
+<span class="fc" id="L301">                registration.id(),</span>
+<span class="fc" id="L302">                registration.source(),</span>
+<span class="fc" id="L303">                registration.explanation(),</span>
+<span class="fc" id="L304">                registration.tags(),</span>
+<span class="fc" id="L305">                registration.conditions(),</span>
+<span class="fc" id="L306">                registration.enabled(),</span>
                 &quot;rule&quot;
             ));
-<span class="fc" id="L313">        }</span>
-<span class="fc bfc" id="L314" title="All 2 branches covered.">        for (TransformationRegistry.TransformationRegistration registration : transformationRegistry.registrations()) {</span>
-<span class="fc" id="L315">            all.put(registration.id(), new RegisteredRuleView(</span>
-<span class="fc" id="L316">                registration.id(),</span>
-<span class="fc" id="L317">                registration.source(),</span>
-<span class="fc" id="L318">                registration.explanation(),</span>
-<span class="fc" id="L319">                registration.tags(),</span>
-<span class="fc" id="L320">                List.of(),</span>
-<span class="fc" id="L321">                registration.enabled(),</span>
+<span class="fc" id="L309">        }</span>
+<span class="fc bfc" id="L310" title="All 2 branches covered.">        for (TransformationRegistry.TransformationRegistration registration : transformationRegistry.registrations()) {</span>
+<span class="fc" id="L311">            all.put(registration.id(), new RegisteredRuleView(</span>
+<span class="fc" id="L312">                registration.id(),</span>
+<span class="fc" id="L313">                registration.source(),</span>
+<span class="fc" id="L314">                registration.explanation(),</span>
+<span class="fc" id="L315">                registration.tags(),</span>
+<span class="fc" id="L316">                List.of(),</span>
+<span class="fc" id="L317">                registration.enabled(),</span>
                 &quot;transformation&quot;
             ));
-<span class="fc" id="L324">        }</span>
-<span class="fc" id="L325">        return List.copyOf(all.values());</span>
+<span class="fc" id="L320">        }</span>
+<span class="fc" id="L321">        return List.copyOf(all.values());</span>
     }
 
     @Override
     public void close() {
-<span class="fc" id="L330">        closeQuietly();</span>
-<span class="fc" id="L331">    }</span>
+<span class="fc" id="L326">        closeQuietly();</span>
+<span class="fc" id="L327">    }</span>
 
     private void loadExternalPlugins(List&lt;LoadedPlugin&gt; discoveredPlugins, List&lt;RuntimeDiagnostic&gt; discoveredDiagnostics) {
         try {
-<span class="fc bfc" id="L335" title="All 2 branches covered.">            if (!Files.isDirectory(config.pluginsDirectory())) {</span>
-<span class="fc" id="L336">                return;</span>
+<span class="fc bfc" id="L331" title="All 2 branches covered.">            if (!Files.isDirectory(config.pluginsDirectory())) {</span>
+<span class="fc" id="L332">                return;</span>
             }
             List&lt;URL&gt; urls;
-<span class="fc" id="L339">            try (var stream = Files.list(config.pluginsDirectory())) {</span>
-<span class="fc" id="L340">                urls = stream</span>
-<span class="fc" id="L341">                    .filter(path -&gt; path.getFileName().toString().toLowerCase(Locale.ROOT).endsWith(&quot;.jar&quot;))</span>
-<span class="fc" id="L342">                    .sorted(Comparator.comparing(Path::toString))</span>
-<span class="fc" id="L343">                    .map(this::toUrl)</span>
-<span class="fc" id="L344">                    .toList();</span>
+<span class="fc" id="L335">            try (var stream = Files.list(config.pluginsDirectory())) {</span>
+<span class="fc" id="L336">                urls = stream</span>
+<span class="fc" id="L337">                    .filter(path -&gt; path.getFileName().toString().toLowerCase(Locale.ROOT).endsWith(&quot;.jar&quot;))</span>
+<span class="fc" id="L338">                    .sorted(Comparator.comparing(Path::toString))</span>
+<span class="fc" id="L339">                    .map(this::toUrl)</span>
+<span class="fc" id="L340">                    .toList();</span>
             }
-<span class="fc bfc" id="L346" title="All 2 branches covered.">            if (urls.isEmpty()) {</span>
-<span class="fc" id="L347">                return;</span>
+<span class="fc bfc" id="L342" title="All 2 branches covered.">            if (urls.isEmpty()) {</span>
+<span class="fc" id="L343">                return;</span>
             }
-<span class="fc" id="L349">            externalPluginClassLoader = new URLClassLoader(urls.toArray(URL[]::new),</span>
-<span class="fc" id="L350">                Thread.currentThread().getContextClassLoader());</span>
-<span class="fc" id="L351">            loadPlugins(ServiceLoader.load(RegelsuchePlugin.class, externalPluginClassLoader),</span>
-<span class="fc" id="L352">                config.pluginsDirectory().toString(), discoveredPlugins, discoveredDiagnostics);</span>
-<span class="nc" id="L353">        } catch (IOException ex) {</span>
-<span class="nc" id="L354">            discoveredDiagnostics.add(new RuntimeDiagnostic(</span>
+<span class="fc" id="L345">            externalPluginClassLoader = new URLClassLoader(urls.toArray(URL[]::new),</span>
+<span class="fc" id="L346">                Thread.currentThread().getContextClassLoader());</span>
+<span class="fc" id="L347">            loadPlugins(ServiceLoader.load(RegelsuchePlugin.class, externalPluginClassLoader),</span>
+<span class="fc" id="L348">                config.pluginsDirectory().toString(), discoveredPlugins, discoveredDiagnostics);</span>
+<span class="nc" id="L349">        } catch (IOException ex) {</span>
+<span class="nc" id="L350">            discoveredDiagnostics.add(new RuntimeDiagnostic(</span>
                 &quot;plugin-runtime&quot;,
-<span class="nc" id="L356">                &quot;Could not scan plugin directory &quot; + config.pluginsDirectory() + &quot;: &quot; + ex.getMessage()</span>
+<span class="nc" id="L352">                &quot;Could not scan plugin directory &quot; + config.pluginsDirectory() + &quot;: &quot; + ex.getMessage()</span>
             ));
-<span class="fc" id="L358">        }</span>
-<span class="fc" id="L359">    }</span>
+<span class="fc" id="L354">        }</span>
+<span class="fc" id="L355">    }</span>
 
     private void loadPlugins(
         ServiceLoader&lt;RegelsuchePlugin&gt; loader,
@@ -365,29 +361,29 @@ public final class PluginRuntime implements AutoCloseable {
         List&lt;RuntimeDiagnostic&gt; discoveredDiagnostics
     ) {
         try {
-<span class="fc bfc" id="L368" title="All 2 branches covered.">            for (RegelsuchePlugin plugin : loader) {</span>
-<span class="fc bfc" id="L369" title="All 2 branches covered.">                boolean enabled = !config.disabledPluginIds().contains(plugin.id());</span>
-<span class="fc bfc" id="L370" title="All 2 branches covered.">                if (!enabled) {</span>
-<span class="fc" id="L371">                    discoveredPlugins.add(buildLoadedPlugin(plugin, source, false, &quot;not-checked&quot;, List.of()));</span>
-<span class="fc" id="L372">                    discoveredDiagnostics.add(new RuntimeDiagnostic(plugin.id(), &quot;Plugin disabled by configuration&quot;));</span>
-<span class="fc" id="L373">                    continue;</span>
+<span class="fc bfc" id="L364" title="All 2 branches covered.">            for (RegelsuchePlugin plugin : loader) {</span>
+<span class="fc bfc" id="L365" title="All 2 branches covered.">                boolean enabled = !config.disabledPluginIds().contains(plugin.id());</span>
+<span class="fc bfc" id="L366" title="All 2 branches covered.">                if (!enabled) {</span>
+<span class="fc" id="L367">                    discoveredPlugins.add(buildLoadedPlugin(plugin, source, false, &quot;not-checked&quot;, List.of()));</span>
+<span class="fc" id="L368">                    discoveredDiagnostics.add(new RuntimeDiagnostic(plugin.id(), &quot;Plugin disabled by configuration&quot;));</span>
+<span class="fc" id="L369">                    continue;</span>
                 }
-<span class="fc" id="L375">                List&lt;PluginRuntime.RuntimeDiagnostic&gt; compatibilityIssues = PluginCompatibilityChecker.check(plugin);</span>
-<span class="pc bpc" id="L376" title="1 of 2 branches missed.">                if (!compatibilityIssues.isEmpty()) {</span>
-<span class="nc" id="L377">                    discoveredDiagnostics.addAll(compatibilityIssues);</span>
-<span class="nc" id="L378">                    discoveredPlugins.add(buildLoadedPlugin(plugin, source, false, &quot;incompatible&quot;, compatibilityIssues));</span>
-<span class="nc" id="L379">                    continue;</span>
+<span class="fc" id="L371">                List&lt;PluginRuntime.RuntimeDiagnostic&gt; compatibilityIssues = PluginCompatibilityChecker.check(plugin);</span>
+<span class="pc bpc" id="L372" title="1 of 2 branches missed.">                if (!compatibilityIssues.isEmpty()) {</span>
+<span class="nc" id="L373">                    discoveredDiagnostics.addAll(compatibilityIssues);</span>
+<span class="nc" id="L374">                    discoveredPlugins.add(buildLoadedPlugin(plugin, source, false, &quot;incompatible&quot;, compatibilityIssues));</span>
+<span class="nc" id="L375">                    continue;</span>
                 }
-<span class="fc" id="L381">                discoveredPlugins.add(buildLoadedPlugin(plugin, source, true, &quot;compatible&quot;, List.of()));</span>
-<span class="fc" id="L382">                registerPlugin(plugin, source, discoveredDiagnostics);</span>
-<span class="fc" id="L383">            }</span>
-<span class="nc" id="L384">        } catch (ServiceConfigurationError error) {</span>
-<span class="nc" id="L385">            discoveredDiagnostics.add(new RuntimeDiagnostic(</span>
+<span class="fc" id="L377">                discoveredPlugins.add(buildLoadedPlugin(plugin, source, true, &quot;compatible&quot;, List.of()));</span>
+<span class="fc" id="L378">                registerPlugin(plugin, source, discoveredDiagnostics);</span>
+<span class="fc" id="L379">            }</span>
+<span class="nc" id="L380">        } catch (ServiceConfigurationError error) {</span>
+<span class="nc" id="L381">            discoveredDiagnostics.add(new RuntimeDiagnostic(</span>
                 &quot;plugin-runtime&quot;,
-<span class="nc" id="L387">                &quot;Failed to instantiate plugin from &quot; + source + &quot;: &quot; + error.getMessage()</span>
+<span class="nc" id="L383">                &quot;Failed to instantiate plugin from &quot; + source + &quot;: &quot; + error.getMessage()</span>
             ));
-<span class="fc" id="L389">        }</span>
-<span class="fc" id="L390">    }</span>
+<span class="fc" id="L385">        }</span>
+<span class="fc" id="L386">    }</span>
 
     private LoadedPlugin buildLoadedPlugin(
         RegelsuchePlugin plugin,
@@ -396,54 +392,54 @@ public final class PluginRuntime implements AutoCloseable {
         String compatibility,
         List&lt;RuntimeDiagnostic&gt; compatibilityIssues
     ) {
-<span class="pc bpc" id="L399" title="1 of 2 branches missed.">        List&lt;String&gt; capabilities = plugin.capabilities() == null</span>
-<span class="nc" id="L400">            ? List.of()</span>
-<span class="fc" id="L401">            : plugin.capabilities().stream()</span>
-<span class="fc" id="L402">                .filter(java.util.Objects::nonNull)</span>
-<span class="fc" id="L403">                .map(String::trim)</span>
-<span class="pc bpc" id="L404" title="1 of 2 branches missed.">                .filter(capability -&gt; !capability.isBlank())</span>
-<span class="fc" id="L405">                .map(capability -&gt; capability.toLowerCase(Locale.ROOT))</span>
-<span class="fc" id="L406">                .distinct()</span>
-<span class="fc" id="L407">                .sorted()</span>
-<span class="fc" id="L408">                .toList();</span>
-<span class="pc bpc" id="L409" title="1 of 2 branches missed.">        List&lt;PluginCatalogDependency&gt; dependencies = plugin.dependencies() == null</span>
-<span class="nc" id="L410">            ? List.of()</span>
-<span class="fc" id="L411">            : plugin.dependencies().stream()</span>
-<span class="fc" id="L412">                .filter(java.util.Objects::nonNull)</span>
-<span class="fc" id="L413">                .map(dependency -&gt; new PluginCatalogDependency(</span>
-<span class="fc" id="L414">                    dependency.pluginId(),</span>
-<span class="fc" id="L415">                    dependency.versionConstraint(),</span>
-<span class="fc" id="L416">                    dependency.optional(),</span>
+<span class="pc bpc" id="L395" title="1 of 2 branches missed.">        List&lt;String&gt; capabilities = plugin.capabilities() == null</span>
+<span class="nc" id="L396">            ? List.of()</span>
+<span class="fc" id="L397">            : plugin.capabilities().stream()</span>
+<span class="fc" id="L398">                .filter(java.util.Objects::nonNull)</span>
+<span class="fc" id="L399">                .map(String::trim)</span>
+<span class="pc bpc" id="L400" title="1 of 2 branches missed.">                .filter(capability -&gt; !capability.isBlank())</span>
+<span class="fc" id="L401">                .map(capability -&gt; capability.toLowerCase(Locale.ROOT))</span>
+<span class="fc" id="L402">                .distinct()</span>
+<span class="fc" id="L403">                .sorted()</span>
+<span class="fc" id="L404">                .toList();</span>
+<span class="pc bpc" id="L405" title="1 of 2 branches missed.">        List&lt;PluginCatalogDependency&gt; dependencies = plugin.dependencies() == null</span>
+<span class="nc" id="L406">            ? List.of()</span>
+<span class="fc" id="L407">            : plugin.dependencies().stream()</span>
+<span class="fc" id="L408">                .filter(java.util.Objects::nonNull)</span>
+<span class="fc" id="L409">                .map(dependency -&gt; new PluginCatalogDependency(</span>
+<span class="fc" id="L410">                    dependency.pluginId(),</span>
+<span class="fc" id="L411">                    dependency.versionConstraint(),</span>
+<span class="fc" id="L412">                    dependency.optional(),</span>
                     &quot;unknown&quot;
                 ))
-<span class="fc" id="L419">                .sorted(Comparator</span>
-<span class="fc" id="L420">                    .comparing(PluginCatalogDependency::pluginId)</span>
-<span class="fc" id="L421">                    .thenComparing(PluginCatalogDependency::versionConstraint)</span>
-<span class="fc" id="L422">                    .thenComparing(PluginCatalogDependency::optional))</span>
-<span class="fc" id="L423">                .toList();</span>
-<span class="pc bpc" id="L424" title="1 of 2 branches missed.">        String provenance = plugin.provenance() == null ? &quot;&quot; : plugin.provenance().trim();</span>
-<span class="pc bpc" id="L425" title="2 of 4 branches missed.">        boolean signaturePresent = plugin.signature() != null &amp;&amp; !plugin.signature().isBlank();</span>
-<span class="fc" id="L426">        boolean signatureVerified = false;</span>
-<span class="fc" id="L427">        boolean trustedSource = isTrustedSource(source, signatureVerified);</span>
-<span class="fc" id="L428">        List&lt;String&gt; trustWarnings = buildTrustWarnings(</span>
+<span class="fc" id="L415">                .sorted(Comparator</span>
+<span class="fc" id="L416">                    .comparing(PluginCatalogDependency::pluginId)</span>
+<span class="fc" id="L417">                    .thenComparing(PluginCatalogDependency::versionConstraint)</span>
+<span class="fc" id="L418">                    .thenComparing(PluginCatalogDependency::optional))</span>
+<span class="fc" id="L419">                .toList();</span>
+<span class="pc bpc" id="L420" title="1 of 2 branches missed.">        String provenance = plugin.provenance() == null ? &quot;&quot; : plugin.provenance().trim();</span>
+<span class="pc bpc" id="L421" title="2 of 4 branches missed.">        boolean signaturePresent = plugin.signature() != null &amp;&amp; !plugin.signature().isBlank();</span>
+<span class="fc" id="L422">        boolean signatureVerified = false;</span>
+<span class="fc" id="L423">        boolean trustedSource = isTrustedSource(source, signatureVerified);</span>
+<span class="fc" id="L424">        List&lt;String&gt; trustWarnings = buildTrustWarnings(</span>
             source,
             signaturePresent,
             signatureVerified,
             provenance,
             trustedSource
         );
-<span class="fc" id="L435">        List&lt;String&gt; compatibilityMessages = compatibilityIssues.stream()</span>
-<span class="fc" id="L436">            .map(RuntimeDiagnostic::message)</span>
-<span class="fc" id="L437">            .sorted()</span>
-<span class="fc" id="L438">            .toList();</span>
-<span class="fc" id="L439">        return new LoadedPlugin(</span>
-<span class="fc" id="L440">            plugin.id(),</span>
-<span class="fc" id="L441">            plugin.name(),</span>
-<span class="fc" id="L442">            plugin.version(),</span>
+<span class="fc" id="L431">        List&lt;String&gt; compatibilityMessages = compatibilityIssues.stream()</span>
+<span class="fc" id="L432">            .map(RuntimeDiagnostic::message)</span>
+<span class="fc" id="L433">            .sorted()</span>
+<span class="fc" id="L434">            .toList();</span>
+<span class="fc" id="L435">        return new LoadedPlugin(</span>
+<span class="fc" id="L436">            plugin.id(),</span>
+<span class="fc" id="L437">            plugin.name(),</span>
+<span class="fc" id="L438">            plugin.version(),</span>
             source,
             enabled,
-<span class="fc" id="L445">            plugin.apiVersion(),</span>
-<span class="fc" id="L446">            plugin.minimumCoreVersion(),</span>
+<span class="fc" id="L441">            plugin.apiVersion(),</span>
+<span class="fc" id="L442">            plugin.minimumCoreVersion(),</span>
             capabilities,
             dependencies,
             compatibility,
@@ -457,79 +453,79 @@ public final class PluginRuntime implements AutoCloseable {
     }
 
     private List&lt;LoadedPlugin&gt; enrichCatalogMetadata(List&lt;LoadedPlugin&gt; plugins) {
-<span class="fc" id="L460">        Map&lt;String, LoadedPlugin&gt; pluginsById = new LinkedHashMap&lt;&gt;();</span>
+<span class="fc" id="L456">        Map&lt;String, LoadedPlugin&gt; pluginsById = new LinkedHashMap&lt;&gt;();</span>
+<span class="fc bfc" id="L457" title="All 2 branches covered.">        for (LoadedPlugin plugin : plugins) {</span>
+<span class="fc" id="L458">            pluginsById.put(plugin.id(), plugin);</span>
+<span class="fc" id="L459">        }</span>
+<span class="fc" id="L460">        List&lt;LoadedPlugin&gt; enriched = new ArrayList&lt;&gt;();</span>
 <span class="fc bfc" id="L461" title="All 2 branches covered.">        for (LoadedPlugin plugin : plugins) {</span>
-<span class="fc" id="L462">            pluginsById.put(plugin.id(), plugin);</span>
-<span class="fc" id="L463">        }</span>
-<span class="fc" id="L464">        List&lt;LoadedPlugin&gt; enriched = new ArrayList&lt;&gt;();</span>
-<span class="fc bfc" id="L465" title="All 2 branches covered.">        for (LoadedPlugin plugin : plugins) {</span>
-<span class="fc" id="L466">            List&lt;PluginCatalogDependency&gt; classifiedDependencies = new ArrayList&lt;&gt;();</span>
-<span class="fc" id="L467">            List&lt;String&gt; compatibilityIssues = new ArrayList&lt;&gt;(plugin.compatibilityIssues());</span>
-<span class="fc" id="L468">            String compatibility = plugin.compatibility();</span>
-<span class="fc bfc" id="L469" title="All 2 branches covered.">            for (PluginCatalogDependency dependency : plugin.dependencies()) {</span>
-<span class="fc" id="L470">                LoadedPlugin dependencyPlugin = pluginsById.get(dependency.pluginId());</span>
-<span class="pc bpc" id="L471" title="1 of 4 branches missed.">                boolean dependencyPresent = dependencyPlugin != null &amp;&amp; dependencyPlugin.enabled();</span>
+<span class="fc" id="L462">            List&lt;PluginCatalogDependency&gt; classifiedDependencies = new ArrayList&lt;&gt;();</span>
+<span class="fc" id="L463">            List&lt;String&gt; compatibilityIssues = new ArrayList&lt;&gt;(plugin.compatibilityIssues());</span>
+<span class="fc" id="L464">            String compatibility = plugin.compatibility();</span>
+<span class="fc bfc" id="L465" title="All 2 branches covered.">            for (PluginCatalogDependency dependency : plugin.dependencies()) {</span>
+<span class="fc" id="L466">                LoadedPlugin dependencyPlugin = pluginsById.get(dependency.pluginId());</span>
+<span class="pc bpc" id="L467" title="1 of 4 branches missed.">                boolean dependencyPresent = dependencyPlugin != null &amp;&amp; dependencyPlugin.enabled();</span>
                 String status;
-<span class="fc bfc" id="L473" title="All 2 branches covered.">                if (!dependencyPresent) {</span>
-<span class="fc bfc" id="L474" title="All 2 branches covered.">                    status = dependency.optional() ? &quot;missing-optional&quot; : &quot;missing-required&quot;;</span>
-<span class="fc bfc" id="L475" title="All 2 branches covered.">                    if (!dependency.optional()) {</span>
-<span class="fc" id="L476">                        compatibilityIssues.add(&quot;Missing required dependency: &quot; + dependency.pluginId()</span>
-<span class="fc" id="L477">                            + &quot; (&quot; + dependency.versionConstraint() + &quot;)&quot;);</span>
-<span class="fc" id="L478">                        compatibility = &quot;incompatible&quot;;</span>
+<span class="fc bfc" id="L469" title="All 2 branches covered.">                if (!dependencyPresent) {</span>
+<span class="fc bfc" id="L470" title="All 2 branches covered.">                    status = dependency.optional() ? &quot;missing-optional&quot; : &quot;missing-required&quot;;</span>
+<span class="fc bfc" id="L471" title="All 2 branches covered.">                    if (!dependency.optional()) {</span>
+<span class="fc" id="L472">                        compatibilityIssues.add(&quot;Missing required dependency: &quot; + dependency.pluginId()</span>
+<span class="fc" id="L473">                            + &quot; (&quot; + dependency.versionConstraint() + &quot;)&quot;);</span>
+<span class="fc" id="L474">                        compatibility = &quot;incompatible&quot;;</span>
                     }
-<span class="pc bpc" id="L480" title="1 of 2 branches missed.">                } else if (!&quot;any&quot;.equals(dependency.versionConstraint())) {</span>
-<span class="fc" id="L481">                    status = &quot;version-not-checked&quot;;</span>
-<span class="fc bfc" id="L482" title="All 2 branches covered.">                    if (&quot;compatible&quot;.equals(compatibility)) {</span>
-<span class="fc" id="L483">                        compatibility = &quot;not-checked&quot;;</span>
+<span class="pc bpc" id="L476" title="1 of 2 branches missed.">                } else if (!&quot;any&quot;.equals(dependency.versionConstraint())) {</span>
+<span class="fc" id="L477">                    status = &quot;version-not-checked&quot;;</span>
+<span class="fc bfc" id="L478" title="All 2 branches covered.">                    if (&quot;compatible&quot;.equals(compatibility)) {</span>
+<span class="fc" id="L479">                        compatibility = &quot;not-checked&quot;;</span>
                     }
-<span class="fc" id="L485">                    compatibilityIssues.add(&quot;Dependency version not checked: &quot; + dependency.pluginId()</span>
-<span class="fc" id="L486">                        + &quot; (&quot; + dependency.versionConstraint() + &quot;)&quot;);</span>
+<span class="fc" id="L481">                    compatibilityIssues.add(&quot;Dependency version not checked: &quot; + dependency.pluginId()</span>
+<span class="fc" id="L482">                        + &quot; (&quot; + dependency.versionConstraint() + &quot;)&quot;);</span>
                 } else {
-<span class="nc" id="L488">                    status = &quot;present&quot;;</span>
+<span class="nc" id="L484">                    status = &quot;present&quot;;</span>
                 }
-<span class="fc" id="L490">                classifiedDependencies.add(new PluginCatalogDependency(</span>
-<span class="fc" id="L491">                    dependency.pluginId(),</span>
-<span class="fc" id="L492">                    dependency.versionConstraint(),</span>
-<span class="fc" id="L493">                    dependency.optional(),</span>
+<span class="fc" id="L486">                classifiedDependencies.add(new PluginCatalogDependency(</span>
+<span class="fc" id="L487">                    dependency.pluginId(),</span>
+<span class="fc" id="L488">                    dependency.versionConstraint(),</span>
+<span class="fc" id="L489">                    dependency.optional(),</span>
                     status
                 ));
-<span class="fc" id="L496">            }</span>
-<span class="fc" id="L497">            classifiedDependencies.sort(Comparator</span>
-<span class="fc" id="L498">                .comparing(PluginCatalogDependency::pluginId)</span>
-<span class="fc" id="L499">                .thenComparing(PluginCatalogDependency::versionConstraint)</span>
-<span class="fc" id="L500">                .thenComparing(PluginCatalogDependency::optional));</span>
-<span class="fc" id="L501">            List&lt;String&gt; normalizedCompatibilityIssues = compatibilityIssues.stream()</span>
+<span class="fc" id="L492">            }</span>
+<span class="fc" id="L493">            classifiedDependencies.sort(Comparator</span>
+<span class="fc" id="L494">                .comparing(PluginCatalogDependency::pluginId)</span>
+<span class="fc" id="L495">                .thenComparing(PluginCatalogDependency::versionConstraint)</span>
+<span class="fc" id="L496">                .thenComparing(PluginCatalogDependency::optional));</span>
+<span class="fc" id="L497">            List&lt;String&gt; normalizedCompatibilityIssues = compatibilityIssues.stream()</span>
+<span class="fc" id="L498">                .distinct()</span>
+<span class="fc" id="L499">                .sorted()</span>
+<span class="fc" id="L500">                .toList();</span>
+<span class="fc" id="L501">            List&lt;String&gt; normalizedTrustWarnings = plugin.trustWarnings().stream()</span>
 <span class="fc" id="L502">                .distinct()</span>
 <span class="fc" id="L503">                .sorted()</span>
 <span class="fc" id="L504">                .toList();</span>
-<span class="fc" id="L505">            List&lt;String&gt; normalizedTrustWarnings = plugin.trustWarnings().stream()</span>
-<span class="fc" id="L506">                .distinct()</span>
-<span class="fc" id="L507">                .sorted()</span>
-<span class="fc" id="L508">                .toList();</span>
-<span class="fc" id="L509">            enriched.add(new LoadedPlugin(</span>
-<span class="fc" id="L510">                plugin.id(),</span>
-<span class="fc" id="L511">                plugin.name(),</span>
-<span class="fc" id="L512">                plugin.version(),</span>
-<span class="fc" id="L513">                plugin.source(),</span>
-<span class="fc" id="L514">                plugin.enabled(),</span>
-<span class="fc" id="L515">                plugin.apiVersion(),</span>
-<span class="fc" id="L516">                plugin.minimumCoreVersion(),</span>
-<span class="fc" id="L517">                plugin.capabilities(),</span>
+<span class="fc" id="L505">            enriched.add(new LoadedPlugin(</span>
+<span class="fc" id="L506">                plugin.id(),</span>
+<span class="fc" id="L507">                plugin.name(),</span>
+<span class="fc" id="L508">                plugin.version(),</span>
+<span class="fc" id="L509">                plugin.source(),</span>
+<span class="fc" id="L510">                plugin.enabled(),</span>
+<span class="fc" id="L511">                plugin.apiVersion(),</span>
+<span class="fc" id="L512">                plugin.minimumCoreVersion(),</span>
+<span class="fc" id="L513">                plugin.capabilities(),</span>
                 classifiedDependencies,
                 compatibility,
                 normalizedCompatibilityIssues,
-<span class="fc" id="L521">                plugin.provenance(),</span>
-<span class="fc" id="L522">                plugin.signaturePresent(),</span>
-<span class="fc" id="L523">                plugin.signatureVerified(),</span>
-<span class="fc" id="L524">                plugin.trustedSource(),</span>
+<span class="fc" id="L517">                plugin.provenance(),</span>
+<span class="fc" id="L518">                plugin.signaturePresent(),</span>
+<span class="fc" id="L519">                plugin.signatureVerified(),</span>
+<span class="fc" id="L520">                plugin.trustedSource(),</span>
                 normalizedTrustWarnings
             ));
-<span class="fc" id="L527">        }</span>
-<span class="fc" id="L528">        return List.copyOf(enriched);</span>
+<span class="fc" id="L523">        }</span>
+<span class="fc" id="L524">        return List.copyOf(enriched);</span>
     }
 
     private boolean isTrustedSource(String source, boolean signatureVerified) {
-<span class="pc bpc" id="L532" title="1 of 4 branches missed.">        return &quot;classpath&quot;.equals(source) || signatureVerified;</span>
+<span class="pc bpc" id="L528" title="1 of 4 branches missed.">        return &quot;classpath&quot;.equals(source) || signatureVerified;</span>
     }
 
     private List&lt;String&gt; buildTrustWarnings(
@@ -539,312 +535,315 @@ public final class PluginRuntime implements AutoCloseable {
         String provenance,
         boolean trustedSource
     ) {
-<span class="fc bfc" id="L542" title="All 2 branches covered.">        if (&quot;classpath&quot;.equals(source)) {</span>
-<span class="fc" id="L543">            return List.of();</span>
+<span class="fc bfc" id="L538" title="All 2 branches covered.">        if (&quot;classpath&quot;.equals(source)) {</span>
+<span class="fc" id="L539">            return List.of();</span>
         }
-<span class="fc" id="L545">        List&lt;String&gt; warnings = new ArrayList&lt;&gt;();</span>
-<span class="fc bfc" id="L546" title="All 2 branches covered.">        if (provenance.isBlank()) {</span>
-<span class="fc" id="L547">            warnings.add(&quot;MISSING_PROVENANCE&quot;);</span>
+<span class="fc" id="L541">        List&lt;String&gt; warnings = new ArrayList&lt;&gt;();</span>
+<span class="fc bfc" id="L542" title="All 2 branches covered.">        if (provenance.isBlank()) {</span>
+<span class="fc" id="L543">            warnings.add(&quot;MISSING_PROVENANCE&quot;);</span>
         }
-<span class="pc bpc" id="L549" title="1 of 2 branches missed.">        if (!signaturePresent) {</span>
-<span class="fc" id="L550">            warnings.add(&quot;MISSING_SIGNATURE_METADATA&quot;);</span>
-<span class="nc bnc" id="L551" title="All 2 branches missed.">        } else if (!signatureVerified) {</span>
-<span class="nc" id="L552">            warnings.add(&quot;SIGNATURE_NOT_VERIFIED&quot;);</span>
+<span class="pc bpc" id="L545" title="1 of 2 branches missed.">        if (!signaturePresent) {</span>
+<span class="fc" id="L546">            warnings.add(&quot;MISSING_SIGNATURE_METADATA&quot;);</span>
+<span class="nc bnc" id="L547" title="All 2 branches missed.">        } else if (!signatureVerified) {</span>
+<span class="nc" id="L548">            warnings.add(&quot;SIGNATURE_NOT_VERIFIED&quot;);</span>
         }
-<span class="fc" id="L554">        warnings.add(&quot;UNKNOWN_SOURCE&quot;);</span>
-<span class="pc bpc" id="L555" title="1 of 2 branches missed.">        if (!trustedSource) {</span>
-<span class="fc" id="L556">            warnings.add(&quot;UNTRUSTED_EXTERNAL_SOURCE&quot;);</span>
+<span class="fc" id="L550">        warnings.add(&quot;UNKNOWN_SOURCE&quot;);</span>
+<span class="pc bpc" id="L551" title="1 of 2 branches missed.">        if (!trustedSource) {</span>
+<span class="fc" id="L552">            warnings.add(&quot;UNTRUSTED_EXTERNAL_SOURCE&quot;);</span>
         }
-<span class="fc" id="L558">        return warnings.stream().distinct().sorted().toList();</span>
+<span class="fc" id="L554">        return warnings.stream().distinct().sorted().toList();</span>
     }
 
     private void registerPlugin(RegelsuchePlugin plugin, String source, List&lt;RuntimeDiagnostic&gt; discoveredDiagnostics) {
         try {
-<span class="fc" id="L563">            plugin.registerRules(ruleRegistry);</span>
-<span class="fc" id="L564">            plugin.registerTransformations(transformationRegistry);</span>
-<span class="fc" id="L565">            plugin.registerVisitors(astVisitorRegistry);</span>
-<span class="fc" id="L566">            plugin.registerMacros(macroRegistry);</span>
-<span class="fc" id="L567">            plugin.registerSearchStrategies(searchStrategyRegistry);</span>
-<span class="fc" id="L568">            plugin.registerHeuristics(heuristicRegistry);</span>
-<span class="fc" id="L569">            plugin.registerCostFunctions(costFunctionRegistry);</span>
-<span class="fc" id="L570">            plugin.registerRenderers(rendererRegistry);</span>
-<span class="fc" id="L571">            plugin.registerExplanations(explanationRegistry);</span>
-<span class="fc" id="L572">            plugin.registerParserExtensions(parserExtensionRegistry);</span>
-<span class="fc" id="L573">            plugin.registerExamples(exampleRegistry);</span>
-<span class="fc" id="L574">        } catch (RuntimeException ex) {</span>
-<span class="fc" id="L575">            LOGGER.warning(() -&gt; &quot;Plugin &quot; + plugin.id() + &quot; failed: &quot; + ex.getMessage());</span>
-<span class="fc" id="L576">            discoveredDiagnostics.add(new RuntimeDiagnostic(plugin.id(),</span>
-<span class="fc" id="L577">                &quot;Failed to register plugin contributions from &quot; + source + &quot;: &quot; + ex.getMessage()));</span>
-<span class="fc" id="L578">        }</span>
-<span class="fc" id="L579">    }</span>
+<span class="fc" id="L559">            plugin.registerRules(ruleRegistry);</span>
+<span class="fc" id="L560">            plugin.registerTransformations(transformationRegistry);</span>
+<span class="fc" id="L561">            plugin.registerVisitors(astVisitorRegistry);</span>
+<span class="fc" id="L562">            plugin.registerMacros(macroRegistry);</span>
+<span class="fc" id="L563">            plugin.registerSearchStrategies(searchStrategyRegistry);</span>
+<span class="fc" id="L564">            plugin.registerHeuristics(heuristicRegistry);</span>
+<span class="fc" id="L565">            plugin.registerCostFunctions(costFunctionRegistry);</span>
+<span class="fc" id="L566">            plugin.registerRenderers(rendererRegistry);</span>
+<span class="fc" id="L567">            plugin.registerExplanations(explanationRegistry);</span>
+<span class="fc" id="L568">            plugin.registerParserExtensions(parserExtensionRegistry);</span>
+<span class="fc" id="L569">            plugin.registerExamples(exampleRegistry);</span>
+<span class="fc" id="L570">        } catch (RuntimeException ex) {</span>
+<span class="fc" id="L571">            LOGGER.warning(() -&gt; &quot;Plugin &quot; + plugin.id() + &quot; failed: &quot; + ex.getMessage());</span>
+<span class="fc" id="L572">            discoveredDiagnostics.add(new RuntimeDiagnostic(plugin.id(),</span>
+<span class="fc" id="L573">                &quot;Failed to register plugin contributions from &quot; + source + &quot;: &quot; + ex.getMessage()));</span>
+<span class="fc" id="L574">        }</span>
+<span class="fc" id="L575">    }</span>
 
     private void loadRuleFiles(List&lt;RuntimeDiagnostic&gt; discoveredDiagnostics, List&lt;LoadedRuleFile&gt; discoveredRuleFiles) {
-<span class="fc bfc" id="L582" title="All 2 branches covered.">        if (!Files.isDirectory(config.rulesDirectory())) {</span>
-<span class="fc" id="L583">            return;</span>
+<span class="fc bfc" id="L578" title="All 2 branches covered.">        if (!Files.isDirectory(config.rulesDirectory())) {</span>
+<span class="fc" id="L579">            return;</span>
         }
         List&lt;Path&gt; files;
-<span class="fc" id="L586">        try (var stream = Files.list(config.rulesDirectory())) {</span>
-<span class="fc" id="L587">            files = stream</span>
-<span class="fc" id="L588">                .filter(Files::isRegularFile)</span>
-<span class="fc" id="L589">                .filter(this::isRuleFile)</span>
-<span class="fc" id="L590">                .sorted(Comparator.comparing(Path::toString))</span>
-<span class="fc" id="L591">                .toList();</span>
-<span class="nc" id="L592">        } catch (IOException ex) {</span>
-<span class="nc" id="L593">            discoveredDiagnostics.add(new RuntimeDiagnostic(</span>
+<span class="fc" id="L582">        try (var stream = Files.list(config.rulesDirectory())) {</span>
+<span class="fc" id="L583">            files = stream</span>
+<span class="fc" id="L584">                .filter(Files::isRegularFile)</span>
+<span class="fc" id="L585">                .filter(this::isRuleFile)</span>
+<span class="fc" id="L586">                .sorted(Comparator.comparing(Path::toString))</span>
+<span class="fc" id="L587">                .toList();</span>
+<span class="nc" id="L588">        } catch (IOException ex) {</span>
+<span class="nc" id="L589">            discoveredDiagnostics.add(new RuntimeDiagnostic(</span>
                 &quot;rule-runtime&quot;,
-<span class="nc" id="L595">                &quot;Could not scan rule directory &quot; + config.rulesDirectory() + &quot;: &quot; + ex.getMessage()</span>
+<span class="nc" id="L591">                &quot;Could not scan rule directory &quot; + config.rulesDirectory() + &quot;: &quot; + ex.getMessage()</span>
             ));
-<span class="nc" id="L597">            return;</span>
-<span class="fc" id="L598">        }</span>
-<span class="fc bfc" id="L599" title="All 2 branches covered.">        for (Path file : files) {</span>
+<span class="nc" id="L593">            return;</span>
+<span class="fc" id="L594">        }</span>
+<span class="fc" id="L595">        Set&lt;Path&gt; loadedSources = new HashSet&lt;&gt;();</span>
+<span class="fc" id="L596">        Set&lt;String&gt; profileIds = new HashSet&lt;&gt;();</span>
+<span class="fc bfc" id="L597" title="All 2 branches covered.">        for (Path file : files) {</span>
             try {
-<span class="fc" id="L601">                RuleFileLoadResult result = ruleFileLoader.load(file, ruleRegistry, macroRegistry);</span>
-<span class="fc" id="L602">                List&lt;String&gt; fileDiagnostics = result.diagnostics().stream()</span>
-<span class="fc" id="L603">                    .map(RuleFileParser.RuleFileDiagnostic::format)</span>
-<span class="fc" id="L604">                    .toList();</span>
-<span class="fc" id="L605">                discoveredRuleFiles.add(new LoadedRuleFile(file.toString(), result.loadedEntries(), true, fileDiagnostics,</span>
-<span class="fc" id="L606">                    contentHash(file)));</span>
-<span class="fc bfc" id="L607" title="All 2 branches covered.">                if (!result.profiles().isEmpty()) {</span>
-<span class="fc" id="L608">                    List&lt;RuleProfile&gt; merged = new ArrayList&lt;&gt;(this.profiles);</span>
-<span class="fc" id="L609">                    merged.addAll(result.profiles());</span>
-<span class="fc" id="L610">                    this.profiles = List.copyOf(merged);</span>
+<span class="fc" id="L599">                RuleFileLoadResult result = ruleFileLoader.load(file, ruleRegistry, macroRegistry, loadedSources, profileIds);</span>
+<span class="fc" id="L600">                List&lt;String&gt; fileDiagnostics = result.diagnostics().stream()</span>
+<span class="fc" id="L601">                    .map(RuleFileParser.RuleFileDiagnostic::format)</span>
+<span class="fc" id="L602">                    .toList();</span>
+<span class="fc" id="L603">                discoveredRuleFiles.add(new LoadedRuleFile(file.toString(), result.loadedEntries(), true, fileDiagnostics,</span>
+<span class="fc" id="L604">                    result.contentHash()));</span>
+<span class="fc bfc" id="L605" title="All 2 branches covered.">                if (!result.profiles().isEmpty()) {</span>
+<span class="fc" id="L606">                    List&lt;RuleProfile&gt; merged = new ArrayList&lt;&gt;(this.profiles);</span>
+<span class="fc" id="L607">                    merged.addAll(result.profiles());</span>
+<span class="fc" id="L608">                    this.profiles = List.copyOf(merged);</span>
                 }
-<span class="pc bpc" id="L612" title="1 of 2 branches missed.">                for (RuleFileParser.RuleFileDiagnostic diagnostic : result.diagnostics()) {</span>
-<span class="nc" id="L613">                    discoveredDiagnostics.add(new RuntimeDiagnostic(file.toString(), diagnostic.format()));</span>
-<span class="nc" id="L614">                }</span>
-<span class="fc" id="L615">            } catch (RuleFileParseException ex) {</span>
-<span class="fc" id="L616">                List&lt;String&gt; fileDiagnostics = ex.diagnostics().stream()</span>
-<span class="fc" id="L617">                    .map(RuleFileParser.RuleFileDiagnostic::format)</span>
-<span class="fc" id="L618">                    .toList();</span>
-<span class="fc" id="L619">                discoveredRuleFiles.add(new LoadedRuleFile(file.toString(), 0, false, fileDiagnostics, contentHash(file)));</span>
-<span class="fc bfc" id="L620" title="All 2 branches covered.">                for (RuleFileParser.RuleFileDiagnostic diagnostic : ex.diagnostics()) {</span>
-<span class="fc" id="L621">                    discoveredDiagnostics.add(new RuntimeDiagnostic(file.toString(), diagnostic.format()));</span>
-<span class="fc" id="L622">                }</span>
-<span class="nc" id="L623">            } catch (RuntimeException ex) {</span>
-<span class="nc" id="L624">                discoveredRuleFiles.add(new LoadedRuleFile(file.toString(), 0, false,</span>
-<span class="nc" id="L625">                    List.of(&quot;ERROR &quot; + file.getFileName() + &quot;:0 - &quot; + ex.getMessage()), contentHash(file)));</span>
-<span class="nc" id="L626">                discoveredDiagnostics.add(new RuntimeDiagnostic(</span>
-<span class="nc" id="L627">                    file.toString(),</span>
-<span class="nc" id="L628">                    &quot;Failed to load rule file: &quot; + ex.getMessage()</span>
+<span class="pc bpc" id="L610" title="1 of 2 branches missed.">                for (RuleFileParser.RuleFileDiagnostic diagnostic : result.diagnostics()) {</span>
+<span class="nc" id="L611">                    discoveredDiagnostics.add(new RuntimeDiagnostic(file.toString(), diagnostic.format()));</span>
+<span class="nc" id="L612">                }</span>
+<span class="fc" id="L613">            } catch (RuleFileParseException ex) {</span>
+<span class="fc" id="L614">                List&lt;String&gt; fileDiagnostics = ex.diagnostics().stream()</span>
+<span class="fc" id="L615">                    .map(RuleFileParser.RuleFileDiagnostic::format)</span>
+<span class="fc" id="L616">                    .toList();</span>
+<span class="fc" id="L617">                discoveredRuleFiles.add(new LoadedRuleFile(file.toString(), 0, false, fileDiagnostics, rulePackageContentHash(file)));</span>
+<span class="fc bfc" id="L618" title="All 2 branches covered.">                for (RuleFileParser.RuleFileDiagnostic diagnostic : ex.diagnostics()) {</span>
+<span class="fc" id="L619">                    discoveredDiagnostics.add(new RuntimeDiagnostic(file.toString(), diagnostic.format()));</span>
+<span class="fc" id="L620">                }</span>
+<span class="nc" id="L621">            } catch (RuntimeException ex) {</span>
+<span class="nc" id="L622">                discoveredRuleFiles.add(new LoadedRuleFile(file.toString(), 0, false,</span>
+<span class="nc" id="L623">                    List.of(&quot;ERROR &quot; + file.getFileName() + &quot;:0 - &quot; + ex.getMessage()), rulePackageContentHash(file)));</span>
+<span class="nc" id="L624">                discoveredDiagnostics.add(new RuntimeDiagnostic(</span>
+<span class="nc" id="L625">                    file.toString(),</span>
+<span class="nc" id="L626">                    &quot;Failed to load rule file: &quot; + ex.getMessage()</span>
                 ));
-<span class="fc" id="L630">            }</span>
-<span class="fc" id="L631">        }</span>
-<span class="fc" id="L632">    }</span>
+<span class="fc" id="L628">            }</span>
+<span class="fc" id="L629">        }</span>
+<span class="fc" id="L630">    }</span>
 
     private void disableConfiguredRules(List&lt;RuleDebugMetadata&gt; discoveredDebugMetadata) {
-<span class="fc bfc" id="L635" title="All 2 branches covered.">        for (String disabledRuleId : config.disabledRuleIds()) {</span>
-<span class="fc" id="L636">            ruleRegistry.disable(disabledRuleId);</span>
+<span class="fc bfc" id="L633" title="All 2 branches covered.">        for (String disabledRuleId : config.disabledRuleIds()) {</span>
+<span class="fc" id="L634">            ruleRegistry.disable(disabledRuleId);</span>
             // Also disable .forward/.backward variants generated for `direction: both` rules
-<span class="fc" id="L638">            ruleRegistry.disable(disabledRuleId + &quot;.forward&quot;);</span>
-<span class="fc" id="L639">            ruleRegistry.disable(disabledRuleId + &quot;.backward&quot;);</span>
-<span class="fc" id="L640">            transformationRegistry.disable(disabledRuleId);</span>
+<span class="fc" id="L636">            ruleRegistry.disable(disabledRuleId + &quot;.forward&quot;);</span>
+<span class="fc" id="L637">            ruleRegistry.disable(disabledRuleId + &quot;.backward&quot;);</span>
+<span class="fc" id="L638">            transformationRegistry.disable(disabledRuleId);</span>
             // Macro edges are named &quot;macro.&lt;id&gt;&quot; but the registry stores them as &quot;&lt;id&gt;&quot;
-<span class="pc bpc" id="L642" title="1 of 2 branches missed.">            String macroId = disabledRuleId.startsWith(&quot;macro.&quot;)</span>
-<span class="nc" id="L643">                ? disabledRuleId.substring(&quot;macro.&quot;.length())</span>
-<span class="fc" id="L644">                : disabledRuleId;</span>
-<span class="fc" id="L645">            macroRegistry.disable(macroId);</span>
-<span class="fc" id="L646">            searchStrategyRegistry.disable(disabledRuleId);</span>
-<span class="fc" id="L647">            heuristicRegistry.disable(disabledRuleId);</span>
-<span class="fc" id="L648">            costFunctionRegistry.disable(disabledRuleId);</span>
-<span class="fc" id="L649">            rendererRegistry.disable(disabledRuleId);</span>
-<span class="fc" id="L650">            explanationRegistry.disable(disabledRuleId);</span>
-<span class="fc" id="L651">            parserExtensionRegistry.disable(disabledRuleId);</span>
-<span class="fc" id="L652">            exampleRegistry.disable(disabledRuleId);</span>
-<span class="fc" id="L653">            discoveredDebugMetadata.add(new RuleDebugMetadata(</span>
+<span class="pc bpc" id="L640" title="1 of 2 branches missed.">            String macroId = disabledRuleId.startsWith(&quot;macro.&quot;)</span>
+<span class="nc" id="L641">                ? disabledRuleId.substring(&quot;macro.&quot;.length())</span>
+<span class="fc" id="L642">                : disabledRuleId;</span>
+<span class="fc" id="L643">            macroRegistry.disable(macroId);</span>
+<span class="fc" id="L644">            searchStrategyRegistry.disable(disabledRuleId);</span>
+<span class="fc" id="L645">            heuristicRegistry.disable(disabledRuleId);</span>
+<span class="fc" id="L646">            costFunctionRegistry.disable(disabledRuleId);</span>
+<span class="fc" id="L647">            rendererRegistry.disable(disabledRuleId);</span>
+<span class="fc" id="L648">            explanationRegistry.disable(disabledRuleId);</span>
+<span class="fc" id="L649">            parserExtensionRegistry.disable(disabledRuleId);</span>
+<span class="fc" id="L650">            exampleRegistry.disable(disabledRuleId);</span>
+<span class="fc" id="L651">            discoveredDebugMetadata.add(new RuleDebugMetadata(</span>
                 disabledRuleId,
                 RuleRejectionReason.DISABLED_BY_CONFIG,
                 &quot;config.disabledRuleIds&quot;,
                 &quot;disabled by runtime configuration&quot;
             ));
-<span class="fc" id="L659">        }</span>
-<span class="fc" id="L660">    }</span>
+<span class="fc" id="L657">        }</span>
+<span class="fc" id="L658">    }</span>
 
     private void applyActiveProfile(
         List&lt;RuntimeDiagnostic&gt; discoveredDiagnostics,
         List&lt;RuleDebugMetadata&gt; discoveredDebugMetadata
     ) {
-<span class="fc" id="L666">        String activeProfile = config.activeProfile();</span>
-<span class="fc bfc" id="L667" title="All 2 branches covered.">        if (activeProfile == null) {</span>
-<span class="fc" id="L668">            return;</span>
+<span class="fc" id="L664">        String activeProfile = config.activeProfile();</span>
+<span class="fc bfc" id="L665" title="All 2 branches covered.">        if (activeProfile == null) {</span>
+<span class="fc" id="L666">            return;</span>
         }
-<span class="fc" id="L670">        RuleProfile profile = profiles.stream()</span>
-<span class="fc" id="L671">            .filter(candidate -&gt; candidate.id().equals(activeProfile))</span>
-<span class="fc" id="L672">            .findFirst()</span>
-<span class="fc" id="L673">            .orElse(null);</span>
-<span class="fc bfc" id="L674" title="All 2 branches covered.">        if (profile == null) {</span>
-<span class="fc" id="L675">            discoveredDiagnostics.add(new RuntimeDiagnostic(</span>
+<span class="fc" id="L668">        RuleProfile profile = profiles.stream()</span>
+<span class="fc" id="L669">            .filter(candidate -&gt; candidate.id().equals(activeProfile))</span>
+<span class="fc" id="L670">            .findFirst()</span>
+<span class="fc" id="L671">            .orElse(null);</span>
+<span class="fc bfc" id="L672" title="All 2 branches covered.">        if (profile == null) {</span>
+<span class="fc" id="L673">            discoveredDiagnostics.add(new RuntimeDiagnostic(</span>
                 &quot;profile:&quot; + activeProfile,
                 &quot;Unknown activation profile '&quot; + activeProfile + &quot;'&quot;
             ));
-<span class="fc" id="L679">            return;</span>
+<span class="fc" id="L677">            return;</span>
         }
-<span class="fc bfc" id="L681" title="All 2 branches covered.">        for (RuleRegistry.RuleRegistration registration : ruleRegistry.registrations()) {</span>
-<span class="pc bpc" id="L682" title="1 of 4 branches missed.">            if (registration.enabled() &amp;&amp; !profile.includes(registration.id(), registration.tags())) {</span>
-<span class="fc" id="L683">                ruleRegistry.disable(registration.id());</span>
-<span class="fc" id="L684">                discoveredDebugMetadata.add(new RuleDebugMetadata(</span>
-<span class="fc" id="L685">                    registration.id(),</span>
+<span class="fc bfc" id="L679" title="All 2 branches covered.">        for (RuleRegistry.RuleRegistration registration : ruleRegistry.registrations()) {</span>
+<span class="pc bpc" id="L680" title="1 of 4 branches missed.">            if (registration.enabled() &amp;&amp; !profile.includes(registration.id(), registration.tags())) {</span>
+<span class="fc" id="L681">                ruleRegistry.disable(registration.id());</span>
+<span class="fc" id="L682">                discoveredDebugMetadata.add(new RuleDebugMetadata(</span>
+<span class="fc" id="L683">                    registration.id(),</span>
                     RuleRejectionReason.DISABLED_BY_PROFILE,
                     &quot;profile:&quot; + activeProfile,
                     &quot;not included by activation profile&quot;
                 ));
             }
-<span class="fc" id="L691">        }</span>
-<span class="fc bfc" id="L692" title="All 2 branches covered.">        for (TransformationRegistry.TransformationRegistration registration : transformationRegistry.registrations()) {</span>
-<span class="fc bfc" id="L693" title="All 4 branches covered.">            if (registration.enabled() &amp;&amp; !profile.includes(registration.id(), registration.tags())) {</span>
-<span class="fc" id="L694">                transformationRegistry.disable(registration.id());</span>
-<span class="fc" id="L695">                discoveredDebugMetadata.add(new RuleDebugMetadata(</span>
-<span class="fc" id="L696">                    registration.id(),</span>
+<span class="fc" id="L689">        }</span>
+<span class="fc bfc" id="L690" title="All 2 branches covered.">        for (TransformationRegistry.TransformationRegistration registration : transformationRegistry.registrations()) {</span>
+<span class="fc bfc" id="L691" title="All 4 branches covered.">            if (registration.enabled() &amp;&amp; !profile.includes(registration.id(), registration.tags())) {</span>
+<span class="fc" id="L692">                transformationRegistry.disable(registration.id());</span>
+<span class="fc" id="L693">                discoveredDebugMetadata.add(new RuleDebugMetadata(</span>
+<span class="fc" id="L694">                    registration.id(),</span>
                     RuleRejectionReason.DISABLED_BY_PROFILE,
                     &quot;profile:&quot; + activeProfile,
                     &quot;not included by activation profile&quot;
                 ));
             }
-<span class="fc" id="L702">        }</span>
-<span class="fc bfc" id="L703" title="All 2 branches covered.">        for (MacroRegistry.MacroRegistration registration : macroRegistry.registrations()) {</span>
-<span class="pc bpc" id="L704" title="2 of 4 branches missed.">            if (registration.enabled() &amp;&amp; !profile.includes(registration.id(), registration.macro().tags())) {</span>
-<span class="fc" id="L705">                macroRegistry.disable(registration.id());</span>
-<span class="fc" id="L706">                discoveredDebugMetadata.add(new RuleDebugMetadata(</span>
-<span class="fc" id="L707">                    &quot;macro.&quot; + registration.id(),</span>
+<span class="fc" id="L700">        }</span>
+<span class="fc bfc" id="L701" title="All 2 branches covered.">        for (MacroRegistry.MacroRegistration registration : macroRegistry.registrations()) {</span>
+<span class="pc bpc" id="L702" title="1 of 4 branches missed.">            if (registration.enabled() &amp;&amp; !profile.includes(registration.id(), registration.macro().tags())) {</span>
+<span class="fc" id="L703">                macroRegistry.disable(registration.id());</span>
+<span class="fc" id="L704">                discoveredDebugMetadata.add(new RuleDebugMetadata(</span>
+<span class="fc" id="L705">                    &quot;macro.&quot; + registration.id(),</span>
                     RuleRejectionReason.DISABLED_BY_PROFILE,
                     &quot;profile:&quot; + activeProfile,
                     &quot;not included by activation profile&quot;
                 ));
             }
-<span class="fc" id="L713">        }</span>
-<span class="fc" id="L714">        applyProfileToExtensions(profile, searchStrategyRegistry);</span>
-<span class="fc" id="L715">        applyProfileToExtensions(profile, heuristicRegistry);</span>
-<span class="fc" id="L716">        applyProfileToExtensions(profile, costFunctionRegistry);</span>
-<span class="fc" id="L717">        applyProfileToExtensions(profile, rendererRegistry);</span>
-<span class="fc" id="L718">        applyProfileToExtensions(profile, explanationRegistry);</span>
-<span class="fc" id="L719">        applyProfileToExtensions(profile, parserExtensionRegistry);</span>
-<span class="fc" id="L720">        applyProfileToExtensions(profile, exampleRegistry);</span>
-<span class="fc" id="L721">        applyProfileToVisitors(profile, astVisitorRegistry);</span>
-<span class="pc bpc" id="L722" title="1 of 2 branches missed.">        for (String conflict : profile.conflictingIds()) {</span>
-<span class="nc" id="L723">            discoveredDiagnostics.add(new RuntimeDiagnostic(</span>
+<span class="fc" id="L711">        }</span>
+<span class="fc" id="L712">        applyProfileToExtensions(profile, searchStrategyRegistry);</span>
+<span class="fc" id="L713">        applyProfileToExtensions(profile, heuristicRegistry);</span>
+<span class="fc" id="L714">        applyProfileToExtensions(profile, costFunctionRegistry);</span>
+<span class="fc" id="L715">        applyProfileToExtensions(profile, rendererRegistry);</span>
+<span class="fc" id="L716">        applyProfileToExtensions(profile, explanationRegistry);</span>
+<span class="fc" id="L717">        applyProfileToExtensions(profile, parserExtensionRegistry);</span>
+<span class="fc" id="L718">        applyProfileToExtensions(profile, exampleRegistry);</span>
+<span class="fc" id="L719">        applyProfileToVisitors(profile, astVisitorRegistry);</span>
+<span class="pc bpc" id="L720" title="1 of 2 branches missed.">        for (String conflict : profile.conflictingIds()) {</span>
+<span class="nc" id="L721">            discoveredDiagnostics.add(new RuntimeDiagnostic(</span>
                 &quot;profile:&quot; + activeProfile,
                 &quot;Rule id '&quot; + conflict + &quot;' is both whitelisted and blacklisted; blacklist wins&quot;
             ));
-<span class="nc" id="L727">        }</span>
+<span class="nc" id="L725">        }</span>
 
-<span class="fc" id="L729">        discoveredDiagnostics.add(new RuntimeDiagnostic(</span>
+<span class="fc" id="L727">        discoveredDiagnostics.add(new RuntimeDiagnostic(</span>
             &quot;profile:&quot; + activeProfile,
             &quot;Activation profile '&quot; + activeProfile + &quot;' applied&quot;
         ));
-<span class="fc" id="L733">    }</span>
-
-    private void appendConditionDebugMetadata(List&lt;RuleDebugMetadata&gt; discoveredDebugMetadata) {
-<span class="fc bfc" id="L736" title="All 2 branches covered.">        for (RuleRegistry.RuleRegistration registration : ruleRegistry.registrations()) {</span>
-<span class="fc bfc" id="L737" title="All 2 branches covered.">            if (!registration.conditions().isEmpty()) {</span>
-<span class="fc" id="L738">                discoveredDebugMetadata.add(new RuleDebugMetadata(</span>
-<span class="fc" id="L739">                    registration.id(),</span>
-                    RuleRejectionReason.CONDITION_FAILED,
-<span class="fc" id="L741">                    &quot;conditions=&quot; + registration.conditions(),</span>
-                    &quot;condition evaluation requires matching runtime metadata&quot;
-                ));
-            }
-<span class="fc" id="L745">        }</span>
-<span class="fc" id="L746">    }</span>
+<span class="fc" id="L731">    }</span>
 
     private &lt;T extends PluginExtension&gt; void applyProfileToExtensions(
         RuleProfile profile,
         PluginExtensionRegistry&lt;T&gt; registry
     ) {
-<span class="fc bfc" id="L752" title="All 2 branches covered.">        for (PluginExtensionRegistry.ExtensionRegistration&lt;T&gt; registration : registry.registrations()) {</span>
-<span class="pc bpc" id="L753" title="2 of 4 branches missed.">            if (registration.enabled() &amp;&amp; !profile.includes(registration.id(), registration.extension().tags())) {</span>
-<span class="fc" id="L754">                registry.disable(registration.id());</span>
+<span class="fc bfc" id="L737" title="All 2 branches covered.">        for (PluginExtensionRegistry.ExtensionRegistration&lt;T&gt; registration : registry.registrations()) {</span>
+<span class="pc bpc" id="L738" title="1 of 4 branches missed.">            if (registration.enabled() &amp;&amp; !profile.includes(registration.id(), registration.extension().tags())) {</span>
+<span class="fc" id="L739">                registry.disable(registration.id());</span>
             }
-<span class="fc" id="L756">        }</span>
-<span class="fc" id="L757">    }</span>
+<span class="fc" id="L741">        }</span>
+<span class="fc" id="L742">    }</span>
 
     private void applyProfileToVisitors(RuleProfile profile, AstVisitorRegistry registry) {
-<span class="fc bfc" id="L760" title="All 2 branches covered.">        for (AstVisitorRegistry.VisitorRegistration registration : registry.registrations()) {</span>
-<span class="pc bpc" id="L761" title="2 of 4 branches missed.">            if (registration.enabled() &amp;&amp; !profile.includes(registration.id(), List.of())) {</span>
-<span class="fc" id="L762">                registry.disable(registration.id());</span>
+<span class="fc bfc" id="L745" title="All 2 branches covered.">        for (AstVisitorRegistry.VisitorRegistration registration : registry.registrations()) {</span>
+<span class="pc bpc" id="L746" title="1 of 4 branches missed.">            if (registration.enabled() &amp;&amp; !profile.includes(registration.id(), List.of())) {</span>
+<span class="fc" id="L747">                registry.disable(registration.id());</span>
             }
-<span class="fc" id="L764">        }</span>
-<span class="fc" id="L765">    }</span>
+<span class="fc" id="L749">        }</span>
+<span class="fc" id="L750">    }</span>
 
-    private List&lt;PatternTransformation&gt; buildMacroTransformations(List&lt;RuntimeDiagnostic&gt; discoveredDiagnostics) {
-<span class="fc" id="L768">        RulePatternParser patternParser = new RulePatternParser();</span>
-<span class="fc" id="L769">        List&lt;PatternTransformation&gt; built = new ArrayList&lt;&gt;();</span>
-<span class="fc bfc" id="L770" title="All 2 branches covered.">        for (RuleMacro macro : macroRegistry.enabledMacros()) {</span>
+    private List&lt;RewriteRule&gt; buildMacroTransformations(List&lt;RuntimeDiagnostic&gt; discoveredDiagnostics) {
+<span class="fc" id="L753">        RuleFileCompiler compiler = new RuleFileCompiler();</span>
+<span class="fc" id="L754">        List&lt;RewriteRule&gt; built = new ArrayList&lt;&gt;();</span>
+<span class="fc bfc" id="L755" title="All 2 branches covered.">        for (RuleMacro macro : macroRegistry.enabledMacros()) {</span>
             try {
-<span class="fc" id="L772">                PatternExpr source = PatternExprMapper.toPatternExpr(patternParser.parse(macro.input()));</span>
-<span class="fc" id="L773">                PatternExpr target = PatternExprMapper.toPatternExpr(patternParser.parse(macro.output()));</span>
-<span class="fc" id="L774">                built.add(new PatternBasedTransformation(</span>
-<span class="fc" id="L775">                    &quot;macro.&quot; + macro.id(),</span>
-                    source,
-                    target,
-                    RewriteKind.NORMALIZE,
-                    false,
-<span class="fc" id="L780">                    -macro.priority(),</span>
-                    true,
-<span class="fc" id="L782">                    macro.explanation()</span>
+<span class="fc" id="L757">                built.addAll(compiler.compile(new RuleFileParser.RuleDefinition(&quot;macro.&quot; + macro.id(), 1,</span>
+<span class="fc" id="L758">                    macro.input(), macro.output(), RuleFileParser.RuleDirection.FORWARD,</span>
+<span class="fc" id="L759">                    macro.priority(), macro.tags(), List.of(), macro.explanation(), macro.difficulty())));</span>
+<span class="nc" id="L760">            } catch (RuntimeException ex) {</span>
+<span class="nc" id="L761">                discoveredDiagnostics.add(new RuntimeDiagnostic(</span>
+<span class="nc" id="L762">                    &quot;macro:&quot; + macro.id(),</span>
+<span class="nc" id="L763">                    &quot;Could not compile macro into a transformation: &quot; + ex.getMessage()</span>
                 ));
-<span class="nc" id="L784">            } catch (RuntimeException ex) {</span>
-<span class="nc" id="L785">                discoveredDiagnostics.add(new RuntimeDiagnostic(</span>
-<span class="nc" id="L786">                    &quot;macro:&quot; + macro.id(),</span>
-<span class="nc" id="L787">                    &quot;Could not compile macro into a transformation: &quot; + ex.getMessage()</span>
-                ));
-<span class="fc" id="L789">            }</span>
-<span class="fc" id="L790">        }</span>
-<span class="fc" id="L791">        return List.copyOf(built);</span>
+<span class="fc" id="L765">            }</span>
+<span class="fc" id="L766">        }</span>
+<span class="fc" id="L767">        return List.copyOf(built);</span>
     }
 
     private List&lt;RuleConflictDetector.ConflictCandidate&gt; buildConflictCandidates() {
-<span class="fc" id="L795">        List&lt;RuleConflictDetector.ConflictCandidate&gt; candidates = new ArrayList&lt;&gt;();</span>
-<span class="fc bfc" id="L796" title="All 2 branches covered.">        for (RewriteRule rule : ruleRegistry.enabledRules()) {</span>
-<span class="fc" id="L797">            candidates.add(new RuleConflictDetector.ConflictCandidate(rule.id(), rule));</span>
-<span class="fc" id="L798">        }</span>
-<span class="fc bfc" id="L799" title="All 2 branches covered.">        for (PatternTransformation transformation : transformationRegistry.enabledTransformations()) {</span>
-<span class="fc" id="L800">            candidates.add(new RuleConflictDetector.ConflictCandidate(transformation.id(), transformation));</span>
-<span class="fc" id="L801">        }</span>
-<span class="fc bfc" id="L802" title="All 2 branches covered.">        for (PatternTransformation macroTransformation : macroTransformations) {</span>
-<span class="fc" id="L803">            candidates.add(new RuleConflictDetector.ConflictCandidate(macroTransformation.id(), macroTransformation));</span>
-<span class="fc" id="L804">        }</span>
-<span class="fc" id="L805">        return candidates;</span>
+<span class="fc" id="L771">        List&lt;RuleConflictDetector.ConflictCandidate&gt; candidates = new ArrayList&lt;&gt;();</span>
+<span class="fc bfc" id="L772" title="All 2 branches covered.">        for (RewriteRule rule : ruleRegistry.enabledRules()) {</span>
+<span class="fc" id="L773">            candidates.add(new RuleConflictDetector.ConflictCandidate(rule.id(), rule));</span>
+<span class="fc" id="L774">        }</span>
+<span class="fc bfc" id="L775" title="All 2 branches covered.">        for (PatternTransformation transformation : transformationRegistry.enabledTransformations()) {</span>
+<span class="fc" id="L776">            candidates.add(new RuleConflictDetector.ConflictCandidate(transformation.id(), transformation));</span>
+<span class="fc" id="L777">        }</span>
+<span class="fc bfc" id="L778" title="All 2 branches covered.">        for (RewriteRule macroTransformation : macroTransformations) {</span>
+<span class="fc" id="L779">            candidates.add(new RuleConflictDetector.ConflictCandidate(macroTransformation.id(), macroTransformation));</span>
+<span class="fc" id="L780">        }</span>
+<span class="fc" id="L781">        return candidates;</span>
     }
 
     private boolean isRuleFile(Path path) {
-<span class="fc" id="L809">        String name = path.getFileName().toString().toLowerCase(Locale.ROOT);</span>
-<span class="pc bpc" id="L810" title="1 of 4 branches missed.">        return name.endsWith(&quot;.regelsuche&quot;) || name.endsWith(&quot;.rules&quot;);</span>
+<span class="fc" id="L785">        String name = path.getFileName().toString().toLowerCase(Locale.ROOT);</span>
+<span class="pc bpc" id="L786" title="1 of 4 branches missed.">        return name.endsWith(&quot;.regelsuche&quot;) || name.endsWith(&quot;.rules&quot;);</span>
     }
 
     private URL toUrl(Path path) {
         try {
-<span class="fc" id="L815">            return path.toUri().toURL();</span>
-<span class="nc" id="L816">        } catch (IOException ex) {</span>
-<span class="nc" id="L817">            throw new IllegalArgumentException(&quot;Invalid plugin path: &quot; + path, ex);</span>
+<span class="fc" id="L791">            return path.toUri().toURL();</span>
+<span class="nc" id="L792">        } catch (IOException ex) {</span>
+<span class="nc" id="L793">            throw new IllegalArgumentException(&quot;Invalid plugin path: &quot; + path, ex);</span>
         }
     }
 
-    private String contentHash(Path path) {
+    private static String contentHash(Path path) {
         try {
-<span class="fc" id="L823">            MessageDigest digest = MessageDigest.getInstance(&quot;SHA-256&quot;);</span>
-<span class="fc" id="L824">            return bytesToHex(digest.digest(Files.readAllBytes(path)));</span>
-<span class="nc" id="L825">        } catch (IOException | NoSuchAlgorithmException ex) {</span>
-<span class="nc" id="L826">            return &quot;unreadable:&quot; + ex.getMessage();</span>
+<span class="fc" id="L799">            MessageDigest digest = MessageDigest.getInstance(&quot;SHA-256&quot;);</span>
+<span class="fc" id="L800">            return bytesToHex(digest.digest(Files.readAllBytes(path)));</span>
+<span class="nc" id="L801">        } catch (IOException | NoSuchAlgorithmException ex) {</span>
+<span class="nc" id="L802">            return &quot;unreadable:&quot; + ex.getMessage();</span>
         }
     }
 
-    private String bytesToHex(byte[] bytes) {
-<span class="fc" id="L831">        StringBuilder sb = new StringBuilder(bytes.length * 2);</span>
-<span class="fc bfc" id="L832" title="All 2 branches covered.">        for (byte b : bytes) {</span>
-<span class="fc" id="L833">            sb.append(String.format(&quot;%02x&quot;, b));</span>
+    private static String rulePackageContentHash(Path path) {
+        try {
+<span class="fc" id="L808">            return packageContentHash(new RuleFileParser().parse(path).files());</span>
+<span class="nc" id="L809">        } catch (IllegalArgumentException unreadable) {</span>
+<span class="nc" id="L810">            return contentHash(path);</span>
         }
-<span class="fc" id="L835">        return sb.toString();</span>
+    }
+
+    private static String packageContentHash(List&lt;Path&gt; files) {
+        try {
+<span class="fc" id="L816">            MessageDigest digest = MessageDigest.getInstance(&quot;SHA-256&quot;);</span>
+<span class="fc bfc" id="L817" title="All 2 branches covered.">            for (Path file : files) {</span>
+<span class="fc" id="L818">                digest.update(file.toString().getBytes(StandardCharsets.UTF_8));</span>
+<span class="fc" id="L819">                digest.update((byte) 0);</span>
+<span class="fc" id="L820">                digest.update(contentHash(file).getBytes(StandardCharsets.UTF_8));</span>
+<span class="fc" id="L821">                digest.update((byte) 0);</span>
+<span class="fc" id="L822">            }</span>
+<span class="fc" id="L823">            return bytesToHex(digest.digest());</span>
+<span class="nc" id="L824">        } catch (NoSuchAlgorithmException impossible) {</span>
+<span class="nc" id="L825">            throw new IllegalStateException(&quot;SHA-256 is required&quot;, impossible);</span>
+        }
+    }
+
+    private static String bytesToHex(byte[] bytes) {
+<span class="fc" id="L830">        StringBuilder sb = new StringBuilder(bytes.length * 2);</span>
+<span class="fc bfc" id="L831" title="All 2 branches covered.">        for (byte b : bytes) {</span>
+<span class="fc" id="L832">            sb.append(String.format(&quot;%02x&quot;, b));</span>
+        }
+<span class="fc" id="L834">        return sb.toString();</span>
     }
 
     private void closeQuietly() {
-<span class="fc bfc" id="L839" title="All 2 branches covered.">        if (externalPluginClassLoader != null) {</span>
+<span class="fc bfc" id="L838" title="All 2 branches covered.">        if (externalPluginClassLoader != null) {</span>
             try {
-<span class="fc" id="L841">                externalPluginClassLoader.close();</span>
-<span class="nc" id="L842">            } catch (IOException ignored) {</span>
+<span class="fc" id="L840">                externalPluginClassLoader.close();</span>
+<span class="nc" id="L841">            } catch (IOException ignored) {</span>
                 // ignore close noise during reload
-<span class="fc" id="L844">            }</span>
-<span class="fc" id="L845">            externalPluginClassLoader = null;</span>
+<span class="fc" id="L843">            }</span>
+<span class="fc" id="L844">            externalPluginClassLoader = null;</span>
         }
-<span class="fc" id="L847">    }</span>
+<span class="fc" id="L846">    }</span>
 
     public record LoadedPlugin(
         String id,
@@ -864,21 +863,21 @@ public final class PluginRuntime implements AutoCloseable {
         boolean trustedSource,
         List&lt;String&gt; trustWarnings
     ) {
-<span class="fc" id="L867">        public LoadedPlugin {</span>
-<span class="fc" id="L868">            capabilities = List.copyOf(capabilities);</span>
-<span class="fc" id="L869">            dependencies = List.copyOf(dependencies);</span>
-<span class="fc" id="L870">            compatibilityIssues = List.copyOf(compatibilityIssues);</span>
-<span class="fc" id="L871">            trustWarnings = List.copyOf(trustWarnings);</span>
-<span class="fc" id="L872">        }</span>
+<span class="fc" id="L866">        public LoadedPlugin {</span>
+<span class="fc" id="L867">            capabilities = List.copyOf(capabilities);</span>
+<span class="fc" id="L868">            dependencies = List.copyOf(dependencies);</span>
+<span class="fc" id="L869">            compatibilityIssues = List.copyOf(compatibilityIssues);</span>
+<span class="fc" id="L870">            trustWarnings = List.copyOf(trustWarnings);</span>
+<span class="fc" id="L871">        }</span>
     }
 
-<span class="fc" id="L875">    public record RuntimeDiagnostic(String source, String message) {</span>
+<span class="fc" id="L874">    public record RuntimeDiagnostic(String source, String message) {</span>
     }
 
     public record LoadedRuleFile(String path, int loadedEntries, boolean loaded, List&lt;String&gt; diagnostics, String contentHash) {
-<span class="fc" id="L879">        public LoadedRuleFile {</span>
-<span class="fc" id="L880">            diagnostics = List.copyOf(diagnostics);</span>
-<span class="fc" id="L881">        }</span>
+<span class="fc" id="L878">        public LoadedRuleFile {</span>
+<span class="fc" id="L879">            diagnostics = List.copyOf(diagnostics);</span>
+<span class="fc" id="L880">        }</span>
     }
 
     public record RegisteredRuleView(
@@ -890,86 +889,122 @@ public final class PluginRuntime implements AutoCloseable {
         boolean enabled,
         String type
     ) {
-<span class="fc" id="L893">        public RegisteredRuleView {</span>
-<span class="fc" id="L894">            tags = List.copyOf(tags);</span>
-<span class="fc" id="L895">            conditions = List.copyOf(conditions);</span>
-<span class="fc" id="L896">        }</span>
+<span class="fc" id="L892">        public RegisteredRuleView {</span>
+<span class="fc" id="L893">            tags = List.copyOf(tags);</span>
+<span class="fc" id="L894">            conditions = List.copyOf(conditions);</span>
+<span class="fc" id="L895">        }</span>
     }
 
-<span class="fc" id="L899">    public static final class RuleFileLoader {</span>
-<span class="fc" id="L900">        private final RuleFileParser parser = new RuleFileParser();</span>
-<span class="fc" id="L901">        private final RulePatternParser patternParser = new RulePatternParser();</span>
+<span class="fc" id="L898">    public static final class RuleFileLoader {</span>
+<span class="fc" id="L899">        private final RuleFileParser parser = new RuleFileParser();</span>
+<span class="fc" id="L900">        private final RuleFileCompiler compiler = new RuleFileCompiler();</span>
 
         public RuleFileLoadResult load(Path file, RuleRegistry ruleRegistry, MacroRegistry macroRegistry) {
-<span class="fc" id="L904">            RuleFileParser.RulePackage rulePackage = parser.parse(file);</span>
-<span class="fc bfc" id="L905" title="All 2 branches covered.">            if (rulePackage.hasErrors()) {</span>
-<span class="fc" id="L906">                throw new RuleFileParseException(rulePackage.diagnostics());</span>
-            }
-<span class="fc" id="L908">            List&lt;RuleProfile&gt; profiles = new ArrayList&lt;&gt;();</span>
-<span class="fc bfc" id="L909" title="All 2 branches covered.">            for (RuleFileParser.Entry entry : rulePackage.entries()) {</span>
-<span class="fc bfc" id="L910" title="All 2 branches covered.">                if (entry instanceof RuleFileParser.RuleDefinition rule) {</span>
-<span class="fc" id="L911">                    registerRule(file, ruleRegistry, rule);</span>
-<span class="fc bfc" id="L912" title="All 2 branches covered.">                } else if (entry instanceof RuleFileParser.MacroDefinition macro) {</span>
-<span class="fc" id="L913">                    macroRegistry.register(new RuleMacro(</span>
-<span class="fc" id="L914">                        macro.id(),</span>
-<span class="fc" id="L915">                        macro.input(),</span>
-<span class="fc" id="L916">                        macro.output(),</span>
-<span class="fc" id="L917">                        macro.explanation(),</span>
-<span class="fc" id="L918">                        macro.tags(),</span>
-<span class="fc" id="L919">                        macro.priority(),</span>
-<span class="fc" id="L920">                        macro.difficulty()</span>
-<span class="fc" id="L921">                    ), file.toString());</span>
-<span class="pc bpc" id="L922" title="1 of 2 branches missed.">                } else if (entry instanceof RuleFileParser.ProfileDefinition profile) {</span>
-<span class="fc" id="L923">                    profiles.add(new RuleProfile(</span>
-<span class="fc" id="L924">                        profile.id(),</span>
-<span class="fc" id="L925">                        profile.enableTags(),</span>
-<span class="fc" id="L926">                        profile.disableTags(),</span>
-<span class="fc" id="L927">                        profile.whitelist(),</span>
-<span class="fc" id="L928">                        profile.blacklist(),</span>
-<span class="fc" id="L929">                        file.toString()</span>
-                    ));
-                }
-<span class="fc" id="L932">            }</span>
-<span class="fc" id="L933">            return new RuleFileLoadResult(rulePackage.entries().size(), rulePackage.diagnostics(), profiles);</span>
+<span class="fc" id="L903">            return load(file, ruleRegistry, macroRegistry, new HashSet&lt;&gt;(), new HashSet&lt;&gt;());</span>
         }
 
-        private void registerRule(Path file, RuleRegistry ruleRegistry, RuleFileParser.RuleDefinition rule) {
-<span class="fc" id="L937">            PatternExpr source = PatternExprMapper.toPatternExpr(patternParser.parse(rule.pattern()));</span>
-<span class="fc" id="L938">            PatternExpr target = PatternExprMapper.toPatternExpr(patternParser.parse(rule.replace()));</span>
-<span class="fc" id="L939">            String explanation = rule.explanation();</span>
-<span class="fc" id="L940">            int costDelta = costDeltaForPriority(rule.priority());</span>
-<span class="fc bfc" id="L941" title="All 2 branches covered.">            if (rule.direction() == RuleFileParser.RuleDirection.BOTH) {</span>
-<span class="fc" id="L942">                ruleRegistry.register(new PatternRewriteRule(</span>
-<span class="fc" id="L943">                    rule.id() + &quot;.forward&quot;, source, target, RewriteKind.NORMALIZE, false, costDelta, true</span>
-<span class="fc" id="L944">                ), file.toString(), explanation, rule.tags(), rule.conditions());</span>
-<span class="fc" id="L945">                ruleRegistry.register(new PatternRewriteRule(</span>
-<span class="fc" id="L946">                    rule.id() + &quot;.backward&quot;, target, source, RewriteKind.NORMALIZE, false, costDelta, true</span>
-<span class="fc" id="L947">                ), file.toString(), explanation, rule.tags(), rule.conditions());</span>
-<span class="pc bpc" id="L948" title="1 of 2 branches missed.">            } else if (rule.direction() == RuleFileParser.RuleDirection.BACKWARD) {</span>
-<span class="nc" id="L949">                ruleRegistry.register(new PatternRewriteRule(</span>
-<span class="nc" id="L950">                    rule.id(), target, source, RewriteKind.NORMALIZE, false, costDelta, true</span>
-<span class="nc" id="L951">                ), file.toString(), explanation, rule.tags(), rule.conditions());</span>
-            } else {
-<span class="fc" id="L953">                ruleRegistry.register(new PatternRewriteRule(</span>
-<span class="fc" id="L954">                    rule.id(), source, target, RewriteKind.NORMALIZE, false, costDelta, true</span>
-<span class="fc" id="L955">                ), file.toString(), explanation, rule.tags(), rule.conditions());</span>
+        private RuleFileLoadResult load(Path file, RuleRegistry ruleRegistry,
+                MacroRegistry macroRegistry, Set&lt;Path&gt; loadedSources, Set&lt;String&gt; profileIds) {
+<span class="fc" id="L908">            RuleFileParser.RulePackage rulePackage = parser.parse(file);</span>
+<span class="fc bfc" id="L909" title="All 2 branches covered.">            if (rulePackage.hasErrors()) {</span>
+<span class="fc" id="L910">                throw new RuleFileParseException(rulePackage.diagnostics());</span>
             }
-<span class="fc" id="L957">        }</span>
-
-        private int costDeltaForPriority(int priority) {
-<span class="fc" id="L960">            return -priority;</span>
+<span class="fc" id="L912">            List&lt;RuleFileParser.RuleFileDiagnostic&gt; diagnostics = new ArrayList&lt;&gt;(rulePackage.diagnostics());</span>
+<span class="fc" id="L913">            List&lt;RuleProfile&gt; profiles = new ArrayList&lt;&gt;();</span>
+<span class="fc" id="L914">            List&lt;PendingRule&gt; rules = new ArrayList&lt;&gt;();</span>
+<span class="fc" id="L915">            List&lt;PendingMacro&gt; macros = new ArrayList&lt;&gt;();</span>
+<span class="fc" id="L916">            Set&lt;String&gt; executionIds = new HashSet&lt;&gt;();</span>
+<span class="fc" id="L917">            ruleRegistry.registrations().forEach(registration -&gt; executionIds.add(registration.id()));</span>
+<span class="fc" id="L918">            Set&lt;String&gt; macroIds = new HashSet&lt;&gt;();</span>
+<span class="fc" id="L919">            macroRegistry.registrations().forEach(registration -&gt; {</span>
+<span class="fc" id="L920">                macroIds.add(registration.id());</span>
+<span class="fc" id="L921">                executionIds.add(&quot;macro.&quot; + registration.id());</span>
+<span class="fc" id="L922">            });</span>
+<span class="fc" id="L923">            Set&lt;String&gt; retainedProfileIds = new HashSet&lt;&gt;(profileIds);</span>
+<span class="fc" id="L924">            int loadedEntries = 0;</span>
+<span class="fc bfc" id="L925" title="All 2 branches covered.">            for (RuleFileParser.Entry entry : rulePackage.entries()) {</span>
+<span class="fc" id="L926">                Path origin = rulePackage.sourceOf(entry);</span>
+<span class="fc bfc" id="L927" title="All 2 branches covered.">                if (loadedSources.contains(origin)) continue;</span>
+<span class="fc" id="L928">                loadedEntries++;</span>
+                try {
+<span class="fc bfc" id="L930" title="All 2 branches covered.">                    if (entry instanceof RuleFileParser.RuleDefinition definition) {</span>
+<span class="fc bfc" id="L931" title="All 2 branches covered.">                        for (RewriteRule rule : compiler.compile(definition)) {</span>
+<span class="fc bfc" id="L932" title="All 2 branches covered.">                            if (!executionIds.add(rule.id())) {</span>
+<span class="fc" id="L933">                                throw new IllegalArgumentException(&quot;Duplicate rule id: &quot; + rule.id());</span>
+                            }
+<span class="fc" id="L935">                            rules.add(new PendingRule(rule, origin, normalize(definition, rule.id())));</span>
+<span class="fc" id="L936">                        }</span>
+<span class="fc bfc" id="L937" title="All 2 branches covered.">                    } else if (entry instanceof RuleFileParser.MacroDefinition macro) {</span>
+<span class="pc bpc" id="L938" title="1 of 2 branches missed.">                        if (!macroIds.add(macro.id())) {</span>
+<span class="nc" id="L939">                            throw new IllegalArgumentException(&quot;Duplicate macro id: &quot; + macro.id());</span>
+                        }
+<span class="fc bfc" id="L941" title="All 2 branches covered.">                        if (!executionIds.add(&quot;macro.&quot; + macro.id())) {</span>
+<span class="fc" id="L942">                            throw new IllegalArgumentException(&quot;Duplicate executable rule id: macro.&quot; + macro.id());</span>
+                        }
+                        // Validate with the same compiler used by macro execution,
+                        // before mutating either registry.
+<span class="fc" id="L946">                        compiler.compile(new RuleFileParser.RuleDefinition(macro.id(), macro.line(),</span>
+<span class="fc" id="L947">                            macro.input(), macro.output(), RuleFileParser.RuleDirection.FORWARD,</span>
+<span class="fc" id="L948">                            macro.priority(), macro.tags(), List.of(), macro.explanation(), macro.difficulty()));</span>
+<span class="fc" id="L949">                        macros.add(new PendingMacro(new RuleMacro(macro.id(), macro.input(), macro.output(),</span>
+<span class="fc" id="L950">                            macro.explanation(), macro.tags(), macro.priority(), macro.difficulty()), origin));</span>
+<span class="pc bpc" id="L951" title="1 of 2 branches missed.">                    } else if (entry instanceof RuleFileParser.ProfileDefinition profile) {</span>
+<span class="fc bfc" id="L952" title="All 2 branches covered.">                        if (!retainedProfileIds.add(profile.id())) {</span>
+<span class="fc" id="L953">                            throw new IllegalArgumentException(&quot;Duplicate profile id: &quot; + profile.id());</span>
+                        }
+<span class="fc" id="L955">                        profiles.add(new RuleProfile(profile.id(), profile.enableTags(), profile.disableTags(),</span>
+<span class="fc" id="L956">                            profile.whitelist(), profile.blacklist(), origin.toString()));</span>
+                    }
+<span class="fc" id="L958">                } catch (IllegalArgumentException ex) {</span>
+<span class="fc" id="L959">                    diagnostics.add(new RuleFileParser.RuleFileDiagnostic(origin, entry.line(),</span>
+<span class="fc" id="L960">                        RuleFileParser.Severity.ERROR, &quot;Entry '&quot; + entry.id() + &quot;': &quot; + ex.getMessage()));</span>
+<span class="fc" id="L961">                }</span>
+<span class="fc" id="L962">            }</span>
+<span class="fc bfc" id="L963" title="All 4 branches covered.">            if (diagnostics.stream().anyMatch(d -&gt; d.severity() == RuleFileParser.Severity.ERROR)) {</span>
+<span class="fc" id="L964">                throw new RuleFileParseException(diagnostics);</span>
+            }
+<span class="fc bfc" id="L966" title="All 2 branches covered.">            for (PendingRule pending : rules) {</span>
+<span class="fc" id="L967">                var definition = pending.definition();</span>
+<span class="fc" id="L968">                ruleRegistry.register(pending.rule(), pending.origin().toString(), definition.explanation(),</span>
+<span class="fc" id="L969">                    definition.tags(), definition.conditions(), definition);</span>
+<span class="fc" id="L970">            }</span>
+<span class="fc bfc" id="L971" title="All 2 branches covered.">            for (PendingMacro pending : macros) macroRegistry.register(pending.macro(), pending.origin().toString());</span>
+<span class="fc" id="L972">            loadedSources.addAll(rulePackage.files());</span>
+<span class="fc" id="L973">            profileIds.addAll(retainedProfileIds);</span>
+<span class="fc" id="L974">            return new RuleFileLoadResult(loadedEntries, diagnostics, profiles, packageContentHash(rulePackage.files()));</span>
         }
+
+        private static RuleFileParser.RuleDefinition normalize(RuleFileParser.RuleDefinition definition, String id) {
+<span class="pc bpc" id="L978" title="1 of 2 branches missed.">            boolean backward = definition.direction() == RuleFileParser.RuleDirection.BACKWARD</span>
+<span class="fc bfc" id="L979" title="All 4 branches covered.">                || definition.direction() == RuleFileParser.RuleDirection.BOTH &amp;&amp; id.endsWith(&quot;.backward&quot;);</span>
+<span class="fc" id="L980">            return new RuleFileParser.RuleDefinition(id, definition.line(),</span>
+<span class="fc bfc" id="L981" title="All 2 branches covered.">                backward ? definition.replace() : definition.pattern(),</span>
+<span class="fc bfc" id="L982" title="All 2 branches covered.">                backward ? definition.pattern() : definition.replace(), RuleFileParser.RuleDirection.FORWARD,</span>
+<span class="fc" id="L983">                definition.priority(), definition.tags(), definition.conditions(), definition.explanation(),</span>
+<span class="fc" id="L984">                definition.difficulty(), definition.parameters(), definition.hypotheses(), definition.typed());</span>
+        }
+
+<span class="fc" id="L987">        private record PendingRule(RewriteRule rule, Path origin, RuleFileParser.RuleDefinition definition) { }</span>
+<span class="fc" id="L988">        private record PendingMacro(RuleMacro macro, Path origin) { }</span>
     }
 
+    /** Loaded metadata and a fingerprint of every source in the parsed import closure. */
     public record RuleFileLoadResult(
         int loadedEntries,
         List&lt;RuleFileParser.RuleFileDiagnostic&gt; diagnostics,
-        List&lt;RuleProfile&gt; profiles
+        List&lt;RuleProfile&gt; profiles,
+        String contentHash
     ) {
-<span class="fc" id="L969">        public RuleFileLoadResult {</span>
-<span class="fc" id="L970">            diagnostics = List.copyOf(diagnostics);</span>
-<span class="fc" id="L971">            profiles = List.copyOf(profiles);</span>
-<span class="fc" id="L972">        }</span>
+        public RuleFileLoadResult(int loadedEntries, List&lt;RuleFileParser.RuleFileDiagnostic&gt; diagnostics,
+                List&lt;RuleProfile&gt; profiles) {
+<span class="nc" id="L1000">            this(loadedEntries, diagnostics, profiles, &quot;&quot;);</span>
+<span class="nc" id="L1001">        }</span>
+
+<span class="fc" id="L1003">        public RuleFileLoadResult {</span>
+<span class="fc" id="L1004">            diagnostics = List.copyOf(diagnostics);</span>
+<span class="fc" id="L1005">            profiles = List.copyOf(profiles);</span>
+<span class="fc" id="L1006">            java.util.Objects.requireNonNull(contentHash, &quot;contentHash&quot;);</span>
+<span class="fc" id="L1007">        }</span>
     }
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

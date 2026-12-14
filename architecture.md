@@ -2,9 +2,9 @@
 
 Regelsuche besitzt einen Java-25-Maven-Reaktor mit einem technologiearmen
 mathematischen Kern, expliziten Capability-Modulen und einer dünnen
-Laufzeitkomposition. Die Root- und Modul-POMs beschreiben den Java-Produktbuild;
-die vorhandenen Gradle-, Browser- und Reproduktions-Gates bleiben während der
-Migration zusätzlich aktiv ([Modulstruktur](module-structure.md), [Testing](testing.md)).
+Laufzeitkomposition. Die Root- und Modul-POMs beschreiben den Java-Produktbuild
+und seine Verifikation. Maven bindet auch die Browser-, Container- und
+Reproduktionsprüfungen ein ([Modulstruktur](module-structure.md), [Testing](testing.md)).
 Die Architektur soll drei Eigenschaften gleichzeitig
 sichern:
 
@@ -633,14 +633,15 @@ Details stehen in [Persistenz](persistence.md) und
 
 Die Architektur wird nicht nur beschrieben, sondern durch den Build geprüft:
 
-- Maven-Modul-POMs und die bestehenden Gradle-Verträge beschreiben und prüfen Modulgrenzen;
+- Maven-Modul-POMs und die zugehörigen JUnit-Verträge beschreiben und prüfen Modulgrenzen;
 - JUnit charakterisiert fachliche und infrastrukturelle Verträge;
 - Python- und Shell-Verifier prüfen kanonische Artefakte aus dem Checkout;
 - Testcontainers führt reale Container- und Datenbankintegration lokal aus;
 - `mvn test` prüft den normalen Java-Produktreaktor; `mvn -Pfull verify` ergänzt
   die vollständigen Maven-Verträge mit ihren Laufzeitvoraussetzungen;
-- das bestehende Gradle-`ciCheck` bleibt eine zusätzliche geschützte Autorität;
-- `verifyWorkflowSemantics` verhindert workfloweigene Parallel-Logik.
+- der geschützte Check `Checkout-local ciCheck` bestätigt die erforderlichen
+  Maven-Produzenten und ihre abschließende Coverage-Prüfung;
+- `MavenWorkflowSemanticsContractTest` verhindert workfloweigene Parallel-Logik.
 
 Siehe [Testing](testing.md) und [Testing-Strategie](testing-strategy.md).
 

@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../../jacoco-resources/report.gif" type="image/gif"/><title>ResidualCalibration.java</title><link rel="stylesheet" href="../../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../../index.html" class="el_report">Regelsuche Coverage</a> &gt; <a href="../index.html" class="el_bundle">regelsuche-math-algorithms</a> &gt; <a href="index.source.html" class="el_package">de.regelsuche.math.algorithms.scientific</a> &gt; <span class="el_source">ResidualCalibration.java</span></div><h1>ResidualCalibration.java</h1><pre class="source lang-java linenums">package de.regelsuche.math.algorithms.scientific;
+
+import java.util.Arrays;
+import java.util.Objects;
+
+/**
+ * Immutable observations withheld from fitting, used to estimate model discrepancy in target units.
+ * The caller must keep these observations out of initial training and subsequent paid observations;
+ * numerical arrays cannot establish their provenance. Repeated adaptive use is empirical calibration,
+ * not a confidence or conformal-coverage guarantee. Calibration noise can also enter the residual.
+ */
+public record ResidualCalibration(double[][] inputs, double[] targets) {
+<span class="fc" id="L13">    public ResidualCalibration {</span>
+<span class="fc" id="L14">        Objects.requireNonNull(inputs, &quot;inputs&quot;);</span>
+<span class="fc" id="L15">        Objects.requireNonNull(targets, &quot;targets&quot;);</span>
+<span class="pc bpc" id="L16" title="1 of 8 branches missed.">        if (inputs.length == 0 || inputs.length != targets.length || inputs[0] == null || inputs[0].length == 0) {</span>
+<span class="fc" id="L17">            throw new IllegalArgumentException(&quot;nonempty calibration rows and matching targets are required&quot;);</span>
+        }
+<span class="fc" id="L19">        int features = inputs[0].length;</span>
+<span class="fc bfc" id="L20" title="All 2 branches covered.">        for (int i = 0; i &lt; inputs.length; i++) {</span>
+<span class="pc bpc" id="L21" title="1 of 6 branches missed.">            if (inputs[i] == null || inputs[i].length != features || !Double.isFinite(targets[i])</span>
+<span class="fc bfc" id="L22" title="All 2 branches covered.">                    || !Arrays.stream(inputs[i]).allMatch(Double::isFinite)) {</span>
+<span class="fc" id="L23">                throw new IllegalArgumentException(&quot;calibration rows must be finite and rectangular&quot;);</span>
+            }
+        }
+<span class="fc" id="L26">        inputs = copy(inputs);</span>
+<span class="fc" id="L27">        targets = targets.clone();</span>
+<span class="fc" id="L28">    }</span>
+
+<span class="fc" id="L30">    @Override public double[][] inputs() { return copy(inputs); }</span>
+<span class="fc" id="L31">    @Override public double[] targets() { return targets.clone(); }</span>
+<span class="fc" id="L32">    public int featureCount() { return inputs[0].length; }</span>
+<span class="nc" id="L33">    public int rowCount() { return targets.length; }</span>
+
+    private static double[][] copy(double[][] values) {
+<span class="fc" id="L36">        return Arrays.stream(values).map(double[]::clone).toArray(double[][]::new);</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

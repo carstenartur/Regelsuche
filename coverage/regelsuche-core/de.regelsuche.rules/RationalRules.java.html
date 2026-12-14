@@ -76,7 +76,7 @@ public final class RationalRules {
         }
         private Cancellable extract(Expr subtree) {
 <span class="fc bfc" id="L78" title="All 4 branches covered.">            if (!(subtree instanceof BinaryExpr division) || division.operator() != BinaryOperator.DIV</span>
-<span class="pc bpc" id="L79" title="2 of 4 branches missed.">                    || !(division.left() instanceof BinaryExpr numerator) || numerator.operator() != BinaryOperator.MUL</span>
+<span class="pc bpc" id="L79" title="1 of 4 branches missed.">                    || !(division.left() instanceof BinaryExpr numerator) || numerator.operator() != BinaryOperator.MUL</span>
 <span class="pc bpc" id="L80" title="2 of 4 branches missed.">                    || !(division.right() instanceof BinaryExpr denominator) || denominator.operator() != BinaryOperator.MUL) {</span>
 <span class="fc" id="L81">                return null;</span>
             }

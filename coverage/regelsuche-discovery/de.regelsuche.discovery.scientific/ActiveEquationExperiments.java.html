@@ -1,9 +1,11 @@
 <?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../../jacoco-resources/report.gif" type="image/gif"/><title>ActiveEquationExperiments.java</title><link rel="stylesheet" href="../../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../../index.html" class="el_report">Regelsuche Coverage</a> &gt; <a href="../index.html" class="el_bundle">regelsuche-discovery</a> &gt; <a href="index.source.html" class="el_package">de.regelsuche.discovery.scientific</a> &gt; <span class="el_source">ActiveEquationExperiments.java</span></div><h1>ActiveEquationExperiments.java</h1><pre class="source lang-java linenums">package de.regelsuche.discovery.scientific;
 
 import de.regelsuche.math.algorithms.scientific.DiscriminatingMeasurement;
+import de.regelsuche.math.algorithms.scientific.CalibratedMeasurementDesign;
 import de.regelsuche.math.algorithms.scientific.EquationSearchDeadline;
 import de.regelsuche.math.algorithms.scientific.EquationSearchEvidence;
 import de.regelsuche.math.algorithms.scientific.EquationSearchResult;
+import de.regelsuche.math.algorithms.scientific.ResidualCalibration;
 import java.util.ArrayList;
 import java.util.Arrays;
 import de.regelsuche.math.algorithms.scientific.PooledRepeatNoise;
@@ -19,44 +21,61 @@ import java.util.function.ToDoubleFunction;
 public final class ActiveEquationExperiments {
     private ActiveEquationExperiments() {}
 
-<span class="fc" id="L22">    public enum Policy { DISAGREEMENT_PER_COST, UNIFORM }</span>
+<span class="fc" id="L24">    public enum Policy { DISAGREEMENT_PER_COST, UNIFORM }</span>
 
     /** A feasible setting; repeated offers for the same coordinates allow independent replicates. */
     public record Offer(double[] inputs, int cost, double absoluteError) {
-<span class="fc" id="L26">        public Offer {</span>
-<span class="fc" id="L27">            inputs = inputs.clone();</span>
-<span class="pc bpc" id="L28" title="3 of 6 branches missed.">            if (inputs.length == 0 || !Arrays.stream(inputs).allMatch(Double::isFinite) || cost &lt;= 0</span>
-<span class="pc bpc" id="L29" title="2 of 4 branches missed.">                    || !Double.isFinite(absoluteError) || absoluteError &lt; 0) {</span>
-<span class="nc" id="L30">                throw new IllegalArgumentException(&quot;invalid setting, cost or absolute error&quot;);</span>
+<span class="fc" id="L28">        public Offer {</span>
+<span class="fc" id="L29">            inputs = inputs.clone();</span>
+<span class="pc bpc" id="L30" title="3 of 6 branches missed.">            if (inputs.length == 0 || !Arrays.stream(inputs).allMatch(Double::isFinite) || cost &lt;= 0</span>
+<span class="pc bpc" id="L31" title="2 of 4 branches missed.">                    || !Double.isFinite(absoluteError) || absoluteError &lt; 0) {</span>
+<span class="nc" id="L32">                throw new IllegalArgumentException(&quot;invalid setting, cost or absolute error&quot;);</span>
             }
-<span class="fc" id="L32">        }</span>
-<span class="fc" id="L33">        @Override public double[] inputs() { return inputs.clone(); }</span>
+<span class="fc" id="L34">        }</span>
+<span class="fc" id="L35">        @Override public double[] inputs() { return inputs.clone(); }</span>
     }
 
     public record Options(EquationSearchConfiguration search, double validationNmse, int maxCandidates,
-                          double repeatNoiseMultiplier, Policy policy, long seed) {
-<span class="fc" id="L38">        public Options {</span>
-<span class="fc" id="L39">            Objects.requireNonNull(search);</span>
-<span class="fc" id="L40">            Objects.requireNonNull(policy);</span>
-<span class="pc bpc" id="L41" title="3 of 6 branches missed.">            if (!Double.isFinite(validationNmse) || validationNmse &lt; 0 || maxCandidates &lt; 2</span>
-<span class="pc bpc" id="L42" title="2 of 4 branches missed.">                    || !Double.isFinite(repeatNoiseMultiplier) || repeatNoiseMultiplier &lt; 0) {</span>
-<span class="nc" id="L43">                throw new IllegalArgumentException(&quot;invalid search or noise parameters&quot;);</span>
+                          double repeatNoiseMultiplier, Policy policy, long seed,
+                          Optional&lt;ResidualCalibration&gt; residualCalibration) {
+<span class="fc" id="L41">        public Options {</span>
+<span class="fc" id="L42">            Objects.requireNonNull(search);</span>
+<span class="fc" id="L43">            Objects.requireNonNull(policy);</span>
+<span class="fc" id="L44">            Objects.requireNonNull(residualCalibration);</span>
+<span class="pc bpc" id="L45" title="3 of 6 branches missed.">            if (!Double.isFinite(validationNmse) || validationNmse &lt; 0 || maxCandidates &lt; 2</span>
+<span class="pc bpc" id="L46" title="2 of 4 branches missed.">                    || !Double.isFinite(repeatNoiseMultiplier) || repeatNoiseMultiplier &lt; 0) {</span>
+<span class="nc" id="L47">                throw new IllegalArgumentException(&quot;invalid search or noise parameters&quot;);</span>
             }
-<span class="fc" id="L45">        }</span>
+<span class="fc" id="L49">        }</span>
+
+        public Options(EquationSearchConfiguration search, double validationNmse, int maxCandidates,
+                       double repeatNoiseMultiplier, Policy policy, long seed) {
+<span class="fc" id="L53">            this(search, validationNmse, maxCandidates, repeatNoiseMultiplier, policy, seed, Optional.empty());</span>
+<span class="fc" id="L54">        }</span>
+
+        /**
+         * Adds fixed, held-out rows used after each refit solely to calibrate prospective residual radii.
+         * The caller must exclude these observations from initial training and future paid observations.
+         * Repeated adaptive use is empirical and does not change the separate confirmation tolerance.
+         */
+        public Options withResidualCalibration(ResidualCalibration calibration) {
+<span class="nc" id="L62">            return new Options(search, validationNmse, maxCandidates, repeatNoiseMultiplier, policy, seed,</span>
+<span class="nc" id="L63">                    Optional.of(Objects.requireNonNull(calibration)));</span>
+        }
     }
 
     /** Prediction intervals are sealed before the reading. Empty means the design could not distinguish models. */
-<span class="fc" id="L49">    public record Round(int menuIndex, int cost, double observed, double repeatNoise,</span>
+<span class="fc" id="L68">    public record Round(int menuIndex, int cost, double observed, double repeatNoise,</span>
                         Optional&lt;DiscriminatingMeasurement&gt; forecast) {}
 
     /** The selected equations and immutable evidence of every fit, including the initial search. */
     public record Result(List&lt;Round&gt; rounds, long spent, EquationSearchResult equations,
                          List&lt;EquationSearchEvidence&gt; searchHistory) {
-<span class="fc" id="L55">        public Result {</span>
-<span class="fc" id="L56">            rounds = List.copyOf(rounds);</span>
-<span class="fc" id="L57">            Objects.requireNonNull(equations, &quot;equations&quot;);</span>
-<span class="fc" id="L58">            searchHistory = List.copyOf(searchHistory);</span>
-<span class="fc" id="L59">        }</span>
+<span class="fc" id="L74">        public Result {</span>
+<span class="fc" id="L75">            rounds = List.copyOf(rounds);</span>
+<span class="fc" id="L76">            Objects.requireNonNull(equations, &quot;equations&quot;);</span>
+<span class="fc" id="L77">            searchHistory = List.copyOf(searchHistory);</span>
+<span class="fc" id="L78">        }</span>
     }
 
     /**
@@ -68,18 +87,18 @@ public final class ActiveEquationExperiments {
      */
     public static Result run(double[][] initialInputs, double[] initialTargets, List&lt;Offer&gt; menu, long budget,
                              Options options, ToDoubleFunction&lt;Offer&gt; observe) {
-<span class="fc" id="L71">        return run(initialInputs, initialTargets, menu, budget, options, observe, EquationSearchDeadline.unlimited());</span>
+<span class="fc" id="L90">        return run(initialInputs, initialTargets, menu, budget, options, observe, EquationSearchDeadline.unlimited());</span>
     }
 
     /** Shares one allowance across fitting and acquisition boundaries; an in-flight observation is cooperative. */
     public static Result run(double[][] initialInputs, double[] initialTargets, List&lt;Offer&gt; menu, long budget,
                              Options options, ToDoubleFunction&lt;Offer&gt; observe, EquationSearchDeadline deadline) {
-<span class="fc" id="L77">        return acquire(initialInputs, initialTargets, menu, budget, options, observe, OptionalDouble.empty(), deadline).result();</span>
+<span class="fc" id="L96">        return acquire(initialInputs, initialTargets, menu, budget, options, observe, OptionalDouble.empty(), deadline).result();</span>
     }
 
     /** A confirmed prediction refers to the last paid observation and the returned, pre-observation model. */
     public record ConfirmationResult(Result result, OptionalDouble confirmedPrediction) {
-<span class="fc" id="L82">        public ConfirmationResult { Objects.requireNonNull(result); Objects.requireNonNull(confirmedPrediction); }</span>
+<span class="fc" id="L101">        public ConfirmationResult { Objects.requireNonNull(result); Objects.requireNonNull(confirmedPrediction); }</span>
     }
 
     /**
@@ -89,109 +108,120 @@ public final class ActiveEquationExperiments {
      */
     public static ConfirmationResult runUntilConfirmed(double[][] initialInputs, double[] initialTargets,
             List&lt;Offer&gt; menu, long budget, Options options, ToDoubleFunction&lt;Offer&gt; observe, double tolerance) {
-<span class="fc" id="L92">        return runUntilConfirmed(initialInputs, initialTargets, menu, budget, options, observe, tolerance,</span>
-<span class="fc" id="L93">                EquationSearchDeadline.unlimited());</span>
+<span class="fc" id="L111">        return runUntilConfirmed(initialInputs, initialTargets, menu, budget, options, observe, tolerance,</span>
+<span class="fc" id="L112">                EquationSearchDeadline.unlimited());</span>
     }
 
     /** The same invocation allowance covers every search and the boundary before purchasing another observation. */
     public static ConfirmationResult runUntilConfirmed(double[][] initialInputs, double[] initialTargets,
             List&lt;Offer&gt; menu, long budget, Options options, ToDoubleFunction&lt;Offer&gt; observe, double tolerance,
             EquationSearchDeadline deadline) {
-<span class="pc bpc" id="L100" title="2 of 4 branches missed.">        if (!Double.isFinite(tolerance) || tolerance &lt; 0) {</span>
-<span class="nc" id="L101">            throw new IllegalArgumentException(&quot;confirmation tolerance must be finite and nonnegative&quot;);</span>
+<span class="pc bpc" id="L119" title="2 of 4 branches missed.">        if (!Double.isFinite(tolerance) || tolerance &lt; 0) {</span>
+<span class="nc" id="L120">            throw new IllegalArgumentException(&quot;confirmation tolerance must be finite and nonnegative&quot;);</span>
         }
-<span class="fc" id="L103">        return acquire(initialInputs, initialTargets, menu, budget, options, observe, OptionalDouble.of(tolerance), deadline);</span>
+<span class="fc" id="L122">        return acquire(initialInputs, initialTargets, menu, budget, options, observe, OptionalDouble.of(tolerance), deadline);</span>
     }
 
     private static ConfirmationResult acquire(double[][] initialInputs, double[] initialTargets,
             List&lt;Offer&gt; menu, long budget, Options options,
             ToDoubleFunction&lt;Offer&gt; observe, OptionalDouble tolerance, EquationSearchDeadline deadline) {
-<span class="fc" id="L109">        Objects.requireNonNull(options, &quot;options&quot;);</span>
-<span class="fc" id="L110">        Objects.requireNonNull(observe);</span>
-<span class="pc bpc" id="L111" title="2 of 4 branches missed.">        if (budget &lt; 0 || initialInputs.length != initialTargets.length) {</span>
-<span class="nc" id="L112">            throw new IllegalArgumentException(&quot;invalid budget or training row count&quot;);</span>
+<span class="fc" id="L128">        Objects.requireNonNull(options, &quot;options&quot;);</span>
+<span class="fc" id="L129">        Objects.requireNonNull(observe);</span>
+<span class="pc bpc" id="L130" title="2 of 4 branches missed.">        if (budget &lt; 0 || initialInputs.length != initialTargets.length) {</span>
+<span class="nc" id="L131">            throw new IllegalArgumentException(&quot;invalid budget or training row count&quot;);</span>
         }
-<span class="fc" id="L114">        var points = new ArrayList&lt;double[]&gt;(initialInputs.length);</span>
-<span class="fc bfc" id="L115" title="All 2 branches covered.">        for (var point : initialInputs) points.add(point.clone());</span>
-<span class="fc" id="L116">        var targets = new ArrayList&lt;Double&gt;(Arrays.stream(initialTargets).boxed().toList());</span>
-<span class="fc" id="L117">        var session = new ConfiguredEquationSearch.Session(options.search(), deadline);</span>
-<span class="fc" id="L118">        var equations = fit(points, targets, session);</span>
-<span class="fc" id="L119">        var offers = List.copyOf(menu);</span>
-<span class="fc" id="L120">        var remaining = menuIndices(offers, equations.featureCount());</span>
-<span class="fc" id="L121">        var noise = new PooledRepeatNoise();</span>
-<span class="fc bfc" id="L122" title="All 2 branches covered.">        for (int i = 0; i &lt; points.size(); i++) noise.add(points.get(i), targets.get(i));</span>
-<span class="fc" id="L123">        var rounds = new ArrayList&lt;Round&gt;();</span>
-<span class="fc" id="L124">        var random = new SplittableRandom(options.seed);</span>
-<span class="fc" id="L125">        long spent = 0;</span>
-<span class="pc bpc" id="L126" title="1 of 4 branches missed.">        while (spent &lt; budget &amp;&amp; !deadline.stopRequested()) {</span>
-<span class="fc" id="L127">            long left = budget - spent;</span>
-<span class="fc bfc" id="L128" title="All 2 branches covered.">            remaining.removeIf(index -&gt; offers.get(index).cost &gt; left);</span>
-<span class="pc bpc" id="L129" title="1 of 2 branches missed.">            if (remaining.isEmpty()) break;</span>
-<span class="fc" id="L130">            double sd = noise.sd();</span>
-<span class="fc" id="L131">            var choice = chooseOffer(equations, offers, remaining, sd, options, random);</span>
-<span class="fc" id="L132">            var offer = offers.get(choice.index());</span>
-<span class="fc" id="L133">            var prediction = confirmationForecast(equations, offer, options, tolerance);</span>
-<span class="pc bpc" id="L134" title="1 of 2 branches missed.">            if (deadline.stopRequested()) break;</span>
-<span class="fc" id="L135">            double observed = observe.applyAsDouble(offer);</span>
-<span class="fc bfc" id="L136" title="All 2 branches covered.">            if (!Double.isFinite(observed)) throw new IllegalArgumentException(&quot;observation must be finite&quot;);</span>
-<span class="fc" id="L137">            rounds.add(new Round(choice.index(), offer.cost, observed, sd, choice.forecast()));</span>
-<span class="fc" id="L138">            remaining.remove(Integer.valueOf(choice.index()));</span>
-<span class="fc" id="L139">            spent += offer.cost;</span>
-<span class="pc bpc" id="L140" title="1 of 4 branches missed.">            if (prediction.isPresent() &amp;&amp; Math.abs(observed - prediction.getAsDouble()) &lt;= tolerance.orElseThrow()) {</span>
-<span class="fc" id="L141">                return new ConfirmationResult(new Result(rounds, spent, equations, session.history()), prediction);</span>
+<span class="fc" id="L133">        var points = new ArrayList&lt;double[]&gt;(initialInputs.length);</span>
+<span class="fc bfc" id="L134" title="All 2 branches covered.">        for (var point : initialInputs) points.add(point.clone());</span>
+<span class="fc" id="L135">        var targets = new ArrayList&lt;Double&gt;(Arrays.stream(initialTargets).boxed().toList());</span>
+<span class="fc" id="L136">        var session = new ConfiguredEquationSearch.Session(options.search(), deadline);</span>
+<span class="fc" id="L137">        var equations = fit(points, targets, session);</span>
+<span class="pc bpc" id="L138" title="1 of 2 branches missed.">        if (options.residualCalibration().isPresent()</span>
+<span class="nc bnc" id="L139" title="All 2 branches missed.">                &amp;&amp; options.residualCalibration().orElseThrow().featureCount() != equations.featureCount()) {</span>
+<span class="nc" id="L140">            throw new IllegalArgumentException(&quot;calibration dimension differs from training data&quot;);</span>
+        }
+<span class="fc" id="L142">        var offers = List.copyOf(menu);</span>
+<span class="fc" id="L143">        var remaining = menuIndices(offers, equations.featureCount());</span>
+<span class="fc" id="L144">        var noise = new PooledRepeatNoise();</span>
+<span class="fc bfc" id="L145" title="All 2 branches covered.">        for (int i = 0; i &lt; points.size(); i++) noise.add(points.get(i), targets.get(i));</span>
+<span class="fc" id="L146">        var rounds = new ArrayList&lt;Round&gt;();</span>
+<span class="fc" id="L147">        var random = new SplittableRandom(options.seed);</span>
+<span class="fc" id="L148">        long spent = 0;</span>
+<span class="pc bpc" id="L149" title="1 of 4 branches missed.">        while (spent &lt; budget &amp;&amp; !deadline.stopRequested()) {</span>
+<span class="fc" id="L150">            long left = budget - spent;</span>
+<span class="fc bfc" id="L151" title="All 2 branches covered.">            remaining.removeIf(index -&gt; offers.get(index).cost &gt; left);</span>
+<span class="pc bpc" id="L152" title="1 of 2 branches missed.">            if (remaining.isEmpty()) break;</span>
+<span class="fc" id="L153">            double sd = noise.sd();</span>
+<span class="fc" id="L154">            var choice = chooseOffer(equations, offers, remaining, sd, options, random);</span>
+<span class="fc" id="L155">            var offer = offers.get(choice.index());</span>
+<span class="fc" id="L156">            var prediction = confirmationForecast(equations, offer, options, tolerance);</span>
+<span class="pc bpc" id="L157" title="1 of 2 branches missed.">            if (deadline.stopRequested()) break;</span>
+<span class="fc" id="L158">            double observed = observe.applyAsDouble(offer);</span>
+<span class="fc bfc" id="L159" title="All 2 branches covered.">            if (!Double.isFinite(observed)) throw new IllegalArgumentException(&quot;observation must be finite&quot;);</span>
+<span class="fc" id="L160">            rounds.add(new Round(choice.index(), offer.cost, observed, sd, choice.forecast()));</span>
+<span class="fc" id="L161">            remaining.remove(Integer.valueOf(choice.index()));</span>
+<span class="fc" id="L162">            spent += offer.cost;</span>
+<span class="pc bpc" id="L163" title="1 of 4 branches missed.">            if (prediction.isPresent() &amp;&amp; Math.abs(observed - prediction.getAsDouble()) &lt;= tolerance.orElseThrow()) {</span>
+<span class="fc" id="L164">                return new ConfirmationResult(new Result(rounds, spent, equations, session.history()), prediction);</span>
             }
-<span class="fc" id="L143">            points.add(offer.inputs());</span>
-<span class="fc" id="L144">            targets.add(observed);</span>
-<span class="fc" id="L145">            noise.add(offer.inputs, observed);</span>
-<span class="fc" id="L146">            equations = fit(points, targets, session);</span>
-<span class="fc" id="L147">        }</span>
-<span class="fc" id="L148">        return new ConfirmationResult(new Result(rounds, spent, equations, session.history()), OptionalDouble.empty());</span>
+<span class="fc" id="L166">            points.add(offer.inputs());</span>
+<span class="fc" id="L167">            targets.add(observed);</span>
+<span class="fc" id="L168">            noise.add(offer.inputs, observed);</span>
+<span class="fc" id="L169">            equations = fit(points, targets, session);</span>
+<span class="fc" id="L170">        }</span>
+<span class="fc" id="L171">        return new ConfirmationResult(new Result(rounds, spent, equations, session.history()), OptionalDouble.empty());</span>
     }
 
     private static ArrayList&lt;Integer&gt; menuIndices(List&lt;Offer&gt; offers, int featureCount) {
-<span class="fc" id="L152">        var indices = new ArrayList&lt;Integer&gt;(offers.size());</span>
-<span class="fc bfc" id="L153" title="All 2 branches covered.">        for (int index = 0; index &lt; offers.size(); index++) {</span>
-<span class="pc bpc" id="L154" title="1 of 2 branches missed.">            if (offers.get(index).inputs.length != featureCount)</span>
-<span class="nc" id="L155">                throw new IllegalArgumentException(&quot;menu dimension differs from training data&quot;);</span>
-<span class="fc" id="L156">            indices.add(index);</span>
+<span class="fc" id="L175">        var indices = new ArrayList&lt;Integer&gt;(offers.size());</span>
+<span class="fc bfc" id="L176" title="All 2 branches covered.">        for (int index = 0; index &lt; offers.size(); index++) {</span>
+<span class="pc bpc" id="L177" title="1 of 2 branches missed.">            if (offers.get(index).inputs.length != featureCount)</span>
+<span class="nc" id="L178">                throw new IllegalArgumentException(&quot;menu dimension differs from training data&quot;);</span>
+<span class="fc" id="L179">            indices.add(index);</span>
         }
-<span class="fc" id="L158">        return indices;</span>
+<span class="fc" id="L181">        return indices;</span>
     }
 
     private static OfferSelection.Choice chooseOffer(EquationSearchResult equations, List&lt;Offer&gt; offers, List&lt;Integer&gt; remaining,
                                       double sd, Options options, SplittableRandom random) {
+        // All offers for this fitted result share one preparation. Calibration targets never enter fit or observe.
+<span class="pc" id="L187">        var calibration = options.residualCalibration().map(rows -&gt; equations.calibrateMeasurementDesign(</span>
+                rows, options.validationNmse, options.maxCandidates));
         // Both policies consume one seeded draw per purchase, including rounds with a separating offer.
-<span class="fc" id="L164">        int fallback = remaining.get(random.nextInt(remaining.size()));</span>
-<span class="fc bfc" id="L165" title="All 2 branches covered.">        if (options.policy == Policy.DISAGREEMENT_PER_COST) {</span>
-<span class="fc" id="L166">            var best = OfferSelection.bestPerCost(remaining, i -&gt; offers.get(i).cost(),</span>
-<span class="fc" id="L167">                    i -&gt; singleForecast(equations, offers.get(i), sd, options));</span>
-<span class="fc bfc" id="L168" title="All 2 branches covered.">            if (best.isPresent()) return best.orElseThrow();</span>
+<span class="fc" id="L190">        int fallback = remaining.get(random.nextInt(remaining.size()));</span>
+<span class="fc bfc" id="L191" title="All 2 branches covered.">        if (options.policy == Policy.DISAGREEMENT_PER_COST) {</span>
+<span class="fc" id="L192">            var best = OfferSelection.bestPerCost(remaining, i -&gt; offers.get(i).cost(),</span>
+<span class="fc" id="L193">                    i -&gt; singleForecast(equations, offers.get(i), sd, options, calibration));</span>
+<span class="fc bfc" id="L194" title="All 2 branches covered.">            if (best.isPresent()) return best.orElseThrow();</span>
         }
-<span class="fc" id="L170">        return new OfferSelection.Choice(fallback, singleForecast(equations, offers.get(fallback), sd, options));</span>
+<span class="fc" id="L196">        return new OfferSelection.Choice(fallback, singleForecast(equations, offers.get(fallback), sd, options, calibration));</span>
     }
 
     private static OptionalDouble confirmationForecast(EquationSearchResult equations, Offer offer,
                                                        Options options, OptionalDouble tolerance) {
-<span class="pc bpc" id="L175" title="1 of 4 branches missed.">        if (tolerance.isEmpty() || equations.ranked().isEmpty()) return OptionalDouble.empty();</span>
-<span class="fc" id="L176">        var leader = equations.ranked().getFirst();</span>
-<span class="pc bpc" id="L177" title="1 of 2 branches missed.">        if (Math.max(leader.interiorNmse(), leader.edgeNmse()) &lt;= options.validationNmse) {</span>
-<span class="fc" id="L178">            double value = leader.model().predict(offer.inputs());</span>
-<span class="pc bpc" id="L179" title="1 of 2 branches missed.">            if (Double.isFinite(value)) return OptionalDouble.of(value);</span>
+<span class="pc bpc" id="L201" title="1 of 4 branches missed.">        if (tolerance.isEmpty() || equations.ranked().isEmpty()) return OptionalDouble.empty();</span>
+<span class="fc" id="L202">        var leader = equations.ranked().getFirst();</span>
+<span class="pc bpc" id="L203" title="1 of 2 branches missed.">        if (Math.max(leader.interiorNmse(), leader.edgeNmse()) &lt;= options.validationNmse) {</span>
+<span class="fc" id="L204">            double value = leader.model().predict(offer.inputs());</span>
+<span class="pc bpc" id="L205" title="1 of 2 branches missed.">            if (Double.isFinite(value)) return OptionalDouble.of(value);</span>
         }
-<span class="nc" id="L181">        return OptionalDouble.empty();</span>
+<span class="nc" id="L207">        return OptionalDouble.empty();</span>
     }
 
     private static Optional&lt;DiscriminatingMeasurement&gt; singleForecast(EquationSearchResult equations, Offer offer,
-                                                                       double sd, Options options) {
-<span class="fc" id="L186">        double resolution = Math.max(offer.absoluteError, options.repeatNoiseMultiplier * sd);</span>
-<span class="fc" id="L187">        return equations.designMeasurement(new double[][] {offer.inputs}, resolution,</span>
+            double sd, Options options, Optional&lt;CalibratedMeasurementDesign&gt; calibration) {
+<span class="fc" id="L212">        double resolution = Math.max(offer.absoluteError, options.repeatNoiseMultiplier * sd);</span>
+<span class="pc bpc" id="L213" title="1 of 2 branches missed.">        if (calibration.isPresent()) {</span>
+<span class="nc bnc" id="L214" title="All 2 branches missed.">            return Double.isFinite(resolution) ? calibration.orElseThrow().designMeasurement(</span>
+<span class="nc" id="L215">                    new double[][] {offer.inputs}, resolution) : Optional.empty();</span>
+        }
+<span class="fc" id="L217">        return equations.designMeasurement(new double[][] {offer.inputs}, resolution,</span>
                 options.validationNmse, options.maxCandidates);
     }
 
     private static EquationSearchResult fit(List&lt;double[]&gt; points, List&lt;Double&gt; targets,
                                            ConfiguredEquationSearch.Session session) {
-<span class="fc" id="L193">        return session.discover(points.toArray(double[][]::new),</span>
-<span class="fc" id="L194">                targets.stream().mapToDouble(Double::doubleValue).toArray()).result();</span>
+<span class="fc" id="L223">        return session.discover(points.toArray(double[][]::new),</span>
+<span class="fc" id="L224">                targets.stream().mapToDouble(Double::doubleValue).toArray()).result();</span>
     }
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

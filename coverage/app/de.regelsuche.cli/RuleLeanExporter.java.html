@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../../jacoco-resources/report.gif" type="image/gif"/><title>RuleLeanExporter.java</title><link rel="stylesheet" href="../../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../../index.html" class="el_report">Regelsuche Coverage</a> &gt; <a href="../index.html" class="el_bundle">app</a> &gt; <a href="index.source.html" class="el_package">de.regelsuche.cli</a> &gt; <span class="el_source">RuleLeanExporter.java</span></div><h1>RuleLeanExporter.java</h1><pre class="source lang-java linenums">package de.regelsuche.cli;
+
+import de.regelsuche.ast.Expr;
+import de.regelsuche.ast.VariableExpr;
+import de.regelsuche.parse.ExpressionFormatter;
+import de.regelsuche.proof.LeanProofBridge;
+import de.regelsuche.transform.ConditionalPatternRewriteRule;
+import de.regelsuche.transform.PatternExpr;
+import de.regelsuche.transform.PatternRewriteRule;
+import de.regelsuche.transform.RequiredAssumptionTemplate;
+import de.regelsuche.transform.RewriteApplicabilitySchema;
+import de.regelsuche.transform.RewriteRule;
+import de.regelsuche.validation.CandidateProofStatus;
+import java.util.List;
+import java.util.Map;
+import java.util.TreeMap;
+
+/** Projects compiled rule semantics through the existing typed Lean bridge. */
+<span class="fc" id="L19">final class RuleLeanExporter {</span>
+    String export(RewriteRule rule) {
+<span class="fc" id="L21">        Patterns patterns = patterns(rule);</span>
+<span class="fc" id="L22">        Map&lt;String, Expr&gt; bindings = new TreeMap&lt;&gt;();</span>
+<span class="fc" id="L23">        bindNames(patterns.source(), bindings);</span>
+<span class="fc" id="L24">        bindNames(patterns.target(), bindings);</span>
+<span class="fc" id="L25">        patterns.assumptions().forEach(condition -&gt; bindNames(condition.expressionPattern(), bindings));</span>
+
+<span class="fc" id="L27">        var attempt = new LeanProofBridge().prove(</span>
+<span class="fc" id="L28">            ExpressionFormatter.formatStructure(patterns.source().instantiate(bindings)),</span>
+<span class="fc" id="L29">            ExpressionFormatter.formatStructure(patterns.target().instantiate(bindings)),</span>
+<span class="fc" id="L30">            patterns.assumptions().stream().map(condition -&gt; condition.instantiate(bindings)).toList());</span>
+<span class="fc bfc" id="L31" title="All 2 branches covered.">        if (attempt.status() != CandidateProofStatus.FORMALLY_PROVABLE) {</span>
+<span class="fc" id="L32">            throw new IllegalArgumentException(attempt.artifact());</span>
+        }
+        // FORMALLY_PROVABLE is the bridge's artifact-generation status. No
+        // external prover has run, and the CLI must report generated/unverified.
+<span class="fc" id="L36">        return attempt.artifact();</span>
+    }
+
+    private static Patterns patterns(RewriteRule rule) {
+<span class="pc bpc" id="L40" title="1 of 2 branches missed.">        if (rule instanceof ConditionalPatternRewriteRule conditional) {</span>
+<span class="fc" id="L41">            return new Patterns(conditional.source(), conditional.target(), conditional.requiredAssumptions());</span>
+        }
+<span class="nc bnc" id="L43" title="All 2 branches missed.">        if (rule.getClass() == PatternRewriteRule.class) {</span>
+<span class="nc" id="L44">            PatternRewriteRule pattern = (PatternRewriteRule) rule;</span>
+<span class="nc" id="L45">            return new Patterns(pattern.source(), pattern.target(),</span>
+<span class="nc" id="L46">                RewriteApplicabilitySchema.inferNonZeroDenominatorAssumptions(pattern.source(), pattern.target()));</span>
+        }
+<span class="nc" id="L48">        throw new IllegalArgumentException(&quot;Lean export requires a supported compiled pattern rule: &quot; + rule.id());</span>
+    }
+
+    private static void bindNames(PatternExpr pattern, Map&lt;String, Expr&gt; bindings) {
+<span class="pc bpc" id="L52" title="1 of 5 branches missed.">        switch (pattern) {</span>
+<span class="fc" id="L53">            case PatternExpr.Placeholder placeholder -&gt;</span>
+<span class="fc" id="L54">                bindings.putIfAbsent(placeholder.name(), new VariableExpr(placeholder.name()));</span>
+<span class="fc" id="L55">            case PatternExpr.Operation operation -&gt; {</span>
+<span class="fc" id="L56">                bindNames(operation.left(), bindings);</span>
+<span class="fc" id="L57">                bindNames(operation.right(), bindings);</span>
+<span class="fc" id="L58">            }</span>
+<span class="fc" id="L59">            case PatternExpr.Function function -&gt; function.arguments().forEach(argument -&gt; bindNames(argument, bindings));</span>
+<span class="fc" id="L60">            case PatternExpr.LiteralNumber ignored -&gt; { }</span>
+<span class="nc" id="L61">            case PatternExpr.LiteralVariable ignored -&gt; { }</span>
+        }
+<span class="fc" id="L63">    }</span>
+
+<span class="fc" id="L65">    private record Patterns(PatternExpr source, PatternExpr target, List&lt;RequiredAssumptionTemplate&gt; assumptions) { }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

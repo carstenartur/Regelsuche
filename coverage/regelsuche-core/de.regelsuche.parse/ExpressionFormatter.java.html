@@ -260,8 +260,8 @@ public final class ExpressionFormatter {
             // to MUL/DIV precedence would turn x^(A*B) into x^A*B.
 <span class="fc" id="L261">            case POW -&gt; 0;</span>
 <span class="fc" id="L262">            case DIV, SUB -&gt; 1;</span>
-<span class="pc bpc" id="L263" title="1 of 4 branches missed.">            case MUL -&gt; preserveStructure || isDivision(binary.right()) ? 1 : 0;</span>
-<span class="pc bpc" id="L264" title="1 of 2 branches missed.">            case ADD -&gt; preserveStructure ? 1 : 0;</span>
+<span class="fc bfc" id="L263" title="All 4 branches covered.">            case MUL -&gt; preserveStructure || isDivision(binary.right()) ? 1 : 0;</span>
+<span class="fc bfc" id="L264" title="All 2 branches covered.">            case ADD -&gt; preserveStructure ? 1 : 0;</span>
         };
 <span class="fc" id="L266">        push(pending, new FormatExpression(</span>
 <span class="fc" id="L267">            binary.right(),</span>

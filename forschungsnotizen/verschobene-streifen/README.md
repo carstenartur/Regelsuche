@@ -2,6 +2,16 @@
 
 English review draft, version 1, 8 December 2026. [Manuscript (PDF)](shifted-strips-v1.pdf) · [LaTeX source](shifted-strips-v1.tex) · [German summary](index.html) · [Proof and coefficient tables](../../research/shifted-strip-width/odd-width-results.md)
 
+## Addendum: fixed boundary ranks, 14 December 2026
+
+The [new proof](../../research/shifted-strip-width/fixed-rank-minimality.md) establishes the same exact minimal order for every odd number of copies and all fixed positive boundary-rank distances. It extends the earlier upper bound for these weighted sources. The [weighted projector](../../research/shifted-strip-width/weighted_rank_projection.py) and [independent verifier](../../research/shifted-strip-width/verify_weighted_rank_projection.py) include separately certified even cases. The general even case remains open. This dated addendum supplements the version 1 manuscript above.
+
+[Focused proof audit](../../research/shifted-strip-width/tableau-audit-20261214.md) · [Complete exact verification output](../../research/shifted-strip-width/weighted-rank-verification.txt)
+
+```sh
+python3 -B -I docs/research/shifted-strip-width/verify_weighted_rank_projection.py
+```
+
 ## Reproduction from the repository root
 
 The first two checks use Python 3 and the standard library. The first enumerates labelled words and tableau order ideals independently at small widths and compares the eight-row results with the scalar recurrence. The second counts transitions of a continuous-time generator augmented by the number of exits, and checks its short-time coefficients against independently counted tableaux.

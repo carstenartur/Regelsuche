@@ -34,25 +34,34 @@ import de.regelsuche.plugin.PluginDirectoryWatcher;
 import de.regelsuche.plugin.PluginExtensionRegistry;
 import de.regelsuche.plugin.PluginReloadResult;
 import de.regelsuche.plugin.RuleDebugReport;
+import de.regelsuche.plugin.RuleFileCompiler;
 import de.regelsuche.plugin.RuleFileParseException;
+import de.regelsuche.plugin.RuleFileParser;
+import de.regelsuche.plugin.RuleFileWriter;
+import de.regelsuche.plugin.RuleRegistry;
 import de.regelsuche.scoring.ExpressionScorer;
 import de.regelsuche.search.SearchHeuristic;
 import de.regelsuche.search.TransformationSearchService;
 import de.regelsuche.transform.AstRewriteTransformationEngine;
+import de.regelsuche.transform.CalcDerivationFormatter;
 import de.regelsuche.app.transform.SymPyTransformationEngine;
 import de.regelsuche.transform.Transformation;
 import de.regelsuche.transform.TransformationEngine;
 import java.io.IOException;
 import java.io.PrintStream;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
+import java.nio.file.LinkOption;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.nio.file.StandardCopyOption;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.Optional;
 
 /**
@@ -69,14 +78,14 @@ public class CliRouter {
     private final boolean ownsResources;
 
     public CliRouter() {
-<span class="nc" id="L72">        this(</span>
+<span class="nc" id="L81">        this(</span>
             System.out,
             new InMemoryExpressionGraphStore(),
             new InMemoryRuleInventoryRepository(),
             new DefaultTransformationExportService(),
             true
         );
-<span class="nc" id="L79">    }</span>
+<span class="nc" id="L88">    }</span>
 
     public CliRouter(
         PrintStream out,
@@ -84,96 +93,96 @@ public class CliRouter {
         RuleInventoryRepository inventoryRepository,
         TransformationExportService exportService,
         boolean ownsResources
-<span class="fc" id="L87">    ) {</span>
-<span class="fc" id="L88">        this.out = out;</span>
-<span class="fc" id="L89">        this.graphStore = graphStore;</span>
-<span class="fc" id="L90">        this.inventoryRepository = inventoryRepository;</span>
-<span class="fc" id="L91">        this.exportService = exportService;</span>
-<span class="fc" id="L92">        this.exportFileService = new ExportFileService(exportService);</span>
-<span class="fc" id="L93">        this.ownsResources = ownsResources;</span>
-<span class="fc" id="L94">    }</span>
+<span class="fc" id="L96">    ) {</span>
+<span class="fc" id="L97">        this.out = out;</span>
+<span class="fc" id="L98">        this.graphStore = graphStore;</span>
+<span class="fc" id="L99">        this.inventoryRepository = inventoryRepository;</span>
+<span class="fc" id="L100">        this.exportService = exportService;</span>
+<span class="fc" id="L101">        this.exportFileService = new ExportFileService(exportService);</span>
+<span class="fc" id="L102">        this.ownsResources = ownsResources;</span>
+<span class="fc" id="L103">    }</span>
 
     public static boolean isSubcommand(String token) {
-<span class="fc" id="L97">        return CliCommandRegistry.defaults().contains(token);</span>
+<span class="fc" id="L106">        return CliCommandRegistry.defaults().contains(token);</span>
     }
 
     private int runRepresentations(String[] args) {
-<span class="pc bpc" id="L101" title="2 of 4 branches missed.">        if (args.length != 2 || !java.util.Set.of(&quot;analyze&quot;, &quot;replay&quot;, &quot;solve&quot;, &quot;verify-solution&quot;).contains(args[0])) {</span>
-<span class="nc" id="L102">            out.println(&quot;Usage: representations analyze|solve &lt;request.json&gt; | replay|verify-solution &lt;artifact.json&gt;&quot;);</span>
-<span class="nc" id="L103">            return 1;</span>
+<span class="pc bpc" id="L110" title="2 of 4 branches missed.">        if (args.length != 2 || !java.util.Set.of(&quot;analyze&quot;, &quot;replay&quot;, &quot;solve&quot;, &quot;verify-solution&quot;).contains(args[0])) {</span>
+<span class="nc" id="L111">            out.println(&quot;Usage: representations analyze|solve &lt;request.json&gt; | replay|verify-solution &lt;artifact.json&gt;&quot;);</span>
+<span class="nc" id="L112">            return 1;</span>
         }
-<span class="fc" id="L105">        try (var input = java.nio.file.Files.newInputStream(java.nio.file.Path.of(args[1]))) {</span>
-<span class="fc" id="L106">            var json = new de.regelsuche.http.StreamingJsonRequestBody(4 * 1024 * 1024).readObject(input);</span>
-<span class="pc bpc" id="L107" title="1 of 2 branches missed.">            if (args[0].equals(&quot;solve&quot;)) {</span>
-<span class="nc" id="L108">                out.print(de.regelsuche.math.algorithms.linalg.LinearRepresentationJson.solve(json));</span>
-<span class="pc bpc" id="L109" title="1 of 2 branches missed.">            } else if (args[0].equals(&quot;verify-solution&quot;)) {</span>
-<span class="nc" id="L110">                out.print(de.regelsuche.math.algorithms.linalg.LinearRepresentationJson.replay(json));</span>
-<span class="fc bfc" id="L111" title="All 2 branches covered.">            } else if (args[0].equals(&quot;replay&quot;)) {</span>
-<span class="fc" id="L112">                out.print(de.regelsuche.math.algorithms.linalg.MatrixPreparationJson.replay(json));</span>
+<span class="fc" id="L114">        try (var input = java.nio.file.Files.newInputStream(java.nio.file.Path.of(args[1]))) {</span>
+<span class="fc" id="L115">            var json = new de.regelsuche.http.StreamingJsonRequestBody(4 * 1024 * 1024).readObject(input);</span>
+<span class="pc bpc" id="L116" title="1 of 2 branches missed.">            if (args[0].equals(&quot;solve&quot;)) {</span>
+<span class="nc" id="L117">                out.print(de.regelsuche.math.algorithms.linalg.LinearRepresentationJson.solve(json));</span>
+<span class="pc bpc" id="L118" title="1 of 2 branches missed.">            } else if (args[0].equals(&quot;verify-solution&quot;)) {</span>
+<span class="nc" id="L119">                out.print(de.regelsuche.math.algorithms.linalg.LinearRepresentationJson.replay(json));</span>
+<span class="fc bfc" id="L120" title="All 2 branches covered.">            } else if (args[0].equals(&quot;replay&quot;)) {</span>
+<span class="fc" id="L121">                out.print(de.regelsuche.math.algorithms.linalg.MatrixPreparationJson.replay(json));</span>
             } else {
-<span class="fc" id="L114">                var request = de.regelsuche.math.algorithms.linalg.MatrixPreparationJson.readRequest(json);</span>
-<span class="fc" id="L115">                var result = new de.regelsuche.math.algorithms.linalg.MatrixPreparation().analyze(request);</span>
-<span class="fc" id="L116">                out.print(de.regelsuche.math.algorithms.linalg.MatrixPreparationJson.toJson(result));</span>
+<span class="fc" id="L123">                var request = de.regelsuche.math.algorithms.linalg.MatrixPreparationJson.readRequest(json);</span>
+<span class="fc" id="L124">                var result = new de.regelsuche.math.algorithms.linalg.MatrixPreparation().analyze(request);</span>
+<span class="fc" id="L125">                out.print(de.regelsuche.math.algorithms.linalg.MatrixPreparationJson.toJson(result));</span>
             }
-<span class="fc" id="L118">            return 0;</span>
-<span class="fc" id="L119">        } catch (java.io.IOException | IllegalArgumentException | ArithmeticException exception) {</span>
-<span class="fc" id="L120">            out.println(&quot;Representation request failed: &quot; + exception.getMessage());</span>
-<span class="fc" id="L121">            return 1;</span>
+<span class="fc" id="L127">            return 0;</span>
+<span class="fc" id="L128">        } catch (java.io.IOException | IllegalArgumentException | ArithmeticException exception) {</span>
+<span class="fc" id="L129">            out.println(&quot;Representation request failed: &quot; + exception.getMessage());</span>
+<span class="fc" id="L130">            return 1;</span>
         }
     }
 
     public int run(String[] args) {
         try {
-<span class="fc" id="L127">            String command = args[0].toLowerCase(Locale.ROOT);</span>
-<span class="fc" id="L128">            String[] rest = Arrays.copyOfRange(args, 1, args.length);</span>
-<span class="pc bpc" id="L129" title="6 of 12 branches missed.">            return switch (command) {</span>
-<span class="fc" id="L130">                case &quot;discover&quot; -&gt; runDiscover(rest);</span>
-<span class="fc" id="L131">                case &quot;domains&quot; -&gt; runDomains(rest);</span>
-<span class="fc" id="L132">                case &quot;transform&quot; -&gt; runTransform(rest);</span>
-<span class="nc" id="L133">                case &quot;inventory&quot; -&gt; runInventory(rest);</span>
-<span class="nc" id="L134">                case &quot;path&quot; -&gt; runPath(rest);</span>
-<span class="nc" id="L135">                case &quot;benchmark&quot; -&gt; runBenchmark(rest);</span>
-<span class="nc" id="L136">                case &quot;serve&quot; -&gt; runServe(rest);</span>
-<span class="nc" id="L137">                case &quot;explain&quot; -&gt; runExplain(rest);</span>
-<span class="fc" id="L138">                case &quot;plugins&quot; -&gt; runPlugins(rest);</span>
-<span class="fc" id="L139">                case &quot;rules&quot; -&gt; runRules(rest);</span>
-<span class="fc" id="L140">                case &quot;representations&quot; -&gt; runRepresentations(rest);</span>
+<span class="fc" id="L136">            String command = args[0].toLowerCase(Locale.ROOT);</span>
+<span class="fc" id="L137">            String[] rest = Arrays.copyOfRange(args, 1, args.length);</span>
+<span class="pc bpc" id="L138" title="6 of 12 branches missed.">            return switch (command) {</span>
+<span class="fc" id="L139">                case &quot;discover&quot; -&gt; runDiscover(rest);</span>
+<span class="fc" id="L140">                case &quot;domains&quot; -&gt; runDomains(rest);</span>
+<span class="fc" id="L141">                case &quot;transform&quot; -&gt; runTransform(rest);</span>
+<span class="nc" id="L142">                case &quot;inventory&quot; -&gt; runInventory(rest);</span>
+<span class="nc" id="L143">                case &quot;path&quot; -&gt; runPath(rest);</span>
+<span class="nc" id="L144">                case &quot;benchmark&quot; -&gt; runBenchmark(rest);</span>
+<span class="nc" id="L145">                case &quot;serve&quot; -&gt; runServe(rest);</span>
+<span class="nc" id="L146">                case &quot;explain&quot; -&gt; runExplain(rest);</span>
+<span class="fc" id="L147">                case &quot;plugins&quot; -&gt; runPlugins(rest);</span>
+<span class="fc" id="L148">                case &quot;rules&quot; -&gt; runRules(rest);</span>
+<span class="fc" id="L149">                case &quot;representations&quot; -&gt; runRepresentations(rest);</span>
                 default -&gt; {
-<span class="nc" id="L142">                    out.println(&quot;Unknown command: &quot; + command);</span>
-<span class="nc" id="L143">                    yield 1;</span>
+<span class="nc" id="L151">                    out.println(&quot;Unknown command: &quot; + command);</span>
+<span class="nc" id="L152">                    yield 1;</span>
                 }
             };
         } finally {
-<span class="fc bfc" id="L147" title="All 2 branches covered.">            if (ownsResources) {</span>
-<span class="fc" id="L148">                close(graphStore);</span>
-<span class="fc" id="L149">                close(inventoryRepository);</span>
+<span class="fc bfc" id="L156" title="All 2 branches covered.">            if (ownsResources) {</span>
+<span class="fc" id="L157">                close(graphStore);</span>
+<span class="fc" id="L158">                close(inventoryRepository);</span>
             }
         }
     }
 
     private int runDomains(String[] args) {
-<span class="pc bpc" id="L155" title="1 of 2 branches missed.">        if (args.length &gt; 0) {</span>
-<span class="fc bfc" id="L156" title="All 2 branches covered.">            if (args[0].equals(&quot;experiment&quot;)) return de.regelsuche.discovery.cli.ActiveExperimentCommand.run(</span>
-<span class="fc" id="L157">                Arrays.copyOfRange(args, 1, args.length), out);</span>
-<span class="pc bpc" id="L158" title="1 of 2 branches missed.">            if (args[0].equals(&quot;monitor&quot;)) return ScientificMonitorCommand.run(</span>
-<span class="nc" id="L159">                Arrays.copyOfRange(args, 1, args.length), System.in, out);</span>
-<span class="fc bfc" id="L160" title="All 2 branches covered.">            if (args[0].equals(&quot;installed&quot;)) return de.regelsuche.plugin.InstalledDiscoveryCommand.run(</span>
-<span class="fc" id="L161">                Arrays.copyOfRange(args, 1, args.length), out, System.getenv());</span>
-<span class="fc bfc" id="L162" title="All 4 branches covered.">            if (args[0].equals(&quot;review-subject&quot;) || args[0].equals(&quot;verify-review&quot;)) {</span>
-<span class="fc" id="L163">                return de.regelsuche.literature.DomainSnapshotNoveltyReview.command(args, out);</span>
+<span class="pc bpc" id="L164" title="1 of 2 branches missed.">        if (args.length &gt; 0) {</span>
+<span class="fc bfc" id="L165" title="All 2 branches covered.">            if (args[0].equals(&quot;experiment&quot;)) return de.regelsuche.discovery.cli.ActiveExperimentCommand.run(</span>
+<span class="fc" id="L166">                Arrays.copyOfRange(args, 1, args.length), out);</span>
+<span class="pc bpc" id="L167" title="1 of 2 branches missed.">            if (args[0].equals(&quot;monitor&quot;)) return ScientificMonitorCommand.run(</span>
+<span class="nc" id="L168">                Arrays.copyOfRange(args, 1, args.length), System.in, out);</span>
+<span class="fc bfc" id="L169" title="All 2 branches covered.">            if (args[0].equals(&quot;installed&quot;)) return de.regelsuche.plugin.InstalledDiscoveryCommand.run(</span>
+<span class="fc" id="L170">                Arrays.copyOfRange(args, 1, args.length), out, System.getenv());</span>
+<span class="fc bfc" id="L171" title="All 4 branches covered.">            if (args[0].equals(&quot;review-subject&quot;) || args[0].equals(&quot;verify-review&quot;)) {</span>
+<span class="fc" id="L172">                return de.regelsuche.literature.DomainSnapshotNoveltyReview.command(args, out);</span>
             }
         }
-<span class="fc" id="L166">        return de.regelsuche.sdk.discovery.cli.DiscoveryCli.execute(args, out, Thread.currentThread().getContextClassLoader());</span>
+<span class="fc" id="L175">        return de.regelsuche.sdk.discovery.cli.DiscoveryCli.execute(args, out, Thread.currentThread().getContextClassLoader());</span>
     }
 
     private int runDiscover(String[] args) {
-<span class="fc" id="L170">        CliOptions options = CliOptions.parse(args);</span>
-<span class="fc" id="L171">        int min = Integer.parseInt(options.getOrDefault(&quot;min&quot;, &quot;1&quot;));</span>
-<span class="fc" id="L172">        int max = Integer.parseInt(options.getOrDefault(&quot;max&quot;, &quot;3&quot;));</span>
-<span class="fc" id="L173">        List&lt;String&gt; formats = options.csv(&quot;export&quot;);</span>
-<span class="fc" id="L174">        String directory = options.getOrDefault(&quot;dir&quot;, ExportFileService.DEFAULT_DIRECTORY);</span>
+<span class="fc" id="L179">        CliOptions options = CliOptions.parse(args);</span>
+<span class="fc" id="L180">        int min = Integer.parseInt(options.getOrDefault(&quot;min&quot;, &quot;1&quot;));</span>
+<span class="fc" id="L181">        int max = Integer.parseInt(options.getOrDefault(&quot;max&quot;, &quot;3&quot;));</span>
+<span class="fc" id="L182">        List&lt;String&gt; formats = options.csv(&quot;export&quot;);</span>
+<span class="fc" id="L183">        String directory = options.getOrDefault(&quot;dir&quot;, ExportFileService.DEFAULT_DIRECTORY);</span>
 
-<span class="fc" id="L176">        RuleDiscoveryService discovery = new RuleDiscoveryService(</span>
+<span class="fc" id="L185">        RuleDiscoveryService discovery = new RuleDiscoveryService(</span>
             new AlgebraicExampleGenerator(),
             new AstRewriteTransformationEngine(),
             new SymPyEquivalenceService(),
@@ -182,231 +191,231 @@ public class CliRouter {
             new RuleCandidateMiner(new KnownRuleRepository()),
             RuleCandidateListener.NOOP,
             new de.regelsuche.search.strategy.BestFirstSearchStrategy(),
-<span class="fc" id="L185">            DiscoverySettings.collectingEquivalentPaths()</span>
+<span class="fc" id="L194">            DiscoverySettings.collectingEquivalentPaths()</span>
         );
 
         try {
-<span class="fc" id="L189">            List&lt;RuleCandidate&gt; candidates = discovery.discover(min, max);</span>
-<span class="fc" id="L190">            out.println(&quot;Found &quot; + candidates.size() + &quot; rule candidate(s).&quot;);</span>
-<span class="fc" id="L191">            List&lt;DiscoveredTransformation&gt; transformations = graphStore.discoveredTransformations();</span>
-<span class="fc" id="L192">            transformations.stream()</span>
-<span class="fc" id="L193">                .max((a, b) -&gt; Integer.compare(a.totalImprovement(), b.totalImprovement()))</span>
-<span class="fc" id="L194">                .ifPresent(best -&gt; out.println(&quot;Best improvement: &quot;</span>
-<span class="fc" id="L195">                    + best.originalExpression() + &quot; -&gt; &quot; + best.improvedExpression()</span>
-<span class="fc" id="L196">                    + &quot; (Δ=&quot; + best.totalImprovement() + &quot;)&quot;));</span>
-<span class="pc bpc" id="L197" title="3 of 4 branches missed.">            if (candidates.isEmpty() &amp;&amp; transformations.isEmpty()) {</span>
-<span class="nc" id="L198">                out.println(&quot;Hinweis: Keine Regel und keine Verbesserung gefunden. &quot;</span>
+<span class="fc" id="L198">            List&lt;RuleCandidate&gt; candidates = discovery.discover(min, max);</span>
+<span class="fc" id="L199">            out.println(&quot;Found &quot; + candidates.size() + &quot; rule candidate(s).&quot;);</span>
+<span class="fc" id="L200">            List&lt;DiscoveredTransformation&gt; transformations = graphStore.discoveredTransformations();</span>
+<span class="fc" id="L201">            transformations.stream()</span>
+<span class="fc" id="L202">                .max((a, b) -&gt; Integer.compare(a.totalImprovement(), b.totalImprovement()))</span>
+<span class="fc" id="L203">                .ifPresent(best -&gt; out.println(&quot;Best improvement: &quot;</span>
+<span class="fc" id="L204">                    + best.originalExpression() + &quot; -&gt; &quot; + best.improvedExpression()</span>
+<span class="fc" id="L205">                    + &quot; (Δ=&quot; + best.totalImprovement() + &quot;)&quot;));</span>
+<span class="pc bpc" id="L206" title="3 of 4 branches missed.">            if (candidates.isEmpty() &amp;&amp; transformations.isEmpty()) {</span>
+<span class="nc" id="L207">                out.println(&quot;Hinweis: Keine Regel und keine Verbesserung gefunden. &quot;</span>
                     + &quot;Bereich (--min/--max) oder Suchtiefe erhöhen.&quot;);
             }
 
-<span class="pc bpc" id="L202" title="1 of 2 branches missed.">            if (!formats.isEmpty()) {</span>
+<span class="pc bpc" id="L211" title="1 of 2 branches missed.">            if (!formats.isEmpty()) {</span>
                 try {
-<span class="fc" id="L204">                    List&lt;Path&gt; written = exportFileService.writeAll(</span>
-<span class="fc" id="L205">                        Paths.get(directory),</span>
+<span class="fc" id="L213">                    List&lt;Path&gt; written = exportFileService.writeAll(</span>
+<span class="fc" id="L214">                        Paths.get(directory),</span>
                         formats,
                         transformations,
                         candidates,
-<span class="fc" id="L209">                        inventoryRepository.findAll()</span>
+<span class="fc" id="L218">                        inventoryRepository.findAll()</span>
                     );
-<span class="fc bfc" id="L211" title="All 2 branches covered.">                    for (Path path : written) {</span>
-<span class="fc" id="L212">                        out.println(&quot;Exported &quot; + transformations.size()</span>
-<span class="fc" id="L213">                            + &quot; transformations to &quot; + path.toAbsolutePath());</span>
-<span class="fc" id="L214">                    }</span>
-<span class="nc" id="L215">                } catch (Exception ex) {</span>
-<span class="nc" id="L216">                    out.println(&quot;Export failed: &quot; + ex.getMessage());</span>
-<span class="nc" id="L217">                    return 2;</span>
-<span class="fc" id="L218">                }</span>
+<span class="fc bfc" id="L220" title="All 2 branches covered.">                    for (Path path : written) {</span>
+<span class="fc" id="L221">                        out.println(&quot;Exported &quot; + transformations.size()</span>
+<span class="fc" id="L222">                            + &quot; transformations to &quot; + path.toAbsolutePath());</span>
+<span class="fc" id="L223">                    }</span>
+<span class="nc" id="L224">                } catch (Exception ex) {</span>
+<span class="nc" id="L225">                    out.println(&quot;Export failed: &quot; + ex.getMessage());</span>
+<span class="nc" id="L226">                    return 2;</span>
+<span class="fc" id="L227">                }</span>
             }
-<span class="fc" id="L220">            return 0;</span>
+<span class="fc" id="L229">            return 0;</span>
         } finally {
-<span class="fc" id="L222">            discovery.shutdown();</span>
+<span class="fc" id="L231">            discovery.shutdown();</span>
         }
     }
 
     private int runTransform(String[] args) {
-<span class="pc bpc" id="L227" title="2 of 6 branches missed.">        if (args.length &gt; 0 &amp;&amp; (args[0].equals(&quot;--runtime-request&quot;) || args[0].equals(&quot;--runtime-replay&quot;))) {</span>
-<span class="pc bpc" id="L228" title="1 of 2 branches missed.">            if (args.length != 2) {</span>
-<span class="nc" id="L229">                out.println(&quot;Usage: transform --runtime-request &lt;request.json&gt; | --runtime-replay &lt;artifact.json&gt;&quot;);</span>
-<span class="nc" id="L230">                return 1;</span>
+<span class="pc bpc" id="L236" title="2 of 6 branches missed.">        if (args.length &gt; 0 &amp;&amp; (args[0].equals(&quot;--runtime-request&quot;) || args[0].equals(&quot;--runtime-replay&quot;))) {</span>
+<span class="pc bpc" id="L237" title="1 of 2 branches missed.">            if (args.length != 2) {</span>
+<span class="nc" id="L238">                out.println(&quot;Usage: transform --runtime-request &lt;request.json&gt; | --runtime-replay &lt;artifact.json&gt;&quot;);</span>
+<span class="nc" id="L239">                return 1;</span>
             }
-<span class="fc" id="L232">            try (var input = java.nio.file.Files.newInputStream(java.nio.file.Path.of(args[1]));</span>
-<span class="fc" id="L233">                    var runtime = de.regelsuche.runtime.SafeRuntimeAdapter.open(PluginRuntimeConfig.defaults())) {</span>
-<span class="fc" id="L234">                var json = new de.regelsuche.http.StreamingJsonRequestBody(</span>
-<span class="fc" id="L235">                    de.regelsuche.runtime.RuntimeArtifactLimits.MAX_ARTIFACT_BYTES).readObject(input);</span>
-<span class="fc bfc" id="L236" title="All 2 branches covered.">                out.print(args[0].equals(&quot;--runtime-replay&quot;) ? runtime.replay(json) : runtime.analyze(json));</span>
-<span class="fc" id="L237">                return 0;</span>
-<span class="fc" id="L238">            } catch (java.io.IOException | IllegalArgumentException exception) {</span>
-<span class="fc" id="L239">                out.println(&quot;Runtime request failed: &quot; + exception.getMessage());</span>
-<span class="fc" id="L240">                return 1;</span>
+<span class="fc" id="L241">            try (var input = java.nio.file.Files.newInputStream(java.nio.file.Path.of(args[1]));</span>
+<span class="fc" id="L242">                    var runtime = de.regelsuche.runtime.SafeRuntimeAdapter.open(PluginRuntimeConfig.defaults())) {</span>
+<span class="fc" id="L243">                var json = new de.regelsuche.http.StreamingJsonRequestBody(</span>
+<span class="fc" id="L244">                    de.regelsuche.runtime.RuntimeArtifactLimits.MAX_ARTIFACT_BYTES).readObject(input);</span>
+<span class="fc bfc" id="L245" title="All 2 branches covered.">                out.print(args[0].equals(&quot;--runtime-replay&quot;) ? runtime.replay(json) : runtime.analyze(json));</span>
+<span class="fc" id="L246">                return 0;</span>
+<span class="fc" id="L247">            } catch (java.io.IOException | IllegalArgumentException exception) {</span>
+<span class="fc" id="L248">                out.println(&quot;Runtime request failed: &quot; + exception.getMessage());</span>
+<span class="fc" id="L249">                return 1;</span>
             }
         }
-<span class="nc bnc" id="L243" title="All 2 branches missed.">        if (args.length == 0) {</span>
-<span class="nc" id="L244">            out.println(&quot;Usage: transform &lt;expression&gt;&quot;);</span>
-<span class="nc" id="L245">            return 1;</span>
+<span class="nc bnc" id="L252" title="All 2 branches missed.">        if (args.length == 0) {</span>
+<span class="nc" id="L253">            out.println(&quot;Usage: transform &lt;expression&gt;&quot;);</span>
+<span class="nc" id="L254">            return 1;</span>
         }
-<span class="nc" id="L247">        String expression = String.join(&quot; &quot;, args);</span>
-<span class="nc" id="L248">        try (PluginRuntime runtime = new PluginRuntime(PluginRuntimeConfig.defaults())) {</span>
-<span class="nc" id="L249">            TransformationEngine pluginEngine = runtime.createTransformationEngine();</span>
-<span class="nc" id="L250">            TransformationEngine symPyEngine = new SymPyTransformationEngine();</span>
-<span class="nc" id="L251">            TransformationEngine engine = expr -&gt; {</span>
-<span class="nc" id="L252">                LinkedHashSet&lt;Transformation&gt; combined = new LinkedHashSet&lt;&gt;(symPyEngine.transform(expr));</span>
-<span class="nc" id="L253">                combined.addAll(pluginEngine.transform(expr));</span>
-<span class="nc" id="L254">                return new ArrayList&lt;&gt;(combined);</span>
+<span class="nc" id="L256">        String expression = String.join(&quot; &quot;, args);</span>
+<span class="nc" id="L257">        try (PluginRuntime runtime = new PluginRuntime(PluginRuntimeConfig.defaults())) {</span>
+<span class="nc" id="L258">            TransformationEngine pluginEngine = runtime.createTransformationEngine();</span>
+<span class="nc" id="L259">            TransformationEngine symPyEngine = new SymPyTransformationEngine();</span>
+<span class="nc" id="L260">            TransformationEngine engine = expr -&gt; {</span>
+<span class="nc" id="L261">                LinkedHashSet&lt;Transformation&gt; combined = new LinkedHashSet&lt;&gt;(symPyEngine.transform(expr));</span>
+<span class="nc" id="L262">                combined.addAll(pluginEngine.transform(expr));</span>
+<span class="nc" id="L263">                return new ArrayList&lt;&gt;(combined);</span>
             };
-<span class="nc" id="L256">            TransformationSearchService service = new TransformationSearchService(</span>
+<span class="nc" id="L265">            TransformationSearchService service = new TransformationSearchService(</span>
                 engine,
                 graphStore,
                 new SearchHeuristic(5, 500, 2),
                 new ConsoleNotifier()
             );
-<span class="nc" id="L262">            service.submit(new InputRequest(InputType.TERM, expression)).join();</span>
-<span class="nc" id="L263">            service.getBestSolution().ifPresentOrElse(</span>
-<span class="nc" id="L264">                best -&gt; out.println(&quot;Best simplification: &quot; + best.simplifiedExpression()),</span>
-<span class="nc" id="L265">                () -&gt; out.println(&quot;No simplification found yet&quot;)</span>
+<span class="nc" id="L271">            service.submit(new InputRequest(InputType.TERM, expression)).join();</span>
+<span class="nc" id="L272">            service.getBestSolution().ifPresentOrElse(</span>
+<span class="nc" id="L273">                best -&gt; out.println(&quot;Best simplification: &quot; + best.simplifiedExpression()),</span>
+<span class="nc" id="L274">                () -&gt; out.println(&quot;No simplification found yet&quot;)</span>
             );
-<span class="nc" id="L267">            service.shutdown();</span>
-<span class="nc" id="L268">            return 0;</span>
+<span class="nc" id="L276">            service.shutdown();</span>
+<span class="nc" id="L277">            return 0;</span>
         }
     }
 
     private int runPlugins(String[] args) {
-<span class="pc bpc" id="L273" title="1 of 2 branches missed.">        String sub = args.length == 0 ? &quot;list&quot; : args[0].toLowerCase(Locale.ROOT);</span>
-<span class="fc bfc" id="L274" title="All 2 branches covered.">        if (sub.equals(&quot;package&quot;)) {</span>
-<span class="fc" id="L275">            return de.regelsuche.plugin.PluginPackageCommand.run(Arrays.copyOfRange(args, 1, args.length), out, System.getenv());</span>
+<span class="pc bpc" id="L282" title="1 of 2 branches missed.">        String sub = args.length == 0 ? &quot;list&quot; : args[0].toLowerCase(Locale.ROOT);</span>
+<span class="fc bfc" id="L283" title="All 2 branches covered.">        if (sub.equals(&quot;package&quot;)) {</span>
+<span class="fc" id="L284">            return de.regelsuche.plugin.PluginPackageCommand.run(Arrays.copyOfRange(args, 1, args.length), out, System.getenv());</span>
         }
-<span class="fc" id="L277">        CliOptions options = CliOptions.parse(Arrays.copyOfRange(args, Math.min(1, args.length), args.length));</span>
-<span class="fc" id="L278">        Path pluginsDir = Paths.get(options.getOrDefault(&quot;dir&quot;, &quot;plugins&quot;));</span>
-<span class="fc" id="L279">        Path rulesDir = Paths.get(options.getOrDefault(&quot;rules&quot;, &quot;rules&quot;));</span>
+<span class="fc" id="L286">        CliOptions options = CliOptions.parse(Arrays.copyOfRange(args, Math.min(1, args.length), args.length));</span>
+<span class="fc" id="L287">        Path pluginsDir = Paths.get(options.getOrDefault(&quot;dir&quot;, &quot;plugins&quot;));</span>
+<span class="fc" id="L288">        Path rulesDir = Paths.get(options.getOrDefault(&quot;rules&quot;, &quot;rules&quot;));</span>
 
-<span class="pc bpc" id="L281" title="4 of 5 branches missed.">        switch (sub) {</span>
+<span class="pc bpc" id="L290" title="4 of 5 branches missed.">        switch (sub) {</span>
             case &quot;list&quot; -&gt; {
-<span class="fc" id="L283">                try (PluginRuntime runtime = new PluginRuntime(new PluginRuntimeConfig(</span>
+<span class="fc" id="L292">                try (PluginRuntime runtime = new PluginRuntime(new PluginRuntimeConfig(</span>
                     pluginsDir,
                     rulesDir,
                     true,
-<span class="fc" id="L287">                    java.util.Set.of(),</span>
-<span class="fc" id="L288">                    java.util.Set.of()</span>
+<span class="fc" id="L296">                    java.util.Set.of(),</span>
+<span class="fc" id="L297">                    java.util.Set.of()</span>
                 ))) {
-<span class="pc bpc" id="L290" title="1 of 2 branches missed.">                    if (runtime.loadedPlugins().isEmpty()) {</span>
-<span class="nc" id="L291">                        out.println(&quot;No plugins loaded.&quot;);</span>
+<span class="pc bpc" id="L299" title="1 of 2 branches missed.">                    if (runtime.loadedPlugins().isEmpty()) {</span>
+<span class="nc" id="L300">                        out.println(&quot;No plugins loaded.&quot;);</span>
                     } else {
-<span class="fc" id="L293">                        runtime.loadedPlugins().forEach(plugin -&gt; {</span>
-<span class="fc" id="L294">                            PluginCatalogEntry entry = PluginCatalogEntry.from(plugin);</span>
-<span class="pc bpc" id="L295" title="1 of 2 branches missed.">                            String capabilities = plugin.capabilities().isEmpty()</span>
-<span class="nc" id="L296">                                ? &quot;-&quot;</span>
-<span class="fc" id="L297">                                : String.join(&quot;, &quot;, plugin.capabilities());</span>
-<span class="fc bfc" id="L298" title="All 2 branches covered.">                            String dependencies = entry.dependencies().isEmpty()</span>
-<span class="fc" id="L299">                                ? &quot;-&quot;</span>
-<span class="fc" id="L300">                                : entry.dependencies().stream()</span>
-<span class="fc" id="L301">                                    .map(dependency -&gt; dependency.pluginId() + &quot; &quot; + dependency.versionConstraint()</span>
-<span class="fc bfc" id="L302" title="All 2 branches covered.">                                        + (dependency.optional() ? &quot; (optional)&quot; : &quot;&quot;)</span>
-<span class="fc" id="L303">                                        + &quot; [&quot; + dependency.status() + &quot;]&quot;)</span>
-<span class="fc" id="L304">                                    .collect(java.util.stream.Collectors.joining(&quot;, &quot;));</span>
-<span class="fc bfc" id="L305" title="All 2 branches covered.">                            String compatibilityIssues = entry.compatibilityIssues().isEmpty()</span>
-<span class="fc" id="L306">                                ? &quot;-&quot;</span>
-<span class="fc" id="L307">                                : String.join(&quot;, &quot;, entry.compatibilityIssues());</span>
-<span class="pc bpc" id="L308" title="1 of 2 branches missed.">                            String provenance = entry.provenance().isBlank() ? &quot;-&quot; : entry.provenance();</span>
-<span class="pc bpc" id="L309" title="1 of 2 branches missed.">                            String trustWarnings = entry.trustWarnings().isEmpty()</span>
-<span class="fc" id="L310">                                ? &quot;-&quot;</span>
-<span class="pc" id="L311">                                : String.join(&quot;, &quot;, entry.trustWarnings());</span>
-<span class="fc" id="L312">                            out.println(</span>
-<span class="fc" id="L313">                                entry.id() + &quot; &quot; + entry.version()</span>
-<span class="pc bpc" id="L314" title="1 of 2 branches missed.">                                    + &quot; (&quot; + entry.source() + &quot;, &quot; + (entry.enabled() ? &quot;enabled&quot; : &quot;disabled&quot;) + &quot;)&quot;</span>
-<span class="fc" id="L315">                                    + &quot; name=\&quot;&quot; + entry.name() + &quot;\&quot;&quot;</span>
-<span class="fc" id="L316">                                    + &quot; api=&quot; + entry.apiVersion()</span>
-<span class="fc" id="L317">                                    + &quot; minCore=&quot; + entry.minimumCoreVersion()</span>
+<span class="fc" id="L302">                        runtime.loadedPlugins().forEach(plugin -&gt; {</span>
+<span class="fc" id="L303">                            PluginCatalogEntry entry = PluginCatalogEntry.from(plugin);</span>
+<span class="pc bpc" id="L304" title="1 of 2 branches missed.">                            String capabilities = plugin.capabilities().isEmpty()</span>
+<span class="nc" id="L305">                                ? &quot;-&quot;</span>
+<span class="fc" id="L306">                                : String.join(&quot;, &quot;, plugin.capabilities());</span>
+<span class="fc bfc" id="L307" title="All 2 branches covered.">                            String dependencies = entry.dependencies().isEmpty()</span>
+<span class="fc" id="L308">                                ? &quot;-&quot;</span>
+<span class="fc" id="L309">                                : entry.dependencies().stream()</span>
+<span class="fc" id="L310">                                    .map(dependency -&gt; dependency.pluginId() + &quot; &quot; + dependency.versionConstraint()</span>
+<span class="fc bfc" id="L311" title="All 2 branches covered.">                                        + (dependency.optional() ? &quot; (optional)&quot; : &quot;&quot;)</span>
+<span class="fc" id="L312">                                        + &quot; [&quot; + dependency.status() + &quot;]&quot;)</span>
+<span class="fc" id="L313">                                    .collect(java.util.stream.Collectors.joining(&quot;, &quot;));</span>
+<span class="fc bfc" id="L314" title="All 2 branches covered.">                            String compatibilityIssues = entry.compatibilityIssues().isEmpty()</span>
+<span class="fc" id="L315">                                ? &quot;-&quot;</span>
+<span class="fc" id="L316">                                : String.join(&quot;, &quot;, entry.compatibilityIssues());</span>
+<span class="pc bpc" id="L317" title="1 of 2 branches missed.">                            String provenance = entry.provenance().isBlank() ? &quot;-&quot; : entry.provenance();</span>
+<span class="pc bpc" id="L318" title="1 of 2 branches missed.">                            String trustWarnings = entry.trustWarnings().isEmpty()</span>
+<span class="fc" id="L319">                                ? &quot;-&quot;</span>
+<span class="pc" id="L320">                                : String.join(&quot;, &quot;, entry.trustWarnings());</span>
+<span class="fc" id="L321">                            out.println(</span>
+<span class="fc" id="L322">                                entry.id() + &quot; &quot; + entry.version()</span>
+<span class="pc bpc" id="L323" title="1 of 2 branches missed.">                                    + &quot; (&quot; + entry.source() + &quot;, &quot; + (entry.enabled() ? &quot;enabled&quot; : &quot;disabled&quot;) + &quot;)&quot;</span>
+<span class="fc" id="L324">                                    + &quot; name=\&quot;&quot; + entry.name() + &quot;\&quot;&quot;</span>
+<span class="fc" id="L325">                                    + &quot; api=&quot; + entry.apiVersion()</span>
+<span class="fc" id="L326">                                    + &quot; minCore=&quot; + entry.minimumCoreVersion()</span>
                                     + &quot; capabilities=[&quot; + capabilities + &quot;]&quot;
-<span class="fc" id="L319">                                    + &quot; compatibility=&quot; + entry.compatibility()</span>
+<span class="fc" id="L328">                                    + &quot; compatibility=&quot; + entry.compatibility()</span>
                                     + &quot; compatibilityIssues=[&quot; + compatibilityIssues + &quot;]&quot;
                                     + &quot; dependencies=[&quot; + dependencies + &quot;]&quot;
                                     + &quot; provenance=&quot; + provenance
-<span class="fc" id="L323">                                    + &quot; signaturePresent=&quot; + entry.signaturePresent()</span>
-<span class="fc" id="L324">                                    + &quot; signatureVerified=&quot; + entry.signatureVerified()</span>
-<span class="fc" id="L325">                                    + &quot; trustedSource=&quot; + entry.trustedSource()</span>
+<span class="fc" id="L332">                                    + &quot; signaturePresent=&quot; + entry.signaturePresent()</span>
+<span class="fc" id="L333">                                    + &quot; signatureVerified=&quot; + entry.signatureVerified()</span>
+<span class="fc" id="L334">                                    + &quot; trustedSource=&quot; + entry.trustedSource()</span>
                                     + &quot; warnings=[&quot; + trustWarnings + &quot;]&quot;
                             );
-<span class="fc" id="L328">                        });</span>
+<span class="fc" id="L337">                        });</span>
                     }
-<span class="fc" id="L330">                    runtime.diagnostics().forEach(diagnostic -&gt; out.println(&quot;WARN &quot; + diagnostic.message()));</span>
-<span class="fc" id="L331">                    return 0;</span>
+<span class="fc" id="L339">                    runtime.diagnostics().forEach(diagnostic -&gt; out.println(&quot;WARN &quot; + diagnostic.message()));</span>
+<span class="fc" id="L340">                    return 0;</span>
                 }
             }
             case &quot;reload&quot; -&gt; {
-<span class="nc" id="L335">                try (PluginRuntime runtime = new PluginRuntime(new PluginRuntimeConfig(</span>
+<span class="nc" id="L344">                try (PluginRuntime runtime = new PluginRuntime(new PluginRuntimeConfig(</span>
                     pluginsDir,
                     rulesDir,
                     true,
-<span class="nc" id="L339">                    java.util.Set.of(),</span>
-<span class="nc" id="L340">                    java.util.Set.of()</span>
+<span class="nc" id="L348">                    java.util.Set.of(),</span>
+<span class="nc" id="L349">                    java.util.Set.of()</span>
                 ))) {
-<span class="nc" id="L342">                    PluginReloadResult result = runtime.reloadWithResult();</span>
-<span class="nc" id="L343">                    out.println(&quot;Reload complete.&quot;);</span>
-<span class="nc" id="L344">                    result.pluginChanges().forEach(change -&gt; out.println(&quot;  plugin &quot; + change.type() + &quot; &quot; + change.id()));</span>
-<span class="nc" id="L345">                    result.ruleFileChanges().forEach(change -&gt; out.println(&quot;  rulefile &quot; + change.type() + &quot; &quot; + change.id()));</span>
-<span class="nc" id="L346">                    result.diagnostics().forEach(diagnostic -&gt; out.println(&quot;  WARN &quot; + diagnostic.message()));</span>
-<span class="nc" id="L347">                    result.conflicts().forEach(conflict -&gt;</span>
-<span class="nc" id="L348">                        out.println(&quot;  CONFLICT &quot; + String.join(&quot;, &quot;, conflict.ruleIds())));</span>
-<span class="nc" id="L349">                    result.cyclicConflicts().forEach(conflict -&gt;</span>
-<span class="nc" id="L350">                        out.println(&quot;  CYCLE &quot; + String.join(&quot;, &quot;, conflict.ruleIds())));</span>
-<span class="nc" id="L351">                    return 0;</span>
+<span class="nc" id="L351">                    PluginReloadResult result = runtime.reloadWithResult();</span>
+<span class="nc" id="L352">                    out.println(&quot;Reload complete.&quot;);</span>
+<span class="nc" id="L353">                    result.pluginChanges().forEach(change -&gt; out.println(&quot;  plugin &quot; + change.type() + &quot; &quot; + change.id()));</span>
+<span class="nc" id="L354">                    result.ruleFileChanges().forEach(change -&gt; out.println(&quot;  rulefile &quot; + change.type() + &quot; &quot; + change.id()));</span>
+<span class="nc" id="L355">                    result.diagnostics().forEach(diagnostic -&gt; out.println(&quot;  WARN &quot; + diagnostic.message()));</span>
+<span class="nc" id="L356">                    result.conflicts().forEach(conflict -&gt;</span>
+<span class="nc" id="L357">                        out.println(&quot;  CONFLICT &quot; + String.join(&quot;, &quot;, conflict.ruleIds())));</span>
+<span class="nc" id="L358">                    result.cyclicConflicts().forEach(conflict -&gt;</span>
+<span class="nc" id="L359">                        out.println(&quot;  CYCLE &quot; + String.join(&quot;, &quot;, conflict.ruleIds())));</span>
+<span class="nc" id="L360">                    return 0;</span>
                 }
             }
             case &quot;status&quot; -&gt; {
-<span class="nc" id="L355">                try (PluginRuntime runtime = new PluginRuntime(new PluginRuntimeConfig(</span>
+<span class="nc" id="L364">                try (PluginRuntime runtime = new PluginRuntime(new PluginRuntimeConfig(</span>
                     pluginsDir,
                     rulesDir,
                     true,
-<span class="nc" id="L359">                    java.util.Set.of(),</span>
-<span class="nc" id="L360">                    java.util.Set.of()</span>
+<span class="nc" id="L368">                    java.util.Set.of(),</span>
+<span class="nc" id="L369">                    java.util.Set.of()</span>
                 ))) {
-<span class="nc" id="L362">                    out.println(&quot;Plugins directory: &quot; + pluginsDir.toAbsolutePath());</span>
-<span class="nc" id="L363">                    out.println(&quot;Rules directory: &quot; + rulesDir.toAbsolutePath());</span>
-<span class="nc" id="L364">                    out.println(&quot;Plugins loaded: &quot; + runtime.loadedPlugins().size());</span>
-<span class="nc" id="L365">                    out.println(&quot;Rules loaded: &quot; + runtime.registeredRules().size());</span>
-<span class="nc" id="L366">                    out.println(&quot;Rule files: &quot; + runtime.loadedRuleFiles().size());</span>
-<span class="nc" id="L367">                    out.println(&quot;Conflicts: &quot; + runtime.conflicts().size());</span>
-<span class="nc" id="L368">                    out.println(&quot;Cyclic conflicts: &quot; + runtime.cyclicConflicts().size());</span>
-<span class="nc" id="L369">                    runtime.diagnostics().forEach(diagnostic -&gt; out.println(&quot;WARN &quot; + diagnostic.message()));</span>
-<span class="nc" id="L370">                    return 0;</span>
+<span class="nc" id="L371">                    out.println(&quot;Plugins directory: &quot; + pluginsDir.toAbsolutePath());</span>
+<span class="nc" id="L372">                    out.println(&quot;Rules directory: &quot; + rulesDir.toAbsolutePath());</span>
+<span class="nc" id="L373">                    out.println(&quot;Plugins loaded: &quot; + runtime.loadedPlugins().size());</span>
+<span class="nc" id="L374">                    out.println(&quot;Rules loaded: &quot; + runtime.registeredRules().size());</span>
+<span class="nc" id="L375">                    out.println(&quot;Rule files: &quot; + runtime.loadedRuleFiles().size());</span>
+<span class="nc" id="L376">                    out.println(&quot;Conflicts: &quot; + runtime.conflicts().size());</span>
+<span class="nc" id="L377">                    out.println(&quot;Cyclic conflicts: &quot; + runtime.cyclicConflicts().size());</span>
+<span class="nc" id="L378">                    runtime.diagnostics().forEach(diagnostic -&gt; out.println(&quot;WARN &quot; + diagnostic.message()));</span>
+<span class="nc" id="L379">                    return 0;</span>
                 }
             }
             case &quot;watch&quot; -&gt; {
-<span class="nc" id="L374">                try (PluginRuntime runtime = new PluginRuntime(new PluginRuntimeConfig(</span>
+<span class="nc" id="L383">                try (PluginRuntime runtime = new PluginRuntime(new PluginRuntimeConfig(</span>
                     pluginsDir,
                     rulesDir,
                     true,
-<span class="nc" id="L378">                    java.util.Set.of(),</span>
-<span class="nc" id="L379">                    java.util.Set.of()</span>
+<span class="nc" id="L387">                    java.util.Set.of(),</span>
+<span class="nc" id="L388">                    java.util.Set.of()</span>
                 ))) {
-<span class="nc" id="L381">                    out.println(&quot;Watching &quot; + pluginsDir + &quot; and &quot; + rulesDir + &quot; for changes. Press Ctrl+C to stop.&quot;);</span>
-<span class="nc" id="L382">                    try (PluginDirectoryWatcher watcher = new PluginDirectoryWatcher(</span>
+<span class="nc" id="L390">                    out.println(&quot;Watching &quot; + pluginsDir + &quot; and &quot; + rulesDir + &quot; for changes. Press Ctrl+C to stop.&quot;);</span>
+<span class="nc" id="L391">                    try (PluginDirectoryWatcher watcher = new PluginDirectoryWatcher(</span>
                         runtime,
-<span class="nc" id="L384">                        java.time.Duration.ofMillis(500),</span>
+<span class="nc" id="L393">                        java.time.Duration.ofMillis(500),</span>
                         result -&gt; {
-<span class="nc" id="L386">                            out.println(&quot;[reload] Reload triggered.&quot;);</span>
-<span class="nc" id="L387">                            result.pluginChanges().forEach(change -&gt;</span>
-<span class="nc" id="L388">                                out.println(&quot;  plugin &quot; + change.type() + &quot; &quot; + change.id()));</span>
-<span class="nc" id="L389">                            result.ruleFileChanges().forEach(change -&gt;</span>
-<span class="nc" id="L390">                                out.println(&quot;  rulefile &quot; + change.type() + &quot; &quot; + change.id()));</span>
-<span class="nc" id="L391">                            result.diagnostics().stream()</span>
-<span class="nc bnc" id="L392" title="All 2 branches missed.">                                .filter(diagnostic -&gt; !diagnostic.message().contains(&quot;Activation profile&quot;))</span>
-<span class="nc" id="L393">                                .forEach(diagnostic -&gt; out.println(&quot;  WARN &quot; + diagnostic.message()));</span>
-<span class="nc" id="L394">                        }</span>
+<span class="nc" id="L395">                            out.println(&quot;[reload] Reload triggered.&quot;);</span>
+<span class="nc" id="L396">                            result.pluginChanges().forEach(change -&gt;</span>
+<span class="nc" id="L397">                                out.println(&quot;  plugin &quot; + change.type() + &quot; &quot; + change.id()));</span>
+<span class="nc" id="L398">                            result.ruleFileChanges().forEach(change -&gt;</span>
+<span class="nc" id="L399">                                out.println(&quot;  rulefile &quot; + change.type() + &quot; &quot; + change.id()));</span>
+<span class="nc" id="L400">                            result.diagnostics().stream()</span>
+<span class="nc bnc" id="L401" title="All 2 branches missed.">                                .filter(diagnostic -&gt; !diagnostic.message().contains(&quot;Activation profile&quot;))</span>
+<span class="nc" id="L402">                                .forEach(diagnostic -&gt; out.println(&quot;  WARN &quot; + diagnostic.message()));</span>
+<span class="nc" id="L403">                        }</span>
                     )) {
-<span class="nc" id="L396">                        watcher.start();</span>
-<span class="nc" id="L397">                        Thread.currentThread().join();</span>
-<span class="nc" id="L398">                    } catch (InterruptedException e) {</span>
-<span class="nc" id="L399">                        Thread.currentThread().interrupt();</span>
-<span class="nc" id="L400">                    }</span>
-<span class="nc" id="L401">                    return 0;</span>
-<span class="nc" id="L402">                } catch (IOException ex) {</span>
-<span class="nc" id="L403">                    out.println(&quot;Watch failed: &quot; + ex.getMessage());</span>
-<span class="nc" id="L404">                    return 2;</span>
+<span class="nc" id="L405">                        watcher.start();</span>
+<span class="nc" id="L406">                        Thread.currentThread().join();</span>
+<span class="nc" id="L407">                    } catch (InterruptedException e) {</span>
+<span class="nc" id="L408">                        Thread.currentThread().interrupt();</span>
+<span class="nc" id="L409">                    }</span>
+<span class="nc" id="L410">                    return 0;</span>
+<span class="nc" id="L411">                } catch (IOException ex) {</span>
+<span class="nc" id="L412">                    out.println(&quot;Watch failed: &quot; + ex.getMessage());</span>
+<span class="nc" id="L413">                    return 2;</span>
                 }
             }
             default -&gt; {
-<span class="nc" id="L408">                out.println(&quot;Usage: plugins list|reload|watch|status [--dir PATH] [--rules PATH]&quot;);</span>
-<span class="nc" id="L409">                return 1;</span>
+<span class="nc" id="L417">                out.println(&quot;Usage: plugins list|reload|watch|status [--dir PATH] [--rules PATH]&quot;);</span>
+<span class="nc" id="L418">                return 1;</span>
             }
         }
     }
@@ -416,485 +425,646 @@ public class CliRouter {
      * {@code --enable-pack} and {@code --disable-pack} options.
      */
     private static KnowledgePackSelection parsePackSelection(CliOptions options) {
-<span class="fc" id="L419">        String profileId = options.getOrDefault(&quot;rule-profile&quot;, &quot;&quot;);</span>
-<span class="fc bfc" id="L420" title="All 2 branches covered.">        KnowledgePackSelection selection = profileId.isBlank()</span>
-<span class="fc" id="L421">            ? KnowledgePackSelection.CORE</span>
-<span class="fc" id="L422">            : KnowledgePackSelection.profile(RuleProfile.fromId(profileId));</span>
-<span class="fc bfc" id="L423" title="All 2 branches covered.">        for (String packId : options.csv(&quot;enable-pack&quot;)) {</span>
-<span class="fc" id="L424">            selection = selection.enablePack(packId);</span>
-<span class="fc" id="L425">        }</span>
-<span class="fc bfc" id="L426" title="All 2 branches covered.">        for (String packId : options.csv(&quot;disable-pack&quot;)) {</span>
-<span class="fc" id="L427">            selection = selection.disablePack(packId);</span>
-<span class="fc" id="L428">        }</span>
-<span class="fc" id="L429">        CoreRuleCatalog.enabledPackIds(selection);</span>
-<span class="fc" id="L430">        return selection;</span>
+<span class="fc" id="L428">        String profileId = options.getOrDefault(&quot;rule-profile&quot;, &quot;&quot;);</span>
+<span class="fc bfc" id="L429" title="All 2 branches covered.">        KnowledgePackSelection selection = profileId.isBlank()</span>
+<span class="fc" id="L430">            ? KnowledgePackSelection.CORE</span>
+<span class="fc" id="L431">            : KnowledgePackSelection.profile(RuleProfile.fromId(profileId));</span>
+<span class="fc bfc" id="L432" title="All 2 branches covered.">        for (String packId : options.csv(&quot;enable-pack&quot;)) {</span>
+<span class="fc" id="L433">            selection = selection.enablePack(packId);</span>
+<span class="fc" id="L434">        }</span>
+<span class="fc bfc" id="L435" title="All 2 branches covered.">        for (String packId : options.csv(&quot;disable-pack&quot;)) {</span>
+<span class="fc" id="L436">            selection = selection.disablePack(packId);</span>
+<span class="fc" id="L437">        }</span>
+<span class="fc" id="L438">        CoreRuleCatalog.enabledPackIds(selection);</span>
+<span class="fc" id="L439">        return selection;</span>
     }
 
     private void printCorePacks(KnowledgePackSelection selection) {
-<span class="fc" id="L434">        java.util.Set&lt;String&gt; enabled = CoreRuleCatalog.enabledPackIds(selection);</span>
-<span class="fc bfc" id="L435" title="All 2 branches covered.">        for (CoreRulePack pack : CoreRuleCatalog.packs()) {</span>
-<span class="fc" id="L436">            boolean packEnabled = enabled.contains(pack.packId());</span>
-<span class="fc" id="L437">            out.println(&quot;core-pack &quot; + pack.packId() + &quot; (tier=&quot; + pack.tier().id() + &quot;, &quot;</span>
-<span class="fc bfc" id="L438" title="All 2 branches covered.">                + (packEnabled ? &quot;enabled&quot; : &quot;disabled&quot;) + &quot;, rules=&quot; + pack.ruleIds().size() + &quot;)&quot;);</span>
-<span class="fc bfc" id="L439" title="All 2 branches covered.">            for (String ruleId : pack.ruleIds()) {</span>
-<span class="fc" id="L440">                out.println(&quot;  rule &quot; + ruleId + &quot; (pack=&quot; + pack.packId()</span>
-<span class="fc" id="L441">                    + &quot;, tier=&quot; + pack.tier().id() + &quot;, &quot;</span>
-<span class="fc bfc" id="L442" title="All 2 branches covered.">                    + (packEnabled ? &quot;enabled&quot; : &quot;disabled&quot;) + &quot;)&quot;);</span>
-<span class="fc" id="L443">            }</span>
-<span class="fc" id="L444">        }</span>
-<span class="fc" id="L445">    }</span>
+<span class="fc" id="L443">        java.util.Set&lt;String&gt; enabled = CoreRuleCatalog.enabledPackIds(selection);</span>
+<span class="fc bfc" id="L444" title="All 2 branches covered.">        for (CoreRulePack pack : CoreRuleCatalog.packs()) {</span>
+<span class="fc" id="L445">            boolean packEnabled = enabled.contains(pack.packId());</span>
+<span class="fc" id="L446">            out.println(&quot;core-pack &quot; + pack.packId() + &quot; (tier=&quot; + pack.tier().id() + &quot;, &quot;</span>
+<span class="fc bfc" id="L447" title="All 2 branches covered.">                + (packEnabled ? &quot;enabled&quot; : &quot;disabled&quot;) + &quot;, rules=&quot; + pack.ruleIds().size() + &quot;)&quot;);</span>
+<span class="fc bfc" id="L448" title="All 2 branches covered.">            for (String ruleId : pack.ruleIds()) {</span>
+<span class="fc" id="L449">                out.println(&quot;  rule &quot; + ruleId + &quot; (pack=&quot; + pack.packId()</span>
+<span class="fc" id="L450">                    + &quot;, tier=&quot; + pack.tier().id() + &quot;, &quot;</span>
+<span class="fc bfc" id="L451" title="All 2 branches covered.">                    + (packEnabled ? &quot;enabled&quot; : &quot;disabled&quot;) + &quot;)&quot;);</span>
+<span class="fc" id="L452">            }</span>
+<span class="fc" id="L453">        }</span>
+<span class="fc" id="L454">    }</span>
 
     private int runRules(String[] args) {
-<span class="pc bpc" id="L448" title="1 of 2 branches missed.">        if (args.length == 0) {</span>
-<span class="nc" id="L449">            out.println(&quot;Usage: rules list|packs|validate|conflicts|profiles|debug|import|export&quot;);</span>
-<span class="nc" id="L450">            return 1;</span>
+<span class="pc bpc" id="L457" title="1 of 2 branches missed.">        if (args.length == 0) {</span>
+<span class="nc" id="L458">            out.println(&quot;Usage: rules list|packs|validate|conflicts|profiles|debug|calc|import|export|lean-export&quot;);</span>
+<span class="nc" id="L459">            return 1;</span>
         }
-<span class="fc" id="L452">        String sub = args[0].toLowerCase(Locale.ROOT);</span>
-<span class="fc" id="L453">        String[] rest = Arrays.copyOfRange(args, 1, args.length);</span>
-<span class="pc bpc" id="L454" title="1 of 9 branches missed.">        return switch (sub) {</span>
-<span class="fc" id="L455">            case &quot;list&quot; -&gt; runRulesList(rest);</span>
-<span class="fc" id="L456">            case &quot;packs&quot; -&gt; runRulesPacks(rest);</span>
-<span class="fc" id="L457">            case &quot;validate&quot; -&gt; runRulesValidate(rest);</span>
-<span class="fc" id="L458">            case &quot;conflicts&quot; -&gt; runRulesConflicts(rest);</span>
-<span class="fc" id="L459">            case &quot;profiles&quot; -&gt; runRulesProfiles(rest);</span>
-<span class="fc" id="L460">            case &quot;import&quot; -&gt; runRulesImportCommand(rest);</span>
-<span class="fc" id="L461">            case &quot;export&quot; -&gt; runRulesExportCommand(rest);</span>
-<span class="fc" id="L462">            case &quot;debug&quot; -&gt; runRulesDebugCommand(rest);</span>
+<span class="fc" id="L461">        String sub = args[0].toLowerCase(Locale.ROOT);</span>
+<span class="fc" id="L462">        String[] rest = Arrays.copyOfRange(args, 1, args.length);</span>
+<span class="pc bpc" id="L463" title="1 of 11 branches missed.">        return switch (sub) {</span>
+<span class="fc" id="L464">            case &quot;list&quot; -&gt; runRulesList(rest);</span>
+<span class="fc" id="L465">            case &quot;packs&quot; -&gt; runRulesPacks(rest);</span>
+<span class="fc" id="L466">            case &quot;validate&quot; -&gt; runRulesValidate(rest);</span>
+<span class="fc" id="L467">            case &quot;conflicts&quot; -&gt; runRulesConflicts(rest);</span>
+<span class="fc" id="L468">            case &quot;profiles&quot; -&gt; runRulesProfiles(rest);</span>
+<span class="fc" id="L469">            case &quot;import&quot; -&gt; runRulesImportCommand(rest);</span>
+<span class="fc" id="L470">            case &quot;export&quot; -&gt; runRulesExportCommand(rest);</span>
+<span class="fc" id="L471">            case &quot;debug&quot; -&gt; runRulesDebugCommand(rest);</span>
+<span class="fc" id="L472">            case &quot;calc&quot; -&gt; runRulesCalc(rest);</span>
+<span class="fc" id="L473">            case &quot;lean-export&quot; -&gt; runRulesLeanExport(rest);</span>
             default -&gt; {
-<span class="nc" id="L464">                out.println(&quot;Unknown rules command: &quot; + sub);</span>
-<span class="nc" id="L465">                yield 1;</span>
+<span class="nc" id="L475">                out.println(&quot;Unknown rules command: &quot; + sub);</span>
+<span class="nc" id="L476">                yield 1;</span>
             }
         };
     }
 
     private int runRulesList(String[] args) {
-<span class="fc" id="L471">        CliOptions options = CliOptions.parse(args);</span>
-<span class="fc" id="L472">        Path rulesDir = Paths.get(options.getOrDefault(&quot;dir&quot;, &quot;rules&quot;));</span>
-<span class="fc" id="L473">        String profile = options.getOrDefault(&quot;profile&quot;, &quot;&quot;);</span>
-<span class="fc" id="L474">        KnowledgePackSelection selection = parsePackSelectionOrReport(options);</span>
-<span class="pc bpc" id="L475" title="1 of 2 branches missed.">        if (selection == null) {</span>
-<span class="nc" id="L476">            return 1;</span>
+<span class="fc" id="L482">        CliOptions options = CliOptions.parse(args);</span>
+<span class="fc" id="L483">        Path rulesDir = Paths.get(options.getOrDefault(&quot;dir&quot;, &quot;rules&quot;));</span>
+<span class="fc" id="L484">        String profile = options.getOrDefault(&quot;profile&quot;, &quot;&quot;);</span>
+<span class="fc" id="L485">        KnowledgePackSelection selection = parsePackSelectionOrReport(options);</span>
+<span class="pc bpc" id="L486" title="1 of 2 branches missed.">        if (selection == null) {</span>
+<span class="nc" id="L487">            return 1;</span>
         }
-<span class="fc" id="L478">        try (PluginRuntime runtime = new PluginRuntime(new PluginRuntimeConfig(</span>
-<span class="fc" id="L479">            Paths.get(&quot;plugins&quot;),</span>
+<span class="fc" id="L489">        try (PluginRuntime runtime = new PluginRuntime(new PluginRuntimeConfig(</span>
+<span class="fc" id="L490">            Paths.get(&quot;plugins&quot;),</span>
             rulesDir,
             true,
-<span class="fc" id="L482">            java.util.Set.of(),</span>
-<span class="fc" id="L483">            java.util.Set.of(),</span>
+<span class="fc" id="L493">            java.util.Set.of(),</span>
+<span class="fc" id="L494">            java.util.Set.of(),</span>
             profile,
             selection
         ))) {
-<span class="fc" id="L487">            printCorePacks(selection);</span>
-<span class="fc" id="L488">            printRuntimeRules(runtime);</span>
-<span class="fc" id="L489">            printRuntimeExtensions(runtime);</span>
-<span class="fc" id="L490">            RuleInventoryManifest manifest = runtime.ruleInventoryManifest();</span>
-<span class="fc" id="L491">            out.println(&quot;rule-inventory profile=&quot; + manifest.profileId()</span>
-<span class="fc" id="L492">                + &quot; rules=&quot; + manifest.ruleIds().size()</span>
-<span class="fc" id="L493">                + &quot; hash=&quot; + manifest.contentHash());</span>
-<span class="fc" id="L494">            runtime.diagnostics().forEach(diagnostic -&gt; out.println(&quot;WARN &quot; + diagnostic.message()));</span>
-<span class="fc" id="L495">            return 0;</span>
+<span class="fc" id="L498">            printCorePacks(selection);</span>
+<span class="fc" id="L499">            printRuntimeRules(runtime);</span>
+<span class="fc" id="L500">            printRuntimeExtensions(runtime);</span>
+<span class="fc" id="L501">            RuleInventoryManifest manifest = runtime.ruleInventoryManifest();</span>
+<span class="fc" id="L502">            out.println(&quot;rule-inventory profile=&quot; + manifest.profileId()</span>
+<span class="fc" id="L503">                + &quot; rules=&quot; + manifest.ruleIds().size()</span>
+<span class="fc" id="L504">                + &quot; hash=&quot; + manifest.contentHash());</span>
+<span class="fc" id="L505">            runtime.diagnostics().forEach(diagnostic -&gt; out.println(&quot;WARN &quot; + diagnostic.message()));</span>
+<span class="fc" id="L506">            return 0;</span>
         }
     }
 
     private KnowledgePackSelection parsePackSelectionOrReport(CliOptions options) {
         try {
-<span class="fc" id="L501">            return parsePackSelection(options);</span>
-<span class="fc" id="L502">        } catch (IllegalArgumentException ex) {</span>
-<span class="fc" id="L503">            out.println(&quot;ERROR &quot; + ex.getMessage());</span>
-<span class="fc" id="L504">            return null;</span>
+<span class="fc" id="L512">            return parsePackSelection(options);</span>
+<span class="fc" id="L513">        } catch (IllegalArgumentException ex) {</span>
+<span class="fc" id="L514">            out.println(&quot;ERROR &quot; + ex.getMessage());</span>
+<span class="fc" id="L515">            return null;</span>
         }
     }
 
     private void printRuntimeRules(PluginRuntime runtime) {
-<span class="pc bpc" id="L509" title="1 of 2 branches missed.">        if (runtime.registeredRules().isEmpty()) {</span>
-<span class="nc" id="L510">            out.println(&quot;No plugin or rule-file rules loaded.&quot;);</span>
+<span class="pc bpc" id="L520" title="1 of 2 branches missed.">        if (runtime.registeredRules().isEmpty()) {</span>
+<span class="nc" id="L521">            out.println(&quot;No plugin or rule-file rules loaded.&quot;);</span>
         } else {
-<span class="fc" id="L512">            runtime.registeredRules().forEach(rule -&gt; out.println(rule.type() + &quot; &quot;</span>
-<span class="fc" id="L513">                + rule.id() + &quot; (&quot; + rule.source() + &quot;, tier=plugin, &quot;</span>
-<span class="fc bfc" id="L514" title="All 2 branches covered.">                + (rule.enabled() ? &quot;enabled&quot; : &quot;disabled&quot;) + &quot;)&quot;));</span>
+<span class="fc" id="L523">            runtime.registeredRules().forEach(rule -&gt; out.println(rule.type() + &quot; &quot;</span>
+<span class="fc" id="L524">                + rule.id() + &quot; (&quot; + rule.source() + &quot;, tier=plugin, &quot;</span>
+<span class="fc bfc" id="L525" title="All 2 branches covered.">                + (rule.enabled() ? &quot;enabled&quot; : &quot;disabled&quot;) + &quot;)&quot;));</span>
         }
-<span class="fc" id="L516">        runtime.macroRegistry().registrations()</span>
-<span class="fc" id="L517">            .forEach(macro -&gt; out.println(&quot;macro &quot; + macro.id() + &quot; (&quot; + macro.source() + &quot;, &quot;</span>
-<span class="fc bfc" id="L518" title="All 2 branches covered.">                + (macro.enabled() ? &quot;enabled&quot; : &quot;disabled&quot;) + &quot;)&quot;));</span>
-<span class="fc" id="L519">    }</span>
+<span class="fc" id="L527">        runtime.macroRegistry().registrations()</span>
+<span class="fc" id="L528">            .forEach(macro -&gt; out.println(&quot;macro &quot; + macro.id() + &quot; (&quot; + macro.source() + &quot;, &quot;</span>
+<span class="fc bfc" id="L529" title="All 2 branches covered.">                + (macro.enabled() ? &quot;enabled&quot; : &quot;disabled&quot;) + &quot;)&quot;));</span>
+<span class="fc" id="L530">    }</span>
 
     private void printRuntimeExtensions(PluginRuntime runtime) {
-<span class="fc" id="L522">        printExtensions(&quot;search-strategy&quot;, runtime.searchStrategyRegistry().registrations());</span>
-<span class="fc" id="L523">        printExtensions(&quot;heuristic&quot;, runtime.heuristicRegistry().registrations());</span>
-<span class="fc" id="L524">        printExtensions(&quot;cost-function&quot;, runtime.costFunctionRegistry().registrations());</span>
-<span class="fc" id="L525">        printExtensions(&quot;renderer&quot;, runtime.rendererRegistry().registrations());</span>
-<span class="fc" id="L526">        printExtensions(&quot;explanation&quot;, runtime.explanationRegistry().registrations());</span>
-<span class="fc" id="L527">        printExtensions(&quot;parser-extension&quot;, runtime.parserExtensionRegistry().registrations());</span>
-<span class="fc" id="L528">        printExtensions(&quot;example&quot;, runtime.exampleRegistry().registrations());</span>
-<span class="fc" id="L529">    }</span>
+<span class="fc" id="L533">        printExtensions(&quot;search-strategy&quot;, runtime.searchStrategyRegistry().registrations());</span>
+<span class="fc" id="L534">        printExtensions(&quot;heuristic&quot;, runtime.heuristicRegistry().registrations());</span>
+<span class="fc" id="L535">        printExtensions(&quot;cost-function&quot;, runtime.costFunctionRegistry().registrations());</span>
+<span class="fc" id="L536">        printExtensions(&quot;renderer&quot;, runtime.rendererRegistry().registrations());</span>
+<span class="fc" id="L537">        printExtensions(&quot;explanation&quot;, runtime.explanationRegistry().registrations());</span>
+<span class="fc" id="L538">        printExtensions(&quot;parser-extension&quot;, runtime.parserExtensionRegistry().registrations());</span>
+<span class="fc" id="L539">        printExtensions(&quot;example&quot;, runtime.exampleRegistry().registrations());</span>
+<span class="fc" id="L540">    }</span>
 
     private int runRulesPacks(String[] args) {
-<span class="fc" id="L532">        KnowledgePackSelection selection = parsePackSelectionOrReport(CliOptions.parse(args));</span>
-<span class="fc bfc" id="L533" title="All 2 branches covered.">        if (selection == null) {</span>
-<span class="fc" id="L534">            return 1;</span>
+<span class="fc" id="L543">        KnowledgePackSelection selection = parsePackSelectionOrReport(CliOptions.parse(args));</span>
+<span class="fc bfc" id="L544" title="All 2 branches covered.">        if (selection == null) {</span>
+<span class="fc" id="L545">            return 1;</span>
         }
-<span class="fc" id="L536">        printCorePacks(selection);</span>
-<span class="fc" id="L537">        return 0;</span>
+<span class="fc" id="L547">        printCorePacks(selection);</span>
+<span class="fc" id="L548">        return 0;</span>
     }
 
     private int runRulesValidate(String[] args) {
-<span class="pc bpc" id="L541" title="1 of 2 branches missed.">        if (args.length == 0) {</span>
-<span class="nc" id="L542">            out.println(&quot;Usage: rules validate &lt;file.regelsuche&gt;&quot;);</span>
-<span class="nc" id="L543">            return 1;</span>
+<span class="pc bpc" id="L552" title="1 of 2 branches missed.">        if (args.length == 0) {</span>
+<span class="nc" id="L553">            out.println(&quot;Usage: rules validate &lt;file.regelsuche&gt;&quot;);</span>
+<span class="nc" id="L554">            return 1;</span>
         }
-<span class="fc" id="L545">        Path file = Paths.get(args[0]);</span>
+<span class="fc" id="L556">        Path file = Paths.get(args[0]);</span>
         try {
-<span class="nc" id="L547">            new PluginRuntime.RuleFileLoader().load(file, new de.regelsuche.plugin.RuleRegistry(),</span>
+<span class="nc" id="L558">            new PluginRuntime.RuleFileLoader().load(file, new de.regelsuche.plugin.RuleRegistry(),</span>
                 new de.regelsuche.plugin.MacroRegistry());
-<span class="nc" id="L549">            out.println(&quot;Rule file is valid: &quot; + file.toAbsolutePath());</span>
-<span class="nc" id="L550">            return 0;</span>
-<span class="fc" id="L551">        } catch (RuleFileParseException ex) {</span>
-<span class="fc" id="L552">            ex.diagnostics().forEach(diagnostic -&gt; out.println(diagnostic.format()));</span>
-<span class="fc" id="L553">            return 2;</span>
+<span class="nc" id="L560">            out.println(&quot;Rule file is valid: &quot; + file.toAbsolutePath());</span>
+<span class="nc" id="L561">            return 0;</span>
+<span class="fc" id="L562">        } catch (RuleFileParseException ex) {</span>
+<span class="fc" id="L563">            ex.diagnostics().forEach(diagnostic -&gt; out.println(diagnostic.format()));</span>
+<span class="fc" id="L564">            return 2;</span>
         }
     }
 
     private int runRulesConflicts(String[] args) {
-<span class="fc" id="L558">        CliOptions options = CliOptions.parse(args);</span>
-<span class="fc" id="L559">        Path rulesDir = Paths.get(options.getOrDefault(&quot;dir&quot;, &quot;rules&quot;));</span>
-<span class="fc" id="L560">        try (PluginRuntime runtime = new PluginRuntime(new PluginRuntimeConfig(</span>
-<span class="fc" id="L561">            Paths.get(&quot;plugins&quot;),</span>
+<span class="fc" id="L569">        CliOptions options = CliOptions.parse(args);</span>
+<span class="fc" id="L570">        Path rulesDir = Paths.get(options.getOrDefault(&quot;dir&quot;, &quot;rules&quot;));</span>
+<span class="fc" id="L571">        try (PluginRuntime runtime = new PluginRuntime(new PluginRuntimeConfig(</span>
+<span class="fc" id="L572">            Paths.get(&quot;plugins&quot;),</span>
             rulesDir,
             true,
-<span class="fc" id="L564">            java.util.Set.of(),</span>
-<span class="fc" id="L565">            java.util.Set.of()</span>
+<span class="fc" id="L575">            java.util.Set.of(),</span>
+<span class="fc" id="L576">            java.util.Set.of()</span>
         ))) {
-<span class="pc bpc" id="L567" title="3 of 4 branches missed.">            if (runtime.conflicts().isEmpty() &amp;&amp; runtime.cyclicConflicts().isEmpty()) {</span>
-<span class="nc" id="L568">                out.println(&quot;No rule conflicts detected.&quot;);</span>
+<span class="pc bpc" id="L578" title="3 of 4 branches missed.">            if (runtime.conflicts().isEmpty() &amp;&amp; runtime.cyclicConflicts().isEmpty()) {</span>
+<span class="nc" id="L579">                out.println(&quot;No rule conflicts detected.&quot;);</span>
             } else {
-<span class="fc" id="L570">                runtime.conflicts().forEach(conflict -&gt; out.println(</span>
+<span class="fc" id="L581">                runtime.conflicts().forEach(conflict -&gt; out.println(</span>
                     &quot;CONFLICT competing rules share source pattern: &quot;
-<span class="fc" id="L572">                        + String.join(&quot;, &quot;, conflict.ruleIds())));</span>
-<span class="fc" id="L573">                runtime.cyclicConflicts().forEach(cycle -&gt; out.println(</span>
+<span class="fc" id="L583">                        + String.join(&quot;, &quot;, conflict.ruleIds())));</span>
+<span class="fc" id="L584">                runtime.cyclicConflicts().forEach(cycle -&gt; out.println(</span>
                     &quot;CYCLE inverse rules can loop indefinitely: &quot;
-<span class="fc" id="L575">                        + String.join(&quot;, &quot;, cycle.ruleIds())));</span>
+<span class="fc" id="L586">                        + String.join(&quot;, &quot;, cycle.ruleIds())));</span>
             }
-<span class="fc" id="L577">            return 0;</span>
+<span class="fc" id="L588">            return 0;</span>
         }
     }
 
     private int runRulesProfiles(String[] args) {
-<span class="fc" id="L582">        CliOptions options = CliOptions.parse(args);</span>
-<span class="fc" id="L583">        Path rulesDir = Paths.get(options.getOrDefault(&quot;dir&quot;, &quot;rules&quot;));</span>
-<span class="fc" id="L584">        String activeProfile = options.getOrDefault(&quot;profile&quot;, &quot;&quot;);</span>
-<span class="fc" id="L585">        try (PluginRuntime runtime = new PluginRuntime(new PluginRuntimeConfig(</span>
-<span class="fc" id="L586">            Paths.get(&quot;plugins&quot;),</span>
+<span class="fc" id="L593">        CliOptions options = CliOptions.parse(args);</span>
+<span class="fc" id="L594">        Path rulesDir = Paths.get(options.getOrDefault(&quot;dir&quot;, &quot;rules&quot;));</span>
+<span class="fc" id="L595">        String activeProfile = options.getOrDefault(&quot;profile&quot;, &quot;&quot;);</span>
+<span class="fc" id="L596">        try (PluginRuntime runtime = new PluginRuntime(new PluginRuntimeConfig(</span>
+<span class="fc" id="L597">            Paths.get(&quot;plugins&quot;),</span>
             rulesDir,
             true,
-<span class="fc" id="L589">            java.util.Set.of(),</span>
-<span class="fc" id="L590">            java.util.Set.of(),</span>
+<span class="fc" id="L600">            java.util.Set.of(),</span>
+<span class="fc" id="L601">            java.util.Set.of(),</span>
             activeProfile
         ))) {
-<span class="pc bpc" id="L593" title="1 of 2 branches missed.">            if (runtime.profiles().isEmpty()) {</span>
-<span class="nc" id="L594">                out.println(&quot;No activation profiles loaded.&quot;);</span>
+<span class="pc bpc" id="L604" title="1 of 2 branches missed.">            if (runtime.profiles().isEmpty()) {</span>
+<span class="nc" id="L605">                out.println(&quot;No activation profiles loaded.&quot;);</span>
             } else {
-<span class="fc" id="L596">                runtime.profiles().forEach(profile -&gt; out.println(</span>
-<span class="fc" id="L597">                    &quot;profile &quot; + profile.id()</span>
-<span class="pc bpc" id="L598" title="1 of 2 branches missed.">                        + (profile.id().equals(runtime.activeProfile()) ? &quot; [active]&quot; : &quot;&quot;)</span>
-<span class="fc" id="L599">                        + &quot; (enable: &quot; + String.join(&quot;, &quot;, profile.enableTags())</span>
-<span class="fc" id="L600">                        + &quot;; disable: &quot; + String.join(&quot;, &quot;, profile.disableTags())</span>
-<span class="fc" id="L601">                        + &quot;; whitelist: &quot; + String.join(&quot;, &quot;, profile.whitelist())</span>
-<span class="fc" id="L602">                        + &quot;; blacklist: &quot; + String.join(&quot;, &quot;, profile.blacklist()) + &quot;)&quot;));</span>
+<span class="fc" id="L607">                runtime.profiles().forEach(profile -&gt; out.println(</span>
+<span class="fc" id="L608">                    &quot;profile &quot; + profile.id()</span>
+<span class="pc bpc" id="L609" title="1 of 2 branches missed.">                        + (profile.id().equals(runtime.activeProfile()) ? &quot; [active]&quot; : &quot;&quot;)</span>
+<span class="fc" id="L610">                        + &quot; (enable: &quot; + String.join(&quot;, &quot;, profile.enableTags())</span>
+<span class="fc" id="L611">                        + &quot;; disable: &quot; + String.join(&quot;, &quot;, profile.disableTags())</span>
+<span class="fc" id="L612">                        + &quot;; whitelist: &quot; + String.join(&quot;, &quot;, profile.whitelist())</span>
+<span class="fc" id="L613">                        + &quot;; blacklist: &quot; + String.join(&quot;, &quot;, profile.blacklist()) + &quot;)&quot;));</span>
             }
-<span class="fc" id="L604">            runtime.diagnostics().forEach(diagnostic -&gt; out.println(&quot;WARN &quot; + diagnostic.message()));</span>
-<span class="fc" id="L605">            return 0;</span>
+<span class="fc" id="L615">            runtime.diagnostics().forEach(diagnostic -&gt; out.println(&quot;WARN &quot; + diagnostic.message()));</span>
+<span class="fc" id="L616">            return 0;</span>
         }
     }
 
     private int runRulesImportCommand(String[] args) {
-<span class="pc bpc" id="L610" title="1 of 2 branches missed.">        if (args.length == 0) {</span>
-<span class="nc" id="L611">            out.println(&quot;Usage: rules import &lt;file-or-dir&gt; [--into rules/]&quot;);</span>
-<span class="nc" id="L612">            return 1;</span>
+<span class="pc bpc" id="L621" title="1 of 2 branches missed.">        if (args.length == 0) {</span>
+<span class="nc" id="L622">            out.println(&quot;Usage: rules import &lt;file-or-dir&gt; [--into rules/]&quot;);</span>
+<span class="nc" id="L623">            return 1;</span>
         }
-<span class="fc" id="L614">        CliOptions options = CliOptions.parse(args);</span>
-<span class="fc" id="L615">        Path source = Paths.get(args[0]);</span>
-<span class="fc" id="L616">        Path targetDir = Paths.get(options.getOrDefault(&quot;into&quot;, &quot;rules&quot;));</span>
-<span class="fc" id="L617">        return runRulesImport(source, targetDir);</span>
+<span class="fc" id="L625">        CliOptions options = CliOptions.parse(args);</span>
+<span class="fc" id="L626">        Path source = Paths.get(args[0]);</span>
+<span class="fc" id="L627">        Path targetDir = Paths.get(options.getOrDefault(&quot;into&quot;, &quot;rules&quot;));</span>
+<span class="fc" id="L628">        return runRulesImport(source, targetDir);</span>
     }
 
     private int runRulesExportCommand(String[] args) {
-<span class="fc" id="L621">        CliOptions options = CliOptions.parse(args);</span>
-<span class="fc" id="L622">        Path rulesDir = Paths.get(options.getOrDefault(&quot;dir&quot;, &quot;rules&quot;));</span>
-<span class="fc" id="L623">        Path outputDir = Paths.get(options.getOrDefault(&quot;out&quot;, &quot;exports&quot;));</span>
-<span class="fc" id="L624">        String profile = options.getOrDefault(&quot;profile&quot;, &quot;&quot;);</span>
-<span class="fc" id="L625">        return runRulesExport(rulesDir, outputDir, profile);</span>
+<span class="fc" id="L632">        CliOptions options = CliOptions.parse(args);</span>
+<span class="fc" id="L633">        Path rulesDir = Paths.get(options.getOrDefault(&quot;dir&quot;, &quot;rules&quot;));</span>
+<span class="fc" id="L634">        Path outputDir = Paths.get(options.getOrDefault(&quot;out&quot;, &quot;exports&quot;));</span>
+<span class="fc" id="L635">        String profile = options.getOrDefault(&quot;profile&quot;, &quot;&quot;);</span>
+<span class="fc" id="L636">        return runRulesExport(rulesDir, outputDir, profile);</span>
     }
 
     private int runRulesDebugCommand(String[] args) {
-<span class="pc bpc" id="L629" title="1 of 2 branches missed.">        if (args.length == 0) {</span>
-<span class="nc" id="L630">            out.println(&quot;Usage: rules debug &lt;expression&gt; [--dir rules/]&quot;);</span>
-<span class="nc" id="L631">            return 1;</span>
+<span class="pc bpc" id="L640" title="1 of 2 branches missed.">        if (args.length == 0) {</span>
+<span class="nc" id="L641">            out.println(&quot;Usage: rules debug &lt;expression&gt; [--dir rules/]&quot;);</span>
+<span class="nc" id="L642">            return 1;</span>
         }
-<span class="fc" id="L633">        CliOptions options = CliOptions.parse(args);</span>
-<span class="fc" id="L634">        Path rulesDir = Paths.get(options.getOrDefault(&quot;dir&quot;, &quot;rules&quot;));</span>
-<span class="fc" id="L635">        return runRulesDebug(args[0], rulesDir);</span>
+<span class="fc" id="L644">        CliOptions options = CliOptions.parse(args);</span>
+<span class="fc" id="L645">        Path rulesDir = Paths.get(options.getOrDefault(&quot;dir&quot;, &quot;rules&quot;));</span>
+<span class="fc" id="L646">        return runRulesDebug(args[0], rulesDir);</span>
+    }
+
+    private int runRulesCalc(String[] args) {
+<span class="fc" id="L650">        CliOptions options = CliOptions.parse(args);</span>
+<span class="fc" id="L651">        String stepsOption = options.get(&quot;steps&quot;);</span>
+<span class="fc" id="L652">        String fileOption = options.get(&quot;file&quot;);</span>
+<span class="pc bpc" id="L653" title="3 of 6 branches missed.">        if (args.length == 0 || args[0].startsWith(&quot;--&quot;)</span>
+<span class="pc bpc" id="L654" title="1 of 4 branches missed.">                || fileOption == null || fileOption.isBlank()</span>
+<span class="fc bfc" id="L655" title="All 2 branches covered.">                || stepsOption == null || stepsOption.isBlank()) {</span>
+<span class="fc" id="L656">            out.println(&quot;Usage: rules calc &lt;expression&gt; --file &lt;file.regelsuche&gt; --steps &lt;rule-id,...&gt;&quot;);</span>
+<span class="fc" id="L657">            return 1;</span>
+        }
+<span class="fc" id="L659">        List&lt;String&gt; ruleIds = Arrays.stream(stepsOption.split(&quot;,&quot;, -1)).map(String::trim).toList();</span>
+<span class="fc bfc" id="L660" title="All 2 branches covered.">        if (ruleIds.stream().anyMatch(String::isEmpty)) {</span>
+<span class="fc" id="L661">            out.println(&quot;Usage: rules calc &lt;expression&gt; --file &lt;file.regelsuche&gt; --steps &lt;rule-id,...&gt;&quot;);</span>
+<span class="fc" id="L662">            return 1;</span>
+        }
+        try {
+<span class="fc" id="L665">            String initial = args[0];</span>
+<span class="fc" id="L666">            new de.regelsuche.parse.ExpressionParser().parseTerm(initial);</span>
+<span class="fc" id="L667">            RuleRegistry registry = loadRuleFile(Paths.get(fileOption));</span>
+<span class="fc" id="L668">            List&lt;CalcDerivationFormatter.Step&gt; steps = new ArrayList&lt;&gt;();</span>
+<span class="fc" id="L669">            String current = initial;</span>
+<span class="fc bfc" id="L670" title="All 2 branches covered.">            for (String id : ruleIds) {</span>
+<span class="fc" id="L671">                var rule = registry.requireRule(id);</span>
+                // Explicit rule selection needs no growth heuristic; two results
+                // already establish that a step requires an occurrence choice.
+<span class="fc" id="L674">                List&lt;Transformation&gt; candidates = new AstRewriteTransformationEngine(</span>
+<span class="fc" id="L675">                    List.of(rule), Integer.MAX_VALUE, 2).transform(current);</span>
+<span class="fc bfc" id="L676" title="All 2 branches covered.">                if (candidates.isEmpty()) {</span>
+<span class="fc" id="L677">                    throw new IllegalArgumentException(&quot;Step &quot; + (steps.size() + 1)</span>
+                        + &quot; rule &quot; + id + &quot;: no applicable transformation&quot;);
+                }
+<span class="fc bfc" id="L680" title="All 2 branches covered.">                if (candidates.size() != 1) {</span>
+<span class="fc" id="L681">                    throw new IllegalArgumentException(&quot;Step &quot; + (steps.size() + 1)</span>
+                        + &quot; rule &quot; + id + &quot;: ambiguous application; multiple transformations match&quot;);
+                }
+<span class="fc" id="L684">                Transformation transformation = candidates.getFirst();</span>
+<span class="fc" id="L685">                steps.add(new CalcDerivationFormatter.Step(current, transformation));</span>
+<span class="fc" id="L686">                current = transformation.transformedExpression();</span>
+<span class="fc" id="L687">            }</span>
+<span class="fc" id="L688">            out.print(new CalcDerivationFormatter().format(initial, steps));</span>
+<span class="fc" id="L689">            return 0;</span>
+<span class="fc" id="L690">        } catch (IllegalArgumentException exception) {</span>
+<span class="fc" id="L691">            out.println(&quot;Calculation failed: &quot; + exception.getMessage());</span>
+<span class="fc" id="L692">            return 2;</span>
+        }
+    }
+
+    private int runRulesLeanExport(String[] args) {
+<span class="fc" id="L697">        CliOptions options = CliOptions.parse(args);</span>
+<span class="fc" id="L698">        String ruleId = options.get(&quot;rule&quot;);</span>
+<span class="fc" id="L699">        String destination = options.get(&quot;out&quot;);</span>
+<span class="pc bpc" id="L700" title="3 of 6 branches missed.">        if (args.length == 0 || args[0].startsWith(&quot;--&quot;)</span>
+<span class="pc bpc" id="L701" title="2 of 6 branches missed.">                || ruleId == null || ruleId.isBlank() || destination == null || destination.isBlank()) {</span>
+<span class="fc" id="L702">            out.println(&quot;Usage: rules lean-export &lt;file.regelsuche&gt; --rule &lt;registered-rule-id&gt; --out &lt;path&gt;&quot;);</span>
+<span class="fc" id="L703">            return 1;</span>
+        }
+        try {
+<span class="fc" id="L706">            RuleRegistry registry = loadRuleFile(Paths.get(args[0]));</span>
+<span class="fc" id="L707">            String artifact = new RuleLeanExporter().export(registry.requireRule(ruleId));</span>
+<span class="fc" id="L708">            Path file = Paths.get(destination).toAbsolutePath().normalize();</span>
+<span class="fc" id="L709">            Files.createDirectories(file.getParent());</span>
+<span class="fc" id="L710">            Files.writeString(file, artifact, StandardCharsets.UTF_8);</span>
+<span class="fc" id="L711">            out.println(&quot;Lean artifact generated/unverified: &quot; + file);</span>
+<span class="fc" id="L712">            return 0;</span>
+<span class="fc" id="L713">        } catch (IOException | IllegalArgumentException exception) {</span>
+<span class="fc" id="L714">            out.println(&quot;Lean export failed: &quot; + exception.getMessage());</span>
+<span class="fc" id="L715">            return 2;</span>
+        }
+    }
+
+    private static RuleRegistry loadRuleFile(Path file) {
+<span class="fc" id="L720">        RuleRegistry registry = new RuleRegistry();</span>
+<span class="fc" id="L721">        new PluginRuntime.RuleFileLoader().load(file, registry, new de.regelsuche.plugin.MacroRegistry());</span>
+<span class="fc" id="L722">        return registry;</span>
     }
 
     private int runInventory(String[] args) {
-<span class="nc bnc" id="L639" title="All 2 branches missed.">        if (args.length == 0) {</span>
-<span class="nc" id="L640">            out.println(&quot;Usage: inventory list|export|enable|disable|import|tag&quot;);</span>
-<span class="nc" id="L641">            return 1;</span>
+<span class="nc bnc" id="L726" title="All 2 branches missed.">        if (args.length == 0) {</span>
+<span class="nc" id="L727">            out.println(&quot;Usage: inventory list|export|enable|disable|import|tag&quot;);</span>
+<span class="nc" id="L728">            return 1;</span>
         }
-<span class="nc" id="L643">        String sub = args[0].toLowerCase(Locale.ROOT);</span>
-<span class="nc" id="L644">        String[] rest = Arrays.copyOfRange(args, 1, args.length);</span>
-<span class="nc bnc" id="L645" title="All 7 branches missed.">        switch (sub) {</span>
+<span class="nc" id="L730">        String sub = args[0].toLowerCase(Locale.ROOT);</span>
+<span class="nc" id="L731">        String[] rest = Arrays.copyOfRange(args, 1, args.length);</span>
+<span class="nc bnc" id="L732" title="All 7 branches missed.">        switch (sub) {</span>
             case &quot;list&quot; -&gt; {
-<span class="nc" id="L647">                List&lt;ReusableRule&gt; rules = inventoryRepository.findAll();</span>
-<span class="nc bnc" id="L648" title="All 2 branches missed.">                if (rules.isEmpty()) {</span>
-<span class="nc" id="L649">                    out.println(&quot;Inventory is empty.&quot;);</span>
+<span class="nc" id="L734">                List&lt;ReusableRule&gt; rules = inventoryRepository.findAll();</span>
+<span class="nc bnc" id="L735" title="All 2 branches missed.">                if (rules.isEmpty()) {</span>
+<span class="nc" id="L736">                    out.println(&quot;Inventory is empty.&quot;);</span>
                 } else {
-<span class="nc" id="L651">                    rules.forEach(rule -&gt; {</span>
-<span class="nc bnc" id="L652" title="All 2 branches missed.">                        String enabled = inventoryRepository.isEnabled(rule.id()) ? &quot;enabled&quot; : &quot;disabled&quot;;</span>
-<span class="nc bnc" id="L653" title="All 2 branches missed.">                        String tags = inventoryRepository.tagsOf(rule.id()).isEmpty()</span>
-<span class="nc" id="L654">                            ? &quot;&quot;</span>
-<span class="nc" id="L655">                            : &quot; tags=&quot; + inventoryRepository.tagsOf(rule.id());</span>
-<span class="nc" id="L656">                        out.println(rule.id() + &quot;: &quot;</span>
-<span class="nc" id="L657">                            + rule.leftPattern() + &quot; -&gt; &quot; + rule.rightPattern()</span>
-<span class="nc" id="L658">                            + &quot; (&quot; + rule.proofStatus() + &quot;, usage=&quot; + rule.usageCount()</span>
+<span class="nc" id="L738">                    rules.forEach(rule -&gt; {</span>
+<span class="nc bnc" id="L739" title="All 2 branches missed.">                        String enabled = inventoryRepository.isEnabled(rule.id()) ? &quot;enabled&quot; : &quot;disabled&quot;;</span>
+<span class="nc bnc" id="L740" title="All 2 branches missed.">                        String tags = inventoryRepository.tagsOf(rule.id()).isEmpty()</span>
+<span class="nc" id="L741">                            ? &quot;&quot;</span>
+<span class="nc" id="L742">                            : &quot; tags=&quot; + inventoryRepository.tagsOf(rule.id());</span>
+<span class="nc" id="L743">                        out.println(rule.id() + &quot;: &quot;</span>
+<span class="nc" id="L744">                            + rule.leftPattern() + &quot; -&gt; &quot; + rule.rightPattern()</span>
+<span class="nc" id="L745">                            + &quot; (&quot; + rule.proofStatus() + &quot;, usage=&quot; + rule.usageCount()</span>
                             + &quot;, &quot; + enabled + &quot;)&quot; + tags);
-<span class="nc" id="L660">                    });</span>
+<span class="nc" id="L747">                    });</span>
                 }
-<span class="nc" id="L662">                return 0;</span>
+<span class="nc" id="L749">                return 0;</span>
             }
             case &quot;enable&quot; -&gt; {
-<span class="nc bnc" id="L665" title="All 2 branches missed.">                if (rest.length == 0) {</span>
-<span class="nc" id="L666">                    out.println(&quot;Usage: inventory enable &lt;ruleId&gt;&quot;);</span>
-<span class="nc" id="L667">                    return 1;</span>
+<span class="nc bnc" id="L752" title="All 2 branches missed.">                if (rest.length == 0) {</span>
+<span class="nc" id="L753">                    out.println(&quot;Usage: inventory enable &lt;ruleId&gt;&quot;);</span>
+<span class="nc" id="L754">                    return 1;</span>
                 }
-<span class="nc" id="L669">                inventoryRepository.setEnabled(rest[0], true);</span>
-<span class="nc" id="L670">                out.println(&quot;Enabled &quot; + rest[0]);</span>
-<span class="nc" id="L671">                return 0;</span>
+<span class="nc" id="L756">                inventoryRepository.setEnabled(rest[0], true);</span>
+<span class="nc" id="L757">                out.println(&quot;Enabled &quot; + rest[0]);</span>
+<span class="nc" id="L758">                return 0;</span>
             }
             case &quot;disable&quot; -&gt; {
-<span class="nc bnc" id="L674" title="All 2 branches missed.">                if (rest.length == 0) {</span>
-<span class="nc" id="L675">                    out.println(&quot;Usage: inventory disable &lt;ruleId&gt;&quot;);</span>
-<span class="nc" id="L676">                    return 1;</span>
+<span class="nc bnc" id="L761" title="All 2 branches missed.">                if (rest.length == 0) {</span>
+<span class="nc" id="L762">                    out.println(&quot;Usage: inventory disable &lt;ruleId&gt;&quot;);</span>
+<span class="nc" id="L763">                    return 1;</span>
                 }
-<span class="nc" id="L678">                inventoryRepository.setEnabled(rest[0], false);</span>
-<span class="nc" id="L679">                out.println(&quot;Disabled &quot; + rest[0]);</span>
-<span class="nc" id="L680">                return 0;</span>
+<span class="nc" id="L765">                inventoryRepository.setEnabled(rest[0], false);</span>
+<span class="nc" id="L766">                out.println(&quot;Disabled &quot; + rest[0]);</span>
+<span class="nc" id="L767">                return 0;</span>
             }
             case &quot;tag&quot; -&gt; {
-<span class="nc bnc" id="L683" title="All 2 branches missed.">                if (rest.length &lt; 2) {</span>
-<span class="nc" id="L684">                    out.println(&quot;Usage: inventory tag &lt;ruleId&gt; &lt;tag&gt;&quot;);</span>
-<span class="nc" id="L685">                    return 1;</span>
+<span class="nc bnc" id="L770" title="All 2 branches missed.">                if (rest.length &lt; 2) {</span>
+<span class="nc" id="L771">                    out.println(&quot;Usage: inventory tag &lt;ruleId&gt; &lt;tag&gt;&quot;);</span>
+<span class="nc" id="L772">                    return 1;</span>
                 }
-<span class="nc" id="L687">                inventoryRepository.addTag(rest[0], rest[1]);</span>
-<span class="nc" id="L688">                out.println(&quot;Tagged &quot; + rest[0] + &quot; with &quot; + rest[1]);</span>
-<span class="nc" id="L689">                return 0;</span>
+<span class="nc" id="L774">                inventoryRepository.addTag(rest[0], rest[1]);</span>
+<span class="nc" id="L775">                out.println(&quot;Tagged &quot; + rest[0] + &quot; with &quot; + rest[1]);</span>
+<span class="nc" id="L776">                return 0;</span>
             }
             case &quot;import&quot; -&gt; {
-<span class="nc bnc" id="L692" title="All 2 branches missed.">                if (rest.length == 0) {</span>
-<span class="nc" id="L693">                    out.println(&quot;Usage: inventory import &lt;file.json&gt;&quot;);</span>
-<span class="nc" id="L694">                    return 1;</span>
+<span class="nc bnc" id="L779" title="All 2 branches missed.">                if (rest.length == 0) {</span>
+<span class="nc" id="L780">                    out.println(&quot;Usage: inventory import &lt;file.json&gt;&quot;);</span>
+<span class="nc" id="L781">                    return 1;</span>
                 }
-<span class="nc" id="L696">                Path source = Paths.get(rest[0]);</span>
+<span class="nc" id="L783">                Path source = Paths.get(rest[0]);</span>
                 try {
-<span class="nc" id="L698">                    String json = java.nio.file.Files.readString(source);</span>
-<span class="nc" id="L699">                    de.regelsuche.export.model.ExportBundle bundle =</span>
-<span class="nc" id="L700">                        new de.regelsuche.export.DefaultTransformationImportService().importJson(json);</span>
-<span class="nc" id="L701">                    inventoryRepository.importBundle(bundle);</span>
-<span class="nc" id="L702">                    out.println(&quot;Imported &quot; + bundle.reusableRules().size()</span>
-<span class="nc" id="L703">                        + &quot; reusable rule(s) from &quot; + source.toAbsolutePath());</span>
-<span class="nc" id="L704">                    return 0;</span>
-<span class="nc" id="L705">                } catch (Exception ex) {</span>
-<span class="nc" id="L706">                    out.println(&quot;Inventory import failed: &quot; + ex.getMessage());</span>
-<span class="nc" id="L707">                    return 2;</span>
+<span class="nc" id="L785">                    String json = java.nio.file.Files.readString(source);</span>
+<span class="nc" id="L786">                    de.regelsuche.export.model.ExportBundle bundle =</span>
+<span class="nc" id="L787">                        new de.regelsuche.export.DefaultTransformationImportService().importJson(json);</span>
+<span class="nc" id="L788">                    inventoryRepository.importBundle(bundle);</span>
+<span class="nc" id="L789">                    out.println(&quot;Imported &quot; + bundle.reusableRules().size()</span>
+<span class="nc" id="L790">                        + &quot; reusable rule(s) from &quot; + source.toAbsolutePath());</span>
+<span class="nc" id="L791">                    return 0;</span>
+<span class="nc" id="L792">                } catch (Exception ex) {</span>
+<span class="nc" id="L793">                    out.println(&quot;Inventory import failed: &quot; + ex.getMessage());</span>
+<span class="nc" id="L794">                    return 2;</span>
                 }
             }
             case &quot;export&quot; -&gt; {
-<span class="nc" id="L711">                CliOptions options = CliOptions.parse(rest);</span>
-<span class="nc" id="L712">                String format = options.getOrDefault(&quot;format&quot;, &quot;json&quot;);</span>
-<span class="nc bnc" id="L713" title="All 2 branches missed.">                if (!&quot;json&quot;.equalsIgnoreCase(format)) {</span>
-<span class="nc" id="L714">                    out.println(&quot;Only json format is supported for inventory export&quot;);</span>
-<span class="nc" id="L715">                    return 1;</span>
+<span class="nc" id="L798">                CliOptions options = CliOptions.parse(rest);</span>
+<span class="nc" id="L799">                String format = options.getOrDefault(&quot;format&quot;, &quot;json&quot;);</span>
+<span class="nc bnc" id="L800" title="All 2 branches missed.">                if (!&quot;json&quot;.equalsIgnoreCase(format)) {</span>
+<span class="nc" id="L801">                    out.println(&quot;Only json format is supported for inventory export&quot;);</span>
+<span class="nc" id="L802">                    return 1;</span>
                 }
-<span class="nc" id="L717">                String directory = options.getOrDefault(&quot;dir&quot;, ExportFileService.DEFAULT_DIRECTORY);</span>
+<span class="nc" id="L804">                String directory = options.getOrDefault(&quot;dir&quot;, ExportFileService.DEFAULT_DIRECTORY);</span>
                 try {
-<span class="nc" id="L719">                    List&lt;Path&gt; paths = exportFileService.writeAll(</span>
-<span class="nc" id="L720">                        Paths.get(directory),</span>
-<span class="nc" id="L721">                        List.of(&quot;inventory&quot;),</span>
-<span class="nc" id="L722">                        List.of(),</span>
-<span class="nc" id="L723">                        List.of(),</span>
-<span class="nc" id="L724">                        inventoryRepository.findAll()</span>
+<span class="nc" id="L806">                    List&lt;Path&gt; paths = exportFileService.writeAll(</span>
+<span class="nc" id="L807">                        Paths.get(directory),</span>
+<span class="nc" id="L808">                        List.of(&quot;inventory&quot;),</span>
+<span class="nc" id="L809">                        List.of(),</span>
+<span class="nc" id="L810">                        List.of(),</span>
+<span class="nc" id="L811">                        inventoryRepository.findAll()</span>
                     );
-<span class="nc" id="L726">                    paths.forEach(path -&gt; out.println(&quot;Exported inventory to &quot; + path.toAbsolutePath()));</span>
-<span class="nc" id="L727">                    return 0;</span>
-<span class="nc" id="L728">                } catch (Exception ex) {</span>
-<span class="nc" id="L729">                    out.println(&quot;Inventory export failed: &quot; + ex.getMessage());</span>
-<span class="nc" id="L730">                    return 2;</span>
+<span class="nc" id="L813">                    paths.forEach(path -&gt; out.println(&quot;Exported inventory to &quot; + path.toAbsolutePath()));</span>
+<span class="nc" id="L814">                    return 0;</span>
+<span class="nc" id="L815">                } catch (Exception ex) {</span>
+<span class="nc" id="L816">                    out.println(&quot;Inventory export failed: &quot; + ex.getMessage());</span>
+<span class="nc" id="L817">                    return 2;</span>
                 }
             }
             default -&gt; {
-<span class="nc" id="L734">                out.println(&quot;Unknown inventory command: &quot; + sub);</span>
-<span class="nc" id="L735">                return 1;</span>
+<span class="nc" id="L821">                out.println(&quot;Unknown inventory command: &quot; + sub);</span>
+<span class="nc" id="L822">                return 1;</span>
             }
         }
     }
 
     private int runRulesImport(Path source, Path targetDir) {
         try {
-<span class="fc" id="L742">            Files.createDirectories(targetDir);</span>
-<span class="fc bfc" id="L743" title="All 2 branches covered.">            if (Files.isDirectory(source)) {</span>
-<span class="fc" id="L744">                try (var stream = Files.list(source)) {</span>
-<span class="fc" id="L745">                    List&lt;Path&gt; files = stream</span>
-<span class="fc" id="L746">                        .filter(Files::isRegularFile)</span>
-<span class="fc" id="L747">                        .filter(this::isImportableRuleFile)</span>
-<span class="fc" id="L748">                        .toList();</span>
-<span class="pc bpc" id="L749" title="1 of 2 branches missed.">                    if (files.isEmpty()) {</span>
-<span class="nc" id="L750">                        out.println(&quot;No rule files found in: &quot; + source);</span>
-<span class="nc" id="L751">                        return 1;</span>
-                    }
-<span class="fc bfc" id="L753" title="All 2 branches covered.">                    for (Path file : files) {</span>
-<span class="fc" id="L754">                        Path target = targetDir.resolve(file.getFileName());</span>
-<span class="fc" id="L755">                        Files.copy(file, target, StandardCopyOption.REPLACE_EXISTING);</span>
-<span class="fc" id="L756">                        out.println(&quot;Imported &quot; + file.getFileName() + &quot; -&gt; &quot; + target);</span>
-<span class="fc" id="L757">                    }</span>
-<span class="nc bnc" id="L758" title="All 2 branches missed.">                }</span>
-<span class="pc bpc" id="L759" title="1 of 2 branches missed.">            } else if (Files.isRegularFile(source)) {</span>
-<span class="fc bfc" id="L760" title="All 2 branches covered.">                if (!isImportableRuleFile(source)) {</span>
-<span class="fc" id="L761">                    out.println(&quot;Unsupported rule file: &quot; + source.getFileName()</span>
-                        + &quot; (expected .regelsuche or .rules)&quot;);
-<span class="fc" id="L763">                    return 1;</span>
+            List&lt;Path&gt; entrypoints;
+<span class="fc bfc" id="L830" title="All 2 branches covered.">            if (Files.isDirectory(source)) {</span>
+<span class="fc" id="L831">                try (var stream = Files.list(source)) {</span>
+<span class="fc" id="L832">                    entrypoints = stream</span>
+<span class="fc" id="L833">                        .filter(Files::isRegularFile)</span>
+<span class="fc" id="L834">                        .filter(this::isImportableRuleFile)</span>
+<span class="fc" id="L835">                        .sorted().toList();</span>
                 }
-<span class="fc" id="L765">                Path target = targetDir.resolve(source.getFileName());</span>
-<span class="fc" id="L766">                Files.copy(source, target, StandardCopyOption.REPLACE_EXISTING);</span>
-<span class="fc" id="L767">                out.println(&quot;Imported &quot; + source.getFileName() + &quot; -&gt; &quot; + target);</span>
-<span class="fc" id="L768">            } else {</span>
-<span class="nc" id="L769">                out.println(&quot;Not found: &quot; + source);</span>
-<span class="nc" id="L770">                return 1;</span>
+<span class="pc bpc" id="L837" title="1 of 2 branches missed.">                if (entrypoints.isEmpty()) {</span>
+<span class="nc" id="L838">                    out.println(&quot;No rule files found in: &quot; + source);</span>
+<span class="nc" id="L839">                    return 1;</span>
+                }
+<span class="pc bpc" id="L841" title="1 of 2 branches missed.">            } else if (Files.isRegularFile(source)) {</span>
+<span class="fc bfc" id="L842" title="All 2 branches covered.">                if (!isImportableRuleFile(source)) {</span>
+<span class="fc" id="L843">                    out.println(&quot;Unsupported rule file: &quot; + source.getFileName()</span>
+                        + &quot; (expected .regelsuche or .rules)&quot;);
+<span class="fc" id="L845">                    return 1;</span>
+                }
+<span class="fc" id="L847">                entrypoints = List.of(source);</span>
+            } else {
+<span class="nc" id="L849">                out.println(&quot;Not found: &quot; + source);</span>
+<span class="nc" id="L850">                return 1;</span>
             }
-<span class="fc" id="L772">            return 0;</span>
-<span class="nc" id="L773">        } catch (IOException ex) {</span>
-<span class="nc" id="L774">            out.println(&quot;Import failed: &quot; + ex.getMessage());</span>
-<span class="nc" id="L775">            return 2;</span>
+
+<span class="fc bfc" id="L853" title="All 2 branches covered.">            Path sourceRoot = (Files.isDirectory(source) ? source : source.toAbsolutePath().getParent()).toRealPath();</span>
+<span class="fc" id="L854">            List&lt;Path&gt; files = validatedRuleImportFiles(entrypoints, sourceRoot);</span>
+<span class="fc" id="L855">            Files.createDirectories(targetDir);</span>
+<span class="fc" id="L856">            Path targetRoot = targetDir.toRealPath();</span>
+            // Validate every destination before copying any file. Dependencies
+            // retain the same relative paths as their import declarations.
+<span class="fc bfc" id="L859" title="All 2 branches covered.">            for (Path file : files) {</span>
+<span class="fc" id="L860">                requireImportDestination(targetRoot, targetRoot.resolve(sourceRoot.relativize(file)));</span>
+<span class="fc" id="L861">            }</span>
+<span class="fc bfc" id="L862" title="All 2 branches covered.">            for (Path file : files) {</span>
+<span class="fc" id="L863">                Path relative = sourceRoot.relativize(file);</span>
+<span class="fc" id="L864">                Path target = targetRoot.resolve(relative);</span>
+<span class="fc" id="L865">                Files.createDirectories(target.getParent());</span>
+<span class="fc" id="L866">                Files.copy(file, target, StandardCopyOption.REPLACE_EXISTING);</span>
+<span class="fc" id="L867">                out.println(&quot;Imported &quot; + relative + &quot; -&gt; &quot; + target);</span>
+<span class="fc" id="L868">            }</span>
+<span class="fc" id="L869">            return 0;</span>
+<span class="fc" id="L870">        } catch (IOException | IllegalArgumentException ex) {</span>
+<span class="fc" id="L871">            out.println(&quot;Import failed: &quot; + ex.getMessage());</span>
+<span class="fc" id="L872">            return 2;</span>
         }
     }
 
+    private static List&lt;Path&gt; validatedRuleImportFiles(List&lt;Path&gt; entrypoints, Path sourceRoot) throws IOException {
+<span class="fc" id="L877">        LinkedHashSet&lt;Path&gt; files = new LinkedHashSet&lt;&gt;();</span>
+<span class="fc" id="L878">        LinkedHashSet&lt;ImportEntryOrigin&gt; entries = new LinkedHashSet&lt;&gt;();</span>
+<span class="fc" id="L879">        Map&lt;String, ImportEntryOrigin&gt; identities = new LinkedHashMap&lt;&gt;();</span>
+<span class="fc" id="L880">        RuleFileParser parser = new RuleFileParser();</span>
+<span class="fc" id="L881">        RuleFileCompiler compiler = new RuleFileCompiler();</span>
+<span class="fc bfc" id="L882" title="All 2 branches covered.">        for (Path entrypoint : entrypoints) {</span>
+<span class="pc bpc" id="L883" title="1 of 2 branches missed.">            if (Files.isSymbolicLink(entrypoint)) {</span>
+<span class="nc" id="L884">                throw new IllegalArgumentException(&quot;Symbolic-link rule entrypoints are not supported: &quot; + entrypoint);</span>
+            }
+<span class="fc" id="L886">            RuleFileParser.RulePackage rulePackage = parser.parse(entrypoint);</span>
+<span class="pc bpc" id="L887" title="1 of 2 branches missed.">            if (rulePackage.hasErrors()) {</span>
+<span class="nc" id="L888">                throw new RuleFileParseException(rulePackage.diagnostics());</span>
+            }
+<span class="fc" id="L890">            loadRuleFile(entrypoint);</span>
+<span class="fc bfc" id="L891" title="All 2 branches covered.">            for (RuleFileParser.Entry entry : rulePackage.entries()) {</span>
+<span class="fc" id="L892">                var origin = new ImportEntryOrigin(rulePackage.sourceOf(entry).toRealPath(), entry.line(), entry.id());</span>
+<span class="fc bfc" id="L893" title="All 2 branches covered.">                if (!entries.add(origin)) continue;</span>
+<span class="fc" id="L894">                requireUniqueImportIdentity(identities, entry.id(), origin);</span>
+<span class="fc bfc" id="L895" title="All 2 branches covered.">                if (entry instanceof RuleFileParser.RuleDefinition declaration) {</span>
+<span class="fc bfc" id="L896" title="All 2 branches covered.">                    for (var rule : compiler.compile(declaration)) {</span>
+<span class="fc" id="L897">                        requireUniqueImportIdentity(identities, rule.id(), origin);</span>
+<span class="fc" id="L898">                    }</span>
+<span class="fc bfc" id="L899" title="All 2 branches covered.">                } else if (entry instanceof RuleFileParser.MacroDefinition macro) {</span>
+<span class="fc" id="L900">                    requireUniqueImportIdentity(identities, &quot;macro.&quot; + macro.id(), origin);</span>
+                }
+<span class="fc" id="L902">            }</span>
+<span class="fc bfc" id="L903" title="All 2 branches covered.">            for (Path dependency : rulePackage.files()) {</span>
+<span class="fc" id="L904">                Path file = dependency.toRealPath();</span>
+<span class="pc bpc" id="L905" title="1 of 2 branches missed.">                if (!file.startsWith(sourceRoot)) {</span>
+<span class="nc" id="L906">                    throw new IllegalArgumentException(&quot;Imported rule file is outside the source directory: &quot; + dependency);</span>
+                }
+<span class="fc" id="L908">                files.add(file);</span>
+<span class="fc" id="L909">            }</span>
+<span class="fc" id="L910">        }</span>
+<span class="fc" id="L911">        return List.copyOf(files);</span>
+    }
+
+    private static void requireUniqueImportIdentity(Map&lt;String, ImportEntryOrigin&gt; identities,
+            String id, ImportEntryOrigin origin) {
+<span class="fc" id="L916">        ImportEntryOrigin previous = identities.putIfAbsent(id, origin);</span>
+<span class="fc bfc" id="L917" title="All 4 branches covered.">        if (previous != null &amp;&amp; !previous.equals(origin)) {</span>
+<span class="fc" id="L918">            throw new IllegalArgumentException(&quot;Duplicate imported identity '&quot; + id + &quot;' at &quot;</span>
+<span class="fc" id="L919">                + origin.file() + &quot;:&quot; + origin.line() + &quot;; first declared at &quot;</span>
+<span class="fc" id="L920">                + previous.file() + &quot;:&quot; + previous.line());</span>
+        }
+<span class="fc" id="L922">    }</span>
+
+<span class="fc" id="L924">    private record ImportEntryOrigin(Path file, int line, String declaredId) { }</span>
+
+    private static void requireImportDestination(Path root, Path destination) throws IOException {
+<span class="pc bpc" id="L927" title="1 of 2 branches missed.">        if (!destination.normalize().startsWith(root)) {</span>
+<span class="nc" id="L928">            throw new IllegalArgumentException(&quot;Imported rule destination is outside the target directory&quot;);</span>
+        }
+<span class="pc bpc" id="L930" title="1 of 2 branches missed.">        if (Files.isDirectory(destination, LinkOption.NOFOLLOW_LINKS)) {</span>
+<span class="nc" id="L931">            throw new IOException(&quot;Rule destination is a directory: &quot; + destination);</span>
+        }
+<span class="fc bfc" id="L933" title="All 2 branches covered.">        for (Path path = destination; !path.equals(root); path = path.getParent()) {</span>
+<span class="fc bfc" id="L934" title="All 2 branches covered.">            if (Files.isSymbolicLink(path)) {</span>
+<span class="fc" id="L935">                throw new IOException(&quot;Rule destination contains a symbolic link: &quot; + path);</span>
+            }
+<span class="pc bpc" id="L937" title="3 of 6 branches missed.">            if (!path.equals(destination) &amp;&amp; Files.exists(path) &amp;&amp; !Files.isDirectory(path)) {</span>
+<span class="nc" id="L938">                throw new IOException(&quot;Rule destination parent is not a directory: &quot; + path);</span>
+            }
+        }
+<span class="fc" id="L941">    }</span>
+
     private boolean isImportableRuleFile(Path path) {
-<span class="fc" id="L780">        String name = path.getFileName().toString().toLowerCase(Locale.ROOT);</span>
-<span class="fc bfc" id="L781" title="All 4 branches covered.">        return name.endsWith(&quot;.regelsuche&quot;) || name.endsWith(&quot;.rules&quot;);</span>
+<span class="fc" id="L944">        String name = path.getFileName().toString().toLowerCase(Locale.ROOT);</span>
+<span class="fc bfc" id="L945" title="All 4 branches covered.">        return name.endsWith(&quot;.regelsuche&quot;) || name.endsWith(&quot;.rules&quot;);</span>
     }
 
     private int runRulesExport(Path rulesDir, Path outputDir, String profile) {
-<span class="fc" id="L785">        try (PluginRuntime runtime = new PluginRuntime(new PluginRuntimeConfig(</span>
-<span class="fc" id="L786">            Paths.get(&quot;plugins&quot;),</span>
+<span class="fc" id="L949">        try (PluginRuntime runtime = new PluginRuntime(new PluginRuntimeConfig(</span>
+<span class="fc" id="L950">            Paths.get(&quot;plugins&quot;),</span>
             rulesDir,
             true,
-<span class="fc" id="L789">            java.util.Set.of(),</span>
-<span class="fc" id="L790">            java.util.Set.of(),</span>
-<span class="fc bfc" id="L791" title="All 2 branches covered.">            profile.isBlank() ? null : profile</span>
+<span class="fc" id="L953">            java.util.Set.of(),</span>
+<span class="fc" id="L954">            java.util.Set.of(),</span>
+<span class="fc bfc" id="L955" title="All 2 branches covered.">            profile.isBlank() ? null : profile</span>
         ))) {
-<span class="fc" id="L793">            Files.createDirectories(outputDir);</span>
-<span class="fc" id="L794">            StringBuilder sb = new StringBuilder();</span>
-<span class="fc" id="L795">            sb.append(&quot;# Exported rules&quot;).append(System.lineSeparator());</span>
-<span class="fc bfc" id="L796" title="All 2 branches covered.">            if (!profile.isBlank()) {</span>
-<span class="fc" id="L797">                sb.append(&quot;# profile: &quot;).append(profile).append(System.lineSeparator());</span>
+<span class="fc" id="L957">            Files.createDirectories(outputDir);</span>
+<span class="fc" id="L958">            StringBuilder sb = new StringBuilder();</span>
+<span class="fc" id="L959">            sb.append(&quot;# Exported rules&quot;).append(System.lineSeparator());</span>
+<span class="fc bfc" id="L960" title="All 2 branches covered.">            if (!profile.isBlank()) {</span>
+<span class="fc" id="L961">                sb.append(&quot;# profile: &quot;).append(profile).append(System.lineSeparator());</span>
             }
-<span class="fc" id="L799">            sb.append(System.lineSeparator());</span>
-<span class="fc" id="L800">            int exported = 0;</span>
-<span class="fc bfc" id="L801" title="All 2 branches covered.">            for (de.regelsuche.plugin.RuleRegistry.RuleRegistration registration : runtime.ruleRegistry().registrations()) {</span>
-<span class="fc bfc" id="L802" title="All 2 branches covered.">                if (!registration.enabled()) {</span>
-<span class="fc" id="L803">                    continue;</span>
+<span class="fc" id="L963">            sb.append(System.lineSeparator());</span>
+<span class="fc" id="L964">            int exported = 0;</span>
+<span class="fc bfc" id="L965" title="All 2 branches covered.">            for (de.regelsuche.plugin.RuleRegistry.RuleRegistration registration : runtime.ruleRegistry().registrations()) {</span>
+<span class="fc bfc" id="L966" title="All 2 branches covered.">                if (!registration.enabled()) {</span>
+<span class="fc" id="L967">                    continue;</span>
                 }
-<span class="pc bpc" id="L805" title="1 of 2 branches missed.">                if (registration.rule() instanceof de.regelsuche.transform.PatternRewriteRule rule) {</span>
-<span class="fc" id="L806">                    appendExportedRule(</span>
+<span class="fc bfc" id="L969" title="All 2 branches covered.">                if (registration.declaration() != null) {</span>
+<span class="fc" id="L970">                    sb.append(new RuleFileWriter().write(registration.declaration())).append(System.lineSeparator());</span>
+<span class="fc" id="L971">                    exported++;</span>
+<span class="pc bpc" id="L972" title="1 of 2 branches missed.">                } else if (registration.rule() instanceof de.regelsuche.transform.ConditionalPatternRewriteRule) {</span>
+<span class="nc" id="L973">                    sb.append(RuleDeclarationExporter.write(registration)).append(System.lineSeparator());</span>
+<span class="nc" id="L974">                    exported++;</span>
+<span class="pc bpc" id="L975" title="1 of 2 branches missed.">                } else if (registration.rule() instanceof de.regelsuche.transform.PatternRewriteRule rule) {</span>
+<span class="fc" id="L976">                    appendExportedRule(</span>
                         sb,
-<span class="fc" id="L808">                        registration.id(),</span>
-<span class="fc" id="L809">                        rule.source(),</span>
-<span class="fc" id="L810">                        rule.target(),</span>
-<span class="fc" id="L811">                        registration.source(),</span>
-<span class="fc" id="L812">                        registration.explanation(),</span>
-<span class="fc" id="L813">                        registration.tags(),</span>
-<span class="fc" id="L814">                        registration.conditions(),</span>
-<span class="fc" id="L815">                        -rule.estimatedCostDelta()</span>
+<span class="fc" id="L978">                        registration.id(),</span>
+<span class="fc" id="L979">                        rule.source(),</span>
+<span class="fc" id="L980">                        rule.target(),</span>
+<span class="fc" id="L981">                        registration.source(),</span>
+<span class="fc" id="L982">                        registration.explanation(),</span>
+<span class="fc" id="L983">                        registration.tags(),</span>
+<span class="fc" id="L984">                        registration.conditions(),</span>
+<span class="fc" id="L985">                        -rule.estimatedCostDelta()</span>
                     );
-<span class="fc" id="L817">                    exported++;</span>
+<span class="fc" id="L987">                    exported++;</span>
                 }
-<span class="fc" id="L819">            }</span>
+<span class="fc" id="L989">            }</span>
             for (de.regelsuche.plugin.TransformationRegistry.TransformationRegistration registration
-<span class="fc bfc" id="L821" title="All 2 branches covered.">                : runtime.transformationRegistry().registrations()) {</span>
-<span class="fc bfc" id="L822" title="All 2 branches covered.">                if (!registration.enabled()) {</span>
-<span class="fc" id="L823">                    continue;</span>
+<span class="fc bfc" id="L991" title="All 2 branches covered.">                : runtime.transformationRegistry().registrations()) {</span>
+<span class="fc bfc" id="L992" title="All 2 branches covered.">                if (!registration.enabled()) {</span>
+<span class="fc" id="L993">                    continue;</span>
                 }
-<span class="pc bpc" id="L825" title="1 of 2 branches missed.">                if (registration.transformation() instanceof de.regelsuche.plugin.PatternBasedTransformation transformation) {</span>
-<span class="fc" id="L826">                    appendExportedRule(</span>
+<span class="pc bpc" id="L995" title="1 of 2 branches missed.">                if (registration.transformation() instanceof de.regelsuche.plugin.PatternBasedTransformation transformation) {</span>
+<span class="fc" id="L996">                    appendExportedRule(</span>
                         sb,
-<span class="fc" id="L828">                        registration.id(),</span>
-<span class="fc" id="L829">                        transformation.source(),</span>
-<span class="fc" id="L830">                        transformation.target(),</span>
-<span class="fc" id="L831">                        registration.source(),</span>
-<span class="fc" id="L832">                        registration.explanation(),</span>
-<span class="fc" id="L833">                        registration.tags(),</span>
-<span class="fc" id="L834">                        List.of(),</span>
-<span class="fc" id="L835">                        -transformation.estimatedCostDelta()</span>
+<span class="fc" id="L998">                        registration.id(),</span>
+<span class="fc" id="L999">                        transformation.source(),</span>
+<span class="fc" id="L1000">                        transformation.target(),</span>
+<span class="fc" id="L1001">                        registration.source(),</span>
+<span class="fc" id="L1002">                        registration.explanation(),</span>
+<span class="fc" id="L1003">                        registration.tags(),</span>
+<span class="fc" id="L1004">                        List.of(),</span>
+<span class="fc" id="L1005">                        -transformation.estimatedCostDelta()</span>
                     );
-<span class="fc" id="L837">                    exported++;</span>
+<span class="fc" id="L1007">                    exported++;</span>
                 }
-<span class="fc" id="L839">            }</span>
-<span class="fc bfc" id="L840" title="All 2 branches covered.">            String filename = profile.isBlank()</span>
-<span class="fc" id="L841">                ? &quot;exported-rules.regelsuche&quot;</span>
-<span class="fc" id="L842">                : &quot;exported-rules-&quot; + profile + &quot;.regelsuche&quot;;</span>
-<span class="fc" id="L843">            Path outFile = outputDir.resolve(filename);</span>
-<span class="fc" id="L844">            Files.writeString(outFile, sb.toString());</span>
-<span class="fc" id="L845">            out.println(&quot;Exported &quot; + exported + &quot; rules to &quot; + outFile.toAbsolutePath());</span>
-<span class="fc" id="L846">            runtime.diagnostics().forEach(diagnostic -&gt; out.println(&quot;WARN &quot; + diagnostic.message()));</span>
-<span class="fc" id="L847">            return 0;</span>
-<span class="nc" id="L848">        } catch (IOException ex) {</span>
-<span class="nc" id="L849">            out.println(&quot;Export failed: &quot; + ex.getMessage());</span>
-<span class="nc" id="L850">            return 2;</span>
+<span class="fc" id="L1009">            }</span>
+<span class="fc bfc" id="L1010" title="All 2 branches covered.">            String filename = profile.isBlank()</span>
+<span class="fc" id="L1011">                ? &quot;exported-rules.regelsuche&quot;</span>
+<span class="fc" id="L1012">                : &quot;exported-rules-&quot; + profile + &quot;.regelsuche&quot;;</span>
+<span class="fc" id="L1013">            Path outFile = outputDir.resolve(filename);</span>
+<span class="fc" id="L1014">            Files.writeString(outFile, sb.toString(), StandardCharsets.UTF_8);</span>
+<span class="fc" id="L1015">            out.println(&quot;Exported &quot; + exported + &quot; rules to &quot; + outFile.toAbsolutePath());</span>
+<span class="fc" id="L1016">            runtime.diagnostics().forEach(diagnostic -&gt; out.println(&quot;WARN &quot; + diagnostic.message()));</span>
+<span class="fc" id="L1017">            return 0;</span>
+<span class="nc" id="L1018">        } catch (IOException | IllegalArgumentException ex) {</span>
+<span class="nc" id="L1019">            out.println(&quot;Export failed: &quot; + ex.getMessage());</span>
+<span class="nc" id="L1020">            return 2;</span>
         }
     }
 
     private int runRulesDebug(String expression, Path rulesDir) {
-<span class="fc" id="L855">        try (PluginRuntime runtime = new PluginRuntime(new PluginRuntimeConfig(</span>
-<span class="fc" id="L856">            Paths.get(&quot;plugins&quot;),</span>
+<span class="fc" id="L1025">        try (PluginRuntime runtime = new PluginRuntime(new PluginRuntimeConfig(</span>
+<span class="fc" id="L1026">            Paths.get(&quot;plugins&quot;),</span>
             rulesDir,
             true,
-<span class="fc" id="L859">            java.util.Set.of(),</span>
-<span class="fc" id="L860">            java.util.Set.of()</span>
+<span class="fc" id="L1029">            java.util.Set.of(),</span>
+<span class="fc" id="L1030">            java.util.Set.of()</span>
         ))) {
-<span class="fc" id="L862">            de.regelsuche.plugin.PluginAwareAstRewriteTransformationEngine engine = runtime.createTransformationEngine();</span>
-<span class="fc" id="L863">            engine.enableDebugMode();</span>
-<span class="fc" id="L864">            engine.transform(expression);</span>
-<span class="fc" id="L865">            RuleDebugReport report = engine.lastDebugReport();</span>
-<span class="pc bpc" id="L866" title="1 of 2 branches missed.">            if (report == null) {</span>
-<span class="nc" id="L867">                out.println(&quot;No debug report generated for: &quot; + expression);</span>
-<span class="nc" id="L868">                return 1;</span>
+<span class="fc" id="L1032">            de.regelsuche.plugin.PluginAwareAstRewriteTransformationEngine engine = runtime.createTransformationEngine();</span>
+<span class="fc" id="L1033">            engine.enableDebugMode();</span>
+<span class="fc" id="L1034">            engine.transform(expression);</span>
+<span class="fc" id="L1035">            RuleDebugReport report = engine.lastDebugReport();</span>
+<span class="pc bpc" id="L1036" title="1 of 2 branches missed.">            if (report == null) {</span>
+<span class="nc" id="L1037">                out.println(&quot;No debug report generated for: &quot; + expression);</span>
+<span class="nc" id="L1038">                return 1;</span>
             }
-<span class="fc" id="L870">            out.println(&quot;Debug report for: &quot; + report.expression());</span>
-<span class="fc" id="L871">            out.println(&quot;Total rule attempts: &quot; + report.totalAttempts());</span>
-<span class="fc" id="L872">            out.println(&quot;Successful applications: &quot; + report.successfulApplications());</span>
-<span class="fc" id="L873">            out.println(&quot;Growth limit rejections: &quot; + report.growthLimitRejections());</span>
-<span class="fc" id="L874">            out.println(&quot;Candidate limit rejections: &quot; + report.candidateLimitRejections());</span>
-<span class="fc" id="L875">            out.println(&quot;Disabled by config: &quot; + report.disabledByConfigRejections());</span>
-<span class="fc" id="L876">            out.println(&quot;Disabled by profile: &quot; + report.disabledByProfileRejections());</span>
-<span class="fc" id="L877">            out.println(&quot;Condition failed: &quot; + report.conditionFailedRejections());</span>
-<span class="fc" id="L878">            out.println(&quot;Cycle risk: &quot; + report.cycleRiskRejections());</span>
-<span class="pc bpc" id="L879" title="1 of 2 branches missed.">            if (!report.diagnostics().isEmpty()) {</span>
-<span class="fc" id="L880">                out.println();</span>
-<span class="fc" id="L881">                out.println(&quot;Diagnostics:&quot;);</span>
-<span class="fc" id="L882">                report.diagnostics().forEach(diagnostic -&gt; out.println(&quot;  &quot; + diagnostic));</span>
+<span class="fc" id="L1040">            out.println(&quot;Debug report for: &quot; + report.expression());</span>
+<span class="fc" id="L1041">            out.println(&quot;Total rule attempts: &quot; + report.totalAttempts());</span>
+<span class="fc" id="L1042">            out.println(&quot;Successful applications: &quot; + report.successfulApplications());</span>
+<span class="fc" id="L1043">            out.println(&quot;Growth limit rejections: &quot; + report.growthLimitRejections());</span>
+<span class="fc" id="L1044">            out.println(&quot;Candidate limit rejections: &quot; + report.candidateLimitRejections());</span>
+<span class="fc" id="L1045">            out.println(&quot;Disabled by config: &quot; + report.disabledByConfigRejections());</span>
+<span class="fc" id="L1046">            out.println(&quot;Disabled by profile: &quot; + report.disabledByProfileRejections());</span>
+<span class="fc" id="L1047">            out.println(&quot;Condition failed: &quot; + report.conditionFailedRejections());</span>
+<span class="fc" id="L1048">            out.println(&quot;Cycle risk: &quot; + report.cycleRiskRejections());</span>
+<span class="pc bpc" id="L1049" title="1 of 2 branches missed.">            if (!report.diagnostics().isEmpty()) {</span>
+<span class="fc" id="L1050">                out.println();</span>
+<span class="fc" id="L1051">                out.println(&quot;Diagnostics:&quot;);</span>
+<span class="fc" id="L1052">                report.diagnostics().forEach(diagnostic -&gt; out.println(&quot;  &quot; + diagnostic));</span>
             }
-<span class="fc" id="L884">            out.println();</span>
-<span class="fc" id="L885">            out.println(&quot;Rule attempts (first 50):&quot;);</span>
-<span class="fc" id="L886">            report.attempts().stream().limit(50).forEach(attempt -&gt; {</span>
-<span class="pc bpc" id="L887" title="2 of 6 branches missed.">                String context = &quot;RUNTIME&quot;.equals(attempt.phase()) &amp;&amp; attempt.subtree() != null &amp;&amp; !attempt.subtree().isBlank()</span>
-<span class="fc" id="L888">                    ? &quot; [&quot; + attempt.subtree() + &quot;]&quot; : &quot;&quot;;</span>
-<span class="fc" id="L889">                out.printf(&quot;  %-40s %-8s %-25s %s%s%n&quot;,</span>
-<span class="fc" id="L890">                    attempt.ruleId(),</span>
-<span class="fc bfc" id="L891" title="All 2 branches covered.">                    attempt.matched() ? &quot;APPLIED&quot; : &quot;SKIP&quot;,</span>
-<span class="fc" id="L892">                    attempt.reason(),</span>
-<span class="fc" id="L893">                    attempt.detail(),</span>
+<span class="fc" id="L1054">            out.println();</span>
+<span class="fc" id="L1055">            out.println(&quot;Rule attempts (first 50):&quot;);</span>
+<span class="fc" id="L1056">            report.attempts().stream().limit(50).forEach(attempt -&gt; {</span>
+<span class="pc bpc" id="L1057" title="2 of 6 branches missed.">                String context = &quot;RUNTIME&quot;.equals(attempt.phase()) &amp;&amp; attempt.subtree() != null &amp;&amp; !attempt.subtree().isBlank()</span>
+<span class="fc" id="L1058">                    ? &quot; [&quot; + attempt.subtree() + &quot;]&quot; : &quot;&quot;;</span>
+<span class="fc" id="L1059">                out.printf(&quot;  %-40s %-8s %-25s %s%s%n&quot;,</span>
+<span class="fc" id="L1060">                    attempt.ruleId(),</span>
+<span class="fc bfc" id="L1061" title="All 2 branches covered.">                    attempt.matched() ? &quot;APPLIED&quot; : &quot;SKIP&quot;,</span>
+<span class="fc" id="L1062">                    attempt.reason(),</span>
+<span class="fc" id="L1063">                    attempt.detail(),</span>
                     context);
-<span class="fc" id="L895">            });</span>
-<span class="fc" id="L896">            return 0;</span>
-<span class="nc" id="L897">        }</span>
+<span class="fc" id="L1065">            });</span>
+<span class="fc" id="L1066">            return 0;</span>
+<span class="nc" id="L1067">        }</span>
     }
 
     private void appendExportedRule(
@@ -908,287 +1078,287 @@ public class CliRouter {
         List&lt;de.regelsuche.plugin.RuleFileParser.RuleCondition&gt; conditions,
         int priority
     ) {
-<span class="fc" id="L911">        sb.append(&quot;rule &quot;).append(id).append(&quot;:&quot;).append(System.lineSeparator());</span>
-<span class="fc" id="L912">        sb.append(&quot;  pattern: &quot;).append(formatPatternExpr(source)).append(System.lineSeparator());</span>
-<span class="fc" id="L913">        sb.append(&quot;  replace: &quot;).append(formatPatternExpr(target)).append(System.lineSeparator());</span>
-<span class="fc" id="L914">        sb.append(&quot;  direction: forward&quot;).append(System.lineSeparator());</span>
-<span class="fc" id="L915">        sb.append(&quot;  # source: &quot;).append(sourceInfo).append(System.lineSeparator());</span>
-<span class="fc bfc" id="L916" title="All 2 branches covered.">        if (!explanation.isBlank()) {</span>
-<span class="fc" id="L917">            sb.append(&quot;  explanation: \&quot;&quot;)</span>
-<span class="fc" id="L918">                .append(explanation.replace(&quot;\&quot;&quot;, &quot;\\\&quot;&quot;))</span>
-<span class="fc" id="L919">                .append(&quot;\&quot;&quot;)</span>
-<span class="fc" id="L920">                .append(System.lineSeparator());</span>
+<span class="fc" id="L1081">        sb.append(&quot;rule &quot;).append(id).append(&quot;:&quot;).append(System.lineSeparator());</span>
+<span class="fc" id="L1082">        sb.append(&quot;  pattern: &quot;).append(formatPatternExpr(source)).append(System.lineSeparator());</span>
+<span class="fc" id="L1083">        sb.append(&quot;  replace: &quot;).append(formatPatternExpr(target)).append(System.lineSeparator());</span>
+<span class="fc" id="L1084">        sb.append(&quot;  direction: forward&quot;).append(System.lineSeparator());</span>
+<span class="fc" id="L1085">        sb.append(&quot;  # source: &quot;).append(sourceInfo).append(System.lineSeparator());</span>
+<span class="pc bpc" id="L1086" title="1 of 2 branches missed.">        if (!explanation.isBlank()) {</span>
+<span class="fc" id="L1087">            sb.append(&quot;  explanation: \&quot;&quot;)</span>
+<span class="fc" id="L1088">                .append(explanation.replace(&quot;\&quot;&quot;, &quot;\\\&quot;&quot;))</span>
+<span class="fc" id="L1089">                .append(&quot;\&quot;&quot;)</span>
+<span class="fc" id="L1090">                .append(System.lineSeparator());</span>
         }
-<span class="fc bfc" id="L922" title="All 2 branches covered.">        if (priority != 0) {</span>
-<span class="fc" id="L923">            sb.append(&quot;  priority: &quot;).append(priority).append(System.lineSeparator());</span>
+<span class="pc bpc" id="L1092" title="1 of 2 branches missed.">        if (priority != 0) {</span>
+<span class="fc" id="L1093">            sb.append(&quot;  priority: &quot;).append(priority).append(System.lineSeparator());</span>
         }
-<span class="pc bpc" id="L925" title="1 of 2 branches missed.">        if (!tags.isEmpty()) {</span>
-<span class="fc" id="L926">            sb.append(&quot;  tags:&quot;).append(System.lineSeparator());</span>
-<span class="fc bfc" id="L927" title="All 2 branches covered.">            for (String tag : tags) {</span>
-<span class="fc" id="L928">                sb.append(&quot;    - &quot;).append(tag).append(System.lineSeparator());</span>
-<span class="fc" id="L929">            }</span>
+<span class="pc bpc" id="L1095" title="1 of 2 branches missed.">        if (!tags.isEmpty()) {</span>
+<span class="fc" id="L1096">            sb.append(&quot;  tags:&quot;).append(System.lineSeparator());</span>
+<span class="fc bfc" id="L1097" title="All 2 branches covered.">            for (String tag : tags) {</span>
+<span class="fc" id="L1098">                sb.append(&quot;    - &quot;).append(tag).append(System.lineSeparator());</span>
+<span class="fc" id="L1099">            }</span>
         }
-<span class="pc bpc" id="L931" title="1 of 2 branches missed.">        if (!conditions.isEmpty()) {</span>
-<span class="nc" id="L932">            sb.append(&quot;  conditions:&quot;).append(System.lineSeparator());</span>
-<span class="nc bnc" id="L933" title="All 2 branches missed.">            for (de.regelsuche.plugin.RuleFileParser.RuleCondition condition : conditions) {</span>
-<span class="nc" id="L934">                sb.append(&quot;    - &quot;).append(condition.name()).append(&quot;: &quot;).append(condition.value())</span>
-<span class="nc" id="L935">                    .append(System.lineSeparator());</span>
-<span class="nc" id="L936">            }</span>
+<span class="pc bpc" id="L1101" title="1 of 2 branches missed.">        if (!conditions.isEmpty()) {</span>
+<span class="nc" id="L1102">            sb.append(&quot;  conditions:&quot;).append(System.lineSeparator());</span>
+<span class="nc bnc" id="L1103" title="All 2 branches missed.">            for (de.regelsuche.plugin.RuleFileParser.RuleCondition condition : conditions) {</span>
+<span class="nc" id="L1104">                sb.append(&quot;    - &quot;).append(condition.name()).append(&quot;: &quot;).append(condition.value())</span>
+<span class="nc" id="L1105">                    .append(System.lineSeparator());</span>
+<span class="nc" id="L1106">            }</span>
         }
-<span class="fc" id="L938">        sb.append(System.lineSeparator());</span>
-<span class="fc" id="L939">    }</span>
+<span class="fc" id="L1108">        sb.append(System.lineSeparator());</span>
+<span class="fc" id="L1109">    }</span>
 
     private String formatPatternExpr(de.regelsuche.transform.PatternExpr expr) {
-<span class="fc bfc" id="L942" title="All 2 branches covered.">        if (expr instanceof de.regelsuche.transform.PatternExpr.Placeholder placeholder) {</span>
-<span class="fc" id="L943">            return placeholder.name();</span>
+<span class="fc bfc" id="L1112" title="All 2 branches covered.">        if (expr instanceof de.regelsuche.transform.PatternExpr.Placeholder placeholder) {</span>
+<span class="fc" id="L1113">            return placeholder.name();</span>
         }
-<span class="fc bfc" id="L945" title="All 2 branches covered.">        if (expr instanceof de.regelsuche.transform.PatternExpr.LiteralNumber number) {</span>
-<span class="fc" id="L946">            return de.regelsuche.parse.ExpressionFormatter.format(</span>
-<span class="fc" id="L947">                new de.regelsuche.ast.NumberExpr(number.value()));</span>
+<span class="fc bfc" id="L1115" title="All 2 branches covered.">        if (expr instanceof de.regelsuche.transform.PatternExpr.LiteralNumber number) {</span>
+<span class="fc" id="L1116">            return de.regelsuche.parse.ExpressionFormatter.format(</span>
+<span class="fc" id="L1117">                new de.regelsuche.ast.NumberExpr(number.value()));</span>
         }
-<span class="pc bpc" id="L949" title="1 of 2 branches missed.">        if (expr instanceof de.regelsuche.transform.PatternExpr.LiteralVariable variable) {</span>
-<span class="nc" id="L950">            return variable.name();</span>
+<span class="pc bpc" id="L1119" title="1 of 2 branches missed.">        if (expr instanceof de.regelsuche.transform.PatternExpr.LiteralVariable variable) {</span>
+<span class="nc" id="L1120">            return variable.name();</span>
         }
-<span class="fc bfc" id="L952" title="All 2 branches covered.">        if (expr instanceof de.regelsuche.transform.PatternExpr.Operation operation) {</span>
-<span class="fc" id="L953">            return formatOperation(operation);</span>
+<span class="fc bfc" id="L1122" title="All 2 branches covered.">        if (expr instanceof de.regelsuche.transform.PatternExpr.Operation operation) {</span>
+<span class="fc" id="L1123">            return formatOperation(operation);</span>
         }
-<span class="pc bpc" id="L955" title="1 of 2 branches missed.">        if (expr instanceof de.regelsuche.transform.PatternExpr.Function function) {</span>
-<span class="fc" id="L956">            return function.name() + &quot;(&quot; + function.arguments().stream().map(this::formatPatternExpr)</span>
-<span class="fc" id="L957">                .collect(java.util.stream.Collectors.joining(&quot;, &quot;)) + &quot;)&quot;;</span>
+<span class="pc bpc" id="L1125" title="1 of 2 branches missed.">        if (expr instanceof de.regelsuche.transform.PatternExpr.Function function) {</span>
+<span class="fc" id="L1126">            return function.name() + &quot;(&quot; + function.arguments().stream().map(this::formatPatternExpr)</span>
+<span class="fc" id="L1127">                .collect(java.util.stream.Collectors.joining(&quot;, &quot;)) + &quot;)&quot;;</span>
         }
-<span class="nc" id="L959">        throw new IllegalArgumentException(&quot;Unsupported pattern expression: &quot; + expr);</span>
+<span class="nc" id="L1129">        throw new IllegalArgumentException(&quot;Unsupported pattern expression: &quot; + expr);</span>
     }
 
     private String formatOperation(de.regelsuche.transform.PatternExpr.Operation operation) {
-<span class="fc" id="L963">        String left = formatPatternOperand(operation.left(), operation.operator().precedence(), false);</span>
-<span class="fc" id="L964">        String right = formatPatternOperand(operation.right(), operation.operator().precedence(), true);</span>
-<span class="fc" id="L965">        return left + &quot; &quot; + operation.operator().symbol() + &quot; &quot; + right;</span>
+<span class="fc" id="L1133">        String left = formatPatternOperand(operation.left(), operation.operator().precedence(), false);</span>
+<span class="fc" id="L1134">        String right = formatPatternOperand(operation.right(), operation.operator().precedence(), true);</span>
+<span class="fc" id="L1135">        return left + &quot; &quot; + operation.operator().symbol() + &quot; &quot; + right;</span>
     }
 
     private String formatPatternOperand(de.regelsuche.transform.PatternExpr operand, int parentPrecedence, boolean rightSide) {
-<span class="fc" id="L969">        String rendered = formatPatternExpr(operand);</span>
-<span class="fc bfc" id="L970" title="All 2 branches covered.">        if (operand instanceof de.regelsuche.transform.PatternExpr.Operation nested) {</span>
-<span class="fc bfc" id="L971" title="All 4 branches covered.">            boolean needsParentheses = nested.operator().precedence() &lt; parentPrecedence</span>
-<span class="pc bpc" id="L972" title="1 of 2 branches missed.">                || (rightSide &amp;&amp; nested.operator().precedence() == parentPrecedence);</span>
-<span class="fc bfc" id="L973" title="All 2 branches covered.">            if (needsParentheses) {</span>
-<span class="fc" id="L974">                return &quot;(&quot; + rendered + &quot;)&quot;;</span>
+<span class="fc" id="L1139">        String rendered = formatPatternExpr(operand);</span>
+<span class="fc bfc" id="L1140" title="All 2 branches covered.">        if (operand instanceof de.regelsuche.transform.PatternExpr.Operation nested) {</span>
+<span class="fc bfc" id="L1141" title="All 4 branches covered.">            boolean needsParentheses = nested.operator().precedence() &lt; parentPrecedence</span>
+<span class="pc bpc" id="L1142" title="1 of 2 branches missed.">                || (rightSide &amp;&amp; nested.operator().precedence() == parentPrecedence);</span>
+<span class="fc bfc" id="L1143" title="All 2 branches covered.">            if (needsParentheses) {</span>
+<span class="fc" id="L1144">                return &quot;(&quot; + rendered + &quot;)&quot;;</span>
             }
         }
-<span class="fc" id="L977">        return rendered;</span>
+<span class="fc" id="L1147">        return rendered;</span>
     }
 
     private void printExtensions(
         String type,
         java.util.List&lt;? extends PluginExtensionRegistry.ExtensionRegistration&lt;?&gt;&gt; registrations
     ) {
-<span class="fc" id="L984">        registrations.forEach(registration -&gt; out.println(type + &quot; &quot; + registration.id() + &quot; (&quot;</span>
-<span class="fc bfc" id="L985" title="All 2 branches covered.">            + registration.source() + &quot;, &quot; + (registration.enabled() ? &quot;enabled&quot; : &quot;disabled&quot;) + &quot;)&quot;));</span>
-<span class="fc" id="L986">    }</span>
+<span class="fc" id="L1154">        registrations.forEach(registration -&gt; out.println(type + &quot; &quot; + registration.id() + &quot; (&quot;</span>
+<span class="fc bfc" id="L1155" title="All 2 branches covered.">            + registration.source() + &quot;, &quot; + (registration.enabled() ? &quot;enabled&quot; : &quot;disabled&quot;) + &quot;)&quot;));</span>
+<span class="fc" id="L1156">    }</span>
 
     private int runBenchmark(String[] args) {
-<span class="nc" id="L989">        CliOptions options = CliOptions.parse(args);</span>
-<span class="nc" id="L990">        de.regelsuche.benchmark.BenchmarkSuite suite = new de.regelsuche.benchmark.BenchmarkSuite();</span>
-<span class="nc" id="L991">        java.util.List&lt;de.regelsuche.benchmark.BenchmarkScenarioResult&gt; results = suite.runAll();</span>
-<span class="nc bnc" id="L992" title="All 2 branches missed.">        for (de.regelsuche.benchmark.BenchmarkScenarioResult result : results) {</span>
-<span class="nc" id="L993">            out.println(&quot;# &quot; + result.name());</span>
-<span class="nc" id="L994">            result.results().forEach(row -&gt; out.println(&quot;  &quot; + row));</span>
-<span class="nc bnc" id="L995" title="All 2 branches missed.">            if (!options.containsKey(&quot;quiet&quot;)) {</span>
-<span class="nc" id="L996">                out.println();</span>
+<span class="nc" id="L1159">        CliOptions options = CliOptions.parse(args);</span>
+<span class="nc" id="L1160">        de.regelsuche.benchmark.BenchmarkSuite suite = new de.regelsuche.benchmark.BenchmarkSuite();</span>
+<span class="nc" id="L1161">        java.util.List&lt;de.regelsuche.benchmark.BenchmarkScenarioResult&gt; results = suite.runAll();</span>
+<span class="nc bnc" id="L1162" title="All 2 branches missed.">        for (de.regelsuche.benchmark.BenchmarkScenarioResult result : results) {</span>
+<span class="nc" id="L1163">            out.println(&quot;# &quot; + result.name());</span>
+<span class="nc" id="L1164">            result.results().forEach(row -&gt; out.println(&quot;  &quot; + row));</span>
+<span class="nc bnc" id="L1165" title="All 2 branches missed.">            if (!options.containsKey(&quot;quiet&quot;)) {</span>
+<span class="nc" id="L1166">                out.println();</span>
             }
-<span class="nc" id="L998">        }</span>
-<span class="nc bnc" id="L999" title="All 4 branches missed.">        if (options.containsKey(&quot;report&quot;) || options.containsKey(&quot;summary&quot;)) {</span>
-<span class="nc" id="L1000">            de.regelsuche.benchmark.BenchmarkReportRenderer renderer =</span>
+<span class="nc" id="L1168">        }</span>
+<span class="nc bnc" id="L1169" title="All 4 branches missed.">        if (options.containsKey(&quot;report&quot;) || options.containsKey(&quot;summary&quot;)) {</span>
+<span class="nc" id="L1170">            de.regelsuche.benchmark.BenchmarkReportRenderer renderer =</span>
                 new de.regelsuche.benchmark.BenchmarkReportRenderer();
             try {
-<span class="nc bnc" id="L1003" title="All 2 branches missed.">                if (options.containsKey(&quot;report&quot;)) {</span>
-<span class="nc" id="L1004">                    Path reportPath = Paths.get(options.get(&quot;report&quot;));</span>
-<span class="nc" id="L1005">                    Files.createDirectories(reportPath.toAbsolutePath().getParent());</span>
-<span class="nc" id="L1006">                    Files.writeString(reportPath, renderer.renderMarkdown(results));</span>
-<span class="nc" id="L1007">                    out.println(&quot;Wrote benchmark report: &quot; + reportPath);</span>
+<span class="nc bnc" id="L1173" title="All 2 branches missed.">                if (options.containsKey(&quot;report&quot;)) {</span>
+<span class="nc" id="L1174">                    Path reportPath = Paths.get(options.get(&quot;report&quot;));</span>
+<span class="nc" id="L1175">                    Files.createDirectories(reportPath.toAbsolutePath().getParent());</span>
+<span class="nc" id="L1176">                    Files.writeString(reportPath, renderer.renderMarkdown(results));</span>
+<span class="nc" id="L1177">                    out.println(&quot;Wrote benchmark report: &quot; + reportPath);</span>
                 }
-<span class="nc bnc" id="L1009" title="All 2 branches missed.">                if (options.containsKey(&quot;summary&quot;)) {</span>
-<span class="nc" id="L1010">                    Path summaryPath = Paths.get(options.get(&quot;summary&quot;));</span>
-<span class="nc" id="L1011">                    Files.createDirectories(summaryPath.toAbsolutePath().getParent());</span>
-<span class="nc" id="L1012">                    Files.writeString(summaryPath, renderer.renderJsonSummary(results));</span>
-<span class="nc" id="L1013">                    out.println(&quot;Wrote benchmark summary: &quot; + summaryPath);</span>
+<span class="nc bnc" id="L1179" title="All 2 branches missed.">                if (options.containsKey(&quot;summary&quot;)) {</span>
+<span class="nc" id="L1180">                    Path summaryPath = Paths.get(options.get(&quot;summary&quot;));</span>
+<span class="nc" id="L1181">                    Files.createDirectories(summaryPath.toAbsolutePath().getParent());</span>
+<span class="nc" id="L1182">                    Files.writeString(summaryPath, renderer.renderJsonSummary(results));</span>
+<span class="nc" id="L1183">                    out.println(&quot;Wrote benchmark summary: &quot; + summaryPath);</span>
                 }
-<span class="nc" id="L1015">            } catch (java.io.IOException ex) {</span>
-<span class="nc" id="L1016">                out.println(&quot;Failed to write benchmark artefact: &quot; + ex.getMessage());</span>
-<span class="nc" id="L1017">                return 2;</span>
-<span class="nc" id="L1018">            }</span>
+<span class="nc" id="L1185">            } catch (java.io.IOException ex) {</span>
+<span class="nc" id="L1186">                out.println(&quot;Failed to write benchmark artefact: &quot; + ex.getMessage());</span>
+<span class="nc" id="L1187">                return 2;</span>
+<span class="nc" id="L1188">            }</span>
         }
-<span class="nc" id="L1020">        return 0;</span>
+<span class="nc" id="L1190">        return 0;</span>
     }
 
     private int runServe(String[] args) {
-<span class="nc" id="L1024">        CliOptions options = CliOptions.parse(args);</span>
-<span class="nc" id="L1025">        int port = Integer.parseInt(options.getOrDefault(&quot;port&quot;, &quot;8080&quot;));</span>
-<span class="nc" id="L1026">        String host = options.getOrDefault(&quot;host&quot;, &quot;127.0.0.1&quot;);</span>
-<span class="nc" id="L1027">        de.regelsuche.web.WebSecurityConfig.Builder configBuilder = de.regelsuche.web.WebSecurityConfig.builder();</span>
-<span class="nc" id="L1028">        boolean securityEnabled = false;</span>
-<span class="nc bnc" id="L1029" title="All 4 branches missed.">        if (options.containsKey(&quot;user&quot;) &amp;&amp; options.containsKey(&quot;password&quot;)) {</span>
-<span class="nc" id="L1030">            configBuilder.basicAuth(options.get(&quot;user&quot;), options.get(&quot;password&quot;));</span>
-<span class="nc bnc" id="L1031" title="All 2 branches missed.">            if (options.containsKey(&quot;realm&quot;)) {</span>
-<span class="nc" id="L1032">                configBuilder.realm(options.get(&quot;realm&quot;));</span>
+<span class="nc" id="L1194">        CliOptions options = CliOptions.parse(args);</span>
+<span class="nc" id="L1195">        int port = Integer.parseInt(options.getOrDefault(&quot;port&quot;, &quot;8080&quot;));</span>
+<span class="nc" id="L1196">        String host = options.getOrDefault(&quot;host&quot;, &quot;127.0.0.1&quot;);</span>
+<span class="nc" id="L1197">        de.regelsuche.web.WebSecurityConfig.Builder configBuilder = de.regelsuche.web.WebSecurityConfig.builder();</span>
+<span class="nc" id="L1198">        boolean securityEnabled = false;</span>
+<span class="nc bnc" id="L1199" title="All 4 branches missed.">        if (options.containsKey(&quot;user&quot;) &amp;&amp; options.containsKey(&quot;password&quot;)) {</span>
+<span class="nc" id="L1200">            configBuilder.basicAuth(options.get(&quot;user&quot;), options.get(&quot;password&quot;));</span>
+<span class="nc bnc" id="L1201" title="All 2 branches missed.">            if (options.containsKey(&quot;realm&quot;)) {</span>
+<span class="nc" id="L1202">                configBuilder.realm(options.get(&quot;realm&quot;));</span>
             }
-<span class="nc" id="L1034">            securityEnabled = true;</span>
+<span class="nc" id="L1204">            securityEnabled = true;</span>
         }
-<span class="nc bnc" id="L1036" title="All 2 branches missed.">        if (options.containsKey(&quot;keystore&quot;)) {</span>
-<span class="nc" id="L1037">            String storePass = options.getOrDefault(&quot;keystore-password&quot;, &quot;&quot;);</span>
-<span class="nc" id="L1038">            String type = options.getOrDefault(&quot;keystore-type&quot;, &quot;PKCS12&quot;);</span>
-<span class="nc" id="L1039">            configBuilder.tls(Paths.get(options.get(&quot;keystore&quot;)), storePass.toCharArray(), type);</span>
-<span class="nc" id="L1040">            securityEnabled = true;</span>
+<span class="nc bnc" id="L1206" title="All 2 branches missed.">        if (options.containsKey(&quot;keystore&quot;)) {</span>
+<span class="nc" id="L1207">            String storePass = options.getOrDefault(&quot;keystore-password&quot;, &quot;&quot;);</span>
+<span class="nc" id="L1208">            String type = options.getOrDefault(&quot;keystore-type&quot;, &quot;PKCS12&quot;);</span>
+<span class="nc" id="L1209">            configBuilder.tls(Paths.get(options.get(&quot;keystore&quot;)), storePass.toCharArray(), type);</span>
+<span class="nc" id="L1210">            securityEnabled = true;</span>
         }
-<span class="nc bnc" id="L1042" title="All 2 branches missed.">        if (options.containsKey(&quot;max-request-bytes&quot;)) {</span>
+<span class="nc bnc" id="L1212" title="All 2 branches missed.">        if (options.containsKey(&quot;max-request-bytes&quot;)) {</span>
             try {
-<span class="nc" id="L1044">                configBuilder.maxRequestBytes(Integer.parseInt(options.get(&quot;max-request-bytes&quot;)));</span>
-<span class="nc" id="L1045">            } catch (NumberFormatException ex) {</span>
-<span class="nc" id="L1046">                out.println(&quot;Invalid --max-request-bytes: &quot; + options.get(&quot;max-request-bytes&quot;));</span>
-<span class="nc" id="L1047">                return 2;</span>
-<span class="nc" id="L1048">            }</span>
+<span class="nc" id="L1214">                configBuilder.maxRequestBytes(Integer.parseInt(options.get(&quot;max-request-bytes&quot;)));</span>
+<span class="nc" id="L1215">            } catch (NumberFormatException ex) {</span>
+<span class="nc" id="L1216">                out.println(&quot;Invalid --max-request-bytes: &quot; + options.get(&quot;max-request-bytes&quot;));</span>
+<span class="nc" id="L1217">                return 2;</span>
+<span class="nc" id="L1218">            }</span>
         }
-<span class="nc" id="L1050">        de.regelsuche.web.WebSecurityConfig securityConfig = configBuilder.build();</span>
+<span class="nc" id="L1220">        de.regelsuche.web.WebSecurityConfig securityConfig = configBuilder.build();</span>
 
         de.regelsuche.persistence.PersistenceConfig persistenceConfig =
-<span class="nc" id="L1053">            de.regelsuche.persistence.PersistenceConfig.fromEnvironment();</span>
-<span class="nc" id="L1054">        ExpressionGraphStore activeGraphStore = graphStore;</span>
-<span class="nc" id="L1055">        RuleInventoryRepository activeInventory = inventoryRepository;</span>
-<span class="nc" id="L1056">        de.regelsuche.search.memory.SearchMemory activeSearchMemory =</span>
+<span class="nc" id="L1223">            de.regelsuche.persistence.PersistenceConfig.fromEnvironment();</span>
+<span class="nc" id="L1224">        ExpressionGraphStore activeGraphStore = graphStore;</span>
+<span class="nc" id="L1225">        RuleInventoryRepository activeInventory = inventoryRepository;</span>
+<span class="nc" id="L1226">        de.regelsuche.search.memory.SearchMemory activeSearchMemory =</span>
             new de.regelsuche.search.memory.SearchMemory();
-<span class="nc" id="L1058">        de.regelsuche.persistence.PersistenceContext persistenceContext = null;</span>
-<span class="nc bnc" id="L1059" title="All 2 branches missed.">        if (persistenceConfig.mode() != de.regelsuche.persistence.GraphPersistenceMode.IN_MEMORY) {</span>
-<span class="nc" id="L1060">            persistenceContext = de.regelsuche.persistence.PersistenceContext.from(persistenceConfig, out);</span>
-<span class="nc" id="L1061">            activeGraphStore = persistenceContext.graphStore();</span>
-<span class="nc" id="L1062">            activeInventory = persistenceContext.inventoryRepository();</span>
-<span class="nc" id="L1063">            activeSearchMemory = new de.regelsuche.search.memory.SearchMemory(</span>
-<span class="nc" id="L1064">                persistenceContext.transpositionTable());</span>
+<span class="nc" id="L1228">        de.regelsuche.persistence.PersistenceContext persistenceContext = null;</span>
+<span class="nc bnc" id="L1229" title="All 2 branches missed.">        if (persistenceConfig.mode() != de.regelsuche.persistence.GraphPersistenceMode.IN_MEMORY) {</span>
+<span class="nc" id="L1230">            persistenceContext = de.regelsuche.persistence.PersistenceContext.from(persistenceConfig, out);</span>
+<span class="nc" id="L1231">            activeGraphStore = persistenceContext.graphStore();</span>
+<span class="nc" id="L1232">            activeInventory = persistenceContext.inventoryRepository();</span>
+<span class="nc" id="L1233">            activeSearchMemory = new de.regelsuche.search.memory.SearchMemory(</span>
+<span class="nc" id="L1234">                persistenceContext.transpositionTable());</span>
         }
 
-<span class="nc" id="L1067">        de.regelsuche.proof.ProofConfig proofConfig =</span>
-<span class="nc" id="L1068">            de.regelsuche.proof.ProofConfig.fromEnvironment(persistenceConfig.storagePath());</span>
-<span class="nc" id="L1069">        de.regelsuche.proof.ProofWorkbenchService proofWorkbench = null;</span>
-<span class="nc" id="L1070">        de.regelsuche.proof.ProofJobScheduler proofScheduler = null;</span>
-<span class="nc bnc" id="L1071" title="All 2 branches missed.">        if (proofConfig.enabled()) {</span>
+<span class="nc" id="L1237">        de.regelsuche.proof.ProofConfig proofConfig =</span>
+<span class="nc" id="L1238">            de.regelsuche.proof.ProofConfig.fromEnvironment(persistenceConfig.storagePath());</span>
+<span class="nc" id="L1239">        de.regelsuche.proof.ProofWorkbenchService proofWorkbench = null;</span>
+<span class="nc" id="L1240">        de.regelsuche.proof.ProofJobScheduler proofScheduler = null;</span>
+<span class="nc bnc" id="L1241" title="All 2 branches missed.">        if (proofConfig.enabled()) {</span>
             try {
-<span class="nc" id="L1073">                de.regelsuche.proof.JsonFileProofJobRepository jobs =</span>
-<span class="nc" id="L1074">                    new de.regelsuche.proof.JsonFileProofJobRepository(proofConfig.jobStorePath());</span>
-<span class="nc" id="L1075">                de.regelsuche.proof.JsonFileProofCache cache =</span>
-<span class="nc" id="L1076">                    new de.regelsuche.proof.JsonFileProofCache(proofConfig.cachePath());</span>
-<span class="nc" id="L1077">                de.regelsuche.proof.JsonFileProofArtifactRepository artifacts =</span>
-<span class="nc" id="L1078">                    new de.regelsuche.proof.JsonFileProofArtifactRepository(proofConfig.artifactPath());</span>
-<span class="nc" id="L1079">                de.regelsuche.proof.ProofWorker worker = new de.regelsuche.proof.CompositeProofWorker(</span>
-<span class="nc" id="L1080">                    java.util.List.of(</span>
-<span class="nc" id="L1081">                        new de.regelsuche.proof.LeanProofWorker(proofConfig.artifactPath()),</span>
-<span class="nc" id="L1082">                        new de.regelsuche.proof.SmtProofWorker(proofConfig.artifactPath())</span>
+<span class="nc" id="L1243">                de.regelsuche.proof.JsonFileProofJobRepository jobs =</span>
+<span class="nc" id="L1244">                    new de.regelsuche.proof.JsonFileProofJobRepository(proofConfig.jobStorePath());</span>
+<span class="nc" id="L1245">                de.regelsuche.proof.JsonFileProofCache cache =</span>
+<span class="nc" id="L1246">                    new de.regelsuche.proof.JsonFileProofCache(proofConfig.cachePath());</span>
+<span class="nc" id="L1247">                de.regelsuche.proof.JsonFileProofArtifactRepository artifacts =</span>
+<span class="nc" id="L1248">                    new de.regelsuche.proof.JsonFileProofArtifactRepository(proofConfig.artifactPath());</span>
+<span class="nc" id="L1249">                de.regelsuche.proof.ProofWorker worker = new de.regelsuche.proof.CompositeProofWorker(</span>
+<span class="nc" id="L1250">                    java.util.List.of(</span>
+<span class="nc" id="L1251">                        new de.regelsuche.proof.LeanProofWorker(proofConfig.artifactPath()),</span>
+<span class="nc" id="L1252">                        new de.regelsuche.proof.SmtProofWorker(proofConfig.artifactPath())</span>
                     )
                 );
-<span class="nc" id="L1085">                proofScheduler = new de.regelsuche.proof.ProofJobScheduler(</span>
+<span class="nc" id="L1255">                proofScheduler = new de.regelsuche.proof.ProofJobScheduler(</span>
                     worker, jobs, cache, activeInventory, artifacts,
-<span class="nc" id="L1087">                    java.time.Duration.ofSeconds(60)</span>
+<span class="nc" id="L1257">                    java.time.Duration.ofSeconds(60)</span>
                 );
-<span class="nc" id="L1089">                proofScheduler.start();</span>
-<span class="nc" id="L1090">                proofWorkbench = new de.regelsuche.proof.ProofWorkbenchService(</span>
+<span class="nc" id="L1259">                proofScheduler.start();</span>
+<span class="nc" id="L1260">                proofWorkbench = new de.regelsuche.proof.ProofWorkbenchService(</span>
                     proofScheduler, jobs, artifacts);
-<span class="nc" id="L1092">                out.println(&quot;Proof workbench enabled: jobs=&quot; + proofConfig.jobStorePath()</span>
-<span class="nc" id="L1093">                    + &quot;, cache=&quot; + proofConfig.cachePath()</span>
-<span class="nc" id="L1094">                    + &quot;, artifacts=&quot; + proofConfig.artifactPath());</span>
-<span class="nc" id="L1095">            } catch (java.io.IOException ex) {</span>
-<span class="nc" id="L1096">                out.println(&quot;Proof workbench initialisation failed (&quot; + ex.getMessage()</span>
+<span class="nc" id="L1262">                out.println(&quot;Proof workbench enabled: jobs=&quot; + proofConfig.jobStorePath()</span>
+<span class="nc" id="L1263">                    + &quot;, cache=&quot; + proofConfig.cachePath()</span>
+<span class="nc" id="L1264">                    + &quot;, artifacts=&quot; + proofConfig.artifactPath());</span>
+<span class="nc" id="L1265">            } catch (java.io.IOException ex) {</span>
+<span class="nc" id="L1266">                out.println(&quot;Proof workbench initialisation failed (&quot; + ex.getMessage()</span>
                     + &quot;); REST endpoints will report 503.&quot;);
-<span class="nc" id="L1098">            }</span>
+<span class="nc" id="L1268">            }</span>
         }
 
         try {
-<span class="nc" id="L1102">            de.regelsuche.web.WebWorkbenchServer server = new de.regelsuche.web.WebWorkbenchServer(</span>
+<span class="nc" id="L1272">            de.regelsuche.web.WebWorkbenchServer server = new de.regelsuche.web.WebWorkbenchServer(</span>
                 host, port, activeGraphStore, activeInventory, exportService, securityConfig, activeSearchMemory,
                 null, null, proofWorkbench
             );
-<span class="nc" id="L1106">            server.start();</span>
-<span class="nc bnc" id="L1107" title="All 2 branches missed.">            String scheme = securityConfig.isTlsEnabled() ? &quot;https&quot; : &quot;http&quot;;</span>
-<span class="nc" id="L1108">            out.println(&quot;Web workbench listening on &quot; + scheme + &quot;://&quot; + host + &quot;:&quot; + port</span>
-<span class="nc bnc" id="L1109" title="All 2 branches missed.">                + (securityEnabled ? &quot; (secured)&quot; : &quot;&quot;));</span>
-<span class="nc" id="L1110">            out.println(&quot;Press Ctrl+C to stop.&quot;);</span>
+<span class="nc" id="L1276">            server.start();</span>
+<span class="nc bnc" id="L1277" title="All 2 branches missed.">            String scheme = securityConfig.isTlsEnabled() ? &quot;https&quot; : &quot;http&quot;;</span>
+<span class="nc" id="L1278">            out.println(&quot;Web workbench listening on &quot; + scheme + &quot;://&quot; + host + &quot;:&quot; + port</span>
+<span class="nc bnc" id="L1279" title="All 2 branches missed.">                + (securityEnabled ? &quot; (secured)&quot; : &quot;&quot;));</span>
+<span class="nc" id="L1280">            out.println(&quot;Press Ctrl+C to stop.&quot;);</span>
             try {
-<span class="nc" id="L1112">                Thread.currentThread().join();</span>
-<span class="nc" id="L1113">            } catch (InterruptedException ex) {</span>
-<span class="nc" id="L1114">                Thread.currentThread().interrupt();</span>
+<span class="nc" id="L1282">                Thread.currentThread().join();</span>
+<span class="nc" id="L1283">            } catch (InterruptedException ex) {</span>
+<span class="nc" id="L1284">                Thread.currentThread().interrupt();</span>
             } finally {
-<span class="nc" id="L1116">                server.stop();</span>
+<span class="nc" id="L1286">                server.stop();</span>
             }
-<span class="nc" id="L1118">            return 0;</span>
-<span class="nc" id="L1119">        } catch (Exception ex) {</span>
-<span class="nc" id="L1120">            out.println(&quot;serve failed: &quot; + ex.getMessage());</span>
-<span class="nc" id="L1121">            return 2;</span>
+<span class="nc" id="L1288">            return 0;</span>
+<span class="nc" id="L1289">        } catch (Exception ex) {</span>
+<span class="nc" id="L1290">            out.println(&quot;serve failed: &quot; + ex.getMessage());</span>
+<span class="nc" id="L1291">            return 2;</span>
         } finally {
-<span class="nc bnc" id="L1123" title="All 2 branches missed.">            if (proofScheduler != null) {</span>
-<span class="nc" id="L1124">                proofScheduler.close();</span>
+<span class="nc bnc" id="L1293" title="All 2 branches missed.">            if (proofScheduler != null) {</span>
+<span class="nc" id="L1294">                proofScheduler.close();</span>
             }
-<span class="nc bnc" id="L1126" title="All 2 branches missed.">            if (persistenceContext != null) {</span>
-<span class="nc" id="L1127">                persistenceContext.close();</span>
+<span class="nc bnc" id="L1296" title="All 2 branches missed.">            if (persistenceContext != null) {</span>
+<span class="nc" id="L1297">                persistenceContext.close();</span>
             }
         }
     }
 
     private int runExplain(String[] args) {
-<span class="nc bnc" id="L1133" title="All 2 branches missed.">        if (args.length &lt; 1) {</span>
-<span class="nc" id="L1134">            out.println(&quot;Usage: explain &lt;pathId&gt; [--form short|school|expert|latex|json]&quot;);</span>
-<span class="nc" id="L1135">            return 1;</span>
+<span class="nc bnc" id="L1303" title="All 2 branches missed.">        if (args.length &lt; 1) {</span>
+<span class="nc" id="L1304">            out.println(&quot;Usage: explain &lt;pathId&gt; [--form short|school|expert|latex|json]&quot;);</span>
+<span class="nc" id="L1305">            return 1;</span>
         }
-<span class="nc" id="L1137">        String pathId = args[0];</span>
-<span class="nc" id="L1138">        CliOptions options = CliOptions.parse(Arrays.copyOfRange(args, 1, args.length));</span>
-<span class="nc" id="L1139">        String formName = options.getOrDefault(&quot;form&quot;, &quot;school&quot;).toUpperCase(Locale.ROOT);</span>
+<span class="nc" id="L1307">        String pathId = args[0];</span>
+<span class="nc" id="L1308">        CliOptions options = CliOptions.parse(Arrays.copyOfRange(args, 1, args.length));</span>
+<span class="nc" id="L1309">        String formName = options.getOrDefault(&quot;form&quot;, &quot;school&quot;).toUpperCase(Locale.ROOT);</span>
         de.regelsuche.explain.ExplanationService.Form form;
         try {
-<span class="nc" id="L1142">            form = de.regelsuche.explain.ExplanationService.Form.valueOf(formName);</span>
-<span class="nc" id="L1143">        } catch (IllegalArgumentException ex) {</span>
-<span class="nc" id="L1144">            out.println(&quot;Unsupported form: &quot; + options.get(&quot;form&quot;));</span>
-<span class="nc" id="L1145">            return 1;</span>
-<span class="nc" id="L1146">        }</span>
-<span class="nc" id="L1147">        Optional&lt;DiscoveredTransformation&gt; match = graphStore.discoveredTransformations().stream()</span>
-<span class="nc" id="L1148">            .filter(transformation -&gt; transformation.id().equals(pathId))</span>
-<span class="nc" id="L1149">            .findFirst();</span>
-<span class="nc bnc" id="L1150" title="All 2 branches missed.">        if (match.isEmpty()) {</span>
-<span class="nc" id="L1151">            out.println(&quot;Path &quot; + pathId + &quot; not found&quot;);</span>
-<span class="nc" id="L1152">            return 1;</span>
+<span class="nc" id="L1312">            form = de.regelsuche.explain.ExplanationService.Form.valueOf(formName);</span>
+<span class="nc" id="L1313">        } catch (IllegalArgumentException ex) {</span>
+<span class="nc" id="L1314">            out.println(&quot;Unsupported form: &quot; + options.get(&quot;form&quot;));</span>
+<span class="nc" id="L1315">            return 1;</span>
+<span class="nc" id="L1316">        }</span>
+<span class="nc" id="L1317">        Optional&lt;DiscoveredTransformation&gt; match = graphStore.discoveredTransformations().stream()</span>
+<span class="nc" id="L1318">            .filter(transformation -&gt; transformation.id().equals(pathId))</span>
+<span class="nc" id="L1319">            .findFirst();</span>
+<span class="nc bnc" id="L1320" title="All 2 branches missed.">        if (match.isEmpty()) {</span>
+<span class="nc" id="L1321">            out.println(&quot;Path &quot; + pathId + &quot; not found&quot;);</span>
+<span class="nc" id="L1322">            return 1;</span>
         }
-<span class="nc" id="L1154">        out.println(new de.regelsuche.explain.ExplanationService().renderPath(match.get(), form));</span>
-<span class="nc" id="L1155">        return 0;</span>
+<span class="nc" id="L1324">        out.println(new de.regelsuche.explain.ExplanationService().renderPath(match.get(), form));</span>
+<span class="nc" id="L1325">        return 0;</span>
     }
 
     private int runPath(String[] args) {
-<span class="nc bnc" id="L1159" title="All 4 branches missed.">        if (args.length &lt; 2 || !&quot;show&quot;.equalsIgnoreCase(args[0])) {</span>
-<span class="nc" id="L1160">            out.println(&quot;Usage: path show &lt;pathId&gt; [--format markdown|latex|mermaid|json]&quot;);</span>
-<span class="nc" id="L1161">            return 1;</span>
+<span class="nc bnc" id="L1329" title="All 4 branches missed.">        if (args.length &lt; 2 || !&quot;show&quot;.equalsIgnoreCase(args[0])) {</span>
+<span class="nc" id="L1330">            out.println(&quot;Usage: path show &lt;pathId&gt; [--format markdown|latex|mermaid|json]&quot;);</span>
+<span class="nc" id="L1331">            return 1;</span>
         }
-<span class="nc" id="L1163">        String pathId = args[1];</span>
-<span class="nc" id="L1164">        CliOptions options = CliOptions.parse(Arrays.copyOfRange(args, 2, args.length));</span>
-<span class="nc" id="L1165">        String format = options.getOrDefault(&quot;format&quot;, &quot;markdown&quot;);</span>
-<span class="nc" id="L1166">        Optional&lt;DiscoveredTransformation&gt; match = graphStore.discoveredTransformations().stream()</span>
-<span class="nc" id="L1167">            .filter(transformation -&gt; transformation.id().equals(pathId))</span>
-<span class="nc" id="L1168">            .findFirst();</span>
-<span class="nc bnc" id="L1169" title="All 2 branches missed.">        if (match.isEmpty()) {</span>
-<span class="nc" id="L1170">            out.println(&quot;Path &quot; + pathId + &quot; not found&quot;);</span>
-<span class="nc" id="L1171">            return 1;</span>
+<span class="nc" id="L1333">        String pathId = args[1];</span>
+<span class="nc" id="L1334">        CliOptions options = CliOptions.parse(Arrays.copyOfRange(args, 2, args.length));</span>
+<span class="nc" id="L1335">        String format = options.getOrDefault(&quot;format&quot;, &quot;markdown&quot;);</span>
+<span class="nc" id="L1336">        Optional&lt;DiscoveredTransformation&gt; match = graphStore.discoveredTransformations().stream()</span>
+<span class="nc" id="L1337">            .filter(transformation -&gt; transformation.id().equals(pathId))</span>
+<span class="nc" id="L1338">            .findFirst();</span>
+<span class="nc bnc" id="L1339" title="All 2 branches missed.">        if (match.isEmpty()) {</span>
+<span class="nc" id="L1340">            out.println(&quot;Path &quot; + pathId + &quot; not found&quot;);</span>
+<span class="nc" id="L1341">            return 1;</span>
         }
-<span class="nc" id="L1173">        List&lt;DiscoveredTransformation&gt; wrapper = List.of(match.get());</span>
-<span class="nc bnc" id="L1174" title="All 5 branches missed.">        switch (format.toLowerCase(Locale.ROOT)) {</span>
-<span class="nc" id="L1175">            case &quot;markdown&quot;, &quot;md&quot; -&gt; out.println(exportService.exportMarkdown(wrapper));</span>
-<span class="nc" id="L1176">            case &quot;latex&quot;, &quot;tex&quot; -&gt; out.println(exportService.exportLatex(wrapper));</span>
-<span class="nc" id="L1177">            case &quot;mermaid&quot;, &quot;mmd&quot; -&gt; out.println(exportService.exportMermaid(wrapper));</span>
-<span class="nc" id="L1178">            case &quot;json&quot; -&gt; out.println(exportService.exportJson(wrapper, List.of(), List.of()));</span>
+<span class="nc" id="L1343">        List&lt;DiscoveredTransformation&gt; wrapper = List.of(match.get());</span>
+<span class="nc bnc" id="L1344" title="All 5 branches missed.">        switch (format.toLowerCase(Locale.ROOT)) {</span>
+<span class="nc" id="L1345">            case &quot;markdown&quot;, &quot;md&quot; -&gt; out.println(exportService.exportMarkdown(wrapper));</span>
+<span class="nc" id="L1346">            case &quot;latex&quot;, &quot;tex&quot; -&gt; out.println(exportService.exportLatex(wrapper));</span>
+<span class="nc" id="L1347">            case &quot;mermaid&quot;, &quot;mmd&quot; -&gt; out.println(exportService.exportMermaid(wrapper));</span>
+<span class="nc" id="L1348">            case &quot;json&quot; -&gt; out.println(exportService.exportJson(wrapper, List.of(), List.of()));</span>
             default -&gt; {
-<span class="nc" id="L1180">                out.println(&quot;Unsupported format: &quot; + format);</span>
-<span class="nc" id="L1181">                return 1;</span>
+<span class="nc" id="L1350">                out.println(&quot;Unsupported format: &quot; + format);</span>
+<span class="nc" id="L1351">                return 1;</span>
             }
         }
-<span class="nc" id="L1184">        return 0;</span>
+<span class="nc" id="L1354">        return 0;</span>
     }
 
     private void close(AutoCloseable resource) {
         try {
-<span class="fc" id="L1189">            resource.close();</span>
-<span class="nc" id="L1190">        } catch (Exception ignored) {</span>
-<span class="fc" id="L1191">        }</span>
-<span class="fc" id="L1192">    }</span>
+<span class="fc" id="L1359">            resource.close();</span>
+<span class="nc" id="L1360">        } catch (Exception ignored) {</span>
+<span class="fc" id="L1361">        }</span>
+<span class="fc" id="L1362">    }</span>
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

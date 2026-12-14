@@ -21,6 +21,28 @@ valid artifact for a different request before invoking a tool. An incoming
 candidate's unbound `FORMALLY_PROVED` flag or a bridge-produced success label is
 not fresh evidence and cannot preserve or authorize that status.
 
+## Export from a rule file
+
+The CLI command `rules lean-export <file.regelsuche> --rule <registered-rule-id>
+--out <path>` loads the validated local rule package and selects one registered
+execution direction. It passes that equation and its complete conditions
+through `LeanProofBridge` and the shared solver IR/backend. For a `both` rule,
+the selected ID includes `.forward` or `.backward`; namespace IDs remain fully
+qualified. The [rule-file reference](rule-files.md#lean-export) contains the
+copyable command and example package.
+
+This command generates an **unverified artifact** and does not invoke Lean.
+Unsupported translations fail explicitly, preserving any existing destination.
+Type binders, tags, successful rewrites and the existence of a generated file
+cannot grant proof authority. Actual confirmation still requires the bound
+execution and audit described below, under exactly the retained premises.
+
+`rules calc` serves a separate display purpose: it executes the selected AST
+rewrites, checks the continuity of the resulting chain and displays all residual
+conditions. Its calculation text is not Lean proof source and does not invoke
+a prover. Symbolic conditions are not discharged merely because later steps
+have no additional conditions.
+
 ## Lean: actual proofs, exact theorem type and transitive axioms
 
 `LeanSourceRenderer` emits a closed real theorem and a bounded tactic program,

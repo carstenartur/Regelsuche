@@ -1,0 +1,120 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../../jacoco-resources/report.gif" type="image/gif"/><title>RuleDeclarationSyntax.java</title><link rel="stylesheet" href="../../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../../index.html" class="el_report">Regelsuche Coverage</a> &gt; <a href="../index.html" class="el_bundle">regelsuche-plugin-api</a> &gt; <a href="index.source.html" class="el_package">de.regelsuche.plugin</a> &gt; <span class="el_source">RuleDeclarationSyntax.java</span></div><h1>RuleDeclarationSyntax.java</h1><pre class="source lang-java linenums">package de.regelsuche.plugin;
+
+import java.util.ArrayList;
+import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.Set;
+import java.util.regex.Pattern;
+
+/** Small, explicitly bounded declaration syntax; this is not a Lean parser. */
+final class RuleDeclarationSyntax {
+<span class="fc" id="L11">    private static final Pattern START = Pattern.compile(</span>
+        &quot;^(rule|macro|profile)\\s+([A-Za-z0-9_.-]+)(.*)$&quot;);
+<span class="fc" id="L13">    private static final Pattern NAMES = Pattern.compile(</span>
+        &quot;[A-Za-z_][A-Za-z0-9_]*(?:\\s+[A-Za-z_][A-Za-z0-9_]*)*&quot;);
+<span class="fc" id="L15">    private static final Set&lt;String&gt; ATTRIBUTES = Set.of(&quot;simp&quot;, &quot;expand&quot;, &quot;factor&quot;, &quot;search&quot;);</span>
+
+    private RuleDeclarationSyntax() { }
+
+    static Header header(String text) {
+<span class="fc" id="L20">        var start = START.matcher(text);</span>
+<span class="fc bfc" id="L21" title="All 2 branches covered.">        if (!start.matches()) {</span>
+<span class="fc" id="L22">            throw new IllegalArgumentException(</span>
+                &quot;Expected 'rule &lt;id&gt;:', 'macro &lt;id&gt;:' or 'profile &lt;id&gt;:'&quot;);
+        }
+<span class="fc" id="L25">        String tail = start.group(3).trim();</span>
+<span class="fc" id="L26">        List&lt;RuleFileParser.RuleParameter&gt; parameters = new ArrayList&lt;&gt;();</span>
+<span class="fc" id="L27">        List&lt;RuleFileParser.RuleHypothesis&gt; hypotheses = new ArrayList&lt;&gt;();</span>
+<span class="fc" id="L28">        Set&lt;String&gt; names = new LinkedHashSet&lt;&gt;();</span>
+<span class="fc" id="L29">        boolean binders = false;</span>
+<span class="fc bfc" id="L30" title="All 2 branches covered.">        while (tail.startsWith(&quot;(&quot;)) {</span>
+<span class="fc" id="L31">            binders = true;</span>
+<span class="fc" id="L32">            int end = binderEnd(tail);</span>
+<span class="fc" id="L33">            addBinder(tail.substring(1, end - 1), names, parameters, hypotheses);</span>
+<span class="fc" id="L34">            tail = tail.substring(end).trim();</span>
+<span class="fc" id="L35">        }</span>
+<span class="pc bpc" id="L36" title="1 of 2 branches missed.">        if (!tail.startsWith(&quot;:&quot;)) throw new IllegalArgumentException(&quot;Expected ':' after declaration header&quot;);</span>
+<span class="fc" id="L37">        String equation = tail.substring(1).trim();</span>
+<span class="pc bpc" id="L38" title="2 of 6 branches missed.">        if (!start.group(1).equals(&quot;rule&quot;) &amp;&amp; (binders || !equation.isEmpty())) {</span>
+<span class="nc" id="L39">            throw new IllegalArgumentException(&quot;Only rules support typed parameters and equation bodies&quot;);</span>
+        }
+<span class="fc bfc" id="L41" title="All 2 branches covered.">        return new Header(start.group(1), start.group(2), parameters, hypotheses,</span>
+<span class="fc bfc" id="L42" title="All 2 branches covered.">            equation, binders || !equation.isEmpty());</span>
+    }
+
+    private static int binderEnd(String tail) {
+<span class="fc" id="L46">        int depth = 1;</span>
+<span class="fc" id="L47">        int end = 1;</span>
+<span class="pc bpc" id="L48" title="1 of 4 branches missed.">        while (end &lt; tail.length() &amp;&amp; depth != 0) {</span>
+<span class="fc" id="L49">            char character = tail.charAt(end++);</span>
+<span class="fc bfc" id="L50" title="All 2 branches covered.">            if (character == '(') depth++;</span>
+<span class="fc bfc" id="L51" title="All 2 branches covered.">            if (character == ')') depth--;</span>
+<span class="fc" id="L52">        }</span>
+<span class="pc bpc" id="L53" title="1 of 2 branches missed.">        if (depth != 0) throw new IllegalArgumentException(&quot;Unclosed rule parameter or hypothesis&quot;);</span>
+<span class="fc" id="L54">        return end;</span>
+    }
+
+    private static void addBinder(String binder, Set&lt;String&gt; names,
+                                  List&lt;RuleFileParser.RuleParameter&gt; parameters,
+                                  List&lt;RuleFileParser.RuleHypothesis&gt; hypotheses) {
+<span class="fc" id="L60">        int colon = binder.indexOf(':');</span>
+<span class="pc bpc" id="L61" title="1 of 2 branches missed.">        if (colon &lt; 1) throw new IllegalArgumentException(&quot;A binder requires a name and ':'&quot;);</span>
+<span class="fc" id="L62">        String identifiers = binder.substring(0, colon).trim();</span>
+<span class="fc" id="L63">        String value = binder.substring(colon + 1).trim();</span>
+<span class="pc bpc" id="L64" title="2 of 4 branches missed.">        if (!NAMES.matcher(identifiers).matches() || value.isEmpty()) {</span>
+<span class="nc" id="L65">            throw new IllegalArgumentException(&quot;Invalid rule binder: &quot; + binder);</span>
+        }
+<span class="fc" id="L67">        String[] declared = identifiers.split(&quot;\\s+&quot;);</span>
+<span class="fc bfc" id="L68" title="All 2 branches covered.">        for (String name : declared) {</span>
+<span class="fc bfc" id="L69" title="All 2 branches covered.">            if (!names.add(name)) throw new IllegalArgumentException(&quot;Duplicate binder '&quot; + name + &quot;'&quot;);</span>
+        }
+<span class="fc bfc" id="L71" title="All 4 branches covered.">        if (value.equals(&quot;Real&quot;) || value.equals(&quot;ℝ&quot;)) {</span>
+<span class="fc bfc" id="L72" title="All 2 branches covered.">            for (String name : declared) {</span>
+<span class="fc" id="L73">                parameters.add(new RuleFileParser.RuleParameter(name, RuleFileParser.RuleValueType.REAL));</span>
+            }
+        } else {
+<span class="fc" id="L76">            addHypothesis(declared, value, hypotheses);</span>
+        }
+<span class="fc" id="L78">    }</span>
+
+    private static void addHypothesis(String[] declared, String value, List&lt;RuleFileParser.RuleHypothesis&gt; hypotheses) {
+<span class="fc bfc" id="L81" title="All 2 branches covered.">        if (value.matches(&quot;[\\p{L}_][\\p{L}\\p{N}_]*&quot;)) {</span>
+<span class="fc" id="L82">            throw new IllegalArgumentException(&quot;Unsupported parameter type '&quot; + value + &quot;'; use Real or ℝ&quot;);</span>
+        }
+<span class="pc bpc" id="L84" title="1 of 2 branches missed.">        if (declared.length != 1) throw new IllegalArgumentException(&quot;A hypothesis requires one name&quot;);</span>
+<span class="fc" id="L85">        hypotheses.add(new RuleFileParser.RuleHypothesis(declared[0], value));</span>
+<span class="fc" id="L86">    }</span>
+
+    static boolean startsDeclaration(String line) {
+<span class="fc bfc" id="L89" title="All 6 branches covered.">        return startsWithKeyword(line, &quot;rule&quot;) || startsWithKeyword(line, &quot;macro&quot;) || startsWithKeyword(line, &quot;profile&quot;)</span>
+<span class="pc bpc" id="L90" title="1 of 4 branches missed.">            || startsWithKeyword(line, &quot;namespace&quot;) || startsWithKeyword(line, &quot;end&quot;)</span>
+<span class="pc bpc" id="L91" title="1 of 4 branches missed.">            || line.startsWith(&quot;@[&quot;) || startsWithKeyword(line, &quot;import&quot;);</span>
+    }
+
+    static boolean startsWithKeyword(String line, String keyword) {
+<span class="fc bfc" id="L95" title="All 4 branches covered.">        return line.startsWith(keyword) &amp;&amp; (line.length() == keyword.length()</span>
+<span class="pc bpc" id="L96" title="1 of 2 branches missed.">            || Character.isWhitespace(line.charAt(keyword.length())));</span>
+    }
+
+    static List&lt;String&gt; attributes(String line) {
+<span class="pc bpc" id="L100" title="1 of 2 branches missed.">        if (!line.endsWith(&quot;]&quot;)) throw new IllegalArgumentException(&quot;Unclosed attribute list&quot;);</span>
+<span class="fc" id="L101">        List&lt;String&gt; result = new ArrayList&lt;&gt;();</span>
+<span class="fc bfc" id="L102" title="All 2 branches covered.">        for (String item : line.substring(2, line.length() - 1).split(&quot;,&quot;)) {</span>
+<span class="fc" id="L103">            String attribute = item.trim();</span>
+<span class="fc bfc" id="L104" title="All 2 branches covered.">            if (!ATTRIBUTES.contains(attribute)) {</span>
+<span class="fc" id="L105">                throw new IllegalArgumentException(&quot;Unsupported rule attribute '&quot; + attribute + &quot;'&quot;);</span>
+            }
+<span class="pc bpc" id="L107" title="1 of 2 branches missed.">            if (!result.contains(attribute)) result.add(attribute);</span>
+        }
+<span class="fc" id="L109">        return List.copyOf(result);</span>
+    }
+
+    record Header(String kind, String id, List&lt;RuleFileParser.RuleParameter&gt; parameters,
+                  List&lt;RuleFileParser.RuleHypothesis&gt; hypotheses, String equation, boolean typed) {
+<span class="fc" id="L114">        Header {</span>
+<span class="fc" id="L115">            parameters = List.copyOf(parameters);</span>
+<span class="fc" id="L116">            hypotheses = List.copyOf(hypotheses);</span>
+<span class="fc" id="L117">        }</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../../jacoco-resources/report.gif" type="image/gif"/><title>RuleDeclarationExporter.java</title><link rel="stylesheet" href="../../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../../index.html" class="el_report">Regelsuche Coverage</a> &gt; <a href="../index.html" class="el_bundle">app</a> &gt; <a href="index.source.html" class="el_package">de.regelsuche.cli</a> &gt; <span class="el_source">RuleDeclarationExporter.java</span></div><h1>RuleDeclarationExporter.java</h1><pre class="source lang-java linenums">package de.regelsuche.cli;
+
+import de.regelsuche.plugin.RuleFileCompiler;
+import de.regelsuche.plugin.RuleFileParser;
+import de.regelsuche.plugin.RuleFileWriter;
+import de.regelsuche.plugin.RuleRegistry;
+import de.regelsuche.scalar.ExactRational;
+import de.regelsuche.transform.ConditionalPatternRewriteRule;
+import de.regelsuche.transform.PatternExpr;
+import java.math.MathContext;
+import java.util.Locale;
+import java.util.stream.Collectors;
+
+/** Exports Java conditional rules through the shared, explicitly unverified declaration contracts. */
+final class RuleDeclarationExporter {
+    private RuleDeclarationExporter() { }
+
+    static String write(RuleRegistry.RuleRegistration registration) {
+<span class="pc bpc" id="L19" title="1 of 2 branches missed.">        if (!(registration.rule() instanceof ConditionalPatternRewriteRule rule)) {</span>
+<span class="nc" id="L20">            throw new IllegalArgumentException(&quot;Expected a conditional pattern rule: &quot; + registration.id());</span>
+        }
+        try {
+            int priority;
+            try {
+<span class="fc" id="L25">                priority = Math.negateExact(rule.estimatedCostDelta());</span>
+<span class="fc" id="L26">            } catch (ArithmeticException exception) {</span>
+<span class="fc" id="L27">                throw new IllegalArgumentException(&quot;priority is outside the supported declaration range&quot;, exception);</span>
+<span class="fc" id="L28">            }</span>
+            // These are the executor's actual conditions. Registration metadata
+            // alone cannot add, replace, or remove executable requirements.
+<span class="fc" id="L31">            var conditions = rule.requiredAssumptions().stream()</span>
+<span class="fc" id="L32">                .map(template -&gt; new RuleFileParser.RuleCondition(template.kind().name().toLowerCase(Locale.ROOT),</span>
+<span class="fc" id="L33">                    render(template.expressionPattern(), false)))</span>
+<span class="fc" id="L34">                .toList();</span>
+<span class="fc" id="L35">            var declaration = new RuleFileParser.RuleDefinition(registration.id(), 1,</span>
+<span class="fc" id="L36">                render(rule.source(), true), render(rule.target(), true),</span>
+<span class="fc" id="L37">                RuleFileParser.RuleDirection.FORWARD, priority, registration.tags(), conditions,</span>
+<span class="fc" id="L38">                registration.explanation(), &quot;&quot;);</span>
+<span class="fc" id="L39">            var restored = (ConditionalPatternRewriteRule) new RuleFileCompiler().compile(declaration).getFirst();</span>
+<span class="fc bfc" id="L40" title="All 2 branches covered.">            if (!rule.source().equals(restored.source())) {</span>
+<span class="fc" id="L41">                throw new IllegalArgumentException(&quot;source pattern cannot be represented without changing its matching structure&quot;);</span>
+            }
+<span class="pc bpc" id="L43" title="1 of 2 branches missed.">            if (!rule.target().equals(restored.target())) {</span>
+<span class="nc" id="L44">                throw new IllegalArgumentException(&quot;target pattern cannot be represented without changing its structure&quot;);</span>
+            }
+<span class="fc" id="L46">            return new RuleFileWriter().write(declaration);</span>
+<span class="fc" id="L47">        } catch (IllegalArgumentException exception) {</span>
+<span class="fc" id="L48">            throw new IllegalArgumentException(&quot;Cannot export conditional rule '&quot; + rule.id() + &quot;': &quot;</span>
+<span class="fc" id="L49">                + exception.getMessage(), exception);</span>
+        }
+    }
+
+    private static String render(PatternExpr expression, boolean structural) {
+<span class="pc bpc" id="L54" title="1 of 5 branches missed.">        return switch (expression) {</span>
+<span class="fc" id="L55">            case PatternExpr.Placeholder placeholder -&gt; placeholder.name();</span>
+<span class="fc" id="L56">            case PatternExpr.LiteralVariable literal -&gt; throw new IllegalArgumentException(</span>
+<span class="fc" id="L57">                &quot;literal variable '&quot; + literal.name() + &quot;' cannot be represented by the placeholder-only grammar&quot;);</span>
+<span class="fc bfc" id="L58" title="All 2 branches covered.">            case PatternExpr.LiteralNumber number -&gt; structural</span>
+<span class="fc" id="L59">                ? numericLiteral(number.value()) : &quot;(&quot; + number.value().canonicalText() + &quot;)&quot;;</span>
+<span class="fc" id="L60">            case PatternExpr.Operation operation -&gt; &quot;(&quot; + render(operation.left(), structural) + &quot; &quot;</span>
+<span class="fc" id="L61">                + operation.operator().symbol() + &quot; &quot; + render(operation.right(), structural) + &quot;)&quot;;</span>
+<span class="nc" id="L62">            case PatternExpr.Function function -&gt; function.name() + &quot;(&quot; + function.arguments().stream()</span>
+<span class="nc" id="L63">                .map(argument -&gt; render(argument, structural)).collect(Collectors.joining(&quot;, &quot;)) + &quot;)&quot;;</span>
+        };
+    }
+
+    /** A literal pattern must return as one NumberExpr, rather than a division operation. */
+    private static String numericLiteral(ExactRational value) {
+        try {
+<span class="fc" id="L70">            return value.toBigDecimal(MathContext.UNLIMITED).stripTrailingZeros().toPlainString();</span>
+<span class="fc" id="L71">        } catch (ArithmeticException exception) {</span>
+<span class="fc" id="L72">            throw new IllegalArgumentException(&quot;non-terminating numeric literal &quot; + value.canonicalText()</span>
+                + &quot; cannot be represented exactly as a pattern literal&quot;, exception);
+        }
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

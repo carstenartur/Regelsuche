@@ -44,36 +44,56 @@ import java.util.Objects;
         List&lt;String&gt; tags,
         List&lt;RuleFileParser.RuleCondition&gt; conditions
     ) {
-<span class="fc" id="L47">        Objects.requireNonNull(rule, &quot;rule&quot;);</span>
-<span class="fc bfc" id="L48" title="All 2 branches covered.">        if (rules.containsKey(rule.id())) {</span>
-<span class="fc" id="L49">            throw new IllegalArgumentException(&quot;Duplicate rule id: &quot; + rule.id());</span>
+<span class="fc" id="L47">        register(rule, source, explanation, tags, conditions, null);</span>
+<span class="fc" id="L48">    }</span>
+
+    /**
+     * Registers an executable rule and its optional normalized forward
+     * declaration. The declaration is retained for lossless rule-file export;
+     * it does not confer proof authority on the executable rule.
+     */
+    void register(
+        RewriteRule rule,
+        String source,
+        String explanation,
+        List&lt;String&gt; tags,
+        List&lt;RuleFileParser.RuleCondition&gt; conditions,
+        RuleFileParser.RuleDefinition declaration
+    ) {
+<span class="fc" id="L63">        Objects.requireNonNull(rule, &quot;rule&quot;);</span>
+<span class="pc bpc" id="L64" title="3 of 4 branches missed.">        if (declaration != null &amp;&amp; (!rule.id().equals(declaration.id())</span>
+<span class="nc bnc" id="L65" title="All 2 branches missed.">                || declaration.direction() != RuleFileParser.RuleDirection.FORWARD)) {</span>
+<span class="nc" id="L66">            throw new IllegalArgumentException(&quot;Retained declaration must use the executable identity and forward direction&quot;);</span>
         }
-<span class="fc" id="L51">        rules.put(rule.id(), new MutableRuleRegistration(rule, source, explanation, tags, conditions));</span>
-<span class="fc" id="L52">    }</span>
+<span class="fc bfc" id="L68" title="All 2 branches covered.">        if (rules.containsKey(rule.id())) {</span>
+<span class="fc" id="L69">            throw new IllegalArgumentException(&quot;Duplicate rule id: &quot; + rule.id());</span>
+        }
+<span class="fc" id="L71">        rules.put(rule.id(), new MutableRuleRegistration(rule, source, explanation, tags, conditions, declaration));</span>
+<span class="fc" id="L72">    }</span>
 
     public void disable(String id) {
-<span class="fc" id="L55">        MutableRuleRegistration registration = rules.get(id);</span>
-<span class="fc bfc" id="L56" title="All 2 branches covered.">        if (registration != null) {</span>
-<span class="fc" id="L57">            registration.enabled = false;</span>
+<span class="fc" id="L75">        MutableRuleRegistration registration = rules.get(id);</span>
+<span class="fc bfc" id="L76" title="All 2 branches covered.">        if (registration != null) {</span>
+<span class="fc" id="L77">            registration.enabled = false;</span>
         }
-<span class="fc" id="L59">    }</span>
+<span class="fc" id="L79">    }</span>
 
     public List&lt;RewriteRule&gt; enabledRules() {
-<span class="fc" id="L62">        List&lt;RewriteRule&gt; enabled = new ArrayList&lt;&gt;();</span>
-<span class="fc bfc" id="L63" title="All 2 branches covered.">        for (MutableRuleRegistration registration : rules.values()) {</span>
-<span class="fc bfc" id="L64" title="All 2 branches covered.">            if (registration.enabled) {</span>
-<span class="fc" id="L65">                enabled.add(registration.rule);</span>
+<span class="fc" id="L82">        List&lt;RewriteRule&gt; enabled = new ArrayList&lt;&gt;();</span>
+<span class="fc bfc" id="L83" title="All 2 branches covered.">        for (MutableRuleRegistration registration : rules.values()) {</span>
+<span class="fc bfc" id="L84" title="All 2 branches covered.">            if (registration.enabled) {</span>
+<span class="fc" id="L85">                enabled.add(registration.rule);</span>
             }
-<span class="fc" id="L67">        }</span>
-<span class="fc" id="L68">        return List.copyOf(enabled);</span>
+<span class="fc" id="L87">        }</span>
+<span class="fc" id="L88">        return List.copyOf(enabled);</span>
     }
 
     public List&lt;RuleRegistration&gt; registrations() {
-<span class="fc" id="L72">        List&lt;RuleRegistration&gt; registrations = new ArrayList&lt;&gt;();</span>
-<span class="fc bfc" id="L73" title="All 2 branches covered.">        for (MutableRuleRegistration registration : rules.values()) {</span>
-<span class="fc" id="L74">            registrations.add(registration.snapshot());</span>
-<span class="fc" id="L75">        }</span>
-<span class="fc" id="L76">        return List.copyOf(registrations);</span>
+<span class="fc" id="L92">        List&lt;RuleRegistration&gt; registrations = new ArrayList&lt;&gt;();</span>
+<span class="fc bfc" id="L93" title="All 2 branches covered.">        for (MutableRuleRegistration registration : rules.values()) {</span>
+<span class="fc" id="L94">            registrations.add(registration.snapshot());</span>
+<span class="fc" id="L95">        }</span>
+<span class="fc" id="L96">        return List.copyOf(registrations);</span>
     }
 
     public record RuleRegistration(
@@ -83,12 +103,18 @@ import java.util.Objects;
         String explanation,
         List&lt;String&gt; tags,
         List&lt;RuleFileParser.RuleCondition&gt; conditions,
-        boolean enabled
+        boolean enabled,
+        RuleFileParser.RuleDefinition declaration
     ) {
-<span class="fc" id="L88">        public RuleRegistration {</span>
-<span class="fc" id="L89">            tags = List.copyOf(tags);</span>
-<span class="fc" id="L90">            conditions = List.copyOf(conditions);</span>
-<span class="fc" id="L91">        }</span>
+        public RuleRegistration(String id, RewriteRule rule, String source, String explanation,
+                List&lt;String&gt; tags, List&lt;RuleFileParser.RuleCondition&gt; conditions, boolean enabled) {
+<span class="nc" id="L111">            this(id, rule, source, explanation, tags, conditions, enabled, null);</span>
+<span class="nc" id="L112">        }</span>
+
+<span class="fc" id="L114">        public RuleRegistration {</span>
+<span class="fc" id="L115">            tags = List.copyOf(tags);</span>
+<span class="fc" id="L116">            conditions = List.copyOf(conditions);</span>
+<span class="fc" id="L117">        }</span>
     }
 
     private static final class MutableRuleRegistration {
@@ -97,24 +123,27 @@ import java.util.Objects;
         private final String explanation;
         private final List&lt;String&gt; tags;
         private final List&lt;RuleFileParser.RuleCondition&gt; conditions;
-<span class="fc" id="L100">        private boolean enabled = true;</span>
+        private final RuleFileParser.RuleDefinition declaration;
+<span class="fc" id="L127">        private boolean enabled = true;</span>
 
         private MutableRuleRegistration(
             RewriteRule rule,
             String source,
             String explanation,
             List&lt;String&gt; tags,
-            List&lt;RuleFileParser.RuleCondition&gt; conditions
-<span class="fc" id="L108">        ) {</span>
-<span class="fc" id="L109">            this.rule = rule;</span>
-<span class="fc" id="L110">            this.source = source;</span>
-<span class="fc bfc" id="L111" title="All 2 branches covered.">            this.explanation = explanation == null ? &quot;&quot; : explanation;</span>
-<span class="fc" id="L112">            this.tags = List.copyOf(tags);</span>
-<span class="fc" id="L113">            this.conditions = List.copyOf(conditions);</span>
-<span class="fc" id="L114">        }</span>
+            List&lt;RuleFileParser.RuleCondition&gt; conditions,
+            RuleFileParser.RuleDefinition declaration
+<span class="fc" id="L136">        ) {</span>
+<span class="fc" id="L137">            this.rule = rule;</span>
+<span class="fc" id="L138">            this.source = source;</span>
+<span class="fc bfc" id="L139" title="All 2 branches covered.">            this.explanation = explanation == null ? &quot;&quot; : explanation;</span>
+<span class="fc" id="L140">            this.tags = List.copyOf(tags);</span>
+<span class="fc" id="L141">            this.conditions = List.copyOf(conditions);</span>
+<span class="fc" id="L142">            this.declaration = declaration;</span>
+<span class="fc" id="L143">        }</span>
 
         private RuleRegistration snapshot() {
-<span class="fc" id="L117">            return new RuleRegistration(rule.id(), rule, source, explanation, tags, conditions, enabled);</span>
+<span class="fc" id="L146">            return new RuleRegistration(rule.id(), rule, source, explanation, tags, conditions, enabled, declaration);</span>
         }
     }
 }

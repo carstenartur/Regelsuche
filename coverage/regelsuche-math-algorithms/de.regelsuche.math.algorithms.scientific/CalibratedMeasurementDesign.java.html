@@ -1,0 +1,91 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../../jacoco-resources/report.gif" type="image/gif"/><title>CalibratedMeasurementDesign.java</title><link rel="stylesheet" href="../../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../../index.html" class="el_report">Regelsuche Coverage</a> &gt; <a href="../index.html" class="el_bundle">regelsuche-math-algorithms</a> &gt; <a href="index.source.html" class="el_package">de.regelsuche.math.algorithms.scientific</a> &gt; <span class="el_source">CalibratedMeasurementDesign.java</span></div><h1>CalibratedMeasurementDesign.java</h1><pre class="source lang-java linenums">package de.regelsuche.math.algorithms.scientific;
+
+import java.math.BigDecimal;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Objects;
+import java.util.Optional;
+
+/**
+ * Candidate-specific residual radii prepared once for one fitted result. No parameters are refitted.
+ * The eligible predictor identities, validation filters, rank and limit match ordinary measurement
+ * design. Caller-supplied evaluators must remain unchanged while designing; completed forecasts store
+ * their numeric predictions and radii and never reevaluate a model when assessing a reading.
+ */
+public final class CalibratedMeasurementDesign {
+<span class="fc" id="L16">    public enum Status { AVAILABLE, UNDEFINED_PREDICTION, RESIDUAL_OVERFLOW }</span>
+
+    /** Unavailable residuals retain their candidate and use positive infinity, never a zero radius. */
+<span class="fc" id="L19">    public record Residual(RankedEquation equation, double absoluteResidual, Status status) {}</span>
+
+    private final int featureCount;
+    private final List&lt;Residual&gt; residuals;
+
+    CalibratedMeasurementDesign(EquationSearchResult result, ResidualCalibration calibration,
+<span class="fc" id="L25">                               double maxValidationNmse, int maxCandidates) {</span>
+<span class="fc" id="L26">        Objects.requireNonNull(calibration, &quot;calibration&quot;);</span>
+<span class="fc" id="L27">        featureCount = result.featureCount();</span>
+<span class="fc bfc" id="L28" title="All 2 branches covered.">        if (calibration.featureCount() != featureCount) {</span>
+<span class="fc" id="L29">            throw new IllegalArgumentException(&quot;calibration dimension differs from fitted data&quot;);</span>
+        }
+<span class="fc" id="L31">        var eligible = DiscriminatingMeasurement.eligiblePredictors(result, maxValidationNmse, maxCandidates);</span>
+<span class="fc" id="L32">        double[][] inputs = calibration.inputs();</span>
+<span class="fc" id="L33">        double[] targets = calibration.targets();</span>
+<span class="fc" id="L34">        var prepared = new ArrayList&lt;Residual&gt;(eligible.size());</span>
+<span class="fc bfc" id="L35" title="All 2 branches covered.">        for (var equation : eligible) prepared.add(residual(equation, inputs, targets));</span>
+<span class="fc" id="L36">        residuals = List.copyOf(prepared);</span>
+<span class="fc" id="L37">    }</span>
+
+    /** Maximum absolute calibration residuals, in original eligible training rank order. */
+<span class="fc" id="L40">    public List&lt;Residual&gt; residuals() { return residuals; }</span>
+
+    /**
+     * Adds each stored residual to the supplied future measurement uncertainty, rounding upward.
+     * This conservative sum can count calibration noise twice. An undefined or overflowing residual
+     * in any eligible rival prevents a separating design; an overflowing sum prevents that offer.
+     */
+    public Optional&lt;DiscriminatingMeasurement&gt; designMeasurement(double[][] feasibleInputs, double absoluteError) {
+<span class="fc" id="L48">        CoefficientMeasurement.checkError(absoluteError);</span>
+<span class="fc" id="L49">        return DiscriminatingMeasurement.chooseCalibrated(featureCount, residuals, feasibleInputs, ignored -&gt; absoluteError);</span>
+    }
+
+    /** The future measurement uncertainty may differ at each offered setting. */
+    public Optional&lt;DiscriminatingMeasurement&gt; designMeasurement(double[][] feasibleInputs, double[] absoluteErrors) {
+<span class="fc" id="L54">        Objects.requireNonNull(feasibleInputs, &quot;feasibleInputs&quot;);</span>
+<span class="fc" id="L55">        Objects.requireNonNull(absoluteErrors, &quot;absoluteErrors&quot;);</span>
+<span class="fc bfc" id="L56" title="All 2 branches covered.">        if (feasibleInputs.length != absoluteErrors.length) {</span>
+<span class="fc" id="L57">            throw new IllegalArgumentException(&quot;one absolute error bound is required per feasible point&quot;);</span>
+        }
+<span class="fc" id="L59">        return DiscriminatingMeasurement.chooseCalibrated(featureCount, residuals, feasibleInputs, i -&gt; absoluteErrors[i]);</span>
+    }
+
+    private static Residual residual(RankedEquation equation, double[][] inputs, double[] targets) {
+<span class="fc" id="L63">        var maximum = BigDecimal.ZERO;</span>
+<span class="fc bfc" id="L64" title="All 2 branches covered.">        for (int i = 0; i &lt; inputs.length; i++) {</span>
+            double prediction;
+            try {
+<span class="fc" id="L67">                prediction = equation.model().predict(inputs[i].clone());</span>
+<span class="fc" id="L68">            } catch (RuntimeException exception) {</span>
+<span class="fc" id="L69">                return new Residual(equation, Double.POSITIVE_INFINITY, Status.UNDEFINED_PREDICTION);</span>
+<span class="fc" id="L70">            }</span>
+<span class="fc bfc" id="L71" title="All 2 branches covered.">            if (!Double.isFinite(prediction)) {</span>
+<span class="fc" id="L72">                return new Residual(equation, Double.POSITIVE_INFINITY, Status.UNDEFINED_PREDICTION);</span>
+            }
+<span class="fc" id="L74">            var difference = new BigDecimal(prediction).subtract(new BigDecimal(targets[i])).abs();</span>
+<span class="fc" id="L75">            maximum = maximum.max(difference);</span>
+        }
+<span class="fc" id="L77">        double radius = roundUp(maximum);</span>
+<span class="fc bfc" id="L78" title="All 2 branches covered.">        return new Residual(equation, radius, Double.isFinite(radius) ? Status.AVAILABLE : Status.RESIDUAL_OVERFLOW);</span>
+    }
+
+    static double addRadii(double first, double second) {
+<span class="fc" id="L82">        return roundUp(new BigDecimal(first).add(new BigDecimal(second)));</span>
+    }
+
+    private static double roundUp(BigDecimal nonnegative) {
+<span class="fc" id="L86">        double rounded = nonnegative.doubleValue();</span>
+<span class="fc bfc" id="L87" title="All 4 branches covered.">        return Double.isFinite(rounded) &amp;&amp; new BigDecimal(rounded).compareTo(nonnegative) &lt; 0</span>
+<span class="fc" id="L88">                ? Math.nextUp(rounded) : rounded;</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

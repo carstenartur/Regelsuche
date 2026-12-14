@@ -1,0 +1,202 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../../jacoco-resources/report.gif" type="image/gif"/><title>RuleFileCompiler.java</title><link rel="stylesheet" href="../../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../../index.html" class="el_report">Regelsuche Coverage</a> &gt; <a href="../index.html" class="el_bundle">regelsuche-plugin-api</a> &gt; <a href="index.source.html" class="el_package">de.regelsuche.plugin</a> &gt; <span class="el_source">RuleFileCompiler.java</span></div><h1>RuleFileCompiler.java</h1><pre class="source lang-java linenums">package de.regelsuche.plugin;
+
+import de.regelsuche.assumption.Assumption;
+import de.regelsuche.ast.BinaryExpr;
+import de.regelsuche.ast.BinaryOperator;
+import de.regelsuche.ast.Expr;
+import de.regelsuche.ast.FunctionExpr;
+import de.regelsuche.ast.NumberExpr;
+import de.regelsuche.ast.VariableExpr;
+import de.regelsuche.parse.ExpressionParser;
+import de.regelsuche.transform.ConditionalPatternRewriteRule;
+import de.regelsuche.transform.PatternExpr;
+import de.regelsuche.transform.RequiredAssumptionTemplate;
+import de.regelsuche.transform.RewriteKind;
+import de.regelsuche.transform.RewriteRule;
+import java.util.ArrayList;
+import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.Locale;
+import java.util.Objects;
+import java.util.Set;
+import java.util.regex.Pattern;
+
+/**
+ * Compiles the supported rule-file language into the ordinary typed rewrite
+ * contract. Declarations remain unverified: syntax, a tag or registration
+ * never grants mathematical proof authority.
+ *
+ * &lt;p&gt;Typed parameters currently range over real scalar expressions. Hypotheses
+ * accept one arithmetic comparison using {@code = != &lt; &lt;= &gt; &gt;=} or their
+ * Unicode equivalents. Their conditions and inferred denominator restrictions
+ * execute through {@link ConditionalPatternRewriteRule}, including for legacy
+ * declarations. Unsupported conditions and unbound placeholders are errors.&lt;/p&gt;
+ */
+<span class="fc" id="L35">public final class RuleFileCompiler {</span>
+<span class="fc" id="L36">    private static final Pattern COMPARISON = Pattern.compile(&quot;!=|≠|&lt;=|≤|&gt;=|≥|=|&lt;|&gt;&quot;);</span>
+<span class="fc" id="L37">    private final ExpressionParser parser = new ExpressionParser();</span>
+
+    /**
+     * Compiles one declaration without registering or executing it. Both-way
+     * rules produce {@code .forward} and {@code .backward} identities, with
+     * binding and side-condition checks performed independently per direction.
+     *
+     * @throws IllegalArgumentException if the declaration cannot be represented
+     *         with its complete semantics by the supported rewrite contract
+     */
+    public List&lt;RewriteRule&gt; compile(RuleFileParser.RuleDefinition definition) {
+<span class="fc" id="L48">        Objects.requireNonNull(definition, &quot;definition&quot;);</span>
+<span class="pc bpc" id="L49" title="2 of 4 branches missed.">        if (definition.id() == null || !definition.id().matches(&quot;[A-Za-z0-9_.-]+&quot;)) {</span>
+<span class="nc" id="L50">            throw new IllegalArgumentException(&quot;Invalid rule identity&quot;);</span>
+        }
+<span class="fc" id="L52">        Set&lt;String&gt; parameters = new LinkedHashSet&lt;&gt;();</span>
+<span class="fc bfc" id="L53" title="All 2 branches covered.">        for (var parameter : definition.parameters()) {</span>
+<span class="pc bpc" id="L54" title="1 of 2 branches missed.">            if (!parameters.add(parameter.name())) {</span>
+<span class="nc" id="L55">                throw new IllegalArgumentException(&quot;Duplicate binder '&quot; + parameter.name() + &quot;'&quot;);</span>
+            }
+<span class="fc" id="L57">        }</span>
+<span class="fc" id="L58">        Set&lt;String&gt; names = new LinkedHashSet&lt;&gt;(parameters);</span>
+<span class="fc bfc" id="L59" title="All 2 branches covered.">        for (var hypothesis : definition.hypotheses()) {</span>
+<span class="pc bpc" id="L60" title="1 of 2 branches missed.">            if (!names.add(hypothesis.name())) {</span>
+<span class="nc" id="L61">                throw new IllegalArgumentException(&quot;Duplicate binder '&quot; + hypothesis.name() + &quot;'&quot;);</span>
+            }
+<span class="fc" id="L63">        }</span>
+<span class="pc bpc" id="L64" title="2 of 6 branches missed.">        boolean typed = definition.typed() || !parameters.isEmpty() || !definition.hypotheses().isEmpty();</span>
+<span class="fc bfc" id="L65" title="All 2 branches covered.">        Set&lt;String&gt; allowed = typed ? parameters : null;</span>
+<span class="fc" id="L66">        PatternExpr source = expression(definition.pattern(), allowed);</span>
+<span class="fc" id="L67">        PatternExpr target = expression(definition.replace(), allowed);</span>
+<span class="fc" id="L68">        List&lt;RequiredAssumptionTemplate&gt; requirements = new ArrayList&lt;&gt;();</span>
+<span class="fc bfc" id="L69" title="All 2 branches covered.">        for (String parameter : parameters) {</span>
+<span class="fc" id="L70">            requirements.add(new RequiredAssumptionTemplate(Assumption.Kind.REAL, PatternExpr.var(parameter)));</span>
+<span class="fc" id="L71">        }</span>
+<span class="fc bfc" id="L72" title="All 2 branches covered.">        for (var hypothesis : definition.hypotheses()) {</span>
+<span class="fc" id="L73">            requirements.addAll(comparison(hypothesis.predicate(), allowed));</span>
+<span class="fc" id="L74">        }</span>
+<span class="fc bfc" id="L75" title="All 2 branches covered.">        for (var condition : definition.conditions()) {</span>
+<span class="fc" id="L76">            addLegacyCondition(condition, source, allowed, requirements);</span>
+<span class="fc" id="L77">        }</span>
+        int costDelta;
+        try {
+<span class="fc" id="L80">            costDelta = Math.negateExact(definition.priority());</span>
+<span class="fc" id="L81">        } catch (ArithmeticException ex) {</span>
+<span class="fc" id="L82">            throw new IllegalArgumentException(&quot;Rule priority is outside the supported cost range&quot;, ex);</span>
+<span class="fc" id="L83">        }</span>
+<span class="pc bpc" id="L84" title="1 of 3 branches missed.">        return switch (Objects.requireNonNull(definition.direction(), &quot;direction&quot;)) {</span>
+<span class="fc" id="L85">            case FORWARD -&gt; List.of(rule(definition.id(), source, target, requirements, costDelta));</span>
+<span class="nc" id="L86">            case BACKWARD -&gt; List.of(rule(definition.id(), target, source, requirements, costDelta));</span>
+<span class="fc" id="L87">            case BOTH -&gt; List.of(</span>
+<span class="fc" id="L88">                rule(definition.id() + &quot;.forward&quot;, source, target, requirements, costDelta),</span>
+<span class="fc" id="L89">                rule(definition.id() + &quot;.backward&quot;, target, source, requirements, costDelta));</span>
+        };
+    }
+
+    private RewriteRule rule(String id, PatternExpr source, PatternExpr target,
+            List&lt;RequiredAssumptionTemplate&gt; requirements, int costDelta) {
+<span class="fc" id="L95">        return new ConditionalPatternRewriteRule(id, source, target, requirements,</span>
+            RewriteKind.NORMALIZE, false, costDelta, false);
+    }
+
+    private PatternExpr expression(String text, Set&lt;String&gt; allowed) {
+<span class="pc bpc" id="L100" title="2 of 4 branches missed.">        if (text == null || text.isBlank()) throw new IllegalArgumentException(&quot;Empty rule expression&quot;);</span>
+<span class="fc" id="L101">        return pattern(parser.parseTerm(text), allowed);</span>
+    }
+
+    private PatternExpr pattern(Expr expression, Set&lt;String&gt; allowed) {
+<span class="pc bpc" id="L105" title="1 of 4 branches missed.">        return switch (expression) {</span>
+<span class="fc" id="L106">            case NumberExpr number -&gt; PatternExpr.num(number.value());</span>
+<span class="fc" id="L107">            case VariableExpr variable -&gt; {</span>
+<span class="fc bfc" id="L108" title="All 4 branches covered.">                if (allowed != null &amp;&amp; !allowed.contains(variable.name())) {</span>
+<span class="fc" id="L109">                    throw new IllegalArgumentException(&quot;Undeclared parameter '&quot; + variable.name() + &quot;'&quot;);</span>
+                }
+<span class="fc" id="L111">                yield PatternExpr.var(variable.name());</span>
+            }
+<span class="fc" id="L113">            case BinaryExpr binary -&gt; PatternExpr.op(binary.operator(),</span>
+<span class="fc" id="L114">                pattern(binary.left(), allowed), pattern(binary.right(), allowed));</span>
+<span class="nc" id="L115">            case FunctionExpr function -&gt; new PatternExpr.Function(function.name(),</span>
+<span class="nc" id="L116">                function.arguments().stream().map(argument -&gt; pattern(argument, allowed)).toList());</span>
+        };
+    }
+
+    private List&lt;RequiredAssumptionTemplate&gt; comparison(String predicate, Set&lt;String&gt; allowed) {
+<span class="fc" id="L121">        String text = unwrap(predicate.trim());</span>
+<span class="fc" id="L122">        var matcher = COMPARISON.matcher(text);</span>
+<span class="fc bfc" id="L123" title="All 2 branches covered.">        if (!matcher.find()) throw new IllegalArgumentException(&quot;Unsupported hypothesis '&quot; + predicate</span>
+            + &quot;'; expected one arithmetic comparison&quot;);
+<span class="fc" id="L125">        int start = matcher.start();</span>
+<span class="fc" id="L126">        int end = matcher.end();</span>
+<span class="fc" id="L127">        String operator = matcher.group();</span>
+<span class="pc bpc" id="L128" title="1 of 2 branches missed.">        if (matcher.find()) throw new IllegalArgumentException(&quot;Use separate named hypotheses for multiple comparisons&quot;);</span>
+<span class="fc" id="L129">        PatternExpr left = expression(text.substring(0, start).trim(), allowed);</span>
+<span class="fc" id="L130">        PatternExpr right = expression(text.substring(end).trim(), allowed);</span>
+<span class="pc bpc" id="L131" title="1 of 7 branches missed.">        return switch (operator) {</span>
+<span class="fc" id="L132">            case &quot;!=&quot;, &quot;≠&quot; -&gt; List.of(RequiredAssumptionTemplate.nonZero(difference(left, right)));</span>
+<span class="fc" id="L133">            case &quot;&gt;&quot; -&gt; List.of(RequiredAssumptionTemplate.positive(difference(left, right)));</span>
+<span class="fc" id="L134">            case &quot;&gt;=&quot;, &quot;≥&quot; -&gt; List.of(RequiredAssumptionTemplate.nonNegative(difference(left, right)));</span>
+<span class="fc" id="L135">            case &quot;&lt;&quot; -&gt; List.of(RequiredAssumptionTemplate.positive(difference(right, left)));</span>
+<span class="fc" id="L136">            case &quot;&lt;=&quot;, &quot;≤&quot; -&gt; List.of(RequiredAssumptionTemplate.nonNegative(difference(right, left)));</span>
+<span class="fc" id="L137">            case &quot;=&quot; -&gt; List.of(RequiredAssumptionTemplate.nonNegative(difference(left, right)),</span>
+<span class="fc" id="L138">                RequiredAssumptionTemplate.nonNegative(difference(right, left)));</span>
+<span class="nc" id="L139">            default -&gt; throw new IllegalArgumentException(&quot;Unsupported comparison &quot; + operator);</span>
+        };
+    }
+
+    private static PatternExpr difference(PatternExpr left, PatternExpr right) {
+<span class="fc bfc" id="L144" title="All 4 branches covered.">        return right instanceof PatternExpr.LiteralNumber number &amp;&amp; number.value().isZero()</span>
+<span class="fc" id="L145">            ? left : PatternExpr.op(BinaryOperator.SUB, left, right);</span>
+    }
+
+    private static String unwrap(String text) {
+<span class="pc bpc" id="L149" title="1 of 4 branches missed.">        while (text.startsWith(&quot;(&quot;) &amp;&amp; text.endsWith(&quot;)&quot;)) {</span>
+<span class="fc" id="L150">            int depth = 0;</span>
+<span class="fc" id="L151">            boolean enclosesWhole = true;</span>
+<span class="fc bfc" id="L152" title="All 2 branches covered.">            for (int index = 0; index &lt; text.length() - 1; index++) {</span>
+<span class="fc" id="L153">                char character = text.charAt(index);</span>
+<span class="fc bfc" id="L154" title="All 2 branches covered.">                if (character == '(') depth++;</span>
+<span class="pc bpc" id="L155" title="1 of 2 branches missed.">                if (character == ')') depth--;</span>
+<span class="pc bpc" id="L156" title="1 of 2 branches missed.">                if (depth == 0) { enclosesWhole = false; break; }</span>
+            }
+<span class="pc bpc" id="L158" title="1 of 2 branches missed.">            if (!enclosesWhole) break;</span>
+<span class="fc" id="L159">            text = text.substring(1, text.length() - 1).trim();</span>
+<span class="fc" id="L160">        }</span>
+<span class="fc" id="L161">        return text;</span>
+    }
+
+    private void addLegacyCondition(RuleFileParser.RuleCondition condition, PatternExpr source,
+            Set&lt;String&gt; allowed, List&lt;RequiredAssumptionTemplate&gt; requirements) {
+<span class="fc" id="L166">        String name = Objects.requireNonNull(condition.name(), &quot;condition name&quot;);</span>
+<span class="fc" id="L167">        String value = Objects.requireNonNull(condition.value(), &quot;condition value&quot;).trim();</span>
+        // These historical fields describe the scalar expression grammar. They
+        // do not assert a proof, numeric bound or arbitrary plugin-side predicate.
+<span class="pc bpc" id="L170" title="1 of 4 branches missed.">        if (value.equals(&quot;expression&quot;) &amp;&amp; placeholders(source).contains(name)) return;</span>
+<span class="fc bfc" id="L171" title="All 2 branches covered.">        if (Set.of(&quot;commutative_addition&quot;, &quot;commutative_multiplication&quot;).contains(name)</span>
+<span class="fc bfc" id="L172" title="All 2 branches covered.">                &amp;&amp; value.equals(&quot;true&quot;)) return;</span>
+<span class="pc bpc" id="L173" title="7 of 9 branches missed.">        Assumption.Kind kind = switch (name.toLowerCase(Locale.ROOT)) {</span>
+<span class="fc" id="L174">            case &quot;nonzero&quot;, &quot;non_zero&quot; -&gt; Assumption.Kind.NON_ZERO;</span>
+<span class="nc" id="L175">            case &quot;positive&quot; -&gt; Assumption.Kind.POSITIVE;</span>
+<span class="nc" id="L176">            case &quot;nonnegative&quot;, &quot;non_negative&quot; -&gt; Assumption.Kind.NON_NEGATIVE;</span>
+<span class="nc" id="L177">            case &quot;real&quot; -&gt; Assumption.Kind.REAL;</span>
+<span class="nc" id="L178">            case &quot;integer&quot; -&gt; Assumption.Kind.INTEGER;</span>
+<span class="nc" id="L179">            case &quot;natural&quot; -&gt; Assumption.Kind.NATURAL;</span>
+<span class="nc" id="L180">            case &quot;rational&quot; -&gt; Assumption.Kind.RATIONAL;</span>
+<span class="nc" id="L181">            case &quot;invertible&quot; -&gt; Assumption.Kind.INVERTIBLE;</span>
+<span class="fc" id="L182">            default -&gt; throw new IllegalArgumentException(&quot;Unsupported condition '&quot; + name + &quot;: &quot; + value + &quot;'&quot;);</span>
+        };
+<span class="fc" id="L184">        requirements.add(new RequiredAssumptionTemplate(kind, expression(value, allowed)));</span>
+<span class="fc" id="L185">    }</span>
+
+    private static Set&lt;String&gt; placeholders(PatternExpr expression) {
+<span class="fc" id="L188">        Set&lt;String&gt; names = new LinkedHashSet&lt;&gt;();</span>
+<span class="pc bpc" id="L189" title="3 of 5 branches missed.">        switch (expression) {</span>
+<span class="fc" id="L190">            case PatternExpr.Placeholder placeholder -&gt; names.add(placeholder.name());</span>
+<span class="fc" id="L191">            case PatternExpr.Operation operation -&gt; {</span>
+<span class="fc" id="L192">                names.addAll(placeholders(operation.left()));</span>
+<span class="fc" id="L193">                names.addAll(placeholders(operation.right()));</span>
+<span class="fc" id="L194">            }</span>
+<span class="nc" id="L195">            case PatternExpr.Function function -&gt; function.arguments().forEach(argument -&gt; names.addAll(placeholders(argument)));</span>
+<span class="nc" id="L196">            case PatternExpr.LiteralNumber ignored -&gt; { }</span>
+<span class="nc" id="L197">            case PatternExpr.LiteralVariable ignored -&gt; { }</span>
+        }
+<span class="fc" id="L199">        return names;</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

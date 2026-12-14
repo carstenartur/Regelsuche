@@ -15,6 +15,10 @@
     <p class="intro">Wie viele frühere Breiten braucht man, um die Zahl der Füllungen eines verschobenen Streifens fortzuschreiben? Für jede feste Höhe ist die kleinste Ordnung genau die Zahl ihrer Zerlegungen in ungerade Summanden. Die Reihenfolge der Summanden spielt dabei keine Rolle.</p>
     <p><a href="shifted-strips-v1.pdf" hreflang="en">Englisches Manuskript als PDF</a> · <a href="shifted-strips-v1.tex">LaTeX-Quelle</a> · <a href="https://github.com/carstenartur/Regelsuche/blob/5c22a3fe437fd688083cd247ac6f6897fa68ac1c/docs/research/shifted-strip-width/odd-width-results.md">Beweis und Operatortabellen</a></p>
 
+    <h2>Ergänzung vom 14. Dezember 2026: feste Randränge</h2>
+    <p>Für jede ungerade Kopienzahl und beliebige feste positive Randabstände bleibt die minimale Rekurrenzordnung genau die Anzahl der Partitionen der Kopienzahl in ungerade Teile. Der neue Beweis erweitert damit die bisherige obere Schranke für diese gewichteten Rangfunktionale. Ein exakter gewichteter Projektor und unabhängige Zählprüfungen begleiten die Herleitung. Für gerade Kopienzahlen sind zusätzliche Einzelfälle zertifiziert; der allgemeine Fall bleibt offen.</p>
+    <p><a href="https://github.com/carstenartur/Regelsuche/blob/main/docs/research/shifted-strip-width/fixed-rank-minimality.md">Vollständiger Ergänzungsbeweis</a> · <a href="https://github.com/carstenartur/Regelsuche/blob/main/docs/research/shifted-strip-width/weighted-rank-verification.txt">Exakte Prüfergebnisse</a> · <a href="README.md#addendum-fixed-boundary-ranks-14-december-2026">Reproduktion und Prüfbericht</a>. Die oben verlinkte PDF bleibt die Fassung vom 8. Dezember.</p>
+
     <h2>Was wird schneller?</h2>
     <p>Wir haben jeweils eine vollständige ganze Zahl auf einem CPU-Kern berechnet. Die Rekurrenz beginnt bei den Anfangswerten. Das Vergleichsverfahren zählt direkt an der Zielbreite modulo Primzahlen und rekonstruiert die ganze Zahl. Die Zeiten umfassen das Laden des fertigen Operators beziehungsweise die Vorbereitung der Primzahlen. Die einmalige Suche und Beweisführung sind gesonderte Arbeiten.</p>
     <table>

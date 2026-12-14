@@ -172,9 +172,37 @@ not change which tasks, assertions or artifact contracts are executed.
 
 ## Context-debt trend baseline
 
+### Accepted main 924a8606 after completed main qualification (2026-12-14)
+
+The active reference is independently accepted main
+`924a8606b65a1853857c520dbd538f75c3ca338d`, tree
+`af4dc182e17766f7ba1263c1e3b68fc7760f17ae`: **1,247,080** estimated context
+units, concept radius **162**, normalized context debt **12.63**. Its original
+[push/main CI 49192896636](https://github.com/carstenartur/Regelsuche/actions/runs/49192896636)
+passed all fourteen source authorities, aggregate `ciCheck` and report
+publication; two optional jobs were skipped. The original acceptance archive
+matches its API length and SHA-256. All **465 indexed files** match their length
+and SHA-256, and all **107 included tracked source files** match accepted-main
+Git blob identities.
+
+The complete original native check and complexity reports remain retained with
+their extractor receipt. The unchanged released 0.1.10 `TrendAnalyzer` and the
+existing projection driver produce the complete eleven-field snapshot and its
+trend against the preceding accepted 220f3e64 reference: **+11,800**, below the
+unchanged **+15,000** allowance, with zero trend violations. The installed
+baseline is byte-identical to that native projection. The projected snapshot
+and trend are new derivations of the original reports; they are not described
+as original hosted snapshot or trend files.
+
+The [source, CI, report and projection provenance](../ai-knowledge/baseline-history/2026-12-14-main-924a8606/README.md)
+preserves the previous **1,235,280** reference and the original #1717 test-merge
+rejection at **+15,400**. No candidate supplies reference values. Thresholds,
+selectors, estimator weights and all earlier history remain unchanged. The
+final candidate still requires fresh native extraction and full CI.
+
 ### Accepted main 64850fc5 after completed PR qualification and regular merge (2026-12-12)
 
-The active reference is actual merged main `64850fc511e3b611bb6ffa081d3682f42d327e08`,
+The reference at this checkpoint was actual merged main `64850fc511e3b611bb6ffa081d3682f42d327e08`,
 tree `8a40439f6fbadc240f069538c6ad00940ad80c0e`: **1,225,985** estimated context
 units, concept radius **159**, normalized context debt **12.66**. Original
 [PR CI 49003753193](https://github.com/carstenartur/Regelsuche/actions/runs/49003753193)

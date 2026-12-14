@@ -1,125 +1,403 @@
 <?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../../jacoco-resources/report.gif" type="image/gif"/><title>RuleFileParser.java</title><link rel="stylesheet" href="../../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../../index.html" class="el_report">Regelsuche Coverage</a> &gt; <a href="../index.html" class="el_bundle">regelsuche-plugin-api</a> &gt; <a href="index.source.html" class="el_package">de.regelsuche.plugin</a> &gt; <span class="el_source">RuleFileParser.java</span></div><h1>RuleFileParser.java</h1><pre class="source lang-java linenums">package de.regelsuche.plugin;
 
 import java.io.IOException;
+import java.nio.ByteBuffer;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
+import java.nio.file.InvalidPathException;
 import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.Collections;
+import java.util.IdentityHashMap;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 @de.regelsuche.api.StableApi(since = &quot;1&quot;)
-<span class="fc" id="L17">public final class RuleFileParser {</span>
-<span class="fc" id="L18">    private static final Pattern HEADER = Pattern.compile(&quot;^(rule|macro|profile)\\s+([A-Za-z0-9_.-]+):\\s*$&quot;);</span>
-<span class="fc" id="L19">    private static final Pattern PROPERTY = Pattern.compile(&quot;^([A-Za-z][A-Za-z0-9_-]*):\\s*(.*)$&quot;);</span>
-<span class="fc" id="L20">    private static final Pattern CONDITION = Pattern.compile(&quot;^([A-Za-z][A-Za-z0-9_.-]*)\\s*:\\s*(\\S.*)$&quot;);</span>
+<span class="fc" id="L23">public final class RuleFileParser {</span>
+<span class="fc" id="L24">    private static final Pattern PROPERTY = Pattern.compile(&quot;^([A-Za-z][A-Za-z0-9_-]*):\\s*(.*)$&quot;);</span>
+<span class="fc" id="L25">    private static final Pattern CONDITION = Pattern.compile(&quot;^([A-Za-z][A-Za-z0-9_.-]*)\\s*:\\s*(\\S.*)$&quot;);</span>
+<span class="fc" id="L26">    private static final Pattern IMPORT = Pattern.compile(&quot;^import\\s+\&quot;([^\&quot;\\r\\n]+)\&quot;$&quot;);</span>
+    private static final int MAX_IMPORT_DEPTH = 32;
+    private static final int MAX_PACKAGE_FILES = 256;
+    private static final int MAX_FILE_BYTES = 1_048_576;
+    private static final long MAX_PACKAGE_BYTES = 8_388_608;
 
+    /**
+     * Reads a UTF-8 rule package, expanding quoted relative file imports at
+     * their declaration positions. Each canonical file is included once in
+     * depth-first order; imported declarations retain their own namespaces.
+     *
+     * &lt;p&gt;Imports resolve from the importing file's directory. Both normalized
+     * paths and real paths must stay within the entry file's real parent
+     * directory, so parent-relative imports within that tree are supported,
+     * while absolute paths and symlinked import paths are rejected. Paths use forward
+     * slashes. Packages admit at most 32 source levels, 256 unique files,
+     * 1 MiB per file and 8 MiB total source bytes.&lt;/p&gt;
+     *
+     * &lt;p&gt;Import failures are reported at the importing path and line. Syntax
+     * diagnostics retain the path and line of their originating file.&lt;/p&gt;
+     *
+     * @throws IllegalArgumentException if the entry file cannot be read
+     */
     public RulePackage parse(Path path) {
+<span class="fc" id="L50">        Objects.requireNonNull(path, &quot;path&quot;);</span>
         try {
-<span class="fc" id="L24">            return parse(path, Files.readAllLines(path));</span>
-<span class="fc" id="L25">        } catch (IOException ex) {</span>
-<span class="fc" id="L26">            throw new IllegalArgumentException(&quot;Could not read rule file &quot; + path + &quot;: &quot; + ex.getMessage(), ex);</span>
+<span class="fc" id="L52">            return new PackageReader(path, path.toRealPath()).read();</span>
+<span class="fc" id="L53">        } catch (IOException ex) {</span>
+<span class="fc" id="L54">            throw new IllegalArgumentException(&quot;Could not read rule file &quot; + path + &quot;: &quot; + ex.getMessage(), ex);</span>
         }
     }
 
     RulePackage parse(Path path, List&lt;String&gt; lines) {
-<span class="fc" id="L31">        List&lt;Entry&gt; entries = new ArrayList&lt;&gt;();</span>
-<span class="fc" id="L32">        List&lt;RuleFileDiagnostic&gt; diagnostics = new ArrayList&lt;&gt;();</span>
-<span class="fc" id="L33">        Set&lt;String&gt; ids = new LinkedHashSet&lt;&gt;();</span>
-<span class="fc" id="L34">        Map&lt;String, String&gt; signatures = new LinkedHashMap&lt;&gt;();</span>
-<span class="fc" id="L35">        int index = 0;</span>
-<span class="fc bfc" id="L36" title="All 2 branches covered.">        while (index &lt; lines.size()) {</span>
-<span class="fc" id="L37">            String line = lines.get(index).trim();</span>
-<span class="pc bpc" id="L38" title="1 of 4 branches missed.">            if (line.isEmpty() || line.startsWith(&quot;#&quot;)) {</span>
-<span class="fc" id="L39">                index++;</span>
-<span class="fc" id="L40">                continue;</span>
+<span class="fc" id="L59">        return parse(path, lines, null);</span>
+    }
+
+    private RulePackage parse(Path path, List&lt;String&gt; lines, List&lt;ImportDirective&gt; imports) {
+<span class="fc" id="L63">        SourceState source = new SourceState(path, lines, imports);</span>
+<span class="fc bfc" id="L64" title="All 2 branches covered.">        while (source.index &lt; lines.size()) {</span>
+<span class="fc" id="L65">            parseNext(source);</span>
+        }
+<span class="fc bfc" id="L67" title="All 2 branches covered.">        if (!source.namespaces.isEmpty()) {</span>
+<span class="fc" id="L68">            sourceError(source, Math.max(1, lines.size()), &quot;Unclosed namespace '&quot; + source.namespaces.getLast() + &quot;'&quot;);</span>
+        }
+<span class="pc bpc" id="L70" title="1 of 2 branches missed.">        if (!source.attributes.isEmpty()) {</span>
+<span class="nc" id="L71">            sourceError(source, Math.max(1, lines.size()), &quot;Attributes require a following rule&quot;);</span>
+        }
+<span class="fc" id="L73">        return new RulePackage(path, source.entries, source.diagnostics);</span>
+    }
+
+    private void parseNext(SourceState source) {
+<span class="fc" id="L77">        String line = source.lines.get(source.index).trim();</span>
+<span class="fc bfc" id="L78" title="All 2 branches covered.">        if (isCommentOrEmpty(line)) {</span>
+<span class="fc" id="L79">            source.index++;</span>
+<span class="fc" id="L80">            return;</span>
+        }
+<span class="fc bfc" id="L82" title="All 2 branches covered.">        if (RuleDeclarationSyntax.startsWithKeyword(line, &quot;import&quot;)) {</span>
+<span class="fc" id="L83">            parseImportDeclaration(source, line);</span>
+<span class="fc bfc" id="L84" title="All 2 branches covered.">        } else if (RuleDeclarationSyntax.startsWithKeyword(line, &quot;namespace&quot;)) {</span>
+<span class="fc" id="L85">            openNamespace(source, line);</span>
+<span class="fc bfc" id="L86" title="All 2 branches covered.">        } else if (RuleDeclarationSyntax.startsWithKeyword(line, &quot;end&quot;)) {</span>
+<span class="fc" id="L87">            closeNamespace(source, line);</span>
+<span class="fc bfc" id="L88" title="All 2 branches covered.">        } else if (line.startsWith(&quot;@[&quot;)) {</span>
+<span class="fc" id="L89">            parseAttributes(source, line);</span>
+        } else {
+<span class="fc" id="L91">            parseEntry(source, line);</span>
+<span class="fc" id="L92">            return;</span>
+        }
+<span class="fc" id="L94">        source.index++;</span>
+<span class="fc" id="L95">    }</span>
+
+    private void parseImportDeclaration(SourceState source, String line) {
+<span class="fc" id="L98">        Matcher declaration = IMPORT.matcher(line);</span>
+<span class="fc bfc" id="L99" title="All 2 branches covered.">        if (!declaration.matches()) {</span>
+<span class="fc" id="L100">            sourceError(source, source.index + 1, &quot;Expected import \&quot;relative/path.rules\&quot;&quot;);</span>
+<span class="fc bfc" id="L101" title="All 2 branches covered.">        } else if (source.imports == null) {</span>
+<span class="fc" id="L102">            sourceError(source, source.index + 1, &quot;File imports require parse(Path) for resolution&quot;);</span>
+        } else {
+<span class="fc" id="L104">            source.imports.add(new ImportDirective(source.index + 1, declaration.group(1)));</span>
+        }
+<span class="fc" id="L106">    }</span>
+
+    private void openNamespace(SourceState source, String line) {
+<span class="fc" id="L109">        String name = line.substring(&quot;namespace&quot;.length()).trim();</span>
+<span class="pc bpc" id="L110" title="1 of 2 branches missed.">        if (!name.matches(&quot;[A-Za-z_][A-Za-z0-9_]*(?:\\.[A-Za-z_][A-Za-z0-9_]*)*&quot;)) {</span>
+<span class="nc" id="L111">            sourceError(source, source.index + 1, &quot;Invalid namespace '&quot; + name + &quot;'&quot;);</span>
+        } else {
+<span class="fc" id="L113">            source.namespaces.add(name);</span>
+        }
+<span class="fc" id="L115">    }</span>
+
+    private void closeNamespace(SourceState source, String line) {
+<span class="fc" id="L118">        String name = line.substring(3).trim();</span>
+<span class="pc bpc" id="L119" title="2 of 6 branches missed.">        if (source.namespaces.isEmpty() || (!name.isEmpty() &amp;&amp; !name.equals(source.namespaces.getLast()))) {</span>
+<span class="fc" id="L120">            sourceError(source, source.index + 1, &quot;Mismatched namespace end&quot;);</span>
+        } else {
+<span class="fc" id="L122">            source.namespaces.removeLast();</span>
+        }
+<span class="fc" id="L124">    }</span>
+
+    private void parseAttributes(SourceState source, String line) {
+        try {
+<span class="fc" id="L128">            source.attributes.addAll(RuleDeclarationSyntax.attributes(line));</span>
+<span class="fc" id="L129">        } catch (IllegalArgumentException ex) {</span>
+<span class="fc" id="L130">            sourceError(source, source.index + 1, ex.getMessage());</span>
+<span class="fc" id="L131">        }</span>
+<span class="fc" id="L132">    }</span>
+
+    private void parseEntry(SourceState source, String line) {
+        RuleDeclarationSyntax.Header header;
+        try {
+<span class="fc" id="L137">            header = RuleDeclarationSyntax.header(line);</span>
+<span class="fc" id="L138">        } catch (IllegalArgumentException ex) {</span>
+<span class="fc" id="L139">            sourceError(source, source.index + 1, ex.getMessage());</span>
+<span class="fc" id="L140">            source.index++;</span>
+<span class="fc" id="L141">            return;</span>
+<span class="fc" id="L142">        }</span>
+<span class="fc bfc" id="L143" title="All 2 branches covered.">        String id = source.namespaces.isEmpty() ? header.id() : String.join(&quot;.&quot;, source.namespaces) + &quot;.&quot; + header.id();</span>
+<span class="fc" id="L144">        int lineNumber = source.index + 1;</span>
+<span class="pc bpc" id="L145" title="1 of 2 branches missed.">        if (!source.ids.add(id)) {</span>
+<span class="nc" id="L146">            sourceError(source, lineNumber, &quot;Duplicate entry id '&quot; + id + &quot;'&quot;);</span>
+        }
+<span class="fc" id="L148">        source.index++;</span>
+<span class="fc" id="L149">        Map&lt;String, Object&gt; properties = readProperties(source, header);</span>
+<span class="fc bfc" id="L150" title="All 3 branches covered.">        Entry entry = switch (header.kind()) {</span>
+<span class="fc" id="L151">            case &quot;rule&quot; -&gt; buildRule(source.path, lineNumber, id, properties, source.diagnostics, header, source.attributes);</span>
+<span class="fc" id="L152">            case &quot;macro&quot; -&gt; buildMacro(source.path, lineNumber, id, properties, source.diagnostics);</span>
+<span class="fc" id="L153">            default -&gt; buildProfile(source.path, lineNumber, id, properties, source.diagnostics);</span>
+        };
+<span class="fc bfc" id="L155" title="All 2 branches covered.">        if (entry != null) {</span>
+<span class="fc" id="L156">            source.entries.add(entry);</span>
+<span class="fc bfc" id="L157" title="All 2 branches covered.">            if (entry instanceof RuleDefinition rule) warnRepeatedPattern(source, rule);</span>
+        }
+<span class="pc bpc" id="L159" title="1 of 4 branches missed.">        if (!header.kind().equals(&quot;rule&quot;) &amp;&amp; !source.attributes.isEmpty()) {</span>
+<span class="nc" id="L160">            sourceError(source, lineNumber, &quot;Attributes apply only to rules&quot;);</span>
+        }
+<span class="fc" id="L162">        source.attributes.clear();</span>
+<span class="fc" id="L163">    }</span>
+
+    private Map&lt;String, Object&gt; readProperties(SourceState source, RuleDeclarationSyntax.Header header) {
+<span class="fc" id="L166">        Map&lt;String, Object&gt; properties = new LinkedHashMap&lt;&gt;();</span>
+<span class="fc bfc" id="L167" title="All 2 branches covered.">        if (!header.equation().isEmpty()) properties.put(&quot;equation&quot;, header.equation());</span>
+<span class="fc bfc" id="L168" title="All 2 branches covered.">        while (source.index &lt; source.lines.size()) {</span>
+<span class="fc" id="L169">            String line = source.lines.get(source.index).trim();</span>
+<span class="fc bfc" id="L170" title="All 2 branches covered.">            if (isCommentOrEmpty(line)) {</span>
+<span class="fc" id="L171">                source.index++;</span>
+<span class="fc" id="L172">                continue;</span>
             }
-<span class="fc" id="L42">            Matcher header = HEADER.matcher(line);</span>
-<span class="fc bfc" id="L43" title="All 2 branches covered.">            if (!header.matches()) {</span>
-<span class="fc" id="L44">                diagnostics.add(new RuleFileDiagnostic(path, index + 1, Severity.ERROR,</span>
-                    &quot;Expected 'rule &lt;id&gt;:', 'macro &lt;id&gt;:' or 'profile &lt;id&gt;:'&quot;));
-<span class="fc" id="L46">                index++;</span>
-<span class="fc" id="L47">                continue;</span>
+<span class="fc bfc" id="L174" title="All 2 branches covered.">            if (RuleDeclarationSyntax.startsDeclaration(line)) break;</span>
+<span class="fc" id="L175">            readProperty(source, header.kind(), properties, line);</span>
+<span class="fc" id="L176">        }</span>
+<span class="fc" id="L177">        return properties;</span>
+    }
+
+    private void readProperty(SourceState source, String kind, Map&lt;String, Object&gt; properties, String line) {
+<span class="fc" id="L181">        Matcher property = PROPERTY.matcher(line);</span>
+<span class="fc bfc" id="L182" title="All 2 branches covered.">        if (!property.matches()) {</span>
+<span class="pc bpc" id="L183" title="3 of 6 branches missed.">            if (kind.equals(&quot;rule&quot;) &amp;&amp; line.contains(&quot;=&quot;) &amp;&amp; !properties.containsKey(&quot;equation&quot;)) {</span>
+<span class="fc" id="L184">                properties.put(&quot;equation&quot;, line);</span>
+            } else {
+<span class="nc" id="L186">                sourceError(source, source.index + 1, &quot;Expected property '&lt;name&gt;: &lt;value&gt;'&quot;);</span>
             }
-<span class="fc" id="L49">            String kind = header.group(1);</span>
-<span class="fc" id="L50">            String id = header.group(2);</span>
-<span class="fc" id="L51">            int lineNumber = index + 1;</span>
-<span class="pc bpc" id="L52" title="1 of 2 branches missed.">            if (!ids.add(id)) {</span>
-<span class="nc" id="L53">                diagnostics.add(new RuleFileDiagnostic(path, lineNumber, Severity.ERROR,</span>
-                    &quot;Duplicate entry id '&quot; + id + &quot;'&quot;));
+<span class="fc" id="L188">            source.index++;</span>
+<span class="fc" id="L189">            return;</span>
+        }
+<span class="fc" id="L191">        String key = property.group(1);</span>
+<span class="fc" id="L192">        String value = property.group(2).trim();</span>
+<span class="fc bfc" id="L193" title="All 2 branches covered.">        if (properties.containsKey(key)) {</span>
+<span class="fc" id="L194">            sourceError(source, source.index + 1, &quot;Duplicate property '&quot; + key + &quot;'&quot;);</span>
+        }
+<span class="fc" id="L196">        source.index++;</span>
+<span class="fc bfc" id="L197" title="All 2 branches covered.">        if (value.isEmpty()) {</span>
+<span class="fc" id="L198">            properties.putIfAbsent(key, readListItems(source));</span>
+        } else {
+<span class="fc" id="L200">            properties.putIfAbsent(key, stripQuotes(value));</span>
+        }
+<span class="fc" id="L202">    }</span>
+
+    private List&lt;LineItem&gt; readListItems(SourceState source) {
+<span class="fc" id="L205">        List&lt;LineItem&gt; items = new ArrayList&lt;&gt;();</span>
+<span class="fc bfc" id="L206" title="All 2 branches covered.">        while (source.index &lt; source.lines.size()) {</span>
+<span class="fc" id="L207">            String line = source.lines.get(source.index).trim();</span>
+<span class="fc bfc" id="L208" title="All 2 branches covered.">            if (isCommentOrEmpty(line)) {</span>
+<span class="fc" id="L209">                source.index++;</span>
+<span class="fc" id="L210">                continue;</span>
             }
-<span class="fc" id="L56">            index++;</span>
-<span class="fc" id="L57">            Map&lt;String, Object&gt; properties = new LinkedHashMap&lt;&gt;();</span>
-<span class="fc bfc" id="L58" title="All 2 branches covered.">            while (index &lt; lines.size()) {</span>
-<span class="fc" id="L59">                String raw = lines.get(index);</span>
-<span class="fc" id="L60">                String trimmed = raw.trim();</span>
-<span class="pc bpc" id="L61" title="2 of 4 branches missed.">                if (trimmed.isEmpty() || trimmed.startsWith(&quot;#&quot;)) {</span>
-<span class="nc" id="L62">                    index++;</span>
-<span class="nc" id="L63">                    continue;</span>
+<span class="fc bfc" id="L212" title="All 2 branches covered.">            if (!line.startsWith(&quot;-&quot;)) break;</span>
+<span class="fc" id="L213">            items.add(new LineItem(source.index + 1, stripQuotes(line.substring(1).trim())));</span>
+<span class="fc" id="L214">            source.index++;</span>
+<span class="fc" id="L215">        }</span>
+<span class="fc" id="L216">        return List.copyOf(items);</span>
+    }
+
+    private void warnRepeatedPattern(SourceState source, RuleDefinition rule) {
+<span class="fc" id="L220">        String existing = source.signatures.putIfAbsent(rule.pattern(), rule.id());</span>
+<span class="fc bfc" id="L221" title="All 2 branches covered.">        if (existing != null) {</span>
+<span class="fc" id="L222">            source.diagnostics.add(new RuleFileDiagnostic(source.path, rule.line(), Severity.WARNING,</span>
+<span class="fc" id="L223">                &quot;Rule '&quot; + rule.id() + &quot;' has the same source pattern as '&quot; + existing + &quot;'&quot;));</span>
+        }
+<span class="fc" id="L225">    }</span>
+
+    private void sourceError(SourceState source, int line, String message) {
+<span class="fc" id="L228">        source.diagnostics.add(new RuleFileDiagnostic(source.path, line, Severity.ERROR, message));</span>
+<span class="fc" id="L229">    }</span>
+
+    /** Mutable cursor and per-file scope, owned by a single parse invocation. */
+    private static final class SourceState {
+        private final Path path;
+        private final List&lt;String&gt; lines;
+        private final List&lt;ImportDirective&gt; imports;
+<span class="fc" id="L236">        private final List&lt;Entry&gt; entries = new ArrayList&lt;&gt;();</span>
+<span class="fc" id="L237">        private final List&lt;RuleFileDiagnostic&gt; diagnostics = new ArrayList&lt;&gt;();</span>
+<span class="fc" id="L238">        private final Set&lt;String&gt; ids = new LinkedHashSet&lt;&gt;();</span>
+<span class="fc" id="L239">        private final Map&lt;String, String&gt; signatures = new LinkedHashMap&lt;&gt;();</span>
+<span class="fc" id="L240">        private final List&lt;String&gt; namespaces = new ArrayList&lt;&gt;();</span>
+<span class="fc" id="L241">        private final List&lt;String&gt; attributes = new ArrayList&lt;&gt;();</span>
+        private int index;
+
+<span class="fc" id="L244">        private SourceState(Path path, List&lt;String&gt; lines, List&lt;ImportDirective&gt; imports) {</span>
+<span class="fc" id="L245">            this.path = path;</span>
+<span class="fc" id="L246">            this.lines = lines;</span>
+<span class="fc" id="L247">            this.imports = imports;</span>
+<span class="fc" id="L248">        }</span>
+    }
+
+<span class="fc" id="L251">    private record ImportDirective(int line, String path) { }</span>
+
+<span class="fc" id="L253">    private record EntryLocation(Path path, int line) { }</span>
+
+    private final class PackageReader {
+        private final Path requestedPath;
+        private final Path entryPath;
+        private final Path rootDirectory;
+<span class="fc" id="L259">        private final List&lt;Entry&gt; entries = new ArrayList&lt;&gt;();</span>
+<span class="fc" id="L260">        private final List&lt;RuleFileDiagnostic&gt; diagnostics = new ArrayList&lt;&gt;();</span>
+<span class="fc" id="L261">        private final Map&lt;Entry, Path&gt; sources = new IdentityHashMap&lt;&gt;();</span>
+<span class="fc" id="L262">        private final Map&lt;String, EntryLocation&gt; ids = new LinkedHashMap&lt;&gt;();</span>
+<span class="fc" id="L263">        private final Set&lt;Path&gt; seen = new LinkedHashSet&lt;&gt;();</span>
+<span class="fc" id="L264">        private final Set&lt;Path&gt; active = new LinkedHashSet&lt;&gt;();</span>
+<span class="fc" id="L265">        private final List&lt;Path&gt; files = new ArrayList&lt;&gt;();</span>
+        private long sourceBytes;
+
+<span class="fc" id="L268">        private PackageReader(Path requestedPath, Path entryPath) {</span>
+<span class="fc" id="L269">            this.requestedPath = requestedPath;</span>
+<span class="fc" id="L270">            this.entryPath = entryPath;</span>
+<span class="fc" id="L271">            this.rootDirectory = entryPath.getParent();</span>
+<span class="fc" id="L272">        }</span>
+
+        private RulePackage read() throws IOException {
+<span class="fc" id="L275">            expand(entryPath, entryPath, 1, 1);</span>
+<span class="fc" id="L276">            return new RulePackage(requestedPath, entries, diagnostics, sources, files);</span>
+        }
+
+        private void expand(Path source, Path importer, int importLine, int depth) throws IOException {
+<span class="fc bfc" id="L280" title="All 2 branches covered.">            if (active.contains(source)) {</span>
+<span class="fc" id="L281">                error(importer, importLine, &quot;Import cycle: &quot; + active + &quot; -&gt; &quot; + source);</span>
+<span class="fc" id="L282">                return;</span>
+            }
+<span class="fc bfc" id="L284" title="All 2 branches covered.">            if (seen.contains(source)) return;</span>
+<span class="fc bfc" id="L285" title="All 2 branches covered.">            if (depth &gt; MAX_IMPORT_DEPTH) {</span>
+<span class="fc" id="L286">                error(importer, importLine, &quot;Import depth exceeds &quot; + MAX_IMPORT_DEPTH);</span>
+<span class="fc" id="L287">                return;</span>
+            }
+<span class="fc bfc" id="L289" title="All 2 branches covered.">            if (seen.size() &gt;= MAX_PACKAGE_FILES) {</span>
+<span class="fc" id="L290">                error(importer, importLine, &quot;Package file count exceeds &quot; + MAX_PACKAGE_FILES);</span>
+<span class="fc" id="L291">                return;</span>
+            }
+<span class="fc" id="L293">            seen.add(source);</span>
+            List&lt;String&gt; lines;
+            try {
+<span class="fc bfc" id="L296" title="All 2 branches covered.">                if (!Files.isRegularFile(source)) throw new IOException(&quot;Not a regular file: &quot; + source);</span>
+<span class="fc" id="L297">                long size = Files.size(source);</span>
+<span class="fc bfc" id="L298" title="All 2 branches covered.">                if (size &gt; MAX_FILE_BYTES) {</span>
+<span class="fc" id="L299">                    error(importer, importLine, &quot;Rule file byte limit exceeds &quot; + MAX_FILE_BYTES + &quot;: &quot; + source);</span>
+<span class="fc" id="L300">                    return;</span>
                 }
-<span class="fc bfc" id="L65" title="All 2 branches covered.">                if (HEADER.matcher(trimmed).matches()) {</span>
-<span class="fc" id="L66">                    break;</span>
+<span class="fc" id="L302">                long remaining = MAX_PACKAGE_BYTES - sourceBytes;</span>
+<span class="fc bfc" id="L303" title="All 2 branches covered.">                if (size &gt; remaining) {</span>
+<span class="fc" id="L304">                    error(importer, importLine, &quot;Rule package byte limit exceeds &quot; + MAX_PACKAGE_BYTES);</span>
+<span class="fc" id="L305">                    sourceBytes = MAX_PACKAGE_BYTES;</span>
+<span class="fc" id="L306">                    return;</span>
                 }
-<span class="fc" id="L68">                Matcher property = PROPERTY.matcher(trimmed);</span>
-<span class="pc bpc" id="L69" title="1 of 2 branches missed.">                if (!property.matches()) {</span>
-<span class="nc" id="L70">                    diagnostics.add(new RuleFileDiagnostic(path, index + 1, Severity.ERROR,</span>
-                        &quot;Expected property '&lt;name&gt;: &lt;value&gt;'&quot;));
-<span class="nc" id="L72">                    index++;</span>
-<span class="nc" id="L73">                    continue;</span>
+                byte[] bytes;
+<span class="fc" id="L309">                try (var input = Files.newInputStream(source)) {</span>
+<span class="fc" id="L310">                    bytes = input.readNBytes((int) Math.min(MAX_FILE_BYTES, remaining) + 1);</span>
                 }
-<span class="fc" id="L75">                String key = property.group(1);</span>
-<span class="fc" id="L76">                String value = property.group(2).trim();</span>
-<span class="fc bfc" id="L77" title="All 2 branches covered.">                if (value.isEmpty()) {</span>
-<span class="fc" id="L78">                    List&lt;LineItem&gt; items = new ArrayList&lt;&gt;();</span>
-<span class="fc" id="L79">                    int listIndex = index + 1;</span>
-<span class="fc bfc" id="L80" title="All 2 branches covered.">                    while (listIndex &lt; lines.size()) {</span>
-<span class="fc" id="L81">                        String listLine = lines.get(listIndex).trim();</span>
-<span class="pc bpc" id="L82" title="2 of 4 branches missed.">                        if (listLine.isEmpty() || listLine.startsWith(&quot;#&quot;)) {</span>
-<span class="nc" id="L83">                            listIndex++;</span>
-<span class="nc" id="L84">                            continue;</span>
-                        }
-<span class="fc bfc" id="L86" title="All 2 branches covered.">                        if (!listLine.startsWith(&quot;-&quot;)) {</span>
-<span class="fc" id="L87">                            break;</span>
-                        }
-<span class="fc" id="L89">                        items.add(new LineItem(listIndex + 1, stripQuotes(listLine.substring(1).trim())));</span>
-<span class="fc" id="L90">                        listIndex++;</span>
-<span class="fc" id="L91">                    }</span>
-<span class="fc" id="L92">                    properties.put(key, List.copyOf(items));</span>
-<span class="fc" id="L93">                    index = listIndex;</span>
-<span class="fc" id="L94">                    continue;</span>
+<span class="pc bpc" id="L312" title="1 of 2 branches missed.">                if (bytes.length &gt; MAX_FILE_BYTES) {</span>
+<span class="nc" id="L313">                    error(importer, importLine, &quot;Rule file byte limit exceeds &quot; + MAX_FILE_BYTES + &quot;: &quot; + source);</span>
+<span class="nc" id="L314">                    return;</span>
                 }
-<span class="fc" id="L96">                properties.put(key, stripQuotes(value));</span>
-<span class="fc" id="L97">                index++;</span>
-<span class="fc" id="L98">            }</span>
-<span class="fc bfc" id="L99" title="All 2 branches covered.">            if (&quot;rule&quot;.equals(kind)) {</span>
-<span class="fc" id="L100">                RuleDefinition rule = buildRule(path, lineNumber, id, properties, diagnostics);</span>
-<span class="fc bfc" id="L101" title="All 2 branches covered.">                if (rule != null) {</span>
-<span class="fc" id="L102">                    entries.add(rule);</span>
-<span class="fc" id="L103">                    String signature = rule.pattern();</span>
-<span class="fc" id="L104">                    String existing = signatures.putIfAbsent(signature, rule.id());</span>
-<span class="pc bpc" id="L105" title="1 of 2 branches missed.">                    if (existing != null) {</span>
-<span class="nc" id="L106">                        diagnostics.add(new RuleFileDiagnostic(path, lineNumber, Severity.WARNING,</span>
-<span class="nc" id="L107">                            &quot;Rule '&quot; + rule.id() + &quot;' has the same source pattern as '&quot; + existing + &quot;'&quot;));</span>
+<span class="pc bpc" id="L316" title="1 of 2 branches missed.">                if (bytes.length &gt; remaining) {</span>
+<span class="nc" id="L317">                    error(importer, importLine, &quot;Rule package byte limit exceeds &quot; + MAX_PACKAGE_BYTES);</span>
+<span class="nc" id="L318">                    sourceBytes = MAX_PACKAGE_BYTES;</span>
+<span class="nc" id="L319">                    return;</span>
+                }
+<span class="fc" id="L321">                sourceBytes += bytes.length;</span>
+<span class="fc" id="L322">                lines = StandardCharsets.UTF_8.newDecoder().decode(ByteBuffer.wrap(bytes))</span>
+<span class="fc" id="L323">                    .toString().lines().toList();</span>
+<span class="fc" id="L324">            } catch (IOException ex) {</span>
+<span class="pc bpc" id="L325" title="1 of 2 branches missed.">                if (depth == 1) throw ex;</span>
+<span class="fc" id="L326">                error(importer, importLine, &quot;Could not read imported rule file &quot; + source + &quot;: &quot; + ex.getMessage());</span>
+<span class="fc" id="L327">                return;</span>
+<span class="fc" id="L328">            }</span>
+<span class="fc" id="L329">            files.add(source);</span>
+<span class="fc" id="L330">            active.add(source);</span>
+            try {
+<span class="fc" id="L332">                List&lt;ImportDirective&gt; imports = new ArrayList&lt;&gt;();</span>
+<span class="fc" id="L333">                RulePackage local = parse(source, lines, imports);</span>
+<span class="fc" id="L334">                diagnostics.addAll(local.diagnostics());</span>
+<span class="fc" id="L335">                int nextImport = 0;</span>
+<span class="fc bfc" id="L336" title="All 2 branches covered.">                for (Entry entry : local.entries()) {</span>
+<span class="fc bfc" id="L337" title="All 4 branches covered.">                    while (nextImport &lt; imports.size() &amp;&amp; imports.get(nextImport).line() &lt; entry.line()) {</span>
+<span class="fc" id="L338">                        expandImport(source, imports.get(nextImport++), depth);</span>
                     }
-                }
-<span class="fc bfc" id="L110" title="All 2 branches covered.">            } else if (&quot;macro&quot;.equals(kind)) {</span>
-<span class="fc" id="L111">                MacroDefinition macro = buildMacro(path, lineNumber, id, properties, diagnostics);</span>
-<span class="fc bfc" id="L112" title="All 2 branches covered.">                if (macro != null) {</span>
-<span class="fc" id="L113">                    entries.add(macro);</span>
-                }
-<span class="fc" id="L115">            } else {</span>
-<span class="fc" id="L116">                ProfileDefinition profile = buildProfile(path, lineNumber, id, properties, diagnostics);</span>
-<span class="pc bpc" id="L117" title="1 of 2 branches missed.">                if (profile != null) {</span>
-<span class="fc" id="L118">                        entries.add(profile);</span>
-                }
+<span class="fc" id="L340">                    EntryLocation previous = ids.putIfAbsent(entry.id(), new EntryLocation(source, entry.line()));</span>
+<span class="pc bpc" id="L341" title="1 of 4 branches missed.">                    if (previous != null &amp;&amp; !previous.path().equals(source)) {</span>
+<span class="fc" id="L342">                        error(source, entry.line(), &quot;Duplicate entry id '&quot; + entry.id()</span>
+<span class="fc" id="L343">                            + &quot;'; first declared at &quot; + previous.path() + &quot;:&quot; + previous.line());</span>
+                    }
+<span class="fc" id="L345">                    entries.add(entry);</span>
+<span class="fc" id="L346">                    sources.put(entry, source);</span>
+<span class="fc" id="L347">                }</span>
+<span class="fc bfc" id="L348" title="All 2 branches covered.">                while (nextImport &lt; imports.size()) expandImport(source, imports.get(nextImport++), depth);</span>
+            } finally {
+<span class="fc" id="L350">                active.remove(source);</span>
             }
-<span class="fc" id="L121">        }</span>
-<span class="fc" id="L122">        return new RulePackage(path, entries, diagnostics);</span>
+<span class="fc" id="L352">        }</span>
+
+        private void expandImport(Path importer, ImportDirective declaration, int depth) throws IOException {
+            Path relative;
+            try {
+<span class="fc" id="L357">                relative = Path.of(declaration.path());</span>
+<span class="nc" id="L358">            } catch (InvalidPathException ex) {</span>
+<span class="nc" id="L359">                error(importer, declaration.line(), &quot;Invalid import path: &quot; + ex.getMessage());</span>
+<span class="nc" id="L360">                return;</span>
+<span class="fc" id="L361">            }</span>
+<span class="fc bfc" id="L362" title="All 4 branches covered.">            if (relative.isAbsolute() || declaration.path().matches(&quot;^[A-Za-z]:.*&quot;)</span>
+<span class="pc bpc" id="L363" title="1 of 2 branches missed.">                    || declaration.path().contains(&quot;\\&quot;)) {</span>
+<span class="fc" id="L364">                error(importer, declaration.line(), &quot;Imports require relative paths with '/' separators&quot;);</span>
+<span class="fc" id="L365">                return;</span>
+            }
+<span class="fc" id="L367">            Path candidate = importer.getParent().resolve(relative).normalize();</span>
+<span class="fc bfc" id="L368" title="All 2 branches covered.">            if (!candidate.startsWith(rootDirectory)) {</span>
+<span class="fc" id="L369">                error(importer, declaration.line(), &quot;Import must stay within the entry file directory: &quot; + declaration.path());</span>
+<span class="fc" id="L370">                return;</span>
+            }
+<span class="fc" id="L372">            Path component = rootDirectory;</span>
+<span class="fc bfc" id="L373" title="All 2 branches covered.">            for (Path name : rootDirectory.relativize(candidate)) {</span>
+<span class="fc" id="L374">                component = component.resolve(name);</span>
+<span class="fc bfc" id="L375" title="All 2 branches covered.">                if (Files.isSymbolicLink(component)) {</span>
+<span class="fc" id="L376">                    error(importer, declaration.line(), &quot;Symlinked import paths are not supported: &quot; + declaration.path());</span>
+<span class="fc" id="L377">                    return;</span>
+                }
+<span class="fc" id="L379">            }</span>
+            Path real;
+            try {
+<span class="fc" id="L382">                real = candidate.toRealPath();</span>
+<span class="fc" id="L383">            } catch (IOException ex) {</span>
+<span class="fc" id="L384">                error(importer, declaration.line(), &quot;Could not read imported rule file &quot; + candidate + &quot;: &quot; + ex.getMessage());</span>
+<span class="fc" id="L385">                return;</span>
+<span class="fc" id="L386">            }</span>
+<span class="pc bpc" id="L387" title="1 of 2 branches missed.">            if (!real.startsWith(rootDirectory)) {</span>
+<span class="nc" id="L388">                error(importer, declaration.line(), &quot;Import must stay within the entry file directory: &quot; + declaration.path());</span>
+<span class="nc" id="L389">                return;</span>
+            }
+<span class="fc" id="L391">            expand(real, importer, declaration.line(), depth + 1);</span>
+<span class="fc" id="L392">        }</span>
+
+        private void error(Path path, int line, String message) {
+<span class="fc" id="L395">            diagnostics.add(new RuleFileDiagnostic(path, line, Severity.ERROR, message));</span>
+<span class="fc" id="L396">        }</span>
+    }
+
+    private static boolean isCommentOrEmpty(String line) {
+<span class="pc bpc" id="L400" title="1 of 6 branches missed.">        return line.isEmpty() || line.startsWith(&quot;#&quot;) || line.startsWith(&quot;--&quot;);</span>
     }
 
     private RuleDefinition buildRule(
@@ -127,22 +405,44 @@ import java.util.regex.Pattern;
         int lineNumber,
         String id,
         Map&lt;String, Object&gt; properties,
-        List&lt;RuleFileDiagnostic&gt; diagnostics
+        List&lt;RuleFileDiagnostic&gt; diagnostics,
+        RuleDeclarationSyntax.Header header,
+        List&lt;String&gt; attributes
     ) {
-<span class="fc" id="L132">        String pattern = stringProperty(&quot;pattern&quot;, properties, path, lineNumber, diagnostics);</span>
-<span class="fc" id="L133">        String replace = stringProperty(&quot;replace&quot;, properties, path, lineNumber, diagnostics);</span>
-<span class="pc bpc" id="L134" title="1 of 4 branches missed.">        if (pattern == null || replace == null) {</span>
-<span class="fc" id="L135">            return null;</span>
+<span class="pc bpc" id="L412" title="1 of 4 branches missed.">        boolean typed = header.typed() || properties.containsKey(&quot;equation&quot;);</span>
+<span class="fc bfc" id="L413" title="All 2 branches covered.">        if (properties.get(&quot;equation&quot;) instanceof String equation) {</span>
+<span class="fc" id="L414">            int separator = equation.indexOf('=');</span>
+<span class="pc bpc" id="L415" title="2 of 4 branches missed.">            if (separator &lt;= 0 || separator == equation.length() - 1</span>
+<span class="pc bpc" id="L416" title="1 of 2 branches missed.">                    || equation.indexOf('=', separator + 1) &gt;= 0</span>
+<span class="pc bpc" id="L417" title="2 of 4 branches missed.">                    || properties.containsKey(&quot;pattern&quot;) || properties.containsKey(&quot;replace&quot;)) {</span>
+<span class="nc" id="L418">                diagnostics.add(new RuleFileDiagnostic(path, lineNumber, Severity.ERROR,</span>
+                    &quot;Use exactly one equality, without additional pattern/replace fields&quot;));
+<span class="nc" id="L420">                return null;</span>
+            }
+<span class="fc" id="L422">            properties.put(&quot;pattern&quot;, equation.substring(0, separator).trim());</span>
+<span class="fc" id="L423">            properties.put(&quot;replace&quot;, equation.substring(separator + 1).trim());</span>
         }
-<span class="fc" id="L137">        List&lt;String&gt; tags = listProperty(&quot;tags&quot;, properties);</span>
-<span class="fc" id="L138">        List&lt;RuleCondition&gt; conditions = conditionProperty(&quot;conditions&quot;, properties, path, lineNumber, diagnostics);</span>
-<span class="fc" id="L139">        String explanation = stringOrDefault(&quot;explanation&quot;, properties, &quot;&quot;);</span>
-<span class="fc" id="L140">        String difficulty = stringOrDefault(&quot;difficulty&quot;, properties, &quot;unspecified&quot;);</span>
-<span class="fc" id="L141">        RuleDirection direction = parseDirection(path, lineNumber, stringOrDefault(&quot;direction&quot;, properties, &quot;forward&quot;), diagnostics);</span>
-<span class="fc" id="L142">        int priority = intOrDefault(path, lineNumber, &quot;priority&quot;, properties, 0, diagnostics);</span>
-<span class="fc" id="L143">        validateKnownProperties(path, lineNumber, properties,</span>
-<span class="fc" id="L144">            Set.of(&quot;pattern&quot;, &quot;replace&quot;, &quot;tags&quot;, &quot;conditions&quot;, &quot;explanation&quot;, &quot;difficulty&quot;, &quot;direction&quot;, &quot;priority&quot;), diagnostics);</span>
-<span class="fc" id="L145">        return new RuleDefinition(id, lineNumber, pattern, replace, direction, priority, tags, conditions, explanation, difficulty);</span>
+<span class="fc" id="L425">        String pattern = stringProperty(&quot;pattern&quot;, properties, path, lineNumber, diagnostics);</span>
+<span class="fc" id="L426">        String replace = stringProperty(&quot;replace&quot;, properties, path, lineNumber, diagnostics);</span>
+<span class="pc bpc" id="L427" title="1 of 4 branches missed.">        if (pattern == null || replace == null) {</span>
+<span class="fc" id="L428">            return null;</span>
+        }
+<span class="fc" id="L430">        Set&lt;String&gt; mergedTags = new LinkedHashSet&lt;&gt;(attributes);</span>
+<span class="fc" id="L431">        mergedTags.addAll(listProperty(&quot;tags&quot;, properties));</span>
+<span class="fc" id="L432">        List&lt;String&gt; tags = List.copyOf(mergedTags);</span>
+<span class="fc" id="L433">        List&lt;RuleCondition&gt; conditions = conditionProperty(&quot;conditions&quot;, properties, path, lineNumber, diagnostics);</span>
+<span class="fc" id="L434">        String explanation = stringOrDefault(&quot;explanation&quot;, properties, &quot;&quot;);</span>
+<span class="fc" id="L435">        String difficulty = stringOrDefault(&quot;difficulty&quot;, properties, &quot;unspecified&quot;);</span>
+<span class="fc" id="L436">        RuleDirection direction = parseDirection(path, lineNumber, stringOrDefault(&quot;direction&quot;, properties, &quot;forward&quot;), diagnostics);</span>
+<span class="fc" id="L437">        int priority = intOrDefault(path, lineNumber, &quot;priority&quot;, properties, 0, diagnostics);</span>
+<span class="fc" id="L438">        validateKnownProperties(path, lineNumber, properties,</span>
+<span class="fc" id="L439">            Set.of(&quot;pattern&quot;, &quot;replace&quot;, &quot;equation&quot;, &quot;tags&quot;, &quot;conditions&quot;, &quot;explanation&quot;, &quot;difficulty&quot;, &quot;direction&quot;, &quot;priority&quot;), diagnostics);</span>
+<span class="fc bfc" id="L440" title="All 2 branches covered.">        for (String forbidden : List.of(&quot;proof&quot;, &quot;proof_status&quot;, &quot;verified&quot;, &quot;equivalence_preserving&quot;)) {</span>
+<span class="pc bpc" id="L441" title="1 of 2 branches missed.">            if (properties.containsKey(forbidden)) diagnostics.add(new RuleFileDiagnostic(path, lineNumber,</span>
+                Severity.ERROR, &quot;A declaration cannot assign proof authority through '&quot; + forbidden + &quot;'&quot;));
+<span class="fc" id="L443">        }</span>
+<span class="fc" id="L444">        return new RuleDefinition(id, lineNumber, pattern, replace, direction, priority, tags, conditions,</span>
+<span class="fc" id="L445">            explanation, difficulty, header.parameters(), header.hypotheses(), typed);</span>
     }
 
     private MacroDefinition buildMacro(
@@ -152,18 +452,18 @@ import java.util.regex.Pattern;
         Map&lt;String, Object&gt; properties,
         List&lt;RuleFileDiagnostic&gt; diagnostics
     ) {
-<span class="fc" id="L155">        String input = stringProperty(&quot;input&quot;, properties, path, lineNumber, diagnostics);</span>
-<span class="fc" id="L156">        String output = stringProperty(&quot;output&quot;, properties, path, lineNumber, diagnostics);</span>
-<span class="pc bpc" id="L157" title="1 of 4 branches missed.">        if (input == null || output == null) {</span>
-<span class="fc" id="L158">            return null;</span>
+<span class="fc" id="L455">        String input = stringProperty(&quot;input&quot;, properties, path, lineNumber, diagnostics);</span>
+<span class="fc" id="L456">        String output = stringProperty(&quot;output&quot;, properties, path, lineNumber, diagnostics);</span>
+<span class="pc bpc" id="L457" title="1 of 4 branches missed.">        if (input == null || output == null) {</span>
+<span class="fc" id="L458">            return null;</span>
         }
-<span class="fc" id="L160">        List&lt;String&gt; tags = listProperty(&quot;tags&quot;, properties);</span>
-<span class="fc" id="L161">        String explanation = stringOrDefault(&quot;explanation&quot;, properties, &quot;&quot;);</span>
-<span class="fc" id="L162">        int priority = intOrDefault(path, lineNumber, &quot;priority&quot;, properties, 0, diagnostics);</span>
-<span class="fc" id="L163">        String difficulty = stringOrDefault(&quot;difficulty&quot;, properties, &quot;unspecified&quot;);</span>
-<span class="fc" id="L164">        validateKnownProperties(path, lineNumber, properties,</span>
-<span class="fc" id="L165">            Set.of(&quot;input&quot;, &quot;output&quot;, &quot;tags&quot;, &quot;explanation&quot;, &quot;priority&quot;, &quot;difficulty&quot;), diagnostics);</span>
-<span class="fc" id="L166">        return new MacroDefinition(id, lineNumber, input, output, explanation, tags, priority, difficulty);</span>
+<span class="fc" id="L460">        List&lt;String&gt; tags = listProperty(&quot;tags&quot;, properties);</span>
+<span class="fc" id="L461">        String explanation = stringOrDefault(&quot;explanation&quot;, properties, &quot;&quot;);</span>
+<span class="fc" id="L462">        int priority = intOrDefault(path, lineNumber, &quot;priority&quot;, properties, 0, diagnostics);</span>
+<span class="fc" id="L463">        String difficulty = stringOrDefault(&quot;difficulty&quot;, properties, &quot;unspecified&quot;);</span>
+<span class="fc" id="L464">        validateKnownProperties(path, lineNumber, properties,</span>
+<span class="fc" id="L465">            Set.of(&quot;input&quot;, &quot;output&quot;, &quot;tags&quot;, &quot;explanation&quot;, &quot;priority&quot;, &quot;difficulty&quot;), diagnostics);</span>
+<span class="fc" id="L466">        return new MacroDefinition(id, lineNumber, input, output, explanation, tags, priority, difficulty);</span>
     }
 
     private ProfileDefinition buildProfile(
@@ -173,24 +473,24 @@ import java.util.regex.Pattern;
         Map&lt;String, Object&gt; properties,
         List&lt;RuleFileDiagnostic&gt; diagnostics
     ) {
-<span class="fc" id="L176">        List&lt;String&gt; enableTags = listProperty(&quot;enable_tags&quot;, properties);</span>
-<span class="fc" id="L177">        List&lt;String&gt; disableTags = listProperty(&quot;disable_tags&quot;, properties);</span>
-<span class="fc" id="L178">        List&lt;String&gt; whitelist = combinedListProperty(properties, &quot;whitelist&quot;, &quot;enable_rules&quot;);</span>
-<span class="fc" id="L179">        List&lt;String&gt; blacklist = combinedListProperty(properties, &quot;blacklist&quot;, &quot;disable_rules&quot;);</span>
-<span class="fc" id="L180">        validateKnownProperties(path, lineNumber, properties,</span>
-<span class="fc" id="L181">            Set.of(&quot;enable_tags&quot;, &quot;disable_tags&quot;, &quot;whitelist&quot;, &quot;blacklist&quot;, &quot;enable_rules&quot;, &quot;disable_rules&quot;),</span>
+<span class="fc" id="L476">        List&lt;String&gt; enableTags = listProperty(&quot;enable_tags&quot;, properties);</span>
+<span class="fc" id="L477">        List&lt;String&gt; disableTags = listProperty(&quot;disable_tags&quot;, properties);</span>
+<span class="fc" id="L478">        List&lt;String&gt; whitelist = combinedListProperty(properties, &quot;whitelist&quot;, &quot;enable_rules&quot;);</span>
+<span class="fc" id="L479">        List&lt;String&gt; blacklist = combinedListProperty(properties, &quot;blacklist&quot;, &quot;disable_rules&quot;);</span>
+<span class="fc" id="L480">        validateKnownProperties(path, lineNumber, properties,</span>
+<span class="fc" id="L481">            Set.of(&quot;enable_tags&quot;, &quot;disable_tags&quot;, &quot;whitelist&quot;, &quot;blacklist&quot;, &quot;enable_rules&quot;, &quot;disable_rules&quot;),</span>
             diagnostics);
-<span class="fc bfc" id="L183" title="All 2 branches covered.">        for (String ruleId : whitelist) {</span>
-<span class="fc bfc" id="L184" title="All 2 branches covered.">            if (blacklist.contains(ruleId)) {</span>
-<span class="fc" id="L185">                diagnostics.add(new RuleFileDiagnostic(path, lineNumber, Severity.WARNING,</span>
+<span class="fc bfc" id="L483" title="All 2 branches covered.">        for (String ruleId : whitelist) {</span>
+<span class="fc bfc" id="L484" title="All 2 branches covered.">            if (blacklist.contains(ruleId)) {</span>
+<span class="fc" id="L485">                diagnostics.add(new RuleFileDiagnostic(path, lineNumber, Severity.WARNING,</span>
                     &quot;Profile '&quot; + id + &quot;' lists '&quot; + ruleId + &quot;' in both whitelist and blacklist; blacklist wins&quot;));
             }
-<span class="fc" id="L188">        }</span>
-<span class="pc bpc" id="L189" title="4 of 8 branches missed.">        if (enableTags.isEmpty() &amp;&amp; disableTags.isEmpty() &amp;&amp; whitelist.isEmpty() &amp;&amp; blacklist.isEmpty()) {</span>
-<span class="nc" id="L190">            diagnostics.add(new RuleFileDiagnostic(path, lineNumber, Severity.WARNING,</span>
+<span class="fc" id="L488">        }</span>
+<span class="pc bpc" id="L489" title="4 of 8 branches missed.">        if (enableTags.isEmpty() &amp;&amp; disableTags.isEmpty() &amp;&amp; whitelist.isEmpty() &amp;&amp; blacklist.isEmpty()) {</span>
+<span class="nc" id="L490">            diagnostics.add(new RuleFileDiagnostic(path, lineNumber, Severity.WARNING,</span>
                 &quot;Profile '&quot; + id + &quot;' has no tag or rule-id filters and has no effect&quot;));
         }
-<span class="fc" id="L193">        return new ProfileDefinition(id, lineNumber, enableTags, disableTags, whitelist, blacklist);</span>
+<span class="fc" id="L493">        return new ProfileDefinition(id, lineNumber, enableTags, disableTags, whitelist, blacklist);</span>
     }
 
     private void validateKnownProperties(
@@ -200,13 +500,13 @@ import java.util.regex.Pattern;
         Set&lt;String&gt; known,
         List&lt;RuleFileDiagnostic&gt; diagnostics
     ) {
-<span class="fc bfc" id="L203" title="All 2 branches covered.">        for (String key : properties.keySet()) {</span>
-<span class="pc bpc" id="L204" title="1 of 2 branches missed.">            if (!known.contains(key)) {</span>
-<span class="nc" id="L205">                diagnostics.add(new RuleFileDiagnostic(path, lineNumber, Severity.WARNING,</span>
+<span class="fc bfc" id="L503" title="All 2 branches covered.">        for (String key : properties.keySet()) {</span>
+<span class="pc bpc" id="L504" title="1 of 2 branches missed.">            if (!known.contains(key)) {</span>
+<span class="nc" id="L505">                diagnostics.add(new RuleFileDiagnostic(path, lineNumber, Severity.WARNING,</span>
                     &quot;Unknown property '&quot; + key + &quot;'&quot;));
             }
-<span class="fc" id="L208">        }</span>
-<span class="fc" id="L209">    }</span>
+<span class="fc" id="L508">        }</span>
+<span class="fc" id="L509">    }</span>
 
     private String stringProperty(
         String key,
@@ -215,18 +515,18 @@ import java.util.regex.Pattern;
         int lineNumber,
         List&lt;RuleFileDiagnostic&gt; diagnostics
     ) {
-<span class="fc" id="L218">        Object value = properties.get(key);</span>
-<span class="pc bpc" id="L219" title="1 of 4 branches missed.">        if (value instanceof String string &amp;&amp; !string.isBlank()) {</span>
-<span class="fc" id="L220">            return string;</span>
+<span class="fc" id="L518">        Object value = properties.get(key);</span>
+<span class="pc bpc" id="L519" title="1 of 4 branches missed.">        if (value instanceof String string &amp;&amp; !string.isBlank()) {</span>
+<span class="fc" id="L520">            return string;</span>
         }
-<span class="fc" id="L222">        diagnostics.add(new RuleFileDiagnostic(path, lineNumber, Severity.ERROR,</span>
+<span class="fc" id="L522">        diagnostics.add(new RuleFileDiagnostic(path, lineNumber, Severity.ERROR,</span>
             &quot;Missing required property '&quot; + key + &quot;'&quot;));
-<span class="fc" id="L224">        return null;</span>
+<span class="fc" id="L524">        return null;</span>
     }
 
     private String stringOrDefault(String key, Map&lt;String, Object&gt; properties, String defaultValue) {
-<span class="fc" id="L228">        Object value = properties.get(key);</span>
-<span class="fc bfc" id="L229" title="All 2 branches covered.">        return value instanceof String string ? string : defaultValue;</span>
+<span class="fc" id="L528">        Object value = properties.get(key);</span>
+<span class="fc bfc" id="L529" title="All 2 branches covered.">        return value instanceof String string ? string : defaultValue;</span>
     }
 
     private int intOrDefault(
@@ -237,58 +537,58 @@ import java.util.regex.Pattern;
         int defaultValue,
         List&lt;RuleFileDiagnostic&gt; diagnostics
     ) {
-<span class="fc" id="L240">        Object value = properties.get(key);</span>
-<span class="fc bfc" id="L241" title="All 2 branches covered.">        if (value == null) {</span>
-<span class="fc" id="L242">            return defaultValue;</span>
+<span class="fc" id="L540">        Object value = properties.get(key);</span>
+<span class="fc bfc" id="L541" title="All 2 branches covered.">        if (value == null) {</span>
+<span class="fc" id="L542">            return defaultValue;</span>
         }
-<span class="pc bpc" id="L244" title="1 of 2 branches missed.">        if (value instanceof String string) {</span>
+<span class="pc bpc" id="L544" title="1 of 2 branches missed.">        if (value instanceof String string) {</span>
             try {
-<span class="fc" id="L246">                return Integer.parseInt(string);</span>
-<span class="nc" id="L247">            } catch (NumberFormatException ex) {</span>
-<span class="nc" id="L248">                diagnostics.add(new RuleFileDiagnostic(path, lineNumber, Severity.ERROR,</span>
+<span class="fc" id="L546">                return Integer.parseInt(string);</span>
+<span class="nc" id="L547">            } catch (NumberFormatException ex) {</span>
+<span class="nc" id="L548">                diagnostics.add(new RuleFileDiagnostic(path, lineNumber, Severity.ERROR,</span>
                     &quot;Property '&quot; + key + &quot;' must be an integer&quot;));
-<span class="nc" id="L250">                return defaultValue;</span>
+<span class="nc" id="L550">                return defaultValue;</span>
             }
         }
-<span class="nc" id="L253">        diagnostics.add(new RuleFileDiagnostic(path, lineNumber, Severity.ERROR,</span>
+<span class="nc" id="L553">        diagnostics.add(new RuleFileDiagnostic(path, lineNumber, Severity.ERROR,</span>
             &quot;Property '&quot; + key + &quot;' must be an integer&quot;));
-<span class="nc" id="L255">        return defaultValue;</span>
+<span class="nc" id="L555">        return defaultValue;</span>
     }
 
     @SuppressWarnings(&quot;unchecked&quot;)
     private List&lt;String&gt; listProperty(String key, Map&lt;String, Object&gt; properties) {
-<span class="fc" id="L260">        Object value = properties.get(key);</span>
-<span class="fc bfc" id="L261" title="All 2 branches covered.">        if (value instanceof List&lt;?&gt; list) {</span>
-<span class="fc" id="L262">            return list.stream()</span>
-<span class="pc bpc" id="L263" title="1 of 2 branches missed.">                .map(item -&gt; item instanceof LineItem li ? li.value() : (String) item)</span>
-<span class="fc" id="L264">                .toList();</span>
+<span class="fc" id="L560">        Object value = properties.get(key);</span>
+<span class="fc bfc" id="L561" title="All 2 branches covered.">        if (value instanceof List&lt;?&gt; list) {</span>
+<span class="fc" id="L562">            return list.stream()</span>
+<span class="pc bpc" id="L563" title="1 of 2 branches missed.">                .map(item -&gt; item instanceof LineItem li ? li.value() : (String) item)</span>
+<span class="fc" id="L564">                .toList();</span>
         }
-<span class="pc bpc" id="L266" title="3 of 4 branches missed.">        if (value instanceof String string &amp;&amp; !string.isBlank()) {</span>
-<span class="nc" id="L267">            return List.of(stripQuotes(string));</span>
+<span class="pc bpc" id="L566" title="3 of 4 branches missed.">        if (value instanceof String string &amp;&amp; !string.isBlank()) {</span>
+<span class="nc" id="L567">            return List.of(stripQuotes(string));</span>
         }
-<span class="fc" id="L269">        return List.of();</span>
+<span class="fc" id="L569">        return List.of();</span>
     }
 
     private List&lt;String&gt; combinedListProperty(Map&lt;String, Object&gt; properties, String... keys) {
-<span class="fc" id="L273">        List&lt;String&gt; values = new ArrayList&lt;&gt;();</span>
-<span class="fc bfc" id="L274" title="All 2 branches covered.">        for (String key : keys) {</span>
-<span class="fc" id="L275">            values.addAll(listProperty(key, properties));</span>
+<span class="fc" id="L573">        List&lt;String&gt; values = new ArrayList&lt;&gt;();</span>
+<span class="fc bfc" id="L574" title="All 2 branches covered.">        for (String key : keys) {</span>
+<span class="fc" id="L575">            values.addAll(listProperty(key, properties));</span>
         }
-<span class="fc" id="L277">        return List.copyOf(values);</span>
+<span class="fc" id="L577">        return List.copyOf(values);</span>
     }
 
     @SuppressWarnings(&quot;unchecked&quot;)
     private List&lt;LineItem&gt; lineItemsProperty(String key, Map&lt;String, Object&gt; properties, int defaultLine) {
-<span class="fc" id="L282">        Object value = properties.get(key);</span>
-<span class="fc bfc" id="L283" title="All 2 branches covered.">        if (value instanceof List&lt;?&gt; list) {</span>
-<span class="fc" id="L284">            return list.stream()</span>
-<span class="pc bpc" id="L285" title="1 of 2 branches missed.">                .map(item -&gt; item instanceof LineItem li ? li : new LineItem(defaultLine, (String) item))</span>
-<span class="fc" id="L286">                .toList();</span>
+<span class="fc" id="L582">        Object value = properties.get(key);</span>
+<span class="fc bfc" id="L583" title="All 2 branches covered.">        if (value instanceof List&lt;?&gt; list) {</span>
+<span class="fc" id="L584">            return list.stream()</span>
+<span class="pc bpc" id="L585" title="1 of 2 branches missed.">                .map(item -&gt; item instanceof LineItem li ? li : new LineItem(defaultLine, (String) item))</span>
+<span class="fc" id="L586">                .toList();</span>
         }
-<span class="pc bpc" id="L288" title="3 of 4 branches missed.">        if (value instanceof String string &amp;&amp; !string.isBlank()) {</span>
-<span class="nc" id="L289">            return List.of(new LineItem(defaultLine, stripQuotes(string)));</span>
+<span class="pc bpc" id="L588" title="3 of 4 branches missed.">        if (value instanceof String string &amp;&amp; !string.isBlank()) {</span>
+<span class="nc" id="L589">            return List.of(new LineItem(defaultLine, stripQuotes(string)));</span>
         }
-<span class="fc" id="L291">        return List.of();</span>
+<span class="fc" id="L591">        return List.of();</span>
     }
 
     private List&lt;RuleCondition&gt; conditionProperty(
@@ -298,18 +598,18 @@ import java.util.regex.Pattern;
         int lineNumber,
         List&lt;RuleFileDiagnostic&gt; diagnostics
     ) {
-<span class="fc" id="L301">        List&lt;LineItem&gt; items = lineItemsProperty(key, properties, lineNumber);</span>
-<span class="fc" id="L302">        List&lt;RuleCondition&gt; conditions = new ArrayList&lt;&gt;();</span>
-<span class="fc bfc" id="L303" title="All 2 branches covered.">        for (LineItem item : items) {</span>
-<span class="fc" id="L304">            Matcher matcher = CONDITION.matcher(item.value());</span>
-<span class="fc bfc" id="L305" title="All 2 branches covered.">            if (!matcher.matches()) {</span>
-<span class="fc" id="L306">                diagnostics.add(new RuleFileDiagnostic(path, item.line(), Severity.ERROR,</span>
-<span class="fc" id="L307">                    &quot;Condition '&quot; + item.value() + &quot;' must use '&lt;name&gt;: &lt;value&gt;'&quot;));</span>
-<span class="fc" id="L308">                continue;</span>
+<span class="fc" id="L601">        List&lt;LineItem&gt; items = lineItemsProperty(key, properties, lineNumber);</span>
+<span class="fc" id="L602">        List&lt;RuleCondition&gt; conditions = new ArrayList&lt;&gt;();</span>
+<span class="fc bfc" id="L603" title="All 2 branches covered.">        for (LineItem item : items) {</span>
+<span class="fc" id="L604">            Matcher matcher = CONDITION.matcher(item.value());</span>
+<span class="fc bfc" id="L605" title="All 2 branches covered.">            if (!matcher.matches()) {</span>
+<span class="fc" id="L606">                diagnostics.add(new RuleFileDiagnostic(path, item.line(), Severity.ERROR,</span>
+<span class="fc" id="L607">                    &quot;Condition '&quot; + item.value() + &quot;' must use '&lt;name&gt;: &lt;value&gt;'&quot;));</span>
+<span class="fc" id="L608">                continue;</span>
             }
-<span class="fc" id="L310">            conditions.add(new RuleCondition(matcher.group(1), matcher.group(2)));</span>
-<span class="fc" id="L311">        }</span>
-<span class="fc" id="L312">        return List.copyOf(conditions);</span>
+<span class="fc" id="L610">            conditions.add(new RuleCondition(matcher.group(1), matcher.group(2)));</span>
+<span class="fc" id="L611">        }</span>
+<span class="fc" id="L612">        return List.copyOf(conditions);</span>
     }
 
     private RuleDirection parseDirection(
@@ -319,24 +619,24 @@ import java.util.regex.Pattern;
         List&lt;RuleFileDiagnostic&gt; diagnostics
     ) {
         try {
-<span class="fc" id="L322">            return RuleDirection.valueOf(direction.toUpperCase(Locale.ROOT));</span>
-<span class="fc" id="L323">        } catch (IllegalArgumentException ex) {</span>
-<span class="fc" id="L324">            diagnostics.add(new RuleFileDiagnostic(path, lineNumber, Severity.ERROR,</span>
+<span class="fc" id="L622">            return RuleDirection.valueOf(direction.toUpperCase(Locale.ROOT));</span>
+<span class="fc" id="L623">        } catch (IllegalArgumentException ex) {</span>
+<span class="fc" id="L624">            diagnostics.add(new RuleFileDiagnostic(path, lineNumber, Severity.ERROR,</span>
                 &quot;Unknown direction '&quot; + direction + &quot;' (expected forward, backward or both)&quot;));
-<span class="fc" id="L326">            return RuleDirection.FORWARD;</span>
+<span class="fc" id="L626">            return RuleDirection.FORWARD;</span>
         }
     }
 
     private String stripQuotes(String value) {
-<span class="pc bpc" id="L331" title="1 of 6 branches missed.">        if (value.length() &gt;= 2 &amp;&amp; ((value.startsWith(&quot;\&quot;&quot;) &amp;&amp; value.endsWith(&quot;\&quot;&quot;))</span>
-<span class="pc bpc" id="L332" title="3 of 4 branches missed.">            || (value.startsWith(&quot;'&quot;) &amp;&amp; value.endsWith(&quot;'&quot;)))) {</span>
-<span class="fc" id="L333">            return value.substring(1, value.length() - 1);</span>
+<span class="pc bpc" id="L631" title="1 of 6 branches missed.">        if (value.length() &gt;= 2 &amp;&amp; ((value.startsWith(&quot;\&quot;&quot;) &amp;&amp; value.endsWith(&quot;\&quot;&quot;))</span>
+<span class="pc bpc" id="L632" title="3 of 4 branches missed.">            || (value.startsWith(&quot;'&quot;) &amp;&amp; value.endsWith(&quot;'&quot;)))) {</span>
+<span class="fc" id="L633">            return value.substring(1, value.length() - 1);</span>
         }
-<span class="fc" id="L335">        return value;</span>
+<span class="fc" id="L635">        return value;</span>
     }
 
     /** Pairs a source-file line number with a parsed string value. */
-<span class="fc" id="L339">    private record LineItem(int line, String value) {}</span>
+<span class="fc" id="L639">    private record LineItem(int line, String value) {}</span>
 
     public sealed interface Entry permits RuleDefinition, MacroDefinition, ProfileDefinition {
         String id();
@@ -344,15 +644,15 @@ import java.util.regex.Pattern;
         int line();
     }
 
-<span class="fc" id="L347">    public enum RuleDirection {</span>
-<span class="fc" id="L348">        FORWARD,</span>
-<span class="fc" id="L349">        BACKWARD,</span>
-<span class="fc" id="L350">        BOTH</span>
+<span class="fc" id="L647">    public enum RuleDirection {</span>
+<span class="fc" id="L648">        FORWARD,</span>
+<span class="fc" id="L649">        BACKWARD,</span>
+<span class="fc" id="L650">        BOTH</span>
     }
 
-<span class="fc" id="L353">    public enum Severity {</span>
-<span class="fc" id="L354">        WARNING,</span>
-<span class="fc" id="L355">        ERROR</span>
+<span class="fc" id="L653">    public enum Severity {</span>
+<span class="fc" id="L654">        WARNING,</span>
+<span class="fc" id="L655">        ERROR</span>
     }
 
     public record RuleDefinition(
@@ -365,15 +665,44 @@ import java.util.regex.Pattern;
         List&lt;String&gt; tags,
         List&lt;RuleCondition&gt; conditions,
         String explanation,
-        String difficulty
+        String difficulty,
+        List&lt;RuleParameter&gt; parameters,
+        List&lt;RuleHypothesis&gt; hypotheses,
+        boolean typed
     ) implements Entry {
-<span class="fc" id="L370">        public RuleDefinition {</span>
-<span class="fc" id="L371">            tags = List.copyOf(tags);</span>
-<span class="fc" id="L372">            conditions = List.copyOf(conditions);</span>
-<span class="fc" id="L373">        }</span>
+        public RuleDefinition(String id, int line, String pattern, String replace, RuleDirection direction,
+                int priority, List&lt;String&gt; tags, List&lt;RuleCondition&gt; conditions, String explanation, String difficulty) {
+<span class="nc" id="L675">            this(id, line, pattern, replace, direction, priority, tags, conditions, explanation, difficulty,</span>
+<span class="nc" id="L676">                List.of(), List.of(), false);</span>
+<span class="nc" id="L677">        }</span>
+
+<span class="fc" id="L679">        public RuleDefinition {</span>
+<span class="fc" id="L680">            tags = List.copyOf(tags);</span>
+<span class="fc" id="L681">            conditions = List.copyOf(conditions);</span>
+<span class="fc" id="L682">            parameters = List.copyOf(parameters);</span>
+<span class="fc" id="L683">            hypotheses = List.copyOf(hypotheses);</span>
+<span class="fc" id="L684">        }</span>
     }
 
-<span class="fc" id="L376">    public record RuleCondition(String name, String value) {</span>
+<span class="fc" id="L687">    public enum RuleValueType { REAL }</span>
+
+    public record RuleParameter(String name, RuleValueType type) {
+<span class="fc" id="L690">        public RuleParameter {</span>
+<span class="pc bpc" id="L691" title="2 of 4 branches missed.">            if (name == null || !name.matches(&quot;[A-Za-z_][A-Za-z0-9_]*&quot;))</span>
+<span class="nc" id="L692">                throw new IllegalArgumentException(&quot;Invalid parameter name&quot;);</span>
+<span class="fc" id="L693">            Objects.requireNonNull(type, &quot;type&quot;);</span>
+<span class="fc" id="L694">        }</span>
+    }
+
+    public record RuleHypothesis(String name, String predicate) {
+<span class="fc" id="L698">        public RuleHypothesis {</span>
+<span class="pc bpc" id="L699" title="2 of 4 branches missed.">            if (name == null || !name.matches(&quot;[A-Za-z_][A-Za-z0-9_]*&quot;))</span>
+<span class="nc" id="L700">                throw new IllegalArgumentException(&quot;Invalid hypothesis name&quot;);</span>
+<span class="pc bpc" id="L701" title="2 of 4 branches missed.">            if (predicate == null || predicate.isBlank()) throw new IllegalArgumentException(&quot;Empty hypothesis&quot;);</span>
+<span class="fc" id="L702">        }</span>
+    }
+
+<span class="fc" id="L705">    public record RuleCondition(String name, String value) {</span>
     }
 
     public record MacroDefinition(
@@ -386,9 +715,9 @@ import java.util.regex.Pattern;
         int priority,
         String difficulty
     ) implements Entry {
-<span class="fc" id="L389">        public MacroDefinition {</span>
-<span class="fc" id="L390">            tags = List.copyOf(tags);</span>
-<span class="fc" id="L391">        }</span>
+<span class="fc" id="L718">        public MacroDefinition {</span>
+<span class="fc" id="L719">            tags = List.copyOf(tags);</span>
+<span class="fc" id="L720">        }</span>
     }
 
     public record ProfileDefinition(
@@ -399,28 +728,79 @@ import java.util.regex.Pattern;
         List&lt;String&gt; whitelist,
         List&lt;String&gt; blacklist
     ) implements Entry {
-<span class="fc" id="L402">        public ProfileDefinition {</span>
-<span class="fc" id="L403">            enableTags = List.copyOf(enableTags);</span>
-<span class="fc" id="L404">            disableTags = List.copyOf(disableTags);</span>
-<span class="fc" id="L405">            whitelist = List.copyOf(whitelist);</span>
-<span class="fc" id="L406">            blacklist = List.copyOf(blacklist);</span>
-<span class="fc" id="L407">        }</span>
+<span class="fc" id="L731">        public ProfileDefinition {</span>
+<span class="fc" id="L732">            enableTags = List.copyOf(enableTags);</span>
+<span class="fc" id="L733">            disableTags = List.copyOf(disableTags);</span>
+<span class="fc" id="L734">            whitelist = List.copyOf(whitelist);</span>
+<span class="fc" id="L735">            blacklist = List.copyOf(blacklist);</span>
+<span class="fc" id="L736">        }</span>
     }
 
-    public record RulePackage(Path path, List&lt;Entry&gt; entries, List&lt;RuleFileDiagnostic&gt; diagnostics) {
-<span class="fc" id="L411">        public RulePackage {</span>
-<span class="fc" id="L412">            entries = List.copyOf(entries);</span>
-<span class="fc" id="L413">            diagnostics = List.copyOf(diagnostics);</span>
-<span class="fc" id="L414">        }</span>
+    /**
+     * Expanded entries, diagnostics and the complete local source closure.
+     * Origin lookup uses entry identity so even conflicting equal declarations
+     * keep their separate locations. Files are immutable and listed once in
+     * depth-first first-visit order, including import-only source files.
+     */
+    public record RulePackage(Path path, List&lt;Entry&gt; entries, List&lt;RuleFileDiagnostic&gt; diagnostics,
+            Map&lt;Entry, Path&gt; sources, List&lt;Path&gt; files) {
+        /** Constructs a single-source package for compatibility with existing callers. */
+        public RulePackage(Path path, List&lt;Entry&gt; entries, List&lt;RuleFileDiagnostic&gt; diagnostics) {
+<span class="fc" id="L749">            this(path, entries, diagnostics, localSources(path, entries), List.of(path));</span>
+<span class="fc" id="L750">        }</span>
+
+<span class="fc" id="L752">        public RulePackage {</span>
+<span class="fc" id="L753">            Objects.requireNonNull(path, &quot;path&quot;);</span>
+<span class="fc" id="L754">            entries = List.copyOf(entries);</span>
+<span class="fc" id="L755">            diagnostics = List.copyOf(diagnostics);</span>
+<span class="fc" id="L756">            var origins = new IdentityHashMap&lt;Entry, Path&gt;();</span>
+<span class="fc bfc" id="L757" title="All 2 branches covered.">            for (Entry entry : entries) {</span>
+<span class="fc" id="L758">                origins.put(entry, Objects.requireNonNull(sources.get(entry), &quot;entry source&quot;));</span>
+<span class="fc" id="L759">            }</span>
+<span class="fc" id="L760">            sources = Collections.unmodifiableMap(origins);</span>
+<span class="fc" id="L761">            files = List.copyOf(new LinkedHashSet&lt;&gt;(files));</span>
+<span class="fc" id="L762">        }</span>
+
+        /** Returns the originating source file of an entry belonging to this package. */
+        public Path sourceOf(Entry entry) {
+<span class="fc" id="L766">            Path source = sources.get(Objects.requireNonNull(entry, &quot;entry&quot;));</span>
+<span class="fc bfc" id="L767" title="All 2 branches covered.">            if (source == null) throw new IllegalArgumentException(&quot;Entry does not belong to this package: &quot; + entry.id());</span>
+<span class="fc" id="L768">            return source;</span>
+        }
+
+        /** Compares package values and ordered origins, independently of entry object identity. */
+        @Override
+        public boolean equals(Object other) {
+<span class="pc bpc" id="L774" title="2 of 4 branches missed.">            return this == other || other instanceof RulePackage rulePackage</span>
+<span class="pc bpc" id="L775" title="2 of 4 branches missed.">                &amp;&amp; path.equals(rulePackage.path) &amp;&amp; entries.equals(rulePackage.entries)</span>
+<span class="pc bpc" id="L776" title="2 of 4 branches missed.">                &amp;&amp; diagnostics.equals(rulePackage.diagnostics) &amp;&amp; files.equals(rulePackage.files)</span>
+<span class="pc bpc" id="L777" title="1 of 2 branches missed.">                &amp;&amp; sourcePaths().equals(rulePackage.sourcePaths());</span>
+        }
+
+        /** Returns the hash for package values and ordered entry origins. */
+        @Override
+        public int hashCode() {
+<span class="fc" id="L783">            return Objects.hash(path, entries, diagnostics, files, sourcePaths());</span>
+        }
+
+        private List&lt;Path&gt; sourcePaths() {
+<span class="fc" id="L787">            return entries.stream().map(this::sourceOf).toList();</span>
+        }
+
+        private static Map&lt;Entry, Path&gt; localSources(Path path, List&lt;Entry&gt; entries) {
+<span class="fc" id="L791">            var sources = new IdentityHashMap&lt;Entry, Path&gt;();</span>
+<span class="fc bfc" id="L792" title="All 2 branches covered.">            for (Entry entry : entries) sources.put(entry, path);</span>
+<span class="fc" id="L793">            return sources;</span>
+        }
 
         public boolean hasErrors() {
-<span class="nc bnc" id="L417" title="All 2 branches missed.">            return diagnostics.stream().anyMatch(diagnostic -&gt; diagnostic.severity() == Severity.ERROR);</span>
+<span class="pc bpc" id="L797" title="1 of 2 branches missed.">            return diagnostics.stream().anyMatch(diagnostic -&gt; diagnostic.severity() == Severity.ERROR);</span>
         }
     }
 
-<span class="fc" id="L421">    public record RuleFileDiagnostic(Path path, int line, Severity severity, String message) {</span>
+<span class="fc" id="L801">    public record RuleFileDiagnostic(Path path, int line, Severity severity, String message) {</span>
         public String format() {
-<span class="nc" id="L423">            return severity + &quot; &quot; + path.getFileName() + &quot;:&quot; + line + &quot; - &quot; + message;</span>
+<span class="nc" id="L803">            return severity + &quot; &quot; + path.getFileName() + &quot;:&quot; + line + &quot; - &quot; + message;</span>
         }
     }
 }

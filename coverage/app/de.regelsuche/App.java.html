@@ -144,16 +144,18 @@ import java.util.Optional;
 <span class="fc" id="L144">        System.out.println(</span>
             &quot;  rules profiles [--dir PATH] [--profile ID]&quot;);
 <span class="fc" id="L146">        System.out.println(&quot;  rules debug &lt;expression&gt; [--dir PATH]&quot;);</span>
-<span class="fc" id="L147">        System.out.println(</span>
-            &quot;  rules import &lt;file-or-dir&gt; [--into PATH]&quot;);
+<span class="fc" id="L147">        System.out.println(&quot;  rules calc &lt;expression&gt; --file &lt;file.regelsuche&gt; --steps &lt;rule-id,...&gt;&quot;);</span>
+<span class="fc" id="L148">        System.out.println(&quot;  rules lean-export &lt;file.regelsuche&gt; --rule &lt;registered-rule-id&gt; --out &lt;path&gt;&quot;);</span>
 <span class="fc" id="L149">        System.out.println(</span>
+            &quot;  rules import &lt;file-or-dir&gt; [--into PATH]&quot;);
+<span class="fc" id="L151">        System.out.println(</span>
             &quot;  rules export [--profile ID] [--dir PATH] [--out PATH]&quot;);
-<span class="fc" id="L151">        System.out.println(&quot;  inventory list&quot;);</span>
-<span class="fc" id="L152">        System.out.println(&quot;  inventory export --format json [--dir PATH]&quot;);</span>
-<span class="fc" id="L153">        System.out.println(</span>
+<span class="fc" id="L153">        System.out.println(&quot;  inventory list&quot;);</span>
+<span class="fc" id="L154">        System.out.println(&quot;  inventory export --format json [--dir PATH]&quot;);</span>
+<span class="fc" id="L155">        System.out.println(</span>
             &quot;  path show &lt;pathId&gt; --format markdown|latex|mermaid|json&quot;);
-<span class="fc" id="L155">        System.out.println(&quot;  scalar-saturation run|verify|check &lt;arguments&gt;&quot;);</span>
-<span class="fc" id="L156">        System.out.println(&quot;Valid input types: term, equation, system&quot;);</span>
-<span class="fc" id="L157">    }</span>
+<span class="fc" id="L157">        System.out.println(&quot;  scalar-saturation run|verify|check &lt;arguments&gt;&quot;);</span>
+<span class="fc" id="L158">        System.out.println(&quot;Valid input types: term, equation, system&quot;);</span>
+<span class="fc" id="L159">    }</span>
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>
