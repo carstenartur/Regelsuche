@@ -68,5 +68,15 @@ with no external-test evaluation during selection. A subsequent, separately
 [frozen official evaluation](../research/silverbox/refinement-20261212/official-evaluation/README.md)
 improves the cubic model's three test errors by 8.48%, 10.96% and 4.96%.
 The linear control worsens the full-arrow error by 0.135%; it is retained.
-The original published Silverbox report and submitted scores remain unchanged;
-the new report and submission are review drafts.
+The original published Silverbox report and scores remain separately documented
+by the [v1 DOI](https://doi.org/10.5281/zenodo.25021937). The finalized
+[v2 report](../research/silverbox/technical-report-v2.md) describes the refined
+method and frozen evaluation. The [version 2 update](../research/silverbox/submission-v2.md)
+was submitted on 12 December 2026; the [receipt](../research/silverbox/submission-v2-receipt-20261212.md)
+records form receipt. Curator acceptance and leaderboard publication remain pending.
+The current [report 2.1](../research/silverbox/technical-report-v2.1.md) preserves
+those methods and results and adds the verified current-source reproduction.
+Its [complete instructions](../research/silverbox/reproduction-addendum-20261214.md)
+identify the tested public source, Python dependencies and explicit refined SDK
+entry point. The [audit evidence](../research/silverbox/reproduction-audit-20261214/README.md)
+records successful runs and the two scorer corrections.

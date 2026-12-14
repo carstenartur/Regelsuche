@@ -53,9 +53,21 @@ was tried, and no test observation changed a coefficient, shape or option.
 [Bound source snapshot](evidence/source-snapshot.json.gz) ·
 [Evidence hashes](evidence/manifest.json).
 
-The original report and submitted scores are retained. The [v2 report draft](../../technical-report-v2-draft.md)
-and [submission draft](../../submission-v2-draft.md) describe this candidate
-without implying a curator acceptance, leaderboard position or publication.
+The original report and submitted scores are retained. The finalized
+[v2 report](../../technical-report-v2.md) and [submitted update](../../submission-v2.md)
+describe this evaluation. They do not establish curator acceptance or a
+leaderboard position.
+
+[Report 2.1](../../technical-report-v2.1.md) and its
+[complete reproduction instructions](../../reproduction-addendum-20261214.md)
+document the verified run of 14 December at the
+[public corrected source](https://github.com/carstenartur/Regelsuche/tree/c9b5a7d6ac9fade88b7dafa4bfe83357c9267adf).
+All twelve result objects and the native prediction bytes match this historical
+evaluation. The [separate audit evidence](../../reproduction-audit-20261214/README.md)
+retains the new plan and its independent review; this directory's original
+plan and results remain unchanged. The corrections record the installed
+`progressbar` dependency and return a failing exit after retaining results when
+numerical verification fails. They do not change the scoring formulas.
 
 ## Reproduction without fitting
 
@@ -86,3 +98,50 @@ executables. Java 25 must be selected. Existing result directories cannot be
 overwritten. The repository retains the original native vectors and both
 scorers, so a follow-on code change must preserve these historical results
 rather than silently replacing them.
+
+## Scorer regression qualification
+
+The focused Maven job in the [CI workflow](../../../../../.github/workflows/gradle.yml)
+runs the real Python scorer against the archived native vectors and an
+intentionally damaged copy. Both cases must execute without skips; the required `Checkout-local ciCheck` depends on this job. The first
+retains all twelve verified historical results and exits successfully. The
+second changes one post-initialization prediction, updates its transport hash,
+and requires numerical rejection with a nonzero exit status while retaining all
+twelve result rows. No fitting or model selection is performed.
+
+The same qualification can be run locally from a clean committed checkout,
+using the pinned author repository and the hash-verified data cache above:
+
+```sh
+study=docs/research/silverbox/refinement-20261212/official-evaluation
+python -m pip install -r "$study/scorer-requirements.txt" /path/to/nonlinear_benchmarks
+SILVERBOX_AUTHOR_REPO=/path/to/nonlinear_benchmarks \
+SILVERBOX_CACHE=/path/to/CACHE \
+SILVERBOX_TEST_OUTPUT=/path/to/new/scorer-results \
+python -m unittest discover -s "$study" -p test_score_frozen.py -v
+```
+
+The Maven entry used by CI also works locally with a prepared interpreter and
+cache:
+
+```sh
+mvn --batch-mode --no-transfer-progress -pl maven-build-contract \
+  -Dtest=MavenSilverboxScorerQualification -DfailIfNoTests=true \
+  -Dregelsuche.silverbox.checkout=/path/to/nonlinear_benchmarks \
+  -Dregelsuche.silverbox.python=/path/to/venv/bin/python \
+  -Dregelsuche.silverbox.cache=/path/to/CACHE test
+```
+
+With `-Dregelsuche.silverbox.provision=true`, the same Maven entry can create a
+new virtual environment, install the pinned dependencies and download the
+original archive when absent. Existing data are verified by SHA-256. A new
+`maven-build-contract/target/silverbox-scorer/run-*` directory retains command
+logs, both CLI outcomes and the qualification receipt for every invocation.
+Provisioning never replaces an existing virtual environment.
+
+Without the two source/cache environment variables the direct Python tests
+explicitly skip; that is not a successful qualification. The Maven entry
+configures both and requires fresh, complete output artifacts from each case,
+so an empty or skipped suite fails qualification. This focused check covers
+the scorer and archived-vector replay; native Java reproduction remains the
+separate plan-and-evaluate procedure above.

@@ -1,0 +1,50 @@
+{
+  "base_commit": "4f7e9c48c864a3c97493de6f2d317aaeb7843172",
+  "archive_sha256": "d64591ca0e8789f538b34dc05c846ed20367e30fc5a3edd105af86d9e51acffd",
+  "fresh_sha256": "55ec8262012bf5c314cf913a4d36fab64fdb32355ee7832403233bbdeaf77267",
+  "vector_fields": [
+    "fitting_seed",
+    "fitting_refined",
+    "refitting_seed",
+    "final_model"
+  ],
+  "all_vectors_byte_equal": true,
+  "differences": [
+    {
+      "profile": "linear",
+      "field": "baseline_validation_mV",
+      "archived": "6.167801401452189",
+      "current": "6.167801401452192"
+    },
+    {
+      "profile": "linear",
+      "field": "refined_validation_mV",
+      "archived": "6.11767214687443",
+      "current": "6.1176721468744395"
+    },
+    {
+      "profile": "linear",
+      "field": "seconds",
+      "archived": "0.352470921",
+      "current": "0.392061491"
+    },
+    {
+      "profile": "feedback",
+      "field": "baseline_validation_mV",
+      "archived": "0.23772072345197412",
+      "current": "0.23772072345197426"
+    },
+    {
+      "profile": "feedback",
+      "field": "refined_validation_mV",
+      "archived": "0.2212272561136859",
+      "current": "0.22122725611368518"
+    },
+    {
+      "profile": "feedback",
+      "field": "seconds",
+      "archived": "2.958997326",
+      "current": "3.031682395"
+    }
+  ]
+}

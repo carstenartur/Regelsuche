@@ -25,7 +25,8 @@ class MavenFastPreflightWorkflowContractTest {
         "jmh-verification", "sympy-runtime-verification", "maven-product-verification",
         "maven-git-free-verification", "maven-student-sdk-archive-qualification", "maven-polynomial-qualification",
         "maven-native-polynomial-study", "maven-typed-polynomial-study", "maven-schema-polynomial-study",
-        "checked-proofs", "native-scalar-reproduction", "released-software-examples");
+        "checked-proofs", "native-scalar-reproduction", "released-software-examples",
+        "silverbox-scorer-qualification");
 
     @Test
     void staticPreflightIsAFailClosedPrerequisiteForEveryRequiredAuthority() throws Exception {

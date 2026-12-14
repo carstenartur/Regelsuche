@@ -790,7 +790,24 @@ var verbleibend = vorschlag.map(plan -> plan.compatibleWith(gemessenerWert));
 
 ### Erzwungene Schwingungen frei simulieren
 
-`RegelsucheDiscovery.discoverFeedbackLaw` passt aus Eingang und Ausgang ein zeitdiskretes Modell an und prüft mögliche Formen auf einem zurückgehaltenen Trainingsabschnitt. Nach der Initialisierung benötigt `Model.simulate` nur den weiteren Eingang. Für periodische Versuche liefert `discoverOscillatorLaw` die Koeffizienten einer kontinuierlichen Bewegungsgleichung aus Grundton und optional dritter Harmonischer. `predictOscillator` simuliert eine Anregung aus dem vorigen Endzustand. `planOscillatorMeasurement` wählt bei angegebenem Fehlerbudget eine trennende Anregung aus einem erreichbaren Menü. [Silverbox-Messreihe, Resonanzdurchläufe und reproduzierbarer SDK-Aufruf](research/silverbox/README.md)
+`RegelsucheDiscovery.discoverFeedbackLaw` passt aus Eingang und Ausgang ein zeitdiskretes Modell an und prüft mögliche Formen auf einem zurückgehaltenen Trainingsabschnitt. Nach der Initialisierung benötigt `Model.simulate` nur den weiteren Eingang.
+
+Die optionale Variante `discoverRefinedFeedbackLaw` ergänzt die lokale Nachoptimierung des freien Simulationsfehlers. Der Validierungsabschnitt entscheidet, ob die Nachoptimierung übernommen wird; erst danach passt der Kern das gewählte Modell auf allen übergebenen Trainingsdaten an. Diesen Aufruf verwendet die Silverbox-Methode aus dem [finalen Bericht v2.0](research/silverbox/technical-report-v2.md).
+
+```java
+import de.regelsuche.math.algorithms.scientific.PolynomialFeedbackRefinement;
+
+var selection = RegelsucheDiscovery.discoverRefinedFeedbackLaw(
+        trainingInputs, trainingOutputs, fittingPrefixLength, measuredWarmup,
+        allowedShapes, 0.05, PolynomialFeedbackRefinement.Options.defaults())
+        .orElseThrow();
+var model = selection.refitted();
+double[] simulated = model.simulate(nextInputs, measuredPrefix);
+```
+
+`trainingInputs` und `trainingOutputs` enthalten ausschließlich die Trainingspartition. `fittingPrefixLength` trennt Anpassung und chronologische Validierung, `measuredWarmup` gibt die Zahl der gemessenen Startwerte an und `allowedShapes` die erlaubten Modellstrukturen. `nextInputs` enthält den vollständigen Eingang der neuen Simulation, `measuredPrefix` nur ihre gemessenen Startausgänge. `refinementSelected()` beschreibt die Validierungsentscheidung; `refittingRefinement()` enthält den Status der anschließenden Vollfit-Nachoptimierung einschließlich eines möglichen QR-Fallbacks. `refitted()` liefert das tatsächlich verwendbare Endmodell. Die Standardgrenzen gelten getrennt für Präfix- und Vollfit-Nachoptimierung. [API-Vertrag und Grenzen](discovery/feedback-refinement.md)
+
+Für periodische Versuche liefert `discoverOscillatorLaw` die Koeffizienten einer kontinuierlichen Bewegungsgleichung aus Grundton und optional dritter Harmonischer. `predictOscillator` simuliert eine Anregung aus dem vorigen Endzustand. `planOscillatorMeasurement` wählt bei angegebenem Fehlerbudget eine trennende Anregung aus einem erreichbaren Menü. [Silverbox-Messreihe, Resonanzdurchläufe und reproduzierbarer SDK-Aufruf](research/silverbox/README.md)
 
 ### Gekoppelte Messgrößen und implizite Potenzbeziehungen
 
