@@ -1,0 +1,10 @@
+Exception in thread "main" java.io.IOException: Original AI extractor rejected the current checkout
+	at de.regelsuche.quality.knowledge.ReleasedAiKnowledgeExtractor.run(ReleasedAiKnowledgeExtractor.java:49)
+	at de.regelsuche.quality.knowledge.ReleasedAiKnowledgeExtractor.main(ReleasedAiKnowledgeExtractor.java:26)
+Caused by: java.io.IOException: AI knowledge quality gate failed: trendViolations=1
+	at org.aiknowledge.core.AiKnowledgeRunner$QualityGateResult.requirePassed(AiKnowledgeRunner.java:388)
+	at org.aiknowledge.core.AiKnowledgeRunner.verify(AiKnowledgeRunner.java:78)
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:104)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:565)
+	at de.regelsuche.quality.knowledge.ReleasedAiKnowledgeExtractor.run(ReleasedAiKnowledgeExtractor.java:47)
+	... 1 more
