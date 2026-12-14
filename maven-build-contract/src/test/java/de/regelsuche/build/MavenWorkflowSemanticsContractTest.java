@@ -543,6 +543,43 @@ class MavenWorkflowSemanticsContractTest {
     }
 
     @Test
+    void declaredWorkflowShellsMustUseApprovedProvisioningShells() throws IOException {
+        for (String shell : List.of("python", "'python'", "\"python\"",
+                "'python3 -u {0}'", "'node {0}'", "'${{ matrix.shell }}'",
+                "null", "42", "''")) {
+            for (String workflow : List.of(
+                    "defaults:\n  run:\n    shell: " + shell + "\n"
+                        + "jobs:\n  build:\n    steps:\n      - run: echo ok\n",
+                    "jobs:\n  build:\n    defaults:\n      run:\n        shell: "
+                        + shell + "\n    steps:\n      - run: echo ok\n",
+                    "jobs:\n  build:\n    steps:\n      - shell: " + shell
+                        + "\n        run: echo ok\n")) {
+                assertEquals(1, scanDeclaredShells("gradle.yml", workflow).size(),
+                    workflow);
+                assertEquals(1, scanDeclaredShells("release.yml", workflow).size(),
+                    workflow);
+            }
+        }
+        assertTrue(scanDeclaredShells("release.yml", """
+            defaults:
+              run:
+                shell: 'bash'
+            jobs:
+              build:
+                defaults:
+                  run:
+                    shell: sh
+                steps:
+                  - shell: "bash"
+                    run: echo ok
+                  - run: echo ok
+                  - uses: example/action@revision
+                    with:
+                      shell: python
+            """).isEmpty());
+    }
+
+    @Test
     void shellLineContinuationsCannotHideHostRuntimeCommands() {
         MergeGovernance governance = validGovernance();
         // Bash removes the backslash-newline pair before interpreting
@@ -653,23 +690,14 @@ class MavenWorkflowSemanticsContractTest {
 
         List<Violation> violations = new ArrayList<>();
         for (String workflow : policy.verificationWorkflows()) {
-            violations.addAll(scanVerificationWorkflow(
-                workflow,
-                Files.readString(
-                    workflows.resolve(workflow),
-                    StandardCharsets.UTF_8
-                ),
-                governance
-            ));
+            String text = Files.readString(workflows.resolve(workflow), StandardCharsets.UTF_8);
+            violations.addAll(scanVerificationWorkflow(workflow, text, governance));
+            violations.addAll(scanDeclaredShells(workflow, text));
         }
         for (String workflow : policy.platformWorkflows()) {
-            violations.addAll(scanPlatformHostRuntimes(
-                workflow,
-                Files.readString(
-                    workflows.resolve(workflow),
-                    StandardCharsets.UTF_8
-                )
-            ));
+            String text = Files.readString(workflows.resolve(workflow), StandardCharsets.UTF_8);
+            violations.addAll(scanPlatformHostRuntimes(workflow, text));
+            violations.addAll(scanDeclaredShells(workflow, text));
         }
         if (!violations.isEmpty()) {
             throw invalid(
@@ -1037,6 +1065,42 @@ class MavenWorkflowSemanticsContractTest {
             }
         }
         return profiles.contains("full") && !profiles.contains("!full") && !profiles.contains("-full");
+    }
+
+    // A run body can itself be interpreter source when GitHub selects its
+    // shell from step or defaults.run.shell. Inspect parsed YAML declarations,
+    // not words in the script body. Only the existing provisioning shell
+    // family is allowed; custom and dynamically selected shells need an
+    // explicit contract rather than escaping the runtime inventory.
+    private static List<Violation> scanDeclaredShells(String workflow, String text)
+            throws IOException {
+        JsonNode document = new ObjectMapper(new YAMLFactory()).readTree(text);
+        List<Violation> violations = new ArrayList<>();
+        checkDeclaredShell(workflow, "defaults.run.shell",
+            document.at("/defaults/run/shell"), violations);
+        JsonNode jobs = document.path("jobs");
+        for (var names = jobs.fieldNames(); names.hasNext();) {
+            String name = names.next();
+            JsonNode job = jobs.path(name);
+            String location = "jobs." + name;
+            checkDeclaredShell(workflow, location + ".defaults.run.shell",
+                job.at("/defaults/run/shell"), violations);
+            int index = 0;
+            for (JsonNode step : job.path("steps")) {
+                checkDeclaredShell(workflow, location + ".steps[" + index++ + "].shell",
+                    step.path("shell"), violations);
+            }
+        }
+        return List.copyOf(violations);
+    }
+
+    private static void checkDeclaredShell(String workflow, String location, JsonNode shell,
+            List<Violation> violations) {
+        if (!shell.isMissingNode()
+                && (!shell.isTextual() || !Set.of("bash", "sh").contains(shell.asText()))) {
+            violations.add(new Violation(workflow, 1, "undeclared-host-runtime",
+                location + ": " + shell));
+        }
     }
 
     private static List<Violation> scanPlatformHostRuntimes(
