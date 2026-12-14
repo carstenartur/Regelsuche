@@ -1,6 +1,33 @@
 # Release Readiness verification
 
-The complete Release Readiness gate is repository-owned and executable from a plain checkout:
+## Current Maven authority
+
+From a clean, committed checkout with JDK 25 on Linux amd64, Maven 3.9.9+ in the
+3.x line and a reachable Docker daemon:
+
+```bash
+mvn -B -ntp -Pfull verify
+```
+
+The ordinary `mvn verify` lifecycle already runs
+`MavenQualifiedReleaseReadinessIT` with the current App hidden-rule output and
+the existing Java verifier. Its qualified evidence is retained under
+`regelsuche-quality-aggregate/target/reports/release-readiness-qualified/`.
+The full profile additionally runs `MavenPublicReproductionIT`, which builds two
+independent Maven products and a pinned container, verifies their qualified
+release evidence and compares the complete result trees byte for byte. Its
+reports are retained under
+`regelsuche-quality-aggregate/target/reports/maven-public-reproduction/`.
+
+The [Maven verification inventory](maven-verification-migration.md) and
+[Testing](testing.md) describe the current producers and prerequisites. CI uses
+these Maven/JUnit decisions in the central workflow; there is no separate
+active `Release Readiness` workflow or additional required Gradle job.
+
+## Retained standalone script
+
+The earlier shell/Gradle reproduction remains independently executable with its
+own inputs and output paths. It is not the current Maven CI entry point:
 
 ```bash
 bash scripts/run-release-readiness-verification.sh
@@ -50,11 +77,12 @@ Container evidence is retained under:
 build/release-readiness-docker-output/
 ```
 
-The `Release Readiness` workflow only provisions Java/Gradle, calls the same runner and uploads diagnostics. It contains no release assertions, expected values, schema programs or Docker lifecycle semantics.
+This retained script owns its original Gradle build and Docker lifecycle.
+Its assertions and output paths remain unchanged; current Maven qualification
+does not consume these older `build/` outputs.
 
 Issue #749's [Java retained-evidence verifier](release-readiness-java-verification.md)
-owns both local/container decisions and the root Gradle verification gate. Ordinary
-Maven `verify` also runs the existing actual producer and this verifier under its
-separate `target/reports` paths. The four obsolete Python verifier/control/helper
-files were retired after reviewed production parity; the shared collector reader,
-shell reproduction orchestration and other Gradle/Python owners remain.
+remains the shared decision for the local and container roots. The original
+parity work retired four obsolete Python verifier/control/helper files after
+review; its historical receipts retain their original scope. The standalone
+shell orchestration remains separate from the current Maven lifecycle above.

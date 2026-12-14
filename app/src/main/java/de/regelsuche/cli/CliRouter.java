@@ -34,25 +34,34 @@ import de.regelsuche.plugin.PluginDirectoryWatcher;
 import de.regelsuche.plugin.PluginExtensionRegistry;
 import de.regelsuche.plugin.PluginReloadResult;
 import de.regelsuche.plugin.RuleDebugReport;
+import de.regelsuche.plugin.RuleFileCompiler;
 import de.regelsuche.plugin.RuleFileParseException;
+import de.regelsuche.plugin.RuleFileParser;
+import de.regelsuche.plugin.RuleFileWriter;
+import de.regelsuche.plugin.RuleRegistry;
 import de.regelsuche.scoring.ExpressionScorer;
 import de.regelsuche.search.SearchHeuristic;
 import de.regelsuche.search.TransformationSearchService;
 import de.regelsuche.transform.AstRewriteTransformationEngine;
+import de.regelsuche.transform.CalcDerivationFormatter;
 import de.regelsuche.app.transform.SymPyTransformationEngine;
 import de.regelsuche.transform.Transformation;
 import de.regelsuche.transform.TransformationEngine;
 import java.io.IOException;
 import java.io.PrintStream;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
+import java.nio.file.LinkOption;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.nio.file.StandardCopyOption;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.Optional;
 
 /**
@@ -446,7 +455,7 @@ public class CliRouter {
 
     private int runRules(String[] args) {
         if (args.length == 0) {
-            out.println("Usage: rules list|packs|validate|conflicts|profiles|debug|import|export");
+            out.println("Usage: rules list|packs|validate|conflicts|profiles|debug|calc|import|export|lean-export");
             return 1;
         }
         String sub = args[0].toLowerCase(Locale.ROOT);
@@ -460,6 +469,8 @@ public class CliRouter {
             case "import" -> runRulesImportCommand(rest);
             case "export" -> runRulesExportCommand(rest);
             case "debug" -> runRulesDebugCommand(rest);
+            case "calc" -> runRulesCalc(rest);
+            case "lean-export" -> runRulesLeanExport(rest);
             default -> {
                 out.println("Unknown rules command: " + sub);
                 yield 1;
@@ -635,6 +646,82 @@ public class CliRouter {
         return runRulesDebug(args[0], rulesDir);
     }
 
+    private int runRulesCalc(String[] args) {
+        CliOptions options = CliOptions.parse(args);
+        String stepsOption = options.get("steps");
+        String fileOption = options.get("file");
+        if (args.length == 0 || args[0].startsWith("--")
+                || fileOption == null || fileOption.isBlank()
+                || stepsOption == null || stepsOption.isBlank()) {
+            out.println("Usage: rules calc <expression> --file <file.regelsuche> --steps <rule-id,...>");
+            return 1;
+        }
+        List<String> ruleIds = Arrays.stream(stepsOption.split(",", -1)).map(String::trim).toList();
+        if (ruleIds.stream().anyMatch(String::isEmpty)) {
+            out.println("Usage: rules calc <expression> --file <file.regelsuche> --steps <rule-id,...>");
+            return 1;
+        }
+        try {
+            String initial = args[0];
+            new de.regelsuche.parse.ExpressionParser().parseTerm(initial);
+            RuleRegistry registry = loadRuleFile(Paths.get(fileOption));
+            List<CalcDerivationFormatter.Step> steps = new ArrayList<>();
+            String current = initial;
+            for (String id : ruleIds) {
+                var rule = registry.requireRule(id);
+                // Explicit rule selection needs no growth heuristic; two results
+                // already establish that a step requires an occurrence choice.
+                List<Transformation> candidates = new AstRewriteTransformationEngine(
+                    List.of(rule), Integer.MAX_VALUE, 2).transform(current);
+                if (candidates.isEmpty()) {
+                    throw new IllegalArgumentException("Step " + (steps.size() + 1)
+                        + " rule " + id + ": no applicable transformation");
+                }
+                if (candidates.size() != 1) {
+                    throw new IllegalArgumentException("Step " + (steps.size() + 1)
+                        + " rule " + id + ": ambiguous application; multiple transformations match");
+                }
+                Transformation transformation = candidates.getFirst();
+                steps.add(new CalcDerivationFormatter.Step(current, transformation));
+                current = transformation.transformedExpression();
+            }
+            out.print(new CalcDerivationFormatter().format(initial, steps));
+            return 0;
+        } catch (IllegalArgumentException exception) {
+            out.println("Calculation failed: " + exception.getMessage());
+            return 2;
+        }
+    }
+
+    private int runRulesLeanExport(String[] args) {
+        CliOptions options = CliOptions.parse(args);
+        String ruleId = options.get("rule");
+        String destination = options.get("out");
+        if (args.length == 0 || args[0].startsWith("--")
+                || ruleId == null || ruleId.isBlank() || destination == null || destination.isBlank()) {
+            out.println("Usage: rules lean-export <file.regelsuche> --rule <registered-rule-id> --out <path>");
+            return 1;
+        }
+        try {
+            RuleRegistry registry = loadRuleFile(Paths.get(args[0]));
+            String artifact = new RuleLeanExporter().export(registry.requireRule(ruleId));
+            Path file = Paths.get(destination).toAbsolutePath().normalize();
+            Files.createDirectories(file.getParent());
+            Files.writeString(file, artifact, StandardCharsets.UTF_8);
+            out.println("Lean artifact generated/unverified: " + file);
+            return 0;
+        } catch (IOException | IllegalArgumentException exception) {
+            out.println("Lean export failed: " + exception.getMessage());
+            return 2;
+        }
+    }
+
+    private static RuleRegistry loadRuleFile(Path file) {
+        RuleRegistry registry = new RuleRegistry();
+        new PluginRuntime.RuleFileLoader().load(file, registry, new de.regelsuche.plugin.MacroRegistry());
+        return registry;
+    }
+
     private int runInventory(String[] args) {
         if (args.length == 0) {
             out.println("Usage: inventory list|export|enable|disable|import|tag");
@@ -739,22 +826,17 @@ public class CliRouter {
 
     private int runRulesImport(Path source, Path targetDir) {
         try {
-            Files.createDirectories(targetDir);
+            List<Path> entrypoints;
             if (Files.isDirectory(source)) {
                 try (var stream = Files.list(source)) {
-                    List<Path> files = stream
+                    entrypoints = stream
                         .filter(Files::isRegularFile)
                         .filter(this::isImportableRuleFile)
-                        .toList();
-                    if (files.isEmpty()) {
-                        out.println("No rule files found in: " + source);
-                        return 1;
-                    }
-                    for (Path file : files) {
-                        Path target = targetDir.resolve(file.getFileName());
-                        Files.copy(file, target, StandardCopyOption.REPLACE_EXISTING);
-                        out.println("Imported " + file.getFileName() + " -> " + target);
-                    }
+                        .sorted().toList();
+                }
+                if (entrypoints.isEmpty()) {
+                    out.println("No rule files found in: " + source);
+                    return 1;
                 }
             } else if (Files.isRegularFile(source)) {
                 if (!isImportableRuleFile(source)) {
@@ -762,17 +844,99 @@ public class CliRouter {
                         + " (expected .regelsuche or .rules)");
                     return 1;
                 }
-                Path target = targetDir.resolve(source.getFileName());
-                Files.copy(source, target, StandardCopyOption.REPLACE_EXISTING);
-                out.println("Imported " + source.getFileName() + " -> " + target);
+                entrypoints = List.of(source);
             } else {
                 out.println("Not found: " + source);
                 return 1;
             }
+
+            Path sourceRoot = (Files.isDirectory(source) ? source : source.toAbsolutePath().getParent()).toRealPath();
+            List<Path> files = validatedRuleImportFiles(entrypoints, sourceRoot);
+            Files.createDirectories(targetDir);
+            Path targetRoot = targetDir.toRealPath();
+            // Validate every destination before copying any file. Dependencies
+            // retain the same relative paths as their import declarations.
+            for (Path file : files) {
+                requireImportDestination(targetRoot, targetRoot.resolve(sourceRoot.relativize(file)));
+            }
+            for (Path file : files) {
+                Path relative = sourceRoot.relativize(file);
+                Path target = targetRoot.resolve(relative);
+                Files.createDirectories(target.getParent());
+                Files.copy(file, target, StandardCopyOption.REPLACE_EXISTING);
+                out.println("Imported " + relative + " -> " + target);
+            }
             return 0;
-        } catch (IOException ex) {
+        } catch (IOException | IllegalArgumentException ex) {
             out.println("Import failed: " + ex.getMessage());
             return 2;
+        }
+    }
+
+    private static List<Path> validatedRuleImportFiles(List<Path> entrypoints, Path sourceRoot) throws IOException {
+        LinkedHashSet<Path> files = new LinkedHashSet<>();
+        LinkedHashSet<ImportEntryOrigin> entries = new LinkedHashSet<>();
+        Map<String, ImportEntryOrigin> identities = new LinkedHashMap<>();
+        RuleFileParser parser = new RuleFileParser();
+        RuleFileCompiler compiler = new RuleFileCompiler();
+        for (Path entrypoint : entrypoints) {
+            if (Files.isSymbolicLink(entrypoint)) {
+                throw new IllegalArgumentException("Symbolic-link rule entrypoints are not supported: " + entrypoint);
+            }
+            RuleFileParser.RulePackage rulePackage = parser.parse(entrypoint);
+            if (rulePackage.hasErrors()) {
+                throw new RuleFileParseException(rulePackage.diagnostics());
+            }
+            loadRuleFile(entrypoint);
+            for (RuleFileParser.Entry entry : rulePackage.entries()) {
+                var origin = new ImportEntryOrigin(rulePackage.sourceOf(entry).toRealPath(), entry.line(), entry.id());
+                if (!entries.add(origin)) continue;
+                requireUniqueImportIdentity(identities, entry.id(), origin);
+                if (entry instanceof RuleFileParser.RuleDefinition declaration) {
+                    for (var rule : compiler.compile(declaration)) {
+                        requireUniqueImportIdentity(identities, rule.id(), origin);
+                    }
+                } else if (entry instanceof RuleFileParser.MacroDefinition macro) {
+                    requireUniqueImportIdentity(identities, "macro." + macro.id(), origin);
+                }
+            }
+            for (Path dependency : rulePackage.files()) {
+                Path file = dependency.toRealPath();
+                if (!file.startsWith(sourceRoot)) {
+                    throw new IllegalArgumentException("Imported rule file is outside the source directory: " + dependency);
+                }
+                files.add(file);
+            }
+        }
+        return List.copyOf(files);
+    }
+
+    private static void requireUniqueImportIdentity(Map<String, ImportEntryOrigin> identities,
+            String id, ImportEntryOrigin origin) {
+        ImportEntryOrigin previous = identities.putIfAbsent(id, origin);
+        if (previous != null && !previous.equals(origin)) {
+            throw new IllegalArgumentException("Duplicate imported identity '" + id + "' at "
+                + origin.file() + ":" + origin.line() + "; first declared at "
+                + previous.file() + ":" + previous.line());
+        }
+    }
+
+    private record ImportEntryOrigin(Path file, int line, String declaredId) { }
+
+    private static void requireImportDestination(Path root, Path destination) throws IOException {
+        if (!destination.normalize().startsWith(root)) {
+            throw new IllegalArgumentException("Imported rule destination is outside the target directory");
+        }
+        if (Files.isDirectory(destination, LinkOption.NOFOLLOW_LINKS)) {
+            throw new IOException("Rule destination is a directory: " + destination);
+        }
+        for (Path path = destination; !path.equals(root); path = path.getParent()) {
+            if (Files.isSymbolicLink(path)) {
+                throw new IOException("Rule destination contains a symbolic link: " + path);
+            }
+            if (!path.equals(destination) && Files.exists(path) && !Files.isDirectory(path)) {
+                throw new IOException("Rule destination parent is not a directory: " + path);
+            }
         }
     }
 
@@ -802,7 +966,13 @@ public class CliRouter {
                 if (!registration.enabled()) {
                     continue;
                 }
-                if (registration.rule() instanceof de.regelsuche.transform.PatternRewriteRule rule) {
+                if (registration.declaration() != null) {
+                    sb.append(new RuleFileWriter().write(registration.declaration())).append(System.lineSeparator());
+                    exported++;
+                } else if (registration.rule() instanceof de.regelsuche.transform.ConditionalPatternRewriteRule) {
+                    sb.append(RuleDeclarationExporter.write(registration)).append(System.lineSeparator());
+                    exported++;
+                } else if (registration.rule() instanceof de.regelsuche.transform.PatternRewriteRule rule) {
                     appendExportedRule(
                         sb,
                         registration.id(),
@@ -841,11 +1011,11 @@ public class CliRouter {
                 ? "exported-rules.regelsuche"
                 : "exported-rules-" + profile + ".regelsuche";
             Path outFile = outputDir.resolve(filename);
-            Files.writeString(outFile, sb.toString());
+            Files.writeString(outFile, sb.toString(), StandardCharsets.UTF_8);
             out.println("Exported " + exported + " rules to " + outFile.toAbsolutePath());
             runtime.diagnostics().forEach(diagnostic -> out.println("WARN " + diagnostic.message()));
             return 0;
-        } catch (IOException ex) {
+        } catch (IOException | IllegalArgumentException ex) {
             out.println("Export failed: " + ex.getMessage());
             return 2;
         }

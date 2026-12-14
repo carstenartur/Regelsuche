@@ -4,20 +4,26 @@ import java.io.Closeable;
 import java.io.IOException;
 import java.nio.file.ClosedWatchServiceException;
 import java.nio.file.FileSystems;
+import java.nio.file.FileVisitResult;
 import java.nio.file.Files;
+import java.nio.file.LinkOption;
 import java.nio.file.Path;
+import java.nio.file.SimpleFileVisitor;
 import java.nio.file.StandardWatchEventKinds;
 import java.nio.file.WatchKey;
 import java.nio.file.WatchService;
+import java.nio.file.attribute.BasicFileAttributes;
 import java.time.Duration;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 import java.util.concurrent.TimeUnit;
 import java.util.function.Consumer;
 import java.util.logging.Logger;
 
 /**
- * Watches the plugins/ and rules/ directories and reloads the runtime after a
+ * Watches plugins/ and the rules/ directory tree and reloads the runtime after a
  * complete trailing-edge quiet period.
  *
  * <p>Filesystem observation, debounce and reload execution deliberately share
@@ -38,6 +44,7 @@ public final class PluginDirectoryWatcher implements Closeable {
     // Package-private test seam invoked after each WatchKey is drained;
     // every production constructor installs a no-op.
     private final Runnable eventObserver;
+    private final Map<WatchKey, Path> ruleDirectories = new HashMap<>();
     private volatile boolean running;
     private boolean started;
     private WatchService watchService;
@@ -100,9 +107,13 @@ public final class PluginDirectoryWatcher implements Closeable {
             registerIfExists(
                 service,
                 runtime.config().pluginsDirectory());
-            registerIfExists(service, runtime.config().rulesDirectory());
+            Path rules = runtime.config().rulesDirectory();
+            if (rules != null && Files.isDirectory(rules)) {
+                registerRuleTree(service, rules.toRealPath());
+            }
         } catch (IOException exception) {
             service.close();
+            ruleDirectories.clear();
             throw exception;
         }
 
@@ -145,11 +156,25 @@ public final class PluginDirectoryWatcher implements Closeable {
         }
     }
 
+    private void registerRuleTree(WatchService service, Path directory) throws IOException {
+        // walkFileTree does not follow directory links. Imported rule paths
+        // have the same restriction in RuleFileParser.
+        Files.walkFileTree(directory, new SimpleFileVisitor<>() {
+            @Override
+            public FileVisitResult preVisitDirectory(Path path, BasicFileAttributes attributes) throws IOException {
+                WatchKey key = path.register(service, StandardWatchEventKinds.ENTRY_CREATE,
+                    StandardWatchEventKinds.ENTRY_MODIFY, StandardWatchEventKinds.ENTRY_DELETE);
+                ruleDirectories.put(key, path);
+                return FileVisitResult.CONTINUE;
+            }
+        });
+    }
+
     private void watchLoop(WatchService service) {
         try {
             while (running) {
                 WatchKey key = service.take();
-                observe(key);
+                observe(key, service);
                 if (!running || !awaitQuietPeriod(service)) {
                     break;
                 }
@@ -174,19 +199,32 @@ public final class PluginDirectoryWatcher implements Closeable {
             if (next == null) {
                 return running;
             }
-            observe(next);
+            observe(next, service);
         }
         return false;
     }
 
-    private void observe(WatchKey key) {
-        drain(key);
+    private void observe(WatchKey key, WatchService service) {
+        drain(key, service);
         eventObserver.run();
     }
 
-    private static void drain(WatchKey key) {
-        key.pollEvents();
-        key.reset();
+    private void drain(WatchKey key, WatchService service) {
+        Path directory = ruleDirectories.get(key);
+        for (var event : key.pollEvents()) {
+            if (directory == null) continue;
+            Path created = event.kind() == StandardWatchEventKinds.OVERFLOW ? directory
+                : event.kind() == StandardWatchEventKinds.ENTRY_CREATE && event.context() instanceof Path relative
+                    ? directory.resolve(relative) : null;
+            if (created != null && Files.isDirectory(created, LinkOption.NOFOLLOW_LINKS)) {
+                try {
+                    registerRuleTree(service, created);
+                } catch (IOException failure) {
+                    LOGGER.warning("Could not watch rule subdirectory " + created + ": " + failure.getMessage());
+                }
+            }
+        }
+        if (!key.reset()) ruleDirectories.remove(key);
     }
 
     private void reloadAndReportCycle() {
@@ -246,6 +284,7 @@ public final class PluginDirectoryWatcher implements Closeable {
         if (closeFailure != null) {
             throw closeFailure;
         }
+        ruleDirectories.clear();
     }
 
     private record ReportedState(

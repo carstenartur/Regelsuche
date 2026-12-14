@@ -46,9 +46,6 @@ class MavenGradleHostRuntimeInventoryContractTest {
           "\"$PYTHON\" scripts/generate-capability-status.py \\",
           "\"$PYTHON\" scripts/verify-capability-status.py \\"
       )),
-      Map.entry("scripts/run-comparative-benchmarks-verification.sh", List.of(
-          "exec ./gradlew --no-daemon verifyComparativeBenchmarks \"$@\""
-      )),
       Map.entry("scripts/run-domain-generic-qualification-verification.sh", List.of(
           "PYTHON=\"$VENV/bin/python\"",
           "PIP=\"$VENV/bin/pip\"",
@@ -121,8 +118,12 @@ class MavenGradleHostRuntimeInventoryContractTest {
 
   @Test
   void rootScriptInventoryRejectsNewDuplicatedAndChangedHostDrivers() {
-    String script = "scripts/run-comparative-benchmarks-verification.sh";
-    String retained = "exec ./gradlew --no-daemon verifyComparativeBenchmarks \"$@\"";
+    String retired = "scripts/run-comparative-benchmarks-verification.sh";
+    assertThrows(AssertionError.class,
+        () -> rejectNewRuntimeLines(retired, "exec ./gradlew --no-daemon verifyComparativeBenchmarks \"$@\"",
+            RETAINED_SCRIPT_WRAPPER_LINES));
+    String script = "scripts/run-capability-status-verification.sh";
+    String retained = "python3 -m venv \"$VENV\"";
     rejectNewRuntimeLines(script, retained, RETAINED_SCRIPT_WRAPPER_LINES);
     assertThrows(AssertionError.class,
         () -> rejectNewRuntimeLines(script, retained + "\n" + retained,
@@ -136,6 +137,20 @@ class MavenGradleHostRuntimeInventoryContractTest {
           () -> rejectNewRuntimeLines("scripts/new-verification.sh", newHost,
               RETAINED_SCRIPT_WRAPPER_LINES));
     }
+  }
+
+  @Test
+  void comparativeBenchmarkWrapperDelegatesToTheFullMavenLifecycle() throws IOException {
+    Path root = MavenPomTestSupport.repositoryRoot();
+    String script = Files.readString(
+        root.resolve("scripts/run-comparative-benchmarks-verification.sh"),
+        StandardCharsets.UTF_8);
+    assertTrue(script.contains("cd \"$ROOT_DIR\""));
+    assertTrue(script.contains("if (( $# != 0 )); then"));
+    assertTrue(script.contains("exit 2"));
+    assertTrue(script.stripTrailing().endsWith("exec mvn -B -ntp -Pfull verify"));
+    assertTrue(!script.contains("./gradlew"));
+    assertTrue(!script.contains("\"$@\""));
   }
 
   @Test

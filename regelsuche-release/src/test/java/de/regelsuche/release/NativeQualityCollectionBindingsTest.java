@@ -69,13 +69,13 @@ class NativeQualityCollectionBindingsTest {
         Files.writeString(root.resolve("pom.xml"), """
             <project xmlns="http://maven.apache.org/POM/4.0.0"><modelVersion>4.0.0</modelVersion>
               <groupId>example</groupId><artifactId>parent</artifactId><version>1.2-SNAPSHOT</version>
-              <properties><maven.dependency.plugin.version>3.8.1</maven.dependency.plugin.version></properties>
+              <properties><maven.dependency.plugin.version>3.11.0</maven.dependency.plugin.version></properties>
               <modules><module>base</module></modules>
               <profiles><profile><id>full</id><modules><module>application</module></modules></profile></profiles>
             </project>
             """);
         var manifest = JSON.createObjectNode().put("schema", "regelsuche.maven-resolution-inputs/v1")
-            .put("producer", "org.apache.maven.plugins:maven-dependency-plugin:tree").put("producerVersion", "3.8.1")
+            .put("producer", "org.apache.maven.plugins:maven-dependency-plugin:tree").put("producerVersion", "3.11.0")
             .put("profile", "full").put("scopes", "ALL").put("omittedConflictNodesIncluded", false)
             .put("componentIdentity", "MAVEN_GROUP_ARTIFACT_VERSION");
         var modules = manifest.putArray("modules");

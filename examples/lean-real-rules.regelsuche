@@ -1,0 +1,33 @@
+# Typed real rules; imports are relative to this UTF-8 file.
+import "lean-real/basic.regelsuche"
+
+namespace Algebra
+
+@[simp]
+rule cancel_self (x : Real) (nonzero : x != 0) :
+  x / x = 1
+  direction: forward
+  priority: 4
+  tags:
+    - example-lean-real
+  explanation: "Kürzt einen von null verschiedenen reellen Ausdruck durch sich selbst."
+
+@[simp]
+rule bounded_add_zero (x : ℝ) (lower : 0 ≤ x) (upper : x < 1 / 3) :
+  x + 0 = x
+  direction: forward
+  tags:
+    - example-lean-real
+  explanation: "Demonstriert das exakte halboffene Intervall [0, 1/3)."
+
+profile examples:
+  enable_tags:
+    - example-lean-real
+  whitelist:
+    - Algebra.cancel_self
+    - Algebra.remove_zero
+    - Algebra.bounded_add_zero
+    - Algebra.swap_addends.forward
+    - Algebra.swap_addends.backward
+
+end Algebra

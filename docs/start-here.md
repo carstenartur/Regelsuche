@@ -57,6 +57,12 @@ Use [the v0.5.5 sources](https://github.com/carstenartur/Regelsuche/tree/v0.5.5)
 when inspecting the released libraries. A build of `main` can have a different
 API or behavior.
 
+For mathematical results, open the [research notes and preprints](https://carstenartur.github.io/Regelsuche/forschungsnotizen/),
+including the existing [Jacobsthal note in English](https://carstenartur.github.io/Regelsuche/forschungsnotizen/jacobsthal/english.html).
+The [documentation map](README.md#wo-was-liegt) explains how manuscripts,
+software experiments and generated reports fit together. [Quality dashboards](quality-dashboards.md)
+link the current CI runs and the last deployed test, coverage and performance reports.
+
 The [research strategy index](research/strategies.md) links the actual trials
 and their limitations. [Human usability validation](java-sdk-human-dx.md) and
 [independent external reproduction](independent-reproduction.md) have separate

@@ -101,46 +101,68 @@ wertvoller als ein selektiv veröffentlichter Erfolg.
 
 ## Checkout-eigener Verifikationsvertrag
 
-Der autoritative Repository-Aufruf lautet:
+Der aktuelle vollständige Maven-Reaktor wird aus dem Repository-Root gestartet:
 
 ```bash
-./gradlew --no-configuration-cache ciCheck
+mvn -B -ntp -Pfull verify
 ```
 
-Er führt Tests, Evidence-Verifier, Dokumentationsprüfung, Benchmarkverträge,
-Containerintegration und Reportgenerierung aus. GitHub Actions enthält keine
-alternative fachliche Erfolgsdefinition.
+Er führt die im Vollprofil gebundenen Tests, Evidence-Verifier,
+Containerintegrationen und unabhängigen Reproduktionen aus. JDK 25, Maven
+3.9.9+ aus der 3.x-Linie, Linux amd64, Docker und ein sauberer committed
+Quellstand sind die Voraussetzungen für diese vollständige Qualifikation.
+Der CI-Produktjob ergänzt die Profile `sdk-release,web-workbench-image`.
+Isolierte JMH-, SymPy-, Git-freie und fachliche Qualifikationen bleiben eigene
+Maven-Aufrufe; erst deren erforderliche Ergebnisse und die abschließende
+Coverage-/Collection-Prüfung tragen den geschützten Check
+`Checkout-local ciCheck`. GitHub Actions enthält keine alternative fachliche
+Erfolgsdefinition.
 
 Für fokussierte lokale Prüfung:
 
 ```bash
-./gradlew check
-./gradlew fullCheck
+mvn -B -ntp -pl regelsuche-core -am test
 ```
 
-Die genaue Taskzuordnung steht in [Testing und Verifikation](testing.md).
+Das ausgewählte Modul und seine Reaktorabhängigkeiten bestimmen diesen
+begrenzten Prüfumfang. Die vollständige Zuordnung steht in
+[Testing und Verifikation](testing.md).
 
 ## Qualifizierte Referenz-Campaign
 
 ```bash
-./gradlew :regelsuche-release:runQualifiedReleaseReadinessWithHiddenRuleEvidence
+mvn -B -ntp verify
 ```
 
-Der Lauf erzeugt die gebundene Campaign-, Hidden-Rule-, Qualification-, Utility-
-und Release-Readiness-Evidence unter:
+Der normale Produktreaktor erzeugt die aktuelle Hidden-Rule-Evidence in App.
+`MavenQualifiedReleaseReadinessIT` im abschließenden Aggregatmodul führt damit
+den bestehenden qualifizierten Runner und den Java-Verifier aus. Die gebundene
+Campaign-, Qualification-, Utility- und Release-Readiness-Evidence liegt unter:
 
 ```text
-regelsuche-release/build/reports/release-readiness-qualified/
+regelsuche-quality-aggregate/target/reports/release-readiness-qualified/
 ```
 
-Mehrere Ausführungen und die Runtime-Image-Reproduktion müssen die kanonischen
-Wurzeln erneut erzeugen. Siehe [Release Readiness](release-readiness.md).
+Im Vollprofil vergleicht `MavenPublicReproductionIT` zusätzlich zwei unabhängig
+gebaute Maven-Produkte und den gepinnten Container byteweise. Der ältere
+Standalone-Aufruf
+`./gradlew :regelsuche-release:runQualifiedReleaseReadinessWithHiddenRuleEvidence`
+und seine `regelsuche-release/build/reports/`-Ausgaben bleiben als eigener Weg
+erhalten; sie liefern keine Ersatzinputs für die aktuelle Maven-Prüfung.
+Siehe [Release Readiness](release-readiness.md).
 
 ## Vergleichende Benchmarks
+
+Die aktuelle öffentliche Reproduktion gehört zu `MavenPublicReproductionIT`
+im Vollprofil. Der folgende Shell-Einstieg ist ein Kompatibilitätsalias für
+exakt `mvn -B -ntp -Pfull verify` und akzeptiert keine zusätzlichen Argumente:
 
 ```bash
 bash scripts/run-comparative-benchmarks-verification.sh
 ```
+
+Es gelten dieselben Maven-Voraussetzungen. Die Vergleichsberichte liegen unter
+`regelsuche-quality-aggregate/target/reports/maven-public-reproduction/comparative/`.
 
 Vergleichstracks binden Informationszugriff, Inventare, Budgets,
 Konfiguration-mal-Fall-Matrizen und Coverage Gaps. Ergebnisse unterschiedlicher
