@@ -1,14 +1,16 @@
 # Regelsuche
 
 [![CI](https://github.com/carstenartur/Regelsuche/actions/workflows/gradle.yml/badge.svg?branch=main)](https://github.com/carstenartur/Regelsuche/actions/workflows/gradle.yml)
-[![Tests](https://img.shields.io/endpoint?url=https://carstenartur.github.io/Regelsuche/maven-tests/badge.json)](https://carstenartur.github.io/Regelsuche/maven-tests/)
-[![Coverage](https://img.shields.io/endpoint?url=https://carstenartur.github.io/Regelsuche/coverage/badge.json)](https://carstenartur.github.io/Regelsuche/coverage/)
-[![Performance](https://img.shields.io/endpoint?url=https://carstenartur.github.io/Regelsuche/dev/bench/badge.json)](https://carstenartur.github.io/Regelsuche/dev/bench/)
-
 [![Release](https://img.shields.io/github/v/release/carstenartur/Regelsuche)](https://github.com/carstenartur/Regelsuche/releases/latest)
 [![SBOM](https://img.shields.io/badge/SBOM-CycloneDX-informational?logo=owasp&style=flat)](https://github.com/carstenartur/Regelsuche/dependency-graph/sbom)
 [![MIT license](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
-[![Archived software DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.20951900.svg)](https://doi.org/10.5281/zenodo.20951900)
+[![Software DOI (all versions)](https://zenodo.org/badge/DOI/10.5281/zenodo.20951899.svg)](https://doi.org/10.5281/zenodo.20951899)
+
+**Last published measurement reports:**
+
+[![Tests](https://img.shields.io/endpoint?url=https://carstenartur.github.io/Regelsuche/maven-tests/badge.json)](https://carstenartur.github.io/Regelsuche/maven-tests/)
+[![Coverage](https://img.shields.io/endpoint?url=https://carstenartur.github.io/Regelsuche/coverage/badge.json)](https://carstenartur.github.io/Regelsuche/coverage/)
+[![Performance](https://img.shields.io/endpoint?url=https://carstenartur.github.io/Regelsuche/dev/bench/badge.json)](https://carstenartur.github.io/Regelsuche/dev/bench/)
 
 **Explore symbolic derivations, discover equations from measurements, and check
 Java computation plans.** Regelsuche is a Java 25 research workbench and SDK.
@@ -30,9 +32,8 @@ can inspect how it was obtained and where its claim ends.
 | Available software | [Release 0.5.5](https://github.com/carstenartur/Regelsuche/releases/tag/v0.5.5) · Development: 0.5.6-SNAPSHOT | Use the released SDK for the tutorials; source development has its own version. |
 | Research and submissions | [Current research status](docs/discovery-status.md) · [Published manuscripts](https://carstenartur.github.io/Regelsuche/forschungsnotizen/) | Read the dated result, its evidence and its review status. A passing build alone does not qualify a mathematical claim. |
 
-The software DOI above identifies the archived **0.1.0** release; use the version
-actually used in an experiment when [citing it](CITATION.md). The recorded demo uses
-retained historical evidence, including SDK 0.5.2, with [explicit provenance](docs/demos/README.md).
+The recorded demo uses retained historical evidence, including SDK 0.5.2,
+with [explicit provenance](docs/demos/README.md).
 
 <a id="einen-ein-pass-algorithmus-aus-einer-paarsumme-herleiten"></a>
 <a id="geprüfte-rechenpläne-herleiten"></a>
@@ -203,7 +204,10 @@ It is not a prerequisite for the standard demo. Read the
 Historical results keep their original dates, source revisions and filenames.
 The catalogue links a later edition or addendum where one exists.
 
-For released software, use the [v0.5.5 citation](https://github.com/carstenartur/Regelsuche/blob/v0.5.5/CITATION.cff).
+The [software concept DOI](https://doi.org/10.5281/zenodo.20951899) covers all
+archived versions and resolves to the latest archived release. For a reproducible
+result, cite the particular version used: [release 0.5.5](https://doi.org/10.5281/zenodo.25141550)
+has its own immutable DOI and [release citation metadata](https://github.com/carstenartur/Regelsuche/blob/v0.5.5/CITATION.cff).
 The [current citation metadata](CITATION.cff) follows the development version.
 For Silverbox, [version 2 and its submission receipt](docs/research/silverbox/submission-v2.md)
 are separate from the [version 1 DOI](https://doi.org/10.5281/zenodo.25021937).

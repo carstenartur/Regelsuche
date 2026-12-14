@@ -2,11 +2,21 @@
 
 If you use **Regelsuche** in research, teaching, software-engineering studies, mathematical exploration, or derived tools, please cite the archived software release and the repository.
 
-## Preferred citation
+## Archived software
+
+The [software concept DOI](https://doi.org/10.5281/zenodo.20951899) covers all
+archived releases and resolves to the latest archived version. Use this link
+for the project archive and its README badge. For reproducibility, cite the
+version-specific DOI of the release actually used.
+
+Archived release **0.5.5**: Carsten Hammer. **Regelsuche**. 2026. Zenodo.
+[DOI: 10.5281/zenodo.25141550](https://doi.org/10.5281/zenodo.25141550).
+
+## Development citation
 
 Carsten Hammer. **Regelsuche**. Version 0.5.6-SNAPSHOT. 2026. Software. GitHub repository: https://github.com/carstenartur/Regelsuche
 
-When a Zenodo DOI is minted for a release, prefer the Zenodo citation shown on the release page and keep the GitHub repository URL as the code source.
+For an archived release, prefer its version-specific Zenodo citation and keep the GitHub repository URL as the code source. The template below describes the development version.
 
 ## BibTeX template
 
@@ -28,7 +38,8 @@ Carsten Hammer's ORCID iD is [https://orcid.org/0009-0005-1047-6381](https://orc
 
 ## What to cite
 
-- Cite the **Zenodo DOI** for stable archival reference once available.
+- Cite the **version-specific Zenodo DOI** for the archived release used.
+- Use the **concept DOI** for the software archive across releases.
 - Cite the **GitHub repository** when referring to the active development version.
 - Cite specific commits or release tags when reproducibility depends on the exact implementation state.
 
