@@ -3,9 +3,9 @@ package de.regelsuche.browser;
 import static org.junit.jupiter.api.Assertions.*;
 
 import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import com.github.dockerjava.api.async.ResultCallback;
 import com.github.dockerjava.api.model.Frame;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -116,7 +116,7 @@ class BrowserSuiteContainerIT {
             docker.execStartCmd(id).exec(callback).awaitCompletion();
         }
         var result = docker.inspectExecCmd(id).exec();
-        assertEquals(Boolean.FALSE, result.isRunning(), "Docker exec must have finished");
+        assertTrue(Boolean.FALSE.equals(result.isRunning()), "Docker exec must have finished");
         assertNotNull(result.getExitCodeLong(), "Docker exec must report its exit status");
         return result.getExitCodeLong().longValue();
     }
