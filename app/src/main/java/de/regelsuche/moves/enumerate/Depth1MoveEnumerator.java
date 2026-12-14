@@ -1,9 +1,9 @@
 package de.regelsuche.moves.enumerate;
 
 import de.regelsuche.ast.Expr;
-import de.regelsuche.moves.MoveOrdinal;
-import de.regelsuche.moves.MoveParameter;
-import de.regelsuche.moves.RewriteMoveKind;
+import de.regelsuche.moves.model.MoveOrdinal;
+import de.regelsuche.moves.model.MoveParameter;
+import de.regelsuche.moves.model.RewriteMoveKind;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;

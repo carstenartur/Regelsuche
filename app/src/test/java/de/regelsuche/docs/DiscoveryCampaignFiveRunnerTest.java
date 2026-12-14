@@ -173,7 +173,7 @@ class DiscoveryCampaignFiveRunnerTest {
             moveTree.successfulPathMoves().isEmpty(),
             "successful campaign-5 path should contain rewrite moves"
         );
-        for (de.regelsuche.moves.RewriteMove move
+        for (de.regelsuche.moves.model.RewriteMove move
                 : moveTree.successfulPathMoves()) {
             assertFalse(move.sourceExpression().isBlank());
             assertFalse(move.targetExpression().isBlank());

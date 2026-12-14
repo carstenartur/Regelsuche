@@ -1,7 +1,7 @@
 package de.regelsuche.moves.enumerate;
 
-import de.regelsuche.moves.MoveParameter;
-import de.regelsuche.moves.MoveParameterKind;
+import de.regelsuche.moves.model.MoveParameter;
+import de.regelsuche.moves.model.MoveParameterKind;
 import de.regelsuche.transform.QuadraticFactorizationHypothesisOperator;
 import de.regelsuche.transform.Transformation;
 import java.util.ArrayList;

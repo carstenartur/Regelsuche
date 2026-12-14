@@ -245,6 +245,40 @@ jobs:
             regelsuche-quality/target/reports/quality/supply-chain-preflight/**
           if-no-files-found: error
 
+  released-software-examples:
+    name: Three workflows using released Maven artifacts
+    needs: preflight-contracts
+    if: github.event_name != 'create'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880
+        with:
+          distribution: temurin
+          java-version: '25'
+          verify-signature: true
+      - name: Prepare the ordinary released consumer outside the checkout
+        run: cp -R reproduction/software "$RUNNER_TEMP/regelsuche-software-examples"
+      - name: Run the checkout-owned Maven verification
+        working-directory: ${{ runner.temp }}/regelsuche-software-examples
+        env:
+          MAVEN_OPTS: -Xmx512m -XX:ActiveProcessorCount=2
+        run: mvn --batch-mode --no-transfer-progress verify > verification.log 2>&1
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always()
+        with:
+          name: released-software-examples
+          path: |
+            ${{ runner.temp }}/regelsuche-software-examples/pom.xml
+            ${{ runner.temp }}/regelsuche-software-examples/src/**
+            ${{ runner.temp }}/regelsuche-software-examples/verification.log
+            ${{ runner.temp }}/regelsuche-software-examples/target/runtime-classpath.txt
+            ${{ runner.temp }}/regelsuche-software-examples/target/*.jar
+          if-no-files-found: warn
+
   jmh-verification:
     needs: preflight-contracts
     name: Isolated JMH authority
@@ -1290,7 +1324,7 @@ jobs:
 
   verification:
     name: ${{ github.event_name == 'create' && 'Showcase train-freeze authority v1' || 'Checkout-local ciCheck' }}
-    needs: [preflight-contracts, jmh-verification, sympy-runtime-verification, maven-product-verification, maven-git-free-verification, typed-external-polynomial-comparison, checked-proofs, native-scalar-reproduction, maven-polynomial-qualification, maven-native-polynomial-study, maven-typed-polynomial-study, maven-schema-polynomial-study, maven-student-sdk-archive-qualification]
+    needs: [preflight-contracts, jmh-verification, sympy-runtime-verification, maven-product-verification, maven-git-free-verification, typed-external-polynomial-comparison, checked-proofs, native-scalar-reproduction, maven-polynomial-qualification, maven-native-polynomial-study, maven-typed-polynomial-study, maven-schema-polynomial-study, maven-student-sdk-archive-qualification, released-software-examples]
     if: >-
       ${{ always() && (github.event_name != 'create' || (github.event.ref_type == 'branch' && github.event.ref == 'showcase/train-freeze-authority-v1')) }}
     runs-on: ubuntu-22.04
@@ -1298,7 +1332,7 @@ jobs:
     steps:
       - name: Reject incomplete verification authority
         if: >-
-          ${{ needs.preflight-contracts.result != 'success' || needs.jmh-verification.result != 'success' || needs.sympy-runtime-verification.result != 'success' || needs.maven-product-verification.result != 'success' || (github.event_name != 'create' && (needs.maven-git-free-verification.result != 'success' || needs.typed-external-polynomial-comparison.result != 'success' || needs.checked-proofs.result != 'success' || needs.native-scalar-reproduction.result != 'success' || needs.maven-polynomial-qualification.result != 'success' || needs.maven-native-polynomial-study.result != 'success' || needs.maven-typed-polynomial-study.result != 'success' || needs.maven-schema-polynomial-study.result != 'success' || needs.maven-student-sdk-archive-qualification.result != 'success')) }}
+          ${{ needs.preflight-contracts.result != 'success' || needs.jmh-verification.result != 'success' || needs.sympy-runtime-verification.result != 'success' || needs.maven-product-verification.result != 'success' || (github.event_name != 'create' && (needs.maven-git-free-verification.result != 'success' || needs.typed-external-polynomial-comparison.result != 'success' || needs.checked-proofs.result != 'success' || needs.native-scalar-reproduction.result != 'success' || needs.maven-polynomial-qualification.result != 'success' || needs.maven-native-polynomial-study.result != 'success' || needs.maven-typed-polynomial-study.result != 'success' || needs.maven-schema-polynomial-study.result != 'success' || needs.maven-student-sdk-archive-qualification.result != 'success' || needs.released-software-examples.result != 'success')) }}
         run: exit 1
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
       - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880

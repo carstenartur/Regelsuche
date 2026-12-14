@@ -1,0 +1,30 @@
+{
+  "schema": "regelsuche.skipped-job-timing-source-pins/v1",
+  "originalVerifier": {
+    "path": "/home/agent/regelsuche-recovery/architecture/reconstructed-checkpoint/verify_checkpoint.py",
+    "bytes": 48898,
+    "sha256": "66c51bd2803ff0a6e6429b7f4df1698e4796f3f9a1801022b0e706a411b90217"
+  },
+  "newVerifier": {
+    "path": "/home/agent/regelsuche-recovery/architecture/reconstructed-checkpoint/verify_checkpoint_skipped_job_times.py",
+    "bytes": 49265,
+    "sha256": "63219bd6a0793348ca68638be4671540e1d9606c20fbf489518cfb3abdd582b0"
+  },
+  "focusedControls": {
+    "path": "/home/agent/regelsuche-recovery/architecture/reconstructed-checkpoint/test_verify_checkpoint_skipped_job_times.py",
+    "bytes": 4839,
+    "sha256": "cb211f6dbfc4802d4845c902d58de8cad1c93738e4a41adfbf02afc5607e27f8"
+  },
+  "unchangedProfile": {
+    "path": "/home/agent/regelsuche-recovery/architecture/reconstructed-checkpoint/prepared-rules.json",
+    "bytes": 10225,
+    "sha256": "af55421683d512a8ed99ce5adaf0f162842830a70e3c0a042ac961a788ddfff4"
+  },
+  "diff": {
+    "path": "/home/agent/regelsuche-recovery/architecture/reconstructed-checkpoint/review-skipped-job-times-20261213/narrow-verifier.diff",
+    "bytes": 1163,
+    "sha256": "1d29af396747b7f73dfff348e6d2436e9c676af1b1bcaf4adeb4c744aba3a6bb"
+  },
+  "onlyCodeChange": "The single verify_ci timing predicate now branches only for an already checked, explicitly expected skipped job; all other source bytes are identical.",
+  "adoptionHashMappingsRefreshed": false
+}

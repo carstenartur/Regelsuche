@@ -1,5 +1,9 @@
 package de.regelsuche.moves;
 
+import de.regelsuche.moves.model.MoveParameterKind;
+import de.regelsuche.moves.model.RewriteMoveKind;
+import de.regelsuche.moves.model.RewriteMove;
+
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;

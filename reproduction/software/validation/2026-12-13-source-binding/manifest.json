@@ -1,0 +1,24 @@
+{
+  "baseline": "9c5a5e7097e059135e13a411bb616ab8f5330dbd",
+  "external_independent_replication": false,
+  "files_sha256": {
+    "regression-after.log.gz": "8cdf86a672e0a1e047265f1297b73586ec135f58e27ea99c8a6ff2cc33421fda",
+    "regression-before.log.gz": "10d3bee2d38597b990f379bd820e71717343a6e61889b01a7385cfdd63160172",
+    "software-reproduction-receipt.json": "307f3ec130503ded6535c50bb13f9742db1b3a46c7420fd3c0df2ead5b7c9af4",
+    "software-reproduction.log.gz": "c12732a129d7490a5808bb49fc626cfa5c7ce664f4bc45cad4c0d72c441216ac"
+  },
+  "input_sha256": {
+    "pom.xml": "7a2f9d86d27629ee4e61a1b21d428c1c15edbd0c32b49d5cf7cca3d6ba927dc3",
+    "test_verify.py": "5824b95828e28858c3f2ddc2b5aac11db69604d95e6b2e15deed6a82c1d21cb3",
+    "verify.py": "496cfe055c7389c3a951a69018e66f0734360016c1f6f7470bf289b41b8062ce"
+  },
+  "regressions_after": {
+    "failures": 0,
+    "tests": 3
+  },
+  "regressions_before": {
+    "failures": 1,
+    "tests": 1
+  },
+  "scope": "source-binding correction, project-local automated controls"
+}

@@ -1,0 +1,123 @@
+{
+  "command": [
+    "/workspace/scratch/439a01492006/tooling/run-maven.sh",
+    "--batch-mode",
+    "--no-transfer-progress",
+    "--offline",
+    "verify"
+  ],
+  "finished_utc": "2026-12-13T09:23:34.711648+00:00",
+  "host": {
+    "architecture": "x86_64",
+    "system": "Linux"
+  },
+  "independent_external_replication": false,
+  "input_sha256": {
+    "pom.xml": "7a2f9d86d27629ee4e61a1b21d428c1c15edbd0c32b49d5cf7cca3d6ba927dc3",
+    "src/main/java/example/CheckedPairReduction.java": "d932bb08ca7eb632013cb7886eca7f38d39ab18925923869403d35982954617f",
+    "src/main/java/example/EquationDiscovery.java": "65d1122a42951d54e97e9727c8974946723d5c9f9ba59d5b75da8e1cca78b30e",
+    "src/main/java/example/HelloRule.java": "396406077b1d266599494055bf7f7d90a7fea092b39d40a32ca164a6dee666f8",
+    "src/main/resources/META-INF/services/de.regelsuche.plugin.RegelsuchePlugin": "64621980c19d6df86e05c192a28e66c87a983d8c06f5d6cfc4d033e1f946773e",
+    "verify.py": "f5574efc359c1a1a465f3dd096d619aba19606c5478a0d285ced267cd631d5d5"
+  },
+  "inputs_unchanged_during_execution": true,
+  "log_sha256": "466493b84d7ee7af7624609357c73bef391a55bb798641c1687cc66b06ba1942",
+  "maven_exit_code": 0,
+  "missing_expected_lines": [],
+  "offline": true,
+  "release": "0.5.5",
+  "runtime_artifacts": [
+    {
+      "bytes": 62818,
+      "file": "regelsuche-plugin-api-0.5.5.jar",
+      "sha256": "4d238d13a299ddb6921260143dc0ff03b9fbe012ab806f0217ca3989a6d3fdbf"
+    },
+    {
+      "bytes": 1539498,
+      "file": "regelsuche-search-0.5.5.jar",
+      "sha256": "50683ba63e78a6dab0a3643b20627cab0123a197266986f32d521723c84669ab"
+    },
+    {
+      "bytes": 1706085,
+      "file": "regelsuche-core-0.5.5.jar",
+      "sha256": "5c4e2c5aa0e07da68d9fb4537e562c7f6e438266fca84765a611bfc89bf1ad42"
+    },
+    {
+      "bytes": 64470,
+      "file": "jackson-dataformat-yaml-2.23.0.jar",
+      "sha256": "971bce7e65b63c7f78965c29aa35370143f01e21a420d02bb3cde32069360689"
+    },
+    {
+      "bytes": 340015,
+      "file": "snakeyaml-2.5.jar",
+      "sha256": "e6682acf1ace77508ef13649cbf4f8d09d2cf5457bdb61d25ffb6ac0233d78dd"
+    },
+    {
+      "bytes": 259106,
+      "file": "regelsuche-egraph-0.5.5.jar",
+      "sha256": "c79884169aaec44b5eecd377776142f5f598bac8a3d0acf5f2e11c15165f66bd"
+    },
+    {
+      "bytes": 559077,
+      "file": "regelsuche-optimization-sdk-0.5.5.jar",
+      "sha256": "5055f8b42a6e413babae1ab0f53b1ebab4d14470eba700321a2e9ee0f000df66"
+    },
+    {
+      "bytes": 4801876,
+      "file": "regelsuche-math-algorithms-0.5.5.jar",
+      "sha256": "4df210cd2b81b0743859ec8207a39a626552a8e8b89445166b86480a771505cd"
+    },
+    {
+      "bytes": 109015,
+      "file": "regelsuche-validation-0.5.5.jar",
+      "sha256": "0140f32a12aa8c177ebcf9e7b76cc0f88b2f695bc319568b30f342d11ca18ec0"
+    },
+    {
+      "bytes": 38060,
+      "file": "regelsuche-measurement-core-0.5.5.jar",
+      "sha256": "ddeacafb19bca3dee083bdedabba1ee12ed3d6dc79a574a36e1b4c1eec18e39e"
+    },
+    {
+      "bytes": 1716668,
+      "file": "jackson-databind-2.23.0.jar",
+      "sha256": "abd1edd2736c764da03fe6cb7a9de70d48dd0a198aed131604c564bff62f9cc1"
+    },
+    {
+      "bytes": 84212,
+      "file": "jackson-annotations-2.23.jar",
+      "sha256": "e5b60c3088e0887b290ff9226394354589a1dad583743944b7f5538661056b4c"
+    },
+    {
+      "bytes": 603520,
+      "file": "jackson-core-2.23.0.jar",
+      "sha256": "449798beb4c4ec26de9cc25b39ca2198036883fb905ca968cbef7136d19a25d9"
+    },
+    {
+      "bytes": 186159,
+      "file": "regelsuche-discovery-sdk-0.5.5.jar",
+      "sha256": "0e959c68eb90d2c13c62e5d67b8f5397e3dcdfa6b039bfa76c8de2e961ff839e"
+    },
+    {
+      "bytes": 1302030,
+      "file": "regelsuche-discovery-0.5.5.jar",
+      "sha256": "f47e68b1dc7fbeea1493ef251a77ada19e92e5fe8b261f7e05fe44cdcd0694a7"
+    },
+    {
+      "bytes": 154319,
+      "file": "regelsuche-solver-ir-0.5.5.jar",
+      "sha256": "89991c6568a7ca260aa4e5c0dad1b3f3ab914fc6e0546f8fd5319c9f54d2f6dc"
+    },
+    {
+      "bytes": 23417,
+      "file": "regelsuche-extension-api-0.5.5.jar",
+      "sha256": "244d9bae8957b0acd566f005ce0e1421a43f82965e56ea7a188dc754c9cc1594"
+    }
+  ],
+  "schema": "regelsuche-software-examples/v1",
+  "scientific_competition_qualification": false,
+  "scope": "released API examples and their embedded assertions",
+  "started_utc": "2026-12-13T09:22:55.839559+00:00",
+  "status": "PASSED",
+  "tools": "Apache Maven 3.10.2 (61b8bc355f4c4325463c22aa9afe4e7811a290f8)\nMaven home: /home/agent/.m2/wrapper/dists/apache-maven-3.10.2/56124771\nJava version: 25.0.5.1, vendor: Eclipse Adoptium, runtime: /workspace/scratch/439a01492006/tooling/jdk-25.0.5.1+2\nDefault locale: en, platform encoding: UTF-8, time zone: Europe/Berlin\nOS name: \"linux\", version: \"6.18.64\", arch: \"amd64\", family: \"unix\"\n",
+  "unavailable_runtime_artifacts": []
+}

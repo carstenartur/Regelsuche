@@ -1,0 +1,80 @@
+{
+  "date": "2026-12-13",
+  "baseCommit": "f7f57246bfe2d676bea578476c8393296b8643f1",
+  "scope": "Existing designMeasurement candidate identity; no benchmark or external observation campaign rerun.",
+  "toolchain": {
+    "jdk": "Temurin 25.0.5.1+2",
+    "maven": "3.10.2"
+  },
+  "baseline": {
+    "productSources": "Unchanged base commit for the two listed production files; regression test source already added.",
+    "sourcesSha256": {
+      "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/DiscriminatingMeasurement.java": "e8b18692ec003bbe7b3e6960cee8e8ceb9b4b26cd7ed514e1db51da19be920fa",
+      "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/EquationSearchResult.java": "e75784cd830d3cd6c37c5f1dc6a51b57cf7f28167f12ff3f0e49861bca6f104e",
+      "regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/DiscriminatingMeasurementTest.java": "95e0dfa83d4527ea96121159cb34ffc4f534fe0f7c8017343c0ac79f52eae0c1"
+    },
+    "suite": {
+      "tests": 11,
+      "failures": 2,
+      "errors": 4,
+      "skipped": 0
+    }
+  },
+  "corrected": {
+    "sourcesSha256": {
+      "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/DiscriminatingMeasurement.java": "013b58823e101c928fa0f86d4e82a68ae399ac2fe386beba38884a344a3ba2c3",
+      "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/EquationSearchResult.java": "139b4834ffa6e8d3d2d384c3f5889f0e61e98dcca454871a8cde23e5a64ad4ad",
+      "regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/DiscriminatingMeasurementTest.java": "95e0dfa83d4527ea96121159cb34ffc4f534fe0f7c8017343c0ac79f52eae0c1",
+      "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/ScientificNativeProgram.java": "015e2db97a91418b68700530d97429b4986e6049367ed53c9f393d448a4894b0",
+      "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/NativeProgramTrees.java": "e08cc8ec80d02106866815fff6b38b36d84422567f0170434e8b6e8644d3c371",
+      "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/EquationModel.java": "e3c162fbf63eee1fcc57ff240f0d64a72e8245f9f57b7a0d1e5ae9067699d122"
+    },
+    "suites": {
+      "DiscriminatingMeasurementTest": {
+        "tests": 11,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "ExperimentMathTest": {
+        "tests": 2,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "ScientificNativeProgramTest": {
+        "tests": 10,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "EquationModelCapabilitiesTest": {
+        "tests": 5,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      }
+    },
+    "total": {
+      "tests": 28,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    }
+  },
+  "logs": {
+    "bootstrap-offline.log": {
+      "sha256": "ca461ec82dc9242c711e838b3279b87cf1bd6080ceddc585c9e6c9f20ccd2f3c",
+      "compressedSha256": "b64149c9d1c8257eea5d04acdc24b4d75a4a405ba590c65e063cab7b04bb0580"
+    },
+    "before.log": {
+      "sha256": "e94a22f767581e4649129d3677503cb51c5fd0357b1b4dbb30bb3d0892100df4",
+      "compressedSha256": "80c16eb9433dd7b67a329f10cb6fa1d17dfbc15cf52497d9a91fc4b90516243c"
+    },
+    "after.log": {
+      "sha256": "3eb9f94ea34f10eff9a50fdd2765744cf7c2f209fc62993c3c9c856e9ccf76cb",
+      "compressedSha256": "5a3d76d0907a0cae2ade97a0b5fa1b731e7ee81a0b269b9f9af24c813045aa1c"
+    }
+  },
+  "bootstrap": "The first offline invocation stopped before compilation: maven-enforcer-plugin:3.6.3 was absent. The baseline invocation fetched unchanged dependencies; the corrected run was offline."
+}

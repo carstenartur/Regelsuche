@@ -20,6 +20,7 @@ class BrowserSuiteContainerIT {
     private static final String SCREENSHOTS = "app/src/e2eTest/resources/screenshots";
     private static final List<String> INPUTS = List.of("README.md", "pom.xml", "regelsuche-browser-tests/pom.xml",
         "Dockerfile.visual-regression", SCREENSHOTS, "docs/assets/ast-rule-radar.svg",
+        "docs/index.html", "docs/demos/recorded-discovery.html",
         "docs/generated/autonomous-discovery-walkthrough-exact-v2/representative-search.svg");
 
     @Test

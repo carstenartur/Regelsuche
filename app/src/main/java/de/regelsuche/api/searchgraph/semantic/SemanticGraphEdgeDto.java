@@ -1,7 +1,7 @@
 package de.regelsuche.api.searchgraph.semantic;
 
-import de.regelsuche.export.layout.MathLayout;
-import de.regelsuche.mining.MacroMoveExpansion;
+import de.regelsuche.presentation.MathLayout;
+import de.regelsuche.graph.replay.MacroMoveExpansion;
 import java.util.List;
 
 public record SemanticGraphEdgeDto(

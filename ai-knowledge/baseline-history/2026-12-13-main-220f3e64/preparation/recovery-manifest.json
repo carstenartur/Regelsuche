@@ -1,0 +1,264 @@
+{
+  "schema": "regelsuche.architecture-recovery/v1",
+  "createdAt": "2026-12-13T13:30:34.383725+00:00",
+  "scope": "Outside-repository recovery and clearly new checkpoint-verifier reconstruction; no accepted checkpoint qualification",
+  "storeProbe": "24 plausible old keys returned undefined; no store enumeration API, so this is not a claim that every possible old key is empty.",
+  "originalHashEqualRecoveries": [
+    {
+      "path": "original-historical/ProjectionDriver.java",
+      "bytes": 1560,
+      "sha256": "cc538f449e04082e795347fac54044e44dab3ad0daafef64c914287ae958fa82",
+      "originalSha256": "cc538f449e04082e795347fac54044e44dab3ad0daafef64c914287ae958fa82",
+      "originalHashMatches": true
+    },
+    {
+      "path": "original-historical/historical-projection-sources-dependencies.json",
+      "bytes": 3125,
+      "sha256": "90624bc1a0289d5a2804b300c716141a85595d7315550b788266d164214fd4b9",
+      "originalSha256": "90624bc1a0289d5a2804b300c716141a85595d7315550b788266d164214fd4b9",
+      "originalHashMatches": true
+    },
+    {
+      "path": "original-historical/historical-projection-commands.json",
+      "bytes": 2873,
+      "sha256": "a5f5b67100ec69023bf1887dbef52786674ae29b96f05603801de8f29cbad2cf",
+      "originalSha256": "a5f5b67100ec69023bf1887dbef52786674ae29b96f05603801de8f29cbad2cf",
+      "originalHashMatches": true
+    },
+    {
+      "path": "original-historical/historical-verify-and-project.py.txt",
+      "bytes": 16528,
+      "sha256": "4fb43d561ce55cde7b46701dd9069b407b309f3c7e8d01ef4fd8747d9acfd7eb",
+      "originalSha256": "4fb43d561ce55cde7b46701dd9069b407b309f3c7e8d01ef4fd8747d9acfd7eb",
+      "originalHashMatches": true
+    },
+    {
+      "path": "exact-source/prepare_inputs.py",
+      "bytes": 7816,
+      "sha256": "c6b951a3b8f382a8268d5d8a8bece62d2255236c927a6142cd4613885763ab8f",
+      "originalSha256": "c6b951a3b8f382a8268d5d8a8bece62d2255236c927a6142cd4613885763ab8f",
+      "originalHashMatches": true
+    },
+    {
+      "path": "exact-source/prepared-rules.json",
+      "bytes": 8795,
+      "sha256": "26cb2c5a6ea4d6fea33a055cb6528ce51e7a684fb885a4c0fad85a0e0ea97e64",
+      "originalSha256": "26cb2c5a6ea4d6fea33a055cb6528ce51e7a684fb885a4c0fad85a0e0ea97e64",
+      "originalHashMatches": true
+    },
+    {
+      "path": "exact-source/NativeCardinalityProbe.java",
+      "bytes": 5107,
+      "sha256": "4e085ba6756ac592b36560c342c6eedbf1cf084fb6d5e8c91eff652c3537cd26",
+      "originalSha256": "4e085ba6756ac592b36560c342c6eedbf1cf084fb6d5e8c91eff652c3537cd26",
+      "originalHashMatches": true
+    },
+    {
+      "path": "exact-source/README.template.md",
+      "bytes": 10722,
+      "sha256": "9ace108313826fa40cefed58c2917a1bd4b86f2a23c55ab6be68f43e5e7d3e68",
+      "originalSha256": "9ace108313826fa40cefed58c2917a1bd4b86f2a23c55ab6be68f43e5e7d3e68",
+      "originalHashMatches": true
+    },
+    {
+      "path": "exact-source/copy-review.template.json",
+      "bytes": 39964,
+      "sha256": "278628d49dca6d3d1e2436284661f99ec11f86d4f544993007765c1dd8cf6c05",
+      "originalSha256": "278628d49dca6d3d1e2436284661f99ec11f86d4f544993007765c1dd8cf6c05",
+      "originalHashMatches": true
+    },
+    {
+      "path": "exact-source/review-metrics-verifier.diff",
+      "bytes": 3763,
+      "sha256": "72a158bc8c2aa68555101199aa99e69c3c18c928e1d08dc0ab457405c8a75262",
+      "originalSha256": "72a158bc8c2aa68555101199aa99e69c3c18c928e1d08dc0ab457405c8a75262",
+      "originalHashMatches": true
+    },
+    {
+      "path": "remote-immutable-inputs/verified-inputs/ExtractionOptions.java",
+      "bytes": 8461,
+      "sha256": "4e09d4181d5c7b0d5c06e14d13f70c15552175eee65ec39143171e0f25bed0be",
+      "originalSha256": "4e09d4181d5c7b0d5c06e14d13f70c15552175eee65ec39143171e0f25bed0be",
+      "originalHashMatches": true
+    },
+    {
+      "path": "remote-immutable-inputs/verified-inputs/JsonSupport.java",
+      "bytes": 2077,
+      "sha256": "f1c11d0d129ac36d1bea700fbbc3c94730261cce02bc71a145e8258f9f5928ad",
+      "originalSha256": "f1c11d0d129ac36d1bea700fbbc3c94730261cce02bc71a145e8258f9f5928ad",
+      "originalHashMatches": true
+    },
+    {
+      "path": "remote-immutable-inputs/verified-inputs/StableIo.java",
+      "bytes": 672,
+      "sha256": "f3a56731aff707b4b8f157aef716c5324582875873970ab970ea7914c166bde6",
+      "originalSha256": "f3a56731aff707b4b8f157aef716c5324582875873970ab970ea7914c166bde6",
+      "originalHashMatches": true
+    },
+    {
+      "path": "remote-immutable-inputs/verified-inputs/TrendAnalyzer.java",
+      "bytes": 10083,
+      "sha256": "17450bbe6c00bd16ee9ba45d6eb520b0e9b4403ba8c956cd71011ef0bc2179ae",
+      "originalSha256": "17450bbe6c00bd16ee9ba45d6eb520b0e9b4403ba8c956cd71011ef0bc2179ae",
+      "originalHashMatches": true
+    },
+    {
+      "path": "runtime/core-0.1.10.jar",
+      "bytes": 196336,
+      "sha256": "75fbcd25df9f4ad32b047e809ed1a237fb7967bdc9637c397de4ed9b36ce48af",
+      "originalSha256": "75fbcd25df9f4ad32b047e809ed1a237fb7967bdc9637c397de4ed9b36ce48af",
+      "originalHashMatches": true
+    },
+    {
+      "path": "runtime/jackson-databind-2.23.0.jar",
+      "bytes": 1716668,
+      "sha256": "abd1edd2736c764da03fe6cb7a9de70d48dd0a198aed131604c564bff62f9cc1",
+      "originalSha256": "abd1edd2736c764da03fe6cb7a9de70d48dd0a198aed131604c564bff62f9cc1",
+      "originalHashMatches": true
+    },
+    {
+      "path": "runtime/jackson-core-2.23.0.jar",
+      "bytes": 603520,
+      "sha256": "449798beb4c4ec26de9cc25b39ca2198036883fb905ca968cbef7136d19a25d9",
+      "originalSha256": "449798beb4c4ec26de9cc25b39ca2198036883fb905ca968cbef7136d19a25d9",
+      "originalHashMatches": true
+    },
+    {
+      "path": "runtime/jackson-annotations-2.23.jar",
+      "bytes": 84212,
+      "sha256": "e5b60c3088e0887b290ff9226394354589a1dad583743944b7f5538661056b4c",
+      "originalSha256": "e5b60c3088e0887b290ff9226394354589a1dad583743944b7f5538661056b4c",
+      "originalHashMatches": true
+    }
+  ],
+  "retainedPayloadWithoutOldIndependentHash": {
+    "file": {
+      "path": "retained-payload/diagnose_context_delta_c80f614d.py",
+      "bytes": 11911,
+      "sha256": "070346b67efb4393ded7679f97d49ef35f6ca51724a0ef434f268a2859e86f9f"
+    },
+    "independentOriginalSourceHashAvailable": false,
+    "originalDiagnosisExecutedAfterRecovery": false
+  },
+  "missingOriginals": [
+    {
+      "name": "original full verify_checkpoint.py",
+      "knownOriginalBytes": 41147,
+      "knownOriginalSha256": "d199d76d5abc16dec2590a91185a67d133aea1d3e0bc7a924b79583047667b1c"
+    },
+    {
+      "name": "unpublished HTTP cleanup Git commit/diff body",
+      "knownCommit": "6829b30002b3f37ae8c6ab5e3263ba25c1b7abd9",
+      "knownTree": "82e562c7c0d587a02a626258177462b4aaa4580d",
+      "knownDiffSha256": "0e3ec9c4d9d5822897bac424477f948b42c4037740be953295882b37ffd866d4"
+    },
+    {
+      "name": "complete old c80 cardinality diagnosis and 313-path receipts",
+      "knownOriginalSha256": "2edbb5cc5afb1797069af883de8d119fd5d3ac3af0b491d212da6f3a0cbf259b"
+    },
+    {
+      "name": "complete old 22-test source/logs, local HTTP 12/12 log and failed -9/timeout receipts",
+      "status": "not recovered; retained secondary observations must not be relabeled original evidence"
+    }
+  ],
+  "newReconstructionFiles": [
+    {
+      "path": "reconstructed-checkpoint/README.md",
+      "bytes": 9260,
+      "sha256": "432cd167ba4b2aad39bd3bf4e1a9d3361d9fdccfe6e99f239902d8654e3c80ee"
+    },
+    {
+      "path": "reconstructed-checkpoint/focused-tests-final.log",
+      "bytes": 5401,
+      "sha256": "76600fc8cba4be9c242a03e1d7dab6c56cfb3f8c125a90413452f72659f336c5"
+    },
+    {
+      "path": "reconstructed-checkpoint/focused-tests-initial-fixture-error.log",
+      "bytes": 247647,
+      "sha256": "f4b3a30487510ae4faf9f8d942466eff16574cb94a104ee51fbfcffd69288106"
+    },
+    {
+      "path": "reconstructed-checkpoint/focused-tests-receipted.log",
+      "bytes": 5401,
+      "sha256": "592864cb3075e3197d35d6f16fc430c543a66b8585dd8656e3a77cf9e5a33819"
+    },
+    {
+      "path": "reconstructed-checkpoint/focused-tests.log",
+      "bytes": 4970,
+      "sha256": "82342bc4dc2333b8b4e52f3d4b866482db915864f7d80d2d72b26cca2bf14de1"
+    },
+    {
+      "path": "reconstructed-checkpoint/focused-verification-receipts.json",
+      "bytes": 3921,
+      "sha256": "75ca8dcded518627a39efadd2ee82b9e015b371ee8276f4761cb47929aea8a12"
+    },
+    {
+      "path": "reconstructed-checkpoint/input-check-final.stdout.json",
+      "bytes": 2780,
+      "sha256": "7dbeb89053a801d2deaf08a129a5e81c9243ec6a2937380887673bbeee202be8"
+    },
+    {
+      "path": "reconstructed-checkpoint/input-check.stdout.json",
+      "bytes": 2780,
+      "sha256": "7dbeb89053a801d2deaf08a129a5e81c9243ec6a2937380887673bbeee202be8"
+    },
+    {
+      "path": "reconstructed-checkpoint/launch_verifier.py",
+      "bytes": 3228,
+      "sha256": "fb928b8357e6ed073350f9ff80a08423d82b150efa2a2c9bef66e2ee35f1bdb3"
+    },
+    {
+      "path": "reconstructed-checkpoint/prepare_inputs.py",
+      "bytes": 2032,
+      "sha256": "899f9803ef0ca78062563378a6a1fc77af7596b18f6e089d866a4beea68c3c5f"
+    },
+    {
+      "path": "reconstructed-checkpoint/prepared-input-verification-initial.json",
+      "bytes": 4145,
+      "sha256": "e7825a4178d94bfc9310d9927a82b95ba9a8889146527a89b1e11b8d5aed8b08"
+    },
+    {
+      "path": "reconstructed-checkpoint/prepared-input-verification.json",
+      "bytes": 4459,
+      "sha256": "85655c8667196968a4cb994e73b5ca5bf9c20e5d38618f164427404e9a66b38b"
+    },
+    {
+      "path": "reconstructed-checkpoint/prepared-rules.json",
+      "bytes": 10225,
+      "sha256": "af55421683d512a8ed99ce5adaf0f162842830a70e3c0a042ac961a788ddfff4"
+    },
+    {
+      "path": "reconstructed-checkpoint/red-control.log",
+      "bytes": 12650,
+      "sha256": "c4764e67b294e1b9fa657d57775f29f8fbb676ecc6dbd25422a373aa07b9c87e"
+    },
+    {
+      "path": "reconstructed-checkpoint/request.template.json",
+      "bytes": 1098,
+      "sha256": "d7afda5411eb5e0f30d51f0919da592dc67bfe80058dd255ad6752d4231559f3"
+    },
+    {
+      "path": "reconstructed-checkpoint/run_regression_red_control.py",
+      "bytes": 1129,
+      "sha256": "94da5a6e3b1b561d6826e0adbe74667f03d28a4530153185ac11c32fd3937723"
+    },
+    {
+      "path": "reconstructed-checkpoint/test_verify_checkpoint.py",
+      "bytes": 26474,
+      "sha256": "4299663830d205ff96b24585298fd3c565b0effc079d834f3216a4a0f7df7e03"
+    },
+    {
+      "path": "reconstructed-checkpoint/verify_checkpoint.py",
+      "bytes": 48898,
+      "sha256": "66c51bd2803ff0a6e6429b7f4df1698e4796f3f9a1801022b0e706a411b90217"
+    }
+  ],
+  "originalArtifactsRecoveredByRoot": [
+    "/home/agent/regelsuche-recovery/acceptedFe1-recovery-receipt.json",
+    "/home/agent/regelsuche-recovery/rejectedArchitecture-recovery-receipt.json"
+  ],
+  "repositoryChangedByThisTask": false,
+  "nativeProjectionExecuted": false,
+  "baselineInstalled": false,
+  "pending": "Independent new-code review and later genuine accepted-main qualification/merge/inputs"
+}

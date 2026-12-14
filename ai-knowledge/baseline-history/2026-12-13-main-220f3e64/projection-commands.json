@@ -1,0 +1,55 @@
+[
+  {
+    "argv": [
+      "/home/agent/regelsuche-tools/jdk-25.0.5.1+2/bin/javac",
+      "-J-Xmx128m",
+      "-J-XX:ActiveProcessorCount=1",
+      "--release",
+      "17",
+      "-cp",
+      "/home/agent/regelsuche-recovery/architecture/runtime/jackson-databind-2.23.0.jar:/home/agent/regelsuche-recovery/architecture/runtime/jackson-core-2.23.0.jar:/home/agent/regelsuche-recovery/architecture/runtime/jackson-annotations-2.23.jar",
+      "-d",
+      "/home/agent/regelsuche-recovery/architecture/reconstructed-checkpoint/staging/pr1704-main-220f3e644202-run-49113224404-a1-skipped-times-v2/projection-classes",
+      "/home/agent/regelsuche-recovery/architecture/remote-immutable-inputs/verified-inputs/ExtractionOptions.java",
+      "/home/agent/regelsuche-recovery/architecture/remote-immutable-inputs/verified-inputs/JsonSupport.java",
+      "/home/agent/regelsuche-recovery/architecture/remote-immutable-inputs/verified-inputs/StableIo.java",
+      "/home/agent/regelsuche-recovery/architecture/remote-immutable-inputs/verified-inputs/TrendAnalyzer.java",
+      "/home/agent/regelsuche-recovery/architecture/original-historical/ProjectionDriver.java"
+    ],
+    "cwd": "/home/agent/regelsuche-recovery/architecture/reconstructed-checkpoint/staging/pr1704-main-220f3e644202-run-49113224404-a1-skipped-times-v2",
+    "log": "projection-compile.log",
+    "startedAt": "2026-12-13T15:00:00.978591+00:00",
+    "exitCode": 0,
+    "completedAt": "2026-12-13T15:00:02.199788+00:00",
+    "logBinding": {
+      "path": "/home/agent/regelsuche-recovery/architecture/reconstructed-checkpoint/staging/pr1704-main-220f3e644202-run-49113224404-a1-skipped-times-v2/projection-compile.log",
+      "bytes": 198,
+      "sha256": "1b9a846a96770c72aa4106fc1dd29277ff9779b6e293d8fca0d065bb23414c7e"
+    }
+  },
+  {
+    "argv": [
+      "/home/agent/regelsuche-tools/jdk-25.0.5.1+2/bin/java",
+      "-Xmx128m",
+      "-XX:ActiveProcessorCount=1",
+      "-cp",
+      "/home/agent/regelsuche-recovery/architecture/reconstructed-checkpoint/staging/pr1704-main-220f3e644202-run-49113224404-a1-skipped-times-v2/projection-classes:/home/agent/regelsuche-recovery/architecture/runtime/jackson-databind-2.23.0.jar:/home/agent/regelsuche-recovery/architecture/runtime/jackson-core-2.23.0.jar:/home/agent/regelsuche-recovery/architecture/runtime/jackson-annotations-2.23.jar",
+      "org.aiknowledge.core.ProjectionDriver",
+      "/home/agent/regelsuche-recovery/architecture/reconstructed-checkpoint/staging/pr1704-main-220f3e644202-run-49113224404-a1-skipped-times-v2/native-inputs/complexity.json",
+      "/home/agent/regelsuche-recovery/architecture/reconstructed-checkpoint/staging/pr1704-main-220f3e644202-run-49113224404-a1-skipped-times-v2/native-inputs/check.json",
+      "/home/agent/regelsuche-recovery/architecture/reconstructed-checkpoint/staging/pr1704-main-220f3e644202-run-49113224404-a1-skipped-times-v2/previous-seed",
+      "/home/agent/regelsuche-recovery/architecture/reconstructed-checkpoint/staging/pr1704-main-220f3e644202-run-49113224404-a1-skipped-times-v2/metrics-snapshot.json",
+      "/home/agent/regelsuche-recovery/architecture/reconstructed-checkpoint/staging/pr1704-main-220f3e644202-run-49113224404-a1-skipped-times-v2/accepted-trend.json"
+    ],
+    "cwd": "/home/agent/regelsuche-recovery/architecture/reconstructed-checkpoint/staging/pr1704-main-220f3e644202-run-49113224404-a1-skipped-times-v2",
+    "log": "projection.log",
+    "startedAt": "2026-12-13T15:00:02.200287+00:00",
+    "exitCode": 0,
+    "completedAt": "2026-12-13T15:00:02.516033+00:00",
+    "logBinding": {
+      "path": "/home/agent/regelsuche-recovery/architecture/reconstructed-checkpoint/staging/pr1704-main-220f3e644202-run-49113224404-a1-skipped-times-v2/projection.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  }
+]

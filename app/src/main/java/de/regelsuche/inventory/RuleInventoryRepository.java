@@ -1,6 +1,6 @@
 package de.regelsuche.inventory;
 
-import de.regelsuche.export.ExportBundle;
+import de.regelsuche.export.model.ExportBundle;
 import de.regelsuche.validation.CandidateProofStatus;
 import java.util.List;
 import java.util.Optional;

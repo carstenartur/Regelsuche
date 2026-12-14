@@ -4,30 +4,19 @@ Status: **nicht durchgeführt**. CI-Erfolg ersetzt keine Teilnehmerdaten.
 
 ## Vorbereitete Links und Aufgaben
 
-- [English entry](start-here.md): Forschungsziel, drei Arbeitsabläufe und Claim-Grenzen.
-- [Aufzeichnung ohne Installation](demos/recorded-discovery.html): eine HTML-Datei
-  herunterladen und lokal öffnen. GitHub zeigt bei einem Blob-Link HTML-Quelltext;
-  es wird keine bereits gehostete neue Live-Demo behauptet.
-- [Release v0.5.2](https://github.com/carstenartur/Regelsuche/releases/tag/v0.5.2),
-  [Maven-Quickstart](java-sdk-quickstart.md) und
-  [vollständiges Consumer-Verzeichnis](../examples/external-consumers/hello-rule-java25/).
+Das aktuelle [Protokoll für unabhängige Erprobung](external-evaluation.md)
+enthält die ausführbaren Aufgaben, erwarteten Ergebnisse, Zielzeiten und die
+noch unausgefüllte Ergebniserfassung. Es verwendet **Release 0.5.5** und das
+[unabhängige Maven-Beispielprojekt](../reproduction/software/) mit drei
+Arbeitsabläufen. Die [English entry](start-here.md) und die
+[englischen Tutorials](tutorials/README.md) führen zum selben Paket.
 
-Die neuen Dokumentationslinks sind nach Integration dieses Commits über die
-Repository-Navigation teilbar; vor Integration kann das HTML als Datei geprüft
-werden. Es wurden keine Nachrichten versandt und keine Teilnehmer gewonnen.
-Für einen späteren kurzen Erstkontakt genügt ein konkreter Link plus eine
-Aufgabe aus der folgenden Tabelle; Antworten müssen mit Version und Umgebung
-aufgezeichnet werden.
-
-| Aufgabe | Konkreter Arbeitsauftrag | Erfolg und Beobachtung |
-| --- | --- | --- |
-| 1: Evidenz lesen, 5 Minuten Zielzeit | Die Aufzeichnung ohne Hilfe öffnen, zur letzten primitiven Umformung navigieren und die tatsächlich ausgeführte Regel nennen. | Richtiger Regelname; kann die Person `oracleStatus=UNAVAILABLE` von einem formalen Beweis unterscheiden? Tastatur-/Downloadprobleme und Hilfen erfassen. |
-| 2: Release konsumieren, 15 Minuten Zielzeit | SDK 0.5.2 und vollständiges hello-rule-Verzeichnis beziehen; Prüfsummen prüfen, Maven-Paket bauen und CLI ausführen. | Zwei JUnit-Tests und erwartete CLI-Ausgabe; Installations-/Downloadzeit getrennt erfassen. DNS-/Repositoryfehler zählen als Abbruch mit konkreter Meldung. |
-| 3: Regelgrenze prüfen, 10 Minuten Zielzeit | Die Eingabe auf `x + 1` ändern oder den vorhandenen negativen Test erklären; begründen, was `replay=VERIFIED` aussagt. | Keine Umformung mit der Add-zero-Regel; kein pauschaler Beweisclaim für Plugin-Code. Fehlversuche und benötigte externe Hinweise erfassen. |
-| 4: Zwei öffentliche Vergleichsläufe lesen | Die [Vergleichsaufzeichnung](../app/src/main/resources/web/public-discovery-comparison.html) öffnen, je einen Composite-Faktor-Fall und eine zurückgehaltene Familie prüfen. | Kann die Person die reduzierten Suchzustände dem Rewrite zuordnen und im Transfer die native Regel nennen? Kann sie die Rolle der negativen Kontrollen erklären? |
-
-Zielzeiten sind Hypothesen für die Planung, keine gemessenen Erfolgsquoten.
-Das vorhandene tiefere Protokoll bleibt für Domain-Autoren relevant:
+Die [gehostete Aufzeichnung](https://carstenartur.github.io/Regelsuche/demos/recorded-discovery.html)
+kann ohne Installation geöffnet werden. Für eine Offline-Erprobung ist auch
+[die HTML-Datei](demos/recorded-discovery.html) verfügbar. Ein erfolgreicher
+Browser- oder Maven-Test liefert keine Teilnehmerdaten. Einladungen und
+Rückmeldungen müssen gesondert dokumentiert werden; dieses Protokoll behauptet
+keine versandten Einladungen oder gewonnenen Teilnehmer.
 
 ## Vertiefte Domänenerprobung
 

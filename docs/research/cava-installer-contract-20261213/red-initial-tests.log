@@ -1,0 +1,36 @@
+FF.........                                                              [100%]
+=================================== FAILURES ===================================
+_ test_current_cli_reaches_build_without_obsolete_direct_validation_calls[False] _
+
+install_attempt = <function install_attempt.<locals>.run at 0x7fb238315260>
+copied_adapter = False
+
+    @pytest.mark.parametrize("copied_adapter", [False, True])
+    def test_current_cli_reaches_build_without_obsolete_direct_validation_calls(install_attempt, copied_adapter):
+        result, record = install_attempt((ROOT / CLI).read_text(encoding="utf-8"), copied_adapter)
+>       assert result.returncode == 73, result.stderr
+E       AssertionError: The selected SDK lacks SRBench profiles, refit stability checks or regularized models.
+E         
+E       assert 2 == 73
+E        +  where 2 = CompletedProcess(args=['bash', '/tmp/regelsuche-cava-installer-03c/research/srbench/algorithms/regelsuche/install.sh']...rncode=2, stdout='', stderr='The selected SDK lacks SRBench profiles, refit stability checks or regularized models.\n').returncode
+
+research/srbench/test_installation.py:52: AssertionError
+_ test_current_cli_reaches_build_without_obsolete_direct_validation_calls[True] _
+
+install_attempt = <function install_attempt.<locals>.run at 0x7fb238316200>
+copied_adapter = True
+
+    @pytest.mark.parametrize("copied_adapter", [False, True])
+    def test_current_cli_reaches_build_without_obsolete_direct_validation_calls(install_attempt, copied_adapter):
+        result, record = install_attempt((ROOT / CLI).read_text(encoding="utf-8"), copied_adapter)
+>       assert result.returncode == 73, result.stderr
+E       AssertionError: The selected SDK lacks SRBench profiles, refit stability checks or regularized models.
+E         
+E       assert 2 == 73
+E        +  where 2 = CompletedProcess(args=['bash', '/tmp/pytest-of-agent/pytest-0/test_current_cli_reaches_build1/copied-cava-adapter/inst...rncode=2, stdout='', stderr='The selected SDK lacks SRBench profiles, refit stability checks or regularized models.\n').returncode
+
+research/srbench/test_installation.py:52: AssertionError
+=========================== short test summary info ============================
+FAILED research/srbench/test_installation.py::test_current_cli_reaches_build_without_obsolete_direct_validation_calls[False]
+FAILED research/srbench/test_installation.py::test_current_cli_reaches_build_without_obsolete_direct_validation_calls[True]
+2 failed, 9 passed in 1.05s

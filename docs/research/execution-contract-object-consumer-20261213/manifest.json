@@ -1,0 +1,69 @@
+{
+  "artifact_sha256": {
+    "README.md": "fc32e2d20240e72c5086cad4f8f599899cab5f588600ce0e4f9148ad822ecac1",
+    "baseline-regressions.patch.gz": "fa5339b72b2d573620c1671e9338544b126f485c634b47334f2d07604d3b9df8",
+    "before.log.gz": "868f46148a79cdd29baf378978c9bab1bd1fc2c0da839a72c5a72f32181461b9",
+    "implementation.bundle": "1928cb4a5e1822d7476e8991abd402e0d2c03f321daf239628b0d252f8e96d3f",
+    "python-suite.log": "615c5d901f60d7b2505b96bcbb00d1c5b4eb60709acb18a4e3a6a620382b108f",
+    "runtime-delta.json": "8fcce425e5d03cb83dba812f689b77ac5ed2e9b21ab643e3734e673e092d2ae5",
+    "strategy-gate.log": "1110ebccdfdaeadb60e06e75779b1ac75606d7317d2bae7af725b876f2938e29"
+  },
+  "competition_cases_loaded": 0,
+  "corrected_source_sha256": {
+    "research/srbench/experiment/methods/regelsuche/regressor.py": "ef9fb73af7630fb10732064c370582f65d92ab833ee94d31c74ede668557cca8",
+    "research/srbench/test_native_export.py": "619bcc39a469498e1f693ea29a506a61e41ee564d6e8b608d874a8a206f8b860"
+  },
+  "correction_implementation_commit": "84e162baccd37dddbc4d1ac40b61f5a7885a7264",
+  "correction_parent_commit": "c2e02ab7d1c921dfda73bb9d260d788ff54ae4a0",
+  "frozen_path_entries": 20626,
+  "independent_scoped_rereview": "PENDING_PARENT_INTEGRATION",
+  "java_source_changes": 0,
+  "java_test_suites_rerun": 0,
+  "outcomes": {
+    "corrected_code_relevant_python_suite": {
+      "errors": 0,
+      "exit": 0,
+      "failed": 0,
+      "log": "python-suite.log",
+      "passed": 158,
+      "seconds": 39.63,
+      "skipped": 0
+    },
+    "previous_code_new_noncyclic_controls": {
+      "cyclic_controls_excluded": 3,
+      "deselected": 50,
+      "exit": 1,
+      "failed": 18,
+      "log": "before.log.gz",
+      "passed": 9,
+      "warnings": 1
+    }
+  },
+  "previous_evidence_git_trees": {
+    "docs/research/execution-contract-20261213": "6050c234db95033d798b6b69975d25a8504b7d2d",
+    "docs/research/execution-contract-complex-consumer-20261213": "3ea5afb0f6f92b0ae41ddc74fabb0c211234116f"
+  },
+  "previous_evidence_modified": false,
+  "previous_implementation_commit": "4904d73a828503e5407d989158bcee25db606bbc",
+  "previous_source_sha256": {
+    "research/srbench/experiment/methods/regelsuche/regressor.py": "2222a52e505f4253e7d17675119e1e63d73adb5680d01572c7f875fde8bf40d6",
+    "research/srbench/test_native_export.py": "924e30bf84fb96cb2d71884e98de012dddc6e7bc5dd35f7892add87910a80f3f"
+  },
+  "regression_test_source_identical_before_and_after": true,
+  "runtime_delta": "runtime-delta.json",
+  "runtime_hashes_unchanged_during_final_suite": true,
+  "schema": "regelsuche-execution-contract-review-supplement/v1",
+  "scientific_qualification": "NOT_QUALIFIED",
+  "strategy_reference_gate": {
+    "check_exit": 0,
+    "index_sha256": "fdb3f02ca110aae4564851293ed300183a15e3bc93f814654cb20a33c8dd0ea8",
+    "log": "strategy-gate.log",
+    "markers": 765,
+    "write_exit": 0
+  },
+  "uncompressed_original_sha256": {
+    "baseline-regressions.patch": "1ade42e47db4b2e82a228bf1e6e4c14b642a21404a5978f24f9ed0cf9f34f4b2",
+    "before.log": "15563aaec1decffa44dd95c9389d0da285a44ab3d48d52b1dba97319f98fab23"
+  },
+  "unique_resolved_files": 15432
+}

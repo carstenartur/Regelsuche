@@ -1,12 +1,16 @@
 package de.regelsuche.math.algorithms.scientific;
 
+import de.regelsuche.ast.Expr;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Collections;
 import java.util.HashSet;
+import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.function.IntToDoubleFunction;
+import java.util.function.ToDoubleFunction;
 
 /**
  * An experiment chosen from attainable settings. Forecasts are frozen before observing the response.
@@ -57,11 +61,25 @@ public final class DiscriminatingMeasurement {
         if (!Double.isFinite(maxNmse) || maxNmse < 0 || maxCandidates < 2) {
             throw new IllegalArgumentException("a finite nonnegative NMSE limit and at least two candidates are required");
         }
-        var seen = new HashSet<String>();
-        var eligible = result.ranked().stream()
-                .filter(r -> r.interiorNmse() <= maxNmse && r.edgeNmse() <= maxNmse)
-                .filter(r -> seen.add(r.model().expression())).limit(maxCandidates).toList();
-        return choose(result.featureCount(), eligible, points, bound);
+        return choose(result.featureCount(), eligiblePredictors(result, maxNmse, maxCandidates), points, bound);
+    }
+
+    /** Display labels do not establish predictor identity; native trees retain guards, ordering and literal bits. */
+    private static List<RankedEquation> eligiblePredictors(EquationSearchResult result, double maxNmse, int maxCandidates) {
+        var nativeTrees = new HashSet<Expr>();
+        var opaquePredictors = Collections.newSetFromMap(new IdentityHashMap<ToDoubleFunction<double[]>, Boolean>());
+        var eligible = new ArrayList<RankedEquation>();
+        for (var candidate : result.ranked()) {
+            if (!(candidate.interiorNmse() <= maxNmse && candidate.edgeNmse() <= maxNmse)) continue;
+            var model = candidate.model();
+            var nativeProgram = model.nativeProgram();
+            boolean distinct = nativeProgram.isPresent()
+                    ? nativeTrees.add(nativeProgram.orElseThrow().tree()) : opaquePredictors.add(model.evaluator());
+            if (!distinct) continue;
+            eligible.add(candidate);
+            if (eligible.size() == maxCandidates) break;
+        }
+        return eligible;
     }
 
     static Optional<DiscriminatingMeasurement> choose(int featureCount, List<RankedEquation> eligible,

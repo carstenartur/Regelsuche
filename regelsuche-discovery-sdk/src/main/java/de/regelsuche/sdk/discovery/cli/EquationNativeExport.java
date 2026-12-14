@@ -1,7 +1,6 @@
 package de.regelsuche.sdk.discovery.cli;
 
 import de.regelsuche.math.algorithms.scientific.EquationModel;
-import de.regelsuche.math.algorithms.scientific.ScientificExpressionExport;
 import de.regelsuche.math.algorithms.scientific.ScientificNativeProgram;
 import de.regelsuche.sdk.discovery.RegelsucheDiscovery;
 import java.io.PrintStream;
@@ -13,9 +12,11 @@ final class EquationNativeExport {
     private EquationNativeExport() {}
 
     static void print(EquationModel model, int columns, PrintStream out) {
-        var program = model.nativeProgram();
-        var projection = program.map(ScientificNativeProgram::expressionExport)
-                .orElseGet(() -> ScientificExpressionExport.inspect(model));
+        var capabilities = model.capabilities();
+        var program = capabilities.nativeProgram();
+        var projection = capabilities.expressionExport();
+        out.println("MODEL_CAPABILITIES\t" + capabilities.available().stream().map(Enum::name)
+                .sorted().collect(Collectors.joining(",")));
         out.println("NATIVE_STATUS\t" + (program.isPresent() ? "available" : "unavailable"));
         out.println("NATIVE_LIMITATIONS\t" + projection.limitations().stream().map(Enum::name)
                 .sorted().collect(Collectors.joining(",")));

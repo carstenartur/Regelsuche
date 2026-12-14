@@ -11,6 +11,10 @@
   </parent>
   <artifactId>regelsuche-jmh</artifactId>
   <name>Regelsuche application JMH authority</name>
+  <properties>
+    <!-- Keep both the managed runtime and annotation processor on the regression policy's version. -->
+    <jmh.version>${jmh.regression.version}</jmh.version>
+  </properties>
   <dependencies>
     <dependency><groupId>io.github.carstenartur</groupId><artifactId>regelsuche-search</artifactId></dependency>
     <dependency><groupId>io.github.carstenartur</groupId><artifactId>regelsuche-egraph</artifactId></dependency>

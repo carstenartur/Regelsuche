@@ -1,6 +1,7 @@
 package de.regelsuche.knowledge;
 
 import de.regelsuche.assumption.Assumption;
+import de.regelsuche.transform.ConditionalPatternRewriteRule;
 import de.regelsuche.transform.PatternExpr;
 import de.regelsuche.transform.PatternRewriteRule;
 import de.regelsuche.transform.RecognitionProfile;
@@ -19,6 +20,8 @@ import java.util.Objects;
  * Deterministic descriptor identity for a concrete rewrite-rule inventory.
  *
  * <p>Pattern rules bind their source, target and recognition policy directly.
+ * Conditional pattern rules additionally bind every required condition without
+ * recursing through their applicability schema.
  * Implementation-defined rules bind their implementation class and all public
  * execution metadata. A complete experiment must additionally bind the
  * repository revision that supplies those implementation classes.</p>
@@ -139,7 +142,16 @@ public final class RuleInventoryFingerprint {
         append(descriptor, Boolean.toString(
             rule.isEquivalencePreservingByConstruction()));
         append(descriptor, Boolean.toString(rule.mayEmitAssumptions()));
-        if (rule instanceof PatternRewriteRule patternRule) {
+        if (rule instanceof ConditionalPatternRewriteRule conditionalRule) {
+            append(descriptor, "conditional-pattern");
+            append(descriptor, canonicalPattern(conditionalRule.source()));
+            append(descriptor, canonicalPattern(conditionalRule.target()));
+            append(descriptor, canonicalRecognition(conditionalRule.recognitionProfile()));
+            appendStrings(descriptor, conditionalRule.requiredAssumptions().stream()
+                .map(RequiredAssumptionTemplate::contentHash)
+                .sorted()
+                .toList());
+        } else if (rule instanceof PatternRewriteRule patternRule) {
             append(descriptor, "pattern");
             append(descriptor, canonicalPattern(patternRule.source()));
             append(descriptor, canonicalPattern(patternRule.target()));

@@ -1,5 +1,9 @@
 package de.regelsuche.export;
 
+import de.regelsuche.presentation.AstLatexRenderer;
+import de.regelsuche.presentation.MathPresentation;
+import de.regelsuche.presentation.MatrixLatexRenderer;
+
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.fail;
 

@@ -1,0 +1,16 @@
+--- verify_checkpoint.py (preserved 66c51)
++++ verify_checkpoint_skipped_job_times.py
+@@ -382,7 +382,12 @@
+             if key in job:
+                 require(type(job[key]) is type(value) and job[key] == value, "Job run/head mismatch: " + key)
+         start, end = timestamp(job.get("started_at"), "job started"), timestamp(job.get("completed_at"), "job completed")
+-        require(run_started <= start <= end and (event != "pull_request" or end <= merged), "Job timing is not qualified before merge")
++        if expected[job["name"]] == "skipped":
++            # Skipped jobs do not execute; both API timestamps must still be in the qualification window.
++            require(all(run_started <= value and (event != "pull_request" or value <= merged)
++                        for value in (start, end)), "Skipped job timing is outside run/merge window")
++        else:
++            require(run_started <= start <= end and (event != "pull_request" or end <= merged), "Job timing is not qualified before merge")
+         by_id[job["id"]] = job
+     aggregate = next(j for j in jobs if j["name"] == "Checkout-local ciCheck")
+     steps = aggregate.get("steps")

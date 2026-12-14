@@ -237,20 +237,20 @@ public final class ScientificEquationSearch {
         ranked = combined.ranked();
         simple = combined.relative();
         var choices = deadline.stopRequested()
-                ? new CoefficientChoices(ranked, ModelValidation.parsimonious(ranked, x, y, folds[1], folds[2]), simple)
-                : refineCoefficientChoices(structures, ranked, simple, x, y, folds, unrestricted);
+                ? new CoefficientChoices(ranked, ModelValidation.parsimonious(ranked, x, y, folds[1], folds[2], deadline), simple)
+                : refineCoefficientChoices(structures, ranked, simple, x, y, folds, unrestricted, deadline);
         ranked = choices.ranked();
         var parsimonious = choices.parsimonious();
         simple = choices.relative();
         var evidence = collectEvidence(ranked, forward, observed);
         var extrapolation = structures.contains(EquationSearchOptions.Structure.EXTRAPOLATION_SELECTION) && !deadline.stopRequested()
                 ? ExtrapolationSelection.onTrainingBox(ranked, parsimonious, x, y) : Optional.<RankedEquation>empty();
-        if (deadline.termination() != EquationSearchDiagnostics.Termination.COMPLETED) termination = deadline.termination();
+        var proposal = ModelValidation.propose(ranked, x, y, measurements, deadline);
+        var comparisons = ModelValidation.compareCoefficients(ranked, unrestricted, x, y, folds[1], folds[2], deadline);
+        if (deadline.stopRequested()) termination = deadline.termination();
         var invocationEvidence = diagnostics.evidence(termination);
         var result = new EquationSearchResult(features, fitX.length, folds[1].length, folds[2].length,
-                ranked, ModelValidation.propose(ranked, x, y, measurements),
-                parsimonious,
-                ModelValidation.compareCoefficients(ranked, unrestricted, x, y, folds[1], folds[2]),
+                ranked, proposal, parsimonious, comparisons,
                 evidence.path(), evidence.alternatives(), simple, evidence.observed(), extrapolation,
                 invocationEvidence.diagnostics());
         return new EquationSearchRun(result, invocationEvidence);
@@ -338,14 +338,14 @@ public final class ScientificEquationSearch {
     /** Refines already selected coefficients after hypothesis generation and validation have finished. */
     private static CoefficientChoices refineCoefficientChoices(Set<EquationSearchOptions.Structure> structures,
             List<RankedEquation> ranked, Optional<RankedEquation> simple, double[][] x, double[] y, int[][] folds,
-            IdentityHashMap<EquationModel, EquationModel> unrestricted) {
-        var parsimonious = ModelValidation.parsimonious(ranked, x, y, folds[1], folds[2]);
-        if (structures.contains(EquationSearchOptions.Structure.SHORT_DECIMAL_COEFFICIENTS)) {
+            IdentityHashMap<EquationModel, EquationModel> unrestricted, EquationSearchDeadline deadline) {
+        var parsimonious = ModelValidation.parsimonious(ranked, x, y, folds[1], folds[2], deadline);
+        if (structures.contains(EquationSearchOptions.Structure.SHORT_DECIMAL_COEFFICIENTS) && !deadline.stopRequested()) {
             var refined = decimalVariants(ranked, parsimonious, x, y, folds, unrestricted);
             ranked = refined.ranked();
             parsimonious = refined.choice();
         }
-        if (structures.contains(EquationSearchOptions.Structure.SYMBOLIC_COEFFICIENT_RECOVERY)) {
+        if (structures.contains(EquationSearchOptions.Structure.SYMBOLIC_COEFFICIENT_RECOVERY) && !deadline.stopRequested()) {
             var relative = simple.isPresent() ? simple : EquationSearchResult.lowestRelativeTail(ranked);
             var recovered = SymbolicCoefficientRecovery.apply(ranked, parsimonious, relative, x, y, folds, unrestricted);
             ranked = recovered.ranked();
