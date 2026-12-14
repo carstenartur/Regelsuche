@@ -101,12 +101,12 @@ class MavenBuildContractTest {
         Map.entry("graalpy.version", "25.6.5.1"),
         Map.entry("maven.clean.plugin.version", "3.5.0"),
         Map.entry("maven.resources.plugin.version", "3.5.0"),
-        Map.entry("maven.compiler.plugin.version", "3.15.0"),
-        Map.entry("maven.surefire.plugin.version", "3.5.4"),
-        Map.entry("maven.failsafe.plugin.version", "3.5.4"),
+        Map.entry("maven.compiler.plugin.version", "3.16.0"),
+        Map.entry("maven.surefire.plugin.version", "3.7.0"),
+        Map.entry("maven.failsafe.plugin.version", "3.7.0"),
         Map.entry("maven.jar.plugin.version", "3.5.1"),
-        Map.entry("maven.install.plugin.version", "3.1.4"),
-        Map.entry("maven.deploy.plugin.version", "3.1.4"),
+        Map.entry("maven.install.plugin.version", "3.2.0"),
+        Map.entry("maven.deploy.plugin.version", "3.2.0"),
         Map.entry("maven.site.plugin.version", "3.22.0")
     );
     private static final Map<String, String> REQUIRED_PLUGIN_VERSIONS =

@@ -21,7 +21,7 @@ class MavenDependencyInventoryTest {
         Files.writeString(root.resolve("pom.xml"), """
             <project xmlns="http://maven.apache.org/POM/4.0.0"><modelVersion>4.0.0</modelVersion>
               <groupId>example</groupId><artifactId>parent</artifactId><version>1.2-SNAPSHOT</version>
-              <properties><maven.dependency.plugin.version>3.8.1</maven.dependency.plugin.version></properties>
+              <properties><maven.dependency.plugin.version>3.11.0</maven.dependency.plugin.version></properties>
               <modules><module>base</module></modules>
               <profiles><profile><id>full</id><modules><module>application</module></modules></profile></profiles>
             </project>
