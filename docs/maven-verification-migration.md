@@ -49,10 +49,10 @@ snapshot build would be an integration failure to investigate, not permission to
 add another full build. The existing managed-submission settings preserve the
 HTTPS Central repository identity and external HTTP blocker.
 
-GitHub's separate **Automatic dependency submission** service still recognizes
-the retained Gradle manifests. It creates Maven and Gradle runs under one managed
-workflow; adding this explicit Maven workflow does not disable that service.
-Complete the switch in this order:
+When enabled, GitHub's separate **Automatic dependency submission** service
+recognizes the retained Gradle manifests and creates Maven and Gradle runs under
+one managed workflow. Adding the explicit Maven workflow does not disable that
+service. The switch therefore requires this order:
 
 1. Let this workflow successfully submit the full Maven snapshot for a `main`
    commit. Check the submission action's successful snapshot message and the
@@ -62,8 +62,17 @@ Complete the switch in this order:
    Dependabot alerts and Dependabot security updates enabled. The explicit Maven
    workflow continues to submit through the dependency submission API.
 
-Change and verify this repository security setting separately after the successful
-submission. A workflow commit does not change it. GitHub documents the
+Observed completion on **13 December 2026**: the explicit workflow successfully
+submitted the full Maven snapshot for main `220f3e6442026c65bf7e1650c7e4771dd283e4e8`
+in [run 49123801697](https://github.com/carstenartur/Regelsuche/actions/runs/49123801697).
+At 15:23 UTC, the separately authorized settings change was made and the live
+settings page showed **Automatic dependency submission: Disabled**. Dependency
+graph, Dependabot alerts and security updates remained enabled. The later
+[main submission for `ad768b64`](https://github.com/carstenartur/Regelsuche/actions/runs/49140511928)
+also succeeded. These are dated observations, not a guarantee of future mutable
+repository settings.
+
+A workflow commit does not change this setting. GitHub documents the
 [automatic service's repository-wide setting](https://docs.github.com/en/code-security/how-tos/secure-your-supply-chain/secure-your-dependencies/submit-dependencies-automatically)
 and the [explicit dependency submission API](https://docs.github.com/en/code-security/how-tos/secure-your-supply-chain/secure-your-dependencies/use-dependency-submission-api).
 
