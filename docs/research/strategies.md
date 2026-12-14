@@ -2636,6 +2636,16 @@ Der [Replay-Vergleich](franel-binomial-powers.md#aufwand-der-zertifikatsprüfung
 - [`IntegerPartitions.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/combinatorics/IntegerPartitions.java#L11) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/combinatorics/IntegerPartitions.java | public static BigInteger countIntoOddParts(int total) { -->
 - [`RegelsucheDiscovery.java`](../../regelsuche-discovery-sdk/src/main/java/de/regelsuche/sdk/discovery/RegelsucheDiscovery.java#L158) <!-- strategy-code: regelsuche-discovery-sdk/src/main/java/de/regelsuche/sdk/discovery/RegelsucheDiscovery.java | public static BigInteger minimumShiftedStripWidthRecurrenceOrder(int rows) { -->
 
+### Exakte Minimalordnung für feste Randränge
+
+- **Hypothese.** Die gewichtete Rangquelle trifft bei jeder ungeraden Kopienzahl die gröbste Pfadkoordinate und erreicht deshalb die vorhandene Ordnungsobergrenze für alle festen positiven Randabstände.
+- **Umsetzungsstand.** Ein exakter Projektor hält die Endpunktgewichte in Bernsteinform und reduziert beliebige nichtnegative Kantenüberschüsse auf die bestehende ungerade Pfadbasis. Der Ergänzungsbeweis identifiziert die gröbste gewichtete Koordinate mit einem positiven Dirichlet-Momentfunktional und verwendet den vorhandenen Untermodulsatz.
+- **Befund.** Für jede ungerade Kopienzahl und alle festen positiven Randabstände ist die minimale Ordnung genau die Zahl der ungeraden Partitionen. 18 Vergleiche mit dem bisherigen Projektor, 72 unabhängige Rangereigniszählungen, 72 Spiegelungen und 72 veränderte Negativkontrollen bestehen. Für die Kopienzahlen 2, 4 und 6 liefern die angegebenen Rangpaare zusätzlich vollständige Nichtnullzertifikate. [Beweis und Grenzen](shifted-strip-width/fixed-rank-minimality.md) · [Prüfausgabe](shifted-strip-width/weighted-rank-verification.txt)
+- **Folgerung.** Bei ungerader Kopienzahl vergrößern feste Randabstände die notwendige Basisdimension nicht. Die Koeffizientengröße kann trotzdem wachsen. Der allgemeine gerade Fall und beliebige Zeilenversätze werden durch diesen Satz nicht erfasst; eine neue Laufzeitverbesserung wird daraus nicht abgeleitet.
+
+- [`weighted_rank_projection.py`](shifted-strip-width/weighted_rank_projection.py#L15) <!-- strategy-code: docs/research/shifted-strip-width/weighted_rank_projection.py | def project_rank(height, lower_rank, upper_distance, q): -->
+- [`verify_weighted_rank_projection.py`](shifted-strip-width/verify_weighted_rank_projection.py#L89) <!-- strategy-code: docs/research/shifted-strip-width/verify_weighted_rank_projection.py | def verify(): -->
+
 ## Folgen und Formelfamilien mit OEIS und DLMF vergleichen
 
 - **Hypothese.** Eine im Index und Parameter polynomiale Rekurrenz kann neue Werte unterschiedlicher externer Familien mit identischem Suchverfahren exakt vorhersagen.
