@@ -859,6 +859,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with: { ref: "${{ github.event.pull_request.head.sha || github.sha }}", persist-credentials: false }
       - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880
+        id: student-sdk-java
         with: { distribution: temurin, java-version: '25', verify-signature: true, cache: maven }
       - name: Restore or save qualified external SDK dependencies
         id: student-sdk-cache
@@ -874,6 +875,7 @@ jobs:
         shell: bash
         env:
           SDK_DEPENDENCY_CACHE_HIT: ${{ steps.student-sdk-cache.outputs.cache-hit }}
+          SDK_MAVEN_CACHE_HIT: ${{ steps.student-sdk-java.outputs.cache-hit }}
         run: |
           set -euo pipefail
           evidence="$RUNNER_TEMP/student-sdk-archive/evidence"
@@ -892,6 +894,24 @@ jobs:
             cache_source="$dependency_cache"
           fi
           java "$source_path/StudentSdkStageCache.java" "$cache_source" "$repository" | tee "$evidence/stage-cache.log"
+          # A prefix-restored SDK cache predates the current POMs. Supplement it
+          # from the exact current Maven cache, retaining each artifact directory
+          # and its repository-origin metadata together. Never overwrite or
+          # mix the contents of existing artifact directories.
+          if [[ "$SDK_DEPENDENCY_CACHE_HIT" != true && "$SDK_MAVEN_CACHE_HIT" == true && "$cache_source" == "$dependency_cache" ]]; then
+            java "$source_path/StudentSdkStageCache.java" "$HOME/.m2/repository" "$work/current-maven" | tee "$evidence/stage-current-cache.log"
+            find "$work/current-maven" -mindepth 1 -type d -print0 > "$work/current-maven-dirs"
+            added=0
+            while IFS= read -r -d '' directory; do
+              relative=${directory#"$work/current-maven/"}
+              destination="$repository/$relative"
+              if [[ ! -e "$destination" ]]; then
+                cp -a -- "$directory" "$destination"
+                added=$((added + 1))
+              fi
+            done < "$work/current-maven-dirs"
+            printf 'studentSdkSupplementedDirectories=%s\n' "$added" | tee "$evidence/stage-cache-supplement.log"
+          fi
           version=$(sed -n 's/^version=//p' product-version.properties)
           archive="$work/regelsuche-sdk-${version}.zip"
           mvn --batch-mode --no-transfer-progress -Psdk-release \

@@ -838,11 +838,28 @@ class MavenParallelVerificationWorkflowContractTest {
     var producer = steps.get(3);
     assertEquals("${{ steps.student-sdk-cache.outputs.cache-hit }}",
         producer.required("env").required("SDK_DEPENDENCY_CACHE_HIT").asText());
+    assertEquals("student-sdk-java", steps.get(1).required("id").asText());
+    assertEquals("${{ steps.student-sdk-java.outputs.cache-hit }}",
+        producer.required("env").required("SDK_MAVEN_CACHE_HIT").asText());
     String commands = producer.required("run").asText();
     assertTrue(commands.contains("dependency_cache=\"$RUNNER_TEMP/student-sdk-dependencies\""));
     assertTrue(commands.contains("cache_source=\"$HOME/.m2/repository\"\n"
         + "if [[ -d \"$dependency_cache\" ]]; then\n"
         + "  cache_source=\"$dependency_cache\"\nfi"));
+    int supplement = commands.indexOf("if [[ \"$SDK_DEPENDENCY_CACHE_HIT\" != true && "
+        + "\"$SDK_MAVEN_CACHE_HIT\" == true && \"$cache_source\" == \"$dependency_cache\" ]]; then");
+    int filter = commands.indexOf("java \"$source_path/StudentSdkStageCache.java\" "
+        + "\"$HOME/.m2/repository\" \"$work/current-maven\"");
+    int absent = commands.indexOf("if [[ ! -e \"$destination\" ]]; then");
+    int copy = commands.indexOf("cp -a -- \"$directory\" \"$destination\"");
+    int build = commands.indexOf("-Psdk-release");
+    assertTrue(supplement >= 0 && filter > supplement && absent > filter && copy > absent && build > copy,
+        "an exact Maven cache may fill missing directories in a prefix-restored SDK cache before install");
+    assertTrue(commands.contains("destination=\"$repository/$relative\"\n"
+        + "    if [[ ! -e \"$destination\" ]]; then\n"
+        + "      cp -a -- \"$directory\" \"$destination\""),
+        "copy only whole absent directories, without overwriting existing origin metadata");
+    assertTrue(commands.contains("tee \"$evidence/stage-cache-supplement.log\""));
     int qualify = commands.indexOf("#qualifyConfiguredArchive");
     int miss = commands.indexOf("if [[ \"$SDK_DEPENDENCY_CACHE_HIT\" != true ]]; then");
     int snapshot = commands.indexOf("java \"$source_path/StudentSdkStageCache.java\" \"$repository\" \"$work/dependency-snapshot\"");
