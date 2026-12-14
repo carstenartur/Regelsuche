@@ -7,12 +7,34 @@ erläutert die untersuchten Verfahren und die Rolle von Referenzmessungen.
 
 **Öffentliche Startseite:** [Regelsuche](https://carstenartur.github.io/Regelsuche/). **Aktueller Stand:**
 [Release, Entwicklung, Benchmarks und Einreichungen](discovery-status.md).
+**Forschung lesen:** [Forschungsnotizen und Preprints](https://carstenartur.github.io/Regelsuche/forschungsnotizen/).
+**Prüfstatus:** [CI auf main](https://github.com/carstenartur/Regelsuche/actions/workflows/gradle.yml?query=branch%3Amain)
+und [Test-, Coverage- und Performanceberichte](quality-dashboards.md).
 
 English: [Start here](start-here.md) · [Symbolic exploration](tutorials/symbolic-exploration.md)
 · [Equation discovery](tutorials/equation-discovery.md) · [Checked Java plans](tutorials/checked-java-plans.md).
 Alle drei Tutorials verwenden das veröffentlichte SDK **0.5.5** mit Java 25.
 Ohne Installation: [aufgezeichnete Demo](https://carstenartur.github.io/Regelsuche/demos/recorded-discovery.html).
 Der [Maven-Schnellstart](java-sdk-quickstart.md) beschreibt den vollständigen Einstieg.
+
+## Wo was liegt
+
+| Bereich | Zweck und Einstieg |
+| --- | --- |
+| Software benutzen: `docs/` | [Installation und erster Ablauf](getting-started.md), [SDK](java-sdk-quickstart.md), [Workbench](web-ui-user-guide.md). Diese Handbücher beschreiben die Bedienung und die unterstützten APIs. |
+| Aktueller Stand | [discovery-status.md](discovery-status.md) führt Release, Forschung und Einreichungen zusammen. [quality-dashboards.md](quality-dashboards.md) erklärt die laufenden CI-Prüfungen und veröffentlichten Berichte. |
+| Mathematische Arbeiten: `docs/forschungsnotizen/` | Der [öffentliche Lesekatalog](https://carstenartur.github.io/Regelsuche/forschungsnotizen/) enthält die vorhandenen Arbeiten aus Primachsenraum und Regelsuche, darunter [Jacobsthal](https://carstenartur.github.io/Regelsuche/forschungsnotizen/jacobsthal/index.html). Der [Quellen- und Versionskatalog](forschungsnotizen/README.md) verbindet HTML, datierte PDFs und Prüfprogramme. |
+| Softwareversuche: `docs/research/` | Der [Strategien-Index](research/strategies.md) erschließt Hypothesen, Implementierungen, Protokolle, Messungen und Fehlversuche. Ein Messbericht behält seinen damaligen Quellstand. |
+| Ausführbare Forschung: `research/`, `reproduction/`, `examples/` | Datensätze, Vergleichsprogramme und ausführbare Verbraucher. Der jeweilige Versuch oder das Tutorial verlinkt den passenden Einstieg; [Release-Beispiele](../reproduction/software/) sind ein solcher Einstieg. |
+| Papiere über die Software: `paper/` | [Methodenmanuskript](../paper/manuscript.md), [Softwarebericht](../paper/software-paper.md) und [Aussagen mit Nachweisen](../paper/claims-and-evidence.md). Sie verweisen auf Versuche, statt deren Ergebnisse neu zu datieren. |
+| Generierte Berichte: `docs/generated/` | Aus gebundenen Nachweisen erzeugte Tabellen und Abbildungen, darunter der [Capability-Status](generated/capability-status.md). Änderungen erfolgen an Quelle oder Generator. |
+| Entwicklungsentscheidungen: `docs/adr/`, `docs/superpowers/` | Architekturentscheidungen und datierte Arbeitspläne. Für den heutigen Funktionsumfang gelten die Handbücher und der Statusüberblick. |
+
+**HTML-Lesefassung und PDF-Version sind nicht dasselbe.** Ein datierter Nachtrag
+kann die Lesefassung ergänzen, während eine bereits zitierte PDF unverändert
+bleibt. Der Katalog nennt beide Stände. Das gilt etwa für die
+[Jacobsthal-Ergänzung zu Konstanten vom 13. Dezember](https://carstenartur.github.io/Regelsuche/forschungsnotizen/jacobsthal/index.html#konstanten)
+und die weiterhin verfügbare PDF v1 vom 28. November.
 
 ## Der passende Einstieg
 
@@ -28,6 +50,8 @@ Der [Maven-Schnellstart](java-sdk-quickstart.md) beschreibt den vollständigen E
 | die Polynom- und Faktorisierungsarchitektur verstehen | [Domänenbewusste Polynomfaktorisierung](domain-aware-polynomial-factorization.md), [parsergebundene exakte Faktorisierung](exact-parsed-factorization-pipeline.md), [verifizierte Faktorisierungstransformation](exact-factorization-transformation-pipeline.md), [univariate Polynomgrundlage](univariate-polynomial-foundation.md), [Inhalts- und Primitivteilnormalisierung](univariate-content-normalization.md), [Primkörperfaktorisierung](finite-field-factorization.md), [Primzahlauswahl](suitable-prime-selection.md) und [quartische Zerlegungsengine](polynomial-decomposition-synthesis.md) |
 | verfügbare mathematische APIs, Releases und Demos vergleichen | [Mathematische Verfügbarkeit](mathematical-capabilities.md) |
 | den aktuellen Forschungsstand verstehen | [Discovery- und Forschungsstand](discovery-status.md) |
+| mathematische Arbeiten und Beweise lesen | [Forschungsnotizen und Preprints](forschungsnotizen/README.md), insbesondere [Jacobsthal](https://carstenartur.github.io/Regelsuche/forschungsnotizen/jacobsthal/index.html), [Primzahllücken](https://carstenartur.github.io/Regelsuche/forschungsnotizen/primzahlluecken/index.html) und [Anwendungen](https://carstenartur.github.io/Regelsuche/forschungsnotizen/anwendungen/index.html) |
+| den Build- und Messstatus prüfen | [CI auf main](https://github.com/carstenartur/Regelsuche/actions/workflows/gradle.yml?query=branch%3Amain) und [Dashboards samt Bedeutung der Badges](quality-dashboards.md) |
 | verfolgen, was bei einer Strategie schon versucht wurde | [Strategien-Index mit Befunden und Codeverweisen](research/strategies.md) |
 | Forschungsfragen und Vergleichsverfahren einordnen | [Forschungsmethodik](research-methodology.md) und [externe Polynomvergleiche](external-polynomial-comparison.md) |
 | geprüftes Wissen über mehrere Läufe wiederverwenden | [Kumulatives Aufgabenwissen](research/cumulative-task-knowledge.md) und [vorbereitete Wissenssitzungen](prepared-task-knowledge.md) |
@@ -51,6 +75,7 @@ Regelsuche verwendet je Informationstyp genau eine maßgebliche Quelle:
 | Bedienabläufe und sichtbare Zustände | Markdown-Handbücher und Browser-E2E-Tests |
 | HTTP-Methoden, Pfade, Payloads und Statuscodes | lokale Swagger UI und OpenAPI 3.1 |
 | aktueller Forschungsstand | `discovery-status.md` mit Datumsangabe |
+| veröffentlichte mathematische Manuskripte und ihre Fassungen | `forschungsnotizen/README.md` und der öffentliche Lesekatalog; datierte Manuskripte behalten ihren Versionsstand |
 | Forschungsziel und Rolle von Referenzverfahren | `research-methodology.md` |
 | Capability- und Claim-Status | generierte Capability-Matrix und gebundene Evidence |
 | Architekturentscheidungen | Architekturtexte und ADRs unter `docs/adr/` |
@@ -86,6 +111,10 @@ Die Regeln für Pflege, Sprache, Claim-Grenzen und generierte Abschnitte stehen 
   Entwicklung.
 
 ## Forschung, Benchmarks und Evidence
+
+Die [Forschungsnotizen und Preprints](forschungsnotizen/README.md) erschließen
+die mathematischen Manuskripte. Die folgenden Verweise behandeln die Software,
+ihre Versuche und die zugehörigen Prüfverträge.
 
 ### Status und Claim-Grenzen
 
