@@ -37,7 +37,7 @@ path was integrated in [PR #1704](https://github.com/carstenartur/Regelsuche/pul
 A local test,
 CI qualification, merge and public deployment are separate events.
 
-## Published mathematical work
+## Mathematical work and available editions
 
 The [research collection](https://carstenartur.github.io/Regelsuche/forschungsnotizen/)
 is the reading entry for the existing Primachsenraum and Regelsuche manuscripts.
@@ -48,7 +48,7 @@ software experiments indexed under `docs/research/`.
 | Work | Existing result and current boundary |
 | --- | --- |
 | [Jacobsthal](https://carstenartur.github.io/Regelsuche/forschungsnotizen/jacobsthal/index.html) · [English](https://carstenartur.github.io/Regelsuche/forschungsnotizen/jacobsthal/english.html) | The 28 November note already derives an additional logarithmic factor from the cited quantitative sieve theorem. The 13 December HTML addendum makes constant choices and inversion explicit; PDF v1 is unchanged. The added factor has no project-owned formal proof, and priority and independent mathematical review remain open. |
-| [Golomb–Keller and recurring prime gaps](https://carstenartur.github.io/Regelsuche/forschungsnotizen/primzahlluecken/index.html) | The public manuscripts state their bounds and implications, including the relation to the smallest recurring prime gap. They do not decide whether infinitely many twin primes exist. |
+| [Golomb–Keller editions](https://carstenartur.github.io/Regelsuche/forschungsnotizen/#golomb-keller) and [recurring prime gaps](https://carstenartur.github.io/Regelsuche/forschungsnotizen/primzahlluecken/index.html) | **Current review draft: v7, 10 December 2026**, with a successfully built PDF/source/checksum package in the development project. **Public download here: v6, 20 November 2026**; publication of the v7 package is still pending. The separate prime-gap note states the relation to the smallest recurring gap and leaves the infinitude of twin primes open. |
 | [Shifted tableaux](https://carstenartur.github.io/Regelsuche/forschungsnotizen/verschobene-streifen/index.html) | The 8 December manuscript gives the minimal recurrence order at each fixed height, an exact counting comparison and applications. |
 | [Applications in five fields](https://carstenartur.github.io/Regelsuche/forschungsnotizen/anwendungen/index.html) | Existing geometry, physics, chemistry and biology examples include exact certificates and negative efficiency findings. Each example retains its original model and scope. |
 

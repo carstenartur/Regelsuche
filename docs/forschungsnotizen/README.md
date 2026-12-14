@@ -2,7 +2,7 @@
 
 Die Manuskripte aus Primachsenraum und Regelsuche dokumentieren ihre Beweise, Rechnungen und offenen Fragen. Die mathematischen Projektentwürfe sind mit erheblicher KI-Unterstützung entstanden. Eine unabhängige fachliche Begutachtung steht aus. [Öffentliche Leseseite](https://carstenartur.github.io/Regelsuche/forschungsnotizen/)
 
-**Dieser Katalog erschließt die veröffentlichten Manuskriptfassungen.**
+**Dieser Katalog erschließt die veröffentlichten Manuskriptfassungen und kennzeichnet neuere Review-Entwürfe.**
 [Software- und Forschungsstatus](../discovery-status.md) · [Ablage erklärt](../README.md#wo-was-liegt)
 · [Build und Qualitätsberichte](../quality-dashboards.md).
 
@@ -11,7 +11,7 @@ Die Manuskripte aus Primachsenraum und Regelsuche dokumentieren ihre Beweise, Re
 | Thema | Einstieg und Fassungsstand |
 | --- | --- |
 | Jacobsthal | [Bestehende Herleitung](https://carstenartur.github.io/Regelsuche/forschungsnotizen/jacobsthal/index.html) · [English](https://carstenartur.github.io/Regelsuche/forschungsnotizen/jacobsthal/english.html). Erstfassung vom 28. November; [Konstanten und Quantoren](https://carstenartur.github.io/Regelsuche/forschungsnotizen/jacobsthal/index.html#konstanten) als HTML-Ergänzung vom 13. Dezember. [PDF v1](jacobsthal/jacobsthal-v1.pdf) bleibt unverändert. |
-| Greedy-Folgen, Golomb–Keller und Primzahllücken | [Öffentlicher Manuskriptkatalog](https://carstenartur.github.io/Regelsuche/forschungsnotizen/index.html#golomb-keller), [Primzahllücken](https://carstenartur.github.io/Regelsuche/forschungsnotizen/primzahlluecken/index.html), [Rangfolge](https://carstenartur.github.io/Regelsuche/forschungsnotizen/thompson-rangfolge/index.html) und die unten verzeichneten Begleitnotizen. Der hier archivierte Golomb–Keller-Review-Entwurf ist v6. |
+| Greedy-Folgen, Golomb–Keller und Primzahllücken | [Öffentlicher Manuskriptkatalog](https://carstenartur.github.io/Regelsuche/forschungsnotizen/index.html#golomb-keller), [Primzahllücken](https://carstenartur.github.io/Regelsuche/forschungsnotizen/primzahlluecken/index.html), [Rangfolge](https://carstenartur.github.io/Regelsuche/forschungsnotizen/thompson-rangfolge/index.html) und die unten verzeichneten Begleitnotizen. Aktueller Review-Entwurf: **v7 vom 10. Dezember 2026**. Hier öffentlich herunterladbar: **v6 vom 20. November 2026**; die v7 ist hier noch nicht als öffentliches Paket bereitgestellt. |
 | Exaktes Zählen | [Verschobene Tableaux](https://carstenartur.github.io/Regelsuche/forschungsnotizen/verschobene-streifen/index.html): Manuskript und Reproduktion vom 8. Dezember. |
 | Anwendungen in anderen Fachgebieten | [Geprüfte Anwendungen](https://carstenartur.github.io/Regelsuche/forschungsnotizen/anwendungen/index.html) und [fachliche Einordnung](https://carstenartur.github.io/Regelsuche/forschungsnotizen/einordnung/index.html), einschließlich der festgehaltenen Grenzen und negativen Effizienzbefunde. |
 | Silverbox | [Bericht v2](../research/silverbox/technical-report-v2.md) · [PDF v2](../research/silverbox/technical-report-v2.pdf) · [Einreichung vom 12. Dezember](../research/silverbox/submission-v2.md) · [Eingangsbeleg](../research/silverbox/submission-v2-receipt-20261212.md). Prüfung durch die Kuratoren ausstehend; [DOI der älteren v1](https://doi.org/10.5281/zenodo.25021937). |
@@ -71,6 +71,12 @@ Die Softwareversuche dokumentieren den [Strukturwert gekoppelter Wurzelprogramme
 
 ## Versionsgeschichte des Golomb–Keller-Manuskripts
 
+**Aktueller Review-Entwurf: v7, 10. Dezember 2026.** PDF, Quellenpaket und
+Prüfsummen wurden im Entwicklungsprojekt bereits erfolgreich gebaut.
+**Hier öffentlich herunterladbar: v6, 20. November 2026**, veröffentlicht am
+28. November. Die öffentliche Bereitstellung des v7-Pakets steht noch aus;
+der v6-Download bezeichnet weiterhin genau die archivierte ältere Fassung.
+
 | Version | Manuskriptdatum 2026 | Entwicklung |
 | --- | --- | --- |
 | v1 | 10. September | Erste Arbeitsnotiz mit Prüfauftrag. |
@@ -79,6 +85,7 @@ Die Softwareversuche dokumentieren den [Strukturwert gekoppelter Wurzelprogramme
 | v4 | 2. Oktober | Zuletzt versandte Fassung mit Zulässigkeitsbeispiel und separater Frage zur Zählfunktion. |
 | v5 | 17. November | Strukturelle Charakterisierung, Stabilität und gewichtete Dominanz an Thompsons Wurzel. |
 | v6 | 20. November | Hier öffentlich archivierter Review-Entwurf mit der vollständigen v5 und den Erweiterungen zu Optimalität, Primfaktoren und Verschiebung um drei. |
+| **v7** | **10. Dezember** | **Aktueller Review-Entwurf.** Führt die bisherigen Manuskriptteile und späteren Ergänzungen zusammen. Das passende PDF-/Quellen-/Prüfsummenpaket ist gebaut; ein öffentlicher Download ist hier noch nicht bereitgestellt. |
 
 [SHA-256-Prüfsummen der Downloads](SHA256SUMS)
 
