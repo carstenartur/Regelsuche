@@ -5,10 +5,93 @@ import static org.junit.jupiter.api.Assertions.*;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;
+import java.util.concurrent.atomic.AtomicInteger;
 import java.util.function.ToDoubleFunction;
 import org.junit.jupiter.api.Test;
 
 class DiscriminatingMeasurementTest {
+    @Test
+    void distinguishesNativePredictorsWithTheSameDisplayText() {
+        var first = candidate("same display", ScientificNativeProgram.input(0));
+        var second = candidate("same display", ScientificNativeProgram.input(0).add(ScientificNativeProgram.literal(1)));
+        var step = result(first, second).designMeasurement(new double[][]{{4}}, .01, .01, 2).orElseThrow();
+        assertEquals(List.of(first, second), step.predictions().stream().map(DiscriminatingMeasurement.Prediction::equation).toList());
+        assertEquals(List.of(first), step.compatibleWith(4));
+        assertEquals(List.of(second), step.compatibleWith(5));
+    }
+
+    @Test
+    void countsTheSameNativePredictorOnceBeforeApplyingTheCandidateLimit() {
+        var first = candidate("first label", ScientificNativeProgram.input(0).add(ScientificNativeProgram.literal(1)));
+        var duplicate = candidate("another label", ScientificNativeProgram.input(0).add(ScientificNativeProgram.literal(1)));
+        var rival = candidate("rival", ScientificNativeProgram.input(0).add(ScientificNativeProgram.literal(2)));
+        var step = result(first, duplicate, rival).designMeasurement(new double[][]{{4}}, .01, .01, 2).orElseThrow();
+        assertEquals(List.of(first, rival), step.predictions().stream().map(DiscriminatingMeasurement.Prediction::equation).toList());
+        assertEquals(List.of(first), step.compatibleWith(5));
+        assertEquals(List.of(rival), step.compatibleWith(6));
+    }
+
+    @Test
+    void retainsDifferentNativeOperationOrders() {
+        var large = ScientificNativeProgram.literal(1e16);
+        var negative = ScientificNativeProgram.literal(-1e16);
+        var input = ScientificNativeProgram.input(0);
+        var first = candidate("a+b+x", large.add(negative).add(input));
+        var second = candidate("a+b+x", large.add(negative.add(input)));
+        var step = result(first, second).designMeasurement(new double[][]{{1}}, 0, .01, 2).orElseThrow();
+        assertEquals(List.of(1.0, 0.0), step.predictions().stream().map(DiscriminatingMeasurement.Prediction::value).toList());
+        assertEquals(1, step.worstCaseRemaining());
+    }
+
+    @Test
+    void retainsNativeGuardsEvenWhenTheOfferedPredictionAgrees() {
+        var first = candidate("x", ScientificNativeProgram.input(0));
+        var guarded = candidate("x", ScientificNativeProgram.input(0).requireFinite());
+        var rival = candidate("x+1", ScientificNativeProgram.input(0).add(ScientificNativeProgram.literal(1)));
+        var step = result(first, guarded, rival).designMeasurement(new double[][]{{4}}, .01, .01, 3).orElseThrow();
+        assertEquals(3, step.predictions().size());
+        assertEquals(2, step.worstCaseRemaining());
+        assertEquals(List.of(first, guarded), step.compatibleWith(4));
+    }
+
+    @Test
+    void retainsTheLiteralBitsOfNativePredictors() {
+        var positive = candidate("zero", ScientificNativeProgram.literal(0.0));
+        var negative = candidate("zero", ScientificNativeProgram.literal(-0.0));
+        var rival = candidate("one", ScientificNativeProgram.literal(1));
+        var step = result(positive, negative, rival).designMeasurement(new double[][]{{4}}, 0, .01, 3).orElseThrow();
+        assertEquals(3, step.predictions().size());
+        assertEquals(2, step.worstCaseRemaining());
+        assertEquals(0L, Double.doubleToRawLongBits(step.predictions().get(0).value()));
+        assertEquals(Long.MIN_VALUE, Double.doubleToRawLongBits(step.predictions().get(1).value()));
+    }
+
+    @Test
+    void keepsOpaquePredictorsDistinctAndReusesOnlyTheSameEvaluatorObject() {
+        var firstCalls = new AtomicInteger();
+        var secondCalls = new AtomicInteger();
+        ToDoubleFunction<double[]> firstFunction = x -> { firstCalls.incrementAndGet(); return x[0]; };
+        ToDoubleFunction<double[]> secondFunction = x -> { secondCalls.incrementAndGet(); return x[0] + 1; };
+        var first = candidate("same display", firstFunction);
+        var duplicate = candidate("different display", firstFunction);
+        var second = candidate("same display", secondFunction);
+        var step = result(first, duplicate, second).designMeasurement(new double[][]{{4}}, .01, .01, 2).orElseThrow();
+        assertEquals(List.of(first, second), step.predictions().stream().map(DiscriminatingMeasurement.Prediction::equation).toList());
+        assertEquals(1, firstCalls.get());
+        assertEquals(1, secondCalls.get());
+    }
+
+    @Test
+    void appliesValidationAndTheCandidateLimitBeforeEvaluatingPredictions() {
+        ToDoubleFunction<double[]> forbidden = x -> { throw new AssertionError("ineligible predictor executed"); };
+        var invalid = new RankedEquation(candidate("invalid", forbidden).model(), .02, 0, 0);
+        var first = candidate("a", ScientificNativeProgram.input(0));
+        var second = candidate("b", ScientificNativeProgram.input(0).add(ScientificNativeProgram.literal(1)));
+        var later = candidate("later", forbidden);
+        var step = result(invalid, first, second, later).designMeasurement(new double[][]{{4}}, .01, .01, 2).orElseThrow();
+        assertEquals(List.of(first, second), step.predictions().stream().map(DiscriminatingMeasurement.Prediction::equation).toList());
+    }
+
     @Test
     void prefersBalancedSeparationToOneLargeOutlierAndReportsAllPossibleSurvivors() {
         var fit = result(candidate("a", x -> 0), candidate("b", x -> x[0] == 1 ? 0 : 10),

@@ -693,6 +693,14 @@ public final class RegelsucheDiscovery {
         return ActiveEquationExperiments.run(measurements, targets, offers, observationBudget, options, observe);
     }
 
+    /** Shares one cooperative runtime allowance across searches and observation acquisition boundaries. */
+    public static ActiveEquationExperiments.Result runEquationExperiment(double[][] measurements, double[] targets,
+            List<ActiveEquationExperiments.Offer> offers, long observationBudget,
+            ActiveEquationExperiments.Options options,
+            java.util.function.ToDoubleFunction<ActiveEquationExperiments.Offer> observe, EquationSearchDeadline deadline) {
+        return ActiveEquationExperiments.run(measurements, targets, offers, observationBudget, options, observe, deadline);
+    }
+
     /** Stops after an observation confirms a frozen forecast; the returned model precedes that observation. */
     public static ActiveEquationExperiments.ConfirmationResult runEquationExperimentUntilConfirmed(
             double[][] measurements, double[] targets, List<ActiveEquationExperiments.Offer> offers,
@@ -700,6 +708,16 @@ public final class RegelsucheDiscovery {
             java.util.function.ToDoubleFunction<ActiveEquationExperiments.Offer> observe, double tolerance) {
         return ActiveEquationExperiments.runUntilConfirmed(measurements, targets, offers,
                 observationBudget, options, observe, tolerance);
+    }
+
+    /** Uses the same runtime allowance before each paid confirmation reading and for every refit. */
+    public static ActiveEquationExperiments.ConfirmationResult runEquationExperimentUntilConfirmed(
+            double[][] measurements, double[] targets, List<ActiveEquationExperiments.Offer> offers,
+            long observationBudget, ActiveEquationExperiments.Options options,
+            java.util.function.ToDoubleFunction<ActiveEquationExperiments.Offer> observe, double tolerance,
+            EquationSearchDeadline deadline) {
+        return ActiveEquationExperiments.runUntilConfirmed(measurements, targets, offers,
+                observationBudget, options, observe, tolerance, deadline);
     }
 
     /** Uses the selected candidate sources and holds out complete target measurement series. */

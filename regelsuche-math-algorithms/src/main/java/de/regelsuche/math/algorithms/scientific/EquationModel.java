@@ -82,6 +82,11 @@ public record EquationModel(String family, String expression, int complexity, in
         return ScientificNativeProgram.of(prediction);
     }
 
+    /** Distinguishes consumer representations without treating display text as an executable contract. */
+    public EquationModelCapabilities capabilities() {
+        return EquationModelCapabilities.inspect(this);
+    }
+
     /** Removes only this class's prediction-preserving fitted-tone metadata wrapper. */
     static ToDoubleFunction<double[]> underlyingPredictor(ToDoubleFunction<double[]> evaluator) {
         return evaluator instanceof FittedTones fit ? fit.prediction() : evaluator;
