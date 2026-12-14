@@ -1,0 +1,22 @@
+test_actual_unmodified_raw_skip_timestamps_are_accepted (test_verify_checkpoint_skipped_job_times.JobTimingControls.test_actual_unmodified_raw_skip_timestamps_are_accepted) ... ERROR
+
+======================================================================
+ERROR: test_actual_unmodified_raw_skip_timestamps_are_accepted (test_verify_checkpoint_skipped_job_times.JobTimingControls.test_actual_unmodified_raw_skip_timestamps_are_accepted)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/agent/regelsuche-recovery/architecture/reconstructed-checkpoint/test_verify_checkpoint_skipped_job_times.py", line 42, in test_actual_unmodified_raw_skip_timestamps_are_accepted
+    result = self.verify(self.metadata)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/agent/regelsuche-recovery/architecture/reconstructed-checkpoint/test_verify_checkpoint_skipped_job_times.py", line 32, in verify
+    return v.verify_ci(self.request, metadata, self.rules, self.parity)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/agent/regelsuche-recovery/architecture/reconstructed-checkpoint/verify_checkpoint_skipped_job_times.py", line 385, in verify_ci
+    require(run_started <= start <= end and (event != "pull_request" or end <= merged), "Job timing is not qualified before merge")
+  File "/home/agent/regelsuche-recovery/architecture/reconstructed-checkpoint/verify_checkpoint_skipped_job_times.py", line 63, in require
+    raise VerificationError(message)
+verify_checkpoint_skipped_job_times.VerificationError: Job timing is not qualified before merge
+
+----------------------------------------------------------------------
+Ran 1 test in 0.004s
+
+FAILED (errors=1)

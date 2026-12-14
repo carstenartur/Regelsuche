@@ -2,7 +2,7 @@ package de.regelsuche.api.searchgraph;
 
 import de.regelsuche.transform.RewriteKind;
 import de.regelsuche.transform.RecordedExecution;
-import de.regelsuche.mining.MacroMoveExpansion;
+import de.regelsuche.graph.replay.MacroMoveExpansion;
 import java.util.List;
 
 /**
@@ -70,7 +70,7 @@ public record SearchGraphEdgeDto(
      * Backwards-compatible constructor for callers that pre-date the
      * {@link #ruleLatex()} field. The LaTeX rule label is derived from
      * {@code ruleId} via the central
-     * {@link de.regelsuche.export.MathPresentation#ruleLatex(String)} helper.
+     * {@link de.regelsuche.presentation.MathPresentation#ruleLatex(String)} helper.
      */
     public SearchGraphEdgeDto(
         String from,
@@ -83,7 +83,7 @@ public record SearchGraphEdgeDto(
         boolean equivalencePreserving
     ) {
         this(from, to, ruleId,
-            de.regelsuche.export.MathPresentation.DEFAULT.ruleLatex(ruleId),
+            de.regelsuche.presentation.MathPresentation.DEFAULT.ruleLatex(ruleId),
             ruleKind, scoreDelta, assumptions, pathIds, equivalencePreserving, null);
     }
 
@@ -99,21 +99,21 @@ public record SearchGraphEdgeDto(
         MacroMoveExpansion macroMoveExpansion
     ) {
         this(from, to, ruleId,
-            de.regelsuche.export.MathPresentation.DEFAULT.ruleLatex(ruleId),
+            de.regelsuche.presentation.MathPresentation.DEFAULT.ruleLatex(ruleId),
             ruleKind, scoreDelta, assumptions, pathIds, equivalencePreserving, macroMoveExpansion);
     }
 
     /**
-     * Stage 5 — structured {@link de.regelsuche.export.layout.MathLayout MathLayout}
+     * Stage 5 — structured {@link de.regelsuche.presentation.MathLayout MathLayout}
      * for the edge's rule caption. Derived on demand from {@link #ruleLatex()}
-     * via {@link de.regelsuche.export.MathPresentation#layout(String)} so the
+     * via {@link de.regelsuche.presentation.MathPresentation#layout(String)} so the
      * record stays codec-compatible while still surfacing the layout pipeline
      * to layout-aware front-ends and exports.
      */
-    public de.regelsuche.export.layout.MathLayout layout() {
-        return de.regelsuche.export.layout.MathLayout.fromLatexFragment(
+    public de.regelsuche.presentation.MathLayout layout() {
+        return de.regelsuche.presentation.MathLayout.fromLatexFragment(
             ruleLatex,
-            de.regelsuche.export.layout.AstAriaRenderer.ariaLabel(ruleId)
+            de.regelsuche.presentation.AstAriaRenderer.ariaLabel(ruleId)
         );
     }
 }

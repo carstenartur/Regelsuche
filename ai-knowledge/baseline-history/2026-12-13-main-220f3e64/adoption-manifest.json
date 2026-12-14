@@ -1,0 +1,3536 @@
+{
+  "schema": "regelsuche.checkpoint-adoption-manifest/v1",
+  "status": "ADOPTED_LOCALLY_PENDING_FRESH_CANDIDATE_CI",
+  "acceptedCommit": "220f3e6442026c65bf7e1650c7e4771dd283e4e8",
+  "acceptedTree": "581576c0bb2d3836f2887debd4bf3bb036cab0cf",
+  "orderedParents": [
+    "fe1d329996e93ca08e16a5294f494d7cb7ed07c8",
+    "4a2868741efc0cbb8a2159df19361195ed904025"
+  ],
+  "testedMergeCommit": "583a2b189099be3ab08c507ca003a5564ece6e71",
+  "prHeadCommit": "4a2868741efc0cbb8a2159df19361195ed904025",
+  "prNumber": 1704,
+  "mergedAt": "2026-12-13T14:49:28Z",
+  "runId": 49113224404,
+  "runAttempt": 1,
+  "qualificationEvent": "pull_request",
+  "lastSuccessfulJobCompletedAt": "2026-12-13T14:48:39Z",
+  "aggregateJob": 151109875820,
+  "artifactId": 16680560333,
+  "originalArchive": {
+    "sourceInputLocation": "/home/agent/regelsuche-recovery/architecture/next-accepted-checkpoint-1704/archives/quality-acceptance-evidence.original.zip",
+    "bytes": 29682072,
+    "sha256": "3c9e95c1aaf82e108388ed7442f7c1c53685daa1afa4d8acaeee8afad3e41bb4",
+    "externalEvidenceGroupId": "accepted-original-zip"
+  },
+  "sourceStage": "/home/agent/regelsuche-recovery/architecture/reconstructed-checkpoint/staging/pr1704-main-220f3e644202-run-49113224404-a1-skipped-times-v2",
+  "verifierSha256": "63219bd6a0793348ca68638be4671540e1d9606c20fbf489518cfb3abdd582b0",
+  "preparedRulesSha256": "af55421683d512a8ed99ce5adaf0f162842830a70e3c0a042ac961a788ddfff4",
+  "snapshotSha256": "dbcb53176de8a811176aacf10611cf7134e28466c0aeee6d7e000670e0ae16a7",
+  "previousReferenceSha256": "865d5fab4b25858199cc10ce85d0011071cedcdf71d0fc4b01774b17c6807e12",
+  "nativeProjectionVerified": true,
+  "actualCopiedMembers": [
+    {
+      "targetPath": "accepted-check.json",
+      "source": {
+        "path": "/home/agent/regelsuche-recovery/architecture/next-accepted-checkpoint-1704/review-packages/pr1704-main-220f3e644202-run-49113224404-a1-skipped-times-v2/accepted-check.json",
+        "bytes": 10188,
+        "sha256": "10f5ff9d60484053f56019807d7d0562a27b7769166f6071b1e4de867f4edb29"
+      },
+      "target": {
+        "bytes": 10188,
+        "sha256": "10f5ff9d60484053f56019807d7d0562a27b7769166f6071b1e4de867f4edb29"
+      },
+      "operation": "byte-identical repository copy from independently reviewed external package",
+      "sourceByteEquality": true,
+      "priorOriginalEvidenceBinding": {
+        "targetPath": "accepted-check.json",
+        "source": {
+          "path": "/home/agent/regelsuche-recovery/architecture/reconstructed-checkpoint/staging/pr1704-main-220f3e644202-run-49113224404-a1-skipped-times-v2/native-inputs/check.json",
+          "bytes": 10188,
+          "sha256": "10f5ff9d60484053f56019807d7d0562a27b7769166f6071b1e4de867f4edb29"
+        },
+        "target": {
+          "bytes": 10188,
+          "sha256": "10f5ff9d60484053f56019807d7d0562a27b7769166f6071b1e4de867f4edb29"
+        },
+        "operation": "byte-identical rename/copy",
+        "sourceByteEquality": true,
+        "gzipDecompressedSourceEquality": null
+      }
+    },
+    {
+      "targetPath": "accepted-complexity.json",
+      "source": {
+        "path": "/home/agent/regelsuche-recovery/architecture/next-accepted-checkpoint-1704/review-packages/pr1704-main-220f3e644202-run-49113224404-a1-skipped-times-v2/accepted-complexity.json",
+        "bytes": 20893,
+        "sha256": "9e5100dbb726972d008fa57ac4b4ff88f408dd04c26499abe74c3d7c2736df87"
+      },
+      "target": {
+        "bytes": 20893,
+        "sha256": "9e5100dbb726972d008fa57ac4b4ff88f408dd04c26499abe74c3d7c2736df87"
+      },
+      "operation": "byte-identical repository copy from independently reviewed external package",
+      "sourceByteEquality": true,
+      "priorOriginalEvidenceBinding": {
+        "targetPath": "accepted-complexity.json",
+        "source": {
+          "path": "/home/agent/regelsuche-recovery/architecture/reconstructed-checkpoint/staging/pr1704-main-220f3e644202-run-49113224404-a1-skipped-times-v2/native-inputs/complexity.json",
+          "bytes": 20893,
+          "sha256": "9e5100dbb726972d008fa57ac4b4ff88f408dd04c26499abe74c3d7c2736df87"
+        },
+        "target": {
+          "bytes": 20893,
+          "sha256": "9e5100dbb726972d008fa57ac4b4ff88f408dd04c26499abe74c3d7c2736df87"
+        },
+        "operation": "byte-identical rename/copy",
+        "sourceByteEquality": true,
+        "gzipDecompressedSourceEquality": null
+      }
+    },
+    {
+      "targetPath": "accepted-index.json.gz",
+      "source": {
+        "path": "/home/agent/regelsuche-recovery/architecture/next-accepted-checkpoint-1704/review-packages/pr1704-main-220f3e644202-run-49113224404-a1-skipped-times-v2/accepted-index.json.gz",
+        "bytes": 88666,
+        "sha256": "dcb87f4b0d8c86da860c84e77a7af23a68ae6d6475d4680a493f0bb1ae085496"
+      },
+      "target": {
+        "bytes": 88666,
+        "sha256": "dcb87f4b0d8c86da860c84e77a7af23a68ae6d6475d4680a493f0bb1ae085496"
+      },
+      "operation": "byte-identical repository copy from independently reviewed external package",
+      "sourceByteEquality": true,
+      "priorOriginalEvidenceBinding": {
+        "targetPath": "accepted-index.json.gz",
+        "source": {
+          "path": "/home/agent/regelsuche-recovery/architecture/reconstructed-checkpoint/staging/pr1704-main-220f3e644202-run-49113224404-a1-skipped-times-v2/accepted-index.json.gz",
+          "bytes": 88666,
+          "sha256": "dcb87f4b0d8c86da860c84e77a7af23a68ae6d6475d4680a493f0bb1ae085496"
+        },
+        "target": {
+          "bytes": 88666,
+          "sha256": "dcb87f4b0d8c86da860c84e77a7af23a68ae6d6475d4680a493f0bb1ae085496"
+        },
+        "operation": "byte-identical copy",
+        "sourceByteEquality": true,
+        "gzipDecompressedSourceEquality": null
+      }
+    },
+    {
+      "targetPath": "accepted-trend.json",
+      "source": {
+        "path": "/home/agent/regelsuche-recovery/architecture/next-accepted-checkpoint-1704/review-packages/pr1704-main-220f3e644202-run-49113224404-a1-skipped-times-v2/accepted-trend.json",
+        "bytes": 2038,
+        "sha256": "fbaf2c71618e106cf7848bda0fccd5a2bae4f1de1c354a87600823b2d4e5b386"
+      },
+      "target": {
+        "bytes": 2038,
+        "sha256": "fbaf2c71618e106cf7848bda0fccd5a2bae4f1de1c354a87600823b2d4e5b386"
+      },
+      "operation": "byte-identical repository copy from independently reviewed external package",
+      "sourceByteEquality": true,
+      "priorOriginalEvidenceBinding": {
+        "targetPath": "accepted-trend.json",
+        "source": {
+          "path": "/home/agent/regelsuche-recovery/architecture/reconstructed-checkpoint/staging/pr1704-main-220f3e644202-run-49113224404-a1-skipped-times-v2/accepted-trend.json",
+          "bytes": 2038,
+          "sha256": "fbaf2c71618e106cf7848bda0fccd5a2bae4f1de1c354a87600823b2d4e5b386"
+        },
+        "target": {
+          "bytes": 2038,
+          "sha256": "fbaf2c71618e106cf7848bda0fccd5a2bae4f1de1c354a87600823b2d4e5b386"
+        },
+        "operation": "byte-identical copy",
+        "sourceByteEquality": true,
+        "gzipDecompressedSourceEquality": null
+      }
+    },
+    {
+      "targetPath": "artifact-verification.json",
+      "source": {
+        "path": "/home/agent/regelsuche-recovery/architecture/next-accepted-checkpoint-1704/review-packages/pr1704-main-220f3e644202-run-49113224404-a1-skipped-times-v2/artifact-verification.json",
+        "bytes": 233338,
+        "sha256": "80d49eda1375d51294fd545845082257e10e34563ae044c3d9c32a77723c3b24"
+      },
+      "target": {
+        "bytes": 233338,
+        "sha256": "80d49eda1375d51294fd545845082257e10e34563ae044c3d9c32a77723c3b24"
+      },
+      "operation": "byte-identical repository copy from independently reviewed external package",
+      "sourceByteEquality": true,
+      "priorOriginalEvidenceBinding": {
+        "targetPath": "artifact-verification.json",
+        "source": {
+          "path": "/home/agent/regelsuche-recovery/architecture/reconstructed-checkpoint/staging/pr1704-main-220f3e644202-run-49113224404-a1-skipped-times-v2/artifact-verification.json",
+          "bytes": 233338,
+          "sha256": "80d49eda1375d51294fd545845082257e10e34563ae044c3d9c32a77723c3b24"
+        },
+        "target": {
+          "bytes": 233338,
+          "sha256": "80d49eda1375d51294fd545845082257e10e34563ae044c3d9c32a77723c3b24"
+        },
+        "operation": "byte-identical copy",
+        "sourceByteEquality": true,
+        "gzipDecompressedSourceEquality": null
+      }
+    },
+    {
+      "targetPath": "ci-qualification.json",
+      "source": {
+        "path": "/home/agent/regelsuche-recovery/architecture/next-accepted-checkpoint-1704/review-packages/pr1704-main-220f3e644202-run-49113224404-a1-skipped-times-v2/ci-qualification.json",
+        "bytes": 1304,
+        "sha256": "947babd8c88cc7ea260c9bd41d3d44d10a395572448045569c523fc442c7792f"
+      },
+      "target": {
+        "bytes": 1304,
+        "sha256": "947babd8c88cc7ea260c9bd41d3d44d10a395572448045569c523fc442c7792f"
+      },
+      "operation": "byte-identical repository copy from independently reviewed external package",
+      "sourceByteEquality": true,
+      "priorOriginalEvidenceBinding": {
+        "targetPath": "ci-qualification.json",
+        "source": {
+          "path": "/home/agent/regelsuche-recovery/architecture/reconstructed-checkpoint/staging/pr1704-main-220f3e644202-run-49113224404-a1-skipped-times-v2/ci-qualification.json",
+          "bytes": 1304,
+          "sha256": "947babd8c88cc7ea260c9bd41d3d44d10a395572448045569c523fc442c7792f"
+        },
+        "target": {
+          "bytes": 1304,
+          "sha256": "947babd8c88cc7ea260c9bd41d3d44d10a395572448045569c523fc442c7792f"
+        },
+        "operation": "byte-identical copy",
+        "sourceByteEquality": true,
+        "gzipDecompressedSourceEquality": null
+      }
+    },
+    {
+      "targetPath": "failed-verifier-attempt/root-direct-cli-receipt.json",
+      "source": {
+        "path": "/home/agent/regelsuche-recovery/architecture/next-accepted-checkpoint-1704/review-packages/pr1704-main-220f3e644202-run-49113224404-a1-skipped-times-v2/failed-verifier-attempt/root-direct-cli-receipt.json",
+        "bytes": 3295,
+        "sha256": "458be3e867c5359d5a53ca94c5cd3ae511df3d4d1c600a9e1b831d317a99d9f1"
+      },
+      "target": {
+        "bytes": 3295,
+        "sha256": "458be3e867c5359d5a53ca94c5cd3ae511df3d4d1c600a9e1b831d317a99d9f1"
+      },
+      "operation": "byte-identical repository copy from independently reviewed external package",
+      "sourceByteEquality": true,
+      "priorOriginalEvidenceBinding": {
+        "targetPath": "failed-verifier-attempt/root-direct-cli-receipt.json",
+        "source": {
+          "path": "/home/agent/regelsuche-recovery/architecture/next-accepted-checkpoint-1704/root-execution/pr1704-main-220f3e644202-run-49113224404-a1/root-direct-cli-receipt.json",
+          "bytes": 3295,
+          "sha256": "458be3e867c5359d5a53ca94c5cd3ae511df3d4d1c600a9e1b831d317a99d9f1"
+        },
+        "target": {
+          "bytes": 3295,
+          "sha256": "458be3e867c5359d5a53ca94c5cd3ae511df3d4d1c600a9e1b831d317a99d9f1"
+        },
+        "operation": "byte-identical copy",
+        "sourceByteEquality": true,
+        "gzipDecompressedSourceEquality": null
+      }
+    },
+    {
+      "targetPath": "failed-verifier-attempt/root-verifier-stderr.log",
+      "source": {
+        "path": "/home/agent/regelsuche-recovery/architecture/next-accepted-checkpoint-1704/review-packages/pr1704-main-220f3e644202-run-49113224404-a1-skipped-times-v2/failed-verifier-attempt/root-verifier-stderr.log",
+        "bytes": 102,
+        "sha256": "806b8a0825900aebab972ecd70d5cf923d7eb32c3bae810a9cd6c74f7ce866e7"
+      },
+      "target": {
+        "bytes": 102,
+        "sha256": "806b8a0825900aebab972ecd70d5cf923d7eb32c3bae810a9cd6c74f7ce866e7"
+      },
+      "operation": "byte-identical repository copy from independently reviewed external package",
+      "sourceByteEquality": true,
+      "priorOriginalEvidenceBinding": {
+        "targetPath": "failed-verifier-attempt/root-verifier-stderr.log",
+        "source": {
+          "path": "/home/agent/regelsuche-recovery/architecture/next-accepted-checkpoint-1704/root-execution/pr1704-main-220f3e644202-run-49113224404-a1/root-verifier-stderr.log",
+          "bytes": 102,
+          "sha256": "806b8a0825900aebab972ecd70d5cf923d7eb32c3bae810a9cd6c74f7ce866e7"
+        },
+        "target": {
+          "bytes": 102,
+          "sha256": "806b8a0825900aebab972ecd70d5cf923d7eb32c3bae810a9cd6c74f7ce866e7"
+        },
+        "operation": "byte-identical copy",
+        "sourceByteEquality": true,
+        "gzipDecompressedSourceEquality": null
+      }
+    },
+    {
+      "targetPath": "failed-verifier-attempt/root-verifier-stdout.log",
+      "source": {
+        "path": "/home/agent/regelsuche-recovery/architecture/next-accepted-checkpoint-1704/review-packages/pr1704-main-220f3e644202-run-49113224404-a1-skipped-times-v2/failed-verifier-attempt/root-verifier-stdout.log",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "target": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "operation": "byte-identical repository copy from independently reviewed external package",
+      "sourceByteEquality": true,
+      "priorOriginalEvidenceBinding": {
+        "targetPath": "failed-verifier-attempt/root-verifier-stdout.log",
+        "source": {
+          "path": "/home/agent/regelsuche-recovery/architecture/next-accepted-checkpoint-1704/root-execution/pr1704-main-220f3e644202-run-49113224404-a1/root-verifier-stdout.log",
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "target": {
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "operation": "byte-identical copy",
+        "sourceByteEquality": true,
+        "gzipDecompressedSourceEquality": null
+      }
+    },
+    {
+      "targetPath": "failed-verifier-attempt/verification.json",
+      "source": {
+        "path": "/home/agent/regelsuche-recovery/architecture/next-accepted-checkpoint-1704/review-packages/pr1704-main-220f3e644202-run-49113224404-a1-skipped-times-v2/failed-verifier-attempt/verification.json",
+        "bytes": 808,
+        "sha256": "fedf65764cd514d65503550767a966652a9864f3e77cb76dfc6c1b29feff0c51"
+      },
+      "target": {
+        "bytes": 808,
+        "sha256": "fedf65764cd514d65503550767a966652a9864f3e77cb76dfc6c1b29feff0c51"
+      },
+      "operation": "byte-identical repository copy from independently reviewed external package",
+      "sourceByteEquality": true,
+      "priorOriginalEvidenceBinding": {
+        "targetPath": "failed-verifier-attempt/verification.json",
+        "source": {
+          "path": "/home/agent/regelsuche-recovery/architecture/reconstructed-checkpoint/staging/pr1704-main-220f3e644202-run-49113224404-a1/verification.json",
+          "bytes": 808,
+          "sha256": "fedf65764cd514d65503550767a966652a9864f3e77cb76dfc6c1b29feff0c51"
+        },
+        "target": {
+          "bytes": 808,
+          "sha256": "fedf65764cd514d65503550767a966652a9864f3e77cb76dfc6c1b29feff0c51"
+        },
+        "operation": "byte-identical copy",
+        "sourceByteEquality": true,
+        "gzipDecompressedSourceEquality": null
+      }
+    },
+    {
+      "targetPath": "failed-verifier-attempt/verify_checkpoint.py.txt",
+      "source": {
+        "path": "/home/agent/regelsuche-recovery/architecture/next-accepted-checkpoint-1704/review-packages/pr1704-main-220f3e644202-run-49113224404-a1-skipped-times-v2/failed-verifier-attempt/verify_checkpoint.py.txt",
+        "bytes": 48898,
+        "sha256": "66c51bd2803ff0a6e6429b7f4df1698e4796f3f9a1801022b0e706a411b90217"
+      },
+      "target": {
+        "bytes": 48898,
+        "sha256": "66c51bd2803ff0a6e6429b7f4df1698e4796f3f9a1801022b0e706a411b90217"
+      },
+      "operation": "byte-identical repository copy from independently reviewed external package",
+      "sourceByteEquality": true,
+      "priorOriginalEvidenceBinding": {
+        "targetPath": "failed-verifier-attempt/verify_checkpoint.py.txt",
+        "source": {
+          "path": "/home/agent/regelsuche-recovery/architecture/reconstructed-checkpoint/verify_checkpoint.py",
+          "bytes": 48898,
+          "sha256": "66c51bd2803ff0a6e6429b7f4df1698e4796f3f9a1801022b0e706a411b90217"
+        },
+        "target": {
+          "bytes": 48898,
+          "sha256": "66c51bd2803ff0a6e6429b7f4df1698e4796f3f9a1801022b0e706a411b90217"
+        },
+        "operation": "byte-identical copy",
+        "sourceByteEquality": true,
+        "gzipDecompressedSourceEquality": null
+      }
+    },
+    {
+      "targetPath": "historical-secondary-observations.json",
+      "source": {
+        "path": "/home/agent/regelsuche-recovery/architecture/next-accepted-checkpoint-1704/review-packages/pr1704-main-220f3e644202-run-49113224404-a1-skipped-times-v2/historical-secondary-observations.json",
+        "bytes": 5646,
+        "sha256": "1a8f26cb4cdd65943966179bd82376e8d78dddcd62aede54cdf42813ca239a81"
+      },
+      "target": {
+        "bytes": 5646,
+        "sha256": "1a8f26cb4cdd65943966179bd82376e8d78dddcd62aede54cdf42813ca239a81"
+      },
+      "operation": "byte-identical repository copy from independently reviewed external package",
+      "sourceByteEquality": true,
+      "priorOriginalEvidenceBinding": {
+        "targetPath": "historical-secondary-observations.json",
+        "source": {
+          "path": "/home/agent/regelsuche-recovery/http-cleanup/recovered-evidence.json",
+          "bytes": 5646,
+          "sha256": "1a8f26cb4cdd65943966179bd82376e8d78dddcd62aede54cdf42813ca239a81"
+        },
+        "target": {
+          "bytes": 5646,
+          "sha256": "1a8f26cb4cdd65943966179bd82376e8d78dddcd62aede54cdf42813ca239a81"
+        },
+        "operation": "byte-identical copy",
+        "sourceByteEquality": true,
+        "gzipDecompressedSourceEquality": null
+      }
+    },
+    {
+      "targetPath": "metrics-snapshot.json",
+      "source": {
+        "path": "/home/agent/regelsuche-recovery/architecture/next-accepted-checkpoint-1704/review-packages/pr1704-main-220f3e644202-run-49113224404-a1-skipped-times-v2/metrics-snapshot.json",
+        "bytes": 341,
+        "sha256": "dbcb53176de8a811176aacf10611cf7134e28466c0aeee6d7e000670e0ae16a7"
+      },
+      "target": {
+        "bytes": 341,
+        "sha256": "dbcb53176de8a811176aacf10611cf7134e28466c0aeee6d7e000670e0ae16a7"
+      },
+      "operation": "byte-identical repository copy from independently reviewed external package",
+      "sourceByteEquality": true,
+      "priorOriginalEvidenceBinding": {
+        "targetPath": "metrics-snapshot.json",
+        "source": {
+          "path": "/home/agent/regelsuche-recovery/architecture/reconstructed-checkpoint/staging/pr1704-main-220f3e644202-run-49113224404-a1-skipped-times-v2/metrics-snapshot.json",
+          "bytes": 341,
+          "sha256": "dbcb53176de8a811176aacf10611cf7134e28466c0aeee6d7e000670e0ae16a7"
+        },
+        "target": {
+          "bytes": 341,
+          "sha256": "dbcb53176de8a811176aacf10611cf7134e28466c0aeee6d7e000670e0ae16a7"
+        },
+        "operation": "byte-identical copy",
+        "sourceByteEquality": true,
+        "gzipDecompressedSourceEquality": null
+      }
+    },
+    {
+      "targetPath": "native-report-verification.json",
+      "source": {
+        "path": "/home/agent/regelsuche-recovery/architecture/next-accepted-checkpoint-1704/review-packages/pr1704-main-220f3e644202-run-49113224404-a1-skipped-times-v2/native-report-verification.json",
+        "bytes": 1967,
+        "sha256": "db2efe51eda177d8ace2b8bd09c1b88ea404d1752986d4a0d6efc011cb3a40b1"
+      },
+      "target": {
+        "bytes": 1967,
+        "sha256": "db2efe51eda177d8ace2b8bd09c1b88ea404d1752986d4a0d6efc011cb3a40b1"
+      },
+      "operation": "byte-identical repository copy from independently reviewed external package",
+      "sourceByteEquality": true,
+      "priorOriginalEvidenceBinding": {
+        "targetPath": "native-report-verification.json",
+        "source": {
+          "path": "/home/agent/regelsuche-recovery/architecture/reconstructed-checkpoint/staging/pr1704-main-220f3e644202-run-49113224404-a1-skipped-times-v2/native-report-verification.json",
+          "bytes": 1967,
+          "sha256": "db2efe51eda177d8ace2b8bd09c1b88ea404d1752986d4a0d6efc011cb3a40b1"
+        },
+        "target": {
+          "bytes": 1967,
+          "sha256": "db2efe51eda177d8ace2b8bd09c1b88ea404d1752986d4a0d6efc011cb3a40b1"
+        },
+        "operation": "byte-identical copy",
+        "sourceByteEquality": true,
+        "gzipDecompressedSourceEquality": null
+      }
+    },
+    {
+      "targetPath": "original-api-metadata/acceptedCommit.json",
+      "source": {
+        "path": "/home/agent/regelsuche-recovery/architecture/next-accepted-checkpoint-1704/review-packages/pr1704-main-220f3e644202-run-49113224404-a1-skipped-times-v2/original-api-metadata/acceptedCommit.json",
+        "bytes": 2792,
+        "sha256": "5f50962c10c48b8cbb74d93cf7a725efe6de4d4ca913bdd248ae62707b4262e5"
+      },
+      "target": {
+        "bytes": 2792,
+        "sha256": "5f50962c10c48b8cbb74d93cf7a725efe6de4d4ca913bdd248ae62707b4262e5"
+      },
+      "operation": "byte-identical repository copy from independently reviewed external package",
+      "sourceByteEquality": true,
+      "priorOriginalEvidenceBinding": {
+        "targetPath": "original-api-metadata/acceptedCommit.json",
+        "source": {
+          "path": "/home/agent/regelsuche-recovery/architecture/reconstructed-checkpoint/staging/pr1704-main-220f3e644202-run-49113224404-a1-skipped-times-v2/original-api-metadata/acceptedCommit.json",
+          "bytes": 2792,
+          "sha256": "5f50962c10c48b8cbb74d93cf7a725efe6de4d4ca913bdd248ae62707b4262e5"
+        },
+        "target": {
+          "bytes": 2792,
+          "sha256": "5f50962c10c48b8cbb74d93cf7a725efe6de4d4ca913bdd248ae62707b4262e5"
+        },
+        "operation": "byte-identical copy",
+        "sourceByteEquality": true,
+        "gzipDecompressedSourceEquality": null
+      }
+    },
+    {
+      "targetPath": "original-api-metadata/artifacts.json",
+      "source": {
+        "path": "/home/agent/regelsuche-recovery/architecture/next-accepted-checkpoint-1704/review-packages/pr1704-main-220f3e644202-run-49113224404-a1-skipped-times-v2/original-api-metadata/artifacts.json",
+        "bytes": 15752,
+        "sha256": "9f41a26357c32198d9a79878e2ba6f7032066bf8265ce55a307131e3814f8442"
+      },
+      "target": {
+        "bytes": 15752,
+        "sha256": "9f41a26357c32198d9a79878e2ba6f7032066bf8265ce55a307131e3814f8442"
+      },
+      "operation": "byte-identical repository copy from independently reviewed external package",
+      "sourceByteEquality": true,
+      "priorOriginalEvidenceBinding": {
+        "targetPath": "original-api-metadata/artifacts.json",
+        "source": {
+          "path": "/home/agent/regelsuche-recovery/architecture/reconstructed-checkpoint/staging/pr1704-main-220f3e644202-run-49113224404-a1-skipped-times-v2/original-api-metadata/artifacts.json",
+          "bytes": 15752,
+          "sha256": "9f41a26357c32198d9a79878e2ba6f7032066bf8265ce55a307131e3814f8442"
+        },
+        "target": {
+          "bytes": 15752,
+          "sha256": "9f41a26357c32198d9a79878e2ba6f7032066bf8265ce55a307131e3814f8442"
+        },
+        "operation": "byte-identical copy",
+        "sourceByteEquality": true,
+        "gzipDecompressedSourceEquality": null
+      }
+    },
+    {
+      "targetPath": "original-api-metadata/checkRuns.json",
+      "source": {
+        "path": "/home/agent/regelsuche-recovery/architecture/next-accepted-checkpoint-1704/review-packages/pr1704-main-220f3e644202-run-49113224404-a1-skipped-times-v2/original-api-metadata/checkRuns.json",
+        "bytes": 76590,
+        "sha256": "b090a4270848b312f02a6ae417c9863c248eb5536ed3413ab68e339adfe2ee4b"
+      },
+      "target": {
+        "bytes": 76590,
+        "sha256": "b090a4270848b312f02a6ae417c9863c248eb5536ed3413ab68e339adfe2ee4b"
+      },
+      "operation": "byte-identical repository copy from independently reviewed external package",
+      "sourceByteEquality": true,
+      "priorOriginalEvidenceBinding": {
+        "targetPath": "original-api-metadata/checkRuns.json",
+        "source": {
+          "path": "/home/agent/regelsuche-recovery/architecture/reconstructed-checkpoint/staging/pr1704-main-220f3e644202-run-49113224404-a1-skipped-times-v2/original-api-metadata/checkRuns.json",
+          "bytes": 76590,
+          "sha256": "b090a4270848b312f02a6ae417c9863c248eb5536ed3413ab68e339adfe2ee4b"
+        },
+        "target": {
+          "bytes": 76590,
+          "sha256": "b090a4270848b312f02a6ae417c9863c248eb5536ed3413ab68e339adfe2ee4b"
+        },
+        "operation": "byte-identical copy",
+        "sourceByteEquality": true,
+        "gzipDecompressedSourceEquality": null
+      }
+    },
+    {
+      "targetPath": "original-api-metadata/jobs.json",
+      "source": {
+        "path": "/home/agent/regelsuche-recovery/architecture/next-accepted-checkpoint-1704/review-packages/pr1704-main-220f3e644202-run-49113224404-a1-skipped-times-v2/original-api-metadata/jobs.json",
+        "bytes": 51280,
+        "sha256": "a66066d4e11b7a768d9c51a25421658397df1e7fd14c6b6ba397b3ddf6bc8f6d"
+      },
+      "target": {
+        "bytes": 51280,
+        "sha256": "a66066d4e11b7a768d9c51a25421658397df1e7fd14c6b6ba397b3ddf6bc8f6d"
+      },
+      "operation": "byte-identical repository copy from independently reviewed external package",
+      "sourceByteEquality": true,
+      "priorOriginalEvidenceBinding": {
+        "targetPath": "original-api-metadata/jobs.json",
+        "source": {
+          "path": "/home/agent/regelsuche-recovery/architecture/reconstructed-checkpoint/staging/pr1704-main-220f3e644202-run-49113224404-a1-skipped-times-v2/original-api-metadata/jobs.json",
+          "bytes": 51280,
+          "sha256": "a66066d4e11b7a768d9c51a25421658397df1e7fd14c6b6ba397b3ddf6bc8f6d"
+        },
+        "target": {
+          "bytes": 51280,
+          "sha256": "a66066d4e11b7a768d9c51a25421658397df1e7fd14c6b6ba397b3ddf6bc8f6d"
+        },
+        "operation": "byte-identical copy",
+        "sourceByteEquality": true,
+        "gzipDecompressedSourceEquality": null
+      }
+    },
+    {
+      "targetPath": "original-api-metadata/mainRef.json",
+      "source": {
+        "path": "/home/agent/regelsuche-recovery/architecture/next-accepted-checkpoint-1704/review-packages/pr1704-main-220f3e644202-run-49113224404-a1-skipped-times-v2/original-api-metadata/mainRef.json",
+        "bytes": 344,
+        "sha256": "24317bac31332171ea80e951d58b196fe7e3459fd96d0b54b10d6b99e02c1dd6"
+      },
+      "target": {
+        "bytes": 344,
+        "sha256": "24317bac31332171ea80e951d58b196fe7e3459fd96d0b54b10d6b99e02c1dd6"
+      },
+      "operation": "byte-identical repository copy from independently reviewed external package",
+      "sourceByteEquality": true,
+      "priorOriginalEvidenceBinding": {
+        "targetPath": "original-api-metadata/mainRef.json",
+        "source": {
+          "path": "/home/agent/regelsuche-recovery/architecture/reconstructed-checkpoint/staging/pr1704-main-220f3e644202-run-49113224404-a1-skipped-times-v2/original-api-metadata/mainRef.json",
+          "bytes": 344,
+          "sha256": "24317bac31332171ea80e951d58b196fe7e3459fd96d0b54b10d6b99e02c1dd6"
+        },
+        "target": {
+          "bytes": 344,
+          "sha256": "24317bac31332171ea80e951d58b196fe7e3459fd96d0b54b10d6b99e02c1dd6"
+        },
+        "operation": "byte-identical copy",
+        "sourceByteEquality": true,
+        "gzipDecompressedSourceEquality": null
+      }
+    },
+    {
+      "targetPath": "original-api-metadata/pullRequest.json",
+      "source": {
+        "path": "/home/agent/regelsuche-recovery/architecture/next-accepted-checkpoint-1704/review-packages/pr1704-main-220f3e644202-run-49113224404-a1-skipped-times-v2/original-api-metadata/pullRequest.json",
+        "bytes": 24225,
+        "sha256": "ed93cb8cbf60797127e90e4c0c7784b30f408286b3a7516bb3aed98da3d27ffd"
+      },
+      "target": {
+        "bytes": 24225,
+        "sha256": "ed93cb8cbf60797127e90e4c0c7784b30f408286b3a7516bb3aed98da3d27ffd"
+      },
+      "operation": "byte-identical repository copy from independently reviewed external package",
+      "sourceByteEquality": true,
+      "priorOriginalEvidenceBinding": {
+        "targetPath": "original-api-metadata/pullRequest.json",
+        "source": {
+          "path": "/home/agent/regelsuche-recovery/architecture/reconstructed-checkpoint/staging/pr1704-main-220f3e644202-run-49113224404-a1-skipped-times-v2/original-api-metadata/pullRequest.json",
+          "bytes": 24225,
+          "sha256": "ed93cb8cbf60797127e90e4c0c7784b30f408286b3a7516bb3aed98da3d27ffd"
+        },
+        "target": {
+          "bytes": 24225,
+          "sha256": "ed93cb8cbf60797127e90e4c0c7784b30f408286b3a7516bb3aed98da3d27ffd"
+        },
+        "operation": "byte-identical copy",
+        "sourceByteEquality": true,
+        "gzipDecompressedSourceEquality": null
+      }
+    },
+    {
+      "targetPath": "original-api-metadata/testedMergeCommit.json",
+      "source": {
+        "path": "/home/agent/regelsuche-recovery/architecture/next-accepted-checkpoint-1704/review-packages/pr1704-main-220f3e644202-run-49113224404-a1-skipped-times-v2/original-api-metadata/testedMergeCommit.json",
+        "bytes": 2664,
+        "sha256": "59b86e95c37935d8b9ecde2a8f62dc251c9c0618b60a4d4446f5dfa3de828a16"
+      },
+      "target": {
+        "bytes": 2664,
+        "sha256": "59b86e95c37935d8b9ecde2a8f62dc251c9c0618b60a4d4446f5dfa3de828a16"
+      },
+      "operation": "byte-identical repository copy from independently reviewed external package",
+      "sourceByteEquality": true,
+      "priorOriginalEvidenceBinding": {
+        "targetPath": "original-api-metadata/testedMergeCommit.json",
+        "source": {
+          "path": "/home/agent/regelsuche-recovery/architecture/reconstructed-checkpoint/staging/pr1704-main-220f3e644202-run-49113224404-a1-skipped-times-v2/original-api-metadata/testedMergeCommit.json",
+          "bytes": 2664,
+          "sha256": "59b86e95c37935d8b9ecde2a8f62dc251c9c0618b60a4d4446f5dfa3de828a16"
+        },
+        "target": {
+          "bytes": 2664,
+          "sha256": "59b86e95c37935d8b9ecde2a8f62dc251c9c0618b60a4d4446f5dfa3de828a16"
+        },
+        "operation": "byte-identical copy",
+        "sourceByteEquality": true,
+        "gzipDecompressedSourceEquality": null
+      }
+    },
+    {
+      "targetPath": "original-api-metadata/workflowRun.json",
+      "source": {
+        "path": "/home/agent/regelsuche-recovery/architecture/next-accepted-checkpoint-1704/review-packages/pr1704-main-220f3e644202-run-49113224404-a1-skipped-times-v2/original-api-metadata/workflowRun.json",
+        "bytes": 13235,
+        "sha256": "f2d10cf8a6a2f8c91dbe9c26ded7f453329c9a6b46ab64be8071e74108b00224"
+      },
+      "target": {
+        "bytes": 13235,
+        "sha256": "f2d10cf8a6a2f8c91dbe9c26ded7f453329c9a6b46ab64be8071e74108b00224"
+      },
+      "operation": "byte-identical repository copy from independently reviewed external package",
+      "sourceByteEquality": true,
+      "priorOriginalEvidenceBinding": {
+        "targetPath": "original-api-metadata/workflowRun.json",
+        "source": {
+          "path": "/home/agent/regelsuche-recovery/architecture/reconstructed-checkpoint/staging/pr1704-main-220f3e644202-run-49113224404-a1-skipped-times-v2/original-api-metadata/workflowRun.json",
+          "bytes": 13235,
+          "sha256": "f2d10cf8a6a2f8c91dbe9c26ded7f453329c9a6b46ab64be8071e74108b00224"
+        },
+        "target": {
+          "bytes": 13235,
+          "sha256": "f2d10cf8a6a2f8c91dbe9c26ded7f453329c9a6b46ab64be8071e74108b00224"
+        },
+        "operation": "byte-identical copy",
+        "sourceByteEquality": true,
+        "gzipDecompressedSourceEquality": null
+      }
+    },
+    {
+      "targetPath": "original-native-index.json",
+      "source": {
+        "path": "/home/agent/regelsuche-recovery/architecture/next-accepted-checkpoint-1704/review-packages/pr1704-main-220f3e644202-run-49113224404-a1-skipped-times-v2/original-native-index.json",
+        "bytes": 212,
+        "sha256": "1556eebacd3caabe8ee0f6b3f60fff46e5a69b0adbb9792578caa5810a101ca2"
+      },
+      "target": {
+        "bytes": 212,
+        "sha256": "1556eebacd3caabe8ee0f6b3f60fff46e5a69b0adbb9792578caa5810a101ca2"
+      },
+      "operation": "byte-identical repository copy from independently reviewed external package",
+      "sourceByteEquality": true,
+      "priorOriginalEvidenceBinding": {
+        "targetPath": "original-native-index.json",
+        "source": {
+          "path": "/home/agent/regelsuche-recovery/architecture/reconstructed-checkpoint/staging/pr1704-main-220f3e644202-run-49113224404-a1-skipped-times-v2/native-inputs/index.json",
+          "bytes": 212,
+          "sha256": "1556eebacd3caabe8ee0f6b3f60fff46e5a69b0adbb9792578caa5810a101ca2"
+        },
+        "target": {
+          "bytes": 212,
+          "sha256": "1556eebacd3caabe8ee0f6b3f60fff46e5a69b0adbb9792578caa5810a101ca2"
+        },
+        "operation": "byte-identical rename/copy",
+        "sourceByteEquality": true,
+        "gzipDecompressedSourceEquality": null
+      }
+    },
+    {
+      "targetPath": "original-native-maven-extraction.json",
+      "source": {
+        "path": "/home/agent/regelsuche-recovery/architecture/next-accepted-checkpoint-1704/review-packages/pr1704-main-220f3e644202-run-49113224404-a1-skipped-times-v2/original-native-maven-extraction.json",
+        "bytes": 542,
+        "sha256": "42932276f749aacb8613a979f2af3531c5755b4ec8366ba1fb63e192a1bd4491"
+      },
+      "target": {
+        "bytes": 542,
+        "sha256": "42932276f749aacb8613a979f2af3531c5755b4ec8366ba1fb63e192a1bd4491"
+      },
+      "operation": "byte-identical repository copy from independently reviewed external package",
+      "sourceByteEquality": true,
+      "priorOriginalEvidenceBinding": {
+        "targetPath": "original-native-maven-extraction.json",
+        "source": {
+          "path": "/home/agent/regelsuche-recovery/architecture/reconstructed-checkpoint/staging/pr1704-main-220f3e644202-run-49113224404-a1-skipped-times-v2/native-inputs/native-maven-extraction.json",
+          "bytes": 542,
+          "sha256": "42932276f749aacb8613a979f2af3531c5755b4ec8366ba1fb63e192a1bd4491"
+        },
+        "target": {
+          "bytes": 542,
+          "sha256": "42932276f749aacb8613a979f2af3531c5755b4ec8366ba1fb63e192a1bd4491"
+        },
+        "operation": "byte-identical rename/copy",
+        "sourceByteEquality": true,
+        "gzipDecompressedSourceEquality": null
+      }
+    },
+    {
+      "targetPath": "original-request.json",
+      "source": {
+        "path": "/home/agent/regelsuche-recovery/architecture/next-accepted-checkpoint-1704/review-packages/pr1704-main-220f3e644202-run-49113224404-a1-skipped-times-v2/original-request.json",
+        "bytes": 1649,
+        "sha256": "ce956c2c56a759a8f00e77f3b785b2850d21d2d8634b5ae056bc805ec43eaefd"
+      },
+      "target": {
+        "bytes": 1649,
+        "sha256": "ce956c2c56a759a8f00e77f3b785b2850d21d2d8634b5ae056bc805ec43eaefd"
+      },
+      "operation": "byte-identical repository copy from independently reviewed external package",
+      "sourceByteEquality": true,
+      "priorOriginalEvidenceBinding": {
+        "targetPath": "original-request.json",
+        "source": {
+          "path": "/home/agent/regelsuche-recovery/architecture/reconstructed-checkpoint/staging/pr1704-main-220f3e644202-run-49113224404-a1-skipped-times-v2/original-request.json",
+          "bytes": 1649,
+          "sha256": "ce956c2c56a759a8f00e77f3b785b2850d21d2d8634b5ae056bc805ec43eaefd"
+        },
+        "target": {
+          "bytes": 1649,
+          "sha256": "ce956c2c56a759a8f00e77f3b785b2850d21d2d8634b5ae056bc805ec43eaefd"
+        },
+        "operation": "byte-identical copy",
+        "sourceByteEquality": true,
+        "gzipDecompressedSourceEquality": null
+      }
+    },
+    {
+      "targetPath": "preparation/checkpoint-verifier-review.md.gz",
+      "source": {
+        "path": "/home/agent/regelsuche-recovery/architecture/next-accepted-checkpoint-1704/review-packages/pr1704-main-220f3e644202-run-49113224404-a1-skipped-times-v2/preparation/checkpoint-verifier-review.md.gz",
+        "bytes": 1702,
+        "sha256": "0b4a9637fa01817b79a443f2f12666e1cc5691ec9f37941b525e7ae544bc4c5e"
+      },
+      "target": {
+        "bytes": 1702,
+        "sha256": "0b4a9637fa01817b79a443f2f12666e1cc5691ec9f37941b525e7ae544bc4c5e"
+      },
+      "operation": "byte-identical repository copy from independently reviewed external package",
+      "sourceByteEquality": true,
+      "priorOriginalEvidenceBinding": {
+        "targetPath": "preparation/checkpoint-verifier-review.md.gz",
+        "source": {
+          "path": "/home/agent/regelsuche-recovery/architecture/review-checkpoint-reconstruction.md",
+          "bytes": 3413,
+          "sha256": "7c50e3794adcc6ab36f25b0c1762918642896adfe2e80cdce5847bd23724a46d"
+        },
+        "target": {
+          "bytes": 1702,
+          "sha256": "0b4a9637fa01817b79a443f2f12666e1cc5691ec9f37941b525e7ae544bc4c5e"
+        },
+        "operation": "gzip exact source bytes with mtime=0; verify decompressed bytes/hash",
+        "sourceByteEquality": false,
+        "gzipDecompressedSourceEquality": true
+      }
+    },
+    {
+      "targetPath": "preparation/focused-tests-final.log",
+      "source": {
+        "path": "/home/agent/regelsuche-recovery/architecture/next-accepted-checkpoint-1704/review-packages/pr1704-main-220f3e644202-run-49113224404-a1-skipped-times-v2/preparation/focused-tests-final.log",
+        "bytes": 5401,
+        "sha256": "76600fc8cba4be9c242a03e1d7dab6c56cfb3f8c125a90413452f72659f336c5"
+      },
+      "target": {
+        "bytes": 5401,
+        "sha256": "76600fc8cba4be9c242a03e1d7dab6c56cfb3f8c125a90413452f72659f336c5"
+      },
+      "operation": "byte-identical repository copy from independently reviewed external package",
+      "sourceByteEquality": true,
+      "priorOriginalEvidenceBinding": {
+        "targetPath": "preparation/focused-tests-final.log",
+        "source": {
+          "path": "/home/agent/regelsuche-recovery/architecture/reconstructed-checkpoint/focused-tests-final.log",
+          "bytes": 5401,
+          "sha256": "76600fc8cba4be9c242a03e1d7dab6c56cfb3f8c125a90413452f72659f336c5"
+        },
+        "target": {
+          "bytes": 5401,
+          "sha256": "76600fc8cba4be9c242a03e1d7dab6c56cfb3f8c125a90413452f72659f336c5"
+        },
+        "operation": "byte-identical copy",
+        "sourceByteEquality": true,
+        "gzipDecompressedSourceEquality": null
+      }
+    },
+    {
+      "targetPath": "preparation/focused-tests-receipted.log",
+      "source": {
+        "path": "/home/agent/regelsuche-recovery/architecture/next-accepted-checkpoint-1704/review-packages/pr1704-main-220f3e644202-run-49113224404-a1-skipped-times-v2/preparation/focused-tests-receipted.log",
+        "bytes": 5401,
+        "sha256": "592864cb3075e3197d35d6f16fc430c543a66b8585dd8656e3a77cf9e5a33819"
+      },
+      "target": {
+        "bytes": 5401,
+        "sha256": "592864cb3075e3197d35d6f16fc430c543a66b8585dd8656e3a77cf9e5a33819"
+      },
+      "operation": "byte-identical repository copy from independently reviewed external package",
+      "sourceByteEquality": true,
+      "priorOriginalEvidenceBinding": {
+        "targetPath": "preparation/focused-tests-receipted.log",
+        "source": {
+          "path": "/home/agent/regelsuche-recovery/architecture/reconstructed-checkpoint/focused-tests-receipted.log",
+          "bytes": 5401,
+          "sha256": "592864cb3075e3197d35d6f16fc430c543a66b8585dd8656e3a77cf9e5a33819"
+        },
+        "target": {
+          "bytes": 5401,
+          "sha256": "592864cb3075e3197d35d6f16fc430c543a66b8585dd8656e3a77cf9e5a33819"
+        },
+        "operation": "byte-identical copy",
+        "sourceByteEquality": true,
+        "gzipDecompressedSourceEquality": null
+      }
+    },
+    {
+      "targetPath": "preparation/focused-verification-receipts.json",
+      "source": {
+        "path": "/home/agent/regelsuche-recovery/architecture/next-accepted-checkpoint-1704/review-packages/pr1704-main-220f3e644202-run-49113224404-a1-skipped-times-v2/preparation/focused-verification-receipts.json",
+        "bytes": 3921,
+        "sha256": "75ca8dcded518627a39efadd2ee82b9e015b371ee8276f4761cb47929aea8a12"
+      },
+      "target": {
+        "bytes": 3921,
+        "sha256": "75ca8dcded518627a39efadd2ee82b9e015b371ee8276f4761cb47929aea8a12"
+      },
+      "operation": "byte-identical repository copy from independently reviewed external package",
+      "sourceByteEquality": true,
+      "priorOriginalEvidenceBinding": {
+        "targetPath": "preparation/focused-verification-receipts.json",
+        "source": {
+          "path": "/home/agent/regelsuche-recovery/architecture/reconstructed-checkpoint/focused-verification-receipts.json",
+          "bytes": 3921,
+          "sha256": "75ca8dcded518627a39efadd2ee82b9e015b371ee8276f4761cb47929aea8a12"
+        },
+        "target": {
+          "bytes": 3921,
+          "sha256": "75ca8dcded518627a39efadd2ee82b9e015b371ee8276f4761cb47929aea8a12"
+        },
+        "operation": "byte-identical copy",
+        "sourceByteEquality": true,
+        "gzipDecompressedSourceEquality": null
+      }
+    },
+    {
+      "targetPath": "preparation/original-c40-prepared-rules.json",
+      "source": {
+        "path": "/home/agent/regelsuche-recovery/architecture/next-accepted-checkpoint-1704/review-packages/pr1704-main-220f3e644202-run-49113224404-a1-skipped-times-v2/preparation/original-c40-prepared-rules.json",
+        "bytes": 8795,
+        "sha256": "26cb2c5a6ea4d6fea33a055cb6528ce51e7a684fb885a4c0fad85a0e0ea97e64"
+      },
+      "target": {
+        "bytes": 8795,
+        "sha256": "26cb2c5a6ea4d6fea33a055cb6528ce51e7a684fb885a4c0fad85a0e0ea97e64"
+      },
+      "operation": "byte-identical repository copy from independently reviewed external package",
+      "sourceByteEquality": true,
+      "priorOriginalEvidenceBinding": {
+        "targetPath": "preparation/original-c40-prepared-rules.json",
+        "source": {
+          "path": "/home/agent/regelsuche-recovery/architecture/exact-source/prepared-rules.json",
+          "bytes": 8795,
+          "sha256": "26cb2c5a6ea4d6fea33a055cb6528ce51e7a684fb885a4c0fad85a0e0ea97e64"
+        },
+        "target": {
+          "bytes": 8795,
+          "sha256": "26cb2c5a6ea4d6fea33a055cb6528ce51e7a684fb885a4c0fad85a0e0ea97e64"
+        },
+        "operation": "byte-identical copy",
+        "sourceByteEquality": true,
+        "gzipDecompressedSourceEquality": null
+      }
+    },
+    {
+      "targetPath": "preparation/prepare-inputs.py.txt",
+      "source": {
+        "path": "/home/agent/regelsuche-recovery/architecture/next-accepted-checkpoint-1704/review-packages/pr1704-main-220f3e644202-run-49113224404-a1-skipped-times-v2/preparation/prepare-inputs.py.txt",
+        "bytes": 2032,
+        "sha256": "899f9803ef0ca78062563378a6a1fc77af7596b18f6e089d866a4beea68c3c5f"
+      },
+      "target": {
+        "bytes": 2032,
+        "sha256": "899f9803ef0ca78062563378a6a1fc77af7596b18f6e089d866a4beea68c3c5f"
+      },
+      "operation": "byte-identical repository copy from independently reviewed external package",
+      "sourceByteEquality": true,
+      "priorOriginalEvidenceBinding": {
+        "targetPath": "preparation/prepare-inputs.py.txt",
+        "source": {
+          "path": "/home/agent/regelsuche-recovery/architecture/reconstructed-checkpoint/prepare_inputs.py",
+          "bytes": 2032,
+          "sha256": "899f9803ef0ca78062563378a6a1fc77af7596b18f6e089d866a4beea68c3c5f"
+        },
+        "target": {
+          "bytes": 2032,
+          "sha256": "899f9803ef0ca78062563378a6a1fc77af7596b18f6e089d866a4beea68c3c5f"
+        },
+        "operation": "byte-identical copy",
+        "sourceByteEquality": true,
+        "gzipDecompressedSourceEquality": null
+      }
+    },
+    {
+      "targetPath": "preparation/recovery-manifest.json",
+      "source": {
+        "path": "/home/agent/regelsuche-recovery/architecture/next-accepted-checkpoint-1704/review-packages/pr1704-main-220f3e644202-run-49113224404-a1-skipped-times-v2/preparation/recovery-manifest.json",
+        "bytes": 10982,
+        "sha256": "bd044216706fce1e99867385485a41ac0b66d7faab002c452ba4ef89ec482a1b"
+      },
+      "target": {
+        "bytes": 10982,
+        "sha256": "bd044216706fce1e99867385485a41ac0b66d7faab002c452ba4ef89ec482a1b"
+      },
+      "operation": "byte-identical repository copy from independently reviewed external package",
+      "sourceByteEquality": true,
+      "priorOriginalEvidenceBinding": {
+        "targetPath": "preparation/recovery-manifest.json",
+        "source": {
+          "path": "/home/agent/regelsuche-recovery/architecture/recovery-manifest.json",
+          "bytes": 10982,
+          "sha256": "bd044216706fce1e99867385485a41ac0b66d7faab002c452ba4ef89ec482a1b"
+        },
+        "target": {
+          "bytes": 10982,
+          "sha256": "bd044216706fce1e99867385485a41ac0b66d7faab002c452ba4ef89ec482a1b"
+        },
+        "operation": "byte-identical copy",
+        "sourceByteEquality": true,
+        "gzipDecompressedSourceEquality": null
+      }
+    },
+    {
+      "targetPath": "preparation/red-control.log",
+      "source": {
+        "path": "/home/agent/regelsuche-recovery/architecture/next-accepted-checkpoint-1704/review-packages/pr1704-main-220f3e644202-run-49113224404-a1-skipped-times-v2/preparation/red-control.log",
+        "bytes": 12650,
+        "sha256": "c4764e67b294e1b9fa657d57775f29f8fbb676ecc6dbd25422a373aa07b9c87e"
+      },
+      "target": {
+        "bytes": 12650,
+        "sha256": "c4764e67b294e1b9fa657d57775f29f8fbb676ecc6dbd25422a373aa07b9c87e"
+      },
+      "operation": "byte-identical repository copy from independently reviewed external package",
+      "sourceByteEquality": true,
+      "priorOriginalEvidenceBinding": {
+        "targetPath": "preparation/red-control.log",
+        "source": {
+          "path": "/home/agent/regelsuche-recovery/architecture/reconstructed-checkpoint/red-control.log",
+          "bytes": 12650,
+          "sha256": "c4764e67b294e1b9fa657d57775f29f8fbb676ecc6dbd25422a373aa07b9c87e"
+        },
+        "target": {
+          "bytes": 12650,
+          "sha256": "c4764e67b294e1b9fa657d57775f29f8fbb676ecc6dbd25422a373aa07b9c87e"
+        },
+        "operation": "byte-identical copy",
+        "sourceByteEquality": true,
+        "gzipDecompressedSourceEquality": null
+      }
+    },
+    {
+      "targetPath": "preparation/run_regression_red_control.py",
+      "source": {
+        "path": "/home/agent/regelsuche-recovery/architecture/next-accepted-checkpoint-1704/review-packages/pr1704-main-220f3e644202-run-49113224404-a1-skipped-times-v2/preparation/run_regression_red_control.py",
+        "bytes": 1129,
+        "sha256": "94da5a6e3b1b561d6826e0adbe74667f03d28a4530153185ac11c32fd3937723"
+      },
+      "target": {
+        "bytes": 1129,
+        "sha256": "94da5a6e3b1b561d6826e0adbe74667f03d28a4530153185ac11c32fd3937723"
+      },
+      "operation": "byte-identical repository copy from independently reviewed external package",
+      "sourceByteEquality": true,
+      "priorOriginalEvidenceBinding": {
+        "targetPath": "preparation/run_regression_red_control.py",
+        "source": {
+          "path": "/home/agent/regelsuche-recovery/architecture/reconstructed-checkpoint/run_regression_red_control.py",
+          "bytes": 1129,
+          "sha256": "94da5a6e3b1b561d6826e0adbe74667f03d28a4530153185ac11c32fd3937723"
+        },
+        "target": {
+          "bytes": 1129,
+          "sha256": "94da5a6e3b1b561d6826e0adbe74667f03d28a4530153185ac11c32fd3937723"
+        },
+        "operation": "byte-identical copy",
+        "sourceByteEquality": true,
+        "gzipDecompressedSourceEquality": null
+      }
+    },
+    {
+      "targetPath": "preparation/test_verify_checkpoint.py",
+      "source": {
+        "path": "/home/agent/regelsuche-recovery/architecture/next-accepted-checkpoint-1704/review-packages/pr1704-main-220f3e644202-run-49113224404-a1-skipped-times-v2/preparation/test_verify_checkpoint.py",
+        "bytes": 26474,
+        "sha256": "4299663830d205ff96b24585298fd3c565b0effc079d834f3216a4a0f7df7e03"
+      },
+      "target": {
+        "bytes": 26474,
+        "sha256": "4299663830d205ff96b24585298fd3c565b0effc079d834f3216a4a0f7df7e03"
+      },
+      "operation": "byte-identical repository copy from independently reviewed external package",
+      "sourceByteEquality": true,
+      "priorOriginalEvidenceBinding": {
+        "targetPath": "preparation/test_verify_checkpoint.py",
+        "source": {
+          "path": "/home/agent/regelsuche-recovery/architecture/reconstructed-checkpoint/test_verify_checkpoint.py",
+          "bytes": 26474,
+          "sha256": "4299663830d205ff96b24585298fd3c565b0effc079d834f3216a4a0f7df7e03"
+        },
+        "target": {
+          "bytes": 26474,
+          "sha256": "4299663830d205ff96b24585298fd3c565b0effc079d834f3216a4a0f7df7e03"
+        },
+        "operation": "byte-identical copy",
+        "sourceByteEquality": true,
+        "gzipDecompressedSourceEquality": null
+      }
+    },
+    {
+      "targetPath": "preparation/timing-correction/green-focused-tests.log",
+      "source": {
+        "path": "/home/agent/regelsuche-recovery/architecture/next-accepted-checkpoint-1704/review-packages/pr1704-main-220f3e644202-run-49113224404-a1-skipped-times-v2/preparation/timing-correction/green-focused-tests.log",
+        "bytes": 858,
+        "sha256": "c9b63395cbeac844b80b02c6e2ca573e6ace8fb4fac3354ddcb9d2de20be7527"
+      },
+      "target": {
+        "bytes": 858,
+        "sha256": "c9b63395cbeac844b80b02c6e2ca573e6ace8fb4fac3354ddcb9d2de20be7527"
+      },
+      "operation": "byte-identical repository copy from independently reviewed external package",
+      "sourceByteEquality": true,
+      "priorOriginalEvidenceBinding": {
+        "targetPath": "preparation/timing-correction/green-focused-tests.log",
+        "source": {
+          "path": "/home/agent/regelsuche-recovery/architecture/reconstructed-checkpoint/review-skipped-job-times-20261213/green-focused-tests.log",
+          "bytes": 858,
+          "sha256": "c9b63395cbeac844b80b02c6e2ca573e6ace8fb4fac3354ddcb9d2de20be7527"
+        },
+        "target": {
+          "bytes": 858,
+          "sha256": "c9b63395cbeac844b80b02c6e2ca573e6ace8fb4fac3354ddcb9d2de20be7527"
+        },
+        "operation": "byte-identical copy",
+        "sourceByteEquality": true,
+        "gzipDecompressedSourceEquality": null
+      }
+    },
+    {
+      "targetPath": "preparation/timing-correction/green-tool-observation.json",
+      "source": {
+        "path": "/home/agent/regelsuche-recovery/architecture/next-accepted-checkpoint-1704/review-packages/pr1704-main-220f3e644202-run-49113224404-a1-skipped-times-v2/preparation/timing-correction/green-tool-observation.json",
+        "bytes": 499,
+        "sha256": "d8ac7038951bc299a707a8ec529d12d43c8b179c1c36b6d539b1581c7165b1a2"
+      },
+      "target": {
+        "bytes": 499,
+        "sha256": "d8ac7038951bc299a707a8ec529d12d43c8b179c1c36b6d539b1581c7165b1a2"
+      },
+      "operation": "byte-identical repository copy from independently reviewed external package",
+      "sourceByteEquality": true,
+      "priorOriginalEvidenceBinding": {
+        "targetPath": "preparation/timing-correction/green-tool-observation.json",
+        "source": {
+          "path": "/home/agent/regelsuche-recovery/architecture/reconstructed-checkpoint/review-skipped-job-times-20261213/green-tool-observation.json",
+          "bytes": 499,
+          "sha256": "d8ac7038951bc299a707a8ec529d12d43c8b179c1c36b6d539b1581c7165b1a2"
+        },
+        "target": {
+          "bytes": 499,
+          "sha256": "d8ac7038951bc299a707a8ec529d12d43c8b179c1c36b6d539b1581c7165b1a2"
+        },
+        "operation": "byte-identical copy",
+        "sourceByteEquality": true,
+        "gzipDecompressedSourceEquality": null
+      }
+    },
+    {
+      "targetPath": "preparation/timing-correction/independent-review.txt",
+      "source": {
+        "path": "/home/agent/regelsuche-recovery/architecture/next-accepted-checkpoint-1704/review-packages/pr1704-main-220f3e644202-run-49113224404-a1-skipped-times-v2/preparation/timing-correction/independent-review.txt",
+        "bytes": 2974,
+        "sha256": "a5f3c1759e344996c9da79876b6c12bb9fe129818c87f75c14d4683b3566ea72"
+      },
+      "target": {
+        "bytes": 2974,
+        "sha256": "a5f3c1759e344996c9da79876b6c12bb9fe129818c87f75c14d4683b3566ea72"
+      },
+      "operation": "byte-identical repository copy from independently reviewed external package",
+      "sourceByteEquality": true,
+      "priorOriginalEvidenceBinding": {
+        "targetPath": "preparation/timing-correction/independent-review.txt",
+        "source": {
+          "path": "/home/agent/regelsuche-recovery/architecture/reconstructed-checkpoint/review-skipped-job-times-20261213/independent-review.txt",
+          "bytes": 2974,
+          "sha256": "a5f3c1759e344996c9da79876b6c12bb9fe129818c87f75c14d4683b3566ea72"
+        },
+        "target": {
+          "bytes": 2974,
+          "sha256": "a5f3c1759e344996c9da79876b6c12bb9fe129818c87f75c14d4683b3566ea72"
+        },
+        "operation": "byte-identical copy",
+        "sourceByteEquality": true,
+        "gzipDecompressedSourceEquality": null
+      }
+    },
+    {
+      "targetPath": "preparation/timing-correction/narrow-verifier.diff",
+      "source": {
+        "path": "/home/agent/regelsuche-recovery/architecture/next-accepted-checkpoint-1704/review-packages/pr1704-main-220f3e644202-run-49113224404-a1-skipped-times-v2/preparation/timing-correction/narrow-verifier.diff",
+        "bytes": 1163,
+        "sha256": "1d29af396747b7f73dfff348e6d2436e9c676af1b1bcaf4adeb4c744aba3a6bb"
+      },
+      "target": {
+        "bytes": 1163,
+        "sha256": "1d29af396747b7f73dfff348e6d2436e9c676af1b1bcaf4adeb4c744aba3a6bb"
+      },
+      "operation": "byte-identical repository copy from independently reviewed external package",
+      "sourceByteEquality": true,
+      "priorOriginalEvidenceBinding": {
+        "targetPath": "preparation/timing-correction/narrow-verifier.diff",
+        "source": {
+          "path": "/home/agent/regelsuche-recovery/architecture/reconstructed-checkpoint/review-skipped-job-times-20261213/narrow-verifier.diff",
+          "bytes": 1163,
+          "sha256": "1d29af396747b7f73dfff348e6d2436e9c676af1b1bcaf4adeb4c744aba3a6bb"
+        },
+        "target": {
+          "bytes": 1163,
+          "sha256": "1d29af396747b7f73dfff348e6d2436e9c676af1b1bcaf4adeb4c744aba3a6bb"
+        },
+        "operation": "byte-identical copy",
+        "sourceByteEquality": true,
+        "gzipDecompressedSourceEquality": null
+      }
+    },
+    {
+      "targetPath": "preparation/timing-correction/protected-inputs.after.json",
+      "source": {
+        "path": "/home/agent/regelsuche-recovery/architecture/next-accepted-checkpoint-1704/review-packages/pr1704-main-220f3e644202-run-49113224404-a1-skipped-times-v2/preparation/timing-correction/protected-inputs.after.json",
+        "bytes": 11514,
+        "sha256": "c938847cb99b2feaaa1cdc88623d6261defa4ff5b4bc276656237c94b683b2e0"
+      },
+      "target": {
+        "bytes": 11514,
+        "sha256": "c938847cb99b2feaaa1cdc88623d6261defa4ff5b4bc276656237c94b683b2e0"
+      },
+      "operation": "byte-identical repository copy from independently reviewed external package",
+      "sourceByteEquality": true,
+      "priorOriginalEvidenceBinding": {
+        "targetPath": "preparation/timing-correction/protected-inputs.after.json",
+        "source": {
+          "path": "/home/agent/regelsuche-recovery/architecture/reconstructed-checkpoint/review-skipped-job-times-20261213/protected-inputs.after.json",
+          "bytes": 11514,
+          "sha256": "c938847cb99b2feaaa1cdc88623d6261defa4ff5b4bc276656237c94b683b2e0"
+        },
+        "target": {
+          "bytes": 11514,
+          "sha256": "c938847cb99b2feaaa1cdc88623d6261defa4ff5b4bc276656237c94b683b2e0"
+        },
+        "operation": "byte-identical copy",
+        "sourceByteEquality": true,
+        "gzipDecompressedSourceEquality": null
+      }
+    },
+    {
+      "targetPath": "preparation/timing-correction/protected-inputs.before.json",
+      "source": {
+        "path": "/home/agent/regelsuche-recovery/architecture/next-accepted-checkpoint-1704/review-packages/pr1704-main-220f3e644202-run-49113224404-a1-skipped-times-v2/preparation/timing-correction/protected-inputs.before.json",
+        "bytes": 11821,
+        "sha256": "f7e19552e03c7f94c3d27a239efe7c0f179e45d228fb44876aa5c69c01a1e71c"
+      },
+      "target": {
+        "bytes": 11821,
+        "sha256": "f7e19552e03c7f94c3d27a239efe7c0f179e45d228fb44876aa5c69c01a1e71c"
+      },
+      "operation": "byte-identical repository copy from independently reviewed external package",
+      "sourceByteEquality": true,
+      "priorOriginalEvidenceBinding": {
+        "targetPath": "preparation/timing-correction/protected-inputs.before.json",
+        "source": {
+          "path": "/home/agent/regelsuche-recovery/architecture/reconstructed-checkpoint/review-skipped-job-times-20261213/protected-inputs.before.json",
+          "bytes": 11821,
+          "sha256": "f7e19552e03c7f94c3d27a239efe7c0f179e45d228fb44876aa5c69c01a1e71c"
+        },
+        "target": {
+          "bytes": 11821,
+          "sha256": "f7e19552e03c7f94c3d27a239efe7c0f179e45d228fb44876aa5c69c01a1e71c"
+        },
+        "operation": "byte-identical copy",
+        "sourceByteEquality": true,
+        "gzipDecompressedSourceEquality": null
+      }
+    },
+    {
+      "targetPath": "preparation/timing-correction/red-actual-raw.log",
+      "source": {
+        "path": "/home/agent/regelsuche-recovery/architecture/next-accepted-checkpoint-1704/review-packages/pr1704-main-220f3e644202-run-49113224404-a1-skipped-times-v2/preparation/timing-correction/red-actual-raw.log",
+        "bytes": 1758,
+        "sha256": "3eb3942977d09459d9cbda1dc2530e298deb8de8fc78ca7bb75198431b6f136c"
+      },
+      "target": {
+        "bytes": 1758,
+        "sha256": "3eb3942977d09459d9cbda1dc2530e298deb8de8fc78ca7bb75198431b6f136c"
+      },
+      "operation": "byte-identical repository copy from independently reviewed external package",
+      "sourceByteEquality": true,
+      "priorOriginalEvidenceBinding": {
+        "targetPath": "preparation/timing-correction/red-actual-raw.log",
+        "source": {
+          "path": "/home/agent/regelsuche-recovery/architecture/reconstructed-checkpoint/review-skipped-job-times-20261213/red-actual-raw.log",
+          "bytes": 1758,
+          "sha256": "3eb3942977d09459d9cbda1dc2530e298deb8de8fc78ca7bb75198431b6f136c"
+        },
+        "target": {
+          "bytes": 1758,
+          "sha256": "3eb3942977d09459d9cbda1dc2530e298deb8de8fc78ca7bb75198431b6f136c"
+        },
+        "operation": "byte-identical copy",
+        "sourceByteEquality": true,
+        "gzipDecompressedSourceEquality": null
+      }
+    },
+    {
+      "targetPath": "preparation/timing-correction/red-tool-observation.json",
+      "source": {
+        "path": "/home/agent/regelsuche-recovery/architecture/next-accepted-checkpoint-1704/review-packages/pr1704-main-220f3e644202-run-49113224404-a1-skipped-times-v2/preparation/timing-correction/red-tool-observation.json",
+        "bytes": 463,
+        "sha256": "fdd7cdf036063de8b63bf5a4140055f068790aaa37b2556ccd8e635e1269d87f"
+      },
+      "target": {
+        "bytes": 463,
+        "sha256": "fdd7cdf036063de8b63bf5a4140055f068790aaa37b2556ccd8e635e1269d87f"
+      },
+      "operation": "byte-identical repository copy from independently reviewed external package",
+      "sourceByteEquality": true,
+      "priorOriginalEvidenceBinding": {
+        "targetPath": "preparation/timing-correction/red-tool-observation.json",
+        "source": {
+          "path": "/home/agent/regelsuche-recovery/architecture/reconstructed-checkpoint/review-skipped-job-times-20261213/red-tool-observation.json",
+          "bytes": 463,
+          "sha256": "fdd7cdf036063de8b63bf5a4140055f068790aaa37b2556ccd8e635e1269d87f"
+        },
+        "target": {
+          "bytes": 463,
+          "sha256": "fdd7cdf036063de8b63bf5a4140055f068790aaa37b2556ccd8e635e1269d87f"
+        },
+        "operation": "byte-identical copy",
+        "sourceByteEquality": true,
+        "gzipDecompressedSourceEquality": null
+      }
+    },
+    {
+      "targetPath": "preparation/timing-correction/source-pins.json",
+      "source": {
+        "path": "/home/agent/regelsuche-recovery/architecture/next-accepted-checkpoint-1704/review-packages/pr1704-main-220f3e644202-run-49113224404-a1-skipped-times-v2/preparation/timing-correction/source-pins.json",
+        "bytes": 1513,
+        "sha256": "aaca672c3817c2afab15355c834675822ccb90d791130835734fe8bd3ec795b5"
+      },
+      "target": {
+        "bytes": 1513,
+        "sha256": "aaca672c3817c2afab15355c834675822ccb90d791130835734fe8bd3ec795b5"
+      },
+      "operation": "byte-identical repository copy from independently reviewed external package",
+      "sourceByteEquality": true,
+      "priorOriginalEvidenceBinding": {
+        "targetPath": "preparation/timing-correction/source-pins.json",
+        "source": {
+          "path": "/home/agent/regelsuche-recovery/architecture/reconstructed-checkpoint/review-skipped-job-times-20261213/source-pins.json",
+          "bytes": 1513,
+          "sha256": "aaca672c3817c2afab15355c834675822ccb90d791130835734fe8bd3ec795b5"
+        },
+        "target": {
+          "bytes": 1513,
+          "sha256": "aaca672c3817c2afab15355c834675822ccb90d791130835734fe8bd3ec795b5"
+        },
+        "operation": "byte-identical copy",
+        "sourceByteEquality": true,
+        "gzipDecompressedSourceEquality": null
+      }
+    },
+    {
+      "targetPath": "preparation/timing-correction/test_verify_checkpoint_skipped_job_times.py",
+      "source": {
+        "path": "/home/agent/regelsuche-recovery/architecture/next-accepted-checkpoint-1704/review-packages/pr1704-main-220f3e644202-run-49113224404-a1-skipped-times-v2/preparation/timing-correction/test_verify_checkpoint_skipped_job_times.py",
+        "bytes": 4839,
+        "sha256": "cb211f6dbfc4802d4845c902d58de8cad1c93738e4a41adfbf02afc5607e27f8"
+      },
+      "target": {
+        "bytes": 4839,
+        "sha256": "cb211f6dbfc4802d4845c902d58de8cad1c93738e4a41adfbf02afc5607e27f8"
+      },
+      "operation": "byte-identical repository copy from independently reviewed external package",
+      "sourceByteEquality": true,
+      "priorOriginalEvidenceBinding": {
+        "targetPath": "preparation/timing-correction/test_verify_checkpoint_skipped_job_times.py",
+        "source": {
+          "path": "/home/agent/regelsuche-recovery/architecture/reconstructed-checkpoint/test_verify_checkpoint_skipped_job_times.py",
+          "bytes": 4839,
+          "sha256": "cb211f6dbfc4802d4845c902d58de8cad1c93738e4a41adfbf02afc5607e27f8"
+        },
+        "target": {
+          "bytes": 4839,
+          "sha256": "cb211f6dbfc4802d4845c902d58de8cad1c93738e4a41adfbf02afc5607e27f8"
+        },
+        "operation": "byte-identical copy",
+        "sourceByteEquality": true,
+        "gzipDecompressedSourceEquality": null
+      }
+    },
+    {
+      "targetPath": "preparation/timing-correction/verification-receipt.json",
+      "source": {
+        "path": "/home/agent/regelsuche-recovery/architecture/next-accepted-checkpoint-1704/review-packages/pr1704-main-220f3e644202-run-49113224404-a1-skipped-times-v2/preparation/timing-correction/verification-receipt.json",
+        "bytes": 4752,
+        "sha256": "e443af5367914187368bf86bd705d38aabf85ac94648c9410443c26c7e0b93fe"
+      },
+      "target": {
+        "bytes": 4752,
+        "sha256": "e443af5367914187368bf86bd705d38aabf85ac94648c9410443c26c7e0b93fe"
+      },
+      "operation": "byte-identical repository copy from independently reviewed external package",
+      "sourceByteEquality": true,
+      "priorOriginalEvidenceBinding": {
+        "targetPath": "preparation/timing-correction/verification-receipt.json",
+        "source": {
+          "path": "/home/agent/regelsuche-recovery/architecture/reconstructed-checkpoint/review-skipped-job-times-20261213/verification-receipt.json",
+          "bytes": 4752,
+          "sha256": "e443af5367914187368bf86bd705d38aabf85ac94648c9410443c26c7e0b93fe"
+        },
+        "target": {
+          "bytes": 4752,
+          "sha256": "e443af5367914187368bf86bd705d38aabf85ac94648c9410443c26c7e0b93fe"
+        },
+        "operation": "byte-identical copy",
+        "sourceByteEquality": true,
+        "gzipDecompressedSourceEquality": null
+      }
+    },
+    {
+      "targetPath": "prepared-rules.json",
+      "source": {
+        "path": "/home/agent/regelsuche-recovery/architecture/next-accepted-checkpoint-1704/review-packages/pr1704-main-220f3e644202-run-49113224404-a1-skipped-times-v2/prepared-rules.json",
+        "bytes": 10225,
+        "sha256": "af55421683d512a8ed99ce5adaf0f162842830a70e3c0a042ac961a788ddfff4"
+      },
+      "target": {
+        "bytes": 10225,
+        "sha256": "af55421683d512a8ed99ce5adaf0f162842830a70e3c0a042ac961a788ddfff4"
+      },
+      "operation": "byte-identical repository copy from independently reviewed external package",
+      "sourceByteEquality": true,
+      "priorOriginalEvidenceBinding": {
+        "targetPath": "prepared-rules.json",
+        "source": {
+          "path": "/home/agent/regelsuche-recovery/architecture/reconstructed-checkpoint/staging/pr1704-main-220f3e644202-run-49113224404-a1-skipped-times-v2/prepared-rules.json",
+          "bytes": 10225,
+          "sha256": "af55421683d512a8ed99ce5adaf0f162842830a70e3c0a042ac961a788ddfff4"
+        },
+        "target": {
+          "bytes": 10225,
+          "sha256": "af55421683d512a8ed99ce5adaf0f162842830a70e3c0a042ac961a788ddfff4"
+        },
+        "operation": "byte-identical copy",
+        "sourceByteEquality": true,
+        "gzipDecompressedSourceEquality": null
+      }
+    },
+    {
+      "targetPath": "previous-reference.json",
+      "source": {
+        "path": "/home/agent/regelsuche-recovery/architecture/next-accepted-checkpoint-1704/review-packages/pr1704-main-220f3e644202-run-49113224404-a1-skipped-times-v2/previous-reference.json",
+        "bytes": 343,
+        "sha256": "865d5fab4b25858199cc10ce85d0011071cedcdf71d0fc4b01774b17c6807e12"
+      },
+      "target": {
+        "bytes": 343,
+        "sha256": "865d5fab4b25858199cc10ce85d0011071cedcdf71d0fc4b01774b17c6807e12"
+      },
+      "operation": "byte-identical repository copy from independently reviewed external package",
+      "sourceByteEquality": true,
+      "priorOriginalEvidenceBinding": {
+        "targetPath": "previous-reference.json",
+        "source": {
+          "path": "/home/agent/regelsuche-recovery/architecture/reconstructed-checkpoint/staging/pr1704-main-220f3e644202-run-49113224404-a1-skipped-times-v2/previous-reference.json",
+          "bytes": 343,
+          "sha256": "865d5fab4b25858199cc10ce85d0011071cedcdf71d0fc4b01774b17c6807e12"
+        },
+        "target": {
+          "bytes": 343,
+          "sha256": "865d5fab4b25858199cc10ce85d0011071cedcdf71d0fc4b01774b17c6807e12"
+        },
+        "operation": "byte-identical copy",
+        "sourceByteEquality": true,
+        "gzipDecompressedSourceEquality": null
+      }
+    },
+    {
+      "targetPath": "projection-commands.json",
+      "source": {
+        "path": "/home/agent/regelsuche-recovery/architecture/next-accepted-checkpoint-1704/review-packages/pr1704-main-220f3e644202-run-49113224404-a1-skipped-times-v2/projection-commands.json",
+        "bytes": 3865,
+        "sha256": "1fea68e3e5e5dfda394fca26011faedfc4ea8b4a5f411dadc225e4ad5f7b0269"
+      },
+      "target": {
+        "bytes": 3865,
+        "sha256": "1fea68e3e5e5dfda394fca26011faedfc4ea8b4a5f411dadc225e4ad5f7b0269"
+      },
+      "operation": "byte-identical repository copy from independently reviewed external package",
+      "sourceByteEquality": true,
+      "priorOriginalEvidenceBinding": {
+        "targetPath": "projection-commands.json",
+        "source": {
+          "path": "/home/agent/regelsuche-recovery/architecture/reconstructed-checkpoint/staging/pr1704-main-220f3e644202-run-49113224404-a1-skipped-times-v2/projection-commands.json",
+          "bytes": 3865,
+          "sha256": "1fea68e3e5e5dfda394fca26011faedfc4ea8b4a5f411dadc225e4ad5f7b0269"
+        },
+        "target": {
+          "bytes": 3865,
+          "sha256": "1fea68e3e5e5dfda394fca26011faedfc4ea8b4a5f411dadc225e4ad5f7b0269"
+        },
+        "operation": "byte-identical copy",
+        "sourceByteEquality": true,
+        "gzipDecompressedSourceEquality": null
+      }
+    },
+    {
+      "targetPath": "projection-compile.log",
+      "source": {
+        "path": "/home/agent/regelsuche-recovery/architecture/next-accepted-checkpoint-1704/review-packages/pr1704-main-220f3e644202-run-49113224404-a1-skipped-times-v2/projection-compile.log",
+        "bytes": 198,
+        "sha256": "1b9a846a96770c72aa4106fc1dd29277ff9779b6e293d8fca0d065bb23414c7e"
+      },
+      "target": {
+        "bytes": 198,
+        "sha256": "1b9a846a96770c72aa4106fc1dd29277ff9779b6e293d8fca0d065bb23414c7e"
+      },
+      "operation": "byte-identical repository copy from independently reviewed external package",
+      "sourceByteEquality": true,
+      "priorOriginalEvidenceBinding": {
+        "targetPath": "projection-compile.log",
+        "source": {
+          "path": "/home/agent/regelsuche-recovery/architecture/reconstructed-checkpoint/staging/pr1704-main-220f3e644202-run-49113224404-a1-skipped-times-v2/projection-compile.log",
+          "bytes": 198,
+          "sha256": "1b9a846a96770c72aa4106fc1dd29277ff9779b6e293d8fca0d065bb23414c7e"
+        },
+        "target": {
+          "bytes": 198,
+          "sha256": "1b9a846a96770c72aa4106fc1dd29277ff9779b6e293d8fca0d065bb23414c7e"
+        },
+        "operation": "byte-identical copy",
+        "sourceByteEquality": true,
+        "gzipDecompressedSourceEquality": null
+      }
+    },
+    {
+      "targetPath": "projection-sources-dependencies.json",
+      "source": {
+        "path": "/home/agent/regelsuche-recovery/architecture/next-accepted-checkpoint-1704/review-packages/pr1704-main-220f3e644202-run-49113224404-a1-skipped-times-v2/projection-sources-dependencies.json",
+        "bytes": 2907,
+        "sha256": "f77767b5cb35a74c4674fea992d40b90ba541643cade52edce6f82484740b652"
+      },
+      "target": {
+        "bytes": 2907,
+        "sha256": "f77767b5cb35a74c4674fea992d40b90ba541643cade52edce6f82484740b652"
+      },
+      "operation": "byte-identical repository copy from independently reviewed external package",
+      "sourceByteEquality": true,
+      "priorOriginalEvidenceBinding": {
+        "targetPath": "projection-sources-dependencies.json",
+        "source": {
+          "path": "/home/agent/regelsuche-recovery/architecture/reconstructed-checkpoint/staging/pr1704-main-220f3e644202-run-49113224404-a1-skipped-times-v2/projection-sources-dependencies.json",
+          "bytes": 2907,
+          "sha256": "f77767b5cb35a74c4674fea992d40b90ba541643cade52edce6f82484740b652"
+        },
+        "target": {
+          "bytes": 2907,
+          "sha256": "f77767b5cb35a74c4674fea992d40b90ba541643cade52edce6f82484740b652"
+        },
+        "operation": "byte-identical copy",
+        "sourceByteEquality": true,
+        "gzipDecompressedSourceEquality": null
+      }
+    },
+    {
+      "targetPath": "projection-verification.json",
+      "source": {
+        "path": "/home/agent/regelsuche-recovery/architecture/next-accepted-checkpoint-1704/review-packages/pr1704-main-220f3e644202-run-49113224404-a1-skipped-times-v2/projection-verification.json",
+        "bytes": 423,
+        "sha256": "1200418e82a06418ed5a57d99bdaaff9d6c2c886afe02d13c46edfee2895f750"
+      },
+      "target": {
+        "bytes": 423,
+        "sha256": "1200418e82a06418ed5a57d99bdaaff9d6c2c886afe02d13c46edfee2895f750"
+      },
+      "operation": "byte-identical repository copy from independently reviewed external package",
+      "sourceByteEquality": true,
+      "priorOriginalEvidenceBinding": {
+        "targetPath": "projection-verification.json",
+        "source": {
+          "path": "/home/agent/regelsuche-recovery/architecture/reconstructed-checkpoint/staging/pr1704-main-220f3e644202-run-49113224404-a1-skipped-times-v2/projection-verification.json",
+          "bytes": 423,
+          "sha256": "1200418e82a06418ed5a57d99bdaaff9d6c2c886afe02d13c46edfee2895f750"
+        },
+        "target": {
+          "bytes": 423,
+          "sha256": "1200418e82a06418ed5a57d99bdaaff9d6c2c886afe02d13c46edfee2895f750"
+        },
+        "operation": "byte-identical copy",
+        "sourceByteEquality": true,
+        "gzipDecompressedSourceEquality": null
+      }
+    },
+    {
+      "targetPath": "projection.log",
+      "source": {
+        "path": "/home/agent/regelsuche-recovery/architecture/next-accepted-checkpoint-1704/review-packages/pr1704-main-220f3e644202-run-49113224404-a1-skipped-times-v2/projection.log",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "target": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "operation": "byte-identical repository copy from independently reviewed external package",
+      "sourceByteEquality": true,
+      "priorOriginalEvidenceBinding": {
+        "targetPath": "projection.log",
+        "source": {
+          "path": "/home/agent/regelsuche-recovery/architecture/reconstructed-checkpoint/staging/pr1704-main-220f3e644202-run-49113224404-a1-skipped-times-v2/projection.log",
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "target": {
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "operation": "byte-identical copy",
+        "sourceByteEquality": true,
+        "gzipDecompressedSourceEquality": null
+      }
+    },
+    {
+      "targetPath": "rejected-pr1707/archive-recovery-receipt.json",
+      "source": {
+        "path": "/home/agent/regelsuche-recovery/architecture/next-accepted-checkpoint-1704/review-packages/pr1704-main-220f3e644202-run-49113224404-a1-skipped-times-v2/rejected-pr1707/archive-recovery-receipt.json",
+        "bytes": 7808,
+        "sha256": "f9c6a0af8bc9defcdfab3f3f167466bed61fbd5344367af94a88ffa25683650f"
+      },
+      "target": {
+        "bytes": 7808,
+        "sha256": "f9c6a0af8bc9defcdfab3f3f167466bed61fbd5344367af94a88ffa25683650f"
+      },
+      "operation": "byte-identical repository copy from independently reviewed external package",
+      "sourceByteEquality": true,
+      "priorOriginalEvidenceBinding": {
+        "targetPath": "rejected-pr1707/archive-recovery-receipt.json",
+        "source": {
+          "path": "/home/agent/regelsuche-recovery/rejectedArchitecture-recovery-receipt.json",
+          "bytes": 7808,
+          "sha256": "f9c6a0af8bc9defcdfab3f3f167466bed61fbd5344367af94a88ffa25683650f"
+        },
+        "target": {
+          "bytes": 7808,
+          "sha256": "f9c6a0af8bc9defcdfab3f3f167466bed61fbd5344367af94a88ffa25683650f"
+        },
+        "operation": "byte-identical copy",
+        "sourceByteEquality": true,
+        "gzipDecompressedSourceEquality": null
+      }
+    },
+    {
+      "targetPath": "rejected-pr1707/check.json",
+      "source": {
+        "path": "/home/agent/regelsuche-recovery/architecture/next-accepted-checkpoint-1704/review-packages/pr1704-main-220f3e644202-run-49113224404-a1-skipped-times-v2/rejected-pr1707/check.json",
+        "bytes": 10184,
+        "sha256": "7210400ee0ad7402f0e439b768f772da64774c37df64abf208e9c03ced023354"
+      },
+      "target": {
+        "bytes": 10184,
+        "sha256": "7210400ee0ad7402f0e439b768f772da64774c37df64abf208e9c03ced023354"
+      },
+      "operation": "byte-identical repository copy from independently reviewed external package",
+      "sourceByteEquality": true,
+      "priorOriginalEvidenceBinding": {
+        "targetPath": "rejected-pr1707/check.json",
+        "source": {
+          "path": "/home/agent/regelsuche-recovery/rejectedArchitecture-artifact/target/ai-knowledge/check.json",
+          "bytes": 10184,
+          "sha256": "7210400ee0ad7402f0e439b768f772da64774c37df64abf208e9c03ced023354"
+        },
+        "target": {
+          "bytes": 10184,
+          "sha256": "7210400ee0ad7402f0e439b768f772da64774c37df64abf208e9c03ced023354"
+        },
+        "operation": "byte-identical copy",
+        "sourceByteEquality": true,
+        "gzipDecompressedSourceEquality": null
+      }
+    },
+    {
+      "targetPath": "rejected-pr1707/complexity.json",
+      "source": {
+        "path": "/home/agent/regelsuche-recovery/architecture/next-accepted-checkpoint-1704/review-packages/pr1704-main-220f3e644202-run-49113224404-a1-skipped-times-v2/rejected-pr1707/complexity.json",
+        "bytes": 20942,
+        "sha256": "27c04ac7a34a3b9768e45960646dca3157a47f5ed0e028ff55b54a83378b40e9"
+      },
+      "target": {
+        "bytes": 20942,
+        "sha256": "27c04ac7a34a3b9768e45960646dca3157a47f5ed0e028ff55b54a83378b40e9"
+      },
+      "operation": "byte-identical repository copy from independently reviewed external package",
+      "sourceByteEquality": true,
+      "priorOriginalEvidenceBinding": {
+        "targetPath": "rejected-pr1707/complexity.json",
+        "source": {
+          "path": "/home/agent/regelsuche-recovery/rejectedArchitecture-artifact/target/ai-knowledge/complexity.json",
+          "bytes": 20942,
+          "sha256": "27c04ac7a34a3b9768e45960646dca3157a47f5ed0e028ff55b54a83378b40e9"
+        },
+        "target": {
+          "bytes": 20942,
+          "sha256": "27c04ac7a34a3b9768e45960646dca3157a47f5ed0e028ff55b54a83378b40e9"
+        },
+        "operation": "byte-identical copy",
+        "sourceByteEquality": true,
+        "gzipDecompressedSourceEquality": null
+      }
+    },
+    {
+      "targetPath": "rejected-pr1707/index.json",
+      "source": {
+        "path": "/home/agent/regelsuche-recovery/architecture/next-accepted-checkpoint-1704/review-packages/pr1704-main-220f3e644202-run-49113224404-a1-skipped-times-v2/rejected-pr1707/index.json",
+        "bytes": 212,
+        "sha256": "c385b63fe8863dc2ed92c083607f28a8df030cb4cd689674376508e44c47c053"
+      },
+      "target": {
+        "bytes": 212,
+        "sha256": "c385b63fe8863dc2ed92c083607f28a8df030cb4cd689674376508e44c47c053"
+      },
+      "operation": "byte-identical repository copy from independently reviewed external package",
+      "sourceByteEquality": true,
+      "priorOriginalEvidenceBinding": {
+        "targetPath": "rejected-pr1707/index.json",
+        "source": {
+          "path": "/home/agent/regelsuche-recovery/rejectedArchitecture-artifact/target/ai-knowledge/index.json",
+          "bytes": 212,
+          "sha256": "c385b63fe8863dc2ed92c083607f28a8df030cb4cd689674376508e44c47c053"
+        },
+        "target": {
+          "bytes": 212,
+          "sha256": "c385b63fe8863dc2ed92c083607f28a8df030cb4cd689674376508e44c47c053"
+        },
+        "operation": "byte-identical copy",
+        "sourceByteEquality": true,
+        "gzipDecompressedSourceEquality": null
+      }
+    },
+    {
+      "targetPath": "rejected-pr1707/original-ci-source-binding.json",
+      "source": {
+        "path": "/home/agent/regelsuche-recovery/architecture/next-accepted-checkpoint-1704/review-packages/pr1704-main-220f3e644202-run-49113224404-a1-skipped-times-v2/rejected-pr1707/original-ci-source-binding.json",
+        "bytes": 4907,
+        "sha256": "20fa997af20cdf5a8f98bfd4c8f78fead68f37582d1e5fcb5e92d6132fca85ff"
+      },
+      "target": {
+        "bytes": 4907,
+        "sha256": "20fa997af20cdf5a8f98bfd4c8f78fead68f37582d1e5fcb5e92d6132fca85ff"
+      },
+      "operation": "byte-identical repository copy from independently reviewed external package",
+      "sourceByteEquality": true,
+      "priorOriginalEvidenceBinding": {
+        "targetPath": "rejected-pr1707/original-ci-source-binding.json",
+        "source": {
+          "path": "/home/agent/regelsuche-recovery/architecture/diagnostic-df6cc35c/original-ci-source-binding.json",
+          "bytes": 4907,
+          "sha256": "20fa997af20cdf5a8f98bfd4c8f78fead68f37582d1e5fcb5e92d6132fca85ff"
+        },
+        "target": {
+          "bytes": 4907,
+          "sha256": "20fa997af20cdf5a8f98bfd4c8f78fead68f37582d1e5fcb5e92d6132fca85ff"
+        },
+        "operation": "byte-identical copy",
+        "sourceByteEquality": true,
+        "gzipDecompressedSourceEquality": null
+      }
+    },
+    {
+      "targetPath": "rejected-pr1707/original-tested-merge.json.gz",
+      "source": {
+        "path": "/home/agent/regelsuche-recovery/architecture/next-accepted-checkpoint-1704/review-packages/pr1704-main-220f3e644202-run-49113224404-a1-skipped-times-v2/rejected-pr1707/original-tested-merge.json.gz",
+        "bytes": 261720,
+        "sha256": "99d7692c46d308503214d0070218fb046bbd03f0c37836c4dcda99dbfba4ca74"
+      },
+      "target": {
+        "bytes": 261720,
+        "sha256": "99d7692c46d308503214d0070218fb046bbd03f0c37836c4dcda99dbfba4ca74"
+      },
+      "operation": "byte-identical repository copy from independently reviewed external package",
+      "sourceByteEquality": true,
+      "priorOriginalEvidenceBinding": {
+        "targetPath": "rejected-pr1707/original-tested-merge.json.gz",
+        "source": {
+          "path": "/home/agent/regelsuche-recovery/architecture/diagnostic-df6cc35c/original-api/tested-merge.json",
+          "bytes": 1328071,
+          "sha256": "2e0f120c5a46732fd6768a42a4bbdfd7fba99e04614c7175ae6d4eed442afeab"
+        },
+        "target": {
+          "bytes": 261720,
+          "sha256": "99d7692c46d308503214d0070218fb046bbd03f0c37836c4dcda99dbfba4ca74"
+        },
+        "operation": "gzip exact source bytes with mtime=0; verify decompressed bytes/hash",
+        "sourceByteEquality": false,
+        "gzipDecompressedSourceEquality": true
+      }
+    },
+    {
+      "targetPath": "rejected-pr1707/original-workflow-jobs.json",
+      "source": {
+        "path": "/home/agent/regelsuche-recovery/architecture/next-accepted-checkpoint-1704/review-packages/pr1704-main-220f3e644202-run-49113224404-a1-skipped-times-v2/rejected-pr1707/original-workflow-jobs.json",
+        "bytes": 50879,
+        "sha256": "92fe5f582ec67ffe580bf6a40640189c60d57e36917836bab007a59333fd94ce"
+      },
+      "target": {
+        "bytes": 50879,
+        "sha256": "92fe5f582ec67ffe580bf6a40640189c60d57e36917836bab007a59333fd94ce"
+      },
+      "operation": "byte-identical repository copy from independently reviewed external package",
+      "sourceByteEquality": true,
+      "priorOriginalEvidenceBinding": {
+        "targetPath": "rejected-pr1707/original-workflow-jobs.json",
+        "source": {
+          "path": "/home/agent/regelsuche-recovery/architecture/diagnostic-df6cc35c/original-api/workflow-jobs.json",
+          "bytes": 50879,
+          "sha256": "92fe5f582ec67ffe580bf6a40640189c60d57e36917836bab007a59333fd94ce"
+        },
+        "target": {
+          "bytes": 50879,
+          "sha256": "92fe5f582ec67ffe580bf6a40640189c60d57e36917836bab007a59333fd94ce"
+        },
+        "operation": "byte-identical copy",
+        "sourceByteEquality": true,
+        "gzipDecompressedSourceEquality": null
+      }
+    },
+    {
+      "targetPath": "rejected-pr1707/original-workflow-run.json",
+      "source": {
+        "path": "/home/agent/regelsuche-recovery/architecture/next-accepted-checkpoint-1704/review-packages/pr1704-main-220f3e644202-run-49113224404-a1-skipped-times-v2/rejected-pr1707/original-workflow-run.json",
+        "bytes": 13952,
+        "sha256": "a4d06c59fd9cd2a53e6ea0cf61535fd48c5f375de8789e985412cd42490d1c20"
+      },
+      "target": {
+        "bytes": 13952,
+        "sha256": "a4d06c59fd9cd2a53e6ea0cf61535fd48c5f375de8789e985412cd42490d1c20"
+      },
+      "operation": "byte-identical repository copy from independently reviewed external package",
+      "sourceByteEquality": true,
+      "priorOriginalEvidenceBinding": {
+        "targetPath": "rejected-pr1707/original-workflow-run.json",
+        "source": {
+          "path": "/home/agent/regelsuche-recovery/architecture/diagnostic-df6cc35c/original-api/workflow-run.json",
+          "bytes": 13952,
+          "sha256": "a4d06c59fd9cd2a53e6ea0cf61535fd48c5f375de8789e985412cd42490d1c20"
+        },
+        "target": {
+          "bytes": 13952,
+          "sha256": "a4d06c59fd9cd2a53e6ea0cf61535fd48c5f375de8789e985412cd42490d1c20"
+        },
+        "operation": "byte-identical copy",
+        "sourceByteEquality": true,
+        "gzipDecompressedSourceEquality": null
+      }
+    },
+    {
+      "targetPath": "rejected-pr1707/trend.json",
+      "source": {
+        "path": "/home/agent/regelsuche-recovery/architecture/next-accepted-checkpoint-1704/review-packages/pr1704-main-220f3e644202-run-49113224404-a1-skipped-times-v2/rejected-pr1707/trend.json",
+        "bytes": 2192,
+        "sha256": "6dcd2d9b9e42ddabd2669bb7122d9066ab5171be671df6e93fe11627b5ad131f"
+      },
+      "target": {
+        "bytes": 2192,
+        "sha256": "6dcd2d9b9e42ddabd2669bb7122d9066ab5171be671df6e93fe11627b5ad131f"
+      },
+      "operation": "byte-identical repository copy from independently reviewed external package",
+      "sourceByteEquality": true,
+      "priorOriginalEvidenceBinding": {
+        "targetPath": "rejected-pr1707/trend.json",
+        "source": {
+          "path": "/home/agent/regelsuche-recovery/rejectedArchitecture-artifact/target/ai-knowledge/trend.json",
+          "bytes": 2192,
+          "sha256": "6dcd2d9b9e42ddabd2669bb7122d9066ab5171be671df6e93fe11627b5ad131f"
+        },
+        "target": {
+          "bytes": 2192,
+          "sha256": "6dcd2d9b9e42ddabd2669bb7122d9066ab5171be671df6e93fe11627b5ad131f"
+        },
+        "operation": "byte-identical copy",
+        "sourceByteEquality": true,
+        "gzipDecompressedSourceEquality": null
+      }
+    },
+    {
+      "targetPath": "retention/qa-maven-reference-library-readback.json",
+      "source": {
+        "path": "/home/agent/regelsuche-recovery/architecture/next-accepted-checkpoint-1704/review-packages/pr1704-main-220f3e644202-run-49113224404-a1-skipped-times-v2/retention/qa-maven-reference-library-readback.json",
+        "bytes": 32653,
+        "sha256": "a52aaba25cb7686c31f1500ff25a6e747640f24dea509aa98947dfd9c597c110"
+      },
+      "target": {
+        "bytes": 32653,
+        "sha256": "a52aaba25cb7686c31f1500ff25a6e747640f24dea509aa98947dfd9c597c110"
+      },
+      "operation": "byte-identical repository copy from independently reviewed external package",
+      "sourceByteEquality": true,
+      "priorOriginalEvidenceBinding": {
+        "targetPath": "retention/qa-maven-reference-library-readback.json",
+        "source": {
+          "path": "/home/agent/regelsuche-recovery/qa-maven-reference-library-readback.json",
+          "bytes": 32653,
+          "sha256": "a52aaba25cb7686c31f1500ff25a6e747640f24dea509aa98947dfd9c597c110"
+        },
+        "target": {
+          "bytes": 32653,
+          "sha256": "a52aaba25cb7686c31f1500ff25a6e747640f24dea509aa98947dfd9c597c110"
+        },
+        "operation": "byte-identical copy",
+        "sourceByteEquality": true,
+        "gzipDecompressedSourceEquality": null
+      }
+    },
+    {
+      "targetPath": "retention/qa-maven-reference-library-save.json",
+      "source": {
+        "path": "/home/agent/regelsuche-recovery/architecture/next-accepted-checkpoint-1704/review-packages/pr1704-main-220f3e644202-run-49113224404-a1-skipped-times-v2/retention/qa-maven-reference-library-save.json",
+        "bytes": 726,
+        "sha256": "b458c06fc45928fa029a13773bcd73a73078f4eecf1c1c7ff4de3fe1d2b11b40"
+      },
+      "target": {
+        "bytes": 726,
+        "sha256": "b458c06fc45928fa029a13773bcd73a73078f4eecf1c1c7ff4de3fe1d2b11b40"
+      },
+      "operation": "byte-identical repository copy from independently reviewed external package",
+      "sourceByteEquality": true,
+      "priorOriginalEvidenceBinding": {
+        "targetPath": "retention/qa-maven-reference-library-save.json",
+        "source": {
+          "path": "/home/agent/regelsuche-recovery/qa-maven-reference-library-save.json",
+          "bytes": 726,
+          "sha256": "b458c06fc45928fa029a13773bcd73a73078f4eecf1c1c7ff4de3fe1d2b11b40"
+        },
+        "target": {
+          "bytes": 726,
+          "sha256": "b458c06fc45928fa029a13773bcd73a73078f4eecf1c1c7ff4de3fe1d2b11b40"
+        },
+        "operation": "byte-identical copy",
+        "sourceByteEquality": true,
+        "gzipDecompressedSourceEquality": null
+      }
+    },
+    {
+      "targetPath": "retention/qa-originals-library-readback.json",
+      "source": {
+        "path": "/home/agent/regelsuche-recovery/architecture/next-accepted-checkpoint-1704/review-packages/pr1704-main-220f3e644202-run-49113224404-a1-skipped-times-v2/retention/qa-originals-library-readback.json",
+        "bytes": 10676,
+        "sha256": "9f1813c01b817a4225afae1a00f481355a91bc3113150f7b9a291cd0eb207ac2"
+      },
+      "target": {
+        "bytes": 10676,
+        "sha256": "9f1813c01b817a4225afae1a00f481355a91bc3113150f7b9a291cd0eb207ac2"
+      },
+      "operation": "byte-identical repository copy from independently reviewed external package",
+      "sourceByteEquality": true,
+      "priorOriginalEvidenceBinding": {
+        "targetPath": "retention/qa-originals-library-readback.json",
+        "source": {
+          "path": "/home/agent/regelsuche-recovery/qa-originals-library-readback.json",
+          "bytes": 10676,
+          "sha256": "9f1813c01b817a4225afae1a00f481355a91bc3113150f7b9a291cd0eb207ac2"
+        },
+        "target": {
+          "bytes": 10676,
+          "sha256": "9f1813c01b817a4225afae1a00f481355a91bc3113150f7b9a291cd0eb207ac2"
+        },
+        "operation": "byte-identical copy",
+        "sourceByteEquality": true,
+        "gzipDecompressedSourceEquality": null
+      }
+    },
+    {
+      "targetPath": "retention/qa-originals-library-save.json",
+      "source": {
+        "path": "/home/agent/regelsuche-recovery/architecture/next-accepted-checkpoint-1704/review-packages/pr1704-main-220f3e644202-run-49113224404-a1-skipped-times-v2/retention/qa-originals-library-save.json",
+        "bytes": 726,
+        "sha256": "5351a9ffe72272476bab29e439502b2ba2105adfc0148d60d7ece0090348fc30"
+      },
+      "target": {
+        "bytes": 726,
+        "sha256": "5351a9ffe72272476bab29e439502b2ba2105adfc0148d60d7ece0090348fc30"
+      },
+      "operation": "byte-identical repository copy from independently reviewed external package",
+      "sourceByteEquality": true,
+      "priorOriginalEvidenceBinding": {
+        "targetPath": "retention/qa-originals-library-save.json",
+        "source": {
+          "path": "/home/agent/regelsuche-recovery/qa-originals-library-save.json",
+          "bytes": 726,
+          "sha256": "5351a9ffe72272476bab29e439502b2ba2105adfc0148d60d7ece0090348fc30"
+        },
+        "target": {
+          "bytes": 726,
+          "sha256": "5351a9ffe72272476bab29e439502b2ba2105adfc0148d60d7ece0090348fc30"
+        },
+        "operation": "byte-identical copy",
+        "sourceByteEquality": true,
+        "gzipDecompressedSourceEquality": null
+      }
+    },
+    {
+      "targetPath": "retention/retention-originals-observed.json",
+      "source": {
+        "path": "/home/agent/regelsuche-recovery/architecture/next-accepted-checkpoint-1704/review-packages/pr1704-main-220f3e644202-run-49113224404-a1-skipped-times-v2/retention/retention-originals-observed.json",
+        "bytes": 30158,
+        "sha256": "39f6a776d25dabd13b07863c7584089112c2e8e42072cac8a72964e99a802ae4"
+      },
+      "target": {
+        "bytes": 30158,
+        "sha256": "39f6a776d25dabd13b07863c7584089112c2e8e42072cac8a72964e99a802ae4"
+      },
+      "operation": "byte-identical repository copy from independently reviewed external package",
+      "sourceByteEquality": true,
+      "priorOriginalEvidenceBinding": {
+        "targetPath": "retention/retention-originals-observed.json",
+        "source": {
+          "path": "/home/agent/regelsuche-recovery/architecture/adoption-plan-66c51/retention-originals-observed.json",
+          "bytes": 30158,
+          "sha256": "39f6a776d25dabd13b07863c7584089112c2e8e42072cac8a72964e99a802ae4"
+        },
+        "target": {
+          "bytes": 30158,
+          "sha256": "39f6a776d25dabd13b07863c7584089112c2e8e42072cac8a72964e99a802ae4"
+        },
+        "operation": "byte-identical copy",
+        "sourceByteEquality": true,
+        "gzipDecompressedSourceEquality": null
+      }
+    },
+    {
+      "targetPath": "runtime.json",
+      "source": {
+        "path": "/home/agent/regelsuche-recovery/architecture/next-accepted-checkpoint-1704/review-packages/pr1704-main-220f3e644202-run-49113224404-a1-skipped-times-v2/runtime.json",
+        "bytes": 804,
+        "sha256": "355c65c91702b8e271d249c04e24b8c605baef4ce46a5bdab4f0ac4d287605a0"
+      },
+      "target": {
+        "bytes": 804,
+        "sha256": "355c65c91702b8e271d249c04e24b8c605baef4ce46a5bdab4f0ac4d287605a0"
+      },
+      "operation": "byte-identical repository copy from independently reviewed external package",
+      "sourceByteEquality": true,
+      "priorOriginalEvidenceBinding": {
+        "targetPath": "runtime.json",
+        "source": {
+          "path": "/home/agent/regelsuche-recovery/architecture/reconstructed-checkpoint/staging/pr1704-main-220f3e644202-run-49113224404-a1-skipped-times-v2/runtime.json",
+          "bytes": 804,
+          "sha256": "355c65c91702b8e271d249c04e24b8c605baef4ce46a5bdab4f0ac4d287605a0"
+        },
+        "target": {
+          "bytes": 804,
+          "sha256": "355c65c91702b8e271d249c04e24b8c605baef4ce46a5bdab4f0ac4d287605a0"
+        },
+        "operation": "byte-identical copy",
+        "sourceByteEquality": true,
+        "gzipDecompressedSourceEquality": null
+      }
+    },
+    {
+      "targetPath": "source-parity.json",
+      "source": {
+        "path": "/home/agent/regelsuche-recovery/architecture/next-accepted-checkpoint-1704/review-packages/pr1704-main-220f3e644202-run-49113224404-a1-skipped-times-v2/source-parity.json",
+        "bytes": 983,
+        "sha256": "104196b1b1c085d8202494e3e5850de46a29bb66bcf4914af172a05474e8deb7"
+      },
+      "target": {
+        "bytes": 983,
+        "sha256": "104196b1b1c085d8202494e3e5850de46a29bb66bcf4914af172a05474e8deb7"
+      },
+      "operation": "byte-identical repository copy from independently reviewed external package",
+      "sourceByteEquality": true,
+      "priorOriginalEvidenceBinding": {
+        "targetPath": "source-parity.json",
+        "source": {
+          "path": "/home/agent/regelsuche-recovery/architecture/reconstructed-checkpoint/staging/pr1704-main-220f3e644202-run-49113224404-a1-skipped-times-v2/source-parity.json",
+          "bytes": 983,
+          "sha256": "104196b1b1c085d8202494e3e5850de46a29bb66bcf4914af172a05474e8deb7"
+        },
+        "target": {
+          "bytes": 983,
+          "sha256": "104196b1b1c085d8202494e3e5850de46a29bb66bcf4914af172a05474e8deb7"
+        },
+        "operation": "byte-identical copy",
+        "sourceByteEquality": true,
+        "gzipDecompressedSourceEquality": null
+      }
+    },
+    {
+      "targetPath": "unchanged-policies.json",
+      "source": {
+        "path": "/home/agent/regelsuche-recovery/architecture/next-accepted-checkpoint-1704/review-packages/pr1704-main-220f3e644202-run-49113224404-a1-skipped-times-v2/unchanged-policies.json",
+        "bytes": 6976,
+        "sha256": "3845959fed315569f47bc0c0760a0900d99c5743ea84b8636e65e7b9ffcec261"
+      },
+      "target": {
+        "bytes": 6976,
+        "sha256": "3845959fed315569f47bc0c0760a0900d99c5743ea84b8636e65e7b9ffcec261"
+      },
+      "operation": "byte-identical repository copy from independently reviewed external package",
+      "sourceByteEquality": true,
+      "priorOriginalEvidenceBinding": {
+        "targetPath": "unchanged-policies.json",
+        "source": {
+          "path": "/home/agent/regelsuche-recovery/architecture/reconstructed-checkpoint/staging/pr1704-main-220f3e644202-run-49113224404-a1-skipped-times-v2/unchanged-policies.json",
+          "bytes": 6976,
+          "sha256": "3845959fed315569f47bc0c0760a0900d99c5743ea84b8636e65e7b9ffcec261"
+        },
+        "target": {
+          "bytes": 6976,
+          "sha256": "3845959fed315569f47bc0c0760a0900d99c5743ea84b8636e65e7b9ffcec261"
+        },
+        "operation": "byte-identical copy",
+        "sourceByteEquality": true,
+        "gzipDecompressedSourceEquality": null
+      }
+    },
+    {
+      "targetPath": "verification.json",
+      "source": {
+        "path": "/home/agent/regelsuche-recovery/architecture/next-accepted-checkpoint-1704/review-packages/pr1704-main-220f3e644202-run-49113224404-a1-skipped-times-v2/verification.json",
+        "bytes": 892,
+        "sha256": "5ac8d12d2f95601a3027fb52a45474a5f2eb7707f28a151d0fdc3bf2ed1d8f9c"
+      },
+      "target": {
+        "bytes": 892,
+        "sha256": "5ac8d12d2f95601a3027fb52a45474a5f2eb7707f28a151d0fdc3bf2ed1d8f9c"
+      },
+      "operation": "byte-identical repository copy from independently reviewed external package",
+      "sourceByteEquality": true,
+      "priorOriginalEvidenceBinding": {
+        "targetPath": "verification.json",
+        "source": {
+          "path": "/home/agent/regelsuche-recovery/architecture/reconstructed-checkpoint/staging/pr1704-main-220f3e644202-run-49113224404-a1-skipped-times-v2/verification.json",
+          "bytes": 892,
+          "sha256": "5ac8d12d2f95601a3027fb52a45474a5f2eb7707f28a151d0fdc3bf2ed1d8f9c"
+        },
+        "target": {
+          "bytes": 892,
+          "sha256": "5ac8d12d2f95601a3027fb52a45474a5f2eb7707f28a151d0fdc3bf2ed1d8f9c"
+        },
+        "operation": "byte-identical copy",
+        "sourceByteEquality": true,
+        "gzipDecompressedSourceEquality": null
+      }
+    },
+    {
+      "targetPath": "verified-runtime-inputs.json",
+      "source": {
+        "path": "/home/agent/regelsuche-recovery/architecture/next-accepted-checkpoint-1704/review-packages/pr1704-main-220f3e644202-run-49113224404-a1-skipped-times-v2/verified-runtime-inputs.json",
+        "bytes": 3011,
+        "sha256": "03054962d1676d49fc946f53997db6d7fa6b7e9cbf80372c56ffe93f3fa87826"
+      },
+      "target": {
+        "bytes": 3011,
+        "sha256": "03054962d1676d49fc946f53997db6d7fa6b7e9cbf80372c56ffe93f3fa87826"
+      },
+      "operation": "byte-identical repository copy from independently reviewed external package",
+      "sourceByteEquality": true,
+      "priorOriginalEvidenceBinding": {
+        "targetPath": "verified-runtime-inputs.json",
+        "source": {
+          "path": "/home/agent/regelsuche-recovery/architecture/reconstructed-checkpoint/staging/pr1704-main-220f3e644202-run-49113224404-a1-skipped-times-v2/verified-runtime-inputs.json",
+          "bytes": 3011,
+          "sha256": "03054962d1676d49fc946f53997db6d7fa6b7e9cbf80372c56ffe93f3fa87826"
+        },
+        "target": {
+          "bytes": 3011,
+          "sha256": "03054962d1676d49fc946f53997db6d7fa6b7e9cbf80372c56ffe93f3fa87826"
+        },
+        "operation": "byte-identical copy",
+        "sourceByteEquality": true,
+        "gzipDecompressedSourceEquality": null
+      }
+    },
+    {
+      "targetPath": "verifier-launch-receipt.json",
+      "source": {
+        "path": "/home/agent/regelsuche-recovery/architecture/next-accepted-checkpoint-1704/review-packages/pr1704-main-220f3e644202-run-49113224404-a1-skipped-times-v2/verifier-launch-receipt.json",
+        "bytes": 4151,
+        "sha256": "a9da1cae65c2125ae71e6cd462048b10db2a8a281e6f6b40356aefc62eb75440"
+      },
+      "target": {
+        "bytes": 4151,
+        "sha256": "a9da1cae65c2125ae71e6cd462048b10db2a8a281e6f6b40356aefc62eb75440"
+      },
+      "operation": "byte-identical repository copy from independently reviewed external package",
+      "sourceByteEquality": true,
+      "priorOriginalEvidenceBinding": {
+        "targetPath": "verifier-launch-receipt.json",
+        "source": {
+          "path": "/home/agent/regelsuche-recovery/architecture/next-accepted-checkpoint-1704/root-execution/pr1704-main-220f3e644202-run-49113224404-a1-skipped-times-v2/root-direct-cli-receipt.json",
+          "bytes": 4151,
+          "sha256": "a9da1cae65c2125ae71e6cd462048b10db2a8a281e6f6b40356aefc62eb75440"
+        },
+        "target": {
+          "bytes": 4151,
+          "sha256": "a9da1cae65c2125ae71e6cd462048b10db2a8a281e6f6b40356aefc62eb75440"
+        },
+        "operation": "byte-identical copy",
+        "sourceByteEquality": true,
+        "gzipDecompressedSourceEquality": null
+      }
+    },
+    {
+      "targetPath": "verifier-stderr.log",
+      "source": {
+        "path": "/home/agent/regelsuche-recovery/architecture/next-accepted-checkpoint-1704/review-packages/pr1704-main-220f3e644202-run-49113224404-a1-skipped-times-v2/verifier-stderr.log",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "target": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "operation": "byte-identical repository copy from independently reviewed external package",
+      "sourceByteEquality": true,
+      "priorOriginalEvidenceBinding": {
+        "targetPath": "verifier-stderr.log",
+        "source": {
+          "path": "/home/agent/regelsuche-recovery/architecture/next-accepted-checkpoint-1704/root-execution/pr1704-main-220f3e644202-run-49113224404-a1-skipped-times-v2/root-verifier-stderr.log",
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "target": {
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "operation": "byte-identical copy",
+        "sourceByteEquality": true,
+        "gzipDecompressedSourceEquality": null
+      }
+    },
+    {
+      "targetPath": "verifier-stdout.log",
+      "source": {
+        "path": "/home/agent/regelsuche-recovery/architecture/next-accepted-checkpoint-1704/review-packages/pr1704-main-220f3e644202-run-49113224404-a1-skipped-times-v2/verifier-stdout.log",
+        "bytes": 215,
+        "sha256": "d734ed8ac2f210550b9d2c8ab0275cfca2533cee981c84a8b3b3ee6987bafa77"
+      },
+      "target": {
+        "bytes": 215,
+        "sha256": "d734ed8ac2f210550b9d2c8ab0275cfca2533cee981c84a8b3b3ee6987bafa77"
+      },
+      "operation": "byte-identical repository copy from independently reviewed external package",
+      "sourceByteEquality": true,
+      "priorOriginalEvidenceBinding": {
+        "targetPath": "verifier-stdout.log",
+        "source": {
+          "path": "/home/agent/regelsuche-recovery/architecture/next-accepted-checkpoint-1704/root-execution/pr1704-main-220f3e644202-run-49113224404-a1-skipped-times-v2/root-verifier-stdout.log",
+          "bytes": 215,
+          "sha256": "d734ed8ac2f210550b9d2c8ab0275cfca2533cee981c84a8b3b3ee6987bafa77"
+        },
+        "target": {
+          "bytes": 215,
+          "sha256": "d734ed8ac2f210550b9d2c8ab0275cfca2533cee981c84a8b3b3ee6987bafa77"
+        },
+        "operation": "byte-identical copy",
+        "sourceByteEquality": true,
+        "gzipDecompressedSourceEquality": null
+      }
+    },
+    {
+      "targetPath": "verify-and-project.py.txt",
+      "source": {
+        "path": "/home/agent/regelsuche-recovery/architecture/next-accepted-checkpoint-1704/review-packages/pr1704-main-220f3e644202-run-49113224404-a1-skipped-times-v2/verify-and-project.py.txt",
+        "bytes": 49265,
+        "sha256": "63219bd6a0793348ca68638be4671540e1d9606c20fbf489518cfb3abdd582b0"
+      },
+      "target": {
+        "bytes": 49265,
+        "sha256": "63219bd6a0793348ca68638be4671540e1d9606c20fbf489518cfb3abdd582b0"
+      },
+      "operation": "byte-identical repository copy from independently reviewed external package",
+      "sourceByteEquality": true,
+      "priorOriginalEvidenceBinding": {
+        "targetPath": "verify-and-project.py.txt",
+        "source": {
+          "path": "/home/agent/regelsuche-recovery/architecture/reconstructed-checkpoint/verify_checkpoint_skipped_job_times.py",
+          "bytes": 49265,
+          "sha256": "63219bd6a0793348ca68638be4671540e1d9606c20fbf489518cfb3abdd582b0"
+        },
+        "target": {
+          "bytes": 49265,
+          "sha256": "63219bd6a0793348ca68638be4671540e1d9606c20fbf489518cfb3abdd582b0"
+        },
+        "operation": "byte-identical copy",
+        "sourceByteEquality": true,
+        "gzipDecompressedSourceEquality": null
+      }
+    },
+    {
+      "targetPath": "independent-package-review.txt",
+      "source": {
+        "path": "/home/agent/regelsuche-recovery/architecture/adoption-plan-63219/independent-package-review.txt",
+        "bytes": 8511,
+        "sha256": "0b24e1ff851778b897cec2ab404df490d80839eceefe9b877286f64ce4d34d26"
+      },
+      "target": {
+        "bytes": 8511,
+        "sha256": "0b24e1ff851778b897cec2ab404df490d80839eceefe9b877286f64ce4d34d26"
+      },
+      "operation": "byte-identical copy of actual independent pre-adoption review",
+      "sourceByteEquality": true
+    }
+  ],
+  "historyJavaSourceCopies": 0,
+  "additionalMarkdownFileCount": 1,
+  "existingHistoricalAuthorityPreserved": {
+    "acceptedPredecessorCheck": true,
+    "fileCount": 1108,
+    "evidence": {
+      "path": "/home/agent/regelsuche-recovery/architecture/reconstructed-checkpoint/staging/pr1704-main-220f3e644202-run-49113224404-a1-skipped-times-v2/unchanged-policies.json",
+      "bytes": 6976,
+      "sha256": "3845959fed315569f47bc0c0760a0900d99c5743ea84b8636e65e7b9ffcec261"
+    },
+    "repositoryAdoptionCheck": {
+      "performedBy": "adopting agent /root/implement_architecture",
+      "preAdoptionCommit": "500559958a3e162aaa95a086008038ca29dfe603",
+      "existingHistoryFiles": 1108,
+      "preAdoptionPolicyCarrierFiles": 20,
+      "oldHistoryOrPolicyPathsChanged": false,
+      "actualGitScope": "baseline-installation.json#/actualGitChangePathsAtReceiptCreation",
+      "independentFinalDiffReview": null
+    }
+  },
+  "baselineInstalled": true,
+  "installedBaselineSha256": "dbcb53176de8a811176aacf10611cf7134e28466c0aeee6d7e000670e0ae16a7",
+  "byteIdenticalToGeneratedSnapshot": true,
+  "independentAdoptionReview": {
+    "source": {
+      "path": "/home/agent/regelsuche-recovery/architecture/adoption-plan-63219/independent-package-review.txt",
+      "bytes": 8511,
+      "sha256": "0b24e1ff851778b897cec2ab404df490d80839eceefe9b877286f64ce4d34d26"
+    },
+    "retainedPath": "independent-package-review.txt",
+    "reviewOutcome": "CLEARED_WITH_NO_FINDING",
+    "scope": "Source, actual-stage, external-package and existing prose review before this actual installation.",
+    "certifiesLaterInstallation": false
+  },
+  "candidateFreshCi": {
+    "status": "NOT_ESTABLISHED_BY_THIS_CHECKPOINT",
+    "commit": null,
+    "runId": null
+  },
+  "externalEvidence": [
+    {
+      "groupId": "accepted-original-zip",
+      "description": "Original acceptance ZIP for the actually qualified accepted main",
+      "status": "OBSERVED_OWNER_PRIVATE_SAVE_AND_BYTE_IDENTICAL_READBACK",
+      "expectedInputBindingFromPlan": "adoption-plan.json#/externalEvidenceToKeep/0",
+      "sourceEvidenceIdentity": {
+        "kind": "original successful GitHub acceptance artifact",
+        "repository": "carstenartur/Regelsuche",
+        "runId": 49113224404,
+        "artifactId": 16680560333,
+        "acceptedCommit": "220f3e6442026c65bf7e1650c7e4771dd283e4e8",
+        "testedMergeCommit": "583a2b189099be3ab08c507ca003a5564ece6e71",
+        "bytes": 29682072,
+        "sha256": "3c9e95c1aaf82e108388ed7442f7c1c53685daa1afa4d8acaeee8afad3e41bb4"
+      },
+      "retainedCopy": {
+        "provider": "ChatGPT Library",
+        "objectIdentity": {
+          "libraryFileId": "libfile_fde3_f-e3973a2614348191a7566930b3b4bcff_ad233d4c8da88191b9d2f798e9d5afb8",
+          "fileId": "file_0000000053748210b75ff9ca41a48f59",
+          "version": 0,
+          "fileName": "Regelsuche-QA-Maven-Referenz-20261213.zip"
+        },
+        "finalLocation": "/Mathematik ist ein Spiel/Regelsuche-QA-Maven-Referenz-20261213.zip",
+        "memberPath": "accepted/quality-acceptance-evidence.original.zip",
+        "payloadFormat": "original ZIP file bytes",
+        "payloadBytes": 29682072,
+        "payloadSha256": "3c9e95c1aaf82e108388ed7442f7c1c53685daa1afa4d8acaeee8afad3e41bb4",
+        "containerBytes": 29833531,
+        "containerSha256": "74e972e3fc2b425d50f4683bdcd2d8ee03c4b7ea519140a98a6b07902a27c553",
+        "access": {
+          "scope": "OWNER_PRIVATE_AUTHENTICATED",
+          "authorizedPrincipal": "owner through authenticated saved-provider access",
+          "observedAt": "2026-12-13T15:03:49.917159+00:00",
+          "publicAccessEstablished": false
+        },
+        "retention": {
+          "kind": "owner-private saved provider item",
+          "expiryStatus": "not-supplied",
+          "expiresAt": null,
+          "basisReceipt": {
+            "path": "/home/agent/regelsuche-recovery/qa-maven-reference-library-save.json",
+            "bytes": 726,
+            "sha256": "b458c06fc45928fa029a13773bcd73a73078f4eecf1c1c7ff4de3fe1d2b11b40"
+          },
+          "boundary": "Actual successful Library create and exact-version provider readback; provider supplied no retention duration or expiration. No public or indefinite availability claimed."
+        },
+        "savedAt": null,
+        "savedAtBoundary": "Provider supplied no save timestamp; no substitute timestamp is inferred.",
+        "saveReceipt": {
+          "path": "/home/agent/regelsuche-recovery/qa-maven-reference-library-save.json",
+          "bytes": 726,
+          "sha256": "b458c06fc45928fa029a13773bcd73a73078f4eecf1c1c7ff4de3fe1d2b11b40"
+        },
+        "readback": {
+          "observedAt": "2026-12-13T15:03:49.917159+00:00",
+          "retrievedObjectIdentity": {
+            "libraryFileId": "libfile_fde3_f-e3973a2614348191a7566930b3b4bcff_ad233d4c8da88191b9d2f798e9d5afb8",
+            "fileId": "file_0000000053748210b75ff9ca41a48f59",
+            "version": 0,
+            "fileName": "Regelsuche-QA-Maven-Referenz-20261213.zip"
+          },
+          "retrievalReceipt": {
+            "path": "/home/agent/regelsuche-recovery/qa-maven-reference-library-readback.json",
+            "bytes": 32653,
+            "sha256": "a52aaba25cb7686c31f1500ff25a6e747640f24dea509aa98947dfd9c597c110"
+          },
+          "payloadBytes": 29682072,
+          "payloadSha256": "3c9e95c1aaf82e108388ed7442f7c1c53685daa1afa4d8acaeee8afad3e41bb4",
+          "byteIdenticalToOriginalSource": true,
+          "containerBytes": 29833531,
+          "containerSha256": "74e972e3fc2b425d50f4683bdcd2d8ee03c4b7ea519140a98a6b07902a27c553",
+          "memberManifestVerified": true,
+          "memberManifestReceipt": {
+            "path": "/home/agent/regelsuche-recovery/qa-maven-reference-library-readback.json",
+            "bytes": 32653,
+            "sha256": "a52aaba25cb7686c31f1500ff25a6e747640f24dea509aa98947dfd9c597c110"
+          }
+        }
+      },
+      "originSourceAvailability": {
+        "location": "https://api.github.com/repos/carstenartur/Regelsuche/actions/artifacts/16680560333",
+        "accessScope": null,
+        "observedAt": null,
+        "expiresAt": "2027-03-13T13:06:07Z",
+        "publicAccessEstablished": null,
+        "observationReceipt": {
+          "path": "/home/agent/regelsuche-recovery/architecture/reconstructed-checkpoint/staging/pr1704-main-220f3e644202-run-49113224404-a1-skipped-times-v2/original-api-metadata/artifacts.json",
+          "bytes": 15752,
+          "sha256": "9f41a26357c32198d9a79878e2ba6f7032066bf8265ce55a307131e3814f8442"
+        },
+        "observationScope": "Original acquired GitHub artifact metadata; independent private copy described separately."
+      }
+    },
+    {
+      "groupId": "rejected-pr1707-original-zip",
+      "description": "Original failed PR1707 product artifact ZIP",
+      "status": "OBSERVED_OWNER_PRIVATE_SAVE_AND_BYTE_IDENTICAL_READBACK",
+      "expectedInputBindingFromPlan": "adoption-plan.json#/externalEvidenceToKeep/1",
+      "sourceEvidenceIdentity": {
+        "kind": "original failed GitHub Actions product artifact",
+        "repository": "carstenartur/Regelsuche",
+        "runId": 49096209593,
+        "jobId": 151024329887,
+        "artifactId": 16668619129,
+        "originalDecision": "FAILED",
+        "headSha": "ed736abb5a9b158e175585a243c2d525adadaa9b",
+        "bytes": 34346613,
+        "sha256": "2cf198ef0a72c9c35bea8c8c1b2f37c69384e00b4d58829c478445d3c7ded9a4"
+      },
+      "retainedCopy": {
+        "provider": "ChatGPT Library",
+        "objectIdentity": {
+          "libraryFileId": "libfile_fde3_f-60e68f3304a88191a4da5ba19a1d1a66_ad233d4c8da88191b9d2f798e9d5afb8",
+          "fileId": "file_000000002cf881f4be165f71ab355742",
+          "version": 0,
+          "fileName": "Regelsuche-QA-Originalbelege-20261213.zip"
+        },
+        "finalLocation": "/Mathematik ist ein Spiel/Regelsuche-QA-Originalbelege-20261213.zip",
+        "memberPath": "original-pr1707/artifact-16668619129.zip",
+        "payloadFormat": "original ZIP file bytes",
+        "payloadBytes": 34346613,
+        "payloadSha256": "2cf198ef0a72c9c35bea8c8c1b2f37c69384e00b4d58829c478445d3c7ded9a4",
+        "containerBytes": 35033637,
+        "containerSha256": "fa519b88960a58ac92b53692b501e52551fd9df85c3dead692011541293c6973",
+        "access": {
+          "scope": "owner-private",
+          "authorizedPrincipal": "owner through saved-provider access",
+          "observedAt": "2026-12-13T14:07:42.229663+00:00",
+          "publicAccessEstablished": false
+        },
+        "retention": {
+          "kind": "owner-private saved provider item",
+          "expiryStatus": "not-supplied-in-save-receipt",
+          "expiresAt": null,
+          "basisReceipt": {
+            "path": "/home/agent/regelsuche-recovery/qa-originals-library-save.json",
+            "bytes": 726,
+            "sha256": "5351a9ffe72272476bab29e439502b2ba2105adfc0148d60d7ece0090348fc30"
+          },
+          "boundary": "Observed saved-provider item and successful owner readback at the stated time; no indefinite or public availability guarantee."
+        },
+        "savedAt": null,
+        "savedAtBoundary": "The successful provider save receipt contains no save timestamp; archive creation time and readback time are not substituted.",
+        "saveReceipt": {
+          "path": "/home/agent/regelsuche-recovery/qa-originals-library-save.json",
+          "bytes": 726,
+          "sha256": "5351a9ffe72272476bab29e439502b2ba2105adfc0148d60d7ece0090348fc30"
+        },
+        "readback": {
+          "observedAt": "2026-12-13T14:07:42.229663+00:00",
+          "retrievedObjectIdentity": {
+            "libraryFileId": "libfile_fde3_f-60e68f3304a88191a4da5ba19a1d1a66_ad233d4c8da88191b9d2f798e9d5afb8",
+            "fileId": "file_000000002cf881f4be165f71ab355742",
+            "version": 0,
+            "fileName": "Regelsuche-QA-Originalbelege-20261213.zip"
+          },
+          "retrievalReceipt": {
+            "path": "/home/agent/regelsuche-recovery/qa-originals-library-readback.json",
+            "bytes": 10676,
+            "sha256": "9f1813c01b817a4225afae1a00f481355a91bc3113150f7b9a291cd0eb207ac2"
+          },
+          "payloadBytes": 34346613,
+          "payloadSha256": "2cf198ef0a72c9c35bea8c8c1b2f37c69384e00b4d58829c478445d3c7ded9a4",
+          "byteIdenticalToOriginalSource": true,
+          "containerBytes": 35033637,
+          "containerSha256": "fa519b88960a58ac92b53692b501e52551fd9df85c3dead692011541293c6973",
+          "memberManifestVerified": true,
+          "memberManifestReceipt": {
+            "path": "/home/agent/regelsuche-recovery/qa-originals-library-readback.json",
+            "bytes": 10676,
+            "sha256": "9f1813c01b817a4225afae1a00f481355a91bc3113150f7b9a291cd0eb207ac2"
+          }
+        }
+      },
+      "originSourceAvailability": {
+        "location": "https://api.github.com/repos/carstenartur/Regelsuche/actions/artifacts/16668619129",
+        "accessScope": null,
+        "observedAt": null,
+        "expiresAt": "2027-03-13T10:04:57Z",
+        "publicAccessEstablished": null,
+        "observationReceipt": {
+          "path": "/home/agent/regelsuche-recovery/root-store/recoveryArtifacts49096209593.json",
+          "bytes": 16354,
+          "sha256": "4f83f9440c51231b81c0c6e1425308db372d253d227722b3791ce20731a6bca3"
+        },
+        "observationScope": "Archived original artifact API metadata only; no fresh CI availability/access check in this observation.",
+        "expiredFlagAtOriginalMetadataCapture": false,
+        "independentPrivateCopyExpiryInferred": false
+      }
+    },
+    {
+      "groupId": "rejected-pr1707-original-product-log",
+      "description": "Complete original failed PR1707 product job log",
+      "status": "OBSERVED_OWNER_PRIVATE_SAVE_AND_BYTE_IDENTICAL_READBACK",
+      "expectedInputBindingFromPlan": "adoption-plan.json#/externalEvidenceToKeep/2",
+      "sourceEvidenceIdentity": {
+        "kind": "complete decoded original failed product-job log",
+        "runId": 49096209593,
+        "jobId": 151024329887,
+        "originalCheckedOutMerge": "fc9677b3cb8908814243d2507620075665df3d3e",
+        "bytes": 1544132,
+        "sha256": "5b996b6e716e1faff5fbb50b95a164f315bc502496f7b6aad00f89e69e39809b",
+        "originalDecision": "FAILED",
+        "overlap": "This same member also belongs to the complete diagnostic subtree; it is not a second distinct physical payload."
+      },
+      "retainedCopy": {
+        "provider": "ChatGPT Library",
+        "objectIdentity": {
+          "libraryFileId": "libfile_fde3_f-60e68f3304a88191a4da5ba19a1d1a66_ad233d4c8da88191b9d2f798e9d5afb8",
+          "fileId": "file_000000002cf881f4be165f71ab355742",
+          "version": 0,
+          "fileName": "Regelsuche-QA-Originalbelege-20261213.zip"
+        },
+        "finalLocation": "/Mathematik ist ein Spiel/Regelsuche-QA-Originalbelege-20261213.zip",
+        "memberPath": "diagnostic-df6cc35c/original-api/product-job.log",
+        "payloadFormat": "complete original UTF-8 product-job log bytes",
+        "payloadBytes": 1544132,
+        "payloadSha256": "5b996b6e716e1faff5fbb50b95a164f315bc502496f7b6aad00f89e69e39809b",
+        "containerBytes": 35033637,
+        "containerSha256": "fa519b88960a58ac92b53692b501e52551fd9df85c3dead692011541293c6973",
+        "access": {
+          "scope": "owner-private",
+          "authorizedPrincipal": "owner through saved-provider access",
+          "observedAt": "2026-12-13T14:07:42.229663+00:00",
+          "publicAccessEstablished": false
+        },
+        "retention": {
+          "kind": "owner-private saved provider item",
+          "expiryStatus": "not-supplied-in-save-receipt",
+          "expiresAt": null,
+          "basisReceipt": {
+            "path": "/home/agent/regelsuche-recovery/qa-originals-library-save.json",
+            "bytes": 726,
+            "sha256": "5351a9ffe72272476bab29e439502b2ba2105adfc0148d60d7ece0090348fc30"
+          },
+          "boundary": "Observed saved-provider item and successful owner readback at the stated time; no indefinite or public availability guarantee."
+        },
+        "savedAt": null,
+        "savedAtBoundary": "The successful provider save receipt contains no save timestamp; archive creation time and readback time are not substituted.",
+        "saveReceipt": {
+          "path": "/home/agent/regelsuche-recovery/qa-originals-library-save.json",
+          "bytes": 726,
+          "sha256": "5351a9ffe72272476bab29e439502b2ba2105adfc0148d60d7ece0090348fc30"
+        },
+        "readback": {
+          "observedAt": "2026-12-13T14:07:42.229663+00:00",
+          "retrievedObjectIdentity": {
+            "libraryFileId": "libfile_fde3_f-60e68f3304a88191a4da5ba19a1d1a66_ad233d4c8da88191b9d2f798e9d5afb8",
+            "fileId": "file_000000002cf881f4be165f71ab355742",
+            "version": 0,
+            "fileName": "Regelsuche-QA-Originalbelege-20261213.zip"
+          },
+          "retrievalReceipt": {
+            "path": "/home/agent/regelsuche-recovery/qa-originals-library-readback.json",
+            "bytes": 10676,
+            "sha256": "9f1813c01b817a4225afae1a00f481355a91bc3113150f7b9a291cd0eb207ac2"
+          },
+          "payloadBytes": 1544132,
+          "payloadSha256": "5b996b6e716e1faff5fbb50b95a164f315bc502496f7b6aad00f89e69e39809b",
+          "byteIdenticalToOriginalSource": true,
+          "containerBytes": 35033637,
+          "containerSha256": "fa519b88960a58ac92b53692b501e52551fd9df85c3dead692011541293c6973",
+          "memberManifestVerified": true,
+          "memberManifestReceipt": {
+            "path": "/home/agent/regelsuche-recovery/qa-originals-library-readback.json",
+            "bytes": 10676,
+            "sha256": "9f1813c01b817a4225afae1a00f481355a91bc3113150f7b9a291cd0eb207ac2"
+          }
+        }
+      },
+      "originSourceAvailability": {
+        "location": "https://api.github.com/repos/carstenartur/Regelsuche/actions/jobs/151024329887/logs",
+        "accessScope": null,
+        "observedAt": null,
+        "expiresAt": null,
+        "publicAccessEstablished": null,
+        "observationReceipt": {
+          "path": "/home/agent/regelsuche-recovery/architecture/diagnostic-df6cc35c/original-ci-source-binding.json",
+          "bytes": 4907,
+          "sha256": "20fa997af20cdf5a8f98bfd4c8f78fead68f37582d1e5fcb5e92d6132fca85ff"
+        },
+        "observationScope": "Original source endpoint and retained source binding; no current CI-log access or expiry claim."
+      }
+    },
+    {
+      "groupId": "df6-cardinality-diagnostic-bundle",
+      "description": "Complete separately retained df6 diagnostic bundle, never acceptance evidence",
+      "status": "OBSERVED_OWNER_PRIVATE_SAVE_AND_COMPLETE_MEMBER_READBACK",
+      "expectedInputBindingFromPlan": "adoption-plan.json#/externalEvidenceToKeep/3",
+      "sourceEvidenceIdentity": {
+        "kind": "complete saved diagnostic directory subtree",
+        "scope": "DIAGNOSTIC ONLY",
+        "sourceCommit": "df6cc35ca5f37b7db9b7c3aa9c94dcd05f74d54a",
+        "sourceTree": "813bcb5b0c3aa61238140ce3324aaa3b634249c6",
+        "diagnosisSha256": "709a0c0f08e95573f12cae0d3a7358691393c5172afb7ea5449c282cf35abfac",
+        "memberCount": 47,
+        "scopeBoundary": "Complete original diagnostic directory, including original API/log, scanner sources, compiled diagnostic classes and all receipts; externally referenced runtime JARs/probe source remain references, not falsely claimed additional archive members."
+      },
+      "retainedCopy": {
+        "provider": "ChatGPT Library",
+        "objectIdentity": {
+          "libraryFileId": "libfile_fde3_f-60e68f3304a88191a4da5ba19a1d1a66_ad233d4c8da88191b9d2f798e9d5afb8",
+          "fileId": "file_000000002cf881f4be165f71ab355742",
+          "version": 0,
+          "fileName": "Regelsuche-QA-Originalbelege-20261213.zip"
+        },
+        "finalLocation": "/Mathematik ist ein Spiel/Regelsuche-QA-Originalbelege-20261213.zip",
+        "memberPath": "diagnostic-df6cc35c/",
+        "payloadFormat": "directory subtree inside the shared saved ZIP",
+        "payloadBytes": 4240731,
+        "payloadSha256": null,
+        "containerBytes": 35033637,
+        "containerSha256": "fa519b88960a58ac92b53692b501e52551fd9df85c3dead692011541293c6973",
+        "access": {
+          "scope": "owner-private",
+          "authorizedPrincipal": "owner through saved-provider access",
+          "observedAt": "2026-12-13T14:07:42.229663+00:00",
+          "publicAccessEstablished": false
+        },
+        "retention": {
+          "kind": "owner-private saved provider item",
+          "expiryStatus": "not-supplied-in-save-receipt",
+          "expiresAt": null,
+          "basisReceipt": {
+            "path": "/home/agent/regelsuche-recovery/qa-originals-library-save.json",
+            "bytes": 726,
+            "sha256": "5351a9ffe72272476bab29e439502b2ba2105adfc0148d60d7ece0090348fc30"
+          },
+          "boundary": "Observed saved-provider item and successful owner readback at the stated time; no indefinite or public availability guarantee."
+        },
+        "savedAt": null,
+        "savedAtBoundary": "The successful provider save receipt contains no save timestamp; archive creation time and readback time are not substituted.",
+        "saveReceipt": {
+          "path": "/home/agent/regelsuche-recovery/qa-originals-library-save.json",
+          "bytes": 726,
+          "sha256": "5351a9ffe72272476bab29e439502b2ba2105adfc0148d60d7ece0090348fc30"
+        },
+        "readback": {
+          "observedAt": "2026-12-13T14:07:42.229663+00:00",
+          "retrievedObjectIdentity": {
+            "libraryFileId": "libfile_fde3_f-60e68f3304a88191a4da5ba19a1d1a66_ad233d4c8da88191b9d2f798e9d5afb8",
+            "fileId": "file_000000002cf881f4be165f71ab355742",
+            "version": 0,
+            "fileName": "Regelsuche-QA-Originalbelege-20261213.zip"
+          },
+          "retrievalReceipt": {
+            "path": "/home/agent/regelsuche-recovery/qa-originals-library-readback.json",
+            "bytes": 10676,
+            "sha256": "9f1813c01b817a4225afae1a00f481355a91bc3113150f7b9a291cd0eb207ac2"
+          },
+          "payloadBytes": 4240731,
+          "payloadSha256": null,
+          "byteIdenticalToOriginalSource": true,
+          "containerBytes": 35033637,
+          "containerSha256": "fa519b88960a58ac92b53692b501e52551fd9df85c3dead692011541293c6973",
+          "memberManifestVerified": true,
+          "memberManifestReceipt": {
+            "path": "/home/agent/regelsuche-recovery/qa-originals-library-readback.json",
+            "bytes": 10676,
+            "sha256": "9f1813c01b817a4225afae1a00f481355a91bc3113150f7b9a291cd0eb207ac2"
+          },
+          "payloadSha256Status": "directory identity verified member-by-member; no invented standalone ZIP/hash",
+          "diagnosticSubsetManifestSha256": "5c9d741b2f10c235f10ebdbadf265184513d59856e84ad5a016d267512923a9d",
+          "verifiedMemberCount": 47
+        },
+        "payloadBytesMeaning": "sum of the 47 original uncompressed member lengths",
+        "payloadSha256Status": "not-applicable-to-a-directory-byte-stream; exact identity is container SHA plus prefix plus complete member manifest",
+        "payloadManifest": {
+          "pathWithinSavedContainer": "archive-inventory.json",
+          "bytes": 10202,
+          "sha256": "06d1261c6092313e1f42b28da8aa5a86a5019a3e08a0ea42ea682ec376a5dd4b",
+          "diagnosticPrefix": "diagnostic-df6cc35c/",
+          "diagnosticMemberCount": 47,
+          "diagnosticUncompressedMemberBytes": 4240731,
+          "diagnosticSubsetManifestSha256": "5c9d741b2f10c235f10ebdbadf265184513d59856e84ad5a016d267512923a9d",
+          "diagnosticSubsetManifestEncoding": "UTF-8 JSON array, entries sorted by path, object keys sorted, compact separators, ensure_ascii=False, no terminal newline",
+          "members": [
+            {
+              "path": "diagnostic-df6cc35c/README.md",
+              "bytes": 7098,
+              "sha256": "f0529e843e3f8532f6dd7ffd2d28a528cac01ae6b0e460a5bc3bbd39dbf66cbd"
+            },
+            {
+              "path": "diagnostic-df6cc35c/combined-root-all-changed-path-contributions.json",
+              "bytes": 56114,
+              "sha256": "3cf1f07d38f7036e9f3b56498f99c1af749d4f49e86059906762ad229487202b"
+            },
+            {
+              "path": "diagnostic-df6cc35c/combined-root-native-probe.log",
+              "bytes": 248,
+              "sha256": "400dc842f0ad0d011b5f918954f9dabbf20a07a6f193a8777bf401480e8566cc"
+            },
+            {
+              "path": "diagnostic-df6cc35c/combined-root-partial-native-cardinality.json",
+              "bytes": 39302,
+              "sha256": "50f5972e0f3e7c494d62e30b55a912aae0f4deaf4e5d655a8a3cb939802bfbca"
+            },
+            {
+              "path": "diagnostic-df6cc35c/combined-root-source-bindings.json",
+              "bytes": 102187,
+              "sha256": "f08dfabffc1fed54e8652ed60234cc4aadfafd5182b0f44ce2011d21a5967d04"
+            },
+            {
+              "path": "diagnostic-df6cc35c/commands.json",
+              "bytes": 6045,
+              "sha256": "f0e2f3b52aec0457836e0f2917bbcad5f23fc680b50b166c1d62c4e2b378916f"
+            },
+            {
+              "path": "diagnostic-df6cc35c/compile-unchanged-native-probe.log",
+              "bytes": 180,
+              "sha256": "a066953da1ded704cc608fc8de925d4d81d214106f3a94f876fd1f65b164944f"
+            },
+            {
+              "path": "diagnostic-df6cc35c/diagnose.py",
+              "bytes": 18754,
+              "sha256": "7676674c35aa4ae3905a494a59cc57ad426a53c1a9be25b2dd8e24c538bf6628"
+            },
+            {
+              "path": "diagnostic-df6cc35c/diagnose.stderr.log",
+              "bytes": 0,
+              "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            },
+            {
+              "path": "diagnostic-df6cc35c/diagnose.stdout.log",
+              "bytes": 1646,
+              "sha256": "6c051c9258c1386240def0efd285746c85fcdb3db0073184c6e083f95802231f"
+            },
+            {
+              "path": "diagnostic-df6cc35c/diagnosis.json",
+              "bytes": 13360,
+              "sha256": "709a0c0f08e95573f12cae0d3a7358691393c5172afb7ea5449c282cf35abfac"
+            },
+            {
+              "path": "diagnostic-df6cc35c/native-carrier-sources/ReleasedAiKnowledgeExtractor.java",
+              "bytes": 5946,
+              "sha256": "a2c465a95b3d26d1f8e0d3c80036723dee8f5b76ec76861fe0bfb38ca7629299"
+            },
+            {
+              "path": "diagnostic-df6cc35c/native-carrier-sources/ReleasedAiKnowledgeJar.java",
+              "bytes": 5680,
+              "sha256": "130f3d49abaac565a64a0d0df2da5c11e9a4c2a6608ee9a81dc6869f735c2bf7"
+            },
+            {
+              "path": "diagnostic-df6cc35c/native-classes/de/regelsuche/quality/knowledge/ReleasedAiKnowledgeExtractor.class",
+              "bytes": 10187,
+              "sha256": "d71a0de6839b5257aa130510573b7db346e8292262ff1fd2dd5de53eea38ac17"
+            },
+            {
+              "path": "diagnostic-df6cc35c/native-classes/de/regelsuche/quality/knowledge/ReleasedAiKnowledgeJar.class",
+              "bytes": 9842,
+              "sha256": "77d39fe5dd3f80cbad0c278112acdd919a1df4a728ff3b81e62f7b45bac0d8c1"
+            },
+            {
+              "path": "diagnostic-df6cc35c/native-classes/org/aiknowledge/core/NativeCardinalityProbe.class",
+              "bytes": 8929,
+              "sha256": "3c32e16cad0b029ff637ef4e06f6dc92ab65f607da5cd58c400cf3bc551dbe3b"
+            },
+            {
+              "path": "diagnostic-df6cc35c/native-manifest-crosscheck.json",
+              "bytes": 5371,
+              "sha256": "bd10036db39bccf5345130ead8d21d6a0bfa82a3205564175b0d7c9bb70d2eb5"
+            },
+            {
+              "path": "diagnostic-df6cc35c/native-manifest-crosscheck.log",
+              "bytes": 598,
+              "sha256": "4a7e1f6d4c301fe02c2380b8012081f19d0b2a73baa24c529600409dc4183887"
+            },
+            {
+              "path": "diagnostic-df6cc35c/native-runtime-binding.json",
+              "bytes": 3328,
+              "sha256": "265a846cfc1c1d2208a10ec5cf94a79c30c38b2e0662e80c0c5557215dccbc90"
+            },
+            {
+              "path": "diagnostic-df6cc35c/native-source-authorities/MavenMetadata.java",
+              "bytes": 1890,
+              "sha256": "6b2d2d091a1be23299e3d50e90c85eac528dfec88076c8bb1613b03f16c97509"
+            },
+            {
+              "path": "diagnostic-df6cc35c/native-source-authorities/MavenMetadata.java.source-binding.json",
+              "bytes": 345,
+              "sha256": "63c885cd74835dbb74c5e9f56d20c1ce368b8315f2e679af3c05e858b7a96106"
+            },
+            {
+              "path": "diagnostic-df6cc35c/native-source-authorities/ReportAnalyzer.java",
+              "bytes": 23439,
+              "sha256": "7d7bc7cd0220a5424c287c1c019d3bf488c578b81f3a303633cbd85ee13bd700"
+            },
+            {
+              "path": "diagnostic-df6cc35c/native-source-authorities/ReportAnalyzer.java.source-binding.json",
+              "bytes": 347,
+              "sha256": "fefeee134684ea447d76fa71f9fcc66c271ad1d06d7c187c68189ae4b55279c0"
+            },
+            {
+              "path": "diagnostic-df6cc35c/native-source-authorities/javabasic/BasicJavaKnowledgeProvider.java",
+              "bytes": 6479,
+              "sha256": "82ab795881d5ab31462cc9917052748c53a5de3109b93a76cf8511cced5ddbda"
+            },
+            {
+              "path": "diagnostic-df6cc35c/native-source-authorities/javabasic/BasicJavaKnowledgeProvider.java.source-binding.json",
+              "bytes": 368,
+              "sha256": "e41464d4a06496e6f2eabf5a34e41070312eee37f1dce6b3a062a838101b3bc5"
+            },
+            {
+              "path": "diagnostic-df6cc35c/native-source-authorities/repositoryscan/BuildModuleScanner.java",
+              "bytes": 2172,
+              "sha256": "40a1ed66aa88077594609508dc3a7bc349f00855fd8c0c0e70ca349b01a735a0"
+            },
+            {
+              "path": "diagnostic-df6cc35c/native-source-authorities/repositoryscan/BuildModuleScanner.java.source-binding.json",
+              "bytes": 365,
+              "sha256": "76367e3ca8e26fbbfca592ee97b7db107205f57d62b053a56f5c918ea1c77cd5"
+            },
+            {
+              "path": "diagnostic-df6cc35c/native-source-authorities/repositoryscan/MarkdownDocumentScanner.java",
+              "bytes": 1186,
+              "sha256": "9695c6cd432f68f3b9f74b416eba4a7540307fe73b80213de48b3ebd5eb16ed1"
+            },
+            {
+              "path": "diagnostic-df6cc35c/native-source-authorities/repositoryscan/MarkdownDocumentScanner.java.source-binding.json",
+              "bytes": 370,
+              "sha256": "23d6f89c7b476e8990de5124a4bd4792df99ba94e328e7ab7ac8b1818a3ed097"
+            },
+            {
+              "path": "diagnostic-df6cc35c/native-source-authorities/repositoryscan/RepositoryFileInventoryScanner.java",
+              "bytes": 2441,
+              "sha256": "b89b02132c1f4f4fc753ef3bbe7b4752a8696dc9b3a12d1c37b79052a56756e0"
+            },
+            {
+              "path": "diagnostic-df6cc35c/native-source-authorities/repositoryscan/RepositoryFileInventoryScanner.java.source-binding.json",
+              "bytes": 377,
+              "sha256": "22e04108cbb664bfd4eff12bd09b61e0a946c351b635cc0a68f168165b14a0fd"
+            },
+            {
+              "path": "diagnostic-df6cc35c/original-api/product-job.log",
+              "bytes": 1544132,
+              "sha256": "5b996b6e716e1faff5fbb50b95a164f315bc502496f7b6aad00f89e69e39809b"
+            },
+            {
+              "path": "diagnostic-df6cc35c/original-api/tested-merge.json",
+              "bytes": 1328071,
+              "sha256": "2e0f120c5a46732fd6768a42a4bbdfd7fba99e04614c7175ae6d4eed442afeab"
+            },
+            {
+              "path": "diagnostic-df6cc35c/original-api/workflow-jobs.json",
+              "bytes": 50879,
+              "sha256": "92fe5f582ec67ffe580bf6a40640189c60d57e36917836bab007a59333fd94ce"
+            },
+            {
+              "path": "diagnostic-df6cc35c/original-api/workflow-run.json",
+              "bytes": 13952,
+              "sha256": "a4d06c59fd9cd2a53e6ea0cf61535fd48c5f375de8789e985412cd42490d1c20"
+            },
+            {
+              "path": "diagnostic-df6cc35c/original-ci-reference.json",
+              "bytes": 636222,
+              "sha256": "f5d197eec5eca9c5a9151edd0625f32fa9c52dc0bc8f05ed503b440420f3a6ed"
+            },
+            {
+              "path": "diagnostic-df6cc35c/original-ci-source-binding.json",
+              "bytes": 4907,
+              "sha256": "20fa997af20cdf5a8f98bfd4c8f78fead68f37582d1e5fcb5e92d6132fca85ff"
+            },
+            {
+              "path": "diagnostic-df6cc35c/original-pr1707-native-probe.log",
+              "bytes": 250,
+              "sha256": "76326cd61c0d31adcf2d4600eba916602d12cfabc0fb952ccb93ab5c6af803ee"
+            },
+            {
+              "path": "diagnostic-df6cc35c/original-pr1707-partial-native-cardinality.json",
+              "bytes": 37442,
+              "sha256": "bac4d31227c801a3aaec4d2c17e558329f6404844628665e8f85caae8e954a91"
+            },
+            {
+              "path": "diagnostic-df6cc35c/original-pr1707-source-bindings.json",
+              "bytes": 82060,
+              "sha256": "2cb3f4f40d27479fb7fa26e4012859ec5aaa901c5ef29cc14dfc6335bf618e75"
+            },
+            {
+              "path": "diagnostic-df6cc35c/outer-process-receipt.json",
+              "bytes": 1042,
+              "sha256": "651915e92df172d4ccb7b7f8731aafdb3ba72f850366009ad3af77b4323d0c93"
+            },
+            {
+              "path": "diagnostic-df6cc35c/pr1704-test-merge-all-changed-path-contributions.json",
+              "bytes": 95432,
+              "sha256": "1a2c0f8df1052fcee390aa2574a5f70064ed98e6fc335b93cee82e2fff574efa"
+            },
+            {
+              "path": "diagnostic-df6cc35c/pr1704-test-merge-native-probe.log",
+              "bytes": 252,
+              "sha256": "30cf8dfadb8a7155b5b009cf93f8e97cbbfe06ca5b92d123b54f6f511e83bc21"
+            },
+            {
+              "path": "diagnostic-df6cc35c/pr1704-test-merge-partial-native-cardinality.json",
+              "bytes": 35605,
+              "sha256": "ac939e9efbaf5700f0b3684fb00713acf99c8e64c592868a057e3305c1a5b39b"
+            },
+            {
+              "path": "diagnostic-df6cc35c/pr1704-test-merge-source-bindings.json",
+              "bytes": 73659,
+              "sha256": "fd17fe40b052c1b5ddd2ad12c80323329f94dbf44fcf21b68e10dd9e9956e862"
+            },
+            {
+              "path": "diagnostic-df6cc35c/temporary-tree-cleanup.json",
+              "bytes": 209,
+              "sha256": "e5f7022045b9ff2a25d10fa34ae6c46626f5b7f55d80e08f8c2b8cc38098c085"
+            },
+            {
+              "path": "diagnostic-df6cc35c/verify_diagnostic_manifests.py",
+              "bytes": 2023,
+              "sha256": "d2ac68a2d99fee3bc2faed55f85800701fcaea257dbd85241b8673caa903490a"
+            }
+          ]
+        }
+      },
+      "originSourceAvailability": {
+        "location": "/home/agent/regelsuche-recovery/architecture/diagnostic-df6cc35c",
+        "accessScope": "local preparation input",
+        "observedAt": null,
+        "expiresAt": null,
+        "publicAccessEstablished": false,
+        "observationReceipt": {
+          "path": "/home/agent/regelsuche-recovery/architecture/diagnostic-df6cc35c/diagnosis.json",
+          "bytes": 13360,
+          "sha256": "709a0c0f08e95573f12cae0d3a7358691393c5172afb7ea5449c282cf35abfac"
+        },
+        "observationScope": "Original local preparation path identifies the input; availability of the saved provider copy is recorded separately above."
+      }
+    },
+    {
+      "groupId": "actual-verifier-stage-bundle",
+      "description": "Complete successful and failed stages, both Root invocations, verifier/control sources and timing review",
+      "status": "OBSERVED_OWNER_PRIVATE_SAVE_AND_COMPLETE_MEMBER_READBACK",
+      "expectedInputBindingFromPlan": "adoption-plan.json#/externalEvidenceToKeep/4",
+      "sourceEvidenceIdentity": {
+        "kind": "complete actual verifier evidence bundle",
+        "successfulStageName": "pr1704-main-220f3e644202-run-49113224404-a1-skipped-times-v2",
+        "successfulStageVerification": {
+          "path": "/home/agent/regelsuche-recovery/architecture/reconstructed-checkpoint/staging/pr1704-main-220f3e644202-run-49113224404-a1-skipped-times-v2/verification.json",
+          "bytes": 892,
+          "sha256": "5ac8d12d2f95601a3027fb52a45474a5f2eb7707f28a151d0fdc3bf2ed1d8f9c"
+        },
+        "failedStageName": "pr1704-main-220f3e644202-run-49113224404-a1",
+        "failedStageVerification": {
+          "path": "/home/agent/regelsuche-recovery/architecture/reconstructed-checkpoint/staging/pr1704-main-220f3e644202-run-49113224404-a1/verification.json",
+          "bytes": 808,
+          "sha256": "fedf65764cd514d65503550767a966652a9864f3e77cb76dfc6c1b29feff0c51"
+        },
+        "failedStageIsCheckpointAuthority": false,
+        "successfulRootInvocation": {
+          "path": "/home/agent/regelsuche-recovery/architecture/next-accepted-checkpoint-1704/root-execution/pr1704-main-220f3e644202-run-49113224404-a1-skipped-times-v2/root-direct-cli-receipt.json",
+          "bytes": 4151,
+          "sha256": "a9da1cae65c2125ae71e6cd462048b10db2a8a281e6f6b40356aefc62eb75440"
+        },
+        "failedRootInvocation": {
+          "path": "/home/agent/regelsuche-recovery/architecture/next-accepted-checkpoint-1704/root-execution/pr1704-main-220f3e644202-run-49113224404-a1/root-direct-cli-receipt.json",
+          "bytes": 3295,
+          "sha256": "458be3e867c5359d5a53ca94c5cd3ae511df3d4d1c600a9e1b831d317a99d9f1"
+        },
+        "memberCount": 77
+      },
+      "retainedCopy": {
+        "provider": "ChatGPT Library",
+        "objectIdentity": {
+          "libraryFileId": "libfile_fde3_f-e3973a2614348191a7566930b3b4bcff_ad233d4c8da88191b9d2f798e9d5afb8",
+          "fileId": "file_0000000053748210b75ff9ca41a48f59",
+          "version": 0,
+          "fileName": "Regelsuche-QA-Maven-Referenz-20261213.zip"
+        },
+        "finalLocation": "/Mathematik ist ein Spiel/Regelsuche-QA-Maven-Referenz-20261213.zip",
+        "memberPath": "verifier/",
+        "payloadFormat": "directory subtree inside shared saved ZIP",
+        "payloadBytes": 996858,
+        "payloadSha256": null,
+        "containerBytes": 29833531,
+        "containerSha256": "74e972e3fc2b425d50f4683bdcd2d8ee03c4b7ea519140a98a6b07902a27c553",
+        "access": {
+          "scope": "OWNER_PRIVATE_AUTHENTICATED",
+          "authorizedPrincipal": "owner through authenticated saved-provider access",
+          "observedAt": "2026-12-13T15:03:49.917159+00:00",
+          "publicAccessEstablished": false
+        },
+        "retention": {
+          "kind": "owner-private saved provider item",
+          "expiryStatus": "not-supplied",
+          "expiresAt": null,
+          "basisReceipt": {
+            "path": "/home/agent/regelsuche-recovery/qa-maven-reference-library-save.json",
+            "bytes": 726,
+            "sha256": "b458c06fc45928fa029a13773bcd73a73078f4eecf1c1c7ff4de3fe1d2b11b40"
+          },
+          "boundary": "Actual successful Library create and exact-version provider readback; provider supplied no retention duration or expiration. No public or indefinite availability claimed."
+        },
+        "savedAt": null,
+        "savedAtBoundary": "Provider supplied no save timestamp; no substitute timestamp is inferred.",
+        "saveReceipt": {
+          "path": "/home/agent/regelsuche-recovery/qa-maven-reference-library-save.json",
+          "bytes": 726,
+          "sha256": "b458c06fc45928fa029a13773bcd73a73078f4eecf1c1c7ff4de3fe1d2b11b40"
+        },
+        "readback": {
+          "observedAt": "2026-12-13T15:03:49.917159+00:00",
+          "retrievedObjectIdentity": {
+            "libraryFileId": "libfile_fde3_f-e3973a2614348191a7566930b3b4bcff_ad233d4c8da88191b9d2f798e9d5afb8",
+            "fileId": "file_0000000053748210b75ff9ca41a48f59",
+            "version": 0,
+            "fileName": "Regelsuche-QA-Maven-Referenz-20261213.zip"
+          },
+          "retrievalReceipt": {
+            "path": "/home/agent/regelsuche-recovery/qa-maven-reference-library-readback.json",
+            "bytes": 32653,
+            "sha256": "a52aaba25cb7686c31f1500ff25a6e747640f24dea509aa98947dfd9c597c110"
+          },
+          "payloadBytes": 996858,
+          "payloadSha256": null,
+          "byteIdenticalToOriginalSource": true,
+          "containerBytes": 29833531,
+          "containerSha256": "74e972e3fc2b425d50f4683bdcd2d8ee03c4b7ea519140a98a6b07902a27c553",
+          "memberManifestVerified": true,
+          "memberManifestReceipt": {
+            "path": "/home/agent/regelsuche-recovery/qa-maven-reference-library-readback.json",
+            "bytes": 32653,
+            "sha256": "a52aaba25cb7686c31f1500ff25a6e747640f24dea509aa98947dfd9c597c110"
+          }
+        },
+        "payloadSha256Status": "No standalone directory byte-stream hash; identity is container SHA, prefix and complete member manifest.",
+        "payloadManifest": {
+          "members": [
+            {
+              "path": "verifier/invocations/failed-original-timing-check/pre-invocation.json",
+              "bytes": 1766,
+              "sha256": "e934bb90f7bb0b6db763dbf41f7eadd23370852c4d41b58126e7de25f7ea29b8"
+            },
+            {
+              "path": "verifier/invocations/failed-original-timing-check/root-direct-cli-receipt.json",
+              "bytes": 3295,
+              "sha256": "458be3e867c5359d5a53ca94c5cd3ae511df3d4d1c600a9e1b831d317a99d9f1"
+            },
+            {
+              "path": "verifier/invocations/failed-original-timing-check/root-verifier-stderr.log",
+              "bytes": 102,
+              "sha256": "806b8a0825900aebab972ecd70d5cf923d7eb32c3bae810a9cd6c74f7ce866e7"
+            },
+            {
+              "path": "verifier/invocations/failed-original-timing-check/root-verifier-stdout.log",
+              "bytes": 0,
+              "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            },
+            {
+              "path": "verifier/invocations/failed-original-timing-check/tool-observation.json",
+              "bytes": 306,
+              "sha256": "8f8f12ef5c0854896b4bf6dbb230021a18ddda40e772733458893654cdf4c609"
+            },
+            {
+              "path": "verifier/invocations/verified-skipped-time-correction/pre-invocation.json",
+              "bytes": 1870,
+              "sha256": "612e4f0a9a16226bf39298d4fa5ecd2abf3125dfb92e1867ae91c0150581f0eb"
+            },
+            {
+              "path": "verifier/invocations/verified-skipped-time-correction/root-direct-cli-receipt.json",
+              "bytes": 4151,
+              "sha256": "a9da1cae65c2125ae71e6cd462048b10db2a8a281e6f6b40356aefc62eb75440"
+            },
+            {
+              "path": "verifier/invocations/verified-skipped-time-correction/root-verifier-stderr.log",
+              "bytes": 0,
+              "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            },
+            {
+              "path": "verifier/invocations/verified-skipped-time-correction/root-verifier-stdout.log",
+              "bytes": 215,
+              "sha256": "d734ed8ac2f210550b9d2c8ab0275cfca2533cee981c84a8b3b3ee6987bafa77"
+            },
+            {
+              "path": "verifier/sources/prepare_inputs.py",
+              "bytes": 2032,
+              "sha256": "899f9803ef0ca78062563378a6a1fc77af7596b18f6e089d866a4beea68c3c5f"
+            },
+            {
+              "path": "verifier/sources/prepared-rules.json",
+              "bytes": 10225,
+              "sha256": "af55421683d512a8ed99ce5adaf0f162842830a70e3c0a042ac961a788ddfff4"
+            },
+            {
+              "path": "verifier/sources/run_regression_red_control.py",
+              "bytes": 1129,
+              "sha256": "94da5a6e3b1b561d6826e0adbe74667f03d28a4530153185ac11c32fd3937723"
+            },
+            {
+              "path": "verifier/sources/test_verify_checkpoint.py",
+              "bytes": 26474,
+              "sha256": "4299663830d205ff96b24585298fd3c565b0effc079d834f3216a4a0f7df7e03"
+            },
+            {
+              "path": "verifier/sources/test_verify_checkpoint_skipped_job_times.py",
+              "bytes": 4839,
+              "sha256": "cb211f6dbfc4802d4845c902d58de8cad1c93738e4a41adfbf02afc5607e27f8"
+            },
+            {
+              "path": "verifier/sources/verify_checkpoint.py",
+              "bytes": 48898,
+              "sha256": "66c51bd2803ff0a6e6429b7f4df1698e4796f3f9a1801022b0e706a411b90217"
+            },
+            {
+              "path": "verifier/sources/verify_checkpoint_skipped_job_times.py",
+              "bytes": 49265,
+              "sha256": "63219bd6a0793348ca68638be4671540e1d9606c20fbf489518cfb3abdd582b0"
+            },
+            {
+              "path": "verifier/stages/failed-original-timing-check/original-api-metadata/acceptedCommit.json",
+              "bytes": 2792,
+              "sha256": "5f50962c10c48b8cbb74d93cf7a725efe6de4d4ca913bdd248ae62707b4262e5"
+            },
+            {
+              "path": "verifier/stages/failed-original-timing-check/original-api-metadata/artifacts.json",
+              "bytes": 15752,
+              "sha256": "9f41a26357c32198d9a79878e2ba6f7032066bf8265ce55a307131e3814f8442"
+            },
+            {
+              "path": "verifier/stages/failed-original-timing-check/original-api-metadata/checkRuns.json",
+              "bytes": 76590,
+              "sha256": "b090a4270848b312f02a6ae417c9863c248eb5536ed3413ab68e339adfe2ee4b"
+            },
+            {
+              "path": "verifier/stages/failed-original-timing-check/original-api-metadata/jobs.json",
+              "bytes": 51280,
+              "sha256": "a66066d4e11b7a768d9c51a25421658397df1e7fd14c6b6ba397b3ddf6bc8f6d"
+            },
+            {
+              "path": "verifier/stages/failed-original-timing-check/original-api-metadata/mainRef.json",
+              "bytes": 344,
+              "sha256": "24317bac31332171ea80e951d58b196fe7e3459fd96d0b54b10d6b99e02c1dd6"
+            },
+            {
+              "path": "verifier/stages/failed-original-timing-check/original-api-metadata/pullRequest.json",
+              "bytes": 24225,
+              "sha256": "ed93cb8cbf60797127e90e4c0c7784b30f408286b3a7516bb3aed98da3d27ffd"
+            },
+            {
+              "path": "verifier/stages/failed-original-timing-check/original-api-metadata/testedMergeCommit.json",
+              "bytes": 2664,
+              "sha256": "59b86e95c37935d8b9ecde2a8f62dc251c9c0618b60a4d4446f5dfa3de828a16"
+            },
+            {
+              "path": "verifier/stages/failed-original-timing-check/original-api-metadata/workflowRun.json",
+              "bytes": 13235,
+              "sha256": "f2d10cf8a6a2f8c91dbe9c26ded7f453329c9a6b46ab64be8071e74108b00224"
+            },
+            {
+              "path": "verifier/stages/failed-original-timing-check/original-request.json",
+              "bytes": 1649,
+              "sha256": "ce956c2c56a759a8f00e77f3b785b2850d21d2d8634b5ae056bc805ec43eaefd"
+            },
+            {
+              "path": "verifier/stages/failed-original-timing-check/prepared-rules.json",
+              "bytes": 10225,
+              "sha256": "af55421683d512a8ed99ce5adaf0f162842830a70e3c0a042ac961a788ddfff4"
+            },
+            {
+              "path": "verifier/stages/failed-original-timing-check/source-parity.json",
+              "bytes": 983,
+              "sha256": "104196b1b1c085d8202494e3e5850de46a29bb66bcf4914af172a05474e8deb7"
+            },
+            {
+              "path": "verifier/stages/failed-original-timing-check/verification.json",
+              "bytes": 808,
+              "sha256": "fedf65764cd514d65503550767a966652a9864f3e77cb76dfc6c1b29feff0c51"
+            },
+            {
+              "path": "verifier/stages/failed-original-timing-check/verified-runtime-inputs.json",
+              "bytes": 3011,
+              "sha256": "03054962d1676d49fc946f53997db6d7fa6b7e9cbf80372c56ffe93f3fa87826"
+            },
+            {
+              "path": "verifier/stages/verified-skipped-time-correction/accepted-index.json.gz",
+              "bytes": 88666,
+              "sha256": "dcb87f4b0d8c86da860c84e77a7af23a68ae6d6475d4680a493f0bb1ae085496"
+            },
+            {
+              "path": "verifier/stages/verified-skipped-time-correction/accepted-trend.json",
+              "bytes": 2038,
+              "sha256": "fbaf2c71618e106cf7848bda0fccd5a2bae4f1de1c354a87600823b2d4e5b386"
+            },
+            {
+              "path": "verifier/stages/verified-skipped-time-correction/artifact-verification.json",
+              "bytes": 233338,
+              "sha256": "80d49eda1375d51294fd545845082257e10e34563ae044c3d9c32a77723c3b24"
+            },
+            {
+              "path": "verifier/stages/verified-skipped-time-correction/ci-qualification.json",
+              "bytes": 1304,
+              "sha256": "947babd8c88cc7ea260c9bd41d3d44d10a395572448045569c523fc442c7792f"
+            },
+            {
+              "path": "verifier/stages/verified-skipped-time-correction/metrics-snapshot.json",
+              "bytes": 341,
+              "sha256": "dbcb53176de8a811176aacf10611cf7134e28466c0aeee6d7e000670e0ae16a7"
+            },
+            {
+              "path": "verifier/stages/verified-skipped-time-correction/native-inputs/check.json",
+              "bytes": 10188,
+              "sha256": "10f5ff9d60484053f56019807d7d0562a27b7769166f6071b1e4de867f4edb29"
+            },
+            {
+              "path": "verifier/stages/verified-skipped-time-correction/native-inputs/complexity.json",
+              "bytes": 20893,
+              "sha256": "9e5100dbb726972d008fa57ac4b4ff88f408dd04c26499abe74c3d7c2736df87"
+            },
+            {
+              "path": "verifier/stages/verified-skipped-time-correction/native-inputs/index.json",
+              "bytes": 212,
+              "sha256": "1556eebacd3caabe8ee0f6b3f60fff46e5a69b0adbb9792578caa5810a101ca2"
+            },
+            {
+              "path": "verifier/stages/verified-skipped-time-correction/native-inputs/native-maven-extraction.json",
+              "bytes": 542,
+              "sha256": "42932276f749aacb8613a979f2af3531c5755b4ec8366ba1fb63e192a1bd4491"
+            },
+            {
+              "path": "verifier/stages/verified-skipped-time-correction/native-report-verification.json",
+              "bytes": 1967,
+              "sha256": "db2efe51eda177d8ace2b8bd09c1b88ea404d1752986d4a0d6efc011cb3a40b1"
+            },
+            {
+              "path": "verifier/stages/verified-skipped-time-correction/original-api-metadata/acceptedCommit.json",
+              "bytes": 2792,
+              "sha256": "5f50962c10c48b8cbb74d93cf7a725efe6de4d4ca913bdd248ae62707b4262e5"
+            },
+            {
+              "path": "verifier/stages/verified-skipped-time-correction/original-api-metadata/artifacts.json",
+              "bytes": 15752,
+              "sha256": "9f41a26357c32198d9a79878e2ba6f7032066bf8265ce55a307131e3814f8442"
+            },
+            {
+              "path": "verifier/stages/verified-skipped-time-correction/original-api-metadata/checkRuns.json",
+              "bytes": 76590,
+              "sha256": "b090a4270848b312f02a6ae417c9863c248eb5536ed3413ab68e339adfe2ee4b"
+            },
+            {
+              "path": "verifier/stages/verified-skipped-time-correction/original-api-metadata/jobs.json",
+              "bytes": 51280,
+              "sha256": "a66066d4e11b7a768d9c51a25421658397df1e7fd14c6b6ba397b3ddf6bc8f6d"
+            },
+            {
+              "path": "verifier/stages/verified-skipped-time-correction/original-api-metadata/mainRef.json",
+              "bytes": 344,
+              "sha256": "24317bac31332171ea80e951d58b196fe7e3459fd96d0b54b10d6b99e02c1dd6"
+            },
+            {
+              "path": "verifier/stages/verified-skipped-time-correction/original-api-metadata/pullRequest.json",
+              "bytes": 24225,
+              "sha256": "ed93cb8cbf60797127e90e4c0c7784b30f408286b3a7516bb3aed98da3d27ffd"
+            },
+            {
+              "path": "verifier/stages/verified-skipped-time-correction/original-api-metadata/testedMergeCommit.json",
+              "bytes": 2664,
+              "sha256": "59b86e95c37935d8b9ecde2a8f62dc251c9c0618b60a4d4446f5dfa3de828a16"
+            },
+            {
+              "path": "verifier/stages/verified-skipped-time-correction/original-api-metadata/workflowRun.json",
+              "bytes": 13235,
+              "sha256": "f2d10cf8a6a2f8c91dbe9c26ded7f453329c9a6b46ab64be8071e74108b00224"
+            },
+            {
+              "path": "verifier/stages/verified-skipped-time-correction/original-request.json",
+              "bytes": 1649,
+              "sha256": "ce956c2c56a759a8f00e77f3b785b2850d21d2d8634b5ae056bc805ec43eaefd"
+            },
+            {
+              "path": "verifier/stages/verified-skipped-time-correction/prepared-rules.json",
+              "bytes": 10225,
+              "sha256": "af55421683d512a8ed99ce5adaf0f162842830a70e3c0a042ac961a788ddfff4"
+            },
+            {
+              "path": "verifier/stages/verified-skipped-time-correction/previous-reference.json",
+              "bytes": 343,
+              "sha256": "865d5fab4b25858199cc10ce85d0011071cedcdf71d0fc4b01774b17c6807e12"
+            },
+            {
+              "path": "verifier/stages/verified-skipped-time-correction/previous-seed/complexity-baseline.json",
+              "bytes": 343,
+              "sha256": "865d5fab4b25858199cc10ce85d0011071cedcdf71d0fc4b01774b17c6807e12"
+            },
+            {
+              "path": "verifier/stages/verified-skipped-time-correction/projection-classes/org/aiknowledge/core/ExtractionOptions.class",
+              "bytes": 7412,
+              "sha256": "27aff8f7bc569fab62b4cf88de0009379afee45aa5be809185fb89204198fc49"
+            },
+            {
+              "path": "verifier/stages/verified-skipped-time-correction/projection-classes/org/aiknowledge/core/JsonSupport.class",
+              "bytes": 2334,
+              "sha256": "6365ea915a96bd2a0230385f399e24e9ff5ad5b29b55d052a9dca15fb1ed2cb7"
+            },
+            {
+              "path": "verifier/stages/verified-skipped-time-correction/projection-classes/org/aiknowledge/core/ProjectionDriver.class",
+              "bytes": 2015,
+              "sha256": "0818e0a4081bd0c3913026af6ba951367152dfbc875c4d6ca988ecbd160a7738"
+            },
+            {
+              "path": "verifier/stages/verified-skipped-time-correction/projection-classes/org/aiknowledge/core/StableIo.class",
+              "bytes": 1789,
+              "sha256": "8cc7c21a9b4d7592c74edba98918a38a1565dc6db0cef7ccf540a185908b1afb"
+            },
+            {
+              "path": "verifier/stages/verified-skipped-time-correction/projection-classes/org/aiknowledge/core/TrendAnalyzer.class",
+              "bytes": 7807,
+              "sha256": "a16d70b862e197521931667788db91b850c397ed6fbfee1c8c4fea2cf7e77b33"
+            },
+            {
+              "path": "verifier/stages/verified-skipped-time-correction/projection-commands.json",
+              "bytes": 3865,
+              "sha256": "1fea68e3e5e5dfda394fca26011faedfc4ea8b4a5f411dadc225e4ad5f7b0269"
+            },
+            {
+              "path": "verifier/stages/verified-skipped-time-correction/projection-compile.log",
+              "bytes": 198,
+              "sha256": "1b9a846a96770c72aa4106fc1dd29277ff9779b6e293d8fca0d065bb23414c7e"
+            },
+            {
+              "path": "verifier/stages/verified-skipped-time-correction/projection-sources-dependencies.json",
+              "bytes": 2907,
+              "sha256": "f77767b5cb35a74c4674fea992d40b90ba541643cade52edce6f82484740b652"
+            },
+            {
+              "path": "verifier/stages/verified-skipped-time-correction/projection-verification.json",
+              "bytes": 423,
+              "sha256": "1200418e82a06418ed5a57d99bdaaff9d6c2c886afe02d13c46edfee2895f750"
+            },
+            {
+              "path": "verifier/stages/verified-skipped-time-correction/projection.log",
+              "bytes": 0,
+              "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            },
+            {
+              "path": "verifier/stages/verified-skipped-time-correction/runtime.json",
+              "bytes": 804,
+              "sha256": "355c65c91702b8e271d249c04e24b8c605baef4ce46a5bdab4f0ac4d287605a0"
+            },
+            {
+              "path": "verifier/stages/verified-skipped-time-correction/source-parity.json",
+              "bytes": 983,
+              "sha256": "104196b1b1c085d8202494e3e5850de46a29bb66bcf4914af172a05474e8deb7"
+            },
+            {
+              "path": "verifier/stages/verified-skipped-time-correction/unchanged-policies.json",
+              "bytes": 6976,
+              "sha256": "3845959fed315569f47bc0c0760a0900d99c5743ea84b8636e65e7b9ffcec261"
+            },
+            {
+              "path": "verifier/stages/verified-skipped-time-correction/verification.json",
+              "bytes": 892,
+              "sha256": "5ac8d12d2f95601a3027fb52a45474a5f2eb7707f28a151d0fdc3bf2ed1d8f9c"
+            },
+            {
+              "path": "verifier/stages/verified-skipped-time-correction/verified-runtime-inputs.json",
+              "bytes": 3011,
+              "sha256": "03054962d1676d49fc946f53997db6d7fa6b7e9cbf80372c56ffe93f3fa87826"
+            },
+            {
+              "path": "verifier/timing-correction-review/green-focused-tests.log",
+              "bytes": 858,
+              "sha256": "c9b63395cbeac844b80b02c6e2ca573e6ace8fb4fac3354ddcb9d2de20be7527"
+            },
+            {
+              "path": "verifier/timing-correction-review/green-tool-observation.json",
+              "bytes": 499,
+              "sha256": "d8ac7038951bc299a707a8ec529d12d43c8b179c1c36b6d539b1581c7165b1a2"
+            },
+            {
+              "path": "verifier/timing-correction-review/independent-review-observation.json",
+              "bytes": 1071,
+              "sha256": "5c6dd841097957294a770579b09c192501d560f00ffb7c13fa3f4a501c1fea45"
+            },
+            {
+              "path": "verifier/timing-correction-review/independent-review.txt",
+              "bytes": 2974,
+              "sha256": "a5f3c1759e344996c9da79876b6c12bb9fe129818c87f75c14d4683b3566ea72"
+            },
+            {
+              "path": "verifier/timing-correction-review/narrow-verifier.diff",
+              "bytes": 1163,
+              "sha256": "1d29af396747b7f73dfff348e6d2436e9c676af1b1bcaf4adeb4c744aba3a6bb"
+            },
+            {
+              "path": "verifier/timing-correction-review/protected-inputs.after.json",
+              "bytes": 11514,
+              "sha256": "c938847cb99b2feaaa1cdc88623d6261defa4ff5b4bc276656237c94b683b2e0"
+            },
+            {
+              "path": "verifier/timing-correction-review/protected-inputs.before.json",
+              "bytes": 11821,
+              "sha256": "f7e19552e03c7f94c3d27a239efe7c0f179e45d228fb44876aa5c69c01a1e71c"
+            },
+            {
+              "path": "verifier/timing-correction-review/red-actual-raw.log",
+              "bytes": 1758,
+              "sha256": "3eb3942977d09459d9cbda1dc2530e298deb8de8fc78ca7bb75198431b6f136c"
+            },
+            {
+              "path": "verifier/timing-correction-review/red-tool-observation.json",
+              "bytes": 463,
+              "sha256": "fdd7cdf036063de8b63bf5a4140055f068790aaa37b2556ccd8e635e1269d87f"
+            },
+            {
+              "path": "verifier/timing-correction-review/source-pins.json",
+              "bytes": 1513,
+              "sha256": "aaca672c3817c2afab15355c834675822ccb90d791130835734fe8bd3ec795b5"
+            },
+            {
+              "path": "verifier/timing-correction-review/verification-receipt.json",
+              "bytes": 4752,
+              "sha256": "e443af5367914187368bf86bd705d38aabf85ac94648c9410443c26c7e0b93fe"
+            }
+          ],
+          "memberCount": 77,
+          "canonicalEncoding": "UTF-8 JSON array; sorted paths and object keys; compact separators; ensure_ascii=False; no newline",
+          "canonicalSha256": "05e4f46f79e6144b8bb735f79f103c3021621735a6663665fea1c2f3a666373b"
+        }
+      },
+      "originSourceAvailability": {
+        "location": null,
+        "accessScope": null,
+        "observedAt": null,
+        "expiresAt": null,
+        "publicAccessEstablished": null,
+        "observationReceipt": null
+      }
+    }
+  ],
+  "allExternalEvidenceSavedAndReadBack": true,
+  "preservationClaimBoundary": "Final locations, access, retention and byte-equal readback are unproven until actual provider save/readback receipts exist. Private owner archival access is distinct from origin CI visibility or artifact availability. No indefinite or public availability is implied.",
+  "failedEarlierAttempt": {
+    "stage": "/home/agent/regelsuche-recovery/architecture/reconstructed-checkpoint/staging/pr1704-main-220f3e644202-run-49113224404-a1",
+    "exitCode": 1,
+    "nativeProjectionExecuted": false,
+    "checkpointAuthority": false,
+    "rootReceipt": {
+      "path": "/home/agent/regelsuche-recovery/architecture/next-accepted-checkpoint-1704/root-execution/pr1704-main-220f3e644202-run-49113224404-a1/root-direct-cli-receipt.json",
+      "bytes": 3295,
+      "sha256": "458be3e867c5359d5a53ca94c5cd3ae511df3d4d1c600a9e1b831d317a99d9f1"
+    }
+  },
+  "successfulInvocation": {
+    "path": "/home/agent/regelsuche-recovery/architecture/next-accepted-checkpoint-1704/root-execution/pr1704-main-220f3e644202-run-49113224404-a1-skipped-times-v2/root-direct-cli-receipt.json",
+    "bytes": 4151,
+    "sha256": "a9da1cae65c2125ae71e6cd462048b10db2a8a281e6f6b40356aefc62eb75440"
+  },
+  "copyScope": "Actual repository copies after authorization; transformed/generated files are recorded separately.",
+  "generatedRecordSelfHashScope": "The final manifest never contains its own hash. Its exact final bytes/hash are recorded in the external adoption-completion.json receipt.",
+  "adoptedAt": "2026-12-13T15:18:30.218344+00:00",
+  "finalAdoptionDiffReview": null,
+  "baselineInstallation": {
+    "relativePath": "baseline-installation.json",
+    "bytes": 17502,
+    "sha256": "549c3799312de257bed7ec6c3f07305f6b1195456b8be1d5b5d44d3cc55ee572"
+  },
+  "priorExternalPackage": {
+    "path": "/home/agent/regelsuche-recovery/architecture/next-accepted-checkpoint-1704/review-packages/pr1704-main-220f3e644202-run-49113224404-a1-skipped-times-v2",
+    "manifest": {
+      "path": "/home/agent/regelsuche-recovery/architecture/next-accepted-checkpoint-1704/review-packages/pr1704-main-220f3e644202-run-49113224404-a1-skipped-times-v2/adoption-manifest.json",
+      "bytes": 108630,
+      "sha256": "0a4ea97d8bde3ddc2eae80df5915a6a5c831905ead47042bb013bbcb06682ff6"
+    },
+    "packagingReceipt": {
+      "path": "/home/agent/regelsuche-recovery/architecture/adoption-plan-63219/packaging-receipt.json",
+      "bytes": 15914,
+      "sha256": "15f85070da2ffb5d128dfffe14701c0b3215feff789d403156d199aa3cb995f1"
+    },
+    "originalPackageFileCount": 78,
+    "initialRepositoryCopyByteEquality": true,
+    "initialCopyVerifiedAt": "2026-12-13T15:18:30.217838+00:00",
+    "priorPendingReadme": {
+      "path": "/home/agent/regelsuche-recovery/architecture/next-accepted-checkpoint-1704/review-packages/pr1704-main-220f3e644202-run-49113224404-a1-skipped-times-v2/README.md",
+      "bytes": 11926,
+      "sha256": "a2afe8a160d016e922160056493eb4f93bffbe92b72465c0047ceeaf2e25b850"
+    },
+    "originalPackagePreserved": true
+  },
+  "generatedFiles": [
+    {
+      "targetPath": "README.md",
+      "kind": "rerendered prior README",
+      "source": {
+        "path": "/home/agent/regelsuche-recovery/architecture/next-accepted-checkpoint-1704/review-packages/pr1704-main-220f3e644202-run-49113224404-a1-skipped-times-v2/README.md",
+        "bytes": 11926,
+        "sha256": "a2afe8a160d016e922160056493eb4f93bffbe92b72465c0047ceeaf2e25b850"
+      },
+      "target": {
+        "bytes": 12564,
+        "sha256": "1ba126f0e6b8b5fda085452a684b815e7747329076bdd6424d5142ffc918482e"
+      },
+      "sourceByteEquality": false,
+      "operation": "Render actual local adoption status/time/hash/equality and prior review from observed receipts; original external pending README is unchanged.",
+      "actualInstallationSource": {
+        "relativePath": "baseline-installation.json",
+        "sha256": "549c3799312de257bed7ec6c3f07305f6b1195456b8be1d5b5d44d3cc55ee572"
+      },
+      "literalReplacements": [
+        {
+          "before": "# PENDING ADOPTION \u2014 accepted main checkpoint",
+          "after": "# Accepted main checkpoint"
+        },
+        {
+          "before": "**The accepted predecessor and actual native projection are verified. This is an external review package; independent package review and repository adoption remain pending. No baseline installation is asserted.**",
+          "after": "**The independently reviewed accepted-predecessor checkpoint was adopted locally at 2026-12-13T15:18:30.218344+00:00. The complete native snapshot is the active baseline. Fresh combined-candidate CI and deployment remain unestablished by this checkpoint.**"
+        },
+        {
+          "before": "Its current external-review status is PENDING_INDEPENDENT_PACKAGE_REVIEW_AND_ADOPTION.",
+          "after": "Its actual adoption status is ADOPTED_LOCALLY_PENDING_FRESH_CANDIDATE_CI."
+        },
+        {
+          "before": "`null (not installed)`",
+          "after": "`dbcb53176de8a811176aacf10611cf7134e28466c0aeee6d7e000670e0ae16a7`"
+        },
+        {
+          "before": "null (not observed; no installation)",
+          "after": "true, observed by the adopting agent after the actual byte copy"
+        },
+        {
+          "before": "Installation fields remain null until the separately authorized actual copy and verification. The current manifest binds the completed external package copies only.",
+          "after": "`baseline-installation.json` records the actual materialization and verification of the old tracked baseline, the complete snapshot copy, observed time and Git scope. `independent-package-review.txt` retains the completed review of the original source, actual stage and frozen external package. That review preceded this installation; the final adoption diff and candidate CI have their own later review and qualification. The external pending package remains unchanged. This README was rerendered from its recorded prior bytes and the observed installation; the manifest records that transformation explicitly. Original stage reports retain their historical `baselineInstalled: false` phase flags and were not rewritten."
+        }
+      ]
+    },
+    {
+      "targetPath": "baseline-installation.json",
+      "kind": "new actual installation observation",
+      "target": {
+        "bytes": 17502,
+        "sha256": "549c3799312de257bed7ec6c3f07305f6b1195456b8be1d5b5d44d3cc55ee572"
+      }
+    },
+    {
+      "targetPath": "adoption-manifest.json",
+      "kind": "updated original external pending manifest from actual adoption observations",
+      "source": {
+        "path": "/home/agent/regelsuche-recovery/architecture/next-accepted-checkpoint-1704/review-packages/pr1704-main-220f3e644202-run-49113224404-a1-skipped-times-v2/adoption-manifest.json",
+        "bytes": 108630,
+        "sha256": "0a4ea97d8bde3ddc2eae80df5915a6a5c831905ead47042bb013bbcb06682ff6"
+      },
+      "selfHashRecordedOutsideRepository": "/home/agent/regelsuche-recovery/architecture/adoption-220f3e64/adoption-completion.json"
+    }
+  ]
+}

@@ -1,0 +1,49 @@
+{
+  "command": [
+    "/tmp/regelsuche-software-independent-le8k1c00/absent-maven",
+    "--batch-mode",
+    "--no-transfer-progress",
+    "verify"
+  ],
+  "finished_utc": "2026-12-13T09:22:55.782108+00:00",
+  "host": {
+    "architecture": "x86_64",
+    "system": "Linux"
+  },
+  "independent_external_replication": false,
+  "input_sha256": {
+    "pom.xml": "7a2f9d86d27629ee4e61a1b21d428c1c15edbd0c32b49d5cf7cca3d6ba927dc3",
+    "src/main/java/example/CheckedPairReduction.java": "d932bb08ca7eb632013cb7886eca7f38d39ab18925923869403d35982954617f",
+    "src/main/java/example/EquationDiscovery.java": "65d1122a42951d54e97e9727c8974946723d5c9f9ba59d5b75da8e1cca78b30e",
+    "src/main/java/example/HelloRule.java": "396406077b1d266599494055bf7f7d90a7fea092b39d40a32ca164a6dee666f8",
+    "src/main/resources/META-INF/services/de.regelsuche.plugin.RegelsuchePlugin": "64621980c19d6df86e05c192a28e66c87a983d8c06f5d6cfc4d033e1f946773e",
+    "verify.py": "f5574efc359c1a1a465f3dd096d619aba19606c5478a0d285ced267cd631d5d5"
+  },
+  "inputs_unchanged_during_execution": true,
+  "log_sha256": "87c512604e970cc4882505156fbdfef543abf9dc6b6305defa2d1a7a6abe54cd",
+  "maven_exit_code": 127,
+  "missing_expected_lines": [
+    "rule=hello-add-zero",
+    "replay=VERIFIED",
+    "negative=REJECTED",
+    "proof=AUTHOR_SUPPLIED_IDENTITY",
+    "pair=VERIFIED_ONE_PASS_54",
+    "pair-counterexample=REJECTED",
+    "pair-direct-comparisons=364",
+    "pair-large-integers=EXACT",
+    "equation=FOUND",
+    "features=3",
+    "rows=160",
+    "unseen-points=VERIFIED_3"
+  ],
+  "offline": false,
+  "release": "0.5.5",
+  "runtime_artifacts": [],
+  "schema": "regelsuche-software-examples/v1",
+  "scientific_competition_qualification": false,
+  "scope": "released API examples and their embedded assertions",
+  "started_utc": "2026-12-13T09:22:55.780356+00:00",
+  "status": "FAILED",
+  "tools": "unavailable",
+  "unavailable_runtime_artifacts": []
+}

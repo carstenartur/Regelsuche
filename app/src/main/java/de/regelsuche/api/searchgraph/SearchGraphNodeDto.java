@@ -45,7 +45,7 @@ public record SearchGraphNodeDto(
             if (!latex.isBlank()) {
                 expressionLatex = latex;
             } else {
-                expressionLatex = de.regelsuche.export.MathPresentation.DEFAULT.latex(expression);
+                expressionLatex = de.regelsuche.presentation.MathPresentation.DEFAULT.latex(expression);
             }
         }
     }
@@ -97,16 +97,16 @@ public record SearchGraphNodeDto(
     }
 
     /**
-     * Stage 5 — structured {@link de.regelsuche.export.layout.MathLayout MathLayout}
+     * Stage 5 — structured {@link de.regelsuche.presentation.MathLayout MathLayout}
      * for the node's expression. Derived on demand from {@link #expressionLatex()}
-     * via {@link de.regelsuche.export.MathPresentation#layout(String)} with an
+     * via {@link de.regelsuche.presentation.MathPresentation#layout(String)} with an
      * ARIA label sourced from the raw {@link #expression()}. Layout-aware
      * front-end overlays consume this via {@code renderMathLayout(layout, host)}.
      */
-    public de.regelsuche.export.layout.MathLayout layout() {
-        return de.regelsuche.export.layout.MathLayout.fromLatexFragment(
+    public de.regelsuche.presentation.MathLayout layout() {
+        return de.regelsuche.presentation.MathLayout.fromLatexFragment(
             expressionLatex,
-            de.regelsuche.export.layout.AstAriaRenderer.ariaLabel(expression)
+            de.regelsuche.presentation.AstAriaRenderer.ariaLabel(expression)
         );
     }
 }

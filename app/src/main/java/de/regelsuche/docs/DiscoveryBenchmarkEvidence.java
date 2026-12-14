@@ -126,7 +126,7 @@ public record DiscoveryBenchmarkEvidence(
             List<de.regelsuche.knowledge.SearchEffect> searchEffect,
             List<String> tags,
             @com.fasterxml.jackson.annotation.JsonInclude(com.fasterxml.jackson.annotation.JsonInclude.Include.NON_NULL)
-            de.regelsuche.moves.RewriteMove rewriteMove) {
+            de.regelsuche.moves.model.RewriteMove rewriteMove) {
         public EvidenceEdge {
             operatorId = operatorId == null ? "" : operatorId;
             assumptions = assumptions == null ? List.of() : List.copyOf(assumptions);

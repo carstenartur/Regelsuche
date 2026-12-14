@@ -35,6 +35,27 @@ def test_old_sdk_must_not_silently_ignore_an_explicit_deadline(monkeypatch):
         RegelsucheRegressor(search_time=0).fit(x, x[:, 0])
 
 
+def test_unlimited_cancellation_remains_visible_without_a_fabricated_deadline(monkeypatch):
+    x = np.arange(24.0).reshape(-1, 1)
+    output = (b"PROFILE\tjoint\nSELECTION\tparsimonious\nFORMULA\t2.0\nFAMILY\tmean\n"
+              b"RANK\t1\nCANDIDATES\t1\nSEARCH_TERMINATION\tCANCELLED\n")
+    monkeypatch.setattr(subprocess, "run", lambda *a, **k: subprocess.CompletedProcess(a, 0, stdout=output, stderr=b""))
+    est = RegelsucheRegressor().fit(x, x[:, 0])
+    assert est.search_termination_ == "CANCELLED"
+    assert est.search_millis_ is None
+    assert est.family_ == "mean"
+
+
+@pytest.mark.parametrize("value", [float("nan"), float("inf"), -float("inf")])
+def test_expired_allowance_does_not_allow_nonfinite_training_data(value, monkeypatch):
+    monkeypatch.setattr(subprocess, "run", lambda *a, **k: pytest.fail("nonfinite data started Java"))
+    x = np.arange(24.0).reshape(-1, 1)
+    y = x[:, 0].copy()
+    y[0] = value
+    with pytest.raises(ValueError):
+        RegelsucheRegressor(search_time=0).fit(x, y)
+
+
 def test_hard_timeout_is_preserved_and_failed_refit_clears_the_receipt(monkeypatch):
     x = np.arange(24.0).reshape(-1, 1)
     est = RegelsucheRegressor(max_time=45, search_time=0).fit(x, x[:, 0])

@@ -18,7 +18,7 @@ import de.regelsuche.search.strategy.BestFirstSearchStrategy;
 import de.regelsuche.search.strategy.SearchProblem;
 import de.regelsuche.search.strategy.SearchState;
 import de.regelsuche.search.strategy.SearchStrategy;
-import de.regelsuche.mining.MacroMoveExpansion;
+import de.regelsuche.graph.replay.MacroMoveExpansion;
 import de.regelsuche.mining.MacroMoveTransformationEngine;
 import de.regelsuche.transform.TransformationEngine;
 import java.time.Instant;

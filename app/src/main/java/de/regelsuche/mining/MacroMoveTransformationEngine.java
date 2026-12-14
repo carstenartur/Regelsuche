@@ -1,5 +1,8 @@
 package de.regelsuche.mining;
 
+import de.regelsuche.graph.replay.MacroMoveExpansion;
+import de.regelsuche.graph.replay.MacroMoveStatistics;
+
 import de.regelsuche.scalar.ExactRational;
 import de.regelsuche.assumption.Assumption;
 import de.regelsuche.assumption.AssumptionContext;

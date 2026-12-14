@@ -1,12 +1,14 @@
 package de.regelsuche.export;
 
+import de.regelsuche.presentation.MathPresentation;
+
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import de.regelsuche.export.layout.MathLayout;
-import de.regelsuche.export.layout.MathLayoutNode;
+import de.regelsuche.presentation.MathLayout;
+import de.regelsuche.presentation.MathLayoutNode;
 import java.util.List;
 import org.junit.jupiter.api.Test;
 

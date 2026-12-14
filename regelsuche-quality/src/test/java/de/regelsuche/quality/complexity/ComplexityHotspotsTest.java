@@ -4,9 +4,15 @@ import static org.junit.jupiter.api.Assertions.*;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ObjectNode;
+import com.sun.source.tree.ClassTree;
+import com.sun.source.tree.MethodTree;
+import com.sun.source.util.JavacTask;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.LocalDate;
+import java.util.List;
+import java.util.stream.Collectors;
+import javax.tools.ToolProvider;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.condition.EnabledIfSystemProperty;
 import org.junit.jupiter.api.io.TempDir;
@@ -109,6 +115,102 @@ class ComplexityHotspotsTest {
         var duplicate = method();
         policy.withArray("baselineHotspots").add(duplicate);
         assertThrows(IllegalArgumentException.class, () -> ComplexityHotspotReportMain.evaluate(measurement(), policy, DATE));
+    }
+
+    @Test
+    void relocationRetainsBothOriginalCeilingsAndDoesNotAuthorizeANewMethod() {
+        var policy = policy();
+        addRelocation(policy);
+        var raw = measurement();
+        var moved = (ObjectNode) raw.at("/codeComplexity/topCognitiveMethods/0");
+        moved.put("sourceFile", "B.java").put("type", "B").put("signature", "movedMethod()");
+        var accepted = ComplexityHotspotReportMain.evaluate(raw, policy, DATE);
+        assertEquals("PASSED", accepted.path("status").asText());
+        assertEquals("A.java|method()", accepted.at("/changes/0/relocatedFrom").asText());
+        assertEquals(10, accepted.at("/changes/0/baseline/cognitiveComplexity").intValue());
+        assertEquals("A.java", accepted.at("/changes/0/baseline/sourceFile").asText());
+        moved.put("cognitiveComplexity", 13);
+        assertEquals("WORSENED", ComplexityHotspotReportMain.evaluate(raw, policy, DATE).at("/changes/0/status").asText());
+        moved.put("cognitiveComplexity", 10).put("cyclomaticComplexity", 12);
+        assertEquals("FAILED", ComplexityHotspotReportMain.evaluate(raw, policy, DATE).path("status").asText());
+        moved.put("cyclomaticComplexity", 10).put("signature", "unrelatedMethod()");
+        assertEquals("NEW_HOTSPOT", ComplexityHotspotReportMain.evaluate(raw, policy, DATE).at("/changes/0/status").asText());
+    }
+
+    @Test
+    void relocationDoesNotRewriteHistoricalDecisions() {
+        var policy = policy();
+        var before = ComplexityHotspotReportMain.evaluate(measurement(), policy, DATE);
+        addRelocation(policy);
+        assertEquals(before, ComplexityHotspotReportMain.evaluate(measurement(), policy, DATE));
+    }
+
+    @Test
+    void rejectsMissingOwnersBaselinesAndAmbiguousRelocations() {
+        var policy = policy();
+        var relocation = addRelocation(policy);
+        relocation.withObject("/from").put("signature", "unknown()");
+        assertThrows(IllegalArgumentException.class, () -> ComplexityHotspotReportMain.evaluate(measurement(), policy, DATE));
+        relocation.withObject("/from").put("signature", "method()");
+        relocation.withObject("/to").remove("type");
+        assertThrows(IllegalArgumentException.class, () -> ComplexityHotspotReportMain.evaluate(measurement(), policy, DATE));
+        relocation.withObject("/to").put("type", "B");
+        policy.withArray("methodRelocations").add(relocation.deepCopy());
+        assertThrows(IllegalArgumentException.class, () -> ComplexityHotspotReportMain.evaluate(measurement(), policy, DATE));
+        policy.withArray("methodRelocations").remove(1);
+        var second = method().put("sourceFile", "C.java").put("type", "C");
+        policy.withArray("baselineHotspots").add(second);
+        var collision = relocation.deepCopy();
+        collision.withObject("/from").put("sourceFile", "C.java");
+        policy.withArray("methodRelocations").add(collision);
+        assertThrows(IllegalArgumentException.class, () -> ComplexityHotspotReportMain.evaluate(measurement(), policy, DATE));
+        policy.withArray("methodRelocations").remove(1);
+        var raw = measurement();
+        raw.withObject("/codeComplexity").withArray("topCognitiveMethods").add(
+            method().put("sourceFile", "B.java").put("type", "B").put("signature", "movedMethod()"));
+        assertThrows(IllegalArgumentException.class, () -> ComplexityHotspotReportMain.evaluate(raw, policy, DATE),
+            "one baseline must not admit both the old method and its purported replacement");
+    }
+
+    @Test
+    void checkoutRelocationTargetsHaveTheExactDeclaredOwnerAndSignature() throws Exception {
+        Path root = Path.of(System.getProperty("regelsuche.repositoryRoot", "..")).toAbsolutePath().normalize();
+        var policy = JSON.readTree(root.resolve("config/quality/complexity-hotspots.json").toFile());
+        var compiler = ToolProvider.getSystemJavaCompiler();
+        for (var relocation : policy.withArray("methodRelocations")) {
+            var target = relocation.path("to");
+            Path source = root.resolve(target.path("sourceFile").asText()).normalize();
+            assertTrue(source.startsWith(root) && Files.isRegularFile(source), "missing relocation target " + source);
+            try (var manager = compiler.getStandardFileManager(null, null, null)) {
+                var task = (JavacTask) compiler.getTask(null, manager, null, List.of("-proc:none"), null,
+                    manager.getJavaFileObjects(source));
+                int matches = 0;
+                for (var unit : task.parse()) {
+                    for (var declaration : unit.getTypeDecls()) {
+                        if (!(declaration instanceof ClassTree type)
+                            || !(unit.getPackageName() + "." + type.getSimpleName()).equals(target.path("type").asText())) continue;
+                        for (var member : type.getMembers()) {
+                            if (!(member instanceof MethodTree method)) continue;
+                            String modifiers = method.getModifiers().toString().strip();
+                            String parameters = method.getParameters().stream()
+                                .map(parameter -> parameter.getType() + " " + parameter.getName())
+                                .collect(Collectors.joining(", "));
+                            String signature = (modifiers.isEmpty() ? "" : modifiers + " ") + method.getReturnType()
+                                + " " + method.getName() + "(" + parameters + ")";
+                            if (signature.equals(target.path("signature").asText())) matches++;
+                        }
+                    }
+                }
+                assertEquals(1, matches, "missing or ambiguous relocation target " + target);
+            }
+        }
+    }
+
+    private static ObjectNode addRelocation(ObjectNode policy) {
+        var entry = policy.withArray("methodRelocations").addObject();
+        entry.putObject("from").put("sourceFile", "A.java").put("signature", "method()");
+        entry.putObject("to").put("sourceFile", "B.java").put("signature", "movedMethod()").put("type", "B");
+        return entry.put("reason", "move without a new allowance");
     }
 
     private static ObjectNode policy() {

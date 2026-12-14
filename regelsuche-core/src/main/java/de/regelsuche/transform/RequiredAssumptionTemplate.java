@@ -4,6 +4,7 @@ import de.regelsuche.assumption.Assumption;
 import de.regelsuche.ast.Expr;
 import de.regelsuche.knowledge.RuleInventoryFingerprint;
 import de.regelsuche.parse.ExpressionFormatter;
+import de.regelsuche.retention.RetainedGraph;
 import java.util.Map;
 import java.util.Objects;
 
@@ -14,7 +15,7 @@ import java.util.Objects;
 public record RequiredAssumptionTemplate(
     Assumption.Kind kind,
     PatternExpr expressionPattern
-) {
+) implements RetainedGraph.View {
     public RequiredAssumptionTemplate {
         kind = Objects.requireNonNull(kind, "kind");
         expressionPattern = Objects.requireNonNull(
@@ -67,6 +68,12 @@ public record RequiredAssumptionTemplate(
     public String contentHash() {
         return RuleInventoryFingerprint.assumptionTemplateContentHash(
             kind, expressionPattern);
+    }
+
+    @Override
+    public void retainedReferences(RetainedGraph.Visitor visitor) {
+        visitor.reference(kind);
+        visitor.reference(expressionPattern);
     }
 
     private static boolean supported(Assumption.Kind kind) {

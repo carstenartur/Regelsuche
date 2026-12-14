@@ -4,6 +4,8 @@ import static org.junit.jupiter.api.Assertions.*;
 
 import de.regelsuche.discovery.scientific.ActiveEquationExperiments;
 import de.regelsuche.discovery.scientific.EquationSearchConfiguration;
+import de.regelsuche.math.algorithms.scientific.EquationSearchDeadline;
+import de.regelsuche.math.algorithms.scientific.EquationSearchDiagnostics;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.SplittableRandom;
@@ -11,6 +13,52 @@ import java.util.concurrent.atomic.AtomicInteger;
 import org.junit.jupiter.api.Test;
 
 class ActiveEquationExperimentsTest {
+    @Test void cancelledExperimentNeverPurchasesAnotherObservation() {
+        var x = new double[16][1];
+        var y = new double[16];
+        for (int i = 0; i < x.length; i++) { x[i][0] = i; y[i] = 2 * i + 3; }
+        var offers = List.of(new ActiveEquationExperiments.Offer(new double[] {17}, 1, .01));
+        var calls = new AtomicInteger();
+        try {
+            Thread.currentThread().interrupt();
+            var stopped = RegelsucheDiscovery.runEquationExperiment(x, y, offers, 1,
+                    options(ActiveEquationExperiments.Policy.UNIFORM, 17), offer -> { calls.incrementAndGet(); return 37; });
+            assertEquals(0, calls.get());
+            assertEquals(0, stopped.spent());
+            assertTrue(stopped.rounds().isEmpty());
+            assertEquals(EquationSearchDiagnostics.Termination.CANCELLED, stopped.searchHistory().getLast().termination());
+            assertTrue(Thread.currentThread().isInterrupted());
+        } finally { Thread.interrupted(); }
+    }
+
+    @Test void sharedAllowanceCoversAcquisitionAndKeepsAlreadyPaidReadings() {
+        var x = new double[16][1];
+        var y = new double[16];
+        for (int i = 0; i < x.length; i++) { x[i][0] = i; y[i] = 2 * i + 3; }
+        var offer = new ActiveEquationExperiments.Offer(new double[] {17}, 1, .01);
+        var offers = List.of(offer, offer);
+        var policy = options(ActiveEquationExperiments.Policy.UNIFORM, 17);
+        var calls = new AtomicInteger();
+        var deadline = EquationSearchDeadline.unlimited();
+        var stopped = RegelsucheDiscovery.runEquationExperiment(x, y, offers, 2, policy, paid -> {
+            calls.incrementAndGet();
+            deadline.cancel();
+            return 37;
+        }, deadline);
+        assertEquals(1, calls.get());
+        assertEquals(1, stopped.spent());
+        assertEquals(1, stopped.rounds().size());
+        assertEquals(37, stopped.rounds().getFirst().observed());
+        assertEquals(2, stopped.searchHistory().size());
+        assertEquals(EquationSearchDiagnostics.Termination.CANCELLED, stopped.searchHistory().getLast().termination());
+        var expired = RegelsucheDiscovery.runEquationExperimentUntilConfirmed(x, y, offers, 2, policy,
+                paid -> { throw new AssertionError("expired invocation purchased an observation"); }, .01,
+                EquationSearchDeadline.afterMillis(0));
+        assertEquals(0, expired.result().spent());
+        assertTrue(expired.confirmedPrediction().isEmpty());
+        assertEquals(EquationSearchDiagnostics.Termination.TIME_LIMIT, expired.result().searchHistory().getLast().termination());
+    }
+
     private static ActiveEquationExperiments.Options options(ActiveEquationExperiments.Policy policy, long seed) {
         return new ActiveEquationExperiments.Options(EquationSearchConfiguration.standard(), .05, 16, 2, policy, seed);
     }

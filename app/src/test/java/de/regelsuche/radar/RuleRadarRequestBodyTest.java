@@ -8,7 +8,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import de.regelsuche.knowledge.RuleProfile;
 import de.regelsuche.radar.AstRuleRadar.CandidateOutcome;
 import de.regelsuche.validation.CandidateProofStatus;
-import de.regelsuche.web.StreamingJsonRequestBody;
+import de.regelsuche.http.StreamingJsonRequestBody;
 import java.io.ByteArrayInputStream;
 import java.nio.charset.StandardCharsets;
 import java.util.List;

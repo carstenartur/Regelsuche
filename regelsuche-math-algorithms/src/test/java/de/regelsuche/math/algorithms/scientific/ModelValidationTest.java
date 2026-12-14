@@ -14,6 +14,38 @@ import java.util.stream.IntStream;
 import org.junit.jupiter.api.Test;
 
 class ModelValidationTest {
+    @Test void cancellingDuringAnOptionalComparisonDoesNotStartTheSecondPredictor() {
+        var deadline = EquationSearchDeadline.unlimited();
+        var winner = new EquationModel("checked", "x0", 2,
+                row -> { throw new AssertionError("cancelled comparison started another predictor"); });
+        var alternative = new EquationModel("checked-simple", "x0+0", 1,
+                row -> { deadline.cancel(); return row[0]; });
+        var first = new RankedEquation(winner, 0, 0, 1e-15, 0, 0);
+        var second = new RankedEquation(alternative, 0, 0, 2e-15, 0, 0);
+        var selected = ModelValidation.parsimonious(List.of(first, second), new double[][] {{0}, {1}},
+                new double[] {0, 1}, new int[] {0}, new int[] {1}, deadline);
+        assertEquals(first, selected.orElseThrow());
+        assertEquals(EquationSearchDiagnostics.Termination.CANCELLED, deadline.termination());
+    }
+
+    @Test void stoppedOptionalPostprocessingDoesNotInvokePredictorsOrDiscardValidatedRanking() {
+        var calls = new java.util.concurrent.atomic.AtomicInteger();
+        var winner = new EquationModel("checked", "x0", 2, row -> { calls.incrementAndGet(); return row[0]; });
+        var alternative = new EquationModel("checked-simple", "x0+0", 1, row -> { calls.incrementAndGet(); return row[0]; });
+        double[][] x = {{0}, {1}, {2}, {3}};
+        double[] y = {0, 1, 2, 3};
+        int[] interior = {1, 2}, edge = {0, 3};
+        var ranked = ModelValidation.rank(List.of(winner, alternative), x, y, interior, edge);
+        calls.set(0);
+        var deadline = EquationSearchDeadline.afterMillis(0);
+        assertEquals(ranked.getFirst(), ModelValidation.parsimonious(ranked, x, y, interior, edge, deadline).orElseThrow());
+        assertTrue(ModelValidation.compareCoefficients(ranked, Map.of(alternative, winner),
+                x, y, interior, edge, deadline).isEmpty());
+        assertTrue(ModelValidation.propose(ranked, x, y, x, deadline).isEmpty());
+        assertEquals(0, calls.get());
+        assertEquals(2, ranked.size());
+    }
+
     @Test void reservesBothTailsAndASeparateInteriorFoldWithoutLeakingRows() {
         double[][] x = IntStream.range(0, 64).mapToObj(i -> new double[] {i, 17}).toArray(double[][]::new);
         int[][] split = ValidationDesign.split(x);

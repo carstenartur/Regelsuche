@@ -3,8 +3,9 @@
 Status: implemented foundation
 
 Regelsuche can express combinations of existing transformation engines as
-immutable, typed Java programs. This is the semantic foundation for a later
-textual DSL; it is not a second search implementation.
+immutable, typed Java programs. Their rule sources can come from Java or the
+supported [rule-file DSL](rule-files.md). Program composition retains the
+existing search and transformation contracts.
 
 ## Architecture
 
@@ -119,6 +120,108 @@ Duplicate or missing identities are rejected; unlisted candidates are retained.
 Text imports can resolve IDs with `RuleRegistry.requireRule(...)` before choosing
 an order. The legacy `preferRuleOrder(List<String>)` is only an unchecked wire-ID
 boundary, not the preferred Java entry point.
+
+## Exact value ranges and conditional Java rules
+
+`RuleValueRange` describes a nonempty interval of real values with exact
+`ExactRational` endpoints. Java callers attach it directly to a `PatternExpr`;
+they do not need to construct DSL declarations or comparison strings.
+
+The following complete Java 25 example uses only the core API. It permits
+addition-of-zero rewrites when the bound expression lies in `[0, 1/3)` and
+returns ordinary transformations with their residual assumptions:
+
+```java
+import de.regelsuche.ast.BinaryOperator;
+import de.regelsuche.scalar.ExactRational;
+import de.regelsuche.transform.AstRewriteTransformationEngine;
+import de.regelsuche.transform.ConditionalPatternRewriteRule;
+import de.regelsuche.transform.PatternExpr;
+import de.regelsuche.transform.RewriteKind;
+import de.regelsuche.transform.RuleValueRange;
+import java.math.BigInteger;
+import java.util.List;
+
+public final class RangeRuleExample {
+    public static void main(String[] args) {
+        PatternExpr x = PatternExpr.var("x");
+        ExactRational oneThird = new ExactRational(
+            BigInteger.ONE, BigInteger.valueOf(3));
+        RuleValueRange range = RuleValueRange.closedOpen(
+            ExactRational.ZERO, oneThird);
+
+        var rule = new ConditionalPatternRewriteRule(
+            "example.bounded_add_zero",
+            PatternExpr.op(BinaryOperator.ADD, x, PatternExpr.num(0)),
+            x,
+            range.requirements(x),
+            RewriteKind.NORMALIZE,
+            false, // mayIncreaseComplexity
+            0,     // estimatedCostDelta
+            false  // equivalencePreservingByConstruction: unverified declaration
+        );
+        var engine = new AstRewriteTransformationEngine(List.of(rule));
+
+        var concrete = engine.transform("1 / 4 + 0").getFirst();
+        System.out.println(concrete.transformedExpression()); // 1 / 4
+        System.out.println(concrete.assumptions());           // []
+        System.out.println(engine.transform("1 / 3 + 0").isEmpty()); // true
+
+        var symbolic = engine.transform("a + 0").getFirst();
+        System.out.println(symbolic.transformedExpression()); // a
+        System.out.println(symbolic.assumptions());
+        // Retains real membership and both bounds for a.
+    }
+}
+```
+
+Save the block as `RangeRuleExample.java` in a Java 25 project that depends on
+`regelsuche-core`. Its `AstRewriteTransformationEngine` can also be supplied
+to the ordinary `RewritePrograms.source(...)` factory used above.
+
+| Factory | Real interval |
+| --- | --- |
+| `closed(lower, upper)` | `[lower, upper]` |
+| `open(lower, upper)` | `(lower, upper)` |
+| `closedOpen(lower, upper)` | `[lower, upper)` |
+| `openClosed(lower, upper)` | `(lower, upper]` |
+| `atLeast(lower)` | `[lower, +∞)` |
+| `greaterThan(lower)` | `(lower, +∞)` |
+| `atMost(upper)` | `(−∞, upper]` |
+| `lessThan(upper)` | `(−∞, upper)` |
+| `unbounded()` | all real values |
+
+Every finite-bound factory accepts `ExactRational` or exact integral `long`
+arguments. For example, `RuleValueRange.closedOpen(0, 10)` needs no rational
+construction. `contains(ExactRational)` and `contains(long)` test membership
+exactly. Null endpoints, reversed bounds and empty intervals are rejected;
+`closed(a, a)` is a valid singleton. There is no floating-point endpoint
+conversion.
+
+`requirements(expression)` returns immutable, deduplicated
+`RequiredAssumptionTemplate` values in domain/lower/upper order. The real-domain
+requirement is present even for `unbounded()`. A finite lower bound constrains
+`expression - lower`; a finite upper bound constrains `upper - expression`.
+Closed boundaries require `NON_NEGATIVE`, and open boundaries require
+`POSITIVE`. Compound patterns can be constrained in the same way.
+
+`ConditionalPatternRewriteRule` merges those requirements with inferred
+nonzero denominator conditions. Exact false guards reject an application;
+exact true guards are discharged. Unresolved guards remain on the returned
+`Transformation`, including through ordinary program composition. All target
+and condition placeholders must be bound by the source in the chosen
+direction. `RequiredAssumptionTemplate` also supports explicit integer or
+natural predicates, which constrain values without changing the arithmetic
+operators to integer division or natural subtraction.
+
+The example deliberately uses the eight-argument constructor and an explicit
+`false` construction-equivalence flag. That flag is execution metadata, not a
+proof result. Setting it to `true` is the caller's responsibility and requires
+an independently established equivalence under the complete conditions. The
+four-argument convenience constructor sets that flag to `true`; it does not
+prove the equation. Rule-file declarations use `false` and remain unverified.
+Exact real/rational guards do not establish Java overflow or IEEE-754
+floating-point equivalence.
 
 ## Exact-theory example
 
@@ -236,22 +339,20 @@ The rewrite-program format is independent of the concrete JDK patch level and
 remains compatible across the repository's Java 25 toolchain, runtime-image and
 reproduction contracts.
 
-## Path toward a textual DSL
+## Rule declarations and future textual program composition
 
-A future parser should target `RewriteProgram`, not call search classes
-directly:
+The [rule-file DSL](rule-files.md) already compiles typed real parameters,
+named hypotheses and legacy conditions into ordinary conditional rules through
+`RuleFileCompiler`. It reuses the existing expression and assumption contracts.
+It does not parse the complete `RewriteProgram` composition language shown on
+this page.
 
-```text
-textual DSL ── parser ──┐
-                        ├── RewriteProgram ── interpreter ── search
-Java factories ─────────┘
-```
+A future textual program parser should target `RewriteProgram` and its
+interpreter. Java factories and textual composition can then share one
+semantic implementation, with source locations attached at the parsing
+boundary.
 
-That keeps one semantic implementation and lets a textual editor add syntax
-highlighting, validation and source locations without duplicating execution
-logic.
-
-The textual DSL must preserve the distinction between ordinary and budgeted
+A textual program language must preserve the distinction between ordinary and budgeted
 sources. Until compositional path budgets are implemented, it must not allow a
 `BudgetedSource` below `Choice`, `FirstApplicable`, `Sequence`, `Repeat` or the
 other ordinary combinators.

@@ -186,8 +186,8 @@ public class ExplanationService {
         writer.property("explanation", step.explanation());
     }
 
-    private static final de.regelsuche.export.MathPresentation MATH =
-        de.regelsuche.export.MathPresentation.DEFAULT;
+    private static final de.regelsuche.presentation.MathPresentation MATH =
+        de.regelsuche.presentation.MathPresentation.DEFAULT;
 
     private String toLatex(String expression) {
         return MATH.latex(expression);

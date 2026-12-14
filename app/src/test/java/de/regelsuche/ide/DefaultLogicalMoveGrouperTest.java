@@ -4,10 +4,10 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import de.regelsuche.moves.MoveOrdinal;
-import de.regelsuche.moves.MoveParameter;
-import de.regelsuche.moves.MoveParameterKind;
-import de.regelsuche.moves.RewriteMoveKind;
+import de.regelsuche.moves.model.MoveOrdinal;
+import de.regelsuche.moves.model.MoveParameter;
+import de.regelsuche.moves.model.MoveParameterKind;
+import de.regelsuche.moves.model.RewriteMoveKind;
 import de.regelsuche.moves.enumerate.Depth1MoveEnumerator.CandidateMove;
 import de.regelsuche.moves.enumerate.TreeLocalMoveEnumerator.LocalCandidateMove;
 import de.regelsuche.moves.enumerate.TreePosition;

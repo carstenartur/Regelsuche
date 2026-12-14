@@ -10,7 +10,7 @@ import de.regelsuche.ast.BinaryExpr;
 import de.regelsuche.ast.Expr;
 import de.regelsuche.ast.FunctionExpr;
 import de.regelsuche.ast.VariableExpr;
-import de.regelsuche.moves.RewriteMoveKind;
+import de.regelsuche.moves.model.RewriteMoveKind;
 import de.regelsuche.moves.apply.LocalRewriteApplier.LocalRewriteResult;
 import de.regelsuche.moves.enumerate.Depth1MoveEnumerator.CandidateMove;
 import de.regelsuche.moves.enumerate.TreeLocalMoveEnumerator;

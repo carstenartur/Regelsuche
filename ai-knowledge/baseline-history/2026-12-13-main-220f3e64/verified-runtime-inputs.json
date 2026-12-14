@@ -1,0 +1,73 @@
+{
+  "extractorVersion": "0.1.10",
+  "extractorCommit": "b409bed957c31d63ce7b6ef37205890f0f0ebd9a",
+  "historicalManifestSha256": "90624bc1a0289d5a2804b300c716141a85595d7315550b788266d164214fd4b9",
+  "historicalManifest": {
+    "path": "/home/agent/regelsuche-recovery/architecture/original-historical/historical-projection-sources-dependencies.json",
+    "bytes": 3125,
+    "sha256": "90624bc1a0289d5a2804b300c716141a85595d7315550b788266d164214fd4b9"
+  },
+  "sources": [
+    {
+      "path": "/home/agent/regelsuche-recovery/architecture/remote-immutable-inputs/verified-inputs/ExtractionOptions.java",
+      "bytes": 8461,
+      "sha256": "4e09d4181d5c7b0d5c06e14d13f70c15552175eee65ec39143171e0f25bed0be"
+    },
+    {
+      "path": "/home/agent/regelsuche-recovery/architecture/remote-immutable-inputs/verified-inputs/JsonSupport.java",
+      "bytes": 2077,
+      "sha256": "f1c11d0d129ac36d1bea700fbbc3c94730261cce02bc71a145e8258f9f5928ad"
+    },
+    {
+      "path": "/home/agent/regelsuche-recovery/architecture/remote-immutable-inputs/verified-inputs/StableIo.java",
+      "bytes": 672,
+      "sha256": "f3a56731aff707b4b8f157aef716c5324582875873970ab970ea7914c166bde6"
+    },
+    {
+      "path": "/home/agent/regelsuche-recovery/architecture/remote-immutable-inputs/verified-inputs/TrendAnalyzer.java",
+      "bytes": 10083,
+      "sha256": "17450bbe6c00bd16ee9ba45d6eb520b0e9b4403ba8c956cd71011ef0bc2179ae"
+    },
+    {
+      "path": "/home/agent/regelsuche-recovery/architecture/original-historical/ProjectionDriver.java",
+      "bytes": 1560,
+      "sha256": "cc538f449e04082e795347fac54044e44dab3ad0daafef64c914287ae958fa82"
+    }
+  ],
+  "dependencies": [
+    {
+      "path": "/home/agent/regelsuche-recovery/architecture/runtime/jackson-databind-2.23.0.jar",
+      "bytes": 1716668,
+      "sha256": "abd1edd2736c764da03fe6cb7a9de70d48dd0a198aed131604c564bff62f9cc1"
+    },
+    {
+      "path": "/home/agent/regelsuche-recovery/architecture/runtime/jackson-core-2.23.0.jar",
+      "bytes": 603520,
+      "sha256": "449798beb4c4ec26de9cc25b39ca2198036883fb905ca968cbef7136d19a25d9"
+    },
+    {
+      "path": "/home/agent/regelsuche-recovery/architecture/runtime/jackson-annotations-2.23.jar",
+      "bytes": 84212,
+      "sha256": "e5b60c3088e0887b290ff9226394354589a1dad583743944b7f5538661056b4c"
+    }
+  ],
+  "engine": {
+    "path": "/home/agent/regelsuche-recovery/architecture/runtime/core-0.1.10.jar",
+    "bytes": 196336,
+    "sha256": "75fbcd25df9f4ad32b047e809ed1a237fb7967bdc9637c397de4ed9b36ce48af"
+  },
+  "executables": {
+    "java": {
+      "path": "/home/agent/regelsuche-tools/jdk-25.0.5.1+2/bin/java",
+      "bytes": 16264,
+      "sha256": "119be7dc09c11c805f4face21d268d4b05f807a56d5c6fca1956fc35f6d2c35b"
+    },
+    "javac": {
+      "path": "/home/agent/regelsuche-tools/jdk-25.0.5.1+2/bin/javac",
+      "bytes": 16360,
+      "sha256": "beece0dfdfa2b16143618ef6ccf5a3ff49114cd9cf217331fc858e8befc4bca2"
+    }
+  },
+  "allOriginalHashesMatch": true,
+  "nativeProjectionExecuted": false
+}

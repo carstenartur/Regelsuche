@@ -1,6 +1,6 @@
 package de.regelsuche.api;
 
-import de.regelsuche.export.ExportBundle;
+import de.regelsuche.export.model.ExportBundle;
 import java.util.List;
 
 public record ExportBundleDto(

@@ -17,6 +17,7 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.LocalDate;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
@@ -57,6 +58,7 @@ public final class ComplexityHotspotReportMain {
         }
         Map<String, ObjectNode> baseline = new TreeMap<>();
         readMethods(rows(policy, "baselineHotspots"), baseline, false);
+        Map<String, MethodRelocation> relocations = relocations(policy, baseline, current);
         Map<String, JsonNode> exceptions = exceptions(policy, today);
         int cognitive = numberOrZero(policy, "allowedCognitiveIncrease");
         int cyclomatic = numberOrZero(policy, "allowedCyclomaticIncrease");
@@ -67,7 +69,12 @@ public final class ComplexityHotspotReportMain {
         var violations = report.putArray("violations");
         for (var entry : current.entrySet()) {
             String id = entry.getKey();
-            var change = compare(id, entry.getValue(), baseline.remove(id), exceptions.get(id), cognitive, cyclomatic);
+            MethodRelocation relocation = relocations.get(id);
+            String baselineId = relocation == null ? id : relocation.from();
+            var change = compare(id, entry.getValue(), baseline.remove(baselineId), exceptions.get(id), cognitive, cyclomatic);
+            if (relocation != null) {
+                change.put("relocatedFrom", baselineId).put("relocationReason", relocation.reason());
+            }
             changes.add(change);
             if (change.get("blocked").booleanValue()) {
                 var method = entry.getValue();
@@ -81,6 +88,41 @@ public final class ComplexityHotspotReportMain {
         exceptions.values().stream().map(item -> text(item, "id")).sorted().forEach(active::add);
         return report.put("status", violations.isEmpty() ? "PASSED" : "FAILED");
     }
+
+    /** A moved method keeps its original measured baseline; it does not receive a new allowance. */
+    private static Map<String, MethodRelocation> relocations(JsonNode policy,
+            Map<String, ObjectNode> baseline, Map<String, ObjectNode> current) {
+        var result = new TreeMap<String, MethodRelocation>();
+        var entries = policy.path("methodRelocations");
+        if (entries.isMissingNode()) return result;
+        if (!entries.isArray()) throw new IllegalArgumentException("methodRelocations must be an array");
+        var sources = new HashSet<String>();
+        for (var entry : entries) {
+            String from = identity(entry.path("from"));
+            String to = identity(entry.path("to"));
+            String owner = text(entry.path("to"), "type");
+            String reason = text(entry, "reason");
+            if (!baseline.containsKey(from)) throw new IllegalArgumentException("missing relocation baseline " + from);
+            if (baseline.containsKey(to) || from.equals(to)) {
+                throw new IllegalArgumentException("relocation target already owns a baseline " + to);
+            }
+            if (!sources.add(from)) throw new IllegalArgumentException("multiple relocation targets for " + from);
+            if (result.putIfAbsent(to, new MethodRelocation(from, reason)) != null) {
+                throw new IllegalArgumentException("ambiguous relocation target " + to);
+            }
+            if (current.containsKey(to)) {
+                if (!owner.equals(text(current.get(to), "type"))) {
+                    throw new IllegalArgumentException("relocation target owner does not match " + to);
+                }
+                if (current.containsKey(from)) {
+                    throw new IllegalArgumentException("source and target both claim the same baseline " + from);
+                }
+            }
+        }
+        return result;
+    }
+
+    private record MethodRelocation(String from, String reason) {}
 
     private static void readMethods(JsonNode rows, Map<String, ObjectNode> methods, boolean overlappingRankings) {
         for (var raw : rows) {

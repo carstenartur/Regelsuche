@@ -2,7 +2,7 @@ package de.regelsuche.explain;
 
 import de.regelsuche.discovery.DiscoveredTransformation;
 import de.regelsuche.discovery.TransformationStep;
-import de.regelsuche.export.layout.AstAriaRenderer;
+import de.regelsuche.presentation.AstAriaRenderer;
 import java.util.List;
 import java.util.Locale;
 

@@ -1,0 +1,153 @@
+{
+  "referenceCommit": "fe1d329996e93ca08e16a5294f494d7cb7ed07c8",
+  "reviewedCarrier": "4a2868741efc0cbb8a2159df19361195ed904025",
+  "acceptedCommit": "220f3e6442026c65bf7e1650c7e4771dd283e4e8",
+  "originalPolicyCount": 7,
+  "unchangedHistoricalFiles": 1108,
+  "files": {
+    "config/quality/complexity-hotspots.json": {
+      "bytes": 7741,
+      "sha256": "67cfc003891fcb8765a0d9999ce68fe4d65f357d189af21d099d6e3dbb3b50d4",
+      "gitBlobSha1": "5670714ca96ec70342f7228c647687120b5757a1"
+    },
+    "ai-knowledge-verification/build.gradle": {
+      "bytes": 1156,
+      "sha256": "d98aab126212c0a594a46faf9b94fc01b3adcbb98c491d6b2aeb5549792b891b",
+      "gitBlobSha1": "adcdd3e98470fee319924204c8c35957c376fa01"
+    },
+    "gradle/ai-knowledge-verification.gradle": {
+      "bytes": 3776,
+      "sha256": "5745c2bfe9d8b2a2584334dbd25c159ee032239cc45a1ec7d847a12d24809782",
+      "gitBlobSha1": "4d65edde1a1b6d0406fe923ef0ab1ee6bb37eaa6"
+    },
+    "gradle.properties": {
+      "bytes": 370,
+      "sha256": "2d0c622ff20ce78d0432c004df2dba7af170bdb50f5ce68faffdc5bcd1f1b285",
+      "gitBlobSha1": "7838b3d7efecc913e5dd91296583718ec37ff3cc"
+    },
+    "settings.gradle": {
+      "bytes": 8144,
+      "sha256": "4f0aede6b6e36d32fa8fc84f301bed1d98fe0d295d2775d0d1aa32a6a34265af",
+      "gitBlobSha1": "6ffa7c42ae2b05bc49fb3f57a2477b9b21122d6e"
+    },
+    "ai-knowledge/capabilities.seed.yaml": {
+      "bytes": 20351,
+      "sha256": "16d64630109485ca14a5c1566d64084f3b932d7edf52bf70facd4274de0b8d0b",
+      "gitBlobSha1": "fac75eafa652636cae6fb87ee8ca0d7ab68f3c15"
+    },
+    "ai-knowledge/claims.seed.yaml": {
+      "bytes": 6232,
+      "sha256": "013935ebad67ff3868602be8c68b73dba723610ad5ba728113f87e114f3dc108",
+      "gitBlobSha1": "a71bda7d6a2cf2f28a5f14f2d2d0662e25d81036"
+    },
+    "config/quality/ai-knowledge-maven-policy.json": {
+      "bytes": 704,
+      "sha256": "a3e9e5dfbad52891b1fdde31fc2616c6b7aec04d3b7f267433468c87a6fb3957",
+      "gitBlobSha1": "b33c6592687a54acdf4f3966ed360347b7ec2500"
+    },
+    "regelsuche-quality/src/main/java/de/regelsuche/quality/knowledge/ReleasedAiKnowledgeExtractor.java": {
+      "bytes": 5946,
+      "sha256": "a2c465a95b3d26d1f8e0d3c80036723dee8f5b76ec76861fe0bfb38ca7629299",
+      "gitBlobSha1": "6ddb65ab488c5905358e8c82eaa24ce07e538ec9"
+    },
+    "regelsuche-quality/src/main/java/de/regelsuche/quality/knowledge/ReleasedAiKnowledgeJar.java": {
+      "bytes": 5680,
+      "sha256": "130f3d49abaac565a64a0d0df2da5c11e9a4c2a6608ee9a81dc6869f735c2bf7",
+      "gitBlobSha1": "b382a2bf80eff66fb9956ed8f858041152cd6f44"
+    },
+    "regelsuche-release/src/main/java/de/regelsuche/release/NativeQualityCollectionBindings.java": {
+      "bytes": 10908,
+      "sha256": "744afe20852ecd14f9328ff74f1de5db5c60243b7b1f5da9538c91fd3591abb8",
+      "gitBlobSha1": "0d902d5f7cff90592d1eee717810ab39c11563a7"
+    },
+    "regelsuche-release/src/main/resources/quality-collection/retention-map.json": {
+      "bytes": 16711,
+      "sha256": "eda3503dd10506a2b18a427d7583a4e67db98c9d5101e662b53ae15eb6fc21fe",
+      "gitBlobSha1": "883c18280c71f5a07d38f5aa5b52763ae0577e7f"
+    },
+    "maven-build-contract/src/test/java/de/regelsuche/build/MavenFastPreflightWorkflowContractTest.java": {
+      "bytes": 36122,
+      "sha256": "9aeeb16d63162ef86d3720290e5fe3d1e9f8e75a1f04ee6e724ae960053def1a",
+      "gitBlobSha1": "df541fe80a852d3fa85c0c439fc3417fcc70993b"
+    },
+    "maven-build-contract/src/test/java/de/regelsuche/build/MavenFrozenReproductionEnvironmentContractTest.java": {
+      "bytes": 33576,
+      "sha256": "86b39ca6d1cdb154a05c18a973efa896c8e2d31a2311f7e0df2f03932df7f1f9",
+      "gitBlobSha1": "673bf8c0b1ff43c514afb5452927ff8ca1fc5175"
+    },
+    "maven-build-contract/src/test/java/de/regelsuche/build/MavenIndependentReproductionBootstrapTest.java": {
+      "bytes": 3014,
+      "sha256": "53120aaa7f5a48bbe34aaa378d7941e4a80419d55430ace5886670963826807c",
+      "gitBlobSha1": "64131c1e1b0370d6120a2d7a1916347b2b7ff689"
+    },
+    "reproduction/environments/v5/Dockerfile.reproduction": {
+      "bytes": 1562,
+      "sha256": "3ffdf36df67dde61e157b7f18a6b67b5ada034e774a72b87844cb6ab8d3d8d4b",
+      "gitBlobSha1": "8761306f74f870df87c1815642d554c569747ec9"
+    },
+    "reproduction/environments/v5/environment.json": {
+      "bytes": 1927,
+      "sha256": "7818927ceebe14ae25177e0c1fc5abcb8e97bcc4522d0823c618f208761b8969",
+      "gitBlobSha1": "4a68c624cf3c8362f939c8c0afb9ccc2be4cbd1e"
+    },
+    "scripts/independent_reproduction_environment.py": {
+      "bytes": 4677,
+      "sha256": "1b8b36283c3a46c1ae451ea542fafe90da9c18f578df996c36176f03d7420a12",
+      "gitBlobSha1": "cfd655c2f7854d89b47c1d8cd4527d7a719e3e9b"
+    },
+    "scripts/test-independent-reproduction-container.py": {
+      "bytes": 5241,
+      "sha256": "feab34c6d6319f3c4e4ef0c6a55efe2ab2a78edc173f457ec2eaa8ae9697b6ee",
+      "gitBlobSha1": "464453bd499ded820b579e9e05856e43e231ee4b"
+    },
+    "scripts/verify-independent-reproduction.py": {
+      "bytes": 52088,
+      "sha256": "9eedea9903642e98bd0491bb443a994c64f3ab20a4a8abb872b4c45a47bd10e5",
+      "gitBlobSha1": "175a22c84ccc2197571794d0668352bbbc9eaca9"
+    }
+  },
+  "originalFiles": {
+    "config/quality/complexity-hotspots.json": {
+      "bytes": 7741,
+      "sha256": "67cfc003891fcb8765a0d9999ce68fe4d65f357d189af21d099d6e3dbb3b50d4",
+      "gitBlobSha1": "5670714ca96ec70342f7228c647687120b5757a1"
+    },
+    "ai-knowledge-verification/build.gradle": {
+      "bytes": 1156,
+      "sha256": "d98aab126212c0a594a46faf9b94fc01b3adcbb98c491d6b2aeb5549792b891b",
+      "gitBlobSha1": "adcdd3e98470fee319924204c8c35957c376fa01"
+    },
+    "gradle/ai-knowledge-verification.gradle": {
+      "bytes": 3776,
+      "sha256": "5745c2bfe9d8b2a2584334dbd25c159ee032239cc45a1ec7d847a12d24809782",
+      "gitBlobSha1": "4d65edde1a1b6d0406fe923ef0ab1ee6bb37eaa6"
+    },
+    "gradle.properties": {
+      "bytes": 370,
+      "sha256": "2d0c622ff20ce78d0432c004df2dba7af170bdb50f5ce68faffdc5bcd1f1b285",
+      "gitBlobSha1": "7838b3d7efecc913e5dd91296583718ec37ff3cc"
+    },
+    "settings.gradle": {
+      "bytes": 8144,
+      "sha256": "4f0aede6b6e36d32fa8fc84f301bed1d98fe0d295d2775d0d1aa32a6a34265af",
+      "gitBlobSha1": "6ffa7c42ae2b05bc49fb3f57a2477b9b21122d6e"
+    },
+    "ai-knowledge/capabilities.seed.yaml": {
+      "bytes": 20351,
+      "sha256": "16d64630109485ca14a5c1566d64084f3b932d7edf52bf70facd4274de0b8d0b",
+      "gitBlobSha1": "fac75eafa652636cae6fb87ee8ca0d7ab68f3c15"
+    },
+    "ai-knowledge/claims.seed.yaml": {
+      "bytes": 6232,
+      "sha256": "013935ebad67ff3868602be8c68b73dba723610ad5ba728113f87e114f3dc108",
+      "gitBlobSha1": "a71bda7d6a2cf2f28a5f14f2d2d0662e25d81036"
+    }
+  },
+  "historicalFilesPreserved": 1108,
+  "previousReference": {
+    "bytes": 343,
+    "sha256": "865d5fab4b25858199cc10ce85d0011071cedcdf71d0fc4b01774b17c6807e12"
+  },
+  "workflowSha256": "d006e6a65a3c9545d000904195da5ffbec6fee59240fc79748db4b1d70183728",
+  "allByteIdentical": true
+}
