@@ -1,0 +1,147 @@
+{
+  "schema": "regelsuche.accepted-ai-reference/v1",
+  "acceptedSource": {
+    "commit": "924a8606b65a1853857c520dbd538f75c3ca338d",
+    "tree": "af4dc182e17766f7ba1263c1e3b68fc7760f17ae",
+    "workflowRunId": 49192896636,
+    "artifactId": 16714562647
+  },
+  "adoptionParent": "2c23ad6fe4846e0a74e2983de0fbc4cbbf8e2c53",
+  "previousReference": {
+    "sourceCommit": "220f3e6442026c65bf7e1650c7e4771dd283e4e8",
+    "file": "previous-baseline.json",
+    "bytes": 341,
+    "sha256": "dbcb53176de8a811176aacf10611cf7134e28466c0aeee6d7e000670e0ae16a7"
+  },
+  "reference": {
+    "file": "metrics-snapshot.json",
+    "bytes": 342,
+    "sha256": "c51f75718495b4f444d93d4632c73f689cc20eefb0e90e8d17d16b055816ed4b"
+  },
+  "retainedOriginals": [
+    {
+      "file": "accepted-archive-index.json.gz",
+      "originalBytes": 684817,
+      "originalSha256": "53b04743d4b4854d0be067c4f78275ee42e2ebe3a0fd2fc82ac5ed22ca391d8a",
+      "compression": "gzip; original bytes unchanged after decompression"
+    },
+    {
+      "file": "accepted-api-metadata.json.gz",
+      "origin": "Locally assembled record of the complete observed workflow, jobs, commit and artifact API payloads parsed by the connector. originalBytes and originalSha256 bind that local JSON record, not raw HTTP response bytes.",
+      "originalBytes": 60443,
+      "originalSha256": "c1590abcdc08993e06a0c3c704d823a3f7c61e3eaaed266d6f3e01eee14832eb",
+      "compression": "gzip; original bytes unchanged after decompression"
+    },
+    {
+      "file": "accepted-complexity.json",
+      "originalBytes": 20943,
+      "originalSha256": "a8eba6315bf7ba6a6953ce811b26ed6586bdd468340755554da193c0fab3d1fe"
+    },
+    {
+      "file": "accepted-check.json",
+      "originalBytes": 10163,
+      "originalSha256": "4b0ee98b1e6d39877bc591d445e35b114b04302f4c0887617c8979147666d45a"
+    },
+    {
+      "file": "original-native-index.json",
+      "originalBytes": 212,
+      "originalSha256": "c7fb3b1f4291f68d9a50bd895f5824014b6c8102632835d003cdd0f70211fa8a"
+    },
+    {
+      "file": "original-native-maven-extraction.json",
+      "originalBytes": 542,
+      "originalSha256": "98e99ccf20ba0abb503feb2416b4b6ec9c5f009ff5f05476d7ea20bbaf83902b"
+    },
+    {
+      "file": "previous-baseline.json",
+      "originalBytes": 341,
+      "originalSha256": "dbcb53176de8a811176aacf10611cf7134e28466c0aeee6d7e000670e0ae16a7"
+    },
+    {
+      "file": "rejected-pr1717/check.json",
+      "originalBytes": 10234,
+      "originalSha256": "6b90af94c1b1b1c82f111d7e73b23c21c00ee800b70a6a4033bf4b9235ca73a3"
+    },
+    {
+      "file": "rejected-pr1717/complexity.json",
+      "originalBytes": 20951,
+      "originalSha256": "d01cb9946553244fe4de8b7b4628aea2a2252e54ee5e4236e564e04a3ec548f8"
+    },
+    {
+      "file": "rejected-pr1717/metrics-snapshot.json",
+      "originalBytes": 342,
+      "originalSha256": "f659af767bdaf2eb8d8c220c702dde5ca03fd32cdaad365dc339fd1eec669045"
+    },
+    {
+      "file": "rejected-pr1717/trend.json",
+      "originalBytes": 2174,
+      "originalSha256": "ab488b32a46cc50315098fd43572b81ec1c9af2c6476ab764f7d4e57fdf5e025"
+    },
+    {
+      "file": "rejected-pr1717/native-extractor.log",
+      "originalBytes": 867,
+      "originalSha256": "7ce9d38c3ab0a26d6e947c98e0a47708b2fa7dbca493dc05617c3e2624b9f451"
+    },
+    {
+      "file": "rejected-pr1717/artifact-metadata.json",
+      "originalBytes": 1593,
+      "originalSha256": "d037ffeca3552261f2b47289ba355aeb2065ad8c87b8b4d41df72e552332bc7b"
+    }
+  ],
+  "protectedInputsAtAdoptionParent": {
+    "config/quality/ai-knowledge-maven-policy.json": {
+      "bytes": 704,
+      "sha256": "a3e9e5dfbad52891b1fdde31fc2616c6b7aec04d3b7f267433468c87a6fb3957",
+      "gitBlobSha1": "b33c6592687a54acdf4f3966ed360347b7ec2500"
+    },
+    "config/quality/complexity-hotspots.json": {
+      "bytes": 9156,
+      "sha256": "06c1dd21ec52993caa497f5b4af7e0578afd2e07b0d970f5590409b0f2c64d90",
+      "gitBlobSha1": "f07a4506e46dcdaf3db694ae8491b69716425d62"
+    },
+    "config/ai-knowledge-capability-coverage.json": {
+      "bytes": 721,
+      "sha256": "9c1705776a062b5784cd9bad1cdc847878338f1ce32ac1fc66e7769ed98adbed",
+      "gitBlobSha1": "5527280725bb8513145443f3309bb2ac9b02cd41"
+    },
+    "ai-knowledge/capabilities.seed.yaml": {
+      "bytes": 20351,
+      "sha256": "16d64630109485ca14a5c1566d64084f3b932d7edf52bf70facd4274de0b8d0b",
+      "gitBlobSha1": "fac75eafa652636cae6fb87ee8ca0d7ab68f3c15"
+    },
+    "ai-knowledge/claims.seed.yaml": {
+      "bytes": 6232,
+      "sha256": "013935ebad67ff3868602be8c68b73dba723610ad5ba728113f87e114f3dc108",
+      "gitBlobSha1": "a71bda7d6a2cf2f28a5f14f2d2d0662e25d81036"
+    },
+    "regelsuche-quality/src/main/java/de/regelsuche/quality/knowledge/ReleasedAiKnowledgeExtractor.java": {
+      "bytes": 5946,
+      "sha256": "a2c465a95b3d26d1f8e0d3c80036723dee8f5b76ec76861fe0bfb38ca7629299",
+      "gitBlobSha1": "6ddb65ab488c5905358e8c82eaa24ce07e538ec9"
+    },
+    "regelsuche-quality/src/main/java/de/regelsuche/quality/knowledge/ReleasedAiKnowledgeJar.java": {
+      "bytes": 5680,
+      "sha256": "130f3d49abaac565a64a0d0df2da5c11e9a4c2a6608ee9a81dc6869f735c2bf7",
+      "gitBlobSha1": "b382a2bf80eff66fb9956ed8f858041152cd6f44"
+    },
+    "regelsuche-quality/src/maven-test/java/de/regelsuche/quality/knowledge/NativeAiKnowledgeProducerIT.java": {
+      "bytes": 7132,
+      "sha256": "0c953ba916520b656e8e7fb42f1cb514d1bac4c3d0e1c7addb626a7219fe5224",
+      "gitBlobSha1": "40de28e111470f7263444ba1b8155082beb8af77"
+    }
+  },
+  "rejectedCandidate": {
+    "head": "2c23ad6fe4846e0a74e2983de0fbc4cbbf8e2c53",
+    "testedMerge": "5d3abd53b21309851ef40965c990724a8f18b38f",
+    "base": "ee49bbe4115964da64fae50a051ef0ebab9f84ab",
+    "workflowRunId": 49216672949,
+    "jobId": 151409275231,
+    "artifactId": 16719783218,
+    "originalArchiveDigestLocallyVerified": false,
+    "reportBytesPreservedWithoutAlteration": true,
+    "estimatedContextTokenIncreaseAgainstPreviousReference": 15400.0,
+    "unchangedAllowance": 15000.0,
+    "sourceBinding": "Original job checkout log retained in artifact-metadata.json; the failed candidate provides no reference values."
+  },
+  "claimBoundary": "The accepted main reports and original preceding baseline provide the reference. Native snapshot/trend files are fresh projections of those reports, not original hosted snapshot/trend bytes. This adoption changes no threshold, selector, estimator weight, test or native producer. The final candidate requires fresh extraction and full CI."
+}

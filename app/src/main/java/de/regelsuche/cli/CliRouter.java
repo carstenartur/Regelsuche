@@ -43,6 +43,7 @@ import de.regelsuche.scoring.ExpressionScorer;
 import de.regelsuche.search.SearchHeuristic;
 import de.regelsuche.search.TransformationSearchService;
 import de.regelsuche.transform.AstRewriteTransformationEngine;
+import de.regelsuche.transform.CalcDerivationFormatter;
 import de.regelsuche.app.transform.SymPyTransformationEngine;
 import de.regelsuche.transform.Transformation;
 import de.regelsuche.transform.TransformationEngine;
@@ -454,7 +455,7 @@ public class CliRouter {
 
     private int runRules(String[] args) {
         if (args.length == 0) {
-            out.println("Usage: rules list|packs|validate|conflicts|profiles|debug|import|export");
+            out.println("Usage: rules list|packs|validate|conflicts|profiles|debug|calc|import|export|lean-export");
             return 1;
         }
         String sub = args[0].toLowerCase(Locale.ROOT);
@@ -468,6 +469,8 @@ public class CliRouter {
             case "import" -> runRulesImportCommand(rest);
             case "export" -> runRulesExportCommand(rest);
             case "debug" -> runRulesDebugCommand(rest);
+            case "calc" -> runRulesCalc(rest);
+            case "lean-export" -> runRulesLeanExport(rest);
             default -> {
                 out.println("Unknown rules command: " + sub);
                 yield 1;
@@ -641,6 +644,76 @@ public class CliRouter {
         CliOptions options = CliOptions.parse(args);
         Path rulesDir = Paths.get(options.getOrDefault("dir", "rules"));
         return runRulesDebug(args[0], rulesDir);
+    }
+
+    private int runRulesCalc(String[] args) {
+        CliOptions options = CliOptions.parse(args);
+        String stepsOption = options.get("steps");
+        String fileOption = options.get("file");
+        if (args.length == 0 || args[0].startsWith("--")
+                || fileOption == null || fileOption.isBlank()
+                || stepsOption == null || stepsOption.isBlank()) {
+            out.println("Usage: rules calc <expression> --file <file.regelsuche> --steps <rule-id,...>");
+            return 1;
+        }
+        List<String> ruleIds = Arrays.stream(stepsOption.split(",", -1)).map(String::trim).toList();
+        if (ruleIds.stream().anyMatch(String::isEmpty)) {
+            out.println("Usage: rules calc <expression> --file <file.regelsuche> --steps <rule-id,...>");
+            return 1;
+        }
+        try {
+            String initial = args[0];
+            new de.regelsuche.parse.ExpressionParser().parseTerm(initial);
+            RuleRegistry registry = loadRuleFile(Paths.get(fileOption));
+            List<CalcDerivationFormatter.Step> steps = new ArrayList<>();
+            String current = initial;
+            for (String id : ruleIds) {
+                var rule = registry.requireRule(id);
+                // Explicit rule selection needs no growth heuristic; two results
+                // already establish that a step requires an occurrence choice.
+                List<Transformation> candidates = new AstRewriteTransformationEngine(
+                    List.of(rule), Integer.MAX_VALUE, 2).transform(current);
+                if (candidates.isEmpty()) {
+                    throw new IllegalArgumentException("Step " + (steps.size() + 1)
+                        + " rule " + id + ": no applicable transformation");
+                }
+                if (candidates.size() != 1) {
+                    throw new IllegalArgumentException("Step " + (steps.size() + 1)
+                        + " rule " + id + ": ambiguous application; multiple transformations match");
+                }
+                Transformation transformation = candidates.getFirst();
+                steps.add(new CalcDerivationFormatter.Step(current, transformation));
+                current = transformation.transformedExpression();
+            }
+            out.print(new CalcDerivationFormatter().format(initial, steps));
+            return 0;
+        } catch (IllegalArgumentException exception) {
+            out.println("Calculation failed: " + exception.getMessage());
+            return 2;
+        }
+    }
+
+    private int runRulesLeanExport(String[] args) {
+        CliOptions options = CliOptions.parse(args);
+        String ruleId = options.get("rule");
+        String destination = options.get("out");
+        if (args.length == 0 || args[0].startsWith("--")
+                || ruleId == null || ruleId.isBlank() || destination == null || destination.isBlank()) {
+            out.println("Usage: rules lean-export <file.regelsuche> --rule <registered-rule-id> --out <path>");
+            return 1;
+        }
+        try {
+            RuleRegistry registry = loadRuleFile(Paths.get(args[0]));
+            String artifact = new RuleLeanExporter().export(registry.requireRule(ruleId));
+            Path file = Paths.get(destination).toAbsolutePath().normalize();
+            Files.createDirectories(file.getParent());
+            Files.writeString(file, artifact, StandardCharsets.UTF_8);
+            out.println("Lean artifact generated/unverified: " + file);
+            return 0;
+        } catch (IOException | IllegalArgumentException exception) {
+            out.println("Lean export failed: " + exception.getMessage());
+            return 2;
+        }
     }
 
     private static RuleRegistry loadRuleFile(Path file) {
