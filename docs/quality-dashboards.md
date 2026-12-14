@@ -1,6 +1,6 @@
 # Performance, tests and coverage dashboards
 
-**Maintained against the Maven publication workflow on 13 December 2026.**
+**Maintained against the Maven publication workflow on 14 December 2026.**
 Regelsuche generates its quality reports from retained Maven test and benchmark
 outputs. The [CI workflow](../.github/workflows/gradle.yml) still has the historical
 filename `gradle.yml`; its current producers and verification commands use Maven.
@@ -58,15 +58,20 @@ do not include the copied per-task Gradle HTML reports used by the former layout
 
 The coverage page uses JaCoCo's standard HTML formatter. It contains every module
 named in [the coverage policy](../config/quality/coverage-policy.json), including
-`regelsuche-math-sympy`. Instructions, branches, lines, complexity, methods and
-classes are visible at aggregate and module level, with package, class and
-highlighted-source navigation. The same published tree retains `coverage/jacoco.xml`.
+the full reactor's actual `regelsuche-math-sympy` container measurement. The
+separate isolated SymPy job retains its own qualification; it does not replace
+a missing full-reactor measurement. Instructions, branches, lines, complexity,
+methods and classes are visible at aggregate and module level, with package,
+class and highlighted-source navigation. The same published tree retains
+`coverage/jacoco.xml`.
 
 [`MavenCoverageIT`](../regelsuche-quality-aggregate/src/test/java/de/regelsuche/quality/aggregate/MavenCoverageIT.java)
 requires each module's `target/site/jacoco/jacoco.xml` to come from the current
 reactor. It checks the policy and retains the measured execution data, classes
 and sources under each module's `target/site/jacoco/inputs/`. The report adapter
-uses a separate JaCoCo execution-data store per module.
+uses a separate JaCoCo execution-data store per module: tests of an application
+must not silently change a dependency module's canonical coverage. JaCoCo owns
+the analysis and HTML/XML rendering.
 
 The convergence job downloads the complete measured Maven reactor to
 `build/authority-evidence/maven`. The
@@ -75,14 +80,28 @@ policy and measurements again, then renders `public/coverage/`. It writes the
 coverage decision under
 `regelsuche-quality-aggregate/target/reports/coverage/coverage-report.json` and
 `coverage-report.md`. This replay consumes the recorded measurements; it does
-not repeat the original product tests.
+not repeat the original product tests. Its own compilation cannot overwrite
+the separate input snapshot.
+
+The decision requires one top-level line counter and one branch counter in
+each unnamespaced JaCoCo `report`, with explicit nonnegative counts. Invalid
+inputs invalidate the canonical gate reports. A completed decision that finds
+coverage violations writes a fresh `FAILED` report for diagnosis.
 
 [`CoveragePages`](../regelsuche-quality/src/main/java/de/regelsuche/quality/coverage/CoveragePages.java)
 checks all six rendered counters against each canonical module report, and the
 line and branch counts against the successful coverage decision. Missing,
 duplicate or inconsistent modules prevent publication. The badge reports
-**line coverage**, rounded to two decimal places. Its green colour means the
-declared aggregate and module coverage thresholds passed for those measurements.
+**line coverage**, rounded to two decimal places from those same covered and
+missed counts. Its green colour means the declared aggregate and module
+coverage thresholds passed for those measurements; no floor is lowered.
+
+Convergence retains the complete site in the `coverage-verification` artifact,
+including `jacoco.xml`. Pages restores that complete site rather than publishing
+a producer's subset. Native GitHub coverage upload is not part of this report
+path or `ciCheck`. A future PR annotation integration would remain a separate
+publication, without making local verification or this standard report depend
+on an external coverage service's availability.
 
 ## What the performance badge means
 
@@ -132,13 +151,22 @@ in the 3.x line. [Testing](testing.md) and the
 [verification profile guide](maven-verification-migration.md) describe Docker,
 runtime and dependency prerequisites.
 
-For fresh product verification, including the complete coverage inputs:
+For fresh product verification on Linux AMD64 with Docker, including SDK release
+checks, the Web Workbench image and the complete coverage inputs:
 
 ```bash
-mvn --batch-mode --no-transfer-progress -Pfull verify
+mvn --batch-mode --no-transfer-progress -Pfull,sdk-release,web-workbench-image verify
 ```
 
-For the isolated fresh JMH measurements, including factorization:
+For the [isolated JMH qualification](testing.md#isolierte-jmh-qualifikation),
+first run the policy controls and retained-decision replay:
+
+```bash
+mvn --batch-mode --no-transfer-progress -pl regelsuche-quality \
+  -Dtest=JmhWarmupMigrationTest,JmhRegressionV3VerifierTest,JmhPublicationTest,JmhAllocationReportMainTest,SympyFactorizationReportTest verify
+```
+
+After that succeeds, run the fresh measurements, including factorization:
 
 ```bash
 mvn --batch-mode --no-transfer-progress --fail-at-end -Pjmh-qualification \
@@ -146,8 +174,16 @@ mvn --batch-mode --no-transfer-progress --fail-at-end -Pjmh-qualification \
 ```
 
 Here `-DskipTests` skips ordinary unit tests; the qualification modules explicitly
-run their required integration measurements. CI first runs the focused JMH
-policy tests and retained-decision replay in `regelsuche-quality`.
+run their required integration measurements. Both commands are required for
+qualification. Run the measurements without other intensive workloads on the
+same machine. Validated outputs include:
+
+```text
+regelsuche-jmh/target/reports/jmh/latency/result.json
+regelsuche-jmh/target/reports/jmh/jmh-regression-report.json
+public/dev/bench/badge.json
+public/dev/bench/index.html
+```
 
 To render a **previously retained, successful reactor report snapshot**, set its
 root explicitly. Preserve the module directories and the Surefire/Failsafe
@@ -159,8 +195,12 @@ mvn --batch-mode --no-transfer-progress -pl regelsuche-quality \
   -Dregelsuche.tests.mavenReportRoot=/absolute/path/to/retained-report-root verify
 ```
 
+The workflow's snapshot step records the exact copying procedure. Rendering
+these retained reports does not constitute a fresh execution of their tests.
+
 To replay complete retained coverage, first place the downloaded Maven reactor
-evidence at `build/authority-evidence/maven`, as CI does. Then run:
+evidence at `build/authority-evidence/maven`, as CI does; see
+[Testing](testing.md#coverage-aus-tatsächlichen-maven-messungen). Then run:
 
 ```bash
 mvn --batch-mode --no-transfer-progress -pl regelsuche-quality \
@@ -168,7 +208,9 @@ mvn --batch-mode --no-transfer-progress -pl regelsuche-quality \
 ```
 
 The coverage replay requires the isolated retained tree inside the checkout,
-including every policy module's XML and `target/site/jacoco/inputs/`.
+including every policy module's XML and `target/site/jacoco/inputs/`. The profile
+keeps its own evidence check mandatory despite `-DskipTests`. Missing measured
+inputs fail; an empty checkout cannot stand in for the retained reactor.
 
 For the two decisions on existing latency JSON, use the property-activated
 `verify-jmh-publication-result` and `verify-jmh-regression-v3-result` profiles:
@@ -182,26 +224,39 @@ mvn --batch-mode --no-transfer-progress -pl regelsuche-quality \
 These replays write `badge.json` and `index.html` under
 `regelsuche-quality/target/reports/quality/jmh-publication/` and the regression
 decision under `regelsuche-quality/target/reports/quality/jmh-regression-v3/`.
-They do not start a fresh JMH campaign or deploy a site.
+They use the same Java verifiers as the live Maven producer. A publication replay
+alone does not replace the content-bound v3 decision or the complete CI run;
+`INCONCLUSIVE` is not a successful qualification. These commands do not start a
+fresh JMH campaign or deploy a site.
 
 ## Verification and publication boundary
 
 The [workflow](../.github/workflows/gradle.yml) keeps measurement, decision and
 publication in separate jobs:
 
-1. Maven producers execute the product, container, JMH, proof, reproduction and
-   comparison checks, retaining their original reports and measurements.
+1. The declared Maven producers execute isolated JMH and SymPy, the complete
+   product/Docker contract, the Git-free rebuild, and the registered proof,
+   reproduction, SDK and comparison checks. They retain their original reports
+   and measurements. Their exact scope is documented in [Testing](testing.md).
 2. The required `verification` job, displayed as **Checkout-local ciCheck** on
-   ordinary runs, rejects failed or incomplete required jobs. It rechecks the
-   complete Maven coverage and collects the
+   ordinary runs, rejects failed or incomplete required jobs. It restores the
+   complete measured Maven reactor, rechecks coverage, renders the complete
+   JaCoCo site, and collects the
    [quality acceptance evidence](quality-acceptance-evidence.md).
 3. On a successful push to `main`, `publish-pages` restores the verified product,
    JMH and complete coverage outputs. It combines `docs/` and `public/`, adds
    `.nojekyll`, and checks that its source SHA is still current main before
    replacing the `gh-pages` site. Pull requests do not publish these reports.
+   The corresponding GitHub Pages build and deployment then publish that
+   website revision.
 
-Publication uses the already decided outputs. A failed gate does not update the
-site with a new passing badge; the previous published report remains available.
+The publication job uses the already decided outputs; it has no test selection,
+assertions or benchmark interpretation. A failed gate does not update the site
+with a new passing badge; the previous published report remains available.
+There is no additional benchmark workflow. A successful report-production job,
+a successful `gh-pages` publication and the actual Pages deployment are distinct
+receipts. The historical workflow filename does not create a Gradle build
+requirement.
 
 The renderer contracts are covered by `CiPagesMainTest`,
 `CoveragePagesContractTest`, `JacocoAggregateReportTest`, `JmhPublicationTest`

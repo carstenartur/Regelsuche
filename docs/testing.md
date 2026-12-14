@@ -18,7 +18,7 @@ vollständigen Qualifikationen.
 | Anwendungstests | `mvn -B -ntp -pl app -am test` | aktuelle App-Produzenten und ihre Abhängigkeiten |
 | normales Produkt einschließlich Release-Readiness | `mvn -B -ntp verify` | Standardprofil `product-reactor`; native Evidence-Prüfung unter Linux amd64 |
 | vollständiger Maven-Reaktor | `mvn -B -ntp -Pfull verify` | Docker, Linux amd64; vollständige Tests, Messungen und Reproduktion |
-| vollständiger CI-Produktjob | `mvn -B -ntp -Pfull,sdk-release,web-workbench-image verify` | zusätzlich SDK-Verbraucher und tatsächliches Workbench-Image |
+| Produktreaktor des CI-Produktjobs | `mvn -B -ntp -Pfull,sdk-release,web-workbench-image verify` | zusätzlich SDK-Verbraucher und tatsächliches Workbench-Image |
 | Browser- und Pixelprüfung | `mvn -B -ntp -Pfull -pl regelsuche-browser-tests -am verify` | gepinnter Playwright-Worker; Docker |
 | Datenbank- und Containerintegration | `mvn -B -ntp -Pfull,web-workbench-image -pl regelsuche-integration-tests -am verify` | PostgreSQL, Neo4j und Workbench-Image über Testcontainers |
 | vollständige SymPy-Laufzeitprüfung | `mvn -B -ntp -Pfull -pl regelsuche-math-sympy -am verify` | ursprüngliche Laufzeitsuite im gepinnten Linux-Worker |
@@ -163,6 +163,11 @@ Der historische Dateiname bedeutet keine Gradle-Buildpflicht.
 Der stabile Checkname `Checkout-local ciCheck` bleibt für Branch-Protection
 erhalten. Er wird erst erfolgreich, wenn alle für das Ereignis erforderlichen
 Maven-Produzenten und die abschließende Coverage-Prüfung erfolgreich waren.
+Der CI-Produktjob endet nicht mit seinem oben genannten Produktreaktor:
+Danach prüft er die tatsächlich ausgeführten Workbench-Image-Tests anhand
+der ursprünglichen XML-Berichte, rendert die gesicherten Maven-Testberichte
+und führt die gepinnte CAVA-Containerqualifikation mit `-Pcava-qualification`
+aus. Diese nachfolgenden Prüfungen sind ebenfalls Teil seines Erfolgsvertrags.
 Auch das autorisierte Showcase-Ereignis verlangt den vollständigen
 Maven-Produktjob; dessen Showcase-Kommando läuft erst nach erfolgreicher
 Produktverifikation. Die ereignisabhängigen zusätzlichen Forschungsjobs sind

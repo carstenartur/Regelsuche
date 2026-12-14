@@ -25,6 +25,33 @@ Interessantheit besitzen eigene Verträge.
 
 ## Autoritative Ausführung
 
+### Aktueller Maven-Lebenszyklus
+
+Aus dem Repository-Root mit JDK 25 und Maven 3.9.9+ aus der 3.x-Linie:
+
+```bash
+mvn -B -ntp verify
+```
+
+Der normale Produktreaktor erzeugt die aktuelle Hidden-Rule-Evidence in App.
+Das Aggregatmodul führt anschließend `MavenQualifiedReleaseReadinessIT` aus:
+Der bestehende qualifizierte Runner produziert die Evidence, und der
+Java-Verifier prüft sie vor weiteren Integrationen. Die native
+Release-Evidence-Prüfung benötigt Linux amd64. Ihr aktueller Ausgabepfad ist:
+
+```text
+regelsuche-quality-aggregate/target/reports/release-readiness-qualified/
+```
+
+Das Vollprofil `mvn -B -ntp -Pfull verify` ergänzt unter anderem die unabhängige
+Reproduktion zweier Maven-Produkte und eines gepinnten Containers. Dafür sind
+Docker und ein sauberer committed Quellstand erforderlich.
+[Testing](testing.md) beschreibt die vollständigen Voraussetzungen.
+
+Die folgenden drei Gradle-Aufrufe bleiben als eigenständige ältere Einstiege
+erhalten. Ihre `build/`-Ausgaben ersetzen keine aktuellen Maven-Inputs und sind
+kein zusätzlicher Pflichtweg der aktuellen CI.
+
 ### Diagnostischer Campaign-Lauf
 
 ```bash
@@ -65,16 +92,18 @@ Es verändert keine Candidate-, Corpus- oder Threshold-Evidence.
 
 ### Repositoryweiter Vertrag
 
-Release Readiness ist Teil des checkout-eigenen Verifikationssystems. Der
-vollständige CI-Aufruf lautet:
+Release Readiness ist Teil des checkout-eigenen Maven-Verifikationssystems.
+Der aktuelle CI-Produktjob führt aus:
 
 ```bash
-./gradlew --no-configuration-cache ciCheck
+mvn -B -ntp -Pfull,sdk-release,web-workbench-image verify
 ```
 
-Es gibt keinen separaten fachlichen GitHub-Workflow für Release Readiness.
-GitHub Actions provisioniert die Umgebung, führt den Checkout-Vertrag aus und
-veröffentlicht dessen Artefakte.
+Der geschützte Check `Checkout-local ciCheck` verlangt zusätzlich die im
+zentralen Workflow deklarierten unabhängigen Maven-Qualifikationen und die
+abschließende Coverage-/Collection-Prüfung. Es gibt keinen separaten fachlichen
+GitHub-Workflow für Release Readiness. GitHub Actions provisioniert die Umgebung,
+führt die Checkout-Verträge aus und veröffentlicht deren Artefakte.
 
 ## Gebundene Production-Campaign-Evidence
 
@@ -155,9 +184,12 @@ Der qualifizierte Runner führt Campaign und Qualification mit mehreren
 Parallelitätsgraden aus. Kanonische Qualification Evidence und Run-Hash müssen
 identisch bleiben.
 
-Zusätzlich vergleicht der Checkout-Vertrag Gradle- und Runtime-Image-Ausgaben
-byteweise, soweit der jeweilige Vertrag Byteidentität fordert. Temporäre Pfade,
-Wandzeit und Plattformadressen gehören nicht in kanonische Artefakte.
+Zusätzlich vergleicht `MavenPublicReproductionIT` im Vollprofil die Ausgaben
+zweier unabhängig gebauter Maven-Produkte mit der Containerausgabe byteweise,
+soweit der jeweilige Vertrag Byteidentität fordert. Der ältere Standaloneweg
+behält seinen getrennten Vergleich zwischen Gradle- und Runtime-Image-Ausgaben.
+Temporäre Pfade, Wandzeit und Plattformadressen gehören nicht in kanonische
+Artefakte.
 
 ## Artefakte
 
@@ -188,6 +220,13 @@ Die maschinenlesbaren Verträge sind im
 unter [`docs/schemas/`](schemas/).
 
 ## Docker-Reproduktion
+
+Die aktuelle Maven-Reproduktion wird durch das Vollprofil ausgeführt und behält
+ihre Berichte unter
+`regelsuche-quality-aggregate/target/reports/maven-public-reproduction/`.
+Die folgenden manuellen Befehle beschreiben ausschließlich den erhaltenen
+älteren Standaloneweg mit `Dockerfile.release-readiness` und dessen
+Gradle-produziertem Hidden-Rule-Input. Sie ersetzen das Maven-Gate nicht.
 
 ```bash
 docker build \

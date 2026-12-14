@@ -48,11 +48,16 @@ canonical algorithms and frozen artifacts retain their existing identities.
 The focused contract can be run from an ordinary checkout without GitHub Actions:
 
 ```bash
-./gradlew --no-daemon :regelsuche-learning:test \
-  --tests 'de.regelsuche.evolution.EvolutionFinalTest*'
+mvn -B -ntp -pl regelsuche-learning -am \
+  '-Dtest=EvolutionFinalTest*' -Dsurefire.failIfNoSpecifiedTests=false test
 ```
 
-The repository-wide release-equivalent verification remains `./gradlew --no-daemon ciCheck`.
+The current full product verification is `mvn -B -ntp -Pfull verify`; the CI
+product job also enables `sdk-release,web-workbench-image`. The protected
+`Checkout-local ciCheck` result additionally requires the separate Maven
+authorities and final coverage/collection described in [Testing](testing.md).
+These software contract tests do not authorize a new or repeated FINAL TEST
+study; the frozen reservation and reveal rules below remain unchanged.
 
 ## Combined genome and RewriteProgram adapter
 
