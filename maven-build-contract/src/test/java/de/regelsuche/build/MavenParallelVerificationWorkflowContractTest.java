@@ -51,7 +51,8 @@ class MavenParallelVerificationWorkflowContractTest {
       GIT_FREE_AUTHORITY,
       "typed-external-polynomial-comparison", "checked-proofs", "native-scalar-reproduction",
       "maven-polynomial-qualification", "maven-native-polynomial-study", "maven-typed-polynomial-study",
-      "maven-schema-polynomial-study", "maven-student-sdk-archive-qualification");
+      "maven-schema-polynomial-study", "maven-student-sdk-archive-qualification",
+      "released-software-examples", "silverbox-scorer-qualification");
   private static final Pattern FAILURE_TERM =
       Pattern.compile("needs\\.([A-Za-z][A-Za-z0-9_-]*)\\.result != 'success'");
   private static final String ROUTINE_FAILURE_GROUP = " || (github.event_name != 'create' && (";

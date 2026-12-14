@@ -43,7 +43,9 @@ final class ReleaseCiQualification {
         Map.entry("maven-native-polynomial-study", "Maven pinned native polynomial study"),
         Map.entry("maven-typed-polynomial-study", "Maven pinned typed polynomial study"),
         Map.entry("maven-schema-polynomial-study", "Maven pinned checked-schema polynomial study"),
-        Map.entry("maven-student-sdk-archive-qualification", "Fresh Maven Student SDK archive qualification"));
+        Map.entry("maven-student-sdk-archive-qualification", "Fresh Maven Student SDK archive qualification"),
+        Map.entry("released-software-examples", "Three workflows using released Maven artifacts"),
+        Map.entry("silverbox-scorer-qualification", "Frozen Silverbox scorer regression"));
 
     record Source(String repository, long repositoryId, String revision, String tree) {
         Source {

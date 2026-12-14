@@ -37,13 +37,19 @@ class MavenReleaseCiQualificationTest {
     }
 
     @Test
+    void currentWorkflowRequiresTheCompleteAuthorityInventory() throws Exception {
+        ReleaseCiQualification.workflow(Files.readAllBytes(
+            MavenPomTestSupport.repositoryRoot().resolve(ReleaseCiQualification.WORKFLOW)));
+    }
+
+    @Test
     void acceptsOnlyTheBoundCompleteSuccessfulExecution() throws Exception {
         var fixture = new Fixture(temp);
         var receipt = fixture.verify();
         assertEquals("authenticated-main-ci", receipt.required("mode").textValue());
         assertEquals(Fixture.SHA, receipt.required("sourceRevision").textValue());
         assertEquals(Fixture.TREE, receipt.required("sourceTree").textValue());
-        assertEquals(14, receipt.required("requiredJobs").size());
+        assertEquals(16, receipt.required("requiredJobs").size());
         assertEquals(fixture.artifact.required("digest"), receipt.required("artifactSha256"));
     }
 
@@ -61,7 +67,7 @@ class MavenReleaseCiQualificationTest {
         assertEquals(2, receipt.required("runAttempt").intValue());
         assertEquals("2026-12-01T11:00:00Z", receipt.required("runStartedAt").textValue());
         assertEquals(201, receipt.required("artifactId").longValue());
-        assertEquals(14, receipt.required("requiredJobs").size());
+        assertEquals(16, receipt.required("requiredJobs").size());
     }
 
     @ParameterizedTest(name = "{0}")
