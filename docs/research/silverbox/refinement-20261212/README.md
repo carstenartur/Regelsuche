@@ -83,7 +83,19 @@ models and canonical model fingerprints. At that freeze they had not been evalua
 official tests. A [separately frozen follow-on evaluation](official-evaluation/README.md)
 subsequently tested exactly those coefficients and improved all three cubic
 test scores. The original freeze metadata and raw training evidence remain
-unchanged evidence of the preceding selection; no new result has been submitted.
+unchanged evidence of the preceding selection. No new result was submitted as
+part of that training-only qualification.
+
+## Follow-up status (14 December 2026)
+
+The finalized [version 2 report](../technical-report-v2.md) documents the refined
+method and subsequent frozen test evaluation. The [version 2 update](../submission-v2.md)
+was submitted on 12 December 2026; the [receipt](../submission-v2-receipt-20261212.md)
+records the form confirmation and the submitted source and report revisions.
+Curator acceptance and leaderboard publication remain pending. The
+[v1 DOI](https://doi.org/10.5281/zenodo.25021937) continues to identify the original
+report. These later steps do not change this qualification's training-only data
+boundary or its retained evidence.
 
 ## Reproduction
 
@@ -102,5 +114,7 @@ The generic [SDK/core workflow](../../../discovery/feedback-refinement.md) is no
 Silverbox-specific. The existing APIs retain their defaults. Selection uses the
 validation tail twice, for structure and arm choice, so the 6.94% improvement is
 developmental evidence. External generalization, particularly extrapolation,
-remains unmeasured. Broader latent-state initialization, learned discrete-state
-encoders and stable block architectures are not implemented by this experiment.
+was not measured in this training-only qualification; the later frozen official
+test evaluation is reported separately above. Broader latent-state initialization,
+learned discrete-state encoders and stable block architectures are not implemented
+by this experiment.

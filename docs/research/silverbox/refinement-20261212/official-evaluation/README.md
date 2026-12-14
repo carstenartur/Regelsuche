@@ -53,9 +53,10 @@ was tried, and no test observation changed a coefficient, shape or option.
 [Bound source snapshot](evidence/source-snapshot.json.gz) ·
 [Evidence hashes](evidence/manifest.json).
 
-The original report and submitted scores are retained. The [v2 report draft](../../technical-report-v2-draft.md)
-and [submission draft](../../submission-v2-draft.md) describe this candidate
-without implying a curator acceptance, leaderboard position or publication.
+The original report and submitted scores are retained. The finalized
+[v2 report](../../technical-report-v2.md) and [submitted update](../../submission-v2.md)
+describe this evaluation. They do not establish curator acceptance or a
+leaderboard position.
 
 ## Reproduction without fitting
 
