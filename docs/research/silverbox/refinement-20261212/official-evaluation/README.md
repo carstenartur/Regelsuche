@@ -98,3 +98,50 @@ executables. Java 25 must be selected. Existing result directories cannot be
 overwritten. The repository retains the original native vectors and both
 scorers, so a follow-on code change must preserve these historical results
 rather than silently replacing them.
+
+## Scorer regression qualification
+
+The focused Maven job in the [CI workflow](../../../../../.github/workflows/gradle.yml)
+runs the real Python scorer against the archived native vectors and an
+intentionally damaged copy. Both cases must execute without skips; the required `Checkout-local ciCheck` depends on this job. The first
+retains all twelve verified historical results and exits successfully. The
+second changes one post-initialization prediction, updates its transport hash,
+and requires numerical rejection with a nonzero exit status while retaining all
+twelve result rows. No fitting or model selection is performed.
+
+The same qualification can be run locally from a clean committed checkout,
+using the pinned author repository and the hash-verified data cache above:
+
+```sh
+study=docs/research/silverbox/refinement-20261212/official-evaluation
+python -m pip install -r "$study/scorer-requirements.txt" /path/to/nonlinear_benchmarks
+SILVERBOX_AUTHOR_REPO=/path/to/nonlinear_benchmarks \
+SILVERBOX_CACHE=/path/to/CACHE \
+SILVERBOX_TEST_OUTPUT=/path/to/new/scorer-results \
+python -m unittest discover -s "$study" -p test_score_frozen.py -v
+```
+
+The Maven entry used by CI also works locally with a prepared interpreter and
+cache:
+
+```sh
+mvn --batch-mode --no-transfer-progress -pl maven-build-contract \
+  -Dtest=MavenSilverboxScorerQualification -DfailIfNoTests=true \
+  -Dregelsuche.silverbox.checkout=/path/to/nonlinear_benchmarks \
+  -Dregelsuche.silverbox.python=/path/to/venv/bin/python \
+  -Dregelsuche.silverbox.cache=/path/to/CACHE test
+```
+
+With `-Dregelsuche.silverbox.provision=true`, the same Maven entry can create a
+new virtual environment, install the pinned dependencies and download the
+original archive when absent. Existing data are verified by SHA-256. A new
+`maven-build-contract/target/silverbox-scorer/run-*` directory retains command
+logs, both CLI outcomes and the qualification receipt for every invocation.
+Provisioning never replaces an existing virtual environment.
+
+Without the two source/cache environment variables the direct Python tests
+explicitly skip; that is not a successful qualification. The Maven entry
+configures both and requires fresh, complete output artifacts from each case,
+so an empty or skipped suite fails qualification. This focused check covers
+the scorer and archived-vector replay; native Java reproduction remains the
+separate plan-and-evaluate procedure above.

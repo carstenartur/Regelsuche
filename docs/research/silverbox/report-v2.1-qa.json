@@ -46,23 +46,23 @@
   },
   "artifacts": {
     "technical-report-v2.1.md": {
-      "bytes": 34408,
-      "sha256": "d70d1b329f62344e2fe042c87d720638c255bab4b0714773c0c173dacb5cb7b6"
+      "bytes": 34552,
+      "sha256": "301fbf063648ed81d72586a2dce4f444ba98c2a9f13eb9a3339413753ea23ca9"
     },
     "technical-report-v2.1.pdf": {
-      "bytes": 295403,
-      "sha256": "aa0689cb71dd709dfb71859a0cee9fb2eb348a8596fba546349c7f73d155d068",
+      "bytes": 295583,
+      "sha256": "7a0647352847452c6648abda2961d811f08a45e09a0e609b46420cb0c30e64ce",
       "pages": 11,
       "all_pages_visually_reviewed": true,
       "visual_findings": []
     },
     "reproduction-addendum-20261214.md": {
-      "bytes": 20761,
-      "sha256": "2b9c14f7c65050214b4a56b24ed1e8b55c509f1e59da6f7b2937820cecaf137a"
+      "bytes": 20905,
+      "sha256": "194798258e0bdcb2133faa67c10f229c32c818cebcb7f1838fba5a79726c9fd8"
     },
     "reproduction-addendum-20261214.pdf": {
-      "bytes": 110355,
-      "sha256": "c9de87853d6b8effa9bab31dbb2ebe69c2e4db190d48c29489934868f161c57b",
+      "bytes": 110535,
+      "sha256": "8380de6fbbffb53331100c22927e28490e2806db0792302348f483289328af43",
       "pages": 8,
       "all_pages_visually_reviewed": true,
       "visual_findings": []
@@ -76,6 +76,25 @@
       "sha256": "27b41b9ad47d6253f73f9ff8680d81603a88924f0900458ef14fa00470fc1e8e"
     }
   },
-  "publication_note": "Document links that use main identify the dated report/addendum/audit paths; final external publication must verify those links after repository integration. No new Zenodo DOI or curator acceptance is asserted.",
-  "new_document_links_checked": 31
+  "publication_note": "Report and addendum reference their dated accompanying documents and audit evidence at public commit 97d8da7d7d14f0bf6390a4e3d6759ec9b51c7d27. Their reproduction code remains pinned separately to c9b5a7d6ac9fade88b7dafa4bfe83357c9267adf. No new Zenodo DOI or curator acceptance is asserted.",
+  "new_document_links_checked": 31,
+  "document_reference_commit": "97d8da7d7d14f0bf6390a4e3d6759ec9b51c7d27",
+  "immutable_link_update": {
+    "technical-report-v2.1.pdf": {
+      "all_pages_pixel_identical_to_reviewed_pdf": true,
+      "text_identical_to_reviewed_pdf": true,
+      "pages": 11,
+      "pinned_document_source_links": 4,
+      "pinned_pdf_link_annotations": 5,
+      "document_reference_commit": "97d8da7d7d14f0bf6390a4e3d6759ec9b51c7d27"
+    },
+    "reproduction-addendum-20261214.pdf": {
+      "all_pages_pixel_identical_to_reviewed_pdf": true,
+      "text_identical_to_reviewed_pdf": true,
+      "pages": 8,
+      "pinned_document_source_links": 4,
+      "pinned_pdf_link_annotations": 5,
+      "document_reference_commit": "97d8da7d7d14f0bf6390a4e3d6759ec9b51c7d27"
+    }
+  }
 }

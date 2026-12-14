@@ -105,6 +105,63 @@ jobs:
             regelsuche-optimization-sdk/target/backblaze-qualification/summary.tsv
           if-no-files-found: warn
 
+  silverbox-scorer-qualification:
+    needs: preflight-contracts
+    name: Frozen Silverbox scorer regression
+    if: github.event_name != 'create'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    permissions: { contents: read }
+    env:
+      PIP_CACHE_DIR: ${{ runner.temp }}/silverbox-package-cache
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: MaartenSchoukens/nonlinear_benchmarks
+          ref: f9fb3883086870a27b31917ccde1f78c95d53cb2
+          path: target/silverbox-author
+          persist-credentials: false
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880
+        with: { distribution: temurin, java-version: '25', verify-signature: true, cache: maven }
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with: { python-version: '3.12' }
+      - name: Restore qualified scorer packages and original data
+        id: scorer-cache
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
+        with:
+          path: |
+            ${{ runner.temp }}/silverbox-package-cache
+            ${{ runner.temp }}/silverbox-cache
+          key: ${{ runner.os }}-${{ runner.arch }}-silverbox-scorer-f9fb3883-${{ hashFiles('docs/research/silverbox/refinement-20261212/official-evaluation/scorer-requirements.txt') }}
+      - name: Run both real scorer CLI cases through Maven
+        run: >-
+          mvn --batch-mode --no-transfer-progress -pl maven-build-contract
+          -Dtest=MavenSilverboxScorerQualification -DfailIfNoTests=true
+          -Dregelsuche.silverbox.provision=true
+          "-Dregelsuche.silverbox.checkout=$GITHUB_WORKSPACE/target/silverbox-author"
+          "-Dregelsuche.silverbox.environment=$RUNNER_TEMP/silverbox-environment"
+          "-Dregelsuche.silverbox.cache=$RUNNER_TEMP/silverbox-cache" test
+      - name: Save qualified scorer packages and data on main
+        if: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' && steps.scorer-cache.outputs.cache-hit != 'true' }}
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
+        with:
+          path: |
+            ${{ runner.temp }}/silverbox-package-cache
+            ${{ runner.temp }}/silverbox-cache
+          key: ${{ steps.scorer-cache.outputs.cache-primary-key }}
+      - name: Retain both scorer outcomes and Maven qualification
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: silverbox-scorer-${{ github.event.pull_request.head.sha || github.sha }}
+          path: |
+            maven-build-contract/target/silverbox-scorer/run-*/**
+            maven-build-contract/target/surefire-reports/**
+          if-no-files-found: warn
+
   preflight-contracts:
     name: Fast build and workflow contracts
     if: github.event_name != 'create' || (github.event.ref_type == 'branch' && github.event.ref == 'showcase/train-freeze-authority-v1')
@@ -1338,7 +1395,7 @@ jobs:
 
   verification:
     name: ${{ github.event_name == 'create' && 'Showcase train-freeze authority v1' || 'Checkout-local ciCheck' }}
-    needs: [preflight-contracts, jmh-verification, sympy-runtime-verification, maven-product-verification, maven-git-free-verification, typed-external-polynomial-comparison, checked-proofs, native-scalar-reproduction, maven-polynomial-qualification, maven-native-polynomial-study, maven-typed-polynomial-study, maven-schema-polynomial-study, maven-student-sdk-archive-qualification, released-software-examples]
+    needs: [preflight-contracts, jmh-verification, sympy-runtime-verification, maven-product-verification, maven-git-free-verification, typed-external-polynomial-comparison, checked-proofs, native-scalar-reproduction, maven-polynomial-qualification, maven-native-polynomial-study, maven-typed-polynomial-study, maven-schema-polynomial-study, maven-student-sdk-archive-qualification, released-software-examples, silverbox-scorer-qualification]
     if: >-
       ${{ always() && (github.event_name != 'create' || (github.event.ref_type == 'branch' && github.event.ref == 'showcase/train-freeze-authority-v1')) }}
     runs-on: ubuntu-22.04
@@ -1346,7 +1403,7 @@ jobs:
     steps:
       - name: Reject incomplete verification authority
         if: >-
-          ${{ needs.preflight-contracts.result != 'success' || needs.jmh-verification.result != 'success' || needs.sympy-runtime-verification.result != 'success' || needs.maven-product-verification.result != 'success' || (github.event_name != 'create' && (needs.maven-git-free-verification.result != 'success' || needs.typed-external-polynomial-comparison.result != 'success' || needs.checked-proofs.result != 'success' || needs.native-scalar-reproduction.result != 'success' || needs.maven-polynomial-qualification.result != 'success' || needs.maven-native-polynomial-study.result != 'success' || needs.maven-typed-polynomial-study.result != 'success' || needs.maven-schema-polynomial-study.result != 'success' || needs.maven-student-sdk-archive-qualification.result != 'success' || needs.released-software-examples.result != 'success')) }}
+          ${{ needs.preflight-contracts.result != 'success' || needs.jmh-verification.result != 'success' || needs.sympy-runtime-verification.result != 'success' || needs.maven-product-verification.result != 'success' || (github.event_name != 'create' && (needs.maven-git-free-verification.result != 'success' || needs.typed-external-polynomial-comparison.result != 'success' || needs.checked-proofs.result != 'success' || needs.native-scalar-reproduction.result != 'success' || needs.maven-polynomial-qualification.result != 'success' || needs.maven-native-polynomial-study.result != 'success' || needs.maven-typed-polynomial-study.result != 'success' || needs.maven-schema-polynomial-study.result != 'success' || needs.maven-student-sdk-archive-qualification.result != 'success' || needs.released-software-examples.result != 'success' || needs.silverbox-scorer-qualification.result != 'success')) }}
         run: exit 1
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
       - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880
