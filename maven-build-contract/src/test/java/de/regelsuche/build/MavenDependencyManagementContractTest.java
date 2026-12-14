@@ -303,7 +303,7 @@ class MavenDependencyManagementContractTest {
   private static void assertReleaseSupportAlignment(Document parent, Document helper) {
     Element properties = directChild(parent.getDocumentElement(), "properties");
     requiredChildText(properties, "maven.release.plugin.version");
-    assertEquals("4.0.3", directChildText(properties, "maven.release.plexus.utils.version"),
+    assertEquals("4.3.0", directChildText(properties, "maven.release.plexus.utils.version"),
         "maven.release.plexus.utils.version must retain the reviewed directory-traversal fix");
     assertEquals("${maven.release.plugin.version}", directChildText(releasePlugin(parent), "version"),
         "the release manager overrides must follow the actual Maven Release Plugin");
