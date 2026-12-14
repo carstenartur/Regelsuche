@@ -387,7 +387,11 @@ class MavenPublicReproductionIT {
             for (Path file : files.toList()) {
                 assertFalse(Files.isSymbolicLink(file), "symbolic reproduction output");
                 if (Files.isRegularFile(file, LinkOption.NOFOLLOW_LINKS)) result.put("F:" + root.relativize(file), file);
-                else if (Files.isDirectory(file, LinkOption.NOFOLLOW_LINKS) && !file.equals(root)) result.put("D:" + root.relativize(file), file);
+                else if (Files.isDirectory(file, LinkOption.NOFOLLOW_LINKS)) {
+                    if (!file.equals(root)) result.put("D:" + root.relativize(file), file);
+                } else {
+                    throw new AssertionError("special reproduction output: " + file);
+                }
             }
         }
         assertFalse(result.isEmpty(), "empty reproduction output");
