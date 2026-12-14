@@ -1,0 +1,669 @@
+{
+  "acceptedCommit": "924a8606b65a1853857c520dbd538f75c3ca338d",
+  "acceptedTree": "af4dc182e17766f7ba1263c1e3b68fc7760f17ae",
+  "artifactId": 16714562647,
+  "archive": {
+    "bytes": 29683342,
+    "sha256": "395a76a4381799e0c385f2be64d74d240866d92aab8003031fb5dfa1fb3dafc7"
+  },
+  "archiveBytesIndependentlyVerified": true,
+  "archiveMemberCount": 467,
+  "indexedFilesVerified": 465,
+  "unindexedFileCount": 0,
+  "trackedSourceFilesVerified": 107,
+  "checkout": {
+    "revision": "924a8606b65a1853857c520dbd538f75c3ca338d",
+    "tree": "af4dc182e17766f7ba1263c1e3b68fc7760f17ae",
+    "trackedChangesPresent": false
+  },
+  "indexBinding": {
+    "bytes": 684817,
+    "sha256": "53b04743d4b4854d0be067c4f78275ee42e2ebe3a0fd2fc82ac5ed22ca391d8a"
+  },
+  "sourceParity": [
+    {
+      "path": ".github/workflows/gradle.yml",
+      "gitBlobSha1": "06b14d8887da6b580a1dd3096e7d90c50e1b244f",
+      "bytes": 84650,
+      "sha256": "7561a2756fd6317e96e9f4897aa6b79b0a09e1e6308e29a69027deb50f845eb9"
+    },
+    {
+      "path": "Dockerfile.visual-regression",
+      "gitBlobSha1": "a19447debdd6b97bd382dae689801f8fb4d66e59",
+      "bytes": 1021,
+      "sha256": "7e473cfb5966edea5e5649054ffd58ecb5121757975b3cf606f67f706338efeb"
+    },
+    {
+      "path": "ai-knowledge/complexity-baseline.json",
+      "gitBlobSha1": "b3fc96ad8df968bf6c6a8ad3c4d88a6b8efd228b",
+      "bytes": 341,
+      "sha256": "dbcb53176de8a811176aacf10611cf7134e28466c0aeee6d7e000670e0ae16a7"
+    },
+    {
+      "path": "app/pom.xml",
+      "gitBlobSha1": "f3f19cee3d197dd465874b7d65b69813eeeb4af8",
+      "bytes": 19105,
+      "sha256": "cf0a7b24fd7f2bde355ba1641f71a85947f474dcf8793a0adf24b0243af5ec41"
+    },
+    {
+      "path": "app/src/e2eTest/java/de/regelsuche/e2e/ScreenshotDiffUtil.java",
+      "gitBlobSha1": "a6b45b2c0941958e0c6d9f8a8e2f6945b9c14963",
+      "bytes": 6674,
+      "sha256": "abfcbb7ac7a986a674910f7022fe69bc7795029bdf799b5997ecc67204bf5500"
+    },
+    {
+      "path": "app/src/e2eTest/resources/screenshots/baseline/candidate-proof-obligation.png",
+      "gitBlobSha1": "4649962b80bba0f5d8c5169e0b72a64e47e9000d",
+      "bytes": 23428,
+      "sha256": "97c765f2f2eafa134d01e0a4db691fc61455b576f4b5e38326c33e4501a78903"
+    },
+    {
+      "path": "app/src/e2eTest/resources/screenshots/baseline/candidate-replay.png",
+      "gitBlobSha1": "fa2fb06c3bcced62d248030cbeb99422ad691dbc",
+      "bytes": 37737,
+      "sha256": "8c9f70c70ff2986ee37de30e84bd43ebbef267ec9fc09d0d75bcb48fe38dd88d"
+    },
+    {
+      "path": "app/src/e2eTest/resources/screenshots/baseline/candidate-rule-radar.png",
+      "gitBlobSha1": "7e97c682000e81f7ebb68ecc47b7aca42c412ad3",
+      "bytes": 52305,
+      "sha256": "018b115846efb2f715171152bc966eba5c1f2a8ca3a994b033bc6ecfed306c5a"
+    },
+    {
+      "path": "app/src/e2eTest/resources/screenshots/baseline/demo-summary.png",
+      "gitBlobSha1": "86fb08e21c43f2833cd0dc659b9b919c7333dfef",
+      "bytes": 6667,
+      "sha256": "dc3c544cbaf5d916a30fee251924b4f584b6d3306f253b50c6b1681ee14e6de6"
+    },
+    {
+      "path": "app/src/e2eTest/resources/screenshots/baseline/inspector.png",
+      "gitBlobSha1": "26a814e34dc7c96508f190ba5bf898f7db583a49",
+      "bytes": 1209,
+      "sha256": "84e523bde47fe194865dd38bbbdd7023a4820d60c38ccc272171121c1b31c6bb"
+    },
+    {
+      "path": "app/src/e2eTest/resources/screenshots/baseline/replay-block.png",
+      "gitBlobSha1": "9028c4185d0ad0b32a27a01226dc7e7fa5c2ad29",
+      "bytes": 31550,
+      "sha256": "dae95cdf1226b10a48ce8d876ae8d12b1e860dd42ba5573f002e6e8bf1876271"
+    },
+    {
+      "path": "app/src/e2eTest/resources/screenshots/baseline/search-graph-overlay.png",
+      "gitBlobSha1": "f2d8ae6250f5e98c4f5897cdea76de06cc087a81",
+      "bytes": 1822,
+      "sha256": "3b0464764897b4ec02e4df7aafdf622b480502e321327f04e91973406207f66b"
+    },
+    {
+      "path": "app/src/e2eTest/resources/screenshots/visual-regression-policy.json",
+      "gitBlobSha1": "c2c3a6c61ae974f62fbc2eec5ca9551bf7446c5b",
+      "bytes": 1480,
+      "sha256": "9de85e8f8bbd985d04fd63a6f58199af2601abef3c88d60d71e43ed5f2b7c2ea"
+    },
+    {
+      "path": "app/src/main/java/de/regelsuche/web/WebSecurityConfig.java",
+      "gitBlobSha1": "e6761eaebc47f6a54bf7b536aa1b45d1a11e5a80",
+      "bytes": 4221,
+      "sha256": "1262002f11efd575250b7936d9b4c5ed18c41ef8594168701afb6e36dab644c8"
+    },
+    {
+      "path": "app/src/test/java/de/regelsuche/web/WebWorkbenchServerRequestLimitTest.java",
+      "gitBlobSha1": "1d8f2a29f8bbf7b54f86014802bf230a64fa7922",
+      "bytes": 19512,
+      "sha256": "1a5952b7aa11a480c62b5b9e6a06aec277a58c49c915fc1d56c94b1548a5560c"
+    },
+    {
+      "path": "config/quality/ai-knowledge-maven-policy.json",
+      "gitBlobSha1": "b33c6592687a54acdf4f3966ed360347b7ec2500",
+      "bytes": 704,
+      "sha256": "a3e9e5dfbad52891b1fdde31fc2616c6b7aec04d3b7f267433468c87a6fb3957"
+    },
+    {
+      "path": "config/quality/complexity-hotspots.json",
+      "gitBlobSha1": "9e02e8bd75c0f917c72c112cbb0696227e95f086",
+      "bytes": 8830,
+      "sha256": "0a482ab83780a08fb0c0704f639e1e717ec9dcdd379466511660e8f037885ac6"
+    },
+    {
+      "path": "config/quality/coverage-policy.json",
+      "gitBlobSha1": "f1fc61877d2de828606a77ce049bfbf18ccf4b74",
+      "bytes": 2516,
+      "sha256": "0f843b4dba16843b730aeb3741c69f357d1b7f0ef63d0aa49ee29b7ce51f5cfb"
+    },
+    {
+      "path": "config/quality/jmh-baseline-more-warmup-v1.json",
+      "gitBlobSha1": "cedb8530dabec9d52d59aae6c1fb62e29560627f",
+      "bytes": 5746,
+      "sha256": "c376004442ecd24d0765c33b21faa420f2e68d4f6603c0deeede960043c95e36"
+    },
+    {
+      "path": "config/quality/jmh-baseline.json",
+      "gitBlobSha1": "6a90ca3aa1c28318fef1d88c4308a5b4c8405ac0",
+      "bytes": 5217,
+      "sha256": "6c0189675353313afa5dcc7ee8f06813822892fde184c1f0508950d0cba2c11d"
+    },
+    {
+      "path": "config/quality/jmh-history-policy.json",
+      "gitBlobSha1": "472fdf306b7cd42a3d37267e11aecd39e3ad86fb",
+      "bytes": 718,
+      "sha256": "f219751400c31173dfee0acf2c776556f4791b667a254b1c193012d225d70a08"
+    },
+    {
+      "path": "config/quality/jmh-history/2026-08-01-v2-baseline.json",
+      "gitBlobSha1": "f554e2bb0409e4e69c390de101520ba3735f047c",
+      "bytes": 6966,
+      "sha256": "0694d3979759032955735be42961ae78f2c9932d5e6f0c9f55c40c0c20f24aff"
+    },
+    {
+      "path": "config/quality/jmh-history/2026-08-10-ci-31403521062.json",
+      "gitBlobSha1": "db0f4bfe4aabda5008de29981723805e829ca913",
+      "bytes": 7515,
+      "sha256": "657e6f47dc5ce797e1b1dd705f3e5b22f4f754dc9936565b3cab49a007c09c32"
+    },
+    {
+      "path": "config/quality/jmh-regression-decision-policy-more-warmup-v1.json",
+      "gitBlobSha1": "64d0c6bdebe092555e66d9e5e506529ae36cc83a",
+      "bytes": 1554,
+      "sha256": "6c80ca2c63d8704e4f8a0d1b696d16957c285a227fa682bbb697a77a3cfd98b1"
+    },
+    {
+      "path": "config/quality/jmh-regression-decision-policy-v3.json",
+      "gitBlobSha1": "bc0056591f04203e06cf99275aaeb58f04c7b2c9",
+      "bytes": 1331,
+      "sha256": "e86ffe2695511342de163abab929d0f7e35d44d00e08dd715ab34d68ad1b30e9"
+    },
+    {
+      "path": "config/quality/jmh-regression-policy-more-warmup-v1.json",
+      "gitBlobSha1": "188fe77d58c519fe0b5beeaf1cd22ce1c8b1916d",
+      "bytes": 10343,
+      "sha256": "bca1a9ab2427c32484cf307f46b6fbbf5130f528c263226fc1d4dd8b78c31938"
+    },
+    {
+      "path": "config/quality/jmh-regression-policy-v2.json",
+      "gitBlobSha1": "ca2b92d4082224f1cc46d9567f609f5e1e427898",
+      "bytes": 9673,
+      "sha256": "8c17b5f2eaed6cdbcc686ce9eaefee70f44e97ba741bb614e0a39be36ee6bd92"
+    },
+    {
+      "path": "config/quality/supply-chain-maven-policy.json",
+      "gitBlobSha1": "3bde2fd4126fea30891300e3b387c936e03f5353",
+      "bytes": 1098,
+      "sha256": "2345a92b717771711590035f8b5564761786ac94495fc0e0500df6a2366391b1"
+    },
+    {
+      "path": "config/quality/supply-chain-maven-vulnerability-policy.json",
+      "gitBlobSha1": "4f2c377c4015c3fdbc7c81915f7146afec6679fe",
+      "bytes": 1019,
+      "sha256": "fab9a6d9a7ab04d8decae0b5f1c31c4769f8888ea91b0caef4567e4891ab4dff"
+    },
+    {
+      "path": "config/quality/vulnerability-evidence/e4a141009164335369bf5daf6fc14de2f6a4fe58993f7e386a81d85cc974e786/Maven-all.zip",
+      "gitBlobSha1": "bda6c36e795aaddc751f5a43c33be59414840e29",
+      "bytes": 10161247,
+      "sha256": "e4a141009164335369bf5daf6fc14de2f6a4fe58993f7e386a81d85cc974e786"
+    },
+    {
+      "path": "config/quality/vulnerability-evidence/licenses/github-advisory-database-LICENSE.md",
+      "gitBlobSha1": "4ea99c213c5c0c005ae4e80df8e52169d06896ec",
+      "bytes": 18656,
+      "sha256": "9e5f1b3c610b9c2da5c313bf81d577a7d1acec686bdb0384edefa6df0f90cd94"
+    },
+    {
+      "path": "config/quality/vulnerability-evidence/licenses/ossf-malicious-packages-LICENSE",
+      "gitBlobSha1": "261eeb9e9f8b2b4b0d119366dda99c6fd7d35c64",
+      "bytes": 11357,
+      "sha256": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4"
+    },
+    {
+      "path": "config/quality/vulnerability-evidence/licenses/osv-scanner-LICENSE",
+      "gitBlobSha1": "d645695673349e3947e8e5ae42332d0ac3164cd7",
+      "bytes": 11358,
+      "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+    },
+    {
+      "path": "config/quality/vulnerability-evidence/osv-bucket-metadata.json",
+      "gitBlobSha1": "805e036e4437efb6c5585a25fa4518719970ec18",
+      "bytes": 1378,
+      "sha256": "2187ef752502ca971e6616d4f60c80267892c176cb1bec8f1edf0ba8042a3d9a"
+    },
+    {
+      "path": "config/quality/vulnerability-evidence/osv-maven-object-metadata.json",
+      "gitBlobSha1": "e5893134f5239662327d275416378ec7332577a5",
+      "bytes": 831,
+      "sha256": "798aa0a776d81ab318dfec27656af6b6f62ca714fdd9e09be2cffe087a914a9e"
+    },
+    {
+      "path": "config/quality/vulnerability-evidence/osv-maven-snapshot.json",
+      "gitBlobSha1": "42f7b28a1ed8d7f179f9d5d3a090a04acc2c13bf",
+      "bytes": 2217,
+      "sha256": "68be1c8af2221d875aebf4a6f729aa9a91b0c4d58dae362b5bd98feda19b8b48"
+    },
+    {
+      "path": "config/quality/vulnerability-evidence/osv-scanner-multiple.intoto.jsonl",
+      "gitBlobSha1": "454d7f24d570b88f9f4b546ef0dd213c0900da05",
+      "bytes": 24443,
+      "sha256": "664273601759eb6540f35bfdbfa6ff083026c09e2e9bb7ad3cded795967dd462"
+    },
+    {
+      "path": "config/quality/vulnerability-evidence/osv-scanner-release.json",
+      "gitBlobSha1": "3840082cd3021f97d14c0b18851f105ca15579ae",
+      "bytes": 15695,
+      "sha256": "066f3835283d5abd63bb0634617c262dc4b480c3668212dae11f206aa4157e0e"
+    },
+    {
+      "path": "config/quality/vulnerability-evidence/osv-scanner-tag.json",
+      "gitBlobSha1": "605da73048e1c55779ea012e6e7af05e402b9e45",
+      "bytes": 337,
+      "sha256": "8fca18cbb7b00d81e870e26024e2d57d1e0848a037ebcbee189dade6a8490d5c"
+    },
+    {
+      "path": "config/quality/vulnerability-evidence/osv-scanner.json",
+      "gitBlobSha1": "dec8eb7d027ffb10d185ce78ca468519ff46528c",
+      "bytes": 1967,
+      "sha256": "64cd6e50f44ccbb5fcec94a33435337ac7684949156e34a7782e13f43a829bac"
+    },
+    {
+      "path": "config/quality/vulnerability-evidence/osv-scanner_SHA256SUMS",
+      "gitBlobSha1": "4fc7e03cca6899c63046ad1c742b0d745632348b",
+      "bytes": 554,
+      "sha256": "40120ab7d670199f6663d76f9806b6d11ab3c402df808e5cc4e13c5cb0643356"
+    },
+    {
+      "path": "docs/evidence/release-evidence-integrity-review-v1.json",
+      "gitBlobSha1": "5b72036c70c2ecc9b25e2092d95901bb521a6ed0",
+      "bytes": 4721,
+      "sha256": "87a12f93f19080c9e10d316f1dcc0eddd6f712f789a82b07a3829518d30d3637"
+    },
+    {
+      "path": "docs/evidence/release-evidence-task-reuse-v1.json",
+      "gitBlobSha1": "f6c15b56a8c145a4d08a2b1ca7062fe2de515a19",
+      "bytes": 10583,
+      "sha256": "b0ca738470501a8c81ab1a1bfedc9cc46b95ada0e85ba62134f15312244adcf2"
+    },
+    {
+      "path": "docs/performance-history.md",
+      "gitBlobSha1": "2d11cbbc57f03bb0a618c66e0cd5efb8f5be16e2",
+      "bytes": 10830,
+      "sha256": "2370c43171a134804a54a558efe53899c2254aff4eda85fe2aac69c5db24be33"
+    },
+    {
+      "path": "docs/quality-acceptance-evidence.md",
+      "gitBlobSha1": "c59f18e4040c048c991873c56c4267a589836d3b",
+      "bytes": 13994,
+      "sha256": "715fff7a644219b0b0c71ac43391342f193a0dfee6241accbd771474e0480618"
+    },
+    {
+      "path": "docs/release-evidence-task-reuse.md",
+      "gitBlobSha1": "a3f12e7bf7d01e3ad9d0a3e9a00d6435c9e2b2b9",
+      "bytes": 6049,
+      "sha256": "e9d40857a7d57bdeb774e78fc5a2484e624bee5061588f161b27c33df8dfa9f1"
+    },
+    {
+      "path": "docs/supply-chain-evidence.md",
+      "gitBlobSha1": "806f0574219fa6e1297eec19372255317d6002c2",
+      "bytes": 3067,
+      "sha256": "d37d9eeded4122d087ce0d278670708df2fcc1277e05512f3c9c7b87cd721ebc"
+    },
+    {
+      "path": "docs/supply-chain-vulnerability-evidence.md",
+      "gitBlobSha1": "959d8881c2eb4c8e342faf4c9b4153dda9f16c20",
+      "bytes": 10714,
+      "sha256": "16783ba9964c5e09d8f7fef7bf3d48d6fa875399a3030cd51dfd954d1ec64c82"
+    },
+    {
+      "path": "docs/web-workbench-security.md",
+      "gitBlobSha1": "0b201f040483744d78f403bc387f25ae00a33269",
+      "bytes": 3239,
+      "sha256": "df531db2182eb19eb13c7508bb4d6a3abf56892fe384cd7866cd9659c66444da"
+    },
+    {
+      "path": "maven-build-contract/pom.xml",
+      "gitBlobSha1": "9dae448ed9cd4efbe4186167a9416eae2c6dcac2",
+      "bytes": 11701,
+      "sha256": "54cee5a1851ae8a4d4bd76b221b5ac11f1ff7552c8655f0d68adcb01c25e3a72"
+    },
+    {
+      "path": "pom.xml",
+      "gitBlobSha1": "b70ee96526961dc1013d0ea30eb64584351d126f",
+      "bytes": 29757,
+      "sha256": "6a1124677b5a33b50b00f3592643ffa8f39d25be77053c04dce109e3ae806d4e"
+    },
+    {
+      "path": "regelsuche-autopilot/pom.xml",
+      "gitBlobSha1": "07d55488bd534a33ca4962a15f94bf319dfe2df6",
+      "bytes": 2805,
+      "sha256": "03d1c7f2544aeb64d0557c8382899335492023019c7b35ae8ec28c504b27c36b"
+    },
+    {
+      "path": "regelsuche-benchmarks/pom.xml",
+      "gitBlobSha1": "8a0e0f93e6362e1ca9ab0ccf4303eea6bf969f59",
+      "bytes": 3216,
+      "sha256": "392791f8c16d197379ee0ee50c38c40ffc1fb42250e44b2f367958a1106528a8"
+    },
+    {
+      "path": "regelsuche-bom/pom.xml",
+      "gitBlobSha1": "387c9993340b7d8a70f8e8d628f78850d5b35ef4",
+      "bytes": 2596,
+      "sha256": "75f560f33d2814e958ff0f564ac4ea1e8770555a0f6a3b732cec6f4c1313b882"
+    },
+    {
+      "path": "regelsuche-browser-tests/pom.xml",
+      "gitBlobSha1": "0bd3623916355122ee7ff44a8688d73abbae1fbc",
+      "bytes": 4709,
+      "sha256": "0e5d5d64e88977cbdab6b8ca590a0b9bd044fb4696fdf004bfca4b74f1adaac2"
+    },
+    {
+      "path": "regelsuche-cli/pom.xml",
+      "gitBlobSha1": "a9f5ef52db9ce7fc97ab523481f82a9c1921ad4b",
+      "bytes": 593,
+      "sha256": "a3df1f3b880b36bffb7faa471d902e9fa5f508f959914548859b308df7f0ce7f"
+    },
+    {
+      "path": "regelsuche-core/pom.xml",
+      "gitBlobSha1": "c08e6a39cb404137fa01390f50ce08d2d550e959",
+      "bytes": 3221,
+      "sha256": "9af5de3007735660217024d54bd6074722e49fde147445c951bd1d65f930d996"
+    },
+    {
+      "path": "regelsuche-discovery-sdk/pom.xml",
+      "gitBlobSha1": "d99e82c71d2a251c1897e18925a6691ef3f8996e",
+      "bytes": 11718,
+      "sha256": "30cf95164d776f143ab00bb3a91f5839e3f4d7edec66a8952b73d09f353f87b1"
+    },
+    {
+      "path": "regelsuche-discovery/pom.xml",
+      "gitBlobSha1": "a4b16cbf8efa9931701c9e3333218a9f629d2f34",
+      "bytes": 11760,
+      "sha256": "f3fd0f1a14fcce91fa0a8f9d013f97ea2ed6b33a9566490066dd4cf07a0f4954"
+    },
+    {
+      "path": "regelsuche-egraph/pom.xml",
+      "gitBlobSha1": "36a0f6c78651327476d9786f6a523ad804945d15",
+      "bytes": 3953,
+      "sha256": "7a38b31c7629e17e7944aaec7d8c452e258a93c3444d4a60e1fe7358a2916c24"
+    },
+    {
+      "path": "regelsuche-experiments/pom.xml",
+      "gitBlobSha1": "d84d82c4129dd184f0045b63179d77410db8a690",
+      "bytes": 3078,
+      "sha256": "1827add776c0320846cb0db5bad31266115f0428aece3d8f9db34d4c31ae8659"
+    },
+    {
+      "path": "regelsuche-extension-api/pom.xml",
+      "gitBlobSha1": "9a2b47ff5ce7cc00b28e2cf3f011e712567f5ac9",
+      "bytes": 1807,
+      "sha256": "d1d875ec1238dd93ce5702da22699fcb24726a3b63ab850f8835079c6a13f4dd"
+    },
+    {
+      "path": "regelsuche-extension-runtime/pom.xml",
+      "gitBlobSha1": "616fffdd86559bbed9508733b81fffc77e62e586",
+      "bytes": 1822,
+      "sha256": "07884612055d4853df1c85c74466b649495dce81581e2b6798e57ef78f0a8eca"
+    },
+    {
+      "path": "regelsuche-integration-tests/pom.xml",
+      "gitBlobSha1": "b35451026fee3c07b8266368d9f4a5d14811c5e4",
+      "bytes": 5206,
+      "sha256": "34d3325d0a97010820e5fb5f140f715c65c64d649b47b119e7fa14d8e3b2890d"
+    },
+    {
+      "path": "regelsuche-jmh/pom.xml",
+      "gitBlobSha1": "f8ea0494c2d83ec28a6e62e9e04ac6a5569e8aef",
+      "bytes": 3290,
+      "sha256": "332e91770e375a5a25b177104d9308bde08822d7ab23674e6ddc31d341ed6029"
+    },
+    {
+      "path": "regelsuche-learning/pom.xml",
+      "gitBlobSha1": "ff37ff938be484378c0ae4d27ab17268789bb60c",
+      "bytes": 4681,
+      "sha256": "bd9d282dae4d7f2d4d3db27f32f1dc265e079dac60fe89c6d06fd9e766c973c1"
+    },
+    {
+      "path": "regelsuche-math-algorithms/pom.xml",
+      "gitBlobSha1": "89abadf4ddc840da9cd77fe97c928fb0bf6bdbd5",
+      "bytes": 9611,
+      "sha256": "14a80dce61fd9abe30a2d749f4a485325859a14c2208fb04b5c6e9a6d4648d39"
+    },
+    {
+      "path": "regelsuche-math-jas/pom.xml",
+      "gitBlobSha1": "eac1ad9add7ada219e183cf27c96ebfd6dda102f",
+      "bytes": 772,
+      "sha256": "2a861c1901e5b007494eef932808821a2bea4a34d1b8fcf3f1dbd561b7e86e7b"
+    },
+    {
+      "path": "regelsuche-math-sympy/pom.xml",
+      "gitBlobSha1": "eec58bcbef2dcac3207f7329bae24ac884d7f0ea",
+      "bytes": 6769,
+      "sha256": "f160eb1d8ca90705e94f4a87fe6572b2c08be020194c54453c85b790c8448522"
+    },
+    {
+      "path": "regelsuche-measurement-core/pom.xml",
+      "gitBlobSha1": "8f60beef08be14867201ba0466def322d942404a",
+      "bytes": 1288,
+      "sha256": "9233e44f66ac949cbc40055def0a428777e6b184d4a4d8a01fbaf5c59787f5ef"
+    },
+    {
+      "path": "regelsuche-optimization-sdk/pom.xml",
+      "gitBlobSha1": "84777d9860b592b90cc85f19e6d1c2e44401b696",
+      "bytes": 7570,
+      "sha256": "7e297ce941a615cbbb66a774b1cc98362523a94cdbbd7ac31019308fc1a5340a"
+    },
+    {
+      "path": "regelsuche-persistence-hibernate/pom.xml",
+      "gitBlobSha1": "0ecc5dfe0711abf17262a0ddbb9bb22776d32ea8",
+      "bytes": 2079,
+      "sha256": "66faaa2444bde3e432005f8bc38bd5d089c3f15054189d631fdddee701b8e557"
+    },
+    {
+      "path": "regelsuche-persistence/pom.xml",
+      "gitBlobSha1": "2ad068ea9ad817629da7458990995818e17ef15b",
+      "bytes": 775,
+      "sha256": "cad50b11e773940b179091d519665035f9ca36add00a1028cf9590789b30c856"
+    },
+    {
+      "path": "regelsuche-plugin-api/pom.xml",
+      "gitBlobSha1": "b0e6ca38d528b1afd8e7d8375f964d63f26e5fa8",
+      "bytes": 1330,
+      "sha256": "c556fb753bf9ac9751289dbe42acc3d9a4ec35d389f6f646ec467539cd54e62f"
+    },
+    {
+      "path": "regelsuche-proof-tests/pom.xml",
+      "gitBlobSha1": "747dd44ee05edcd427b5b10cae0c922910632b14",
+      "bytes": 5444,
+      "sha256": "332fe15acc8daaa64ee554aca732c39e85c6a956c839c4456bb73401119359cc"
+    },
+    {
+      "path": "regelsuche-quality-aggregate/pom.xml",
+      "gitBlobSha1": "4daec9dca6231a86450ea7f6f249a29c8a0a93e0",
+      "bytes": 16501,
+      "sha256": "3bc40e01bb36150f34b65520f66dbd545b3b5677fd9fa8dbe627683715dac2d7"
+    },
+    {
+      "path": "regelsuche-quality-aggregate/src/test/java/de/regelsuche/quality/aggregate/MavenCoverageIT.java",
+      "gitBlobSha1": "c46930e83deaf1b0a47f03f706c195e5cfe9582a",
+      "bytes": 1545,
+      "sha256": "b0109bf05977b985a7e50f19bf567046b78f42bd9b20016021d92eb818f46429"
+    },
+    {
+      "path": "regelsuche-quality/pom.xml",
+      "gitBlobSha1": "91a511ea8c8e15eeae909378ba481294973adf3b",
+      "bytes": 17823,
+      "sha256": "bec58adc39b2abd8ba1c689c2ed422c6acc3db2e36c953ff8addee6b4253cfe7"
+    },
+    {
+      "path": "regelsuche-quality/src/main/java/de/regelsuche/quality/complexity/ComplexityHotspotReportMain.java",
+      "gitBlobSha1": "ca2ad636f4dd371d56d1a8df0a9386adc55c3fca",
+      "bytes": 13556,
+      "sha256": "15ff0b9b7ec9585ea9060668a96071ee1e8a14aae10b381955e8f38f2f6f9e9a"
+    },
+    {
+      "path": "regelsuche-quality/src/main/java/de/regelsuche/quality/coverage/CoveragePages.java",
+      "gitBlobSha1": "2afcb1627edeaac2ba9b1bc9b59ac554f3e2b269",
+      "bytes": 11485,
+      "sha256": "580fe14e63b22bb4d98eb1ba6d21d99087a2359db40a49ffaa377daaf4192f2e"
+    },
+    {
+      "path": "regelsuche-quality/src/main/java/de/regelsuche/quality/coverage/CoverageRegression.java",
+      "gitBlobSha1": "0a24825f0be886b1fdb9000c27e67c0c85bb4811",
+      "bytes": 15840,
+      "sha256": "8eae67c5c0b542b58c38f342cc8b8834ad27d17a79cfbbc53e7cacf8b5eeae63"
+    },
+    {
+      "path": "regelsuche-quality/src/main/java/de/regelsuche/quality/coverage/CoverageRegressionMain.java",
+      "gitBlobSha1": "25762931eb655dcb007d749a437e98803d5358f2",
+      "bytes": 9938,
+      "sha256": "97a219c5d9b3796475449716f20902cd597ed3443074538e6f4d817ad7ab3ee3"
+    },
+    {
+      "path": "regelsuche-quality/src/main/java/de/regelsuche/quality/coverage/JacocoAggregateReport.java",
+      "gitBlobSha1": "52214590eca4d9167f58f9b8d94ab1db6aa6937b",
+      "bytes": 5242,
+      "sha256": "cb9368580ce6cda338e2fe3b9426591b2af7e472a020ee41350be20d511806d2"
+    },
+    {
+      "path": "regelsuche-quality/src/main/java/de/regelsuche/quality/coverage/MavenCoverageInputs.java",
+      "gitBlobSha1": "8c088c96eca35835c58285dbf7c7b47841077457",
+      "bytes": 2750,
+      "sha256": "402705e838f90b4e92a21a94802419203fcd01c19d54dce613b46ba3efd4ba23"
+    },
+    {
+      "path": "regelsuche-quality/src/main/java/de/regelsuche/quality/jmh/JmhAllocationReportMain.java",
+      "gitBlobSha1": "1d56f3ae56302823eedc8eb3ea159e82cb1a21e8",
+      "bytes": 8144,
+      "sha256": "7dd8a3050636f282d72a2bc1aa40072fdafc56ec239bd03223ffd511239e5d87"
+    },
+    {
+      "path": "regelsuche-quality/src/main/java/de/regelsuche/quality/jmh/JmhPublication.java",
+      "gitBlobSha1": "59c298f3178dead44ea8a67a0f9bf2b4ece97257",
+      "bytes": 5904,
+      "sha256": "4bc3a826456d5b73fe6a66a1a551dcb0a25a051e6b73038097e2cce55f1aef7a"
+    },
+    {
+      "path": "regelsuche-quality/src/main/java/de/regelsuche/quality/jmh/JmhPublicationMain.java",
+      "gitBlobSha1": "c65f5603002c3b9b5d88d94ddfad16c08b0972e4",
+      "bytes": 5786,
+      "sha256": "5b727acf9fa41561c6ad7bd64bed25e579fd033a3a0189132fa188150ab18246"
+    },
+    {
+      "path": "regelsuche-quality/src/main/java/de/regelsuche/quality/knowledge/ReleasedAiKnowledgeExtractor.java",
+      "gitBlobSha1": "6ddb65ab488c5905358e8c82eaa24ce07e538ec9",
+      "bytes": 5946,
+      "sha256": "a2c465a95b3d26d1f8e0d3c80036723dee8f5b76ec76861fe0bfb38ca7629299"
+    },
+    {
+      "path": "regelsuche-quality/src/main/java/de/regelsuche/quality/knowledge/ReleasedAiKnowledgeJar.java",
+      "gitBlobSha1": "b382a2bf80eff66fb9956ed8f858041152cd6f44",
+      "bytes": 5680,
+      "sha256": "130f3d49abaac565a64a0d0df2da5c11e9a4c2a6608ee9a81dc6869f735c2bf7"
+    },
+    {
+      "path": "regelsuche-quality/src/main/java/de/regelsuche/quality/supplychain/MavenDependencyInventory.java",
+      "gitBlobSha1": "db5499bff8dbfb6834907bf9644fdbaf50662fc5",
+      "bytes": 6826,
+      "sha256": "15439ffe00e191cf79af1f5f17d27aa93ea25335551f19dc380fea9c059f6ba7"
+    },
+    {
+      "path": "regelsuche-quality/src/main/java/de/regelsuche/quality/supplychain/MavenReactorInventory.java",
+      "gitBlobSha1": "654a77ead900bd52acc6fb41894cf5c57b0f5d97",
+      "bytes": 5022,
+      "sha256": "59a16fecb37f37c0df31fcd8760fb6d87d255f59c647936f20a0e7c2f4241a90"
+    },
+    {
+      "path": "regelsuche-quality/src/maven-test/java/de/regelsuche/quality/knowledge/NativeAiKnowledgeProducerIT.java",
+      "gitBlobSha1": "40de28e111470f7263444ba1b8155082beb8af77",
+      "bytes": 7132,
+      "sha256": "0c953ba916520b656e8e7fb42f1cb514d1bac4c3d0e1c7addb626a7219fe5224"
+    },
+    {
+      "path": "regelsuche-quality/src/test/java/de/regelsuche/quality/coverage/MavenCoverageEvidenceIT.java",
+      "gitBlobSha1": "31ac11af1fd76434be803d73e1fc8240f6ff7646",
+      "bytes": 2235,
+      "sha256": "66809ca624f01e132e7d2fbe344c53937feee50ae69ac1adf1a67479ec505535"
+    },
+    {
+      "path": "regelsuche-release/pom.xml",
+      "gitBlobSha1": "66f131285e255d6895a95274fd300d813a6cff84",
+      "bytes": 12890,
+      "sha256": "f599419069f715e88bb1e7eaa822dd1f1444039199820a5ae2e5c83b59f5a876"
+    },
+    {
+      "path": "regelsuche-release/src/main/java/de/regelsuche/release/NativeQualityCollectionBindings.java",
+      "gitBlobSha1": "0d902d5f7cff90592d1eee717810ab39c11563a7",
+      "bytes": 10908,
+      "sha256": "744afe20852ecd14f9328ff74f1de5db5c60243b7b1f5da9538c91fd3591abb8"
+    },
+    {
+      "path": "regelsuche-release/src/main/java/de/regelsuche/release/OwnedReleaseEvidenceFiles.java",
+      "gitBlobSha1": "76bdee1e2b7adbefd9cadf53f42ba5f855b66b5d",
+      "bytes": 11772,
+      "sha256": "15d6927f0709adf69a14834e6becc301bff11b311542051b039841ed0698110b"
+    },
+    {
+      "path": "regelsuche-release/src/main/java/de/regelsuche/release/QualityAcceptanceCollection.java",
+      "gitBlobSha1": "8748755c03601f10108af04af89c38e53825a4b0",
+      "bytes": 26214,
+      "sha256": "3693376b82797e0e7ec43e5d5b9dce09e711cd0c48ebf5f95dda9d0ea986c842"
+    },
+    {
+      "path": "regelsuche-release/src/main/resources/quality-collection/retention-map.json",
+      "gitBlobSha1": "883c18280c71f5a07d38f5aa5b52763ae0577e7f",
+      "bytes": 16711,
+      "sha256": "eda3503dd10506a2b18a427d7583a4e67db98c9d5101e662b53ae15eb6fc21fe"
+    },
+    {
+      "path": "regelsuche-release/src/maven-test/java/de/regelsuche/release/QualityAcceptancePublicationTest.java",
+      "gitBlobSha1": "558313e61282d8ae3071c6924fef7231cd1a9be9",
+      "bytes": 2079,
+      "sha256": "10c5a6dc3dae4d6e7c05b1d39c232713c42864271774ca770b7cfdd4442c0c46"
+    },
+    {
+      "path": "regelsuche-release/src/maven-test/java/de/regelsuche/release/QualityArchiveRegistration.java",
+      "gitBlobSha1": "ffe15358836816d105f3e1657c3daeb69a7fe6c0",
+      "bytes": 6750,
+      "sha256": "9d6ef0b2c9d993f14a74fcdcf66c1bc3b273e6ab9091d81a4b1a4fb58872deae"
+    },
+    {
+      "path": "regelsuche-release/src/maven-test/java/de/regelsuche/release/QualityCollectionCheckout.java",
+      "gitBlobSha1": "64d6964338f3e5dcb1a1a920366f76c7f6af0355",
+      "bytes": 1439,
+      "sha256": "1c756f17ee2b7a77515a5d581fbc362c25e11922832ea177be6c890bc24e25cf"
+    },
+    {
+      "path": "regelsuche-search/pom.xml",
+      "gitBlobSha1": "bda7754dce79e1fe53416798e32d62be203cb397",
+      "bytes": 5591,
+      "sha256": "797cedaecd4c4d61d9003f3f42c48dfb80e8564a6d6a939d18d9169bc4a1b902"
+    },
+    {
+      "path": "regelsuche-solver-ir/pom.xml",
+      "gitBlobSha1": "1b885a52497c6b70083a2caeadc0f1f452d029cb",
+      "bytes": 2896,
+      "sha256": "886f5e9480577cc50ca15f659657e8818287669a121fca41e47b72017e9215e9"
+    },
+    {
+      "path": "regelsuche-solver-portfolio/pom.xml",
+      "gitBlobSha1": "779d2fdd7ad5791f798b0ceda7947b334f0adeca",
+      "bytes": 915,
+      "sha256": "98a87d06d72cbe8ba53b8973405bffd2b5c97da9bf48719b12e6244f66b9a530"
+    },
+    {
+      "path": "regelsuche-sympy-jmh/pom.xml",
+      "gitBlobSha1": "635c8718fb8d996c6213becd38c488a0599170e4",
+      "bytes": 4146,
+      "sha256": "e672c2a34650792655b98e9b2b4563eabca5786f6ff0d9b5cca9596998cc15e7"
+    },
+    {
+      "path": "regelsuche-validation/pom.xml",
+      "gitBlobSha1": "a2e212296c4c4faea31fac4afc993c1aa6f35033",
+      "bytes": 1442,
+      "sha256": "108d1a96d7ac9f95b79e86c892bc35010964167a622329a7791d14dedbb4935c"
+    },
+    {
+      "path": "scripts/verify-jmh-regression-v3.py",
+      "gitBlobSha1": "b67d40a74c3313deb5283d0c0adb34faeedb540d",
+      "bytes": 17141,
+      "sha256": "b14c9920bc3ecc3d679c2feb3807a36bedf30be4967982b0ae9b4b05a4b62656"
+    }
+  ],
+  "errors": [],
+  "scope": "Every indexed byte length and SHA-256, and every included tracked blob, was verified. This is not a claim that the archive contains every tracked source file."
+}

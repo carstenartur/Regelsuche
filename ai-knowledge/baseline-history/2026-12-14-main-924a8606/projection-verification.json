@@ -1,0 +1,79 @@
+{
+  "sourceCommit": "924a8606b65a1853857c520dbd538f75c3ca338d",
+  "sourceTree": "af4dc182e17766f7ba1263c1e3b68fc7760f17ae",
+  "nativeVersion": "0.1.10",
+  "releaseJar": {
+    "path": "/home/agent/regelsuche-recovery/architecture/runtime/core-0.1.10.jar",
+    "bytes": 196336,
+    "sha256": "75fbcd25df9f4ad32b047e809ed1a237fb7967bdc9637c397de4ed9b36ce48af"
+  },
+  "driver": {
+    "repositoryPath": "ai-knowledge/baseline-history/2026-11-24-main-f183aedd/ProjectionDriver.java",
+    "sourceCommit": "2c23ad6fe4846e0a74e2983de0fbc4cbbf8e2c53",
+    "bytes": 1560,
+    "sha256": "cc538f449e04082e795347fac54044e44dab3ad0daafef64c914287ae958fa82"
+  },
+  "compiledClasses": [
+    {
+      "path": "org/aiknowledge/core/ProjectionDriver.class",
+      "bytes": 2015,
+      "sha256": "0818e0a4081bd0c3913026af6ba951367152dfbc875c4d6ca988ecbd160a7738"
+    }
+  ],
+  "dependencies": [
+    {
+      "path": "/home/agent/regelsuche-recovery/architecture/runtime/jackson-databind-2.23.0.jar",
+      "bytes": 1716668,
+      "sha256": "abd1edd2736c764da03fe6cb7a9de70d48dd0a198aed131604c564bff62f9cc1"
+    },
+    {
+      "path": "/home/agent/regelsuche-recovery/architecture/runtime/jackson-core-2.23.0.jar",
+      "bytes": 603520,
+      "sha256": "449798beb4c4ec26de9cc25b39ca2198036883fb905ca968cbef7136d19a25d9"
+    },
+    {
+      "path": "/home/agent/regelsuche-recovery/architecture/runtime/jackson-annotations-2.23.jar",
+      "bytes": 84212,
+      "sha256": "e5b60c3088e0887b290ff9226394354589a1dad583743944b7f5538661056b4c"
+    }
+  ],
+  "javaVersion": "openjdk version \"25.0.5.1\" 2026-11-17 LTS\nOpenJDK Runtime Environment Temurin-25.0.5.1+2 (build 25.0.5.1+2-LTS)\nOpenJDK 64-Bit Server VM Temurin-25.0.5.1+2 (build 25.0.5.1+2-LTS, mixed mode, sharing)\n",
+  "snapshot": {
+    "bytes": 342,
+    "sha256": "c51f75718495b4f444d93d4632c73f689cc20eefb0e90e8d17d16b055816ed4b"
+  },
+  "installedBaseline": {
+    "bytes": 342,
+    "sha256": "c51f75718495b4f444d93d4632c73f689cc20eefb0e90e8d17d16b055816ed4b"
+  },
+  "installedBaselineByteIdenticalToProjection": true,
+  "acceptedTrend": {
+    "bytes": 2024,
+    "sha256": "7b93f0bc4e73626e1b2ff9e692de0056027c7003be171a3ae9cacb8b2b2597d7"
+  },
+  "current": {
+    "schemaVersion": 1,
+    "estimatedContextTokens": 1247080.0,
+    "conceptRadius": 162.0,
+    "dependencyRadius": 424.0,
+    "knowledgeDensity": 357.88235294117646,
+    "contextLocality": 0.0,
+    "compressionRatio": 0.009622478108862303,
+    "aiCognitiveComplexity": 1459.08,
+    "aiCognitiveDebt": 1393.1623529411766,
+    "aiContextDebt": 12.63,
+    "contextDebtModelVersion": "context-footprint-v3"
+  },
+  "previousEstimatedContextTokens": 1235280.0,
+  "estimatedContextTokenIncrease": 11800.0,
+  "trendThresholds": {
+    "maxCognitiveDebtIncrease": 10.0,
+    "maxConceptRadiusIncrease": 3.0,
+    "maxContextTokenIncrease": 15000.0,
+    "failOnWarnings": false
+  },
+  "trendPassed": true,
+  "trendViolationCount": 0,
+  "originalHostedSnapshotOrTrendClaimed": false,
+  "projectionScope": "Native TrendAnalyzer.snapshot and TrendAnalyzer.trend over the retained accepted complexity/check reports; no repository extraction or candidate qualification."
+}

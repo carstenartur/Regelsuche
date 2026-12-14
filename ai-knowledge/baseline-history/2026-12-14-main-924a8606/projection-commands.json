@@ -1,0 +1,50 @@
+[
+  {
+    "argv": [
+      "/home/agent/regelsuche-tools/jdk-25.0.5.1+2/bin/javac",
+      "-J-Xmx128m",
+      "-J-XX:ActiveProcessorCount=1",
+      "--release",
+      "17",
+      "-cp",
+      "/home/agent/regelsuche-recovery/architecture/runtime/core-0.1.10.jar:/home/agent/regelsuche-recovery/architecture/runtime/jackson-databind-2.23.0.jar:/home/agent/regelsuche-recovery/architecture/runtime/jackson-core-2.23.0.jar:/home/agent/regelsuche-recovery/architecture/runtime/jackson-annotations-2.23.jar",
+      "-d",
+      "/workspace/scratch/b04752526855/ci-investigation/pr1717-reference-preparation/projection-classes",
+      "/workspace/scratch/b04752526855/ci-investigation/pr1717-reference-preparation/ProjectionDriver.java"
+    ],
+    "cwd": "/workspace/scratch/b04752526855/ci-investigation/pr1717-reference-preparation",
+    "startedAt": "2026-12-14T05:36:39.366876+00:00",
+    "completedAt": "2026-12-14T05:36:40.232264+00:00",
+    "exitCode": 0,
+    "log": "projection-compile.log",
+    "logBinding": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  },
+  {
+    "argv": [
+      "/home/agent/regelsuche-tools/jdk-25.0.5.1+2/bin/java",
+      "-Xmx128m",
+      "-XX:ActiveProcessorCount=1",
+      "-Xlog:class+load=info:file=/workspace/scratch/b04752526855/ci-investigation/pr1717-reference-preparation/projection-class-loading.log:none",
+      "-cp",
+      "/workspace/scratch/b04752526855/ci-investigation/pr1717-reference-preparation/projection-classes:/home/agent/regelsuche-recovery/architecture/runtime/core-0.1.10.jar:/home/agent/regelsuche-recovery/architecture/runtime/jackson-databind-2.23.0.jar:/home/agent/regelsuche-recovery/architecture/runtime/jackson-core-2.23.0.jar:/home/agent/regelsuche-recovery/architecture/runtime/jackson-annotations-2.23.jar",
+      "org.aiknowledge.core.ProjectionDriver",
+      "/workspace/scratch/b04752526855/Regelsuche-pr1717-reference/ai-knowledge/baseline-history/2026-12-14-main-924a8606/accepted-complexity.json",
+      "/workspace/scratch/b04752526855/Regelsuche-pr1717-reference/ai-knowledge/baseline-history/2026-12-14-main-924a8606/accepted-check.json",
+      "/workspace/scratch/b04752526855/ci-investigation/pr1717-reference-preparation/previous-seed",
+      "/workspace/scratch/b04752526855/Regelsuche-pr1717-reference/ai-knowledge/baseline-history/2026-12-14-main-924a8606/metrics-snapshot.json",
+      "/workspace/scratch/b04752526855/Regelsuche-pr1717-reference/ai-knowledge/baseline-history/2026-12-14-main-924a8606/accepted-trend-projected.json"
+    ],
+    "cwd": "/workspace/scratch/b04752526855/ci-investigation/pr1717-reference-preparation",
+    "startedAt": "2026-12-14T05:36:40.232692+00:00",
+    "completedAt": "2026-12-14T05:36:40.567994+00:00",
+    "exitCode": 0,
+    "log": "projection.log",
+    "logBinding": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  }
+]
