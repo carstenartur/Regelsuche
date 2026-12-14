@@ -196,9 +196,8 @@ and validation evidence, search work and failures for both configurations.
 
 Both schedulers miss the observable endpoint on case 020. Candidate validation
 uses the existing #227 evaluator. The benchmark tests the effect of scheduler
-choice with the same induction pipeline. The current Maven and Gradle app test
-suites produce `reports/hidden-rule-pilot/comparison.json` under their respective
-output directories. The checkout verification compares the canonical report with
+choice with the same induction pipeline. The current Maven app test suite produces
+`app/target/reports/hidden-rule-pilot/comparison.json`. The checkout verification compares the canonical report with
 a fresh execution in the pinned benchmark image.
 
 ## Shared-fragment rewriting and equality saturation
@@ -240,7 +239,7 @@ e-nodes, scans and proof work.
 Each system has a separately declared budget in its native units. These results
 support a comparison of qualified outputs on the fixed cases.
 
-Write the report with:
+The historical standalone Gradle invocation was:
 
 ```bash
 ./gradlew :regelsuche-benchmarks:run \
@@ -248,27 +247,37 @@ Write the report with:
 ```
 
 The path is relative to the Java process working directory. The single report
-uses `regelsuche.shared-fragment-rewrite-benchmark/v1`. The complete verification
-command below also retains a checkout and a pinned-container copy under
-`build/reports/comparative-ci/shared-fragment` and compares their bytes.
+uses `regelsuche.shared-fragment-rewrite-benchmark/v1`. The current complete Maven verification below retains two independently
+built checkout reports and the pinned-container report under
+`regelsuche-quality-aggregate/target/reports/maven-public-reproduction/shared`
+and compares their bytes.
 Assumption-aware EqSat and cross-system matched work remain open.
 
 ## Reproduction and verification
 
-The complete benchmark contract currently runs from a normal checkout with:
+The complete benchmark contract is part of the checkout-owned Maven full lifecycle:
 
 ```bash
-bash scripts/run-comparative-benchmarks-verification.sh
+mvn -B -ntp -Pfull verify
 ```
 
-Required host tools are a reachable Docker daemon, Python `venv` support and Z3 4.8.12. This is transitional build debt tracked by #632, not the intended final toolchain. The runner creates a build-local environment with pinned SymPy and `jsonschema`, then:
+The existing `bash scripts/run-comparative-benchmarks-verification.sh` command
+is a compatibility alias for exactly this lifecycle. It intentionally rejects
+arguments rather than translating Gradle flags or accepting options that could
+skip the required checks. Run Maven directly for custom options.
 
-1. runs the benchmark JUnit suite;
-2. writes two independent Gradle evidence bundles;
-3. validates schema, parity, resource, reference and outcome invariants;
-4. requires both Gradle bundles to be byte-identical;
-5. builds the pinned benchmark image;
-6. generates and validates a third bundle in that image;
-7. requires Docker and Gradle evidence to be byte-identical.
+Required host tools for the full lifecycle are Java 25, Maven and a reachable
+Docker daemon on a supported platform. The comparative reproduction is performed
+by the existing `MavenPublicReproductionIT` Failsafe execution, not a second
+verification implementation. It builds two independent Maven source copies and
+a pinned container, runs the existing comparative producer and validates and
+compares their complete public evidence. The existing pinned SymPy/Z3 and
+Python schema/byte controls execute within the isolated worker. The hidden-rule,
+shared-fragment and preparation-panel controls are retained.
 
-The central GitHub CI is an environment adapter around the checkout-owned verification lifecycle. Migration of this path to the sole Maven/JUnit/Testcontainers contract remains part of #632.
+The comparison outputs are retained under
+`regelsuche-quality-aggregate/target/reports/maven-public-reproduction/comparative`.
+The full lifecycle deliberately includes the other required reproduction checks.
+See [Maven verification migration](maven-verification-migration.md) and
+[#749](https://github.com/carstenartur/Regelsuche/issues/749) for the remaining
+build-authority work. This alias does not authorize an external study or release.

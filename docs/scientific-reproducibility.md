@@ -154,12 +154,15 @@ Siehe [Release Readiness](release-readiness.md).
 ## Vergleichende Benchmarks
 
 Die aktuelle öffentliche Reproduktion gehört zu `MavenPublicReproductionIT`
-im Vollprofil. Der folgende ältere Shell-Einstieg bleibt als eigenständiger
-Reproduktionsweg mit seinen eigenen Voraussetzungen und Ausgabepfaden erhalten:
+im Vollprofil. Der folgende Shell-Einstieg ist ein Kompatibilitätsalias für
+exakt `mvn -B -ntp -Pfull verify` und akzeptiert keine zusätzlichen Argumente:
 
 ```bash
 bash scripts/run-comparative-benchmarks-verification.sh
 ```
+
+Es gelten dieselben Maven-Voraussetzungen. Die Vergleichsberichte liegen unter
+`regelsuche-quality-aggregate/target/reports/maven-public-reproduction/comparative/`.
 
 Vergleichstracks binden Informationszugriff, Inventare, Budgets,
 Konfiguration-mal-Fall-Matrizen und Coverage Gaps. Ergebnisse unterschiedlicher
