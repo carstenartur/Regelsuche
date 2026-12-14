@@ -281,7 +281,7 @@ hinterlässt den ungewichteten Pfad $J_m$.
 Jeder Schritt dieses Zweiges hat positiven Koeffizienten und positiven
 Divisor. Nach Abschnitt 4 und 5 sind alle anderen Beiträge zur gleichen
 Koordinate nichtnegativ. Für den vollen offenen Weg gilt daher
-$[J_m](\text{gewichteter Weg})>0$. Mit seiner positiven Multiplizität
+$[J_m]\, (\text{gewichteter Weg})>0$. Mit seiner positiven Multiplizität
 $m!$ aus Abschnitt 3 erhalten wir
 
 $$
