@@ -97,7 +97,14 @@ qualification uses fresh source/output directories and reuses only permitted
 external dependency bytes. The measured cache-origin problem and the qualified
 managed-reader cache are documented below.
 
-## Managed Maven dependency-submission cache
+<a id="managed-maven-dependency-submission-cache"></a>
+## Historical managed Maven dependency-submission cache
+
+The following dated records describe the earlier GitHub-managed reader and its
+cache repairs. Current submission uses the explicit Maven workflow and the
+separately verified setting described in
+[Maven dependency submission](maven-verification-migration.md#maven-dependency-submission-and-the-github-setting).
+The old cache namespace is not the current workflow's build or submission authority.
 
 GitHub's automatic submission runs outside the checked-in CI workflow and uses
 a different cache namespace. On 9 December 2026 the regular

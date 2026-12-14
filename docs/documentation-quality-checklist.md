@@ -23,7 +23,8 @@ zutreffende Punkte werden bewusst als solche behandelt.
 - [ ] Capability- und Claim-Status stammen aus generierter, gebundener Evidence.
 - [ ] Der aktuelle Forschungsstand steht auf der datierten Statusseite.
 - [ ] Schema-Details verweisen auf versionierte Dateien unter `docs/schemas/`.
-- [ ] Test- und CI-Aussagen entsprechen den checkout-eigenen Gradle-Tasks.
+- [ ] Test- und CI-Aussagen entsprechen den aktuellen Maven-POMs und
+      checkout-eigenen Prüfungen; historische Buildwege sind als solche benannt.
 
 ## 3. Struktur und Navigation
 
@@ -90,7 +91,7 @@ zutreffende Punkte werden bewusst als solche behandelt.
 ## 8. Architektur- und Entwicklerseiten
 
 - [ ] Verantwortungen und Abhängigkeitsrichtungen sind klar.
-- [ ] Diagramme stimmen mit `settings.gradle`, Modulstruktur und
+- [ ] Diagramme stimmen mit den Root-/Modul-POMs, Modulstruktur und
       Dependency-Regeln überein.
 - [ ] Technologieabhängigkeiten sind an äußeren Adaptern verortet oder
       begründet.
@@ -131,8 +132,8 @@ zutreffende Punkte werden bewusst als solche behandelt.
 
 ## 12. Reproduktion und Review
 
-- [ ] Ausführbare Befehle verwenden den Gradle Wrapper oder dokumentierte
-      Checkout-Skripte.
+- [ ] Aktuelle Buildbefehle verwenden die unterstützte Maven-Installation;
+      zusätzliche Checkout-Skripte nennen ihren begrenzten oder historischen Umfang.
 - [ ] Voraussetzungen sind vollständig.
 - [ ] Erwartete Outputs oder Artefaktpfade sind beschrieben.
 - [ ] Der kleinste passende Verifikationstask wurde ausgeführt.
