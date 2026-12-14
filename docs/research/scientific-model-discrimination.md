@@ -23,6 +23,82 @@ Für jede erreichbare Einstellung sortiert der Kern die Vorhersagen. Er minimier
 
 Im SDK-Regressionstest wurden drei vollständige Kalibrierungsserien mit 120 Messungen und identischen Sensorspalten verwendet. Beide infrage kommenden Gesetze sind im Suchergebnis vorhanden. Das SDK wählt aus drei erlaubten Einstellungen einen Versuch mit verschiedenen Sensorwerten. Für jedes der beiden möglichen Erzeugergesetze bleibt genau die richtige der beiden betrachteten Formeln übrig. Sie sagt auch bei einer weiteren, unabhängigen Einstellung (4, 9) den richtigen Wert voraus. Sind nur gleiche Sensorwerte erreichbar oder beträgt die absolute Fehlerschranke zwei Einheiten, enthält sich die Planung.
 
+## Modellabweichung auf zurückgehaltenen Messungen abschätzen
+
+Eine kleine Instrumentunsicherheit begrenzt den Fehler einer angenäherten Formel
+nicht automatisch. Optional kann der Mathematikkern für jeden zugelassenen
+Prädiktor den größten absoluten Fehler auf zusätzlich bereitgestellten
+Kalibrierzeilen bestimmen. Die Kalibrierung erhält dieselben Prädiktoridentitäten,
+Validierungsgrenzen, Rangfolge und Kandidatengrenze wie die bisherige Planung.
+Sie passt keine Koeffizienten an.
+
+```java
+var kalibrierung = new ResidualCalibration(kalibrierEingaben, kalibrierZielwerte);
+var vorbereitet = ergebnis.calibrateMeasurementDesign(kalibrierung, 0.05, 16);
+var plan = vorbereitet.designMeasurement(erreichbareEinstellungen, 0.02);
+// Die Residuen werden einmal für diesen Fit berechnet, auch bei weiteren Menüs.
+var residuen = vorbereitet.residuals();
+```
+
+`ResidualCalibration` liegt in `de.regelsuche.math.algorithms.scientific` und
+kopiert sämtliche Eingabearrays. Die nichtleeren Zeilen müssen endlich sein und
+dieselbe Dimension wie der Fit besitzen. Der Aufrufer hält diese Beobachtungen
+aus dem ursprünglichen Training und späteren bezahlten Beobachtungen heraus.
+Die API kann die Herkunft numerischer Zeilen nicht beweisen. Unterschiedliche
+Aufnahmen bei denselben Eingabekoordinaten können getrennte Beobachtungen sein.
+
+Jede Formel erhält ihren eigenen Radius: maximales beobachtetes
+Kalibrierresiduum plus zukünftige Messunsicherheit. Die Addition rundet bei
+Bedarf nach außen. Da das Kalibrierresiduum bereits Messrauschen enthalten
+kann, ist diese Summe bewusst konservativ. Ein nichtendlicher Kalibrierwert
+eines Prädiktors oder ein überlaufendes Residuum blockiert den trennenden
+Vorschlag für die gesamte betrachtete Kandidatenliste. Der betreffende Rivale
+bleibt in `residuals()` mit Fehlerstatus sichtbar. Eine undefinierte Vorhersage
+oder eine überlaufende Radiensumme an einem angebotenen Punkt verhindert einen
+Vorschlag an diesem Punkt.
+
+Bei unterschiedlich breiten Intervallen zählt zunächst deren größte gemeinsame
+Überlappung, dann die Zahl getrennter Paare und schließlich die größte Lücke.
+Berührende Endpunkte überlappen. Endpunkte und Lücken werden für die gegebenen
+Binary64-Werte exakt verglichen, auch wenn ein Endpunkt außerhalb des endlichen
+`double`-Bereichs liegt. Der vorhandene Aufruf ohne Kalibrierung behält seine
+bisherige Auswahlrechnung einschließlich seiner Behandlung numerischer Nähe.
+
+Die fertige Messung speichert Vorhersagen und Radien gemeinsam.
+`prediction.absoluteError()` liefert den jeweiligen Gesamtradius;
+`measurement.absoluteError()` dessen Maximum. `compatibleWith(observed)`
+verwendet die individuellen gespeicherten Grenzen, ohne einen Prädiktor erneut
+auszuführen. Die Variante mit ausdrücklicher tatsächlicher Fehlerschranke
+ersetzt weiterhin **alle** gespeicherten Gesamtradien durch diese gemeinsame
+Schranke, also auch den Kalibrieranteil.
+
+Im bestehenden aktiven SDK-Ablauf wird dieselbe feste Kalibriermenge nach jedem
+Nachfit neu ausgewertet:
+
+```java
+var mitKalibrierung = optionen.withResidualCalibration(kalibrierung);
+var verlauf = RegelsucheDiscovery.runEquationExperiment(
+    trainingsEingaben, trainingsZielwerte, menue, kostenbudget,
+    mitKalibrierung, beobachte);
+```
+
+Die zukünftige Messunsicherheit bleibt das Maximum aus Instrumentauflösung und
+dem eingestellten Vielfachen der gepoolten bisherigen Wiederholungsstreuung.
+Die Residuen werden einmal pro Fit vorbereitet und für alle Angebote dieses
+Schritts verwendet. Kalibrierziele gelangen weder in den Fit noch in das
+Beobachtungsorakel. Kostenbudget, Explorationskauf bei fehlender Trennung und die
+separate ausdrücklich gesetzte Bestätigungstoleranz bleiben bestehen. Eine
+Enthaltung der Planung bedeutet daher weiterhin, dass der aktive Loop seine
+bisherige gleichverteilte Exploration verwenden kann.
+
+Die Radien sind empirische Angaben aus der Kalibrierung. Sie garantieren keine
+Fehlergrenze an ungesehenen Punkten und bei wiederholter adaptiver Nutzung auch
+keine Konfidenz- oder konforme Überdeckung. Der [vorab festgelegte kleine
+Vergleich](measurement-residual-calibration-20261214/protocol.md) prüft
+Modellabweichung, exakte Modellkontrollen, unzureichende Kalibrierung und einen
+vorhandenen kleinen Pendelfrequenzbestand. Er wertet die historischen
+Chemiebeobachtungen unten nicht neu.
+
 ## Eine spätere Zeitspanne oder eine neue Versuchsbedingung auswerten
 
 Die normale gruppierte Suche hält anhand von `seriesIds` ganze Serien für die interne Validierung zurück. Sind bereits angepasste Gleichungen und zusätzliche, bislang unbenutzte Beobachtungen verfügbar, kann man sie ohne erneute Parameterschätzung vergleichen. Eine Block-ID fasst Beobachtungen desselben Zeitintervalls oder derselben Versuchsbedingung zusammen.

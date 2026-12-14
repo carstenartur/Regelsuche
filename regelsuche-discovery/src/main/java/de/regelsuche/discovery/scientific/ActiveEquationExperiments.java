@@ -1,9 +1,11 @@
 package de.regelsuche.discovery.scientific;
 
 import de.regelsuche.math.algorithms.scientific.DiscriminatingMeasurement;
+import de.regelsuche.math.algorithms.scientific.CalibratedMeasurementDesign;
 import de.regelsuche.math.algorithms.scientific.EquationSearchDeadline;
 import de.regelsuche.math.algorithms.scientific.EquationSearchEvidence;
 import de.regelsuche.math.algorithms.scientific.EquationSearchResult;
+import de.regelsuche.math.algorithms.scientific.ResidualCalibration;
 import java.util.ArrayList;
 import java.util.Arrays;
 import de.regelsuche.math.algorithms.scientific.PooledRepeatNoise;
@@ -34,14 +36,31 @@ public final class ActiveEquationExperiments {
     }
 
     public record Options(EquationSearchConfiguration search, double validationNmse, int maxCandidates,
-                          double repeatNoiseMultiplier, Policy policy, long seed) {
+                          double repeatNoiseMultiplier, Policy policy, long seed,
+                          Optional<ResidualCalibration> residualCalibration) {
         public Options {
             Objects.requireNonNull(search);
             Objects.requireNonNull(policy);
+            Objects.requireNonNull(residualCalibration);
             if (!Double.isFinite(validationNmse) || validationNmse < 0 || maxCandidates < 2
                     || !Double.isFinite(repeatNoiseMultiplier) || repeatNoiseMultiplier < 0) {
                 throw new IllegalArgumentException("invalid search or noise parameters");
             }
+        }
+
+        public Options(EquationSearchConfiguration search, double validationNmse, int maxCandidates,
+                       double repeatNoiseMultiplier, Policy policy, long seed) {
+            this(search, validationNmse, maxCandidates, repeatNoiseMultiplier, policy, seed, Optional.empty());
+        }
+
+        /**
+         * Adds fixed, held-out rows used after each refit solely to calibrate prospective residual radii.
+         * The caller must exclude these observations from initial training and future paid observations.
+         * Repeated adaptive use is empirical and does not change the separate confirmation tolerance.
+         */
+        public Options withResidualCalibration(ResidualCalibration calibration) {
+            return new Options(search, validationNmse, maxCandidates, repeatNoiseMultiplier, policy, seed,
+                    Optional.of(Objects.requireNonNull(calibration)));
         }
     }
 
@@ -116,6 +135,10 @@ public final class ActiveEquationExperiments {
         var targets = new ArrayList<Double>(Arrays.stream(initialTargets).boxed().toList());
         var session = new ConfiguredEquationSearch.Session(options.search(), deadline);
         var equations = fit(points, targets, session);
+        if (options.residualCalibration().isPresent()
+                && options.residualCalibration().orElseThrow().featureCount() != equations.featureCount()) {
+            throw new IllegalArgumentException("calibration dimension differs from training data");
+        }
         var offers = List.copyOf(menu);
         var remaining = menuIndices(offers, equations.featureCount());
         var noise = new PooledRepeatNoise();
@@ -160,14 +183,17 @@ public final class ActiveEquationExperiments {
 
     private static OfferSelection.Choice chooseOffer(EquationSearchResult equations, List<Offer> offers, List<Integer> remaining,
                                       double sd, Options options, SplittableRandom random) {
+        // All offers for this fitted result share one preparation. Calibration targets never enter fit or observe.
+        var calibration = options.residualCalibration().map(rows -> equations.calibrateMeasurementDesign(
+                rows, options.validationNmse, options.maxCandidates));
         // Both policies consume one seeded draw per purchase, including rounds with a separating offer.
         int fallback = remaining.get(random.nextInt(remaining.size()));
         if (options.policy == Policy.DISAGREEMENT_PER_COST) {
             var best = OfferSelection.bestPerCost(remaining, i -> offers.get(i).cost(),
-                    i -> singleForecast(equations, offers.get(i), sd, options));
+                    i -> singleForecast(equations, offers.get(i), sd, options, calibration));
             if (best.isPresent()) return best.orElseThrow();
         }
-        return new OfferSelection.Choice(fallback, singleForecast(equations, offers.get(fallback), sd, options));
+        return new OfferSelection.Choice(fallback, singleForecast(equations, offers.get(fallback), sd, options, calibration));
     }
 
     private static OptionalDouble confirmationForecast(EquationSearchResult equations, Offer offer,
@@ -182,8 +208,12 @@ public final class ActiveEquationExperiments {
     }
 
     private static Optional<DiscriminatingMeasurement> singleForecast(EquationSearchResult equations, Offer offer,
-                                                                       double sd, Options options) {
+            double sd, Options options, Optional<CalibratedMeasurementDesign> calibration) {
         double resolution = Math.max(offer.absoluteError, options.repeatNoiseMultiplier * sd);
+        if (calibration.isPresent()) {
+            return Double.isFinite(resolution) ? calibration.orElseThrow().designMeasurement(
+                    new double[][] {offer.inputs}, resolution) : Optional.empty();
+        }
         return equations.designMeasurement(new double[][] {offer.inputs}, resolution,
                 options.validationNmse, options.maxCandidates);
     }
