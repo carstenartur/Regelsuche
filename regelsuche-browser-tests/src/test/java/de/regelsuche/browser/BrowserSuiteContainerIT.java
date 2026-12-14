@@ -3,13 +3,19 @@ package de.regelsuche.browser;
 import static org.junit.jupiter.api.Assertions.*;
 
 import com.fasterxml.jackson.databind.JsonNode;
+import com.github.dockerjava.api.async.ResultCallback;
+import com.github.dockerjava.api.model.Frame;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
+import java.util.concurrent.FutureTask;
+import java.util.concurrent.TimeUnit;
 import javax.xml.XMLConstants;
 import javax.xml.parsers.DocumentBuilderFactory;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
 import org.testcontainers.containers.GenericContainer;
 import org.testcontainers.utility.DockerImageName;
 import org.testcontainers.utility.MountableFile;
@@ -24,7 +30,7 @@ class BrowserSuiteContainerIT {
         "docs/generated/autonomous-discovery-walkthrough-exact-v2/representative-search.svg");
 
     @Test
-    void allBrowserTestsAndEveryVisualBaselineExecuteOnThePinnedRuntime() throws Exception {
+    void allBrowserTestsAndEveryVisualBaselineExecuteOnThePinnedRuntime(@TempDir Path probeReports) throws Exception {
         Path root = Path.of(System.getProperty("regelsuche.repositoryRoot"));
         Path target = Path.of(System.getProperty("regelsuche.browser.target"));
         Path reports = target.resolve("reports/browser");
@@ -45,19 +51,19 @@ class BrowserSuiteContainerIT {
             worker.start();
             assertEquals(0, worker.execInContainer("mkdir", "-p", "/workspace/results/visual", "/workspace/build/reports",
                 "/workspace/app/build/reports").getExitCode());
-            var run = worker.execInContainer("java", "--enable-native-access=ALL-UNNAMED", "-Dregelsuche.runVisualTests=true",
+            verifyStreamingLogs(worker, probeReports);
+            long exitCode = execWithStreamingLogs(worker, reports.resolve("stdout.log"), reports.resolve("stderr.log"),
+                "java", "--enable-native-access=ALL-UNNAMED", "-Dregelsuche.runVisualTests=true",
                 "-Dregelsuche.repositoryRoot=/workspace", "-cp", "/worker/tests:/worker/lib/*", "org.junit.platform.console.ConsoleLauncher",
                 "execute", "--select-package=de.regelsuche.e2e",
                 // The Git-fixture tests run on the Maven host, not in the pinned offline image.
                 "--exclude-classname=.*\\.DocumentationScreenshotsTest",
                 "--fail-if-no-tests", "--disable-ansi-colors",
                 "--reports-dir=/workspace/results/junit");
-            Files.writeString(reports.resolve("stdout.log"), run.getStdout());
-            Files.writeString(reports.resolve("stderr.log"), run.getStderr());
             var archived = worker.execInContainer("tar", "-czf", "/evidence.tgz", "-C", "/workspace", "results", "build/reports", "app/build/reports");
             assertEquals(0, archived.getExitCode(), archived.getStderr());
             worker.copyFileFromContainer("/evidence.tgz", reports.resolve("evidence.tgz").toString());
-            assertEquals(0, run.getExitCode(), () -> "Browser suite failed. Captured output and screenshots: " + reports);
+            assertEquals(0L, exitCode, () -> "Browser suite failed. Captured output and screenshots: " + reports);
             Path xml = reports.resolve("jupiter.xml");
             worker.copyFileFromContainer("/workspace/results/junit/TEST-junit-jupiter.xml", xml.toString());
             requireCompleteJUnitReport(xml);
@@ -79,6 +85,68 @@ class BrowserSuiteContainerIT {
                     worker.copyFileFromContainer("/workspace/results/visual/" + difference, reports.resolve(difference).toString());
                 }
             }
+        }
+    }
+
+    /** Write raw Docker exec frames as they arrive, even before the JUnit process exits. */
+    private static long execWithStreamingLogs(GenericContainer<?> worker, Path stdout, Path stderr,
+            String... command) throws Exception {
+        var docker = worker.getDockerClient();
+        String id = docker.execCreateCmd(worker.getContainerId())
+            .withAttachStdout(true).withAttachStderr(true).withCmd(command).exec().getId();
+        try (var out = Files.newOutputStream(stdout);
+                var err = Files.newOutputStream(stderr);
+                var callback = new ResultCallback.Adapter<Frame>() {
+                    @Override
+                    public void onNext(Frame frame) {
+                        if (frame == null || frame.getPayload() == null) {
+                            return;
+                        }
+                        try {
+                            switch (frame.getStreamType()) {
+                                case STDOUT -> out.write(frame.getPayload());
+                                case STDERR -> err.write(frame.getPayload());
+                                default -> throw new IOException("Unexpected Docker exec stream: " + frame.getStreamType());
+                            }
+                        } catch (IOException failure) {
+                            onError(failure);
+                        }
+                    }
+                }) {
+            docker.execStartCmd(id).exec(callback).awaitCompletion();
+        }
+        var result = docker.inspectExecCmd(id).exec();
+        assertEquals(Boolean.FALSE, result.isRunning(), "Docker exec must have finished");
+        assertNotNull(result.getExitCodeLong(), "Docker exec must report its exit status");
+        return result.getExitCodeLong().longValue();
+    }
+
+    /** Exercise the real transport with output that has no newline and a deliberately blocked process. */
+    private static void verifyStreamingLogs(GenericContainer<?> worker, Path reports) throws Exception {
+        Path stdout = reports.resolve("stdout.log");
+        Path stderr = reports.resolve("stderr.log");
+        String release = "/tmp/regelsuche-browser-stream-probe-release";
+        var probe = new FutureTask<Long>(() -> execWithStreamingLogs(worker, stdout, stderr,
+            "timeout", "30s", "sh", "-c",
+            "printf out; printf err >&2; while [ ! -e \"$1\" ]; do sleep 0.1; done; exit 7",
+            "probe", release));
+        Thread.ofVirtual().start(probe);
+        try {
+            long deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(20);
+            while (!probe.isDone() && System.nanoTime() < deadline) {
+                if (Files.exists(stdout) && Files.exists(stderr)
+                        && Files.size(stdout) >= 3 && Files.size(stderr) >= 3) {
+                    break;
+                }
+                Thread.sleep(50);
+            }
+            assertEquals("out", Files.readString(stdout));
+            assertEquals("err", Files.readString(stderr));
+            assertFalse(probe.isDone(), "Both streams must be retained before the process exits");
+            assertEquals(0, worker.execInContainer("touch", release).getExitCode());
+            assertEquals(7L, probe.get(30, TimeUnit.SECONDS).longValue());
+        } finally {
+            probe.cancel(true);
         }
     }
 
