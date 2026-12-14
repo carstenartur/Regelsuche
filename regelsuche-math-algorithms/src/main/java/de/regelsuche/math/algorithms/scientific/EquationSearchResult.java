@@ -271,6 +271,17 @@ public record EquationSearchResult(int featureCount, int fitRows, int interiorVa
     }
 
     /**
+     * Prepares candidate-specific maximum residuals on caller-supplied observations withheld from fitting.
+     * Preparation is performed once for this fitted result and may be reused across offered points.
+     * Subsequent refits require new preparation. The residuals are empirical, not a coverage guarantee;
+     * the caller owns the separation of calibration, fitting, paid observations and final evaluation.
+     */
+    public CalibratedMeasurementDesign calibrateMeasurementDesign(ResidualCalibration calibration,
+                                                                  double maxValidationNmse, int maxCandidates) {
+        return new CalibratedMeasurementDesign(this, calibration, maxValidationNmse, maxCandidates);
+    }
+
+    /**
      * Ranks frozen models on an additional validation set, using their worst relative tail error
      * across the caller's blocks. A block may be a new measurement series or a future time interval.
      * Supply only observations set aside from discovery. An independent final test can then assess
