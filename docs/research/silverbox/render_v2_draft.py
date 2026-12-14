@@ -77,7 +77,8 @@ def build(source, destination, temporary):
     os.environ['SOURCE_DATE_EPOCH'] = str(int(report_date.timestamp()))
     html = subprocess.check_output(['pandoc', '--from=markdown', '--to=html5', '--mathjax', '--wrap=none', str(source)])
     tree = ET.fromstring(b'<article>' + html + b'</article>')
-    body = style('body', spaceAfter=7)
+    body = style('body', size=float(front.get('body_font_size', 10)),
+                 leading=float(front.get('body_leading', 14.5)), spaceAfter=7)
     heading = style('section', 'HeadBold', 14, 18, spaceBefore=13, spaceAfter=7, keepWithNext=True)
     subheading = style('subsection', 'HeadBold', 11, 15, spaceBefore=9, spaceAfter=5, keepWithNext=True)
     cell = style('cell', size=8.2, leading=11)

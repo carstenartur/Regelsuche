@@ -1,0 +1,51 @@
+{
+  "decision": "PASS_FOR_FROZEN_REPRODUCTION",
+  "reviewed_at_utc": "2026-12-14T18:03:14.528121+00:00",
+  "reviewer": "independent integration_review agent",
+  "plan_sha256": "c1f345ea0a55d0838f350a8e86b7d4faea87a553d275f54d70c2e96fcd24f88e",
+  "source_commit": "c9b5a7d6ac9fade88b7dafa4bfe83357c9267adf",
+  "source_tree": "ced42de816f6ddd818be5b4557c02df7d4999276",
+  "checks": {
+    "plan_sha256_matches": true,
+    "execution_commit_matches": true,
+    "execution_tree_matches": true,
+    "tree_identical_to_previously_reproduced_ccc07": true,
+    "source_worktree_clean": true,
+    "author_commit_matches": true,
+    "author_worktree_clean": true,
+    "profiles_exact": true,
+    "arms_exact": true,
+    "segments_exact": true,
+    "intervals_exact": true,
+    "warmup_exact": true,
+    "no_test_outputs_yet": true,
+    "all_source_hashes_match": true,
+    "frozen_table_matches": true,
+    "frozen_models_match": true,
+    "verify_binding_cli_passes": true
+  },
+  "expected_rows": 12,
+  "expected_native_double_count": 376652,
+  "verify_binding": {
+    "command": [
+      "/tmp/regelsuche-doi-audit-20261214/venv/bin/python",
+      "/tmp/regelsuche-doi-audit-20261214/current/docs/research/silverbox/refinement-20261212/official-evaluation/score_frozen.py",
+      "verify-binding",
+      "--loader",
+      "/tmp/regelsuche-doi-audit-20261214/official-loader",
+      "--cache",
+      "/tmp/regelsuche-doi-audit-20261214/cache",
+      "--output",
+      "/workspace/scratch/b6fa9ca70028/runs/current/v2-publication-confirmed"
+    ],
+    "exit_code": 0,
+    "stdout": "Frozen source/model binding verified before data access.",
+    "stderr": ""
+  },
+  "code_review": {
+    "native_driver": "Uses only frozen models and Model.simulate with each full input sequence and its 50-output measured prefix. No fitting, refinement or selection call occurs.",
+    "scorer": "Official metric, fixed model table, segment lengths and analytic replay remain unchanged. Two repairs affect dependency metadata and failure exit status only.",
+    "public_source_identity": "Entire published tree is identical to already reproduced ccc07b55ca215e207740d35e8aec5f38e8587fad; public commit metadata differs."
+  },
+  "scope": "Independent review of the exact newly bound public-source reproduction plan before execution. No new search, coefficient tuning or candidate selection."
+}

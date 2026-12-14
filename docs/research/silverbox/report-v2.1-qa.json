@@ -1,0 +1,81 @@
+{
+  "date": "2026-12-14",
+  "report_version": "2.1",
+  "scope": "Document consistency, command syntax, executable result assertions and PDF layout. This record is not a new numerical qualification or a full-project CI result.",
+  "reproduction_source_public_commit": "c9b5a7d6ac9fade88b7dafa4bfe83357c9267adf",
+  "reproduction_plan_sha256": "c1f345ea0a55d0838f350a8e86b7d4faea87a553d275f54d70c2e96fcd24f88e",
+  "final_coefficients": {
+    "count": 26,
+    "identical_to_v2_report": true,
+    "exactly_match_frozen_final_models": true
+  },
+  "official_test_scores": {
+    "count": 12,
+    "table_identical_to_v2_report": true,
+    "match_public_reproduction_with_rounding_tolerance_mV": 5e-13
+  },
+  "source_checks": {
+    "technical-report-v2.1.md": {
+      "bash_blocks_syntax_checked": 6,
+      "embedded_python_snippets_compiled": 1,
+      "published_result_assertion_snippet_executed": true,
+      "pdf_pages": 11,
+      "pdf_hyperlinks": 20,
+      "all_pdf_links_https": true,
+      "text_outside_safety_bounds": 0
+    },
+    "reproduction-addendum-20261214.md": {
+      "bash_blocks_syntax_checked": 6,
+      "embedded_python_snippets_compiled": 3,
+      "published_result_assertion_snippet_executed": true,
+      "pdf_pages": 8,
+      "pdf_hyperlinks": 21,
+      "all_pdf_links_https": true,
+      "text_outside_safety_bounds": 0
+    }
+  },
+  "historical_v2_pdf_render": {
+    "byte_identical_with_renderer_defaults": true,
+    "sha256": "ef3e60b5e23905010bb336ba1e85b58143dfd0dd8f823d81e7dd1921e88b2146"
+  },
+  "evidence_manifest": {
+    "path": "reproduction-audit-20261214/SHA256SUMS",
+    "files": 47,
+    "sha256": "b1c08672954471b0ff47ec7b4b89b034d3d19b38112bc5dfe6a3c73ec705806e",
+    "all_entries_verified": true
+  },
+  "artifacts": {
+    "technical-report-v2.1.md": {
+      "bytes": 34408,
+      "sha256": "d70d1b329f62344e2fe042c87d720638c255bab4b0714773c0c173dacb5cb7b6"
+    },
+    "technical-report-v2.1.pdf": {
+      "bytes": 295403,
+      "sha256": "aa0689cb71dd709dfb71859a0cee9fb2eb348a8596fba546349c7f73d155d068",
+      "pages": 11,
+      "all_pages_visually_reviewed": true,
+      "visual_findings": []
+    },
+    "reproduction-addendum-20261214.md": {
+      "bytes": 20761,
+      "sha256": "2b9c14f7c65050214b4a56b24ed1e8b55c509f1e59da6f7b2937820cecaf137a"
+    },
+    "reproduction-addendum-20261214.pdf": {
+      "bytes": 110355,
+      "sha256": "c9de87853d6b8effa9bab31dbb2ebe69c2e4db190d48c29489934868f161c57b",
+      "pages": 8,
+      "all_pages_visually_reviewed": true,
+      "visual_findings": []
+    },
+    "render_v2_draft.py": {
+      "bytes": 9817,
+      "sha256": "ad34a1cbde22521b1868c18440040fbe69749ab0e4d0b056e099bbf9c9906f61"
+    },
+    "render_reproduction_addendum.py": {
+      "bytes": 8046,
+      "sha256": "27b41b9ad47d6253f73f9ff8680d81603a88924f0900458ef14fa00470fc1e8e"
+    }
+  },
+  "publication_note": "Document links that use main identify the dated report/addendum/audit paths; final external publication must verify those links after repository integration. No new Zenodo DOI or curator acceptance is asserted.",
+  "new_document_links_checked": 31
+}

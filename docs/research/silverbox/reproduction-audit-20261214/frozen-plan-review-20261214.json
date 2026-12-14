@@ -1,0 +1,60 @@
+{
+  "decision": "PASS_FOR_FROZEN_REPRODUCTION",
+  "reviewed_at_utc": "2026-12-14T11:17:27.959820+00:00",
+  "plan_sha256": "4ade27868fd2d4f74c3e1c5108276afb091c4f94c81842d7667f73897caa39a4",
+  "source_commit": "ccc07b55ca215e207740d35e8aec5f38e8587fad",
+  "source_tree": "ced42de816f6ddd818be5b4557c02df7d4999276",
+  "checks": {
+    "plan_sha256_matches": true,
+    "execution_commit_matches": true,
+    "execution_tree_matches": true,
+    "source_worktree_clean": true,
+    "author_commit_matches": true,
+    "author_worktree_clean": true,
+    "profiles_exact": true,
+    "arms_exact": true,
+    "segments_exact": true,
+    "intervals_exact": true,
+    "warmup_exact": true,
+    "no_test_outputs_yet": true,
+    "all_source_hashes_match": true,
+    "no_java_or_frozen_model_changes": true,
+    "verify_binding_cli_passes": true
+  },
+  "expected_rows": 12,
+  "expected_native_double_count": 376652,
+  "frozen_model_table_sha256": "d64591ca0e8789f538b34dc05c846ed20367e30fc5a3edd105af86d9e51acffd",
+  "frozen_candidates_sha256": "60fb3c7a2859d117572827961559e435f4e1851baf88211ebce65ac8201c702a",
+  "changed_files": [
+    "docs/discovery/feedback-refinement.md",
+    "docs/discovery/sdk-integration-review-20261212.md",
+    "docs/java-discovery-sdk.md",
+    "docs/research/silverbox/refinement-20261212/README.md",
+    "docs/research/silverbox/refinement-20261212/official-evaluation/README.md",
+    "docs/research/silverbox/refinement-20261212/official-evaluation/score_frozen.py",
+    "docs/research/silverbox/refinement-20261212/official-evaluation/test_score_frozen.py"
+  ],
+  "code_review": {
+    "native_driver": "Reads only archived coefficients and calls PolynomialFeedback.Model.simulate; never invokes fit, selection or refinement. Each simulator receives only inputs plus the measured 50-output prefix. All remaining measured outputs are used only for scoring.",
+    "python_independent_simulator": "Replays fixed coefficients; no fitting or new candidate generation.",
+    "scorer_changes": "Installed progressbar/progressbar2 distribution metadata is recorded without requiring the undeclared alternative. A false all_vectors_verified result now exits nonzero after retaining all results. Scoring formulas, tolerance thresholds, coefficient files, Java code and partitions are unchanged.",
+    "regression_test": "New test covers archived-vector success and one damaged vector with updated transport hash; verifies nonzero exit after retaining all 12 results. No source or data is changed by this plan review."
+  },
+  "verify_binding": {
+    "command": [
+      "/tmp/regelsuche-doi-audit-20261214/venv/bin/python",
+      "/tmp/regelsuche-doi-audit-20261214/current/docs/research/silverbox/refinement-20261212/official-evaluation/score_frozen.py",
+      "verify-binding",
+      "--loader",
+      "/tmp/regelsuche-doi-audit-20261214/official-loader",
+      "--cache",
+      "/tmp/regelsuche-doi-audit-20261214/cache",
+      "--output",
+      "/workspace/scratch/b6fa9ca70028/runs/current/v2-frozen-confirmed"
+    ],
+    "exit_code": 0,
+    "stdout": "Frozen source/model binding verified before data access.",
+    "stderr": ""
+  },
+  "scope": "Review of this exact reproduction plan only. No new method search, fitting, hyperparameter selection, publication or external submission authorized by this record."
+}

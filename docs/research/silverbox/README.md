@@ -1,12 +1,45 @@
 # Silverbox und erzwungene Schwingungen
 
-Der eigenständige englische **[technische Bericht](https://doi.org/10.5281/zenodo.25021937)**
-beschreibt die Methode hinter den eingereichten Silverbox-Werten: Modellgleichung,
-Koeffizientenschätzung, Auswahl aus 42 Kandidaten, genaue Datenaufteilung,
-freie Simulation und Reproduktion. [PDF](technical-report-v1.pdf) ·
-[Markdown-Fassung](technical-report-v1.md).
-Fassung 1.0 vom 9. Dezember 2026. Die weiter unten beschriebenen synthetischen
-Resonanzversuche sind eigenständige Experimente.
+Die aktuelle Methodenreferenz ist der eigenständige englische **[technische
+Bericht v2.1](technical-report-v2.1.md)** vom 14. Dezember 2026:
+[PDF](technical-report-v2.1.pdf) ·
+[vollständige Reproduktionsanleitung](reproduction-addendum-20261214.md) ·
+[Anleitung als PDF](reproduction-addendum-20261214.pdf) ·
+[Quellstände, Prüfergebnisse und Hashes](reproduction-audit-20261214/README.md).
+
+Die Fassung beschreibt die bereits am 12. Dezember eingereichte lokale
+Simulationsnachoptimierung und ergänzt den geprüften Abgleich mit dem aktuellen
+Quellstand sowie Release 0.5.5. Die drei kubischen Testwerte bleiben unverändert
+**0,225626 / 0,290589 / 0,239058 mV**. Sie sind lokal nach dem offiziellen
+Protokoll reproduziert; die Kuratorenprüfung ist noch nicht abgeschlossen.
+Die neuen Aufrufe verwenden den unveränderlichen geprüften
+[Reproduktionsstand](https://github.com/carstenartur/Regelsuche/tree/c9b5a7d6ac9fade88b7dafa4bfe83357c9267adf).
+
+Der **[ursprüngliche Bericht v1.0](https://doi.org/10.5281/zenodo.25021937)**
+vom 9. Dezember bleibt für die erste Einreichung separat zitierbar:
+[PDF](technical-report-v1.pdf) · [Markdown](technical-report-v1.md).
+Dieser DOI bezeichnet v1, nicht die spätere Nachoptimierung. Die
+[am 12. Dezember eingereichte Fassung v2.0](technical-report-v2.md) und ihr
+[PDF](technical-report-v2.pdf) bleiben ebenfalls unverändert erhalten.
+Die weiter unten beschriebenen synthetischen Resonanzversuche sind
+eigenständige Experimente.
+
+## Bericht und Reproduktionsanleitung erzeugen
+
+Vom Repository-Stamm mit Python, Pandoc, ReportLab, Matplotlib, Pillow und
+PyYAML ausführen:
+
+```bash
+python docs/research/silverbox/render_v2_draft.py \
+  --source docs/research/silverbox/technical-report-v2.1.md \
+  --output docs/research/silverbox/technical-report-v2.1.pdf
+python docs/research/silverbox/render_reproduction_addendum.py
+```
+
+Die [Dokumentprüfung](report-v2.1-qa.json) kontrolliert die unveränderten
+26 finalen Koeffizienten und zwölf Testergebniswerte, die Shell-/Python-Syntax
+und die gerenderten Seiten. Sie ersetzt keinen numerischen Qualifikationslauf;
+dessen genaue Belege stehen im Auditverzeichnis.
 
 ## Separate Nachoptimierungsqualifikation
 
@@ -22,7 +55,8 @@ Quellen. Der Bericht ist kein extern begutachteter Artikel; eine aktualisierte
 Wettbewerbsannahme wird daraus nicht abgeleitet. Die folgenden historisch
 eingereichten Werte und der veröffentlichte Bericht v1 bleiben unverändert.
 [Bericht v2 als PDF](technical-report-v2.pdf) ·
-[Vorbereitete Einreichungsfelder](submission-v2.md) ·
+[Eingereichte v2-Werte](submission-v2.md) ·
+[Formularbestätigung vom 12. Dezember](submission-v2-receipt-20261212.md) ·
 [Abschlussprüfung und Dateihashes](report-v2-final-qa.json).
 
 Der [ursprüngliche Entwurf](technical-report-v2-draft.md), seine PDF-Datei und

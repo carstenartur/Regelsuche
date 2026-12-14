@@ -74,3 +74,9 @@ by the [v1 DOI](https://doi.org/10.5281/zenodo.25021937). The finalized
 method and frozen evaluation. The [version 2 update](../research/silverbox/submission-v2.md)
 was submitted on 12 December 2026; the [receipt](../research/silverbox/submission-v2-receipt-20261212.md)
 records form receipt. Curator acceptance and leaderboard publication remain pending.
+The current [report 2.1](../research/silverbox/technical-report-v2.1.md) preserves
+those methods and results and adds the verified current-source reproduction.
+Its [complete instructions](../research/silverbox/reproduction-addendum-20261214.md)
+identify the tested public source, Python dependencies and explicit refined SDK
+entry point. The [audit evidence](../research/silverbox/reproduction-audit-20261214/README.md)
+records successful runs and the two scorer corrections.

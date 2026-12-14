@@ -58,6 +58,17 @@ The original report and submitted scores are retained. The finalized
 describe this evaluation. They do not establish curator acceptance or a
 leaderboard position.
 
+[Report 2.1](../../technical-report-v2.1.md) and its
+[complete reproduction instructions](../../reproduction-addendum-20261214.md)
+document the verified run of 14 December at the
+[public corrected source](https://github.com/carstenartur/Regelsuche/tree/c9b5a7d6ac9fade88b7dafa4bfe83357c9267adf).
+All twelve result objects and the native prediction bytes match this historical
+evaluation. The [separate audit evidence](../../reproduction-audit-20261214/README.md)
+retains the new plan and its independent review; this directory's original
+plan and results remain unchanged. The corrections record the installed
+`progressbar` dependency and return a failing exit after retaining results when
+numerical verification fails. They do not change the scoring formulas.
+
 ## Reproduction without fitting
 
 Use the source snapshot accompanying the plan, or the corresponding reviewed

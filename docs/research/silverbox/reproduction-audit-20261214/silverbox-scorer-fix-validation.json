@@ -1,0 +1,327 @@
+{
+  "base": "4f7e9c48c864a3c97493de6f2d317aaeb7843172",
+  "fixed_head": "2e4b26228439f48e7ddcfd7775aecd79a409a0c7",
+  "worktree": "/tmp/regelsuche-doi-audit-20261214/scorer-fix",
+  "patch": "/workspace/scratch/b6fa9ca70028/evidence/silverbox-scorer-reproduction-fixes.patch",
+  "patch_sha256": "8cea8f3f417b3220cb9db0e28208222934530ab7b32f48ca7d4f672314b7dba0",
+  "changed_files": [
+    "docs/research/silverbox/refinement-20261212/official-evaluation/score_frozen.py",
+    "docs/research/silverbox/refinement-20261212/official-evaluation/test_score_frozen.py"
+  ],
+  "tracked_worktree_clean": true,
+  "cases": {
+    "scorer-cli-original": [
+      {
+        "case": "test_archived_native_vectors_pass",
+        "plan_exitcode": 1
+      },
+      {
+        "case": "test_numerical_discrepancy_fails_after_retaining_all_results",
+        "plan_exitcode": 1
+      }
+    ],
+    "scorer-cli-metadata-fixed": [
+      {
+        "case": "test_archived_native_vectors_pass",
+        "plan_exitcode": 0,
+        "score_exitcode": 0,
+        "packages": {
+          "numpy": "2.3.5",
+          "scipy": "1.17.0",
+          "requests": "2.34.2",
+          "tqdm": "4.70.1",
+          "rarfile": "4.5",
+          "progressbar": "2.5"
+        },
+        "all_vectors_verified": true,
+        "result_count": 12,
+        "failed_vectors": [],
+        "native_predictions_sha256": "297a76dfbeff9673451d73de4811faaaeb2f8e0b71b900ac778f432336937f6e"
+      },
+      {
+        "case": "test_numerical_discrepancy_fails_after_retaining_all_results",
+        "plan_exitcode": 0,
+        "score_exitcode": 0,
+        "packages": {
+          "numpy": "2.3.5",
+          "scipy": "1.17.0",
+          "requests": "2.34.2",
+          "tqdm": "4.70.1",
+          "rarfile": "4.5",
+          "progressbar": "2.5"
+        },
+        "all_vectors_verified": false,
+        "result_count": 12,
+        "failed_vectors": [
+          "feedback/refined/multisine"
+        ],
+        "native_predictions_sha256": "23cf0b9044674d9ef084d9bbd51476a4889ab3324ea64c3ed1a1b2fd0b3e403e"
+      }
+    ],
+    "scorer-cli-fixed": [
+      {
+        "case": "test_archived_native_vectors_pass",
+        "plan_exitcode": 0,
+        "score_exitcode": 0,
+        "packages": {
+          "numpy": "2.3.5",
+          "scipy": "1.17.0",
+          "requests": "2.34.2",
+          "tqdm": "4.70.1",
+          "rarfile": "4.5",
+          "progressbar": "2.5"
+        },
+        "all_vectors_verified": true,
+        "result_count": 12,
+        "failed_vectors": [],
+        "native_predictions_sha256": "297a76dfbeff9673451d73de4811faaaeb2f8e0b71b900ac778f432336937f6e"
+      },
+      {
+        "case": "test_numerical_discrepancy_fails_after_retaining_all_results",
+        "plan_exitcode": 0,
+        "score_exitcode": 1,
+        "packages": {
+          "numpy": "2.3.5",
+          "scipy": "1.17.0",
+          "requests": "2.34.2",
+          "tqdm": "4.70.1",
+          "rarfile": "4.5",
+          "progressbar": "2.5"
+        },
+        "all_vectors_verified": false,
+        "result_count": 12,
+        "failed_vectors": [
+          "feedback/refined/multisine"
+        ],
+        "native_predictions_sha256": "23cf0b9044674d9ef084d9bbd51476a4889ab3324ea64c3ed1a1b2fd0b3e403e"
+      }
+    ]
+  },
+  "scientific_scope": "Scorer dependency provenance and process exit status only. No fit, model selection, coefficient, official split, metric, vector or historical evidence changed.",
+  "positive_all_twelve_rows_identical_to_historical_evidence": true,
+  "positive_native_vector_hash_identical_to_historical_evidence": true,
+  "files": {
+    "scorer-cli-original/test_archived_native_vectors_pass/plan.command.json": {
+      "bytes": 499,
+      "sha256": "9542ecc75c61be8deb2d0385464c1059cb935d8a7515a1d114fe483f8048f0d3"
+    },
+    "scorer-cli-original/test_archived_native_vectors_pass/plan.stderr.txt": {
+      "bytes": 1727,
+      "sha256": "6b5f18a0a5d881d785e92aab9b21d6cade3e89c61818d83afd44a0edc1a00a2a"
+    },
+    "scorer-cli-original/test_archived_native_vectors_pass/plan.stdout.txt": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "scorer-cli-original/test_numerical_discrepancy_fails_after_retaining_all_results/plan.command.json": {
+      "bytes": 526,
+      "sha256": "56e442f5d66f5425deac131adf30a8dc992bdaf94bb5fee1811e28df2e816394"
+    },
+    "scorer-cli-original/test_numerical_discrepancy_fails_after_retaining_all_results/plan.stderr.txt": {
+      "bytes": 1727,
+      "sha256": "6b5f18a0a5d881d785e92aab9b21d6cade3e89c61818d83afd44a0edc1a00a2a"
+    },
+    "scorer-cli-original/test_numerical_discrepancy_fails_after_retaining_all_results/plan.stdout.txt": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "scorer-cli-metadata-fixed/test_archived_native_vectors_pass/native-index.tsv": {
+      "bytes": 1754,
+      "sha256": "37046837f7b04dcbdea1d5088cc0f1c70a15979560d705ba38fad6e75b96251f"
+    },
+    "scorer-cli-metadata-fixed/test_archived_native_vectors_pass/native-predictions.bin": {
+      "bytes": 3013216,
+      "sha256": "297a76dfbeff9673451d73de4811faaaeb2f8e0b71b900ac778f432336937f6e"
+    },
+    "scorer-cli-metadata-fixed/test_archived_native_vectors_pass/plan.command.json": {
+      "bytes": 505,
+      "sha256": "e5924e03a4ad6a641563f8227498235d826e9173a2641a9f1f0c2dcd807d2530"
+    },
+    "scorer-cli-metadata-fixed/test_archived_native_vectors_pass/plan.json": {
+      "bytes": 3524,
+      "sha256": "1e5fbb0c9aa3e72db215566f650e414adfba6b20ecf43bb912a2da2a9309a51a"
+    },
+    "scorer-cli-metadata-fixed/test_archived_native_vectors_pass/plan.stderr.txt": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "scorer-cli-metadata-fixed/test_archived_native_vectors_pass/plan.stdout.txt": {
+      "bytes": 2518,
+      "sha256": "ffc4ff24450a345fc09ef437de1171327eb1ffacb8a8bfd696ffc243513315b2"
+    },
+    "scorer-cli-metadata-fixed/test_archived_native_vectors_pass/results.json": {
+      "bytes": 6028,
+      "sha256": "1b493bb136de79cf3a7f108bd063db67f729b49568cc758803f678b418a379d9"
+    },
+    "scorer-cli-metadata-fixed/test_archived_native_vectors_pass/score.command.json": {
+      "bytes": 506,
+      "sha256": "a4404f959c79930aff380afa1084e5f65c42825b9b10c1dfc81515290b85911f"
+    },
+    "scorer-cli-metadata-fixed/test_archived_native_vectors_pass/score.stderr.txt": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "scorer-cli-metadata-fixed/test_archived_native_vectors_pass/score.stdout.txt": {
+      "bytes": 6028,
+      "sha256": "1b493bb136de79cf3a7f108bd063db67f729b49568cc758803f678b418a379d9"
+    },
+    "scorer-cli-metadata-fixed/test_archived_native_vectors_pass/scores.jsonl": {
+      "bytes": 4759,
+      "sha256": "33c13f39f91095ab366758c59ba45bc3a07468b8a53ce91fa575158cb1ecc779"
+    },
+    "scorer-cli-metadata-fixed/test_numerical_discrepancy_fails_after_retaining_all_results/native-index.tsv": {
+      "bytes": 1754,
+      "sha256": "37233a456ab9befdc9175f00edfa1e17470a6769421d87bfd1884fc187e5d3bb"
+    },
+    "scorer-cli-metadata-fixed/test_numerical_discrepancy_fails_after_retaining_all_results/native-predictions.bin": {
+      "bytes": 3013216,
+      "sha256": "23cf0b9044674d9ef084d9bbd51476a4889ab3324ea64c3ed1a1b2fd0b3e403e"
+    },
+    "scorer-cli-metadata-fixed/test_numerical_discrepancy_fails_after_retaining_all_results/plan.command.json": {
+      "bytes": 532,
+      "sha256": "9e3ef8ca17131429c7afb0f507dae60d8e8c083567249e3080a3f342db8157f7"
+    },
+    "scorer-cli-metadata-fixed/test_numerical_discrepancy_fails_after_retaining_all_results/plan.json": {
+      "bytes": 3551,
+      "sha256": "32f790dddd4830148ef1f369b27476374da7464c6b01742080ab8e129a814f55"
+    },
+    "scorer-cli-metadata-fixed/test_numerical_discrepancy_fails_after_retaining_all_results/plan.stderr.txt": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "scorer-cli-metadata-fixed/test_numerical_discrepancy_fails_after_retaining_all_results/plan.stdout.txt": {
+      "bytes": 2518,
+      "sha256": "56a022961843d7076a4f29c83a761deb6b6fe5a6f5fd953ca4fd80d1abc53ef1"
+    },
+    "scorer-cli-metadata-fixed/test_numerical_discrepancy_fails_after_retaining_all_results/results.json": {
+      "bytes": 6031,
+      "sha256": "c9b323eaec9afde7bac23c32ec918b1c0d7b80eba0a8239b582182a511d3bab1"
+    },
+    "scorer-cli-metadata-fixed/test_numerical_discrepancy_fails_after_retaining_all_results/score.command.json": {
+      "bytes": 533,
+      "sha256": "2316a7926b7a7d5dd8d861c9bc53d9a1b17b45cf6e5f77fc9ed5bacdb210a107"
+    },
+    "scorer-cli-metadata-fixed/test_numerical_discrepancy_fails_after_retaining_all_results/score.stderr.txt": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "scorer-cli-metadata-fixed/test_numerical_discrepancy_fails_after_retaining_all_results/score.stdout.txt": {
+      "bytes": 6031,
+      "sha256": "c9b323eaec9afde7bac23c32ec918b1c0d7b80eba0a8239b582182a511d3bab1"
+    },
+    "scorer-cli-metadata-fixed/test_numerical_discrepancy_fails_after_retaining_all_results/scores.jsonl": {
+      "bytes": 4761,
+      "sha256": "66e454846fa4160cb50091b60019eafc9a329669ccd87f5e1c17fc8720fc3e35"
+    },
+    "scorer-cli-metadata-fixed/test_numerical_discrepancy_fails_after_retaining_all_results/test-mutation.json": {
+      "bytes": 337,
+      "sha256": "1bad36692c55531e8a5d664b16af35625dbfb69a8ffa0217ae0dd97743a9dd05"
+    },
+    "scorer-cli-fixed/test_archived_native_vectors_pass/native-index.tsv": {
+      "bytes": 1754,
+      "sha256": "37046837f7b04dcbdea1d5088cc0f1c70a15979560d705ba38fad6e75b96251f"
+    },
+    "scorer-cli-fixed/test_archived_native_vectors_pass/native-predictions.bin": {
+      "bytes": 3013216,
+      "sha256": "297a76dfbeff9673451d73de4811faaaeb2f8e0b71b900ac778f432336937f6e"
+    },
+    "scorer-cli-fixed/test_archived_native_vectors_pass/plan.command.json": {
+      "bytes": 496,
+      "sha256": "68cbd548bd7517fe537c9ca729f8d3f31354f6c8a445de2065396f46a2d3508e"
+    },
+    "scorer-cli-fixed/test_archived_native_vectors_pass/plan.json": {
+      "bytes": 3515,
+      "sha256": "7d040ac363e0561b40b29043cb3c65e7dfe436c2ed253af8881d69f8ccc22621"
+    },
+    "scorer-cli-fixed/test_archived_native_vectors_pass/plan.stderr.txt": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "scorer-cli-fixed/test_archived_native_vectors_pass/plan.stdout.txt": {
+      "bytes": 2518,
+      "sha256": "80d102dca8879654c9da271b283d35112c2e6f51d9947863f00c045dd30e0b1b"
+    },
+    "scorer-cli-fixed/test_archived_native_vectors_pass/results.json": {
+      "bytes": 6028,
+      "sha256": "d54bd487549c2c99be8450cd6c2debf9f84660bc469edce05205afb9411dbb9e"
+    },
+    "scorer-cli-fixed/test_archived_native_vectors_pass/score.command.json": {
+      "bytes": 497,
+      "sha256": "c9e6563589feed12df4dd4749dc23f634cea68a91d403cb35fc0fdbd192346ec"
+    },
+    "scorer-cli-fixed/test_archived_native_vectors_pass/score.stderr.txt": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "scorer-cli-fixed/test_archived_native_vectors_pass/score.stdout.txt": {
+      "bytes": 6028,
+      "sha256": "d54bd487549c2c99be8450cd6c2debf9f84660bc469edce05205afb9411dbb9e"
+    },
+    "scorer-cli-fixed/test_archived_native_vectors_pass/scores.jsonl": {
+      "bytes": 4759,
+      "sha256": "33c13f39f91095ab366758c59ba45bc3a07468b8a53ce91fa575158cb1ecc779"
+    },
+    "scorer-cli-fixed/test_numerical_discrepancy_fails_after_retaining_all_results/native-index.tsv": {
+      "bytes": 1754,
+      "sha256": "37233a456ab9befdc9175f00edfa1e17470a6769421d87bfd1884fc187e5d3bb"
+    },
+    "scorer-cli-fixed/test_numerical_discrepancy_fails_after_retaining_all_results/native-predictions.bin": {
+      "bytes": 3013216,
+      "sha256": "23cf0b9044674d9ef084d9bbd51476a4889ab3324ea64c3ed1a1b2fd0b3e403e"
+    },
+    "scorer-cli-fixed/test_numerical_discrepancy_fails_after_retaining_all_results/plan.command.json": {
+      "bytes": 523,
+      "sha256": "e9caaf164c16e1c6bd925bda40a55016e16cfb102916f595126e2c6efc7f5e64"
+    },
+    "scorer-cli-fixed/test_numerical_discrepancy_fails_after_retaining_all_results/plan.json": {
+      "bytes": 3542,
+      "sha256": "49784b95b913104d8299f9367ba9123bbaa9e361941f4abb04a5f39216717668"
+    },
+    "scorer-cli-fixed/test_numerical_discrepancy_fails_after_retaining_all_results/plan.stderr.txt": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "scorer-cli-fixed/test_numerical_discrepancy_fails_after_retaining_all_results/plan.stdout.txt": {
+      "bytes": 2518,
+      "sha256": "24be5ebbadc18ce3b4edafb8684cf940cf3473581e3cd4078822b7b17611560b"
+    },
+    "scorer-cli-fixed/test_numerical_discrepancy_fails_after_retaining_all_results/results.json": {
+      "bytes": 6031,
+      "sha256": "7db7704744adf963329bcd7799a78c627770ad269aaab87af752a7fe24b9b23a"
+    },
+    "scorer-cli-fixed/test_numerical_discrepancy_fails_after_retaining_all_results/score.command.json": {
+      "bytes": 524,
+      "sha256": "016e1122d461f724a293be359297a7190adcec173a427d8aa59462cab3645938"
+    },
+    "scorer-cli-fixed/test_numerical_discrepancy_fails_after_retaining_all_results/score.stderr.txt": {
+      "bytes": 194,
+      "sha256": "7722fe13a73f3622fd8286cb78824f52cb5d8097a3b2ed4a2f23605b23db2dcf"
+    },
+    "scorer-cli-fixed/test_numerical_discrepancy_fails_after_retaining_all_results/score.stdout.txt": {
+      "bytes": 6031,
+      "sha256": "7db7704744adf963329bcd7799a78c627770ad269aaab87af752a7fe24b9b23a"
+    },
+    "scorer-cli-fixed/test_numerical_discrepancy_fails_after_retaining_all_results/scores.jsonl": {
+      "bytes": 4761,
+      "sha256": "66e454846fa4160cb50091b60019eafc9a329669ccd87f5e1c17fc8720fc3e35"
+    },
+    "scorer-cli-fixed/test_numerical_discrepancy_fails_after_retaining_all_results/test-mutation.json": {
+      "bytes": 337,
+      "sha256": "1bad36692c55531e8a5d664b16af35625dbfb69a8ffa0217ae0dd97743a9dd05"
+    }
+  },
+  "logs": {
+    "scorer-cli-original.log": {
+      "bytes": 4981,
+      "sha256": "91239e4c0770f522873917adb5e61234850bdf080d6b5930e8ae13ec6ce9b995"
+    },
+    "scorer-cli-metadata-fixed.log": {
+      "bytes": 1134,
+      "sha256": "53e30590d2cf9112b4f96ebac6e29c345410bb8be0cc91ba51c85dca60880a0c"
+    },
+    "scorer-cli-fixed.log": {
+      "bytes": 380,
+      "sha256": "2fd8a5b57dc841d8fdd63f0c6f8c23a5b6f9608b6671fc05722348ff98b8a174"
+    }
+  }
+}

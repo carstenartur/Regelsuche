@@ -97,6 +97,13 @@ Curator acceptance and leaderboard publication remain pending. The
 report. These later steps do not change this qualification's training-only data
 boundary or its retained evidence.
 
+The current [report 2.1](../technical-report-v2.1.md), dated 14 December, keeps
+the same v2 method and results. Its [complete reproduction instructions](../reproduction-addendum-20261214.md)
+and [audit evidence](../reproduction-audit-20261214/README.md) verify the current
+source and distinguish the refined SDK entry point from the unchanged v1 path.
+The new report does not replace the historical v2 submission receipt or relabel
+the v1 Zenodo DOI.
+
 ## Reproduction
 
 Run from the repository root with Java 25, Maven, NumPy and SciPy. Reuse an
