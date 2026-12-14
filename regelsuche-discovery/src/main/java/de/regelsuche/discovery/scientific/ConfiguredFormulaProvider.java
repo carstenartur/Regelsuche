@@ -2,6 +2,8 @@ package de.regelsuche.discovery.scientific;
 
 import de.regelsuche.math.algorithms.scientific.EquationCandidateContext;
 import de.regelsuche.math.algorithms.scientific.EquationCandidateProvider;
+import de.regelsuche.math.algorithms.scientific.EquationSearchDeadline;
+import de.regelsuche.math.algorithms.scientific.EquationSearchDiagnostics;
 import de.regelsuche.math.algorithms.scientific.ScientificFormula;
 import java.net.URI;
 import java.net.http.HttpClient;
@@ -12,6 +14,7 @@ import java.nio.ByteBuffer;
 import java.time.Duration;
 import java.util.List;
 import java.util.Objects;
+import java.util.Optional;
 import java.util.concurrent.CancellationException;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CompletionStage;
@@ -107,18 +110,29 @@ public final class ConfiguredFormulaProvider implements EquationCandidateProvide
     public Diagnostics diagnostics() { return diagnostics.get(); }
 
     @Override public List<ScientificFormula> propose(EquationCandidateContext context) {
+        return propose(context, EquationSearchDeadline.unlimited());
+    }
+
+    @Override public Generation generate(EquationCandidateContext context, long assignedGeneration,
+                                         EquationSearchDeadline deadline) {
+        return new Generation(propose(context, Objects.requireNonNull(deadline, "deadline")), Optional.empty());
+    }
+
+    private List<ScientificFormula> propose(EquationCandidateContext context, EquationSearchDeadline deadline) {
         Objects.requireNonNull(context, "context");
         if (closed.get()) return fail(Status.CLOSED, 0, null);
-        if (Thread.currentThread().isInterrupted()) return fail(Status.CANCELLED, 0, null);
+        if (deadline.stopRequested()) return fail(stopStatus(deadline), 0, null);
         if (context.budget().maxCandidates() == 0 || context.budget().maxEvaluations() == 0) return fail(Status.DISABLED, 0, null);
         FormulaProposalJson.Request payload;
         try { payload = FormulaProposalJson.request(context, model, limits); }
         catch (RuntimeException ex) { return fail(Status.INPUT_LIMIT, 0, null); }
+        if (deadline.stopRequested()) return fail(stopStatus(deadline), payload.rows(), null);
         if (!reserve()) return fail(Status.REQUEST_LIMIT, payload.rows(), null);
         HttpRequest request;
         try { request = request(payload.body()); }
         catch (RuntimeException ex) { return fail(Status.AUTHENTICATION_ERROR, payload.rows(), null); }
-        return exchange(request, payload.rows(), payload.maxProposals(), context);
+        if (deadline.stopRequested()) return fail(stopStatus(deadline), payload.rows(), null);
+        return exchange(request, payload.rows(), payload.maxProposals(), context, deadline);
     }
 
     private boolean reserve() {
@@ -140,22 +154,39 @@ public final class ConfiguredFormulaProvider implements EquationCandidateProvide
         return builder.build();
     }
 
-    private List<ScientificFormula> exchange(HttpRequest request, int rows, int maxProposals, EquationCandidateContext context) {
+    private List<ScientificFormula> exchange(HttpRequest request, int rows, int maxProposals,
+            EquationCandidateContext context, EquationSearchDeadline deadline) {
         var metrics = new Transfer(limits.maxResponseBytes());
+        long started = System.nanoTime();
         CompletableFuture<HttpResponse<byte[]>> pending;
         try { pending = client.sendAsync(request, metrics.handler()); }
         catch (RuntimeException ex) { return fail(Status.TRANSPORT_FAILURE, rows, metrics); }
         try {
-            // sendAsync(ofByteArray) completes only after the entire bounded body has arrived.
-            var response = pending.get(limits.requestTimeout().toNanos(), TimeUnit.NANOSECONDS);
+            // Both the endpoint limit and the existing search allowance cover the entire
+            // body. Short waits also observe explicit cancellation of an unlimited search.
+            HttpResponse<byte[]> response;
+            while (true) {
+                long remaining = Math.min(limits.requestTimeout().toNanos() - (System.nanoTime() - started),
+                        deadline.remainingNanos());
+                if (remaining <= 0) {
+                    pending.cancel(true);
+                    return fail(deadline.stopRequested() ? stopStatus(deadline) : Status.TIMEOUT, rows, metrics);
+                }
+                try {
+                    response = pending.get(Math.min(remaining, TimeUnit.MILLISECONDS.toNanos(25)), TimeUnit.NANOSECONDS);
+                    break;
+                } catch (TimeoutException ex) {
+                    // Recheck the same allowance; no timeout or fitting budget is reset.
+                }
+            }
+            if (deadline.stopRequested()) return fail(stopStatus(deadline), rows, metrics);
             if (response.statusCode() < 200 || response.statusCode() >= 300) return fail(Status.HTTP_ERROR, rows, metrics);
-            return decode(response.body(), rows, maxProposals, context, metrics);
-        } catch (TimeoutException ex) {
-            pending.cancel(true);
-            return fail(Status.TIMEOUT, rows, metrics);
+            var result = decode(response.body(), rows, maxProposals, context, metrics);
+            return deadline.stopRequested() ? fail(stopStatus(deadline), rows, metrics) : result;
         } catch (InterruptedException ex) {
             pending.cancel(true);
             Thread.currentThread().interrupt();
+            deadline.cancel();
             return fail(Status.CANCELLED, rows, metrics);
         } catch (ExecutionException ex) {
             pending.cancel(true);
@@ -163,6 +194,10 @@ public final class ConfiguredFormulaProvider implements EquationCandidateProvide
         } catch (CancellationException ex) {
             return fail(Status.CANCELLED, rows, metrics);
         }
+    }
+
+    private static Status stopStatus(EquationSearchDeadline deadline) {
+        return deadline.termination() == EquationSearchDiagnostics.Termination.CANCELLED ? Status.CANCELLED : Status.TIMEOUT;
     }
 
     private List<ScientificFormula> decode(byte[] bytes, int rows, int maxProposals,

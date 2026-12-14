@@ -8,6 +8,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import de.regelsuche.math.algorithms.scientific.BidirectionalEquationCandidates;
 import de.regelsuche.math.algorithms.scientific.EquationCandidateBudget;
 import de.regelsuche.math.algorithms.scientific.EquationSearchEvidence;
+import de.regelsuche.math.algorithms.scientific.EquationSearchDiagnostics;
 import de.regelsuche.math.algorithms.scientific.EquationSearchOptions;
 import de.regelsuche.math.algorithms.scientific.ScientificLawArchive;
 import java.util.Arrays;
@@ -15,6 +16,21 @@ import java.util.List;
 import org.junit.jupiter.api.Test;
 
 class ConfiguredEquationSearchTest {
+    @Test void cancellingAConfiguredSessionPreservesItsPriorEvidenceAndStopsTheNextSearch() {
+        var session = new ConfiguredEquationSearch.Session(EquationSearchConfiguration.standard());
+        var x = inputs();
+        var first = session.discover(x, targets(x));
+        var remaining = session.remaining();
+        session.cancel();
+        var stopped = session.discover(x, targets(x));
+        assertEquals(EquationSearchDiagnostics.Termination.COMPLETED, first.evidence().termination());
+        assertEquals(EquationSearchDiagnostics.Termination.CANCELLED, stopped.evidence().termination());
+        assertEquals(1, stopped.result().ranked().size());
+        assertEquals("mean", stopped.result().best().orElseThrow().model().family());
+        assertEquals(remaining, session.remaining());
+        assertEquals(List.of(first.evidence(), stopped.evidence()), session.history());
+    }
+
     @Test void settingsHaveOneCanonicalReplayAndRejectUnsupportedOrAmbiguousValues() {
         var config = configuration(1000);
         assertEquals(config, EquationProviderConfiguration.parse(config.canonical()));

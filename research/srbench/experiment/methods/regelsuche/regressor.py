@@ -9,6 +9,9 @@ import struct
 import subprocess
 import sys
 import time
+import warnings
+from decimal import Decimal
+from numbers import Real
 from pathlib import Path
 
 import numpy as np
@@ -166,7 +169,8 @@ class RegelsucheRegressor(RegressorMixin, BaseEstimator):
                     "cv_rejected_", "cv_models_", "candidate_models_", "raw_candidates_", "candidate_sources_",
                     "candidate_symbolic_ranks_", "pool_count_", "selected_pool_index_", "provider_configuration_",
                     "provider_names_", "provider_evidence_", "native_program_", "native_limitations_",
-                    "native_semantics_", "native_classpath_", "ordered_formula_", "search_millis_", "search_termination_"):
+                    "native_semantics_", "native_classpath_", "ordered_formula_", "model_capabilities_",
+                    "search_millis_", "search_termination_"):
             self.__dict__.pop(key, None)
         if not math.isfinite(self.max_time) or self.max_time <= 0:
             raise ValueError("max_time must be positive and finite")
@@ -247,8 +251,12 @@ class RegelsucheRegressor(RegressorMixin, BaseEstimator):
                     or fields.get("SEARCH_TERMINATION") not in ("COMPLETED", "TIME_LIMIT", "CANCELLED")):
                 raise ValueError("SDK did not confirm the requested cooperative search deadline")
             search = dict(search_millis_=search_millis, search_termination_=fields["SEARCH_TERMINATION"])
-        elif "SEARCH_MILLIS" in fields or "SEARCH_TERMINATION" in fields:
+        elif "SEARCH_MILLIS" in fields:
             raise ValueError("Unexpected SDK search deadline diagnostics")
+        elif "SEARCH_TERMINATION" in fields:
+            if fields["SEARCH_TERMINATION"] != "CANCELLED":
+                raise ValueError("Unexpected SDK search deadline diagnostics")
+            search = dict(search_millis_=None, search_termination_="CANCELLED")
         cv = _cv_diagnostics(fields, self.selection, rows) if self.selection in CV_SELECTIONS else {}
         providers = _provider_diagnostics(fields, bool(provider_args), provider_names, self.provider_config, self.selection)
         rank, count = int(fields.get("RANK", -1)), int(fields.get("CANDIDATES", -1))
@@ -315,28 +323,75 @@ class RegelsucheRegressor(RegressorMixin, BaseEstimator):
             raise ValueError("Invalid native replay response")
         return np.frombuffer(run.stdout, dtype=">f8", offset=8).astype(np.float64)
 
-    def audit_native_export(self, X):
-        """Compare native, displayed and submitted predictions without observing targets."""
+    def audit_native_export(self, X, *, consumer=None, consumer_name=None):
+        """Compare representations and, optionally, the actual named formula consumer.
+
+        The display/submission checks use the ordered NumPy evaluator. They do not
+        certify a symbolic consumer that simplifies or reassociates the formula.
+        A consumer callback receives (submitted_formula, copied_inputs), never targets;
+        its failures and nonfinite predictions are retained without replacement.
+        Complex results are unsupported, including complex types with zero imaginary part.
+        Object-array entries must be real numeric scalars: numbers.Real, decimal.Decimal
+        or numpy.bool_. Nested containers and other objects are not unwrapped or coerced.
+        A NumPy ComplexWarning from the consumer or its conversion is an audit failure.
+        """
+        if consumer is not None and (not callable(consumer) or not isinstance(consumer_name, str)
+                                     or not consumer_name.strip() or len(consumer_name) > 256):
+            raise ValueError("An export consumer requires a callable and an explicit short consumer_name")
+        if consumer is None and consumer_name is not None:
+            raise ValueError("consumer_name requires an export consumer")
         data = self._prediction_inputs(X)
         native = self.predict_native(X)
-        return {"points": len(data), "native_semantics": self.native_semantics_,
-                "limitations": self.native_limitations_,
-                "display": _prediction_comparison(native, evaluate_equation(self.raw_model_, data)),
-                "submission": _prediction_comparison(native, evaluate_equation(self.symbolic_model_, data))}
+        result = {"points": len(data), "native_semantics": self.native_semantics_,
+                  "limitations": self.native_limitations_,
+                  "expression_evaluator": "ordered_numpy",
+                  "display": _prediction_comparison(native, evaluate_equation(self.raw_model_, data)),
+                  "submission": _prediction_comparison(native, evaluate_equation(self.symbolic_model_, data)),
+                  "consumer": {"status": "NOT_CHECKED"}}
+        if consumer is not None:
+            try:
+                with warnings.catch_warnings():
+                    warnings.simplefilter("error", np.exceptions.ComplexWarning)
+                    values = np.asarray(consumer(self.symbolic_model_, data.copy()))
+                    if (np.iscomplexobj(values) or (values.dtype.kind == "O"
+                            and any(not isinstance(value, (Real, Decimal, np.bool_)) for value in values.flat))):
+                        raise TypeError("consumer predictions must be real numeric scalars without nested objects")
+                    values = np.asarray(values, dtype=np.float64)
+                if values.ndim == 0:
+                    values = np.broadcast_to(values, (len(data),))
+                if values.shape != (len(data),):
+                    raise ValueError("consumer predictions must be a scalar or one value per input row")
+                result["consumer"] = {"status": "EVALUATED", "name": consumer_name,
+                                      "comparison": _prediction_comparison(native, values)}
+            except Exception as error:
+                # Consumer messages may include private data. Preserve the failure class,
+                # never a fabricated comparison vector or an apparent successful check.
+                result["consumer"] = {"status": "EVALUATION_FAILED", "name": consumer_name,
+                                      "exception": type(error).__name__}
+        return result
 
 
 def _native_export(fields, enabled, columns, classpath):
-    keys = {key for key in fields if key.startswith("NATIVE_") or key == "ORDERED_FORMULA"}
+    keys = {key for key in fields if key.startswith("NATIVE_") or key in ("ORDERED_FORMULA", "MODEL_CAPABILITIES")}
     if not enabled:
         if keys:
             raise ValueError("Unexpected SDK native export")
         return {}
     common = {"NATIVE_STATUS", "NATIVE_LIMITATIONS"}
+    capabilities = None
+    if "MODEL_CAPABILITIES" in fields:
+        common.add("MODEL_CAPABILITIES")
+        capabilities = tuple(fields["MODEL_CAPABILITIES"].split(",")) if fields["MODEL_CAPABILITIES"] else ()
+        if (tuple(sorted(set(capabilities))) != capabilities
+                or not set(capabilities) <= {"STRUCTURED_FORMULA", "ARCHIVE_FORMULA", "NATIVE_PROGRAM", "ORDERED_EXPRESSION"}
+                or ("NATIVE_PROGRAM" in capabilities) != (fields.get("NATIVE_STATUS") == "available")
+                or ("ORDERED_EXPRESSION" in capabilities) != bool(fields.get("ORDERED_FORMULA"))):
+            raise ValueError("Inconsistent SDK model capabilities")
     if fields.get("NATIVE_STATUS") == "unavailable":
         if keys != common or fields.get("NATIVE_LIMITATIONS") != "OPAQUE_PREDICTOR":
             raise ValueError("Inconsistent unavailable native predictor")
         return {"native_program_": None, "native_limitations_": ("OPAQUE_PREDICTOR",),
-                "native_semantics_": None, "ordered_formula_": None}
+                "native_semantics_": None, "ordered_formula_": None, "model_capabilities_": capabilities}
     required = common | {"NATIVE_SEMANTICS", "NATIVE_PROGRAM"}
     if (fields.get("NATIVE_STATUS") != "available" or not required <= keys
             or keys - required - {"ORDERED_FORMULA"}
@@ -355,7 +410,7 @@ def _native_export(fields, enabled, columns, classpath):
         raise ValueError("Inconsistent native expression projection")
     return {"native_program_": program, "native_limitations_": limitations,
             "native_semantics_": fields["NATIVE_SEMANTICS"], "native_classpath_": classpath,
-            "ordered_formula_": _raw_formula(ordered) if ordered else None}
+            "ordered_formula_": _raw_formula(ordered) if ordered else None, "model_capabilities_": capabilities}
 
 
 def _prediction_comparison(native, expression):

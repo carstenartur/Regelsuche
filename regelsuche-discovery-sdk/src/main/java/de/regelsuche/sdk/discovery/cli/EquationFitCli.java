@@ -7,6 +7,7 @@ import de.regelsuche.discovery.scientific.ScientificSearchReport;
 import de.regelsuche.math.algorithms.scientific.EquationModel;
 import de.regelsuche.math.algorithms.scientific.EquationSearchEvidence;
 import de.regelsuche.math.algorithms.scientific.EquationSearchDeadline;
+import de.regelsuche.math.algorithms.scientific.EquationSearchDiagnostics;
 import de.regelsuche.math.algorithms.scientific.EquationSearchOptions;
 import de.regelsuche.math.algorithms.scientific.EquationSearchResult;
 import de.regelsuche.math.algorithms.scientific.RankedEquation;
@@ -200,6 +201,9 @@ public final class EquationFitCli {
                 : fitConfigured(settings, x, y, diagnostics, out, deadline);
         if (settings.searchMillis() != null) {
             out.println("SEARCH_MILLIS\t" + settings.searchMillis());
+        }
+        if (settings.searchMillis() != null
+                || deadline.termination() != EquationSearchDiagnostics.Termination.COMPLETED) {
             out.println("SEARCH_TERMINATION\t" + deadline.termination());
         }
         if (diagnostics) {
@@ -218,26 +222,16 @@ public final class EquationFitCli {
 
     private static FitSelection fitCrossValidated(Settings settings, double[][] x, double[] y,
                                                   boolean diagnostics, PrintStream out, EquationSearchDeadline deadline) {
-        var options = settings.profile().options;
-        RepeatedEquationValidation.Result validation;
-        if (settings.exportCandidates() || settings.providerRequested() || deadline.limited()) {
-            var mode = switch (settings.selection()) {
-                case CV_REGULARIZED -> RepeatedEquationValidation.Mode.REGULARIZED;
-                case CV_STABLE -> RepeatedEquationValidation.Mode.STABLE;
-                case CV -> RepeatedEquationValidation.Mode.LINEAR;
-                default -> RepeatedEquationValidation.Mode.SYMBOLIC;
-            };
-            var run = RegelsucheDiscovery.validateConfiguredEquations(x, y, settings.configuration(), mode, deadline);
-            validation = run.validation().result();
-            if (diagnostics && settings.providerRequested()) printValidationSearches(settings, run.searches(), out);
-            if (settings.exportCandidates()) printPool(run.validation(), out);
-        } else {
-            validation = switch (settings.selection()) {
-                case CV_REGULARIZED -> RepeatedEquationValidation.fitRegularized(x, y, options);
-                case CV_STABLE -> RepeatedEquationValidation.fitStable(x, y, options);
-                default -> RepeatedEquationValidation.fit(x, y, options, settings.selection() == Selection.CV);
-            };
-        }
+        var mode = switch (settings.selection()) {
+            case CV_REGULARIZED -> RepeatedEquationValidation.Mode.REGULARIZED;
+            case CV_STABLE -> RepeatedEquationValidation.Mode.STABLE;
+            case CV -> RepeatedEquationValidation.Mode.LINEAR;
+            default -> RepeatedEquationValidation.Mode.SYMBOLIC;
+        };
+        var run = RegelsucheDiscovery.validateConfiguredEquations(x, y, settings.configuration(), mode, deadline);
+        var validation = run.validation().result();
+        if (diagnostics && settings.providerRequested()) printValidationSearches(settings, run.searches(), out);
+        if (settings.exportCandidates()) printPool(run.validation(), out);
         var selected = new FitSelection(validation.model(), validation.rank(), validation.candidates());
         if (diagnostics) printValidation(settings.selection(), validation, out);
         return selected;

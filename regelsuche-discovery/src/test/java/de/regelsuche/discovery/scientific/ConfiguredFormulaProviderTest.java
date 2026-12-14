@@ -12,6 +12,8 @@ import com.sun.net.httpserver.HttpHandler;
 import com.sun.net.httpserver.HttpServer;
 import de.regelsuche.math.algorithms.scientific.EquationCandidateBudget;
 import de.regelsuche.math.algorithms.scientific.EquationCandidateContext;
+import de.regelsuche.math.algorithms.scientific.EquationSearchDeadline;
+import de.regelsuche.math.algorithms.scientific.EquationSearchDiagnostics;
 import java.io.IOException;
 import java.net.InetSocketAddress;
 import java.net.URI;
@@ -166,6 +168,75 @@ class ConfiguredFormulaProviderTest {
             assertEquals(ConfiguredFormulaProvider.Status.TIMEOUT, provider.diagnostics().status());
             assertEquals(200, provider.diagnostics().httpStatus());
             assertTrue(System.nanoTime() - started < Duration.ofSeconds(2).toNanos());
+        } finally { release.countDown(); }
+    }
+
+    @Test void expiredSharedDeadlineNeverConsultsAuthenticationOrStartsARequest() throws Exception {
+        try (var server = endpoint(INPUT)) {
+            var authCalls = new AtomicInteger();
+            try (var provider = new ConfiguredFormulaProvider(server.uri(), "local-model", () -> {
+                authCalls.incrementAndGet(); return "";
+            }, ConfiguredFormulaProvider.Limits.standard())) {
+                var deadline = EquationSearchDeadline.afterMillis(0);
+                assertTrue(provider.generate(context(8), 100, deadline).proposals().isEmpty());
+                assertEquals(0, authCalls.get());
+                assertEquals(0, server.calls.get());
+                assertEquals(0, provider.diagnostics().requests());
+                assertEquals(ConfiguredFormulaProvider.Status.TIMEOUT, provider.diagnostics().status());
+                assertEquals(EquationSearchDiagnostics.Termination.TIME_LIMIT, deadline.termination());
+            }
+        }
+    }
+
+    @Test void sharedDeadlineCoversTheResponseBodyBeforeTheLongerEndpointTimeout() throws Exception {
+        var release = new CountDownLatch(1);
+        try (var server = new Endpoint(exchange -> {
+            exchange.sendResponseHeaders(200, 0);
+            exchange.getResponseBody().write('{');
+            exchange.getResponseBody().flush();
+            try { release.await(5, TimeUnit.SECONDS); }
+            catch (InterruptedException ex) { Thread.currentThread().interrupt(); }
+        }); var provider = provider(server, limits(8, 2, 65_536, 4_096, 1, Duration.ofSeconds(4)))) {
+            var deadline = EquationSearchDeadline.afterMillis(500);
+            long started = System.nanoTime();
+            assertTrue(provider.generate(context(8), 100, deadline).proposals().isEmpty());
+            assertEquals(ConfiguredFormulaProvider.Status.TIMEOUT, provider.diagnostics().status());
+            assertEquals(EquationSearchDiagnostics.Termination.TIME_LIMIT, deadline.termination());
+            assertTrue(System.nanoTime() - started < Duration.ofSeconds(2).toNanos());
+        } finally { release.countDown(); }
+    }
+
+    @Test void explicitCancellationStopsAWaitingUnlimitedProvider() throws Exception {
+        assertWaitingProviderCancelled(false);
+        assertWaitingProviderCancelled(true);
+    }
+
+    private static void assertWaitingProviderCancelled(boolean interrupt) throws Exception {
+        var bodyStarted = new CountDownLatch(1);
+        var release = new CountDownLatch(1);
+        var finished = new AtomicBoolean();
+        try (var server = new Endpoint(exchange -> {
+            exchange.sendResponseHeaders(200, 0);
+            exchange.getResponseBody().write('{');
+            exchange.getResponseBody().flush();
+            bodyStarted.countDown();
+            try { release.await(5, TimeUnit.SECONDS); }
+            catch (InterruptedException ex) { Thread.currentThread().interrupt(); }
+        }); var provider = provider(server, limits(8, 2, 65_536, 4_096, 1, Duration.ofSeconds(4)))) {
+            var deadline = EquationSearchDeadline.unlimited();
+            var caller = Thread.ofPlatform().start(() -> {
+                provider.generate(context(8), 100, deadline);
+                finished.set(true);
+            });
+            try {
+                assertTrue(bodyStarted.await(2, TimeUnit.SECONDS));
+                if (interrupt) caller.interrupt();
+                else deadline.cancel();
+                caller.join(Duration.ofSeconds(2));
+                assertTrue(finished.get());
+                assertEquals(ConfiguredFormulaProvider.Status.CANCELLED, provider.diagnostics().status());
+                assertEquals(EquationSearchDiagnostics.Termination.CANCELLED, deadline.termination());
+            } finally { release.countDown(); caller.interrupt(); caller.join(Duration.ofSeconds(2)); }
         } finally { release.countDown(); }
     }
 

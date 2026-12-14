@@ -53,6 +53,11 @@ final class ModelValidation {
      */
     static Optional<RankedEquation> parsimonious(List<RankedEquation> ranked, double[][] x, double[] y,
                                                   int[] interior, int[] edge) {
+        return parsimonious(ranked, x, y, interior, edge, EquationSearchDeadline.unlimited());
+    }
+
+    static Optional<RankedEquation> parsimonious(List<RankedEquation> ranked, double[][] x, double[] y,
+            int[] interior, int[] edge, EquationSearchDeadline deadline) {
         if (ranked.isEmpty()) return Optional.empty();
         var winner = ranked.getFirst();
         Comparator<RankedEquation> simplicity = Comparator
@@ -63,25 +68,35 @@ final class ModelValidation {
                 });
         var best = winner;
         for (RankedEquation alternative : ranked) {
+            if (deadline.stopRequested()) break;
             if (simplicity.compare(alternative, best) >= 0) continue;
-            if (compare(alternative.model(), winner.model(), x, y, interior).allowsSimplification()
-                    && compare(alternative.model(), winner.model(), x, y, edge).allowsSimplification()) best = alternative;
+            if (compare(alternative.model(), winner.model(), x, y, interior, deadline).allowsSimplification()
+                    && compare(alternative.model(), winner.model(), x, y, edge, deadline).allowsSimplification()
+                    && !deadline.stopRequested()) best = alternative;
         }
         return Optional.of(best);
     }
 
     static List<CoefficientComparison> compareCoefficients(List<RankedEquation> ranked,
             Map<EquationModel, EquationModel> unrestricted, double[][] x, double[] y, int[] interior, int[] edge) {
+        return compareCoefficients(ranked, unrestricted, x, y, interior, edge, EquationSearchDeadline.unlimited());
+    }
+
+    static List<CoefficientComparison> compareCoefficients(List<RankedEquation> ranked,
+            Map<EquationModel, EquationModel> unrestricted, double[][] x, double[] y, int[] interior, int[] edge,
+            EquationSearchDeadline deadline) {
         if (unrestricted.isEmpty()) return List.of();
         var byIdentity = new IdentityHashMap<EquationModel, RankedEquation>();
         for (RankedEquation fit : ranked) byIdentity.put(fit.model(), fit);
         var comparisons = new ArrayList<CoefficientComparison>();
         for (RankedEquation fit : ranked) {
+            if (deadline.stopRequested()) break;
             RankedEquation free = byIdentity.get(unrestricted.get(fit.model()));
             if (free != null) {
-                comparisons.add(new CoefficientComparison(free, fit,
-                        compare(fit.model(), free.model(), x, y, interior).withinOneError(),
-                        compare(fit.model(), free.model(), x, y, edge).withinOneError()));
+                var ordinary = compare(fit.model(), free.model(), x, y, interior, deadline);
+                var tail = compare(fit.model(), free.model(), x, y, edge, deadline);
+                if (deadline.stopRequested()) break;
+                comparisons.add(new CoefficientComparison(free, fit, ordinary.withinOneError(), tail.withinOneError()));
             }
         }
         return List.copyOf(comparisons);
@@ -93,14 +108,16 @@ final class ModelValidation {
     }
 
     private static PairedLoss compare(EquationModel candidate, EquationModel winner,
-                                      double[][] x, double[] y, int[] rows) {
+                                      double[][] x, double[] y, int[] rows, EquationSearchDeadline deadline) {
         if (rows.length == 0) throw new IllegalArgumentException("Empty validation fold");
         double[] a = new double[rows.length];
         double[] b = new double[rows.length];
         double magnitude = 0;
         for (int i = 0; i < rows.length; i++) {
+            if (deadline.stopRequested()) return PairedLoss.UNDEFINED;
             int row = rows[i];
             a[i] = candidate.predict(x[row]);
+            if (deadline.stopRequested()) return PairedLoss.UNDEFINED;
             b[i] = winner.predict(x[row]);
             if (!Double.isFinite(a[i]) || !Double.isFinite(b[i])) return PairedLoss.UNDEFINED;
             magnitude = Math.max(magnitude, Math.max(Math.abs(y[row]), Math.max(Math.abs(a[i]), Math.abs(b[i]))));
@@ -226,6 +243,12 @@ final class ModelValidation {
 
     static Optional<MeasurementProposal> propose(List<RankedEquation> ranked, double[][] x, double[] y,
                                                 double[][] allObservedInputs) {
+        return propose(ranked, x, y, allObservedInputs, EquationSearchDeadline.unlimited());
+    }
+
+    static Optional<MeasurementProposal> propose(List<RankedEquation> ranked, double[][] x, double[] y,
+                                                 double[][] allObservedInputs, EquationSearchDeadline deadline) {
+        if (deadline.stopRequested()) return Optional.empty();
         if (ranked.size() < 2) return Optional.empty();
         RankedEquation first = ranked.getFirst();
         double bestError = Math.max(first.interiorNmse(), first.edgeNmse());
@@ -236,14 +259,16 @@ final class ModelValidation {
                 .filter(r -> !r.model().expression().equals(first.model().expression())).toList();
         if (alternatives.isEmpty()) return Optional.empty();
 
-        var search = new ProbeSearch(first, alternatives, Target.of(y));
+        var search = new ProbeSearch(first, alternatives, Target.of(y), deadline);
         for (int column = 0; column < x[0].length; column++) {
+            if (deadline.stopRequested()) return Optional.empty();
             int feature = column;
             double[] marginal = Arrays.stream(x).mapToDouble(p -> p[feature]).sorted().toArray();
             if (marginal[0] == marginal[marginal.length - 1]) continue;
             for (int anchor = 0; anchor < Math.min(x.length, ANCHOR_COUNT); anchor++) {
                 double[] observed = x[anchor * x.length / Math.min(x.length, ANCHOR_COUNT)];
                 for (int percent : PROBE_PERCENTILES) {
+                    if (deadline.stopRequested()) return Optional.empty();
                     double[] proposal = observed.clone();
                     int index = (marginal.length - 1) * percent / 100;
                     proposal[column] = marginal[index];
@@ -263,19 +288,23 @@ final class ModelValidation {
         private final RankedEquation first;
         private final List<RankedEquation> alternatives;
         private final Target target;
+        private final EquationSearchDeadline deadline;
         private final Map<Coordinates, Disagreement> candidates = new LinkedHashMap<>();
 
-        ProbeSearch(RankedEquation first, List<RankedEquation> alternatives, Target target) {
+        ProbeSearch(RankedEquation first, List<RankedEquation> alternatives, Target target, EquationSearchDeadline deadline) {
             this.first = first;
             this.alternatives = alternatives;
             this.target = target;
+            this.deadline = deadline;
         }
 
         Optional<MeasurementProposal> bestUnobserved(double[][] observed) {
+            if (deadline.stopRequested()) return Optional.empty();
             if (candidates.isEmpty()) return Optional.empty();
             // One lookup per supplied row, including those outside the fit/validation sample.
             // Only the bounded set of prospective measurements is stored.
             for (double[] row : observed) {
+                if (deadline.stopRequested()) return Optional.empty();
                 candidates.remove(new Coordinates(row));
                 if (candidates.isEmpty()) return Optional.empty();
             }
@@ -284,11 +313,13 @@ final class ModelValidation {
         }
 
         void consider(double[] point) {
+            if (deadline.stopRequested()) return;
             double firstPrediction = first.model().predict(point);
             if (!Double.isFinite(firstPrediction)) return;
             Coordinates key = new Coordinates(point);
             Disagreement previous = candidates.get(key);
             for (RankedEquation alternative : alternatives) {
+                if (deadline.stopRequested()) return;
                 double secondPrediction = alternative.model().predict(point);
                 if (!Double.isFinite(secondPrediction)) continue;
                 // Compare disagreement with both validation noise and target spread.
