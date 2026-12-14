@@ -243,27 +243,30 @@ public record EquationSearchResult(int featureCount, int fitRows, int interiorVa
 
     /**
      * Chooses one of the caller's feasible points to distinguish the leading, adequately validated
-     * expressions. The bound includes permitted model error and measurement uncertainty in target units.
+     * predictors. The bound includes permitted model error and measurement uncertainty in target units.
      * A candidate must meet maxValidationNmse on both training holdouts. At most maxCandidates
-     * distinct expressions are retained in training rank order (at least two must be requested).
+     * distinct predictors are retained in training rank order (at least two must be requested).
+     * Equal canonical native programs count once, preserving operation order, guards and literal bits.
+     * Opaque predictors are shared only when their evaluator is the same object; display labels do not
+     * establish identity. Equal predictions at the offered points do not establish model equivalence.
      * Empty means no offered point separates two of these predictions at the stated resolution.
      */
     public Optional&lt;DiscriminatingMeasurement&gt; designMeasurement(double[][] feasibleInputs, double absoluteError,
                                                                  double maxValidationNmse, int maxCandidates) {
-<span class="fc" id="L253">        CoefficientMeasurement.checkError(absoluteError);</span>
-<span class="fc" id="L254">        return DiscriminatingMeasurement.choose(this, feasibleInputs, ignored -&gt; absoluteError,</span>
+<span class="fc" id="L256">        CoefficientMeasurement.checkError(absoluteError);</span>
+<span class="fc" id="L257">        return DiscriminatingMeasurement.choose(this, feasibleInputs, ignored -&gt; absoluteError,</span>
                 maxValidationNmse, maxCandidates);
     }
 
     /** Designs the same comparison with a separate absolute error bound for each feasible point. */
     public Optional&lt;DiscriminatingMeasurement&gt; designMeasurement(double[][] feasibleInputs, double[] absoluteErrors,
                                                                  double maxValidationNmse, int maxCandidates) {
-<span class="fc" id="L261">        Objects.requireNonNull(feasibleInputs, &quot;feasibleInputs&quot;);</span>
-<span class="fc" id="L262">        Objects.requireNonNull(absoluteErrors, &quot;absoluteErrors&quot;);</span>
-<span class="pc bpc" id="L263" title="1 of 2 branches missed.">        if (feasibleInputs.length != absoluteErrors.length) {</span>
-<span class="fc" id="L264">            throw new IllegalArgumentException(&quot;one absolute error bound is required per feasible point&quot;);</span>
+<span class="fc" id="L264">        Objects.requireNonNull(feasibleInputs, &quot;feasibleInputs&quot;);</span>
+<span class="fc" id="L265">        Objects.requireNonNull(absoluteErrors, &quot;absoluteErrors&quot;);</span>
+<span class="pc bpc" id="L266" title="1 of 2 branches missed.">        if (feasibleInputs.length != absoluteErrors.length) {</span>
+<span class="fc" id="L267">            throw new IllegalArgumentException(&quot;one absolute error bound is required per feasible point&quot;);</span>
         }
-<span class="nc" id="L266">        return DiscriminatingMeasurement.choose(this, feasibleInputs, i -&gt; absoluteErrors[i],</span>
+<span class="nc" id="L269">        return DiscriminatingMeasurement.choose(this, feasibleInputs, i -&gt; absoluteErrors[i],</span>
                 maxValidationNmse, maxCandidates);
     }
 
@@ -274,22 +277,22 @@ public record EquationSearchResult(int featureCount, int fitRows, int interiorVa
      * the newly selected model. Candidates with undefined predictions in any block are excluded.
      */
     public List&lt;BlockValidation&gt; validateOnBlocks(double[][] inputs, double[] targets, long[] blockIds) {
-<span class="fc" id="L277">        return BlockValidation.rank(this, inputs, targets, blockIds);</span>
+<span class="fc" id="L280">        return BlockValidation.rank(this, inputs, targets, blockIds);</span>
     }
 
     /** Finite-range signal hypotheses, in validation order, with parameters on the original input scale. */
     public List&lt;RankedEquation&gt; signalDiagnostics() {
-<span class="nc" id="L282">        return ranked.stream().filter(r -&gt; r.model().signalComponent().isPresent()).toList();</span>
+<span class="nc" id="L285">        return ranked.stream().filter(r -&gt; r.model().signalComponent().isPresent()).toList();</span>
     }
 
     /** The regular prediction and the simplest compatible law, including a measurement for that exact pair. */
     public record PredictionAndLaw(Optional&lt;RankedEquation&gt; prediction, Optional&lt;RankedEquation&gt; law,
                                    Optional&lt;DiscriminatingMeasurement&gt; measurement) {
-<span class="nc" id="L288">        public PredictionAndLaw {</span>
-<span class="nc" id="L289">            Objects.requireNonNull(prediction, &quot;prediction&quot;);</span>
-<span class="nc" id="L290">            Objects.requireNonNull(law, &quot;law&quot;);</span>
-<span class="nc" id="L291">            Objects.requireNonNull(measurement, &quot;measurement&quot;);</span>
-<span class="nc" id="L292">        }</span>
+<span class="nc" id="L291">        public PredictionAndLaw {</span>
+<span class="nc" id="L292">            Objects.requireNonNull(prediction, &quot;prediction&quot;);</span>
+<span class="nc" id="L293">            Objects.requireNonNull(law, &quot;law&quot;);</span>
+<span class="nc" id="L294">            Objects.requireNonNull(measurement, &quot;measurement&quot;);</span>
+<span class="nc" id="L295">        }</span>
     }
 
     /**
@@ -299,17 +302,17 @@ public record EquationSearchResult(int featureCount, int fitRows, int interiorVa
      * resolution the two models remain visible even if no offered setting separates them.
      */
     public PredictionAndLaw comparePredictionAndLaw(double[][] feasibleInputs, double absoluteError) {
-<span class="nc" id="L302">        CoefficientMeasurement.checkError(absoluteError);</span>
-<span class="nc" id="L303">        var prediction = best();</span>
-<span class="nc bnc" id="L304" title="All 4 branches missed.">        List&lt;RankedEquation&gt; pair = prediction.isPresent() &amp;&amp; parsimonious.isPresent()</span>
-<span class="nc bnc" id="L305" title="All 2 branches missed.">                &amp;&amp; !prediction.equals(parsimonious) ? List.of(prediction.get(), parsimonious.get()) : List.of();</span>
-<span class="nc" id="L306">        var next = DiscriminatingMeasurement.choose(featureCount, pair, feasibleInputs, ignored -&gt; absoluteError);</span>
-<span class="nc" id="L307">        return new PredictionAndLaw(prediction, parsimonious, next);</span>
+<span class="nc" id="L305">        CoefficientMeasurement.checkError(absoluteError);</span>
+<span class="nc" id="L306">        var prediction = best();</span>
+<span class="nc bnc" id="L307" title="All 4 branches missed.">        List&lt;RankedEquation&gt; pair = prediction.isPresent() &amp;&amp; parsimonious.isPresent()</span>
+<span class="nc bnc" id="L308" title="All 2 branches missed.">                &amp;&amp; !prediction.equals(parsimonious) ? List.of(prediction.get(), parsimonious.get()) : List.of();</span>
+<span class="nc" id="L309">        var next = DiscriminatingMeasurement.choose(featureCount, pair, feasibleInputs, ignored -&gt; absoluteError);</span>
+<span class="nc" id="L310">        return new PredictionAndLaw(prediction, parsimonious, next);</span>
     }
 
     /** The first hypothesis with usable validation evidence, if any. */
     public Optional&lt;RankedEquation&gt; best() {
-<span class="fc" id="L312">        return ranked.stream().findFirst();</span>
+<span class="fc" id="L315">        return ranked.stream().findFirst();</span>
     }
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>
