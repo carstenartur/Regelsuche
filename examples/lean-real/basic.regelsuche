@@ -1,0 +1,17 @@
+# This file declares its own namespace; the importer does not supply one.
+namespace Algebra
+
+@[simp]
+rule remove_zero (x : Real) : x + 0 = x
+  tags:
+    - example-lean-real
+  explanation: "Entfernt einen addierten Nullterm."
+
+@[search]
+rule swap_addends (x y : Real) : x + y = y + x
+  direction: both
+  tags:
+    - example-lean-real
+  explanation: "Vertauscht zwei reelle Summanden in beiden registrierten Richtungen."
+
+end Algebra

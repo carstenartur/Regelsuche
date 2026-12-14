@@ -44,11 +44,31 @@ public final class RuleRegistry {
         List<String> tags,
         List<RuleFileParser.RuleCondition> conditions
     ) {
+        register(rule, source, explanation, tags, conditions, null);
+    }
+
+    /**
+     * Registers an executable rule and its optional normalized forward
+     * declaration. The declaration is retained for lossless rule-file export;
+     * it does not confer proof authority on the executable rule.
+     */
+    void register(
+        RewriteRule rule,
+        String source,
+        String explanation,
+        List<String> tags,
+        List<RuleFileParser.RuleCondition> conditions,
+        RuleFileParser.RuleDefinition declaration
+    ) {
         Objects.requireNonNull(rule, "rule");
+        if (declaration != null && (!rule.id().equals(declaration.id())
+                || declaration.direction() != RuleFileParser.RuleDirection.FORWARD)) {
+            throw new IllegalArgumentException("Retained declaration must use the executable identity and forward direction");
+        }
         if (rules.containsKey(rule.id())) {
             throw new IllegalArgumentException("Duplicate rule id: " + rule.id());
         }
-        rules.put(rule.id(), new MutableRuleRegistration(rule, source, explanation, tags, conditions));
+        rules.put(rule.id(), new MutableRuleRegistration(rule, source, explanation, tags, conditions, declaration));
     }
 
     public void disable(String id) {
@@ -83,8 +103,14 @@ public final class RuleRegistry {
         String explanation,
         List<String> tags,
         List<RuleFileParser.RuleCondition> conditions,
-        boolean enabled
+        boolean enabled,
+        RuleFileParser.RuleDefinition declaration
     ) {
+        public RuleRegistration(String id, RewriteRule rule, String source, String explanation,
+                List<String> tags, List<RuleFileParser.RuleCondition> conditions, boolean enabled) {
+            this(id, rule, source, explanation, tags, conditions, enabled, null);
+        }
+
         public RuleRegistration {
             tags = List.copyOf(tags);
             conditions = List.copyOf(conditions);
@@ -97,6 +123,7 @@ public final class RuleRegistry {
         private final String explanation;
         private final List<String> tags;
         private final List<RuleFileParser.RuleCondition> conditions;
+        private final RuleFileParser.RuleDefinition declaration;
         private boolean enabled = true;
 
         private MutableRuleRegistration(
@@ -104,17 +131,19 @@ public final class RuleRegistry {
             String source,
             String explanation,
             List<String> tags,
-            List<RuleFileParser.RuleCondition> conditions
+            List<RuleFileParser.RuleCondition> conditions,
+            RuleFileParser.RuleDefinition declaration
         ) {
             this.rule = rule;
             this.source = source;
             this.explanation = explanation == null ? "" : explanation;
             this.tags = List.copyOf(tags);
             this.conditions = List.copyOf(conditions);
+            this.declaration = declaration;
         }
 
         private RuleRegistration snapshot() {
-            return new RuleRegistration(rule.id(), rule, source, explanation, tags, conditions, enabled);
+            return new RuleRegistration(rule.id(), rule, source, explanation, tags, conditions, enabled, declaration);
         }
     }
 }

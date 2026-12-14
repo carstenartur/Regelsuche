@@ -25,7 +25,6 @@ import de.regelsuche.mining.RulePatternNode;
 import de.regelsuche.mining.RulePatternParser;
 import de.regelsuche.parse.ExpressionFormatter;
 import de.regelsuche.parse.ExpressionParser;
-import de.regelsuche.plugin.PatternTransformation;
 import de.regelsuche.plugin.PluginRuntime;
 import de.regelsuche.plugin.PluginRuntimeConfig;
 import de.regelsuche.transform.AstRewriteTransformationEngine;
@@ -254,7 +253,7 @@ public final class AstRuleRadarService implements AutoCloseable {
                     registration.transformation().descriptor().sourceReference(),
                     "REGISTERED"
                 )));
-            for (PatternTransformation macro : pluginRuntime.macroTransformations()) {
+            for (RewriteRule macro : pluginRuntime.macroTransformations()) {
                 indexed.putIfAbsent(macro.id(), new RuleSource(
                     macro,
                     RuleOrigin.RULE_FILE,

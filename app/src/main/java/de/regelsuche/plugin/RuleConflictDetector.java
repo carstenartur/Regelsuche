@@ -1,6 +1,7 @@
 package de.regelsuche.plugin;
 
 import de.regelsuche.transform.PatternExpr;
+import de.regelsuche.transform.ConditionalPatternRewriteRule;
 import de.regelsuche.transform.PatternRewriteRule;
 import de.regelsuche.transform.RewriteRule;
 import java.util.ArrayList;
@@ -103,6 +104,7 @@ public final class RuleConflictDetector {
     }
 
     private static Optional<PatternExpr> sourcePattern(RewriteRule rule) {
+        if (rule instanceof ConditionalPatternRewriteRule conditional) return Optional.of(conditional.source());
         if (rule instanceof PatternRewriteRule patternRule) {
             return Optional.of(patternRule.source());
         }
@@ -113,6 +115,7 @@ public final class RuleConflictDetector {
     }
 
     private static Optional<PatternExpr> targetPattern(RewriteRule rule) {
+        if (rule instanceof ConditionalPatternRewriteRule conditional) return Optional.of(conditional.target());
         if (rule instanceof PatternRewriteRule patternRule) {
             return Optional.of(patternRule.target());
         }

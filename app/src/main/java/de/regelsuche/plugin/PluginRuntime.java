@@ -4,14 +4,11 @@ import de.regelsuche.knowledge.KnowledgePackRegistry;
 import de.regelsuche.knowledge.KnowledgePackSelection;
 import de.regelsuche.knowledge.RuleInventoryBuilder;
 import de.regelsuche.knowledge.RuleInventoryManifest;
-import de.regelsuche.mining.RulePatternParser;
-import de.regelsuche.transform.PatternExpr;
-import de.regelsuche.transform.PatternRewriteRule;
-import de.regelsuche.transform.RewriteKind;
 import de.regelsuche.transform.RewriteRule;
 import java.io.IOException;
 import java.net.URL;
 import java.net.URLClassLoader;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.security.MessageDigest;
@@ -47,7 +44,7 @@ public final class PluginRuntime implements AutoCloseable {
     private ExampleRegistry exampleRegistry = new ExampleRegistry();
     private List<LoadedPlugin> loadedPlugins = List.of();
     private List<RuntimeDiagnostic> diagnostics = List.of();
-    private List<PatternTransformation> macroTransformations = List.of();
+    private List<RewriteRule> macroTransformations = List.of();
     private List<RuleConflictDetector.RuleConflict> conflicts = List.of();
     private List<RuleConflictDetector.CyclicConflict> cyclicConflicts = List.of();
     private List<RuleProfile> profiles = List.of();
@@ -114,7 +111,6 @@ public final class PluginRuntime implements AutoCloseable {
                 ));
             }
         }
-        appendConditionDebugMetadata(discoveredDebugMetadata);
         loadedPlugins = List.copyOf(enrichCatalogMetadata(discoveredPlugins));
         loadedRuleFiles = List.copyOf(discoveredRuleFiles);
         debugMetadata = List.copyOf(discoveredDebugMetadata);
@@ -274,7 +270,7 @@ public final class PluginRuntime implements AutoCloseable {
         return builder.build();
     }
 
-    public List<PatternTransformation> macroTransformations() {
+    public List<RewriteRule> macroTransformations() {
         return macroTransformations;
     }
 
@@ -596,14 +592,16 @@ public final class PluginRuntime implements AutoCloseable {
             ));
             return;
         }
+        Set<Path> loadedSources = new HashSet<>();
+        Set<String> profileIds = new HashSet<>();
         for (Path file : files) {
             try {
-                RuleFileLoadResult result = ruleFileLoader.load(file, ruleRegistry, macroRegistry);
+                RuleFileLoadResult result = ruleFileLoader.load(file, ruleRegistry, macroRegistry, loadedSources, profileIds);
                 List<String> fileDiagnostics = result.diagnostics().stream()
                     .map(RuleFileParser.RuleFileDiagnostic::format)
                     .toList();
                 discoveredRuleFiles.add(new LoadedRuleFile(file.toString(), result.loadedEntries(), true, fileDiagnostics,
-                    contentHash(file)));
+                    result.contentHash()));
                 if (!result.profiles().isEmpty()) {
                     List<RuleProfile> merged = new ArrayList<>(this.profiles);
                     merged.addAll(result.profiles());
@@ -616,13 +614,13 @@ public final class PluginRuntime implements AutoCloseable {
                 List<String> fileDiagnostics = ex.diagnostics().stream()
                     .map(RuleFileParser.RuleFileDiagnostic::format)
                     .toList();
-                discoveredRuleFiles.add(new LoadedRuleFile(file.toString(), 0, false, fileDiagnostics, contentHash(file)));
+                discoveredRuleFiles.add(new LoadedRuleFile(file.toString(), 0, false, fileDiagnostics, rulePackageContentHash(file)));
                 for (RuleFileParser.RuleFileDiagnostic diagnostic : ex.diagnostics()) {
                     discoveredDiagnostics.add(new RuntimeDiagnostic(file.toString(), diagnostic.format()));
                 }
             } catch (RuntimeException ex) {
                 discoveredRuleFiles.add(new LoadedRuleFile(file.toString(), 0, false,
-                    List.of("ERROR " + file.getFileName() + ":0 - " + ex.getMessage()), contentHash(file)));
+                    List.of("ERROR " + file.getFileName() + ":0 - " + ex.getMessage()), rulePackageContentHash(file)));
                 discoveredDiagnostics.add(new RuntimeDiagnostic(
                     file.toString(),
                     "Failed to load rule file: " + ex.getMessage()
@@ -732,19 +730,6 @@ public final class PluginRuntime implements AutoCloseable {
         ));
     }
 
-    private void appendConditionDebugMetadata(List<RuleDebugMetadata> discoveredDebugMetadata) {
-        for (RuleRegistry.RuleRegistration registration : ruleRegistry.registrations()) {
-            if (!registration.conditions().isEmpty()) {
-                discoveredDebugMetadata.add(new RuleDebugMetadata(
-                    registration.id(),
-                    RuleRejectionReason.CONDITION_FAILED,
-                    "conditions=" + registration.conditions(),
-                    "condition evaluation requires matching runtime metadata"
-                ));
-            }
-        }
-    }
-
     private <T extends PluginExtension> void applyProfileToExtensions(
         RuleProfile profile,
         PluginExtensionRegistry<T> registry
@@ -764,23 +749,14 @@ public final class PluginRuntime implements AutoCloseable {
         }
     }
 
-    private List<PatternTransformation> buildMacroTransformations(List<RuntimeDiagnostic> discoveredDiagnostics) {
-        RulePatternParser patternParser = new RulePatternParser();
-        List<PatternTransformation> built = new ArrayList<>();
+    private List<RewriteRule> buildMacroTransformations(List<RuntimeDiagnostic> discoveredDiagnostics) {
+        RuleFileCompiler compiler = new RuleFileCompiler();
+        List<RewriteRule> built = new ArrayList<>();
         for (RuleMacro macro : macroRegistry.enabledMacros()) {
             try {
-                PatternExpr source = PatternExprMapper.toPatternExpr(patternParser.parse(macro.input()));
-                PatternExpr target = PatternExprMapper.toPatternExpr(patternParser.parse(macro.output()));
-                built.add(new PatternBasedTransformation(
-                    "macro." + macro.id(),
-                    source,
-                    target,
-                    RewriteKind.NORMALIZE,
-                    false,
-                    -macro.priority(),
-                    true,
-                    macro.explanation()
-                ));
+                built.addAll(compiler.compile(new RuleFileParser.RuleDefinition("macro." + macro.id(), 1,
+                    macro.input(), macro.output(), RuleFileParser.RuleDirection.FORWARD,
+                    macro.priority(), macro.tags(), List.of(), macro.explanation(), macro.difficulty())));
             } catch (RuntimeException ex) {
                 discoveredDiagnostics.add(new RuntimeDiagnostic(
                     "macro:" + macro.id(),
@@ -799,7 +775,7 @@ public final class PluginRuntime implements AutoCloseable {
         for (PatternTransformation transformation : transformationRegistry.enabledTransformations()) {
             candidates.add(new RuleConflictDetector.ConflictCandidate(transformation.id(), transformation));
         }
-        for (PatternTransformation macroTransformation : macroTransformations) {
+        for (RewriteRule macroTransformation : macroTransformations) {
             candidates.add(new RuleConflictDetector.ConflictCandidate(macroTransformation.id(), macroTransformation));
         }
         return candidates;
@@ -818,7 +794,7 @@ public final class PluginRuntime implements AutoCloseable {
         }
     }
 
-    private String contentHash(Path path) {
+    private static String contentHash(Path path) {
         try {
             MessageDigest digest = MessageDigest.getInstance("SHA-256");
             return bytesToHex(digest.digest(Files.readAllBytes(path)));
@@ -827,7 +803,30 @@ public final class PluginRuntime implements AutoCloseable {
         }
     }
 
-    private String bytesToHex(byte[] bytes) {
+    private static String rulePackageContentHash(Path path) {
+        try {
+            return packageContentHash(new RuleFileParser().parse(path).files());
+        } catch (IllegalArgumentException unreadable) {
+            return contentHash(path);
+        }
+    }
+
+    private static String packageContentHash(List<Path> files) {
+        try {
+            MessageDigest digest = MessageDigest.getInstance("SHA-256");
+            for (Path file : files) {
+                digest.update(file.toString().getBytes(StandardCharsets.UTF_8));
+                digest.update((byte) 0);
+                digest.update(contentHash(file).getBytes(StandardCharsets.UTF_8));
+                digest.update((byte) 0);
+            }
+            return bytesToHex(digest.digest());
+        } catch (NoSuchAlgorithmException impossible) {
+            throw new IllegalStateException("SHA-256 is required", impossible);
+        }
+    }
+
+    private static String bytesToHex(byte[] bytes) {
         StringBuilder sb = new StringBuilder(bytes.length * 2);
         for (byte b : bytes) {
             sb.append(String.format("%02x", b));
@@ -898,77 +897,113 @@ public final class PluginRuntime implements AutoCloseable {
 
     public static final class RuleFileLoader {
         private final RuleFileParser parser = new RuleFileParser();
-        private final RulePatternParser patternParser = new RulePatternParser();
+        private final RuleFileCompiler compiler = new RuleFileCompiler();
 
         public RuleFileLoadResult load(Path file, RuleRegistry ruleRegistry, MacroRegistry macroRegistry) {
+            return load(file, ruleRegistry, macroRegistry, new HashSet<>(), new HashSet<>());
+        }
+
+        private RuleFileLoadResult load(Path file, RuleRegistry ruleRegistry,
+                MacroRegistry macroRegistry, Set<Path> loadedSources, Set<String> profileIds) {
             RuleFileParser.RulePackage rulePackage = parser.parse(file);
             if (rulePackage.hasErrors()) {
                 throw new RuleFileParseException(rulePackage.diagnostics());
             }
+            List<RuleFileParser.RuleFileDiagnostic> diagnostics = new ArrayList<>(rulePackage.diagnostics());
             List<RuleProfile> profiles = new ArrayList<>();
+            List<PendingRule> rules = new ArrayList<>();
+            List<PendingMacro> macros = new ArrayList<>();
+            Set<String> executionIds = new HashSet<>();
+            ruleRegistry.registrations().forEach(registration -> executionIds.add(registration.id()));
+            Set<String> macroIds = new HashSet<>();
+            macroRegistry.registrations().forEach(registration -> {
+                macroIds.add(registration.id());
+                executionIds.add("macro." + registration.id());
+            });
+            Set<String> retainedProfileIds = new HashSet<>(profileIds);
+            int loadedEntries = 0;
             for (RuleFileParser.Entry entry : rulePackage.entries()) {
-                if (entry instanceof RuleFileParser.RuleDefinition rule) {
-                    registerRule(file, ruleRegistry, rule);
-                } else if (entry instanceof RuleFileParser.MacroDefinition macro) {
-                    macroRegistry.register(new RuleMacro(
-                        macro.id(),
-                        macro.input(),
-                        macro.output(),
-                        macro.explanation(),
-                        macro.tags(),
-                        macro.priority(),
-                        macro.difficulty()
-                    ), file.toString());
-                } else if (entry instanceof RuleFileParser.ProfileDefinition profile) {
-                    profiles.add(new RuleProfile(
-                        profile.id(),
-                        profile.enableTags(),
-                        profile.disableTags(),
-                        profile.whitelist(),
-                        profile.blacklist(),
-                        file.toString()
-                    ));
+                Path origin = rulePackage.sourceOf(entry);
+                if (loadedSources.contains(origin)) continue;
+                loadedEntries++;
+                try {
+                    if (entry instanceof RuleFileParser.RuleDefinition definition) {
+                        for (RewriteRule rule : compiler.compile(definition)) {
+                            if (!executionIds.add(rule.id())) {
+                                throw new IllegalArgumentException("Duplicate rule id: " + rule.id());
+                            }
+                            rules.add(new PendingRule(rule, origin, normalize(definition, rule.id())));
+                        }
+                    } else if (entry instanceof RuleFileParser.MacroDefinition macro) {
+                        if (!macroIds.add(macro.id())) {
+                            throw new IllegalArgumentException("Duplicate macro id: " + macro.id());
+                        }
+                        if (!executionIds.add("macro." + macro.id())) {
+                            throw new IllegalArgumentException("Duplicate executable rule id: macro." + macro.id());
+                        }
+                        // Validate with the same compiler used by macro execution,
+                        // before mutating either registry.
+                        compiler.compile(new RuleFileParser.RuleDefinition(macro.id(), macro.line(),
+                            macro.input(), macro.output(), RuleFileParser.RuleDirection.FORWARD,
+                            macro.priority(), macro.tags(), List.of(), macro.explanation(), macro.difficulty()));
+                        macros.add(new PendingMacro(new RuleMacro(macro.id(), macro.input(), macro.output(),
+                            macro.explanation(), macro.tags(), macro.priority(), macro.difficulty()), origin));
+                    } else if (entry instanceof RuleFileParser.ProfileDefinition profile) {
+                        if (!retainedProfileIds.add(profile.id())) {
+                            throw new IllegalArgumentException("Duplicate profile id: " + profile.id());
+                        }
+                        profiles.add(new RuleProfile(profile.id(), profile.enableTags(), profile.disableTags(),
+                            profile.whitelist(), profile.blacklist(), origin.toString()));
+                    }
+                } catch (IllegalArgumentException ex) {
+                    diagnostics.add(new RuleFileParser.RuleFileDiagnostic(origin, entry.line(),
+                        RuleFileParser.Severity.ERROR, "Entry '" + entry.id() + "': " + ex.getMessage()));
                 }
             }
-            return new RuleFileLoadResult(rulePackage.entries().size(), rulePackage.diagnostics(), profiles);
-        }
-
-        private void registerRule(Path file, RuleRegistry ruleRegistry, RuleFileParser.RuleDefinition rule) {
-            PatternExpr source = PatternExprMapper.toPatternExpr(patternParser.parse(rule.pattern()));
-            PatternExpr target = PatternExprMapper.toPatternExpr(patternParser.parse(rule.replace()));
-            String explanation = rule.explanation();
-            int costDelta = costDeltaForPriority(rule.priority());
-            if (rule.direction() == RuleFileParser.RuleDirection.BOTH) {
-                ruleRegistry.register(new PatternRewriteRule(
-                    rule.id() + ".forward", source, target, RewriteKind.NORMALIZE, false, costDelta, true
-                ), file.toString(), explanation, rule.tags(), rule.conditions());
-                ruleRegistry.register(new PatternRewriteRule(
-                    rule.id() + ".backward", target, source, RewriteKind.NORMALIZE, false, costDelta, true
-                ), file.toString(), explanation, rule.tags(), rule.conditions());
-            } else if (rule.direction() == RuleFileParser.RuleDirection.BACKWARD) {
-                ruleRegistry.register(new PatternRewriteRule(
-                    rule.id(), target, source, RewriteKind.NORMALIZE, false, costDelta, true
-                ), file.toString(), explanation, rule.tags(), rule.conditions());
-            } else {
-                ruleRegistry.register(new PatternRewriteRule(
-                    rule.id(), source, target, RewriteKind.NORMALIZE, false, costDelta, true
-                ), file.toString(), explanation, rule.tags(), rule.conditions());
+            if (diagnostics.stream().anyMatch(d -> d.severity() == RuleFileParser.Severity.ERROR)) {
+                throw new RuleFileParseException(diagnostics);
             }
+            for (PendingRule pending : rules) {
+                var definition = pending.definition();
+                ruleRegistry.register(pending.rule(), pending.origin().toString(), definition.explanation(),
+                    definition.tags(), definition.conditions(), definition);
+            }
+            for (PendingMacro pending : macros) macroRegistry.register(pending.macro(), pending.origin().toString());
+            loadedSources.addAll(rulePackage.files());
+            profileIds.addAll(retainedProfileIds);
+            return new RuleFileLoadResult(loadedEntries, diagnostics, profiles, packageContentHash(rulePackage.files()));
         }
 
-        private int costDeltaForPriority(int priority) {
-            return -priority;
+        private static RuleFileParser.RuleDefinition normalize(RuleFileParser.RuleDefinition definition, String id) {
+            boolean backward = definition.direction() == RuleFileParser.RuleDirection.BACKWARD
+                || definition.direction() == RuleFileParser.RuleDirection.BOTH && id.endsWith(".backward");
+            return new RuleFileParser.RuleDefinition(id, definition.line(),
+                backward ? definition.replace() : definition.pattern(),
+                backward ? definition.pattern() : definition.replace(), RuleFileParser.RuleDirection.FORWARD,
+                definition.priority(), definition.tags(), definition.conditions(), definition.explanation(),
+                definition.difficulty(), definition.parameters(), definition.hypotheses(), definition.typed());
         }
+
+        private record PendingRule(RewriteRule rule, Path origin, RuleFileParser.RuleDefinition definition) { }
+        private record PendingMacro(RuleMacro macro, Path origin) { }
     }
 
+    /** Loaded metadata and a fingerprint of every source in the parsed import closure. */
     public record RuleFileLoadResult(
         int loadedEntries,
         List<RuleFileParser.RuleFileDiagnostic> diagnostics,
-        List<RuleProfile> profiles
+        List<RuleProfile> profiles,
+        String contentHash
     ) {
+        public RuleFileLoadResult(int loadedEntries, List<RuleFileParser.RuleFileDiagnostic> diagnostics,
+                List<RuleProfile> profiles) {
+            this(loadedEntries, diagnostics, profiles, "");
+        }
+
         public RuleFileLoadResult {
             diagnostics = List.copyOf(diagnostics);
             profiles = List.copyOf(profiles);
+            java.util.Objects.requireNonNull(contentHash, "contentHash");
         }
     }
 }
