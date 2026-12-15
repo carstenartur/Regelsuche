@@ -23,11 +23,22 @@ Stand: **15.12.2026**. Die allgemeinen Ausbauaufträge
 [#661](https://github.com/carstenartur/Regelsuche/issues/661),
 [#662](https://github.com/carstenartur/Regelsuche/issues/662),
 [#748](https://github.com/carstenartur/Regelsuche/issues/748),
+[#750](https://github.com/carstenartur/Regelsuche/issues/750),
 [#874](https://github.com/carstenartur/Regelsuche/issues/874),
 [#1020](https://github.com/carstenartur/Regelsuche/issues/1020) und
 [#1066](https://github.com/carstenartur/Regelsuche/issues/1066) werden nicht
 weitergeführt. Die implementierten begrenzten Fähigkeiten bleiben verfügbar;
 weitergehende, bisher unerfüllte Kriterien gelten dadurch nicht als erfüllt.
+
+Die [begrenzte Verbraucherprüfung zu #750](https://github.com/carstenartur/Regelsuche/issues/750#issuecomment-7751452901)
+fand keinen fehlenden Anschluss: Das R2-Rewrite-Szenario, der exakte
+Sharing-Auswerter und der lineare Produktlöser rufen ihre Verbraucher bereits
+auf. Der erneut ausgeführte [FPBench-Varianzfall](external-sharing-v1/results.md)
+liefert in allen drei Armen dieselben vier exakten Ergebnisse: Sharing benötigt
+14 statt 18 Rechenoperationen des expandierten Baums, vollständiges CSE ebenfalls
+14. Das Original besitzt die Mittelwertbindung bereits. Ohne zusätzlich
+benannten Produktbedarf folgt daraus kein Auftrag für einen allgemeinen
+Bridge-Adapter.
 
 Die nächste Arbeit richtet sich nach konkreten Problemen und ausführbaren
 Anwendungsfällen:
@@ -35,7 +46,6 @@ Anwendungsfällen:
 | Issue | Aktiver Umfang |
 | --- | --- |
 | [#696](https://github.com/carstenartur/Regelsuche/issues/696) | Einen reproduzierten Suchengpass messen und unter vergleichbaren Arbeitsgrenzen beheben. |
-| [#750](https://github.com/carstenartur/Regelsuche/issues/750) | Eine gefundene Darstellung tatsächlich im vorgesehenen Verbraucher ausführen und ihren Nutzen gegenüber dem Ausgangsweg messen. |
 | [#669](https://github.com/carstenartur/Regelsuche/issues/669) | Radar-Auswahl zugänglich machen ([#1733](https://github.com/carstenartur/Regelsuche/pull/1733)), Proof-Artefakte der gewählten Auswahl zuordnen ([#1735](https://github.com/carstenartur/Regelsuche/pull/1735)) und den integrierten unterstützten Cockpit-Ablauf prüfen. |
 | [#749](https://github.com/carstenartur/Regelsuche/issues/749) | Aktive Tests und Routinepfade von Gradle-Dateien lösen; überholte Build-Dateien nach bestätigter Maven-Parität entfernen. |
 
