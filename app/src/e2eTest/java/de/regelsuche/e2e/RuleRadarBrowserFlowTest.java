@@ -175,6 +175,38 @@ class RuleRadarBrowserFlowTest {
     }
 
     @Test
+    void keyboardCandidateActivationPreservesFocusAndHighlightsBothViews() {
+        Locator points = page.locator("#radarTree .radar-move-point");
+        assertTrue(points.count() >= 2);
+        Locator first = points.first();
+        String firstId = first.getAttribute("data-candidate-id");
+        first.focus();
+        assertEquals(1, page.locator("#radarTree .radar-move-point.selected").count());
+        assertEquals(firstId, page.locator("#radarTree .radar-move-point.selected").getAttribute("data-candidate-id"));
+        assertEquals(firstId, page.locator("#radarCandidateRows tr.selected button").getAttribute("data-row-candidate"));
+
+        page.keyboard().press("Enter");
+        assertEquals(Boolean.TRUE, first.evaluate("el => el === document.activeElement"));
+        page.keyboard().press("Tab");
+        Locator second = points.nth(1);
+        assertEquals(Boolean.TRUE, second.evaluate("el => el === document.activeElement"));
+        String secondId = second.getAttribute("data-candidate-id");
+        page.keyboard().press("Space");
+        assertEquals(Boolean.TRUE, second.evaluate("el => el === document.activeElement"));
+        assertEquals(secondId, page.locator("#radarCandidateRows tr.selected button").getAttribute("data-row-candidate"));
+
+        Locator rowButton = page.locator("#radarCandidateRows [data-row-candidate]").first();
+        String rowId = rowButton.getAttribute("data-row-candidate");
+        rowButton.focus();
+        page.keyboard().press("Enter");
+        assertEquals(Boolean.TRUE, rowButton.evaluate("el => el === document.activeElement"));
+        page.keyboard().press("Space");
+        assertEquals(Boolean.TRUE, rowButton.evaluate("el => el === document.activeElement"));
+        assertEquals(rowId, page.locator("#radarTree .radar-move-point.selected").getAttribute("data-candidate-id"));
+        assertTrue(page.locator("#radarCandidateDetail").innerText().contains(rowId));
+    }
+
+    @Test
     void obsoleteApplyResponsesCannotReplaceANewerInspection() {
         delayRadarApplyResponses();
         selectAddZeroCandidate();

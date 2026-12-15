@@ -404,15 +404,21 @@
     function previewCandidate(candidateId) {
         state.selectedId = candidateId;
         $('radarAssumptionAck').checked = false;
-        renderTable();
+        $('radarTree').querySelectorAll('[data-candidate-id]').forEach(point => {
+            point.classList.toggle('selected', point.dataset.candidateId === candidateId);
+        });
+        $('radarTree').querySelectorAll('.radar-ast-node').forEach(node => {
+            node.classList.toggle('selected-node', node.querySelector('.radar-move-point.selected') !== null);
+        });
+        $('radarCandidateRows').querySelectorAll('[data-row-candidate]').forEach(button => {
+            button.closest('tr').classList.toggle('selected', button.dataset.rowCandidate === candidateId);
+        });
         renderCandidateDetail();
         renderProjectedEdge();
     }
 
     function selectCandidate(candidateId, focusDetails = false) {
-        state.selectedId = candidateId;
-        $('radarAssumptionAck').checked = false;
-        renderTree(); renderTable(); renderCandidateDetail(); renderProjectedEdge();
+        previewCandidate(candidateId);
         if (focusDetails) { $('radarCandidatePanel').scrollIntoView({behavior: 'smooth', block: 'nearest'}); }
     }
 
