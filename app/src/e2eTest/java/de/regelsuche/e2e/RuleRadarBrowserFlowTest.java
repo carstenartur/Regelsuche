@@ -174,6 +174,356 @@ class RuleRadarBrowserFlowTest {
         }
     }
 
+    @Test
+    void keyboardCandidateActivationPreservesFocusAndHighlightsBothViews() {
+        Locator points = page.locator("#radarTree .radar-move-point");
+        assertTrue(points.count() >= 2);
+        Locator first = points.first();
+        String firstId = first.getAttribute("data-candidate-id");
+        first.focus();
+        assertEquals(1, page.locator("#radarTree .radar-move-point.selected").count());
+        assertEquals(firstId, page.locator("#radarTree .radar-move-point.selected").getAttribute("data-candidate-id"));
+        assertEquals(firstId, page.locator("#radarCandidateRows tr.selected button").getAttribute("data-row-candidate"));
+
+        page.keyboard().press("Enter");
+        assertEquals(Boolean.TRUE, first.evaluate("el => el === document.activeElement"));
+        page.keyboard().press("Tab");
+        Locator second = points.nth(1);
+        assertEquals(Boolean.TRUE, second.evaluate("el => el === document.activeElement"));
+        String secondId = second.getAttribute("data-candidate-id");
+        page.keyboard().press("Space");
+        assertEquals(Boolean.TRUE, second.evaluate("el => el === document.activeElement"));
+        assertEquals(secondId, page.locator("#radarCandidateRows tr.selected button").getAttribute("data-row-candidate"));
+
+        Locator rowButton = page.locator("#radarCandidateRows [data-row-candidate]").first();
+        String rowId = rowButton.getAttribute("data-row-candidate");
+        rowButton.focus();
+        page.keyboard().press("Enter");
+        assertEquals(Boolean.TRUE, rowButton.evaluate("el => el === document.activeElement"));
+        page.keyboard().press("Space");
+        assertEquals(Boolean.TRUE, rowButton.evaluate("el => el === document.activeElement"));
+        assertEquals(rowId, page.locator("#radarTree .radar-move-point.selected").getAttribute("data-candidate-id"));
+        assertTrue(page.locator("#radarCandidateDetail").innerText().contains(rowId));
+    }
+
+    @Test
+    void obsoleteApplyResponsesCannotReplaceANewerInspection() {
+        delayRadarApplyResponses();
+        selectAddZeroCandidate();
+        page.locator("#radarApply").click();
+        waitForDelayedApply(0);
+
+        inspectExpression("(y + 1)^2 + 0");
+        String currentExpression = page.locator("#radarExpression").inputValue();
+        assertTrue(currentExpression.contains("y"));
+        String currentCandidate = selectAddZeroCandidate();
+        String currentStatus = page.locator("#radarApplyStatus").innerText();
+        releaseDelayedApply(0, false);
+        assertEquals(currentExpression, page.locator("#radarExpression").inputValue());
+        assertTrue(page.locator("#radarCandidateDetail").innerText().contains(currentCandidate));
+        assertEquals(currentStatus, page.locator("#radarApplyStatus").innerText());
+        assertFalse(page.locator("#radarUndo").isEnabled());
+        assertTrue(page.locator("#radarApply").isEnabled());
+
+        page.locator("#radarApply").click();
+        waitForDelayedApply(1);
+        inspectExpression("(z + 1)^2 + 0");
+        String latestExpression = page.locator("#radarExpression").inputValue();
+        assertTrue(latestExpression.contains("z"));
+        String latestCandidate = selectAddZeroCandidate();
+        String latestStatus = page.locator("#radarApplyStatus").innerText();
+        releaseDelayedApply(1, true);
+        assertEquals(latestExpression, page.locator("#radarExpression").inputValue());
+        assertTrue(page.locator("#radarCandidateDetail").innerText().contains(latestCandidate));
+        assertEquals(latestStatus, page.locator("#radarApplyStatus").innerText());
+        assertFalse(page.locator("#radarUndo").isEnabled());
+    }
+
+    @Test
+    void pendingApplyIsNotSubmittedTwiceAndUndoUsesItsOriginalSource() {
+        delayRadarApplyResponses();
+        selectAddZeroCandidate();
+        String before = page.locator("#radarExpression").inputValue();
+        page.locator("#radarApply").click();
+        waitForDelayedApply(0);
+        assertFalse(page.locator("#radarApply").isEnabled());
+        page.locator("#radarApply").evaluate("el => el.dispatchEvent(new Event('click', {bubbles:true}))");
+        assertEquals(1, ((Number) page.evaluate("window.pendingRadarApplies.length")).intValue());
+        releaseDelayedApply(0, false);
+        page.waitForFunction("before => document.querySelector('#radarExpression').value !== before", before);
+        assertTrue(page.locator("#radarUndo").isEnabled());
+        page.locator("#radarUndo").click();
+        waitForRadarInspection();
+        assertEquals(before, page.locator("#radarExpression").inputValue());
+        assertFalse(page.locator("#radarUndo").isEnabled());
+    }
+
+    @Test
+    void failedOrEmptyInspectionDoesNotLeaveAnApplicableOldCandidate() {
+        selectAddZeroCandidate();
+        assertTrue(page.locator("#radarApply").isEnabled());
+        page.evaluate("""
+            () => {
+                const originalFetch = window.fetch;
+                window.restoreRadarFetch = () => { window.fetch = originalFetch; };
+                window.fetch = (url, options) => url === '/api/rule-radar/inspect'
+                    ? Promise.resolve(new Response('controlled inspection failure', {status:500}))
+                    : originalFetch(url, options);
+            }
+            """);
+        inspectExpression("(y + 1)^2 + 0");
+        assertTrue(page.locator("#radarStatus").innerText().contains("controlled inspection failure"));
+        assertEquals(0, page.locator("#radarTree .radar-move-point").count());
+        assertEquals(0, page.locator("#radarCandidateRows [data-row-candidate]").count());
+        assertFalse(page.locator("#radarApply").isEnabled());
+
+        page.evaluate("window.restoreRadarFetch()");
+        inspectExpression("(y + 1)^2 + 0");
+        selectAddZeroCandidate();
+        inspectExpression("");
+        assertTrue(page.locator("#radarStatus").innerText().contains("Bitte einen Ausdruck eingeben"));
+        assertEquals(0, page.locator("#radarTree .radar-move-point").count());
+        assertFalse(page.locator("#radarApply").isEnabled());
+    }
+
+    @Test
+    void manualInputChangesInvalidateCurrentInspection() {
+        delayRadarApplyResponses();
+        selectAddZeroCandidate();
+        page.locator("#radarExpression").fill("(y + 1)^2 + 0");
+        assertInspectionInvalidated();
+        page.locator("#radarApply").evaluate("el => el.dispatchEvent(new Event('click', {bubbles:true}))");
+        assertEquals(0, ((Number) page.evaluate("window.pendingRadarApplies.length")).intValue());
+
+        inspectExpression("(y + 1)^2 + 0");
+        selectAddZeroCandidate();
+        page.locator("#radarAssumptionAck").evaluate("el => el.checked = true");
+        page.locator("#radarAssumptions").fill("y != 0");
+        assertInspectionInvalidated();
+        assertFalse(page.locator("#radarAssumptionAck").isChecked());
+
+        page.locator("#radarAssumptions").fill("");
+        inspectExpression("(y + 1)^2 + 0");
+        selectAddZeroCandidate();
+        page.locator("#radarKnowledgeProfile").selectOption("ALL");
+        assertInspectionInvalidated();
+        page.locator("#radarKnowledgeProfile").selectOption("CORE");
+        inspectExpression("(y + 1)^2 + 0");
+        selectAddZeroCandidate();
+        assertTrue(page.locator("#radarApply").isEnabled());
+    }
+
+    @Test
+    void editingWithoutInspectionInvalidatesPendingApply() {
+        delayRadarApplyResponses();
+        selectAddZeroCandidate();
+        page.locator("#radarApply").click();
+        waitForDelayedApply(0);
+        String edited = "(y + 1)^2 + 0";
+        page.locator("#radarExpression").fill(edited);
+        assertInspectionInvalidated();
+        releaseDelayedApply(0, false);
+        assertEquals(edited, page.locator("#radarExpression").inputValue());
+        assertInspectionInvalidated();
+        assertFalse(page.locator("#radarUndo").isEnabled());
+    }
+
+    @Test
+    void editingWithoutInspectionInvalidatesPendingInspection() {
+        page.evaluate("""
+            () => {
+                const originalFetch = window.fetch;
+                window.pendingRadarInspection = null;
+                window.fetch = (url, options) => {
+                    if (url !== '/api/rule-radar/inspect') return originalFetch(url, options);
+                    return new Promise((resolve, reject) => {
+                        originalFetch(url, options).then(async response => {
+                            const body = await response.text();
+                            window.pendingRadarInspection = {
+                                ok: response.ok,
+                                release: () => resolve(new Response(body, {
+                                    status: response.status, statusText: response.statusText
+                                }))
+                            };
+                        }).catch(reject);
+                    });
+                };
+            }
+            """);
+        page.locator("#radarInspect").click();
+        page.waitForFunction("() => window.pendingRadarInspection !== null", null,
+            new Page.WaitForFunctionOptions().setTimeout(20_000));
+        assertTrue((Boolean) page.evaluate("window.pendingRadarInspection.ok"));
+        String edited = "(z + 1)^2 + 0";
+        page.locator("#radarExpression").fill(edited);
+        assertInspectionInvalidated();
+        page.evaluate("""
+            async () => {
+                window.pendingRadarInspection.release();
+                await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+            }
+            """);
+        assertEquals(edited, page.locator("#radarExpression").inputValue());
+        assertInspectionInvalidated();
+    }
+
+    @Test
+    void undoRemainsRetryableUntilCurrentInspectionSucceeds() {
+        selectAddZeroCandidate();
+        String before = page.locator("#radarExpression").inputValue();
+        page.locator("#radarApply").click();
+        page.waitForFunction("before => document.querySelector('#radarExpression').value !== before", before,
+            new Page.WaitForFunctionOptions().setTimeout(10_000));
+        String after = page.locator("#radarExpression").inputValue();
+        delayRadarUndoInspections();
+
+        startDelayedUndo(0);
+        assertFalse(page.locator("#radarUndo").isEnabled());
+        assertFalse(page.locator("#radarApplyStatus").innerText().startsWith("Rückgängig:"));
+        page.locator("#radarUndo").evaluate("el => el.dispatchEvent(new Event('click', {bubbles:true}))");
+        assertEquals(1, ((Number) page.evaluate("window.pendingRadarUndos.length")).intValue());
+        releaseDelayedUndo(0, "failure");
+        assertUndoRetryable(after);
+
+        startDelayedUndo(1);
+        releaseDelayedUndo(1, "invalid");
+        assertUndoRetryable(after);
+
+        startDelayedUndo(2);
+        String edited = "(z + 1)^2 + 0";
+        page.locator("#radarExpression").fill(edited);
+        releaseDelayedUndo(2, "success");
+        assertEquals(edited, page.locator("#radarExpression").inputValue());
+        assertInspectionInvalidated();
+        assertTrue(page.locator("#radarUndo").isEnabled());
+
+        startDelayedUndo(3);
+        releaseDelayedUndo(3, "success");
+        waitForRadarInspection();
+        assertEquals(before, page.locator("#radarExpression").inputValue());
+        assertTrue(page.locator("#radarApplyStatus").innerText().startsWith("Rückgängig:"));
+        assertFalse(page.locator("#radarUndo").isEnabled());
+    }
+
+    private void assertUndoRetryable(String expression) {
+        waitForRadarInspection();
+        assertEquals(expression, page.locator("#radarExpression").inputValue());
+        assertTrue(page.locator("#radarUndo").isEnabled());
+        assertFalse(page.locator("#radarApply").isEnabled());
+        assertTrue(page.locator("#radarApplyStatus").innerText().contains("Rückgängig nicht ausgeführt"));
+    }
+
+    private void delayRadarUndoInspections() {
+        page.evaluate("""
+            () => {
+                const originalFetch = window.fetch;
+                window.pendingRadarUndos = [];
+                window.fetch = (url, options) => {
+                    if (url !== '/api/rule-radar/inspect') return originalFetch(url, options);
+                    const request = {ready:false};
+                    window.pendingRadarUndos.push(request);
+                    return new Promise((resolve, reject) => {
+                        originalFetch(url, options).then(async response => {
+                            const body = await response.text();
+                            request.ok = response.ok;
+                            request.release = () => resolve(new Response(body, {
+                                status:response.status, statusText:response.statusText
+                            }));
+                            request.invalid = () => resolve(new Response(JSON.stringify({
+                                ...JSON.parse(body), valid:false,
+                                diagnostics:[{message:'controlled invalid undo expression'}]
+                            })));
+                            request.fail = () => reject(new Error('controlled undo failure'));
+                            request.ready = true;
+                        }).catch(reject);
+                    });
+                };
+            }
+            """);
+    }
+
+    private void startDelayedUndo(int index) {
+        page.locator("#radarUndo").click();
+        page.waitForFunction("index => window.pendingRadarUndos[index]?.ready === true", index,
+            new Page.WaitForFunctionOptions().setTimeout(20_000));
+        assertTrue((Boolean) page.evaluate("index => window.pendingRadarUndos[index].ok", index));
+    }
+
+    private void releaseDelayedUndo(int index, String mode) {
+        page.evaluate("""
+            async ([index, mode]) => {
+                const request = window.pendingRadarUndos[index];
+                if (mode === 'failure') request.fail();
+                else if (mode === 'invalid') request.invalid();
+                else request.release();
+                await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+            }
+            """, java.util.List.of(index, mode));
+    }
+
+    private void assertInspectionInvalidated() {
+        assertTrue(page.locator("#radarStatus").innerText().contains("Radar erneut berechnen"));
+        assertFalse(page.locator("#radarApply").isEnabled());
+        assertEquals(0, page.locator("#radarTree .radar-move-point").count());
+        assertEquals(0, page.locator("#radarCandidateRows [data-row-candidate]").count());
+    }
+
+    private String selectAddZeroCandidate() {
+        Locator button = page.locator("#radarCandidateRows tr")
+            .filter(new Locator.FilterOptions().setHasText("ast_add_zero_right")).first().locator("button");
+        String candidate = button.getAttribute("data-row-candidate");
+        button.click();
+        return candidate;
+    }
+
+    private void inspectExpression(String expression) {
+        page.locator("#radarExpression").fill(expression);
+        page.locator("#radarInspect").click();
+        waitForRadarInspection();
+    }
+
+    private void delayRadarApplyResponses() {
+        page.evaluate("""
+            () => {
+                const originalFetch = window.fetch;
+                window.pendingRadarApplies = [];
+                window.fetch = (url, options) => {
+                    if (url !== '/api/rule-radar/apply') return originalFetch(url, options);
+                    const request = {ready:false};
+                    window.pendingRadarApplies.push(request);
+                    return new Promise((resolve, reject) => {
+                        originalFetch(url, options).then(async response => {
+                            const body = await response.text();
+                            request.ok = response.ok;
+                            request.release = () => resolve({
+                                ok:response.ok, statusText:response.statusText,
+                                text:() => Promise.resolve(body)
+                            });
+                            request.fail = () => reject(new Error('obsolete transport failure'));
+                            request.ready = true;
+                        }).catch(reject);
+                    });
+                };
+            }
+            """);
+    }
+
+    private void waitForDelayedApply(int index) {
+        page.waitForFunction("index => window.pendingRadarApplies[index]?.ready === true", index,
+            new Page.WaitForFunctionOptions().setTimeout(20_000));
+        assertTrue((Boolean) page.evaluate("index => window.pendingRadarApplies[index].ok", index));
+    }
+
+    private void releaseDelayedApply(int index, boolean fail) {
+        page.evaluate("""
+            async ([index, fail]) => {
+                const request = window.pendingRadarApplies[index];
+                if (fail) request.fail(); else request.release();
+                await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+            }
+            """, java.util.List.of(index, fail));
+    }
+
     private void waitForRadarInspection() {
         page.waitForFunction(
             "() => { const s = document.querySelector('#radarStatus');"

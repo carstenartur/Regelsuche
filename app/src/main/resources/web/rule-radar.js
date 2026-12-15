@@ -134,7 +134,8 @@
         undo: [],
         zoom: 1,
         search: null,
-        inspectionSequence: 0
+        inspectionSequence: 0,
+        snapshotRequest: null
     };
 
     const $ = (id) => document.getElementById(id);
@@ -183,17 +184,41 @@
 
     function inspect(options = {}) {
         const expression = (options.expression != null ? options.expression : $('radarExpression').value).trim();
-        if (!expression) { setStatus('Bitte einen Ausdruck eingeben.', true); return Promise.resolve(); }
         const requestSequence = ++state.inspectionSequence;
+        if (state.snapshotRequest === 'apply') {
+            $('radarApplyStatus').textContent = 'Antwort der früheren Schrittprüfung wird nicht übernommen.';
+        } else if (state.snapshotRequest === 'undo') {
+            $('radarApplyStatus').textContent = 'Antwort des früheren Rückgängig-Vorgangs wird nicht übernommen.';
+        }
+        const undoEntry = options.undoEntry;
+        state.snapshotRequest = undoEntry == null ? 'inspect' : 'undo';
+        syncActionButtons();
+        if (!expression) {
+            clearInspection();
+            setStatus('Bitte einen Ausdruck eingeben.', true);
+            return Promise.resolve();
+        }
         setStatus('AST und lokale Regelanwendungen werden im Backend berechnet …');
         return post('/api/rule-radar/inspect', {
             expression,
             context: context(options)
         }).then(snapshot => {
             if (requestSequence !== state.inspectionSequence) { return; }
+            if (undoEntry != null && !snapshot.valid) {
+                clearInspection();
+                setStatus((snapshot.diagnostics || []).map(d => d.message).join(' · ') || 'Ausdruck ist ungültig.', true);
+                $('radarApplyStatus').textContent = 'Rückgängig nicht ausgeführt: Der frühere Ausdruck ist im aktuellen Kontext ungültig.';
+                return;
+            }
+            state.snapshotRequest = null;
             state.snapshot = snapshot;
             state.selectedId = options.selectedCandidateId || '';
+            $('radarAssumptionAck').checked = false;
             $('radarExpression').value = snapshot.expression || expression;
+            if (undoEntry != null) {
+                state.undo.pop();
+                $('radarApplyStatus').textContent = `Rückgängig: ${undoEntry.ruleId} an ${undoEntry.pathKey}.`;
+            }
             render();
             if (!snapshot.valid) {
                 setStatus((snapshot.diagnostics || []).map(d => d.message).join(' · ') || 'Ausdruck ist ungültig.', true);
@@ -203,9 +228,28 @@
             }
         }).catch(error => {
             if (requestSequence === state.inspectionSequence) {
+                clearInspection();
                 setStatus('Fehler: ' + error.message, true);
+                if (undoEntry != null) {
+                    $('radarApplyStatus').textContent = 'Rückgängig nicht ausgeführt: ' + error.message;
+                }
             }
         });
+    }
+
+    function clearInspection() {
+        state.snapshotRequest = null;
+        state.snapshot = null;
+        state.selectedId = '';
+        $('radarAssumptionAck').checked = false;
+        render();
+    }
+
+    function invalidateInspectionOnInput() {
+        ++state.inspectionSequence;
+        clearInspection();
+        setStatus('Eingaben geändert. Radar erneut berechnen.');
+        $('radarApplyStatus').textContent = 'Frühere Regelanwendungen sind nicht mehr an die aktuellen Eingaben gebunden.';
     }
 
     function setStatus(message, error = false) {
@@ -219,7 +263,7 @@
         renderTable();
         renderCandidateDetail();
         renderProjectedEdge();
-        $('radarUndo').disabled = state.undo.length === 0;
+        syncActionButtons();
     }
 
     function visibleCandidates() {
@@ -360,15 +404,21 @@
     function previewCandidate(candidateId) {
         state.selectedId = candidateId;
         $('radarAssumptionAck').checked = false;
-        renderTable();
+        $('radarTree').querySelectorAll('[data-candidate-id]').forEach(point => {
+            point.classList.toggle('selected', point.dataset.candidateId === candidateId);
+        });
+        $('radarTree').querySelectorAll('.radar-ast-node').forEach(node => {
+            node.classList.toggle('selected-node', node.querySelector('.radar-move-point.selected') !== null);
+        });
+        $('radarCandidateRows').querySelectorAll('[data-row-candidate]').forEach(button => {
+            button.closest('tr').classList.toggle('selected', button.dataset.rowCandidate === candidateId);
+        });
         renderCandidateDetail();
         renderProjectedEdge();
     }
 
     function selectCandidate(candidateId, focusDetails = false) {
-        state.selectedId = candidateId;
-        $('radarAssumptionAck').checked = false;
-        renderTree(); renderTable(); renderCandidateDetail(); renderProjectedEdge();
+        previewCandidate(candidateId);
         if (focusDetails) { $('radarCandidatePanel').scrollIntoView({behavior: 'smooth', block: 'nearest'}); }
     }
 
@@ -418,7 +468,7 @@
                 <p><strong>Vollständiger Zustand:</strong> <code>${esc(candidate.expressionBefore)}</code> → <code>${esc(candidate.expressionAfter)}</code></p>
             </div>${macro}`;
         ackLabel.hidden = !(candidate.assumptions || []).length;
-        syncApplyButton();
+        syncActionButtons();
     }
 
     function macroMarkup(evidence) {
@@ -429,41 +479,58 @@
         </details>`;
     }
 
-    function syncApplyButton() {
-        const candidate = selectedCandidate();
-        const needsAck = candidate && (candidate.assumptions || []).length > 0;
-        $('radarApply').disabled = !candidate || !candidate.applicable || (needsAck && !$('radarAssumptionAck').checked);
+    function canApply(candidate) {
+        return state.snapshotRequest === null && candidate != null && candidate.applicable
+            && (!(candidate.assumptions || []).length || $('radarAssumptionAck').checked);
+    }
+
+    function syncActionButtons() {
+        $('radarApply').disabled = !canApply(selectedCandidate());
+        $('radarUndo').disabled = state.snapshotRequest !== null || state.undo.length === 0;
     }
 
     function applySelected() {
         const candidate = selectedCandidate();
-        if (!candidate) { return; }
+        if (!canApply(candidate)) { return; }
+        const sourceExpression = state.snapshot.expression;
+        const requestSequence = ++state.inspectionSequence;
+        state.snapshotRequest = 'apply';
+        syncActionButtons();
         $('radarApplyStatus').textContent = 'Der exakt angezeigte Kandidat wird erneut serverseitig auf Staleness geprüft …';
-        post('/api/rule-radar/apply', {
-            expression: state.snapshot.expression,
+        return post('/api/rule-radar/apply', {
+            expression: sourceExpression,
             candidateId: candidate.candidateId,
             context: context({selectedCandidateId: candidate.candidateId})
         }).then(result => {
+            if (requestSequence !== state.inspectionSequence) { return; }
+            state.snapshotRequest = null;
             state.undo.push({
-                expression: state.snapshot.expression,
+                expression: sourceExpression,
                 candidateId: candidate.candidateId,
                 pathKey: candidate.pathKey,
                 ruleId: candidate.ruleId
             });
             state.snapshot = result.inspection;
             state.selectedId = '';
+            $('radarAssumptionAck').checked = false;
             $('radarExpression').value = result.expressionAfter;
             $('radarApplyStatus').textContent = `Angewendet: ${result.ruleId} an ${result.pathKey}.`;
             render();
-        }).catch(error => $('radarApplyStatus').textContent = 'Fehler: ' + error.message);
+        }).catch(error => {
+            if (requestSequence !== state.inspectionSequence) { return; }
+            state.snapshotRequest = null;
+            syncActionButtons();
+            $('radarApplyStatus').textContent = 'Fehler: ' + error.message;
+        });
     }
 
     function undo() {
-        const entry = state.undo.pop();
+        if (state.snapshotRequest !== null) { return; }
+        const entry = state.undo[state.undo.length - 1];
         if (entry == null) { return; }
         state.selectedId = '';
-        $('radarApplyStatus').textContent = `Rückgängig: ${entry.ruleId} an ${entry.pathKey}.`;
-        inspect({expression: entry.expression});
+        $('radarApplyStatus').textContent = 'Rückgängig wird geprüft …';
+        return inspect({expression: entry.expression, undoEntry: entry});
     }
 
     function renderTable() {
@@ -540,9 +607,15 @@
     renderOriginFilters();
     $('radarInspect').addEventListener('click', () => inspect());
     $('radarExpression').addEventListener('keydown', event => { if (event.key === 'Enter') { event.preventDefault(); inspect(); } });
+    ['radarExpression', 'radarGoal', 'radarMaxPerNode', 'radarMaxTotal', 'radarAssumptions'].forEach(id => {
+        $(id).addEventListener('input', invalidateInspectionOnInput);
+    });
+    ['radarKnowledgeProfile', 'radarMacroStatus', 'radarPlugins', 'radarMacros', 'radarRejected'].forEach(id => {
+        $(id).addEventListener('change', invalidateInspectionOnInput);
+    });
     $('radarUndo').addEventListener('click', undo);
     $('radarApply').addEventListener('click', applySelected);
-    $('radarAssumptionAck').addEventListener('change', syncApplyButton);
+    $('radarAssumptionAck').addEventListener('change', syncActionButtons);
     $('radarRunSearch').addEventListener('click', runSearch);
     $('radarZoomOut').addEventListener('click', () => changeZoom(-0.15));
     $('radarZoomIn').addEventListener('click', () => changeZoom(0.15));
