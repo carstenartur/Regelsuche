@@ -101,6 +101,9 @@ jobs:
             -Dregelsuche.releasePreparation.increment="$INCREMENT" test
           echo "source_commit=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
 
+      - name: Verify software citations and Zenodo references
+        run: mvn --batch-mode --no-transfer-progress -pl maven-build-contract -am -Dtest=MavenCitationTest test
+
       - name: Validate curated release notes
         env:
           VERSION: ${{ steps.versions.outputs.version }}
