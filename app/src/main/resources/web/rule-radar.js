@@ -509,6 +509,14 @@
         });
     }
 
+    function invalidateSearchOnInput() {
+        if (state.searchSequence === 0) { return; }
+        ++state.searchSequence;
+        state.search = null;
+        renderSearchGraph();
+        $('radarSearchSummary').textContent = 'Suchparameter geändert. Suchgraph erneut erzeugen.';
+    }
+
     function renderSearchGraph() {
         const host = $('radarSearchGraph');
         const result = state.search;
@@ -552,6 +560,13 @@
     $('radarApply').addEventListener('click', applySelected);
     $('radarAssumptionAck').addEventListener('change', syncApplyButton);
     $('radarRunSearch').addEventListener('click', runSearch);
+    ['radarExpression', 'radarGoal', 'radarMaxPerNode', 'radarMaxTotal', 'radarAssumptions',
+        'radarSearchDepth', 'radarSearchStates', 'radarSearchMoves'].forEach(id => {
+        $(id).addEventListener('input', invalidateSearchOnInput);
+    });
+    ['radarKnowledgeProfile', 'radarMacroStatus', 'radarPlugins', 'radarMacros', 'radarRejected'].forEach(id => {
+        $(id).addEventListener('change', invalidateSearchOnInput);
+    });
     $('radarZoomOut').addEventListener('click', () => changeZoom(-0.15));
     $('radarZoomIn').addEventListener('click', () => changeZoom(0.15));
     inspect();

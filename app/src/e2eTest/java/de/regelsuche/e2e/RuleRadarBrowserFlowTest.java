@@ -187,28 +187,7 @@ class RuleRadarBrowserFlowTest {
         page.locator("#radarSearchDepth").fill("1");
         page.locator("#radarSearchStates").fill("4");
         page.locator("#radarSearchMoves").fill("8");
-        page.evaluate("""
-            () => {
-                const originalFetch = window.fetch;
-                window.pendingRadarSearches = [];
-                window.fetch = (url, options) => {
-                    if (url !== '/api/rule-radar/search') return originalFetch(url, options);
-                    const request = {ready:false};
-                    window.pendingRadarSearches.push(request);
-                    return new Promise((resolve, reject) => {
-                        originalFetch(url, options).then(async response => {
-                            const body = await response.text();
-                            request.ok = response.ok;
-                            request.release = () => resolve(new Response(body, {
-                                status:response.status, statusText:response.statusText
-                            }));
-                            request.fail = () => reject(new Error('controlled search failure'));
-                            request.ready = true;
-                        }).catch(reject);
-                    });
-                };
-            }
-            """);
+        delayRadarSearchResponses();
 
         startDelayedRadarSearch("(y + 1)^2 + 0", 0);
         startDelayedRadarSearch("(z + 1)^2 + 0", 1);
@@ -241,6 +220,74 @@ class RuleRadarBrowserFlowTest {
         releaseRadarSearch(5, false);
         page.waitForSelector("#radarSearchGraph .radar-search-state");
         assertTrue(page.locator("#radarSearchGraph").innerText().contains("y"));
+    }
+
+    @Test
+    void editingSearchInputsInvalidatesPendingAndCompletedGraphs() {
+        page.locator("#radarSearchDepth").fill("1");
+        page.locator("#radarSearchStates").fill("4");
+        page.locator("#radarSearchMoves").fill("8");
+        delayRadarSearchResponses();
+
+        startDelayedRadarSearch("(y + 1)^2 + 0", 0);
+        page.locator("#radarExpression").fill("(z + 1)^2 + 0");
+        assertSearchInvalidated();
+        releaseRadarSearch(0, false);
+        assertSearchInvalidated();
+
+        startDelayedRadarSearch("(z + 1)^2 + 0", 1);
+        page.locator("#radarAssumptions").fill("z != 0");
+        assertSearchInvalidated();
+        releaseRadarSearch(1, true);
+        assertSearchInvalidated();
+
+        startDelayedRadarSearch("(z + 1)^2 + 0", 2);
+        releaseRadarSearch(2, false);
+        page.waitForSelector("#radarSearchGraph .radar-search-state");
+        page.locator("#radarSearchDepth").fill("2");
+        assertSearchInvalidated();
+
+        startDelayedRadarSearch("(z + 1)^2 + 0", 3);
+        releaseRadarSearch(3, false);
+        page.waitForSelector("#radarSearchGraph .radar-search-state");
+        page.locator("#radarKnowledgeProfile").selectOption("ALL");
+        assertSearchInvalidated();
+
+        page.locator("#radarKnowledgeProfile").selectOption("CORE");
+        startDelayedRadarSearch("(z + 1)^2 + 0", 4);
+        releaseRadarSearch(4, false);
+        page.waitForSelector("#radarSearchGraph .radar-search-state");
+        assertTrue(page.locator("#radarSearchGraph").innerText().contains("z"));
+    }
+
+    private void assertSearchInvalidated() {
+        assertTrue(page.locator("#radarSearchSummary").innerText().contains("Suchgraph erneut erzeugen"));
+        assertEquals(0, page.locator("#radarSearchGraph button").count());
+    }
+
+    private void delayRadarSearchResponses() {
+        page.evaluate("""
+            () => {
+                const originalFetch = window.fetch;
+                window.pendingRadarSearches = [];
+                window.fetch = (url, options) => {
+                    if (url !== '/api/rule-radar/search') return originalFetch(url, options);
+                    const request = {ready:false};
+                    window.pendingRadarSearches.push(request);
+                    return new Promise((resolve, reject) => {
+                        originalFetch(url, options).then(async response => {
+                            const body = await response.text();
+                            request.ok = response.ok;
+                            request.release = () => resolve(new Response(body, {
+                                status:response.status, statusText:response.statusText
+                            }));
+                            request.fail = () => reject(new Error('controlled search failure'));
+                            request.ready = true;
+                        }).catch(reject);
+                    });
+                };
+            }
+            """);
     }
 
     private void startDelayedRadarSearch(String expression, int index) {
