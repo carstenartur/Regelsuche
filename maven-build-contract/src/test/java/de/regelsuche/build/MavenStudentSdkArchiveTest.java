@@ -11,6 +11,7 @@ import java.time.LocalDateTime;
 import java.time.Duration;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 import java.util.Set;
 import java.util.concurrent.TimeUnit;
 import java.util.zip.ZipEntry;
@@ -21,6 +22,48 @@ import org.junit.jupiter.api.condition.EnabledIfSystemProperty;
 import org.junit.jupiter.api.io.TempDir;
 
 class MavenStudentSdkArchiveTest {
+    @Test void archivedGeneratorProducesIndependentMavenStartersWithoutCheckoutWrapper(@TempDir Path temp) throws Exception {
+        Path root = MavenPomTestSupport.repositoryRoot();
+        String python = System.getProperty("os.name").toLowerCase(Locale.ROOT).contains("windows") ? "python" : "python3";
+        for (String version : List.of("0.5.4", "0.5.4-SNAPSHOT")) {
+            Path work = Files.createDirectory(temp.resolve(version));
+            Path archive = work.resolve("sdk.zip");
+            StudentSdkArchive.create(root, fixture(root, work, version), version, archive);
+            Path extracted = work.resolve("extracted");
+            StudentSdkMavenConsumers.extract(archive, version, extracted);
+            // Existing packaged Gradle consumers still need these delivered files.
+            // Removing them only from this temporary tree proves that the new generator does not.
+            for (String name : List.of("gradlew", "gradlew.bat", "gradle/wrapper/gradle-wrapper.jar",
+                    "gradle/wrapper/gradle-wrapper.properties")) {
+                assertTrue(Files.isRegularFile(extracted.resolve(name)));
+                Files.delete(extracted.resolve(name));
+            }
+            Path generated = work.resolve("generated");
+            Path log = work.resolve("generator.log");
+            var process = new ProcessBuilder(python, "-B", extracted.resolve("scripts/create-student-discovery-domain.py").toString(),
+                "--repository-root", extracted.toString(), "--output", generated.toString(), "--package", "org.example.generated",
+                "--project-name", "generated-regelsuche-domain", "--domain-id", "generated-geometric-sequence",
+                "--provider-id", "generated-geometric-sequence-provider").directory(work.toFile())
+                .redirectErrorStream(true).redirectOutput(log.toFile()).start();
+            try {
+                assertTrue(process.waitFor(30, TimeUnit.SECONDS), "archived starter generator timed out");
+                assertEquals(0, process.exitValue(), Files.readString(log));
+            } finally {
+                if (process.isAlive()) process.destroyForcibly();
+            }
+            var manifest = StudentSdkArchive.JSON.readTree(generated.resolve("regelsuche-starter.json").toFile());
+            assertEquals("regelsuche.student-discovery-starter/v2", manifest.required("schema").textValue());
+            assertEquals("MAVEN", manifest.required("buildTool").textValue());
+            var properties = MavenPomTestSupport.directChild(MavenPomTestSupport.parse(generated.resolve("pom.xml")).getDocumentElement(), "properties");
+            assertEquals(version, MavenPomTestSupport.directChildText(properties, "regelsuche.version"));
+            assertEquals(Boolean.toString(version.endsWith("-SNAPSHOT")),
+                MavenPomTestSupport.directChildText(properties, "regelsuche.snapshots.enabled"));
+            for (String name : List.of("gradlew", "gradlew.bat", "gradle", "build.gradle", "settings.gradle")) {
+                assertFalse(Files.exists(generated.resolve(name)), "generated Maven starter retains " + name);
+            }
+        }
+    }
+
     @Test void archiveCarriesTheCompleteCheckedMathConsumer(@TempDir Path temp) throws Exception {
         Path root = MavenPomTestSupport.repositoryRoot();
         Path archive = temp.resolve("sdk.zip");

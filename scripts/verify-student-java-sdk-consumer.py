@@ -12,6 +12,7 @@ from pathlib import Path
 import shutil
 import subprocess
 import sys
+import xml.etree.ElementTree as ET
 from typing import Callable, Mapping
 from student_sdk_source import current_sdk_consumer_files
 
@@ -52,7 +53,13 @@ GENERATED_PACKAGE = "org.example.generated"
 GENERATED_PROJECT = "generated-regelsuche-domain"
 GENERATED_DOMAIN = "generated-geometric-sequence"
 GENERATED_PROVIDER = "generated-geometric-sequence-provider"
-GENERATED_GRADLE_WRAPPER = "9.9.3"
+GENERATED_MAVEN_RANGE = "[3.9.9,4)"
+MAVEN_NAMESPACE = "http://maven.apache.org/POM/4.0.0"
+DISCOVERY_RUNTIME_MODULES = frozenset((
+    "regelsuche-core", "regelsuche-egraph", "regelsuche-search", "regelsuche-validation",
+    "regelsuche-discovery", "regelsuche-discovery-sdk", "regelsuche-extension-api",
+    "regelsuche-measurement-core", "regelsuche-math-algorithms", "regelsuche-solver-ir",
+))
 
 
 def run(
@@ -230,19 +237,120 @@ def require_output(execution: str, expected: tuple[str, ...], label: str) -> Non
             raise RuntimeError(f"{label} output has an invalid or ambiguous catalog hash")
 
 
+def verify_generated_maven_runtime(consumer: Path, repository: Path, version: str) -> str:
+    """Keep the former exact Gradle runtime boundary and bind executed SDK bytes."""
+    graph = (consumer / "target/runtime-dependencies.tgf").read_text(encoding="utf-8")
+    lines = graph.splitlines()
+    if "#" not in lines:
+        raise RuntimeError("generated starter Maven runtime graph is invalid")
+    modules: set[str] = set()
+    jars: set[str] = set()
+    for line in lines[1:lines.index("#")]:
+        coordinate = line.partition(" ")[2].split(":")
+        if len(coordinate) != 5 or coordinate[2] != "jar":
+            raise RuntimeError(f"unsupported generated starter runtime coordinate: {line}")
+        group, artifact, _, resolved_version, scope = coordinate
+        if scope not in ("compile", "runtime"):
+            raise RuntimeError(f"unexpected generated starter runtime scope: {scope}")
+        name = f"{artifact}-{resolved_version}.jar"
+        binary = consumer / "target/dependency" / name
+        if name in jars or binary.is_symlink() or not binary.is_file():
+            raise RuntimeError(f"missing or duplicate generated starter runtime JAR: {name}")
+        jars.add(name)
+        if artifact.startswith("regelsuche-"):
+            if group != "io.github.carstenartur" or resolved_version != version or artifact in modules:
+                raise RuntimeError(f"generated starter resolved a different SDK namespace/version: {line}")
+            modules.add(artifact)
+            packaged = repository / "io/github/carstenartur" / artifact / version / name
+            if packaged.is_symlink() or not packaged.is_file() or sha256(binary) != sha256(packaged):
+                raise RuntimeError(f"generated starter did not execute packaged SDK bytes: {name}")
+    if modules != DISCOVERY_RUNTIME_MODULES:
+        raise RuntimeError(f"unexpected generated starter SDK runtime modules: {sorted(modules)}")
+    copied = {path.name for path in (consumer / "target/dependency").glob("*.jar")}
+    if copied != jars:
+        raise RuntimeError("generated starter copied runtime differs from its Maven graph")
+    return graph
+
+
+def verify_generated_maven_tests(consumer: Path) -> None:
+    cases: set[tuple[str, str]] = set()
+    for report in (consumer / "target/surefire-reports").glob("TEST-*.xml"):
+        tree = ET.parse(report).getroot()
+        if any(next(tree.iter(name), None) is not None for name in ("failure", "error", "skipped")):
+            raise RuntimeError("generated starter has unsuccessful Maven tests")
+        for case in tree.iter("testcase"):
+            identity = (case.get("classname", ""), case.get("name", ""))
+            if identity in cases or not all(identity):
+                raise RuntimeError("generated starter has duplicate or unnamed Maven tests")
+            cases.add(identity)
+    expected = {
+        (f"{GENERATED_PACKAGE}.GeometricSequenceDomainTest", name) for name in (
+            "confirmsTheHeldOutMultiplierAndRetainsEarlierCounterexamples", "refutesAnIncompatibleHoldout",
+            "exposesBudgetExhaustionInsteadOfReturningAPartialSuccess", "providerIsDiscoveredWithoutApplicationInternals")
+    } | {
+        (f"{GENERATED_PACKAGE}.GeometricSequenceTypedInputTest", name) for name in (
+            "typedAndSerializedInputsHaveIdenticalEvidence", "typedInputRetainsRefutationAndBudgetSemantics",
+            "codecPreservesLegacyPayloadAndTheDocumentedDefault", "rejectsUnknownMalformedDuplicateAndTruncatedFields",
+            "rejectsTrailingEmptyFields")
+    }
+    if cases != expected:
+        raise RuntimeError(f"generated starter must execute all nine registered tests: {sorted(cases)}")
+
+
+def execute_maven_starter(maven: str, consumer: Path, repository: Path, version: str,
+                          local_repository: Path, *, external_cache: Path | None = None) -> tuple[str, str, list[str]]:
+    if local_repository.exists() or local_repository.is_symlink():
+        raise RuntimeError("generated starter Maven cache must initially be absent")
+    local_repository.mkdir(parents=True)
+    settings = consumer / "verification-settings.xml"
+    empty = consumer / "verification-global-settings.xml"
+    empty.write_text('<settings xmlns="http://maven.apache.org/SETTINGS/1.2.0"/>\n', encoding="utf-8")
+    if external_cache is None:
+        settings.write_bytes(empty.read_bytes())
+    else:
+        url = external_cache.as_uri().replace("&", "&amp;")
+        policy = (f"<id>sdk-external-stage</id><url>{url}</url>"
+                  "<releases><enabled>true</enabled><checksumPolicy>fail</checksumPolicy></releases>"
+                  "<snapshots><enabled>false</enabled></snapshots>")
+        settings.write_text('<settings xmlns="http://maven.apache.org/SETTINGS/1.2.0"><profiles><profile>'
+            f'<id>sdk-external-stage</id><repositories><repository>{policy}</repository></repositories>'
+            f'<pluginRepositories><pluginRepository>{policy}</pluginRepository></pluginRepositories>'
+            '</profile></profiles><activeProfiles><activeProfile>sdk-external-stage</activeProfile>'
+            '</activeProfiles></settings>\n', encoding="utf-8")
+    environment = {name: "" for name in ("MAVEN_ARGS", "MAVEN_OPTS", "MAVEN_PROJECTBASEDIR",
+                                           "JAVA_TOOL_OPTIONS", "JDK_JAVA_OPTIONS", "_JAVA_OPTIONS")}
+    arguments = [maven, "--batch-mode", "--no-transfer-progress", "--settings", str(settings),
+                 "--global-settings", str(empty), f"-Dmaven.repo.local={local_repository}",
+                 "-DskipTests=false", "-Dmaven.test.skip=false", f"-Dregelsuche.version={version}",
+                 f"-Dregelsuche.repository={repository.as_uri()}",
+                 f"-Dregelsuche.snapshots.enabled={str(version.endswith('-SNAPSHOT')).lower()}"]
+    build = run([*arguments, "clean", "verify"], consumer, environment)
+    verify_generated_maven_tests(consumer)
+    run([*arguments, "org.apache.maven.plugins:maven-dependency-plugin:3.8.1:tree", "-Dscope=runtime",
+         "-DoutputType=tgf", "-DoutputFile=target/runtime-dependencies.tgf"], consumer, environment)
+    dependencies = verify_generated_maven_runtime(consumer, repository, version)
+    forbidden = [marker for marker in FORBIDDEN_RUNTIME_MARKERS if marker in dependencies.lower()]
+    if forbidden:
+        raise RuntimeError(f"generated starter has forbidden runtime dependencies: {forbidden}")
+    execution = run(["java", "-cp", f"target/classes{os.pathsep}target/dependency/*",
+                     f"{GENERATED_PACKAGE}.GeometricSequenceExample"], consumer, environment)
+    return build + "\n" + execution, dependencies, forbidden
+
+
 def verify_generated_project_shape(starter: Path) -> dict:
     manifest_path = starter / "regelsuche-starter.json"
     if not manifest_path.is_file():
         raise RuntimeError("generated starter manifest is missing")
     manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
     expected = {
-        "schema": "regelsuche.student-discovery-starter/v1",
+        "schema": "regelsuche.student-discovery-starter/v2",
         "projectName": GENERATED_PROJECT,
         "package": GENERATED_PACKAGE,
         "domainId": GENERATED_DOMAIN,
         "providerId": GENERATED_PROVIDER,
         "javaFeature": 25,
-        "gradleWrapperVersion": GENERATED_GRADLE_WRAPPER,
+        "buildTool": "MAVEN",
+        "mavenVersionRange": GENERATED_MAVEN_RANGE,
         "sdkArtifact": "io.github.carstenartur:regelsuche-discovery-sdk",
     }
     observed = {key: manifest.get(key) for key in expected}
@@ -251,39 +359,26 @@ def verify_generated_project_shape(starter: Path) -> dict:
             f"generated starter manifest mismatch: expected {expected}, got {observed}"
         )
 
-    required_wrapper_files = (
-        starter / "gradlew",
-        starter / "gradlew.bat",
-        starter / "gradle/wrapper/gradle-wrapper.jar",
-        starter / "gradle/wrapper/gradle-wrapper.properties",
-    )
-    missing_wrapper_files = [
-        path.relative_to(starter).as_posix()
-        for path in required_wrapper_files
-        if path.is_symlink() or not path.is_file()
-    ]
-    if missing_wrapper_files:
-        raise RuntimeError(
-            f"generated starter wrapper is incomplete: {missing_wrapper_files}"
-        )
-    wrapper_properties = required_wrapper_files[-1].read_text(encoding="utf-8")
-    if f"gradle-{GENERATED_GRADLE_WRAPPER}-bin.zip" not in wrapper_properties:
-        raise RuntimeError("generated starter uses the wrong Gradle wrapper version")
-    if "distributionSha256Sum=" not in wrapper_properties:
-        raise RuntimeError("generated starter wrapper lacks a distribution SHA-256")
-
-    build_contract = "\n".join(
-        (starter / name).read_text(encoding="utf-8")
-        for name in ("settings.gradle", "build.gradle")
-    )
-    forbidden_shortcuts = [
-        marker for marker in ("includeBuild(", "project('", 'project("')
-        if marker in build_contract
-    ]
-    if forbidden_shortcuts:
-        raise RuntimeError(
-            f"generated starter contains internal build shortcuts: {forbidden_shortcuts}"
-        )
+    for name in ("gradlew", "gradlew.bat", "gradle", "build.gradle", "settings.gradle"):
+        if (starter / name).exists() or (starter / name).is_symlink():
+            raise RuntimeError(f"generated Maven starter retains a Gradle input: {name}")
+    pom = starter / "pom.xml"
+    if pom.is_symlink() or not pom.is_file() or b"<!DOCTYPE" in pom.read_bytes():
+        raise RuntimeError("generated starter Maven POM is missing or unsafe")
+    model = ET.parse(pom).getroot()
+    namespace = {"m": MAVEN_NAMESPACE}
+    if model.tag != f"{{{MAVEN_NAMESPACE}}}project":
+        raise RuntimeError("generated starter Maven POM has an invalid namespace")
+    if any(model.findall(f".//m:{name}", namespace) for name in ("parent", "modules", "systemPath")):
+        raise RuntimeError("generated starter contains internal Maven build shortcuts")
+    expected_fields = {"m:groupId": GENERATED_PACKAGE, "m:artifactId": GENERATED_PROJECT,
+                       "m:properties/m:maven.compiler.release": "25",
+                       "m:properties/m:regelsuche.groupId": "io.github.carstenartur",
+                       "m:repositories/m:repository/m:snapshots/m:enabled": "${regelsuche.snapshots.enabled}"}
+    for field, expected_value in expected_fields.items():
+        values = model.findall(field, namespace)
+        if len(values) != 1 or values[0].text != expected_value:
+            raise RuntimeError(f"generated starter Maven contract differs at {field}")
     return manifest
 
 
@@ -292,6 +387,7 @@ def main() -> int:
     parser.add_argument("--repository-root", type=Path, default=Path.cwd())
     parser.add_argument("--published-repository", type=Path, required=True)
     parser.add_argument("--gradle", default="gradle")
+    parser.add_argument("--maven", default="mvn.cmd" if os.name == "nt" else "mvn")
     parser.add_argument("--external-maven-cache", type=Path)
     parser.add_argument("--publication-mode", choices=("CHECKOUT_OWNED_TASK_DEPENDENCIES", "MAVEN_STAGED_JAVA_ARCHIVE"),
                         default="CHECKOUT_OWNED_TASK_DEPENDENCIES")
@@ -374,14 +470,13 @@ def main() -> int:
         root,
     )
     generated_manifest = verify_generated_project_shape(starter)
-    generated_gradle = starter / ("gradlew.bat" if os.name == "nt" else "gradlew")
-    generated_execution, generated_dependencies, generated_forbidden = execute_consumer(
-        str(generated_gradle),
+    generated_execution, generated_dependencies, generated_forbidden = execute_maven_starter(
+        arguments.maven,
         starter,
         repository,
         version,
-        output / "generated-gradle-user-home",
-        external_arguments=external_arguments,
+        output / "generated-maven-local-repository",
+        external_cache=external_cache,
     )
     require_output(
         generated_execution,
@@ -447,10 +542,10 @@ def main() -> int:
         for name, path in sorted(artifacts.items())
     }
     report = {
-        "schema": "regelsuche.student-java-sdk-consumer-verification/v2",
+        "schema": "regelsuche.student-java-sdk-consumer-verification/v3",
         "sdkVersion": version,
         "publicationMode": arguments.publication_mode,
-        "dependencyCacheMode": "ISOLATED_EMPTY_GRADLE_USER_HOME_PER_CONSUMER",
+        "dependencyCacheMode": "ISOLATED_EMPTY_BUILD_CACHE_PER_CONSUMER",
         "externalDependencySource": "FILTERED_MAVEN_STAGE" if external_cache else "DECLARED_REPOSITORIES",
         "javaFeature": java_feature,
         "externalConsumer": "geometric-sequence-domain-java25",
@@ -460,7 +555,7 @@ def main() -> int:
         "generatedStarter": generated_manifest,
         "progressiveConsumers": progressive,
         "consumerBuildAdaptations": adaptations,
-        "generatedBuildTool": "PINNED_GRADLE_WRAPPER",
+        "generatedBuildTool": "MAVEN",
         "forbiddenRuntimeDependenciesObserved": sorted(
             set(forbidden + generated_forbidden)
         ),
@@ -491,8 +586,8 @@ def main() -> int:
         f"- Generated project: `{GENERATED_PROJECT}`\n"
         f"- Generated package: `{GENERATED_PACKAGE}`\n"
         f"- Generated provider: `{GENERATED_PROVIDER}`\n"
-        f"- Generated Gradle wrapper: `{GENERATED_GRADLE_WRAPPER}`\n"
-        "- Generated project built through its wrapper without modification: `yes`\n"
+        f"- Generated Maven version range: `{GENERATED_MAVEN_RANGE}`\n"
+        "- Generated project built through its Maven POM without modification: `yes`\n"
         "- App/Spring/Hibernate/Persistence dependencies: none observed\n"
         "- Result: `success`\n"
     )

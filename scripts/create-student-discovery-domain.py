@@ -7,18 +7,13 @@ import argparse
 import json
 import re
 import shutil
-import stat
 import tempfile
+import xml.etree.ElementTree as ET
 from pathlib import Path
 
 SOURCE_RELATIVE = Path("examples/external-consumers/geometric-sequence-domain-java25")
-WRAPPER_FILES = (
-    Path("gradlew"),
-    Path("gradlew.bat"),
-    Path("gradle/wrapper/gradle-wrapper.jar"),
-    Path("gradle/wrapper/gradle-wrapper.properties"),
-)
-GRADLE_WRAPPER_VERSION = "9.9.3"
+POM_NAMESPACE = "http://maven.apache.org/POM/4.0.0"
+MAVEN_VERSION_RANGE = "[3.9.9,4)"
 PACKAGE_SEGMENT = re.compile(r"[a-z][a-z0-9_]*\Z")
 SLUG = re.compile(r"[a-z][a-z0-9-]*\Z")
 JAVA_KEYWORDS = {
@@ -70,39 +65,58 @@ def replace_text(path: Path, replacements: tuple[tuple[str, str], ...]) -> None:
     path.write_text(value, encoding="utf-8")
 
 
-def validate_wrapper(repository_root: Path) -> None:
-    for relative in WRAPPER_FILES:
-        source = repository_root / relative
-        if source.is_symlink() or not source.is_file():
-            fail(f"pinned Gradle wrapper file is missing or unsafe: {source}")
-    properties = (repository_root / WRAPPER_FILES[-1]).read_text(encoding="utf-8")
-    parsed: dict[str, str] = {}
-    for line in properties.splitlines():
-        if not line.strip() or line.lstrip().startswith(("#", "!")):
-            continue
-        key, separator, value = line.partition("=")
-        key = key.strip()
-        if key not in ("distributionUrl", "distributionSha256Sum"):
-            continue
-        if not separator or key in parsed:
-            fail(f"Gradle wrapper property must occur exactly once: {key}")
-        parsed[key] = value.strip()
-    expected = ("https://services.gradle.org/distributions/"
-                f"gradle-{GRADLE_WRAPPER_VERSION}-bin.zip")
-    if parsed.get("distributionUrl", "").replace(r"\:", ":") != expected:
-        fail(f"Gradle wrapper distribution must be {expected}")
-    if not re.fullmatch(r"[0-9a-f]{64}", parsed.get("distributionSha256Sum", "")):
-        fail("Gradle wrapper must pin a lowercase 64-digit distribution SHA-256")
+def maven_template(path: Path) -> ET.Element:
+    data = path.read_bytes()
+    if b"<!DOCTYPE" in data:
+        fail("starter Maven POM must not declare a DTD")
+    try:
+        model = ET.fromstring(data)
+    except ET.ParseError as error:
+        fail(f"starter Maven POM is invalid: {error}")
+    if model.tag != f"{{{POM_NAMESPACE}}}project":
+        fail("starter Maven POM must use the Maven project namespace")
+    if any(next(model.iter(f"{{{POM_NAMESPACE}}}{name}"), None) is not None for name in ("parent", "modules", "systemPath")):
+        fail("starter Maven POM must be an independent consumer")
+    properties = model.findall(f"{{{POM_NAMESPACE}}}properties")
+    if len(properties) != 1:
+        fail("starter Maven POM must declare one properties section")
+    for name in ("maven.compiler.release", "regelsuche.groupId", "regelsuche.version", "regelsuche.repository"):
+        values = properties[0].findall(f"{{{POM_NAMESPACE}}}{name}")
+        if len(values) != 1 or not values[0].text:
+            fail(f"starter Maven POM must declare one {name}")
+    if properties[0].findtext(f"{{{POM_NAMESPACE}}}maven.compiler.release") != "25":
+        fail("starter Maven POM must compile for Java 25")
+    if properties[0].findtext(f"{{{POM_NAMESPACE}}}regelsuche.groupId") != "io.github.carstenartur":
+        fail("starter Maven POM must use the public SDK namespace")
+    sdk = [dependency for dependency in model.findall(f"{{{POM_NAMESPACE}}}dependencies/{{{POM_NAMESPACE}}}dependency")
+           if dependency.findtext(f"{{{POM_NAMESPACE}}}artifactId") == "regelsuche-discovery-sdk"]
+    if len(sdk) != 1 or sdk[0].findtext(f"{{{POM_NAMESPACE}}}groupId") != "${regelsuche.groupId}":
+        fail("starter Maven POM must consume the public discovery SDK")
+    if len(properties[0].findall(f"{{{POM_NAMESPACE}}}regelsuche.snapshots.enabled")) > 1:
+        fail("starter Maven POM has duplicate snapshot configuration")
+    snapshots = model.findall(f"{{{POM_NAMESPACE}}}repositories/{{{POM_NAMESPACE}}}repository/"
+                              f"{{{POM_NAMESPACE}}}snapshots/{{{POM_NAMESPACE}}}enabled")
+    if len(snapshots) != 1:
+        fail("starter Maven POM must declare its SDK repository snapshot policy")
+    return model
 
 
-def copy_wrapper(repository_root: Path, output: Path) -> None:
-    for relative in WRAPPER_FILES:
-        target = output / relative
-        target.parent.mkdir(parents=True, exist_ok=True)
-        shutil.copy2(repository_root / relative, target)
-    unix_launcher = output / "gradlew"
-    unix_launcher.chmod(unix_launcher.stat().st_mode
-                        | stat.S_IXUSR | stat.S_IXGRP | stat.S_IXOTH)
+def configure_maven_project(path: Path) -> None:
+    model = maven_template(path)
+    properties = model.find(f"{{{POM_NAMESPACE}}}properties")
+    snapshot_property = f"{{{POM_NAMESPACE}}}regelsuche.snapshots.enabled"
+    values = properties.findall(snapshot_property)
+    if len(values) > 1:
+        fail("starter Maven POM has duplicate snapshot configuration")
+    value = values[0] if values else ET.SubElement(properties, snapshot_property)
+    value.text = str(properties.findtext(f"{{{POM_NAMESPACE}}}regelsuche.version").endswith("-SNAPSHOT")).lower()
+    snapshots = model.findall(f"{{{POM_NAMESPACE}}}repositories/{{{POM_NAMESPACE}}}repository/"
+                              f"{{{POM_NAMESPACE}}}snapshots/{{{POM_NAMESPACE}}}enabled")
+    if len(snapshots) != 1:
+        fail("starter Maven POM must declare its SDK repository snapshot policy")
+    snapshots[0].text = "${regelsuche.snapshots.enabled}"
+    ET.register_namespace("", POM_NAMESPACE)
+    path.write_text(ET.tostring(model, encoding="unicode") + "\n", encoding="utf-8")
 
 
 def relocate_package(output: Path, source_set: str, package_name: str) -> None:
@@ -145,7 +159,7 @@ def generate(
     for path in source.rglob("*"):
         if path.is_symlink():
             fail(f"starter source must not contain symlinks: {path}")
-    required = [source / name for name in ("build.gradle", "settings.gradle", "README.md")]
+    required = [source / name for name in ("pom.xml", "README.md")]
     for path in required:
         if not path.is_file():
             fail(f"starter source file is missing: {path}")
@@ -153,12 +167,12 @@ def generate(
         old = source / "src" / source_set / "java" / "example"
         if not old.is_dir() or not list(old.rglob("*.java")):
             fail(f"starter source package is missing or empty: {old}")
-    validate_wrapper(repository_root)
+    maven_template(source / "pom.xml")
 
     output.parent.mkdir(parents=True, exist_ok=True)
     shutil.copytree(source, output,
-                    ignore=shutil.ignore_patterns("build", ".gradle", "repository", "target"))
-    copy_wrapper(repository_root, output)
+                    ignore=shutil.ignore_patterns("build", ".gradle", "repository", "target", "gradle",
+                                                  "gradlew", "gradlew.bat", "*.gradle", "*.gradle.kts"))
     for source_set in ("main", "test"):
         relocate_package(output, source_set, package_name)
 
@@ -174,30 +188,39 @@ def generate(
         ("<artifactId>geometric-sequence-domain</artifactId>",
          f"<artifactId>{project_name}</artifactId>"),
         ("file://${project.basedir}/../../../repository", "file://${project.basedir}/repository"),
-        ("rootProject.name = 'regelsuche-geometric-sequence-example'",
-         f"rootProject.name = '{project_name}'"),
         ("# Geometric sequence discovery domain", f"# {project_name} — Regelsuche discovery starter"),
-        ("\ngradle clean test run", "\n./gradlew clean test run"),
     )
-    text_files = [output / "build.gradle", output / "settings.gradle",
-                  output / "README.md", *sorted((output / "src").rglob("*.java"))]
-    if (output / "pom.xml").is_file():
-        text_files.append(output / "pom.xml")
+    text_files = [output / "pom.xml", *sorted((output / "src").rglob("*.java"))]
     for path in text_files:
         replace_text(path, replacements)
+    configure_maven_project(output / "pom.xml")
+    (output / "README.md").write_text(
+        f"# {project_name} — Regelsuche discovery starter\n\n"
+        "Use JDK 25 and Maven 3.9.9 or newer in the 3.x line.\n\n"
+        "```sh\nmvn --batch-mode --no-transfer-progress clean verify\n"
+        f'java -cp "target/classes:target/dependency/*" {package_name}.GeometricSequenceExample\n```\n\n'
+        "The POM retains the template's SDK version. For an SDK archive, point\n"
+        "`-Dregelsuche.repository=file:///absolute/path/to/repository` at its extracted repository.\n"
+        "To verify a different SDK version, pass `-Dregelsuche.version=<version>`;\n"
+        "a development snapshot also needs `-Dregelsuche.snapshots.enabled=true`.\n"
+        "On Windows use `;` between the Java classpath entries.\n\n"
+        "The tests exercise confirmed and refuted candidates, exhausted budgets,\n"
+        "ServiceLoader discovery, and the content-addressed evidence.\n",
+        encoding="utf-8")
     service = output / ("src/main/resources/META-INF/services/"
                         "de.regelsuche.sdk.discovery.DiscoveryDomainProvider")
     service.parent.mkdir(parents=True, exist_ok=True)
     service.write_text(f"{package_name}.GeometricSequenceDomainProvider\n", encoding="utf-8")
     manifest = {
-        "schema": "regelsuche.student-discovery-starter/v1",
+        "schema": "regelsuche.student-discovery-starter/v2",
         "template": SOURCE_RELATIVE.as_posix(),
         "projectName": project_name,
         "package": package_name,
         "domainId": domain_id,
         "providerId": provider_id,
         "javaFeature": 25,
-        "gradleWrapperVersion": GRADLE_WRAPPER_VERSION,
+        "buildTool": "MAVEN",
+        "mavenVersionRange": MAVEN_VERSION_RANGE,
         "sdkArtifact": "io.github.carstenartur:regelsuche-discovery-sdk",
     }
     (output / "regelsuche-starter.json").write_text(
@@ -218,7 +241,7 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--package", dest="package_name", default="org.example.discovery",
                         help="lowercase Java package for the generated sources")
     parser.add_argument("--project-name", default="my-regelsuche-domain",
-                        help="Gradle root project name")
+                        help="Maven artifact ID for the generated project")
     parser.add_argument("--domain-id", default="my-discovery-domain",
                         help="stable Regelsuche discovery-domain identifier")
     parser.add_argument("--provider-id", default="my-discovery-provider",
@@ -234,9 +257,10 @@ def main() -> int:
     print(f"package={arguments.package_name}")
     print(f"domainId={arguments.domain_id}")
     print(f"providerId={arguments.provider_id}")
-    print(f"gradleWrapper={GRADLE_WRAPPER_VERSION}")
-    print("next=./gradlew clean test run "
-          "-PregelsucheRepository=/path/to/sdk-repository -PregelsucheVersion=<version>")
+    print(f"maven={MAVEN_VERSION_RANGE}")
+    print("next=mvn --batch-mode --no-transfer-progress clean verify "
+          "-Dregelsuche.repository=file:///path/to/sdk-repository -Dregelsuche.version=<version> "
+          "-Dregelsuche.snapshots.enabled=true")
     return 0
 
 

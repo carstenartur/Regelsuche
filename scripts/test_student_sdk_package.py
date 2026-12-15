@@ -1,16 +1,19 @@
-"""SDK artifact completeness, reproducibility and release reactor coverage."""
+"""SDK artifact completeness and reproducibility.
+
+Release reactor coverage belongs to MavenReleaseWorkflowContractTest in
+maven-build-contract; the retired Python step-name parser was not authoritative.
+"""
 import importlib.util
 import json
 import hashlib
 import os
 from pathlib import Path
-import re
-import shlex
 import shutil
 import subprocess
 import sys
 import tempfile
 import unittest
+from unittest.mock import patch
 import zipfile
 import xml.etree.ElementTree as ET
 
@@ -19,53 +22,19 @@ package = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(package)
 
 
-class MavenReleaseWorkflowContractTest(unittest.TestCase):
-    def test_isolated_release_reactor_installs_every_packaged_sdk_module(self):
-        root = Path(__file__).resolve().parents[1]
-        workflow = (root / '.github/workflows/release.yml').read_text()
-        step = re.search(
-            r'^      - name: Build independent Java SDK distribution\n.*?(?=^      - name: |\Z)',
-            workflow, re.MULTILINE | re.DOTALL).group()
-        command = re.search(r'^\s*mvn (.+?)(?<!\\)\n', step, re.MULTILINE | re.DOTALL).group(1)
-        arguments = shlex.split(command.replace('\\\n', ' '))
-        selections = [arguments[index + 1] for index, value in enumerate(arguments)
-                      if value in ('-pl', '--projects')]
-        self.assertEqual(1, len(selections), 'SDK release must select its isolated reactor')
-        selected = set(selections[0].split(','))
-
-        namespace = {'m': 'http://maven.apache.org/POM/4.0.0'}
-        parent = ET.parse(root / 'pom.xml').getroot()
-        models = {parent.findtext('m:artifactId', namespaces=namespace): parent}
-        for module in parent.findall('m:modules/m:module', namespace):
-            model = ET.parse(root / module.text / 'pom.xml').getroot()
-            models[model.findtext('m:artifactId', namespaces=namespace)] = model
-        self.assertFalse(selected - models.keys(), 'SDK release selects unknown reactor modules')
-
-        installed = set()
-        pending = list(selected)
-        while pending:
-            module = pending.pop()
-            if module in installed:
-                continue
-            installed.add(module)
-            if '-am' in arguments or '--also-make' in arguments:
-                model = models[module]
-                dependencies = model.findall('m:dependencies/m:dependency', namespace)
-                dependencies += model.findall('m:parent', namespace)
-                for dependency in dependencies:
-                    if dependency.findtext('m:groupId', namespaces=namespace) == 'io.github.carstenartur':
-                        owner = dependency.findtext('m:artifactId', namespaces=namespace)
-                        if owner in models:
-                            pending.append(owner)
-
-        policy = json.loads((root / 'config/sdk/public-api.json').read_text())
-        required = set(policy['modules']) | {'regelsuche-bom', 'regelsuche-parent'}
-        self.assertFalse(required - installed,
-                         'Isolated Maven release omits packaged SDK artifacts: '
-                         + ', '.join(sorted(required - installed)))
-
 
 class SdkPackageTest(unittest.TestCase):
+    def test_archive_preserves_unix_modes_even_with_a_windows_zipinfo_default(self):
+        output = self.root / 'windows-host.zip'
+        with patch.object(zipfile.sys, 'platform', 'win32'):
+            package.package(self.root, self.repo, self.version, output)
+        with zipfile.ZipFile(output) as archive:
+            prefix = f'regelsuche-sdk-{self.version}/'
+            for entry in archive.infolist():
+                self.assertEqual(3, entry.create_system)
+                expected = 0o100755 if entry.filename == prefix + 'gradlew' else 0o100644
+                self.assertEqual(expected, entry.external_attr >> 16)
+
     def setUp(self):
         self.temporary = tempfile.TemporaryDirectory()
         self.addCleanup(self.temporary.cleanup)

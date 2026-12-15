@@ -36,7 +36,7 @@ class MavenSdkEvidenceRetentionContractTest {
     );
     private static final List<String> EXCLUDED = List.of(
         "!build/reports/student-java-sdk/isolated-gradle-user-home/**",
-        "!build/reports/student-java-sdk/generated-gradle-user-home/**",
+        "!build/reports/student-java-sdk/generated-maven-local-repository/**",
         "!build/reports/student-java-sdk/hello-rule-java25-gradle-cache/**",
         "!build/reports/student-java-sdk/finite-difference-domain-java25-gradle-cache/**",
         "!build/reports/student-java-sdk/solver-adapter-java25-gradle-cache/**",

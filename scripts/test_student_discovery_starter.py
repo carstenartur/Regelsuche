@@ -51,6 +51,7 @@ class StudentDiscoveryStarterTest(unittest.TestCase):
         self.write(self.source / "build.gradle", "mainClass = 'example.GeometricSequenceExample'\n")
         self.write(self.source / "settings.gradle",
                    "rootProject.name = 'regelsuche-geometric-sequence-example'\n")
+        self.write(self.source / "pom.xml", (SCRIPT.parent.parent / starter.SOURCE_RELATIVE / "pom.xml").read_text())
         self.write(self.source / "README.md", "# Geometric sequence discovery domain\n"
                    "```bash\ngradle clean test run\n```\n")
         for source_set in ("main", "test"):
@@ -58,13 +59,6 @@ class StudentDiscoveryStarterTest(unittest.TestCase):
                        'package example;\nclass Example {\n'
                        ' String domain = "example-geometric-sequence";\n'
                        ' String provider = "example-geometric-sequence-provider";\n}\n')
-        for relative in starter.WRAPPER_FILES:
-            self.write(self.repository / relative, "fixture-only-wrapper\n")
-        self.properties = self.repository / starter.WRAPPER_FILES[-1]
-        self.write(self.properties,
-                   "distributionUrl=https\\://services.gradle.org/distributions/"
-                   f"gradle-{starter.GRADLE_WRAPPER_VERSION}-bin.zip\n"
-                   "distributionSha256Sum=" + "a" * 64 + "\n")
 
     @staticmethod
     def write(path, content):
@@ -91,7 +85,7 @@ class StudentDiscoveryStarterTest(unittest.TestCase):
     def test_custom_package_and_provider(self):
         self.assert_generated("org.example.generated")
 
-    def test_checkout_wrapper_generates_a_project_accepted_by_the_consumer_gate(self):
+    def test_checkout_generates_a_maven_project_accepted_by_the_consumer_gate(self):
         repository = SCRIPT.resolve().parent.parent
         consumer_spec = importlib.util.spec_from_file_location(
             "student_consumer", SCRIPT.with_name("verify-student-java-sdk-consumer.py")
@@ -107,10 +101,9 @@ class StudentDiscoveryStarterTest(unittest.TestCase):
         except SystemExit as error:
             self.fail(f"the maintained checkout cannot generate its own starter: {error}")
         manifest = consumer.verify_generated_project_shape(self.output)
-        self.assertEqual("9.9.3", manifest["gradleWrapperVersion"])
-        for relative in starter.WRAPPER_FILES:
-            self.assertEqual((repository / relative).read_bytes(),
-                             (self.output / relative).read_bytes())
+        self.assertEqual("regelsuche.student-discovery-starter/v2", manifest["schema"])
+        self.assertEqual("MAVEN", manifest["buildTool"])
+        self.assertEqual("[3.9.9,4)", manifest["mavenVersionRange"])
 
     def test_original_package_is_a_valid_choice(self):
         self.assert_generated("example")
@@ -126,7 +119,7 @@ class StudentDiscoveryStarterTest(unittest.TestCase):
         java = next((self.output / "src/main/java").rglob("*.java")).read_text()
         self.assertIn(f'"{domain}"', java)
         self.assertIn(f'"{provider}"', java)
-        self.assertIn(f"rootProject.name = '{project}'", (self.output / "settings.gradle").read_text())
+        self.assertIn(f"<artifactId>{project}</artifactId>", (self.output / "pom.xml").read_text())
 
     def test_java_keywords_literals_and_invalid_segments_fail_before_writing(self):
         for package in ("a.class", "a.true", "a.false", "a.null", "", "a..b", "a.1b", "a/b"):
@@ -183,29 +176,30 @@ class StudentDiscoveryStarterTest(unittest.TestCase):
             self.generate(output=output)
         self.assertFalse(output.exists())
 
-    def test_missing_wrapper_fails_before_writing(self):
-        (self.repository / starter.WRAPPER_FILES[2]).unlink()
+    def test_missing_maven_template_fails_before_writing(self):
+        (self.source / "pom.xml").unlink()
         with self.assertRaises(SystemExit):
             self.generate()
         self.assertFalse(self.output.exists())
 
-    def test_wrapper_checksum_must_be_real_configuration_not_a_comment(self):
-        original = self.properties.read_text()
-        for value in (original.replace("distributionSha256Sum=", "# distributionSha256Sum="),
-                      original.replace("a" * 64, ""),
-                      original.replace("a" * 64, "A" * 64),
-                      original + "distributionSha256Sum=" + "b" * 64 + "\n"):
-            self.properties.write_text(value)
+    def test_invalid_or_internal_maven_template_fails_before_writing(self):
+        pom = self.source / "pom.xml"
+        original = pom.read_text()
+        for value in (original.replace('http://maven.apache.org/POM/4.0.0', 'urn:other'),
+                      original.replace('<maven.compiler.release>25', '<maven.compiler.release>24'),
+                      original.replace('<modelVersion>', '<parent><artifactId>app</artifactId></parent><modelVersion>'),
+                      original.replace('<snapshots><enabled>false</enabled></snapshots>', ''),
+                      original.replace('<modelVersion>', '<!DOCTYPE project><modelVersion>')):
+            pom.write_text(value)
             with self.subTest(value=value), self.assertRaises(SystemExit):
                 self.generate()
             self.assertFalse(self.output.exists())
 
-    def test_wrapper_distribution_must_match_exactly(self):
-        self.properties.write_text(self.properties.read_text().replace(
-            "services.gradle.org", "example.invalid"))
-        with self.assertRaises(SystemExit):
-            self.generate()
-        self.assertFalse(self.output.exists())
+    def test_generation_requires_no_checkout_wrapper_or_gradle_files(self):
+        (self.source / "build.gradle").unlink()
+        (self.source / "settings.gradle").unlink()
+        self.generate()
+        self.assertTrue((self.output / "pom.xml").is_file())
 
     def test_source_symlink_is_rejected_before_copy(self):
         outside = self.root / "outside"
@@ -221,14 +215,14 @@ class StudentDiscoveryStarterTest(unittest.TestCase):
             self.generate()
         self.assertFalse(self.output.exists())
 
-    def test_wrapper_bytes_permissions_and_readme_are_preserved(self):
+    def test_generated_starter_contains_only_the_maven_build_entry(self):
         self.generate()
-        for relative in starter.WRAPPER_FILES:
-            self.assertEqual((self.repository / relative).read_bytes(),
-                             (self.output / relative).read_bytes())
-        if os.name != "nt":
-            self.assertTrue(os.access(self.output / "gradlew", os.X_OK))
-        self.assertIn("\n./gradlew clean test run", (self.output / "README.md").read_text())
+        for name in ("build.gradle", "settings.gradle", "gradlew", "gradlew.bat", "gradle"):
+            self.assertFalse((self.output / name).exists())
+        readme = (self.output / "README.md").read_text()
+        self.assertIn("mvn --batch-mode --no-transfer-progress clean verify", readme)
+        self.assertIn("org.example.generated.GeometricSequenceExample", readme)
+        self.assertNotIn("gradlew", readme)
 
     def test_template_remains_unchanged_and_build_caches_are_not_copied(self):
         self.write(self.source / "build/stale.txt", "stale")
@@ -243,16 +237,21 @@ class StudentDiscoveryStarterTest(unittest.TestCase):
             self.assertFalse((self.output / path).exists())
 
     def test_maven_template_uses_generated_coordinates_and_local_repository(self):
-        self.write(self.source / "pom.xml", """<project>
-<groupId>example</groupId><artifactId>geometric-sequence-domain</artifactId>
-<regelsuche.repository>file://${project.basedir}/../../../repository</regelsuche.repository>
-</project>
-""")
         self.generate(package="org.example.discovery", project="my-domain")
         pom = (self.output / "pom.xml").read_text()
         self.assertIn("<groupId>org.example.discovery</groupId>", pom)
         self.assertIn("<artifactId>my-domain</artifactId>", pom)
         self.assertIn("file://${project.basedir}/repository", pom)
+        self.assertIn("<enabled>${regelsuche.snapshots.enabled}</enabled>", pom)
+        self.assertIn("<regelsuche.snapshots.enabled>false</regelsuche.snapshots.enabled>", pom)
+
+    def test_snapshot_template_retains_snapshot_resolution(self):
+        pom = self.source / "pom.xml"
+        pom.write_text(pom.read_text().replace("<regelsuche.version>0.5.3</regelsuche.version>",
+                                             "<regelsuche.version>0.5.6-SNAPSHOT</regelsuche.version>"))
+        self.generate()
+        self.assertIn("<regelsuche.snapshots.enabled>true</regelsuche.snapshots.enabled>",
+                      (self.output / "pom.xml").read_text())
 
 class DiscoveryRuntimeContractTest(unittest.TestCase):
     """Check real maintained consumer contracts against both build dependency graphs."""
@@ -280,9 +279,13 @@ class DiscoveryRuntimeContractTest(unittest.TestCase):
             output = Path(temporary) / 'generated'
             starter.generate(root, output, 'org.example.regression', 'runtime-contract',
                              'runtime-domain', 'runtime-provider')
-            build = (output / 'build.gradle').read_text()
-            block = re.search(r'def expectedRegelsucheRuntimeModules = \[(.*?)\] as Set', build, re.S)
-            self.assertEqual(expected, set(re.findall(r"'(regelsuche-[^']+)'", block[1])))
+            consumer_spec = importlib.util.spec_from_file_location(
+                'starter_consumer_contract', SCRIPT.with_name('verify-student-java-sdk-consumer.py'))
+            consumer = importlib.util.module_from_spec(consumer_spec)
+            consumer_spec.loader.exec_module(consumer)
+            self.assertEqual(expected, consumer.DISCOVERY_RUNTIME_MODULES)
+            self.assertTrue((output / 'pom.xml').is_file())
+            self.assertFalse((output / 'build.gradle').exists())
         import student_sdk_source
         source = examples / 'number-theory-plan-java25'
         adapted = student_sdk_source.current_sdk_consumer_files(source)['build.gradle'].decode()
