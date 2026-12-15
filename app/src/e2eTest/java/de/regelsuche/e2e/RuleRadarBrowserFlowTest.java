@@ -178,12 +178,16 @@ class RuleRadarBrowserFlowTest {
     void keyboardCandidateActivationPreservesFocusAndHighlightsBothViews() {
         Locator points = page.locator("#radarTree .radar-move-point");
         assertTrue(points.count() >= 2);
+        assertEquals(points.count(), page.locator("#radarTree .radar-move-point[aria-pressed='false']").count());
+        assertEquals(page.locator("#radarCandidateRows [data-row-candidate]").count(),
+            page.locator("#radarCandidateRows [data-row-candidate][aria-pressed='false']").count());
         Locator first = points.first();
         String firstId = first.getAttribute("data-candidate-id");
         first.focus();
         assertEquals(1, page.locator("#radarTree .radar-move-point.selected").count());
         assertEquals(firstId, page.locator("#radarTree .radar-move-point.selected").getAttribute("data-candidate-id"));
         assertEquals(firstId, page.locator("#radarCandidateRows tr.selected button").getAttribute("data-row-candidate"));
+        assertRadarAccessibleSelection(firstId);
 
         page.keyboard().press("Enter");
         assertEquals(Boolean.TRUE, first.evaluate("el => el === document.activeElement"));
@@ -195,6 +199,7 @@ class RuleRadarBrowserFlowTest {
         assertEquals(Boolean.TRUE, second.evaluate("el => el === document.activeElement"));
         assertEquals(secondId, page.locator("#radarCandidateRows tr.selected button").getAttribute("data-row-candidate"));
 
+        assertRadarAccessibleSelection(secondId);
         Locator rowButton = page.locator("#radarCandidateRows [data-row-candidate]").first();
         String rowId = rowButton.getAttribute("data-row-candidate");
         rowButton.focus();
@@ -204,6 +209,26 @@ class RuleRadarBrowserFlowTest {
         assertEquals(Boolean.TRUE, rowButton.evaluate("el => el === document.activeElement"));
         assertEquals(rowId, page.locator("#radarTree .radar-move-point.selected").getAttribute("data-candidate-id"));
         assertTrue(page.locator("#radarCandidateDetail").innerText().contains(rowId));
+        assertRadarAccessibleSelection(rowId);
+        assertTrue(rowButton.getAttribute("aria-label").startsWith("Auswählen: Regel "));
+        assertTrue(rowButton.getAttribute("aria-label").contains(" an Position "));
+        page.locator("#radarZoomIn").click();
+        assertRadarAccessibleSelection(rowId);
+        page.locator("#radarZoomOut").click();
+        assertRadarAccessibleSelection(rowId);
+    }
+
+    private void assertRadarAccessibleSelection(String candidateId) {
+        Locator selectedPoint = page.locator("#radarTree .radar-move-point[aria-pressed='true']");
+        Locator selectedRow = page.locator("#radarCandidateRows [data-row-candidate][aria-pressed='true']");
+        assertEquals(1, selectedPoint.count());
+        assertEquals(1, selectedRow.count());
+        assertEquals(candidateId, selectedPoint.getAttribute("data-candidate-id"));
+        assertEquals(candidateId, selectedRow.getAttribute("data-row-candidate"));
+        assertEquals(page.locator("#radarTree .radar-move-point").count() - 1,
+            page.locator("#radarTree .radar-move-point[aria-pressed='false']").count());
+        assertEquals(page.locator("#radarCandidateRows [data-row-candidate]").count() - 1,
+            page.locator("#radarCandidateRows [data-row-candidate][aria-pressed='false']").count());
     }
 
     @Test
