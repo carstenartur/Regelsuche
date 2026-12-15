@@ -132,6 +132,7 @@
         selectedId: '',
         originVisible: new Set(ORIGINS),
         undo: [],
+        searchSequence: 0,
         zoom: 1,
         search: null,
         inspectionSequence: 0
@@ -485,9 +486,12 @@
     }
 
     function runSearch() {
+        const requestSequence = ++state.searchSequence;
+        state.search = null;
+        renderSearchGraph();
         const expression = $('radarExpression').value.trim();
         $('radarSearchSummary').textContent = 'Suche läuft mit denselben positionsgebundenen Kandidaten …';
-        post('/api/rule-radar/search', {
+        return post('/api/rule-radar/search', {
             expression,
             targetExpression: $('radarGoal').value.trim(),
             maxDepth: numberValue('radarSearchDepth', 4),
@@ -495,10 +499,14 @@
             maxMovesPerState: numberValue('radarSearchMoves', 60),
             context: context()
         }).then(result => {
+            if (requestSequence !== state.searchSequence) { return; }
             state.search = result;
             $('radarSearchSummary').textContent = `${result.exploredStateCount} Zustände expandiert, ${result.generatedCandidateCount} Kandidaten betrachtet, Ziel ${result.targetReached ? 'erreicht' : 'nicht erreicht'}.`;
             renderSearchGraph();
-        }).catch(error => $('radarSearchSummary').textContent = 'Fehler: ' + error.message);
+        }).catch(error => {
+            if (requestSequence !== state.searchSequence) { return; }
+            $('radarSearchSummary').textContent = 'Fehler: ' + error.message;
+        });
     }
 
     function renderSearchGraph() {
