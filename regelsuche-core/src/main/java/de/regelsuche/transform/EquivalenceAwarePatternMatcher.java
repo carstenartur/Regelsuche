@@ -89,6 +89,13 @@ public final class EquivalenceAwarePatternMatcher {
                 "maxBacktrackingBranches must be positive");
         }
         Map<String, Expr> original = Map.copyOf(bindings);
+        // Most rule/occurrence pairs have incompatible roots. Avoid allocating
+        // a backtracking search for those definite failures. Algebraic inference
+        // may cross root shapes; observed calls retain their existing accounting.
+        if (!RetainedOperation.isObserved() && !profile.inferAlgebraicBindings()
+                && incompatibleRoot(pattern, expression)) {
+            return new MatchAttempt(AttemptStatus.NOT_MATCHED, original, 0, "");
+        }
         Map<String, Expr> working = new HashMap<>(bindings);
         MatchBudget budget = new MatchBudget(
             maxBacktrackingBranches, profile.inferAlgebraicBindings());
@@ -147,6 +154,21 @@ public final class EquivalenceAwarePatternMatcher {
             }
             throw failure;
         }
+    }
+
+    private static boolean incompatibleRoot(PatternExpr pattern, Expr expression) {
+        return switch (pattern) {
+            case PatternExpr.Placeholder ignored -> false;
+            case PatternExpr.LiteralNumber number -> !(expression instanceof NumberExpr literal)
+                || !literal.value().equals(number.value());
+            case PatternExpr.LiteralVariable variable -> !(expression instanceof VariableExpr literal)
+                || !literal.name().equals(variable.name());
+            case PatternExpr.Function function -> !(expression instanceof FunctionExpr concrete)
+                || !concrete.name().equals(function.name())
+                || concrete.arguments().size() != function.arguments().size();
+            case PatternExpr.Operation operation -> !(expression instanceof BinaryExpr binary)
+                || binary.operator() != operation.operator();
+        };
     }
 
     /** A sink may repeat its primary error while settling a frame's already completed release. */
