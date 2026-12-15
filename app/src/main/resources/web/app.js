@@ -2474,19 +2474,30 @@
             .then(() => loadProofJobs());
     }
 
+    let proofArtifactsGeneration = 0;
     function loadProofArtifacts(jobId) {
         const container = $('proofJobArtifacts');
         if (!container) { return; }
+        const generation = ++proofArtifactsGeneration;
         container.innerHTML = '<div class="item">Lade Artefakte für ' + escapeHtml(jobId) + ' …</div>';
-        fetch('/api/proof/jobs/' + encodeURIComponent(jobId) + '/artifacts')
-            .then((response) => response.json())
+        return fetch('/api/proof/jobs/' + encodeURIComponent(jobId) + '/artifacts')
+            .then((response) => {
+                if (generation !== proofArtifactsGeneration) { return null; }
+                if (!response.ok) { throw new Error('HTTP ' + response.status); }
+                return response.json();
+            })
             .then((json) => {
+                if (generation !== proofArtifactsGeneration) { return; }
+                if (!json || json.jobId !== jobId || !Array.isArray(json.artifacts)
+                        || json.artifacts.some((name) => typeof name !== 'string')) {
+                    throw new Error('Ungültige Artefaktantwort für den ausgewählten Job.');
+                }
                 container.innerHTML = '';
                 const header = document.createElement('div');
                 header.className = 'item';
                 header.innerHTML = '<b>Bundle für Job</b> <code>' + escapeHtml(jobId) + '</code>';
                 container.appendChild(header);
-                (json.artifacts || []).forEach((name) => {
+                json.artifacts.forEach((name) => {
                     const div = document.createElement('div');
                     div.className = 'item';
                     const url = '/api/proof/jobs/' + encodeURIComponent(jobId)
@@ -2494,14 +2505,16 @@
                     div.innerHTML = '<a href="' + url + '" target="_blank">' + escapeHtml(name) + '</a>';
                     container.appendChild(div);
                 });
-                if (!json.artifacts || json.artifacts.length === 0) {
+                if (json.artifacts.length === 0) {
                     const div = document.createElement('div');
                     div.className = 'item';
                     div.textContent = 'Noch keine Artefakte (Job läuft eventuell noch).';
                     container.appendChild(div);
                 }
             }).catch((err) => {
-                container.innerHTML = '<div class="item">Fehler: ' + escapeHtml(String(err)) + '</div>';
+                if (generation !== proofArtifactsGeneration) { return; }
+                container.innerHTML = '<div class="item status error" role="alert">Fehler beim Laden der Artefakte für '
+                    + escapeHtml(jobId) + ': ' + escapeHtml(String(err)) + '</div>';
             });
     }
     // ───────────────────────── Didaktik tab (PR 17) ─────────────────────────
