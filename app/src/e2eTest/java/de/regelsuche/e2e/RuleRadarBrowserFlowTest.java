@@ -254,6 +254,94 @@ class RuleRadarBrowserFlowTest {
         assertFalse(page.locator("#radarApply").isEnabled());
     }
 
+    @Test
+    void manualInputChangesInvalidateCurrentInspection() {
+        delayRadarApplyResponses();
+        selectAddZeroCandidate();
+        page.locator("#radarExpression").fill("(y + 1)^2 + 0");
+        assertInspectionInvalidated();
+        page.locator("#radarApply").evaluate("el => el.dispatchEvent(new Event('click', {bubbles:true}))");
+        assertEquals(0, ((Number) page.evaluate("window.pendingRadarApplies.length")).intValue());
+
+        inspectExpression("(y + 1)^2 + 0");
+        selectAddZeroCandidate();
+        page.locator("#radarAssumptionAck").evaluate("el => el.checked = true");
+        page.locator("#radarAssumptions").fill("y != 0");
+        assertInspectionInvalidated();
+        assertFalse(page.locator("#radarAssumptionAck").isChecked());
+
+        page.locator("#radarAssumptions").fill("");
+        inspectExpression("(y + 1)^2 + 0");
+        selectAddZeroCandidate();
+        page.locator("#radarKnowledgeProfile").selectOption("ALL");
+        assertInspectionInvalidated();
+        page.locator("#radarKnowledgeProfile").selectOption("CORE");
+        inspectExpression("(y + 1)^2 + 0");
+        selectAddZeroCandidate();
+        assertTrue(page.locator("#radarApply").isEnabled());
+    }
+
+    @Test
+    void editingWithoutInspectionInvalidatesPendingApply() {
+        delayRadarApplyResponses();
+        selectAddZeroCandidate();
+        page.locator("#radarApply").click();
+        waitForDelayedApply(0);
+        String edited = "(y + 1)^2 + 0";
+        page.locator("#radarExpression").fill(edited);
+        assertInspectionInvalidated();
+        releaseDelayedApply(0, false);
+        assertEquals(edited, page.locator("#radarExpression").inputValue());
+        assertInspectionInvalidated();
+        assertFalse(page.locator("#radarUndo").isEnabled());
+    }
+
+    @Test
+    void editingWithoutInspectionInvalidatesPendingInspection() {
+        page.evaluate("""
+            () => {
+                const originalFetch = window.fetch;
+                window.pendingRadarInspection = null;
+                window.fetch = (url, options) => {
+                    if (url !== '/api/rule-radar/inspect') return originalFetch(url, options);
+                    return new Promise((resolve, reject) => {
+                        originalFetch(url, options).then(async response => {
+                            const body = await response.text();
+                            window.pendingRadarInspection = {
+                                ok: response.ok,
+                                release: () => resolve(new Response(body, {
+                                    status: response.status, statusText: response.statusText
+                                }))
+                            };
+                        }).catch(reject);
+                    });
+                };
+            }
+            """);
+        page.locator("#radarInspect").click();
+        page.waitForFunction("() => window.pendingRadarInspection !== null", null,
+            new Page.WaitForFunctionOptions().setTimeout(20_000));
+        assertTrue((Boolean) page.evaluate("window.pendingRadarInspection.ok"));
+        String edited = "(z + 1)^2 + 0";
+        page.locator("#radarExpression").fill(edited);
+        assertInspectionInvalidated();
+        page.evaluate("""
+            async () => {
+                window.pendingRadarInspection.release();
+                await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+            }
+            """);
+        assertEquals(edited, page.locator("#radarExpression").inputValue());
+        assertInspectionInvalidated();
+    }
+
+    private void assertInspectionInvalidated() {
+        assertTrue(page.locator("#radarStatus").innerText().contains("Radar erneut berechnen"));
+        assertFalse(page.locator("#radarApply").isEnabled());
+        assertEquals(0, page.locator("#radarTree .radar-move-point").count());
+        assertEquals(0, page.locator("#radarCandidateRows [data-row-candidate]").count());
+    }
+
     private String selectAddZeroCandidate() {
         Locator button = page.locator("#radarCandidateRows tr")
             .filter(new Locator.FilterOptions().setHasText("ast_add_zero_right")).first().locator("button");

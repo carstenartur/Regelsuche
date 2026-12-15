@@ -229,6 +229,13 @@
         render();
     }
 
+    function invalidateInspectionOnInput() {
+        ++state.inspectionSequence;
+        clearInspection();
+        setStatus('Eingaben geändert. Radar erneut berechnen.');
+        $('radarApplyStatus').textContent = 'Frühere Regelanwendungen sind nicht mehr an die aktuellen Eingaben gebunden.';
+    }
+
     function setStatus(message, error = false) {
         const el = $('radarStatus');
         el.textContent = message;
@@ -576,6 +583,12 @@
     renderOriginFilters();
     $('radarInspect').addEventListener('click', () => inspect());
     $('radarExpression').addEventListener('keydown', event => { if (event.key === 'Enter') { event.preventDefault(); inspect(); } });
+    ['radarExpression', 'radarGoal', 'radarMaxPerNode', 'radarMaxTotal', 'radarAssumptions'].forEach(id => {
+        $(id).addEventListener('input', invalidateInspectionOnInput);
+    });
+    ['radarKnowledgeProfile', 'radarMacroStatus', 'radarPlugins', 'radarMacros', 'radarRejected'].forEach(id => {
+        $(id).addEventListener('change', invalidateInspectionOnInput);
+    });
     $('radarUndo').addEventListener('click', undo);
     $('radarApply').addEventListener('click', applySelected);
     $('radarAssumptionAck').addEventListener('change', syncApplyButton);
