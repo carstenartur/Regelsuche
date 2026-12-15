@@ -335,6 +335,100 @@ class RuleRadarBrowserFlowTest {
         assertInspectionInvalidated();
     }
 
+    @Test
+    void undoRemainsRetryableUntilCurrentInspectionSucceeds() {
+        selectAddZeroCandidate();
+        String before = page.locator("#radarExpression").inputValue();
+        page.locator("#radarApply").click();
+        page.waitForFunction("before => document.querySelector('#radarExpression').value !== before", before,
+            new Page.WaitForFunctionOptions().setTimeout(10_000));
+        String after = page.locator("#radarExpression").inputValue();
+        delayRadarUndoInspections();
+
+        startDelayedUndo(0);
+        assertFalse(page.locator("#radarUndo").isEnabled());
+        assertFalse(page.locator("#radarApplyStatus").innerText().startsWith("Rückgängig:"));
+        page.locator("#radarUndo").evaluate("el => el.dispatchEvent(new Event('click', {bubbles:true}))");
+        assertEquals(1, ((Number) page.evaluate("window.pendingRadarUndos.length")).intValue());
+        releaseDelayedUndo(0, "failure");
+        assertUndoRetryable(after);
+
+        startDelayedUndo(1);
+        releaseDelayedUndo(1, "invalid");
+        assertUndoRetryable(after);
+
+        startDelayedUndo(2);
+        String edited = "(z + 1)^2 + 0";
+        page.locator("#radarExpression").fill(edited);
+        releaseDelayedUndo(2, "success");
+        assertEquals(edited, page.locator("#radarExpression").inputValue());
+        assertInspectionInvalidated();
+        assertTrue(page.locator("#radarUndo").isEnabled());
+
+        startDelayedUndo(3);
+        releaseDelayedUndo(3, "success");
+        waitForRadarInspection();
+        assertEquals(before, page.locator("#radarExpression").inputValue());
+        assertTrue(page.locator("#radarApplyStatus").innerText().startsWith("Rückgängig:"));
+        assertFalse(page.locator("#radarUndo").isEnabled());
+    }
+
+    private void assertUndoRetryable(String expression) {
+        waitForRadarInspection();
+        assertEquals(expression, page.locator("#radarExpression").inputValue());
+        assertTrue(page.locator("#radarUndo").isEnabled());
+        assertFalse(page.locator("#radarApply").isEnabled());
+        assertTrue(page.locator("#radarApplyStatus").innerText().contains("Rückgängig nicht ausgeführt"));
+    }
+
+    private void delayRadarUndoInspections() {
+        page.evaluate("""
+            () => {
+                const originalFetch = window.fetch;
+                window.pendingRadarUndos = [];
+                window.fetch = (url, options) => {
+                    if (url !== '/api/rule-radar/inspect') return originalFetch(url, options);
+                    const request = {ready:false};
+                    window.pendingRadarUndos.push(request);
+                    return new Promise((resolve, reject) => {
+                        originalFetch(url, options).then(async response => {
+                            const body = await response.text();
+                            request.ok = response.ok;
+                            request.release = () => resolve(new Response(body, {
+                                status:response.status, statusText:response.statusText
+                            }));
+                            request.invalid = () => resolve(new Response(JSON.stringify({
+                                ...JSON.parse(body), valid:false,
+                                diagnostics:[{message:'controlled invalid undo expression'}]
+                            })));
+                            request.fail = () => reject(new Error('controlled undo failure'));
+                            request.ready = true;
+                        }).catch(reject);
+                    });
+                };
+            }
+            """);
+    }
+
+    private void startDelayedUndo(int index) {
+        page.locator("#radarUndo").click();
+        page.waitForFunction("index => window.pendingRadarUndos[index]?.ready === true", index,
+            new Page.WaitForFunctionOptions().setTimeout(20_000));
+        assertTrue((Boolean) page.evaluate("index => window.pendingRadarUndos[index].ok", index));
+    }
+
+    private void releaseDelayedUndo(int index, String mode) {
+        page.evaluate("""
+            async ([index, mode]) => {
+                const request = window.pendingRadarUndos[index];
+                if (mode === 'failure') request.fail();
+                else if (mode === 'invalid') request.invalid();
+                else request.release();
+                await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+            }
+            """, java.util.List.of(index, mode));
+    }
+
     private void assertInspectionInvalidated() {
         assertTrue(page.locator("#radarStatus").innerText().contains("Radar erneut berechnen"));
         assertFalse(page.locator("#radarApply").isEnabled());
