@@ -134,7 +134,8 @@
         undo: [],
         zoom: 1,
         search: null,
-        inspectionSequence: 0
+        inspectionSequence: 0,
+        snapshotRequest: null
     };
 
     const $ = (id) => document.getElementById(id);
@@ -183,16 +184,27 @@
 
     function inspect(options = {}) {
         const expression = (options.expression != null ? options.expression : $('radarExpression').value).trim();
-        if (!expression) { setStatus('Bitte einen Ausdruck eingeben.', true); return Promise.resolve(); }
         const requestSequence = ++state.inspectionSequence;
+        if (state.snapshotRequest === 'apply') {
+            $('radarApplyStatus').textContent = 'Antwort der früheren Schrittprüfung wird nicht übernommen.';
+        }
+        state.snapshotRequest = 'inspect';
+        syncApplyButton();
+        if (!expression) {
+            clearInspection();
+            setStatus('Bitte einen Ausdruck eingeben.', true);
+            return Promise.resolve();
+        }
         setStatus('AST und lokale Regelanwendungen werden im Backend berechnet …');
         return post('/api/rule-radar/inspect', {
             expression,
             context: context(options)
         }).then(snapshot => {
             if (requestSequence !== state.inspectionSequence) { return; }
+            state.snapshotRequest = null;
             state.snapshot = snapshot;
             state.selectedId = options.selectedCandidateId || '';
+            $('radarAssumptionAck').checked = false;
             $('radarExpression').value = snapshot.expression || expression;
             render();
             if (!snapshot.valid) {
@@ -203,9 +215,18 @@
             }
         }).catch(error => {
             if (requestSequence === state.inspectionSequence) {
+                clearInspection();
                 setStatus('Fehler: ' + error.message, true);
             }
         });
+    }
+
+    function clearInspection() {
+        state.snapshotRequest = null;
+        state.snapshot = null;
+        state.selectedId = '';
+        $('radarAssumptionAck').checked = false;
+        render();
     }
 
     function setStatus(message, error = false) {
@@ -429,33 +450,48 @@
         </details>`;
     }
 
+    function canApply(candidate) {
+        return state.snapshotRequest === null && candidate != null && candidate.applicable
+            && (!(candidate.assumptions || []).length || $('radarAssumptionAck').checked);
+    }
+
     function syncApplyButton() {
-        const candidate = selectedCandidate();
-        const needsAck = candidate && (candidate.assumptions || []).length > 0;
-        $('radarApply').disabled = !candidate || !candidate.applicable || (needsAck && !$('radarAssumptionAck').checked);
+        $('radarApply').disabled = !canApply(selectedCandidate());
     }
 
     function applySelected() {
         const candidate = selectedCandidate();
-        if (!candidate) { return; }
+        if (!canApply(candidate)) { return; }
+        const sourceExpression = state.snapshot.expression;
+        const requestSequence = ++state.inspectionSequence;
+        state.snapshotRequest = 'apply';
+        syncApplyButton();
         $('radarApplyStatus').textContent = 'Der exakt angezeigte Kandidat wird erneut serverseitig auf Staleness geprüft …';
-        post('/api/rule-radar/apply', {
-            expression: state.snapshot.expression,
+        return post('/api/rule-radar/apply', {
+            expression: sourceExpression,
             candidateId: candidate.candidateId,
             context: context({selectedCandidateId: candidate.candidateId})
         }).then(result => {
+            if (requestSequence !== state.inspectionSequence) { return; }
+            state.snapshotRequest = null;
             state.undo.push({
-                expression: state.snapshot.expression,
+                expression: sourceExpression,
                 candidateId: candidate.candidateId,
                 pathKey: candidate.pathKey,
                 ruleId: candidate.ruleId
             });
             state.snapshot = result.inspection;
             state.selectedId = '';
+            $('radarAssumptionAck').checked = false;
             $('radarExpression').value = result.expressionAfter;
             $('radarApplyStatus').textContent = `Angewendet: ${result.ruleId} an ${result.pathKey}.`;
             render();
-        }).catch(error => $('radarApplyStatus').textContent = 'Fehler: ' + error.message);
+        }).catch(error => {
+            if (requestSequence !== state.inspectionSequence) { return; }
+            state.snapshotRequest = null;
+            syncApplyButton();
+            $('radarApplyStatus').textContent = 'Fehler: ' + error.message;
+        });
     }
 
     function undo() {

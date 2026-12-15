@@ -174,6 +174,142 @@ class RuleRadarBrowserFlowTest {
         }
     }
 
+    @Test
+    void obsoleteApplyResponsesCannotReplaceANewerInspection() {
+        delayRadarApplyResponses();
+        selectAddZeroCandidate();
+        page.locator("#radarApply").click();
+        waitForDelayedApply(0);
+
+        inspectExpression("(y + 1)^2 + 0");
+        String currentExpression = page.locator("#radarExpression").inputValue();
+        assertTrue(currentExpression.contains("y"));
+        String currentCandidate = selectAddZeroCandidate();
+        String currentStatus = page.locator("#radarApplyStatus").innerText();
+        releaseDelayedApply(0, false);
+        assertEquals(currentExpression, page.locator("#radarExpression").inputValue());
+        assertTrue(page.locator("#radarCandidateDetail").innerText().contains(currentCandidate));
+        assertEquals(currentStatus, page.locator("#radarApplyStatus").innerText());
+        assertFalse(page.locator("#radarUndo").isEnabled());
+        assertTrue(page.locator("#radarApply").isEnabled());
+
+        page.locator("#radarApply").click();
+        waitForDelayedApply(1);
+        inspectExpression("(z + 1)^2 + 0");
+        String latestExpression = page.locator("#radarExpression").inputValue();
+        assertTrue(latestExpression.contains("z"));
+        String latestCandidate = selectAddZeroCandidate();
+        String latestStatus = page.locator("#radarApplyStatus").innerText();
+        releaseDelayedApply(1, true);
+        assertEquals(latestExpression, page.locator("#radarExpression").inputValue());
+        assertTrue(page.locator("#radarCandidateDetail").innerText().contains(latestCandidate));
+        assertEquals(latestStatus, page.locator("#radarApplyStatus").innerText());
+        assertFalse(page.locator("#radarUndo").isEnabled());
+    }
+
+    @Test
+    void pendingApplyIsNotSubmittedTwiceAndUndoUsesItsOriginalSource() {
+        delayRadarApplyResponses();
+        selectAddZeroCandidate();
+        String before = page.locator("#radarExpression").inputValue();
+        page.locator("#radarApply").click();
+        waitForDelayedApply(0);
+        assertFalse(page.locator("#radarApply").isEnabled());
+        page.locator("#radarApply").evaluate("el => el.dispatchEvent(new Event('click', {bubbles:true}))");
+        assertEquals(1, ((Number) page.evaluate("window.pendingRadarApplies.length")).intValue());
+        releaseDelayedApply(0, false);
+        page.waitForFunction("before => document.querySelector('#radarExpression').value !== before", before);
+        assertTrue(page.locator("#radarUndo").isEnabled());
+        page.locator("#radarUndo").click();
+        waitForRadarInspection();
+        assertEquals(before, page.locator("#radarExpression").inputValue());
+        assertFalse(page.locator("#radarUndo").isEnabled());
+    }
+
+    @Test
+    void failedOrEmptyInspectionDoesNotLeaveAnApplicableOldCandidate() {
+        selectAddZeroCandidate();
+        assertTrue(page.locator("#radarApply").isEnabled());
+        page.evaluate("""
+            () => {
+                const originalFetch = window.fetch;
+                window.restoreRadarFetch = () => { window.fetch = originalFetch; };
+                window.fetch = (url, options) => url === '/api/rule-radar/inspect'
+                    ? Promise.resolve(new Response('controlled inspection failure', {status:500}))
+                    : originalFetch(url, options);
+            }
+            """);
+        inspectExpression("(y + 1)^2 + 0");
+        assertTrue(page.locator("#radarStatus").innerText().contains("controlled inspection failure"));
+        assertEquals(0, page.locator("#radarTree .radar-move-point").count());
+        assertEquals(0, page.locator("#radarCandidateRows [data-row-candidate]").count());
+        assertFalse(page.locator("#radarApply").isEnabled());
+
+        page.evaluate("window.restoreRadarFetch()");
+        inspectExpression("(y + 1)^2 + 0");
+        selectAddZeroCandidate();
+        inspectExpression("");
+        assertTrue(page.locator("#radarStatus").innerText().contains("Bitte einen Ausdruck eingeben"));
+        assertEquals(0, page.locator("#radarTree .radar-move-point").count());
+        assertFalse(page.locator("#radarApply").isEnabled());
+    }
+
+    private String selectAddZeroCandidate() {
+        Locator button = page.locator("#radarCandidateRows tr")
+            .filter(new Locator.FilterOptions().setHasText("ast_add_zero_right")).first().locator("button");
+        String candidate = button.getAttribute("data-row-candidate");
+        button.click();
+        return candidate;
+    }
+
+    private void inspectExpression(String expression) {
+        page.locator("#radarExpression").fill(expression);
+        page.locator("#radarInspect").click();
+        waitForRadarInspection();
+    }
+
+    private void delayRadarApplyResponses() {
+        page.evaluate("""
+            () => {
+                const originalFetch = window.fetch;
+                window.pendingRadarApplies = [];
+                window.fetch = (url, options) => {
+                    if (url !== '/api/rule-radar/apply') return originalFetch(url, options);
+                    const request = {ready:false};
+                    window.pendingRadarApplies.push(request);
+                    return new Promise((resolve, reject) => {
+                        originalFetch(url, options).then(async response => {
+                            const body = await response.text();
+                            request.ok = response.ok;
+                            request.release = () => resolve({
+                                ok:response.ok, statusText:response.statusText,
+                                text:() => Promise.resolve(body)
+                            });
+                            request.fail = () => reject(new Error('obsolete transport failure'));
+                            request.ready = true;
+                        }).catch(reject);
+                    });
+                };
+            }
+            """);
+    }
+
+    private void waitForDelayedApply(int index) {
+        page.waitForFunction("index => window.pendingRadarApplies[index]?.ready === true", index,
+            new Page.WaitForFunctionOptions().setTimeout(20_000));
+        assertTrue((Boolean) page.evaluate("index => window.pendingRadarApplies[index].ok", index));
+    }
+
+    private void releaseDelayedApply(int index, boolean fail) {
+        page.evaluate("""
+            async ([index, fail]) => {
+                const request = window.pendingRadarApplies[index];
+                if (fail) request.fail(); else request.release();
+                await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+            }
+            """, java.util.List.of(index, fail));
+    }
+
     private void waitForRadarInspection() {
         page.waitForFunction(
             "() => { const s = document.querySelector('#radarStatus');"
