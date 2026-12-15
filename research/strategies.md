@@ -650,6 +650,8 @@ erklärt, wie sich die Zeilenverweise neu erzeugen lassen.
 - [`PolynomialFeedbackSelectionTest.java`](../../regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/PolynomialFeedbackSelectionTest.java#L14) <!-- strategy-code: regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/PolynomialFeedbackSelectionTest.java | class PolynomialFeedbackSelectionTest { -->
 - [`SilverboxRefinementStudyTest.java`](../../regelsuche-discovery-sdk/src/test/java/de/regelsuche/sdk/discovery/SilverboxRefinementStudyTest.java#L23) <!-- strategy-code: regelsuche-discovery-sdk/src/test/java/de/regelsuche/sdk/discovery/SilverboxRefinementStudyTest.java | class SilverboxRefinementStudyTest { -->
 
+- **Reproduktionsprüfung vom 14. Dezember.** Der [Bericht v2.1](silverbox/technical-report-v2.1.md) erhält die v2-Methode und alle Ergebniswerte. Die [Quellprüfung](silverbox/reproduction-audit-20261214/README.md) bestätigt den historischen v1-Lauf, die numerische Übereinstimmung auf Release 0.5.5, sämtliche v2-Koeffizienten am geprüften Main-Stand und alle zwölf eingefrorenen Testvektoren. Zwei Korrekturen betreffen ausschließlich die dokumentierte Python-Abhängigkeit und den fehlenden Fehlerexit des Auswerters. Die [vollständige Anleitung](silverbox/reproduction-addendum-20261214.md) bindet den öffentlich verfügbaren, tatsächlich geprüften Quellstand; ein zusätzlicher Wettbewerbserfolg wird nicht behauptet.
+
 ## Skalenfeste Validierungsfehler für Feedbackmodelle
 
 - **Hypothese.** Unskalierte Fehlerquadrate können gültige Modelle bei großen Antwortwerten verlieren und bei sehr kleinen Antworten falsche Perfektion melden.

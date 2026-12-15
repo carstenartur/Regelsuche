@@ -86,7 +86,17 @@ def plan(args):
     if git(REPO, 'status', '--porcelain'):
         raise ValueError('bind a clean committed source before opening tests')
     versions = {name: importlib.metadata.version(name)
-                for name in ('numpy', 'scipy', 'progressbar2', 'requests', 'tqdm', 'rarfile')}
+                for name in ('numpy', 'scipy', 'requests', 'tqdm', 'rarfile')}
+    # The pinned author package declares progressbar. Earlier evaluation
+    # environments used its compatible progressbar2 alternative; record the
+    # distributions actually installed without requiring the alternative.
+    for name in ('progressbar', 'progressbar2'):
+        try:
+            versions[name] = importlib.metadata.version(name)
+        except importlib.metadata.PackageNotFoundError:
+            pass
+    if not any(name in versions for name in ('progressbar', 'progressbar2')):
+        raise importlib.metadata.PackageNotFoundError('progressbar or progressbar2')
     result = {'phase': 'FROZEN_BEFORE_OFFICIAL_TEST', 'source_local_commit': git(REPO, 'rev-parse', 'HEAD'),
               'source_tree': git(REPO, 'rev-parse', 'HEAD^{tree}'), 'author_commit': AUTHOR_COMMIT,
               'source_hashes': hashes, 'python': platform.python_version(), 'packages': versions,
@@ -197,6 +207,9 @@ def score(args):
         json.dump(output, target, indent=2, allow_nan=False)
         target.write('\n')
     print(json.dumps(output, indent=2, allow_nan=False))
+    if not output['all_vectors_verified']:
+        raise SystemExit('Frozen Silverbox verification failed; all results retained in '
+                         + str(args.output / 'results.json'))
 
 
 def main():

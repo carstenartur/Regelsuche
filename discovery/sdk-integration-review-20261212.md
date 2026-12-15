@@ -162,7 +162,7 @@ neue Einträge in algebraischen Gesetzesarchiven.
 
 | Baustein | Umgesetzter Anschluss | Nachweis und Grenze |
 |---|---|---|
-| Feedback-Verfeinerung | `PolynomialFeedbackSelection` im Mathematikkern, dünner SDK-Aufruf `discoverRefinedFeedbackLaw` | Validierung wählt vor dem Vollfit; eingefrorene Silverbox-Auswertung verbessert alle drei offiziellen Segmente. Der v2-Bericht bleibt ein Entwurf. |
+| Feedback-Verfeinerung | `PolynomialFeedbackSelection` im Mathematikkern, dünner SDK-Aufruf `discoverRefinedFeedbackLaw` | Validierung wählt vor dem Vollfit; eingefrorene Silverbox-Auswertung verbessert alle drei offiziellen Segmente. Der [finale v2-Bericht](../research/silverbox/technical-report-v2.md) gehört zur [Einreichung vom 12. Dezember 2026](../research/silverbox/submission-v2-receipt-20261212.md); die Kuratorenannahme steht aus. |
 | Merkmalsinteraktionen | `KnotInteractionCandidates`, typisierter `KnotInteractions`-Provider und gemeinsamer Suchdienst | 18 auf 24/48 Fälle bei gleichem gesamten Vorverarbeitungslimit, zusätzlichen Fitkosten und zwei Verlusten. Optionaler Anbieter. |
 | Diskreter Anfangszustand | `StableSecondOrderDynamics.initialize` mit ausschließlich vergangenen Eingaben und Ausgaben | Zwei Zustände per QR, kein gelernter SUBNET-Encoder. Die Initialisierung verbessert nicht jeden Fall. |
 | Stabile dynamische Blöcke | Mathematischer Zweipolfilter und `fitStableInputDynamics` als SDK-Einstieg | Symbolische Eingangsfunktion, eigene Zustands-, Fit- und Prognoseobjekte. Neue Eingangsfamilien profitieren, implizites kubisches Feedback bleibt beim bisherigen Modell besser. |
