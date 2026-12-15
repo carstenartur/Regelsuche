@@ -54,8 +54,30 @@ The root wrapper and remaining Gradle manifests still have concrete consumers:
 | --- | --- |
 | Root wrapper, wrapper metadata and generated starter build files | `StudentSdkArchive` packages them and `scripts/create-student-discovery-domain.py` validates and copies them into the student SDK starter. Retire that generated Gradle path with matching archive and external-consumer checks before deleting its inputs. |
 | Root wrapper bytes bound by reproduction format v4 | `MavenFrozenReproductionEnvironmentContractTest` checks their recorded hashes. Keep the v1–v4 descriptors, Dockerfiles and independent historical verification intact; removing current-root inputs needs an explicit compatibility migration. Current-source reproduction already uses format v5 and Maven. |
-| Optional legacy container builds | `Dockerfile.autopilot`, `Dockerfile.comparative-benchmarks`, `Dockerfile.release-readiness`, `Dockerfile.visual-regression` and `Dockerfile.walkthrough` still invoke Gradle. Their remaining wiring checks continue to apply. Migrate or explicitly retire each supported entry point with its actual execution checks; the frozen SAFE-runtime and held-out reproduction Dockerfiles remain historical protocol inputs. |
+| Optional legacy container builds | `Dockerfile.autopilot` and `Dockerfile.visual-regression` still invoke Gradle. Their remaining execution, policy and retention consumers need a separate migration. The frozen SAFE-runtime and held-out reproduction Dockerfiles remain historical protocol inputs. |
 | Legacy protocol and ownership declarations | JMH CLI/warmup checks, several `MavenParallel*OwnershipContractTest` classes and the student-consumer verification contract still read Gradle task definitions. Move their assertions to the existing Maven owners or versioned protocols before removing the referenced definitions. Independent Python validators remain in their Maven verifier container. |
+
+On 15 December 2026 the optional comparative, release-readiness and walkthrough
+Gradle images were retired. `MavenPublicReproductionIT` already owns their
+current-source producers, independent container execution, original verifiers
+and complete byte comparisons. The obsolete release shell launchers and
+image-specific tests were removed; substantive Java verifier, gallery and
+reproduction checks remain. Old Gradle gate names stop with a Maven command
+instead of reporting a reduced verification as successful.
+
+The scalar script's former `--with-container` mode also depended on the retired
+comparative image. Use its existing Maven owner instead:
+
+```sh
+mvn -B -ntp -Pnative-scalar-reproduction -pl regelsuche-release -am verify
+```
+
+`NativeScalarReproductionIT` builds two independent source copies and the pinned
+`Dockerfile.native-scalar` worker, runs the actual SymPy reference and compares
+the complete canonical file set. Reports remain under
+`regelsuche-release/target/reports/native-scalar-reproduction/`.
+The script's `--host-only` mode remains available for its narrower comparison.
+
 
 Pinned external-consumer source snapshots and retained research protocols keep
 their original build files and commands. The table concerns current dependencies

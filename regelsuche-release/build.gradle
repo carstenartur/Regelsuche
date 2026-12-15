@@ -19,12 +19,6 @@ application {
 }
 
 sourceSets {
-    dockerIntegrationTest {
-        java.srcDir 'src/dockerIntegrationTest/java'
-        resources.srcDir 'src/dockerIntegrationTest/resources'
-        compileClasspath += sourceSets.main.output + configurations.testRuntimeClasspath
-        runtimeClasspath += sourceSets.main.output + configurations.testRuntimeClasspath
-    }
     independentReproductionContainerTest {
         java.srcDir 'src/independentReproductionContainerTest/java'
         resources.srcDir 'src/independentReproductionContainerTest/resources'
@@ -34,8 +28,6 @@ sourceSets {
 }
 
 configurations {
-    dockerIntegrationTestImplementation.extendsFrom testImplementation
-    dockerIntegrationTestRuntimeOnly.extendsFrom testRuntimeOnly
     independentReproductionContainerTestImplementation.extendsFrom testImplementation
     independentReproductionContainerTestRuntimeOnly.extendsFrom testRuntimeOnly
 }
@@ -50,11 +42,6 @@ dependencies {
     testImplementation libs.junit.jupiter
     testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
 
-    dockerIntegrationTestImplementation platform(libs.testcontainers.bom)
-    dockerIntegrationTestImplementation libs.testcontainers.core
-    dockerIntegrationTestImplementation libs.testcontainers.junit
-    dockerIntegrationTestImplementation libs.junit.jupiter
-    dockerIntegrationTestRuntimeOnly 'org.junit.platform:junit-platform-launcher'
 
     independentReproductionContainerTestImplementation platform(libs.testcontainers.bom)
     independentReproductionContainerTestImplementation libs.testcontainers.core
@@ -200,17 +187,11 @@ tasks.named('test') {
     finalizedBy tasks.named('jacocoTestReport')
 }
 
-tasks.register('dockerIntegrationTest', Test) {
+tasks.register('dockerIntegrationTest') {
     group = 'verification'
-    description = 'Reproduces the autonomous-discovery walkthrough in the Docker target via Testcontainers.'
-    testClassesDirs = sourceSets.dockerIntegrationTest.output.classesDirs
-    classpath = sourceSets.dockerIntegrationTest.runtimeClasspath
-    useJUnitPlatform()
-    shouldRunAfter tasks.named('test')
-    systemProperty 'regelsuche.projectRoot', rootProject.projectDir.absolutePath
-    testLogging {
-        events 'passed', 'skipped', 'failed'
-        showStandardStreams = true
+    description = 'Retired walkthrough image; use mvn -Pfull verify.'
+    doLast {
+        throw new GradleException('Walkthrough container reproduction moved to MavenPublicReproductionIT and format v5. Run mvn -Pfull verify.')
     }
 }
 
@@ -253,10 +234,6 @@ def runAutonomousDiscoveryWalkthrough = tasks.register(
     doFirst {
         args '--repository-revision', autonomousDiscoveryRepositoryRevision.get()
     }
-}
-
-tasks.named('dockerIntegrationTest') {
-    dependsOn runAutonomousDiscoveryWalkthrough
 }
 
 def independentReproductionArtifactRoot = rootProject.layout.buildDirectory.dir(

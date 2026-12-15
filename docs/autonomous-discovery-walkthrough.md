@@ -12,26 +12,26 @@ hand-maintained success value.
 > held-out reuse. External mathematical novelty, promotion and Public Evidence
 > remain separate `NOT_EVALUATED` states.
 
-## One local command
+## Current Maven reproduction
+
+From a clean, committed checkout with JDK 25, Maven and a reachable Docker daemon:
 
 ```bash
-./gradlew :regelsuche-release:runAutonomousDiscoveryWalkthrough
+mvn -B -ntp -Pfull verify
 ```
 
-The default output is
-`regelsuche-release/build/reports/autonomous-discovery-walkthrough/`. A custom
-output directory can be selected without changing the evidence contract:
+`MavenPublicReproductionIT` builds two independent Maven source copies and the
+pinned format-v5 reproduction image. Each executes
+`AutonomousDiscoveryWalkthroughMain`; the complete output trees must agree byte
+for byte. The results are retained under
+`regelsuche-quality-aggregate/target/reports/maven-public-reproduction/walkthrough/`
+in `first`, `second` and `container` directories.
 
-```bash
-./gradlew :regelsuche-release:runAutonomousDiscoveryWalkthrough \
-  -PwalkthroughOutput="$PWD/build/autonomous-discovery-walkthrough"
-```
-
-The task executes the supported qualified release run, verifies the required
-claim boundaries in memory, writes the complete raw evidence bundle, derives
-the card and exits non-zero if the autonomous-campaign claim is not qualified.
-A failure leaves `walkthrough-failure.txt` and any evidence already written in
-the output directory.
+The Java entry point executes the supported qualified release run, verifies the
+required claim boundaries in memory, writes the complete raw evidence bundle,
+derives the card and exits non-zero if the autonomous-campaign claim is not
+qualified. A failure leaves `walkthrough-failure.txt` and any evidence already
+written in the output directory.
 
 ## Output contract
 
@@ -58,7 +58,7 @@ also name their authoritative artifact role.
 ```bash
 python3 -m pip install jsonschema==4.25.1
 python3 scripts/verify-autonomous-discovery-walkthrough.py \
-  --root regelsuche-release/build/reports/autonomous-discovery-walkthrough \
+  --root regelsuche-quality-aggregate/target/reports/maven-public-reproduction/walkthrough/first \
   --schema docs/schemas/regelsuche-autonomous-discovery-result-card-v1.schema.json
 ```
 
@@ -67,35 +67,20 @@ missing artifacts, file-hash drift, broken semantic links, inconsistent
 candidate identities, copied rather than recomputed utility summaries and any
 stronger-than-authorized novelty, promotion or Public Evidence status.
 
-## Container equivalent
+## Container and gallery verification
 
-Build the pinned walkthrough target with the repository revision that is to be
-bound into the card:
+The Maven gate above builds and runs the distributed format-v5 artifact offline,
+using its source-identity and receipt checks. It compares all files with both
+independent host builds and retains the independent Python schema, hash and
+linkage checks. `AutonomousDiscoveryWalkthroughTest` separately checks the
+current gallery SVGs and their declared hashes.
 
-```bash
-REVISION="$(git rev-parse HEAD)"
-docker build \
-  --file Dockerfile.walkthrough \
-  --target walkthrough \
-  --build-arg REGELSUCHE_REPOSITORY_REVISION="$REVISION" \
-  -t regelsuche-autonomous-walkthrough .
-mkdir -p build/autonomous-discovery-container
-chmod 0777 build/autonomous-discovery-container
-docker run --rm \
-  -v "$PWD/build/autonomous-discovery-container:/out" \
-  regelsuche-autonomous-walkthrough
-```
-
-Verification is owned by the checkout rather than by a dedicated GitHub Actions
-workflow. `./gradlew test` runs the deterministic local characterization and a
-Testcontainers test that builds the real `walkthrough` target from a stable
-snapshot of Git-tracked checkout files, executes it as a one-shot container,
-compares the complete container and local outputs byte for byte and rejects
-drift in the current versioned gallery SVGs. Mutable `.gradle`, `build` and Git metadata
-are excluded from that build context by construction. `./gradlew check` also
-runs the pinned independent Python schema, hash and evidence-link verifier.
-GitHub CI only provisions external tools, invokes these Gradle lifecycles and
-retains their reports.
+The old `Dockerfile.walkthrough` and its Gradle image test were retired on
+15 December 2026. Their execution role is owned by
+[MavenPublicReproductionIT](../regelsuche-quality-aggregate/src/test/java/de/regelsuche/release/MavenPublicReproductionIT.java).
+The [Maven verification inventory](maven-verification-migration.md) describes the
+current outputs and requirements. Historical figures, receipts and reproduction
+formats v1–v4 retain their original bytes.
 
 ## Versioned gallery references
 

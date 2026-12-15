@@ -58,9 +58,6 @@ class MavenGradleHostRuntimeInventoryContractTest {
           "./gradlew \\",
           "\"$PYTHON\" scripts/verify-domain-generic-qualification.py \\"
       )),
-      Map.entry("scripts/run-release-readiness-verification.sh", List.of(
-          "./gradlew \\"
-      )),
       Map.entry("scripts/run-solver-portfolio-verification.sh", List.of(
           "PYTHON=\"$VENV/bin/python\"",
           "PIP=\"$VENV/bin/pip\"",
@@ -92,15 +89,16 @@ class MavenGradleHostRuntimeInventoryContractTest {
   void nativeScalarReferenceRequiresAnOfflineImmutableContainerRuntime() throws IOException {
     Path root = MavenPomTestSupport.repositoryRoot();
     String script = Files.readString(root.resolve("scripts/reproduce-native-scalar-saturation.sh"));
-    String wrapper = Files.readString(root.resolve("scripts/sympy-container-runtime"));
+    String producer = Files.readString(root.resolve(
+        "regelsuche-release/src/maven-test/java/de/regelsuche/release/NativeScalarReproductionIT.java"));
     assertTrue(script.contains("mvn -B -ntp -pl regelsuche-benchmarks -am"));
     assertTrue(!script.contains("./gradlew"));
-    assertTrue(script.contains("REGELSUCHE_SYMPY_PYTHON=$checkout/scripts/sympy-container-runtime"));
-    assertTrue(wrapper.contains("exec docker run --rm -i --network none --read-only"));
-    assertTrue(wrapper.contains("image_id=${REGELSUCHE_SCALAR_IMAGE_ID:-}"));
-    assertTrue(wrapper.contains("[[ ! \"$image_id\" =~ ^sha256:[0-9a-f]{64}$ ]]"));
-    assertTrue(wrapper.contains("--entrypoint /opt/regelsuche-sympy/bin/python"));
-    assertTrue(wrapper.contains("sympy_rule_reference/reference.py"));
+    assertTrue(script.contains("mvn -B -ntp -Pnative-scalar-reproduction -pl regelsuche-release -am verify"));
+    assertTrue(producer.contains(".withNetworkMode(\"none\")"));
+    assertTrue(producer.contains(".withReadonlyRootfs(true)"));
+    assertTrue(producer.contains("inspection.getImageId()"));
+    assertTrue(producer.contains("imageId.matches(\"sha256:[0-9a-f]{64}\")"));
+    assertTrue(producer.contains("sympy_rule_reference/reference.py"));
   }
 
   @Test

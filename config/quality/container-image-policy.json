@@ -10,10 +10,6 @@
       "eclipse-temurin:25.0.5.1_2-jdk-noble",
       "eclipse-temurin:25.0.5.1_2-jre-noble"
     ],
-    "Dockerfile.comparative-benchmarks": [
-      "eclipse-temurin:25.0.5.1_2-jdk-noble",
-      "eclipse-temurin:25.0.5.1_2-jre-noble"
-    ],
     "Dockerfile.external-polynomial": [
       "eclipse-temurin:25.0.5.1_2-jdk-noble@sha256:e1a6ad3d4280bd8c0e501c240b51c85534caf2322a2ae9156fc64ed263f3892f",
       "python:3.12.12-slim-bookworm@sha256:593bd06efe90efa80dc4eee3948be7c0fde4134606dd40d8dd8dbcade98e669c"
@@ -42,10 +38,6 @@
       "maven:3.10.0-eclipse-temurin-25-noble",
       "eclipse-temurin:25.0.5.1_2-jre-noble"
     ],
-    "Dockerfile.release-readiness": [
-      "eclipse-temurin:25.0.5.1_2-jdk-noble",
-      "eclipse-temurin:25.0.5.1_2-jre-noble"
-    ],
     "Dockerfile.safe-runtime-qualification": [
       "eclipse-temurin:25.0.3_9-jdk-noble@sha256:3eb81ed94d8c1a34422f19f8188548bdf02cae69c91d0328afdbb7abed90f617"
     ],
@@ -54,9 +46,6 @@
     ],
     "Dockerfile.visual-regression": [
       "mcr.microsoft.com/playwright/java:v1.65.2-noble@sha256:76737c621926941ffb85276502526cecb202d31679ffc6bdadc9525f97f466c8"
-    ],
-    "Dockerfile.walkthrough": [
-      "eclipse-temurin:25.0.5.1_2-jdk-noble"
     ],
     "reproduction/Dockerfile.reproduction": [
       "eclipse-temurin:25.0.3_9-jdk-noble@sha256:3eb81ed94d8c1a34422f19f8188548bdf02cae69c91d0328afdbb7abed90f617"

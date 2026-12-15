@@ -1,5 +1,11 @@
 # Java verification of retained release evidence
 
+Current entry point, 15 December 2026: the former standalone shell/Gradle
+container launchers have been retired. Use the existing
+[Maven release and independent reproduction gates](release-readiness-verification.md).
+The launch details and parity results below describe the earlier verifier
+migration; the Java verifier and retained fixtures are unchanged.
+
 Issue #749 adds `de.regelsuche.release.ReleaseReadinessEvidenceVerifier` in
 `regelsuche-release`. It reads an existing qualified evidence root and verifies
 the current release contract without executing a campaign, regenerating evidence,

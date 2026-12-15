@@ -45,8 +45,8 @@
           </execution>
           <execution><id>search-policy-strict-tests</id><phase>process-test-classes</phase><goals><goal>testCompile</goal></goals>
             <configuration><outputDirectory>${project.build.directory}/search-policy-strict-tests</outputDirectory>
-              <compileSourceRoots><compileSourceRoot>${project.basedir}/src/test/java</compileSourceRoot><compileSourceRoot>${project.basedir}/src/dockerIntegrationTest/java</compileSourceRoot></compileSourceRoots>
-              <testIncludes><testInclude>**/AutonomousCandidateQualificationRunnerTest.java</testInclude><testInclude>**/AutonomousDiscoveryWalkthroughTest.java</testInclude><testInclude>**/AutonomousDiscoveryWalkthroughContainerTest.java</testInclude></testIncludes>
+              <compileSourceRoots><compileSourceRoot>${project.basedir}/src/test/java</compileSourceRoot></compileSourceRoots>
+              <testIncludes><testInclude>**/AutonomousCandidateQualificationRunnerTest.java</testInclude><testInclude>**/AutonomousDiscoveryWalkthroughTest.java</testInclude></testIncludes>
               <compilerArgs><arg>-Xlint:all</arg><arg>-Werror</arg></compilerArgs><failOnWarning>true</failOnWarning>
             </configuration>
           </execution>

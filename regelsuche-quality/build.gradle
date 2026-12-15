@@ -26,7 +26,7 @@ tasks.named('test') {
     systemProperty 'regelsuche.repositoryRoot', rootProject.projectDir.absolutePath
     // The JUnit warmup controls also verify checkout-owned producer wiring.
     inputs.files(rootProject.files('.gitattributes', '.dockerignore', 'app/build.gradle',
-        'Dockerfile.walkthrough', 'Dockerfile.proof', 'gradle/quality-gates.gradle',
+        'Dockerfile.proof', 'gradle/quality-gates.gradle',
         'regelsuche-quality/build.gradle'))
     inputs.files(rootProject.fileTree('config/quality') { include 'jmh-*.json' })
     inputs.files(rootProject.files('gradle/ai-knowledge-verification.gradle',

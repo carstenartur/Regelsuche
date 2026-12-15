@@ -56,11 +56,12 @@ by the distribution descriptor remain available to Maven.
 
 The default `Dockerfile` Web Workbench runtime now uses the same checked Maven
 producer, tar layout and `bin/regelsuche` launcher as `Dockerfile.proof`.
-The optional autonomous-discovery walkthrough has its own Dockerfile. Build it
-with `docker build -f Dockerfile.walkthrough --target walkthrough` and the
-documented revision argument. It runs the original Gradle release task. The
-standard Dockerfile contains only the Maven distribution builder and the JRE
-runtime, including when Docker executes every stage in file order. The image
+The optional Gradle walkthrough image was retired on 15 December 2026. Its
+current-source execution and complete host/container byte comparison are owned
+by `MavenPublicReproductionIT` and the existing format-v5 environment; see the
+[current walkthrough command](autonomous-discovery-walkthrough.md#current-maven-reproduction).
+The standard Dockerfile contains only the Maven distribution builder and the
+JRE runtime, including when Docker executes every stage in file order. The image
 policy records each file's external base images.
 
 These are **two application image-production paths**, not a claim that the

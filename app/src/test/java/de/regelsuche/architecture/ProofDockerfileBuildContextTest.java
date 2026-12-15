@@ -72,17 +72,6 @@ class ProofDockerfileBuildContextTest {
     }
 
     @Test
-    void optionalWalkthroughKeepsItsOwnDockerTargetAndReleaseEntryPoint() throws IOException {
-        String file = Files.readString(REPOSITORY_ROOT.resolve("Dockerfile.walkthrough"));
-        assertTrue(file.contains("FROM eclipse-temurin:25.0.5.1_2-jdk-noble AS walkthrough-build"));
-        assertTrue(file.contains("FROM walkthrough-build AS walkthrough"));
-        assertTrue(file.contains("ENV REGELSUCHE_REPOSITORY_REVISION="));
-        assertTrue(file.contains("VOLUME [\"/out\"]"));
-        assertTrue(file.contains("ENTRYPOINT [\"./gradlew\", \"--no-daemon\", "
-            + "\":regelsuche-release:runAutonomousDiscoveryWalkthrough\", \"-PwalkthroughOutput=/out\"]"));
-    }
-
-    @Test
     void standardImageRejectsLegacyProductionAndWrongStage() throws IOException {
         String valid = Files.readString(REPOSITORY_ROOT.resolve("Dockerfile"));
         assertThrows(AssertionError.class, () -> verifyStandardImage(

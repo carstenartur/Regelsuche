@@ -52,18 +52,6 @@ class ArchitectureBoundariesTest {
     }
 
     @Test
-    void walkthroughDockerfileCopiesEveryGradleModule() throws IOException {
-        String settings = Files.readString(REPO_ROOT.resolve("settings.gradle"));
-        String dockerfile = Files.readString(REPO_ROOT.resolve("Dockerfile.walkthrough"));
-        for (String module : settingsGradleModules(settings)) {
-            assertTrue(dockerfile.contains("COPY " + module + "/build.gradle ./" + module + "/build.gradle"),
-                () -> "Dockerfile must copy build.gradle for :" + module);
-            assertTrue(dockerfile.contains("COPY " + module + " ./" + module),
-                () -> "Dockerfile must copy sources for :" + module);
-        }
-    }
-
-    @Test
     void physicalModuleDependenciesFollowTeil0Direction() throws IOException {
         Map<String, List<String>> expectedProjectDependencies = new LinkedHashMap<>();
         expectedProjectDependencies.put("regelsuche-core", List.of());
@@ -337,16 +325,6 @@ class ArchitectureBoundariesTest {
             .toList();
     }
 
-    private static List<String> settingsGradleModules(String settingsFileContent) {
-        int includeStart = settingsFileContent.indexOf("include(");
-        int includeEnd = settingsFileContent.indexOf(')', includeStart);
-        assertTrue(includeStart >= 0 && includeEnd > includeStart, "settings.gradle must contain include(...)");
-        return settingsFileContent.substring(includeStart, includeEnd).lines()
-            .map(String::trim)
-            .filter(line -> line.startsWith("'"))
-            .map(line -> line.substring(1, line.indexOf("'", 1)))
-            .toList();
-    }
 
     private static void assertFileHasNoForbiddenToken(Path file, List<String> forbiddenTokens) {
         String content = readFile(file);

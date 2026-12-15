@@ -38,9 +38,6 @@ class AutopilotArchitectureBoundariesTest {
 
     @Test
     void allDockerBuildsIncludeTheAutopilotCompositionModule() throws IOException {
-        String walkthrough = Files.readString(REPO_ROOT.resolve("Dockerfile.walkthrough"));
-        assertTrue(walkthrough.contains("COPY regelsuche-autopilot/build.gradle ./regelsuche-autopilot/build.gradle"));
-        assertTrue(walkthrough.contains("COPY regelsuche-autopilot ./regelsuche-autopilot"));
         for (String name : List.of("Dockerfile", "Dockerfile.proof")) {
             String image = Files.readString(REPO_ROOT.resolve(name));
             assertTrue(image.contains("COPY . ."), () -> name + " must receive the tracked Maven modules");

@@ -115,11 +115,10 @@ class MavenFrozenReproductionEnvironmentContractTest {
     void repositorySeparatesRoutineImagesFromFrozenV1Evidence() throws IOException {
         var result = evaluate(repositoryRoot());
         assertTrue(result.violations().isEmpty(), result.violations().toString());
-        assertEquals(Set.of("Dockerfile", "Dockerfile.autopilot", "Dockerfile.comparative-benchmarks",
+        assertEquals(Set.of("Dockerfile", "Dockerfile.autopilot",
             "Dockerfile.external-proofs", "Dockerfile.external-polynomial", "Dockerfile.external-python",
             "Dockerfile.maven-verification", "Dockerfile.maven-public-reproduction",
-            "Dockerfile.native-scalar", "Dockerfile.proof", "Dockerfile.release-readiness",
-            "Dockerfile.visual-regression", "Dockerfile.walkthrough"),
+            "Dockerfile.native-scalar", "Dockerfile.proof", "Dockerfile.visual-regression"),
             result.routineDockerfiles());
     }
 
