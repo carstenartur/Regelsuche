@@ -362,9 +362,8 @@ class ProofCarryingShowcaseTrainFreezeAuthorityCommandTest {
     private static Path repositoryRoot() {
         Path current = Path.of("").toAbsolutePath().normalize();
         while (current != null) {
-            if (Files.isRegularFile(current.resolve("settings.gradle"))
-                    || Files.isRegularFile(
-                        current.resolve("settings.gradle.kts"))) {
+            if (Files.isRegularFile(current.resolve("product-version.properties"))
+                    && Files.isRegularFile(current.resolve("pom.xml"))) {
                 return current;
             }
             current = current.getParent();

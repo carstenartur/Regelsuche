@@ -131,7 +131,7 @@ class DiscoveryEvidenceSchemaV1Test {
     private static Path locateRepoRoot() {
         Path candidate = Paths.get(".").toAbsolutePath().normalize();
         for (int i = 0; i < 6; i++) {
-            if (Files.exists(candidate.resolve("README.md")) && Files.exists(candidate.resolve("settings.gradle"))) {
+            if (Files.exists(candidate.resolve("README.md")) && Files.exists(candidate.resolve("product-version.properties"))) {
                 return candidate;
             }
             candidate = candidate.getParent();

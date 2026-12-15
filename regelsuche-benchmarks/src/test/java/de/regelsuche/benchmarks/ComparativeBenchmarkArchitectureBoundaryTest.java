@@ -40,7 +40,7 @@ class ComparativeBenchmarkArchitectureBoundaryTest {
     private static Path repositoryRoot() {
         Path current = Path.of("").toAbsolutePath().normalize();
         while (current != null) {
-            if (Files.isRegularFile(current.resolve("settings.gradle"))) {
+            if (Files.isRegularFile(current.resolve("product-version.properties"))) {
                 return current;
             }
             current = current.getParent();

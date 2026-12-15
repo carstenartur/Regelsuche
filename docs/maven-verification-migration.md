@@ -35,6 +35,34 @@ consumers, JMH executions and frozen polynomial studies are reused. The native A
 dependency graph and CycloneDX producers have their own aggregate executions.
 None of these is replaced by the adapters in this document.
 
+## Remaining legacy build inputs
+
+Maven POMs define the current reactor and its dependency boundaries. The App
+architecture tests inspect their declared production dependencies, including
+profile declarations, while excluding test dependencies and dependency-management
+defaults. They reject unresolved coordinates rather than silently missing an
+internal dependency. The source import restrictions and permitted module edges
+are unchanged. Repository-root discovery in product tests uses
+`product-version.properties`, so those tests do not need a Gradle settings file
+merely to find source or evidence files. The standalone Playwright host bootstrap
+uses only `playwright-bootstrap/pom.xml`; its unused Gradle manifests have been
+removed.
+
+The root wrapper and remaining Gradle manifests still have concrete consumers:
+
+| Remaining input | Consumer and required migration |
+| --- | --- |
+| Root wrapper, wrapper metadata and generated starter build files | `StudentSdkArchive` packages them and `scripts/create-student-discovery-domain.py` validates and copies them into the student SDK starter. Retire that generated Gradle path with matching archive and external-consumer checks before deleting its inputs. |
+| Root wrapper bytes bound by reproduction format v4 | `MavenFrozenReproductionEnvironmentContractTest` checks their recorded hashes. Keep the v1–v4 descriptors, Dockerfiles and independent historical verification intact; removing current-root inputs needs an explicit compatibility migration. Current-source reproduction already uses format v5 and Maven. |
+| Optional legacy container builds | `Dockerfile.autopilot`, `Dockerfile.comparative-benchmarks`, `Dockerfile.release-readiness`, `Dockerfile.visual-regression` and `Dockerfile.walkthrough` still invoke Gradle. Their remaining wiring checks continue to apply. Migrate or explicitly retire each supported entry point with its actual execution checks; the frozen SAFE-runtime and held-out reproduction Dockerfiles remain historical protocol inputs. |
+| Legacy protocol and ownership declarations | JMH CLI/warmup checks, several `MavenParallel*OwnershipContractTest` classes and the student-consumer verification contract still read Gradle task definitions. Move their assertions to the existing Maven owners or versioned protocols before removing the referenced definitions. Independent Python validators remain in their Maven verifier container. |
+
+Pinned external-consumer source snapshots and retained research protocols keep
+their original build files and commands. The table concerns current dependencies
+on legacy inputs; it does not authorize rewriting the source identity of those
+historical artifacts. Completing the routine Maven build alone does not establish
+that the wrapper and every legacy entry point can already be deleted.
+
 ## Maven dependency submission and the GitHub setting
 
 The explicit [Maven dependency submission workflow](../.github/workflows/maven-dependency-submission.yml)

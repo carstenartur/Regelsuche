@@ -37,6 +37,13 @@ does not qualify its integration. The [testing guide](docs/testing.md) explains
 the product, browser, container, solver and complete verification profiles.
 CI should execute the required checks for the final integration revision.
 
+Declare module dependencies and build changes in the Maven POMs. Architecture
+checks read their production dependencies, including profile declarations;
+test-only adapters do not create production edges. The
+[remaining legacy build inputs](docs/maven-verification-migration.md#remaining-legacy-build-inputs)
+explain why some Gradle files are still retained and what must migrate before
+they can be removed.
+
 External SDK changes should also be checked through an ordinary consumer,
 without the application or unpublished reactor classes on its classpath.
 The [three released examples](reproduction/software/) are a small starting

@@ -55,7 +55,7 @@ class EvolutionRewriteProgramFitnessSchemaContractTest {
 
     private static String readSchema(String fileName) throws Exception {
         Path root = Path.of("").toAbsolutePath().normalize();
-        while (root != null && !Files.exists(root.resolve("settings.gradle"))) {
+        while (root != null && !Files.exists(root.resolve("product-version.properties"))) {
             root = root.getParent();
         }
         if (root == null) {

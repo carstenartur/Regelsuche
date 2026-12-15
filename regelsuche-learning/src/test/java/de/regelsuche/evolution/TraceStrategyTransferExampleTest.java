@@ -33,7 +33,7 @@ class TraceStrategyTransferExampleTest {
         assertEquals(report.toCanonicalJson(), repeated.toCanonicalJson());
         assertEquals(report.strategy().toCanonicalJson(), repeated.strategy().toCanonicalJson());
         Path repository = Path.of(System.getProperty("regelsuche.repositoryRoot", System.getProperty("user.dir"))).toAbsolutePath();
-        while (repository != null && !Files.isRegularFile(repository.resolve("settings.gradle"))) repository = repository.getParent();
+        while (repository != null && !Files.isRegularFile(repository.resolve("product-version.properties"))) repository = repository.getParent();
         assertNotNull(repository, "repository root for the published development reference");
         assertEquals(Files.readString(repository.resolve("docs/generated/scoring-v2/trace-strategy-transfer-reference.json")),
             report.toCanonicalJson(), "public development reference must match the actual run");

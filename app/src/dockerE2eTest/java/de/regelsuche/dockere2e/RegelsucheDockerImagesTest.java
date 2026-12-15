@@ -20,7 +20,8 @@ class RegelsucheDockerImagesTest {
         assertTrue(Files.isRegularFile(context.resolve("gradlew")));
         assertTrue(Files.isRegularFile(context.resolve("Dockerfile")));
         assertTrue(Files.isRegularFile(context.resolve("Dockerfile.proof")));
-        assertTrue(Files.isRegularFile(context.resolve("settings.gradle")));
+        assertTrue(Files.isRegularFile(context.resolve("pom.xml")));
+        assertTrue(Files.isRegularFile(context.resolve("product-version.properties")));
 
         assertFalse(Files.exists(context.resolve(".git")));
         assertFalse(Files.exists(context.resolve(".gradle")));

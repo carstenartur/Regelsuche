@@ -16,22 +16,24 @@ class AutopilotArchitectureBoundariesTest {
     @Test
     void compositionModuleOwnsTheLearningExperimentsIntegration() throws IOException {
         String build = Files.readString(
-            REPO_ROOT.resolve("regelsuche-autopilot/build.gradle"));
+            REPO_ROOT.resolve("regelsuche-autopilot/pom.xml"));
 
         assertEquals(
-            List.of(":regelsuche-experiments", ":regelsuche-learning"),
-            projectDependencyTokens(build));
+            List.of("io.github.carstenartur:regelsuche-experiments", "io.github.carstenartur:regelsuche-learning"),
+            MavenModuleModel.productionDependencies(build).stream()
+                .filter(coordinate -> coordinate.startsWith("io.github.carstenartur:")).toList());
     }
 
     @Test
     void experimentsKernelDoesNotDependBackOnLearning() throws IOException {
         String build = Files.readString(
-            REPO_ROOT.resolve("regelsuche-experiments/build.gradle"));
+            REPO_ROOT.resolve("regelsuche-experiments/pom.xml"));
 
-        assertFalse(build.contains("project(':regelsuche-learning')"));
-        assertTrue(build.contains("project(':regelsuche-search')"));
-        assertTrue(build.contains("project(':regelsuche-validation')"));
-        assertTrue(build.contains("project(':regelsuche-discovery')"));
+        var dependencies = MavenModuleModel.productionDependencies(build);
+        assertFalse(dependencies.contains("io.github.carstenartur:regelsuche-learning"));
+        assertTrue(dependencies.contains("io.github.carstenartur:regelsuche-search"));
+        assertTrue(dependencies.contains("io.github.carstenartur:regelsuche-validation"));
+        assertTrue(dependencies.contains("io.github.carstenartur:regelsuche-discovery"));
     }
 
     @Test
@@ -49,20 +51,11 @@ class AutopilotArchitectureBoundariesTest {
             "The full Maven reactor must continue to declare Autopilot");
     }
 
-    private static List<String> projectDependencyTokens(String buildFileContent) {
-        return buildFileContent.lines()
-            .filter(line -> line.contains("project(':"))
-            .map(line -> line.substring(
-                line.indexOf("project(':") + "project('".length()))
-            .map(token -> token.substring(0, token.indexOf("')")))
-            .toList();
-    }
-
     private static Path locateRepoRoot() {
         Path current = Path.of("").toAbsolutePath().normalize();
         while (current != null) {
             if (Files.exists(current.resolve("README.md"))
-                && Files.exists(current.resolve("settings.gradle"))) {
+                && Files.exists(current.resolve("product-version.properties"))) {
                 return current;
             }
             current = current.getParent();

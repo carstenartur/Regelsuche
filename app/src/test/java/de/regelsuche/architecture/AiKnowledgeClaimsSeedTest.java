@@ -135,7 +135,7 @@ class AiKnowledgeClaimsSeedTest {
         Path current = Path.of("").toAbsolutePath().normalize();
         while (current != null) {
             if (Files.exists(current.resolve("README.md"))
-                && Files.exists(current.resolve("settings.gradle"))) {
+                && Files.exists(current.resolve("product-version.properties"))) {
                 return current;
             }
             current = current.getParent();

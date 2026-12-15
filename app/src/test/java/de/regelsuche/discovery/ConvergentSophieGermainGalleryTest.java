@@ -394,7 +394,7 @@ class ConvergentSophieGermainGalleryTest {
         Path candidate = Path.of(".").toAbsolutePath().normalize();
         for (int i = 0; i < 6; i++) {
             if (Files.exists(candidate.resolve("README.md"))
-                && Files.exists(candidate.resolve("settings.gradle"))) {
+                && Files.exists(candidate.resolve("product-version.properties"))) {
                 return candidate;
             }
             Path parent = candidate.getParent();
