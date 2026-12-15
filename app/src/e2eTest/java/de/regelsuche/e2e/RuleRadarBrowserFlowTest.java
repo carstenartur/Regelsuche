@@ -531,4 +531,130 @@ class RuleRadarBrowserFlowTest {
             null,
             new Page.WaitForFunctionOptions().setTimeout(20_000));
     }
+
+    @Test
+    void onlyLatestRadarSearchCanPublishItsGraphOrError() {
+        page.locator("#radarSearchDepth").fill("1");
+        page.locator("#radarSearchStates").fill("4");
+        page.locator("#radarSearchMoves").fill("8");
+        delayRadarSearchResponses();
+
+        startDelayedRadarSearch("(y + 1)^2 + 0", 0);
+        startDelayedRadarSearch("(z + 1)^2 + 0", 1);
+        releaseRadarSearch(1, false);
+        page.waitForSelector("#radarSearchGraph .radar-search-state");
+        String latestGraph = page.locator("#radarSearchGraph").innerText();
+        String latestSummary = page.locator("#radarSearchSummary").innerText();
+        assertTrue(latestGraph.contains("z"));
+        releaseRadarSearch(0, false);
+        assertEquals(latestGraph, page.locator("#radarSearchGraph").innerText());
+        assertEquals(latestSummary, page.locator("#radarSearchSummary").innerText());
+
+        startDelayedRadarSearch("(y + 1)^2 + 0", 2);
+        assertEquals(0, page.locator("#radarSearchGraph .radar-search-state").count());
+        startDelayedRadarSearch("(z + 1)^2 + 0", 3);
+        releaseRadarSearch(3, false);
+        page.waitForSelector("#radarSearchGraph .radar-search-state");
+        latestGraph = page.locator("#radarSearchGraph").innerText();
+        latestSummary = page.locator("#radarSearchSummary").innerText();
+        releaseRadarSearch(2, true);
+        assertEquals(latestGraph, page.locator("#radarSearchGraph").innerText());
+        assertEquals(latestSummary, page.locator("#radarSearchSummary").innerText());
+
+        startDelayedRadarSearch("(w + 1)^2 + 0", 4);
+        releaseRadarSearch(4, true);
+        assertTrue(page.locator("#radarSearchSummary").innerText().contains("controlled search failure"));
+        assertEquals(0, page.locator("#radarSearchGraph .radar-search-state").count());
+
+        startDelayedRadarSearch("(y + 1)^2 + 0", 5);
+        releaseRadarSearch(5, false);
+        page.waitForSelector("#radarSearchGraph .radar-search-state");
+        assertTrue(page.locator("#radarSearchGraph").innerText().contains("y"));
+    }
+
+    @Test
+    void editingSearchInputsInvalidatesPendingAndCompletedGraphs() {
+        page.locator("#radarSearchDepth").fill("1");
+        page.locator("#radarSearchStates").fill("4");
+        page.locator("#radarSearchMoves").fill("8");
+        delayRadarSearchResponses();
+
+        startDelayedRadarSearch("(y + 1)^2 + 0", 0);
+        page.locator("#radarExpression").fill("(z + 1)^2 + 0");
+        assertSearchInvalidated();
+        releaseRadarSearch(0, false);
+        assertSearchInvalidated();
+
+        startDelayedRadarSearch("(z + 1)^2 + 0", 1);
+        page.locator("#radarAssumptions").fill("z != 0");
+        assertSearchInvalidated();
+        releaseRadarSearch(1, true);
+        assertSearchInvalidated();
+
+        startDelayedRadarSearch("(z + 1)^2 + 0", 2);
+        releaseRadarSearch(2, false);
+        page.waitForSelector("#radarSearchGraph .radar-search-state");
+        page.locator("#radarSearchDepth").fill("2");
+        assertSearchInvalidated();
+
+        startDelayedRadarSearch("(z + 1)^2 + 0", 3);
+        releaseRadarSearch(3, false);
+        page.waitForSelector("#radarSearchGraph .radar-search-state");
+        page.locator("#radarKnowledgeProfile").selectOption("ALL");
+        assertSearchInvalidated();
+
+        page.locator("#radarKnowledgeProfile").selectOption("CORE");
+        startDelayedRadarSearch("(z + 1)^2 + 0", 4);
+        releaseRadarSearch(4, false);
+        page.waitForSelector("#radarSearchGraph .radar-search-state");
+        assertTrue(page.locator("#radarSearchGraph").innerText().contains("z"));
+    }
+
+    private void assertSearchInvalidated() {
+        assertTrue(page.locator("#radarSearchSummary").innerText().contains("Suchgraph erneut erzeugen"));
+        assertEquals(0, page.locator("#radarSearchGraph button").count());
+    }
+
+    private void delayRadarSearchResponses() {
+        page.evaluate("""
+            () => {
+                const originalFetch = window.fetch;
+                window.pendingRadarSearches = [];
+                window.fetch = (url, options) => {
+                    if (url !== '/api/rule-radar/search') return originalFetch(url, options);
+                    const request = {ready:false};
+                    window.pendingRadarSearches.push(request);
+                    return new Promise((resolve, reject) => {
+                        originalFetch(url, options).then(async response => {
+                            const body = await response.text();
+                            request.ok = response.ok;
+                            request.release = () => resolve(new Response(body, {
+                                status:response.status, statusText:response.statusText
+                            }));
+                            request.fail = () => reject(new Error('controlled search failure'));
+                            request.ready = true;
+                        }).catch(reject);
+                    });
+                };
+            }
+            """);
+    }
+
+    private void startDelayedRadarSearch(String expression, int index) {
+        page.locator("#radarExpression").fill(expression);
+        page.locator("#radarRunSearch").click();
+        page.waitForFunction("index => window.pendingRadarSearches[index]?.ready === true", index,
+            new Page.WaitForFunctionOptions().setTimeout(20_000));
+        assertTrue((Boolean) page.evaluate("index => window.pendingRadarSearches[index].ok", index));
+    }
+
+    private void releaseRadarSearch(int index, boolean fail) {
+        page.evaluate("""
+            async ([index, fail]) => {
+                const request = window.pendingRadarSearches[index];
+                if (fail) request.fail(); else request.release();
+                await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+            }
+            """, java.util.List.of(index, fail));
+    }
 }
