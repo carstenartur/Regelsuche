@@ -11,8 +11,17 @@ import jdk.jfr.consumer.RecordingFile;
 public final class SearchJfrSummary {
     private record Span(Instant begin, Instant end, long thread) { }
     public static void main(String[] args) throws Exception {
+        Path path = Path.of(args[0]);
+        var spans = readSpans(path);
+        System.out.println("Scope: " + (spans.isEmpty() ? "search-containing stacks" : spans.size() + " recorded search intervals"));
+        for (String eventName : List.of("jdk.ExecutionSample", "jdk.ObjectAllocationSample")) {
+            summarize(path, spans, eventName);
+        }
+    }
+
+    private static List<Span> readSpans(Path path) throws Exception {
         var spans = new ArrayList<Span>();
-        try (var recording = new RecordingFile(Path.of(args[0]))) {
+        try (var recording = new RecordingFile(path)) {
             while (recording.hasMoreEvents()) {
                 RecordedEvent event = recording.readEvent();
                 if (event.getEventType().getName().equals("regelsuche.SearchProfileRun")) {
@@ -20,42 +29,63 @@ public final class SearchJfrSummary {
                 }
             }
         }
-        System.out.println("Scope: " + (spans.isEmpty() ? "search-containing stacks" : spans.size() + " recorded search intervals"));
-        for (String eventName : List.of("jdk.ExecutionSample", "jdk.ObjectAllocationSample")) {
-            long total = 0;
-            long seen = 0;
-            long truncated = 0;
-            var leaf = new HashMap<String, Long>();
-            var app = new HashMap<String, Long>();
-            var owner = new HashMap<String, Long>();
-            var detail = new HashMap<String, Long>();
-            var hashes = new HashMap<String, Long>();
-            try (var recording = new RecordingFile(Path.of(args[0]))) {
-                while (recording.hasMoreEvents()) {
-                    RecordedEvent event = recording.readEvent();
-                    if (!event.getEventType().getName().equals(eventName) || event.getStackTrace() == null) continue;
-                    var stack = new ArrayList<String>();
-                    for (RecordedFrame frame : event.getStackTrace().getFrames()) {
-                        stack.add(frame.getMethod().getType().getName() + "." + frame.getMethod().getName());
-                    }
-                    long thread = eventName.equals("jdk.ExecutionSample")
-                        ? event.getThread("sampledThread").getJavaThreadId() : event.getThread().getJavaThreadId();
-                    if (spans.isEmpty()) {
-                        if (!contains(stack, "BestFirstSearchStrategy.")) continue;
-                    } else if (spans.stream().noneMatch(s -> s.thread() == thread
-                            && !event.getStartTime().isBefore(s.begin()) && !event.getStartTime().isAfter(s.end()))) continue;
-                    long weight = eventName.equals("jdk.ExecutionSample") ? 1 : event.getLong("weight");
-                    seen++;
-                    if (event.getStackTrace().isTruncated()) truncated++;
-                    total += weight;
-                    leaf.merge(stack.getFirst(), weight, Long::sum);
-                    stack.stream().filter(s -> s.startsWith("de.regelsuche.")).findFirst()
-                        .ifPresent(s -> app.merge(s, weight, Long::sum));
-                    owner.merge(owner(stack), weight, Long::sum);
-                    detail.merge(detail(stack), weight, Long::sum);
-                    if (contains(stack, "ExpressionCanonicalizer.sha256")) hashes.merge(owner(stack), weight, Long::sum);
-                }
+        return spans;
+    }
+
+    private static void summarize(Path path, List<Span> spans, String eventName) throws Exception {
+        var summary = new Summary();
+        try (var recording = new RecordingFile(path)) {
+            while (recording.hasMoreEvents()) {
+                RecordedEvent event = recording.readEvent();
+                if (!event.getEventType().getName().equals(eventName) || event.getStackTrace() == null) continue;
+                var stack = stackOf(event);
+                long thread = eventName.equals("jdk.ExecutionSample")
+                    ? event.getThread("sampledThread").getJavaThreadId() : event.getThread().getJavaThreadId();
+                if (!inScope(spans, event, thread, stack)) continue;
+                long weight = eventName.equals("jdk.ExecutionSample") ? 1 : event.getLong("weight");
+                summary.add(event, stack, weight);
             }
+        }
+        summary.printSummary(eventName);
+    }
+
+    private static List<String> stackOf(RecordedEvent event) {
+        var stack = new ArrayList<String>();
+        for (RecordedFrame frame : event.getStackTrace().getFrames()) {
+            stack.add(frame.getMethod().getType().getName() + "." + frame.getMethod().getName());
+        }
+        return stack;
+    }
+
+    private static boolean inScope(List<Span> spans, RecordedEvent event, long thread, List<String> stack) {
+        if (spans.isEmpty()) return contains(stack, "BestFirstSearchStrategy.");
+        return spans.stream().anyMatch(s -> s.thread() == thread
+            && !event.getStartTime().isBefore(s.begin()) && !event.getStartTime().isAfter(s.end()));
+    }
+
+    private static final class Summary {
+        private long total;
+        private long seen;
+        private long truncated;
+        private final Map<String, Long> leaf = new HashMap<>();
+        private final Map<String, Long> app = new HashMap<>();
+        private final Map<String, Long> owner = new HashMap<>();
+        private final Map<String, Long> detail = new HashMap<>();
+        private final Map<String, Long> hashes = new HashMap<>();
+
+        private void add(RecordedEvent event, List<String> stack, long weight) {
+            seen++;
+            if (event.getStackTrace().isTruncated()) truncated++;
+            total += weight;
+            leaf.merge(stack.getFirst(), weight, Long::sum);
+            stack.stream().filter(s -> s.startsWith("de.regelsuche.")).findFirst()
+                .ifPresent(s -> app.merge(s, weight, Long::sum));
+            owner.merge(owner(stack), weight, Long::sum);
+            detail.merge(detail(stack), weight, Long::sum);
+            if (contains(stack, "ExpressionCanonicalizer.sha256")) hashes.merge(owner(stack), weight, Long::sum);
+        }
+
+        private void printSummary(String eventName) {
             System.out.printf("%s: %d captured search events, total weight %d, truncated stacks %d%n", eventName, seen, total, truncated);
             print("owners (exclusive)", owner, total, 25);
             print("work (exclusive; formatting > hashing > matching)", detail, total, 25);
