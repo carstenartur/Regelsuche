@@ -61,6 +61,8 @@ section. The software DOI field identifies Regelsuche, not a paper by another au
 
 The [Silverbox technical report 2.1](https://doi.org/10.5281/zenodo.25253704) documents a reproduction check of the original workflow on Regelsuche 0.5.5. The v2 results use the source revision in the report. [Sandbox 1.3.12](https://doi.org/10.5281/zenodo.25217407) embeds the 0.5.5 SDK. [Fresnel 0.1.9](https://doi.org/10.5281/zenodo.25124152) used the earlier SDK preview 0.5.5-preview.2.
 
+[Audio Analyzer 0.1.0](https://doi.org/10.5281/zenodo.25135591) used SDK 0.5.5-preview.3. Its [pinned Maven archive](https://github.com/carstenartur/Regelsuche/tree/9138b62f93bc3d7d07f7c9f567021cccb3f15186/maven) identifies the implementation used for the listening experiment.
+
 ## Release verification
 
 Run `mvn -pl maven-build-contract -am -Dtest=MavenCitationTest test` from the repository root. The check uses reviewed identifiers offline. When changing a dependency or citation, verify its version on Zenodo, then update the Maven test, both citation files, README and .zenodo.json together. Keep historical references tied to their original versions. After publication check the new version DOI before adding it to the archive list.

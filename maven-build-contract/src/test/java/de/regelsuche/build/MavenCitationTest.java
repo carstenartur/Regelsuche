@@ -26,7 +26,8 @@ class MavenCitationTest {
     private static final Map<String, String> SOURCES = Map.of(
             "10.5281/zenodo.25253704", "publication-report",
             "10.5281/zenodo.25217407", "software",
-            "10.5281/zenodo.25124152", "software");
+            "10.5281/zenodo.25124152", "software",
+            "10.5281/zenodo.25135591", "software");
 
     private static JsonNode parse(ObjectMapper mapper, Path path) throws Exception {
         return mapper.enable(StreamReadFeature.STRICT_DUPLICATE_DETECTION.mappedFeature())

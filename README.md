@@ -104,6 +104,7 @@ Regelsuche**, with proofs, dated PDFs and reproduction materials. The
 | Greedy offsets and prime gaps | Golomb–Keller bounds, finite certificates and the relation to the smallest recurring prime gap, each with its stated scope. | [Number-theory manuscripts](https://carstenartur.github.io/Regelsuche/forschungsnotizen/#dezember) |
 | Checked algorithmic reductions | For exact integers, the pair sum `sum(i<j, (a_i-a_j)^2)` becomes `n*sum(a_i^2)-sum(a_i)^2`: one pass instead of pair enumeration. | [Executable SDK tutorial and independent verifier](docs/tutorials/checked-java-plans.md) |
 | Models and informative measurements | Equation fitting and prospective measurement selection are implemented; examples and comparison protocols distinguish predictions, observations and validation. | [Discovery SDK](docs/java-discovery-sdk.md) · [Silverbox report 2.1](docs/research/silverbox/technical-report-v2.1.md) · [v2 submission](docs/research/silverbox/submission-v2.md) |
+| Live audio modelling | Audio Analyzer fits local tones with the Discovery SDK. Compare the original, reconstruction and residual in plots or by listening. | [Signal model and listening experiment](https://github.com/carstenartur/audio-analyzer/blob/v0.1.0/docs/features/signal-model.md) |
 | Java source optimization | Regelsuche supplies checked plans; Sandbox connects supported plans to Eclipse analysis, preview and source rewriting. Whole-call performance needs the relevant measurement. | [Current integration and retained qualification](docs/java-optimization-sdk-integration.md) |
 
 The [strategy index](docs/research/strategies.md) connects software hypotheses to
@@ -219,5 +220,6 @@ Curator review of v2 remains pending.
 
 [Sandbox 1.3.12](https://doi.org/10.5281/zenodo.25217407) embeds the 0.5.5 SDK.
 [Fresnel 0.1.9](https://doi.org/10.5281/zenodo.25124152) used 0.5.5-preview.2.
+[Audio Analyzer 0.1.0](https://doi.org/10.5281/zenodo.25135591) used 0.5.5-preview.3.
 
 Regelsuche is distributed under the [MIT license](LICENSE).
