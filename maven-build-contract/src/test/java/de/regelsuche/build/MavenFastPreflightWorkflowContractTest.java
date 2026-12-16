@@ -35,6 +35,12 @@ class MavenFastPreflightWorkflowContractTest {
         verifyPrerequisites(jobs);
     }
 
+    @Test
+    void releaseQualificationUsesTheSameCompleteAuthorityInventory() throws Exception {
+        ReleaseCiQualification.workflow(Files.readAllBytes(MavenPomTestSupport.repositoryRoot()
+            .resolve(ReleaseCiQualification.WORKFLOW)));
+    }
+
     private static void verifyPrerequisites(JsonNode jobs) {
         assertFalse(jobs.has("gradle-verification"), "Gradle is no longer a product authority");
         assertFalse(jobs.toString().contains("./gradlew") || jobs.toString().contains("gradle/actions/"),

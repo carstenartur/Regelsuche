@@ -25,9 +25,11 @@ import org.junit.jupiter.api.io.TempDir;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
+import org.junit.jupiter.params.provider.ValueSource;
 
 /** Proves that reuse cannot turn an old, partial, unrelated or failed CI run into release authority. */
 class MavenReleaseCiQualificationTest {
+    private static final String OPTIMIZATION_SDK = "Independent optimization SDK reproducibility";
     @TempDir Path temp;
 
     @Test
@@ -49,7 +51,9 @@ class MavenReleaseCiQualificationTest {
         assertEquals("authenticated-main-ci", receipt.required("mode").textValue());
         assertEquals(Fixture.SHA, receipt.required("sourceRevision").textValue());
         assertEquals(Fixture.TREE, receipt.required("sourceTree").textValue());
-        assertEquals(16, receipt.required("requiredJobs").size());
+        assertEquals(17, receipt.required("requiredJobs").size());
+        assertTrue(receipt.required("requiredJobs").valueStream()
+            .anyMatch(job -> OPTIMIZATION_SDK.equals(job.required("name").textValue())));
         assertEquals(fixture.artifact.required("digest"), receipt.required("artifactSha256"));
     }
 
@@ -67,7 +71,22 @@ class MavenReleaseCiQualificationTest {
         assertEquals(2, receipt.required("runAttempt").intValue());
         assertEquals("2026-12-01T11:00:00Z", receipt.required("runStartedAt").textValue());
         assertEquals(201, receipt.required("artifactId").longValue());
-        assertEquals(16, receipt.required("requiredJobs").size());
+        assertEquals(17, receipt.required("requiredJobs").size());
+    }
+
+    @ParameterizedTest(name = "optimization SDK: {0}")
+    @ValueSource(strings = {"missing", "failure", "skipped", "cancelled"})
+    void rejectsAnUnqualifiedOptimizationSdkAuthority(String outcome) throws Exception {
+        var fixture = new Fixture(temp);
+        var sdk = fixture.existingJob(OPTIMIZATION_SDK);
+        if (outcome.equals("missing")) {
+            for (int i = 0; i < fixture.jobs.size(); i++) {
+                if (fixture.jobs.get(i) == sdk) { fixture.jobs.remove(i); break; }
+            }
+        } else {
+            sdk.put("conclusion", outcome);
+        }
+        assertThrows(IllegalArgumentException.class, fixture::verify, outcome);
     }
 
     @ParameterizedTest(name = "{0}")
