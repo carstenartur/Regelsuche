@@ -165,8 +165,8 @@ class StudentDiscoveryConsumerTest(unittest.TestCase):
         with patch.object(sys, "argv", self.argv()), \
                 patch.object(verifier, "artifact_files", return_value={}), \
                 patch.object(verifier, "execute_consumer",
-                             side_effect=self.consumer_results()[:1] + self.consumer_results()[2:]) as consumers, \
-                patch.object(verifier, "execute_maven_starter", return_value=self.consumer_results()[1]) as generated, \
+                             side_effect=self.consumer_results()[2:]) as consumers, \
+                patch.object(verifier, "execute_maven_starter", side_effect=self.consumer_results()[:2]) as generated, \
                 patch.object(verifier, "verify_generated_project_shape", return_value={}), \
                 patch.object(verifier, "run", side_effect=[
                     "generated", "java.specification.version = 25\n"]) as commands, \
@@ -176,18 +176,22 @@ class StudentDiscoveryConsumerTest(unittest.TestCase):
         self.assertEqual([sys.executable, str(self.root / verifier.GENERATOR_RELATIVE)], command[:2])
         self.assertEqual(str(self.output / "generated-starter"), command[command.index("--output") + 1])
         self.assertEqual(self.root, commands.call_args_list[0].args[1])
-        self.assertEqual(7, consumers.call_count)
-        generated.assert_called_once()
-        first_call, second_call = consumers.call_args_list[0].args, generated.call_args.args
-        caches = [call.args[4] for call in consumers.call_args_list] + [second_call[4]]
+        self.assertEqual(6, consumers.call_count)
+        self.assertEqual(2, generated.call_count)
+        first_call, second_call = [call.args for call in generated.call_args_list]
+        self.assertEqual("example", generated.call_args_list[0].kwargs["package"])
+        self.assertNotIn("package", generated.call_args_list[1].kwargs)
+        caches = [call.args[4] for call in consumers.call_args_list + generated.call_args_list]
         self.assertEqual(8, len(set(caches)))
-        self.assertEqual(self.output / "isolated-gradle-user-home", first_call[4])
+        self.assertEqual(self.output / "external-maven-local-repository", first_call[4])
         self.assertEqual(self.output / "generated-maven-local-repository", second_call[4])
+        self.assertEqual("mvn-must-not-be-invoked", first_call[0])
         self.assertEqual("mvn-must-not-be-invoked", second_call[0])
         self.assertEqual(self.repository, second_call[2])
         report = json.loads((self.output / "consumer-report.json").read_text())
         self.assertEqual("success", report["result"])
         self.assertEqual("MAVEN", report["generatedBuildTool"])
+        self.assertEqual("MAVEN", report["externalConsumerBuildTool"])
         self.assertEqual("regelsuche.student-java-sdk-consumer-verification/v3", report["schema"])
         derived = verifier.current_sdk_consumer_files(self.root / "examples/external-consumers/number-theory-plan-java25")
         for name, data in derived.items():
@@ -220,8 +224,8 @@ class StudentDiscoveryConsumerTest(unittest.TestCase):
         with patch.object(sys, "argv", arguments), \
                 patch.object(verifier, "artifact_files", return_value={}), \
                 patch.object(verifier, "execute_consumer",
-                             side_effect=self.consumer_results()[:1] + self.consumer_results()[2:]) as consumers, \
-                patch.object(verifier, "execute_maven_starter", return_value=self.consumer_results()[1]) as generated, \
+                             side_effect=self.consumer_results()[2:]) as consumers, \
+                patch.object(verifier, "execute_maven_starter", side_effect=self.consumer_results()[:2]) as generated, \
                 patch.object(verifier, "verify_generated_project_shape", return_value={}), \
                 patch.object(verifier, "run", side_effect=["generated", "java.specification.version = 25\n"]), \
                 redirect_stdout(io.StringIO()):
@@ -232,12 +236,14 @@ class StudentDiscoveryConsumerTest(unittest.TestCase):
         self.assertIn("url = p.uri(System.getProperty('regelsuche.externalMavenCache'))", script)
         self.assertIn("excludeGroup 'io.github.carstenartur'", script)
         self.assertIn("excludeGroup 'de.regelsuche'", script)
-        homes = {call.args[4] for call in consumers.call_args_list} | {generated.call_args.args[4]}
+        homes = {call.args[4] for call in consumers.call_args_list + generated.call_args_list}
         self.assertEqual(8, len(homes))
         expected = ("--init-script", str(init), f"-Dregelsuche.externalMavenCache={cache}")
         for call in consumers.call_args_list:
             self.assertEqual(expected, call.kwargs["external_arguments"])
-        self.assertEqual(cache, generated.call_args.kwargs["external_cache"])
+        self.assertEqual(2, generated.call_count)
+        for call in generated.call_args_list:
+            self.assertEqual(cache, call.kwargs["external_cache"])
         report = json.loads((self.output / "consumer-report.json").read_text())
         self.assertEqual("FILTERED_MAVEN_STAGE", report["externalDependencySource"])
         with patch.object(verifier, "run", return_value="result") as commands:
@@ -288,14 +294,14 @@ class StudentDiscoveryConsumerTest(unittest.TestCase):
         self.write(self.output / "consumer-report.json", '{"result":"success"}')
         with patch.object(sys, "argv", self.argv()), \
                 patch.object(verifier, "artifact_files", return_value={}), \
-                patch.object(verifier, "execute_consumer", side_effect=results[:1] + results[2:]) as consumers, \
-                patch.object(verifier, "execute_maven_starter", return_value=results[1]), \
+                patch.object(verifier, "execute_consumer", side_effect=results[2:]) as consumers, \
+                patch.object(verifier, "execute_maven_starter", side_effect=results[:2]), \
                 patch.object(verifier, "verify_generated_project_shape", return_value={}), \
                 patch.object(verifier, "run", return_value="generated"), \
                 redirect_stdout(io.StringIO()), \
                 self.assertRaisesRegex(RuntimeError, message):
             verifier.main()
-        self.assertEqual(7, consumers.call_count)
+        self.assertEqual(6, consumers.call_count)
         self.assertFalse((self.output / "consumer-report.json").exists())
         self.assertFalse((self.output / "consumer-report.md").exists())
         self.assert_inputs_survive()
@@ -397,7 +403,7 @@ class GeneratedMavenContractTest(unittest.TestCase):
             result = verifier.execute_maven_starter('mvn', self.consumer, self.repository, self.version,
                                                    cache, external_cache=external)
         self.assertEqual(('build\nprogram', 'graph', []), result)
-        tests.assert_called_once_with(self.consumer)
+        tests.assert_called_once_with(self.consumer, verifier.GENERATED_PACKAGE)
         runtime.assert_called_once_with(self.consumer, self.repository, self.version)
         build, tree, program = [call.args[0] for call in commands.call_args_list]
         self.assertEqual(['clean', 'verify'], build[-2:])
@@ -414,6 +420,39 @@ class GeneratedMavenContractTest(unittest.TestCase):
         self.assertIn('<checksumPolicy>fail</checksumPolicy>', settings)
         with self.assertRaisesRegex(RuntimeError, 'initially be absent'):
             verifier.execute_maven_starter('mvn', self.consumer, self.repository, self.version, cache)
+
+    def test_maintained_discovery_uses_the_same_nine_cases_under_its_own_package(self):
+        reports = self.consumer / 'target/surefire-reports'
+        reports.mkdir()
+        source = SCRIPT.parent.parent / 'examples/external-consumers/geometric-sequence-domain-java25/src/test/java/example'
+        suite = ET.Element('testsuite')
+        for java in sorted(source.glob('*Test.java')):
+            for method in re.findall(r'@Test\s+void\s+(\w+)\(', java.read_text()):
+                ET.SubElement(suite, 'testcase', classname=f'example.{java.stem}', name=method)
+        ET.ElementTree(suite).write(reports / 'TEST-maintained.xml')
+        verifier.verify_generated_maven_tests(self.consumer, "example")
+        with self.assertRaisesRegex(RuntimeError, 'all nine'):
+            verifier.verify_generated_maven_tests(self.consumer)
+
+    def test_maintained_discovery_execution_uses_original_main_class(self):
+        cache = self.root / 'maintained-cache'
+        with patch.object(verifier, 'run', side_effect=['build', 'tree', 'program']) as commands, \
+                patch.object(verifier, 'verify_generated_maven_tests') as tests, \
+                patch.object(verifier, 'verify_generated_maven_runtime', return_value='graph') as runtime:
+            result = verifier.execute_maven_starter('mvn', self.consumer, self.repository, self.version,
+                                                   cache, package="example")
+        self.assertEqual(('build\nprogram', 'graph', []), result)
+        tests.assert_called_once_with(self.consumer, "example")
+        runtime.assert_called_once_with(self.consumer, self.repository, self.version)
+        self.assertEqual('example.GeometricSequenceExample', commands.call_args_list[-1].args[0][-1])
+
+    def test_maintained_discovery_pom_requires_explicit_snapshot_opt_in(self):
+        pom = SCRIPT.parent.parent / 'examples/external-consumers/geometric-sequence-domain-java25/pom.xml'
+        model = ET.parse(pom).getroot()
+        ns = {'m': verifier.MAVEN_NAMESPACE}
+        self.assertEqual('false', model.find('m:properties/m:regelsuche.snapshots.enabled', ns).text)
+        self.assertEqual('${regelsuche.snapshots.enabled}',
+                         model.find('m:repositories/m:repository/m:snapshots/m:enabled', ns).text)
 
 
 if __name__ == "__main__":
