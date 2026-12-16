@@ -559,7 +559,7 @@ jobs:
           free -h || true
           df -h "${GITHUB_WORKSPACE:-$PWD}" || true
           trap 'verification_status=$?; free -h || true; df -h "${GITHUB_WORKSPACE:-$PWD}" || true; exit "$verification_status"' EXIT
-          "${verification_timer[@]}" mvn --batch-mode --no-transfer-progress -Pfull,sdk-release,web-workbench-image verify
+          "${verification_timer[@]}" mvn --batch-mode --no-transfer-progress -Pfull,web-workbench-image verify
       - name: Execute the authorized showcase after complete Maven verification
         if: github.event_name == 'create' && github.event.ref_type == 'branch' && github.event.ref == 'showcase/train-freeze-authority-v1'
         run: >-
@@ -849,6 +849,29 @@ jobs:
             ${{ steps.source_archive.outputs.root }}/build/authority-evidence/quality-source-verification.xml
             ${{ steps.source_archive.outputs.root }}/build/reports/python-client/**
             ${{ steps.source_archive.outputs.root }}/build/reports/released-sdk-maven-consumers/**
+          if-no-files-found: error
+
+  optimization-sdk-distribution:
+    needs: preflight-contracts
+    name: Independent optimization SDK reproducibility
+    if: github.event_name != 'create' || (github.event.ref_type == 'branch' && github.event.ref == 'showcase/train-freeze-authority-v1')
+    runs-on: ubuntu-22.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with: { fetch-depth: 0, persist-credentials: false }
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880
+        with: { distribution: temurin, java-version: '25', verify-signature: true, cache: maven }
+      - name: Reproduce and qualify the SDK from two clean Maven checkouts
+        run: >-
+          mvn --batch-mode --no-transfer-progress -Psdk-release -pl maven-build-contract
+          -Dtest=MavenOptimizationSdkDistributionTest,MavenOptimizationSdkBuildIsolationTest test
+      - name: Retain both clean builds and the byte-equality receipt
+        if: ${{ always() && !cancelled() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: optimization-sdk-distribution
+          path: maven-build-contract/target/surefire-reports/**
           if-no-files-found: error
 
   maven-student-sdk-archive-qualification:
@@ -1417,7 +1440,7 @@ jobs:
 
   verification:
     name: ${{ github.event_name == 'create' && 'Showcase train-freeze authority v1' || 'Checkout-local ciCheck' }}
-    needs: [preflight-contracts, jmh-verification, sympy-runtime-verification, maven-product-verification, maven-git-free-verification, typed-external-polynomial-comparison, checked-proofs, native-scalar-reproduction, maven-polynomial-qualification, maven-native-polynomial-study, maven-typed-polynomial-study, maven-schema-polynomial-study, maven-student-sdk-archive-qualification, released-software-examples, silverbox-scorer-qualification]
+    needs: [preflight-contracts, jmh-verification, sympy-runtime-verification, maven-product-verification, optimization-sdk-distribution, maven-git-free-verification, typed-external-polynomial-comparison, checked-proofs, native-scalar-reproduction, maven-polynomial-qualification, maven-native-polynomial-study, maven-typed-polynomial-study, maven-schema-polynomial-study, maven-student-sdk-archive-qualification, released-software-examples, silverbox-scorer-qualification]
     if: >-
       ${{ always() && (github.event_name != 'create' || (github.event.ref_type == 'branch' && github.event.ref == 'showcase/train-freeze-authority-v1')) }}
     runs-on: ubuntu-22.04
@@ -1425,7 +1448,7 @@ jobs:
     steps:
       - name: Reject incomplete verification authority
         if: >-
-          ${{ needs.preflight-contracts.result != 'success' || needs.jmh-verification.result != 'success' || needs.sympy-runtime-verification.result != 'success' || needs.maven-product-verification.result != 'success' || (github.event_name != 'create' && (needs.maven-git-free-verification.result != 'success' || needs.typed-external-polynomial-comparison.result != 'success' || needs.checked-proofs.result != 'success' || needs.native-scalar-reproduction.result != 'success' || needs.maven-polynomial-qualification.result != 'success' || needs.maven-native-polynomial-study.result != 'success' || needs.maven-typed-polynomial-study.result != 'success' || needs.maven-schema-polynomial-study.result != 'success' || needs.maven-student-sdk-archive-qualification.result != 'success' || needs.released-software-examples.result != 'success' || needs.silverbox-scorer-qualification.result != 'success')) }}
+          ${{ needs.preflight-contracts.result != 'success' || needs.jmh-verification.result != 'success' || needs.sympy-runtime-verification.result != 'success' || needs.maven-product-verification.result != 'success' || needs.optimization-sdk-distribution.result != 'success' || (github.event_name != 'create' && (needs.maven-git-free-verification.result != 'success' || needs.typed-external-polynomial-comparison.result != 'success' || needs.checked-proofs.result != 'success' || needs.native-scalar-reproduction.result != 'success' || needs.maven-polynomial-qualification.result != 'success' || needs.maven-native-polynomial-study.result != 'success' || needs.maven-typed-polynomial-study.result != 'success' || needs.maven-schema-polynomial-study.result != 'success' || needs.maven-student-sdk-archive-qualification.result != 'success' || needs.released-software-examples.result != 'success' || needs.silverbox-scorer-qualification.result != 'success')) }}
         run: exit 1
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
       - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880
@@ -1478,7 +1501,7 @@ jobs:
           include-hidden-files: true
           if-no-files-found: error
       - name: Record complete verification authority
-        run: echo "Preflight=${{ needs.preflight-contracts.result }} JMH=${{ needs.jmh-verification.result }} SymPy=${{ needs.sympy-runtime-verification.result }} Maven=${{ needs.maven-product-verification.result }} MavenGitFree=${{ needs.maven-git-free-verification.result }} TypedPolynomial=${{ needs.typed-external-polynomial-comparison.result }} MavenPolynomial=${{ needs.maven-polynomial-qualification.result }} MavenNativePolynomial=${{ needs.maven-native-polynomial-study.result }} MavenTypedPolynomial=${{ needs.maven-typed-polynomial-study.result }} MavenStudentSdkArchive=${{ needs.maven-student-sdk-archive-qualification.result }} MavenSchemaPolynomial=${{ needs.maven-schema-polynomial-study.result }} Coverage=success"
+        run: echo "Preflight=${{ needs.preflight-contracts.result }} JMH=${{ needs.jmh-verification.result }} SymPy=${{ needs.sympy-runtime-verification.result }} Maven=${{ needs.maven-product-verification.result }} OptimizationSdk=${{ needs.optimization-sdk-distribution.result }} MavenGitFree=${{ needs.maven-git-free-verification.result }} TypedPolynomial=${{ needs.typed-external-polynomial-comparison.result }} MavenPolynomial=${{ needs.maven-polynomial-qualification.result }} MavenNativePolynomial=${{ needs.maven-native-polynomial-study.result }} MavenTypedPolynomial=${{ needs.maven-typed-polynomial-study.result }} MavenStudentSdkArchive=${{ needs.maven-student-sdk-archive-qualification.result }} MavenSchemaPolynomial=${{ needs.maven-schema-polynomial-study.result }} Coverage=success"
 
   publish-pages:
     name: Publish generated reports

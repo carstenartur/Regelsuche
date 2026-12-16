@@ -22,7 +22,7 @@ class MavenFastPreflightWorkflowContractTest {
     private static final String SUPPLY_CHAIN_GRAPH =
         "mvn --batch-mode --no-transfer-progress -Pfull dependency:tree@export-current-maven-dependency-graph";
     private static final List<String> AUTHORITIES = List.of(
-        "jmh-verification", "sympy-runtime-verification", "maven-product-verification",
+        "jmh-verification", "sympy-runtime-verification", "maven-product-verification", "optimization-sdk-distribution",
         "maven-git-free-verification", "maven-student-sdk-archive-qualification", "maven-polynomial-qualification",
         "maven-native-polynomial-study", "maven-typed-polynomial-study", "maven-schema-polynomial-study",
         "checked-proofs", "native-scalar-reproduction", "released-software-examples",
