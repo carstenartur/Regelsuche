@@ -80,7 +80,7 @@ class PublicHomepageBrowserTest {
             assertThat(page.locator(".skip")).isFocused();
             assertThat(page.locator(".skip")).isVisible();
             page.keyboard().press("Enter");
-            assertTrue(page.url().endsWith("#main"));
+            assertThat(page).hasURL(baseUrl + "#main");
             assertThat(page.locator("#main")).isFocused();
             for (String tutorial : List.of("symbolic-exploration", "equation-discovery", "checked-java-plans")) {
                 assertThat(page.locator(".cards a[href='https://github.com/carstenartur/Regelsuche/blob/main/docs/tutorials/"
@@ -95,7 +95,7 @@ class PublicHomepageBrowserTest {
             page.screenshot(new Page.ScreenshotOptions().setFullPage(true)
                 .setPath(reports.resolve("homepage-" + width + ".png")));
             page.getByRole(AriaRole.LINK, new Page.GetByRoleOptions().setName("Deutsch").setExact(true)).click();
-            assertTrue(page.url().endsWith("#deutsch"));
+            assertThat(page).hasURL(baseUrl + "#deutsch");
             page.getByRole(AriaRole.LINK,
                 new Page.GetByRoleOptions().setName("Aufgezeichnete Demo öffnen").setExact(true)).click();
             assertEquals(baseUrl + "demos/recorded-discovery.html", page.url());
