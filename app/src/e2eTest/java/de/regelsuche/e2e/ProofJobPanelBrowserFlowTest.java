@@ -34,6 +34,8 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.TestInfo;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 
 /**
  * End-to-end coverage for the Proof-Jobs workbench tab.
@@ -271,6 +273,118 @@ class ProofJobPanelBrowserFlowTest {
                 exit.countDown();
             }
         }
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"response", "transport", "body"})
+    void lateProofArtifactsCannotReplaceTheLatestJob(String lateOutcome) throws Exception {
+        openProofJobs();
+        String first = submitArtifactJob("x+0");
+        String second = submitArtifactJob("x*1");
+        delayArtifactResponses();
+
+        page.locator(".proof-artifacts[data-id='" + first + "']").click();
+        waitForArtifactResponse(0);
+        if ("body".equals(lateOutcome)) {
+            finishArtifactResponse(0, "headers");
+            page.waitForFunction("() => typeof window.pendingProofArtifacts[0].resolveBody === 'function'");
+        }
+        page.locator(".proof-artifacts[data-id='" + second + "']").click();
+        waitForArtifactResponse(1);
+        finishArtifactResponse(1, "response");
+        var artifacts = page.locator("#proofJobArtifacts");
+        assertThat(artifacts).containsText("Bundle für Job");
+        assertThat(artifacts).containsText(second);
+        String current = artifacts.innerHTML();
+
+        finishArtifactResponse(0, lateOutcome);
+        assertEquals(current, artifacts.innerHTML(), "an older response must not change the selected job's evidence");
+        assertThat(artifacts).not().containsText(first);
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"http", "wrong-job", "missing-list", "non-string"})
+    void proofArtifactFailuresAreVisibleAndRetryable(String failure) throws Exception {
+        openProofJobs();
+        String id = submitArtifactJob("x+0");
+        delayArtifactResponses();
+        var button = page.locator(".proof-artifacts[data-id='" + id + "']");
+        var artifacts = page.locator("#proofJobArtifacts");
+        button.click();
+        waitForArtifactResponse(0);
+        finishArtifactResponse(0, failure);
+        assertThat(artifacts).containsText("Fehler");
+        assertThat(artifacts).containsText(id);
+        if ("http".equals(failure)) assertThat(artifacts).containsText("HTTP 404");
+        assertThat(artifacts).not().containsText("Noch keine Artefakte");
+        assertThat(artifacts.locator("a")).hasCount(0);
+
+        button.click();
+        waitForArtifactResponse(1);
+        finishArtifactResponse(1, "response");
+        assertThat(artifacts).containsText("Bundle für Job");
+        assertThat(artifacts).containsText(id);
+        assertThat(artifacts).not().containsText("Fehler");
+    }
+
+    private String submitArtifactJob(String left) throws IOException {
+        page.locator("#proofJobLeft").fill(left);
+        page.locator("#proofJobRight").fill("x");
+        var response = page.waitForResponse(reply -> reply.request().method().equals("POST")
+            && reply.url().endsWith("/api/proof/jobs"), () -> page.locator("#proofJobSubmit").click());
+        assertEquals(201, response.status());
+        String id = new JsonMapper().readTree(response.body()).required("jobId").textValue();
+        assertThat(page.locator(".proof-artifacts[data-id='" + id + "']")).isVisible();
+        return id;
+    }
+
+    private void delayArtifactResponses() {
+        page.evaluate("""
+            () => {
+                const originalFetch = window.fetch;
+                window.pendingProofArtifacts = [];
+                window.fetch = (url, options) => {
+                    if (!String(url).startsWith('/api/proof/jobs/') || !String(url).endsWith('/artifacts')) {
+                        return originalFetch(url, options);
+                    }
+                    const request = {};
+                    window.pendingProofArtifacts.push(request);
+                    return originalFetch(url, options).then(async response => {
+                        request.body = await response.text();
+                        request.status = response.status;
+                        return new Promise((resolve, reject) => {
+                            Object.assign(request, {resolve, reject, ready:true});
+                        });
+                    });
+                };
+            }
+            """);
+    }
+
+    private void waitForArtifactResponse(int index) {
+        page.waitForFunction("index => window.pendingProofArtifacts[index]?.ready === true", index);
+        assertEquals(200, ((Number) page.evaluate("index => window.pendingProofArtifacts[index].status", index)).intValue());
+    }
+
+    private void finishArtifactResponse(int index, String outcome) {
+        page.evaluate("""
+            async ([index, outcome]) => {
+                const request = window.pendingProofArtifacts[index];
+                if (outcome === 'transport') request.reject(new Error('obsolete transport failure'));
+                else if (outcome === 'headers') request.resolve({ok:true, status:200,
+                    json:() => new Promise(resolve => { request.resolveBody = resolve; })});
+                else if (outcome === 'body') request.resolveBody(JSON.parse(request.body));
+                else {
+                    const body = JSON.parse(request.body);
+                    if (outcome === 'wrong-job') body.jobId = 'another-job';
+                    if (outcome === 'missing-list') delete body.artifacts;
+                    if (outcome === 'non-string') body.artifacts = [null];
+                    request.resolve(new Response(JSON.stringify(body),
+                        {status:outcome === 'http' ? 404 : request.status, headers:{'Content-Type':'application/json'}}));
+                }
+                await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+            }
+            """, List.of(index, outcome));
     }
 
     private void openProofJobs() {
