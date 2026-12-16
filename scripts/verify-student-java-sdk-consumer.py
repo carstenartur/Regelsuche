@@ -75,11 +75,18 @@ FINITE_DIFFERENCE_TESTS = frozenset((
     ("example.MeasurementRateTest", "recoversRateFromIndependentChangesAndTimeIntervals"),
 ))
 
+SOLVER_ADAPTER_TESTS = frozenset((
+    ("example.FactorProposalDomainTest", "verifiesAConcreteFactor"),
+    ("example.FactorProposalDomainTest", "noCounterexampleDoesNotAuthorizeWrongSolverOutput"),
+))
+
 # Main class, exact executed JUnit identities, and exact SDK module boundary.
 MAVEN_PROGRESSIVE_CONSUMERS = {
     "hello-rule-java25": ("example.HelloRule", HELLO_RULE_TESTS, HELLO_RULE_RUNTIME_MODULES),
     "finite-difference-domain-java25": (
         "example.FiniteDifferenceDomain", FINITE_DIFFERENCE_TESTS, DISCOVERY_RUNTIME_MODULES),
+    "solver-adapter-java25": (
+        "example.FactorProposalDomain", SOLVER_ADAPTER_TESTS, DISCOVERY_RUNTIME_MODULES),
 }
 
 
@@ -640,6 +647,7 @@ def main() -> int:
         "- External consumer: `geometric-sequence-domain-java25` (Maven)\n"
         "- Hello-rule consumer: `hello-rule-java25` (Maven)\n"
         "- Finite-difference consumer: `finite-difference-domain-java25` (Maven)\n"
+        "- Solver-adapter consumer: `solver-adapter-java25` (Maven)\n"
         "- Primachsenraum: verified upstream snapshot with documented current-SDK build inventory adaptation; see `number-theory-plan-java25/SDK-ADAPTATION.json`.\n"
         "- ServiceLoader provider: `example-geometric-sequence-provider`\n"
         "- Confirmed candidate: `multiplier=2`\n"
