@@ -296,6 +296,8 @@ def qualify_staged_archive(staged, version, candidate, evidence):
             raise ValueError('consumer report does not identify the Maven-staged archive and version')
         if report['externalDependencySource'] != 'FILTERED_MAVEN_STAGE':
             raise ValueError('consumer report does not identify the filtered external dependency source')
+        if report.get('externalConsumerBuildTool') != 'MAVEN':
+            raise ValueError('maintained Discovery consumer must be qualified through Maven')
         indexed = {file['path'].removeprefix(prefix): file for file in files}
         for artifact in report['artifacts'].values():
             member = indexed[artifact['path']]
