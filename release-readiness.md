@@ -221,34 +221,23 @@ unter [`docs/schemas/`](schemas/).
 
 ## Docker-Reproduktion
 
-Die aktuelle Maven-Reproduktion wird durch das Vollprofil ausgeführt und behält
-ihre Berichte unter
-`regelsuche-quality-aggregate/target/reports/maven-public-reproduction/`.
-Die folgenden manuellen Befehle beschreiben ausschließlich den erhaltenen
-älteren Standaloneweg mit `Dockerfile.release-readiness` und dessen
-Gradle-produziertem Hidden-Rule-Input. Sie ersetzen das Maven-Gate nicht.
+Die aktuelle Maven-Reproduktion wird durch das Vollprofil ausgeführt:
 
 ```bash
-docker build \
-  -f Dockerfile.release-readiness \
-  -t regelsuche-release-readiness .
-
-mkdir -p build/release-readiness-docker-output
-chmod 0777 build/release-readiness-docker-output
-
-docker run --rm \
-  -v "$PWD/build/release-readiness-docker-output:/output" \
-  -v "$PWD/app/build/reports/hidden-rule-pilot/report.json:/input/hidden-rule-report.json:ro" \
-  regelsuche-release-readiness \
-  /output \
-  --hidden-rule-report /input/hidden-rule-report.json \
-  --qualify-candidate \
-  --require-ready
+mvn -B -ntp -Pfull verify
 ```
 
-Das Runtime-Image enthält die Java-25-Distribution, nicht den Repository-
-Quellbaum und nicht Gradle. Die Ausgabe wird gegen den checkout-lokalen Lauf
-verglichen.
+`MavenPublicReproductionIT` erzeugt qualifizierte Release-Evidence aus dem
+aktuellen Hidden-Rule-Report in zwei unabhängigen Maven-Quellkopien und einem
+separat gebauten Container. Der vorhandene Java-Verifier prüft die Evidence;
+die vollständigen Ergebnisverzeichnisse müssen bytegleich sein. Berichte und
+Laufprotokolle liegen unter
+`regelsuche-quality-aggregate/target/reports/maven-public-reproduction/`.
+
+Der ältere Standaloneweg mit `Dockerfile.release-readiness` und den beiden
+Shell-Launchern wurde am 15.12.2026 stillgelegt. Die
+[aktuelle Verifikationsanleitung](release-readiness-verification.md) nennt die
+Maven-Eigentümer; historische Paritätsbefunde und Fixtures bleiben erhalten.
 
 ## Aktuelle interne Matrix
 

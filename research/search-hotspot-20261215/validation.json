@@ -1,0 +1,91 @@
+{
+  "command": "MAVEN_OPTS='-Xmx256m -XX:ActiveProcessorCount=2' mvn -B -ntp -pl regelsuche-search -am '-Dtest=PatternRootRejectionTest,EquivalenceAwarePatternMatcherTest,PatternRewriteRulePreparedMatchTest,*Matcher*OwnershipTest,BestFirstSyntaxContinuationTest,BestFirstMemoryContinuationTest,BestFirstContinuationQuotientTest,BestFirstSearchTelemetryTest' -Dsurefire.failIfNoSpecifiedTests=false -DforkCount=0 -Djacoco.skip=true -DargLine= test",
+  "result": "BUILD SUCCESS",
+  "suites": [
+    {
+      "name": "de.regelsuche.transform.EquivalenceAwarePatternMatcherTest",
+      "tests": "16",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0"
+    },
+    {
+      "name": "de.regelsuche.transform.ExprMatcherOwnershipTest",
+      "tests": "52",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0"
+    },
+    {
+      "name": "de.regelsuche.transform.MatcherAttemptOwnershipTest",
+      "tests": "16",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0"
+    },
+    {
+      "name": "de.regelsuche.transform.MatcherDescriptorOwnershipTest",
+      "tests": "4",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0"
+    },
+    {
+      "name": "de.regelsuche.transform.MatcherLimitOwnershipTest",
+      "tests": "3",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0"
+    },
+    {
+      "name": "de.regelsuche.transform.PatternMatcherTemporaryOwnershipTest",
+      "tests": "8",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0"
+    },
+    {
+      "name": "de.regelsuche.transform.PatternRewriteRulePreparedMatchTest",
+      "tests": "4",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0"
+    },
+    {
+      "name": "de.regelsuche.transform.PatternRootRejectionTest",
+      "tests": "4",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0"
+    },
+    {
+      "name": "de.regelsuche.search.strategy.BestFirstContinuationQuotientTest",
+      "tests": "15",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0"
+    },
+    {
+      "name": "de.regelsuche.search.strategy.BestFirstMemoryContinuationTest",
+      "tests": "5",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0"
+    },
+    {
+      "name": "de.regelsuche.search.strategy.BestFirstSearchTelemetryTest",
+      "tests": "7",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0"
+    },
+    {
+      "name": "de.regelsuche.search.strategy.BestFirstSyntaxContinuationTest",
+      "tests": "5",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0"
+    }
+  ],
+  "limitation": "Local targeted tests ran in the Maven JVM without coverage instrumentation after memory-related SIGKILLs in forked runs; hosted CI remains separate."
+}

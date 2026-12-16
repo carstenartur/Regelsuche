@@ -17,6 +17,48 @@ Bei wiederaufgenommenen Strategien bleiben frühere Befunde über ihre
 Versuchslinks auffindbar. Die [Pflegeanleitung](../documentation-conventions.md#codeverweise-im-strategien-index)
 erklärt, wie sich die Zeilenverweise neu erzeugen lassen.
 
+## Aktueller Arbeitsumfang
+
+Stand: **15.12.2026**. Die allgemeinen Ausbauaufträge
+[#661](https://github.com/carstenartur/Regelsuche/issues/661),
+[#662](https://github.com/carstenartur/Regelsuche/issues/662),
+[#748](https://github.com/carstenartur/Regelsuche/issues/748),
+[#750](https://github.com/carstenartur/Regelsuche/issues/750),
+[#874](https://github.com/carstenartur/Regelsuche/issues/874),
+[#1020](https://github.com/carstenartur/Regelsuche/issues/1020) und
+[#1066](https://github.com/carstenartur/Regelsuche/issues/1066) werden nicht
+weitergeführt. Die implementierten begrenzten Fähigkeiten bleiben verfügbar;
+weitergehende, bisher unerfüllte Kriterien gelten dadurch nicht als erfüllt.
+
+Die [begrenzte Verbraucherprüfung zu #750](https://github.com/carstenartur/Regelsuche/issues/750#issuecomment-7751452901)
+fand keinen fehlenden Anschluss: Das R2-Rewrite-Szenario, der exakte
+Sharing-Auswerter und der lineare Produktlöser rufen ihre Verbraucher bereits
+auf. Der erneut ausgeführte [FPBench-Varianzfall](external-sharing-v1/results.md)
+liefert in allen drei Armen dieselben vier exakten Ergebnisse: Sharing benötigt
+14 statt 18 Rechenoperationen des expandierten Baums, vollständiges CSE ebenfalls
+14. Das Original besitzt die Mittelwertbindung bereits. Ohne zusätzlich
+benannten Produktbedarf folgt daraus kein Auftrag für einen allgemeinen
+Bridge-Adapter.
+
+Die nächste Arbeit richtet sich nach konkreten Problemen und ausführbaren
+Anwendungsfällen:
+
+| Issue | Aktiver Umfang |
+| --- | --- |
+| [#696](https://github.com/carstenartur/Regelsuche/issues/696) | Einen reproduzierten Suchengpass messen und unter vergleichbaren Arbeitsgrenzen beheben. |
+| [#669](https://github.com/carstenartur/Regelsuche/issues/669) | Radar-Auswahl zugänglich machen ([#1733](https://github.com/carstenartur/Regelsuche/pull/1733)), Proof-Artefakte der gewählten Auswahl zuordnen ([#1735](https://github.com/carstenartur/Regelsuche/pull/1735)) und den integrierten unterstützten Cockpit-Ablauf prüfen. |
+| [#749](https://github.com/carstenartur/Regelsuche/issues/749) | Aktive Tests und Routinepfade von Gradle-Dateien lösen; überholte Build-Dateien nach bestätigter Maven-Parität entfernen. |
+
+Zusätzliche Produkt- oder Domänenadapter benötigen einen benannten Verbraucher
+und einen eigenen begrenzten Auftrag. Unabhängige Python-Referenzen im Container
+bleiben fachliche Gegenprüfungen; sie begründen keinen pauschalen Auftrag zur
+Migration nach Java.
+
+Weitere Arena-, E-Graph-, Polynom- oder Beweiserweiterungen werden aus solchen
+Fällen abgeleitet. Historische Protokolle und Teilberichte behalten ihre
+damaligen Ziele und Befunde. Ihre Verweise auf die beendeten Sammelaufträge
+beschreiben die Herkunft; sie begründen keinen weiteren allgemeinen Ausbau.
+
 ## Abgeschlossene Formelkandidaten unter einer kooperativen Laufzeitgrenze erhalten
 
 - **Hypothese.** Eine ausdrücklich gewählte Laufzeitgrenze vor dem externen Prozesslimit kann bereits gefundene Formeln erhalten, wenn die vollständige gewöhnliche Kandidatenpalette zu lange dauert. Das bisherige adaptive Budget begrenzt nur zusätzliche Arbeit und löst diese Aufgabe nicht.
@@ -1372,7 +1414,7 @@ Der neue Pfad übernimmt die geprüfte Parserwurzel und erzeugt Zerlegungen dün
 
 Z3 4.13.3 gibt bei manchen reellen Ungleichungen ein arithmetisches Lemma mit expliziten Prämissen und ohne Gewichte aus. Der Prüfer orientiert jede Prämisse und rechnet ihre Summe mit Einheitsgewichten exakt nach. Er bestätigt die Folgerung aus `x+y ≤ 0` und `0 ≤ y` für `x ≤ 1` sowie die strikte Widerspruchsgrenze für `x ≤ 0`. Auch für `2x+y ≤ 0` und `0 ≤ y` gelingt jetzt der Nachweis von `x ≤ 1` aus dem tatsächlich erzeugten Z3-4.13.3-Beweis ohne eingetragene Gewichte. Die exakte Zeilenreduktion der Variablenkoeffizienten liefert den positiven Gewichtsvektor. Seine Anwendung auf die Originalprämissen ergibt −2. Der Fall mit der strikten Behauptung `x < 0` und die zu starke Schranke `x ≤ −1` werden abgewiesen. [Reproduktionsvertrag](../proof-bridge.md#optional-independent-polynomial-proof-replay)
 
-- **Folgerung.** Für diesen begrenzten Belegtyp eine zusätzliche unabhängige Prüfung anbieten. Nicht unterstützte Theorie-Lemmata und ausgeschöpfte konservative Zulassungsgrenzen bleiben ohne Replay. Allgemeine SMT-Beweisprüfung, Bindersemantik, minimale Annahmenmengen und Leistungsüberlegenheit sind damit nicht belegt; #1066 bleibt offen.
+- **Folgerung.** Für diesen begrenzten Belegtyp eine zusätzliche unabhängige Prüfung anbieten. Nicht unterstützte Theorie-Lemmata und ausgeschöpfte konservative Zulassungsgrenzen bleiben ohne Replay. Allgemeine SMT-Beweisprüfung, Bindersemantik, minimale Annahmenmengen und Leistungsüberlegenheit sind damit nicht belegt. Weitere Belegtypen werden bei einem konkreten Bedarf nach dem [aktuellen Arbeitsumfang](#aktueller-arbeitsumfang) ausgewählt.
 
 - [`Z3EqualityProofReplay.java`](../../regelsuche-solver-portfolio/src/main/java/de/regelsuche/solver/portfolio/Z3EqualityProofReplay.java#L20) <!-- strategy-code: regelsuche-solver-portfolio/src/main/java/de/regelsuche/solver/portfolio/Z3EqualityProofReplay.java | public final class Z3EqualityProofReplay { -->
 - [`Z3PolynomialProofRewrites.java`](../../regelsuche-solver-portfolio/src/main/java/de/regelsuche/solver/portfolio/Z3PolynomialProofRewrites.java#L19) <!-- strategy-code: regelsuche-solver-portfolio/src/main/java/de/regelsuche/solver/portfolio/Z3PolynomialProofRewrites.java | final class Z3PolynomialProofRewrites { -->
@@ -1896,7 +1938,7 @@ Der [Transfer-Audit zu OpenAI Math](openai-math-transfer-audit.md) ordnet die ü
 - **Hypothese.** Ein gespeicherter Folgenkandidat lässt sich unter seiner ursprünglichen Quellenbindung in ein explizites Modell überführen, dessen Rekurrenz und einzelne Werte unabhängig geprüft werden können.
 - **Umsetzungsstand.** Die beiden vorhandenen Folgendomänen sind über identisches Quellen-Replay, eine getrennte endliche Datenprüfung und eine begrenzte affine Abbildung mit dem bestehenden Krylov-Prüfer verbunden. Die Workbench speichert den Beleg getrennt vom unveränderten Export und reproduziert ihn vor dem erneuten Download.
 - **Befund.** Die Kontrollen prüfen konstante, lineare, quadratische und kubische Differenzmodelle sowie rationale und unsymmetrische Rekurrenzen. Für das aus `1,4,9,16` mit Holdout `25,36` gebundene Modell ergibt sich an Index 100 exakt `10201`. Der Beweis gilt für das explizite Modell; eine eindeutige unendliche Fortsetzung der ursprünglichen endlichen Daten ist damit nicht bewiesen. [Ablauf und Grenzen](../domain-model-proof.md)
-- **Folgerung.** Der Modellbeleg ermöglicht nachvollziehbare Folgeabfragen. Neuheit, Promotion, Release-Freigabe und gemeinsame vergleichende Arbeitsbewertung bleiben eigenständige Anforderungen von #1020.
+- **Folgerung.** Der Modellbeleg ermöglicht nachvollziehbare Folgeabfragen. Neuheit, Promotion und Release-Freigabe sind durch diesen Befund nicht belegt. Die aktuellen Cockpit-Korrekturen und der integrierte unterstützte Ablauf werden in [#669](https://github.com/carstenartur/Regelsuche/issues/669) abgeschlossen. Zusätzliche Adapter benötigen einen benannten Verbraucher und einen eigenen begrenzten Auftrag.
 
 - [`DomainModelProof.java`](../../regelsuche-discovery/src/main/java/de/regelsuche/discovery/domain/DomainModelProof.java#L20) <!-- strategy-code: regelsuche-discovery/src/main/java/de/regelsuche/discovery/domain/DomainModelProof.java | public final class DomainModelProof { -->
 - [`DomainModelProofTest.java`](../../regelsuche-discovery/src/test/java/de/regelsuche/discovery/domain/DomainModelProofTest.java#L17) <!-- strategy-code: regelsuche-discovery/src/test/java/de/regelsuche/discovery/domain/DomainModelProofTest.java | class DomainModelProofTest { -->
@@ -1939,6 +1981,16 @@ Aus diesen Einzelfällen lässt sich kein allgemeiner Suchvorteil ableiten.
 - [`ProjectiveHandoff.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/iteration/ProjectiveHandoff.java#L29) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/iteration/ProjectiveHandoff.java | public final class ProjectiveHandoff { -->
 - [`ProjectiveHandoffSdk.java`](../../regelsuche-optimization-sdk/src/main/java/de/regelsuche/sdk/optimization/iteration/ProjectiveHandoffSdk.java#L11) <!-- strategy-code: regelsuche-optimization-sdk/src/main/java/de/regelsuche/sdk/optimization/iteration/ProjectiveHandoffSdk.java | public final class ProjectiveHandoffSdk { -->
 - [`ProjectiveHandoffTest.java`](../../regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/iteration/ProjectiveHandoffTest.java#L19) <!-- strategy-code: regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/iteration/ProjectiveHandoffTest.java | class ProjectiveHandoffTest { -->
+
+## Unvereinbare Musterwurzeln vor dem Matching-Arbeitszustand ablehnen
+
+- **Hypothese.** Der vorhandene native Suchpfad kann temporäre Allokation vermeiden, wenn eine Regel schon an der Wurzelform sicher scheitert, bevor ein Backtracking-Arbeitszustand angelegt wird.
+- **Umsetzungsstand.** Die zentrale Matcher-Vorprüfung verwendet bestehende notwendige Bedingungen für Literale, Funktionsname/-arität und binäre Operatoren. Algebraische Bindungsinferenz und der beobachtete/budgetierte Pfad behalten ihre ursprüngliche Fortsetzung; Suchidentität, Regeln und Budgets bleiben gleich.
+- **Befund.** Der [reproduzierbare Vergleich zu #696](search-hotspot-20261215/README.md) profiliert den bestehenden Dashboard-Fall `search-explosion` und trennt Parse/Format, Matching/Guards, Identität, Scoring und Frontier. Drei JVM-Paare mit je zehn Warmups und neun Messläufen senken die mediane Allokation beim Hauptfall von 653,63 auf 593,78 MB und bei einer bestehenden Polynomkontrolle von 195,95 auf 169,20 MB. Vollständige Zustandsdigests, Diagnose und 21.358 primitive Replay-Schritte bleiben gleich. Eine rationale Negativkontrolle bleibt bei null Vorschlägen. 139 gezielte Tests einschließlich beobachteter Budgetabbrüche bestehen.
+- **Folgerung.** Weniger temporäre Allokation ist für die beiden nichttrivialen Fälle belegt. Laufzeiten schwanken und einzelne Paare werden langsamer; allgemeine Beschleunigung, zusätzlicher Sucherfolg und pauschale Quotientenmigration sind daraus nicht abzuleiten.
+
+- [`EquivalenceAwarePatternMatcher.java`](../../regelsuche-core/src/main/java/de/regelsuche/transform/EquivalenceAwarePatternMatcher.java#L159) <!-- strategy-code: regelsuche-core/src/main/java/de/regelsuche/transform/EquivalenceAwarePatternMatcher.java | private static boolean incompatibleRoot(PatternExpr pattern, Expr expression) { -->
+- [`PatternRootRejectionTest.java`](../../regelsuche-core/src/test/java/de/regelsuche/transform/PatternRootRejectionTest.java#L20) <!-- strategy-code: regelsuche-core/src/test/java/de/regelsuche/transform/PatternRootRejectionTest.java | class PatternRootRejectionTest { -->
 
 ## Zustandslokale Wiederverwendung von Suchfortsetzungen
 
@@ -1988,7 +2040,7 @@ Aus diesen Einzelfällen lässt sich kein allgemeiner Suchvorteil ableiten.
 - **Hypothese.** Wiederholte identische Vorschläge dürfen keine weiteren Kandidaten- oder Beam-Plätze verbrauchen und dadurch andere zulässige Nachfolger verdrängen.
 - **Umsetzungsstand.** Die gewöhnliche Beam-Suche vergleicht vollständige unveränderliche `SearchState`-Werte beim Aufbau des nächsten Frontiers, vor Kandidatenzählung und Breitenbegrenzung. Der Index gilt nur für diesen Frontier. Ein vorhandenes Suchgedächtnis protokolliert die konkrete verworfene Dublette. Der ausdrücklich historische Beam-Modus behält seine frühere Zählung; aktuelle Vergleichsberichte binden die neue Pending-Richtlinie in ihren Konfigurationshash.
 - **Befund.** Beim echten Regelpaar für `(x + 0) * 1` verdrängt eine zweite Kopie der ersten Transformation den Nachfolger `x + 0`: sowohl bei Kandidatenlimit zwei und Beam-Breite acht als auch bei Kandidatenlimit zehn und Beam-Breite zwei. Auf dem ursprünglichen Controller scheitern genau die vier Kontrollen mit zwei oder vier Kopien. Die Korrektur erhält dieselben vollständigen Zustände wie bei einer Kopie. Der getrennt aufgebaute Referenzmatcher spielt jede ausgegebene Kante nach; eine weitere Kontrolle erhält beide unterschiedlichen primitiven Pfade nach `x`. [Vertrag und Grenzen](../search-intelligence.md#transposition-table), [lokale Nachweisquittung](beam-pending-candidates/qualification.json).
-- **Folgerung.** Die Korrektur schützt begrenzte Plätze bei wiederholten Anbieterantworten. Sie belegt keine Vollständigkeit der Beam-Suche, keine allgemeine Laufzeitbeschleunigung und keinen neuen semantischen Quotienten. Die allgemeinen Forschungsziele aus #661, #662 und #696 bleiben offen.
+- **Folgerung.** Die Korrektur schützt begrenzte Plätze bei wiederholten Anbieterantworten. Sie belegt keine Vollständigkeit der Beam-Suche, keine allgemeine Laufzeitbeschleunigung und keinen neuen semantischen Quotienten. Weitere Suchänderungen richten sich nach einem reproduzierten Engpass in [#696](https://github.com/carstenartur/Regelsuche/issues/696).
 
 - [`BeamSearchStrategy.java`](../../regelsuche-search/src/main/java/de/regelsuche/search/strategy/BeamSearchStrategy.java#L15) <!-- strategy-code: regelsuche-search/src/main/java/de/regelsuche/search/strategy/BeamSearchStrategy.java | public class BeamSearchStrategy implements SearchStrategy { -->
 - [`BeamPendingCandidatesTest.java`](../../regelsuche-search/src/test/java/de/regelsuche/search/strategy/BeamPendingCandidatesTest.java#L23) <!-- strategy-code: regelsuche-search/src/test/java/de/regelsuche/search/strategy/BeamPendingCandidatesTest.java | class BeamPendingCandidatesTest { -->
@@ -1998,7 +2050,7 @@ Aus diesen Einzelfällen lässt sich kein allgemeiner Suchvorteil ableiten.
 - **Hypothese.** Dauerhafte Wertbeobachtungen dürfen keine Fortsetzung abschneiden, deren Zulässigkeit von der im aktuellen Lauf verwendeten Anwendungshistorie abhängt.
 - **Umsetzungsstand.** BestFirst zeichnet dauerhafte Beobachtungen für alle Zielmodi auf. Über erneute Besuche entscheidet im gewöhnlichen Einstieg die lokale `SearchState`-Wertgleichheit einschließlich exakter Syntax und geordnetem Pfad. Ausdrücklich gewählte historische oder Quotientenprofile behalten ihre versionierten Fortsetzungsverträge. Beam, strukturelle Diversität und die Suche mit festem Zufalls-Seed prüfen Dubletten im eigenen Lauf anhand exakter Syntax, Annahmen, Regelanwendungen und Pfadeigenschaften. Die dauerhafte Tabelle sammelt Wertbeobachtungen.
 - **Befund.** BestFirst, Beam und die Suche mit festem Zufalls-Seed erreichen aus `((x^2)^2)^2` über `(x ^ 4) ^ 2` den Ausdruck `x ^ 8`. Die früheren Kürzungen anhand gespeicherter Wertbeobachtungen konnten diese Fortsetzung unterdrücken. Beam, strukturelle Diversität und die Suche mit festem Zufalls-Seed erkunden auf `x + 0` dieselben Zustände mit leerem und vorgewärmtem Gedächtnis. [Vertrag, Vergleich und Grenzen](../search-intelligence.md#continuation-regression-and-limits)
-- **Folgerung.** Dauerhafte Wertstatistik kann spätere Suchen informieren. Ein gültiger Abbruch benötigt Evidenz aus dem aktuellen Lauf. Der Befund betrifft zwei begrenzte Regelinventare. Der allgemeinere Quotient und die Skalierung unter vergleichbaren Budgets bleiben in #661 und #696 offen.
+- **Folgerung.** Dauerhafte Wertstatistik kann spätere Suchen informieren. Ein gültiger Abbruch benötigt Evidenz aus dem aktuellen Lauf. Der Befund betrifft zwei begrenzte Regelinventare. Ob weitere Zustandswiederverwendung lohnt, wird für einen konkreten Suchlauf unter vergleichbaren Budgets in [#696](https://github.com/carstenartur/Regelsuche/issues/696) untersucht.
 
 - [`BestFirstSearchStrategy.java`](../../regelsuche-search/src/main/java/de/regelsuche/search/strategy/BestFirstSearchStrategy.java#L35) <!-- strategy-code: regelsuche-search/src/main/java/de/regelsuche/search/strategy/BestFirstSearchStrategy.java | public class BestFirstSearchStrategy implements SearchStrategy { -->
 - [`BestFirstMemoryContinuationTest.java`](../../regelsuche-search/src/test/java/de/regelsuche/search/strategy/BestFirstMemoryContinuationTest.java#L15) <!-- strategy-code: regelsuche-search/src/test/java/de/regelsuche/search/strategy/BestFirstMemoryContinuationTest.java | class BestFirstMemoryContinuationTest { -->

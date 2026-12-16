@@ -211,11 +211,12 @@ Regelanwendung. Rationale, logarithmische, radikale, trigonometrische und
 Analysis-Regeln erzeugen bereits passende Annahmen, etwa einen von null
 verschiedenen Nenner oder ein positives Logarithmusargument.
 
-Eine bedingte Regel darf künftig erst dann angewendet oder als E-Graph-Union
-übernommen werden, wenn ihr deklarierter Guard gemäß dem aktiven Portfolio
-`TRUE` ist. `FALSE`, `UNKNOWN` und Konflikte bleiben getrennte, sichtbare
-Terminalentscheidungen. Die produktive Einbindung in bedingte Rewrites und
-E-Class-Analysen wird in Issue #662 verfolgt.
+Bei der Anbindung einer bedingten Regel oder E-Graph-Union muss ihr deklarierter
+Guard gemäß dem aktiven Portfolio `TRUE` sein. `FALSE`, `UNKNOWN` und Konflikte
+bleiben getrennte, sichtbare
+Terminalentscheidungen. Der allgemeine Ausbau von bedingten Rewrites und
+E-Class-Analysen aus #662 wird nicht fortgeführt. Konkrete Erweiterungen
+richten sich nach dem [aktuellen Arbeitsumfang](research/strategies.md#aktueller-arbeitsumfang).
 
 ## Weitergabe an Proof- und Discovery-Evidence
 

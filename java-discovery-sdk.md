@@ -997,39 +997,55 @@ Der Generator
 
 - überschreibt kein vorhandenes Ziel, auch keinen symbolischen Link;
 - validiert Java-Paket und stabile IDs vor dem Schreiben;
-- erzeugt ein eigenständiges Java-25-Projekt mit gepinntem Gradle Wrapper;
+- erzeugt ein eigenständiges Java-25-Projekt mit Maven-POM;
 - registriert den Provider über `META-INF/services`;
 - enthält positive, widerlegte und budgeterschöpfte Tests mit
   `DiscoveryRunAssertions`;
-- schreibt die gewählten Identitäten nach `regelsuche-starter.json`.
+- schreibt die gewählten Identitäten und den Maven-Vertrag nach
+  `regelsuche-starter.json` im Format `regelsuche.student-discovery-starter/v2`.
 
 Auch `--package example` und `--package example.student` sind zulässig.
 Gewählte IDs bleiben unverändert, selbst wenn sie Text der Vorlage enthalten.
-Fehlende Wrapper-Dateien, eine falsche Distributions-URL oder eine fehlende,
-kommentierte beziehungsweise ungültige SHA-256-Konfiguration werden vor dem
-Anlegen des Zielverzeichnisses abgewiesen.
+Der Generator benötigt keine Wrapper-Dateien. Eine fehlende oder ungültige
+Maven-Vorlage, ein interner Parent, falsche Java-/SDK-Koordinaten und symbolische
+Links in der Vorlage werden vor dem Anlegen des Zielverzeichnisses abgewiesen.
+Der Starter enthält weder Gradle-Builddateien noch einen Gradle-Wrapper.
 
 Nach der [lokalen Maven-Installation des Quell-SDK](#abhängigkeit) lässt sich
-das erzeugte Projekt mit dem mitgelieferten Gradle-Wrapper bauen. Das Beispiel
-verwendet den Standardpfad des lokalen Maven-Repositorys.
+das erzeugte Projekt mit Maven 3.9.9 oder neuer aus der 3.x-Linie bauen. Für den
+aktuellen Entwicklungsstand werden Version, Repository-URI und Snapshot-Freigabe
+ausdrücklich angegeben:
 
 ```bash
 cd ../my-first-regelsuche-domain
-./gradlew clean test run \
-  -PregelsucheRepository="$HOME/.m2/repository" \
-  -PregelsucheVersion=0.5.6-SNAPSHOT
+mvn --batch-mode --no-transfer-progress clean verify \
+  -Dregelsuche.repository="file://${HOME}/.m2/repository" \
+  -Dregelsuche.version=0.5.6-SNAPSHOT \
+  -Dregelsuche.snapshots.enabled=true
+java -cp "target/classes:target/dependency/*" org.example.discovery.GeometricSequenceExample
 ```
 
-Unter Windows wird `gradlew.bat` statt `./gradlew` verwendet. Java 25 und ein
-bereitgestelltes SDK-Repository bleiben Voraussetzungen; beim ersten Build
-werden Gradle und Fremdabhängigkeiten heruntergeladen.
+Unter Windows trennt `;` die Classpath-Einträge. Ein aus einem SDK-Archiv
+erzeugter Starter behält dessen SDK-Version und Release-/Snapshot-Einstellung.
+Für ein solches Archiv genügt der absolute `file:`-URI seines entpackten
+`repository/` als Override. JDK 25, Maven und das SDK-Repository sind
+Voraussetzungen; Maven lädt die weiteren Abhängigkeiten beim ersten Build.
 
 Die autoritative Consumer-CI erzeugt zusätzlich ein Projekt mit von der Vorlage
 abweichenden Paket-, Domain- und Provider-IDs, startet es mit einem eigenen
-leeren Gradle-Cache und verweigert interne Projektabhängigkeiten sowie
-unerwünschte Runtime-Module.
+leeren Maven-Cache und führt alle neun registrierten Domain-/Typed-Input-Tests
+sowie den Java-Einstieg aus. Sie verweigert interne Projektabhängigkeiten,
+unerwünschte Runtime-Module und SDK-JARs, deren Bytes vom ausgepackten Archiv
+abweichen.
 
-## Reproduktion
+## Bestehende Gesamt-Consumerprüfung
+
+Die Maven-CI prüft die Byte- und Metadatenparität des Java- und
+Python-SDK-Packagers und anschließend die echten Consumer. Der erzeugte Starter
+verwendet dabei Maven; die sieben übrigen bestehenden Consumer verwenden noch
+den Wrapper des Quellcheckouts. Die SDK-Archive behalten ihren Wrapper für die
+weiterhin mitgelieferten Gradle-Beispiele; der neue Generator benötigt ihn
+nicht. Der weiterhin vorhandene Gesamtaufruf im Checkout ist:
 
 ```bash
 ./gradlew --no-daemon --no-configuration-cache \
@@ -1050,7 +1066,7 @@ python3 -B -m unittest discover -s scripts \
   -p 'test_student_discovery_starter.py' -v
 ```
 
-Diese Dateisystemtests verwenden eine kleine Vorlage und Wrapper-Platzhalter.
+Diese Dateisystemtests verwenden eine kleine Maven-Vorlage.
 Sie ersetzen nicht den separaten echten Java-25-Build des generierten Projekts.
 
 ## Noch nicht enthalten

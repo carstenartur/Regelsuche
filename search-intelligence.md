@@ -151,8 +151,10 @@ that exact reduction. All three heuristic strategies preserve the full
 explored state sequence on `x + 0` with observations recorded by a shallower
 search under another controller and after repeating the same search. Structural
 diversity's existing one-elite-per-cell selection can independently limit
-which continuations it explores. Issues #661 and #696 still require a broader
-quotient and coverage, work and memory comparisons under declared budgets.
+which continuations it explores. Further state-reuse work is driven by a
+reproduced search bottleneck in [#696](https://github.com/carstenartur/Regelsuche/issues/696),
+under the [current work scope](research/strategies.md#aktueller-arbeitsumfang).
+The general quotient expansion formerly tracked in #661 is no longer scheduled.
 
 ## Structural diversity
 

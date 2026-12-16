@@ -148,8 +148,11 @@ release qualification. A separate [source-bound model-proof consumer](domain-mod
 can prove a recurrence of an explicit affine candidate model after repeating
 source replay and finite checking. That conditional model theorem does not
 change this receipt or establish an unspecified infinite source continuation.
-The expression production lifecycle, external novelty, promotion, release
-composition and comparative multi-domain qualification remain open under #1020.
+The general expansion proposed in #1020 is no longer scheduled. The current
+cockpit corrections and the integrated supported flow are tracked in
+[#669](https://github.com/carstenartur/Regelsuche/issues/669). Additional domain
+adapters require a named consumer and a separately scoped task, following the
+[current work scope](research/strategies.md#aktueller-arbeitsumfang).
 No campaign, protected corpus or study is executed by this API.
 
 ## Workbench
