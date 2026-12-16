@@ -17,7 +17,9 @@ final class ModelValidation {
     private static final int[] PROBE_PERCENTILES = {10, 30, 50, 70, 90};
 
     static final Comparator<RankedEquation> ORDER = Comparator.comparingDouble(RankedEquation::selectionScore)
-            .thenComparingInt(r -> r.model().complexity()).thenComparing(r -> r.model().expression());
+            .thenComparingInt(r -> r.model().complexity())
+            .thenComparingDouble(r -> Math.max(r.interiorNmse(), r.edgeNmse()))
+            .thenComparing(r -> r.model().expression());
 
     private ModelValidation() {}
 
