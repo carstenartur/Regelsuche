@@ -1,14 +1,21 @@
 # solver-adapter-java25
 
-Requires Java 25 and the released SDK repository. From the extracted SDK bundle:
+Requires JDK 25 and Maven 3.9.9+ from the 3.x line. From the complete
+extracted SDK bundle, run inside this example:
 
 ```bash
-../../../gradlew --project-dir . clean test run \
-  -PregelsucheRepository=/absolute/path/to/regelsuche-sdk/repository \
-  -PregelsucheVersion=0.5.0-SNAPSHOT
+mvn --batch-mode --no-transfer-progress clean verify
+java -cp "target/classes:target/dependency/*" example.FactorProposalDomain
 ```
 
-This standalone build consumes Maven coordinates only. `test` checks positive
-and negative behavior and rejects unexpected runtime modules. `run` prints
-retained evidence. The snapshot above is for checkout verification; use the
-version in the release bundle's `sdk-compatibility.json` for released artifacts.
+For a moved example specify an absolute file URI with
+`-Dregelsuche.repository=file:///absolute/path/to/regelsuche-sdk/repository`
+and the version from `sdk-compatibility.json` with `-Dregelsuche.version=...`.
+For a checkout-built snapshot add `-Dregelsuche.snapshots.enabled=true`.
+Windows uses `;` in the Java classpath.
+
+The two original JUnit tests verify a concrete factor and reject incorrect
+solver output even when no counterexample was found. Archive qualification
+checks the exact ten SDK runtime modules and packaged JAR bytes, then runs the
+original CLI and checks both outcomes and provider evidence. The Gradle
+manifests remain for compatibility during the staged migration.
