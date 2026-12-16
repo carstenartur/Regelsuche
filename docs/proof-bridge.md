@@ -259,8 +259,11 @@ corresponding polynomial leaf is dispatched.
 Other inequality theory lemmas (`th-lemma`), quantifiers, general clause resolution,
 scoped hypothesis/lemma discharge and analytic calls are outside this replay
 grammar. General binders, sets, summability and limit semantics, broader replay
-grammars, learned tactics and imported-lemma dependency evidence in #1066
-remain separate work. Issue #1066 remains open.
+grammars, learned tactics and imported-lemma dependency evidence remain beyond
+this implemented scope. The general expansion proposed in #1066 is no longer
+scheduled under the [15 December 2026 work scope](research/strategies.md#aktueller-arbeitsumfang).
+A concrete unsupported proof needed by a consumer can justify a targeted
+extension of the existing checker.
 
 ### Native evidence and reproduction
 

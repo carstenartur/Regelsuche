@@ -134,16 +134,21 @@ behaupteten primitiven Regeln nicht selbst gegen deren ausführbare Definitionen
 ab. Eine `Composition` ist daher kein unabhängig replay-verifiziertes
 `RewriteProgram` und kein Produktions-Promotionsbeleg.
 
-Noch offen sind das Lernen der Resttermstrategie aus TRAIN-Aufgaben, eine
-allgemeine `SchematicProofPlan`-Sprache mit freien Term- oder Koeffizientenlücken,
-die autonome Wahl der vorbereitenden Normalform beziehungsweise des Strukturtyps
-sowie Quantoren, Induktion, Widerspruch und Existenzbeweise. Externe mathematische
-Neuheit wird nicht beansprucht.
+## Weiterführende Umsetzung
 
-Der nächste Schritt unter #874 ist, erfolgreiche Effektkompositionen als
-`RewriteProgram`-Plan mit strukturellen Selektoren und einer
-`RESIDUAL_SUM_IS_ZERO`-Obligation zu generalisieren, generationengetrennt zu
-lernen und auf einen familienfremden Holdout zu übertragen.
+Stand: **15.12.2026**. Auf dem Composer bauen inzwischen die
+[schematische Plan-IR](schematic-proof-plan-ir.md), der begrenzte
+`ResidualPlanCompiler` und der gestufte `ResidualPlanController` auf. Der
+[Residualplan-Vergleich](research/residual-plan-comparison-v1/results.md)
+prüft getrennte TRAIN-, VALIDATION- und FINAL-Fälle und hält auch die
+Erwerbskosten fest. Er belegt keinen Gesamtvorteil der gelernten Auswahl.
+Die separate [logische Beweisgrammatik](proof-bridge.md#bounded-logical-discovery-and-exact-dag-replay)
+unterstützt unter anderem Witness und natürliche Induktion.
+
+Freie allgemeine Termlücken und die autonome Wahl beliebiger vorbereitender
+Strukturtypen gehören weiterhin nicht zu diesem Composer. Der allgemeine
+Ausbauauftrag #874 wird beendet; konkrete Folgeschritte richten sich nach dem
+[aktuellen Arbeitsumfang](research/strategies.md#aktueller-arbeitsumfang).
 
 ## Reproduktion
 

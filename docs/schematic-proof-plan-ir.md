@@ -22,8 +22,10 @@ TARGET-freie Formation
   -> strukturell vollständige Resolution mit bestätigten Referenzen
 ```
 
-Ein späterer unabhängiger Evidence-Verifier und ein Compiler zu einem
-gewöhnlichen, replaybaren `RewriteProgram` sind nicht Teil von v1.
+Die IR allein enthält keinen unabhängigen Evidence-Verifier oder Compiler.
+Für das begrenzte Residualfragment ergänzt inzwischen der
+[ResidualPlanCompiler](../regelsuche-learning/src/main/java/de/regelsuche/evolution/ResidualPlanCompiler.java)
+die Prüfung und Übersetzung in ein gewöhnliches, replaybares `RewriteProgram`.
 
 ## Deklarierte Informationsgrenze
 
@@ -258,13 +260,17 @@ Die Tests decken unter anderem ab:
 - Plan-Substitution, doppelte IDs, Größenüberschreitung und
   Hash-/State-Tampering.
 
-## Nächster Slice
+## Aktueller Anschluss
 
-Auf dieser IR kann #874 als Nächstes einen eng begrenzten Hole-Solver aufbauen:
+Stand: **15.12.2026**. Der [endliche Polynom-Hole-Solver](exact-finite-polynomial-hole-solver.md)
+und die [Planauflösung](exact-finite-polynomial-plan-resolution.md) ergänzen die
+strukturelle IR. Für das Residualfragment rekonstruiert `ResidualPlanCompiler`
+die Quellvorkommen, Vorzeichen, primitiven Anwendungen und den Nullrest. Erst
+nach erneuter Prüfung der vollständigen Auflösung entsteht ein budgetiertes
+`RewriteProgram`.
 
-1. endliche Vorzeichenbelegung;
-2. exakte lineare rationale Koeffizientenbedingungen;
-3. Erzeugung der zugehörigen Checker-Outcomes;
-4. unabhängiges Laden und Prüfen der referenzierten Evidence;
-5. erst danach ein expliziter Compiler für vollständig geprüfte Pläne in die
-   vorhandene `RewriteProgram`-Ausführung.
+Der [Residualplan-Vergleich](research/residual-plan-comparison-v1/results.md)
+dokumentiert die ausgeführte begrenzte Grammatik. Die gelernte Auswahl erreichte
+einschließlich Erwerbskosten keinen Gesamtvorteil. Der allgemeine Ausbau aus
+#874 wird nicht fortgeführt. Konkrete weitere Such- oder Verbraucherprobleme
+fallen unter den [aktuellen Arbeitsumfang](research/strategies.md#aktueller-arbeitsumfang).
