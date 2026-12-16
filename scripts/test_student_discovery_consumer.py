@@ -427,6 +427,18 @@ class GeneratedMavenContractTest(unittest.TestCase):
         settings = (self.consumer / 'verification-settings.xml').read_text()
         self.assertIn(external.as_uri(), settings)
         self.assertIn('<checksumPolicy>fail</checksumPolicy>', settings)
+        ns = {'s': 'http://maven.apache.org/SETTINGS/1.2.0'}
+        model = ET.fromstring(settings)
+        profile = model.find('s:profiles/s:profile', ns)
+        self.assertEqual('sdk-external-stage', model.find('s:activeProfiles/s:activeProfile', ns).text)
+        for path in ('s:repositories/s:repository', 's:pluginRepositories/s:pluginRepository'):
+            repositories = profile.findall(path, ns)
+            self.assertEqual(1, len(repositories))
+            repository = repositories[0]
+            self.assertEqual('central', repository.find('s:id', ns).text)
+            self.assertEqual(external.as_uri(), repository.find('s:url', ns).text)
+            self.assertEqual('fail', repository.find('s:releases/s:checksumPolicy', ns).text)
+            self.assertEqual('false', repository.find('s:snapshots/s:enabled', ns).text)
         with self.assertRaisesRegex(RuntimeError, 'initially be absent'):
             verifier.execute_maven_starter('mvn', self.consumer, self.repository, self.version, cache)
 
@@ -454,6 +466,9 @@ class GeneratedMavenContractTest(unittest.TestCase):
         tests.assert_called_once_with(self.consumer, "example")
         runtime.assert_called_once_with(self.consumer, self.repository, self.version)
         self.assertEqual('example.GeometricSequenceExample', commands.call_args_list[-1].args[0][-1])
+        ns = {'s': 'http://maven.apache.org/SETTINGS/1.2.0'}
+        settings = ET.parse(self.consumer / 'verification-settings.xml').getroot()
+        self.assertIsNone(settings.find('s:profiles', ns))
 
     def test_finite_difference_requires_the_original_three_cases(self):
         reports = self.consumer / 'target/surefire-reports'

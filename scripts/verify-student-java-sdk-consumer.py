@@ -324,7 +324,10 @@ def execute_maven_starter(maven: str, consumer: Path, repository: Path, version:
         settings.write_bytes(empty.read_bytes())
     else:
         url = external_cache.as_uri().replace("&", "&amp;")
-        policy = (f"<id>sdk-external-stage</id><url>{url}</url>"
+        # Override the super-POM Central repository in the controlled staged run.
+        # A separate repository ID leaves Central active, causing repeated remote
+        # prefix discovery even when every dependency is available in the stage.
+        policy = (f"<id>central</id><url>{url}</url>"
                   "<releases><enabled>true</enabled><checksumPolicy>fail</checksumPolicy></releases>"
                   "<snapshots><enabled>false</enabled></snapshots>")
         settings.write_text('<settings xmlns="http://maven.apache.org/SETTINGS/1.2.0"><profiles><profile>'
