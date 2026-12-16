@@ -429,6 +429,11 @@ class GeneratedMavenContractTest(unittest.TestCase):
         self.assertIn('<checksumPolicy>fail</checksumPolicy>', settings)
         ns = {'s': 'http://maven.apache.org/SETTINGS/1.2.0'}
         model = ET.fromstring(settings)
+        mirrors = model.findall('s:mirrors/s:mirror', ns)
+        self.assertEqual(1, len(mirrors))
+        self.assertEqual('sdk-external-stage-mirror', mirrors[0].find('s:id', ns).text)
+        self.assertEqual('central,external:*', mirrors[0].find('s:mirrorOf', ns).text)
+        self.assertEqual(external.as_uri(), mirrors[0].find('s:url', ns).text)
         profile = model.find('s:profiles/s:profile', ns)
         self.assertEqual('sdk-external-stage', model.find('s:activeProfiles/s:activeProfile', ns).text)
         for path in ('s:repositories/s:repository', 's:pluginRepositories/s:pluginRepository'):
@@ -469,6 +474,7 @@ class GeneratedMavenContractTest(unittest.TestCase):
         ns = {'s': 'http://maven.apache.org/SETTINGS/1.2.0'}
         settings = ET.parse(self.consumer / 'verification-settings.xml').getroot()
         self.assertIsNone(settings.find('s:profiles', ns))
+        self.assertIsNone(settings.find('s:mirrors', ns))
 
     def test_finite_difference_requires_the_original_three_cases(self):
         reports = self.consumer / 'target/surefire-reports'

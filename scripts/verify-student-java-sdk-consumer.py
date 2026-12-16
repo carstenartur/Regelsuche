@@ -330,7 +330,14 @@ def execute_maven_starter(maven: str, consumer: Path, repository: Path, version:
         policy = (f"<id>central</id><url>{url}</url>"
                   "<releases><enabled>true</enabled><checksumPolicy>fail</checksumPolicy></releases>"
                   "<snapshots><enabled>false</enabled></snapshots>")
-        settings.write_text('<settings xmlns="http://maven.apache.org/SETTINGS/1.2.0"><profiles><profile>'
+        # A profile alone does not stop repository declarations reintroduced by
+        # dependency POMs. Mirror remote repositories as well as Central (even
+        # when its profile URL is already a file URI); leave the packaged SDK's
+        # separate file repository untouched.
+        mirror = (f"<mirrors><mirror><id>sdk-external-stage-mirror</id><url>{url}</url>"
+                  "<mirrorOf>central,external:*</mirrorOf></mirror></mirrors>")
+        settings.write_text('<settings xmlns="http://maven.apache.org/SETTINGS/1.2.0">'
+            f'{mirror}<profiles><profile>'
             f'<id>sdk-external-stage</id><repositories><repository>{policy}</repository></repositories>'
             f'<pluginRepositories><pluginRepository>{policy}</pluginRepository></pluginRepositories>'
             '</profile></profiles><activeProfiles><activeProfile>sdk-external-stage</activeProfile>'
