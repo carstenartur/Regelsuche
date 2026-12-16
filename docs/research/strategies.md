@@ -1940,6 +1940,16 @@ Aus diesen Einzelfällen lässt sich kein allgemeiner Suchvorteil ableiten.
 - [`ProjectiveHandoffSdk.java`](../../regelsuche-optimization-sdk/src/main/java/de/regelsuche/sdk/optimization/iteration/ProjectiveHandoffSdk.java#L11) <!-- strategy-code: regelsuche-optimization-sdk/src/main/java/de/regelsuche/sdk/optimization/iteration/ProjectiveHandoffSdk.java | public final class ProjectiveHandoffSdk { -->
 - [`ProjectiveHandoffTest.java`](../../regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/iteration/ProjectiveHandoffTest.java#L19) <!-- strategy-code: regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/iteration/ProjectiveHandoffTest.java | class ProjectiveHandoffTest { -->
 
+## Unvereinbare Musterwurzeln vor dem Matching-Arbeitszustand ablehnen
+
+- **Hypothese.** Der vorhandene native Suchpfad kann temporäre Allokation vermeiden, wenn eine Regel schon an der Wurzelform sicher scheitert, bevor ein Backtracking-Arbeitszustand angelegt wird.
+- **Umsetzungsstand.** Die zentrale Matcher-Vorprüfung verwendet bestehende notwendige Bedingungen für Literale, Funktionsname/-arität und binäre Operatoren. Algebraische Bindungsinferenz und der beobachtete/budgetierte Pfad behalten ihre ursprüngliche Fortsetzung; Suchidentität, Regeln und Budgets bleiben gleich.
+- **Befund.** Der [reproduzierbare Vergleich zu #696](search-hotspot-20261215/README.md) profiliert den bestehenden Dashboard-Fall `search-explosion` und trennt Parse/Format, Matching/Guards, Identität, Scoring und Frontier. Drei JVM-Paare mit je zehn Warmups und neun Messläufen senken die mediane Allokation beim Hauptfall von 653,63 auf 593,78 MB und bei einer bestehenden Polynomkontrolle von 195,95 auf 169,20 MB. Vollständige Zustandsdigests, Diagnose und 21.358 primitive Replay-Schritte bleiben gleich. Eine rationale Negativkontrolle bleibt bei null Vorschlägen. 139 gezielte Tests einschließlich beobachteter Budgetabbrüche bestehen.
+- **Folgerung.** Weniger temporäre Allokation ist für die beiden nichttrivialen Fälle belegt. Laufzeiten schwanken und einzelne Paare werden langsamer; allgemeine Beschleunigung, zusätzlicher Sucherfolg und pauschale Quotientenmigration sind daraus nicht abzuleiten.
+
+- [`EquivalenceAwarePatternMatcher.java`](../../regelsuche-core/src/main/java/de/regelsuche/transform/EquivalenceAwarePatternMatcher.java#L159) <!-- strategy-code: regelsuche-core/src/main/java/de/regelsuche/transform/EquivalenceAwarePatternMatcher.java | private static boolean incompatibleRoot(PatternExpr pattern, Expr expression) { -->
+- [`PatternRootRejectionTest.java`](../../regelsuche-core/src/test/java/de/regelsuche/transform/PatternRootRejectionTest.java#L20) <!-- strategy-code: regelsuche-core/src/test/java/de/regelsuche/transform/PatternRootRejectionTest.java | class PatternRootRejectionTest { -->
+
 ## Zustandslokale Wiederverwendung von Suchfortsetzungen
 
 - **Hypothese.** Gleiche Ausdrücke, Annahmen und Fähigkeiten können bei zustandslokalen Regeln dieselbe Fortsetzung verwenden. Bei unterschiedlichen Pfadbudgets bleiben nichtdominierte Pfade erhalten.
