@@ -278,6 +278,12 @@ def qualify_staged_archive(staged, version, candidate, evidence):
         }, indent=2, sort_keys=True) + '\n')
         external_cache = workspace / 'external-dependencies'
         with (evidence / 'consumer.log').open('xb') as log:
+            # Run the focused consumer-driver regressions under this Maven-owned
+            # qualification too; these controls must not depend on a Gradle task.
+            subprocess.run(
+                [sys.executable, '-B', '-m', 'unittest', 'discover',
+                 '-s', str(root / 'scripts'), '-p', 'test_student_discovery_consumer.py', '-v'],
+                cwd=root, stdout=log, stderr=subprocess.STDOUT, check=True)
             # Reuse the same reviewed filter that seeds the Maven reactor stage.
             # The consumer still resolves every project artifact from the extracted ZIP.
             subprocess.run(
@@ -298,6 +304,10 @@ def qualify_staged_archive(staged, version, candidate, evidence):
             raise ValueError('consumer report does not identify the filtered external dependency source')
         if report.get('externalConsumerBuildTool') != 'MAVEN':
             raise ValueError('maintained Discovery consumer must be qualified through Maven')
+        if report.get('progressiveConsumerBuildTools', {}).get('finite-difference-domain-java25') != 'MAVEN':
+            raise ValueError('finite-difference consumer must be qualified through Maven')
+        if report.get('progressiveConsumers', {}).get('finite-difference-domain-java25') != 'success':
+            raise ValueError('finite-difference consumer must complete its qualification')
         indexed = {file['path'].removeprefix(prefix): file for file in files}
         for artifact in report['artifacts'].values():
             member = indexed[artifact['path']]

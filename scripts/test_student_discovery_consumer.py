@@ -491,12 +491,17 @@ class GeneratedMavenContractTest(unittest.TestCase):
                                            self.root / 'invalid', main_class='example.FiniteDifferenceDomain')
 
     def test_maintained_discovery_pom_requires_explicit_snapshot_opt_in(self):
-        pom = SCRIPT.parent.parent / 'examples/external-consumers/geometric-sequence-domain-java25/pom.xml'
-        model = ET.parse(pom).getroot()
+        examples = SCRIPT.parent.parent / 'examples/external-consumers'
         ns = {'m': verifier.MAVEN_NAMESPACE}
-        self.assertEqual('false', model.find('m:properties/m:regelsuche.snapshots.enabled', ns).text)
-        self.assertEqual('${regelsuche.snapshots.enabled}',
-                         model.find('m:repositories/m:repository/m:snapshots/m:enabled', ns).text)
+        for name in ('geometric-sequence-domain-java25', 'finite-difference-domain-java25'):
+            with self.subTest(consumer=name):
+                model = ET.parse(examples / name / 'pom.xml').getroot()
+                self.assertEqual('false', model.find('m:properties/m:regelsuche.snapshots.enabled', ns).text)
+                self.assertEqual('${regelsuche.snapshots.enabled}',
+                                 model.find('m:repositories/m:repository/m:snapshots/m:enabled', ns).text)
+                self.assertEqual('25', model.find('m:properties/m:maven.compiler.release', ns).text)
+                self.assertIsNone(model.find('m:parent', ns))
+                self.assertIsNone(model.find('m:modules', ns))
 
 
 class RunLoggingTest(unittest.TestCase):
