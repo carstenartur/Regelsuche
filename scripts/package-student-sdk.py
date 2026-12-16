@@ -139,7 +139,7 @@ def package(root, repository, version, output):
         if not source.is_dir() or source.is_symlink():
             raise ValueError(f'required SDK example is missing or invalid: {example}')
         if example == 'number-theory-plan-java25':
-            for name, data in current_sdk_consumer_files(source).items():
+            for name, data in current_sdk_consumer_files(source, version).items():
                 members[f'examples/external-consumers/{example}/{name}'] = data
             continue
         for file in sorted(source.rglob('*')):

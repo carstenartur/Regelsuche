@@ -40,7 +40,9 @@ class MavenSdkEvidenceRetentionContractTest {
         "!build/reports/student-java-sdk/hello-rule-java25-maven-local-repository/**",
         "!build/reports/student-java-sdk/finite-difference-domain-java25-maven-local-repository/**",
         "!build/reports/student-java-sdk/solver-adapter-java25-maven-local-repository/**",
-        "!build/reports/student-java-sdk/number-theory-plan-java25-gradle-cache/**"
+        "!build/reports/student-java-sdk/number-theory-plan-java25-maven-local-repository/**",
+        "!build/reports/student-java-sdk/extension-runtime-java25-maven-local-repository/**",
+        "!build/reports/student-java-sdk/java-optimization-java25-maven-local-repository/**"
     );
 
     @Test
@@ -93,7 +95,7 @@ class MavenSdkEvidenceRetentionContractTest {
 
     private static void validatePatterns(List<String> patterns) {
         assertEquals(expectedPatterns(), patterns,
-            "retain every evidence category; exclude only the six SDK cache trees last");
+            "retain every evidence category; exclude only the eight SDK cache trees last");
     }
 
     private static List<String> expectedPatterns() {

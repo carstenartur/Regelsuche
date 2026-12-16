@@ -165,8 +165,9 @@ class StudentDiscoveryConsumerTest(unittest.TestCase):
         with patch.object(sys, "argv", self.argv()), \
                 patch.object(verifier, "artifact_files", return_value={}), \
                 patch.object(verifier, "execute_consumer",
-                             side_effect=self.consumer_results()[5:]) as consumers, \
-                patch.object(verifier, "execute_maven_starter", side_effect=self.consumer_results()[:5]) as generated, \
+                             side_effect=AssertionError("Gradle must not be used by current consumers")) as consumers, \
+                patch.object(verifier, "execute_maven_starter",
+                             side_effect=self.consumer_results()) as generated, \
                 patch.object(verifier, "verify_generated_project_shape", return_value={}), \
                 patch.object(verifier, "run", side_effect=[
                     "generated", "java.specification.version = 25\n"]) as commands, \
@@ -176,9 +177,10 @@ class StudentDiscoveryConsumerTest(unittest.TestCase):
         self.assertEqual([sys.executable, str(self.root / verifier.GENERATOR_RELATIVE)], command[:2])
         self.assertEqual(str(self.output / "generated-starter"), command[command.index("--output") + 1])
         self.assertEqual(self.root, commands.call_args_list[0].args[1])
-        self.assertEqual(3, consumers.call_count)
-        self.assertEqual(5, generated.call_count)
-        first_call, second_call, hello_call, finite_call, solver_call = [call.args for call in generated.call_args_list]
+        consumers.assert_not_called()
+        self.assertEqual(8, generated.call_count)
+        first_call, second_call, hello_call, finite_call, solver_call, number_theory_call, optimization_call, extension_call = [
+            call.args for call in generated.call_args_list]
         self.assertEqual("example", generated.call_args_list[0].kwargs["package"])
         self.assertNotIn("package", generated.call_args_list[1].kwargs)
         caches = [call.args[4] for call in consumers.call_args_list + generated.call_args_list]
@@ -213,12 +215,34 @@ class StudentDiscoveryConsumerTest(unittest.TestCase):
         self.assertEqual(verifier.DISCOVERY_RUNTIME_MODULES, generated.call_args_list[4].kwargs["expected_modules"])
         self.assertEqual(self.consumer_results()[4][0],
                          (self.output / "solver-adapter-java25.log").read_text())
+        self.assertEqual(self.output / "number-theory-plan-java25", number_theory_call[1])
+        self.assertEqual(self.output / "number-theory-plan-java25-maven-local-repository", number_theory_call[4])
+        number_theory = generated.call_args_list[5].kwargs
+        self.assertEqual("org.primachsenraum.regelsuche.BoundedWitnessPlanExample", number_theory["main_class"])
+        self.assertEqual({("org.primachsenraum.regelsuche.BoundedMillerRabinPlanProviderTest", name) for name in (
+            "findsAndExhaustivelyCertifiesBasesTwoAndThree", "independentlyRechecksThePublishedFinitePlan",
+            "acceptsAPrimeThatEqualsOneOfTheConfiguredBases", "exposesBudgetExhaustionWithoutACertificate",
+            "providerLoadsThroughTheExternalSpi")}, number_theory["required_tests"])
+        self.assertEqual(verifier.DISCOVERY_RUNTIME_MODULES, number_theory["expected_modules"])
+        self.assertEqual(self.consumer_results()[5][0],
+                         (self.output / "number-theory-plan-java25.log").read_text())
+        self.assertEqual(self.output / "java-optimization-java25", optimization_call[1])
+        self.assertEqual(self.output / "java-optimization-java25-maven-local-repository", optimization_call[4])
+        self.assertEqual("mvn-must-not-be-invoked", optimization_call[0])
+        self.assertEqual("example.JavaOptimization", generated.call_args_list[-2].kwargs["main_class"])
+        self.assertEqual({("example.JavaOptimizationTest", "replaysOriginalOptimizationExamples")},
+                         generated.call_args_list[-2].kwargs["required_tests"])
+        self.assertEqual({"regelsuche-core", "regelsuche-egraph", "regelsuche-search", "regelsuche-validation",
+                          "regelsuche-measurement-core", "regelsuche-math-algorithms", "regelsuche-optimization-sdk"},
+                         generated.call_args_list[-2].kwargs["expected_modules"])
+        self.assertEqual(self.consumer_results()[6][0],
+                         (self.output / "java-optimization-java25.log").read_text())
         report = json.loads((self.output / "consumer-report.json").read_text())
         self.assertEqual("success", report["result"])
         self.assertEqual("MAVEN", report["generatedBuildTool"])
         self.assertEqual("MAVEN", report["externalConsumerBuildTool"])
         self.assertEqual("regelsuche.student-java-sdk-consumer-verification/v3", report["schema"])
-        derived = verifier.current_sdk_consumer_files(self.root / "examples/external-consumers/number-theory-plan-java25")
+        derived = verifier.current_sdk_consumer_files(self.root / "examples/external-consumers/number-theory-plan-java25", "0.4.0-SNAPSHOT")
         for name, data in derived.items():
             self.assertEqual(data, (self.output / "number-theory-plan-java25" / name).read_bytes())
         self.assertEqual(json.loads(derived["SDK-ADAPTATION.json"]),
@@ -232,12 +256,16 @@ class StudentDiscoveryConsumerTest(unittest.TestCase):
             "extension-runtime-java25": "success",
             "java-optimization-java25": "success",
         }, report["progressiveConsumers"])
-        self.assertEqual({name: "MAVEN" if name in ("hello-rule-java25", "finite-difference-domain-java25",
-                                                        "solver-adapter-java25") else "GRADLE"
-                          for name in report["progressiveConsumers"]}, report["progressiveConsumerBuildTools"])
-        extension_call = consumers.call_args_list[-1].args
+        self.assertEqual({name: "MAVEN" for name in report["progressiveConsumers"]}, report["progressiveConsumerBuildTools"])
         self.assertEqual(self.output / "extension-runtime-java25", extension_call[1])
-        self.assertEqual(self.output / "extension-runtime-java25-gradle-cache", extension_call[4])
+        self.assertEqual(self.output / "extension-runtime-java25-maven-local-repository", extension_call[4])
+        self.assertEqual("mvn-must-not-be-invoked", extension_call[0])
+        self.assertEqual("example.Main", generated.call_args_list[-1].kwargs["main_class"])
+        self.assertEqual({("example.ExtensionRuntimeConsumerTest",
+                           "classpathPluginContributesTypedExtensionWithStableReloadIdentity")},
+                         generated.call_args_list[-1].kwargs["required_tests"])
+        self.assertEqual({"regelsuche-core", "regelsuche-extension-api", "regelsuche-extension-runtime"},
+                         generated.call_args_list[-1].kwargs["expected_modules"])
         self.assertEqual("maintained consumer",
                          (extension_call[1] / "keep.txt").read_text())
         self.assertEqual(self.consumer_results()[-1][0],
@@ -252,8 +280,9 @@ class StudentDiscoveryConsumerTest(unittest.TestCase):
         with patch.object(sys, "argv", arguments), \
                 patch.object(verifier, "artifact_files", return_value={}), \
                 patch.object(verifier, "execute_consumer",
-                             side_effect=self.consumer_results()[5:]) as consumers, \
-                patch.object(verifier, "execute_maven_starter", side_effect=self.consumer_results()[:5]) as generated, \
+                             side_effect=AssertionError("Gradle must not be used by current consumers")) as consumers, \
+                patch.object(verifier, "execute_maven_starter",
+                             side_effect=self.consumer_results()) as generated, \
                 patch.object(verifier, "verify_generated_project_shape", return_value={}), \
                 patch.object(verifier, "run", side_effect=["generated", "java.specification.version = 25\n"]), \
                 redirect_stdout(io.StringIO()):
@@ -266,10 +295,9 @@ class StudentDiscoveryConsumerTest(unittest.TestCase):
         self.assertIn("excludeGroup 'de.regelsuche'", script)
         homes = {call.args[4] for call in consumers.call_args_list + generated.call_args_list}
         self.assertEqual(8, len(homes))
+        consumers.assert_not_called()
         expected = ("--init-script", str(init), f"-Dregelsuche.externalMavenCache={cache}")
-        for call in consumers.call_args_list:
-            self.assertEqual(expected, call.kwargs["external_arguments"])
-        self.assertEqual(5, generated.call_count)
+        self.assertEqual(8, generated.call_count)
         for call in generated.call_args_list:
             self.assertEqual(cache, call.kwargs["external_cache"])
         report = json.loads((self.output / "consumer-report.json").read_text())
@@ -323,14 +351,14 @@ class StudentDiscoveryConsumerTest(unittest.TestCase):
         self.write(self.output / "consumer-report.json", '{"result":"success"}')
         with patch.object(sys, "argv", self.argv()), \
                 patch.object(verifier, "artifact_files", return_value={}), \
-                patch.object(verifier, "execute_consumer", side_effect=results[5:]) as consumers, \
-                patch.object(verifier, "execute_maven_starter", side_effect=results[:5]), \
+                patch.object(verifier, "execute_consumer", side_effect=AssertionError("Gradle must not be used by current consumers")) as consumers, \
+                patch.object(verifier, "execute_maven_starter", side_effect=results), \
                 patch.object(verifier, "verify_generated_project_shape", return_value={}), \
                 patch.object(verifier, "run", return_value="generated"), \
                 redirect_stdout(io.StringIO()), \
                 self.assertRaisesRegex(RuntimeError, message):
             verifier.main()
-        self.assertEqual(3, consumers.call_count)
+        consumers.assert_not_called()
         self.assertFalse((self.output / "consumer-report.json").exists())
         self.assertFalse((self.output / "consumer-report.md").exists())
         self.assert_inputs_survive()
@@ -586,10 +614,15 @@ class GeneratedMavenContractTest(unittest.TestCase):
     def test_maintained_discovery_pom_requires_explicit_snapshot_opt_in(self):
         examples = SCRIPT.parent.parent / 'examples/external-consumers'
         ns = {'m': verifier.MAVEN_NAMESPACE}
-        for name in ('hello-rule-java25', 'geometric-sequence-domain-java25', 'finite-difference-domain-java25'):
+        for name in ('hello-rule-java25', 'geometric-sequence-domain-java25', 'finite-difference-domain-java25',
+                     'solver-adapter-java25', 'extension-runtime-java25', 'java-optimization-java25'):
             with self.subTest(consumer=name):
-                model = ET.parse(examples / name / 'pom.xml').getroot()
-                self.assertEqual('false', model.find('m:properties/m:regelsuche.snapshots.enabled', ns).text)
+                pom = examples / name / 'pom.xml'
+                self.assertTrue(pom.is_file())
+                model = ET.parse(pom).getroot()
+                snapshots = model.find('m:properties/m:regelsuche.snapshots.enabled', ns)
+                self.assertIsNotNone(snapshots)
+                self.assertEqual('false', snapshots.text)
                 self.assertEqual('${regelsuche.snapshots.enabled}',
                                  model.find('m:repositories/m:repository/m:snapshots/m:enabled', ns).text)
                 self.assertEqual('25', model.find('m:properties/m:maven.compiler.release', ns).text)

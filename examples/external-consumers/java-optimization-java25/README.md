@@ -1,13 +1,24 @@
 # Independent Java optimization consumer
 
-Requires Java 25. This project resolves only the published SDK closure, using
-the repository supplied through `-PregelsucheRepository=/absolute/repository`.
-Run `gradle check run` with `-PregelsucheVersion=<version>` matching that repository.
-The published Maven Central coordinate is
-`io.github.carstenartur:regelsuche-optimization-sdk:0.5.3`. This Gradle project
-still takes the explicit repository and version shown above; the
-[Maven quickstart](../../../docs/java-sdk-quickstart.md) explains the released
-default route and the separate source SDK examples.
+Requires JDK 25 and Maven 3.9.9+ from the 3.x line. From the complete extracted
+SDK archive, run inside this example:
+
+```bash
+mvn --batch-mode --no-transfer-progress clean verify
+java -cp "target/classes:target/dependency/*" example.JavaOptimization
+```
+
+The source POM defaults to
+`io.github.carstenartur:regelsuche-optimization-sdk:0.5.5`; packaging binds the
+version carried by the archive. For a moved example, specify its SDK repository
+as an absolute file URI with `-Dregelsuche.repository=file:///absolute/repository`
+and the matching `-Dregelsuche.version=...`. Checkout-built snapshots require
+`-Dregelsuche.snapshots.enabled=true`. Windows uses `;` in the Java classpath.
+
+Maven executes the original self-checking program as a JUnit test. Archive
+qualification additionally checks the exact seven SDK runtime modules and their
+packaged JAR bytes, then invokes the original CLI and checks its outcomes. The
+Gradle manifests remain available during the staged migration.
 
 The program independently reverifies Java int wraparound, then demonstrates
 that CHECKED_THROW still checks an overflow in an eliminated source operation.
