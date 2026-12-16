@@ -70,21 +70,18 @@ def run(
     environment = {**os.environ, "LC_ALL": "C.UTF-8"}
     if extra_environment:
         environment.update(extra_environment)
-    completed = subprocess.run(
-        command,
-        cwd=cwd,
-        text=True,
-        stdout=subprocess.PIPE,
-        stderr=subprocess.STDOUT,
-        check=False,
-        env=environment,
-    )
-    if completed.returncode:
-        print(completed.stdout, file=sys.stderr)
-        raise RuntimeError(
-            f"command failed ({completed.returncode}): {' '.join(command)}"
-        )
-    return completed.stdout
+    print(f"running in {cwd}: {' '.join(command)}", file=sys.stderr, flush=True)
+    lines = []
+    with subprocess.Popen(command, cwd=cwd, text=True, stdout=subprocess.PIPE,
+                          stderr=subprocess.STDOUT, env=environment) as process:
+        assert process.stdout is not None
+        for line in process.stdout:
+            lines.append(line)
+            print(line, end="", file=sys.stderr, flush=True)
+        status = process.wait()
+    if status:
+        raise RuntimeError(f"command failed ({status}): {' '.join(command)}")
+    return "".join(lines)
 
 
 def read_version(root: Path) -> str:

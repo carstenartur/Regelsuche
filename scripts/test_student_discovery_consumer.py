@@ -1,6 +1,6 @@
 """Exercise cleanup boundaries; subprocess stubs are not Java qualification."""
 
-from contextlib import redirect_stdout
+from contextlib import redirect_stderr, redirect_stdout
 import importlib.util
 import io
 import json
@@ -453,6 +453,39 @@ class GeneratedMavenContractTest(unittest.TestCase):
         self.assertEqual('false', model.find('m:properties/m:regelsuche.snapshots.enabled', ns).text)
         self.assertEqual('${regelsuche.snapshots.enabled}',
                          model.find('m:repositories/m:repository/m:snapshots/m:enabled', ns).text)
+
+
+class RunLoggingTest(unittest.TestCase):
+    def test_subprocess_output_is_retained_before_child_exits(self):
+        with tempfile.TemporaryDirectory() as work:
+            root = Path(work)
+            marker = root / 'ack'
+
+            class AcknowledgingLog(io.StringIO):
+                def write(self, text):
+                    if text == 'ready\n':
+                        marker.touch()
+                    return super().write(text)
+
+            program = ('import pathlib, sys, time\n'
+                       'print("ready", flush=True)\n'
+                       'marker = pathlib.Path("ack")\n'
+                       'deadline = time.monotonic() + 5\n'
+                       'while not marker.exists() and time.monotonic() < deadline: time.sleep(0.01)\n'
+                       'if not marker.exists(): sys.exit(7)\n'
+                       'print("done", file=sys.stderr, flush=True)\n')
+            log = AcknowledgingLog()
+            with redirect_stderr(log):
+                result = verifier.run([sys.executable, '-c', program], root)
+            self.assertEqual('ready\ndone\n', result)
+            self.assertTrue(marker.exists())
+            self.assertTrue(log.getvalue().endswith(result))
+
+    def test_failed_command_retains_diagnostic_without_success(self):
+        with tempfile.TemporaryDirectory() as work, redirect_stderr(io.StringIO()) as log:
+            with self.assertRaisesRegex(RuntimeError, r'command failed \(7\)'):
+                verifier.run([sys.executable, '-c', 'print("diagnostic", flush=True); raise SystemExit(7)'], Path(work))
+            self.assertTrue(log.getvalue().endswith('diagnostic\n'))
 
 
 if __name__ == "__main__":
