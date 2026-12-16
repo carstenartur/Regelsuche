@@ -87,8 +87,12 @@ runtime cost gate; congruence alone does not authorize an optimization.
 owns the two real builds, fresh
 standalone consumers, source/provenance checks and byte comparisons. It is enabled
 by the existing `sdk-release` profile. The
-[existing CI workflow](../.github/workflows/gradle.yml) enables that profile
-alongside `full`; the qualification runs through the normal Maven build.
+[existing CI workflow](../.github/workflows/gradle.yml) enables that profile in
+the required `optimization-sdk-distribution` job. It runs in parallel with the
+complete product verification, on the same event revision (including the PR test
+merge), and uses the normal Maven qualification below. `Checkout-local ciCheck`
+rejects a failed, cancelled or skipped SDK job; the showcase event requires it too.
+The product job still runs its complete `full,web-workbench-image` verification.
 For a focused qualification, run from a clean committed checkout with Java 25:
 
 ```sh
@@ -127,10 +131,19 @@ SDK builds on the final source in CI.
 
 Evidence is retained beneath
 `maven-build-contract/target/surefire-reports/sdk-distribution-*/` and is included
-in the existing Maven artifact upload. Each run creates a fresh evidence directory;
+in the `optimization-sdk-distribution` artifact, including reports from a failed
+qualification. Each run creates a fresh evidence directory;
 old receipts cannot qualify a partial or failed execution. A profile-disabled
 invocation does not count as distribution acceptance. The exact checked-out commit
 is recorded, including a CI merge commit when that is the checkout being tested.
+
+The separation addresses a measured serial cost. Successful CI run
+[`49809154020`](https://github.com/carstenartur/Regelsuche/actions/runs/49809154020)
+recorded 433.6 and 434.3 seconds for the two clean SDK builds in the product job,
+about 14.5 minutes together. Running those same builds independently removes that
+work from the product job's serial path. This is a scheduling change, not a
+measured end-to-end speedup or a reduction in test coverage. Hosted runs on the
+changed workflow must establish the resulting wall-clock time.
 
 ## Historical qualification records
 
