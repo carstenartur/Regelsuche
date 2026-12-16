@@ -271,6 +271,7 @@ ihre Versuche und die zugehörigen Prüfverträge.
 - [Testing-Strategie](testing-strategy.md) — Testschichten und Zuständigkeiten.
 - [Dokumentationskonventionen](documentation-conventions.md) — Seitentypen,
   Quellen der Wahrheit und Claim-Regeln.
+- [Einsatz von KI](ai-use.md) — Offenlegung und Bedeutung der Kennzeichnungen.
 - [Documentation Quality Checklist](documentation-quality-checklist.md) —
   Review-Raster für alle Dokumenttypen.
 - [ADRs](adr/) — versionierte Architekturentscheidungen.
