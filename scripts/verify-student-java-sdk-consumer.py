@@ -70,21 +70,18 @@ def run(
     environment = {**os.environ, "LC_ALL": "C.UTF-8"}
     if extra_environment:
         environment.update(extra_environment)
-    completed = subprocess.run(
-        command,
-        cwd=cwd,
-        text=True,
-        stdout=subprocess.PIPE,
-        stderr=subprocess.STDOUT,
-        check=False,
-        env=environment,
-    )
-    if completed.returncode:
-        print(completed.stdout, file=sys.stderr)
-        raise RuntimeError(
-            f"command failed ({completed.returncode}): {' '.join(command)}"
-        )
-    return completed.stdout
+    print(f"running in {cwd}: {' '.join(command)}", file=sys.stderr, flush=True)
+    lines = []
+    with subprocess.Popen(command, cwd=cwd, text=True, stdout=subprocess.PIPE,
+                          stderr=subprocess.STDOUT, env=environment) as process:
+        assert process.stdout is not None
+        for line in process.stdout:
+            lines.append(line)
+            print(line, end="", file=sys.stderr, flush=True)
+        status = process.wait()
+    if status:
+        raise RuntimeError(f"command failed ({status}): {' '.join(command)}")
+    return "".join(lines)
 
 
 def read_version(root: Path) -> str:
@@ -272,7 +269,7 @@ def verify_generated_maven_runtime(consumer: Path, repository: Path, version: st
     return graph
 
 
-def verify_generated_maven_tests(consumer: Path) -> None:
+def verify_generated_maven_tests(consumer: Path, package: str = GENERATED_PACKAGE) -> None:
     cases: set[tuple[str, str]] = set()
     for report in (consumer / "target/surefire-reports").glob("TEST-*.xml"):
         tree = ET.parse(report).getroot()
@@ -284,11 +281,11 @@ def verify_generated_maven_tests(consumer: Path) -> None:
                 raise RuntimeError("generated starter has duplicate or unnamed Maven tests")
             cases.add(identity)
     expected = {
-        (f"{GENERATED_PACKAGE}.GeometricSequenceDomainTest", name) for name in (
+        (f"{package}.GeometricSequenceDomainTest", name) for name in (
             "confirmsTheHeldOutMultiplierAndRetainsEarlierCounterexamples", "refutesAnIncompatibleHoldout",
             "exposesBudgetExhaustionInsteadOfReturningAPartialSuccess", "providerIsDiscoveredWithoutApplicationInternals")
     } | {
-        (f"{GENERATED_PACKAGE}.GeometricSequenceTypedInputTest", name) for name in (
+        (f"{package}.GeometricSequenceTypedInputTest", name) for name in (
             "typedAndSerializedInputsHaveIdenticalEvidence", "typedInputRetainsRefutationAndBudgetSemantics",
             "codecPreservesLegacyPayloadAndTheDocumentedDefault", "rejectsUnknownMalformedDuplicateAndTruncatedFields",
             "rejectsTrailingEmptyFields")
@@ -298,7 +295,8 @@ def verify_generated_maven_tests(consumer: Path) -> None:
 
 
 def execute_maven_starter(maven: str, consumer: Path, repository: Path, version: str,
-                          local_repository: Path, *, external_cache: Path | None = None) -> tuple[str, str, list[str]]:
+                          local_repository: Path, *, external_cache: Path | None = None,
+                          package: str = GENERATED_PACKAGE) -> tuple[str, str, list[str]]:
     if local_repository.exists() or local_repository.is_symlink():
         raise RuntimeError("generated starter Maven cache must initially be absent")
     local_repository.mkdir(parents=True)
@@ -325,7 +323,7 @@ def execute_maven_starter(maven: str, consumer: Path, repository: Path, version:
                  f"-Dregelsuche.repository={repository.as_uri()}",
                  f"-Dregelsuche.snapshots.enabled={str(version.endswith('-SNAPSHOT')).lower()}"]
     build = run([*arguments, "clean", "verify"], consumer, environment)
-    verify_generated_maven_tests(consumer)
+    verify_generated_maven_tests(consumer, package)
     run([*arguments, "org.apache.maven.plugins:maven-dependency-plugin:3.8.1:tree", "-Dscope=runtime",
          "-DoutputType=tgf", "-DoutputFile=target/runtime-dependencies.tgf"], consumer, environment)
     dependencies = verify_generated_maven_runtime(consumer, repository, version)
@@ -333,7 +331,7 @@ def execute_maven_starter(maven: str, consumer: Path, repository: Path, version:
     if forbidden:
         raise RuntimeError(f"generated starter has forbidden runtime dependencies: {forbidden}")
     execution = run(["java", "-cp", f"target/classes{os.pathsep}target/dependency/*",
-                     f"{GENERATED_PACKAGE}.GeometricSequenceExample"], consumer, environment)
+                     f"{package}.GeometricSequenceExample"], consumer, environment)
     return build + "\n" + execution, dependencies, forbidden
 
 
@@ -429,13 +427,14 @@ def main() -> int:
 
     consumer = output / "external-consumer"
     shutil.copytree(source, consumer)
-    execution, dependencies, forbidden = execute_consumer(
-        arguments.gradle,
+    execution, dependencies, forbidden = execute_maven_starter(
+        arguments.maven,
         consumer,
         repository,
         version,
-        output / "isolated-gradle-user-home",
-        external_arguments=external_arguments,
+        output / "external-maven-local-repository",
+        external_cache=external_cache,
+        package="example",
     )
     require_output(
         execution,
@@ -549,6 +548,7 @@ def main() -> int:
         "externalDependencySource": "FILTERED_MAVEN_STAGE" if external_cache else "DECLARED_REPOSITORIES",
         "javaFeature": java_feature,
         "externalConsumer": "geometric-sequence-domain-java25",
+        "externalConsumerBuildTool": "MAVEN",
         "provider": "example-geometric-sequence-provider",
         "confirmedCandidate": "multiplier=2",
         "requiredOutcomes": ["CONFIRMED", "REFUTED", "BUDGET_EXHAUSTED"],
@@ -577,7 +577,7 @@ def main() -> int:
         "- Dependency caches: isolated and initially empty per consumer\n"
         f"- External dependency source: {report['externalDependencySource']}\n"
         "- Java: `25`\n"
-        "- External consumer: `geometric-sequence-domain-java25`\n"
+        "- External consumer: `geometric-sequence-domain-java25` (Maven)\n"
         "- Primachsenraum: verified upstream snapshot with documented current-SDK build inventory adaptation; see `number-theory-plan-java25/SDK-ADAPTATION.json`.\n"
         "- ServiceLoader provider: `example-geometric-sequence-provider`\n"
         "- Confirmed candidate: `multiplier=2`\n"

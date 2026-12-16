@@ -9,11 +9,12 @@
     <maven.compiler.release>25</maven.compiler.release>
     <regelsuche.groupId>io.github.carstenartur</regelsuche.groupId>
     <regelsuche.version>0.5.3</regelsuche.version>
+    <regelsuche.snapshots.enabled>false</regelsuche.snapshots.enabled>
     <regelsuche.repository>file://${project.basedir}/../../../repository</regelsuche.repository>
   </properties>
   <repositories><repository>
     <id>regelsuche-sdk</id><url>${regelsuche.repository}</url>
-    <snapshots><enabled>false</enabled></snapshots>
+    <snapshots><enabled>${regelsuche.snapshots.enabled}</enabled></snapshots>
   </repository></repositories>
   <dependencyManagement><dependencies><dependency>
     <groupId>${regelsuche.groupId}</groupId><artifactId>regelsuche-bom</artifactId>
