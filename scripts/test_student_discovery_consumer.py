@@ -165,8 +165,8 @@ class StudentDiscoveryConsumerTest(unittest.TestCase):
         with patch.object(sys, "argv", self.argv()), \
                 patch.object(verifier, "artifact_files", return_value={}), \
                 patch.object(verifier, "execute_consumer",
-                             side_effect=[self.consumer_results()[2], *self.consumer_results()[4:]]) as consumers, \
-                patch.object(verifier, "execute_maven_starter", side_effect=[*self.consumer_results()[:2], self.consumer_results()[3]]) as generated, \
+                             side_effect=self.consumer_results()[4:]) as consumers, \
+                patch.object(verifier, "execute_maven_starter", side_effect=self.consumer_results()[:4]) as generated, \
                 patch.object(verifier, "verify_generated_project_shape", return_value={}), \
                 patch.object(verifier, "run", side_effect=[
                     "generated", "java.specification.version = 25\n"]) as commands, \
@@ -176,9 +176,9 @@ class StudentDiscoveryConsumerTest(unittest.TestCase):
         self.assertEqual([sys.executable, str(self.root / verifier.GENERATOR_RELATIVE)], command[:2])
         self.assertEqual(str(self.output / "generated-starter"), command[command.index("--output") + 1])
         self.assertEqual(self.root, commands.call_args_list[0].args[1])
-        self.assertEqual(5, consumers.call_count)
-        self.assertEqual(3, generated.call_count)
-        first_call, second_call, finite_call = [call.args for call in generated.call_args_list]
+        self.assertEqual(4, consumers.call_count)
+        self.assertEqual(4, generated.call_count)
+        first_call, second_call, hello_call, finite_call = [call.args for call in generated.call_args_list]
         self.assertEqual("example", generated.call_args_list[0].kwargs["package"])
         self.assertNotIn("package", generated.call_args_list[1].kwargs)
         caches = [call.args[4] for call in consumers.call_args_list + generated.call_args_list]
@@ -188,11 +188,19 @@ class StudentDiscoveryConsumerTest(unittest.TestCase):
         self.assertEqual("mvn-must-not-be-invoked", first_call[0])
         self.assertEqual("mvn-must-not-be-invoked", second_call[0])
         self.assertEqual(self.repository, second_call[2])
+        self.assertEqual(self.output / "hello-rule-java25", hello_call[1])
+        self.assertEqual(self.output / "hello-rule-java25-maven-local-repository", hello_call[4])
+        self.assertEqual("mvn-must-not-be-invoked", hello_call[0])
+        self.assertEqual("example.HelloRule", generated.call_args_list[2].kwargs["main_class"])
+        self.assertEqual(verifier.HELLO_RULE_TESTS, generated.call_args_list[2].kwargs["required_tests"])
+        self.assertEqual(verifier.HELLO_RULE_RUNTIME_MODULES, generated.call_args_list[2].kwargs["expected_modules"])
+        self.assertEqual(self.consumer_results()[2][0],
+                         (self.output / "hello-rule-java25.log").read_text())
         self.assertEqual(self.output / "finite-difference-domain-java25", finite_call[1])
         self.assertEqual(self.output / "finite-difference-domain-java25-maven-local-repository", finite_call[4])
         self.assertEqual("mvn-must-not-be-invoked", finite_call[0])
-        self.assertEqual("example.FiniteDifferenceDomain", generated.call_args_list[2].kwargs["main_class"])
-        self.assertEqual(verifier.FINITE_DIFFERENCE_TESTS, generated.call_args_list[2].kwargs["required_tests"])
+        self.assertEqual("example.FiniteDifferenceDomain", generated.call_args_list[3].kwargs["main_class"])
+        self.assertEqual(verifier.FINITE_DIFFERENCE_TESTS, generated.call_args_list[3].kwargs["required_tests"])
         self.assertEqual(self.consumer_results()[3][0],
                          (self.output / "finite-difference-domain-java25.log").read_text())
         report = json.loads((self.output / "consumer-report.json").read_text())
@@ -214,7 +222,7 @@ class StudentDiscoveryConsumerTest(unittest.TestCase):
             "extension-runtime-java25": "success",
             "java-optimization-java25": "success",
         }, report["progressiveConsumers"])
-        self.assertEqual({name: "MAVEN" if name == "finite-difference-domain-java25" else "GRADLE"
+        self.assertEqual({name: "MAVEN" if name in ("hello-rule-java25", "finite-difference-domain-java25") else "GRADLE"
                           for name in report["progressiveConsumers"]}, report["progressiveConsumerBuildTools"])
         extension_call = consumers.call_args_list[-1].args
         self.assertEqual(self.output / "extension-runtime-java25", extension_call[1])
@@ -233,8 +241,8 @@ class StudentDiscoveryConsumerTest(unittest.TestCase):
         with patch.object(sys, "argv", arguments), \
                 patch.object(verifier, "artifact_files", return_value={}), \
                 patch.object(verifier, "execute_consumer",
-                             side_effect=[self.consumer_results()[2], *self.consumer_results()[4:]]) as consumers, \
-                patch.object(verifier, "execute_maven_starter", side_effect=[*self.consumer_results()[:2], self.consumer_results()[3]]) as generated, \
+                             side_effect=self.consumer_results()[4:]) as consumers, \
+                patch.object(verifier, "execute_maven_starter", side_effect=self.consumer_results()[:4]) as generated, \
                 patch.object(verifier, "verify_generated_project_shape", return_value={}), \
                 patch.object(verifier, "run", side_effect=["generated", "java.specification.version = 25\n"]), \
                 redirect_stdout(io.StringIO()):
@@ -250,7 +258,7 @@ class StudentDiscoveryConsumerTest(unittest.TestCase):
         expected = ("--init-script", str(init), f"-Dregelsuche.externalMavenCache={cache}")
         for call in consumers.call_args_list:
             self.assertEqual(expected, call.kwargs["external_arguments"])
-        self.assertEqual(3, generated.call_count)
+        self.assertEqual(4, generated.call_count)
         for call in generated.call_args_list:
             self.assertEqual(cache, call.kwargs["external_cache"])
         report = json.loads((self.output / "consumer-report.json").read_text())
@@ -285,7 +293,8 @@ class StudentDiscoveryConsumerTest(unittest.TestCase):
              "external dependencies", []),
             (f"provider={verifier.GENERATED_PROVIDER} outcome=CONFIRMED multiplier=2",
              "generated dependencies", []),
-            ("rule=hello-add-zero replay=VERIFIED", "plugin dependencies", []),
+            ("rule=hello-add-zero\nbefore=x + 0\nafter=x\nreplay=VERIFIED\nnegative=REJECTED\n"
+             "proof=AUTHOR_SUPPLIED_IDENTITY", "plugin dependencies", []),
             ("outcome=CONFIRMED sdk.provider.artifactSha256", "domain dependencies", []),
             ("outcome=CONFIRMED outcome=REFUTED sdk.provider.artifactSha256", "solver dependencies", []),
             ("provider=primachsenraum-number-theory-provider bases=[2, 3] 2047 falsePrimes=0 falseCompositeDecisions=0",
@@ -303,14 +312,14 @@ class StudentDiscoveryConsumerTest(unittest.TestCase):
         self.write(self.output / "consumer-report.json", '{"result":"success"}')
         with patch.object(sys, "argv", self.argv()), \
                 patch.object(verifier, "artifact_files", return_value={}), \
-                patch.object(verifier, "execute_consumer", side_effect=[results[2], *results[4:]]) as consumers, \
-                patch.object(verifier, "execute_maven_starter", side_effect=[*results[:2], results[3]]), \
+                patch.object(verifier, "execute_consumer", side_effect=results[4:]) as consumers, \
+                patch.object(verifier, "execute_maven_starter", side_effect=results[:4]), \
                 patch.object(verifier, "verify_generated_project_shape", return_value={}), \
                 patch.object(verifier, "run", return_value="generated"), \
                 redirect_stdout(io.StringIO()), \
                 self.assertRaisesRegex(RuntimeError, message):
             verifier.main()
-        self.assertEqual(5, consumers.call_count)
+        self.assertEqual(4, consumers.call_count)
         self.assertFalse((self.output / "consumer-report.json").exists())
         self.assertFalse((self.output / "consumer-report.md").exists())
         self.assert_inputs_survive()
@@ -413,7 +422,7 @@ class GeneratedMavenContractTest(unittest.TestCase):
                                                    cache, external_cache=external)
         self.assertEqual(('build\nprogram', 'graph', []), result)
         tests.assert_called_once_with(self.consumer, verifier.GENERATED_PACKAGE)
-        runtime.assert_called_once_with(self.consumer, self.repository, self.version)
+        runtime.assert_called_once_with(self.consumer, self.repository, self.version, verifier.DISCOVERY_RUNTIME_MODULES)
         build, tree, program = [call.args[0] for call in commands.call_args_list]
         self.assertEqual(['clean', 'verify'], build[-2:])
         for command in (build, tree):
@@ -469,7 +478,7 @@ class GeneratedMavenContractTest(unittest.TestCase):
                                                    cache, package="example")
         self.assertEqual(('build\nprogram', 'graph', []), result)
         tests.assert_called_once_with(self.consumer, "example")
-        runtime.assert_called_once_with(self.consumer, self.repository, self.version)
+        runtime.assert_called_once_with(self.consumer, self.repository, self.version, verifier.DISCOVERY_RUNTIME_MODULES)
         self.assertEqual('example.GeometricSequenceExample', commands.call_args_list[-1].args[0][-1])
         ns = {'s': 'http://maven.apache.org/SETTINGS/1.2.0'}
         settings = ET.parse(self.consumer / 'verification-settings.xml').getroot()
@@ -503,7 +512,7 @@ class GeneratedMavenContractTest(unittest.TestCase):
         self.assertEqual(('build\nprogram', 'graph', []), result)
         tests.assert_called_once_with(self.consumer, verifier.FINITE_DIFFERENCE_TESTS,
                                       'example.FiniteDifferenceDomain must execute its registered tests')
-        runtime.assert_called_once_with(self.consumer, self.repository, self.version)
+        runtime.assert_called_once_with(self.consumer, self.repository, self.version, verifier.DISCOVERY_RUNTIME_MODULES)
         self.assertEqual('example.FiniteDifferenceDomain', commands.call_args_list[-1].args[0][-1])
         for command in commands.call_args_list[:2]:
             self.assertIn(f'-Dmaven.repo.local={cache}', command.args[0])
@@ -511,10 +520,62 @@ class GeneratedMavenContractTest(unittest.TestCase):
             verifier.execute_maven_starter('mvn', self.consumer, self.repository, self.version,
                                            self.root / 'invalid', main_class='example.FiniteDifferenceDomain')
 
+    def test_hello_rule_requires_both_original_tests(self):
+        reports = self.consumer / 'target/surefire-reports'
+        reports.mkdir()
+        source = SCRIPT.parent.parent / 'examples/external-consumers/hello-rule-java25/src/test/java/example/HelloRuleTest.java'
+        suite = ET.Element('testsuite')
+        for method in re.findall(r'@Test\s+void\s+(\w+)\(', source.read_text()):
+            ET.SubElement(suite, 'testcase', classname='example.HelloRuleTest', name=method)
+        report = reports / 'TEST-hello.xml'
+        ET.ElementTree(suite).write(report)
+        verifier.verify_maven_test_inventory(self.consumer, verifier.HELLO_RULE_TESTS, 'hello')
+        suite[0].set('name', 'substitutedTest')
+        ET.ElementTree(suite).write(report)
+        with self.assertRaisesRegex(RuntimeError, 'hello'):
+            verifier.verify_maven_test_inventory(self.consumer, verifier.HELLO_RULE_TESTS, 'hello')
+
+    def test_hello_rule_runtime_requires_its_four_modules_and_exact_bytes(self):
+        expected = frozenset(('regelsuche-core', 'regelsuche-egraph', 'regelsuche-search', 'regelsuche-plugin-api'))
+        self.assertEqual(expected, verifier.HELLO_RULE_RUNTIME_MODULES)
+        for jar in self.dependencies.glob('*.jar'):
+            jar.unlink()
+        lines = ['1 example:hello-rule:jar:1.0.0']
+        for index, module in enumerate(sorted(expected), 2):
+            name = f'{module}-{self.version}.jar'
+            packaged = self.repository / 'io/github/carstenartur' / module / self.version / name
+            packaged.parent.mkdir(parents=True, exist_ok=True)
+            packaged.write_bytes(module.encode())
+            (self.dependencies / name).write_bytes(module.encode())
+            lines.append(f'{index} io.github.carstenartur:{module}:jar:{self.version}:compile')
+        self.graph.write_text('\n'.join([*lines, '#', '']))
+        self.assertEqual(self.graph.read_text(),
+                         verifier.verify_generated_maven_runtime(self.consumer, self.repository, self.version, expected))
+        with self.assertRaisesRegex(RuntimeError, 'unexpected.*modules'):
+            verifier.verify_generated_maven_runtime(self.consumer, self.repository, self.version)
+        next(self.dependencies.glob('*.jar')).write_bytes(b'altered')
+        with self.assertRaisesRegex(RuntimeError, 'packaged SDK bytes'):
+            verifier.verify_generated_maven_runtime(self.consumer, self.repository, self.version, expected)
+
+    def test_hello_rule_execution_passes_its_own_main_tests_and_modules(self):
+        cache = self.root / 'hello-cache'
+        with patch.object(verifier, 'run', side_effect=['build', 'tree', 'program']) as commands, \
+                patch.object(verifier, 'verify_maven_test_inventory') as tests, \
+                patch.object(verifier, 'verify_generated_maven_runtime', return_value='graph') as runtime:
+            result = verifier.execute_maven_starter('mvn', self.consumer, self.repository, self.version, cache,
+                                                   main_class='example.HelloRule',
+                                                   required_tests=verifier.HELLO_RULE_TESTS,
+                                                   expected_modules=verifier.HELLO_RULE_RUNTIME_MODULES)
+        self.assertEqual(('build\nprogram', 'graph', []), result)
+        tests.assert_called_once_with(self.consumer, verifier.HELLO_RULE_TESTS,
+                                      'example.HelloRule must execute its registered tests')
+        runtime.assert_called_once_with(self.consumer, self.repository, self.version, verifier.HELLO_RULE_RUNTIME_MODULES)
+        self.assertEqual('example.HelloRule', commands.call_args_list[-1].args[0][-1])
+
     def test_maintained_discovery_pom_requires_explicit_snapshot_opt_in(self):
         examples = SCRIPT.parent.parent / 'examples/external-consumers'
         ns = {'m': verifier.MAVEN_NAMESPACE}
-        for name in ('geometric-sequence-domain-java25', 'finite-difference-domain-java25'):
+        for name in ('hello-rule-java25', 'geometric-sequence-domain-java25', 'finite-difference-domain-java25'):
             with self.subTest(consumer=name):
                 model = ET.parse(examples / name / 'pom.xml').getroot()
                 self.assertEqual('false', model.find('m:properties/m:regelsuche.snapshots.enabled', ns).text)
