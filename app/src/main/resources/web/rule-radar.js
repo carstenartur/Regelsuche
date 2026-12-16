@@ -368,7 +368,7 @@
         const cls = `radar-move-point origin-${candidate.origin.toLowerCase()}${selected}${rejected}`;
         const label = `${candidate.displayName || candidate.ruleId}, ${candidate.origin}, Position ${candidate.pathKey}, Anwendung ${ordinal} von ${count}, ${candidate.applicable ? 'anwendbar' : candidate.outcome}`;
         const shape = shapeMarkup(candidate.origin, x, y);
-        return `<g class="${cls}" data-candidate-id="${esc(candidate.candidateId)}" role="button" tabindex="0" aria-label="${esc(label)}">
+        return `<g class="${cls}" data-candidate-id="${esc(candidate.candidateId)}" role="button" tabindex="0" aria-pressed="${candidate.candidateId === state.selectedId}" aria-label="${esc(label)}">
             <title>${esc(label)}</title>${shape}
         </g>`;
     }
@@ -406,13 +406,17 @@
         state.selectedId = candidateId;
         $('radarAssumptionAck').checked = false;
         $('radarTree').querySelectorAll('[data-candidate-id]').forEach(point => {
-            point.classList.toggle('selected', point.dataset.candidateId === candidateId);
+            const selected = point.dataset.candidateId === candidateId;
+            point.classList.toggle('selected', selected);
+            point.setAttribute('aria-pressed', String(selected));
         });
         $('radarTree').querySelectorAll('.radar-ast-node').forEach(node => {
             node.classList.toggle('selected-node', node.querySelector('.radar-move-point.selected') !== null);
         });
         $('radarCandidateRows').querySelectorAll('[data-row-candidate]').forEach(button => {
-            button.closest('tr').classList.toggle('selected', button.dataset.rowCandidate === candidateId);
+            const selected = button.dataset.rowCandidate === candidateId;
+            button.closest('tr').classList.toggle('selected', selected);
+            button.setAttribute('aria-pressed', String(selected));
         });
         renderCandidateDetail();
         renderProjectedEdge();
@@ -547,7 +551,7 @@
             <td><code>${esc(candidate.ruleId)}</code><br><span>${esc(candidate.displayName)}</span></td>
             <td><code>${esc(candidate.expressionAfter)}</code></td>
             <td><code>${esc(candidate.outcome)}</code>${candidate.applicable ? '' : ' · nicht ausführbar'}</td>
-            <td><button type="button" data-row-candidate="${esc(candidate.candidateId)}">Auswählen</button></td>
+            <td><button type="button" data-row-candidate="${esc(candidate.candidateId)}" aria-pressed="${candidate.candidateId === state.selectedId}" aria-label="${esc(`Auswählen: Regel ${candidate.ruleId} an Position ${candidate.pathKey}`)}">Auswählen</button></td>
         </tr>`).join('');
         body.querySelectorAll('[data-row-candidate]').forEach(button => button.addEventListener('click', () => selectCandidate(button.dataset.rowCandidate, true)));
     }
