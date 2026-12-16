@@ -208,7 +208,7 @@ class RuleFileLoaderTest {
 
     private Path locateRepoRoot() {
         Path current = Path.of("").toAbsolutePath();
-        while (current != null && !Files.exists(current.resolve("settings.gradle"))) {
+        while (current != null && !Files.exists(current.resolve("product-version.properties"))) {
             current = current.getParent();
         }
         if (current == null) {

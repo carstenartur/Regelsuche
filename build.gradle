@@ -251,18 +251,12 @@ def verifySolverPortfolioEvidence = tasks.register('verifySolverPortfolioEvidenc
     }
 }
 
-def verifyReleaseReadinessDockerReproduction = tasks.register('verifyReleaseReadinessDockerReproduction', Exec) {
+// The former standalone image is retired; Maven owns all current-source byte comparisons.
+def verifyReleaseReadinessDockerReproduction = tasks.register('verifyReleaseReadinessDockerReproduction') {
     group = 'verification'
-    description = 'Requires Docker and compares release-readiness Gradle and runtime-image evidence byte for byte.'
-    dependsOn verifyReleaseReadinessEvidence, ':regelsuche-release:installDist'
-    mustRunAfter repositoryCheck
-    workingDir rootDir
-    inputs.file('scripts/verify-release-readiness-docker-reproduction.sh')
-    doFirst {
-        environment 'REGELSUCHE_RELEASE_VERIFIER_JAVA', project(':regelsuche-release')
-            .tasks.named('verifyQualifiedReleaseReadinessJava', JavaExec)
-            .get().javaLauncher.get().executablePath.asFile.absolutePath
-        commandLine 'bash', 'scripts/verify-release-readiness-docker-reproduction.sh'
+    description = 'Retired entry point; use mvn -Pfull verify.'
+    doLast {
+        throw new GradleException('Release-readiness container reproduction moved to MavenPublicReproductionIT. Run mvn -Pfull verify.')
     }
 }
 

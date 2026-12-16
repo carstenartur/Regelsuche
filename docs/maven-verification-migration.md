@@ -35,6 +35,56 @@ consumers, JMH executions and frozen polynomial studies are reused. The native A
 dependency graph and CycloneDX producers have their own aggregate executions.
 None of these is replaced by the adapters in this document.
 
+## Remaining legacy build inputs
+
+Maven POMs define the current reactor and its dependency boundaries. The App
+architecture tests inspect their declared production dependencies, including
+profile declarations, while excluding test dependencies and dependency-management
+defaults. They reject unresolved coordinates rather than silently missing an
+internal dependency. The source import restrictions and permitted module edges
+are unchanged. Repository-root discovery in product tests uses
+`product-version.properties`, so those tests do not need a Gradle settings file
+merely to find source or evidence files. The standalone Playwright host bootstrap
+uses only `playwright-bootstrap/pom.xml`; its unused Gradle manifests have been
+removed.
+
+The root wrapper and remaining Gradle manifests still have concrete consumers:
+
+| Remaining input | Consumer and required migration |
+| --- | --- |
+| Root wrapper used by retained external consumers | `scripts/create-student-discovery-domain.py` emits an independent Maven starter with manifest v2. Its actual consumer check uses Maven, nine required tests and the same exact runtime-module boundary. The seven other consumers in `verify-student-java-sdk-consumer.py` still use the checkout wrapper, including the pinned Primachsenraum source snapshot. `StudentSdkArchive` continues to package the wrapper for the delivered Gradle examples, which do not all have Maven POMs yet. Their separate migration must preserve the existing source, runtime and result checks before either the archive wrapper or the checkout wrapper can be retired. |
+| Root wrapper bytes bound by reproduction format v4 | `MavenFrozenReproductionEnvironmentContractTest` checks their recorded hashes. Keep the v1–v4 descriptors, Dockerfiles and independent historical verification intact; removing current-root inputs needs an explicit compatibility migration. Current-source reproduction already uses format v5 and Maven. |
+| Optional legacy container builds | `Dockerfile.autopilot` and `Dockerfile.visual-regression` still invoke Gradle. Their remaining execution, policy and retention consumers need a separate migration. The frozen SAFE-runtime and held-out reproduction Dockerfiles remain historical protocol inputs. |
+| Legacy protocol and ownership declarations | JMH CLI/warmup checks, several `MavenParallel*OwnershipContractTest` classes and the student-consumer verification contract still read Gradle task definitions. Move their assertions to the existing Maven owners or versioned protocols before removing the referenced definitions. Independent Python validators remain in their Maven verifier container. |
+
+On 15 December 2026 the optional comparative, release-readiness and walkthrough
+Gradle images were retired. `MavenPublicReproductionIT` already owns their
+current-source producers, independent container execution, original verifiers
+and complete byte comparisons. The obsolete release shell launchers and
+image-specific tests were removed; substantive Java verifier, gallery and
+reproduction checks remain. Old Gradle gate names stop with a Maven command
+instead of reporting a reduced verification as successful.
+
+The scalar script's former `--with-container` mode also depended on the retired
+comparative image. Use its existing Maven owner instead:
+
+```sh
+mvn -B -ntp -Pnative-scalar-reproduction -pl regelsuche-release -am verify
+```
+
+`NativeScalarReproductionIT` builds two independent source copies and the pinned
+`Dockerfile.native-scalar` worker, runs the actual SymPy reference and compares
+the complete canonical file set. Reports remain under
+`regelsuche-release/target/reports/native-scalar-reproduction/`.
+The script's `--host-only` mode remains available for its narrower comparison.
+
+
+Pinned external-consumer source snapshots and retained research protocols keep
+their original build files and commands. The table concerns current dependencies
+on legacy inputs; it does not authorize rewriting the source identity of those
+historical artifacts. Completing the routine Maven build alone does not establish
+that the wrapper and every legacy entry point can already be deleted.
+
 ## Maven dependency submission and the GitHub setting
 
 The explicit [Maven dependency submission workflow](../.github/workflows/maven-dependency-submission.yml)

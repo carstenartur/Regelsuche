@@ -16,7 +16,7 @@ import org.junit.jupiter.api.io.TempDir;
 class DiscoveryComponentPanelTest {
     @Test void reproducesTheRetainedMatrixWithMatchedBudgetsAndUnchangedRechecks(@TempDir Path tmp) throws Exception {
         Path root = Path.of("").toAbsolutePath();
-        while (root != null && !Files.isRegularFile(root.resolve("settings.gradle"))) root = root.getParent();
+        while (root != null && !Files.isRegularFile(root.resolve("product-version.properties"))) root = root.getParent();
         assertNotNull(root);
         Path output = tmp.resolve("result.json");
         DiscoveryComponentPanel.main(new String[]{output.toString()});

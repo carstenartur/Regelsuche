@@ -24,65 +24,24 @@ The [Maven verification inventory](maven-verification-migration.md) and
 these Maven/JUnit decisions in the central workflow; there is no separate
 active `Release Readiness` workflow or additional required Gradle job.
 
-## Retained standalone script
+## Retired standalone entry points
 
-The earlier shell/Gradle reproduction remains independently executable with its
-own inputs and output paths. It is not the current Maven CI entry point:
+On 15 December 2026, `Dockerfile.release-readiness`,
+`scripts/run-release-readiness-verification.sh` and
+`scripts/verify-release-readiness-docker-reproduction.sh` were retired. They
+repeated the qualified producer, Java verifier and host/container byte comparison
+now owned by the Maven executions above. The existing Java verifier and its
+positive and rejection controls remain in the ordinary reactor.
 
-```bash
-bash scripts/run-release-readiness-verification.sh
-```
-
-The command requires Java 25 on Linux AMD64 and a reachable Docker daemon. Set
-`JAVA_HOME` or `REGELSUCHE_RELEASE_VERIFIER_JAVA` to the Java-25 installation or
-launcher respectively; the script checks the selected JVM and enables native
-access explicitly. GitHub Actions is not required.
-
-The runner performs the complete contract:
-
-1. executes the hidden-rule pilot JUnit test;
-2. generates the qualified Release Readiness evidence and builds `:regelsuche-release:installDist` through Gradle;
-3. validates the local evidence root with `de.regelsuche.release.ReleaseReadinessEvidenceVerifier` from that distribution;
-4. builds `Dockerfile.release-readiness`;
-5. reproduces the same qualified evidence in the runtime container;
-6. validates the container-produced evidence independently;
-7. compares local and container evidence byte-for-byte.
-
-The evidence verifier checks:
-
-- every mandatory release, campaign and qualification artifact;
-- absence of the obsolete `proof-obligation.json` path;
-- sixteen Draft 2020-12 schema/artifact pairs;
-- solver obligation/result/proof/lifecycle hash binding;
-- `CONFIRMED` and `LOSSLESS` solver status;
-- `READY` Hidden Rule, Open Target and Autonomous Campaign profiles;
-- blocked External Novelty Review;
-- the complete 20-case/four-family hidden-rule result and its negative holdouts;
-- held-out split isolation;
-- complete 12/12 positive and negative qualification execution;
-- no refutations, counterexamples or correctness regressions;
-- beneficial paired held-out utility;
-- exact hidden-rule and qualification evidence bindings;
-- explicit non-evaluation of Promotion and Public Evidence.
-
-Local evidence is retained under:
-
-```text
-regelsuche-release/build/reports/release-readiness-qualified/
-```
-
-Container evidence is retained under:
-
-```text
-build/release-readiness-docker-output/
-```
-
-This retained script owns its original Gradle build and Docker lifecycle.
-Its assertions and output paths remain unchanged; current Maven qualification
-does not consume these older `build/` outputs.
-
-Issue #749's [Java retained-evidence verifier](release-readiness-java-verification.md)
-remains the shared decision for the local and container roots. The original
-parity work retired four obsolete Python verifier/control/helper files after
-review; its historical receipts retain their original scope. The standalone
-shell orchestration remains separate from the current Maven lifecycle above.
+The earlier shell-process tests exercised those retired launchers with simulated
+Gradle and Docker processes. They are no longer an active qualification gate.
+The real independent Maven products, pinned container, complete evidence-tree
+comparisons and Java verification remain required by `mvn -Pfull verify`.
+`MavenPublicReproductionAdmissionTest` retains controls for changed bytes of the
+same length, extra empty directories and special files on either side.
+`ReleaseReadinessEvidenceVerifierTest`, `ReleaseReadinessJavaBindingsTest` and
+`OwnedReleaseEvidenceFilesTest` retain symbolic-link rejection and forged or
+rehashed identity controls. Identical forged host and container trees still
+have to pass the Java verifier; byte equality alone is insufficient.
+Historical verifier parity and retained fixtures are described in
+[the Java migration report](release-readiness-java-verification.md).

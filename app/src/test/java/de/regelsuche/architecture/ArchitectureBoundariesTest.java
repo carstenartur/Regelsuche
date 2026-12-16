@@ -2,6 +2,7 @@ package de.regelsuche.architecture;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.io.IOException;
@@ -41,24 +42,12 @@ class ArchitectureBoundariesTest {
 
     @Test
     void physicalArchitectureModulesAreIncluded() throws IOException {
-        String settings = Files.readString(REPO_ROOT.resolve("settings.gradle"));
-        for (String module : settingsGradleModules(settings)) {
-            assertTrue(settings.contains("'" + module + "'"),
-                () -> "settings.gradle must include :" + module);
-            assertTrue(Files.exists(REPO_ROOT.resolve(module).resolve("build.gradle")),
-                () -> "Expected Gradle build file for :" + module);
-        }
-    }
-
-    @Test
-    void walkthroughDockerfileCopiesEveryGradleModule() throws IOException {
-        String settings = Files.readString(REPO_ROOT.resolve("settings.gradle"));
-        String dockerfile = Files.readString(REPO_ROOT.resolve("Dockerfile.walkthrough"));
-        for (String module : settingsGradleModules(settings)) {
-            assertTrue(dockerfile.contains("COPY " + module + "/build.gradle ./" + module + "/build.gradle"),
-                () -> "Dockerfile must copy build.gradle for :" + module);
-            assertTrue(dockerfile.contains("COPY " + module + " ./" + module),
-                () -> "Dockerfile must copy sources for :" + module);
+        String reactor = Files.readString(REPO_ROOT.resolve("pom.xml"));
+        var modules = MavenModuleModel.modules(reactor);
+        assertFalse(modules.isEmpty(), "Maven must declare the physical reactor modules");
+        for (String module : modules) {
+            assertTrue(Files.isRegularFile(REPO_ROOT.resolve(module).resolve("pom.xml")),
+                () -> "Expected Maven POM for " + module);
         }
     }
 
@@ -104,7 +93,7 @@ class ArchitectureBoundariesTest {
             ":regelsuche-solver-portfolio", ":regelsuche-plugin-api", ":regelsuche-discovery-sdk",
             ":regelsuche-extension-api", ":regelsuche-extension-runtime"));
         for (Map.Entry<String, List<String>> entry : expectedProjectDependencies.entrySet()) {
-            String build = Files.readString(REPO_ROOT.resolve(entry.getKey()).resolve("build.gradle"));
+            String build = Files.readString(REPO_ROOT.resolve(entry.getKey()).resolve("pom.xml"));
             List<String> declared = projectDependencyTokens(build);
             for (String expected : entry.getValue()) {
                 assertTrue(declared.contains(expected),
@@ -119,12 +108,51 @@ class ArchitectureBoundariesTest {
 
     @Test
     void physicalModuleDependencyScannerDoesNotConflateTestAdaptersWithRuntimeEdges() {
-        String fixture = "api project(':regelsuche-core')\n"
-            + "implementation project(':regelsuche-solver-ir')\n"
-            + "testImplementation project(':regelsuche-solver-portfolio')\n"
-            + "testRuntimeOnly project(':regelsuche-solver-portfolio')\n";
-        assertEquals(List.of(":regelsuche-core", ":regelsuche-solver-ir"),
+        String fixture = """
+            <project xmlns="http://maven.apache.org/POM/4.0.0">
+              <dependencies>
+                <dependency><groupId>io.github.carstenartur</groupId><artifactId>regelsuche-core</artifactId></dependency>
+                <dependency><groupId>io.github.carstenartur</groupId><artifactId>regelsuche-solver-ir</artifactId><scope>provided</scope></dependency>
+                <dependency><groupId>io.github.carstenartur</groupId><artifactId>regelsuche-solver-portfolio</artifactId><scope>test</scope></dependency>
+              </dependencies>
+              <dependencyManagement><dependencies>
+                <dependency><groupId>io.github.carstenartur</groupId><artifactId>regelsuche-learning</artifactId></dependency>
+              </dependencies></dependencyManagement>
+              <profiles><profile><id>optional-runtime</id><dependencies>
+                <dependency><groupId>io.github.carstenartur</groupId><artifactId>regelsuche-discovery</artifactId><scope>runtime</scope></dependency>
+                <dependency><groupId>io.github.carstenartur</groupId><artifactId>regelsuche-experiments</artifactId><scope>test</scope></dependency>
+              </dependencies></profile></profiles>
+            </project>
+            """;
+        assertEquals(List.of(":regelsuche-core", ":regelsuche-solver-ir", ":regelsuche-discovery"),
             projectDependencyTokens(fixture));
+    }
+
+    @Test
+    void physicalModuleInventoryIncludesModulesDeclaredByProfiles() {
+        assertEquals(List.of("core", "app"), MavenModuleModel.modules("""
+            <project xmlns="http://maven.apache.org/POM/4.0.0">
+              <modules><module>core</module></modules>
+              <profiles><profile><id>product</id><modules><module>app</module></modules></profile></profiles>
+            </project>
+            """));
+    }
+
+    @Test
+    void unresolvedProductionCoordinatesCannotHideAnArchitectureEdge() {
+        for (String coordinate : List.of(
+                "<groupId>${project.groupId}</groupId><artifactId>regelsuche-learning</artifactId>",
+                "<groupId>${module.group}</groupId><artifactId>regelsuche-learning</artifactId>",
+                "<groupId>io.github.carstenartur</groupId><artifactId>${module.artifact}</artifactId>")) {
+            var failure = assertThrows(IllegalArgumentException.class, () -> projectDependencyTokens("""
+                <project xmlns="http://maven.apache.org/POM/4.0.0">
+                  <properties><module.group>io.github.carstenartur</module.group>
+                    <module.artifact>regelsuche-learning</module.artifact></properties>
+                  <dependencies><dependency>%s</dependency></dependencies>
+                </project>
+                """.formatted(coordinate)));
+            assertTrue(failure.getMessage().contains("architecture checks require a literal Maven"));
+        }
     }
 
     @Test
@@ -154,7 +182,7 @@ class ArchitectureBoundariesTest {
             files.filter(path -> path.toString().endsWith(".java"))
                 .forEach(path -> assertFileHasNoForbiddenToken(path, forbiddenTokens));
         }
-        assertFileHasNoForbiddenToken(REPO_ROOT.resolve("regelsuche-core/build.gradle"), forbiddenTokens);
+        assertFileHasNoForbiddenToken(REPO_ROOT.resolve("regelsuche-core/pom.xml"), forbiddenTokens);
     }
 
     @Test
@@ -173,7 +201,7 @@ class ArchitectureBoundariesTest {
             files.filter(path -> path.toString().endsWith(".java"))
                 .forEach(path -> assertFileHasNoForbiddenToken(path, forbiddenTokens));
         }
-        assertFileHasNoForbiddenToken(REPO_ROOT.resolve("regelsuche-search/build.gradle"), forbiddenTokens);
+        assertFileHasNoForbiddenToken(REPO_ROOT.resolve("regelsuche-search/pom.xml"), forbiddenTokens);
     }
 
     @Test
@@ -193,7 +221,7 @@ class ArchitectureBoundariesTest {
             files.filter(path -> path.toString().endsWith(".java"))
                 .forEach(path -> assertFileHasNoForbiddenToken(path, forbiddenTokens));
         }
-        assertFileHasNoForbiddenToken(REPO_ROOT.resolve("regelsuche-experiments/build.gradle"), forbiddenTokens);
+        assertFileHasNoForbiddenToken(REPO_ROOT.resolve("regelsuche-experiments/pom.xml"), forbiddenTokens);
     }
 
     @Test
@@ -212,13 +240,13 @@ class ArchitectureBoundariesTest {
             files.filter(path -> path.toString().endsWith(".java"))
                 .forEach(path -> assertFileHasNoForbiddenToken(path, forbiddenTokens));
         }
-        assertFileHasNoForbiddenToken(REPO_ROOT.resolve("regelsuche-persistence/build.gradle"), forbiddenTokens);
+        assertFileHasNoForbiddenToken(REPO_ROOT.resolve("regelsuche-persistence/pom.xml"), forbiddenTokens);
     }
 
     @Test
     void hibernateInfrastructureLivesOnlyInHibernatePersistenceAdapter() throws IOException {
-        String adapterBuild = Files.readString(REPO_ROOT.resolve("regelsuche-persistence-hibernate/build.gradle"));
-        assertTrue(adapterBuild.contains("libs.hibernate.core"),
+        String adapterBuild = Files.readString(REPO_ROOT.resolve("regelsuche-persistence-hibernate/pom.xml"));
+        assertTrue(MavenModuleModel.productionDependencies(adapterBuild).contains("org.hibernate.orm:hibernate-core"),
             "regelsuche-persistence-hibernate must own Hibernate dependencies");
 
         Path adapterRoot = REPO_ROOT.resolve("regelsuche-persistence-hibernate/src/main/java");
@@ -247,7 +275,7 @@ class ArchitectureBoundariesTest {
             files.filter(path -> path.toString().endsWith(".java"))
                 .forEach(path -> assertFileHasNoForbiddenToken(path, forbiddenTokens));
         }
-        assertFileHasNoForbiddenToken(REPO_ROOT.resolve("regelsuche-learning/build.gradle"), forbiddenTokens);
+        assertFileHasNoForbiddenToken(REPO_ROOT.resolve("regelsuche-learning/pom.xml"), forbiddenTokens);
     }
 
     @Test
@@ -267,7 +295,7 @@ class ArchitectureBoundariesTest {
             files.filter(path -> path.toString().endsWith(".java"))
                 .forEach(path -> assertFileHasNoForbiddenToken(path, forbiddenTokens));
         }
-        assertFileHasNoForbiddenToken(REPO_ROOT.resolve("regelsuche-cli/build.gradle"), forbiddenTokens);
+        assertFileHasNoForbiddenToken(REPO_ROOT.resolve("regelsuche-cli/pom.xml"), forbiddenTokens);
     }
 
     @Test
@@ -287,33 +315,16 @@ class ArchitectureBoundariesTest {
             files.filter(path -> path.toString().endsWith(".java"))
                 .forEach(path -> assertFileHasNoForbiddenToken(path, forbiddenTokens));
         }
-        assertFileHasNoForbiddenToken(REPO_ROOT.resolve("regelsuche-discovery/build.gradle"), forbiddenTokens);
+        assertFileHasNoForbiddenToken(REPO_ROOT.resolve("regelsuche-discovery/pom.xml"), forbiddenTokens);
     }
 
     private static List<String> projectDependencyTokens(String buildFileContent) {
-        return buildFileContent.lines()
-            .map(String::trim)
-            // Only production edges participate in the physical module topology.
-            // Proof adapters used by test-only end-to-end checks are not runtime dependencies.
-            .filter(line -> line.startsWith("api project(':")
-                || line.startsWith("implementation project(':")
-                || line.startsWith("compileOnly project(':")
-                || line.startsWith("runtimeOnly project(':"))
-            .map(line -> line.substring(line.indexOf("project(':") + "project('".length()))
-            .map(token -> token.substring(0, token.indexOf("')")))
+        return MavenModuleModel.productionDependencies(buildFileContent).stream()
+            .filter(coordinate -> coordinate.startsWith("io.github.carstenartur:"))
+            .map(coordinate -> coordinate.substring("io.github.carstenartur".length()))
             .toList();
     }
 
-    private static List<String> settingsGradleModules(String settingsFileContent) {
-        int includeStart = settingsFileContent.indexOf("include(");
-        int includeEnd = settingsFileContent.indexOf(')', includeStart);
-        assertTrue(includeStart >= 0 && includeEnd > includeStart, "settings.gradle must contain include(...)");
-        return settingsFileContent.substring(includeStart, includeEnd).lines()
-            .map(String::trim)
-            .filter(line -> line.startsWith("'"))
-            .map(line -> line.substring(1, line.indexOf("'", 1)))
-            .toList();
-    }
 
     private static void assertFileHasNoForbiddenToken(Path file, List<String> forbiddenTokens) {
         String content = readFile(file);
@@ -335,7 +346,7 @@ class ArchitectureBoundariesTest {
         Path current = Path.of("").toAbsolutePath().normalize();
         while (current != null) {
             if (Files.exists(current.resolve("README.md"))
-                && Files.exists(current.resolve("settings.gradle"))) {
+                && Files.exists(current.resolve("product-version.properties"))) {
                 return current;
             }
             current = current.getParent();

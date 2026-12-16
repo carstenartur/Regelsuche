@@ -173,16 +173,17 @@ class JmhWarmupMigrationTest {
     }
 
     @Test
-    void dockerBuildStagesIncludeConfigurationTimePolicies() throws Exception {
+    void mavenImageBuilderIncludesQualityPolicies() throws Exception {
         assertEquals(List.of("COPY", "a b", "c#d", "e f", ""),
                 shellWords("COPY 'a b' \"c#d\" e\\ f '' # ignored"));
         assertEquals(List.of("COPY", "a\\q", "b\\c", "d\"e", "./"),
                 shellWords("COPY \"a\\q\" \"b\\\\c\" \"d\\\"e\" ./"));
         assertThrows(AssertionError.class, () -> shellWords("COPY 'unfinished"));
         assertThrows(AssertionError.class, () -> shellWords("COPY unfinished\\"));
-        String dockerfile = Files.readString(root.resolve("Dockerfile.walkthrough"));
-        int boundary = dockerfile.indexOf("RUN ./gradlew --no-daemon :app:installDist");
+        String dockerfile = Files.readString(root.resolve("Dockerfile.proof"));
+        int boundary = dockerfile.indexOf("\nFROM eclipse-temurin:");
         String builder = boundary < 0 ? dockerfile : dockerfile.substring(0, boundary);
+        assertFalse(builder.contains("./gradlew"));
         var copied = new HashSet<Path>();
         for (String line : builder.lines().filter(value -> value.startsWith("COPY ")).toList()) {
             var words = shellWords(line);
@@ -190,7 +191,7 @@ class JmhWarmupMigrationTest {
             String destinationText = words.getLast();
             Path destination = Path.of(destinationText);
             for (String source : words.subList(1, words.size() - 1)) {
-                Path origin = root.resolve(source);
+                Path origin = root.resolve(source).normalize();
                 if (Files.isDirectory(origin)) {
                     for (String name : List.of(THRESHOLD, DECISION, PUBLICATION)) {
                         Path policy = policies.resolve(name + ".json");

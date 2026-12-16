@@ -3,7 +3,7 @@
 Requires Java 25 and the released SDK repository. From the extracted SDK bundle:
 
 ```bash
-../../gradlew --project-dir . clean test run \
+../../../gradlew --project-dir . clean test run \
   -PregelsucheRepository=/absolute/path/to/regelsuche-sdk/repository \
   -PregelsucheVersion=0.5.0-SNAPSHOT
 ```

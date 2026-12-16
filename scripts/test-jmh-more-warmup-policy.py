@@ -167,12 +167,11 @@ class MoreWarmupPolicyTest(unittest.TestCase):
         self.assertIn("'verifyJmhBenchmark'", block)
 
     def test_docker_build_stages_include_configuration_time_policies(self):
-        # The optional walkthrough build configures Gradle.
-        # The proof image is Maven-built and is verified separately below.
-        # This fast contract catches missing policy COPY inputs before Docker.
-        for name in ("Dockerfile.walkthrough",):
+        # The current Maven proof-image builder must retain the quality policies.
+        for name in ("Dockerfile.proof",):
             dockerfile = (ROOT / name).read_text(encoding="utf-8")
-            build = dockerfile.split("RUN ./gradlew --no-daemon :app:installDist", 1)[0]
+            build = dockerfile.split("\nFROM eclipse-temurin:", 1)[0]
+            self.assertNotIn("./gradlew", build)
             copied = set()
             for line in build.splitlines():
                 if not line.startswith("COPY "):

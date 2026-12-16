@@ -31,7 +31,7 @@ class EvolutionRewriteProgramBaselineAblationSchemaContractTest {
 
     private static Path repositoryRoot() {
         Path root = Path.of("").toAbsolutePath().normalize();
-        while (root != null && !Files.exists(root.resolve("settings.gradle"))) {
+        while (root != null && !Files.exists(root.resolve("product-version.properties"))) {
             root = root.getParent();
         }
         if (root == null) {

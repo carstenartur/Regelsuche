@@ -142,11 +142,11 @@ class CandidateIndependentLinearRecurrenceCorpusTest {
 
     private static Path repositoryRoot() {
         Path current = Path.of("").toAbsolutePath().normalize();
-        if (Files.isRegularFile(current.resolve("settings.gradle"))) {
+        if (Files.isRegularFile(current.resolve("product-version.properties"))) {
             return current;
         }
         Path parent = current.getParent();
-        if (parent != null && Files.isRegularFile(parent.resolve("settings.gradle"))) {
+        if (parent != null && Files.isRegularFile(parent.resolve("product-version.properties"))) {
             return parent;
         }
         throw new IllegalStateException("Could not locate repository root from " + current);

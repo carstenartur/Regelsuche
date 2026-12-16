@@ -205,11 +205,11 @@ class DemoDocumentationTest {
     private static Path locateRepoRoot() {
         // Tests run from the `app` subproject, so the repo root is the
         // parent of the working directory. Walk upwards until we find a
-        // directory containing both README.md and settings.gradle.
+        // directory containing README.md and product-version.properties.
         Path candidate = Paths.get(".").toAbsolutePath().normalize();
         for (int i = 0; i < 6; i++) {
             if (Files.exists(candidate.resolve("README.md"))
-                && Files.exists(candidate.resolve("settings.gradle"))) {
+                && Files.exists(candidate.resolve("product-version.properties"))) {
                 return candidate;
             }
             Path parent = candidate.getParent();

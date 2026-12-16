@@ -170,6 +170,7 @@ def package(root, repository, version, output):
         for name, data in sorted(members.items()):
             entry = zipfile.ZipInfo(f'regelsuche-sdk-{version}/{name}', date_time=(1980, 1, 1, 0, 0, 0))
             entry.compress_type = zipfile.ZIP_DEFLATED
+            entry.create_system = 3  # Store the declared Unix modes consistently on every packaging host.
             entry.external_attr = (0o100755 if name == 'gradlew' else 0o100644) << 16
             archive.writestr(entry, data)
     return mapping

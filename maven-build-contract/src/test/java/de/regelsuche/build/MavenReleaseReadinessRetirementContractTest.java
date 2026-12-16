@@ -10,7 +10,7 @@ import java.nio.file.Path;
 import java.util.List;
 import org.junit.jupiter.api.Test;
 
-/** Checks required host bindings; real script processes are exercised in the Release module. */
+/** Binds the current Maven producers and retained Java verifier to the required release gates. */
 class MavenReleaseReadinessRetirementContractTest {
     private static final Path ROOT = Path.of(System.getProperty("regelsuche.repositoryRoot"));
 

@@ -36,7 +36,7 @@ class SharedFragmentHistoricalPublicationTest {
     @Test
     void namedHistoricalPublicationReplaysEveryRetainedByte() throws IOException {
         Path root = Path.of(System.getProperty("regelsuche.repositoryRoot", ".")).toAbsolutePath();
-        while (root != null && !Files.isRegularFile(root.resolve("settings.gradle"))) {
+        while (root != null && !Files.isRegularFile(root.resolve("product-version.properties"))) {
             root = root.getParent();
         }
         assertNotNull(root, "repository fixture root");

@@ -2,6 +2,7 @@ package de.regelsuche.build;
 
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -10,13 +11,14 @@ import java.nio.file.Path;
 import java.util.List;
 import java.util.Locale;
 import java.util.concurrent.TimeUnit;
+import org.apache.commons.compress.archivers.zip.ZipFile;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
-/** Catch README parity drift during fast preflight, without installing or consuming the SDK. */
+/** Compare every delivered member without installing or consuming the fixture SDK. */
 class MavenStudentSdkArchiveParityContractTest {
     @Test
-    void nativeAndPythonPackagersDeliverIdenticalReadmeBytes(@TempDir Path temp) throws Exception {
+    void nativeAndPythonPackagersDeliverIdenticalMemberBytesAndMetadata(@TempDir Path temp) throws Exception {
         Path root = MavenPomTestSupport.repositoryRoot();
         String python = System.getProperty("os.name").toLowerCase(Locale.ROOT).contains("windows")
             ? "python" : "python3";
@@ -37,12 +39,25 @@ class MavenStudentSdkArchiveParityContractTest {
             } finally {
                 if (process.isAlive()) process.destroyForcibly();
             }
-            String readme = "regelsuche-sdk-" + version + "/README.md";
-            byte[] expected = OptimizationSdkArchive.readZip(pythonArchive).get(readme);
-            byte[] actual = OptimizationSdkArchive.readZip(nativeArchive).get(readme);
-            assertNotNull(expected, "Python archive must deliver its README");
-            assertNotNull(actual, "Native archive must deliver its README");
-            assertArrayEquals(expected, actual, readme + " differs between the Python and native packagers");
+            try (var expected = ZipFile.builder().setPath(pythonArchive).get();
+                    var actual = ZipFile.builder().setPath(nativeArchive).get()) {
+                var wanted = expected.getEntriesInPhysicalOrder();
+                var found = actual.getEntriesInPhysicalOrder();
+                assertNotNull(actual.getEntry("regelsuche-sdk-" + version + "/README.md"));
+                while (wanted.hasMoreElements()) {
+                    var left = wanted.nextElement();
+                    assertTrue(found.hasMoreElements(), "missing native archive member " + left.getName());
+                    var right = found.nextElement();
+                    assertEquals(left.getName(), right.getName(), "archive inventory and order");
+                    assertEquals(left.getTimeLocal(), right.getTimeLocal(), left.getName());
+                    assertEquals(left.getPlatform(), right.getPlatform(), left.getName());
+                    assertEquals(left.getUnixMode(), right.getUnixMode(), left.getName());
+                    assertEquals(left.getMethod(), right.getMethod(), left.getName());
+                    assertArrayEquals(expected.getInputStream(left).readAllBytes(), actual.getInputStream(right).readAllBytes(),
+                        left.getName() + " differs between the Python and native packagers");
+                }
+                assertFalse(found.hasMoreElements(), "native archive has extra members");
+            }
         }
     }
 }

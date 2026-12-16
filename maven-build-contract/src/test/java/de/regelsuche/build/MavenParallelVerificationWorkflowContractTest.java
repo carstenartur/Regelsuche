@@ -115,12 +115,12 @@ class MavenParallelVerificationWorkflowContractTest {
   @Test
   void scalarReproductionUsesMavenAndRetainsThePublicArtifactLayout() throws IOException {
     Path root = repositoryRoot();
-    String comparative = Files.readString(root.resolve("Dockerfile.comparative-benchmarks"));
-    int compatibilityStage = comparative.indexOf("FROM runtime AS scalar-compatibility");
-    assertTrue(compatibilityStage >= 0 && !comparative.substring(0, compatibilityStage).contains("--native-scalar-comparison"));
-    assertTrue(comparative.substring(compatibilityStage).contains("--native-scalar-comparison"));
-    assertTrue(Files.readString(root.resolve("scripts/reproduce-native-scalar-saturation.sh")).contains(
-        "docker build --target scalar-compatibility"));
+    String scalar = Files.readString(root.resolve("Dockerfile.native-scalar"));
+    assertTrue(scalar.contains("mvn -B -ntp -pl regelsuche-benchmarks -am"));
+    assertFalse(scalar.contains("./gradlew"));
+    String script = Files.readString(root.resolve("scripts/reproduce-native-scalar-saturation.sh"));
+    assertTrue(script.contains("mvn -B -ntp -Pnative-scalar-reproduction -pl regelsuche-release -am verify"));
+    assertFalse(script.contains("docker build --target scalar-compatibility"));
     var jobs = YAML.readTree(Files.readString(root.resolve(".github/workflows/gradle.yml"))).required("jobs");
     var steps = jobs.required("native-scalar-reproduction").required("steps").valueStream().toList();
     var commands = steps.stream().filter(step -> step.has("run")).map(step -> step.required("run").asText()).toList();

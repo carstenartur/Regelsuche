@@ -21,7 +21,7 @@ class TraceStrategyDispatchExampleTest {
     @Test
     void fixedNewBatchIncludesEveryLossAndMatchesThePublishedReference(@TempDir Path output) throws Exception {
         Path repository = Path.of(System.getProperty("regelsuche.repositoryRoot", System.getProperty("user.dir"))).toAbsolutePath();
-        while (repository != null && !Files.isRegularFile(repository.resolve("settings.gradle"))) repository = repository.getParent();
+        while (repository != null && !Files.isRegularFile(repository.resolve("product-version.properties"))) repository = repository.getParent();
         assertNotNull(repository);
         assertEquals(Files.readString(repository.resolve("docs/generated/trace-strategy-dispatch-protocol.json")),
             TraceStrategyDispatchExample.protocol(), "retained protocol must match the executed comparison");
