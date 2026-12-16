@@ -304,10 +304,11 @@ def qualify_staged_archive(staged, version, candidate, evidence):
             raise ValueError('consumer report does not identify the filtered external dependency source')
         if report.get('externalConsumerBuildTool') != 'MAVEN':
             raise ValueError('maintained Discovery consumer must be qualified through Maven')
-        if report.get('progressiveConsumerBuildTools', {}).get('finite-difference-domain-java25') != 'MAVEN':
-            raise ValueError('finite-difference consumer must be qualified through Maven')
-        if report.get('progressiveConsumers', {}).get('finite-difference-domain-java25') != 'success':
-            raise ValueError('finite-difference consumer must complete its qualification')
+        for name in ('hello-rule-java25', 'finite-difference-domain-java25'):
+            if report.get('progressiveConsumerBuildTools', {}).get(name) != 'MAVEN':
+                raise ValueError(f'{name} must be qualified through Maven')
+            if report.get('progressiveConsumers', {}).get(name) != 'success':
+                raise ValueError(f'{name} must complete its qualification')
         indexed = {file['path'].removeprefix(prefix): file for file in files}
         for artifact in report['artifacts'].values():
             member = indexed[artifact['path']]

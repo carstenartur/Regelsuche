@@ -62,11 +62,25 @@ DISCOVERY_RUNTIME_MODULES = frozenset((
 ))
 
 
+HELLO_RULE_RUNTIME_MODULES = frozenset((
+    "regelsuche-core", "regelsuche-egraph", "regelsuche-search", "regelsuche-plugin-api",
+))
+HELLO_RULE_TESTS = frozenset((
+    ("example.HelloRuleTest", "loadsAndReplaysExactIdentity"),
+    ("example.HelloRuleTest", "refusesDifferentRightOperand"),
+))
 FINITE_DIFFERENCE_TESTS = frozenset((
     ("example.FiniteDifferenceDomainTest", "findsQuadraticAndRetainsRefutedDegrees"),
     ("example.FiniteDifferenceDomainTest", "preservesInvalidSeedAndBudgetOutcomes"),
     ("example.MeasurementRateTest", "recoversRateFromIndependentChangesAndTimeIntervals"),
 ))
+
+# Main class, exact executed JUnit identities, and exact SDK module boundary.
+MAVEN_PROGRESSIVE_CONSUMERS = {
+    "hello-rule-java25": ("example.HelloRule", HELLO_RULE_TESTS, HELLO_RULE_RUNTIME_MODULES),
+    "finite-difference-domain-java25": (
+        "example.FiniteDifferenceDomain", FINITE_DIFFERENCE_TESTS, DISCOVERY_RUNTIME_MODULES),
+}
 
 
 def run(
@@ -241,7 +255,8 @@ def require_output(execution: str, expected: tuple[str, ...], label: str) -> Non
             raise RuntimeError(f"{label} output has an invalid or ambiguous catalog hash")
 
 
-def verify_generated_maven_runtime(consumer: Path, repository: Path, version: str) -> str:
+def verify_generated_maven_runtime(consumer: Path, repository: Path, version: str,
+                                   expected_modules: frozenset[str] = DISCOVERY_RUNTIME_MODULES) -> str:
     """Keep the former exact Gradle runtime boundary and bind executed SDK bytes."""
     graph = (consumer / "target/runtime-dependencies.tgf").read_text(encoding="utf-8")
     lines = graph.splitlines()
@@ -268,7 +283,7 @@ def verify_generated_maven_runtime(consumer: Path, repository: Path, version: st
             packaged = repository / "io/github/carstenartur" / artifact / version / name
             if packaged.is_symlink() or not packaged.is_file() or sha256(binary) != sha256(packaged):
                 raise RuntimeError(f"generated starter did not execute packaged SDK bytes: {name}")
-    if modules != DISCOVERY_RUNTIME_MODULES:
+    if modules != expected_modules:
         raise RuntimeError(f"unexpected generated starter SDK runtime modules: {sorted(modules)}")
     copied = {path.name for path in (consumer / "target/dependency").glob("*.jar")}
     if copied != jars:
@@ -309,11 +324,14 @@ def verify_generated_maven_tests(consumer: Path, package: str = GENERATED_PACKAG
 def execute_maven_starter(maven: str, consumer: Path, repository: Path, version: str,
                           local_repository: Path, *, external_cache: Path | None = None,
                           package: str = GENERATED_PACKAGE, main_class: str | None = None,
-                          required_tests: frozenset[tuple[str, str]] | None = None) -> tuple[str, str, list[str]]:
+                          required_tests: frozenset[tuple[str, str]] | None = None,
+                          expected_modules: frozenset[str] = DISCOVERY_RUNTIME_MODULES) -> tuple[str, str, list[str]]:
     if (main_class is None) != (required_tests is None):
         raise RuntimeError("an alternate Maven consumer requires both a main class and an exact test inventory")
     if required_tests is not None and not required_tests:
         raise RuntimeError("an alternate Maven consumer requires a nonempty test inventory")
+    if not expected_modules:
+        raise RuntimeError("Maven consumer requires a nonempty SDK runtime module inventory")
     if local_repository.exists() or local_repository.is_symlink():
         raise RuntimeError("generated starter Maven cache must initially be absent")
     local_repository.mkdir(parents=True)
@@ -356,7 +374,7 @@ def execute_maven_starter(maven: str, consumer: Path, repository: Path, version:
         verify_maven_test_inventory(consumer, required_tests, f"{main_class} must execute its registered tests")
     run([*arguments, "org.apache.maven.plugins:maven-dependency-plugin:3.8.1:tree", "-Dscope=runtime",
          "-DoutputType=tgf", "-DoutputFile=target/runtime-dependencies.tgf"], consumer, environment)
-    dependencies = verify_generated_maven_runtime(consumer, repository, version)
+    dependencies = verify_generated_maven_runtime(consumer, repository, version, expected_modules)
     forbidden = [marker for marker in FORBIDDEN_RUNTIME_MARKERS if marker in dependencies.lower()]
     if forbidden:
         raise RuntimeError(f"generated starter has forbidden runtime dependencies: {forbidden}")
@@ -525,7 +543,8 @@ def main() -> int:
     progressive = {}
     adaptations = {}
     for name, expected in (
-        ("hello-rule-java25", ("rule=hello-add-zero", "replay=VERIFIED")),
+        ("hello-rule-java25", ("rule=hello-add-zero", "before=x + 0", "after=x", "replay=VERIFIED",
+                              "negative=REJECTED", "proof=AUTHOR_SUPPLIED_IDENTITY")),
         ("finite-difference-domain-java25", ("outcome=CONFIRMED", "sdk.provider.artifactSha256")),
         ("solver-adapter-java25", ("outcome=CONFIRMED", "outcome=REFUTED", "sdk.provider.artifactSha256")),
         ("number-theory-plan-java25", ("provider=primachsenraum-number-theory-provider", "bases=[2, 3]", "2047", "falsePrimes=0", "falseCompositeDecisions=0")),
@@ -543,11 +562,12 @@ def main() -> int:
             adaptations[name] = json.loads(files["SDK-ADAPTATION.json"])
         else:
             shutil.copytree(root / "examples/external-consumers" / name, project)
-        if name == "finite-difference-domain-java25":
+        if name in MAVEN_PROGRESSIVE_CONSUMERS:
+            main_class, required_tests, expected_modules = MAVEN_PROGRESSIVE_CONSUMERS[name]
             consumer_log, dependency_log, rejected = execute_maven_starter(
                 arguments.maven, project, repository, version, output / (name + "-maven-local-repository"),
-                external_cache=external_cache, main_class="example.FiniteDifferenceDomain",
-                required_tests=FINITE_DIFFERENCE_TESTS)
+                external_cache=external_cache, main_class=main_class,
+                required_tests=required_tests, expected_modules=expected_modules)
         else:
             consumer_log, dependency_log, rejected = execute_consumer(
                 arguments.gradle, project, repository, version, output / (name + "-gradle-cache"),
@@ -591,7 +611,7 @@ def main() -> int:
         "generatedStarter": generated_manifest,
         "progressiveConsumers": progressive,
         "progressiveConsumerBuildTools": {
-            name: "MAVEN" if name == "finite-difference-domain-java25" else "GRADLE"
+            name: "MAVEN" if name in MAVEN_PROGRESSIVE_CONSUMERS else "GRADLE"
             for name in progressive
         },
         "consumerBuildAdaptations": adaptations,
@@ -618,6 +638,7 @@ def main() -> int:
         f"- External dependency source: {report['externalDependencySource']}\n"
         "- Java: `25`\n"
         "- External consumer: `geometric-sequence-domain-java25` (Maven)\n"
+        "- Hello-rule consumer: `hello-rule-java25` (Maven)\n"
         "- Finite-difference consumer: `finite-difference-domain-java25` (Maven)\n"
         "- Primachsenraum: verified upstream snapshot with documented current-SDK build inventory adaptation; see `number-theory-plan-java25/SDK-ADAPTATION.json`.\n"
         "- ServiceLoader provider: `example-geometric-sequence-provider`\n"
