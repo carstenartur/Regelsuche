@@ -28,8 +28,10 @@ bestätigten Kandidaten seiner budgetierten Suche, keine Pareto-Front.
 
 ## 30–45 Minuten: Lauf und Evidence
 
-Den Consumer mit denselben Repository-/Versionsparametern wie im Quickstart
-bauen. `run` wählt die registrierte Domäne über den ServiceLoader und
+Den Consumer wie in seiner [README](../examples/external-consumers/finite-difference-domain-java25/README.md)
+mit `mvn clean verify` bauen und anschließend
+`java -cp "target/classes:target/dependency/*" example.FiniteDifferenceDomain`
+ausführen (Windows: `;` als Klassenpfadtrenner). Der Einstieg wählt die registrierte Domäne über den ServiceLoader und
 `RegelsucheDiscovery.forRegistration(...)`; die kanonische Ausgabe enthält
 beide Widerlegungen, Grad 2, das endliche Zertifikat und die beobachteten
 Provider-Artefaktbytes. Wiederholungen mit denselben Bytes, Parametern und
