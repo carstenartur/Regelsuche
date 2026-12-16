@@ -863,7 +863,7 @@ jobs:
       - name: Reproduce and qualify the SDK from two clean Maven checkouts
         run: >-
           mvn --batch-mode --no-transfer-progress -Psdk-release -pl maven-build-contract
-          -Dtest=MavenOptimizationSdkDistributionTest test
+          -Dtest=MavenOptimizationSdkDistributionTest,MavenOptimizationSdkBuildIsolationTest test
       - name: Retain both clean builds and the byte-equality receipt
         if: ${{ always() && !cancelled() }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9

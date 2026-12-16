@@ -38,7 +38,7 @@ class MavenParallelVerificationWorkflowContractTest {
   private static final String SDK_DISTRIBUTION_AUTHORITY = "optimization-sdk-distribution";
   private static final String SDK_DISTRIBUTION_COMMAND =
       "mvn --batch-mode --no-transfer-progress -Psdk-release -pl maven-build-contract"
-          + " -Dtest=MavenOptimizationSdkDistributionTest test";
+          + " -Dtest=MavenOptimizationSdkDistributionTest,MavenOptimizationSdkBuildIsolationTest test";
   private static final String GIT_FREE_AUTHORITY = "maven-git-free-verification";
   private static final String FULL_CACHE_SETUP =
       "${{ steps.full-reactor-cache.outputs.cache-matched-key == '' && 'maven' || '' }}";

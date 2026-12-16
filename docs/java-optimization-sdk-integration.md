@@ -97,7 +97,7 @@ For a focused qualification, run from a clean committed checkout with Java 25:
 
 ```sh
 mvn --batch-mode --no-transfer-progress -Psdk-release -pl maven-build-contract \
-  -Dtest=MavenOptimizationSdkDistributionTest test
+  -Dtest=MavenOptimizationSdkDistributionTest,MavenOptimizationSdkBuildIsolationTest test
 ```
 
 The test calls the normal SDK Maven reactor and the existing production packager,
@@ -110,6 +110,9 @@ Ignored build outputs are absent from both new checkouts. Each
 packager invocation compiles and runs the real standalone consumer in a fresh
 directory. Output hashes, source identity, manifest and complete distribution
 bytes are checked by JUnit. Only after all checks pass is a success receipt written.
+The companion `MavenOptimizationSdkBuildIsolationTest` remains in the first phase
+and verifies that a nested clean cannot delete the calling reactor's evidence.
+Both profile-enabled test classes are selected explicitly in the independent job.
 
 The profile schedules the first build, second build and final comparison in three
 mandatory Surefire executions. Each retains the inherited 600-second fork limit;
@@ -120,7 +123,7 @@ paths, and hashes of every actual tracked input file. Input bytes are checked
 before and after each build. Completed phase receipts bind the entire retained
 distribution and SDK test-report inventories. A later Maven invocation, missing
 or interrupted phase, changed file, or reused receipt cannot complete the run.
-Existing logs and receipts are never overwritten. Select the complete class as
+Existing logs and receipts are never overwritten. Select both complete classes as
 shown above; invoking only a later phase is not a qualification or resume command.
 This remains a Git-based, opt-in SDK qualification. The ordinary `-Pfull` source
 archive build does not activate it or acquire a new Git dependency.
