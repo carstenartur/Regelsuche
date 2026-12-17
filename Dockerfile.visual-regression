@@ -1,7 +1,7 @@
 # Playwright Java image pins browser binaries, system libraries and fonts to the
 # exact Playwright version used by app/build.gradle. The project dependency is
 # still resolved from the checkout; the image only supplies the runtime stack.
-FROM mcr.microsoft.com/playwright/java:v1.65.2-noble@sha256:76737c621926941ffb85276502526cecb202d31679ffc6bdadc9525f97f466c8
+FROM mcr.microsoft.com/playwright/java:v1.66.0-noble@sha256:515bb91549232c653c7f8b0f3682cc25a8fc7284908558b21bcdf5e2b0a0fecf
 
 WORKDIR /workspace
 COPY . .
