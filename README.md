@@ -5,6 +5,7 @@
 [![SBOM](https://img.shields.io/badge/SBOM-CycloneDX-informational?logo=owasp&style=flat)](https://github.com/carstenartur/Regelsuche/dependency-graph/sbom)
 [![MIT license](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![Software DOI (all versions)](https://zenodo.org/badge/DOI/10.5281/zenodo.20951899.svg)](https://doi.org/10.5281/zenodo.20951899)
+[![RRID:SCR_029478](https://img.shields.io/badge/RRID-SCR_029478-blue)](https://scicrunch.org/resolver/SCR_029478)
 
 **Last published measurement reports:**
 
@@ -194,6 +195,8 @@ It is not a prerequisite for the standard demo. Read the
 <a id="dokumentation-nach-zielgruppe"></a>
 <a id="zitation-und-lizenz"></a>
 ## Documentation and citation
+
+SciCrunch-approved resource citation: **Regelsuche, RRID:SCR_029478** ([resource resolver](https://scicrunch.org/resolver/SCR_029478)). Include the RRID alongside the DOI of the exact software release used. The RRID identifies the resource across versions and does not imply scientific validation.
 
 | Location | Purpose |
 | --- | --- |
