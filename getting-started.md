@@ -3,6 +3,8 @@
 Ohne Installation: [aufgezeichnete Browserdemo](https://carstenartur.github.io/Regelsuche/demos/recorded-discovery.html).
 Externe Java-Integration: [veröffentlichtes SDK 0.5.5 mit Maven-Beispiel](java-sdk-quickstart.md).
 English overview: [Start here](start-here.md).
+Generative KI war an diesem Projekt erheblich beteiligt; eine unabhängige
+fachliche Begutachtung steht aus ([Einsatz von KI](ai-use.md)).
 
 Diese Anleitung beschreibt den **aktuellen Quellstand 0.5.6-SNAPSHOT** und
 führt zur ersten nachvollziehbaren Suche. Für die Standarddemo sind weder
