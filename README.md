@@ -223,3 +223,12 @@ Curator review of v2 remains pending.
 [Audio Analyzer 0.1.0](https://doi.org/10.5281/zenodo.25135591) used 0.5.5-preview.3.
 
 Regelsuche is distributed under the [MIT license](LICENSE).
+
+## AI use / Einsatz von KI
+
+Generative AI contributed substantially to the code, tests, documentation,
+mathematical derivations and manuscripts of this project. Independent expert
+review of the mathematical manuscripts is pending; automated checks are not a
+substitute. Generative KI war an Code, Tests, Dokumentation, Herleitungen und
+Manuskripten erheblich beteiligt. Eine unabhängige fachliche Begutachtung
+steht aus. Details: [AI use / Einsatz von KI](docs/ai-use.md).

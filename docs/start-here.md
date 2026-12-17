@@ -9,6 +9,10 @@ You can inspect a retained search trace without installing Java. It is a
 recording with historical evidence and SDK 0.5.2 output, not a live search or a
 new 0.5.5 benchmark. [Provenance](demos/README.md).
 
+Generative AI contributed substantially to this project, and independent
+expert review of its mathematical manuscripts is pending.
+See [AI use](ai-use.md).
+
 ## Choose a complete tutorial
 
 | Goal | Tutorial | You finish with |
