@@ -1,0 +1,116 @@
+package de.regelsuche.build;
+
+import static de.regelsuche.build.MavenPomTestSupport.repositoryRoot;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.List;
+import org.commonmark.node.AbstractVisitor;
+import org.commonmark.node.Link;
+import org.commonmark.node.Text;
+import org.commonmark.parser.Parser;
+import org.junit.jupiter.api.Test;
+
+/** Protect the central disclosure, not the attribution of individual artifacts. */
+class MavenAiDisclosureContractTest {
+    private static final String POLICY = "docs/ai-use.md";
+    private static final String AI_EN = "Generative AI contributed substantially";
+    private static final String REVIEW_DE = "Eine unabhängige fachliche Begutachtung steht aus";
+
+    @Test
+    void currentEntryPointsRetainDisclosureAndPolicyLinks() throws IOException {
+        Path root = repositoryRoot();
+        verifyFile(root, "README.md", POLICY, List.of(
+            AI_EN, "review of the mathematical manuscripts is pending",
+            "automated checks are not a substitute", REVIEW_DE));
+        verifyFile(root, "docs/start-here.md", "ai-use.md", List.of(
+            AI_EN, "expert review of its mathematical manuscripts is pending"));
+        verifyFile(root, "docs/getting-started.md", "ai-use.md", List.of(
+            "Generative KI war an diesem Projekt erheblich beteiligt",
+            "fachliche Begutachtung steht aus"));
+        verifyFile(root, "docs/README.md", "ai-use.md", List.of());
+        verifyFile(root, "docs/documentation-conventions.md", "ai-use.md", List.of());
+        verifyFile(root, "docs/forschungsnotizen/README.md", "../ai-use.md", List.of(
+            "mit erheblicher KI-Unterstützung entstanden", REVIEW_DE));
+    }
+
+    @Test
+    void centralPolicyDistinguishesAttributionExecutionAndReview() throws IOException {
+        verifyFile(repositoryRoot(), POLICY,
+            "https://github.com/carstenartur/Regelsuche/pull/1747", List.of(
+                "Generative AI tools contributed substantially",
+                "Independent expert review of the mathematical manuscripts is pending",
+                "Where no record exists, the provenance is undocumented",
+                "AI-assisted development", "AI-assisted derivation or writing",
+                "Autonomous Regelsuche execution", "Automated verification",
+                "Independent review", "not an expert review",
+                "Historical releases and archived DOIs keep their original text"));
+    }
+
+    @Test
+    void rejectsDeletedDisclosureAndMissingOrWrongLink() {
+        String text = AI_EN + ". [Policy](docs/ai-use.md)";
+        verify(text, "fixture", POLICY, List.of(AI_EN));
+        assertThrows(AssertionError.class, () ->
+            verify("[Policy](docs/ai-use.md)", "fixture", POLICY, List.of(AI_EN)));
+        assertThrows(AssertionError.class, () ->
+            verify(AI_EN, "fixture", POLICY, List.of(AI_EN)));
+        assertThrows(AssertionError.class, () ->
+            verify(text.replace("docs/ai-use.md", "docs/README.md"),
+                "fixture", POLICY, List.of(AI_EN)));
+    }
+
+    @Test
+    void codeFencesAndUnlinkedTextDoNotSatisfyTheContract() {
+        String link = "[Policy](docs/ai-use.md)";
+        String fence = "\u0060\u0060\u0060\n";
+        assertThrows(AssertionError.class, () ->
+            verify(AI_EN + "\n\n" + fence + link + "\n" + fence,
+                "fixture", POLICY, List.of(AI_EN)));
+        assertThrows(AssertionError.class, () ->
+            verify(link + "\n\n" + fence + AI_EN + "\n" + fence,
+                "fixture", POLICY, List.of(AI_EN)));
+        assertThrows(AssertionError.class, () ->
+            verify(AI_EN + " docs/ai-use.md", "fixture", POLICY, List.of(AI_EN)));
+    }
+
+    private static void verifyFile(Path root, String file, String link,
+            List<String> requiredText) throws IOException {
+        verify(Files.readString(root.resolve(file)), file, link, requiredText);
+        if (!link.startsWith("https://")) {
+            Path target = root.resolve(file).getParent().resolve(link).normalize();
+            assertTrue(target.equals(root.resolve(POLICY)),
+                () -> file + " does not link to the central policy");
+            assertTrue(Files.isRegularFile(target), () -> "Missing " + target);
+        }
+    }
+
+    private static void verify(String markdown, String file, String link,
+            List<String> requiredText) {
+        StringBuilder prose = new StringBuilder();
+        List<String> destinations = new ArrayList<>();
+        Parser.builder().build().parse(markdown).accept(new AbstractVisitor() {
+            @Override
+            public void visit(Text text) {
+                prose.append(text.getLiteral()).append(' ');
+            }
+
+            @Override
+            public void visit(Link node) {
+                destinations.add(node.getDestination());
+                visitChildren(node);
+            }
+        });
+        String normalized = prose.toString().replaceAll("\\s+", " ");
+        for (String required : requiredText) {
+            assertTrue(normalized.contains(required),
+                () -> file + " missing disclosure: " + required);
+        }
+        assertTrue(destinations.contains(link),
+            () -> file + " missing policy or provenance link: " + link);
+    }
+}
