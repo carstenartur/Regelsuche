@@ -121,7 +121,8 @@ class MavenStudentSdkArchiveTest {
             StudentSdkArchive.create(root, repository, version, archive);
             try (var zip = ZipFile.builder().setPath(archive).get()) {
                 for (String consumer : List.of("hello-rule-java25", "extension-runtime-java25",
-                        "geometric-sequence-domain-java25", "checked-math-java25")) {
+                        "geometric-sequence-domain-java25", "checked-math-java25", "finite-difference-domain-java25",
+                        "solver-adapter-java25", "java-optimization-java25", "number-theory-plan-java25")) {
                     String name = "regelsuche-sdk-" + version + "/examples/external-consumers/" + consumer + "/pom.xml";
                     Path staged = work.resolve(consumer + ".pom");
                     try (var input = zip.getInputStream(zip.getEntry(name))) {
@@ -299,13 +300,13 @@ class MavenStudentSdkArchiveTest {
             Files.createDirectories(copy.getParent());
             Files.copy(file, copy);
         }
-        assertNotNull(StudentSdkPinnedConsumer.files(temp).get("SDK-ADAPTATION.json"));
+        assertNotNull(StudentSdkPinnedConsumer.files(temp, "0.5.5").get("SDK-ADAPTATION.json"));
         Path extra = Files.writeString(temp.resolve("Unexpected.java"), "class Unexpected {}");
-        var inventory = assertThrows(IOException.class, () -> StudentSdkPinnedConsumer.files(temp));
+        var inventory = assertThrows(IOException.class, () -> StudentSdkPinnedConsumer.files(temp, "0.5.5"));
         assertTrue(inventory.getMessage().contains("source set"));
         Files.delete(extra);
         Files.writeString(temp.resolve("build.gradle"), "changed");
-        var modified = assertThrows(IOException.class, () -> StudentSdkPinnedConsumer.files(temp));
+        var modified = assertThrows(IOException.class, () -> StudentSdkPinnedConsumer.files(temp, "0.5.5"));
         assertTrue(modified.getMessage().contains("pinned Git blob"));
     }
 

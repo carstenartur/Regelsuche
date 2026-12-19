@@ -3,10 +3,60 @@ package de.regelsuche.math.algorithms.scientific;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.util.Arrays;
 import java.util.List;
+import java.util.stream.IntStream;
 import org.junit.jupiter.api.Test;
 
 class UnivariateEquationSearchTest {
+    @Test
+    void selectsTheSimplerAffineFormulaFromTheConstructedPreflight() {
+        double[][] x = IntStream.range(-16, 16).mapToObj(i -> new double[] {i / 8.0}).toArray(double[][]::new);
+        double[] y = Arrays.stream(x).mapToDouble(row -> 2 * row[0] + 3).toArray();
+        int[][] folds = ValidationDesign.split(x);
+        double[][] fitX = Arrays.stream(folds[0]).mapToObj(i -> x[i]).toArray(double[][]::new);
+        double[] fitY = Arrays.stream(folds[0]).mapToDouble(i -> y[i]).toArray();
+        var candidates = UnivariateEquationSearch.fit(fitX, fitY);
+        var affine = candidates.stream().filter(model -> model.family().equals("affine")).findFirst().orElseThrow();
+        var normalized = candidates.stream().filter(model -> model.family().equals("least-squares-degree-1"))
+                .findFirst().orElseThrow();
+        assertEquals(affine.fittedParameterCount(), normalized.fittedParameterCount());
+
+        var ranked = ModelValidation.rank(candidates, x, y, folds[1], folds[2]);
+        assertEquals("affine", ranked.getFirst().model().family());
+        var chosen = ModelValidation.parsimonious(ranked, x, y, folds[1], folds[2]).orElseThrow().model();
+        assertEquals(affine, chosen);
+        for (double value : new double[] {-5, -3.25, -2.125, -.125, .125, 1.375, 3.125, 4.875}) {
+            assertEquals(2 * value + 3, chosen.predict(new double[] {value}));
+        }
+    }
+
+    @Test
+    void retainsTheNormalizedFitWhenItResolvesNoiseBetterOnBothHoldouts() {
+        double[][] fitX = {{7}, {8}, {9}, {10}, {11}, {12}, {13}};
+        // The fixed residuals sum to zero and are orthogonal to the input column.
+        // The all-point fit recovers 2*x-17; the first two points instead suggest x-9.5.
+        double[] fitY = {-2.5, -1.5, 1, 3, 5, 6.5, 9.5};
+        double[][] holdoutX = {{7.5}, {8.5}, {10.5}, {12.5}, {5}, {6}, {14}, {15}};
+        double[] holdoutY = {-2, 0, 4, 8, -7, -5, 11, 13};
+        int[] interior = {0, 1, 2, 3};
+        int[] edge = {4, 5, 6, 7};
+        var candidates = UnivariateEquationSearch.fit(fitX, fitY);
+        var ranked = ModelValidation.rank(candidates, holdoutX, holdoutY, interior, edge);
+        var winner = ranked.getFirst();
+        var simpler = ranked.stream().filter(result -> result.model().family().equals("shift"))
+                .findFirst().orElseThrow();
+        assertEquals("least-squares-degree-1", winner.model().family());
+        assertTrue(winner.model().complexity() > simpler.model().complexity());
+        assertTrue(winner.interiorNmse() < 1e-20 && winner.edgeNmse() < 1e-20);
+        assertTrue(simpler.interiorNmse() > 1e-3 && simpler.edgeNmse() > 1e-3);
+        var chosen = ModelValidation.parsimonious(ranked, holdoutX, holdoutY, interior, edge).orElseThrow().model();
+        assertEquals(winner.model(), chosen);
+        for (int i = 0; i < holdoutX.length; i++) {
+            assertEquals(holdoutY[i], chosen.predict(holdoutX[i]), 1e-12);
+        }
+    }
+
     @Test
     void keepsTwoObservationallyEquivalentCubicsThatDisagreeOffTheSampleCurve() {
         double[][] x = new double[41][2];

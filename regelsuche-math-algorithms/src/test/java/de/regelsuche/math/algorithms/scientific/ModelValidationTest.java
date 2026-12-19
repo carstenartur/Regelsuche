@@ -14,6 +14,54 @@ import java.util.stream.IntStream;
 import org.junit.jupiter.api.Test;
 
 class ModelValidationTest {
+    @Test void prefersMeasuredAccuracyToAnAdversarialNameWhenScoreAndComplexityTie() {
+        double[][] x = {{0}, {1}, {2}, {3}};
+        double[] y = {0, 1, 2, 3};
+        var approximate = eq("a approximate", 5, r -> r[0] + 1e-9);
+        var exact = eq("z exact", 5, r -> r[0]);
+        var ranked = ModelValidation.rank(List.of(approximate, exact), x, y, new int[] {1, 2}, new int[] {0, 3});
+        assertEquals(ranked.getFirst().selectionScore(), ranked.getLast().selectionScore());
+        assertEquals(exact, ranked.getFirst().model());
+        assertEquals(0, ranked.getFirst().interiorNmse());
+        assertEquals(0, ranked.getFirst().edgeNmse());
+        assertTrue(ranked.getLast().interiorNmse() > 0);
+        assertTrue(ranked.getLast().edgeNmse() > 0);
+    }
+
+    @Test void resolvesAnEqualScoreAndComplexityUsingTheWorseOfBothValidationFolds() {
+        double[][] x = {{0}, {1}, {2}, {3}};
+        double[] y = {0, 1, 2, 3};
+        var worseTail = eq("a tail error", 5, r -> r[0] + (r[0] == 0 || r[0] == 3 ? 1e-8 : 0));
+        var smallerInteriorError = eq("z interior error", 5, r -> r[0] + (r[0] == 1 || r[0] == 2 ? 1e-9 : 0));
+        var ranked = ModelValidation.rank(List.of(worseTail, smallerInteriorError), x, y,
+                new int[] {1, 2}, new int[] {0, 3});
+        assertEquals(ranked.getFirst().selectionScore(), ranked.getLast().selectionScore());
+        assertEquals(smallerInteriorError, ranked.getFirst().model());
+        assertTrue(ranked.getFirst().interiorNmse() > ranked.getLast().interiorNmse());
+        assertTrue(ranked.getFirst().interiorNmse() < ranked.getLast().edgeNmse());
+    }
+
+    @Test void retainsTheComplexityPreferenceBelowTheExistingErrorFloor() {
+        double[][] x = {{0}, {1}, {2}, {3}};
+        double[] y = {0, 1, 2, 3};
+        var simpler = eq("z approximate", 4, r -> r[0] + 1e-9);
+        var exact = eq("a exact", 5, r -> r[0]);
+        var ranked = ModelValidation.rank(List.of(exact, simpler), x, y, new int[] {1, 2}, new int[] {0, 3});
+        assertEquals(simpler, ranked.getFirst().model());
+        assertTrue(ranked.getFirst().selectionScore() < ranked.getLast().selectionScore());
+        assertEquals(0, ranked.getLast().interiorNmse());
+        assertEquals(0, ranked.getLast().edgeNmse());
+    }
+
+    @Test void retainsLexicalOrderingForATrueValidationAndComplexityTie() {
+        double[][] x = {{0}, {1}, {2}, {3}};
+        double[] y = {0, 1, 2, 3};
+        var firstName = eq("a exact", 5, r -> r[0]);
+        var lastName = eq("z exact", 5, r -> r[0]);
+        var ranked = ModelValidation.rank(List.of(lastName, firstName), x, y, new int[] {1, 2}, new int[] {0, 3});
+        assertEquals(List.of(firstName, lastName), ranked.stream().map(RankedEquation::model).toList());
+    }
+
     @Test void cancellingDuringAnOptionalComparisonDoesNotStartTheSecondPredictor() {
         var deadline = EquationSearchDeadline.unlimited();
         var winner = new EquationModel("checked", "x0", 2,
