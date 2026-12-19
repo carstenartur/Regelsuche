@@ -245,7 +245,7 @@ Die Herkunft lässt sich ohne laufende Workbench prüfen. In einem Verzeichnis w
 | --- | --- | --- |
 | KaTeX 0.18.11 | [katex-0.18.11.jar](https://repo.maven.apache.org/maven2/org/webjars/npm/katex/0.18.11/katex-0.18.11.jar) | [katex-0.18.11.tgz](https://registry.npmjs.org/katex/-/katex-0.18.11.tgz) |
 | Cytoscape.js 3.35.0 | [cytoscape-3.35.0.jar](https://repo.maven.apache.org/maven2/org/webjars/npm/cytoscape/3.35.0/cytoscape-3.35.0.jar) | [cytoscape-3.35.0.tgz](https://registry.npmjs.org/cytoscape/-/cytoscape-3.35.0.tgz) |
-| Swagger UI 5.32.8 | [swagger-ui-5.32.8.jar](https://repo.maven.apache.org/maven2/org/webjars/swagger-ui/5.32.8/swagger-ui-5.32.8.jar) | [swagger-ui-dist-5.32.8.tgz](https://registry.npmjs.org/swagger-ui-dist/-/swagger-ui-dist-5.32.8.tgz) |
+| Swagger UI 5.36.0 | [swagger-ui-5.36.0.jar](https://repo.maven.apache.org/maven2/org/webjars/swagger-ui/5.36.0/swagger-ui-5.36.0.jar) | [swagger-ui-dist-5.36.0.tgz](https://registry.npmjs.org/swagger-ui-dist/-/swagger-ui-dist-5.36.0.tgz) |
 | normalize.css 7.0.0 | Der Versionshinweis steht im ausgelieferten Swagger-Stylesheet. | [normalize.css-7.0.0.tgz](https://registry.npmjs.org/normalize.css/-/normalize.css-7.0.0.tgz) |
 | Schriften | Namensfelder 0 und 13 der KaTeX-Schriften nennen Rechteinhaber, reservierte Namen und OFL 1.1. | [OFL-1.1.txt, SPDX License List v3.26.0](https://raw.githubusercontent.com/spdx/license-list-data/v3.26.0/text/OFL-1.1.txt) |
 

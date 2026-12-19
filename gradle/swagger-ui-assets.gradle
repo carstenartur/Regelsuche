@@ -1,4 +1,4 @@
-def swaggerUiVersion = '5.32.8'
+def swaggerUiVersion = '5.36.0'
 def swaggerUiConfiguration = configurations.maybeCreate('swaggerUiWebAssets')
 def swaggerUiGeneratedResources = layout.buildDirectory.dir('generated-resources/swagger-ui')
 
