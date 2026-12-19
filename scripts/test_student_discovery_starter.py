@@ -188,9 +188,10 @@ class StudentDiscoveryStarterTest(unittest.TestCase):
         for value in (original.replace('http://maven.apache.org/POM/4.0.0', 'urn:other'),
                       original.replace('<maven.compiler.release>25', '<maven.compiler.release>24'),
                       original.replace('<modelVersion>', '<parent><artifactId>app</artifactId></parent><modelVersion>'),
-                      original.replace('<snapshots><enabled>false</enabled></snapshots>', ''),
+                      original.replace('<snapshots><enabled>${regelsuche.snapshots.enabled}</enabled></snapshots>', ''),
                       original.replace('<modelVersion>', '<!DOCTYPE project><modelVersion>')):
             pom.write_text(value)
+            self.assertNotEqual(original, value, "negative control must actually alter the current template")
             with self.subTest(value=value), self.assertRaises(SystemExit):
                 self.generate()
             self.assertFalse(self.output.exists())
@@ -256,6 +257,34 @@ class StudentDiscoveryStarterTest(unittest.TestCase):
 class DiscoveryRuntimeContractTest(unittest.TestCase):
     """Check real maintained consumer contracts against both build dependency graphs."""
 
+    def test_pinned_consumer_derives_maven_without_rewriting_upstream(self):
+        import hashlib
+        import student_sdk_source
+        import xml.etree.ElementTree as ET
+        source = SCRIPT.parent.parent / 'examples/external-consumers/number-theory-plan-java25'
+        namespace = {'m': 'http://maven.apache.org/POM/4.0.0'}
+        for version in ('0.5.5', '0.5.6-SNAPSHOT'):
+            with self.subTest(version=version):
+                files = student_sdk_source.current_sdk_consumer_files(source, version)
+                self.assertIn('pom.xml', files)
+                self.assertIn('MAVEN.md', files)
+                pom = ET.fromstring(files['pom.xml'])
+                self.assertIsNone(pom.find('m:parent', namespace))
+                self.assertEqual('25', pom.findtext('m:properties/m:maven.compiler.release', namespaces=namespace))
+                self.assertEqual(version, pom.findtext('m:properties/m:regelsuche.version', namespaces=namespace))
+                self.assertEqual(str(version.endswith('-SNAPSHOT')).lower(),
+                                 pom.findtext('m:repositories/m:repository/m:snapshots/m:enabled', namespaces=namespace))
+                receipt = json.loads(files['SDK-ADAPTATION.json'])
+                self.assertEqual('MAVEN', receipt['buildTool'])
+                self.assertEqual(version, receipt['sdkVersion'])
+                self.assertEqual({name: hashlib.sha256(files[name]).hexdigest() for name in ('pom.xml', 'MAVEN.md')},
+                                 receipt['generatedFilesSha256'])
+                self.assertEqual((source / 'SOURCE.json').read_bytes(), files['SOURCE.json'])
+        self.assertFalse((source / 'pom.xml').exists())
+        for invalid in ('', '0.5.5<invalid>', '../0.5.5'):
+            with self.subTest(invalid=invalid), self.assertRaisesRegex(ValueError, 'product version'):
+                student_sdk_source.current_sdk_consumer_files(source, invalid)
+
     def test_maintained_consumers_and_generated_starter_have_exact_sdk_closure(self):
         import re
         root = SCRIPT.parent.parent
@@ -288,7 +317,7 @@ class DiscoveryRuntimeContractTest(unittest.TestCase):
             self.assertFalse((output / 'build.gradle').exists())
         import student_sdk_source
         source = examples / 'number-theory-plan-java25'
-        adapted = student_sdk_source.current_sdk_consumer_files(source)['build.gradle'].decode()
+        adapted = student_sdk_source.current_sdk_consumer_files(source, '0.5.5')['build.gradle'].decode()
         block = re.search(r'def expectedRegelsucheRuntimeModules = \[(.*?)\] as Set', adapted, re.S)
         self.assertEqual(expected, set(re.findall(r"'(regelsuche-[^']+)'", block[1])))
 
@@ -337,8 +366,8 @@ class DiscoveryRuntimeContractTest(unittest.TestCase):
         source = SCRIPT.parent.parent / 'examples/external-consumers/number-theory-plan-java25'
         before = {path.relative_to(source).as_posix(): path.read_bytes()
                   for path in source.rglob('*') if path.is_file()}
-        files = student_sdk_source.current_sdk_consumer_files(source)
-        self.assertEqual(files, student_sdk_source.current_sdk_consumer_files(source))
+        files = student_sdk_source.current_sdk_consumer_files(source, '0.5.5')
+        self.assertEqual(files, student_sdk_source.current_sdk_consumer_files(source, '0.5.5'))
         original = before['build.gradle']
         expected = original.replace(b"    'regelsuche-discovery-sdk'\n] as Set",
                                     b"    'regelsuche-discovery-sdk',\n    'regelsuche-extension-api',\n"
@@ -349,7 +378,7 @@ class DiscoveryRuntimeContractTest(unittest.TestCase):
         self.assertEqual(original, files['upstream-build.gradle'])
         receipt = json.loads(files['SDK-ADAPTATION.json'])
         self.assertEqual('io.github.carstenartur', receipt['sdkGroupId'])
-        self.assertEqual('discovery-scoped-proof-runtime-contract/v5', receipt['adaptationId'])
+        self.assertEqual('discovery-maven-consumer/v6', receipt['adaptationId'])
         self.assertEqual(['regelsuche-extension-api', 'regelsuche-math-algorithms', 'regelsuche-measurement-core', 'regelsuche-solver-ir'],
                          receipt['addedRuntimeModules'])
         self.assertEqual(hashlib.sha256(original).hexdigest(), receipt['upstreamBuildSha256'])

@@ -35,6 +35,7 @@ final class ReleaseCiQualification {
         Map.entry("jmh-verification", "Isolated JMH authority"),
         Map.entry("sympy-runtime-verification", "Isolated SymPy runtime authority"),
         Map.entry("maven-product-verification", "Complete Maven product and Docker authority"),
+        Map.entry("optimization-sdk-distribution", "Independent optimization SDK reproducibility"),
         Map.entry("maven-git-free-verification", "Complete Git-free Maven lifecycle"),
         Map.entry("typed-external-polynomial-comparison", "Typed source-only learning comparison"),
         Map.entry("checked-proofs", "Checked Lean and SMT proof authority"),

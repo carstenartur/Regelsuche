@@ -2,6 +2,7 @@
 import hashlib
 import json
 from pathlib import Path
+import re
 
 PRIMACHSENRAUM_COMMIT = '9917424453fd4382e8ce088c969902cbced64302'
 
@@ -57,8 +58,10 @@ def adapt_discovery_runtime_inventory(build: bytes) -> bytes:
     return build.replace(_UPSTREAM_DISCOVERY_RUNTIME, replacement, 1)
 
 
-def current_sdk_consumer_files(project: Path) -> dict[str, bytes]:
+def current_sdk_consumer_files(project: Path, version: str) -> dict[str, bytes]:
     """Verified derived distribution; SOURCE.json describes the retained upstream baseline."""
+    if not re.fullmatch(r'[0-9]+\.[0-9]+\.[0-9]+(?:-SNAPSHOT)?', version):
+        raise ValueError('SDK version must be a product version')
     manifest = verify_pinned_consumer(project)
     files = {name: (project / name).read_bytes() for name in manifest['files']}
     files['SOURCE.json'] = (project / 'SOURCE.json').read_bytes()
@@ -68,9 +71,20 @@ def current_sdk_consumer_files(project: Path) -> dict[str, bytes]:
     adapted = adapted.replace(b'de.regelsuche:regelsuche-', b'io.github.carstenartur:regelsuche-')
     files['build.gradle'] = adapted
     files['upstream-build.gradle'] = original
+    resources = Path(__file__).resolve().parents[1] / 'maven-build-contract/src/test/resources'
+    pom = (resources / 'student-sdk-number-theory-pom.xml').read_bytes()
+    if pom.count(b'@SDK_VERSION@') != 1 or pom.count(b'@SDK_SNAPSHOTS@') != 1:
+        raise ValueError('pinned consumer Maven template has an invalid version contract')
+    files['pom.xml'] = pom.replace(b'@SDK_VERSION@', version.encode()).replace(
+        b'@SDK_SNAPSHOTS@', str(version.endswith('-SNAPSHOT')).lower().encode())
+    files['MAVEN.md'] = (resources / 'student-sdk-number-theory-maven.md').read_bytes()
     receipt = {
         'schema': 'regelsuche.external-consumer-sdk-adaptation/v1',
-        'adaptationId': 'discovery-scoped-proof-runtime-contract/v5',
+        'adaptationId': 'discovery-maven-consumer/v6',
+        'buildTool': 'MAVEN',
+        'sdkVersion': version,
+        'generatedFilesSha256': {name: hashlib.sha256(files[name]).hexdigest()
+                                 for name in ('pom.xml', 'MAVEN.md')},
         'upstreamRepository': manifest['repository'],
         'upstreamCommit': manifest['commit'],
         'upstreamBuildGitBlob': manifest['files']['build.gradle'],
@@ -78,7 +92,7 @@ def current_sdk_consumer_files(project: Path) -> dict[str, bytes]:
         'adaptedBuildSha256': hashlib.sha256(adapted).hexdigest(),
         'addedRuntimeModules': ['regelsuche-extension-api', 'regelsuche-math-algorithms', 'regelsuche-measurement-core', 'regelsuche-solver-ir'],
         'sdkGroupId': 'io.github.carstenartur',
-        'sourceManifestMeaning': 'SOURCE.json identifies the upstream baseline, not the adapted build.gradle; original build retained as upstream-build.gradle',
+        'sourceManifestMeaning': 'SOURCE.json identifies the upstream baseline, not the adapted build.gradle or generated Maven files; original build retained as upstream-build.gradle',
         'unchangedFiles': sorted(name for name in manifest['files'] if name != 'build.gradle'),
     }
     files['SDK-ADAPTATION.json'] = (json.dumps(receipt, indent=2, sort_keys=True) + '\n').encode()
