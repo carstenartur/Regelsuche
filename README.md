@@ -43,6 +43,7 @@ with [explicit provenance](docs/demos/README.md).
 | You want to… | Start here | What you will inspect |
 | --- | --- | --- |
 | Understand a symbolic derivation | [Symbolic exploration](docs/tutorials/symbolic-exploration.md) | Rule application, a rejected input and replay; then paths in the Workbench |
+| Test a proposed rewrite | [Find a counterexample in Java](docs/java-sdk-quickstart.md#find-a-counterexample-with-one-java-file) | A concrete input where the two sides differ; no Maven or Workbench |
 | Find a formula from measurements | [Equation discovery](docs/tutorials/equation-discovery.md) | Training inputs, internal validation and predictions on new points |
 | Derive a checked computation plan | [Checked Java plans](docs/tutorials/checked-java-plans.md) | An independently verified reduction and its exact result |
 

@@ -5,6 +5,38 @@ This path uses **Regelsuche 0.5.5 from Maven Central**. The project is developin
 for release and research status; use the [published release sources](https://github.com/carstenartur/Regelsuche/tree/v0.5.5)
 when inspecting the APIs behind these examples.
 
+## Find a counterexample with one Java file
+
+Can you rewrite `(x + 1)^2` as `x^2 + 1`? Ask Regelsuche to try to refute
+the rule before adding it to a simplifier.
+
+With **JDK 25**, download and unzip
+[`regelsuche-0.5.5.zip`](https://github.com/carstenartur/Regelsuche/releases/download/v0.5.5/regelsuche-0.5.5.zip).
+Save [FindCounterexample.java](../examples/external-consumers/FindCounterexample.java)
+next to the extracted `regelsuche-0.5.5` directory. From that parent directory,
+run this command; no Maven, Docker, or running Regelsuche service is needed:
+
+```bash
+java --class-path "regelsuche-0.5.5/lib/*" FindCounterexample.java "(x + 1)^2" "x^2 + 1"
+```
+
+Expected output:
+
+```text
+rule=(x + 1)^2 -> x^2 + 1
+status=COUNTEREXAMPLE_FOUND
+assignment=x=1
+left=4
+right=2
+```
+
+The assignment refutes the rule: the left side is `4` and the right side is `2`.
+Replace the two quoted expressions to check your own scalar arithmetic rewrite
+without assumptions. Try `"x^2 + 2*x + 1"` as the right side: the program
+reports `NO_COUNTEREXAMPLE_FOUND`, which is not a proof. The example uses a
+bounded search over scalar boundary and rational samples; unsupported input
+can yield `INCONCLUSIVE`.
+
 ## Requirements
 
 Install **JDK 25**, **Maven 3.9.9 or later in the 3.x line**, and Git. Confirm
