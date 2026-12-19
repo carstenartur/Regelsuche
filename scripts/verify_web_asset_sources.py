@@ -12,8 +12,8 @@ SOURCES = {
     'katex-0.18.11.tgz': 'a11d6ab44180c6e25a09108c6c391866d0600b49a61ef725368d567f4918ffc3',
     'cytoscape-3.35.0.jar': 'af33fb6b42d33e9106811ba81d9e9ce743e95c1240bb95299b5732db8c499867',
     'cytoscape-3.35.0.tgz': '058a81a7534777ea68dc737e9b77bd5b701e00acd9bee246245a576eeeac32e6',
-    'swagger-ui-5.32.8.jar': '58b7eb1eeb9611c41dc20a251522c34fb018fd81b9a094ae639869d643fa80c5',
-    'swagger-ui-dist-5.32.8.tgz': '064988afedf5a645906aed016079895ebe07e86cce5ba6d8942e231dd088b8cb',
+    'swagger-ui-5.36.0.jar': '12aa334cf5b1d5e97820be2135b3d13e6cfebf79ead63697d599474d93c25a7d',
+    'swagger-ui-dist-5.36.0.tgz': '685a2b38b5d6eab2dbc096a8596db11cc7409cdb671d2e3bec8f9b017d0d566b',
     'normalize.css-7.0.0.tgz': '9b48e8393565d435f57b4108cd3f659d062f6d1b007950dcb6aa846597c1435e',
     'OFL-1.1.txt': '8eea8287e5876b539670cadb82e99f9a7afddec6f6730811be1daf25d2e9bcfd',
 }
@@ -46,7 +46,7 @@ def reproduce(directory):
         'LICENSE', 'README.md', 'dist/katex.min.css', 'dist/katex.min.js', 'dist/contrib/auto-render.min.js']))
     assets.update(upstream_files(directory, 'cytoscape', '3.35.0', 'vendor/cytoscape/', [
         'LICENSE', 'README.md', 'dist/cytoscape.min.js']))
-    assets.update(upstream_files(directory, 'swagger-ui', '5.32.8', 'openapi/vendor/', [
+    assets.update(upstream_files(directory, 'swagger-ui', '5.36.0', 'openapi/vendor/', [
         'swagger-ui.css', 'swagger-ui-bundle.js', 'swagger-ui-standalone-preset.js'], [
         'LICENSE', 'NOTICE', 'swagger-ui-bundle.js.LICENSE.txt', 'swagger-ui-standalone-preset.js.LICENSE.txt']))
     with tarfile.open(directory / 'normalize.css-7.0.0.tgz') as package:
