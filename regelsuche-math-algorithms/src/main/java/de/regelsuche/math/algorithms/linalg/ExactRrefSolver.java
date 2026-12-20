@@ -36,6 +36,16 @@ public final class ExactRrefSolver {
     public static final String CERTIFICATE_SCHEMA =
         "regelsuche.exact-rref-certificate/v1";
 
+    /** Solve an inhomogeneous coefficient system without requiring a precomputed rank. */
+    public Result solveCoefficients(ExactMatrix matrix, ExactVector rhs, List<String> variables,
+                                    List<RowOrigin> origins, Budget budget) {
+        if (matrix.rowCount() != rhs.values().size() || matrix.rowCount() != origins.size()
+                || matrix.rows().getFirst().size() != variables.size()) {
+            throw new IllegalArgumentException("Equation dimensions do not match");
+        }
+        return solve(matrix, rhs, variables, origins, null, budget);
+    }
+
     public Result solve(ExactLinearSystem source, Budget budget) {
         Objects.requireNonNull(source, "source");
         return solve(source.coefficients(), source.rightHandSide(), source.variables(), source.rowOrigins(),
