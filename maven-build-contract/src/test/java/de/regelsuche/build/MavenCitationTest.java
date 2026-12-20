@@ -89,6 +89,37 @@ class MavenCitationTest {
         assertThrows(AssertionError.class, () -> verifyLinks(root, cff, archive));
     }
 
+    @Test
+    void currentCitationMetadataRetainsAiProvenance() throws Exception {
+        Path root = MavenPomTestSupport.repositoryRoot();
+        JsonNode cff = parse(new ObjectMapper(new YAMLFactory()), root.resolve("CITATION.cff"));
+        JsonNode archive = parse(new ObjectMapper(), root.resolve(".zenodo.json"));
+        JsonNode code = parse(new ObjectMapper(), root.resolve("codemeta.json"));
+        for (String text : new String[] { cff.path("abstract").asText(),
+                archive.path("notes").asText(), code.path("description").asText() }) {
+            verifyAiProvenance(text, "https://github.com/carstenartur/Regelsuche/blob/main/docs/ai-use.md");
+        }
+        verifyAiProvenance(Files.readString(root.resolve("CITATION.md")), "(docs/ai-use.md)");
+    }
+
+    @Test
+    void rejectsMissingAiProvenanceOrPolicy() {
+        String policy = "https://github.com/carstenartur/Regelsuche/blob/main/docs/ai-use.md";
+        String disclosure = "Generative AI tools contributed substantially to this project. Artifact-specific provenance is undocumented where no supporting record exists. Automated verification is not independent human review.";
+        verifyAiProvenance(disclosure + " See " + policy, policy);
+        assertThrows(AssertionError.class, () -> verifyAiProvenance(disclosure, policy));
+        assertThrows(AssertionError.class, () -> verifyAiProvenance(policy, policy));
+        assertThrows(AssertionError.class, () -> verifyAiProvenance(
+            disclosure.replace("not independent human review", "independent human review") + policy, policy));
+    }
+
+    private static void verifyAiProvenance(String text, String policy) {
+        assertTrue(text.contains("Generative AI tools contributed substantially to this project"));
+        assertTrue(text.contains("Artifact-specific provenance is undocumented where no supporting record exists"));
+        assertTrue(text.contains("Automated verification is not independent human review"));
+        assertTrue(text.contains(policy), "Missing AI-use policy link");
+    }
+
     private static void verifyLinks(Path root, JsonNode cff, JsonNode archive) throws Exception {
         Set<String> targets = new HashSet<>();
         for (JsonNode ref : archive.path("related_identifiers")) {
