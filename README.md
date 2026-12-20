@@ -5,6 +5,7 @@
 [![SBOM](https://img.shields.io/badge/SBOM-CycloneDX-informational?logo=owasp&style=flat)](https://github.com/carstenartur/Regelsuche/dependency-graph/sbom)
 [![MIT license](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![Software DOI (all versions)](https://zenodo.org/badge/DOI/10.5281/zenodo.20951899.svg)](https://doi.org/10.5281/zenodo.20951899)
+[![RRID:SCR_029478](https://img.shields.io/badge/RRID-SCR_029478-blue)](https://scicrunch.org/resolver/SCR_029478)
 
 **Last published measurement reports:**
 
@@ -42,6 +43,7 @@ with [explicit provenance](docs/demos/README.md).
 | You want to… | Start here | What you will inspect |
 | --- | --- | --- |
 | Understand a symbolic derivation | [Symbolic exploration](docs/tutorials/symbolic-exploration.md) | Rule application, a rejected input and replay; then paths in the Workbench |
+| Test a proposed rewrite | [Find a counterexample in Java](docs/java-sdk-quickstart.md#find-a-counterexample-with-one-java-file) | A concrete input where the two sides differ; no Maven or Workbench |
 | Find a formula from measurements | [Equation discovery](docs/tutorials/equation-discovery.md) | Training inputs, internal validation and predictions on new points |
 | Derive a checked computation plan | [Checked Java plans](docs/tutorials/checked-java-plans.md) | An independently verified reduction and its exact result |
 
@@ -195,6 +197,8 @@ It is not a prerequisite for the standard demo. Read the
 <a id="zitation-und-lizenz"></a>
 ## Documentation and citation
 
+SciCrunch-approved resource citation: **Regelsuche, RRID:SCR_029478** ([resource resolver](https://scicrunch.org/resolver/SCR_029478)). Include the RRID alongside the DOI of the exact software release used. The RRID identifies the resource across versions and does not imply scientific validation.
+
 | Location | Purpose |
 | --- | --- |
 | [Documentation map](docs/README.md#wo-was-liegt) | Find the software manuals, current status and reference material. |
@@ -223,3 +227,12 @@ Curator review of v2 remains pending.
 [Audio Analyzer 0.1.0](https://doi.org/10.5281/zenodo.25135591) used 0.5.5-preview.3.
 
 Regelsuche is distributed under the [MIT license](LICENSE).
+
+## AI use / Einsatz von KI
+
+Generative AI contributed substantially to the code, tests, documentation,
+mathematical derivations and manuscripts of this project. Independent expert
+review of the mathematical manuscripts is pending; automated checks are not a
+substitute. Generative KI war an Code, Tests, Dokumentation, Herleitungen und
+Manuskripten erheblich beteiligt. Eine unabhängige fachliche Begutachtung
+steht aus. Details: [AI use / Einsatz von KI](docs/ai-use.md).

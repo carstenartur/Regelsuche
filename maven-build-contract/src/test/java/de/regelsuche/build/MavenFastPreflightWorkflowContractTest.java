@@ -22,7 +22,7 @@ class MavenFastPreflightWorkflowContractTest {
     private static final String SUPPLY_CHAIN_GRAPH =
         "mvn --batch-mode --no-transfer-progress -Pfull dependency:tree@export-current-maven-dependency-graph";
     private static final List<String> AUTHORITIES = List.of(
-        "jmh-verification", "sympy-runtime-verification", "maven-product-verification",
+        "jmh-verification", "sympy-runtime-verification", "maven-product-verification", "optimization-sdk-distribution",
         "maven-git-free-verification", "maven-student-sdk-archive-qualification", "maven-polynomial-qualification",
         "maven-native-polynomial-study", "maven-typed-polynomial-study", "maven-schema-polynomial-study",
         "checked-proofs", "native-scalar-reproduction", "released-software-examples",
@@ -33,6 +33,12 @@ class MavenFastPreflightWorkflowContractTest {
         String text = Files.readString(MavenPomTestSupport.repositoryRoot().resolve(".github/workflows/gradle.yml"));
         var jobs = new ObjectMapper(new YAMLFactory()).readTree(text).path("jobs");
         verifyPrerequisites(jobs);
+    }
+
+    @Test
+    void releaseQualificationUsesTheSameCompleteAuthorityInventory() throws Exception {
+        ReleaseCiQualification.workflow(Files.readAllBytes(MavenPomTestSupport.repositoryRoot()
+            .resolve(ReleaseCiQualification.WORKFLOW)));
     }
 
     private static void verifyPrerequisites(JsonNode jobs) {
