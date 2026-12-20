@@ -10,6 +10,7 @@ import de.regelsuche.math.algorithms.scientific.KnotInteractionCandidates;
 import de.regelsuche.math.algorithms.scientific.LogIntegralEquationCandidates;
 import de.regelsuche.math.algorithms.scientific.PolynomialModulationCandidates;
 import de.regelsuche.math.algorithms.scientific.ProjectedResponseCandidates;
+import de.regelsuche.math.algorithms.scientific.CoupledSubtreeCandidates;
 import de.regelsuche.math.algorithms.scientific.NestedDecompositionCandidates;
 import de.regelsuche.math.algorithms.scientific.RecursiveStructureCandidates;
 import de.regelsuche.math.algorithms.scientific.StructureReconstructionCandidates;
@@ -31,7 +32,7 @@ public record EquationProviderPortfolio(List<Entry> entries, EquationCandidateWo
         implements EquationProviderPlan {
     private static final String VERSION = "equation-providers/v2";
 
-    public sealed interface Entry permits Bidirectional, ProjectedResponse, PolynomialModulation, AdditiveKnots, LogIntegral, KnotInteractions, DynamicSparse, Reconstruction, RecursiveStructure, NestedDecomposition, NestedChains {
+    public sealed interface Entry permits Bidirectional, ProjectedResponse, PolynomialModulation, AdditiveKnots, LogIntegral, KnotInteractions, DynamicSparse, Reconstruction, RecursiveStructure, NestedDecomposition, NestedChains, GuardedDecomposition, CoupledSubtrees {
         String name();
         EquationCandidateProvider create();
     }
@@ -50,6 +51,16 @@ public record EquationProviderPortfolio(List<Entry> entries, EquationCandidateWo
     public record NestedDecomposition() implements Entry {
         @Override public String name() { return "nested-decomposition"; }
         @Override public EquationCandidateProvider create() { return new NestedDecompositionCandidates(); }
+    }
+
+    public record GuardedDecomposition() implements Entry {
+        @Override public String name() { return "guarded-decomposition"; }
+        @Override public EquationCandidateProvider create() { return NestedDecompositionCandidates.guarded(); }
+    }
+
+    public record CoupledSubtrees() implements Entry {
+        @Override public String name() { return "coupled-subtrees"; }
+        @Override public EquationCandidateProvider create() { return new CoupledSubtreeCandidates(); }
     }
 
     public record NestedChains() implements Entry {
@@ -96,7 +107,7 @@ public record EquationProviderPortfolio(List<Entry> entries, EquationCandidateWo
     public EquationProviderPortfolio {
         entries = List.copyOf(entries);
         Objects.requireNonNull(budget, "budget");
-        if (entries.isEmpty() || entries.size() > 11) throw new IllegalArgumentException("expected one to eleven providers");
+        if (entries.isEmpty() || entries.size() > 13) throw new IllegalArgumentException("expected one to thirteen providers");
         var names = new HashSet<String>();
         for (var entry : entries) {
             if (!names.add(entry.name())) throw new IllegalArgumentException("duplicate equation provider: " + entry.name());
@@ -122,7 +133,8 @@ public record EquationProviderPortfolio(List<Entry> entries, EquationCandidateWo
         var entries = Arrays.stream(selection.split(",", -1))
                 .map(EquationProviderPortfolio::standardEntry).toList();
         boolean seriesOnly = entries.stream().allMatch(e -> e instanceof Reconstruction
-                || e instanceof RecursiveStructure || e instanceof NestedDecomposition || e instanceof NestedChains);
+                || e instanceof RecursiveStructure || e instanceof NestedDecomposition || e instanceof NestedChains
+                || e instanceof GuardedDecomposition || e instanceof CoupledSubtrees);
         return new EquationProviderPortfolio(entries, seriesOnly
                 ? EquationCandidateWorkBudget.from(EquationCandidateBudget.standard()) : standardBudget());
     }
@@ -132,6 +144,8 @@ public record EquationProviderPortfolio(List<Entry> entries, EquationCandidateWo
             case "structure-reconstruction" -> new Reconstruction();
             case "recursive-structure" -> new RecursiveStructure();
             case "nested-decomposition" -> new NestedDecomposition();
+            case "guarded-decomposition" -> new GuardedDecomposition();
+            case "coupled-subtrees" -> new CoupledSubtrees();
             case "nested-chains" -> new NestedChains();
             case "bidirectional" -> new Bidirectional(BidirectionalEquationCandidates.Limits.standard());
             case "projected-response" -> new ProjectedResponse(ProjectedResponseCandidates.Limits.standard());
@@ -173,6 +187,8 @@ public record EquationProviderPortfolio(List<Entry> entries, EquationCandidateWo
 
     private static void appendLimits(Map<String, String> fields, String prefix, Entry entry) {
         switch (entry) {
+            case GuardedDecomposition() -> { /* Fixed range probe. */ }
+            case CoupledSubtrees() -> { /* Fixed dictionary and sample. */ }
             case NestedChains() -> { /* Depth seven in this version. */ }
             case NestedDecomposition() -> { /* Versioned standard limits. */ }
             case RecursiveStructure() -> { /* Fixed intermediate searches. */ }
@@ -227,7 +243,7 @@ public record EquationProviderPortfolio(List<Entry> entries, EquationCandidateWo
         }
         try {
             int count = integer(fields, "count");
-            if (count < 1 || count > 11) throw new IllegalArgumentException("expected one to eleven providers");
+            if (count < 1 || count > 13) throw new IllegalArgumentException("expected one to thirteen providers");
             var entries = new ArrayList<Entry>(count);
             for (int i = 0; i < count; i++) entries.add(readEntry(fields, "provider" + i));
             var fit = new EquationCandidateBudget(integer(fields, "candidates"), integer(fields, "nodes"), integer(fields, "depth"),
@@ -248,6 +264,8 @@ public record EquationProviderPortfolio(List<Entry> entries, EquationCandidateWo
             case "structure-reconstruction" -> new Reconstruction();
             case "recursive-structure" -> new RecursiveStructure();
             case "nested-decomposition" -> new NestedDecomposition();
+            case "guarded-decomposition" -> new GuardedDecomposition();
+            case "coupled-subtrees" -> new CoupledSubtrees();
             case "nested-chains" -> new NestedChains();
             case "bidirectional" -> new Bidirectional(new BidirectionalEquationCandidates.Limits(integer(fields, p + "rows"),
                     integer(fields, p + "forward"), integer(fields, p + "backward"), integer(fields, p + "backwardDepth"),
