@@ -73,6 +73,27 @@ class MavenAiDisclosureContractTest {
     }
 
     @Test
+    void paperCatalogueLinksVersionBoundProvenanceAddendum() throws IOException {
+        Path root = repositoryRoot();
+        String addendum = "research/paper-ai-provenance-20261220.md";
+        verify(Files.readString(root.resolve("docs/README.md")), "docs/README.md",
+            addendum, List.of("Datierter KI-Herkunftsnachtrag"));
+        String path = "docs/" + addendum;
+        verifyFile(root, path, "../ai-use.md", List.of(
+            "Artifact-specific provenance is undocumented",
+            "Automated verification is not independent human review",
+            "Automated assistance was used to prepare parts of the software, tests and manuscript",
+            "This addendum does not revise the historical manuscripts or their archives"));
+        String markdown = Files.readString(root.resolve(path));
+        verify(markdown, path,
+            "https://github.com/carstenartur/Regelsuche/blob/5379c1da308affc20d358e0359ad9b7117258eec/paper/manuscript.md",
+            List.of());
+        verify(markdown, path,
+            "https://github.com/carstenartur/Regelsuche/blob/e9288da967555d47bb7c80bc1d4eb5b33578d6f3/paper/software-paper.md",
+            List.of());
+    }
+
+    @Test
     void rejectsDeletedDisclosureAndMissingOrWrongLink() {
         String text = AI_EN + ". [Policy](docs/ai-use.md)";
         verify(text, "fixture", POLICY, List.of(AI_EN));
