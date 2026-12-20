@@ -24,6 +24,11 @@ Dieser DOI bezeichnet v1, nicht die spätere Nachoptimierung. Die
 Die weiter unten beschriebenen synthetischen Resonanzversuche sind
 eigenständige Experimente.
 
+**KI-Herkunft:** Der [datierte Nachtrag vom 20. Dezember 2026](ai-provenance-addendum-20261220.md)
+trennt Projekt-Offenlegung, nicht belegte Einzelherkunft, Programmausführung,
+automatisierte Prüfung und unabhängige Begutachtung. Historische Berichte und
+Ergebnisse bleiben unverändert.
+
 ## Bericht und Reproduktionsanleitung erzeugen
 
 Vom Repository-Stamm mit Python, Pandoc, ReportLab, Matplotlib, Pillow und
