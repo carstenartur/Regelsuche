@@ -118,6 +118,23 @@ MAVEN_PROGRESSIVE_CONSUMERS = {
         "org.primachsenraum.regelsuche.BoundedWitnessPlanExample", NUMBER_THEORY_TESTS, DISCOVERY_RUNTIME_MODULES),
 }
 
+PROGRESSIVE_CONSUMER_OUTPUTS = (
+    ("hello-rule-java25", ("rule=hello-add-zero", "before=x + 0", "after=x", "replay=VERIFIED",
+                          "negative=REJECTED", "proof=AUTHOR_SUPPLIED_IDENTITY")),
+    ("finite-difference-domain-java25", ("outcome=CONFIRMED", "sdk.provider.artifactSha256")),
+    ("solver-adapter-java25", ("outcome=CONFIRMED", "outcome=REFUTED", "sdk.provider.artifactSha256")),
+    ("number-theory-plan-java25", ("provider=primachsenraum-number-theory-provider", "bases=[2, 3]", "2047", "falsePrimes=0", "falseCompositeDecisions=0")),
+    ("java-optimization-java25",
+     ("optimization=VERIFIED", "checked=ORIGINAL_OVERFLOW_DETECTED", "pair=VERIFIED_ONE_PASS_54")),
+    ("extension-runtime-java25", ("extension=hello", "origin=greeting-plugin", "catalog=sha256:")),
+)
+
+
+def validate_progressive_consumer_inventory() -> None:
+    names = [name for name, _ in PROGRESSIVE_CONSUMER_OUTPUTS]
+    if len(set(names)) != len(names) or set(names) != set(MAVEN_PROGRESSIVE_CONSUMERS):
+        raise RuntimeError("progressive Maven consumer inventory differs from the required outputs")
+
 
 def run(
         command: list[str],
@@ -213,71 +230,6 @@ def artifact_files(repository: Path, version: str) -> dict[str, Path]:
                 f"{module}-*-{classifier}.jar",
             )
     return artifacts
-
-
-def external_dependency_arguments(output: Path, cache: Path) -> list[str]:
-    """Use only the explicitly filtered Maven stage, never the host Maven repository."""
-    init = output / "external-dependencies.init.gradle"
-    init.write_text("""gradle.beforeProject { p ->
-    p.repositories.mavenLocal {
-        name = 'qualifiedExternalMavenDependencies'
-        url = p.uri(System.getProperty('regelsuche.externalMavenCache'))
-        content {
-            excludeGroup 'io.github.carstenartur'
-            excludeGroup 'de.regelsuche'
-        }
-    }
-}
-""", encoding="utf-8")
-    return ["--init-script", str(init), f"-Dregelsuche.externalMavenCache={cache}"]
-
-
-def execute_consumer(
-    gradle: str,
-    consumer: Path,
-    repository: Path,
-    version: str,
-    gradle_user_home: Path,
-    *,
-    external_arguments: tuple[str, ...] = (),
-) -> tuple[str, str, list[str]]:
-    environment = {"GRADLE_USER_HOME": str(gradle_user_home)}
-    properties = [
-        f"-PregelsucheRepository={repository}",
-        f"-PregelsucheVersion={version}",
-    ]
-    execution = run(
-        [
-            gradle,
-            "--no-daemon",
-            "--refresh-dependencies",
-            *external_arguments,
-            "clean",
-            "test",
-            "run",
-            *properties,
-        ],
-        consumer,
-        environment,
-    )
-    dependencies = run(
-        [
-            gradle,
-            "--no-daemon",
-            *external_arguments,
-            "dependencies",
-            "--configuration",
-            "runtimeClasspath",
-            *properties,
-        ],
-        consumer,
-        environment,
-    )
-    lowered = dependencies.lower()
-    forbidden = [
-        marker for marker in FORBIDDEN_RUNTIME_MARKERS if marker in lowered
-    ]
-    return execution, dependencies, forbidden
 
 
 def require_output(execution: str, expected: tuple[str, ...], label: str) -> None:
@@ -468,12 +420,12 @@ def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--repository-root", type=Path, default=Path.cwd())
     parser.add_argument("--published-repository", type=Path, required=True)
-    parser.add_argument("--gradle", default="gradle")
     parser.add_argument("--maven", default="mvn.cmd" if os.name == "nt" else "mvn")
     parser.add_argument("--external-maven-cache", type=Path)
     parser.add_argument("--publication-mode", choices=("CHECKOUT_OWNED_TASK_DEPENDENCIES", "MAVEN_STAGED_JAVA_ARCHIVE"),
                         default="CHECKOUT_OWNED_TASK_DEPENDENCIES")
     arguments = parser.parse_args()
+    validate_progressive_consumer_inventory()
 
     root = arguments.repository_root.resolve()
     repository = arguments.published_repository.resolve()
@@ -504,7 +456,6 @@ def main() -> int:
     if output.exists():
         shutil.rmtree(output)
     output.mkdir(parents=True)
-    external_arguments = tuple(external_dependency_arguments(output, external_cache)) if external_cache else ()
 
     version = read_version(root)
     artifacts = artifact_files(repository, version)
@@ -578,16 +529,7 @@ def main() -> int:
 
     progressive = {}
     adaptations = {}
-    for name, expected in (
-        ("hello-rule-java25", ("rule=hello-add-zero", "before=x + 0", "after=x", "replay=VERIFIED",
-                              "negative=REJECTED", "proof=AUTHOR_SUPPLIED_IDENTITY")),
-        ("finite-difference-domain-java25", ("outcome=CONFIRMED", "sdk.provider.artifactSha256")),
-        ("solver-adapter-java25", ("outcome=CONFIRMED", "outcome=REFUTED", "sdk.provider.artifactSha256")),
-        ("number-theory-plan-java25", ("provider=primachsenraum-number-theory-provider", "bases=[2, 3]", "2047", "falsePrimes=0", "falseCompositeDecisions=0")),
-        ("java-optimization-java25",
-         ("optimization=VERIFIED", "checked=ORIGINAL_OVERFLOW_DETECTED", "pair=VERIFIED_ONE_PASS_54")),
-        ("extension-runtime-java25", ("extension=hello", "origin=greeting-plugin", "catalog=sha256:")),
-    ):
+    for name, expected in PROGRESSIVE_CONSUMER_OUTPUTS:
         project = output / name
         if name == "number-theory-plan-java25":
             files = current_sdk_consumer_files(root / "examples/external-consumers" / name, version)
@@ -598,16 +540,11 @@ def main() -> int:
             adaptations[name] = json.loads(files["SDK-ADAPTATION.json"])
         else:
             shutil.copytree(root / "examples/external-consumers" / name, project)
-        if name in MAVEN_PROGRESSIVE_CONSUMERS:
-            main_class, required_tests, expected_modules = MAVEN_PROGRESSIVE_CONSUMERS[name]
-            consumer_log, dependency_log, rejected = execute_maven_starter(
-                arguments.maven, project, repository, version, output / (name + "-maven-local-repository"),
-                external_cache=external_cache, main_class=main_class,
-                required_tests=required_tests, expected_modules=expected_modules)
-        else:
-            consumer_log, dependency_log, rejected = execute_consumer(
-                arguments.gradle, project, repository, version, output / (name + "-gradle-cache"),
-                external_arguments=external_arguments)
+        main_class, required_tests, expected_modules = MAVEN_PROGRESSIVE_CONSUMERS[name]
+        consumer_log, dependency_log, rejected = execute_maven_starter(
+            arguments.maven, project, repository, version, output / (name + "-maven-local-repository"),
+            external_cache=external_cache, main_class=main_class,
+            required_tests=required_tests, expected_modules=expected_modules)
         require_output(consumer_log, expected, name)
         if rejected:
             raise RuntimeError(f"{name} has forbidden runtime dependencies: {rejected}")
@@ -647,7 +584,7 @@ def main() -> int:
         "generatedStarter": generated_manifest,
         "progressiveConsumers": progressive,
         "progressiveConsumerBuildTools": {
-            name: "MAVEN" if name in MAVEN_PROGRESSIVE_CONSUMERS else "GRADLE"
+            name: "MAVEN"
             for name in progressive
         },
         "consumerBuildAdaptations": adaptations,
