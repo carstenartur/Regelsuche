@@ -10,6 +10,7 @@ import de.regelsuche.math.algorithms.scientific.KnotInteractionCandidates;
 import de.regelsuche.math.algorithms.scientific.LogIntegralEquationCandidates;
 import de.regelsuche.math.algorithms.scientific.PolynomialModulationCandidates;
 import de.regelsuche.math.algorithms.scientific.ProjectedResponseCandidates;
+import de.regelsuche.math.algorithms.scientific.StructureReconstructionCandidates;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashSet;
@@ -28,9 +29,15 @@ public record EquationProviderPortfolio(List<Entry> entries, EquationCandidateWo
         implements EquationProviderPlan {
     private static final String VERSION = "equation-providers/v2";
 
-    public sealed interface Entry permits Bidirectional, ProjectedResponse, PolynomialModulation, AdditiveKnots, LogIntegral, KnotInteractions, DynamicSparse {
+    public sealed interface Entry permits Bidirectional, ProjectedResponse, PolynomialModulation, AdditiveKnots, LogIntegral, KnotInteractions, DynamicSparse, Reconstruction {
         String name();
         EquationCandidateProvider create();
+    }
+
+    /** Fixed versioned dictionary. The plan supplies the shared evaluation limits. */
+    public record Reconstruction() implements Entry {
+        @Override public String name() { return "structure-reconstruction"; }
+        @Override public EquationCandidateProvider create() { return new StructureReconstructionCandidates(); }
     }
 
     public record Bidirectional(BidirectionalEquationCandidates.Limits limits) implements Entry {
@@ -72,7 +79,7 @@ public record EquationProviderPortfolio(List<Entry> entries, EquationCandidateWo
     public EquationProviderPortfolio {
         entries = List.copyOf(entries);
         Objects.requireNonNull(budget, "budget");
-        if (entries.isEmpty() || entries.size() > 7) throw new IllegalArgumentException("expected one to seven providers");
+        if (entries.isEmpty() || entries.size() > 8) throw new IllegalArgumentException("expected one to eight providers");
         var names = new HashSet<String>();
         for (var entry : entries) {
             if (!names.add(entry.name())) throw new IllegalArgumentException("duplicate equation provider: " + entry.name());
@@ -92,6 +99,10 @@ public record EquationProviderPortfolio(List<Entry> entries, EquationCandidateWo
     /** "portfolio" keeps its original five entries; explicit comma lists retain the supplied order. */
     public static EquationProviderPortfolio named(String names) {
         Objects.requireNonNull(names, "names");
+        if (names.equals("structure-reconstruction")) {
+            return new EquationProviderPortfolio(List.of(new Reconstruction()),
+                    EquationCandidateWorkBudget.from(EquationCandidateBudget.standard()));
+        }
         String selection = names.equals("portfolio")
                 ? "bidirectional,projected-response,polynomial-modulation,additive-knots,log-integral" : names;
         if (selection.length() > 256) throw new IllegalArgumentException("provider selection too large");
@@ -101,6 +112,7 @@ public record EquationProviderPortfolio(List<Entry> entries, EquationCandidateWo
 
     private static Entry standardEntry(String name) {
         return switch (name) {
+            case "structure-reconstruction" -> new Reconstruction();
             case "bidirectional" -> new Bidirectional(BidirectionalEquationCandidates.Limits.standard());
             case "projected-response" -> new ProjectedResponse(ProjectedResponseCandidates.Limits.standard());
             case "polynomial-modulation" -> new PolynomialModulation(PolynomialModulationCandidates.Limits.standard());
@@ -141,6 +153,7 @@ public record EquationProviderPortfolio(List<Entry> entries, EquationCandidateWo
 
     private static void appendLimits(Map<String, String> fields, String prefix, Entry entry) {
         switch (entry) {
+            case Reconstruction() -> { /* No provider-local settings. */ }
             case Bidirectional(var l) -> append(fields, prefix,
                     new String[]{"rows", "forward", "backward", "backwardDepth", "matches", "proposals", "localGeneration"},
                     l.maxRows(), l.maxForward(), l.maxBackward(), l.backwardDepth(), l.maxMatches(), l.maxProposals(), l.maxEvaluations());
@@ -191,7 +204,7 @@ public record EquationProviderPortfolio(List<Entry> entries, EquationCandidateWo
         }
         try {
             int count = integer(fields, "count");
-            if (count < 1 || count > 7) throw new IllegalArgumentException("expected one to seven providers");
+            if (count < 1 || count > 8) throw new IllegalArgumentException("expected one to eight providers");
             var entries = new ArrayList<Entry>(count);
             for (int i = 0; i < count; i++) entries.add(readEntry(fields, "provider" + i));
             var fit = new EquationCandidateBudget(integer(fields, "candidates"), integer(fields, "nodes"), integer(fields, "depth"),
@@ -209,6 +222,7 @@ public record EquationProviderPortfolio(List<Entry> entries, EquationCandidateWo
     private static Entry readEntry(Map<String, String> fields, String key) {
         String p = key + ".";
         return switch (required(fields, key)) {
+            case "structure-reconstruction" -> new Reconstruction();
             case "bidirectional" -> new Bidirectional(new BidirectionalEquationCandidates.Limits(integer(fields, p + "rows"),
                     integer(fields, p + "forward"), integer(fields, p + "backward"), integer(fields, p + "backwardDepth"),
                     integer(fields, p + "matches"), integer(fields, p + "proposals"), number(fields, p + "localGeneration")));

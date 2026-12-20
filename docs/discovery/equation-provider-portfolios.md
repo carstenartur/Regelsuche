@@ -14,16 +14,16 @@ erhalten; kein Profil aktiviert die Provider automatisch.
 
 `EquationProviderPlan.named(...)` akzeptiert `none`, `bidirectional`,
 `projected-response`, `polynomial-modulation`, `additive-knots`, `log-integral`,
-`knot-interactions` und `dynamic-sparse` sowie Kommalisten ohne Wiederholungen. `portfolio` wählt
+`knot-interactions`, `dynamic-sparse` und `structure-reconstruction` sowie Kommalisten ohne Wiederholungen. `portfolio` wählt
 weiterhin die bisherigen fünf Anbieter in der genannten Reihenfolge, ohne
-Knickprodukte und dynamisches Wörterbuch. Unbekannte Namen, leere Einträge und Wiederholungen werden
+Knickprodukte, dynamisches Wörterbuch und Strukturrekonstruktion. Unbekannte Namen, leere Einträge und Wiederholungen werden
 abgewiesen. Die Reihenfolge bleibt Teil der Konfiguration.
 
 Die Namen `none` und `bidirectional` erzeugen weiterhin den unveränderten
 dreikomponentigen `EquationProviderConfiguration`-Record mit seiner v1-Identität.
 Die neuen Konfigurationen verwenden `EquationProviderPortfolio` und typisierte
 Einträge `Bidirectional`, `ProjectedResponse`, `PolynomialModulation`,
-`AdditiveKnots`, `LogIntegral`, `KnotInteractions` und `DynamicSparse`. Jeder Eintrag übernimmt den vollständigen
+`AdditiveKnots`, `LogIntegral`, `KnotInteractions`, `DynamicSparse` und `Reconstruction`. Mit Ausnahme der fest versionierten Strukturrekonstruktion übernimmt jeder Eintrag den vollständigen
 bestehenden `Limits`-Record des Kernanbieters.
 
 | Anbieter | Eigene Standardgrenzen je Aufruf |
@@ -34,6 +34,7 @@ bestehenden `Limits`-Record des Kernanbieters.
 | Additive Knicke | 12 Knoten je Spalte, 4 Terme, 16 Vorschläge, 2 Mio. lokale Vorverarbeitungseinheiten |
 | Knickprodukte | 6 Knoten je Spalte, 4 Produktterme, 8 QR-Vorauswahlen je Schritt, 8 Vorschläge, 2 Mio. lokale Vorverarbeitungseinheiten |
 | Log-Integral | 512 Zeilen, 64 Strukturen, 8 Vorschläge, 300.000 Vorverarbeitungseinheiten, 20.000 primitive Arbeitseinheiten, je 2 Mio. Knotenauswertungen und lineare Algebraeinheiten |
+| Strukturrekonstruktion | 16 bis 1.024 Beobachtungen, bis zu acht Eingaben, Chebyshev-Grad bis 18, QR-Designs mit maximal 48 Spalten, bis zu 16 Vorschläge |
 | Dynamisches Wörterbuch | 96 Zeilen, 256 Spalten, 4 Sparse-Terme, 2 Wachstumsrunden, 24 Vorschläge, 5 Mio. instrumentierte Knotenoperationen und 20 Mio. getrennte dimensionsbasierte Algebraeinheiten |
 
 Knickprodukte verbinden jeweils zwei verschiedene Eingangsachsen. Im
@@ -44,7 +45,15 @@ Konkurrenz um das begrenzte Budget
 gegenüber. Das rechtfertigt eine ausdrückliche zusätzliche Option. Es ist kein
 vollständiges Tensorverfahren und keine Qualifikation für neue Wettbewerbswerte.
 
-Der neue Portfolio-Standard stellt **gemeinsam** 768 Kandidaten und 150 Mio.
+Die [Strukturrekonstruktion](../research/structure-reconstruction-20261220/README.md)
+verwendet einzeln das im Vergleich eingesetzte `EquationCandidateBudget.standard()`
+mit 63 Knoten, Tiefe 12, 12 Parametern, 20 Iterationen und je 20 Millionen
+Einheiten für Erzeugung und Fit. Über `--provider structure-reconstruction`
+oder `EquationProviderPlan.named("structure-reconstruction")` wird nur diese
+zusätzliche Quelle aktiviert. Die normale Suche läuft weiterhin. Die Messwerte
+müssen zu einer Antwortfläche gehören. Gruppierte Aufrufe werden abgewiesen.
+
+Der Portfolio-Standard für Kombinationen stellt **gemeinsam** 768 Kandidaten und 150 Mio.
 Fit-Knotenauswertungen bereit. Die Strukturobergrenzen sind 512 Knoten, Tiefe 24
 und 32 Parameter; der Fitter erhält höchstens 24 Iterationen. Die Population
 beträgt 64, die optionale rekursive Grenze 6 Generationen, der Seed 4721.
@@ -59,7 +68,7 @@ Details und Grenzen stehen im [Interaktionsvertrag](../research/hybridsr-interac
 
 Die zusätzliche gemeinsame Generationszulage beträgt 20 Mio. Operationen der
 Einheit `formula-nodes-and-scalar-transforms/v1`. Der bidirektionale Anbieter
-und das dynamische Wörterbuch instrumentieren diese Einheit. Die anderen Anbieter besitzen weiterhin ihre
+und das dynamische Wörterbuch instrumentieren diese Einheit. Die Strukturrekonstruktion reserviert konservative Kontingente für Ausdrücke und skalare Transformationen. Die begrenzten QR-Zerlegungen werden separat durch die Dimensionen beschränkt. Die anderen Anbieter besitzen weiterhin ihre
 eigenen begrenzten Vorverarbeitungsrechnungen; diese werden nicht in die
 gemeinsame Generationszahl umetikettiert. Eine gemeinsame Generationszahl null
 behauptet daher keine Vorverarbeitungsarbeit null. `withBudget(...)` verändert

@@ -147,4 +147,15 @@ class EquationProviderPortfolioTest {
         for (int i = 0; i < rows; i++) result[i][0] = .25 + 2.0 * i / rows;
         return result;
     }
+
+    @Test void reconstructionIsExplicitAndRoundTripsInTheSdkPlan() {
+        var plan = EquationProviderPlan.named("structure-reconstruction");
+        assertEquals(plan, EquationProviderPlan.parse(plan.canonical()));
+        assertEquals("structure_reconstruction_v1", plan.providers().getFirst().id());
+        assertTrue(plan.providers().getFirst().requiresSingleSeries());
+        assertEquals(EquationCandidateBudget.standard(), plan.budget().fitting());
+        assertEquals(5, EquationProviderPlan.named("portfolio").providers().size());
+        var combined = EquationProviderPlan.named("structure-reconstruction,log-integral");
+        assertEquals(combined, EquationProviderPlan.parse(combined.canonical()));
+    }
 }

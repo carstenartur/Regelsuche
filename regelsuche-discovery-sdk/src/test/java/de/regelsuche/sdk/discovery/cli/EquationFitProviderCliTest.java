@@ -40,6 +40,14 @@ class EquationFitProviderCliTest {
         assertWorkAndResult(report);
     }
 
+    @Test void reconstructionReportsItsBoundConfigurationAndGenerationWork() throws Exception {
+        String report = invoke("structure-reconstruction");
+        var plan = EquationProviderPlan.named("structure-reconstruction");
+        assertTrue(report.contains("PROVIDER_CONFIGURATION\t" + plan.canonical()));
+        assertTrue(report.contains("PROVIDER_GENERATION_1\tstructure_reconstruction_v1\tlocal-series/v1"));
+        assertWorkAndResult(report);
+    }
+
     private static String invoke(String provider) throws Exception {
         var input = new ByteArrayOutputStream();
         try (var matrix = new DataOutputStream(input)) {
