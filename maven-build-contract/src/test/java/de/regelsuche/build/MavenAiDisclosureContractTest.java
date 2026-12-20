@@ -52,6 +52,27 @@ class MavenAiDisclosureContractTest {
     }
 
     @Test
+    void silverboxEntryLinksDatedProvenanceWithoutChangingHistoricalClaims() throws IOException {
+        Path root = repositoryRoot();
+        String directory = "docs/research/silverbox/";
+        String addendum = "ai-provenance-addendum-20261220.md";
+        verify(Files.readString(root.resolve(directory + "README.md")),
+            directory + "README.md", addendum, List.of("KI-Herkunft:"));
+        verifyFile(root, directory + addendum, "../../ai-use.md", List.of(
+            "Artifact-specific provenance is undocumented",
+            "This is a statement about execution, not about development or manuscript authorship",
+            "Automated verification is not independent human review",
+            "not peer reviewed", "does not change any published DOI metadata"));
+        String markdown = Files.readString(root.resolve(directory + addendum));
+        for (String report : List.of("technical-report-v1.md", "technical-report-v2.md",
+                "technical-report-v2.1.md")) {
+            verify(markdown, addendum, report, List.of());
+            assertTrue(Files.isRegularFile(root.resolve(directory + report)),
+                () -> "Missing historical report " + report);
+        }
+    }
+
+    @Test
     void rejectsDeletedDisclosureAndMissingOrWrongLink() {
         String text = AI_EN + ". [Policy](docs/ai-use.md)";
         verify(text, "fixture", POLICY, List.of(AI_EN));
