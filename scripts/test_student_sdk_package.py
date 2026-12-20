@@ -293,7 +293,7 @@ def qualify_staged_archive(staged, version, candidate, evidence):
             subprocess.run(
                 [sys.executable, '-B', str(root / 'scripts/verify-student-java-sdk-consumer.py'),
                  '--repository-root', str(root), '--published-repository', str(consumer_repository),
-                 '--gradle', str(root / 'gradlew'), '--publication-mode', 'MAVEN_STAGED_JAVA_ARCHIVE',
+                 '--publication-mode', 'MAVEN_STAGED_JAVA_ARCHIVE',
                  '--external-maven-cache', str(external_cache)],
                 cwd=root, stdout=log, stderr=subprocess.STDOUT, check=True)
         report_path = root / 'build/reports/student-java-sdk/consumer-report.json'
