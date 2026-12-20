@@ -34,7 +34,11 @@ class MavenParallelVerificationWorkflowContractTest {
       .enable(StreamReadFeature.STRICT_DUPLICATE_DETECTION).build());
   private static final String PLAYWRIGHT_VERSION = "1.65.2";
   private static final String FULL_MAVEN_COMMAND =
-      "mvn --batch-mode --no-transfer-progress -Pfull,sdk-release,web-workbench-image verify";
+      "mvn --batch-mode --no-transfer-progress -Pfull,web-workbench-image verify";
+  private static final String SDK_DISTRIBUTION_AUTHORITY = "optimization-sdk-distribution";
+  private static final String SDK_DISTRIBUTION_COMMAND =
+      "mvn --batch-mode --no-transfer-progress -Psdk-release -pl maven-build-contract"
+          + " -Dtest=MavenOptimizationSdkDistributionTest,MavenOptimizationSdkBuildIsolationTest test";
   private static final String GIT_FREE_AUTHORITY = "maven-git-free-verification";
   private static final String FULL_CACHE_SETUP =
       "${{ steps.full-reactor-cache.outputs.cache-matched-key == '' && 'maven' || '' }}";
@@ -46,7 +50,8 @@ class MavenParallelVerificationWorkflowContractTest {
   private static final String MAVEN_COVERAGE_ROOT = "regelsuche.coverage.mavenEvidenceRoot";
 
   private static final Set<String> SHOWCASE_AUTHORITIES = Set.of(
-      "preflight-contracts", "maven-product-verification", "jmh-verification", "sympy-runtime-verification");
+      "preflight-contracts", "maven-product-verification", "jmh-verification", "sympy-runtime-verification",
+      SDK_DISTRIBUTION_AUTHORITY);
   private static final Set<String> REQUIRED_ROUTINE_AUTHORITIES = Set.of(
       GIT_FREE_AUTHORITY,
       "typed-external-polynomial-comparison", "checked-proofs", "native-scalar-reproduction",
@@ -234,8 +239,8 @@ class MavenParallelVerificationWorkflowContractTest {
         "org.codehaus.mojo:exec-maven-plugin:3.5.0:java"));
     assertTrue(maven.contains(FULL_MAVEN_COMMAND),
         "the complete checkout reactor must also run the Web Workbench image suite");
-    assertFalse(maven.contains("-Pfull,web-workbench-image"),
-        "Web Workbench must not rerun the upstream reactor");
+    assertFalse(maven.contains("sdk-release"),
+        "SDK reproducibility must run in its required independent authority");
     assertTrue(maven.contains("needs: preflight-contracts"),
         "Maven must begin concurrently rather than wait for another authority");
     assertFalse(maven.contains("actions/download-artifact@"),
@@ -603,6 +608,45 @@ class MavenParallelVerificationWorkflowContractTest {
     assertEquals("true", directChildText(selector, "failIfNoSpecifiedTests"));
     assertEquals("true", directChildText(directChild(selector, "systemPropertyVariables"),
         "regelsuche.tests.requireWorkbenchImageReport"));
+  }
+
+  @Test
+  void optimizationSdkReproductionIsAnIndependentRequiredAuthority() throws IOException {
+    var jobs = YAML.readTree(repositoryRoot().resolve(".github/workflows/gradle.yml").toFile())
+        .required("jobs");
+    var sdk = jobs.path(SDK_DISTRIBUTION_AUTHORITY);
+    assertFalse(sdk.isMissingNode(), "SDK reproducibility must leave the serial product critical path");
+    assertEquals("preflight-contracts", sdk.path("needs").asText());
+    assertEquals(jobs.required("maven-product-verification").required("if"), sdk.required("if"),
+        "the separate authority must preserve both routine and showcase coverage");
+    assertFalse(sdk.has("continue-on-error"));
+    var steps = sdk.required("steps");
+    var checkout = steps.valueStream().filter(step -> step.path("uses").asText().startsWith("actions/checkout@"))
+        .findFirst().orElseThrow();
+    assertFalse(checkout.path("with").has("ref"),
+        "qualification must use the same event/test-merge revision as the product authority");
+    var commands = steps.valueStream().filter(step -> step.has("run")).toList();
+    assertEquals(1, commands.size(), "one Maven invocation must retain all three bound qualification phases");
+    assertEquals(SDK_DISTRIBUTION_COMMAND, commands.getFirst().required("run").asText().strip());
+    assertFalse(commands.getFirst().has("if"));
+    assertFalse(commands.getFirst().has("continue-on-error"));
+    var upload = steps.valueStream()
+        .filter(step -> step.path("uses").asText().startsWith("actions/upload-artifact@"))
+        .findFirst().orElseThrow();
+    assertEquals("${{ always() && !cancelled() }}", upload.required("if").asText());
+    assertEquals(SDK_DISTRIBUTION_AUTHORITY, upload.required("with").required("name").asText());
+    assertEquals("maven-build-contract/target/surefire-reports/**", upload.required("with").required("path").asText());
+    assertEquals("error", upload.required("with").required("if-no-files-found").asText());
+    assertRequiredAuthorities(jobs);
+
+    var removed = (ObjectNode) jobs.deepCopy();
+    removed.remove(SDK_DISTRIBUTION_AUTHORITY);
+    assertThrows(AssertionError.class, () -> assertRequiredAuthorities(removed));
+    var weakened = (ObjectNode) jobs.deepCopy();
+    var rejection = (ObjectNode) rejectionStep(weakened.required("verification"));
+    rejection.put("if", rejection.required("if").asText().replace(
+        " || needs.optimization-sdk-distribution.result != 'success'", ""));
+    assertThrows(AssertionError.class, () -> assertRequiredAuthorities(weakened));
   }
 
   @Test

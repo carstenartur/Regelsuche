@@ -34,7 +34,8 @@ final class StudentSdkPinnedConsumer {
 
     private StudentSdkPinnedConsumer() {}
 
-    static Map<String, byte[]> files(Path source) throws IOException {
+    static Map<String, byte[]> files(Path source, String version) throws IOException {
+        require(version.matches("[0-9]+\\.[0-9]+\\.[0-9]+(?:-SNAPSHOT)?"), "SDK version must be a product version");
         byte[] manifestBytes = Files.readAllBytes(source.resolve("SOURCE.json"));
         var manifest = JSON.readTree(manifestBytes);
         require(COMMIT.equals(manifest.path("commit").textValue())
@@ -63,9 +64,21 @@ final class StudentSdkPinnedConsumer {
         actual.put("build.gradle", adapted);
         actual.put("upstream-build.gradle", original);
         actual.put("SOURCE.json", manifestBytes);
+        String template = new String(resource("student-sdk-number-theory-pom.xml"), StandardCharsets.UTF_8);
+        for (String marker : List.of("@SDK_VERSION@", "@SDK_SNAPSHOTS@")) {
+            require(template.contains(marker) && template.indexOf(marker) == template.lastIndexOf(marker),
+                "pinned consumer Maven template has an invalid version contract");
+        }
+        actual.put("pom.xml", template.replace("@SDK_VERSION@", version)
+            .replace("@SDK_SNAPSHOTS@", Boolean.toString(version.endsWith("-SNAPSHOT"))).getBytes(StandardCharsets.UTF_8));
+        actual.put("MAVEN.md", resource("student-sdk-number-theory-maven.md"));
         var receipt = new TreeMap<String, Object>();
         receipt.put("schema", "regelsuche.external-consumer-sdk-adaptation/v1");
-        receipt.put("adaptationId", "discovery-scoped-proof-runtime-contract/v5");
+        receipt.put("adaptationId", "discovery-maven-consumer/v6");
+        receipt.put("buildTool", "MAVEN");
+        receipt.put("sdkVersion", version);
+        receipt.put("generatedFilesSha256", new TreeMap<>(Map.of(
+            "pom.xml", sha256(actual.get("pom.xml")), "MAVEN.md", sha256(actual.get("MAVEN.md")))));
         receipt.put("upstreamRepository", REPOSITORY);
         receipt.put("upstreamCommit", COMMIT);
         receipt.put("upstreamBuildGitBlob", expected.get("build.gradle"));
@@ -74,10 +87,17 @@ final class StudentSdkPinnedConsumer {
         receipt.put("addedRuntimeModules", ADDITIONS);
         receipt.put("sdkGroupId", "io.github.carstenartur");
         receipt.put("sourceManifestMeaning",
-            "SOURCE.json identifies the upstream baseline, not the adapted build.gradle; original build retained as upstream-build.gradle");
+            "SOURCE.json identifies the upstream baseline, not the adapted build.gradle or generated Maven files; original build retained as upstream-build.gradle");
         receipt.put("unchangedFiles", expected.keySet().stream().filter(name -> !name.equals("build.gradle")).toList());
         actual.put("SDK-ADAPTATION.json", canonicalJson(receipt));
         return actual;
+    }
+
+    private static byte[] resource(String name) throws IOException {
+        try (var input = StudentSdkPinnedConsumer.class.getResourceAsStream("/" + name)) {
+            require(input != null, "missing pinned consumer Maven resource: " + name);
+            return input.readAllBytes();
+        }
     }
 
     private static byte[] adapt(byte[] original) throws IOException {
