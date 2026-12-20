@@ -348,7 +348,7 @@ beschreiben die Herkunft; sie begründen keinen weiteren allgemeinen Ausbau.
 - **Befund.** Die gezielten Portfolio-, Codec- und CLI-Kontrollen prüfen echte Aufrufe aller fünf Quellen, kanonischen Transport, lokale Abschaltung und gruppierte Datengrenzen. Eine gegen den ursprünglichen Codec erzeugte v1-Fixture bleibt bytegleich. Die unabhängige Reviewprobe bestätigt zusätzlich 1.003 unveränderte Bytes eines nichtleeren v1-Berichts einschließlich Generatorbelegen und verbrauchter Arbeit. Die frühere Qualitätsbelege der einzelnen Quellen werden nicht zu einem neuen gemeinsamen Leistungswert addiert.
 - **Folgerung.** Explizite optionale Integration. Das neue Portfolio besitzt ein gemeinsames Fitlimit von 150 Millionen Knotenbewertungen; lokale Vorverarbeitungseinheiten bleiben getrennt. Bestehende `none`- und `bidirectional`-Standards ändern sich nicht. Größere Strukturgrenzen und zusätzliche Quellen benötigen eigene Qualitäts- und Kostenvergleiche.
 
-- [`EquationProviderPortfolio.java`](../../regelsuche-discovery/src/main/java/de/regelsuche/discovery/scientific/EquationProviderPortfolio.java#L29) <!-- strategy-code: regelsuche-discovery/src/main/java/de/regelsuche/discovery/scientific/EquationProviderPortfolio.java | public record EquationProviderPortfolio(List<Entry> entries, EquationCandidateWorkBudget budget) -->
+- [`EquationProviderPortfolio.java`](../../regelsuche-discovery/src/main/java/de/regelsuche/discovery/scientific/EquationProviderPortfolio.java#L30) <!-- strategy-code: regelsuche-discovery/src/main/java/de/regelsuche/discovery/scientific/EquationProviderPortfolio.java | public record EquationProviderPortfolio(List<Entry> entries, EquationCandidateWorkBudget budget) -->
 - [`EquationProviderPortfolioTest.java`](../../regelsuche-discovery/src/test/java/de/regelsuche/discovery/scientific/EquationProviderPortfolioTest.java#L27) <!-- strategy-code: regelsuche-discovery/src/test/java/de/regelsuche/discovery/scientific/EquationProviderPortfolioTest.java | class EquationProviderPortfolioTest { -->
 
 ## Strukturrekonstruktion aus lokalen Reihen und gemischten Ableitungen
@@ -372,6 +372,16 @@ beschreiben die Herkunft; sie begründen keinen weiteren allgemeinen Ausbau.
 
 - [`RecursiveStructureCandidates.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/RecursiveStructureCandidates.java#L23) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/RecursiveStructureCandidates.java | public final class RecursiveStructureCandidates implements EquationCandidateProvider { -->
 - [`RecursiveStructureCandidatesTest.java`](../../regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/RecursiveStructureCandidatesTest.java#L13) <!-- strategy-code: regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/RecursiveStructureCandidatesTest.java | class RecursiveStructureCandidatesTest { -->
+
+## Verschachtelte mehrdimensionale Zerlegung und Umkehrketten
+
+- **Hypothese.** Der Fehler einer nur teilweise invertierten Antwort ist ein unzuverlässiges Ausschlusskriterium. Getrennte Suchpfade und eine systematische Suche nach äußeren Funktionsketten könnten zusätzliche innere Formeln erreichen.
+- **Umsetzungsstand.** Die optionalen Quellen `nested-decomposition` und `nested-chains` rekonstruieren portable Formelbäume auf der ursprünglichen Antwortskala.
+- **Befund.** Im [gepaarten Versuch](nested-decomposition-20261221/README.md) liefert die getrennte Suche bei den 444 bisherigen Problemfällen sieben passende Rohvorschläge auf Fallebene. Nach dem gemeinsamen Fit bleiben fünf Fälle. Die Kettensuche erreicht auf einem zusätzlichen synthetischen Test auch sieben äußere Operationen.
+- **Folgerung.** Beide Verfahren bleiben explizit zuschaltbar. Die Tiefenangabe begrenzt die Suche und garantiert keine vollständige Zerlegung.
+
+- [`NestedDecompositionCandidates.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/NestedDecompositionCandidates.java#L23) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/NestedDecompositionCandidates.java | public final class NestedDecompositionCandidates implements EquationCandidateProvider { -->
+- [`NestedDecompositionCandidatesTest.java`](../../regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/NestedDecompositionCandidatesTest.java#L15) <!-- strategy-code: regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/NestedDecompositionCandidatesTest.java | class NestedDecompositionCandidatesTest { -->
 
 ## Anpassungsbasierter Austausch zwischen Formelanbietern
 
