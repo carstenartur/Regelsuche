@@ -2,6 +2,10 @@
 
 If you use **Regelsuche** in research, teaching, software-engineering studies, mathematical exploration, or derived tools, please cite the archived software release and the repository.
 
+## Research Resource Identifier
+
+SciCrunch-approved resource citation: **Regelsuche, RRID:SCR_029478** ([resource resolver](https://scicrunch.org/resolver/SCR_029478)). Include the RRID alongside the DOI of the exact software release used. The RRID identifies the resource across versions and does not imply scientific validation.
+
 ## Archived software
 
 The [software concept DOI](https://doi.org/10.5281/zenodo.20951899) covers all
