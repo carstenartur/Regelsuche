@@ -91,7 +91,7 @@ class SdkPackageTest(unittest.TestCase):
                 self.assertEqual(b'fixture', archive.read(prefix + f'docs/research/{name}.md'))
             for example in package.EXAMPLES:
                 if example == 'number-theory-plan-java25':
-                    derived = package.current_sdk_consumer_files(self.root / 'examples/external-consumers' / example)
+                    derived = package.current_sdk_consumer_files(self.root / 'examples/external-consumers' / example, self.version)
                     for name, data in derived.items():
                         self.assertEqual(data, archive.read(prefix + f'examples/external-consumers/{example}/{name}'))
                 else:
@@ -304,7 +304,8 @@ def qualify_staged_archive(staged, version, candidate, evidence):
             raise ValueError('consumer report does not identify the filtered external dependency source')
         if report.get('externalConsumerBuildTool') != 'MAVEN':
             raise ValueError('maintained Discovery consumer must be qualified through Maven')
-        for name in ('hello-rule-java25', 'finite-difference-domain-java25', 'solver-adapter-java25'):
+        for name in ('hello-rule-java25', 'finite-difference-domain-java25', 'solver-adapter-java25',
+                     'extension-runtime-java25', 'java-optimization-java25', 'number-theory-plan-java25'):
             if report.get('progressiveConsumerBuildTools', {}).get(name) != 'MAVEN':
                 raise ValueError(f'{name} must be qualified through Maven')
             if report.get('progressiveConsumers', {}).get(name) != 'success':

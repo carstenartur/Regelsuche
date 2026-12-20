@@ -80,6 +80,29 @@ SOLVER_ADAPTER_TESTS = frozenset((
     ("example.FactorProposalDomainTest", "noCounterexampleDoesNotAuthorizeWrongSolverOutput"),
 ))
 
+EXTENSION_RUNTIME_MODULES = frozenset((
+    "regelsuche-core", "regelsuche-extension-api", "regelsuche-extension-runtime",
+))
+EXTENSION_RUNTIME_TESTS = frozenset((
+    ("example.ExtensionRuntimeConsumerTest", "classpathPluginContributesTypedExtensionWithStableReloadIdentity"),
+))
+
+OPTIMIZATION_RUNTIME_MODULES = frozenset((
+    "regelsuche-core", "regelsuche-egraph", "regelsuche-search", "regelsuche-validation",
+    "regelsuche-measurement-core", "regelsuche-math-algorithms", "regelsuche-optimization-sdk",
+))
+OPTIMIZATION_TESTS = frozenset((
+    ("example.JavaOptimizationTest", "replaysOriginalOptimizationExamples"),
+))
+
+NUMBER_THEORY_TESTS = frozenset((
+    ("org.primachsenraum.regelsuche.BoundedMillerRabinPlanProviderTest", "findsAndExhaustivelyCertifiesBasesTwoAndThree"),
+    ("org.primachsenraum.regelsuche.BoundedMillerRabinPlanProviderTest", "independentlyRechecksThePublishedFinitePlan"),
+    ("org.primachsenraum.regelsuche.BoundedMillerRabinPlanProviderTest", "acceptsAPrimeThatEqualsOneOfTheConfiguredBases"),
+    ("org.primachsenraum.regelsuche.BoundedMillerRabinPlanProviderTest", "exposesBudgetExhaustionWithoutACertificate"),
+    ("org.primachsenraum.regelsuche.BoundedMillerRabinPlanProviderTest", "providerLoadsThroughTheExternalSpi"),
+))
+
 # Main class, exact executed JUnit identities, and exact SDK module boundary.
 MAVEN_PROGRESSIVE_CONSUMERS = {
     "hello-rule-java25": ("example.HelloRule", HELLO_RULE_TESTS, HELLO_RULE_RUNTIME_MODULES),
@@ -87,6 +110,12 @@ MAVEN_PROGRESSIVE_CONSUMERS = {
         "example.FiniteDifferenceDomain", FINITE_DIFFERENCE_TESTS, DISCOVERY_RUNTIME_MODULES),
     "solver-adapter-java25": (
         "example.FactorProposalDomain", SOLVER_ADAPTER_TESTS, DISCOVERY_RUNTIME_MODULES),
+    "extension-runtime-java25": (
+        "example.Main", EXTENSION_RUNTIME_TESTS, EXTENSION_RUNTIME_MODULES),
+    "java-optimization-java25": (
+        "example.JavaOptimization", OPTIMIZATION_TESTS, OPTIMIZATION_RUNTIME_MODULES),
+    "number-theory-plan-java25": (
+        "org.primachsenraum.regelsuche.BoundedWitnessPlanExample", NUMBER_THEORY_TESTS, DISCOVERY_RUNTIME_MODULES),
 }
 
 
@@ -561,7 +590,7 @@ def main() -> int:
     ):
         project = output / name
         if name == "number-theory-plan-java25":
-            files = current_sdk_consumer_files(root / "examples/external-consumers" / name)
+            files = current_sdk_consumer_files(root / "examples/external-consumers" / name, version)
             for relative, data in files.items():
                 target = project / relative
                 target.parent.mkdir(parents=True, exist_ok=True)
@@ -648,11 +677,12 @@ def main() -> int:
         "- Hello-rule consumer: `hello-rule-java25` (Maven)\n"
         "- Finite-difference consumer: `finite-difference-domain-java25` (Maven)\n"
         "- Solver-adapter consumer: `solver-adapter-java25` (Maven)\n"
-        "- Primachsenraum: verified upstream snapshot with documented current-SDK build inventory adaptation; see `number-theory-plan-java25/SDK-ADAPTATION.json`.\n"
+        "- Primachsenraum: Maven with five original tests and a verified upstream snapshot; generated build hashes in `number-theory-plan-java25/SDK-ADAPTATION.json`.\n"
         "- ServiceLoader provider: `example-geometric-sequence-provider`\n"
         "- Confirmed candidate: `multiplier=2`\n"
         "- Negative paths: `REFUTED`, `BUDGET_EXHAUSTED`\n"
-        "- Generic extension runtime consumer: `extension-runtime-java25`\n"
+        "- Generic extension runtime consumer: `extension-runtime-java25` (Maven)\n"
+        "- Java optimization consumer: `java-optimization-java25` (Maven)\n"
         f"- Generated project: `{GENERATED_PROJECT}`\n"
         f"- Generated package: `{GENERATED_PACKAGE}`\n"
         f"- Generated provider: `{GENERATED_PROVIDER}`\n"
