@@ -13,7 +13,7 @@
     "HTML",
     "CSS"
   ],
-  "runtimePlatform": "Java 25, Gradle, Docker",
+  "runtimePlatform": "Java 25",
   "applicationCategory": "Symbolic Mathematics, Rewrite Search, Mathematical Discovery",
   "keywords": [
     "symbolic discovery",
@@ -42,8 +42,8 @@
   "developmentStatus": "active",
   "softwareRequirements": [
     "Java 25",
-    "Gradle wrapper",
-    "Optional Docker runtime for containerized demos and proof workbench experiments"
+    "Apache Maven 3.9.9 or newer in the 3.x line for source builds",
+    "Docker daemon for full verification and containerized workloads"
   ],
   "identifier": [
     "https://doi.org/10.5281/zenodo.20951899",
