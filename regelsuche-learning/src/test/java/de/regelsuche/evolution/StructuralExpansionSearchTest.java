@@ -7,8 +7,11 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import de.regelsuche.math.algorithms.equivalence.ExactPolynomialAnalysis;
 import de.regelsuche.parse.ExpressionFormatter;
 import de.regelsuche.parse.ExpressionParser;
+import de.regelsuche.search.moves.MoveContext;
 import de.regelsuche.search.moves.MoveSearch;
+import de.regelsuche.search.moves.MoveState;
 import de.regelsuche.search.moves.TypedMoveSearch;
+import de.regelsuche.search.program.CompiledAstReplayCodec;
 import java.util.List;
 import java.util.Set;
 import org.junit.jupiter.api.Test;
@@ -34,6 +37,35 @@ class StructuralExpansionSearchTest {
             System.out.println("EXPANSION_SOURCE_ONLY source=" + source + " work=" + result.totalWork()
                 + " steps=" + evidence.witness().size() + " output=" + ExpressionFormatter.format(evidence.incumbent().expression()));
         }
+    }
+
+    @Test
+    void expansionReplayReceiptIsIndependentOfTransportCache() {
+        var input = task("(x+y)^2", BUDGET);
+        var inventory = TypedLearnedMoveInventory.primitives(TraceStrategyTransferExample.inventory());
+        var solver = TaskConstructionProfile.STRUCTURAL_EXPANSION_V1.attach(inventory.newTaskSolver());
+        var problem = solver.problem(input);
+        var codec = new CompiledAstReplayCodec();
+        var encoded = codec.encodeExpression(input.source());
+        var provider = problem.providers().stream()
+            .filter(candidate -> candidate.descriptor().id().equals("structural-expansion/v1:ast_power_two_to_product"))
+            .findFirst().orElseThrow();
+        var move = provider.candidates(MoveState.root(encoded), MoveContext.frozen("")).moves().getFirst();
+        var state = new TypedMoveSearch.State(input.source(), 0, 0, "", List.of(), Set.of(), 0);
+        CompiledAstReplayCodec.withExpressionCache(2, 100_000, () -> {
+            codec.encodeExpression(input.source());
+            codec.decodeExpression(move.transformation().transformedExpression());
+            var warm = problem.verifier().verify(state, move, problem.context());
+            assertTrue(warm.accepted(), warm.reason());
+            // Evict both source and target from the two-entry outer FIFO.
+            codec.encodeExpression(new de.regelsuche.ast.VariableExpr("cacheEvictionA"));
+            codec.encodeExpression(new de.regelsuche.ast.VariableExpr("cacheEvictionB"));
+            var cold = problem.verifier().verify(state, move, problem.context());
+            assertTrue(cold.accepted(), cold.reason());
+            assertEquals(warm, cold, "independent replay must reproduce the complete metered receipt");
+            assertTrue(cold.work() > 0);
+            return null;
+        });
     }
 
     @Test
