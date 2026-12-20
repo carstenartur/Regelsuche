@@ -1,5 +1,6 @@
 package de.regelsuche.e2e;
 
+import static com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -129,11 +130,16 @@ class OpenApiBrowserFlowTest {
 
         Locator filter = page.locator(".operation-filter-input");
         assertEquals(1, filter.count());
+        Locator visibleSections = page.locator(".opblock-tag-section:visible");
+        int unfilteredSectionCount = visibleSections.count();
+        assertTrue(unfilteredSectionCount > 1, "Swagger UI must render multiple sections before filtering");
         filter.fill("Proof Jobs");
-        page.waitForFunction("() => document.querySelectorAll('.opblock-tag-section:not([style*=\"display: none\"])').length >= 1");
-        assertEquals(1, page.locator(".opblock-tag-section:visible").count());
-        assertTrue(page.locator(".opblock-tag-section:visible").innerText().contains("Proof Jobs"));
+        // React may defer rendering the filtered tag list. Wait for the intended
+        // state, not for the already true condition that some tags are present.
+        assertThat(visibleSections).hasCount(1);
+        assertThat(visibleSections).containsText("Proof Jobs");
         filter.fill("");
+        assertThat(visibleSections).hasCount(unfilteredSectionCount);
 
         Locator submitJob = page.locator(".opblock")
             .filter(new Locator.FilterOptions().setHasText("submitProofJob"));

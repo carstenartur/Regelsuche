@@ -196,7 +196,7 @@ final class StudentSdkArchive {
             Path source = root.resolve(prefix);
             require(Files.isDirectory(source, LinkOption.NOFOLLOW_LINKS), "required SDK example is missing or invalid: " + example);
             if (PINNED_EXAMPLE.equals(example)) {
-                StudentSdkPinnedConsumer.files(source).forEach((name, data) -> members.put(prefix + "/" + name, data));
+                StudentSdkPinnedConsumer.files(source, version).forEach((name, data) -> members.put(prefix + "/" + name, data));
                 continue;
             }
             for (Path file : regularFiles(source, Set.of("build", ".gradle", "target", "repository"))) {

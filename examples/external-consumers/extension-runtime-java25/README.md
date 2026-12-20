@@ -10,16 +10,16 @@ have different packages, contracts and ServiceLoader descriptor names.
 
 ## Current Maven Central route
 
-Copy the complete project from an unchanged source checkout, for example
-[the v0.5.3 sources](https://github.com/carstenartur/Regelsuche/tree/v0.5.3/examples/external-consumers/extension-runtime-java25).
+Copy the complete project from a current source checkout, for example
+[the maintained sources](https://github.com/carstenartur/Regelsuche/tree/main/examples/external-consumers/extension-runtime-java25).
 With JDK 25 and Maven 3.9.9+ from the 3.x line, run inside that copied source directory:
 
 ```bash
-mvn --batch-mode --no-transfer-progress clean package
+mvn --batch-mode --no-transfer-progress clean verify
 java -cp "target/classes:target/dependency/*" example.Main
 ```
 
-That source POM defaults to `io.github.carstenartur:regelsuche-bom:0.5.3` and resolves
+That source POM defaults to `io.github.carstenartur:regelsuche-bom:0.5.5` and resolves
 `regelsuche-extension-runtime` from Central. Windows uses `;` in the classpath.
 The output includes `greeting=Hello Ada` and the loaded catalogue identity.
 
@@ -32,6 +32,14 @@ The packaged POM binds the SDK version in that archive and resolves it from
 repository and supply its absolute `file:` URI with `-Dregelsuche.repository=...`;
 the [archive quickstart](../../../docs/java-sdk-quickstart.md#mit-einem-vollständigen-sdk-archiv)
 shows that invocation. The following recipe preserves the 0.5.2 reproduction.
+
+For checkout-built snapshots, supply the matching version and explicitly add
+`-Dregelsuche.snapshots.enabled=true`. Current archive qualification runs this
+consumer through Maven, checks the original JUnit reload test, requires exactly
+the three SDK runtime modules and compares their JAR bytes with the packaged
+repository. It also runs the original CLI and validates its extension, origin
+and catalogue identity. The retained Gradle manifests serve the historical
+recipes below during the remaining consumer migration.
 
 ## Archived 0.5.2 artifacts
 
@@ -72,7 +80,7 @@ contains the Java source, test and Gradle build, but not this new POM.
 
 The Maven repository property is `regelsuche.repository` (a URI), and the version
 property is `regelsuche.version`; both differ from the Gradle property names
-below. The current source POM defaults to `0.5.3`; the archived command above
+below. The current source POM defaults to `0.5.5`; the archived command above
 explicitly selects `0.5.2`. The default repository location is three
 parents above this example, appropriate inside the extracted SDK tree; a copied
 standalone directory should use the explicit absolute override shown above.
