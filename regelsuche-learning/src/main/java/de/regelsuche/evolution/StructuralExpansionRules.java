@@ -11,6 +11,7 @@ import de.regelsuche.search.moves.IncrementalProviderContract;
 import de.regelsuche.search.moves.RegisteredIncrementalMoveProvider;
 import de.regelsuche.search.moves.SearchMove;
 import de.regelsuche.search.moves.TypedMoveSearch;
+import de.regelsuche.search.program.CompiledAstReplayCodec;
 import de.regelsuche.transform.AstRewriteTransformationEngine;
 import de.regelsuche.transform.AstRewriteTransport;
 import de.regelsuche.transform.RewriteKind;
@@ -82,7 +83,11 @@ final class StructuralExpansionRules {
         return (source, move, context) -> {
             if (move.sourceKind() != SearchMove.SourceKind.BRIDGE)
                 return new MoveVerifier.Verification(false, 1, List.of(), "EXPANSION_SOURCE_KIND_REJECTED");
-            var measured = observe(() -> delegate.verify(source, move, context));
+            // The admission receipt is compared in full with independent final replay.
+            // A search-wide cache can be warm on admission and evicted on replay.
+            // Meter the same uncached transport on both paths; keep the outer cache intact.
+            var measured = CompiledAstReplayCodec.withExpressionCache(0, 0,
+                () -> observe(() -> delegate.verify(source, move, context)));
             var result = measured.value();
             return new MoveVerifier.Verification(result.accepted(), Math.addExact(result.work(), measured.work()),
                 result.receipts(), result.reason());
