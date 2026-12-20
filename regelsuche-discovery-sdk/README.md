@@ -10,32 +10,52 @@ Verdrahtung ändert keine mathematische Aussage: `CONFIRMED` erfordert weiterhin
 einen expliziten Evaluator und ein Zertifikat; ein leerer Gegenbeispielfund ist
 kein Beweis.
 
-Ein eigenständiges Starterprojekt lässt sich aus dem Checkout erzeugen:
+## Mit dem veröffentlichten SDK beginnen
+
+Das veröffentlichte Discovery SDK **0.5.5** ist als
+`io.github.carstenartur:regelsuche-discovery-sdk:0.5.5` in Maven Central verfügbar.
+Der [Maven-Quickstart](../docs/java-sdk-quickstart.md) und das vollständige
+[Gleichungs-Tutorial](../docs/tutorials/equation-discovery.md) verwenden diese
+Release-Version. Das unabhängige [Beispielpaket](../reproduction/software/)
+benötigt keinen Build des Regelsuche-Quellprojekts.
+
+## Eine eigene Domäne aus dem Quellcheckout starten
+
+Der aktuelle Entwicklungsstand ist **0.5.6-SNAPSHOT**. Mit JDK 25, Maven 3.9.9
+oder neuer aus der 3.x-Linie und Python 3 zuerst dessen SDK-Module und BOM im
+Repository-Stamm installieren und dann das eigenständige Projekt erzeugen:
 
 ```bash
+mvn -pl regelsuche-discovery-sdk,regelsuche-bom -am install
 python3 scripts/create-student-discovery-domain.py \
   --output ../my-first-regelsuche-domain
 ```
 
-Das erzeugte Projekt enthält seinen eigenen, versions- und
-prüfsummengepinnten Gradle Wrapper. Java 25 und das bereitgestellte
-SDK-Repository bleiben erforderlich, eine separate Gradle-Installation nicht:
+Der Generator erzeugt ein Maven-Projekt und übernimmt die SDK-Version seiner
+Vorlage. Der installierte Entwicklungsstand wird ausdrücklich ausgewählt:
 
 ```bash
 cd ../my-first-regelsuche-domain
-./gradlew clean test run \
-  -PregelsucheRepository=/pfad/zum/repository \
-  -PregelsucheVersion=0.4.0-SNAPSHOT
+mvn --batch-mode --no-transfer-progress clean verify \
+  -Dregelsuche.repository="file://${HOME}/.m2/repository" \
+  -Dregelsuche.version=0.5.6-SNAPSHOT \
+  -Dregelsuche.snapshots.enabled=true
+java -cp "target/classes:target/dependency/*" org.example.discovery.GeometricSequenceExample
 ```
 
-Unter Windows wird `gradlew.bat` verwendet. Beim ersten Build werden Gradle
-und Fremdabhängigkeiten heruntergeladen.
+Der Java-Einstieg entspricht dem Standardpaket des Generators. Bei
+`--package` mit einem anderen Wert muss der Klassenname dieses Paket verwenden.
+Unter Windows trennt `;` die Classpath-Einträge. Maven lädt weitere
+Abhängigkeiten beim ersten Build.
+
+Bei einem SDK-Archiv bleiben dessen Version und Release-/Snapshot-Einstellung
+maßgeblich; als Repository dient der absolute `file:`-URI seines entpackten
+`repository/`. Die [Starter-Anleitung](../docs/java-discovery-sdk.md#eigenständiges-starterprojekt-erzeugen)
+beschreibt die Overrides und die Consumer-Prüfung.
 
 Die Consumer-CI baut sowohl das gepflegte externe Beispiel als auch einen
-frisch erzeugten, nicht nachbearbeiteten Starter gegen die isoliert
-veröffentlichten SDK-Artefakte. Die zusätzlichen Generator-Dateisystemtests
-sind über `verifyStudentDiscoveryStarter` in dieselbe Prüfung eingebunden;
-sie ersetzen nicht den echten Java-Build.
+frisch erzeugten Starter gegen die isoliert veröffentlichten SDK-Artefakte.
+Die zusätzlichen Generator-Dateisystemtests ersetzen nicht den echten Java-Build.
 
 Quickstart, Assertions, ServiceLoader-SPI, Generator und externer Consumer:
 [`docs/java-discovery-sdk.md`](../docs/java-discovery-sdk.md).
