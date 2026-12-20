@@ -32,7 +32,7 @@ import org.w3c.dom.Node;
 class MavenParallelVerificationWorkflowContractTest {
   private static final ObjectMapper YAML = new ObjectMapper(YAMLFactory.builder()
       .enable(StreamReadFeature.STRICT_DUPLICATE_DETECTION).build());
-  private static final String PLAYWRIGHT_VERSION = "1.65.2";
+  private static final String PLAYWRIGHT_VERSION = "1.66.0";
   private static final String FULL_MAVEN_COMMAND =
       "mvn --batch-mode --no-transfer-progress -Pfull,web-workbench-image verify";
   private static final String SDK_DISTRIBUTION_AUTHORITY = "optimization-sdk-distribution";
