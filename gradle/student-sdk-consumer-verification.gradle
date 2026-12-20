@@ -33,7 +33,6 @@ def windows = System.getProperty('os.name')
     .toLowerCase(Locale.ROOT)
     .contains('windows')
 def pythonExecutable = windows ? 'python' : 'python3'
-def gradleExecutable = file(windows ? 'gradlew.bat' : 'gradlew').absolutePath
 
 // Fast filesystem regressions complement, but do not replace, the real Java build.
 def verifySdkStarter = tasks.register('verifyStudentDiscoveryStarter', Exec) {
@@ -87,14 +86,11 @@ def verifySdkConsumer = tasks.register(
         pythonExecutable, '-B',
         file('scripts/verify-student-java-sdk-consumer.py').absolutePath,
         '--repository-root', rootDir.absolutePath,
-        '--gradle', gradleExecutable,
         '--published-repository', sdkRepository.absolutePath
     )
     inputs.file('product-version.properties')
     inputs.file('scripts/create-student-discovery-domain.py')
     inputs.file('scripts/verify-student-java-sdk-consumer.py')
-    inputs.files('gradlew', 'gradlew.bat', 'gradle/wrapper/gradle-wrapper.jar',
-        'gradle/wrapper/gradle-wrapper.properties')
     inputs.dir('examples/external-consumers')
     outputs.file(new File(reportDirectory, 'consumer-report.json'))
     outputs.upToDateWhen { false }

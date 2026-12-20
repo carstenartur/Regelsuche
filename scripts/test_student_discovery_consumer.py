@@ -59,7 +59,7 @@ class StudentDiscoveryConsumerTest(unittest.TestCase):
     def argv(self, repository=None):
         return [str(SCRIPT), "--repository-root", str(self.root),
                 "--published-repository", str(repository or self.repository),
-                "--gradle", "must-not-be-invoked", "--maven", "mvn-must-not-be-invoked"]
+                "--maven", "mvn-must-not-be-invoked"]
 
     def symlink(self, link, target):
         link.parent.mkdir(parents=True, exist_ok=True)
@@ -104,6 +104,34 @@ class StudentDiscoveryConsumerTest(unittest.TestCase):
                 self.assertIn("unrecognized arguments: --output", result.stderr)
                 self.assertEqual("not yet removable", (self.output / "stale.txt").read_text())
                 self.assert_inputs_survive()
+
+    def test_retired_gradle_option_is_rejected_before_cleanup(self):
+        self.write(self.output / "stale.txt", "not yet removable")
+        result = subprocess.run([sys.executable, *self.argv(), "--gradle", "must-not-be-invoked"],
+                                capture_output=True, text=True, check=False, timeout=10)
+        self.assertEqual(2, result.returncode, result.stderr)
+        self.assertIn("unrecognized arguments: --gradle", result.stderr)
+        self.assertEqual("not yet removable", (self.output / "stale.txt").read_text())
+        self.assert_inputs_survive()
+
+    def test_incomplete_or_extra_maven_inventory_fails_before_cleanup(self):
+        self.write(self.output / "stale.txt", "not yet removable")
+        complete = verifier.MAVEN_PROGRESSIVE_CONSUMERS
+        missing = dict(complete)
+        missing.pop("hello-rule-java25")
+        extra = {**complete, "unregistered-java25": complete["hello-rule-java25"]}
+        for inventory in (missing, extra):
+            with self.subTest(inventory=sorted(inventory)), \
+                    patch.object(sys, "argv", self.argv()), \
+                    patch.object(verifier, "MAVEN_PROGRESSIVE_CONSUMERS", inventory), \
+                    patch.object(verifier.shutil, "rmtree") as cleanup, \
+                    patch.object(verifier, "execute_maven_starter") as build, \
+                    self.assertRaisesRegex(RuntimeError, "Maven consumer inventory differs"):
+                verifier.main()
+            cleanup.assert_not_called()
+            build.assert_not_called()
+            self.assertEqual("not yet removable", (self.output / "stale.txt").read_text())
+            self.assert_inputs_survive()
 
     def test_output_and_ancestor_symlinks_are_rejected_before_cleanup(self):
         for relative in ("build", "build/reports", "build/reports/student-java-sdk"):
@@ -164,8 +192,6 @@ class StudentDiscoveryConsumerTest(unittest.TestCase):
         # This verifies orchestration, not the result of a real Java build.
         with patch.object(sys, "argv", self.argv()), \
                 patch.object(verifier, "artifact_files", return_value={}), \
-                patch.object(verifier, "execute_consumer",
-                             side_effect=AssertionError("Gradle must not be used by current consumers")) as consumers, \
                 patch.object(verifier, "execute_maven_starter",
                              side_effect=self.consumer_results()) as generated, \
                 patch.object(verifier, "verify_generated_project_shape", return_value={}), \
@@ -177,13 +203,12 @@ class StudentDiscoveryConsumerTest(unittest.TestCase):
         self.assertEqual([sys.executable, str(self.root / verifier.GENERATOR_RELATIVE)], command[:2])
         self.assertEqual(str(self.output / "generated-starter"), command[command.index("--output") + 1])
         self.assertEqual(self.root, commands.call_args_list[0].args[1])
-        consumers.assert_not_called()
         self.assertEqual(8, generated.call_count)
         first_call, second_call, hello_call, finite_call, solver_call, number_theory_call, optimization_call, extension_call = [
             call.args for call in generated.call_args_list]
         self.assertEqual("example", generated.call_args_list[0].kwargs["package"])
         self.assertNotIn("package", generated.call_args_list[1].kwargs)
-        caches = [call.args[4] for call in consumers.call_args_list + generated.call_args_list]
+        caches = [call.args[4] for call in generated.call_args_list]
         self.assertEqual(8, len(set(caches)))
         self.assertEqual(self.output / "external-maven-local-repository", first_call[4])
         self.assertEqual(self.output / "generated-maven-local-repository", second_call[4])
@@ -279,36 +304,20 @@ class StudentDiscoveryConsumerTest(unittest.TestCase):
                      "--external-maven-cache", str(cache)]
         with patch.object(sys, "argv", arguments), \
                 patch.object(verifier, "artifact_files", return_value={}), \
-                patch.object(verifier, "execute_consumer",
-                             side_effect=AssertionError("Gradle must not be used by current consumers")) as consumers, \
                 patch.object(verifier, "execute_maven_starter",
                              side_effect=self.consumer_results()) as generated, \
                 patch.object(verifier, "verify_generated_project_shape", return_value={}), \
                 patch.object(verifier, "run", side_effect=["generated", "java.specification.version = 25\n"]), \
                 redirect_stdout(io.StringIO()):
             self.assertEqual(0, verifier.main())
-        init = self.output / "external-dependencies.init.gradle"
-        script = init.read_text()
-        self.assertIn("p.repositories.mavenLocal", script)
-        self.assertIn("url = p.uri(System.getProperty('regelsuche.externalMavenCache'))", script)
-        self.assertIn("excludeGroup 'io.github.carstenartur'", script)
-        self.assertIn("excludeGroup 'de.regelsuche'", script)
-        homes = {call.args[4] for call in consumers.call_args_list + generated.call_args_list}
+        self.assertFalse((self.output / "external-dependencies.init.gradle").exists())
+        homes = {call.args[4] for call in generated.call_args_list}
         self.assertEqual(8, len(homes))
-        consumers.assert_not_called()
-        expected = ("--init-script", str(init), f"-Dregelsuche.externalMavenCache={cache}")
         self.assertEqual(8, generated.call_count)
         for call in generated.call_args_list:
             self.assertEqual(cache, call.kwargs["external_cache"])
         report = json.loads((self.output / "consumer-report.json").read_text())
         self.assertEqual("FILTERED_MAVEN_STAGE", report["externalDependencySource"])
-        with patch.object(verifier, "run", return_value="result") as commands:
-            verifier.execute_consumer("gradle", self.source, self.repository, "0.5.0",
-                                      self.output / "fresh-home", external_arguments=expected)
-        for call in commands.call_args_list:
-            self.assertEqual(list(expected), call.args[0][2:5] if "dependencies" in call.args[0]
-                             else call.args[0][3:6])
-            self.assertEqual({"GRADLE_USER_HOME": str(self.output / "fresh-home")}, call.args[2])
 
     def test_external_seed_with_project_artifacts_is_rejected_before_cleanup(self):
         cache = self.base / "contaminated"
@@ -351,14 +360,12 @@ class StudentDiscoveryConsumerTest(unittest.TestCase):
         self.write(self.output / "consumer-report.json", '{"result":"success"}')
         with patch.object(sys, "argv", self.argv()), \
                 patch.object(verifier, "artifact_files", return_value={}), \
-                patch.object(verifier, "execute_consumer", side_effect=AssertionError("Gradle must not be used by current consumers")) as consumers, \
                 patch.object(verifier, "execute_maven_starter", side_effect=results), \
                 patch.object(verifier, "verify_generated_project_shape", return_value={}), \
                 patch.object(verifier, "run", return_value="generated"), \
                 redirect_stdout(io.StringIO()), \
                 self.assertRaisesRegex(RuntimeError, message):
             verifier.main()
-        consumers.assert_not_called()
         self.assertFalse((self.output / "consumer-report.json").exists())
         self.assertFalse((self.output / "consumer-report.md").exists())
         self.assert_inputs_survive()
