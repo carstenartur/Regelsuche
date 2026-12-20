@@ -13,6 +13,27 @@
     if (!response.ok) throw new Error(await response.text());
     return response.json();
   }
+  const boundary = $('boundaryForm');
+  if (boundary) {
+    const out = $('boundaryResult');
+    let revision = 0;
+    boundary.addEventListener('input', () => { revision++; out.textContent = ''; });
+    boundary.addEventListener('submit', async event => {
+      event.preventDefault();
+      const version = ++revision;
+      out.textContent = 'Wird geprüft …';
+      try {
+        const answer = await request('/api/representations/boundary', Object.fromEntries(new FormData(boundary)));
+        if (version !== revision) return;
+        const labels = {UNIQUE: 'Eindeutige Lösung', UNDERDETERMINED: 'Eine von mehreren Lösungen',
+          INCONSISTENT: 'Keine Lösung im gewählten Grad'};
+        out.textContent = (labels[answer.status] || answer.status) +
+          (answer.coefficients ? ' · Koeffizienten ' + answer.coefficients : '');
+      } catch (error) {
+        if (version === revision) out.textContent = 'Eingaben prüfen. ' + error.message;
+      }
+    });
+  }
   function card(title, artifact) {
     const result = artifact.evidence.result, audit = artifact.evidence.audit;
     const node = document.createElement('article');

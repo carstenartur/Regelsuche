@@ -1194,6 +1194,81 @@
         }
       }
     },
+    "/api/representations/boundary": {
+      "post": {
+        "tags": [
+          "Analysis"
+        ],
+        "operationId": "solvePolynomialBoundary",
+        "summary": "Polynomielles Randwertproblem mit rationaler Nachprüfung",
+        "x-regelsuche-context": "/api/representations",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "degree",
+                  "forcing",
+                  "conditions"
+                ],
+                "properties": {
+                  "degree": {
+                    "type": "string",
+                    "maxLength": 1024,
+                    "description": "Grad von 2 bis 20"
+                  },
+                  "forcing": {
+                    "type": "string",
+                    "maxLength": 1024,
+                    "description": "Koeffizienten von y″ in aufsteigender Potenzfolge, durch Kommas getrennt"
+                  },
+                  "conditions": {
+                    "type": "string",
+                    "maxLength": 1024,
+                    "description": "Zeilen mit Ableitungsordnung 0 oder 1, Stelle und Sollwert"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Lösung im gewählten Ansatzraum",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "status"
+                  ],
+                  "properties": {
+                    "status": {
+                      "type": "string"
+                    },
+                    "coefficients": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequestText"
+          },
+          "405": {
+            "$ref": "#/components/responses/MethodNotAllowed"
+          },
+          "413": {
+            "$ref": "#/components/responses/PayloadTooLarge"
+          }
+        }
+      }
+    },
     "/api/representations/solve": {
       "post": {
         "tags": [
