@@ -62,6 +62,20 @@ class RepresentationStrategyHttpTest {
         assertEquals(200, page.statusCode());
         assertTrue(page.body().contains("id=\"solveForm\""));
     }
+    @Test void boundaryProblemUsesTheExistingExactSolver() throws Exception {
+        String path = "/api/representations/boundary";
+        String input = """
+                {"degree":"2","forcing":"2","conditions":"0 0 1\\n0 1 3"}
+                """;
+        var response = post(path, input);
+        assertEquals(200, response.statusCode(), response.body());
+        var result = new JsonReader(response.body()).readObject();
+        assertEquals("UNIQUE", result.get("status"));
+        assertEquals("[1, 1, 1]", result.get("coefficients"));
+        assertEquals(400, post(path, input.replace("0 1 3", "2 1 3")).statusCode());
+        assertEquals(405, get(path).statusCode());
+    }
+
     private static Map<?, ?> result(String json) {
         return (Map<?, ?>) ((Map<?, ?>) new JsonReader(json).readObject().get("evidence")).get("result");
     }

@@ -40,7 +40,9 @@ class OpenApiRouteRegistryTest {
     void loadsEveryCanonicalOperationAndContext() {
         OpenApiRouteRegistry registry = OpenApiRouteRegistry.load();
 
-        assertEquals(99, registry.routes().size());
+        assertEquals(100, registry.routes().size());
+        assertEquals(OpenApiRouteRegistry.MatchStatus.ALLOWED,
+            registry.match("/api/representations", "/api/representations/boundary", "POST").status());
         assertEquals(27, registry.contexts().size());
         assertTrue(registry.contexts().containsAll(Set.of(
             "/api/search",

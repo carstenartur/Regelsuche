@@ -53,7 +53,11 @@ final class MathematicalWorkbenchRoutes {
         boolean replay = exchange.getRequestURI().getPath().endsWith("/replay");
         try {
             String json;
-            if (path.startsWith("/api/representations/solve")) {
+            if (path.equals("/api/representations/boundary")) {
+                var input = new StreamingJsonRequestBody(Math.min(8192, securityConfig.maxRequestBytes()))
+                    .readObject(exchange);
+                json = BoundaryProblemWorkbench.analyze(input);
+            } else if (path.startsWith("/api/representations/solve")) {
                 var body = requestBodies.readLinearRepresentation(exchange);
                 json = replay ? de.regelsuche.math.algorithms.linalg.LinearRepresentationJson.replay(body)
                     : de.regelsuche.math.algorithms.linalg.LinearRepresentationJson.solve(body);
