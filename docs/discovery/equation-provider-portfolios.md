@@ -14,16 +14,16 @@ erhalten; kein Profil aktiviert die Provider automatisch.
 
 `EquationProviderPlan.named(...)` akzeptiert `none`, `bidirectional`,
 `projected-response`, `polynomial-modulation`, `additive-knots`, `log-integral`,
-`knot-interactions`, `dynamic-sparse` und `structure-reconstruction` sowie Kommalisten ohne Wiederholungen. `portfolio` wählt
+`knot-interactions`, `dynamic-sparse`, `structure-reconstruction` und `recursive-structure` sowie Kommalisten ohne Wiederholungen. `portfolio` wählt
 weiterhin die bisherigen fünf Anbieter in der genannten Reihenfolge, ohne
-Knickprodukte, dynamisches Wörterbuch und Strukturrekonstruktion. Unbekannte Namen, leere Einträge und Wiederholungen werden
+Knickprodukte, dynamisches Wörterbuch und die beiden Anbieter zur Strukturrekonstruktion. Unbekannte Namen, leere Einträge und Wiederholungen werden
 abgewiesen. Die Reihenfolge bleibt Teil der Konfiguration.
 
 Die Namen `none` und `bidirectional` erzeugen weiterhin den unveränderten
 dreikomponentigen `EquationProviderConfiguration`-Record mit seiner v1-Identität.
 Die neuen Konfigurationen verwenden `EquationProviderPortfolio` und typisierte
 Einträge `Bidirectional`, `ProjectedResponse`, `PolynomialModulation`,
-`AdditiveKnots`, `LogIntegral`, `KnotInteractions`, `DynamicSparse` und `Reconstruction`. Mit Ausnahme der fest versionierten Strukturrekonstruktion übernimmt jeder Eintrag den vollständigen
+`AdditiveKnots`, `LogIntegral`, `KnotInteractions`, `DynamicSparse`, `Reconstruction` und `RecursiveStructure`. Mit Ausnahme der beiden fest versionierten Anbieter zur Strukturrekonstruktion übernimmt jeder Eintrag den vollständigen
 bestehenden `Limits`-Record des Kernanbieters.
 
 | Anbieter | Eigene Standardgrenzen je Aufruf |
@@ -35,6 +35,7 @@ bestehenden `Limits`-Record des Kernanbieters.
 | Knickprodukte | 6 Knoten je Spalte, 4 Produktterme, 8 QR-Vorauswahlen je Schritt, 8 Vorschläge, 2 Mio. lokale Vorverarbeitungseinheiten |
 | Log-Integral | 512 Zeilen, 64 Strukturen, 8 Vorschläge, 300.000 Vorverarbeitungseinheiten, 20.000 primitive Arbeitseinheiten, je 2 Mio. Knotenauswertungen und lineare Algebraeinheiten |
 | Strukturrekonstruktion | 16 bis 1.024 Beobachtungen, bis zu acht Eingaben, Chebyshev-Grad bis 18, QR-Designs mit maximal 48 Spalten, bis zu 16 Vorschläge |
+| Rekursive Struktursuche | Ab 24 Fit-Zeilen, bis zu neun Zentren je Achse, Tiefe zwei bei Zieltransformationen, 48 QR-Spalten, maximal 16 Vorschläge |
 | Dynamisches Wörterbuch | 96 Zeilen, 256 Spalten, 4 Sparse-Terme, 2 Wachstumsrunden, 24 Vorschläge, 5 Mio. instrumentierte Knotenoperationen und 20 Mio. getrennte dimensionsbasierte Algebraeinheiten |
 
 Knickprodukte verbinden jeweils zwei verschiedene Eingangsachsen. Im
@@ -53,7 +54,13 @@ oder `EquationProviderPlan.named("structure-reconstruction")` wird nur diese
 zusätzliche Quelle aktiviert. Die normale Suche läuft weiterhin. Die Messwerte
 müssen zu einer Antwortfläche gehören. Gruppierte Aufrufe werden abgewiesen.
 
-Der Portfolio-Standard für Kombinationen stellt **gemeinsam** 768 Kandidaten und 150 Mio.
+Die [rekursive Struktursuche](../research/recursive-structure-20261220/README.md)
+lässt sich allein mit `--provider recursive-structure` oder zusammen mit der
+ersten Quelle über `--provider structure-reconstruction,recursive-structure`
+aktivieren. Beide Aufrufe verwenden dasselbe Standardbudget wie die erste
+Quelle allein. Die kombinierte Suche verteilt dieses Budget sequenziell.
+
+Der Portfolio-Standard für alle übrigen Kombinationen stellt **gemeinsam** 768 Kandidaten und 150 Mio.
 Fit-Knotenauswertungen bereit. Die Strukturobergrenzen sind 512 Knoten, Tiefe 24
 und 32 Parameter; der Fitter erhält höchstens 24 Iterationen. Die Population
 beträgt 64, die optionale rekursive Grenze 6 Generationen, der Seed 4721.

@@ -83,4 +83,10 @@ class EquationFitProviderCliTest {
         assertThrows(IllegalArgumentException.class, () -> EquationFitCli.Settings.parse("--provider", "none", "--provider", "bidirectional"));
         assertEquals(EquationProviderConfiguration.none(), EquationFitCli.Settings.parse().providers());
     }
+
+    @Test void recursiveStructureIsExplicit() throws Exception {
+        String report = invoke("recursive-structure");
+        assertTrue(report.contains("PROVIDER_GENERATION_1\trecursive_structure_all_v1\tintermediate/v1"));
+        assertWorkAndResult(report);
+    }
 }

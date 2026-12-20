@@ -158,4 +158,12 @@ class EquationProviderPortfolioTest {
         var combined = EquationProviderPlan.named("structure-reconstruction,log-integral");
         assertEquals(combined, EquationProviderPlan.parse(combined.canonical()));
     }
+
+    @Test void seriesProvidersShareTheExperimentalBudget() {
+        var plan = EquationProviderPlan.named("structure-reconstruction,recursive-structure");
+        assertEquals(plan, EquationProviderPlan.parse(plan.canonical()));
+        assertEquals(EquationCandidateBudget.standard(), plan.budget().fitting());
+        assertEquals("recursive_structure_all_v1", plan.providers().getLast().id());
+        assertEquals(2, plan.providers().size());
+    }
 }
