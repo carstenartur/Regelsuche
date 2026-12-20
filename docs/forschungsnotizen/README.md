@@ -2,6 +2,10 @@
 
 Die Manuskripte aus Primachsenraum und Regelsuche dokumentieren ihre Beweise, Rechnungen und offenen Fragen. Die mathematischen Projektentwürfe sind mit erheblicher KI-Unterstützung entstanden. Eine unabhängige fachliche Begutachtung steht aus. [Öffentliche Leseseite](https://carstenartur.github.io/Regelsuche/forschungsnotizen/)
 
+[KI- und Herkunftsnachweise](../ai-use.md) erläutern die getrennten Kategorien
+und die Regeln für datierte Ergänzungen. Die allgemeine Offenlegung ersetzt
+nicht den Nachweis der Herkunft eines einzelnen Manuskripts.
+
 **Dieser Katalog erschließt die veröffentlichten Manuskriptfassungen und kennzeichnet neuere Review-Entwürfe.**
 [Software- und Forschungsstatus](../discovery-status.md) · [Ablage erklärt](../README.md#wo-was-liegt)
 · [Build und Qualitätsberichte](../quality-dashboards.md).

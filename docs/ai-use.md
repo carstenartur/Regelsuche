@@ -20,8 +20,9 @@ undocumented.
 
 | Label | Meaning |
 | --- | --- |
-| AI-assisted development | AI tools helped write or modify code, tests or documentation; the maintainer reviewed and merged it. |
+| AI-assisted development | AI tools helped write or modify code, tests or documentation. Maintainer responsibility does not establish human review of every contribution. |
 | AI-assisted derivation or writing | AI tools took part in mathematical derivations, proofs or manuscript text. |
+| Autonomous Regelsuche execution | The program produced a result with its recorded inputs and configuration. This does not imply AI-free development or derivation; the claim requires a linked execution record. |
 | Automated verification | Programs and CI checks ran the checks; they are not an independent human review. |
 | Independent review | A person outside the project reviewed the claim. Pending unless a page cites a concrete review. |
 
@@ -29,5 +30,37 @@ A test result, a benchmark or an AI judgement is not an expert review.
 Historical releases and archived DOIs keep their original text. Corrections
 appear as dated addenda.
 
-The [research notes](forschungsnotizen/README.md) carry the same statement on
-each manuscript page.
+## Evidence and correction policy / Beleg- und Korrekturregeln
+
+The central disclosure was restored in [PR #1747](https://github.com/carstenartur/Regelsuche/pull/1747).
+The [research-notes catalogue](forschungsnotizen/README.md) independently documents
+substantial AI assistance in mathematical drafts and pending expert review.
+These are project-level disclosures, not an attribution inventory for each
+individual artifact.
+
+For new or revised documentation:
+
+- Record AI assistance in code, derivation and writing separately, with the
+  affected artifact or revision and the available supporting record (commit,
+  issue, pull request or dated provenance statement).
+- Identify autonomous execution and automated verification by their own
+  retained run and evidence references. Neither is evidence of independent
+  human review or of the authorship of a derivation.
+- Name the scope and source of a documented independent review; do not infer
+  independence from an AI response, a CI result, a benchmark or a merge.
+- Where specific attribution cannot be established, mark it undocumented.
+  Do not reconstruct contribution shares or attribute work to particular
+  people or tools without evidence.
+- Preserve versioned historical PDFs, release archives, receipts and their
+  checksums. For omissions or errors, prepare a dated correction or addendum
+  that identifies the affected version. External publication or metadata
+  changes require the authorized owner's decision.
+- Link this policy from current project entry points, research indexes and
+  draft-manuscript documentation. A central link does not establish that
+  every historical artifact already contains an adequate disclosure.
+
+The remaining per-artifact audit is tracked in
+[#1746](https://github.com/carstenartur/Regelsuche/issues/1746).
+The Maven disclosure contract guards the central wording and entry-point
+links, not individual authorship or review claims. See the
+[external decisions](TODO-extern.md) for publication and metadata authority.

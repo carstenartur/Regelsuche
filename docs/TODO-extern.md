@@ -100,3 +100,16 @@ dokumentiert die eigenständig baubaren Beispiele.
 - [ ] Nach einer ausdrücklich erteilten Freigabe den zugelassenen einmaligen Versuch samt Abbrüchen, Negativbefunden und vollständigen Arbeitszählern unabhängig auditieren lassen. Ohne diese externe Autorität dürfen keine Aussagen über unabhängigen Studienerfolg oder allgemeine Überlegenheit getroffen werden.
 
 **Technik bleibt in den Issues:** Quellen-/Laufzeitfixierung, vollständige öffentliche Kandidaten-Freeze-Belege, fail-closed Freigabegrenzen, synthetische Negativtests, Reproduktionswerkzeuge und öffentliche, zielverdeckte Entwicklungskontrollen können ohne Zugriff auf geschützte Daten umgesetzt und qualifiziert werden. Diese Liste gibt keine Veröffentlichung, Datenöffnung oder Studienausführung frei.
+
+## Veröffentlichte Metadaten und KI-Herkunft
+
+**Herkunft:** [#1746](https://github.com/carstenartur/Regelsuche/issues/1746).
+
+- [ ] Der berechtigte Inhaber entscheidet über datierte Korrekturen oder
+  Addenda zu bereits veröffentlichten Zenodo-Einträgen, DOI-Metadaten und
+  archivierten Fassungen; er prüft die Rechte und bestätigt die konkrete
+  Änderung. Keine historische Datei überschreiben und keine Änderung oder
+  externe Veröffentlichung als erfolgt melden, solange der Nachweis fehlt.
+
+Der lesende Herkunfts- und Metadatenabgleich sowie die technische
+Vorbereitung nachvollziehbarer Korrekturvorschläge bleiben in #1746.
