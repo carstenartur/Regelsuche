@@ -5,6 +5,15 @@ Forschungsseiten, Betriebsdokumentation und generierte Berichte. Ziel ist eine
 Dokumentation, die für neue Nutzer verständlich, für Entwickler verbindlich und
 für wissenschaftliche Claims überprüfbar bleibt.
 
+## KI- und Herkunftsnachweise
+
+Für neue und geänderte Dokumentation gelten die
+[KI- und Herkunftsnachweise](ai-use.md). KI-Unterstützung bei Entwicklung,
+Herleitung und Text, autonome Programmausführung, automatisierte Prüfung und
+unabhängige Begutachtung sind getrennt zu belegen. Unbelegte Einzelherkunft
+bleibt als nicht dokumentiert gekennzeichnet. Historische Fassungen werden
+nicht rückwirkend ersetzt; Korrekturen erhalten einen datierten Bezug.
+
 ## Dokumenttypen
 
 Jede Seite besitzt eine primäre Rolle. Mehrere Rollen dürfen verlinkt, aber
