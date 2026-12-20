@@ -214,11 +214,11 @@ public final class ScientificEquationSearch {
 <span class="fc" id="L214">        var ranked = rankWithDiagnostics(candidates, x, y, folds, diagnostics, &quot;ordinary_validation&quot;);</span>
 <span class="fc bfc" id="L215" title="All 4 branches covered.">        var simple = structures.contains(EquationSearchOptions.Structure.SIMPLE_CONSTANTS) &amp;&amp; !deadline.stopRequested()</span>
 <span class="fc" id="L216">                ? SimpleConstantSearch.validate(ranked, x, y, folds[1], folds[2]) : Optional.&lt;RankedEquation&gt;empty();</span>
-<span class="fc bfc" id="L217" title="All 2 branches covered.">        if (simple.isPresent()) {</span>
-<span class="fc" id="L218">            var expanded = new ArrayList&lt;&gt;(ranked);</span>
-<span class="fc" id="L219">            expanded.add(simple.get());</span>
-<span class="fc" id="L220">            expanded.sort(ModelValidation.ORDER);</span>
-<span class="fc" id="L221">            ranked = expanded;</span>
+<span class="pc bpc" id="L217" title="1 of 2 branches missed.">        if (simple.isPresent()) {</span>
+<span class="nc" id="L218">            var expanded = new ArrayList&lt;&gt;(ranked);</span>
+<span class="nc" id="L219">            expanded.add(simple.get());</span>
+<span class="nc" id="L220">            expanded.sort(ModelValidation.ORDER);</span>
+<span class="nc" id="L221">            ranked = expanded;</span>
         }
 <span class="fc" id="L223">        var extra = coordinateAdditions(structures, fitX, fitY, validatedRational, acceptRational, diagnostics, deadline);</span>
         // Rational alternatives have already inspected validation folds. They cannot decide
@@ -326,8 +326,8 @@ public final class ScientificEquationSearch {
 <span class="fc" id="L326">        combined.sort(ModelValidation.ORDER);</span>
         // Keep the earlier discrete alternative available, but its relative-error preference
         // only applies while the earlier portfolio still supplies the relative winner.
-<span class="pc bpc" id="L329" title="1 of 4 branches missed.">        if (simple.isPresent() &amp;&amp; EquationSearchResult.lowestRelativeTail(combined).filter(additions::contains).isPresent()) {</span>
-<span class="fc" id="L330">            simple = Optional.empty();</span>
+<span class="pc bpc" id="L329" title="3 of 4 branches missed.">        if (simple.isPresent() &amp;&amp; EquationSearchResult.lowestRelativeTail(combined).filter(additions::contains).isPresent()) {</span>
+<span class="nc" id="L330">            simple = Optional.empty();</span>
         }
 <span class="fc" id="L332">        return new ValidatedAdditions(combined, simple);</span>
     }

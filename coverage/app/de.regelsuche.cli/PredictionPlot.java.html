@@ -240,7 +240,7 @@ final class PredictionPlot extends JPanel {
 
     private static String tick(double value) {
 <span class="fc" id="L242">        double abs = Math.abs(value);</span>
-<span class="pc bpc" id="L243" title="2 of 6 branches missed.">        if (abs != 0 &amp;&amp; (abs &lt; .001 || abs &gt;= 100000)) return String.format(Locale.GERMANY, &quot;%.2e&quot;, value);</span>
+<span class="pc bpc" id="L243" title="1 of 6 branches missed.">        if (abs != 0 &amp;&amp; (abs &lt; .001 || abs &gt;= 100000)) return String.format(Locale.GERMANY, &quot;%.2e&quot;, value);</span>
 <span class="fc" id="L244">        return NumberFormat.getNumberInstance(Locale.GERMANY).format(value);</span>
     }
 
