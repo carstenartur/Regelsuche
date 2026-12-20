@@ -181,7 +181,7 @@ public record EquationSearchResult(int featureCount, int fitRows, int interiorVa
      * The floor is dimensionless, in squared target-variation units, and expresses the caller's
      * resolution rather than an estimate of measurement noise. The standard floor is {@code 1e-15};
      * a smaller floor distinguishes more nearly exact fits, including numerical rounding differences.
-     * Ties prefer lower complexity, then expression order, as in the standard ranking.
+     * Ties prefer lower complexity, then expression order.
      * Only candidates with finite nonnegative NMSEs on both folds participate.
      * Returns an existing entry without changing its stored standard {@code selectionScore},
      * the ranked list, or the other selections. No new fitting or predictions are performed.

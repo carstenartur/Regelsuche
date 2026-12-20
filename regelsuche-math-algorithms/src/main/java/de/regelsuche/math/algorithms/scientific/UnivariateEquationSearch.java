@@ -97,7 +97,7 @@ final class UnivariateEquationSearch {
                 }
                 var polynomial = ScientificFormula.horner(coordinate, coefficients);
                 result.putIfAbsent(expression, new EquationModel("least-squares-degree-" + degree, expression,
-                    3 * degree + 1, degree + 1, polynomial));
+                    polynomial.directOperationCount() + degree + 1, degree + 1, polynomial));
             }
         }
     }

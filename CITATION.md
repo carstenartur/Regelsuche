@@ -61,6 +61,14 @@ Citing Regelsuche does not replace citation of the methods it implements. Follow
 the adopted mechanism and the implementation's assumptions in the associated methods
 section. The software DOI field identifies Regelsuche, not a paper by another author.
 
+## AI-use and review provenance
+
+Generative AI tools contributed substantially to this project. Artifact-specific provenance is undocumented where no supporting record exists. Automated verification is not independent human review.
+See the [AI-use and evidence policy](docs/ai-use.md) for the distinction between
+AI-assisted development, mathematical derivation and writing, autonomous execution,
+automated verification and independent review. This current-source disclosure does
+not revise the metadata of any archived release.
+
 ## Related work
 
 The [Silverbox technical report 2.1](https://doi.org/10.5281/zenodo.25253704) documents a reproduction check of the original workflow on Regelsuche 0.5.5. The v2 results use the source revision in the report. [Sandbox 1.3.12](https://doi.org/10.5281/zenodo.25217407) embeds the 0.5.5 SDK. [Fresnel 0.1.9](https://doi.org/10.5281/zenodo.25124152) used the earlier SDK preview 0.5.5-preview.2.

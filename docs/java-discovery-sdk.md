@@ -50,15 +50,16 @@ Erweiterungsprojekt, das ausdrücklich den aktuellen Quellstand benötigt,
 installiert der folgende Befehl im Repository-Stamm dessen passende SDK-Module:
 
 ```bash
-mvn -pl regelsuche-discovery-sdk -am install
+mvn -pl regelsuche-discovery-sdk,regelsuche-bom -am install
 ```
 
 Dieser Quellbuild ist vom veröffentlichten Consumer-Pfad getrennt.
-Die Checkout-Prüfung baut das Beispiel aus einer frischen Kopie außerhalb des
-Multi-Projekts und mit einem leeren eigenen `GRADLE_USER_HOME`. Interne
-Projektabhängigkeiten, ein globaler Dependency-Cache oder gleichnamige
-Central-Artefakte können das checkout-eigene SDK deshalb nicht unbemerkt
-ersetzen.
+Die Consumer-Prüfung baut das Beispiel und den erzeugten Starter außerhalb des
+Quellreaktors mit eigenen, anfangs leeren Maven-Caches. Sie prüft den
+Runtime-Abhängigkeitsbaum und vergleicht die SHA-256-Werte der tatsächlich
+verwendeten SDK-JARs mit denen im entpackten SDK-Archiv. Interne
+Projektabhängigkeiten oder gleichnamige Artefakte können die geprüften
+Archivbytes deshalb nicht unbemerkt ersetzen.
 
 ## Domäne definieren
 
