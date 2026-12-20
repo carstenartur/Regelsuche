@@ -36,15 +36,25 @@ import java.util.function.IntConsumer;
     public static final String CERTIFICATE_SCHEMA =
         &quot;regelsuche.exact-rref-certificate/v1&quot;;
 
+    /** Solve an inhomogeneous coefficient system without requiring a precomputed rank. */
+    public Result solveCoefficients(ExactMatrix matrix, ExactVector rhs, List&lt;String&gt; variables,
+                                    List&lt;RowOrigin&gt; origins, Budget budget) {
+<span class="pc bpc" id="L42" title="2 of 4 branches missed.">        if (matrix.rowCount() != rhs.values().size() || matrix.rowCount() != origins.size()</span>
+<span class="pc bpc" id="L43" title="1 of 2 branches missed.">                || matrix.rows().getFirst().size() != variables.size()) {</span>
+<span class="nc" id="L44">            throw new IllegalArgumentException(&quot;Equation dimensions do not match&quot;);</span>
+        }
+<span class="fc" id="L46">        return solve(matrix, rhs, variables, origins, null, budget);</span>
+    }
+
     public Result solve(ExactLinearSystem source, Budget budget) {
-<span class="fc" id="L40">        Objects.requireNonNull(source, &quot;source&quot;);</span>
-<span class="fc" id="L41">        return solve(source.coefficients(), source.rightHandSide(), source.variables(), source.rowOrigins(),</span>
+<span class="fc" id="L50">        Objects.requireNonNull(source, &quot;source&quot;);</span>
+<span class="fc" id="L51">        return solve(source.coefficients(), source.rightHandSide(), source.variables(), source.rowOrigins(),</span>
             source, budget);
     }
 
     /** Uses the reduction itself to establish rank for a source that is already an exact coefficient matrix. */
     public Result solveHomogeneous(ExactMatrix coefficients, List&lt;String&gt; variables, List&lt;RowOrigin&gt; origins, Budget budget) {
-<span class="fc" id="L47">        return solveHomogeneous(coefficients, variables, origins, budget, ignored -&gt; { });</span>
+<span class="fc" id="L57">        return solveHomogeneous(coefficients, variables, origins, budget, ignored -&gt; { });</span>
     }
 
     /**
@@ -54,148 +64,148 @@ import java.util.function.IntConsumer;
      */
     public Result solveHomogeneous(ExactMatrix coefficients, List&lt;String&gt; variables, List&lt;RowOrigin&gt; origins,
                                    Budget budget, IntConsumer observedWork) {
-<span class="fc" id="L57">        var zero = new ExactVector(Collections.nCopies(coefficients.rowCount(), Rational.ZERO));</span>
-<span class="fc" id="L58">        return solve(coefficients, zero, variables, origins, null, budget, Objects.requireNonNull(observedWork));</span>
+<span class="fc" id="L67">        var zero = new ExactVector(Collections.nCopies(coefficients.rowCount(), Rational.ZERO));</span>
+<span class="fc" id="L68">        return solve(coefficients, zero, variables, origins, null, budget, Objects.requireNonNull(observedWork));</span>
     }
 
     private Result solve(ExactMatrix coefficients, ExactVector rightHandSide, List&lt;String&gt; variables,
             List&lt;RowOrigin&gt; origins, ExactLinearSystem declared, Budget budget) {
-<span class="fc" id="L63">        return solve(coefficients, rightHandSide, variables, origins, declared, budget, ignored -&gt; { });</span>
+<span class="fc" id="L73">        return solve(coefficients, rightHandSide, variables, origins, declared, budget, ignored -&gt; { });</span>
     }
 
     private Result solve(ExactMatrix coefficients, ExactVector rightHandSide, List&lt;String&gt; variables,
             List&lt;RowOrigin&gt; origins, ExactLinearSystem declared, Budget budget, IntConsumer observedWork) {
-<span class="fc" id="L68">        Objects.requireNonNull(budget, &quot;budget&quot;);</span>
-<span class="fc" id="L69">        WorkCounter work = new WorkCounter(budget.maxWorkUnits(), observedWork);</span>
+<span class="fc" id="L78">        Objects.requireNonNull(budget, &quot;budget&quot;);</span>
+<span class="fc" id="L79">        WorkCounter work = new WorkCounter(budget.maxWorkUnits(), observedWork);</span>
         try {
-<span class="fc" id="L71">            MutableAugmentedMatrix matrix = copy(coefficients, rightHandSide, work);</span>
-<span class="fc" id="L72">            List&lt;RowOperation&gt; operations = new ArrayList&lt;&gt;();</span>
-<span class="fc" id="L73">            List&lt;Pivot&gt; coefficientPivots = new ArrayList&lt;&gt;();</span>
-<span class="fc" id="L74">            int pivotRow = 0;</span>
-<span class="fc" id="L75">            for (int column = 0;</span>
-<span class="fc bfc" id="L76" title="All 4 branches covered.">                    column &lt; matrix.width() &amp;&amp; pivotRow &lt; matrix.rowCount();</span>
-<span class="fc" id="L77">                    column++) {</span>
-<span class="fc" id="L78">                int candidate = findPivot(matrix, pivotRow, column, work);</span>
-<span class="fc bfc" id="L79" title="All 2 branches covered.">                if (candidate &lt; 0) {</span>
-<span class="fc" id="L80">                    continue;</span>
+<span class="fc" id="L81">            MutableAugmentedMatrix matrix = copy(coefficients, rightHandSide, work);</span>
+<span class="fc" id="L82">            List&lt;RowOperation&gt; operations = new ArrayList&lt;&gt;();</span>
+<span class="fc" id="L83">            List&lt;Pivot&gt; coefficientPivots = new ArrayList&lt;&gt;();</span>
+<span class="fc" id="L84">            int pivotRow = 0;</span>
+<span class="fc" id="L85">            for (int column = 0;</span>
+<span class="fc bfc" id="L86" title="All 4 branches covered.">                    column &lt; matrix.width() &amp;&amp; pivotRow &lt; matrix.rowCount();</span>
+<span class="fc" id="L87">                    column++) {</span>
+<span class="fc" id="L88">                int candidate = findPivot(matrix, pivotRow, column, work);</span>
+<span class="fc bfc" id="L89" title="All 2 branches covered.">                if (candidate &lt; 0) {</span>
+<span class="fc" id="L90">                    continue;</span>
                 }
-<span class="fc bfc" id="L82" title="All 2 branches covered.">                if (candidate != pivotRow) {</span>
-<span class="fc" id="L83">                    swapRows(matrix, pivotRow, candidate, work);</span>
-<span class="fc" id="L84">                    operations.add(RowOperation.swap(pivotRow, candidate));</span>
-                }
-
-<span class="fc" id="L87">                Rational pivot = matrix.get(pivotRow, column);</span>
-<span class="fc" id="L88">                work.consume();</span>
-<span class="fc bfc" id="L89" title="All 2 branches covered.">                if (!pivot.isOne()) {</span>
-<span class="fc" id="L90">                    Rational multiplier = Rational.ONE.divide(pivot);</span>
-<span class="fc" id="L91">                    scaleRow(matrix, pivotRow, multiplier, work);</span>
-<span class="fc" id="L92">                    operations.add(RowOperation.scale(pivotRow, multiplier));</span>
+<span class="fc bfc" id="L92" title="All 2 branches covered.">                if (candidate != pivotRow) {</span>
+<span class="fc" id="L93">                    swapRows(matrix, pivotRow, candidate, work);</span>
+<span class="fc" id="L94">                    operations.add(RowOperation.swap(pivotRow, candidate));</span>
                 }
 
-<span class="fc bfc" id="L95" title="All 2 branches covered.">                for (int row = 0; row &lt; matrix.rowCount(); row++) {</span>
-<span class="fc bfc" id="L96" title="All 2 branches covered.">                    if (row == pivotRow) {</span>
-<span class="fc" id="L97">                        continue;</span>
+<span class="fc" id="L97">                Rational pivot = matrix.get(pivotRow, column);</span>
+<span class="fc" id="L98">                work.consume();</span>
+<span class="fc bfc" id="L99" title="All 2 branches covered.">                if (!pivot.isOne()) {</span>
+<span class="fc" id="L100">                    Rational multiplier = Rational.ONE.divide(pivot);</span>
+<span class="fc" id="L101">                    scaleRow(matrix, pivotRow, multiplier, work);</span>
+<span class="fc" id="L102">                    operations.add(RowOperation.scale(pivotRow, multiplier));</span>
+                }
+
+<span class="fc bfc" id="L105" title="All 2 branches covered.">                for (int row = 0; row &lt; matrix.rowCount(); row++) {</span>
+<span class="fc bfc" id="L106" title="All 2 branches covered.">                    if (row == pivotRow) {</span>
+<span class="fc" id="L107">                        continue;</span>
                     }
-<span class="fc" id="L99">                    work.consume();</span>
-<span class="fc" id="L100">                    Rational factor = matrix.get(row, column);</span>
-<span class="fc bfc" id="L101" title="All 2 branches covered.">                    if (factor.isZero()) {</span>
-<span class="fc" id="L102">                        continue;</span>
+<span class="fc" id="L109">                    work.consume();</span>
+<span class="fc" id="L110">                    Rational factor = matrix.get(row, column);</span>
+<span class="fc bfc" id="L111" title="All 2 branches covered.">                    if (factor.isZero()) {</span>
+<span class="fc" id="L112">                        continue;</span>
                     }
-<span class="fc" id="L104">                    Rational multiplier = factor.negate();</span>
-<span class="fc" id="L105">                    addRowMultiple(</span>
+<span class="fc" id="L114">                    Rational multiplier = factor.negate();</span>
+<span class="fc" id="L115">                    addRowMultiple(</span>
                         matrix,
                         row,
                         pivotRow,
                         multiplier,
                         work);
-<span class="fc" id="L111">                    operations.add(RowOperation.addMultiple(</span>
+<span class="fc" id="L121">                    operations.add(RowOperation.addMultiple(</span>
                         row,
                         pivotRow,
                         multiplier));
                 }
 
-<span class="fc bfc" id="L117" title="All 2 branches covered.">                if (column &lt; matrix.coefficientColumns()) {</span>
-<span class="fc" id="L118">                    coefficientPivots.add(new Pivot(pivotRow, column));</span>
+<span class="fc bfc" id="L127" title="All 2 branches covered.">                if (column &lt; matrix.coefficientColumns()) {</span>
+<span class="fc" id="L128">                    coefficientPivots.add(new Pivot(pivotRow, column));</span>
                 }
-<span class="fc" id="L120">                pivotRow++;</span>
+<span class="fc" id="L130">                pivotRow++;</span>
             }
 
-<span class="fc" id="L123">            List&lt;Integer&gt; contradictionRows = contradictionRows(matrix, work);</span>
-<span class="fc" id="L124">            int coefficientRank = coefficientPivots.size();</span>
-<span class="fc" id="L125">            int augmentedRank = coefficientRank</span>
-<span class="fc bfc" id="L126" title="All 2 branches covered.">                + (contradictionRows.isEmpty() ? 0 : 1);</span>
-<span class="fc bfc" id="L127" title="All 2 branches covered.">            SolutionClassification classification = contradictionRows.isEmpty()</span>
-<span class="fc bfc" id="L128" title="All 2 branches covered.">                ? coefficientRank == matrix.coefficientColumns()</span>
-<span class="fc" id="L129">                    ? SolutionClassification.UNIQUE</span>
-<span class="fc" id="L130">                    : SolutionClassification.UNDERDETERMINED</span>
-<span class="fc" id="L131">                : SolutionClassification.INCONSISTENT;</span>
-<span class="fc bfc" id="L132" title="All 4 branches covered.">            if (declared != null &amp;&amp; (declared.coefficientRank() != coefficientRank</span>
-<span class="pc bpc" id="L133" title="1 of 2 branches missed.">                    || declared.augmentedRank() != augmentedRank</span>
-<span class="pc bpc" id="L134" title="1 of 2 branches missed.">                    || declared.solutionClassification() != classification)) {</span>
-<span class="fc" id="L135">                return Result.withoutReduction(</span>
+<span class="fc" id="L133">            List&lt;Integer&gt; contradictionRows = contradictionRows(matrix, work);</span>
+<span class="fc" id="L134">            int coefficientRank = coefficientPivots.size();</span>
+<span class="fc" id="L135">            int augmentedRank = coefficientRank</span>
+<span class="fc bfc" id="L136" title="All 2 branches covered.">                + (contradictionRows.isEmpty() ? 0 : 1);</span>
+<span class="fc bfc" id="L137" title="All 2 branches covered.">            SolutionClassification classification = contradictionRows.isEmpty()</span>
+<span class="fc bfc" id="L138" title="All 2 branches covered.">                ? coefficientRank == matrix.coefficientColumns()</span>
+<span class="fc" id="L139">                    ? SolutionClassification.UNIQUE</span>
+<span class="fc" id="L140">                    : SolutionClassification.UNDERDETERMINED</span>
+<span class="fc" id="L141">                : SolutionClassification.INCONSISTENT;</span>
+<span class="fc bfc" id="L142" title="All 4 branches covered.">            if (declared != null &amp;&amp; (declared.coefficientRank() != coefficientRank</span>
+<span class="pc bpc" id="L143" title="1 of 2 branches missed.">                    || declared.augmentedRank() != augmentedRank</span>
+<span class="pc bpc" id="L144" title="1 of 2 branches missed.">                    || declared.solutionClassification() != classification)) {</span>
+<span class="fc" id="L145">                return Result.withoutReduction(</span>
                     Status.INVALID_SOURCE,
-<span class="fc" id="L137">                    work.ledger(),</span>
+<span class="fc" id="L147">                    work.ledger(),</span>
                     &quot;SOURCE_RANK_METADATA_MISMATCH&quot;);
             }
 
-<span class="fc bfc" id="L141" title="All 2 branches covered.">            ExactLinearSystem source = declared != null ? declared : new ExactLinearSystem(coefficients,</span>
+<span class="fc bfc" id="L151" title="All 2 branches covered.">            ExactLinearSystem source = declared != null ? declared : new ExactLinearSystem(coefficients,</span>
                 variables, rightHandSide, origins, coefficientRank, augmentedRank, classification);
-<span class="fc" id="L143">            ExactMatrix reducedCoefficients = reducedCoefficients(matrix);</span>
-<span class="fc" id="L144">            ExactVector reducedRightHandSide = reducedRightHandSide(matrix);</span>
-<span class="fc" id="L145">            List&lt;Integer&gt; freeColumns = freeColumns(</span>
+<span class="fc" id="L153">            ExactMatrix reducedCoefficients = reducedCoefficients(matrix);</span>
+<span class="fc" id="L154">            ExactVector reducedRightHandSide = reducedRightHandSide(matrix);</span>
+<span class="fc" id="L155">            List&lt;Integer&gt; freeColumns = freeColumns(</span>
                 coefficientPivots,
-<span class="fc" id="L147">                matrix.coefficientColumns());</span>
-<span class="fc" id="L148">            SolutionData solutionData = solutionData(</span>
+<span class="fc" id="L157">                matrix.coefficientColumns());</span>
+<span class="fc" id="L158">            SolutionData solutionData = solutionData(</span>
                 reducedCoefficients,
                 reducedRightHandSide,
                 coefficientPivots,
                 freeColumns,
                 contradictionRows);
-<span class="fc" id="L154">            CapabilityFrontier frontier = capabilityFrontier(classification);</span>
-<span class="fc" id="L155">            ExactRrefReduction reduction = new ExactRrefReduction(</span>
+<span class="fc" id="L164">            CapabilityFrontier frontier = capabilityFrontier(classification);</span>
+<span class="fc" id="L165">            ExactRrefReduction reduction = new ExactRrefReduction(</span>
                 reducedCoefficients,
-<span class="fc" id="L157">                source.variables(),</span>
+<span class="fc" id="L167">                source.variables(),</span>
                 reducedRightHandSide,
                 coefficientPivots,
                 freeColumns,
-<span class="fc" id="L161">                solutionData.particularSolution(),</span>
-<span class="fc" id="L162">                solutionData.nullspaceBasis(),</span>
+<span class="fc" id="L171">                solutionData.particularSolution(),</span>
+<span class="fc" id="L172">                solutionData.nullspaceBasis(),</span>
                 contradictionRows,
                 operations,
                 frontier,
                 Relation.SOLUTION_SET_EQUIVALENCE);
 
-<span class="pc bpc" id="L168" title="1 of 2 branches missed.">            if (!isReducedRowEchelon(reduction, work)</span>
-<span class="pc bpc" id="L169" title="1 of 2 branches missed.">                    || !replayMatches(source, reduction, work)) {</span>
-<span class="nc" id="L170">                return Result.withoutReduction(</span>
+<span class="pc bpc" id="L178" title="1 of 2 branches missed.">            if (!isReducedRowEchelon(reduction, work)</span>
+<span class="pc bpc" id="L179" title="1 of 2 branches missed.">                    || !replayMatches(source, reduction, work)) {</span>
+<span class="nc" id="L180">                return Result.withoutReduction(</span>
                     Status.INVALID_CERTIFICATE,
-<span class="nc" id="L172">                    work.ledger(),</span>
+<span class="nc" id="L182">                    work.ledger(),</span>
                     &quot;RREF_REPLAY_OR_NORMAL_FORM_MISMATCH&quot;);
             }
 
-<span class="fc" id="L176">            Certificate certificate = certificate(source, reduction);</span>
-<span class="fc" id="L177">            return Result.solved(reduction, certificate, work.ledger());</span>
-<span class="fc" id="L178">        } catch (BudgetExceeded exception) {</span>
-<span class="fc" id="L179">            return Result.withoutReduction(</span>
+<span class="fc" id="L186">            Certificate certificate = certificate(source, reduction);</span>
+<span class="fc" id="L187">            return Result.solved(reduction, certificate, work.ledger());</span>
+<span class="fc" id="L188">        } catch (BudgetExceeded exception) {</span>
+<span class="fc" id="L189">            return Result.withoutReduction(</span>
                 Status.BUDGET_INCONCLUSIVE,
-<span class="fc" id="L181">                work.ledger(),</span>
+<span class="fc" id="L191">                work.ledger(),</span>
                 &quot;RREF_WORK_BUDGET_EXHAUSTED&quot;);
         }
     }
 
     public boolean verify(ExactLinearSystem source, Result result) {
-<span class="pc bpc" id="L187" title="2 of 4 branches missed.">        if (source == null</span>
+<span class="pc bpc" id="L197" title="2 of 4 branches missed.">        if (source == null</span>
                 || result == null
-<span class="fc bfc" id="L189" title="All 2 branches covered.">                || result.status() != Status.SOLVED) {</span>
-<span class="fc" id="L190">            return false;</span>
+<span class="fc bfc" id="L199" title="All 2 branches covered.">                || result.status() != Status.SOLVED) {</span>
+<span class="fc" id="L200">            return false;</span>
         }
         try {
-<span class="fc" id="L193">            return solve(</span>
+<span class="fc" id="L203">            return solve(</span>
                 source,
-<span class="fc" id="L195">                new Budget(result.work().configuredWorkUnits()))</span>
-<span class="fc" id="L196">                .equals(result);</span>
-<span class="nc" id="L197">        } catch (RuntimeException exception) {</span>
-<span class="nc" id="L198">            return false;</span>
+<span class="fc" id="L205">                new Budget(result.work().configuredWorkUnits()))</span>
+<span class="fc" id="L206">                .equals(result);</span>
+<span class="nc" id="L207">        } catch (RuntimeException exception) {</span>
+<span class="nc" id="L208">            return false;</span>
         }
     }
 
@@ -203,25 +213,25 @@ import java.util.function.IntConsumer;
         ExactLinearSystem source,
         WorkCounter work
     ) {
-<span class="fc" id="L206">        return copy(source.coefficients(), source.rightHandSide(), work);</span>
+<span class="fc" id="L216">        return copy(source.coefficients(), source.rightHandSide(), work);</span>
     }
 
     private static MutableAugmentedMatrix copy(ExactMatrix coefficients, ExactVector rightHandSide, WorkCounter work) {
-<span class="fc" id="L210">        List&lt;List&lt;Rational&gt;&gt; rows = new ArrayList&lt;&gt;(coefficients.rowCount());</span>
-<span class="fc bfc" id="L211" title="All 2 branches covered.">        for (int row = 0; row &lt; coefficients.rowCount(); row++) {</span>
-<span class="fc" id="L212">            List&lt;Rational&gt; retained = new ArrayList&lt;&gt;(</span>
-<span class="fc" id="L213">                coefficients.columns() + 1);</span>
-<span class="fc" id="L214">            for (int column = 0;</span>
-<span class="fc bfc" id="L215" title="All 2 branches covered.">                    column &lt; coefficients.columns();</span>
-<span class="fc" id="L216">                    column++) {</span>
-<span class="fc" id="L217">                work.consume();</span>
-<span class="fc" id="L218">                retained.add(coefficients.get(row, column));</span>
+<span class="fc" id="L220">        List&lt;List&lt;Rational&gt;&gt; rows = new ArrayList&lt;&gt;(coefficients.rowCount());</span>
+<span class="fc bfc" id="L221" title="All 2 branches covered.">        for (int row = 0; row &lt; coefficients.rowCount(); row++) {</span>
+<span class="fc" id="L222">            List&lt;Rational&gt; retained = new ArrayList&lt;&gt;(</span>
+<span class="fc" id="L223">                coefficients.columns() + 1);</span>
+<span class="fc" id="L224">            for (int column = 0;</span>
+<span class="fc bfc" id="L225" title="All 2 branches covered.">                    column &lt; coefficients.columns();</span>
+<span class="fc" id="L226">                    column++) {</span>
+<span class="fc" id="L227">                work.consume();</span>
+<span class="fc" id="L228">                retained.add(coefficients.get(row, column));</span>
             }
-<span class="fc" id="L220">            work.consume();</span>
-<span class="fc" id="L221">            retained.add(rightHandSide.get(row));</span>
-<span class="fc" id="L222">            rows.add(retained);</span>
+<span class="fc" id="L230">            work.consume();</span>
+<span class="fc" id="L231">            retained.add(rightHandSide.get(row));</span>
+<span class="fc" id="L232">            rows.add(retained);</span>
         }
-<span class="fc" id="L224">        return new MutableAugmentedMatrix(rows, coefficients.columns());</span>
+<span class="fc" id="L234">        return new MutableAugmentedMatrix(rows, coefficients.columns());</span>
     }
 
     private static int findPivot(
@@ -230,13 +240,13 @@ import java.util.function.IntConsumer;
         int column,
         WorkCounter work
     ) {
-<span class="fc bfc" id="L233" title="All 2 branches covered.">        for (int row = firstRow; row &lt; matrix.rowCount(); row++) {</span>
-<span class="fc" id="L234">            work.consume();</span>
-<span class="fc bfc" id="L235" title="All 2 branches covered.">            if (!matrix.get(row, column).isZero()) {</span>
-<span class="fc" id="L236">                return row;</span>
+<span class="fc bfc" id="L243" title="All 2 branches covered.">        for (int row = firstRow; row &lt; matrix.rowCount(); row++) {</span>
+<span class="fc" id="L244">            work.consume();</span>
+<span class="fc bfc" id="L245" title="All 2 branches covered.">            if (!matrix.get(row, column).isZero()) {</span>
+<span class="fc" id="L246">                return row;</span>
             }
         }
-<span class="fc" id="L239">        return -1;</span>
+<span class="fc" id="L249">        return -1;</span>
     }
 
     private static void swapRows(
@@ -245,9 +255,9 @@ import java.util.function.IntConsumer;
         int secondRow,
         WorkCounter work
     ) {
-<span class="fc" id="L248">        work.consume(matrix.width());</span>
-<span class="fc" id="L249">        Collections.swap(matrix.rows(), firstRow, secondRow);</span>
-<span class="fc" id="L250">    }</span>
+<span class="fc" id="L258">        work.consume(matrix.width());</span>
+<span class="fc" id="L259">        Collections.swap(matrix.rows(), firstRow, secondRow);</span>
+<span class="fc" id="L260">    }</span>
 
     private static void scaleRow(
         MutableAugmentedMatrix matrix,
@@ -255,14 +265,14 @@ import java.util.function.IntConsumer;
         Rational multiplier,
         WorkCounter work
     ) {
-<span class="fc bfc" id="L258" title="All 2 branches covered.">        for (int column = 0; column &lt; matrix.width(); column++) {</span>
-<span class="fc" id="L259">            work.consume();</span>
-<span class="fc" id="L260">            matrix.set(</span>
+<span class="fc bfc" id="L268" title="All 2 branches covered.">        for (int column = 0; column &lt; matrix.width(); column++) {</span>
+<span class="fc" id="L269">            work.consume();</span>
+<span class="fc" id="L270">            matrix.set(</span>
                 row,
                 column,
-<span class="fc" id="L263">                matrix.get(row, column).multiply(multiplier));</span>
+<span class="fc" id="L273">                matrix.get(row, column).multiply(multiplier));</span>
         }
-<span class="fc" id="L265">    }</span>
+<span class="fc" id="L275">    }</span>
 
     private static void addRowMultiple(
         MutableAugmentedMatrix matrix,
@@ -271,72 +281,72 @@ import java.util.function.IntConsumer;
         Rational multiplier,
         WorkCounter work
     ) {
-<span class="fc bfc" id="L274" title="All 2 branches covered.">        for (int column = 0; column &lt; matrix.width(); column++) {</span>
-<span class="fc" id="L275">            work.consume();</span>
-<span class="fc" id="L276">            Rational replacement = matrix.get(targetRow, column).add(</span>
-<span class="fc" id="L277">                matrix.get(sourceRow, column).multiply(multiplier));</span>
-<span class="fc" id="L278">            matrix.set(targetRow, column, replacement);</span>
+<span class="fc bfc" id="L284" title="All 2 branches covered.">        for (int column = 0; column &lt; matrix.width(); column++) {</span>
+<span class="fc" id="L285">            work.consume();</span>
+<span class="fc" id="L286">            Rational replacement = matrix.get(targetRow, column).add(</span>
+<span class="fc" id="L287">                matrix.get(sourceRow, column).multiply(multiplier));</span>
+<span class="fc" id="L288">            matrix.set(targetRow, column, replacement);</span>
         }
-<span class="fc" id="L280">    }</span>
+<span class="fc" id="L290">    }</span>
 
     private static List&lt;Integer&gt; contradictionRows(
         MutableAugmentedMatrix matrix,
         WorkCounter work
     ) {
-<span class="fc" id="L286">        List&lt;Integer&gt; result = new ArrayList&lt;&gt;();</span>
-<span class="fc bfc" id="L287" title="All 2 branches covered.">        for (int row = 0; row &lt; matrix.rowCount(); row++) {</span>
-<span class="fc" id="L288">            boolean zeroCoefficients = true;</span>
-<span class="fc" id="L289">            for (int column = 0;</span>
-<span class="fc bfc" id="L290" title="All 2 branches covered.">                    column &lt; matrix.coefficientColumns();</span>
-<span class="fc" id="L291">                    column++) {</span>
-<span class="fc" id="L292">                work.consume();</span>
-<span class="fc bfc" id="L293" title="All 2 branches covered.">                if (!matrix.get(row, column).isZero()) {</span>
-<span class="fc" id="L294">                    zeroCoefficients = false;</span>
-<span class="fc" id="L295">                    break;</span>
+<span class="fc" id="L296">        List&lt;Integer&gt; result = new ArrayList&lt;&gt;();</span>
+<span class="fc bfc" id="L297" title="All 2 branches covered.">        for (int row = 0; row &lt; matrix.rowCount(); row++) {</span>
+<span class="fc" id="L298">            boolean zeroCoefficients = true;</span>
+<span class="fc" id="L299">            for (int column = 0;</span>
+<span class="fc bfc" id="L300" title="All 2 branches covered.">                    column &lt; matrix.coefficientColumns();</span>
+<span class="fc" id="L301">                    column++) {</span>
+<span class="fc" id="L302">                work.consume();</span>
+<span class="fc bfc" id="L303" title="All 2 branches covered.">                if (!matrix.get(row, column).isZero()) {</span>
+<span class="fc" id="L304">                    zeroCoefficients = false;</span>
+<span class="fc" id="L305">                    break;</span>
                 }
             }
-<span class="fc" id="L298">            work.consume();</span>
-<span class="fc bfc" id="L299" title="All 2 branches covered.">            if (zeroCoefficients</span>
-<span class="fc bfc" id="L300" title="All 2 branches covered.">                    &amp;&amp; !matrix.get(row, matrix.coefficientColumns()).isZero()) {</span>
-<span class="fc" id="L301">                result.add(row);</span>
+<span class="fc" id="L308">            work.consume();</span>
+<span class="fc bfc" id="L309" title="All 2 branches covered.">            if (zeroCoefficients</span>
+<span class="fc bfc" id="L310" title="All 2 branches covered.">                    &amp;&amp; !matrix.get(row, matrix.coefficientColumns()).isZero()) {</span>
+<span class="fc" id="L311">                result.add(row);</span>
             }
         }
-<span class="fc" id="L304">        return List.copyOf(result);</span>
+<span class="fc" id="L314">        return List.copyOf(result);</span>
     }
 
     private static ExactMatrix reducedCoefficients(
         MutableAugmentedMatrix matrix
     ) {
-<span class="fc" id="L310">        List&lt;List&lt;Rational&gt;&gt; rows = new ArrayList&lt;&gt;(matrix.rowCount());</span>
-<span class="fc bfc" id="L311" title="All 2 branches covered.">        for (List&lt;Rational&gt; row : matrix.rows()) {</span>
-<span class="fc" id="L312">            rows.add(List.copyOf(row.subList(</span>
+<span class="fc" id="L320">        List&lt;List&lt;Rational&gt;&gt; rows = new ArrayList&lt;&gt;(matrix.rowCount());</span>
+<span class="fc bfc" id="L321" title="All 2 branches covered.">        for (List&lt;Rational&gt; row : matrix.rows()) {</span>
+<span class="fc" id="L322">            rows.add(List.copyOf(row.subList(</span>
                 0,
-<span class="fc" id="L314">                matrix.coefficientColumns())));</span>
-<span class="fc" id="L315">        }</span>
-<span class="fc" id="L316">        return new ExactMatrix(rows);</span>
+<span class="fc" id="L324">                matrix.coefficientColumns())));</span>
+<span class="fc" id="L325">        }</span>
+<span class="fc" id="L326">        return new ExactMatrix(rows);</span>
     }
 
     private static ExactVector reducedRightHandSide(
         MutableAugmentedMatrix matrix
     ) {
-<span class="fc" id="L322">        return new ExactVector(matrix.rows().stream()</span>
-<span class="fc" id="L323">            .map(row -&gt; row.get(matrix.coefficientColumns()))</span>
-<span class="fc" id="L324">            .toList());</span>
+<span class="fc" id="L332">        return new ExactVector(matrix.rows().stream()</span>
+<span class="fc" id="L333">            .map(row -&gt; row.get(matrix.coefficientColumns()))</span>
+<span class="fc" id="L334">            .toList());</span>
     }
 
     private static List&lt;Integer&gt; freeColumns(
         List&lt;Pivot&gt; pivots,
         int coefficientColumns
     ) {
-<span class="fc" id="L331">        Set&lt;Integer&gt; pivotColumns = new HashSet&lt;&gt;();</span>
-<span class="fc" id="L332">        pivots.forEach(pivot -&gt; pivotColumns.add(pivot.column()));</span>
-<span class="fc" id="L333">        List&lt;Integer&gt; result = new ArrayList&lt;&gt;();</span>
-<span class="fc bfc" id="L334" title="All 2 branches covered.">        for (int column = 0; column &lt; coefficientColumns; column++) {</span>
-<span class="fc bfc" id="L335" title="All 2 branches covered.">            if (!pivotColumns.contains(column)) {</span>
-<span class="fc" id="L336">                result.add(column);</span>
+<span class="fc" id="L341">        Set&lt;Integer&gt; pivotColumns = new HashSet&lt;&gt;();</span>
+<span class="fc" id="L342">        pivots.forEach(pivot -&gt; pivotColumns.add(pivot.column()));</span>
+<span class="fc" id="L343">        List&lt;Integer&gt; result = new ArrayList&lt;&gt;();</span>
+<span class="fc bfc" id="L344" title="All 2 branches covered.">        for (int column = 0; column &lt; coefficientColumns; column++) {</span>
+<span class="fc bfc" id="L345" title="All 2 branches covered.">            if (!pivotColumns.contains(column)) {</span>
+<span class="fc" id="L346">                result.add(column);</span>
             }
         }
-<span class="fc" id="L339">        return List.copyOf(result);</span>
+<span class="fc" id="L349">        return List.copyOf(result);</span>
     }
 
     private static SolutionData solutionData(
@@ -346,32 +356,32 @@ import java.util.function.IntConsumer;
         List&lt;Integer&gt; freeColumns,
         List&lt;Integer&gt; contradictionRows
     ) {
-<span class="fc bfc" id="L349" title="All 2 branches covered.">        if (!contradictionRows.isEmpty()) {</span>
-<span class="fc" id="L350">            return new SolutionData(Optional.empty(), List.of());</span>
+<span class="fc bfc" id="L359" title="All 2 branches covered.">        if (!contradictionRows.isEmpty()) {</span>
+<span class="fc" id="L360">            return new SolutionData(Optional.empty(), List.of());</span>
         }
-<span class="fc" id="L352">        List&lt;Rational&gt; particular = zeroVector(coefficients.columns());</span>
-<span class="fc bfc" id="L353" title="All 2 branches covered.">        for (Pivot pivot : pivots) {</span>
-<span class="fc" id="L354">            particular.set(pivot.column(), rightHandSide.get(pivot.row()));</span>
-<span class="fc" id="L355">        }</span>
+<span class="fc" id="L362">        List&lt;Rational&gt; particular = zeroVector(coefficients.columns());</span>
+<span class="fc bfc" id="L363" title="All 2 branches covered.">        for (Pivot pivot : pivots) {</span>
+<span class="fc" id="L364">            particular.set(pivot.column(), rightHandSide.get(pivot.row()));</span>
+<span class="fc" id="L365">        }</span>
 
-<span class="fc" id="L357">        List&lt;ExactVector&gt; basis = new ArrayList&lt;&gt;(freeColumns.size());</span>
-<span class="fc bfc" id="L358" title="All 2 branches covered.">        for (int freeColumn : freeColumns) {</span>
-<span class="fc" id="L359">            List&lt;Rational&gt; vector = zeroVector(coefficients.columns());</span>
-<span class="fc" id="L360">            vector.set(freeColumn, Rational.ONE);</span>
-<span class="fc bfc" id="L361" title="All 2 branches covered.">            for (Pivot pivot : pivots) {</span>
-<span class="fc" id="L362">                vector.set(</span>
-<span class="fc" id="L363">                    pivot.column(),</span>
-<span class="fc" id="L364">                    coefficients.get(pivot.row(), freeColumn).negate());</span>
-<span class="fc" id="L365">            }</span>
-<span class="fc" id="L366">            basis.add(new ExactVector(vector));</span>
-<span class="fc" id="L367">        }</span>
-<span class="fc" id="L368">        return new SolutionData(</span>
-<span class="fc" id="L369">            Optional.of(new ExactVector(particular)),</span>
-<span class="fc" id="L370">            List.copyOf(basis));</span>
+<span class="fc" id="L367">        List&lt;ExactVector&gt; basis = new ArrayList&lt;&gt;(freeColumns.size());</span>
+<span class="fc bfc" id="L368" title="All 2 branches covered.">        for (int freeColumn : freeColumns) {</span>
+<span class="fc" id="L369">            List&lt;Rational&gt; vector = zeroVector(coefficients.columns());</span>
+<span class="fc" id="L370">            vector.set(freeColumn, Rational.ONE);</span>
+<span class="fc bfc" id="L371" title="All 2 branches covered.">            for (Pivot pivot : pivots) {</span>
+<span class="fc" id="L372">                vector.set(</span>
+<span class="fc" id="L373">                    pivot.column(),</span>
+<span class="fc" id="L374">                    coefficients.get(pivot.row(), freeColumn).negate());</span>
+<span class="fc" id="L375">            }</span>
+<span class="fc" id="L376">            basis.add(new ExactVector(vector));</span>
+<span class="fc" id="L377">        }</span>
+<span class="fc" id="L378">        return new SolutionData(</span>
+<span class="fc" id="L379">            Optional.of(new ExactVector(particular)),</span>
+<span class="fc" id="L380">            List.copyOf(basis));</span>
     }
 
     private static List&lt;Rational&gt; zeroVector(int dimension) {
-<span class="fc" id="L374">        return new ArrayList&lt;&gt;(Collections.nCopies(</span>
+<span class="fc" id="L384">        return new ArrayList&lt;&gt;(Collections.nCopies(</span>
             dimension,
             Rational.ZERO));
     }
@@ -379,83 +389,83 @@ import java.util.function.IntConsumer;
     private static CapabilityFrontier capabilityFrontier(
         SolutionClassification classification
     ) {
-<span class="fc" id="L382">        List&lt;String&gt; before = List.of(</span>
+<span class="fc" id="L392">        List&lt;String&gt; before = List.of(</span>
             ExactRrefReduction.CAPABILITY_EXACT_LINEAR_SYSTEM,
             ExactRrefReduction.CAPABILITY_RANK_CLASSIFICATION);
-<span class="fc" id="L385">        List&lt;String&gt; after = new ArrayList&lt;&gt;(before);</span>
-<span class="fc" id="L386">        after.add(ExactRrefReduction.CAPABILITY_EXACT_RREF);</span>
-<span class="fc" id="L387">        after.add(ExactRrefReduction.CAPABILITY_ROW_OPERATION_REPLAY);</span>
-<span class="pc bpc" id="L388" title="1 of 4 branches missed.">        switch (classification) {</span>
+<span class="fc" id="L395">        List&lt;String&gt; after = new ArrayList&lt;&gt;(before);</span>
+<span class="fc" id="L396">        after.add(ExactRrefReduction.CAPABILITY_EXACT_RREF);</span>
+<span class="fc" id="L397">        after.add(ExactRrefReduction.CAPABILITY_ROW_OPERATION_REPLAY);</span>
+<span class="pc bpc" id="L398" title="1 of 4 branches missed.">        switch (classification) {</span>
             case UNIQUE -&gt; {
-<span class="fc" id="L390">                after.add(ExactRrefReduction</span>
+<span class="fc" id="L400">                after.add(ExactRrefReduction</span>
                     .CAPABILITY_AFFINE_SOLUTION_SPACE);
-<span class="fc" id="L392">                after.add(ExactRrefReduction.CAPABILITY_UNIQUE_SOLUTION);</span>
-<span class="fc" id="L393">            }</span>
+<span class="fc" id="L402">                after.add(ExactRrefReduction.CAPABILITY_UNIQUE_SOLUTION);</span>
+<span class="fc" id="L403">            }</span>
             case UNDERDETERMINED -&gt; {
-<span class="fc" id="L395">                after.add(ExactRrefReduction</span>
+<span class="fc" id="L405">                after.add(ExactRrefReduction</span>
                     .CAPABILITY_AFFINE_SOLUTION_SPACE);
-<span class="fc" id="L397">                after.add(ExactRrefReduction</span>
+<span class="fc" id="L407">                after.add(ExactRrefReduction</span>
                     .CAPABILITY_PARAMETRIC_SOLUTION);
-<span class="fc" id="L399">            }</span>
-<span class="fc" id="L400">            case INCONSISTENT -&gt; after.add(ExactRrefReduction</span>
+<span class="fc" id="L409">            }</span>
+<span class="fc" id="L410">            case INCONSISTENT -&gt; after.add(ExactRrefReduction</span>
                 .CAPABILITY_INCONSISTENCY_WITNESS);
         }
-<span class="fc" id="L403">        List&lt;String&gt; immutableAfter = List.copyOf(after);</span>
-<span class="fc" id="L404">        return new CapabilityFrontier(</span>
+<span class="fc" id="L413">        List&lt;String&gt; immutableAfter = List.copyOf(after);</span>
+<span class="fc" id="L414">        return new CapabilityFrontier(</span>
             before,
             immutableAfter,
-<span class="fc" id="L407">            immutableAfter.subList(before.size(), immutableAfter.size()),</span>
-<span class="fc" id="L408">            List.of());</span>
+<span class="fc" id="L417">            immutableAfter.subList(before.size(), immutableAfter.size()),</span>
+<span class="fc" id="L418">            List.of());</span>
     }
 
     private static boolean isReducedRowEchelon(
         ExactRrefReduction reduction,
         WorkCounter work
     ) {
-<span class="fc" id="L415">        List&lt;List&lt;Rational&gt;&gt; rows = reduction.reducedAugmentedRows();</span>
-<span class="fc" id="L416">        int width = reduction.variables().size() + 1;</span>
-<span class="fc" id="L417">        int previousPivot = -1;</span>
-<span class="fc" id="L418">        boolean zeroRowSeen = false;</span>
-<span class="fc" id="L419">        List&lt;Pivot&gt; coefficientPivots = new ArrayList&lt;&gt;();</span>
-<span class="fc" id="L420">        List&lt;Integer&gt; contradictions = new ArrayList&lt;&gt;();</span>
-<span class="fc bfc" id="L421" title="All 2 branches covered.">        for (int row = 0; row &lt; rows.size(); row++) {</span>
-<span class="fc" id="L422">            int leadingColumn = -1;</span>
-<span class="fc bfc" id="L423" title="All 2 branches covered.">            for (int column = 0; column &lt; width; column++) {</span>
-<span class="fc" id="L424">                work.consume();</span>
-<span class="fc bfc" id="L425" title="All 2 branches covered.">                if (!rows.get(row).get(column).isZero()) {</span>
-<span class="fc" id="L426">                    leadingColumn = column;</span>
-<span class="fc" id="L427">                    break;</span>
+<span class="fc" id="L425">        List&lt;List&lt;Rational&gt;&gt; rows = reduction.reducedAugmentedRows();</span>
+<span class="fc" id="L426">        int width = reduction.variables().size() + 1;</span>
+<span class="fc" id="L427">        int previousPivot = -1;</span>
+<span class="fc" id="L428">        boolean zeroRowSeen = false;</span>
+<span class="fc" id="L429">        List&lt;Pivot&gt; coefficientPivots = new ArrayList&lt;&gt;();</span>
+<span class="fc" id="L430">        List&lt;Integer&gt; contradictions = new ArrayList&lt;&gt;();</span>
+<span class="fc bfc" id="L431" title="All 2 branches covered.">        for (int row = 0; row &lt; rows.size(); row++) {</span>
+<span class="fc" id="L432">            int leadingColumn = -1;</span>
+<span class="fc bfc" id="L433" title="All 2 branches covered.">            for (int column = 0; column &lt; width; column++) {</span>
+<span class="fc" id="L434">                work.consume();</span>
+<span class="fc bfc" id="L435" title="All 2 branches covered.">                if (!rows.get(row).get(column).isZero()) {</span>
+<span class="fc" id="L436">                    leadingColumn = column;</span>
+<span class="fc" id="L437">                    break;</span>
                 }
             }
-<span class="fc bfc" id="L430" title="All 2 branches covered.">            if (leadingColumn &lt; 0) {</span>
-<span class="fc" id="L431">                zeroRowSeen = true;</span>
-<span class="fc" id="L432">                continue;</span>
+<span class="fc bfc" id="L440" title="All 2 branches covered.">            if (leadingColumn &lt; 0) {</span>
+<span class="fc" id="L441">                zeroRowSeen = true;</span>
+<span class="fc" id="L442">                continue;</span>
             }
-<span class="pc bpc" id="L434" title="2 of 4 branches missed.">            if (zeroRowSeen || leadingColumn &lt;= previousPivot) {</span>
-<span class="nc" id="L435">                return false;</span>
+<span class="pc bpc" id="L444" title="2 of 4 branches missed.">            if (zeroRowSeen || leadingColumn &lt;= previousPivot) {</span>
+<span class="nc" id="L445">                return false;</span>
             }
-<span class="fc" id="L437">            work.consume();</span>
-<span class="pc bpc" id="L438" title="1 of 2 branches missed.">            if (!rows.get(row).get(leadingColumn).isOne()) {</span>
-<span class="nc" id="L439">                return false;</span>
+<span class="fc" id="L447">            work.consume();</span>
+<span class="pc bpc" id="L448" title="1 of 2 branches missed.">            if (!rows.get(row).get(leadingColumn).isOne()) {</span>
+<span class="nc" id="L449">                return false;</span>
             }
-<span class="fc bfc" id="L441" title="All 2 branches covered.">            for (int otherRow = 0; otherRow &lt; rows.size(); otherRow++) {</span>
-<span class="fc bfc" id="L442" title="All 2 branches covered.">                if (otherRow == row) {</span>
-<span class="fc" id="L443">                    continue;</span>
+<span class="fc bfc" id="L451" title="All 2 branches covered.">            for (int otherRow = 0; otherRow &lt; rows.size(); otherRow++) {</span>
+<span class="fc bfc" id="L452" title="All 2 branches covered.">                if (otherRow == row) {</span>
+<span class="fc" id="L453">                    continue;</span>
                 }
-<span class="fc" id="L445">                work.consume();</span>
-<span class="pc bpc" id="L446" title="1 of 2 branches missed.">                if (!rows.get(otherRow).get(leadingColumn).isZero()) {</span>
-<span class="nc" id="L447">                    return false;</span>
+<span class="fc" id="L455">                work.consume();</span>
+<span class="pc bpc" id="L456" title="1 of 2 branches missed.">                if (!rows.get(otherRow).get(leadingColumn).isZero()) {</span>
+<span class="nc" id="L457">                    return false;</span>
                 }
             }
-<span class="fc bfc" id="L450" title="All 2 branches covered.">            if (leadingColumn &lt; reduction.variables().size()) {</span>
-<span class="fc" id="L451">                coefficientPivots.add(new Pivot(row, leadingColumn));</span>
+<span class="fc bfc" id="L460" title="All 2 branches covered.">            if (leadingColumn &lt; reduction.variables().size()) {</span>
+<span class="fc" id="L461">                coefficientPivots.add(new Pivot(row, leadingColumn));</span>
             } else {
-<span class="fc" id="L453">                contradictions.add(row);</span>
+<span class="fc" id="L463">                contradictions.add(row);</span>
             }
-<span class="fc" id="L455">            previousPivot = leadingColumn;</span>
+<span class="fc" id="L465">            previousPivot = leadingColumn;</span>
         }
-<span class="pc bpc" id="L457" title="1 of 2 branches missed.">        return coefficientPivots.equals(reduction.coefficientPivots())</span>
-<span class="pc bpc" id="L458" title="1 of 2 branches missed.">            &amp;&amp; contradictions.equals(reduction.contradictionRows());</span>
+<span class="pc bpc" id="L467" title="1 of 2 branches missed.">        return coefficientPivots.equals(reduction.coefficientPivots())</span>
+<span class="pc bpc" id="L468" title="1 of 2 branches missed.">            &amp;&amp; contradictions.equals(reduction.contradictionRows());</span>
     }
 
     private static boolean replayMatches(
@@ -463,163 +473,163 @@ import java.util.function.IntConsumer;
         ExactRrefReduction reduction,
         WorkCounter work
     ) {
-<span class="fc" id="L466">        MutableAugmentedMatrix replay = copy(source, work);</span>
-<span class="fc bfc" id="L467" title="All 2 branches covered.">        for (RowOperation operation : reduction.rowOperations()) {</span>
-<span class="pc bpc" id="L468" title="1 of 4 branches missed.">            switch (operation.kind()) {</span>
-<span class="fc" id="L469">                case SWAP_ROWS -&gt; swapRows(</span>
-                    replay,
-<span class="fc" id="L471">                    operation.targetRow(),</span>
-<span class="fc" id="L472">                    operation.sourceRow(),</span>
-                    work);
-<span class="fc" id="L474">                case SCALE_ROW -&gt; scaleRow(</span>
-                    replay,
-<span class="fc" id="L476">                    operation.targetRow(),</span>
-<span class="fc" id="L477">                    operation.multiplier(),</span>
-                    work);
-<span class="fc" id="L479">                case ADD_ROW_MULTIPLE -&gt; addRowMultiple(</span>
+<span class="fc" id="L476">        MutableAugmentedMatrix replay = copy(source, work);</span>
+<span class="fc bfc" id="L477" title="All 2 branches covered.">        for (RowOperation operation : reduction.rowOperations()) {</span>
+<span class="pc bpc" id="L478" title="1 of 4 branches missed.">            switch (operation.kind()) {</span>
+<span class="fc" id="L479">                case SWAP_ROWS -&gt; swapRows(</span>
                     replay,
 <span class="fc" id="L481">                    operation.targetRow(),</span>
 <span class="fc" id="L482">                    operation.sourceRow(),</span>
-<span class="fc" id="L483">                    operation.multiplier(),</span>
+                    work);
+<span class="fc" id="L484">                case SCALE_ROW -&gt; scaleRow(</span>
+                    replay,
+<span class="fc" id="L486">                    operation.targetRow(),</span>
+<span class="fc" id="L487">                    operation.multiplier(),</span>
+                    work);
+<span class="fc" id="L489">                case ADD_ROW_MULTIPLE -&gt; addRowMultiple(</span>
+                    replay,
+<span class="fc" id="L491">                    operation.targetRow(),</span>
+<span class="fc" id="L492">                    operation.sourceRow(),</span>
+<span class="fc" id="L493">                    operation.multiplier(),</span>
                     work);
             }
-<span class="fc" id="L486">        }</span>
-<span class="fc" id="L487">        List&lt;List&lt;Rational&gt;&gt; expected = reduction.reducedAugmentedRows();</span>
-<span class="fc bfc" id="L488" title="All 2 branches covered.">        for (int row = 0; row &lt; replay.rowCount(); row++) {</span>
-<span class="fc bfc" id="L489" title="All 2 branches covered.">            for (int column = 0; column &lt; replay.width(); column++) {</span>
-<span class="fc" id="L490">                work.consume();</span>
-<span class="pc bpc" id="L491" title="1 of 2 branches missed.">                if (!replay.get(row, column).equals(</span>
-<span class="fc" id="L492">                        expected.get(row).get(column))) {</span>
-<span class="nc" id="L493">                    return false;</span>
+<span class="fc" id="L496">        }</span>
+<span class="fc" id="L497">        List&lt;List&lt;Rational&gt;&gt; expected = reduction.reducedAugmentedRows();</span>
+<span class="fc bfc" id="L498" title="All 2 branches covered.">        for (int row = 0; row &lt; replay.rowCount(); row++) {</span>
+<span class="fc bfc" id="L499" title="All 2 branches covered.">            for (int column = 0; column &lt; replay.width(); column++) {</span>
+<span class="fc" id="L500">                work.consume();</span>
+<span class="pc bpc" id="L501" title="1 of 2 branches missed.">                if (!replay.get(row, column).equals(</span>
+<span class="fc" id="L502">                        expected.get(row).get(column))) {</span>
+<span class="nc" id="L503">                    return false;</span>
                 }
             }
         }
-<span class="fc" id="L497">        return true;</span>
+<span class="fc" id="L507">        return true;</span>
     }
 
     private static Certificate certificate(
         ExactLinearSystem source,
         ExactRrefReduction reduction
     ) {
-<span class="fc" id="L504">        String sourceHash = sourceHash(source);</span>
-<span class="fc" id="L505">        List&lt;List&lt;String&gt;&gt; reducedRows = canonicalRows(</span>
-<span class="fc" id="L506">            reduction.reducedAugmentedRows());</span>
-<span class="fc" id="L507">        List&lt;String&gt; operations = reduction.rowOperations().stream()</span>
-<span class="fc" id="L508">            .map(RowOperation::canonicalForm)</span>
-<span class="fc" id="L509">            .toList();</span>
-<span class="fc" id="L510">        List&lt;String&gt; particular = reduction.particularSolution()</span>
-<span class="fc" id="L511">            .map(solution -&gt; canonicalVector(solution.values()))</span>
-<span class="fc" id="L512">            .orElseGet(List::of);</span>
-<span class="fc" id="L513">        List&lt;List&lt;String&gt;&gt; nullspace = reduction.nullspaceBasis().stream()</span>
-<span class="fc" id="L514">            .map(vector -&gt; canonicalVector(vector.values()))</span>
-<span class="fc" id="L515">            .toList();</span>
-<span class="fc" id="L516">        CapabilityFrontier frontier = reduction.capabilityFrontier();</span>
+<span class="fc" id="L514">        String sourceHash = sourceHash(source);</span>
+<span class="fc" id="L515">        List&lt;List&lt;String&gt;&gt; reducedRows = canonicalRows(</span>
+<span class="fc" id="L516">            reduction.reducedAugmentedRows());</span>
+<span class="fc" id="L517">        List&lt;String&gt; operations = reduction.rowOperations().stream()</span>
+<span class="fc" id="L518">            .map(RowOperation::canonicalForm)</span>
+<span class="fc" id="L519">            .toList();</span>
+<span class="fc" id="L520">        List&lt;String&gt; particular = reduction.particularSolution()</span>
+<span class="fc" id="L521">            .map(solution -&gt; canonicalVector(solution.values()))</span>
+<span class="fc" id="L522">            .orElseGet(List::of);</span>
+<span class="fc" id="L523">        List&lt;List&lt;String&gt;&gt; nullspace = reduction.nullspaceBasis().stream()</span>
+<span class="fc" id="L524">            .map(vector -&gt; canonicalVector(vector.values()))</span>
+<span class="fc" id="L525">            .toList();</span>
+<span class="fc" id="L526">        CapabilityFrontier frontier = reduction.capabilityFrontier();</span>
 
-<span class="fc" id="L518">        StringBuilder payload = new StringBuilder();</span>
-<span class="fc" id="L519">        append(payload, CERTIFICATE_SCHEMA);</span>
-<span class="fc" id="L520">        append(payload, SOLVER_ID);</span>
-<span class="fc" id="L521">        append(payload, Relation.SOLUTION_SET_EQUIVALENCE.name());</span>
-<span class="fc" id="L522">        append(payload, sourceHash);</span>
-<span class="fc" id="L523">        append(payload, reduction.solutionClassification().name());</span>
-<span class="fc" id="L524">        appendRows(payload, reducedRows);</span>
-<span class="fc" id="L525">        operations.forEach(value -&gt; append(payload, value));</span>
-<span class="fc" id="L526">        reduction.coefficientPivots().forEach(pivot -&gt; {</span>
-<span class="fc" id="L527">            append(payload, Integer.toString(pivot.row()));</span>
-<span class="fc" id="L528">            append(payload, Integer.toString(pivot.column()));</span>
-<span class="fc" id="L529">        });</span>
-<span class="fc" id="L530">        reduction.freeVariableColumns().forEach(value -&gt;</span>
-<span class="fc" id="L531">            append(payload, Integer.toString(value)));</span>
-<span class="fc" id="L532">        reduction.contradictionRows().forEach(value -&gt;</span>
-<span class="fc" id="L533">            append(payload, Integer.toString(value)));</span>
-<span class="fc" id="L534">        particular.forEach(value -&gt; append(payload, value));</span>
-<span class="fc" id="L535">        appendRows(payload, nullspace);</span>
-<span class="fc" id="L536">        frontier.applicableBefore().forEach(value -&gt; append(payload, value));</span>
-<span class="fc" id="L537">        frontier.applicableAfter().forEach(value -&gt; append(payload, value));</span>
-<span class="fc" id="L538">        frontier.newlyUnlocked().forEach(value -&gt; append(payload, value));</span>
-<span class="pc" id="L539">        frontier.lostOrConditional().forEach(value -&gt; append(payload, value));</span>
+<span class="fc" id="L528">        StringBuilder payload = new StringBuilder();</span>
+<span class="fc" id="L529">        append(payload, CERTIFICATE_SCHEMA);</span>
+<span class="fc" id="L530">        append(payload, SOLVER_ID);</span>
+<span class="fc" id="L531">        append(payload, Relation.SOLUTION_SET_EQUIVALENCE.name());</span>
+<span class="fc" id="L532">        append(payload, sourceHash);</span>
+<span class="fc" id="L533">        append(payload, reduction.solutionClassification().name());</span>
+<span class="fc" id="L534">        appendRows(payload, reducedRows);</span>
+<span class="fc" id="L535">        operations.forEach(value -&gt; append(payload, value));</span>
+<span class="fc" id="L536">        reduction.coefficientPivots().forEach(pivot -&gt; {</span>
+<span class="fc" id="L537">            append(payload, Integer.toString(pivot.row()));</span>
+<span class="fc" id="L538">            append(payload, Integer.toString(pivot.column()));</span>
+<span class="fc" id="L539">        });</span>
+<span class="fc" id="L540">        reduction.freeVariableColumns().forEach(value -&gt;</span>
+<span class="fc" id="L541">            append(payload, Integer.toString(value)));</span>
+<span class="fc" id="L542">        reduction.contradictionRows().forEach(value -&gt;</span>
+<span class="fc" id="L543">            append(payload, Integer.toString(value)));</span>
+<span class="fc" id="L544">        particular.forEach(value -&gt; append(payload, value));</span>
+<span class="fc" id="L545">        appendRows(payload, nullspace);</span>
+<span class="fc" id="L546">        frontier.applicableBefore().forEach(value -&gt; append(payload, value));</span>
+<span class="fc" id="L547">        frontier.applicableAfter().forEach(value -&gt; append(payload, value));</span>
+<span class="fc" id="L548">        frontier.newlyUnlocked().forEach(value -&gt; append(payload, value));</span>
+<span class="pc" id="L549">        frontier.lostOrConditional().forEach(value -&gt; append(payload, value));</span>
 
-<span class="fc" id="L541">        return new Certificate(</span>
+<span class="fc" id="L551">        return new Certificate(</span>
             CERTIFICATE_SCHEMA,
             SOLVER_ID,
             Relation.SOLUTION_SET_EQUIVALENCE,
             sourceHash,
-<span class="fc" id="L546">            reduction.solutionClassification(),</span>
+<span class="fc" id="L556">            reduction.solutionClassification(),</span>
             reducedRows,
             operations,
-<span class="fc" id="L549">            reduction.coefficientPivots(),</span>
-<span class="fc" id="L550">            reduction.freeVariableColumns(),</span>
-<span class="fc" id="L551">            reduction.contradictionRows(),</span>
+<span class="fc" id="L559">            reduction.coefficientPivots(),</span>
+<span class="fc" id="L560">            reduction.freeVariableColumns(),</span>
+<span class="fc" id="L561">            reduction.contradictionRows(),</span>
             particular,
             nullspace,
-<span class="fc" id="L554">            frontier.applicableBefore(),</span>
-<span class="fc" id="L555">            frontier.applicableAfter(),</span>
-<span class="fc" id="L556">            frontier.newlyUnlocked(),</span>
-<span class="fc" id="L557">            frontier.lostOrConditional(),</span>
-<span class="fc" id="L558">            sha256(payload.toString()));</span>
+<span class="fc" id="L564">            frontier.applicableBefore(),</span>
+<span class="fc" id="L565">            frontier.applicableAfter(),</span>
+<span class="fc" id="L566">            frontier.newlyUnlocked(),</span>
+<span class="fc" id="L567">            frontier.lostOrConditional(),</span>
+<span class="fc" id="L568">            sha256(payload.toString()));</span>
     }
 
     private static String sourceHash(ExactLinearSystem source) {
-<span class="fc" id="L562">        StringBuilder payload = new StringBuilder();</span>
-<span class="fc" id="L563">        append(payload, Integer.toString(source.equationCount()));</span>
-<span class="fc" id="L564">        append(payload, Integer.toString(source.variableCount()));</span>
-<span class="fc" id="L565">        source.variables().forEach(value -&gt; append(payload, value));</span>
-<span class="fc bfc" id="L566" title="All 2 branches covered.">        for (List&lt;Rational&gt; row : source.coefficients().rows()) {</span>
-<span class="fc" id="L567">            row.stream().map(Rational::toString)</span>
-<span class="fc" id="L568">                .forEach(value -&gt; append(payload, value));</span>
-<span class="fc" id="L569">        }</span>
-<span class="fc" id="L570">        source.rightHandSide().values().stream()</span>
-<span class="fc" id="L571">            .map(Rational::toString)</span>
-<span class="fc" id="L572">            .forEach(value -&gt; append(payload, value));</span>
-<span class="fc" id="L573">        source.rowOrigins().forEach(origin -&gt; {</span>
-<span class="fc" id="L574">            append(payload, Integer.toString(origin.sourceIndex()));</span>
-<span class="fc" id="L575">            append(payload, origin.sourceEquation());</span>
-<span class="fc" id="L576">        });</span>
-<span class="fc" id="L577">        append(payload, Integer.toString(source.coefficientRank()));</span>
-<span class="fc" id="L578">        append(payload, Integer.toString(source.augmentedRank()));</span>
-<span class="fc" id="L579">        append(payload, source.solutionClassification().name());</span>
-<span class="fc" id="L580">        return sha256(payload.toString());</span>
+<span class="fc" id="L572">        StringBuilder payload = new StringBuilder();</span>
+<span class="fc" id="L573">        append(payload, Integer.toString(source.equationCount()));</span>
+<span class="fc" id="L574">        append(payload, Integer.toString(source.variableCount()));</span>
+<span class="fc" id="L575">        source.variables().forEach(value -&gt; append(payload, value));</span>
+<span class="fc bfc" id="L576" title="All 2 branches covered.">        for (List&lt;Rational&gt; row : source.coefficients().rows()) {</span>
+<span class="fc" id="L577">            row.stream().map(Rational::toString)</span>
+<span class="fc" id="L578">                .forEach(value -&gt; append(payload, value));</span>
+<span class="fc" id="L579">        }</span>
+<span class="fc" id="L580">        source.rightHandSide().values().stream()</span>
+<span class="fc" id="L581">            .map(Rational::toString)</span>
+<span class="fc" id="L582">            .forEach(value -&gt; append(payload, value));</span>
+<span class="fc" id="L583">        source.rowOrigins().forEach(origin -&gt; {</span>
+<span class="fc" id="L584">            append(payload, Integer.toString(origin.sourceIndex()));</span>
+<span class="fc" id="L585">            append(payload, origin.sourceEquation());</span>
+<span class="fc" id="L586">        });</span>
+<span class="fc" id="L587">        append(payload, Integer.toString(source.coefficientRank()));</span>
+<span class="fc" id="L588">        append(payload, Integer.toString(source.augmentedRank()));</span>
+<span class="fc" id="L589">        append(payload, source.solutionClassification().name());</span>
+<span class="fc" id="L590">        return sha256(payload.toString());</span>
     }
 
     private static List&lt;List&lt;String&gt;&gt; canonicalRows(
         List&lt;List&lt;Rational&gt;&gt; rows
     ) {
-<span class="fc" id="L586">        return rows.stream().map(ExactRrefSolver::canonicalVector).toList();</span>
+<span class="fc" id="L596">        return rows.stream().map(ExactRrefSolver::canonicalVector).toList();</span>
     }
 
     private static List&lt;String&gt; canonicalVector(List&lt;Rational&gt; values) {
-<span class="fc" id="L590">        return values.stream().map(Rational::toString).toList();</span>
+<span class="fc" id="L600">        return values.stream().map(Rational::toString).toList();</span>
     }
 
     private static void appendRows(
         StringBuilder target,
         List&lt;List&lt;String&gt;&gt; rows
     ) {
-<span class="fc" id="L597">        append(target, Integer.toString(rows.size()));</span>
-<span class="fc bfc" id="L598" title="All 2 branches covered.">        for (List&lt;String&gt; row : rows) {</span>
-<span class="fc" id="L599">            append(target, Integer.toString(row.size()));</span>
-<span class="fc" id="L600">            row.forEach(value -&gt; append(target, value));</span>
-<span class="fc" id="L601">        }</span>
-<span class="fc" id="L602">    }</span>
+<span class="fc" id="L607">        append(target, Integer.toString(rows.size()));</span>
+<span class="fc bfc" id="L608" title="All 2 branches covered.">        for (List&lt;String&gt; row : rows) {</span>
+<span class="fc" id="L609">            append(target, Integer.toString(row.size()));</span>
+<span class="fc" id="L610">            row.forEach(value -&gt; append(target, value));</span>
+<span class="fc" id="L611">        }</span>
+<span class="fc" id="L612">    }</span>
 
     private static void append(StringBuilder target, String value) {
-<span class="fc" id="L605">        target.append(value.length()).append(':').append(value);</span>
-<span class="fc" id="L606">    }</span>
+<span class="fc" id="L615">        target.append(value.length()).append(':').append(value);</span>
+<span class="fc" id="L616">    }</span>
 
     private static String sha256(String value) {
         try {
-<span class="fc" id="L610">            return java.util.HexFormat.of().formatHex(</span>
-<span class="fc" id="L611">                MessageDigest.getInstance(&quot;SHA-256&quot;).digest(</span>
-<span class="fc" id="L612">                    value.getBytes(StandardCharsets.UTF_8)));</span>
-<span class="nc" id="L613">        } catch (NoSuchAlgorithmException exception) {</span>
-<span class="nc" id="L614">            throw new IllegalStateException(&quot;SHA-256 unavailable&quot;, exception);</span>
+<span class="fc" id="L620">            return java.util.HexFormat.of().formatHex(</span>
+<span class="fc" id="L621">                MessageDigest.getInstance(&quot;SHA-256&quot;).digest(</span>
+<span class="fc" id="L622">                    value.getBytes(StandardCharsets.UTF_8)));</span>
+<span class="nc" id="L623">        } catch (NoSuchAlgorithmException exception) {</span>
+<span class="nc" id="L624">            throw new IllegalStateException(&quot;SHA-256 unavailable&quot;, exception);</span>
         }
     }
 
-<span class="fc" id="L618">    public enum Status {</span>
-<span class="fc" id="L619">        SOLVED,</span>
-<span class="fc" id="L620">        INVALID_SOURCE,</span>
-<span class="fc" id="L621">        BUDGET_INCONCLUSIVE,</span>
-<span class="fc" id="L622">        INVALID_CERTIFICATE</span>
+<span class="fc" id="L628">    public enum Status {</span>
+<span class="fc" id="L629">        SOLVED,</span>
+<span class="fc" id="L630">        INVALID_SOURCE,</span>
+<span class="fc" id="L631">        BUDGET_INCONCLUSIVE,</span>
+<span class="fc" id="L632">        INVALID_CERTIFICATE</span>
     }
 
     public record Certificate(
@@ -641,119 +651,119 @@ import java.util.function.IntConsumer;
         List&lt;String&gt; lostOrConditionalCapabilities,
         String contentHash
     ) {
-<span class="fc" id="L644">        public Certificate {</span>
-<span class="fc bfc" id="L645" title="All 2 branches covered.">            if (!CERTIFICATE_SCHEMA.equals(schema)</span>
-<span class="pc bpc" id="L646" title="1 of 4 branches missed.">                    || !SOLVER_ID.equals(solverId)</span>
+<span class="fc" id="L654">        public Certificate {</span>
+<span class="fc bfc" id="L655" title="All 2 branches covered.">            if (!CERTIFICATE_SCHEMA.equals(schema)</span>
+<span class="pc bpc" id="L656" title="1 of 4 branches missed.">                    || !SOLVER_ID.equals(solverId)</span>
                     || sourceSystemHash == null
-<span class="pc bpc" id="L648" title="1 of 4 branches missed.">                    || !sourceSystemHash.matches(&quot;[0-9a-f]{64}&quot;)</span>
+<span class="pc bpc" id="L658" title="1 of 4 branches missed.">                    || !sourceSystemHash.matches(&quot;[0-9a-f]{64}&quot;)</span>
                     || contentHash == null
-<span class="fc bfc" id="L650" title="All 2 branches covered.">                    || !contentHash.matches(&quot;[0-9a-f]{64}&quot;)) {</span>
-<span class="fc" id="L651">                throw new IllegalArgumentException(</span>
+<span class="fc bfc" id="L660" title="All 2 branches covered.">                    || !contentHash.matches(&quot;[0-9a-f]{64}&quot;)) {</span>
+<span class="fc" id="L661">                throw new IllegalArgumentException(</span>
                     &quot;certificate identities are invalid&quot;);
             }
-<span class="fc" id="L654">            relation = Objects.requireNonNull(relation, &quot;relation&quot;);</span>
-<span class="fc bfc" id="L655" title="All 2 branches covered.">            if (relation != Relation.SOLUTION_SET_EQUIVALENCE) {</span>
-<span class="fc" id="L656">                throw new IllegalArgumentException(</span>
+<span class="fc" id="L664">            relation = Objects.requireNonNull(relation, &quot;relation&quot;);</span>
+<span class="fc bfc" id="L665" title="All 2 branches covered.">            if (relation != Relation.SOLUTION_SET_EQUIVALENCE) {</span>
+<span class="fc" id="L666">                throw new IllegalArgumentException(</span>
                     &quot;RREF certificate relation is invalid&quot;);
             }
-<span class="fc" id="L659">            solutionClassification = Objects.requireNonNull(</span>
+<span class="fc" id="L669">            solutionClassification = Objects.requireNonNull(</span>
                 solutionClassification,
                 &quot;solutionClassification&quot;);
-<span class="fc" id="L662">            reducedAugmentedRows = matrixText(</span>
+<span class="fc" id="L672">            reducedAugmentedRows = matrixText(</span>
                 reducedAugmentedRows,
                 &quot;reducedAugmentedRows&quot;);
-<span class="fc" id="L665">            canonicalOperations = textListAllowEmpty(</span>
+<span class="fc" id="L675">            canonicalOperations = textListAllowEmpty(</span>
                 canonicalOperations,
                 &quot;canonicalOperations&quot;);
-<span class="fc" id="L668">            coefficientPivots = List.copyOf(Objects.requireNonNull(</span>
+<span class="fc" id="L678">            coefficientPivots = List.copyOf(Objects.requireNonNull(</span>
                 coefficientPivots,
                 &quot;coefficientPivots&quot;));
-<span class="fc" id="L671">            freeVariableColumns = integerList(</span>
+<span class="fc" id="L681">            freeVariableColumns = integerList(</span>
                 freeVariableColumns,
                 &quot;freeVariableColumns&quot;);
-<span class="fc" id="L674">            contradictionRows = integerList(</span>
+<span class="fc" id="L684">            contradictionRows = integerList(</span>
                 contradictionRows,
                 &quot;contradictionRows&quot;);
-<span class="fc" id="L677">            particularSolution = textListAllowEmpty(</span>
+<span class="fc" id="L687">            particularSolution = textListAllowEmpty(</span>
                 particularSolution,
                 &quot;particularSolution&quot;);
-<span class="fc" id="L680">            nullspaceBasis = matrixTextAllowEmpty(</span>
+<span class="fc" id="L690">            nullspaceBasis = matrixTextAllowEmpty(</span>
                 nullspaceBasis,
                 &quot;nullspaceBasis&quot;);
-<span class="fc" id="L683">            capabilitiesBefore = textList(</span>
+<span class="fc" id="L693">            capabilitiesBefore = textList(</span>
                 capabilitiesBefore,
                 &quot;capabilitiesBefore&quot;);
-<span class="fc" id="L686">            capabilitiesAfter = textList(</span>
+<span class="fc" id="L696">            capabilitiesAfter = textList(</span>
                 capabilitiesAfter,
                 &quot;capabilitiesAfter&quot;);
-<span class="fc" id="L689">            newlyUnlockedCapabilities = textList(</span>
+<span class="fc" id="L699">            newlyUnlockedCapabilities = textList(</span>
                 newlyUnlockedCapabilities,
                 &quot;newlyUnlockedCapabilities&quot;);
-<span class="fc" id="L692">            lostOrConditionalCapabilities = textListAllowEmpty(</span>
+<span class="fc" id="L702">            lostOrConditionalCapabilities = textListAllowEmpty(</span>
                 lostOrConditionalCapabilities,
                 &quot;lostOrConditionalCapabilities&quot;);
-<span class="fc" id="L695">        }</span>
+<span class="fc" id="L705">        }</span>
 
         private static List&lt;List&lt;String&gt;&gt; matrixText(
             List&lt;List&lt;String&gt;&gt; rows,
             String field
         ) {
-<span class="fc" id="L701">            List&lt;List&lt;String&gt;&gt; retained = matrixTextAllowEmpty(rows, field);</span>
-<span class="pc bpc" id="L702" title="1 of 2 branches missed.">            if (retained.isEmpty()) {</span>
-<span class="nc" id="L703">                throw new IllegalArgumentException(field + &quot; must not be empty&quot;);</span>
+<span class="fc" id="L711">            List&lt;List&lt;String&gt;&gt; retained = matrixTextAllowEmpty(rows, field);</span>
+<span class="pc bpc" id="L712" title="1 of 2 branches missed.">            if (retained.isEmpty()) {</span>
+<span class="nc" id="L713">                throw new IllegalArgumentException(field + &quot; must not be empty&quot;);</span>
             }
-<span class="fc" id="L705">            int width = retained.getFirst().size();</span>
-<span class="pc bpc" id="L706" title="1 of 2 branches missed.">            if (width == 0</span>
-<span class="pc bpc" id="L707" title="2 of 4 branches missed.">                    || retained.stream().anyMatch(row -&gt; row.size() != width)) {</span>
-<span class="nc" id="L708">                throw new IllegalArgumentException(</span>
+<span class="fc" id="L715">            int width = retained.getFirst().size();</span>
+<span class="pc bpc" id="L716" title="1 of 2 branches missed.">            if (width == 0</span>
+<span class="pc bpc" id="L717" title="2 of 4 branches missed.">                    || retained.stream().anyMatch(row -&gt; row.size() != width)) {</span>
+<span class="nc" id="L718">                throw new IllegalArgumentException(</span>
                     field + &quot; rows must have one common positive width&quot;);
             }
-<span class="fc" id="L711">            return retained;</span>
+<span class="fc" id="L721">            return retained;</span>
         }
 
         private static List&lt;List&lt;String&gt;&gt; matrixTextAllowEmpty(
             List&lt;List&lt;String&gt;&gt; rows,
             String field
         ) {
-<span class="fc" id="L718">            Objects.requireNonNull(rows, field);</span>
-<span class="fc" id="L719">            return rows.stream()</span>
-<span class="fc" id="L720">                .map(row -&gt; textList(row, field + &quot; row&quot;))</span>
-<span class="fc" id="L721">                .toList();</span>
+<span class="fc" id="L728">            Objects.requireNonNull(rows, field);</span>
+<span class="fc" id="L729">            return rows.stream()</span>
+<span class="fc" id="L730">                .map(row -&gt; textList(row, field + &quot; row&quot;))</span>
+<span class="fc" id="L731">                .toList();</span>
         }
 
         private static List&lt;String&gt; textList(
             List&lt;String&gt; values,
             String field
         ) {
-<span class="fc" id="L728">            List&lt;String&gt; retained = textListAllowEmpty(values, field);</span>
-<span class="pc bpc" id="L729" title="1 of 2 branches missed.">            if (retained.isEmpty()) {</span>
-<span class="nc" id="L730">                throw new IllegalArgumentException(field + &quot; must not be empty&quot;);</span>
+<span class="fc" id="L738">            List&lt;String&gt; retained = textListAllowEmpty(values, field);</span>
+<span class="pc bpc" id="L739" title="1 of 2 branches missed.">            if (retained.isEmpty()) {</span>
+<span class="nc" id="L740">                throw new IllegalArgumentException(field + &quot; must not be empty&quot;);</span>
             }
-<span class="fc" id="L732">            return retained;</span>
+<span class="fc" id="L742">            return retained;</span>
         }
 
         private static List&lt;String&gt; textListAllowEmpty(
             List&lt;String&gt; values,
             String field
         ) {
-<span class="fc" id="L739">            Objects.requireNonNull(values, field);</span>
-<span class="fc" id="L740">            return values.stream().map(value -&gt; {</span>
-<span class="pc bpc" id="L741" title="2 of 4 branches missed.">                if (value == null || value.isBlank()) {</span>
-<span class="nc" id="L742">                    throw new IllegalArgumentException(</span>
+<span class="fc" id="L749">            Objects.requireNonNull(values, field);</span>
+<span class="fc" id="L750">            return values.stream().map(value -&gt; {</span>
+<span class="pc bpc" id="L751" title="2 of 4 branches missed.">                if (value == null || value.isBlank()) {</span>
+<span class="nc" id="L752">                    throw new IllegalArgumentException(</span>
                         field + &quot; entries must not be blank&quot;);
                 }
-<span class="fc" id="L745">                return value.trim();</span>
-<span class="fc" id="L746">            }).toList();</span>
+<span class="fc" id="L755">                return value.trim();</span>
+<span class="fc" id="L756">            }).toList();</span>
         }
 
         private static List&lt;Integer&gt; integerList(
             List&lt;Integer&gt; values,
             String field
         ) {
-<span class="fc" id="L753">            Objects.requireNonNull(values, field);</span>
-<span class="fc" id="L754">            return values.stream()</span>
-<span class="fc" id="L755">                .map(value -&gt; Objects.requireNonNull(value, field + &quot; entry&quot;))</span>
-<span class="fc" id="L756">                .toList();</span>
+<span class="fc" id="L763">            Objects.requireNonNull(values, field);</span>
+<span class="fc" id="L764">            return values.stream()</span>
+<span class="fc" id="L765">                .map(value -&gt; Objects.requireNonNull(value, field + &quot; entry&quot;))</span>
+<span class="fc" id="L766">                .toList();</span>
         }
     }
 
@@ -764,33 +774,33 @@ import java.util.function.IntConsumer;
         WorkLedger work,
         String detailCode
     ) {
-<span class="fc" id="L767">        public Result {</span>
-<span class="fc" id="L768">            status = Objects.requireNonNull(status, &quot;status&quot;);</span>
-<span class="fc" id="L769">            reduction = Objects.requireNonNull(reduction, &quot;reduction&quot;);</span>
-<span class="fc" id="L770">            certificate = Objects.requireNonNull(certificate, &quot;certificate&quot;);</span>
-<span class="fc" id="L771">            work = Objects.requireNonNull(work, &quot;work&quot;);</span>
-<span class="pc bpc" id="L772" title="2 of 4 branches missed.">            if (detailCode == null || detailCode.isBlank()) {</span>
-<span class="nc" id="L773">                throw new IllegalArgumentException(</span>
+<span class="fc" id="L777">        public Result {</span>
+<span class="fc" id="L778">            status = Objects.requireNonNull(status, &quot;status&quot;);</span>
+<span class="fc" id="L779">            reduction = Objects.requireNonNull(reduction, &quot;reduction&quot;);</span>
+<span class="fc" id="L780">            certificate = Objects.requireNonNull(certificate, &quot;certificate&quot;);</span>
+<span class="fc" id="L781">            work = Objects.requireNonNull(work, &quot;work&quot;);</span>
+<span class="pc bpc" id="L782" title="2 of 4 branches missed.">            if (detailCode == null || detailCode.isBlank()) {</span>
+<span class="nc" id="L783">                throw new IllegalArgumentException(</span>
                     &quot;detailCode must not be blank&quot;);
             }
-<span class="fc" id="L776">            detailCode = detailCode.trim();</span>
-<span class="pc bpc" id="L777" title="1 of 4 branches missed.">            boolean complete = reduction.isPresent() &amp;&amp; certificate.isPresent();</span>
-<span class="pc bpc" id="L778" title="1 of 4 branches missed.">            if ((status == Status.SOLVED) != complete</span>
-<span class="pc bpc" id="L779" title="1 of 2 branches missed.">                    || reduction.isPresent() != certificate.isPresent()) {</span>
-<span class="nc" id="L780">                throw new IllegalArgumentException(</span>
+<span class="fc" id="L786">            detailCode = detailCode.trim();</span>
+<span class="pc bpc" id="L787" title="1 of 4 branches missed.">            boolean complete = reduction.isPresent() &amp;&amp; certificate.isPresent();</span>
+<span class="pc bpc" id="L788" title="1 of 4 branches missed.">            if ((status == Status.SOLVED) != complete</span>
+<span class="pc bpc" id="L789" title="1 of 2 branches missed.">                    || reduction.isPresent() != certificate.isPresent()) {</span>
+<span class="nc" id="L790">                throw new IllegalArgumentException(</span>
                     &quot;only solved results retain complete RREF evidence&quot;);
             }
-<span class="fc" id="L783">        }</span>
+<span class="fc" id="L793">        }</span>
 
         private static Result solved(
             ExactRrefReduction reduction,
             Certificate certificate,
             WorkLedger work
         ) {
-<span class="fc" id="L790">            return new Result(</span>
+<span class="fc" id="L800">            return new Result(</span>
                 Status.SOLVED,
-<span class="fc" id="L792">                Optional.of(reduction),</span>
-<span class="fc" id="L793">                Optional.of(certificate),</span>
+<span class="fc" id="L802">                Optional.of(reduction),</span>
+<span class="fc" id="L803">                Optional.of(certificate),</span>
                 work,
                 &quot;EXACT_RREF_AND_SOLUTION_SPACE_COMPUTED&quot;);
         }
@@ -800,14 +810,14 @@ import java.util.function.IntConsumer;
             WorkLedger work,
             String detailCode
         ) {
-<span class="pc bpc" id="L803" title="1 of 2 branches missed.">            if (status == Status.SOLVED) {</span>
-<span class="nc" id="L804">                throw new IllegalArgumentException(</span>
+<span class="pc bpc" id="L813" title="1 of 2 branches missed.">            if (status == Status.SOLVED) {</span>
+<span class="nc" id="L814">                throw new IllegalArgumentException(</span>
                     &quot;solved result requires RREF evidence&quot;);
             }
-<span class="fc" id="L807">            return new Result(</span>
+<span class="fc" id="L817">            return new Result(</span>
                 status,
-<span class="fc" id="L809">                Optional.empty(),</span>
-<span class="fc" id="L810">                Optional.empty(),</span>
+<span class="fc" id="L819">                Optional.empty(),</span>
+<span class="fc" id="L820">                Optional.empty(),</span>
                 work,
                 detailCode);
         }
@@ -817,48 +827,48 @@ import java.util.function.IntConsumer;
         Optional&lt;ExactVector&gt; particularSolution,
         List&lt;ExactVector&gt; nullspaceBasis
     ) {
-<span class="fc" id="L820">        private SolutionData {</span>
-<span class="fc" id="L821">            particularSolution = Objects.requireNonNull(</span>
+<span class="fc" id="L830">        private SolutionData {</span>
+<span class="fc" id="L831">            particularSolution = Objects.requireNonNull(</span>
                 particularSolution,
                 &quot;particularSolution&quot;);
-<span class="fc" id="L824">            nullspaceBasis = List.copyOf(Objects.requireNonNull(</span>
+<span class="fc" id="L834">            nullspaceBasis = List.copyOf(Objects.requireNonNull(</span>
                 nullspaceBasis,
                 &quot;nullspaceBasis&quot;));
-<span class="fc" id="L827">        }</span>
+<span class="fc" id="L837">        }</span>
     }
 
     private record MutableAugmentedMatrix(
         List&lt;List&lt;Rational&gt;&gt; rows,
         int coefficientColumns
     ) {
-<span class="fc" id="L834">        private MutableAugmentedMatrix {</span>
-<span class="fc" id="L835">            Objects.requireNonNull(rows, &quot;rows&quot;);</span>
-<span class="pc bpc" id="L836" title="2 of 4 branches missed.">            if (rows.isEmpty() || coefficientColumns &lt; 1) {</span>
-<span class="nc" id="L837">                throw new IllegalArgumentException(</span>
+<span class="fc" id="L844">        private MutableAugmentedMatrix {</span>
+<span class="fc" id="L845">            Objects.requireNonNull(rows, &quot;rows&quot;);</span>
+<span class="pc bpc" id="L846" title="2 of 4 branches missed.">            if (rows.isEmpty() || coefficientColumns &lt; 1) {</span>
+<span class="nc" id="L847">                throw new IllegalArgumentException(</span>
                     &quot;augmented matrix dimensions must be positive&quot;);
             }
-<span class="fc" id="L840">            int width = coefficientColumns + 1;</span>
-<span class="pc bpc" id="L841" title="2 of 4 branches missed.">            if (rows.stream().anyMatch(row -&gt; row.size() != width)) {</span>
-<span class="nc" id="L842">                throw new IllegalArgumentException(</span>
+<span class="fc" id="L850">            int width = coefficientColumns + 1;</span>
+<span class="pc bpc" id="L851" title="2 of 4 branches missed.">            if (rows.stream().anyMatch(row -&gt; row.size() != width)) {</span>
+<span class="nc" id="L852">                throw new IllegalArgumentException(</span>
                     &quot;augmented matrix rows have inconsistent widths&quot;);
             }
-<span class="fc" id="L845">        }</span>
+<span class="fc" id="L855">        }</span>
 
         private int rowCount() {
-<span class="fc" id="L848">            return rows.size();</span>
+<span class="fc" id="L858">            return rows.size();</span>
         }
 
         private int width() {
-<span class="fc" id="L852">            return coefficientColumns + 1;</span>
+<span class="fc" id="L862">            return coefficientColumns + 1;</span>
         }
 
         private Rational get(int row, int column) {
-<span class="fc" id="L856">            return rows.get(row).get(column);</span>
+<span class="fc" id="L866">            return rows.get(row).get(column);</span>
         }
 
         private void set(int row, int column, Rational value) {
-<span class="fc" id="L860">            rows.get(row).set(column, value);</span>
-<span class="fc" id="L861">        }</span>
+<span class="fc" id="L870">            rows.get(row).set(column, value);</span>
+<span class="fc" id="L871">        }</span>
     }
 
     private static final class WorkCounter {
@@ -866,31 +876,31 @@ import java.util.function.IntConsumer;
         private final IntConsumer observedWork;
         private int consumed;
 
-<span class="fc" id="L869">        private WorkCounter(int configured, IntConsumer observedWork) {</span>
-<span class="fc" id="L870">            this.configured = configured;</span>
-<span class="fc" id="L871">            this.observedWork = observedWork;</span>
-<span class="fc" id="L872">        }</span>
+<span class="fc" id="L879">        private WorkCounter(int configured, IntConsumer observedWork) {</span>
+<span class="fc" id="L880">            this.configured = configured;</span>
+<span class="fc" id="L881">            this.observedWork = observedWork;</span>
+<span class="fc" id="L882">        }</span>
 
         private void consume() {
-<span class="fc" id="L875">            consume(1);</span>
-<span class="fc" id="L876">        }</span>
+<span class="fc" id="L885">            consume(1);</span>
+<span class="fc" id="L886">        }</span>
 
         private void consume(int units) {
-<span class="pc bpc" id="L879" title="1 of 2 branches missed.">            if (units &lt; 0) {</span>
-<span class="nc" id="L880">                throw new IllegalArgumentException(</span>
+<span class="pc bpc" id="L889" title="1 of 2 branches missed.">            if (units &lt; 0) {</span>
+<span class="nc" id="L890">                throw new IllegalArgumentException(</span>
                     &quot;work units must not be negative&quot;);
             }
-<span class="fc bfc" id="L883" title="All 2 branches covered.">            if (units &gt; configured - consumed) {</span>
-<span class="fc" id="L884">                observedWork.accept(configured - consumed);</span>
-<span class="fc" id="L885">                consumed = configured;</span>
-<span class="fc" id="L886">                throw new BudgetExceeded();</span>
+<span class="fc bfc" id="L893" title="All 2 branches covered.">            if (units &gt; configured - consumed) {</span>
+<span class="fc" id="L894">                observedWork.accept(configured - consumed);</span>
+<span class="fc" id="L895">                consumed = configured;</span>
+<span class="fc" id="L896">                throw new BudgetExceeded();</span>
             }
-<span class="fc" id="L888">            observedWork.accept(units);</span>
-<span class="fc" id="L889">            consumed += units;</span>
-<span class="fc" id="L890">        }</span>
+<span class="fc" id="L898">            observedWork.accept(units);</span>
+<span class="fc" id="L899">            consumed += units;</span>
+<span class="fc" id="L900">        }</span>
 
         private WorkLedger ledger() {
-<span class="fc" id="L893">            return WorkLedger.of(configured, consumed);</span>
+<span class="fc" id="L903">            return WorkLedger.of(configured, consumed);</span>
         }
     }
 

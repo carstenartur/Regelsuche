@@ -3,66 +3,66 @@
   "benchmarks": [
     {
       "benchmark": "de.regelsuche.benchmark.RewriteProgramBenchmarks.directAstRewriteSource",
-      "bytesPerOperation": 278681.896996436,
-      "millisecondsPerOperation": 0.10227358325849133,
+      "bytesPerOperation": 267016.0031782319,
+      "millisecondsPerOperation": 0.1246602872566373,
       "workCounters": {}
     },
     {
       "benchmark": "de.regelsuche.benchmark.RewriteProgramBenchmarks.preparedAstRewriteSource",
-      "bytesPerOperation": 226343.61641047164,
-      "millisecondsPerOperation": 0.07937101405714263,
+      "bytesPerOperation": 230877.56070091994,
+      "millisecondsPerOperation": 0.12179066678180796,
       "workCounters": {}
     },
     {
       "benchmark": "de.regelsuche.benchmark.PreparedAstSearchBenchmarks.referenceFixedWorkSearch",
-      "bytesPerOperation": 31323920.503448293,
-      "millisecondsPerOperation": 20.436050737839746,
+      "bytesPerOperation": 32914797.46666667,
+      "millisecondsPerOperation": 27.43326796691919,
       "workCounters": {
-        "enqueuedStates": 54036.0,
-        "expandedStates": 11286.0,
-        "exploredStates": 21888.0,
-        "generatedTransformations": 56088.0,
+        "enqueuedStates": 40448.0,
+        "expandedStates": 8448.0,
+        "exploredStates": 16384.0,
+        "generatedTransformations": 41984.0,
         "reachedTargets": 0.0,
-        "searches": 171.0
+        "searches": 128.0
       }
     },
     {
       "benchmark": "de.regelsuche.benchmark.PreparedAstSearchBenchmarks.preparedFixedWorkSearch",
-      "bytesPerOperation": 28004133.91448359,
-      "millisecondsPerOperation": 17.08986769277577,
+      "bytesPerOperation": 27770949.207779747,
+      "millisecondsPerOperation": 23.395046863492244,
       "workCounters": {
-        "enqueuedStates": 61304.0,
-        "expandedStates": 12804.0,
-        "exploredStates": 24832.0,
-        "generatedTransformations": 63632.0,
+        "enqueuedStates": 48032.0,
+        "expandedStates": 10032.0,
+        "exploredStates": 19456.0,
+        "generatedTransformations": 49856.0,
         "reachedTargets": 0.0,
-        "searches": 194.0
+        "searches": 152.0
       }
     },
     {
       "benchmark": "de.regelsuche.benchmark.PreparedAstSearchBenchmarks.referenceTargetedSearch",
-      "bytesPerOperation": 879025.300103134,
-      "millisecondsPerOperation": 0.4094506508701274,
+      "bytesPerOperation": 880060.8432927517,
+      "millisecondsPerOperation": 0.4717823040745373,
       "workCounters": {
-        "enqueuedStates": 119520.0,
-        "expandedStates": 29880.0,
-        "exploredStates": 37350.0,
-        "generatedTransformations": 126990.0,
-        "reachedTargets": 7470.0,
-        "searches": 7470.0
+        "enqueuedStates": 103056.0,
+        "expandedStates": 25764.0,
+        "exploredStates": 32205.0,
+        "generatedTransformations": 109497.0,
+        "reachedTargets": 6441.0,
+        "searches": 6441.0
       }
     },
     {
       "benchmark": "de.regelsuche.benchmark.PreparedAstSearchBenchmarks.preparedTargetedSearch",
-      "bytesPerOperation": 705670.8558451412,
-      "millisecondsPerOperation": 0.3612714953673952,
+      "bytesPerOperation": 707498.912067451,
+      "millisecondsPerOperation": 0.4354670869692994,
       "workCounters": {
-        "enqueuedStates": 135936.0,
-        "expandedStates": 33984.0,
-        "exploredStates": 42480.0,
-        "generatedTransformations": 144432.0,
-        "reachedTargets": 8496.0,
-        "searches": 8496.0
+        "enqueuedStates": 115008.0,
+        "expandedStates": 28752.0,
+        "exploredStates": 35940.0,
+        "generatedTransformations": 122196.0,
+        "reachedTargets": 7188.0,
+        "searches": 7188.0
       }
     }
   ],

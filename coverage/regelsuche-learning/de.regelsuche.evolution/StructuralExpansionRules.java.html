@@ -11,6 +11,7 @@ import de.regelsuche.search.moves.IncrementalProviderContract;
 import de.regelsuche.search.moves.RegisteredIncrementalMoveProvider;
 import de.regelsuche.search.moves.SearchMove;
 import de.regelsuche.search.moves.TypedMoveSearch;
+import de.regelsuche.search.program.CompiledAstReplayCodec;
 import de.regelsuche.transform.AstRewriteTransformationEngine;
 import de.regelsuche.transform.AstRewriteTransport;
 import de.regelsuche.transform.RewriteKind;
@@ -24,127 +25,131 @@ import java.util.function.Supplier;
 /** Existing general AST rules, bound to the normal typed frontier and source-bound primitive replay. */
 final class StructuralExpansionRules {
     private static final String REVISION = &quot;structural-expansion/v1:&quot;;
-<span class="fc" id="L27">    private static final Set&lt;String&gt; RULE_IDS = Set.of(&quot;ast_power_two_to_product&quot;, &quot;ast_distribute_left_add&quot;,</span>
+<span class="fc" id="L28">    private static final Set&lt;String&gt; RULE_IDS = Set.of(&quot;ast_power_two_to_product&quot;, &quot;ast_distribute_left_add&quot;,</span>
         &quot;ast_distribute_right_add&quot;, &quot;ast_distribute_left_subtract&quot;, &quot;ast_distribute_right_subtract&quot;,
         &quot;ast_canonical_normalize&quot;, &quot;ast_signed_additive_normalize&quot;, &quot;ast_double_term&quot;);
 
     private StructuralExpansionRules() { }
 
     static boolean isExpansionProvider(MoveProvider.Descriptor provider) {
-<span class="fc" id="L34">        String id = provider.id();</span>
-<span class="pc bpc" id="L35" title="1 of 4 branches missed.">        return id.startsWith(REVISION) &amp;&amp; RULE_IDS.contains(id.substring(REVISION.length()));</span>
+<span class="fc" id="L35">        String id = provider.id();</span>
+<span class="pc bpc" id="L36" title="1 of 4 branches missed.">        return id.startsWith(REVISION) &amp;&amp; RULE_IDS.contains(id.substring(REVISION.length()));</span>
     }
 
     static TypedLearnedMoveInventory.SearchSession attach(TypedLearnedMoveInventory.SearchSession session) {
-<span class="fc" id="L39">        return attach(session, false);</span>
+<span class="fc" id="L40">        return attach(session, false);</span>
     }
 
     static TypedLearnedMoveInventory.SearchSession attach(TypedLearnedMoveInventory.SearchSession session, boolean incremental) {
-<span class="fc" id="L43">        var providers = new ArrayList&lt;&gt;(session.providers());</span>
-<span class="fc" id="L44">        var verifiers = new HashMap&lt;String, TypedMoveSearch.Verifier&gt;();</span>
-<span class="fc bfc" id="L45" title="All 2 branches covered.">        for (var builtin : AstRewriteTransformationEngine.allBuiltInRules()) {</span>
-<span class="fc bfc" id="L46" title="All 2 branches covered.">            if (!RULE_IDS.contains(builtin.id())) continue;</span>
-<span class="fc" id="L47">            var rule = new Alias(builtin);</span>
-<span class="pc bpc" id="L48" title="1 of 2 branches missed.">            if (providers.stream().anyMatch(provider -&gt; provider.descriptor().id().equals(rule.id())))</span>
-<span class="nc" id="L49">                throw new IllegalArgumentException(&quot;reserved expansion rule identifier: &quot; + rule.id());</span>
-<span class="fc" id="L50">            var transport = new AstRewriteTransport(List.of(rule), 64, 64);</span>
-<span class="fc" id="L51">            var descriptor = new MoveProvider.Descriptor(rule.id(), &quot;structural-expansion&quot;, SearchMove.SourceKind.BRIDGE,</span>
-<span class="fc" id="L52">                SearchMove.ProofStrength.REPLAYABLE, List.of(), SearchMove.ValueEvidence.UNKNOWN,</span>
-<span class="fc" id="L53">                SchematicProofPlan.hash(REVISION + builtin.id()));</span>
-<span class="fc" id="L54">            var provider = meteredProvider(descriptor, transport);</span>
-<span class="fc bfc" id="L55" title="All 2 branches covered.">            providers.add(incremental ? incremental(provider) : provider);</span>
-<span class="fc" id="L56">            verifiers.put(rule.id(), meteredReplay(transport));</span>
-<span class="fc" id="L57">        }</span>
-<span class="pc bpc" id="L58" title="1 of 2 branches missed.">        if (verifiers.size() != RULE_IDS.size()) throw new IllegalStateException(&quot;built-in expansion inventory changed&quot;);</span>
-<span class="fc" id="L59">        return new TypedLearnedMoveInventory.SearchSession(providers, session.primitiveCaches(),</span>
-<span class="fc" id="L60">            (source, move, context) -&gt; verifiers.getOrDefault(move.ruleId(), session.verifier()).verify(source, move, context));</span>
+<span class="fc" id="L44">        var providers = new ArrayList&lt;&gt;(session.providers());</span>
+<span class="fc" id="L45">        var verifiers = new HashMap&lt;String, TypedMoveSearch.Verifier&gt;();</span>
+<span class="fc bfc" id="L46" title="All 2 branches covered.">        for (var builtin : AstRewriteTransformationEngine.allBuiltInRules()) {</span>
+<span class="fc bfc" id="L47" title="All 2 branches covered.">            if (!RULE_IDS.contains(builtin.id())) continue;</span>
+<span class="fc" id="L48">            var rule = new Alias(builtin);</span>
+<span class="pc bpc" id="L49" title="1 of 2 branches missed.">            if (providers.stream().anyMatch(provider -&gt; provider.descriptor().id().equals(rule.id())))</span>
+<span class="nc" id="L50">                throw new IllegalArgumentException(&quot;reserved expansion rule identifier: &quot; + rule.id());</span>
+<span class="fc" id="L51">            var transport = new AstRewriteTransport(List.of(rule), 64, 64);</span>
+<span class="fc" id="L52">            var descriptor = new MoveProvider.Descriptor(rule.id(), &quot;structural-expansion&quot;, SearchMove.SourceKind.BRIDGE,</span>
+<span class="fc" id="L53">                SearchMove.ProofStrength.REPLAYABLE, List.of(), SearchMove.ValueEvidence.UNKNOWN,</span>
+<span class="fc" id="L54">                SchematicProofPlan.hash(REVISION + builtin.id()));</span>
+<span class="fc" id="L55">            var provider = meteredProvider(descriptor, transport);</span>
+<span class="fc bfc" id="L56" title="All 2 branches covered.">            providers.add(incremental ? incremental(provider) : provider);</span>
+<span class="fc" id="L57">            verifiers.put(rule.id(), meteredReplay(transport));</span>
+<span class="fc" id="L58">        }</span>
+<span class="pc bpc" id="L59" title="1 of 2 branches missed.">        if (verifiers.size() != RULE_IDS.size()) throw new IllegalStateException(&quot;built-in expansion inventory changed&quot;);</span>
+<span class="fc" id="L60">        return new TypedLearnedMoveInventory.SearchSession(providers, session.primitiveCaches(),</span>
+<span class="fc" id="L61">            (source, move, context) -&gt; verifiers.getOrDefault(move.ruleId(), session.verifier()).verify(source, move, context));</span>
     }
 
     private static TypedMoveSearch.TypedProvider meteredProvider(MoveProvider.Descriptor descriptor, AstRewriteTransport transport) {
-<span class="fc" id="L64">        var primitive = new MoveProvider.Descriptor(descriptor.id(), descriptor.ruleFamily(), SearchMove.SourceKind.PRIMITIVE,</span>
-<span class="fc" id="L65">            descriptor.proofStrength(), descriptor.requiredAssumptions(), descriptor.valueEvidence(), descriptor.provenanceId());</span>
-<span class="fc" id="L66">        var delegate = TypedMoveSearch.primitiveProvider(primitive, transport);</span>
-<span class="fc" id="L67">        return new TypedMoveSearch.TypedProvider() {</span>
-<span class="fc" id="L68">            @Override public Descriptor descriptor() { return descriptor; }</span>
+<span class="fc" id="L65">        var primitive = new MoveProvider.Descriptor(descriptor.id(), descriptor.ruleFamily(), SearchMove.SourceKind.PRIMITIVE,</span>
+<span class="fc" id="L66">            descriptor.proofStrength(), descriptor.requiredAssumptions(), descriptor.valueEvidence(), descriptor.provenanceId());</span>
+<span class="fc" id="L67">        var delegate = TypedMoveSearch.primitiveProvider(primitive, transport);</span>
+<span class="fc" id="L68">        return new TypedMoveSearch.TypedProvider() {</span>
+<span class="fc" id="L69">            @Override public Descriptor descriptor() { return descriptor; }</span>
             @Override public Batch candidates(de.regelsuche.search.moves.MoveState state, de.regelsuche.search.moves.MoveContext context) {
-<span class="fc" id="L70">                var measured = observe(() -&gt; delegate.candidates(state, context));</span>
-<span class="fc" id="L71">                var batch = measured.value();</span>
-<span class="fc" id="L72">                var metrics = batch.work().withDelegatedMechanicalWork(</span>
-<span class="fc" id="L73">                    Math.addExact(batch.work().delegatedMechanicalWorkUnits(), measured.work()));</span>
-<span class="fc" id="L74">                var moves = batch.moves().stream().map(move -&gt; SearchMove.from(move.transformation(), descriptor, metrics.totalWorkUnits())).toList();</span>
-<span class="fc" id="L75">                return new Batch(moves, metrics, batch.complete());</span>
+<span class="fc" id="L71">                var measured = observe(() -&gt; delegate.candidates(state, context));</span>
+<span class="fc" id="L72">                var batch = measured.value();</span>
+<span class="fc" id="L73">                var metrics = batch.work().withDelegatedMechanicalWork(</span>
+<span class="fc" id="L74">                    Math.addExact(batch.work().delegatedMechanicalWorkUnits(), measured.work()));</span>
+<span class="fc" id="L75">                var moves = batch.moves().stream().map(move -&gt; SearchMove.from(move.transformation(), descriptor, metrics.totalWorkUnits())).toList();</span>
+<span class="fc" id="L76">                return new Batch(moves, metrics, batch.complete());</span>
             }
         };
     }
 
     private static TypedMoveSearch.Verifier meteredReplay(AstRewriteTransport transport) {
-<span class="fc" id="L81">        var delegate = TypedMoveSearch.primitiveReplay(transport);</span>
-<span class="fc" id="L82">        return (source, move, context) -&gt; {</span>
-<span class="pc bpc" id="L83" title="1 of 2 branches missed.">            if (move.sourceKind() != SearchMove.SourceKind.BRIDGE)</span>
-<span class="nc" id="L84">                return new MoveVerifier.Verification(false, 1, List.of(), &quot;EXPANSION_SOURCE_KIND_REJECTED&quot;);</span>
-<span class="fc" id="L85">            var measured = observe(() -&gt; delegate.verify(source, move, context));</span>
-<span class="fc" id="L86">            var result = measured.value();</span>
-<span class="fc" id="L87">            return new MoveVerifier.Verification(result.accepted(), Math.addExact(result.work(), measured.work()),</span>
-<span class="fc" id="L88">                result.receipts(), result.reason());</span>
+<span class="fc" id="L82">        var delegate = TypedMoveSearch.primitiveReplay(transport);</span>
+<span class="fc" id="L83">        return (source, move, context) -&gt; {</span>
+<span class="pc bpc" id="L84" title="1 of 2 branches missed.">            if (move.sourceKind() != SearchMove.SourceKind.BRIDGE)</span>
+<span class="nc" id="L85">                return new MoveVerifier.Verification(false, 1, List.of(), &quot;EXPANSION_SOURCE_KIND_REJECTED&quot;);</span>
+            // The admission receipt is compared in full with independent final replay.
+            // A search-wide cache can be warm on admission and evicted on replay.
+            // Meter the same uncached transport on both paths; keep the outer cache intact.
+<span class="fc" id="L89">            var measured = CompiledAstReplayCodec.withExpressionCache(0, 0,</span>
+<span class="fc" id="L90">                () -&gt; observe(() -&gt; delegate.verify(source, move, context)));</span>
+<span class="fc" id="L91">            var result = measured.value();</span>
+<span class="fc" id="L92">            return new MoveVerifier.Verification(result.accepted(), Math.addExact(result.work(), measured.work()),</span>
+<span class="fc" id="L93">                result.receipts(), result.reason());</span>
         };
     }
 
     private static MoveProvider incremental(TypedMoveSearch.TypedProvider provider) {
-<span class="fc" id="L93">        var descriptor = provider.descriptor();</span>
-<span class="fc" id="L94">        var definition = new IncrementalProviderContract.Definition(IncrementalProviderContract.REVISION, descriptor.id(),</span>
-<span class="fc" id="L95">            IncrementalProviderContract.Kind.REGISTERED_SCHEMA, descriptor.provenanceId(), REVISION,</span>
+<span class="fc" id="L98">        var descriptor = provider.descriptor();</span>
+<span class="fc" id="L99">        var definition = new IncrementalProviderContract.Definition(IncrementalProviderContract.REVISION, descriptor.id(),</span>
+<span class="fc" id="L100">            IncrementalProviderContract.Kind.REGISTERED_SCHEMA, descriptor.provenanceId(), REVISION,</span>
             IncrementalProviderContract.Transport.TYPED_AST_JSON, IncrementalProviderContract.Mathematics.PRIMITIVE, null);
-<span class="fc" id="L97">        var registration = new IncrementalProviderContract.Registration(definition,</span>
-<span class="fc" id="L98">            (state, context, meter) -&gt; new AtomicTypedBatchCursor(provider, state, context, meter));</span>
-<span class="fc" id="L99">        return new RegisteredIncrementalMoveProvider(descriptor, definition,</span>
-<span class="fc" id="L100">            new IncrementalProviderContract.Registry(List.of(registration)));</span>
+<span class="fc" id="L102">        var registration = new IncrementalProviderContract.Registration(definition,</span>
+<span class="fc" id="L103">            (state, context, meter) -&gt; new AtomicTypedBatchCursor(provider, state, context, meter));</span>
+<span class="fc" id="L104">        return new RegisteredIncrementalMoveProvider(descriptor, definition,</span>
+<span class="fc" id="L105">            new IncrementalProviderContract.Registry(List.of(registration)));</span>
     }
 
     static &lt;T&gt; Observation&lt;T&gt; observe(Supplier&lt;T&gt; operation) {
-<span class="fc" id="L104">        return observe(operation, Long.MAX_VALUE);</span>
+<span class="fc" id="L109">        return observe(operation, Long.MAX_VALUE);</span>
     }
 
     static &lt;T&gt; Observation&lt;T&gt; observe(Supplier&lt;T&gt; operation, long maximumWork) {
-<span class="pc bpc" id="L108" title="1 of 2 branches missed.">        if (maximumWork &lt; 0) throw new IllegalArgumentException(&quot;negative observation work limit&quot;);</span>
-<span class="fc bfc" id="L109" title="All 2 branches covered.">        if (RetainedOperation.isObserved())</span>
-<span class="fc" id="L110">            throw new IllegalStateException(&quot;nested retained-operation accounting is not supported&quot;);</span>
-<span class="fc" id="L111">        var meter = new Meter(maximumWork);</span>
-<span class="fc" id="L112">        try (var scope = RetainedOperation.open(meter)) {</span>
-<span class="fc" id="L113">            return new Observation&lt;&gt;(operation.get(), meter, false);</span>
-<span class="fc" id="L114">        } catch (ProcedureWorkLimitExceeded exhausted) {</span>
-<span class="fc" id="L115">            return new Observation&lt;&gt;(null, meter, true);</span>
-<span class="fc" id="L116">        } catch (RuntimeException failure) {</span>
-<span class="fc" id="L117">            throw new CheckedSchemaTaskSolver.ProviderFailure(meter.total(), failure);</span>
+<span class="pc bpc" id="L113" title="1 of 2 branches missed.">        if (maximumWork &lt; 0) throw new IllegalArgumentException(&quot;negative observation work limit&quot;);</span>
+<span class="fc bfc" id="L114" title="All 2 branches covered.">        if (RetainedOperation.isObserved())</span>
+<span class="fc" id="L115">            throw new IllegalStateException(&quot;nested retained-operation accounting is not supported&quot;);</span>
+<span class="fc" id="L116">        var meter = new Meter(maximumWork);</span>
+<span class="fc" id="L117">        try (var scope = RetainedOperation.open(meter)) {</span>
+<span class="fc" id="L118">            return new Observation&lt;&gt;(operation.get(), meter, false);</span>
+<span class="fc" id="L119">        } catch (ProcedureWorkLimitExceeded exhausted) {</span>
+<span class="fc" id="L120">            return new Observation&lt;&gt;(null, meter, true);</span>
+<span class="fc" id="L121">        } catch (RuntimeException failure) {</span>
+<span class="fc" id="L122">            throw new CheckedSchemaTaskSolver.ProviderFailure(meter.total(), failure);</span>
         }
     }
 
     /** Carries the mutable meter until the observation scope has charged its close. */
-<span class="fc" id="L122">    record Observation&lt;T&gt;(T value, Meter meter, boolean exhausted) {</span>
-<span class="fc" id="L123">        long work() { return meter.total(); }</span>
+<span class="fc" id="L127">    record Observation&lt;T&gt;(T value, Meter meter, boolean exhausted) {</span>
+<span class="fc" id="L128">        long work() { return meter.total(); }</span>
     }
 
     private static final class Meter implements RetainedOperation.Sink {
         private final long maximumWork;
         private long total;
         private boolean limitSignalled;
-<span class="fc" id="L130">        private Meter(long maximumWork) { this.maximumWork = maximumWork; }</span>
-<span class="fc" id="L131">        @Override public void executionWork(long units) { add(units); }</span>
-<span class="fc" id="L132">        @Override public void validationWork(long units) { add(units); }</span>
-<span class="fc" id="L133">        @Override public void checkpoint() { checkLimit(); }</span>
-<span class="nc" id="L134">        @Override public long observedWork() { return total; }</span>
-<span class="nc" id="L135">        @Override public void retainedReferences(RetainedGraph.Visitor visitor) { }</span>
-<span class="fc" id="L136">        long total() { return total; }</span>
+<span class="fc" id="L135">        private Meter(long maximumWork) { this.maximumWork = maximumWork; }</span>
+<span class="fc" id="L136">        @Override public void executionWork(long units) { add(units); }</span>
+<span class="fc" id="L137">        @Override public void validationWork(long units) { add(units); }</span>
+<span class="fc" id="L138">        @Override public void checkpoint() { checkLimit(); }</span>
+<span class="nc" id="L139">        @Override public long observedWork() { return total; }</span>
+<span class="nc" id="L140">        @Override public void retainedReferences(RetainedGraph.Visitor visitor) { }</span>
+<span class="fc" id="L141">        long total() { return total; }</span>
         private void add(long units) {
-<span class="pc bpc" id="L138" title="1 of 2 branches missed.">            if (units &lt; 0) throw new IllegalArgumentException(&quot;negative observed work&quot;);</span>
-<span class="fc" id="L139">            total = Math.addExact(total, units);</span>
-<span class="fc" id="L140">            checkLimit();</span>
-<span class="fc" id="L141">        }</span>
+<span class="pc bpc" id="L143" title="1 of 2 branches missed.">            if (units &lt; 0) throw new IllegalArgumentException(&quot;negative observed work&quot;);</span>
+<span class="fc" id="L144">            total = Math.addExact(total, units);</span>
+<span class="fc" id="L145">            checkLimit();</span>
+<span class="fc" id="L146">        }</span>
         private void checkLimit() {
-<span class="fc bfc" id="L143" title="All 4 branches covered.">            if (total &gt; maximumWork &amp;&amp; !limitSignalled) {</span>
-<span class="fc" id="L144">                limitSignalled = true;</span>
-<span class="fc" id="L145">                throw new ProcedureWorkLimitExceeded();</span>
+<span class="fc bfc" id="L148" title="All 4 branches covered.">            if (total &gt; maximumWork &amp;&amp; !limitSignalled) {</span>
+<span class="fc" id="L149">                limitSignalled = true;</span>
+<span class="fc" id="L150">                throw new ProcedureWorkLimitExceeded();</span>
             }
-<span class="fc" id="L147">        }</span>
+<span class="fc" id="L152">        }</span>
     }
 
     private static final class ProcedureWorkLimitExceeded extends RuntimeException {
@@ -152,17 +157,17 @@ final class StructuralExpansionRules {
     }
 
     /** A private namespace keeps external inventory identifiers from granting authority to another rule. */
-<span class="fc" id="L155">    private record Alias(RewriteRule delegate) implements RewriteRule {</span>
-<span class="fc" id="L156">        @Override public String id() { return REVISION + delegate.id(); }</span>
-<span class="fc" id="L157">        @Override public RewriteKind kind() { return delegate.kind(); }</span>
-<span class="fc" id="L158">        @Override public boolean mayIncreaseComplexity() { return delegate.mayIncreaseComplexity(); }</span>
-<span class="fc" id="L159">        @Override public int estimatedCostDelta() { return delegate.estimatedCostDelta(); }</span>
-<span class="fc" id="L160">        @Override public boolean isEquivalencePreservingByConstruction() { return delegate.isEquivalencePreservingByConstruction(); }</span>
-<span class="fc" id="L161">        @Override public boolean matches(Expr subtree) { return delegate.matches(subtree); }</span>
-<span class="fc" id="L162">        @Override public Expr apply(Expr subtree) { return delegate.apply(subtree); }</span>
-<span class="fc" id="L163">        @Override public List&lt;Assumption&gt; assumptions(Expr subtree) { return delegate.assumptions(subtree); }</span>
-<span class="nc" id="L164">        @Override public boolean mayEmitAssumptions() { return delegate.mayEmitAssumptions(); }</span>
-<span class="fc" id="L165">        @Override public RuleDescriptor descriptor() { return delegate.descriptor(); }</span>
+<span class="fc" id="L160">    private record Alias(RewriteRule delegate) implements RewriteRule {</span>
+<span class="fc" id="L161">        @Override public String id() { return REVISION + delegate.id(); }</span>
+<span class="fc" id="L162">        @Override public RewriteKind kind() { return delegate.kind(); }</span>
+<span class="fc" id="L163">        @Override public boolean mayIncreaseComplexity() { return delegate.mayIncreaseComplexity(); }</span>
+<span class="fc" id="L164">        @Override public int estimatedCostDelta() { return delegate.estimatedCostDelta(); }</span>
+<span class="fc" id="L165">        @Override public boolean isEquivalencePreservingByConstruction() { return delegate.isEquivalencePreservingByConstruction(); }</span>
+<span class="fc" id="L166">        @Override public boolean matches(Expr subtree) { return delegate.matches(subtree); }</span>
+<span class="fc" id="L167">        @Override public Expr apply(Expr subtree) { return delegate.apply(subtree); }</span>
+<span class="fc" id="L168">        @Override public List&lt;Assumption&gt; assumptions(Expr subtree) { return delegate.assumptions(subtree); }</span>
+<span class="nc" id="L169">        @Override public boolean mayEmitAssumptions() { return delegate.mayEmitAssumptions(); }</span>
+<span class="fc" id="L170">        @Override public RuleDescriptor descriptor() { return delegate.descriptor(); }</span>
     }
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

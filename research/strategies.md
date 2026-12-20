@@ -2942,3 +2942,19 @@ Der [Abgleich mit veröffentlichten Definitionen](tm-oeis/definition-replay/READ
 - [`ScientificFragmentSearch.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/ScientificFragmentSearch.java#L16) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/ScientificFragmentSearch.java | public final class ScientificFragmentSearch implements EquationCandidateProvider { -->
 - [`ScientificConstraintSelection.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/ScientificConstraintSelection.java#L18) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/ScientificConstraintSelection.java | public final class ScientificConstraintSelection { -->
 - [`ScientificLearningStudyTest.java`](../../regelsuche-discovery-sdk/src/test/java/de/regelsuche/sdk/discovery/ScientificLearningStudyTest.java#L27) <!-- strategy-code: regelsuche-discovery-sdk/src/test/java/de/regelsuche/sdk/discovery/ScientificLearningStudyTest.java | class ScientificLearningStudyTest { -->
+
+## Polynomieller Ansatz für Anfangs- und Randwerte
+
+- **Hypothese.** Bei polynomialer rechter Seite lässt sich y″ = f ohne Messpunkte
+  durch Koeffizientenvergleich und lineare Bedingungen an y und y′ prüfen.
+- **Umsetzungsstand.** [PolynomialBoundaryProblem](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/linalg/PolynomialBoundaryProblem.java)
+  erzeugt für Grad 2 bis 20 ein rationales System für ExactRrefSolver.
+  Die Nachprüfung vergleicht alle Koeffizienten und berechnet Funktionswerte
+  und Ableitungen mit dem Horner-Schema. Die Eingabe ist auf 32 Koeffizienten
+  und 32 Bedingungen beschränkt.
+- **Befund.** [Fünf synthetische Fälle](../../regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/linalg/PolynomialBoundaryProblemTest.java)
+  ergeben zweimal eindeutig 1 + x + x², einmal unterbestimmt und zweimal
+  inkonsistent im Suchraum. Zwei manipulierte Kandidaten werden abgelehnt.
+  Reproduktion mit `mvn -pl regelsuche-math-algorithms -am test -Dtest=PolynomialBoundaryProblemTest -Dsurefire.failIfNoSpecifiedTests=false`.
+- **Folgerung.** Inkonsistenz bei zu kleinem Grad lässt keinen Schluss über
+  allgemeine Lösbarkeit zu. Es gibt keinen Leistungsvergleich mit anderen Verfahren.

@@ -53,24 +53,28 @@ final class MathematicalWorkbenchRoutes {
 <span class="fc" id="L53">        boolean replay = exchange.getRequestURI().getPath().endsWith(&quot;/replay&quot;);</span>
         try {
             String json;
-<span class="fc bfc" id="L56" title="All 2 branches covered.">            if (path.startsWith(&quot;/api/representations/solve&quot;)) {</span>
-<span class="fc" id="L57">                var body = requestBodies.readLinearRepresentation(exchange);</span>
-<span class="fc bfc" id="L58" title="All 2 branches covered.">                json = replay ? de.regelsuche.math.algorithms.linalg.LinearRepresentationJson.replay(body)</span>
-<span class="fc" id="L59">                    : de.regelsuche.math.algorithms.linalg.LinearRepresentationJson.solve(body);</span>
-<span class="fc bfc" id="L60" title="All 2 branches covered.">                if (replay) exchange.getResponseHeaders().set(&quot;X-Representation-Replay&quot;, &quot;VERIFIED&quot;);</span>
-<span class="fc bfc" id="L61" title="All 2 branches covered.">            } else if (replay) {</span>
-<span class="fc" id="L62">                json = de.regelsuche.math.algorithms.linalg.MatrixPreparationJson.replay(</span>
-<span class="fc" id="L63">                    requestBodies.readMatrixRepresentationArtifact(exchange));</span>
-<span class="fc" id="L64">                exchange.getResponseHeaders().set(&quot;X-Representation-Replay&quot;, &quot;VERIFIED&quot;);</span>
+<span class="fc bfc" id="L56" title="All 2 branches covered.">            if (path.equals(&quot;/api/representations/boundary&quot;)) {</span>
+<span class="fc" id="L57">                var input = new StreamingJsonRequestBody(Math.min(8192, securityConfig.maxRequestBytes()))</span>
+<span class="fc" id="L58">                    .readObject(exchange);</span>
+<span class="fc" id="L59">                json = BoundaryProblemWorkbench.analyze(input);</span>
+<span class="fc bfc" id="L60" title="All 2 branches covered.">            } else if (path.startsWith(&quot;/api/representations/solve&quot;)) {</span>
+<span class="fc" id="L61">                var body = requestBodies.readLinearRepresentation(exchange);</span>
+<span class="fc bfc" id="L62" title="All 2 branches covered.">                json = replay ? de.regelsuche.math.algorithms.linalg.LinearRepresentationJson.replay(body)</span>
+<span class="fc" id="L63">                    : de.regelsuche.math.algorithms.linalg.LinearRepresentationJson.solve(body);</span>
+<span class="fc bfc" id="L64" title="All 2 branches covered.">                if (replay) exchange.getResponseHeaders().set(&quot;X-Representation-Replay&quot;, &quot;VERIFIED&quot;);</span>
+<span class="fc bfc" id="L65" title="All 2 branches covered.">            } else if (replay) {</span>
+<span class="fc" id="L66">                json = de.regelsuche.math.algorithms.linalg.MatrixPreparationJson.replay(</span>
+<span class="fc" id="L67">                    requestBodies.readMatrixRepresentationArtifact(exchange));</span>
+<span class="fc" id="L68">                exchange.getResponseHeaders().set(&quot;X-Representation-Replay&quot;, &quot;VERIFIED&quot;);</span>
             } else {
-<span class="fc" id="L66">                var request = requestBodies.readMatrixPreparation(exchange);</span>
-<span class="fc" id="L67">                var analysis = new de.regelsuche.math.algorithms.linalg.MatrixPreparation().analyze(request);</span>
-<span class="fc" id="L68">                json = de.regelsuche.math.algorithms.linalg.MatrixPreparationJson.toJson(analysis);</span>
+<span class="fc" id="L70">                var request = requestBodies.readMatrixPreparation(exchange);</span>
+<span class="fc" id="L71">                var analysis = new de.regelsuche.math.algorithms.linalg.MatrixPreparation().analyze(request);</span>
+<span class="fc" id="L72">                json = de.regelsuche.math.algorithms.linalg.MatrixPreparationJson.toJson(analysis);</span>
             }
-<span class="fc" id="L70">            sendJson(exchange, 200, json);</span>
-<span class="fc" id="L71">        } catch (IllegalArgumentException | ArithmeticException exception) {</span>
-<span class="fc bfc" id="L72" title="All 2 branches covered.">            sendStatus(exchange, replay ? 409 : 400, exception.getMessage());</span>
-<span class="fc" id="L73">        }</span>
-<span class="fc" id="L74">    }</span>
+<span class="fc" id="L74">            sendJson(exchange, 200, json);</span>
+<span class="fc" id="L75">        } catch (IllegalArgumentException | ArithmeticException exception) {</span>
+<span class="fc bfc" id="L76" title="All 2 branches covered.">            sendStatus(exchange, replay ? 409 : 400, exception.getMessage());</span>
+<span class="fc" id="L77">        }</span>
+<span class="fc" id="L78">    }</span>
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>
