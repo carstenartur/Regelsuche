@@ -1042,20 +1042,23 @@ abweichen.
 ## Bestehende Gesamt-Consumerprüfung
 
 Die Maven-CI prüft die Byte- und Metadatenparität des Java- und
-Python-SDK-Packagers und anschließend die echten Consumer. Der erzeugte Starter
-verwendet dabei Maven; die sieben übrigen bestehenden Consumer verwenden noch
-den Wrapper des Quellcheckouts. Die SDK-Archive behalten ihren Wrapper für die
-weiterhin mitgelieferten Gradle-Beispiele; der neue Generator benötigt ihn
-nicht. Der weiterhin vorhandene Gesamtaufruf im Checkout ist:
+Python-SDK-Packagers und anschließend die echten Consumer. Alle acht gelieferten
+Consumer und der zusätzlich erzeugte Starter verwenden Maven. Neu erzeugte
+SDK-Archive enthalten keinen Gradle-Wrapper; die angepassten und ursprünglichen
+Gradle-Rezepte des gepinnten Primachsenraum-Beispiels bleiben als Quellenbelege
+enthalten, nicht als erforderlicher aktueller Buildweg. Der autoritative
+[CI-Workflow](https://github.com/carstenartur/Regelsuche/blob/main/.github/workflows/gradle.yml)
+enthält die Maven-Archiv- und Consumerqualifikation. Der historische
+Kompatibilitätsaufruf im Quellcheckout lautet:
 
 ```bash
 ./gradlew --no-daemon --no-configuration-cache \
   verifyStudentJavaSdkConsumer
 ```
 
-Die Prüfung veröffentlicht SDK und innere Laufzeitabhängigkeiten in ein
-isoliertes Repository, baut und testet den externen Consumer sowie einen frisch
-erzeugten Starter mit getrennten isolierten Dependency-Caches, kontrolliert
+Die aktuelle Maven-Qualifikation installiert SDK und innere Laufzeitabhängigkeiten
+in ein isoliertes Repository, baut und testet die gelieferten Consumer sowie einen
+frisch erzeugten Starter mit getrennten isolierten Dependency-Caches, kontrolliert
 Sources- und Javadoc-JARs, SHA-256-Werte sowie die Runtime-Abhängigkeitsbäume.
 
 Die schnellen Generator-Regressionstests sind über
