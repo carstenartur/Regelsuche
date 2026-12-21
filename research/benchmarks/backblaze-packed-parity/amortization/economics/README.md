@@ -5,7 +5,7 @@ The [earlier study](../prediction/README.md) froze host-specific cutoffs of
 cost of replacing those three choices with a fresh Theil–Sen fit. No
 production policy changes. Baseline commit 822b8b80408c6a09ffe255c134ae76b1f4989e2b,
 Intel Xeon Platinum 8573C VM, same pinned Backblaze default, 17+3 geometry.
-All studies together use 85 fresh JVMs (25 + 15 + 9 + 18 + 18).
+All studies together use 94 fresh JVMs (25 + 15 + 9 + 18 + 18 + 9).
 
 ## Reproduction on Linux x86-64
 
@@ -22,6 +22,7 @@ bash locality.sh /tmp/economics
 bash threads.sh /tmp/economics
 bash pages.sh /tmp/economics
 bash parallel.sh /tmp/economics
+bash clocks.sh /tmp/economics
 python3 summary.py /tmp/economics
 ```
 
@@ -111,3 +112,21 @@ specific. Use the fixed rule as a comparator only on comparable machines.
   21/36 windows without and 30/36 with pre-touch. Pre-touch shifts work
   to startup, which was excluded. The effect on whole-process time is
   unknown. No causal attribution to the historical individual outliers.
+
+## Clock Resolution Control
+
+Clocks.java adds three JVMs per JDK. After each of 100,000 consecutive reads
+per clock, also take a nanoTime timestamp. The largest elapsed interval
+between observations of an unchanged user-time counter was 15.435 ms.
+Thread user time repeated in 899,966 of 900,000 comparisons. Total thread
+CPU time and nanoTime had no repeats or reversals. These runs differ in
+duration. Repeats do not identify a JVM cache or its implementation.
+Positive gaps in a polling loop can include descheduling.
+
+For 100 new pairs per JVM at 28 calls of 4 KiB, surround each Java nanoTime
+read with Linux CLOCK_MONOTONIC_RAW reads. The inner and outer elapsed
+times bracket all 1,800 Java durations. Of 900 comparisons, 899 have
+non-overlapping intervals. Using interval midpoints leaves all 900 winners
+unchanged. Both clocks can share underlying VM time sources. No claim is
+made about other hosts or time discontinuities common to both clocks.
+No logging clock enters any benchmark timer.
