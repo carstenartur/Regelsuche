@@ -12,7 +12,7 @@ it cannot change the meaning of existing artifacts or receipts.
 | `Dockerfile`, `Dockerfile.autopilot`, `Dockerfile.external-proofs`, `Dockerfile.proof` | Routine Dependabot Docker updates, with the existing Java-major restriction and exact image-policy review |
 | `Dockerfile.external-polynomial`, `Dockerfile.external-python`, `Dockerfile.native-scalar`, `Dockerfile.maven-verification` | Routine Temurin-stage updates under the Java-25 contract; the Python stage retains the qualified benchmark/verifier runtime and requires an explicit migration |
 | `Dockerfile.maven-public-reproduction` | Two explicitly named local image arguments; Maven must supply inspected immutable SHA-256 image IDs. It declares no independently updatable remote image. |
-| `Dockerfile.visual-regression` | Routine Docker updates, with the existing Playwright dependency/image equality contract |
+| `Dockerfile.visual-regression` | Retained pin descriptor, not a runnable qualification; routine pin updates retain the existing Playwright dependency/image equality contract. Maven `BrowserSuiteContainerIT` uses the pinned runtime directly. |
 | `Dockerfile.target-free-held-out-reproduction`, `reproduction/Dockerfile.reproduction`, `reproduction/environments/v2/Dockerfile.reproduction`, `reproduction/environments/v3/Dockerfile.reproduction`, `reproduction/environments/v4/Dockerfile.reproduction`, `reproduction/environments/v5/Dockerfile.reproduction` | Explicit versioned reproduction-environment migration |
 | `Dockerfile.safe-runtime-qualification` | Explicit versioned public runtime reproduction migration; same pinned base image, separate public qualification authority |
 

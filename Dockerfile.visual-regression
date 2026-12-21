@@ -1,15 +1,6 @@
-# Playwright Java image pins browser binaries, system libraries and fonts to the
-# exact Playwright version used by app/build.gradle. The project dependency is
-# still resolved from the checkout; the image only supplies the runtime stack.
+# Retained pin descriptor for container-image policy, Dependabot and quality evidence.
+# BrowserSuiteContainerIT uses the same pinned runtime directly; this legacy
+# Docker entry point must not produce a reduced or successful qualification.
 FROM mcr.microsoft.com/playwright/java:v1.66.0-noble@sha256:515bb91549232c653c7f8b0f3682cc25a8fc7284908558b21bcdf5e2b0a0fecf
 
-WORKDIR /workspace
-COPY . .
-RUN chmod +x ./gradlew
-
-ARG REGELSUCHE_PREPARATION_REVISION
-ENV REGELSUCHE_PREPARATION_REVISION=${REGELSUCHE_PREPARATION_REVISION} \
-    PLAYWRIGHT_BROWSERS_PATH=/ms-playwright \
-    REGELSUCHE_VISUAL_REPORT_DIR=/output
-
-ENTRYPOINT ["./gradlew", "--no-daemon", "--no-configuration-cache", "-Pregelsuche.runVisualTests=true", "-Pregelsuche.skipPlaywrightInstall=true", ":app:e2eTest", "--tests", "de.regelsuche.e2e.MathRenderingVisualTest", "--tests", "de.regelsuche.e2e.VisualRegressionContractTest", "--tests", "de.regelsuche.e2e.ProofJobPanelBrowserFlowTest.cancelsRunningProofJobAndRetainsTerminalRecord", "--console=plain"]
+ENTRYPOINT ["/bin/sh", "-c", "echo 'Visual regression is Maven-owned. Run mvn -B -ntp -Pfull -pl regelsuche-browser-tests -am verify from the repository root.' >&2; exit 1"]
