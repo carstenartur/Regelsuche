@@ -18,6 +18,7 @@ public final class AdaptivePortfolio implements EquationCandidateProvider {
     private boolean started;
     private final boolean transfer;
     private final boolean preserve;
+    private final boolean ratios;
     private final Map<ScientificFormula,EquationModel> originals=new java.util.IdentityHashMap<>();
     private final Map<Integer,String> skipped=new HashMap<>();
     private long used;
@@ -34,6 +35,13 @@ public final class AdaptivePortfolio implements EquationCandidateProvider {
     /** Optionally retain a fitting-consistent original in competition with its refit. */
     public AdaptivePortfolio(JointBlockCandidates learned, Map<String,ResidualBlocks.Rule> sources,
                              boolean transfer,boolean preserve) {
+        this(learned,sources,transfer,preserve,false);
+    }
+
+    /** Use the previously unspent generation allowance, retaining the ten percent reserve. */
+    public AdaptivePortfolio(JointBlockCandidates learned, Map<String,ResidualBlocks.Rule> sources,
+                             boolean transfer,boolean preserve,boolean ratios) {
+        this.ratios=ratios;
         this.preserve=preserve;
         this.transfer=transfer;
         this.learned=java.util.Objects.requireNonNull(learned);
@@ -92,6 +100,18 @@ public final class AdaptivePortfolio implements EquationCandidateProvider {
         counters.put("steps",(long)blocks.steps());
         counters.put("improvements",(long)blocks.improvements());
         append("residual",blocks.proposals());
+        if (ratios && !deadline.stopRequested()) {
+            long available=Math.max(0,units*9/10-used);
+            var shared=new SharedRatioSearch(c,available,deadline);
+            var added=shared.search();
+            append("shared_"+shared.source(),added);
+            long extra=available-shared.remaining();
+            used+=extra;
+            counters.put("sharedWork",extra);
+            counters.put("sharedSystems",(long)shared.systems());
+            counters.put("sharedRefinements",(long)shared.refinements());
+            counters.put("sharedProposals",(long)added.size());
+        }
         counters.put("proposed",(long)proposals.size());
         String status=deadline.stopRequested() ? deadline.termination().name() : "COMPLETED";
         return new Generation(proposals,Optional.of(new EquationGenerationEvidence(id(),"adaptive/v1",status,
