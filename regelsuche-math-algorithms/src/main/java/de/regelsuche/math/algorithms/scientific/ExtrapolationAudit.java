@@ -26,6 +26,24 @@ public final class ExtrapolationAudit {
         EquationCandidateContext.checkObservations(x,y);
         if (result.featureCount()!=x[0].length || result.fitRows()+result.interiorValidationRows()
                 +result.edgeValidationRows()!=x.length || x.length<16) throw new IllegalArgumentException("training shape");
+        var pool=shortlist(result);
+        var split=ValidationDesign.split(x);
+        var box=new Box(x);
+        var points=box.probes();
+        double scale=Math.max(1e-30,Arrays.stream(y).map(Math::abs).max().orElseThrow());
+        var folds=box.windows(x,split[0]);
+        var forecasts=forecast(pool,points);
+        var separation=separation(forecasts,points,scale);
+        var rows=new ArrayList<Evidence>();
+        for (int i=0;i<pool.size();i++) {
+            double distance=separation.distance()[i]/Math.max(1,(pool.size()-1)*points.size());
+            rows.add(windowProfile(pool.get(i),x,y,folds,split[2],forecasts[i],scale,distance));
+        }
+        return new Report(rows,select(rows,0),select(rows,1),select(rows,2),select(rows,4),select(rows,7),
+                separation.max(),separation.witness());
+    }
+
+    private static List<RankedEquation> shortlist(EquationSearchResult result) {
         var first=result.parsimonious().or(result::best).orElseThrow();
         var pool=new ArrayList<RankedEquation>();
         pool.add(first);
@@ -35,24 +53,26 @@ public final class ExtrapolationAudit {
             if (pool.size()==12) break;
             if (loss(r)<=Math.max(1e-10,4*loss(first)) && seen.add(r.model().expression())) pool.add(r);
         }
-        var split=ValidationDesign.split(x);
-        var box=new Box(x);
-        var points=box.probes();
-        double scale=Math.max(1e-30,Arrays.stream(y).map(Math::abs).max().orElseThrow());
-        var folds=box.windows(x,split[0]);
+        return pool;
+    }
+
+    private static double[][] forecast(List<RankedEquation> pool,List<double[]> points) {
         var forecasts=new double[pool.size()][points.size()];
         for (int i=0;i<pool.size();i++) for (int j=0;j<points.size();j++)
             forecasts[i][j]=pool.get(i).model().predict(points.get(j));
+        return forecasts;
+    }
+
+    private record Separation(double max,List<Double> witness,double[] distance) {}
+
+    private static Separation separation(double[][] forecasts,List<double[]> points,double scale) {
         double max=0;
         List<Double> witness=List.of();
-        double[] distance=new double[pool.size()];
-        for (int i=0;i<pool.size();i++) for (int j=0;j<i;j++) {
+        double[] distance=new double[forecasts.length];
+        for (int i=0;i<forecasts.length;i++) for (int j=0;j<i;j++) {
             double gap=0;
             for (int k=0;k<points.size();k++) {
-                double a=forecasts[i][k],b=forecasts[j][k];
-                double norm=Math.max(scale,Math.max(Math.abs(a),Math.abs(b)));
-                double delta=Double.isFinite(a) && Double.isFinite(b) ? Math.abs(a/norm-b/norm)
-                        : Double.isFinite(a)==Double.isFinite(b) ? 0 : 2;
+                double delta=normalizedGap(forecasts[i][k],forecasts[j][k],scale);
                 gap+=delta;
                 if (delta>max) {
                     max=delta;
@@ -62,35 +82,47 @@ public final class ExtrapolationAudit {
             distance[i]+=gap;
             distance[j]+=gap;
         }
-        var rows=new ArrayList<Evidence>();
-        for (int i=0;i<pool.size();i++) {
-            var r=pool.get(i);
-            var m=r.model();
-            double worst=0;
-            int refits=0;
-            for (var ids:folds) {
-                var fitX=new double[ids.length][];
-                var fitY=new double[ids.length];
-                for (int j=0;j<ids.length;j++) { fitX[j]=x[ids[j]]; fitY[j]=y[ids[j]]; }
-                var f=m.archiveFormula();
-                EquationModel local=null;
-                if (f.isPresent()) {
-                    var budget=EquationCandidateBudget.standard().allowance(1,50000);
-                    local=ScientificFormulaFit.fit(f.get(),fitX,fitY,budget).model().orElse(null);
-                    if (local!=null) refits++;
-                }
-                if (local==null) local=calibrate(m,fitX,fitY);
-                double error=0;
-                for (int index:split[2]) {
-                    double diff=(local.predict(x[index])-y[index])/scale;
-                    error=Math.hypot(error,diff);
-                }
-                worst=Double.isFinite(error) ? Math.max(worst,error/Math.sqrt(split[2].length)) : Double.POSITIVE_INFINITY;
-            }
-            rows.add(profile(m,loss(r),worst,refits,forecasts[i],scale,
-                    distance[i]/Math.max(1,(pool.size()-1)*points.size())));
+        return new Separation(max,witness,distance);
+    }
+
+    private static double normalizedGap(double a,double b,double scale) {
+        double norm=Math.max(scale,Math.max(Math.abs(a),Math.abs(b)));
+        return Double.isFinite(a) && Double.isFinite(b) ? Math.abs(a/norm-b/norm)
+                : Double.isFinite(a)==Double.isFinite(b) ? 0 : 2;
+    }
+
+    private static Evidence windowProfile(RankedEquation r,double[][] x,double[] y,List<int[]> folds,
+                                          int[] validation,double[] forecasts,double scale,double distance) {
+        var m=r.model();
+        double worst=0;
+        int refits=0;
+        for (var ids:folds) {
+            var fitX=new double[ids.length][];
+            var fitY=new double[ids.length];
+            for (int j=0;j<ids.length;j++) { fitX[j]=x[ids[j]]; fitY[j]=y[ids[j]]; }
+            var local=refit(m,fitX,fitY);
+            if (local!=null) refits++;
+            else local=calibrate(m,fitX,fitY);
+            double error=windowError(local,x,y,validation,scale);
+            worst=Double.isFinite(error) ? Math.max(worst,error/Math.sqrt(validation.length)) : Double.POSITIVE_INFINITY;
         }
-        return new Report(rows,select(rows,0),select(rows,1),select(rows,2),select(rows,4),select(rows,7),max,witness);
+        return profile(m,loss(r),worst,refits,forecasts,scale,distance);
+    }
+
+    private static EquationModel refit(EquationModel m,double[][] fitX,double[] fitY) {
+        var f=m.archiveFormula();
+        if (f.isEmpty()) return null;
+        var budget=EquationCandidateBudget.standard().allowance(1,50000);
+        return ScientificFormulaFit.fit(f.get(),fitX,fitY,budget).model().orElse(null);
+    }
+
+    private static double windowError(EquationModel local,double[][] x,double[] y,int[] validation,double scale) {
+        double error=0;
+        for (int index:validation) {
+            double diff=(local.predict(x[index])-y[index])/scale;
+            error=Math.hypot(error,diff);
+        }
+        return error;
     }
 
     private static double loss(RankedEquation r) {
