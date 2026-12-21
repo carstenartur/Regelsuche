@@ -176,4 +176,12 @@ class EquationProviderPortfolioTest {
         assertEquals(4, plan.providers().size());
         assertEquals(5, EquationProviderPlan.named("portfolio").providers().size());
     }
+
+    @Test void guardedSubtreesHaveDistinctIdsAndKeepTheStandardBudget() {
+        var plan = EquationProviderPlan.named("guarded-decomposition,nested-chains,coupled-subtrees");
+        assertEquals(plan, EquationProviderPlan.parse(plan.canonical()));
+        assertEquals(EquationCandidateBudget.standard(),plan.budget().fitting());
+        assertEquals("guarded_decomposition_v1",plan.providers().getFirst().id());
+        assertEquals("coupled_subtrees_v1",plan.providers().getLast().id());
+    }
 }

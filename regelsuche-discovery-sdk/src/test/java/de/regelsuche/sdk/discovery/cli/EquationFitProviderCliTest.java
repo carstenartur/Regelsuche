@@ -95,4 +95,11 @@ class EquationFitProviderCliTest {
         assertTrue(report.contains("PROVIDER_GENERATION_1\tnested_decomposition_v1\tnested-split/v1"));
         assertWorkAndResult(report);
     }
+
+    @Test void guardedSubtreesReportSeparateGenerationWork() throws Exception {
+        String report = invoke("guarded-decomposition,coupled-subtrees");
+        assertTrue(report.contains("guarded_decomposition_v1"));
+        assertTrue(report.contains("coupled_subtrees_v1"));
+        assertWorkAndResult(report);
+    }
 }

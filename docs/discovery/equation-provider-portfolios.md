@@ -14,7 +14,7 @@ erhalten; kein Profil aktiviert die Provider automatisch.
 
 `EquationProviderPlan.named(...)` akzeptiert `none`, `bidirectional`,
 `projected-response`, `polynomial-modulation`, `additive-knots`, `log-integral`,
-`knot-interactions`, `dynamic-sparse`, `structure-reconstruction`, `recursive-structure`, `nested-decomposition` und `nested-chains` sowie Kommalisten ohne Wiederholungen. `portfolio` wählt
+`knot-interactions`, `dynamic-sparse`, `structure-reconstruction`, `recursive-structure`, `nested-decomposition`, `nested-chains`, `guarded-decomposition` und `coupled-subtrees` sowie Kommalisten ohne Wiederholungen. `portfolio` wählt
 weiterhin die bisherigen fünf Anbieter in der genannten Reihenfolge, ohne
 Knickprodukte, dynamisches Wörterbuch und die vier Anbieter zur Strukturrekonstruktion. Unbekannte Namen, leere Einträge und Wiederholungen werden
 abgewiesen. Die Reihenfolge bleibt Teil der Konfiguration.
@@ -64,9 +64,17 @@ Quelle allein. Die kombinierte Suche verteilt dieses Budget sequenziell.
 
 Die [verschachtelte Zerlegung](../research/nested-decomposition-20261221/README.md)
 ist als `--provider nested-decomposition` verfügbar. Auch bei einer Kombination
-nur aus den vier Quellen zur Strukturrekonstruktion gilt das Standardbudget.
+nur aus den Quellen zur Strukturrekonstruktion gilt das Standardbudget.
 Der Vergleich verwendet die Reihenfolge
 `structure-reconstruction,recursive-structure,nested-decomposition`. Die erweiterte Variante hängt `nested-chains` an.
+
+Die [gekoppelte Teilbaumsuche](../research/coupled-subtrees-20261221/README.md)
+kombiniert zwei transformierte Ausdrücke. Für den geprüften Aufruf gilt
+`--provider structure-reconstruction,recursive-structure,guarded-decomposition,nested-chains,coupled-subtrees`.
+Die Variante `guarded-decomposition` ersetzt dabei `nested-decomposition`. Beide neuen
+Quellen prüfen Vorschläge außerhalb des Anpassungsbereichs. Dabei können auch
+richtige, stark wachsende Funktionen entfallen. Die Prüfung umfasst weder die
+anderen Quellen noch die nachträglich angepassten Parameter.
 
 Der Portfolio-Standard für alle übrigen Kombinationen stellt **gemeinsam** 768 Kandidaten und 150 Mio.
 Fit-Knotenauswertungen bereit. Die Strukturobergrenzen sind 512 Knoten, Tiefe 24

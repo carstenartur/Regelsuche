@@ -32,19 +32,25 @@ public final class NestedDecompositionCandidates implements EquationCandidatePro
 
     private final Limits limits;
     private final boolean chainsOnly;
+    private final boolean probe;
+
+    public static NestedDecompositionCandidates guarded() {
+        return new NestedDecompositionCandidates(Limits.standard(),false,true);
+    }
 
     /** Enumerate bounded principal inverse chains instead of using beam pruning. */
     public static NestedDecompositionCandidates chains(int depth) {
-        return new NestedDecompositionCandidates(new Limits(depth,1,1,false,false,false),true);
+        return new NestedDecompositionCandidates(new Limits(depth,1,1,false,false,false),true,false);
     }
 
     public NestedDecompositionCandidates() { this(Limits.standard()); }
-    public NestedDecompositionCandidates(Limits limits) { this(limits,false); }
-    private NestedDecompositionCandidates(Limits limits, boolean chainsOnly) {
+    public NestedDecompositionCandidates(Limits limits) { this(limits,false,false); }
+    private NestedDecompositionCandidates(Limits limits, boolean chainsOnly, boolean probe) {
+        this.probe = probe;
         this.limits = Objects.requireNonNull(limits);
         this.chainsOnly = chainsOnly;
     }
-    @Override public String id() { return chainsOnly ? "nested_chains_v1" : "nested_decomposition_v1"; }
+    @Override public String id() { return probe ? "guarded_decomposition_v1" : chainsOnly ? "nested_chains_v1" : "nested_decomposition_v1"; }
     @Override public boolean requiresSingleSeries() { return true; }
     @Override public List<ScientificFormula> propose(EquationCandidateContext c) { return generate(c).proposals(); }
     @Override public Generation generate(EquationCandidateContext c) { return generate(c,c.budget().maxEvaluations()); }
@@ -58,11 +64,13 @@ public final class NestedDecompositionCandidates implements EquationCandidatePro
         int reserved = split ? limits.states/3 : 0;
         var pure = new Run(c, new Limits(limits.depth,limits.beam,Math.max(1,reserved),
                 false,limits.rational,false), units/3, deadline);
+        pure.probe = probe;
         if (split) pure.execute();
         long used = units/3 - pure.remaining;
         var mixed = new Limits(limits.depth,limits.beam,limits.states-pure.visited,
                 limits.factors,limits.rational,false);
         var run = new Run(c, mixed, units-used, deadline);
+        run.probe = probe;
         if (chainsOnly) {
             run.n = Math.min(24,run.y.length);
             run.chains();
@@ -78,7 +86,7 @@ public final class NestedDecompositionCandidates implements EquationCandidatePro
                 Map.of("depth",(long)limits.depth, "beam",(long)limits.beam, "states",chainsOnly ? 65536L : (long)limits.states,
                         "factors",limits.factors ? 1L : 0L, "rational",limits.rational ? 1L : 0L,
                         "unaryReservation",(long)reserved),
-                Map.of("visited",(long)run.visited + pure.visited, "unaryVisited",(long)pure.visited,
+                Map.of("rangeRejected",run.rejected+pure.rejected, "visited",(long)run.visited + pure.visited, "unaryVisited",(long)pure.visited,
                         "unaryLimited",pure.status.equals("COMPLETED") ? 0L : 1L,
                         "screened",run.screened + pure.screened, "proposed",(long)out.size()),
                 run.status.equals("COMPLETED") ? Set.of() : Set.of(run.status))));
@@ -220,6 +228,10 @@ public final class NestedDecompositionCandidates implements EquationCandidatePro
         }
 
         void dictionary() {
+            boolean[] tiny = new boolean[d];
+            if (probe) {
+                for (int j = 0; j < d; j++) tiny[j] = FormulaRangeProbe.tinyExponential(x,j);
+            }
             Block polynomial = new Block(), elementary = new Block(), mixed = new Block();
             blocks.add(polynomial);
             blocks.add(elementary);
@@ -248,8 +260,10 @@ public final class NestedDecompositionCandidates implements EquationCandidatePro
             }
             for (int j = 0; j < d; j++) {
                 var v = input(j);
-                for (var term : List.of(v.sin(),v.cos(),v.exp(),v.abs().log(),v.abs().sqrt(),
+                var exp = v.exp();
+                for (var term : List.of(v.sin(),v.cos(),exp,v.abs().log(),v.abs().sqrt(),
                         literal(1).divide(v),v.abs().log().divide(v),v.sin().divide(v))) {
+                    if (tiny[j] && term == exp) continue;
                     var f = feature(term);
                     if (f == null) continue;
                     elementary.add(f);
@@ -258,8 +272,11 @@ public final class NestedDecompositionCandidates implements EquationCandidatePro
                 }
                 for (int k = j+1; k < d; k++) {
                     var u = input(k);
+                    var leftExp = u.sin().multiply(exp);
+                    var rightExp = v.sin().multiply(u.exp());
                     for (var term : List.of(v.multiply(u).sin(),v.multiply(u).cos(),
-                            v.sin().multiply(u.cos()),v.sin().multiply(u.exp()),u.sin().multiply(v.exp()))) {
+                            v.sin().multiply(u.cos()),rightExp,leftExp)) {
+                        if ((tiny[j] && term == leftExp) || (tiny[k] && term == rightExp)) continue;
                         var f = feature(term);
                         if (f != null) mixed.add(f);
                     }
@@ -457,6 +474,9 @@ public final class NestedDecompositionCandidates implements EquationCandidatePro
             if (p != null && q != null) screen(state.inverse.apply(p.divide(literal(1).add(q))));
         }
 
+        boolean probe;
+        long rejected;
+
         void screen(ScientificFormula f) {
             if (!spend(0) || f.operationCount() >= budget.maxNodes()
                     || !ScientificFormulaFit.assessStructure(f,d,y.length,budget).eligible()
@@ -468,6 +488,10 @@ public final class NestedDecompositionCandidates implements EquationCandidatePro
                 if (!Double.isFinite(v)) return;
                 error = Math.max(error,Math.abs(v-y[i])/(floor+Math.abs(y[i])));
                 if (error > 1e-6) return;
+            }
+            if (probe && !FormulaRangeProbe.accepts(f,x,y,this::spend)) {
+                rejected++;
+                return;
             }
             if (hits.stream().noneMatch(h -> h.formula.tree().equals(f.tree()))) hits.add(new Hit(f,error));
         }
