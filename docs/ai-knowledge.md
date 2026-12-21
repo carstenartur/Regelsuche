@@ -172,9 +172,17 @@ not change which tasks, assertions or artifact contracts are executed.
 
 ## Context-debt trend baseline
 
+### Accepted main 085dd62a (2026-12-21)
+
+The reference is the original metrics snapshot from independently green
+[main CI 50670558245](https://github.com/carstenartur/Regelsuche/actions/runs/50670558245).
+It records 1,256,035 estimated context units, concept radius 162 and normalized
+context debt 12.58. The [verified reports and provenance](../ai-knowledge/baseline-history/2026-12-21-main-085dd62a/README.md)
+retain the previous reference and original PR rejection. Thresholds are unchanged.
+
 ### Accepted main 924a8606 after completed main qualification (2026-12-14)
 
-The active reference is independently accepted main
+The reference at this checkpoint was independently accepted main
 `924a8606b65a1853857c520dbd538f75c3ca338d`, tree
 `af4dc182e17766f7ba1263c1e3b68fc7760f17ae`: **1,247,080** estimated context
 units, concept radius **162**, normalized context debt **12.63**. Its original
