@@ -34,7 +34,7 @@ class MavenParallelVerificationWorkflowContractTest {
       .enable(StreamReadFeature.STRICT_DUPLICATE_DETECTION).build());
   private static final String PLAYWRIGHT_VERSION = "1.66.0";
   private static final String FULL_MAVEN_COMMAND =
-      "mvn --batch-mode --no-transfer-progress -Pfull,web-workbench-image verify";
+      "mvn --batch-mode --no-transfer-progress -Pfull,web-workbench-image,autopilot-container verify";
   private static final String SDK_DISTRIBUTION_AUTHORITY = "optimization-sdk-distribution";
   private static final String SDK_DISTRIBUTION_COMMAND =
       "mvn --batch-mode --no-transfer-progress -Psdk-release -pl maven-build-contract"

@@ -56,4 +56,53 @@
       </plugin>
     </plugins>
   </build>
+  <profiles>
+    <!-- The checkout-local image parity check needs a tracked Git source context.
+         Do not activate it in the separate Git-free Maven lifecycle. -->
+    <profile>
+      <id>autopilot-container</id>
+      <dependencies>
+        <dependency>
+          <groupId>org.testcontainers</groupId>
+          <artifactId>testcontainers-junit-jupiter</artifactId>
+          <scope>test</scope>
+        </dependency>
+      </dependencies>
+      <build><plugins>
+        <plugin>
+          <groupId>org.apache.maven.plugins</groupId>
+          <artifactId>maven-compiler-plugin</artifactId>
+          <executions><execution><id>default-testCompile</id>
+            <configuration><compileSourceRoots>
+              <compileSourceRoot>${project.basedir}/src/test/java</compileSourceRoot>
+              <compileSourceRoot>${project.basedir}/src/dockerIntegrationTest/java</compileSourceRoot>
+            </compileSourceRoots></configuration>
+          </execution></executions>
+        </plugin>
+        <plugin>
+          <groupId>org.apache.maven.plugins</groupId>
+          <artifactId>maven-surefire-plugin</artifactId>
+          <configuration><excludes>
+            <exclude>**/AutonomousProductionCampaignContainerTest.java</exclude>
+          </excludes></configuration>
+        </plugin>
+        <plugin>
+          <groupId>org.apache.maven.plugins</groupId>
+          <artifactId>maven-failsafe-plugin</artifactId>
+          <executions><execution><id>verify-autopilot-image-parity</id>
+            <goals><goal>integration-test</goal><goal>verify</goal></goals>
+          </execution></executions>
+          <configuration>
+            <test>de.regelsuche.experiments.autopilot.AutonomousProductionCampaignContainerTest</test>
+            <skipTests>false</skipTests><failIfNoTests>true</failIfNoTests><failIfNoSpecifiedTests>true</failIfNoSpecifiedTests>
+            <argLine>@{argLine} --enable-native-access=ALL-UNNAMED</argLine>
+            <forkedProcessTimeoutInSeconds>3900</forkedProcessTimeoutInSeconds>
+            <systemPropertyVariables>
+              <regelsuche.projectRoot>${maven.multiModuleProjectDirectory}</regelsuche.projectRoot>
+            </systemPropertyVariables>
+          </configuration>
+        </plugin>
+      </plugins></build>
+    </profile>
+  </profiles>
 </project>
