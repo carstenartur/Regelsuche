@@ -35,35 +35,47 @@ public class GuardRun {
 
     private static void appendErrors(List<String> fields, Compare.Data test, EquationModel before,
             EquationModel after, ExtrapolationGuard guard, boolean finiteOnly) {
-        int fallback=0,abstain=0,alternative=0,median=0,switched=0;
-        for (int m=0;m<4;m++) {
-            double error=0,norm=0;
-            int invalid=0,miss=0;
-            for (int i=0;i<test.y().length;i++) {
-                var x=test.x()[i];
-                double y=test.y()[i],v;
-                if (m<2) v=(m==0?before:after).predict(x);
-                else if (m==2) {
-                    var pred=guard.predict(x);
-                    if (pred.index()>0) fallback++;
-                    if (pred.value().isEmpty()) abstain++;
-                    v=pred.value().orElse(Double.NaN);
-                }
-                else {
-                    var pred=finiteOnly ? guard.finiteForecast(x) : guard.forecast(x);
-                    if (pred.source()==ExtrapolationGuard.Source.ALTERNATIVE) alternative++;
-                    if (pred.source()==ExtrapolationGuard.Source.TRAINING_MEDIAN) median++;
-                    if (pred.reason()==ExtrapolationGuard.Risk.DOMAIN) switched++;
-                    v=pred.value();
-                }
-                if (!Double.isFinite(v)) invalid++;
-                if (!(Math.abs(y-v)<=1e-8+1e-6*Math.abs(y))) miss++;
-                error=Math.hypot(error,v-y);
-                norm=Math.hypot(norm,y);
-            }
-            fields.add(""+invalid); fields.add(""+miss); fields.add(""+(error/norm));
+        var counts=new PredictionCounts();
+        appendMode(fields,test,before::predict);
+        appendMode(fields,test,after::predict);
+        appendMode(fields,test,x->counts.guarded(guard.predict(x)));
+        appendMode(fields,test,x->counts.forecast(finiteOnly ? guard.finiteForecast(x) : guard.forecast(x)));
+        counts.appendTo(fields);
+    }
+
+    private static void appendMode(List<String> fields, Compare.Data test,
+            java.util.function.ToDoubleFunction<double[]> predict) {
+        double error=0,norm=0;
+        int invalid=0,miss=0;
+        for (int i=0;i<test.y().length;i++) {
+            double y=test.y()[i],v=predict.applyAsDouble(test.x()[i]);
+            if (!Double.isFinite(v)) invalid++;
+            if (!(Math.abs(y-v)<=1e-8+1e-6*Math.abs(y))) miss++;
+            error=Math.hypot(error,v-y);
+            norm=Math.hypot(norm,y);
         }
-        fields.add(""+fallback); fields.add(""+abstain);
-        fields.add(""+alternative); fields.add(""+median); fields.add(""+switched);
+        fields.add(""+invalid); fields.add(""+miss); fields.add(""+(error/norm));
+    }
+
+    private static final class PredictionCounts {
+        int fallback,abstain,alternative,median,switched;
+
+        double guarded(ExtrapolationGuard.Prediction pred) {
+            if (pred.index()>0) fallback++;
+            if (pred.value().isEmpty()) abstain++;
+            return pred.value().orElse(Double.NaN);
+        }
+
+        double forecast(ExtrapolationGuard.Forecast pred) {
+            if (pred.source()==ExtrapolationGuard.Source.ALTERNATIVE) alternative++;
+            if (pred.source()==ExtrapolationGuard.Source.TRAINING_MEDIAN) median++;
+            if (pred.reason()==ExtrapolationGuard.Risk.DOMAIN) switched++;
+            return pred.value();
+        }
+
+        void appendTo(List<String> fields) {
+            fields.add(""+fallback); fields.add(""+abstain);
+            fields.add(""+alternative); fields.add(""+median); fields.add(""+switched);
+        }
     }
 }

@@ -214,6 +214,6 @@ Der Browser-Test für den Abbruch verwendet den regulären Proof-Jobs-Tab und
 einen kontrolliert angehaltenen Worker. Er prüft den sichtbaren Zwischenzustand,
 den erneuten Aufruf der Jobliste nach Worker-Ende, dieselbe Job-ID und
 Anforderungszeit nach dem Neuladen sowie das leere Job-Artefaktbundle.
-`ciCheck` führt diesen Test über `fullCheck` und `verifyVisualRegression` im
-versionierten Playwright-Image aus. Der Funktionstest benötigt keinen neuen
-Screenshot.
+`mvn -Pfull verify` führt diesen Test über `BrowserSuiteContainerIT` im
+versionierten Playwright-Image aus; der JUnit-Nachweis muss genau den Abbruchtest
+enthalten. Der Funktionstest benötigt keinen neuen Screenshot.
