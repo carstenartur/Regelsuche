@@ -559,7 +559,7 @@ jobs:
           free -h || true
           df -h "${GITHUB_WORKSPACE:-$PWD}" || true
           trap 'verification_status=$?; free -h || true; df -h "${GITHUB_WORKSPACE:-$PWD}" || true; exit "$verification_status"' EXIT
-          "${verification_timer[@]}" mvn --batch-mode --no-transfer-progress -Pfull,web-workbench-image verify
+          "${verification_timer[@]}" mvn --batch-mode --no-transfer-progress -Pfull,web-workbench-image,autopilot-container verify
       - name: Execute the authorized showcase after complete Maven verification
         if: github.event_name == 'create' && github.event.ref_type == 'branch' && github.event.ref == 'showcase/train-freeze-authority-v1'
         run: >-

@@ -172,6 +172,15 @@ not change which tasks, assertions or artifact contracts are executed.
 
 ## Context-debt trend baseline
 
+### Accepted main da9829c3 (2026-12-21)
+
+The [main push run](https://github.com/carstenartur/Regelsuche/actions/runs/50785222570)
+passed before this series. Its unmodified metrics snapshot measures 1,268,655
+estimated context units, concept radius 165 and normalized context debt 12.49.
+The [reports and provenance](../ai-knowledge/baseline-history/2026-12-21-main-da9829c3/README.md)
+retain the previous reference and original rejections. Neither the accepted
+snapshot nor the limits depend on the proposed search changes.
+
 ### Accepted main 085dd62a (2026-12-21)
 
 The reference is the original metrics snapshot from independently green
