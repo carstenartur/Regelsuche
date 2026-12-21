@@ -1499,7 +1499,8 @@ jobs:
           set -euo pipefail
           mvn --batch-mode --no-transfer-progress -Pfull -pl regelsuche-quality-aggregate -am \
             -Dtest=MavenPublicReproductionIT -Dsurefire.failIfNoSpecifiedTests=false \
-            -Dmaven.test.fork.timeout.seconds=7200 "-Dregelsuche.localRepository=$HOME/.m2/repository" \
+            -Dmaven.test.fork.timeout.seconds=7200 -DargLine=--enable-native-access=ALL-UNNAMED \
+            "-Dregelsuche.localRepository=$HOME/.m2/repository" \
             "-Dregelsuche.mavenHome=$(dirname "$(dirname "$(readlink -f "$(command -v mvn)")")")" test
       - name: Bind worker to this attempt
         env:

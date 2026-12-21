@@ -28,4 +28,17 @@ class MavenPrParityContractTest {
         Files.writeString(file, xml.replace("<skipped/>", "<failure/>"));
         assertThrows(AssertionError.class, () -> PrReportParityIT.inventory(root));
     }
+
+    @Test
+    void reproductionWorkerEnablesNativeAccessForItsMavenTestJvm() throws Exception {
+        String workflow = Files.readString(MavenPomTestSupport.repositoryRoot()
+            .resolve(".github/workflows/gradle.yml"));
+        int start = workflow.indexOf("      - name: Run the original independent source builds and container checks");
+        int end = workflow.indexOf("      - name: Bind worker to this attempt", start);
+        assertTrue(start >= 0 && end > start, "missing isolated reproduction worker");
+        String worker = workflow.substring(start, end);
+        assertTrue(worker.contains("-Dtest=MavenPublicReproductionIT"));
+        assertTrue(worker.contains("-DargLine=--enable-native-access=ALL-UNNAMED"),
+            "the isolated reproduction test JVM must retain the full reactor native-access contract");
+    }
 }
