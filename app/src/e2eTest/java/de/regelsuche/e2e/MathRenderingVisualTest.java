@@ -33,8 +33,9 @@ import org.junit.jupiter.params.provider.ValueSource;
  * <p>The tests are gated behind the {@code regelsuche.runVisualTests} system
  * property so ordinary local browser tests do not accidentally compare pixels
  * across unrelated host rendering stacks. The checkout-owned CI lifecycle runs
- * this class in {@code Dockerfile.visual-regression}, which pins the Playwright
- * browser image and exports actual and diff images as retained evidence.</p>
+ * this class through the Maven-owned {@code BrowserSuiteContainerIT}, which uses
+ * the policy-pinned Playwright browser image and exports actual and diff images
+ * as retained evidence.</p>
  *
  * <p>Refresh baselines only in that pinned container by using the explicit
  * {@code regelsuche.updateScreenshots=true} property. The versioned visual

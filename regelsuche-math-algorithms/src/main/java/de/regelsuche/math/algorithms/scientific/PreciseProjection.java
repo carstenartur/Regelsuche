@@ -26,16 +26,7 @@ final class PreciseProjection {
                 a[j][k]=a[j][k].add(v[j].multiply(v[k],MC),MC);
         }
         for (int j=0;j<n;j++) for (int k=0;k<j;k++) a[j][k]=a[k][j];
-        for (int j=0;j<n;j++) {
-            int pivot=j;
-            for (int k=j+1;k<n;k++) if (a[k][j].abs().compareTo(a[pivot][j].abs())>0) pivot=k;
-            var tmp=a[j]; a[j]=a[pivot]; a[pivot]=tmp;
-            if (a[j][j].signum()==0) return null;
-            for (int k=j+1;k<n;k++) {
-                var factor=a[k][j].divide(a[j][j],MC);
-                for (int l=j;l<=n;l++) a[k][l]=a[k][l].subtract(a[j][l].multiply(factor,MC),MC);
-            }
-        }
+        if (!eliminate(a)) return null;
         double[] out=new double[n];
         for (int i=n-1;i>=0;i--) {
             var sum=a[i][n];
@@ -45,5 +36,20 @@ final class PreciseProjection {
             if (!Double.isFinite(out[i])) return null;
         }
         return out;
+    }
+
+    private static boolean eliminate(BigDecimal[][] a) {
+        int n=a.length;
+        for (int j=0;j<n;j++) {
+            int pivot=j;
+            for (int k=j+1;k<n;k++) if (a[k][j].abs().compareTo(a[pivot][j].abs())>0) pivot=k;
+            var tmp=a[j]; a[j]=a[pivot]; a[pivot]=tmp;
+            if (a[j][j].signum()==0) return false;
+            for (int k=j+1;k<n;k++) {
+                var factor=a[k][j].divide(a[j][j],MC);
+                for (int l=j;l<=n;l++) a[k][l]=a[k][l].subtract(a[j][l].multiply(factor,MC),MC);
+            }
+        }
+        return true;
     }
 }

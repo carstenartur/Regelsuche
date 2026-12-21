@@ -41,32 +41,36 @@ public class CarrierReplay {
         System.out.println("family\trep\tprevious\tjoint\tcombined\tmodes\tunits\tfit_nmse\told_nmse");
         for (String family:new String[]{"am","chirp","exponential","sinusoidal","fast","am_fm","noisy","mixture","complex"}) {
             for (int rep=0;rep<12;rep++) {
-                var s=new Signal(family,random.nextDouble(20,29),random.nextDouble(2,5),
-                    random.nextDouble(0,TAU),family.equals("fast")?random.nextDouble(2.2,2.85):random.nextDouble(.53,1.52),
-                    random.nextDouble(0,TAU));
-                double[] y=new double[N];
-                for (int i=0;i<N;i++) y[i]=s.wave((double)i/FS)+(family.equals("noisy")?.1*random.nextGaussian():0);
-                var old=ModulationLawSearch.estimate(y,FS,ModulationLawSearch.Method.COMBINED);
-                double[][] time=new double[N][1];
-                for (int i=0;i<N;i++) time[i][0]=(double)i/FS;
-                var c=new EquationCandidateContext(time,y,List.of(),EquationCandidateBudget.standard());
-                var next=new FrequencyModulationCandidates().reconstruct(c,4000000,EquationSearchDeadline.unlimited());
-                double a=0,b=0;
-                for (int i=N;i<N+FS;i++) {
-                    double t=(double)i/FS;
-                    double v=old.law().modulation(t,s.carrier,s.deviation)-s.modulation(t);
-                    double w=next.isEmpty()?Double.POSITIVE_INFINITY:
-                        next.get().channels().getFirst().modulation(new double[]{t},s.carrier,s.deviation)-s.modulation(t);
-                    a+=v*v;
-                    b+=w*w;
-                }
-                double error=next.isPresent()?next.get().fittingNmse():Double.POSITIVE_INFINITY;
-                boolean use=error<old.waveformNmse();
-                System.out.printf("%s\t%d\t%.10g\t%.10g\t%.10g\t%d\t%d\t%.10g\t%.10g%n",
-                        family,rep,Math.sqrt(a/FS),Math.sqrt(b/FS),Math.sqrt((use?b:a)/FS),
-                        next.isPresent()?next.get().channels().size():0,next.isPresent()?next.get().work():0,error,old.waveformNmse());
+                replay(random,family,rep);
             }
         }
         if (System.out.checkError()) throw new IllegalStateException("output");
+    }
+
+    private static void replay(Random random,String family,int rep) {
+        var s=new Signal(family,random.nextDouble(20,29),random.nextDouble(2,5),
+            random.nextDouble(0,TAU),family.equals("fast")?random.nextDouble(2.2,2.85):random.nextDouble(.53,1.52),
+            random.nextDouble(0,TAU));
+        double[] y=new double[N];
+        for (int i=0;i<N;i++) y[i]=s.wave((double)i/FS)+(family.equals("noisy")?.1*random.nextGaussian():0);
+        var old=ModulationLawSearch.estimate(y,FS,ModulationLawSearch.Method.COMBINED);
+        double[][] time=new double[N][1];
+        for (int i=0;i<N;i++) time[i][0]=(double)i/FS;
+        var c=new EquationCandidateContext(time,y,List.of(),EquationCandidateBudget.standard());
+        var next=new FrequencyModulationCandidates().reconstruct(c,4000000,EquationSearchDeadline.unlimited());
+        double a=0,b=0;
+        for (int i=N;i<N+FS;i++) {
+            double t=(double)i/FS;
+            double v=old.law().modulation(t,s.carrier,s.deviation)-s.modulation(t);
+            double w=next.isEmpty()?Double.POSITIVE_INFINITY:
+                next.get().channels().getFirst().modulation(new double[]{t},s.carrier,s.deviation)-s.modulation(t);
+            a+=v*v;
+            b+=w*w;
+        }
+        double error=next.isPresent()?next.get().fittingNmse():Double.POSITIVE_INFINITY;
+        boolean use=error<old.waveformNmse();
+        System.out.printf("%s\t%d\t%.10g\t%.10g\t%.10g\t%d\t%d\t%.10g\t%.10g%n",
+                family,rep,Math.sqrt(a/FS),Math.sqrt(b/FS),Math.sqrt((use?b:a)/FS),
+                next.isPresent()?next.get().channels().size():0,next.isPresent()?next.get().work():0,error,old.waveformNmse());
     }
 }
