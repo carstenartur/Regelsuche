@@ -112,3 +112,8 @@ memory pressure before choosing a cutoff.
 [Paired prediction and confirmation](prediction/README.md) distinguishes
 typical decisions from unanimous wins and tests frozen thresholds on a
 second set of 18 JVMs.
+
+## Cost of Calibration and Runtime Effects
+
+[Calibration, JIT, memory and thread clocks](economics/README.md) compares
+actual calibration cost with the frozen rule and documents five controls.
