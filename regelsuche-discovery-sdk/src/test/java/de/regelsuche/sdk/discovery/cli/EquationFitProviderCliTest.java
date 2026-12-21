@@ -89,4 +89,17 @@ class EquationFitProviderCliTest {
         assertTrue(report.contains("PROVIDER_GENERATION_1\trecursive_structure_all_v1\tintermediate/v1"));
         assertWorkAndResult(report);
     }
+
+    @Test void nestedDecompositionIsExplicit() throws Exception {
+        String report = invoke("nested-decomposition");
+        assertTrue(report.contains("PROVIDER_GENERATION_1\tnested_decomposition_v1\tnested-split/v1"));
+        assertWorkAndResult(report);
+    }
+
+    @Test void guardedSubtreesReportSeparateGenerationWork() throws Exception {
+        String report = invoke("guarded-decomposition,coupled-subtrees");
+        assertTrue(report.contains("guarded_decomposition_v1"));
+        assertTrue(report.contains("coupled_subtrees_v1"));
+        assertWorkAndResult(report);
+    }
 }
