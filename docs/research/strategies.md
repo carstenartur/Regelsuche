@@ -423,6 +423,27 @@ beschreiben die Herkunft; sie begründen keinen weiteren allgemeinen Ausbau.
 - [`AdaptiveBranchCandidates.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/AdaptiveBranchCandidates.java#L14) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/AdaptiveBranchCandidates.java | public final class AdaptiveBranchCandidates implements EquationCandidateProvider { -->
 - [`AdaptiveBranchCandidatesTest.java`](../../regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/AdaptiveBranchCandidatesTest.java#L11) <!-- strategy-code: regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/AdaptiveBranchCandidatesTest.java | class AdaptiveBranchCandidatesTest { -->
 
+## Gemeinsame Teilbäume in Zähler und Nenner
+
+- **Hypothese.** Gemeinsam angepasste Transformationen und höhere Rechengenauigkeit können bei knappen Fehlschlägen helfen.
+- **Umsetzungsstand.** Optionale Quotienten- und Wurzelsuche mit dezimaler Nachrechnung und Interpolation auf diskreten Achsen.
+- **Befund.** Im [Paarvergleich](shared-ratios-20261221/README.md) stieg die historische Trefferzahl von 14 auf 18 von 444. Auf 120 bisherigen Kontrollen blieben 85 Treffer erhalten. Auf 48 gezielt erzeugten Aufgaben stieg die Zahl von 6 auf 30.
+- **Folgerung.** Optional belassen. Die historischen Gewinne beschränken sich auf zwei bekannte Familien.
+
+- [`PreciseProjection.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/PreciseProjection.java#L8) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/PreciseProjection.java | final class PreciseProjection { -->
+- [`SharedRatioSearch.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/SharedRatioSearch.java#L9) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/SharedRatioSearch.java | final class SharedRatioSearch { -->
+- [`SharedRatioSearchTest.java`](../../regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/SharedRatioSearchTest.java#L11) <!-- strategy-code: regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/SharedRatioSearchTest.java | class SharedRatioSearchTest { -->
+
+## Extrapolation und Strukturdiagnose
+
+- **Hypothese.** Eine punktweise Prüfung kann ungültige Vorhersagen begrenzen und gleichzeitig gültige Werte bewahren.
+- **Umsetzungsstand.** Optionale Modellwahl und Vorhersage mit ausgewiesener Herkunft jedes Ersatzwertes.
+- **Befund.** Im [Vergleich](stability-20261221/README.md) blieben alle 14 historischen Treffer erhalten. Der Wachstumsschutz senkte das 95. Perzentil des relativen Normfehlers von 10,75 auf 2,00, verschlechterte aber fünf Fälle. Von 430 ungelösten Aufgaben enthalten 317 variable Nenner.
+- **Folgerung.** Formelauswahl unverändert lassen. Prognoseabsicherung je nach Einsatzzweck getrennt zuschalten.
+
+- [`ExtrapolationGuard.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/ExtrapolationGuard.java#L9) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/ExtrapolationGuard.java | public final class ExtrapolationGuard { -->
+- [`ExtrapolationGuardTest.java`](../../regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/ExtrapolationGuardTest.java#L8) <!-- strategy-code: regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/ExtrapolationGuardTest.java | class ExtrapolationGuardTest { -->
+
 ## Adaptive Teilbaumsuche und Erhalt ursprünglicher Formeln
 
 - **Hypothese.** Eine gute Formel kann durch erneute Anpassung verloren gehen.
