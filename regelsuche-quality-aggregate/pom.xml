@@ -353,6 +353,7 @@
             <goals><goal>test</goal></goals>
             <configuration>
               <test>de.regelsuche.release.PrReportImportIT</test>
+              <argLine>@{argLine} --enable-native-access=ALL-UNNAMED</argLine>
               <failIfNoTests>true</failIfNoTests>
               <failIfNoSpecifiedTests>true</failIfNoSpecifiedTests>
             </configuration>

@@ -41,4 +41,17 @@ class MavenPrParityContractTest {
         assertTrue(worker.contains("-DargLine=--enable-native-access=ALL-UNNAMED"),
             "the isolated reproduction test JVM must retain the full reactor native-access contract");
     }
+
+    @Test
+    void importedEvidenceRetainsNativeAccessInsideBothTrialReactors() throws Exception {
+        String pom = Files.readString(MavenPomTestSupport.repositoryRoot()
+            .resolve("regelsuche-quality-aggregate/pom.xml"));
+        int start = pom.indexOf("<id>pr-evidence</id>");
+        int end = pom.indexOf("</profile>", start);
+        assertTrue(start >= 0 && end > start, "missing opt-in PR evidence profile");
+        String profile = pom.substring(start, end);
+        assertTrue(profile.contains("<id>import-current-pr-reports</id>"));
+        assertTrue(profile.contains("<argLine>@{argLine} --enable-native-access=ALL-UNNAMED</argLine>"),
+            "importing bound reports must retain the full reactor native-access contract");
+    }
 }
