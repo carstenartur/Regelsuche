@@ -55,3 +55,26 @@ The private historical input archive is not included in this addendum and was
 not accessed in this audit. No additional study, benchmark submission or
 publication decision is made. Any external correction requires the authorized
 owner's decision ([external decisions](../TODO-extern.md)).
+
+## Follow-up audit: adaptive portfolio (21 December 2026)
+
+The [adaptive portfolio report](https://github.com/carstenartur/Regelsuche/blob/8c76f4b6c27f653bf48da94f5fc51743cc8b25e1/docs/research/adaptive-portfolio-20261221/README.md) from [PR #1777](https://github.com/carstenartur/Regelsuche/pull/1777) was checked at its actual
+[merge revision](https://github.com/carstenartur/Regelsuche/commit/8c76f4b6c27f653bf48da94f5fc51743cc8b25e1) and at integrated main 49738e21.
+Both report sources have the same Git blob:
+`dd4b83e81949e63df3c64d301445838dc9e3faa6`.
+
+Artifact-specific AI provenance is undocumented in the audited report,
+PR description and merge message. The project-level disclosure above applies;
+no individual attribution or share of human or AI contributions is inferred.
+The report describes an optional search, recorded numerical results,
+historical development cases and independently generated synthetic cases.
+It explicitly distinguishes numerical agreement from symbolic identity and
+equal work ceilings from equal runtime. These are execution and evaluation
+claims, not evidence about the authorship of the software or report.
+
+The [qualified PR CI](https://github.com/carstenartur/Regelsuche/actions/runs/50820245000) completed successfully.
+This establishes the software checks, not independent human expert review
+or independent reproduction of the private historical input archive.
+The private inputs were not accessed in this audit.
+No new study, competition submission or external publication was performed.
+The original report and its numerical results remain unchanged.

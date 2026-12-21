@@ -144,6 +144,30 @@ class MavenAiDisclosureContractTest {
             List.of());
     }
 
+
+    @Test
+    void adaptivePortfolioFollowupRetainsVersionBoundAttributionLimits() throws IOException {
+        Path root = repositoryRoot();
+        String path = "docs/research/erbench-search-ai-provenance-20261221.md";
+        verifyFile(root, path, "../ai-use.md", List.of(
+            "Artifact-specific AI provenance is undocumented",
+            "no individual attribution or share of human or AI contributions is inferred",
+            "not independent human expert review",
+            "The private inputs were not accessed in this audit",
+            "The original report and its numerical results remain unchanged"));
+        String markdown = Files.readString(root.resolve(path));
+        verify(markdown, path,
+            "https://github.com/carstenartur/Regelsuche/blob/8c76f4b6c27f653bf48da94f5fc51743cc8b25e1/docs/research/adaptive-portfolio-20261221/README.md",
+            List.of());
+        verify(markdown, path,
+            "https://github.com/carstenartur/Regelsuche/pull/1777", List.of());
+        verify(markdown, path,
+            "https://github.com/carstenartur/Regelsuche/commit/8c76f4b6c27f653bf48da94f5fc51743cc8b25e1", List.of());
+        verify(markdown, path,
+            "https://github.com/carstenartur/Regelsuche/actions/runs/50820245000", List.of());
+        assertTrue(markdown.contains("dd4b83e81949e63df3c64d301445838dc9e3faa6"));
+    }
+
     @Test
     void crossProjectProvenanceLinksSixMergedSourcesWithoutClaimingReview() throws IOException {
         Path root = repositoryRoot();
