@@ -145,6 +145,47 @@ class MavenAiDisclosureContractTest {
     }
 
     @Test
+    void crossProjectProvenanceLinksSixMergedSourcesWithoutClaimingReview() throws IOException {
+        Path root = repositoryRoot();
+        String addendum = "research/cross-project-ai-provenance-20261221.md";
+        verify(Files.readString(root.resolve(POLICY)), POLICY, addendum,
+            List.of("dated cross-project AI provenance inventory"));
+        String path = "docs/" + addendum;
+        verifyFile(root, path, "../ai-use.md", List.of(
+            "merged GitHub Copilot contributions",
+            "not a complete attribution inventory",
+            "Artifact-specific provenance is undocumented",
+            "Automated verification is not independent human review",
+            "Project-specific README and policy corrections",
+            "remain open", "No other repository was modified"));
+        String markdown = Files.readString(root.resolve(path));
+        verify(markdown, path,
+            "https://github.com/carstenartur/sandbox/pull/1637", List.of());
+        verify(markdown, path,
+            "https://github.com/carstenartur/sandbox/commit/6254d02c62c7c7aa8ae16f2c5491df49dd7cbb9a", List.of());
+        verify(markdown, path,
+            "https://github.com/carstenartur/sandbox/pull/1634", List.of());
+        verify(markdown, path,
+            "https://github.com/carstenartur/sandbox/commit/922503f9aa3b5709860313e833406e7705d891fd", List.of());
+        verify(markdown, path,
+            "https://github.com/carstenartur/Fresnel/pull/69", List.of());
+        verify(markdown, path,
+            "https://github.com/carstenartur/Fresnel/commit/3a5489270833ef615c3b948335ce86e3807218bf", List.of());
+        verify(markdown, path,
+            "https://github.com/carstenartur/Fresnel/pull/66", List.of());
+        verify(markdown, path,
+            "https://github.com/carstenartur/Fresnel/commit/190a96f0c09604b463295e7c06103cbbae5b608c", List.of());
+        verify(markdown, path,
+            "https://github.com/carstenartur/audio-analyzer/pull/250", List.of());
+        verify(markdown, path,
+            "https://github.com/carstenartur/audio-analyzer/commit/200973fa074ea22d3745a42085acfa3a9078f311", List.of());
+        verify(markdown, path,
+            "https://github.com/carstenartur/audio-analyzer/pull/238", List.of());
+        verify(markdown, path,
+            "https://github.com/carstenartur/audio-analyzer/commit/e620007ca6aed84ccdf2209b8d569bea5f573f06", List.of());
+    }
+
+    @Test
     void rejectsDeletedDisclosureAndMissingOrWrongLink() {
         String text = AI_EN + ". [Policy](docs/ai-use.md)";
         verify(text, "fixture", POLICY, List.of(AI_EN));
