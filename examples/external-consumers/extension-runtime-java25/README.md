@@ -38,8 +38,8 @@ For checkout-built snapshots, supply the matching version and explicitly add
 consumer through Maven, checks the original JUnit reload test, requires exactly
 the three SDK runtime modules and compares their JAR bytes with the packaged
 repository. It also runs the original CLI and validates its extension, origin
-and catalogue identity. The retained Gradle manifests serve the historical
-recipes below during the remaining consumer migration.
+and catalogue identity. The retained checkout Gradle manifests serve historical
+recipes; newly built SDK archives omit this example's Gradle manifests.
 
 ## Archived 0.5.2 artifacts
 
@@ -99,16 +99,16 @@ From the **root of the extracted `regelsuche-sdk-0.5.2` directory**, run:
   -PregelsucheVersion=0.5.2
 ```
 
-Use `gradlew.bat` on Windows. The SDK contains the wrapper; no separate Gradle
+Use `gradlew.bat` on Windows. The historical 0.5.2 SDK contains the wrapper; no separate Gradle
 installation is needed, but its first download and third-party resolution need
 network access. Gradle expects a filesystem path for `regelsucheRepository` and
 uses `regelsucheVersion` for the product version. Always pass both overrides
 when using the released example or copying it outside the SDK tree. The source
 Gradle build retains its checkout-verification defaults: `./repository` inside
-the example and `0.5.0-SNAPSHOT`. The release packager rewrites that version to
+the example and `0.5.0-SNAPSHOT`. The historical release packager rewrote that version to
 its product version; neither default replaces the explicit released repository
-and `0.5.2` overrides above. The original build defaults are preserved so future
-release packaging can keep substituting its own version.
+and `0.5.2` overrides above. The checkout retains the original build defaults
+for historical compatibility, but current SDK packaging omits this Gradle recipe.
 The Gradle test additionally rejects any Regelsuche runtime closure other than
 the three modules listed above.
 

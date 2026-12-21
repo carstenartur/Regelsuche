@@ -94,6 +94,32 @@ class MavenAiDisclosureContractTest {
     }
 
     @Test
+    void erbenchCatalogueLinksVersionBoundProvenanceAddendum() throws IOException {
+        Path root = repositoryRoot();
+        String addendum = "research/erbench-ai-provenance-20261220.md";
+        verify(Files.readString(root.resolve("docs/README.md")), "docs/README.md",
+            addendum, List.of("Datierter KI-Herkunftsnachtrag zu ERBench"));
+        String path = "docs/" + addendum;
+        verifyFile(root, path, "../ai-use.md", List.of(
+            "Artifact-specific provenance is undocumented",
+            "Automated verification is not independent human review",
+            "This addendum does not revise the historical reports or their archives"));
+        String markdown = Files.readString(root.resolve(path));
+        verify(markdown, path,
+            "https://github.com/carstenartur/Regelsuche/blob/bb005c8d061faf69517d5833b7296f6aede75303/docs/research/adaptive-erbench/README.md",
+            List.of());
+        verify(markdown, path,
+            "https://github.com/carstenartur/Regelsuche/blob/bb005c8d061faf69517d5833b7296f6aede75303/docs/research/adaptive-erbench/scorer-correction.md",
+            List.of());
+        verify(markdown, path,
+            "https://github.com/carstenartur/Regelsuche/blob/d6187057d41058ffcc3994156e245424524ca775/docs/research/hybridsr/erbench-prequalification/PUBLICATION.md",
+            List.of());
+        verify(markdown, path,
+            "https://github.com/carstenartur/Regelsuche/blob/50409b989743f96c45f5f7bc5b2cb770e3283345/docs/research/erbench/native-author-followup-20261212/RESULTS.md",
+            List.of());
+    }
+
+    @Test
     void rejectsDeletedDisclosureAndMissingOrWrongLink() {
         String text = AI_EN + ". [Policy](docs/ai-use.md)";
         verify(text, "fixture", POLICY, List.of(AI_EN));

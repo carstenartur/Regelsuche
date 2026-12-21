@@ -57,6 +57,8 @@ class SdkPackageTest(unittest.TestCase):
             self.write(path, 'fixture')
         for example in package.EXAMPLES:
             self.write(f'examples/external-consumers/{example}/build.gradle', 'version=0.5.0-SNAPSHOT')
+            self.write(f'examples/external-consumers/{example}/settings.gradle', 'fixture settings')
+            self.write(f'examples/external-consumers/{example}/README.md', 'version=0.5.0-SNAPSHOT')
         pinned = Path(__file__).resolve().parents[1] / 'examples/external-consumers/number-theory-plan-java25'
         destination = self.root / 'examples/external-consumers/number-theory-plan-java25'
         shutil.rmtree(destination)
@@ -95,7 +97,11 @@ class SdkPackageTest(unittest.TestCase):
                     for name, data in derived.items():
                         self.assertEqual(data, archive.read(prefix + f'examples/external-consumers/{example}/{name}'))
                 else:
-                    self.assertEqual(b'version=0.5.0', archive.read(prefix + f'examples/external-consumers/{example}/build.gradle'))
+                    base = f'examples/external-consumers/{example}/'
+                    self.assertEqual(b'version=0.5.0', archive.read(prefix + base + 'README.md'))
+                    for retired in ('build.gradle', 'settings.gradle'):
+                        self.assertNotIn(prefix + base + retired, archive.namelist())
+                        self.assertTrue((self.root / base / retired).is_file())
         with self.assertRaises(FileExistsError):
             package.package(self.root, self.repo, self.version, one)
 
@@ -141,6 +147,10 @@ class SdkPackageTest(unittest.TestCase):
             prefix = 'regelsuche-sdk-0.5.0/'
             checksums = archive.read(prefix + 'SHA256SUMS.txt').decode().splitlines()
             for name, original in files.items():
+                if name in ('build.gradle', 'settings.gradle'):
+                    self.assertNotIn(prefix + base + name, archive.namelist())
+                    self.assertFalse(any(line.endswith('  ' + base + name) for line in checksums))
+                    continue
                 expected = original.replace('0.5.0-SNAPSHOT', self.version).encode()
                 self.assertIn(prefix + base + name, archive.namelist())
                 self.assertEqual(expected, archive.read(prefix + base + name))

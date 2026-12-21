@@ -20,5 +20,5 @@ cover degree discovery, rejected seeds and exhausted budgets, and measurement
 rate prediction. The archive qualification also checks the exact ten SDK
 runtime modules and the resolved JAR bytes against the packaged repository,
 then runs the example's original main class and verifies its evidence output.
-The retained Gradle manifests remain available for compatibility during the
-staged migration; the current archive consumer qualification uses Maven.
+The retained checkout Gradle manifests are historical compatibility inputs;
+newly built SDK archives omit them. Current archive qualification uses Maven.
