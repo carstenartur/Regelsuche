@@ -134,30 +134,8 @@ public final class AdaptivePortfolio implements EquationCandidateProvider {
                 NestedDecompositionCandidates.chains(7),new CoupledSubtreeCandidates(),
                 new RecursiveDenominatorCandidates(),new InverseTreeCandidates(),
                 new AdaptiveInverseCandidates(),new AdaptiveBranchCandidates());
-        before=used;
-        long remaining=units*35/100;
+        // Compute transferable work before charging the independent signal probe.
         long slack=transfer ? units/20+joint-used : 0;
-        counters.put("slack",slack);
-        int left=stages.size();
-        for (var stage:stages) {
-            long start=used;
-            long share=remaining/left--;
-            if (stage instanceof InverseTreeCandidates) {
-                share+=slack;
-                remaining+=slack;
-            }
-            run(stage,c,share,deadline);
-            remaining-=used-start;
-        }
-        counters.put("recursive",used-before);
-        long initial=blocks.used();
-        blocks.deepen(units/4);
-        long deep=blocks.used()-initial;
-        used+=deep;
-        counters.put("deep",deep);
-        counters.put("steps",(long)blocks.steps());
-        counters.put("improvements",(long)blocks.improvements());
-        append("residual",blocks.proposals());
         // Protect a slice for composition even when the denominator stages saturate.
         long reserve=reserveComposition ? units*9/100 : 0;
         long margin=units/200;
@@ -173,19 +151,47 @@ public final class AdaptivePortfolio implements EquationCandidateProvider {
             counters.put("signalExact",early==null ? 0L : 1L);
         }
         if (inversePhase) counters.put("inverseReserve",reserve);
-        if (reversible && early==null && reserve==0 && !deadline.stopRequested()) {
-            // Spend the unused probe margin first. Charge the excess against
-            // shared ratios so the later profile and composition grants survive.
-            long grant=Math.min(units/40,Math.max(0,units*9/10-used+margin));
-            var join=new ReversibleJoin(c,grant,deadline);
-            var formula=join.search();
-            used+=join.spent();
-            margin=Math.max(0,margin-join.spent());
-            counters.put("joinWork",join.spent());
-            counters.put("joinChecks",(long)join.checks());
-            counters.put("joinAdded",formula==null ? 0L : 1L);
-            if (formula!=null) append("reversible",List.of(formula));
+        ScientificFormula joined=null;
+        boolean affine=false;
+        long joinWork=0;
+        before=used;
+        long remaining=units*35/100;
+        counters.put("slack",slack);
+        int left=stages.size();
+        for (var stage:stages) {
+            long start=used;
+            long share=remaining/left--;
+            if (stage instanceof InverseTreeCandidates) {
+                share+=slack;
+                remaining+=slack;
+            }
+            // Debit the join from the last recursive branch itself. Its unused
+            // grant can still flow downstream to the denominator stages.
+            if (stage instanceof AdaptiveBranchCandidates && reversible && early==null
+                    && reserve==0 && !deadline.stopRequested()) {
+                var join=new ReversibleJoin(c,Math.min(units/25,share),deadline);
+                joined=join.search();
+                affine=join.affineHit();
+                joinWork=join.spent();
+                used+=joinWork;
+                share-=joinWork;
+                counters.put("joinWork",joinWork);
+                counters.put("joinChecks",(long)join.checks());
+                counters.put("joinAdded",joined==null ? 0L : 1L);
+            }
+            run(stage,c,share,deadline);
+            remaining-=used-start;
         }
+        counters.put("recursive",used-before-joinWork);
+        long initial=blocks.used();
+        blocks.deepen(units/4);
+        long deep=blocks.used()-initial;
+        used+=deep;
+        counters.put("deep",deep);
+        counters.put("steps",(long)blocks.steps());
+        counters.put("improvements",(long)blocks.improvements());
+        append("residual",blocks.proposals());
+        if (joined!=null) append(affine ? "reversible_affine" : "reversible",List.of(joined));
         if (ratios && !deadline.stopRequested()) {
             long available=Math.max(0,units*9/10-used+(units/200-margin));
             var shared=new SharedRatioSearch(c,available,deadline);

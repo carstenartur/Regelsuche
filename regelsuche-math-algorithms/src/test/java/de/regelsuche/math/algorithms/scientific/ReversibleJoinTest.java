@@ -67,7 +67,7 @@ class ReversibleJoinTest {
             var p=AdaptivePortfolio.reversible(new JointBlockCandidates(),Map.of());
             var e=p.generate(c,units).evidence().orElseThrow();
             assertTrue(e.consumedUnits()<=units);
-            assertTrue(e.counters().getOrDefault("joinWork",0L)<=units/40);
+            assertTrue(e.counters().getOrDefault("joinWork",0L)<=units/25);
         }
     }
 
@@ -76,10 +76,53 @@ class ReversibleJoinTest {
         var p=AdaptivePortfolio.reversible(new JointBlockCandidates(),Map.of());
         var e=p.generate(c,20_000_000).evidence().orElseThrow();
         var counts=e.counters();
+        assertEquals(6_000_000L-counts.get("grammar")-counts.get("joint"),counts.get("slack"));
         assertEquals(1L,counts.get("joinAdded"));
-        assertTrue(counts.get("joinWork")<=20_000_000/40);
+        assertTrue(counts.get("joinWork")<=20_000_000/25);
         assertEquals(e.consumedUnits(),List.of("grammar","joint","recursive","deep","sharedWork",
                 "profileWork","linkedWork","fmWork","inverseWork","signalWork","joinWork").stream()
                 .mapToLong(k->counts.getOrDefault(k,0L)).sum());
+    }
+
+    @Test void learnsNegativeScaleAndOffsetBelowDivision() {
+        ToDoubleFunction<double[]> law=x->(-.837*(Math.log(x[0])-x[2])+.411)/Math.sqrt(x[1]);
+        var join=new ReversibleJoin(data(law),800_000,EquationSearchDeadline.unlimited());
+        var result=join.search();
+        assertNotNull(result);
+        assertTrue(join.affineHit());
+        assertTrue(join.spent()<=800_000);
+        double[] outside={4.5,3.8,3.7};
+        assertEquals(law.applyAsDouble(outside),result.applyAsDouble(outside),1e-10);
+    }
+
+    @Test void recoversAffineSubtreeUnderAnInverseTransform() {
+        recover(x->Math.log(x[0]+.771*Math.sqrt(x[1])*x[2]+2.319));
+        recover(x->Math.sqrt(Math.exp(x[2])+.65*x[0]*x[1]+1.5));
+    }
+
+    @Test void threeMatchingPivotsCannotCertifyAnAffineModel() {
+        var c=data(x->x[0]-(.923*Math.cos(x[1])*Math.log(x[2])+.84));
+        var y=c.targets();
+        y[23]+=.05;
+        var bad=new EquationCandidateContext(c.measurements(),y,List.of(),c.budget());
+        var join=new ReversibleJoin(bad,800_000,EquationSearchDeadline.unlimited());
+        assertNull(join.search());
+        assertTrue(join.checks()>0);
+        assertFalse(join.affineHit());
+    }
+
+    @Test void retainsLogarithmicDenominatorChainAfterChargingTheJoin() {
+        ToDoubleFunction<double[]> chain=x->{
+            double r=1/(1+Math.log(x[0]));
+            double q=1/(x[1]+r);
+            return .68+.63*r-.42*q+.71/(x[2]+q);
+        };
+        var c=data(chain);
+        var p=AdaptivePortfolio.reversible(new JointBlockCandidates(),Map.of());
+        var run=p.generate(c,20_000_000);
+        assertTrue(run.evidence().orElseThrow().counters().get("joinWork")>0);
+        double[][] outside={{4,2,1.3},{2,3.2,.9},{.8,.7,3.8}};
+        assertTrue(run.proposals().stream().anyMatch(f->java.util.Arrays.stream(outside)
+                .allMatch(x->Math.abs(f.applyAsDouble(x)-chain.applyAsDouble(x))<1e-8)));
     }
 }

@@ -71,7 +71,7 @@ final class ReversibleJoin {
     private final long limit;
     private final List<Term> singles=new ArrayList<>();
     private final List<Term> terms=new ArrayList<>();
-    private long spent;
+    private long spent,ceiling;
     private int checks;
     private double[][] x;
     private double[] y;
@@ -85,7 +85,7 @@ final class ReversibleJoin {
     int checks() { return checks; }
 
     private boolean pay(long amount) {
-        if (solution!=null || amount>limit-spent || deadline.stopRequested()) return false;
+        if (solution!=null || amount>ceiling-spent || deadline.stopRequested()) return false;
         spent+=amount;
         return true;
     }
@@ -97,10 +97,12 @@ final class ReversibleJoin {
         if (Double.isFinite(v) && Double.isFinite(w) && v!=0)
             singles.add(new Term(v,w,f,null,null));
     }
+    private final List<Term> affineAtoms=new ArrayList<>();
     private boolean index() {
         atom(ONE);
         atom(ScientificFormula.literal(-1));
         for (int j=0;j<context.featureCount();j++) {
+            int start=singles.size();
             var t=ScientificFormula.input(j);
             var log=t.abs().log();
             var root=t.abs().sqrt();
@@ -110,6 +112,8 @@ final class ReversibleJoin {
                     log.sin(),log.cos(),log.sqrt(),log.abs().log(),reciprocal.cos(),
                     reciprocal.sin(),t.sin().abs().log(),t.cos().exp(),t.exp().exp(),
                     root.sqrt(),ONE.divide(root.multiply(root.sqrt())))) atom(f);
+            int end=Math.min(singles.size(),start+72/context.featureCount());
+            affineAtoms.addAll(singles.subList(start,end));
         }
         terms.addAll(singles);
         for (int i=0;i<singles.size();i++) {
@@ -130,6 +134,98 @@ final class ReversibleJoin {
     }
 
     ScientificFormula search() {
+        ceiling=limit*5/8;
+        exactSearch();
+        if (solution==null && !affineAtoms.isEmpty() && !deadline.stopRequested()) {
+            ceiling=limit;
+            affineSearch();
+        }
+        return solution;
+    }
+
+    // For z = a*f + b, (z2-z0)/(z1-z0) is independent of a and b.
+    // Use this invariant only to retrieve a small set of possible subtrees.
+    private record Signature(double key,Term term) {}
+    private record Sample(Term term,double third) {}
+    private boolean affineHit;
+    boolean affineHit() { return affineHit; }
+
+    private void indexSignature(List<Signature> index,Term term,double third) {
+        double delta=term.check-term.value;
+        double scale=Math.max(Math.abs(term.check),Math.abs(term.value));
+        if (!(Math.abs(delta)>1e-12*scale) || !Double.isFinite(delta)) return;
+        double key=(third-term.value)/delta;
+        if (Double.isFinite(key)) index.add(new Signature(key,term));
+    }
+
+    private void affineSearch() {
+        var index=new ArrayList<Signature>();
+        var samples=new ArrayList<Sample>();
+        for (Term term:affineAtoms) {
+            if (!pay(FormulaTreeOps.nodes(term.a.tree())+3L)) return;
+            double third=term.a.applyAsDouble(x[2]);
+            if (!Double.isFinite(third)) continue;
+            indexSignature(index,term,third);
+            // Bound the quadratic expansion independently of the input dimension.
+            samples.add(new Sample(term,third));
+        }
+        for (int i=0;i<samples.size();i++) for (int j=0;j<=i;j++) {
+            Sample a=samples.get(i),b=samples.get(j);
+            for (Op op:OPS) {
+                if (!pay(6)) return;
+                Term t=new Term(op.forward(a.term.value,b.term.value),op.forward(a.term.check,b.term.check),
+                        a.term.a,op,b.term.a);
+                indexSignature(index,t,op.forward(a.third,b.third));
+            }
+        }
+        index.sort(Comparator.comparingDouble(Signature::key));
+        for (Transform root:ROOTS) {
+            if (!pay(6)) return;
+            double z0=root.inverse.applyAsDouble(y[0]);
+            double z1=root.inverse.applyAsDouble(y[1]);
+            double z2=root.inverse.applyAsDouble(y[2]);
+            if (!Double.isFinite(z0) || !Double.isFinite(z1) || !Double.isFinite(z2)) continue;
+            affineMatch(index,root,null,z0,z1,z2);
+            for (Sample sample:samples) for (Op op:OPS) {
+                if (!pay(3)) return;
+                affineMatch(index,root,new Layer(sample.term,op),
+                        op.missing(z0,sample.term.value),op.missing(z1,sample.term.check),
+                        op.missing(z2,sample.third));
+            }
+        }
+    }
+
+    private void affineMatch(List<Signature> index,Transform root,Layer layer,double a,double b,double c) {
+        if (!pay(3)) return;
+        double key=(c-a)/(b-a);
+        if (!Double.isFinite(key)) return;
+        double tolerance=1e-8*(1+Math.abs(key));
+        int low=0,high=index.size();
+        while (low<high) {
+            int mid=(low+high)>>>1;
+            if (index.get(mid).key<key-tolerance) low=mid+1;
+            else high=mid;
+        }
+        for (int i=low;i<Math.min(index.size(),low+8);i++) {
+            Signature match=index.get(i);
+            if (match.key>key+tolerance || !pay(5)) return;
+            Term t=match.term;
+            double slope=(b-a)/(t.check-t.value);
+            double offset=Math.fma(-slope,t.value,a);
+            if (!Double.isFinite(slope) || slope==0 || !Double.isFinite(offset)) continue;
+            ScientificFormula f=t.formula();
+            if (slope!=1) f=ScientificFormula.literal(slope).multiply(f);
+            if (offset!=0) f=f.add(ScientificFormula.literal(offset));
+            if (layer!=null) f=layer.wrap(f);
+            verify(root.forward.apply(f));
+            if (solution!=null) {
+                affineHit=true;
+                return;
+            }
+        }
+    }
+
+    private ScientificFormula exactSearch() {
         if (context.observationCount()<12 || context.budget().maxCandidates()==0
                 || !pay(context.observationCount())) return null;
         x=context.measurements();
