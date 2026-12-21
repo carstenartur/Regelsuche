@@ -1626,7 +1626,7 @@ jobs:
               "-Dregelsuche.qualityAcceptance.revision=$REGELSUCHE_AUTHORITY_GITHUB_SHA" test
             cp regelsuche-release/target/surefire-reports/TEST-de.regelsuche.release.QualityAcceptancePublicationTest.xml \
               build/authority-evidence/quality-source-verification.xml
-            "${verification_timer[@]}" mvn --batch-mode --no-transfer-progress -Pfull,pr-evidence -pl '!regelsuche-jmh,!regelsuche-sympy-jmh,!regelsuche-proof-tests,!regelsuche-browser-tests' verify
+            "${verification_timer[@]}" mvn --batch-mode --no-transfer-progress -Pfull,pr-evidence verify
             # Run read-only, fail-closed report checks only AFTER the full
             # reactor has produced its actual Surefire/Failsafe evidence.
             # They require executed unit tests in the declared core slice,
@@ -1637,7 +1637,7 @@ jobs:
         if: matrix.source == 'product'
         env:
           PR_EVIDENCE: ${{ runner.temp }}/pr-evidence
-        run: mvn --batch-mode --no-transfer-progress -Pfull,pr-evidence,web-workbench-image,autopilot-container -pl '!regelsuche-jmh,!regelsuche-sympy-jmh,!regelsuche-proof-tests,!regelsuche-browser-tests' verify
+        run: mvn --batch-mode --no-transfer-progress -Pfull,pr-evidence,web-workbench-image,autopilot-container verify
       - if: matrix.source == 'product'
         name: Snapshot the original Maven XML for page replay
         id: full_maven_reports

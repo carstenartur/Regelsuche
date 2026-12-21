@@ -54,4 +54,25 @@ class MavenPrParityContractTest {
         assertTrue(profile.contains("<argLine>@{argLine} --enable-native-access=ALL-UNNAMED</argLine>"),
             "importing bound reports must retain the full reactor native-access contract");
     }
+
+    @Test
+    void partitionedReactorsKeepAllFullModulesAndSkipOnlyImportedAuthorities() throws Exception {
+        Path root = MavenPomTestSupport.repositoryRoot();
+        String workflow = Files.readString(root.resolve(".github/workflows/gradle.yml"));
+        assertFalse(workflow.contains("-pl '!regelsuche-jmh,!regelsuche-sympy-jmh"),
+            "trial reactors must retain every full module and its supply-chain report");
+        String pom = Files.readString(root.resolve("pom.xml"));
+        int start = pom.indexOf("<id>pr-evidence</id>");
+        int end = pom.indexOf("</profile>", start);
+        assertTrue(start >= 0 && end > start, "missing root partition profile");
+        String profile = pom.substring(start, end);
+        for (String id : java.util.List.of("measure-and-verify-application-benchmarks",
+                "measure-containerized-factorization", "run-pinned-browser-suite",
+                "qualify-pinned-lean-and-smt")) {
+            assertTrue(profile.contains("<id>" + id + "</id>"), id);
+        }
+        assertEquals(4, profile.split("<skipITs>true</skipITs>", -1).length - 1);
+        assertFalse(profile.contains("<skipTests>") || profile.contains("<goals>"),
+            "the trial profile may skip only the four imported Failsafe executions");
+    }
 }
