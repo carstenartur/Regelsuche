@@ -65,12 +65,20 @@ public final class InverseCompositionCandidates implements EquationCandidateProv
         }
         boolean pay(long units) { return work.pay(units); }
         long left() { return work.limit-work.used; }
-        void search(EquationCandidateContext c) {
+        void initialize() {
             double mean=Arrays.stream(y).average().orElseThrow();
             for (double v:y) variance+=(v-mean)*(v-mean);
             if (!(variance>0) || !Double.isFinite(variance)) return;
             for (int i=0;i<d;i++) basis.add(input(i));
             for (int i=0;i<d;i++) for (int j=i;j<d;j++) basis.add(input(i).multiply(input(j)));
+        }
+        void probeInverses() {
+            initialize();
+            if (!basis.isEmpty()) screenCompositions(20,0);
+        }
+        void search(EquationCandidateContext c) {
+            initialize();
+            if (basis.isEmpty()) return;
             for (int i=0;i<d;i++) {
                 var a=input(i);
                 basis.add(a.sin()); basis.add(a.cos()); basis.add(a.exp()); basis.add(a.tanh());
@@ -78,7 +86,7 @@ public final class InverseCompositionCandidates implements EquationCandidateProv
             }
             basis.addAll(c.seeds().stream().limit(8).toList());
             if (n>=48 && left()>260000 && Arrays.stream(y).min().orElseThrow()<0 && Arrays.stream(y).max().orElseThrow()>0) RecursivePhase.search(this);
-            if (loss>1e-23 && d<=3 && left()>100000) screenCompositions();
+            if (loss>1e-23 && d<=3 && left()>100000) screenCompositions(32,left()/2);
             if (loss>1e-23) invert(y,UnaryOperator.identity(),left());
         }
 
@@ -181,9 +189,9 @@ public final class InverseCompositionCandidates implements EquationCandidateProv
 
         // A promising inverse can fit poorly until the next inverse is applied.
         // Screen short paths without pruning by parent score. Verify hits on all rows.
-        private void screenCompositions() {
+        private void screenCompositions(int rows,long floor) {
             int m=1+d+d*(d+1)/2;
-            int sample=Math.min(32,n);
+            int sample=Math.min(rows,n);
             if (sample<2*m || m>budget.maxParameters() || !pay(3L*m*sample)) return;
             double[][] cols=new double[m][sample];
             double[] values=new double[sample];
@@ -194,7 +202,7 @@ public final class InverseCompositionCandidates implements EquationCandidateProv
                 for (int j=1;j<m;j++) cols[j][i]=basis.get(j-1).applyAsDouble(x[row]);
             }
             List<State> level=List.of(new State(values,UnaryOperator.identity(),0));
-            long floor=left()/2;
+
             for (int depth=1;depth<=Math.min(3,budget.maxDepth()) && !level.isEmpty();depth++) {
                 var next=new ArrayList<State>();
                 for (var parent:level) for (var op:INVERSES) {
