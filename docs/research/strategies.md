@@ -234,10 +234,10 @@ beschreiben die Herkunft; sie begründen keinen weiteren allgemeinen Ausbau.
 
 ## Rückwärtssuche mit indizierten Teilausdrücken
 
-- **Hypothese.** Bei 423 von 424 historischen Fehlschlägen fehlt ein externer Treffer in der Rangliste. Über Umkehroperationen erschlossene Teilausdrücke könnten diese Lücke verkleinern.
-- **Umsetzungsstand.** `AdaptivePortfolio.reversible` kombiniert numerisch indizierte Paare mit bis zu zwei inversen Rechenschritten und prüft jeden Vorschlag vorwärts auf allen Anpassungspunkten. Die Suche erhält höchstens 2,5 % des Erzeugungsbudgets.
-- **Befund.** Im [Paarvergleich](reversible-join-20261221/README.md) steigt die Trefferzahl von 20 auf 38 bei 444 historischen Fällen. In den beiden neuen Serien ergeben sich 76 statt 74 von 96 und 18 statt 13 von 40 Treffern.
-- **Folgerung.** Die Erweiterung bleibt optional. Der Suchraum bevorzugt einfache Koeffizienten und eindeutige Umkehrzweige.
+- **Hypothese.** Bei 423 von 424 historischen Fehlschlägen fehlt ein externer Treffer in der Rangliste. Über Umkehroperationen erschlossene Teilausdrücke könnten diese Lücke verkleinern. Quotienten von Differenzen erlauben die Suche nach unbekannten Faktoren und Verschiebungen.
+- **Umsetzungsstand.** `AdaptivePortfolio.reversible` kombiniert numerisch indizierte Paare mit Rückwärtsschritten und prüft Vorschläge vorwärts auf allen Anpassungspunkten. Die Suche erhält innerhalb des rekursiven Budgets höchstens 4 % des Erzeugungslimits. Davon sind fünf Achtel für die ursprüngliche Suche vorgesehen.
+- **Befund.** Der [erste Stand](reversible-join-20261221/README.md) erreicht 38 statt 20 von 444 historischen Treffern, verliert aber drei frühere logarithmische Nennerketten. Die [neue Verteilung und affine Suche](affine-join-20261221/README.md) stellen diese drei Treffer wieder her. Historisch bleibt es bei 38. Auf 60 neuen Aufgaben gelingen mit dem affinen Schritt 48 und ohne ihn 46 Treffer.
+- **Folgerung.** Optional weiterführen. Den Vorteil bei freien Parametern getrennt vom historischen Ergebnis bewerten. Messrauschen und ungünstige Stützpunkte können die Zuordnung verhindern.
 
 - [`AdaptivePortfolio.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/AdaptivePortfolio.java#L32) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/AdaptivePortfolio.java | public static AdaptivePortfolio reversible(JointBlockCandidates learned, Map<String,ResidualBlocks.Rule> sources) { -->
 - [`ReversibleJoin.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/ReversibleJoin.java#L14) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/ReversibleJoin.java | final class ReversibleJoin { -->
