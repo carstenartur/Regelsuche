@@ -100,7 +100,7 @@ docker run --rm \
   regelsuche-autopilot-campaign
 ```
 
-The runtime image contains the Gradle `installDist` output, not the repository source tree or a Gradle installation.
+The runtime image contains the Maven-packaged Autopilot JAR and its runtime dependency JARs, not the repository source tree or a build-tool installation. Its entry point forwards the original campaign arguments directly to `AutonomousProductionCampaignMain` (including `--compare-controllers`). The existing checkout-local container test remains the byte-for-byte regression for the pinned campaign; Maven-side execution of that regression is a separate qualification step.
 
 ## CI reproduction contract
 
