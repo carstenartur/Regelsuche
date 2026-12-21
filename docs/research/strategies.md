@@ -1935,7 +1935,8 @@ Für stabile, vollständig definierte Zugriffe mit mindestens einer Eingabe kann
 - **Hypothese.** Blockgröße und Zahl der Verwendungen derselben Matrix entscheiden, ob die Ersparnis beim Kodieren den Planaufbau deckt.
 - **Umsetzungsstand.** Die [Serienmessung mit Rohdaten](../../research/benchmarks/backblaze-packed-parity/amortization/README.md) trennt erstmaligen und warmen Aufbau, laufende Kodierung und vollständige Serien mit frischem Plan. Sie variiert bei fester Geometrie 17+3 neun Blockgrößen und vergleicht mit dem Backblaze-Standard. Ein separater Versuch rotiert vorbereitete Encoder.
 - **Befund.** Bei 4 KiB je Block reichten 32 Aufrufe auf derselben Maschine je nach JVM-Lauf für einen Vorteil oder einen Verlust. Die reine Durchsatzmessung erklärt diese Streuung nicht. Der Versuch misst keine Cache-Misses.
-- **Folgerung.** Die Kostenschätzung je Prozess mit vollständigen Serien überprüfen. Einen getesteten Gewinnpunkt nur zusammen mit Vergleichsschleife, Blockgröße, JDK und Streuung angeben.
+- **Nachmessung.** Im [getrennten Bestätigungslauf](../../research/benchmarks/backblaze-packed-parity/amortization/prediction/README.md) mit 18 weiteren JVMs traf die Schätzung aus vollständigen Serien 116 von 1.134 Entscheidungen falsch, die isolierte Rechnung 148. In der Entwicklungsreihe lagen beide bei 161 bzw. 162 Fehlern. Der Vorteil hängt vom JDK ab.
+- **Folgerung.** Typische und einstimmige Gewinnpunkte unterscheiden. Die Kalibrierung ganzer Serien nur bei ausreichender Wiederverwendung und auf vergleichbarer Hardware übernehmen.
 
 ## Präfixpläne gegenüber dem originalen Polyhedral-Compiler
 

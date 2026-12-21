@@ -106,3 +106,9 @@ encoders increased median time by 21%, 13% and 30% respectively versus a
 single prepared encoder ([pool comparisons](results/pool.csv)). The
 one-encoder controls also varied. Recheck under representative reuse and
 memory pressure before choosing a cutoff.
+
+## Follow-Up on Prediction Error
+
+[Paired prediction and confirmation](prediction/README.md) distinguishes
+typical decisions from unanimous wins and tests frozen thresholds on a
+second set of 18 JVMs.
