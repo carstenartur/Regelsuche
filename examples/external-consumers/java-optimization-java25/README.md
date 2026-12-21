@@ -18,7 +18,7 @@ and the matching `-Dregelsuche.version=...`. Checkout-built snapshots require
 Maven executes the original self-checking program as a JUnit test. Archive
 qualification additionally checks the exact seven SDK runtime modules and their
 packaged JAR bytes, then invokes the original CLI and checks its outcomes. The
-Gradle manifests remain available during the staged migration.
+Gradle manifests remain in the checkout for historical compatibility, not in newly built SDK archives.
 
 The program independently reverifies Java int wraparound, then demonstrates
 that CHECKED_THROW still checks an overflow in an eliminated source operation.

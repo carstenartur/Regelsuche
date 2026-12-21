@@ -17,5 +17,5 @@ Windows uses `;` in the Java classpath.
 The two original JUnit tests verify a concrete factor and reject incorrect
 solver output even when no counterexample was found. Archive qualification
 checks the exact ten SDK runtime modules and packaged JAR bytes, then runs the
-original CLI and checks both outcomes and provider evidence. The Gradle
-manifests remain for compatibility during the staged migration.
+original CLI and checks both outcomes and provider evidence. Gradle manifests
+remain in the checkout for historical compatibility, not in newly built SDK archives.
