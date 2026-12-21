@@ -26,6 +26,14 @@ public final class AdaptivePortfolio implements EquationCandidateProvider {
     private boolean inversePhase;
     private boolean reserveComposition;
     private boolean signalAware;
+    private boolean reversible;
+
+    /** Try reversible joins on non-oscillatory fitting data inside the generation allowance. */
+    public static AdaptivePortfolio reversible(JointBlockCandidates learned, Map<String,ResidualBlocks.Rule> sources) {
+        var portfolio=signalAware(learned,sources);
+        portfolio.reversible=true;
+        return portfolio;
+    }
 
     /** Spend the screening margin on signal structure before allocating the final stages. */
     public static AdaptivePortfolio signalAware(JointBlockCandidates learned, Map<String,ResidualBlocks.Rule> sources) {
@@ -150,18 +158,6 @@ public final class AdaptivePortfolio implements EquationCandidateProvider {
         counters.put("steps",(long)blocks.steps());
         counters.put("improvements",(long)blocks.improvements());
         append("residual",blocks.proposals());
-        if (ratios && !deadline.stopRequested()) {
-            long available=Math.max(0,units*9/10-used);
-            var shared=new SharedRatioSearch(c,available,deadline);
-            var added=shared.search();
-            append("shared_"+shared.source(),added);
-            long extra=available-shared.remaining();
-            used+=extra;
-            counters.put("sharedWork",extra);
-            counters.put("sharedSystems",(long)shared.systems());
-            counters.put("sharedRefinements",(long)shared.refinements());
-            counters.put("sharedProposals",(long)added.size());
-        }
         // Protect a slice for composition even when the denominator stages saturate.
         long reserve=reserveComposition ? units*9/100 : 0;
         long margin=units/200;
@@ -177,6 +173,31 @@ public final class AdaptivePortfolio implements EquationCandidateProvider {
             counters.put("signalExact",early==null ? 0L : 1L);
         }
         if (inversePhase) counters.put("inverseReserve",reserve);
+        if (reversible && early==null && reserve==0 && !deadline.stopRequested()) {
+            // Spend the unused probe margin first. Charge the excess against
+            // shared ratios so the later profile and composition grants survive.
+            long grant=Math.min(units/40,Math.max(0,units*9/10-used+margin));
+            var join=new ReversibleJoin(c,grant,deadline);
+            var formula=join.search();
+            used+=join.spent();
+            margin=Math.max(0,margin-join.spent());
+            counters.put("joinWork",join.spent());
+            counters.put("joinChecks",(long)join.checks());
+            counters.put("joinAdded",formula==null ? 0L : 1L);
+            if (formula!=null) append("reversible",List.of(formula));
+        }
+        if (ratios && !deadline.stopRequested()) {
+            long available=Math.max(0,units*9/10-used+(units/200-margin));
+            var shared=new SharedRatioSearch(c,available,deadline);
+            var added=shared.search();
+            append("shared_"+shared.source(),added);
+            long extra=available-shared.remaining();
+            used+=extra;
+            counters.put("sharedWork",extra);
+            counters.put("sharedSystems",(long)shared.systems());
+            counters.put("sharedRefinements",(long)shared.refinements());
+            counters.put("sharedProposals",(long)added.size());
+        }
         if (profiles && !deadline.stopRequested()) {
             var stage=new ProfiledRatios(c,Math.min(4_000_000L,Math.max(0,units-used-margin-reserve)),deadline);
             var extra=stage.search();

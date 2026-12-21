@@ -232,6 +232,17 @@ beschreiben die Herkunft; sie begründen keinen weiteren allgemeinen Ausbau.
 - [`ProjectedResponseCandidatesTest.java`](../../regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/ProjectedResponseCandidatesTest.java#L12) <!-- strategy-code: regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/ProjectedResponseCandidatesTest.java | class ProjectedResponseCandidatesTest { -->
 - [`ProjectedResponseDiscoveryTest.java`](../../regelsuche-discovery-sdk/src/test/java/de/regelsuche/sdk/discovery/ProjectedResponseDiscoveryTest.java#L14) <!-- strategy-code: regelsuche-discovery-sdk/src/test/java/de/regelsuche/sdk/discovery/ProjectedResponseDiscoveryTest.java | class ProjectedResponseDiscoveryTest { -->
 
+## Rückwärtssuche mit indizierten Teilausdrücken
+
+- **Hypothese.** Bei 423 von 424 historischen Fehlschlägen fehlt ein externer Treffer in der Rangliste. Über Umkehroperationen erschlossene Teilausdrücke könnten diese Lücke verkleinern.
+- **Umsetzungsstand.** `AdaptivePortfolio.reversible` kombiniert numerisch indizierte Paare mit bis zu zwei inversen Rechenschritten und prüft jeden Vorschlag vorwärts auf allen Anpassungspunkten. Die Suche erhält höchstens 2,5 % des Erzeugungsbudgets.
+- **Befund.** Im [Paarvergleich](reversible-join-20261221/README.md) steigt die Trefferzahl von 20 auf 38 bei 444 historischen Fällen. In den beiden neuen Serien ergeben sich 76 statt 74 von 96 und 18 statt 13 von 40 Treffern.
+- **Folgerung.** Die Erweiterung bleibt optional. Der Suchraum bevorzugt einfache Koeffizienten und eindeutige Umkehrzweige.
+
+- [`AdaptivePortfolio.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/AdaptivePortfolio.java#L32) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/AdaptivePortfolio.java | public static AdaptivePortfolio reversible(JointBlockCandidates learned, Map<String,ResidualBlocks.Rule> sources) { -->
+- [`ReversibleJoin.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/ReversibleJoin.java#L14) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/ReversibleJoin.java | final class ReversibleJoin { -->
+- [`ReversibleJoinTest.java`](../../regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/ReversibleJoinTest.java#L10) <!-- strategy-code: regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/ReversibleJoinTest.java | class ReversibleJoinTest { -->
+
 ## Signalabhängige Budgetverteilung
 
 - **Hypothese.** Eine Vorprüfung der Messwerte kann die Nachteile einer pauschalen Kürzung der Nennersuche vermeiden und dennoch Schwingungen und umkehrbare Verkettungen erkennen.
@@ -239,7 +250,7 @@ beschreiben die Herkunft; sie begründen keinen weiteren allgemeinen Ausbau.
 - **Befund.** Im [Paarvergleich](signal-allocation-20261221/README.md) erreicht die adaptive Variante auf den 444 historischen Aufgaben wieder 20 Treffer gegenüber 19 mit fester Reservierung und 20 in der Referenz. Auf den 192 bekannten synthetischen Fällen erreicht sie 109 gegenüber 79 mit Restbudget und 38 in der Referenz.
 - **Folgerung.** Als Option für gemischte Aufgaben erproben. Kein Wechsel der Standardstrategie. Messaufwand und Fehler bei verrauschten Daten gesondert beachten.
 
-- [`AdaptivePortfolio.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/AdaptivePortfolio.java#L31) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/AdaptivePortfolio.java | public static AdaptivePortfolio signalAware(JointBlockCandidates learned, Map<String,ResidualBlocks.Rule> sources) { -->
+- [`AdaptivePortfolio.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/AdaptivePortfolio.java#L39) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/AdaptivePortfolio.java | public static AdaptivePortfolio signalAware(JointBlockCandidates learned, Map<String,ResidualBlocks.Rule> sources) { -->
 - [`SignalAllocation.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/SignalAllocation.java#L8) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/SignalAllocation.java | record SignalAllocation(long spent, long reserve, int crossings, ScientificFormula exact) { -->
 - [`SignalAllocationTest.java`](../../regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/SignalAllocationTest.java#L9) <!-- strategy-code: regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/SignalAllocationTest.java | class SignalAllocationTest { -->
 
