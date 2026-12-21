@@ -163,15 +163,7 @@ final class ProfiledRatios {
                 retain(fit(new Shape(terms.get(j),terms.get(k),root),pilot,null));
             }
         }
-        for (var u:terms) for (var v:terms) {
-            if (u.op==0 && v.op==0 && u.axis!=root.axis && v.axis!=root.axis) continue;
-            if (ceiling-used<1200 || deadline.stopRequested()) return;
-            if (u==v || u.axis>v.axis || u.formula.tree().equals(root.formula.tree())
-                    || v.formula.tree().equals(root.formula.tree())) continue;
-            if (limit--<=0) return;
-            recursive++;
-            retain(fit(new Shape(u,v,root),pilot,null));
-        }
+        extendVariants(root,terms,limit);
     }
 
     private Fit refine(Fit start) {
@@ -259,5 +251,17 @@ final class ProfiledRatios {
         var den=literal(1).add(literal(p[4]).multiply(u)).add(literal(p[5]).multiply(v));
         if (fit.shape.w!=null) den=den.add(literal(p[6]).multiply(fit.shape.w.formula));
         return num.divide(den);
+    }
+
+    private void extendVariants(Term root,List<Term> terms,int limit) {
+        for (var u:terms) for (var v:terms) {
+            if (u.op==0 && v.op==0 && u.axis!=root.axis && v.axis!=root.axis) continue;
+            if (ceiling-used<1200 || deadline.stopRequested()) return;
+            if (u==v || u.axis>v.axis || u.formula.tree().equals(root.formula.tree())
+                    || v.formula.tree().equals(root.formula.tree())) continue;
+            if (limit--<=0) return;
+            recursive++;
+            retain(fit(new Shape(u,v,root),pilot,null));
+        }
     }
 }

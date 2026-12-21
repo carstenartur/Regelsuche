@@ -109,41 +109,7 @@ final class LinkedDenominators {
         trials++;
         double[][] a=new double[m][n];
         double[] target=new double[n];
-        for (int row=0;row<n;row++) {
-            int index=(int)((long)row*y.length/n);
-            double[] data=x[index];
-            double t=data[s.i],v=data[s.j],w=data[s.k];
-            double u=s.shifted+switch (s.transform) {
-                case 0 -> t;
-                case 1 -> Math.sqrt(t);
-                case 2 -> Math.log(t);
-                case 3 -> Math.sin(t);
-                case 4 -> Math.cos(t);
-                default -> Math.exp(t);
-            };
-            double r=1/u;
-            double q=1/(v+r);
-            double z=target[row]=y[index];
-            a[0][row]=1;
-            a[1][row]=r;
-            if (s.mode==0) {
-                // y = (a + b*r + c*v + d*r*v) / (1 + e*r + f*v)
-                a[2][row]=v;
-                a[3][row]=r*v;
-                a[4][row]=-z*r;
-                a[5][row]=-z*v;
-            } else {
-                a[2][row]=q;
-                a[3][row]=switch (s.mode) {
-                    case 1 -> r*q;
-                    case 2 -> 1/(u+q);
-                    case 3 -> 1/(w+r);
-                    default -> 1/(w+q);
-                };
-            }
-            if (!Double.isFinite(u) || Math.abs(u)<1e-12 || !Double.isFinite(z)) return reject();
-            for (var col:a) if (!(Math.abs(col[row])<1e50)) return reject();
-        }
+        if (!fillDesign(s,a,target)) return reject();
         var design=new double[m][];
         for (int j=0;j<m;j++) design[j]=a[j].clone();
         var p=CenteredLeastSquares.solveUncenteredFullRank(design,target.clone());
@@ -195,5 +161,45 @@ final class LinkedDenominators {
         var f=literal(p[0]).add(literal(p[1]).multiply(r))
                 .add(literal(p[2]).multiply(s.mode==0?v:q)).add(literal(p[3]).multiply(last));
         return s.mode==0 ? f.divide(one.add(literal(p[4]).multiply(r)).add(literal(p[5]).multiply(v))) : f;
+    }
+
+    private boolean fillDesign(Shape s,double[][] a,double[] target) {
+        int n=target.length;
+        for (int row=0;row<n;row++) {
+            int index=(int)((long)row*y.length/n);
+            double[] data=x[index];
+            double t=data[s.i],v=data[s.j],w=data[s.k];
+            double u=s.shifted+switch (s.transform) {
+                case 0 -> t;
+                case 1 -> Math.sqrt(t);
+                case 2 -> Math.log(t);
+                case 3 -> Math.sin(t);
+                case 4 -> Math.cos(t);
+                default -> Math.exp(t);
+            };
+            double r=1/u;
+            double q=1/(v+r);
+            double z=target[row]=y[index];
+            a[0][row]=1;
+            a[1][row]=r;
+            if (s.mode==0) {
+                // y = (a + b*r + c*v + d*r*v) / (1 + e*r + f*v)
+                a[2][row]=v;
+                a[3][row]=r*v;
+                a[4][row]=-z*r;
+                a[5][row]=-z*v;
+            } else {
+                a[2][row]=q;
+                a[3][row]=switch (s.mode) {
+                    case 1 -> r*q;
+                    case 2 -> 1/(u+q);
+                    case 3 -> 1/(w+r);
+                    default -> 1/(w+q);
+                };
+            }
+            if (!Double.isFinite(u) || Math.abs(u)<1e-12 || !Double.isFinite(z)) return false;
+            for (var col:a) if (!(Math.abs(col[row])<1e50)) return false;
+        }
+        return true;
     }
 }

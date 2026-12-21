@@ -1,5 +1,6 @@
 package de.regelsuche.build;
 
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -11,6 +12,7 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 import java.io.IOException;
+import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Set;
 import java.util.TreeSet;
@@ -48,6 +50,23 @@ class MavenVisualRegressionPolicyShapeContractTest {
         verify(parseStrict(repositoryRoot().resolve(
             "app/src/e2eTest/resources/screenshots/visual-regression-policy.json"
         )));
+    }
+
+    @Test
+    void retiredVisualLaunchersCannotRunGradleOrClaimSuccess() throws IOException {
+        Path root = repositoryRoot();
+        String command = "mvn -B -ntp -Pfull -pl regelsuche-browser-tests -am verify";
+        String dockerfile = Files.readString(root.resolve("Dockerfile.visual-regression"));
+        assertTrue(dockerfile.contains(command));
+        assertTrue(dockerfile.contains("exit 1"));
+        assertFalse(dockerfile.contains("./gradlew"));
+        assertFalse(dockerfile.lines().anyMatch(line -> line.startsWith("RUN ") || line.startsWith("COPY ")));
+
+        String legacy = Files.readString(root.resolve("gradle/visual-regression-verification.gradle"));
+        assertTrue(legacy.contains("'buildVisualRegressionImage', 'verifyVisualRegression'"));
+        assertTrue(legacy.contains(command));
+        assertTrue(legacy.contains("throw new GradleException"));
+        assertFalse(legacy.contains("commandLine"));
     }
 
     @Test

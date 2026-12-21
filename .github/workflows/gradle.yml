@@ -948,6 +948,13 @@ jobs:
           mvn --batch-mode --no-transfer-progress -N "-Dmaven.repo.local=$repository" \
             org.apache.maven.plugins:maven-dependency-plugin:3.8.1:help \
             org.codehaus.mojo:exec-maven-plugin:3.5.0:help 2>&1 | tee "$evidence/consumer-plugin-stage.log"
+          # Surefire selects its provider at test time. The skipped producer tests
+          # cannot seed the provider or the matching JUnit launcher on a cold runner.
+          for coordinate in org.apache.maven.surefire:surefire-junit-platform:3.5.4 org.junit.platform:junit-platform-launcher:6.1.3; do
+            mvn --batch-mode --no-transfer-progress -N "-Dmaven.repo.local=$repository" \
+              org.apache.maven.plugins:maven-dependency-plugin:3.8.1:get "-Dartifact=$coordinate" \
+              2>&1 | tee -a "$evidence/consumer-provider-stage.log"
+          done
           mvn --batch-mode --no-transfer-progress -pl maven-build-contract -am \
             -Dtest=MavenStudentSdkArchiveTest#packageConfiguredRepository -Dregelsuche.studentSdk.package=true \
             "-Dregelsuche.studentSdk.repository=$repository" "-Dregelsuche.studentSdk.version=$version" \

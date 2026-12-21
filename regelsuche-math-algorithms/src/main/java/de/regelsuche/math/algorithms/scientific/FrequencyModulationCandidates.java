@@ -92,13 +92,7 @@ public final class FrequencyModulationCandidates implements EquationCandidatePro
         if (!Double.isFinite(scale) || scale<1e-12) return null;
         for (int i=0;i<y.length;i++) y[i]/=scale;
         int d=x[0].length;
-        List<Axis> axes=new ArrayList<>();
-        for (int i=0;i<d;i++) screen(x,y,i,0,0,axes,work);
-        for (int i=0;i<d;i++) for (int j=i+1;j<d;j++) {
-            screen(x,y,i,j,1,axes,work);
-            screen(x,y,i,j,-1,axes,work);
-        }
-        axes.sort(Comparator.comparingDouble(Axis::score));
+        var axes=screenAxes(x,y,work);
         Proposal best=null;
         for (var axis:axes) {
             if (work.axes>=2 || !work.pay(240_000)) break;
@@ -233,5 +227,17 @@ public final class FrequencyModulationCandidates implements EquationCandidatePro
         if (rest==null) return null;
         var seed=new double[]{strongest.amplitude,strongest.omega,strongest.phase};
         return solver.secondModulated(solver.search(rest,seed,false));
+    }
+
+    private static List<Axis> screenAxes(double[][] x,double[] y,Work work) {
+        int d=x[0].length;
+        List<Axis> axes=new ArrayList<>();
+        for (int i=0;i<d;i++) screen(x,y,i,0,0,axes,work);
+        for (int i=0;i<d;i++) for (int j=i+1;j<d;j++) {
+            screen(x,y,i,j,1,axes,work);
+            screen(x,y,i,j,-1,axes,work);
+        }
+        axes.sort(Comparator.comparingDouble(Axis::score));
+        return axes;
     }
 }
