@@ -397,7 +397,7 @@ beschreiben die Herkunft; sie begründen keinen weiteren allgemeinen Ausbau.
 
 - **Hypothese.** Eine Verzweigung kann erst zusammen mit ihrem Folgeausdruck einen messbaren Teil des Restfehlers erklären.
 - **Umsetzungsstand.** `recursive-branches` bestimmt innere und äußere Gewichte gemeinsam und erprobt zusätzliche Funktionen früherer Zweige. Eine gemeinsame Projektion prüft je zwei aufeinanderfolgende Ebenen vor dem Verwerfen.
-- **Befund.** In der [Untersuchung](recursive-branches-20261221/README.md) erzeugt der Anbieter in einer abschließenden Stichprobe mit zwei abhängigen Erweiterungen für drei von 24 Fällen einen passenden Rohkandidaten.
+- **Befund.** In der [Untersuchung](https://github.com/carstenartur/Regelsuche/blob/0c9d36efa6de832c5f5d218fd044be9c12858eca/docs/research/recursive-branches-20261221/README.md) erzeugt der Anbieter in einer abschließenden Stichprobe mit zwei abhängigen Erweiterungen für drei von 24 Fällen einen passenden Rohkandidaten.
 - **Folgerung.** Die Grammatik ist begrenzt. Die Quelle bleibt explizit zuschaltbar.
 
 - [`RecursiveBranchCandidates.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/RecursiveBranchCandidates.java#L21) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/RecursiveBranchCandidates.java | public final class RecursiveBranchCandidates implements EquationCandidateProvider { -->
@@ -407,7 +407,7 @@ beschreiben die Herkunft; sie begründen keinen weiteren allgemeinen Ausbau.
 
 - **Hypothese.** Eine gemeinsame nichtlineare Anpassung beider Faktoren kann unbekannte Argumente samt Ursprüngen finden. Eine zusätzliche Prüfung mit zurückgehaltenen Anpassungszeilen kann bei Messrauschen sinnvolle Kandidaten zulassen.
 - **Umsetzungsstand.** `shifted-factors` prüft Summen und Produkte, schätzt Verschiebungen der Argumente und der Antwort und erprobt eine robuste Nachanpassung. Die gemeinsame Endanpassung bleibt unverändert.
-- **Befund.** In der [Vergleichsmessung](shifted-factors-20261221/README.md) entsteht kein zusätzlicher Treffer auf 444 historischen und 96 neuen ERBench-Fällen. Vor der rekursiven Suche gewinnt die Quelle 27 synthetische Treffer, verdrängt jedoch 31 von 47 früheren Erfolgen. Mit doppeltem Generierungsbudget und später Ausführung bleiben alle 47 erhalten.
+- **Befund.** In der [Vergleichsmessung](https://github.com/carstenartur/Regelsuche/blob/0c9d36efa6de832c5f5d218fd044be9c12858eca/docs/research/shifted-factors-20261221/README.md) entsteht kein zusätzlicher Treffer auf 444 historischen und 96 neuen ERBench-Fällen. Vor der rekursiven Suche gewinnt die Quelle 27 synthetische Treffer, verdrängt jedoch 31 von 47 früheren Erfolgen. Mit doppeltem Generierungsbudget und später Ausführung bleiben alle 47 erhalten.
 - **Folgerung.** Die Quelle bleibt optional. Vor einer Standardaktivierung muss die Budgetverteilung bei gleichen Kosten geprüft werden.
 
 - [`ShiftedFactorCandidates.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/ShiftedFactorCandidates.java#L21) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/ShiftedFactorCandidates.java | public final class ShiftedFactorCandidates implements EquationCandidateProvider { -->
@@ -417,7 +417,7 @@ beschreiben die Herkunft; sie begründen keinen weiteren allgemeinen Ausbau.
 
 - **Hypothese.** Der Anpassungsfehler der Eltern kann anzeigen, wann das verbleibende Budget eher für verschobene Faktoren genutzt werden sollte.
 - **Umsetzungsstand.** `adaptive-branches` prüft zunächst Brüche und quadratische Wechselwirkungen zweier transformierter Merkmale. Danach folgt bei Bedarf die fehlerabhängige Entscheidung zwischen Ausbau und Wechsel.
-- **Befund.** Im [Vergleich](adaptive-20261221/README.md) werden acht von acht neuen Produktfällen gelöst. Unter den 96 neuen ERBench-Ziehungen bleibt die Auswahl bei 50 Treffern.
+- **Befund.** Im [Vergleich](https://github.com/carstenartur/Regelsuche/blob/0c9d36efa6de832c5f5d218fd044be9c12858eca/docs/research/adaptive-20261221/README.md) werden acht von acht neuen Produktfällen gelöst. Unter den 96 neuen ERBench-Ziehungen bleibt die Auswahl bei 50 Treffern.
 - **Folgerung.** Die Strategie bleibt optional. Extrapolation und Verlust früherer Treffer sind bei jeder Änderung der Reihenfolge separat zu prüfen.
 
 - [`AdaptiveBranchCandidates.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/AdaptiveBranchCandidates.java#L14) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/AdaptiveBranchCandidates.java | public final class AdaptiveBranchCandidates implements EquationCandidateProvider { -->
@@ -427,7 +427,7 @@ beschreiben die Herkunft; sie begründen keinen weiteren allgemeinen Ausbau.
 
 - **Hypothese.** Mehrere Umkehrzweige und ein gemeinsam bestimmter Nenner können zusätzliche Formelstrukturen erschließen.
 - **Umsetzungsstand.** `phase-blocks` prüft zwei freie Phasenkoeffizienten und faktorisierbare Zähler über einem dritten Block.
-- **Befund.** Die [isolierte Prüfung](phase-blocks-20261221/README.md) liefert 56 von 96 synthetischen Treffern und keinen der 444 historischen Fälle.
+- **Befund.** Die [isolierte Prüfung](phase-blocks-20261221/README.md) liefert 56 von 96 synthetischen Treffern und keinen der 444 historischen Fälle. Im gemeinsamen Vergleich steigen die synthetischen Treffer von 48 auf 64. Auf den historischen Fällen bleiben beide Varianten bei 10.
 - **Folgerung.** Nur explizit zuschalten. Eine Verbesserung über das gesamte Spektrum ist nicht belegt.
 
 - [`PhaseBlockCandidates.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/PhaseBlockCandidates.java#L13) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/PhaseBlockCandidates.java | public final class PhaseBlockCandidates implements EquationCandidateProvider { -->
@@ -448,7 +448,7 @@ beschreiben die Herkunft; sie begründen keinen weiteren allgemeinen Ausbau.
 
 - **Hypothese.** Wiederverwendete Projektionen erlauben mehr Teilbaumpaare und eine robuste Gewichtung berücksichtigt die Fehlerverstärkung einer Umkehrung.
 - **Umsetzungsstand.** `adaptive-inverse` prüft unbekannte Summanden und Faktoren, alternative Zweige und lokal gewichtete Fits.
-- **Befund.** Der [Paarvergleich](adaptive-inverse-20261221/README.md) trennt externe Treffer, Fehler und isolierte Beiträge.
+- **Befund.** Der [Paarvergleich](https://github.com/carstenartur/Regelsuche/blob/0c9d36efa6de832c5f5d218fd044be9c12858eca/docs/research/adaptive-inverse-20261221/README.md) trennt externe Treffer, Fehler und isolierte Beiträge.
 - **Folgerung.** Die Strategie bleibt optional. Bereichsproben und die Validierung auf zurückgehaltenen Daten bleiben erforderlich.
 
 - [`AdaptiveInverseCandidates.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/AdaptiveInverseCandidates.java#L14) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/AdaptiveInverseCandidates.java | public final class AdaptiveInverseCandidates implements EquationCandidateProvider { -->
@@ -458,7 +458,7 @@ beschreiben die Herkunft; sie begründen keinen weiteren allgemeinen Ausbau.
 
 - **Hypothese.** Umkehrbare äußere Operationen können eine nichtlineare Suche auf ein lineares Koeffizientenproblem reduzieren.
 - **Umsetzungsstand.** `inverse-tree` kombiniert zwei rekursiv erzeugte Eingaben, quadratische Terme, inverse Pfade und alternative Klammerungen.
-- **Befund.** Der [Paarvergleich](inverse-tree-20261221/README.md) trennt Kandidatengewinn und Auswahl.
+- **Befund.** Der [Paarvergleich](https://github.com/carstenartur/Regelsuche/blob/0c9d36efa6de832c5f5d218fd044be9c12858eca/docs/research/inverse-tree-20261221/README.md) trennt Kandidatengewinn und Auswahl.
 - **Folgerung.** Nur explizit zuschalten. Der Hauptzweig einer Umkehrfunktion deckt keine beliebigen Verzweigungen ab.
 
 - [`InverseTreeCandidates.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/InverseTreeCandidates.java#L14) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/InverseTreeCandidates.java | public final class InverseTreeCandidates implements EquationCandidateProvider { -->
@@ -468,7 +468,7 @@ beschreiben die Herkunft; sie begründen keinen weiteren allgemeinen Ausbau.
 
 - **Hypothese.** Zusätzliche Nennerterme können fehlende Kandidaten liefern. Die Prüfung mehrerer innerer Bereiche und äußerer Fortsetzungen soll zwischen ähnlich passenden Formeln unterscheiden.
 - **Umsetzungsstand.** `recursive-denominator` erzeugt gekoppelten Zähler und Nenner. `ExtrapolationAudit` untersucht Wiederanpassung, Wachstum, mögliche Pole und Uneinigkeit der Vorhersagen.
-- **Befund.** Im [Vergleich](extrapolation-20261221/README.md) steigen die synthetischen Treffer von 20 auf 66. Alle drei zusätzlichen ERBench-Treffer entstehen schon bei der einfachen Validierungsauswahl.
+- **Befund.** Im [Vergleich](https://github.com/carstenartur/Regelsuche/blob/0c9d36efa6de832c5f5d218fd044be9c12858eca/docs/research/extrapolation-20261221/README.md) steigen die synthetischen Treffer von 20 auf 66. Alle drei zusätzlichen ERBench-Treffer entstehen schon bei der einfachen Validierungsauswahl.
 - **Folgerung.** Beide Komponenten bleiben optional. Numerische Proben allein belegen keine Identität.
 
 - [`RecursiveDenominatorCandidates.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/RecursiveDenominatorCandidates.java#L14) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/RecursiveDenominatorCandidates.java | public final class RecursiveDenominatorCandidates implements EquationCandidateProvider { -->

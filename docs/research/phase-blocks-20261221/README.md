@@ -35,10 +35,10 @@ Nur ein Vergleich des gesamten Portfolios zeigt den zusätzlichen Nutzen.
 
 ## Wiederholung
 
-JDK 25, Python 3 und die bereits kompilierten Maven-Module des
+JDK 25, Python 3 mit NumPy und die bereits kompilierten Maven-Module des
 [Blockversuchs](../joint-grammar-20261221/README.md) verwenden. In einem
 leeren Arbeitsordner die gespeicherten Regeln rules.tsv aus dessen
-Lernschritt bereitstellen. Die synthetischen Familien verwenden zwei feste
+Lernschritt bereitstellen. Fehlt diese Datei, erzeugt das Skript die 24 Lernaufgaben und leitet die Regeln erneut ab. Die synthetischen Familien verwenden zwei feste
 Zufallsstarts, neue Koeffizienten und externe Bereiche außerhalb der
 Anpassungsintervalle. Die zweite Gruppe entstand nach den ersten Beobachtungen.
 Die Aufgaben enthalten absichtlich passende und unpassende Strukturen.
@@ -55,3 +55,24 @@ Die Auswahl nutzt FamilyShortlist vor dem Lesen der externen Matrix.
 Erfolg erfordert an jedem externen Punkt einen endlichen Wert mit
 absolutem Fehler höchstens 10⁻⁸ + 10⁻⁶ · |y|. Die Prüfung belegt keine
 symbolische Identität. Die Standardsuche bleibt unverändert.
+
+## Gemeinsame Suche bei gleichem Budget
+
+| Aufgaben | Bisher | Mit phase-blocks | Gewinne | Verluste |
+|---|---:|---:|---:|---:|
+| Historische Problemfälle (444) | 10 | 10 | 0 | 0 |
+| Verschachtelter Kosinus (8) | 0 | 8 | 8 | 0 |
+| Produkt aus Sinus- und Kosinustermen über einem affinen Nenner (8) | 0 | 8 | 8 | 0 |
+| Übrige neue Aufgaben (80) | 48 | 48 | 0 | 0 |
+
+Alle 444 ausgewählten Ausdrücke blieben gleich. Der Generierungsaufwand
+stieg dort um 0,49 Prozent. Zwei Aufgaben erreichten das Anpassungslimit in
+beiden Varianten. Alle 1.080 Aufrufe des abschließenden Einzelprozesses
+blieben innerhalb der Zeitgrenze. Frühere parallele Versuche mit Abbrüchen
+sind ausgeschlossen. Die 16 Gewinne konzentrieren sich auf zwei Familien.
+Für eine erneute Wettbewerbseinreichung fehlt ein nachgewiesener Vorteil.
+
+Die Ausgabe final.tsv enthält Variante, Fall-ID und Abbruchgrund in den
+ersten drei Spalten. Spalte 19 enthält den externen Erfolg der ausgewählten
+Formel, Spalte 23 den Ausdruck. Die Trainingsdaten bestimmen die Suche.
+Ein externes Ergebnis fließt nicht in nachfolgende Suchläufe ein.

@@ -44,6 +44,11 @@ public class Compare {
                     NestedDecompositionCandidates.guarded(), NestedDecompositionCandidates.chains(7),
                     new CoupledSubtreeCandidates(), new RecursiveDenominatorCandidates(), new InverseTreeCandidates(),
                     new AdaptiveInverseCandidates(), new AdaptiveBranchCandidates());
+            case "extended" -> List.of(Learn.load().withGenerationLimit(120_000), new PhaseBlockCandidates(),
+                    new StructureReconstructionCandidates(), new RecursiveStructureCandidates(),
+                    NestedDecompositionCandidates.guarded(), NestedDecompositionCandidates.chains(7),
+                    new CoupledSubtreeCandidates(), new RecursiveDenominatorCandidates(), new InverseTreeCandidates(),
+                    new AdaptiveInverseCandidates(), new AdaptiveBranchCandidates());
             case "early","earlyCold","earlyLarge" -> List.of((args[2].equals("earlyCold") ? new JointBlockCandidates() : Learn.load())
                     .withGenerationLimit(args[2].equals("earlyLarge") ? 2_400_000 : 120_000),
                     new StructureReconstructionCandidates(), new RecursiveStructureCandidates(),

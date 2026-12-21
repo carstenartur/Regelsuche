@@ -1,6 +1,6 @@
 # Gemeinsame Blockgleichungen, Grammatiktransfer und Kandidatenauswahl
 
-Stand 21. Dezember 2026. Vergleich zum [vorigen Forschungsstand](../adaptive-inverse-20261221/README.md) auf Basis von #1770. Die Standardstrategie bleibt unverändert.
+Stand 21. Dezember 2026. Vergleich zum [vorigen Forschungsstand](https://github.com/carstenartur/Regelsuche/blob/0c9d36efa6de832c5f5d218fd044be9c12858eca/docs/research/adaptive-inverse-20261221/README.md) auf Basis von #1770. Die Standardstrategie bleibt unverändert.
 
 ## Bestehende Implementierungen und Erweiterungen
 

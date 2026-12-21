@@ -76,13 +76,13 @@ Quellen prüfen Vorschläge außerhalb des Anpassungsbereichs. Dabei können auc
 richtige, stark wachsende Funktionen entfallen. Die Prüfung umfasst weder die
 anderen Quellen noch die nachträglich angepassten Parameter.
 
-Die [rekursive Zweigsuche](../research/recursive-branches-20261221/README.md)
+Die [rekursive Zweigsuche](https://github.com/carstenartur/Regelsuche/blob/0c9d36efa6de832c5f5d218fd044be9c12858eca/docs/research/recursive-branches-20261221/README.md)
 ist als `--provider recursive-branches` einzeln verfügbar. Im Vergleich folgt sie
 als letzte Quelle auf `coupled-subtrees`. Sie schätzt innere Koeffizienten
 gemeinsam mit den Gewichten der übrigen Zweige und prüft bis zu zwei Erweiterungen.
 Auch hier gilt das gemeinsame Standardbudget der Strukturquellen.
 
-Die [Suche mit freien Verschiebungen](../research/shifted-factors-20261221/README.md)
+Die [Suche mit freien Verschiebungen](https://github.com/carstenartur/Regelsuche/blob/0c9d36efa6de832c5f5d218fd044be9c12858eca/docs/research/shifted-factors-20261221/README.md)
 wird über `--provider shifted-factors` aktiviert. Die Quelle schätzt Produkte
 und Summen zweier transformierter Terme einschließlich innerer und äußerer
 Verschiebungen. Die robuste Gewichtung betrifft nur die Vorschlagssuche.
@@ -223,14 +223,14 @@ neuen Wettbewerbsrang oder allgemeinen Qualitätsgewinn.
 ### Adaptive Verteilung zwischen Zweigsuchen
 
 `--provider adaptive-branches` kombiniert eine kurze Suche nach transformierten Paaren
-mit rekursiven Zweigen und verschobenen Faktoren. Im [Vergleich](../research/adaptive-20261221/README.md)
+mit rekursiven Zweigen und verschobenen Faktoren. Im [Vergleich](https://github.com/carstenartur/Regelsuche/blob/0c9d36efa6de832c5f5d218fd044be9c12858eca/docs/research/adaptive-20261221/README.md)
 ersetzt der Eintrag die beiden letzten Anbieter `recursive-branches,shifted-factors`.
 Die übrigen Anbieter und die globale Budgetverteilung bleiben unverändert.
 
 ### Nenner und Extrapolation
 
 `--provider recursive-denominator` erzeugt Quotienten mit rekursiven Nennertermen.
-Im [Vergleich](../research/extrapolation-20261221/README.md) steht diese Quelle vor
+Im [Vergleich](https://github.com/carstenartur/Regelsuche/blob/0c9d36efa6de832c5f5d218fd044be9c12858eca/docs/research/extrapolation-20261221/README.md) steht diese Quelle vor
 `adaptive-branches`. Die optionale Java-Auswertung
 `ExtrapolationAudit.assess(result, x, y)` verarbeitet die ursprünglichen ungegliederten
 Trainingsdaten in derselben Reihenfolge. Sie gibt Alternativen und Diagnosen zurück.
@@ -244,7 +244,7 @@ Aus 16 verteilten Fitzeilen entstehen bis zu zwei Umkehrschritte und zwei rekurs
 Die Suche prüft quadratische Modelle in diesen Koordinaten in mehreren äquivalenten Schreibweisen.
 Sie liefert höchstens einen Kandidaten nach Vorwärtsprüfung auf allen Fitzeilen und Bereichsproben.
 Das Limit von vier Millionen Erzeugungseinheiten zählt gegen die gemeinsame Zuteilung.
-Die Standardauswahl bleibt unverändert. Siehe [Versuchsaufbau](../research/inverse-tree-20261221/README.md).
+Die Standardauswahl bleibt unverändert. Siehe [Versuchsaufbau](https://github.com/carstenartur/Regelsuche/blob/0c9d36efa6de832c5f5d218fd044be9c12858eca/docs/research/inverse-tree-20261221/README.md).
 
 ### Adaptive Inverssuche
 
@@ -253,7 +253,7 @@ Die Suche prüft affine Phasen mit verschiedenen Umkehrzweigen sowie unbekannte 
 und Faktoren in Kombination mit äußeren Funktionen. Der Zwischenspeicher gilt für genau
 einen Aufruf. Der Anbieter erhält bis zu drei Millionen Einheiten aus dem gemeinsamen
 Budget und liefert höchstens einen Vorschlag. Auch angenäherte Lösungen sind möglich.
-Die Standardauswahl bleibt unverändert. Siehe [Paarvergleich](../research/adaptive-inverse-20261221/README.md).
+Die Standardauswahl bleibt unverändert. Siehe [Paarvergleich](https://github.com/carstenartur/Regelsuche/blob/0c9d36efa6de832c5f5d218fd044be9c12858eca/docs/research/adaptive-inverse-20261221/README.md).
 
 ### Gemeinsame Blockgleichungen
 
