@@ -26,7 +26,7 @@ import org.testcontainers.images.builder.ImageFromDockerfile;
 import org.testcontainers.junit.jupiter.Testcontainers;
 
 /** Checkout-local Docker reproduction for the complete Autopilot campaign. */
-@Testcontainers(disabledWithoutDocker = true)
+@Testcontainers
 class AutonomousProductionCampaignContainerTest {
     private static final int MAX_CLEANUP_DIAGNOSTIC_LENGTH = 240;
     private static final Path PROJECT_ROOT = Path.of(System.getProperty(
