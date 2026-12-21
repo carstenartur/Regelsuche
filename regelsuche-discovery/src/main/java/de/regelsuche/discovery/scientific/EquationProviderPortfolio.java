@@ -12,7 +12,14 @@ import de.regelsuche.math.algorithms.scientific.PolynomialModulationCandidates;
 import de.regelsuche.math.algorithms.scientific.ProjectedResponseCandidates;
 import de.regelsuche.math.algorithms.scientific.CoupledSubtreeCandidates;
 import de.regelsuche.math.algorithms.scientific.NestedDecompositionCandidates;
+import de.regelsuche.math.algorithms.scientific.AdaptiveBranchCandidates;
+import de.regelsuche.math.algorithms.scientific.JointBlockCandidates;
+import de.regelsuche.math.algorithms.scientific.AdaptiveInverseCandidates;
+import de.regelsuche.math.algorithms.scientific.InverseTreeCandidates;
+import de.regelsuche.math.algorithms.scientific.RecursiveDenominatorCandidates;
+import de.regelsuche.math.algorithms.scientific.RecursiveBranchCandidates;
 import de.regelsuche.math.algorithms.scientific.RecursiveStructureCandidates;
+import de.regelsuche.math.algorithms.scientific.ShiftedFactorCandidates;
 import de.regelsuche.math.algorithms.scientific.StructureReconstructionCandidates;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -32,7 +39,7 @@ public record EquationProviderPortfolio(List<Entry> entries, EquationCandidateWo
         implements EquationProviderPlan {
     private static final String VERSION = "equation-providers/v2";
 
-    public sealed interface Entry permits Bidirectional, ProjectedResponse, PolynomialModulation, AdditiveKnots, LogIntegral, KnotInteractions, DynamicSparse, Reconstruction, RecursiveStructure, NestedDecomposition, NestedChains, GuardedDecomposition, CoupledSubtrees {
+    public sealed interface Entry permits Bidirectional, ProjectedResponse, PolynomialModulation, AdditiveKnots, LogIntegral, KnotInteractions, DynamicSparse, Reconstruction, RecursiveStructure, NestedDecomposition, NestedChains, GuardedDecomposition, CoupledSubtrees, RecursiveBranches, ShiftedFactors, AdaptiveBranches, JointBlock, AdaptiveInverse, InverseTree, RecursiveDenominator {
         String name();
         EquationCandidateProvider create();
     }
@@ -56,6 +63,41 @@ public record EquationProviderPortfolio(List<Entry> entries, EquationCandidateWo
     public record GuardedDecomposition() implements Entry {
         @Override public String name() { return "guarded-decomposition"; }
         @Override public EquationCandidateProvider create() { return NestedDecompositionCandidates.guarded(); }
+    }
+
+    public record JointBlock() implements Entry {
+        @Override public String name() { return "joint-blocks"; }
+        @Override public EquationCandidateProvider create() { return new JointBlockCandidates(); }
+    }
+
+    public record AdaptiveInverse() implements Entry {
+        @Override public String name() { return "adaptive-inverse"; }
+        @Override public EquationCandidateProvider create() { return new AdaptiveInverseCandidates(); }
+    }
+
+    public record InverseTree() implements Entry {
+        @Override public String name() { return "inverse-tree"; }
+        @Override public EquationCandidateProvider create() { return new InverseTreeCandidates(); }
+    }
+
+    public record RecursiveDenominator() implements Entry {
+        @Override public String name() { return "recursive-denominator"; }
+        @Override public EquationCandidateProvider create() { return new RecursiveDenominatorCandidates(); }
+    }
+
+    public record AdaptiveBranches() implements Entry {
+        @Override public String name() { return "adaptive-branches"; }
+        @Override public EquationCandidateProvider create() { return new AdaptiveBranchCandidates(); }
+    }
+
+    public record ShiftedFactors() implements Entry {
+        @Override public String name() { return "shifted-factors"; }
+        @Override public EquationCandidateProvider create() { return new ShiftedFactorCandidates(); }
+    }
+
+    public record RecursiveBranches() implements Entry {
+        @Override public String name() { return "recursive-branches"; }
+        @Override public EquationCandidateProvider create() { return new RecursiveBranchCandidates(); }
     }
 
     public record CoupledSubtrees() implements Entry {
@@ -107,7 +149,7 @@ public record EquationProviderPortfolio(List<Entry> entries, EquationCandidateWo
     public EquationProviderPortfolio {
         entries = List.copyOf(entries);
         Objects.requireNonNull(budget, "budget");
-        if (entries.isEmpty() || entries.size() > 13) throw new IllegalArgumentException("expected one to thirteen providers");
+        if (entries.isEmpty() || entries.size() > 15) throw new IllegalArgumentException("expected one to fifteen providers");
         var names = new HashSet<String>();
         for (var entry : entries) {
             if (!names.add(entry.name())) throw new IllegalArgumentException("duplicate equation provider: " + entry.name());
@@ -134,7 +176,8 @@ public record EquationProviderPortfolio(List<Entry> entries, EquationCandidateWo
                 .map(EquationProviderPortfolio::standardEntry).toList();
         boolean seriesOnly = entries.stream().allMatch(e -> e instanceof Reconstruction
                 || e instanceof RecursiveStructure || e instanceof NestedDecomposition || e instanceof NestedChains
-                || e instanceof GuardedDecomposition || e instanceof CoupledSubtrees);
+                || e instanceof GuardedDecomposition || e instanceof CoupledSubtrees || e instanceof RecursiveBranches
+                || e instanceof ShiftedFactors || e instanceof AdaptiveBranches || e instanceof JointBlock || e instanceof AdaptiveInverse || e instanceof InverseTree || e instanceof RecursiveDenominator);
         return new EquationProviderPortfolio(entries, seriesOnly
                 ? EquationCandidateWorkBudget.from(EquationCandidateBudget.standard()) : standardBudget());
     }
@@ -145,6 +188,13 @@ public record EquationProviderPortfolio(List<Entry> entries, EquationCandidateWo
             case "recursive-structure" -> new RecursiveStructure();
             case "nested-decomposition" -> new NestedDecomposition();
             case "guarded-decomposition" -> new GuardedDecomposition();
+            case "joint-blocks" -> new JointBlock();
+            case "adaptive-inverse" -> new AdaptiveInverse();
+            case "inverse-tree" -> new InverseTree();
+            case "recursive-denominator" -> new RecursiveDenominator();
+            case "adaptive-branches" -> new AdaptiveBranches();
+            case "shifted-factors" -> new ShiftedFactors();
+            case "recursive-branches" -> new RecursiveBranches();
             case "coupled-subtrees" -> new CoupledSubtrees();
             case "nested-chains" -> new NestedChains();
             case "bidirectional" -> new Bidirectional(BidirectionalEquationCandidates.Limits.standard());
@@ -188,6 +238,13 @@ public record EquationProviderPortfolio(List<Entry> entries, EquationCandidateWo
     private static void appendLimits(Map<String, String> fields, String prefix, Entry entry) {
         switch (entry) {
             case GuardedDecomposition() -> { /* Fixed range probe. */ }
+            case JointBlock() -> { /* Two affine blocks. */ }
+            case AdaptiveInverse() -> { /* Adaptive inverse grammar. */ }
+            case InverseTree() -> { /* Bounded inverse grammar. */ }
+            case RecursiveDenominator() -> { /* Bounded denominator grammar. */ }
+            case AdaptiveBranches() -> { /* Fitting-only branch arbitration. */ }
+            case ShiftedFactors() -> { /* Noise-aware standard profile. */ }
+            case RecursiveBranches() -> { /* Two recursive extensions. */ }
             case CoupledSubtrees() -> { /* Fixed dictionary and sample. */ }
             case NestedChains() -> { /* Depth seven in this version. */ }
             case NestedDecomposition() -> { /* Versioned standard limits. */ }
@@ -243,7 +300,7 @@ public record EquationProviderPortfolio(List<Entry> entries, EquationCandidateWo
         }
         try {
             int count = integer(fields, "count");
-            if (count < 1 || count > 13) throw new IllegalArgumentException("expected one to thirteen providers");
+            if (count < 1 || count > 15) throw new IllegalArgumentException("expected one to fifteen providers");
             var entries = new ArrayList<Entry>(count);
             for (int i = 0; i < count; i++) entries.add(readEntry(fields, "provider" + i));
             var fit = new EquationCandidateBudget(integer(fields, "candidates"), integer(fields, "nodes"), integer(fields, "depth"),
@@ -265,6 +322,13 @@ public record EquationProviderPortfolio(List<Entry> entries, EquationCandidateWo
             case "recursive-structure" -> new RecursiveStructure();
             case "nested-decomposition" -> new NestedDecomposition();
             case "guarded-decomposition" -> new GuardedDecomposition();
+            case "joint-blocks" -> new JointBlock();
+            case "adaptive-inverse" -> new AdaptiveInverse();
+            case "inverse-tree" -> new InverseTree();
+            case "recursive-denominator" -> new RecursiveDenominator();
+            case "adaptive-branches" -> new AdaptiveBranches();
+            case "shifted-factors" -> new ShiftedFactors();
+            case "recursive-branches" -> new RecursiveBranches();
             case "coupled-subtrees" -> new CoupledSubtrees();
             case "nested-chains" -> new NestedChains();
             case "bidirectional" -> new Bidirectional(new BidirectionalEquationCandidates.Limits(integer(fields, p + "rows"),

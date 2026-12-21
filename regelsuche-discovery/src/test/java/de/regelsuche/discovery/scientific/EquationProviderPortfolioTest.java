@@ -184,4 +184,60 @@ class EquationProviderPortfolioTest {
         assertEquals("guarded_decomposition_v1",plan.providers().getFirst().id());
         assertEquals("coupled_subtrees_v1",plan.providers().getLast().id());
     }
+
+    @Test void recursiveBranchesRemainOptInAndRoundTrip() {
+        var plan = EquationProviderPlan.named("guarded-decomposition,coupled-subtrees,recursive-branches");
+        assertEquals(plan, EquationProviderPlan.parse(plan.canonical()));
+        assertEquals(EquationCandidateBudget.standard(), plan.budget().fitting());
+        assertEquals("recursive_branches_v1", plan.providers().getLast().id());
+        assertEquals(5, EquationProviderPlan.named("portfolio").providers().size());
+    }
+
+    @Test void jointBlockDoesNotChangeTheDefaultPortfolio() {
+        var plan = EquationProviderPlan.named("coupled-subtrees,joint-blocks");
+        assertEquals(plan, EquationProviderPlan.parse(plan.canonical()));
+        assertEquals(EquationCandidateBudget.standard(), plan.budget().fitting());
+        assertEquals("joint_blocks_v1", plan.providers().getLast().id());
+        assertEquals(5, EquationProviderPlan.named("portfolio").providers().size());
+    }
+
+    @Test void adaptiveInverseDoesNotChangeTheDefaultPortfolio() {
+        var plan = EquationProviderPlan.named("coupled-subtrees,adaptive-inverse");
+        assertEquals(plan, EquationProviderPlan.parse(plan.canonical()));
+        assertEquals(EquationCandidateBudget.standard(), plan.budget().fitting());
+        assertEquals("adaptive_inverse_v1", plan.providers().getLast().id());
+        assertEquals(5, EquationProviderPlan.named("portfolio").providers().size());
+    }
+
+    @Test void inverseTreeDoesNotChangeTheDefaultPortfolio() {
+        var plan = EquationProviderPlan.named("coupled-subtrees,inverse-tree");
+        assertEquals(plan, EquationProviderPlan.parse(plan.canonical()));
+        assertEquals(EquationCandidateBudget.standard(), plan.budget().fitting());
+        assertEquals("inverse_tree_v1", plan.providers().getLast().id());
+        assertEquals(5, EquationProviderPlan.named("portfolio").providers().size());
+    }
+
+    @Test void recursiveDenominatorDoesNotChangeTheDefaultPortfolio() {
+        var plan = EquationProviderPlan.named("coupled-subtrees,recursive-denominator");
+        assertEquals(plan, EquationProviderPlan.parse(plan.canonical()));
+        assertEquals(EquationCandidateBudget.standard(), plan.budget().fitting());
+        assertEquals("recursive_denominator_v1", plan.providers().getLast().id());
+        assertEquals(5, EquationProviderPlan.named("portfolio").providers().size());
+    }
+
+    @Test void adaptiveBranchesDoNotChangeTheDefaultPortfolio() {
+        var plan = EquationProviderPlan.named("coupled-subtrees,adaptive-branches");
+        assertEquals(plan, EquationProviderPlan.parse(plan.canonical()));
+        assertEquals(EquationCandidateBudget.standard(), plan.budget().fitting());
+        assertEquals("adaptive_branches_v1", plan.providers().getLast().id());
+        assertEquals(5, EquationProviderPlan.named("portfolio").providers().size());
+    }
+
+    @Test void shiftedFactorsDoNotChangeTheDefaultPortfolio() {
+        var plan = EquationProviderPlan.named("recursive-branches,shifted-factors");
+        assertEquals(plan, EquationProviderPlan.parse(plan.canonical()));
+        assertEquals(EquationCandidateBudget.standard(), plan.budget().fitting());
+        assertEquals("shifted_factors_v1", plan.providers().getLast().id());
+        assertEquals(5, EquationProviderPlan.named("portfolio").providers().size());
+    }
 }
