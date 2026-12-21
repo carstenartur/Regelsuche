@@ -102,4 +102,53 @@ class EquationFitProviderCliTest {
         assertTrue(report.contains("coupled_subtrees_v1"));
         assertWorkAndResult(report);
     }
+
+    @Test void recursiveBranchesExposeGenerationEvidence() throws Exception {
+        String report = invoke("recursive-branches");
+        assertTrue(report.contains("recursive_branches_v1"));
+        assertTrue(report.contains("recursive-branches/v1"));
+        assertWorkAndResult(report);
+    }
+
+    @Test void jointBlockExposesGenerationEvidence() throws Exception {
+        String report = invoke("joint-blocks");
+        assertTrue(report.contains("joint_blocks_v1"));
+        assertTrue(report.contains("joint-blocks/v1"));
+        assertWorkAndResult(report);
+    }
+
+    @Test void adaptiveInverseExposesGenerationEvidence() throws Exception {
+        String report = invoke("adaptive-inverse");
+        assertTrue(report.contains("adaptive_inverse_v1"));
+        assertTrue(report.contains("adaptive-inverse/v1"));
+        assertWorkAndResult(report);
+    }
+
+    @Test void inverseTreeExposesGenerationEvidence() throws Exception {
+        String report = invoke("inverse-tree");
+        assertTrue(report.contains("inverse_tree_v1"));
+        assertTrue(report.contains("inverse-tree/v1"));
+        assertWorkAndResult(report);
+    }
+
+    @Test void recursiveDenominatorExposesGenerationEvidence() throws Exception {
+        String report = invoke("recursive-denominator");
+        assertTrue(report.contains("recursive_denominator_v1"));
+        assertTrue(report.contains("recursive-denominator/v1"));
+        assertWorkAndResult(report);
+    }
+
+    @Test void adaptiveBranchesExposeGenerationEvidence() throws Exception {
+        String report = invoke("adaptive-branches");
+        assertTrue(report.contains("adaptive_branches_v1"));
+        assertTrue(report.contains("adaptive-branches/v1"));
+        assertWorkAndResult(report);
+    }
+
+    @Test void shiftedFactorsExposeGenerationEvidence() throws Exception {
+        String report = invoke("shifted-factors");
+        assertTrue(report.contains("shifted_factors_v1"));
+        assertTrue(report.contains("shifted-factors/v1"));
+        assertWorkAndResult(report);
+    }
 }
