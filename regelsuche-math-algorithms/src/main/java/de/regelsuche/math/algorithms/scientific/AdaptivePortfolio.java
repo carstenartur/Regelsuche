@@ -1,0 +1,187 @@
+package de.regelsuche.math.algorithms.scientific;
+
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.Set;
+
+/** Single-use experiment. Supply as the sole provider with the standard candidate ceiling. */
+public final class AdaptivePortfolio implements EquationCandidateProvider {
+    private final JointBlockCandidates learned;
+    private final Map<String,ResidualBlocks.Rule> sources;
+    private final List<ScientificFormula> proposals=new ArrayList<>();
+    private final List<String> origins=new ArrayList<>();
+    private final Map<ScientificFormula,ScientificFormulaFit.Result> fits=new java.util.IdentityHashMap<>();
+    private final Map<String,Long> counters=new HashMap<>();
+    private boolean started;
+    private final boolean transfer;
+    private final boolean preserve;
+    private final Map<ScientificFormula,EquationModel> originals=new java.util.IdentityHashMap<>();
+    private final Map<Integer,String> skipped=new HashMap<>();
+    private long used;
+
+    public AdaptivePortfolio(JointBlockCandidates learned, Map<String,ResidualBlocks.Rule> sources) {
+        this(learned,sources,false);
+    }
+
+    /** Transfer unused grammar and projection work to the inverse-tree stage. */
+    public AdaptivePortfolio(JointBlockCandidates learned, Map<String,ResidualBlocks.Rule> sources, boolean transfer) {
+        this(learned,sources,transfer,false);
+    }
+
+    /** Optionally retain a fitting-consistent original in competition with its refit. */
+    public AdaptivePortfolio(JointBlockCandidates learned, Map<String,ResidualBlocks.Rule> sources,
+                             boolean transfer,boolean preserve) {
+        this.preserve=preserve;
+        this.transfer=transfer;
+        this.learned=java.util.Objects.requireNonNull(learned);
+        this.sources=Map.copyOf(sources);
+    }
+    @Override public String id() { return "adaptive_portfolio_v1"; }
+    @Override public boolean requiresSingleSeries() { return true; }
+    @Override public List<ScientificFormula> propose(EquationCandidateContext c) { return generate(c).proposals(); }
+    @Override public Generation generate(EquationCandidateContext c) { return generate(c,c.budget().maxEvaluations()); }
+    @Override public Generation generate(EquationCandidateContext c,long units) {
+        return generate(c,units,EquationSearchDeadline.unlimited());
+    }
+    @Override public Generation generate(EquationCandidateContext c,long units,EquationSearchDeadline deadline) {
+        if (started || c.budget().maxCandidates()>768 || units<0 || units>1_000_000_000_000L)
+            throw new IllegalArgumentException("single run with bounded candidate count required");
+        started=true;
+        var blocks=new ResidualBlocks(c,sources,deadline);
+        run(learned.withGenerationLimit(Math.min(120_000,units/20)),c,units/20,deadline);
+        blocks.prefix(units/20-used);
+        used+=blocks.used();
+        long prefix=blocks.used();
+        counters.put("grammar",used);
+        long joint=units/4;
+        long before=used;
+        run(new PhaseBlockCandidates(),c,Math.min(joint,240_000),deadline);
+        blocks.screen(joint-(used-before));
+        used+=blocks.used()-prefix;
+        counters.put("joint",used-before);
+        counters.put("screened",(long)blocks.screens());
+        var stages=List.<EquationCandidateProvider>of(new StructureReconstructionCandidates(),
+                new RecursiveStructureCandidates(),NestedDecompositionCandidates.guarded(),
+                NestedDecompositionCandidates.chains(7),new CoupledSubtreeCandidates(),
+                new RecursiveDenominatorCandidates(),new InverseTreeCandidates(),
+                new AdaptiveInverseCandidates(),new AdaptiveBranchCandidates());
+        before=used;
+        long remaining=units*35/100;
+        long slack=transfer ? units/20+joint-used : 0;
+        counters.put("slack",slack);
+        int left=stages.size();
+        for (var stage:stages) {
+            long start=used;
+            long share=remaining/left--;
+            if (stage instanceof InverseTreeCandidates) {
+                share+=slack;
+                remaining+=slack;
+            }
+            run(stage,c,share,deadline);
+            remaining-=used-start;
+        }
+        counters.put("recursive",used-before);
+        long initial=blocks.used();
+        blocks.deepen(units/4);
+        long deep=blocks.used()-initial;
+        used+=deep;
+        counters.put("deep",deep);
+        counters.put("steps",(long)blocks.steps());
+        counters.put("improvements",(long)blocks.improvements());
+        append("residual",blocks.proposals());
+        counters.put("proposed",(long)proposals.size());
+        String status=deadline.stopRequested() ? deadline.termination().name() : "COMPLETED";
+        return new Generation(proposals,Optional.of(new EquationGenerationEvidence(id(),"adaptive/v1",status,
+                EquationCandidateWorkBudget.GENERATION_UNIT,units,used,
+                Map.of("reserve",units/10,"sources",(long)sources.size()),counters,
+                status.equals("COMPLETED") ? Set.of() : Set.of(status))));
+    }
+    private void run(EquationCandidateProvider provider,EquationCandidateContext c,long grant,EquationSearchDeadline deadline) {
+        if (grant==0 || deadline.stopRequested()) return;
+        var output=provider.generate(c,grant,deadline);
+        var evidence=output.evidence().orElseThrow();
+        if (evidence.consumedUnits()>grant || !EquationCandidateWorkBudget.GENERATION_UNIT.equals(evidence.unit()))
+            throw new IllegalStateException("generation ledger");
+        used+=evidence.consumedUnits();
+        counters.put("stage"+counters.size(),evidence.consumedUnits());
+        append(provider.id(),output.proposals());
+    }
+    private void append(String id,List<ScientificFormula> list) {
+        proposals.addAll(list);
+        for (int i=0;i<list.size();i++) origins.add(id);
+    }
+    Optional<EquationModel> original(ScientificFormula proposal, double[][] x, double[] y,
+                                     EquationCandidateBudget budget, FormulaSearchWork work) {
+        if (!preserve || work.stopped()) return Optional.empty();
+        var assessment=ScientificFormulaFit.assessStructure(proposal,x[0].length,x.length,budget);
+        if (!assessment.eligible()) return Optional.empty();
+        int nodes=FormulaTreeOps.nodes(proposal.tree());
+        for (int i=0;i<y.length;i++) {
+            if (!work.evaluate(nodes)) return Optional.empty();
+            double error=Math.abs(proposal.applyAsDouble(x[i])-y[i]);
+            if (!(error<=1e-8+1e-6*Math.abs(y[i]))) return Optional.empty();
+        }
+        if (!work.candidate()) return Optional.empty();
+        int parameters=assessment.parameterCount();
+        var model=new EquationModel("original_portfolio_v1",proposal.expression(),
+                Math.max(1,proposal.operationCount()+parameters),parameters,proposal);
+        originals.put(proposal,model);
+        return Optional.of(model);
+    }
+
+    void skipped(int index,String reason) { skipped.put(index,reason); }
+
+    @Override public void observe(EquationCandidateFeedback feedback) { fits.put(feedback.proposal(),feedback.fit()); }
+
+    public record Path(int index,String source,ScientificFormula proposal,String fitStatus,
+                       Optional<EquationModel> fitted,int rank,boolean retained,boolean selected,
+                       int originalRank,boolean originalRetained,boolean originalSelected) {}
+    public record Variant(int proposalIndex,boolean original,int rank,boolean retained,boolean selected) {}
+
+    /** Trace decimal simplifications separately. They do not inherit their parent's rank or selection. */
+    public List<Variant> variants(EquationSearchResult result,FamilyShortlist view) {
+        var ranks=new java.util.IdentityHashMap<EquationModel,Integer>();
+        int rank=0;
+        for (var entry:result.ranked()) ranks.put(entry.model(),++rank);
+        var variants=new ArrayList<Variant>();
+        for (var path:paths(result,view)) {
+            if (path.rank()==0 && path.originalRank()==0) continue;
+            for (var pair:result.coefficientComparisons()) {
+                var parent=pair.unrestricted().model();
+                var child=pair.restricted().model();
+                boolean original=parent==originals.get(path.proposal());
+                if (original || parent==path.fitted().orElse(null)) {
+                    variants.add(new Variant(path.index(),original,ranks.get(child),
+                            view.entries().stream().anyMatch(r->r.model()==child),view.selected().model()==child));
+                }
+            }
+        }
+        return List.copyOf(variants);
+    }
+
+    /** Resolve identity against the actual validated models, never by approximate expression matching. */
+    public List<Path> paths(EquationSearchResult result,FamilyShortlist view) {
+        var ranks=new java.util.IdentityHashMap<EquationModel,Integer>();
+        int rank=0;
+        for (var entry:result.ranked()) ranks.put(entry.model(),++rank);
+        var paths=new ArrayList<Path>();
+        var seen=new java.util.HashSet<de.regelsuche.ast.Expr>();
+        for (int i=0;i<proposals.size();i++) {
+            var proposal=proposals.get(i);
+            boolean duplicate=!seen.add(proposal.tree());
+            var fit=duplicate ? null : fits.get(proposal);
+            var model=fit==null ? Optional.<EquationModel>empty() : fit.model();
+            var value=model.orElse(null);
+            String status=duplicate ? "DUPLICATE" : fit==null ? skipped.getOrDefault(i,"NOT_ATTEMPTED") : fit.status().name();
+            var original=duplicate ? null : originals.get(proposal);
+            paths.add(new Path(i,origins.get(i),proposal,status,model,ranks.getOrDefault(value,0),
+                    view.entries().stream().anyMatch(r->r.model()==value),view.selected().model()==value,
+                    ranks.getOrDefault(original,0),view.entries().stream().anyMatch(r->r.model()==original),
+                    view.selected().model()==original));
+        }
+        return List.copyOf(paths);
+    }
+}
