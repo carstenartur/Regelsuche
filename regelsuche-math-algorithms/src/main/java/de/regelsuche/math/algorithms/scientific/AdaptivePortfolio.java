@@ -22,6 +22,13 @@ public final class AdaptivePortfolio implements EquationCandidateProvider {
     private final boolean profiles;
     private ScientificFormula profiled;
     private boolean linked;
+    private boolean fm;
+
+    public static AdaptivePortfolio modulated(JointBlockCandidates learned, Map<String,ResidualBlocks.Rule> sources) {
+        var portfolio=linked(learned,sources);
+        portfolio.fm=true;
+        return portfolio;
+    }
 
     public static AdaptivePortfolio linked(JointBlockCandidates learned, Map<String,ResidualBlocks.Rule> sources) {
         var portfolio=profiled(learned,sources);
@@ -155,6 +162,15 @@ public final class AdaptivePortfolio implements EquationCandidateProvider {
             counters.put("linkedChecks",(long)stage.checks());
             counters.put("linkedAdded",(long)extra.size());
             counters.put("linkedRejected",(long)stage.rejected());
+        }
+        if (fm && !deadline.stopRequested()) {
+            var stage=new FrequencyModulationCandidates().generate(c,Math.max(0,units-used-units/200),deadline);
+            var info=stage.evidence().orElseThrow();
+            used+=info.consumedUnits();
+            append("fm_"+info.counters().get("modes"),stage.proposals());
+            counters.put("fmWork",info.consumedUnits());
+            counters.put("fmAdded",(long)stage.proposals().size());
+            info.counters().forEach((name,value)->counters.put("fm"+name,value));
         }
         counters.put("proposed",(long)proposals.size());
         String status=deadline.stopRequested() ? deadline.termination().name() : "COMPLETED";
