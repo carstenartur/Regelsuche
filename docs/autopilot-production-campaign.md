@@ -100,7 +100,13 @@ docker run --rm \
   regelsuche-autopilot-campaign
 ```
 
-The runtime image contains the Maven-packaged Autopilot JAR and its runtime dependency JARs, not the repository source tree or a build-tool installation. Its entry point forwards the original campaign arguments directly to `AutonomousProductionCampaignMain` (including `--compare-controllers`). The existing checkout-local container test remains the byte-for-byte regression for the pinned campaign; Maven-side execution of that regression is a separate qualification step.
+The runtime image contains the Maven-packaged Autopilot JAR and its runtime dependency JARs, not the repository source tree or a build-tool installation. Its entry point forwards the original campaign arguments directly to `AutonomousProductionCampaignMain` (including `--compare-controllers`). The existing checkout-local container test remains the byte-for-byte regression for the pinned campaign; The checkout-local Maven Failsafe profile runs the existing regression (with Docker mandatory), including the controller comparison, without triggering a new research campaign:
+
+```bash
+mvn -B -ntp -Pfull,autopilot-container -pl regelsuche-autopilot -am verify
+```
+
+The full Maven product/Docker CI enables this profile; the separate Git-free lifecycle does not, since the regression deliberately requires the Git-tracked source context.
 
 ## CI reproduction contract
 
