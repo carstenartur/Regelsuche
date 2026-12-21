@@ -120,6 +120,31 @@ class MavenAiDisclosureContractTest {
     }
 
     @Test
+    void recentSearchReportsLinkVersionBoundProvenanceAddendum() throws IOException {
+        Path root = repositoryRoot();
+        String addendum = "research/erbench-search-ai-provenance-20261221.md";
+        verify(Files.readString(root.resolve("docs/README.md")), "docs/README.md",
+            addendum, List.of("Datierter KI-Herkunftsnachtrag zu den neuen Suchverfahren"));
+        String path = "docs/" + addendum;
+        verifyFile(root, path, "../ai-use.md", List.of(
+            "Artifact-specific provenance is undocumented",
+            "The specific contributions to the derivations and text",
+            "Automated verification is not independent human review",
+            "No independent human expert review of these reports",
+            "No frozen data, archived result, original report or DOI metadata is modified"));
+        String markdown = Files.readString(root.resolve(path));
+        verify(markdown, path,
+            "https://github.com/carstenartur/Regelsuche/blob/da9829c3b60a1baeb3f6f628436491e7b69d8cb2/docs/research/structure-reconstruction-20261220/README.md",
+            List.of());
+        verify(markdown, path,
+            "https://github.com/carstenartur/Regelsuche/blob/da9829c3b60a1baeb3f6f628436491e7b69d8cb2/docs/research/joint-grammar-20261221/README.md",
+            List.of());
+        verify(markdown, path,
+            "https://github.com/carstenartur/Regelsuche/blob/da9829c3b60a1baeb3f6f628436491e7b69d8cb2/docs/research/phase-blocks-20261221/README.md",
+            List.of());
+    }
+
+    @Test
     void rejectsDeletedDisclosureAndMissingOrWrongLink() {
         String text = AI_EN + ". [Policy](docs/ai-use.md)";
         verify(text, "fixture", POLICY, List.of(AI_EN));
