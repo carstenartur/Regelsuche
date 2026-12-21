@@ -31,7 +31,7 @@ class MavenStudentSdkArchiveTest {
             StudentSdkArchive.create(root, fixture(root, work, version), version, archive);
             Path extracted = work.resolve("extracted");
             StudentSdkMavenConsumers.extract(archive, version, extracted);
-            // Existing packaged Gradle consumers still need these delivered files.
+            // The pinned upstream compatibility recipe still retains these wrapper inputs.
             // Removing them only from this temporary tree proves that the new generator does not.
             for (String name : List.of("gradlew", "gradlew.bat", "gradle/wrapper/gradle-wrapper.jar",
                     "gradle/wrapper/gradle-wrapper.properties")) {
@@ -123,7 +123,18 @@ class MavenStudentSdkArchiveTest {
                 for (String consumer : List.of("hello-rule-java25", "extension-runtime-java25",
                         "geometric-sequence-domain-java25", "checked-math-java25", "finite-difference-domain-java25",
                         "solver-adapter-java25", "java-optimization-java25", "number-theory-plan-java25")) {
-                    String name = "regelsuche-sdk-" + version + "/examples/external-consumers/" + consumer + "/pom.xml";
+                    String consumerRoot = "regelsuche-sdk-" + version + "/examples/external-consumers/" + consumer + "/";
+                    String name = consumerRoot + "pom.xml";
+                    if (consumer.equals("number-theory-plan-java25")) {
+                        var originalBuild = zip.getEntry(consumerRoot + "upstream-build.gradle");
+                        assertNotNull(originalBuild, "Pinned upstream evidence must remain available");
+                        assertArrayEquals(Files.readAllBytes(root.resolve("examples/external-consumers/number-theory-plan-java25/build.gradle")),
+                            zip.getInputStream(originalBuild).readAllBytes());
+                    } else {
+                        for (String retired : List.of("build.gradle", "settings.gradle")) {
+                            assertNull(zip.getEntry(consumerRoot + retired), "Current archive must not deliver " + consumer + "/" + retired);
+                        }
+                    }
                     Path staged = work.resolve(consumer + ".pom");
                     try (var input = zip.getInputStream(zip.getEntry(name))) {
                         Files.copy(input, staged);

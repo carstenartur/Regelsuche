@@ -149,6 +149,9 @@ def package(root, repository, version, output):
             if file.is_symlink():
                 raise ValueError('SDK examples must not contain symbolic links')
             if file.is_file():
+                # Match the native current-source packager; pinned upstream is handled separately.
+                if file.relative_to(source).as_posix() in ('build.gradle', 'settings.gradle'):
+                    continue
                 data = file.read_bytes()
                 if file.name == 'pom.xml':
                     data = stage_consumer_pom(file, version)
