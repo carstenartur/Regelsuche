@@ -423,6 +423,36 @@ beschreiben die Herkunft; sie begründen keinen weiteren allgemeinen Ausbau.
 - [`AdaptiveBranchCandidates.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/AdaptiveBranchCandidates.java#L14) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/AdaptiveBranchCandidates.java | public final class AdaptiveBranchCandidates implements EquationCandidateProvider { -->
 - [`AdaptiveBranchCandidatesTest.java`](../../regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/AdaptiveBranchCandidatesTest.java#L11) <!-- strategy-code: regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/AdaptiveBranchCandidatesTest.java | class AdaptiveBranchCandidatesTest { -->
 
+## Abhängige Nenner und gemeinsame Zwischenwerte
+
+- **Hypothese.** Wiederverwendete Kehrwerte können verkettete und verzweigte Brüche unter einem gemeinsamen Arbeitslimit zugänglich machen.
+- **Umsetzungsstand.** Optionaler Aufruf über AdaptivePortfolio.linked mit gemeinsamem QR-System und vollständiger Vorwärtsprüfung.
+- **Befund.** Im [Paarvergleich](linked-denominators-20261221/README.md) bleiben 20 von 444 historischen Treffern und 163 von 228 früheren unabhängigen Treffern erhalten. Bei 48 gezielten Strukturtests steigt die Zahl der Treffer von 9 auf 34.
+- **Folgerung.** Nicht standardmäßig zuschalten. Vor einer Übernahme auf zusätzlichen ungezielten Aufgaben prüfen.
+- [`LinkedDenominators.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/LinkedDenominators.java#L9) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/LinkedDenominators.java | final class LinkedDenominators { -->
+- [`LinkedDenominatorsTest.java`](../../regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/LinkedDenominatorsTest.java#L11) <!-- strategy-code: regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/LinkedDenominatorsTest.java | class LinkedDenominatorsTest { -->
+
+## Rekursive Rekonstruktion einer Modulationsfunktion
+
+- **Hypothese.** Rekursive Zeitfenster und lokale Phasendifferenzen können eine explizite Funktion des Frequenzhubs liefern.
+- **Umsetzungsstand.** Separater Java-Aufruf für gleichmäßig abgetastete reelle Einzelträger. Das Ergebnis enthält eine auswertbare Frequenzformel und eine kalibrierte Modulationsfunktion.
+- **Befund.** Auf [108 Prüfkurven](linked-denominators-20261221/README.md) erreicht die FFT-Halbierung 72 Treffer. Die rekursive und die feste Kombination erreichen jeweils 96. Beide scheitern bei allen zwölf überlagerten Trägern.
+- **Folgerung.** Zuerst Träger trennen. Für die Kombination ist kein Vorteil allein durch rekursive Teilung nachgewiesen.
+
+- [`ModulationLawSearch.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/ModulationLawSearch.java#L9) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/ModulationLawSearch.java | public final class ModulationLawSearch { -->
+- [`ModulationLawSearchTest.java`](../../regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/ModulationLawSearchTest.java#L7) <!-- strategy-code: regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/ModulationLawSearchTest.java | class ModulationLawSearchTest { -->
+
+## Freie Skalen und rekursiv erweiterte Nenner
+
+- **Hypothese.** Frei angepasste Skalen und ein dritter Nennerterm erschließen weitere Quotienten. Die getrennte Prüfung beider Ränder könnte die Auswahl verbessern.
+- **Umsetzungsstand.** Optionaler Portfolioaufruf mit gemeinsamer Parameterschätzung, robuster Nachanpassung und separater Intervallauswahl.
+- **Befund.** Im [Paarvergleich](profiled-ratios-20261221/README.md) stieg die historische Trefferzahl von 18 auf 20 von 444. Die Randprüfung brachte keinen zusätzlichen historischen Treffer. Bei gleichen Obergrenzen stieg der Anpassungsaufwand um 36,5 %.
+- **Folgerung.** Optional belassen. Vor einer Übernahme große Fehler begrenzen und die Kosten der zusätzlichen Fits reduzieren.
+
+- [`ProfiledRatios.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/ProfiledRatios.java#L10) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/ProfiledRatios.java | final class ProfiledRatios { -->
+- [`IntervalSelection.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/IntervalSelection.java#L8) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/IntervalSelection.java | public record IntervalSelection(EquationModel selected,int windows,int checks) { -->
+- [`ProfiledRatiosTest.java`](../../regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/ProfiledRatiosTest.java#L11) <!-- strategy-code: regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/ProfiledRatiosTest.java | class ProfiledRatiosTest { -->
+
 ## Gemeinsame Teilbäume in Zähler und Nenner
 
 - **Hypothese.** Gemeinsam angepasste Transformationen und höhere Rechengenauigkeit können bei knappen Fehlschlägen helfen.
