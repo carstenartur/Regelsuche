@@ -117,8 +117,7 @@ def package(root, repository, version, output):
     mapping = {**policy, 'productVersion': version, 'artifacts': ledger,
                'distribution': 'GitHub Release SDK archive', 'publicMavenCentral': False}
     members['sdk-compatibility.json'] = (json.dumps(mapping, indent=2, sort_keys=True) + '\n').encode()
-    inputs = ['LICENSE', 'product-version.properties', 'gradlew', 'gradlew.bat',
-              'gradle/wrapper/gradle-wrapper.jar', 'gradle/wrapper/gradle-wrapper.properties',
+    inputs = ['LICENSE', 'product-version.properties',
               'scripts/create-student-discovery-domain.py', 'docs/java-discovery-sdk.md',
               'docs/java-sdk-quickstart.md', 'docs/java-sdk-api-policy.md',
               'docs/discovery/sdk-integration-review-20261212.md',
@@ -162,6 +161,7 @@ def package(root, repository, version, output):
         'Run the [checked programs](examples/external-consumers/checked-math-java25/README.md) and their tests with Java 25 and Maven 3.9.9+:\n\n'
         '```sh\nmvn -f examples/external-consumers/checked-math-java25/pom.xml clean verify\n```\n\n'
         "The bundled Maven projects use this archive's SDK version without overrides.\n"
+        "No Gradle wrapper is bundled; use the Maven guides for current builds.\n"
         'The [SDK guide](docs/java-sdk-quickstart.md) also documents the published Central release and historical archives.\n\n'
         'Use the `repository` directory as a Maven repository; `sdk-compatibility.json`\n'
         'records coordinates, API revisions and artifact hashes. Each public module has\n'
@@ -174,7 +174,7 @@ def package(root, repository, version, output):
             entry = zipfile.ZipInfo(f'regelsuche-sdk-{version}/{name}', date_time=(1980, 1, 1, 0, 0, 0))
             entry.compress_type = zipfile.ZIP_DEFLATED
             entry.create_system = 3  # Store the declared Unix modes consistently on every packaging host.
-            entry.external_attr = (0o100755 if name == 'gradlew' else 0o100644) << 16
+            entry.external_attr = 0o100644 << 16
             archive.writestr(entry, data)
     return mapping
 

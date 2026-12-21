@@ -103,6 +103,23 @@ class MavenCitationTest {
     }
 
     @Test
+    void currentCodeMetaDistinguishesRuntimeAndBuildRequirements() throws Exception {
+        Path root = MavenPomTestSupport.repositoryRoot();
+        JsonNode code = parse(new ObjectMapper(), root.resolve("codemeta.json"));
+        assertEquals("Java 25", code.path("runtimePlatform").asText());
+        Set<String> requirements = new HashSet<>();
+        JsonNode declared = code.path("softwareRequirements");
+        assertTrue(declared.isArray());
+        for (JsonNode requirement : declared) {
+            assertTrue(requirement.isTextual());
+            assertTrue(requirements.add(requirement.asText()), "Duplicate requirement");
+        }
+        assertEquals(Set.of("Java 25",
+                "Apache Maven 3.9.9 or newer in the 3.x line for source builds",
+                "Docker daemon for full verification and containerized workloads"), requirements);
+    }
+
+    @Test
     void rejectsMissingAiProvenanceOrPolicy() {
         String policy = "https://github.com/carstenartur/Regelsuche/blob/main/docs/ai-use.md";
         String disclosure = "Generative AI tools contributed substantially to this project. Artifact-specific provenance is undocumented where no supporting record exists. Automated verification is not independent human review.";

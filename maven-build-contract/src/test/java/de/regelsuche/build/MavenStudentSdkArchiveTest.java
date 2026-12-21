@@ -31,12 +31,9 @@ class MavenStudentSdkArchiveTest {
             StudentSdkArchive.create(root, fixture(root, work, version), version, archive);
             Path extracted = work.resolve("extracted");
             StudentSdkMavenConsumers.extract(archive, version, extracted);
-            // The pinned upstream compatibility recipe still retains these wrapper inputs.
-            // Removing them only from this temporary tree proves that the new generator does not.
-            for (String name : List.of("gradlew", "gradlew.bat", "gradle/wrapper/gradle-wrapper.jar",
-                    "gradle/wrapper/gradle-wrapper.properties")) {
-                assertTrue(Files.isRegularFile(extracted.resolve(name)));
-                Files.delete(extracted.resolve(name));
+            // Exercise the actual delivered tree, without modifying it to remove build tools.
+            for (String name : List.of("gradlew", "gradlew.bat", "gradle")) {
+                assertFalse(Files.exists(extracted.resolve(name)), "current SDK contains " + name);
             }
             Path generated = work.resolve("generated");
             Path log = work.resolve("generator.log");
@@ -217,9 +214,16 @@ class MavenStudentSdkArchiveTest {
                 names.add(entry.getName());
                 assertEquals(LocalDateTime.of(1980, 1, 1, 0, 0), entry.getTimeLocal(), entry.getName());
                 assertEquals(ZipEntry.DEFLATED, entry.getMethod(), entry.getName());
-                assertEquals(entry.getName().equals(prefix + "gradlew") ? 0100755 : 0100644, entry.getUnixMode(), entry.getName());
+                assertEquals(0100644, entry.getUnixMode(), entry.getName());
             }
             assertEquals(names.stream().sorted().toList(), names);
+            String checksums = new String(zip.getInputStream(zip.getEntry(prefix + "SHA256SUMS.txt")).readAllBytes(),
+                StandardCharsets.UTF_8);
+            for (String retired : List.of("gradlew", "gradlew.bat", "gradle/wrapper/gradle-wrapper.jar",
+                    "gradle/wrapper/gradle-wrapper.properties")) {
+                assertFalse(names.contains(prefix + retired), retired);
+                assertFalse(checksums.lines().anyMatch(line -> line.endsWith("  " + retired)), retired);
+            }
             var member = zip.getEntry(prefix + "repository/" + coordinate);
             assertArrayEquals(Files.readAllBytes(repository.resolve(coordinate)), zip.getInputStream(member).readAllBytes());
             var mapping = StudentSdkArchive.JSON.readTree(zip.getInputStream(zip.getEntry(prefix + "sdk-compatibility.json")));

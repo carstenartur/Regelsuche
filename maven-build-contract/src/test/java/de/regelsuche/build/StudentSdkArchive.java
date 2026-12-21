@@ -36,8 +36,7 @@ final class StudentSdkArchive {
     private static final List<String> EXAMPLES = List.of("hello-rule-java25", "geometric-sequence-domain-java25",
         "finite-difference-domain-java25", "solver-adapter-java25", PINNED_EXAMPLE,
         "extension-runtime-java25", "java-optimization-java25", "checked-math-java25");
-    private static final List<String> INPUTS = List.of("LICENSE", "product-version.properties", "gradlew", "gradlew.bat",
-        "gradle/wrapper/gradle-wrapper.jar", "gradle/wrapper/gradle-wrapper.properties",
+    private static final List<String> INPUTS = List.of("LICENSE", "product-version.properties",
         "scripts/create-student-discovery-domain.py", "docs/java-discovery-sdk.md", "docs/java-sdk-quickstart.md",
         "docs/java-sdk-api-policy.md", "docs/discovery/sdk-integration-review-20261212.md",
         "docs/discovery/equation-provider-portfolios.md", "docs/java-sdk-domain-tutorial.md", "docs/java-sdk-human-dx.md",
@@ -102,6 +101,7 @@ final class StudentSdkArchive {
             + "Run the [checked programs](examples/external-consumers/checked-math-java25/README.md) and their tests with Java 25 and Maven 3.9.9+:\n\n"
             + "```sh\nmvn -f examples/external-consumers/checked-math-java25/pom.xml clean verify\n```\n\n"
             + "The bundled Maven projects use this archive's SDK version without overrides.\n"
+            + "No Gradle wrapper is bundled; use the Maven guides for current builds.\n"
             + "The [SDK guide](docs/java-sdk-quickstart.md) also documents the published Central release and historical archives.\n\n"
             + "Use the `repository` directory as a Maven repository; `sdk-compatibility.json`\n"
             + "records coordinates, API revisions and artifact hashes. Each public module has\n"
@@ -237,7 +237,7 @@ final class StudentSdkArchive {
             for (var file : members.entrySet()) {
                 var entry = new ZipArchiveEntry("regelsuche-sdk-" + version + "/" + file.getKey());
                 entry.setTimeLocal(LocalDateTime.of(1980, 1, 1, 0, 0));
-                entry.setUnixMode(file.getKey().equals("gradlew") ? 0100755 : 0100644);
+                entry.setUnixMode(0100644);
                 zip.putArchiveEntry(entry);
                 zip.write(file.getValue());
                 zip.closeArchiveEntry();

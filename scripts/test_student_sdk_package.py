@@ -29,11 +29,9 @@ class SdkPackageTest(unittest.TestCase):
         with patch.object(zipfile.sys, 'platform', 'win32'):
             package.package(self.root, self.repo, self.version, output)
         with zipfile.ZipFile(output) as archive:
-            prefix = f'regelsuche-sdk-{self.version}/'
             for entry in archive.infolist():
                 self.assertEqual(3, entry.create_system)
-                expected = 0o100755 if entry.filename == prefix + 'gradlew' else 0o100644
-                self.assertEqual(expected, entry.external_attr >> 16)
+                self.assertEqual(0o100644, entry.external_attr >> 16)
 
     def setUp(self):
         self.temporary = tempfile.TemporaryDirectory()
@@ -104,6 +102,24 @@ class SdkPackageTest(unittest.TestCase):
                         self.assertTrue((self.root / base / retired).is_file())
         with self.assertRaises(FileExistsError):
             package.package(self.root, self.repo, self.version, one)
+
+    def test_current_archive_does_not_require_or_deliver_root_gradle_wrapper(self):
+        retired = ('gradlew', 'gradlew.bat', 'gradle/wrapper/gradle-wrapper.jar',
+                   'gradle/wrapper/gradle-wrapper.properties')
+        first = self.root / 'wrapper-present.zip'
+        second = self.root / 'wrapper-absent.zip'
+        package.package(self.root, self.repo, self.version, first)
+        for name in retired:
+            self.assertTrue((self.root / name).is_file())
+            (self.root / name).unlink()
+        package.package(self.root, self.repo, self.version, second)
+        self.assertEqual(first.read_bytes(), second.read_bytes())
+        with zipfile.ZipFile(second) as archive:
+            prefix = f'regelsuche-sdk-{self.version}/'
+            checksums = archive.read(prefix + 'SHA256SUMS.txt').decode().splitlines()
+            for name in retired:
+                self.assertNotIn(prefix + name, archive.namelist())
+                self.assertFalse(any(line.endswith('  ' + name) for line in checksums))
 
     def test_maven_consumer_uses_archive_coordinates_without_changing_its_own_version(self):
         relative = 'examples/external-consumers/hello-rule-java25/pom.xml'
