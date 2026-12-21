@@ -158,4 +158,30 @@ class EquationProviderPortfolioTest {
         var combined = EquationProviderPlan.named("structure-reconstruction,log-integral");
         assertEquals(combined, EquationProviderPlan.parse(combined.canonical()));
     }
+
+    @Test void seriesProvidersShareTheExperimentalBudget() {
+        var plan = EquationProviderPlan.named("structure-reconstruction,recursive-structure");
+        assertEquals(plan, EquationProviderPlan.parse(plan.canonical()));
+        assertEquals(EquationCandidateBudget.standard(), plan.budget().fitting());
+        assertEquals("recursive_structure_all_v1", plan.providers().getLast().id());
+        assertEquals(2, plan.providers().size());
+    }
+
+    @Test void nestedDecompositionSharesTheMeasuredBudgetAndRoundTrips() {
+        var plan = EquationProviderPlan.named("structure-reconstruction,recursive-structure,nested-decomposition,nested-chains");
+        assertEquals(plan, EquationProviderPlan.parse(plan.canonical()));
+        assertEquals(EquationCandidateBudget.standard(), plan.budget().fitting());
+        assertEquals("nested_decomposition_v1", plan.providers().get(2).id());
+        assertEquals("nested_chains_v1", plan.providers().getLast().id());
+        assertEquals(4, plan.providers().size());
+        assertEquals(5, EquationProviderPlan.named("portfolio").providers().size());
+    }
+
+    @Test void guardedSubtreesHaveDistinctIdsAndKeepTheStandardBudget() {
+        var plan = EquationProviderPlan.named("guarded-decomposition,nested-chains,coupled-subtrees");
+        assertEquals(plan, EquationProviderPlan.parse(plan.canonical()));
+        assertEquals(EquationCandidateBudget.standard(),plan.budget().fitting());
+        assertEquals("guarded_decomposition_v1",plan.providers().getFirst().id());
+        assertEquals("coupled_subtrees_v1",plan.providers().getLast().id());
+    }
 }

@@ -348,7 +348,7 @@ beschreiben die Herkunft; sie begründen keinen weiteren allgemeinen Ausbau.
 - **Befund.** Die gezielten Portfolio-, Codec- und CLI-Kontrollen prüfen echte Aufrufe aller fünf Quellen, kanonischen Transport, lokale Abschaltung und gruppierte Datengrenzen. Eine gegen den ursprünglichen Codec erzeugte v1-Fixture bleibt bytegleich. Die unabhängige Reviewprobe bestätigt zusätzlich 1.003 unveränderte Bytes eines nichtleeren v1-Berichts einschließlich Generatorbelegen und verbrauchter Arbeit. Die frühere Qualitätsbelege der einzelnen Quellen werden nicht zu einem neuen gemeinsamen Leistungswert addiert.
 - **Folgerung.** Explizite optionale Integration. Das neue Portfolio besitzt ein gemeinsames Fitlimit von 150 Millionen Knotenbewertungen; lokale Vorverarbeitungseinheiten bleiben getrennt. Bestehende `none`- und `bidirectional`-Standards ändern sich nicht. Größere Strukturgrenzen und zusätzliche Quellen benötigen eigene Qualitäts- und Kostenvergleiche.
 
-- [`EquationProviderPortfolio.java`](../../regelsuche-discovery/src/main/java/de/regelsuche/discovery/scientific/EquationProviderPortfolio.java#L28) <!-- strategy-code: regelsuche-discovery/src/main/java/de/regelsuche/discovery/scientific/EquationProviderPortfolio.java | public record EquationProviderPortfolio(List<Entry> entries, EquationCandidateWorkBudget budget) -->
+- [`EquationProviderPortfolio.java`](../../regelsuche-discovery/src/main/java/de/regelsuche/discovery/scientific/EquationProviderPortfolio.java#L31) <!-- strategy-code: regelsuche-discovery/src/main/java/de/regelsuche/discovery/scientific/EquationProviderPortfolio.java | public record EquationProviderPortfolio(List<Entry> entries, EquationCandidateWorkBudget budget) -->
 - [`EquationProviderPortfolioTest.java`](../../regelsuche-discovery/src/test/java/de/regelsuche/discovery/scientific/EquationProviderPortfolioTest.java#L27) <!-- strategy-code: regelsuche-discovery/src/test/java/de/regelsuche/discovery/scientific/EquationProviderPortfolioTest.java | class EquationProviderPortfolioTest { -->
 
 ## Strukturrekonstruktion aus lokalen Reihen und gemischten Ableitungen
@@ -362,6 +362,36 @@ beschreiben die Herkunft; sie begründen keinen weiteren allgemeinen Ausbau.
 - [`LocalQuadratic.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/LocalQuadratic.java#L11) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/LocalQuadratic.java | public final class LocalQuadratic { -->
 - [`StructureReconstructionCandidates.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/StructureReconstructionCandidates.java#L19) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/StructureReconstructionCandidates.java | public final class StructureReconstructionCandidates implements EquationCandidateProvider { -->
 - [`StructureReconstructionCandidatesTest.java`](../../regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/StructureReconstructionCandidatesTest.java#L15) <!-- strategy-code: regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/StructureReconstructionCandidatesTest.java | class StructureReconstructionCandidatesTest { -->
+
+## Suche auf lokalen Koeffizienten und transformierten Beobachtungen
+
+- **Hypothese.** Mehrere lokale Reihen, geschätzte Differentialgesetze und umkehrbare Transformationen können bisher fehlende Formeln liefern.
+- **Umsetzungsstand.** `recursive-structure` ergänzt fünf einzeln prüfbare Verfahren als optionale Quelle für die gemeinsame Anpassung.
+- **Befund.** Im [gepaarten Versuch](recursive-structure-20261220/README.md) erreicht die zusätzliche Quelle isoliert 33 von 45 rauschfreien synthetischen Fällen nach Validierung. Bei den 444 früheren Fehlschlägen findet sie einen Treffer, den die Vergleichsvariante bereits löst.
+- **Folgerung.** Die Quelle bleibt optional. Die isolierte Rangliste genügt für eine Aussage zur Endauswahl nicht.
+
+- [`RecursiveStructureCandidates.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/RecursiveStructureCandidates.java#L23) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/RecursiveStructureCandidates.java | public final class RecursiveStructureCandidates implements EquationCandidateProvider { -->
+- [`RecursiveStructureCandidatesTest.java`](../../regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/RecursiveStructureCandidatesTest.java#L13) <!-- strategy-code: regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/RecursiveStructureCandidatesTest.java | class RecursiveStructureCandidatesTest { -->
+
+## Verschachtelte mehrdimensionale Zerlegung und Umkehrketten
+
+- **Hypothese.** Der Fehler einer nur teilweise invertierten Antwort ist ein unzuverlässiges Ausschlusskriterium. Getrennte Suchpfade und eine systematische Suche nach äußeren Funktionsketten könnten zusätzliche innere Formeln erreichen.
+- **Umsetzungsstand.** Die optionalen Quellen `nested-decomposition` und `nested-chains` rekonstruieren portable Formelbäume auf der ursprünglichen Antwortskala.
+- **Befund.** Im [gepaarten Versuch](nested-decomposition-20261221/README.md) liefert die getrennte Suche bei den 444 bisherigen Problemfällen sieben passende Rohvorschläge auf Fallebene. Nach dem gemeinsamen Fit bleiben fünf Fälle. Die Kettensuche erreicht auf einem zusätzlichen synthetischen Test auch sieben äußere Operationen.
+- **Folgerung.** Beide Verfahren bleiben explizit zuschaltbar. Die Tiefenangabe begrenzt die Suche und garantiert keine vollständige Zerlegung.
+
+- [`NestedDecompositionCandidates.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/NestedDecompositionCandidates.java#L23) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/NestedDecompositionCandidates.java | public final class NestedDecompositionCandidates implements EquationCandidateProvider { -->
+- [`NestedDecompositionCandidatesTest.java`](../../regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/NestedDecompositionCandidatesTest.java#L15) <!-- strategy-code: regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/NestedDecompositionCandidatesTest.java | class NestedDecompositionCandidatesTest { -->
+
+## Gekoppelte Teilbäume und Stabilität am Rand
+
+- **Hypothese.** Zwei unabhängig transformierte Eingangsblöcke können gemeinsam vor einer äußeren Funktion rekonstruiert werden. Eine Prüfung jenseits der beobachteten Achsenextrema kann explosive Fortsetzungen erkennen.
+- **Umsetzungsstand.** `coupled-subtrees` sucht gewichtete Summen und Produkte, auch bei gemeinsamen Variablen. `guarded-decomposition` aktiviert dieselbe Bereichsprüfung für die gemischte Zerlegung.
+- **Befund.** Im [Vergleich gegen #1769](coupled-subtrees-20261221/README.md) erzeugte die isolierte Teilbaumsuche für 11 der 444 Fälle Vorschläge ohne externen Schwellentreffer. Die abschließende Bereichsprüfung verwarf in 13 Fällen Vorschläge und erhielt alle sieben Fälle mit passenden Rohformeln. Die kombinierte Auswahl steigt auf gezielten Paaren von 7 auf 28 aus 32. Auf 128 neuen ERBench-Ziehungen steigt sie allein durch die Stabilitätsvariante von 57 auf 58.
+- **Folgerung.** Beide Quellen bleiben optional. Starke echte Wachstumsraten können ebenfalls abgewiesen werden.
+
+- [`CoupledSubtreeCandidates.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/CoupledSubtreeCandidates.java#L20) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/CoupledSubtreeCandidates.java | public final class CoupledSubtreeCandidates implements EquationCandidateProvider { -->
+- [`CoupledSubtreeCandidatesTest.java`](../../regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/CoupledSubtreeCandidatesTest.java#L13) <!-- strategy-code: regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/CoupledSubtreeCandidatesTest.java | class CoupledSubtreeCandidatesTest { -->
 
 ## Anpassungsbasierter Austausch zwischen Formelanbietern
 
