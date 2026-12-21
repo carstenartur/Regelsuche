@@ -6,6 +6,9 @@ Primachsenraum consumer. `SOURCE.json` continues to identify upstream commit
 registration, licence and the original README retain their upstream bytes.
 `SDK-ADAPTATION.json` binds the generated POM and this guide by SHA-256 and records
 the exact SDK version. The original build is retained as `upstream-build.gradle`.
+The adapted Gradle recipe is retained as compatibility evidence, but the current
+SDK archive contains no Gradle wrapper. Use the Maven POM below for current builds;
+upstream instructions remain unchanged as part of the pinned source snapshot.
 
 From this directory inside the extracted SDK archive:
 
