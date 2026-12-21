@@ -66,8 +66,8 @@ bestätigten Multiplikator, das Gegenbeispiel für den ersten Kandidaten und
 den Hash der Evidenz.
 
 Für Gradle mit SDK 0.5.2 führe den Befehl im Beispielverzeichnis des entpackten
-ZIPs aus. Der Checkout verwendet für seinen Gradle-Build die API-Artefakte des
-entsprechenden Quellstands:
+historischen 0.5.2-ZIPs aus. Neu gebaute SDK-Archive enthalten diese
+Gradle-Manifeste nicht mehr. Der Checkout behält die historischen Build-Eingaben:
 
 ```bash
 gradle clean test run \
