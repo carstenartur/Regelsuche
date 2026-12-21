@@ -201,6 +201,9 @@ final class StudentSdkArchive {
             }
             for (Path file : regularFiles(source, Set.of("build", ".gradle", "target", "repository"))) {
                 String name = source.relativize(file).toString().replace(file.getFileSystem().getSeparator(), "/");
+                // The maintained consumers are qualified via their standalone Maven POMs.
+                // The separately pinned upstream example is handled above, without this filter.
+                if (name.equals("build.gradle") || name.equals("settings.gradle")) continue;
                 byte[] data = Files.readAllBytes(file);
                 if (name.equals("pom.xml")) data = StudentSdkConsumerPom.stage(file, version);
                 if (name.endsWith(".gradle") || name.endsWith(".md")) {
