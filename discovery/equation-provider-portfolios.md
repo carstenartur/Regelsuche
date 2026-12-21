@@ -14,16 +14,16 @@ erhalten; kein Profil aktiviert die Provider automatisch.
 
 `EquationProviderPlan.named(...)` akzeptiert `none`, `bidirectional`,
 `projected-response`, `polynomial-modulation`, `additive-knots`, `log-integral`,
-`knot-interactions` und `dynamic-sparse` sowie Kommalisten ohne Wiederholungen. `portfolio` wählt
+`knot-interactions`, `dynamic-sparse`, `structure-reconstruction`, `recursive-structure`, `nested-decomposition`, `nested-chains`, `guarded-decomposition`, `coupled-subtrees`, `recursive-branches`, `shifted-factors`, `recursive-denominator`, `inverse-tree`, `adaptive-inverse`, `joint-blocks`, `phase-blocks` und `adaptive-branches` sowie Kommalisten ohne Wiederholungen. `portfolio` wählt
 weiterhin die bisherigen fünf Anbieter in der genannten Reihenfolge, ohne
-Knickprodukte und dynamisches Wörterbuch. Unbekannte Namen, leere Einträge und Wiederholungen werden
+Knickprodukte, dynamisches Wörterbuch und die vier Anbieter zur Strukturrekonstruktion. Unbekannte Namen, leere Einträge und Wiederholungen werden
 abgewiesen. Die Reihenfolge bleibt Teil der Konfiguration.
 
 Die Namen `none` und `bidirectional` erzeugen weiterhin den unveränderten
 dreikomponentigen `EquationProviderConfiguration`-Record mit seiner v1-Identität.
 Die neuen Konfigurationen verwenden `EquationProviderPortfolio` und typisierte
 Einträge `Bidirectional`, `ProjectedResponse`, `PolynomialModulation`,
-`AdditiveKnots`, `LogIntegral`, `KnotInteractions` und `DynamicSparse`. Jeder Eintrag übernimmt den vollständigen
+`AdditiveKnots`, `LogIntegral`, `KnotInteractions`, `DynamicSparse`, `Reconstruction`, `RecursiveStructure`, `NestedDecomposition` und `NestedChains`. Mit Ausnahme der vier fest versionierten Anbieter zur Strukturrekonstruktion übernimmt jeder Eintrag den vollständigen
 bestehenden `Limits`-Record des Kernanbieters.
 
 | Anbieter | Eigene Standardgrenzen je Aufruf |
@@ -34,6 +34,10 @@ bestehenden `Limits`-Record des Kernanbieters.
 | Additive Knicke | 12 Knoten je Spalte, 4 Terme, 16 Vorschläge, 2 Mio. lokale Vorverarbeitungseinheiten |
 | Knickprodukte | 6 Knoten je Spalte, 4 Produktterme, 8 QR-Vorauswahlen je Schritt, 8 Vorschläge, 2 Mio. lokale Vorverarbeitungseinheiten |
 | Log-Integral | 512 Zeilen, 64 Strukturen, 8 Vorschläge, 300.000 Vorverarbeitungseinheiten, 20.000 primitive Arbeitseinheiten, je 2 Mio. Knotenauswertungen und lineare Algebraeinheiten |
+| Strukturrekonstruktion | 16 bis 1.024 Beobachtungen, bis zu acht Eingaben, Chebyshev-Grad bis 18, QR-Designs mit maximal 48 Spalten, bis zu 16 Vorschläge |
+| Rekursive Struktursuche | Ab 24 Fit-Zeilen, bis zu neun Zentren je Achse, Tiefe zwei bei Zieltransformationen, 48 QR-Spalten, maximal 16 Vorschläge |
+| Verschachtelte Zerlegung | Ab 24 Fit-Zeilen, bis zu 96 Suchzeilen, 8 Stufen, 8 Pfade je Stufe, 1.536 Zustände, 12 Vorschläge |
+| Umkehrketten | 24 Suchzeilen, 7 Schritte, maximal 65.536 Zustände und 12 Vorschläge |
 | Dynamisches Wörterbuch | 96 Zeilen, 256 Spalten, 4 Sparse-Terme, 2 Wachstumsrunden, 24 Vorschläge, 5 Mio. instrumentierte Knotenoperationen und 20 Mio. getrennte dimensionsbasierte Algebraeinheiten |
 
 Knickprodukte verbinden jeweils zwei verschiedene Eingangsachsen. Im
@@ -44,7 +48,48 @@ Konkurrenz um das begrenzte Budget
 gegenüber. Das rechtfertigt eine ausdrückliche zusätzliche Option. Es ist kein
 vollständiges Tensorverfahren und keine Qualifikation für neue Wettbewerbswerte.
 
-Der neue Portfolio-Standard stellt **gemeinsam** 768 Kandidaten und 150 Mio.
+Die [Strukturrekonstruktion](../research/structure-reconstruction-20261220/README.md)
+verwendet einzeln das im Vergleich eingesetzte `EquationCandidateBudget.standard()`
+mit 63 Knoten, Tiefe 12, 12 Parametern, 20 Iterationen und je 20 Millionen
+Einheiten für Erzeugung und Fit. Über `--provider structure-reconstruction`
+oder `EquationProviderPlan.named("structure-reconstruction")` wird nur diese
+zusätzliche Quelle aktiviert. Die normale Suche läuft weiterhin. Die Messwerte
+müssen zu einer Antwortfläche gehören. Gruppierte Aufrufe werden abgewiesen.
+
+Die [rekursive Struktursuche](../research/recursive-structure-20261220/README.md)
+lässt sich allein mit `--provider recursive-structure` oder zusammen mit der
+ersten Quelle über `--provider structure-reconstruction,recursive-structure`
+aktivieren. Beide Aufrufe verwenden dasselbe Standardbudget wie die erste
+Quelle allein. Die kombinierte Suche verteilt dieses Budget sequenziell.
+
+Die [verschachtelte Zerlegung](../research/nested-decomposition-20261221/README.md)
+ist als `--provider nested-decomposition` verfügbar. Auch bei einer Kombination
+nur aus den Quellen zur Strukturrekonstruktion gilt das Standardbudget.
+Der Vergleich verwendet die Reihenfolge
+`structure-reconstruction,recursive-structure,nested-decomposition`. Die erweiterte Variante hängt `nested-chains` an.
+
+Die [gekoppelte Teilbaumsuche](../research/coupled-subtrees-20261221/README.md)
+kombiniert zwei transformierte Ausdrücke. Für den geprüften Aufruf gilt
+`--provider structure-reconstruction,recursive-structure,guarded-decomposition,nested-chains,coupled-subtrees`.
+Die Variante `guarded-decomposition` ersetzt dabei `nested-decomposition`. Beide neuen
+Quellen prüfen Vorschläge außerhalb des Anpassungsbereichs. Dabei können auch
+richtige, stark wachsende Funktionen entfallen. Die Prüfung umfasst weder die
+anderen Quellen noch die nachträglich angepassten Parameter.
+
+Die [rekursive Zweigsuche](https://github.com/carstenartur/Regelsuche/blob/0c9d36efa6de832c5f5d218fd044be9c12858eca/docs/research/recursive-branches-20261221/README.md)
+ist als `--provider recursive-branches` einzeln verfügbar. Im Vergleich folgt sie
+als letzte Quelle auf `coupled-subtrees`. Sie schätzt innere Koeffizienten
+gemeinsam mit den Gewichten der übrigen Zweige und prüft bis zu zwei Erweiterungen.
+Auch hier gilt das gemeinsame Standardbudget der Strukturquellen.
+
+Die [Suche mit freien Verschiebungen](https://github.com/carstenartur/Regelsuche/blob/0c9d36efa6de832c5f5d218fd044be9c12858eca/docs/research/shifted-factors-20261221/README.md)
+wird über `--provider shifted-factors` aktiviert. Die Quelle schätzt Produkte
+und Summen zweier transformierter Terme einschließlich innerer und äußerer
+Verschiebungen. Die robuste Gewichtung betrifft nur die Vorschlagssuche.
+Die anschließende gemeinsame Anpassung bleibt unverändert. Im Hauptvergleich
+steht die Quelle hinter `recursive-branches` und verwendet das Restbudget.
+
+Der Portfolio-Standard für alle übrigen Kombinationen stellt **gemeinsam** 768 Kandidaten und 150 Mio.
 Fit-Knotenauswertungen bereit. Die Strukturobergrenzen sind 512 Knoten, Tiefe 24
 und 32 Parameter; der Fitter erhält höchstens 24 Iterationen. Die Population
 beträgt 64, die optionale rekursive Grenze 6 Generationen, der Seed 4721.
@@ -59,7 +104,7 @@ Details und Grenzen stehen im [Interaktionsvertrag](../research/hybridsr-interac
 
 Die zusätzliche gemeinsame Generationszulage beträgt 20 Mio. Operationen der
 Einheit `formula-nodes-and-scalar-transforms/v1`. Der bidirektionale Anbieter
-und das dynamische Wörterbuch instrumentieren diese Einheit. Die anderen Anbieter besitzen weiterhin ihre
+und das dynamische Wörterbuch instrumentieren diese Einheit. Die Strukturrekonstruktion reserviert konservative Kontingente für Ausdrücke und skalare Transformationen. Die begrenzten QR-Zerlegungen werden separat durch die Dimensionen beschränkt. Die anderen Anbieter besitzen weiterhin ihre
 eigenen begrenzten Vorverarbeitungsrechnungen; diese werden nicht in die
 gemeinsame Generationszahl umetikettiert. Eine gemeinsame Generationszahl null
 behauptet daher keine Vorverarbeitungsarbeit null. `withBudget(...)` verändert
@@ -174,3 +219,56 @@ Der srbf-Worker verwendet dieselbe Brücke und bewahrt bestätigte Konfiguration
 Arbeitsdiagnostik, SDK-Rang und Poolindex. Externe Prüfpunkte und Katalogmetadaten
 beeinflussen den Fit weiterhin nicht. Diese Integrationsverträge belegen keinen
 neuen Wettbewerbsrang oder allgemeinen Qualitätsgewinn.
+
+### Adaptive Verteilung zwischen Zweigsuchen
+
+`--provider adaptive-branches` kombiniert eine kurze Suche nach transformierten Paaren
+mit rekursiven Zweigen und verschobenen Faktoren. Im [Vergleich](https://github.com/carstenartur/Regelsuche/blob/0c9d36efa6de832c5f5d218fd044be9c12858eca/docs/research/adaptive-20261221/README.md)
+ersetzt der Eintrag die beiden letzten Anbieter `recursive-branches,shifted-factors`.
+Die übrigen Anbieter und die globale Budgetverteilung bleiben unverändert.
+
+### Nenner und Extrapolation
+
+`--provider recursive-denominator` erzeugt Quotienten mit rekursiven Nennertermen.
+Im [Vergleich](https://github.com/carstenartur/Regelsuche/blob/0c9d36efa6de832c5f5d218fd044be9c12858eca/docs/research/extrapolation-20261221/README.md) steht diese Quelle vor
+`adaptive-branches`. Die optionale Java-Auswertung
+`ExtrapolationAudit.assess(result, x, y)` verarbeitet die ursprünglichen ungegliederten
+Trainingsdaten in derselben Reihenfolge. Sie gibt Alternativen und Diagnosen zurück.
+Der Aufrufer entscheidet, welche Auswahl er verwendet. Die Diagnose beansprucht
+zusätzliche Arbeit außerhalb der Suchfrist. Die Standardauswahl bleibt unverändert.
+
+### Rekursive Suche mit Umkehrschritten
+
+`--provider inverse-tree` sucht auf mindestens 24 Fitzeilen mit bis zu acht Eingabespalten.
+Aus 16 verteilten Fitzeilen entstehen bis zu zwei Umkehrschritte und zwei rekursiv transformierte Koordinaten.
+Die Suche prüft quadratische Modelle in diesen Koordinaten in mehreren äquivalenten Schreibweisen.
+Sie liefert höchstens einen Kandidaten nach Vorwärtsprüfung auf allen Fitzeilen und Bereichsproben.
+Das Limit von vier Millionen Erzeugungseinheiten zählt gegen die gemeinsame Zuteilung.
+Die Standardauswahl bleibt unverändert. Siehe [Versuchsaufbau](https://github.com/carstenartur/Regelsuche/blob/0c9d36efa6de832c5f5d218fd044be9c12858eca/docs/research/inverse-tree-20261221/README.md).
+
+### Adaptive Inverssuche
+
+`--provider adaptive-inverse` nutzt 24 Anpassungszeilen und bis zu sechs Eingabespalten.
+Die Suche prüft affine Phasen mit verschiedenen Umkehrzweigen sowie unbekannte Summanden
+und Faktoren in Kombination mit äußeren Funktionen. Der Zwischenspeicher gilt für genau
+einen Aufruf. Der Anbieter erhält bis zu drei Millionen Einheiten aus dem gemeinsamen
+Budget und liefert höchstens einen Vorschlag. Auch angenäherte Lösungen sind möglich.
+Die Standardauswahl bleibt unverändert. Siehe [Paarvergleich](https://github.com/carstenartur/Regelsuche/blob/0c9d36efa6de832c5f5d218fd044be9c12858eca/docs/research/adaptive-inverse-20261221/README.md).
+
+### Gemeinsame Blockgleichungen
+
+`--provider joint-blocks` erprobt Quotienten, Produkte und tanh eines Quotienten
+zweier unbekannter affiner Teilbäume. Der CLI-Anbieter nutzt die feste Reihenfolge.
+Für eine gelernte Reihenfolge nimmt `new JointBlockCandidates(sources)` je unabhängiger
+Quellaufgabe eine mit `learn(fitting, check)` geprüfte Regel entgegen. Das Budget
+beträgt bis zu 2,4 Millionen Erzeugungseinheiten pro Zielaufgabe. Das separate Lernen
+ist zusätzlich zu bilanzieren. Mit `.withGenerationLimit(120_000)` lässt sich für
+einen frühen Aufruf eine kleinere Obergrenze festlegen. `FamilyShortlist.from(result)` arbeitet nach der Suche
+auf der vorhandenen Rangliste. Siehe [Paarvergleich](../research/joint-grammar-20261221/README.md).
+
+### Optionale Phasen- und Bruchsuche
+
+`--provider phase-blocks` prüft mehrere Kosinus-Umkehrzweige und Produkte
+zweier affiner Faktoren über einem dritten affinen Term. Die Prüfung aller
+Anpassungspunkte setzt nahezu rauschfreie Daten voraus. Die Obergrenze von
+240.000 Generierungseinheiten gilt innerhalb des gemeinsamen Budgets.

@@ -1,0 +1,233 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../../jacoco-resources/report.gif" type="image/gif"/><title>ExtrapolationAudit.java</title><link rel="stylesheet" href="../../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../../index.html" class="el_report">Regelsuche Coverage</a> &gt; <a href="../index.html" class="el_bundle">regelsuche-math-algorithms</a> &gt; <a href="index.source.html" class="el_package">de.regelsuche.math.algorithms.scientific</a> &gt; <span class="el_source">ExtrapolationAudit.java</span></div><h1>ExtrapolationAudit.java</h1><pre class="source lang-java linenums">package de.regelsuche.math.algorithms.scientific;
+
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Comparator;
+import java.util.HashSet;
+import java.util.List;
+
+/** Optional training-only sensitivity analysis of a fixed shortlist, never an identity proof. */
+public final class ExtrapolationAudit {
+    private ExtrapolationAudit() {}
+
+<span class="fc" id="L13">    public record Evidence(EquationModel model,double validation,double windowError,int refits,</span>
+                           int invalid,int possiblePoles,int plateaus,double growth,double disagreement) {}
+    public record Report(List&lt;Evidence&gt; alternatives,EquationModel validationOnly,EquationModel windows,EquationModel rays,
+                         EquationModel consensus,EquationModel combined,double maxSeparation,
+                         List&lt;Double&gt; discriminatingPoint) {
+<span class="fc" id="L18">        public Report {</span>
+<span class="fc" id="L19">            alternatives=List.copyOf(alternatives);</span>
+<span class="fc" id="L20">            discriminatingPoint=List.copyOf(discriminatingPoint);</span>
+<span class="fc" id="L21">        }</span>
+    }
+
+    /** Use the original ungrouped training set, in its original row order. */
+    public static Report assess(EquationSearchResult result,double[][] x,double[] y) {
+<span class="fc" id="L26">        EquationCandidateContext.checkObservations(x,y);</span>
+<span class="pc bpc" id="L27" title="1 of 2 branches missed.">        if (result.featureCount()!=x[0].length || result.fitRows()+result.interiorValidationRows()</span>
+<span class="pc bpc" id="L28" title="2 of 4 branches missed.">                +result.edgeValidationRows()!=x.length || x.length&lt;16) throw new IllegalArgumentException(&quot;training shape&quot;);</span>
+<span class="fc" id="L29">        var pool=shortlist(result);</span>
+<span class="fc" id="L30">        var split=ValidationDesign.split(x);</span>
+<span class="fc" id="L31">        var box=new Box(x);</span>
+<span class="fc" id="L32">        var points=box.probes();</span>
+<span class="fc" id="L33">        double scale=Math.max(1e-30,Arrays.stream(y).map(Math::abs).max().orElseThrow());</span>
+<span class="fc" id="L34">        var folds=box.windows(x,split[0]);</span>
+<span class="fc" id="L35">        var forecasts=forecast(pool,points);</span>
+<span class="fc" id="L36">        var separation=separation(forecasts,points,scale);</span>
+<span class="fc" id="L37">        var rows=new ArrayList&lt;Evidence&gt;();</span>
+<span class="fc bfc" id="L38" title="All 2 branches covered.">        for (int i=0;i&lt;pool.size();i++) {</span>
+<span class="fc" id="L39">            double distance=separation.distance()[i]/Math.max(1,(pool.size()-1)*points.size());</span>
+<span class="fc" id="L40">            rows.add(windowProfile(pool.get(i),x,y,folds,split[2],forecasts[i],scale,distance));</span>
+        }
+<span class="fc" id="L42">        return new Report(rows,select(rows,0),select(rows,1),select(rows,2),select(rows,4),select(rows,7),</span>
+<span class="fc" id="L43">                separation.max(),separation.witness());</span>
+    }
+
+    private static List&lt;RankedEquation&gt; shortlist(EquationSearchResult result) {
+<span class="fc" id="L47">        var first=result.parsimonious().or(result::best).orElseThrow();</span>
+<span class="fc" id="L48">        var pool=new ArrayList&lt;RankedEquation&gt;();</span>
+<span class="fc" id="L49">        pool.add(first);</span>
+<span class="fc" id="L50">        var seen=new HashSet&lt;String&gt;();</span>
+<span class="fc" id="L51">        seen.add(first.model().expression());</span>
+<span class="fc bfc" id="L52" title="All 2 branches covered.">        for (var r:result.ranked()) {</span>
+<span class="pc bpc" id="L53" title="1 of 2 branches missed.">            if (pool.size()==12) break;</span>
+<span class="fc bfc" id="L54" title="All 4 branches covered.">            if (loss(r)&lt;=Math.max(1e-10,4*loss(first)) &amp;&amp; seen.add(r.model().expression())) pool.add(r);</span>
+<span class="fc" id="L55">        }</span>
+<span class="fc" id="L56">        return pool;</span>
+    }
+
+    private static double[][] forecast(List&lt;RankedEquation&gt; pool,List&lt;double[]&gt; points) {
+<span class="fc" id="L60">        var forecasts=new double[pool.size()][points.size()];</span>
+<span class="fc bfc" id="L61" title="All 4 branches covered.">        for (int i=0;i&lt;pool.size();i++) for (int j=0;j&lt;points.size();j++)</span>
+<span class="fc" id="L62">            forecasts[i][j]=pool.get(i).model().predict(points.get(j));</span>
+<span class="fc" id="L63">        return forecasts;</span>
+    }
+
+<span class="fc" id="L66">    private record Separation(double max,List&lt;Double&gt; witness,double[] distance) {}</span>
+
+    private static Separation separation(double[][] forecasts,List&lt;double[]&gt; points,double scale) {
+<span class="fc" id="L69">        double max=0;</span>
+<span class="fc" id="L70">        List&lt;Double&gt; witness=List.of();</span>
+<span class="fc" id="L71">        double[] distance=new double[forecasts.length];</span>
+<span class="fc bfc" id="L72" title="All 4 branches covered.">        for (int i=0;i&lt;forecasts.length;i++) for (int j=0;j&lt;i;j++) {</span>
+<span class="fc" id="L73">            double gap=0;</span>
+<span class="fc bfc" id="L74" title="All 2 branches covered.">            for (int k=0;k&lt;points.size();k++) {</span>
+<span class="fc" id="L75">                double delta=normalizedGap(forecasts[i][k],forecasts[j][k],scale);</span>
+<span class="fc" id="L76">                gap+=delta;</span>
+<span class="fc bfc" id="L77" title="All 2 branches covered.">                if (delta&gt;max) {</span>
+<span class="fc" id="L78">                    max=delta;</span>
+<span class="fc" id="L79">                    witness=Arrays.stream(points.get(k)).boxed().toList();</span>
+                }
+            }
+<span class="fc" id="L82">            distance[i]+=gap;</span>
+<span class="fc" id="L83">            distance[j]+=gap;</span>
+        }
+<span class="fc" id="L85">        return new Separation(max,witness,distance);</span>
+    }
+
+    private static double normalizedGap(double a,double b,double scale) {
+<span class="fc" id="L89">        double norm=Math.max(scale,Math.max(Math.abs(a),Math.abs(b)));</span>
+<span class="pc bpc" id="L90" title="2 of 4 branches missed.">        return Double.isFinite(a) &amp;&amp; Double.isFinite(b) ? Math.abs(a/norm-b/norm)</span>
+<span class="nc bnc" id="L91" title="All 2 branches missed.">                : Double.isFinite(a)==Double.isFinite(b) ? 0 : 2;</span>
+    }
+
+    private static Evidence windowProfile(RankedEquation r,double[][] x,double[] y,List&lt;int[]&gt; folds,
+                                          int[] validation,double[] forecasts,double scale,double distance) {
+<span class="fc" id="L96">        var m=r.model();</span>
+<span class="fc" id="L97">        double worst=0;</span>
+<span class="fc" id="L98">        int refits=0;</span>
+<span class="fc bfc" id="L99" title="All 2 branches covered.">        for (var ids:folds) {</span>
+<span class="fc" id="L100">            var fitX=new double[ids.length][];</span>
+<span class="fc" id="L101">            var fitY=new double[ids.length];</span>
+<span class="fc bfc" id="L102" title="All 2 branches covered.">            for (int j=0;j&lt;ids.length;j++) { fitX[j]=x[ids[j]]; fitY[j]=y[ids[j]]; }</span>
+<span class="fc" id="L103">            var local=refit(m,fitX,fitY);</span>
+<span class="fc bfc" id="L104" title="All 2 branches covered.">            if (local!=null) refits++;</span>
+<span class="fc" id="L105">            else local=calibrate(m,fitX,fitY);</span>
+<span class="fc" id="L106">            double error=windowError(local,x,y,validation,scale);</span>
+<span class="pc bpc" id="L107" title="1 of 2 branches missed.">            worst=Double.isFinite(error) ? Math.max(worst,error/Math.sqrt(validation.length)) : Double.POSITIVE_INFINITY;</span>
+<span class="fc" id="L108">        }</span>
+<span class="fc" id="L109">        return profile(m,loss(r),worst,refits,forecasts,scale,distance);</span>
+    }
+
+    private static EquationModel refit(EquationModel m,double[][] fitX,double[] fitY) {
+<span class="fc" id="L113">        var f=m.archiveFormula();</span>
+<span class="fc bfc" id="L114" title="All 2 branches covered.">        if (f.isEmpty()) return null;</span>
+<span class="fc" id="L115">        var budget=EquationCandidateBudget.standard().allowance(1,50000);</span>
+<span class="fc" id="L116">        return ScientificFormulaFit.fit(f.get(),fitX,fitY,budget).model().orElse(null);</span>
+    }
+
+    private static double windowError(EquationModel local,double[][] x,double[] y,int[] validation,double scale) {
+<span class="fc" id="L120">        double error=0;</span>
+<span class="fc bfc" id="L121" title="All 2 branches covered.">        for (int index:validation) {</span>
+<span class="fc" id="L122">            double diff=(local.predict(x[index])-y[index])/scale;</span>
+<span class="fc" id="L123">            error=Math.hypot(error,diff);</span>
+        }
+<span class="fc" id="L125">        return error;</span>
+    }
+
+    private static double loss(RankedEquation r) {
+<span class="fc" id="L129">        double score=Math.sqrt(Math.max(r.edgeNmse(),r.interiorNmse()));</span>
+<span class="pc bpc" id="L130" title="1 of 2 branches missed.">        return Double.isFinite(score) ? score : Double.POSITIVE_INFINITY;</span>
+    }
+
+    private static EquationModel calibrate(EquationModel m,double[][] x,double[] y) {
+<span class="fc" id="L134">        var col=new double[2][y.length];</span>
+<span class="fc" id="L135">        Arrays.fill(col[0],1);</span>
+<span class="fc bfc" id="L136" title="All 2 branches covered.">        for (int i=0;i&lt;y.length;i++) {</span>
+<span class="fc" id="L137">            col[1][i]=m.predict(x[i]);</span>
+<span class="pc bpc" id="L138" title="1 of 2 branches missed.">            if (!Double.isFinite(col[1][i])) return m;</span>
+        }
+<span class="fc" id="L140">        double[] p=CenteredLeastSquares.solveUncenteredFullRank(col,y.clone());</span>
+<span class="pc bpc" id="L141" title="3 of 6 branches missed.">        if (p==null || !Double.isFinite(p[0]) || !Double.isFinite(p[1])) return m;</span>
+<span class="fc" id="L142">        return new EquationModel(&quot;calibration&quot;,m.expression(),m.complexity(),v -&gt; p[0]+p[1]*m.predict(v));</span>
+    }
+
+<span class="fc" id="L145">    private static final double[] STEPS={0,.125,.25,.5,1,2,4,8};</span>
+
+    static Evidence profile(EquationModel m,double validation,double window,int refits,double[] values,
+                            double scale,double distance) {
+<span class="fc" id="L149">        int invalid=0,poles=0,flat=0;</span>
+<span class="fc" id="L150">        double growth=0;</span>
+<span class="fc bfc" id="L151" title="All 2 branches covered.">        for (int j=0;j&lt;values.length;j+=STEPS.length) {</span>
+<span class="fc" id="L152">            double previous=0,change=0;</span>
+<span class="fc bfc" id="L153" title="All 2 branches covered.">            for (int k=0;k&lt;STEPS.length;k++) {</span>
+<span class="fc" id="L154">                double v=values[j+k]/scale;</span>
+<span class="fc bfc" id="L155" title="All 2 branches covered.">                if (!Double.isFinite(v)) { invalid++; previous=Double.NaN; change=Double.NaN; continue; }</span>
+<span class="fc bfc" id="L156" title="All 4 branches covered.">                if (k&gt;0 &amp;&amp; Double.isFinite(previous)) {</span>
+<span class="fc" id="L157">                    double diff=Math.abs(v-previous);</span>
+<span class="fc bfc" id="L158" title="All 4 branches covered.">                    if (Math.signum(v)!=Math.signum(previous) &amp;&amp; Math.min(Math.abs(v),Math.abs(previous))&gt;4) poles++;</span>
+<span class="fc bfc" id="L159" title="All 4 branches covered.">                    if (k==STEPS.length-1 &amp;&amp; Math.max(diff,change)&lt;1e-5*(1+Math.abs(v))) flat++;</span>
+<span class="fc bfc" id="L160" title="All 4 branches covered.">                    if (k&gt;1 &amp;&amp; diff&gt;1e-6) growth=Math.max(growth,Math.log1p(Math.abs(v))-Math.log1p(Math.abs(previous)));</span>
+<span class="fc" id="L161">                    change=diff;</span>
+                }
+<span class="fc" id="L163">                previous=v;</span>
+            }
+        }
+<span class="fc" id="L166">        return new Evidence(m,validation,window,refits,invalid,poles,flat,growth,distance);</span>
+    }
+
+    private static EquationModel select(List&lt;Evidence&gt; rows,int mask) {
+<span class="fc" id="L170">        var best=rows.getFirst();</span>
+<span class="fc bfc" id="L171" title="All 2 branches covered.">        if (best.validation&lt;=1e-12) return best.model;</span>
+<span class="fc" id="L172">        double score=Double.POSITIVE_INFINITY;</span>
+<span class="fc bfc" id="L173" title="All 2 branches covered.">        for (var e:rows) {</span>
+<span class="fc" id="L174">            double value=Math.log(Math.max(1e-14,e.validation));</span>
+<span class="fc bfc" id="L175" title="All 2 branches covered.">            if ((mask&amp;1)!=0) value+=.5*Math.log(Math.max(1e-14,e.windowError));</span>
+<span class="fc bfc" id="L176" title="All 2 branches covered.">            if ((mask&amp;2)!=0) value+=Math.min(3,e.invalid*.25+e.possiblePoles+.15*Math.max(0,e.growth-1));</span>
+<span class="fc bfc" id="L177" title="All 2 branches covered.">            if ((mask&amp;4)!=0) value+=3*e.disagreement;</span>
+<span class="fc bfc" id="L178" title="All 2 branches covered.">            if (value&lt;score) { score=value; best=e; }</span>
+<span class="fc" id="L179">        }</span>
+<span class="fc" id="L180">        return best.model;</span>
+    }
+
+    private static final class Box {
+        final double[] lo,hi;
+<span class="fc" id="L185">        Box(double[][] x) {</span>
+<span class="fc" id="L186">            lo=x[0].clone();</span>
+<span class="fc" id="L187">            hi=lo.clone();</span>
+<span class="fc bfc" id="L188" title="All 4 branches covered.">            for (var row:x) for (int j=0;j&lt;lo.length;j++) {</span>
+<span class="fc" id="L189">                lo[j]=Math.min(lo[j],row[j]);</span>
+<span class="fc" id="L190">                hi[j]=Math.max(hi[j],row[j]);</span>
+            }
+<span class="fc" id="L192">        }</span>
+
+        double radius(double[] row) {
+<span class="fc" id="L195">            double r=0;</span>
+<span class="fc bfc" id="L196" title="All 2 branches covered.">            for (int j=0;j&lt;lo.length;j++) {</span>
+<span class="fc" id="L197">                double half=hi[j]*.5-lo[j]*.5;</span>
+<span class="pc bpc" id="L198" title="1 of 2 branches missed.">                if (half&gt;0) r=Math.max(r,Math.abs((row[j]-(hi[j]*.5+lo[j]*.5))/half));</span>
+            }
+<span class="fc" id="L200">            return r;</span>
+        }
+
+        List&lt;int[]&gt; windows(double[][] x,int[] fit) {
+<span class="fc" id="L204">            Integer[] order=Arrays.stream(fit).boxed().toArray(Integer[]::new);</span>
+<span class="fc" id="L205">            Arrays.sort(order,Comparator.comparingDouble(i -&gt; radius(x[i])));</span>
+<span class="fc" id="L206">            var out=new ArrayList&lt;int[]&gt;();</span>
+<span class="fc bfc" id="L207" title="All 2 branches covered.">            for (int percent:new int[]{50,70,90}) {</span>
+<span class="fc" id="L208">                int n=Math.min(order.length,Math.max(6,order.length*percent/100));</span>
+<span class="fc" id="L209">                out.add(Arrays.stream(order,0,n).mapToInt(Integer::intValue).sorted().toArray());</span>
+            }
+<span class="fc" id="L211">            return out;</span>
+        }
+
+        List&lt;double[]&gt; probes() {
+<span class="fc" id="L215">            var out=new ArrayList&lt;double[]&gt;();</span>
+<span class="fc" id="L216">            var center=new double[lo.length];</span>
+<span class="fc" id="L217">            Arrays.setAll(center,j -&gt; .5*lo[j]+.5*hi[j]);</span>
+<span class="pc bpc" id="L218" title="1 of 4 branches missed.">            for (int j=0;j&lt;lo.length;j++) if (lo[j]&lt;hi[j]) {</span>
+<span class="fc bfc" id="L219" title="All 4 branches covered.">                for (int sign:new int[]{-1,1}) for (double t:STEPS) {</span>
+<span class="fc bfc" id="L220" title="All 2 branches covered.">                    double bound=sign&lt;0 ? lo[j] : hi[j];</span>
+<span class="fc" id="L221">                    double v=bound+sign*t*(hi[j]*.5-lo[j]*.5);</span>
+<span class="pc bpc" id="L222" title="1 of 4 branches missed.">                    if (sign&lt;0 &amp;&amp; lo[j]&gt;=0) v=lo[j]/(1+t);</span>
+<span class="pc bpc" id="L223" title="1 of 4 branches missed.">                    if (sign&gt;0 &amp;&amp; hi[j]&lt;=0) v=hi[j]/(1+t);</span>
+<span class="fc" id="L224">                    var p=center.clone();</span>
+<span class="fc" id="L225">                    p[j]=Math.max(-Double.MAX_VALUE,Math.min(Double.MAX_VALUE,v));</span>
+<span class="fc" id="L226">                    out.add(p);</span>
+                }
+            }
+<span class="fc" id="L229">            return out;</span>
+        }
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

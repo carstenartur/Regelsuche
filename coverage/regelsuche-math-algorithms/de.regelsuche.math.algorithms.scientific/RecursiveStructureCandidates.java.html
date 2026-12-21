@@ -1,0 +1,372 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../../jacoco-resources/report.gif" type="image/gif"/><title>RecursiveStructureCandidates.java</title><link rel="stylesheet" href="../../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../../index.html" class="el_report">Regelsuche Coverage</a> &gt; <a href="../index.html" class="el_bundle">regelsuche-math-algorithms</a> &gt; <a href="index.source.html" class="el_package">de.regelsuche.math.algorithms.scientific</a> &gt; <span class="el_source">RecursiveStructureCandidates.java</span></div><h1>RecursiveStructureCandidates.java</h1><pre class="source lang-java linenums">package de.regelsuche.math.algorithms.scientific;
+
+import static de.regelsuche.math.algorithms.scientific.ScientificFormula.input;
+import static de.regelsuche.math.algorithms.scientific.ScientificFormula.literal;
+
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Comparator;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.Objects;
+import java.util.Optional;
+import java.util.Set;
+import java.util.function.UnaryOperator;
+
+/**
+ * Bounded, fit-only searches on intermediate measurements. All outputs are
+ * portable expressions in the original coordinates and response units.
+ * Local derivatives on individual axes are hypotheses, not partial derivatives
+ * conditional on the remaining columns. Every proposal is checked on all fit rows.
+ */
+public final class RecursiveStructureCandidates implements EquationCandidateProvider {
+<span class="fc" id="L24">    public enum Method { CENTERS, COEFFICIENTS, DIFFERENTIAL, DECOMPOSITION, RECURSION, ALL }</span>
+    private final Method method;
+
+<span class="fc" id="L27">    public RecursiveStructureCandidates() { this(Method.ALL); }</span>
+<span class="fc" id="L28">    public RecursiveStructureCandidates(Method method) { this.method = Objects.requireNonNull(method); }</span>
+<span class="fc" id="L29">    @Override public String id() { return &quot;recursive_structure_&quot; + method.name().toLowerCase(Locale.ROOT) + &quot;_v1&quot;; }</span>
+<span class="fc" id="L30">    @Override public boolean requiresSingleSeries() { return true; }</span>
+    @Override public List&lt;ScientificFormula&gt; propose(EquationCandidateContext context) {
+<span class="fc" id="L32">        return generate(context).proposals();</span>
+    }
+    @Override public Generation generate(EquationCandidateContext context) {
+<span class="fc" id="L35">        return generate(context, context.budget().maxEvaluations());</span>
+    }
+    @Override public Generation generate(EquationCandidateContext context, long assigned) {
+<span class="fc" id="L38">        return generate(context, assigned, EquationSearchDeadline.unlimited());</span>
+    }
+    @Override public Generation generate(EquationCandidateContext context, long assigned, EquationSearchDeadline deadline) {
+<span class="fc" id="L41">        var run = new Run(context, method, assigned, deadline);</span>
+<span class="fc" id="L42">        run.search();</span>
+<span class="fc" id="L43">        var out = run.results.stream().sorted(Comparator.comparingDouble(Hit::error))</span>
+<span class="fc" id="L44">                .limit(Math.min(16, context.budget().maxCandidates())).map(Hit::formula).toList();</span>
+<span class="fc" id="L45">        return new Generation(out, Optional.of(new EquationGenerationEvidence(id(), &quot;intermediate/v1&quot;,</span>
+                run.status, EquationCandidateWorkBudget.GENERATION_UNIT, assigned, assigned - run.left,
+<span class="fc" id="L47">                Map.of(&quot;centers&quot;, 9L, &quot;maxDepth&quot;, 2L, &quot;columns&quot;, 48L, &quot;proposals&quot;, 16L),</span>
+<span class="fc" id="L48">                Map.of(&quot;screened&quot;, run.screened, &quot;proposed&quot;, (long) out.size()),</span>
+<span class="fc bfc" id="L49" title="All 2 branches covered.">                run.status.equals(&quot;COMPLETED&quot;) ? Set.of() : Set.of(run.status))));</span>
+    }
+
+<span class="fc" id="L52">    private record Hit(ScientificFormula formula, double error) {}</span>
+<span class="fc" id="L53">    private record Jet(double x, double y, double slope) {}</span>
+
+    private static final class Run {
+        final double[][] x;
+        final double[] y;
+        final int d;
+        final EquationCandidateBudget budget;
+        final EquationSearchDeadline deadline;
+        final Method method;
+<span class="fc" id="L62">        final List&lt;Hit&gt; results = new ArrayList&lt;&gt;();</span>
+        long left;
+        long screened;
+<span class="fc" id="L65">        String status = &quot;COMPLETED&quot;;</span>
+
+<span class="fc" id="L67">        Run(EquationCandidateContext context, Method method, long assigned, EquationSearchDeadline deadline) {</span>
+<span class="fc" id="L68">            x = context.measurements();</span>
+<span class="fc" id="L69">            y = context.targets();</span>
+<span class="fc" id="L70">            d = x[0].length;</span>
+<span class="fc" id="L71">            budget = context.budget();</span>
+<span class="fc" id="L72">            this.deadline = deadline;</span>
+<span class="fc" id="L73">            this.method = method;</span>
+<span class="fc" id="L74">            left = assigned;</span>
+<span class="fc" id="L75">        }</span>
+
+<span class="fc bfc" id="L77" title="All 4 branches covered.">        boolean enabled(Method m) { return method == Method.ALL || method == m; }</span>
+
+        // Reserve transforms and formula evaluations per observation. Pivoted QR
+        // is separately bounded by 1024 rows, 48 columns and the fixed dictionaries.
+        boolean reserve(long units) {
+<span class="pc bpc" id="L82" title="1 of 2 branches missed.">            if (!status.equals(&quot;COMPLETED&quot;)) return false;</span>
+<span class="fc bfc" id="L83" title="All 2 branches covered.">            if (deadline.stopRequested()) status = &quot;CANCELLED&quot;;</span>
+<span class="fc bfc" id="L84" title="All 2 branches covered.">            else if (units * y.length &gt; left) status = &quot;GENERATION_LIMIT&quot;;</span>
+            else {
+<span class="fc" id="L86">                left -= units * y.length;</span>
+<span class="fc" id="L87">                return true;</span>
+            }
+<span class="fc" id="L89">            return false;</span>
+        }
+
+        void search() {
+<span class="pc bpc" id="L93" title="2 of 6 branches missed.">            if (!reserve(1) || y.length &lt; 24 || budget.maxCandidates() == 0) return;</span>
+            // Do not infer a new scale from a response whose every square is
+            // subnormal or zero. The ordinary providers still run unchanged.
+<span class="fc bfc" id="L96" title="All 4 branches covered.">            if (Arrays.stream(y).allMatch(v -&gt; Math.abs(v) &lt; Math.sqrt(Double.MIN_NORMAL))) {</span>
+<span class="fc" id="L97">                status = &quot;SUBNORMAL_SQUARES&quot;;</span>
+<span class="fc" id="L98">                return;</span>
+            }
+<span class="fc bfc" id="L100" title="All 2 branches covered.">            for (int j = 0; j &lt; d; j++) {</span>
+<span class="pc bpc" id="L101" title="1 of 2 branches missed.">                if (!reserve(2)) return;</span>
+<span class="fc" id="L102">                int axis = j;</span>
+<span class="fc" id="L103">                var values = Arrays.stream(x).mapToDouble(r -&gt; r[axis]).toArray();</span>
+<span class="fc" id="L104">                var v = input(axis);</span>
+<span class="pc bpc" id="L105" title="1 of 4 branches missed.">                if (enabled(Method.COEFFICIENTS) &amp;&amp; reserve(160)) {</span>
+<span class="fc" id="L106">                    LocalPowerSeries.fit(values, y, Math.min(18, y.length / 2))</span>
+<span class="fc" id="L107">                            .ifPresent(s -&gt; coefficients(v, axis, s));</span>
+                }
+<span class="fc bfc" id="L109" title="All 4 branches covered.">                if (method == Method.DECOMPOSITION || method == Method.COEFFICIENTS) continue;</span>
+<span class="fc" id="L110">                var jets = jets(values);</span>
+<span class="pc bpc" id="L111" title="1 of 2 branches missed.">                if (jets.size() &lt; 6) continue;</span>
+<span class="fc bfc" id="L112" title="All 2 branches covered.">                if (enabled(Method.CENTERS)) centers(v, jets);</span>
+<span class="fc bfc" id="L113" title="All 2 branches covered.">                if (enabled(Method.DIFFERENTIAL)) differential(v, jets);</span>
+<span class="fc bfc" id="L114" title="All 2 branches covered.">                if (enabled(Method.RECURSION)) derivative(v, jets);</span>
+            }
+<span class="fc bfc" id="L116" title="All 2 branches covered.">            if (enabled(Method.DECOMPOSITION)) decompose();</span>
+<span class="fc bfc" id="L117" title="All 2 branches covered.">            if (enabled(Method.RECURSION)) recurse(y, 0, UnaryOperator.identity());</span>
+<span class="fc" id="L118">        }</span>
+
+        void screen(ScientificFormula f) {
+<span class="pc bpc" id="L121" title="1 of 2 branches missed.">            if (!reserve(2L * f.operationCount() + 4)</span>
+<span class="pc bpc" id="L122" title="1 of 2 branches missed.">                    || !ScientificFormulaFit.assessStructure(f, d, y.length, budget).eligible()) return;</span>
+<span class="fc" id="L123">            screened++;</span>
+<span class="fc" id="L124">            double err = 0;</span>
+<span class="fc bfc" id="L125" title="All 2 branches covered.">            for (int i = 0; i &lt; y.length; i++) {</span>
+<span class="fc" id="L126">                double z = f.applyAsDouble(x[i]);</span>
+<span class="pc bpc" id="L127" title="1 of 2 branches missed.">                if (!Double.isFinite(z)) return;</span>
+<span class="fc" id="L128">                err = Math.max(err, Math.abs(z - y[i]) / (1 + Math.abs(y[i])));</span>
+<span class="fc bfc" id="L129" title="All 2 branches covered.">                if (err &gt; 2e-5) return;</span>
+            }
+<span class="fc bfc" id="L131" title="All 2 branches covered.">            if (results.stream().noneMatch(r -&gt; r.formula.tree().equals(f.tree()))) results.add(new Hit(f, err));</span>
+<span class="fc" id="L132">        }</span>
+
+        static double[] solve(double[][] columns, double[] target) {
+<span class="pc bpc" id="L135" title="3 of 6 branches missed.">            if (columns.length &gt; 48 || columns.length &gt;= target.length || !finite(target)) return null;</span>
+<span class="fc bfc" id="L136" title="All 4 branches covered.">            for (var c : columns) if (!finite(c)) return null;</span>
+<span class="fc" id="L137">            var w = CenteredLeastSquares.solveUncenteredFullRank(columns, target.clone());</span>
+<span class="pc bpc" id="L138" title="1 of 4 branches missed.">            return w != null &amp;&amp; finite(w) ? w : null;</span>
+        }
+
+<span class="fc" id="L141">        static boolean finite(double[] a) { return Arrays.stream(a).allMatch(Double::isFinite); }</span>
+
+        // An intercept and a small dictionary, with explicit domain checks before QR.
+        void fit(double[] target, List&lt;ScientificFormula&gt; basis, UnaryOperator&lt;ScientificFormula&gt; inverse) {
+<span class="pc bpc" id="L145" title="3 of 6 branches missed.">            if (basis.size() + 2 &gt;= y.length || basis.size() &gt;= 48 || !finite(target)) return;</span>
+<span class="pc bpc" id="L146" title="1 of 2 branches missed.">            if (!reserve(2 + basis.stream().mapToLong(f -&gt; 2L * f.operationCount() + 2).sum())) return;</span>
+<span class="fc" id="L147">            var cols = new double[1 + basis.size()][y.length];</span>
+<span class="fc" id="L148">            Arrays.fill(cols[0], 1);</span>
+<span class="fc bfc" id="L149" title="All 2 branches covered.">            for (int j = 0; j &lt; basis.size(); j++) {</span>
+<span class="fc bfc" id="L150" title="All 2 branches covered.">                for (int i = 0; i &lt; y.length; i++) cols[j + 1][i] = basis.get(j).applyAsDouble(x[i]);</span>
+            }
+<span class="fc" id="L152">            double[] w = solve(cols, target);</span>
+<span class="fc bfc" id="L153" title="All 2 branches covered.">            if (w == null) return;</span>
+<span class="fc" id="L154">            var formula = literal(w[0]);</span>
+<span class="fc bfc" id="L155" title="All 2 branches covered.">            for (int j = 0; j &lt; basis.size(); j++) {</span>
+<span class="fc bfc" id="L156" title="All 2 branches covered.">                if (Math.abs(w[j + 1]) &gt; 1e-10) formula = formula.add(literal(w[j + 1]).multiply(basis.get(j)));</span>
+            }
+<span class="fc" id="L158">            screen(inverse.apply(formula));</span>
+<span class="fc" id="L159">        }</span>
+
+        List&lt;Jet&gt; jets(double[] values) {
+<span class="fc" id="L162">            var out = new ArrayList&lt;Jet&gt;();</span>
+<span class="pc bpc" id="L163" title="1 of 2 branches missed.">            if (!reserve(32)) return out;</span>
+<span class="fc" id="L164">            Integer[] order = new Integer[values.length];</span>
+<span class="fc bfc" id="L165" title="All 2 branches covered.">            for (int i = 0; i &lt; order.length; i++) order[i] = i;</span>
+<span class="fc" id="L166">            Arrays.sort(order, Comparator.comparingDouble(i -&gt; values[i]));</span>
+<span class="fc" id="L167">            int size = Math.min(40, values.length / 2);</span>
+<span class="pc bpc" id="L168" title="1 of 4 branches missed.">            for (int k = 0; k &lt; 9 &amp;&amp; reserve(100); k++) {</span>
+<span class="fc" id="L169">                int start = k * (order.length - size) / 8;</span>
+<span class="fc" id="L170">                double[] u = new double[size], z = new double[size];</span>
+<span class="fc bfc" id="L171" title="All 2 branches covered.">                for (int j = 0; j &lt; size; j++) {</span>
+<span class="fc" id="L172">                    int i = order[start + j];</span>
+<span class="fc" id="L173">                    u[j] = values[i];</span>
+<span class="fc" id="L174">                    z[j] = y[i];</span>
+                }
+<span class="fc" id="L176">                LocalPowerSeries.fit(u, z, Math.min(12, size - 3)).ifPresent(s -&gt; {</span>
+<span class="fc" id="L177">                    double[] c = s.coefficients();</span>
+<span class="fc" id="L178">                    double slope = c[1] / s.radius();</span>
+<span class="pc bpc" id="L179" title="1 of 2 branches missed.">                    if (Double.isFinite(slope)) out.add(new Jet(s.center(), c[0], slope));</span>
+<span class="fc" id="L180">                });</span>
+            }
+<span class="fc" id="L182">            return out;</span>
+        }
+
+        // Hermite constraints on a single rational function at all local centers.
+        // P - y(Q-1) = y and P' - y'(Q-1) - yQ' = y', with Q(0)=1.
+        void centers(ScientificFormula v, List&lt;Jet&gt; jets) {
+<span class="fc bfc" id="L188" title="All 2 branches covered.">            for (int m = 0; m &lt;= 3; m++) {</span>
+<span class="fc bfc" id="L189" title="All 2 branches covered.">                for (int n = 1; n &lt;= 3; n++) {</span>
+<span class="pc bpc" id="L190" title="1 of 2 branches missed.">                    if (!reserve(40)) return;</span>
+<span class="fc" id="L191">                    double[][] cols = new double[m + 1 + n][2 * jets.size()];</span>
+<span class="fc" id="L192">                    double[] rhs = new double[2 * jets.size()];</span>
+<span class="fc bfc" id="L193" title="All 2 branches covered.">                    for (int j = 0; j &lt; jets.size(); j++) {</span>
+<span class="fc" id="L194">                        Jet t = jets.get(j);</span>
+<span class="fc" id="L195">                        rhs[2*j] = t.y;</span>
+<span class="fc" id="L196">                        rhs[2*j+1] = t.slope;</span>
+<span class="fc" id="L197">                        cols[0][2*j] = 1;</span>
+<span class="fc bfc" id="L198" title="All 2 branches covered.">                        for (int k = 1; k &lt;= Math.max(m,n); k++) {</span>
+<span class="fc" id="L199">                            double p = Math.pow(t.x,k), dp = k * Math.pow(t.x,k-1);</span>
+<span class="fc bfc" id="L200" title="All 2 branches covered.">                            if (k &lt;= m) {</span>
+<span class="fc" id="L201">                                cols[k][2*j] = p;</span>
+<span class="fc" id="L202">                                cols[k][2*j+1] = dp;</span>
+                            }
+<span class="fc bfc" id="L204" title="All 2 branches covered.">                            if (k &lt;= n) {</span>
+<span class="fc" id="L205">                                cols[m+k][2*j] = -t.y*p;</span>
+<span class="fc" id="L206">                                cols[m+k][2*j+1] = -t.slope*p-t.y*dp;</span>
+                            }
+                        }
+                    }
+<span class="fc" id="L210">                    var w = solve(cols, rhs);</span>
+<span class="fc bfc" id="L211" title="All 2 branches covered.">                    if (w == null) continue;</span>
+<span class="fc" id="L212">                    double[] q = Arrays.copyOfRange(w, m, w.length);</span>
+<span class="fc" id="L213">                    q[0] = 1;</span>
+<span class="fc" id="L214">                    screen(ScientificFormula.horner(v, Arrays.copyOf(w,m+1)).divide(ScientificFormula.horner(v,q)));</span>
+                }
+            }
+<span class="fc" id="L217">        }</span>
+
+        // Search (k+1)c[k+1] = (a+b*k)c[k] and the stride-two factorial law.
+        // Skip k=0 so an unknown additive offset does not bias the recurrence.
+        void coefficients(ScientificFormula v, int axis, LocalPowerSeries s) {
+<span class="pc bpc" id="L222" title="1 of 2 branches missed.">            if (!reserve(60)) return;</span>
+<span class="fc" id="L223">            double[] c = s.coefficients();</span>
+<span class="fc" id="L224">            var t = ScientificFormula.normalizedInput(axis, s.center(), s.radius());</span>
+<span class="fc" id="L225">            double[][] cols = new double[2][6];</span>
+<span class="fc" id="L226">            double[] rhs = new double[6];</span>
+<span class="fc bfc" id="L227" title="All 2 branches covered.">            for (int k = 1; k &lt;= 6; k++) {</span>
+<span class="fc" id="L228">                cols[0][k-1] = c[k];</span>
+<span class="fc" id="L229">                cols[1][k-1] = k*c[k];</span>
+<span class="fc" id="L230">                rhs[k-1] = (k+1)*c[k+1];</span>
+            }
+<span class="fc" id="L232">            double[] law = solve(new double[][]{cols[0].clone(), cols[1]}, rhs);</span>
+<span class="pc bpc" id="L233" title="1 of 2 branches missed.">            if (law != null) {</span>
+<span class="fc" id="L234">                double a = law[0], b = law[1];</span>
+<span class="fc" id="L235">                var base = literal(1).subtract(literal(b).multiply(t));</span>
+<span class="pc bpc" id="L236" title="1 of 2 branches missed.">                if (Math.abs(b) &lt; 1e-6) fit(y,List.of(literal(a).multiply(t).exp()),UnaryOperator.identity());</span>
+<span class="pc bpc" id="L237" title="1 of 2 branches missed.">                else if (Math.abs(a) &lt; 1e-6) fit(y,List.of(base.log()),UnaryOperator.identity());</span>
+<span class="pc bpc" id="L238" title="1 of 2 branches missed.">                else if (Double.isFinite(a/b)) fit(y,List.of(base.pow(literal(-a/b))),UnaryOperator.identity());</span>
+            }
+<span class="fc bfc" id="L240" title="All 2 branches covered.">            for (int k = 1; k &lt;= 6; k++) rhs[k-1] = (k+2)*(k+1)*c[k+2];</span>
+<span class="fc" id="L241">            var two = solve(new double[][]{cols[0]}, rhs);</span>
+<span class="pc bpc" id="L242" title="1 of 2 branches missed.">            if (two == null) return;</span>
+<span class="fc" id="L243">            var phase = literal(Math.sqrt(Math.abs(two[0]))).multiply(t);</span>
+<span class="fc bfc" id="L244" title="All 2 branches covered.">            if (two[0] &lt; 0) fit(y, List.of(phase.sin(),phase.cos()), UnaryOperator.identity());</span>
+<span class="fc" id="L245">            else fit(y, List.of(phase.exp(),literal(-1).multiply(phase).exp()), UnaryOperator.identity());</span>
+<span class="fc" id="L246">        }</span>
+
+        void differential(ScientificFormula v, List&lt;Jet&gt; jets) {
+<span class="pc bpc" id="L249" title="1 of 2 branches missed.">            if (!reserve(60)) return;</span>
+<span class="fc" id="L250">            int n = jets.size();</span>
+<span class="fc" id="L251">            var z = jets.stream().mapToDouble(Jet::y).toArray();</span>
+<span class="fc" id="L252">            var slope = jets.stream().mapToDouble(Jet::slope).toArray();</span>
+<span class="fc" id="L253">            var square = Arrays.stream(z).map(a -&gt; a*a).toArray();</span>
+<span class="fc" id="L254">            var one = new double[n];</span>
+<span class="fc" id="L255">            Arrays.fill(one, 1);</span>
+            // Riccati subfamilies with known closed-form inverses.
+<span class="fc" id="L257">            var law = solve(new double[][]{one, square.clone()}, slope);</span>
+<span class="pc bpc" id="L258" title="1 of 4 branches missed.">            if (law != null &amp;&amp; law[0] * law[1] &lt; 0) {</span>
+<span class="fc" id="L259">                double amp = Math.sqrt(-law[0]/law[1]);</span>
+<span class="fc" id="L260">                double rate = law[0]/amp;</span>
+<span class="pc bpc" id="L261" title="2 of 4 branches missed.">                if (Double.isFinite(amp) &amp;&amp; Double.isFinite(rate)) {</span>
+<span class="fc" id="L262">                    double shift = 0;</span>
+<span class="fc" id="L263">                    boolean valid = true;</span>
+<span class="fc bfc" id="L264" title="All 2 branches covered.">                    for (Jet t : jets) {</span>
+<span class="pc bpc" id="L265" title="1 of 2 branches missed.">                        if (Math.abs(t.y) &gt;= amp) { valid = false; break; }</span>
+<span class="fc" id="L266">                        shift += .5 * Math.log((amp+t.y)/(amp-t.y)) - rate*t.x;</span>
+<span class="fc" id="L267">                    }</span>
+<span class="pc bpc" id="L268" title="2 of 4 branches missed.">                    if (valid &amp;&amp; Double.isFinite(shift)) {</span>
+<span class="fc" id="L269">                        screen(literal(amp).multiply(literal(rate).multiply(v).add(literal(shift/n)).tanh()));</span>
+                    }
+                }
+            }
+<span class="fc" id="L273">            law = solve(new double[][]{z.clone(),square}, slope);</span>
+<span class="pc bpc" id="L274" title="1 of 4 branches missed.">            if (law != null &amp;&amp; law[0] != 0) {</span>
+<span class="fc" id="L275">                double b = law[1]/law[0], c = 0;</span>
+<span class="fc bfc" id="L276" title="All 2 branches covered.">                for (Jet t : jets) c += (1/t.y+b)*Math.exp(law[0]*t.x);</span>
+<span class="pc bpc" id="L277" title="2 of 4 branches missed.">                if (Double.isFinite(c) &amp;&amp; Double.isFinite(b)) {</span>
+<span class="fc" id="L278">                    screen(literal(1).divide(literal(c/n).multiply(literal(-law[0]).multiply(v).exp())</span>
+<span class="fc" id="L279">                            .subtract(literal(b))));</span>
+                }
+            }
+            // y'=(a+b*x+c*x^2)y. Integrate the fitted variable coefficient.
+<span class="fc" id="L283">            double[] first = new double[n], second = new double[n];</span>
+<span class="fc bfc" id="L284" title="All 2 branches covered.">            for (int i = 0; i &lt; n; i++) {</span>
+<span class="fc" id="L285">                first[i] = jets.get(i).x*z[i];</span>
+<span class="fc" id="L286">                second[i] = jets.get(i).x*first[i];</span>
+            }
+<span class="fc" id="L288">            law = solve(new double[][]{z,first,second}, slope);</span>
+<span class="pc bpc" id="L289" title="1 of 2 branches missed.">            if (law == null) return;</span>
+<span class="fc" id="L290">            var exponent = ScientificFormula.horner(v, new double[]{0,law[0],law[1]/2,law[2]/3});</span>
+<span class="fc" id="L291">            fit(y,List.of(exponent.exp()),UnaryOperator.identity());</span>
+<span class="fc" id="L292">        }</span>
+
+        // Regress the derived observations against a small integrable dictionary
+        // and estimate the missing integration constant on the original samples.
+        void derivative(ScientificFormula v, List&lt;Jet&gt; jets) {
+<span class="pc bpc" id="L297" title="1 of 2 branches missed.">            if (!reserve(40)) return;</span>
+<span class="fc" id="L298">            var slope = jets.stream().mapToDouble(Jet::slope).toArray();</span>
+<span class="fc" id="L299">            double[] ones = new double[jets.size()];</span>
+<span class="fc" id="L300">            Arrays.fill(ones, 1);</span>
+<span class="fc" id="L301">            var bell = jets.stream().mapToDouble(t -&gt; 1/(1+t.x*t.x)).toArray();</span>
+<span class="fc" id="L302">            var w = solve(new double[][]{ones,bell}, slope);</span>
+<span class="pc bpc" id="L303" title="1 of 2 branches missed.">            if (w == null) return;</span>
+<span class="fc" id="L304">            var primitive = literal(w[0]).multiply(v).add(literal(w[1]).multiply(v.atan()));</span>
+<span class="fc" id="L305">            fit(y,List.of(primitive),UnaryOperator.identity());</span>
+<span class="fc" id="L306">        }</span>
+
+        List&lt;ScientificFormula&gt; quadratic() {
+<span class="fc" id="L309">            List&lt;ScientificFormula&gt; basis = new ArrayList&lt;&gt;();</span>
+<span class="fc bfc" id="L310" title="All 2 branches covered.">            for (int i = 0; i &lt; d; i++) {</span>
+<span class="fc" id="L311">                basis.add(input(i));</span>
+<span class="fc bfc" id="L312" title="All 2 branches covered.">                for (int j = i; j &lt; d; j++) basis.add(input(i).multiply(input(j)));</span>
+            }
+<span class="fc" id="L314">            return basis;</span>
+        }
+
+        // Strip an invertible outer operation, solve the inner expression and
+        // rebuild the original tree. Square roots require one consistent sign.
+        void decompose() {
+<span class="pc bpc" id="L320" title="1 of 2 branches missed.">            if (!reserve(12)) return;</span>
+<span class="fc" id="L321">            var basis = quadratic();</span>
+<span class="fc" id="L322">            double[] exponentiated = Arrays.stream(y).map(Math::exp).toArray();</span>
+<span class="fc" id="L323">            fit(exponentiated, basis, ScientificFormula::log);</span>
+<span class="pc bpc" id="L324" title="2 of 8 branches missed.">            if (Arrays.stream(y).allMatch(z -&gt; z &gt;= 0) || Arrays.stream(y).allMatch(z -&gt; z &lt;= 0)) {</span>
+<span class="fc bfc" id="L325" title="All 2 branches covered.">                boolean negative = Arrays.stream(y).anyMatch(z -&gt; z &lt; 0);</span>
+<span class="fc" id="L326">                fit(Arrays.stream(y).map(z -&gt; z*z).toArray(), basis,</span>
+<span class="fc bfc" id="L327" title="All 2 branches covered.">                        f -&gt; negative ? literal(-1).multiply(f.sqrt()) : f.sqrt());</span>
+            }
+<span class="fc bfc" id="L329" title="All 2 branches covered.">            for (int i = 0; i &lt; d; i++) {</span>
+<span class="fc" id="L330">                var more = new ArrayList&lt;&gt;(basis);</span>
+<span class="fc" id="L331">                var v = input(i);</span>
+<span class="fc" id="L332">                more.add(v.sin());</span>
+<span class="fc" id="L333">                more.add(v.cos());</span>
+<span class="fc" id="L334">                fit(exponentiated, more, ScientificFormula::log);</span>
+<span class="fc" id="L335">                fit(y, more, UnaryOperator.identity());</span>
+            }
+<span class="fc" id="L337">        }</span>
+
+        // The inverse stack maps a solution of a child problem back to y.
+        // Quotients are tried only at the root. This bounds the tree to O(d).
+        void recurse(double[] target, int depth, UnaryOperator&lt;ScientificFormula&gt; inverse) {
+<span class="pc bpc" id="L342" title="2 of 4 branches missed.">            if (!reserve(8) || !finite(target)) return;</span>
+<span class="fc bfc" id="L343" title="All 2 branches covered.">            if (depth &gt; 0) {</span>
+<span class="fc" id="L344">                fit(target, quadratic(), inverse);</span>
+<span class="fc" id="L345">                var affine = new ArrayList&lt;ScientificFormula&gt;();</span>
+<span class="fc bfc" id="L346" title="All 2 branches covered.">                for (int j = 0; j &lt; d; j++) affine.add(input(j));</span>
+<span class="fc" id="L347">                fit(target, affine, inverse);</span>
+            }
+<span class="fc bfc" id="L349" title="All 2 branches covered.">            if (depth == 2) return;</span>
+<span class="fc bfc" id="L350" title="All 8 branches covered.">            if (Arrays.stream(target).allMatch(z -&gt; z &gt; 0) || Arrays.stream(target).allMatch(z -&gt; z &lt; 0)) {</span>
+<span class="fc bfc" id="L351" title="All 2 branches covered.">                boolean negative = target[0] &lt; 0;</span>
+<span class="fc" id="L352">                recurse(Arrays.stream(target).map(z -&gt; Math.log(Math.abs(z))).toArray(), depth+1,</span>
+<span class="fc bfc" id="L353" title="All 2 branches covered.">                        f -&gt; inverse.apply(negative ? literal(-1).multiply(f.exp()) : f.exp()));</span>
+            }
+<span class="fc bfc" id="L355" title="All 2 branches covered.">            if (depth != 0) return;</span>
+<span class="pc bpc" id="L356" title="2 of 4 branches missed.">            if (Arrays.stream(target).allMatch(z -&gt; z != 0)) {</span>
+<span class="fc" id="L357">                recurse(Arrays.stream(target).map(z -&gt; 1/z).toArray(), 1, f -&gt; literal(1).divide(f));</span>
+            }
+<span class="pc bpc" id="L359" title="1 of 4 branches missed.">            for (int j = 0; j &lt; d &amp;&amp; reserve(4); j++) {</span>
+<span class="fc" id="L360">                var v = input(j);</span>
+<span class="fc" id="L361">                double[] divided = new double[y.length], product = new double[y.length];</span>
+<span class="fc bfc" id="L362" title="All 2 branches covered.">                for (int i = 0; i &lt; y.length; i++) {</span>
+<span class="fc" id="L363">                    divided[i] = target[i]/x[i][j];</span>
+<span class="fc" id="L364">                    product[i] = target[i]*x[i][j];</span>
+                }
+<span class="fc" id="L366">                recurse(divided, 1, f -&gt; v.multiply(f));</span>
+<span class="fc" id="L367">                recurse(product, 1, f -&gt; f.divide(v));</span>
+            }
+<span class="fc" id="L369">        }</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

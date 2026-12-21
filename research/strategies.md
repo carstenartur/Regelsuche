@@ -348,8 +348,133 @@ beschreiben die Herkunft; sie begründen keinen weiteren allgemeinen Ausbau.
 - **Befund.** Die gezielten Portfolio-, Codec- und CLI-Kontrollen prüfen echte Aufrufe aller fünf Quellen, kanonischen Transport, lokale Abschaltung und gruppierte Datengrenzen. Eine gegen den ursprünglichen Codec erzeugte v1-Fixture bleibt bytegleich. Die unabhängige Reviewprobe bestätigt zusätzlich 1.003 unveränderte Bytes eines nichtleeren v1-Berichts einschließlich Generatorbelegen und verbrauchter Arbeit. Die frühere Qualitätsbelege der einzelnen Quellen werden nicht zu einem neuen gemeinsamen Leistungswert addiert.
 - **Folgerung.** Explizite optionale Integration. Das neue Portfolio besitzt ein gemeinsames Fitlimit von 150 Millionen Knotenbewertungen; lokale Vorverarbeitungseinheiten bleiben getrennt. Bestehende `none`- und `bidirectional`-Standards ändern sich nicht. Größere Strukturgrenzen und zusätzliche Quellen benötigen eigene Qualitäts- und Kostenvergleiche.
 
-- [`EquationProviderPortfolio.java`](../../regelsuche-discovery/src/main/java/de/regelsuche/discovery/scientific/EquationProviderPortfolio.java#L27) <!-- strategy-code: regelsuche-discovery/src/main/java/de/regelsuche/discovery/scientific/EquationProviderPortfolio.java | public record EquationProviderPortfolio(List<Entry> entries, EquationCandidateWorkBudget budget) -->
+- [`EquationProviderPortfolio.java`](../../regelsuche-discovery/src/main/java/de/regelsuche/discovery/scientific/EquationProviderPortfolio.java#L39) <!-- strategy-code: regelsuche-discovery/src/main/java/de/regelsuche/discovery/scientific/EquationProviderPortfolio.java | public record EquationProviderPortfolio(List<Entry> entries, EquationCandidateWorkBudget budget) -->
 - [`EquationProviderPortfolioTest.java`](../../regelsuche-discovery/src/test/java/de/regelsuche/discovery/scientific/EquationProviderPortfolioTest.java#L27) <!-- strategy-code: regelsuche-discovery/src/test/java/de/regelsuche/discovery/scientific/EquationProviderPortfolioTest.java | class EquationProviderPortfolioTest { -->
+
+## Strukturrekonstruktion aus lokalen Reihen und gemischten Ableitungen
+
+- **Hypothese.** Eine lokale Reihe kann die Form einer Gleichung eingrenzen, bevor die gemeinsame Parameterschätzung und Validierung beginnen.
+- **Umsetzungsstand.** Der optionale Anbieter `structure-reconstruction` kombiniert Chebyshev-Approximation, Padé, Zweigpunkte, eine Koeffizientenrekursion, Gitterfolgen und mehrdimensionale lokale Modelle. Die bisherigen Profile bleiben unverändert.
+- **Befund.** Im [gepaarten Versuch](structure-reconstruction-20261220/README.md) mit dem breiten Suchprofil steigt die Zahl strenger Treffer auf rauschfreien synthetischen Fällen von 43 auf 48 von 60. Bei 20 Fällen mit Trainingsrauschen besteht keine Variante. Auf 64 weiteren öffentlichen ERBench-Familien lösen beide Varianten dieselben 38 von 128 Fällen.
+- **Folgerung.** Nur explizit zuschalten. Eine bessere Anpassung auf den Trainingsdaten kann eine korrekte Extrapolation verdrängen.
+
+- [`LocalPowerSeries.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/LocalPowerSeries.java#L11) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/LocalPowerSeries.java | public record LocalPowerSeries(double center, double radius, double[] coefficients) { -->
+- [`LocalQuadratic.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/LocalQuadratic.java#L11) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/LocalQuadratic.java | public final class LocalQuadratic { -->
+- [`StructureReconstructionCandidates.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/StructureReconstructionCandidates.java#L19) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/StructureReconstructionCandidates.java | public final class StructureReconstructionCandidates implements EquationCandidateProvider { -->
+- [`StructureReconstructionCandidatesTest.java`](../../regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/StructureReconstructionCandidatesTest.java#L15) <!-- strategy-code: regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/StructureReconstructionCandidatesTest.java | class StructureReconstructionCandidatesTest { -->
+
+## Suche auf lokalen Koeffizienten und transformierten Beobachtungen
+
+- **Hypothese.** Mehrere lokale Reihen, geschätzte Differentialgesetze und umkehrbare Transformationen können bisher fehlende Formeln liefern.
+- **Umsetzungsstand.** `recursive-structure` ergänzt fünf einzeln prüfbare Verfahren als optionale Quelle für die gemeinsame Anpassung.
+- **Befund.** Im [gepaarten Versuch](recursive-structure-20261220/README.md) erreicht die zusätzliche Quelle isoliert 33 von 45 rauschfreien synthetischen Fällen nach Validierung. Bei den 444 früheren Fehlschlägen findet sie einen Treffer, den die Vergleichsvariante bereits löst.
+- **Folgerung.** Die Quelle bleibt optional. Die isolierte Rangliste genügt für eine Aussage zur Endauswahl nicht.
+
+- [`RecursiveStructureCandidates.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/RecursiveStructureCandidates.java#L23) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/RecursiveStructureCandidates.java | public final class RecursiveStructureCandidates implements EquationCandidateProvider { -->
+- [`RecursiveStructureCandidatesTest.java`](../../regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/RecursiveStructureCandidatesTest.java#L13) <!-- strategy-code: regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/RecursiveStructureCandidatesTest.java | class RecursiveStructureCandidatesTest { -->
+
+## Verschachtelte mehrdimensionale Zerlegung und Umkehrketten
+
+- **Hypothese.** Der Fehler einer nur teilweise invertierten Antwort ist ein unzuverlässiges Ausschlusskriterium. Getrennte Suchpfade und eine systematische Suche nach äußeren Funktionsketten könnten zusätzliche innere Formeln erreichen.
+- **Umsetzungsstand.** Die optionalen Quellen `nested-decomposition` und `nested-chains` rekonstruieren portable Formelbäume auf der ursprünglichen Antwortskala.
+- **Befund.** Im [gepaarten Versuch](nested-decomposition-20261221/README.md) liefert die getrennte Suche bei den 444 bisherigen Problemfällen sieben passende Rohvorschläge auf Fallebene. Nach dem gemeinsamen Fit bleiben fünf Fälle. Die Kettensuche erreicht auf einem zusätzlichen synthetischen Test auch sieben äußere Operationen.
+- **Folgerung.** Beide Verfahren bleiben explizit zuschaltbar. Die Tiefenangabe begrenzt die Suche und garantiert keine vollständige Zerlegung.
+
+- [`NestedDecompositionCandidates.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/NestedDecompositionCandidates.java#L23) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/NestedDecompositionCandidates.java | public final class NestedDecompositionCandidates implements EquationCandidateProvider { -->
+- [`NestedDecompositionCandidatesTest.java`](../../regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/NestedDecompositionCandidatesTest.java#L15) <!-- strategy-code: regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/NestedDecompositionCandidatesTest.java | class NestedDecompositionCandidatesTest { -->
+
+## Gekoppelte Teilbäume und Stabilität am Rand
+
+- **Hypothese.** Zwei unabhängig transformierte Eingangsblöcke können gemeinsam vor einer äußeren Funktion rekonstruiert werden. Eine Prüfung jenseits der beobachteten Achsenextrema kann explosive Fortsetzungen erkennen.
+- **Umsetzungsstand.** `coupled-subtrees` sucht gewichtete Summen und Produkte, auch bei gemeinsamen Variablen. `guarded-decomposition` aktiviert dieselbe Bereichsprüfung für die gemischte Zerlegung.
+- **Befund.** Im [Vergleich gegen #1769](coupled-subtrees-20261221/README.md) erzeugte die isolierte Teilbaumsuche für 11 der 444 Fälle Vorschläge ohne externen Schwellentreffer. Die abschließende Bereichsprüfung verwarf in 13 Fällen Vorschläge und erhielt alle sieben Fälle mit passenden Rohformeln. Die kombinierte Auswahl steigt auf gezielten Paaren von 7 auf 28 aus 32. Auf 128 neuen ERBench-Ziehungen steigt sie allein durch die Stabilitätsvariante von 57 auf 58.
+- **Folgerung.** Beide Quellen bleiben optional. Starke echte Wachstumsraten können ebenfalls abgewiesen werden.
+
+- [`CoupledSubtreeCandidates.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/CoupledSubtreeCandidates.java#L20) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/CoupledSubtreeCandidates.java | public final class CoupledSubtreeCandidates implements EquationCandidateProvider { -->
+- [`CoupledSubtreeCandidatesTest.java`](../../regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/CoupledSubtreeCandidatesTest.java#L13) <!-- strategy-code: regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/CoupledSubtreeCandidatesTest.java | class CoupledSubtreeCandidatesTest { -->
+
+## Rekursive Zweige mit freien inneren Koeffizienten
+
+- **Hypothese.** Eine Verzweigung kann erst zusammen mit ihrem Folgeausdruck einen messbaren Teil des Restfehlers erklären.
+- **Umsetzungsstand.** `recursive-branches` bestimmt innere und äußere Gewichte gemeinsam und erprobt zusätzliche Funktionen früherer Zweige. Eine gemeinsame Projektion prüft je zwei aufeinanderfolgende Ebenen vor dem Verwerfen.
+- **Befund.** In der [Untersuchung](https://github.com/carstenartur/Regelsuche/blob/0c9d36efa6de832c5f5d218fd044be9c12858eca/docs/research/recursive-branches-20261221/README.md) erzeugt der Anbieter in einer abschließenden Stichprobe mit zwei abhängigen Erweiterungen für drei von 24 Fällen einen passenden Rohkandidaten.
+- **Folgerung.** Die Grammatik ist begrenzt. Die Quelle bleibt explizit zuschaltbar.
+
+- [`RecursiveBranchCandidates.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/RecursiveBranchCandidates.java#L21) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/RecursiveBranchCandidates.java | public final class RecursiveBranchCandidates implements EquationCandidateProvider { -->
+- [`RecursiveBranchCandidatesTest.java`](../../regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/RecursiveBranchCandidatesTest.java#L13) <!-- strategy-code: regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/RecursiveBranchCandidatesTest.java | class RecursiveBranchCandidatesTest { -->
+
+## Produkte, freie Verschiebungen und Messrauschen
+
+- **Hypothese.** Eine gemeinsame nichtlineare Anpassung beider Faktoren kann unbekannte Argumente samt Ursprüngen finden. Eine zusätzliche Prüfung mit zurückgehaltenen Anpassungszeilen kann bei Messrauschen sinnvolle Kandidaten zulassen.
+- **Umsetzungsstand.** `shifted-factors` prüft Summen und Produkte, schätzt Verschiebungen der Argumente und der Antwort und erprobt eine robuste Nachanpassung. Die gemeinsame Endanpassung bleibt unverändert.
+- **Befund.** In der [Vergleichsmessung](https://github.com/carstenartur/Regelsuche/blob/0c9d36efa6de832c5f5d218fd044be9c12858eca/docs/research/shifted-factors-20261221/README.md) entsteht kein zusätzlicher Treffer auf 444 historischen und 96 neuen ERBench-Fällen. Vor der rekursiven Suche gewinnt die Quelle 27 synthetische Treffer, verdrängt jedoch 31 von 47 früheren Erfolgen. Mit doppeltem Generierungsbudget und später Ausführung bleiben alle 47 erhalten.
+- **Folgerung.** Die Quelle bleibt optional. Vor einer Standardaktivierung muss die Budgetverteilung bei gleichen Kosten geprüft werden.
+
+- [`ShiftedFactorCandidates.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/ShiftedFactorCandidates.java#L21) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/ShiftedFactorCandidates.java | public final class ShiftedFactorCandidates implements EquationCandidateProvider { -->
+- [`ShiftedFactorCandidatesTest.java`](../../regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/ShiftedFactorCandidatesTest.java#L13) <!-- strategy-code: regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/ShiftedFactorCandidatesTest.java | class ShiftedFactorCandidatesTest { -->
+
+## Adaptive Entscheidung über den Ausbau von Teilbäumen
+
+- **Hypothese.** Der Anpassungsfehler der Eltern kann anzeigen, wann das verbleibende Budget eher für verschobene Faktoren genutzt werden sollte.
+- **Umsetzungsstand.** `adaptive-branches` prüft zunächst Brüche und quadratische Wechselwirkungen zweier transformierter Merkmale. Danach folgt bei Bedarf die fehlerabhängige Entscheidung zwischen Ausbau und Wechsel.
+- **Befund.** Im [Vergleich](https://github.com/carstenartur/Regelsuche/blob/0c9d36efa6de832c5f5d218fd044be9c12858eca/docs/research/adaptive-20261221/README.md) werden acht von acht neuen Produktfällen gelöst. Unter den 96 neuen ERBench-Ziehungen bleibt die Auswahl bei 50 Treffern.
+- **Folgerung.** Die Strategie bleibt optional. Extrapolation und Verlust früherer Treffer sind bei jeder Änderung der Reihenfolge separat zu prüfen.
+
+- [`AdaptiveBranchCandidates.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/AdaptiveBranchCandidates.java#L14) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/AdaptiveBranchCandidates.java | public final class AdaptiveBranchCandidates implements EquationCandidateProvider { -->
+- [`AdaptiveBranchCandidatesTest.java`](../../regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/AdaptiveBranchCandidatesTest.java#L11) <!-- strategy-code: regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/AdaptiveBranchCandidatesTest.java | class AdaptiveBranchCandidatesTest { -->
+
+## Mehrdeutige Phasen und drei gekoppelte Blöcke
+
+- **Hypothese.** Mehrere Umkehrzweige und ein gemeinsam bestimmter Nenner können zusätzliche Formelstrukturen erschließen.
+- **Umsetzungsstand.** `phase-blocks` prüft zwei freie Phasenkoeffizienten und faktorisierbare Zähler über einem dritten Block.
+- **Befund.** Die [isolierte Prüfung](phase-blocks-20261221/README.md) liefert 56 von 96 synthetischen Treffern und keinen der 444 historischen Fälle. Im gemeinsamen Vergleich steigen die synthetischen Treffer von 48 auf 64. Auf den historischen Fällen bleiben beide Varianten bei 10.
+- **Folgerung.** Nur explizit zuschalten. Eine Verbesserung über das gesamte Spektrum ist nicht belegt.
+
+- [`PhaseBlockCandidates.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/PhaseBlockCandidates.java#L13) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/PhaseBlockCandidates.java | public final class PhaseBlockCandidates implements EquationCandidateProvider { -->
+- [`PhaseBlockCandidatesTest.java`](../../regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/PhaseBlockCandidatesTest.java#L11) <!-- strategy-code: regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/PhaseBlockCandidatesTest.java | class PhaseBlockCandidatesTest { -->
+
+## Gemeinsame Blockgleichungen und familienweise Kandidatenauswahl
+
+- **Hypothese.** Eine aus früheren Treffern gelernte Reihenfolge kann bei fester Arbeit mehr passende Teilbäume erreichen. Die Auswahl soll den besten Validierungskandidaten vor der Kürzung berücksichtigen.
+- **Umsetzungsstand.** `joint-blocks` bestimmt zwei affine Blöcke über eine gemeinsame Gleichung. FamilyShortlist prüft den vollständigen Rang und reserviert Plätze je Modellfamilie.
+- **Befund.** Der [Paarvergleich](joint-grammar-20261221/README.md) trennt Auswahl, Grammatiktransfer und Kandidatengewinn.
+- **Folgerung.** Beide Verfahren bleiben explizit zuschaltbar. Häufigkeiten dürfen nur aus unabhängigen früheren Aufgaben stammen.
+
+- [`JointBlockCandidates.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/JointBlockCandidates.java#L16) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/JointBlockCandidates.java | public final class JointBlockCandidates implements EquationCandidateProvider { -->
+- [`JointBlockCandidatesTest.java`](../../regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/JointBlockCandidatesTest.java#L11) <!-- strategy-code: regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/JointBlockCandidatesTest.java | class JointBlockCandidatesTest { -->
+- [`FamilyShortlist.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/FamilyShortlist.java#L10) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/FamilyShortlist.java | public record FamilyShortlist(List<RankedEquation> entries, RankedEquation selected, int eligibleFamilies) { -->
+
+## Adaptive Inverssuche mit alternativen Zweigen
+
+- **Hypothese.** Wiederverwendete Projektionen erlauben mehr Teilbaumpaare und eine robuste Gewichtung berücksichtigt die Fehlerverstärkung einer Umkehrung.
+- **Umsetzungsstand.** `adaptive-inverse` prüft unbekannte Summanden und Faktoren, alternative Zweige und lokal gewichtete Fits.
+- **Befund.** Der [Paarvergleich](https://github.com/carstenartur/Regelsuche/blob/0c9d36efa6de832c5f5d218fd044be9c12858eca/docs/research/adaptive-inverse-20261221/README.md) trennt externe Treffer, Fehler und isolierte Beiträge.
+- **Folgerung.** Die Strategie bleibt optional. Bereichsproben und die Validierung auf zurückgehaltenen Daten bleiben erforderlich.
+
+- [`AdaptiveInverseCandidates.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/AdaptiveInverseCandidates.java#L14) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/AdaptiveInverseCandidates.java | public final class AdaptiveInverseCandidates implements EquationCandidateProvider { -->
+- [`AdaptiveInverseCandidatesTest.java`](../../regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/AdaptiveInverseCandidatesTest.java#L10) <!-- strategy-code: regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/AdaptiveInverseCandidatesTest.java | class AdaptiveInverseCandidatesTest { -->
+
+## Rekursive Eingaben und inverse Zielpfade
+
+- **Hypothese.** Umkehrbare äußere Operationen können eine nichtlineare Suche auf ein lineares Koeffizientenproblem reduzieren.
+- **Umsetzungsstand.** `inverse-tree` kombiniert zwei rekursiv erzeugte Eingaben, quadratische Terme, inverse Pfade und alternative Klammerungen.
+- **Befund.** Der [Paarvergleich](https://github.com/carstenartur/Regelsuche/blob/0c9d36efa6de832c5f5d218fd044be9c12858eca/docs/research/inverse-tree-20261221/README.md) trennt Kandidatengewinn und Auswahl.
+- **Folgerung.** Nur explizit zuschalten. Der Hauptzweig einer Umkehrfunktion deckt keine beliebigen Verzweigungen ab.
+
+- [`InverseTreeCandidates.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/InverseTreeCandidates.java#L14) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/InverseTreeCandidates.java | public final class InverseTreeCandidates implements EquationCandidateProvider { -->
+- [`InverseTreeCandidatesTest.java`](../../regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/InverseTreeCandidatesTest.java#L10) <!-- strategy-code: regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/InverseTreeCandidatesTest.java | class InverseTreeCandidatesTest { -->
+
+## Rekursive Nenner und Extrapolation
+
+- **Hypothese.** Zusätzliche Nennerterme können fehlende Kandidaten liefern. Die Prüfung mehrerer innerer Bereiche und äußerer Fortsetzungen soll zwischen ähnlich passenden Formeln unterscheiden.
+- **Umsetzungsstand.** `recursive-denominator` erzeugt gekoppelten Zähler und Nenner. `ExtrapolationAudit` untersucht Wiederanpassung, Wachstum, mögliche Pole und Uneinigkeit der Vorhersagen.
+- **Befund.** Im [Vergleich](https://github.com/carstenartur/Regelsuche/blob/0c9d36efa6de832c5f5d218fd044be9c12858eca/docs/research/extrapolation-20261221/README.md) steigen die synthetischen Treffer von 20 auf 66. Alle drei zusätzlichen ERBench-Treffer entstehen schon bei der einfachen Validierungsauswahl.
+- **Folgerung.** Beide Komponenten bleiben optional. Numerische Proben allein belegen keine Identität.
+
+- [`RecursiveDenominatorCandidates.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/RecursiveDenominatorCandidates.java#L14) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/RecursiveDenominatorCandidates.java | public final class RecursiveDenominatorCandidates implements EquationCandidateProvider { -->
+- [`RecursiveDenominatorCandidatesTest.java`](../../regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/RecursiveDenominatorCandidatesTest.java#L10) <!-- strategy-code: regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/RecursiveDenominatorCandidatesTest.java | class RecursiveDenominatorCandidatesTest { -->
+- [`ExtrapolationAudit.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/ExtrapolationAudit.java#L10) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/ExtrapolationAudit.java | public final class ExtrapolationAudit { -->
+- [`ExtrapolationAuditTest.java`](../../regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/ExtrapolationAuditTest.java#L10) <!-- strategy-code: regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/ExtrapolationAuditTest.java | class ExtrapolationAuditTest { -->
 
 ## Anpassungsbasierter Austausch zwischen Formelanbietern
 

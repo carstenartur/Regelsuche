@@ -1,0 +1,12 @@
+--- a/regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/StructureReconstructionCandidates.java
++++ b/regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/StructureReconstructionCandidates.java
+@@ -160,5 +160,8 @@
+             for (int k = 2; k <= 10 && k + 2 < distinct; k++) {
+                 terms.add(input(axis).pow(literal(k)));
+-                if (k >= 3) linear(terms);
++                if (k >= 3) {
++                    var weights = solve(terms, y);
++                    if (weights != null) screen(ScientificFormula.horner(input(axis), weights));
++                }
+             }
+         }

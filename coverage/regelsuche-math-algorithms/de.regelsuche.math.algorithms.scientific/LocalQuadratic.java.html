@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../../jacoco-resources/report.gif" type="image/gif"/><title>LocalQuadratic.java</title><link rel="stylesheet" href="../../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../../index.html" class="el_report">Regelsuche Coverage</a> &gt; <a href="../index.html" class="el_bundle">regelsuche-math-algorithms</a> &gt; <a href="index.source.html" class="el_package">de.regelsuche.math.algorithms.scientific</a> &gt; <span class="el_source">LocalQuadratic.java</span></div><h1>LocalQuadratic.java</h1><pre class="source lang-java linenums">package de.regelsuche.math.algorithms.scientific;
+
+import java.util.Arrays;
+import java.util.Optional;
+
+/**
+ * Local second-order Taylor fit to scattered observations. The weighted design uses
+ * coordinate bandwidths and optional ridge rows for nonconstant terms. A small
+ * mixed derivative is a local separability hint, not a global independence proof.
+ */
+public final class LocalQuadratic {
+    private final double value;
+    private final double[] gradient;
+    private final double[][] hessian;
+
+<span class="fc" id="L16">    private LocalQuadratic(double[] coefficients, double[] width) {</span>
+<span class="fc" id="L17">        value = coefficients[0];</span>
+<span class="fc" id="L18">        gradient = new double[width.length];</span>
+<span class="fc" id="L19">        hessian = new double[width.length][width.length];</span>
+<span class="fc" id="L20">        int k = width.length + 1;</span>
+<span class="fc bfc" id="L21" title="All 2 branches covered.">        for (int j = 0; j &lt; width.length; j++) {</span>
+<span class="fc" id="L22">            gradient[j] = coefficients[j + 1] / width[j];</span>
+<span class="fc bfc" id="L23" title="All 2 branches covered.">            for (int i = j; i &lt; width.length; i++) {</span>
+<span class="fc" id="L24">                double coefficient = coefficients[k++] / width[i] / width[j];</span>
+<span class="fc bfc" id="L25" title="All 2 branches covered.">                hessian[j][i] = hessian[i][j] = i == j ? 2 * coefficient : coefficient;</span>
+            }
+        }
+<span class="fc" id="L28">    }</span>
+
+<span class="fc" id="L30">    public double value() { return value; }</span>
+<span class="fc" id="L31">    public double gradient(int axis) { return gradient[axis]; }</span>
+<span class="fc" id="L32">    public double hessian(int i, int j) { return hessian[i][j]; }</span>
+
+    public static Optional&lt;LocalQuadratic&gt; fit(double[][] x, double[] y, double[] center,
+                                                double[] width, double ridge) {
+<span class="fc" id="L36">        EquationCandidateContext.checkObservations(x, y);</span>
+<span class="fc" id="L37">        int d = x[0].length;</span>
+<span class="pc bpc" id="L38" title="4 of 8 branches missed.">        if (center.length != d || width.length != d || !Double.isFinite(ridge) || ridge &lt; 0</span>
+<span class="pc bpc" id="L39" title="1 of 2 branches missed.">                || !Arrays.stream(center).allMatch(Double::isFinite)</span>
+<span class="pc bpc" id="L40" title="1 of 6 branches missed.">                || !Arrays.stream(width).allMatch(v -&gt; Double.isFinite(v) &amp;&amp; v &gt; 0)) {</span>
+<span class="fc" id="L41">            throw new IllegalArgumentException(&quot;Invalid center, bandwidth or regularization&quot;);</span>
+        }
+<span class="fc" id="L43">        int size = 1 + d + d * (d + 1) / 2;</span>
+<span class="pc bpc" id="L44" title="1 of 2 branches missed.">        if (x.length &lt; size) return Optional.empty();</span>
+<span class="fc bfc" id="L45" title="All 2 branches covered.">        int n = x.length + (ridge &gt; 0 ? size - 1 : 0);</span>
+<span class="fc" id="L46">        double[][] design = new double[size][n];</span>
+<span class="fc" id="L47">        double[] target = new double[n];</span>
+<span class="fc bfc" id="L48" title="All 2 branches covered.">        for (int row = 0; row &lt; x.length; row++) {</span>
+<span class="fc" id="L49">            double distance = 0;</span>
+<span class="fc bfc" id="L50" title="All 2 branches covered.">            for (int j = 0; j &lt; d; j++) {</span>
+<span class="fc" id="L51">                double z = (x[row][j] - center[j]) / width[j];</span>
+<span class="fc" id="L52">                design[j + 1][row] = z;</span>
+<span class="fc" id="L53">                distance += z * z;</span>
+            }
+<span class="pc bpc" id="L55" title="1 of 2 branches missed.">            if (!Double.isFinite(distance)) return Optional.empty();</span>
+<span class="fc" id="L56">            int k = d + 1;</span>
+<span class="fc bfc" id="L57" title="All 2 branches covered.">            for (int j = 0; j &lt; d; j++) {</span>
+<span class="fc bfc" id="L58" title="All 2 branches covered.">                for (int i = j; i &lt; d; i++) design[k++][row] = design[j + 1][row] * design[i + 1][row];</span>
+            }
+<span class="fc" id="L60">            double weight = Math.exp(-0.25 * distance);</span>
+<span class="fc" id="L61">            design[0][row] = 1;</span>
+<span class="fc bfc" id="L62" title="All 2 branches covered.">            for (var col : design) col[row] *= weight;</span>
+<span class="fc" id="L63">            target[row] = weight * y[row];</span>
+        }
+<span class="fc bfc" id="L65" title="All 2 branches covered.">        if (ridge &gt; 0) {</span>
+<span class="fc bfc" id="L66" title="All 2 branches covered.">            for (int j = 1; j &lt; size; j++) design[j][x.length + j - 1] = Math.sqrt(ridge);</span>
+        }
+<span class="fc" id="L68">        double[] fit = CenteredLeastSquares.solveUncenteredFullRank(design, target);</span>
+<span class="pc bpc" id="L69" title="1 of 4 branches missed.">        if (fit == null || !Arrays.stream(fit).allMatch(Double::isFinite)) return Optional.empty();</span>
+<span class="fc" id="L70">        var result = new LocalQuadratic(fit, width);</span>
+<span class="pc bpc" id="L71" title="1 of 4 branches missed.">        for (var row : result.hessian) if (!Arrays.stream(row).allMatch(Double::isFinite)) return Optional.empty();</span>
+<span class="pc bpc" id="L72" title="1 of 2 branches missed.">        return Arrays.stream(result.gradient).allMatch(Double::isFinite) ? Optional.of(result) : Optional.empty();</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

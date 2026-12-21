@@ -1,0 +1,128 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../../jacoco-resources/report.gif" type="image/gif"/><title>LocalPowerSeries.java</title><link rel="stylesheet" href="../../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../../index.html" class="el_report">Regelsuche Coverage</a> &gt; <a href="../index.html" class="el_bundle">regelsuche-math-algorithms</a> &gt; <a href="index.source.html" class="el_package">de.regelsuche.math.algorithms.scientific</a> &gt; <span class="el_source">LocalPowerSeries.java</span></div><h1>LocalPowerSeries.java</h1><pre class="source lang-java linenums">package de.regelsuche.math.algorithms.scientific;
+
+import java.util.Arrays;
+import java.util.Optional;
+
+/**
+ * Polynomial approximation in t = (x - center) / radius. Fit in a Chebyshev
+ * basis by pivoted QR before converting to ascending powers of t. These are
+ * estimated Taylor coefficients of the approximation, not exact derivatives.
+ */
+public record LocalPowerSeries(double center, double radius, double[] coefficients) {
+<span class="fc" id="L12">    public LocalPowerSeries {</span>
+<span class="pc bpc" id="L13" title="5 of 10 branches missed.">        if (!Double.isFinite(center) || !(radius &gt; 0) || !Double.isFinite(radius)</span>
+                || coefficients.length &lt; 2 || coefficients.length &gt; 21
+<span class="pc bpc" id="L15" title="1 of 2 branches missed.">                || !Arrays.stream(coefficients).allMatch(Double::isFinite)) {</span>
+<span class="nc" id="L16">            throw new IllegalArgumentException(&quot;Invalid finite expansion&quot;);</span>
+        }
+<span class="fc" id="L18">        coefficients = coefficients.clone();</span>
+<span class="fc" id="L19">    }</span>
+
+<span class="fc" id="L21">    @Override public double[] coefficients() { return coefficients.clone(); }</span>
+
+    public static Optional&lt;LocalPowerSeries&gt; fit(double[] x, double[] y, int degree) {
+<span class="pc bpc" id="L24" title="5 of 10 branches missed.">        if (degree &lt; 1 || degree &gt; 20 || x.length != y.length || x.length &lt;= degree</span>
+                || x.length &gt; ScientificEquationSearch.MAX_SAMPLED_ROWS
+<span class="pc bpc" id="L26" title="2 of 4 branches missed.">                || !Arrays.stream(x).allMatch(Double::isFinite) || !Arrays.stream(y).allMatch(Double::isFinite)) {</span>
+<span class="nc" id="L27">            throw new IllegalArgumentException(&quot;Expected finite paired data and degree 1 to 20&quot;);</span>
+        }
+<span class="fc" id="L29">        var range = Arrays.stream(x).summaryStatistics();</span>
+<span class="fc" id="L30">        double center = range.getMin() / 2 + range.getMax() / 2;</span>
+<span class="fc" id="L31">        double radius = range.getMax() / 2 - range.getMin() / 2;</span>
+<span class="fc bfc" id="L32" title="All 2 branches covered.">        if (!(radius &gt; 0)) return Optional.empty();</span>
+<span class="fc" id="L33">        double[][] basis = new double[degree + 1][x.length];</span>
+<span class="fc bfc" id="L34" title="All 2 branches covered.">        for (int i = 0; i &lt; x.length; i++) {</span>
+<span class="fc" id="L35">            double t = (x[i] - center) / radius;</span>
+<span class="fc" id="L36">            basis[0][i] = 1;</span>
+<span class="fc" id="L37">            basis[1][i] = t;</span>
+<span class="fc bfc" id="L38" title="All 2 branches covered.">            for (int j = 2; j &lt;= degree; j++) basis[j][i] = 2 * t * basis[j - 1][i] - basis[j - 2][i];</span>
+        }
+<span class="fc" id="L40">        double[] weights = CenteredLeastSquares.solveUncenteredFullRank(basis, y.clone());</span>
+<span class="pc bpc" id="L41" title="1 of 2 branches missed.">        if (weights == null) return Optional.empty();</span>
+<span class="fc" id="L42">        double[] series = new double[degree + 1];</span>
+<span class="fc" id="L43">        double[] last = new double[degree + 1];</span>
+<span class="fc" id="L44">        double[] current = new double[degree + 1];</span>
+<span class="fc" id="L45">        last[0] = 1;</span>
+<span class="fc" id="L46">        current[1] = 1;</span>
+<span class="fc" id="L47">        series[0] = weights[0];</span>
+<span class="fc bfc" id="L48" title="All 2 branches covered.">        for (int j = 1; j &lt;= degree; j++) {</span>
+<span class="fc" id="L49">            double[] next = new double[degree + 1];</span>
+<span class="fc bfc" id="L50" title="All 2 branches covered.">            for (int i = 0; i &lt;= degree; i++) {</span>
+<span class="fc" id="L51">                series[i] += weights[j] * current[i];</span>
+<span class="fc bfc" id="L52" title="All 2 branches covered.">                next[i] = (i == 0 ? 0 : 2 * current[i - 1]) - last[i];</span>
+            }
+<span class="fc" id="L54">            last = current;</span>
+<span class="fc" id="L55">            current = next;</span>
+        }
+<span class="pc bpc" id="L57" title="1 of 2 branches missed.">        return Arrays.stream(series).allMatch(Double::isFinite)</span>
+<span class="pc" id="L58">                ? Optional.of(new LocalPowerSeries(center, radius, series)) : Optional.empty();</span>
+    }
+
+    /** Solve Q(t) F(t) = P(t) through order m+n, Q(0)=1. No pole cancellation is assumed. */
+    public Optional&lt;Pade&gt; pade(int m, int n) {
+<span class="pc bpc" id="L63" title="3 of 8 branches missed.">        if (m &lt; 0 || n &lt; 1 || n &gt; 2 || m &gt;= coefficients.length - n) {</span>
+<span class="fc" id="L64">            throw new IllegalArgumentException(&quot;Insufficient order or unsupported denominator degree&quot;);</span>
+        }
+<span class="fc" id="L66">        double[][] columns = new double[n][n];</span>
+<span class="fc" id="L67">        double[] rhs = new double[n];</span>
+<span class="fc bfc" id="L68" title="All 2 branches covered.">        for (int i = 0; i &lt; n; i++) {</span>
+<span class="fc" id="L69">            rhs[i] = -coefficients[m + i + 1];</span>
+<span class="fc bfc" id="L70" title="All 2 branches covered.">            for (int j = 0; j &lt; n; j++) {</span>
+<span class="fc" id="L71">                int k = m + i - j;</span>
+<span class="fc bfc" id="L72" title="All 2 branches covered.">                if (k &gt;= 0) columns[j][i] = coefficients[k];</span>
+            }
+        }
+<span class="fc" id="L75">        double[] solution = CenteredLeastSquares.solveUncenteredFullRank(columns, rhs);</span>
+<span class="pc bpc" id="L76" title="1 of 4 branches missed.">        if (solution == null || !Arrays.stream(solution).allMatch(Double::isFinite)) return Optional.empty();</span>
+<span class="fc" id="L77">        double[] q = new double[n + 1];</span>
+<span class="fc" id="L78">        q[0] = 1;</span>
+<span class="fc" id="L79">        System.arraycopy(solution, 0, q, 1, n);</span>
+<span class="fc" id="L80">        double[] p = new double[m + 1];</span>
+<span class="fc bfc" id="L81" title="All 2 branches covered.">        for (int i = 0; i &lt;= m; i++) {</span>
+<span class="fc bfc" id="L82" title="All 2 branches covered.">            for (int j = 0; j &lt;= Math.min(i, n); j++) p[i] += coefficients[i - j] * q[j];</span>
+        }
+<span class="pc bpc" id="L84" title="1 of 2 branches missed.">        if (!Arrays.stream(p).allMatch(Double::isFinite)) return Optional.empty();</span>
+<span class="fc" id="L85">        return Optional.of(new Pade(p, q));</span>
+    }
+
+    /** Numerator and denominator in normalized coordinates. Roots are possible poles only. */
+    public record Pade(double[] numerator, double[] denominator) {
+<span class="fc" id="L90">        public Pade {</span>
+<span class="fc" id="L91">            numerator = numerator.clone();</span>
+<span class="fc" id="L92">            denominator = denominator.clone();</span>
+<span class="pc bpc" id="L93" title="4 of 8 branches missed.">            if (numerator.length == 0 || denominator.length &lt; 2 || denominator.length &gt; 3</span>
+<span class="pc bpc" id="L94" title="1 of 2 branches missed.">                    || denominator[0] != 1 || !Arrays.stream(numerator).allMatch(Double::isFinite)</span>
+<span class="pc bpc" id="L95" title="1 of 2 branches missed.">                    || !Arrays.stream(denominator).allMatch(Double::isFinite)) {</span>
+<span class="nc" id="L96">                throw new IllegalArgumentException(&quot;Invalid Padé coefficients&quot;);</span>
+            }
+<span class="fc" id="L98">        }</span>
+<span class="fc" id="L99">        @Override public double[] numerator() { return numerator.clone(); }</span>
+<span class="fc" id="L100">        @Override public double[] denominator() { return denominator.clone(); }</span>
+
+        public boolean denominatorZeroInUnitInterval() {
+<span class="fc bfc" id="L103" title="All 2 branches covered.">            double a = denominator.length == 3 ? denominator[2] : 0;</span>
+<span class="fc" id="L104">            double b = denominator[1];</span>
+<span class="fc bfc" id="L105" title="All 2 branches covered.">            if (1 + a &lt;= Math.abs(b)) return true;</span>
+<span class="fc bfc" id="L106" title="All 6 branches covered.">            return a &gt; 0 &amp;&amp; Math.abs(b) &lt;= 2 * a &amp;&amp; b * b &gt;= 4 * a;</span>
+        }
+    }
+
+    /** Estimate y''' = a y'' + b y' by a recurrence on normalized derivatives. */
+    public Optional&lt;DerivativeLaw&gt; derivativeLaw() {
+<span class="pc bpc" id="L112" title="1 of 2 branches missed.">        if (coefficients.length &lt; 7) return Optional.empty();</span>
+<span class="fc" id="L113">        double[] d = Arrays.copyOf(coefficients, 7);</span>
+<span class="fc bfc" id="L114" title="All 2 branches covered.">        for (int i = 2, factorial = 1; i &lt; d.length; i++) {</span>
+<span class="fc" id="L115">            factorial *= i;</span>
+<span class="fc" id="L116">            d[i] *= factorial;</span>
+        }
+<span class="pc bpc" id="L118" title="1 of 2 branches missed.">        if (!Arrays.stream(d).allMatch(Double::isFinite)) return Optional.empty();</span>
+<span class="fc" id="L119">        double[][] columns = {Arrays.copyOfRange(d, 2, 6), Arrays.copyOfRange(d, 1, 5)};</span>
+<span class="fc" id="L120">        double[] law = CenteredLeastSquares.solveUncenteredFullRank(columns, Arrays.copyOfRange(d, 3, 7));</span>
+<span class="pc bpc" id="L121" title="2 of 4 branches missed.">        if (law == null || !Arrays.stream(law).allMatch(Double::isFinite)) return Optional.empty();</span>
+<span class="fc" id="L122">        return Optional.of(new DerivativeLaw(law[0], law[1]));</span>
+    }
+
+    /** Coefficients in t, not in the original x coordinate. */
+<span class="fc" id="L126">    public record DerivativeLaw(double a, double b) {}</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

@@ -1,0 +1,328 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../../jacoco-resources/report.gif" type="image/gif"/><title>AdaptiveInverseCandidates.java</title><link rel="stylesheet" href="../../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../../index.html" class="el_report">Regelsuche Coverage</a> &gt; <a href="../index.html" class="el_bundle">regelsuche-math-algorithms</a> &gt; <a href="index.source.html" class="el_package">de.regelsuche.math.algorithms.scientific</a> &gt; <span class="el_source">AdaptiveInverseCandidates.java</span></div><h1>AdaptiveInverseCandidates.java</h1><pre class="source lang-java linenums">package de.regelsuche.math.algorithms.scientific;
+
+import static de.regelsuche.math.algorithms.scientific.ScientificFormula.input;
+import static de.regelsuche.math.algorithms.scientific.ScientificFormula.literal;
+
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.Set;
+
+/** Bounded inverse search with branch recovery and fit-local sufficient statistics. */
+public final class AdaptiveInverseCandidates implements EquationCandidateProvider {
+    private static final long CAP = 3_000_000;
+<span class="fc" id="L16">    @Override public String id() { return &quot;adaptive_inverse_v1&quot;; }</span>
+<span class="nc" id="L17">    @Override public boolean requiresSingleSeries() { return true; }</span>
+<span class="fc" id="L18">    @Override public List&lt;ScientificFormula&gt; propose(EquationCandidateContext c) { return generate(c).proposals(); }</span>
+<span class="fc" id="L19">    @Override public Generation generate(EquationCandidateContext c) { return generate(c,c.budget().maxEvaluations()); }</span>
+    @Override public Generation generate(EquationCandidateContext c,long units) {
+<span class="fc" id="L21">        return generate(c,units,EquationSearchDeadline.unlimited());</span>
+    }
+    private final boolean siblings, branches, robust, adaptive;
+
+<span class="fc" id="L25">    public AdaptiveInverseCandidates() { this(true,true,true,true); }</span>
+
+<span class="fc" id="L27">    AdaptiveInverseCandidates(boolean siblings,boolean branches,boolean robust,boolean adaptive) {</span>
+<span class="fc" id="L28">        this.siblings=siblings;</span>
+<span class="fc" id="L29">        this.branches=branches;</span>
+<span class="fc" id="L30">        this.robust=robust;</span>
+<span class="fc" id="L31">        this.adaptive=adaptive;</span>
+<span class="fc" id="L32">    }</span>
+
+    @Override public Generation generate(EquationCandidateContext c,long units,EquationSearchDeadline deadline) {
+<span class="fc" id="L35">        var s=new Search(c,Math.min(units,CAP),deadline);</span>
+<span class="fc" id="L36">        s.run();</span>
+<span class="fc bfc" id="L37" title="All 2 branches covered.">        var out=s.best==null ? List.&lt;ScientificFormula&gt;of() : List.of(s.best);</span>
+<span class="fc" id="L38">        return new Generation(out,Optional.of(new EquationGenerationEvidence(id(),&quot;adaptive-inverse/v1&quot;,</span>
+<span class="fc" id="L39">                s.status,EquationCandidateWorkBudget.GENERATION_UNIT,units,Math.min(units,CAP)-s.left,</span>
+<span class="fc" id="L40">                Map.of(&quot;cap&quot;,CAP,&quot;sample&quot;,(long)N,&quot;depth&quot;,2L),</span>
+<span class="fc" id="L41">                Map.of(&quot;proposed&quot;,(long)out.size(),&quot;paths&quot;,s.paths,&quot;pairs&quot;,s.pairs,&quot;lifts&quot;,s.lifts,</span>
+<span class="fc" id="L42">                        &quot;reused&quot;,s.reused,&quot;refined&quot;,s.refined),</span>
+<span class="fc bfc" id="L43" title="All 2 branches covered.">                s.status.equals(&quot;COMPLETED&quot;) ? Set.of() : Set.of(s.status))));</span>
+    }
+
+    private static final int N=24;
+<span class="fc" id="L47">    private record Atom(ScientificFormula f,double[] values,double mean,double norm) {}</span>
+<span class="fc" id="L48">    private record Path(double[] target,double[] derivative,</span>
+                        java.util.function.UnaryOperator&lt;ScientificFormula&gt; restore,int depth,boolean hasSibling) {}
+<span class="fc" id="L50">    private record Pair(Atom u,Atom v,double[] coefficients,double error) {}</span>
+
+    private final class Search {
+        final double[][] x;
+        final double[] y;
+        final EquationCandidateBudget budget;
+        final EquationSearchDeadline deadline;
+<span class="fc" id="L57">        final List&lt;Atom&gt; atoms=new ArrayList&lt;&gt;();</span>
+<span class="fc" id="L58">        final List&lt;Path&gt; queue=new ArrayList&lt;&gt;();</span>
+        double[][] gram;
+<span class="fc" id="L60">        double scale,bestError=Double.POSITIVE_INFINITY;</span>
+        ScientificFormula best;
+        long left,paths,pairs,lifts,reused,refined;
+<span class="fc" id="L63">        String status=&quot;COMPLETED&quot;;</span>
+
+<span class="fc" id="L65">        Search(EquationCandidateContext c,long units,EquationSearchDeadline deadline) {</span>
+<span class="fc" id="L66">            x=c.measurements();</span>
+<span class="fc" id="L67">            y=c.targets();</span>
+<span class="fc" id="L68">            budget=c.budget();</span>
+<span class="fc" id="L69">            this.deadline=deadline;</span>
+<span class="fc" id="L70">            left=units;</span>
+<span class="fc" id="L71">        }</span>
+
+        boolean spend(long cost) {
+<span class="fc bfc" id="L74" title="All 4 branches covered.">            if (!status.equals(&quot;COMPLETED&quot;) || bestError==0) return false;</span>
+<span class="fc bfc" id="L75" title="All 2 branches covered.">            if (deadline.stopRequested()) status=&quot;CANCELLED&quot;;</span>
+<span class="fc bfc" id="L76" title="All 2 branches covered.">            else if (cost&gt;left) status=&quot;GENERATION_LIMIT&quot;;</span>
+            else {
+<span class="fc" id="L78">                left-=cost;</span>
+<span class="fc" id="L79">                return true;</span>
+            }
+<span class="fc" id="L81">            return false;</span>
+        }
+
+<span class="fc" id="L84">        int row(int i) { return (int)((long)i*y.length/N); }</span>
+
+        void run() {
+<span class="pc bpc" id="L87" title="1 of 8 branches missed.">            if (!spend(0) || y.length&lt;N || budget.maxCandidates()==0 || !spend(3L*y.length)) return;</span>
+<span class="fc" id="L88">            double mean=Arrays.stream(y).average().orElseThrow();</span>
+<span class="fc bfc" id="L89" title="All 2 branches covered.">            for (double t:y) scale=Math.hypot(scale,t-mean);</span>
+<span class="pc bpc" id="L90" title="2 of 4 branches missed.">            if (!(scale&gt;0 &amp;&amp; Double.isFinite(scale))) return;</span>
+<span class="fc" id="L91">            int width=Math.min(6,x[0].length);</span>
+<span class="pc bpc" id="L92" title="1 of 2 branches missed.">            if (branches) {</span>
+<span class="fc bfc" id="L93" title="All 4 branches covered.">                for (int j=1;j&lt;width;j++) for (int i=0;i&lt;j;i++) {</span>
+<span class="fc bfc" id="L94" title="All 2 branches covered.">                    if (!spend(0)) return;</span>
+<span class="fc" id="L95">                    lift(i,j);</span>
+                }
+            }
+<span class="fc bfc" id="L98" title="All 2 branches covered.">            for (int j=0;j&lt;width;j++) {</span>
+<span class="fc" id="L99">                var u=input(j);</span>
+<span class="fc bfc" id="L100" title="All 2 branches covered.">                for (var f:List.of(u,u.sin(),u.cos(),u.log(),u.sqrt(),u.exp(),literal(1).divide(u),</span>
+<span class="fc" id="L101">                        literal(1).divide(u.sin()),u.multiply(u))) add(f);</span>
+            }
+<span class="fc" id="L103">            gram=new double[atoms.size()][atoms.size()];</span>
+<span class="fc" id="L104">            double[] target=new double[N],d=new double[N];</span>
+<span class="fc" id="L105">            Arrays.fill(d,1);</span>
+<span class="fc bfc" id="L106" title="All 2 branches covered.">            for (int i=0;i&lt;N;i++) target[i]=y[row(i)];</span>
+<span class="fc" id="L107">            queue.add(new Path(target,d,f-&gt;f,0,false));</span>
+<span class="fc bfc" id="L108" title="All 4 branches covered.">            for (int k=0;k&lt;queue.size() &amp;&amp; spend(0);k++) {</span>
+<span class="fc" id="L109">                var p=queue.get(k);</span>
+<span class="fc" id="L110">                paths++;</span>
+<span class="fc" id="L111">                Pair fit=screen(p);</span>
+<span class="fc bfc" id="L112" title="All 4 branches covered.">                if (fit!=null &amp;&amp; fit.error&lt;.01) verify(p,fit);</span>
+<span class="pc bpc" id="L113" title="1 of 4 branches missed.">                if (p.depth&lt;2 &amp;&amp; spend(0)) expand(p);</span>
+            }
+<span class="fc" id="L115">        }</span>
+
+        void add(ScientificFormula f) {
+<span class="pc bpc" id="L118" title="1 of 2 branches missed.">            if (!spend(N*(2L*f.operationCount()+2))) return;</span>
+<span class="fc" id="L119">            double[] a=new double[N];</span>
+<span class="fc" id="L120">            double mean=0,norm=0;</span>
+<span class="fc bfc" id="L121" title="All 2 branches covered.">            for (int i=0;i&lt;N;i++) {</span>
+<span class="fc" id="L122">                a[i]=f.applyAsDouble(x[row(i)]);</span>
+<span class="fc bfc" id="L123" title="All 2 branches covered.">                if (!finite(a[i])) return;</span>
+<span class="fc" id="L124">                mean+=a[i]/N;</span>
+            }
+<span class="fc bfc" id="L126" title="All 2 branches covered.">            for (double t:a) norm=Math.hypot(norm,t-mean);</span>
+<span class="fc bfc" id="L127" title="All 2 branches covered.">            if (norm&gt;1e-14) atoms.add(new Atom(f,a,mean,norm));</span>
+<span class="fc" id="L128">        }</span>
+
+        void expand(Path p) {
+<span class="fc bfc" id="L131" title="All 2 branches covered.">            for (int op=0;op&lt;4;op++) step(p,op,null);</span>
+            // Allow either ordering of an outer link and an unknown sibling subtree.
+<span class="pc bpc" id="L133" title="1 of 4 branches missed.">            if (siblings &amp;&amp; !p.hasSibling) {</span>
+<span class="fc bfc" id="L134" title="All 2 branches covered.">                for (var a:atoms) {</span>
+<span class="pc bpc" id="L135" title="1 of 2 branches missed.">                    if (!spend(0)) return;</span>
+<span class="fc" id="L136">                    step(p,4,a);</span>
+<span class="fc" id="L137">                    step(p,5,a);</span>
+<span class="fc" id="L138">                }</span>
+            }
+<span class="fc" id="L140">        }</span>
+
+        void step(Path p,int op,Atom a) {
+<span class="pc bpc" id="L143" title="1 of 2 branches missed.">            if (!spend(5L*N)) return;</span>
+<span class="fc" id="L144">            double[] t=new double[N],d=new double[N];</span>
+<span class="fc bfc" id="L145" title="All 2 branches covered.">            for (int i=0;i&lt;N;i++) {</span>
+<span class="fc" id="L146">                double z=p.target[i],s=p.derivative[i];</span>
+<span class="fc bfc" id="L147" title="All 6 branches covered.">                switch (op) {</span>
+<span class="fc" id="L148">                    case 0 -&gt; { t[i]=Math.log(z); d[i]=s/z; }</span>
+<span class="fc" id="L149">                    case 1 -&gt; { t[i]=.5*(Math.log1p(z)-Math.log1p(-z)); d[i]=s/(1-z*z); }</span>
+                    case 2 -&gt; {
+<span class="fc bfc" id="L151" title="All 2 branches covered.">                        if (Math.abs(z)&gt;=Math.PI/2) return;</span>
+<span class="fc" id="L152">                        t[i]=Math.tan(z);</span>
+<span class="fc" id="L153">                        d[i]=s*(1+t[i]*t[i]);</span>
+<span class="fc" id="L154">                    }</span>
+<span class="fc" id="L155">                    case 3 -&gt; { t[i]=Math.asin(z); d[i]=s/Math.sqrt(1-z*z); }</span>
+<span class="fc" id="L156">                    case 4 -&gt; { t[i]=z-a.values[i]; d[i]=s; }</span>
+                    default -&gt; {
+<span class="pc bpc" id="L158" title="1 of 2 branches missed.">                        if (Math.abs(a.values[i])&lt;1e-12) return;</span>
+<span class="fc" id="L159">                        t[i]=z/a.values[i];</span>
+<span class="fc" id="L160">                        d[i]=s/a.values[i];</span>
+                    }
+                }
+<span class="pc bpc" id="L163" title="2 of 6 branches missed.">                if (!finite(t[i]) || !finite(d[i]) || d[i]==0) return;</span>
+            }
+<span class="fc bfc" id="L165" title="All 10 branches covered.">            queue.add(new Path(t,d,f-&gt;p.restore.apply(switch(op) {</span>
+<span class="fc" id="L166">                case 0 -&gt; f.exp();</span>
+<span class="fc" id="L167">                case 1 -&gt; f.tanh();</span>
+<span class="fc" id="L168">                case 2 -&gt; f.atan();</span>
+<span class="fc" id="L169">                case 3 -&gt; f.sin();</span>
+<span class="fc" id="L170">                case 4 -&gt; f.add(a.f);</span>
+<span class="fc" id="L171">                default -&gt; f.multiply(a.f);</span>
+            }),p.depth+1,p.hasSibling || op&gt;=4));
+<span class="fc" id="L173">        }</span>
+
+        // Screen all two-coordinate affine fits using normalized, centered projections.
+        Pair screen(Path p) {
+<span class="fc" id="L177">            int m=atoms.size();</span>
+<span class="pc bpc" id="L178" title="1 of 2 branches missed.">            if (!spend((long)N*(m+2))) return null;</span>
+<span class="fc" id="L179">            double mean=Arrays.stream(p.target).average().orElseThrow(),norm=0;</span>
+<span class="fc bfc" id="L180" title="All 2 branches covered.">            for (double t:p.target) norm=Math.hypot(norm,t-mean);</span>
+<span class="pc bpc" id="L181" title="1 of 2 branches missed.">            if (!(norm&gt;0)) return null;</span>
+<span class="fc" id="L182">            double[] corr=new double[m];</span>
+<span class="fc" id="L183">            Integer[] order=new Integer[m];</span>
+<span class="fc bfc" id="L184" title="All 2 branches covered.">            for (int i=0;i&lt;m;i++) {</span>
+<span class="fc" id="L185">                order[i]=i;</span>
+<span class="fc" id="L186">                var u=atoms.get(i);</span>
+<span class="fc" id="L187">                corr[i]=dot(u,p.target,mean,norm);</span>
+            }
+<span class="pc bpc" id="L189" title="1 of 2 branches missed.">            if (adaptive) Arrays.sort(order,java.util.Comparator.comparingDouble(i-&gt;-Math.abs(corr[i])));</span>
+<span class="fc" id="L190">            Pair winner=null;</span>
+<span class="fc bfc" id="L191" title="All 4 branches covered.">            for (int l=0;l&lt;m;l++) for (int k=l+1;k&lt;m;k++) {</span>
+<span class="fc" id="L192">                int i=order[l],j=order[k];</span>
+<span class="fc" id="L193">                Atom u=atoms.get(i),v=atoms.get(j);</span>
+<span class="fc" id="L194">                double g=gram[i][j];</span>
+<span class="pc bpc" id="L195" title="1 of 2 branches missed.">                if (!spend(10)) return winner;</span>
+<span class="fc bfc" id="L196" title="All 2 branches covered.">                if (g==0) {</span>
+<span class="pc bpc" id="L197" title="1 of 2 branches missed.">                    if (!spend(N)) return winner;</span>
+<span class="fc" id="L198">                    g=dot(u,v.values,v.mean,v.norm);</span>
+<span class="pc bpc" id="L199" title="1 of 2 branches missed.">                    if (adaptive) gram[i][j]=gram[j][i]=g;</span>
+<span class="fc" id="L200">                } else reused++;</span>
+<span class="fc" id="L201">                pairs++;</span>
+<span class="fc" id="L202">                double det=1-g*g;</span>
+<span class="pc bpc" id="L203" title="1 of 2 branches missed.">                if (det&lt;1e-10) continue;</span>
+<span class="fc" id="L204">                double b=(corr[i]-g*corr[j])/det,c=(corr[j]-g*corr[i])/det;</span>
+<span class="fc" id="L205">                double error=Math.max(0,1-b*corr[i]-c*corr[j]);</span>
+<span class="fc bfc" id="L206" title="All 4 branches covered.">                if (winner==null || error&lt;winner.error) {</span>
+<span class="fc" id="L207">                    b*=norm/u.norm;</span>
+<span class="fc" id="L208">                    c*=norm/v.norm;</span>
+<span class="fc" id="L209">                    winner=new Pair(u,v,new double[]{mean-b*u.mean-c*v.mean,b,c},error);</span>
+<span class="pc bpc" id="L210" title="1 of 4 branches missed.">                    if (adaptive &amp;&amp; error&lt;1e-14) return winner;</span>
+                }
+            }
+<span class="fc" id="L213">            return winner;</span>
+        }
+
+        void verify(Path p,Pair fit) {
+<span class="fc" id="L217">            var u=fit.u;</span>
+<span class="fc" id="L218">            var v=fit.v;</span>
+<span class="fc" id="L219">            var c=fit.coefficients;</span>
+<span class="pc bpc" id="L220" title="1 of 4 branches missed.">            if (robust &amp;&amp; fit.error&gt;1e-14) {</span>
+<span class="fc bfc" id="L221" title="All 2 branches covered.">                for (int round=0;round&lt;4;round++) {</span>
+<span class="pc bpc" id="L222" title="1 of 2 branches missed.">                    if (!spend(20L*N)) return;</span>
+<span class="fc" id="L223">                    double[] r=new double[N];</span>
+<span class="fc bfc" id="L224" title="All 2 branches covered.">                    for (int i=0;i&lt;N;i++) r[i]=Math.abs((p.target[i]-c[0]-c[1]*u.values[i]-c[2]*v.values[i])/p.derivative[i]);</span>
+<span class="fc" id="L225">                    var sorted=r.clone();</span>
+<span class="fc" id="L226">                    Arrays.sort(sorted);</span>
+<span class="fc" id="L227">                    double cutoff=Math.max(1e-14,2*sorted[N/2]);</span>
+<span class="fc" id="L228">                    double[][] a=new double[3][N];</span>
+<span class="fc" id="L229">                    double[] b=new double[N];</span>
+<span class="fc bfc" id="L230" title="All 2 branches covered.">                    for (int i=0;i&lt;N;i++) {</span>
+<span class="fc" id="L231">                        double w=Math.sqrt(cutoff/Math.max(cutoff,r[i]))/Math.max(1e-12,Math.abs(p.derivative[i]));</span>
+<span class="fc" id="L232">                        a[0][i]=w;</span>
+<span class="fc" id="L233">                        a[1][i]=w*u.values[i];</span>
+<span class="fc" id="L234">                        a[2][i]=w*v.values[i];</span>
+<span class="fc" id="L235">                        b[i]=w*p.target[i];</span>
+                    }
+<span class="fc" id="L237">                    c=CenteredLeastSquares.solveUncenteredFullRank(a,b);</span>
+<span class="fc" id="L238">                    refined++;</span>
+<span class="pc bpc" id="L239" title="1 of 2 branches missed.">                    if (c==null) return;</span>
+                }
+            }
+<span class="pc bpc" id="L242" title="1 of 2 branches missed.">            if (!Arrays.stream(c).allMatch(AdaptiveInverseCandidates::finite)) return;</span>
+<span class="fc" id="L243">            accept(p.restore.apply(affine(c,u.f,v.f)));</span>
+<span class="fc" id="L244">        }</span>
+
+        void accept(ScientificFormula f) {
+<span class="pc bpc" id="L247" title="1 of 2 branches missed.">            if (f.depth()+2&gt;budget.maxDepth()</span>
+<span class="pc bpc" id="L248" title="1 of 2 branches missed.">                    || !ScientificFormulaFit.assessStructure(f,x[0].length,y.length,budget).eligible()</span>
+<span class="pc bpc" id="L249" title="1 of 2 branches missed.">                    || !spend((2L*f.operationCount()+4)*y.length)) return;</span>
+<span class="fc" id="L250">            double err=0;</span>
+<span class="fc" id="L251">            boolean exact=true;</span>
+<span class="fc bfc" id="L252" title="All 2 branches covered.">            for (int i=0;i&lt;y.length;i++) {</span>
+<span class="fc" id="L253">                double r=Math.abs(f.applyAsDouble(x[i])-y[i]);</span>
+<span class="pc bpc" id="L254" title="1 of 2 branches missed.">                if (!Double.isFinite(r)) return;</span>
+<span class="fc bfc" id="L255" title="All 2 branches covered.">                if (r&gt;1e-10+1e-8*Math.abs(y[i])) exact=false;</span>
+<span class="fc" id="L256">                err=Math.hypot(err,r);</span>
+            }
+<span class="fc bfc" id="L258" title="All 2 branches covered.">            double score=exact ? 0 : err/scale;</span>
+<span class="pc bpc" id="L259" title="1 of 6 branches missed.">            if (score&lt;bestError &amp;&amp; score&lt;.05 &amp;&amp; FormulaRangeProbe.accepts(f,x,y,this::spend)) {</span>
+<span class="fc" id="L260">                best=f;</span>
+<span class="fc" id="L261">                bestError=score;</span>
+            }
+<span class="fc" id="L263">        }</span>
+
+        // Three non-collinear anchors determine an affine phase once their branches are fixed.
+        void lift(int j,int k) {
+<span class="fc bfc" id="L267" title="All 2 branches covered.">            if (!spend(5L*N*N)) return;</span>
+<span class="fc" id="L268">            int s=0,t=0;</span>
+<span class="fc" id="L269">            double det=0;</span>
+<span class="fc" id="L270">            double[] a=new double[N],b=new double[N];</span>
+<span class="fc bfc" id="L271" title="All 2 branches covered.">            for (int i=1;i&lt;N;i++) {</span>
+<span class="fc" id="L272">                a[i]=x[row(i)][j]-x[0][j];</span>
+<span class="fc" id="L273">                b[i]=x[row(i)][k]-x[0][k];</span>
+<span class="fc bfc" id="L274" title="All 2 branches covered.">                for (int l=1;l&lt;i;l++) {</span>
+<span class="fc" id="L275">                    double d=a[l]*b[i]-a[i]*b[l];</span>
+<span class="fc bfc" id="L276" title="All 2 branches covered.">                    if (Math.abs(d)&gt;Math.abs(det)) { det=d; s=l; t=i; }</span>
+                }
+            }
+<span class="pc bpc" id="L279" title="1 of 4 branches missed.">            if (det==0 || !Double.isFinite(det)) return;</span>
+<span class="fc bfc" id="L280" title="All 2 branches covered.">            for (int op=0;op&lt;3;op++) {</span>
+<span class="fc" id="L281">                double origin=principal(op,y[0]);</span>
+<span class="fc bfc" id="L282" title="All 2 branches covered.">                if (!Double.isFinite(origin)) continue;</span>
+<span class="fc bfc" id="L283" title="All 2 branches covered.">                int limit=op==2 ? 1 : 13;</span>
+<span class="fc bfc" id="L284" title="All 4 branches covered.">                for (int m=0;m&lt;=limit;m++) for (int n=0;n&lt;=limit;n++) {</span>
+<span class="fc bfc" id="L285" title="All 2 branches covered.">                    if (!spend(24)) return;</span>
+<span class="fc" id="L286">                    double p=branch(op,y[row(s)],m)-origin,q=branch(op,y[row(t)],n)-origin;</span>
+<span class="fc" id="L287">                    double u=(p*b[t]-q*b[s])/det,v=(q*a[s]-p*a[t])/det;</span>
+<span class="pc bpc" id="L288" title="1 of 4 branches missed.">                    if (!finite(u) || !finite(v)) continue;</span>
+<span class="fc" id="L289">                    lifts++;</span>
+<span class="fc" id="L290">                    boolean valid=true;</span>
+<span class="fc bfc" id="L291" title="All 2 branches covered.">                    for (int i=1;i&lt;N;i++) {</span>
+<span class="pc bpc" id="L292" title="1 of 2 branches missed.">                        if (!spend(6)) return;</span>
+<span class="fc" id="L293">                        double z=origin+u*a[i]+v*b[i];</span>
+<span class="fc bfc" id="L294" title="All 4 branches covered.">                        double value=op==0 ? Math.sin(z) : op==1 ? Math.cos(z) : z*z;</span>
+<span class="fc bfc" id="L295" title="All 2 branches covered.">                        if (!(Math.abs(value-y[row(i)])&lt;=1e-9+1e-8*Math.abs(y[row(i)]))) { valid=false; break; }</span>
+                    }
+<span class="fc" id="L297">                    double offset=origin-u*x[0][j]-v*x[0][k];</span>
+<span class="pc bpc" id="L298" title="1 of 4 branches missed.">                    if (!valid || !finite(offset)) continue;</span>
+<span class="fc" id="L299">                    var h=affine(new double[]{offset,u,v},input(j),input(k));</span>
+<span class="pc bpc" id="L300" title="1 of 4 branches missed.">                    accept(op==0 ? h.sin() : op==1 ? h.cos() : h.multiply(h));</span>
+                }
+            }
+<span class="fc" id="L303">        }</span>
+    }
+
+    private static double principal(int op,double z) {
+<span class="fc bfc" id="L307" title="All 4 branches covered.">        return op==0 ? Math.asin(z) : op==1 ? Math.acos(z) : Math.sqrt(z);</span>
+    }
+
+    private static double branch(int op,double z,int index) {
+<span class="fc" id="L311">        double base=principal(op,z);</span>
+<span class="fc bfc" id="L312" title="All 4 branches covered.">        if (index%2==1) base=op==0 ? Math.PI-base : -base;</span>
+<span class="fc bfc" id="L313" title="All 2 branches covered.">        return op==2 ? base : base+2*Math.PI*(index/2-3);</span>
+    }
+
+    private static ScientificFormula affine(double[] c,ScientificFormula u,ScientificFormula v) {
+<span class="fc" id="L317">        return literal(c[0]).add(literal(c[1]).multiply(u)).add(literal(c[2]).multiply(v));</span>
+    }
+
+    private static double dot(Atom u,double[] values,double mean,double norm) {
+<span class="fc" id="L321">        double sum=0;</span>
+<span class="fc bfc" id="L322" title="All 2 branches covered.">        for (int i=0;i&lt;N;i++) sum+=(u.values[i]-u.mean)*(values[i]-mean);</span>
+<span class="fc" id="L323">        return sum/(u.norm*norm);</span>
+    }
+
+<span class="pc bpc" id="L326" title="1 of 4 branches missed.">    private static boolean finite(double t) { return Double.isFinite(t) &amp;&amp; Math.abs(t)&lt;1e24; }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>
