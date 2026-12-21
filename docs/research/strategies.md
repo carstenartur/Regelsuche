@@ -3145,3 +3145,12 @@ Der [Abgleich mit veröffentlichten Definitionen](tm-oeis/definition-replay/READ
   Reproduktion mit `mvn -pl regelsuche-math-algorithms -am test -Dtest=PolynomialBoundaryProblemTest -Dsurefire.failIfNoSpecifiedTests=false`.
 - **Folgerung.** Inkonsistenz bei zu kleinem Grad lässt keinen Schluss über
   allgemeine Lösbarkeit zu. Es gibt keinen Leistungsvergleich mit anderen Verfahren.
+
+## Frequenzmodulation in der allgemeinen Kandidatensuche
+
+- **Hypothese.** Phaseninitialisierung und gemeinsame Anpassung auf Originalzeitpunkten ermöglichen zusätzliche symbolische Kandidaten.
+- **Befund.** [Paarvergleich](frequency-modulation-20261221/README.md): 5 → 38 von 60 FM-Aufgaben, keine Veränderung in den 720 früheren Aufgaben. Zwei modulierte Träger bleiben ungelöst.
+- **Folgerung.** Optionaler Anbieter; keine neue Wettbewerbsbehauptung.
+
+- [`FrequencyModulationCandidates.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/FrequencyModulationCandidates.java#L14) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/FrequencyModulationCandidates.java | public final class FrequencyModulationCandidates implements EquationCandidateProvider { -->
+- [`FrequencyModulationCandidatesTest.java`](../../regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/FrequencyModulationCandidatesTest.java#L11) <!-- strategy-code: regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/FrequencyModulationCandidatesTest.java | class FrequencyModulationCandidatesTest { -->
