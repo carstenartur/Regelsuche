@@ -23,6 +23,22 @@ public final class AdaptivePortfolio implements EquationCandidateProvider {
     private ScientificFormula profiled;
     private boolean linked;
     private boolean fm;
+    private boolean inversePhase;
+    private boolean reserveComposition;
+
+    /** Opt in to inverse composition and phase recursion within the remaining grant. */
+    public static AdaptivePortfolio recursiveModulated(JointBlockCandidates learned, Map<String,ResidualBlocks.Rule> sources) {
+        return recursiveModulated(learned,sources,false);
+    }
+
+    /** A reserved share trades denominator exploration for earlier access to inverse composition. */
+    public static AdaptivePortfolio recursiveModulated(JointBlockCandidates learned,
+            Map<String,ResidualBlocks.Rule> sources,boolean reserveComposition) {
+        var portfolio=modulated(learned,sources);
+        portfolio.reserveComposition=reserveComposition;
+        portfolio.inversePhase=true;
+        return portfolio;
+    }
 
     public static AdaptivePortfolio modulated(JointBlockCandidates learned, Map<String,ResidualBlocks.Rule> sources) {
         var portfolio=linked(learned,sources);
@@ -138,8 +154,11 @@ public final class AdaptivePortfolio implements EquationCandidateProvider {
             counters.put("sharedRefinements",(long)shared.refinements());
             counters.put("sharedProposals",(long)added.size());
         }
+        // Protect a slice for composition even when the denominator stages saturate.
+        long reserve=reserveComposition ? units*9/100 : 0;
+        if (inversePhase) counters.put("inverseReserve",reserve);
         if (profiles && !deadline.stopRequested()) {
-            var stage=new ProfiledRatios(c,Math.min(4_000_000L,Math.max(0,units-used-units/200)),deadline);
+            var stage=new ProfiledRatios(c,Math.min(4_000_000L,Math.max(0,units-used-units/200-reserve)),deadline);
             var extra=stage.search();
             if (!extra.isEmpty()) profiled=extra.getFirst();
             append("profile_"+stage.kind(),extra);
@@ -153,7 +172,7 @@ public final class AdaptivePortfolio implements EquationCandidateProvider {
             counters.put("profileWeighted",stage.robustWinner()?1L:0L);
         }
         if (linked && !deadline.stopRequested()) {
-            var stage=new LinkedDenominators(c,units-used-units/200,deadline);
+            var stage=new LinkedDenominators(c,Math.max(0,units-used-units/200-reserve),deadline);
             var extra=stage.search();
             append("linked_"+stage.kind(),extra);
             used+=stage.used();
@@ -164,13 +183,22 @@ public final class AdaptivePortfolio implements EquationCandidateProvider {
             counters.put("linkedRejected",(long)stage.rejected());
         }
         if (fm && !deadline.stopRequested()) {
-            var stage=new FrequencyModulationCandidates().generate(c,Math.max(0,units-used-units/200),deadline);
+            var stage=new FrequencyModulationCandidates().generate(c,Math.max(0,units-used-units/200-reserve),deadline);
             var info=stage.evidence().orElseThrow();
             used+=info.consumedUnits();
             append("fm_"+info.counters().get("modes"),stage.proposals());
             counters.put("fmWork",info.consumedUnits());
             counters.put("fmAdded",(long)stage.proposals().size());
             info.counters().forEach((name,value)->counters.put("fm"+name,value));
+        }
+        if (inversePhase && !deadline.stopRequested()) {
+            long grant=Math.max(0,units-used-units/200);
+            var extra=new InverseCompositionCandidates().generate(c,grant,deadline);
+            var info=extra.evidence().orElseThrow();
+            used+=info.consumedUnits();
+            counters.put("inverseWork",info.consumedUnits());
+            info.counters().forEach((key,value)->counters.put("inv"+key,value));
+            append("fm_inverse",extra.proposals());
         }
         counters.put("proposed",(long)proposals.size());
         String status=deadline.stopRequested() ? deadline.termination().name() : "COMPLETED";
