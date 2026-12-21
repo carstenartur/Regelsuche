@@ -23,7 +23,7 @@ class PrReportImportIT {
             assertEquals(binding, Files.readString(staged.resolve(lane + ".binding")).strip());
         suite(staged, "jmh", "benchmark.ApplicationBenchmarksIT", 2);
         suite(staged, "sympy-jmh", "benchmark.SympyFactorizationContainerIT", 1);
-        suite(staged, "browser-tests", "browser.BrowserSuiteContainerIT", 1);
+        suite(staged, "browser-tests", "browser.BrowserSuiteContainerIT", 2);
         suite(staged, "proof-tests", "proofworker.CheckedProofContainerIT", 1);
         suite(staged, "quality-aggregate", "release.MavenPublicReproductionIT", 1);
         for (String module : List.of("jmh", "sympy-jmh", "proof-tests", "browser-tests", "quality-aggregate")) {
