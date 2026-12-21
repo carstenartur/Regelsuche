@@ -14,7 +14,7 @@ erhalten; kein Profil aktiviert die Provider automatisch.
 
 `EquationProviderPlan.named(...)` akzeptiert `none`, `bidirectional`,
 `projected-response`, `polynomial-modulation`, `additive-knots`, `log-integral`,
-`knot-interactions`, `dynamic-sparse`, `structure-reconstruction`, `recursive-structure`, `nested-decomposition`, `nested-chains`, `guarded-decomposition`, `coupled-subtrees`, `recursive-branches`, `shifted-factors`, `recursive-denominator`, `inverse-tree`, `adaptive-inverse`, `joint-blocks` und `adaptive-branches` sowie Kommalisten ohne Wiederholungen. `portfolio` wählt
+`knot-interactions`, `dynamic-sparse`, `structure-reconstruction`, `recursive-structure`, `nested-decomposition`, `nested-chains`, `guarded-decomposition`, `coupled-subtrees`, `recursive-branches`, `shifted-factors`, `recursive-denominator`, `inverse-tree`, `adaptive-inverse`, `joint-blocks`, `phase-blocks` und `adaptive-branches` sowie Kommalisten ohne Wiederholungen. `portfolio` wählt
 weiterhin die bisherigen fünf Anbieter in der genannten Reihenfolge, ohne
 Knickprodukte, dynamisches Wörterbuch und die vier Anbieter zur Strukturrekonstruktion. Unbekannte Namen, leere Einträge und Wiederholungen werden
 abgewiesen. Die Reihenfolge bleibt Teil der Konfiguration.
@@ -265,3 +265,10 @@ beträgt bis zu 2,4 Millionen Erzeugungseinheiten pro Zielaufgabe. Das separate 
 ist zusätzlich zu bilanzieren. Mit `.withGenerationLimit(120_000)` lässt sich für
 einen frühen Aufruf eine kleinere Obergrenze festlegen. `FamilyShortlist.from(result)` arbeitet nach der Suche
 auf der vorhandenen Rangliste. Siehe [Paarvergleich](../research/joint-grammar-20261221/README.md).
+
+### Optionale Phasen- und Bruchsuche
+
+`--provider phase-blocks` prüft mehrere Kosinus-Umkehrzweige und Produkte
+zweier affiner Faktoren über einem dritten affinen Term. Die Prüfung aller
+Anpassungspunkte setzt nahezu rauschfreie Daten voraus. Die Obergrenze von
+240.000 Generierungseinheiten gilt innerhalb des gemeinsamen Budgets.

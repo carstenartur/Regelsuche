@@ -14,6 +14,7 @@ import de.regelsuche.math.algorithms.scientific.CoupledSubtreeCandidates;
 import de.regelsuche.math.algorithms.scientific.NestedDecompositionCandidates;
 import de.regelsuche.math.algorithms.scientific.AdaptiveBranchCandidates;
 import de.regelsuche.math.algorithms.scientific.JointBlockCandidates;
+import de.regelsuche.math.algorithms.scientific.PhaseBlockCandidates;
 import de.regelsuche.math.algorithms.scientific.AdaptiveInverseCandidates;
 import de.regelsuche.math.algorithms.scientific.InverseTreeCandidates;
 import de.regelsuche.math.algorithms.scientific.RecursiveDenominatorCandidates;
@@ -39,7 +40,7 @@ public record EquationProviderPortfolio(List<Entry> entries, EquationCandidateWo
         implements EquationProviderPlan {
     private static final String VERSION = "equation-providers/v2";
 
-    public sealed interface Entry permits Bidirectional, ProjectedResponse, PolynomialModulation, AdditiveKnots, LogIntegral, KnotInteractions, DynamicSparse, Reconstruction, RecursiveStructure, NestedDecomposition, NestedChains, GuardedDecomposition, CoupledSubtrees, RecursiveBranches, ShiftedFactors, AdaptiveBranches, JointBlock, AdaptiveInverse, InverseTree, RecursiveDenominator {
+    public sealed interface Entry permits Bidirectional, ProjectedResponse, PolynomialModulation, AdditiveKnots, LogIntegral, KnotInteractions, DynamicSparse, Reconstruction, RecursiveStructure, NestedDecomposition, NestedChains, GuardedDecomposition, CoupledSubtrees, RecursiveBranches, ShiftedFactors, AdaptiveBranches, JointBlock, PhaseBlock, AdaptiveInverse, InverseTree, RecursiveDenominator {
         String name();
         EquationCandidateProvider create();
     }
@@ -68,6 +69,11 @@ public record EquationProviderPortfolio(List<Entry> entries, EquationCandidateWo
     public record JointBlock() implements Entry {
         @Override public String name() { return "joint-blocks"; }
         @Override public EquationCandidateProvider create() { return new JointBlockCandidates(); }
+    }
+
+    public record PhaseBlock() implements Entry {
+        @Override public String name() { return "phase-blocks"; }
+        @Override public EquationCandidateProvider create() { return new PhaseBlockCandidates(); }
     }
 
     public record AdaptiveInverse() implements Entry {
@@ -177,7 +183,7 @@ public record EquationProviderPortfolio(List<Entry> entries, EquationCandidateWo
         boolean seriesOnly = entries.stream().allMatch(e -> e instanceof Reconstruction
                 || e instanceof RecursiveStructure || e instanceof NestedDecomposition || e instanceof NestedChains
                 || e instanceof GuardedDecomposition || e instanceof CoupledSubtrees || e instanceof RecursiveBranches
-                || e instanceof ShiftedFactors || e instanceof AdaptiveBranches || e instanceof JointBlock || e instanceof AdaptiveInverse || e instanceof InverseTree || e instanceof RecursiveDenominator);
+                || e instanceof ShiftedFactors || e instanceof AdaptiveBranches || e instanceof JointBlock || e instanceof PhaseBlock || e instanceof AdaptiveInverse || e instanceof InverseTree || e instanceof RecursiveDenominator);
         return new EquationProviderPortfolio(entries, seriesOnly
                 ? EquationCandidateWorkBudget.from(EquationCandidateBudget.standard()) : standardBudget());
     }
@@ -188,6 +194,7 @@ public record EquationProviderPortfolio(List<Entry> entries, EquationCandidateWo
             case "recursive-structure" -> new RecursiveStructure();
             case "nested-decomposition" -> new NestedDecomposition();
             case "guarded-decomposition" -> new GuardedDecomposition();
+            case "phase-blocks" -> new PhaseBlock();
             case "joint-blocks" -> new JointBlock();
             case "adaptive-inverse" -> new AdaptiveInverse();
             case "inverse-tree" -> new InverseTree();
@@ -238,6 +245,7 @@ public record EquationProviderPortfolio(List<Entry> entries, EquationCandidateWo
     private static void appendLimits(Map<String, String> fields, String prefix, Entry entry) {
         switch (entry) {
             case GuardedDecomposition() -> { /* Fixed range probe. */ }
+            case PhaseBlock() -> { /* Bounded phase and rational blocks. */ }
             case JointBlock() -> { /* Two affine blocks. */ }
             case AdaptiveInverse() -> { /* Adaptive inverse grammar. */ }
             case InverseTree() -> { /* Bounded inverse grammar. */ }
@@ -322,6 +330,7 @@ public record EquationProviderPortfolio(List<Entry> entries, EquationCandidateWo
             case "recursive-structure" -> new RecursiveStructure();
             case "nested-decomposition" -> new NestedDecomposition();
             case "guarded-decomposition" -> new GuardedDecomposition();
+            case "phase-blocks" -> new PhaseBlock();
             case "joint-blocks" -> new JointBlock();
             case "adaptive-inverse" -> new AdaptiveInverse();
             case "inverse-tree" -> new InverseTree();

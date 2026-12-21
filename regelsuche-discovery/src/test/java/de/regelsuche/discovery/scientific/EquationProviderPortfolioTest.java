@@ -193,6 +193,13 @@ class EquationProviderPortfolioTest {
         assertEquals(5, EquationProviderPlan.named("portfolio").providers().size());
     }
 
+    @Test void phaseBlockIsOptIn() {
+        var plan = EquationProviderPlan.named("joint-blocks,phase-blocks");
+        assertEquals(plan, EquationProviderPlan.parse(plan.canonical()));
+        assertEquals("phase_blocks_v1", plan.providers().getLast().id());
+        assertEquals(EquationCandidateBudget.standard(), plan.budget().fitting());
+    }
+
     @Test void jointBlockDoesNotChangeTheDefaultPortfolio() {
         var plan = EquationProviderPlan.named("coupled-subtrees,joint-blocks");
         assertEquals(plan, EquationProviderPlan.parse(plan.canonical()));
