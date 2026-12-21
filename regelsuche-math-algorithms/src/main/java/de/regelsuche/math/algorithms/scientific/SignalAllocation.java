@@ -38,36 +38,42 @@ record SignalAllocation(long spent, long reserve, int crossings, ScientificFormu
         for (int j=0;j<d;j++) for (int k=j;k<d;k++) {
             if (spent+30L*n>cap || deadline.stopRequested()) return new SignalAllocation(spent,0,0,null);
             spent+=30L*n;
-            double[] time=new double[n];
-            Integer[] order=new Integer[n];
-            for (int i=0;i<n;i++) {
-                time[i]=j==k ? x[i][j] : x[i][j]*x[i][k];
-                order[i]=i;
-            }
-            Arrays.sort(order,Comparator.comparingDouble(i->time[i]));
-            double span=time[order[n-1]]-time[order[0]];
-            if (!(span>0) || !Double.isFinite(span)) continue;
-            double rough=0,power=0;
-            int changes=0;
-            boolean ordered=true;
-            for (int i=1;i<n;i++) {
-                int a=order[i-1],b=order[i];
-                double dt=time[b]-time[a];
-                if (!(dt>0) || dt>.12*span) { ordered=false; break; }
-                double delta=y[b]-y[a];
-                rough+=delta*delta;
-                power+=y[a]*y[a]+y[b]*y[b];
-                if ((y[a]>0)!=(y[b]>0)) changes++;
-            }
-            if (!ordered || changes<7 || changes>.45*n || !(rough<.75*power)) continue;
-            // The first plausible axis must also exceed 0.5 normalized lag-one
-            // association (2*sum(a*b)/power). Avoid trying further projections
-            // until a chance correlation succeeds.
-            if (rough>=.5*power) return new SignalAllocation(spent,0,changes,null);
-            // Allocate more for irregular trajectories. Cap at the provider's limit.
-            double fraction=.04+.05*rough/(.75*power);
-            return new SignalAllocation(spent,Math.min(4_000_000L,(long)(units*fraction)),changes,null);
+            var choice=inspectAxis(x,y,j,k,spent,units);
+            if (choice!=null) return choice;
         }
         return new SignalAllocation(spent,0,0,null);
+    }
+
+    private static SignalAllocation inspectAxis(double[][] x,double[] y,int j,int k,long spent,long units) {
+        int n=y.length;
+        double[] time=new double[n];
+        Integer[] order=new Integer[n];
+        for (int i=0;i<n;i++) {
+            time[i]=j==k ? x[i][j] : x[i][j]*x[i][k];
+            order[i]=i;
+        }
+        Arrays.sort(order,Comparator.comparingDouble(i->time[i]));
+        double span=time[order[n-1]]-time[order[0]];
+        if (!(span>0) || !Double.isFinite(span)) return null;
+        double rough=0,power=0;
+        int changes=0;
+        boolean ordered=true;
+        for (int i=1;i<n;i++) {
+            int a=order[i-1],b=order[i];
+            double dt=time[b]-time[a];
+            if (!(dt>0) || dt>.12*span) { ordered=false; break; }
+            double delta=y[b]-y[a];
+            rough+=delta*delta;
+            power+=y[a]*y[a]+y[b]*y[b];
+            if ((y[a]>0)!=(y[b]>0)) changes++;
+        }
+        if (!ordered || changes<7 || changes>.45*n || !(rough<.75*power)) return null;
+        // The first plausible axis must also exceed 0.5 normalized lag-one
+        // association (2*sum(a*b)/power). Avoid trying further projections
+        // until a chance correlation succeeds.
+        if (rough>=.5*power) return new SignalAllocation(spent,0,changes,null);
+        // Allocate more for irregular trajectories. Cap at the provider's limit.
+        double fraction=.04+.05*rough/(.75*power);
+        return new SignalAllocation(spent,Math.min(4_000_000L,(long)(units*fraction)),changes,null);
     }
 }

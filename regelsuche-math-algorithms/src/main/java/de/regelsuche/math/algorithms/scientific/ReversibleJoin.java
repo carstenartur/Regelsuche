@@ -248,30 +248,8 @@ final class ReversibleJoin {
             if (!pay(4)) break;
             double target=root.inverse.applyAsDouble(y[0]);
             if (!Double.isFinite(target) || target==0) continue;
-            // Balanced trees. Search all left pairs only for the identity.
-            if (root==ROOTS.getFirst()) for (Term a:terms) {
-                for (Op op:OPS) {
-                    if (!pay(1)) return solution;
-                    match(op.missing(target,a.value),root,new Layer(a,op),null);
-                }
-            }
-            // Unbalanced trees. Limit deeper layers to elementary coordinates.
-            int width=root==ROOTS.getFirst() ? singles.size() : Math.min(42,singles.size());
-            for (int i=0;i<width;i++) {
-                Term a=singles.get(i);
-                for (Op op:OPS) {
-                    if (!pay(1)) return solution;
-                    double inner=op.missing(target,a.value);
-                    Layer outer=new Layer(a,op);
-                    for (int j=0;j<width;j++) {
-                        Term b=singles.get(j);
-                        for (Op next:OPS) {
-                            if (!pay(1)) return solution;
-                            match(next.missing(inner,b.value),root,outer,new Layer(b,next));
-                        }
-                    }
-                }
-            }
+            if (root==ROOTS.getFirst() && !searchPairs(root,target)) return solution;
+            if (!searchChains(root,target)) return solution;
         }
         return solution;
     }
@@ -312,5 +290,37 @@ final class ReversibleJoin {
             if (!(Math.abs(prediction-y[i])<=1e-11+1e-10*Math.abs(y[i]))) return;
         }
         solution=f;
+    }
+
+    private boolean searchChains(Transform root,double target) {
+        // Unbalanced trees. Limit deeper layers to elementary coordinates.
+        int width=root==ROOTS.getFirst() ? singles.size() : Math.min(42,singles.size());
+        for (int i=0;i<width;i++) {
+            Term a=singles.get(i);
+            for (Op op:OPS) {
+                if (!pay(1)) return false;
+                double inner=op.missing(target,a.value);
+                Layer outer=new Layer(a,op);
+                for (int j=0;j<width;j++) {
+                    Term b=singles.get(j);
+                    for (Op next:OPS) {
+                        if (!pay(1)) return false;
+                        match(next.missing(inner,b.value),root,outer,new Layer(b,next));
+                    }
+                }
+            }
+        }
+        return true;
+    }
+
+    private boolean searchPairs(Transform root,double target) {
+        // Balanced trees. Search all left pairs only for the identity.
+        for (Term a:terms) {
+            for (Op op:OPS) {
+                if (!pay(1)) return false;
+                match(op.missing(target,a.value),root,new Layer(a,op),null);
+            }
+        }
+        return true;
     }
 }

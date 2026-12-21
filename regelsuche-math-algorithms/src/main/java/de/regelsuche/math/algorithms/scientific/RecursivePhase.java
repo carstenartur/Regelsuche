@@ -31,65 +31,9 @@ final class RecursivePhase {
             double mid=.5*(sorted[trim]+sorted[r.n-trim-1]),scale=.5*(sorted[r.n-trim-1]-sorted[trim]);
             if (!(scale>0) || !Double.isFinite(scale)) continue;
             double[] t=new double[r.n],y=new double[r.n],clean=new double[r.n];
-            int changes=0;
-            double rough=0;
-            boolean ok=true;
-            for (int i=0;i<r.n;i++) {
-                t[i]=(time[order[i]]-start)/span;
-                y[i]=(r.y[order[i]]-mid)/scale;
-                clean[i]=Math.clamp(y[i],-1.08,1.08);
-                if (i>0) {
-                    rough+=Math.pow(clean[i]-clean[i-1],2);
-                    if (t[i]<=t[i-1] || t[i]-t[i-1]>.12) ok=false;
-                    if ((clean[i]>0)!=(clean[i-1]>0)) changes++;
-                }
-            }
-            if (!ok || rough>.85*r.n || changes<7 || changes>.45*r.n || !r.pay(240000)) continue;
+            if (!prepareSignal(r,time,order,start,span,mid,scale,t,y,clean) || !r.pay(240000)) continue;
             var axis=new Axis(0,0,0,start,span,t,y,0);
-            double[] grid=CarrierAnalysis.sample(t,clean);
-            var trace=CarrierAnalysis.measure(grid,r.work.deadline);
-            if (trace==null) return;
-            r.phase++;
-            var solver=new ModulatedPhaseFit(axis,r.work);
-            var s=solver.periodic(trace.phase());
-            if (s==null) continue;
-            double[] p={0,1,s.omega(),s.phase(),s.beta(),s.rate(),s.shift()};
-            if (r.d>1 && coordinate.operationCount()==0) {
-                surface(r,coordinate,s,axis,mid,scale);
-                if (r.loss<1e-23) return;
-            }
-            var chain=new Chain(r,axis,mid,scale,coordinate);
-            chain.grow(p);
-            if (r.loss<1e-23) return;
-            if (r.d==1 && r.loss>.002 && r.left()>640000) split(r,axis,solver,grid,trace,mid,scale,coordinate);
-            if (r.loss<1e-23 || !r.pay(20L*r.n)) return;
-            double[] residual=new double[r.n];
-            double slope=s.omega()/span,offset=s.phase()-slope*start;
-            if (!Double.isFinite(slope) || !Double.isFinite(offset)) continue;
-            var carrier=literal(slope).multiply(coordinate).add(literal(offset));
-            for (int i=0;i<r.n;i++) {
-                int k=Math.min(255,(int)Math.round(t[i]*256));
-                double ref=trace.phase()[k]+s.omega()*(t[i]-k/256.);
-                double a=Math.acos(Math.clamp(clean[i],-1.,1.));
-                double plus=Math.IEEEremainder(a-ref,TAU),minus=Math.IEEEremainder(-a-ref,TAU);
-                // Near extrema inverse-cosine has unbounded sensitivity. Shrink to the phase prior.
-                double confidence=Math.min(1,Math.abs(Math.sin(a))/.25);
-                if (confidence<1) r.downweighted++;
-                double phase=ref+confidence*(Math.abs(plus)<Math.abs(minus)?plus:minus);
-                residual[order[i]]=phase-s.omega()*t[i]-s.phase();
-            }
-            java.util.function.UnaryOperator<ScientificFormula> wrap=f->literal(mid).add(
-                literal(scale).multiply(carrier.add(f).cos()));
-            if (r.d>1) {
-                double[] full=new double[r.n];
-                for (int i=0;i<r.n;i++) full[i]=residual[i]+carrier.applyAsDouble(r.x[i]);
-                var surface=r.quadratic(full);
-                if (surface!=null) r.check(literal(mid).add(literal(scale).multiply(surface.cos())));
-            }
-            var projection=r.project(residual);
-            if (projection!=null) r.check(wrap.apply(projection));
-            r.evolve(residual,wrap,projection==null?java.util.List.of():java.util.List.of(projection),r.left()/4);
-            r.invert(residual,wrap,r.left()/3);
+            if (!fitAxis(r,coordinate,order,axis,clean,mid,scale)) return;
         }
     }
 
@@ -97,10 +41,7 @@ final class RecursivePhase {
     private static void surface(Run r,ScientificFormula coordinate,Seed seed,Axis axis,double mid,double scale) {
         int m=1+r.d+r.d*(r.d+1)/2;
         if (m+2>r.budget.maxParameters() || m+2>=r.n || !r.pay(3L*m*r.n)) return;
-        double[][] basis=new double[m][r.n];
-        Arrays.fill(basis[0],1);
-        for (int j=1;j<m;j++) for (int i=0;i<r.n;i++)
-            basis[j][i]=r.basis.get(j-1).applyAsDouble(r.x[i]);
+        var basis=surfaceBasis(r,m);
         double[] p=new double[m+2];
         int col=r.basis.indexOf(coordinate)+1;
         p[col]=seed.omega()/axis.span();
@@ -281,5 +222,88 @@ final class RecursivePhase {
                 p[j]=amp; p[j+1]=omega; p[j+2]=phase;
             }
         }
+    }
+
+    private static void fitResidual(Run r,ScientificFormula coordinate,Integer[] order,Axis axis,
+            double[] clean,CarrierAnalysis.Trace trace,Seed s,double mid,double scale) {
+        double[] t=axis.time();
+        double start=axis.origin(),span=axis.span();
+        double[] residual=new double[r.n];
+        double slope=s.omega()/span,offset=s.phase()-slope*start;
+        if (!Double.isFinite(slope) || !Double.isFinite(offset)) return;
+        var carrier=literal(slope).multiply(coordinate).add(literal(offset));
+        for (int i=0;i<r.n;i++) {
+            int k=Math.min(255,(int)Math.round(t[i]*256));
+            double ref=trace.phase()[k]+s.omega()*(t[i]-k/256.);
+            double a=Math.acos(Math.clamp(clean[i],-1.,1.));
+            double plus=Math.IEEEremainder(a-ref,TAU),minus=Math.IEEEremainder(-a-ref,TAU);
+            // Near extrema inverse-cosine has unbounded sensitivity. Shrink to the phase prior.
+            double confidence=Math.min(1,Math.abs(Math.sin(a))/.25);
+            if (confidence<1) r.downweighted++;
+            double phase=ref+confidence*(Math.abs(plus)<Math.abs(minus)?plus:minus);
+            residual[order[i]]=phase-s.omega()*t[i]-s.phase();
+        }
+        java.util.function.UnaryOperator<ScientificFormula> wrap=f->literal(mid).add(
+            literal(scale).multiply(carrier.add(f).cos()));
+        if (r.d>1) {
+            double[] full=new double[r.n];
+            for (int i=0;i<r.n;i++) full[i]=residual[i]+carrier.applyAsDouble(r.x[i]);
+            var surface=r.quadratic(full);
+            if (surface!=null) r.check(literal(mid).add(literal(scale).multiply(surface.cos())));
+        }
+        var projection=r.project(residual);
+        if (projection!=null) r.check(wrap.apply(projection));
+        r.evolve(residual,wrap,projection==null?java.util.List.of():java.util.List.of(projection),r.left()/4);
+        r.invert(residual,wrap,r.left()/3);
+    }
+
+    private static boolean prepareSignal(Run r,double[] time,Integer[] order,double start,double span,
+            double mid,double scale,double[] t,double[] y,double[] clean) {
+        int changes=0;
+        double rough=0;
+        boolean ok=true;
+        for (int i=0;i<r.n;i++) {
+            t[i]=(time[order[i]]-start)/span;
+            y[i]=(r.y[order[i]]-mid)/scale;
+            clean[i]=Math.clamp(y[i],-1.08,1.08);
+            if (i>0) {
+                rough+=Math.pow(clean[i]-clean[i-1],2);
+                if (t[i]<=t[i-1] || t[i]-t[i-1]>.12) ok=false;
+                if ((clean[i]>0)!=(clean[i-1]>0)) changes++;
+            }
+        }
+        return ok && !(rough>.85*r.n) && changes>=7 && changes<=.45*r.n;
+    }
+
+    private static boolean fitAxis(Run r,ScientificFormula coordinate,Integer[] order,Axis axis,
+            double[] clean,double mid,double scale) {
+        double[] t=axis.time();
+        double[] grid=CarrierAnalysis.sample(t,clean);
+        var trace=CarrierAnalysis.measure(grid,r.work.deadline);
+        if (trace==null) return false;
+        r.phase++;
+        var solver=new ModulatedPhaseFit(axis,r.work);
+        var s=solver.periodic(trace.phase());
+        if (s==null) return true;
+        double[] p={0,1,s.omega(),s.phase(),s.beta(),s.rate(),s.shift()};
+        if (r.d>1 && coordinate.operationCount()==0) {
+            surface(r,coordinate,s,axis,mid,scale);
+            if (r.loss<1e-23) return false;
+        }
+        var chain=new Chain(r,axis,mid,scale,coordinate);
+        chain.grow(p);
+        if (r.loss<1e-23) return false;
+        if (r.d==1 && r.loss>.002 && r.left()>640000) split(r,axis,solver,grid,trace,mid,scale,coordinate);
+        if (r.loss<1e-23 || !r.pay(20L*r.n)) return false;
+        fitResidual(r,coordinate,order,axis,clean,trace,s,mid,scale);
+        return true;
+    }
+
+    private static double[][] surfaceBasis(Run r,int m) {
+        double[][] basis=new double[m][r.n];
+        Arrays.fill(basis[0],1);
+        for (int j=1;j<m;j++) for (int i=0;i<r.n;i++)
+            basis[j][i]=r.basis.get(j-1).applyAsDouble(r.x[i]);
+        return basis;
     }
 }

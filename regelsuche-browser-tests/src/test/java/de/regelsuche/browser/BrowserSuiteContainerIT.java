@@ -150,6 +150,29 @@ class BrowserSuiteContainerIT {
         }
     }
 
+    @Test
+    void receiptRejectsMissingFormerVisualSelection(@TempDir Path temp) throws Exception {
+        Path xml = temp.resolve("junit.xml");
+        List<String> cases = List.of(
+            "<testcase classname=\"de.regelsuche.e2e.MathRenderingVisualTest\" name=\"demoSummaryMatchesBaseline()\"/>",
+            "<testcase classname=\"de.regelsuche.e2e.VisualRegressionContractTest\" name=\"policyMatchesExecutableEnvironmentAndPinnedContainer()\"/>",
+            "<testcase classname=\"de.regelsuche.e2e.VisualRegressionContractTest\" name=\"policyBindsEveryCommittedBaselineByLengthAndGitBlobIdentity()\"/>",
+            "<testcase classname=\"de.regelsuche.e2e.ProofJobPanelBrowserFlowTest\" name=\"cancelsRunningProofJobAndRetainsTerminalRecord()\"/>");
+        writeReceipt(xml, cases);
+        requireCompleteJUnitReport(xml);
+        for (String missing : cases) {
+            writeReceipt(xml, cases.stream().filter(value -> !value.equals(missing)).toList());
+            AssertionError failure = assertThrows(AssertionError.class, () -> requireCompleteJUnitReport(xml));
+            assertTrue(failure.getMessage().contains("Missing required browser test"));
+        }
+    }
+
+    private static void writeReceipt(Path xml, List<String> cases) throws IOException {
+        Files.writeString(xml, "<testsuite tests=\"" + cases.size()
+            + "\" skipped=\"0\" errors=\"0\" failures=\"0\">"
+            + String.join("", cases) + "</testsuite>");
+    }
+
     private static void requireCompleteJUnitReport(Path xml) throws Exception {
         DocumentBuilderFactory factory = DocumentBuilderFactory.newInstance();
         factory.setFeature("http://apache.org/xml/features/disallow-doctype-decl", true);
@@ -159,5 +182,27 @@ class BrowserSuiteContainerIT {
         assertEquals("testsuite", suite.getTagName());
         assertTrue(Integer.parseInt(suite.getAttribute("tests")) > 0);
         for (String count : List.of("skipped", "errors", "failures")) assertEquals("0", suite.getAttribute(count), count);
+        // Preserve the explicit selection of the retired visual container.
+        // Every baseline also has its own real screenshot/receipt check above.
+        requireCase(suite, "MathRenderingVisualTest", null);
+        requireCase(suite, "VisualRegressionContractTest", "policyMatchesExecutableEnvironmentAndPinnedContainer");
+        requireCase(suite, "VisualRegressionContractTest", "policyBindsEveryCommittedBaselineByLengthAndGitBlobIdentity");
+        requireCase(suite, "ProofJobPanelBrowserFlowTest", "cancelsRunningProofJobAndRetainsTerminalRecord");
+    }
+
+    private static void requireCase(Element suite, String simpleClassName, String method) {
+        String className = "de.regelsuche.e2e." + simpleClassName;
+        var cases = suite.getElementsByTagName("testcase");
+        for (int index = 0; index < cases.getLength(); index++) {
+            Element testCase = (Element) cases.item(index);
+            if (!className.equals(testCase.getAttribute("classname"))) {
+                continue;
+            }
+            String name = testCase.getAttribute("name");
+            if (method == null || method.equals(name) || (method + "()").equals(name)) {
+                return;
+            }
+        }
+        fail("Missing required browser test: " + className + (method == null ? "" : "#" + method));
     }
 }

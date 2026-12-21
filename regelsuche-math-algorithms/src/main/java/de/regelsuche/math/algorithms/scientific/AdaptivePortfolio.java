@@ -204,53 +204,7 @@ public final class AdaptivePortfolio implements EquationCandidateProvider {
             counters.put("sharedRefinements",(long)shared.refinements());
             counters.put("sharedProposals",(long)added.size());
         }
-        if (profiles && !deadline.stopRequested()) {
-            var stage=new ProfiledRatios(c,Math.min(4_000_000L,Math.max(0,units-used-margin-reserve)),deadline);
-            var extra=stage.search();
-            if (!extra.isEmpty()) profiled=extra.getFirst();
-            append("profile_"+stage.kind(),extra);
-            used+=stage.used();
-            counters.put("profileWork",stage.used());
-            counters.put("profileTrials",(long)stage.trials());
-            counters.put("profileRefinements",(long)stage.refinements());
-            counters.put("profileAdded",(long)extra.size());
-            counters.put("profileRobust",(long)stage.robust());
-            counters.put("profileRecursive",(long)stage.recursive());
-            counters.put("profileWeighted",stage.robustWinner()?1L:0L);
-        }
-        if (linked && !deadline.stopRequested()) {
-            var stage=new LinkedDenominators(c,Math.max(0,units-used-margin-reserve),deadline);
-            var extra=stage.search();
-            append("linked_"+stage.kind(),extra);
-            used+=stage.used();
-            counters.put("linkedWork",stage.used());
-            counters.put("linkedTrials",(long)stage.trials());
-            counters.put("linkedChecks",(long)stage.checks());
-            counters.put("linkedAdded",(long)extra.size());
-            counters.put("linkedRejected",(long)stage.rejected());
-        }
-        if (fm && !deadline.stopRequested()) {
-            var stage=new FrequencyModulationCandidates().generate(c,Math.max(0,units-used-margin-reserve),deadline);
-            var info=stage.evidence().orElseThrow();
-            used+=info.consumedUnits();
-            append("fm_"+info.counters().get("modes"),stage.proposals());
-            counters.put("fmWork",info.consumedUnits());
-            counters.put("fmAdded",(long)stage.proposals().size());
-            info.counters().forEach((name,value)->counters.put("fm"+name,value));
-        }
-        if (early!=null && !deadline.stopRequested()) {
-            append("fm_inverse",List.of(early));
-            counters.put("inverseWork",0L);
-            counters.put("invadded",1L);
-        } else if (inversePhase && !deadline.stopRequested()) {
-            long grant=Math.max(0,units-used-margin);
-            var extra=new InverseCompositionCandidates().generate(c,grant,deadline);
-            var info=extra.evidence().orElseThrow();
-            used+=info.consumedUnits();
-            counters.put("inverseWork",info.consumedUnits());
-            info.counters().forEach((key,value)->counters.put("inv"+key,value));
-            append("fm_inverse",extra.proposals());
-        }
+        completeSearch(c,units,deadline,margin,reserve,early);
         counters.put("proposed",(long)proposals.size());
         String status=deadline.stopRequested() ? deadline.termination().name() : "COMPLETED";
         return new Generation(proposals,Optional.of(new EquationGenerationEvidence(id(),"adaptive/v1",status,
@@ -342,5 +296,56 @@ public final class AdaptivePortfolio implements EquationCandidateProvider {
                     view.selected().model()==original));
         }
         return List.copyOf(paths);
+    }
+
+    private void completeSearch(EquationCandidateContext c,long units,EquationSearchDeadline deadline,
+            long margin,long reserve,ScientificFormula early) {
+        if (profiles && !deadline.stopRequested()) {
+            var stage=new ProfiledRatios(c,Math.min(4_000_000L,Math.max(0,units-used-margin-reserve)),deadline);
+            var extra=stage.search();
+            if (!extra.isEmpty()) profiled=extra.getFirst();
+            append("profile_"+stage.kind(),extra);
+            used+=stage.used();
+            counters.put("profileWork",stage.used());
+            counters.put("profileTrials",(long)stage.trials());
+            counters.put("profileRefinements",(long)stage.refinements());
+            counters.put("profileAdded",(long)extra.size());
+            counters.put("profileRobust",(long)stage.robust());
+            counters.put("profileRecursive",(long)stage.recursive());
+            counters.put("profileWeighted",stage.robustWinner()?1L:0L);
+        }
+        if (linked && !deadline.stopRequested()) {
+            var stage=new LinkedDenominators(c,Math.max(0,units-used-margin-reserve),deadline);
+            var extra=stage.search();
+            append("linked_"+stage.kind(),extra);
+            used+=stage.used();
+            counters.put("linkedWork",stage.used());
+            counters.put("linkedTrials",(long)stage.trials());
+            counters.put("linkedChecks",(long)stage.checks());
+            counters.put("linkedAdded",(long)extra.size());
+            counters.put("linkedRejected",(long)stage.rejected());
+        }
+        if (fm && !deadline.stopRequested()) {
+            var stage=new FrequencyModulationCandidates().generate(c,Math.max(0,units-used-margin-reserve),deadline);
+            var info=stage.evidence().orElseThrow();
+            used+=info.consumedUnits();
+            append("fm_"+info.counters().get("modes"),stage.proposals());
+            counters.put("fmWork",info.consumedUnits());
+            counters.put("fmAdded",(long)stage.proposals().size());
+            info.counters().forEach((name,value)->counters.put("fm"+name,value));
+        }
+        if (early!=null && !deadline.stopRequested()) {
+            append("fm_inverse",List.of(early));
+            counters.put("inverseWork",0L);
+            counters.put("invadded",1L);
+        } else if (inversePhase && !deadline.stopRequested()) {
+            long grant=Math.max(0,units-used-margin);
+            var extra=new InverseCompositionCandidates().generate(c,grant,deadline);
+            var info=extra.evidence().orElseThrow();
+            used+=info.consumedUnits();
+            counters.put("inverseWork",info.consumedUnits());
+            info.counters().forEach((key,value)->counters.put("inv"+key,value));
+            append("fm_inverse",extra.proposals());
+        }
     }
 }
