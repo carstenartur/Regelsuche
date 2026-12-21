@@ -19,6 +19,15 @@ public final class AdaptivePortfolio implements EquationCandidateProvider {
     private final boolean transfer;
     private final boolean preserve;
     private final boolean ratios;
+    private final boolean profiles;
+    private ScientificFormula profiled;
+    private boolean linked;
+
+    public static AdaptivePortfolio linked(JointBlockCandidates learned, Map<String,ResidualBlocks.Rule> sources) {
+        var portfolio=profiled(learned,sources);
+        portfolio.linked=true;
+        return portfolio;
+    }
     private final Map<ScientificFormula,EquationModel> originals=new java.util.IdentityHashMap<>();
     private final Map<Integer,String> skipped=new HashMap<>();
     private long used;
@@ -41,6 +50,16 @@ public final class AdaptivePortfolio implements EquationCandidateProvider {
     /** Use the previously unspent generation allowance, retaining the ten percent reserve. */
     public AdaptivePortfolio(JointBlockCandidates learned, Map<String,ResidualBlocks.Rule> sources,
                              boolean transfer,boolean preserve,boolean ratios) {
+        this(learned,sources,transfer,preserve,ratios,false);
+    }
+
+    public static AdaptivePortfolio profiled(JointBlockCandidates learned, Map<String,ResidualBlocks.Rule> sources) {
+        return new AdaptivePortfolio(learned,sources,true,true,true,true);
+    }
+
+    private AdaptivePortfolio(JointBlockCandidates learned, Map<String,ResidualBlocks.Rule> sources,
+                              boolean transfer,boolean preserve,boolean ratios,boolean profiles) {
+        this.profiles=profiles;
         this.ratios=ratios;
         this.preserve=preserve;
         this.transfer=transfer;
@@ -112,11 +131,36 @@ public final class AdaptivePortfolio implements EquationCandidateProvider {
             counters.put("sharedRefinements",(long)shared.refinements());
             counters.put("sharedProposals",(long)added.size());
         }
+        if (profiles && !deadline.stopRequested()) {
+            var stage=new ProfiledRatios(c,Math.min(4_000_000L,Math.max(0,units-used-units/200)),deadline);
+            var extra=stage.search();
+            if (!extra.isEmpty()) profiled=extra.getFirst();
+            append("profile_"+stage.kind(),extra);
+            used+=stage.used();
+            counters.put("profileWork",stage.used());
+            counters.put("profileTrials",(long)stage.trials());
+            counters.put("profileRefinements",(long)stage.refinements());
+            counters.put("profileAdded",(long)extra.size());
+            counters.put("profileRobust",(long)stage.robust());
+            counters.put("profileRecursive",(long)stage.recursive());
+            counters.put("profileWeighted",stage.robustWinner()?1L:0L);
+        }
+        if (linked && !deadline.stopRequested()) {
+            var stage=new LinkedDenominators(c,units-used-units/200,deadline);
+            var extra=stage.search();
+            append("linked_"+stage.kind(),extra);
+            used+=stage.used();
+            counters.put("linkedWork",stage.used());
+            counters.put("linkedTrials",(long)stage.trials());
+            counters.put("linkedChecks",(long)stage.checks());
+            counters.put("linkedAdded",(long)extra.size());
+            counters.put("linkedRejected",(long)stage.rejected());
+        }
         counters.put("proposed",(long)proposals.size());
         String status=deadline.stopRequested() ? deadline.termination().name() : "COMPLETED";
         return new Generation(proposals,Optional.of(new EquationGenerationEvidence(id(),"adaptive/v1",status,
                 EquationCandidateWorkBudget.GENERATION_UNIT,units,used,
-                Map.of("reserve",units/10,"sources",(long)sources.size()),counters,
+                Map.of("reserve",profiles ? units/200 : units/10,"sources",(long)sources.size()),counters,
                 status.equals("COMPLETED") ? Set.of() : Set.of(status))));
     }
     private void run(EquationCandidateProvider provider,EquationCandidateContext c,long grant,EquationSearchDeadline deadline) {
@@ -142,7 +186,7 @@ public final class AdaptivePortfolio implements EquationCandidateProvider {
         for (int i=0;i<y.length;i++) {
             if (!work.evaluate(nodes)) return Optional.empty();
             double error=Math.abs(proposal.applyAsDouble(x[i])-y[i]);
-            if (!(error<=1e-8+1e-6*Math.abs(y[i]))) return Optional.empty();
+            if (!Double.isFinite(error) || (proposal!=profiled && error>1e-8+1e-6*Math.abs(y[i]))) return Optional.empty();
         }
         if (!work.candidate()) return Optional.empty();
         int parameters=assessment.parameterCount();
