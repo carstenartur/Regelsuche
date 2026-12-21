@@ -74,8 +74,8 @@ one retained rule/input pair. It does not establish the mathematical validity
 of arbitrary executable plugin code. Here the author supplies the identity
 `a + 0 = a`; there is no external proof-backend claim.
 
-For the existing Gradle consumer contract, invoke the wrapper from the extracted
-SDK root (the old `../../gradlew` path from this directory was one level short):
+For the historical Gradle consumer contract, invoke the wrapper from the extracted
+**0.5.2 SDK** root (the old `../../gradlew` path from this directory was one level short):
 
 ```bash
 ./gradlew --project-dir examples/external-consumers/hello-rule-java25 clean test run \
@@ -86,7 +86,8 @@ SDK root (the old `../../gradlew` path from this directory was one level short):
 The current staged SDK qualification uses Maven with the two exact test
 identities, the same four expected Regelsuche runtime modules, and a byte
 comparison of the resolved SDK JARs with the packaged repository. The
-historical Gradle route remains available during the migration. For a
+historical Gradle route is available in that historical ZIP and retained source checkout;
+newly built SDK archives omit this example's Gradle manifests. For a
 checkout-built snapshot, explicitly pass `-Dregelsuche.snapshots.enabled=true`. This new Maven POM is maintained in source after 0.5.2; it is not claimed
 to have been present in the immutable 0.5.2 ZIP. Use the source example linked
 above for the Maven route; the released SDK binaries remain 0.5.2.
