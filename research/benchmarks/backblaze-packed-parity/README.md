@@ -119,3 +119,9 @@ duplicate jobs and medians inconsistent with the five recorded windows:
 ```sh
 java research/benchmarks/backblaze-packed-parity/RunQualification.java /absolute/path/to/forks.csv
 ```
+
+## Setup Cost and Reuse
+
+The [amortization experiment](amortization/README.md) isolates plan construction,
+times fresh batches against the default codec, and measures allocation and
+working-set sensitivity across JDK 25, 27 and 28 EA.

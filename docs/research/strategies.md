@@ -1930,6 +1930,13 @@ Für stabile, vollständig definierte Zugriffe mit mindestens einer Eingabe kann
 - [`SharedByteXor.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/iteration/SharedByteXor.java#L8) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/iteration/SharedByteXor.java | final class SharedByteXor { -->
 - [`PackedParityPlan.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/iteration/PackedParityPlan.java#L7) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/iteration/PackedParityPlan.java | public final class PackedParityPlan { -->
 
+### Amortisation der gepackten Parität
+
+- **Hypothese.** Blockgröße und Zahl der Verwendungen derselben Matrix entscheiden, ob die Ersparnis beim Kodieren den Planaufbau deckt.
+- **Umsetzungsstand.** Die [Serienmessung mit Rohdaten](../../research/benchmarks/backblaze-packed-parity/amortization/README.md) trennt erstmaligen und warmen Aufbau, laufende Kodierung und vollständige Serien mit frischem Plan. Sie variiert bei fester Geometrie 17+3 neun Blockgrößen und vergleicht mit dem Backblaze-Standard. Ein separater Versuch rotiert vorbereitete Encoder.
+- **Befund.** Bei 4 KiB je Block reichten 32 Aufrufe auf derselben Maschine je nach JVM-Lauf für einen Vorteil oder einen Verlust. Die reine Durchsatzmessung erklärt diese Streuung nicht. Der Versuch misst keine Cache-Misses.
+- **Folgerung.** Die Kostenschätzung je Prozess mit vollständigen Serien überprüfen. Einen getesteten Gewinnpunkt nur zusammen mit Vergleichsschleife, Blockgröße, JDK und Streuung angeben.
+
 ## Präfixpläne gegenüber dem originalen Polyhedral-Compiler
 
 - **Hypothese.** Die vorhandene geprüfte Reduktionssynthese kann unveränderte fremde Präfixquellen übernehmen und gegen das originale Compilerartefakt geprüft werden.
