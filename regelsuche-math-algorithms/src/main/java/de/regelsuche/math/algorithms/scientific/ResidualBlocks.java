@@ -188,24 +188,39 @@ public final class ResidualBlocks {
         int active=beam.size();
         for (double delta=.5;active>0 && delta>=1.0/1024;delta*=.5) {
             for (int k=0;k<active;k++) {
-                for (int repeat=0;repeat<3;repeat++) {
-                    var start=beam.get(k);
-                    var best=start;
-                    for (int axis=0;axis<2;axis++) for (double d:new double[]{-delta,delta}) {
-                        if (deadline.stopRequested() || ceiling-used<32L*y.length) return;
-                        var trial=project(axis==0?start.a.shift(d):start.a,axis==1?start.b.shift(d):start.b,start.loss);
-                        steps++;
-                        if (trial!=null && trial.loss<best.loss) best=trial;
-                    }
-                    if (best==start) break;
-                    improvements++;
-                    beam.set(k,best);
-                    if (best.gain<.05) break;
-                }
+                if (!refine(k,delta)) return;
             }
             beam.sort(Comparator.comparingDouble(Fit::loss));
             active=(active+1)/2;
         }
     }
+
+    private boolean refine(int index,double delta) {
+        for (int repeat=0;repeat<3;repeat++) {
+            var start=beam.get(index);
+            var best=poll(start,delta);
+            if (best==null) return false;
+            if (best==start) break;
+            improvements++;
+            beam.set(index,best);
+            if (best.gain<.05) break;
+        }
+        return true;
+    }
+
+    // An interrupted four-direction poll must not commit a partial improvement.
+    private Fit poll(Fit start,double delta) {
+        var best=start;
+        for (int axis=0;axis<2;axis++) {
+            for (double d:new double[]{-delta,delta}) {
+                if (deadline.stopRequested() || ceiling-used<32L*y.length) return null;
+                var trial=project(axis==0?start.a.shift(d):start.a,axis==1?start.b.shift(d):start.b,start.loss);
+                steps++;
+                if (trial!=null && trial.loss<best.loss) best=trial;
+            }
+        }
+        return best;
+    }
+
     List<ScientificFormula> proposals() { return beam.stream().map(Fit::formula).toList(); }
 }
