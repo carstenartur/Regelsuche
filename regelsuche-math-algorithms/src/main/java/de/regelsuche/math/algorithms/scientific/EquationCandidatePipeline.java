@@ -91,7 +91,11 @@ final class EquationCandidatePipeline {
             this.initialSeeds = List.copyOf(seeds);
         }
 
+        private boolean validateAll;
+
         private Result fit(List<Provider> providers, boolean recursive) {
+            validateAll = providers.size() == 1 && providers.getFirst().callback instanceof AdaptivePortfolio
+                    && budget.maxCandidates() <= 768;
             if (budget.allocation() == EquationCandidateBudget.Allocation.FAIR) return fitFair(providers, recursive);
             if (budget.allocation() == EquationCandidateBudget.Allocation.INTERACTIVE) return fitInteractive(providers, recursive);
             for (var provider : providers) {
@@ -138,6 +142,10 @@ final class EquationCandidatePipeline {
         }
 
         private void trimFits() {
+            if (validateAll) {
+                fitted.sort(ORDER);
+                return;
+            }
             if (budget.allocation() != EquationCandidateBudget.Allocation.INTERACTIVE) {
                 trim(fitted, budget.maxPopulation());
                 return;
@@ -220,7 +228,11 @@ final class EquationCandidatePipeline {
                 if (!share.candidate()) break;
                 stage.proposed();
                 var proposal = proposals.get(i);
-                if (!FormulaTreeOps.withinBounds(proposal, x[0].length, budget)) { stage.invalidFormula(); continue; }
+                if (!FormulaTreeOps.withinBounds(proposal, x[0].length, budget)) {
+                    if (provider.callback instanceof AdaptivePortfolio portfolio) portfolio.skipped(i,"INVALID_TREE");
+                    stage.invalidFormula();
+                    continue;
+                }
                 if (!seen.add(proposal.tree())) { stage.duplicate(); continue; }
                 fitProposal(provider, proposal, share, stage);
             }
@@ -235,10 +247,15 @@ final class EquationCandidatePipeline {
             if (result.model().isPresent() && Double.isFinite(result.fittingNmse())) {
                 stage.accepted();
                 fitted.add(new Fitted(result.model().orElseThrow(), result.fittingNmse()));
-                if (fitted.size() > 2 * budget.maxPopulation()) trimFits();
+                if (!validateAll && fitted.size() > 2 * budget.maxPopulation()) trimFits();
             } else if (result.status() == ScientificFormulaFit.Status.NONFINITE_DOMAIN) stage.nonfiniteRejected();
             else stage.fitFailed();
-            if (!share.deadline().stopRequested()) observe(provider, proposal, result, stage, share.deadline());
+            if (provider.callback instanceof AdaptivePortfolio portfolio) {
+                portfolio.observe(new EquationCandidateFeedback(proposal,result));
+                long prior=share.evaluations();
+                portfolio.original(proposal,x,y,budget,share).ifPresent(direct::add);
+                stage.evaluations(share.evaluations()-prior);
+            } else if (!share.deadline().stopRequested()) observe(provider, proposal, result, stage, share.deadline());
         }
 
         private static void observe(Provider provider, ScientificFormula proposal, ScientificFormulaFit.Result result,

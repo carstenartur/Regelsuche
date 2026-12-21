@@ -423,6 +423,17 @@ beschreiben die Herkunft; sie begründen keinen weiteren allgemeinen Ausbau.
 - [`AdaptiveBranchCandidates.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/AdaptiveBranchCandidates.java#L14) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/AdaptiveBranchCandidates.java | public final class AdaptiveBranchCandidates implements EquationCandidateProvider { -->
 - [`AdaptiveBranchCandidatesTest.java`](../../regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/AdaptiveBranchCandidatesTest.java#L11) <!-- strategy-code: regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/AdaptiveBranchCandidatesTest.java | class AdaptiveBranchCandidatesTest { -->
 
+## Adaptive Teilbaumsuche und Erhalt ursprünglicher Formeln
+
+- **Hypothese.** Eine gute Formel kann durch erneute Anpassung verloren gehen.
+- **Umsetzungsstand.** Optionale Kombination mit gemeinsamer Parameterschätzung, adaptiver Vertiefung und Validierung vor der Kürzung.
+- **Befund.** Im [Paarvergleich](adaptive-portfolio-20261221/README.md) stieg die Zahl historischer Treffer von 10 auf 14 von 444. Auf 120 neuen Aufgaben blieb sie bei 85. Die Zahl nicht endlicher relativer Normfehler stieg historisch von 10 auf 11.
+- **Folgerung.** Optional belassen und die Extrapolation absichern.
+
+- [`AdaptivePortfolio.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/AdaptivePortfolio.java#L11) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/AdaptivePortfolio.java | public final class AdaptivePortfolio implements EquationCandidateProvider { -->
+- [`ResidualBlocks.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/ResidualBlocks.java#L11) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/ResidualBlocks.java | public final class ResidualBlocks { -->
+- [`AdaptivePortfolioTest.java`](../../regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/AdaptivePortfolioTest.java#L10) <!-- strategy-code: regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/AdaptivePortfolioTest.java | class AdaptivePortfolioTest { -->
+
 ## Mehrdeutige Phasen und drei gekoppelte Blöcke
 
 - **Hypothese.** Mehrere Umkehrzweige und ein gemeinsam bestimmter Nenner können zusätzliche Formelstrukturen erschließen.
