@@ -26,7 +26,7 @@ import org.testcontainers.images.builder.ImageFromDockerfile;
 import org.testcontainers.junit.jupiter.Testcontainers;
 
 /** Checkout-local Docker reproduction for the complete Autopilot campaign. */
-@Testcontainers(disabledWithoutDocker = true)
+@Testcontainers
 class AutonomousProductionCampaignContainerTest {
     private static final int MAX_CLEANUP_DIAGNOSTIC_LENGTH = 240;
     private static final Path PROJECT_ROOT = Path.of(System.getProperty(
@@ -55,6 +55,7 @@ class AutonomousProductionCampaignContainerTest {
         ImageFromDockerfile image = new ImageFromDockerfile()
             .withFileFromPath(".", buildContext);
 
+        boolean accessRestored;
         try {
             GenericContainer<?> container = new GenericContainer<>(image)
                 .withFileSystemBind(
@@ -87,8 +88,11 @@ class AutonomousProductionCampaignContainerTest {
             assertArrayEquals(Files.readAllBytes(hostComparison), Files.readAllBytes(imageComparison),
                 "controller comparison differs between host and production image");
         } finally {
-            restoreContainerTreeAccessBestEffort(image, containerOutput);
+            accessRestored = restoreContainerTreeAccessBestEffort(image, containerOutput);
         }
+        // Do not hide a campaign failure with a secondary cleanup failure, but
+        // a successful parity test must also leave its output removable by the host.
+        assertTrue(accessRestored, "container output permissions were not restored");
     }
 
     private static void makeContainerWritable(Path directory) throws Exception {
@@ -108,7 +112,7 @@ class AutonomousProductionCampaignContainerTest {
             () -> "could not make bind mount searchable: " + directory);
     }
 
-    private static void restoreContainerTreeAccessBestEffort(
+    private static boolean restoreContainerTreeAccessBestEffort(
         ImageFromDockerfile image,
         Path directory
     ) {
@@ -116,12 +120,17 @@ class AutonomousProductionCampaignContainerTest {
             .withFileSystemBind(directory.toString(), "/output", BindMode.READ_WRITE)
             .withCreateContainerCmdModifier(command -> {
                 command.withEntrypoint("/bin/sh", "-c");
-                command.withCmd("chmod -R a+rwX /output");
+                // The bind mount itself belongs to the host, not runtime UID 10001.
+                // Only its generated children need their access restored.
+                command.withCmd("find /output -mindepth 1 -maxdepth 1 -exec chmod -R a+rwX {} +");
             })
             .withStartupCheckStrategy(
-                new OneShotStartupCheckStrategy().withTimeout(Duration.ofMinutes(2)));
+                new OneShotStartupCheckStrategy().withTimeout(Duration.ofMinutes(2)))
+            .withLogConsumer(frame -> System.err.print(frame.getUtf8String()));
+        boolean restored = false;
         try {
             cleanup.start();
+            restored = true;
         } catch (RuntimeException failure) {
             logCleanupFailure("start permission-restoration container", failure);
         } finally {
@@ -129,8 +138,10 @@ class AutonomousProductionCampaignContainerTest {
                 cleanup.stop();
             } catch (RuntimeException failure) {
                 logCleanupFailure("stop permission-restoration container", failure);
+                restored = false;
             }
         }
+        return restored;
     }
 
     private static void logCleanupFailure(

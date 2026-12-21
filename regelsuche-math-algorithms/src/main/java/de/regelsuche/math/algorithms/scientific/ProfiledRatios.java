@@ -88,29 +88,12 @@ final class ProfiledRatios {
         var terms=new ArrayList<Term>();
         for (int op:new int[]{0,4,5,1,2}) for (int j=0;j<d;j++) terms.add(term(j,op,1));
         ceiling=grant*29/100;
-        scales: for (double scale:new double[]{1,1.5,.75,1.25,1.75,.5,2,.875,1.125,1.375,1.625,2.5,3}) for (var v:terms)
-            for (int op=1;op<=3;op++) for (int j=0;j<d;j++) {
-                if (v.op!=0 && v.op!=4) continue;
-                if (d>1 && v.axis==j) continue;
-                if (ceiling-used<1000 || deadline.stopRequested()) break scales;
-                retain(fit(new Shape(term(j,op,scale),v,null),pilot,null));
-            }
+        screenScales(terms,d);
         // Keep separate beams so a family of similar denominators cannot displace every scale seed.
         var seeds=new ArrayList<>(beam);
         beam.clear();
         ceiling=grant*54/100;
-        // Breadth first recursion. Only the denominator grows. Its other two free blocks stay joint.
-        var roots=new ArrayList<Term>();
-        for (int j=0;j<d;j++) roots.add(term(j,0,1));
-        for (int depth=0;depth<=2 && !roots.isEmpty();depth++) {
-            var next=new ArrayList<Term>();
-            for (var root:roots) {
-                if (ceiling-used<1200 || deadline.stopRequested()) break;
-                extend(root,terms);
-                if (depth<2) branch(root,depth,next);
-            }
-            roots=next;
-        }
+        growDenominators(terms,d);
         ceiling=grant*85/100;
         Fit best=null;
         beam.addAll(seeds);
@@ -129,6 +112,31 @@ final class ProfiledRatios {
         if (!ScientificFormulaFit.assessStructure(f,x[0].length,y.length,budget).eligible()) return List.of();
         kind=best.shape.w==null ? "continuous" : "denominator";
         return List.of(f);
+    }
+
+    private void growDenominators(List<Term> terms,int d) {
+        // Breadth first recursion. Only the denominator grows. Its other two free blocks stay joint.
+        var roots=new ArrayList<Term>();
+        for (int j=0;j<d;j++) roots.add(term(j,0,1));
+        for (int depth=0;depth<=2 && !roots.isEmpty();depth++) {
+            var next=new ArrayList<Term>();
+            for (var root:roots) {
+                if (ceiling-used<1200 || deadline.stopRequested()) break;
+                extend(root,terms);
+                if (depth<2) branch(root,depth,next);
+            }
+            roots=next;
+        }
+    }
+
+    private void screenScales(List<Term> terms,int d) {
+        for (double scale:new double[]{1,1.5,.75,1.25,1.75,.5,2,.875,1.125,1.375,1.625,2.5,3}) for (var v:terms)
+            for (int op=1;op<=3;op++) for (int j=0;j<d;j++) {
+                if (v.op!=0 && v.op!=4) continue;
+                if (d>1 && v.axis==j) continue;
+                if (ceiling-used<1000 || deadline.stopRequested()) return;
+                retain(fit(new Shape(term(j,op,scale),v,null),pilot,null));
+            }
     }
 
     private void branch(Term root,int depth,List<Term> next) {

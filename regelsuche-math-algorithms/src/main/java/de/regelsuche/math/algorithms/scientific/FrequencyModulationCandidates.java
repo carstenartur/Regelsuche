@@ -107,16 +107,7 @@ public final class FrequencyModulationCandidates implements EquationCandidatePro
             var trace=measure(grid,work);
             if (trace==null) break;
             var solver=new ModulatedPhaseFit(axis,work);
-            var fit=solver.search(trace,null,true);
-            if (fit==null || fit.loss()>.015) {
-                var separated=separate(axis,solver,trace,work);
-                if (separated!=null && (fit==null || separated.loss()<fit.loss())) fit=separated;
-            }
-            if ((fit==null || fit.loss()>.015) && work.pay(500000)) {
-                work.prior++;
-                var prior=solver.fromLaw(grid);
-                if (prior!=null && (fit==null || prior.loss()<fit.loss())) fit=prior;
-            }
+            var fit=fitAxis(axis,solver,trace,grid,work);
             if (fit==null || fit.loss()>.12 || work.deadline.stopRequested()) continue;
             try {
                 var f=solver.formula(fit,scale,mean);
@@ -137,6 +128,21 @@ public final class FrequencyModulationCandidates implements EquationCandidatePro
             }
         }
         return best;
+    }
+
+    private static Fit fitAxis(Axis axis,ModulatedPhaseFit solver,CarrierAnalysis.Trace trace,
+            double[] grid,Work work) {
+        var fit=solver.search(trace,null,true);
+        if (fit==null || fit.loss()>.015) {
+            var separated=separate(axis,solver,trace,work);
+            if (separated!=null && (fit==null || separated.loss()<fit.loss())) fit=separated;
+        }
+        if ((fit==null || fit.loss()>.015) && work.pay(500000)) {
+            work.prior++;
+            var prior=solver.fromLaw(grid);
+            if (prior!=null && (fit==null || prior.loss()<fit.loss())) fit=prior;
+        }
+        return fit;
     }
     private static CarrierAnalysis.Trace measure(double[] grid,Work work) {
         var trace=CarrierAnalysis.measure(grid,work.deadline);
