@@ -340,5 +340,35 @@
         </dependency>
       </dependencies>
     </profile>
+    <!-- Opt-in only. A plain full verify, main and releases stay self-contained. -->
+    <profile>
+      <id>pr-evidence</id>
+      <build><plugins>
+        <plugin>
+          <groupId>org.apache.maven.plugins</groupId>
+          <artifactId>maven-surefire-plugin</artifactId>
+          <executions><execution>
+            <id>import-current-pr-reports</id>
+            <phase>process-test-classes</phase>
+            <goals><goal>test</goal></goals>
+            <configuration>
+              <test>de.regelsuche.release.PrReportImportIT</test>
+              <failIfNoTests>true</failIfNoTests>
+              <failIfNoSpecifiedTests>true</failIfNoSpecifiedTests>
+            </configuration>
+          </execution></executions>
+        </plugin>
+        <plugin>
+          <groupId>org.apache.maven.plugins</groupId>
+          <artifactId>maven-failsafe-plugin</artifactId>
+          <executions><execution>
+            <id>verify-maven-public-reproduction</id>
+            <configuration>
+              <test>de.regelsuche.release.PrReproductionReceiptIT</test>
+            </configuration>
+          </execution></executions>
+        </plugin>
+      </plugins></build>
+    </profile>
   </profiles>
 </project>
