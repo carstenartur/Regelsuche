@@ -27,6 +27,14 @@ public final class AdaptivePortfolio implements EquationCandidateProvider {
     private boolean reserveComposition;
     private boolean signalAware;
     private boolean reversible;
+    private boolean robust;
+
+    /** Opt in to noisy inverse proposals inside the existing generation grant. */
+    public static AdaptivePortfolio robust(JointBlockCandidates learned, Map<String,ResidualBlocks.Rule> sources) {
+        var portfolio = reversible(learned, sources);
+        portfolio.robust = true;
+        return portfolio;
+    }
 
     /** Try reversible joins on non-oscillatory fitting data inside the generation allowance. */
     public static AdaptivePortfolio reversible(JointBlockCandidates learned, Map<String,ResidualBlocks.Rule> sources) {
@@ -178,6 +186,13 @@ public final class AdaptivePortfolio implements EquationCandidateProvider {
                 counters.put("joinWork",joinWork);
                 counters.put("joinChecks",(long)join.checks());
                 counters.put("joinAdded",joined==null ? 0L : 1L);
+            }
+            if (robust && stage instanceof AdaptiveBranchCandidates && joined == null && early == null) {
+                var fit = RobustInverse.search(c, Math.min(share, units/40), deadline);
+                used += fit.work();
+                share -= fit.work();
+                counters.put("robustWork", fit.work());
+                if (fit.formula() != null) append("robust_inverse", List.of(fit.formula()));
             }
             run(stage,c,share,deadline);
             remaining-=used-start;
