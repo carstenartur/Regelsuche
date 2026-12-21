@@ -41,24 +41,7 @@ final class LinkedDenominators {
         if (n<14 || limit<2000 || deadline.stopRequested()) return List.of();
         int d=x[0].length;
         ceiling=limit*3/4;
-        // Interleave axes. First cover raw directed pairs and triples, then transformed ones.
-        scan: for (int op=0;op<6;op++) for (int shift=0;shift<2;shift++)
-            for (int offset=1;offset<=d;offset++) for (int i=0;i<d;i++) {
-                int j=(i+offset)%d;
-                for (int mode=0;mode<5;mode++) {
-                    if (mode>=3 && (d<3 || i==j)) continue;
-                    for (int k=0;k<(mode>=3?d:1);k++) {
-                        if (mode>=3 && (k==i || k==j)) continue;
-                        if (ceiling-used<64L*n || deadline.stopRequested()) break scan;
-                        var s=new Shape(i,j,k,op,shift,mode);
-                        var fit=solve(s,n);
-                        if (fit==null || fit.error>1e-5) continue;
-                        finalists.add(fit);
-                        finalists.sort(Comparator.comparingDouble(Fit::error));
-                        if (finalists.size()>12) finalists.removeLast();
-                    }
-                }
-            }
+        scanPairs(n,d);
         ceiling=limit;
         Fit best=null;
         ScientificFormula winner=null;
@@ -92,6 +75,32 @@ final class LinkedDenominators {
             default -> "cascade";
         };
         return List.of(winner);
+    }
+
+    private void scanPairs(int n,int d) {
+        // Interleave axes. First cover raw directed pairs and triples, then transformed ones.
+        for (int op=0;op<6;op++) for (int shift=0;shift<2;shift++)
+            for (int offset=1;offset<=d;offset++) for (int i=0;i<d;i++) {
+                int j=(i+offset)%d;
+                if (!scanModes(n,d,op,shift,i,j)) return;
+            }
+    }
+
+    private boolean scanModes(int n,int d,int op,int shift,int i,int j) {
+        for (int mode=0;mode<5;mode++) {
+            if (mode>=3 && (d<3 || i==j)) continue;
+            for (int k=0;k<(mode>=3?d:1);k++) {
+                if (mode>=3 && (k==i || k==j)) continue;
+                if (ceiling-used<64L*n || deadline.stopRequested()) return false;
+                var s=new Shape(i,j,k,op,shift,mode);
+                var fit=solve(s,n);
+                if (fit==null || fit.error>1e-5) continue;
+                finalists.add(fit);
+                finalists.sort(Comparator.comparingDouble(Fit::error));
+                if (finalists.size()>12) finalists.removeLast();
+            }
+        }
+        return true;
     }
 
     private Fit solve(Shape s,int n) {
