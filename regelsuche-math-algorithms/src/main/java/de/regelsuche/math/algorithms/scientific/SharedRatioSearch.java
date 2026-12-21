@@ -56,18 +56,7 @@ final class SharedRatioSearch {
             var v=atoms.get(k);
             ratio(u,v);
         }
-        // Profile a shared nonlinear scale. Its single value is reused in both blocks.
-        for (double scaleFactor:new double[]{.5,2,1.5,3}) for (int j=0;j<x[0].length;j++) {
-            var scaled=literal(scaleFactor).multiply(input(j));
-            for (var term:List.of(scaled.sin(),scaled.cos(),scaled.exp())) {
-                var a=atom(j,term);
-                if (a==null) continue;
-                for (var b:atoms) {
-                    if (!pay(1)) return List.copyOf(output);
-                    ratio(a,b);
-                }
-            }
-        }
+        profileScales();
         return List.copyOf(output);
     }
 
@@ -235,5 +224,20 @@ final class SharedRatioSearch {
         output.add(f);
         source=kind;
         return true;
+    }
+
+    private void profileScales() {
+        // Profile a shared nonlinear scale. Its single value is reused in both blocks.
+        for (double scaleFactor:new double[]{.5,2,1.5,3}) for (int j=0;j<x[0].length;j++) {
+            var scaled=literal(scaleFactor).multiply(input(j));
+            for (var term:List.of(scaled.sin(),scaled.cos(),scaled.exp())) {
+                var a=atom(j,term);
+                if (a==null) continue;
+                for (var b:atoms) {
+                    if (!pay(1)) return;
+                    ratio(a,b);
+                }
+            }
+        }
     }
 }
