@@ -42,27 +42,7 @@ final class SharedRatioSearch {
         for (double t:y) scale=Math.max(scale,Math.abs(t));
         if (scale<=1e-8) return List.of();
         for (int j=0;j<x[0].length;j++) integerPolynomial(j);
-        for (int op=0;op<14;op++) for (int j=0;j<x[0].length;j++) {
-            var u=input(j);
-            var f=switch(op) {
-                case 0 -> u;
-                case 1 -> u.sin();
-                case 2 -> u.cos();
-                case 3 -> u.log();
-                case 4 -> u.sqrt();
-                case 5 -> u.exp();
-                case 6 -> literal(1).divide(u);
-                case 7 -> u.multiply(u);
-                case 8 -> u.log().sin();
-                case 9 -> u.log().cos();
-                case 10 -> u.cos().log();
-                case 11 -> u.sin().log();
-                case 12 -> u.sqrt().sin();
-                default -> u.exp().cos();
-            };
-            var a=atom(j,f);
-            if (a!=null) atoms.add(a);
-        }
+        collectAtoms();
         // Every input is tried independently of the incumbent's variable set.
         for (var a:atoms) for (var b:atoms) {
             if (a.axis!=b.axis || a==b) continue;
@@ -89,6 +69,30 @@ final class SharedRatioSearch {
             }
         }
         return List.copyOf(output);
+    }
+
+    private void collectAtoms() {
+        for (int op=0;op<14;op++) for (int j=0;j<x[0].length;j++) {
+            var u=input(j);
+            var f=switch(op) {
+                case 0 -> u;
+                case 1 -> u.sin();
+                case 2 -> u.cos();
+                case 3 -> u.log();
+                case 4 -> u.sqrt();
+                case 5 -> u.exp();
+                case 6 -> literal(1).divide(u);
+                case 7 -> u.multiply(u);
+                case 8 -> u.log().sin();
+                case 9 -> u.log().cos();
+                case 10 -> u.cos().log();
+                case 11 -> u.sin().log();
+                case 12 -> u.sqrt().sin();
+                default -> u.exp().cos();
+            };
+            var a=atom(j,f);
+            if (a!=null) atoms.add(a);
+        }
     }
 
     private void recoverInteractions() {

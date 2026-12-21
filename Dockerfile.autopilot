@@ -1,9 +1,15 @@
-FROM eclipse-temurin:25.0.5.1_2-jdk-noble AS build
+# Build the existing Autopilot CLI and its runtime dependency closure with Maven.
+FROM maven:3.10.0-eclipse-temurin-25-noble AS build
 WORKDIR /workspace
 
 COPY . .
-RUN chmod +x ./gradlew \
-    && ./gradlew --no-daemon :regelsuche-autopilot:installDist -x test
+RUN mvn --batch-mode --no-transfer-progress -Pfull -pl regelsuche-autopilot -am \
+        -Dmaven.test.skip=true clean package dependency:copy-dependencies \
+        -DincludeScope=runtime -DprependGroupId=true \
+    && mkdir -p /workspace/autopilot-distribution/lib \
+    && cp regelsuche-autopilot/target/regelsuche-autopilot-*.jar /workspace/autopilot-distribution/autopilot.jar \
+    && cp regelsuche-autopilot/target/dependency/*.jar /workspace/autopilot-distribution/lib/ \
+    && test -s /workspace/autopilot-distribution/autopilot.jar
 
 FROM eclipse-temurin:25.0.5.1_2-jre-noble AS runtime
 
@@ -12,13 +18,12 @@ RUN useradd --create-home --uid 10001 regelsuche \
     && chown -R regelsuche:regelsuche /output
 
 WORKDIR /opt/regelsuche
-COPY --from=build \
-    /workspace/regelsuche-autopilot/build/install/regelsuche-autopilot/ ./
+COPY --from=build /workspace/autopilot-distribution/ ./
 RUN chown -R regelsuche:regelsuche /opt/regelsuche
 
 ENV HOME=/tmp
 USER regelsuche
 VOLUME ["/output"]
 
-ENTRYPOINT ["./bin/regelsuche-autopilot"]
+ENTRYPOINT ["java", "-cp", "autopilot.jar:lib/*", "de.regelsuche.experiments.autopilot.AutonomousProductionCampaignMain"]
 CMD ["/output"]
