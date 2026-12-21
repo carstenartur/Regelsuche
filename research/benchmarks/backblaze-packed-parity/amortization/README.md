@@ -117,3 +117,8 @@ second set of 18 JVMs.
 
 [Calibration, JIT, memory and thread clocks](economics/README.md) compares
 actual calibration cost with the frozen rule and documents five controls.
+
+## Linux Thread Clock Resolution
+
+[Source analysis, native cross-check and JFR reproduction](thread-clocks/README.md)
+cover JDK 21, 25, 27 and 28 EA. The 21 build uses the older proc path.
