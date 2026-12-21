@@ -1,0 +1,37 @@
+--- a/regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/StructureReconstructionCandidates.java
++++ b/regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/StructureReconstructionCandidates.java
+@@ -288,3 +288,3 @@
+
+-        // The second difference of an affine trend vanishes. A geometric
++        // Third differences remove quadratic trends. A geometric
+         // tail on a consecutive integer lattice is therefore directly observable.
+@@ -302,8 +302,24 @@
+             linear(List.of(literal(1), v, parity, v.multiply(parity)));
+-            if (samples.lastKey() - samples.firstKey() + 1 != samples.size()) return;
+-            double[] diff = samples.values().stream().mapToDouble(Double::doubleValue).toArray();
+-            for (int k = 1; k <= 3; k++) {
+-                for (int i = 0; i < diff.length - k; i++) diff[i] = diff[i + 1] - diff[i];
++            // Fit y[n+4] - 3y[n+3] + 3y[n+2] - y[n+1] = r * delta^3 y[n]
++            // on complete five-point windows only. Gaps never supply observations.
++            if (!reserve(32)) return;
++            double dot = 0;
++            double norm = 0;
++            double scale = Arrays.stream(y).map(Math::abs).max().orElse(0);
++            if (!(scale > 0)) return;
++            for (int n : samples.keySet()) {
++                if (!samples.containsKey(n + 1) || !samples.containsKey(n + 2)
++                        || !samples.containsKey(n + 3) || !samples.containsKey(n + 4)) continue;
++                double a = samples.get(n) / scale;
++                double b = samples.get(n + 1) / scale;
++                double c = samples.get(n + 2) / scale;
++                double d = samples.get(n + 3) / scale;
++                double e = samples.get(n + 4) / scale;
++                double first = d - a + 3 * (b - c);
++                double second = e - b + 3 * (c - d);
++                dot += first * second;
++                norm += first * first;
+             }
+-            double ratio = diff[1] / diff[0];
++            if (norm < 1e-24) return;
++            double ratio = dot / norm;
+             if (!Double.isFinite(ratio) || ratio == 0 || ratio == 1) return;

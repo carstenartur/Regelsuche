@@ -40,6 +40,14 @@ class EquationFitProviderCliTest {
         assertWorkAndResult(report);
     }
 
+    @Test void reconstructionReportsItsBoundConfigurationAndGenerationWork() throws Exception {
+        String report = invoke("structure-reconstruction");
+        var plan = EquationProviderPlan.named("structure-reconstruction");
+        assertTrue(report.contains("PROVIDER_CONFIGURATION\t" + plan.canonical()));
+        assertTrue(report.contains("PROVIDER_GENERATION_1\tstructure_reconstruction_v1\tlocal-series/v1"));
+        assertWorkAndResult(report);
+    }
+
     private static String invoke(String provider) throws Exception {
         var input = new ByteArrayOutputStream();
         try (var matrix = new DataOutputStream(input)) {
@@ -74,5 +82,24 @@ class EquationFitProviderCliTest {
         assertDoesNotThrow(() -> EquationFitCli.Settings.parse("--provider", "bidirectional", "--selection", "cv"));
         assertThrows(IllegalArgumentException.class, () -> EquationFitCli.Settings.parse("--provider", "none", "--provider", "bidirectional"));
         assertEquals(EquationProviderConfiguration.none(), EquationFitCli.Settings.parse().providers());
+    }
+
+    @Test void recursiveStructureIsExplicit() throws Exception {
+        String report = invoke("recursive-structure");
+        assertTrue(report.contains("PROVIDER_GENERATION_1\trecursive_structure_all_v1\tintermediate/v1"));
+        assertWorkAndResult(report);
+    }
+
+    @Test void nestedDecompositionIsExplicit() throws Exception {
+        String report = invoke("nested-decomposition");
+        assertTrue(report.contains("PROVIDER_GENERATION_1\tnested_decomposition_v1\tnested-split/v1"));
+        assertWorkAndResult(report);
+    }
+
+    @Test void guardedSubtreesReportSeparateGenerationWork() throws Exception {
+        String report = invoke("guarded-decomposition,coupled-subtrees");
+        assertTrue(report.contains("guarded_decomposition_v1"));
+        assertTrue(report.contains("coupled_subtrees_v1"));
+        assertWorkAndResult(report);
     }
 }

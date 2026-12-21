@@ -1,0 +1,218 @@
+{
+  "accepted": [
+    {
+      "id": 17388662048,
+      "name": "quality-acceptance-evidence",
+      "size_in_bytes": 29687725,
+      "url": "https://api.github.com/repos/carstenartur/Regelsuche/actions/artifacts/17388662048",
+      "archive_download_url": "https://api.github.com/repos/carstenartur/Regelsuche/actions/artifacts/17388662048/zip",
+      "expired": false,
+      "created_at": "2026-12-20T21:27:44Z",
+      "expires_at": "2027-03-20T19:36:32Z",
+      "updated_at": "2026-12-20T21:27:44Z",
+      "digest": "sha256:5ffa56c8ebbcb3257b9c1552ae6c3243a6fbd29c90fa01132d8cc8d3c8139385",
+      "workflow_run": {
+        "id": 50670558245,
+        "repository_id": 1243764016,
+        "head_repository_id": 1243764016,
+        "head_branch": "main",
+        "head_sha": "085dd62aa50594454c899270f91d002c34c32885"
+      }
+    },
+    {
+      "id": 17388188385,
+      "name": "maven-product-verification",
+      "size_in_bytes": 309304664,
+      "url": "https://api.github.com/repos/carstenartur/Regelsuche/actions/artifacts/17388188385",
+      "archive_download_url": "https://api.github.com/repos/carstenartur/Regelsuche/actions/artifacts/17388188385/zip",
+      "expired": false,
+      "created_at": "2026-12-20T21:18:55Z",
+      "expires_at": "2027-03-20T19:36:32Z",
+      "updated_at": "2026-12-20T21:18:55Z",
+      "digest": "sha256:647aa68e4428297668f14cc1c4b745113972fc72326474ed578c1e1acbf9e9c6",
+      "workflow_run": {
+        "id": 50670558245,
+        "repository_id": 1243764016,
+        "head_repository_id": 1243764016,
+        "head_branch": "main",
+        "head_sha": "085dd62aa50594454c899270f91d002c34c32885"
+      }
+    }
+  ],
+  "rejected": {
+    "id": 17412084109,
+    "name": "maven-product-verification",
+    "size_in_bytes": 10850015,
+    "url": "https://api.github.com/repos/carstenartur/Regelsuche/actions/artifacts/17412084109",
+    "archive_download_url": "https://api.github.com/repos/carstenartur/Regelsuche/actions/artifacts/17412084109/zip",
+    "expired": false,
+    "created_at": "2026-12-21T06:20:30Z",
+    "expires_at": "2027-03-21T06:00:58Z",
+    "updated_at": "2026-12-21T06:20:30Z",
+    "digest": "sha256:684edb9b86643540e7c8fe956c2e136c69f6edeae7abb2ef3e612fbf1d54ca64",
+    "workflow_run": {
+      "id": 50739573833,
+      "repository_id": 1243764016,
+      "head_repository_id": 1243764016,
+      "head_branch": "research/structure-reconstruction-20261220",
+      "head_sha": "993671076f907ca27b14b1abf4514ecbbd6494e4"
+    }
+  },
+  "jobs": [
+    {
+      "name": "Fast build and workflow contracts",
+      "id": 156353405227,
+      "conclusion": "success"
+    },
+    {
+      "name": "Pinned SRBF framework qualification",
+      "id": 156353406686,
+      "conclusion": "skipped"
+    },
+    {
+      "name": "Complete encoders on ${{ matrix.runner }}",
+      "id": 156353406826,
+      "conclusion": "skipped"
+    },
+    {
+      "name": "Isolated SymPy runtime authority",
+      "id": 156354029204,
+      "conclusion": "success"
+    },
+    {
+      "name": "Maven pinned polynomial pilot",
+      "id": 156354029226,
+      "conclusion": "success"
+    },
+    {
+      "name": "Independent optimization SDK reproducibility",
+      "id": 156354029238,
+      "conclusion": "success"
+    },
+    {
+      "name": "Fresh Maven Student SDK archive qualification",
+      "id": 156354029271,
+      "conclusion": "success"
+    },
+    {
+      "name": "Frozen Silverbox scorer regression",
+      "id": 156354029286,
+      "conclusion": "success"
+    },
+    {
+      "name": "Maven pinned native polynomial study",
+      "id": 156354029292,
+      "conclusion": "success"
+    },
+    {
+      "name": "Complete Maven product and Docker authority",
+      "id": 156354029302,
+      "conclusion": "success"
+    },
+    {
+      "name": "Maven pinned checked-schema polynomial study",
+      "id": 156354029306,
+      "conclusion": "success"
+    },
+    {
+      "name": "Three workflows using released Maven artifacts",
+      "id": 156354029341,
+      "conclusion": "success"
+    },
+    {
+      "name": "Maven pinned typed polynomial study",
+      "id": 156354029342,
+      "conclusion": "success"
+    },
+    {
+      "name": "Checked Lean and SMT proof authority",
+      "id": 156354029350,
+      "conclusion": "success"
+    },
+    {
+      "name": "Independent clean and pinned scalar reproduction",
+      "id": 156354029356,
+      "conclusion": "success"
+    },
+    {
+      "name": "Isolated JMH authority",
+      "id": 156354029362,
+      "conclusion": "success"
+    },
+    {
+      "name": "Complete Git-free Maven lifecycle",
+      "id": 156354029378,
+      "conclusion": "success"
+    },
+    {
+      "name": "Typed source-only learning comparison",
+      "id": 156357505879,
+      "conclusion": "success"
+    },
+    {
+      "name": "Checkout-local ciCheck",
+      "id": 156389426593,
+      "conclusion": "success"
+    },
+    {
+      "name": "Publish generated reports",
+      "id": 156390290341,
+      "conclusion": "success"
+    }
+  ],
+  "workflow": {
+    "id": 50670558245,
+    "name": "CI",
+    "status": "completed",
+    "conclusion": "success",
+    "run_number": 8925,
+    "jobs_url": "https://api.github.com/repos/carstenartur/Regelsuche/actions/runs/50670558245/jobs",
+    "logs_url": "https://api.github.com/repos/carstenartur/Regelsuche/actions/runs/50670558245/logs",
+    "workflow_id": 282724469
+  },
+  "checkout": {
+    "revision": "085dd62aa50594454c899270f91d002c34c32885",
+    "tree": "59eced4dc679593a94817b78c6cd5e87ee4456e2",
+    "trackedChangesPresent": false
+  },
+  "verifiedIndexEntries": 466,
+  "verifiedSourceBlobs": 107,
+  "files": {
+    "check.json": {
+      "bytes": 10213,
+      "sha256": "e75cfc09f6dbbfe0e871979e2e4fcd58800c42edcd9f9053baf2f45754741af5"
+    },
+    "complexity.json": {
+      "bytes": 20950,
+      "sha256": "b20bcb8b930d1095fd4b212e1cee64ab8002b2dd2d5ecf8742ae86e15d28474e"
+    },
+    "native-maven-extraction.json": {
+      "bytes": 542,
+      "sha256": "ed79608d09c3bb5e79f29496da0e18a37d1ba778809cfb9e03e5c374229cc201"
+    },
+    "index.json": {
+      "bytes": 212,
+      "sha256": "1c8678b611ad9a613340054dcd8aad6a798ec62c35e4bcda77d85c5d435840da"
+    },
+    "trend.json": {
+      "bytes": 2024,
+      "sha256": "30eed543f69ee1a69ccdf855ca369e812837ecbb02a8381fd32ee90a3bce1527"
+    },
+    "metrics-snapshot.json": {
+      "bytes": 342,
+      "sha256": "3a84e0635137661b43154d0e8d065906ba9bda0dd66d6b64b664d276558ab6cf"
+    },
+    "rejected-check.json": {
+      "bytes": 10233,
+      "sha256": "193776c7bdf6b1dba17cac561bf1a94da9292387060aff1b4eb6b364694ba07d"
+    },
+    "rejected-trend.json": {
+      "bytes": 2191,
+      "sha256": "c36887df15d6df0890a0901924391295c0b23db83b48d282301bfaac0a1a360a"
+    },
+    "previous-baseline.json": {
+      "bytes": 342,
+      "sha256": "c51f75718495b4f444d93d4632c73f689cc20eefb0e90e8d17d16b055816ed4b"
+    }
+  }
+}
