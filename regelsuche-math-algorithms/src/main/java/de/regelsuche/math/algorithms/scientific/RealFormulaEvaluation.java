@@ -135,6 +135,10 @@ public final class RealFormulaEvaluation {
             if (b.status()!=Status.FINITE) return b;
             return exponential(a.value().getAsDouble()-b.value().getAsDouble());
         }
+        return evaluateOperands(f,op,left,point);
+    }
+
+    private static Result evaluateOperands(FunctionExpr f,Op op,Expr left,double[] point) {
         var a=at(left,point);
         if (a.status()!=Status.FINITE) return a;
         double x=a.value().getAsDouble();

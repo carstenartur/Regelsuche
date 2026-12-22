@@ -205,7 +205,17 @@ final class SparseEnvelope {
                 if (bucket.size()<6) bucket.add(atom);
             }
         }
-        double da=target[1]-target[0],db=target[2]-target[0],dc=target[3]-target[0];
+        var join=new JoinIndex(carrier,terms,index,rows[0],target[0],scale,h,
+                target[1]-target[0],target[2]-target[0],target[3]-target[0]);
+        return scan(join,pairsOnly);
+    }
+
+    private record JoinIndex(ScientificFormula carrier,List<Atom> terms,HashMap<Long,List<Atom>> index,
+            int row,double base,double scale,double h,double da,double db,double dc) {}
+
+    private ScientificFormula scan(JoinIndex join,boolean pairsOnly) {
+        var carrier=join.carrier;
+        var terms=join.terms;
         // Single terms and pairs first. For triples, prioritize nearby terms in
         // the feature dictionary before the full cross-axis join.
         int passes=pairsOnly || carrier!=one ? 1 : 3;
@@ -217,27 +227,35 @@ final class SparseEnvelope {
                 int end=pass==1 ? Math.min(terms.size(),i+12) : terms.size();
                 for (int j=start;j<end;j++) {
                     if (!charge(55)) return null;
-                    var a=terms.get(i);
-                    var b=terms.get(j);
-                    long p=Math.round((da-a.a-b.a)/h),q=Math.round((db-a.b-b.b)/h);
-                    for (int l=-1;l<=1;l++) for (int m=-1;m<=1;m++) {
-                        var list=index.get(key(p+l,q+m));
-                        if (list==null) continue;
-                        for (var c:list) {
-                            if (!charge(6)) return null;
-                            if (Math.abs(dc-a.c-b.c-c.c)>h) continue;
-                            var sum=c.f;
-                            if (j>0) sum=b.f.add(sum);
-                            if (i>0) sum=a.f.add(sum);
-                            if (!charge(FormulaTreeOps.nodes(sum.tree())+10)) return null;
-                            double offset=target[0]-sum.applyAsDouble(x[rows[0]]);
-                            if (!Double.isFinite(offset)) continue;
-                            if (Math.abs(offset)>scale*1e-12) sum=literal(offset).add(sum);
-                            var result=carrier==one ? sum : carrier.multiply(sum);
-                            if (matches(result)) return result;
-                        }
-                    }
+                    var result=probe(join,i,j);
+                    if (result!=null || done) return result;
                 }
+            }
+        }
+        return null;
+    }
+
+    private ScientificFormula probe(JoinIndex join,int i,int j) {
+        var a=join.terms.get(i);
+        var b=join.terms.get(j);
+        long p=Math.round((join.da-a.a-b.a)/join.h);
+        long q=Math.round((join.db-a.b-b.b)/join.h);
+        for (int l=-1;l<=1;l++) for (int m=-1;m<=1;m++) {
+            var list=join.index.get(key(p+l,q+m));
+            if (list==null) continue;
+            for (var c:list) {
+                if (!charge(6)) return null;
+                if (Math.abs(join.dc-a.c-b.c-c.c)>join.h) continue;
+                var sum=c.f;
+                if (j>0) sum=b.f.add(sum);
+                if (i>0) sum=a.f.add(sum);
+                if (!charge(FormulaTreeOps.nodes(sum.tree())+10)) return null;
+                double offset=join.base-sum.applyAsDouble(x[join.row]);
+                if (!Double.isFinite(offset)) continue;
+                if (Math.abs(offset)>join.scale*1e-12) sum=literal(offset).add(sum);
+                var result=join.carrier==one ? sum : join.carrier.multiply(sum);
+                if (matches(result)) return result;
+                if (done) return null;
             }
         }
         return null;
