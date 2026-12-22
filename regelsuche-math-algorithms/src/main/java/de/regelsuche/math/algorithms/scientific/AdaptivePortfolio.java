@@ -27,6 +27,48 @@ public final class AdaptivePortfolio implements EquationCandidateProvider {
     private boolean reserveComposition;
     private boolean signalAware;
     private boolean reversible;
+    private boolean robust;
+    private boolean sparse;
+    private long sparseSpent;
+    private ScientificFormula discovered;
+
+    /** Share the joint screening allowance for fitting-only sparse identities. */
+    public static AdaptivePortfolio sparse(JointBlockCandidates learned, Map<String,ResidualBlocks.Rule> sources) {
+        var portfolio=robust(learned,sources);
+        portfolio.sparse=true;
+        return portfolio;
+    }
+
+    public Optional<ScientificFormula> sparseProposal() { return Optional.ofNullable(discovered); }
+    public long sparseWork() { return sparseSpent; }
+
+    /** Compare a fitted sparse candidate in relative units when the ordinary
+     * absolute tolerance would mark even the zero function as a complete fit. */
+    public TailSelection selectSparse(EquationSearchResult result,double[][] x,double[] y) {
+        var base=TailSelection.select(result,x,y,row->true);
+        var candidate=originals.get(discovered);
+        if (!sparse || candidate==null || candidate==base.selected()
+                || base.checks()+2L*y.length>100_000
+                || !java.util.Arrays.stream(y).allMatch(v->Math.abs(v)<1e-10)
+                || result.ranked().stream().noneMatch(r->r.model()==candidate)) return base;
+        int checks=base.checks();
+        boolean exact=true, previous=true;
+        for (int i=0;i<y.length;i++) {
+            double tolerance=1e-9*Math.abs(y[i])+1e-300;
+            exact &= Math.abs(candidate.predict(x[i])-y[i])<=tolerance;
+            previous &= Math.abs(base.selected().predict(x[i])-y[i])<=tolerance;
+            checks+=2;
+        }
+        return new TailSelection(base.original(),exact && !previous ? candidate : base.selected(),
+                checks,base.inspected()+1,base.warning());
+    }
+
+    /** Opt in to noisy inverse proposals inside the existing generation grant. */
+    public static AdaptivePortfolio robust(JointBlockCandidates learned, Map<String,ResidualBlocks.Rule> sources) {
+        var portfolio = reversible(learned, sources);
+        portfolio.robust = true;
+        return portfolio;
+    }
 
     /** Try reversible joins on non-oscillatory fitting data inside the generation allowance. */
     public static AdaptivePortfolio reversible(JointBlockCandidates learned, Map<String,ResidualBlocks.Rule> sources) {
@@ -122,20 +164,25 @@ public final class AdaptivePortfolio implements EquationCandidateProvider {
         used+=blocks.used();
         long prefix=blocks.used();
         counters.put("grammar",used);
-        long joint=units/4;
+        if (sparse && !deadline.stopRequested()) {
+            long available=Math.max(0,units-used);
+            // Tiny responses need a second pass in rescaled coordinates.
+            boolean damped=java.util.Arrays.stream(c.targets()).allMatch(y->Math.abs(y)<1e-10);
+            var generator=new SparseEnvelope(c,Math.min(damped ? units/8 : units/12,available),deadline);
+            discovered=generator.search();
+            used+=generator.spent();
+            sparseSpent=generator.spent();
+        }
+        long joint=units/4-sparseSpent;
         long before=used;
         run(new PhaseBlockCandidates(),c,Math.min(joint,240_000),deadline);
         blocks.screen(joint-(used-before));
         used+=blocks.used()-prefix;
-        counters.put("joint",used-before);
+        // Keep stage totals additive even when the optional sparse pass shares this grant.
+        counters.put("joint",used-before+sparseSpent);
         counters.put("screened",(long)blocks.screens());
-        var stages=List.<EquationCandidateProvider>of(new StructureReconstructionCandidates(),
-                new RecursiveStructureCandidates(),NestedDecompositionCandidates.guarded(),
-                NestedDecompositionCandidates.chains(7),new CoupledSubtreeCandidates(),
-                new RecursiveDenominatorCandidates(),new InverseTreeCandidates(),
-                new AdaptiveInverseCandidates(),new AdaptiveBranchCandidates());
         // Compute transferable work before charging the independent signal probe.
-        long slack=transfer ? units/20+joint-used : 0;
+        long slack=transfer ? units/20+joint+sparseSpent-used : 0;
         // Protect a slice for composition even when the denominator stages saturate.
         long reserve=reserveComposition ? units*9/100 : 0;
         long margin=units/200;
@@ -151,10 +198,40 @@ public final class AdaptivePortfolio implements EquationCandidateProvider {
             counters.put("signalExact",early==null ? 0L : 1L);
         }
         if (inversePhase) counters.put("inverseReserve",reserve);
+        recursiveStages(c,units,deadline,blocks,slack,reserve,early);
+        if (ratios && !deadline.stopRequested()) {
+            long available=Math.max(0,units*9/10-used+(units/200-margin));
+            var shared=new SharedRatioSearch(c,available,deadline);
+            var added=shared.search();
+            append("shared_"+shared.source(),added);
+            long extra=available-shared.remaining();
+            used+=extra;
+            counters.put("sharedWork",extra);
+            counters.put("sharedSystems",(long)shared.systems());
+            counters.put("sharedRefinements",(long)shared.refinements());
+            counters.put("sharedProposals",(long)added.size());
+        }
+        completeSearch(c,units,deadline,margin,reserve,early);
+        if (discovered!=null) append("sparse_envelope",List.of(discovered));
+        counters.put("proposed",(long)proposals.size());
+        String status=deadline.stopRequested() ? deadline.termination().name() : "COMPLETED";
+        return new Generation(proposals,Optional.of(new EquationGenerationEvidence(id(),"adaptive/v1",status,
+                EquationCandidateWorkBudget.GENERATION_UNIT,units,used,
+                Map.of("reserve",profiles ? margin : units/10,"sources",(long)sources.size()),counters,
+                status.equals("COMPLETED") ? Set.of() : Set.of(status))));
+    }
+
+    private void recursiveStages(EquationCandidateContext c,long units,EquationSearchDeadline deadline,
+            ResidualBlocks blocks,long slack,long reserve,ScientificFormula early) {
+        var stages=List.<EquationCandidateProvider>of(new StructureReconstructionCandidates(),
+                new RecursiveStructureCandidates(),NestedDecompositionCandidates.guarded(),
+                NestedDecompositionCandidates.chains(7),new CoupledSubtreeCandidates(),
+                new RecursiveDenominatorCandidates(),new InverseTreeCandidates(),
+                new AdaptiveInverseCandidates(),new AdaptiveBranchCandidates());
         ScientificFormula joined=null;
         boolean affine=false;
         long joinWork=0;
-        before=used;
+        long before=used;
         long remaining=units*35/100;
         counters.put("slack",slack);
         int left=stages.size();
@@ -179,6 +256,13 @@ public final class AdaptivePortfolio implements EquationCandidateProvider {
                 counters.put("joinChecks",(long)join.checks());
                 counters.put("joinAdded",joined==null ? 0L : 1L);
             }
+            if (robust && stage instanceof AdaptiveBranchCandidates && joined == null && early == null) {
+                var fit = RobustInverse.search(c, Math.min(share, units/40), deadline);
+                used += fit.work();
+                share -= fit.work();
+                counters.put("robustWork", fit.work());
+                if (fit.formula() != null) append("robust_inverse", List.of(fit.formula()));
+            }
             run(stage,c,share,deadline);
             remaining-=used-start;
         }
@@ -192,26 +276,8 @@ public final class AdaptivePortfolio implements EquationCandidateProvider {
         counters.put("improvements",(long)blocks.improvements());
         append("residual",blocks.proposals());
         if (joined!=null) append(affine ? "reversible_affine" : "reversible",List.of(joined));
-        if (ratios && !deadline.stopRequested()) {
-            long available=Math.max(0,units*9/10-used+(units/200-margin));
-            var shared=new SharedRatioSearch(c,available,deadline);
-            var added=shared.search();
-            append("shared_"+shared.source(),added);
-            long extra=available-shared.remaining();
-            used+=extra;
-            counters.put("sharedWork",extra);
-            counters.put("sharedSystems",(long)shared.systems());
-            counters.put("sharedRefinements",(long)shared.refinements());
-            counters.put("sharedProposals",(long)added.size());
-        }
-        completeSearch(c,units,deadline,margin,reserve,early);
-        counters.put("proposed",(long)proposals.size());
-        String status=deadline.stopRequested() ? deadline.termination().name() : "COMPLETED";
-        return new Generation(proposals,Optional.of(new EquationGenerationEvidence(id(),"adaptive/v1",status,
-                EquationCandidateWorkBudget.GENERATION_UNIT,units,used,
-                Map.of("reserve",profiles ? margin : units/10,"sources",(long)sources.size()),counters,
-                status.equals("COMPLETED") ? Set.of() : Set.of(status))));
     }
+
     private void run(EquationCandidateProvider provider,EquationCandidateContext c,long grant,EquationSearchDeadline deadline) {
         if (grant==0 || deadline.stopRequested()) return;
         var output=provider.generate(c,grant,deadline);

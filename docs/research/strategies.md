@@ -232,6 +232,52 @@ beschreiben die Herkunft; sie begründen keinen weiteren allgemeinen Ausbau.
 - [`ProjectedResponseCandidatesTest.java`](../../regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/ProjectedResponseCandidatesTest.java#L12) <!-- strategy-code: regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/ProjectedResponseCandidatesTest.java | class ProjectedResponseCandidatesTest { -->
 - [`ProjectedResponseDiscoveryTest.java`](../../regelsuche-discovery-sdk/src/test/java/de/regelsuche/sdk/discovery/ProjectedResponseDiscoveryTest.java#L14) <!-- strategy-code: regelsuche-discovery-sdk/src/test/java/de/regelsuche/sdk/discovery/ProjectedResponseDiscoveryTest.java | class ProjectedResponseDiscoveryTest { -->
 
+## Kurze Summen und exponentiell gedämpfte Messreihen
+
+- **Hypothese.** Das Herausrechnen einer exponentiellen Hüllkurve und der Vergleich weniger Summanden können bei der Extrapolation zuvor fehlende Formeln erschließen.
+- **Umsetzungsstand.** `AdaptivePortfolio.sparse` teilt das Kontingent der gemeinsamen Vorauswahl mit `SparseEnvelope`. `selectSparse` prüft sehr kleine Zielwerte zusätzlich relativ. Die Standardsuche bleibt unverändert.
+- **Befund.** Im [Vergleich der 444 historischen Fälle](feature-discovery-20261222/README.md) bleiben alle 38 bisherigen strengen numerischen Treffer erhalten. 22 neue Treffer schließen acht der 25 Extremfälle ein.
+- **Folgerung.** Die untersuchten Familien haben den Entwurf der Bausteine beeinflusst. Das optionale Profil braucht eine Bestätigung auf neuen Familien.
+
+- [`AdaptivePortfolio.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/AdaptivePortfolio.java#L36) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/AdaptivePortfolio.java | public static AdaptivePortfolio sparse(JointBlockCandidates learned, Map<String,ResidualBlocks.Rule> sources) { -->
+- [`SparseEnvelope.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/SparseEnvelope.java#L9) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/SparseEnvelope.java | final class SparseEnvelope { -->
+- [`SparseEnvelopeTest.java`](../../regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/SparseEnvelopeTest.java#L10) <!-- strategy-code: regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/SparseEnvelopeTest.java | class SparseEnvelopeTest { -->
+
+## Grenzwerte und Wachstum außerhalb der Messdaten
+
+- **Hypothese.** Zusätzliche Richtungsproben und die Komplexität einer Alternative können die verbliebenen extremen Fehler reduzieren, ohne passende Formeln zu verdrängen.
+- **Umsetzungsstand.** `TailSelection` ergänzt die optionale Domänenprüfung. `ConditionedFormula` trennt reelle Identitäten von Grenzwerten. `AsymptoticOrder` bestimmt für einen Teil der eindimensionalen Ausdrücke die Potenzordnung und das Vorzeichen des führenden Terms.
+- **Befund.** Im [gepaarten Versuch](tail-selection-20261221/README.md) sinkt die Zahl extremer Exportfehler auf den 444 historischen Problemfällen von 27 auf 25. Alle 38 bisherigen numerischen Treffer bleiben erhalten.
+- **Folgerung.** Die Erweiterung bleibt optional. Einzelne andere Fehler nehmen zu. Zusätzliche öffentliche Daten sind für eine Bestätigung erforderlich.
+
+- [`AsymptoticOrder.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/AsymptoticOrder.java#L13) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/AsymptoticOrder.java | public record AsymptoticOrder(int order, int sign) { -->
+- [`ConditionedFormula.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/ConditionedFormula.java#L12) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/ConditionedFormula.java | public final class ConditionedFormula { -->
+- [`TailSelection.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/TailSelection.java#L9) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/TailSelection.java | public record TailSelection(EquationModel original, EquationModel selected, int checks, -->
+- [`TailSelectionTest.java`](../../regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/TailSelectionTest.java#L8) <!-- strategy-code: regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/TailSelectionTest.java | class TailSelectionTest { -->
+
+## Definitionsbereiche und numerische Stabilität
+
+- **Hypothese.** Eine Prüfung außerhalb des Trainingsbereichs kann extreme Fehler reduzieren, wenn die Alternative ähnlich gute Validierungswerte erreicht.
+- **Umsetzungsstand.** `RealFormulaEvaluation` unterscheidet Definitionsfehler, numerische Grenzen und nicht unterstützte Ausdrücke. `DomainSelection` prüft optional die bestehende Rangliste. Ein Prädikat kann unzulässige Eingaben ausschließen.
+- **Befund.** Im [gepaarten Versuch](domain-selection-20261221/README.md) bleiben alle 398 numerischen Treffer erhalten. Die Zahl der Extremfälle sinkt im Zusatzpanel von elf auf neun und bleibt im Entwicklungspanel bei 28.
+- **Folgerung.** Beide Verfahren bleiben optional. Eine künstliche Probe belegt weder den tatsächlichen Definitionsbereich noch die Gültigkeit einer Ersatzformel.
+
+- [`RealFormulaEvaluation.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/RealFormulaEvaluation.java#L16) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/RealFormulaEvaluation.java | public final class RealFormulaEvaluation { -->
+- [`DomainSelection.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/DomainSelection.java#L14) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/DomainSelection.java | public record DomainSelection(EquationModel original, EquationModel selected, Warning warning, -->
+- [`DomainSelectionTest.java`](../../regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/DomainSelectionTest.java#L11) <!-- strategy-code: regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/DomainSelectionTest.java | class DomainSelectionTest { -->
+
+## Robuste Umkehrung und dynamische Residuen
+
+- **Hypothese.** Robuste Parameterschätzung nach einer Umkehrung und zeitverzögerte Residuenmodelle verbessern Vorhersagen bei Messfehlern.
+- **Umsetzungsstand.** Die optionale Methode `AdaptivePortfolio.robust` bezahlt inverse Kandidaten aus dem Erzeugungsbudget. `DynamicResidualSearch` kombiniert gelernte Eingangsfilter, verzögerte Terme, freie Simulation, Spektralfehler und Störtests.
+- **Befund.** Im [Vergleich vom 21. Dezember](dynamic-residual-20261221/README.md) erreicht die robuste Suche wie die affine Variante 356/768 strenge numerische Treffer. Die nichtlineare Korrektur senkt den Silverbox-Fehler gegenüber v2 in drei Abschnitten. Eine längere lineare Filterung ist in beiden Wiener-Hammerstein-Versuchen stärker.
+- **Folgerung.** Beide Zugänge bleiben optional. Die Störprobe gilt nur für den beobachteten Zeitraum. Vor einer Einreichung sind unabhängige Bestätigung und die Prüfung des Rechenaufwands nötig.
+
+- [`AdaptivePortfolio.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/AdaptivePortfolio.java#L67) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/AdaptivePortfolio.java | public static AdaptivePortfolio robust(JointBlockCandidates learned, Map<String,ResidualBlocks.Rule> sources) { -->
+- [`RobustInverse.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/RobustInverse.java#L9) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/RobustInverse.java | final class RobustInverse { -->
+- [`DynamicResidualSearch.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/DynamicResidualSearch.java#L12) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/DynamicResidualSearch.java | public final class DynamicResidualSearch { -->
+- [`DynamicResidualSearchTest.java`](../../regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/DynamicResidualSearchTest.java#L11) <!-- strategy-code: regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/DynamicResidualSearchTest.java | class DynamicResidualSearchTest { -->
+
 ## Rückwärtssuche mit indizierten Teilausdrücken
 
 - **Hypothese.** Bei 423 von 424 historischen Fehlschlägen fehlt ein externer Treffer in der Rangliste. Über Umkehroperationen erschlossene Teilausdrücke könnten diese Lücke verkleinern. Quotienten von Differenzen erlauben die Suche nach unbekannten Faktoren und Verschiebungen.
@@ -239,7 +285,7 @@ beschreiben die Herkunft; sie begründen keinen weiteren allgemeinen Ausbau.
 - **Befund.** Der [erste Stand](reversible-join-20261221/README.md) erreicht 38 statt 20 von 444 historischen Treffern, verliert aber drei frühere logarithmische Nennerketten. Die [neue Verteilung und affine Suche](affine-join-20261221/README.md) stellen diese drei Treffer wieder her. Historisch bleibt es bei 38. Auf 60 neuen Aufgaben gelingen mit dem affinen Schritt 48 und ohne ihn 46 Treffer.
 - **Folgerung.** Optional weiterführen. Den Vorteil bei freien Parametern getrennt vom historischen Ergebnis bewerten. Messrauschen und ungünstige Stützpunkte können die Zuordnung verhindern.
 
-- [`AdaptivePortfolio.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/AdaptivePortfolio.java#L32) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/AdaptivePortfolio.java | public static AdaptivePortfolio reversible(JointBlockCandidates learned, Map<String,ResidualBlocks.Rule> sources) { -->
+- [`AdaptivePortfolio.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/AdaptivePortfolio.java#L74) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/AdaptivePortfolio.java | public static AdaptivePortfolio reversible(JointBlockCandidates learned, Map<String,ResidualBlocks.Rule> sources) { -->
 - [`ReversibleJoin.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/ReversibleJoin.java#L14) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/ReversibleJoin.java | final class ReversibleJoin { -->
 - [`ReversibleJoinTest.java`](../../regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/ReversibleJoinTest.java#L10) <!-- strategy-code: regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/ReversibleJoinTest.java | class ReversibleJoinTest { -->
 
@@ -250,7 +296,7 @@ beschreiben die Herkunft; sie begründen keinen weiteren allgemeinen Ausbau.
 - **Befund.** Im [Paarvergleich](signal-allocation-20261221/README.md) erreicht die adaptive Variante auf den 444 historischen Aufgaben wieder 20 Treffer gegenüber 19 mit fester Reservierung und 20 in der Referenz. Auf den 192 bekannten synthetischen Fällen erreicht sie 109 gegenüber 79 mit Restbudget und 38 in der Referenz.
 - **Folgerung.** Als Option für gemischte Aufgaben erproben. Kein Wechsel der Standardstrategie. Messaufwand und Fehler bei verrauschten Daten gesondert beachten.
 
-- [`AdaptivePortfolio.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/AdaptivePortfolio.java#L39) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/AdaptivePortfolio.java | public static AdaptivePortfolio signalAware(JointBlockCandidates learned, Map<String,ResidualBlocks.Rule> sources) { -->
+- [`AdaptivePortfolio.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/AdaptivePortfolio.java#L81) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/AdaptivePortfolio.java | public static AdaptivePortfolio signalAware(JointBlockCandidates learned, Map<String,ResidualBlocks.Rule> sources) { -->
 - [`SignalAllocation.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/SignalAllocation.java#L8) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/SignalAllocation.java | record SignalAllocation(long spent, long reserve, int crossings, ScientificFormula exact) { -->
 - [`SignalAllocationTest.java`](../../regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/SignalAllocationTest.java#L9) <!-- strategy-code: regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/SignalAllocationTest.java | class SignalAllocationTest { -->
 
