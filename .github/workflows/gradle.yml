@@ -363,7 +363,7 @@ jobs:
       - name: Verify the unchanged measurement rules and replay both original decisions
         run: >-
           mvn --batch-mode --no-transfer-progress -pl regelsuche-quality
-          -Dtest=JmhWarmupMigrationTest,JmhRegressionV3VerifierTest,JmhPublicationTest,JmhAllocationReportMainTest,SympyFactorizationReportTest verify
+          -Dtest=JmhWarmupMigrationTest,JmhRegressionV3VerifierTest,JmhRegressionV3CliParityTest,JmhPublicationTest,JmhAllocationReportMainTest,SympyFactorizationReportTest verify
       - name: Measure the fresh application and factorization forks and decide every gate
         run: >-
           mvn --batch-mode --no-transfer-progress --fail-at-end -Pjmh-qualification

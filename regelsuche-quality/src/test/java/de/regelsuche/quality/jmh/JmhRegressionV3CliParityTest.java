@@ -2,6 +2,7 @@ package de.regelsuche.quality.jmh;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.fasterxml.jackson.annotation.JacksonAnnotation;
@@ -51,20 +52,48 @@ class JmhRegressionV3CliParityTest {
 
     @Test
     void requiredCompatibilityGateUsesTheNativeCliTestsAndNoHostInterpreter() throws Exception {
-        String gates = Files.readString(repository().resolve("gradle/quality-gates.gradle"));
-        int start = gates.indexOf("def testJmhRegressionVerifier =");
-        int end = gates.indexOf("def testJmhPrecisionStudyHarness =", start);
-        assertTrue(start >= 0 && end > start, "required regression characterization alias is missing");
-        String alias = gates.substring(start, end);
-        assertTrue(alias.contains("dependsOn ':regelsuche-quality:testJmhRegressionVerifier'"));
-        for (String retired : List.of("Exec", "prepareVerificationEnvironment", "qualityVerificationPython", ".py")) {
-            assertFalse(alias.contains(retired), "retired regression host authority: " + retired);
+        String owner = Files.readString(repository().resolve("regelsuche-quality/pom.xml"))
+            .replaceAll("\\s+", "");
+        int strictStart = owner.indexOf("<id>jmh-v3-cli-strict-tests</id>");
+        int strictEnd = owner.indexOf("</execution>", strictStart);
+        assertTrue(strictStart >= 0 && strictEnd > strictStart, "strict Maven compilation is mandatory");
+        String strict = owner.substring(strictStart, strictEnd);
+        for (String required : List.of("<phase>process-test-classes</phase>",
+                "<goal>testCompile</goal>", "<testInclude>**/JmhRegressionV3CliParityTest.java</testInclude>",
+                "<arg>-Xlint:all</arg>", "<arg>-Werror</arg>", "<failOnWarning>true</failOnWarning>")) {
+            assertTrue(strict.contains(required), required);
         }
-        String adapter = Files.readString(repository().resolve("regelsuche-quality/build.gradle"));
-        assertTrue(adapter.contains("tasks.register('testJmhRegressionVerifier', Test)"));
-        assertTrue(adapter.contains("include '**/JmhRegressionV3CliParityTest.class'"));
-        assertTrue(gates.contains("testJmhRegressionVerifier, testJmhMoreWarmupPolicy"),
-            "live regression decision must retain its mandatory characterization dependency");
+        assertTrue(owner.contains("<artifactId>maven-surefire-plugin</artifactId>"));
+        assertTrue(owner.contains("<regelsuche.repositoryRoot>${maven.multiModuleProjectDirectory}</regelsuche.repositoryRoot>"));
+
+        String workflow = Files.readString(repository().resolve(".github/workflows/gradle.yml"));
+        int start = workflow.indexOf("  jmh-verification:\n");
+        int end = workflow.indexOf("  sympy-runtime-verification:\n", start);
+        assertTrue(start >= 0 && end > start, "isolated native JMH authority is mandatory");
+        String job = workflow.substring(start, end).replaceAll("\\s+", " ");
+        assertNativeReplayBeforeMeasurement(job);
+        assertThrows(AssertionError.class, () -> assertNativeReplayBeforeMeasurement(
+            job.replace(",JmhRegressionV3CliParityTest", "")));
+        assertThrows(AssertionError.class, () -> assertNativeReplayBeforeMeasurement(
+            job.replace("SympyFactorizationReportTest verify", "SympyFactorizationReportTest -DskipTests verify")));
+        assertThrows(AssertionError.class, () -> assertNativeReplayBeforeMeasurement(job + " continue-on-error: true"));
+    }
+
+    private static void assertNativeReplayBeforeMeasurement(String job) {
+        String replay = "mvn --batch-mode --no-transfer-progress -pl regelsuche-quality "
+            + "-Dtest=JmhWarmupMigrationTest,JmhRegressionV3VerifierTest,JmhRegressionV3CliParityTest,"
+            + "JmhPublicationTest,JmhAllocationReportMainTest,SympyFactorizationReportTest verify";
+        String measure = "mvn --batch-mode --no-transfer-progress --fail-at-end -Pjmh-qualification "
+            + "-pl regelsuche-jmh,regelsuche-sympy-jmh -am -DskipTests verify";
+        int replayStart = job.indexOf(replay);
+        int measurementStart = job.indexOf(measure);
+        assertTrue(replayStart >= 0 && measurementStart > replayStart,
+            "all frozen Java CLI cases must execute before fresh measurement");
+        for (String retired : List.of("continue-on-error", "./gradlew", "prepareVerificationEnvironment",
+                "qualityVerificationPython", "scripts/verify-jmh-regression-v3.py",
+                "scripts/test-verify-jmh-regression-v3.py")) {
+            assertFalse(job.contains(retired), "retired or fail-open regression authority: " + retired);
+        }
     }
 
     private void replay(JsonNode scenario) throws Exception {

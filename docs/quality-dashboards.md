@@ -163,7 +163,7 @@ first run the policy controls and retained-decision replay:
 
 ```bash
 mvn --batch-mode --no-transfer-progress -pl regelsuche-quality \
-  -Dtest=JmhWarmupMigrationTest,JmhRegressionV3VerifierTest,JmhPublicationTest,JmhAllocationReportMainTest,SympyFactorizationReportTest verify
+  -Dtest=JmhWarmupMigrationTest,JmhRegressionV3VerifierTest,JmhRegressionV3CliParityTest,JmhPublicationTest,JmhAllocationReportMainTest,SympyFactorizationReportTest verify
 ```
 
 After that succeeds, run the fresh measurements, including factorization:
