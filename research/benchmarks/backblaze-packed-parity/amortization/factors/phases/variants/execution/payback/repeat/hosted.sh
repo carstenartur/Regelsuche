@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# GitHub-hosted Ubuntu. Leave kernel settings and file capabilities unchanged.
+# GitHub-hosted Ubuntu. Only the private copy of perf receives CAP_PERFMON.
 set -euo pipefail
 export LC_ALL=C
 here=$(cd "$(dirname "$0")" && pwd)
@@ -24,6 +24,22 @@ if [[ $1 == probe ]]; then
     export PATH="$(dirname "$bin"):$PATH"
   fi
   perf --version | tee -a "$out/host.txt"
+  # Never change perf_event_paranoid or run the benchmark JVM as root.
+  if ! perf stat -e cycles:u -- true 2>"$out/unprivileged.txt"; then
+    cat "$out/unprivileged.txt"
+    src=$(command -v perf)
+    if ! file -L "$src" | grep -q ELF; then
+      src=$(find /usr/lib/linux-tools -type f -name perf | sort -V | tail -1)
+    fi
+    test -x "$src"
+    install -d -m 700 "$RUNNER_TEMP/pmu-bin"
+    exe="$RUNNER_TEMP/pmu-bin/perf"
+    sudo install -m 755 -o root -g root "$src" "$exe"
+    sudo setcap cap_perfmon=ep "$exe"
+    getcap "$exe"
+    echo "$RUNNER_TEMP/pmu-bin" >> "$GITHUB_PATH"
+    export PATH="$RUNNER_TEMP/pmu-bin:$PATH"
+  fi
   events=""
   for event in cycles instructions cache-misses; do
     if perf stat -x, -e "$event:u" -- python3 -c 'sum(range(2000000))' 2>"$out/$event.txt" &&

@@ -32,6 +32,9 @@ jobs:
       - name: JMH perfnorm
         if: steps.probe.outputs.supported == 'true'
         run: bash research/benchmarks/backblaze-packed-parity/amortization/factors/phases/variants/execution/payback/repeat/hosted.sh measure
+      - name: Remove temporary perf binary
+        if: always()
+        run: rm -f "$RUNNER_TEMP/pmu-bin/perf"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
