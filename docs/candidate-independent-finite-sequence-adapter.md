@@ -19,7 +19,25 @@ It does not complete the overall benchmark. Assumption-sensitive rational rewrit
 ./gradlew verifyCandidateIndependentFiniteSequenceBudget
 ```
 
-Both tasks are part of the root `check` and `fullCheck` lifecycles. GitHub Actions only invokes those checkout-local Gradle contracts.
+These historical tasks remain available with their original prerequisites.
+The current full Maven verification also has a native path for the two
+finite-sequence verifiers:
+
+```bash
+mvn -Pfull verify
+```
+
+The existing release-module characterization test retains its two already
+executed, byte-identical run files in
+`regelsuche-release/target/reports/frozen-finite-sequence-replay/`.
+The aggregate `MavenScriptEvidenceIT` requires exactly those fresh files and
+runs the unchanged execution and budget verifiers in its existing offline
+Python worker. Both receipts, command logs and input hashes are retained under
+`regelsuche-quality-aggregate/target/reports/maven-script-verification/`.
+This introduces no additional candidate evaluation or container startup.
+The historical corpus/foundation Git-ancestry prerequisites and the remaining
+adapter, macro and aggregate Gradle tasks still require separate migration;
+the Maven path is not a complete replacement for those prerequisites.
 
 ## Frozen inputs
 

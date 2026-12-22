@@ -18,6 +18,7 @@ import java.util.HexFormat;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.TreeMap;
 import java.util.TreeSet;
 import java.util.regex.Pattern;
@@ -30,6 +31,18 @@ import org.testcontainers.utility.MountableFile;
 /** Additional cross-file assertions formerly owned only by Gradle Exec tasks. */
 class MavenScriptEvidenceIT {
     static final String OUTPUT = "regelsuche-quality-aggregate/target/reports/maven-script-verification";
+    static final String FINITE_SEQUENCE_REPLAY =
+        "regelsuche-release/target/reports/frozen-finite-sequence-replay";
+    private static final String FINITE_SEQUENCE_CORPUS =
+        "research/benchmarks/candidate-independent";
+    private static final List<String> FINITE_SEQUENCE_INPUTS = List.of(
+        FINITE_SEQUENCE_CORPUS + "/benchmark-source.json",
+        FINITE_SEQUENCE_CORPUS + "/case-corpus.json",
+        FINITE_SEQUENCE_CORPUS + "/finite-sequence-candidate-forms.json",
+        FINITE_SEQUENCE_CORPUS + "/corpus-freeze-receipt.json",
+        "docs/schemas/regelsuche-candidate-independent-finite-sequence-adapter-run-v1.schema.json",
+        "scripts/verify-candidate-independent-finite-sequence-adapter.py",
+        "scripts/verify-candidate-independent-finite-sequence-budget.py");
     static final List<String> FRESH_INPUTS = List.of(
         "regelsuche-discovery/build/reports/domain-lifecycle-handoff",
         "regelsuche-autopilot/build/reports/domain-lifecycle-handoff",
@@ -50,6 +63,16 @@ class MavenScriptEvidenceIT {
         freshDirectory(reports);
         Map<String, String> inputs = new TreeMap<>();
         for (String relative : FRESH_INPUTS) inputs.putAll(freshSnapshot(root, Path.of(relative), reactorStart));
+        Map<String, String> finiteSequence = finiteSequenceSnapshot(root, reactorStart);
+        inputs.putAll(finiteSequence);
+        // Frozen source inputs are not newly generated products. Bind their
+        // exact bytes without requiring a current-reactor modification time.
+        for (String relative : FINITE_SEQUENCE_INPUTS) {
+            if (!Files.isRegularFile(root.resolve(relative), LinkOption.NOFOLLOW_LINKS)) {
+                throw new IOException("Missing frozen finite-sequence input: " + relative);
+            }
+            inputs.putAll(freshSnapshot(root, Path.of(relative), Instant.EPOCH));
+        }
         Path domain = reports.resolve("domain-generic-qualification");
         var runner = new DomainGenericQualificationRunner();
         assertTrue(runner.run(domain).domainGenericClaimAuthorized());
@@ -81,6 +104,14 @@ class MavenScriptEvidenceIT {
                 }
             }
             for (String relative : FRESH_INPUTS) copy(worker, root.resolve(relative), "/verification/" + relative);
+            for (String relative : FINITE_SEQUENCE_INPUTS) {
+                if (relative.startsWith(FINITE_SEQUENCE_CORPUS + "/")) {
+                    copy(worker, root.resolve(relative), "/verification/" + relative);
+                }
+            }
+            for (String relative : finiteSequence.keySet()) {
+                copy(worker, root.resolve(relative), "/verification/" + relative);
+            }
             copy(worker, domain, "/verification/regelsuche-release/build/reports/domain-generic-qualification");
             List<String> linkedDirectories = copyDocumentationLinks(worker, root);
             worker.start();
@@ -92,6 +123,7 @@ class MavenScriptEvidenceIT {
             receipt.put("containerImageId", worker.getContainerInfo().getImageId());
             command(worker, reports, commands, "python-identity", "python", "--version");
             command(worker, reports, commands, "openssl-identity", "openssl", "version");
+            verifyFiniteSequenceReplay(worker, reports, commands, finiteSequence);
             for (String script : List.of("verify-domain-lifecycle-handoff.py", "verify-domain-generic-qualification.py",
                     "verify-plugin-artifact-index-evidence.py", "verify-plugin-artifact-trust-evidence.py",
                     "verify-plugin-trust-store-revision-evidence.py", "test-workbench-certificate-api.py",
@@ -121,6 +153,70 @@ class MavenScriptEvidenceIT {
         } finally {
             writeJson(result, receipt);
         }
+    }
+
+    static Map<String, String> finiteSequenceSnapshot(Path root, Instant start) throws Exception {
+        Map<String, String> snapshot = freshSnapshot(root, Path.of(FINITE_SEQUENCE_REPLAY), start);
+        String first = FINITE_SEQUENCE_REPLAY + "/first/run.json";
+        String second = FINITE_SEQUENCE_REPLAY + "/second/run.json";
+        if (!snapshot.keySet().equals(Set.of(first, second))) {
+            throw new IOException("Expected exactly the two current finite-sequence replay files");
+        }
+        if (!snapshot.get(first).equals(snapshot.get(second))) {
+            throw new IOException("Current finite-sequence replay files differ");
+        }
+        return snapshot;
+    }
+
+    private static void verifyFiniteSequenceReplay(GenericContainer<?> worker, Path reports,
+            List<Map<String, Object>> commands, Map<String, String> snapshot) throws Exception {
+        String first = FINITE_SEQUENCE_REPLAY + "/first/run.json";
+        String second = FINITE_SEQUENCE_REPLAY + "/second/run.json";
+        String adapterOutput = "/tmp/finite-sequence-adapter-verification";
+        String budgetOutput = "/tmp/finite-sequence-budget-verification";
+        command(worker, reports, commands, "finite-sequence-adapter-verification", "python", "-B",
+            "scripts/verify-candidate-independent-finite-sequence-adapter.py",
+            "--repository-root", ".", "--first", first, "--second", second,
+            "--report-directory", adapterOutput);
+        command(worker, reports, commands, "finite-sequence-budget-verification", "python", "-B",
+            "scripts/verify-candidate-independent-finite-sequence-budget.py",
+            "--source", FINITE_SEQUENCE_CORPUS + "/benchmark-source.json",
+            "--corpus", FINITE_SEQUENCE_CORPUS + "/case-corpus.json",
+            "--freeze-receipt", FINITE_SEQUENCE_CORPUS + "/corpus-freeze-receipt.json",
+            "--first", first, "--second", second, "--report-directory", budgetOutput);
+        Path adapterReport = reports.resolve("finite-sequence-adapter-verification.json");
+        Path budgetReport = reports.resolve("finite-sequence-budget-verification.json");
+        worker.copyFileFromContainer(adapterOutput + "/verification.json", adapterReport.toString());
+        worker.copyFileFromContainer(budgetOutput + "/verification.json", budgetReport.toString());
+        var json = new ObjectMapper();
+        var adapter = json.readTree(adapterReport.toFile());
+        var budget = json.readTree(budgetReport.toFile());
+        assertEquals("regelsuche.candidate-independent-finite-sequence-adapter-verification/v1",
+            adapter.required("schema").asText());
+        assertEquals("VERIFIED_PARTIAL_FINITE_SEQUENCE_ADAPTER", adapter.required("status").asText());
+        assertEquals("sha256:" + snapshot.get(first), adapter.required("runFileSha256").asText());
+        assertEquals("ADAPTER_REQUIRED", adapter.required("recurrenceAdapterStatus").asText());
+        assertEquals(4, adapter.required("campaignsVerified").asInt());
+        assertEquals(24, adapter.required("evaluationsVerified").asInt());
+        var controls = adapter.required("negativeCases");
+        var expected = List.of("heldout-formation-leakage", "missing-evaluation-row",
+            "premature-completion", "removed-recurrence-blocker", "hidden-refutation");
+        assertTrue(controls.isArray());
+        assertEquals(expected.size(), controls.size());
+        for (int i = 0; i < expected.size(); i++) {
+            assertTrue(controls.get(i).asText().startsWith(expected.get(i) + ": "));
+        }
+        assertEquals("regelsuche.candidate-independent-finite-sequence-budget-verification/v1",
+            budget.required("schema").asText());
+        assertEquals("VERIFIED_FROZEN_RESOURCE_BOUNDARY", budget.required("status").asText());
+        assertEquals(adapter.required("runContentHash").asText(), budget.required("adapterRunContentHash").asText());
+        assertEquals("FORMATION_LOCAL_CEILINGS_PLUS_OBSERVED_EVALUATION_USAGE",
+            budget.required("resourceAccountingPolicy").asText());
+        assertEquals(4, budget.required("campaignsVerified").asInt());
+        assertEquals(24, budget.required("evaluationsVerified").asInt());
+        assertTrue(budget.required("budgetExceeded").isBoolean() && !budget.required("budgetExceeded").asBoolean());
+        assertTrue(adapter.required("publicationAuthorized").isBoolean() && !adapter.required("publicationAuthorized").asBoolean());
+        assertTrue(budget.required("publicationAuthorized").isBoolean() && !budget.required("publicationAuthorized").asBoolean());
     }
 
     static Map<String, String> freshSnapshot(Path root, Path relative, Instant start) throws Exception {
