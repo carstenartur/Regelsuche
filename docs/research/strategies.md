@@ -232,6 +232,28 @@ beschreiben die Herkunft; sie begründen keinen weiteren allgemeinen Ausbau.
 - [`ProjectedResponseCandidatesTest.java`](../../regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/ProjectedResponseCandidatesTest.java#L12) <!-- strategy-code: regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/ProjectedResponseCandidatesTest.java | class ProjectedResponseCandidatesTest { -->
 - [`ProjectedResponseDiscoveryTest.java`](../../regelsuche-discovery-sdk/src/test/java/de/regelsuche/sdk/discovery/ProjectedResponseDiscoveryTest.java#L14) <!-- strategy-code: regelsuche-discovery-sdk/src/test/java/de/regelsuche/sdk/discovery/ProjectedResponseDiscoveryTest.java | class ProjectedResponseDiscoveryTest { -->
 
+## Signalabhängige Budgetverteilung
+
+- **Hypothese.** Eine Vorprüfung der Messwerte kann die Nachteile einer pauschalen Kürzung der Nennersuche vermeiden und dennoch Schwingungen und umkehrbare Verkettungen erkennen.
+- **Umsetzungsstand.** `AdaptivePortfolio.signalAware` bezahlt die Diagnose aus dem bisherigen Spielraum, prüft kurze Umkehrketten und reserviert bei zusammenhängenden Schwingungen einen von der Rauheit abhängigen Anteil.
+- **Befund.** Im [Paarvergleich](signal-allocation-20261221/README.md) erreicht die adaptive Variante auf den 444 historischen Aufgaben wieder 20 Treffer gegenüber 19 mit fester Reservierung und 20 in der Referenz. Auf den 192 bekannten synthetischen Fällen erreicht sie 109 gegenüber 79 mit Restbudget und 38 in der Referenz.
+- **Folgerung.** Als Option für gemischte Aufgaben erproben. Kein Wechsel der Standardstrategie. Messaufwand und Fehler bei verrauschten Daten gesondert beachten.
+
+- [`AdaptivePortfolio.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/AdaptivePortfolio.java#L31) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/AdaptivePortfolio.java | public static AdaptivePortfolio signalAware(JointBlockCandidates learned, Map<String,ResidualBlocks.Rule> sources) { -->
+- [`SignalAllocation.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/SignalAllocation.java#L8) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/SignalAllocation.java | record SignalAllocation(long spent, long reserve, int crossings, ScientificFormula exact) { -->
+- [`SignalAllocationTest.java`](../../regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/SignalAllocationTest.java#L9) <!-- strategy-code: regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/SignalAllocationTest.java | class SignalAllocationTest { -->
+
+## Rekursive Umkehrungen und verschachtelte Phasen
+
+- **Hypothese.** Auf einer geschätzten inneren Funktion lassen sich einfachere Ausdrücke finden. Die gemeinsame Anpassung an die ursprünglichen Daten kann Fehler der ersten Umkehrung korrigieren.
+- **Umsetzungsstand.** Im mathematischen Kern erzeugt `InverseCompositionCandidates` portable Formeln. `AdaptivePortfolio.recursiveModulated` nutzt wahlweise das Restbudget oder reserviert vor der Nennersuche einen Anteil. Die bisherige Standardstrategie bleibt unverändert.
+- **Befund.** Beim [Paarvergleich](inverse-composition-20261221/README.md) mit dem FM-Portfolio von PR #1780 steigen die Treffer bei erweitertem Formellimit auf den 60 FM-Aufgaben von 38 auf 47. Die 444 historischen Aufgaben zeigen keinen allgemeinen Leistungssprung. Eine feste Reservierung kann frühere Lösungen verdrängen.
+- **Folgerung.** Beide Varianten bleiben optional. Bei verrauschten Daten ist die Güte separat zu messen. Die Schätzung der Phasenunsicherheit ist eine lokale Diagnose.
+
+- [`InverseCompositionCandidates.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/InverseCompositionCandidates.java#L16) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/InverseCompositionCandidates.java | public final class InverseCompositionCandidates implements EquationCandidateProvider { -->
+- [`RecursivePhase.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/RecursivePhase.java#L12) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/RecursivePhase.java | final class RecursivePhase { -->
+- [`InverseCompositionCandidatesTest.java`](../../regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/InverseCompositionCandidatesTest.java#L9) <!-- strategy-code: regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/InverseCompositionCandidatesTest.java | class InverseCompositionCandidatesTest { -->
+
 ## Polynomialartige Amplituden- und Frequenzmodulation
 
 - **Hypothese.** Lokale Frequenzspuren, integrierte Phasenpolynome und gemeinsam angepasste Hüllen erzeugen Kandidaten für stärker modulierte Signale, die die vorhandene stationäre beziehungsweise begrenzte Chirpsuche verfehlt.
