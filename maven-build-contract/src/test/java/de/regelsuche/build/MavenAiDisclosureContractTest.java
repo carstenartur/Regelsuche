@@ -218,6 +218,45 @@ class MavenAiDisclosureContractTest {
     }
 
     @Test
+    void recursiveAndAffineFollowupRetainsVersionBoundAttributionLimits() throws IOException {
+        Path root = repositoryRoot();
+        String path = "docs/research/erbench-search-ai-provenance-20261221.md";
+        String markdown = Files.readString(root.resolve(path));
+        int start = markdown.indexOf("## Follow-up audit: recursive inverse composition and affine joins");
+        assertTrue(start >= 0, "Missing dated follow-up audit");
+        String followup = markdown.substring(start);
+        List<String> claims = List.of(
+            "Artifact-specific AI provenance is undocumented",
+            "no individual tool attribution or contribution percentage is inferred",
+            "Automated verification is not independent human review",
+            "The original reports and numerical results remain unchanged",
+            "The private inputs were not accessed in this audit",
+            "not a blind test",
+            "historical gains predate the isolated affine pass");
+        String revision = "https://github.com/carstenartur/Regelsuche/commit/717a8f4dadf3f0a6d8a1d85e860ddfe3aec88e4d";
+        verify(followup, path, revision, claims);
+        verify(followup, path,
+            "https://github.com/carstenartur/Regelsuche/blob/9c5155c12cbe702419df50febe64a421140066d1/docs/research/inverse-composition-20261221/README.md", List.of());
+        assertTrue(followup.contains("](https://github.com/carstenartur/Regelsuche/blob/9c5155c12cbe702419df50febe64a421140066d1/docs/research/inverse-composition-20261221/README.md) | `142acf52ec8a72b51c3fa2e872daa68af8b26487` |"));
+        verify(followup, path,
+            "https://github.com/carstenartur/Regelsuche/blob/9c5155c12cbe702419df50febe64a421140066d1/docs/research/signal-allocation-20261221/README.md", List.of());
+        assertTrue(followup.contains("](https://github.com/carstenartur/Regelsuche/blob/9c5155c12cbe702419df50febe64a421140066d1/docs/research/signal-allocation-20261221/README.md) | `2473a1ee93484c2aa321175e284e57833e67a931` |"));
+        verify(followup, path,
+            "https://github.com/carstenartur/Regelsuche/blob/717a8f4dadf3f0a6d8a1d85e860ddfe3aec88e4d/docs/research/reversible-join-20261221/README.md", List.of());
+        assertTrue(followup.contains("](https://github.com/carstenartur/Regelsuche/blob/717a8f4dadf3f0a6d8a1d85e860ddfe3aec88e4d/docs/research/reversible-join-20261221/README.md) | `145e2d5875a783207324ac859bae2b2cd912565b` |"));
+        verify(followup, path,
+            "https://github.com/carstenartur/Regelsuche/blob/717a8f4dadf3f0a6d8a1d85e860ddfe3aec88e4d/docs/research/affine-join-20261221/README.md", List.of());
+        assertTrue(followup.contains("](https://github.com/carstenartur/Regelsuche/blob/717a8f4dadf3f0a6d8a1d85e860ddfe3aec88e4d/docs/research/affine-join-20261221/README.md) | `ffbb44c0322355b94d6ba63e87a4623bc22a7e6f` |"));
+        verify(followup, path, "https://github.com/carstenartur/Regelsuche/pull/1782", List.of());
+        verify(followup, path, "https://github.com/carstenartur/Regelsuche/pull/1783", List.of());
+        verify(followup, path, "https://github.com/carstenartur/Regelsuche/actions/runs/50954265131", List.of());
+        verify(followup, path, "https://github.com/carstenartur/Regelsuche/actions/runs/50954271855", List.of());
+        assertThrows(AssertionError.class, () -> verify(
+            followup.replace("Artifact-specific AI provenance", "Provenance"),
+            path, revision, claims));
+    }
+
+    @Test
     void crossProjectProvenanceLinksSixMergedSourcesWithoutClaimingReview() throws IOException {
         Path root = repositoryRoot();
         String addendum = "research/cross-project-ai-provenance-20261221.md";

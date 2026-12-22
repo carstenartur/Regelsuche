@@ -23,6 +23,38 @@ public final class AdaptivePortfolio implements EquationCandidateProvider {
     private ScientificFormula profiled;
     private boolean linked;
     private boolean fm;
+    private boolean inversePhase;
+    private boolean reserveComposition;
+    private boolean signalAware;
+    private boolean reversible;
+
+    /** Try reversible joins on non-oscillatory fitting data inside the generation allowance. */
+    public static AdaptivePortfolio reversible(JointBlockCandidates learned, Map<String,ResidualBlocks.Rule> sources) {
+        var portfolio=signalAware(learned,sources);
+        portfolio.reversible=true;
+        return portfolio;
+    }
+
+    /** Spend the screening margin on signal structure before allocating the final stages. */
+    public static AdaptivePortfolio signalAware(JointBlockCandidates learned, Map<String,ResidualBlocks.Rule> sources) {
+        var portfolio=recursiveModulated(learned,sources);
+        portfolio.signalAware=true;
+        return portfolio;
+    }
+
+    /** Opt in to inverse composition and phase recursion within the remaining grant. */
+    public static AdaptivePortfolio recursiveModulated(JointBlockCandidates learned, Map<String,ResidualBlocks.Rule> sources) {
+        return recursiveModulated(learned,sources,false);
+    }
+
+    /** A reserved share trades denominator exploration for earlier access to inverse composition. */
+    public static AdaptivePortfolio recursiveModulated(JointBlockCandidates learned,
+            Map<String,ResidualBlocks.Rule> sources,boolean reserveComposition) {
+        var portfolio=modulated(learned,sources);
+        portfolio.reserveComposition=reserveComposition;
+        portfolio.inversePhase=true;
+        return portfolio;
+    }
 
     public static AdaptivePortfolio modulated(JointBlockCandidates learned, Map<String,ResidualBlocks.Rule> sources) {
         var portfolio=linked(learned,sources);
@@ -102,9 +134,28 @@ public final class AdaptivePortfolio implements EquationCandidateProvider {
                 NestedDecompositionCandidates.chains(7),new CoupledSubtreeCandidates(),
                 new RecursiveDenominatorCandidates(),new InverseTreeCandidates(),
                 new AdaptiveInverseCandidates(),new AdaptiveBranchCandidates());
+        // Compute transferable work before charging the independent signal probe.
+        long slack=transfer ? units/20+joint-used : 0;
+        // Protect a slice for composition even when the denominator stages saturate.
+        long reserve=reserveComposition ? units*9/100 : 0;
+        long margin=units/200;
+        ScientificFormula early=null;
+        if (signalAware) {
+            var signal=SignalAllocation.probe(c,units,deadline);
+            used+=signal.spent();
+            margin-=signal.spent();
+            reserve=signal.reserve();
+            early=signal.exact();
+            counters.put("signalWork",signal.spent());
+            counters.put("signalCrossings",(long)signal.crossings());
+            counters.put("signalExact",early==null ? 0L : 1L);
+        }
+        if (inversePhase) counters.put("inverseReserve",reserve);
+        ScientificFormula joined=null;
+        boolean affine=false;
+        long joinWork=0;
         before=used;
         long remaining=units*35/100;
-        long slack=transfer ? units/20+joint-used : 0;
         counters.put("slack",slack);
         int left=stages.size();
         for (var stage:stages) {
@@ -114,10 +165,24 @@ public final class AdaptivePortfolio implements EquationCandidateProvider {
                 share+=slack;
                 remaining+=slack;
             }
+            // Debit the join from the last recursive branch itself. Its unused
+            // grant can still flow downstream to the denominator stages.
+            if (stage instanceof AdaptiveBranchCandidates && reversible && early==null
+                    && reserve==0 && !deadline.stopRequested()) {
+                var join=new ReversibleJoin(c,Math.min(units/25,share),deadline);
+                joined=join.search();
+                affine=join.affineHit();
+                joinWork=join.spent();
+                used+=joinWork;
+                share-=joinWork;
+                counters.put("joinWork",joinWork);
+                counters.put("joinChecks",(long)join.checks());
+                counters.put("joinAdded",joined==null ? 0L : 1L);
+            }
             run(stage,c,share,deadline);
             remaining-=used-start;
         }
-        counters.put("recursive",used-before);
+        counters.put("recursive",used-before-joinWork);
         long initial=blocks.used();
         blocks.deepen(units/4);
         long deep=blocks.used()-initial;
@@ -126,8 +191,9 @@ public final class AdaptivePortfolio implements EquationCandidateProvider {
         counters.put("steps",(long)blocks.steps());
         counters.put("improvements",(long)blocks.improvements());
         append("residual",blocks.proposals());
+        if (joined!=null) append(affine ? "reversible_affine" : "reversible",List.of(joined));
         if (ratios && !deadline.stopRequested()) {
-            long available=Math.max(0,units*9/10-used);
+            long available=Math.max(0,units*9/10-used+(units/200-margin));
             var shared=new SharedRatioSearch(c,available,deadline);
             var added=shared.search();
             append("shared_"+shared.source(),added);
@@ -138,45 +204,12 @@ public final class AdaptivePortfolio implements EquationCandidateProvider {
             counters.put("sharedRefinements",(long)shared.refinements());
             counters.put("sharedProposals",(long)added.size());
         }
-        if (profiles && !deadline.stopRequested()) {
-            var stage=new ProfiledRatios(c,Math.min(4_000_000L,Math.max(0,units-used-units/200)),deadline);
-            var extra=stage.search();
-            if (!extra.isEmpty()) profiled=extra.getFirst();
-            append("profile_"+stage.kind(),extra);
-            used+=stage.used();
-            counters.put("profileWork",stage.used());
-            counters.put("profileTrials",(long)stage.trials());
-            counters.put("profileRefinements",(long)stage.refinements());
-            counters.put("profileAdded",(long)extra.size());
-            counters.put("profileRobust",(long)stage.robust());
-            counters.put("profileRecursive",(long)stage.recursive());
-            counters.put("profileWeighted",stage.robustWinner()?1L:0L);
-        }
-        if (linked && !deadline.stopRequested()) {
-            var stage=new LinkedDenominators(c,units-used-units/200,deadline);
-            var extra=stage.search();
-            append("linked_"+stage.kind(),extra);
-            used+=stage.used();
-            counters.put("linkedWork",stage.used());
-            counters.put("linkedTrials",(long)stage.trials());
-            counters.put("linkedChecks",(long)stage.checks());
-            counters.put("linkedAdded",(long)extra.size());
-            counters.put("linkedRejected",(long)stage.rejected());
-        }
-        if (fm && !deadline.stopRequested()) {
-            var stage=new FrequencyModulationCandidates().generate(c,Math.max(0,units-used-units/200),deadline);
-            var info=stage.evidence().orElseThrow();
-            used+=info.consumedUnits();
-            append("fm_"+info.counters().get("modes"),stage.proposals());
-            counters.put("fmWork",info.consumedUnits());
-            counters.put("fmAdded",(long)stage.proposals().size());
-            info.counters().forEach((name,value)->counters.put("fm"+name,value));
-        }
+        completeSearch(c,units,deadline,margin,reserve,early);
         counters.put("proposed",(long)proposals.size());
         String status=deadline.stopRequested() ? deadline.termination().name() : "COMPLETED";
         return new Generation(proposals,Optional.of(new EquationGenerationEvidence(id(),"adaptive/v1",status,
                 EquationCandidateWorkBudget.GENERATION_UNIT,units,used,
-                Map.of("reserve",profiles ? units/200 : units/10,"sources",(long)sources.size()),counters,
+                Map.of("reserve",profiles ? margin : units/10,"sources",(long)sources.size()),counters,
                 status.equals("COMPLETED") ? Set.of() : Set.of(status))));
     }
     private void run(EquationCandidateProvider provider,EquationCandidateContext c,long grant,EquationSearchDeadline deadline) {
@@ -263,5 +296,56 @@ public final class AdaptivePortfolio implements EquationCandidateProvider {
                     view.selected().model()==original));
         }
         return List.copyOf(paths);
+    }
+
+    private void completeSearch(EquationCandidateContext c,long units,EquationSearchDeadline deadline,
+            long margin,long reserve,ScientificFormula early) {
+        if (profiles && !deadline.stopRequested()) {
+            var stage=new ProfiledRatios(c,Math.min(4_000_000L,Math.max(0,units-used-margin-reserve)),deadline);
+            var extra=stage.search();
+            if (!extra.isEmpty()) profiled=extra.getFirst();
+            append("profile_"+stage.kind(),extra);
+            used+=stage.used();
+            counters.put("profileWork",stage.used());
+            counters.put("profileTrials",(long)stage.trials());
+            counters.put("profileRefinements",(long)stage.refinements());
+            counters.put("profileAdded",(long)extra.size());
+            counters.put("profileRobust",(long)stage.robust());
+            counters.put("profileRecursive",(long)stage.recursive());
+            counters.put("profileWeighted",stage.robustWinner()?1L:0L);
+        }
+        if (linked && !deadline.stopRequested()) {
+            var stage=new LinkedDenominators(c,Math.max(0,units-used-margin-reserve),deadline);
+            var extra=stage.search();
+            append("linked_"+stage.kind(),extra);
+            used+=stage.used();
+            counters.put("linkedWork",stage.used());
+            counters.put("linkedTrials",(long)stage.trials());
+            counters.put("linkedChecks",(long)stage.checks());
+            counters.put("linkedAdded",(long)extra.size());
+            counters.put("linkedRejected",(long)stage.rejected());
+        }
+        if (fm && !deadline.stopRequested()) {
+            var stage=new FrequencyModulationCandidates().generate(c,Math.max(0,units-used-margin-reserve),deadline);
+            var info=stage.evidence().orElseThrow();
+            used+=info.consumedUnits();
+            append("fm_"+info.counters().get("modes"),stage.proposals());
+            counters.put("fmWork",info.consumedUnits());
+            counters.put("fmAdded",(long)stage.proposals().size());
+            info.counters().forEach((name,value)->counters.put("fm"+name,value));
+        }
+        if (early!=null && !deadline.stopRequested()) {
+            append("fm_inverse",List.of(early));
+            counters.put("inverseWork",0L);
+            counters.put("invadded",1L);
+        } else if (inversePhase && !deadline.stopRequested()) {
+            long grant=Math.max(0,units-used-margin);
+            var extra=new InverseCompositionCandidates().generate(c,grant,deadline);
+            var info=extra.evidence().orElseThrow();
+            used+=info.consumedUnits();
+            counters.put("inverseWork",info.consumedUnits());
+            info.counters().forEach((key,value)->counters.put("inv"+key,value));
+            append("fm_inverse",extra.proposals());
+        }
     }
 }
