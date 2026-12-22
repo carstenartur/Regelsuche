@@ -64,3 +64,5 @@ The remaining per-artifact audit is tracked in
 The Maven disclosure contract guards the central wording and entry-point
 links, not individual authorship or review claims. See the
 [external decisions](TODO-extern.md) for publication and metadata authority.
+
+For related projects, the [dated cross-project AI provenance inventory](research/cross-project-ai-provenance-20261221.md) identifies concrete merged contributions and the remaining project-specific disclosure work.

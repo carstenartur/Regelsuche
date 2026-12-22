@@ -144,6 +144,71 @@ class MavenAiDisclosureContractTest {
             List.of());
     }
 
+
+    @Test
+    void adaptivePortfolioFollowupRetainsVersionBoundAttributionLimits() throws IOException {
+        Path root = repositoryRoot();
+        String path = "docs/research/erbench-search-ai-provenance-20261221.md";
+        verifyFile(root, path, "../ai-use.md", List.of(
+            "Artifact-specific AI provenance is undocumented",
+            "no individual attribution or share of human or AI contributions is inferred",
+            "not independent human expert review",
+            "The private inputs were not accessed in this audit",
+            "The original report and its numerical results remain unchanged"));
+        String markdown = Files.readString(root.resolve(path));
+        verify(markdown, path,
+            "https://github.com/carstenartur/Regelsuche/blob/8c76f4b6c27f653bf48da94f5fc51743cc8b25e1/docs/research/adaptive-portfolio-20261221/README.md",
+            List.of());
+        verify(markdown, path,
+            "https://github.com/carstenartur/Regelsuche/pull/1777", List.of());
+        verify(markdown, path,
+            "https://github.com/carstenartur/Regelsuche/commit/8c76f4b6c27f653bf48da94f5fc51743cc8b25e1", List.of());
+        verify(markdown, path,
+            "https://github.com/carstenartur/Regelsuche/actions/runs/50820245000", List.of());
+        assertTrue(markdown.contains("dd4b83e81949e63df3c64d301445838dc9e3faa6"));
+    }
+
+    @Test
+    void crossProjectProvenanceLinksSixMergedSourcesWithoutClaimingReview() throws IOException {
+        Path root = repositoryRoot();
+        String addendum = "research/cross-project-ai-provenance-20261221.md";
+        verify(Files.readString(root.resolve(POLICY)), POLICY, addendum,
+            List.of("dated cross-project AI provenance inventory"));
+        String path = "docs/" + addendum;
+        verifyFile(root, path, "../ai-use.md", List.of(
+            "merged GitHub Copilot contributions",
+            "not a complete attribution inventory",
+            "Artifact-specific provenance is undocumented",
+            "Automated verification is not independent human review",
+            "Project-specific README and policy corrections",
+            "remain open", "No other repository was modified"));
+        String markdown = Files.readString(root.resolve(path));
+        verify(markdown, path,
+            "https://github.com/carstenartur/sandbox/pull/1637", List.of());
+        verify(markdown, path,
+            "https://github.com/carstenartur/sandbox/commit/6254d02c62c7c7aa8ae16f2c5491df49dd7cbb9a", List.of());
+        verify(markdown, path,
+            "https://github.com/carstenartur/sandbox/pull/1634", List.of());
+        verify(markdown, path,
+            "https://github.com/carstenartur/sandbox/commit/922503f9aa3b5709860313e833406e7705d891fd", List.of());
+        verify(markdown, path,
+            "https://github.com/carstenartur/Fresnel/pull/69", List.of());
+        verify(markdown, path,
+            "https://github.com/carstenartur/Fresnel/commit/3a5489270833ef615c3b948335ce86e3807218bf", List.of());
+        verify(markdown, path,
+            "https://github.com/carstenartur/Fresnel/pull/66", List.of());
+        verify(markdown, path,
+            "https://github.com/carstenartur/Fresnel/commit/190a96f0c09604b463295e7c06103cbbae5b608c", List.of());
+        verify(markdown, path,
+            "https://github.com/carstenartur/audio-analyzer/pull/250", List.of());
+        verify(markdown, path,
+            "https://github.com/carstenartur/audio-analyzer/commit/200973fa074ea22d3745a42085acfa3a9078f311", List.of());
+        verify(markdown, path,
+            "https://github.com/carstenartur/audio-analyzer/pull/238", List.of());
+        verify(markdown, path,
+            "https://github.com/carstenartur/audio-analyzer/commit/e620007ca6aed84ccdf2209b8d569bea5f573f06", List.of());
+    }
+
     @Test
     void rejectsDeletedDisclosureAndMissingOrWrongLink() {
         String text = AI_EN + ". [Policy](docs/ai-use.md)";
