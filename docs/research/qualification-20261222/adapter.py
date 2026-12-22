@@ -8,7 +8,8 @@ from equations import predict
 from prepare import save_matrix
 
 class Candidate(RegressorMixin, BaseEstimator):
-    def __init__(self,random_state=0):
+    def __init__(self,random_state=0,distance=False):
+        self.distance=distance
         self.random_state=random_state
     def fit(self,X,y):
         self.names_=tuple(X.columns)
@@ -23,6 +24,9 @@ class Candidate(RegressorMixin, BaseEstimator):
         status,formula=p.stdout.strip().split('\t')
         if status!='COMPLETED': raise RuntimeError(status)
         self.formula_,self.action_=export(formula,x,y)
+        if self.distance:
+            from distance import distance_model
+            self.formula_=distance_model(x,y,self.formula_)
         return self
     def predict(self,X):
         check_is_fitted(self,'formula_')

@@ -3247,3 +3247,10 @@ Der [Abgleich mit veröffentlichten Definitionen](tm-oeis/definition-replay/READ
 - **Umsetzungsstand.** ROBUST_NONLINEAR begrenzt den Einfluss des verzögerten Fehlers und gewichtet die Innovation dreimal neu. Die bisherigen Bibliotheken bleiben verfügbar.
 - **Befund.** In 20 Paaren mit Impulsstörungen sinkt der mediane Simulationsfehler von 0,12493 auf 0,00245. Auf Silverbox sind zwei von drei Abschnitten schlechter als bei der ungewichteten Variante. [Vergleich](qualification-20261222/README.md).
 - **Folgerung.** Nur als explizite Alternative prüfen. Die saubere Validierung entscheidet vor dem Test.
+
+## Abstände aus ungeordneten Koordinatenpaaren
+
+- **Hypothese.** Eine Summe quadrierter Differenzen bewahrt den Definitionsbereich euklidischer Distanzen bei verrauschten Trainingsdaten.
+- **Umsetzungsstand.** Die Option --distance im CAVA-Versuch untersucht Paarungen und bis zu drei multiplikative Restvariablen auf Trainingszeilen.
+- **Befund.** Auf 133 PMLB-Datensätzen steigt die Zahl der Testwerte R² > 0,99 von 115 auf 116 ohne Rauschen und von 100 auf 102 mit einem Prozent Zielrauschen. [Ergebnisse und Einschränkungen](qualification-20261222/README.md).
+- **Folgerung.** Zunächst als getrennte Forschungsoption behandeln. Die beiden verbesserten Aufgaben haben das Verfahren motiviert.
