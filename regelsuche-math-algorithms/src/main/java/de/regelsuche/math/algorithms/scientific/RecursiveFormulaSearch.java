@@ -215,7 +215,7 @@ public final class RecursiveFormulaSearch implements EquationCandidateProvider {
         String operator = root instanceof FunctionExpr function ? function.name() : "input";
         int axes = 0;
         for (var node : FormulaTreeOps.subtrees(root)) {
-            if (node instanceof VariableExpr variable) axes |= 1 << (variable.name().charAt(1) - '0');
+            if (node instanceof VariableExpr variable) axes |= 1 << (Integer.parseInt(variable.name().substring(1)));
         }
         return operator + ":" + axes + ":" + FormulaTreeOps.nodes(root) / 4;
     }

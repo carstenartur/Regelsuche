@@ -24,7 +24,7 @@ final class FormulaTreeOps {
         if (depth < 0 || --left[0] < 0) return false;
         if (tree instanceof VariableExpr variable) {
             var name = variable.name();
-            return name.length() == 2 && name.charAt(0) == 'x' && name.charAt(1) >= '0' && name.charAt(1) < '0' + columns;
+            return ScientificFormula.validInput(name, columns);
         }
         if (!(tree instanceof FunctionExpr function)) return false;
         if (ScientificFormula.isLiteral(function)) {
