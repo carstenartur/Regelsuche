@@ -317,6 +317,97 @@ class MavenAiDisclosureContractTest {
     }
 
     @Test
+    void releaseNoteAuditPreservesTagBindingsAndExternalDecision() throws IOException {
+        Path root = repositoryRoot();
+        String addendum = "research/release-ai-provenance-20261222.md";
+        String path = "docs/" + addendum;
+        verifyFile(root, POLICY, addendum, List.of("dated release-note AI provenance audit"));
+        verifyFile(root, "docs/TODO-extern.md", addendum, List.of("Repository-Inhaber entscheidet"));
+        verifyFile(root, path, "../ai-use.md", List.of(
+            "Artifact-specific provenance is undocumented",
+            "Automated verification is not independent human review",
+            "This is a proposal, not a modification of a published release",
+            "No historical tag, release description, asset, DOI or Zenodo record was changed"));
+        String markdown = Files.readString(root.resolve(path));
+        verify(markdown, path, "https://github.com/carstenartur/Regelsuche/pull/1", List.of());
+        verify(markdown, path, "https://github.com/carstenartur/Regelsuche/commit/1e0371817046c3b8fbc60d2cd66052e0e5c2d06d", List.of());
+        verifyReportRow(markdown, path,
+            "https://github.com/carstenartur/Regelsuche/releases/tag/v0.1.0",
+            "266e5564c96fc13e6c478c9aaeab10c11d136e8d");
+        verify(markdown, path,
+            "https://github.com/carstenartur/Regelsuche/compare/1e0371817046c3b8fbc60d2cd66052e0e5c2d06d...266e5564c96fc13e6c478c9aaeab10c11d136e8d", List.of());
+        verifyReportRow(markdown, path,
+            "https://github.com/carstenartur/Regelsuche/releases/tag/v0.1.1",
+            "8b2fedba12894217a995a7c6b267df0e1e2e90e8");
+        verify(markdown, path,
+            "https://github.com/carstenartur/Regelsuche/compare/1e0371817046c3b8fbc60d2cd66052e0e5c2d06d...8b2fedba12894217a995a7c6b267df0e1e2e90e8", List.of());
+        verifyReportRow(markdown, path,
+            "https://github.com/carstenartur/Regelsuche/releases/tag/v0.1.2",
+            "46ec6a433f2cf80e5afb078db60bd062bb8dea50");
+        verify(markdown, path,
+            "https://github.com/carstenartur/Regelsuche/compare/1e0371817046c3b8fbc60d2cd66052e0e5c2d06d...46ec6a433f2cf80e5afb078db60bd062bb8dea50", List.of());
+        verifyReportRow(markdown, path,
+            "https://github.com/carstenartur/Regelsuche/releases/tag/v0.1.3",
+            "b6d75a885b2d48dc5c215810f7a67921c44188ce");
+        verify(markdown, path,
+            "https://github.com/carstenartur/Regelsuche/compare/1e0371817046c3b8fbc60d2cd66052e0e5c2d06d...b6d75a885b2d48dc5c215810f7a67921c44188ce", List.of());
+        verifyReportRow(markdown, path,
+            "https://github.com/carstenartur/Regelsuche/releases/tag/v0.1.4",
+            "7c5c360dbc679bb5a84f6aa4f45059f85966d0aa");
+        verify(markdown, path,
+            "https://github.com/carstenartur/Regelsuche/compare/1e0371817046c3b8fbc60d2cd66052e0e5c2d06d...7c5c360dbc679bb5a84f6aa4f45059f85966d0aa", List.of());
+        verifyReportRow(markdown, path,
+            "https://github.com/carstenartur/Regelsuche/releases/tag/v0.2.0",
+            "aebf9221f7ad7d9aa9a52d1ea81120111eb01990");
+        verify(markdown, path,
+            "https://github.com/carstenartur/Regelsuche/compare/1e0371817046c3b8fbc60d2cd66052e0e5c2d06d...aebf9221f7ad7d9aa9a52d1ea81120111eb01990", List.of());
+        verifyReportRow(markdown, path,
+            "https://github.com/carstenartur/Regelsuche/releases/tag/v0.3.0",
+            "b9a19fc8fe69962ae1880d46ac158108dea8711d");
+        verify(markdown, path,
+            "https://github.com/carstenartur/Regelsuche/compare/1e0371817046c3b8fbc60d2cd66052e0e5c2d06d...b9a19fc8fe69962ae1880d46ac158108dea8711d", List.of());
+        verifyReportRow(markdown, path,
+            "https://github.com/carstenartur/Regelsuche/releases/tag/v0.4.0",
+            "a5f17cfe7ce9a6bed71c4a56f80254f509eebc46");
+        verify(markdown, path,
+            "https://github.com/carstenartur/Regelsuche/compare/1e0371817046c3b8fbc60d2cd66052e0e5c2d06d...a5f17cfe7ce9a6bed71c4a56f80254f509eebc46", List.of());
+        verifyReportRow(markdown, path,
+            "https://github.com/carstenartur/Regelsuche/releases/tag/v0.5.0",
+            "f4d12bc698f2fa92e37ac018957cc125e74289f8");
+        verify(markdown, path,
+            "https://github.com/carstenartur/Regelsuche/compare/1e0371817046c3b8fbc60d2cd66052e0e5c2d06d...f4d12bc698f2fa92e37ac018957cc125e74289f8", List.of());
+        verifyReportRow(markdown, path,
+            "https://github.com/carstenartur/Regelsuche/releases/tag/v0.5.1",
+            "9bc8f6b2c4a6cd13347ff18458f3a0ea549ec7f1");
+        verify(markdown, path,
+            "https://github.com/carstenartur/Regelsuche/compare/1e0371817046c3b8fbc60d2cd66052e0e5c2d06d...9bc8f6b2c4a6cd13347ff18458f3a0ea549ec7f1", List.of());
+        verifyReportRow(markdown, path,
+            "https://github.com/carstenartur/Regelsuche/releases/tag/v0.5.2",
+            "ca38d64cca3e415e7c7823e39cadbf762b908ef6");
+        verify(markdown, path,
+            "https://github.com/carstenartur/Regelsuche/compare/1e0371817046c3b8fbc60d2cd66052e0e5c2d06d...ca38d64cca3e415e7c7823e39cadbf762b908ef6", List.of());
+        verifyReportRow(markdown, path,
+            "https://github.com/carstenartur/Regelsuche/releases/tag/v0.5.3",
+            "3ffbfb2d1ed63b73926e7c06471116714068cf1b");
+        verify(markdown, path,
+            "https://github.com/carstenartur/Regelsuche/compare/1e0371817046c3b8fbc60d2cd66052e0e5c2d06d...3ffbfb2d1ed63b73926e7c06471116714068cf1b", List.of());
+        verifyReportRow(markdown, path,
+            "https://github.com/carstenartur/Regelsuche/releases/tag/v0.5.4",
+            "40b391317f441f7b60292b67210e35767d81479c");
+        verify(markdown, path,
+            "https://github.com/carstenartur/Regelsuche/compare/1e0371817046c3b8fbc60d2cd66052e0e5c2d06d...40b391317f441f7b60292b67210e35767d81479c", List.of());
+        verifyReportRow(markdown, path,
+            "https://github.com/carstenartur/Regelsuche/releases/tag/v0.5.5",
+            "817dbfd6dac52b7efb2db48ab205a69b4472de54");
+        verify(markdown, path,
+            "https://github.com/carstenartur/Regelsuche/compare/1e0371817046c3b8fbc60d2cd66052e0e5c2d06d...817dbfd6dac52b7efb2db48ab205a69b4472de54", List.of());
+        assertThrows(AssertionError.class, () -> verifyReportRow(
+            markdown.replace("b9a19fc8fe69962ae1880d46ac158108dea8711d", "a5f17cfe7ce9a6bed71c4a56f80254f509eebc46"), path,
+            "https://github.com/carstenartur/Regelsuche/releases/tag/v0.3.0",
+            "b9a19fc8fe69962ae1880d46ac158108dea8711d"));
+    }
+
+    @Test
     void rejectsDeletedDisclosureAndMissingOrWrongLink() {
         String text = AI_EN + ". [Policy](docs/ai-use.md)";
         verify(text, "fixture", POLICY, List.of(AI_EN));
