@@ -906,8 +906,10 @@ jobs:
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ${{ runner.temp }}/student-sdk-dependencies
-          key: student-sdk-external-v3-${{ runner.os }}-${{ runner.arch }}-jdk25-${{ hashFiles('.mvn/maven.config', 'maven-build-contract/src/test/java/de/regelsuche/build/StudentSdkStageCache.java') }}-${{ hashFiles('**/pom.xml') }}
+          key: student-sdk-external-v4-${{ runner.os }}-${{ runner.arch }}-jdk25-${{ hashFiles('.mvn/maven.config', 'maven-build-contract/src/test/java/de/regelsuche/build/StudentSdkStageCache.java') }}-${{ hashFiles('**/pom.xml') }}
           restore-keys: |
+            student-sdk-external-v4-${{ runner.os }}-${{ runner.arch }}-jdk25-${{ hashFiles('.mvn/maven.config', 'maven-build-contract/src/test/java/de/regelsuche/build/StudentSdkStageCache.java') }}-
+            student-sdk-external-v3-${{ runner.os }}-${{ runner.arch }}-jdk25-${{ hashFiles('.mvn/maven.config', 'maven-build-contract/src/test/java/de/regelsuche/build/StudentSdkStageCache.java') }}-${{ hashFiles('**/pom.xml') }}
             student-sdk-external-v3-${{ runner.os }}-${{ runner.arch }}-jdk25-${{ hashFiles('.mvn/maven.config', 'maven-build-contract/src/test/java/de/regelsuche/build/StudentSdkStageCache.java') }}-
             student-sdk-external-v2-${{ runner.os }}-${{ runner.arch }}-jdk25-${{ hashFiles('.mvn/maven.config', 'maven-build-contract/src/test/java/de/regelsuche/build/StudentSdkStageCache.java') }}-${{ hashFiles('**/pom.xml') }}
             student-sdk-external-v2-${{ runner.os }}-${{ runner.arch }}-jdk25-${{ hashFiles('.mvn/maven.config', 'maven-build-contract/src/test/java/de/regelsuche/build/StudentSdkStageCache.java') }}-
@@ -958,10 +960,16 @@ jobs:
             -pl regelsuche-discovery-sdk,regelsuche-optimization-sdk,regelsuche-plugin-api,regelsuche-extension-api,regelsuche-extension-runtime,regelsuche-bom -am \
             "-Dproject.build.outputTimestamp=$(cat "$evidence/source-epoch.txt")" \
             "-Dmaven.repo.local=$repository" -DskipTests clean install 2>&1 | tee "$evidence/stage.log"
-          # The standalone SDK consumers use these pinned plugin realms, unlike the producer.
-          # Resolve them once in the stage; do not populate either consumer's local cache.
+          # Resolve every explicitly pinned standalone consumer plugin realm, including
+          # versions that differ from the producer. Do not populate either consumer's cache.
           mvn --batch-mode --no-transfer-progress -N "-Dmaven.repo.local=$repository" \
+            org.apache.maven.plugins:maven-clean-plugin:3.5.0:help \
+            org.apache.maven.plugins:maven-compiler-plugin:3.15.0:help \
             org.apache.maven.plugins:maven-dependency-plugin:3.8.1:help \
+            org.apache.maven.plugins:maven-enforcer-plugin:3.6.3:help \
+            org.apache.maven.plugins:maven-jar-plugin:3.5.1:help \
+            org.apache.maven.plugins:maven-resources-plugin:3.5.0:help \
+            org.apache.maven.plugins:maven-surefire-plugin:3.5.4:help \
             org.codehaus.mojo:exec-maven-plugin:3.5.0:help 2>&1 | tee "$evidence/consumer-plugin-stage.log"
           # Surefire selects its provider at test time. The skipped producer tests
           # cannot seed the provider or the matching JUnit launcher on a cold runner.
