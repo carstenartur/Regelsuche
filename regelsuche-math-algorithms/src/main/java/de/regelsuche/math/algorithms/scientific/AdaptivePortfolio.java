@@ -181,11 +181,6 @@ public final class AdaptivePortfolio implements EquationCandidateProvider {
         // Keep stage totals additive even when the optional sparse pass shares this grant.
         counters.put("joint",used-before+sparseSpent);
         counters.put("screened",(long)blocks.screens());
-        var stages=List.<EquationCandidateProvider>of(new StructureReconstructionCandidates(),
-                new RecursiveStructureCandidates(),NestedDecompositionCandidates.guarded(),
-                NestedDecompositionCandidates.chains(7),new CoupledSubtreeCandidates(),
-                new RecursiveDenominatorCandidates(),new InverseTreeCandidates(),
-                new AdaptiveInverseCandidates(),new AdaptiveBranchCandidates());
         // Compute transferable work before charging the independent signal probe.
         long slack=transfer ? units/20+joint+sparseSpent-used : 0;
         // Protect a slice for composition even when the denominator stages saturate.
@@ -203,10 +198,40 @@ public final class AdaptivePortfolio implements EquationCandidateProvider {
             counters.put("signalExact",early==null ? 0L : 1L);
         }
         if (inversePhase) counters.put("inverseReserve",reserve);
+        recursiveStages(c,units,deadline,blocks,slack,reserve,early);
+        if (ratios && !deadline.stopRequested()) {
+            long available=Math.max(0,units*9/10-used+(units/200-margin));
+            var shared=new SharedRatioSearch(c,available,deadline);
+            var added=shared.search();
+            append("shared_"+shared.source(),added);
+            long extra=available-shared.remaining();
+            used+=extra;
+            counters.put("sharedWork",extra);
+            counters.put("sharedSystems",(long)shared.systems());
+            counters.put("sharedRefinements",(long)shared.refinements());
+            counters.put("sharedProposals",(long)added.size());
+        }
+        completeSearch(c,units,deadline,margin,reserve,early);
+        if (discovered!=null) append("sparse_envelope",List.of(discovered));
+        counters.put("proposed",(long)proposals.size());
+        String status=deadline.stopRequested() ? deadline.termination().name() : "COMPLETED";
+        return new Generation(proposals,Optional.of(new EquationGenerationEvidence(id(),"adaptive/v1",status,
+                EquationCandidateWorkBudget.GENERATION_UNIT,units,used,
+                Map.of("reserve",profiles ? margin : units/10,"sources",(long)sources.size()),counters,
+                status.equals("COMPLETED") ? Set.of() : Set.of(status))));
+    }
+
+    private void recursiveStages(EquationCandidateContext c,long units,EquationSearchDeadline deadline,
+            ResidualBlocks blocks,long slack,long reserve,ScientificFormula early) {
+        var stages=List.<EquationCandidateProvider>of(new StructureReconstructionCandidates(),
+                new RecursiveStructureCandidates(),NestedDecompositionCandidates.guarded(),
+                NestedDecompositionCandidates.chains(7),new CoupledSubtreeCandidates(),
+                new RecursiveDenominatorCandidates(),new InverseTreeCandidates(),
+                new AdaptiveInverseCandidates(),new AdaptiveBranchCandidates());
         ScientificFormula joined=null;
         boolean affine=false;
         long joinWork=0;
-        before=used;
+        long before=used;
         long remaining=units*35/100;
         counters.put("slack",slack);
         int left=stages.size();
@@ -251,27 +276,8 @@ public final class AdaptivePortfolio implements EquationCandidateProvider {
         counters.put("improvements",(long)blocks.improvements());
         append("residual",blocks.proposals());
         if (joined!=null) append(affine ? "reversible_affine" : "reversible",List.of(joined));
-        if (ratios && !deadline.stopRequested()) {
-            long available=Math.max(0,units*9/10-used+(units/200-margin));
-            var shared=new SharedRatioSearch(c,available,deadline);
-            var added=shared.search();
-            append("shared_"+shared.source(),added);
-            long extra=available-shared.remaining();
-            used+=extra;
-            counters.put("sharedWork",extra);
-            counters.put("sharedSystems",(long)shared.systems());
-            counters.put("sharedRefinements",(long)shared.refinements());
-            counters.put("sharedProposals",(long)added.size());
-        }
-        completeSearch(c,units,deadline,margin,reserve,early);
-        if (discovered!=null) append("sparse_envelope",List.of(discovered));
-        counters.put("proposed",(long)proposals.size());
-        String status=deadline.stopRequested() ? deadline.termination().name() : "COMPLETED";
-        return new Generation(proposals,Optional.of(new EquationGenerationEvidence(id(),"adaptive/v1",status,
-                EquationCandidateWorkBudget.GENERATION_UNIT,units,used,
-                Map.of("reserve",profiles ? margin : units/10,"sources",(long)sources.size()),counters,
-                status.equals("COMPLETED") ? Set.of() : Set.of(status))));
     }
+
     private void run(EquationCandidateProvider provider,EquationCandidateContext c,long grant,EquationSearchDeadline deadline) {
         if (grant==0 || deadline.stopRequested()) return;
         var output=provider.generate(c,grant,deadline);

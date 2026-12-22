@@ -115,21 +115,7 @@ public record DomainSelection(EquationModel original, EquationModel selected, Wa
         for (int i=0; i<Math.min(16,x.length); i++) {
             double[] sample=x[i*x.length/Math.min(16,x.length)];
             for (double step : new double[]{0.125,0.25,0.5}) {
-                double[] corner=sample.clone();
-                for (int j=0; j<d; j++) {
-                    if (hi[j]==lo[j]) continue;
-                    for (int sign : new int[]{-1,1}) {
-                        double edge=sign<0 ? lo[j] : hi[j];
-                        double value=edge+sign*(step*hi[j]-step*lo[j]);
-                        if (integral[j]) value=Math.rint(value);
-                        if (!Double.isFinite(value) || value==edge) continue;
-                        double[] row=sample.clone();
-                        row[j]=value;
-                        points.add(row);
-                        if (((i>> (j%4)) & 1)==(sign+1)/2) corner[j]=value;
-                    }
-                }
-                if (!Arrays.equals(corner,sample)) points.add(corner);
+                addEdges(points,sample,i,step,lo,hi,integral);
             }
         }
         // Also challenge simultaneous outward motion away from the sample midpoint.
@@ -146,5 +132,24 @@ public record DomainSelection(EquationModel original, EquationModel selected, Wa
             }
         }
         return points;
+    }
+
+    private static void addEdges(List<double[]> points,double[] sample,int i,double step,
+            double[] lo,double[] hi,boolean[] integral) {
+        double[] corner=sample.clone();
+        for (int j=0; j<sample.length; j++) {
+            if (hi[j]==lo[j]) continue;
+            for (int sign : new int[]{-1,1}) {
+                double edge=sign<0 ? lo[j] : hi[j];
+                double value=edge+sign*(step*hi[j]-step*lo[j]);
+                if (integral[j]) value=Math.rint(value);
+                if (!Double.isFinite(value) || value==edge) continue;
+                double[] row=sample.clone();
+                row[j]=value;
+                points.add(row);
+                if (((i>> (j%4)) & 1)==(sign+1)/2) corner[j]=value;
+            }
+        }
+        if (!Arrays.equals(corner,sample)) points.add(corner);
     }
 }

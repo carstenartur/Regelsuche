@@ -129,13 +129,17 @@ public final class RealFormulaEvaluation {
             return v.status()!=Status.FINITE ? v : finite(Math.expm1(v.value().getAsDouble()));
         }
         if (op==Op.DIVIDE && is(left,Op.EXP) && is(second(f),Op.EXP)) {
-            var a=at(first(left),point);
-            if (a.status()!=Status.FINITE) return a;
-            var b=at(first(second(f)),point);
-            if (b.status()!=Status.FINITE) return b;
-            return exponential(a.value().getAsDouble()-b.value().getAsDouble());
+            return exponentialRatio(left,second(f),point);
         }
         return evaluateOperands(f,op,left,point);
+    }
+
+    private static Result exponentialRatio(Expr left,Expr right,double[] point) {
+        var a=at(first(left),point);
+        if (a.status()!=Status.FINITE) return a;
+        var b=at(first(right),point);
+        if (b.status()!=Status.FINITE) return b;
+        return exponential(a.value().getAsDouble()-b.value().getAsDouble());
     }
 
     private static Result evaluateOperands(FunctionExpr f,Op op,Expr left,double[] point) {

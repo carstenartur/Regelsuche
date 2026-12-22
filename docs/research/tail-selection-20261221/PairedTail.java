@@ -50,48 +50,56 @@ public class PairedTail {
                 ""+chosen.inspected(),chosen.warning().name(),""+(chosen.original()!=chosen.selected()),
                 ""+(fitted-start),""+(split-fitted),""+(end-split)));
             var test=Matrix.read(row[2]);
-            double[] order=train.y().clone();
-            Arrays.sort(order);
-            double center=.5*order[(order.length-1)/2]+.5*order[order.length/2];
-            double scale=1e-12;
-            for(double v:order)scale=Math.max(scale,Math.abs(v-center));
-            for(var model:List.of(chosen.original(),chosen.selected())){
-                int invalid=0,miss=0;
-                double norm=0;
-                for(int i=0;i<test.y().length;i++){
-                    double y=test.y()[i],v=model.predict(test.x()[i]);
-                    if(!Double.isFinite(v))invalid++;
-                    if(!(Math.abs(v-y)<=1e-8+1e-6*Math.abs(y)))miss++;
-                    norm=Math.hypot(norm,(v-y)/scale);
-                }
-                out.addAll(List.of(""+invalid,""+miss,""+(norm/Math.sqrt(test.y().length)),model.family(),model.expression()));
-            }
-            var portable=chosen.selected().archiveFormula().filter(f->f.portableTree().isPresent());
-            int extended=0,domain=0,range=0,different=0,stableMiss=0;
-            double stableNorm=0;
-            for(int i=0;i<test.y().length;i++) {
-                double[] x=test.x()[i];
-                double v=chosen.selected().predict(x);
-                double value=v;
-                if(portable.isPresent()){
-                    var eval=RealFormulaEvaluation.evaluate(portable.get(),x);
-                    if(eval.status()==RealFormulaEvaluation.Status.DOMAIN) domain++;
-                    if(eval.status()==RealFormulaEvaluation.Status.RANGE) range++;
-                    value=eval.value().orElse(Double.NaN);
-                    if(eval.status()==RealFormulaEvaluation.Status.DOMAIN){
-                        var limit=ConditionedFormula.extension(portable.get(),x);
-                        if(limit.isPresent()){value=limit.getAsDouble(); extended++;}
-                    }
-                    if(Double.compare(value,v)!=0) different++;
-                }
-                double y=test.y()[i];
-                if(!(Math.abs(value-y)<=1e-8+1e-6*Math.abs(y)))stableMiss++;
-                stableNorm=Math.hypot(stableNorm,(value-y)/scale);
-            }
-            out.addAll(List.of(""+extended,""+domain,""+range,""+different,""+stableMiss,
-                    ""+(stableNorm/Math.sqrt(test.y().length))));
+            score(out,train,test,chosen);
             System.out.println(String.join("\t",out));
             if(System.out.checkError())throw new java.io.IOException();
         }
+    }
+
+    private static void score(List<String> out,Matrix.Data train,Matrix.Data test,TailSelection chosen) {
+        double[] order=train.y().clone();
+        Arrays.sort(order);
+        double center=.5*order[(order.length-1)/2]+.5*order[order.length/2];
+        double scale=1e-12;
+        for(double v:order)scale=Math.max(scale,Math.abs(v-center));
+        for(var model:List.of(chosen.original(),chosen.selected())){
+            int invalid=0,miss=0;
+            double norm=0;
+            for(int i=0;i<test.y().length;i++){
+                double y=test.y()[i],v=model.predict(test.x()[i]);
+                if(!Double.isFinite(v))invalid++;
+                if(!(Math.abs(v-y)<=1e-8+1e-6*Math.abs(y)))miss++;
+                norm=Math.hypot(norm,(v-y)/scale);
+            }
+            out.addAll(List.of(""+invalid,""+miss,""+(norm/Math.sqrt(test.y().length)),model.family(),model.expression()));
+        }
+        stableScore(out,test,chosen,scale);
+    }
+
+    private static void stableScore(List<String> out,Matrix.Data test,TailSelection chosen,double scale) {
+        var portable=chosen.selected().archiveFormula().filter(f->f.portableTree().isPresent());
+        int extended=0,domain=0,range=0,different=0,stableMiss=0;
+        double stableNorm=0;
+        for(int i=0;i<test.y().length;i++) {
+            double[] x=test.x()[i];
+            double v=chosen.selected().predict(x);
+            double value=v;
+            if(portable.isPresent()){
+                var eval=RealFormulaEvaluation.evaluate(portable.get(),x);
+                if(eval.status()==RealFormulaEvaluation.Status.DOMAIN) domain++;
+                if(eval.status()==RealFormulaEvaluation.Status.RANGE) range++;
+                value=eval.value().orElse(Double.NaN);
+                if(eval.status()==RealFormulaEvaluation.Status.DOMAIN){
+                    var limit=ConditionedFormula.extension(portable.get(),x);
+                    if(limit.isPresent()){value=limit.getAsDouble(); extended++;}
+                }
+                if(Double.compare(value,v)!=0) different++;
+            }
+            double y=test.y()[i];
+            if(!(Math.abs(value-y)<=1e-8+1e-6*Math.abs(y)))stableMiss++;
+            stableNorm=Math.hypot(stableNorm,(value-y)/scale);
+        }
+        out.addAll(List.of(""+extended,""+domain,""+range,""+different,""+stableMiss,
+                ""+(stableNorm/Math.sqrt(test.y().length))));
     }
 }

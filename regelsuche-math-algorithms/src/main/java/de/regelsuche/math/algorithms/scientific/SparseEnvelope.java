@@ -59,19 +59,29 @@ final class SparseEnvelope {
         }
         if (min==max) return null;
         if (discrete) {
-            for (int j=0;j<d;j++) {
-                var t=input(j);
-                for (int b=2;b<=6;b++) {
-                    var base=literal(b);
-                    for (var inner:List.of(base.pow(t),t.multiply(t),t.exp())) {
-                        for (var exponent:List.of(inner.add(t),inner.subtract(t),inner,t.multiply(inner))) {
-                            var f=base.pow(exponent);
-                            if (matches(f)) return f;
-                        }
+            var f=discretePowers(d);
+            if (f!=null || done) return f;
+        }
+        return searchEnvelope(d,Math.max(max,-min));
+    }
+
+    private ScientificFormula discretePowers(int d) {
+        for (int j=0;j<d;j++) {
+            var t=input(j);
+            for (int b=2;b<=6;b++) {
+                var base=literal(b);
+                for (var inner:List.of(base.pow(t),t.multiply(t),t.exp())) {
+                    for (var exponent:List.of(inner.add(t),inner.subtract(t),inner,t.multiply(inner))) {
+                        var f=base.pow(exponent);
+                        if (matches(f)) return f;
                     }
                 }
             }
         }
+        return null;
+    }
+
+    private ScientificFormula searchEnvelope(int d,double magnitude) {
         // Choose the envelope that contracts the log-amplitude range most.
         double best=Double.POSITIVE_INFINITY;
         ScientificFormula carrier=null,axis=null;
@@ -91,7 +101,7 @@ final class SparseEnvelope {
                 carrier=(sign==1 ? axis : literal(-1).multiply(axis)).exp();
             }
         }
-        if (carrier!=null && Math.max(max,-min)<1e-10) {
+        if (carrier!=null && magnitude<1e-10) {
             var f=weightedPowers(carrier,axis);
             if (f!=null || done) return f;
             f=join(carrier.multiply(axis),true);
@@ -109,27 +119,33 @@ final class SparseEnvelope {
             for (double p:new double[]{0,.5,-.5,1,-1,2,-2}) {
                 var factor=carrier.multiply(axis.abs().pow(literal(p))).divide(v);
                 if (!charge(24L*y.length)) return null;
-                int low=-1,high=-1;
-                double min=Double.POSITIVE_INFINITY,max=Double.NEGATIVE_INFINITY;
-                for (int i=0;i<y.length;i++) {
-                    double w=factor.applyAsDouble(x[i]);
-                    if (!Double.isFinite(w) || Math.abs(w)<1e-275) continue;
-                    double u=axis.applyAsDouble(x[i]);
-                    if (u<min) { min=u; low=i; }
-                    if (u>max) { max=u; high=i; }
-                }
-                if (low<0 || low==high) continue;
-                for (int q:new int[]{1,2,3}) {
-                    if (!charge(80)) return null;
-                    double a=y[low]/factor.applyAsDouble(x[low]);
-                    double b=y[high]/factor.applyAsDouble(x[high]);
-                    double slope=(b-a)/(Math.pow(max,q)-Math.pow(min,q));
-                    double offset=Math.fma(-slope,Math.pow(min,q),a);
-                    if (!Double.isFinite(offset) || !Double.isFinite(slope)) continue;
-                    var f=factor.multiply(literal(offset).add(literal(slope).multiply(axis.pow(literal(q)))));
-                    if (matches(f)) return f;
-                }
+                var f=fitFactor(factor,axis);
+                if (f!=null || done) return f;
             }
+        }
+        return null;
+    }
+
+    private ScientificFormula fitFactor(ScientificFormula factor,ScientificFormula axis) {
+        int low=-1,high=-1;
+        double min=Double.POSITIVE_INFINITY,max=Double.NEGATIVE_INFINITY;
+        for (int i=0;i<y.length;i++) {
+            double w=factor.applyAsDouble(x[i]);
+            if (!Double.isFinite(w) || Math.abs(w)<1e-275) continue;
+            double u=axis.applyAsDouble(x[i]);
+            if (u<min) { min=u; low=i; }
+            if (u>max) { max=u; high=i; }
+        }
+        if (low<0 || low==high) return null;
+        for (int q:new int[]{1,2,3}) {
+            if (!charge(80)) return null;
+            double a=y[low]/factor.applyAsDouble(x[low]);
+            double b=y[high]/factor.applyAsDouble(x[high]);
+            double slope=(b-a)/(Math.pow(max,q)-Math.pow(min,q));
+            double offset=Math.fma(-slope,Math.pow(min,q),a);
+            if (!Double.isFinite(offset) || !Double.isFinite(slope)) continue;
+            var f=factor.multiply(literal(offset).add(literal(slope).multiply(axis.pow(literal(q)))));
+            if (matches(f)) return f;
         }
         return null;
     }
@@ -243,20 +259,28 @@ final class SparseEnvelope {
         for (int l=-1;l<=1;l++) for (int m=-1;m<=1;m++) {
             var list=join.index.get(key(p+l,q+m));
             if (list==null) continue;
-            for (var c:list) {
-                if (!charge(6)) return null;
-                if (Math.abs(join.dc-a.c-b.c-c.c)>join.h) continue;
-                var sum=c.f;
-                if (j>0) sum=b.f.add(sum);
-                if (i>0) sum=a.f.add(sum);
-                if (!charge(FormulaTreeOps.nodes(sum.tree())+10)) return null;
-                double offset=join.base-sum.applyAsDouble(x[join.row]);
-                if (!Double.isFinite(offset)) continue;
-                if (Math.abs(offset)>join.scale*1e-12) sum=literal(offset).add(sum);
-                var result=join.carrier==one ? sum : join.carrier.multiply(sum);
-                if (matches(result)) return result;
-                if (done) return null;
-            }
+            var result=matchBucket(join,i,j,list);
+            if (result!=null || done) return result;
+        }
+        return null;
+    }
+
+    private ScientificFormula matchBucket(JoinIndex join,int i,int j,List<Atom> list) {
+        var a=join.terms.get(i);
+        var b=join.terms.get(j);
+        for (var c:list) {
+            if (!charge(6)) return null;
+            if (Math.abs(join.dc-a.c-b.c-c.c)>join.h) continue;
+            var sum=c.f;
+            if (j>0) sum=b.f.add(sum);
+            if (i>0) sum=a.f.add(sum);
+            if (!charge(FormulaTreeOps.nodes(sum.tree())+10)) return null;
+            double offset=join.base-sum.applyAsDouble(x[join.row]);
+            if (!Double.isFinite(offset)) continue;
+            if (Math.abs(offset)>join.scale*1e-12) sum=literal(offset).add(sum);
+            var result=join.carrier==one ? sum : join.carrier.multiply(sum);
+            if (matches(result)) return result;
+            if (done) return null;
         }
         return null;
     }

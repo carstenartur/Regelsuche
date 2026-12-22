@@ -39,7 +39,10 @@ public record AsymptoticOrder(int order, int sign) {
         if (op==Op.ABS) return new AsymptoticOrder(a.order,1);
         if (op==Op.SQRT && a.sign>0 && a.order%2==0) return new AsymptoticOrder(a.order/2,1);
         if (f.arguments().size()!=2) return null;
-        Expr r=f.arguments().get(1);
+        return binary(a,op,f.arguments().get(1),axis,direction);
+    }
+
+    private static AsymptoticOrder binary(AsymptoticOrder a,Op op,Expr r,String axis,int direction) {
         if (op==Op.POWER && r instanceof FunctionExpr n && ScientificFormula.isLiteral(n)) {
             double k=ScientificFormula.literalValue(n);
             if (Math.abs(k)>64 || k!=Math.rint(k)) return null;
