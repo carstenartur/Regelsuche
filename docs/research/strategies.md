@@ -1930,6 +1930,13 @@ Für stabile, vollständig definierte Zugriffe mit mindestens einer Eingabe kann
 - [`SharedByteXor.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/iteration/SharedByteXor.java#L9) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/iteration/SharedByteXor.java | final class SharedByteXor { -->
 - [`PackedParityPlan.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/iteration/PackedParityPlan.java#L9) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/iteration/PackedParityPlan.java | public final class PackedParityPlan { -->
 
+### Paarsuche oder direkte Erzeugung derselben Tabelle
+
+- **Hypothese.** Die gemeinsame Nutzung von XOR-Paaren könnte den Aufbau oder die Ausführung des gepackten Plans gegenüber einer direkt erzeugten Tabelle beschleunigen.
+- **Umsetzungsstand.** Die [JMH-Kontrollstudie](../../research/benchmarks/backblaze-packed-parity/amortization/factors/phases/variants/direct/README.md) vergleicht den unveränderten Plan mit direktem Packen und rekursiver Tabellenerzeugung aus acht Basiswerten. Alle drei Varianten prüfen die Abbildung vollständig. Produktionscode und Kodierschleife bleiben unverändert.
+- **Befund.** Für 17+3 sinkt die modellierte Zahl der Zweier-XORs von 1.184 auf 569. Beim Aufbau mit leerem Produktcache gewinnt das direkte Packen in allen 21 gepaarten Vergleichen der gemischten Reihe. Bei fertigem Plan liegen die gepaarten Zeitverhältnisse der Suche gegenüber direkter Erzeugung je nach JDK und Blockgröße zwischen 0,961 und 1,028. Bei 4 KiB je Shard erreicht das direkte Packen die erste durchgängige Mehrheit gegen Backblaze bei zwei getesteten Aufrufen, die Suche bei 24.
+- **Folgerung.** Für die Tabellenvariante spricht der Versuch für einen Aufbau ohne Paarsuche. Ein Nutzen der vereinfachten Gleichungen bei direkter Ausführung als Schaltung bleibt offen.
+
 ### Wiederverwendung beim Aufbau und beim Kodieren
 
 - **Hypothese.** Ein gemeinsamer Zählbereich pro Aufbau, ein einzelner freier Puffer pro Plan und die Wiederverwendung bereits geprüfter Byteabbildungen können den Aufwand kurzer Serien verringern.
