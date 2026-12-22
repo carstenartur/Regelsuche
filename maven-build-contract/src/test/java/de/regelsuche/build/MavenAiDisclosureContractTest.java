@@ -321,8 +321,10 @@ class MavenAiDisclosureContractTest {
         Path root = repositoryRoot();
         String addendum = "research/release-ai-provenance-20261222.md";
         String path = "docs/" + addendum;
-        verifyFile(root, POLICY, addendum, List.of("dated release-note AI provenance audit"));
-        verifyFile(root, "docs/TODO-extern.md", addendum, List.of("Repository-Inhaber entscheidet"));
+        verify(Files.readString(root.resolve(POLICY)), POLICY, addendum,
+            List.of("dated release-note AI provenance audit"));
+        verify(Files.readString(root.resolve("docs/TODO-extern.md")), "docs/TODO-extern.md",
+            addendum, List.of("Repository-Inhaber entscheidet"));
         verifyFile(root, path, "../ai-use.md", List.of(
             "Artifact-specific provenance is undocumented",
             "Automated verification is not independent human review",
