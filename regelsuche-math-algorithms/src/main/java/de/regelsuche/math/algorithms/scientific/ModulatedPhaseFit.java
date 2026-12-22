@@ -52,7 +52,7 @@ final class ModulatedPhaseFit {
         return new Seed(p[1],p[0],frequency==0?p[2]:Math.hypot(p[2],p[3]),frequency,
                 frequency==0?0:Math.atan2(p[3],p[2]),error);
     }
-    private Seed periodic(double[] phase) {
+    Seed periodic(double[] phase) {
         Seed best=null;
         for (int i=4;i<=60;i++) {
             if (!work.pay(60*12)) return best;
@@ -121,7 +121,7 @@ final class ModulatedPhaseFit {
         }
         return s/axis.time.length;
     }
-    private Fit refine(Shape shape,double[] p,int count) {
+    Fit refine(Shape shape,double[] p,int count) {
         int n=axis.y.length;
         int end=shape==Shape.CHIRP?5:shape==Shape.PERIODIC?7:10;
         int extra=count==1 ? 0 : count==2 ? 3 : 6;
