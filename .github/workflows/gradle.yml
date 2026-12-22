@@ -8,6 +8,11 @@ on:
   create:
   workflow_dispatch:
     inputs:
+      parity_jdk:
+        description: Optional JMH hardware counters on hosted Linux
+        type: choice
+        options: ['off', '25', '28']
+        default: 'off'
       packed_parity_qualification:
         description: Run the native Backblaze packed parity qualification
         required: false
@@ -65,6 +70,43 @@ jobs:
             maven-build-contract/target/srbf-qualification/run-*/*.xml
             maven-build-contract/target/surefire-reports/**
           if-no-files-found: warn
+
+  parity-counters:
+    permissions: { contents: read }
+    if: (github.event_name == 'workflow_dispatch' && inputs.parity_jdk != 'off') || (github.event.pull_request.number == 1785 && github.event.pull_request.head.repo.full_name == github.repository)
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, ubuntu-24.04-arm]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Probe Linux and perf
+        id: probe
+        run: bash research/benchmarks/backblaze-packed-parity/amortization/factors/phases/variants/execution/payback/repeat/hosted.sh probe
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880
+        if: steps.probe.outputs.supported == 'true'
+        with:
+          distribution: temurin
+          verify-signature: true
+          java-version: '25'
+      - name: JMH perfnorm
+        env:
+          MEASURE_JDK: ${{ inputs.parity_jdk || '28' }}
+        if: steps.probe.outputs.supported == 'true'
+        run: bash research/benchmarks/backblaze-packed-parity/amortization/factors/phases/variants/execution/payback/repeat/hosted.sh measure
+      - name: Remove temporary perf binary
+        if: always()
+        run: rm -f "$RUNNER_TEMP/pmu-bin/perf"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always()
+        with:
+          name: parity-counters-${{ matrix.os }}
+          path: ${{ runner.temp }}/parity-output/
+          if-no-files-found: error
 
   qualify-packed-parity:
     if: >-
