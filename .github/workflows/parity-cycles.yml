@@ -1,0 +1,39 @@
+name: Parity hardware counters
+on:
+  push:
+    branches: [research/parity-break-even]
+    paths:
+      - '.github/workflows/parity-cycles.yml'
+      - 'research/benchmarks/backblaze-packed-parity/amortization/factors/phases/variants/execution/payback/repeat/hosted.sh'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  counters:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, ubuntu-24.04-arm]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Probe Linux and perf
+        id: probe
+        run: bash research/benchmarks/backblaze-packed-parity/amortization/factors/phases/variants/execution/payback/repeat/hosted.sh probe
+      - uses: actions/setup-java@v5
+        if: steps.probe.outputs.supported == 'true'
+        with:
+          distribution: temurin
+          java-version: '25'
+      - name: JMH perfnorm
+        if: steps.probe.outputs.supported == 'true'
+        run: bash research/benchmarks/backblaze-packed-parity/amortization/factors/phases/variants/execution/payback/repeat/hosted.sh measure
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: parity-counters-${{ matrix.os }}
+          path: ${{ runner.temp }}/parity-output/
+          if-no-files-found: error
