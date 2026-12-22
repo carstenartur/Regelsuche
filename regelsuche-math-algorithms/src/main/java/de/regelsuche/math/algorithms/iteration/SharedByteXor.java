@@ -1,6 +1,7 @@
 package de.regelsuche.math.algorithms.iteration;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.BitSet;
 import java.util.List;
 
@@ -8,8 +9,23 @@ import java.util.List;
 final class SharedByteXor {
     private SharedByteXor() {}
 
+    /** One workspace per preparation. A pair occurs in at most 32 equations. */
+    static final class Workspace {
+        private byte[] counts = new byte[0];
+
+        byte[] cleared(int variables) {
+            int size = variables * variables;
+            if (size > counts.length) {
+                counts = new byte[Math.max(size, Math.max(256, counts.length * 2))];
+            } else {
+                Arrays.fill(counts, 0, size, (byte) 0);
+            }
+            return counts;
+        }
+    }
+
     /** Compile and evaluate the discovered circuit for all possible source bytes. */
-    static int[] compile(int[] basis, int outputs) {
+    static int[] compile(int[] basis, int outputs, Workspace workspace) {
         var equations = new ArrayList<BitSet>();
         for (int bit = 0; bit < Byte.SIZE * outputs; bit++) {
             var terms = new BitSet();
@@ -21,7 +37,7 @@ final class SharedByteXor {
         var gates = new ArrayList<int[]>();
         while (true) {
             int variables = Byte.SIZE + gates.size();
-            int[] pair = bestPair(equations, variables);
+            int[] pair = bestPair(equations, variables, workspace);
             if (pair == null) break;
             gates.add(pair);
             for (BitSet terms : equations) {
@@ -50,14 +66,14 @@ final class SharedByteXor {
         return products;
     }
 
-    private static int[] bestPair(List<BitSet> equations, int variables) {
-        int[][] counts = new int[variables][variables];
+    private static int[] bestPair(List<BitSet> equations, int variables, Workspace workspace) {
+        byte[] counts = workspace.cleared(variables);
         int best = 1;
         int[] pair = null;
         for (BitSet terms : equations) {
             for (int i = terms.nextSetBit(0); i >= 0; i = terms.nextSetBit(i + 1)) {
                 for (int j = terms.nextSetBit(i + 1); j >= 0; j = terms.nextSetBit(j + 1)) {
-                    int count = ++counts[i][j];
+                    int count = ++counts[i * variables + j];
                     if (count > best) {
                         best = count;
                         pair = new int[]{i, j};

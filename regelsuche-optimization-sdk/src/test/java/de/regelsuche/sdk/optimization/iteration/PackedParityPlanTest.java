@@ -2,8 +2,12 @@ package de.regelsuche.sdk.optimization.iteration;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Random;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
 import org.junit.jupiter.api.Test;
 
 class PackedParityPlanTest {
@@ -69,6 +73,77 @@ class PackedParityPlanTest {
         assertArrayEquals(new byte[] {7,8},input);
         assertTrue(TableXorReductionSdk.preparePackedParity(table,matrix,1,5).isEmpty());
         assertTrue(TableXorReductionSdk.preparePackedParity(table,matrix,0,2).isEmpty());
+    }
+
+    @Test void repeatedCoefficientsRespectActualSourceBytesAndFullValidation() {
+        byte[][] table = multiplication();
+        byte[][] matrix = {{7,7,7},{7,7,7}};
+        byte[][] input = {{1,2,3},{4,5,6},{7,8,9}};
+        byte[][] result = new byte[2][3];
+        for (int factor : new int[]{7, 19, 0, 7}) {
+            for (int v = 0; v < 256; v++) table[7][v] = (byte)multiply(factor, v);
+            var plan = TableXorReductionSdk.preparePackedParity(table,matrix,3,2).orElseThrow();
+            assertTrue(plan.encode(input,result,0,3));
+            for (int i = 0; i < 3; i++) {
+                byte expected = (byte)multiply(factor,input[0][i]^input[1][i]^input[2][i]);
+                assertEquals(expected,result[0][i]);
+                assertEquals(expected,result[1][i]);
+            }
+            // A non-basis mutation must be rejected even on a hit.
+            table[7][213] ^= 1;
+            assertTrue(TableXorReductionSdk.preparePackedParity(table,matrix,3,2).isEmpty());
+        }
+    }
+
+    @Test void concurrentEncodersAndEvictionsDoNotChangeAnExistingPlan() throws Exception {
+        byte[][] table = multiplication();
+        byte[][] matrix = {{1,2,3},{19,37,93},{0,0,0},{-1,4,0}};
+        var shared = TableXorReductionSdk.preparePackedParity(table,matrix,3,4).orElseThrow();
+        var go = new CountDownLatch(1);
+        var tasks = new ArrayList<Future<Void>>();
+        try (var pool = Executors.newFixedThreadPool(8)) {
+            for (int worker = 0; worker < 8; worker++) {
+                int seed = worker;
+                tasks.add(pool.submit(() -> {
+                    var random = new Random(139 + seed);
+                    byte[][] inputs = new byte[3][1032];
+                    byte[][] output = new byte[4][1032];
+                    go.await();
+                    for (int turn = 0; turn < 48; turn++) {
+                        for (byte[] row : inputs) random.nextBytes(row);
+                        byte[][] other = new byte[4][3];
+                        for (byte[] row : other) random.nextBytes(row);
+                        var transientPlan = TableXorReductionSdk.preparePackedParity(table,other,3,4).orElseThrow();
+                        int length = switch (turn % 4) {
+                            case 0 -> 1;
+                            case 1 -> 511;
+                            case 2 -> 512;
+                            default -> 1027;
+                        };
+                        for (int which = 0; which < 2; which++) {
+                            var plan = which == 0 ? shared : transientPlan;
+                            var coefficients = which == 0 ? matrix : other;
+                            for (byte[] row : output) Arrays.fill(row,(byte)88);
+                            assertTrue(plan.encode(inputs,output,3,length));
+                            for (int r = 0; r < 4; r++) {
+                                assertEquals(88,output[r][2]);
+                                assertEquals(88,output[r][3+length]);
+                                for (int j = 3; j < length+3; j++) {
+                                    int expected = 0;
+                                    for (int i = 0; i < 3; i++) {
+                                        expected ^= multiply(coefficients[r][i]&255,inputs[i][j]&255);
+                                    }
+                                    assertEquals((byte)expected,output[r][j]);
+                                }
+                            }
+                        }
+                    }
+                    return null;
+                }));
+            }
+            go.countDown();
+            for (var task : tasks) task.get();
+        }
     }
 
     private static byte[][] multiplication() {

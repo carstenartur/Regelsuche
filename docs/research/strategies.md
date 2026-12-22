@@ -1927,8 +1927,15 @@ Für stabile, vollständig definierte Zugriffe mit mindestens einer Eingabe kann
 - **Befund.** Die SDK-Prüfungen vergleichen eine bis vier Ausgaben mit unabhängiger Feldmultiplikation, erkennen eine einzelne manipulierte Tabellenzelle und schützen den außerhalb des Fensters liegenden Speicher. Auf einem AMD EPYC 9V74 erreichte der gepackte Plan im vollständigen Codec in 117 frischen JVMs das 2,748-, 2,569- und 3,321-Fache des jeweils schnellsten von zwölf Originalen. Auf den nativen Java-25-Runnern lagen die Verhältnisse bei 2,695/2,534/3,157 (AArch64) und 3,116/3,116/3,457 (AMD64). Sämtliche Forkbereiche waren gegenüber dem stärksten Original getrennt. [Vorab festgelegtes Verfahren und Maven-Aufruf](../../research/benchmarks/backblaze-packed-parity/README.md)
 - **Folgerung.** Über die Eignung für reale Hardware entscheiden Messungen je Geometrie einschließlich Eingangsprüfung und Ausgabeschreiben.
 
-- [`SharedByteXor.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/iteration/SharedByteXor.java#L8) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/iteration/SharedByteXor.java | final class SharedByteXor { -->
-- [`PackedParityPlan.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/iteration/PackedParityPlan.java#L7) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/iteration/PackedParityPlan.java | public final class PackedParityPlan { -->
+- [`SharedByteXor.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/iteration/SharedByteXor.java#L9) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/iteration/SharedByteXor.java | final class SharedByteXor { -->
+- [`PackedParityPlan.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/iteration/PackedParityPlan.java#L9) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/iteration/PackedParityPlan.java | public final class PackedParityPlan { -->
+
+### Wiederverwendung beim Aufbau und beim Kodieren
+
+- **Hypothese.** Ein gemeinsamer Zählbereich pro Aufbau, ein einzelner freier Puffer pro Plan und die Wiederverwendung bereits geprüfter Byteabbildungen können den Aufwand kurzer Serien verringern.
+- **Umsetzungsstand.** Die Paarsuche löscht einen flachen Arbeitsbereich. Gleichzeitige Aufrufe entnehmen den Puffer atomar oder verwenden eigenen Speicher. Höchstens 256 Abbildungen bleiben pro geladener Klasse erhalten. Jeder Plan prüft auch nach einem Treffer alle 256 Werte jeder Eingabespalte.
+- **Befund.** Im [JMH-Vergleich mit Backblaze und dem bisherigen Plan](../../research/benchmarks/backblaze-packed-parity/amortization/factors/phases/variants/README.md) mit 17+3 Shards zu 4 KiB erreichte der bisherige Plan ab 40 getesteten Aufrufen eine durchgängige Mehrheit. Mit allen Änderungen lag die erste solche Länge bei leerem Cache bei 28 und mit vorberechneten Abbildungen bei einem Aufruf. Das gepaarte 95-%-Intervall der Verschiebung bei leerem Cache reicht bis null. Plan und Cache zusammen belegten im Versuch 29.896 Bytes gegenüber 25.528 Bytes für den bisherigen Plan.
+- **Folgerung.** Erstaufbau und Folgeserien gesondert bewerten. Der wiederholte Zugriff auf dieselben Abbildungen darf nicht als kostenloser Erstaufbau in die Prognose eingehen.
 
 ### Amortisation der gepackten Parität
 
