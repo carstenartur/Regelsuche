@@ -14,6 +14,7 @@ for m in core measurement-core validation egraph search math-algorithms; do
 done
 export PYTHONPATH="$root/scripts/erbench"
 javac -proc:none -cp "$CP" -d classes *.java
+python -m unittest -v test_export_selection
 python verify_candidate.py
 python check_submission.py
 java -XX:ActiveProcessorCount=1 -Xmx340m -cp "$CP" Impulse >impulse.txt
