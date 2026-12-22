@@ -1937,6 +1937,13 @@ Für stabile, vollständig definierte Zugriffe mit mindestens einer Eingabe kann
 - **Befund.** Im [JMH-Vergleich mit Backblaze und dem bisherigen Plan](../../research/benchmarks/backblaze-packed-parity/amortization/factors/phases/variants/README.md) mit 17+3 Shards zu 4 KiB erreichte der bisherige Plan ab 40 getesteten Aufrufen eine durchgängige Mehrheit. Mit allen Änderungen lag die erste solche Länge bei leerem Cache bei 28 und mit vorberechneten Abbildungen bei einem Aufruf. Das gepaarte 95-%-Intervall der Verschiebung bei leerem Cache reicht bis null. Plan und Cache zusammen belegten im Versuch 29.896 Bytes gegenüber 25.528 Bytes für den bisherigen Plan.
 - **Folgerung.** Erstaufbau und Folgeserien gesondert bewerten. Der wiederholte Zugriff auf dieselben Abbildungen darf nicht als kostenloser Erstaufbau in die Prognose eingehen.
 
+### Blockgröße und Wiederverwendung auf drei JDKs
+
+- **Hypothese.** Mit größeren Teilblöcken verteilt sich der Planaufbau auf mehr Nutzdaten je Aufruf. Bereits geprüfte Abbildungen verkürzen den Aufbau eines weiteren Plans.
+- **Umsetzungsstand.** Die [JMH-Messreihe mit Einzelwerten](../../research/benchmarks/backblaze-packed-parity/amortization/factors/phases/variants/sizes/README.md) vergleicht sieben Varianten bei 1, 4, 16 und 64 KiB pro Shard auf JDK 25, 27 und 28 EA. Je Variante und JDK liefen sieben JVMs.
+- **Befund.** Mit allen Änderungen und leerer Tabelle lag die erste durchgängige Mehrheit gegen Backblaze je nach JDK bei 80–96, 24, 5–6 und 2 getesteten Aufrufen. Mit gefüllter Tabelle waren es 4–8, 1–2, 1 und 1. Die gemischte Messreihe auf JDK 25 ergab bei 4 KiB andere Werte als die separate Messung oben.
+- **Folgerung.** Die Blockgröße und den Zustand der Tabelle zusammen angeben. Die Schwellen gelten für das geprüfte Raster mit wiederverwendeten Puffern und gleicher Matrix. Aus den unterschiedlichen Messreihen lässt sich keine einzelne Ursache für die Schwankung ableiten.
+
 ### Amortisation der gepackten Parität
 
 - **Hypothese.** Blockgröße und Zahl der Verwendungen derselben Matrix entscheiden, ob die Ersparnis beim Kodieren den Planaufbau deckt.
