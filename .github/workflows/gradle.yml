@@ -1677,6 +1677,13 @@ jobs:
           path: |
             ${{ steps.full_maven_reports.outputs.root || steps.source_archive.outputs.root }}/**/target/surefire-reports/TEST-*.xml
             ${{ steps.full_maven_reports.outputs.root || steps.source_archive.outputs.root }}/**/target/failsafe-reports/TEST-*.xml
+      # Keep coverage separate so upload-artifact preserves module/target at the XML root.
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always() && !cancelled()
+        with:
+          name: trial-coverage-${{ matrix.source }}-${{ github.run_attempt }}
+          if-no-files-found: error
+          path: |
             ${{ steps.source_archive.outputs.root || github.workspace }}/**/target/site/jacoco/jacoco.xml
             ${{ steps.source_archive.outputs.root || github.workspace }}/regelsuche-quality-aggregate/target/reports/coverage/**
 
