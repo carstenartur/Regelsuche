@@ -15,7 +15,7 @@ public class Matrix {
         var file = Path.of(path);
         try (var in = new DataInputStream(new BufferedInputStream(Files.newInputStream(file)))) {
             int n = in.readInt(), d = in.readInt();
-            if (n < 1 || n > 1024 || d < 1 || d > 8 || Files.size(file) != 8L + n * (d + 1) * 8L) {
+            if (n < 1 || n > 1024 || d < 1 || d > 16 || Files.size(file) != 8L + n * (d + 1) * 8L) {
                 throw new IOException("Unexpected matrix shape");
             }
             double[][] x = new double[n][d];

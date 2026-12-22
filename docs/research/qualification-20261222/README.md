@@ -17,3 +17,15 @@ hold.tsv enthält Kennung und Exportentscheidung, danach je fünf Felder für jo
 Der CAVA-Versuch verwendet den unveränderten Auswerter aus cavalab/srbench 1a15b21e78b2b2ae45e5c45679f53d00452e4b16 im Ordner experiment. Fit.java mit Learn, Train sowie Matrix aus dem dynamischen Versuch kompilieren, für den Matrixleser die Breite auf 16 setzen. CP auf diese Klassen und die Maven-Module setzen. Aufruf python cava.py 0 datasets/*.tsv.gz mit den PMLB-Dateien. Ein Seed, 75/25-Aufteilung, maximal 256 Trainingspunkte, vollständige Testmenge. Keine offizielle Rangliste.
 
 Entwicklung und Auswertung mit OpenAI Codex.
+
+## Weitere Prüfungen
+
+Nach Maven test-compile in einem leeren Arbeitsordner bash /pfad/zum/checkout/docs/research/qualification-20261222/run-profile.sh /pfad/zum/checkout ausführen. Für spätere Aufrufe die Variablen CP und PYTHONPATH wie im Skript setzen. submit22.py liest ein neues privates Aufgabenpaket und schreibt nur lokal eine JSON-Datei. Der Selbsttest prüft die numerische Reihenfolge bei vertauschter Eingabereihenfolge und ungültige Indizes. Private Aufgaben und Einreichungskennungen gehören nicht ins Repository.
+
+Der unveränderte SRBench-Auswerter erreicht mit dem Forschungsadapter bei 101 von 119 Feynman- und allen 14 Strogatz-Fällen ein Test-R² über 0,99. Drei Feynman-Ergebnisse sind negativ, darunter I_9_18 mit allen neun Eingaben. Das ist eine einzelne lokale Wiederholung. Der Layoutnachweis bezieht sich auf den bestehenden Upstream-Adapter und nicht auf den Forschungsadapter.
+
+## Robuste dynamische Modelle
+
+Impulse.java erzeugt 20 unabhängige Dreiergruppen. Die Trainingsausgabe enthält ab Index 27 alle 40 Messungen einen Fehler von ±8. Validierung und Prüfung bleiben sauber. Die robuste Variante verbessert alle 20 gestörten Versuche. Der Median des RMSE sinkt von 0,124927 auf 0,002455. Bei sauberen Reihen liegen beide Mediane unter 2e-15. Die robuste Variante benötigt vier QR-Anpassungen je Struktur statt einer.
+
+Für die realen Messungen verwendet Dynamics.java dieselbe Aufteilung wie zuvor. Die Datei dynamic.tsv enthält in durch Leerzeichen getrennten Feldern Testmarkierung, Strecke, Verfahren, Abschnitt und RMSE in Volt. Die robuste Korrektur erzielt bei Silverbox 0,223972, 0,287901 und 0,236115 mV. Die ungewichtete Korrektur gewinnt in beiden Pfeilabschnitten. Bei Wiener-Hammerstein gewinnt der längere lineare Filter. Auf der Parallelstrecke gewinnt die robuste Variante nur in Abschnitt 0. Die Tests dienen der Berichterstattung und wählen keine Struktur aus.

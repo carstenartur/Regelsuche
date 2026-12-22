@@ -3240,3 +3240,10 @@ Der [Abgleich mit veröffentlichten Definitionen](tm-oeis/definition-replay/READ
 - **Umsetzungsstand.** Die portable Suche akzeptiert bis zu 16 Eingaben und prüft mehrstellige Variablennamen. Das Archiv und spezialisierte Kombinationssuchen behalten ihre eigenen Grenzen.
 - **Befund.** Der öffentliche Versuch mit neun Eingaben läuft vollständig durch. Der neue Suchstand einschließlich der Summensuche erreicht auf 128 getrennten Familien 28 statt 6 symbolische Treffer. Dieses Ergebnis isoliert den Beitrag der Spaltenzahl nicht.
 - **Folgerung.** Die Spaltenzahl für die Messung beibehalten. Den Medianersatz wegen elf Verschlechterungen bei zwölf Eingriffen nicht als Standard einsetzen. [Versuchsprotokoll](qualification-20261222/README.md).
+
+## Robuste Rückkopplung bei vereinzelten Messfehlern
+
+- **Hypothese.** Ausreißer im vorherigen Messwert verfälschen die Schätzung der Rückkopplung.
+- **Umsetzungsstand.** ROBUST_NONLINEAR begrenzt den Einfluss des verzögerten Fehlers und gewichtet die Innovation dreimal neu. Die bisherigen Bibliotheken bleiben verfügbar.
+- **Befund.** In 20 Paaren mit Impulsstörungen sinkt der mediane Simulationsfehler von 0,12493 auf 0,00245. Auf Silverbox sind zwei von drei Abschnitten schlechter als bei der ungewichteten Variante. [Vergleich](qualification-20261222/README.md).
+- **Folgerung.** Nur als explizite Alternative prüfen. Die saubere Validierung entscheidet vor dem Test.
