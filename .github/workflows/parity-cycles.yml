@@ -6,6 +6,11 @@ on:
       - '.github/workflows/parity-cycles.yml'
       - 'research/benchmarks/backblaze-packed-parity/amortization/factors/phases/variants/execution/payback/repeat/hosted.sh'
   workflow_dispatch:
+    inputs:
+      java:
+        type: choice
+        options: ['25','28']
+        default: '25'
 permissions:
   contents: read
 jobs:
@@ -30,6 +35,8 @@ jobs:
           distribution: temurin
           java-version: '25'
       - name: JMH perfnorm
+        env:
+          MEASURE_JDK: ${{ inputs.java || '28' }}
         if: steps.probe.outputs.supported == 'true'
         run: bash research/benchmarks/backblaze-packed-parity/amortization/factors/phases/variants/execution/payback/repeat/hosted.sh measure
       - name: Remove temporary perf binary

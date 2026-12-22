@@ -63,7 +63,13 @@ fi
 [[ $1 == measure ]]
 work=$(mktemp -d)
 export J25=$JAVA_HOME J28=$JAVA_HOME
-java -version 2>&1 | tee "$out/java.txt"
+if [[ ${MEASURE_JDK:-25} == 28 ]]; then
+  python3 ea.py "$work/ea.tar.gz" | tee "$out/archive.txt"
+  mkdir "$work/ea"
+  tar -xzf "$work/ea.tar.gz" -C "$work/ea" --strip-components=1
+  export J28=$work/ea
+fi
+"$J28/bin/java" -version 2>&1 | tee "$out/java.txt"
 lib=$work/lib
 mkdir "$lib"
 for item in org/openjdk/jmh/jmh-core/1.37/jmh-core-1.37 org/openjdk/jmh/jmh-generator-annprocess/1.37/jmh-generator-annprocess-1.37 org/apache/commons/commons-math3/3.6.1/commons-math3-3.6.1 net/sf/jopt-simple/jopt-simple/5.0.4/jopt-simple-5.0.4; do
