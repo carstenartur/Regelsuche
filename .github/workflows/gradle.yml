@@ -1675,8 +1675,8 @@ jobs:
           name: trial-${{ matrix.source }}-${{ github.run_attempt }}
           if-no-files-found: error
           path: |
-            ${{ steps.source_archive.outputs.root || github.workspace }}/**/target/surefire-reports/TEST-*.xml
-            ${{ steps.source_archive.outputs.root || github.workspace }}/**/target/failsafe-reports/TEST-*.xml
+            ${{ steps.full_maven_reports.outputs.root || steps.source_archive.outputs.root }}/**/target/surefire-reports/TEST-*.xml
+            ${{ steps.full_maven_reports.outputs.root || steps.source_archive.outputs.root }}/**/target/failsafe-reports/TEST-*.xml
             ${{ steps.source_archive.outputs.root || github.workspace }}/**/target/site/jacoco/jacoco.xml
             ${{ steps.source_archive.outputs.root || github.workspace }}/regelsuche-quality-aggregate/target/reports/coverage/**
 
