@@ -1,0 +1,168 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../../jacoco-resources/report.gif" type="image/gif"/><title>RealFormulaEvaluation.java</title><link rel="stylesheet" href="../../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../../index.html" class="el_report">Regelsuche Coverage</a> &gt; <a href="../index.html" class="el_bundle">regelsuche-math-algorithms</a> &gt; <a href="index.source.html" class="el_package">de.regelsuche.math.algorithms.scientific</a> &gt; <span class="el_source">RealFormulaEvaluation.java</span></div><h1>RealFormulaEvaluation.java</h1><pre class="source lang-java linenums">package de.regelsuche.math.algorithms.scientific;
+
+import de.regelsuche.ast.Expr;
+import de.regelsuche.ast.FunctionExpr;
+import de.regelsuche.ast.VariableExpr;
+import de.regelsuche.math.algorithms.scientific.ScientificFormula.Op;
+import java.math.BigDecimal;
+import java.math.MathContext;
+import java.util.OptionalDouble;
+
+/**
+ * Opt-in point evaluation of portable real expressions, not bitwise native replay.
+ * No expression is inferred from display text. A reported domain violation is at
+ * the evaluated operands, not a proof about a surrounding interval.
+ */
+public final class RealFormulaEvaluation {
+    private RealFormulaEvaluation() {}
+
+<span class="fc" id="L19">    public enum Status { FINITE, DOMAIN, RANGE, UNSUPPORTED }</span>
+
+    public record Result(Status status, OptionalDouble value) {
+<span class="fc" id="L22">        public Result {</span>
+<span class="pc bpc" id="L23" title="2 of 6 branches missed.">            if (status == null || value.isPresent() != (status == Status.FINITE)</span>
+<span class="pc bpc" id="L24" title="1 of 4 branches missed.">                    || value.isPresent() &amp;&amp; !Double.isFinite(value.getAsDouble()))</span>
+<span class="nc" id="L25">                throw new IllegalArgumentException(&quot;inconsistent point result&quot;);</span>
+<span class="fc" id="L26">        }</span>
+    }
+
+<span class="fc" id="L29">    private static final Result DOMAIN = new Result(Status.DOMAIN, OptionalDouble.empty());</span>
+<span class="fc" id="L30">    private static final Result RANGE = new Result(Status.RANGE, OptionalDouble.empty());</span>
+<span class="fc" id="L31">    private static final Result UNSUPPORTED = new Result(Status.UNSUPPORTED, OptionalDouble.empty());</span>
+
+    private static Result finite(double value) {
+<span class="fc bfc" id="L34" title="All 2 branches covered.">        return Double.isFinite(value) ? new Result(Status.FINITE, OptionalDouble.of(value)) : RANGE;</span>
+    }
+
+    /** 0^0 is undefined. Negative bases require an integral binary64 exponent.
+     * The tree has no metadata identifying exact odd-denominator rationals. */
+    public static Result evaluate(ScientificFormula formula, double[] point) {
+<span class="fc bfc" id="L40" title="All 2 branches covered.">        for (double coordinate : point)</span>
+<span class="fc bfc" id="L41" title="All 2 branches covered.">            if (!Double.isFinite(coordinate)) throw new IllegalArgumentException(&quot;nonfinite coordinate&quot;);</span>
+<span class="pc bpc" id="L42" title="2 of 6 branches missed.">        if (formula.portableTree().isEmpty() || formula.depth()&gt;128 || formula.operationCount()&gt;1024)</span>
+<span class="fc" id="L43">            return UNSUPPORTED;</span>
+<span class="fc" id="L44">        Result result = at(formula.tree(), point);</span>
+<span class="fc bfc" id="L45" title="All 2 branches covered.">        if (result.status() != Status.RANGE) return result;</span>
+        // A rounded zero is valid at the output, but can introduce a false pole
+        // inside a quotient. Retry a bounded arithmetic subset with a wider exponent.
+        try {
+<span class="fc" id="L49">            return finite(wide(formula.tree(), point).doubleValue());</span>
+<span class="fc" id="L50">        } catch (ArithmeticException unresolved) {</span>
+<span class="fc" id="L51">            return RANGE;</span>
+        }
+    }
+
+<span class="fc" id="L55">    private static final MathContext MC = MathContext.DECIMAL128;</span>
+
+    private static BigDecimal wide(Expr node, double[] point) {
+<span class="fc" id="L58">        Result ordinary = at(node, point);</span>
+<span class="fc bfc" id="L59" title="All 2 branches covered.">        if (ordinary.status() == Status.FINITE) return new BigDecimal(ordinary.value().getAsDouble());</span>
+<span class="pc bpc" id="L60" title="2 of 4 branches missed.">        if (ordinary.status() != Status.RANGE || !(node instanceof FunctionExpr f)</span>
+<span class="pc bpc" id="L61" title="1 of 2 branches missed.">                || ScientificFormula.isLiteral(f)) throw new ArithmeticException();</span>
+<span class="fc" id="L62">        BigDecimal a = wide(first(f), point);</span>
+<span class="fc" id="L63">        Op op = ScientificFormula.operation(f);</span>
+<span class="fc bfc" id="L64" title="All 2 branches covered.">        if (op == Op.EXP) {</span>
+<span class="fc bfc" id="L65" title="All 2 branches covered.">            if (a.abs().compareTo(BigDecimal.valueOf(1_000_000)) &gt; 0) throw new ArithmeticException();</span>
+            // |z| &lt;= 1/8. Taylor remainder after term 24 is below 1e-46.
+<span class="fc" id="L67">            BigDecimal z = a.divide(BigDecimal.valueOf(8388608), MC);</span>
+<span class="fc" id="L68">            BigDecimal r = BigDecimal.ONE;</span>
+<span class="fc bfc" id="L69" title="All 2 branches covered.">            for (int i = 24; i &gt; 0; i--)</span>
+<span class="fc" id="L70">                r = BigDecimal.ONE.add(z.multiply(r, MC).divide(BigDecimal.valueOf(i), MC), MC);</span>
+<span class="fc bfc" id="L71" title="All 2 branches covered.">            for (int i = 0; i &lt; 23; i++) r = r.multiply(r, MC);</span>
+<span class="fc" id="L72">            return r;</span>
+        }
+<span class="pc bpc" id="L74" title="1 of 2 branches missed.">        if (op == Op.ABS) return a.abs();</span>
+<span class="fc bfc" id="L75" title="All 2 branches covered.">        if (op == Op.SQRT) return a.sqrt(MC);</span>
+<span class="pc bpc" id="L76" title="1 of 2 branches missed.">        if (f.arguments().size() != 2) throw new ArithmeticException();</span>
+<span class="fc" id="L77">        BigDecimal b = wide(second(f), point);</span>
+<span class="pc bpc" id="L78" title="2 of 6 branches missed.">        return switch (op) {</span>
+<span class="fc" id="L79">            case ADD -&gt; a.add(b, MC);</span>
+<span class="nc" id="L80">            case SUBTRACT -&gt; a.subtract(b, MC);</span>
+<span class="fc" id="L81">            case MULTIPLY -&gt; a.multiply(b, MC);</span>
+<span class="fc" id="L82">            case DIVIDE -&gt; a.divide(b, MC);</span>
+            case POWER -&gt; {
+<span class="pc bpc" id="L84" title="4 of 6 branches missed.">                if (b.abs().compareTo(BigDecimal.valueOf(32)) &gt; 0 || a.signum()==0 &amp;&amp; b.signum()&lt;=0)</span>
+<span class="nc" id="L85">                    throw new ArithmeticException();</span>
+<span class="fc" id="L86">                yield a.pow(b.intValueExact(), MC);</span>
+            }
+<span class="nc" id="L88">            default -&gt; throw new ArithmeticException();</span>
+        };
+    }
+
+    private static boolean is(Expr node, Op op) {
+<span class="fc bfc" id="L93" title="All 2 branches covered.">        return node instanceof FunctionExpr f &amp;&amp; !ScientificFormula.isLiteral(f)</span>
+<span class="fc bfc" id="L94" title="All 4 branches covered.">                &amp;&amp; ScientificFormula.operation(f)==op;</span>
+    }
+
+    private static boolean one(Expr node) {
+<span class="pc bpc" id="L98" title="1 of 2 branches missed.">        return node instanceof FunctionExpr f &amp;&amp; ScientificFormula.isLiteral(f)</span>
+<span class="pc bpc" id="L99" title="1 of 4 branches missed.">                &amp;&amp; ScientificFormula.literalValue(f)==1;</span>
+    }
+
+<span class="fc" id="L102">    private static Expr first(Expr node) { return ((FunctionExpr) node).argument(); }</span>
+<span class="fc" id="L103">    private static Expr second(Expr node) { return ((FunctionExpr) node).arguments().get(1); }</span>
+
+    private static Result at(Expr node, double[] point) {
+<span class="fc bfc" id="L106" title="All 2 branches covered.">        if (node instanceof VariableExpr variable) {</span>
+<span class="fc" id="L107">            int index=Integer.parseInt(variable.name().substring(1));</span>
+<span class="fc bfc" id="L108" title="All 2 branches covered.">            if (index &gt;= point.length) throw new IllegalArgumentException(&quot;missing coordinate&quot;);</span>
+<span class="fc" id="L109">            return finite(point[index]);</span>
+        }
+<span class="fc" id="L111">        FunctionExpr f=(FunctionExpr) node;</span>
+<span class="fc bfc" id="L112" title="All 2 branches covered.">        if (ScientificFormula.isLiteral(f)) return finite(ScientificFormula.literalValue(f));</span>
+<span class="fc" id="L113">        Op op=ScientificFormula.operation(f);</span>
+<span class="fc" id="L114">        Expr left=first(f);</span>
+        // Apply only identities that preserve the domain of every retained operand.
+<span class="fc bfc" id="L116" title="All 4 branches covered.">        if (op==Op.LOG &amp;&amp; is(left,Op.EXP)) return at(first(left), point);</span>
+<span class="pc bpc" id="L117" title="1 of 6 branches missed.">        if (op==Op.SQRT &amp;&amp; is(left,Op.MULTIPLY) &amp;&amp; first(left).equals(second(left))) {</span>
+<span class="fc" id="L118">            var v=at(first(left),point);</span>
+<span class="pc bpc" id="L119" title="1 of 2 branches missed.">            return v.status()!=Status.FINITE ? v : finite(Math.abs(v.value().getAsDouble()));</span>
+        }
+<span class="pc bpc" id="L121" title="1 of 8 branches missed.">        if (op==Op.LOG &amp;&amp; is(left,Op.ADD) &amp;&amp; (one(first(left)) || one(second(left)))) {</span>
+<span class="fc bfc" id="L122" title="All 2 branches covered.">            var v=at(one(first(left)) ? second(left) : first(left),point);</span>
+<span class="pc bpc" id="L123" title="1 of 2 branches missed.">            if (v.status()!=Status.FINITE) return v;</span>
+<span class="fc" id="L124">            double x=v.value().getAsDouble();</span>
+<span class="fc bfc" id="L125" title="All 2 branches covered.">            return x&lt;=-1 ? DOMAIN : finite(Math.log1p(x));</span>
+        }
+<span class="pc bpc" id="L127" title="1 of 6 branches missed.">        if (op==Op.SUBTRACT &amp;&amp; is(left,Op.EXP) &amp;&amp; one(second(f))) {</span>
+<span class="fc" id="L128">            var v=at(first(left),point);</span>
+<span class="pc bpc" id="L129" title="1 of 2 branches missed.">            return v.status()!=Status.FINITE ? v : finite(Math.expm1(v.value().getAsDouble()));</span>
+        }
+<span class="pc bpc" id="L131" title="1 of 6 branches missed.">        if (op==Op.DIVIDE &amp;&amp; is(left,Op.EXP) &amp;&amp; is(second(f),Op.EXP)) {</span>
+<span class="fc" id="L132">            return exponentialRatio(left,second(f),point);</span>
+        }
+<span class="fc" id="L134">        return evaluateOperands(f,op,left,point);</span>
+    }
+
+    private static Result exponentialRatio(Expr left,Expr right,double[] point) {
+<span class="fc" id="L138">        var a=at(first(left),point);</span>
+<span class="pc bpc" id="L139" title="1 of 2 branches missed.">        if (a.status()!=Status.FINITE) return a;</span>
+<span class="fc" id="L140">        var b=at(first(right),point);</span>
+<span class="pc bpc" id="L141" title="1 of 2 branches missed.">        if (b.status()!=Status.FINITE) return b;</span>
+<span class="fc" id="L142">        return exponential(a.value().getAsDouble()-b.value().getAsDouble());</span>
+    }
+
+    private static Result evaluateOperands(FunctionExpr f,Op op,Expr left,double[] point) {
+<span class="fc" id="L146">        var a=at(left,point);</span>
+<span class="fc bfc" id="L147" title="All 2 branches covered.">        if (a.status()!=Status.FINITE) return a;</span>
+<span class="fc" id="L148">        double x=a.value().getAsDouble();</span>
+<span class="fc bfc" id="L149" title="All 2 branches covered.">        if (op==Op.EXP) return exponential(x);</span>
+<span class="pc bpc" id="L150" title="1 of 8 branches missed.">        if ((op==Op.LOG &amp;&amp; x&lt;=0) || (op==Op.SQRT &amp;&amp; x&lt;0)) return DOMAIN;</span>
+<span class="fc bfc" id="L151" title="All 2 branches covered.">        if (f.arguments().size()==1) return finite(op.evaluate(x,0));</span>
+<span class="fc" id="L152">        var b=at(second(f),point);</span>
+<span class="fc bfc" id="L153" title="All 2 branches covered.">        if (b.status()!=Status.FINITE) return b;</span>
+<span class="fc" id="L154">        double y=b.value().getAsDouble();</span>
+<span class="fc bfc" id="L155" title="All 4 branches covered.">        if (op==Op.DIVIDE &amp;&amp; y==0) return DOMAIN;</span>
+<span class="pc bpc" id="L156" title="2 of 10 branches missed.">        if (op==Op.POWER &amp;&amp; ((x==0 &amp;&amp; y&lt;=0) || (x&lt;0 &amp;&amp; y!=Math.rint(y)))) return DOMAIN;</span>
+<span class="fc" id="L157">        double value=op.evaluate(x,y);</span>
+<span class="pc bpc" id="L158" title="4 of 12 branches missed.">        if (value==0 &amp;&amp; x!=0 &amp;&amp; (op==Op.POWER || op==Op.DIVIDE || op==Op.MULTIPLY &amp;&amp; y!=0))</span>
+<span class="fc" id="L159">            return RANGE;</span>
+<span class="fc" id="L160">        return finite(value);</span>
+    }
+
+    private static Result exponential(double x) {
+<span class="fc" id="L164">        double value=Math.exp(x);</span>
+<span class="fc bfc" id="L165" title="All 2 branches covered.">        return value==0 ? RANGE : finite(value);</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

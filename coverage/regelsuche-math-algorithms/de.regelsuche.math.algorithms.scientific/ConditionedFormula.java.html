@@ -1,0 +1,100 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../../jacoco-resources/report.gif" type="image/gif"/><title>ConditionedFormula.java</title><link rel="stylesheet" href="../../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../../index.html" class="el_report">Regelsuche Coverage</a> &gt; <a href="../index.html" class="el_bundle">regelsuche-math-algorithms</a> &gt; <a href="index.source.html" class="el_package">de.regelsuche.math.algorithms.scientific</a> &gt; <span class="el_source">ConditionedFormula.java</span></div><h1>ConditionedFormula.java</h1><pre class="source lang-java linenums">package de.regelsuche.math.algorithms.scientific;
+
+import de.regelsuche.ast.Expr;
+import de.regelsuche.ast.FunctionExpr;
+import de.regelsuche.ast.VariableExpr;
+import de.regelsuche.math.algorithms.scientific.ScientificFormula.Op;
+import java.util.List;
+import java.util.Optional;
+import java.util.OptionalDouble;
+
+/** Bounded real identities and explicitly separate continuous extensions. */
+public final class ConditionedFormula {
+    private ConditionedFormula() {}
+
+    private static boolean op(Expr e, Op kind) {
+<span class="fc bfc" id="L16" title="All 2 branches covered.">        return e instanceof FunctionExpr f &amp;&amp; !ScientificFormula.isLiteral(f)</span>
+<span class="fc bfc" id="L17" title="All 4 branches covered.">                &amp;&amp; ScientificFormula.operation(f)==kind;</span>
+    }
+
+    private static boolean literal(Expr e, double v) {
+<span class="pc bpc" id="L21" title="1 of 2 branches missed.">        return e instanceof FunctionExpr f &amp;&amp; ScientificFormula.isLiteral(f)</span>
+<span class="pc bpc" id="L22" title="2 of 4 branches missed.">                &amp;&amp; ScientificFormula.literalValue(f)==v;</span>
+    }
+
+<span class="fc" id="L25">    private static Expr left(Expr e) { return ((FunctionExpr)e).argument(); }</span>
+<span class="fc" id="L26">    private static Expr right(Expr e) { return ((FunctionExpr)e).arguments().get(1); }</span>
+    private static FunctionExpr make(Op kind, Expr... args) {
+<span class="fc" id="L28">        return new FunctionExpr(kind.name().toLowerCase(java.util.Locale.ROOT), List.of(args));</span>
+    }
+
+    private static Expr rewrite(Expr node) {
+<span class="fc bfc" id="L32" title="All 4 branches covered.">        if (!(node instanceof FunctionExpr f) || ScientificFormula.isLiteral(f)) return node;</span>
+<span class="fc" id="L33">        var kind = ScientificFormula.operation(f);</span>
+<span class="fc" id="L34">        Expr a = rewrite(left(node));</span>
+<span class="pc bpc" id="L35" title="1 of 4 branches missed.">        if (kind==Op.LOG &amp;&amp; op(a,Op.EXP)) return left(a);</span>
+<span class="pc bpc" id="L36" title="1 of 6 branches missed.">        if (kind==Op.SQRT &amp;&amp; op(a,Op.MULTIPLY) &amp;&amp; left(a).equals(right(a)))</span>
+<span class="fc" id="L37">            return make(Op.ABS,left(a));</span>
+<span class="fc bfc" id="L38" title="All 2 branches covered.">        if (f.arguments().size()==1) return make(kind,a);</span>
+<span class="fc" id="L39">        Expr b = rewrite(right(node));</span>
+<span class="pc bpc" id="L40" title="1 of 6 branches missed.">        if (kind==Op.DIVIDE &amp;&amp; op(a,Op.EXP) &amp;&amp; op(b,Op.EXP))</span>
+<span class="fc" id="L41">            return make(Op.EXP,make(Op.SUBTRACT,left(a),left(b)));</span>
+<span class="pc bpc" id="L42" title="2 of 6 branches missed.">        if (kind==Op.POWER &amp;&amp; op(a,Op.EXP) &amp;&amp; literal(b,-1))</span>
+<span class="fc" id="L43">            return make(Op.EXP,make(Op.MULTIPLY,b,left(a)));</span>
+<span class="fc" id="L44">        return make(kind,a,b);</span>
+    }
+
+    /** Returns only structurally different candidates. Never cancels a denominator. */
+    public static Optional&lt;ScientificFormula&gt; alternative(ScientificFormula f, int columns) {
+<span class="pc bpc" id="L49" title="3 of 6 branches missed.">        if (f.portableTree().isEmpty() || f.depth()&gt;64 || f.operationCount()&gt;512) return Optional.empty();</span>
+<span class="fc" id="L50">        Expr candidate = rewrite(f.tree());</span>
+<span class="fc bfc" id="L51" title="All 2 branches covered.">        if (candidate.equals(f.tree())) return Optional.empty();</span>
+        try {
+<span class="fc" id="L53">            return Optional.of(ScientificFormula.fromPortableTree(candidate,columns));</span>
+<span class="nc" id="L54">        } catch (IllegalArgumentException outsideArchive) {</span>
+<span class="nc" id="L55">            return Optional.empty();</span>
+        }
+    }
+
+    private static boolean zero(Expr e, double[] x) {
+<span class="pc bpc" id="L60" title="2 of 4 branches missed.">        return e instanceof VariableExpr v &amp;&amp; x[Integer.parseInt(v.name().substring(1))]==0;</span>
+    }
+
+    // Only constants, coordinates, sqrt(coordinate) and their sums/products
+    // are admitted as finite continuous factors on the nonnegative side.
+    private static boolean regular(Expr e, double[] x) {
+<span class="fc bfc" id="L66" title="All 2 branches covered.">        if (e instanceof VariableExpr) return true;</span>
+<span class="fc bfc" id="L67" title="All 2 branches covered.">        if (ScientificFormula.isLiteral((FunctionExpr)e)) return true;</span>
+<span class="pc bpc" id="L68" title="1 of 4 branches missed.">        if (op(e,Op.SQRT) &amp;&amp; left(e) instanceof VariableExpr v)</span>
+<span class="fc bfc" id="L69" title="All 2 branches covered.">            return x[Integer.parseInt(v.name().substring(1))]&gt;=0;</span>
+<span class="pc bpc" id="L70" title="5 of 6 branches missed.">        return (op(e,Op.ADD) || op(e,Op.SUBTRACT) || op(e,Op.MULTIPLY))</span>
+<span class="pc bpc" id="L71" title="1 of 4 branches missed.">                &amp;&amp; regular(left(e),x) &amp;&amp; regular(right(e),x);</span>
+    }
+
+    private static boolean decay(Expr e, double[] x) {
+<span class="pc bpc" id="L75" title="3 of 6 branches missed.">        if (op(e,Op.ADD)) return decay(left(e),x) &amp;&amp; regular(right(e),x)</span>
+<span class="fc bfc" id="L76" title="All 4 branches covered.">                || regular(left(e),x) &amp;&amp; decay(right(e),x);</span>
+<span class="pc bpc" id="L77" title="1 of 4 branches missed.">        if (!op(e,Op.MULTIPLY) || !(left(e) instanceof FunctionExpr c)</span>
+<span class="pc bpc" id="L78" title="1 of 4 branches missed.">                || !ScientificFormula.isLiteral(c) || !(ScientificFormula.literalValue(c)&lt;0)) return false;</span>
+<span class="fc" id="L79">        Expr r=right(e);</span>
+<span class="pc bpc" id="L80" title="3 of 6 branches missed.">        return op(r,Op.DIVIDE) &amp;&amp; literal(left(r),1) &amp;&amp; op(right(r),Op.SQRT)</span>
+<span class="pc bpc" id="L81" title="1 of 2 branches missed.">                &amp;&amp; zero(left(right(r)),x);</span>
+    }
+
+    /** A limit, never an assertion that the original expression is defined there. */
+    public static OptionalDouble extension(ScientificFormula f, double[] x) {
+<span class="fc bfc" id="L86" title="All 2 branches covered.">        if (RealFormulaEvaluation.evaluate(f,x).status()!=RealFormulaEvaluation.Status.DOMAIN)</span>
+<span class="fc" id="L87">            return OptionalDouble.empty();</span>
+<span class="fc" id="L88">        Expr e=f.tree();</span>
+<span class="pc bpc" id="L89" title="1 of 4 branches missed.">        if (op(e,Op.DIVIDE) &amp;&amp; zero(right(e),x)) {</span>
+<span class="fc" id="L90">            Expr a=left(e), b=right(e);</span>
+<span class="pc bpc" id="L91" title="1 of 6 branches missed.">            if (a.equals(b) || op(a,Op.SIN) &amp;&amp; left(a).equals(b)</span>
+<span class="pc bpc" id="L92" title="2 of 6 branches missed.">                    || op(a,Op.SUBTRACT) &amp;&amp; op(left(a),Op.EXP) &amp;&amp; left(left(a)).equals(b)</span>
+<span class="pc bpc" id="L93" title="1 of 2 branches missed.">                    &amp;&amp; literal(right(a),1)) return OptionalDouble.of(1);</span>
+        }
+<span class="pc bpc" id="L95" title="2 of 6 branches missed.">        if (op(e,Op.MULTIPLY) &amp;&amp; op(left(e),Op.EXP) &amp;&amp; regular(left(left(e)),x)) e=right(e);</span>
+<span class="fc bfc" id="L96" title="All 4 branches covered.">        if (op(e,Op.EXP) &amp;&amp; decay(left(e),x)) return OptionalDouble.of(0);</span>
+<span class="fc" id="L97">        return OptionalDouble.empty();</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

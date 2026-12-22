@@ -165,7 +165,7 @@ public final class RecursiveStructureCandidates implements EquationCandidateProv
 <span class="fc bfc" id="L165" title="All 2 branches covered.">            for (int i = 0; i &lt; order.length; i++) order[i] = i;</span>
 <span class="fc" id="L166">            Arrays.sort(order, Comparator.comparingDouble(i -&gt; values[i]));</span>
 <span class="fc" id="L167">            int size = Math.min(40, values.length / 2);</span>
-<span class="pc bpc" id="L168" title="1 of 4 branches missed.">            for (int k = 0; k &lt; 9 &amp;&amp; reserve(100); k++) {</span>
+<span class="fc bfc" id="L168" title="All 4 branches covered.">            for (int k = 0; k &lt; 9 &amp;&amp; reserve(100); k++) {</span>
 <span class="fc" id="L169">                int start = k * (order.length - size) / 8;</span>
 <span class="fc" id="L170">                double[] u = new double[size], z = new double[size];</span>
 <span class="fc bfc" id="L171" title="All 2 branches covered.">                for (int j = 0; j &lt; size; j++) {</span>

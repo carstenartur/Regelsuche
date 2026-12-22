@@ -27,326 +27,392 @@ public final class AdaptivePortfolio implements EquationCandidateProvider {
     private boolean reserveComposition;
     private boolean signalAware;
     private boolean reversible;
+    private boolean robust;
+    private boolean sparse;
+    private long sparseSpent;
+    private ScientificFormula discovered;
+
+    /** Share the joint screening allowance for fitting-only sparse identities. */
+    public static AdaptivePortfolio sparse(JointBlockCandidates learned, Map&lt;String,ResidualBlocks.Rule&gt; sources) {
+<span class="fc" id="L37">        var portfolio=robust(learned,sources);</span>
+<span class="fc" id="L38">        portfolio.sparse=true;</span>
+<span class="fc" id="L39">        return portfolio;</span>
+    }
+
+<span class="nc" id="L42">    public Optional&lt;ScientificFormula&gt; sparseProposal() { return Optional.ofNullable(discovered); }</span>
+<span class="fc" id="L43">    public long sparseWork() { return sparseSpent; }</span>
+
+    /** Compare a fitted sparse candidate in relative units when the ordinary
+     * absolute tolerance would mark even the zero function as a complete fit. */
+    public TailSelection selectSparse(EquationSearchResult result,double[][] x,double[] y) {
+<span class="nc" id="L48">        var base=TailSelection.select(result,x,y,row-&gt;true);</span>
+<span class="nc" id="L49">        var candidate=originals.get(discovered);</span>
+<span class="nc bnc" id="L50" title="All 6 branches missed.">        if (!sparse || candidate==null || candidate==base.selected()</span>
+<span class="nc bnc" id="L51" title="All 2 branches missed.">                || base.checks()+2L*y.length&gt;100_000</span>
+<span class="nc bnc" id="L52" title="All 4 branches missed.">                || !java.util.Arrays.stream(y).allMatch(v-&gt;Math.abs(v)&lt;1e-10)</span>
+<span class="nc bnc" id="L53" title="All 4 branches missed.">                || result.ranked().stream().noneMatch(r-&gt;r.model()==candidate)) return base;</span>
+<span class="nc" id="L54">        int checks=base.checks();</span>
+<span class="nc" id="L55">        boolean exact=true, previous=true;</span>
+<span class="nc bnc" id="L56" title="All 2 branches missed.">        for (int i=0;i&lt;y.length;i++) {</span>
+<span class="nc" id="L57">            double tolerance=1e-9*Math.abs(y[i])+1e-300;</span>
+<span class="nc bnc" id="L58" title="All 2 branches missed.">            exact &amp;= Math.abs(candidate.predict(x[i])-y[i])&lt;=tolerance;</span>
+<span class="nc bnc" id="L59" title="All 2 branches missed.">            previous &amp;= Math.abs(base.selected().predict(x[i])-y[i])&lt;=tolerance;</span>
+<span class="nc" id="L60">            checks+=2;</span>
+        }
+<span class="nc bnc" id="L62" title="All 4 branches missed.">        return new TailSelection(base.original(),exact &amp;&amp; !previous ? candidate : base.selected(),</span>
+<span class="nc" id="L63">                checks,base.inspected()+1,base.warning());</span>
+    }
+
+    /** Opt in to noisy inverse proposals inside the existing generation grant. */
+    public static AdaptivePortfolio robust(JointBlockCandidates learned, Map&lt;String,ResidualBlocks.Rule&gt; sources) {
+<span class="fc" id="L68">        var portfolio = reversible(learned, sources);</span>
+<span class="fc" id="L69">        portfolio.robust = true;</span>
+<span class="fc" id="L70">        return portfolio;</span>
+    }
 
     /** Try reversible joins on non-oscillatory fitting data inside the generation allowance. */
     public static AdaptivePortfolio reversible(JointBlockCandidates learned, Map&lt;String,ResidualBlocks.Rule&gt; sources) {
-<span class="fc" id="L33">        var portfolio=signalAware(learned,sources);</span>
-<span class="fc" id="L34">        portfolio.reversible=true;</span>
-<span class="fc" id="L35">        return portfolio;</span>
+<span class="fc" id="L75">        var portfolio=signalAware(learned,sources);</span>
+<span class="fc" id="L76">        portfolio.reversible=true;</span>
+<span class="fc" id="L77">        return portfolio;</span>
     }
 
     /** Spend the screening margin on signal structure before allocating the final stages. */
     public static AdaptivePortfolio signalAware(JointBlockCandidates learned, Map&lt;String,ResidualBlocks.Rule&gt; sources) {
-<span class="fc" id="L40">        var portfolio=recursiveModulated(learned,sources);</span>
-<span class="fc" id="L41">        portfolio.signalAware=true;</span>
-<span class="fc" id="L42">        return portfolio;</span>
+<span class="fc" id="L82">        var portfolio=recursiveModulated(learned,sources);</span>
+<span class="fc" id="L83">        portfolio.signalAware=true;</span>
+<span class="fc" id="L84">        return portfolio;</span>
     }
 
     /** Opt in to inverse composition and phase recursion within the remaining grant. */
     public static AdaptivePortfolio recursiveModulated(JointBlockCandidates learned, Map&lt;String,ResidualBlocks.Rule&gt; sources) {
-<span class="fc" id="L47">        return recursiveModulated(learned,sources,false);</span>
+<span class="fc" id="L89">        return recursiveModulated(learned,sources,false);</span>
     }
 
     /** A reserved share trades denominator exploration for earlier access to inverse composition. */
     public static AdaptivePortfolio recursiveModulated(JointBlockCandidates learned,
             Map&lt;String,ResidualBlocks.Rule&gt; sources,boolean reserveComposition) {
-<span class="fc" id="L53">        var portfolio=modulated(learned,sources);</span>
-<span class="fc" id="L54">        portfolio.reserveComposition=reserveComposition;</span>
-<span class="fc" id="L55">        portfolio.inversePhase=true;</span>
-<span class="fc" id="L56">        return portfolio;</span>
+<span class="fc" id="L95">        var portfolio=modulated(learned,sources);</span>
+<span class="fc" id="L96">        portfolio.reserveComposition=reserveComposition;</span>
+<span class="fc" id="L97">        portfolio.inversePhase=true;</span>
+<span class="fc" id="L98">        return portfolio;</span>
     }
 
     public static AdaptivePortfolio modulated(JointBlockCandidates learned, Map&lt;String,ResidualBlocks.Rule&gt; sources) {
-<span class="fc" id="L60">        var portfolio=linked(learned,sources);</span>
-<span class="fc" id="L61">        portfolio.fm=true;</span>
-<span class="fc" id="L62">        return portfolio;</span>
+<span class="fc" id="L102">        var portfolio=linked(learned,sources);</span>
+<span class="fc" id="L103">        portfolio.fm=true;</span>
+<span class="fc" id="L104">        return portfolio;</span>
     }
 
     public static AdaptivePortfolio linked(JointBlockCandidates learned, Map&lt;String,ResidualBlocks.Rule&gt; sources) {
-<span class="fc" id="L66">        var portfolio=profiled(learned,sources);</span>
-<span class="fc" id="L67">        portfolio.linked=true;</span>
-<span class="fc" id="L68">        return portfolio;</span>
+<span class="fc" id="L108">        var portfolio=profiled(learned,sources);</span>
+<span class="fc" id="L109">        portfolio.linked=true;</span>
+<span class="fc" id="L110">        return portfolio;</span>
     }
-<span class="fc" id="L70">    private final Map&lt;ScientificFormula,EquationModel&gt; originals=new java.util.IdentityHashMap&lt;&gt;();</span>
-<span class="fc" id="L71">    private final Map&lt;Integer,String&gt; skipped=new HashMap&lt;&gt;();</span>
+<span class="fc" id="L112">    private final Map&lt;ScientificFormula,EquationModel&gt; originals=new java.util.IdentityHashMap&lt;&gt;();</span>
+<span class="fc" id="L113">    private final Map&lt;Integer,String&gt; skipped=new HashMap&lt;&gt;();</span>
     private long used;
 
     public AdaptivePortfolio(JointBlockCandidates learned, Map&lt;String,ResidualBlocks.Rule&gt; sources) {
-<span class="fc" id="L75">        this(learned,sources,false);</span>
-<span class="fc" id="L76">    }</span>
+<span class="fc" id="L117">        this(learned,sources,false);</span>
+<span class="fc" id="L118">    }</span>
 
     /** Transfer unused grammar and projection work to the inverse-tree stage. */
     public AdaptivePortfolio(JointBlockCandidates learned, Map&lt;String,ResidualBlocks.Rule&gt; sources, boolean transfer) {
-<span class="fc" id="L80">        this(learned,sources,transfer,false);</span>
-<span class="fc" id="L81">    }</span>
+<span class="fc" id="L122">        this(learned,sources,transfer,false);</span>
+<span class="fc" id="L123">    }</span>
 
     /** Optionally retain a fitting-consistent original in competition with its refit. */
     public AdaptivePortfolio(JointBlockCandidates learned, Map&lt;String,ResidualBlocks.Rule&gt; sources,
                              boolean transfer,boolean preserve) {
-<span class="fc" id="L86">        this(learned,sources,transfer,preserve,false);</span>
-<span class="fc" id="L87">    }</span>
+<span class="fc" id="L128">        this(learned,sources,transfer,preserve,false);</span>
+<span class="fc" id="L129">    }</span>
 
     /** Use the previously unspent generation allowance, retaining the ten percent reserve. */
     public AdaptivePortfolio(JointBlockCandidates learned, Map&lt;String,ResidualBlocks.Rule&gt; sources,
                              boolean transfer,boolean preserve,boolean ratios) {
-<span class="fc" id="L92">        this(learned,sources,transfer,preserve,ratios,false);</span>
-<span class="fc" id="L93">    }</span>
+<span class="fc" id="L134">        this(learned,sources,transfer,preserve,ratios,false);</span>
+<span class="fc" id="L135">    }</span>
 
     public static AdaptivePortfolio profiled(JointBlockCandidates learned, Map&lt;String,ResidualBlocks.Rule&gt; sources) {
-<span class="fc" id="L96">        return new AdaptivePortfolio(learned,sources,true,true,true,true);</span>
+<span class="fc" id="L138">        return new AdaptivePortfolio(learned,sources,true,true,true,true);</span>
     }
 
     private AdaptivePortfolio(JointBlockCandidates learned, Map&lt;String,ResidualBlocks.Rule&gt; sources,
-<span class="fc" id="L100">                              boolean transfer,boolean preserve,boolean ratios,boolean profiles) {</span>
-<span class="fc" id="L101">        this.profiles=profiles;</span>
-<span class="fc" id="L102">        this.ratios=ratios;</span>
-<span class="fc" id="L103">        this.preserve=preserve;</span>
-<span class="fc" id="L104">        this.transfer=transfer;</span>
-<span class="fc" id="L105">        this.learned=java.util.Objects.requireNonNull(learned);</span>
-<span class="fc" id="L106">        this.sources=Map.copyOf(sources);</span>
-<span class="fc" id="L107">    }</span>
-<span class="fc" id="L108">    @Override public String id() { return &quot;adaptive_portfolio_v1&quot;; }</span>
-<span class="nc" id="L109">    @Override public boolean requiresSingleSeries() { return true; }</span>
-<span class="nc" id="L110">    @Override public List&lt;ScientificFormula&gt; propose(EquationCandidateContext c) { return generate(c).proposals(); }</span>
-<span class="nc" id="L111">    @Override public Generation generate(EquationCandidateContext c) { return generate(c,c.budget().maxEvaluations()); }</span>
+<span class="fc" id="L142">                              boolean transfer,boolean preserve,boolean ratios,boolean profiles) {</span>
+<span class="fc" id="L143">        this.profiles=profiles;</span>
+<span class="fc" id="L144">        this.ratios=ratios;</span>
+<span class="fc" id="L145">        this.preserve=preserve;</span>
+<span class="fc" id="L146">        this.transfer=transfer;</span>
+<span class="fc" id="L147">        this.learned=java.util.Objects.requireNonNull(learned);</span>
+<span class="fc" id="L148">        this.sources=Map.copyOf(sources);</span>
+<span class="fc" id="L149">    }</span>
+<span class="fc" id="L150">    @Override public String id() { return &quot;adaptive_portfolio_v1&quot;; }</span>
+<span class="nc" id="L151">    @Override public boolean requiresSingleSeries() { return true; }</span>
+<span class="nc" id="L152">    @Override public List&lt;ScientificFormula&gt; propose(EquationCandidateContext c) { return generate(c).proposals(); }</span>
+<span class="nc" id="L153">    @Override public Generation generate(EquationCandidateContext c) { return generate(c,c.budget().maxEvaluations()); }</span>
     @Override public Generation generate(EquationCandidateContext c,long units) {
-<span class="fc" id="L113">        return generate(c,units,EquationSearchDeadline.unlimited());</span>
+<span class="fc" id="L155">        return generate(c,units,EquationSearchDeadline.unlimited());</span>
     }
     @Override public Generation generate(EquationCandidateContext c,long units,EquationSearchDeadline deadline) {
-<span class="pc bpc" id="L116" title="3 of 8 branches missed.">        if (started || c.budget().maxCandidates()&gt;768 || units&lt;0 || units&gt;1_000_000_000_000L)</span>
-<span class="fc" id="L117">            throw new IllegalArgumentException(&quot;single run with bounded candidate count required&quot;);</span>
-<span class="fc" id="L118">        started=true;</span>
-<span class="fc" id="L119">        var blocks=new ResidualBlocks(c,sources,deadline);</span>
-<span class="fc" id="L120">        run(learned.withGenerationLimit(Math.min(120_000,units/20)),c,units/20,deadline);</span>
-<span class="fc" id="L121">        blocks.prefix(units/20-used);</span>
-<span class="fc" id="L122">        used+=blocks.used();</span>
-<span class="fc" id="L123">        long prefix=blocks.used();</span>
-<span class="fc" id="L124">        counters.put(&quot;grammar&quot;,used);</span>
-<span class="fc" id="L125">        long joint=units/4;</span>
-<span class="fc" id="L126">        long before=used;</span>
-<span class="fc" id="L127">        run(new PhaseBlockCandidates(),c,Math.min(joint,240_000),deadline);</span>
-<span class="fc" id="L128">        blocks.screen(joint-(used-before));</span>
-<span class="fc" id="L129">        used+=blocks.used()-prefix;</span>
-<span class="fc" id="L130">        counters.put(&quot;joint&quot;,used-before);</span>
-<span class="fc" id="L131">        counters.put(&quot;screened&quot;,(long)blocks.screens());</span>
-<span class="fc" id="L132">        var stages=List.&lt;EquationCandidateProvider&gt;of(new StructureReconstructionCandidates(),</span>
-<span class="fc" id="L133">                new RecursiveStructureCandidates(),NestedDecompositionCandidates.guarded(),</span>
-<span class="fc" id="L134">                NestedDecompositionCandidates.chains(7),new CoupledSubtreeCandidates(),</span>
+<span class="pc bpc" id="L158" title="3 of 8 branches missed.">        if (started || c.budget().maxCandidates()&gt;768 || units&lt;0 || units&gt;1_000_000_000_000L)</span>
+<span class="fc" id="L159">            throw new IllegalArgumentException(&quot;single run with bounded candidate count required&quot;);</span>
+<span class="fc" id="L160">        started=true;</span>
+<span class="fc" id="L161">        var blocks=new ResidualBlocks(c,sources,deadline);</span>
+<span class="fc" id="L162">        run(learned.withGenerationLimit(Math.min(120_000,units/20)),c,units/20,deadline);</span>
+<span class="fc" id="L163">        blocks.prefix(units/20-used);</span>
+<span class="fc" id="L164">        used+=blocks.used();</span>
+<span class="fc" id="L165">        long prefix=blocks.used();</span>
+<span class="fc" id="L166">        counters.put(&quot;grammar&quot;,used);</span>
+<span class="pc bpc" id="L167" title="1 of 4 branches missed.">        if (sparse &amp;&amp; !deadline.stopRequested()) {</span>
+<span class="fc" id="L168">            long available=Math.max(0,units-used);</span>
+            // Tiny responses need a second pass in rescaled coordinates.
+<span class="pc bpc" id="L170" title="1 of 2 branches missed.">            boolean damped=java.util.Arrays.stream(c.targets()).allMatch(y-&gt;Math.abs(y)&lt;1e-10);</span>
+<span class="pc bpc" id="L171" title="1 of 2 branches missed.">            var generator=new SparseEnvelope(c,Math.min(damped ? units/8 : units/12,available),deadline);</span>
+<span class="fc" id="L172">            discovered=generator.search();</span>
+<span class="fc" id="L173">            used+=generator.spent();</span>
+<span class="fc" id="L174">            sparseSpent=generator.spent();</span>
+        }
+<span class="fc" id="L176">        long joint=units/4-sparseSpent;</span>
+<span class="fc" id="L177">        long before=used;</span>
+<span class="fc" id="L178">        run(new PhaseBlockCandidates(),c,Math.min(joint,240_000),deadline);</span>
+<span class="fc" id="L179">        blocks.screen(joint-(used-before));</span>
+<span class="fc" id="L180">        used+=blocks.used()-prefix;</span>
+        // Keep stage totals additive even when the optional sparse pass shares this grant.
+<span class="fc" id="L182">        counters.put(&quot;joint&quot;,used-before+sparseSpent);</span>
+<span class="fc" id="L183">        counters.put(&quot;screened&quot;,(long)blocks.screens());</span>
+        // Compute transferable work before charging the independent signal probe.
+<span class="fc bfc" id="L185" title="All 2 branches covered.">        long slack=transfer ? units/20+joint+sparseSpent-used : 0;</span>
+        // Protect a slice for composition even when the denominator stages saturate.
+<span class="fc bfc" id="L187" title="All 2 branches covered.">        long reserve=reserveComposition ? units*9/100 : 0;</span>
+<span class="fc" id="L188">        long margin=units/200;</span>
+<span class="fc" id="L189">        ScientificFormula early=null;</span>
+<span class="fc bfc" id="L190" title="All 2 branches covered.">        if (signalAware) {</span>
+<span class="fc" id="L191">            var signal=SignalAllocation.probe(c,units,deadline);</span>
+<span class="fc" id="L192">            used+=signal.spent();</span>
+<span class="fc" id="L193">            margin-=signal.spent();</span>
+<span class="fc" id="L194">            reserve=signal.reserve();</span>
+<span class="fc" id="L195">            early=signal.exact();</span>
+<span class="fc" id="L196">            counters.put(&quot;signalWork&quot;,signal.spent());</span>
+<span class="fc" id="L197">            counters.put(&quot;signalCrossings&quot;,(long)signal.crossings());</span>
+<span class="fc bfc" id="L198" title="All 2 branches covered.">            counters.put(&quot;signalExact&quot;,early==null ? 0L : 1L);</span>
+        }
+<span class="fc bfc" id="L200" title="All 2 branches covered.">        if (inversePhase) counters.put(&quot;inverseReserve&quot;,reserve);</span>
+<span class="fc" id="L201">        recursiveStages(c,units,deadline,blocks,slack,reserve,early);</span>
+<span class="pc bpc" id="L202" title="1 of 4 branches missed.">        if (ratios &amp;&amp; !deadline.stopRequested()) {</span>
+<span class="fc" id="L203">            long available=Math.max(0,units*9/10-used+(units/200-margin));</span>
+<span class="fc" id="L204">            var shared=new SharedRatioSearch(c,available,deadline);</span>
+<span class="fc" id="L205">            var added=shared.search();</span>
+<span class="fc" id="L206">            append(&quot;shared_&quot;+shared.source(),added);</span>
+<span class="fc" id="L207">            long extra=available-shared.remaining();</span>
+<span class="fc" id="L208">            used+=extra;</span>
+<span class="fc" id="L209">            counters.put(&quot;sharedWork&quot;,extra);</span>
+<span class="fc" id="L210">            counters.put(&quot;sharedSystems&quot;,(long)shared.systems());</span>
+<span class="fc" id="L211">            counters.put(&quot;sharedRefinements&quot;,(long)shared.refinements());</span>
+<span class="fc" id="L212">            counters.put(&quot;sharedProposals&quot;,(long)added.size());</span>
+        }
+<span class="fc" id="L214">        completeSearch(c,units,deadline,margin,reserve,early);</span>
+<span class="fc bfc" id="L215" title="All 2 branches covered.">        if (discovered!=null) append(&quot;sparse_envelope&quot;,List.of(discovered));</span>
+<span class="fc" id="L216">        counters.put(&quot;proposed&quot;,(long)proposals.size());</span>
+<span class="fc bfc" id="L217" title="All 2 branches covered.">        String status=deadline.stopRequested() ? deadline.termination().name() : &quot;COMPLETED&quot;;</span>
+<span class="fc" id="L218">        return new Generation(proposals,Optional.of(new EquationGenerationEvidence(id(),&quot;adaptive/v1&quot;,status,</span>
+                EquationCandidateWorkBudget.GENERATION_UNIT,units,used,
+<span class="fc bfc" id="L220" title="All 2 branches covered.">                Map.of(&quot;reserve&quot;,profiles ? margin : units/10,&quot;sources&quot;,(long)sources.size()),counters,</span>
+<span class="fc bfc" id="L221" title="All 2 branches covered.">                status.equals(&quot;COMPLETED&quot;) ? Set.of() : Set.of(status))));</span>
+    }
+
+    private void recursiveStages(EquationCandidateContext c,long units,EquationSearchDeadline deadline,
+            ResidualBlocks blocks,long slack,long reserve,ScientificFormula early) {
+<span class="fc" id="L226">        var stages=List.&lt;EquationCandidateProvider&gt;of(new StructureReconstructionCandidates(),</span>
+<span class="fc" id="L227">                new RecursiveStructureCandidates(),NestedDecompositionCandidates.guarded(),</span>
+<span class="fc" id="L228">                NestedDecompositionCandidates.chains(7),new CoupledSubtreeCandidates(),</span>
                 new RecursiveDenominatorCandidates(),new InverseTreeCandidates(),
                 new AdaptiveInverseCandidates(),new AdaptiveBranchCandidates());
-        // Compute transferable work before charging the independent signal probe.
-<span class="fc bfc" id="L138" title="All 2 branches covered.">        long slack=transfer ? units/20+joint-used : 0;</span>
-        // Protect a slice for composition even when the denominator stages saturate.
-<span class="fc bfc" id="L140" title="All 2 branches covered.">        long reserve=reserveComposition ? units*9/100 : 0;</span>
-<span class="fc" id="L141">        long margin=units/200;</span>
-<span class="fc" id="L142">        ScientificFormula early=null;</span>
-<span class="fc bfc" id="L143" title="All 2 branches covered.">        if (signalAware) {</span>
-<span class="fc" id="L144">            var signal=SignalAllocation.probe(c,units,deadline);</span>
-<span class="fc" id="L145">            used+=signal.spent();</span>
-<span class="fc" id="L146">            margin-=signal.spent();</span>
-<span class="fc" id="L147">            reserve=signal.reserve();</span>
-<span class="fc" id="L148">            early=signal.exact();</span>
-<span class="fc" id="L149">            counters.put(&quot;signalWork&quot;,signal.spent());</span>
-<span class="fc" id="L150">            counters.put(&quot;signalCrossings&quot;,(long)signal.crossings());</span>
-<span class="pc bpc" id="L151" title="1 of 2 branches missed.">            counters.put(&quot;signalExact&quot;,early==null ? 0L : 1L);</span>
-        }
-<span class="fc bfc" id="L153" title="All 2 branches covered.">        if (inversePhase) counters.put(&quot;inverseReserve&quot;,reserve);</span>
-<span class="fc" id="L154">        ScientificFormula joined=null;</span>
-<span class="fc" id="L155">        boolean affine=false;</span>
-<span class="fc" id="L156">        long joinWork=0;</span>
-<span class="fc" id="L157">        before=used;</span>
-<span class="fc" id="L158">        long remaining=units*35/100;</span>
-<span class="fc" id="L159">        counters.put(&quot;slack&quot;,slack);</span>
-<span class="fc" id="L160">        int left=stages.size();</span>
-<span class="fc bfc" id="L161" title="All 2 branches covered.">        for (var stage:stages) {</span>
-<span class="fc" id="L162">            long start=used;</span>
-<span class="fc" id="L163">            long share=remaining/left--;</span>
-<span class="fc bfc" id="L164" title="All 2 branches covered.">            if (stage instanceof InverseTreeCandidates) {</span>
-<span class="fc" id="L165">                share+=slack;</span>
-<span class="fc" id="L166">                remaining+=slack;</span>
+<span class="fc" id="L231">        ScientificFormula joined=null;</span>
+<span class="fc" id="L232">        boolean affine=false;</span>
+<span class="fc" id="L233">        long joinWork=0;</span>
+<span class="fc" id="L234">        long before=used;</span>
+<span class="fc" id="L235">        long remaining=units*35/100;</span>
+<span class="fc" id="L236">        counters.put(&quot;slack&quot;,slack);</span>
+<span class="fc" id="L237">        int left=stages.size();</span>
+<span class="fc bfc" id="L238" title="All 2 branches covered.">        for (var stage:stages) {</span>
+<span class="fc" id="L239">            long start=used;</span>
+<span class="fc" id="L240">            long share=remaining/left--;</span>
+<span class="fc bfc" id="L241" title="All 2 branches covered.">            if (stage instanceof InverseTreeCandidates) {</span>
+<span class="fc" id="L242">                share+=slack;</span>
+<span class="fc" id="L243">                remaining+=slack;</span>
             }
             // Debit the join from the last recursive branch itself. Its unused
             // grant can still flow downstream to the denominator stages.
-<span class="pc bpc" id="L170" title="2 of 8 branches missed.">            if (stage instanceof AdaptiveBranchCandidates &amp;&amp; reversible &amp;&amp; early==null</span>
-<span class="pc bpc" id="L171" title="1 of 2 branches missed.">                    &amp;&amp; reserve==0 &amp;&amp; !deadline.stopRequested()) {</span>
-<span class="fc" id="L172">                var join=new ReversibleJoin(c,Math.min(units/25,share),deadline);</span>
-<span class="fc" id="L173">                joined=join.search();</span>
-<span class="fc" id="L174">                affine=join.affineHit();</span>
-<span class="fc" id="L175">                joinWork=join.spent();</span>
-<span class="fc" id="L176">                used+=joinWork;</span>
-<span class="fc" id="L177">                share-=joinWork;</span>
-<span class="fc" id="L178">                counters.put(&quot;joinWork&quot;,joinWork);</span>
-<span class="fc" id="L179">                counters.put(&quot;joinChecks&quot;,(long)join.checks());</span>
-<span class="fc bfc" id="L180" title="All 2 branches covered.">                counters.put(&quot;joinAdded&quot;,joined==null ? 0L : 1L);</span>
+<span class="pc bpc" id="L247" title="1 of 8 branches missed.">            if (stage instanceof AdaptiveBranchCandidates &amp;&amp; reversible &amp;&amp; early==null</span>
+<span class="pc bpc" id="L248" title="1 of 2 branches missed.">                    &amp;&amp; reserve==0 &amp;&amp; !deadline.stopRequested()) {</span>
+<span class="fc" id="L249">                var join=new ReversibleJoin(c,Math.min(units/25,share),deadline);</span>
+<span class="fc" id="L250">                joined=join.search();</span>
+<span class="fc" id="L251">                affine=join.affineHit();</span>
+<span class="fc" id="L252">                joinWork=join.spent();</span>
+<span class="fc" id="L253">                used+=joinWork;</span>
+<span class="fc" id="L254">                share-=joinWork;</span>
+<span class="fc" id="L255">                counters.put(&quot;joinWork&quot;,joinWork);</span>
+<span class="fc" id="L256">                counters.put(&quot;joinChecks&quot;,(long)join.checks());</span>
+<span class="fc bfc" id="L257" title="All 2 branches covered.">                counters.put(&quot;joinAdded&quot;,joined==null ? 0L : 1L);</span>
             }
-<span class="fc" id="L182">            run(stage,c,share,deadline);</span>
-<span class="fc" id="L183">            remaining-=used-start;</span>
-<span class="fc" id="L184">        }</span>
-<span class="fc" id="L185">        counters.put(&quot;recursive&quot;,used-before-joinWork);</span>
-<span class="fc" id="L186">        long initial=blocks.used();</span>
-<span class="fc" id="L187">        blocks.deepen(units/4);</span>
-<span class="fc" id="L188">        long deep=blocks.used()-initial;</span>
-<span class="fc" id="L189">        used+=deep;</span>
-<span class="fc" id="L190">        counters.put(&quot;deep&quot;,deep);</span>
-<span class="fc" id="L191">        counters.put(&quot;steps&quot;,(long)blocks.steps());</span>
-<span class="fc" id="L192">        counters.put(&quot;improvements&quot;,(long)blocks.improvements());</span>
-<span class="fc" id="L193">        append(&quot;residual&quot;,blocks.proposals());</span>
-<span class="pc bpc" id="L194" title="1 of 4 branches missed.">        if (joined!=null) append(affine ? &quot;reversible_affine&quot; : &quot;reversible&quot;,List.of(joined));</span>
-<span class="pc bpc" id="L195" title="1 of 4 branches missed.">        if (ratios &amp;&amp; !deadline.stopRequested()) {</span>
-<span class="fc" id="L196">            long available=Math.max(0,units*9/10-used+(units/200-margin));</span>
-<span class="fc" id="L197">            var shared=new SharedRatioSearch(c,available,deadline);</span>
-<span class="fc" id="L198">            var added=shared.search();</span>
-<span class="fc" id="L199">            append(&quot;shared_&quot;+shared.source(),added);</span>
-<span class="fc" id="L200">            long extra=available-shared.remaining();</span>
-<span class="fc" id="L201">            used+=extra;</span>
-<span class="fc" id="L202">            counters.put(&quot;sharedWork&quot;,extra);</span>
-<span class="fc" id="L203">            counters.put(&quot;sharedSystems&quot;,(long)shared.systems());</span>
-<span class="fc" id="L204">            counters.put(&quot;sharedRefinements&quot;,(long)shared.refinements());</span>
-<span class="fc" id="L205">            counters.put(&quot;sharedProposals&quot;,(long)added.size());</span>
-        }
-<span class="fc" id="L207">        completeSearch(c,units,deadline,margin,reserve,early);</span>
-<span class="fc" id="L208">        counters.put(&quot;proposed&quot;,(long)proposals.size());</span>
-<span class="fc bfc" id="L209" title="All 2 branches covered.">        String status=deadline.stopRequested() ? deadline.termination().name() : &quot;COMPLETED&quot;;</span>
-<span class="fc" id="L210">        return new Generation(proposals,Optional.of(new EquationGenerationEvidence(id(),&quot;adaptive/v1&quot;,status,</span>
-                EquationCandidateWorkBudget.GENERATION_UNIT,units,used,
-<span class="fc bfc" id="L212" title="All 2 branches covered.">                Map.of(&quot;reserve&quot;,profiles ? margin : units/10,&quot;sources&quot;,(long)sources.size()),counters,</span>
-<span class="fc bfc" id="L213" title="All 2 branches covered.">                status.equals(&quot;COMPLETED&quot;) ? Set.of() : Set.of(status))));</span>
-    }
+<span class="fc bfc" id="L259" title="All 8 branches covered.">            if (robust &amp;&amp; stage instanceof AdaptiveBranchCandidates &amp;&amp; joined == null &amp;&amp; early == null) {</span>
+<span class="fc" id="L260">                var fit = RobustInverse.search(c, Math.min(share, units/40), deadline);</span>
+<span class="fc" id="L261">                used += fit.work();</span>
+<span class="fc" id="L262">                share -= fit.work();</span>
+<span class="fc" id="L263">                counters.put(&quot;robustWork&quot;, fit.work());</span>
+<span class="pc bpc" id="L264" title="1 of 2 branches missed.">                if (fit.formula() != null) append(&quot;robust_inverse&quot;, List.of(fit.formula()));</span>
+            }
+<span class="fc" id="L266">            run(stage,c,share,deadline);</span>
+<span class="fc" id="L267">            remaining-=used-start;</span>
+<span class="fc" id="L268">        }</span>
+<span class="fc" id="L269">        counters.put(&quot;recursive&quot;,used-before-joinWork);</span>
+<span class="fc" id="L270">        long initial=blocks.used();</span>
+<span class="fc" id="L271">        blocks.deepen(units/4);</span>
+<span class="fc" id="L272">        long deep=blocks.used()-initial;</span>
+<span class="fc" id="L273">        used+=deep;</span>
+<span class="fc" id="L274">        counters.put(&quot;deep&quot;,deep);</span>
+<span class="fc" id="L275">        counters.put(&quot;steps&quot;,(long)blocks.steps());</span>
+<span class="fc" id="L276">        counters.put(&quot;improvements&quot;,(long)blocks.improvements());</span>
+<span class="fc" id="L277">        append(&quot;residual&quot;,blocks.proposals());</span>
+<span class="pc bpc" id="L278" title="1 of 4 branches missed.">        if (joined!=null) append(affine ? &quot;reversible_affine&quot; : &quot;reversible&quot;,List.of(joined));</span>
+<span class="fc" id="L279">    }</span>
+
     private void run(EquationCandidateProvider provider,EquationCandidateContext c,long grant,EquationSearchDeadline deadline) {
-<span class="fc bfc" id="L216" title="All 4 branches covered.">        if (grant==0 || deadline.stopRequested()) return;</span>
-<span class="fc" id="L217">        var output=provider.generate(c,grant,deadline);</span>
-<span class="fc" id="L218">        var evidence=output.evidence().orElseThrow();</span>
-<span class="pc bpc" id="L219" title="2 of 4 branches missed.">        if (evidence.consumedUnits()&gt;grant || !EquationCandidateWorkBudget.GENERATION_UNIT.equals(evidence.unit()))</span>
-<span class="nc" id="L220">            throw new IllegalStateException(&quot;generation ledger&quot;);</span>
-<span class="fc" id="L221">        used+=evidence.consumedUnits();</span>
-<span class="fc" id="L222">        counters.put(&quot;stage&quot;+counters.size(),evidence.consumedUnits());</span>
-<span class="fc" id="L223">        append(provider.id(),output.proposals());</span>
-<span class="fc" id="L224">    }</span>
+<span class="fc bfc" id="L282" title="All 4 branches covered.">        if (grant==0 || deadline.stopRequested()) return;</span>
+<span class="fc" id="L283">        var output=provider.generate(c,grant,deadline);</span>
+<span class="fc" id="L284">        var evidence=output.evidence().orElseThrow();</span>
+<span class="pc bpc" id="L285" title="2 of 4 branches missed.">        if (evidence.consumedUnits()&gt;grant || !EquationCandidateWorkBudget.GENERATION_UNIT.equals(evidence.unit()))</span>
+<span class="nc" id="L286">            throw new IllegalStateException(&quot;generation ledger&quot;);</span>
+<span class="fc" id="L287">        used+=evidence.consumedUnits();</span>
+<span class="fc" id="L288">        counters.put(&quot;stage&quot;+counters.size(),evidence.consumedUnits());</span>
+<span class="fc" id="L289">        append(provider.id(),output.proposals());</span>
+<span class="fc" id="L290">    }</span>
     private void append(String id,List&lt;ScientificFormula&gt; list) {
-<span class="fc" id="L226">        proposals.addAll(list);</span>
-<span class="fc bfc" id="L227" title="All 2 branches covered.">        for (int i=0;i&lt;list.size();i++) origins.add(id);</span>
-<span class="fc" id="L228">    }</span>
+<span class="fc" id="L292">        proposals.addAll(list);</span>
+<span class="fc bfc" id="L293" title="All 2 branches covered.">        for (int i=0;i&lt;list.size();i++) origins.add(id);</span>
+<span class="fc" id="L294">    }</span>
     Optional&lt;EquationModel&gt; original(ScientificFormula proposal, double[][] x, double[] y,
                                      EquationCandidateBudget budget, FormulaSearchWork work) {
-<span class="pc bpc" id="L231" title="1 of 4 branches missed.">        if (!preserve || work.stopped()) return Optional.empty();</span>
-<span class="fc" id="L232">        var assessment=ScientificFormulaFit.assessStructure(proposal,x[0].length,x.length,budget);</span>
-<span class="pc bpc" id="L233" title="1 of 2 branches missed.">        if (!assessment.eligible()) return Optional.empty();</span>
-<span class="fc" id="L234">        int nodes=FormulaTreeOps.nodes(proposal.tree());</span>
-<span class="fc bfc" id="L235" title="All 2 branches covered.">        for (int i=0;i&lt;y.length;i++) {</span>
-<span class="pc bpc" id="L236" title="1 of 2 branches missed.">            if (!work.evaluate(nodes)) return Optional.empty();</span>
-<span class="fc" id="L237">            double error=Math.abs(proposal.applyAsDouble(x[i])-y[i]);</span>
-<span class="pc bpc" id="L238" title="2 of 6 branches missed.">            if (!Double.isFinite(error) || (proposal!=profiled &amp;&amp; error&gt;1e-8+1e-6*Math.abs(y[i]))) return Optional.empty();</span>
+<span class="pc bpc" id="L297" title="1 of 4 branches missed.">        if (!preserve || work.stopped()) return Optional.empty();</span>
+<span class="fc" id="L298">        var assessment=ScientificFormulaFit.assessStructure(proposal,x[0].length,x.length,budget);</span>
+<span class="pc bpc" id="L299" title="1 of 2 branches missed.">        if (!assessment.eligible()) return Optional.empty();</span>
+<span class="fc" id="L300">        int nodes=FormulaTreeOps.nodes(proposal.tree());</span>
+<span class="fc bfc" id="L301" title="All 2 branches covered.">        for (int i=0;i&lt;y.length;i++) {</span>
+<span class="pc bpc" id="L302" title="1 of 2 branches missed.">            if (!work.evaluate(nodes)) return Optional.empty();</span>
+<span class="fc" id="L303">            double error=Math.abs(proposal.applyAsDouble(x[i])-y[i]);</span>
+<span class="pc bpc" id="L304" title="2 of 6 branches missed.">            if (!Double.isFinite(error) || (proposal!=profiled &amp;&amp; error&gt;1e-8+1e-6*Math.abs(y[i]))) return Optional.empty();</span>
         }
-<span class="pc bpc" id="L240" title="1 of 2 branches missed.">        if (!work.candidate()) return Optional.empty();</span>
-<span class="fc" id="L241">        int parameters=assessment.parameterCount();</span>
-<span class="fc" id="L242">        var model=new EquationModel(&quot;original_portfolio_v1&quot;,proposal.expression(),</span>
-<span class="fc" id="L243">                Math.max(1,proposal.operationCount()+parameters),parameters,proposal);</span>
-<span class="fc" id="L244">        originals.put(proposal,model);</span>
-<span class="fc" id="L245">        return Optional.of(model);</span>
+<span class="pc bpc" id="L306" title="1 of 2 branches missed.">        if (!work.candidate()) return Optional.empty();</span>
+<span class="fc" id="L307">        int parameters=assessment.parameterCount();</span>
+<span class="fc" id="L308">        var model=new EquationModel(&quot;original_portfolio_v1&quot;,proposal.expression(),</span>
+<span class="fc" id="L309">                Math.max(1,proposal.operationCount()+parameters),parameters,proposal);</span>
+<span class="fc" id="L310">        originals.put(proposal,model);</span>
+<span class="fc" id="L311">        return Optional.of(model);</span>
     }
 
-<span class="nc" id="L248">    void skipped(int index,String reason) { skipped.put(index,reason); }</span>
+<span class="nc" id="L314">    void skipped(int index,String reason) { skipped.put(index,reason); }</span>
 
-<span class="fc" id="L250">    @Override public void observe(EquationCandidateFeedback feedback) { fits.put(feedback.proposal(),feedback.fit()); }</span>
+<span class="fc" id="L316">    @Override public void observe(EquationCandidateFeedback feedback) { fits.put(feedback.proposal(),feedback.fit()); }</span>
 
-<span class="fc" id="L252">    public record Path(int index,String source,ScientificFormula proposal,String fitStatus,</span>
+<span class="fc" id="L318">    public record Path(int index,String source,ScientificFormula proposal,String fitStatus,</span>
                        Optional&lt;EquationModel&gt; fitted,int rank,boolean retained,boolean selected,
                        int originalRank,boolean originalRetained,boolean originalSelected) {}
-<span class="nc" id="L255">    public record Variant(int proposalIndex,boolean original,int rank,boolean retained,boolean selected) {}</span>
+<span class="nc" id="L321">    public record Variant(int proposalIndex,boolean original,int rank,boolean retained,boolean selected) {}</span>
 
     /** Trace decimal simplifications separately. They do not inherit their parent's rank or selection. */
     public List&lt;Variant&gt; variants(EquationSearchResult result,FamilyShortlist view) {
-<span class="nc" id="L259">        var ranks=new java.util.IdentityHashMap&lt;EquationModel,Integer&gt;();</span>
-<span class="nc" id="L260">        int rank=0;</span>
-<span class="nc bnc" id="L261" title="All 2 branches missed.">        for (var entry:result.ranked()) ranks.put(entry.model(),++rank);</span>
-<span class="nc" id="L262">        var variants=new ArrayList&lt;Variant&gt;();</span>
-<span class="nc bnc" id="L263" title="All 2 branches missed.">        for (var path:paths(result,view)) {</span>
-<span class="nc bnc" id="L264" title="All 4 branches missed.">            if (path.rank()==0 &amp;&amp; path.originalRank()==0) continue;</span>
-<span class="nc bnc" id="L265" title="All 2 branches missed.">            for (var pair:result.coefficientComparisons()) {</span>
-<span class="nc" id="L266">                var parent=pair.unrestricted().model();</span>
-<span class="nc" id="L267">                var child=pair.restricted().model();</span>
-<span class="nc bnc" id="L268" title="All 2 branches missed.">                boolean original=parent==originals.get(path.proposal());</span>
-<span class="nc bnc" id="L269" title="All 4 branches missed.">                if (original || parent==path.fitted().orElse(null)) {</span>
-<span class="nc" id="L270">                    variants.add(new Variant(path.index(),original,ranks.get(child),</span>
-<span class="nc bnc" id="L271" title="All 4 branches missed.">                            view.entries().stream().anyMatch(r-&gt;r.model()==child),view.selected().model()==child));</span>
+<span class="nc" id="L325">        var ranks=new java.util.IdentityHashMap&lt;EquationModel,Integer&gt;();</span>
+<span class="nc" id="L326">        int rank=0;</span>
+<span class="nc bnc" id="L327" title="All 2 branches missed.">        for (var entry:result.ranked()) ranks.put(entry.model(),++rank);</span>
+<span class="nc" id="L328">        var variants=new ArrayList&lt;Variant&gt;();</span>
+<span class="nc bnc" id="L329" title="All 2 branches missed.">        for (var path:paths(result,view)) {</span>
+<span class="nc bnc" id="L330" title="All 4 branches missed.">            if (path.rank()==0 &amp;&amp; path.originalRank()==0) continue;</span>
+<span class="nc bnc" id="L331" title="All 2 branches missed.">            for (var pair:result.coefficientComparisons()) {</span>
+<span class="nc" id="L332">                var parent=pair.unrestricted().model();</span>
+<span class="nc" id="L333">                var child=pair.restricted().model();</span>
+<span class="nc bnc" id="L334" title="All 2 branches missed.">                boolean original=parent==originals.get(path.proposal());</span>
+<span class="nc bnc" id="L335" title="All 4 branches missed.">                if (original || parent==path.fitted().orElse(null)) {</span>
+<span class="nc" id="L336">                    variants.add(new Variant(path.index(),original,ranks.get(child),</span>
+<span class="nc bnc" id="L337" title="All 4 branches missed.">                            view.entries().stream().anyMatch(r-&gt;r.model()==child),view.selected().model()==child));</span>
                 }
-<span class="nc" id="L273">            }</span>
-<span class="nc" id="L274">        }</span>
-<span class="nc" id="L275">        return List.copyOf(variants);</span>
+<span class="nc" id="L339">            }</span>
+<span class="nc" id="L340">        }</span>
+<span class="nc" id="L341">        return List.copyOf(variants);</span>
     }
 
     /** Resolve identity against the actual validated models, never by approximate expression matching. */
     public List&lt;Path&gt; paths(EquationSearchResult result,FamilyShortlist view) {
-<span class="fc" id="L280">        var ranks=new java.util.IdentityHashMap&lt;EquationModel,Integer&gt;();</span>
-<span class="fc" id="L281">        int rank=0;</span>
-<span class="fc bfc" id="L282" title="All 2 branches covered.">        for (var entry:result.ranked()) ranks.put(entry.model(),++rank);</span>
-<span class="fc" id="L283">        var paths=new ArrayList&lt;Path&gt;();</span>
-<span class="fc" id="L284">        var seen=new java.util.HashSet&lt;de.regelsuche.ast.Expr&gt;();</span>
-<span class="fc bfc" id="L285" title="All 2 branches covered.">        for (int i=0;i&lt;proposals.size();i++) {</span>
-<span class="fc" id="L286">            var proposal=proposals.get(i);</span>
-<span class="pc bpc" id="L287" title="1 of 2 branches missed.">            boolean duplicate=!seen.add(proposal.tree());</span>
-<span class="pc bpc" id="L288" title="1 of 2 branches missed.">            var fit=duplicate ? null : fits.get(proposal);</span>
-<span class="pc bpc" id="L289" title="1 of 2 branches missed.">            var model=fit==null ? Optional.&lt;EquationModel&gt;empty() : fit.model();</span>
-<span class="fc" id="L290">            var value=model.orElse(null);</span>
-<span class="pc bpc" id="L291" title="2 of 4 branches missed.">            String status=duplicate ? &quot;DUPLICATE&quot; : fit==null ? skipped.getOrDefault(i,&quot;NOT_ATTEMPTED&quot;) : fit.status().name();</span>
-<span class="pc bpc" id="L292" title="1 of 2 branches missed.">            var original=duplicate ? null : originals.get(proposal);</span>
-<span class="fc" id="L293">            paths.add(new Path(i,origins.get(i),proposal,status,model,ranks.getOrDefault(value,0),</span>
-<span class="fc bfc" id="L294" title="All 4 branches covered.">                    view.entries().stream().anyMatch(r-&gt;r.model()==value),view.selected().model()==value,</span>
-<span class="pc bpc" id="L295" title="1 of 2 branches missed.">                    ranks.getOrDefault(original,0),view.entries().stream().anyMatch(r-&gt;r.model()==original),</span>
-<span class="pc bpc" id="L296" title="1 of 2 branches missed.">                    view.selected().model()==original));</span>
+<span class="fc" id="L346">        var ranks=new java.util.IdentityHashMap&lt;EquationModel,Integer&gt;();</span>
+<span class="fc" id="L347">        int rank=0;</span>
+<span class="fc bfc" id="L348" title="All 2 branches covered.">        for (var entry:result.ranked()) ranks.put(entry.model(),++rank);</span>
+<span class="fc" id="L349">        var paths=new ArrayList&lt;Path&gt;();</span>
+<span class="fc" id="L350">        var seen=new java.util.HashSet&lt;de.regelsuche.ast.Expr&gt;();</span>
+<span class="fc bfc" id="L351" title="All 2 branches covered.">        for (int i=0;i&lt;proposals.size();i++) {</span>
+<span class="fc" id="L352">            var proposal=proposals.get(i);</span>
+<span class="pc bpc" id="L353" title="1 of 2 branches missed.">            boolean duplicate=!seen.add(proposal.tree());</span>
+<span class="pc bpc" id="L354" title="1 of 2 branches missed.">            var fit=duplicate ? null : fits.get(proposal);</span>
+<span class="pc bpc" id="L355" title="1 of 2 branches missed.">            var model=fit==null ? Optional.&lt;EquationModel&gt;empty() : fit.model();</span>
+<span class="fc" id="L356">            var value=model.orElse(null);</span>
+<span class="pc bpc" id="L357" title="2 of 4 branches missed.">            String status=duplicate ? &quot;DUPLICATE&quot; : fit==null ? skipped.getOrDefault(i,&quot;NOT_ATTEMPTED&quot;) : fit.status().name();</span>
+<span class="pc bpc" id="L358" title="1 of 2 branches missed.">            var original=duplicate ? null : originals.get(proposal);</span>
+<span class="fc" id="L359">            paths.add(new Path(i,origins.get(i),proposal,status,model,ranks.getOrDefault(value,0),</span>
+<span class="fc bfc" id="L360" title="All 4 branches covered.">                    view.entries().stream().anyMatch(r-&gt;r.model()==value),view.selected().model()==value,</span>
+<span class="pc bpc" id="L361" title="1 of 2 branches missed.">                    ranks.getOrDefault(original,0),view.entries().stream().anyMatch(r-&gt;r.model()==original),</span>
+<span class="pc bpc" id="L362" title="1 of 2 branches missed.">                    view.selected().model()==original));</span>
         }
-<span class="fc" id="L298">        return List.copyOf(paths);</span>
+<span class="fc" id="L364">        return List.copyOf(paths);</span>
     }
 
     private void completeSearch(EquationCandidateContext c,long units,EquationSearchDeadline deadline,
             long margin,long reserve,ScientificFormula early) {
-<span class="pc bpc" id="L303" title="1 of 4 branches missed.">        if (profiles &amp;&amp; !deadline.stopRequested()) {</span>
-<span class="fc" id="L304">            var stage=new ProfiledRatios(c,Math.min(4_000_000L,Math.max(0,units-used-margin-reserve)),deadline);</span>
-<span class="fc" id="L305">            var extra=stage.search();</span>
-<span class="fc bfc" id="L306" title="All 2 branches covered.">            if (!extra.isEmpty()) profiled=extra.getFirst();</span>
-<span class="fc" id="L307">            append(&quot;profile_&quot;+stage.kind(),extra);</span>
-<span class="fc" id="L308">            used+=stage.used();</span>
-<span class="fc" id="L309">            counters.put(&quot;profileWork&quot;,stage.used());</span>
-<span class="fc" id="L310">            counters.put(&quot;profileTrials&quot;,(long)stage.trials());</span>
-<span class="fc" id="L311">            counters.put(&quot;profileRefinements&quot;,(long)stage.refinements());</span>
-<span class="fc" id="L312">            counters.put(&quot;profileAdded&quot;,(long)extra.size());</span>
-<span class="fc" id="L313">            counters.put(&quot;profileRobust&quot;,(long)stage.robust());</span>
-<span class="fc" id="L314">            counters.put(&quot;profileRecursive&quot;,(long)stage.recursive());</span>
-<span class="fc bfc" id="L315" title="All 2 branches covered.">            counters.put(&quot;profileWeighted&quot;,stage.robustWinner()?1L:0L);</span>
+<span class="pc bpc" id="L369" title="1 of 4 branches missed.">        if (profiles &amp;&amp; !deadline.stopRequested()) {</span>
+<span class="fc" id="L370">            var stage=new ProfiledRatios(c,Math.min(4_000_000L,Math.max(0,units-used-margin-reserve)),deadline);</span>
+<span class="fc" id="L371">            var extra=stage.search();</span>
+<span class="fc bfc" id="L372" title="All 2 branches covered.">            if (!extra.isEmpty()) profiled=extra.getFirst();</span>
+<span class="fc" id="L373">            append(&quot;profile_&quot;+stage.kind(),extra);</span>
+<span class="fc" id="L374">            used+=stage.used();</span>
+<span class="fc" id="L375">            counters.put(&quot;profileWork&quot;,stage.used());</span>
+<span class="fc" id="L376">            counters.put(&quot;profileTrials&quot;,(long)stage.trials());</span>
+<span class="fc" id="L377">            counters.put(&quot;profileRefinements&quot;,(long)stage.refinements());</span>
+<span class="fc" id="L378">            counters.put(&quot;profileAdded&quot;,(long)extra.size());</span>
+<span class="fc" id="L379">            counters.put(&quot;profileRobust&quot;,(long)stage.robust());</span>
+<span class="fc" id="L380">            counters.put(&quot;profileRecursive&quot;,(long)stage.recursive());</span>
+<span class="fc bfc" id="L381" title="All 2 branches covered.">            counters.put(&quot;profileWeighted&quot;,stage.robustWinner()?1L:0L);</span>
         }
-<span class="pc bpc" id="L317" title="1 of 4 branches missed.">        if (linked &amp;&amp; !deadline.stopRequested()) {</span>
-<span class="fc" id="L318">            var stage=new LinkedDenominators(c,Math.max(0,units-used-margin-reserve),deadline);</span>
-<span class="fc" id="L319">            var extra=stage.search();</span>
-<span class="fc" id="L320">            append(&quot;linked_&quot;+stage.kind(),extra);</span>
-<span class="fc" id="L321">            used+=stage.used();</span>
-<span class="fc" id="L322">            counters.put(&quot;linkedWork&quot;,stage.used());</span>
-<span class="fc" id="L323">            counters.put(&quot;linkedTrials&quot;,(long)stage.trials());</span>
-<span class="fc" id="L324">            counters.put(&quot;linkedChecks&quot;,(long)stage.checks());</span>
-<span class="fc" id="L325">            counters.put(&quot;linkedAdded&quot;,(long)extra.size());</span>
-<span class="fc" id="L326">            counters.put(&quot;linkedRejected&quot;,(long)stage.rejected());</span>
+<span class="pc bpc" id="L383" title="1 of 4 branches missed.">        if (linked &amp;&amp; !deadline.stopRequested()) {</span>
+<span class="fc" id="L384">            var stage=new LinkedDenominators(c,Math.max(0,units-used-margin-reserve),deadline);</span>
+<span class="fc" id="L385">            var extra=stage.search();</span>
+<span class="fc" id="L386">            append(&quot;linked_&quot;+stage.kind(),extra);</span>
+<span class="fc" id="L387">            used+=stage.used();</span>
+<span class="fc" id="L388">            counters.put(&quot;linkedWork&quot;,stage.used());</span>
+<span class="fc" id="L389">            counters.put(&quot;linkedTrials&quot;,(long)stage.trials());</span>
+<span class="fc" id="L390">            counters.put(&quot;linkedChecks&quot;,(long)stage.checks());</span>
+<span class="fc" id="L391">            counters.put(&quot;linkedAdded&quot;,(long)extra.size());</span>
+<span class="fc" id="L392">            counters.put(&quot;linkedRejected&quot;,(long)stage.rejected());</span>
         }
-<span class="pc bpc" id="L328" title="1 of 4 branches missed.">        if (fm &amp;&amp; !deadline.stopRequested()) {</span>
-<span class="fc" id="L329">            var stage=new FrequencyModulationCandidates().generate(c,Math.max(0,units-used-margin-reserve),deadline);</span>
-<span class="fc" id="L330">            var info=stage.evidence().orElseThrow();</span>
-<span class="fc" id="L331">            used+=info.consumedUnits();</span>
-<span class="fc" id="L332">            append(&quot;fm_&quot;+info.counters().get(&quot;modes&quot;),stage.proposals());</span>
-<span class="fc" id="L333">            counters.put(&quot;fmWork&quot;,info.consumedUnits());</span>
-<span class="fc" id="L334">            counters.put(&quot;fmAdded&quot;,(long)stage.proposals().size());</span>
-<span class="fc" id="L335">            info.counters().forEach((name,value)-&gt;counters.put(&quot;fm&quot;+name,value));</span>
+<span class="pc bpc" id="L394" title="1 of 4 branches missed.">        if (fm &amp;&amp; !deadline.stopRequested()) {</span>
+<span class="fc" id="L395">            var stage=new FrequencyModulationCandidates().generate(c,Math.max(0,units-used-margin-reserve),deadline);</span>
+<span class="fc" id="L396">            var info=stage.evidence().orElseThrow();</span>
+<span class="fc" id="L397">            used+=info.consumedUnits();</span>
+<span class="fc" id="L398">            append(&quot;fm_&quot;+info.counters().get(&quot;modes&quot;),stage.proposals());</span>
+<span class="fc" id="L399">            counters.put(&quot;fmWork&quot;,info.consumedUnits());</span>
+<span class="fc" id="L400">            counters.put(&quot;fmAdded&quot;,(long)stage.proposals().size());</span>
+<span class="fc" id="L401">            info.counters().forEach((name,value)-&gt;counters.put(&quot;fm&quot;+name,value));</span>
         }
-<span class="pc bpc" id="L337" title="3 of 4 branches missed.">        if (early!=null &amp;&amp; !deadline.stopRequested()) {</span>
-<span class="nc" id="L338">            append(&quot;fm_inverse&quot;,List.of(early));</span>
-<span class="nc" id="L339">            counters.put(&quot;inverseWork&quot;,0L);</span>
-<span class="nc" id="L340">            counters.put(&quot;invadded&quot;,1L);</span>
-<span class="pc bpc" id="L341" title="1 of 4 branches missed.">        } else if (inversePhase &amp;&amp; !deadline.stopRequested()) {</span>
-<span class="fc" id="L342">            long grant=Math.max(0,units-used-margin);</span>
-<span class="fc" id="L343">            var extra=new InverseCompositionCandidates().generate(c,grant,deadline);</span>
-<span class="fc" id="L344">            var info=extra.evidence().orElseThrow();</span>
-<span class="fc" id="L345">            used+=info.consumedUnits();</span>
-<span class="fc" id="L346">            counters.put(&quot;inverseWork&quot;,info.consumedUnits());</span>
-<span class="fc" id="L347">            info.counters().forEach((key,value)-&gt;counters.put(&quot;inv&quot;+key,value));</span>
-<span class="fc" id="L348">            append(&quot;fm_inverse&quot;,extra.proposals());</span>
+<span class="pc bpc" id="L403" title="1 of 4 branches missed.">        if (early!=null &amp;&amp; !deadline.stopRequested()) {</span>
+<span class="fc" id="L404">            append(&quot;fm_inverse&quot;,List.of(early));</span>
+<span class="fc" id="L405">            counters.put(&quot;inverseWork&quot;,0L);</span>
+<span class="fc" id="L406">            counters.put(&quot;invadded&quot;,1L);</span>
+<span class="pc bpc" id="L407" title="1 of 4 branches missed.">        } else if (inversePhase &amp;&amp; !deadline.stopRequested()) {</span>
+<span class="fc" id="L408">            long grant=Math.max(0,units-used-margin);</span>
+<span class="fc" id="L409">            var extra=new InverseCompositionCandidates().generate(c,grant,deadline);</span>
+<span class="fc" id="L410">            var info=extra.evidence().orElseThrow();</span>
+<span class="fc" id="L411">            used+=info.consumedUnits();</span>
+<span class="fc" id="L412">            counters.put(&quot;inverseWork&quot;,info.consumedUnits());</span>
+<span class="fc" id="L413">            info.counters().forEach((key,value)-&gt;counters.put(&quot;inv&quot;+key,value));</span>
+<span class="fc" id="L414">            append(&quot;fm_inverse&quot;,extra.proposals());</span>
         }
-<span class="fc" id="L350">    }</span>
+<span class="fc" id="L416">    }</span>
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

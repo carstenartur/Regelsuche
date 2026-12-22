@@ -1,0 +1,85 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../../jacoco-resources/report.gif" type="image/gif"/><title>RobustInverse.java</title><link rel="stylesheet" href="../../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../../index.html" class="el_report">Regelsuche Coverage</a> &gt; <a href="../index.html" class="el_bundle">regelsuche-math-algorithms</a> &gt; <a href="index.source.html" class="el_package">de.regelsuche.math.algorithms.scientific</a> &gt; <span class="el_source">RobustInverse.java</span></div><h1>RobustInverse.java</h1><pre class="source lang-java linenums">package de.regelsuche.math.algorithms.scientific;
+
+import java.util.Arrays;
+import java.util.function.DoubleUnaryOperator;
+import java.util.function.UnaryOperator;
+
+/** Invert an outer response, fit its affine argument with Huber weights,
+ * then rank candidates in the original measurement units on withheld rows. */
+<span class="nc" id="L9">final class RobustInverse {</span>
+<span class="fc" id="L10">    private record Response(DoubleUnaryOperator inverse, UnaryOperator&lt;ScientificFormula&gt; forward) {}</span>
+<span class="fc" id="L11">    private static final Response[] RESPONSES = {</span>
+<span class="fc" id="L12">        new Response(v -&gt; v, f -&gt; f),</span>
+<span class="fc" id="L13">        new Response(v -&gt; 1/v, f -&gt; ScientificFormula.literal(1).divide(f)),</span>
+        new Response(Math::log, ScientificFormula::exp),
+        new Response(Math::exp, ScientificFormula::log),
+        new Response(Math::tan, ScientificFormula::atan)
+    };
+
+<span class="fc" id="L19">    record Result(ScientificFormula formula, long work) {}</span>
+
+    static Result search(EquationCandidateContext context, long limit, EquationSearchDeadline deadline) {
+<span class="fc" id="L22">        double[][] x = context.measurements();</span>
+<span class="fc" id="L23">        double[] y = context.targets();</span>
+<span class="fc" id="L24">        int n = y.length;</span>
+<span class="fc" id="L25">        long cost = 64L * n;</span>
+<span class="fc" id="L26">        long used = 0;</span>
+<span class="fc" id="L27">        double best = Double.POSITIVE_INFINITY;</span>
+<span class="fc" id="L28">        ScientificFormula winner = null;</span>
+<span class="pc bpc" id="L29" title="1 of 2 branches missed.">        if (n &lt; 20) return new Result(null, 0);</span>
+<span class="fc bfc" id="L30" title="All 2 branches covered.">        for (int j = 0; j &lt; x[0].length; j++) {</span>
+<span class="fc" id="L31">            var v = ScientificFormula.input(j);</span>
+<span class="fc bfc" id="L32" title="All 2 branches covered.">            for (var term : new ScientificFormula[]{v, v.sin(), v.cos(), v.multiply(v), v.log(), v.sqrt()}) {</span>
+<span class="fc bfc" id="L33" title="All 2 branches covered.">                for (Response outer : RESPONSES) {</span>
+<span class="pc bpc" id="L34" title="1 of 4 branches missed.">                    if (cost &gt; limit-used || deadline.stopRequested()) return new Result(winner, used);</span>
+<span class="fc" id="L35">                    used += cost;</span>
+<span class="fc" id="L36">                    var fit = fit(term, outer, x, y);</span>
+<span class="fc bfc" id="L37" title="All 2 branches covered.">                    if (fit == null) continue;</span>
+<span class="fc" id="L38">                    double error = 0, scale = 0;</span>
+<span class="fc bfc" id="L39" title="All 2 branches covered.">                    for (int i = 0; i &lt; n; i += 5) {</span>
+<span class="fc" id="L40">                        error += Math.abs(y[i]-fit.applyAsDouble(x[i]));</span>
+<span class="fc" id="L41">                        scale += Math.abs(y[i]);</span>
+                    }
+<span class="pc bpc" id="L43" title="1 of 6 branches missed.">                    if (Double.isFinite(scale) &amp;&amp; error &lt; 0.1*scale &amp;&amp; error &lt; best) {</span>
+<span class="fc" id="L44">                        best = error;</span>
+<span class="fc" id="L45">                        winner = fit;</span>
+                    }
+                }
+            }
+        }
+<span class="fc" id="L50">        return new Result(winner, used);</span>
+    }
+
+    private static ScientificFormula fit(ScientificFormula term, Response outer, double[][] x, double[] y) {
+<span class="fc" id="L54">        int n = y.length - (y.length+4)/5;</span>
+<span class="fc" id="L55">        double[] a = new double[n], b = new double[n], residual = new double[n];</span>
+<span class="fc bfc" id="L56" title="All 2 branches covered.">        for (int i = 0, k = 0; i &lt; y.length; i++) {</span>
+<span class="fc bfc" id="L57" title="All 2 branches covered.">            if (i%5 == 0) continue;</span>
+<span class="fc" id="L58">            a[k] = term.applyAsDouble(x[i]);</span>
+<span class="fc" id="L59">            b[k] = outer.inverse.applyAsDouble(y[i]);</span>
+<span class="pc bpc" id="L60" title="1 of 4 branches missed.">            if (!Double.isFinite(a[k]) || !Double.isFinite(b[k])) return null;</span>
+<span class="fc" id="L61">            k++;</span>
+        }
+<span class="fc" id="L63">        double slope = 0, offset = 0, cutoff = Double.POSITIVE_INFINITY;</span>
+<span class="fc bfc" id="L64" title="All 2 branches covered.">        for (int step = 0; step &lt; 5; step++) {</span>
+<span class="fc" id="L65">            double sum = 0, mx = 0, my = 0, xx = 0, xy = 0;</span>
+<span class="fc bfc" id="L66" title="All 2 branches covered.">            for (int i = 0; i &lt; n; i++) {</span>
+<span class="fc" id="L67">                double w = Math.min(1, cutoff/Math.max(1e-15, Math.abs(b[i]-offset-slope*a[i])));</span>
+<span class="fc" id="L68">                sum += w;</span>
+<span class="fc" id="L69">                double dx = a[i]-mx;</span>
+<span class="fc" id="L70">                mx += dx*w/sum;</span>
+<span class="fc" id="L71">                my += (b[i]-my)*w/sum;</span>
+<span class="fc" id="L72">                xx += w*dx*(a[i]-mx);</span>
+<span class="fc" id="L73">                xy += w*dx*(b[i]-my);</span>
+            }
+<span class="fc" id="L75">            slope = xy/xx;</span>
+<span class="fc" id="L76">            offset = my-slope*mx;</span>
+<span class="pc bpc" id="L77" title="2 of 4 branches missed.">            if (!Double.isFinite(slope) || !Double.isFinite(offset)) return null;</span>
+<span class="fc bfc" id="L78" title="All 2 branches covered.">            for (int i = 0; i &lt; n; i++) residual[i] = Math.abs(b[i]-offset-slope*a[i]);</span>
+<span class="fc" id="L79">            Arrays.sort(residual);</span>
+<span class="fc" id="L80">            cutoff = Math.max(1e-14, 2*residual[n/2]);</span>
+        }
+<span class="fc" id="L82">        return outer.forward.apply(term.multiply(ScientificFormula.literal(slope)).add(ScientificFormula.literal(offset)));</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

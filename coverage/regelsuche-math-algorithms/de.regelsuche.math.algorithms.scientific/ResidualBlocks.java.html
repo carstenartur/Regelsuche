@@ -111,7 +111,7 @@ public final class ResidualBlocks {
 <span class="fc bfc" id="L111" title="All 2 branches covered.">            if (!pay(12L*y.length)) break;</span>
 <span class="fc" id="L112">            var u=values(a);</span>
 <span class="fc" id="L113">            var p=CenteredLeastSquares.solveUncenteredFullRank(new double[][]{ones(),u.clone()},y.clone());</span>
-<span class="pc bpc" id="L114" title="2 of 4 branches missed.">            if (p==null || !Double.isFinite(p[1])) continue;</span>
+<span class="pc bpc" id="L114" title="1 of 4 branches missed.">            if (p==null || !Double.isFinite(p[1])) continue;</span>
 <span class="fc" id="L115">            double[] residual=new double[y.length];</span>
 <span class="fc" id="L116">            double base=0;</span>
 <span class="fc bfc" id="L117" title="All 2 branches covered.">            for (int i=0;i&lt;y.length;i++) {</span>
@@ -126,7 +126,7 @@ public final class ResidualBlocks {
 <span class="fc bfc" id="L126" title="All 2 branches covered.">                if (!pay(12L*y.length)) return;</span>
 <span class="fc" id="L127">                var v=values(b);</span>
 <span class="fc" id="L128">                var slope=CenteredLeastSquares.solveFullRank(new double[][]{v},residual.clone());</span>
-<span class="pc bpc" id="L129" title="3 of 6 branches missed.">                if (slope==null || !Double.isFinite(slope[0]) || slope[0]==0) continue;</span>
+<span class="pc bpc" id="L129" title="2 of 6 branches missed.">                if (slope==null || !Double.isFinite(slope[0]) || slope[0]==0) continue;</span>
 <span class="fc" id="L130">                var fit=project(a,b,base);</span>
 <span class="fc" id="L131">                screens++;</span>
 <span class="fc bfc" id="L132" title="All 4 branches covered.">                if (fit!=null &amp;&amp; fit.gain&gt;0) keep(fit);</span>

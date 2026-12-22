@@ -168,7 +168,7 @@ import static de.regelsuche.math.algorithms.scientific.ModulatedPhaseFit.*;
 <span class="fc" id="L168">            t[i]=(values[order[i]]-origin)/span;</span>
 <span class="fc" id="L169">            z[i]=y[order[i]];</span>
 <span class="fc bfc" id="L170" title="All 2 branches covered.">            if (i==0) continue;</span>
-<span class="pc bpc" id="L171" title="2 of 4 branches missed.">            if (!(t[i]&gt;t[i-1]) || t[i]-t[i-1]&gt;.12) return;</span>
+<span class="pc bpc" id="L171" title="1 of 4 branches missed.">            if (!(t[i]&gt;t[i-1]) || t[i]-t[i-1]&gt;.12) return;</span>
 <span class="fc bfc" id="L172" title="All 6 branches covered.">            if ((z[i]&gt;0)!=(z[i-1]&gt;0)) crossings++;</span>
 <span class="fc" id="L173">            double v=z[i]-z[i-1];</span>
 <span class="fc" id="L174">            rough+=v*v;</span>

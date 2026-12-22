@@ -195,7 +195,7 @@ final class ProfiledRatios {
 <span class="fc" id="L195">            double u=shape.u.formula.applyAsDouble(x[i]),v=shape.v.formula.applyAsDouble(x[i]);</span>
 <span class="fc bfc" id="L196" title="All 2 branches covered.">            double w=shape.w==null ? 0 : shape.w.formula.applyAsDouble(x[i]);</span>
 <span class="fc bfc" id="L197" title="All 2 branches covered.">            double k=weights==null ? 1 : weights[i];</span>
-<span class="pc bpc" id="L198" title="2 of 6 branches missed.">            if (!(Math.abs(u)&lt;1e45 &amp;&amp; Math.abs(v)&lt;1e45 &amp;&amp; Math.abs(w)&lt;1e45)) return null;</span>
+<span class="pc bpc" id="L198" title="1 of 6 branches missed.">            if (!(Math.abs(u)&lt;1e45 &amp;&amp; Math.abs(v)&lt;1e45 &amp;&amp; Math.abs(w)&lt;1e45)) return null;</span>
 <span class="fc" id="L199">            target[i]=k*y[i];</span>
 <span class="fc" id="L200">            a[0][i]=k; a[1][i]=k*u; a[2][i]=k*v; a[3][i]=k*u*v;</span>
 <span class="fc" id="L201">            a[4][i]=-target[i]*u; a[5][i]=-target[i]*v;</span>

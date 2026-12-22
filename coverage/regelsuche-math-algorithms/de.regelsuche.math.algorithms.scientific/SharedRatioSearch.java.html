@@ -124,7 +124,7 @@ final class SharedRatioSearch {
 <span class="fc" id="L124">            var cols=new double[][]{ones(),u.values};</span>
 <span class="fc" id="L125">            double[] p=project(cols,target);</span>
 <span class="fc bfc" id="L126" title="All 2 branches covered.">            if (p==null) continue;</span>
-<span class="pc bpc" id="L127" title="1 of 2 branches missed.">            var factor=sign==1 ? u.f.add(v.f) : u.f.subtract(v.f);</span>
+<span class="fc bfc" id="L127" title="All 2 branches covered.">            var factor=sign==1 ? u.f.add(v.f) : u.f.subtract(v.f);</span>
 <span class="fc" id="L128">            var expr=factor.multiply(literal(p[0]).add(literal(p[1]).multiply(u.f)).sqrt());</span>
 <span class="fc" id="L129">            accept(expr,&quot;radical&quot;);</span>
         }
@@ -175,7 +175,7 @@ final class SharedRatioSearch {
 <span class="fc bfc" id="L175" title="All 2 branches covered.">            for (int j=0;j&lt;p.length;j++) residual-=p[j]*cols[j][i];</span>
 <span class="fc bfc" id="L176" title="All 2 branches covered.">            if (!(Math.abs(residual)&lt;=1e-9+1e-8*Math.abs(target[i]))) return null;</span>
         }
-<span class="pc bpc" id="L178" title="2 of 4 branches missed.">        if (refinements&gt;=8 || !pay((long)y.length*cols.length*cols.length)) return null;</span>
+<span class="pc bpc" id="L178" title="1 of 4 branches missed.">        if (refinements&gt;=8 || !pay((long)y.length*cols.length*cols.length)) return null;</span>
 <span class="fc" id="L179">        refinements++;</span>
 <span class="fc" id="L180">        p=PreciseProjection.solve(cols,target,deadline);</span>
 <span class="pc bpc" id="L181" title="1 of 2 branches missed.">        if (p==null) return null;</span>

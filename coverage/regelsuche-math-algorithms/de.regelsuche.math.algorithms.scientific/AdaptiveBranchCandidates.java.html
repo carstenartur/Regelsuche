@@ -98,7 +98,7 @@ public final class AdaptiveBranchCandidates implements EquationCandidateProvider
 <span class="fc bfc" id="L98" title="All 2 branches covered.">                    if (!spend(n*(2L*f.operationCount()+1))) return List.of();</span>
 <span class="fc" id="L99">                    double[] v=new double[n];</span>
 <span class="fc bfc" id="L100" title="All 2 branches covered.">                    for (int i=0;i&lt;n;i++) v[i]=f.applyAsDouble(x[i]);</span>
-<span class="pc bpc" id="L101" title="1 of 6 branches missed.">                    if (Arrays.stream(v).allMatch(t -&gt; Double.isFinite(t) &amp;&amp; Math.abs(t)&lt;1e20)) atoms.add(new Atom(f,v));</span>
+<span class="fc bfc" id="L101" title="All 6 branches covered.">                    if (Arrays.stream(v).allMatch(t -&gt; Double.isFinite(t) &amp;&amp; Math.abs(t)&lt;1e20)) atoms.add(new Atom(f,v));</span>
 <span class="fc" id="L102">                }</span>
             }
 <span class="fc bfc" id="L104" title="All 4 branches covered.">            for (int j=1;j&lt;atoms.size();j++) for (int k=0;k&lt;j;k++) {</span>

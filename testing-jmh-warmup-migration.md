@@ -3,9 +3,10 @@
 This bounded part of [#749](https://github.com/carstenartur/Regelsuche/issues/749)
 moves the fourteen existing warmup-policy controls into
 [`JmhWarmupMigrationTest`](../regelsuche-quality/src/test/java/de/regelsuche/quality/jmh/JmhWarmupMigrationTest.java).
-The named Gradle compatibility task `testJmhMoreWarmupPolicy` delegates to the
-same Java/JUnit suite. The original Python test remains available for a
-read-only parity comparison; it is no longer a prerequisite of this task.
+The named Gradle compatibility task `testJmhMoreWarmupPolicy` historically delegated to the
+same Java/JUnit suite. As of 2026-12-21, the two active ownership controls check the
+native Maven measurement and replay path. The original Python test remains available
+for read-only historical parity comparison.
 
 The migration does not start a JMH benchmark, access a protected study, change a
 policy or alter an acceptance threshold. The ordinary regression decision
@@ -14,7 +15,7 @@ open because other Gradle and host-runtime producers are still required.
 
 ## Control matrix
 
-Each row retains every assertion from the corresponding method in
+The original migration retained every assertion from the corresponding method in
 [`scripts/test-jmh-more-warmup-policy.py`](../scripts/test-jmh-more-warmup-policy.py).
 The two earlier Java checks are preserved: their policy assertions are split
 among rows 1–3, and their five explicit LF declarations remain in row 10.
@@ -37,10 +38,10 @@ repository's declared shell-form COPY instructions.
 | `overlap_still_fails_closed_without_retry` | `overlapStillFailsClosedWithoutRetry` | A point at 1.1 times the ceiling with error 0.2 times the ceiling remains `INCONCLUSIVE`, count one, and throws after one invocation. |
 | `wrong_unit_is_rejected` | `wrongUnitIsRejected` | Changing the first metric to `ns/op` remains `FAILED` and throws. |
 | `autocrlf_checkout_preserves_content_bound_policy_bytes` | `autocrlfCheckoutPreservesContentBoundPolicyBytes` | A real temporary Git index and checkout with `core.autocrlf=true` restore all three policy files byte for byte; the five existing LF guards also remain. |
-| `duration_contract_matches_publication_and_execution` | `durationContractMatchesPublicationAndExecution` | Publication/execution durations agree; the app and regression task remain wired to the declared producers. |
+| `duration_contract_matches_publication_and_execution` | `durationContractMatchesPublicationAndExecution` | Publication/execution durations agree; the Maven measurement binds all five execution settings to the current policy and rejects a different section or hard-coded warmup. |
 | `docker_build_stages_include_configuration_time_policies` | `dockerBuildStagesIncludeConfigurationTimePolicies` | The walkthrough Docker COPY context contains all three required policy files before the historical build boundary. |
 | `maven_proof_image_retains_the_tracked_policy_context` | `mavenProofImageRetainsTheTrackedPolicyContext` | The pinned Maven proof builder copies the source, uses the full app reactor, does not call Gradle, and does not ignore policy/source directories. |
-| `gradle_uses_one_execution_source_and_current_verifiers` | `gradleUsesOneExecutionSourceAndCurrentJavaVerifiers` | Current producer, publication policy and Java decision bindings remain; the warmup compatibility task additionally delegates to JUnit without a Python command. |
+| `gradle_uses_one_execution_source_and_current_verifiers` | `mavenUsesOneExecutionSourceAndCurrentJavaVerifiers` | The Maven Failsafe owner executes both native decisions using the same fresh measurement and policies; isolated CI runs policy replay first. Negative controls reject missing decisions, verify goal, or warmup replay. |
 
 ## Runtime and reproduction
 
@@ -62,8 +63,9 @@ mvn --batch-mode --no-transfer-progress -pl regelsuche-quality -am \
 For the migration comparison only, the unchanged historical Python suite may
 be run separately with `python3 -B scripts/test-jmh-more-warmup-policy.py`.
 That comparison is not part of the Maven lifecycle or the delegated Gradle task.
-The remaining JMH study harnesses and other host-dependent checks retain their
-existing authority and require separate migration evidence.
+Neither of the migrated ownership controls reads legacy Gradle build definitions.
+Other JMH CLI and parallel ownership contracts, and historical reproduction inputs,
+remain separate migration work. Numeric policies and the historical comparison are unchanged.
 
 ## Local qualification on 2026-12-10
 

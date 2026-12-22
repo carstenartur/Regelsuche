@@ -150,7 +150,7 @@ public final class JointBlockCandidates implements EquationCandidateProvider {
 <span class="fc" id="L150">                    boolean ok=true;</span>
 <span class="fc bfc" id="L151" title="All 2 branches covered.">                    for (int i=0;i&lt;N;i++) {</span>
 <span class="fc" id="L152">                        a[i]=f.applyAsDouble(x[i*y.length/N]);</span>
-<span class="pc bpc" id="L153" title="1 of 4 branches missed.">                        if (!Double.isFinite(a[i]) || Math.abs(a[i])&gt;1e16) ok=false;</span>
+<span class="fc bfc" id="L153" title="All 4 branches covered.">                        if (!Double.isFinite(a[i]) || Math.abs(a[i])&gt;1e16) ok=false;</span>
                     }
 <span class="fc bfc" id="L155" title="All 2 branches covered.">                    if (ok) list.add(new Atom(j,f,a));</span>
                 }

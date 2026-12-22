@@ -1,0 +1,148 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../../jacoco-resources/report.gif" type="image/gif"/><title>TailSelection.java</title><link rel="stylesheet" href="../../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../../index.html" class="el_report">Regelsuche Coverage</a> &gt; <a href="../index.html" class="el_bundle">regelsuche-math-algorithms</a> &gt; <a href="index.source.html" class="el_package">de.regelsuche.math.algorithms.scientific</a> &gt; <span class="el_source">TailSelection.java</span></div><h1>TailSelection.java</h1><pre class="source lang-java linenums">package de.regelsuche.math.algorithms.scientific;
+
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.List;
+import java.util.function.Predicate;
+
+/** Optional second pass over an existing ranking. Never fits on probe points. */
+<span class="fc" id="L9">public record TailSelection(EquationModel original, EquationModel selected, int checks,</span>
+                            int inspected, Reason warning) {
+<span class="fc" id="L11">    public enum Reason { KEEP, DOMAIN, GROWTH, REWRITE, BUDGET }</span>
+    private static final int LIMIT = 100_000;
+
+    /** Empirical growth on rays, not a proof of limiting behaviour at infinity. */
+<span class="fc" id="L15">    public record Profile(int invalid, double peak, double doublingOrder) {</span>
+<span class="pc bpc" id="L16" title="1 of 4 branches missed.">        boolean risky() { return invalid&gt;0 || peak&gt;1e6; }</span>
+<span class="fc" id="L17">        double penalty() { return Math.log1p(peak)*.025 + .04*doublingOrder; }</span>
+    }
+
+<span class="fc" id="L20">    private record Ray(double[] near, double[] far) {}</span>
+
+    private static List&lt;Ray&gt; rays(double[][] x, Predicate&lt;double[]&gt; support) {
+<span class="fc" id="L23">        var probes = new ArrayList&lt;Ray&gt;();</span>
+<span class="fc bfc" id="L24" title="All 2 branches covered.">        for (int j=0; j&lt;x[0].length; j++) {</span>
+<span class="fc" id="L25">            double lo=x[0][j],hi=lo;</span>
+<span class="fc" id="L26">            boolean discrete=true;</span>
+<span class="fc bfc" id="L27" title="All 2 branches covered.">            for (double[] row:x) {</span>
+<span class="fc" id="L28">                lo=Math.min(lo,row[j]);</span>
+<span class="fc" id="L29">                hi=Math.max(hi,row[j]);</span>
+<span class="pc bpc" id="L30" title="1 of 2 branches missed.">                discrete &amp;= row[j]==Math.rint(row[j]);</span>
+            }
+<span class="pc bpc" id="L32" title="1 of 2 branches missed.">            if (hi==lo) continue;</span>
+<span class="fc bfc" id="L33" title="All 2 branches covered.">            for (int i=0; i&lt;Math.min(12,x.length); i++) {</span>
+<span class="fc" id="L34">                double[] sample=x[i*x.length/Math.min(12,x.length)];</span>
+<span class="fc bfc" id="L35" title="All 2 branches covered.">                for (int sign:new int[]{-1,1}) {</span>
+<span class="fc bfc" id="L36" title="All 2 branches covered.">                    double edge=sign&lt;0 ? lo : hi;</span>
+<span class="fc bfc" id="L37" title="All 2 branches covered.">                    for (double fraction:new double[]{.125,.5}) {</span>
+<span class="fc" id="L38">                        double[] a=sample.clone(), b=sample.clone();</span>
+<span class="fc" id="L39">                        double delta=sign*(fraction*hi-fraction*lo);</span>
+<span class="fc" id="L40">                        a[j]=edge+delta;</span>
+<span class="fc" id="L41">                        b[j]=edge+2*delta;</span>
+<span class="pc bpc" id="L42" title="1 of 2 branches missed.">                        if (discrete) {</span>
+<span class="fc" id="L43">                            a[j]=Math.rint(a[j]);</span>
+<span class="fc" id="L44">                            b[j]=Math.rint(b[j]);</span>
+                        }
+<span class="pc bpc" id="L46" title="3 of 8 branches missed.">                        if (Double.isFinite(a[j]) &amp;&amp; Double.isFinite(b[j]) &amp;&amp; support.test(a) &amp;&amp; support.test(b))</span>
+<span class="fc" id="L47">                            probes.add(new Ray(a,b));</span>
+                    }
+                }
+            }
+        }
+<span class="fc" id="L52">        return probes;</span>
+    }
+
+    private static Profile profile(EquationModel m, List&lt;Ray&gt; probes, double scale) {
+<span class="fc" id="L56">        int invalid=0;</span>
+<span class="fc" id="L57">        double peak=0,order=0;</span>
+<span class="pc bpc" id="L58" title="1 of 2 branches missed.">        var tree=m.archiveFormula().filter(f-&gt;f.portableTree().isPresent()</span>
+<span class="pc bpc" id="L59" title="2 of 4 branches missed.">                &amp;&amp; f.depth()&lt;=128 &amp;&amp; f.operationCount()&lt;=1024);</span>
+<span class="fc bfc" id="L60" title="All 2 branches covered.">        for (var ray:probes) {</span>
+<span class="pc bpc" id="L61" title="1 of 2 branches missed.">            double a=tree.isPresent() ? RealFormulaEvaluation.evaluate(tree.get(),ray.near()).value()</span>
+<span class="pc" id="L62">                    .orElse(Double.NaN) : m.predict(ray.near());</span>
+<span class="pc bpc" id="L63" title="1 of 2 branches missed.">            double b=tree.isPresent() ? RealFormulaEvaluation.evaluate(tree.get(),ray.far()).value()</span>
+<span class="pc" id="L64">                    .orElse(Double.NaN) : m.predict(ray.far());</span>
+<span class="pc bpc" id="L65" title="1 of 4 branches missed.">            if (!Double.isFinite(a) || !Double.isFinite(b)) {</span>
+<span class="fc" id="L66">                invalid++;</span>
+<span class="fc" id="L67">                continue;</span>
+            }
+<span class="fc" id="L69">            peak=Math.max(peak,Math.max(Math.abs(a),Math.abs(b))/scale);</span>
+<span class="fc" id="L70">            order=Math.max(order,(Math.log(Math.max(scale,Math.abs(b)))</span>
+<span class="fc" id="L71">                    -Math.log(Math.max(scale,Math.abs(a))))/Math.log(2));</span>
+<span class="fc" id="L72">        }</span>
+<span class="fc" id="L73">        return new Profile(invalid,peak,order);</span>
+    }
+
+    public static Profile characterize(EquationModel m, double[][] x, double[] y, Predicate&lt;double[]&gt; support) {
+<span class="fc" id="L77">        EquationCandidateContext.checkObservations(x,y);</span>
+<span class="pc bpc" id="L78" title="1 of 2 branches missed.">        if (x[0].length&gt;64) throw new IllegalArgumentException(&quot;too many axes&quot;);</span>
+<span class="fc" id="L79">        return profile(m,rays(x,support),scale(y));</span>
+    }
+
+    private static double scale(double[] y) {
+<span class="fc" id="L83">        double scale=1e-12;</span>
+<span class="fc bfc" id="L84" title="All 2 branches covered.">        for (double v:y) scale=Math.max(scale,Math.abs(v));</span>
+<span class="fc" id="L85">        return scale;</span>
+    }
+
+    private static double loss(RankedEquation r) {
+<span class="fc" id="L89">        return Math.sqrt(Math.max(r.edgeNmse(),r.interiorNmse()));</span>
+    }
+
+    public static TailSelection select(EquationSearchResult result, double[][] x, double[] y,
+                                       Predicate&lt;double[]&gt; support) {
+<span class="nc" id="L94">        var prior=DomainSelection.select(result,x,y,support);</span>
+<span class="nc" id="L95">        return choose(prior,result.ranked(),x,y,support);</span>
+    }
+
+    static TailSelection choose(DomainSelection prior,List&lt;RankedEquation&gt; ranked,double[][] x,
+                                double[] y, Predicate&lt;double[]&gt; support) {
+<span class="fc" id="L100">        var m=prior.selected();</span>
+<span class="fc" id="L101">        int checks=prior.checks();</span>
+<span class="pc bpc" id="L102" title="2 of 4 branches missed.">        if (x[0].length&gt;64 || prior.warning()==DomainSelection.Warning.BUDGET)</span>
+<span class="nc" id="L103">            return new TailSelection(m,m,checks,0,Reason.BUDGET);</span>
+<span class="fc" id="L104">        var alt=m.archiveFormula().flatMap(f-&gt;ConditionedFormula.alternative(f,x[0].length));</span>
+<span class="pc bpc" id="L105" title="1 of 4 branches missed.">        if (alt.isPresent() &amp;&amp; checks+2L*y.length&lt;=LIMIT) {</span>
+<span class="fc" id="L106">            var f=alt.get();</span>
+<span class="fc" id="L107">            boolean same=true;</span>
+<span class="fc bfc" id="L108" title="All 2 branches covered.">            for (double[] row:x) {</span>
+<span class="fc" id="L109">                checks+=2;</span>
+<span class="pc bpc" id="L110" title="1 of 2 branches missed.">                if (Double.compare(m.predict(row),f.applyAsDouble(row))!=0) { same=false; break; }</span>
+            }
+<span class="pc bpc" id="L112" title="2 of 4 branches missed.">            if (same &amp;&amp; f.operationCount()+1&lt;m.complexity()) {</span>
+<span class="fc" id="L113">                var replacement=new EquationModel(m.family(),f.expression(),1+f.operationCount(),</span>
+<span class="fc" id="L114">                        m.fittedParameterCount(),f,java.util.Optional.empty());</span>
+<span class="fc" id="L115">                return new TailSelection(m,replacement,checks,1,Reason.REWRITE);</span>
+            }
+        }
+<span class="pc bpc" id="L118" title="1 of 4 branches missed.">        if (prior.warning()==DomainSelection.Warning.TRAINING_MATCH || m!=prior.original())</span>
+<span class="fc" id="L119">            return new TailSelection(m,m,checks,0,Reason.KEEP);</span>
+<span class="fc" id="L120">        var rays=rays(x,support);</span>
+<span class="fc" id="L121">        int cost=2*rays.size();</span>
+<span class="fc bfc" id="L122" title="All 2 branches covered.">        if (checks+cost&gt;LIMIT) return new TailSelection(m,m,checks,0,Reason.BUDGET);</span>
+<span class="fc" id="L123">        var risk=profile(m,rays,scale(y));</span>
+<span class="fc" id="L124">        checks+=cost;</span>
+<span class="pc bpc" id="L125" title="1 of 2 branches missed.">        if (!risk.risky()) return new TailSelection(m,m,checks,1,Reason.KEEP);</span>
+<span class="fc bfc" id="L126" title="All 2 branches covered.">        double initial=ranked.stream().filter(r-&gt;r.model()==m).mapToDouble(TailSelection::loss).min().orElse(0);</span>
+<span class="fc" id="L127">        double bound=Math.max(1e-10,initial*4);</span>
+<span class="fc" id="L128">        int inspected=1;</span>
+<span class="fc" id="L129">        double best=Double.POSITIVE_INFINITY;</span>
+<span class="fc" id="L130">        var winner=m;</span>
+<span class="pc bpc" id="L131" title="1 of 6 branches missed.">        for (var r:ranked.stream().filter(r-&gt;r.model()!=m &amp;&amp; loss(r)&lt;=bound)</span>
+<span class="fc" id="L132">                .sorted(Comparator.comparingDouble(TailSelection::loss)).toList()) {</span>
+<span class="pc bpc" id="L133" title="2 of 4 branches missed.">            if (inspected&gt;=32 || checks+cost&gt;LIMIT) break;</span>
+<span class="fc" id="L134">            var p=profile(r.model(),rays,scale(y));</span>
+<span class="fc" id="L135">            checks+=cost;</span>
+<span class="fc" id="L136">            inspected++;</span>
+<span class="pc bpc" id="L137" title="1 of 2 branches missed.">            if (p.risky()) continue;</span>
+<span class="fc" id="L138">            double score=Math.log1p(loss(r)/Math.max(initial,1e-10))+p.penalty()</span>
+<span class="fc" id="L139">                    +.02*Math.log1p(r.model().complexity());</span>
+<span class="pc bpc" id="L140" title="1 of 2 branches missed.">            if (score&lt;best) {</span>
+<span class="fc" id="L141">                best=score;</span>
+<span class="fc" id="L142">                winner=r.model();</span>
+            }
+<span class="fc" id="L144">        }</span>
+<span class="pc bpc" id="L145" title="1 of 2 branches missed.">        return new TailSelection(m,winner,checks,inspected,risk.invalid()&gt;0 ? Reason.DOMAIN : Reason.GROWTH);</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

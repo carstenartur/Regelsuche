@@ -24,7 +24,7 @@ final class FormulaTreeOps {
 <span class="fc bfc" id="L24" title="All 4 branches covered.">        if (depth &lt; 0 || --left[0] &lt; 0) return false;</span>
 <span class="fc bfc" id="L25" title="All 2 branches covered.">        if (tree instanceof VariableExpr variable) {</span>
 <span class="fc" id="L26">            var name = variable.name();</span>
-<span class="pc bpc" id="L27" title="3 of 8 branches missed.">            return name.length() == 2 &amp;&amp; name.charAt(0) == 'x' &amp;&amp; name.charAt(1) &gt;= '0' &amp;&amp; name.charAt(1) &lt; '0' + columns;</span>
+<span class="fc" id="L27">            return ScientificFormula.validInput(name, columns);</span>
         }
 <span class="pc bpc" id="L29" title="1 of 2 branches missed.">        if (!(tree instanceof FunctionExpr function)) return false;</span>
 <span class="fc bfc" id="L30" title="All 2 branches covered.">        if (ScientificFormula.isLiteral(function)) {</span>

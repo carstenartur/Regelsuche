@@ -53,9 +53,9 @@ public final class ScientificFormulaFit {
     public static StructuralAssessment assessStructure(ScientificFormula proposal, int featureCount,
                                                        int observationCount, EquationCandidateBudget budget) {
 <span class="fc" id="L55">        Objects.requireNonNull(budget, &quot;budget&quot;);</span>
-<span class="pc bpc" id="L56" title="4 of 8 branches missed.">        if (featureCount &lt; 1 || featureCount &gt; 8 || observationCount &lt; 2</span>
+<span class="pc bpc" id="L56" title="4 of 8 branches missed.">        if (featureCount &lt; 1 || featureCount &gt; ScientificFormula.MAX_INPUTS || observationCount &lt; 2</span>
                 || observationCount &gt; ScientificEquationSearch.MAX_SAMPLED_ROWS) {
-<span class="nc" id="L58">            throw new IllegalArgumentException(&quot;expected one to eight features and 2 to 1024 observations&quot;);</span>
+<span class="nc" id="L58">            throw new IllegalArgumentException(&quot;expected one to sixteen features and 2 to 1024 observations&quot;);</span>
         }
 <span class="fc" id="L60">        return prepare(proposal, featureCount, observationCount, budget).assessment();</span>
     }
@@ -242,7 +242,7 @@ public final class ScientificFormulaFit {
     }
 
     private static Node compile(Expr tree, List&lt;Double&gt; parameters, boolean fixed) {
-<span class="fc bfc" id="L245" title="All 2 branches covered.">        if (tree instanceof VariableExpr variable) return new Node(null, variable.name().charAt(1) - '0', 0, -1, null, null, 1);</span>
+<span class="fc bfc" id="L245" title="All 2 branches covered.">        if (tree instanceof VariableExpr variable) return new Node(null, Integer.parseInt(variable.name().substring(1)), 0, -1, null, null, 1);</span>
 <span class="fc" id="L246">        var function = (FunctionExpr) tree;</span>
 <span class="fc bfc" id="L247" title="All 2 branches covered.">        if (ScientificFormula.isLiteral(function)) {</span>
 <span class="fc" id="L248">            double value = ScientificFormula.literalValue(function);</span>

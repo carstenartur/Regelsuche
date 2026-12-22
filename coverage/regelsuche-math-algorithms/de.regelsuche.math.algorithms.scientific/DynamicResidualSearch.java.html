@@ -1,0 +1,298 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../../jacoco-resources/report.gif" type="image/gif"/><title>DynamicResidualSearch.java</title><link rel="stylesheet" href="../../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../../index.html" class="el_report">Regelsuche Coverage</a> &gt; <a href="../index.html" class="el_bundle">regelsuche-math-algorithms</a> &gt; <a href="index.source.html" class="el_package">de.regelsuche.math.algorithms.scientific</a> &gt; <span class="el_source">DynamicResidualSearch.java</span></div><h1>DynamicResidualSearch.java</h1><pre class="source lang-java linenums">package de.regelsuche.math.algorithms.scientific;
+
+import java.util.Arrays;
+import java.util.List;
+import java.util.Optional;
+
+/**
+ * Learn a correction to a frozen causal predictor. Each record starts at its
+ * own measured prefix. The predictor receives no subsequent measurements.
+ * Stability here means a finite-horizon empirical screen, not a proof.
+ */
+public final class DynamicResidualSearch {
+    private DynamicResidualSearch() {}
+
+    @FunctionalInterface
+    public interface Predictor {
+        double[] simulate(double[] input, double[] prefix);
+    }
+
+    public record Series(double[] input, double[] output) {
+<span class="fc" id="L21">        public Series {</span>
+<span class="fc" id="L22">            input = input.clone();</span>
+<span class="fc" id="L23">            output = output.clone();</span>
+<span class="pc bpc" id="L24" title="2 of 4 branches missed.">            if (input.length != output.length || input.length &lt; 2</span>
+<span class="pc bpc" id="L25" title="1 of 4 branches missed.">                    || !finite(input) || !finite(output)) throw new IllegalArgumentException(&quot;invalid series&quot;);</span>
+<span class="fc" id="L26">        }</span>
+<span class="fc" id="L27">        @Override public double[] input() { return input.clone(); }</span>
+<span class="fc" id="L28">        @Override public double[] output() { return output.clone(); }</span>
+    }
+
+    public record Budget(int prefix, int rowLimit, int taps, int trials) {
+<span class="fc" id="L32">        public Budget {</span>
+<span class="pc bpc" id="L33" title="6 of 14 branches missed.">            if (taps &lt; 2 || taps &gt; 32 || prefix &lt; Math.max(6, taps+2) || rowLimit &lt; 64 || rowLimit &gt; 200_000</span>
+<span class="fc" id="L34">                    || trials &lt; 1 || trials &gt; 12) throw new IllegalArgumentException(&quot;invalid search bounds&quot;);</span>
+<span class="fc" id="L35">        }</span>
+    }
+
+<span class="fc" id="L38">    public enum Library { LINEAR, NONLINEAR, EXTENDED_LINEAR, ROBUST_NONLINEAR }</span>
+
+<span class="fc" id="L40">    public record Selection(Model model, double validationRmse, double spectralRmse,</span>
+                            int attempted, int rejected, int fitRows) {}
+
+    /** The fitted FIR drives a delayed nonlinear branch. The last term feeds
+     * the previous correction back into the next sample. */
+    public static final class Model implements Predictor {
+        private final Predictor base;
+        private final double[] filter;
+        private final double[] weights;
+        private final int variant;
+        private final Library library;
+
+<span class="fc" id="L52">        private Model(Predictor base, double[] filter, double[] weights, int variant, Library library) {</span>
+<span class="fc" id="L53">            this.base = base;</span>
+<span class="fc" id="L54">            this.filter = filter.clone();</span>
+<span class="fc" id="L55">            this.weights = weights.clone();</span>
+<span class="fc" id="L56">            this.variant = variant;</span>
+<span class="fc" id="L57">            this.library = library;</span>
+<span class="fc" id="L58">        }</span>
+
+<span class="fc" id="L60">        public int variant() { return variant; }</span>
+<span class="nc" id="L61">        public double[] filter() { return filter.clone(); }</span>
+<span class="fc" id="L62">        public double[] weights() { return weights.clone(); }</span>
+
+        @Override public double[] simulate(double[] input, double[] prefix) {
+<span class="pc bpc" id="L65" title="2 of 8 branches missed.">            if (prefix.length &lt; Math.max(6, filter.length+2) || prefix.length &gt;= input.length</span>
+                    || (library == Library.EXTENDED_LINEAR &amp;&amp; prefix.length &lt; filter.length+5+variant)
+<span class="pc bpc" id="L67" title="2 of 4 branches missed.">                    || !finite(prefix) || !finite(input)) throw new IllegalArgumentException(&quot;invalid initialization&quot;);</span>
+<span class="fc" id="L68">            double[] baseline = base.simulate(input.clone(), prefix.clone()).clone();</span>
+<span class="pc bpc" id="L69" title="1 of 2 branches missed.">            if (baseline.length != input.length) throw new IllegalArgumentException(&quot;prediction length&quot;);</span>
+<span class="fc bfc" id="L70" title="All 2 branches covered.">            if (variant &lt; 0) {</span>
+<span class="fc" id="L71">                System.arraycopy(prefix, 0, baseline, 0, prefix.length);</span>
+<span class="fc" id="L72">                return baseline;</span>
+            }
+<span class="fc" id="L74">            double[] result = Arrays.copyOf(prefix, input.length);</span>
+<span class="fc" id="L75">            double[] features = new double[weights.length];</span>
+<span class="fc" id="L76">            double previous = prefix[prefix.length-1]-baseline[prefix.length-1];</span>
+<span class="fc bfc" id="L77" title="All 2 branches covered.">            for (int t = prefix.length; t &lt; input.length; t++) {</span>
+<span class="fc" id="L78">                fill(features, input, baseline, filter, t, previous, variant, library);</span>
+<span class="fc" id="L79">                previous = dot(weights, features);</span>
+<span class="fc" id="L80">                result[t] = baseline[t]+previous;</span>
+            }
+<span class="fc" id="L82">            return result;</span>
+        }
+    }
+
+    private static double dot(double[] a, double[] b) {
+<span class="fc" id="L87">        double sum = 0;</span>
+<span class="fc bfc" id="L88" title="All 2 branches covered.">        for (int i = 0; i &lt; a.length; i++) sum += a[i]*b[i];</span>
+<span class="fc" id="L89">        return sum;</span>
+    }
+
+    private static boolean finite(double[] a) {
+<span class="fc bfc" id="L93" title="All 4 branches covered.">        for (double v : a) if (!Double.isFinite(v)) return false;</span>
+<span class="fc" id="L94">        return true;</span>
+    }
+
+    private static double filtered(double[] u, double[] h, int t) {
+<span class="fc" id="L98">        double sum = 0;</span>
+<span class="fc bfc" id="L99" title="All 2 branches covered.">        for (int i = 0; i &lt; h.length; i++) sum += h[i]*u[t-i];</span>
+<span class="fc" id="L100">        return sum;</span>
+    }
+
+    private static void fill(double[] z, double[] u, double[] b, double[] h, int t,
+                             double previous, int variant, Library library) {
+<span class="fc" id="L105">        int n = h.length;</span>
+<span class="fc" id="L106">        z[0] = 1;</span>
+<span class="fc bfc" id="L107" title="All 2 branches covered.">        for (int i = 0; i &lt; n; i++) z[1+i] = u[t-i];</span>
+<span class="fc" id="L108">        z[1+n] = b[t];</span>
+<span class="fc" id="L109">        z[2+n] = b[t-1];</span>
+<span class="fc" id="L110">        z[3+n] = previous;</span>
+<span class="fc" id="L111">        int delay = variant%3;</span>
+<span class="fc bfc" id="L112" title="All 2 branches covered.">        for (int j = 0; j &lt; 3; j++) {</span>
+<span class="fc" id="L113">            int k = n+4+2*j;</span>
+<span class="fc" id="L114">            int s = t-j;</span>
+<span class="fc" id="L115">            double v = filtered(u, h, s);</span>
+<span class="fc bfc" id="L116" title="All 2 branches covered.">            if (library == Library.EXTENDED_LINEAR) {</span>
+<span class="fc" id="L117">                z[k] = u[t-n-2*j-variant];</span>
+<span class="fc" id="L118">                z[k+1] = u[t-n-2*j-1-variant];</span>
+<span class="fc bfc" id="L119" title="All 2 branches covered.">            } else if (library == Library.LINEAR) {</span>
+<span class="fc" id="L120">                z[k] = b[s-2-variant%Math.max(1, n-2)];</span>
+<span class="fc" id="L121">                z[k+1] = v;</span>
+            } else {
+<span class="fc bfc" id="L123" title="All 4 branches covered.">                double x = switch (variant/3) {</span>
+<span class="fc" id="L124">                    case 0 -&gt; v;</span>
+<span class="fc" id="L125">                    case 1 -&gt; b[s];</span>
+<span class="fc" id="L126">                    case 2 -&gt; b[s]-b[s-1];</span>
+<span class="fc" id="L127">                    default -&gt; u[s];</span>
+<span class="fc" id="L128">                };</span>
+<span class="fc bfc" id="L129" title="All 4 branches covered.">                z[k] = delay == 0 ? x*x : delay == 1 ? x*b[s-1] : Math.tanh(x);</span>
+<span class="fc bfc" id="L130" title="All 2 branches covered.">                z[k+1] = delay == 2 ? x/(1+x*x) : x*x*x;</span>
+            }
+        }
+<span class="fc" id="L133">    }</span>
+
+<span class="fc" id="L135">    private record Row(Series series, double[] baseline, int t) {}</span>
+
+    /** Uniform quotas prevent a long record from consuming the entire allowance. */
+    private static Row[] sample(Predictor base, List&lt;Series&gt; training, Budget budget) {
+<span class="fc" id="L139">        int quota = budget.rowLimit/training.size();</span>
+<span class="fc" id="L140">        var rows = new java.util.ArrayList&lt;Row&gt;();</span>
+<span class="fc bfc" id="L141" title="All 2 branches covered.">        for (Series s : training) {</span>
+<span class="fc" id="L142">            int available = s.input.length-budget.prefix-1;</span>
+<span class="fc" id="L143">            int count = Math.min(quota, available);</span>
+<span class="pc bpc" id="L144" title="1 of 2 branches missed.">            if (count &lt; 1) throw new IllegalArgumentException(&quot;insufficient observations&quot;);</span>
+<span class="fc" id="L145">            double[] baseline = base.simulate(s.input.clone(), Arrays.copyOf(s.output, budget.prefix)).clone();</span>
+<span class="pc bpc" id="L146" title="1 of 4 branches missed.">            if (baseline.length != s.input.length || !finite(baseline)) return new Row[0];</span>
+<span class="fc bfc" id="L147" title="All 2 branches covered.">            for (int i = 0; i &lt; count; i++) {</span>
+<span class="fc" id="L148">                int t = budget.prefix+1+(int)((long)i*available/count);</span>
+<span class="fc" id="L149">                rows.add(new Row(s, baseline, t));</span>
+            }
+<span class="fc" id="L151">        }</span>
+<span class="fc" id="L152">        return rows.toArray(Row[]::new);</span>
+    }
+
+    private static double[] learnFilter(Row[] rows, int taps) {
+<span class="fc" id="L156">        double[][] x = new double[taps][rows.length];</span>
+<span class="fc" id="L157">        double[] y = new double[rows.length];</span>
+<span class="fc bfc" id="L158" title="All 2 branches covered.">        for (int i = 0; i &lt; rows.length; i++) {</span>
+<span class="fc" id="L159">            Row row = rows[i];</span>
+<span class="fc bfc" id="L160" title="All 2 branches covered.">            for (int j = 0; j &lt; taps; j++) x[j][i] = row.series.input[row.t-j];</span>
+<span class="fc" id="L161">            y[i] = row.series.output[row.t];</span>
+        }
+<span class="fc" id="L163">        return CenteredLeastSquares.solve(x, y, false);</span>
+    }
+
+    private static Model fit(Predictor base, Row[] rows, double[] h, int variant, Library library) {
+<span class="fc" id="L167">        double[] features = new double[h.length+10];</span>
+<span class="fc" id="L168">        double[][] columns = new double[features.length][rows.length];</span>
+<span class="fc" id="L169">        double[] y = new double[rows.length];</span>
+<span class="fc bfc" id="L170" title="All 2 branches covered.">        for (int i = 0; i &lt; rows.length; i++) {</span>
+<span class="fc" id="L171">            Row row = rows[i];</span>
+<span class="fc" id="L172">            int t = row.t;</span>
+<span class="fc" id="L173">            double[] observed = row.series.output;</span>
+<span class="fc" id="L174">            fill(features, row.series.input, row.baseline, h, t, observed[t-1]-row.baseline[t-1],</span>
+                    variant, library);
+<span class="fc bfc" id="L176" title="All 2 branches covered.">            if (!finite(features)) return null;</span>
+<span class="fc bfc" id="L177" title="All 2 branches covered.">            for (int j = 0; j &lt; features.length; j++) columns[j][i] = features[j];</span>
+<span class="fc" id="L178">            y[i] = observed[t]-row.baseline[t];</span>
+        }
+<span class="fc bfc" id="L180" title="All 2 branches covered.">        double[] w = library == Library.ROBUST_NONLINEAR</span>
+<span class="fc" id="L181">                ? robustFit(columns, y, h.length + 3) : CenteredLeastSquares.solve(columns, y, false);</span>
+<span class="pc bpc" id="L182" title="2 of 6 branches missed.">        if (w == null || !finite(w) || Math.abs(w[h.length+3]) &gt;= 1) return null;</span>
+<span class="fc" id="L183">        return new Model(base, h, w, variant, library);</span>
+    }
+
+    /** Re-estimate only the selected structure, without inspecting test data. */
+    public static Optional&lt;Model&gt; refit(Predictor base, List&lt;Series&gt; training, Budget budget, Model selected) {
+<span class="pc bpc" id="L188" title="5 of 8 branches missed.">        if (training.isEmpty() || budget.taps != selected.filter.length</span>
+                || (selected.library == Library.EXTENDED_LINEAR &amp;&amp; budget.prefix &lt; budget.taps+5+selected.variant))
+<span class="nc" id="L190">            throw new IllegalArgumentException(&quot;incompatible refit&quot;);</span>
+<span class="fc" id="L191">        Row[] rows = sample(base, training, budget);</span>
+<span class="pc bpc" id="L192" title="1 of 2 branches missed.">        if (rows.length &lt;= budget.taps+10) return Optional.empty();</span>
+<span class="pc bpc" id="L193" title="1 of 2 branches missed.">        if (selected.variant &lt; 0) return Optional.of(new Model(base, new double[budget.taps],</span>
+                new double[budget.taps+10], -1, selected.library));
+<span class="fc" id="L195">        return Optional.ofNullable(fit(base, rows, learnFilter(rows,budget.taps), selected.variant, selected.library));</span>
+    }
+
+    /** Score the residual in time and at 16 fixed angular frequencies via Goertzel. */
+<span class="fc" id="L199">    private record Score(double time, double spectrum) {</span>
+<span class="fc" id="L200">        double loss() { return time + 0.1*spectrum; }</span>
+    }
+
+    private static Score score(Model model, List&lt;Series&gt; validation, int prefix, double scale) {
+<span class="fc" id="L204">        double sum = 0, power = 0;</span>
+<span class="fc" id="L205">        long count = 0;</span>
+<span class="fc bfc" id="L206" title="All 2 branches covered.">        for (Series s : validation) {</span>
+<span class="pc bpc" id="L207" title="1 of 2 branches missed.">            if (s.input.length &lt;= prefix) throw new IllegalArgumentException(&quot;short validation&quot;);</span>
+<span class="fc" id="L208">            double[] init = Arrays.copyOf(s.output, prefix);</span>
+<span class="fc" id="L209">            double[] y = model.simulate(s.input, init);</span>
+<span class="fc" id="L210">            init[prefix-1] += 1e-6*scale;</span>
+<span class="fc" id="L211">            double[] perturbed = model.simulate(s.input, init);</span>
+<span class="fc bfc" id="L212" title="All 2 branches covered.">            for (int t = prefix; t &lt; y.length; t++) {</span>
+<span class="pc bpc" id="L213" title="1 of 4 branches missed.">                if (!(Math.abs(y[t]) &lt;= 16*scale &amp;&amp; Math.abs(y[t]-perturbed[t]) &lt;= 0.1*scale)) return null;</span>
+<span class="fc" id="L214">                double r = y[t]-s.output[t];</span>
+<span class="fc" id="L215">                sum += r*r;</span>
+<span class="fc" id="L216">                count++;</span>
+            }
+<span class="fc bfc" id="L218" title="All 2 branches covered.">            for (int bin = 1; bin &lt;= 16; bin++) {</span>
+<span class="fc" id="L219">                double factor = 2*Math.cos(Math.PI*bin/17);</span>
+<span class="fc" id="L220">                double a = 0, b = 0;</span>
+<span class="fc bfc" id="L221" title="All 2 branches covered.">                for (int t = prefix; t &lt; y.length; t++) {</span>
+<span class="fc" id="L222">                    double next = y[t]-s.output[t]+factor*a-b;</span>
+<span class="fc" id="L223">                    b = a;</span>
+<span class="fc" id="L224">                    a = next;</span>
+                }
+<span class="fc" id="L226">                power += Math.max(0, a*a+b*b-factor*a*b)/16;</span>
+            }
+<span class="fc" id="L228">        }</span>
+<span class="fc" id="L229">        var result = new Score(Math.sqrt(sum/count), Math.sqrt(power/count));</span>
+<span class="pc bpc" id="L230" title="1 of 2 branches missed.">        return Double.isFinite(result.loss()) ? result : null;</span>
+    }
+
+    public static Optional&lt;Selection&gt; select(Predictor base, List&lt;Series&gt; training, List&lt;Series&gt; validation,
+                                              Budget budget, Library library) {
+<span class="pc bpc" id="L235" title="2 of 10 branches missed.">        if (training.isEmpty() || validation.isEmpty() || library == null</span>
+                || (library == Library.EXTENDED_LINEAR &amp;&amp; budget.prefix &lt; budget.taps+4+budget.trials))
+<span class="fc" id="L237">            throw new IllegalArgumentException(&quot;invalid selection or short input history&quot;);</span>
+<span class="fc" id="L238">        Row[] rows = sample(base, training, budget);</span>
+<span class="fc bfc" id="L239" title="All 2 branches covered.">        if (rows.length &lt;= budget.taps+10) return Optional.empty();</span>
+<span class="fc" id="L240">        double scale = 1e-12;</span>
+<span class="fc bfc" id="L241" title="All 4 branches covered.">        for (Series s : training) for (double y : s.output) scale = Math.max(scale, Math.abs(y));</span>
+<span class="fc" id="L242">        double[] filter = learnFilter(rows, budget.taps);</span>
+<span class="fc" id="L243">        Model winner = null;</span>
+<span class="fc" id="L244">        Score best = null;</span>
+<span class="fc" id="L245">        int rejected = 0;</span>
+<span class="fc bfc" id="L246" title="All 2 branches covered.">        for (int v = -1; v &lt; budget.trials; v++) {</span>
+<span class="fc bfc" id="L247" title="All 2 branches covered.">            Model model = v &lt; 0 ? new Model(base, filter, new double[filter.length+10], v, library)</span>
+<span class="fc" id="L248">                    : fit(base, rows, filter, v, library);</span>
+<span class="fc bfc" id="L249" title="All 2 branches covered.">            Score score = model == null ? null : score(model, validation, budget.prefix, scale);</span>
+<span class="fc bfc" id="L250" title="All 2 branches covered.">            if (score == null) rejected++;</span>
+<span class="pc bpc" id="L251" title="1 of 6 branches missed.">            else if (best == null || score.loss() &lt; best.loss() &amp;&amp; score.time &lt; best.time) {</span>
+<span class="fc" id="L252">                winner = model;</span>
+<span class="fc" id="L253">                best = score;</span>
+            }
+        }
+<span class="fc bfc" id="L256" title="All 2 branches covered.">        return winner == null ? Optional.empty() : Optional.of(new Selection(winner, best.time,</span>
+                best.spectrum, budget.trials+1, rejected, rows.length));
+    }
+
+    /** Three IRLS steps. Also cap the leverage of the lagged measured error.
+     * Each QR call destroys its input, so start from the original rows each time. */
+    private static double[] robustFit(double[][] columns, double[] target, int lag) {
+<span class="fc" id="L263">        int n = target.length;</span>
+<span class="fc" id="L264">        double[] residual = new double[n];</span>
+<span class="fc" id="L265">        double[] weight = new double[n];</span>
+<span class="fc" id="L266">        double lagScale = 6 * medianMagnitude(columns[lag]);</span>
+<span class="fc" id="L267">        double[] w = null;</span>
+<span class="fc bfc" id="L268" title="All 2 branches covered.">        for (int pass = 0; pass &lt;= 3; pass++) {</span>
+<span class="fc" id="L269">            double threshold = 2 * medianMagnitude(residual);</span>
+<span class="fc" id="L270">            double[][] design = new double[columns.length][n];</span>
+<span class="fc" id="L271">            double[] response = new double[n];</span>
+<span class="fc bfc" id="L272" title="All 2 branches covered.">            for (int i = 0; i &lt; n; i++) {</span>
+<span class="fc" id="L273">                double previous = Math.abs(columns[lag][i]);</span>
+<span class="fc bfc" id="L274" title="All 2 branches covered.">                double leverage = previous &gt; lagScale ? lagScale / previous : 1;</span>
+<span class="fc" id="L275">                double error = Math.abs(residual[i]);</span>
+<span class="fc bfc" id="L276" title="All 2 branches covered.">                weight[i] = leverage * (error &gt; threshold ? Math.sqrt(threshold / error) : 1);</span>
+<span class="fc" id="L277">                response[i] = target[i] * weight[i];</span>
+<span class="fc bfc" id="L278" title="All 2 branches covered.">                for (int j = 0; j &lt; columns.length; j++) design[j][i] = columns[j][i] * weight[i];</span>
+            }
+<span class="fc" id="L280">            w = CenteredLeastSquares.solve(design, response, false);</span>
+<span class="pc bpc" id="L281" title="2 of 4 branches missed.">            if (w == null || !finite(w)) return null;</span>
+<span class="fc" id="L282">            System.arraycopy(target, 0, residual, 0, n);</span>
+<span class="fc bfc" id="L283" title="All 2 branches covered.">            for (int j = 0; j &lt; columns.length; j++) {</span>
+<span class="fc bfc" id="L284" title="All 2 branches covered.">                for (int i = 0; i &lt; n; i++) residual[i] -= w[j] * columns[j][i];</span>
+            }
+<span class="pc bpc" id="L286" title="1 of 2 branches missed.">            if (!finite(residual)) return null;</span>
+        }
+<span class="fc" id="L288">        return w;</span>
+    }
+
+    private static double medianMagnitude(double[] values) {
+<span class="fc" id="L292">        double[] sorted = values.clone();</span>
+<span class="fc bfc" id="L293" title="All 2 branches covered.">        for (int i = 0; i &lt; sorted.length; i++) sorted[i] = Math.abs(sorted[i]);</span>
+<span class="fc" id="L294">        Arrays.sort(sorted);</span>
+<span class="fc" id="L295">        return Math.max(Math.ulp(sorted[sorted.length - 1]), sorted[sorted.length / 2]);</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

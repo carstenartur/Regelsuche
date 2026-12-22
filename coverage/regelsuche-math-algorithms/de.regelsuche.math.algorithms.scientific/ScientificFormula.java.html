@@ -69,13 +69,27 @@ public final class ScientificFormula implements ToDoubleFunction&lt;double[]&gt;
 <span class="fc" id="L69">        this.nativeDescription = nativeDescription;</span>
 <span class="fc" id="L70">    }</span>
 
+    public static final int MAX_INPUTS = 16;
+
+    static boolean validInput(String name, int columns) {
+<span class="pc bpc" id="L75" title="3 of 6 branches missed.">        if (name.length() &lt; 2 || name.length() &gt; 3 || name.charAt(0) != 'x') return false;</span>
+<span class="fc" id="L76">        int index = name.charAt(1) - '0';</span>
+<span class="fc bfc" id="L77" title="All 4 branches covered.">        if (index &lt; 0 || index &gt; 9) return false;</span>
+<span class="fc bfc" id="L78" title="All 2 branches covered.">        if (name.length() == 3) {</span>
+<span class="fc" id="L79">            int units = name.charAt(2) - '0';</span>
+<span class="pc bpc" id="L80" title="2 of 6 branches missed.">            if (index == 0 || units &lt; 0 || units &gt; 9) return false;</span>
+<span class="fc" id="L81">            index = 10 * index + units;</span>
+        }
+<span class="fc bfc" id="L83" title="All 2 branches covered.">        return index &lt; columns;</span>
+    }
+
     public static ScientificFormula input(int column) {
-<span class="pc bpc" id="L73" title="1 of 2 branches missed.">        if (column &lt; 0) throw new IllegalArgumentException(&quot;column must be nonnegative&quot;);</span>
-<span class="fc" id="L74">        return new ScientificFormula(new VariableExpr(&quot;x&quot; + column), row -&gt; row[column], 0, 0);</span>
+<span class="pc bpc" id="L87" title="1 of 2 branches missed.">        if (column &lt; 0) throw new IllegalArgumentException(&quot;column must be nonnegative&quot;);</span>
+<span class="fc" id="L88">        return new ScientificFormula(new VariableExpr(&quot;x&quot; + column), row -&gt; row[column], 0, 0);</span>
     }
 
     static ScientificFormula normalizedInput(int column, double origin, double scale) {
-<span class="fc" id="L78">        return input(column).subtract(literal(origin)).divide(literal(scale));</span>
+<span class="fc" id="L92">        return input(column).subtract(literal(origin)).divide(literal(scale));</span>
     }
 
     /**
@@ -85,25 +99,25 @@ public final class ScientificFormula implements ToDoubleFunction&lt;double[]&gt;
      * fused multiply-add is introduced. An opaque coordinate remains nonportable.
      */
     static ScientificFormula horner(ScientificFormula coordinate, double[] coefficients) {
-<span class="fc" id="L88">        Objects.requireNonNull(coordinate, &quot;coordinate&quot;);</span>
-<span class="fc bfc" id="L89" title="All 4 branches covered.">        if (coefficients.length &lt; 1 || coefficients.length &gt; 32)</span>
-<span class="fc" id="L90">            throw new IllegalArgumentException(&quot;expected one to 32 Horner coefficients&quot;);</span>
-<span class="fc" id="L91">        double[] retained = coefficients.clone();</span>
-<span class="fc" id="L92">        var formula = literal(retained[retained.length - 1]);</span>
-<span class="fc bfc" id="L93" title="All 2 branches covered.">        if (retained.length == 1) return formula;</span>
-<span class="fc bfc" id="L94" title="All 2 branches covered.">        for (int i = retained.length - 2; i &gt;= 0; i--)</span>
-<span class="fc" id="L95">            formula = formula.multiply(coordinate).add(literal(retained[i]));</span>
-<span class="fc" id="L96">        return new ScientificFormula(formula.tree, row -&gt; {</span>
-<span class="fc" id="L97">            double value = retained[retained.length - 1];</span>
-<span class="fc" id="L98">            double argument = coordinate.applyAsDouble(row);</span>
-<span class="fc bfc" id="L99" title="All 2 branches covered.">            for (int i = retained.length - 2; i &gt;= 0; i--) value = value * argument + retained[i];</span>
-<span class="fc" id="L100">            return value;</span>
+<span class="fc" id="L102">        Objects.requireNonNull(coordinate, &quot;coordinate&quot;);</span>
+<span class="fc bfc" id="L103" title="All 4 branches covered.">        if (coefficients.length &lt; 1 || coefficients.length &gt; 32)</span>
+<span class="fc" id="L104">            throw new IllegalArgumentException(&quot;expected one to 32 Horner coefficients&quot;);</span>
+<span class="fc" id="L105">        double[] retained = coefficients.clone();</span>
+<span class="fc" id="L106">        var formula = literal(retained[retained.length - 1]);</span>
+<span class="fc bfc" id="L107" title="All 2 branches covered.">        if (retained.length == 1) return formula;</span>
+<span class="fc bfc" id="L108" title="All 2 branches covered.">        for (int i = retained.length - 2; i &gt;= 0; i--)</span>
+<span class="fc" id="L109">            formula = formula.multiply(coordinate).add(literal(retained[i]));</span>
+<span class="fc" id="L110">        return new ScientificFormula(formula.tree, row -&gt; {</span>
+<span class="fc" id="L111">            double value = retained[retained.length - 1];</span>
+<span class="fc" id="L112">            double argument = coordinate.applyAsDouble(row);</span>
+<span class="fc bfc" id="L113" title="All 2 branches covered.">            for (int i = retained.length - 2; i &gt;= 0; i--) value = value * argument + retained[i];</span>
+<span class="fc" id="L114">            return value;</span>
         }, formula.operations, formula.depth,
-<span class="fc" id="L102">                Math.addExact(coordinate.directOperations, 2 * (retained.length - 1)), coordinate.treeEvaluator);</span>
+<span class="fc" id="L116">                Math.addExact(coordinate.directOperations, 2 * (retained.length - 1)), coordinate.treeEvaluator);</span>
     }
 
     ScientificFormula quadraticTrend(double intercept, double linear, double quadratic) {
-<span class="fc" id="L106">        return literal(intercept).add(literal(linear).multiply(this)).add(literal(quadratic).multiply(this).multiply(this));</span>
+<span class="fc" id="L120">        return literal(intercept).add(literal(linear).multiply(this)).add(literal(quadratic).multiply(this).multiply(this));</span>
     }
 
     /**
@@ -113,182 +127,182 @@ public final class ScientificFormula implements ToDoubleFunction&lt;double[]&gt;
      */
     static ScientificFormula spectralTrend(int column, double origin, double scale, double intercept,
             double[] coefficients, double[] frequencies) {
-<span class="fc" id="L116">        var coordinate = normalizedInput(column, origin, scale);</span>
-<span class="fc" id="L117">        var directCoordinate = new ScientificFormula(coordinate.tree, row -&gt; (row[column] - origin) / scale,</span>
+<span class="fc" id="L130">        var coordinate = normalizedInput(column, origin, scale);</span>
+<span class="fc" id="L131">        var directCoordinate = new ScientificFormula(coordinate.tree, row -&gt; (row[column] - origin) / scale,</span>
                 coordinate.operations, coordinate.depth);
-<span class="fc" id="L119">        return spectralTrend(directCoordinate, intercept, coefficients, frequencies);</span>
+<span class="fc" id="L133">        return spectralTrend(directCoordinate, intercept, coefficients, frequencies);</span>
     }
 
     static ScientificFormula spectralTrend(ScientificFormula coordinate, double intercept,
             double[] coefficients, double[] frequencies) {
-<span class="fc" id="L124">        Objects.requireNonNull(coordinate, &quot;coordinate&quot;);</span>
-<span class="pc bpc" id="L125" title="1 of 2 branches missed.">        if (coefficients.length != 2 + 2 * frequencies.length) throw new IllegalArgumentException(&quot;invalid spectral coefficients&quot;);</span>
-<span class="fc" id="L126">        double[] b = coefficients.clone(), omega = frequencies.clone();</span>
-<span class="fc" id="L127">        var formula = coordinate.quadraticTrend(intercept, b[0], b[1]);</span>
-<span class="fc bfc" id="L128" title="All 2 branches covered.">        for (int j = 0; j &lt; omega.length; j++) {</span>
-<span class="fc" id="L129">            var phase = literal(omega[j]).multiply(coordinate);</span>
-<span class="fc" id="L130">            formula = formula.add(literal(b[2 + 2 * j]).multiply(phase.sin())</span>
-<span class="fc" id="L131">                    .add(literal(b[3 + 2 * j]).multiply(phase.cos())));</span>
+<span class="fc" id="L138">        Objects.requireNonNull(coordinate, &quot;coordinate&quot;);</span>
+<span class="pc bpc" id="L139" title="1 of 2 branches missed.">        if (coefficients.length != 2 + 2 * frequencies.length) throw new IllegalArgumentException(&quot;invalid spectral coefficients&quot;);</span>
+<span class="fc" id="L140">        double[] b = coefficients.clone(), omega = frequencies.clone();</span>
+<span class="fc" id="L141">        var formula = coordinate.quadraticTrend(intercept, b[0], b[1]);</span>
+<span class="fc bfc" id="L142" title="All 2 branches covered.">        for (int j = 0; j &lt; omega.length; j++) {</span>
+<span class="fc" id="L143">            var phase = literal(omega[j]).multiply(coordinate);</span>
+<span class="fc" id="L144">            formula = formula.add(literal(b[2 + 2 * j]).multiply(phase.sin())</span>
+<span class="fc" id="L145">                    .add(literal(b[3 + 2 * j]).multiply(phase.cos())));</span>
         }
-<span class="fc" id="L133">        var evaluator = new SpectralPrediction(coordinate, intercept, b, omega);</span>
-<span class="fc" id="L134">        return new ScientificFormula(formula.tree, evaluator, formula.operations, formula.depth,</span>
-<span class="fc" id="L135">                Math.addExact(coordinate.directOperations, 5 + 7 * omega.length), false, ScientificNativeProgram.fromFormula(formula));</span>
+<span class="fc" id="L147">        var evaluator = new SpectralPrediction(coordinate, intercept, b, omega);</span>
+<span class="fc" id="L148">        return new ScientificFormula(formula.tree, evaluator, formula.operations, formula.depth,</span>
+<span class="fc" id="L149">                Math.addExact(coordinate.directOperations, 5 + 7 * omega.length), false, ScientificNativeProgram.fromFormula(formula));</span>
     }
 
-<span class="fc" id="L138">    private record SpectralPrediction(ScientificFormula coordinate, double intercept, double[] coefficients,</span>
+<span class="fc" id="L152">    private record SpectralPrediction(ScientificFormula coordinate, double intercept, double[] coefficients,</span>
             double[] frequencies) implements ToDoubleFunction&lt;double[]&gt; {
         @Override public double applyAsDouble(double[] row) {
-<span class="fc" id="L141">            double t = coordinate.applyAsDouble(row);</span>
-<span class="fc" id="L142">            double value = intercept + coefficients[0] * t + coefficients[1] * t * t;</span>
-<span class="fc bfc" id="L143" title="All 2 branches covered.">            for (int j = 0; j &lt; frequencies.length; j++) {</span>
-<span class="fc" id="L144">                double phase = frequencies[j] * t;</span>
-<span class="fc" id="L145">                value += coefficients[2 + 2 * j] * Math.sin(phase) + coefficients[3 + 2 * j] * Math.cos(phase);</span>
+<span class="fc" id="L155">            double t = coordinate.applyAsDouble(row);</span>
+<span class="fc" id="L156">            double value = intercept + coefficients[0] * t + coefficients[1] * t * t;</span>
+<span class="fc bfc" id="L157" title="All 2 branches covered.">            for (int j = 0; j &lt; frequencies.length; j++) {</span>
+<span class="fc" id="L158">                double phase = frequencies[j] * t;</span>
+<span class="fc" id="L159">                value += coefficients[2 + 2 * j] * Math.sin(phase) + coefficients[3 + 2 * j] * Math.cos(phase);</span>
             }
-<span class="fc" id="L147">            return value;</span>
+<span class="fc" id="L161">            return value;</span>
         }
     }
 
     Optional&lt;ScientificNativeProgram&gt; nativeDescription() {
-<span class="fc" id="L152">        return nativeDescription;</span>
+<span class="fc" id="L166">        return nativeDescription;</span>
     }
 
     public static ScientificFormula literal(double value) {
-<span class="fc" id="L156">        return new ScientificFormula(literalTree(value), row -&gt; value, 0, 0);</span>
+<span class="fc" id="L170">        return new ScientificFormula(literalTree(value), row -&gt; value, 0, 0);</span>
     }
 
-<span class="fc" id="L159">    public ScientificFormula add(ScientificFormula right) { return binary(Op.ADD, right); }</span>
-<span class="fc" id="L160">    public ScientificFormula subtract(ScientificFormula right) { return binary(Op.SUBTRACT, right); }</span>
-<span class="fc" id="L161">    public ScientificFormula multiply(ScientificFormula right) { return binary(Op.MULTIPLY, right); }</span>
-<span class="fc" id="L162">    public ScientificFormula divide(ScientificFormula right) { return binary(Op.DIVIDE, right); }</span>
-<span class="fc" id="L163">    public ScientificFormula pow(ScientificFormula right) { return binary(Op.POWER, right); }</span>
-<span class="fc" id="L164">    public ScientificFormula sin() { return unary(Op.SIN); }</span>
-<span class="fc" id="L165">    public ScientificFormula cos() { return unary(Op.COS); }</span>
-<span class="fc" id="L166">    public ScientificFormula tanh() { return unary(Op.TANH); }</span>
-<span class="fc" id="L167">    public ScientificFormula atan() { return unary(Op.ATAN); }</span>
-<span class="fc" id="L168">    public ScientificFormula sign() { return unary(Op.SIGN); }</span>
-<span class="fc" id="L169">    public ScientificFormula exp() { return unary(Op.EXP); }</span>
-<span class="fc" id="L170">    public ScientificFormula log() { return unary(Op.LOG); }</span>
-<span class="fc" id="L171">    public ScientificFormula abs() { return unary(Op.ABS); }</span>
-<span class="fc" id="L172">    public ScientificFormula sqrt() { return unary(Op.SQRT); }</span>
+<span class="fc" id="L173">    public ScientificFormula add(ScientificFormula right) { return binary(Op.ADD, right); }</span>
+<span class="fc" id="L174">    public ScientificFormula subtract(ScientificFormula right) { return binary(Op.SUBTRACT, right); }</span>
+<span class="fc" id="L175">    public ScientificFormula multiply(ScientificFormula right) { return binary(Op.MULTIPLY, right); }</span>
+<span class="fc" id="L176">    public ScientificFormula divide(ScientificFormula right) { return binary(Op.DIVIDE, right); }</span>
+<span class="fc" id="L177">    public ScientificFormula pow(ScientificFormula right) { return binary(Op.POWER, right); }</span>
+<span class="fc" id="L178">    public ScientificFormula sin() { return unary(Op.SIN); }</span>
+<span class="fc" id="L179">    public ScientificFormula cos() { return unary(Op.COS); }</span>
+<span class="fc" id="L180">    public ScientificFormula tanh() { return unary(Op.TANH); }</span>
+<span class="fc" id="L181">    public ScientificFormula atan() { return unary(Op.ATAN); }</span>
+<span class="fc" id="L182">    public ScientificFormula sign() { return unary(Op.SIGN); }</span>
+<span class="fc" id="L183">    public ScientificFormula exp() { return unary(Op.EXP); }</span>
+<span class="fc" id="L184">    public ScientificFormula log() { return unary(Op.LOG); }</span>
+<span class="fc" id="L185">    public ScientificFormula abs() { return unary(Op.ABS); }</span>
+<span class="fc" id="L186">    public ScientificFormula sqrt() { return unary(Op.SQRT); }</span>
 
     ScientificFormula unary(Op op) {
-<span class="fc bfc" id="L175" title="All 2 branches covered.">        var nativeProgram = treeEvaluator ? Optional.&lt;ScientificNativeProgram&gt;empty() : boundedNative(() -&gt;</span>
-<span class="fc" id="L176">                ScientificNativeProgram.fromFormula(this).map(p -&gt; p.unary(NativeScalarNode.Operation.valueOf(op.name()))));</span>
-<span class="fc" id="L177">        return new ScientificFormula(new FunctionExpr(op.name().toLowerCase(Locale.ROOT), tree),</span>
-<span class="fc" id="L178">                row -&gt; op.evaluate(applyAsDouble(row), 0), Math.addExact(operations, 1), depth + 1,</span>
-<span class="fc" id="L179">                Math.addExact(directOperations, 1), treeEvaluator, nativeProgram);</span>
+<span class="fc bfc" id="L189" title="All 2 branches covered.">        var nativeProgram = treeEvaluator ? Optional.&lt;ScientificNativeProgram&gt;empty() : boundedNative(() -&gt;</span>
+<span class="fc" id="L190">                ScientificNativeProgram.fromFormula(this).map(p -&gt; p.unary(NativeScalarNode.Operation.valueOf(op.name()))));</span>
+<span class="fc" id="L191">        return new ScientificFormula(new FunctionExpr(op.name().toLowerCase(Locale.ROOT), tree),</span>
+<span class="fc" id="L192">                row -&gt; op.evaluate(applyAsDouble(row), 0), Math.addExact(operations, 1), depth + 1,</span>
+<span class="fc" id="L193">                Math.addExact(directOperations, 1), treeEvaluator, nativeProgram);</span>
     }
 
     ScientificFormula binary(Op op, ScientificFormula right) {
-<span class="fc" id="L183">        Objects.requireNonNull(right, &quot;right&quot;);</span>
-<span class="fc bfc" id="L184" title="All 4 branches covered.">        var nativeProgram = treeEvaluator &amp;&amp; right.treeEvaluator ? Optional.&lt;ScientificNativeProgram&gt;empty() : boundedNative(() -&gt;</span>
-<span class="fc" id="L185">                ScientificNativeProgram.fromFormula(this).flatMap(l -&gt; ScientificNativeProgram.fromFormula(right)</span>
-<span class="fc" id="L186">                        .map(r -&gt; l.binary(NativeScalarNode.Operation.valueOf(op.name()), r))));</span>
-<span class="fc" id="L187">        return new ScientificFormula(new FunctionExpr(op.name().toLowerCase(Locale.ROOT), List.of(tree, right.tree)),</span>
-<span class="fc" id="L188">                row -&gt; op.evaluate(applyAsDouble(row), right.applyAsDouble(row)),</span>
-<span class="fc" id="L189">                Math.addExact(Math.addExact(operations, right.operations), 1), Math.max(depth, right.depth) + 1,</span>
-<span class="fc bfc" id="L190" title="All 4 branches covered.">                Math.addExact(Math.addExact(directOperations, right.directOperations), 1), treeEvaluator &amp;&amp; right.treeEvaluator, nativeProgram);</span>
+<span class="fc" id="L197">        Objects.requireNonNull(right, &quot;right&quot;);</span>
+<span class="fc bfc" id="L198" title="All 4 branches covered.">        var nativeProgram = treeEvaluator &amp;&amp; right.treeEvaluator ? Optional.&lt;ScientificNativeProgram&gt;empty() : boundedNative(() -&gt;</span>
+<span class="fc" id="L199">                ScientificNativeProgram.fromFormula(this).flatMap(l -&gt; ScientificNativeProgram.fromFormula(right)</span>
+<span class="fc" id="L200">                        .map(r -&gt; l.binary(NativeScalarNode.Operation.valueOf(op.name()), r))));</span>
+<span class="fc" id="L201">        return new ScientificFormula(new FunctionExpr(op.name().toLowerCase(Locale.ROOT), List.of(tree, right.tree)),</span>
+<span class="fc" id="L202">                row -&gt; op.evaluate(applyAsDouble(row), right.applyAsDouble(row)),</span>
+<span class="fc" id="L203">                Math.addExact(Math.addExact(operations, right.operations), 1), Math.max(depth, right.depth) + 1,</span>
+<span class="fc bfc" id="L204" title="All 4 branches covered.">                Math.addExact(Math.addExact(directOperations, right.directOperations), 1), treeEvaluator &amp;&amp; right.treeEvaluator, nativeProgram);</span>
     }
 
     private static Optional&lt;ScientificNativeProgram&gt; boundedNative(Supplier&lt;Optional&lt;ScientificNativeProgram&gt;&gt; factory) {
-<span class="fc" id="L194">        try { return factory.get(); }</span>
-<span class="nc" id="L195">        catch (IllegalArgumentException ex) { return Optional.empty(); }</span>
+<span class="fc" id="L208">        try { return factory.get(); }</span>
+<span class="nc" id="L209">        catch (IllegalArgumentException ex) { return Optional.empty(); }</span>
     }
 
     static FunctionExpr literalTree(double value) {
-<span class="fc" id="L199">        return new FunctionExpr(LITERAL + Long.toHexString(Double.doubleToRawLongBits(value)), List.of());</span>
+<span class="fc" id="L213">        return new FunctionExpr(LITERAL + Long.toHexString(Double.doubleToRawLongBits(value)), List.of());</span>
     }
 
-<span class="fc" id="L202">    static boolean isLiteral(FunctionExpr function) { return function.name().startsWith(LITERAL); }</span>
+<span class="fc" id="L216">    static boolean isLiteral(FunctionExpr function) { return function.name().startsWith(LITERAL); }</span>
     static double literalValue(FunctionExpr function) {
-<span class="fc" id="L204">        return Double.longBitsToDouble(Long.parseUnsignedLong(function.name().substring(LITERAL.length()), 16));</span>
+<span class="fc" id="L218">        return Double.longBitsToDouble(Long.parseUnsignedLong(function.name().substring(LITERAL.length()), 16));</span>
     }
-<span class="fc" id="L206">    static Op operation(FunctionExpr function) { return Op.valueOf(function.name().toUpperCase(Locale.ROOT)); }</span>
-<span class="fc" id="L207">    int depth() { return depth; }</span>
-<span class="fc" id="L208">    Expr tree() { return tree; }</span>
+<span class="fc" id="L220">    static Op operation(FunctionExpr function) { return Op.valueOf(function.name().toUpperCase(Locale.ROOT)); }</span>
+<span class="fc" id="L221">    int depth() { return depth; }</span>
+<span class="fc" id="L222">    Expr tree() { return tree; }</span>
 
     /** A built-in family can keep an existing evaluator that names and reuses intermediates.
      * Its actual operation count is the baseline when choosing whether to replace that evaluator. */
     ScientificFormula withDirectEvaluator(ToDoubleFunction&lt;double[]&gt; evaluator, int calls) {
-<span class="fc" id="L213">        return new ScientificFormula(tree, evaluator, operations, depth, calls, false);</span>
+<span class="fc" id="L227">        return new ScientificFormula(tree, evaluator, operations, depth, calls, false);</span>
     }
 
     /** Scalar operations executed by the current predictor, including explicit local reuse. */
-<span class="fc" id="L217">    public int directOperationCount() { return directOperations; }</span>
+<span class="fc" id="L231">    public int directOperationCount() { return directOperations; }</span>
 
     /** Number of arithmetic or Math calls if occurrences are evaluated as a tree. */
-<span class="fc" id="L220">    public int operationCount() { return operations; }</span>
+<span class="fc" id="L234">    public int operationCount() { return operations; }</span>
 
-<span class="fc" id="L222">    @Override public double applyAsDouble(double[] inputs) { return evaluate.applyAsDouble(inputs); }</span>
+<span class="fc" id="L236">    @Override public double applyAsDouble(double[] inputs) { return evaluate.applyAsDouble(inputs); }</span>
 
     /** Exact syntax of a predictor evaluated solely by this expression. An opaque optimized evaluator cannot be transported. */
     public Optional&lt;Expr&gt; portableTree() {
-<span class="fc bfc" id="L226" title="All 2 branches covered.">        return treeEvaluator ? Optional.of(tree) : Optional.empty();</span>
+<span class="fc bfc" id="L240" title="All 2 branches covered.">        return treeEvaluator ? Optional.of(tree) : Optional.empty();</span>
     }
 
     /** Rebuilds the supported measurement expression language, including literal binary64 bit patterns. */
     public static ScientificFormula fromPortableTree(Expr root, int columns) {
-<span class="pc bpc" id="L231" title="2 of 4 branches missed.">        if (columns &lt; 1 || columns &gt; 8) throw new IllegalArgumentException(&quot;expected one to eight source columns&quot;);</span>
-<span class="fc" id="L232">        checkPortable(root, columns, 0, new int[]{1024});</span>
-<span class="fc" id="L233">        var inputs = new ScientificFormula[columns];</span>
-<span class="fc bfc" id="L234" title="All 2 branches covered.">        for (int i = 0; i &lt; columns; i++) inputs[i] = input(i);</span>
-<span class="fc" id="L235">        return replaceInputs(root, inputs);</span>
+<span class="pc bpc" id="L245" title="1 of 4 branches missed.">        if (columns &lt; 1 || columns &gt; ScientificFormula.MAX_INPUTS) throw new IllegalArgumentException(&quot;expected one to sixteen source columns&quot;);</span>
+<span class="fc" id="L246">        checkPortable(root, columns, 0, new int[]{1024});</span>
+<span class="fc" id="L247">        var inputs = new ScientificFormula[columns];</span>
+<span class="fc bfc" id="L248" title="All 2 branches covered.">        for (int i = 0; i &lt; columns; i++) inputs[i] = input(i);</span>
+<span class="fc" id="L249">        return replaceInputs(root, inputs);</span>
     }
 
     private static void checkPortable(Expr node, int columns, int depth, int[] remaining) {
-<span class="fc bfc" id="L239" title="All 4 branches covered.">        if (depth &gt; 64 || --remaining[0] &lt; 0) throw new IllegalArgumentException(&quot;formula exceeds the archive bounds&quot;);</span>
-<span class="fc bfc" id="L240" title="All 2 branches covered.">        if (node instanceof VariableExpr variable) {</span>
-<span class="fc" id="L241">            String name = variable.name();</span>
-<span class="pc bpc" id="L242" title="3 of 8 branches missed.">            if (name.length() != 2 || name.charAt(0) != 'x' || name.charAt(1) &lt; '0' || name.charAt(1) &gt;= '0' + columns) {</span>
-<span class="fc" id="L243">                throw new IllegalArgumentException(&quot;unknown measurement axis&quot;);</span>
+<span class="fc bfc" id="L253" title="All 4 branches covered.">        if (depth &gt; 64 || --remaining[0] &lt; 0) throw new IllegalArgumentException(&quot;formula exceeds the archive bounds&quot;);</span>
+<span class="fc bfc" id="L254" title="All 2 branches covered.">        if (node instanceof VariableExpr variable) {</span>
+<span class="fc" id="L255">            String name = variable.name();</span>
+<span class="fc bfc" id="L256" title="All 2 branches covered.">            if (!validInput(name, columns)) {</span>
+<span class="fc" id="L257">                throw new IllegalArgumentException(&quot;unknown measurement axis&quot;);</span>
             }
-<span class="fc" id="L245">            return;</span>
+<span class="fc" id="L259">            return;</span>
         }
-<span class="pc bpc" id="L247" title="1 of 2 branches missed.">        if (!(node instanceof FunctionExpr function)) throw new IllegalArgumentException(&quot;unsupported measurement node&quot;);</span>
-<span class="fc bfc" id="L248" title="All 2 branches covered.">        if (isLiteral(function)) {</span>
-<span class="pc bpc" id="L249" title="1 of 2 branches missed.">            if (!literalTree(literalValue(function)).equals(function)) throw new IllegalArgumentException(&quot;invalid binary64 literal&quot;);</span>
-<span class="fc" id="L250">            return;</span>
+<span class="pc bpc" id="L261" title="1 of 2 branches missed.">        if (!(node instanceof FunctionExpr function)) throw new IllegalArgumentException(&quot;unsupported measurement node&quot;);</span>
+<span class="fc bfc" id="L262" title="All 2 branches covered.">        if (isLiteral(function)) {</span>
+<span class="pc bpc" id="L263" title="1 of 2 branches missed.">            if (!literalTree(literalValue(function)).equals(function)) throw new IllegalArgumentException(&quot;invalid binary64 literal&quot;);</span>
+<span class="fc" id="L264">            return;</span>
         }
-<span class="fc" id="L252">        Op op = operation(function);</span>
-<span class="fc bfc" id="L253" title="All 2 branches covered.">        int arity = switch (op) {</span>
-<span class="fc" id="L254">            case ADD, SUBTRACT, MULTIPLY, DIVIDE, POWER -&gt; 2;</span>
-<span class="fc" id="L255">            default -&gt; 1;</span>
+<span class="fc" id="L266">        Op op = operation(function);</span>
+<span class="fc bfc" id="L267" title="All 2 branches covered.">        int arity = switch (op) {</span>
+<span class="fc" id="L268">            case ADD, SUBTRACT, MULTIPLY, DIVIDE, POWER -&gt; 2;</span>
+<span class="fc" id="L269">            default -&gt; 1;</span>
         };
-<span class="pc bpc" id="L257" title="1 of 4 branches missed.">        if (function.arguments().size() != arity || !op.name().toLowerCase(Locale.ROOT).equals(function.name())) {</span>
-<span class="fc" id="L258">            throw new IllegalArgumentException(&quot;invalid measurement operation&quot;);</span>
+<span class="pc bpc" id="L271" title="1 of 4 branches missed.">        if (function.arguments().size() != arity || !op.name().toLowerCase(Locale.ROOT).equals(function.name())) {</span>
+<span class="fc" id="L272">            throw new IllegalArgumentException(&quot;invalid measurement operation&quot;);</span>
         }
-<span class="fc bfc" id="L260" title="All 2 branches covered.">        for (var child : function.arguments()) checkPortable(child, columns, depth + 1, remaining);</span>
-<span class="fc" id="L261">    }</span>
+<span class="fc bfc" id="L274" title="All 2 branches covered.">        for (var child : function.arguments()) checkPortable(child, columns, depth + 1, remaining);</span>
+<span class="fc" id="L275">    }</span>
 
     /** Compose typed input conversions without parsing the expression display or changing operator ordering. */
     ScientificFormula withInputs(ScientificFormula[] inputs) {
-<span class="fc" id="L265">        return replaceInputs(tree, inputs);</span>
+<span class="fc" id="L279">        return replaceInputs(tree, inputs);</span>
     }
 
     private static ScientificFormula replaceInputs(Expr node, ScientificFormula[] inputs) {
-<span class="fc bfc" id="L269" title="All 2 branches covered.">        if (node instanceof VariableExpr variable) return inputs[Integer.parseInt(variable.name().substring(1))];</span>
-<span class="fc" id="L270">        var function = (FunctionExpr) node;</span>
-<span class="fc bfc" id="L271" title="All 2 branches covered.">        if (isLiteral(function)) return literal(literalValue(function));</span>
-<span class="fc" id="L272">        var op = operation(function);</span>
-<span class="fc" id="L273">        var left = replaceInputs(function.argument(), inputs);</span>
-<span class="fc bfc" id="L274" title="All 2 branches covered.">        return function.arguments().size() == 1 ? left.unary(op) : left.binary(op, replaceInputs(function.arguments().get(1), inputs));</span>
+<span class="fc bfc" id="L283" title="All 2 branches covered.">        if (node instanceof VariableExpr variable) return inputs[Integer.parseInt(variable.name().substring(1))];</span>
+<span class="fc" id="L284">        var function = (FunctionExpr) node;</span>
+<span class="fc bfc" id="L285" title="All 2 branches covered.">        if (isLiteral(function)) return literal(literalValue(function));</span>
+<span class="fc" id="L286">        var op = operation(function);</span>
+<span class="fc" id="L287">        var left = replaceInputs(function.argument(), inputs);</span>
+<span class="fc bfc" id="L288" title="All 2 branches covered.">        return function.arguments().size() == 1 ? left.unary(op) : left.binary(op, replaceInputs(function.arguments().get(1), inputs));</span>
     }
 
     /** Human-readable expression; execution always uses the typed structure. */
-<span class="fc" id="L278">    public String expression() { return display(tree); }</span>
+<span class="fc" id="L292">    public String expression() { return display(tree); }</span>
 
     private static String display(Expr tree) {
-<span class="fc bfc" id="L281" title="All 2 branches covered.">        if (tree instanceof VariableExpr variable) return variable.name();</span>
-<span class="fc" id="L282">        FunctionExpr function = (FunctionExpr) tree;</span>
-<span class="fc bfc" id="L283" title="All 2 branches covered.">        if (isLiteral(function)) {</span>
-<span class="fc" id="L284">            String literal = Double.toString(literalValue(function));</span>
+<span class="fc bfc" id="L295" title="All 2 branches covered.">        if (tree instanceof VariableExpr variable) return variable.name();</span>
+<span class="fc" id="L296">        FunctionExpr function = (FunctionExpr) tree;</span>
+<span class="fc bfc" id="L297" title="All 2 branches covered.">        if (isLiteral(function)) {</span>
+<span class="fc" id="L298">            String literal = Double.toString(literalValue(function));</span>
             // The sign of a negative power base must stay inside the exponentiation.
-<span class="fc bfc" id="L286" title="All 2 branches covered.">            return literal.startsWith(&quot;-&quot;) ? &quot;(&quot; + literal + &quot;)&quot; : literal;</span>
+<span class="fc bfc" id="L300" title="All 2 branches covered.">            return literal.startsWith(&quot;-&quot;) ? &quot;(&quot; + literal + &quot;)&quot; : literal;</span>
         }
-<span class="fc" id="L288">        var op = operation(function);</span>
-<span class="fc" id="L289">        var left = display(function.argument());</span>
-<span class="fc bfc" id="L290" title="All 2 branches covered.">        if (function.arguments().size() == 1) return op.symbol + &quot;(&quot; + left + &quot;)&quot;;</span>
-<span class="fc" id="L291">        return &quot;(&quot; + left + op.symbol + display(function.arguments().get(1)) + &quot;)&quot;;</span>
+<span class="fc" id="L302">        var op = operation(function);</span>
+<span class="fc" id="L303">        var left = display(function.argument());</span>
+<span class="fc bfc" id="L304" title="All 2 branches covered.">        if (function.arguments().size() == 1) return op.symbol + &quot;(&quot; + left + &quot;)&quot;;</span>
+<span class="fc" id="L305">        return &quot;(&quot; + left + op.symbol + display(function.arguments().get(1)) + &quot;)&quot;;</span>
     }
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

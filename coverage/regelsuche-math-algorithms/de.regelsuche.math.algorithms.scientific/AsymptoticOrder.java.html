@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../../jacoco-resources/report.gif" type="image/gif"/><title>AsymptoticOrder.java</title><link rel="stylesheet" href="../../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../../index.html" class="el_report">Regelsuche Coverage</a> &gt; <a href="../index.html" class="el_bundle">regelsuche-math-algorithms</a> &gt; <a href="index.source.html" class="el_package">de.regelsuche.math.algorithms.scientific</a> &gt; <span class="el_source">AsymptoticOrder.java</span></div><h1>AsymptoticOrder.java</h1><pre class="source lang-java linenums">package de.regelsuche.math.algorithms.scientific;
+
+import de.regelsuche.ast.Expr;
+import de.regelsuche.ast.FunctionExpr;
+import de.regelsuche.ast.VariableExpr;
+import de.regelsuche.math.algorithms.scientific.ScientificFormula.Op;
+import java.util.Optional;
+
+/**
+ * For the supported univariate subset, f(x) ~ c |x|^order with sign(c)=sign.
+ * Exact integer orders only. Possible leading cancellation and other axes return empty.
+ */
+public record AsymptoticOrder(int order, int sign) {
+<span class="fc" id="L14">    public AsymptoticOrder {</span>
+<span class="pc bpc" id="L15" title="1 of 4 branches missed.">        if (sign!=1 &amp;&amp; sign!=-1) throw new IllegalArgumentException(&quot;nonzero leading term required&quot;);</span>
+<span class="fc" id="L16">    }</span>
+
+    public static Optional&lt;AsymptoticOrder&gt; analyze(ScientificFormula f, int axis, boolean positiveInfinity) {
+<span class="pc bpc" id="L19" title="1 of 2 branches missed.">        if (axis&lt;0) throw new IllegalArgumentException(&quot;axis&quot;);</span>
+<span class="pc bpc" id="L20" title="3 of 6 branches missed.">        if (f.portableTree().isEmpty() || f.depth()&gt;64 || f.operationCount()&gt;512) return Optional.empty();</span>
+        try {
+<span class="fc bfc" id="L22" title="All 2 branches covered.">            return Optional.ofNullable(term(f.tree(),&quot;x&quot;+axis,positiveInfinity ? 1 : -1));</span>
+<span class="nc" id="L23">        } catch (ArithmeticException tooLarge) {</span>
+<span class="nc" id="L24">            return Optional.empty();</span>
+        }
+    }
+
+    private static AsymptoticOrder term(Expr e, String axis, int direction) {
+<span class="fc bfc" id="L29" title="All 2 branches covered.">        if (e instanceof VariableExpr v)</span>
+<span class="fc bfc" id="L30" title="All 2 branches covered.">            return v.name().equals(axis) ? new AsymptoticOrder(1,direction) : null;</span>
+<span class="fc" id="L31">        FunctionExpr f=(FunctionExpr)e;</span>
+<span class="fc bfc" id="L32" title="All 2 branches covered.">        if (ScientificFormula.isLiteral(f)) {</span>
+<span class="fc" id="L33">            double c=ScientificFormula.literalValue(f);</span>
+<span class="pc bpc" id="L34" title="3 of 6 branches missed.">            return c==0 || !Double.isFinite(c) ? null : new AsymptoticOrder(0,c&gt;0 ? 1 : -1);</span>
+        }
+<span class="fc" id="L36">        var a=term(f.argument(),axis,direction);</span>
+<span class="pc bpc" id="L37" title="1 of 2 branches missed.">        if (a==null) return null;</span>
+<span class="fc" id="L38">        Op op=ScientificFormula.operation(f);</span>
+<span class="pc bpc" id="L39" title="1 of 2 branches missed.">        if (op==Op.ABS) return new AsymptoticOrder(a.order,1);</span>
+<span class="pc bpc" id="L40" title="3 of 6 branches missed.">        if (op==Op.SQRT &amp;&amp; a.sign&gt;0 &amp;&amp; a.order%2==0) return new AsymptoticOrder(a.order/2,1);</span>
+<span class="fc bfc" id="L41" title="All 2 branches covered.">        if (f.arguments().size()!=2) return null;</span>
+<span class="fc" id="L42">        return binary(a,op,f.arguments().get(1),axis,direction);</span>
+    }
+
+    private static AsymptoticOrder binary(AsymptoticOrder a,Op op,Expr r,String axis,int direction) {
+<span class="pc bpc" id="L46" title="2 of 6 branches missed.">        if (op==Op.POWER &amp;&amp; r instanceof FunctionExpr n &amp;&amp; ScientificFormula.isLiteral(n)) {</span>
+<span class="fc" id="L47">            double k=ScientificFormula.literalValue(n);</span>
+<span class="pc bpc" id="L48" title="2 of 4 branches missed.">            if (Math.abs(k)&gt;64 || k!=Math.rint(k)) return null;</span>
+<span class="fc bfc" id="L49" title="All 2 branches covered.">            return new AsymptoticOrder(Math.multiplyExact(a.order,(int)k),k%2==0 ? 1 : a.sign);</span>
+        }
+<span class="fc" id="L51">        var b=term(r,axis,direction);</span>
+<span class="pc bpc" id="L52" title="1 of 2 branches missed.">        if (b==null) return null;</span>
+<span class="fc bfc" id="L53" title="All 2 branches covered.">        if (op==Op.MULTIPLY) return new AsymptoticOrder(Math.addExact(a.order,b.order),a.sign*b.sign);</span>
+<span class="fc bfc" id="L54" title="All 2 branches covered.">        if (op==Op.DIVIDE) return new AsymptoticOrder(Math.subtractExact(a.order,b.order),a.sign*b.sign);</span>
+<span class="fc bfc" id="L55" title="All 2 branches covered.">        if (op==Op.SUBTRACT) b=new AsymptoticOrder(b.order,-b.sign);</span>
+<span class="pc bpc" id="L56" title="1 of 4 branches missed.">        if (op!=Op.ADD &amp;&amp; op!=Op.SUBTRACT) return null;</span>
+<span class="pc bpc" id="L57" title="1 of 4 branches missed.">        if (a.order==b.order &amp;&amp; a.sign!=b.sign) return null;</span>
+<span class="pc bpc" id="L58" title="1 of 2 branches missed.">        return a.order&gt;=b.order ? a : b;</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

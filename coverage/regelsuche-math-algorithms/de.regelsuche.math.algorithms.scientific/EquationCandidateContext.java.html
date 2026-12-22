@@ -30,8 +30,8 @@ public record EquationCandidateContext(double[][] measurements, double[] targets
 <span class="fc" id="L30">        Objects.requireNonNull(x, &quot;measurements&quot;);</span>
 <span class="fc" id="L31">        Objects.requireNonNull(y, &quot;targets&quot;);</span>
 <span class="pc bpc" id="L32" title="6 of 12 branches missed.">        if (x.length &lt; 2 || x.length &gt; ScientificEquationSearch.MAX_SAMPLED_ROWS || x.length != y.length</span>
-                || x[0] == null || x[0].length &lt; 1 || x[0].length &gt; 8) {
-<span class="nc" id="L34">            throw new IllegalArgumentException(&quot;expected 2 to 1024 fitting rows with one to eight columns&quot;);</span>
+                || x[0] == null || x[0].length &lt; 1 || x[0].length &gt; ScientificFormula.MAX_INPUTS) {
+<span class="nc" id="L34">            throw new IllegalArgumentException(&quot;expected 2 to 1024 fitting rows with one to sixteen columns&quot;);</span>
         }
 <span class="fc" id="L36">        int columns = x[0].length;</span>
 <span class="fc bfc" id="L37" title="All 2 branches covered.">        for (int i = 0; i &lt; x.length; i++) {</span>

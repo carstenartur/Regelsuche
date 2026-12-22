@@ -94,7 +94,7 @@ final class ReversibleJoin {
 <span class="fc bfc" id="L94" title="All 2 branches covered.">        if (!pay(2L*FormulaTreeOps.nodes(f.tree()))) return;</span>
 <span class="fc" id="L95">        double v=f.applyAsDouble(x[0]);</span>
 <span class="fc" id="L96">        double w=f.applyAsDouble(x[1]);</span>
-<span class="pc bpc" id="L97" title="2 of 6 branches missed.">        if (Double.isFinite(v) &amp;&amp; Double.isFinite(w) &amp;&amp; v!=0)</span>
+<span class="pc bpc" id="L97" title="1 of 6 branches missed.">        if (Double.isFinite(v) &amp;&amp; Double.isFinite(w) &amp;&amp; v!=0)</span>
 <span class="fc" id="L98">            singles.add(new Term(v,w,f,null,null));</span>
 <span class="fc" id="L99">    }</span>
 <span class="fc" id="L100">    private final List&lt;Term&gt; affineAtoms=new ArrayList&lt;&gt;();</span>
