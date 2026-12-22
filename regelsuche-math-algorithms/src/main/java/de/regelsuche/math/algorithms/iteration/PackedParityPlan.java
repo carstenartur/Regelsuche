@@ -80,34 +80,42 @@ public final class PackedParityPlan {
         int[][] products = new int[inputs][];
         SharedByteXor.Workspace workspace = search ? new SharedByteXor.Workspace() : null;
         for (int input = 0; input < inputs; input++) {
-            int[] basis = new int[Byte.SIZE];
-            for (int bit = 0; bit < Byte.SIZE; bit++) {
-                basis[bit] = packedSource(selected, coefficients, input, 1 << bit);
-            }
-            int hash = Arrays.hashCode(basis) * 31 + outputs;
-            int start = (hash ^ (hash >>> 16)) & 255;
-            int[] compiled = search ? SharedByteXor.compile(basis, outputs, workspace) : lookup(outputs, basis, start);
-            if (compiled == null) {
-                compiled = new int[ALPHABET];
-                for (int x = 0; x < ALPHABET; x++) {
-                    compiled[x] = packedSource(selected, coefficients, input, x);
-                }
-                // Validate linearity independently by removing the lowest set bit.
-                if (compiled[0] != 0) return Optional.empty();
-                for (int x = 1; x < ALPHABET; x++) {
-                    int bit = Integer.numberOfTrailingZeros(x);
-                    if (compiled[x] != (compiled[x & (x - 1)] ^ basis[bit])) return Optional.empty();
-                }
-                remember(outputs, basis, compiled, start);
-            } else {
-                // A cache hit or synthesized circuit must match every source value.
-                for (int x = 0; x < ALPHABET; x++) {
-                    if (compiled[x] != packedSource(selected, coefficients, input, x)) return Optional.empty();
-                }
-            }
+            int[] compiled = compileColumn(selected, coefficients, input, workspace);
+            if (compiled == null) return Optional.empty();
             products[input] = compiled;
         }
         return Optional.of(new PackedParityPlan(products, coefficients, selected));
+    }
+
+    private static int[] compileColumn(byte[][] selected, byte[][] coefficients, int input,
+                                       SharedByteXor.Workspace workspace) {
+        int outputs = coefficients.length;
+        int[] basis = new int[Byte.SIZE];
+        for (int bit = 0; bit < Byte.SIZE; bit++) {
+            basis[bit] = packedSource(selected, coefficients, input, 1 << bit);
+        }
+        int hash = Arrays.hashCode(basis) * 31 + outputs;
+        int start = (hash ^ (hash >>> 16)) & 255;
+        int[] compiled = workspace != null ? SharedByteXor.compile(basis, outputs, workspace) : lookup(outputs, basis, start);
+        if (compiled == null) {
+            compiled = new int[ALPHABET];
+            for (int x = 0; x < ALPHABET; x++) {
+                compiled[x] = packedSource(selected, coefficients, input, x);
+            }
+            // Validate linearity independently by removing the lowest set bit.
+            if (compiled[0] != 0) return null;
+            for (int x = 1; x < ALPHABET; x++) {
+                int bit = Integer.numberOfTrailingZeros(x);
+                if (compiled[x] != (compiled[x & (x - 1)] ^ basis[bit])) return null;
+            }
+            remember(outputs, basis, compiled, start);
+        } else {
+            // A cache hit or synthesized circuit must match every source value.
+            for (int x = 0; x < ALPHABET; x++) {
+                if (compiled[x] != packedSource(selected, coefficients, input, x)) return null;
+            }
+        }
+        return compiled;
     }
 
     private static int packedSource(byte[][] table, byte[][] matrix, int input, int value) {

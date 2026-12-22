@@ -23,12 +23,7 @@ public class Circuit {
         best.setAccessible(true);
         System.out.println("input,naive,shared,gates,initial_a,initial_b,occurrences");
         for (int i=0;i<17;i++) {
-            var equations = new ArrayList<BitSet>();
-            for (int bit=0;bit<24;bit++) {
-                var terms = new BitSet();
-                for (int x=0;x<8;x++) if (((words[i][1<<x]>>>bit)&1)!=0) terms.set(x);
-                equations.add(terms);
-            }
+            var equations = equationsFor(words[i]);
             int cost = cost(equations);
             var gates = new ArrayList<int[]>();
             Object state = constructor.newInstance();
@@ -47,21 +42,35 @@ public class Circuit {
                     }
                 }
             }
-            for (int x=0;x<256;x++) {
-                var wires = BitSet.valueOf(new long[]{x});
-                int next = 8;
-                for (var pair:gates) wires.set(next++,wires.get(pair[0]) ^ wires.get(pair[1]));
-                int word = 0;
-                for (int bit=0;bit<24;bit++) {
-                    var set = (BitSet)equations.get(bit).clone();
-                    set.and(wires);
-                    word |= (set.cardinality()&1)<<bit;
-                }
-                if (word!=words[i][x]) throw new AssertionError();
-            }
+            verifyColumn(words[i], equations, gates);
             System.out.printf("%d,%d,%d,%d,%d,%d,%d%n",i,cost,cost(equations)+gates.size(),
                     gates.size(),gates.isEmpty() ? -1 : gates.get(0)[0],
                     gates.isEmpty() ? -1 : gates.get(0)[1],occurrences);
+        }
+    }
+
+    private static List<BitSet> equationsFor(int[] column) {
+        var equations = new ArrayList<BitSet>();
+        for (int bit=0;bit<24;bit++) {
+            var terms = new BitSet();
+            for (int x=0;x<8;x++) if (((column[1<<x]>>>bit)&1)!=0) terms.set(x);
+            equations.add(terms);
+        }
+        return equations;
+    }
+
+    private static void verifyColumn(int[] expected, List<BitSet> equations, List<int[]> gates) {
+        for (int x=0;x<256;x++) {
+            var wires = BitSet.valueOf(new long[]{x});
+            int next = 8;
+            for (var pair:gates) wires.set(next++,wires.get(pair[0]) ^ wires.get(pair[1]));
+            int word = 0;
+            for (int bit=0;bit<24;bit++) {
+                var set = (BitSet)equations.get(bit).clone();
+                set.and(wires);
+                word |= (set.cardinality()&1)<<bit;
+            }
+            if (word!=expected[x]) throw new AssertionError();
         }
     }
 

@@ -133,30 +133,38 @@ public final class Factors {
             for (int n:grid) pair("base",trial,n,trial%2);
         }
         if (mode.equals("tiered")) {
-            for (int trial=0;trial<8;trial++) {
-                Collections.shuffle(grid,rng);
-                for (int n:grid) {
-                    boolean flush = rng.nextBoolean();
-                    pair(flush?"flush":"sham",trial,n,trial%2);
-                    pair(flush?"sham":"flush",trial,n,trial%2);
-                }
+            repeatCachePairs(grid);
+            repeatLoadPairs(grid, load);
+        }
+        System.out.print(log);
+    }
+
+    private void repeatCachePairs(List<Integer> grid) throws Exception {
+        for (int trial=0;trial<8;trial++) {
+            Collections.shuffle(grid,rng);
+            for (int n:grid) {
+                boolean flush = rng.nextBoolean();
+                pair(flush?"flush":"sham",trial,n,trial%2);
+                pair(flush?"sham":"flush",trial,n,trial%2);
             }
-            for (int trial=0;trial<8;trial++) {
-                Collections.shuffle(grid,rng);
-                for (int i=0;i<2;i++) {
-                    boolean busy = (trial+i)%2==0;
-                    Process p = busy ? new ProcessBuilder(load).start() : null;
-                    try {
-                        Thread.sleep(25);
-                        for (int n:grid) pair(busy?"load":"idle",trial,n,trial%2);
-                        if (p!=null && !p.isAlive()) throw new AssertionError();
-                    } finally {
-                        if (p!=null) { p.destroyForcibly(); p.waitFor(); }
-                    }
+        }
+    }
+
+    private void repeatLoadPairs(List<Integer> grid, String load) throws Exception {
+        for (int trial=0;trial<8;trial++) {
+            Collections.shuffle(grid,rng);
+            for (int i=0;i<2;i++) {
+                boolean busy = (trial+i)%2==0;
+                Process p = busy ? new ProcessBuilder(load).start() : null;
+                try {
+                    Thread.sleep(25);
+                    for (int n:grid) pair(busy?"load":"idle",trial,n,trial%2);
+                    if (p!=null && !p.isAlive()) throw new AssertionError();
+                } finally {
+                    if (p!=null) { p.destroyForcibly(); p.waitFor(); }
                 }
             }
         }
-        System.out.print(log);
     }
 
     public static void main(String[] args) throws Exception {
