@@ -14,8 +14,11 @@ Run this command from the repository root with JDK 25, Maven 3.9.9+ in the 3.x
 line and a reachable Docker daemon. `BrowserSuiteContainerIT` starts the pinned
 Playwright worker and retains JUnit XML, logs and visual comparisons under
 `regelsuche-browser-tests/target/reports/browser/`. The root `mvn -Pfull verify`
-includes this same Maven-owned browser suite. The retained Gradle browser tasks
-are separate legacy entry points; they are not an additional current CI gate.
+includes this same Maven-owned browser suite. The old visual image launch and
+Gradle visual tasks fail with the Maven command instead of running a second
+qualification. The retained Dockerfile is only an image-pin descriptor for
+policy and quality-evidence compatibility. Other legacy Gradle browser tasks
+are not an additional current CI gate.
 See [Testing](testing.md#browser-e2e) for the full execution boundary.
 
 ## Demo completion contract

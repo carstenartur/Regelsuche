@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../../jacoco-resources/report.gif" type="image/gif"/><title>SignalAllocation.java</title><link rel="stylesheet" href="../../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../../index.html" class="el_report">Regelsuche Coverage</a> &gt; <a href="../index.html" class="el_bundle">regelsuche-math-algorithms</a> &gt; <a href="index.source.html" class="el_package">de.regelsuche.math.algorithms.scientific</a> &gt; <span class="el_source">SignalAllocation.java</span></div><h1>SignalAllocation.java</h1><pre class="source lang-java linenums">package de.regelsuche.math.algorithms.scientific;
+
+import java.util.Arrays;
+import java.util.Comparator;
+
+/** Estimate signal structure on fitting rows only. The probe spends at most the
+ * portfolio's previous half-percent margin, including any early inverse fit. */
+<span class="fc" id="L8">record SignalAllocation(long spent, long reserve, int crossings, ScientificFormula exact) {</span>
+<span class="fc" id="L9">    private static final SignalAllocation NONE = new SignalAllocation(0,0,0,null);</span>
+
+    static SignalAllocation probe(EquationCandidateContext context, long units, EquationSearchDeadline deadline) {
+<span class="fc" id="L12">        int n=context.observationCount(), d=context.featureCount();</span>
+<span class="fc" id="L13">        long cap=units/200;</span>
+<span class="pc bpc" id="L14" title="2 of 8 branches missed.">        if (deadline.stopRequested() || context.budget().maxCandidates()==0 || n&lt;12 || cap&lt;10L*n) return NONE;</span>
+<span class="fc" id="L15">        double[] y=context.targets();</span>
+<span class="fc" id="L16">        double[] sorted=y.clone();</span>
+<span class="fc" id="L17">        Arrays.sort(sorted);</span>
+<span class="fc" id="L18">        int trim=n/40;</span>
+<span class="fc" id="L19">        double mid=.5*sorted[trim]+.5*sorted[n-1-trim];</span>
+<span class="fc" id="L20">        double radius=.5*sorted[n-1-trim]-.5*sorted[trim];</span>
+<span class="fc" id="L21">        long spent=10L*n;</span>
+<span class="pc bpc" id="L22" title="1 of 4 branches missed.">        if (!(radius&gt;0) || !Double.isFinite(radius)) return new SignalAllocation(spent,0,0,null);</span>
+        // A one-sided response can hide a chain of monotone outer operators.
+        // Return only a composition verified on every fitting row.
+<span class="pc bpc" id="L25" title="1 of 4 branches missed.">        if (sorted[0]&gt;=0 || sorted[n-1]&lt;=0) {</span>
+<span class="pc bpc" id="L26" title="2 of 4 branches missed.">            if (d&lt;=3 &amp;&amp; cap-spent&gt;=8L*n) {</span>
+<span class="fc" id="L27">                var run=new InverseCompositionCandidates.Run(context,cap-spent,deadline);</span>
+<span class="pc bpc" id="L28" title="1 of 2 branches missed.">                if (run.pay(8L*n)) run.probeInverses();</span>
+<span class="fc bfc" id="L29" title="All 2 branches covered.">                return new SignalAllocation(spent+run.work.used,0,0,run.loss&lt;1e-23 ? run.best : null);</span>
+            }
+<span class="nc" id="L31">            return new SignalAllocation(spent,0,0,null);</span>
+        }
+<span class="pc bpc" id="L33" title="1 of 2 branches missed.">        if (n&lt;48) return new SignalAllocation(spent,0,0,null);</span>
+<span class="fc" id="L34">        double[][] x=context.measurements();</span>
+<span class="fc bfc" id="L35" title="All 2 branches covered.">        for (int i=0;i&lt;n;i++) y[i]=Math.clamp((y[i]-mid)/radius,-1.08,1.08);</span>
+        // Examine each coordinate and its pairwise products. Require repeated crossings
+        // and positive lag-one association to reject unordered noise.
+<span class="fc bfc" id="L38" title="All 4 branches covered.">        for (int j=0;j&lt;d;j++) for (int k=j;k&lt;d;k++) {</span>
+<span class="pc bpc" id="L39" title="2 of 4 branches missed.">            if (spent+30L*n&gt;cap || deadline.stopRequested()) return new SignalAllocation(spent,0,0,null);</span>
+<span class="fc" id="L40">            spent+=30L*n;</span>
+<span class="fc" id="L41">            var choice=inspectAxis(x,y,j,k,spent,units);</span>
+<span class="fc bfc" id="L42" title="All 2 branches covered.">            if (choice!=null) return choice;</span>
+        }
+<span class="fc" id="L44">        return new SignalAllocation(spent,0,0,null);</span>
+    }
+
+    private static SignalAllocation inspectAxis(double[][] x,double[] y,int j,int k,long spent,long units) {
+<span class="fc" id="L48">        int n=y.length;</span>
+<span class="fc" id="L49">        double[] time=new double[n];</span>
+<span class="fc" id="L50">        Integer[] order=new Integer[n];</span>
+<span class="fc bfc" id="L51" title="All 2 branches covered.">        for (int i=0;i&lt;n;i++) {</span>
+<span class="fc bfc" id="L52" title="All 2 branches covered.">            time[i]=j==k ? x[i][j] : x[i][j]*x[i][k];</span>
+<span class="fc" id="L53">            order[i]=i;</span>
+        }
+<span class="fc" id="L55">        Arrays.sort(order,Comparator.comparingDouble(i-&gt;time[i]));</span>
+<span class="fc" id="L56">        double span=time[order[n-1]]-time[order[0]];</span>
+<span class="pc bpc" id="L57" title="1 of 4 branches missed.">        if (!(span&gt;0) || !Double.isFinite(span)) return null;</span>
+<span class="fc" id="L58">        double rough=0,power=0;</span>
+<span class="fc" id="L59">        int changes=0;</span>
+<span class="fc" id="L60">        boolean ordered=true;</span>
+<span class="fc bfc" id="L61" title="All 2 branches covered.">        for (int i=1;i&lt;n;i++) {</span>
+<span class="fc" id="L62">            int a=order[i-1],b=order[i];</span>
+<span class="fc" id="L63">            double dt=time[b]-time[a];</span>
+<span class="pc bpc" id="L64" title="2 of 4 branches missed.">            if (!(dt&gt;0) || dt&gt;.12*span) { ordered=false; break; }</span>
+<span class="fc" id="L65">            double delta=y[b]-y[a];</span>
+<span class="fc" id="L66">            rough+=delta*delta;</span>
+<span class="fc" id="L67">            power+=y[a]*y[a]+y[b]*y[b];</span>
+<span class="fc bfc" id="L68" title="All 6 branches covered.">            if ((y[a]&gt;0)!=(y[b]&gt;0)) changes++;</span>
+        }
+<span class="pc bpc" id="L70" title="2 of 8 branches missed.">        if (!ordered || changes&lt;7 || changes&gt;.45*n || !(rough&lt;.75*power)) return null;</span>
+        // The first plausible axis must also exceed 0.5 normalized lag-one
+        // association (2*sum(a*b)/power). Avoid trying further projections
+        // until a chance correlation succeeds.
+<span class="fc bfc" id="L74" title="All 2 branches covered.">        if (rough&gt;=.5*power) return new SignalAllocation(spent,0,changes,null);</span>
+        // Allocate more for irregular trajectories. Cap at the provider's limit.
+<span class="fc" id="L76">        double fraction=.04+.05*rough/(.75*power);</span>
+<span class="fc" id="L77">        return new SignalAllocation(spent,Math.min(4_000_000L,(long)(units*fraction)),changes,null);</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

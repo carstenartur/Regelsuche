@@ -19,7 +19,7 @@ public record FamilyShortlist(List&lt;RankedEquation&gt; entries, RankedEquation
     }
 
     public static FamilyShortlist from(EquationSearchResult result) {
-<span class="nc" id="L22">        return select(result.parsimonious().or(result::best).orElseThrow(),result.ranked());</span>
+<span class="fc" id="L22">        return select(result.parsimonious().or(result::best).orElseThrow(),result.ranked());</span>
     }
 
     static FamilyShortlist select(RankedEquation incumbent,List&lt;RankedEquation&gt; ranked) {
@@ -28,7 +28,7 @@ public record FamilyShortlist(List&lt;RankedEquation&gt; entries, RankedEquation
 <span class="fc" id="L28">        var seen=new HashSet&lt;String&gt;();</span>
 <span class="fc" id="L29">        var candidates=new ArrayList&lt;RankedEquation&gt;();</span>
 <span class="fc" id="L30">        candidates.add(incumbent);</span>
-<span class="pc bpc" id="L31" title="2 of 6 branches missed.">        for (var r:ranked) if (Double.isFinite(loss(r)) &amp;&amp; loss(r)&lt;=bound) candidates.add(r);</span>
+<span class="pc bpc" id="L31" title="1 of 6 branches missed.">        for (var r:ranked) if (Double.isFinite(loss(r)) &amp;&amp; loss(r)&lt;=bound) candidates.add(r);</span>
 <span class="fc" id="L32">        candidates.sort(Comparator.comparingDouble(FamilyShortlist::loss));</span>
 <span class="fc bfc" id="L33" title="All 4 branches covered.">        for (var r:candidates) if (seen.add(r.model().expression())) {</span>
 <span class="fc" id="L34">            groups.computeIfAbsent(r.model().family(),key-&gt;new ArrayList&lt;&gt;()).add(r);</span>
@@ -46,7 +46,7 @@ public record FamilyShortlist(List&lt;RankedEquation&gt; entries, RankedEquation
 <span class="fc bfc" id="L46" title="All 2 branches covered.">                if (r!=incumbent) out.add(r);</span>
 <span class="fc bfc" id="L47" title="All 2 branches covered.">                if (out.size()==limit) break;</span>
 <span class="fc" id="L48">            }</span>
-<span class="pc bpc" id="L49" title="1 of 2 branches missed.">            if (!found) break;</span>
+<span class="fc bfc" id="L49" title="All 2 branches covered.">            if (!found) break;</span>
         }
 <span class="fc bfc" id="L51" title="All 2 branches covered.">        var best=loss(incumbent)&lt;=1e-12 ? incumbent : candidates.getFirst();</span>
 <span class="fc" id="L52">        return new FamilyShortlist(out,best,groups.size());</span>

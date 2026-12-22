@@ -1,0 +1,327 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../../jacoco-resources/report.gif" type="image/gif"/><title>ReversibleJoin.java</title><link rel="stylesheet" href="../../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../../index.html" class="el_report">Regelsuche Coverage</a> &gt; <a href="../index.html" class="el_bundle">regelsuche-math-algorithms</a> &gt; <a href="index.source.html" class="el_package">de.regelsuche.math.algorithms.scientific</a> &gt; <span class="el_source">ReversibleJoin.java</span></div><h1>ReversibleJoin.java</h1><pre class="source lang-java linenums">package de.regelsuche.math.algorithms.scientific;
+
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.List;
+import java.util.function.DoubleUnaryOperator;
+import java.util.function.UnaryOperator;
+
+/**
+ * Meet bottom-up pairs with top-down arithmetic inverses. A single fitting
+ * coordinate indexes possible completions, never certifies a model. Replaying
+ * the forward tree also rejects wrong roots and invalid inverse branches.
+ */
+final class ReversibleJoin {
+<span class="fc" id="L15">    private static final ScientificFormula ONE=ScientificFormula.literal(1);</span>
+<span class="fc" id="L16">    private enum Op {</span>
+<span class="fc" id="L17">        ADD, SUB, RSUB, MUL, DIV, RDIV;</span>
+        double forward(double a,double b) {
+<span class="fc bfc" id="L19" title="All 6 branches covered.">            return switch (this) {</span>
+<span class="fc" id="L20">                case ADD -&gt; a+b;</span>
+<span class="fc" id="L21">                case SUB -&gt; a-b;</span>
+<span class="fc" id="L22">                case RSUB -&gt; b-a;</span>
+<span class="fc" id="L23">                case MUL -&gt; a*b;</span>
+<span class="fc" id="L24">                case DIV -&gt; a/b;</span>
+<span class="fc" id="L25">                case RDIV -&gt; b/a;</span>
+            };
+        }
+        double missing(double y,double a) {
+<span class="fc bfc" id="L29" title="All 6 branches covered.">            return switch (this) {</span>
+<span class="fc" id="L30">                case ADD -&gt; y-a;</span>
+<span class="fc" id="L31">                case SUB -&gt; a-y;</span>
+<span class="fc" id="L32">                case RSUB -&gt; y+a;</span>
+<span class="fc" id="L33">                case MUL -&gt; y/a;</span>
+<span class="fc" id="L34">                case DIV -&gt; a/y;</span>
+<span class="fc" id="L35">                case RDIV -&gt; y*a;</span>
+            };
+        }
+        ScientificFormula join(ScientificFormula a,ScientificFormula b) {
+<span class="fc bfc" id="L39" title="All 6 branches covered.">            return switch (this) {</span>
+<span class="fc" id="L40">                case ADD -&gt; a.add(b);</span>
+<span class="fc" id="L41">                case SUB -&gt; a.subtract(b);</span>
+<span class="fc" id="L42">                case RSUB -&gt; b.subtract(a);</span>
+<span class="fc" id="L43">                case MUL -&gt; a.multiply(b);</span>
+<span class="fc" id="L44">                case DIV -&gt; a.divide(b);</span>
+<span class="fc" id="L45">                case RDIV -&gt; b.divide(a);</span>
+            };
+        }
+    }
+<span class="fc" id="L49">    private static final Op[] OPS=Op.values();</span>
+<span class="fc" id="L50">    private record Term(double value,double check,ScientificFormula a,Op op,ScientificFormula b) {</span>
+        ScientificFormula formula() {
+<span class="fc bfc" id="L52" title="All 2 branches covered.">            return op==null ? a : op.join(a,b);</span>
+        }
+    }
+<span class="fc" id="L55">    private record Layer(Term term,Op op) {</span>
+<span class="fc" id="L56">        ScientificFormula wrap(ScientificFormula f) { return op.join(term.formula(),f); }</span>
+    }
+<span class="fc" id="L58">    private record Transform(DoubleUnaryOperator inverse,UnaryOperator&lt;ScientificFormula&gt; forward) {}</span>
+<span class="fc" id="L59">    private static final List&lt;Transform&gt; ROOTS=List.of(</span>
+<span class="fc" id="L60">            new Transform(v-&gt;v,f-&gt;f),</span>
+<span class="fc" id="L61">            new Transform(v-&gt;1/v,ONE::divide),</span>
+<span class="fc" id="L62">            new Transform(Math::sqrt,f-&gt;f.multiply(f)),</span>
+            new Transform(Math::exp,ScientificFormula::log),
+<span class="fc" id="L64">            new Transform(v-&gt;v*v,ScientificFormula::sqrt),</span>
+            new Transform(Math::log,ScientificFormula::exp),
+            new Transform(Math::asin,ScientificFormula::sin),
+            new Transform(Math::acos,ScientificFormula::cos),
+<span class="pc" id="L68">            new Transform(v-&gt;Math.asin(Math.exp(v)),f-&gt;f.sin().log()));</span>
+    private final EquationCandidateContext context;
+    private final EquationSearchDeadline deadline;
+    private final long limit;
+<span class="fc" id="L72">    private final List&lt;Term&gt; singles=new ArrayList&lt;&gt;();</span>
+<span class="fc" id="L73">    private final List&lt;Term&gt; terms=new ArrayList&lt;&gt;();</span>
+    private long spent,ceiling;
+    private int checks;
+    private double[][] x;
+    private double[] y;
+    private ScientificFormula solution;
+<span class="fc" id="L79">    ReversibleJoin(EquationCandidateContext context,long limit,EquationSearchDeadline deadline) {</span>
+<span class="fc" id="L80">        this.context=context;</span>
+<span class="fc" id="L81">        this.limit=limit;</span>
+<span class="fc" id="L82">        this.deadline=deadline;</span>
+<span class="fc" id="L83">    }</span>
+<span class="fc" id="L84">    long spent() { return spent; }</span>
+<span class="fc" id="L85">    int checks() { return checks; }</span>
+
+    private boolean pay(long amount) {
+<span class="fc bfc" id="L88" title="All 6 branches covered.">        if (solution!=null || amount&gt;ceiling-spent || deadline.stopRequested()) return false;</span>
+<span class="fc" id="L89">        spent+=amount;</span>
+<span class="fc" id="L90">        return true;</span>
+    }
+
+    private void atom(ScientificFormula f) {
+<span class="fc bfc" id="L94" title="All 2 branches covered.">        if (!pay(2L*FormulaTreeOps.nodes(f.tree()))) return;</span>
+<span class="fc" id="L95">        double v=f.applyAsDouble(x[0]);</span>
+<span class="fc" id="L96">        double w=f.applyAsDouble(x[1]);</span>
+<span class="pc bpc" id="L97" title="2 of 6 branches missed.">        if (Double.isFinite(v) &amp;&amp; Double.isFinite(w) &amp;&amp; v!=0)</span>
+<span class="fc" id="L98">            singles.add(new Term(v,w,f,null,null));</span>
+<span class="fc" id="L99">    }</span>
+<span class="fc" id="L100">    private final List&lt;Term&gt; affineAtoms=new ArrayList&lt;&gt;();</span>
+    private boolean index() {
+<span class="fc" id="L102">        atom(ONE);</span>
+<span class="fc" id="L103">        atom(ScientificFormula.literal(-1));</span>
+<span class="fc bfc" id="L104" title="All 2 branches covered.">        for (int j=0;j&lt;context.featureCount();j++) {</span>
+<span class="fc" id="L105">            int start=singles.size();</span>
+<span class="fc" id="L106">            var t=ScientificFormula.input(j);</span>
+<span class="fc" id="L107">            var log=t.abs().log();</span>
+<span class="fc" id="L108">            var root=t.abs().sqrt();</span>
+<span class="fc" id="L109">            var reciprocal=ONE.divide(t);</span>
+<span class="fc bfc" id="L110" title="All 2 branches covered.">            for (var f:List.of(t,t.sin(),t.cos(),log,root,reciprocal,t.multiply(t),</span>
+<span class="fc" id="L111">                    ONE.divide(root),t.exp(),ScientificFormula.literal(0).subtract(t).exp(),</span>
+<span class="fc" id="L112">                    log.sin(),log.cos(),log.sqrt(),log.abs().log(),reciprocal.cos(),</span>
+<span class="fc" id="L113">                    reciprocal.sin(),t.sin().abs().log(),t.cos().exp(),t.exp().exp(),</span>
+<span class="fc" id="L114">                    root.sqrt(),ONE.divide(root.multiply(root.sqrt())))) atom(f);</span>
+<span class="fc" id="L115">            int end=Math.min(singles.size(),start+72/context.featureCount());</span>
+<span class="fc" id="L116">            affineAtoms.addAll(singles.subList(start,end));</span>
+        }
+<span class="fc" id="L118">        terms.addAll(singles);</span>
+<span class="fc bfc" id="L119" title="All 2 branches covered.">        for (int i=0;i&lt;singles.size();i++) {</span>
+<span class="fc" id="L120">            Term a=singles.get(i);</span>
+<span class="fc bfc" id="L121" title="All 2 branches covered.">            for (int j=0;j&lt;=i;j++) {</span>
+<span class="fc" id="L122">                Term b=singles.get(j);</span>
+<span class="fc bfc" id="L123" title="All 2 branches covered.">                if (!pay(2L*OPS.length)) return false;</span>
+<span class="fc bfc" id="L124" title="All 2 branches covered.">                for (Op op:OPS) {</span>
+<span class="fc" id="L125">                    double v=op.forward(a.value,b.value);</span>
+<span class="fc" id="L126">                    double w=op.forward(a.check,b.check);</span>
+<span class="pc bpc" id="L127" title="2 of 6 branches missed.">                    if (Double.isFinite(v) &amp;&amp; Double.isFinite(w) &amp;&amp; v!=0)</span>
+<span class="fc" id="L128">                        terms.add(new Term(v,w,a.a,op,b.a));</span>
+                }
+            }
+        }
+<span class="fc" id="L132">        terms.sort(Comparator.comparingDouble(Term::value));</span>
+<span class="fc" id="L133">        return true;</span>
+    }
+
+    ScientificFormula search() {
+<span class="fc" id="L137">        ceiling=limit*5/8;</span>
+<span class="fc" id="L138">        exactSearch();</span>
+<span class="pc bpc" id="L139" title="1 of 6 branches missed.">        if (solution==null &amp;&amp; !affineAtoms.isEmpty() &amp;&amp; !deadline.stopRequested()) {</span>
+<span class="fc" id="L140">            ceiling=limit;</span>
+<span class="fc" id="L141">            affineSearch();</span>
+        }
+<span class="fc" id="L143">        return solution;</span>
+    }
+
+    // For z = a*f + b, (z2-z0)/(z1-z0) is independent of a and b.
+    // Use this invariant only to retrieve a small set of possible subtrees.
+<span class="fc" id="L148">    private record Signature(double key,Term term) {}</span>
+<span class="fc" id="L149">    private record Sample(Term term,double third) {}</span>
+    private boolean affineHit;
+<span class="fc" id="L151">    boolean affineHit() { return affineHit; }</span>
+
+    private void indexSignature(List&lt;Signature&gt; index,Term term,double third) {
+<span class="fc" id="L154">        double delta=term.check-term.value;</span>
+<span class="fc" id="L155">        double scale=Math.max(Math.abs(term.check),Math.abs(term.value));</span>
+<span class="pc bpc" id="L156" title="1 of 4 branches missed.">        if (!(Math.abs(delta)&gt;1e-12*scale) || !Double.isFinite(delta)) return;</span>
+<span class="fc" id="L157">        double key=(third-term.value)/delta;</span>
+<span class="pc bpc" id="L158" title="1 of 2 branches missed.">        if (Double.isFinite(key)) index.add(new Signature(key,term));</span>
+<span class="fc" id="L159">    }</span>
+
+    private void affineSearch() {
+<span class="fc" id="L162">        var index=new ArrayList&lt;Signature&gt;();</span>
+<span class="fc" id="L163">        var samples=new ArrayList&lt;Sample&gt;();</span>
+<span class="fc bfc" id="L164" title="All 2 branches covered.">        for (Term term:affineAtoms) {</span>
+<span class="fc bfc" id="L165" title="All 2 branches covered.">            if (!pay(FormulaTreeOps.nodes(term.a.tree())+3L)) return;</span>
+<span class="fc" id="L166">            double third=term.a.applyAsDouble(x[2]);</span>
+<span class="fc bfc" id="L167" title="All 2 branches covered.">            if (!Double.isFinite(third)) continue;</span>
+<span class="fc" id="L168">            indexSignature(index,term,third);</span>
+            // Bound the quadratic expansion independently of the input dimension.
+<span class="fc" id="L170">            samples.add(new Sample(term,third));</span>
+<span class="fc" id="L171">        }</span>
+<span class="fc bfc" id="L172" title="All 4 branches covered.">        for (int i=0;i&lt;samples.size();i++) for (int j=0;j&lt;=i;j++) {</span>
+<span class="fc" id="L173">            Sample a=samples.get(i),b=samples.get(j);</span>
+<span class="fc bfc" id="L174" title="All 2 branches covered.">            for (Op op:OPS) {</span>
+<span class="fc bfc" id="L175" title="All 2 branches covered.">                if (!pay(6)) return;</span>
+<span class="fc" id="L176">                Term t=new Term(op.forward(a.term.value,b.term.value),op.forward(a.term.check,b.term.check),</span>
+                        a.term.a,op,b.term.a);
+<span class="fc" id="L178">                indexSignature(index,t,op.forward(a.third,b.third));</span>
+            }
+        }
+<span class="fc" id="L181">        index.sort(Comparator.comparingDouble(Signature::key));</span>
+<span class="fc bfc" id="L182" title="All 2 branches covered.">        for (Transform root:ROOTS) {</span>
+<span class="pc bpc" id="L183" title="1 of 2 branches missed.">            if (!pay(6)) return;</span>
+<span class="fc" id="L184">            double z0=root.inverse.applyAsDouble(y[0]);</span>
+<span class="fc" id="L185">            double z1=root.inverse.applyAsDouble(y[1]);</span>
+<span class="fc" id="L186">            double z2=root.inverse.applyAsDouble(y[2]);</span>
+<span class="pc bpc" id="L187" title="1 of 6 branches missed.">            if (!Double.isFinite(z0) || !Double.isFinite(z1) || !Double.isFinite(z2)) continue;</span>
+<span class="fc" id="L188">            affineMatch(index,root,null,z0,z1,z2);</span>
+<span class="fc bfc" id="L189" title="All 4 branches covered.">            for (Sample sample:samples) for (Op op:OPS) {</span>
+<span class="fc bfc" id="L190" title="All 2 branches covered.">                if (!pay(3)) return;</span>
+<span class="fc" id="L191">                affineMatch(index,root,new Layer(sample.term,op),</span>
+<span class="fc" id="L192">                        op.missing(z0,sample.term.value),op.missing(z1,sample.term.check),</span>
+<span class="fc" id="L193">                        op.missing(z2,sample.third));</span>
+            }
+<span class="fc" id="L195">        }</span>
+<span class="fc" id="L196">    }</span>
+
+    private void affineMatch(List&lt;Signature&gt; index,Transform root,Layer layer,double a,double b,double c) {
+<span class="pc bpc" id="L199" title="1 of 2 branches missed.">        if (!pay(3)) return;</span>
+<span class="fc" id="L200">        double key=(c-a)/(b-a);</span>
+<span class="pc bpc" id="L201" title="1 of 2 branches missed.">        if (!Double.isFinite(key)) return;</span>
+<span class="fc" id="L202">        double tolerance=1e-8*(1+Math.abs(key));</span>
+<span class="fc" id="L203">        int low=0,high=index.size();</span>
+<span class="fc bfc" id="L204" title="All 2 branches covered.">        while (low&lt;high) {</span>
+<span class="fc" id="L205">            int mid=(low+high)&gt;&gt;&gt;1;</span>
+<span class="fc bfc" id="L206" title="All 2 branches covered.">            if (index.get(mid).key&lt;key-tolerance) low=mid+1;</span>
+<span class="fc" id="L207">            else high=mid;</span>
+<span class="fc" id="L208">        }</span>
+<span class="fc bfc" id="L209" title="All 2 branches covered.">        for (int i=low;i&lt;Math.min(index.size(),low+8);i++) {</span>
+<span class="fc" id="L210">            Signature match=index.get(i);</span>
+<span class="pc bpc" id="L211" title="1 of 4 branches missed.">            if (match.key&gt;key+tolerance || !pay(5)) return;</span>
+<span class="fc" id="L212">            Term t=match.term;</span>
+<span class="fc" id="L213">            double slope=(b-a)/(t.check-t.value);</span>
+<span class="fc" id="L214">            double offset=Math.fma(-slope,t.value,a);</span>
+<span class="pc bpc" id="L215" title="3 of 6 branches missed.">            if (!Double.isFinite(slope) || slope==0 || !Double.isFinite(offset)) continue;</span>
+<span class="fc" id="L216">            ScientificFormula f=t.formula();</span>
+<span class="fc bfc" id="L217" title="All 2 branches covered.">            if (slope!=1) f=ScientificFormula.literal(slope).multiply(f);</span>
+<span class="fc bfc" id="L218" title="All 2 branches covered.">            if (offset!=0) f=f.add(ScientificFormula.literal(offset));</span>
+<span class="fc bfc" id="L219" title="All 2 branches covered.">            if (layer!=null) f=layer.wrap(f);</span>
+<span class="fc" id="L220">            verify(root.forward.apply(f));</span>
+<span class="fc bfc" id="L221" title="All 2 branches covered.">            if (solution!=null) {</span>
+<span class="fc" id="L222">                affineHit=true;</span>
+<span class="fc" id="L223">                return;</span>
+            }
+        }
+<span class="fc" id="L226">    }</span>
+
+    private ScientificFormula exactSearch() {
+<span class="pc bpc" id="L229" title="2 of 4 branches missed.">        if (context.observationCount()&lt;12 || context.budget().maxCandidates()==0</span>
+<span class="fc bfc" id="L230" title="All 2 branches covered.">                || !pay(context.observationCount())) return null;</span>
+<span class="fc" id="L231">        x=context.measurements();</span>
+<span class="fc" id="L232">        y=context.targets();</span>
+<span class="fc" id="L233">        double peak=0;</span>
+<span class="fc bfc" id="L234" title="All 2 branches covered.">        for (double v:y) peak=Math.max(peak,Math.abs(v));</span>
+<span class="fc bfc" id="L235" title="All 4 branches covered.">        if (peak&lt;=1e-10 || !index()) return null;</span>
+        // First cover every outer transform with shallow trees.
+<span class="fc bfc" id="L237" title="All 2 branches covered.">        for (Transform root:ROOTS) {</span>
+<span class="pc bpc" id="L238" title="1 of 2 branches missed.">            if (!pay(2)) return solution;</span>
+<span class="fc" id="L239">            double target=root.inverse.applyAsDouble(y[0]);</span>
+<span class="pc bpc" id="L240" title="1 of 4 branches missed.">            if (!Double.isFinite(target) || target==0) continue;</span>
+<span class="fc" id="L241">            match(target,root,null,null);</span>
+<span class="fc bfc" id="L242" title="All 4 branches covered.">            for (Term a:singles) for (Op op:OPS) {</span>
+<span class="fc bfc" id="L243" title="All 2 branches covered.">                if (!pay(1)) return solution;</span>
+<span class="fc" id="L244">                match(op.missing(target,a.value),root,new Layer(a,op),null);</span>
+            }
+<span class="fc" id="L246">        }</span>
+<span class="fc bfc" id="L247" title="All 2 branches covered.">        for (Transform root:ROOTS) {</span>
+<span class="pc bpc" id="L248" title="1 of 2 branches missed.">            if (!pay(4)) break;</span>
+<span class="fc" id="L249">            double target=root.inverse.applyAsDouble(y[0]);</span>
+<span class="pc bpc" id="L250" title="1 of 4 branches missed.">            if (!Double.isFinite(target) || target==0) continue;</span>
+<span class="fc bfc" id="L251" title="All 4 branches covered.">            if (root==ROOTS.getFirst() &amp;&amp; !searchPairs(root,target)) return solution;</span>
+<span class="fc bfc" id="L252" title="All 2 branches covered.">            if (!searchChains(root,target)) return solution;</span>
+<span class="fc" id="L253">        }</span>
+<span class="fc" id="L254">        return solution;</span>
+    }
+
+    private void match(double target,Transform root,Layer outer,Layer inner) {
+<span class="pc bpc" id="L258" title="2 of 4 branches missed.">        if (!Double.isFinite(target) || target==0) return;</span>
+<span class="fc" id="L259">        double tolerance=1e-8*Math.abs(target)+1e-12;</span>
+<span class="fc" id="L260">        int low=0,high=terms.size();</span>
+<span class="fc bfc" id="L261" title="All 2 branches covered.">        while (low&lt;high) {</span>
+<span class="fc" id="L262">            int mid=(low+high)&gt;&gt;&gt;1;</span>
+<span class="fc bfc" id="L263" title="All 2 branches covered.">            if (terms.get(mid).value&lt;target-tolerance) low=mid+1;</span>
+<span class="fc" id="L264">            else high=mid;</span>
+<span class="fc" id="L265">        }</span>
+        // Cap collisions for constants and saturated transforms.
+<span class="fc bfc" id="L267" title="All 2 branches covered.">        for (int i=low;i&lt;Math.min(low+4,terms.size());i++) {</span>
+<span class="fc" id="L268">            Term term=terms.get(i);</span>
+<span class="fc bfc" id="L269" title="All 4 branches covered.">            if (term.value&gt;target+tolerance || !pay(1)) return;</span>
+<span class="fc bfc" id="L270" title="All 2 branches covered.">            if (!pay(4)) return;</span>
+<span class="fc" id="L271">            double v=term.check;</span>
+<span class="fc bfc" id="L272" title="All 2 branches covered.">            if (inner!=null) v=inner.op.forward(inner.term.check,v);</span>
+<span class="fc bfc" id="L273" title="All 2 branches covered.">            if (outer!=null) v=outer.op.forward(outer.term.check,v);</span>
+<span class="fc" id="L274">            double expected=root.inverse.applyAsDouble(y[1]);</span>
+<span class="fc bfc" id="L275" title="All 4 branches covered.">            if (!Double.isFinite(expected) || !(Math.abs(v-expected)&lt;=1e-10+1e-8*Math.abs(expected))) continue;</span>
+<span class="fc" id="L276">            ScientificFormula f=term.formula();</span>
+<span class="fc bfc" id="L277" title="All 2 branches covered.">            if (inner!=null) f=inner.wrap(f);</span>
+<span class="fc bfc" id="L278" title="All 2 branches covered.">            if (outer!=null) f=outer.wrap(f);</span>
+<span class="fc" id="L279">            verify(root.forward.apply(f));</span>
+        }
+<span class="fc" id="L281">    }</span>
+
+    private void verify(ScientificFormula f) {
+<span class="pc bpc" id="L284" title="1 of 2 branches missed.">        if (!ScientificFormulaFit.assessStructure(f,context.featureCount(),y.length,context.budget()).eligible()) return;</span>
+<span class="fc" id="L285">        int nodes=FormulaTreeOps.nodes(f.tree());</span>
+<span class="fc" id="L286">        checks++;</span>
+<span class="fc bfc" id="L287" title="All 2 branches covered.">        for (int i=y.length-1;i&gt;=0;i--) {</span>
+<span class="pc bpc" id="L288" title="1 of 2 branches missed.">            if (!pay(nodes)) return;</span>
+<span class="fc" id="L289">            double prediction=f.applyAsDouble(x[i]);</span>
+<span class="fc bfc" id="L290" title="All 2 branches covered.">            if (!(Math.abs(prediction-y[i])&lt;=1e-11+1e-10*Math.abs(y[i]))) return;</span>
+        }
+<span class="fc" id="L292">        solution=f;</span>
+<span class="fc" id="L293">    }</span>
+
+    private boolean searchChains(Transform root,double target) {
+        // Unbalanced trees. Limit deeper layers to elementary coordinates.
+<span class="fc bfc" id="L297" title="All 2 branches covered.">        int width=root==ROOTS.getFirst() ? singles.size() : Math.min(42,singles.size());</span>
+<span class="fc bfc" id="L298" title="All 2 branches covered.">        for (int i=0;i&lt;width;i++) {</span>
+<span class="fc" id="L299">            Term a=singles.get(i);</span>
+<span class="fc bfc" id="L300" title="All 2 branches covered.">            for (Op op:OPS) {</span>
+<span class="fc bfc" id="L301" title="All 2 branches covered.">                if (!pay(1)) return false;</span>
+<span class="fc" id="L302">                double inner=op.missing(target,a.value);</span>
+<span class="fc" id="L303">                Layer outer=new Layer(a,op);</span>
+<span class="fc bfc" id="L304" title="All 2 branches covered.">                for (int j=0;j&lt;width;j++) {</span>
+<span class="fc" id="L305">                    Term b=singles.get(j);</span>
+<span class="fc bfc" id="L306" title="All 2 branches covered.">                    for (Op next:OPS) {</span>
+<span class="fc bfc" id="L307" title="All 2 branches covered.">                        if (!pay(1)) return false;</span>
+<span class="fc" id="L308">                        match(next.missing(inner,b.value),root,outer,new Layer(b,next));</span>
+                    }
+                }
+            }
+        }
+<span class="fc" id="L313">        return true;</span>
+    }
+
+    private boolean searchPairs(Transform root,double target) {
+        // Balanced trees. Search all left pairs only for the identity.
+<span class="fc bfc" id="L318" title="All 2 branches covered.">        for (Term a:terms) {</span>
+<span class="fc bfc" id="L319" title="All 2 branches covered.">            for (Op op:OPS) {</span>
+<span class="fc bfc" id="L320" title="All 2 branches covered.">                if (!pay(1)) return false;</span>
+<span class="fc" id="L321">                match(op.missing(target,a.value),root,new Layer(a,op),null);</span>
+            }
+<span class="fc" id="L323">        }</span>
+<span class="fc" id="L324">        return true;</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

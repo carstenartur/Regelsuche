@@ -1,0 +1,227 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../../jacoco-resources/report.gif" type="image/gif"/><title>ResidualBlocks.java</title><link rel="stylesheet" href="../../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../../index.html" class="el_report">Regelsuche Coverage</a> &gt; <a href="../index.html" class="el_bundle">regelsuche-math-algorithms</a> &gt; <a href="index.source.html" class="el_package">de.regelsuche.math.algorithms.scientific</a> &gt; <span class="el_source">ResidualBlocks.java</span></div><h1>ResidualBlocks.java</h1><pre class="source lang-java linenums">package de.regelsuche.math.algorithms.scientific;
+
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.List;
+import java.util.Map;
+import java.util.TreeMap;
+import static de.regelsuche.math.algorithms.scientific.ScientificFormula.*;
+
+/** Variable projection for two unknown additive blocks. All decisions use fitting rows only. */
+public final class ResidualBlocks {
+<span class="fc" id="L12">    public enum Op { SIN, COS, EXP, TANH, ATAN, RAW }</span>
+    public record Rule(Op first, Op second) implements Comparable&lt;Rule&gt; {
+<span class="fc" id="L14">        public Rule {</span>
+<span class="pc bpc" id="L15" title="1 of 2 branches missed.">            if (first.compareTo(second)&gt;0) throw new IllegalArgumentException(&quot;noncanonical rule&quot;);</span>
+<span class="fc" id="L16">        }</span>
+        @Override public int compareTo(Rule r) {
+<span class="nc" id="L18">            int c=first.compareTo(r.first);</span>
+<span class="nc bnc" id="L19" title="All 2 branches missed.">            return c==0 ? second.compareTo(r.second) : c;</span>
+        }
+    }
+<span class="fc" id="L22">    private record Atom(Op op, int axis, double frequency) {</span>
+        ScientificFormula formula() {
+<span class="fc" id="L24">            var v=input(axis).multiply(literal(frequency));</span>
+<span class="fc bfc" id="L25" title="All 6 branches covered.">            return switch (op) {</span>
+<span class="fc" id="L26">                case SIN -&gt; v.sin();</span>
+<span class="fc" id="L27">                case COS -&gt; v.cos();</span>
+<span class="fc" id="L28">                case EXP -&gt; v.exp();</span>
+<span class="fc" id="L29">                case TANH -&gt; v.tanh();</span>
+<span class="fc" id="L30">                case ATAN -&gt; v.atan();</span>
+<span class="fc" id="L31">                case RAW -&gt; v;</span>
+            };
+        }
+<span class="fc" id="L34">        Atom shift(double d) { return new Atom(op,axis,frequency+d); }</span>
+    }
+<span class="fc" id="L36">    private record Fit(Atom a, Atom b, ScientificFormula formula, double loss, double gain) {</span>
+<span class="pc bpc" id="L37" title="1 of 2 branches missed.">        Rule rule() { return a.op.compareTo(b.op)&lt;=0 ? new Rule(a.op,b.op) : new Rule(b.op,a.op); }</span>
+    }
+    private final double[][] x;
+    private final double[] y;
+    private final EquationSearchDeadline deadline;
+<span class="fc" id="L42">    private final Map&lt;Rule,Integer&gt; prior=new TreeMap&lt;&gt;();</span>
+<span class="fc" id="L43">    private final List&lt;Fit&gt; beam=new ArrayList&lt;&gt;();</span>
+<span class="fc" id="L44">    private final List&lt;Atom&gt; atoms=new ArrayList&lt;&gt;();</span>
+    private long used;
+    private long ceiling;
+    private int steps;
+    private int improvements;
+    private int screens;
+
+<span class="fc" id="L51">    ResidualBlocks(EquationCandidateContext context, Map&lt;String,Rule&gt; sources, EquationSearchDeadline deadline) {</span>
+<span class="fc" id="L52">        this.deadline=deadline;</span>
+<span class="fc" id="L53">        x=context.measurements();</span>
+<span class="fc" id="L54">        y=context.targets();</span>
+<span class="fc" id="L55">        Map.copyOf(sources).forEach((key,rule)-&gt;{</span>
+<span class="nc bnc" id="L56" title="All 2 branches missed.">            if (key.isBlank()) throw new IllegalArgumentException(&quot;source&quot;);</span>
+<span class="nc" id="L57">            prior.merge(rule,1,Integer::sum);</span>
+<span class="nc" id="L58">        });</span>
+<span class="fc bfc" id="L59" title="All 4 branches covered.">        for (var op:Op.values()) for (int j=0;j&lt;x[0].length;j++) atoms.add(new Atom(op,j,1));</span>
+<span class="fc" id="L60">    }</span>
+
+    /** Retain only structural productions verified on separate source rows. */
+    public static java.util.Optional&lt;Rule&gt; learn(EquationCandidateContext train, EquationCandidateContext check) {
+<span class="pc bpc" id="L64" title="1 of 2 branches missed.">        if (train.featureCount()!=check.featureCount()) throw new IllegalArgumentException(&quot;width&quot;);</span>
+<span class="fc" id="L65">        var search=new ResidualBlocks(train,Map.of(),EquationSearchDeadline.unlimited());</span>
+<span class="fc" id="L66">        search.screen(4_000_000);</span>
+<span class="fc" id="L67">        search.deepen(4_000_000);</span>
+<span class="fc" id="L68">        var rows=check.measurements();</span>
+<span class="fc" id="L69">        var target=check.targets();</span>
+<span class="fc bfc" id="L70" title="All 2 branches covered.">        for (var fit:search.beam) {</span>
+<span class="fc" id="L71">            boolean ok=true;</span>
+<span class="fc bfc" id="L72" title="All 2 branches covered.">            for (int i=0;i&lt;rows.length;i++) {</span>
+<span class="fc" id="L73">                double err=Math.abs(fit.formula.applyAsDouble(rows[i])-target[i]);</span>
+<span class="fc bfc" id="L74" title="All 2 branches covered.">                if (!(err&lt;=1e-8+1e-6*Math.abs(target[i]))) { ok=false; break; }</span>
+            }
+<span class="fc bfc" id="L76" title="All 2 branches covered.">            if (ok) return java.util.Optional.of(fit.rule());</span>
+<span class="fc" id="L77">        }</span>
+<span class="fc" id="L78">        return java.util.Optional.empty();</span>
+    }
+
+<span class="fc" id="L81">    long used() { return used; }</span>
+<span class="fc" id="L82">    int steps() { return steps; }</span>
+<span class="fc" id="L83">    int improvements() { return improvements; }</span>
+<span class="fc" id="L84">    int screens() { return screens; }</span>
+    private boolean pay(long units) {
+<span class="fc bfc" id="L86" title="All 4 branches covered.">        if (deadline.stopRequested() || units&gt;ceiling-used) return false;</span>
+<span class="fc" id="L87">        used+=units;</span>
+<span class="fc" id="L88">        return true;</span>
+    }
+
+    // Reconstruct a missing term from the residual of each single-block solution.
+    // Regress both terms jointly before comparing them. QR destroys its work arrays.
+    void prefix(long grant) {
+<span class="fc" id="L94">        ceiling=used+grant;</span>
+<span class="fc" id="L95">        var rules=new ArrayList&lt;&gt;(prior.keySet());</span>
+<span class="pc" id="L96">        rules.sort(Comparator.comparingInt((Rule r)-&gt;-prior.get(r)));</span>
+<span class="pc bpc" id="L97" title="5 of 6 branches missed.">        for (var r:rules) for (int i=0;i&lt;x[0].length;i++) for (int j=0;j&lt;x[0].length;j++) {</span>
+<span class="nc bnc" id="L98" title="All 2 branches missed.">            for (double d:new double[]{.5,1.5,-1}) {</span>
+<span class="nc bnc" id="L99" title="All 4 branches missed.">                if (ceiling-used&lt;32L*y.length || deadline.stopRequested()) return;</span>
+<span class="nc" id="L100">                var fit=project(new Atom(r.first,i,d),new Atom(r.second,j,d),Double.MAX_VALUE);</span>
+<span class="nc bnc" id="L101" title="All 2 branches missed.">                if (fit!=null) keep(fit);</span>
+            }
+        }
+<span class="fc" id="L104">    }</span>
+
+    void screen(long grant) {
+<span class="fc" id="L107">        ceiling=used+grant;</span>
+<span class="fc" id="L108">        var ordered=new ArrayList&lt;&gt;(atoms);</span>
+<span class="fc" id="L109">        ordered.sort(Comparator.comparingInt((Atom a)-&gt;-support(a.op)));</span>
+<span class="fc bfc" id="L110" title="All 2 branches covered.">        for (var a:ordered) {</span>
+<span class="fc bfc" id="L111" title="All 2 branches covered.">            if (!pay(12L*y.length)) break;</span>
+<span class="fc" id="L112">            var u=values(a);</span>
+<span class="fc" id="L113">            var p=CenteredLeastSquares.solveUncenteredFullRank(new double[][]{ones(),u.clone()},y.clone());</span>
+<span class="pc bpc" id="L114" title="2 of 4 branches missed.">            if (p==null || !Double.isFinite(p[1])) continue;</span>
+<span class="fc" id="L115">            double[] residual=new double[y.length];</span>
+<span class="fc" id="L116">            double base=0;</span>
+<span class="fc bfc" id="L117" title="All 2 branches covered.">            for (int i=0;i&lt;y.length;i++) {</span>
+<span class="fc" id="L118">                residual[i]=y[i]-p[0]-p[1]*u[i];</span>
+<span class="fc" id="L119">                base+=residual[i]*residual[i];</span>
+            }
+<span class="pc bpc" id="L121" title="2 of 4 branches missed.">            if (!Double.isFinite(base) || base==0) continue;</span>
+<span class="fc" id="L122">            var seconds=new ArrayList&lt;&gt;(ordered);</span>
+<span class="fc" id="L123">            seconds.sort(Comparator.comparingInt((Atom b)-&gt;-prior.getOrDefault(rule(a,b),0)));</span>
+<span class="fc bfc" id="L124" title="All 2 branches covered.">            for (var b:seconds) {</span>
+<span class="fc bfc" id="L125" title="All 2 branches covered.">                if (b.equals(a)) continue;</span>
+<span class="fc bfc" id="L126" title="All 2 branches covered.">                if (!pay(12L*y.length)) return;</span>
+<span class="fc" id="L127">                var v=values(b);</span>
+<span class="fc" id="L128">                var slope=CenteredLeastSquares.solveFullRank(new double[][]{v},residual.clone());</span>
+<span class="pc bpc" id="L129" title="3 of 6 branches missed.">                if (slope==null || !Double.isFinite(slope[0]) || slope[0]==0) continue;</span>
+<span class="fc" id="L130">                var fit=project(a,b,base);</span>
+<span class="fc" id="L131">                screens++;</span>
+<span class="fc bfc" id="L132" title="All 4 branches covered.">                if (fit!=null &amp;&amp; fit.gain&gt;0) keep(fit);</span>
+<span class="fc" id="L133">            }</span>
+<span class="fc" id="L134">        }</span>
+<span class="fc" id="L135">    }</span>
+    private static Rule rule(Atom a,Atom b) {
+<span class="fc bfc" id="L137" title="All 2 branches covered.">        return a.op.compareTo(b.op)&lt;=0 ? new Rule(a.op,b.op) : new Rule(b.op,a.op);</span>
+    }
+    private int support(Op op) {
+<span class="pc bnc" id="L140" title="All 4 branches missed.">        return prior.entrySet().stream().filter(e-&gt;e.getKey().first==op || e.getKey().second==op)</span>
+<span class="fc" id="L141">                .mapToInt(Map.Entry::getValue).sum();</span>
+    }
+    private double[] ones() {
+<span class="fc" id="L144">        var col=new double[y.length];</span>
+<span class="fc" id="L145">        java.util.Arrays.fill(col,1);</span>
+<span class="fc" id="L146">        return col;</span>
+    }
+    private double[] values(Atom a) {
+<span class="fc" id="L149">        var f=a.formula();</span>
+<span class="fc" id="L150">        var col=new double[y.length];</span>
+<span class="fc bfc" id="L151" title="All 2 branches covered.">        for (int i=0;i&lt;y.length;i++) col[i]=f.applyAsDouble(x[i]);</span>
+<span class="fc" id="L152">        return col;</span>
+    }
+    private Fit project(Atom a,Atom b,double previous) {
+<span class="fc bfc" id="L155" title="All 2 branches covered.">        if (!pay(32L*y.length)) return null;</span>
+<span class="fc" id="L156">        var u=values(a);</span>
+<span class="fc" id="L157">        var v=values(b);</span>
+<span class="pc bpc" id="L158" title="2 of 6 branches missed.">        for (int i=0;i&lt;y.length;i++) if (!Double.isFinite(u[i]) || !Double.isFinite(v[i])) return null;</span>
+<span class="fc" id="L159">        var p=CenteredLeastSquares.solveUncenteredFullRank(new double[][]{ones(),u.clone(),v.clone()},y.clone());</span>
+<span class="fc bfc" id="L160" title="All 2 branches covered.">        if (p==null) return null;</span>
+<span class="fc" id="L161">        double loss=0;</span>
+<span class="fc bfc" id="L162" title="All 2 branches covered.">        for (int i=0;i&lt;y.length;i++) {</span>
+<span class="fc" id="L163">            double e=y[i]-p[0]-p[1]*u[i]-p[2]*v[i];</span>
+<span class="fc" id="L164">            loss+=e*e;</span>
+        }
+<span class="pc bpc" id="L166" title="1 of 2 branches missed.">        if (!Double.isFinite(loss)) return null;</span>
+<span class="fc" id="L167">        var f=literal(p[0]).add(literal(p[1]).multiply(a.formula())).add(literal(p[2]).multiply(b.formula()));</span>
+<span class="fc" id="L168">        return new Fit(a,b,f,loss,(previous-loss)/Math.max(previous,1e-300));</span>
+    }
+<span class="fc bfc" id="L170" title="All 4 branches covered.">    private static boolean same(Atom a,Atom b) { return a.op==b.op &amp;&amp; a.axis==b.axis; }</span>
+    private void keep(Fit f) {
+<span class="fc bfc" id="L172" title="All 2 branches covered.">        for (int i=0;i&lt;beam.size();i++) {</span>
+<span class="fc" id="L173">            var old=beam.get(i);</span>
+<span class="pc bpc" id="L174" title="1 of 8 branches missed.">            if ((same(old.a,f.a) &amp;&amp; same(old.b,f.b)) || (same(old.a,f.b) &amp;&amp; same(old.b,f.a))) {</span>
+<span class="fc bfc" id="L175" title="All 2 branches covered.">                if (old.loss&lt;=f.loss) return;</span>
+<span class="fc" id="L176">                beam.remove(i);</span>
+<span class="fc" id="L177">                break;</span>
+            }
+        }
+<span class="fc" id="L180">        beam.add(f);</span>
+<span class="fc" id="L181">        beam.sort(Comparator.comparingDouble(Fit::loss));</span>
+<span class="fc bfc" id="L182" title="All 2 branches covered.">        if (beam.size()&gt;8) beam.removeLast();</span>
+<span class="fc" id="L183">    }</span>
+
+    // Successive halving. A large relative gain earns an additional local poll.
+    void deepen(long grant) {
+<span class="fc" id="L187">        ceiling=used+grant;</span>
+<span class="fc" id="L188">        int active=beam.size();</span>
+<span class="fc bfc" id="L189" title="All 4 branches covered.">        for (double delta=.5;active&gt;0 &amp;&amp; delta&gt;=1.0/1024;delta*=.5) {</span>
+<span class="fc bfc" id="L190" title="All 2 branches covered.">            for (int k=0;k&lt;active;k++) {</span>
+<span class="fc bfc" id="L191" title="All 2 branches covered.">                if (!refine(k,delta)) return;</span>
+            }
+<span class="fc" id="L193">            beam.sort(Comparator.comparingDouble(Fit::loss));</span>
+<span class="fc" id="L194">            active=(active+1)/2;</span>
+        }
+<span class="fc" id="L196">    }</span>
+
+    private boolean refine(int index,double delta) {
+<span class="fc bfc" id="L199" title="All 2 branches covered.">        for (int repeat=0;repeat&lt;3;repeat++) {</span>
+<span class="fc" id="L200">            var start=beam.get(index);</span>
+<span class="fc" id="L201">            var best=poll(start,delta);</span>
+<span class="fc bfc" id="L202" title="All 2 branches covered.">            if (best==null) return false;</span>
+<span class="fc bfc" id="L203" title="All 2 branches covered.">            if (best==start) break;</span>
+<span class="fc" id="L204">            improvements++;</span>
+<span class="fc" id="L205">            beam.set(index,best);</span>
+<span class="fc bfc" id="L206" title="All 2 branches covered.">            if (best.gain&lt;.05) break;</span>
+        }
+<span class="fc" id="L208">        return true;</span>
+    }
+
+    // An interrupted four-direction poll must not commit a partial improvement.
+    private Fit poll(Fit start,double delta) {
+<span class="fc" id="L213">        var best=start;</span>
+<span class="fc bfc" id="L214" title="All 2 branches covered.">        for (int axis=0;axis&lt;2;axis++) {</span>
+<span class="fc bfc" id="L215" title="All 2 branches covered.">            for (double d:new double[]{-delta,delta}) {</span>
+<span class="pc bpc" id="L216" title="1 of 4 branches missed.">                if (deadline.stopRequested() || ceiling-used&lt;32L*y.length) return null;</span>
+<span class="fc bfc" id="L217" title="All 4 branches covered.">                var trial=project(axis==0?start.a.shift(d):start.a,axis==1?start.b.shift(d):start.b,start.loss);</span>
+<span class="fc" id="L218">                steps++;</span>
+<span class="fc bfc" id="L219" title="All 4 branches covered.">                if (trial!=null &amp;&amp; trial.loss&lt;best.loss) best=trial;</span>
+            }
+        }
+<span class="fc" id="L222">        return best;</span>
+    }
+
+<span class="fc" id="L225">    List&lt;ScientificFormula&gt; proposals() { return beam.stream().map(Fit::formula).toList(); }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

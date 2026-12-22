@@ -1,0 +1,348 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../../jacoco-resources/report.gif" type="image/gif"/><title>ModulationLawSearch.java</title><link rel="stylesheet" href="../../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../../index.html" class="el_report">Regelsuche Coverage</a> &gt; <a href="../index.html" class="el_bundle">regelsuche-math-algorithms</a> &gt; <a href="index.source.html" class="el_package">de.regelsuche.math.algorithms.scientific</a> &gt; <span class="el_source">ModulationLawSearch.java</span></div><h1>ModulationLawSearch.java</h1><pre class="source lang-java linenums">package de.regelsuche.math.algorithms.scientific;
+
+import de.regelsuche.math.algorithms.numeric.RadixTwoFourier;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
+
+/** Single real carrier on a uniform grid. Time is in seconds from sample zero. */
+public final class ModulationLawSearch {
+    private static final double TAU=2*Math.PI;
+    private ModulationLawSearch() {}
+
+<span class="fc" id="L13">    public enum Method { BISECTION, OVERLAP, ANALYTIC, BISECTION_PHASE, OVERLAP_SHORT, PHASE_TREE, TWO_TONE_TREE, DENSE_PHASE, COMBINED, FIXED_COMBINED }</span>
+<span class="fc" id="L14">    public enum Family { CONSTANT, LINEAR, QUADRATIC, PERIODIC, EXPONENTIAL, TWO_TONE }</span>
+<span class="fc" id="L15">    public record Point(double time,double hz,int samples) {}</span>
+    /** With x=t/duration, periodic terms are b cos(rate*x)+c sin(rate*x).
+     * Exponential uses b exp(rate*x). The other laws use a+b*x+c*x*x. */
+<span class="fc" id="L18">    public record Law(Family family,double duration,double a,double b,double c,double rate,</span>
+                      double b2,double c2,double rate2) {
+        private Law(Family family,double duration,double a,double b,double c,double rate) {
+<span class="fc" id="L21">            this(family,duration,a,b,c,rate,0,0,0);</span>
+<span class="fc" id="L22">        }</span>
+        public double frequency(double t) {
+<span class="fc" id="L24">            double x=t/duration;</span>
+<span class="pc bpc" id="L25" title="1 of 4 branches missed.">            return a+switch (family) {</span>
+<span class="fc" id="L26">                case PERIODIC -&gt; b*Math.cos(rate*x)+c*Math.sin(rate*x);</span>
+<span class="nc" id="L27">                case TWO_TONE -&gt; b*Math.cos(rate*x)+c*Math.sin(rate*x)+b2*Math.cos(rate2*x)+c2*Math.sin(rate2*x);</span>
+<span class="fc" id="L28">                case EXPONENTIAL -&gt; b*Math.exp(rate*x);</span>
+<span class="fc" id="L29">                default -&gt; x*(b+c*x);</span>
+            };
+        }
+        /** Recover the driving signal given the calibrated carrier and deviation per unit. */
+        public double modulation(double t,double carrier,double sensitivity) {
+<span class="pc bpc" id="L34" title="2 of 6 branches missed.">            if (!Double.isFinite(carrier) || !Double.isFinite(sensitivity) || sensitivity==0)</span>
+<span class="fc" id="L35">                throw new IllegalArgumentException(&quot;carrier or sensitivity&quot;);</span>
+<span class="fc" id="L36">            return (frequency(t)-carrier)/sensitivity;</span>
+        }
+        public double cycles(double t) {
+<span class="fc" id="L39">            double x=t/duration;</span>
+<span class="pc bpc" id="L40" title="3 of 4 branches missed.">            return a*t+duration*switch (family) {</span>
+<span class="fc" id="L41">                case PERIODIC -&gt; (b*Math.sin(rate*x)+c*(1-Math.cos(rate*x)))/rate;</span>
+<span class="nc" id="L42">                case TWO_TONE -&gt; (b*Math.sin(rate*x)+c*(1-Math.cos(rate*x)))/rate</span>
+<span class="nc" id="L43">                        +(b2*Math.sin(rate2*x)+c2*(1-Math.cos(rate2*x)))/rate2;</span>
+<span class="nc" id="L44">                case EXPONENTIAL -&gt; b*Math.expm1(rate*x)/rate;</span>
+<span class="nc" id="L45">                default -&gt; x*x*(b/2+c*x/3);</span>
+            };
+        }
+        public ScientificFormula formula() {
+<span class="fc" id="L49">            var x=ScientificFormula.input(0).divide(ScientificFormula.literal(duration));</span>
+<span class="fc" id="L50">            var arg=ScientificFormula.literal(rate).multiply(x);</span>
+<span class="fc" id="L51">            var first=ScientificFormula.literal(a);</span>
+<span class="fc" id="L52">            var second=ScientificFormula.literal(b);</span>
+<span class="fc" id="L53">            var third=ScientificFormula.literal(c);</span>
+<span class="pc bpc" id="L54" title="5 of 6 branches missed.">            return switch (family) {</span>
+<span class="nc" id="L55">                case CONSTANT -&gt; first;</span>
+<span class="nc" id="L56">                case LINEAR -&gt; first.add(second.multiply(x));</span>
+<span class="nc" id="L57">                case QUADRATIC -&gt; first.add(second.add(third.multiply(x)).multiply(x));</span>
+<span class="fc" id="L58">                case PERIODIC -&gt; first.add(second.multiply(arg.cos())).add(third.multiply(arg.sin()));</span>
+                case TWO_TONE -&gt; {
+<span class="nc" id="L60">                    var secondArg=ScientificFormula.literal(rate2).multiply(x);</span>
+<span class="nc" id="L61">                    yield first.add(second.multiply(arg.cos())).add(third.multiply(arg.sin()))</span>
+<span class="nc" id="L62">                            .add(ScientificFormula.literal(b2).multiply(secondArg.cos()))</span>
+<span class="nc" id="L63">                            .add(ScientificFormula.literal(c2).multiply(secondArg.sin()));</span>
+                }
+<span class="nc" id="L65">                case EXPONENTIAL -&gt; first.add(second.multiply(arg.exp()));</span>
+            };
+        }
+    }
+    public record Result(Law law,List&lt;Point&gt; trace,int transforms,double traceRmse,
+                         double waveformNmse) {
+<span class="fc" id="L71">        public Result { trace=List.copyOf(trace); }</span>
+    }
+
+    private static final class Analysis {
+        final double[] y;
+        final double fs;
+        final double duration;
+        final double[] analytic;
+        int transforms;
+<span class="fc" id="L80">        final List&lt;Point&gt; trace=new ArrayList&lt;&gt;();</span>
+<span class="fc" id="L81">        Analysis(double[] samples,double fs,Method method) {</span>
+<span class="fc" id="L82">            this.fs=fs;</span>
+<span class="fc" id="L83">            duration=samples.length/fs;</span>
+<span class="fc" id="L84">            y=samples.clone();</span>
+<span class="fc" id="L85">            double mean=Arrays.stream(y).average().orElseThrow();</span>
+<span class="fc" id="L86">            double peak=0;</span>
+<span class="fc bfc" id="L87" title="All 2 branches covered.">            for (int i=0;i&lt;y.length;i++) peak=Math.max(peak,Math.abs(y[i]-=mean));</span>
+<span class="fc bfc" id="L88" title="All 4 branches covered.">            if (!Double.isFinite(peak) || peak==0) throw new IllegalArgumentException(&quot;no finite signal&quot;);</span>
+<span class="fc bfc" id="L89" title="All 2 branches covered.">            for (int i=0;i&lt;y.length;i++) y[i]/=peak;</span>
+<span class="fc" id="L90">            analytic=method==Method.ANALYTIC || method==Method.BISECTION_PHASE</span>
+<span class="fc bfc" id="L91" title="All 10 branches covered.">                    || method==Method.PHASE_TREE || method==Method.TWO_TONE_TREE || method==Method.DENSE_PHASE ? quadrature() : null;</span>
+<span class="fc" id="L92">        }</span>
+        // H(x): rotate positive bins by -i and negative bins by +i, then invert via conjugation.
+        double[] quadrature() {
+<span class="fc" id="L95">            int n=y.length;</span>
+<span class="fc" id="L96">            double[] real=y.clone(),imag=new double[n];</span>
+<span class="fc" id="L97">            RadixTwoFourier.forward(real,imag);</span>
+<span class="fc bfc" id="L98" title="All 2 branches covered.">            for (int i=0;i&lt;n;i++) {</span>
+<span class="fc bfc" id="L99" title="All 6 branches covered.">                int sign=i==0 || i==n/2 ? 0 : i&lt;n/2 ? 1 : -1;</span>
+<span class="fc" id="L100">                double r=real[i];</span>
+<span class="fc" id="L101">                real[i]=sign*imag[i];</span>
+<span class="fc" id="L102">                imag[i]=sign*r;</span>
+            }
+<span class="fc" id="L104">            RadixTwoFourier.forward(real,imag);</span>
+<span class="fc" id="L105">            transforms+=2;</span>
+<span class="fc bfc" id="L106" title="All 2 branches covered.">            for (int i=0;i&lt;n;i++) real[i]/=n;</span>
+<span class="fc" id="L107">            return real;</span>
+        }
+        Point phase(int from,int size,double prior) {
+<span class="fc" id="L110">            double sum=0,weight=0;</span>
+<span class="fc bfc" id="L111" title="All 2 branches covered.">            for (int i=from+1;i&lt;from+size;i++) {</span>
+<span class="fc" id="L112">                double cross=analytic[i]*y[i-1]-y[i]*analytic[i-1];</span>
+<span class="fc" id="L113">                double dot=y[i]*y[i-1]+analytic[i]*analytic[i-1];</span>
+<span class="fc" id="L114">                double f=Math.atan2(cross,dot)*fs/TAU;</span>
+<span class="fc" id="L115">                double w=Math.hypot(cross,dot)*(.5-.5*Math.cos(TAU*(i-from)/size));</span>
+<span class="fc bfc" id="L116" title="All 2 branches covered.">                if (prior&gt;0) w/=1+Math.pow((f-prior)*size/(3*fs),2);</span>
+<span class="fc" id="L117">                sum+=w*f;</span>
+<span class="fc" id="L118">                weight+=w;</span>
+            }
+<span class="pc bpc" id="L120" title="1 of 2 branches missed.">            return new Point((from+(size-1)*.5)/fs,weight&gt;0?sum/weight:prior,size);</span>
+        }
+        Point peak(int from,int size) {
+<span class="fc" id="L123">            int n=y.length;</span>
+<span class="fc" id="L124">            double[] re=new double[n],im=new double[n];</span>
+<span class="fc bfc" id="L125" title="All 2 branches covered.">            for (int j=0;j&lt;size;j++) re[j]=y[from+j]*(.5-.5*Math.cos(TAU*j/(size-1)));</span>
+<span class="fc" id="L126">            RadixTwoFourier.forward(re,im);</span>
+<span class="fc" id="L127">            transforms++;</span>
+<span class="fc" id="L128">            int bin=1;</span>
+<span class="fc bfc" id="L129" title="All 2 branches covered.">            for (int i=0;i&lt;=n/2;i++) {</span>
+<span class="fc" id="L130">                re[i]=Math.hypot(re[i],im[i]);</span>
+<span class="fc bfc" id="L131" title="All 6 branches covered.">                if (i&gt;0 &amp;&amp; i&lt;n/2 &amp;&amp; re[i]&gt;re[bin]) bin=i;</span>
+            }
+<span class="fc" id="L133">            double a=Math.log(re[bin-1]+1e-30),b=Math.log(re[bin]+1e-30),c=Math.log(re[bin+1]+1e-30);</span>
+<span class="fc" id="L134">            double bend=a-2*b+c;</span>
+<span class="pc bpc" id="L135" title="1 of 2 branches missed.">            double delta=bend&lt;0 ? Math.max(-.5,Math.min(.5,.5*(a-c)/bend)) : 0;</span>
+<span class="fc" id="L136">            return new Point((from+(size-1)*.5)/fs,(bin+delta)*fs/n,size);</span>
+        }
+        void bisect(int start,int length,Point root,int level) {
+<span class="fc" id="L139">            int half=length/2;</span>
+<span class="pc bpc" id="L140" title="2 of 6 branches missed.">            if (level&gt;=4 || half&lt;32 || root.hz*half/fs&lt;3) {</span>
+<span class="fc bfc" id="L141" title="All 2 branches covered.">                trace.add(analytic==null ? root : phase(start,length,root.hz));</span>
+<span class="fc" id="L142">                return;</span>
+            }
+<span class="fc" id="L144">            var left=peak(start,half);</span>
+<span class="fc" id="L145">            var right=peak(start+half,half);</span>
+            // After three levels keep a longer window where neither slope nor curvature is resolved.
+<span class="pc bpc" id="L147" title="1 of 4 branches missed.">            if (level&gt;=3 &amp;&amp; Math.max(Math.abs(left.hz-right.hz),</span>
+<span class="fc" id="L148">                    Math.abs(left.hz+right.hz-2*root.hz))&lt;.10*fs/half) {</span>
+<span class="nc bnc" id="L149" title="All 2 branches missed.">                trace.add(analytic==null ? root : phase(start,length,root.hz));</span>
+<span class="nc" id="L150">                return;</span>
+            }
+<span class="fc" id="L152">            bisect(start,half,left,level+1);</span>
+<span class="fc" id="L153">            bisect(start+half,half,right,level+1);</span>
+<span class="fc" id="L154">        }</span>
+        // Resolve quick modulation even when an FFT of a child contains too few carrier cycles.
+        // Look at both slope and curvature. A terminal interval always contains at least eight samples.
+        void phaseTree(int start,int length,Point root,int level) {
+<span class="fc" id="L158">            int half=length/2;</span>
+<span class="pc bpc" id="L159" title="1 of 4 branches missed.">            if (half&lt;8 || level&gt;=6) {</span>
+<span class="fc" id="L160">                trace.add(root);</span>
+<span class="fc" id="L161">                return;</span>
+            }
+<span class="fc" id="L163">            var left=phase(start,half,0);</span>
+<span class="fc" id="L164">            var right=phase(start+half,half,0);</span>
+<span class="fc" id="L165">            double bend=Math.abs(left.hz+right.hz-2*root.hz);</span>
+<span class="fc" id="L166">            double change=Math.abs(left.hz-right.hz);</span>
+<span class="fc bfc" id="L167" title="All 4 branches covered.">            if (level&gt;=4 &amp;&amp; Math.max(change,bend)&lt;.04*fs/length) {</span>
+<span class="fc" id="L168">                trace.add(root);</span>
+<span class="fc" id="L169">                return;</span>
+            }
+<span class="fc" id="L171">            phaseTree(start,half,left,level+1);</span>
+<span class="fc" id="L172">            phaseTree(start+half,half,right,level+1);</span>
+<span class="fc" id="L173">        }</span>
+        void measure(Method method) {
+<span class="fc" id="L175">            int n=y.length;</span>
+<span class="fc bfc" id="L176" title="All 2 branches covered.">            if (method==Method.DENSE_PHASE) {</span>
+<span class="fc" id="L177">                int width=Math.max(8,n/64);</span>
+<span class="fc bfc" id="L178" title="All 2 branches covered.">                for (int i=0;i&lt;n;i+=width) trace.add(phase(i,width,0));</span>
+<span class="fc bfc" id="L179" title="All 4 branches covered.">            } else if (method==Method.PHASE_TREE || method==Method.TWO_TONE_TREE)</span>
+<span class="fc" id="L180">                phaseTree(0,n,phase(0,n,0),0);</span>
+<span class="fc bfc" id="L181" title="All 4 branches covered.">            else if (method==Method.BISECTION || method==Method.BISECTION_PHASE)</span>
+<span class="fc" id="L182">                bisect(0,n,peak(0,n),0);</span>
+            else {
+<span class="fc bfc" id="L184" title="All 2 branches covered.">                int width=method==Method.OVERLAP ? n/8 : n/16;</span>
+<span class="fc bfc" id="L185" title="All 2 branches covered.">                for (int j=0;j&lt;31;j++) {</span>
+<span class="fc" id="L186">                    int start=(int)Math.round((n-width)*j/30.);</span>
+<span class="fc bfc" id="L187" title="All 2 branches covered.">                    trace.add(analytic==null ? peak(start,width) : phase(start,width,0));</span>
+                }
+            }
+<span class="fc" id="L190">        }</span>
+        double replay(Law law) {
+<span class="fc" id="L192">            var m=new double[3][y.length];</span>
+<span class="fc bfc" id="L193" title="All 2 branches covered.">            for (int i=0;i&lt;y.length;i++) {</span>
+<span class="fc" id="L194">                double t=i/fs,f=law.frequency(t);</span>
+<span class="pc bpc" id="L195" title="2 of 4 branches missed.">                if (!(f&gt;0 &amp;&amp; f&lt;fs/2)) return Double.POSITIVE_INFINITY;</span>
+<span class="fc" id="L196">                double theta=TAU*law.cycles(t);</span>
+<span class="fc" id="L197">                m[0][i]=1;</span>
+<span class="fc" id="L198">                m[1][i]=Math.cos(theta);</span>
+<span class="fc" id="L199">                m[2][i]=Math.sin(theta);</span>
+            }
+<span class="fc" id="L201">            var p=CenteredLeastSquares.solveUncenteredFullRank(m,y.clone());</span>
+<span class="pc bpc" id="L202" title="1 of 2 branches missed.">            if (p==null) return Double.POSITIVE_INFINITY;</span>
+<span class="fc" id="L203">            double energy=0,loss=0;</span>
+<span class="fc bfc" id="L204" title="All 2 branches covered.">            for (int i=0;i&lt;y.length;i++) {</span>
+<span class="fc" id="L205">                double theta=TAU*law.cycles(i/fs);</span>
+<span class="fc" id="L206">                double e=y[i]-p[0]-p[1]*Math.cos(theta)-p[2]*Math.sin(theta);</span>
+<span class="fc" id="L207">                energy+=y[i]*y[i];</span>
+<span class="fc" id="L208">                loss+=e*e;</span>
+            }
+<span class="fc" id="L210">            return loss/energy;</span>
+        }
+        Fit fit(Family family,double rate) {
+<span class="fc bfc" id="L213" title="All 3 branches covered.">            int width=switch (family) {</span>
+<span class="fc" id="L214">                case CONSTANT -&gt; 1;</span>
+<span class="fc" id="L215">                case LINEAR,EXPONENTIAL -&gt; 2;</span>
+<span class="fc" id="L216">                default -&gt; 3;</span>
+            };
+<span class="fc" id="L218">            var design=new double[width][trace.size()];</span>
+<span class="fc" id="L219">            double[] z=new double[trace.size()];</span>
+<span class="fc bfc" id="L220" title="All 2 branches covered.">            for (int i=0;i&lt;z.length;i++) {</span>
+<span class="fc" id="L221">                var point=trace.get(i);</span>
+<span class="fc" id="L222">                double x=point.time/duration;</span>
+<span class="fc" id="L223">                z[i]=point.hz;</span>
+<span class="fc" id="L224">                design[0][i]=1;</span>
+<span class="fc bfc" id="L225" title="All 5 branches covered.">                if (width&gt;=2) design[1][i]=switch (family) {</span>
+<span class="fc" id="L226">                    case PERIODIC -&gt; Math.cos(rate*x);</span>
+<span class="fc" id="L227">                    case EXPONENTIAL -&gt; Math.exp(rate*x);</span>
+<span class="fc" id="L228">                    default -&gt; x;</span>
+                };
+<span class="fc bfc" id="L230" title="All 4 branches covered.">                if (width==3) design[2][i]=family==Family.PERIODIC ? Math.sin(rate*x) : x*x;</span>
+            }
+<span class="fc" id="L232">            var p=CenteredLeastSquares.solveUncenteredFullRank(design,z);</span>
+<span class="pc bpc" id="L233" title="1 of 2 branches missed.">            if (p==null) return null;</span>
+<span class="fc bfc" id="L234" title="All 4 branches covered.">            var law=new Law(family,duration,p[0],width&gt;1?p[1]:0,width&gt;2?p[2]:0,rate);</span>
+<span class="fc" id="L235">            double loss=0;</span>
+<span class="fc bfc" id="L236" title="All 2 branches covered.">            for (var point:trace) {</span>
+<span class="fc" id="L237">                double e=point.hz-law.frequency(point.time);</span>
+<span class="fc" id="L238">                loss+=e*e;</span>
+<span class="fc" id="L239">            }</span>
+<span class="fc bfc" id="L240" title="All 2 branches covered.">            int parameters=width+(rate!=0 ? 1 : 0);</span>
+<span class="fc" id="L241">            double mse=loss/trace.size();</span>
+<span class="fc" id="L242">            double score=trace.size()*Math.log(Math.max(1e-12,mse))+parameters*Math.log(trace.size());</span>
+<span class="pc bpc" id="L243" title="1 of 2 branches missed.">            return Double.isFinite(score) ? new Fit(law,Math.sqrt(mse),score) : null;</span>
+        }
+        Fit pair(double r,double s) {
+<span class="nc bnc" id="L246" title="All 4 branches missed.">            if (Math.abs(r-s)&lt;Math.PI || Math.min(r,s)&lt;Math.PI) return null;</span>
+<span class="nc" id="L247">            var m=new double[5][trace.size()];</span>
+<span class="nc" id="L248">            double[] z=new double[trace.size()];</span>
+<span class="nc bnc" id="L249" title="All 2 branches missed.">            for (int i=0;i&lt;z.length;i++) {</span>
+<span class="nc" id="L250">                var point=trace.get(i);</span>
+<span class="nc" id="L251">                double x=point.time/duration;</span>
+<span class="nc" id="L252">                z[i]=point.hz;</span>
+<span class="nc" id="L253">                m[0][i]=1;</span>
+<span class="nc" id="L254">                m[1][i]=Math.cos(r*x);</span>
+<span class="nc" id="L255">                m[2][i]=Math.sin(r*x);</span>
+<span class="nc" id="L256">                m[3][i]=Math.cos(s*x);</span>
+<span class="nc" id="L257">                m[4][i]=Math.sin(s*x);</span>
+            }
+<span class="nc" id="L259">            var p=CenteredLeastSquares.solveUncenteredFullRank(m,z);</span>
+<span class="nc bnc" id="L260" title="All 2 branches missed.">            if (p==null) return null;</span>
+<span class="nc" id="L261">            var law=new Law(Family.TWO_TONE,duration,p[0],p[1],p[2],r,p[3],p[4],s);</span>
+<span class="nc" id="L262">            double loss=0;</span>
+<span class="nc bnc" id="L263" title="All 2 branches missed.">            for (var point:trace) {</span>
+<span class="nc" id="L264">                double e=point.hz-law.frequency(point.time);</span>
+<span class="nc" id="L265">                loss+=e*e;</span>
+<span class="nc" id="L266">            }</span>
+<span class="nc" id="L267">            double mse=loss/trace.size();</span>
+<span class="nc" id="L268">            return new Fit(law,Math.sqrt(mse),trace.size()*Math.log(Math.max(1e-12,mse))+7*Math.log(trace.size()));</span>
+        }
+        Fit twoTones(Fit first) {
+<span class="pc bpc" id="L271" title="2 of 4 branches missed.">            if (first.law.family!=Family.PERIODIC || first.rmse&lt;.1) return first;</span>
+<span class="nc" id="L272">            Fit best=null;</span>
+<span class="nc bnc" id="L273" title="All 2 branches missed.">            for (int j=4;j&lt;=Math.min(96,trace.size()*4-1);j++)</span>
+<span class="nc" id="L274">                best=better(best,pair(first.law.rate,j*TAU/8));</span>
+<span class="nc bnc" id="L275" title="All 2 branches missed.">            if (best==null) return first;</span>
+<span class="nc" id="L276">            double step=TAU/8;</span>
+<span class="nc bnc" id="L277" title="All 2 branches missed.">            for (int i=0;i&lt;24;i++) {</span>
+<span class="nc" id="L278">                var old=best;</span>
+<span class="nc" id="L279">                double r=old.law.rate,s=old.law.rate2;</span>
+<span class="nc" id="L280">                best=better(best,pair(r-step,s));</span>
+<span class="nc" id="L281">                best=better(best,pair(r+step,s));</span>
+<span class="nc" id="L282">                best=better(best,pair(r,s-step));</span>
+<span class="nc" id="L283">                best=better(best,pair(r,s+step));</span>
+<span class="nc bnc" id="L284" title="All 2 branches missed.">                if (best==old) step*=.5;</span>
+            }
+<span class="nc bnc" id="L286" title="All 6 branches missed.">            return best.rmse&lt;.6*first.rmse &amp;&amp; best.score&lt;first.score &amp;&amp; replay(best.law)&lt;replay(first.law)</span>
+<span class="nc" id="L287">                    ? best : first;</span>
+        }
+        Fit sweep(Family family,int start,int end,double step) {
+<span class="fc" id="L290">            Fit best=null;</span>
+<span class="fc bfc" id="L291" title="All 4 branches covered.">            for (int j=start;j&lt;=end;j++) if (j!=0)</span>
+<span class="fc" id="L292">                best=better(best,fit(family,j*step));</span>
+<span class="pc bpc" id="L293" title="1 of 4 branches missed.">            for (int j=0;best!=null &amp;&amp; j&lt;24;j++) {</span>
+<span class="fc" id="L294">                double center=best.law.rate;</span>
+<span class="fc" id="L295">                step*=.5;</span>
+<span class="fc bfc" id="L296" title="All 2 branches covered.">                for (double rate:new double[]{center-step,center+step}) {</span>
+<span class="pc bpc" id="L297" title="2 of 6 branches missed.">                    if (Math.abs(rate)&lt;.01 || (family==Family.PERIODIC &amp;&amp; rate&lt;=0)) continue;</span>
+<span class="fc" id="L298">                    best=better(best,fit(family,rate));</span>
+                }
+            }
+<span class="fc" id="L301">            return best;</span>
+        }
+    }
+<span class="fc" id="L304">    private record Fit(Law law,double rmse,double score) {}</span>
+    private static Fit better(Fit a,Fit b) {
+<span class="pc bpc" id="L306" title="1 of 6 branches missed.">        return b!=null &amp;&amp; (a==null || b.score&lt;a.score) ? b : a;</span>
+    }
+    /** Uniformly sampled single-channel input, 256 to 1024 samples in powers of two. */
+    public static Result estimate(double[] samples,double sampleRate,Method method) {
+<span class="pc bpc" id="L310" title="2 of 6 branches missed.">        if (samples.length&lt;256 || samples.length&gt;1024 || Integer.bitCount(samples.length)!=1</span>
+<span class="pc bpc" id="L311" title="2 of 6 branches missed.">                || !Double.isFinite(sampleRate) || sampleRate&lt;=0 || method==null)</span>
+<span class="fc" id="L312">            throw new IllegalArgumentException(&quot;sampling grid&quot;);</span>
+<span class="fc bfc" id="L313" title="All 4 branches covered.">        if (method==Method.COMBINED || method==Method.FIXED_COMBINED) {</span>
+<span class="fc" id="L314">            Result best=null;</span>
+<span class="fc" id="L315">            int transforms=0;</span>
+<span class="fc bfc" id="L316" title="All 2 branches covered.">            var paths=method==Method.COMBINED ? List.of(Method.BISECTION,Method.OVERLAP_SHORT,Method.TWO_TONE_TREE)</span>
+<span class="fc" id="L317">                    : List.of(Method.OVERLAP,Method.OVERLAP_SHORT,Method.DENSE_PHASE);</span>
+<span class="fc bfc" id="L318" title="All 2 branches covered.">            for (var candidate:paths) {</span>
+                Result result;
+                try {
+<span class="fc" id="L321">                    result=estimate(samples,sampleRate,candidate);</span>
+<span class="fc" id="L322">                } catch (IllegalArgumentException unavailable) {</span>
+                    // Report a conservative upper bound for unsuccessful analyses.
+<span class="pc bpc" id="L324" title="1 of 4 branches missed.">                    transforms+=(candidate==Method.TWO_TONE_TREE || candidate==Method.DENSE_PHASE) ? 2 : 31;</span>
+<span class="fc" id="L325">                    continue;</span>
+<span class="fc" id="L326">                }</span>
+<span class="fc" id="L327">                transforms+=result.transforms;</span>
+<span class="pc bpc" id="L328" title="1 of 4 branches missed.">                if (best==null || result.waveformNmse&lt;best.waveformNmse) best=result;</span>
+<span class="fc" id="L329">            }</span>
+<span class="fc bfc" id="L330" title="All 2 branches covered.">            if (best==null) throw new IllegalArgumentException(&quot;no usable carrier&quot;);</span>
+<span class="fc" id="L331">            return new Result(best.law,best.trace,transforms,best.traceRmse,best.waveformNmse);</span>
+        }
+<span class="fc" id="L333">        var a=new Analysis(samples,sampleRate,method);</span>
+<span class="fc" id="L334">        a.measure(method);</span>
+<span class="pc bpc" id="L335" title="1 of 2 branches missed.">        if (a.trace.size()&lt;5) throw new IllegalArgumentException(&quot;too few resolved cycles&quot;);</span>
+<span class="fc" id="L336">        var best=a.fit(Family.CONSTANT,0);</span>
+<span class="fc" id="L337">        best=better(best,a.fit(Family.LINEAR,0));</span>
+<span class="fc" id="L338">        best=better(best,a.fit(Family.QUADRATIC,0));</span>
+<span class="fc" id="L339">        best=better(best,a.sweep(Family.EXPONENTIAL,-32,32,.125));</span>
+<span class="fc" id="L340">        best=better(best,a.sweep(Family.PERIODIC,4,Math.min(96,a.trace.size()*4-1),TAU/8));</span>
+<span class="pc bpc" id="L341" title="1 of 2 branches missed.">        if (best==null) throw new IllegalArgumentException(&quot;no usable modulation law&quot;);</span>
+<span class="fc bfc" id="L342" title="All 4 branches covered.">        if (method==Method.TWO_TONE_TREE || method==Method.DENSE_PHASE) best=a.twoTones(best);</span>
+<span class="fc" id="L343">        double nmse=a.replay(best.law);</span>
+<span class="pc bpc" id="L344" title="1 of 2 branches missed.">        if (!Double.isFinite(nmse)) throw new IllegalArgumentException(&quot;invalid frequency range&quot;);</span>
+<span class="fc" id="L345">        return new Result(best.law,a.trace,a.transforms,best.rmse,nmse);</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

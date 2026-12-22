@@ -1,0 +1,244 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../../jacoco-resources/report.gif" type="image/gif"/><title>FrequencyModulationCandidates.java</title><link rel="stylesheet" href="../../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../../index.html" class="el_report">Regelsuche Coverage</a> &gt; <a href="../index.html" class="el_bundle">regelsuche-math-algorithms</a> &gt; <a href="index.source.html" class="el_package">de.regelsuche.math.algorithms.scientific</a> &gt; <span class="el_source">FrequencyModulationCandidates.java</span></div><h1>FrequencyModulationCandidates.java</h1><pre class="source lang-java linenums">package de.regelsuche.math.algorithms.scientific;
+
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Comparator;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.Set;
+import static de.regelsuche.math.algorithms.scientific.CarrierAnalysis.TAU;
+import static de.regelsuche.math.algorithms.scientific.ModulatedPhaseFit.*;
+
+/** Optional, fitting-only FM proposals for a single graph, including shuffled, irregular samples. */
+<span class="fc" id="L14">public final class FrequencyModulationCandidates implements EquationCandidateProvider {</span>
+    static final class Work {
+        final long limit;
+        final EquationSearchDeadline deadline;
+        long used,axes,screened,squeezed,narrow,loops,nested,subtractions,prior;
+        boolean exhausted;
+<span class="fc" id="L20">        Work(long limit,EquationSearchDeadline deadline) {</span>
+<span class="fc" id="L21">            this.limit=Math.min(limit,4_000_000L);</span>
+<span class="fc" id="L22">            this.deadline=deadline;</span>
+<span class="fc" id="L23">        }</span>
+        boolean pay(long units) {
+<span class="fc bfc" id="L25" title="All 2 branches covered.">            if (deadline.stopRequested()) return false;</span>
+<span class="fc bfc" id="L26" title="All 2 branches covered.">            if (units&gt;limit-used) { exhausted=true; return false; }</span>
+<span class="fc" id="L27">            used+=units;</span>
+<span class="fc" id="L28">            return true;</span>
+        }
+    }
+<span class="nc" id="L31">    private record Tone(double amplitude,double omega,double phase,double error) {}</span>
+<span class="fc" id="L32">    private record Proposal(ScientificFormula formula,double error,int modes,Components components) {}</span>
+
+    /** A component reports instantaneous frequency in cycles per input unit.
+     * With no calibration, offset and gain of the modulating signal are not identifiable. */
+<span class="fc" id="L36">    public record Component(int first,int second,int sign,ScientificFormula frequency) {</span>
+        public double modulation(double[] row,double carrier,double sensitivity) {
+<span class="pc bpc" id="L38" title="3 of 6 branches missed.">            if (!Double.isFinite(carrier) || !Double.isFinite(sensitivity) || sensitivity==0)</span>
+<span class="fc" id="L39">                throw new IllegalArgumentException(&quot;invalid calibration&quot;);</span>
+<span class="nc" id="L40">            return (frequency.applyAsDouble(row)-carrier)/sensitivity;</span>
+        }
+    }
+
+    /** Joint waveform and demodulated components. The diagnostic fit may exceed the
+     * expression limits of a downstream general search. It never uses validation rows. */
+    public record Components(ScientificFormula waveform,List&lt;Component&gt; channels,double fittingNmse,long work) {
+<span class="fc" id="L47">        public Components { channels=List.copyOf(channels); }</span>
+    }
+
+    public Optional&lt;Components&gt; reconstruct(EquationCandidateContext context,long units,EquationSearchDeadline deadline) {
+<span class="pc bpc" id="L51" title="1 of 2 branches missed.">        if (units&lt;0) throw new IllegalArgumentException(&quot;negative work grant&quot;);</span>
+<span class="fc" id="L52">        var work=new Work(units,deadline);</span>
+<span class="pc bpc" id="L53" title="2 of 4 branches missed.">        if (context.observationCount()&lt;48 || !work.pay(6L*context.observationCount())) return Optional.empty();</span>
+<span class="fc" id="L54">        var proposal=find(context,work,true);</span>
+<span class="pc bpc" id="L55" title="2 of 4 branches missed.">        if (proposal==null || deadline.stopRequested()) return Optional.empty();</span>
+<span class="fc" id="L56">        var model=proposal.components;</span>
+<span class="fc" id="L57">        return Optional.of(new Components(proposal.formula,model.channels,proposal.error,work.used));</span>
+    }
+
+<span class="fc" id="L60">    @Override public String id() { return &quot;frequency_modulation&quot;; }</span>
+<span class="nc" id="L61">    @Override public boolean requiresSingleSeries() { return true; }</span>
+<span class="nc" id="L62">    @Override public List&lt;ScientificFormula&gt; propose(EquationCandidateContext c) { return generate(c).proposals(); }</span>
+    @Override public Generation generate(EquationCandidateContext c) {
+<span class="nc" id="L64">        return generate(c,c.budget().maxEvaluations());</span>
+    }
+    @Override public Generation generate(EquationCandidateContext c,long units) {
+<span class="fc" id="L67">        return generate(c,units,EquationSearchDeadline.unlimited());</span>
+    }
+    @Override public Generation generate(EquationCandidateContext c,long units,EquationSearchDeadline deadline) {
+<span class="fc" id="L70">        Work work=new Work(units,deadline);</span>
+<span class="fc" id="L71">        Proposal best=null;</span>
+<span class="pc bpc" id="L72" title="2 of 6 branches missed.">        if (c.observationCount()&gt;=48 &amp;&amp; c.budget().maxCandidates()&gt;0 &amp;&amp; work.pay(6L*c.observationCount())) {</span>
+<span class="fc" id="L73">            best=find(c,work,false);</span>
+        }
+<span class="fc bfc" id="L75" title="All 2 branches covered.">        if (deadline.stopRequested()) best=null;</span>
+<span class="fc bfc" id="L76" title="All 4 branches covered.">        String status=deadline.stopRequested()?deadline.termination().name():work.exhausted?&quot;WORK_LIMIT&quot;:&quot;COMPLETED&quot;;</span>
+<span class="fc" id="L77">        var evidence=new EquationGenerationEvidence(id(),&quot;fm/v1&quot;,status,EquationCandidateWorkBudget.GENERATION_UNIT,</span>
+<span class="fc" id="L78">                units,work.used,Map.of(&quot;cap&quot;,work.limit,&quot;maxAxes&quot;,2L,&quot;phaseDepth&quot;,2L),</span>
+<span class="fc" id="L79">                Map.of(&quot;screened&quot;,work.screened,&quot;axes&quot;,work.axes,&quot;reassigned&quot;,work.squeezed,</span>
+<span class="fc" id="L80">                        &quot;narrow&quot;,work.narrow,&quot;pll&quot;,work.loops,&quot;nested&quot;,work.nested,</span>
+<span class="fc bfc" id="L81" title="All 2 branches covered.">                        &quot;separations&quot;,work.subtractions,&quot;prior&quot;,work.prior,&quot;modes&quot;,best==null?0L:(long)best.modes),</span>
+<span class="fc bfc" id="L82" title="All 2 branches covered.">                status.equals(&quot;COMPLETED&quot;)?Set.of():Set.of(status));</span>
+<span class="fc bfc" id="L83" title="All 2 branches covered.">        return new Generation(best==null?List.of():List.of(best.formula),Optional.of(evidence));</span>
+    }
+
+    private static Proposal find(EquationCandidateContext c,Work work,boolean diagnostic) {
+<span class="fc" id="L87">        double[][] x=c.measurements();</span>
+<span class="fc" id="L88">        double[] y=c.targets();</span>
+<span class="fc" id="L89">        double mean=Arrays.stream(y).average().orElseThrow(),scale=0;</span>
+<span class="fc bfc" id="L90" title="All 2 branches covered.">        for (int i=0;i&lt;y.length;i++) scale=Math.hypot(scale,y[i]-=mean);</span>
+<span class="fc" id="L91">        scale/=Math.sqrt(y.length);</span>
+<span class="pc bpc" id="L92" title="1 of 4 branches missed.">        if (!Double.isFinite(scale) || scale&lt;1e-12) return null;</span>
+<span class="fc bfc" id="L93" title="All 2 branches covered.">        for (int i=0;i&lt;y.length;i++) y[i]/=scale;</span>
+<span class="fc" id="L94">        int d=x[0].length;</span>
+<span class="fc" id="L95">        var axes=screenAxes(x,y,work);</span>
+<span class="fc" id="L96">        Proposal best=null;</span>
+<span class="fc bfc" id="L97" title="All 2 branches covered.">        for (var axis:axes) {</span>
+<span class="pc bpc" id="L98" title="1 of 4 branches missed.">            if (work.axes&gt;=2 || !work.pay(240_000)) break;</span>
+<span class="fc" id="L99">            work.axes++;</span>
+<span class="fc" id="L100">            var grid=CarrierAnalysis.sample(axis.time(),axis.y());</span>
+<span class="fc" id="L101">            var trace=measure(grid,work);</span>
+<span class="pc bpc" id="L102" title="1 of 2 branches missed.">            if (trace==null) break;</span>
+<span class="fc" id="L103">            var solver=new ModulatedPhaseFit(axis,work);</span>
+<span class="fc" id="L104">            var fit=fitAxis(axis,solver,trace,grid,work);</span>
+<span class="pc bpc" id="L105" title="2 of 6 branches missed.">            if (fit==null || fit.loss()&gt;.12 || work.deadline.stopRequested()) continue;</span>
+            try {
+<span class="fc" id="L107">                var f=solver.formula(fit,scale,mean);</span>
+<span class="pc bpc" id="L108" title="1 of 4 branches missed.">                if ((!diagnostic &amp;&amp; !ScientificFormulaFit.assessStructure(f,d,x.length,c.budget()).eligible())</span>
+<span class="pc bpc" id="L109" title="1 of 2 branches missed.">                        || !work.pay((long)x.length*FormulaTreeOps.nodes(f.tree()))) continue;</span>
+<span class="fc" id="L110">                double error=0;</span>
+<span class="fc bfc" id="L111" title="All 2 branches covered.">                for (int i=0;i&lt;x.length;i++) {</span>
+<span class="fc" id="L112">                    double diff=(f.applyAsDouble(x[i])-mean)/scale-y[i];</span>
+<span class="fc" id="L113">                    error+=diff*diff;</span>
+                }
+<span class="fc" id="L115">                error/=x.length;</span>
+<span class="pc bpc" id="L116" title="4 of 6 branches missed.">                if (error&lt;=.12 &amp;&amp; (best==null || error&lt;best.error))</span>
+<span class="fc bfc" id="L117" title="All 2 branches covered.">                    best=new Proposal(f,error,Math.min(2,fit.carriers()),diagnostic</span>
+<span class="fc" id="L118">                            ? new Components(f,solver.channels(fit),error,work.used) : null);</span>
+<span class="pc bpc" id="L119" title="1 of 2 branches missed.">                if (error&lt;1e-22) break;</span>
+<span class="nc" id="L120">            } catch (IllegalArgumentException invalid) {</span>
+                // Extreme unit conversions may not have a finite representation.
+<span class="nc" id="L122">            }</span>
+<span class="nc" id="L123">        }</span>
+<span class="fc" id="L124">        return best;</span>
+    }
+
+    private static Fit fitAxis(Axis axis,ModulatedPhaseFit solver,CarrierAnalysis.Trace trace,
+            double[] grid,Work work) {
+<span class="fc" id="L129">        var fit=solver.search(trace,null,true);</span>
+<span class="pc bpc" id="L130" title="1 of 4 branches missed.">        if (fit==null || fit.loss()&gt;.015) {</span>
+<span class="fc" id="L131">            var separated=separate(axis,solver,trace,work);</span>
+<span class="pc bpc" id="L132" title="5 of 6 branches missed.">            if (separated!=null &amp;&amp; (fit==null || separated.loss()&lt;fit.loss())) fit=separated;</span>
+        }
+<span class="pc bpc" id="L134" title="2 of 6 branches missed.">        if ((fit==null || fit.loss()&gt;.015) &amp;&amp; work.pay(500000)) {</span>
+<span class="nc" id="L135">            work.prior++;</span>
+<span class="nc" id="L136">            var prior=solver.fromLaw(grid);</span>
+<span class="nc bnc" id="L137" title="All 6 branches missed.">            if (prior!=null &amp;&amp; (fit==null || prior.loss()&lt;fit.loss())) fit=prior;</span>
+        }
+<span class="fc" id="L139">        return fit;</span>
+    }
+    private static CarrierAnalysis.Trace measure(double[] grid,Work work) {
+<span class="fc" id="L142">        var trace=CarrierAnalysis.measure(grid,work.deadline);</span>
+<span class="pc bpc" id="L143" title="1 of 2 branches missed.">        if (trace!=null) {</span>
+<span class="fc" id="L144">            work.squeezed+=trace.reassigned();</span>
+<span class="fc" id="L145">            work.narrow+=trace.narrow();</span>
+<span class="fc" id="L146">            work.loops++;</span>
+        }
+<span class="fc" id="L148">        return trace;</span>
+    }
+
+    private static void screen(double[][] x,double[] y,int first,int second,int sign,List&lt;Axis&gt; out,Work work) {
+<span class="fc" id="L152">        int n=x.length;</span>
+<span class="fc bfc" id="L153" title="All 2 branches covered.">        if (!work.pay(12L*n)) return;</span>
+<span class="fc" id="L154">        work.screened++;</span>
+<span class="fc" id="L155">        double[] values=new double[n];</span>
+<span class="fc" id="L156">        Integer[] order=new Integer[n];</span>
+<span class="fc bfc" id="L157" title="All 2 branches covered.">        for (int i=0;i&lt;n;i++) {</span>
+<span class="fc" id="L158">            values[i]=x[i][first]+sign*x[i][second];</span>
+<span class="fc" id="L159">            order[i]=i;</span>
+        }
+<span class="fc" id="L161">        Arrays.sort(order,Comparator.comparingDouble(i-&gt;values[i]));</span>
+<span class="fc" id="L162">        double origin=values[order[0]],span=values[order[n-1]]-origin;</span>
+<span class="pc bpc" id="L163" title="2 of 4 branches missed.">        if (!Double.isFinite(span) || span&lt;=0) return;</span>
+<span class="fc" id="L164">        double[] t=new double[n],z=new double[n];</span>
+<span class="fc" id="L165">        int crossings=0;</span>
+<span class="fc" id="L166">        double rough=0;</span>
+<span class="fc bfc" id="L167" title="All 2 branches covered.">        for (int i=0;i&lt;n;i++) {</span>
+<span class="fc" id="L168">            t[i]=(values[order[i]]-origin)/span;</span>
+<span class="fc" id="L169">            z[i]=y[order[i]];</span>
+<span class="fc bfc" id="L170" title="All 2 branches covered.">            if (i==0) continue;</span>
+<span class="pc bpc" id="L171" title="2 of 4 branches missed.">            if (!(t[i]&gt;t[i-1]) || t[i]-t[i-1]&gt;.12) return;</span>
+<span class="fc bfc" id="L172" title="All 6 branches covered.">            if ((z[i]&gt;0)!=(z[i-1]&gt;0)) crossings++;</span>
+<span class="fc" id="L173">            double v=z[i]-z[i-1];</span>
+<span class="fc" id="L174">            rough+=v*v;</span>
+        }
+<span class="fc bfc" id="L176" title="All 6 branches covered.">        if (crossings&gt;=7 &amp;&amp; crossings&lt;=.42*n &amp;&amp; rough/n&lt;1.6)</span>
+<span class="fc" id="L177">            out.add(new Axis(first,second,sign,origin,span,t,z,rough/n));</span>
+<span class="fc" id="L178">    }</span>
+
+    private static Tone tone(Axis axis,double omega,Work work) {
+<span class="fc" id="L181">        int n=axis.y().length;</span>
+<span class="pc bpc" id="L182" title="1 of 2 branches missed.">        if (!work.pay(10L*n)) return null;</span>
+<span class="nc" id="L183">        double[][] m=new double[3][n];</span>
+<span class="nc bnc" id="L184" title="All 2 branches missed.">        for (int i=0;i&lt;n;i++) {</span>
+<span class="nc" id="L185">            double theta=omega*axis.time()[i];</span>
+<span class="nc" id="L186">            m[0][i]=1; m[1][i]=Math.cos(theta); m[2][i]=Math.sin(theta);</span>
+        }
+<span class="nc" id="L188">        var p=CenteredLeastSquares.solveUncenteredFullRank(m,axis.y().clone());</span>
+<span class="nc bnc" id="L189" title="All 2 branches missed.">        if (p==null) return null;</span>
+<span class="nc" id="L190">        double error=0;</span>
+<span class="nc bnc" id="L191" title="All 2 branches missed.">        for (int i=0;i&lt;n;i++) {</span>
+<span class="nc" id="L192">            double theta=omega*axis.time()[i];</span>
+<span class="nc" id="L193">            double d=axis.y()[i]-p[0]-p[1]*Math.cos(theta)-p[2]*Math.sin(theta);</span>
+<span class="nc" id="L194">            error+=d*d;</span>
+        }
+<span class="nc bnc" id="L196" title="All 2 branches missed.">        return Double.isFinite(error)?new Tone(Math.hypot(p[1],p[2]),omega,Math.atan2(-p[2],p[1]),error/n):null;</span>
+    }
+
+    private static Fit separate(Axis axis,ModulatedPhaseFit solver,CarrierAnalysis.Trace trace,Work work) {
+<span class="fc" id="L200">        double[] candidates={trace.primary(),trace.secondary()};</span>
+<span class="fc" id="L201">        Tone strongest=null;</span>
+<span class="pc bpc" id="L202" title="1 of 4 branches missed.">        for (double f:candidates) if (f&gt;0) {</span>
+<span class="fc" id="L203">            var t=tone(axis,TAU*f,work);</span>
+<span class="pc bpc" id="L204" title="5 of 6 branches missed.">            if (t!=null &amp;&amp; (strongest==null || t.error&lt;strongest.error)) strongest=t;</span>
+        }
+<span class="fc" id="L206">        int upper=Math.min(116,(int)(.42*axis.y().length));</span>
+<span class="pc bpc" id="L207" title="1 of 2 branches missed.">        for (int j=8;j&lt;=4*upper;j++) {</span>
+<span class="fc" id="L208">            var t=tone(axis,j*TAU/4,work);</span>
+<span class="pc bpc" id="L209" title="1 of 2 branches missed.">            if (t==null) break;</span>
+<span class="nc bnc" id="L210" title="All 4 branches missed.">            if (strongest==null || t.error&lt;strongest.error) strongest=t;</span>
+        }
+<span class="pc bpc" id="L212" title="3 of 4 branches missed.">        if (strongest==null || strongest.error&gt;.93) return null;</span>
+<span class="nc" id="L213">        double step=TAU/8;</span>
+<span class="nc bnc" id="L214" title="All 2 branches missed.">        for (int i=0;i&lt;9;i++,step*=.5) {</span>
+<span class="nc" id="L215">            double center=strongest.omega;</span>
+<span class="nc bnc" id="L216" title="All 2 branches missed.">            for (double f:new double[]{center-step,center+step}) {</span>
+<span class="nc" id="L217">                var t=tone(axis,f,work);</span>
+<span class="nc bnc" id="L218" title="All 4 branches missed.">                if (t!=null &amp;&amp; t.error&lt;strongest.error) strongest=t;</span>
+            }
+        }
+<span class="nc bnc" id="L221" title="All 2 branches missed.">        if (!work.pay(240000+6L*axis.y().length)) return null;</span>
+<span class="nc" id="L222">        double[] residual=axis.y().clone();</span>
+<span class="nc bnc" id="L223" title="All 2 branches missed.">        for (int i=0;i&lt;residual.length;i++)</span>
+<span class="nc" id="L224">            residual[i]-=strongest.amplitude*Math.cos(strongest.omega*axis.time()[i]+strongest.phase);</span>
+<span class="nc" id="L225">        work.subtractions++;</span>
+<span class="nc" id="L226">        var rest=measure(CarrierAnalysis.sample(axis.time(),residual),work);</span>
+<span class="nc bnc" id="L227" title="All 2 branches missed.">        if (rest==null) return null;</span>
+<span class="nc" id="L228">        var seed=new double[]{strongest.amplitude,strongest.omega,strongest.phase};</span>
+<span class="nc" id="L229">        return solver.secondModulated(solver.search(rest,seed,false));</span>
+    }
+
+    private static List&lt;Axis&gt; screenAxes(double[][] x,double[] y,Work work) {
+<span class="fc" id="L233">        int d=x[0].length;</span>
+<span class="fc" id="L234">        List&lt;Axis&gt; axes=new ArrayList&lt;&gt;();</span>
+<span class="fc bfc" id="L235" title="All 2 branches covered.">        for (int i=0;i&lt;d;i++) screen(x,y,i,0,0,axes,work);</span>
+<span class="fc bfc" id="L236" title="All 4 branches covered.">        for (int i=0;i&lt;d;i++) for (int j=i+1;j&lt;d;j++) {</span>
+<span class="fc" id="L237">            screen(x,y,i,j,1,axes,work);</span>
+<span class="fc" id="L238">            screen(x,y,i,j,-1,axes,work);</span>
+        }
+<span class="fc" id="L240">        axes.sort(Comparator.comparingDouble(Axis::score));</span>
+<span class="fc" id="L241">        return axes;</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

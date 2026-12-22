@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../../jacoco-resources/report.gif" type="image/gif"/><title>IntervalSelection.java</title><link rel="stylesheet" href="../../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../../index.html" class="el_report">Regelsuche Coverage</a> &gt; <a href="../index.html" class="el_bundle">regelsuche-math-algorithms</a> &gt; <a href="index.source.html" class="el_package">de.regelsuche.math.algorithms.scientific</a> &gt; <span class="el_source">IntervalSelection.java</span></div><h1>IntervalSelection.java</h1><pre class="source lang-java linenums">package de.regelsuche.math.algorithms.scientific;
+
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
+
+/** For ungrouped searches only. Score complete tails outside the fitting range on each axis. */
+<span class="fc" id="L8">public record IntervalSelection(EquationModel selected,int windows,int checks) {</span>
+    static List&lt;int[]&gt; tails(double[][] x) {
+<span class="fc" id="L10">        var folds=ValidationDesign.split(x);</span>
+<span class="fc" id="L11">        var tails=new ArrayList&lt;int[]&gt;();</span>
+<span class="fc bfc" id="L12" title="All 2 branches covered.">        for (int axis=0;axis&lt;x[0].length;axis++) {</span>
+<span class="fc" id="L13">            int j=axis;</span>
+<span class="fc" id="L14">            var range=Arrays.stream(folds[0]).mapToDouble(i-&gt;x[i][j]).summaryStatistics();</span>
+<span class="fc" id="L15">            var validation=java.util.stream.IntStream.concat(Arrays.stream(folds[1]),Arrays.stream(folds[2])).toArray();</span>
+<span class="fc bfc" id="L16" title="All 2 branches covered.">            for (boolean lower:new boolean[]{true,false}) {</span>
+<span class="fc" id="L17">                int[] rows=Arrays.stream(validation)</span>
+<span class="fc bfc" id="L18" title="All 6 branches covered.">                        .filter(i-&gt;lower ? x[i][j]&lt;range.getMin() : x[i][j]&gt;range.getMax()).toArray();</span>
+<span class="fc bfc" id="L19" title="All 2 branches covered.">                if (rows.length&gt;=2) tails.add(rows);</span>
+            }
+        }
+<span class="fc" id="L22">        return tails;</span>
+    }
+    private static double loss(RankedEquation r) {
+<span class="fc" id="L25">        return Math.sqrt(Math.max(r.edgeNmse(),r.interiorNmse()));</span>
+    }
+    public static IntervalSelection select(EquationSearchResult result,double[][] x,double[] y) {
+<span class="pc bpc" id="L28" title="1 of 2 branches missed.">        if (x.length!=y.length) throw new IllegalArgumentException(&quot;rows&quot;);</span>
+<span class="fc" id="L29">        var menu=FamilyShortlist.from(result);</span>
+<span class="fc" id="L30">        var initial=menu.selected();</span>
+<span class="fc" id="L31">        var tails=tails(x);</span>
+<span class="fc" id="L32">        long count=tails.stream().mapToLong(t-&gt;t.length).sum()*menu.entries().size();</span>
+<span class="pc bpc" id="L33" title="3 of 6 branches missed.">        if (count==0 || count&gt;100_000 || loss(initial)&lt;1e-12)</span>
+<span class="nc" id="L34">            return new IntervalSelection(initial.model(),tails.size(),0);</span>
+<span class="fc" id="L35">        int checks=0;</span>
+<span class="fc" id="L36">        var best=initial.model();</span>
+<span class="fc" id="L37">        double minimum=Double.POSITIVE_INFINITY,baseline=Double.POSITIVE_INFINITY;</span>
+<span class="fc bfc" id="L38" title="All 2 branches covered.">        for (var r:menu.entries()) {</span>
+<span class="pc bpc" id="L39" title="1 of 2 branches missed.">            if (loss(r)&gt;1.2*loss(initial)) continue;</span>
+<span class="fc" id="L40">            double worst=0;</span>
+<span class="fc bfc" id="L41" title="All 2 branches covered.">            for (int[] rows:tails) {</span>
+<span class="fc" id="L42">                double error=0;</span>
+<span class="fc bfc" id="L43" title="All 2 branches covered.">                for (int i:rows) {</span>
+<span class="fc" id="L44">                    checks++;</span>
+<span class="fc" id="L45">                    error=Math.hypot(error,r.model().predict(x[i])-y[i]);</span>
+                }
+<span class="fc" id="L47">                worst=Math.max(worst,error/Math.sqrt(rows.length));</span>
+<span class="fc" id="L48">            }</span>
+<span class="fc bfc" id="L49" title="All 2 branches covered.">            if (r==initial) baseline=worst;</span>
+<span class="fc bfc" id="L50" title="All 2 branches covered.">            if (worst&lt;minimum) {</span>
+<span class="fc" id="L51">                minimum=worst;</span>
+<span class="fc" id="L52">                best=r.model();</span>
+            }
+<span class="fc" id="L54">        }</span>
+<span class="fc bfc" id="L55" title="All 2 branches covered.">        return new IntervalSelection(minimum&lt;.85*baseline ? best : initial.model(),tails.size(),checks);</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

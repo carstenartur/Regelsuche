@@ -20,7 +20,7 @@ final class CenteredLeastSquares {
 
     /** Rejects designs with dependent or constant columns instead of dropping an unidentifiable coefficient. */
     static double[] solveFullRank(double[][] columns, double[] response) {
-<span class="nc" id="L23">        return solve(columns, response, true, true);</span>
+<span class="fc" id="L23">        return solve(columns, response, true, true);</span>
     }
 
     /** Fixed zero intercept for explicit constant columns and physical balance equations. */
@@ -75,7 +75,7 @@ final class CenteredLeastSquares {
 <span class="fc" id="L75">            projected[k] = dot(q, response);</span>
             // In an uncentered full design, even the constant is an explicit column. Deflate the
             // response with the design so its large offset cannot leak back into near-dependent terms.
-<span class="pc bpc" id="L78" title="1 of 4 branches missed.">            if (fullRank &amp;&amp; !withIntercept) subtractProjection(response, q, projected[k]);</span>
+<span class="fc bfc" id="L78" title="All 4 branches covered.">            if (fullRank &amp;&amp; !withIntercept) subtractProjection(response, q, projected[k]);</span>
 <span class="fc bfc" id="L79" title="All 2 branches covered.">            for (int j = k + 1; j &lt; count; j++) {</span>
 <span class="fc" id="L80">                double[] v = columns[order[j]];</span>
 <span class="fc" id="L81">                double projection = dot(q, v);</span>

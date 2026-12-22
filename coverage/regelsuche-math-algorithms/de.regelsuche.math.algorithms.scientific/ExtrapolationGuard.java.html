@@ -1,0 +1,153 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../../jacoco-resources/report.gif" type="image/gif"/><title>ExtrapolationGuard.java</title><link rel="stylesheet" href="../../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../../index.html" class="el_report">Regelsuche Coverage</a> &gt; <a href="../index.html" class="el_bundle">regelsuche-math-algorithms</a> &gt; <a href="index.source.html" class="el_package">de.regelsuche.math.algorithms.scientific</a> &gt; <span class="el_source">ExtrapolationGuard.java</span></div><h1>ExtrapolationGuard.java</h1><pre class="source lang-java linenums">package de.regelsuche.math.algorithms.scientific;
+
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.List;
+import java.util.OptionalDouble;
+
+/** Opt-in selection over already validated models. No refits or external labels. */
+public final class ExtrapolationGuard {
+<span class="fc" id="L10">    public enum Risk { CLEAR, DOMAIN, GROWTH }</span>
+<span class="fc" id="L11">    public record Prediction(OptionalDouble value, int index) {}</span>
+    private final List&lt;EquationModel&gt; models;
+    private final double scale;
+    private final Risk initial;
+    private final EquationModel original;
+    private final double median;
+    private final int width;
+    private final int probes;
+
+    private ExtrapolationGuard(List&lt;EquationModel&gt; models,double scale,Risk initial,int width,int probes,
+<span class="fc" id="L21">                               EquationModel original,double median) {</span>
+<span class="fc" id="L22">        this.original=original;</span>
+<span class="fc" id="L23">        this.median=median;</span>
+<span class="fc" id="L24">        this.models=List.copyOf(models);</span>
+<span class="fc" id="L25">        this.scale=scale;</span>
+<span class="fc" id="L26">        this.initial=initial;</span>
+<span class="fc" id="L27">        this.width=width;</span>
+<span class="fc" id="L28">        this.probes=probes;</span>
+<span class="fc" id="L29">    }</span>
+
+    /** Single fixed expression. If no challenger passes, retain the original with its warning. */
+<span class="fc" id="L32">    public EquationModel selected() { return models.getFirst(); }</span>
+<span class="fc" id="L33">    public Risk originalRisk() { return initial; }</span>
+<span class="fc" id="L34">    public int probes() { return probes; }</span>
+<span class="nc" id="L35">    public int modelCount() { return models.size(); }</span>
+<span class="pc bpc" id="L36" title="2 of 4 branches missed.">    public boolean resolved() { return initial==Risk.CLEAR || models.size()&gt;1; }</span>
+
+    /** Optional deployment policy, distinct from symbolic recovery. Empty means abstention. */
+    public Prediction predict(double[] row) {
+<span class="pc bpc" id="L40" title="1 of 2 branches missed.">        if (row.length!=width) throw new IllegalArgumentException(&quot;width&quot;);</span>
+<span class="pc bpc" id="L41" title="1 of 4 branches missed.">        for (double v:row) if (!Double.isFinite(v)) throw new IllegalArgumentException(&quot;coordinate&quot;);</span>
+<span class="fc bfc" id="L42" title="All 2 branches covered.">        for (int i=0;i&lt;models.size();i++) {</span>
+<span class="fc" id="L43">            double value=models.get(i).predict(row);</span>
+<span class="pc bpc" id="L44" title="1 of 2 branches missed.">            if (risk(value,scale)==Risk.CLEAR) return new Prediction(OptionalDouble.of(value),i);</span>
+        }
+<span class="fc" id="L46">        return new Prediction(OptionalDouble.empty(),-1);</span>
+    }
+
+<span class="fc" id="L49">    public enum Source { ORIGINAL, ALTERNATIVE, TRAINING_MEDIAN }</span>
+<span class="fc" id="L50">    public record Forecast(double value, Source source, Risk reason) {}</span>
+
+    /** Keep every acceptable original value. The median is an explicit last resort, never a recovered law. */
+    public Forecast forecast(double[] row) {
+<span class="fc" id="L54">        return forecast(row,true);</span>
+    }
+
+    /** Retain finite extremes and report the growth warning instead of replacing them. */
+    public Forecast finiteForecast(double[] row) {
+<span class="fc" id="L59">        return forecast(row,false);</span>
+    }
+
+    private Forecast forecast(double[] row,boolean replaceGrowth) {
+<span class="fc bfc" id="L63" title="All 2 branches covered.">        if (row.length!=width) throw new IllegalArgumentException(&quot;width&quot;);</span>
+<span class="fc bfc" id="L64" title="All 4 branches covered.">        for (double v:row) if (!Double.isFinite(v)) throw new IllegalArgumentException(&quot;coordinate&quot;);</span>
+<span class="fc" id="L65">        double prediction=original.predict(row);</span>
+<span class="fc" id="L66">        var reason=risk(prediction,scale);</span>
+<span class="pc bpc" id="L67" title="1 of 6 branches missed.">        if (reason==Risk.CLEAR || (!replaceGrowth &amp;&amp; reason==Risk.GROWTH)) return new Forecast(prediction,Source.ORIGINAL,reason);</span>
+<span class="fc bfc" id="L68" title="All 2 branches covered.">        for (var model:models) {</span>
+<span class="fc bfc" id="L69" title="All 2 branches covered.">            if (model==original) continue;</span>
+<span class="fc" id="L70">            double alternative=model.predict(row);</span>
+<span class="pc bpc" id="L71" title="1 of 2 branches missed.">            if (risk(alternative,scale)==Risk.CLEAR) return new Forecast(alternative,Source.ALTERNATIVE,reason);</span>
+<span class="nc" id="L72">        }</span>
+<span class="fc" id="L73">        return new Forecast(median,Source.TRAINING_MEDIAN,reason);</span>
+    }
+
+    private static Risk risk(double value,double scale) {
+<span class="fc bfc" id="L77" title="All 2 branches covered.">        if (!Double.isFinite(value)) return Risk.DOMAIN;</span>
+<span class="fc bfc" id="L78" title="All 2 branches covered.">        return Math.abs(value)/scale&gt;1e6 ? Risk.GROWTH : Risk.CLEAR;</span>
+    }
+
+    private static double loss(RankedEquation r) {
+<span class="fc" id="L82">        return Math.sqrt(Math.max(r.edgeNmse(),r.interiorNmse()));</span>
+    }
+
+    public static ExtrapolationGuard select(EquationSearchResult result,double[][] train,double[] y) {
+<span class="nc" id="L86">        EquationCandidateContext.checkObservations(train,y);</span>
+<span class="nc bnc" id="L87" title="All 2 branches missed.">        if (result.featureCount()!=train[0].length ||</span>
+<span class="nc bnc" id="L88" title="All 2 branches missed.">                result.fitRows()+result.interiorValidationRows()+result.edgeValidationRows()!=train.length)</span>
+<span class="nc" id="L89">            throw new IllegalArgumentException(&quot;training shape&quot;);</span>
+<span class="nc" id="L90">        return choose(FamilyShortlist.from(result).selected(),result.ranked(),train,y);</span>
+    }
+
+    static ExtrapolationGuard choose(RankedEquation winner,List&lt;RankedEquation&gt; ranked,double[][] x,double[] y) {
+<span class="fc" id="L94">        double scale=1e-30;</span>
+<span class="fc bfc" id="L95" title="All 2 branches covered.">        for (double t:y) scale=Math.max(scale,Math.abs(t));</span>
+<span class="fc" id="L96">        var points=points(x);</span>
+<span class="fc" id="L97">        var original=winner.model();</span>
+<span class="fc" id="L98">        var initial=inspect(original,points,scale);</span>
+<span class="fc" id="L99">        var pool=new ArrayList&lt;EquationModel&gt;();</span>
+<span class="fc" id="L100">        var seen=new java.util.HashSet&lt;String&gt;();</span>
+<span class="fc" id="L101">        seen.add(original.expression());</span>
+<span class="fc bfc" id="L102" title="All 2 branches covered.">        if (initial==Risk.CLEAR) pool.add(original);</span>
+<span class="fc" id="L103">        double limit=Math.max(1e-6,10*loss(winner));</span>
+<span class="fc bfc" id="L104" title="All 2 branches covered.">        var candidates=ranked.stream().filter(r-&gt;loss(r)&lt;=limit)</span>
+<span class="fc" id="L105">                .sorted(Comparator.comparingDouble(ExtrapolationGuard::loss)).toList();</span>
+<span class="fc" id="L106">        int inspected=1;</span>
+<span class="fc bfc" id="L107" title="All 2 branches covered.">        for (var entry:candidates) {</span>
+<span class="pc bpc" id="L108" title="2 of 4 branches missed.">            if (pool.size()&gt;=8 || inspected&gt;=32) break;</span>
+<span class="fc" id="L109">            var model=entry.model();</span>
+<span class="fc bfc" id="L110" title="All 2 branches covered.">            if (!seen.add(model.expression())) continue;</span>
+<span class="fc" id="L111">            inspected++;</span>
+<span class="pc bpc" id="L112" title="1 of 2 branches missed.">            if (inspect(model,points,scale)==Risk.CLEAR) pool.add(model);</span>
+<span class="fc" id="L113">        }</span>
+<span class="fc bfc" id="L114" title="All 2 branches covered.">        if (initial!=Risk.CLEAR) pool.add(original);</span>
+<span class="fc" id="L115">        var sorted=y.clone();</span>
+<span class="fc" id="L116">        java.util.Arrays.sort(sorted);</span>
+<span class="fc" id="L117">        int mid=sorted.length/2;</span>
+<span class="fc bfc" id="L118" title="All 2 branches covered.">        double median=sorted.length%2==1 ? sorted[mid] : sorted[mid-1]*.5+sorted[mid]*.5;</span>
+<span class="fc" id="L119">        return new ExtrapolationGuard(pool,scale,initial,x[0].length,points.size(),original,median);</span>
+    }
+
+    private static Risk inspect(EquationModel model,List&lt;double[]&gt; points,double scale) {
+<span class="fc bfc" id="L123" title="All 2 branches covered.">        for (var p:points) {</span>
+<span class="fc" id="L124">            var reason=risk(model.predict(p),scale);</span>
+<span class="fc bfc" id="L125" title="All 2 branches covered.">            if (reason!=Risk.CLEAR) return reason;</span>
+<span class="fc" id="L126">        }</span>
+<span class="fc" id="L127">        return Risk.CLEAR;</span>
+    }
+
+    // Probe outward along observed extrema. Preserve integer grids, e.g. parity powers.
+    private static List&lt;double[]&gt; points(double[][] x) {
+<span class="fc" id="L132">        var out=new ArrayList&lt;double[]&gt;();</span>
+<span class="fc bfc" id="L133" title="All 2 branches covered.">        for (int j=0;j&lt;x[0].length;j++) {</span>
+<span class="fc" id="L134">            int lo=0,hi=0;</span>
+<span class="fc" id="L135">            boolean discrete=true;</span>
+<span class="fc bfc" id="L136" title="All 2 branches covered.">            for (int i=0;i&lt;x.length;i++) {</span>
+<span class="pc bpc" id="L137" title="1 of 2 branches missed.">                if (x[i][j]&lt;x[lo][j]) lo=i;</span>
+<span class="fc bfc" id="L138" title="All 2 branches covered.">                if (x[i][j]&gt;x[hi][j]) hi=i;</span>
+<span class="fc bfc" id="L139" title="All 2 branches covered.">                discrete &amp;= Math.rint(x[i][j])==x[i][j];</span>
+            }
+<span class="fc bfc" id="L141" title="All 2 branches covered.">            if (x[lo][j]==x[hi][j]) continue;</span>
+<span class="fc bfc" id="L142" title="All 4 branches covered.">            for (double step:new double[]{.05,.2,.5,1,2}) for (int end:new int[]{lo,hi}) {</span>
+<span class="fc" id="L143">                double offset=step*x[hi][j]-step*x[lo][j];</span>
+<span class="fc" id="L144">                var row=x[end].clone();</span>
+<span class="fc bfc" id="L145" title="All 2 branches covered.">                row[j]+=end==lo ? -offset : offset;</span>
+<span class="fc bfc" id="L146" title="All 2 branches covered.">                if (discrete) row[j]=Math.rint(row[j]);</span>
+<span class="pc bpc" id="L147" title="1 of 4 branches missed.">                if (Double.isFinite(row[j]) &amp;&amp; row[j]!=x[end][j]) out.add(row);</span>
+            }
+        }
+<span class="fc" id="L150">        return out;</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

@@ -69,7 +69,7 @@ import java.util.Set;
 <span class="fc" id="L69">        }</span>
 
         boolean reserve(long perRow) {
-<span class="pc bpc" id="L72" title="1 of 2 branches missed.">            if (!status.equals(&quot;COMPLETED&quot;)) return false;</span>
+<span class="fc bfc" id="L72" title="All 2 branches covered.">            if (!status.equals(&quot;COMPLETED&quot;)) return false;</span>
 <span class="pc bpc" id="L73" title="1 of 2 branches missed.">            if (deadline.stopRequested()) status = &quot;CANCELLED&quot;;</span>
 <span class="fc bfc" id="L74" title="All 2 branches covered.">            else if (remaining &lt; perRow * y.length) status = &quot;GENERATION_LIMIT&quot;;</span>
             else {
@@ -127,14 +127,14 @@ import java.util.Set;
         double[] solve(List&lt;ScientificFormula&gt; terms, double[] target) {
 <span class="pc bpc" id="L128" title="2 of 4 branches missed.">            if (terms.size() &gt; 48 || terms.size() + 2 &gt;= y.length) return null;</span>
 <span class="fc" id="L129">            long charge = terms.stream().mapToLong(t -&gt; 2L * t.operationCount() + 1).sum();</span>
-<span class="pc bpc" id="L130" title="1 of 2 branches missed.">            if (!reserve(charge)) return null;</span>
+<span class="fc bfc" id="L130" title="All 2 branches covered.">            if (!reserve(charge)) return null;</span>
 <span class="fc" id="L131">            double[][] cols = new double[terms.size()][y.length];</span>
 <span class="fc bfc" id="L132" title="All 2 branches covered.">            for (int j = 0; j &lt; terms.size(); j++) {</span>
 <span class="fc bfc" id="L133" title="All 2 branches covered.">                for (int i = 0; i &lt; y.length; i++) cols[j][i] = terms.get(j).applyAsDouble(x[i]);</span>
 <span class="pc bpc" id="L134" title="1 of 2 branches missed.">                if (!finite(cols[j])) return null;</span>
             }
 <span class="fc" id="L136">            double[] w = CenteredLeastSquares.solveUncenteredFullRank(cols, target.clone());</span>
-<span class="pc bpc" id="L137" title="2 of 4 branches missed.">            return w != null &amp;&amp; finite(w) ? w : null;</span>
+<span class="pc bpc" id="L137" title="1 of 4 branches missed.">            return w != null &amp;&amp; finite(w) ? w : null;</span>
         }
 
 <span class="fc" id="L140">        static boolean finite(double[] a) { return Arrays.stream(a).allMatch(Double::isFinite); }</span>
@@ -152,7 +152,7 @@ import java.util.Set;
 
         void linear(List&lt;ScientificFormula&gt; terms) {
 <span class="fc" id="L154">            double[] weights = solve(terms, y);</span>
-<span class="pc bpc" id="L155" title="1 of 2 branches missed.">            if (weights != null) screen(sum(terms, weights));</span>
+<span class="fc bfc" id="L155" title="All 2 branches covered.">            if (weights != null) screen(sum(terms, weights));</span>
 <span class="fc" id="L156">        }</span>
 
         void polynomial(int axis, long distinct) {
@@ -168,7 +168,7 @@ import java.util.Set;
 <span class="fc" id="L168">            var t = ScientificFormula.normalizedInput(axis, series.center(), series.radius());</span>
 <span class="fc bfc" id="L169" title="All 2 branches covered.">            for (int n = 1; n &lt;= 2; n++) {</span>
 <span class="fc bfc" id="L170" title="All 2 branches covered.">                for (int m = 0; m &lt;= 3; m++) {</span>
-<span class="pc bpc" id="L171" title="1 of 2 branches missed.">                    if (!reserve(4)) return;</span>
+<span class="fc bfc" id="L171" title="All 2 branches covered.">                    if (!reserve(4)) return;</span>
 <span class="fc" id="L172">                    var estimate = series.pade(m, n);</span>
 <span class="fc bfc" id="L173" title="All 4 branches covered.">                    if (estimate.isEmpty() || estimate.get().denominatorZeroInUnitInterval()) continue;</span>
 <span class="fc" id="L174">                    var p = estimate.orElseThrow();</span>
@@ -179,7 +179,7 @@ import java.util.Set;
                 }
             }
 <span class="fc" id="L181">            var c = series.coefficients();</span>
-<span class="pc bpc" id="L182" title="1 of 2 branches missed.">            if (c[2] != 0) {</span>
+<span class="fc bfc" id="L182" title="All 2 branches covered.">            if (c[2] != 0) {</span>
                 // For log and square-root branches, two successive Taylor coefficients
                 // determine the distance from the center to the candidate branch point.
 <span class="fc bfc" id="L185" title="All 2 branches covered.">                for (int divisor : new int[]{2, 4}) {</span>
@@ -289,7 +289,7 @@ import java.util.Set;
         // The second difference of an affine trend vanishes. A geometric
         // tail on a consecutive integer lattice is therefore directly observable.
         void lattice(int axis, double[] values) {
-<span class="pc bpc" id="L292" title="1 of 2 branches missed.">            if (!reserve(16)) return;</span>
+<span class="fc bfc" id="L292" title="All 2 branches covered.">            if (!reserve(16)) return;</span>
 <span class="fc" id="L293">            var samples = new java.util.TreeMap&lt;Integer, Double&gt;();</span>
 <span class="fc bfc" id="L294" title="All 2 branches covered.">            for (int i = 0; i &lt; values.length; i++) {</span>
 <span class="pc bpc" id="L295" title="1 of 4 branches missed.">                if (values[i] != Math.rint(values[i]) || Math.abs(values[i]) &gt; 1_000_000) return;</span>
@@ -332,20 +332,20 @@ import java.util.Set;
 <span class="fc" id="L332">                diagonal += Math.abs(local.get().hessian(i, i)) * width[i] * width[i];</span>
 <span class="fc bfc" id="L333" title="All 2 branches covered.">                for (int j = 0; j &lt; i; j++) mixed += Math.abs(local.get().hessian(i, j)) * width[i] * width[j];</span>
             }
-<span class="pc bpc" id="L335" title="1 of 2 branches missed.">            if (mixed &gt; 0.25 * diagonal) return;</span>
-<span class="nc" id="L336">            var basis = new ArrayList&lt;&gt;(List.of(literal(1)));</span>
-<span class="nc bnc" id="L337" title="All 2 branches missed.">            for (int i = 0; i &lt; d; i++) {</span>
-<span class="nc" id="L338">                var v = input(i);</span>
-<span class="nc" id="L339">                basis.add(v);</span>
-<span class="nc" id="L340">                basis.add(v.sin());</span>
-<span class="nc" id="L341">                basis.add(v.cos());</span>
-<span class="nc bnc" id="L342" title="All 2 branches missed.">                if (center[i] &gt; width[i]) {</span>
-<span class="nc" id="L343">                    basis.add(v.log());</span>
-<span class="nc" id="L344">                    basis.add(v.sqrt());</span>
+<span class="fc bfc" id="L335" title="All 2 branches covered.">            if (mixed &gt; 0.25 * diagonal) return;</span>
+<span class="fc" id="L336">            var basis = new ArrayList&lt;&gt;(List.of(literal(1)));</span>
+<span class="fc bfc" id="L337" title="All 2 branches covered.">            for (int i = 0; i &lt; d; i++) {</span>
+<span class="fc" id="L338">                var v = input(i);</span>
+<span class="fc" id="L339">                basis.add(v);</span>
+<span class="fc" id="L340">                basis.add(v.sin());</span>
+<span class="fc" id="L341">                basis.add(v.cos());</span>
+<span class="fc bfc" id="L342" title="All 2 branches covered.">                if (center[i] &gt; width[i]) {</span>
+<span class="fc" id="L343">                    basis.add(v.log());</span>
+<span class="fc" id="L344">                    basis.add(v.sqrt());</span>
                 }
             }
-<span class="nc" id="L347">            linear(basis);</span>
-<span class="nc" id="L348">        }</span>
+<span class="fc" id="L347">            linear(basis);</span>
+<span class="fc" id="L348">        }</span>
 
         void cubicProducts() {
 <span class="fc bfc" id="L351" title="All 2 branches covered.">            for (int i = 0; i &lt; x[0].length; i++) {</span>

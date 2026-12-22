@@ -87,7 +87,7 @@ public final class AdaptiveInverseCandidates implements EquationCandidateProvide
 <span class="pc bpc" id="L87" title="1 of 8 branches missed.">            if (!spend(0) || y.length&lt;N || budget.maxCandidates()==0 || !spend(3L*y.length)) return;</span>
 <span class="fc" id="L88">            double mean=Arrays.stream(y).average().orElseThrow();</span>
 <span class="fc bfc" id="L89" title="All 2 branches covered.">            for (double t:y) scale=Math.hypot(scale,t-mean);</span>
-<span class="pc bpc" id="L90" title="2 of 4 branches missed.">            if (!(scale&gt;0 &amp;&amp; Double.isFinite(scale))) return;</span>
+<span class="pc bpc" id="L90" title="1 of 4 branches missed.">            if (!(scale&gt;0 &amp;&amp; Double.isFinite(scale))) return;</span>
 <span class="fc" id="L91">            int width=Math.min(6,x[0].length);</span>
 <span class="pc bpc" id="L92" title="1 of 2 branches missed.">            if (branches) {</span>
 <span class="fc bfc" id="L93" title="All 4 branches covered.">                for (int j=1;j&lt;width;j++) for (int i=0;i&lt;j;i++) {</span>
@@ -110,7 +110,7 @@ public final class AdaptiveInverseCandidates implements EquationCandidateProvide
 <span class="fc" id="L110">                paths++;</span>
 <span class="fc" id="L111">                Pair fit=screen(p);</span>
 <span class="fc bfc" id="L112" title="All 4 branches covered.">                if (fit!=null &amp;&amp; fit.error&lt;.01) verify(p,fit);</span>
-<span class="pc bpc" id="L113" title="1 of 4 branches missed.">                if (p.depth&lt;2 &amp;&amp; spend(0)) expand(p);</span>
+<span class="fc bfc" id="L113" title="All 4 branches covered.">                if (p.depth&lt;2 &amp;&amp; spend(0)) expand(p);</span>
             }
 <span class="fc" id="L115">        }</span>
 
@@ -140,7 +140,7 @@ public final class AdaptiveInverseCandidates implements EquationCandidateProvide
 <span class="fc" id="L140">        }</span>
 
         void step(Path p,int op,Atom a) {
-<span class="pc bpc" id="L143" title="1 of 2 branches missed.">            if (!spend(5L*N)) return;</span>
+<span class="fc bfc" id="L143" title="All 2 branches covered.">            if (!spend(5L*N)) return;</span>
 <span class="fc" id="L144">            double[] t=new double[N],d=new double[N];</span>
 <span class="fc bfc" id="L145" title="All 2 branches covered.">            for (int i=0;i&lt;N;i++) {</span>
 <span class="fc" id="L146">                double z=p.target[i],s=p.derivative[i];</span>

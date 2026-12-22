@@ -1,0 +1,268 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../../jacoco-resources/report.gif" type="image/gif"/><title>ProfiledRatios.java</title><link rel="stylesheet" href="../../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../../index.html" class="el_report">Regelsuche Coverage</a> &gt; <a href="../index.html" class="el_bundle">regelsuche-math-algorithms</a> &gt; <a href="index.source.html" class="el_package">de.regelsuche.math.algorithms.scientific</a> &gt; <span class="el_source">ProfiledRatios.java</span></div><h1>ProfiledRatios.java</h1><pre class="source lang-java linenums">package de.regelsuche.math.algorithms.scientific;
+
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Comparator;
+import java.util.List;
+import static de.regelsuche.math.algorithms.scientific.ScientificFormula.*;
+
+/** Profile linear coefficients while changing a nonlinear scale or growing the denominator. */
+final class ProfiledRatios {
+<span class="fc" id="L11">    record Term(int axis,int op,double frequency,ScientificFormula formula) {}</span>
+<span class="fc" id="L12">    record Shape(Term u,Term v,Term w) {}</span>
+<span class="fc" id="L13">    record Fit(Shape shape,double[] coefficients,double error) {}</span>
+    private final double[][] x;
+    private final double[] y;
+    private final EquationCandidateBudget budget;
+    private final EquationSearchDeadline deadline;
+    private final long grant;
+    private final int pilot;
+<span class="fc" id="L20">    private final List&lt;Fit&gt; beam=new ArrayList&lt;&gt;();</span>
+    private long ceiling,used;
+    private int trials,refinements,robust,recursive;
+    private boolean robustWinner;
+<span class="fc" id="L24">    private String kind=&quot;empty&quot;;</span>
+<span class="fc" id="L25">    ProfiledRatios(EquationCandidateContext c,long units,EquationSearchDeadline deadline) {</span>
+<span class="fc" id="L26">        this.x=c.measurements();</span>
+<span class="fc" id="L27">        this.y=c.targets();</span>
+<span class="fc" id="L28">        this.budget=c.budget();</span>
+<span class="fc" id="L29">        this.deadline=deadline;</span>
+<span class="fc" id="L30">        this.grant=units;</span>
+<span class="fc" id="L31">        pilot=Math.min(24,y.length);</span>
+<span class="fc" id="L32">    }</span>
+<span class="fc" id="L33">    long used() { return used; }</span>
+<span class="fc" id="L34">    int trials() { return trials; }</span>
+<span class="fc" id="L35">    int refinements() { return refinements; }</span>
+<span class="fc" id="L36">    int robust() { return robust; }</span>
+<span class="fc" id="L37">    int recursive() { return recursive; }</span>
+<span class="fc" id="L38">    boolean robustWinner() { return robustWinner; }</span>
+<span class="fc" id="L39">    String kind() { return kind; }</span>
+
+    private boolean pay(long cost) {
+<span class="pc bpc" id="L42" title="1 of 4 branches missed.">        if (deadline.stopRequested() || cost&gt;ceiling-used) return false;</span>
+<span class="fc" id="L43">        used+=cost;</span>
+<span class="fc" id="L44">        return true;</span>
+    }
+    private static Term term(int axis,int op,double scale) {
+<span class="fc" id="L47">        var x=input(axis);</span>
+<span class="fc bfc" id="L48" title="All 2 branches covered.">        var t=scale==1 ? x : literal(scale).multiply(x);</span>
+<span class="pc bpc" id="L49" title="1 of 7 branches missed.">        var f=switch (op) {</span>
+<span class="fc" id="L50">            case 0 -&gt; x;</span>
+<span class="fc" id="L51">            case 1 -&gt; t.sin();</span>
+<span class="fc" id="L52">            case 2 -&gt; t.cos();</span>
+<span class="fc" id="L53">            case 3 -&gt; t.exp();</span>
+<span class="fc" id="L54">            case 4 -&gt; x.sqrt();</span>
+<span class="fc" id="L55">            case 5 -&gt; x.log();</span>
+<span class="nc" id="L56">            default -&gt; throw new IllegalArgumentException(&quot;operation&quot;);</span>
+<span class="fc" id="L57">        };</span>
+<span class="fc" id="L58">        return new Term(axis,op,scale,f);</span>
+    }
+    private static int cost(Term t) {
+<span class="fc bfc" id="L61" title="All 2 branches covered.">        return t==null ? 0 : FormulaTreeOps.nodes(t.formula.tree());</span>
+    }
+    private void retain(Fit fit) {
+<span class="fc bfc" id="L64" title="All 4 branches covered.">        if (fit==null || fit.error&gt;.08) return;</span>
+<span class="fc bfc" id="L65" title="All 2 branches covered.">        for (int i=0;i&lt;beam.size();i++) {</span>
+<span class="fc" id="L66">            var old=beam.get(i);</span>
+<span class="fc" id="L67">            var a=old.shape;</span>
+<span class="fc" id="L68">            var b=fit.shape;</span>
+<span class="fc bfc" id="L69" title="All 8 branches covered.">            if (a.u.axis==b.u.axis &amp;&amp; a.u.op==b.u.op &amp;&amp; a.v==b.v &amp;&amp; a.w==b.w) {</span>
+<span class="fc bfc" id="L70" title="All 2 branches covered.">                if (old.error&lt;=fit.error) return;</span>
+<span class="fc" id="L71">                beam.remove(i);</span>
+<span class="fc" id="L72">                break;</span>
+            }
+        }
+<span class="fc" id="L75">        beam.add(fit);</span>
+<span class="fc" id="L76">        beam.sort(Comparator.comparingDouble(Fit::error));</span>
+<span class="fc bfc" id="L77" title="All 2 branches covered.">        if (beam.size()&gt;10) beam.removeLast();</span>
+<span class="fc" id="L78">    }</span>
+
+    List&lt;ScientificFormula&gt; search() {
+<span class="pc bpc" id="L81" title="1 of 6 branches missed.">        if (pilot&lt;16 || grant&lt;1000 || deadline.stopRequested()) return List.of();</span>
+<span class="fc" id="L82">        double maximum=0;</span>
+<span class="fc" id="L83">        ceiling=grant;</span>
+<span class="pc bpc" id="L84" title="1 of 2 branches missed.">        if (!pay(y.length)) return List.of();</span>
+<span class="fc bfc" id="L85" title="All 2 branches covered.">        for (double v:y) maximum=Math.max(maximum,Math.abs(v));</span>
+<span class="pc bpc" id="L86" title="1 of 4 branches missed.">        if (maximum&lt;1e-10 || maximum&gt;1e90) return List.of();</span>
+<span class="fc" id="L87">        int d=x[0].length;</span>
+<span class="fc" id="L88">        var terms=new ArrayList&lt;Term&gt;();</span>
+<span class="fc bfc" id="L89" title="All 4 branches covered.">        for (int op:new int[]{0,4,5,1,2}) for (int j=0;j&lt;d;j++) terms.add(term(j,op,1));</span>
+<span class="fc" id="L90">        ceiling=grant*29/100;</span>
+<span class="fc" id="L91">        screenScales(terms,d);</span>
+        // Keep separate beams so a family of similar denominators cannot displace every scale seed.
+<span class="fc" id="L93">        var seeds=new ArrayList&lt;&gt;(beam);</span>
+<span class="fc" id="L94">        beam.clear();</span>
+<span class="fc" id="L95">        ceiling=grant*54/100;</span>
+<span class="fc" id="L96">        growDenominators(terms,d);</span>
+<span class="fc" id="L97">        ceiling=grant*85/100;</span>
+<span class="fc" id="L98">        Fit best=null;</span>
+<span class="fc" id="L99">        beam.addAll(seeds);</span>
+<span class="fc bfc" id="L100" title="All 2 branches covered.">        for (var start:beam) {</span>
+<span class="pc bpc" id="L101" title="1 of 2 branches missed.">            if (deadline.stopRequested()) break;</span>
+<span class="fc bfc" id="L102" title="All 2 branches covered.">            var choice=start.shape.w==null ? refine(start) : start;</span>
+<span class="fc" id="L103">            var full=fit(choice.shape,y.length,null);</span>
+<span class="fc bfc" id="L104" title="All 6 branches covered.">            if (full!=null &amp;&amp; (best==null || full.error&lt;best.error)) best=full;</span>
+<span class="fc bfc" id="L105" title="All 4 branches covered.">            if (best!=null &amp;&amp; best.error&lt;1e-12) break;</span>
+<span class="fc" id="L106">        }</span>
+<span class="fc" id="L107">        ceiling=grant;</span>
+<span class="pc bpc" id="L108" title="1 of 4 branches missed.">        if (best==null || best.error&gt;.04) return List.of();</span>
+<span class="fc bfc" id="L109" title="All 2 branches covered.">        if (best.error&gt;1e-11) best=reweight(best);</span>
+<span class="pc bpc" id="L110" title="1 of 4 branches missed.">        if (best.error&gt;.006 || deadline.stopRequested()) return List.of();</span>
+<span class="fc" id="L111">        var f=expression(best);</span>
+<span class="pc bpc" id="L112" title="1 of 2 branches missed.">        if (!ScientificFormulaFit.assessStructure(f,x[0].length,y.length,budget).eligible()) return List.of();</span>
+<span class="fc bfc" id="L113" title="All 2 branches covered.">        kind=best.shape.w==null ? &quot;continuous&quot; : &quot;denominator&quot;;</span>
+<span class="fc" id="L114">        return List.of(f);</span>
+    }
+
+    private void growDenominators(List&lt;Term&gt; terms,int d) {
+        // Breadth first recursion. Only the denominator grows. Its other two free blocks stay joint.
+<span class="fc" id="L119">        var roots=new ArrayList&lt;Term&gt;();</span>
+<span class="fc bfc" id="L120" title="All 2 branches covered.">        for (int j=0;j&lt;d;j++) roots.add(term(j,0,1));</span>
+<span class="fc bfc" id="L121" title="All 4 branches covered.">        for (int depth=0;depth&lt;=2 &amp;&amp; !roots.isEmpty();depth++) {</span>
+<span class="fc" id="L122">            var next=new ArrayList&lt;Term&gt;();</span>
+<span class="fc bfc" id="L123" title="All 2 branches covered.">            for (var root:roots) {</span>
+<span class="pc bpc" id="L124" title="1 of 4 branches missed.">                if (ceiling-used&lt;1200 || deadline.stopRequested()) break;</span>
+<span class="fc" id="L125">                extend(root,terms);</span>
+<span class="fc bfc" id="L126" title="All 2 branches covered.">                if (depth&lt;2) branch(root,depth,next);</span>
+<span class="fc" id="L127">            }</span>
+<span class="fc" id="L128">            roots=next;</span>
+        }
+<span class="fc" id="L130">    }</span>
+
+    private void screenScales(List&lt;Term&gt; terms,int d) {
+<span class="fc bfc" id="L133" title="All 4 branches covered.">        for (double scale:new double[]{1,1.5,.75,1.25,1.75,.5,2,.875,1.125,1.375,1.625,2.5,3}) for (var v:terms)</span>
+<span class="fc bfc" id="L134" title="All 4 branches covered.">            for (int op=1;op&lt;=3;op++) for (int j=0;j&lt;d;j++) {</span>
+<span class="fc bfc" id="L135" title="All 4 branches covered.">                if (v.op!=0 &amp;&amp; v.op!=4) continue;</span>
+<span class="fc bfc" id="L136" title="All 4 branches covered.">                if (d&gt;1 &amp;&amp; v.axis==j) continue;</span>
+<span class="pc bpc" id="L137" title="1 of 4 branches missed.">                if (ceiling-used&lt;1000 || deadline.stopRequested()) return;</span>
+<span class="fc" id="L138">                retain(fit(new Shape(term(j,op,scale),v,null),pilot,null));</span>
+            }
+<span class="fc" id="L140">    }</span>
+
+    private void branch(Term root,int depth,List&lt;Term&gt; next) {
+<span class="fc" id="L143">        var f=root.formula;</span>
+<span class="fc bfc" id="L144" title="All 2 branches covered.">        if (depth==0) {</span>
+<span class="fc bfc" id="L145" title="All 2 branches covered.">            for (int op:new int[]{1,2,4,5}) next.add(term(root.axis,op,1));</span>
+        } else {
+<span class="fc" id="L147">            var joined=input(root.axis).add(f);</span>
+<span class="fc bfc" id="L148" title="All 2 branches covered.">            for (var g:List.of(joined.log(),joined.sqrt(),f.sin(),f.cos(),f.log()))</span>
+<span class="fc" id="L149">                next.add(new Term(root.axis,6,1,g));</span>
+        }
+<span class="fc" id="L151">    }</span>
+
+    private void extend(Term root,List&lt;Term&gt; terms) {
+<span class="fc" id="L154">        int limit=Math.max(3,(int)(grant/160000/x[0].length));</span>
+        // Visit pairs on two other axes before spending the per-root quota on unary variants.
+        // For three inputs this reserves one slot for the complementary pair, in any column order.
+<span class="fc" id="L157">        int d=x[0].length;</span>
+<span class="fc bfc" id="L158" title="All 2 branches covered.">        if (d&gt;=3) {</span>
+<span class="fc bfc" id="L159" title="All 4 branches covered.">            for (int j=0;j&lt;d;j++) for (int k=j+1;k&lt;d;k++) {</span>
+<span class="fc bfc" id="L160" title="All 4 branches covered.">                if (j==root.axis || k==root.axis) continue;</span>
+<span class="pc bpc" id="L161" title="3 of 6 branches missed.">                if (ceiling-used&lt;1200 || deadline.stopRequested() || limit--&lt;=0) return;</span>
+<span class="fc" id="L162">                recursive++;</span>
+<span class="fc" id="L163">                retain(fit(new Shape(terms.get(j),terms.get(k),root),pilot,null));</span>
+            }
+        }
+<span class="fc" id="L166">        extendVariants(root,terms,limit);</span>
+<span class="fc" id="L167">    }</span>
+
+    private Fit refine(Fit start) {
+<span class="fc" id="L170">        Fit best=start;</span>
+<span class="fc" id="L171">        double step=.125;</span>
+<span class="pc bpc" id="L172" title="1 of 4 branches missed.">        for (int iteration=0;iteration&lt;75 &amp;&amp; step&gt;1e-12;iteration++) {</span>
+<span class="fc" id="L173">            var s=best.shape;</span>
+<span class="fc" id="L174">            double center=s.u.frequency;</span>
+<span class="fc bfc" id="L175" title="All 2 branches covered.">            for (double scale:new double[]{center-step,center+step}) {</span>
+<span class="pc bpc" id="L176" title="1 of 4 branches missed.">                if (scale&lt;=.02 || scale&gt;4) continue;</span>
+<span class="pc bpc" id="L177" title="1 of 4 branches missed.">                if (ceiling-used&lt;120L*y.length+3000 || deadline.stopRequested()) return best;</span>
+<span class="fc" id="L178">                refinements++;</span>
+<span class="fc" id="L179">                var trial=fit(new Shape(term(s.u.axis,s.u.op,scale),s.v,null),pilot,null);</span>
+<span class="pc bpc" id="L180" title="1 of 4 branches missed.">                if (trial!=null &amp;&amp; trial.error&lt;best.error) best=trial;</span>
+            }
+<span class="fc bfc" id="L182" title="All 2 branches covered.">            if (best.shape==s) step*=.5;</span>
+<span class="fc bfc" id="L183" title="All 2 branches covered.">            if (best.error&lt;1e-13) break;</span>
+        }
+<span class="fc" id="L185">        return best;</span>
+    }
+
+    private Fit fit(Shape shape,int n,double[] weights) {
+<span class="fc bfc" id="L189" title="All 2 branches covered.">        if (!pay((long)n*(32+cost(shape.u)+cost(shape.v)+cost(shape.w)))) return null;</span>
+<span class="fc" id="L190">        trials++;</span>
+<span class="fc bfc" id="L191" title="All 2 branches covered.">        int width=shape.w==null ? 6 : 7;</span>
+<span class="fc" id="L192">        double[][] a=new double[width][n];</span>
+<span class="fc" id="L193">        double[] target=new double[n];</span>
+<span class="fc bfc" id="L194" title="All 2 branches covered.">        for (int i=0;i&lt;n;i++) {</span>
+<span class="fc" id="L195">            double u=shape.u.formula.applyAsDouble(x[i]),v=shape.v.formula.applyAsDouble(x[i]);</span>
+<span class="fc bfc" id="L196" title="All 2 branches covered.">            double w=shape.w==null ? 0 : shape.w.formula.applyAsDouble(x[i]);</span>
+<span class="fc bfc" id="L197" title="All 2 branches covered.">            double k=weights==null ? 1 : weights[i];</span>
+<span class="pc bpc" id="L198" title="2 of 6 branches missed.">            if (!(Math.abs(u)&lt;1e45 &amp;&amp; Math.abs(v)&lt;1e45 &amp;&amp; Math.abs(w)&lt;1e45)) return null;</span>
+<span class="fc" id="L199">            target[i]=k*y[i];</span>
+<span class="fc" id="L200">            a[0][i]=k; a[1][i]=k*u; a[2][i]=k*v; a[3][i]=k*u*v;</span>
+<span class="fc" id="L201">            a[4][i]=-target[i]*u; a[5][i]=-target[i]*v;</span>
+<span class="fc bfc" id="L202" title="All 2 branches covered.">            if (width==7) a[6][i]=-target[i]*w;</span>
+        }
+<span class="fc" id="L204">        var p=CenteredLeastSquares.solveUncenteredFullRank(a,target);</span>
+<span class="fc bfc" id="L205" title="All 2 branches covered.">        if (p==null) return null;</span>
+<span class="pc bpc" id="L206" title="1 of 4 branches missed.">        for (double v:p) if (!Double.isFinite(v)) return null;</span>
+<span class="fc" id="L207">        var formula=expression(new Fit(shape,p,0));</span>
+<span class="fc bfc" id="L208" title="All 2 branches covered.">        if (!pay((long)n*FormulaTreeOps.nodes(formula.tree()))) return null;</span>
+<span class="fc" id="L209">        double[] distances=new double[n];</span>
+<span class="fc" id="L210">        double norm=0;</span>
+<span class="fc bfc" id="L211" title="All 2 branches covered.">        for (int i=0;i&lt;n;i++) {</span>
+<span class="fc" id="L212">            double value=formula.applyAsDouble(x[i]);</span>
+<span class="pc bpc" id="L213" title="1 of 2 branches missed.">            if (!Double.isFinite(value)) return null;</span>
+<span class="fc" id="L214">            distances[i]=Math.abs(value-y[i]);</span>
+<span class="fc" id="L215">            norm=Math.hypot(norm,y[i]);</span>
+        }
+<span class="pc bpc" id="L217" title="1 of 2 branches missed.">        if (norm==0) return null;</span>
+<span class="fc" id="L218">        Arrays.sort(distances);</span>
+<span class="fc" id="L219">        double loss=0;</span>
+<span class="fc bfc" id="L220" title="All 2 branches covered.">        for (int i=0;i&lt;n-n/10;i++) loss=Math.hypot(loss,distances[i]);</span>
+<span class="pc bpc" id="L221" title="1 of 2 branches missed.">        return Double.isFinite(loss) ? new Fit(shape,p,loss/norm) : null;</span>
+    }
+
+    private Fit reweight(Fit start) {
+<span class="fc" id="L225">        Fit best=start,current=start;</span>
+<span class="fc bfc" id="L226" title="All 2 branches covered.">        for (int pass=0;pass&lt;6;pass++) {</span>
+<span class="fc" id="L227">            var f=expression(current);</span>
+<span class="pc bpc" id="L228" title="1 of 2 branches missed.">            if (!pay((long)y.length*(FormulaTreeOps.nodes(f.tree())+10))) break;</span>
+<span class="fc" id="L229">            double[] residual=new double[y.length];</span>
+<span class="fc bfc" id="L230" title="All 2 branches covered.">            for (int i=0;i&lt;y.length;i++) residual[i]=Math.abs(f.applyAsDouble(x[i])-y[i]);</span>
+<span class="fc" id="L231">            var sorted=residual.clone();</span>
+<span class="fc" id="L232">            Arrays.sort(sorted);</span>
+<span class="fc" id="L233">            double cutoff=Math.max(1e-30,1.345*1.4826*sorted[sorted.length/2]);</span>
+<span class="fc bfc" id="L234" title="All 2 branches covered.">            for (int i=0;i&lt;y.length;i++)</span>
+<span class="fc bfc" id="L235" title="All 2 branches covered.">                residual[i]=residual[i]&lt;=cutoff ? 1 : Math.sqrt(cutoff/residual[i]);</span>
+<span class="fc" id="L236">            current=fit(start.shape,y.length,residual);</span>
+<span class="pc bpc" id="L237" title="1 of 2 branches missed.">            if (current==null) break;</span>
+<span class="fc" id="L238">            robust++;</span>
+<span class="fc bfc" id="L239" title="All 2 branches covered.">            if (current.error&lt;best.error) best=current;</span>
+        }
+<span class="fc bfc" id="L241" title="All 2 branches covered.">        robustWinner=best!=start;</span>
+<span class="fc" id="L242">        return best;</span>
+    }
+
+    private static ScientificFormula expression(Fit fit) {
+<span class="fc" id="L246">        var p=fit.coefficients;</span>
+<span class="fc" id="L247">        var u=fit.shape.u.formula;</span>
+<span class="fc" id="L248">        var v=fit.shape.v.formula;</span>
+<span class="fc" id="L249">        var num=literal(p[0]).add(literal(p[1]).multiply(u)).add(literal(p[2]).multiply(v))</span>
+<span class="fc" id="L250">                .add(literal(p[3]).multiply(u.multiply(v)));</span>
+<span class="fc" id="L251">        var den=literal(1).add(literal(p[4]).multiply(u)).add(literal(p[5]).multiply(v));</span>
+<span class="fc bfc" id="L252" title="All 2 branches covered.">        if (fit.shape.w!=null) den=den.add(literal(p[6]).multiply(fit.shape.w.formula));</span>
+<span class="fc" id="L253">        return num.divide(den);</span>
+    }
+
+    private void extendVariants(Term root,List&lt;Term&gt; terms,int limit) {
+<span class="fc bfc" id="L257" title="All 4 branches covered.">        for (var u:terms) for (var v:terms) {</span>
+<span class="fc bfc" id="L258" title="All 8 branches covered.">            if (u.op==0 &amp;&amp; v.op==0 &amp;&amp; u.axis!=root.axis &amp;&amp; v.axis!=root.axis) continue;</span>
+<span class="pc bpc" id="L259" title="1 of 4 branches missed.">            if (ceiling-used&lt;1200 || deadline.stopRequested()) return;</span>
+<span class="fc bfc" id="L260" title="All 6 branches covered.">            if (u==v || u.axis&gt;v.axis || u.formula.tree().equals(root.formula.tree())</span>
+<span class="fc bfc" id="L261" title="All 2 branches covered.">                    || v.formula.tree().equals(root.formula.tree())) continue;</span>
+<span class="fc bfc" id="L262" title="All 2 branches covered.">            if (limit--&lt;=0) return;</span>
+<span class="fc" id="L263">            recursive++;</span>
+<span class="fc" id="L264">            retain(fit(new Shape(u,v,root),pilot,null));</span>
+<span class="fc" id="L265">        }</span>
+<span class="fc" id="L266">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

@@ -117,7 +117,7 @@ public final class ShiftedFactorCandidates implements EquationCandidateProvider 
         void execute() {
 <span class="pc bpc" id="L118" title="2 of 8 branches missed.">            if (!spend(0) || n&lt;24 || budget.maxIterations()==0 || budget.maxCandidates()==0) return;</span>
 <span class="fc" id="L119">            scale=Arrays.stream(y).map(Math::abs).max().orElseThrow();</span>
-<span class="pc bpc" id="L120" title="2 of 4 branches missed.">            if (!(scale&gt;0) || scale&gt;1e12) return;</span>
+<span class="pc bpc" id="L120" title="1 of 4 branches missed.">            if (!(scale&gt;0) || scale&gt;1e12) return;</span>
             // Each direction combines one linear and one quadratic feature.
 <span class="fc bfc" id="L122" title="All 2 branches covered.">            for (double w:new double[]{1,-1,.45,-.45,2,-2}) {</span>
 <span class="fc bfc" id="L123" title="All 6 branches covered.">                for (int a=0;a&lt;d;a++) for (int j=0;j&lt;d;j++) for (int k=j;k&lt;d;k++) {</span>

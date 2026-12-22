@@ -1,0 +1,309 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../../jacoco-resources/report.gif" type="image/gif"/><title>ModulatedPhaseFit.java</title><link rel="stylesheet" href="../../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../../index.html" class="el_report">Regelsuche Coverage</a> &gt; <a href="../index.html" class="el_bundle">regelsuche-math-algorithms</a> &gt; <a href="index.source.html" class="el_package">de.regelsuche.math.algorithms.scientific</a> &gt; <span class="el_source">ModulatedPhaseFit.java</span></div><h1>ModulatedPhaseFit.java</h1><pre class="source lang-java linenums">package de.regelsuche.math.algorithms.scientific;
+
+import java.util.Arrays;
+import static de.regelsuche.math.algorithms.scientific.CarrierAnalysis.TAU;
+import static de.regelsuche.math.algorithms.scientific.ScientificFormula.*;
+
+/** Fit on the actual observations after the phase, frequency and separation starts. */
+final class ModulatedPhaseFit {
+<span class="fc" id="L9">    enum Shape { CHIRP, PERIODIC, NESTED, TWO_TONE }</span>
+<span class="fc" id="L10">    record Seed(double omega,double phase,double beta,double rate,double shift,double loss) {}</span>
+<span class="fc" id="L11">    record Fit(Shape shape,double[] p,int carriers,double loss) {}</span>
+<span class="fc" id="L12">    record Axis(int first,int second,int sign,double origin,double span,double[] time,double[] y,double score) {</span>
+        ScientificFormula expression() {
+<span class="fc" id="L14">            var a=input(first);</span>
+<span class="pc bpc" id="L15" title="3 of 4 branches missed.">            return sign==0 ? a : sign==1 ? a.add(input(second)) : a.subtract(input(second));</span>
+        }
+    }
+    private final FrequencyModulationCandidates.Work work;
+    private final Axis axis;
+<span class="fc" id="L20">    ModulatedPhaseFit(Axis axis,FrequencyModulationCandidates.Work work) {</span>
+<span class="fc" id="L21">        this.axis=axis;</span>
+<span class="fc" id="L22">        this.work=work;</span>
+<span class="fc" id="L23">    }</span>
+    private static double[] solve(double[][] m,double[] y) {
+<span class="fc" id="L25">        var p=CenteredLeastSquares.solveUncenteredFullRank(m,y);</span>
+<span class="pc bpc" id="L26" title="2 of 6 branches missed.">        if (p!=null) for (double v:p) if (!Double.isFinite(v)) return null;</span>
+<span class="fc" id="L27">        return p;</span>
+    }
+    private static Seed regress(double[] phase,double frequency) {
+<span class="fc bfc" id="L30" title="All 2 branches covered.">        double[][] m=new double[frequency==0?3:4][60];</span>
+<span class="fc" id="L31">        double[] target=new double[60];</span>
+<span class="fc bfc" id="L32" title="All 2 branches covered.">        for (int i=0;i&lt;60;i++) {</span>
+<span class="fc" id="L33">            double x=(8+4*i)/256.;</span>
+<span class="fc" id="L34">            target[i]=phase[8+4*i];</span>
+<span class="fc" id="L35">            m[0][i]=1;</span>
+<span class="fc" id="L36">            m[1][i]=x;</span>
+<span class="fc bfc" id="L37" title="All 2 branches covered.">            if (frequency==0) m[2][i]=x*x;</span>
+            else {
+<span class="fc" id="L39">                m[2][i]=Math.sin(frequency*x);</span>
+<span class="fc" id="L40">                m[3][i]=Math.cos(frequency*x);</span>
+            }
+        }
+<span class="fc" id="L43">        var p=solve(m,target);</span>
+<span class="pc bpc" id="L44" title="1 of 2 branches missed.">        if (p==null) return null;</span>
+<span class="fc" id="L45">        double error=0;</span>
+<span class="fc bfc" id="L46" title="All 2 branches covered.">        for (int i=0;i&lt;60;i++) {</span>
+<span class="fc" id="L47">            double x=(8+4*i)/256.;</span>
+<span class="fc bfc" id="L48" title="All 2 branches covered.">            double v=frequency==0 ? p[2]*x*x : p[2]*Math.sin(frequency*x)+p[3]*Math.cos(frequency*x);</span>
+<span class="fc" id="L49">            double diff=p[0]+p[1]*x+v-phase[8+4*i];</span>
+<span class="fc" id="L50">            error+=diff*diff;</span>
+        }
+<span class="fc bfc" id="L52" title="All 2 branches covered.">        return new Seed(p[1],p[0],frequency==0?p[2]:Math.hypot(p[2],p[3]),frequency,</span>
+<span class="fc bfc" id="L53" title="All 2 branches covered.">                frequency==0?0:Math.atan2(p[3],p[2]),error);</span>
+    }
+    Seed periodic(double[] phase) {
+<span class="fc" id="L56">        Seed best=null;</span>
+<span class="fc bfc" id="L57" title="All 2 branches covered.">        for (int i=4;i&lt;=60;i++) {</span>
+<span class="fc bfc" id="L58" title="All 2 branches covered.">            if (!work.pay(60*12)) return best;</span>
+<span class="fc" id="L59">            var s=regress(phase,i*TAU/4);</span>
+<span class="pc bpc" id="L60" title="1 of 6 branches missed.">            if (s!=null &amp;&amp; (best==null || s.loss&lt;best.loss)) best=s;</span>
+        }
+<span class="fc" id="L62">        double step=TAU/8;</span>
+<span class="pc bpc" id="L63" title="1 of 4 branches missed.">        for (int i=0;i&lt;7 &amp;&amp; best!=null;i++,step*=.5) {</span>
+<span class="fc" id="L64">            double center=best.rate;</span>
+<span class="fc bfc" id="L65" title="All 2 branches covered.">            for (double f:new double[]{center-step,center+step}) {</span>
+<span class="pc bpc" id="L66" title="1 of 2 branches missed.">                if (!work.pay(60*12)) return best;</span>
+<span class="fc" id="L67">                var s=regress(phase,f);</span>
+<span class="pc bpc" id="L68" title="1 of 4 branches missed.">                if (s!=null &amp;&amp; s.loss&lt;best.loss) best=s;</span>
+            }
+        }
+<span class="fc" id="L71">        return best;</span>
+    }
+
+    private double[] start(Seed s,double[] tone) {
+<span class="fc" id="L75">        double[] p=new double[16];</span>
+<span class="fc" id="L76">        p[1]=Math.sqrt(2);</span>
+<span class="fc" id="L77">        p[2]=s.omega; p[3]=s.phase; p[4]=s.beta; p[5]=s.rate; p[6]=s.shift;</span>
+<span class="pc bpc" id="L78" title="1 of 2 branches missed.">        if (tone!=null) System.arraycopy(tone,0,p,10,3);</span>
+<span class="fc" id="L79">        return p;</span>
+    }
+    private static double evaluate(double x,Shape shape,double[] p,int carriers,double[][] a,int i) {
+<span class="fc" id="L82">        double inner=p[8]*x+p[9],h=Math.sin(inner),g=Math.cos(inner);</span>
+<span class="pc bpc" id="L83" title="1 of 2 branches missed.">        double m=p[5]*x+p[6]+(shape==Shape.NESTED?p[7]*h:0);</span>
+<span class="fc bfc" id="L84" title="All 2 branches covered.">        double phase=p[2]*x+p[3]+(shape==Shape.CHIRP?p[4]*x*x:p[4]*Math.sin(m))</span>
+<span class="pc bpc" id="L85" title="1 of 2 branches missed.">                +(shape==Shape.TWO_TONE?p[7]*h:0);</span>
+<span class="fc" id="L86">        double z=p[0]+p[1]*Math.cos(phase);</span>
+<span class="fc bfc" id="L87" title="All 2 branches covered.">        if (a!=null) {</span>
+<span class="fc" id="L88">            double d=-p[1]*Math.sin(phase);</span>
+<span class="fc" id="L89">            a[0][i]=1; a[1][i]=Math.cos(phase); a[2][i]=d*x; a[3][i]=d;</span>
+<span class="fc bfc" id="L90" title="All 2 branches covered.">            a[4][i]=d*(shape==Shape.CHIRP?x*x:Math.sin(m));</span>
+<span class="fc bfc" id="L91" title="All 2 branches covered.">            if (shape!=Shape.CHIRP) {</span>
+<span class="fc" id="L92">                double outer=d*p[4]*Math.cos(m);</span>
+<span class="fc" id="L93">                a[5][i]=outer*x; a[6][i]=outer;</span>
+<span class="pc bpc" id="L94" title="2 of 4 branches missed.">                if (shape==Shape.NESTED || shape==Shape.TWO_TONE) {</span>
+<span class="nc bnc" id="L95" title="All 2 branches missed.">                    double link=shape==Shape.NESTED ? outer : d;</span>
+<span class="nc" id="L96">                    a[7][i]=link*h; a[8][i]=link*p[7]*g*x; a[9][i]=link*p[7]*g;</span>
+                }
+            }
+        }
+<span class="fc bfc" id="L100" title="All 2 branches covered.">        if (carriers&gt;1) {</span>
+<span class="fc" id="L101">            double sub=p[14]*x+p[15];</span>
+<span class="fc" id="L102">            double other=p[11]*x+p[12]+p[13]*Math.sin(sub);</span>
+<span class="fc" id="L103">            z+=p[10]*Math.cos(other);</span>
+<span class="fc bfc" id="L104" title="All 2 branches covered.">            if (a!=null) {</span>
+<span class="fc" id="L105">                double d=-p[10]*Math.sin(other);</span>
+<span class="fc" id="L106">                a[10][i]=Math.cos(other); a[11][i]=d*x; a[12][i]=d;</span>
+<span class="pc bpc" id="L107" title="1 of 2 branches missed.">                if (carriers==3) {</span>
+<span class="fc" id="L108">                    a[13][i]=d*Math.sin(sub); a[14][i]=d*p[13]*Math.cos(sub)*x;</span>
+<span class="fc" id="L109">                    a[15][i]=d*p[13]*Math.cos(sub);</span>
+                }
+            }
+        }
+<span class="fc" id="L113">        return z;</span>
+    }
+    private double loss(Shape shape,double[] p,int count,double[][] a,double[] residual) {
+<span class="fc" id="L116">        double s=0;</span>
+<span class="fc bfc" id="L117" title="All 2 branches covered.">        for (int i=0;i&lt;axis.time.length;i++) {</span>
+<span class="fc" id="L118">            double r=axis.y[i]-evaluate(axis.time[i],shape,p,count,a,i);</span>
+<span class="fc bfc" id="L119" title="All 2 branches covered.">            if (residual!=null) residual[i]=r;</span>
+<span class="fc" id="L120">            s+=r*r;</span>
+        }
+<span class="fc" id="L122">        return s/axis.time.length;</span>
+    }
+    Fit refine(Shape shape,double[] p,int count) {
+<span class="fc" id="L125">        int n=axis.y.length;</span>
+<span class="pc bpc" id="L126" title="1 of 4 branches missed.">        int end=shape==Shape.CHIRP?5:shape==Shape.PERIODIC?7:10;</span>
+<span class="pc bpc" id="L127" title="1 of 4 branches missed.">        int extra=count==1 ? 0 : count==2 ? 3 : 6;</span>
+<span class="fc" id="L128">        int width=end+extra;</span>
+<span class="pc bpc" id="L129" title="1 of 2 branches missed.">        if (!work.pay(20L*n)) return null;</span>
+<span class="fc" id="L130">        double error=loss(shape,p,count,null,null);</span>
+<span class="fc bfc" id="L131" title="All 4 branches covered.">        for (int iter=0;iter&lt;18 &amp;&amp; error&gt;1e-27;iter++) {</span>
+<span class="pc bpc" id="L132" title="1 of 2 branches missed.">            if (!work.pay((long)n*(20+width))) break;</span>
+<span class="fc" id="L133">            double[][] a=new double[16][n];</span>
+<span class="fc" id="L134">            double[] residual=new double[n];</span>
+<span class="fc" id="L135">            loss(shape,p,count,a,residual);</span>
+<span class="fc" id="L136">            double[][] active=Arrays.copyOf(a,width);</span>
+<span class="fc" id="L137">            System.arraycopy(a,10,active,end,extra);</span>
+<span class="fc" id="L138">            var step=solve(active,residual);</span>
+<span class="pc bpc" id="L139" title="1 of 2 branches missed.">            if (step==null) break;</span>
+<span class="fc" id="L140">            boolean progress=false;</span>
+<span class="pc bpc" id="L141" title="1 of 2 branches missed.">            for (double factor=1;factor&gt;=.0625;factor*=.5) {</span>
+<span class="fc bfc" id="L142" title="All 2 branches covered.">                if (!work.pay(20L*n)) break;</span>
+<span class="fc" id="L143">                double[] next=p.clone();</span>
+<span class="fc bfc" id="L144" title="All 4 branches covered.">                for (int i=0;i&lt;width;i++) next[i&lt;end?i:10+i-end]+=factor*step[i];</span>
+<span class="fc" id="L145">                double value=loss(shape,next,count,null,null);</span>
+<span class="fc bfc" id="L146" title="All 2 branches covered.">                if (value&lt;error) {</span>
+<span class="fc" id="L147">                    error=value;</span>
+<span class="fc" id="L148">                    p=next;</span>
+<span class="fc" id="L149">                    progress=true;</span>
+<span class="fc" id="L150">                    break;</span>
+                }
+            }
+<span class="fc bfc" id="L153" title="All 2 branches covered.">            if (!progress) break;</span>
+        }
+<span class="pc bpc" id="L155" title="1 of 2 branches missed.">        if (!Double.isFinite(error)) return null;</span>
+<span class="fc" id="L156">        return new Fit(shape,p,count,error);</span>
+    }
+    private static Fit choose(Fit a,Fit b) {
+<span class="pc bpc" id="L159" title="2 of 6 branches missed.">        return b!=null &amp;&amp; (a==null || b.loss&lt;a.loss) ? b : a;</span>
+    }
+<span class="pc bpc" id="L161" title="1 of 4 branches missed.">    private static boolean exact(Fit f) { return f!=null &amp;&amp; f.loss&lt;1e-23; }</span>
+
+    /** Recursively demodulate the residual phase rather than appending another carrier. */
+<span class="fc" id="L164">    private record Layer(Seed seed,Layer next) {}</span>
+    private Layer decompose(double[] phase,Seed outer,int depth) {
+<span class="pc bpc" id="L166" title="3 of 6 branches missed.">        if (depth&gt;=2 || outer.beta&lt;.08 || !work.pay(240_000)) return new Layer(outer,null);</span>
+<span class="nc" id="L167">        double[] sub=new double[phase.length];</span>
+<span class="nc bnc" id="L168" title="All 2 branches missed.">        for (int i=0;i&lt;sub.length;i++) sub[i]=phase[i]-outer.omega*i/sub.length-outer.phase;</span>
+<span class="nc" id="L169">        var trace=CarrierAnalysis.measure(sub,work.deadline);</span>
+<span class="nc bnc" id="L170" title="All 2 branches missed.">        if (trace==null) return new Layer(outer,null);</span>
+<span class="nc" id="L171">        work.nested++;</span>
+<span class="nc" id="L172">        Seed inner=periodic(trace.phase());</span>
+<span class="nc bnc" id="L173" title="All 2 branches missed.">        return new Layer(outer,inner==null ? null : decompose(trace.phase(),inner,depth+1));</span>
+    }
+
+    private Fit descend(double[] phase,Seed outer,double[] tone) {
+<span class="fc" id="L177">        var child=decompose(phase,outer,1).next;</span>
+<span class="pc bpc" id="L178" title="3 of 4 branches missed.">        if (child==null || child.seed.beta&lt;.015) return null;</span>
+<span class="nc" id="L179">        var inner=child.seed;</span>
+<span class="nc" id="L180">        var p=start(outer,tone);</span>
+<span class="nc" id="L181">        p[5]=inner.omega; p[6]=inner.phase+Math.PI/2;</span>
+<span class="nc" id="L182">        p[7]=inner.beta; p[8]=inner.rate; p[9]=inner.shift;</span>
+<span class="nc bnc" id="L183" title="All 2 branches missed.">        return refine(Shape.NESTED,p,tone==null?1:2);</span>
+    }
+
+    Fit search(CarrierAnalysis.Trace trace,double[] tone,boolean deep) {
+<span class="pc bpc" id="L187" title="1 of 2 branches missed.">        int count=tone==null?1:2;</span>
+<span class="fc" id="L188">        var phase=trace.phase();</span>
+<span class="fc" id="L189">        Seed seed=periodic(phase);</span>
+<span class="pc bpc" id="L190" title="2 of 4 branches missed.">        if (seed==null || !work.pay(720)) return null;</span>
+<span class="fc" id="L191">        Fit best=refine(Shape.PERIODIC,start(seed,tone),count);</span>
+<span class="fc bfc" id="L192" title="All 2 branches covered.">        if (exact(best)) return best;</span>
+<span class="fc" id="L193">        var chirp=regress(phase,0);</span>
+<span class="pc bpc" id="L194" title="1 of 2 branches missed.">        if (chirp!=null) best=choose(best,refine(Shape.CHIRP,start(chirp,tone),count));</span>
+<span class="pc bpc" id="L195" title="2 of 4 branches missed.">        if (exact(best) || !deep) return best;</span>
+<span class="fc" id="L196">        best=choose(best,descend(phase,seed,tone));</span>
+<span class="pc bpc" id="L197" title="1 of 2 branches missed.">        if (exact(best)) return best;</span>
+<span class="pc bpc" id="L198" title="1 of 2 branches missed.">        if (work.pay(phase.length*6L)) {</span>
+<span class="nc" id="L199">            double[] residual=phase.clone();</span>
+<span class="nc bnc" id="L200" title="All 2 branches missed.">            for (int i=0;i&lt;phase.length;i++) {</span>
+<span class="nc" id="L201">                double t=trace.time()[i];</span>
+<span class="nc" id="L202">                residual[i]-=seed.omega*t+seed.phase+seed.beta*Math.sin(seed.rate*t+seed.shift);</span>
+            }
+<span class="nc" id="L204">            var sub=periodic(residual);</span>
+<span class="nc bnc" id="L205" title="All 4 branches missed.">            if (sub!=null &amp;&amp; sub.beta&gt;.02) {</span>
+<span class="nc" id="L206">                var p=start(seed,tone);</span>
+<span class="nc" id="L207">                p[7]=sub.beta; p[8]=sub.rate; p[9]=sub.shift;</span>
+<span class="nc" id="L208">                best=choose(best,refine(Shape.TWO_TONE,p,count));</span>
+            }
+        }
+<span class="fc bfc" id="L211" title="All 2 branches covered.">        for (var startPhase:new double[][]{trace.locked(),trace.ridge()}) {</span>
+<span class="pc bpc" id="L212" title="2 of 4 branches missed.">            if (exact(best) || work.deadline.stopRequested()) break;</span>
+<span class="fc" id="L213">            var init=periodic(startPhase);</span>
+<span class="pc bpc" id="L214" title="1 of 2 branches missed.">            if (init!=null) {</span>
+<span class="nc" id="L215">                double[] p=start(init,tone);</span>
+<span class="nc" id="L216">                p[3]=seed.phase;</span>
+<span class="nc" id="L217">                best=choose(best,refine(Shape.PERIODIC,p,count));</span>
+            }
+        }
+<span class="fc" id="L220">        return best;</span>
+    }
+
+    Fit fromLaw(double[] grid) {
+        ModulationLawSearch.Law law;
+        try {
+<span class="nc" id="L226">            law=ModulationLawSearch.estimate(grid,256,ModulationLawSearch.Method.BISECTION).law();</span>
+<span class="nc" id="L227">        } catch (IllegalArgumentException unresolved) {</span>
+<span class="nc" id="L228">            return null;</span>
+<span class="nc" id="L229">        }</span>
+<span class="nc bnc" id="L230" title="All 2 branches missed.">        if (law.family()!=ModulationLawSearch.Family.PERIODIC) return null;</span>
+<span class="nc" id="L231">        double beta=TAU*Math.hypot(law.b(),law.c())/law.rate();</span>
+<span class="nc" id="L232">        double shift=Math.atan2(-law.c(),law.b());</span>
+<span class="nc" id="L233">        double re=0,im=0;</span>
+<span class="nc bnc" id="L234" title="All 2 branches missed.">        for (int i=0;i&lt;axis.time.length;i++) {</span>
+<span class="nc" id="L235">            double t=axis.time[i];</span>
+<span class="nc" id="L236">            double angle=TAU*law.a()*t+beta*Math.sin(law.rate()*t+shift);</span>
+<span class="nc" id="L237">            re+=axis.y[i]*Math.cos(angle);</span>
+<span class="nc" id="L238">            im-=axis.y[i]*Math.sin(angle);</span>
+        }
+<span class="nc" id="L240">        var seed=new Seed(TAU*law.a(),Math.atan2(im,re),beta,law.rate(),shift,0);</span>
+<span class="nc" id="L241">        return refine(Shape.PERIODIC,start(seed,null),1);</span>
+    }
+
+    Fit secondModulated(Fit first) {
+<span class="nc bnc" id="L245" title="All 8 branches missed.">        if (first==null || first.carriers!=2 || first.shape!=Shape.PERIODIC || first.loss&lt;1e-8</span>
+<span class="nc bnc" id="L246" title="All 2 branches missed.">                || !work.pay(240000+20L*axis.time.length)) return first;</span>
+<span class="nc" id="L247">        double[] p=first.p.clone(),res=new double[axis.time.length];</span>
+<span class="nc" id="L248">        loss(first.shape,p,1,null,res);</span>
+<span class="nc" id="L249">        var trace=CarrierAnalysis.measure(CarrierAnalysis.sample(axis.time,res),work.deadline);</span>
+<span class="nc bnc" id="L250" title="All 2 branches missed.">        if (trace==null) return first;</span>
+<span class="nc" id="L251">        var s=periodic(trace.phase());</span>
+<span class="nc bnc" id="L252" title="All 2 branches missed.">        if (s==null) return first;</span>
+<span class="nc" id="L253">        p[11]=s.omega; p[12]=s.phase; p[13]=s.beta; p[14]=s.rate; p[15]=s.shift;</span>
+<span class="nc" id="L254">        return choose(first,refine(first.shape,p,3));</span>
+    }
+
+    private ScientificFormula angle(double omega,double shift) {
+<span class="fc" id="L258">        double slope=omega/axis.span;</span>
+<span class="fc" id="L259">        return literal(slope).multiply(axis.expression()).add(literal(shift-slope*axis.origin));</span>
+    }
+    java.util.List&lt;FrequencyModulationCandidates.Component&gt; channels(Fit fit) {
+<span class="fc" id="L262">        var p=fit.p;</span>
+<span class="fc" id="L263">        double factor=1/(axis.span*TAU);</span>
+<span class="fc" id="L264">        var f=literal(p[2]*factor);</span>
+<span class="pc bpc" id="L265" title="1 of 2 branches missed.">        if (fit.shape==Shape.CHIRP) {</span>
+<span class="nc" id="L266">            f=f.add(literal(2*p[4]*factor/axis.span).multiply(axis.expression().subtract(literal(axis.origin))));</span>
+        } else {
+<span class="fc" id="L268">            var phase=angle(p[5],p[6]);</span>
+<span class="fc" id="L269">            var derivative=literal(p[5]);</span>
+<span class="pc bpc" id="L270" title="1 of 2 branches missed.">            if (fit.shape==Shape.NESTED) {</span>
+<span class="nc" id="L271">                var inner=angle(p[8],p[9]);</span>
+<span class="nc" id="L272">                phase=phase.add(literal(p[7]).multiply(inner.sin()));</span>
+<span class="nc" id="L273">                derivative=derivative.add(literal(p[7]*p[8]).multiply(inner.cos()));</span>
+            }
+<span class="fc" id="L275">            f=f.add(literal(p[4]*factor).multiply(derivative).multiply(phase.cos()));</span>
+<span class="pc bpc" id="L276" title="1 of 2 branches missed.">            if (fit.shape==Shape.TWO_TONE)</span>
+<span class="nc" id="L277">                f=f.add(literal(p[7]*p[8]*factor).multiply(angle(p[8],p[9]).cos()));</span>
+        }
+<span class="fc" id="L279">        var a=new FrequencyModulationCandidates.Component(axis.first,axis.second,axis.sign,f);</span>
+<span class="pc bpc" id="L280" title="1 of 2 branches missed.">        if (fit.carriers==1) return java.util.List.of(a);</span>
+<span class="nc" id="L281">        var other=literal(p[11]*factor);</span>
+<span class="nc bnc" id="L282" title="All 2 branches missed.">        if (fit.carriers==3)</span>
+<span class="nc" id="L283">            other=other.add(literal(p[13]*p[14]*factor).multiply(angle(p[14],p[15]).cos()));</span>
+<span class="nc" id="L284">        return java.util.List.of(a,new FrequencyModulationCandidates.Component(axis.first,axis.second,axis.sign,other));</span>
+    }
+
+    ScientificFormula formula(Fit fit,double scale,double mean) {
+<span class="fc" id="L288">        var p=fit.p;</span>
+<span class="fc" id="L289">        var carrier=angle(p[2],p[3]);</span>
+<span class="pc bpc" id="L290" title="1 of 2 branches missed.">        if (fit.shape==Shape.CHIRP) {</span>
+<span class="nc" id="L291">            double c=p[4]/axis.span/axis.span;</span>
+<span class="nc" id="L292">            carrier=angle(p[2]-2*c*axis.origin*axis.span,p[3]-c*axis.origin*axis.origin)</span>
+<span class="nc" id="L293">                    .add(literal(c).multiply(axis.expression().multiply(axis.expression())));</span>
+<span class="nc" id="L294">        } else {</span>
+<span class="fc" id="L295">            var m=angle(p[5],p[6]);</span>
+<span class="pc bpc" id="L296" title="1 of 2 branches missed.">            if (fit.shape==Shape.NESTED) m=m.add(literal(p[7]).multiply(angle(p[8],p[9]).sin()));</span>
+<span class="fc" id="L297">            carrier=carrier.add(literal(p[4]).multiply(m.sin()));</span>
+<span class="pc bpc" id="L298" title="1 of 2 branches missed.">            if (fit.shape==Shape.TWO_TONE) carrier=carrier.add(literal(p[7]).multiply(angle(p[8],p[9]).sin()));</span>
+        }
+<span class="fc" id="L300">        var f=literal(mean+scale*p[0]).add(literal(scale*p[1]).multiply(carrier.cos()));</span>
+<span class="fc bfc" id="L301" title="All 2 branches covered.">        if (fit.carriers&gt;1) {</span>
+<span class="fc" id="L302">            var other=angle(p[11],p[12]);</span>
+<span class="pc bpc" id="L303" title="1 of 2 branches missed.">            if (fit.carriers==3) other=other.add(literal(p[13]).multiply(angle(p[14],p[15]).sin()));</span>
+<span class="fc" id="L304">            f=f.add(literal(scale*p[10]).multiply(other.cos()));</span>
+        }
+<span class="fc" id="L306">        return f;</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

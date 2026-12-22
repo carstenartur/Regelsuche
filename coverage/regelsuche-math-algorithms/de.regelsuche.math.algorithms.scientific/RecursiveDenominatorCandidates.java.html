@@ -109,7 +109,7 @@ import java.util.Set;
 <span class="fc" id="L109">            var h=atom(-1,tree);</span>
 <span class="fc bfc" id="L110" title="All 2 branches covered.">            if (h==null) return;</span>
 <span class="fc bfc" id="L111" title="All 2 branches covered.">            for (var w:atoms) {</span>
-<span class="pc bpc" id="L112" title="1 of 6 branches missed.">                if (x[0].length&gt;=3 &amp;&amp; (w.axis==u.axis || w.axis==v.axis)) continue;</span>
+<span class="fc bfc" id="L112" title="All 6 branches covered.">                if (x[0].length&gt;=3 &amp;&amp; (w.axis==u.axis || w.axis==v.axis)) continue;</span>
 <span class="fc bfc" id="L113" title="All 2 branches covered.">                if (!spend(16L*20)) return;</span>
 <span class="fc" id="L114">                double[][] a=new double[5][16];</span>
 <span class="fc" id="L115">                double[] b=new double[16];</span>
@@ -124,7 +124,7 @@ import java.util.Set;
                 }
 <span class="fc" id="L125">                fits++;</span>
 <span class="fc" id="L126">                var p=CenteredLeastSquares.solveUncenteredFullRank(a,b);</span>
-<span class="pc bpc" id="L127" title="2 of 4 branches missed.">                if (p==null || !Arrays.stream(p).allMatch(Double::isFinite)) continue;</span>
+<span class="pc bpc" id="L127" title="1 of 4 branches missed.">                if (p==null || !Arrays.stream(p).allMatch(Double::isFinite)) continue;</span>
 <span class="fc" id="L128">                boolean valid=true;</span>
 <span class="fc bfc" id="L129" title="All 2 branches covered.">                for (int i=0;i&lt;16;i++) {</span>
 <span class="fc" id="L130">                    double pred=(p[0]+p[1]*u.x[i]+p[2]*v.x[i])/(1+p[3]*h.x[i]+p[4]*w.x[i]);</span>
@@ -135,11 +135,11 @@ import java.util.Set;
 <span class="fc" id="L135">                var bottom=literal(1).add(literal(p[3]).multiply(tree)).add(literal(p[4]).multiply(w.f));</span>
 <span class="fc" id="L136">                var f=top.divide(bottom);</span>
 <span class="pc bpc" id="L137" title="1 of 2 branches missed.">                if (!ScientificFormulaFit.assessStructure(f,x[0].length,y.length,budget).eligible()</span>
-<span class="pc bpc" id="L138" title="1 of 2 branches missed.">                        || !spend((2L*f.operationCount()+4)*y.length)) continue;</span>
+<span class="fc bfc" id="L138" title="All 2 branches covered.">                        || !spend((2L*f.operationCount()+4)*y.length)) continue;</span>
 <span class="fc bfc" id="L139" title="All 2 branches covered.">                for (int i=0;i&lt;y.length;i++) {</span>
 <span class="pc bpc" id="L140" title="1 of 2 branches missed.">                    if (!matches(f.applyAsDouble(x[i]),y[i])) { valid=false; break; }</span>
                 }
-<span class="pc bpc" id="L142" title="2 of 4 branches missed.">                if (!valid || !FormulaRangeProbe.accepts(f,x,y,this::spend)) continue;</span>
+<span class="pc bpc" id="L142" title="1 of 4 branches missed.">                if (!valid || !FormulaRangeProbe.accepts(f,x,y,this::spend)) continue;</span>
                 // The common fitter adds an affine wrapper (two levels). Hoist the deeper
                 // summand and recheck binary64 evaluation before passing the proposal on.
 <span class="fc bfc" id="L145" title="All 2 branches covered.">                if (f.depth()+2&gt;budget.maxDepth()) {</span>

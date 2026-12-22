@@ -118,7 +118,7 @@ public record LocalPowerSeries(double center, double radius, double[] coefficien
 <span class="pc bpc" id="L118" title="1 of 2 branches missed.">        if (!Arrays.stream(d).allMatch(Double::isFinite)) return Optional.empty();</span>
 <span class="fc" id="L119">        double[][] columns = {Arrays.copyOfRange(d, 2, 6), Arrays.copyOfRange(d, 1, 5)};</span>
 <span class="fc" id="L120">        double[] law = CenteredLeastSquares.solveUncenteredFullRank(columns, Arrays.copyOfRange(d, 3, 7));</span>
-<span class="pc bpc" id="L121" title="2 of 4 branches missed.">        if (law == null || !Arrays.stream(law).allMatch(Double::isFinite)) return Optional.empty();</span>
+<span class="pc bpc" id="L121" title="1 of 4 branches missed.">        if (law == null || !Arrays.stream(law).allMatch(Double::isFinite)) return Optional.empty();</span>
 <span class="fc" id="L122">        return Optional.of(new DerivativeLaw(law[0], law[1]));</span>
     }
 

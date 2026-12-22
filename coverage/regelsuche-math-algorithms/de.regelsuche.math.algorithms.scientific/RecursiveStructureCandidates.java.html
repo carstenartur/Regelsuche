@@ -79,7 +79,7 @@ public final class RecursiveStructureCandidates implements EquationCandidateProv
         // Reserve transforms and formula evaluations per observation. Pivoted QR
         // is separately bounded by 1024 rows, 48 columns and the fixed dictionaries.
         boolean reserve(long units) {
-<span class="pc bpc" id="L82" title="1 of 2 branches missed.">            if (!status.equals(&quot;COMPLETED&quot;)) return false;</span>
+<span class="fc bfc" id="L82" title="All 2 branches covered.">            if (!status.equals(&quot;COMPLETED&quot;)) return false;</span>
 <span class="fc bfc" id="L83" title="All 2 branches covered.">            if (deadline.stopRequested()) status = &quot;CANCELLED&quot;;</span>
 <span class="fc bfc" id="L84" title="All 2 branches covered.">            else if (units * y.length &gt; left) status = &quot;GENERATION_LIMIT&quot;;</span>
             else {
@@ -98,17 +98,17 @@ public final class RecursiveStructureCandidates implements EquationCandidateProv
 <span class="fc" id="L98">                return;</span>
             }
 <span class="fc bfc" id="L100" title="All 2 branches covered.">            for (int j = 0; j &lt; d; j++) {</span>
-<span class="pc bpc" id="L101" title="1 of 2 branches missed.">                if (!reserve(2)) return;</span>
+<span class="fc bfc" id="L101" title="All 2 branches covered.">                if (!reserve(2)) return;</span>
 <span class="fc" id="L102">                int axis = j;</span>
 <span class="fc" id="L103">                var values = Arrays.stream(x).mapToDouble(r -&gt; r[axis]).toArray();</span>
 <span class="fc" id="L104">                var v = input(axis);</span>
-<span class="pc bpc" id="L105" title="1 of 4 branches missed.">                if (enabled(Method.COEFFICIENTS) &amp;&amp; reserve(160)) {</span>
+<span class="fc bfc" id="L105" title="All 4 branches covered.">                if (enabled(Method.COEFFICIENTS) &amp;&amp; reserve(160)) {</span>
 <span class="fc" id="L106">                    LocalPowerSeries.fit(values, y, Math.min(18, y.length / 2))</span>
 <span class="fc" id="L107">                            .ifPresent(s -&gt; coefficients(v, axis, s));</span>
                 }
 <span class="fc bfc" id="L109" title="All 4 branches covered.">                if (method == Method.DECOMPOSITION || method == Method.COEFFICIENTS) continue;</span>
 <span class="fc" id="L110">                var jets = jets(values);</span>
-<span class="pc bpc" id="L111" title="1 of 2 branches missed.">                if (jets.size() &lt; 6) continue;</span>
+<span class="fc bfc" id="L111" title="All 2 branches covered.">                if (jets.size() &lt; 6) continue;</span>
 <span class="fc bfc" id="L112" title="All 2 branches covered.">                if (enabled(Method.CENTERS)) centers(v, jets);</span>
 <span class="fc bfc" id="L113" title="All 2 branches covered.">                if (enabled(Method.DIFFERENTIAL)) differential(v, jets);</span>
 <span class="fc bfc" id="L114" title="All 2 branches covered.">                if (enabled(Method.RECURSION)) derivative(v, jets);</span>
@@ -118,8 +118,8 @@ public final class RecursiveStructureCandidates implements EquationCandidateProv
 <span class="fc" id="L118">        }</span>
 
         void screen(ScientificFormula f) {
-<span class="pc bpc" id="L121" title="1 of 2 branches missed.">            if (!reserve(2L * f.operationCount() + 4)</span>
-<span class="pc bpc" id="L122" title="1 of 2 branches missed.">                    || !ScientificFormulaFit.assessStructure(f, d, y.length, budget).eligible()) return;</span>
+<span class="fc bfc" id="L121" title="All 2 branches covered.">            if (!reserve(2L * f.operationCount() + 4)</span>
+<span class="fc bfc" id="L122" title="All 2 branches covered.">                    || !ScientificFormulaFit.assessStructure(f, d, y.length, budget).eligible()) return;</span>
 <span class="fc" id="L123">            screened++;</span>
 <span class="fc" id="L124">            double err = 0;</span>
 <span class="fc bfc" id="L125" title="All 2 branches covered.">            for (int i = 0; i &lt; y.length; i++) {</span>
@@ -143,7 +143,7 @@ public final class RecursiveStructureCandidates implements EquationCandidateProv
         // An intercept and a small dictionary, with explicit domain checks before QR.
         void fit(double[] target, List&lt;ScientificFormula&gt; basis, UnaryOperator&lt;ScientificFormula&gt; inverse) {
 <span class="pc bpc" id="L145" title="3 of 6 branches missed.">            if (basis.size() + 2 &gt;= y.length || basis.size() &gt;= 48 || !finite(target)) return;</span>
-<span class="pc bpc" id="L146" title="1 of 2 branches missed.">            if (!reserve(2 + basis.stream().mapToLong(f -&gt; 2L * f.operationCount() + 2).sum())) return;</span>
+<span class="fc bfc" id="L146" title="All 2 branches covered.">            if (!reserve(2 + basis.stream().mapToLong(f -&gt; 2L * f.operationCount() + 2).sum())) return;</span>
 <span class="fc" id="L147">            var cols = new double[1 + basis.size()][y.length];</span>
 <span class="fc" id="L148">            Arrays.fill(cols[0], 1);</span>
 <span class="fc bfc" id="L149" title="All 2 branches covered.">            for (int j = 0; j &lt; basis.size(); j++) {</span>
@@ -160,7 +160,7 @@ public final class RecursiveStructureCandidates implements EquationCandidateProv
 
         List&lt;Jet&gt; jets(double[] values) {
 <span class="fc" id="L162">            var out = new ArrayList&lt;Jet&gt;();</span>
-<span class="pc bpc" id="L163" title="1 of 2 branches missed.">            if (!reserve(32)) return out;</span>
+<span class="fc bfc" id="L163" title="All 2 branches covered.">            if (!reserve(32)) return out;</span>
 <span class="fc" id="L164">            Integer[] order = new Integer[values.length];</span>
 <span class="fc bfc" id="L165" title="All 2 branches covered.">            for (int i = 0; i &lt; order.length; i++) order[i] = i;</span>
 <span class="fc" id="L166">            Arrays.sort(order, Comparator.comparingDouble(i -&gt; values[i]));</span>
@@ -219,7 +219,7 @@ public final class RecursiveStructureCandidates implements EquationCandidateProv
         // Search (k+1)c[k+1] = (a+b*k)c[k] and the stride-two factorial law.
         // Skip k=0 so an unknown additive offset does not bias the recurrence.
         void coefficients(ScientificFormula v, int axis, LocalPowerSeries s) {
-<span class="pc bpc" id="L222" title="1 of 2 branches missed.">            if (!reserve(60)) return;</span>
+<span class="fc bfc" id="L222" title="All 2 branches covered.">            if (!reserve(60)) return;</span>
 <span class="fc" id="L223">            double[] c = s.coefficients();</span>
 <span class="fc" id="L224">            var t = ScientificFormula.normalizedInput(axis, s.center(), s.radius());</span>
 <span class="fc" id="L225">            double[][] cols = new double[2][6];</span>
@@ -230,7 +230,7 @@ public final class RecursiveStructureCandidates implements EquationCandidateProv
 <span class="fc" id="L230">                rhs[k-1] = (k+1)*c[k+1];</span>
             }
 <span class="fc" id="L232">            double[] law = solve(new double[][]{cols[0].clone(), cols[1]}, rhs);</span>
-<span class="pc bpc" id="L233" title="1 of 2 branches missed.">            if (law != null) {</span>
+<span class="fc bfc" id="L233" title="All 2 branches covered.">            if (law != null) {</span>
 <span class="fc" id="L234">                double a = law[0], b = law[1];</span>
 <span class="fc" id="L235">                var base = literal(1).subtract(literal(b).multiply(t));</span>
 <span class="pc bpc" id="L236" title="1 of 2 branches missed.">                if (Math.abs(b) &lt; 1e-6) fit(y,List.of(literal(a).multiply(t).exp()),UnaryOperator.identity());</span>
@@ -255,17 +255,17 @@ public final class RecursiveStructureCandidates implements EquationCandidateProv
 <span class="fc" id="L255">            Arrays.fill(one, 1);</span>
             // Riccati subfamilies with known closed-form inverses.
 <span class="fc" id="L257">            var law = solve(new double[][]{one, square.clone()}, slope);</span>
-<span class="pc bpc" id="L258" title="1 of 4 branches missed.">            if (law != null &amp;&amp; law[0] * law[1] &lt; 0) {</span>
+<span class="fc bfc" id="L258" title="All 4 branches covered.">            if (law != null &amp;&amp; law[0] * law[1] &lt; 0) {</span>
 <span class="fc" id="L259">                double amp = Math.sqrt(-law[0]/law[1]);</span>
 <span class="fc" id="L260">                double rate = law[0]/amp;</span>
 <span class="pc bpc" id="L261" title="2 of 4 branches missed.">                if (Double.isFinite(amp) &amp;&amp; Double.isFinite(rate)) {</span>
 <span class="fc" id="L262">                    double shift = 0;</span>
 <span class="fc" id="L263">                    boolean valid = true;</span>
 <span class="fc bfc" id="L264" title="All 2 branches covered.">                    for (Jet t : jets) {</span>
-<span class="pc bpc" id="L265" title="1 of 2 branches missed.">                        if (Math.abs(t.y) &gt;= amp) { valid = false; break; }</span>
+<span class="fc bfc" id="L265" title="All 2 branches covered.">                        if (Math.abs(t.y) &gt;= amp) { valid = false; break; }</span>
 <span class="fc" id="L266">                        shift += .5 * Math.log((amp+t.y)/(amp-t.y)) - rate*t.x;</span>
 <span class="fc" id="L267">                    }</span>
-<span class="pc bpc" id="L268" title="2 of 4 branches missed.">                    if (valid &amp;&amp; Double.isFinite(shift)) {</span>
+<span class="pc bpc" id="L268" title="1 of 4 branches missed.">                    if (valid &amp;&amp; Double.isFinite(shift)) {</span>
 <span class="fc" id="L269">                        screen(literal(amp).multiply(literal(rate).multiply(v).add(literal(shift/n)).tanh()));</span>
                     }
                 }
@@ -317,11 +317,11 @@ public final class RecursiveStructureCandidates implements EquationCandidateProv
         // Strip an invertible outer operation, solve the inner expression and
         // rebuild the original tree. Square roots require one consistent sign.
         void decompose() {
-<span class="pc bpc" id="L320" title="1 of 2 branches missed.">            if (!reserve(12)) return;</span>
+<span class="fc bfc" id="L320" title="All 2 branches covered.">            if (!reserve(12)) return;</span>
 <span class="fc" id="L321">            var basis = quadratic();</span>
 <span class="fc" id="L322">            double[] exponentiated = Arrays.stream(y).map(Math::exp).toArray();</span>
 <span class="fc" id="L323">            fit(exponentiated, basis, ScientificFormula::log);</span>
-<span class="pc bpc" id="L324" title="2 of 8 branches missed.">            if (Arrays.stream(y).allMatch(z -&gt; z &gt;= 0) || Arrays.stream(y).allMatch(z -&gt; z &lt;= 0)) {</span>
+<span class="fc bfc" id="L324" title="All 8 branches covered.">            if (Arrays.stream(y).allMatch(z -&gt; z &gt;= 0) || Arrays.stream(y).allMatch(z -&gt; z &lt;= 0)) {</span>
 <span class="fc bfc" id="L325" title="All 2 branches covered.">                boolean negative = Arrays.stream(y).anyMatch(z -&gt; z &lt; 0);</span>
 <span class="fc" id="L326">                fit(Arrays.stream(y).map(z -&gt; z*z).toArray(), basis,</span>
 <span class="fc bfc" id="L327" title="All 2 branches covered.">                        f -&gt; negative ? literal(-1).multiply(f.sqrt()) : f.sqrt());</span>
@@ -339,7 +339,7 @@ public final class RecursiveStructureCandidates implements EquationCandidateProv
         // The inverse stack maps a solution of a child problem back to y.
         // Quotients are tried only at the root. This bounds the tree to O(d).
         void recurse(double[] target, int depth, UnaryOperator&lt;ScientificFormula&gt; inverse) {
-<span class="pc bpc" id="L342" title="2 of 4 branches missed.">            if (!reserve(8) || !finite(target)) return;</span>
+<span class="pc bpc" id="L342" title="1 of 4 branches missed.">            if (!reserve(8) || !finite(target)) return;</span>
 <span class="fc bfc" id="L343" title="All 2 branches covered.">            if (depth &gt; 0) {</span>
 <span class="fc" id="L344">                fit(target, quadratic(), inverse);</span>
 <span class="fc" id="L345">                var affine = new ArrayList&lt;ScientificFormula&gt;();</span>

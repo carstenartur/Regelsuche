@@ -1,0 +1,137 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../../jacoco-resources/report.gif" type="image/gif"/><title>CarrierAnalysis.java</title><link rel="stylesheet" href="../../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../../index.html" class="el_report">Regelsuche Coverage</a> &gt; <a href="../index.html" class="el_bundle">regelsuche-math-algorithms</a> &gt; <a href="index.source.html" class="el_package">de.regelsuche.math.algorithms.scientific</a> &gt; <span class="el_source">CarrierAnalysis.java</span></div><h1>CarrierAnalysis.java</h1><pre class="source lang-java linenums">package de.regelsuche.math.algorithms.scientific;
+
+import de.regelsuche.math.algorithms.numeric.RadixTwoFourier;
+import java.util.Arrays;
+
+/** Phase starts only. Every returned equation is fitted against the original timestamps. */
+final class CarrierAnalysis {
+    static final double TAU=2*Math.PI;
+    private static final int GRID=256;
+    private static final int WINDOWS=17;
+    private CarrierAnalysis() {}
+
+<span class="fc" id="L13">    record Trace(double[] time,double[] phase,double[] locked,double[] ridge,</span>
+                 double primary,double secondary,int reassigned,int narrow) {}
+
+    /** Linear interpolation of a sorted scalar graph, for initialisation only. */
+    static double[] sample(double[] x,double[] y) {
+<span class="fc" id="L18">        double[] a=new double[GRID];</span>
+<span class="fc" id="L19">        int j=1;</span>
+<span class="fc bfc" id="L20" title="All 2 branches covered.">        for (int i=0;i&lt;GRID;i++) {</span>
+<span class="fc" id="L21">            double u=(double)i/GRID;</span>
+<span class="fc bfc" id="L22" title="All 4 branches covered.">            while (j&lt;x.length-1 &amp;&amp; x[j]&lt;u) j++;</span>
+<span class="fc" id="L23">            a[i]=y[j-1]+(y[j]-y[j-1])*((u-x[j-1])/(x[j]-x[j-1]));</span>
+        }
+<span class="fc" id="L25">        return a;</span>
+    }
+
+    private static double[] quadrature(double[] y) {
+<span class="fc" id="L29">        double[] real=y.clone(),im=new double[GRID];</span>
+<span class="fc" id="L30">        RadixTwoFourier.forward(real,im);</span>
+<span class="fc bfc" id="L31" title="All 2 branches covered.">        for (int i=0;i&lt;GRID;i++) {</span>
+<span class="fc bfc" id="L32" title="All 6 branches covered.">            int sign=i==0 || i==GRID/2 ? 0 : i&lt;GRID/2 ? 1 : -1;</span>
+<span class="fc" id="L33">            double r=real[i];</span>
+<span class="fc" id="L34">            real[i]=sign*im[i];</span>
+<span class="fc" id="L35">            im[i]=sign*r;</span>
+        }
+<span class="fc" id="L37">        RadixTwoFourier.forward(real,im);</span>
+<span class="fc bfc" id="L38" title="All 2 branches covered.">        for (int i=0;i&lt;GRID;i++) real[i]/=GRID;</span>
+<span class="fc" id="L39">        return real;</span>
+    }
+
+    /** Gaussian STFT and its centre derivative. Reassign positive-frequency coefficients
+     * by Im(dS/S)/(2 pi). Frequency is in cycles over the fitted interval. */
+    private static int squeeze(double[] y,int center,double sigma,double[] bins) {
+<span class="fc" id="L45">        double[] re=new double[GRID],im=new double[GRID],dr=new double[GRID],di=new double[GRID];</span>
+<span class="fc bfc" id="L46" title="All 2 branches covered.">        for (int i=0;i&lt;GRID;i++) {</span>
+<span class="fc" id="L47">            double d=(i-center)/sigma;</span>
+<span class="fc" id="L48">            re[i]=Math.exp(-.5*d*d)*y[i];</span>
+<span class="fc" id="L49">            dr[i]=re[i]*d*GRID/sigma;</span>
+        }
+<span class="fc" id="L51">        RadixTwoFourier.forward(re,im);</span>
+<span class="fc" id="L52">        RadixTwoFourier.forward(dr,di);</span>
+<span class="fc" id="L53">        double max=0;</span>
+<span class="fc bfc" id="L54" title="All 2 branches covered.">        for (int k=1;k&lt;GRID/2;k++) max=Math.max(max,re[k]*re[k]+im[k]*im[k]);</span>
+<span class="fc" id="L55">        double[] real=new double[bins.length],imag=new double[bins.length];</span>
+<span class="fc" id="L56">        int count=0;</span>
+<span class="fc bfc" id="L57" title="All 2 branches covered.">        for (int k=1;k&lt;GRID/2;k++) {</span>
+<span class="fc" id="L58">            double power=re[k]*re[k]+im[k]*im[k];</span>
+<span class="pc bpc" id="L59" title="1 of 4 branches missed.">            if (power&lt;=max*.015 || power==0) continue;</span>
+<span class="fc" id="L60">            double f=k+(di[k]*re[k]-dr[k]*im[k])/(TAU*power);</span>
+<span class="fc bfc" id="L61" title="All 4 branches covered.">            if (!(f&gt;=1 &amp;&amp; f&lt;GRID/2-1)) continue;</span>
+<span class="fc" id="L62">            int bin=(int)Math.round(4*f);</span>
+<span class="fc" id="L63">            double angle=TAU*k*center/GRID;</span>
+<span class="fc" id="L64">            real[bin]+=re[k]*Math.cos(angle)-im[k]*Math.sin(angle);</span>
+<span class="fc" id="L65">            imag[bin]+=im[k]*Math.cos(angle)+re[k]*Math.sin(angle);</span>
+<span class="fc" id="L66">            count++;</span>
+        }
+<span class="fc bfc" id="L68" title="All 2 branches covered.">        for (int i=0;i&lt;bins.length;i++) bins[i]=Math.hypot(real[i],imag[i])/sigma;</span>
+<span class="fc" id="L69">        return count;</span>
+    }
+
+    private static int peak(double[] bins,double prior,int excluded) {
+<span class="fc" id="L73">        double best=0;</span>
+<span class="fc" id="L74">        int at=0;</span>
+<span class="fc bfc" id="L75" title="All 2 branches covered.">        for (int i=4;i&lt;bins.length;i++) {</span>
+<span class="fc bfc" id="L76" title="All 4 branches covered.">            if (excluded&gt;0 &amp;&amp; Math.abs(i-excluded)&lt;12) continue;</span>
+<span class="fc bfc" id="L77" title="All 2 branches covered.">            double distance=prior==0 ? 0 : (i/4.-prior)/5;</span>
+<span class="fc" id="L78">            double value=bins[i]/(1+distance*distance);</span>
+<span class="fc bfc" id="L79" title="All 2 branches covered.">            if (value&gt;best) { best=value; at=i; }</span>
+        }
+<span class="fc" id="L81">        return at;</span>
+    }
+
+    static Trace measure(double[] y,EquationSearchDeadline deadline) {
+<span class="fc" id="L85">        double[] q=quadrature(y),raw=new double[GRID],locked=new double[GRID],t=new double[GRID];</span>
+<span class="fc" id="L86">        double[] ridge=new double[WINDOWS],second=new double[WINDOWS];</span>
+<span class="fc" id="L87">        double[] rough=new double[WINDOWS];</span>
+<span class="fc bfc" id="L88" title="All 2 branches covered.">        for (int j=0;j&lt;WINDOWS;j++) {</span>
+<span class="fc" id="L89">            int center=8+15*j;</span>
+<span class="fc" id="L90">            double slope=0,power=0;</span>
+<span class="fc bfc" id="L91" title="All 2 branches covered.">            for (int i=center-7;i&lt;=center+7;i++) {</span>
+<span class="fc" id="L92">                double d=q[i]*y[i-1]-q[i-1]*y[i],b=y[i]*y[i-1]+q[i]*q[i-1];</span>
+<span class="fc" id="L93">                double w=Math.hypot(d,b);</span>
+<span class="fc" id="L94">                power+=w;</span>
+<span class="fc" id="L95">                slope+=w*Math.atan2(d,b);</span>
+            }
+<span class="fc" id="L97">            rough[j]=slope*GRID/(TAU*Math.max(1e-20,power));</span>
+        }
+<span class="fc" id="L99">        int moved=0,narrow=0;</span>
+<span class="fc" id="L100">        double[] bins=new double[4*GRID/2];</span>
+<span class="fc bfc" id="L101" title="All 2 branches covered.">        for (int j=0;j&lt;WINDOWS;j++) {</span>
+<span class="pc bpc" id="L102" title="1 of 2 branches missed.">            if (deadline.stopRequested()) return null;</span>
+<span class="fc" id="L103">            double variation=Math.abs(rough[Math.min(j+1,WINDOWS-1)]-rough[Math.max(j-1,0)]);</span>
+<span class="fc" id="L104">            double sigma=Math.max(6,Math.min(22,24/Math.sqrt(1+variation)));</span>
+<span class="fc bfc" id="L105" title="All 2 branches covered.">            if (sigma&lt;14) narrow++;</span>
+<span class="fc" id="L106">            moved+=squeeze(y,8+15*j,sigma,bins);</span>
+<span class="fc bfc" id="L107" title="All 2 branches covered.">            int k=peak(bins,j==0?0:ridge[j-1],0);</span>
+<span class="fc" id="L108">            ridge[j]=k/4.;</span>
+<span class="fc bfc" id="L109" title="All 2 branches covered.">            second[j]=peak(bins,j==0?0:second[j-1],k)/4.;</span>
+        }
+        // Second-order digital PLL. Limit the phase detector near envelope nulls.
+<span class="fc" id="L112">        double theta=Math.atan2(q[0],y[0]),omega=TAU*ridge[0]/GRID;</span>
+<span class="fc" id="L113">        double mean=0;</span>
+<span class="fc bfc" id="L114" title="All 2 branches covered.">        for (int i=0;i&lt;GRID;i++) mean+=Math.hypot(y[i],q[i])/GRID;</span>
+<span class="fc bfc" id="L115" title="All 2 branches covered.">        for (int i=0;i&lt;GRID;i++) {</span>
+<span class="fc" id="L116">            t[i]=(double)i/GRID;</span>
+<span class="fc" id="L117">            double angle=Math.atan2(q[i],y[i]);</span>
+<span class="fc bfc" id="L118" title="All 2 branches covered.">            raw[i]=i==0 ? angle : raw[i-1]+Math.IEEEremainder(angle-raw[i-1],TAU);</span>
+<span class="fc bfc" id="L119" title="All 2 branches covered.">            if (i&gt;0) theta+=omega;</span>
+<span class="fc" id="L120">            double confidence=Math.min(1,Math.hypot(q[i],y[i])/Math.max(1e-20,.35*mean));</span>
+<span class="fc" id="L121">            double e=Math.IEEEremainder(angle-theta,TAU)*confidence;</span>
+<span class="fc" id="L122">            omega=Math.clamp(omega+.065*e,0.,Math.PI);</span>
+<span class="fc" id="L123">            theta+=.46*e;</span>
+<span class="fc" id="L124">            locked[i]=theta;</span>
+        }
+<span class="fc" id="L126">        double[] integrated=new double[GRID];</span>
+<span class="fc bfc" id="L127" title="All 2 branches covered.">        for (int i=1;i&lt;GRID;i++) {</span>
+<span class="fc" id="L128">            double index=Math.clamp((i-8)/15.,0.,WINDOWS-1.);</span>
+<span class="fc" id="L129">            int j=Math.min(WINDOWS-2,(int)index);</span>
+<span class="fc" id="L130">            integrated[i]=integrated[i-1]+TAU*(ridge[j]+(index-j)*(ridge[j+1]-ridge[j]))/GRID;</span>
+        }
+<span class="fc" id="L132">        Arrays.sort(ridge);</span>
+<span class="fc" id="L133">        Arrays.sort(second);</span>
+<span class="fc" id="L134">        return new Trace(t,raw,locked,integrated,ridge[WINDOWS/2],second[WINDOWS/2],moved,narrow);</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

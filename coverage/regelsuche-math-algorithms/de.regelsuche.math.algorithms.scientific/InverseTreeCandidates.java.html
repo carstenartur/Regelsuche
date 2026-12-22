@@ -129,7 +129,7 @@ public final class InverseTreeCandidates implements EquationCandidateProvider {
 <span class="pc bpc" id="L129" title="2 of 6 branches missed.">                        if (!finite(next[i]) || (mode!=0 &amp;&amp; Math.abs(v)&lt;1e-12)) ok=false;</span>
                     }
 <span class="pc bpc" id="L131" title="1 of 5 branches missed.">                    if (ok) descend(new Path(next,switch (mode) {</span>
-<span class="pc" id="L132">                        case 0 -&gt; f-&gt;f.add(u);</span>
+<span class="fc" id="L132">                        case 0 -&gt; f-&gt;f.add(u);</span>
 <span class="fc" id="L133">                        case 1 -&gt; f-&gt;f.multiply(u);</span>
 <span class="fc" id="L134">                        default -&gt; f-&gt;f.divide(u);</span>
 <span class="fc" id="L135">                    },1));</span>
@@ -169,7 +169,7 @@ public final class InverseTreeCandidates implements EquationCandidateProvider {
 <span class="fc" id="L169">                var sparse=p.clone();</span>
 <span class="fc bfc" id="L170" title="All 4 branches covered.">                for (int i=0;i&lt;p.length;i++) if (Math.abs(p[i])&lt;1e-11) sparse[i]=0;</span>
 <span class="fc" id="L171">                check(sparse,u.f,v.f,path);</span>
-<span class="pc bpc" id="L172" title="1 of 4 branches missed.">                if (!Arrays.equals(sparse,p) &amp;&amp; spend(0)) check(p,u.f,v.f,path);</span>
+<span class="fc bfc" id="L172" title="All 4 branches covered.">                if (!Arrays.equals(sparse,p) &amp;&amp; spend(0)) check(p,u.f,v.f,path);</span>
 <span class="fc" id="L173">            }</span>
 <span class="fc" id="L174">        }</span>
 
@@ -188,7 +188,7 @@ public final class InverseTreeCandidates implements EquationCandidateProvider {
 <span class="fc bfc" id="L188" title="All 4 branches covered.">            for (int i=0;i&lt;p.length;i++) if (p[i]!=0) {</span>
 <span class="fc bfc" id="L189" title="All 2 branches covered.">                terms.add(i==0 ? literal(p[i]) : literal(p[i]).multiply(basis.get(i)));</span>
             }
-<span class="pc bpc" id="L191" title="1 of 2 branches missed.">            if (terms.isEmpty()) return;</span>
+<span class="fc bfc" id="L191" title="All 2 branches covered.">            if (terms.isEmpty()) return;</span>
 <span class="fc" id="L192">            forms.add(terms.stream().reduce(ScientificFormula::add).orElseThrow());</span>
 <span class="pc bpc" id="L193" title="1 of 2 branches missed.">            if (rewrites) {</span>
 <span class="fc" id="L194">                forms.add(sum(terms,0,terms.size()));</span>
@@ -225,17 +225,17 @@ public final class InverseTreeCandidates implements EquationCandidateProvider {
     private static ScientificFormula horner(ScientificFormula u,ScientificFormula v,
             double a,double b,double c,double d,double e,double f) {
 <span class="fc" id="L227">        var left=literal(b);</span>
-<span class="pc bpc" id="L228" title="1 of 2 branches missed.">        if (d!=0) left=left.add(literal(d).multiply(v));</span>
+<span class="fc bfc" id="L228" title="All 2 branches covered.">        if (d!=0) left=left.add(literal(d).multiply(v));</span>
 <span class="fc bfc" id="L229" title="All 2 branches covered.">        if (e!=0) left=left.add(literal(e).multiply(u));</span>
 <span class="fc" id="L230">        var right=literal(c);</span>
 <span class="fc bfc" id="L231" title="All 2 branches covered.">        if (f!=0) right=right.add(literal(f).multiply(v));</span>
 <span class="fc" id="L232">        var result=literal(a);</span>
-<span class="pc bpc" id="L233" title="3 of 4 branches missed.">        if (c!=0 || f!=0) result=result.add(v.multiply(right));</span>
-<span class="pc bpc" id="L234" title="5 of 6 branches missed.">        if (b!=0 || d!=0 || e!=0) result=result.add(u.multiply(left));</span>
+<span class="pc bpc" id="L233" title="1 of 4 branches missed.">        if (c!=0 || f!=0) result=result.add(v.multiply(right));</span>
+<span class="pc bpc" id="L234" title="2 of 6 branches missed.">        if (b!=0 || d!=0 || e!=0) result=result.add(u.multiply(left));</span>
 <span class="fc" id="L235">        return result;</span>
     }
 
-<span class="pc bpc" id="L238" title="1 of 4 branches missed.">    private static boolean finite(double t) { return Double.isFinite(t) &amp;&amp; Math.abs(t)&lt;1e24; }</span>
+<span class="fc bfc" id="L238" title="All 4 branches covered.">    private static boolean finite(double t) { return Double.isFinite(t) &amp;&amp; Math.abs(t)&lt;1e24; }</span>
 
     private static boolean matches(double v,double target) {
 <span class="pc bpc" id="L241" title="1 of 4 branches missed.">        return Double.isFinite(v) &amp;&amp; Math.abs(v-target)&lt;=1e-10+1e-8*Math.abs(target);</span>

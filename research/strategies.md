@@ -232,6 +232,39 @@ beschreiben die Herkunft; sie begründen keinen weiteren allgemeinen Ausbau.
 - [`ProjectedResponseCandidatesTest.java`](../../regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/ProjectedResponseCandidatesTest.java#L12) <!-- strategy-code: regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/ProjectedResponseCandidatesTest.java | class ProjectedResponseCandidatesTest { -->
 - [`ProjectedResponseDiscoveryTest.java`](../../regelsuche-discovery-sdk/src/test/java/de/regelsuche/sdk/discovery/ProjectedResponseDiscoveryTest.java#L14) <!-- strategy-code: regelsuche-discovery-sdk/src/test/java/de/regelsuche/sdk/discovery/ProjectedResponseDiscoveryTest.java | class ProjectedResponseDiscoveryTest { -->
 
+## Rückwärtssuche mit indizierten Teilausdrücken
+
+- **Hypothese.** Bei 423 von 424 historischen Fehlschlägen fehlt ein externer Treffer in der Rangliste. Über Umkehroperationen erschlossene Teilausdrücke könnten diese Lücke verkleinern. Quotienten von Differenzen erlauben die Suche nach unbekannten Faktoren und Verschiebungen.
+- **Umsetzungsstand.** `AdaptivePortfolio.reversible` kombiniert numerisch indizierte Paare mit Rückwärtsschritten und prüft Vorschläge vorwärts auf allen Anpassungspunkten. Die Suche erhält innerhalb des rekursiven Budgets höchstens 4 % des Erzeugungslimits. Davon sind fünf Achtel für die ursprüngliche Suche vorgesehen.
+- **Befund.** Der [erste Stand](reversible-join-20261221/README.md) erreicht 38 statt 20 von 444 historischen Treffern, verliert aber drei frühere logarithmische Nennerketten. Die [neue Verteilung und affine Suche](affine-join-20261221/README.md) stellen diese drei Treffer wieder her. Historisch bleibt es bei 38. Auf 60 neuen Aufgaben gelingen mit dem affinen Schritt 48 und ohne ihn 46 Treffer.
+- **Folgerung.** Optional weiterführen. Den Vorteil bei freien Parametern getrennt vom historischen Ergebnis bewerten. Messrauschen und ungünstige Stützpunkte können die Zuordnung verhindern.
+
+- [`AdaptivePortfolio.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/AdaptivePortfolio.java#L32) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/AdaptivePortfolio.java | public static AdaptivePortfolio reversible(JointBlockCandidates learned, Map<String,ResidualBlocks.Rule> sources) { -->
+- [`ReversibleJoin.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/ReversibleJoin.java#L14) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/ReversibleJoin.java | final class ReversibleJoin { -->
+- [`ReversibleJoinTest.java`](../../regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/ReversibleJoinTest.java#L10) <!-- strategy-code: regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/ReversibleJoinTest.java | class ReversibleJoinTest { -->
+
+## Signalabhängige Budgetverteilung
+
+- **Hypothese.** Eine Vorprüfung der Messwerte kann die Nachteile einer pauschalen Kürzung der Nennersuche vermeiden und dennoch Schwingungen und umkehrbare Verkettungen erkennen.
+- **Umsetzungsstand.** `AdaptivePortfolio.signalAware` bezahlt die Diagnose aus dem bisherigen Spielraum, prüft kurze Umkehrketten und reserviert bei zusammenhängenden Schwingungen einen von der Rauheit abhängigen Anteil.
+- **Befund.** Im [Paarvergleich](signal-allocation-20261221/README.md) erreicht die adaptive Variante auf den 444 historischen Aufgaben wieder 20 Treffer gegenüber 19 mit fester Reservierung und 20 in der Referenz. Auf den 192 bekannten synthetischen Fällen erreicht sie 109 gegenüber 79 mit Restbudget und 38 in der Referenz.
+- **Folgerung.** Als Option für gemischte Aufgaben erproben. Kein Wechsel der Standardstrategie. Messaufwand und Fehler bei verrauschten Daten gesondert beachten.
+
+- [`AdaptivePortfolio.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/AdaptivePortfolio.java#L39) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/AdaptivePortfolio.java | public static AdaptivePortfolio signalAware(JointBlockCandidates learned, Map<String,ResidualBlocks.Rule> sources) { -->
+- [`SignalAllocation.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/SignalAllocation.java#L8) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/SignalAllocation.java | record SignalAllocation(long spent, long reserve, int crossings, ScientificFormula exact) { -->
+- [`SignalAllocationTest.java`](../../regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/SignalAllocationTest.java#L9) <!-- strategy-code: regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/SignalAllocationTest.java | class SignalAllocationTest { -->
+
+## Rekursive Umkehrungen und verschachtelte Phasen
+
+- **Hypothese.** Auf einer geschätzten inneren Funktion lassen sich einfachere Ausdrücke finden. Die gemeinsame Anpassung an die ursprünglichen Daten kann Fehler der ersten Umkehrung korrigieren.
+- **Umsetzungsstand.** Im mathematischen Kern erzeugt `InverseCompositionCandidates` portable Formeln. `AdaptivePortfolio.recursiveModulated` nutzt wahlweise das Restbudget oder reserviert vor der Nennersuche einen Anteil. Die bisherige Standardstrategie bleibt unverändert.
+- **Befund.** Beim [Paarvergleich](inverse-composition-20261221/README.md) mit dem FM-Portfolio von PR #1780 steigen die Treffer bei erweitertem Formellimit auf den 60 FM-Aufgaben von 38 auf 47. Die 444 historischen Aufgaben zeigen keinen allgemeinen Leistungssprung. Eine feste Reservierung kann frühere Lösungen verdrängen.
+- **Folgerung.** Beide Varianten bleiben optional. Bei verrauschten Daten ist die Güte separat zu messen. Die Schätzung der Phasenunsicherheit ist eine lokale Diagnose.
+
+- [`InverseCompositionCandidates.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/InverseCompositionCandidates.java#L16) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/InverseCompositionCandidates.java | public final class InverseCompositionCandidates implements EquationCandidateProvider { -->
+- [`RecursivePhase.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/RecursivePhase.java#L12) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/RecursivePhase.java | final class RecursivePhase { -->
+- [`InverseCompositionCandidatesTest.java`](../../regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/InverseCompositionCandidatesTest.java#L9) <!-- strategy-code: regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/InverseCompositionCandidatesTest.java | class InverseCompositionCandidatesTest { -->
+
 ## Polynomialartige Amplituden- und Frequenzmodulation
 
 - **Hypothese.** Lokale Frequenzspuren, integrierte Phasenpolynome und gemeinsam angepasste Hüllen erzeugen Kandidaten für stärker modulierte Signale, die die vorhandene stationäre beziehungsweise begrenzte Chirpsuche verfehlt.
@@ -422,6 +455,68 @@ beschreiben die Herkunft; sie begründen keinen weiteren allgemeinen Ausbau.
 
 - [`AdaptiveBranchCandidates.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/AdaptiveBranchCandidates.java#L14) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/AdaptiveBranchCandidates.java | public final class AdaptiveBranchCandidates implements EquationCandidateProvider { -->
 - [`AdaptiveBranchCandidatesTest.java`](../../regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/AdaptiveBranchCandidatesTest.java#L11) <!-- strategy-code: regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/AdaptiveBranchCandidatesTest.java | class AdaptiveBranchCandidatesTest { -->
+
+## Abhängige Nenner und gemeinsame Zwischenwerte
+
+- **Hypothese.** Wiederverwendete Kehrwerte können verkettete und verzweigte Brüche unter einem gemeinsamen Arbeitslimit zugänglich machen.
+- **Umsetzungsstand.** Optionaler Aufruf über AdaptivePortfolio.linked mit gemeinsamem QR-System und vollständiger Vorwärtsprüfung.
+- **Befund.** Im [Paarvergleich](linked-denominators-20261221/README.md) bleiben 20 von 444 historischen Treffern und 163 von 228 früheren unabhängigen Treffern erhalten. Bei 48 gezielten Strukturtests steigt die Zahl der Treffer von 9 auf 34.
+- **Folgerung.** Nicht standardmäßig zuschalten. Vor einer Übernahme auf zusätzlichen ungezielten Aufgaben prüfen.
+- [`LinkedDenominators.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/LinkedDenominators.java#L9) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/LinkedDenominators.java | final class LinkedDenominators { -->
+- [`LinkedDenominatorsTest.java`](../../regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/LinkedDenominatorsTest.java#L11) <!-- strategy-code: regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/LinkedDenominatorsTest.java | class LinkedDenominatorsTest { -->
+
+## Rekursive Rekonstruktion einer Modulationsfunktion
+
+- **Hypothese.** Rekursive Zeitfenster und lokale Phasendifferenzen können eine explizite Funktion des Frequenzhubs liefern.
+- **Umsetzungsstand.** Separater Java-Aufruf für gleichmäßig abgetastete reelle Einzelträger. Das Ergebnis enthält eine auswertbare Frequenzformel und eine kalibrierte Modulationsfunktion.
+- **Befund.** Auf [108 Prüfkurven](linked-denominators-20261221/README.md) erreicht die FFT-Halbierung 72 Treffer. Die rekursive und die feste Kombination erreichen jeweils 96. Beide scheitern bei allen zwölf überlagerten Trägern.
+- **Folgerung.** Zuerst Träger trennen. Für die Kombination ist kein Vorteil allein durch rekursive Teilung nachgewiesen.
+
+- [`ModulationLawSearch.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/ModulationLawSearch.java#L9) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/ModulationLawSearch.java | public final class ModulationLawSearch { -->
+- [`ModulationLawSearchTest.java`](../../regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/ModulationLawSearchTest.java#L7) <!-- strategy-code: regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/ModulationLawSearchTest.java | class ModulationLawSearchTest { -->
+
+## Freie Skalen und rekursiv erweiterte Nenner
+
+- **Hypothese.** Frei angepasste Skalen und ein dritter Nennerterm erschließen weitere Quotienten. Die getrennte Prüfung beider Ränder könnte die Auswahl verbessern.
+- **Umsetzungsstand.** Optionaler Portfolioaufruf mit gemeinsamer Parameterschätzung, robuster Nachanpassung und separater Intervallauswahl.
+- **Befund.** Im [Paarvergleich](profiled-ratios-20261221/README.md) stieg die historische Trefferzahl von 18 auf 20 von 444. Die Randprüfung brachte keinen zusätzlichen historischen Treffer. Bei gleichen Obergrenzen stieg der Anpassungsaufwand um 36,5 %.
+- **Folgerung.** Optional belassen. Vor einer Übernahme große Fehler begrenzen und die Kosten der zusätzlichen Fits reduzieren.
+
+- [`ProfiledRatios.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/ProfiledRatios.java#L10) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/ProfiledRatios.java | final class ProfiledRatios { -->
+- [`IntervalSelection.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/IntervalSelection.java#L8) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/IntervalSelection.java | public record IntervalSelection(EquationModel selected,int windows,int checks) { -->
+- [`ProfiledRatiosTest.java`](../../regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/ProfiledRatiosTest.java#L11) <!-- strategy-code: regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/ProfiledRatiosTest.java | class ProfiledRatiosTest { -->
+
+## Gemeinsame Teilbäume in Zähler und Nenner
+
+- **Hypothese.** Gemeinsam angepasste Transformationen und höhere Rechengenauigkeit können bei knappen Fehlschlägen helfen.
+- **Umsetzungsstand.** Optionale Quotienten- und Wurzelsuche mit dezimaler Nachrechnung und Interpolation auf diskreten Achsen.
+- **Befund.** Im [Paarvergleich](shared-ratios-20261221/README.md) stieg die historische Trefferzahl von 14 auf 18 von 444. Auf 120 bisherigen Kontrollen blieben 85 Treffer erhalten. Auf 48 gezielt erzeugten Aufgaben stieg die Zahl von 6 auf 30.
+- **Folgerung.** Optional belassen. Die historischen Gewinne beschränken sich auf zwei bekannte Familien.
+
+- [`PreciseProjection.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/PreciseProjection.java#L8) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/PreciseProjection.java | final class PreciseProjection { -->
+- [`SharedRatioSearch.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/SharedRatioSearch.java#L9) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/SharedRatioSearch.java | final class SharedRatioSearch { -->
+- [`SharedRatioSearchTest.java`](../../regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/SharedRatioSearchTest.java#L11) <!-- strategy-code: regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/SharedRatioSearchTest.java | class SharedRatioSearchTest { -->
+
+## Extrapolation und Strukturdiagnose
+
+- **Hypothese.** Eine punktweise Prüfung kann ungültige Vorhersagen begrenzen und gleichzeitig gültige Werte bewahren.
+- **Umsetzungsstand.** Optionale Modellwahl und Vorhersage mit ausgewiesener Herkunft jedes Ersatzwertes.
+- **Befund.** Im [Vergleich](stability-20261221/README.md) blieben alle 14 historischen Treffer erhalten. Der Wachstumsschutz senkte das 95. Perzentil des relativen Normfehlers von 10,75 auf 2,00, verschlechterte aber fünf Fälle. Von 430 ungelösten Aufgaben enthalten 317 variable Nenner.
+- **Folgerung.** Formelauswahl unverändert lassen. Prognoseabsicherung je nach Einsatzzweck getrennt zuschalten.
+
+- [`ExtrapolationGuard.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/ExtrapolationGuard.java#L9) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/ExtrapolationGuard.java | public final class ExtrapolationGuard { -->
+- [`ExtrapolationGuardTest.java`](../../regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/ExtrapolationGuardTest.java#L8) <!-- strategy-code: regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/ExtrapolationGuardTest.java | class ExtrapolationGuardTest { -->
+
+## Adaptive Teilbaumsuche und Erhalt ursprünglicher Formeln
+
+- **Hypothese.** Eine gute Formel kann durch erneute Anpassung verloren gehen.
+- **Umsetzungsstand.** Optionale Kombination mit gemeinsamer Parameterschätzung, adaptiver Vertiefung und Validierung vor der Kürzung.
+- **Befund.** Im [Paarvergleich](adaptive-portfolio-20261221/README.md) stieg die Zahl historischer Treffer von 10 auf 14 von 444. Auf 120 neuen Aufgaben blieb sie bei 85. Die Zahl nicht endlicher relativer Normfehler stieg historisch von 10 auf 11.
+- **Folgerung.** Optional belassen und die Extrapolation absichern.
+
+- [`AdaptivePortfolio.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/AdaptivePortfolio.java#L11) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/AdaptivePortfolio.java | public final class AdaptivePortfolio implements EquationCandidateProvider { -->
+- [`ResidualBlocks.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/ResidualBlocks.java#L11) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/ResidualBlocks.java | public final class ResidualBlocks { -->
+- [`AdaptivePortfolioTest.java`](../../regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/AdaptivePortfolioTest.java#L10) <!-- strategy-code: regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/AdaptivePortfolioTest.java | class AdaptivePortfolioTest { -->
 
 ## Mehrdeutige Phasen und drei gekoppelte Blöcke
 
@@ -3083,3 +3178,12 @@ Der [Abgleich mit veröffentlichten Definitionen](tm-oeis/definition-replay/READ
   Reproduktion mit `mvn -pl regelsuche-math-algorithms -am test -Dtest=PolynomialBoundaryProblemTest -Dsurefire.failIfNoSpecifiedTests=false`.
 - **Folgerung.** Inkonsistenz bei zu kleinem Grad lässt keinen Schluss über
   allgemeine Lösbarkeit zu. Es gibt keinen Leistungsvergleich mit anderen Verfahren.
+
+## Frequenzmodulation in der allgemeinen Kandidatensuche
+
+- **Hypothese.** Phaseninitialisierung und gemeinsame Anpassung auf Originalzeitpunkten ermöglichen zusätzliche symbolische Kandidaten.
+- **Befund.** [Paarvergleich](frequency-modulation-20261221/README.md): 5 → 38 von 60 FM-Aufgaben, keine Veränderung in den 720 früheren Aufgaben. Zwei modulierte Träger bleiben ungelöst.
+- **Folgerung.** Optionaler Anbieter; keine neue Wettbewerbsbehauptung.
+
+- [`FrequencyModulationCandidates.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/FrequencyModulationCandidates.java#L14) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/FrequencyModulationCandidates.java | public final class FrequencyModulationCandidates implements EquationCandidateProvider { -->
+- [`FrequencyModulationCandidatesTest.java`](../../regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/FrequencyModulationCandidatesTest.java#L11) <!-- strategy-code: regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/FrequencyModulationCandidatesTest.java | class FrequencyModulationCandidatesTest { -->

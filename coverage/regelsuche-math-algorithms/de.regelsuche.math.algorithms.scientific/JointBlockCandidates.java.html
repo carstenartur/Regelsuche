@@ -150,9 +150,9 @@ public final class JointBlockCandidates implements EquationCandidateProvider {
 <span class="fc" id="L150">                    boolean ok=true;</span>
 <span class="fc bfc" id="L151" title="All 2 branches covered.">                    for (int i=0;i&lt;N;i++) {</span>
 <span class="fc" id="L152">                        a[i]=f.applyAsDouble(x[i*y.length/N]);</span>
-<span class="pc bpc" id="L153" title="2 of 4 branches missed.">                        if (!Double.isFinite(a[i]) || Math.abs(a[i])&gt;1e16) ok=false;</span>
+<span class="pc bpc" id="L153" title="1 of 4 branches missed.">                        if (!Double.isFinite(a[i]) || Math.abs(a[i])&gt;1e16) ok=false;</span>
                     }
-<span class="pc bpc" id="L155" title="1 of 2 branches missed.">                    if (ok) list.add(new Atom(j,f,a));</span>
+<span class="fc bfc" id="L155" title="All 2 branches covered.">                    if (ok) list.add(new Atom(j,f,a));</span>
                 }
             }
 <span class="fc" id="L158">            double[] z=new double[N],inv=new double[N];</span>
@@ -163,13 +163,13 @@ public final class JointBlockCandidates implements EquationCandidateProvider {
 <span class="fc" id="L163">                else inv[i]=.5*(Math.log1p(z[i])-Math.log1p(-z[i]));</span>
             }
 <span class="pc bpc" id="L165" title="1 of 2 branches missed.">            for (var r:order) {</span>
-<span class="pc bpc" id="L166" title="1 of 2 branches missed.">                if (!spend(1)) return;</span>
+<span class="fc bfc" id="L166" title="All 2 branches covered.">                if (!spend(1)) return;</span>
 <span class="fc" id="L167">                rule=r;</span>
 <span class="fc bfc" id="L168" title="All 4 branches covered.">                for (var u:atoms.get(r.u)) for (var v:atoms.get(r.v)) {</span>
-<span class="pc bpc" id="L169" title="1 of 8 branches missed.">                    if (r.u==r.v &amp;&amp; u.axis&gt;=v.axis || width&gt;=4 &amp;&amp; u.axis==v.axis) continue;</span>
+<span class="fc bfc" id="L169" title="All 8 branches covered.">                    if (r.u==r.v &amp;&amp; u.axis&gt;=v.axis || width&gt;=4 &amp;&amp; u.axis==v.axis) continue;</span>
 <span class="fc bfc" id="L170" title="All 4 branches covered.">                    for (var s:atoms.get(r.s)) for (var t:atoms.get(r.t)) {</span>
 <span class="fc bfc" id="L171" title="All 4 branches covered.">                        if (r.s==r.t &amp;&amp; s.axis&gt;=t.axis) continue;</span>
-<span class="pc bpc" id="L172" title="1 of 12 branches missed.">                        if (width&gt;=4 &amp;&amp; (s.axis==t.axis || s.axis==u.axis || s.axis==v.axis</span>
+<span class="fc bfc" id="L172" title="All 12 branches covered.">                        if (width&gt;=4 &amp;&amp; (s.axis==t.axis || s.axis==u.axis || s.axis==v.axis</span>
 <span class="fc" id="L173">                                || t.axis==u.axis || t.axis==v.axis)) continue;</span>
 <span class="fc bfc" id="L174" title="All 2 branches covered.">                        if (!spend(0)) return;</span>
 <span class="fc" id="L175">                        solve(u,v,s,t,z,false,false);</span>
@@ -204,12 +204,12 @@ public final class JointBlockCandidates implements EquationCandidateProvider {
                 }
             }
 <span class="fc" id="L206">            var p=CenteredLeastSquares.solveUncenteredFullRank(cols,target.clone());</span>
-<span class="pc bpc" id="L207" title="2 of 4 branches missed.">            if (p==null || !Arrays.stream(p).allMatch(Double::isFinite)) return;</span>
+<span class="pc bpc" id="L207" title="1 of 4 branches missed.">            if (p==null || !Arrays.stream(p).allMatch(Double::isFinite)) return;</span>
 <span class="fc bfc" id="L208" title="All 2 branches covered.">            if (product) {</span>
                 // In the expanded 3x3 matrix the last two columns must be multiples of the first.
 <span class="fc" id="L210">                int pivot=0;</span>
 <span class="fc bfc" id="L211" title="All 4 branches covered.">                for (int j=1;j&lt;3;j++) if (Math.abs(p[j])&gt;Math.abs(p[pivot])) pivot=j;</span>
-<span class="pc bpc" id="L212" title="1 of 2 branches missed.">                if (p[pivot]==0) return;</span>
+<span class="fc bfc" id="L212" title="All 2 branches covered.">                if (p[pivot]==0) return;</span>
 <span class="fc" id="L213">                double d=p[3+2*pivot]/p[pivot],e=p[4+2*pivot]/p[pivot];</span>
 <span class="fc bfc" id="L214" title="All 6 branches covered.">                for (int j=0;j&lt;3;j++) if (!matches(p[j]*d,p[3+2*j]) || !matches(p[j]*e,p[4+2*j])) {</span>
 <span class="fc" id="L215">                    rejected++;</span>
