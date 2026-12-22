@@ -86,6 +86,14 @@ class Compact(ast.NodeTransformer):
         if 0 < v < 1e6:
             q = Fraction(v).limit_denominator(32)
             if q and abs(float(q) - v) <= 1e-11 * v:
+                # A repeating decimal is not the measured literal. Preserve its
+                # precision unless the fraction already rounds to the same float.
+                denominator = q.denominator
+                for factor in (2, 5):
+                    while denominator % factor == 0:
+                        denominator //= factor
+                if denominator != 1 and float(q) != v:
+                    return node
                 return ast.parse(str(q), mode='eval').body
             if abs(v*v - round(v*v)) < 1e-11*v*v and 1 < v*v < 100:
                 return ast.parse(f'sqrt({round(v*v)})', mode='eval').body

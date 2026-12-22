@@ -51,6 +51,16 @@ class ExportSelectionTest(unittest.TestCase):
         result = self.fit("sqrt(x0-1.0000000000001223)", range(100, 111))
         self.assertEqual("sqrt((x_0-1))", result.formula)
 
+    def test_repeating_fraction_preserves_distinct_decimal(self):
+        for literal in ("4.73333333333333", "0.6666666666666665", "2.33333333333333"):
+            with self.subTest(literal=literal):
+                result = self.fit(literal + "*x0", range(1, 21), "stable")
+                self.assertIn(literal, result.formula)
+
+    def test_terminating_fraction_may_compact(self):
+        result = self.fit("2.849999999999999*x0", range(1, 21), "stable")
+        self.assertIn("57/20", result.formula)
+
     def test_alternative_from_same_search(self):
         x = np.linspace(0, 1, 16)[:, None]
         y = x[:, 0]
