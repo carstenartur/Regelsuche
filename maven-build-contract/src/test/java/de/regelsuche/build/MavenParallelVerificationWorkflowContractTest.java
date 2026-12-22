@@ -870,12 +870,15 @@ class MavenParallelVerificationWorkflowContractTest {
     var inputs = cache.required("with");
     assertEquals("${{ runner.temp }}/student-sdk-dependencies", inputs.required("path").asText());
     assertEquals("student-sdk-cache", cache.required("id").asText());
-    String scope = "student-sdk-external-v3-${{ runner.os }}-${{ runner.arch }}-jdk25-${{ "
+    String scope = "student-sdk-external-v4-${{ runner.os }}-${{ runner.arch }}-jdk25-${{ "
         + "hashFiles('.mvn/maven.config', "
         + "'maven-build-contract/src/test/java/de/regelsuche/build/StudentSdkStageCache.java') }}-";
     assertEquals(scope + "${{ hashFiles('**/pom.xml') }}", inputs.required("key").asText());
-    String priorScope = scope.replace("external-v3", "external-v2");
-    assertEquals(scope + "\n" + priorScope + "${{ hashFiles('**/pom.xml') }}\n" + priorScope,
+    String priorScope = scope.replace("external-v4", "external-v3");
+    String olderScope = scope.replace("external-v4", "external-v2");
+    String pomHash = "${{ hashFiles('**/pom.xml') }}";
+    assertEquals(scope + "\n" + priorScope + pomHash + "\n" + priorScope
+        + "\n" + olderScope + pomHash + "\n" + olderScope,
         inputs.required("restore-keys").asText().strip(),
         "only the qualified external SDK scopes may seed a changed POM key");
     assertFalse(inputs.has("save-always"));
@@ -939,16 +942,19 @@ class MavenParallelVerificationWorkflowContractTest {
       for (Node node = plugins.getFirstChild(); node != null; node = node.getNextSibling()) {
         if (node instanceof Element plugin && "plugin".equals(plugin.getLocalName())) {
           String artifact = directChildText(plugin, "artifactId");
-          if (Set.of("maven-dependency-plugin", "exec-maven-plugin").contains(artifact)) {
-            String goal = directChildText(plugin, "groupId") + ":" + artifact + ":"
-                + directChildText(plugin, "version") + ":help";
-            assertTrue(goals.contains(goal), "missing pinned consumer plugin realm: " + goal);
-            observed.add(artifact);
-          }
+          String goal = directChildText(plugin, "groupId") + ":" + artifact + ":"
+              + directChildText(plugin, "version") + ":help";
+          assertTrue(goals.contains(goal), "missing pinned consumer plugin realm: " + goal);
+          assertTrue(observed.add(artifact), "duplicate consumer plugin: " + artifact);
         }
       }
-      assertEquals("hello-rule-java25".equals(consumer) ? Set.of("maven-dependency-plugin")
-          : Set.of("maven-dependency-plugin", "exec-maven-plugin"), observed);
+      var expected = new HashSet<>(Set.of("maven-clean-plugin", "maven-resources-plugin",
+          "maven-compiler-plugin", "maven-surefire-plugin", "maven-jar-plugin", "maven-dependency-plugin"));
+      if ("checked-math-java25".equals(consumer)) {
+        expected.add("maven-enforcer-plugin");
+        expected.add("exec-maven-plugin");
+      }
+      assertEquals(expected, observed);
     }
   }
 
