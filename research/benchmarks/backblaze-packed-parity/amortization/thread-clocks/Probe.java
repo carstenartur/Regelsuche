@@ -9,7 +9,12 @@ public class Probe {
       return;
     }
     System.loadLibrary("probe");
-    for(int r=-1;r<5;r++)for(int type=0;type<2;type++){
+    for (int r=-1; r<5; r++) {
+      for (int type=0; type<2; type++) sample(b,r,type);
+    }
+  }
+
+  private static void sample(ThreadMXBean b, int r, int type) {
       int out=0,steps=0,n=0,neg=0; long err=0,max=0,min=Long.MAX_VALUE,prev=read(type),start=System.nanoTime();
       long[] hist=new long[500000];long x=1000;
       do {
@@ -27,6 +32,5 @@ public class Probe {
       sink=x;
       java.util.Arrays.sort(hist,0,steps);
       if(r>=0)System.out.printf("%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d%n",Runtime.version().feature(),r,type,n,out,err,steps,neg,min,hist[steps/2],max);
-    }
   }
 }

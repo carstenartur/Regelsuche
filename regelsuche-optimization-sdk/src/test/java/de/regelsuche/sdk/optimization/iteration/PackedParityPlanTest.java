@@ -158,29 +158,31 @@ class PackedParityPlanTest {
                             case 2 -> 512;
                             default -> 1027;
                         };
-                        for (int which = 0; which < 2; which++) {
-                            var plan = which == 0 ? shared : transientPlan;
-                            var coefficients = which == 0 ? matrix : other;
-                            for (byte[] row : output) Arrays.fill(row,(byte)88);
-                            assertTrue(plan.encode(inputs,output,3,length));
-                            for (int r = 0; r < 4; r++) {
-                                assertEquals(88,output[r][2]);
-                                assertEquals(88,output[r][3+length]);
-                                for (int j = 3; j < length+3; j++) {
-                                    int expected = 0;
-                                    for (int i = 0; i < 3; i++) {
-                                        expected ^= multiply(coefficients[r][i]&255,inputs[i][j]&255);
-                                    }
-                                    assertEquals((byte)expected,output[r][j]);
-                                }
-                            }
-                        }
+                        checkEncoding(shared, matrix, inputs, output, length);
+                        checkEncoding(transientPlan, other, inputs, output, length);
                     }
                     return null;
                 }));
             }
             go.countDown();
             for (var task : tasks) task.get();
+        }
+    }
+
+    private static void checkEncoding(TableXorReductionSdk.PackedParity plan, byte[][] coefficients,
+                                      byte[][] inputs, byte[][] output, int length) {
+        for (byte[] row : output) Arrays.fill(row,(byte)88);
+        assertTrue(plan.encode(inputs,output,3,length));
+        for (int r = 0; r < 4; r++) {
+            assertEquals(88,output[r][2]);
+            assertEquals(88,output[r][3+length]);
+            for (int j = 3; j < length+3; j++) {
+                int expected = 0;
+                for (int i = 0; i < 3; i++) {
+                    expected ^= multiply(coefficients[r][i]&255,inputs[i][j]&255);
+                }
+                assertEquals((byte)expected,output[r][j]);
+            }
         }
     }
 
