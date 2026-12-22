@@ -26,21 +26,42 @@ class PrReportImportIT {
         suite(staged, "browser-tests", "browser.BrowserSuiteContainerIT", 2);
         suite(staged, "proof-tests", "proofworker.CheckedProofContainerIT", 1);
         suite(staged, "quality-aggregate", "release.MavenPublicReproductionIT", 1);
-        for (String module : List.of("jmh", "sympy-jmh", "proof-tests", "browser-tests", "quality-aggregate")) {
-            Path source = staged.resolve("regelsuche-" + module + "/target");
-            try (var files = Files.walk(source)) {
-                for (Path file : files.toList()) {
-                    assertFalse(Files.isSymbolicLink(file));
-                    if (Files.isDirectory(file)) continue;
-                    String directory = source.relativize(file).getName(0).toString();
-                    assertTrue(List.of("reports", "surefire-reports", "failsafe-reports").contains(directory));
-                    Path destination = root.resolve(staged.relativize(file));
-                    Files.createDirectories(destination.getParent());
-                    // Never overwrite local evidence. Materialize a new copy within this reactor.
-                    Files.copy(file, destination);
+        var imports = List.of(
+            new Import("jmh", "reports/jmh", "failsafe-reports"),
+            new Import("sympy-jmh", "reports/jmh", "failsafe-reports"),
+            new Import("proof-tests", "reports/checked-proof", "failsafe-reports"),
+            new Import("browser-tests", "reports/browser", "failsafe-reports"),
+            new Import("quality-aggregate", "reports/maven-public-reproduction", "surefire-reports"));
+        for (Import evidence : imports) {
+            Path target = staged.resolve("regelsuche-" + evidence.module() + "/target");
+            for (String relative : List.of(evidence.reportDirectory(), evidence.testReportDirectory())) {
+                Path source = target.resolve(relative);
+                requirePlainPath(target, source);
+                try (var files = Files.walk(source)) {
+                    for (Path file : files.toList()) {
+                        assertFalse(Files.isSymbolicLink(file));
+                        if (Files.isDirectory(file)) continue;
+                        assertTrue(Files.isRegularFile(file));
+                        Path destination = root.resolve(staged.relativize(file));
+                        Files.createDirectories(destination.getParent());
+                        // Never overwrite local evidence. Materialize a new copy within this reactor.
+                        Files.copy(file, destination);
+                    }
                 }
             }
         }
+    }
+
+    private record Import(String module, String reportDirectory, String testReportDirectory) { }
+
+    private static void requirePlainPath(Path target, Path source) {
+        Path current = target;
+        assertFalse(Files.isSymbolicLink(current));
+        for (Path element : target.relativize(source)) {
+            current = current.resolve(element);
+            assertFalse(Files.isSymbolicLink(current));
+        }
+        assertTrue(Files.isDirectory(source), "missing imported evidence directory: " + source);
     }
 
     private static String env(String name) {
