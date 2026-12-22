@@ -322,7 +322,7 @@ class JmhWarmupMigrationTest {
     }
 
     private static void assertReplayBeforeMeasurement(String job) {
-        String replay = "mvn --batch-mode --no-transfer-progress -pl regelsuche-quality -Dtest=JmhWarmupMigrationTest,JmhRegressionV3VerifierTest,JmhPublicationTest,JmhAllocationReportMainTest,SympyFactorizationReportTest verify";
+        String replay = "mvn --batch-mode --no-transfer-progress -pl regelsuche-quality -Dtest=JmhWarmupMigrationTest,JmhRegressionV3VerifierTest,JmhRegressionV3CliParityTest,JmhPublicationTest,JmhAllocationReportMainTest,SympyFactorizationReportTest verify";
         String measure = "mvn --batch-mode --no-transfer-progress --fail-at-end -Pjmh-qualification -pl regelsuche-jmh,regelsuche-sympy-jmh -am -DskipTests verify";
         assertTrue(job.contains("java-version: '25'"));
         assertTrue(job.contains(replay), replay);
