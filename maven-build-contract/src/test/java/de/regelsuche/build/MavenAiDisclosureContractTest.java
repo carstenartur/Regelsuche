@@ -168,6 +168,55 @@ class MavenAiDisclosureContractTest {
         assertTrue(markdown.contains("dd4b83e81949e63df3c64d301445838dc9e3faa6"));
     }
 
+
+    @Test
+    void denominatorAndFmFollowupRetainsVersionBoundAttributionLimits() throws IOException {
+        Path root = repositoryRoot();
+        String path = "docs/research/erbench-search-ai-provenance-20261221.md";
+        String markdown = Files.readString(root.resolve(path));
+        int start = markdown.indexOf("## Follow-up audit: extrapolation, denominator search and FM");
+        assertTrue(start >= 0, "Missing dated follow-up audit");
+        String followup = markdown.substring(start);
+        List<String> claims = List.of(
+            "Artifact-specific AI provenance is undocumented",
+            "no individual tool attribution or contribution percentage is inferred",
+            "Automated verification is not independent human review",
+            "The original reports and numerical results remain unchanged",
+            "The private inputs were not accessed in this audit");
+        verify(followup, path,
+            "https://github.com/carstenartur/Regelsuche/commit/928d830931df1ec1309a4fc1d12ca9677ca51b13", claims);
+        verify(followup, path,
+            "https://github.com/carstenartur/Regelsuche/blob/9ebb59fb1be5a80514c731d7f965f63010920367/docs/research/stability-20261221/README.md", List.of());
+        assertTrue(followup.contains("b1f1473a9c690fc993a721358142ba4e3567a498"));
+        verify(followup, path,
+            "https://github.com/carstenartur/Regelsuche/blob/9ebb59fb1be5a80514c731d7f965f63010920367/docs/research/shared-ratios-20261221/README.md", List.of());
+        assertTrue(followup.contains("076789bb670e183a15976a5d878e6286ae3ce293"));
+        verify(followup, path,
+            "https://github.com/carstenartur/Regelsuche/blob/29e0d6dc28fbd6dfd433d1773bbcb279e8bfb944/docs/research/profiled-ratios-20261221/README.md", List.of());
+        assertTrue(followup.contains("a7ab99b9e11ab9863aa3a61639de9f2d679e7b30"));
+        verify(followup, path,
+            "https://github.com/carstenartur/Regelsuche/blob/29e0d6dc28fbd6dfd433d1773bbcb279e8bfb944/docs/research/linked-denominators-20261221/README.md", List.of());
+        assertTrue(followup.contains("dacc9090f09ddb733cde072287691f755d2f97f1"));
+        verify(followup, path,
+            "https://github.com/carstenartur/Regelsuche/blob/8b9e2407030f39c85355ecf77ee52ee612349dbe/docs/research/frequency-modulation-20261221/README.md", List.of());
+        assertTrue(followup.contains("5f32c147055a0c8c2aa69f7784a02a3fe0dc7dd7"));
+        verify(followup, path,
+            "https://github.com/carstenartur/Regelsuche/pull/1778", List.of());
+        verify(followup, path,
+            "https://github.com/carstenartur/Regelsuche/pull/1779", List.of());
+        verify(followup, path,
+            "https://github.com/carstenartur/Regelsuche/pull/1780", List.of());
+        verify(followup, path,
+            "https://github.com/carstenartur/Regelsuche/actions/runs/50882187864", List.of());
+        verify(followup, path,
+            "https://github.com/carstenartur/Regelsuche/actions/runs/50880575771", List.of());
+        verify(followup, path,
+            "https://github.com/carstenartur/Regelsuche/actions/runs/50884666402", List.of());
+        assertThrows(AssertionError.class, () -> verify(
+            followup.replace("Artifact-specific AI provenance", "Provenance"),
+            path, "https://github.com/carstenartur/Regelsuche/commit/928d830931df1ec1309a4fc1d12ca9677ca51b13", claims));
+    }
+
     @Test
     void crossProjectProvenanceLinksSixMergedSourcesWithoutClaimingReview() throws IOException {
         Path root = repositoryRoot();
