@@ -7,7 +7,7 @@ mkdir "$dir"
 cd "$(dirname "$0")"
 python3 generate.py "$dir"
 for v in xor basis direct; do
-  "$J25/bin/javac" --release 25 -proc:none -cp "$out/classes" -d "$dir/$v" "$dir/$v/PackedParityPlan.java"
+  "$J25/bin/javac" --release 25 -proc:none -cp "$out/classes" -d "$dir/$v" "$dir/$v/"*.java
 done
 "$J25/bin/javac" --release 25 -cp "$out/bench:$out/classes:$lib/*" -processor org.openjdk.jmh.generators.BenchmarkProcessor -d "$dir/harness" TableStudy.java
 jdks=(25 27 28)

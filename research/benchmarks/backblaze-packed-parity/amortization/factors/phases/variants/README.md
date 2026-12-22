@@ -42,6 +42,10 @@ The cold control resets only the product cache, not CPU caches or the JVM.
 
 ## Reproduction
 
+The ablation generator pins the search-based plan and workspace from
+fb34e97a, including for the sizes study. The current production SDK
+builds directly. Use a checkout containing those historical objects.
+
 Use a checkout containing the baseline Git blobs, J25 and the same pinned
 Backblaze checkout and jars as [before](../README.md). A shallow clone
 may need the baseline fetched. Set CPUS to an available pair and run

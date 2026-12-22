@@ -66,6 +66,12 @@ public final class TableXorReductionSdk {
         return PackedParityPlan.prepare(table, matrix, inputCount, outputCount).map(PackedParity::new);
     }
 
+    /** Rebuild with shared XOR discovery instead of direct packing. Does not read or fill the cache. */
+    public static Optional<PackedParity> preparePackedParityWithXorSearch(byte[][] table, byte[][] matrix,
+                                                                          int inputCount, int outputCount) {
+        return PackedParityPlan.prepareWithXorSearch(table, matrix, inputCount, outputCount).map(PackedParity::new);
+    }
+
     /** Verified snapshot of a caller-supplied joint linear byte map. Safe for concurrent readers. */
     public static final class PackedParity {
         private final PackedParityPlan plan;

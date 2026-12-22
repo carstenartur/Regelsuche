@@ -11,6 +11,44 @@ import java.util.concurrent.Future;
 import org.junit.jupiter.api.Test;
 
 class PackedParityPlanTest {
+    @Test void directAndSearchedPlansAgreeOnEveryByteForEachOutputCount() {
+        var table = multiplication();
+        byte[][] inputs = new byte[3][256];
+        for (int i = 0; i < 256; i++) inputs[1][i] = (byte)i;
+        for (int count = 1; count <= 4; count++) {
+            byte[][] coefficients = new byte[count][3];
+            for (int row = 0; row < count; row++) coefficients[row][1] = (byte)(173 + row);
+            var direct = TableXorReductionSdk.preparePackedParity(table, coefficients, 3, count).orElseThrow();
+            var searched = TableXorReductionSdk.preparePackedParityWithXorSearch(table, coefficients, 3, count).orElseThrow();
+            byte[][] a = new byte[count][256];
+            byte[][] b = new byte[count][256];
+            assertTrue(direct.encode(inputs, a, 0, 256));
+            assertTrue(searched.encode(inputs, b, 0, 256));
+            assertTrue(Arrays.deepEquals(a, b));
+            for (int row = 0; row < count; row++) {
+                for (int i = 0; i < 256; i++) assertEquals((byte)multiply(173 + row, i), a[row][i]);
+            }
+        }
+    }
+
+    @Test void bothBuildersRejectNonlinearMapsWithAndWithoutCachedBasis() {
+        var table = multiplication();
+        byte[][] matrix = {{43}};
+        for (int x : new int[]{0, 3, 83, 255}) {
+            // Change the basis on each pass so that checking does not rely on a previous hit.
+            for (int v = 0; v < 256; v++) table[43][v] = (byte)multiply((83 + x) & 255, v);
+            table[43][x] ^= 1;
+            assertTrue(TableXorReductionSdk.preparePackedParity(table, matrix, 1, 1).isEmpty());
+            assertTrue(TableXorReductionSdk.preparePackedParityWithXorSearch(table, matrix, 1, 1).isEmpty());
+            table[43][x] ^= 1;
+            assertTrue(TableXorReductionSdk.preparePackedParity(table, matrix, 1, 1).isPresent());
+            table[43][x] ^= 1;
+            assertTrue(TableXorReductionSdk.preparePackedParity(table, matrix, 1, 1).isEmpty());
+            assertTrue(TableXorReductionSdk.preparePackedParityWithXorSearch(table, matrix, 1, 1).isEmpty());
+            table[43][x] ^= 1;
+        }
+    }
+
     @Test void packedOutputsMatchDirectIndependentByteMultiplicationIncludingPartialBlocks() {
         var random = new Random(9283);
         byte[][] table = multiplication();

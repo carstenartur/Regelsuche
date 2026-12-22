@@ -51,6 +51,17 @@ public final class PackedParityPlan {
      * of the circuit search. The bounded geometry fits four outputs per int.
      */
     public static Optional<PackedParityPlan> prepare(byte[][] table, byte[][] matrix, int inputs, int outputs) {
+        return prepare(table, matrix, inputs, outputs, false);
+    }
+
+    /** Opt in to circuit synthesis. Bypass the product cache to actually perform the search. */
+    public static Optional<PackedParityPlan> prepareWithXorSearch(byte[][] table, byte[][] matrix,
+                                                                  int inputs, int outputs) {
+        return prepare(table, matrix, inputs, outputs, true);
+    }
+
+    private static Optional<PackedParityPlan> prepare(byte[][] table, byte[][] matrix, int inputs, int outputs,
+                                                       boolean search) {
         if (inputs < 1 || inputs > ALPHABET || outputs < 1 || outputs > Integer.BYTES
                 || table == null || table.length != ALPHABET || matrix == null || matrix.length < outputs) {
             return Optional.empty();
@@ -67,7 +78,7 @@ public final class PackedParityPlan {
             }
         }
         int[][] products = new int[inputs][];
-        SharedByteXor.Workspace workspace = null;
+        SharedByteXor.Workspace workspace = search ? new SharedByteXor.Workspace() : null;
         for (int input = 0; input < inputs; input++) {
             int[] basis = new int[Byte.SIZE];
             for (int bit = 0; bit < Byte.SIZE; bit++) {
@@ -75,16 +86,25 @@ public final class PackedParityPlan {
             }
             int hash = Arrays.hashCode(basis) * 31 + outputs;
             int start = (hash ^ (hash >>> 16)) & 255;
-            int[] compiled = lookup(outputs, basis, start);
-            boolean missing = compiled == null;
-            if (missing) {
-                if (workspace == null) workspace = new SharedByteXor.Workspace();
-                compiled = SharedByteXor.compile(basis, outputs, workspace);
+            int[] compiled = search ? SharedByteXor.compile(basis, outputs, workspace) : lookup(outputs, basis, start);
+            if (compiled == null) {
+                compiled = new int[ALPHABET];
+                for (int x = 0; x < ALPHABET; x++) {
+                    compiled[x] = packedSource(selected, coefficients, input, x);
+                }
+                // Validate linearity independently by removing the lowest set bit.
+                if (compiled[0] != 0) return Optional.empty();
+                for (int x = 1; x < ALPHABET; x++) {
+                    int bit = Integer.numberOfTrailingZeros(x);
+                    if (compiled[x] != (compiled[x & (x - 1)] ^ basis[bit])) return Optional.empty();
+                }
+                remember(outputs, basis, compiled, start);
+            } else {
+                // A cache hit or synthesized circuit must match every source value.
+                for (int x = 0; x < ALPHABET; x++) {
+                    if (compiled[x] != packedSource(selected, coefficients, input, x)) return Optional.empty();
+                }
             }
-            for (int value = 0; value < ALPHABET; value++) {
-                if (compiled[value] != packedSource(selected, coefficients, input, value)) return Optional.empty();
-            }
-            if (missing) remember(outputs, basis, compiled, start);
             products[input] = compiled;
         }
         return Optional.of(new PackedParityPlan(products, coefficients, selected));

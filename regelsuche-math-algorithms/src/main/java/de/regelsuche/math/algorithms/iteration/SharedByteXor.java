@@ -26,6 +26,14 @@ final class SharedByteXor {
 
     /** Compile and evaluate the discovered circuit for all possible source bytes. */
     static int[] compile(int[] basis, int outputs, Workspace workspace) {
+        Circuit circuit = discover(basis, outputs, workspace);
+        return evaluate(circuit.gates(), circuit.equations());
+    }
+
+    /** Internal circuit representation shared with the research code generator. */
+    record Circuit(List<int[]> gates, List<BitSet> equations) {}
+
+    static Circuit discover(int[] basis, int outputs, Workspace workspace) {
         var equations = new ArrayList<BitSet>();
         for (int bit = 0; bit < Byte.SIZE * outputs; bit++) {
             var terms = new BitSet();
@@ -48,6 +56,10 @@ final class SharedByteXor {
                 }
             }
         }
+        return new Circuit(gates, equations);
+    }
+
+    private static int[] evaluate(List<int[]> gates, List<BitSet> equations) {
         int[] products = new int[256];
         int[] wires = new int[Byte.SIZE + gates.size()];
         for (int value = 0; value < products.length; value++) {

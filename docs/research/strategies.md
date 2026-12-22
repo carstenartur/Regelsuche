@@ -1923,7 +1923,7 @@ Für stabile, vollständig definierte Zugriffe mit mindestens einer Eingabe kann
 ## Gemeinsame XOR-Pläne für mehrere Paritätszeilen
 
 - **Hypothese.** Das gemeinsame Packen mehrerer linearer Ausgabebytes kann die Zahl der Tabellenzugriffe pro Eingabebyte senken und einen vollständigen Encoder beschleunigen.
-- **Umsetzungsstand.** Der mathematische Kern sucht wiederverwendete XOR-Paare zwischen Bitausgaben, kompiliert bis zu vier Ausgaben pro Wort und prüft jede einzelne Byteabbildung unabhängig. Das SDK stellt einen unveränderlichen Plan bereit. Der Backblaze-Adapter prüft die veränderlichen Quelldaten und verwendet für ungeeignete Aufrufe die ursprüngliche Schleife.
+- **Umsetzungsstand.** Der Standardpfad packt die Beiträge direkt und prüft die Linearität aller 256 Werte je Spalte. Die optionale Paarsuche steht über `preparePackedParityWithXorSearch` zur Verfügung. Beide Varianten verwenden dieselbe Kodierschleife für bis zu vier Ausgaben pro Wort. Der Adapter prüft Quelle und Puffer und kann auf Backblaze zurückfallen.
 - **Befund.** Die SDK-Prüfungen vergleichen eine bis vier Ausgaben mit unabhängiger Feldmultiplikation, erkennen eine einzelne manipulierte Tabellenzelle und schützen den außerhalb des Fensters liegenden Speicher. Auf einem AMD EPYC 9V74 erreichte der gepackte Plan im vollständigen Codec in 117 frischen JVMs das 2,748-, 2,569- und 3,321-Fache des jeweils schnellsten von zwölf Originalen. Auf den nativen Java-25-Runnern lagen die Verhältnisse bei 2,695/2,534/3,157 (AArch64) und 3,116/3,116/3,457 (AMD64). Sämtliche Forkbereiche waren gegenüber dem stärksten Original getrennt. [Vorab festgelegtes Verfahren und Maven-Aufruf](../../research/benchmarks/backblaze-packed-parity/README.md)
 - **Folgerung.** Über die Eignung für reale Hardware entscheiden Messungen je Geometrie einschließlich Eingangsprüfung und Ausgabeschreiben.
 
@@ -1936,6 +1936,13 @@ Für stabile, vollständig definierte Zugriffe mit mindestens einer Eingabe kann
 - **Umsetzungsstand.** Die [JMH-Kontrollstudie](../../research/benchmarks/backblaze-packed-parity/amortization/factors/phases/variants/direct/README.md) vergleicht den unveränderten Plan mit direktem Packen und rekursiver Tabellenerzeugung aus acht Basiswerten. Alle drei Varianten prüfen die Abbildung vollständig. Produktionscode und Kodierschleife bleiben unverändert.
 - **Befund.** Für 17+3 sinkt die modellierte Zahl der Zweier-XORs von 1.184 auf 569. Beim Aufbau mit leerem Produktcache gewinnt das direkte Packen in allen 21 gepaarten Vergleichen der gemischten Reihe. Bei fertigem Plan liegen die gepaarten Zeitverhältnisse der Suche gegenüber direkter Erzeugung je nach JDK und Blockgröße zwischen 0,961 und 1,028. Bei 4 KiB je Shard erreicht das direkte Packen die erste durchgängige Mehrheit gegen Backblaze bei zwei getesteten Aufrufen, die Suche bei 24.
 - **Folgerung.** Für die Tabellenvariante spricht der Versuch für einen Aufbau ohne Paarsuche. Ein Nutzen der vereinfachten Gleichungen bei direkter Ausführung als Schaltung bleibt offen.
+
+### Direkte Ausführung gemeinsamer XOR-Ausdrücke
+
+- **Hypothese.** Bei direkter Auswertung der Gleichungen können gemeinsam verwendete Paare Zeit sparen, obwohl die Paarsuche beim Tabellenaufbau keinen Laufzeitvorteil bringt.
+- **Umsetzungsstand.** Der [JMH-Versuch mit generiertem Java](../../research/benchmarks/backblaze-packed-parity/amortization/factors/phases/variants/execution/README.md) erzeugt für die 17+3-Matrix je zwei skalare, bitweise auf 64 Positionen verteilte und mit der Vector API ausgeführte Varianten. Die Kontrollen leiten ihre Gleichungen ohne Paarsuche direkt aus den Basiswerten ab. Die Vector API bleibt auf den Versuch beschränkt.
+- **Befund.** Im abwechselnden Kontrolllauf mit angepasster Kompilierschwelle und 4 KiB je Teilblock senkte die gemeinsame Auswertung die CPU-Zeit der Vektorvariante gegenüber der ungeteilten Form um 3,9 % auf JDK 25, 4,4 % auf 27 und 13,0 % auf 28 EA. Der Tabellenpfad war im selben Versuch auf 25 und 27 am schnellsten, die Vektorvariante auf 28 EA. Mit regulärer Kompilierung und 20 Sekunden Aufwärmzeit sparte die gemeinsame Vektorauswertung auf 28 EA in zwei Läufen 23,3 % und 22,3 % Zeit gegenüber getrennten Ausdrücken.
+- **Folgerung.** Die Spezialisierungen gelten nur für diese Matrix und das untersuchte Speicherlayout. Vor einer automatischen Auswahl sind Vorbereitungsaufwand, Startverhalten und die Anforderungen an den geprüften Adapter einzubeziehen.
 
 ### Wiederverwendung beim Aufbau und beim Kodieren
 

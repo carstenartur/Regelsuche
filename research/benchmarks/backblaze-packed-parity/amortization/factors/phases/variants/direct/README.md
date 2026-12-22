@@ -90,6 +90,10 @@ crossings as infinity. Sparse grids and shared-VM variability limit precision.
 
 ## Reproduce
 
+The generator reads the original PackedParityPlan and SharedByteXor
+blobs from fb34e97a so the historical XOR arm still compiles the search
+builder. Use a full checkout containing that commit.
+
 From this directory with absolute J25, J27, J28, BB and LIB variables
 exported, a clean Backblaze checkout d3c481dc69471e0c47ff6f67f33d53bde941675e
 and the [pinned jars](../../jars.sha256). Adjust CPUS if necessary.

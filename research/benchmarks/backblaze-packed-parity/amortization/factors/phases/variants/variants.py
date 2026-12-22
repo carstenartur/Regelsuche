@@ -5,7 +5,6 @@ import sys
 
 out=Path(sys.argv[1]).resolve()
 root=Path(__file__).resolve().parents[7]
-src=Path('regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/iteration')
 revision='629e0041f6f17f7be327ba4fcf9815b2fe5b3cc1'
 def old(name):
     blob={'PackedParityPlan.java':'ec154d4a5e80a6eb3f0a26ccd94407b03ecfd073','SharedByteXor.java':'34517fc7f3fc45dcf7e76fa09fb047953852c463'}[name]
@@ -15,8 +14,9 @@ plan='PackedParityPlan.java'
 xor='SharedByteXor.java'
 original=old(plan)
 oldxor=old(xor)
-new=(root/src/plan).read_text()
-newxor=(root/src/xor).read_text()
+# Pin the measured search-based implementation before direct packing became the default.
+new=subprocess.check_output(['git','cat-file','blob','5216d5a952ecc4d8245015989acd6568cd1f81c0'],cwd=root,text=True)
+newxor=subprocess.check_output(['git','cat-file','blob','d2231c50b2ee1de48a3c8eeb8da85cfd2c84686e'],cwd=root,text=True)
 def section(s,a,b):
     return s[s.index(a):s.index(b,s.index(a))]
 

@@ -1,10 +1,12 @@
 """Generate isolated PackedParityPlan controls, without dispatch inside production code."""
 from pathlib import Path
 import sys
+import subprocess
 
 root = Path(__file__).resolve().parents[8]
-src = root / 'regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/iteration'
-code = (src / 'PackedParityPlan.java').read_text()
+# Pin the original search builder from fb34e97a, including its workspace.
+code = subprocess.check_output(['git','cat-file','blob','5216d5a952ecc4d8245015989acd6568cd1f81c0'],cwd=root,text=True)
+shared = subprocess.check_output(['git','cat-file','blob','d2231c50b2ee1de48a3c8eeb8da85cfd2c84686e'],cwd=root,text=True)
 begin = code.index('        SharedByteXor.Workspace workspace')
 end = code.index('        for (int input', begin)
 controls = code[:begin] + code[end:]
@@ -40,3 +42,4 @@ for name, text in [('xor',code), ('basis', controls[:begin]+common+basis+control
     dest = Path(sys.argv[1]) / name
     dest.mkdir()
     (dest/'PackedParityPlan.java').write_text(text)
+    (dest/'SharedByteXor.java').write_text(shared)
