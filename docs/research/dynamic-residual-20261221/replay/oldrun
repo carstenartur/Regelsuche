@@ -1,0 +1,6 @@
+set -euo pipefail
+for panel in "$@"; do
+ mkdir -p results/$panel
+ find $panel -name '*.train'|sort|sed 's/\.train$//'|awk '{print $0"\t"$0".train\t"$0".external"}' |split -n r/2 -d - results/$panel/old
+ ls results/$panel/old?? | xargs -P2 -n1 bash -c 'java -XX:-UsePerfData -XX:ActiveProcessorCount=1 -Xmx420m -XX:+UseSerialGC -cp old Replay <"$1" >"$1.replay" 2>"$1.log"' _
+done

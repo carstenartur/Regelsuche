@@ -144,6 +144,178 @@ class MavenAiDisclosureContractTest {
             List.of());
     }
 
+
+    @Test
+    void adaptivePortfolioFollowupRetainsVersionBoundAttributionLimits() throws IOException {
+        Path root = repositoryRoot();
+        String path = "docs/research/erbench-search-ai-provenance-20261221.md";
+        verifyFile(root, path, "../ai-use.md", List.of(
+            "Artifact-specific AI provenance is undocumented",
+            "no individual attribution or share of human or AI contributions is inferred",
+            "not independent human expert review",
+            "The private inputs were not accessed in this audit",
+            "The original report and its numerical results remain unchanged"));
+        String markdown = Files.readString(root.resolve(path));
+        verify(markdown, path,
+            "https://github.com/carstenartur/Regelsuche/blob/8c76f4b6c27f653bf48da94f5fc51743cc8b25e1/docs/research/adaptive-portfolio-20261221/README.md",
+            List.of());
+        verify(markdown, path,
+            "https://github.com/carstenartur/Regelsuche/pull/1777", List.of());
+        verify(markdown, path,
+            "https://github.com/carstenartur/Regelsuche/commit/8c76f4b6c27f653bf48da94f5fc51743cc8b25e1", List.of());
+        verify(markdown, path,
+            "https://github.com/carstenartur/Regelsuche/actions/runs/50820245000", List.of());
+        assertTrue(markdown.contains("dd4b83e81949e63df3c64d301445838dc9e3faa6"));
+    }
+
+
+    @Test
+    void denominatorAndFmFollowupRetainsVersionBoundAttributionLimits() throws IOException {
+        Path root = repositoryRoot();
+        String path = "docs/research/erbench-search-ai-provenance-20261221.md";
+        String markdown = Files.readString(root.resolve(path));
+        String heading = "## Follow-up audit: extrapolation, denominator search and FM";
+        String followup = followupSection(markdown, heading);
+        List<String> claims = List.of(
+            "Artifact-specific AI provenance is undocumented",
+            "no individual tool attribution or contribution percentage is inferred",
+            "Automated verification is not independent human review",
+            "The original reports and numerical results remain unchanged",
+            "The private inputs were not accessed in this audit");
+        verify(followup, path,
+            "https://github.com/carstenartur/Regelsuche/commit/928d830931df1ec1309a4fc1d12ca9677ca51b13", claims);
+        verifyReportRow(followup, path,
+            "https://github.com/carstenartur/Regelsuche/blob/9ebb59fb1be5a80514c731d7f965f63010920367/docs/research/stability-20261221/README.md",
+            "b1f1473a9c690fc993a721358142ba4e3567a498");
+        verifyReportRow(followup, path,
+            "https://github.com/carstenartur/Regelsuche/blob/9ebb59fb1be5a80514c731d7f965f63010920367/docs/research/shared-ratios-20261221/README.md",
+            "076789bb670e183a15976a5d878e6286ae3ce293");
+        verifyReportRow(followup, path,
+            "https://github.com/carstenartur/Regelsuche/blob/29e0d6dc28fbd6dfd433d1773bbcb279e8bfb944/docs/research/profiled-ratios-20261221/README.md",
+            "a7ab99b9e11ab9863aa3a61639de9f2d679e7b30");
+        verifyReportRow(followup, path,
+            "https://github.com/carstenartur/Regelsuche/blob/29e0d6dc28fbd6dfd433d1773bbcb279e8bfb944/docs/research/linked-denominators-20261221/README.md",
+            "dacc9090f09ddb733cde072287691f755d2f97f1");
+        verifyReportRow(followup, path,
+            "https://github.com/carstenartur/Regelsuche/blob/8b9e2407030f39c85355ecf77ee52ee612349dbe/docs/research/frequency-modulation-20261221/README.md",
+            "5f32c147055a0c8c2aa69f7784a02a3fe0dc7dd7");
+        verify(followup, path,
+            "https://github.com/carstenartur/Regelsuche/pull/1778", List.of());
+        verify(followup, path,
+            "https://github.com/carstenartur/Regelsuche/pull/1779", List.of());
+        verify(followup, path,
+            "https://github.com/carstenartur/Regelsuche/pull/1780", List.of());
+        verify(followup, path,
+            "https://github.com/carstenartur/Regelsuche/actions/runs/50882187864", List.of());
+        verify(followup, path,
+            "https://github.com/carstenartur/Regelsuche/actions/runs/50880575771", List.of());
+        verify(followup, path,
+            "https://github.com/carstenartur/Regelsuche/actions/runs/50884666402", List.of());
+        String missingAttribution = markdown.replace(followup,
+            followup.replace("Artifact-specific AI provenance", "Provenance"));
+        assertThrows(AssertionError.class, () -> verify(
+            followupSection(missingAttribution, heading),
+            path, "https://github.com/carstenartur/Regelsuche/commit/928d830931df1ec1309a4fc1d12ca9677ca51b13", claims));
+        String swapped = followup.replace("b1f1473a9c690fc993a721358142ba4e3567a498", "swap-placeholder")
+            .replace("076789bb670e183a15976a5d878e6286ae3ce293", "b1f1473a9c690fc993a721358142ba4e3567a498")
+            .replace("swap-placeholder", "076789bb670e183a15976a5d878e6286ae3ce293");
+        assertThrows(AssertionError.class, () -> verifyReportRow(swapped, path,
+            "https://github.com/carstenartur/Regelsuche/blob/9ebb59fb1be5a80514c731d7f965f63010920367/docs/research/stability-20261221/README.md",
+            "b1f1473a9c690fc993a721358142ba4e3567a498"));
+    }
+
+    @Test
+    void recursiveAndAffineFollowupRetainsVersionBoundAttributionLimits() throws IOException {
+        Path root = repositoryRoot();
+        String path = "docs/research/erbench-search-ai-provenance-20261221.md";
+        String markdown = Files.readString(root.resolve(path));
+        String heading = "## Follow-up audit: recursive inverse composition and affine joins";
+        String followup = followupSection(markdown, heading);
+        List<String> claims = List.of(
+            "Artifact-specific AI provenance is undocumented",
+            "no individual tool attribution or contribution percentage is inferred",
+            "Automated verification is not independent human review",
+            "The original reports and numerical results remain unchanged",
+            "The private inputs were not accessed in this audit",
+            "not a blind test",
+            "historical gains predate the isolated affine pass");
+        String revision = "https://github.com/carstenartur/Regelsuche/commit/717a8f4dadf3f0a6d8a1d85e860ddfe3aec88e4d";
+        verify(followup, path, revision, claims);
+        verifyReportRow(followup, path,
+            "https://github.com/carstenartur/Regelsuche/blob/9c5155c12cbe702419df50febe64a421140066d1/docs/research/inverse-composition-20261221/README.md",
+            "142acf52ec8a72b51c3fa2e872daa68af8b26487");
+        verifyReportRow(followup, path,
+            "https://github.com/carstenartur/Regelsuche/blob/9c5155c12cbe702419df50febe64a421140066d1/docs/research/signal-allocation-20261221/README.md",
+            "2473a1ee93484c2aa321175e284e57833e67a931");
+        verifyReportRow(followup, path,
+            "https://github.com/carstenartur/Regelsuche/blob/717a8f4dadf3f0a6d8a1d85e860ddfe3aec88e4d/docs/research/reversible-join-20261221/README.md",
+            "145e2d5875a783207324ac859bae2b2cd912565b");
+        verifyReportRow(followup, path,
+            "https://github.com/carstenartur/Regelsuche/blob/717a8f4dadf3f0a6d8a1d85e860ddfe3aec88e4d/docs/research/affine-join-20261221/README.md",
+            "ffbb44c0322355b94d6ba63e87a4623bc22a7e6f");
+        verify(followup, path, "https://github.com/carstenartur/Regelsuche/pull/1782", List.of());
+        verify(followup, path, "https://github.com/carstenartur/Regelsuche/pull/1783", List.of());
+        verify(followup, path, "https://github.com/carstenartur/Regelsuche/actions/runs/50954265131", List.of());
+        verify(followup, path, "https://github.com/carstenartur/Regelsuche/actions/runs/50954271855", List.of());
+        assertThrows(AssertionError.class, () -> verify(
+            followup.replace("Artifact-specific AI provenance", "Provenance"),
+            path, revision, claims));
+    }
+
+    private static String followupSection(String markdown, String heading) {
+        int start = markdown.indexOf(heading);
+        assertTrue(start >= 0, () -> "Missing dated follow-up audit: " + heading);
+        int end = markdown.indexOf("\n## ", start + heading.length());
+        return markdown.substring(start, end < 0 ? markdown.length() : end);
+    }
+
+    private static void verifyReportRow(String markdown, String file, String link, String blob) {
+        verify(markdown, file, link, List.of());
+        assertTrue(markdown.lines().anyMatch(line -> line.contains("](" + link + ") | `" + blob + "` |")),
+            () -> file + " missing bound report/blob pair: " + link + " / " + blob);
+    }
+
+    @Test
+    void crossProjectProvenanceLinksSixMergedSourcesWithoutClaimingReview() throws IOException {
+        Path root = repositoryRoot();
+        String addendum = "research/cross-project-ai-provenance-20261221.md";
+        verify(Files.readString(root.resolve(POLICY)), POLICY, addendum,
+            List.of("dated cross-project AI provenance inventory"));
+        String path = "docs/" + addendum;
+        verifyFile(root, path, "../ai-use.md", List.of(
+            "merged GitHub Copilot contributions",
+            "not a complete attribution inventory",
+            "Artifact-specific provenance is undocumented",
+            "Automated verification is not independent human review",
+            "Project-specific README and policy corrections",
+            "remain open", "No other repository was modified"));
+        String markdown = Files.readString(root.resolve(path));
+        verify(markdown, path,
+            "https://github.com/carstenartur/sandbox/pull/1637", List.of());
+        verify(markdown, path,
+            "https://github.com/carstenartur/sandbox/commit/6254d02c62c7c7aa8ae16f2c5491df49dd7cbb9a", List.of());
+        verify(markdown, path,
+            "https://github.com/carstenartur/sandbox/pull/1634", List.of());
+        verify(markdown, path,
+            "https://github.com/carstenartur/sandbox/commit/922503f9aa3b5709860313e833406e7705d891fd", List.of());
+        verify(markdown, path,
+            "https://github.com/carstenartur/Fresnel/pull/69", List.of());
+        verify(markdown, path,
+            "https://github.com/carstenartur/Fresnel/commit/3a5489270833ef615c3b948335ce86e3807218bf", List.of());
+        verify(markdown, path,
+            "https://github.com/carstenartur/Fresnel/pull/66", List.of());
+        verify(markdown, path,
+            "https://github.com/carstenartur/Fresnel/commit/190a96f0c09604b463295e7c06103cbbae5b608c", List.of());
+        verify(markdown, path,
+            "https://github.com/carstenartur/audio-analyzer/pull/250", List.of());
+        verify(markdown, path,
+            "https://github.com/carstenartur/audio-analyzer/commit/200973fa074ea22d3745a42085acfa3a9078f311", List.of());
+        verify(markdown, path,
+            "https://github.com/carstenartur/audio-analyzer/pull/238", List.of());
+        verify(markdown, path,
+            "https://github.com/carstenartur/audio-analyzer/commit/e620007ca6aed84ccdf2209b8d569bea5f573f06", List.of());
+    }
+
     @Test
     void rejectsDeletedDisclosureAndMissingOrWrongLink() {
         String text = AI_EN + ". [Policy](docs/ai-use.md)";

@@ -287,8 +287,8 @@ public final class ScientificEquationSearch {
         if (grouped && providers.stream().anyMatch(EquationCandidateProvider::requiresSingleSeries)) {
             throw new IllegalArgumentException("single-series candidate providers cannot consume grouped measurements");
         }
-        if (features > 8 && (!providers.isEmpty() || options.recursiveSearch().isPresent())) {
-            throw new IllegalArgumentException("portable formula proposals support one to eight feature columns");
+        if (features > ScientificFormula.MAX_INPUTS && (!providers.isEmpty() || options.recursiveSearch().isPresent())) {
+            throw new IllegalArgumentException("portable formula proposals support one to sixteen feature columns");
         }
     }
 

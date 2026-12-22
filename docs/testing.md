@@ -231,7 +231,7 @@ sein. Die Faktorisierung läuft im gepinnten Container.
 
 ```sh
 mvn -B -ntp -pl regelsuche-quality \
-  -Dtest=JmhWarmupMigrationTest,JmhRegressionV3VerifierTest,JmhPublicationTest,JmhAllocationReportMainTest,SympyFactorizationReportTest verify && \
+  -Dtest=JmhWarmupMigrationTest,JmhRegressionV3VerifierTest,JmhRegressionV3CliParityTest,JmhPublicationTest,JmhAllocationReportMainTest,SympyFactorizationReportTest verify && \
 mvn -B -ntp --fail-at-end -Pjmh-qualification \
   -pl regelsuche-jmh,regelsuche-sympy-jmh -am -DskipTests verify
 ```

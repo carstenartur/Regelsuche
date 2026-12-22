@@ -69,6 +69,20 @@ public final class ScientificFormula implements ToDoubleFunction<double[]> {
         this.nativeDescription = nativeDescription;
     }
 
+    public static final int MAX_INPUTS = 16;
+
+    static boolean validInput(String name, int columns) {
+        if (name.length() < 2 || name.length() > 3 || name.charAt(0) != 'x') return false;
+        int index = name.charAt(1) - '0';
+        if (index < 0 || index > 9) return false;
+        if (name.length() == 3) {
+            int units = name.charAt(2) - '0';
+            if (index == 0 || units < 0 || units > 9) return false;
+            index = 10 * index + units;
+        }
+        return index < columns;
+    }
+
     public static ScientificFormula input(int column) {
         if (column < 0) throw new IllegalArgumentException("column must be nonnegative");
         return new ScientificFormula(new VariableExpr("x" + column), row -> row[column], 0, 0);
@@ -228,7 +242,7 @@ public final class ScientificFormula implements ToDoubleFunction<double[]> {
 
     /** Rebuilds the supported measurement expression language, including literal binary64 bit patterns. */
     public static ScientificFormula fromPortableTree(Expr root, int columns) {
-        if (columns < 1 || columns > 8) throw new IllegalArgumentException("expected one to eight source columns");
+        if (columns < 1 || columns > ScientificFormula.MAX_INPUTS) throw new IllegalArgumentException("expected one to sixteen source columns");
         checkPortable(root, columns, 0, new int[]{1024});
         var inputs = new ScientificFormula[columns];
         for (int i = 0; i < columns; i++) inputs[i] = input(i);
@@ -239,7 +253,7 @@ public final class ScientificFormula implements ToDoubleFunction<double[]> {
         if (depth > 64 || --remaining[0] < 0) throw new IllegalArgumentException("formula exceeds the archive bounds");
         if (node instanceof VariableExpr variable) {
             String name = variable.name();
-            if (name.length() != 2 || name.charAt(0) != 'x' || name.charAt(1) < '0' || name.charAt(1) >= '0' + columns) {
+            if (!validInput(name, columns)) {
                 throw new IllegalArgumentException("unknown measurement axis");
             }
             return;

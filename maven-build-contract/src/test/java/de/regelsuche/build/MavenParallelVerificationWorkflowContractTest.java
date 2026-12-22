@@ -924,6 +924,12 @@ class MavenParallelVerificationWorkflowContractTest {
     int evidence = commands.indexOf("tee \"$evidence/consumer-plugin-stage.log\"");
     int qualify = commands.indexOf("#qualifyConfiguredArchive");
     assertTrue(stage >= 0 && prime > stage && evidence > prime && qualify > evidence);
+    int provider = commands.indexOf("org.apache.maven.surefire:surefire-junit-platform:3.5.4");
+    int launcher = commands.indexOf("org.junit.platform:junit-platform-launcher:6.1.3");
+    int fetch = commands.indexOf("org.apache.maven.plugins:maven-dependency-plugin:3.8.1:get", provider);
+    assertTrue(provider > evidence && launcher > provider && fetch > launcher && fetch < qualify);
+    assertTrue(commands.substring(launcher, fetch).contains("\"-Dmaven.repo.local=$repository\""));
+    assertTrue(commands.substring(fetch, qualify).contains("\"-Dartifact=$coordinate\""));
     String goals = commands.substring(prime, evidence);
     for (String consumer : List.of("hello-rule-java25", "checked-math-java25")) {
       var project = parse(repositoryRoot().resolve("examples/external-consumers/" + consumer + "/pom.xml"))

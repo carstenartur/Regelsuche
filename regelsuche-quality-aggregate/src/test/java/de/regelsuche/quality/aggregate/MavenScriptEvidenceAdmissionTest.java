@@ -29,6 +29,26 @@ class MavenScriptEvidenceAdmissionTest {
     }
 
     @Test
+    void finiteSequenceReplayRequiresBothCurrentMatchingFilesAndNoExtras(@TempDir Path root) throws Exception {
+        Path replay = root.resolve(MavenScriptEvidenceIT.FINITE_SEQUENCE_REPLAY);
+        Path first = replay.resolve("first/run.json");
+        Path second = replay.resolve("second/run.json");
+        Files.createDirectories(first.getParent());
+        Files.createDirectories(second.getParent());
+        Files.writeString(first, "{}");
+        assertThrows(IOException.class, () -> MavenScriptEvidenceIT.finiteSequenceSnapshot(root, Instant.EPOCH));
+        Files.writeString(second, "{\"different\":true}");
+        assertThrows(IOException.class, () -> MavenScriptEvidenceIT.finiteSequenceSnapshot(root, Instant.EPOCH));
+        Files.writeString(second, "{}");
+        assertEquals(2, MavenScriptEvidenceIT.finiteSequenceSnapshot(root, Instant.EPOCH).size());
+        Path extra = Files.writeString(replay.resolve("extra.json"), "{}");
+        assertThrows(IOException.class, () -> MavenScriptEvidenceIT.finiteSequenceSnapshot(root, Instant.EPOCH));
+        Files.delete(extra);
+        Files.setLastModifiedTime(second, FileTime.from(Instant.EPOCH));
+        assertThrows(IOException.class, () -> MavenScriptEvidenceIT.finiteSequenceSnapshot(root, Instant.EPOCH.plusSeconds(1)));
+    }
+
+    @Test
     void symlinkedEvidenceIsNeverFollowed(@TempDir Path root) throws Exception {
         Path actual = Files.createDirectories(root.resolve("actual"));
         Files.writeString(actual.resolve("report.json"), "{}");

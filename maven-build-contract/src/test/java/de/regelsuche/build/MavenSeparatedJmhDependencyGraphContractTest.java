@@ -23,7 +23,7 @@ class MavenSeparatedJmhDependencyGraphContractTest {
         .replace("\\\r\n", " ").replace("\\\n", " ")
         .replaceAll("\\s+", " ").replace("mvn -B -ntp", "mvn --batch-mode --no-transfer-progress");
     String replay = "mvn --batch-mode --no-transfer-progress -pl regelsuche-quality "
-        + "-Dtest=JmhWarmupMigrationTest,JmhRegressionV3VerifierTest,JmhPublicationTest,"
+        + "-Dtest=JmhWarmupMigrationTest,JmhRegressionV3VerifierTest,JmhRegressionV3CliParityTest,JmhPublicationTest,"
         + "JmhAllocationReportMainTest,SympyFactorizationReportTest verify";
     String measure = "mvn --batch-mode --no-transfer-progress --fail-at-end "
         + "-Pjmh-qualification -pl regelsuche-jmh,regelsuche-sympy-jmh -am -DskipTests verify";
@@ -31,6 +31,9 @@ class MavenSeparatedJmhDependencyGraphContractTest {
       assertTrue(job.contains(command), "CI must execute " + command);
       assertTrue(documentation.contains(command), "Document the direct Maven command: " + command);
     }
+    assertTrue(Files.isRegularFile(root.resolve(
+        "regelsuche-quality/src/test/java/de/regelsuche/quality/jmh/JmhRegressionV3CliParityTest.java")),
+        "The required frozen CLI test must not disappear from the selected suite");
     assertTrue(documentation.contains(replay + " && " + measure),
         "The second local command must not run when the first fails");
     assertFalse(documentation.contains("./gradlew verifyJmhBenchmark"));

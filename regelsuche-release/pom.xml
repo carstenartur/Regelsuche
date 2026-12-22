@@ -31,6 +31,15 @@
   <build>
     <plugins>
       <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-clean-plugin</artifactId>
+        <executions><execution><id>clear-frozen-finite-sequence-replay</id><phase>initialize</phase><goals><goal>clean</goal></goals>
+          <configuration><excludeDefaultDirectories>true</excludeDefaultDirectories><filesets>
+            <fileset><directory>${project.build.directory}/reports/frozen-finite-sequence-replay</directory><followSymlinks>false</followSymlinks></fileset>
+          </filesets></configuration>
+        </execution></executions>
+      </plugin>
+      <plugin>
         <groupId>org.apache.maven.plugins</groupId><artifactId>maven-compiler-plugin</artifactId>
         <executions><execution><id>default-testCompile</id><configuration><compileSourceRoots>
           <compileSourceRoot>${project.basedir}/src/test/java</compileSourceRoot>
@@ -56,7 +65,10 @@
         <groupId>org.apache.maven.plugins</groupId>
         <artifactId>maven-surefire-plugin</artifactId>
         <configuration><argLine>@{argLine} --enable-native-access=ALL-UNNAMED</argLine>
-          <systemPropertyVariables><regelsuche.mavenHome>${maven.home}</regelsuche.mavenHome></systemPropertyVariables>
+          <systemPropertyVariables>
+            <regelsuche.mavenHome>${maven.home}</regelsuche.mavenHome>
+            <regelsuche.finiteSequenceReplayDirectory>${project.build.directory}/reports/frozen-finite-sequence-replay</regelsuche.finiteSequenceReplayDirectory>
+          </systemPropertyVariables>
         </configuration>
       </plugin>
       <plugin>

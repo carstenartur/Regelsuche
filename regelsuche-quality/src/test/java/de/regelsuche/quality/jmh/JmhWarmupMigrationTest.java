@@ -166,10 +166,13 @@ class JmhWarmupMigrationTest {
         var publication = policy(PUBLICATION).required("measurementPolicy");
         assertEquals(publication.required("warmupTime"), execution.required("warmupTime"));
         assertEquals(publication.required("measurementTime"), execution.required("measurementTime"));
-        String app = Files.readString(root.resolve("app/build.gradle"));
-        assertTrue(app.contains("timeOnIteration = latencyExecution.measurementTime"));
-        assertTrue(app.contains("warmup = latencyExecution.warmupTime"));
-        assertTrue(regressionTask().contains("'verifyJmhBenchmark'"));
+        String latency = mavenLatencySource();
+        assertLatencyBindings(latency);
+        assertThrows(AssertionError.class, () -> assertLatencyBindings(
+                latency.replace("required(\"execution\")", "required(\"baselineExecution\")")));
+        assertThrows(AssertionError.class, () -> assertLatencyBindings(
+                latency.replace(".warmupTime(TimeValue.fromString(execution.required(\"warmupTime\").textValue()))",
+                        ".warmupTime(TimeValue.seconds(1))")));
     }
 
     @Test
@@ -232,25 +235,104 @@ class JmhWarmupMigrationTest {
     }
 
     @Test
-    void gradleUsesOneExecutionSourceAndCurrentJavaVerifiers() throws Exception {
-        String app = Files.readString(root.resolve("app/build.gradle"));
-        assertTrue(app.contains("config/quality/" + THRESHOLD + ".json"));
-        assertTrue(app.contains("warmupIterations = latencyExecution.warmupIterations"));
-        String task = regressionTask();
-        for (String required : List.of("config/quality/" + THRESHOLD + ".json", "config/quality/" + DECISION + ".json",
-                "testJmhMoreWarmupPolicy", "tasks.register('verifyJmhRegression', JavaExec)",
-                "mainClass = 'de.regelsuche.quality.jmh.JmhRegressionV3Main'", "JavaLanguageVersion.of(25)",
-                "':regelsuche-quality:classes'")) assertTrue(task.contains(required), required);
-        assertFalse(task.contains("qualityVerificationPython"));
-        assertFalse(task.contains("scripts/verify-jmh-regression-v3.py"));
-        String publication = Files.readString(root.resolve("regelsuche-quality/build.gradle"));
-        assertTrue(publication.substring(publication.indexOf("tasks.register('publishJmhBenchmark'"))
-                .contains("config/quality/" + PUBLICATION + ".json"));
-        String controls = taskBlock("def testJmhMoreWarmupPolicy =");
-        assertTrue(controls.contains("dependsOn ':regelsuche-quality:test'"));
-        assertFalse(controls.contains("Exec)"));
-        assertFalse(controls.contains("qualityVerificationPython"));
-        assertFalse(controls.contains("scripts/test-jmh-more-warmup-policy.py"));
+    void mavenUsesOneExecutionSourceAndCurrentJavaVerifiers() throws Exception {
+        String latency = mavenLatencySource();
+        assertLatencyBindings(latency);
+        assertDecisionBindings(latency);
+        assertThrows(AssertionError.class, () -> assertDecisionBindings(
+                latency.replace("JmhRegressionV3Main.main", "missingRegression")));
+        assertThrows(AssertionError.class, () -> assertDecisionBindings(
+                latency.replace("JmhPublicationMain.main", "missingPublication")));
+
+        String pom = Files.readString(root.resolve("regelsuche-jmh/pom.xml")).replaceAll("\\s+", "");
+        assertMavenOwner(pom);
+        assertThrows(AssertionError.class, () -> assertMavenOwner(
+                pom.replace("<goal>verify</goal>", "<goal>skip</goal>")));
+
+        String workflow = Files.readString(root.resolve(".github/workflows/gradle.yml"));
+        String job = sourceSection(workflow, "  jmh-verification:\n", "  sympy-runtime-verification:\n")
+                .replaceAll("\\s+", " ");
+        assertReplayBeforeMeasurement(job);
+        assertThrows(AssertionError.class, () -> assertReplayBeforeMeasurement(
+                job.replace("-Dtest=JmhWarmupMigrationTest,", "-Dtest=")));
+    }
+
+    private String mavenLatencySource() throws Exception {
+        String source = Files.readString(root.resolve(
+                "regelsuche-jmh/src/test/java/de/regelsuche/benchmark/ApplicationBenchmarksIT.java"));
+        assertTrue(source.contains("ROOT.resolve(\"config/quality/" + THRESHOLD + ".json\")"));
+        return sourceSection(source, "void measureLatencyAndApplyBothPublishedGates()",
+                "void measureNormalizedAllocationForAllSixDeclaredBenchmarks()");
+    }
+
+    private static String sourceSection(String source, String start, String end) {
+        int first = source.indexOf(start);
+        assertTrue(first >= 0, start);
+        int last = source.indexOf(end, first + start.length());
+        assertTrue(last > first, end);
+        return source.substring(first, last);
+    }
+
+    private static void assertLatencyBindings(String latency) {
+        for (String required : List.of(
+                "readTree(POLICY.toFile()).required(\"execution\")",
+                ".forks(execution.required(\"forks\").intValue())",
+                ".warmupIterations(execution.required(\"warmupIterations\").intValue())",
+                ".measurementIterations(execution.required(\"measurementIterations\").intValue())",
+                ".warmupTime(TimeValue.fromString(execution.required(\"warmupTime\").textValue()))",
+                ".measurementTime(TimeValue.fromString(execution.required(\"measurementTime\").textValue()))",
+                ".shouldFailOnError(true)",
+                ".resultFormat(ResultFormatType.JSON).result(raw.toString())",
+                "Files.deleteIfExists(raw)",
+                "new Runner(options.build()).run()")) {
+            assertTrue(latency.contains(required), required);
+        }
+        assertTrue(latency.indexOf("Files.deleteIfExists(raw)") < latency.indexOf("new Runner(options.build()).run()"));
+    }
+
+    private static void assertDecisionBindings(String latency) {
+        for (String required : List.of(
+                "JmhRegressionV3Main.main(new String[]{ROOT.toString(), raw.toString(), POLICY.toString(),",
+                "ROOT.resolve(\"config/quality/jmh-regression-decision-policy-more-warmup-v1.json\")",
+                "JmhPublicationMain.main(new String[]{raw.toString(),",
+                "ROOT.resolve(\"config/quality/jmh-baseline-more-warmup-v1.json\")",
+                "assertAll(\"independent decisions over the original latency measurement\"")) {
+            assertTrue(latency.contains(required), required);
+        }
+        int measurement = latency.indexOf("new Runner(options.build()).run()");
+        assertTrue(measurement >= 0);
+        assertTrue(latency.indexOf("JmhRegressionV3Main.main") > measurement);
+        assertTrue(latency.indexOf("JmhPublicationMain.main") > measurement);
+        assertFalse(latency.contains("ProcessBuilder"));
+        assertFalse(latency.contains(".py"));
+    }
+
+    private static void assertMavenOwner(String pom) {
+        for (String required : List.of(
+                "<id>measure-and-verify-application-benchmarks</id>",
+                "<goals><goal>integration-test</goal><goal>verify</goal></goals>",
+                "<test>de.regelsuche.benchmark.ApplicationBenchmarksIT</test>",
+                "<skipTests>false</skipTests>",
+                "<failIfNoTests>true</failIfNoTests>",
+                "<failIfNoSpecifiedTests>true</failIfNoSpecifiedTests>",
+                "<regelsuche.repositoryRoot>${maven.multiModuleProjectDirectory}</regelsuche.repositoryRoot>",
+                "<regelsuche.jmh.output>${project.build.directory}/reports/jmh</regelsuche.jmh.output>")) {
+            assertTrue(pom.contains(required), required);
+        }
+    }
+
+    private static void assertReplayBeforeMeasurement(String job) {
+        String replay = "mvn --batch-mode --no-transfer-progress -pl regelsuche-quality -Dtest=JmhWarmupMigrationTest,JmhRegressionV3VerifierTest,JmhRegressionV3CliParityTest,JmhPublicationTest,JmhAllocationReportMainTest,SympyFactorizationReportTest verify";
+        String measure = "mvn --batch-mode --no-transfer-progress --fail-at-end -Pjmh-qualification -pl regelsuche-jmh,regelsuche-sympy-jmh -am -DskipTests verify";
+        assertTrue(job.contains("java-version: '25'"));
+        assertTrue(job.contains(replay), replay);
+        assertTrue(job.contains(measure), measure);
+        assertTrue(job.indexOf(replay) < job.indexOf(measure));
+        assertFalse(job.contains("continue-on-error"));
+        assertFalse(job.contains("./gradlew"));
+        assertFalse(job.contains("qualityVerificationPython"));
+        assertFalse(job.contains("scripts/verify-jmh-regression-v3.py"));
+        assertFalse(job.contains("scripts/test-jmh-more-warmup-policy.py"));
     }
 
     private ArrayNode rows(int warmups) throws Exception {
@@ -289,19 +371,9 @@ class JmhWarmupMigrationTest {
         return JSON.readTree(policies.resolve(name + ".json").toFile());
     }
 
-    private String regressionTask() throws Exception { return taskBlock("def verifyJmhRegression ="); }
-
     private static boolean excludesPolicyDirectory(String source) {
         return source.lines().map(String::strip)
                 .anyMatch(line -> line.equals("config") || line.startsWith("config/quality"));
-    }
-
-    private String taskBlock(String marker) throws Exception {
-        String source = Files.readString(root.resolve("gradle/quality-gates.gradle"));
-        int start = source.indexOf(marker);
-        assertTrue(start >= 0, marker);
-        int end = source.indexOf("\ndef ", start + marker.length());
-        return source.substring(start, end < 0 ? source.length() : end);
     }
 
     private static List<String> shellWords(String line) {
