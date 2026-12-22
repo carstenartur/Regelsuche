@@ -23,9 +23,10 @@ def emit(kind, shared):
     vector = kind=='Vector'
     sliced = kind=='Slice'
     name = kind+('Shared' if shared else 'Plain')
+    parent = 'HotKernel' if len(sys.argv)>2 else 'Kernel'
     out = ['package qualification;', 'import jdk.incubator.vector.*;',
            'import static jdk.incubator.vector.VectorOperators.*;',
-           f'final class {name} extends Kernel {{',
+           f'final class {name} extends {parent} {{',
            '    @Override public void encode(byte[][] a, int n) {']
     if sliced or vector:
         stride = '64' if sliced else 'SPECIES.length()'
@@ -82,6 +83,11 @@ def emit(kind, shared):
     (dest/(name+'.java')).write_text('\n'.join(out+['}'])+'\n')
 
 
-for kind in ['Scalar','Slice','Vector']:
-    for shared in (False,True):
-        emit(kind,shared)
+if sys.argv[2:] == ['--vector-only']:
+    emit('Vector',True)
+elif len(sys.argv)==2:
+    for kind in ['Scalar','Slice','Vector']:
+        for shared in (False,True):
+            emit(kind,shared)
+else:
+    raise SystemExit('expected output folder and optional --vector-only')

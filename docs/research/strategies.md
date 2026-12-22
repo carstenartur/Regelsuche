@@ -1944,6 +1944,13 @@ Für stabile, vollständig definierte Zugriffe mit mindestens einer Eingabe kann
 - **Befund.** Im abwechselnden Kontrolllauf mit angepasster Kompilierschwelle und 4 KiB je Teilblock senkte die gemeinsame Auswertung die CPU-Zeit der Vektorvariante gegenüber der ungeteilten Form um 3,9 % auf JDK 25, 4,4 % auf 27 und 13,0 % auf 28 EA. Der Tabellenpfad war im selben Versuch auf 25 und 27 am schnellsten, die Vektorvariante auf 28 EA. Mit regulärer Kompilierung und 20 Sekunden Aufwärmzeit sparte die gemeinsame Vektorauswertung auf 28 EA in zwei Läufen 23,3 % und 22,3 % Zeit gegenüber getrennten Ausdrücken.
 - **Folgerung.** Die Spezialisierungen gelten nur für diese Matrix und das untersuchte Speicherlayout. Vor einer automatischen Auswahl sind Vorbereitungsaufwand, Startverhalten und die Anforderungen an den geprüften Adapter einzubeziehen.
 
+### Amortisation der generierten Vektorschaltung
+
+- **Hypothese.** Eine gespeicherte Java-Klasse spart die erneute Paarsuche und Übersetzung. Ob eine Serie davon profitiert, hängt zusätzlich von der Blockgröße und dem Aufwärmen der JVM ab.
+- **Umsetzungsstand.** Die [JMH-Messung ab dem ersten Aufruf](../../research/benchmarks/backblaze-packed-parity/amortization/factors/phases/variants/execution/payback/README.md) vergleicht den geprüften Tabellenadapter mit der spezialisierten Vektorschaltung bei sechs Teilblockgrößen von 1 KiB bis 1 MiB. Die externe Vorbereitung wird je Serie einmal hinzugerechnet. Die optionale SDK-Regel ParityCalibration nutzt ein lokales Messprofil. Der Versuchsclient prüft die gespeicherte Klasse vor dem Laden.
+- **Befund.** In 17 von 18 kurzen Läufen auf JDK 28 EA lag die Schaltung nach 1 GiB je Teilblock selbst ohne Erzeugungskosten noch zurück. Bei 4 KiB je Teilblock zeigte sie im längeren Lauf mit Neuerzeugung ab 827.392 Aufrufen und beim Neustart mit gespeicherter Klasse ab 557.056 Aufrufen einen durchgängigen Vorsprung. Der Abstand der Messpunkte betrug 8.192 Aufrufe. Je Zustand liegt ein langer Lauf vor.
+- **Folgerung.** Bei unbekannter Nutzung bleibt die direkte Tabelle die Vorgabe. Bei bekannter Serienlänge lokal kalibrieren und vor der Serie entscheiden. Die Klassendatei spart den Compilerlauf, während die JIT-Kompilierung in der neuen JVM erneut anfällt. Getrennte Prozessläufe erlauben keine isolierte Zuschreibung der Differenz an den Dateicache.
+
 ### Wiederverwendung beim Aufbau und beim Kodieren
 
 - **Hypothese.** Ein gemeinsamer Zählbereich pro Aufbau, ein einzelner freier Puffer pro Plan und die Wiederverwendung bereits geprüfter Byteabbildungen können den Aufwand kurzer Serien verringern.

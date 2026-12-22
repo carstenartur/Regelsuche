@@ -1,5 +1,7 @@
 # Executing the Parity Circuit Without Product Tables
 
+Follow-up: [Startup-inclusive crossings, persistent reuse and opt-in selection](payback/README.md).
+
 Does sharing common XOR expressions help when the generated code actually
 executes the gates? Compare plain and shared equations in the same execution
 model. Separately compare the resulting encoders to the current packed path.
