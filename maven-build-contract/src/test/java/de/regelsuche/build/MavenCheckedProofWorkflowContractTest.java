@@ -31,6 +31,7 @@ class MavenCheckedProofWorkflowContractTest {
         assertFalse(proof.has("continue-on-error"));
         List<String> commands = new ArrayList<>();
         boolean retained = false;
+        boolean shared = false;
         for (JsonNode step : proof.path("steps")) {
             assertFalse(step.has("continue-on-error"));
             if (step.has("run") && !List.of("Seed a fresh Maven repository with external dependencies only",
@@ -43,6 +44,17 @@ class MavenCheckedProofWorkflowContractTest {
                     "checked proof authority must reuse the Maven dependency cache");
             }
             if (step.path("uses").asText().startsWith("actions/upload-artifact@")) {
+                if ("pr-proof-${{ github.run_attempt }}".equals(step.at("/with/name").asText())) {
+                    assertTrue(retained);
+                    assertFalse(shared);
+                    assertEquals("github.event_name == 'pull_request' && github.head_ref == 'codex/ci-parallel-evidence'",
+                        step.required("if").asText());
+                    assertEquals("error", step.at("/with/if-no-files-found").asText());
+                    assertEquals(List.of("proof.binding", "regelsuche-proof-tests/target/reports/**",
+                        "regelsuche-proof-tests/target/failsafe-reports/**"), step.at("/with/path").asText().lines().toList());
+                    shared = true;
+                    continue;
+                }
                 assertTrue(step.path("if").asText().contains("always()"));
                 JsonNode artifact = step.required("with");
                 assertEquals("checked-proof-evidence-${{ github.run_id }}-${{ github.run_attempt }}", artifact.required("name").asText());
@@ -54,9 +66,11 @@ class MavenCheckedProofWorkflowContractTest {
                 retained = true;
             }
         }
+        assertTrue(shared);
         assertTrue(retained, "full evidence must survive failed runs");
         assertEquals(List.of("git archive --format=zip --output=/tmp/checked-proof-source.zip HEAD",
-            "mvn --batch-mode --no-transfer-progress -Pchecked-proofs -pl regelsuche-proof-tests -am -DskipTests verify"), commands);
+            "mvn --batch-mode --no-transfer-progress -Pchecked-proofs -pl regelsuche-proof-tests -am -DskipTests verify",
+            "echo \"$GITHUB_SHA $GITHUB_RUN_ID $GITHUB_RUN_ATTEMPT\" > proof.binding"), commands);
         assertFalse(jobs.has("maven-proof-qualification"));
         Path module = root.resolve("regelsuche-proof-tests");
         var registered = Files.readAllLines(module.resolve("src/test/resources/checked-proof-suites.txt")).stream()

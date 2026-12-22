@@ -386,6 +386,21 @@ jobs:
             regelsuche-sympy-jmh/target/failsafe-reports/**
           if-no-files-found: error
 
+      - name: Bind jmh evidence to this PR attempt
+        if: github.event_name == 'pull_request' && github.head_ref == 'codex/ci-parallel-evidence'
+        run: echo "$GITHUB_SHA $GITHUB_RUN_ID $GITHUB_RUN_ATTEMPT" > jmh.binding
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: github.event_name == 'pull_request' && github.head_ref == 'codex/ci-parallel-evidence'
+        with:
+          name: pr-jmh-${{ github.run_attempt }}
+          if-no-files-found: error
+          path: |
+            jmh.binding
+            regelsuche-jmh/target/reports/**
+            regelsuche-jmh/target/failsafe-reports/**
+            regelsuche-sympy-jmh/target/reports/**
+            regelsuche-sympy-jmh/target/failsafe-reports/**
+
   sympy-runtime-verification:
     needs: preflight-contracts
     name: Isolated SymPy runtime authority
@@ -1401,6 +1416,19 @@ jobs:
             regelsuche-proof-tests/target/failsafe-reports/**
           if-no-files-found: error
 
+      - name: Bind proof evidence to this PR attempt
+        if: github.event_name == 'pull_request' && github.head_ref == 'codex/ci-parallel-evidence'
+        run: echo "$GITHUB_SHA $GITHUB_RUN_ID $GITHUB_RUN_ATTEMPT" > proof.binding
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: github.event_name == 'pull_request' && github.head_ref == 'codex/ci-parallel-evidence'
+        with:
+          name: pr-proof-${{ github.run_attempt }}
+          if-no-files-found: error
+          path: |
+            proof.binding
+            regelsuche-proof-tests/target/reports/**
+            regelsuche-proof-tests/target/failsafe-reports/**
+
   native-scalar-reproduction:
     needs: preflight-contracts
     name: Independent clean and pinned scalar reproduction
@@ -1444,6 +1472,246 @@ jobs:
           name: native-scalar-worker-transfer
           path: regelsuche-release/target/surefire-reports/TEST-de.regelsuche.release.NativeScalarWorkerTransferTest.xml
           if-no-files-found: error
+
+  # Paired trial only. The original authorities remain mandatory until parity is established.
+  pr-workers:
+    needs: preflight-contracts
+    strategy:
+      fail-fast: true
+      matrix:
+        lane: [browser, reproduction]
+    if: github.event_name == 'pull_request' && github.head_ref == 'codex/ci-parallel-evidence'
+    runs-on: ubuntu-22.04
+    timeout-minutes: 150
+    env:
+      REGELSUCHE_AUTHORITY_GITHUB_SHA: ${{ github.sha }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with: { fetch-depth: 0 }
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880
+        with: { distribution: temurin, java-version: '25', verify-signature: true, cache: maven }
+      - name: Run pinned browser and screenshot tests
+        if: matrix.lane == 'browser'
+        run: mvn --batch-mode --no-transfer-progress -Pfull -pl regelsuche-browser-tests -am -DskipTests verify
+      - name: Run the original independent source builds and container checks
+        if: matrix.lane == 'reproduction'
+        run: |
+          set -euo pipefail
+          mvn --batch-mode --no-transfer-progress -Pfull -pl regelsuche-quality-aggregate -am \
+            -Dtest=MavenPublicReproductionIT -Dsurefire.failIfNoSpecifiedTests=false \
+            -Dmaven.test.fork.timeout.seconds=7200 -DargLine=--enable-native-access=ALL-UNNAMED \
+            "-Dregelsuche.localRepository=$HOME/.m2/repository" \
+            "-Dregelsuche.mavenHome=$(dirname "$(dirname "$(readlink -f "$(command -v mvn)")")")" test
+      - name: Bind worker to this attempt
+        env:
+          LANE: ${{ matrix.lane }}
+        run: echo "$GITHUB_SHA $GITHUB_RUN_ID $GITHUB_RUN_ATTEMPT" > "$LANE.binding"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: pr-${{ matrix.lane }}-${{ github.run_attempt }}
+          if-no-files-found: error
+          path: |
+            *.binding
+            regelsuche-browser-tests/target/reports/**
+            regelsuche-browser-tests/target/surefire-reports/**
+            regelsuche-browser-tests/target/failsafe-reports/**
+            regelsuche-quality-aggregate/target/reports/maven-public-reproduction/**
+            regelsuche-quality-aggregate/target/surefire-reports/TEST-de.regelsuche.release.MavenPublicReproductionIT.xml
+
+  pr-reactors:
+    needs: [preflight-contracts, pr-workers, jmh-verification, checked-proofs]
+    strategy:
+      fail-fast: true
+      matrix:
+        source: [product, archive]
+    if: github.event_name == 'pull_request' && github.head_ref == 'codex/ci-parallel-evidence'
+    runs-on: ubuntu-22.04
+    timeout-minutes: 150
+    env:
+      AI_KNOWLEDGE_EXTRACTOR_ENABLED: 'true'
+      GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      REGELSUCHE_AUTHORITY_GITHUB_SHA: ${{ github.sha }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with: { fetch-depth: 0 }
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880
+        with: { distribution: temurin, java-version: '25', verify-signature: true, cache: maven }
+      - name: Install independent Maven checkout prerequisites
+        run: |
+          # Chrome is preinstalled by the runner; this checkout installs no Google apt packages.
+          sudo rm -f /etc/apt/sources.list.d/google-chrome.list /etc/apt/sources.list.d/google-chrome.sources
+          # Prefer the official HTTPS archive, but keep the runner's signed Ubuntu
+          # mirror list as a bounded fallback when archive/security HTTPS fails.
+          mirrorlist=/etc/apt/apt-mirrors.txt
+          original_mirrorlist="$(mktemp)"
+          trap 'rm -f "$original_mirrorlist"' EXIT
+          if test -f "$mirrorlist"; then
+            cp "$mirrorlist" "$original_mirrorlist"
+            sudo sed -i 's#http://azure.archive.ubuntu.com/ubuntu#https://archive.ubuntu.com/ubuntu#g' "$mirrorlist"
+          fi
+          # Include Playwright's Chromium dependencies in the same bounded mirror recovery.
+          install_checkout_packages() {
+            local -a apt_options=(-o Acquire::http::Timeout=30 -o Acquire::https::Timeout=30 -o Acquire::Retries=1)
+            sudo apt-get "${apt_options[@]}" update &&
+              sudo apt-get "${apt_options[@]}" install -y --no-install-recommends \
+                patchelf=0.14.3-1 \
+                python3-venv \
+                z3=4.8.12-1 &&
+              mvn --batch-mode --no-transfer-progress \
+                -f playwright-bootstrap/pom.xml \
+                org.codehaus.mojo:exec-maven-plugin:3.5.0:java
+          }
+          if ! install_checkout_packages; then
+            if ! grep -Fq 'http://azure.archive.ubuntu.com/ubuntu' "$original_mirrorlist"; then
+              exit 1
+            fi
+            echo 'Official HTTPS mirror failed; retrying with the original signed Ubuntu mirror list.'
+            sudo cp "$original_mirrorlist" "$mirrorlist"
+            install_checkout_packages
+          fi
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          name: pr-jmh-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/pr-evidence
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          name: pr-proof-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/pr-evidence
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          name: pr-browser-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/pr-evidence
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          name: pr-reproduction-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/pr-evidence
+      - name: Prepare the exact Git-free source archive
+        if: matrix.source == 'archive'
+        id: source_archive
+        run: |
+          set -euo pipefail
+          source_root="$(mktemp -d "${RUNNER_TEMP}/regelsuche-maven-source.XXXXXXXX")"
+          echo "root=$source_root" >> "$GITHUB_OUTPUT"
+          git archive --format=tar HEAD | tar -xf - -C "$source_root"
+          mvn --batch-mode --no-transfer-progress -pl regelsuche-release -am \
+            -Dtest=QualityAcceptancePublicationTest -Dsurefire.failIfNoSpecifiedTests=false \
+            -DdisableXmlReport=true -Dsurefire.useFile=false -Djacoco.skip=true \
+            -Dregelsuche.qualityAcceptance.registerArchive=true \
+            "-Dregelsuche.qualityAcceptance.registration=$source_root/build/authority-evidence/quality-source-tree.json" test
+      - name: Verify source provenance and run the partitioned archive reactor
+        if: matrix.source == 'archive'
+        env:
+          PR_EVIDENCE: ${{ runner.temp }}/pr-evidence
+          REGELSUCHE_SOURCE_ARCHIVE_ROOT: ${{ steps.source_archive.outputs.root }}
+        run: |
+          set -euo pipefail
+          verification_timer=()
+          if command -v /usr/bin/time >/dev/null 2>&1; then
+            verification_timer=(/usr/bin/time -v)
+          else
+            echo 'GNU time unavailable; recording resource snapshots only.'
+          fi
+          java -XshowSettings:vm -version 2>&1 || true
+          free -h || true
+          df -h "${GITHUB_WORKSPACE:-$PWD}" || true
+          trap 'verification_status=$?; free -h || true; df -h "${GITHUB_WORKSPACE:-$PWD}" || true; exit "$verification_status"' EXIT
+          (
+            cd "${REGELSUCHE_SOURCE_ARCHIVE_ROOT:?}"
+            # Supply exact checkout provenance explicitly before any module
+            # that may need the preparation revision performs its tests.
+            export REGELSUCHE_PREPARATION_REVISION="${REGELSUCHE_AUTHORITY_GITHUB_SHA:?}"
+            mvn --batch-mode --no-transfer-progress -pl regelsuche-release -am \
+              -Dtest=QualityAcceptancePublicationTest -Dsurefire.failIfNoSpecifiedTests=false \
+              -Dregelsuche.qualityAcceptance.verifyArchive=true \
+              "-Dregelsuche.qualityAcceptance.revision=$REGELSUCHE_AUTHORITY_GITHUB_SHA" test
+            cp regelsuche-release/target/surefire-reports/TEST-de.regelsuche.release.QualityAcceptancePublicationTest.xml \
+              build/authority-evidence/quality-source-verification.xml
+            "${verification_timer[@]}" mvn --batch-mode --no-transfer-progress -Pfull,pr-evidence verify
+            # Run read-only, fail-closed report checks only AFTER the full
+            # reactor has produced its actual Surefire/Failsafe evidence.
+            # They require executed unit tests in the declared core slice,
+            # real PostgreSQL and Neo4j container suites, and no .git.
+            mvn --batch-mode --no-transfer-progress               -pl maven-build-contract               -Dregelsuche.sourceArchiveMode=true               -Dregelsuche.sourceArchiveContainerMode=true               -DfailIfNoTests=true test
+          )
+      - name: Verify product, Docker and every aggregate gate with fresh worker reports
+        if: matrix.source == 'product'
+        env:
+          PR_EVIDENCE: ${{ runner.temp }}/pr-evidence
+        run: mvn --batch-mode --no-transfer-progress -Pfull,pr-evidence,web-workbench-image,autopilot-container verify
+      - if: matrix.source == 'product'
+        name: Snapshot the original Maven XML for page replay
+        id: full_maven_reports
+        shell: bash
+        run: |
+          shopt -s globstar nullglob
+          report_root="$(mktemp -d "${RUNNER_TEMP}/regelsuche-maven-reports.XXXXXXXX")"
+          reports=(**/target/surefire-reports/TEST-*.xml **/target/failsafe-reports/TEST-*.xml)
+          cp --parents -- "${reports[@]}" "$report_root"
+          echo "root=$report_root" >> "$GITHUB_OUTPUT"
+      - if: matrix.source == 'product'
+        name: Verify executed Web Workbench image tests from the retained Maven XML
+        id: verify_workbench_evidence
+        env:
+          REGELSUCHE_MAVEN_REPORT_ROOT: ${{ steps.full_maven_reports.outputs.root }}
+        run: >-
+          mvn --batch-mode --no-transfer-progress -pl maven-build-contract -Pverify-workbench-report
+          "-Dregelsuche.tests.mavenReportRoot=${REGELSUCHE_MAVEN_REPORT_ROOT:?}" test
+      - if: matrix.source == 'product'
+        name: Replay retained Maven Surefire and Failsafe pages without Gradle inputs
+        env:
+          REGELSUCHE_MAVEN_REPORT_ROOT: ${{ steps.full_maven_reports.outputs.root }}
+        run: >-
+          mvn --batch-mode --no-transfer-progress -pl regelsuche-quality
+          -Dregelsuche.tests.mavenPages=true
+          "-Dregelsuche.tests.mavenReportRoot=${REGELSUCHE_MAVEN_REPORT_ROOT:?}" verify
+      - name: Qualify the pinned CAVA container in the trial
+        if: matrix.source == 'product'
+        run: >-
+          mvn --batch-mode --no-transfer-progress -pl maven-build-contract
+          -Pcava-qualification "-Dregelsuche.cava.revision=${REGELSUCHE_AUTHORITY_GITHUB_SHA:?}" test
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always() && !cancelled()
+        with:
+          name: trial-${{ matrix.source }}-${{ github.run_attempt }}
+          if-no-files-found: error
+          path: |
+            ${{ steps.full_maven_reports.outputs.root || steps.source_archive.outputs.root }}/**/target/surefire-reports/TEST-*.xml
+            ${{ steps.full_maven_reports.outputs.root || steps.source_archive.outputs.root }}/**/target/failsafe-reports/TEST-*.xml
+      # Keep coverage separate so upload-artifact preserves module/target at the XML root.
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always() && !cancelled()
+        with:
+          name: trial-coverage-${{ matrix.source }}-${{ github.run_attempt }}
+          if-no-files-found: error
+          path: |
+            ${{ steps.source_archive.outputs.root || github.workspace }}/**/target/site/jacoco/jacoco.xml
+            ${{ steps.source_archive.outputs.root || github.workspace }}/regelsuche-quality-aggregate/target/reports/coverage/**
+
+  pr-parity:
+    needs: [pr-reactors, maven-product-verification, maven-git-free-verification]
+    if: github.event_name == 'pull_request' && github.head_ref == 'codex/ci-parallel-evidence'
+    runs-on: ubuntu-22.04
+    timeout-minutes: 20
+    strategy:
+      fail-fast: true
+      matrix:
+        source: [product, archive]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880
+        with: { distribution: temurin, java-version: '25', verify-signature: true, cache: maven }
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          name: ${{ matrix.source == 'product' && 'maven-full-reactor-verification' || 'git-free-maven-verification' }}
+          path: ${{ runner.temp }}/comparison/control
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          name: trial-${{ matrix.source }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/comparison/trial
+      - name: Require each successful control test in the trial
+        run: >-
+          mvn --batch-mode --no-transfer-progress -pl maven-build-contract
+          -Dtest=PrReportParityIT "-Dregelsuche.pr.inputs=$RUNNER_TEMP/comparison" test
 
   verification:
     name: ${{ github.event_name == 'create' && 'Showcase train-freeze authority v1' || 'Checkout-local ciCheck' }}
