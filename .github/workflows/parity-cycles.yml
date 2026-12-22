@@ -1,7 +1,7 @@
 name: Parity hardware counters
 on:
-  push:
-    branches: [research/parity-break-even]
+  pull_request:
+    branches: [main]
     paths:
       - '.github/workflows/parity-cycles.yml'
       - 'research/benchmarks/backblaze-packed-parity/amortization/factors/phases/variants/execution/payback/repeat/hosted.sh'
@@ -10,6 +10,7 @@ permissions:
   contents: read
 jobs:
   counters:
+    if: github.event_name == 'workflow_dispatch' || (github.event.pull_request.number == 1785 && github.event.pull_request.head.repo.full_name == github.repository)
     strategy:
       fail-fast: false
       matrix:
