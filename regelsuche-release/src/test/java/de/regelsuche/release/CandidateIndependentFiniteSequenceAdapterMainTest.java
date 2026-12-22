@@ -8,9 +8,11 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.StandardCopyOption;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
@@ -39,6 +41,7 @@ class CandidateIndependentFiniteSequenceAdapterMainTest {
         assertFalse(result.path("uniqueInfiniteContinuationClaimAuthorized")
             .asBoolean(true));
         assertFalse(result.path("publicationAuthorized").asBoolean(true));
+        retainMavenReplay(first, second);
     }
 
     @Test
@@ -79,6 +82,31 @@ class CandidateIndependentFiniteSequenceAdapterMainTest {
             IllegalArgumentException.class,
             () -> run(temporaryDirectory.resolve("rejected/run.json"), manipulated));
         assertTrue(failure.getMessage().contains("contentHash mismatch"));
+    }
+
+    // Reuse the two already executed characterization runs. The full Maven
+    // verifier consumes these files, rather than evaluating the corpus again.
+    private static void retainMavenReplay(Path first, Path second) throws IOException {
+        String configured = System.getProperty("regelsuche.finiteSequenceReplayDirectory");
+        if (configured == null) {
+            return; // Retain the existing Gradle characterization behavior.
+        }
+        if (configured.isBlank()) {
+            throw new IOException("Empty Maven finite-sequence replay directory");
+        }
+        Path directory = Path.of(configured).toAbsolutePath().normalize();
+        retainReplayFile(first, directory.resolve("first/run.json"));
+        retainReplayFile(second, directory.resolve("second/run.json"));
+    }
+
+    private static void retainReplayFile(Path source, Path target) throws IOException {
+        for (Path current = target; current != null; current = current.getParent()) {
+            if (Files.isSymbolicLink(current)) {
+                throw new IOException("Symbolic finite-sequence replay path: " + current);
+            }
+        }
+        Files.createDirectories(target.getParent());
+        Files.copy(source, target, StandardCopyOption.REPLACE_EXISTING);
     }
 
     private static void run(Path output, Path profile) throws Exception {
