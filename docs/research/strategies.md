@@ -232,6 +232,17 @@ beschreiben die Herkunft; sie begründen keinen weiteren allgemeinen Ausbau.
 - [`ProjectedResponseCandidatesTest.java`](../../regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/ProjectedResponseCandidatesTest.java#L12) <!-- strategy-code: regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/ProjectedResponseCandidatesTest.java | class ProjectedResponseCandidatesTest { -->
 - [`ProjectedResponseDiscoveryTest.java`](../../regelsuche-discovery-sdk/src/test/java/de/regelsuche/sdk/discovery/ProjectedResponseDiscoveryTest.java#L14) <!-- strategy-code: regelsuche-discovery-sdk/src/test/java/de/regelsuche/sdk/discovery/ProjectedResponseDiscoveryTest.java | class ProjectedResponseDiscoveryTest { -->
 
+## Rückwärtssuche mit indizierten Teilausdrücken
+
+- **Hypothese.** Bei 423 von 424 historischen Fehlschlägen fehlt ein externer Treffer in der Rangliste. Über Umkehroperationen erschlossene Teilausdrücke könnten diese Lücke verkleinern. Quotienten von Differenzen erlauben die Suche nach unbekannten Faktoren und Verschiebungen.
+- **Umsetzungsstand.** `AdaptivePortfolio.reversible` kombiniert numerisch indizierte Paare mit Rückwärtsschritten und prüft Vorschläge vorwärts auf allen Anpassungspunkten. Die Suche erhält innerhalb des rekursiven Budgets höchstens 4 % des Erzeugungslimits. Davon sind fünf Achtel für die ursprüngliche Suche vorgesehen.
+- **Befund.** Der [erste Stand](reversible-join-20261221/README.md) erreicht 38 statt 20 von 444 historischen Treffern, verliert aber drei frühere logarithmische Nennerketten. Die [neue Verteilung und affine Suche](affine-join-20261221/README.md) stellen diese drei Treffer wieder her. Historisch bleibt es bei 38. Auf 60 neuen Aufgaben gelingen mit dem affinen Schritt 48 und ohne ihn 46 Treffer.
+- **Folgerung.** Optional weiterführen. Den Vorteil bei freien Parametern getrennt vom historischen Ergebnis bewerten. Messrauschen und ungünstige Stützpunkte können die Zuordnung verhindern.
+
+- [`AdaptivePortfolio.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/AdaptivePortfolio.java#L32) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/AdaptivePortfolio.java | public static AdaptivePortfolio reversible(JointBlockCandidates learned, Map<String,ResidualBlocks.Rule> sources) { -->
+- [`ReversibleJoin.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/ReversibleJoin.java#L14) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/ReversibleJoin.java | final class ReversibleJoin { -->
+- [`ReversibleJoinTest.java`](../../regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/ReversibleJoinTest.java#L10) <!-- strategy-code: regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/ReversibleJoinTest.java | class ReversibleJoinTest { -->
+
 ## Signalabhängige Budgetverteilung
 
 - **Hypothese.** Eine Vorprüfung der Messwerte kann die Nachteile einer pauschalen Kürzung der Nennersuche vermeiden und dennoch Schwingungen und umkehrbare Verkettungen erkennen.
@@ -239,7 +250,7 @@ beschreiben die Herkunft; sie begründen keinen weiteren allgemeinen Ausbau.
 - **Befund.** Im [Paarvergleich](signal-allocation-20261221/README.md) erreicht die adaptive Variante auf den 444 historischen Aufgaben wieder 20 Treffer gegenüber 19 mit fester Reservierung und 20 in der Referenz. Auf den 192 bekannten synthetischen Fällen erreicht sie 109 gegenüber 79 mit Restbudget und 38 in der Referenz.
 - **Folgerung.** Als Option für gemischte Aufgaben erproben. Kein Wechsel der Standardstrategie. Messaufwand und Fehler bei verrauschten Daten gesondert beachten.
 
-- [`AdaptivePortfolio.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/AdaptivePortfolio.java#L31) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/AdaptivePortfolio.java | public static AdaptivePortfolio signalAware(JointBlockCandidates learned, Map<String,ResidualBlocks.Rule> sources) { -->
+- [`AdaptivePortfolio.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/AdaptivePortfolio.java#L39) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/AdaptivePortfolio.java | public static AdaptivePortfolio signalAware(JointBlockCandidates learned, Map<String,ResidualBlocks.Rule> sources) { -->
 - [`SignalAllocation.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/SignalAllocation.java#L8) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/SignalAllocation.java | record SignalAllocation(long spent, long reserve, int crossings, ScientificFormula exact) { -->
 - [`SignalAllocationTest.java`](../../regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/SignalAllocationTest.java#L9) <!-- strategy-code: regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/SignalAllocationTest.java | class SignalAllocationTest { -->
 
