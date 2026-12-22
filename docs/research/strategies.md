@@ -3254,3 +3254,10 @@ Der [Abgleich mit veröffentlichten Definitionen](tm-oeis/definition-replay/READ
 - **Umsetzungsstand.** Die Option --distance im CAVA-Versuch untersucht Paarungen und bis zu drei multiplikative Restvariablen auf Trainingszeilen.
 - **Befund.** Auf 133 PMLB-Datensätzen steigt die Zahl der Testwerte R² > 0,99 von 115 auf 116 ohne Rauschen und von 100 auf 102 mit einem Prozent Zielrauschen. [Ergebnisse und Einschränkungen](qualification-20261222/README.md).
 - **Folgerung.** Zunächst als getrennte Forschungsoption behandeln. Die beiden verbesserten Aufgaben haben das Verfahren motiviert.
+
+## Auswahl und Vereinfachung beim ERBench-Export
+
+- **Hypothese.** Numerisch fast identische Literale und unnötige Beträge erschweren die symbolische Anerkennung. Bei instabiler Extrapolation kann eine bereits berechnete Alternative helfen.
+- **Umsetzungsstand.** Der [Exporter](qualification-20261222/README.md#geprüfter-export-aus-der-java-rangliste) prüft die Rangliste und bindet Änderungen an die Java-Vorhersage. Vorzeichenannahmen sind optional und werden gesondert dokumentiert.
+- **Befund.** Im [öffentlichen Vorversuch](qualification-20261222/README.md#ausgangsversuch-mit-eingefrorenen-vorschlägen) mit 1.065 Familien stieg die Zahl symbolischer Treffer bei gleichen Kandidaten von 78 auf 88, mit Vorzeichenannahmen auf 117. Die letzten 297 Familien zeigten acht weitere symbolische Treffer gegenüber der Ausgangswahl und gleich viele Extremfehler.
+- **Folgerung.** Die Rangliste ohne Vorzeichenannahmen als Standard verwenden. Für eine Wettbewerbsempfehlung die Annahmen an neuen Ziehungen und die numerische Konsistenz gegen die abgegebenen Formeln prüfen.

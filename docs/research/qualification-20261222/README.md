@@ -45,3 +45,35 @@ Mit --distance erreichen 102/119 und 14/14 den Grenzwert ohne Rauschen. Mit Ziel
 Zum Wiederholen die Python-Dateien im Versuchsordner ablegen und python cava.py --distance 0.01 datasets/*.tsv.gz starten. Für weitere Aufteilungen --seed 20261223 bis 20261227 verwenden und getrennte Ausgabeordner nutzen. check_distance.py und controls.py prüfen die Paarbildung und die synthetischen Kontrollen. Die Eingabespalten sind nur bis Breite neun Teil dieser Zusatzsuche. Für größere Eingaben verbleibt das Modell der Java-Suche.
 
 87 ausgewählte Maven-Tests liefen mit Java 25 ohne Fehler oder Auslassungen. Der unveränderte Layoutprüfer des Veranstalters bestätigt das Layout der bereits vorhandenen Methode. Eine Aufnahme des Forschungsprofils wurde nicht beantragt.
+
+## Geprüfter Export aus der Java-Rangliste
+
+Die lokale Abgabe verwendet standardmäßig `--export stable`. Das bisherige Einzelmodell und der historische Medianversuch bleiben mit `--export legacy` verfügbar. Der normale Java-Aufruf ohne Argument behält sein zweispaltiges Ausgabeformat. Nur `Fit --candidates` übergibt zusätzlich die Prüfsumme der Trainingsmatrix, den ausgewählten Vorschlag, den ursprünglichen Vorschlag und höchstens acht weitere Modelle samt Java-Vorhersagen. Doppelte Ausdrücke entfallen. Kein weiterer Suchlauf ist nötig.
+
+Nach dem Aufbau mit `run-profile.sh` im selben Arbeitsverzeichnis den Klassenpfad und den Python-Pfad erneut setzen. Die folgenden Befehle setzen den absoluten Checkout-Pfad in der Umgebungsvariable REPO voraus.
+
+```bash
+export CP="$PWD/classes"
+for m in core measurement-core validation egraph search math-algorithms; do
+    CP="$CP:$REPO/regelsuche-$m/target/classes"
+done
+export PYTHONPATH="$REPO/scripts/erbench"
+python -m unittest -v test_export_selection
+python check_submission.py
+python submit22.py tasks.json answer.json --export stable --audit decisions.json
+python submit22.py tasks.json guarded.json --export guarded --audit sign-decisions.json
+```
+
+Die Dateien bleiben lokal. Das Antwortformat enthält nur die Kennung und die geordneten Formeln. Das separate Prüfprotokoll enthält je Aufgabe die Matrixprüfsumme, den Rang in der deduplizierten Auswahl, Änderungen und gegebenenfalls Vorzeichenannahmen. Ein abgebrochener Java-Aufruf, eine fremde Prüfsumme oder ein unvollständiger Vorhersagevektor beendet die Verarbeitung vor dem Schreiben der Abgabe.
+
+- `original` wählt den ersten Kandidaten, dessen direkte und symbolisch normalisierte Auswertung an allen Trainingspunkten zur Java-Vorhersage passt. Die Toleranz beträgt `1e-8 + 1e-6 * abs(native)`. Nur wenn die vollständige Liste keinen gültigen Ausdruck enthält, wird der Trainingsmedian mit Rang −1 vermerkt.
+- `stable` prüft verschobene und neu kombinierte Eingaben. Bei nichtendlichen Vorhersagen oder sehr großen Ausschlägen eines ungenauen Modells kann ein vorhandener anderer Kandidat gewählt werden. Eine reelle Fortsetzung einer gebrochenen Potenz wird als Modelländerung protokolliert. Kürzere Zahlen und Ausdrücke müssen auf Trainings- und Prüfpunkten bestehen. Nach der Änderung müssen beide Auswertungen zum selben Java-Modell passen. Geht ein vollständiger Trainingstreffer verloren, bleibt die Ausgangsformel erhalten.
+- `guarded` darf zusätzlich bei einer relativen Abweichung bis 10⁻¹² für direkte Eingaben in Logarithmus und Quadratwurzel ein Vorzeichen annehmen. Mindestens fünf unterschiedliche Beobachtungen müssen dasselbe strikte Vorzeichen besitzen. Der kleinste Betrag muss das 1,25-Fache der Spannweite übersteigen. Das ist eine Hypothese, die außerhalb des beobachteten Bereichs falsch sein kann. Daher ist das Prüfprotokoll für diesen CLI-Modus erforderlich.
+
+### Ausgangsversuch mit eingefrorenen Vorschlägen
+
+Im öffentlichen Vorversuch stieg die symbolische Recovery bei denselben Ranglisten über 1.065 Familien von 78 auf 88 ohne und 117 mit Vorzeichenannahmen. Die numerischen Treffer stiegen von 308 auf 310, die Extremfehler sanken von 41 auf 36. 768 Fälle dienten der Entwicklung. Auf den letzten 297 Familien waren es 18, 21 und 26 symbolische Treffer. Die 83 numerischen Treffer und 11 Extremfehler blieben gleich. Neue Messungen sind erforderlich, um die Übertragbarkeit auf andere Ziehungen zu bestimmen.
+
+Die Implementierung in [export_selection.py](../../../scripts/erbench/export_selection.py) prüft nun jede Änderung gegen genau den zugehörigen nativen Vektor und lässt einen erforderlichen Median unverändert. Die [Regressionstests](../../../scripts/erbench/test_export_selection.py) verwenden nur synthetische Eingaben. Die symbolischen Vergleichswerte sind lokale Ergebnisse des [öffentlichen Auswerters](https://huggingface.co/datasets/EquationDiscovery/Equation_Recovery_Benchmark/blob/95bf15c27de68c3f170ca6140d2e4a811c60344f/src/metrics.py). Sie lassen keine direkte Hochrechnung auf eine offizielle Abgabe zu.
+
+Implementierung und Versuche mit OpenAI Codex.
