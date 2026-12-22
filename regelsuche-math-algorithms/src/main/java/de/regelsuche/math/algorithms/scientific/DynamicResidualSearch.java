@@ -65,7 +65,7 @@ public final class DynamicResidualSearch {
             if (prefix.length < Math.max(6, filter.length+2) || prefix.length >= input.length
                     || (library == Library.EXTENDED_LINEAR && prefix.length < filter.length+5+variant)
                     || !finite(prefix) || !finite(input)) throw new IllegalArgumentException("invalid initialization");
-            double[] baseline = base.simulate(input.clone(), prefix.clone());
+            double[] baseline = base.simulate(input.clone(), prefix.clone()).clone();
             if (baseline.length != input.length) throw new IllegalArgumentException("prediction length");
             if (variant < 0) {
                 System.arraycopy(prefix, 0, baseline, 0, prefix.length);
@@ -142,7 +142,7 @@ public final class DynamicResidualSearch {
             int available = s.input.length-budget.prefix-1;
             int count = Math.min(quota, available);
             if (count < 1) throw new IllegalArgumentException("insufficient observations");
-            double[] baseline = base.simulate(s.input.clone(), Arrays.copyOf(s.output, budget.prefix));
+            double[] baseline = base.simulate(s.input.clone(), Arrays.copyOf(s.output, budget.prefix)).clone();
             if (baseline.length != s.input.length || !finite(baseline)) return new Row[0];
             for (int i = 0; i < count; i++) {
                 int t = budget.prefix+1+(int)((long)i*available/count);

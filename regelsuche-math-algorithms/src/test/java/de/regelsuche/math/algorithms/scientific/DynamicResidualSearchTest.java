@@ -100,4 +100,22 @@ class DynamicResidualSearchTest {
             assertEquals(1/(2.4+0.9*Math.sin(t)),hit.formula().applyAsDouble(new double[]{t}),0.005);
         }
     }
+
+    @Test void reusedPredictionBufferCannotOverwriteEarlierResults() {
+        var buffer = new double[600];
+        Predictor shared = (input, prefix) -> {
+            Arrays.fill(buffer, 0);
+            return buffer;
+        };
+        var flat = new Series(new double[600], new double[600]);
+        var model = DynamicResidualSearch.select(shared,List.of(flat),List.of(flat),BUDGET,Library.LINEAR)
+                .orElseThrow().model();
+        assertEquals(-1,model.variant());
+        double[] prefix = new double[16];
+        prefix[0] = 3;
+        var first = model.simulate(flat.input(),prefix);
+        assertEquals(0, buffer[0]);
+        model.simulate(flat.input(),new double[16]);
+        assertEquals(3,first[0]);
+    }
 }

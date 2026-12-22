@@ -28,6 +28,40 @@ public final class AdaptivePortfolio implements EquationCandidateProvider {
     private boolean signalAware;
     private boolean reversible;
     private boolean robust;
+    private boolean sparse;
+    private long sparseSpent;
+    private ScientificFormula discovered;
+
+    /** Share the joint screening allowance for fitting-only sparse identities. */
+    public static AdaptivePortfolio sparse(JointBlockCandidates learned, Map<String,ResidualBlocks.Rule> sources) {
+        var portfolio=robust(learned,sources);
+        portfolio.sparse=true;
+        return portfolio;
+    }
+
+    public Optional<ScientificFormula> sparseProposal() { return Optional.ofNullable(discovered); }
+    public long sparseWork() { return sparseSpent; }
+
+    /** Compare a fitted sparse candidate in relative units when the ordinary
+     * absolute tolerance would mark even the zero function as a complete fit. */
+    public TailSelection selectSparse(EquationSearchResult result,double[][] x,double[] y) {
+        var base=TailSelection.select(result,x,y,row->true);
+        var candidate=originals.get(discovered);
+        if (!sparse || candidate==null || candidate==base.selected()
+                || base.checks()+2L*y.length>100_000
+                || !java.util.Arrays.stream(y).allMatch(v->Math.abs(v)<1e-10)
+                || result.ranked().stream().noneMatch(r->r.model()==candidate)) return base;
+        int checks=base.checks();
+        boolean exact=true, previous=true;
+        for (int i=0;i<y.length;i++) {
+            double tolerance=1e-9*Math.abs(y[i])+1e-300;
+            exact &= Math.abs(candidate.predict(x[i])-y[i])<=tolerance;
+            previous &= Math.abs(base.selected().predict(x[i])-y[i])<=tolerance;
+            checks+=2;
+        }
+        return new TailSelection(base.original(),exact && !previous ? candidate : base.selected(),
+                checks,base.inspected()+1,base.warning());
+    }
 
     /** Opt in to noisy inverse proposals inside the existing generation grant. */
     public static AdaptivePortfolio robust(JointBlockCandidates learned, Map<String,ResidualBlocks.Rule> sources) {
@@ -130,12 +164,22 @@ public final class AdaptivePortfolio implements EquationCandidateProvider {
         used+=blocks.used();
         long prefix=blocks.used();
         counters.put("grammar",used);
-        long joint=units/4;
+        if (sparse && !deadline.stopRequested()) {
+            long available=Math.max(0,units-used);
+            // Tiny responses need a second pass in rescaled coordinates.
+            boolean damped=java.util.Arrays.stream(c.targets()).allMatch(y->Math.abs(y)<1e-10);
+            var generator=new SparseEnvelope(c,Math.min(damped ? units/8 : units/12,available),deadline);
+            discovered=generator.search();
+            used+=generator.spent();
+            sparseSpent=generator.spent();
+        }
+        long joint=units/4-sparseSpent;
         long before=used;
         run(new PhaseBlockCandidates(),c,Math.min(joint,240_000),deadline);
         blocks.screen(joint-(used-before));
         used+=blocks.used()-prefix;
-        counters.put("joint",used-before);
+        // Keep stage totals additive even when the optional sparse pass shares this grant.
+        counters.put("joint",used-before+sparseSpent);
         counters.put("screened",(long)blocks.screens());
         var stages=List.<EquationCandidateProvider>of(new StructureReconstructionCandidates(),
                 new RecursiveStructureCandidates(),NestedDecompositionCandidates.guarded(),
@@ -143,7 +187,7 @@ public final class AdaptivePortfolio implements EquationCandidateProvider {
                 new RecursiveDenominatorCandidates(),new InverseTreeCandidates(),
                 new AdaptiveInverseCandidates(),new AdaptiveBranchCandidates());
         // Compute transferable work before charging the independent signal probe.
-        long slack=transfer ? units/20+joint-used : 0;
+        long slack=transfer ? units/20+joint+sparseSpent-used : 0;
         // Protect a slice for composition even when the denominator stages saturate.
         long reserve=reserveComposition ? units*9/100 : 0;
         long margin=units/200;
@@ -220,6 +264,7 @@ public final class AdaptivePortfolio implements EquationCandidateProvider {
             counters.put("sharedProposals",(long)added.size());
         }
         completeSearch(c,units,deadline,margin,reserve,early);
+        if (discovered!=null) append("sparse_envelope",List.of(discovered));
         counters.put("proposed",(long)proposals.size());
         String status=deadline.stopRequested() ? deadline.termination().name() : "COMPLETED";
         return new Generation(proposals,Optional.of(new EquationGenerationEvidence(id(),"adaptive/v1",status,
