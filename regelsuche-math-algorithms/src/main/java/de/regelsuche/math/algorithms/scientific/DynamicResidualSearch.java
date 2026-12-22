@@ -35,7 +35,7 @@ public final class DynamicResidualSearch {
         }
     }
 
-    public enum Library { LINEAR, NONLINEAR, EXTENDED_LINEAR }
+    public enum Library { LINEAR, NONLINEAR, EXTENDED_LINEAR, ROBUST_NONLINEAR }
 
     public record Selection(Model model, double validationRmse, double spectralRmse,
                             int attempted, int rejected, int fitRows) {}
@@ -177,7 +177,8 @@ public final class DynamicResidualSearch {
             for (int j = 0; j < features.length; j++) columns[j][i] = features[j];
             y[i] = observed[t]-row.baseline[t];
         }
-        double[] w = CenteredLeastSquares.solve(columns, y, false);
+        double[] w = library == Library.ROBUST_NONLINEAR
+                ? robustFit(columns, y, h.length + 3) : CenteredLeastSquares.solve(columns, y, false);
         if (w == null || !finite(w) || Math.abs(w[h.length+3]) >= 1) return null;
         return new Model(base, h, w, variant, library);
     }
@@ -254,5 +255,43 @@ public final class DynamicResidualSearch {
         }
         return winner == null ? Optional.empty() : Optional.of(new Selection(winner, best.time,
                 best.spectrum, budget.trials+1, rejected, rows.length));
+    }
+
+    /** Three IRLS steps. Also cap the leverage of the lagged measured error.
+     * Each QR call destroys its input, so start from the original rows each time. */
+    private static double[] robustFit(double[][] columns, double[] target, int lag) {
+        int n = target.length;
+        double[] residual = new double[n];
+        double[] weight = new double[n];
+        double lagScale = 6 * medianMagnitude(columns[lag]);
+        double[] w = null;
+        for (int pass = 0; pass <= 3; pass++) {
+            double threshold = 2 * medianMagnitude(residual);
+            double[][] design = new double[columns.length][n];
+            double[] response = new double[n];
+            for (int i = 0; i < n; i++) {
+                double previous = Math.abs(columns[lag][i]);
+                double leverage = previous > lagScale ? lagScale / previous : 1;
+                double error = Math.abs(residual[i]);
+                weight[i] = leverage * (error > threshold ? Math.sqrt(threshold / error) : 1);
+                response[i] = target[i] * weight[i];
+                for (int j = 0; j < columns.length; j++) design[j][i] = columns[j][i] * weight[i];
+            }
+            w = CenteredLeastSquares.solve(design, response, false);
+            if (w == null || !finite(w)) return null;
+            System.arraycopy(target, 0, residual, 0, n);
+            for (int j = 0; j < columns.length; j++) {
+                for (int i = 0; i < n; i++) residual[i] -= w[j] * columns[j][i];
+            }
+            if (!finite(residual)) return null;
+        }
+        return w;
+    }
+
+    private static double medianMagnitude(double[] values) {
+        double[] sorted = values.clone();
+        for (int i = 0; i < sorted.length; i++) sorted[i] = Math.abs(sorted[i]);
+        Arrays.sort(sorted);
+        return Math.max(Math.ulp(sorted[sorted.length - 1]), sorted[sorted.length / 2]);
     }
 }

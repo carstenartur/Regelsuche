@@ -53,9 +53,9 @@ public final class ScientificFormulaFit {
     public static StructuralAssessment assessStructure(ScientificFormula proposal, int featureCount,
                                                        int observationCount, EquationCandidateBudget budget) {
         Objects.requireNonNull(budget, "budget");
-        if (featureCount < 1 || featureCount > 8 || observationCount < 2
+        if (featureCount < 1 || featureCount > ScientificFormula.MAX_INPUTS || observationCount < 2
                 || observationCount > ScientificEquationSearch.MAX_SAMPLED_ROWS) {
-            throw new IllegalArgumentException("expected one to eight features and 2 to 1024 observations");
+            throw new IllegalArgumentException("expected one to sixteen features and 2 to 1024 observations");
         }
         return prepare(proposal, featureCount, observationCount, budget).assessment();
     }
@@ -242,7 +242,7 @@ public final class ScientificFormulaFit {
     }
 
     private static Node compile(Expr tree, List<Double> parameters, boolean fixed) {
-        if (tree instanceof VariableExpr variable) return new Node(null, variable.name().charAt(1) - '0', 0, -1, null, null, 1);
+        if (tree instanceof VariableExpr variable) return new Node(null, Integer.parseInt(variable.name().substring(1)), 0, -1, null, null, 1);
         var function = (FunctionExpr) tree;
         if (ScientificFormula.isLiteral(function)) {
             double value = ScientificFormula.literalValue(function);

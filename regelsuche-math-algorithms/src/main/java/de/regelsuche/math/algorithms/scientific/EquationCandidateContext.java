@@ -30,8 +30,8 @@ public record EquationCandidateContext(double[][] measurements, double[] targets
         Objects.requireNonNull(x, "measurements");
         Objects.requireNonNull(y, "targets");
         if (x.length < 2 || x.length > ScientificEquationSearch.MAX_SAMPLED_ROWS || x.length != y.length
-                || x[0] == null || x[0].length < 1 || x[0].length > 8) {
-            throw new IllegalArgumentException("expected 2 to 1024 fitting rows with one to eight columns");
+                || x[0] == null || x[0].length < 1 || x[0].length > ScientificFormula.MAX_INPUTS) {
+            throw new IllegalArgumentException("expected 2 to 1024 fitting rows with one to sixteen columns");
         }
         int columns = x[0].length;
         for (int i = 0; i < x.length; i++) {
