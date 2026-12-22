@@ -75,4 +75,27 @@ git -C "$work/bb" checkout -q --detach FETCH_HEAD
 bash ../../../../longrun/prepare.sh "$work/bb" "$lib" "$work/base"
 bash ../../build.sh "$work/base" "$lib" "$work/fixed"
 export CPUS=$(python3 -c 'import os; print(",".join(map(str, sorted(os.sched_getaffinity(0))[:2])))')
+# perf 7 ARM can fail resolving its implicit Default group (#slots).
+# Give only eventless stat probes a real event. Explicit JMH lists pass through.
+export REAL_PERF=$(command -v perf)
+mkdir "$work/bin"
+cat > "$work/bin/perf" <<'WRAPPER'
+#!/usr/bin/env bash
+set -eu
+if [[ $1 == stat && " $* " != *" -e "* && " $* " != *" --event "* ]]; then
+  shift
+  exec "$REAL_PERF" stat -e cycles:u "$@"
+fi
+exec "$REAL_PERF" "$@"
+WRAPPER
+chmod +x "$work/bin/perf"
+export PATH="$work/bin:$PATH"
+perf stat -- true
 BYTES=4096 bash perfnorm.sh "$work/base" "$lib" "$work/fixed" "$out/jmh"
+
+python3 - "$out/jmh/perfnorm.json" <<'PYOUT'
+import json,sys
+for r in json.load(open(sys.argv[1])):
+    for k,m in [('wall',r['primaryMetric']),*r['secondaryMetrics'].items()]:
+        print('RESULT',r['params']['variant'],k,m['scoreUnit'],json.dumps(m.get('rawData',[]),separators=(',',':')))
+PYOUT
