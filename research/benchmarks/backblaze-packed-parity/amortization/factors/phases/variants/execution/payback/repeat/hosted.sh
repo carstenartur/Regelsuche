@@ -18,7 +18,7 @@ if [[ $1 == probe ]]; then
   if ! perf --version; then
     sudo apt-get -qq update
     sudo apt-get -qq install -y --no-install-recommends linux-tools-generic
-    bin=$(find /usr/lib/linux-tools -name perf -type f | sort -V | tail -1)
+    bin=$(find -L /usr/lib/linux-tools* -name perf -type f | sort -V | tail -1)
     test -x "$bin"
     dirname "$bin" >> "$GITHUB_PATH"
     export PATH="$(dirname "$bin"):$PATH"
@@ -28,9 +28,11 @@ if [[ $1 == probe ]]; then
   if ! perf stat -e cycles:u -- true 2>"$out/unprivileged.txt"; then
     cat "$out/unprivileged.txt"
     src=$(command -v perf)
+    file -L "$src"
     if ! file -L "$src" | grep -q ELF; then
-      src=$(find /usr/lib/linux-tools -type f -name perf | sort -V | tail -1)
+      src=$(find -L /usr/lib/linux-tools* -type f -name perf | sort -V | tail -1)
     fi
+    echo "Using system perf binary $src"
     test -x "$src"
     install -d -m 700 "$RUNNER_TEMP/pmu-bin"
     exe="$RUNNER_TEMP/pmu-bin/perf"
