@@ -36,6 +36,7 @@
         <executions><execution><id>clear-frozen-finite-sequence-replay</id><phase>initialize</phase><goals><goal>clean</goal></goals>
           <configuration><excludeDefaultDirectories>true</excludeDefaultDirectories><filesets>
             <fileset><directory>${project.build.directory}/reports/frozen-finite-sequence-replay</directory><followSymlinks>false</followSymlinks></fileset>
+            <fileset><directory>${project.build.directory}/reports/frozen-linear-recurrence-replay</directory><followSymlinks>false</followSymlinks></fileset>
           </filesets></configuration>
         </execution></executions>
       </plugin>
@@ -68,6 +69,7 @@
           <systemPropertyVariables>
             <regelsuche.mavenHome>${maven.home}</regelsuche.mavenHome>
             <regelsuche.finiteSequenceReplayDirectory>${project.build.directory}/reports/frozen-finite-sequence-replay</regelsuche.finiteSequenceReplayDirectory>
+            <regelsuche.linearRecurrenceReplayDirectory>${project.build.directory}/reports/frozen-linear-recurrence-replay</regelsuche.linearRecurrenceReplayDirectory>
           </systemPropertyVariables>
         </configuration>
       </plugin>

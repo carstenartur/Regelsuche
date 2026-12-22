@@ -33,16 +33,20 @@ class MavenScriptEvidenceIT {
     static final String OUTPUT = "regelsuche-quality-aggregate/target/reports/maven-script-verification";
     static final String FINITE_SEQUENCE_REPLAY =
         "regelsuche-release/target/reports/frozen-finite-sequence-replay";
+    static final String LINEAR_RECURRENCE_REPLAY =
+        "regelsuche-release/target/reports/frozen-linear-recurrence-replay";
     private static final String FINITE_SEQUENCE_CORPUS =
         "research/benchmarks/candidate-independent";
-    private static final List<String> FINITE_SEQUENCE_INPUTS = List.of(
+    private static final List<String> FROZEN_ADAPTER_INPUTS = List.of(
         FINITE_SEQUENCE_CORPUS + "/benchmark-source.json",
         FINITE_SEQUENCE_CORPUS + "/case-corpus.json",
         FINITE_SEQUENCE_CORPUS + "/finite-sequence-candidate-forms.json",
         FINITE_SEQUENCE_CORPUS + "/corpus-freeze-receipt.json",
         "docs/schemas/regelsuche-candidate-independent-finite-sequence-adapter-run-v1.schema.json",
         "scripts/verify-candidate-independent-finite-sequence-adapter.py",
-        "scripts/verify-candidate-independent-finite-sequence-budget.py");
+        "scripts/verify-candidate-independent-finite-sequence-budget.py",
+        "docs/schemas/regelsuche-candidate-independent-linear-recurrence-adapter-run-v1.schema.json",
+        "scripts/verify-candidate-independent-linear-recurrence-adapter.py");
     static final List<String> FRESH_INPUTS = List.of(
         "regelsuche-discovery/build/reports/domain-lifecycle-handoff",
         "regelsuche-autopilot/build/reports/domain-lifecycle-handoff",
@@ -65,11 +69,13 @@ class MavenScriptEvidenceIT {
         for (String relative : FRESH_INPUTS) inputs.putAll(freshSnapshot(root, Path.of(relative), reactorStart));
         Map<String, String> finiteSequence = finiteSequenceSnapshot(root, reactorStart);
         inputs.putAll(finiteSequence);
+        Map<String, String> linearRecurrence = linearRecurrenceSnapshot(root, reactorStart);
+        inputs.putAll(linearRecurrence);
         // Frozen source inputs are not newly generated products. Bind their
         // exact bytes without requiring a current-reactor modification time.
-        for (String relative : FINITE_SEQUENCE_INPUTS) {
+        for (String relative : FROZEN_ADAPTER_INPUTS) {
             if (!Files.isRegularFile(root.resolve(relative), LinkOption.NOFOLLOW_LINKS)) {
-                throw new IOException("Missing frozen finite-sequence input: " + relative);
+                throw new IOException("Missing frozen adapter input: " + relative);
             }
             inputs.putAll(freshSnapshot(root, Path.of(relative), Instant.EPOCH));
         }
@@ -104,12 +110,15 @@ class MavenScriptEvidenceIT {
                 }
             }
             for (String relative : FRESH_INPUTS) copy(worker, root.resolve(relative), "/verification/" + relative);
-            for (String relative : FINITE_SEQUENCE_INPUTS) {
+            for (String relative : FROZEN_ADAPTER_INPUTS) {
                 if (relative.startsWith(FINITE_SEQUENCE_CORPUS + "/")) {
                     copy(worker, root.resolve(relative), "/verification/" + relative);
                 }
             }
             for (String relative : finiteSequence.keySet()) {
+                copy(worker, root.resolve(relative), "/verification/" + relative);
+            }
+            for (String relative : linearRecurrence.keySet()) {
                 copy(worker, root.resolve(relative), "/verification/" + relative);
             }
             copy(worker, domain, "/verification/regelsuche-release/build/reports/domain-generic-qualification");
@@ -124,6 +133,7 @@ class MavenScriptEvidenceIT {
             command(worker, reports, commands, "python-identity", "python", "--version");
             command(worker, reports, commands, "openssl-identity", "openssl", "version");
             verifyFiniteSequenceReplay(worker, reports, commands, finiteSequence);
+            verifyLinearRecurrenceReplay(worker, reports, commands, linearRecurrence);
             for (String script : List.of("verify-domain-lifecycle-handoff.py", "verify-domain-generic-qualification.py",
                     "verify-plugin-artifact-index-evidence.py", "verify-plugin-artifact-trust-evidence.py",
                     "verify-plugin-trust-store-revision-evidence.py", "test-workbench-certificate-api.py",
@@ -156,14 +166,22 @@ class MavenScriptEvidenceIT {
     }
 
     static Map<String, String> finiteSequenceSnapshot(Path root, Instant start) throws Exception {
-        Map<String, String> snapshot = freshSnapshot(root, Path.of(FINITE_SEQUENCE_REPLAY), start);
-        String first = FINITE_SEQUENCE_REPLAY + "/first/run.json";
-        String second = FINITE_SEQUENCE_REPLAY + "/second/run.json";
+        return pairedReplaySnapshot(root, FINITE_SEQUENCE_REPLAY, start);
+    }
+
+    static Map<String, String> linearRecurrenceSnapshot(Path root, Instant start) throws Exception {
+        return pairedReplaySnapshot(root, LINEAR_RECURRENCE_REPLAY, start);
+    }
+
+    private static Map<String, String> pairedReplaySnapshot(Path root, String replay, Instant start) throws Exception {
+        Map<String, String> snapshot = freshSnapshot(root, Path.of(replay), start);
+        String first = replay + "/first/run.json";
+        String second = replay + "/second/run.json";
         if (!snapshot.keySet().equals(Set.of(first, second))) {
-            throw new IOException("Expected exactly the two current finite-sequence replay files");
+            throw new IOException("Expected exactly the two current replay files: " + replay);
         }
         if (!snapshot.get(first).equals(snapshot.get(second))) {
-            throw new IOException("Current finite-sequence replay files differ");
+            throw new IOException("Current replay files differ: " + replay);
         }
         return snapshot;
     }
@@ -217,6 +235,45 @@ class MavenScriptEvidenceIT {
         assertTrue(budget.required("budgetExceeded").isBoolean() && !budget.required("budgetExceeded").asBoolean());
         assertTrue(adapter.required("publicationAuthorized").isBoolean() && !adapter.required("publicationAuthorized").asBoolean());
         assertTrue(budget.required("publicationAuthorized").isBoolean() && !budget.required("publicationAuthorized").asBoolean());
+    }
+
+    private static void verifyLinearRecurrenceReplay(GenericContainer<?> worker, Path reports,
+            List<Map<String, Object>> commands, Map<String, String> snapshot) throws Exception {
+        String first = LINEAR_RECURRENCE_REPLAY + "/first/run.json";
+        String second = LINEAR_RECURRENCE_REPLAY + "/second/run.json";
+        String output = "/tmp/linear-recurrence-adapter-verification";
+        command(worker, reports, commands, "linear-recurrence-adapter-verification", "python", "-B",
+            "scripts/verify-candidate-independent-linear-recurrence-adapter.py",
+            "--repository-root", ".", "--first", first, "--second", second,
+            "--report-directory", output);
+        Path report = reports.resolve("linear-recurrence-adapter-verification.json");
+        worker.copyFileFromContainer(output + "/verification.json", report.toString());
+        var evidence = new ObjectMapper().readTree(report.toFile());
+        assertEquals("regelsuche.candidate-independent-linear-recurrence-adapter-verification/v1",
+            evidence.required("schema").asText());
+        assertEquals("VERIFIED_LINEAR_RECURRENCE_ADAPTER", evidence.required("status").asText());
+        assertEquals("sha256:" + snapshot.get(first), evidence.required("runFileSha256").asText());
+        assertEquals(4, evidence.required("campaignsVerified").asInt());
+        assertEquals(24, evidence.required("evaluationsVerified").asInt());
+        assertEquals(16, evidence.required("confirmedLinearRecurrenceEvaluations").asInt());
+        assertEquals(4, evidence.required("refutedLinearRecurrenceEvaluations").asInt());
+        assertEquals(4, evidence.required("inconclusiveLinearRecurrenceEvaluations").asInt());
+        assertEquals("ADAPTER_REQUIRED", evidence.required("frozenImplementationStatus").asText());
+        assertEquals("AVAILABLE_AFTER_FREEZE", evidence.required("runtimeImplementationStatus").asText());
+        assertEquals("PYTHON_FRACTIONS_GAUSSIAN_ELIMINATION", evidence.required("independentArithmetic").asText());
+        assertEquals("NOT_EVALUATED", evidence.required("formalProofStatus").asText());
+        assertEquals("NOT_EVALUATED", evidence.required("externalNoveltyStatus").asText());
+        for (String field : List.of("uniqueInfiniteContinuationClaimAuthorized", "publicationAuthorized")) {
+            assertTrue(evidence.required(field).isBoolean() && !evidence.required(field).asBoolean());
+        }
+        var controls = evidence.required("negativeCases");
+        var expected = List.of("heldout-formation-leakage", "missing-evaluation-row",
+            "rewritten-frozen-status", "hidden-refutation", "premature-publication");
+        assertTrue(controls.isArray());
+        assertEquals(expected.size(), controls.size());
+        for (int i = 0; i < expected.size(); i++) {
+            assertTrue(controls.get(i).asText().startsWith(expected.get(i) + ": "));
+        }
     }
 
     static Map<String, String> freshSnapshot(Path root, Path relative, Instant start) throws Exception {

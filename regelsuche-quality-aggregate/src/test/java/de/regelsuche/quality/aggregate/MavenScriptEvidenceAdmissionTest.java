@@ -8,6 +8,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.attribute.FileTime;
 import java.time.Instant;
+import java.util.Map;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
@@ -30,22 +31,36 @@ class MavenScriptEvidenceAdmissionTest {
 
     @Test
     void finiteSequenceReplayRequiresBothCurrentMatchingFilesAndNoExtras(@TempDir Path root) throws Exception {
-        Path replay = root.resolve(MavenScriptEvidenceIT.FINITE_SEQUENCE_REPLAY);
+        assertFreshReplayPair(root, MavenScriptEvidenceIT.FINITE_SEQUENCE_REPLAY, MavenScriptEvidenceIT::finiteSequenceSnapshot);
+    }
+
+    @Test
+    void linearRecurrenceReplayRequiresBothCurrentMatchingFilesAndNoExtras(@TempDir Path root) throws Exception {
+        assertFreshReplayPair(root, MavenScriptEvidenceIT.LINEAR_RECURRENCE_REPLAY, MavenScriptEvidenceIT::linearRecurrenceSnapshot);
+    }
+
+    @FunctionalInterface
+    private interface Snapshot {
+        Map<String, String> read(Path root, Instant start) throws Exception;
+    }
+
+    private static void assertFreshReplayPair(Path root, String relative, Snapshot snapshot) throws Exception {
+        Path replay = root.resolve(relative);
         Path first = replay.resolve("first/run.json");
         Path second = replay.resolve("second/run.json");
         Files.createDirectories(first.getParent());
         Files.createDirectories(second.getParent());
         Files.writeString(first, "{}");
-        assertThrows(IOException.class, () -> MavenScriptEvidenceIT.finiteSequenceSnapshot(root, Instant.EPOCH));
+        assertThrows(IOException.class, () -> snapshot.read(root, Instant.EPOCH));
         Files.writeString(second, "{\"different\":true}");
-        assertThrows(IOException.class, () -> MavenScriptEvidenceIT.finiteSequenceSnapshot(root, Instant.EPOCH));
+        assertThrows(IOException.class, () -> snapshot.read(root, Instant.EPOCH));
         Files.writeString(second, "{}");
-        assertEquals(2, MavenScriptEvidenceIT.finiteSequenceSnapshot(root, Instant.EPOCH).size());
+        assertEquals(2, snapshot.read(root, Instant.EPOCH).size());
         Path extra = Files.writeString(replay.resolve("extra.json"), "{}");
-        assertThrows(IOException.class, () -> MavenScriptEvidenceIT.finiteSequenceSnapshot(root, Instant.EPOCH));
+        assertThrows(IOException.class, () -> snapshot.read(root, Instant.EPOCH));
         Files.delete(extra);
         Files.setLastModifiedTime(second, FileTime.from(Instant.EPOCH));
-        assertThrows(IOException.class, () -> MavenScriptEvidenceIT.finiteSequenceSnapshot(root, Instant.EPOCH.plusSeconds(1)));
+        assertThrows(IOException.class, () -> snapshot.read(root, Instant.EPOCH.plusSeconds(1)));
     }
 
     @Test
