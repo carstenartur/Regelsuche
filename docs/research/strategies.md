@@ -2081,6 +2081,13 @@ Für stabile, vollständig definierte Zugriffe mit mindestens einer Eingabe kann
 - **Befund.** In 17 von 18 kurzen Läufen auf JDK 28 EA lag die Schaltung nach 1 GiB je Teilblock selbst ohne Erzeugungskosten noch zurück. Bei 4 KiB je Teilblock zeigte sie im längeren Lauf mit Neuerzeugung ab 827.392 Aufrufen und beim Neustart mit gespeicherter Klasse ab 557.056 Aufrufen einen durchgängigen Vorsprung. Der Abstand der Messpunkte betrug 8.192 Aufrufe. Je Zustand liegt ein langer Lauf vor.
 - **Folgerung.** Bei unbekannter Nutzung bleibt die direkte Tabelle die Vorgabe. Bei bekannter Serienlänge lokal kalibrieren und vor der Serie entscheiden. Die Klassendatei spart den Compilerlauf, während die JIT-Kompilierung in der neuen JVM erneut anfällt. Getrennte Prozessläufe erlauben keine isolierte Zuschreibung der Differenz an den Dateicache.
 
+### Wiederholungen und Prognose der Vektoramortisation
+
+- **Hypothese.** Mehrere lokale Kalibrierungen können die Vorhersage vor dem Start verbessern. Bei einer laufenden Vergleichsmessung könnte ein späteres Messfenster mit robuster Steigung die Restlaufzeit genauer schätzen.
+- **Umsetzungsstand.** Die [Wiederholungsstudie](../../research/benchmarks/backblaze-packed-parity/amortization/factors/phases/variants/execution/payback/repeat/README.md) startet sechs JVMs pro Größe. Sie bewertet die Kosten für Neuerzeugung und Wiederverwendung auf demselben Zeitverlauf. Die Vorhersage vor dem Start wird auf drei zurückgehaltenen JVMs pro Größe geprüft. Zusätzliche Linux-Diagnosen bleiben getrennt.
+- **Befund.** Bei 4 KiB je Teilblock lag der Median mit gespeicherter Klasse bei 487.424 Aufrufen, die Spanne bei 262.144 bis 614.400. Vor dem Start sank der mittlere absolute Prozentfehler mit Begrenzung auf die Messdauer von 44,4 auf 30,7 Prozent. Dennoch verbesserte sich die Prognose nur in neun von 18 Prüf-JVMs. Während der Vergleichsmessung sank der Fehler auf denselben 52 noch offenen Kostenfällen von 18,3 Prozent nach 1 GiB auf 9,7 Prozent nach 2 GiB je Teilblock mit robuster Steigung.
+- **Folgerung.** Keine pauschale Umschaltung. Bei unbekannter Last die direkte Tabelle verwenden. Eine lokale Messung mit beiden Verfahren kann die Planung späterer Serien unterstützen. Die gemeinsame VM zeigte große Schwankungen. Hardwarezähler waren nicht verfügbar.
+
 ### Wiederverwendung beim Aufbau und beim Kodieren
 
 - **Hypothese.** Ein gemeinsamer Zählbereich pro Aufbau, ein einzelner freier Puffer pro Plan und die Wiederverwendung bereits geprüfter Byteabbildungen können den Aufwand kurzer Serien verringern.

@@ -1,5 +1,7 @@
 # When Does the Generated Vector Circuit Pay for Itself?
 
+[Repeated JVM starts, forecast validation and Linux performance counters](repeat/README.md)
+
 The [earlier steady-state comparison](../README.md) found a throughput
 advantage for the generated shared vector circuit after extended warmup on
 **OpenJDK 28-ea+29-2360**. This experiment starts the clock at the first
