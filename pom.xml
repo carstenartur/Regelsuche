@@ -451,5 +451,21 @@
         </execution></executions>
       </plugin></plugins></build>
     </profile>
+    <!-- Pull requests may import reports produced by same-revision isolated authorities.
+         Only the four corresponding Failsafe executions are skipped. The modules still
+         participate in the complete reactor and produce dependency and package evidence. -->
+    <profile>
+      <id>pr-evidence</id>
+      <build><plugins><plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-failsafe-plugin</artifactId>
+        <executions>
+          <execution><id>measure-and-verify-application-benchmarks</id><configuration><skipITs>true</skipITs></configuration></execution>
+          <execution><id>measure-containerized-factorization</id><configuration><skipITs>true</skipITs></configuration></execution>
+          <execution><id>run-pinned-browser-suite</id><configuration><skipITs>true</skipITs></configuration></execution>
+          <execution><id>qualify-pinned-lean-and-smt</id><configuration><skipITs>true</skipITs></configuration></execution>
+        </executions>
+      </plugin></plugins></build>
+    </profile>
   </profiles>
 </project>
