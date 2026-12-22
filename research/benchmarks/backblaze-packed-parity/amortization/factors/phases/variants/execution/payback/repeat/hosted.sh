@@ -73,7 +73,9 @@ fi
 lib=$work/lib
 mkdir "$lib"
 for item in org/openjdk/jmh/jmh-core/1.37/jmh-core-1.37 org/openjdk/jmh/jmh-generator-annprocess/1.37/jmh-generator-annprocess-1.37 org/apache/commons/commons-math3/3.6.1/commons-math3-3.6.1 net/sf/jopt-simple/jopt-simple/5.0.4/jopt-simple-5.0.4; do
-  curl -fsSL --retry 4 "https://repo.maven.apache.org/maven2/$item.jar" -o "$lib/${item##*/}.jar"
+  dest="$lib/${item##*/}.jar"
+  curl -fsSL --retry 2 "https://repo.maven.apache.org/maven2/$item.jar" -o "$dest" ||
+    curl -fsSL --retry 4 "https://maven-central.storage-download.googleapis.com/maven2/$item.jar" -o "$dest"
 done
 git init -q "$work/bb"
 git -C "$work/bb" fetch -q --depth=1 https://github.com/Backblaze/JavaReedSolomon.git d3c481dc69471e0c47ff6f67f33d53bde941675e
