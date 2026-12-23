@@ -2,6 +2,8 @@
 
 The [earlier search](../README.md) recovered the byte layout. This follow-up asks which implementation of the same computation to use. It specializes a **fixed 17+3 matrix**, with one worker and disjoint, stable buffers. The candidate generator uses the [unchanged upstream Java source](https://github.com/Backblaze/JavaReedSolomon/tree/d3c481dc69471e0c47ff6f67f33d53bde941675e) and Regelsuche’s verified shifts. The baseline is the existing [PackedCodingLoop](../../PackedCodingLoop.java), including its validation, product cache and scratch buffer. The original Backblaze default serves as a second reference in the screen.
 
+[Follow-up on JDK 27 and 28 EA](lifetime/README.md) measures first use, allocation, compilation and the time to recover startup costs at four shard sizes.
+
 ## What the Generator Can Choose
 
 [Extract.java](Extract.java) reads the original loop using the javac tree API, reruns the layout search and captures the actual coefficient rows via the stock codec. [emit.py](emit.py) then writes 20 Java implementations. The search space is explicit. JMH chooses among the generated programs. It does not invent the transformation rules.

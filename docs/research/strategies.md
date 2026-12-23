@@ -2116,6 +2116,13 @@ Für stabile, vollständig definierte Zugriffe mit mindestens einer Eingabe kann
 - **Befund.** Mit allen Änderungen und leerer Tabelle lag die erste durchgängige Mehrheit gegen Backblaze je nach JDK bei 80–96, 24, 5–6 und 2 getesteten Aufrufen. Mit gefüllter Tabelle waren es 4–8, 1–2, 1 und 1. Die gemischte Messreihe auf JDK 25 ergab bei 4 KiB andere Werte als die separate Messung oben.
 - **Folgerung.** Die Blockgröße und den Zustand der Tabelle zusammen angeben. Die Schwellen gelten für das geprüfte Raster mit wiederverwendeten Puffern und gleicher Matrix. Aus den unterschiedlichen Messreihen lässt sich keine einzelne Ursache für die Schwankung ableiten.
 
+### Lebensdauer des generierten Compact-Encoders
+
+- **Hypothese.** Der auf JDK 21 und 25 ausgewählte Kandidat spart gegenüber Packed auch auf 27 und 28 EA Zeit, sobald ein Worker den Aufbau und die ersten langsamen Aufrufe ausgeglichen hat.
+- **Umsetzungsstand.** Die [JMH-Nachmessung](../../research/benchmarks/backblaze-packed-parity/discovery/tune/lifetime/README.md) hält CompactPREFERRED und die 17+3-Matrix fest. Je fünf Paare frischer JVMs pro JDK und Blockgröße erfassen den Verlauf. Separate Läufe prüfen Allokationen, JIT-Ereignisse und Aufträge mit fester Länge.
+- **Befund.** Auf der EPYC-VM lag Compact aufgewärmt bei allen vier Größen vor Packed. Bei 4 KiB je Teilblock lag der Median des ersten bis zum Messende gehaltenen Vorsprungs bei 14.336 bzw. 16.640 Aufrufen. Bei 64 KiB blieben drei von zehn Paaren bis zum Ende hinter Packed.
+- **Folgerung.** Die Gesamtlaufzeit mit der tatsächlichen Auftragslänge auf der Zielhardware messen. Weder der Abschluss einer JIT-Kompilierung noch der Median der beobachteten Übergänge ist eine Umschaltregel. Der SDK-Standard bleibt unverändert.
+
 ### Amortisation der gepackten Parität
 
 - **Hypothese.** Blockgröße und Zahl der Verwendungen derselben Matrix entscheiden, ob die Ersparnis beim Kodieren den Planaufbau deckt.
