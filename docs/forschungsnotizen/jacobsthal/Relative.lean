@@ -127,6 +127,56 @@ theorem relativeFamily (admit : Nat → Nat → Prop) (C Y₀ : Nat)
   obtain ⟨ps, hL, hp, he, hs⟩ := inputs Y hY m hm ha
   exact relative b Y m C _ _ ps hL hp (hs b) he
 
+-- Elementary definitions keep this file independent of Mathlib.
+def isPrime (p : Nat) : Bool :=
+  decide (1 < p) && (List.range p).all fun d => decide (d ≤ 1 ∨ ¬ d ∣ p)
+
+def primeDivisors (m : Nat) :=
+  ((List.range m).map Nat.succ).filter fun p => isPrime p && decide (p ∣ m)
+
+def auxiliary (Y m : Nat) :=
+  ((List.range Y.sqrt).map Nat.succ).filter fun p => isPrime p && decide (¬ p ∣ m)
+
+def budget (Y K : Nat) :=
+  Y.sqrt * 2 ^ ((scaleY Y).log2 ^ 2 / K)
+
+theorem padded (Y m K : Nat) (h : (primeDivisors m).length ≤ budget Y K) :
+    (primeDivisors m).length + (auxiliary Y m).length ≤ 2 * budget Y K := by
+  have hq : (auxiliary Y m).length ≤ Y.sqrt := by
+    unfold auxiliary
+    exact Nat.le_trans (List.length_filter_le _ _) (by simp)
+  have hy : Y.sqrt ≤ budget Y K :=
+    Nat.le_mul_of_pos_right _ (Nat.pow_pos (by decide))
+  omega
+
+/-- The two named premises are the external quantitative count (in discrete
+    units after translation) and the elementary Euler comparison. -/
+theorem relativeCount (C K Y₀ : Nat) (hY₀ : 16 ≤ Y₀)
+    (absolute : ∀ Y ≥ Y₀, ∀ m, 0 < m →
+      (primeDivisors m).length + (auxiliary Y m).length ≤ 2 * budget Y K →
+      ∀ b, uniform (Y * (scaleY Y).log2 ^ 2) (C * scaleY Y ^ 2)
+        (coprimeBlock b Y m) (auxiliary Y m))
+    (productBound : ∀ Y ≥ Y₀, ∀ m, 0 < m →
+      scaleY Y * phi m * den (auxiliary Y m) ≤ m * num (auxiliary Y m)) :
+    ∀ Y ≥ Y₀, ∀ m, 0 < m →
+      (primeDivisors m).length ≤ budget Y K → ∀ b,
+      Y * phi m * (scaleY Y).log2 ^ 2 ≤
+        (coprimeBlock b Y m).length * m * C * scaleY Y := by
+  apply relativeFamily (fun Y m => (primeDivisors m).length ≤ budget Y K) C Y₀
+  intro Y hY m hm ha
+  have hl : 4 ≤ Y.log2 := (Nat.le_log2 (by omega)).mpr (by omega)
+  refine ⟨auxiliary Y m, by unfold scaleY; omega, ?_, productBound Y hY m hm,
+    absolute Y hY m hm (padded Y m K ha)⟩
+  intro p hp
+  have hh := (List.mem_filter.mp hp).2
+  simp only [isPrime, Bool.and_eq_true, decide_eq_true_eq] at hh
+  exact hh.1.1
+
+example : primeDivisors 60 = [2,3,5] ∧ auxiliary 121 60 = [7,11] := by decide +kernel
+example : primeDivisors 1 = [] ∧ auxiliary 25 1 = [2,3,5] := by decide +kernel
+
+#print axioms relativeCount
+
 -- On a full period modulo 30 every pair of classes at 2 and 5
 -- leaves exactly eight of the twenty integers coprime to 3.
 example : uniform 8 1 (coprimeBlock 0 30 3) [2,5] := by
