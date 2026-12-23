@@ -45,8 +45,23 @@ The checkout-local task:
 9. rejects held-out leakage, hidden null results, undeclared rules, missing
    rows, unbalanced resources and publication/proof overclaims.
 
-The task is part of root `check` and therefore of `fullCheck`. GitHub Actions
-only invokes the repository-owned Gradle contract.
+The historical task is part of root `check` and therefore of `fullCheck`.
+The Maven lifecycle also exercises this frozen technical contract:
+
+```bash
+mvn -Pfull verify
+```
+
+The Maven-only Release replay adds the freeze-receipt-bound hash to a temporary
+copy of the legacy benchmark source, without changing the registered source.
+It executes the production adapter twice into
+`regelsuche-release/target/reports/frozen-rational-assumption-replay/`.
+The aggregate `MavenScriptEvidenceIT` requires exactly those fresh, byte-identical
+outputs, binds the original frozen files, and runs the existing independent
+Python verifier runner (including the original six mutation controls) in its
+network-disabled verification worker. The report and logs are retained with
+the Maven script verification evidence. No historical corpus or foundation
+ancestry checks are replaced by this replay; the legacy tasks remain for now.
 
 ## Frozen budgets
 
