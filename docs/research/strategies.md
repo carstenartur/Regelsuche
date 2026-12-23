@@ -2081,6 +2081,13 @@ Für stabile, vollständig definierte Zugriffe mit mindestens einer Eingabe kann
 - **Befund.** In 17 von 18 kurzen Läufen auf JDK 28 EA lag die Schaltung nach 1 GiB je Teilblock selbst ohne Erzeugungskosten noch zurück. Bei 4 KiB je Teilblock zeigte sie im längeren Lauf mit Neuerzeugung ab 827.392 Aufrufen und beim Neustart mit gespeicherter Klasse ab 557.056 Aufrufen einen durchgängigen Vorsprung. Der Abstand der Messpunkte betrug 8.192 Aufrufe. Je Zustand liegt ein langer Lauf vor.
 - **Folgerung.** Bei unbekannter Nutzung bleibt die direkte Tabelle die Vorgabe. Bei bekannter Serienlänge lokal kalibrieren und vor der Serie entscheiden. Die Klassendatei spart den Compilerlauf, während die JIT-Kompilierung in der neuen JVM erneut anfällt. Getrennte Prozessläufe erlauben keine isolierte Zuschreibung der Differenz an den Dateicache.
 
+### Wiederverwendung regulärer Ausdrücke
+
+- **Hypothese.** Bei gleicher Trefferprüfung spart ein einmal pro Gruppe kompiliertes Pattern wiederholten Aufbau.
+- **Umsetzungsstand.** [JMH und Rohdaten](../../research/benchmarks/regex/README.md) für 1, 10 und 100 IDs mit identischen Eingaben je Vergleich, Trefferprüfung und drei JVMs pro Kombination.
+- **Befund.** Bei einer ID liegen beide Mittelwerte bei rund 127–128 ns. Bei 10 und 100 IDs benötigt die Variante mit Wiederverwendung 31,7 bzw. 23,8 ns je ID gegenüber 129,0 bzw. 126,0 ns.
+- **Folgerung.** Die Lebensdauer des vorberechneten Objekts bestimmt die Messgrenze. Einmalige Kompilierung pro Gruppe gehört hier in die Zeitmessung.
+
 ### Hardwarezähler auf GitHub Actions
 
 - **Hypothese.** Weniger Maschinenbefehle pro Kodierung könnten die zusätzlichen Aufbaukosten des generierten Vektorcodes langfristig ausgleichen.
