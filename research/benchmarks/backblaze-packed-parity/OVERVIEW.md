@@ -1,6 +1,6 @@
 # Optimizing Reed–Solomon Encoding in Java
 
-**When is it worth building a lookup table?** In our 4 KiB test, building one directly paid off in five of seven comparisons after two encodes. Searching for a shorter sequence of XORs first took 24 encodes to reach the same majority. Both routes produced identical tables. The difference was the work we did before the first byte arrived.
+**One lookup can supply three parity bytes.** Regelsuche’s packed table cut the median time per encode from 69.33 to 29.19 µs in a 4 KiB-per-shard test on JDK 25. We then asked a different question. Does searching for shorter XOR expressions help? For building this table, direct construction won. For generated Java code, the answer depends on what the processor actually executes.
 
 [Review the six parity files](https://github.com/carstenartur/Regelsuche/commit/a3f135318ee3ee12f83201ff1956c9d55f68f5db) · [Inspect the JMH experiment](amortization/factors/phases/variants/direct/README.md) · [Check the numbers](amortization/factors/phases/variants/direct/data/summary.csv)
 
@@ -40,9 +40,15 @@ for (int p = 0; p < 3; p++) {
 
 This reduces the contribution lookups per position from 51 to 17. The [actual loop](../../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/iteration/PackedParityPlan.java) works on blocks of 512 positions. The 17 × 256 integer entries take 17 KiB of payload before sharing. Each active call uses a 2 KiB scratch array. Array headers, source snapshots and the shared cache add to that footprint.
 
-## What Regelsuche Found
+## Where the Packing Idea Came From
 
-[SharedByteXor.discover](../../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/iteration/SharedByteXor.java) is a Regelsuche helper. For each input shard it expresses the 24 output bits as XORs of input bits. It repeatedly selects a pair that appears together most often and replaces it with a shared result. For example, `a ^ b ^ c` and `a ^ b ^ d` can both use `t = a ^ b`. That saves one XOR across the two expressions.
+In November, Regelsuche [represented the loop as a table lookup followed by XOR](https://github.com/carstenartur/Regelsuche/commit/eec1196d9cb7b84346254b04bab3de164308bc3f). That makes a useful pattern visible. For a fixed input shard, all three outputs use the same byte as their index. Only the table rows differ. Why fetch the answers separately if we can store them side by side?
+
+On December 7, [the first parity implementation](https://github.com/carstenartur/Regelsuche/blob/0d21dcece20cf79b7c27fe6f8feb57d4423aba77/regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/iteration/PackedParityPlan.java#L42-L62) already placed each contribution at `8 * out` bits. It packed the results for the eight single-bit inputs **before** calling `SharedByteXor.compile`. The layout was a design choice in [PR #1530](https://github.com/carstenartur/Regelsuche/pull/1530). The [general layout checker](https://github.com/carstenartur/Regelsuche/commit/ffcbf6fb01375bd98c8d815a9ffe8790628d824d) followed on December 10. It checks that extracting each byte after a word XOR gives the same answer as XORing the bytes separately.
+
+## What the Search Actually Finds
+
+[SharedByteXor.discover](../../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/iteration/SharedByteXor.java) is the search step inside the optional Regelsuche builder today. For each input shard it expresses the 24 output bits as XORs of input bits. It repeatedly selects a pair that appears together most often and replaces it with a shared result. For example, `a ^ b ^ c` and `a ^ b ^ d` can both use `t = a ^ b`. That saves one XOR across the two expressions.
 
 Across all 17 shards the [modelled count](amortization/factors/phases/variants/direct/data/circuit.csv) fell from 1,184 to 569 two-input XORs. But the builder then evaluates the expressions for every possible byte and stores only the answers. **The encoding loop never sees the shorter expressions.** Direct packing reads the same answers straight from the source table. That is why the [SDK](../../../regelsuche-optimization-sdk/src/main/java/de/regelsuche/sdk/optimization/iteration/TableXorReductionSdk.java) defaults to direct packing and keeps search optional.
 
@@ -57,6 +63,18 @@ With a plan ready, either builder saves about 40 µs per call here. To decide wh
 Read down a column to compare the same batch size. At 16 calls direct packing won all seven comparisons against the default. Search lost all seven. At 24 calls search won five. We report the first tested size with a majority there and at every larger tested size. The [bootstrap ranges](amortization/factors/phases/variants/direct/data/crossings.csv) were 1–4 and 24–32 calls respectively. For your own service, count how often you can reuse a plan before its coefficients change.
 
 Both figures use the same [JMH 1.37 study](amortization/factors/phases/variants/direct/README.md) on Temurin 25.0.5.1, one worker on a shared Intel Xeon Platinum 8573C VM. Each launch block pairs separate JVMs using matching inputs. The builders are isolated research variants. The chart compares table builders only. Generated Vector API code executes the operations directly and has [a separate cost model](amortization/factors/phases/variants/execution/payback/README.md).
+
+## When Does Sharing Help?
+
+A generated encoder can execute the XOR expressions on every call. Now a shared intermediate can save work every time. To isolate that effect, compare the last two columns within a row of this [separate JMH experiment](amortization/factors/phases/variants/execution/README.md#results). Each value is the median elapsed time in µs for one encode at 4 KiB per shard, after setup. Lower is faster.
+
+| JDK | Backblaze default | Directly built packed table | Vector API, independent expressions | Vector API, shared expressions |
+|---|---:|---:|---:|---:|
+| 25 | 74.4 | **51.9** | 92.1 | 90.8 |
+| 27 | 72.6 | **46.6** | 89.4 | 85.8 |
+| 28 EA | 71.7 | 50.5 | 31.3 | **27.6** |
+
+On JDK 25 and 27, the packed table led this comparison. On JDK 28 EA, even the independent vector code beat the table. Sharing then reduced the vector time from 31.3 to 27.6 µs. Only that last difference compares the two expression choices. The generated classes assume a fixed matrix and disjoint buffers, while the packed adapter checks its inputs. To decide whether to generate a class, [include compilation and warmup](amortization/factors/phases/variants/execution/payback/README.md).
 
 ## Check the Result
 

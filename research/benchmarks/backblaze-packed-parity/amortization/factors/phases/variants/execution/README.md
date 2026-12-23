@@ -138,10 +138,12 @@ row methods at exit, excluding OSR. This is not a timestamp of convergence.
 
 ## Results
 
+[How the packed table works and where it came from](../../../../../OVERVIEW.md#where-the-packing-idea-came-from). Compare the two values within each pair to isolate expression sharing. The packed table combines several outputs per lookup and uses no XOR search in this experiment.
+
 Median wall time in µs per complete 4 KiB/shard call in the mixed control.
 Values in pairs are independent equations / shared XORs.
 
-| JDK | Backblaze | Packed | Scalar | Bit-sliced | Vector |
+| JDK | Backblaze default | Directly built packed table | Scalar | Bit-sliced | Vector API |
 |---|---:|---:|---:|---:|---:|
 | 25 | 74.4 | 51.9 | 1106.3 / 979.6 | 4854.1 / 4499.2 | 92.1 / 90.8 |
 | 27 | 72.6 | 46.6 | 890.5 / 864.9 | 150.9 / 150.9 | 89.4 / 85.8 |

@@ -26,6 +26,10 @@ upstream default loop on unsupported geometry, aliases, changed coefficients,
 changed tables or invalid ranges. As in the upstream comparison, the caller
 must keep buffers and tables stable throughout the call. No code in Backblaze is modified.
 
+## How to Read the Throughput Tables
+
+**Packed** means the Regelsuche encoder that combines up to four output bytes per lookup. For 17+3 it uses three bytes of an integer. The original implementation built that table using XOR search. These throughput comparisons measure the entire prepared encoder against the fastest original loop for each geometry. The [controlled builder comparison](OVERVIEW.md#what-the-search-actually-finds) holds the layout fixed and tests what the search itself contributes.
+
 ## Local x86-64 results
 
 On one AMD EPYC 9V74 with OpenJDK 25.0.5+8-LTS, every complete parity and
