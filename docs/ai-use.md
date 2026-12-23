@@ -66,3 +66,5 @@ links, not individual authorship or review claims. See the
 [external decisions](TODO-extern.md) for publication and metadata authority.
 
 For related projects, the [dated cross-project AI provenance inventory](research/cross-project-ai-provenance-20261221.md) identifies concrete merged contributions and the remaining project-specific disclosure work.
+
+The [dated release-note AI provenance audit](research/release-ai-provenance-20261222.md) separates recorded Copilot contributions, shared Git ancestry, and undocumented release-specific attribution.

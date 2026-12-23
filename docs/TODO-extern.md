@@ -113,3 +113,7 @@ dokumentiert die eigenständig baubaren Beispiele.
 
 Der lesende Herkunfts- und Metadatenabgleich sowie die technische
 Vorbereitung nachvollziehbarer Korrekturvorschläge bleiben in #1746.
+
+**Ergänzung vom 22.12.2026 — bereits veröffentlichte GitHub-Releasebeschreibungen.** Herkunft: [#1746](https://github.com/carstenartur/Regelsuche/issues/1746), [datierte Release-Inventur](research/release-ai-provenance-20261222.md).
+
+- [ ] Der berechtigte Repository-Inhaber entscheidet über einen datierten KI-Herkunftshinweis für die acht geprüften Releasebeschreibungen von v0.3.0 bis v0.5.5 ohne gefundenen ausdrücklichen KI-Hinweis. Der Vorschlag ist in der Inventur vorbereitet. Historische Tags, Releasebeschreibungen, Assets, Prüfsummen und externe Metadaten bis zur ausdrücklichen Freigabe unverändert lassen. Keine vollständige Einzelzuordnung oder unabhängige Begutachtung unterstellen.
