@@ -8,6 +8,10 @@ on:
   create:
   workflow_dispatch:
     inputs:
+      regex_benchmark:
+        description: Run the JMH regex batch benchmark
+        type: boolean
+        default: false
       parity_jdk:
         description: Optional JMH hardware counters on hosted Linux
         type: choice
@@ -70,6 +74,25 @@ jobs:
             maven-build-contract/target/srbf-qualification/run-*/*.xml
             maven-build-contract/target/surefire-reports/**
           if-no-files-found: warn
+
+  regex-benchmark:
+    permissions: { contents: read }
+    if: (github.event_name == 'workflow_dispatch' && inputs.regex_benchmark) || (github.event.pull_request.number == 1785 && github.event.pull_request.head.repo.full_name == github.repository)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880
+        with: { distribution: temurin, java-version: '25', verify-signature: true }
+      - name: Verify match counts and measure batches
+        run: bash research/benchmarks/regex/run.sh "$RUNNER_TEMP/regex"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: regex-jmh
+          path: ${{ runner.temp }}/regex/result.json
+          if-no-files-found: error
 
   parity-counters:
     permissions: { contents: read }
