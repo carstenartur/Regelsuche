@@ -1,0 +1,52 @@
+name: Jacobsthal Lean
+on:
+  pull_request:
+    paths:
+      - 'docs/forschungsnotizen/jacobsthal/*.lean'
+      - '.github/workflows/jacobsthal-lean.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 100
+    env:
+      PIN: f2f0c90ef8c36b236fac19b05d9eff248c012b10
+      NOTE: docs/forschungsnotizen/jacobsthal
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: anotb/erdos-687-log-gain
+          ref: ${{ env.PIN }}
+          path: upstream
+          persist-credentials: false
+      - name: Install Lean toolchain
+        run: |
+          curl -fsSL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - uses: actions/cache/restore@v4
+        id: cache
+        with:
+          path: upstream/survivors/quantitative/.lake
+          key: banthia-linux-v1-${{ env.PIN }}
+      - name: Build quantitative theorem
+        working-directory: upstream/survivors/quantitative
+        run: |
+          lean --version
+          if [ "${{ steps.cache.outputs.cache-hit }}" != true ]; then lake exe cache get; fi
+          lake build Solution
+          lake env lean Audit.lean
+      - uses: actions/cache/save@v4
+        if: steps.cache.outputs.cache-hit != 'true'
+        with:
+          path: upstream/survivors/quantitative/.lake
+          key: banthia-linux-v1-${{ env.PIN }}
+      - name: Verify the relative count
+        working-directory: upstream/survivors/quantitative
+        run: |
+          lean -DwarningAsError=true "$GITHUB_WORKSPACE/$NOTE/Relative.lean"
+          lake env lean "$GITHUB_WORKSPACE/$NOTE/RelativeCount.lean"
