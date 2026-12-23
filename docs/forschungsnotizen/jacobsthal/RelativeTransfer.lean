@@ -40,7 +40,7 @@ private theorem product_range (T : Finset ℕ) (hp : ∀ p ∈ T, Nat.Prime p) :
     (fun p _ => sub_le_self _ (by positivity))⟩
 
 def count (Y m : ℕ) (b : ℤ) : ℕ :=
-  ((range Y).filter fun i => Nat.Coprime (b + (i : ℤ)).natAbs m).card
+  ((range Y).filter fun i : ℕ => Nat.Coprime (b + (i : ℤ)).natAbs m).card
 
 private theorem mass (s : Finset ℕ) (p : ℕ) (hp : 0 < p) :
     (∑ i ∈ range p, (((s.filter fun x => x % p ≠ i).card) : ℝ)) =
@@ -56,7 +56,7 @@ private theorem mass (s : Finset ℕ) (p : ℕ) (hp : 0 < p) :
     rw [sum_sub_distrib, sum_ite_eq_of_mem _ _ (fun _ => (1 : ℝ)) (mem_range.mpr (Nat.mod_lt x hp))]
     simp
   simp_rw [each]
-  simp
+  simp [mul_sub]
 
 /-- Average one artificial class at a time. No pointwise independence. -/
 theorem average (Q s : Finset ℕ) (B : ℝ) (prime : ∀ p ∈ Q, Nat.Prime p)
@@ -88,13 +88,12 @@ theorem average (Q s : Finset ℕ) (B : ℝ) (prime : ∀ p ∈ Q, Nat.Prime p)
     unfold density
     rw [prod_insert fresh]
     field_simp
-    <;> ring
 
 /-- The excluded index for a genuine divisor is -b modulo p. -/
 private theorem actual (m Y : ℕ) (hm : 0 < m) (b : ℤ) (Q : Finset ℕ)
     (disj : Disjoint Q m.primeFactors) (r : ℕ → ℕ) :
     ∃ a : ℕ → ℕ, remaining Y (m.primeFactors ∪ Q) a ⊆
-      ((range Y).filter fun i => Nat.Coprime (b + (i : ℤ)).natAbs m).filter
+      ((range Y).filter fun i : ℕ => Nat.Coprime (b + (i : ℤ)).natAbs m).filter
         fun i => ∀ p ∈ Q, i % p ≠ r p % p := by
   let a : ℕ → ℕ := fun p => if p ∈ Q then r p else (-b % (p : ℤ)).toNat
   refine ⟨a, ?_⟩
@@ -152,9 +151,7 @@ theorem comparison (m : ℕ) (hm : 0 < m) (T : Finset ℕ)
   have hm' : (0 : ℝ) < m := by exact_mod_cast hm
   rw [htote, mul_div_cancel_left₀ _ hm'.ne']
   have same : T \ m.primeFactors ∪ m.primeFactors = m.primeFactors \ T ∪ T := by
-    ext x
-    simp only [mem_union, mem_sdiff]
-    tauto
+    rw [sdiff_union_self_eq_union, sdiff_union_self_eq_union, union_comm]
   have extra : density (m.primeFactors \ T) ≤ 1 :=
     (product_range _ (fun _ h => Nat.prime_of_mem_primeFactors (mem_sdiff.mp h).1)).2
   have hpos : 0 < density T := (product_range T ht).1
@@ -230,7 +227,6 @@ theorem relativeOf (input : Absolute) (mertens : Mertens) :
   refine le_trans ?_ (div_le_div_of_nonneg_right key (by norm_num : (0 : ℝ) ≤ 2))
   apply le_of_eq
   field_simp
-  <;> ring
 
 #print axioms relativeOf
 end RelativeCount
