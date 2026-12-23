@@ -35,6 +35,8 @@ class MavenScriptEvidenceIT {
         "regelsuche-release/target/reports/frozen-finite-sequence-replay";
     static final String LINEAR_RECURRENCE_REPLAY =
         "regelsuche-release/target/reports/frozen-linear-recurrence-replay";
+    static final String RATIONAL_ASSUMPTION_REPLAY =
+        "regelsuche-release/target/reports/frozen-rational-assumption-replay";
     private static final String FINITE_SEQUENCE_CORPUS =
         "research/benchmarks/candidate-independent";
     private static final List<String> FROZEN_ADAPTER_INPUTS = List.of(
@@ -46,7 +48,11 @@ class MavenScriptEvidenceIT {
         "scripts/verify-candidate-independent-finite-sequence-adapter.py",
         "scripts/verify-candidate-independent-finite-sequence-budget.py",
         "docs/schemas/regelsuche-candidate-independent-linear-recurrence-adapter-run-v1.schema.json",
-        "scripts/verify-candidate-independent-linear-recurrence-adapter.py");
+        "scripts/verify-candidate-independent-linear-recurrence-adapter.py",
+        FINITE_SEQUENCE_CORPUS + "/rational-assumption-primitives.json",
+        "docs/schemas/regelsuche-candidate-independent-rational-assumption-adapter-run-v1.schema.json",
+        "scripts/verify-candidate-independent-rational-assumption-adapter.py",
+        "scripts/run-candidate-independent-rational-assumption-verifier.py");
     static final List<String> FRESH_INPUTS = List.of(
         "regelsuche-discovery/build/reports/domain-lifecycle-handoff",
         "regelsuche-autopilot/build/reports/domain-lifecycle-handoff",
@@ -71,6 +77,8 @@ class MavenScriptEvidenceIT {
         inputs.putAll(finiteSequence);
         Map<String, String> linearRecurrence = linearRecurrenceSnapshot(root, reactorStart);
         inputs.putAll(linearRecurrence);
+        Map<String, String> rationalAssumption = rationalAssumptionSnapshot(root, reactorStart);
+        inputs.putAll(rationalAssumption);
         // Frozen source inputs are not newly generated products. Bind their
         // exact bytes without requiring a current-reactor modification time.
         for (String relative : FROZEN_ADAPTER_INPUTS) {
@@ -121,6 +129,9 @@ class MavenScriptEvidenceIT {
             for (String relative : linearRecurrence.keySet()) {
                 copy(worker, root.resolve(relative), "/verification/" + relative);
             }
+            for (String relative : rationalAssumption.keySet()) {
+                copy(worker, root.resolve(relative), "/verification/" + relative);
+            }
             copy(worker, domain, "/verification/regelsuche-release/build/reports/domain-generic-qualification");
             List<String> linkedDirectories = copyDocumentationLinks(worker, root);
             worker.start();
@@ -134,6 +145,7 @@ class MavenScriptEvidenceIT {
             command(worker, reports, commands, "openssl-identity", "openssl", "version");
             verifyFiniteSequenceReplay(worker, reports, commands, finiteSequence);
             verifyLinearRecurrenceReplay(worker, reports, commands, linearRecurrence);
+            verifyRationalAssumptionReplay(worker, reports, commands, rationalAssumption);
             for (String script : List.of("verify-domain-lifecycle-handoff.py", "verify-domain-generic-qualification.py",
                     "verify-plugin-artifact-index-evidence.py", "verify-plugin-artifact-trust-evidence.py",
                     "verify-plugin-trust-store-revision-evidence.py", "test-workbench-certificate-api.py",
@@ -171,6 +183,10 @@ class MavenScriptEvidenceIT {
 
     static Map<String, String> linearRecurrenceSnapshot(Path root, Instant start) throws Exception {
         return pairedReplaySnapshot(root, LINEAR_RECURRENCE_REPLAY, start);
+    }
+
+    static Map<String, String> rationalAssumptionSnapshot(Path root, Instant start) throws Exception {
+        return pairedReplaySnapshot(root, RATIONAL_ASSUMPTION_REPLAY, start);
     }
 
     private static Map<String, String> pairedReplaySnapshot(Path root, String replay, Instant start) throws Exception {
@@ -269,6 +285,44 @@ class MavenScriptEvidenceIT {
         var controls = evidence.required("negativeCases");
         var expected = List.of("heldout-formation-leakage", "missing-evaluation-row",
             "rewritten-frozen-status", "hidden-refutation", "premature-publication");
+        assertTrue(controls.isArray());
+        assertEquals(expected.size(), controls.size());
+        for (int i = 0; i < expected.size(); i++) {
+            assertTrue(controls.get(i).asText().startsWith(expected.get(i) + ": "));
+        }
+    }
+
+    private static void verifyRationalAssumptionReplay(GenericContainer<?> worker, Path reports,
+            List<Map<String, Object>> commands, Map<String, String> snapshot) throws Exception {
+        String first = RATIONAL_ASSUMPTION_REPLAY + "/first/run.json";
+        String second = RATIONAL_ASSUMPTION_REPLAY + "/second/run.json";
+        String output = "/tmp/rational-assumption-adapter-verification";
+        command(worker, reports, commands, "rational-assumption-adapter-verification", "python", "-B",
+            "scripts/run-candidate-independent-rational-assumption-verifier.py",
+            "--repository-root", ".", "--first", first, "--second", second,
+            "--report-directory", output);
+        Path report = reports.resolve("rational-assumption-adapter-verification.json");
+        worker.copyFileFromContainer(output + "/verification.json", report.toString());
+        var evidence = new ObjectMapper().readTree(report.toFile());
+        assertEquals("regelsuche.candidate-independent-rational-assumption-adapter-verification/v1",
+            evidence.required("schema").asText());
+        assertEquals("VERIFIED_RATIONAL_ASSUMPTION_ADAPTER_FRONTIER", evidence.required("status").asText());
+        assertEquals("sha256:" + snapshot.get(first), evidence.required("runFileSha256").asText());
+        assertEquals(4, evidence.required("campaignsVerified").asInt());
+        assertEquals(48, evidence.required("taskEvaluationsVerified").asInt());
+        assertEquals(24, evidence.required("reachedAndConfirmedTaskEvaluations").asInt());
+        assertEquals(24, evidence.required("noResultTaskEvaluations").asInt());
+        assertEquals(0, evidence.required("budgetExhaustedTaskEvaluations").asInt());
+        assertEquals(0, evidence.required("correctnessRegressions").asInt());
+        assertEquals("TRAIN_ONLY", evidence.required("formationVisibility").asText());
+        assertEquals("EVALUATION_ONLY", evidence.required("heldOutTargetAccess").asText());
+        assertEquals("NOT_EVALUATED", evidence.required("formalProofStatus").asText());
+        assertEquals("NOT_EVALUATED", evidence.required("externalNoveltyStatus").asText());
+        assertTrue(evidence.required("publicationAuthorized").isBoolean()
+            && !evidence.required("publicationAuthorized").asBoolean());
+        var controls = evidence.required("negativeCases");
+        var expected = List.of("heldout-formation-leakage", "hidden-no-result-as-success",
+            "undeclared-path-rule", "missing-task-row", "resource-imbalance", "publication-overclaim");
         assertTrue(controls.isArray());
         assertEquals(expected.size(), controls.size());
         for (int i = 0; i < expected.size(); i++) {
