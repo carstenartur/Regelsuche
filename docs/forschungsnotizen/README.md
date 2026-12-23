@@ -6,6 +6,12 @@ Die Manuskripte aus Primachsenraum und Regelsuche dokumentieren ihre Beweise, Re
 und die Regeln für datierte Ergänzungen. Die allgemeine Offenlegung ersetzt
 nicht den Nachweis der Herkunft eines einzelnen Manuskripts.
 
+## Prüfstatus der mathematischen Notizen
+
+Für die mathematischen Entwürfe gilt, sofern am einzelnen Text kein datierter Nachweis steht, folgender Stand. Die unabhängige menschliche Begutachtung ist offen. Eine formale Prüfung gilt nur für die ausdrücklich genannten Sätze und Voraussetzungen. Die Neuheit ist ungeklärt. Für Änderungen sind Fassung, Datum, Prüfumfang und ein öffentlicher Beleg anzugeben.
+
+[Prüffragen und Nachweisformat am Beispiel Jacobsthal](jacobsthal/REVIEW.md)
+
 **Dieser Katalog erschließt die veröffentlichten Manuskriptfassungen und kennzeichnet neuere Review-Entwürfe.**
 [Software- und Forschungsstatus](../discovery-status.md) · [Ablage erklärt](../README.md#wo-was-liegt)
 · [Build und Qualitätsberichte](../quality-dashboards.md).
@@ -14,7 +20,7 @@ nicht den Nachweis der Herkunft eines einzelnen Manuskripts.
 
 | Thema | Einstieg und Fassungsstand |
 | --- | --- |
-| Jacobsthal | [Bestehende Herleitung](https://carstenartur.github.io/Regelsuche/forschungsnotizen/jacobsthal/index.html) · [English](https://carstenartur.github.io/Regelsuche/forschungsnotizen/jacobsthal/english.html). Erstfassung vom 28. November; [Konstanten und Quantoren](https://carstenartur.github.io/Regelsuche/forschungsnotizen/jacobsthal/index.html#konstanten) als HTML-Ergänzung vom 13. Dezember. [PDF v1](jacobsthal/jacobsthal-v1.pdf) bleibt unverändert. |
+| Jacobsthal | [Relative Zählung vom 23. Dezember](jacobsthal/index.html#relative) · [Lean-Teilbeweis](jacobsthal/Relative.lean) · [Prüfauftrag](jacobsthal/REVIEW.md). [Bestehende Herleitung](https://carstenartur.github.io/Regelsuche/forschungsnotizen/jacobsthal/index.html) · [English](https://carstenartur.github.io/Regelsuche/forschungsnotizen/jacobsthal/english.html). Erstfassung vom 28. November; [Konstanten und Quantoren](https://carstenartur.github.io/Regelsuche/forschungsnotizen/jacobsthal/index.html#konstanten) als HTML-Ergänzung vom 13. Dezember. [PDF v1](jacobsthal/jacobsthal-v1.pdf) bleibt unverändert. |
 | Greedy-Folgen, Golomb–Keller und Primzahllücken | [Öffentlicher Manuskriptkatalog](https://carstenartur.github.io/Regelsuche/forschungsnotizen/index.html#golomb-keller), [Primzahllücken](https://carstenartur.github.io/Regelsuche/forschungsnotizen/primzahlluecken/index.html), [Rangfolge](https://carstenartur.github.io/Regelsuche/forschungsnotizen/thompson-rangfolge/index.html) und die unten verzeichneten Begleitnotizen. Aktueller Review-Entwurf: **v7 vom 10. Dezember 2026**. Hier öffentlich herunterladbar: **v6 vom 20. November 2026**; die v7 ist hier noch nicht als öffentliches Paket bereitgestellt. |
 | Exaktes Zählen | [Verschobene Tableaux](https://carstenartur.github.io/Regelsuche/forschungsnotizen/verschobene-streifen/index.html): Manuskript und Reproduktion vom 8. Dezember. |
 | Anwendungen in anderen Fachgebieten | [Geprüfte Anwendungen](https://carstenartur.github.io/Regelsuche/forschungsnotizen/anwendungen/index.html) und [fachliche Einordnung](https://carstenartur.github.io/Regelsuche/forschungsnotizen/einordnung/index.html), einschließlich der festgehaltenen Grenzen und negativen Effizienzbefunde. |
