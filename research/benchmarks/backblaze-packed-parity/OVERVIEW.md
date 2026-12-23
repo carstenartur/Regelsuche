@@ -46,6 +46,8 @@ In November, Regelsuche [represented the loop as a table lookup followed by XOR]
 
 On December 7, [the first parity implementation](https://github.com/carstenartur/Regelsuche/blob/0d21dcece20cf79b7c27fe6f8feb57d4423aba77/regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/iteration/PackedParityPlan.java#L42-L62) already placed each contribution at `8 * out` bits. It packed the results for the eight single-bit inputs **before** calling `SharedByteXor.compile`. The layout was a design choice in [PR #1530](https://github.com/carstenartur/Regelsuche/pull/1530). The [general layout checker](https://github.com/carstenartur/Regelsuche/commit/ffcbf6fb01375bd98c8d815a9ffe8790628d824d) followed on December 10. It checks that extracting each byte after a word XOR gives the same answer as XORing the bytes separately.
 
+**Can we rediscover that layout from source?** A [later experiment](discovery/README.md) reads the unchanged Java loops and searches a restricted family of shifts and operators. It recovers offsets 0, 8 and 16 for three outputs across all six table loop orders. This is a new experiment, separate from the original encoder and from the timings below.
+
 ## What the Search Actually Finds
 
 [SharedByteXor.discover](../../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/iteration/SharedByteXor.java) is the search step inside the optional Regelsuche builder today. For each input shard it expresses the 24 output bits as XORs of input bits. It repeatedly selects a pair that appears together most often and replaces it with a shared result. For example, `a ^ b ^ c` and `a ^ b ^ d` can both use `t = a ^ b`. That saves one XOR across the two expressions.

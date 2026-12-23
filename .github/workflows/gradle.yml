@@ -131,6 +131,28 @@ jobs:
           path: ${{ runner.temp }}/parity-output/
           if-no-files-found: error
 
+  discover-table-layout:
+    if: >-
+      (github.event_name == 'pull_request' && github.event.pull_request.number == 1785) ||
+      (github.event_name == 'workflow_dispatch' && inputs.packed_parity_qualification)
+    permissions: { contents: read }
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: Backblaze/JavaReedSolomon
+          ref: d3c481dc69471e0c47ff6f67f33d53bde941675e
+          path: upstream-codec
+          persist-credentials: false
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880
+        with: { distribution: temurin, java-version: '25', verify-signature: true }
+      - name: Discover and check layouts against unchanged Java sources
+        run: bash research/benchmarks/backblaze-packed-parity/discovery/run.sh upstream-codec
+
   qualify-packed-parity:
     if: >-
       (github.event_name == 'pull_request' && github.head_ref == 'feature/joint-parity-xor') ||
