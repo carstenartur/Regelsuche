@@ -60,6 +60,12 @@ class MavenParallelVerificationWorkflowContractTest {
       "released-software-examples", "silverbox-scorer-qualification");
   private static final Pattern FAILURE_TERM =
       Pattern.compile("needs\\.([A-Za-z][A-Za-z0-9_-]*)\\.result != 'success'");
+  private static final String PR_WORK = "github.event_name == 'pull_request' && !startsWith(github.head_ref, 'release/')";
+  private static final String FAST_PR = PR_WORK + " && github.head_ref != 'codex/ci-parallel-evidence'";
+  private static final String CONTROL = "!(" + FAST_PR + ")";
+  private static final String PRODUCT_ROUTE = "((" + FAST_PR + ") && needs.pr-reactors.result != 'success') || ("
+      + CONTROL + " && needs.maven-product-verification.result != 'success')";
+  private static final String ARCHIVE_ROUTE = "(" + CONTROL + " && needs.maven-git-free-verification.result != 'success')";
   private static final String ROUTINE_FAILURE_GROUP = " || (github.event_name != 'create' && (";
   private static final String REJECTION_STEP = "Reject incomplete verification authority";
 
@@ -497,7 +503,7 @@ class MavenParallelVerificationWorkflowContractTest {
     var jobs = YAML.readTree(Files.readString(repositoryRoot().resolve(".github/workflows/gradle.yml"))).required("jobs");
     var archive = jobs.get(GIT_FREE_AUTHORITY);
     assertNotNull(archive, "the complete Git-free lifecycle must be an independent CI job");
-    assertEquals("github.event_name != 'create'", archive.required("if").asText());
+    assertEquals("(github.event_name != 'create') && " + CONTROL, archive.required("if").asText());
     assertEquals("preflight-contracts", archive.path("needs").asText(), "archive and checkout verification share only the fast preflight");
     assertFalse(archive.has("continue-on-error"));
     assertEquals("${{ github.sha }}", archive.required("env").required("REGELSUCHE_AUTHORITY_GITHUB_SHA").asText());
@@ -617,7 +623,8 @@ class MavenParallelVerificationWorkflowContractTest {
     var sdk = jobs.path(SDK_DISTRIBUTION_AUTHORITY);
     assertFalse(sdk.isMissingNode(), "SDK reproducibility must leave the serial product critical path");
     assertEquals("preflight-contracts", sdk.path("needs").asText());
-    assertEquals(jobs.required("maven-product-verification").required("if"), sdk.required("if"),
+    assertEquals("(" + sdk.required("if").asText() + ") && " + CONTROL,
+        jobs.required("maven-product-verification").required("if").asText(),
         "the separate authority must preserve both routine and showcase coverage");
     assertFalse(sdk.has("continue-on-error"));
     var steps = sdk.required("steps");
@@ -782,6 +789,47 @@ class MavenParallelVerificationWorkflowContractTest {
         || idOrName.equals(step.path("name").asText())).findFirst().orElseThrow();
   }
 
+  @Test
+  void regularPullRequestsRequireBothReactorsAndTheOriginalEvidence() throws IOException {
+    var jobs = YAML.readTree(repositoryRoot().resolve(".github/workflows/gradle.yml").toFile()).required("jobs");
+    var matrix = jobs.required("pr-reactors");
+    var workers = jobs.required("pr-workers");
+    assertEquals(PR_WORK, matrix.required("if").asText());
+    assertEquals(PR_WORK, workers.required("if").asText());
+    assertEquals("preflight-contracts", workers.required("needs").asText());
+    assertEquals(List.of("browser", "reproduction"), workers.at("/strategy/matrix/lane")
+        .valueStream().map(n -> n.asText()).toList());
+    assertEquals(List.of("product", "archive"), matrix.at("/strategy/matrix/source")
+        .valueStream().map(n -> n.asText()).toList());
+    assertEquals(List.of("preflight-contracts", "pr-workers", "jmh-verification", "checked-proofs"),
+        matrix.required("needs").valueStream().map(n -> n.asText()).toList());
+    for (var job : List.of(workers, matrix)) {
+      assertFalse(job.has("continue-on-error"));
+      for (var step : job.required("steps")) assertFalse(step.has("continue-on-error"));
+    }
+    for (String id : List.of("maven-product-verification", GIT_FREE_AUTHORITY)) {
+      String source = id.equals(GIT_FREE_AUTHORITY) ? "archive" : "product";
+      for (var original : jobs.required(id).required("steps")) {
+        if (!original.path("uses").asText().startsWith("actions/upload-artifact@")) continue;
+        var settings = original.required("with");
+        var matches = matrix.required("steps").valueStream()
+            .filter(s -> settings.required("name").equals(s.at("/with/name"))).toList();
+        assertEquals(1, matches.size(), settings.required("name").asText());
+        var upload = matches.getFirst();
+        assertEquals(original.required("uses"), upload.required("uses"));
+        assertTrue(upload.required("if").asText().contains("matrix.source == '" + source + "'"));
+        assertEquals(settings.required("path"), upload.at("/with/path"));
+        assertEquals(settings.path("include-hidden-files"), upload.at("/with/include-hidden-files"));
+        assertEquals("error", upload.at("/with/if-no-files-found").asText());
+      }
+    }
+    var changed = (ObjectNode) jobs.deepCopy();
+    var rejection = (ObjectNode) rejectionStep(changed.required("verification"));
+    rejection.put("if", rejection.required("if").asText().replace("needs.pr-reactors.result != 'success'",
+        "needs.pr-reactors.result == 'failure'"));
+    assertThrows(AssertionError.class, () -> assertRequiredAuthorities(changed));
+  }
+
   private static String mavenCacheInputs(JsonNode job, String cacheMode) {
     var setup = job.required("steps").valueStream()
         .filter(step -> step.path("uses").asText().startsWith("actions/setup-java@"))
@@ -811,6 +859,11 @@ class MavenParallelVerificationWorkflowContractTest {
     assertFalse(rejection.has("continue-on-error"), "a failed rejection must fail convergence");
     String guard = compact(rejection.required("if").asText());
     assertTrue(guard.startsWith("${{ ") && guard.endsWith(")) }}"), "unexpected convergence guard");
+    assertTrue(needed.remove("pr-reactors"), "require both matrix entries at convergence");
+    assertTrue(guard.contains(PRODUCT_ROUTE) && guard.contains(ARCHIVE_ROUTE));
+    // Check the remaining authority list independently of the two exact routing expressions.
+    guard = guard.replace(PRODUCT_ROUTE, "needs.maven-product-verification.result != 'success'")
+        .replace(ARCHIVE_ROUTE, "needs.maven-git-free-verification.result != 'success'");
     String[] groups = guard.substring(4, guard.length() - 5).split(Pattern.quote(ROUTINE_FAILURE_GROUP), -1);
     assertEquals(2, groups.length, "routine authorities must remain conditional on the non-showcase event");
     assertEquals(SHOWCASE_AUTHORITIES, failureTerms(groups[0]));
