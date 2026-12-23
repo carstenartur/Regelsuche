@@ -16,6 +16,7 @@ import javax.swing.text.html.HTML;
 import javax.swing.text.html.HTMLEditorKit;
 import javax.swing.text.html.parser.ParserDelegator;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
 
 /** Source-level disclosure contracts for public HTML entry points and audited research notes. */
 class MavenWebsiteAiDisclosureContractTest {
@@ -62,6 +63,10 @@ class MavenWebsiteAiDisclosureContractTest {
 
     // Preserve the existing, artifact-specific statements; do not infer new authorship.
     private static final List<ResearchDisclosure> RESEARCH_NOTES = List.of(
+        new ResearchDisclosure(
+            "a135311/index.html",
+            "OpenAI Codex hat diese Fassung, die Darstellung des Arguments und das Prüfskript ausgearbeitet",
+            "Eine unabhängige fachliche Begutachtung steht aus"),
         new ResearchDisclosure(
             "chronologie/index.html",
             "OpenAI Codex hat an der Beweisentwicklung mitgewirkt",
@@ -135,6 +140,52 @@ class MavenWebsiteAiDisclosureContractTest {
             "Die Herleitungen, Quellenprüfung, Programmierung und Redaktion erfolgten mit erheblicher KI-Unterstützung",
             "Eine unabhängige fachliche Begutachtung steht aus")
     );
+
+    @Test
+    void allResearchReadingPagesHaveAnExplicitDisclosureContract() throws IOException {
+        verifyResearchInventory(repositoryRoot().resolve("docs/forschungsnotizen"),
+            RESEARCH_NOTES);
+    }
+
+    @Test
+    void researchInventoryRejectsUnclassifiedMissingAndDuplicatePages(@TempDir Path directory)
+            throws IOException {
+        Files.writeString(directory.resolve("index.html"), "<p>Catalogue</p>");
+        Files.createDirectory(directory.resolve("example"));
+        Path note = directory.resolve("example/index.html");
+        Files.writeString(note, "<p>Example</p>");
+        ResearchDisclosure disclosure = new ResearchDisclosure(
+            "example/index.html", "AI helped", "Review pending");
+        verifyResearchInventory(directory, List.of(disclosure));
+
+        Path newNote = directory.resolve("example/english.html");
+        Files.writeString(newNote, "<p>New reading page</p>");
+        assertThrows(AssertionError.class, () -> verifyResearchInventory(directory,
+            List.of(disclosure)));
+        Files.delete(newNote);
+
+        assertThrows(AssertionError.class, () -> verifyResearchInventory(directory,
+            List.of(disclosure, disclosure)));
+        Files.delete(note);
+        assertThrows(AssertionError.class, () -> verifyResearchInventory(directory,
+            List.of(disclosure)));
+    }
+
+    private static void verifyResearchInventory(Path directory, List<ResearchDisclosure> disclosures)
+            throws IOException {
+        List<String> actual;
+        try (var files = Files.walk(directory)) {
+            actual = files.filter(Files::isRegularFile)
+                .map(directory::relativize)
+                .map(path -> path.toString().replace('\\', '/'))
+                .filter(path -> path.endsWith(".html") && !path.equals("index.html"))
+                .sorted().toList();
+        }
+        List<String> declared = disclosures.stream().map(ResearchDisclosure::path)
+            .sorted().toList();
+        assertEquals(declared, actual,
+            "Every research reading page needs one explicit, source-bound disclosure contract");
+    }
 
     @Test
     void auditedResearchNotesRetainTheirOwnDisclosureAndReviewBoundary() throws IOException {
