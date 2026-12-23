@@ -17,7 +17,7 @@ import javax.swing.text.html.HTMLEditorKit;
 import javax.swing.text.html.parser.ParserDelegator;
 import org.junit.jupiter.api.Test;
 
-/** Source-level disclosure contract for the two current public HTML entry points. */
+/** Source-level disclosure contracts for public HTML entry points and audited research notes. */
 class MavenWebsiteAiDisclosureContractTest {
     private static final String POLICY_LINK =
         "https://github.com/carstenartur/Regelsuche/blob/main/docs/ai-use.md";
@@ -59,6 +59,141 @@ class MavenWebsiteAiDisclosureContractTest {
         assertThrows(AssertionError.class, () ->
             verify(paragraph.replace("<a href=", "</p><p><a href="), id, EN));
     }
+
+    // Preserve the existing, artifact-specific statements; do not infer new authorship.
+    private static final List<ResearchDisclosure> RESEARCH_NOTES = List.of(
+        new ResearchDisclosure(
+            "chronologie/index.html",
+            "OpenAI Codex hat an der Beweisentwicklung mitgewirkt",
+            "Eine unabhängige fachliche Begutachtung steht aus"),
+        new ResearchDisclosure(
+            "jacobsthal/index.html",
+            "Herleitung, Literaturabgleich und Ausarbeitung erfolgten mit erheblicher KI-Unterstützung",
+            "stehen eine unabhängige fachliche Begutachtung und eine eigene formale Verifikation aus"),
+        new ResearchDisclosure(
+            "primachsenrekord/index.html",
+            "Der Projektentwurf und die Prüfprogramme entstanden mit erheblicher KI-Unterstützung",
+            "Eine unabhängige fachliche Begutachtung und eine abschließende Prüfung der Literaturpriorität stehen aus"),
+        new ResearchDisclosure(
+            "primquadrate/kofaktoren.html",
+            "Die Notiz und die Nachrechnung entstanden mit erheblicher KI-Unterstützung",
+            "Eine unabhängige fachliche Begutachtung steht aus"),
+        new ResearchDisclosure(
+            "verschiebung-drei/index.html",
+            "Die Beweisentwicklung, diese Fassung und die Prüfprogramme entstanden mit erheblicher KI-Unterstützung",
+            "Eine unabhängige fachliche Begutachtung steht aus"),
+        new ResearchDisclosure(
+            "wachstum/index.html",
+            "KI war an der mathematischen Herleitung und an der Ausarbeitung des Textes wesentlich beteiligt",
+            "Eine unabhängige fachliche Begutachtung steht aus"),
+        new ResearchDisclosure(
+            "verschobene-streifen/index.html",
+            "Generative KI war an Herleitung, Implementierung und Text erheblich beteiligt",
+            "Eine externe fachliche Begutachtung steht aus"),
+        new ResearchDisclosure(
+            "primzahlluecken/index.html",
+            "Die neuen Folgerungen und das Prüfprogramm entstanden mit erheblicher KI-Unterstützung",
+            "Unabhängige fachliche Begutachtung und Klärung der Literaturpriorität stehen aus"),
+        new ResearchDisclosure(
+            "primzahlluecken/english.html",
+            "The new deductions and the verifier were developed with substantial AI assistance",
+            "Independent mathematical review and assessment of priority remain outstanding"),
+        new ResearchDisclosure(
+            "thompson-rangfolge/index.html",
+            "Herleitung, Text und Prüfprogramm entstanden mit erheblicher KI-Unterstützung",
+            "Unabhängige fachliche Begutachtung und eine umfassende Prüfung der Priorität stehen aus"),
+        new ResearchDisclosure(
+            "thompson-rangfolge/english.html",
+            "The derivation, writing and verifier used substantial AI assistance",
+            "Independent mathematical review and a comprehensive priority check remain open"),
+        new ResearchDisclosure(
+            "jacobsthal/english.html",
+            "This note's derivation and writing used substantial AI assistance",
+            "Independent mathematical review and formal verification of this note remain open"),
+        new ResearchDisclosure(
+            "primquadrate/kofaktoren-en.html",
+            "Substantial AI assistance was used in the project",
+            "Independent mathematical review is pending"),
+        new ResearchDisclosure(
+            "primquadrate/index.html",
+            "KI-Systeme in erheblichem Umfang zum Einsatz",
+            "Die Arbeitsfassung hat kein unabhängiges fachliches Peer-Review durchlaufen"),
+        new ResearchDisclosure(
+            "primachsenrekord/teilbasen.html",
+            "Mathematischer Projektentwurf mit KI-Unterstützung",
+            "Eine externe Begutachtung steht aus"),
+        new ResearchDisclosure(
+            "anwendungen/index.html",
+            "Quellenprüfung, Herleitungen, Programme, interne Gegenprüfungen und Redaktion entstanden mit erheblicher KI-Unterstützung",
+            "Die analytischen Entwürfe sind nicht durch diesen Prüflauf extern begutachtet"),
+        new ResearchDisclosure(
+            "anwendungen/english.html",
+            "Source checks, derivations, code, internal verification and writing used substantial AI assistance",
+            "External peer review is pending"),
+        new ResearchDisclosure(
+            "einordnung/index.html",
+            "Die Herleitungen, Quellenprüfung, Programmierung und Redaktion erfolgten mit erheblicher KI-Unterstützung",
+            "Eine unabhängige fachliche Begutachtung steht aus")
+    );
+
+    @Test
+    void auditedResearchNotesRetainTheirOwnDisclosureAndReviewBoundary() throws IOException {
+        Path directory = repositoryRoot().resolve("docs/forschungsnotizen");
+        for (ResearchDisclosure disclosure : RESEARCH_NOTES) {
+            verifyResearchNote(Files.readString(directory.resolve(disclosure.path())), disclosure);
+        }
+    }
+
+    @Test
+    void researchNoteRejectsMissingSplitAndCommentedDisclosures() throws IOException {
+        ResearchDisclosure disclosure = new ResearchDisclosure(
+            "fixture.html", "AI helped with this derivation", "Independent review is pending");
+        String paragraph = "<p>" + disclosure.ai() + ". " + disclosure.review() + ".</p>";
+        verifyResearchNote(paragraph, disclosure);
+        assertThrows(AssertionError.class, () -> verifyResearchNote(
+            paragraph.replace(disclosure.ai(), "Project description"), disclosure));
+        assertThrows(AssertionError.class, () -> verifyResearchNote(
+            paragraph.replace(disclosure.review(), "Checks passed"), disclosure));
+        assertThrows(AssertionError.class, () -> verifyResearchNote(
+            "<!--" + paragraph + "-->", disclosure));
+        assertThrows(AssertionError.class, () -> verifyResearchNote(
+            "<p>" + disclosure.ai() + "</p><p>" + disclosure.review() + "</p>", disclosure));
+    }
+
+    private static void verifyResearchNote(String html, ResearchDisclosure disclosure)
+            throws IOException {
+        List<String> paragraphs = new ArrayList<>();
+        new ParserDelegator().parse(new StringReader(html), new HTMLEditorKit.ParserCallback() {
+            private StringBuilder paragraph;
+
+            @Override
+            public void handleStartTag(HTML.Tag tag, MutableAttributeSet attributes, int position) {
+                if (tag == HTML.Tag.P) {
+                    paragraph = new StringBuilder();
+                }
+            }
+
+            @Override
+            public void handleEndTag(HTML.Tag tag, int position) {
+                if (tag == HTML.Tag.P && paragraph != null) {
+                    paragraphs.add(paragraph.toString().replaceAll("\\s+", " "));
+                    paragraph = null;
+                }
+            }
+
+            @Override
+            public void handleText(char[] data, int position) {
+                if (paragraph != null) {
+                    paragraph.append(data).append(' ');
+                }
+            }
+        }, true);
+        assertTrue(paragraphs.stream().anyMatch(paragraph ->
+                paragraph.contains(disclosure.ai()) && paragraph.contains(disclosure.review())),
+            () -> disclosure.path() + " missing paired AI disclosure and review boundary");
+    }
+
+    private record ResearchDisclosure(String path, String ai, String review) { }
 
     private static void verify(String html, String paragraphId, List<String> requiredText)
             throws IOException {
