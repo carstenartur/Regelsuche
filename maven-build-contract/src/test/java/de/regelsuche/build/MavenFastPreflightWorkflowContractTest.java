@@ -97,6 +97,7 @@ class MavenFastPreflightWorkflowContractTest {
         var aggregate = jobs.path("verification");
         var required = new java.util.HashSet<>(AUTHORITIES);
         required.add("preflight-contracts");
+        required.add("pr-reactors");
         required.add("typed-external-polynomial-comparison");
         assertEquals(required, aggregate.path("needs").valueStream().map(JsonNode::asText)
             .collect(java.util.stream.Collectors.toSet()), "the aggregate must depend on every Maven authority");

@@ -47,7 +47,7 @@ class MavenCheckedProofWorkflowContractTest {
                 if ("pr-proof-${{ github.run_attempt }}".equals(step.at("/with/name").asText())) {
                     assertTrue(retained);
                     assertFalse(shared);
-                    assertEquals("github.event_name == 'pull_request' && github.head_ref == 'codex/ci-parallel-evidence'",
+                    assertEquals("github.event_name == 'pull_request' && !startsWith(github.head_ref, 'release/')",
                         step.required("if").asText());
                     assertEquals("error", step.at("/with/if-no-files-found").asText());
                     assertEquals(List.of("proof.binding", "regelsuche-proof-tests/target/reports/**",

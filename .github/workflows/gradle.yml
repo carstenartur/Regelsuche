@@ -387,10 +387,10 @@ jobs:
           if-no-files-found: error
 
       - name: Bind jmh evidence to this PR attempt
-        if: github.event_name == 'pull_request' && github.head_ref == 'codex/ci-parallel-evidence'
+        if: github.event_name == 'pull_request' && !startsWith(github.head_ref, 'release/')
         run: echo "$GITHUB_SHA $GITHUB_RUN_ID $GITHUB_RUN_ATTEMPT" > jmh.binding
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
-        if: github.event_name == 'pull_request' && github.head_ref == 'codex/ci-parallel-evidence'
+        if: github.event_name == 'pull_request' && !startsWith(github.head_ref, 'release/')
         with:
           name: pr-jmh-${{ github.run_attempt }}
           if-no-files-found: error
@@ -465,7 +465,7 @@ jobs:
   maven-product-verification:
     needs: preflight-contracts
     name: Complete Maven product and Docker authority
-    if: github.event_name != 'create' || (github.event.ref_type == 'branch' && github.event.ref == 'showcase/train-freeze-authority-v1')
+    if: (github.event_name != 'create' || (github.event.ref_type == 'branch' && github.event.ref == 'showcase/train-freeze-authority-v1')) && !(github.event_name == 'pull_request' && !startsWith(github.head_ref, 'release/') && github.head_ref != 'codex/ci-parallel-evidence')
     runs-on: ubuntu-22.04
     timeout-minutes: 180
     env:
@@ -691,7 +691,7 @@ jobs:
   maven-git-free-verification:
     needs: preflight-contracts
     name: Complete Git-free Maven lifecycle
-    if: github.event_name != 'create'
+    if: (github.event_name != 'create') && !(github.event_name == 'pull_request' && !startsWith(github.head_ref, 'release/') && github.head_ref != 'codex/ci-parallel-evidence')
     runs-on: ubuntu-22.04
     timeout-minutes: 180
     env:
@@ -1425,10 +1425,10 @@ jobs:
           if-no-files-found: error
 
       - name: Bind proof evidence to this PR attempt
-        if: github.event_name == 'pull_request' && github.head_ref == 'codex/ci-parallel-evidence'
+        if: github.event_name == 'pull_request' && !startsWith(github.head_ref, 'release/')
         run: echo "$GITHUB_SHA $GITHUB_RUN_ID $GITHUB_RUN_ATTEMPT" > proof.binding
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
-        if: github.event_name == 'pull_request' && github.head_ref == 'codex/ci-parallel-evidence'
+        if: github.event_name == 'pull_request' && !startsWith(github.head_ref, 'release/')
         with:
           name: pr-proof-${{ github.run_attempt }}
           if-no-files-found: error
@@ -1481,14 +1481,14 @@ jobs:
           path: regelsuche-release/target/surefire-reports/TEST-de.regelsuche.release.NativeScalarWorkerTransferTest.xml
           if-no-files-found: error
 
-  # Paired trial only. The original authorities remain mandatory until parity is established.
+  # Regular PRs share current-attempt evidence. The comparison branch also runs both controls.
   pr-workers:
     needs: preflight-contracts
     strategy:
       fail-fast: true
       matrix:
         lane: [browser, reproduction]
-    if: github.event_name == 'pull_request' && github.head_ref == 'codex/ci-parallel-evidence'
+    if: github.event_name == 'pull_request' && !startsWith(github.head_ref, 'release/')
     runs-on: ubuntu-22.04
     timeout-minutes: 150
     env:
@@ -1532,7 +1532,7 @@ jobs:
       fail-fast: true
       matrix:
         source: [product, archive]
-    if: github.event_name == 'pull_request' && github.head_ref == 'codex/ci-parallel-evidence'
+    if: github.event_name == 'pull_request' && !startsWith(github.head_ref, 'release/')
     runs-on: ubuntu-22.04
     timeout-minutes: 150
     env:
@@ -1643,9 +1643,21 @@ jobs:
           )
       - name: Verify product, Docker and every aggregate gate with fresh worker reports
         if: matrix.source == 'product'
+        id: full_maven_product
         env:
           PR_EVIDENCE: ${{ runner.temp }}/pr-evidence
         run: mvn --batch-mode --no-transfer-progress -Pfull,pr-evidence,web-workbench-image,autopilot-container verify
+      - name: Retain the original full Maven reactor reports
+        if: ${{ always() && !cancelled() && matrix.source == 'product' && github.head_ref != 'codex/ci-parallel-evidence' && steps.full_maven_product.outcome != 'skipped' }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: maven-full-reactor-verification
+          path: |
+            **/target/surefire-reports/**
+            **/target/failsafe-reports/**
+            **/target/jacoco.exec
+            **/target/site/jacoco/**
+          if-no-files-found: error
       - if: matrix.source == 'product'
         name: Snapshot the original Maven XML for page replay
         id: full_maven_reports
@@ -1677,8 +1689,71 @@ jobs:
         run: >-
           mvn --batch-mode --no-transfer-progress -pl maven-build-contract
           -Pcava-qualification "-Dregelsuche.cava.revision=${REGELSUCHE_AUTHORITY_GITHUB_SHA:?}" test
+      - name: Retain CAVA container qualification evidence
+        if: ${{ always() && !cancelled() && matrix.source == 'product' && github.head_ref != 'codex/ci-parallel-evidence' }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: cava-container-qualification
+          path: |
+            maven-build-contract/target/cava-qualification/run-*/*.json
+            maven-build-contract/target/cava-qualification/run-*/*.log
+            maven-build-contract/target/cava-qualification/run-*/*.lock
+            maven-build-contract/target/cava-qualification/run-*/*.xml
+            maven-build-contract/target/cava-qualification/run-*/original-test.sh
+            maven-build-contract/target/cava-qualification/run-*/generated-Dockerfile.txt
+          if-no-files-found: error
+      - name: Retain Maven product verification evidence
+        if: ${{ always() && !cancelled() && matrix.source == 'product' && github.head_ref != 'codex/ci-parallel-evidence' }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: maven-product-verification
+          path: |
+            target/ai-knowledge/**
+            target/reports/quality/supply-chain/**
+            build/reports/**
+            **/target/reports/**
+            **/build/reports/**
+            public/**
+            docs/generated/**
+            build/proof-carrying-showcase/**
+            build/reports/python-client/**
+            app/target/reports/hidden-rule-pilot/**
+            regelsuche-solver-ir/target/reports/solver-ir/**
+            regelsuche-discovery/target/reports/domain-discovery/**
+            regelsuche-jmh/target/reports/jmh/**
+            regelsuche-sympy-jmh/target/reports/jmh/**
+            regelsuche-browser-tests/target/reports/browser/**
+            regelsuche-quality-aggregate/target/reports/release-readiness-qualified/**
+            **/target/surefire-reports/**
+            **/target/failsafe-reports/**
+            **/target/discovery-artifacts/**
+            public/maven-tests/**
+            !build/reports/student-java-sdk/external-maven-local-repository/**
+            !build/reports/student-java-sdk/generated-maven-local-repository/**
+            !build/reports/student-java-sdk/hello-rule-java25-maven-local-repository/**
+            !build/reports/student-java-sdk/finite-difference-domain-java25-maven-local-repository/**
+            !build/reports/student-java-sdk/solver-adapter-java25-maven-local-repository/**
+            !build/reports/student-java-sdk/number-theory-plan-java25-maven-local-repository/**
+            !build/reports/student-java-sdk/extension-runtime-java25-maven-local-repository/**
+            !build/reports/student-java-sdk/java-optimization-java25-maven-local-repository/**
+          include-hidden-files: true
+          if-no-files-found: error
+      - name: Retain evidence produced independently inside the Git-free source archive
+        if: ${{ always() && !cancelled() && matrix.source == 'archive' && github.head_ref != 'codex/ci-parallel-evidence' && steps.source_archive.outputs.root != '' }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: git-free-maven-verification
+          path: |
+            ${{ steps.source_archive.outputs.root }}/**/target/surefire-reports/**
+            ${{ steps.source_archive.outputs.root }}/**/target/failsafe-reports/**
+            ${{ steps.source_archive.outputs.root }}/**/target/reports/**
+            ${{ steps.source_archive.outputs.root }}/build/authority-evidence/quality-source-tree.json
+            ${{ steps.source_archive.outputs.root }}/build/authority-evidence/quality-source-verification.xml
+            ${{ steps.source_archive.outputs.root }}/build/reports/python-client/**
+            ${{ steps.source_archive.outputs.root }}/build/reports/released-sdk-maven-consumers/**
+          if-no-files-found: error
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
-        if: always() && !cancelled()
+        if: always() && !cancelled() && github.head_ref == 'codex/ci-parallel-evidence'
         with:
           name: trial-${{ matrix.source }}-${{ github.run_attempt }}
           if-no-files-found: error
@@ -1687,7 +1762,7 @@ jobs:
             ${{ steps.full_maven_reports.outputs.root || steps.source_archive.outputs.root }}/**/target/failsafe-reports/TEST-*.xml
       # Keep coverage separate so upload-artifact preserves module/target at the XML root.
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
-        if: always() && !cancelled()
+        if: always() && !cancelled() && github.head_ref == 'codex/ci-parallel-evidence'
         with:
           name: trial-coverage-${{ matrix.source }}-${{ github.run_attempt }}
           if-no-files-found: error
@@ -1723,7 +1798,7 @@ jobs:
 
   verification:
     name: ${{ github.event_name == 'create' && 'Showcase train-freeze authority v1' || 'Checkout-local ciCheck' }}
-    needs: [preflight-contracts, jmh-verification, sympy-runtime-verification, maven-product-verification, optimization-sdk-distribution, maven-git-free-verification, typed-external-polynomial-comparison, checked-proofs, native-scalar-reproduction, maven-polynomial-qualification, maven-native-polynomial-study, maven-typed-polynomial-study, maven-schema-polynomial-study, maven-student-sdk-archive-qualification, released-software-examples, silverbox-scorer-qualification]
+    needs: [preflight-contracts, jmh-verification, sympy-runtime-verification, maven-product-verification, optimization-sdk-distribution, maven-git-free-verification, typed-external-polynomial-comparison, checked-proofs, native-scalar-reproduction, maven-polynomial-qualification, maven-native-polynomial-study, maven-typed-polynomial-study, maven-schema-polynomial-study, maven-student-sdk-archive-qualification, released-software-examples, silverbox-scorer-qualification, pr-reactors]
     if: >-
       ${{ always() && (github.event_name != 'create' || (github.event.ref_type == 'branch' && github.event.ref == 'showcase/train-freeze-authority-v1')) }}
     runs-on: ubuntu-22.04
@@ -1731,7 +1806,7 @@ jobs:
     steps:
       - name: Reject incomplete verification authority
         if: >-
-          ${{ needs.preflight-contracts.result != 'success' || needs.jmh-verification.result != 'success' || needs.sympy-runtime-verification.result != 'success' || needs.maven-product-verification.result != 'success' || needs.optimization-sdk-distribution.result != 'success' || (github.event_name != 'create' && (needs.maven-git-free-verification.result != 'success' || needs.typed-external-polynomial-comparison.result != 'success' || needs.checked-proofs.result != 'success' || needs.native-scalar-reproduction.result != 'success' || needs.maven-polynomial-qualification.result != 'success' || needs.maven-native-polynomial-study.result != 'success' || needs.maven-typed-polynomial-study.result != 'success' || needs.maven-schema-polynomial-study.result != 'success' || needs.maven-student-sdk-archive-qualification.result != 'success' || needs.released-software-examples.result != 'success' || needs.silverbox-scorer-qualification.result != 'success')) }}
+          ${{ needs.preflight-contracts.result != 'success' || needs.jmh-verification.result != 'success' || needs.sympy-runtime-verification.result != 'success' || ((github.event_name == 'pull_request' && !startsWith(github.head_ref, 'release/') && github.head_ref != 'codex/ci-parallel-evidence') && needs.pr-reactors.result != 'success') || (!(github.event_name == 'pull_request' && !startsWith(github.head_ref, 'release/') && github.head_ref != 'codex/ci-parallel-evidence') && needs.maven-product-verification.result != 'success') || needs.optimization-sdk-distribution.result != 'success' || (github.event_name != 'create' && ((!(github.event_name == 'pull_request' && !startsWith(github.head_ref, 'release/') && github.head_ref != 'codex/ci-parallel-evidence') && needs.maven-git-free-verification.result != 'success') || needs.typed-external-polynomial-comparison.result != 'success' || needs.checked-proofs.result != 'success' || needs.native-scalar-reproduction.result != 'success' || needs.maven-polynomial-qualification.result != 'success' || needs.maven-native-polynomial-study.result != 'success' || needs.maven-typed-polynomial-study.result != 'success' || needs.maven-schema-polynomial-study.result != 'success' || needs.maven-student-sdk-archive-qualification.result != 'success' || needs.released-software-examples.result != 'success' || needs.silverbox-scorer-qualification.result != 'success')) }}
         run: exit 1
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
       - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880
@@ -1773,7 +1848,7 @@ jobs:
           if-no-files-found: error
       - name: Retain converged coverage evidence
         if: >-
-          ${{ always() && !cancelled() && needs.jmh-verification.result == 'success' && needs.sympy-runtime-verification.result == 'success' && needs.maven-product-verification.result == 'success' && (github.event_name == 'create' || needs.maven-git-free-verification.result == 'success') }}
+          ${{ always() && !cancelled() && needs.jmh-verification.result == 'success' && needs.sympy-runtime-verification.result == 'success' && (((github.event_name == 'pull_request' && !startsWith(github.head_ref, 'release/') && github.head_ref != 'codex/ci-parallel-evidence') && needs.pr-reactors.result == 'success') || (!(github.event_name == 'pull_request' && !startsWith(github.head_ref, 'release/') && github.head_ref != 'codex/ci-parallel-evidence') && needs.maven-product-verification.result == 'success' && (github.event_name == 'create' || needs.maven-git-free-verification.result == 'success'))) }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
           name: coverage-verification
@@ -1784,7 +1859,7 @@ jobs:
           include-hidden-files: true
           if-no-files-found: error
       - name: Record complete verification authority
-        run: echo "Preflight=${{ needs.preflight-contracts.result }} JMH=${{ needs.jmh-verification.result }} SymPy=${{ needs.sympy-runtime-verification.result }} Maven=${{ needs.maven-product-verification.result }} OptimizationSdk=${{ needs.optimization-sdk-distribution.result }} MavenGitFree=${{ needs.maven-git-free-verification.result }} TypedPolynomial=${{ needs.typed-external-polynomial-comparison.result }} MavenPolynomial=${{ needs.maven-polynomial-qualification.result }} MavenNativePolynomial=${{ needs.maven-native-polynomial-study.result }} MavenTypedPolynomial=${{ needs.maven-typed-polynomial-study.result }} MavenStudentSdkArchive=${{ needs.maven-student-sdk-archive-qualification.result }} MavenSchemaPolynomial=${{ needs.maven-schema-polynomial-study.result }} Coverage=success"
+        run: echo "Preflight=${{ needs.preflight-contracts.result }} JMH=${{ needs.jmh-verification.result }} SymPy=${{ needs.sympy-runtime-verification.result }} PrReactors=${{ needs.pr-reactors.result }} Maven=${{ needs.maven-product-verification.result }} OptimizationSdk=${{ needs.optimization-sdk-distribution.result }} MavenGitFree=${{ needs.maven-git-free-verification.result }} TypedPolynomial=${{ needs.typed-external-polynomial-comparison.result }} MavenPolynomial=${{ needs.maven-polynomial-qualification.result }} MavenNativePolynomial=${{ needs.maven-native-polynomial-study.result }} MavenTypedPolynomial=${{ needs.maven-typed-polynomial-study.result }} MavenStudentSdkArchive=${{ needs.maven-student-sdk-archive-qualification.result }} MavenSchemaPolynomial=${{ needs.maven-schema-polynomial-study.result }} Coverage=success"
 
   publish-pages:
     name: Publish generated reports
