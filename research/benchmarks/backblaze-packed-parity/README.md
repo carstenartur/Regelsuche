@@ -1,5 +1,7 @@
 # Joint parity synthesis on the complete Backblaze encoder
 
+[Start with the technical overview, code examples and two charts](OVERVIEW.md) · [Review the Java changes](REVIEW.md)
+
 The default Java 25 builder directly packs the selected byte contributions.
 For each input column it verifies zero and every nonzero value against
 the linear extension of the eight basis words. A product-cache hit is
