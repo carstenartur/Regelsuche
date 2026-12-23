@@ -78,3 +78,63 @@ or independent reproduction of the private historical input archive.
 The private inputs were not accessed in this audit.
 No new study, competition submission or external publication was performed.
 The original report and its numerical results remain unchanged.
+
+## Follow-up audit: extrapolation, denominator search and FM (22 December 2026)
+
+Five additional reports were inspected at their actual merge revisions and at
+[main 928d8309](https://github.com/carstenartur/Regelsuche/commit/928d830931df1ec1309a4fc1d12ca9677ca51b13).
+For each report the Git blob and text were identical between those two
+revisions. The original reports and numerical results remain unchanged.
+
+| Report at its merge revision | Git blob |
+| --- | --- |
+| [Extrapolation guard](https://github.com/carstenartur/Regelsuche/blob/9ebb59fb1be5a80514c731d7f965f63010920367/docs/research/stability-20261221/README.md) | `b1f1473a9c690fc993a721358142ba4e3567a498` |
+| [Shared-subtree quotients](https://github.com/carstenartur/Regelsuche/blob/9ebb59fb1be5a80514c731d7f965f63010920367/docs/research/shared-ratios-20261221/README.md) | `076789bb670e183a15976a5d878e6286ae3ce293` |
+| [Profiled ratios](https://github.com/carstenartur/Regelsuche/blob/29e0d6dc28fbd6dfd433d1773bbcb279e8bfb944/docs/research/profiled-ratios-20261221/README.md) | `a7ab99b9e11ab9863aa3a61639de9f2d679e7b30` |
+| [Dependent denominators](https://github.com/carstenartur/Regelsuche/blob/29e0d6dc28fbd6dfd433d1773bbcb279e8bfb944/docs/research/linked-denominators-20261221/README.md) | `dacc9090f09ddb733cde072287691f755d2f97f1` |
+| [Frequency modulation](https://github.com/carstenartur/Regelsuche/blob/8b9e2407030f39c85355ecf77ee52ee612349dbe/docs/research/frequency-modulation-20261221/README.md) | `5f32c147055a0c8c2aa69f7784a02a3fe0dc7dd7` |
+
+The report texts, descriptions of [#1778](https://github.com/carstenartur/Regelsuche/pull/1778),
+[#1779](https://github.com/carstenartur/Regelsuche/pull/1779) and
+[#1780](https://github.com/carstenartur/Regelsuche/pull/1780), and their merge messages do not
+document individual AI/human contributions. Artifact-specific AI provenance
+is undocumented in these reviewed records. The project-level disclosure
+applies; no individual tool attribution or contribution percentage is inferred.
+This does not establish AI-free development or AI-free mathematical derivation.
+
+The reports describe optional search strategies, numerical evaluations, known
+development cases, synthetic structural controls and limitations. The
+extrapolation safeguard is not an additional correct formula; the FM report
+does not establish recovery of multiple superposed carriers. Matched work
+ceilings are not matched elapsed time. These are execution and evaluation
+claims, separate from software, mathematical and manuscript authorship.
+The original FM report describes its then-pending integration; its subsequent
+merge does not change the recorded experiment.
+
+The corresponding software CI runs
+[#1778](https://github.com/carstenartur/Regelsuche/actions/runs/50882187864),
+[#1779](https://github.com/carstenartur/Regelsuche/actions/runs/50880575771) and
+[#1780](https://github.com/carstenartur/Regelsuche/actions/runs/50884666402) completed successfully.
+Automated verification is not independent human review. These CI results
+are not evidence of independent reproduction of every private measurement,
+mathematical proof of numerical fits, or new competition results.
+The private inputs were not accessed in this audit. No independent human
+expert review of these five reports is established by the reviewed records.
+No new study, external publication or metadata change was performed.
+
+## Follow-up audit: recursive inverse composition and affine joins (22 December 2026)
+
+Four further reports were inspected at their actual merge revisions and at [main 717a8f4d](https://github.com/carstenartur/Regelsuche/commit/717a8f4dadf3f0a6d8a1d85e860ddfe3aec88e4d). Their report bytes and Git blobs are identical in both snapshots. The original reports and numerical results remain unchanged.
+
+| Report at its merge revision | Git blob |
+| --- | --- |
+| [Recursive inverse composition](https://github.com/carstenartur/Regelsuche/blob/9c5155c12cbe702419df50febe64a421140066d1/docs/research/inverse-composition-20261221/README.md) | `142acf52ec8a72b51c3fa2e872daa68af8b26487` |
+| [Signal-aware budget allocation](https://github.com/carstenartur/Regelsuche/blob/9c5155c12cbe702419df50febe64a421140066d1/docs/research/signal-allocation-20261221/README.md) | `2473a1ee93484c2aa321175e284e57833e67a931` |
+| [Reversible subtree joins](https://github.com/carstenartur/Regelsuche/blob/717a8f4dadf3f0a6d8a1d85e860ddfe3aec88e4d/docs/research/reversible-join-20261221/README.md) | `145e2d5875a783207324ac859bae2b2cd912565b` |
+| [Affine joins and free offsets](https://github.com/carstenartur/Regelsuche/blob/717a8f4dadf3f0a6d8a1d85e860ddfe3aec88e4d/docs/research/affine-join-20261221/README.md) | `ffbb44c0322355b94d6ba63e87a4623bc22a7e6f` |
+
+The report texts, descriptions of [#1782](https://github.com/carstenartur/Regelsuche/pull/1782) and [#1783](https://github.com/carstenartur/Regelsuche/pull/1783), and their merge messages do not document individual AI/human contributions. Artifact-specific AI provenance is undocumented in the reviewed records. The project-level disclosure applies; no individual tool attribution or contribution percentage is inferred. This does not establish AI-free development or AI-free mathematical derivation.
+
+The reports describe recorded numerical searches with fixed work ceilings and different actual work. The recursive report explicitly says the historically named blind series was not a blind test. The 444 historical cases informed development. The reversible-join report describes its intermediate losses, and the later affine-join report records their recovery; the historical gains predate the isolated affine pass. These are numerical evaluation claims, not symbolic identity or a new competition result. Newly sampled parameters, withheld rows and numerical checks do not establish independent expert review.
+
+The corresponding software CI runs [#1782](https://github.com/carstenartur/Regelsuche/actions/runs/50954265131) and [#1783](https://github.com/carstenartur/Regelsuche/actions/runs/50954271855) completed successfully. Automated verification is not independent human review. The private inputs were not accessed in this audit. No independent reproduction of the private matrices or per-case records is established by this source audit. No new study, external publication or metadata change was performed.
