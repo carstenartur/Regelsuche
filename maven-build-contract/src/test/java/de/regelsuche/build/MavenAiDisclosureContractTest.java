@@ -317,6 +317,53 @@ class MavenAiDisclosureContractTest {
     }
 
     @Test
+    void crossProjectReleaseAncestryPreservesSourceBindings() throws IOException {
+        Path root = repositoryRoot();
+        String path = "docs/research/cross-project-ai-provenance-20261221.md";
+        String markdown = Files.readString(root.resolve(path));
+        String followup = followupSection(markdown, "## Follow-up 2026-12-23 — release ancestry");
+        verify(followup, path, "../../CITATION.cff", List.of(
+            "zero commits behind", "exact merge base",
+            "not the presence of every original line",
+            "Artifact-specific provenance is undocumented",
+            "independent human review", "not applied to the related projects",
+            "authorized owner's decision"));
+        verifyReportRow(followup, path,
+            "https://github.com/carstenartur/sandbox/releases/tag/v1.3.12",
+            "55729e775c58bf67d32bfdcd73fcfb1f24ac7277");
+        assertTrue(followup.lines().anyMatch(line ->
+            line.contains("https://github.com/carstenartur/sandbox/releases/tag/v1.3.0")
+                && line.contains("https://github.com/carstenartur/sandbox/pull/191")
+                && line.contains("https://github.com/carstenartur/sandbox/releases/tag/v1.3.12")
+                && line.contains("55729e775c58bf67d32bfdcd73fcfb1f24ac7277")
+                && line.contains("https://github.com/carstenartur/sandbox/compare/0ed41f282bf46610d64af71becf1fb9a4e84c733...55729e775c58bf67d32bfdcd73fcfb1f24ac7277")),
+            "Sandbox release ancestry sources must remain in the same row");
+        verifyReportRow(followup, path,
+            "https://github.com/carstenartur/Fresnel/releases/tag/0.1.9",
+            "3bc557ee7d0553512fef397cb20c3801f0f0315c");
+        assertTrue(followup.lines().anyMatch(line ->
+            line.contains("https://github.com/carstenartur/Fresnel/releases/tag/0.1.5")
+                && line.contains("https://github.com/carstenartur/Fresnel/pull/61")
+                && line.contains("https://github.com/carstenartur/Fresnel/releases/tag/0.1.9")
+                && line.contains("3bc557ee7d0553512fef397cb20c3801f0f0315c")
+                && line.contains("https://github.com/carstenartur/Fresnel/compare/e0c03ebe8cb8a91dfaced3d1124bbb4a7cf66ad7...3bc557ee7d0553512fef397cb20c3801f0f0315c")),
+            "Fresnel release ancestry sources must remain in the same row");
+        verifyReportRow(followup, path,
+            "https://github.com/carstenartur/audio-analyzer/releases/tag/v0.1.0",
+            "579861b810bd3f79122cf7ec6acac78d07bd5e10");
+        assertTrue(followup.lines().anyMatch(line ->
+            line.contains("https://github.com/carstenartur/audio-analyzer/releases/tag/v0.0.4")
+                && line.contains("https://github.com/carstenartur/audio-analyzer/pull/223")
+                && line.contains("https://github.com/carstenartur/audio-analyzer/releases/tag/v0.1.0")
+                && line.contains("579861b810bd3f79122cf7ec6acac78d07bd5e10")
+                && line.contains("https://github.com/carstenartur/audio-analyzer/compare/c1ffe5de7110b90fca66ee2ba48bd0514621d76f...579861b810bd3f79122cf7ec6acac78d07bd5e10")),
+            "Audio Analyzer release ancestry sources must remain in the same row");
+        assertThrows(AssertionError.class, () -> verifyReportRow(
+            followup.replace("55729e775c58bf67d32bfdcd73fcfb1f24ac7277", "unbound"),
+            path, "https://github.com/carstenartur/sandbox/releases/tag/v1.3.12", "55729e775c58bf67d32bfdcd73fcfb1f24ac7277"));
+    }
+
+    @Test
     void releaseNoteAuditPreservesTagBindingsAndExternalDecision() throws IOException {
         Path root = repositoryRoot();
         String addendum = "research/release-ai-provenance-20261222.md";

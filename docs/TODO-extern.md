@@ -117,3 +117,7 @@ Vorbereitung nachvollziehbarer Korrekturvorschläge bleiben in #1746.
 **Ergänzung vom 22.12.2026 — bereits veröffentlichte GitHub-Releasebeschreibungen.** Herkunft: [#1746](https://github.com/carstenartur/Regelsuche/issues/1746), [datierte Release-Inventur](research/release-ai-provenance-20261222.md).
 
 - [ ] Der berechtigte Repository-Inhaber entscheidet über einen datierten KI-Herkunftshinweis für die acht geprüften Releasebeschreibungen von v0.3.0 bis v0.5.5 ohne gefundenen ausdrücklichen KI-Hinweis. Der Vorschlag ist in der Inventur vorbereitet. Historische Tags, Releasebeschreibungen, Assets, Prüfsummen und externe Metadaten bis zur ausdrücklichen Freigabe unverändert lassen. Keine vollständige Einzelzuordnung oder unabhängige Begutachtung unterstellen.
+
+**Ergänzung vom 23.12.2026 — bereits veröffentlichte Beschreibungen der zitierten Schwesterprojekte.** Herkunft: [#1746](https://github.com/carstenartur/Regelsuche/issues/1746), [datierte Quelleninventur](research/cross-project-ai-provenance-20261221.md#follow-up-2026-12-23--release-ancestry).
+
+- [ ] Die jeweils berechtigten Repository-Inhaber entscheiden über datierte Offenlegungskorrekturen für Sandbox v1.3.12, Fresnel 0.1.9 und Audio Analyzer v0.1.0 sowie gegebenenfalls deren bereits veröffentlichte DOI-Metadaten. Die Inventur belegt historische Copilot-Beiträge und Tag-Abstammung, keine vollständige Einzelzuordnung. Historische Veröffentlichungen unverändert lassen. Technische README-/Policy-Korrekturen und Regressionsprüfungen bleiben davon getrennt.
