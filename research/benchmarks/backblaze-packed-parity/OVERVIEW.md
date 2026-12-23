@@ -78,6 +78,10 @@ A generated encoder can execute the XOR expressions on every call. Now a shared 
 
 On JDK 25 and 27, the packed table led this comparison. On JDK 28 EA, even the independent vector code beat the table. Sharing then reduced the vector time from 31.3 to 27.6 µs. Only that last difference compares the two expression choices. The generated classes assume a fixed matrix and disjoint buffers, while the packed adapter checks its inputs. To decide whether to generate a class, [include compilation and warmup](amortization/factors/phases/variants/execution/payback/README.md).
 
+## Can the Search Beat the Packed Encoder?
+
+A [follow-up JMH search](discovery/tune/README.md) generated 20 implementations. On a Xeon 6975P-C running JDK 25, three new JVM pairs confirmed a median paired speedup of **4.27×** over the existing packed adapter at 4 KiB per shard. The winner combines inputs with equal coefficients and uses two small vector lookups per group. It came from a different generator than the bit equations above. A fresh JVM on the separate JDK 21 host favored Packed for short jobs. The linked report separates startup and steady-state results.
+
 ## Check the Result
 
 The study checks all 4,352 packed words against a separate implementation and compares parity with Backblaze after timing. The [tests](../../../regelsuche-optimization-sdk/src/test/java/de/regelsuche/sdk/optimization/iteration/PackedParityPlanTest.java) also cover altered tables, partial blocks, overlapping buffers and concurrent calls. To try the current implementation from the Regelsuche root with JDK 25 and Git, use a fresh temporary directory.
