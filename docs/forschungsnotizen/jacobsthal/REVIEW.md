@@ -41,3 +41,14 @@ The expected axiom list is `[propext, Classical.choice, Quot.sound]`. The script
 ## Finite application
 
 Run `python3 finite.py` without `-O` to execute the exhaustive small checks and the seeded benchmark. The table in [applications.html](applications.html) separates the uniform finite lower bounds, individual observations, and runtimes. See also [Costello and Watts](https://researchrepository.ucd.ie/rest/bitstreams/17125/retrieve) for earlier recursions exploiting coprime progressions for primorials. No finite performance claim is attributed to the asymptotic proof.
+
+## English research note, version 1.0
+
+The [PDF](coprime-intervals-v1.pdf) presents the counting corollary and the separate finite experiment. The [BibTeX entry](coprime-intervals-v1.bib) pins the PDF to its Git commit. The November note has a separate version history.
+
+To rebuild from [source](coprime-intervals-v1.typ), run the following in this directory with the Python package `typst==0.15.2` installed. The second command checks the committed PDF against the catalogue checksum.
+
+```sh
+python3 -c "import typst; typst.compile('coprime-intervals-v1.typ', output='rebuilt.pdf', ignore_system_fonts=True)"
+(cd .. && grep '  jacobsthal/coprime-intervals-v1.pdf$' SHA256SUMS | sha256sum --check)
+```
