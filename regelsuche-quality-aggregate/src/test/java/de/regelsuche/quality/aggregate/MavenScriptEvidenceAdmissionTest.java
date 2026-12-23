@@ -39,6 +39,11 @@ class MavenScriptEvidenceAdmissionTest {
         assertFreshReplayPair(root, MavenScriptEvidenceIT.LINEAR_RECURRENCE_REPLAY, MavenScriptEvidenceIT::linearRecurrenceSnapshot);
     }
 
+    @Test
+    void rationalAssumptionReplayRequiresBothCurrentMatchingFilesAndNoExtras(@TempDir Path root) throws Exception {
+        assertFreshReplayPair(root, MavenScriptEvidenceIT.RATIONAL_ASSUMPTION_REPLAY, MavenScriptEvidenceIT::rationalAssumptionSnapshot);
+    }
+
     @FunctionalInterface
     private interface Snapshot {
         Map<String, String> read(Path root, Instant start) throws Exception;

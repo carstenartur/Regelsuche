@@ -37,6 +37,7 @@
           <configuration><excludeDefaultDirectories>true</excludeDefaultDirectories><filesets>
             <fileset><directory>${project.build.directory}/reports/frozen-finite-sequence-replay</directory><followSymlinks>false</followSymlinks></fileset>
             <fileset><directory>${project.build.directory}/reports/frozen-linear-recurrence-replay</directory><followSymlinks>false</followSymlinks></fileset>
+            <fileset><directory>${project.build.directory}/reports/frozen-rational-assumption-replay</directory><followSymlinks>false</followSymlinks></fileset>
           </filesets></configuration>
         </execution></executions>
       </plugin>
@@ -70,6 +71,7 @@
             <regelsuche.mavenHome>${maven.home}</regelsuche.mavenHome>
             <regelsuche.finiteSequenceReplayDirectory>${project.build.directory}/reports/frozen-finite-sequence-replay</regelsuche.finiteSequenceReplayDirectory>
             <regelsuche.linearRecurrenceReplayDirectory>${project.build.directory}/reports/frozen-linear-recurrence-replay</regelsuche.linearRecurrenceReplayDirectory>
+            <regelsuche.rationalAssumptionReplayDirectory>${project.build.directory}/reports/frozen-rational-assumption-replay</regelsuche.rationalAssumptionReplayDirectory>
           </systemPropertyVariables>
         </configuration>
       </plugin>
