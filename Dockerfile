@@ -1,5 +1,5 @@
 # ---------- Standard Web Workbench: Maven production distribution ----------
-FROM maven:3.10.0-eclipse-temurin-25-noble AS build
+FROM maven:3.10.2-eclipse-temurin-25-noble AS build
 ARG REGELSUCHE_PREPARATION_REVISION
 WORKDIR /workspace
 COPY . .
