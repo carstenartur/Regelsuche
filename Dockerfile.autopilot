@@ -1,5 +1,5 @@
 # Build the existing Autopilot CLI and its runtime dependency closure with Maven.
-FROM maven:3.10.0-eclipse-temurin-25-noble AS build
+FROM maven:3.10.2-eclipse-temurin-25-noble AS build
 WORKDIR /workspace
 
 COPY . .
