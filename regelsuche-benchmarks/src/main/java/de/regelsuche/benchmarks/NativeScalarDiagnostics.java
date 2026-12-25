@@ -72,26 +72,30 @@ final class NativeScalarDiagnostics {
         var engine = new EqualitySaturation(rules);
         var parser = new ExpressionParser();
         var rows = report.putArray("rows");
-        for (var row : JSON.readTree(panel)) {
-            var input = parser.parseTerm(row.required("source").asText());
-            var target = parser.parseTerm(row.required("target").asText());
-            var premises = new ArrayList<Assumption>();
-            for (JsonNode premise : row.required("assumptions")) {
-                String text = premise.asText();
-                premises.add(Assumption.nonZero(text.substring(0, text.length() - " != 0".length())));
+        var cases = JSON.readTree(panel);
+        var timing = BenchmarkTiming.measure(BenchmarkTiming.Scope.CURRENT_THREAD, () -> {
+            for (var row : cases) {
+                var input = parser.parseTerm(row.required("source").asText());
+                var target = parser.parseTerm(row.required("target").asText());
+                var premises = new ArrayList<Assumption>();
+                for (JsonNode premise : row.required("assumptions")) {
+                    String text = premise.asText();
+                    premises.add(Assumption.nonZero(text.substring(0, text.length() - " != 0".length())));
+                }
+                var context = ScalarExtractionProof.Context.create(rules, premises, revision);
+                String id = row.required("id").asText();
+                for (var schedule : Schedule.values()) {
+                    var budget = NativeScalarComparison.budget(schedule);
+                    engine.saturateExactScalars(input, context, budget);
+                    var workRow = rows.addObject();
+                    var timeRow = rows.addObject();
+                    observe(workRow, id, input, target, context, budget, engine, allocationMeter, false);
+                    observe(timeRow, id, input, target, context, budget, engine, allocationMeter, true);
+                    recordFirstCheckedRounds(workRow, timeRow, input, target, context, budget, engine);
+                }
             }
-            var context = ScalarExtractionProof.Context.create(rules, premises, revision);
-            String id = row.required("id").asText();
-            for (var schedule : Schedule.values()) {
-                var budget = NativeScalarComparison.budget(schedule);
-                engine.saturateExactScalars(input, context, budget);
-                var workRow = rows.addObject();
-                var timeRow = rows.addObject();
-                observe(workRow, id, input, target, context, budget, engine, allocationMeter, false);
-                observe(timeRow, id, input, target, context, budget, engine, allocationMeter, true);
-                recordFirstCheckedRounds(workRow, timeRow, input, target, context, budget, engine);
-            }
-        }
+        });
+        report.set("aggregateTiming", JSON.valueToTree(timing));
         Files.createDirectories(output.toAbsolutePath().getParent());
         AtomicJsonFile.writeUtf8(output, report.toString() + "\n");
     }

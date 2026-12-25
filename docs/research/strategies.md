@@ -2053,12 +2053,85 @@ Für stabile, vollständig definierte Zugriffe mit mindestens einer Eingabe kann
 ## Gemeinsame XOR-Pläne für mehrere Paritätszeilen
 
 - **Hypothese.** Das gemeinsame Packen mehrerer linearer Ausgabebytes kann die Zahl der Tabellenzugriffe pro Eingabebyte senken und einen vollständigen Encoder beschleunigen.
-- **Umsetzungsstand.** Der mathematische Kern sucht wiederverwendete XOR-Paare zwischen Bitausgaben, kompiliert bis zu vier Ausgaben pro Wort und prüft jede einzelne Byteabbildung unabhängig. Das SDK stellt einen unveränderlichen Plan bereit. Der Backblaze-Adapter prüft die veränderlichen Quelldaten und verwendet für ungeeignete Aufrufe die ursprüngliche Schleife.
+- **Umsetzungsstand.** Der Standardpfad packt die Beiträge direkt und prüft die Linearität aller 256 Werte je Spalte. Die optionale Paarsuche steht über `preparePackedParityWithXorSearch` zur Verfügung. Beide Varianten verwenden dieselbe Kodierschleife für bis zu vier Ausgaben pro Wort. Der Adapter prüft Quelle und Puffer und kann auf Backblaze zurückfallen.
 - **Befund.** Die SDK-Prüfungen vergleichen eine bis vier Ausgaben mit unabhängiger Feldmultiplikation, erkennen eine einzelne manipulierte Tabellenzelle und schützen den außerhalb des Fensters liegenden Speicher. Auf einem AMD EPYC 9V74 erreichte der gepackte Plan im vollständigen Codec in 117 frischen JVMs das 2,748-, 2,569- und 3,321-Fache des jeweils schnellsten von zwölf Originalen. Auf den nativen Java-25-Runnern lagen die Verhältnisse bei 2,695/2,534/3,157 (AArch64) und 3,116/3,116/3,457 (AMD64). Sämtliche Forkbereiche waren gegenüber dem stärksten Original getrennt. [Vorab festgelegtes Verfahren und Maven-Aufruf](../../research/benchmarks/backblaze-packed-parity/README.md)
 - **Folgerung.** Über die Eignung für reale Hardware entscheiden Messungen je Geometrie einschließlich Eingangsprüfung und Ausgabeschreiben.
 
-- [`SharedByteXor.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/iteration/SharedByteXor.java#L8) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/iteration/SharedByteXor.java | final class SharedByteXor { -->
-- [`PackedParityPlan.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/iteration/PackedParityPlan.java#L7) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/iteration/PackedParityPlan.java | public final class PackedParityPlan { -->
+- [`SharedByteXor.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/iteration/SharedByteXor.java#L9) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/iteration/SharedByteXor.java | final class SharedByteXor { -->
+- [`PackedParityPlan.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/iteration/PackedParityPlan.java#L9) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/iteration/PackedParityPlan.java | public final class PackedParityPlan { -->
+
+### Paarsuche oder direkte Erzeugung derselben Tabelle
+
+- **Hypothese.** Die gemeinsame Nutzung von XOR-Paaren könnte den Aufbau oder die Ausführung des gepackten Plans gegenüber einer direkt erzeugten Tabelle beschleunigen.
+- **Umsetzungsstand.** Die [JMH-Kontrollstudie](../../research/benchmarks/backblaze-packed-parity/amortization/factors/phases/variants/direct/README.md) vergleicht den unveränderten Plan mit direktem Packen und rekursiver Tabellenerzeugung aus acht Basiswerten. Alle drei Varianten prüfen die Abbildung vollständig. Produktionscode und Kodierschleife bleiben unverändert.
+- **Befund.** Für 17+3 sinkt die modellierte Zahl der Zweier-XORs von 1.184 auf 569. Beim Aufbau mit leerem Produktcache gewinnt das direkte Packen in allen 21 gepaarten Vergleichen der gemischten Reihe. Bei fertigem Plan liegen die gepaarten Zeitverhältnisse der Suche gegenüber direkter Erzeugung je nach JDK und Blockgröße zwischen 0,961 und 1,028. Bei 4 KiB je Shard erreicht das direkte Packen die erste durchgängige Mehrheit gegen Backblaze bei zwei getesteten Aufrufen, die Suche bei 24.
+- **Folgerung.** Für die Tabellenvariante spricht der Versuch für einen Aufbau ohne Paarsuche. Ein Nutzen der vereinfachten Gleichungen bei direkter Ausführung als Schaltung bleibt offen.
+
+### Direkte Ausführung gemeinsamer XOR-Ausdrücke
+
+- **Hypothese.** Bei direkter Auswertung der Gleichungen können gemeinsam verwendete Paare Zeit sparen, obwohl die Paarsuche beim Tabellenaufbau keinen Laufzeitvorteil bringt.
+- **Umsetzungsstand.** Der [JMH-Versuch mit generiertem Java](../../research/benchmarks/backblaze-packed-parity/amortization/factors/phases/variants/execution/README.md) erzeugt für die 17+3-Matrix je zwei skalare, bitweise auf 64 Positionen verteilte und mit der Vector API ausgeführte Varianten. Die Kontrollen leiten ihre Gleichungen ohne Paarsuche direkt aus den Basiswerten ab. Die Vector API bleibt auf den Versuch beschränkt.
+- **Befund.** Im abwechselnden Kontrolllauf mit angepasster Kompilierschwelle und 4 KiB je Teilblock senkte die gemeinsame Auswertung die CPU-Zeit der Vektorvariante gegenüber der ungeteilten Form um 3,9 % auf JDK 25, 4,4 % auf 27 und 13,0 % auf 28 EA. Der Tabellenpfad war im selben Versuch auf 25 und 27 am schnellsten, die Vektorvariante auf 28 EA. Mit regulärer Kompilierung und 20 Sekunden Aufwärmzeit sparte die gemeinsame Vektorauswertung auf 28 EA in zwei Läufen 23,3 % und 22,3 % Zeit gegenüber getrennten Ausdrücken.
+- **Folgerung.** Die Spezialisierungen gelten nur für diese Matrix und das untersuchte Speicherlayout. Vor einer automatischen Auswahl sind Vorbereitungsaufwand, Startverhalten und die Anforderungen an den geprüften Adapter einzubeziehen.
+
+### Amortisation der generierten Vektorschaltung
+
+- **Hypothese.** Eine gespeicherte Java-Klasse spart die erneute Paarsuche und Übersetzung. Ob eine Serie davon profitiert, hängt zusätzlich von der Blockgröße und dem Aufwärmen der JVM ab.
+- **Umsetzungsstand.** Die [JMH-Messung ab dem ersten Aufruf](../../research/benchmarks/backblaze-packed-parity/amortization/factors/phases/variants/execution/payback/README.md) vergleicht den geprüften Tabellenadapter mit der spezialisierten Vektorschaltung bei sechs Teilblockgrößen von 1 KiB bis 1 MiB. Die externe Vorbereitung wird je Serie einmal hinzugerechnet. Die optionale SDK-Regel ParityCalibration nutzt ein lokales Messprofil. Der Versuchsclient prüft die gespeicherte Klasse vor dem Laden.
+- **Befund.** In 17 von 18 kurzen Läufen auf JDK 28 EA lag die Schaltung nach 1 GiB je Teilblock selbst ohne Erzeugungskosten noch zurück. Bei 4 KiB je Teilblock zeigte sie im längeren Lauf mit Neuerzeugung ab 827.392 Aufrufen und beim Neustart mit gespeicherter Klasse ab 557.056 Aufrufen einen durchgängigen Vorsprung. Der Abstand der Messpunkte betrug 8.192 Aufrufe. Je Zustand liegt ein langer Lauf vor.
+- **Folgerung.** Bei unbekannter Nutzung bleibt die direkte Tabelle die Vorgabe. Bei bekannter Serienlänge lokal kalibrieren und vor der Serie entscheiden. Die Klassendatei spart den Compilerlauf, während die JIT-Kompilierung in der neuen JVM erneut anfällt. Getrennte Prozessläufe erlauben keine isolierte Zuschreibung der Differenz an den Dateicache.
+
+### Wiederverwendung regulärer Ausdrücke
+
+- **Hypothese.** Bei gleicher Trefferprüfung spart ein einmal pro Gruppe kompiliertes Pattern wiederholten Aufbau.
+- **Umsetzungsstand.** [JMH und Rohdaten](../../research/benchmarks/regex/README.md) für 1, 10 und 100 IDs mit identischen Eingaben je Vergleich, Trefferprüfung und drei JVMs pro Kombination.
+- **Befund.** Bei einer ID liegen beide Mittelwerte bei rund 127–128 ns. Bei 10 und 100 IDs benötigt die Variante mit Wiederverwendung 31,7 bzw. 23,8 ns je ID gegenüber 129,0 bzw. 126,0 ns.
+- **Folgerung.** Die Lebensdauer des vorberechneten Objekts bestimmt die Messgrenze. Einmalige Kompilierung pro Gruppe gehört hier in die Zeitmessung.
+
+### Hardwarezähler auf GitHub Actions
+
+- **Hypothese.** Weniger Maschinenbefehle pro Kodierung könnten die zusätzlichen Aufbaukosten des generierten Vektorcodes langfristig ausgleichen.
+- **Umsetzungsstand.** [Linux-Probe und JMH-Messreihe](../../research/benchmarks/backblaze-packed-parity/amortization/factors/phases/variants/execution/payback/repeat/HOSTED.md) mit einem festen Kodieraufruf je Operation und getrennten JVMs pro Variante.
+- **Befund.** Auf Neoverse N2 bei 4 KiB je Shard benötigt VectorShared in den ersten Läufen unter JDK 25 und 28 EA trotz weniger Befehle 36 bzw. 48 Prozent mehr Zyklen als Packed.
+- **Folgerung.** Zuerst auf dem Zielsystem den warmen Durchsatz überprüfen. Bei dauerhaft höheren Kosten je Aufruf lassen sich positive Mehrkosten des Aufbaus nicht durch Wiederholung ausgleichen.
+
+### Wiederholungen und Prognose der Vektoramortisation
+
+- **Hypothese.** Mehrere lokale Kalibrierungen können die Vorhersage vor dem Start verbessern. Bei einer laufenden Vergleichsmessung könnte ein späteres Messfenster mit robuster Steigung die Restlaufzeit genauer schätzen.
+- **Umsetzungsstand.** Die [Wiederholungsstudie](../../research/benchmarks/backblaze-packed-parity/amortization/factors/phases/variants/execution/payback/repeat/README.md) startet sechs JVMs pro Größe. Sie bewertet die Kosten für Neuerzeugung und Wiederverwendung auf demselben Zeitverlauf. Die Vorhersage vor dem Start wird auf drei zurückgehaltenen JVMs pro Größe geprüft. Zusätzliche Linux-Diagnosen bleiben getrennt.
+- **Befund.** Bei 4 KiB je Teilblock lag der Median mit gespeicherter Klasse bei 487.424 Aufrufen, die Spanne bei 262.144 bis 614.400. Vor dem Start sank der mittlere absolute Prozentfehler mit Begrenzung auf die Messdauer von 44,4 auf 30,7 Prozent. Dennoch verbesserte sich die Prognose nur in neun von 18 Prüf-JVMs. Während der Vergleichsmessung sank der Fehler auf denselben 52 noch offenen Kostenfällen von 18,3 Prozent nach 1 GiB auf 9,7 Prozent nach 2 GiB je Teilblock mit robuster Steigung.
+- **Folgerung.** Keine pauschale Umschaltung. Bei unbekannter Last die direkte Tabelle verwenden. Eine lokale Messung mit beiden Verfahren kann die Planung späterer Serien unterstützen. Die gemeinsame VM zeigte große Schwankungen. Hardwarezähler waren nicht verfügbar.
+
+### Wiederverwendung beim Aufbau und beim Kodieren
+
+- **Hypothese.** Ein gemeinsamer Zählbereich pro Aufbau, ein einzelner freier Puffer pro Plan und die Wiederverwendung bereits geprüfter Byteabbildungen können den Aufwand kurzer Serien verringern.
+- **Umsetzungsstand.** Die Paarsuche löscht einen flachen Arbeitsbereich. Gleichzeitige Aufrufe entnehmen den Puffer atomar oder verwenden eigenen Speicher. Höchstens 256 Abbildungen bleiben pro geladener Klasse erhalten. Jeder Plan prüft auch nach einem Treffer alle 256 Werte jeder Eingabespalte.
+- **Befund.** Im [JMH-Vergleich mit Backblaze und dem bisherigen Plan](../../research/benchmarks/backblaze-packed-parity/amortization/factors/phases/variants/README.md) mit 17+3 Shards zu 4 KiB erreichte der bisherige Plan ab 40 getesteten Aufrufen eine durchgängige Mehrheit. Mit allen Änderungen lag die erste solche Länge bei leerem Cache bei 28 und mit vorberechneten Abbildungen bei einem Aufruf. Das gepaarte 95-%-Intervall der Verschiebung bei leerem Cache reicht bis null. Plan und Cache zusammen belegten im Versuch 29.896 Bytes gegenüber 25.528 Bytes für den bisherigen Plan.
+- **Folgerung.** Erstaufbau und Folgeserien gesondert bewerten. Der wiederholte Zugriff auf dieselben Abbildungen darf nicht als kostenloser Erstaufbau in die Prognose eingehen.
+
+### Blockgröße und Wiederverwendung auf drei JDKs
+
+- **Hypothese.** Mit größeren Teilblöcken verteilt sich der Planaufbau auf mehr Nutzdaten je Aufruf. Bereits geprüfte Abbildungen verkürzen den Aufbau eines weiteren Plans.
+- **Umsetzungsstand.** Die [JMH-Messreihe mit Einzelwerten](../../research/benchmarks/backblaze-packed-parity/amortization/factors/phases/variants/sizes/README.md) vergleicht sieben Varianten bei 1, 4, 16 und 64 KiB pro Shard auf JDK 25, 27 und 28 EA. Je Variante und JDK liefen sieben JVMs.
+- **Befund.** Mit allen Änderungen und leerer Tabelle lag die erste durchgängige Mehrheit gegen Backblaze je nach JDK bei 80–96, 24, 5–6 und 2 getesteten Aufrufen. Mit gefüllter Tabelle waren es 4–8, 1–2, 1 und 1. Die gemischte Messreihe auf JDK 25 ergab bei 4 KiB andere Werte als die separate Messung oben.
+- **Folgerung.** Die Blockgröße und den Zustand der Tabelle zusammen angeben. Die Schwellen gelten für das geprüfte Raster mit wiederverwendeten Puffern und gleicher Matrix. Aus den unterschiedlichen Messreihen lässt sich keine einzelne Ursache für die Schwankung ableiten.
+
+### Lebensdauer des generierten Compact-Encoders
+
+- **Hypothese.** Der auf JDK 21 und 25 ausgewählte Kandidat spart gegenüber Packed auch auf 27 und 28 EA Zeit, sobald ein Worker den Aufbau und die ersten langsamen Aufrufe ausgeglichen hat.
+- **Umsetzungsstand.** Die [JMH-Nachmessung](../../research/benchmarks/backblaze-packed-parity/discovery/tune/lifetime/README.md) hält CompactPREFERRED und die 17+3-Matrix fest. Je fünf Paare frischer JVMs pro JDK und Blockgröße erfassen den Verlauf. Separate Läufe prüfen Allokationen, JIT-Ereignisse und Aufträge mit fester Länge.
+- **Befund.** Auf der EPYC-VM lag Compact aufgewärmt bei allen vier Größen vor Packed. Bei 4 KiB je Teilblock lag der Median des ersten bis zum Messende gehaltenen Vorsprungs bei 14.336 bzw. 16.640 Aufrufen. Bei 64 KiB blieben drei von zehn Paaren bis zum Ende hinter Packed.
+- **Folgerung.** Die Gesamtlaufzeit mit der tatsächlichen Auftragslänge auf der Zielhardware messen. Weder der Abschluss einer JIT-Kompilierung noch der Median der beobachteten Übergänge ist eine Umschaltregel. Der SDK-Standard bleibt unverändert.
+
+### Amortisation der gepackten Parität
+
+- **Hypothese.** Blockgröße und Zahl der Verwendungen derselben Matrix entscheiden, ob die Ersparnis beim Kodieren den Planaufbau deckt.
+- **Umsetzungsstand.** Die [Serienmessung mit Rohdaten](../../research/benchmarks/backblaze-packed-parity/amortization/README.md) trennt erstmaligen und warmen Aufbau, laufende Kodierung und vollständige Serien mit frischem Plan. Sie variiert bei fester Geometrie 17+3 neun Blockgrößen und vergleicht mit dem Backblaze-Standard. Ein separater Versuch rotiert vorbereitete Encoder.
+- **Befund.** Bei 4 KiB je Block reichten 32 Aufrufe auf derselben Maschine je nach JVM-Lauf für einen Vorteil oder einen Verlust. Die reine Durchsatzmessung erklärt diese Streuung nicht. Der Versuch misst keine Cache-Misses.
+- **Nachmessung.** Im [getrennten Bestätigungslauf](../../research/benchmarks/backblaze-packed-parity/amortization/prediction/README.md) mit 18 weiteren JVMs traf die Schätzung aus vollständigen Serien 116 von 1.134 Entscheidungen falsch, die isolierte Rechnung 148. In der Entwicklungsreihe lagen beide bei 161 bzw. 162 Fehlern. Der Vorteil hängt vom JDK ab.
+- **Kalibrierungskosten.** Im [Kosten- und Laufzeitversuch](../../research/benchmarks/backblaze-packed-parity/amortization/economics/README.md) mit 45 Prozess-Größen-Kombinationen sparte die Kalibrierung gegenüber den zuvor festgelegten Schwellen im Mittel 7,56 µs pro Serie bei 205,75 ms Aufwand. Das Bootstrap-Intervall für die Ersparnis schließt null ein. Ein belastbarer zweiter Amortisationspunkt ist damit offen.
+- **Zeitquellen.** Der [Linux-Kontrollversuch](../../research/benchmarks/backblaze-packed-parity/amortization/thread-clocks/README.md) klammert die Java-User-Zeit in zwei Reihen mit insgesamt 8.822.631 Abfragen auf den untersuchten JDKs 25, 27 und 28 EA ohne Abweichung ein. Die nominelle Auflösung der User-Uhr beträgt hier 4 ms. Kurze Zeitgrenzen basieren weiter auf nanoTime.
+- **Folgerung.** Typische und einstimmige Gewinnpunkte unterscheiden. Die Kalibrierung ganzer Serien nur bei ausreichender Wiederverwendung und auf vergleichbarer Hardware übernehmen.
 
 ## Präfixpläne gegenüber dem originalen Polyhedral-Compiler
 

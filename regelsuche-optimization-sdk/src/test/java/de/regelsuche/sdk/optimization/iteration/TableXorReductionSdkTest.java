@@ -18,6 +18,21 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class TableXorReductionSdkTest {
     @Test
+    void paritySelectionAccountsForBuildAndStoredClassSeparately() {
+        var policy = new TableXorReductionSdk.ParityCalibration(4096, 200, 125);
+        assertFalse(policy.useGenerated(4096, 124, true));
+        assertTrue(policy.useGenerated(4096, 125, true));
+        assertFalse(policy.useGenerated(4096, 199, false));
+        assertTrue(policy.useGenerated(4096, 200, false));
+        assertFalse(policy.useGenerated(8192, Long.MAX_VALUE, true));
+        assertFalse(new TableXorReductionSdk.ParityCalibration(4096, 0, 0)
+                .useGenerated(4096, Long.MAX_VALUE, true));
+        assertThrows(IllegalArgumentException.class, () -> policy.useGenerated(4096, -1, false));
+        assertThrows(IllegalArgumentException.class, () -> new TableXorReductionSdk.ParityCalibration(4096, 10, 11));
+        assertThrows(IllegalArgumentException.class, () -> new TableXorReductionSdk.ParityCalibration(0, 0, 0));
+    }
+
+    @Test
     void qualifiesTwoPolynomialBasesAndChecksEveryEntry() {
         for (int modulus : List.of(0x11b, 0x11d)) {
             var table = productTable(modulus);

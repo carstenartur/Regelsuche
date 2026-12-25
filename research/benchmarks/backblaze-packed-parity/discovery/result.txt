@@ -1,0 +1,14 @@
+Verified 17 pinned upstream blobs
+ByteInputOutputExpCodingLoop skipped
+ByteInputOutputTableCodingLoop [POSITION, INPUT, OUTPUT] transposed=false offsets=[0, 8, 16] merge=OR fold=XOR probes=49 lookups=51->17
+ByteOutputInputExpCodingLoop skipped
+ByteOutputInputTableCodingLoop [POSITION, OUTPUT, INPUT] transposed=false offsets=[0, 8, 16] merge=OR fold=XOR probes=49 lookups=51->17
+InputByteOutputExpCodingLoop skipped
+InputByteOutputTableCodingLoop [INPUT, POSITION, OUTPUT] transposed=true offsets=[0, 8, 16] merge=OR fold=XOR probes=49 lookups=51->17
+InputOutputByteExpCodingLoop skipped
+InputOutputByteTableCodingLoop [INPUT, OUTPUT, POSITION] transposed=false offsets=[0, 8, 16] merge=OR fold=XOR probes=49 lookups=51->17
+OutputByteInputExpCodingLoop skipped
+OutputByteInputTableCodingLoop [OUTPUT, POSITION, INPUT] transposed=false offsets=[0, 8, 16] merge=OR fold=XOR probes=49 lookups=51->17
+OutputInputByteExpCodingLoop skipped
+OutputInputByteTableCodingLoop [OUTPUT, INPUT, POSITION] transposed=false offsets=[0, 8, 16] merge=OR fold=XOR probes=49 lookups=51->17
+recognized=6 skipped=6 windowComparisons=324 recoveryChecks=18

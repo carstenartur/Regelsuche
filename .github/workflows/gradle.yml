@@ -8,6 +8,15 @@ on:
   create:
   workflow_dispatch:
     inputs:
+      regex_benchmark:
+        description: Run the JMH regex batch benchmark
+        type: boolean
+        default: false
+      parity_jdk:
+        description: Optional JMH hardware counters on hosted Linux
+        type: choice
+        options: ['off', '25', '28']
+        default: 'off'
       packed_parity_qualification:
         description: Run the native Backblaze packed parity qualification
         required: false
@@ -65,6 +74,116 @@ jobs:
             maven-build-contract/target/srbf-qualification/run-*/*.xml
             maven-build-contract/target/surefire-reports/**
           if-no-files-found: warn
+
+  regex-benchmark:
+    permissions: { contents: read }
+    if: (github.event_name == 'workflow_dispatch' && inputs.regex_benchmark) || (github.event.pull_request.number == 1785 && github.event.pull_request.head.repo.full_name == github.repository)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880
+        with: { distribution: temurin, java-version: '25', verify-signature: true }
+      - name: Verify match counts and measure batches
+        run: bash research/benchmarks/regex/run.sh "$RUNNER_TEMP/regex"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: regex-jmh
+          path: ${{ runner.temp }}/regex/result.json
+          if-no-files-found: error
+
+  parity-counters:
+    permissions: { contents: read }
+    if: (github.event_name == 'workflow_dispatch' && inputs.parity_jdk != 'off') || (github.event.pull_request.number == 1785 && github.event.pull_request.head.repo.full_name == github.repository)
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, ubuntu-24.04-arm]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Probe Linux and perf
+        id: probe
+        run: bash research/benchmarks/backblaze-packed-parity/amortization/factors/phases/variants/execution/payback/repeat/hosted.sh probe
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880
+        if: steps.probe.outputs.supported == 'true'
+        with:
+          distribution: temurin
+          verify-signature: true
+          java-version: '25'
+      - name: JMH perfnorm
+        env:
+          MEASURE_JDK: ${{ inputs.parity_jdk || '28' }}
+        if: steps.probe.outputs.supported == 'true'
+        run: bash research/benchmarks/backblaze-packed-parity/amortization/factors/phases/variants/execution/payback/repeat/hosted.sh measure
+      - name: Remove temporary perf binary
+        if: always()
+        run: rm -f "$RUNNER_TEMP/pmu-bin/perf"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always()
+        with:
+          name: parity-counters-${{ matrix.os }}
+          path: ${{ runner.temp }}/parity-output/
+          if-no-files-found: error
+
+  autotune-parity:
+    if: >-
+      (github.event_name == 'pull_request' && github.event.pull_request.number == 1785) ||
+      (github.event_name == 'workflow_dispatch' && inputs.packed_parity_qualification)
+    permissions: { contents: read }
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: Backblaze/JavaReedSolomon
+          ref: d3c481dc69471e0c47ff6f67f33d53bde941675e
+          path: upstream-codec
+          persist-credentials: false
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880
+        with: { distribution: temurin, java-version: '25', verify-signature: true }
+      - name: Screen generated encoders and validate the selected challenger
+        run: bash research/benchmarks/backblaze-packed-parity/discovery/tune/run.sh upstream-codec "$RUNNER_TEMP/tuning"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always()
+        with:
+          name: parity-tuning
+          path: |
+            ${{ runner.temp }}/tuning/*.json
+            ${{ runner.temp }}/tuning/*.csv
+            ${{ runner.temp }}/tuning/*.log
+            ${{ runner.temp }}/tuning/generated
+          if-no-files-found: warn
+
+  discover-table-layout:
+    if: >-
+      (github.event_name == 'pull_request' && github.event.pull_request.number == 1785) ||
+      (github.event_name == 'workflow_dispatch' && inputs.packed_parity_qualification)
+    permissions: { contents: read }
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: Backblaze/JavaReedSolomon
+          ref: d3c481dc69471e0c47ff6f67f33d53bde941675e
+          path: upstream-codec
+          persist-credentials: false
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880
+        with: { distribution: temurin, java-version: '25', verify-signature: true }
+      - name: Discover and check layouts against unchanged Java sources
+        run: bash research/benchmarks/backblaze-packed-parity/discovery/run.sh upstream-codec
 
   qualify-packed-parity:
     if: >-
