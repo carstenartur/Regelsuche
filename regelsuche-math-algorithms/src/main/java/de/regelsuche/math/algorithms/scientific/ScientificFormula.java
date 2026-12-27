@@ -19,7 +19,8 @@ public final class ScientificFormula implements ToDoubleFunction<double[]> {
         EXP("exp"), LOG("log"), ABS("abs"), SQRT("sqrt");
 
         final String symbol;
-        Op(String symbol) { this.symbol = symbol; }
+        final String key;
+        Op(String symbol) { this.symbol = symbol; key = name().toLowerCase(Locale.ROOT); }
 
         double evaluate(double x, double y) {
             return switch (this) {
@@ -188,7 +189,7 @@ public final class ScientificFormula implements ToDoubleFunction<double[]> {
     ScientificFormula unary(Op op) {
         var nativeProgram = treeEvaluator ? Optional.<ScientificNativeProgram>empty() : boundedNative(() ->
                 ScientificNativeProgram.fromFormula(this).map(p -> p.unary(NativeScalarNode.Operation.valueOf(op.name()))));
-        return new ScientificFormula(new FunctionExpr(op.name().toLowerCase(Locale.ROOT), tree),
+        return new ScientificFormula(new FunctionExpr(op.key, tree),
                 row -> op.evaluate(applyAsDouble(row), 0), Math.addExact(operations, 1), depth + 1,
                 Math.addExact(directOperations, 1), treeEvaluator, nativeProgram);
     }
@@ -198,7 +199,7 @@ public final class ScientificFormula implements ToDoubleFunction<double[]> {
         var nativeProgram = treeEvaluator && right.treeEvaluator ? Optional.<ScientificNativeProgram>empty() : boundedNative(() ->
                 ScientificNativeProgram.fromFormula(this).flatMap(l -> ScientificNativeProgram.fromFormula(right)
                         .map(r -> l.binary(NativeScalarNode.Operation.valueOf(op.name()), r))));
-        return new ScientificFormula(new FunctionExpr(op.name().toLowerCase(Locale.ROOT), List.of(tree, right.tree)),
+        return new ScientificFormula(new FunctionExpr(op.key, List.of(tree, right.tree)),
                 row -> op.evaluate(applyAsDouble(row), right.applyAsDouble(row)),
                 Math.addExact(Math.addExact(operations, right.operations), 1), Math.max(depth, right.depth) + 1,
                 Math.addExact(Math.addExact(directOperations, right.directOperations), 1), treeEvaluator && right.treeEvaluator, nativeProgram);
@@ -217,7 +218,13 @@ public final class ScientificFormula implements ToDoubleFunction<double[]> {
     static double literalValue(FunctionExpr function) {
         return Double.longBitsToDouble(Long.parseUnsignedLong(function.name().substring(LITERAL.length()), 16));
     }
-    static Op operation(FunctionExpr function) { return Op.valueOf(function.name().toUpperCase(Locale.ROOT)); }
+    private static final java.util.Map<String, Op> OPERATORS = java.util.Arrays.stream(Op.values())
+            .collect(java.util.stream.Collectors.toUnmodifiableMap(op -> op.key, op -> op));
+
+    static Op operation(FunctionExpr function) {
+        Op known = OPERATORS.get(function.name());
+        return known != null ? known : Op.valueOf(function.name().toUpperCase(Locale.ROOT));
+    }
     int depth() { return depth; }
     Expr tree() { return tree; }
 
@@ -268,7 +275,7 @@ public final class ScientificFormula implements ToDoubleFunction<double[]> {
             case ADD, SUBTRACT, MULTIPLY, DIVIDE, POWER -> 2;
             default -> 1;
         };
-        if (function.arguments().size() != arity || !op.name().toLowerCase(Locale.ROOT).equals(function.name())) {
+        if (function.arguments().size() != arity || !op.key.equals(function.name())) {
             throw new IllegalArgumentException("invalid measurement operation");
         }
         for (var child : function.arguments()) checkPortable(child, columns, depth + 1, remaining);

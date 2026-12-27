@@ -186,6 +186,95 @@ final class SparseEnvelope {
     private static long key(long a,long b) { return (a<<32) ^ (b & 0xffffffffL); }
 
     private ScientificFormula join(ScientificFormula carrier,boolean pairsOnly) {
+        return join(carrier,pairsOnly,Path.ROOT);
+    }
+
+    private enum Outer {
+        RECIPROCAL, EXP, LOG, SIN, COS, ROOT, SQUARE, NEGATIVE_EXP;
+
+        double invert(double value) {
+            return switch (this) {
+                case ROOT -> value<0 ? Double.NaN : value*value;
+                case SQUARE -> Math.sqrt(value);
+                case NEGATIVE_EXP -> Math.log(-value);
+                case RECIPROCAL -> 1/value;
+                case EXP -> Math.log(value);
+                case LOG -> Math.exp(value);
+                case SIN -> Math.asin(value);
+                case COS -> Math.acos(value);
+            };
+        }
+
+        ScientificFormula wrap(ScientificFormula sum) {
+            return switch (this) {
+                case ROOT -> sum.sqrt();
+                case SQUARE -> sum.multiply(sum);
+                case NEGATIVE_EXP -> literal(-1).multiply(sum.exp());
+                case RECIPROCAL -> literal(1).divide(sum);
+                case EXP -> sum.exp();
+                case LOG -> sum.log();
+                case SIN -> sum.sin();
+                case COS -> sum.cos();
+            };
+        }
+    }
+
+    // The innermost operator is applied first when reconstructing the formula.
+    private record Path(Path parent,Outer op) {
+        static final Path ROOT=new Path(null,null);
+
+        double invert(double value) {
+            return this==ROOT ? value : op.invert(parent.invert(value));
+        }
+
+        ScientificFormula wrap(ScientificFormula sum) {
+            return this==ROOT ? sum : parent.wrap(op.wrap(sum));
+        }
+
+        boolean cancels(Outer next) {
+            return (op==Outer.EXP && next==Outer.LOG) || (op==Outer.LOG && next==Outer.EXP)
+                    || (op==Outer.RECIPROCAL && next==op) || (op==Outer.SQUARE && next==Outer.ROOT);
+        }
+    }
+
+    /** Iterative deepening keeps all shallow paths ahead of deeper compositions. */
+    ScientificFormula inverse(int depth) {
+        if (depth<1 || depth>3) throw new IllegalArgumentException("expected depth 1 to 3");
+        if (y.length<8 || !charge(10L*y.length*(x[0].length+1))) return null;
+        for (int level=1;level<=depth;level++) {
+            var result=extend(Path.ROOT,level);
+            if (result!=null) return unambiguous(result.tree()) ? result : null;
+            if (done) return null;
+        }
+        return null;
+    }
+
+    // Reject the whole proposal after the first fit. Looking for a different
+    // branch on the same samples would not resolve a sign ambiguity.
+    private static boolean unambiguous(de.regelsuche.ast.Expr tree) {
+        if (!(tree instanceof de.regelsuche.ast.FunctionExpr f)) return true;
+        if (ScientificFormula.isLiteral(f)) {
+            double value=ScientificFormula.literalValue(f);
+            return Math.abs(value-Math.rint(value))<=1e-12;
+        }
+        if (ScientificFormula.operation(f)==ScientificFormula.Op.ABS) return false;
+        for (var child:f.arguments()) if (!unambiguous(child)) return false;
+        return true;
+    }
+
+    private ScientificFormula extend(Path prefix,int remaining) {
+        for (var op:Outer.values()) {
+            if (prefix.cancels(op)) continue;
+            if (!charge(32)) return null;
+            var path=new Path(prefix,op);
+            if (!Double.isFinite(path.invert(y[0]))) continue;
+            var result=remaining==1 ? join(one,true,path) : extend(path,remaining-1);
+            if (done || result!=null) return result;
+        }
+        return null;
+    }
+
+    private ScientificFormula join(ScientificFormula carrier,boolean pairsOnly,Path outer) {
         if (!charge(300L*x[0].length*x[0].length+1000)) return null;
         int[] rows=new int[4];
         double[] target=new double[4];
@@ -195,7 +284,9 @@ final class SparseEnvelope {
             double w=carrier.applyAsDouble(x[i]);
             if (!Double.isFinite(w) || Math.abs(w)<1e-275) continue;
             rows[count]=i;
-            target[count++]=y[i]/w;
+            target[count]=outer.invert(y[i]/w);
+            if (!Double.isFinite(target[count])) return null;
+            count++;
         }
         if (count<4) return null;
         double scale=0;
@@ -221,12 +312,12 @@ final class SparseEnvelope {
                 if (bucket.size()<6) bucket.add(atom);
             }
         }
-        var join=new JoinIndex(carrier,terms,index,rows[0],target[0],scale,h,
+        var join=new JoinIndex(outer,carrier,terms,index,rows[0],target[0],scale,h,
                 target[1]-target[0],target[2]-target[0],target[3]-target[0]);
         return scan(join,pairsOnly);
     }
 
-    private record JoinIndex(ScientificFormula carrier,List<Atom> terms,HashMap<Long,List<Atom>> index,
+    private record JoinIndex(Path outer,ScientificFormula carrier,List<Atom> terms,HashMap<Long,List<Atom>> index,
             int row,double base,double scale,double h,double da,double db,double dc) {}
 
     private ScientificFormula scan(JoinIndex join,boolean pairsOnly) {
@@ -277,9 +368,12 @@ final class SparseEnvelope {
             if (!charge(FormulaTreeOps.nodes(sum.tree())+10)) return null;
             double offset=join.base-sum.applyAsDouble(x[join.row]);
             if (!Double.isFinite(offset)) continue;
+            // A rounded phase shift can hide an exact cosine behind an approximate sine.
+            if ((join.outer.op==Outer.SIN || join.outer.op==Outer.COS) && Math.abs(offset)>join.scale*1e-12) continue;
             if (Math.abs(offset)>join.scale*1e-12) sum=literal(offset).add(sum);
             var result=join.carrier==one ? sum : join.carrier.multiply(sum);
-            if (matches(result)) return result;
+            var wrapped=join.outer.wrap(result);
+            if (matches(wrapped)) return wrapped;
             if (done) return null;
         }
         return null;
