@@ -105,7 +105,12 @@ class MavenParallelVerificationWorkflowContractTest {
   void reportPublicationRequiresCurrentMainAndSuccessfulRemoteLookup() throws IOException {
     JsonNode workflow = YAML.readTree(repositoryRoot().resolve(
         ".github/workflows/gradle.yml").toFile());
-    List<JsonNode> steps = workflow.path("jobs").path("publish-pages")
+    JsonNode publication = workflow.path("jobs").path("publish-pages");
+    assertEquals("verification", publication.path("needs").asText());
+    assertEquals("${{ !cancelled() && needs.verification.result == 'success'"
+        + " && github.event_name == 'push' && github.ref == 'refs/heads/main' }}",
+        publication.path("if").asText(), "only successful converged main verification may publish");
+    List<JsonNode> steps = publication
         .path("steps").valueStream().toList();
     JsonNode publish = steps.getLast();
     assertTrue(publish.path("uses").asText().startsWith("peaceiris/actions-gh-pages@"));

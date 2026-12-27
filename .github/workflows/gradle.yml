@@ -1864,7 +1864,10 @@ jobs:
   publish-pages:
     name: Publish generated reports
     needs: verification
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    # Optional PR-only ancestors may be skipped on main. Trust the completed
+    # fail-closed verification job, not the implicit transitive success() gate.
+    if: >-
+      ${{ !cancelled() && needs.verification.result == 'success' && github.event_name == 'push' && github.ref == 'refs/heads/main' }}
     runs-on: ubuntu-22.04
     permissions: { actions: read, contents: write }
     steps:
