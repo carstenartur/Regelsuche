@@ -72,6 +72,19 @@ beschreiben die Herkunft; sie begründen keinen weiteren allgemeinen Ausbau.
 - [`RegionalLaws.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/RegionalLaws.java#L8) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/RegionalLaws.java | public final class RegionalLaws { -->
 - [`StageLedgerTest.java`](../../regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/StageLedgerTest.java#L10) <!-- strategy-code: regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/StageLedgerTest.java | class StageLedgerTest { -->
 
+## Verteilung der Suchzeit bei symbolischer Rekonstruktion
+
+- **Hypothese.** Wenn ausreichend verschiedene Messpunkte vorliegen, kann die Suche das CPU-Budget der Inselstrategie für eine genauere Formel verwenden, ohne bisherige Lösungen zu verlieren.
+- **Umsetzungsstand.** Optionale Java-Klassen entscheiden über die Inselstufe, prüfen archivierte Kandidaten und erproben eine schwache Oszillatorgleichung, Potenzen und konkurrierende Teilbäume. Eine Schutzregel prüft die Trainingsfehler der ausgewählten Formeln. Die Versuchssteuerung misst die Thread-CPU-Zeit je Aufgabe und untersucht die Einzelbeiträge durch Weglassen.
+- **Befund.** In der Vorserie kamen gegenüber der frischen Kontrolle vier symbolische ERBench-Treffer je Durchgang hinzu. Auf den Blindaufgaben ging einmal ein bisheriger Treffer verloren. Der [Messbericht](search-windows-20261227/README.md) trennt diese Beobachtung von der Kontrollserie mit vorab festgelegter Schutzregel.
+- **Folgerung.** Die Erweiterungen bleiben optional. Die lokale Messung mit kooperativen Fristen und gemeinsam ausgeführten Teilschritten belegt keine identische Gesamtlaufzeit eigenständiger Prozesse.
+
+- [`BudgetedReconstruction.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/BudgetedReconstruction.java#L11) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/BudgetedReconstruction.java | public final class BudgetedReconstruction { -->
+- [`IncumbentGuard.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/IncumbentGuard.java#L7) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/IncumbentGuard.java | public final class IncumbentGuard { -->
+- [`RecoveryWindow.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/RecoveryWindow.java#L7) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/RecoveryWindow.java | public final class RecoveryWindow { -->
+- [`IncumbentGuardTest.java`](../../regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/IncumbentGuardTest.java#L6) <!-- strategy-code: regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/IncumbentGuardTest.java | class IncumbentGuardTest { -->
+- [`RecoveryWindowTest.java`](../../regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/RecoveryWindowTest.java#L9) <!-- strategy-code: regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/RecoveryWindowTest.java | class RecoveryWindowTest { -->
+
 ## Abgeschlossene Formelkandidaten unter einer kooperativen Laufzeitgrenze erhalten
 
 - **Hypothese.** Eine ausdrücklich gewählte Laufzeitgrenze vor dem externen Prozesslimit kann bereits gefundene Formeln erhalten, wenn die vollständige gewöhnliche Kandidatenpalette zu lange dauert. Das bisherige adaptive Budget begrenzt nur zusätzliche Arbeit und löst diese Aufgabe nicht.
