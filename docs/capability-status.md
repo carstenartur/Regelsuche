@@ -73,25 +73,32 @@ Der vollständige Vertrag läuft aus einem normalen Checkout mit einem Befehl:
 bash scripts/run-capability-status-verification.sh
 ```
 
-Der Runner:
+Der Wrapper delegiert ohne eigene Gradle- oder Python-Host-Ausführung an
+`mvn -B -ntp -Pfull verify`. JDK 25, Maven und Docker sind erforderlich. Eigene
+Argumente werden abgewiesen; für zusätzliche Maven-Optionen den Maven-Befehl direkt nutzen.
+
+Die vollständige Maven-Verifikation:
 
 1. erzeugt die autoritative qualifizierte Release- und domänengenerische Evidence neu;
 2. lässt `generate-capability-status.py` JSON, Markdown und die verwalteten
    Dokumentationsblöcke gegen den Checkout prüfen;
-3. verwendet ein Build-lokales Python-Venv mit `jsonschema==4.25.1`;
+3. führt den unabhängigen Python-Verifier im Maven-Verifikationscontainer mit `jsonschema==4.25.1` aus;
 4. validiert das Statusdokument gegen sein Draft-2020-12-Schema;
 5. berechnet den kanonischen `contentHash` unabhängig neu;
 6. verlangt den exakten, eindeutig sortierten Satz von 14 Capabilities und deren
    zulässige Status-, Evidence- und Blockerbeziehungen.
 
-Die Logs liegen unter `build/logs/capability-status-*.log`. GitHub Actions ruft nur
-diesen Befehl auf und veröffentlicht die bereits lokal erzeugten Reports.
+Die Logs `capability-generation.*.log` und `capability-status.*.log` sowie die
+Verifikationsquittung `verification.json` liegen unter
+`regelsuche-quality-aggregate/target/reports/maven-script-verification/`.
+GitHub Actions nutzt die vollständige Maven-Autorität, nicht diesen Shell-Wrapper.
+Der lokale Befehl veröffentlicht nichts.
 
-Zum bewussten Aktualisieren der generierten Dateien werden die Evidence-Artefakte
-zunächst wie im Runner erzeugt. Anschließend wird `generate-capability-status.py` ohne
-`--check` und `--check-docs`, aber mit `--rewrite-docs` aufgerufen. Die resultierenden
-Änderungen an JSON, Markdown, README und Discovery-Status müssen gemeinsam mit den
-Evidence-Änderungen reviewt werden.
+Zum bewussten Aktualisieren der generierten Dateien muss der Generator mit frisch
+qualifizierten Release- und Domänen-Eingaben aus dem Maven-Lauf, ohne `--check`
+und `--check-docs`, aber mit `--rewrite-docs` separat ausgeführt werden. Die
+resultierenden Änderungen an JSON, Markdown, README und Discovery-Status müssen
+gemeinsam mit den Evidence-Änderungen reviewt werden.
 
 ## Sicherheits- und Trust-Grenze
 
