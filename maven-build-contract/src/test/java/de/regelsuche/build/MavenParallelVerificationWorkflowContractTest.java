@@ -790,6 +790,23 @@ class MavenParallelVerificationWorkflowContractTest {
   }
 
   @Test
+  void failedBrowserReportsRemainSeparateFromSuccessfulWorkerEvidence() throws IOException {
+    var jobs = YAML.readTree(repositoryRoot().resolve(".github/workflows/gradle.yml").toFile()).required("jobs");
+    var workers = jobs.required("pr-workers");
+    var upload = fullCacheStep(workers, "Retain failed browser diagnostics");
+    assertEquals("failure() && matrix.lane == 'browser'", upload.required("if").asText());
+    assertTrue(upload.required("uses").asText().startsWith("actions/upload-artifact@"));
+    assertEquals("browser-diagnostics-${{ github.run_attempt }}", upload.at("/with/name").asText());
+    String files = upload.at("/with/path").asText();
+    assertTrue(files.contains("regelsuche-browser-tests/target/reports/browser/**"));
+    assertTrue(files.contains("regelsuche-browser-tests/target/failsafe-reports/**"));
+    assertFalse(files.contains(".binding"));
+    var bind = fullCacheStep(workers, "Bind worker to this attempt");
+    assertFalse(bind.has("if"));
+    assertFalse(jobs.required("pr-reactors").toString().contains("browser-diagnostics-"));
+  }
+
+  @Test
   void regularPullRequestsRequireBothReactorsAndTheOriginalEvidence() throws IOException {
     var jobs = YAML.readTree(repositoryRoot().resolve(".github/workflows/gradle.yml").toFile()).required("jobs");
     var matrix = jobs.required("pr-reactors");
