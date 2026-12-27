@@ -25,6 +25,11 @@ class MavenGradleHostRuntimeInventoryContractTest {
       "(?i)\\b(?:python\\d*(?:\\.\\d+)?|pypy\\d*(?:\\.\\d+)?|pip\\d*|pipx|uvx?|node(?:js)?|npm|npx|pnpm|yarn|corepack|deno|bunx?|perl|ruby|"
           + "powershell|pwsh|gradlew|schema_python|pilot_python|python_executable)\\b");
 
+  // A standalone installed Gradle launcher is also a host authority. Match
+  // shell-token boundaries, not Gradle directory names or log file suffixes.
+  private static final Pattern INSTALLED_GRADLE = Pattern.compile(
+      "(?i)(?:^|[\\s/\\\\\"'`=;|&()<>])gradle(?:\\.bat|\\.cmd)?(?=$|[\\s\"'`;|&()<>])");
+
   // Checkout-owned verification wrappers are transitional authority, not additional
   // Maven-approved producers. Freeze exact invocation lines from main@99de5c049fae.
   // Removing a legacy driver is allowed; adding, editing or duplicating one is not.
@@ -34,17 +39,6 @@ class MavenGradleHostRuntimeInventoryContractTest {
           "validation_private=$(python3 -c \\",
           "final_test_private=$(python3 -c \\",
           "exec ./gradlew \\"
-      )),
-      Map.entry("scripts/run-capability-status-verification.sh", List.of(
-          "PYTHON=\"$VENV/bin/python\"",
-          "PIP=\"$VENV/bin/pip\"",
-          "if [[ ! -x \"$PYTHON\" ]]; then",
-          "python3 -m venv \"$VENV\"",
-          "if ! \"$PYTHON\" -c 'import importlib.metadata as m; raise SystemExit(0 if m.version(\"jsonschema\") == \"4.25.1\" else 1)' 2>/dev/null; then",
-          "\"$PIP\" install --disable-pip-version-check --quiet jsonschema==4.25.1",
-          "./gradlew \\",
-          "\"$PYTHON\" scripts/generate-capability-status.py \\",
-          "\"$PYTHON\" scripts/verify-capability-status.py \\"
       )),
       Map.entry("scripts/run-domain-generic-qualification-verification.sh", List.of(
           "PYTHON=\"$VENV/bin/python\"",
@@ -120,7 +114,7 @@ class MavenGradleHostRuntimeInventoryContractTest {
     assertThrows(AssertionError.class,
         () -> rejectNewRuntimeLines(retired, "exec ./gradlew --no-daemon verifyComparativeBenchmarks \"$@\"",
             RETAINED_SCRIPT_WRAPPER_LINES));
-    String script = "scripts/run-capability-status-verification.sh";
+    String script = "scripts/run-domain-generic-qualification-verification.sh";
     String retained = "python3 -m venv \"$VENV\"";
     rejectNewRuntimeLines(script, retained, RETAINED_SCRIPT_WRAPPER_LINES);
     assertThrows(AssertionError.class,
@@ -149,6 +143,19 @@ class MavenGradleHostRuntimeInventoryContractTest {
     assertTrue(script.stripTrailing().endsWith("exec mvn -B -ntp -Pfull verify"));
     assertTrue(!script.contains("./gradlew"));
     assertTrue(!script.contains("\"$@\""));
+  }
+
+  @Test
+  void capabilityStatusWrapperDelegatesToTheFullMavenLifecycle() throws IOException {
+    Path root = MavenPomTestSupport.repositoryRoot();
+    String script = Files.readString(
+        root.resolve("scripts/run-capability-status-verification.sh"), StandardCharsets.UTF_8);
+    String authoritativeWrapper = Files.readString(
+        root.resolve("scripts/run-comparative-benchmarks-verification.sh"), StandardCharsets.UTF_8);
+    assertTrue(script.equals(authoritativeWrapper), "capability status must use the same full Maven delegation");
+    assertThrows(AssertionError.class, () -> rejectNewRuntimeLines(
+        "scripts/run-capability-status-verification.sh", "exec ./gradlew verifyCapabilityStatus",
+        RETAINED_SCRIPT_WRAPPER_LINES));
   }
 
   @Test
@@ -243,6 +250,40 @@ class MavenGradleHostRuntimeInventoryContractTest {
   }
 
   @Test
+  void installedGradleLaunchersCannotEnterShellAuthority() {
+    for (String command : List.of(
+        "gradle check",
+        "exec gradle --no-daemon check",
+        "/usr/bin/gradle check",
+        "\"/opt/gradle/bin/gradle\" check",
+        "env GRADLE_OPTS=-Xmx1g gradle check",
+        "command gradle check",
+        "result=$(gradle check)",
+        "result=`gradle check`",
+        "gradle.bat check",
+        "gradle.cmd check",
+        "gradle>build/result.log",
+        "#!/usr/bin/env gradle")) {
+      assertThrows(AssertionError.class,
+          () -> rejectNewRuntimeLines("scripts/new-verification.sh", command,
+              RETAINED_SCRIPT_WRAPPER_LINES), command);
+      assertThrows(AssertionError.class,
+          () -> rejectNewRuntimeLines("new-authority.sh", command), command);
+    }
+    for (String harmless : List.of(
+        "# gradle check is not executed",
+        "echo gradle/flagship-rewrite-program-freeze.init.gradle",
+        "tee build/logs/solver-portfolio-gradle.log",
+        "tee \"$REPORT_ROOT/gradle-first.log\"",
+        "echo .gradle/cache",
+        "echo gradleTooling")) {
+      rejectNewRuntimeLines("scripts/new-verification.sh", harmless,
+          RETAINED_SCRIPT_WRAPPER_LINES);
+      rejectNewRuntimeLines("new-authority.sh", harmless);
+    }
+  }
+
+  @Test
   void retiredPolynomialDriversCannotReturn() {
     assertThrows(AssertionError.class,
         () -> rejectNewRuntimeLines("run-historical-sympy-comparison.sh",
@@ -272,7 +313,7 @@ class MavenGradleHostRuntimeInventoryContractTest {
     for (String original : contents.split("\\R")) {
       String line = original.strip();
       if (line.isEmpty() || (line.startsWith("#") && !line.startsWith("#!"))
-          || !HOST_RUNTIME.matcher(line).find()) {
+          || (!HOST_RUNTIME.matcher(line).find() && !INSTALLED_GRADLE.matcher(line).find())) {
         continue;
       }
       assertTrue(remaining.remove(line),
