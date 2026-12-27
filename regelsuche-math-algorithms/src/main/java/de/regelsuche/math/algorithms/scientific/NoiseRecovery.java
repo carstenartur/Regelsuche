@@ -242,29 +242,12 @@ public final class NoiseRecovery {
             int count=score<=cap ? 1 : score<=cap+cap ? 2 : score<=cap+cap+cap ? 3 : 0;
             double radius=count==1 ? Math.sqrt(score)*scale*1.00000001 : limit;
             if (radius<Double.MIN_NORMAL) radius=Double.POSITIVE_INFINITY;
-            double u=a.values[1],s=a.values[2],m=a.values[4];
-            for (int k=0;k<terms.size() && trials<MAX_TRIALS;k++) {
-                var b=terms.get(k);
-                double v=b.values[1],t=b.values[2],n=b.values[4];
-                // Preserve trial positions even for symmetric operations.
-                if (k>=j && (count==0 || Math.abs(u+v-y[1])<=radius ||
-                        count>=2 && Math.abs(s+t-y[2])<=limit || count==3 && Math.abs(m+n-y[4])<=limit))
-                    pair(a,Op.ADD,b,u+v);
-                else trials++;
-                if (count==0 || Math.abs(u-v-y[1])<=radius ||
-                        count>=2 && Math.abs(s-t-y[2])<=limit || count==3 && Math.abs(m-n-y[4])<=limit)
-                    pair(a,Op.SUBTRACT,b,u-v);
-                else trials++;
-                if (k>=j && (count==0 || Math.abs(u*v-y[1])<=radius ||
-                        count>=2 && Math.abs(s*t-y[2])<=limit || count==3 && Math.abs(m*n-y[4])<=limit))
-                    pair(a,Op.MULTIPLY,b,u*v);
-                else trials++;
-                if (count==0 || Math.abs(u/v-y[1])<=radius ||
-                        count>=2 && Math.abs(s/t-y[2])<=limit || count==3 && Math.abs(m/n-y[4])<=limit)
-                    pair(a,Op.DIVIDE,b,u/v);
-                else trials++;
-            }
+            scorePairs(j,a,count,radius,limit);
         }
+        return validateWinner(incumbent,prior);
+    }
+
+    private ScientificFormula validateWinner(double[] incumbent,double prior) {
         if (best==null || deadline.stopRequested()) return null;
         double test=0,control=0,change=0;
         for (int i=0;i<y.length;i++) {
@@ -290,5 +273,32 @@ public final class NoiseRecovery {
         }
         if (change<1e-10 || test>4*control || test>4*threshold*threshold*(y.length-fit)) return null;
         return best;
+    }
+
+    private void scorePairs(int j,Feature a,int count,double radius,double limit) {
+        double u=a.values[1];
+        for (int k=0;k<terms.size() && trials<MAX_TRIALS;k++) {
+            var b=terms.get(k);
+            double v=b.values[1];
+            // Preserve trial positions even for symmetric operations.
+            if (k>=j && (plausible(a,b,Op.ADD,count,radius,limit)))
+                pair(a,Op.ADD,b,u+v);
+            else trials++;
+            if (plausible(a,b,Op.SUBTRACT,count,radius,limit))
+                pair(a,Op.SUBTRACT,b,u-v);
+            else trials++;
+            if (k>=j && (plausible(a,b,Op.MULTIPLY,count,radius,limit)))
+                pair(a,Op.MULTIPLY,b,u*v);
+            else trials++;
+            if (plausible(a,b,Op.DIVIDE,count,radius,limit))
+                pair(a,Op.DIVIDE,b,u/v);
+            else trials++;
+        }
+    }
+
+    private boolean plausible(Feature a,Feature b,Op op,int count,double radius,double limit) {
+        return count==0 || Math.abs(op.evaluate(a.values[1],b.values[1])-y[1])<=radius
+                || count>=2 && Math.abs(op.evaluate(a.values[2],b.values[2])-y[2])<=limit
+                || count==3 && Math.abs(op.evaluate(a.values[4],b.values[4])-y[4])<=limit;
     }
 }

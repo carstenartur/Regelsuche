@@ -96,6 +96,10 @@ final class SubtreeJoin {
         }
         int pairs=terms.size();
         for (int i=simple;i<pairs && !done && terms.size()<MAX_TERMS;i++) unary(terms.get(i));
+        return matchTerms();
+    }
+
+    private ScientificFormula matchTerms() {
         for (var outer:Outer.values()) {
             if (!charge(32)) break;
             double a=outer.invert(y[0]),b=outer.invert(y[1]),c=outer.invert(y[2]);
@@ -104,22 +108,9 @@ final class SubtreeJoin {
                 if (!charge(22)) return null;
                 double u=op.solve(a,t.a),v=op.solve(b,t.b),w=op.solve(c,t.c);
                 if (!Double.isFinite(u)) continue;
-                long center=key(u);
-                if (!index.mayContainNeighbour(center)) continue;
-                for (long k=center-1;k<=center+1;k++) {
-                    var bucket=index.get(k);
-                    if (bucket==null) continue;
-                    for (var other:bucket) {
-                        if (!charge(12)) return null;
-                        if (!close(other.a,u) || !close(other.b,v) || !close(other.c,w)) continue;
-                        var f=outer.wrap(op.combine(other.build(),t.build()));
-                        if (matches(f)) {
-                            if (monomial(f.tree()) || riskyLog(f.tree())) return null;
-                            return f;
-                        }
-                        if (done) return null;
-                    }
-                }
+                var f=lookup(outer,op,t,u,v,w);
+                if (f!=null) return monomial(f.tree()) || riskyLog(f.tree()) ? null : f;
+                if (done) return null;
             }
         }
         return null;
@@ -208,5 +199,22 @@ final class SubtreeJoin {
                 case COS -> f.cos();
             };
         }
+    }
+
+    private ScientificFormula lookup(Outer outer,Join op,SampledTerm t,double u,double v,double w) {
+        long center=key(u);
+        if (!index.mayContainNeighbour(center)) return null;
+        for (long k=center-1;k<=center+1;k++) {
+            var bucket=index.get(k);
+            if (bucket==null) continue;
+            for (var other:bucket) {
+                if (!charge(12)) return null;
+                if (!close(other.a,u) || !close(other.b,v) || !close(other.c,w)) continue;
+                var f=outer.wrap(op.combine(other.build(),t.build()));
+                if (matches(f)) return f;
+                if (done) return null;
+            }
+        }
+        return null;
     }
 }

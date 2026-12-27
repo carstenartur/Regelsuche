@@ -264,24 +264,8 @@ final class StructuredRecovery {
                 var u=atoms.get(flip==0 ? size : j).build();
                 var v=atoms.get(flip==0 ? j : size).build();
                 if (!charge(140L*n+60)) return null;
-                double[][] columns=new double[3][n];
-                Arrays.fill(columns[0],1);
-                boolean finite=true;
-                for (int i=0;i<n;i++) {
-                    columns[1][i]=u.applyAsDouble(x[i]);
-                    columns[2][i]=-z[i]*v.applyAsDouble(x[i]);
-                    finite &= Double.isFinite(columns[1][i]) && Double.isFinite(columns[2][i]);
-                }
-                if (!finite) continue;
-                var co=CenteredLeastSquares.solveUncenteredFullRank(columns,z.clone());
-                if (co==null || !Double.isFinite(co[0]) || !Double.isFinite(co[1]) || !Double.isFinite(co[2])
-                        || Math.abs(co[1])<1e-12 || Math.abs(co[2])<1e-12) continue;
-                if (Math.abs(co[0]+co[1]*u.applyAsDouble(x[0])-z[0]*(1+co[2]*v.applyAsDouble(x[0])))
-                        >1e-8*Math.max(Math.abs(z[0]),1e-20)) continue;
-                var numerator=constant(co[0]).add(constant(co[1]).multiply(u));
-                var denominator=one.add(constant(co[2]).multiply(v));
-                var f=outer.wrap(numerator.divide(denominator));
-                if (accept(f)) return f;
+                var f=fitQuotient(outer,u,v,z);
+                if (f!=null) return f;
             }
         }
         return null;
@@ -294,5 +278,28 @@ final class StructuredRecovery {
                 return d==1 ? literal(n) : literal(n).divide(literal(d));
         }
         return literal(value);
+    }
+
+    private ScientificFormula fitQuotient(Outer outer,ScientificFormula u,ScientificFormula v,double[] z) {
+        int n=z.length;
+        double[][] columns=new double[3][n];
+        Arrays.fill(columns[0],1);
+        boolean finite=true;
+        for (int i=0;i<n;i++) {
+            columns[1][i]=u.applyAsDouble(x[i]);
+            columns[2][i]=-z[i]*v.applyAsDouble(x[i]);
+            finite &= Double.isFinite(columns[1][i]) && Double.isFinite(columns[2][i]);
+        }
+        if (!finite) return null;
+        var co=CenteredLeastSquares.solveUncenteredFullRank(columns,z.clone());
+        if (co==null || !Double.isFinite(co[0]) || !Double.isFinite(co[1]) || !Double.isFinite(co[2])
+                || Math.abs(co[1])<1e-12 || Math.abs(co[2])<1e-12) return null;
+        if (Math.abs(co[0]+co[1]*u.applyAsDouble(x[0])-z[0]*(1+co[2]*v.applyAsDouble(x[0])))
+                >1e-8*Math.max(Math.abs(z[0]),1e-20)) return null;
+        var numerator=constant(co[0]).add(constant(co[1]).multiply(u));
+        var denominator=one.add(constant(co[2]).multiply(v));
+        var f=outer.wrap(numerator.divide(denominator));
+        if (accept(f)) return f;
+        return null;
     }
 }

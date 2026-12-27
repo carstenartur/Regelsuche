@@ -249,15 +249,8 @@ public final class ExactStructureSearch {
         }
         ScientificFormula candidate=null;
         if(tiny && !abs) {
-            var projection=project(f.tree(),x[0].length,integral,false);
-            if(!projection.tree().equals(f.tree())) {
-                boolean valid=true;
-                for(int i=0;i<y.length && valid;i++) {
-                    double v=projection.applyAsDouble(x[i]);
-                    valid=Double.isFinite(v) && Math.abs(v-y[i])<=1e-12*(1+Math.abs(y[i]));
-                }
-                if(valid && !clock.stopRequested())return projection;
-            }
+            var projected=validatedProjection(f,x,y,integral,clock);
+            if(projected!=null)return projected;
         }
         if(integral && tiny && y.length>=10) {
             candidate=GEOMETRIC.select(x,y,List.of(text),List.of(pred),clock).formula();
@@ -326,5 +319,19 @@ public final class ExactStructureSearch {
             }
         }
         return Optional.ofNullable(best);
+    }
+
+    private static ScientificFormula validatedProjection(ScientificFormula f,double[][] x,double[] y,
+                                                         boolean integral,EquationSearchDeadline clock) {
+        var projection=project(f.tree(),x[0].length,integral,false);
+        if(!projection.tree().equals(f.tree())) {
+            boolean valid=true;
+            for(int i=0;i<y.length && valid;i++) {
+                double v=projection.applyAsDouble(x[i]);
+                valid=Double.isFinite(v) && Math.abs(v-y[i])<=1e-12*(1+Math.abs(y[i]));
+            }
+            if(valid && !clock.stopRequested())return projection;
+        }
+        return null;
     }
 }

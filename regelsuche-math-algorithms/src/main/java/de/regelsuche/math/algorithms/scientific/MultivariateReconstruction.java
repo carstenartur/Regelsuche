@@ -86,6 +86,11 @@ public final class MultivariateReconstruction {
             if (changes) varying++;
         }
         if (varying<2) return NONE;
+        return reconstructFromWitnesses(x,y,deadline,d,a,b,c);
+    }
+
+    private static Proposal reconstructFromWitnesses(double[][] x,double[] y,EquationSearchDeadline deadline,
+                                                      int d,int a,int b,int c) {
         // Discrete columns may coincide on the first three rows. Prefer a
         // witness which separates as many of those tied columns as possible.
         for (int j=1;j<d;j++) for (int k=0;k<j;k++) {

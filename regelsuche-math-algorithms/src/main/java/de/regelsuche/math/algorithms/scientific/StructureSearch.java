@@ -136,20 +136,8 @@ public final class StructureSearch {
         for (int j=0;j<lo.length;j++) for (int k=-2;k<lo.length;k++) {
             if (deadline.stopRequested()) return null;
             if (k>=0 && k<j || k==-2 && lo[j]<=0) continue;
-            double first=coordinate(x[0],j,k);
-            double slope=Double.NaN;
-            int samples=0;
-            for (int i=1;i<y.length;i++) {
-                double dx=coordinate(x[i],j,k)-first;
-                if (dx==0) continue;
-                if (y[i]==0 || Math.signum(y[i])!=Math.signum(y[0])) break;
-                double v=(Math.log(Math.abs(y[i]))-Math.log(Math.abs(y[0])))/dx;
-                if (!Double.isFinite(v) || v==0) break;
-                if (samples==0) slope=v;
-                else if (Math.abs(slope-v)>1e-7*Math.abs(slope)) break;
-                if (++samples==3) break;
-            }
-            if (samples<3) continue;
+            double slope=commonSlope(j,k);
+            if (!Double.isFinite(slope)) continue;
             ScientificFormula term;
             if (k==-2) {
                 var power=rational(slope);
@@ -300,5 +288,22 @@ public final class StructureSearch {
             }
             return left;
         }
+    }
+
+    private double commonSlope(int j,int k) {
+        double first=coordinate(x[0],j,k);
+        double slope=Double.NaN;
+        int samples=0;
+        for (int i=1;i<y.length;i++) {
+            double dx=coordinate(x[i],j,k)-first;
+            if (dx==0) continue;
+            if (y[i]==0 || Math.signum(y[i])!=Math.signum(y[0])) break;
+            double v=(Math.log(Math.abs(y[i]))-Math.log(Math.abs(y[0])))/dx;
+            if (!Double.isFinite(v) || v==0) break;
+            if (samples==0) slope=v;
+            else if (Math.abs(slope-v)>1e-7*Math.abs(slope)) break;
+            if (++samples==3) break;
+        }
+        return samples<3 ? Double.NaN : slope;
     }
 }

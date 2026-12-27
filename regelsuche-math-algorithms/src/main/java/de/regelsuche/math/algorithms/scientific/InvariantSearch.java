@@ -1,5 +1,9 @@
 package de.regelsuche.math.algorithms.scientific;
 
+import java.util.Objects;
+import de.regelsuche.ast.VariableExpr;
+import de.regelsuche.ast.FunctionExpr;
+import de.regelsuche.ast.Expr;
 import static de.regelsuche.math.algorithms.scientific.ScientificFormula.*;
 import de.regelsuche.math.algorithms.scientific.TransformSearch.Link;
 import java.util.*;
@@ -225,5 +229,170 @@ public final class InvariantSearch {
         state.inspect(root,terms);
         if(state.best>=1e-18)state.explore(root,terms,3);
         return Optional.ofNullable(state.choice);
+    }
+
+    /**
+     * Sound but incomplete normalization over the reals on the common domain.
+     * A sign must be a caller guarantee, never a guess from sampled inputs.
+     * No comparison of sampled values is a proof.
+     */
+    public static final class DomainEquivalence {
+        public enum Sign { UNKNOWN, POSITIVE, NONNEGATIVE, NEGATIVE, NONPOSITIVE, ZERO }
+        private final Sign[] axes;
+
+        public DomainEquivalence(Sign... axes) {
+            if (axes.length==0 || axes.length>MAX_INPUTS) throw new IllegalArgumentException("dimensions");
+            this.axes=axes.clone();
+            for (Sign sign:this.axes) Objects.requireNonNull(sign);
+        }
+        private static boolean op(Expr node,Op operator) {
+            return node instanceof FunctionExpr f && !isLiteral(f) && operation(f)==operator;
+        }
+        private static boolean number(Expr node,double value) {
+            return node instanceof FunctionExpr f && isLiteral(f) && literalValue(f)==value;
+        }
+        private Sign sign(Expr node) {
+            if(node instanceof VariableExpr v) return axes[Integer.parseInt(v.name().substring(1))];
+            var f=(FunctionExpr) node;
+            if(isLiteral(f))return literalValue(f)>0?Sign.POSITIVE:literalValue(f)<0?Sign.NEGATIVE:Sign.ZERO;
+            if(op(f,Op.EXP))return Sign.POSITIVE;
+            if(op(f,Op.SQRT)||op(f,Op.ABS)||square(f))return Sign.NONNEGATIVE;
+            return Sign.UNKNOWN;
+        }
+        private static boolean square(Expr e) {
+            if(!(e instanceof FunctionExpr f))return false;
+            return (op(f,Op.MULTIPLY) && f.argument().equals(f.arguments().get(1)))
+                || (op(f,Op.POWER) && number(f.arguments().get(1),2));
+        }
+        private Expr absolute(Expr node) {
+            return switch(sign(node)) {
+                case POSITIVE, NONNEGATIVE, ZERO -> node;
+                case NEGATIVE, NONPOSITIVE -> literal(-1).multiply(fromPortableTree(node,axes.length)).tree();
+                case UNKNOWN -> fromPortableTree(node,axes.length).abs().tree();
+            };
+        }
+        private Expr reduce(Expr node) {
+            if(!(node instanceof FunctionExpr f) || isLiteral(f))return node;
+            var args=f.arguments().stream().map(this::reduce).toList();
+            var a=args.getFirst();
+            if(op(f,Op.ABS))return absolute(a);
+            if(op(f,Op.SQRT) && square(a))return absolute(((FunctionExpr)a).argument());
+            if(op(f,Op.LOG) && op(a,Op.EXP))return ((FunctionExpr)a).argument();
+            if(op(f,Op.EXP) && op(a,Op.LOG) && sign(((FunctionExpr)a).argument())==Sign.POSITIVE)
+                return ((FunctionExpr)a).argument();
+            if(op(f,Op.DIVIDE) && a.equals(args.get(1)) && (sign(a)==Sign.POSITIVE||sign(a)==Sign.NEGATIVE))
+                return literalTree(1);
+            if(op(f,Op.POWER) && number(args.get(1),2) && op(a,Op.SQRT)) {
+                var inner=((FunctionExpr)a).argument();
+                if(sign(inner)==Sign.POSITIVE||sign(inner)==Sign.NONNEGATIVE||sign(inner)==Sign.ZERO)return inner;
+            }
+            return new FunctionExpr(f.name(),args);
+        }
+        public ScientificFormula normal(ScientificFormula f) {
+            var root=f.portableTree().orElseThrow();
+            fromPortableTree(root,axes.length);
+            return fromPortableTree(reduce(root),axes.length);
+        }
+        public boolean provenEqual(ScientificFormula a,ScientificFormula b) {
+            return normal(a).tree().equals(normal(b).tree());
+        }
+    }
+
+    /** A bounded version space for integer observations.
+     * Repeat measurements cannot increase the number of independent arguments.
+     * The search never resolves a tie by looking at an external data set. */
+    static final class DiscreteSupport {
+        private DiscreteSupport() {}
+        record Choice(ScientificFormula formula,boolean ambiguous) {}
+        private record Atom(int exponent,boolean geometric,double value) {
+            ScientificFormula bind(ScientificFormula x) {
+                var n=literal(exponent);
+                return geometric?n.pow(x):x.pow(n);
+            }
+        }
+        private static boolean same(double a,double b) {
+            return Double.isFinite(a) && Math.abs(a-b)<=Math.max(1e-12,8*Math.ulp(b));
+        }
+        private static final class Pool {
+            private ScientificFormula best;
+            private boolean ambiguous;
+            void offer(ScientificFormula f,double[][] x,double[] y) {
+                if(best!=null && f.operationCount()>best.operationCount())return;
+                for(int i=0;i<y.length;i++)if(!same(f.applyAsDouble(x[i]),y[i]))return;
+                if(best==null || f.operationCount()<best.operationCount()) {
+                    best=f;
+                    ambiguous=false;
+                } else if(!f.tree().equals(best.tree()))ambiguous=true;
+            }
+        }
+        static Choice find(double[][] x,double[] y,EquationSearchDeadline clock) {
+            int n=x.length,d=x[0].length;
+            if(n>128 || d>4)return new Choice(null,false);
+            int anchor=0;
+            for(int i=0;i<n;i++) {
+                if(y[i]!=Math.rint(y[i]) || Math.abs(y[i])>1e30)return new Choice(null,false);
+                if(Math.abs(y[i])>Math.abs(y[anchor]))anchor=i;
+            }
+            if(Math.abs(y[anchor])<16)return new Choice(null,false);
+            var pool=new Pool();
+            for(int j=0;j<d;j++) {
+                var support=new HashMap<Double,Double>();
+                boolean valid=true;
+                for(int i=0;i<n;i++) {
+                    double u=x[i][j];
+                    if(u!=Math.rint(u)||u<0||u>128){valid=false;break;}
+                    var prev=support.put(u,y[i]);
+                    if(prev!=null && !same(prev,y[i])){valid=false;break;}
+                }
+                if(!valid || support.size()<2 || new HashSet<>(support.values()).size()<2)continue;
+                double u=x[anchor][j],target=y[anchor];
+                var v=input(j);
+                var atoms=new ArrayList<Atom>();
+                for(int p=2;p<=64;p++) {
+                    atoms.add(new Atom(p,false,Math.pow(u,p)));
+                    if(p<=24)atoms.add(new Atom(p,true,Math.pow(p,u)));
+                }
+                if(!offerAtoms(x,y,clock,pool,v,atoms,u,target,support.size()))return new Choice(null,true);
+                if(support.size()>=3 && target>0)for(int p=2;p<=20;p++) {
+                    if(clock.stopRequested())return new Choice(null,true);
+                    double root=Math.rint(Math.pow(target,1.0/p));
+                    if(!same(Math.pow(root,p),target))continue;
+                    for(int a=1;a<=16;a++) {
+                        double b=root-u*a;
+                        if(b==0 || Math.abs(b)>16)continue;
+                        var base=a==1?v:v.multiply(literal(a));
+                        pool.offer(base.add(literal(b)).pow(literal(p)),x,y);
+                    }
+                }
+            }
+            return new Choice(pool.ambiguous?null:pool.best,pool.ambiguous);
+        }
+
+        private static boolean offerAtoms(double[][] x,double[] y,EquationSearchDeadline clock,Pool pool,
+                                          ScientificFormula v,List<Atom> atoms,double u,double target,int levels) {
+            for(int i=0;i<atoms.size();i++) {
+                if(clock.stopRequested())return false;
+                var a=atoms.get(i);
+                double av=a.value();
+                if(same(av,target))pool.offer(a.bind(v),x,y);
+                if(levels<3)continue;
+                double shift=target-av;
+                if(shift!=0 && Math.abs(shift)<=128 && shift==Math.rint(shift))
+                    pool.offer(a.bind(v).add(literal(shift)),x,y);
+                if(same(av+u,target))pool.offer(a.bind(v).add(v),x,y);
+                if(same(av-u,target))pool.offer(a.bind(v).subtract(v),x,y);
+                if(same(u-av,target))pool.offer(v.subtract(a.bind(v)),x,y);
+                for(int k=0;k<i;k++) {
+                    var b=atoms.get(k);
+                    double bv=b.value();
+                    if(same(av+bv,target))pool.offer(a.bind(v).add(b.bind(v)),x,y);
+                    if(same(av-bv,target))pool.offer(a.bind(v).subtract(b.bind(v)),x,y);
+                    if(same(bv-av,target))pool.offer(b.bind(v).subtract(a.bind(v)),x,y);
+                    if(a.geometric()!=b.geometric() && same(av*bv,target))
+                        pool.offer(a.bind(v).multiply(b.bind(v)),x,y);
+                }
+            }
+            return true;
+        }
     }
 }

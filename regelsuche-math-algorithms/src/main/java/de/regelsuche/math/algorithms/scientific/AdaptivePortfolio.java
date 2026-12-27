@@ -212,36 +212,7 @@ public final class AdaptivePortfolio implements EquationCandidateProvider {
             counters.put("sharedProposals",(long)added.size());
         }
         completeSearch(c,units,deadline,margin,reserve,early);
-        if (discovered!=null) append("sparse_envelope",List.of(discovered));
-        if (inverseDepth>0 && discovered==null && proposals.size()<c.budget().maxCandidates()
-                && units-used>margin && !deadline.stopRequested()) {
-            var extra=new SparseEnvelope(c,units-used-margin,deadline);
-            discovered=extra.inverse(inverseDepth);
-            used+=extra.spent();
-            sparseSpent+=extra.spent();
-            counters.merge("inverseWork",extra.spent(),Long::sum);
-            if (discovered!=null) append("recursive_inverse_pairs",List.of(discovered));
-        }
-        if (subtrees && discovered==null && proposals.size()<c.budget().maxCandidates()
-                && units-used>margin && !deadline.stopRequested()) {
-            var join=new SubtreeJoin(c,Math.min(3_000_000L,units-used-margin),deadline);
-            discovered=join.search();
-            used+=join.spent();
-            counters.merge("inverseWork",join.spent(),Long::sum);
-            if (discovered!=null) append("subtree_join",List.of(discovered));
-        }
-        if (structured && discovered==null && proposals.size()<c.budget().maxCandidates()
-                && units-used>margin && !deadline.stopRequested()) {
-            var stage=new StructuredRecovery(c,Math.min(6_000_000L,units-used-margin),deadline);
-            discovered=stage.search();
-            used+=stage.spent();
-            structuredWork=stage.spent();
-            counters.merge("inverseWork",structuredWork,Long::sum);
-            if (discovered!=null) {
-                structuredSource=stage.source();
-                append("structured_"+structuredSource,List.of(discovered));
-            }
-        }
+        recoverStructure(c,units,deadline,margin);
         counters.put("proposed",(long)proposals.size());
         String status=deadline.stopRequested() ? deadline.termination().name() : "COMPLETED";
         return new Generation(proposals,Optional.of(new EquationGenerationEvidence(id(),"adaptive/v1",status,
@@ -476,5 +447,38 @@ public final class AdaptivePortfolio implements EquationCandidateProvider {
         var portfolio=sparse(learned,sources);
         portfolio.inverseDepth=depth;
         return portfolio;
+    }
+
+    private void recoverStructure(EquationCandidateContext c,long units,EquationSearchDeadline deadline,long margin) {
+        if (discovered!=null) append("sparse_envelope",List.of(discovered));
+        if (inverseDepth>0 && discovered==null && proposals.size()<c.budget().maxCandidates()
+                && units-used>margin && !deadline.stopRequested()) {
+            var extra=new SparseEnvelope(c,units-used-margin,deadline);
+            discovered=extra.inverse(inverseDepth);
+            used+=extra.spent();
+            sparseSpent+=extra.spent();
+            counters.merge("inverseWork",extra.spent(),Long::sum);
+            if (discovered!=null) append("recursive_inverse_pairs",List.of(discovered));
+        }
+        if (subtrees && discovered==null && proposals.size()<c.budget().maxCandidates()
+                && units-used>margin && !deadline.stopRequested()) {
+            var join=new SubtreeJoin(c,Math.min(3_000_000L,units-used-margin),deadline);
+            discovered=join.search();
+            used+=join.spent();
+            counters.merge("inverseWork",join.spent(),Long::sum);
+            if (discovered!=null) append("subtree_join",List.of(discovered));
+        }
+        if (structured && discovered==null && proposals.size()<c.budget().maxCandidates()
+                && units-used>margin && !deadline.stopRequested()) {
+            var stage=new StructuredRecovery(c,Math.min(6_000_000L,units-used-margin),deadline);
+            discovered=stage.search();
+            used+=stage.spent();
+            structuredWork=stage.spent();
+            counters.merge("inverseWork",structuredWork,Long::sum);
+            if (discovered!=null) {
+                structuredSource=stage.source();
+                append("structured_"+structuredSource,List.of(discovered));
+            }
+        }
     }
 }

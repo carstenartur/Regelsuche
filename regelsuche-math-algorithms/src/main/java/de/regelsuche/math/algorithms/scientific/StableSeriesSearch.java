@@ -398,6 +398,13 @@ public final class StableSeriesSearch {
         var run=new Run(x,y,variance,ss,operations,limit);
         var first=trees.isEmpty()?null:trees.getFirst();
         var s=new State(run,prior,ends,first);
+        return refineSeries(s,trees,first);
+    }
+
+    private Proposal refineSeries(State s,List<ScientificFormula> trees,ScientificFormula first) {
+        Run run=s.r;
+        int d=run.d;
+        var limit=run.deadline;
         if(first!=null && first.operationCount()<=14) {
             try {
                 var signature=new Tape(first,d);
@@ -409,7 +416,7 @@ public final class StableSeriesSearch {
                 }
                 s.protectedAxes=State.axes(signature);
                 if(signature.count==0) {
-                    if(operations<=3)return null;
+                    if(run.ops<=3)return null;
                     s.discreteIncumbent=true;
                 }
             }catch(IllegalArgumentException ex){return null;}
@@ -419,14 +426,14 @@ public final class StableSeriesSearch {
             s.remember(f);
             s.refine(f,false);
             // Spend the deeper continuation on plausible alternatives.
-            if(i>=3 && i<s.maxFits+3 && fraction<.05 && f.operationCount()<=18
-                    && data.size()==1 && !limit.stopRequested()) {
+            if(i>=3 && i<s.maxFits+3 && run.loss/run.variance<.05 && f.operationCount()<=18
+                    && s.ends.length==1 && !limit.stopRequested()) {
                 double error=0;
-                for(int j=0;j<n && error<=4*ss;j++) {
-                    double e=f.applyAsDouble(x[j])-y[j];
+                for(int j=0;j<run.n && error<=4*run.loss;j++) {
+                    double e=f.applyAsDouble(run.x[j])-run.y[j];
                     error+=e*e;
                 }
-                if(error<=4*ss)run.trial(f,"continuation");
+                if(error<=4*run.loss)run.trial(f,"continuation");
             }
         }
         if(run.best!=null)s.offer(run.best.formula(),"continuation",List.of(),0);
