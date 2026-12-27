@@ -25,6 +25,11 @@ class MavenGradleHostRuntimeInventoryContractTest {
       "(?i)\\b(?:python\\d*(?:\\.\\d+)?|pypy\\d*(?:\\.\\d+)?|pip\\d*|pipx|uvx?|node(?:js)?|npm|npx|pnpm|yarn|corepack|deno|bunx?|perl|ruby|"
           + "powershell|pwsh|gradlew|schema_python|pilot_python|python_executable)\\b");
 
+  // A standalone installed Gradle launcher is also a host authority. Match
+  // shell-token boundaries, not Gradle directory names or log file suffixes.
+  private static final Pattern INSTALLED_GRADLE = Pattern.compile(
+      "(?i)(?:^|[\\s/\\\\\"'`=;|&()<>])gradle(?:\\.bat|\\.cmd)?(?=$|[\\s\"'`;|&()<>])");
+
   // Checkout-owned verification wrappers are transitional authority, not additional
   // Maven-approved producers. Freeze exact invocation lines from main@99de5c049fae.
   // Removing a legacy driver is allowed; adding, editing or duplicating one is not.
@@ -245,6 +250,40 @@ class MavenGradleHostRuntimeInventoryContractTest {
   }
 
   @Test
+  void installedGradleLaunchersCannotEnterShellAuthority() {
+    for (String command : List.of(
+        "gradle check",
+        "exec gradle --no-daemon check",
+        "/usr/bin/gradle check",
+        "\"/opt/gradle/bin/gradle\" check",
+        "env GRADLE_OPTS=-Xmx1g gradle check",
+        "command gradle check",
+        "result=$(gradle check)",
+        "result=`gradle check`",
+        "gradle.bat check",
+        "gradle.cmd check",
+        "gradle>build/result.log",
+        "#!/usr/bin/env gradle")) {
+      assertThrows(AssertionError.class,
+          () -> rejectNewRuntimeLines("scripts/new-verification.sh", command,
+              RETAINED_SCRIPT_WRAPPER_LINES), command);
+      assertThrows(AssertionError.class,
+          () -> rejectNewRuntimeLines("new-authority.sh", command), command);
+    }
+    for (String harmless : List.of(
+        "# gradle check is not executed",
+        "echo gradle/flagship-rewrite-program-freeze.init.gradle",
+        "tee build/logs/solver-portfolio-gradle.log",
+        "tee \"$REPORT_ROOT/gradle-first.log\"",
+        "echo .gradle/cache",
+        "echo gradleTooling")) {
+      rejectNewRuntimeLines("scripts/new-verification.sh", harmless,
+          RETAINED_SCRIPT_WRAPPER_LINES);
+      rejectNewRuntimeLines("new-authority.sh", harmless);
+    }
+  }
+
+  @Test
   void retiredPolynomialDriversCannotReturn() {
     assertThrows(AssertionError.class,
         () -> rejectNewRuntimeLines("run-historical-sympy-comparison.sh",
@@ -274,7 +313,7 @@ class MavenGradleHostRuntimeInventoryContractTest {
     for (String original : contents.split("\\R")) {
       String line = original.strip();
       if (line.isEmpty() || (line.startsWith("#") && !line.startsWith("#!"))
-          || !HOST_RUNTIME.matcher(line).find()) {
+          || (!HOST_RUNTIME.matcher(line).find() && !INSTALLED_GRADLE.matcher(line).find())) {
         continue;
       }
       assertTrue(remaining.remove(line),
