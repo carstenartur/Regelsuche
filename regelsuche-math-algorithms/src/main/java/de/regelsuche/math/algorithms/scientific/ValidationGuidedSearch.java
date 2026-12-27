@@ -203,7 +203,10 @@ public final class ValidationGuidedSearch implements EquationCandidateProvider {
                     && s.fit<.75*prior.fit && s.check<.65*prior.check
                     && s.peak<prior.peak && loss(s)<.75*loss(prior);
             if(prior.peak<=1e-10) {
-                if(!exact || !source.equals("normalize") || s.peak>Math.max(1e-13,prior.peak))return;
+                // Repeated target levels provide little evidence for choosing between
+                // equivalent formulas. Keep an accurate fit unless normalization simplifies it.
+                if (!exact || !source.equals("normalize") || (s.size>=prior.size && !enoughLevels(y))
+                        || s.peak>Math.max(1e-13,prior.peak)) return;
             } else if(!exact && !stable)return;
             if(choice==null || loss(s)<loss(choice)) {choice=s;reason=source;}
         }
@@ -267,6 +270,17 @@ public final class ValidationGuidedSearch implements EquationCandidateProvider {
                 }
             }
         }
+    }
+
+    private static boolean enoughLevels(double[] y) {
+        double[] levels=new double[8];
+        int count=0;
+        outer: for (double value:y) {
+            for (int i=0;i<count;i++) if (levels[i]==value) continue outer;
+            levels[count++]=value;
+            if (count==levels.length) return true;
+        }
+        return false;
     }
 
     public Result refine(double[][] x,double[] y,ScientificFormula incumbent,

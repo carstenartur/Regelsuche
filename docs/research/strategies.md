@@ -59,6 +59,13 @@ Fällen abgeleitet. Historische Protokolle und Teilberichte behalten ihre
 damaligen Ziele und Befunde. Ihre Verweise auf die beendeten Sammelaufträge
 beschreiben die Herkunft; sie begründen keinen weiteren allgemeinen Ausbau.
 
+## Inselstrategie und Validierung bei wiederholten Zielwerten
+
+- **Hypothese.** Eine sortierte Elternliste, ein wiederverwendeter Vorhersagevektor und das Verwerfen aussichtsloser Bewertungen reduzieren den Aufwand. Wenige verschiedene Zielwerte liefern kaum Evidenz für eine komplexere Umschreibung.
+- **Umsetzungsstand.** IslandSearch verwirft Eltern, deren Teilfehler bereits die Aufnahmeschwelle erreicht. ValidationGuidedSearch akzeptiert bei einem maximalen skalierten Fehler bis 1e-10 und weniger als acht Zielwerten nur Normalisierungen mit weniger Operationen. Die Schwelle ist eine Heuristik.
+- **Befund.** Bei zehn festen Runden ergaben beide Fassungen dieselben Vorschläge für 10.000 ERBench-Aufgaben und 1.152 interne Kontrollfälle. Die Suchfenster auf ERBench benötigten 45,55 und 44,33 CPU-Sekunden. Im isolierten Vergleich mit der ersten [Weglassprobe](search-stages-20261227/er-ablation.csv) unterdrückte die engere Regel 51 Normalisierungen. 26 Exporte änderten sich. Zwei symbolische Treffer kamen hinzu, keiner ging verloren. Numerische Treffer und Extremfehler blieben bei 4.510 und 503. Im Kontrollpanel änderte sich kein Export.
+- **Folgerung.** Beide Treffer betreffen rauschfreie Daten. Der isolierte Vergleich verwendet gespeicherte Folgestufen und belegt keinen stabilen Vorteil bei identischem CPU-Verbrauch. Eine pauschale Sperre der Verfeinerung bei wenigen Zielwerten verwerfen.
+
 ## Ergänzende Suchstufen für symbolische Rekonstruktion
 
 - **Hypothese.** Eine aus separat gelösten Aufgaben gelernte Reihenfolge und die Rekonstruktion aus Differenzen und lokalen Ableitungen können zusätzliche Formeln innerhalb desselben CPU-Limits finden.
