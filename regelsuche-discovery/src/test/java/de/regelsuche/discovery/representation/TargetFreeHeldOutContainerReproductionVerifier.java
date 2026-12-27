@@ -128,6 +128,7 @@ public final class TargetFreeHeldOutContainerReproductionVerifier {
     ) throws IOException {
         String revision = requireRevision(repositoryRevision);
         Path root = requireDirectory(repositoryRoot, "repositoryRoot");
+        HeldOutRunSeparation.requireDistinct(hostA, hostB, containerRun, EXPECTED_FILES);
         PlanArtifact expectedPlan = TargetFreeHeldOutMatrixRunner.createPlan(revision);
         RunSnapshot first = readRun(hostA, expectedPlan);
         RunSnapshot second = readRun(hostB, expectedPlan);
