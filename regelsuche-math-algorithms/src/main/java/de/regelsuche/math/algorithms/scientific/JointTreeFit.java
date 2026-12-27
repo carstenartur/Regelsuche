@@ -49,22 +49,7 @@ public final class JointTreeFit {
             double[] target=new double[y.length+n];
             for(int i=0;i<y.length;i++)if(i%5!=4)
                 target[i]=(y[i]-current.applyAsDouble(x[i]))/(1+Math.abs(y[i]));
-            for(int j=0;j<n;j++) {
-                if(clock.stopRequested())return best;
-                double before=p[j],h=5e-6*(1+Math.abs(before));
-                if(!Double.isFinite(before+h))return best;
-                p[j]=before+h;
-                var plus=build(f.tree(),d,p,new int[1],null,false);
-                p[j]=before-h;
-                var minus=build(f.tree(),d,p,new int[1],null,false);
-                p[j]=before;
-                double norm=0;
-                for(int i=0;i<y.length;i++)if(i%5!=4) {
-                    double v=(plus.applyAsDouble(x[i])-minus.applyAsDouble(x[i]))/(2*h*(1+Math.abs(y[i])));
-                    cols[j][i]=v;norm+=v*v;
-                }
-                cols[j][y.length+j]=Math.sqrt(lambda*(1+norm));
-            }
+            if(!differentiate(f,x,y,p,cols,lambda,clock))return best;
             var update=IntervalCoefficientSearch.solve(cols,target);
             if(update==null)return best;
             var q=p.clone();
@@ -81,5 +66,27 @@ public final class JointTreeFit {
             } else lambda*=10;
         }
         return best;
+    }
+
+    private static boolean differentiate(ScientificFormula f,double[][] x,double[] y,double[] p,
+        double[][] cols,double lambda,EquationSearchDeadline clock) {
+        int n=p.length,d=x[0].length;
+        for(int j=0;j<n;j++) {
+            if(clock.stopRequested())return false;
+            double before=p[j],h=5e-6*(1+Math.abs(before));
+            if(!Double.isFinite(before+h))return false;
+            p[j]=before+h;
+            var plus=build(f.tree(),d,p,new int[1],null,false);
+            p[j]=before-h;
+            var minus=build(f.tree(),d,p,new int[1],null,false);
+            p[j]=before;
+            double norm=0;
+            for(int i=0;i<y.length;i++)if(i%5!=4) {
+                double v=(plus.applyAsDouble(x[i])-minus.applyAsDouble(x[i]))/(2*h*(1+Math.abs(y[i])));
+                cols[j][i]=v;norm+=v*v;
+            }
+            cols[j][y.length+j]=Math.sqrt(lambda*(1+norm));
+        }
+        return true;
     }
 }

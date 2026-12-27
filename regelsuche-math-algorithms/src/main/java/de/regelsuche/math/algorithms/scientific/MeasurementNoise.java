@@ -65,36 +65,10 @@ public final class MeasurementNoise {
         double[] distances=new double[k];
         double[][] q=new double[d+1][k];
         for(int i=0;i<n;i++) {
-            Arrays.fill(distances,Double.POSITIVE_INFINITY);
-            for (int h=0;h<n;h++) {
-                double dist=0;
-                for(int j=0;j<d;j++){double z=(x[h][j]-x[i][j])/range[j];dist+=z*z;}
-                if (dist>=distances[k-1]) continue;
-                int p=k-1;
-                while(p>0 && dist<distances[p-1]) {
-                    distances[p]=distances[p-1];idx[p]=idx[p-1];p--;
-                }
-                distances[p]=dist;idx[p]=h;
-            }
+            nearest(x,range,i,idx,distances);
             if(idx[0]!=i)continue;
-            double e=0,leverage=0;
-            for(int j=0;j<=d;j++) {
-                var a=q[j];
-                for(int h=0;h<k;h++) a[h]=j==0?1:(x[idx[h]][j-1]-x[i][j-1])/range[j-1];
-                for(int r=0;r<j;r++) {
-                    double dot=0;
-                    for(int h=0;h<k;h++)dot+=a[h]*q[r][h];
-                    for(int h=0;h<k;h++)a[h]-=dot*q[r][h];
-                }
-                double norm=0;
-                for(double v:a)norm+=v*v;
-                if(norm<1e-20){Arrays.fill(a,0);continue;}
-                norm=Math.sqrt(norm);
-                double fit=0;
-                for(int h=0;h<k;h++)fit+=(a[h]/=norm)*(y[idx[h]]-y[i]);
-                e-=a[0]*fit;leverage+=a[0]*a[0];
-            }
-            if(leverage<.99)residual[size++]=Math.abs(e)/Math.sqrt(1-leverage);
+            double error=localError(x,y,range,i,idx,q);
+            if(!Double.isNaN(error))residual[size++]=error;
         }
         return median(residual,size)/.6744897501960817;
     }
@@ -123,5 +97,42 @@ public final class MeasurementNoise {
         double[] power=new double[n/4];
         for(int i=n/4;i<n/2;i++)power[i-n/4]=re[i]*re[i]+im[i]*im[i];
         return Math.sqrt(median(power,power.length)/(energy*Math.log(2)));
+    }
+
+    private static void nearest(double[][] x,double[] range,int i,int[] idx,double[] distances) {
+        int n=x.length,d=range.length,k=idx.length;
+        Arrays.fill(distances,Double.POSITIVE_INFINITY);
+        for (int h=0;h<n;h++) {
+            double dist=0;
+            for(int j=0;j<d;j++){double z=(x[h][j]-x[i][j])/range[j];dist+=z*z;}
+            if (dist>=distances[k-1]) continue;
+            int p=k-1;
+            while(p>0 && dist<distances[p-1]) {
+                distances[p]=distances[p-1];idx[p]=idx[p-1];p--;
+            }
+            distances[p]=dist;idx[p]=h;
+        }
+    }
+
+    private static double localError(double[][] x,double[] y,double[] range,int i,int[] idx,double[][] q) {
+        int d=range.length,k=idx.length;
+        double e=0,leverage=0;
+        for(int j=0;j<=d;j++) {
+            var a=q[j];
+            for(int h=0;h<k;h++) a[h]=j==0?1:(x[idx[h]][j-1]-x[i][j-1])/range[j-1];
+            for(int r=0;r<j;r++) {
+                double dot=0;
+                for(int h=0;h<k;h++)dot+=a[h]*q[r][h];
+                for(int h=0;h<k;h++)a[h]-=dot*q[r][h];
+            }
+            double norm=0;
+            for(double v:a)norm+=v*v;
+            if(norm<1e-20){Arrays.fill(a,0);continue;}
+            norm=Math.sqrt(norm);
+            double fit=0;
+            for(int h=0;h<k;h++)fit+=(a[h]/=norm)*(y[idx[h]]-y[i]);
+            e-=a[0]*fit;leverage+=a[0]*a[0];
+        }
+        return leverage<.99 ? Math.abs(e)/Math.sqrt(1-leverage) : Double.NaN;
     }
 }

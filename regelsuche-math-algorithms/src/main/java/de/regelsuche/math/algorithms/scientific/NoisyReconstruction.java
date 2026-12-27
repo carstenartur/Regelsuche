@@ -214,16 +214,22 @@ public final class NoisyReconstruction {
             int width=i<d && j<d ? terms.size() : Math.min(terms.size(),7*d);
             double inner=op.evaluate(a.values[0],b.values[0]);
             if (!Double.isFinite(inner)) continue;
-            for (int k=0;k<width;k++) {
-                Term h=terms.get(k);
-                if (!mixed && h.column==a.column) continue;
-                double v=h.values[0];
-                if (Math.abs(v+inner-y[1])<=radius) trial(a,b,op,null,h,Op.ADD);
-                if (Math.abs(v*inner-y[1])<=radius) trial(a,b,op,null,h,Op.MULTIPLY);
-                if (Math.abs(v/inner-y[1])<=radius) trial(a,b,op,null,h,Op.DIVIDE);
-                if (Math.abs(v-inner-y[1])<=radius) trial(a,b,op,null,h,Op.SUBTRACT);
-                cost+=4;
-            }
+            cost+=joinThirdTerm(a,b,op,mixed,width,inner);
+        }
+        return cost;
+    }
+
+    private int joinThirdTerm(Term a,Term b,Op op,boolean mixed,int width,double inner) {
+        int cost=0;
+        for (int k=0;k<width;k++) {
+            Term h=terms.get(k);
+            if (!mixed && h.column==a.column) continue;
+            double v=h.values[0];
+            if (Math.abs(v+inner-y[1])<=radius) trial(a,b,op,null,h,Op.ADD);
+            if (Math.abs(v*inner-y[1])<=radius) trial(a,b,op,null,h,Op.MULTIPLY);
+            if (Math.abs(v/inner-y[1])<=radius) trial(a,b,op,null,h,Op.DIVIDE);
+            if (Math.abs(v-inner-y[1])<=radius) trial(a,b,op,null,h,Op.SUBTRACT);
+            cost+=4;
         }
         return cost;
     }

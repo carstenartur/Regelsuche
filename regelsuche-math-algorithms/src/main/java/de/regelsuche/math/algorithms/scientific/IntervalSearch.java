@@ -509,14 +509,7 @@ public final class IntervalSearch {
                 if(v!=Math.rint(v) && !(Math.abs(v)==.5 && f.argument() instanceof VariableExpr))return false;
             }
             case EXP -> {
-                if(!(f.argument() instanceof FunctionExpr arg))return false;
-                if(!isLiteral(arg)) {
-                    if(operation(arg)!=Op.MULTIPLY || !(arg.argument() instanceof FunctionExpr scale)
-                            || !isLiteral(scale) || Math.abs(literalValue(scale))>1
-                            || !(arg.arguments().get(1) instanceof FunctionExpr log)
-                            || isLiteral(log) || operation(log)!=Op.LOG
-                            || !(log.argument() instanceof VariableExpr))return false;
-                }
+                if(!conservativeExponent(f))return false;
             }
             case SQRT -> {
                 if(!(f.argument() instanceof VariableExpr)
@@ -547,6 +540,24 @@ public final class IntervalSearch {
         for(double v:y)variance+=(v-mean)*(v-mean);
         if(integral || !(variance>0 && Double.isFinite(loss+variance)))return null;
         if(loss<variance*1e-16)return null;
+        return searchCandidates(x,y,operations,trees,limit,variance,loss);
+    }
+
+    private static boolean conservativeExponent(FunctionExpr f) {
+        if(!(f.argument() instanceof FunctionExpr arg))return false;
+        if(!isLiteral(arg)) {
+            if(operation(arg)!=Op.MULTIPLY || !(arg.argument() instanceof FunctionExpr scale)
+                    || !isLiteral(scale) || Math.abs(literalValue(scale))>1
+                    || !(arg.arguments().get(1) instanceof FunctionExpr log)
+                    || isLiteral(log) || operation(log)!=Op.LOG
+                    || !(log.argument() instanceof VariableExpr))return false;
+        }
+        return true;
+    }
+
+    private Proposal searchCandidates(double[][] x,double[] y,int operations,
+        List<ScientificFormula> trees,EquationSearchDeadline limit,double variance,double loss) {
+        int n=y.length;
         var run=new Run(x,y,variance,Math.max(loss,variance*1e-23),operations,limit);
         for(int i=0;i<Math.min(3,trees.size());i++)
             run.trial(trees.get(i),"tree");

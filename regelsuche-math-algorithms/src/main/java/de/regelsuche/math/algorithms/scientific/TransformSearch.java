@@ -221,24 +221,8 @@ public final class TransformSearch {
         var terms=basis(d);
         double[] target=new double[y.length];
         for(var link:Link.values()) {
-            boolean valid=true;
-            for(int i=0;i<target.length;i++) {
-                target[i]=link.inverse(y[i]);
-                if(!Double.isFinite(target[i])){valid=false;break;}
-            }
-            if(!valid)continue;
-            if(x.length>=15 && d>=2) for(int j=0;j<d;j++)for(int k=0;k<j;k++) {
-                if(clock.stopRequested())return new Result(Optional.empty(),"timeout");
-                var f=joint(x,target,input(j),input(k));
-                if(f!=null && matches(link.forward(f),x,y))candidates.add(link.forward(f));
-            }
-            for(var term:terms) {
-                if(clock.stopRequested())return new Result(Optional.empty(),"timeout");
-                var f=fit(x,target,term);
-                if(f==null)continue;
-                var model=link.forward(f);
-                if(matches(model,x,y))candidates.add(model);
-            }
+            if(!invertLink(link,y,target))continue;
+            if(!fitLink(x,y,target,link,terms,candidates,clock))return new Result(Optional.empty(),"timeout");
         }
         if(candidates.size()>1) {
             double[][] pool=new double[Math.min(12,x.length)][d];
@@ -248,5 +232,32 @@ public final class TransformSearch {
         }
         var best=candidates.stream().min(Comparator.comparingInt(ScientificFormula::operationCount));
         return new Result(best,best.isPresent()?"transform":"miss");
+    }
+
+    private boolean invertLink(Link link,double[] y,double[] target) {
+        boolean valid=true;
+        for(int i=0;i<target.length;i++) {
+            target[i]=link.inverse(y[i]);
+            if(!Double.isFinite(target[i])){valid=false;break;}
+        }
+        return valid;
+    }
+
+    private boolean fitLink(double[][] x,double[] y,double[] target,Link link,
+        List<ScientificFormula> terms,List<ScientificFormula> candidates,EquationSearchDeadline clock) {
+        int d=x[0].length;
+        if(x.length>=15 && d>=2) for(int j=0;j<d;j++)for(int k=0;k<j;k++) {
+            if(clock.stopRequested())return false;
+            var f=joint(x,target,input(j),input(k));
+            if(f!=null && matches(link.forward(f),x,y))candidates.add(link.forward(f));
+        }
+        for(var term:terms) {
+            if(clock.stopRequested())return false;
+            var f=fit(x,target,term);
+            if(f==null)continue;
+            var model=link.forward(f);
+            if(matches(model,x,y))candidates.add(model);
+        }
+        return true;
     }
 }

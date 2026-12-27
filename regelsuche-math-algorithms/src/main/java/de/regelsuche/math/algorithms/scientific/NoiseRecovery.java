@@ -70,33 +70,7 @@ public final class NoiseRecovery {
         var run=new NoiseRecovery(x,y,scale/Math.sqrt(y.length-(y.length+2)/3),deadline);
         var result=run.search(incumbent);
         if (result!=null || deadline.stopRequested()) return Optional.ofNullable(result);
-        // Only widen the tolerance for dispersed residuals, never for a few bad points.
-        double[] errors=new double[run.fit];
-        double mean=0;
-        int n=0;
-        for (int i=0;i<y.length;i++) if (i%3!=0) {
-            errors[n++]=Math.abs((y[i]-incumbent[i])/run.scale);
-            mean+=y[i]/run.scale;
-        }
-        java.util.Arrays.sort(errors);
-        double median=errors[n/2];
-        if (median<.001 || median>.25 || errors[3*n/4]>4*median) return Optional.empty();
-        mean/=n;
-        double variance=0;
-        for (int i=0;i<y.length;i++) if (i%3!=0) {
-            double diff=y[i]/run.scale-mean;
-            variance+=diff*diff;
-        }
-        if (variance/n>=25*median*median) {
-            // The fitting rows and feature values are identical. Replay
-            // singles and quadratics in their original order with the new loss.
-            run.threshold=Math.min(.14,2.5*median);
-            var proposal=run.search(incumbent);
-            if (proposal!=null) return Optional.of(proposal);
-        }
-        if (!affine || median<.002 || variance/n<4*median*median || deadline.stopRequested())
-            return Optional.empty();
-        return Optional.ofNullable(new AffineNoiseFit(x,y,incumbent,run.scale,median,deadline).search());
+        return retryDispersed(x,y,incumbent,run,affine,deadline);
     }
 
     // Capped squared residuals bound the influence of isolated measurement errors.
@@ -214,23 +188,7 @@ public final class NoiseRecovery {
         score=Math.min(fit*threshold*threshold,4*prior);
         trials=0;
         best=null;
-        if (boundaries==null) {
-            boundaries=new int[x[0].length];
-            add(literal(1));
-            for (int j=0;j<boundaries.length;j++) {
-                if (deadline.stopRequested()) return null;
-                coordinates(j);
-                boundaries[j]=terms.size();
-                quadratic(j);
-            }
-        } else {
-            int next=0;
-            for (int j=0;j<boundaries.length;j++) {
-                if (deadline.stopRequested()) return null;
-                while (next<boundaries[j]) single(terms.get(next++));
-                quadratic(j);
-            }
-        }
+        if (!scoreCoordinates()) return null;
         double cap=threshold==.003 ? .02*.02 : 16*threshold*threshold;
         // A saturated residual contributes exactly cap. Once the first
         // few rows already exceed the bound, skip the full evaluation.
@@ -300,5 +258,57 @@ public final class NoiseRecovery {
         return count==0 || Math.abs(op.evaluate(a.values[1],b.values[1])-y[1])<=radius
                 || count>=2 && Math.abs(op.evaluate(a.values[2],b.values[2])-y[2])<=limit
                 || count==3 && Math.abs(op.evaluate(a.values[4],b.values[4])-y[4])<=limit;
+    }
+
+    private static Optional<ScientificFormula> retryDispersed(double[][] x,double[] y,
+        double[] incumbent,NoiseRecovery run,boolean affine,EquationSearchDeadline deadline) {
+        // Only widen the tolerance for dispersed residuals, never for a few bad points.
+        double[] errors=new double[run.fit];
+        double mean=0;
+        int n=0;
+        for (int i=0;i<y.length;i++) if (i%3!=0) {
+            errors[n++]=Math.abs((y[i]-incumbent[i])/run.scale);
+            mean+=y[i]/run.scale;
+        }
+        java.util.Arrays.sort(errors);
+        double median=errors[n/2];
+        if (median<.001 || median>.25 || errors[3*n/4]>4*median) return Optional.empty();
+        mean/=n;
+        double variance=0;
+        for (int i=0;i<y.length;i++) if (i%3!=0) {
+            double diff=y[i]/run.scale-mean;
+            variance+=diff*diff;
+        }
+        if (variance/n>=25*median*median) {
+            // The fitting rows and feature values are identical. Replay
+            // singles and quadratics in their original order with the new loss.
+            run.threshold=Math.min(.14,2.5*median);
+            var proposal=run.search(incumbent);
+            if (proposal!=null) return Optional.of(proposal);
+        }
+        if (!affine || median<.002 || variance/n<4*median*median || deadline.stopRequested())
+            return Optional.empty();
+        return Optional.ofNullable(new AffineNoiseFit(x,y,incumbent,run.scale,median,deadline).search());
+    }
+
+    private boolean scoreCoordinates() {
+        if (boundaries==null) {
+            boundaries=new int[x[0].length];
+            add(literal(1));
+            for (int j=0;j<boundaries.length;j++) {
+                if (deadline.stopRequested()) return false;
+                coordinates(j);
+                boundaries[j]=terms.size();
+                quadratic(j);
+            }
+        } else {
+            int next=0;
+            for (int j=0;j<boundaries.length;j++) {
+                if (deadline.stopRequested()) return false;
+                while (next<boundaries[j]) single(terms.get(next++));
+                quadratic(j);
+            }
+        }
+        return true;
     }
 }

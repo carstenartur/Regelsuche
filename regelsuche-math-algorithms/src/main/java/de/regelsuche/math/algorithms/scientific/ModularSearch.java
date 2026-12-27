@@ -50,22 +50,7 @@ public final class ModularSearch {
             for (double v:x[i]) if (!Double.isFinite(v)) return null;
         }
         if (!varies) return null;
-        boolean abs=text.contains("bs(");
-        boolean inspect=text.length()<=320 && (abs || d>1 && (text.contains("exp(") || text.contains("sin(")));
-        if (!discrete && !inspect) return null;
-        var s=new ModularSearch(x,y,deadline);
-        for (int j=0;j<d;j++) s.store(input(j));
-        if (discrete) {
-            for (int j=0;j<d;j++) {
-                var f=s.geometric(s.bank.get(j));
-                if (f!=null) return new Proposal(f,"geometric");
-            }
-        }
-        if (!close || !inspect) return null;
-        var hint=signedHint(x,y,text,deadline);
-        if (hint==null) return null;
-        if (abs && !hint.expression().contains("abs(") && s.valid(hint)) return new Proposal(hint,"signed");
-        return s.symmetry(hint);
+        return proposeStructure(x,y,text,deadline,d,discrete,close);
     }
 
     private Term store(ScientificFormula f) {
@@ -109,14 +94,7 @@ public final class ModularSearch {
                 }
             }
         }
-        if (e<0 || y[b]==y[a]) return null;
-        double h=t.values[b]-t.values[a];
-        if (h!=t.values[c]-t.values[b]) return null;
-        double base=Math.pow((y[c]-y[b])/(y[b]-y[a]),1/h);
-        if (!(base>0 && base<=1e6 && Math.abs(base-1)>1e-6)) return null;
-        var q=rational(base);
-        if (q==null) return null;
-        return fit(combine(store(q),Op.POWER,t),a,b);
+        return geometricFit(t,a,b,c,e);
     }
 
     // Refine a scale and intercept on the same cached column. Omit a
@@ -150,18 +128,9 @@ public final class ModularSearch {
     private Proposal symmetry(ScientificFormula hint) {
         for (int j=0;j<lo.length;j++) for (int k=0;k<j;k++) {
             if (deadline.stopRequested()) return null;
-            boolean sum=true,diff=true,product=true;
-            for (int i=0;i<3;i++) {
-                double a=derivative(hint,i,j),b=derivative(hint,i,k);
-                if (!Double.isFinite(a+b) || a==0 || b==0) { sum=diff=product=false; break; }
-                sum &= Math.abs(a-b)<1e-6*Math.abs(a);
-                diff &= Math.abs(a+b)<1e-6*Math.abs(a);
-                product &= Math.abs(x[i][j]*a-x[i][k]*b)<1e-6*Math.abs(x[i][j]*a);
-            }
-            if (!sum && !diff && !product) continue;
-            var z=combine(bank.get(j),sum ? Op.ADD : diff ? Op.SUBTRACT : Op.MULTIPLY,bank.get(k));
-            int b=1;
-            while (b<y.length && z.values[b]==z.values[0]) b++;
+            var z=symmetricTerm(hint,j,k);
+            if (z==null) continue;
+            int b=distinctRow(z);
             if (b==y.length) continue;
             var f=geometric(z);
             if (f!=null) return new Proposal(f,"symmetry");
@@ -174,10 +143,65 @@ public final class ModularSearch {
                 f=fit(exponent,0,b);
                 if (f!=null) return new Proposal(f,"symmetry");
             }
-            f=fit(combine(z,Op.SIN,null),0,b);
-            if (f==null) f=fit(combine(z,Op.MULTIPLY,z),0,b);
+            f=periodicOrSquare(z,b);
             if (f!=null) return new Proposal(f,"symmetry");
         }
         return null;
+    }
+
+    private static Proposal proposeStructure(double[][] x,double[] y,String text,
+        EquationSearchDeadline deadline,int d,boolean discrete,boolean close) {
+        boolean abs=text.contains("bs(");
+        boolean inspect=text.length()<=320 && (abs || d>1 && (text.contains("exp(") || text.contains("sin(")));
+        if (!discrete && !inspect) return null;
+        var s=new ModularSearch(x,y,deadline);
+        for (int j=0;j<d;j++) s.store(input(j));
+        if (discrete) {
+            for (int j=0;j<d;j++) {
+                var f=s.geometric(s.bank.get(j));
+                if (f!=null) return new Proposal(f,"geometric");
+            }
+        }
+        if (!close || !inspect) return null;
+        var hint=signedHint(x,y,text,deadline);
+        if (hint==null) return null;
+        if (abs && !hint.expression().contains("abs(") && s.valid(hint)) return new Proposal(hint,"signed");
+        return s.symmetry(hint);
+    }
+
+    private ScientificFormula geometricFit(Term t,int a,int b,int c,int e) {
+        if (e<0 || y[b]==y[a]) return null;
+        double h=t.values[b]-t.values[a];
+        if (h!=t.values[c]-t.values[b]) return null;
+        double base=Math.pow((y[c]-y[b])/(y[b]-y[a]),1/h);
+        if (!(base>0 && base<=1e6 && Math.abs(base-1)>1e-6)) return null;
+        var q=rational(base);
+        if (q==null) return null;
+        return fit(combine(store(q),Op.POWER,t),a,b);
+    }
+
+    private Term symmetricTerm(ScientificFormula hint,int j,int k) {
+        boolean sum=true,diff=true,product=true;
+        for (int i=0;i<3;i++) {
+            double a=derivative(hint,i,j),b=derivative(hint,i,k);
+            if (!Double.isFinite(a+b) || a==0 || b==0) { sum=diff=product=false; break; }
+            sum &= Math.abs(a-b)<1e-6*Math.abs(a);
+            diff &= Math.abs(a+b)<1e-6*Math.abs(a);
+            product &= Math.abs(x[i][j]*a-x[i][k]*b)<1e-6*Math.abs(x[i][j]*a);
+        }
+        if (!sum && !diff && !product) return null;
+        return combine(bank.get(j),sum ? Op.ADD : diff ? Op.SUBTRACT : Op.MULTIPLY,bank.get(k));
+    }
+
+    private int distinctRow(Term z) {
+        int b=1;
+        while (b<y.length && z.values[b]==z.values[0]) b++;
+        return b;
+    }
+
+    private ScientificFormula periodicOrSquare(Term z,int b) {
+        var f=fit(combine(z,Op.SIN,null),0,b);
+        if (f==null) f=fit(combine(z,Op.MULTIPLY,z),0,b);
+        return f;
     }
 }

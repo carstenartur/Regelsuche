@@ -68,13 +68,7 @@ public final class StableSeriesSearch {
             depends[i]=depends[a] || (b>=0 && depends[b]);
             compact[i]=compact[a] && (b<0 || compact[b]);
             if(!depends[i])continue;
-            if((tape.op[i]==Op.SIN || tape.op[i]==Op.COS) && compact[a]
-                    && tape.op[a]!=null && tape.count>0 && allShort(tape))return true;
-            if(tape.op[i]==Op.ADD || tape.op[i]==Op.SUBTRACT)continue;
-            if(tape.slot[a]>=0 && recurringFraction(tape.start[tape.slot[a]]))return true;
-            if(b>=0 && tape.slot[b]>=0 && recurringFraction(tape.start[tape.slot[b]]))return true;
-            if(!depends[a] && tape.op[a]!=null && compact[a])return true;
-            if(b>=0 && !depends[b] && tape.op[b]!=null && compact[b])return true;
+            if(protectedOperation(tape,compact,depends,i,a,b))return true;
         }
         return false;
     }
@@ -421,6 +415,28 @@ public final class StableSeriesSearch {
                 }
             }catch(IllegalArgumentException ex){return null;}
         }
+        refineTrees(s,trees,run,limit);
+        if(run.best!=null)s.offer(run.best.formula(),"continuation",List.of(),0);
+        if(d<=5 && !limit.stopRequested()) {
+            for(int j=0;j<d;j++)s.relations(input(j));
+            for(int j=0;j<Math.min(2,trees.size());j++)
+                if(trees.get(j).operationCount()<=3)s.relations(trees.get(j));
+        }
+        return limit.stopRequested()?null:s.best;
+    }
+
+    private static boolean protectedOperation(Tape tape,boolean[] compact,boolean[] depends,int i,int a,int b) {
+        if((tape.op[i]==Op.SIN || tape.op[i]==Op.COS) && compact[a]
+                && tape.op[a]!=null && tape.count>0 && allShort(tape))return true;
+        if(tape.op[i]==Op.ADD || tape.op[i]==Op.SUBTRACT)return false;
+        if(tape.slot[a]>=0 && recurringFraction(tape.start[tape.slot[a]]))return true;
+        if(b>=0 && tape.slot[b]>=0 && recurringFraction(tape.start[tape.slot[b]]))return true;
+        if(!depends[a] && tape.op[a]!=null && compact[a])return true;
+        if(b>=0 && !depends[b] && tape.op[b]!=null && compact[b])return true;
+        return false;
+    }
+
+    private void refineTrees(State s,List<ScientificFormula> trees,Run run,EquationSearchDeadline limit) {
         for(int i=0;i<Math.min(10,trees.size());i++) {
             var f=trees.get(i);
             s.remember(f);
@@ -436,12 +452,5 @@ public final class StableSeriesSearch {
                 if(error<=4*run.loss)run.trial(f,"continuation");
             }
         }
-        if(run.best!=null)s.offer(run.best.formula(),"continuation",List.of(),0);
-        if(d<=5 && !limit.stopRequested()) {
-            for(int j=0;j<d;j++)s.relations(input(j));
-            for(int j=0;j<Math.min(2,trees.size());j++)
-                if(trees.get(j).operationCount()<=3)s.relations(trees.get(j));
-        }
-        return limit.stopRequested()?null:s.best;
     }
 }

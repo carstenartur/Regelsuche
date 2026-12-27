@@ -109,7 +109,7 @@ final class SubtreeJoin {
                 double u=op.solve(a,t.a),v=op.solve(b,t.b),w=op.solve(c,t.c);
                 if (!Double.isFinite(u)) continue;
                 var f=lookup(outer,op,t,u,v,w);
-                if (f!=null) return monomial(f.tree()) || riskyLog(f.tree()) ? null : f;
+                if (f!=null) return eligible(f);
                 if (done) return null;
             }
         }
@@ -216,5 +216,9 @@ final class SubtreeJoin {
             }
         }
         return null;
+    }
+
+    private static ScientificFormula eligible(ScientificFormula f) {
+        return monomial(f.tree()) || riskyLog(f.tree()) ? null : f;
     }
 }

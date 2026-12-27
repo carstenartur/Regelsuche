@@ -84,15 +84,7 @@ public final class ValidationGuidedSearch implements EquationCandidateProvider {
         var op = operation(f);
         var a = rewrite(f.argument(),d,expand);
         if (f.arguments().size() == 1) {
-            if (expand && (op == Op.SIN || op == Op.COS) && f.argument() instanceof FunctionExpr t
-                    && !isLiteral(t) && (operation(t) == Op.ADD || operation(t) == Op.SUBTRACT)) {
-                var u = rewrite(t.argument(),d,false);
-                var v = rewrite(t.arguments().get(1),d,false);
-                var left = u.unary(op).multiply(v.cos());
-                var right = (op == Op.SIN ? u.cos() : u.sin()).multiply(v.sin());
-                return (op == Op.SIN) == (operation(t) == Op.ADD) ? left.add(right) : left.subtract(right);
-            }
-            return a.unary(op);
+            return rewriteUnary(f,a,op,d,expand);
         }
         var b = rewrite(f.arguments().get(1),d,expand);
         if (op == Op.MULTIPLY) {
@@ -309,5 +301,17 @@ public final class ValidationGuidedSearch implements EquationCandidateProvider {
         }
         return new Result(Optional.ofNullable(run.choice).map(Score::formula),run.attempts,
                 run.transfers,run.refits,run.noise,run.reason);
+    }
+
+    private static ScientificFormula rewriteUnary(FunctionExpr f,ScientificFormula a,Op op,int d,boolean expand) {
+        if (expand && (op == Op.SIN || op == Op.COS) && f.argument() instanceof FunctionExpr t
+                && !isLiteral(t) && (operation(t) == Op.ADD || operation(t) == Op.SUBTRACT)) {
+            var u = rewrite(t.argument(),d,false);
+            var v = rewrite(t.arguments().get(1),d,false);
+            var left = u.unary(op).multiply(v.cos());
+            var right = (op == Op.SIN ? u.cos() : u.sin()).multiply(v.sin());
+            return (op == Op.SIN) == (operation(t) == Op.ADD) ? left.add(right) : left.subtract(right);
+        }
+        return a.unary(op);
     }
 }

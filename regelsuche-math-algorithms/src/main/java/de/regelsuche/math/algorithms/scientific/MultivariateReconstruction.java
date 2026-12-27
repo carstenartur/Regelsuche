@@ -62,6 +62,11 @@ public final class MultivariateReconstruction {
         if (y.length<10 || y.length>1024 || deadline.stopRequested()) return NONE;
         int d=x[0].length;
         if (d<2 || d>MAX_INPUTS) return NONE;
+        return witnesses(x,y,prior,expression,deadline,d);
+    }
+
+    private static Proposal witnesses(double[][] x,double[] y,double[] prior,String expression,
+                                      EquationSearchDeadline deadline,int d) {
         boolean exact=true;
         int a=-1,b=-1,c=-1;
         for (int i=0;i<y.length;i++) {
@@ -76,17 +81,7 @@ public final class MultivariateReconstruction {
         }
         if (c<0) return NONE;
         if (exact && !expression.contains("abs(") && !expression.contains("Abs(")) return NONE;
-        int varying=0;
-        for (int j=0;j<d;j++) {
-            boolean changes=false;
-            for (double[] row:x) {
-                if (!Double.isFinite(row[j])) return NONE;
-                if (row[j]!=x[a][j]) changes=true;
-            }
-            if (changes) varying++;
-        }
-        if (varying<2) return NONE;
-        return reconstructFromWitnesses(x,y,deadline,d,a,b,c);
+        return checkVariation(x,y,deadline,d,a,b,c);
     }
 
     private static Proposal reconstructFromWitnesses(double[][] x,double[] y,EquationSearchDeadline deadline,
@@ -151,18 +146,7 @@ public final class MultivariateReconstruction {
             used++;
         }
         if (used<2) return;
-        double scale=y[first]/f.applyAsDouble(x[first]);
-        if (!Double.isFinite(scale)) return;
-        for (int k=1;k<=32;k++) {
-            double p=Math.rint(k*scale);
-            if (p==0 || Math.abs(p)>10000 || Math.abs(p/k-scale)>1e-10*Math.abs(scale)) continue;
-            if (p!=1 || k!=1) f=(k==1 ? literal(p) : literal(p).divide(literal(k))).multiply(f);
-            if (accept(f)) {
-                result=f;
-                source="powers";
-            }
-            return;
-        }
+        scalePowerLaw(f);
     }
 
     private static long key(double v) { return Double.doubleToRawLongBits(v)>>33; }
@@ -347,27 +331,7 @@ public final class MultivariateReconstruction {
         for (int i=1;i<width;i++) extra[i]=terms[i].build().applyAsDouble(x[test]);
         for (int i=1;i<width;i++) {
             if (deadline.stopRequested()) return;
-            var u=terms[i];
-            double p=u.b-u.a,q=u.c-u.a;
-            for (int j=i+1;j<width;j++) {
-                if ((mask[i]&mask[j])!=0) continue;
-                var v=terms[j];
-                double r=v.b-v.a,s=v.c-v.a,det=p*s-q*r;
-                if (!Double.isFinite(det) || Math.abs(det)<=1e-8*(Math.abs(p*s)+Math.abs(q*r))) continue;
-                double a=(dy*s-dz*r)/det,b=(p*dz-q*dy)/det;
-                if (!near(y[first]+a*(extra[i]-u.a)+b*(extra[j]-v.a),y[test])) continue;
-                if (!Double.isFinite(a) || !Double.isFinite(b) || a==0 || b==0) continue;
-                if (++checks>24) return;
-                double c=y[first]-a*u.a-b*v.a;
-                if (!Double.isFinite(c)) continue;
-                var f=coefficient(a).multiply(u.build()).add(coefficient(b).multiply(v.build()));
-                if (Math.abs(c)>1e-12*Math.abs(y[first])) f=f.add(coefficient(c));
-                if (accept(f)) {
-                    result=f;
-                    source="weighted";
-                    return;
-                }
-            }
+            if (weightedPairs(i,test,extra,dy,dz)) return;
         }
     }
 
@@ -419,5 +383,60 @@ public final class MultivariateReconstruction {
             case EXP -> Math.log(v);
             default -> throw new IllegalArgumentException();
         };
+    }
+
+    private static Proposal checkVariation(double[][] x,double[] y,EquationSearchDeadline deadline,
+        int d,int a,int b,int c) {
+        int varying=0;
+        for (int j=0;j<d;j++) {
+            boolean changes=false;
+            for (double[] row:x) {
+                if (!Double.isFinite(row[j])) return NONE;
+                if (row[j]!=x[a][j]) changes=true;
+            }
+            if (changes) varying++;
+        }
+        if (varying<2) return NONE;
+        return reconstructFromWitnesses(x,y,deadline,d,a,b,c);
+    }
+
+    private void scalePowerLaw(ScientificFormula f) {
+        double scale=y[first]/f.applyAsDouble(x[first]);
+        if (!Double.isFinite(scale)) return;
+        for (int k=1;k<=32;k++) {
+            double p=Math.rint(k*scale);
+            if (p==0 || Math.abs(p)>10000 || Math.abs(p/k-scale)>1e-10*Math.abs(scale)) continue;
+            if (p!=1 || k!=1) f=(k==1 ? literal(p) : literal(p).divide(literal(k))).multiply(f);
+            if (accept(f)) {
+                result=f;
+                source="powers";
+            }
+            return;
+        }
+    }
+
+    private boolean weightedPairs(int i,int test,double[] extra,double dy,double dz) {
+        var u=terms[i];
+        double p=u.b-u.a,q=u.c-u.a;
+        for (int j=i+1;j<width;j++) {
+            if ((mask[i]&mask[j])!=0) continue;
+            var v=terms[j];
+            double r=v.b-v.a,s=v.c-v.a,det=p*s-q*r;
+            if (!Double.isFinite(det) || Math.abs(det)<=1e-8*(Math.abs(p*s)+Math.abs(q*r))) continue;
+            double a=(dy*s-dz*r)/det,b=(p*dz-q*dy)/det;
+            if (!near(y[first]+a*(extra[i]-u.a)+b*(extra[j]-v.a),y[test])) continue;
+            if (!Double.isFinite(a) || !Double.isFinite(b) || a==0 || b==0) continue;
+            if (++checks>24) return true;
+            double c=y[first]-a*u.a-b*v.a;
+            if (!Double.isFinite(c)) continue;
+            var f=coefficient(a).multiply(u.build()).add(coefficient(b).multiply(v.build()));
+            if (Math.abs(c)>1e-12*Math.abs(y[first])) f=f.add(coefficient(c));
+            if (accept(f)) {
+                result=f;
+                source="weighted";
+                return true;
+            }
+        }
+        return false;
     }
 }

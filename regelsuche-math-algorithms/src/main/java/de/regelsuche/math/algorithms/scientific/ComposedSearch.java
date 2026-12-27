@@ -34,27 +34,8 @@ final class ComposedSearch {
         for (j=0;j<x[0].length;j++) {
             if (deadline.stopRequested()) return null;
             if (!anchors()) continue;
-            if (discrete || monotoneRange()) {
-                var nested=nonlinear();
-                if (nested!=null) {
-                    source="nonlinear";
-                    return nested;
-                }
-            }
-            if (discrete && !integers && fifth && y.length>=15) {
-                var fit=refinePower();
-                if (fit!=null) {
-                    source="refined";
-                    return fit;
-                }
-            }
-            if (fourth>=0 && (integers && discrete || !discrete && x[0].length<=2 && fifth)) {
-                var expression=discover();
-                if (expression!=null) {
-                    source="structure";
-                    return expression;
-                }
-            }
+            var found=searchCoordinate();
+            if (found!=null) return found;
         }
         return null;
     }
@@ -125,57 +106,7 @@ final class ComposedSearch {
         }
         double x0=x[left][j],width=x[right][j]-x0;
         if (width<3 || y[right]<.9*peak || y[left]>.7*peak) return null;
-        double best=Double.POSITIVE_INFINITY,slope=0,offset=0;
-        int degree=0;
-        for (int k=2;k<=16;k++) {
-            if (deadline.stopRequested()) return null;
-            double b=root(y[left],k),a=root(y[right],k)-b;
-            for (int pass=0;pass<4;pass++) {
-                double aa=0,ab=0,bb=0,ra=0,rb=0;
-                for (int i=0;i<y.length;i++) if (i%3!=0) {
-                    double t=(x[i][j]-x0)/width,z=a*t+b;
-                    double derivative=k*intPower(z,k-1)/peak;
-                    double residual=y[i]/peak-z*derivative/k;
-                    double weight=.01/Math.max(.01,Math.abs(residual));
-                    double h=weight*derivative*derivative;
-                    aa+=t*t*h;
-                    ab+=t*h;
-                    bb+=h;
-                    ra+=weight*t*derivative*residual;
-                    rb+=weight*derivative*residual;
-                }
-                double ridge=1e-8*(aa+bb);
-                aa+=ridge;
-                bb+=ridge;
-                double det=aa*bb-ab*ab;
-                if (!(det>1e-9*aa*bb)) break;
-                a+=(bb*ra-ab*rb)/det;
-                b+=(aa*rb-ab*ra)/det;
-            }
-            double m=Math.rint(a/width),c=Math.rint(b-m*x0);
-            if (!(m>0 && m<=128 && Math.abs(c)<=128 && m*x0+c>0)) continue;
-            double score=0;
-            for (int i=0;i<y.length;i++) if (i%3!=0) {
-                double e=(intPower(m*x[i][j]+c,k)-y[i])/peak;
-                score+=e*e;
-            }
-            if (score<best) {
-                best=score;
-                slope=m;
-                offset=c;
-                degree=k;
-            }
-        }
-        if (degree==0 || best>1e-5*y.length) return null;
-        double test=0,old=0;
-        for (int i=0;i<y.length;i++) if (i%3==0) {
-            double e=(intPower(slope*x[i][j]+offset,degree)-y[i])/peak;
-            double control=(prior[i]-y[i])/peak;
-            test+=e*e;
-            old+=control*control;
-        }
-        if (!(test<1e-5*y.length && test<2*old)) return null;
-        return plus(times(slope,input(j)),offset).pow(literal(degree));
+        return estimatePower(left,right,x0,width,peak);
     }
 
     private boolean replay(ScientificFormula f) {
@@ -201,34 +132,7 @@ final class ComposedSearch {
             var f=plus(times(a,input(j)),b).pow(literal(k));
             if (replay(f)) return f;
         }
-        // y = c * base^x + offset. Eliminate c and offset first. The
-        // normalized exponential ratio decreases monotonically with log(base).
-        double ratio=(y[mid]-y[lo])/(y[hi]-y[lo]);
-        if (!(ratio>0 && ratio<1)) return null;
-        double low=-8,high=8;
-        for (int i=0;i<48;i++) {
-            double t=(low+high)*.5;
-            double v=t==0 ? (middle-left)/(right-left)
-                    : t<0 ? Math.expm1(t*(middle-left))/Math.expm1(t*(right-left))
-                    : Math.exp(t*(middle-right))*Math.expm1(-t*(middle-left))/Math.expm1(-t*(right-left));
-            if (v>ratio) low=t;
-            else high=t;
-        }
-        double rate=(low+high)*.5;
-        double base=snap(Math.exp(rate));
-        if (base==1 || base==0 || (!Double.isFinite(base) && !fifth)) return null;
-        boolean continuous=!Double.isFinite(base);
-        double l=continuous ? Math.exp(rate*left) : Math.pow(base,left);
-        double r=continuous ? Math.exp(rate*right) : Math.pow(base,right);
-        double a=parameter((y[hi]-y[lo])/(r-l));
-        double b=parameter(Math.abs(l)<Math.abs(r) ? y[lo]-a*l : y[hi]-a*r);
-        if (!Double.isFinite(a) || a==0 || !Double.isFinite(b)) return null;
-        if (fourth<0 && (a!=Math.rint(a) || b!=Math.rint(b))) return null;
-        double check=continuous ? Math.exp(rate*middle) : Math.pow(base,middle);
-        if (!close(a*check+b,y[mid])) return null;
-        var inner=continuous ? literal(rate).multiply(input(j)).exp() : number(base).pow(input(j));
-        var f=plus(times(a,inner),b);
-        return replay(f) ? f : null;
+        return exponential(left,right,middle);
     }
 
     private double parameter(double v) {
@@ -335,5 +239,119 @@ final class ComposedSearch {
             }
         }
         return null;
+    }
+
+    private ScientificFormula searchCoordinate() {
+        if (discrete || monotoneRange()) {
+            var nested=nonlinear();
+            if (nested!=null) {
+                source="nonlinear";
+                return nested;
+            }
+        }
+        if (discrete && !integers && fifth && y.length>=15) {
+            var fit=refinePower();
+            if (fit!=null) {
+                source="refined";
+                return fit;
+            }
+        }
+        if (fourth>=0 && (integers && discrete || !discrete && x[0].length<=2 && fifth)) {
+            var expression=discover();
+            if (expression!=null) {
+                source="structure";
+                return expression;
+            }
+        }
+        return null;
+    }
+
+    private ScientificFormula validatePower(int degree,double best,double slope,double offset,double peak) {
+        if (degree==0 || best>1e-5*y.length) return null;
+        double test=0,old=0;
+        for (int i=0;i<y.length;i++) if (i%3==0) {
+            double e=(intPower(slope*x[i][j]+offset,degree)-y[i])/peak;
+            double control=(prior[i]-y[i])/peak;
+            test+=e*e;
+            old+=control*control;
+        }
+        if (!(test<1e-5*y.length && test<2*old)) return null;
+        return plus(times(slope,input(j)),offset).pow(literal(degree));
+    }
+
+    private ScientificFormula estimatePower(int left,int right,double x0,double width,double peak) {
+        double best=Double.POSITIVE_INFINITY,slope=0,offset=0;
+        int degree=0;
+        for (int k=2;k<=16;k++) {
+            if (deadline.stopRequested()) return null;
+            double b=root(y[left],k),a=root(y[right],k)-b;
+            for (int pass=0;pass<4;pass++) {
+                double aa=0,ab=0,bb=0,ra=0,rb=0;
+                for (int i=0;i<y.length;i++) if (i%3!=0) {
+                    double t=(x[i][j]-x0)/width,z=a*t+b;
+                    double derivative=k*intPower(z,k-1)/peak;
+                    double residual=y[i]/peak-z*derivative/k;
+                    double weight=.01/Math.max(.01,Math.abs(residual));
+                    double h=weight*derivative*derivative;
+                    aa+=t*t*h;
+                    ab+=t*h;
+                    bb+=h;
+                    ra+=weight*t*derivative*residual;
+                    rb+=weight*derivative*residual;
+                }
+                double ridge=1e-8*(aa+bb);
+                aa+=ridge;
+                bb+=ridge;
+                double det=aa*bb-ab*ab;
+                if (!(det>1e-9*aa*bb)) break;
+                a+=(bb*ra-ab*rb)/det;
+                b+=(aa*rb-ab*ra)/det;
+            }
+            double m=Math.rint(a/width),c=Math.rint(b-m*x0);
+            if (!(m>0 && m<=128 && Math.abs(c)<=128 && m*x0+c>0)) continue;
+            double score=0;
+            for (int i=0;i<y.length;i++) if (i%3!=0) {
+                double e=(intPower(m*x[i][j]+c,k)-y[i])/peak;
+                score+=e*e;
+            }
+            if (score<best) {
+                best=score;
+                slope=m;
+                offset=c;
+                degree=k;
+            }
+        }
+        return validatePower(degree,best,slope,offset,peak);
+    }
+
+    private ScientificFormula exponential(double left,double right,double middle) {
+        // y = c * base^x + offset. Eliminate c and offset first. The
+        // normalized exponential ratio decreases monotonically with log(base).
+        double ratio=(y[mid]-y[lo])/(y[hi]-y[lo]);
+        if (!(ratio>0 && ratio<1)) return null;
+        double low=-8,high=8;
+        for (int i=0;i<48;i++) {
+            double t=(low+high)*.5;
+            double v=t==0 ? (middle-left)/(right-left)
+                    : t<0 ? Math.expm1(t*(middle-left))/Math.expm1(t*(right-left))
+                    : Math.exp(t*(middle-right))*Math.expm1(-t*(middle-left))/Math.expm1(-t*(right-left));
+            if (v>ratio) low=t;
+            else high=t;
+        }
+        double rate=(low+high)*.5;
+        double base=snap(Math.exp(rate));
+        if (base==1 || base==0 || (!Double.isFinite(base) && !fifth)) return null;
+        boolean continuous=!Double.isFinite(base);
+        double l=continuous ? Math.exp(rate*left) : Math.pow(base,left);
+        double r=continuous ? Math.exp(rate*right) : Math.pow(base,right);
+        double a=parameter((y[hi]-y[lo])/(r-l));
+        double b=parameter(Math.abs(l)<Math.abs(r) ? y[lo]-a*l : y[hi]-a*r);
+        if (!Double.isFinite(a) || a==0 || !Double.isFinite(b)) return null;
+        if (fourth<0 && (a!=Math.rint(a) || b!=Math.rint(b))) return null;
+        double check=continuous ? Math.exp(rate*middle) : Math.pow(base,middle);
+        if (!close(a*check+b,y[mid])) return null;
+        var inner=continuous ? literal(rate).multiply(input(j)).exp() : number(base).pow(input(j));
+        var f=plus(times(a,inner),b);
+        return replay(f) ? f : null;
     }
 }

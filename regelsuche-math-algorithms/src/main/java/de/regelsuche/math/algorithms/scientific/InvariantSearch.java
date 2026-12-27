@@ -212,23 +212,7 @@ public final class InvariantSearch {
             }
             return Optional.empty();
         }
-        if(x.length<15)return Optional.empty();
-        var state=new State(x,y,incumbent,clock);
-        var terms=new ArrayList<Basis>();
-        for(var term:library.get(d-1)) {
-            if(clock.stopRequested())return Optional.empty();
-            var values=new double[x.length];
-            boolean valid=true;
-            for(int i=0;i<x.length;i++) {
-                values[i]=term.applyAsDouble(x[i]);
-                if(!Double.isFinite(values[i])){valid=false;break;}
-            }
-            if(valid)terms.add(new Basis(term,values));
-        }
-        var root=new Branch(List.of(),y,0);
-        state.inspect(root,terms);
-        if(state.best>=1e-18)state.explore(root,terms,3);
-        return Optional.ofNullable(state.choice);
+        return exploreBasis(x,y,incumbent,clock,d);
     }
 
     /**
@@ -394,5 +378,26 @@ public final class InvariantSearch {
             }
             return true;
         }
+    }
+
+    private Optional<Proposal> exploreBasis(double[][] x,double[] y,ScientificFormula incumbent,
+        EquationSearchDeadline clock,int d) {
+        if(x.length<15)return Optional.empty();
+        var state=new State(x,y,incumbent,clock);
+        var terms=new ArrayList<Basis>();
+        for(var term:library.get(d-1)) {
+            if(clock.stopRequested())return Optional.empty();
+            var values=new double[x.length];
+            boolean valid=true;
+            for(int i=0;i<x.length;i++) {
+                values[i]=term.applyAsDouble(x[i]);
+                if(!Double.isFinite(values[i])){valid=false;break;}
+            }
+            if(valid)terms.add(new Basis(term,values));
+        }
+        var root=new Branch(List.of(),y,0);
+        state.inspect(root,terms);
+        if(state.best>=1e-18)state.explore(root,terms,3);
+        return Optional.ofNullable(state.choice);
     }
 }
