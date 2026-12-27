@@ -2,7 +2,6 @@ package de.regelsuche.math.algorithms.scientific;
 
 import java.util.ArrayList;
 import java.util.Arrays;
-import java.util.Comparator;
 import java.util.Optional;
 import java.util.SplittableRandom;
 import static de.regelsuche.math.algorithms.scientific.ScientificFormula.*;
@@ -14,7 +13,9 @@ public final class IslandSearch {
     private record Parent(ScientificFormula f,double loss) {}
     private final double[][] x;
     private final double[] y,prior,low,high;
-    private final double scale;
+    private final double scale, targetMean;
+    // Each search owns its workspace. No proposal retains the prediction vector.
+    private final double[] predictions;
     private final EquationSearchDeadline limit;
     private final SplittableRandom random=new SplittableRandom(4721);
     private final ArrayList<ArrayList<Parent>> groups=new ArrayList<>();
@@ -26,6 +27,10 @@ public final class IslandSearch {
     private IslandSearch(double[][] x,double[] y,double[] prior,EquationSearchDeadline limit) {
         this.x=x;
         this.y=y;
+        predictions=new double[y.length];
+        double sum=0;
+        for (double value:y) sum+=value;
+        targetMean=sum/y.length;
         this.prior=prior;
         this.limit=limit;
         low=x[0].clone();
@@ -178,16 +183,15 @@ public final class IslandSearch {
 
     private void enter(ArrayList<Parent> group,ScientificFormula t) {
         if (exact || limit.stopRequested() || t.operationCount()>22 || t.depth()>10) return;
-        double u=0,b=0;
-        double[] v=new double[x.length];
+        double u=0;
+        double[] v=predictions;
         for (int i=0;i<x.length;i++) {
             v[i]=t.applyAsDouble(x[i]);
             if (!Double.isFinite(v[i])) return;
             u+=v[i];
-            b+=y[i];
         }
         u/=x.length;
-        b/=x.length;
+        double b=targetMean;
         double cov=0,var=0;
         for (int i=0;i<x.length;i++) {
             cov+=(v[i]-u)*(y[i]-b);
@@ -195,14 +199,20 @@ public final class IslandSearch {
         }
         double slope=cov/var,offset=b-u*slope;
         if (!Double.isFinite(slope+offset) || slope==0) return;
+        double penalty=1+.01*t.operationCount();
+        double cutoff=group.size()==width ? group.getLast().loss : Double.POSITIVE_INFINITY;
         double loss=0;
-        for (int i=0;i<x.length;i++) loss+=error(slope*v[i]+offset,i);
-        if (!Double.isFinite(loss)) return;
-        double rank=loss*(1+.01*t.operationCount());
-        if (group.size()==width && group.getLast().loss<=rank) return;
-        for (var p:group) if (p.loss==rank) return;
-        group.add(new Parent(t,rank));
-        group.sort(Comparator.comparingDouble(Parent::loss));
+        for (int i=0;i<x.length;i++) {
+            loss+=error(slope*v[i]+offset,i);
+            // Remaining errors are nonnegative and equal scores never displace a parent.
+            if (loss>=cutoff) return;
+        }
+        double rank=loss*penalty;
+        if (!(rank<cutoff)) return;
+        int pos=0;
+        while (pos<group.size() && group.get(pos).loss<rank) pos++;
+        if (pos<group.size() && group.get(pos).loss==rank) return;
+        group.add(pos,new Parent(t,rank));
         if (group.size()>width) group.removeLast();
         if (loss<1e-13*x.length || rank<best) {
             consider(t,"island");
