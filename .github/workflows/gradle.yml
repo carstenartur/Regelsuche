@@ -28,6 +28,37 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 permissions: { actions: read, contents: read, packages: read }
 jobs:
+  browser-diagnostics:
+    name: Browser diagnostics for PR 1810
+    strategy:
+      fail-fast: true
+      matrix:
+        lane: [browser]
+    if: github.event_name == 'create' && github.event.ref_type == 'branch' && github.event.ref == 'codex/browser-diagnostics-1810-2ed2d7b'
+    runs-on: ubuntu-22.04
+    timeout-minutes: 45
+    env:
+      REGELSUCHE_AUTHORITY_GITHUB_SHA: ${{ github.sha }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with: { fetch-depth: 0 }
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880
+        with: { distribution: temurin, java-version: '25', verify-signature: true, cache: maven }
+      - name: Run pinned browser and screenshot tests
+        if: matrix.lane == 'browser'
+        run: mvn --batch-mode --no-transfer-progress -Pfull -pl regelsuche-browser-tests -am -DskipTests verify
+      - name: Retain failed browser diagnostics
+        if: always() && matrix.lane == 'browser'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: browser-diagnostics-${{ github.run_attempt }}
+          retention-days: 3
+          if-no-files-found: warn
+          path: |
+            regelsuche-browser-tests/target/reports/browser/**
+            regelsuche-browser-tests/target/failsafe-reports/**
+            regelsuche-browser-tests/target/surefire-reports/**
+
   qualify-srbf:
     if: >-
       (github.event_name == 'workflow_dispatch' && inputs.srbf_qualification) ||
@@ -1510,6 +1541,17 @@ jobs:
             -Dmaven.test.fork.timeout.seconds=7200 -DargLine=--enable-native-access=ALL-UNNAMED \
             "-Dregelsuche.localRepository=$HOME/.m2/repository" \
             "-Dregelsuche.mavenHome=$(dirname "$(dirname "$(readlink -f "$(command -v mvn)")")")" test
+      - name: Retain failed browser diagnostics
+        if: failure() && matrix.lane == 'browser'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: browser-diagnostics-${{ github.run_attempt }}
+          retention-days: 3
+          if-no-files-found: warn
+          path: |
+            regelsuche-browser-tests/target/reports/browser/**
+            regelsuche-browser-tests/target/failsafe-reports/**
+            regelsuche-browser-tests/target/surefire-reports/**
       - name: Bind worker to this attempt
         env:
           LANE: ${{ matrix.lane }}
