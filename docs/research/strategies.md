@@ -3281,3 +3281,14 @@ Der [Abgleich mit veröffentlichten Definitionen](tm-oeis/definition-replay/READ
 - **Umsetzungsstand.** Der [Exporter](qualification-20261222/README.md#geprüfter-export-aus-der-java-rangliste) prüft die Rangliste und bindet Änderungen an die Java-Vorhersage. Vorzeichenannahmen sind optional und werden gesondert dokumentiert.
 - **Befund.** Im [öffentlichen Vorversuch](qualification-20261222/README.md#ausgangsversuch-mit-eingefrorenen-vorschlägen) mit 1.065 Familien stieg die Zahl symbolischer Treffer bei gleichen Kandidaten von 78 auf 88, mit Vorzeichenannahmen auf 117. Die letzten 297 Familien zeigten acht weitere symbolische Treffer gegenüber der Ausgangswahl und gleich viele Extremfehler.
 - **Folgerung.** Die Rangliste ohne Vorzeichenannahmen als Standard verwenden. Für eine Wettbewerbsempfehlung die Annahmen an neuen Ziehungen und die numerische Konsistenz gegen die abgegebenen Formeln prüfen.
+
+## Inversion mehrdimensionaler Taylor-Abbildungen
+
+- **Hypothese.** Eine gradweise Substitution mit gemeinsam genutzten Monomen vermeidet die explizite Aufzählung aller Produkte der Kettenregel.
+- **Umsetzungsstand.** Der Java-Kern kompiliert einen wiederverwendbaren Plan für zentrierte quadratische Abbildungen. Die rationale Referenz substituiert unabhängig und verwendet den vorhandenen RREF-Löser.
+- **Befund.** Im [JMH-Versuch zu Hipparchus #423](../../research/benchmarks/hipparchus423/README.md) mit drei Variablen bis Ordnung acht sank die mittlere Aufbauzeit gegenüber beiden Referenzständen mindestens um den Faktor 801. Bei wiederholter Inversion betrug der kleinste Faktor 725. Die Kepler-Gitter ergaben jeweils denselben maximalen Winkelfehler wie die Referenzen.
+- **Folgerung.** Als eigenständigen numerischen Rechenplan anbieten. Vor einem Austausch des allgemeinen Rebasers kleine Ordnungen, schlecht konditionierte Matrizen und generische Körpertypen separat untersuchen.
+
+- [`TaylorPlan.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/series/TaylorPlan.java#L15) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/series/TaylorPlan.java | public final class TaylorPlan { -->
+- [`ExactTaylorReference.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/series/ExactTaylorReference.java#L22) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/series/ExactTaylorReference.java | public final class ExactTaylorReference { -->
+- [`TaylorPlanTest.java`](../../regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/series/TaylorPlanTest.java#L14) <!-- strategy-code: regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/series/TaylorPlanTest.java | class TaylorPlanTest { -->
