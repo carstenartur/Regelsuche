@@ -11,48 +11,10 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           persist-credentials: false
-          sparse-checkout: |
-            docs
-            scripts
-            paper
-            regelsuche-math-algorithms
-      - name: Validate source, assembled site and failure cases
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880
+        with: { distribution: temurin, java-version: '25', verify-signature: true, cache: maven }
+      - name: Test release manifests and staging on a complete checkout
         run: |
-          set -eu
-          cp -R docs "$RUNNER_TEMP/site"
-          python3 scripts/check_research_notes.py "$RUNNER_TEMP/site"
-          datei=golomb-keller/Golomb_Keller_v7_Review_Draft.pdf
-          rm "$RUNNER_TEMP/site/forschungsnotizen/$datei"
-          if python3 scripts/check_research_notes.py "$RUNNER_TEMP/site"; then exit 1; fi
-          echo check >> "docs/forschungsnotizen/$datei"
-          if python3 scripts/check_research_notes.py; then exit 1; fi
-          git restore "docs/forschungsnotizen/$datei"
-          sed -i '/Golomb_Keller_v7_Review_Draft.pdf/d' docs/forschungsnotizen/index.html
-          if python3 scripts/check_research_notes.py; then exit 1; fi
-          git restore docs/forschungsnotizen/index.html
-      - name: Browser at desktop and mobile widths
-        if: always()
-        run: |
-          npm install --prefix "$RUNNER_TEMP" --no-save --ignore-scripts playwright-core@1.55.0
-          NODE_PATH="$RUNNER_TEMP/node_modules" node <<'JS'
-          const {chromium} = require('playwright-core');
-          (async () => {
-            const b=await chromium.launch({executablePath:'/usr/bin/google-chrome',args:['--no-sandbox']});
-            const p=await b.newPage();
-            await p.goto('file://'+process.cwd()+'/docs/forschungsnotizen/index.html');
-            for(const width of [1280,390,320,768]){
-              await p.setViewportSize({width,height:1024});
-              const measure=()=>p.evaluate(()=>[document.documentElement.scrollWidth,document.documentElement.clientWidth,document.querySelectorAll('a[href]').length]);
-              console.log('viewport',await measure());
-              if (width>320 && width!==768){
-                const buf=await p.screenshot({type:'jpeg',quality:81});
-                for(const chunk of buf.toString('base64').match(/.{1,2048}/g)) console.log('preview'+width+' '+chunk);
-              }
-              await p.evaluate(()=>document.querySelectorAll('details').forEach(e=>e.open=true));
-              const [full,client]=await measure();
-              if(full>client) {console.log('overflow',full,client);process.exitCode=1;}
-              await p.evaluate(()=>document.querySelectorAll('details').forEach(e=>e.open=false));
-            }
-            await b.close();
-          })().catch(e=>{console.error(e);process.exit(1)});
-          JS
+          mkdir -p build/pages-site
+          cp -R docs/. build/pages-site/
+          mvn -B -ntp -pl maven-build-contract -Dtest=MavenResearchNotesContractTest,MavenWebsiteAiDisclosureContractTest "-Dregelsuche.stagedPages=$GITHUB_WORKSPACE/build/pages-site" test
