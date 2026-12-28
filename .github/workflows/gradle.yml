@@ -1896,6 +1896,13 @@ jobs:
           if [ -f app/build/reports/benchmark/benchmark-report.md ]; then cp app/build/reports/benchmark/benchmark-report.md build/pages-site/; fi
           if [ -f app/build/reports/benchmark/benchmark-summary.json ]; then mkdir -p build/pages-site/assets; cp app/build/reports/benchmark/benchmark-summary.json build/pages-site/assets/; fi
           touch build/pages-site/.nojekyll
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880
+        with: { distribution: temurin, java-version: '25', verify-signature: true, cache: maven }
+      - name: Verify the assembled research catalogue and its downloads
+        run: >-
+          mvn --batch-mode --no-transfer-progress -pl maven-build-contract
+          -Dtest=MavenResearchNotesContractTest
+          "-Dregelsuche.stagedPages=$GITHUB_WORKSPACE/build/pages-site" test
       - name: Check whether this revision is still current main
         id: current-main
         run: |

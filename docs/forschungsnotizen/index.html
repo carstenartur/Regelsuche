@@ -3,156 +3,307 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Forschungsentwürfe zu Primachsen, Greedy-Folgen, Golomb–Keller und Jacobsthal sowie Versuche zum symbolischen Lernen in Regelsuche. Mit Beweisen und Rechenbelegen.">
+  <meta name="description" content="Regelsuche und Primachsenraum. Mathematische Manuskripte, formale Beweise und reproduzierbare Rechnungen zu Golomb–Keller, Jacobsthal, Greedy-Folgen und symbolischem Lernen.">
   <title>Forschungsnotizen und Preprints · Regelsuche</title>
   <link rel="stylesheet" href="stil.css">
+  <style>
+    :root { --ink:#142e34; --link:#006150; --muted:#425d60; --rule:#c9d6d3; --paper:#f0f6f3; }
+    body { max-width:76rem; font:1.04rem/1.6 var(--sans); padding-top:1.2rem; }
+    a { text-decoration-color:#7ba49a; text-underline-offset:.2em; }
+    a:hover { text-decoration-color:currentColor; }
+    :focus-visible { outline:3px solid var(--link); outline-offset:.2rem; }
+    [id] { scroll-margin-block-start:1.25rem; }
+    .skip { position:absolute; left:-100vw; }
+    .skip:focus { left:1rem; top:1rem; padding:.75rem; background:white; }
+    .masthead, footer { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:baseline; gap:.3rem 1rem; }
+    .masthead a:first-child { font:700 1.55rem var(--headings); color:var(--ink); text-decoration:none; margin-right:auto; }
+    .masthead a, footer { font-size:.91rem; }
+    main { margin-top:clamp(1.7rem,4vw,3rem); }
+    h1 { font-size:clamp(2.2rem,5.4vw,4.35rem); margin-bottom:.65rem; }
+    .quick { display:none; }
+    .intro { font:1.2rem/1.5 var(--headings); max-width:49rem; margin:.5rem 0 1.2rem; }
+    #research-ai-disclosure { font-size:.91rem; color:var(--muted); line-height:1.55; max-width:60rem; }
+    .catalogue { display:grid; grid-template-columns:14rem minmax(0,1fr); gap:clamp(2rem,5vw,5rem); margin-top:2.5rem; }
+    nav { align-self:start; position:sticky; top:1.5rem; }
+    nav h2, .eyebrow { font:700 .8rem/1.5 var(--sans); color:var(--link); text-transform:uppercase; letter-spacing:.11em; }
+    nav h2 { margin:0 0 .65rem; }
+    nav a { display:block; font-size:.94rem; font-weight:580; color:var(--ink); text-decoration:none; padding:.65rem 0; border-top:1px solid var(--rule); }
+    nav a:hover { text-decoration:underline; }
+    nav .key { margin:1.2rem 0 0; font-size:.82rem; color:var(--muted); }
+    .subject { margin-bottom:3.4rem; }
+    .subject:last-child { margin-bottom:0; }
+    .subject > h2 { margin:0; padding-bottom:.8rem; font-size:clamp(1.85rem,3.8vw,2.4rem); font-weight:500; letter-spacing:-.02em; border-bottom:2px solid var(--ink); }
+    h3 { font:650 clamp(1.29rem,2.4vw,1.52rem)/1.25 var(--headings); margin:.28rem 0 .5rem; }
+    h4 { font:650 1.09rem/1.35 var(--sans); margin:1.1rem 0 .3rem; }
+    .entry { padding:1.45rem 0; }
+    .entry:first-of-type { border:0; }
+    .entry > :last-child { margin-bottom:0; }
+    .meta { font-size:.9rem; font-variant-numeric:tabular-nums; }
+    .lead { background:var(--paper); padding:clamp(1rem,3vw,1.7rem); }
+    .lead h3 { font-size:clamp(1.45rem,2.9vw,1.95rem); }
+    .lead .eyebrow { margin-top:0; }
+    .links { display:flex; flex-wrap:wrap; align-items:center; gap:.45rem 1.15rem; margin:.7rem 0 1rem; font-size:.93rem; font-weight:600; }
+    .links a { padding-block:.24rem; }
+    .links .primary { color:white; background:var(--link); padding:.58rem 1rem; text-decoration:none; border-radius:.18rem; }
+    .links .primary:hover { background:#143c3a; text-decoration:underline; }
+    details { margin-top:.85rem; border-top:1px solid var(--rule); padding-top:.85rem; font-size:.95rem; }
+    summary { font-weight:650; cursor:pointer; color:var(--link); }
+    details li + li { margin-top:.45rem; }
+    .result { margin:.3rem 0; font:1.08rem/1.5 var(--headings); color:var(--muted); }
+    .paper { padding-top:.25rem; border-top:1px solid var(--rule); margin-top:1.1rem; }
+    .paper h4 { margin-top:.8rem; }
+    .paper p { margin:.3rem 0; }
+    code { overflow-wrap:anywhere; }
+    footer { border-top:2px solid var(--ink); }
+    @media (max-width:52rem) {
+      .quick { display:flex; flex-wrap:wrap; gap:.3rem 1rem; font-size:.94rem; font-weight:650; }
+      .quick a { padding:.3rem 0; }
+      .catalogue { display:block; margin-top:1.8rem; }
+      nav { position:static; margin-bottom:2rem; }
+      nav div { display:grid; grid-template-columns:1fr 1fr; column-gap:1rem; }
+      nav .key { margin-top:.5rem; }
+      .masthead a:first-child { flex-basis:100%; }
+      .subject { margin-bottom:2.25rem; }
+      .links { gap:.45rem 1rem; }
+    }
+    @media (max-width:23rem) { nav div { display:block; } }
+    @media (max-height:34rem) { nav { position:static; } }
+    @media print {
+      .catalogue { display:block; }
+      nav, .skip { display:none; }
+      .lead { padding-inline:0; }
+      .links .primary { color:inherit; background:none; padding:0; }
+      .paper, h3, h4 { break-inside:avoid; }
+    }
+  </style>
 </head>
-<body>
-  <header class="masthead"><a href="../">Regelsuche</a> · <a href="https://github.com/carstenartur/Regelsuche/blob/main/docs/README.md#wo-was-liegt">Dokumentation und Ablage</a> · <a href="https://github.com/carstenartur/Regelsuche/blob/main/docs/discovery-status.md">Aktueller Status</a></header>
+<body id="anfang">
+  <a class="skip" href="#katalog">Direkt zu den Arbeiten</a>
+  <header class="masthead">
+    <a href="../">Regelsuche</a>
+    <a href="https://github.com/carstenartur/Regelsuche/blob/main/docs/README.md#wo-was-liegt">Dokumentation</a>
+    <a href="https://github.com/carstenartur/Regelsuche/blob/main/docs/forschungsnotizen/README.md">Quellen und Versionen</a>
+  </header>
   <main>
     <h1>Forschungsnotizen und Preprints</h1>
-    <p class="intro" id="research-ai-disclosure">Manuskripte aus Primachsenraum und Regelsuche mit Beweisen, Rechenbelegen und offenen Fragen. Carsten Hammer hat das Projekt initiiert. Generative KI war an Herleitungen, Prüfprogrammen und Texten erheblich beteiligt. Eine unabhängige fachliche Begutachtung steht aus. <a href="https://github.com/carstenartur/Regelsuche/blob/main/docs/ai-use.md">Einsatz von KI und Herkunftsnachweise</a>.</p>
-    <p>Hier stehen die veröffentlichten mathematischen Lesefassungen und Manuskripte. Der <a href="https://github.com/carstenartur/Regelsuche/blob/main/docs/forschungsnotizen/README.md">Quellen- und Versionskatalog</a> verbindet sie mit PDFs und Prüfprogrammen. Eine datierte HTML-Ergänzung verändert die bereits archivierte PDF-Fassung nicht. <a href="https://github.com/carstenartur/Regelsuche/blob/main/docs/quality-dashboards.md">Build-, Test- und Performanceberichte</a> dokumentieren den Softwarestand.</p>
-    <p><strong>Prüfstatus.</strong> Für die mathematischen Entwürfe gilt, sofern am einzelnen Text kein datierter Nachweis steht, folgender Stand. Die unabhängige menschliche Begutachtung ist offen. Eine formale Prüfung gilt nur für die ausdrücklich genannten Sätze und Voraussetzungen. Die Neuheit ist ungeklärt. Für Änderungen sind Fassung, Datum, Prüfumfang und ein öffentlicher Beleg anzugeben.</p>
-    <nav aria-label="Arbeiten auf dieser Seite"><a href="#relative-count">Relative Zählung</a> · <a href="#endliche-siebe">Endliche Siebe</a> · <a href="#jacobsthal">Jacobsthal</a> · <a href="#silverbox">Silverbox-Bericht</a> · <a href="#streifen">Verschobene Tableaux</a> · <a href="#anwendungen">Fünf Fachgebiete</a> · <a href="#dezember">Primzahllücken und Rangfolge</a> · <a href="#november">Primachsen und Greedy-Folgen</a> · <a href="#einordnung">Physik und Kryptographie</a> · <a href="#golomb-keller">Golomb–Keller</a> · <a href="#greedy">Primteiler</a> · <a href="#begleitnotizen">Begleitnotizen</a> · <a href="#methoden">Regelsuche-Methoden</a></nav>
-
-    <article class="entry" id="relative-count">
-      <p class="meta">Forschungsnotiz · 23. Dezember 2026 · Version 1.0</p>
-      <h2><a href="jacobsthal/index.html#relative">Wie viele teilerfremde Zahlen enthält ein kurzes Intervall?</a></h2>
-      <p><strong>Vollständig in Lean verifiziert</strong> ist das Korollar <code>RelativeCount.relative</code> für alle ganzzahligen Intervallanfänge. Banthias Zählsatz liefert nach Mittelung über zusätzliche Restklassen einen Faktor log log <i>Y</i> mehr in der Untergrenze als in der Novemberfassung. Die unabhängige Begutachtung und die Neuheitsfrage bleiben offen.</p>
-      <p><a href="jacobsthal/coprime-intervals-v1.pdf" hreflang="en">Englische PDF mit Beweis</a> · <a href="jacobsthal/coprime-intervals-v1.bib">BibTeX</a> · <a href="jacobsthal/RelativeCount.lean">Lean-Satz</a> · <a href="https://github.com/carstenartur/Regelsuche/actions/runs/51338616796/job/158603843376">Prüflauf</a> · <a href="anwendungen/index.html#relative-count">Separater Rechenversuch</a></p>
-    </article>
-
-    <article class="entry" id="endliche-siebe">
-      <h2><a href="endliche-siebe/index.html">Endliche Siebe und zulässige Tupel</a></h2>
-      <p>28. Dezember 2026 · Drei Forschungsentwürfe mit expliziten Zeugen und Untergrenzen. Eine unabhängige fachliche Begutachtung steht aus.</p>
-      <p><a href="endliche-siebe/papers/ordinary-de.html">Drei größere Lücken bei Primorialen</a> · <a href="endliche-siebe/papers/ordinary.html" hreflang="en" lang="en">Three longer coprimality gaps</a><br>h(100) ≥ 2058 · h(150) ≥ 3562 · h(200) ≥ 5190 · <a href="endliche-siebe/papers/ordinary-2026-12-28-v1-de.pdf">PDF DE</a> · <a href="endliche-siebe/papers/ordinary-2026-12-28-v1-en.pdf">PDF EN</a></p>
-      <p><a href="endliche-siebe/papers/paired-de.html">Paarweise Überdeckung bis 79</a> · <a href="endliche-siebe/papers/paired.html" hreflang="en" lang="en">A paired covering through 79</a><br>h₂(22) ≥ 2742 · <a href="endliche-siebe/papers/paired-2026-12-28-v1-de.pdf">PDF DE</a> · <a href="endliche-siebe/papers/paired-2026-12-28-v1-en.pdf">PDF EN</a></p>
-      <p><a href="endliche-siebe/papers/diameters-de.html">Durchmesser zulässiger Tupel</a> · <a href="endliche-siebe/papers/diameters.html" hreflang="en" lang="en">Diameters of admissible tuples</a><br>H(632) ≥ 4278 · H(1000) ≥ 6818 · <a href="endliche-siebe/papers/diameters-2026-12-28-v1-de.pdf">PDF DE</a> · <a href="endliche-siebe/papers/diameters-2026-12-28-v1-en.pdf">PDF EN</a></p>
-      <p><a href="endliche-siebe/evidence-2026-12-28-v1.zip">Lean-Beweise und Prüfprogramme</a> · <a href="endliche-siebe/SHA256SUMS">SHA-256</a></p>
-    </article>
-    <article class="entry" id="jacobsthal">
-      <p class="meta">Forschungsnotiz · 28. November 2026 · HTML-Ergänzung vom 13. Dezember 2026</p>
-      <h2><a href="jacobsthal/">Eine Folgerung für die Jacobsthal-Funktion</a></h2>
-      <p>Die vorhandene Herleitung gewinnt aus dem quantitativen Siebsatz des zitierten OpenAI-Preprints eine zusätzliche Potenz von log&nbsp;<i>k</i> im Nenner der Jacobsthal-Schranke. Die datierte Ergänzung macht die Wahl der Konstanten und den Übergang zur Schranke explizit. Priorität und unabhängige fachliche Begutachtung bleiben offen.</p>
-      <p><a href="jacobsthal/index.html">Deutsche Lesefassung</a> · <a href="jacobsthal/english.html" lang="en" hreflang="en">English proof sketch</a> · <a href="jacobsthal/index.html#konstanten">Konstanten und Quantoren</a> · <a href="jacobsthal/jacobsthal-v1.pdf">Unveränderte PDF v1 vom 28. November</a></p>
-    </article>
-
-    <article class="entry" id="silverbox">
-      <p class="meta">Technischer Bericht v2 · Eingereicht am 12. Dezember 2026 · Englisch</p>
-      <h2 lang="en"><a href="../research/silverbox/technical-report-v2.pdf">Implicit Polynomial Feedback Identification for the Silverbox Benchmark</a></h2>
-      <p>Version 2 beschreibt die verfeinerte Identifikation und die freie Simulation auf den offiziellen Testabschnitten. Der Bericht hält Modell, Datenteilung, Auswahlverfahren, Vergleich und Reproduktion fest. Die Einreichung und ihr Eingangsbeleg sind dokumentiert; die Prüfung durch die Kuratoren steht aus.</p>
-      <p><a href="../research/silverbox/technical-report-v2.pdf" hreflang="en">Technischer Bericht v2 (PDF)</a> · <a href="https://github.com/carstenartur/Regelsuche/blob/main/docs/research/silverbox/technical-report-v2.md" hreflang="en">Markdown-Fassung v2</a> · <a href="https://github.com/carstenartur/Regelsuche/blob/main/docs/research/silverbox/submission-v2.md">Einreichung und Reproduktion</a> · <a href="https://github.com/carstenartur/Regelsuche/blob/main/docs/research/silverbox/submission-v2-receipt-20261212.md">Eingangsbeleg</a></p>
-      <p id="silverbox-ai-provenance">KI-Herkunft: <a href="https://github.com/carstenartur/Regelsuche/blob/main/docs/research/silverbox/ai-provenance-addendum-20261220.md">Datierter Herkunftsnachtrag (20. Dezember 2026)</a>. Die individuelle KI-Zuschreibung für Entwicklung, Herleitung und Berichtstext ist nicht dokumentiert. Automatisierte Verifikation ersetzt keine unabhängige menschliche Begutachtung. Die archivierten Fassungen bleiben unverändert.</p>
-      <p class="meta">Archiv: <a href="https://doi.org/10.5281/zenodo.25021937">DOI der Version 1</a> · <a href="../research/silverbox/technical-report-v1.pdf" hreflang="en">PDF v1 vom 9. Dezember</a>. Dieser DOI bezeichnet weiterhin Version 1.</p>
-    </article>
-
-    <article class="entry" id="streifen">
-      <p class="meta">Forschungsentwurf · 8. Dezember 2026</p>
-      <h2><a href="verschobene-streifen/index.html">Die kleinste Breitenrekurrenz für verschobene Tableaux</a></h2>
-      <p>Eine Formel bestimmt die Mindestordnung bei jeder festen Höhe. Die Notiz vergleicht zwei exakte Zählverfahren und zeigt Anwendungen auf seltene Rangereignisse und den Strom in einer Teilchenkette.</p>
-      <p><a href="verschobene-streifen/shifted-strips-v1.pdf" hreflang="en">Englisches Manuskript (PDF)</a> · <a href="verschobene-streifen/index.html">Deutsche Lesefassung und Prüfprogramme</a></p>
-    </article>
-
-    <article class="entry" id="anwendungen">
-      <p class="meta">Anwendungsprüfung · 29. November 2026</p>
-      <h2>Fünf Fachgebiete: geprüfte Anwendungen und ihre Grenzen</h2>
-      <p>Vollständige Gittervergleiche und eine ideale Σ61-Zelle, ein zertifizierter Robustheitsradius im Riemann-Gas, chemische Unsicherheitsintervalle, das korrigierte Mimulus-Modell und exakte Stoffwechselzertifikate. Die Vergleichsrechnungen dokumentieren auch die fehlenden Effizienzvorteile. Eine erneute interne Prüfung der analytischen Entwürfe präzisiert den Begriff der ersten Exponenten.</p>
-      <p><a href="anwendungen/">Ergebnisse lesen</a> · <a href="anwendungen/english.html" lang="en" hreflang="en">Three applications in English</a> · <a href="anwendungen/anwendungen-v1.pdf">PDF</a> · <a href="anwendungen/anwendungen-nachweis.zip">Quellen und Reproduktion</a></p>
-    </article>
-
-    <section class="entry" id="dezember">
-      <p class="meta">Zahlentheorie · 8. Dezember 2026</p>
-      <h2>Wiederkehrende Primzahllücken und die Rangfolge zulässiger Muster</h2>
-      <dl class="papers">
-        <dt><a href="primzahlluecken/index.html">Die kleinste wiederkehrende Primzahllücke</a> · <a href="primzahlluecken/english.html" lang="en" hreflang="en">English proof</a></dt>
-        <dd>Der Golomb–Keller-Limes-superior bestimmt den kleinsten Abstand, der zwischen aufeinanderfolgenden Primzahlen unendlich oft vorkommt. Die Notiz zeigt insbesondere, dass sein Wert genau dann größer als 0,31 ist, wenn es unendlich viele Primzahlzwillinge gibt. Welche Alternative eintritt, bleibt offen.</dd>
-        <dt><a href="thompson-rangfolge/index.html">Thompsons Wurzel und die Rangfolge zulässiger Offsetmengen</a> · <a href="thompson-rangfolge/english.html" lang="en" hreflang="en">English proof</a></dt>
-        <dd>Für eine zulässige Offsetmenge entscheidet bereits die Belegung der geraden Positionen von 0 bis 34, ob Thompsons Kriterium ihren Rang sichert. Der <a href="thompson-rangfolge/index.html#abfragen">Abfragetest</a> prüft dafür höchstens acht Positionen. Der Beweis gilt für beliebig große endliche Mengen. Im Fenster von 0 bis 60 sind so die ersten 102.293 von 364.545 Rängen garantiert. Die erste tatsächliche Abweichung liegt auf Rang 128.291.</dd>
-      </dl>
-    </section>
-
-    <section class="entry" id="november">
-      <p class="meta">28. November 2026 · Deutsche Arbeitsfassungen</p>
-      <h2>Primachsen und Greedy-Folgen</h2>
-      <dl class="papers">
-        <dt><a href="primachsenrekord/">Der erste Rekord einer dritten Primachse</a> · <a aria-label="Der erste Rekord einer dritten Primachse als PDF, Fassung 2" href="primachsenrekord/primachsenrekord-v2.pdf">PDF v2</a></dt>
-        <dd>Bei der festen Basis {2, 127} gibt es eine Primzahl <i>q</i>, die den Rekord erstmals bei <i>q</i><sup>31</sup> verbessert. Für <i>q</i> = 191 lässt sich ein erster Gewinn bei Exponent 7 vollständig nachrechnen. Der <a href="primachsenrekord/teilbasen.html">Nachtrag über Teilbasen</a> bestimmt aus den Maximierern, welche Teilbasen denselben Rekord erreichen.</dd>
-        <dt><a href="primquadrate/">Welche Primquadrate dauerhaft fehlen</a> · <a aria-label="Welche Primquadrate dauerhaft fehlen als PDF" href="primquadrate/primquadrate-v1.pdf">PDF</a></dt>
-        <dd>Unter den Primzahlen mit Rest 3 modulo 4 hat die Menge, deren Quadrat in der Folge 2<i>G</i> + 1 niemals vorkommt, eine untere relative Dichte von mehr als 82,60 %. Drei kleine Moduln reichen für ein Beispiel mit ganzen unendlichen Familien.</dd>
-        <dt><a href="primquadrate/kofaktoren.html">Wie weit reicht eine feste Kofaktorliste?</a> · <a href="primquadrate/kofaktoren-en.html" lang="en" hreflang="en">English proof</a></dt>
-        <dd>Für alle 368.306 Primzahlen mit Rest 1 modulo 4 bis 11.170.477 liegt ein Vielfaches mit Kofaktor höchstens 181 in 2<i>G</i> + 1. Für jede feste Kofaktorgrenze geht der erfasste Anteil jedoch in beiden ungeraden Primzahlklassen modulo 4 gegen null.</dd>
-        <dt><a href="wachstum/">Wie viele Greedy-Werte vor der Quadratgrenze liegen</a> · <a aria-label="Wachstum und Restklassenbelegung als PDF" href="wachstum/wachstum-v1.pdf">PDF</a></dt>
-        <dd>Eine untere Schranke für die Anzahl der aufgenommenen Werte erklärt, warum bei fast allen betrachteten Primzahlen früh fast alle Restklassen mehrfach vertreten sind.</dd>
-        <dt><a href="chronologie/">Kurze Zertifikate für Greedy-Entscheidungen</a> · <a aria-label="Chronologische Zertifikate als PDF" href="chronologie/chronologie-v1.pdf">PDF</a></dt>
-        <dd>Wie sich mit kleineren Primmoduln der Sättigungszeitpunkt 60.530 modulo 1.217 und die spätere Ablehnung von 62.816 nachweisen lassen.</dd>
-        <dt><a href="verschiebung-drei/">Golomb–Keller bei Verschiebung um drei</a> · <a aria-label="Nachtrag zur Verschiebung um drei als PDF" href="verschiebung-drei/verschiebung-drei-v1.pdf">PDF</a></dt>
-        <dd>Der Nachtrag zu v6 verschärft die Schranke für den möglichen Überschuss auf 10<sup>−14.764.337</sup>. Die Frage nach exakter Gleichheit bleibt offen.</dd>
-      </dl>
-    </section>
-
-    <article class="entry" id="einordnung">
-      <p class="meta">Fachliche Einordnung · 28. November 2026</p>
-      <h2>Von Greedy-Offsets zu Gitterwinkeln und modularen Fouriertransformationen</h2>
-      <p>Der Offset 242 führt auf den Drehwinkel einer veröffentlichten Bandstrukturrechnung. Der Offset 32 liefert eine umkehrbare Fouriertransformation modulo 65. Die Notiz erklärt die gemeinsame zahlentheoretische Voraussetzung, ihren bewiesenen Geltungsbereich und den Bezug zu den gesonderten Laufzeitmessungen an Bouncy Castle.</p>
-      <p><a href="einordnung/">Einordnung lesen</a> · <a href="einordnung/einordnung-v1.pdf">PDF-Fassung</a> · <a href="einordnung/pruefen.py">Beispiele nachrechnen</a></p>
-    </article>
-
-    <article class="entry" id="golomb-keller">
-      <p class="meta">Öffentliches Archiv: v6 · 20. November 2026 · Englisch</p>
-      <h2 lang="en">An unconditional upper bound for the Golomb–Keller exponent limsup</h2>
-      <p><strong>Aktueller Review-Entwurf: v7 vom 10. Dezember 2026.</strong> PDF, Quellenpaket und Prüfsummen sind im Entwicklungsprojekt bereits erfolgreich gebaut. Hier ist weiterhin die am 28. November veröffentlichte <strong>v6</strong> herunterladbar; die öffentliche Bereitstellung des v7-Pakets steht noch aus.</p>
-      <p>Das Manuskript leitet aus der Greedy-Folge für den Limes superior der normierten Golomb–Keller-Exponenten die unbedingte Schranke <span class="formula"><i>C</i><sub>GK</sub> ≤ <i>c</i><sub>∗</sub></span> mit <i>c</i><sub>∗</sub> ≈ 0,430038367231 ab. Die frühere Schranke von Cloitre betrug 0,4332. Ob die neue Schranke erreicht wird, hängt davon ab, ob jedes endliche Greedy-Präfix unendlich oft als Primzahlmuster auftritt.</p>
-      <p><a href="golomb-keller/Golomb_Keller_v6_Review_Draft.pdf">Manuskript v6 lesen (PDF)</a> · <a href="golomb-keller/Golomb_Keller_v6_Source_Verification.zip">Quellen und Prüfprogramme (ZIP)</a></p>
-      <details>
-        <summary>Wie sich das Manuskript von v1 bis v7 entwickelt hat</summary>
-        <ul>
-          <li><strong>v1 · 10. September.</strong> Erste Arbeitsnotiz mit Prüfauftrag.</li>
-          <li><strong>v2 · 13. September.</strong> Berücksichtigt Thompsons Vorarbeit und korrigiert die Behandlung von Einzelmengen, Rundung und Resttermen.</li>
-          <li><strong>v3 · 13. September.</strong> Ergänzt die Danksagung. Die deutsche didaktische Begleitfassung vom 17. September gehört zu dieser Version.</li>
-          <li><strong>v4 · 2. Oktober.</strong> Die zuletzt versandte Fassung erläutert die Zulässigkeit an einem Beispiel und formuliert die Frage zur Zählfunktion separat.</li>
-          <li><strong>v5 · 17. November.</strong> Ergänzt strukturelle Charakterisierung, Stabilität und gewichtete Dominanz an Thompsons Wurzel.</li>
-          <li><strong>v6 · 20. November.</strong> Enthält v5 vollständig und ergänzt Greedy-Optimalität bis zum Randpunkt β, eine endliche Faktorschranke und eine Schranke für den Überschuss bei Verschiebung um drei.</li>
-          <li><strong>v7 · 10. Dezember.</strong> Aktueller zusammengeführter Review-Entwurf mit den bisherigen Manuskriptteilen und späteren Ergänzungen. Das passende Prüfpaket ist gebaut; der öffentliche Download dieser Fassung steht noch aus.</li>
-        </ul>
-      </details>
-      <details>
-        <summary>Die v6-Prüfung selbst ausführen</summary>
-        <p>Das ZIP enthält den datierten Quellenstand des Manuskripts. Der Vermerk „private revision“ in der historischen Anleitung beschreibt den Stand am 20. November. Das hier verlinkte Paket wurde am 28. November öffentlich freigegeben.</p>
-        <p>Nach dem Entpacken im Ordner <code>golomb-keller-v6</code> zuerst <code>sha256sum -c SHA256SUMS</code> und dann mit Python 3.10 oder neuer und NumPy <code>python3 docs/review/golomb-keller/v6-draft/review.py --check</code> ausführen. Die Prüfung gleicht unter anderem die endlichen Rechnungen mit den archivierten Zertifikaten ab. Für die großen historischen Rechenläufe enthält das Paket Programme und Prüfsummen.</p>
-      </details>
-    </article>
-
-    <article class="entry" id="greedy">
-      <p class="meta">Forschungsnotiz · 28. November 2026 · Englisch</p>
-      <h2 lang="en">Which primes divide twice a greedy offset plus one?</h2>
-      <p>Für alle 169.510 ungeraden Primzahlen <i>p</i> &lt; 2.300.003 dokumentiert die Notiz, welche davon einen Wert <span class="formula">2<i>g</i> + 1</span> mit <i>g</i> aus der Greedy-Folge A135311 teilen. Im geprüften Bereich sind es genau die Primzahlen mit Rest 1 modulo 4. Die Frage für beliebige Primzahlen bleibt offen.</p>
-      <p>Für die 2.088 positiven Abstände von Ford, Luca und Moree zeigt eine zweite Rechnung: Für jede Primzahl <i>q</i> ≤ 10<sup>273</sup> ist mindestens eine der Zahlen <span class="formula">1 + <i>bq</i></span> mit einem dieser Abstände <i>b</i> zusammengesetzt. Ein Restklassenfilter grenzt zudem die Kandidaten für Languascos gewichtete Primzahlensuche ein.</p>
-      <p><a href="greedy-prime-offsets/Moree-2088-note.pdf">Forschungsnotiz lesen (PDF)</a> · <a href="greedy-prime-offsets/Moree-2088-reproduction.zip">Zertifikate und Reproduktion (ZIP)</a></p>
-      <h3>Ein Einstieg zum Nachrechnen</h3>
-      <p>Die deutsche Einführung zeigt das Restklassenargument für die 18 ungeraden Primzahlen bis 67. Das kurze Python-Skript erzeugt alle benötigten Folgenglieder aus der Definition.</p>
-      <p><a href="a135311/index.html">Einführung lesen</a> · <a href="a135311/primteiler-a135311-v1.pdf">Deutsche PDF-Fassung</a> · <a href="a135311/pruefen.py">Prüfskript</a></p>
-    </article>
-
-    <section class="entry" id="begleitnotizen">
-      <h2>Begleitnotizen</h2>
-      <ul>
-        <li><a href="begleitnotizen/zaehlfunktion.pdf">Zählfunktion der Greedy-Folge (PDF)</a></li>
-        <li><a href="begleitnotizen/thompsons-wurzel.pdf">Greedy-Optimalität an Thompsons Wurzel und der erste Rekord einer neuen Primachse (PDF)</a></li>
-        <li><a href="begleitnotizen/optimalitaet-und-saettigung.pdf">Optimalität und Sättigung (PDF)</a></li>
-      </ul>
-    </section>
-
-    <article class="entry" id="methoden">
-      <p class="meta">Methodenpapier · Arbeitsfassung auf Englisch</p>
-      <h2 lang="en">Claim-Bounded Autonomous Symbolic Rule Discovery with Machine-Checkable Evidence</h2>
-      <p>Wie gewinnt Regelsuche aus eigenen Suchläufen neue Rechenregeln, und welche helfen bei späteren Aufgaben? Die Belegübersicht führt die Versuche und ausstehenden Prüfungen zu den einzelnen Aussagen auf.</p>
-      <p><a href="https://github.com/carstenartur/Regelsuche/blob/main/paper/manuscript.md">Methodenmanuskript lesen</a> · <a href="https://github.com/carstenartur/Regelsuche/blob/main/paper/claims-and-evidence.md">Aussagen und Belege</a></p>
-      <h3>Zwei Versuche aus dem November</h3>
-      <p>Bei gekoppelten Wurzelprogrammen für ein 381-Bit-Feld sank der Strukturwert von 1.855 auf 1.235. Die Suche nach dem günstigeren Programm erforderte mehr Arbeit. Dieser Modellwert ist von den Messungen für konkrete Java-Varianten zu unterscheiden. <a href="einordnung/#messungen">Laufzeiten und Allokationen der Bouncy-Castle-Versuche</a>. <a href="https://github.com/carstenartur/Regelsuche/blob/5639e1af7c7e857b0c439cc3ab821d6c4c579714/docs/research/quadratic-root-programs.md">Versuchsaufbau und Reproduktion</a></p>
-      <p>Gelernte Taktiken sparten auf 1.024 bekannten Aufgaben mit verbessertem Prüfer 21.948 logische Arbeitseinheiten gegenüber der Ausführung ohne diese Vorschläge. Mit dem früheren Prüfer waren es 8.648. Auf zwei neuen Aufgabenfamilien passte keines der sechs neuen Muster. Innerhalb des Budgets löste die gelernte Auswahl 256 bzw. 192 Fälle, die primitive Suche 352 bzw. 320. <a href="https://github.com/carstenartur/Regelsuche/blob/5639e1af7c7e857b0c439cc3ab821d6c4c579714/docs/research/prospective-tactic-transfer/README.md">Vergleich, Rohdaten und Auswertung</a></p>
-    </article>
+    <p class="intro">Manuskripte, Beweise und Rechendaten aus Primachsenraum und Regelsuche.</p>
+    <p class="quick">
+      <a href="golomb-keller/Golomb_Keller_v7_Review_Draft.pdf" hreflang="en">Golomb–Keller v7 · PDF EN</a>
+      <a href="#endliche-siebe">Endliche Siebe</a>
+    </p>
+    <p id="research-ai-disclosure">Carsten Hammer hat das Projekt initiiert. Generative KI war an Herleitungen, Prüfprogrammen und Texten erheblich beteiligt. Eine unabhängige fachliche Begutachtung steht aus. <a href="https://github.com/carstenartur/Regelsuche/blob/main/docs/ai-use.md">KI-Einsatz und Herkunftsnachweise</a></p>
+    <div class="catalogue">
+      <nav class="screen-only" aria-label="Themen">
+        <h2>Im Katalog</h2>
+        <div>
+          <a href="#golomb-keller">Golomb–Keller</a>
+          <a href="#siebe">Jacobsthal und Siebe</a>
+          <a href="#primachsen">Primachsen und Folgen</a>
+          <a href="#zaehlen">Zählen und Anwendungen</a>
+          <a href="#lernen">Symbolisches Lernen</a>
+          <a href="#pruefung">Prüfung und Archiv</a>
+        </div>
+        <p class="key">DE · Deutsch &emsp; EN · Englisch</p>
+      </nav>
+      <div id="katalog">
+        <section class="subject" id="golomb-keller">
+          <h2>Golomb–Keller und Primzahllücken</h2>
+          <article class="entry lead">
+            <p class="eyebrow">Aktueller Entwurf · v7 · 10. Dezember 2026</p>
+            <h3>Eine obere Schranke für den Golomb–Keller-Exponenten</h3>
+            <p>Für den Limes superior der normierten Exponenten ergibt sich aus der Greedy-Folge die unbedingte Schranke <span class="formula"><i>C</i><sub>GK</sub> ≤ <i>c</i><sub>∗</sub></span> mit <i>c</i><sub>∗</sub> ≈ 0,430038367231. Cloitres frühere Schranke betrug 0,4332. Ob der neue Wert erreicht wird, bleibt offen.</p>
+            <p>Aus der Auswertung der ersten 140 Millionen Positionen folgt für jeden Greedy-Offset <i>g</i> bis 123 487 544 555, dass alle Primteiler von 2<i>g</i> + 1 den Rest 1 modulo 4 haben. Der mögliche Gewichtsvorsprung bei Verschiebung um drei liegt unter 10<sup>−14 764 337</sup>.</p>
+            <p class="links">
+              <a class="primary" href="golomb-keller/Golomb_Keller_v7_Review_Draft.pdf" hreflang="en">Manuskript v7 · PDF EN</a>
+              <a href="golomb-keller/Golomb_Keller_v7_Source_Verification.zip">Quellen und Prüfprogramme · ZIP</a>
+              <a href="golomb-keller/Golomb_Keller_v7_SHA256SUMS.txt">SHA-256</a>
+            </p>
+            <details>
+              <summary>Fassung 7 prüfen</summary>
+              <p>Alle drei Dateien im selben Ordner speichern und <code>sha256sum -c Golomb_Keller_v7_SHA256SUMS.txt</code> ausführen. Nach dem Entpacken im Verzeichnis <code>golomb-keller-v7</code> die enthaltenen Dateien mit <code>sha256sum -c SHA256SUMS</code> prüfen.</p>
+              <p>Für die kleinen Kontrollrechnungen mit Python ab 3.10 und NumPy dient <code>python3 docs/review/golomb-keller/v7-draft/review.py --check</code>. Die Anleitung im Paket erläutert die getrennte Reproduktion der großen Präfix- und Siebrechnungen.</p>
+            </details>
+            <details>
+              <summary>Archiv · Fassung 6 und Versionsgeschichte</summary>
+              <p>Fassung 6 vom 20. November 2026 ist seit dem 28. November öffentlich. Die Anleitung im damaligen Paket beschreibt noch den internen Stand vor der Freigabe.</p>
+              <p class="links"><a href="golomb-keller/Golomb_Keller_v6_Review_Draft.pdf" hreflang="en">Manuskript v6 · PDF EN</a> <a href="golomb-keller/Golomb_Keller_v6_Source_Verification.zip">Quellen und Prüfprogramme v6 · ZIP</a></p>
+              <p>Im entpackten Ordner <code>golomb-keller-v6</code> zuerst <code>sha256sum -c SHA256SUMS</code> und danach mit Python ab 3.10 und NumPy <code>python3 docs/review/golomb-keller/v6-draft/review.py --check</code> ausführen.</p>
+              <h4>Versionsgeschichte 2026</h4>
+              <ul>
+                <li><strong>v1 · 10. September.</strong> Erste Arbeitsnotiz mit Prüfauftrag.</li>
+                <li><strong>v2 · 13. September.</strong> Berücksichtigt Thompsons Vorarbeit und korrigiert die Behandlung von Einzelmengen, Rundung und Resttermen.</li>
+                <li><strong>v3 · 13. September.</strong> Ergänzt die Danksagung. Die deutsche didaktische Begleitfassung vom 17. September gehört zu dieser Version.</li>
+                <li><strong>v4 · 2. Oktober.</strong> Erläutert die Zulässigkeit an einem Beispiel und formuliert die Frage zur Zählfunktion separat.</li>
+                <li><strong>v5 · 17. November.</strong> Ergänzt strukturelle Charakterisierung, Stabilität und gewichtete Dominanz an Thompsons Wurzel.</li>
+                <li><strong>v6 · 20. November.</strong> Enthält v5 vollständig und ergänzt Greedy-Optimalität bis zum Randpunkt β, eine endliche Faktorschranke und eine Schranke für den Überschuss bei Verschiebung um drei.</li>
+                <li><strong>v7 · 10. Dezember.</strong> Integriert die Rechnungen bis 140 Millionen und die verschärften Schranken in die Sätze und Beweise.</li>
+              </ul>
+            </details>
+          </article>
+        <article class="entry" id="dezember">
+            <p class="meta">8. Dezember 2026 · v1</p>
+            <h3>Die kleinste wiederkehrende Primzahllücke</h3>
+            <p>Der Golomb–Keller-Limes-superior bestimmt den kleinsten Abstand, der zwischen aufeinanderfolgenden Primzahlen unendlich oft vorkommt. Sein Wert ist genau dann größer als 0,31, wenn es unendlich viele Primzahlzwillinge gibt. Welche Alternative eintritt, bleibt offen.</p>
+            <p class="links"><a href="primzahlluecken/index.html">Lesefassung DE</a> <a href="primzahlluecken/english.html" hreflang="en">Lesefassung EN</a> <a href="primzahlluecken/primzahlluecken-v1.pdf">PDF DE</a> <a href="primzahlluecken/golomb-keller-prime-gaps-v1.pdf" hreflang="en">PDF EN</a></p>
+          </article>
+        <article class="entry" id="rangfolge">
+            <p class="meta">8. Dezember 2026 · v2</p>
+            <h3>Thompsons Wurzel und die Rangfolge zulässiger Offsetmengen</h3>
+            <p>Höchstens acht Abfragen an geraden Positionen von 0 bis 34 entscheiden, ob Thompsons Kriterium den Rang sichert. Im Fenster von 0 bis 60 sind die ersten 102 293 von 364 545 Rängen garantiert. Die erste tatsächliche Abweichung liegt auf Rang 128 291. <a href="thompson-rangfolge/index.html#abfragen">Abfragetest</a></p>
+            <p class="links"><a href="thompson-rangfolge/index.html">Lesefassung DE</a> <a href="thompson-rangfolge/english.html" hreflang="en">Lesefassung EN</a> <a href="thompson-rangfolge/thompsons-wurzel-v2.pdf">PDF DE</a> <a href="thompson-rangfolge/thompson-order-v2.pdf" hreflang="en">PDF EN</a></p>
+          </article>
+        <article class="entry" id="verschiebung">
+            <p class="meta">28. November 2026 · Nachtrag zu v6</p>
+            <h3>Verschiebung um drei</h3>
+            <p>Der Nachtrag leitet die in v7 übernommene Schranke für den möglichen Überschuss her. Die Frage nach exakter Gleichheit bleibt offen.</p>
+            <p class="links"><a href="verschiebung-drei/">Lesefassung DE</a> <a href="verschiebung-drei/verschiebung-drei-v1.pdf">PDF DE</a> <a href="verschiebung-drei/verschiebung-drei-nachweis.zip">Nachweise · ZIP</a></p>
+          </article>
+        </section>
+        <section class="subject" id="siebe">
+          <h2>Jacobsthal und endliche Siebe</h2>
+        <article class="entry" id="endliche-siebe">
+            <p class="meta">28. Dezember 2026 · v1</p>
+            <h3>Endliche Siebe und zulässige Tupel</h3>
+            <p>Drei Arbeiten geben konkrete Untergrenzen an. Der Lean-Beweis für <i>H</i>(632) setzt die angegebenen historischen Untergrenzen bis Größe 385 voraus.</p>
+            <p class="links"><a href="endliche-siebe/index.html">Überblick</a> <a href="endliche-siebe/evidence-2026-12-28-v1.zip">Lean-Beweise und Prüfprogramme · ZIP</a> <a href="endliche-siebe/SHA256SUMS">SHA-256</a></p>
+            <div class="paper">
+              <h4>Drei größere Lücken bei Primorialen</h4>
+              <p class="result">h(100) ≥ 2058 · h(150) ≥ 3562 · h(200) ≥ 5190</p>
+              <p class="links"><a href="endliche-siebe/papers/ordinary-de.html">Lesefassung DE</a> <a href="endliche-siebe/papers/ordinary.html" hreflang="en">Lesefassung EN</a> <a href="endliche-siebe/papers/ordinary-2026-12-28-v1-de.pdf">PDF DE</a> <a href="endliche-siebe/papers/ordinary-2026-12-28-v1-en.pdf" hreflang="en">PDF EN</a></p>
+            </div>
+            <div class="paper">
+              <h4>Paarweise Überdeckung bis 79</h4>
+              <p class="result">h₂(22) ≥ 2742</p>
+              <p class="links"><a href="endliche-siebe/papers/paired-de.html">Lesefassung DE</a> <a href="endliche-siebe/papers/paired.html" hreflang="en">Lesefassung EN</a> <a href="endliche-siebe/papers/paired-2026-12-28-v1-de.pdf">PDF DE</a> <a href="endliche-siebe/papers/paired-2026-12-28-v1-en.pdf" hreflang="en">PDF EN</a></p>
+            </div>
+            <div class="paper">
+              <h4>Durchmesser zulässiger Tupel</h4>
+              <p class="result">H(632) ≥ 4278 · H(1000) ≥ 6818</p>
+              <p class="links"><a href="endliche-siebe/papers/diameters-de.html">Lesefassung DE</a> <a href="endliche-siebe/papers/diameters.html" hreflang="en">Lesefassung EN</a> <a href="endliche-siebe/papers/diameters-2026-12-28-v1-de.pdf">PDF DE</a> <a href="endliche-siebe/papers/diameters-2026-12-28-v1-en.pdf" hreflang="en">PDF EN</a></p>
+            </div>
+          </article>
+        <article class="entry" id="relative-count">
+            <p class="meta">23. Dezember 2026 · v1.0</p>
+            <h3>Wie viele teilerfremde Zahlen enthält ein kurzes Intervall?</h3>
+            <p>Die Mittelung über zusätzliche Restklassen liefert mit Banthias Zählsatz einen weiteren Faktor log log <i>Y</i> in der Untergrenze. Lean bestätigt das Korollar <code>RelativeCount.relative</code> für alle ganzzahligen Intervallanfänge.</p>
+            <p class="links"><a href="jacobsthal/index.html#relative">Herleitung DE</a> <a href="jacobsthal/coprime-intervals-v1.pdf" hreflang="en">PDF EN</a> <a href="jacobsthal/coprime-intervals-v1.bib">BibTeX</a> <a href="jacobsthal/RelativeCount.lean">Lean-Satz</a> <a href="https://github.com/carstenartur/Regelsuche/actions/runs/51338616796/job/158603843376">Prüflauf</a> <a href="anwendungen/index.html#relative-count">Rechenversuch</a></p>
+          </article>
+        <article class="entry" id="jacobsthal">
+            <p class="meta">28. November 2026 · v1</p>
+            <h3>Eine Folgerung für die Jacobsthal-Funktion</h3>
+            <p>Die Herleitung gewinnt aus einem quantitativen Siebsatz eine zusätzliche Potenz von log&nbsp;<i>k</i> im Nenner der Schranke. Die Lesefassung ergänzt die <a href="jacobsthal/index.html#konstanten">Konstantenwahl vom 13. Dezember 2026</a> und den <a href="jacobsthal/index.html#literaturstand">Literaturvergleich vom 23. Dezember 2026</a>.</p>
+            <p class="links"><a href="jacobsthal/index.html">Lesefassung DE</a> <a href="jacobsthal/english.html" hreflang="en">Beweisskizze EN</a> <a href="jacobsthal/jacobsthal-v1.pdf">PDF v1 DE</a></p>
+          </article>
+        </section>
+        <section class="subject" id="primachsen">
+          <h2>Primachsen und Greedy-Folgen</h2>
+        <article class="entry" id="november">
+            <p class="meta">29. November 2026 · v2</p>
+            <h3>Der erste Rekord einer dritten Primachse</h3>
+            <p>Bei der festen Basis {2, 127} gibt es eine Primzahl <i>q</i>, die den Rekord erstmals bei <i>q</i><sup>31</sup> verbessert. Für <i>q</i> = 191 lässt sich ein erster Gewinn bei Exponent 7 nachrechnen.</p>
+            <p class="links"><a href="primachsenrekord/">Lesefassung DE</a> <a href="primachsenrekord/primachsenrekord-v2.pdf">PDF DE</a> <a href="primachsenrekord/teilbasen.html">Teilbasen · 8. Dezember 2026</a></p>
+          </article>
+        <article class="entry" id="greedy">
+            <p class="meta">28. November 2026</p>
+            <h3>Welche Primzahlen teilen einen Wert 2<i>g</i> + 1?</h3>
+            <p>Die Rechnung erfasst alle 169 510 ungeraden Primzahlen unter 2 300 003. Genau die Primzahlen mit Rest 1 modulo 4 teilen mindestens eine Zahl 2<i>g</i> + 1 mit <i>g</i> aus der Greedy-Folge. Für beliebige Primzahlen bleibt die Frage offen.</p>
+            <p>Für die 2088 positiven Abstände <i>b</i> von Ford, Luca und Moree zeigt eine zweite Rechnung, dass für jede Primzahl <i>q</i> ≤ 10<sup>273</sup> mindestens eine der Zahlen 1 + <i>bq</i> zusammengesetzt ist.</p>
+            <p class="links"><a href="greedy-prime-offsets/Moree-2088-note.pdf" hreflang="en">PDF EN</a> <a href="greedy-prime-offsets/Moree-2088-reproduction.zip">Zertifikate · ZIP</a></p>
+            <h4>Einführung zur Folge A135311</h4>
+            <p>Das Beispiel umfasst die 18 ungeraden Primzahlen bis 67. Ein Python-Skript erzeugt die benötigten Folgenglieder direkt aus der Definition.</p>
+            <p class="links"><a href="a135311/index.html">Lesefassung DE</a> <a href="a135311/primteiler-a135311-v1.pdf">PDF DE</a> <a href="a135311/pruefen.py">Prüfskript</a></p>
+          </article>
+        <article class="entry" id="primquadrate">
+            <p class="meta">28. November 2026 · v1</p>
+            <h3>Welche Primquadrate dauerhaft fehlen</h3>
+            <p>Unter den Primzahlen mit Rest 3 modulo 4 hat die Menge, deren Quadrat in der Folge 2<i>G</i> + 1 niemals vorkommt, eine untere relative Dichte von mehr als 82,60 %.</p>
+            <p class="links"><a href="primquadrate/">Lesefassung DE</a> <a href="primquadrate/primquadrate-v1.pdf">PDF DE</a> <a href="primquadrate/primquadrate-nachweis.zip">Nachweise · ZIP</a></p>
+            <h4>Wie weit reicht eine feste Kofaktorliste?</h4>
+            <p>Für alle 368 306 Primzahlen mit Rest 1 modulo 4 bis 11 170 477 reicht ein Kofaktor von höchstens 181. Bei jeder festen Grenze geht der erfasste Anteil jedoch in beiden ungeraden Primzahlklassen modulo 4 gegen null.</p>
+            <p class="links"><a href="primquadrate/kofaktoren.html">Anhang DE</a> <a href="primquadrate/kofaktoren-en.html" hreflang="en">Anhang EN</a></p>
+          </article>
+        <article class="entry" id="wachstum">
+            <p class="meta">28. November 2026 · v1</p>
+            <h3>Wie viele Greedy-Werte vor der Quadratgrenze liegen</h3>
+            <p>Eine untere Schranke für die Zahl der aufgenommenen Werte erklärt, warum bei fast allen betrachteten Primzahlen früh fast alle Restklassen mehrfach vertreten sind.</p>
+            <p class="links"><a href="wachstum/">Lesefassung DE</a> <a href="wachstum/wachstum-v1.pdf">PDF DE</a></p>
+          </article>
+        <article class="entry" id="chronologie">
+            <p class="meta">28. November 2026 · v1</p>
+            <h3>Kurze Zertifikate für Greedy-Entscheidungen</h3>
+            <p>Kleinere Primmoduln belegen den Sättigungszeitpunkt 60 530 modulo 1217 und die spätere Ablehnung von 62 816.</p>
+            <p class="links"><a href="chronologie/">Lesefassung DE</a> <a href="chronologie/chronologie-v1.pdf">PDF DE</a></p>
+          </article>
+        <article class="entry" id="begleitnotizen">
+            <p class="meta">PDF · Deutsch</p>
+            <h3>Begleitnotizen</h3>
+            <ul>
+              <li><a href="begleitnotizen/zaehlfunktion.pdf">Zählfunktion der Greedy-Folge (PDF)</a></li>
+              <li><a href="begleitnotizen/thompsons-wurzel.pdf">Greedy-Optimalität an Thompsons Wurzel und der erste Rekord einer neuen Primachse (PDF)</a></li>
+              <li><a href="begleitnotizen/optimalitaet-und-saettigung.pdf">Optimalität und Sättigung (PDF)</a></li>
+            </ul>
+          </article>
+        </section>
+        <section class="subject" id="zaehlen">
+          <h2>Exaktes Zählen und Anwendungen</h2>
+        <article class="entry" id="streifen">
+            <p class="meta">8. Dezember 2026 · v1</p>
+            <h3>Die kleinste Breitenrekurrenz für verschobene Tableaux</h3>
+            <p>Eine Formel bestimmt die Mindestordnung bei jeder festen Höhe. Die Notiz vergleicht zwei exakte Zählverfahren und zeigt Anwendungen auf seltene Rangereignisse und den Strom in einer Teilchenkette.</p>
+            <p class="links"><a href="verschobene-streifen/index.html">Lesefassung und Prüfprogramme DE</a> <a href="verschobene-streifen/shifted-strips-v1.pdf" hreflang="en">PDF EN</a></p>
+          </article>
+        <article class="entry" id="anwendungen">
+            <p class="meta">29. November 2026 · v1</p>
+            <h3>Anwendungen in fünf Fachgebieten</h3>
+            <p>Die Rechnungen behandeln Gittervergleiche und eine ideale Σ61-Zelle, einen Robustheitsradius im Riemann-Gas, chemische Unsicherheitsintervalle, das Mimulus-Modell und Stoffwechselzertifikate. Die Vergleiche zeigen auch, wo die Verfahren keinen Effizienzvorteil bieten.</p>
+            <p class="links"><a href="anwendungen/">Lesefassung DE</a> <a href="anwendungen/english.html" hreflang="en">Drei Anwendungen EN</a> <a href="anwendungen/anwendungen-v1.pdf">PDF DE</a> <a href="anwendungen/anwendungen-nachweis.zip">Nachweise · ZIP</a></p>
+            <p><a href="anwendungen/index.html#relative-count">Nachtrag zu zyklischen Schrittweiten vom 23. Dezember 2026</a></p>
+          </article>
+        <article class="entry" id="einordnung">
+            <p class="meta">28. November 2026 · v1</p>
+            <h3>Von Greedy-Offsets zu Gitterwinkeln und Fouriertransformationen</h3>
+            <p>Der Offset 242 führt auf den Drehwinkel einer veröffentlichten Bandstrukturrechnung. Der Offset 32 liefert eine umkehrbare Fouriertransformation modulo 65. Die Notiz erklärt die gemeinsame zahlentheoretische Voraussetzung und deren Geltungsbereich.</p>
+            <p class="links"><a href="einordnung/">Lesefassung DE</a> <a href="einordnung/einordnung-v1.pdf">PDF DE</a> <a href="einordnung/pruefen.py">Prüfskript</a></p>
+          </article>
+        </section>
+        <section class="subject" id="lernen">
+          <h2>Symbolisches Lernen</h2>
+        <article class="entry" id="silverbox">
+            <p class="meta">12. Dezember 2026 · Technischer Bericht v2</p>
+            <h3>Polynomiale Rückkopplung im Silverbox-Benchmark</h3>
+            <p>Der eingereichte Bericht beschreibt die Modellwahl und die freie Simulation auf den offiziellen Testabschnitten. Er dokumentiert die Datenteilung und den Vergleich der Verfahren. Die Prüfung durch die Kuratoren steht aus.</p>
+            <p class="links"><a href="../research/silverbox/technical-report-v2.pdf" hreflang="en">PDF EN</a> <a href="https://github.com/carstenartur/Regelsuche/blob/main/docs/research/silverbox/technical-report-v2.md" hreflang="en">Markdown EN</a> <a href="https://github.com/carstenartur/Regelsuche/blob/main/docs/research/silverbox/submission-v2.md">Einreichung und Reproduktion</a> <a href="https://github.com/carstenartur/Regelsuche/blob/main/docs/research/silverbox/submission-v2-receipt-20261212.md">Eingangsbeleg</a></p>
+            <p id="silverbox-ai-provenance">KI-Herkunft: <a href="https://github.com/carstenartur/Regelsuche/blob/main/docs/research/silverbox/ai-provenance-addendum-20261220.md">Datierter Herkunftsnachtrag (20. Dezember 2026)</a>. Die individuelle KI-Zuschreibung für Entwicklung, Herleitung und Berichtstext ist nicht dokumentiert. Automatisierte Verifikation ersetzt keine unabhängige menschliche Begutachtung. Die archivierten Fassungen bleiben unverändert.</p>
+            <details>
+              <summary>Archiv · Silverbox v1 vom 9. Dezember 2026</summary>
+              <p>Der DOI gehört zur ersten Fassung.</p>
+              <p class="links"><a href="../research/silverbox/technical-report-v1.pdf" hreflang="en">PDF v1 EN</a> <a href="https://doi.org/10.5281/zenodo.25021937">DOI v1</a></p>
+            </details>
+          </article>
+        <article class="entry" id="methoden">
+            <p class="meta">Methodenpapier · Arbeitsfassung</p>
+            <h3>Wie lernt Regelsuche neue Rechenregeln?</h3>
+            <p>Welche Regeln aus eigenen Suchläufen helfen bei späteren Aufgaben? Die Belegübersicht ordnet jeder Aussage die bisherigen Versuche und die ausstehenden Prüfungen zu.</p>
+            <p class="links"><a href="https://github.com/carstenartur/Regelsuche/blob/main/paper/manuscript.md" hreflang="en">Manuskript EN</a> <a href="https://github.com/carstenartur/Regelsuche/blob/main/paper/claims-and-evidence.md">Aussagen und Belege</a></p>
+            <details>
+              <summary>Zwei Versuche vom November 2026</summary>
+              <p>Bei gekoppelten Wurzelprogrammen für ein 381-Bit-Feld sank der Strukturwert von 1855 auf 1235. Die Suche nach dem günstigeren Programm erforderte mehr Arbeit. Dieser Modellwert ist von den Messungen für konkrete Java-Varianten zu unterscheiden. <a href="einordnung/#messungen">Laufzeiten und Allokationen der Bouncy-Castle-Versuche</a>. <a href="https://github.com/carstenartur/Regelsuche/blob/5639e1af7c7e857b0c439cc3ab821d6c4c579714/docs/research/quadratic-root-programs.md">Versuchsaufbau und Reproduktion</a></p>
+              <p>Gelernte Taktiken sparten auf 1024 bekannten Aufgaben mit verbessertem Prüfer 21 948 logische Arbeitseinheiten gegenüber der Ausführung ohne diese Vorschläge. Mit dem früheren Prüfer waren es 8648. Auf zwei neuen Aufgabenfamilien passte keines der sechs neuen Muster. Innerhalb des Budgets löste die gelernte Auswahl 256 bzw. 192 Fälle, die primitive Suche 352 bzw. 320. <a href="https://github.com/carstenartur/Regelsuche/blob/5639e1af7c7e857b0c439cc3ab821d6c4c579714/docs/research/prospective-tactic-transfer/README.md">Vergleich, Rohdaten und Auswertung</a></p>
+            </details>
+          </article>
+        </section>
+        <section class="subject" id="pruefung">
+          <h2>Prüfung und Archiv</h2>
+          <p>Die einzelnen Arbeiten nennen den Umfang ihrer Prüfungen. Eine formale Verifikation gilt für die ausdrücklich genannten Sätze und Voraussetzungen. Die Neuheit der mathematischen Ergebnisse bleibt ungeklärt.</p>
+          <p>Datierte HTML-Ergänzungen können über eine archivierte PDF-Fassung hinausgehen. Für jede Änderung sind Fassung, Datum, Prüfumfang und ein öffentlicher Beleg anzugeben.</p>
+          <p class="links"><a href="SHA256SUMS">Prüfsummen der Downloads</a> <a href="https://github.com/carstenartur/Regelsuche/blob/main/docs/discovery-status.md">Projektstand</a> <a href="https://github.com/carstenartur/Regelsuche/blob/main/docs/quality-dashboards.md">Build- und Testberichte</a></p>
+        </section>
+      </div>
+    </div>
   </main>
-  <footer class="screen-only"><a href="SHA256SUMS">SHA-256-Prüfsummen der Downloads</a> · <a href="https://github.com/carstenartur/Regelsuche/issues">Korrekturen und Literaturhinweise auf GitHub</a></footer>
+  <footer>
+    <a href="https://github.com/carstenartur/Regelsuche/issues">Korrekturen und Literaturhinweise auf GitHub</a>
+    <a class="screen-only" href="#anfang">Zum Seitenanfang ↑</a>
+  </footer>
 </body>
 </html>
