@@ -160,4 +160,4 @@ zitierbar. Eine neue Ausgabe erhält einen neuen Versionsnamen und aktualisierte
 verlinkt Lesefassung, Ausgabe und Nachweise zusammen. Softwareversuche verbleiben
 bei ihrem Protokoll unter `docs/research/` und werden von hier aus verlinkt.
 
-Vor der Veröffentlichung prüft `python3 scripts/check_research_notes.py` aus dem Projektstamm die Verweise und Prüfsummen. Derselbe Test läuft beim Zusammenstellen der Website.
+Vor der Veröffentlichung prüft `mvn -pl maven-build-contract -Dtest=MavenResearchNotesContractTest test` aus dem Projektstamm die Verweise und Prüfsummen. Derselbe Test läuft beim Zusammenstellen der Website.
