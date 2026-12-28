@@ -1,0 +1,831 @@
+<!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Untergrenzen für den Durchmesser zulässiger Tupel mit Rangbedingungen und gekoppelten Randblöcken</title><style>
+*{box-sizing:border-box}
+body{margin:0;color:#142d3c;background:white;font:18px/1.53 Georgia,"Liberation Serif",serif}
+main,nav,footer{max-width:48rem;margin:auto;padding:1rem}
+nav,footer,.label,h1,h2,h3,th{font-family:Arial,"Liberation Sans",sans-serif}
+nav,footer{font-size:.89em;background:#edf5f5}
+a{color:#00635e;text-decoration-thickness:1px;text-underline-offset:2px}
+.label{margin-top:1.6em;font-size:.74em;font-weight:700;letter-spacing:.13em;color:#00635e;border-top:4px solid;padding-top:1em}
+h1{font-size:2.08em;letter-spacing:-.03em;line-height:1.1;margin:.6em 0}
+h1+p{color:#526372;font-size:.93em}
+h2,h3{line-height:1.24;break-after:avoid;margin:1.5em 0 .45em}
+h2{font-size:1.26em}h3{font-size:1.04em;color:#00635e}
+p{margin:.65em 0;orphans:3;widows:3}
+table{width:100%;margin:1em 0;border-collapse:collapse;font-size:.90em;font-variant-numeric:tabular-nums}
+th,td{border-bottom:1px solid #c8d9dc;padding:.27em .58em}
+th{background:#153b4d;color:white;font-size:.92em}
+tr:nth-child(even){background:#eff6f6}
+tr,li,pre,.equation,.short{break-inside:avoid}
+pre{line-height:1.34;padding:.8em;border-left:3px solid #008179;background:#f1f5f7;overflow:auto}
+code{font: .84em "Liberation Mono",monospace}
+pre code{font-size:.78em}
+.equation{text-align:center;overflow:auto;padding:.55em 0}
+math{font-size:1.07em}
+@media screen and (max-width:670px){body{font-size:16px}h1{font-size:1.7em}table{display:block;overflow:auto}p,li{overflow-wrap:anywhere}}
+@media print{
+nav,footer{display:none}main{padding:0;margin:0;max-width:none}
+body{font-size:11.2pt;line-height:1.38;-webkit-print-color-adjust:exact}
+.label{margin:0}h1{font-size:22pt}h2{font-size:14pt;margin-top:1.1em}
+pre{font-size:10.45pt;white-space:pre-wrap;overflow:visible}
+td,th{padding:.2em .48em}table{font-size:10pt}a{text-decoration:none}
+.equation{overflow:visible}
+h2.appendix{break-before:page}
+.katex{font-size:1.04em}
+}</style></head><body><nav><a href="../index.html">Übersicht</a> · <a hreflang="en" href="diameters.html">English</a> · <a href="diameters-2026-12-28-v1-de.pdf">PDF</a> · <a href="diameters-de.md">Markdown</a> · <a href="../evidence-2026-12-28-v1.zip">Prüfdateien</a></nav><main><div class="label">REGELSUCHE &nbsp; / &nbsp; ENDLICHE SIEBE &nbsp; / &nbsp; 03</div><h1>Untergrenzen für den Durchmesser zulässiger Tupel mit Rangbedingungen und gekoppelten Randblöcken</h1>
+<p><em>Regelsuche · Forschungsnotiz 3 · Rechnerischer Preprint zur Begutachtung · 28. Dezember 2026</em></p>
+<h2>Zusammenfassung</h2>
+<p>Sei <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>H</mi><mo stretchy="false">(</mo><mi>k</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">H(k)</annotation></semantics></math></span> der kleinste Durchmesser einer zulässigen Menge aus <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>k</mi></mrow><annotation encoding="application/x-tex">k</annotation></semantics></math></span> verschiedenen ganzen Zahlen. Aus veröffentlichten Untergrenzen für kleinere Mengen leiten wir <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>H</mi><mo stretchy="false">(</mo><mn>632</mn><mo stretchy="false">)</mo><mo>≥</mo><mn>4278</mn></mrow><annotation encoding="application/x-tex">H(632)\ge4278</annotation></semantics></math></span> und <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>H</mi><mo stretchy="false">(</mo><mn>1000</mn><mo stretchy="false">)</mo><mo>≥</mo><mn>6818</mn></mrow><annotation encoding="application/x-tex">H(1000)\ge6818</annotation></semantics></math></span> ab. Bei 632 schließen wir die Gleichheit in einer bekannten additiven Schranke aus, weil zwei disjunkte optimale Blöcke von je 248 Punkten dieselben Restklassen auslassen müssen. Bei 1000 schreiben wir untere Rangschranken in einem Primzahlsieb fort. Hinzu kommen 55 Verbesserungen zwischen 344 und 400 gegenüber einer festgelegten Referenztabelle. Ein Vergleichssieb bis 13 erreicht 40 dieser 55 Werte. Lean prüft alle 57 relativen Schranken und verwendet bei 632 ein eigenständiges Rangargument.</p>
+<h2>1. Definitionen, Voraussetzungen und Vergleich</h2>
+<p>Eine Menge <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>X</mi></mrow><annotation encoding="application/x-tex">X</annotation></semantics></math></span> ganzer Zahlen ist zulässig, wenn sie modulo jeder Primzahl <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi></mrow><annotation encoding="application/x-tex">p</annotation></semantics></math></span> mindestens eine Klasse auslässt. Ihr Durchmesser ist <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>max</mi><mo>⁡</mo><mi>X</mi><mo>−</mo><mi>min</mi><mo>⁡</mo><mi>X</mi></mrow><annotation encoding="application/x-tex">\max X-\min X</annotation></semantics></math></span>. Wir verschieben eine mögliche Lösung zu <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0</mn><mo>=</mo><msub><mi>x</mi><mn>0</mn></msub><mo>&lt;</mo><msub><mi>x</mi><mn>1</mn></msub><mo>&lt;</mo><mo>⋯</mo><mo>&lt;</mo><msub><mi>x</mi><mrow><mi>k</mi><mo>−</mo><mn>1</mn></mrow></msub></mrow><annotation encoding="application/x-tex">0=x_0&lt;x_1&lt;\cdots&lt;x_{k-1}</annotation></semantics></math></span>. Da modulo 2 eine Klasse frei bleibt, sind alle Einträge gerade. Jede Teilmenge ist wiederum zulässig.</p>
+<p>Sei <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>B</mi><mi>j</mi></msub></mrow><annotation encoding="application/x-tex">B_j</annotation></semantics></math></span> eine übernommene Untergrenze für <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>H</mi><mo stretchy="false">(</mo><mi>j</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">H(j)</annotation></semantics></math></span>. Dann gilt</p>
+<div class="equation"><span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mtable width="100%"><mtr><mtd width="50%"></mtd><mtd><mrow><msub><mi>x</mi><mrow><mi>i</mi><mo>+</mo><mi>j</mi><mo>−</mo><mn>1</mn></mrow></msub><mo>≥</mo><msub><mi>x</mi><mi>i</mi></msub><mo>+</mo><msub><mi>B</mi><mi>j</mi></msub><mspace width="2em"/><mo stretchy="false">(</mo><mn>0</mn><mo>≤</mo><mi>i</mi><mo>≤</mo><mi>k</mi><mo>−</mo><mi>j</mi><mo stretchy="false">)</mo><mi mathvariant="normal">.</mi></mrow></mtd><mtd width="50%"></mtd><mtd><mtext>(1)</mtext></mtd></mtr></mtable><annotation encoding="application/x-tex">x_{i+j-1}\ge x_i+B_j \qquad(0\le i\le k-j). \tag{1}</annotation></semantics></math></span></div>
+<p>Wir verwenden die tabellierten Durchmesser bis 342 [1,2] ausschließlich als Untergrenzen sowie die veröffentlichten Abschätzungen für 343, 370 und 385 [3,4]. Besonders wichtig sind die folgenden Werte.</p>
+<table class="short">
+<thead>
+<tr>
+<th><span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>j</mi></mrow><annotation encoding="application/x-tex">j</annotation></semantics></math></span></th>
+<th style="text-align:right">248</th>
+<th style="text-align:right">338</th>
+<th style="text-align:right">341</th>
+<th style="text-align:right">342</th>
+<th style="text-align:right">343</th>
+<th style="text-align:right">370</th>
+<th style="text-align:right">385</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>B</mi><mi>j</mi></msub></mrow><annotation encoding="application/x-tex">B_j</annotation></semantics></math></span></td>
+<td style="text-align:right">1620</td>
+<td style="text-align:right">2298</td>
+<td style="text-align:right">2322</td>
+<td style="text-align:right">2328</td>
+<td style="text-align:right">2334</td>
+<td style="text-align:right">2530</td>
+<td style="text-align:right">2656</td>
+</tr>
+</tbody>
+</table>
+<p>Die historischen Ausschlussrechnungen hinter den Eingangsgrößen werden hier nicht wiederholt. Jeder Nachweis benennt seine Eingaben. Keine neue Ergebniszeile setzt eine andere neue Zeile voraus.</p>
+<p><strong>Satz 1 unter den angegebenen Voraussetzungen.</strong> Es gelten die Schranken in Anhang A sowie die beiden Untergrenzen der letzten Spalte.</p>
+<table class="short">
+<thead>
+<tr>
+<th style="text-align:right"><span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>k</mi></mrow><annotation encoding="application/x-tex">k</annotation></semantics></math></span></th>
+<th style="text-align:right">Untergrenze [4]</th>
+<th style="text-align:right">Obergrenze [1]</th>
+<th style="text-align:right">Neue Untergrenze</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:right">632</td>
+<td style="text-align:right">4276</td>
+<td style="text-align:right">4680</td>
+<td style="text-align:right"><strong>4278</strong></td>
+</tr>
+<tr>
+<td style="text-align:right">1000</td>
+<td style="text-align:right">6810</td>
+<td style="text-align:right">7802</td>
+<td style="text-align:right"><strong>6818</strong></td>
+</tr>
+</tbody>
+</table>
+<p>Der festgehaltene Stand von [1] enthält 404 Größen. Je Größe vergleichen wir die stärkste verzeichnete Untergrenze und die stärkste Obergrenze getrennt. Bei 57 der 63 Größen mit verschiedenen Grenzen steigt die Untergrenze. Unverändert bleiben 343, 370, 385, 1783, 2000 und 5000. Die Obergrenzen bleiben bestehen.</p>
+<p><strong>Vorarbeiten.</strong> In den Polymath-Diskussionen von 2013 finden sich Partitionsschranken durch dynamische Programmierung [3,5]. Abschnitt 3.9.2 von Polymath8a [4] kombiniert ein Vorsieb mit der Minimierung über geordnete Partitionen und nennt beide Vergleichswerte aus Satz 1. Wir formulieren diese Idee mit Rängen. Die Verbesserungen gegenüber [1] begründen keinen Prioritätsanspruch für die Methode.</p>
+<h2>2. Fortschreibung und Zertifikate</h2>
+<p>Bei fest gewählten ausgelassenen Klassen enthalte <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>S</mi></mrow><annotation encoding="application/x-tex">S</annotation></semantics></math></span> die noch verfügbaren Positionen im Fenster <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">[</mo><mn>0</mn><mo separator="true">,</mo><mi>D</mi><mo stretchy="false">]</mo></mrow><annotation encoding="application/x-tex">[0,D]</annotation></semantics></math></span>. Wir bezeichnen das kleinste Element von <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>S</mi></mrow><annotation encoding="application/x-tex">S</annotation></semantics></math></span> ab <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>t</mi></mrow><annotation encoding="application/x-tex">t</annotation></semantics></math></span> mit <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>N</mi><mi>S</mi></msub><mo stretchy="false">(</mo><mi>t</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">N_S(t)</annotation></semantics></math></span> und setzen es bei leerer Auswahl auf <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>+</mo><mi mathvariant="normal">∞</mi></mrow><annotation encoding="application/x-tex">+\infty</annotation></semantics></math></span>. Wir verlangen <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0</mn><mo>∈</mo><mi>S</mi></mrow><annotation encoding="application/x-tex">0\in S</annotation></semantics></math></span>. Unter Einschluss von <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>B</mi><mn>2</mn></msub><mo>=</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">B_2=2</annotation></semantics></math></span> setzen wir <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>y</mi><mn>0</mn></msub><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">y_0=0</annotation></semantics></math></span> und berechnen</p>
+<div class="equation"><span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mtable width="100%"><mtr><mtd width="50%"></mtd><mtd><mrow><msub><mi>y</mi><mi>i</mi></msub><mo>=</mo><msub><mi>N</mi><mi>S</mi></msub><mrow><mo fence="true">(</mo><munder><mrow><mi>max</mi><mo>⁡</mo></mrow><mstyle scriptlevel="1"><mtable rowspacing="0.1em" columnalign="center" columnspacing="1em"><mtr><mtd><mstyle scriptlevel="1" displaystyle="false"><mrow><mn>2</mn><mo>≤</mo><mi>j</mi><mo>≤</mo><mi>i</mi><mo>+</mo><mn>1</mn></mrow></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="1" displaystyle="false"><mrow><mi>j</mi><mtext> verwendet</mtext></mrow></mstyle></mtd></mtr></mtable></mstyle></munder><mo stretchy="false">(</mo><msub><mi>y</mi><mrow><mi>i</mi><mo>−</mo><mi>j</mi><mo>+</mo><mn>1</mn></mrow></msub><mo>+</mo><msub><mi>B</mi><mi>j</mi></msub><mo stretchy="false">)</mo><mo fence="true">)</mo></mrow><mi mathvariant="normal">.</mi></mrow></mtd><mtd width="50%"></mtd><mtd><mtext>(2)</mtext></mtd></mtr></mtable><annotation encoding="application/x-tex">y_i=N_S\left(\max_{\substack{2\le j\le i+1\\j\text{ verwendet}}}
+                    (y_{i-j+1}+B_j)\right). \tag{2}</annotation></semantics></math></span></div>
+<p><strong>Lemma 2.</strong> Für jede Belegung in <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>S</mi></mrow><annotation encoding="application/x-tex">S</annotation></semantics></math></span>, die (1) erfüllt, gilt <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>x</mi><mi>i</mi></msub><mo>≥</mo><msub><mi>y</mi><mi>i</mi></msub></mrow><annotation encoding="application/x-tex">x_i\ge y_i</annotation></semantics></math></span> bei jedem Rang.</p>
+<p><strong>Beweis.</strong> Bei null gilt die Behauptung. Bei jedem weiteren Rang liefern (1) und die früheren Ungleichungen mindestens das angegebene Maximum. Da <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>x</mi><mi>i</mi></msub></mrow><annotation encoding="application/x-tex">x_i</annotation></semantics></math></span> verfügbar ist, liegt es mindestens an der ersten verfügbaren Position ab dieser Schwelle. <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">□</mi></mrow><annotation encoding="application/x-tex">\square</annotation></semantics></math></span></p>
+<p>Passt ein Rang nicht mehr ins Fenster, darf die Rechnung abbrechen. Weitere Ausschlüsse verkleinern die Auswahl. Für das Produkt <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>W</mi></mrow><annotation encoding="application/x-tex">W</annotation></semantics></math></span> aufeinanderfolgender Primzahlen ab 2 stellt der chinesische Restsatz eine ausgelassene Klasse je Primzahl durch eine Verschiebung <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>a</mi></mrow><annotation encoding="application/x-tex">a</annotation></semantics></math></span> dar. Im Fenster ist <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>S</mi><mo>=</mo><mo stretchy="false">{</mo><mi>t</mi><mo>:</mo><mi>gcd</mi><mo>⁡</mo><mo stretchy="false">(</mo><mi>a</mi><mo>+</mo><mi>t</mi><mo separator="true">,</mo><mi>W</mi><mo stretchy="false">)</mo><mo>=</mo><mn>1</mn><mo stretchy="false">}</mo></mrow><annotation encoding="application/x-tex">S=\{t:\gcd(a+t,W)=1\}</annotation></semantics></math></span>. Wegen des Nullpunkts gilt <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>gcd</mi><mo>⁡</mo><mo stretchy="false">(</mo><mi>a</mi><mo separator="true">,</mo><mi>W</mi><mo stretchy="false">)</mo><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">\gcd(a,W)=1</annotation></semantics></math></span>. Beim Hinzufügen von <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi></mrow><annotation encoding="application/x-tex">p</annotation></semantics></math></span> prüfen wir alle Fortsetzungen <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>a</mi><mo>+</mo><mi>c</mi><mi>W</mi></mrow><annotation encoding="application/x-tex">a+cW</annotation></semantics></math></span> mit <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0</mn><mo>≤</mo><mi>c</mi><mo>&lt;</mo><mi>p</mi></mrow><annotation encoding="application/x-tex">0\le c&lt;p</annotation></semantics></math></span> außer der durch <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi></mrow><annotation encoding="application/x-tex">p</annotation></semantics></math></span> teilbaren. Mehrere freie Klassen können zu Doppelzählungen führen, aber keine Lösung geht verloren.</p>
+<p><strong>Kurze Zertifikate.</strong> Zum Widerspruch genügt je benutztem Rang ein Vorgänger. Bei einem Sprung <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>s</mi></mrow><annotation encoding="application/x-tex">s</annotation></semantics></math></span> addieren wir <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>B</mi><mrow><mi>s</mi><mo>+</mo><mn>1</mn></mrow></msub></mrow><annotation encoding="application/x-tex">B_{s+1}</annotation></semantics></math></span> und rücken zur nächsten verfügbaren Position vor. Die Induktion aus Lemma 2 gilt entlang dieses Weges auch ohne Maximierung. Ein innerer Knoten wählt eine Primzahl und hat je möglicher ausgelassener Klasse außer null ein Kind. Schließen alle Kinder den Durchmesser aus, so auch der Elternknoten. Die Nullklasse ist durch den Ursprung belegt.</p>
+<p><a href="../lean/RankBounds.lean">RankBounds.lean</a> beweist diese Regel für beliebige Pfaddaten. Jedes Blatt prüft, dass alle Ränge unter <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>k</mi></mrow><annotation encoding="application/x-tex">k</annotation></semantics></math></span> bleiben und die letzte Untergrenze <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>D</mi><mo>+</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">D+2</annotation></semantics></math></span> erreicht. Der begrenzte Vorschub kann früh enden und die Schranke damit nur abschwächen. Die Erzeugung der Zertifikate und die Wahl der Verzweigungsprimzahl sind für die Korrektheit unerheblich. Ein offener Zweig lässt die Prüfung scheitern. Die Lean-Voraussetzung <code>Placement</code> umfasst (1), Normierung, Parität und ausgelassene Klassen der aufgeführten Primzahlen. Sie folgt aus Zulässigkeit und den übernommenen Schranken.</p>
+<h2>3. Zwei optimale Blöcke bei 632</h2>
+<p>Die bekannte Zerlegung [4] nutzt <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>248</mn><mo>+</mo><mn>385</mn><mo>−</mo><mn>1</mn><mo>=</mo><mn>632</mn></mrow><annotation encoding="application/x-tex">248+385-1=632</annotation></semantics></math></span> und <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1620</mn><mo>+</mo><mn>2656</mn><mo>=</mo><mn>4276</mn></mrow><annotation encoding="application/x-tex">1620+2656=4276</annotation></semantics></math></span>. Angenommen, eine Lösung passt in <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">[</mo><mn>0</mn><mo separator="true">,</mo><mn>4276</mn><mo stretchy="false">]</mo></mrow><annotation encoding="application/x-tex">[0,4276]</annotation></semantics></math></span>. Wir wenden (1) auf einen Block von 248 und einen direkt anschließenden Block von 385 Punkten mit gemeinsamem Endpunkt an und vertauschen dann die Größen. Beide Ungleichungen jeder Zerlegung müssen Gleichheiten sein. Daher gilt</p>
+<div class="equation"><span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mtable width="100%"><mtr><mtd width="50%"></mtd><mtd><mrow><msub><mi>x</mi><mn>0</mn></msub><mo>=</mo><mn>0</mn><mo separator="true">,</mo><mspace width="2em"/><msub><mi>x</mi><mn>247</mn></msub><mo>=</mo><mn>1620</mn><mo separator="true">,</mo><mspace width="2em"/><msub><mi>x</mi><mn>384</mn></msub><mo>=</mo><mn>2656</mn><mo separator="true">,</mo><mspace width="2em"/><msub><mi>x</mi><mn>631</mn></msub><mo>=</mo><mn>4276.</mn></mrow></mtd><mtd width="50%"></mtd><mtd><mtext>(3)</mtext></mtd></mtr></mtable><annotation encoding="application/x-tex">x_0=0,\qquad x_{247}=1620,\qquad x_{384}=2656,\qquad x_{631}=4276. \tag{3}</annotation></semantics></math></span></div>
+<p>In halben Einheiten <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>z</mi><mi>i</mi></msub><mo>=</mo><msub><mi>x</mi><mi>i</mi></msub><mi mathvariant="normal">/</mi><mn>2</mn></mrow><annotation encoding="application/x-tex">z_i=x_i/2</annotation></semantics></math></span> liegen jeweils genau 248 Punkte in <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">[</mo><mn>0</mn><mo separator="true">,</mo><mn>810</mn><mo stretchy="false">]</mo></mrow><annotation encoding="application/x-tex">[0,810]</annotation></semantics></math></span> und <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">[</mo><mn>1328</mn><mo separator="true">,</mo><mn>2138</mn><mo stretchy="false">]</mo></mrow><annotation encoding="application/x-tex">[1328,2138]</annotation></semantics></math></span>. Für jede ungerade Primzahl müssen beide Blöcke eine gemeinsame freie Klasse besitzen. Halbieren erhält bei ungeradem Modul die Existenz einer solchen Klasse.</p>
+<h3>3.1. Erstes Sieb</h3>
+<p>Wir wenden (2) in ursprünglichen Einheiten auf das ganze Fenster an, mit allen Eingaben bis 343 sowie 370 und 385. Die Spiegelung <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi><mo>↦</mo><mn>4276</mn><mo>−</mo><mi>x</mi></mrow><annotation encoding="application/x-tex">x\mapsto4276-x</annotation></semantics></math></span> ersetzt <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>a</mi></mrow><annotation encoding="application/x-tex">a</annotation></semantics></math></span> durch <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>−</mo><mn>4276</mn><mo>−</mo><mi>a</mi><mtext> </mtext><mo lspace="0.22em" rspace="0.22em"><mrow><mi mathvariant="normal">m</mi><mi mathvariant="normal">o</mi><mi mathvariant="normal">d</mi></mrow></mo><mtext> </mtext><mi>W</mi></mrow><annotation encoding="application/x-tex">-4276-a\bmod W</annotation></semantics></math></span>. Auch die Spiegelung einer Lösung erfüllt alle Bedingungen. Nach 17 genügt deshalb bei echten Lösungen der kleinere Vertreter jedes Spiegelpaars. Diese Reduktion nutzt den erzwungenen Endpunkt aus (3).</p>
+<table class="short">
+<thead>
+<tr>
+<th style="text-align:right">Primzahl</th>
+<th style="text-align:right">Fortsetzungen</th>
+<th style="text-align:right">Verbleibend vor möglicher Spiegelung</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:right">3</td>
+<td style="text-align:right">2</td>
+<td style="text-align:right">1</td>
+</tr>
+<tr>
+<td style="text-align:right">5</td>
+<td style="text-align:right">4</td>
+<td style="text-align:right">3</td>
+</tr>
+<tr>
+<td style="text-align:right">7</td>
+<td style="text-align:right">18</td>
+<td style="text-align:right">10</td>
+</tr>
+<tr>
+<td style="text-align:right">11</td>
+<td style="text-align:right">100</td>
+<td style="text-align:right">52</td>
+</tr>
+<tr>
+<td style="text-align:right">13</td>
+<td style="text-align:right">624</td>
+<td style="text-align:right">208</td>
+</tr>
+<tr>
+<td style="text-align:right">17</td>
+<td style="text-align:right">3328</td>
+<td style="text-align:right">994</td>
+</tr>
+<tr>
+<td style="text-align:right">19</td>
+<td style="text-align:right">8946</td>
+<td style="text-align:right">2494</td>
+</tr>
+</tbody>
+</table>
+<p>Der Schritt bei 19 beginnt mit 497 Vertretern. Die 2494 resultierenden Verschiebungen modulo 9699690 ergeben die Summe 11721714292.</p>
+<h3>3.2. Gemeinsame freie Klassen und Randbedingungen</h3>
+<p>Für jede Verschiebung ist die halbe Position <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>t</mi></mrow><annotation encoding="application/x-tex">t</annotation></semantics></math></span> verfügbar, falls <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>gcd</mi><mo>⁡</mo><mo stretchy="false">(</mo><mi>a</mi><mo>+</mo><mn>2</mn><mi>t</mi><mo separator="true">,</mo><mn>9699690</mn><mo stretchy="false">)</mo><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">\gcd(a+2t,9699690)=1</annotation></semantics></math></span>. Ab jetzt betrachten wir nur die beiden Randblöcke. Für die nächste Primzahl <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi></mrow><annotation encoding="application/x-tex">p</annotation></semantics></math></span> verzweigen wir über die gemeinsam ausgelassene Klasse <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>r</mi></mrow><annotation encoding="application/x-tex">r</annotation></semantics></math></span>. Eine Wahl scheidet aus, wenn sie einen erzwungenen Punkt entfernt oder einem Block weniger als 248 Positionen lässt. Das Weglassen der mittleren Punkte schwächt die Bedingungen nur ab.</p>
+<p>Von jedem der vier Blockenden aus sei <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>d</mi><mi>i</mi></msub></mrow><annotation encoding="application/x-tex">d_i</annotation></semantics></math></span> der Abstand der <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>i</mi></mrow><annotation encoding="application/x-tex">i</annotation></semantics></math></span>-ten verfügbaren Position nach innen mit <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>d</mi><mn>0</mn></msub><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">d_0=0</annotation></semantics></math></span>. Der <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>i</mi></mrow><annotation encoding="application/x-tex">i</annotation></semantics></math></span>-te gewählte Punkt muss Platz für <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>248</mn><mo>−</mo><mi>i</mi></mrow><annotation encoding="application/x-tex">248-i</annotation></semantics></math></span> Punkte einschließlich seiner selbst und des anderen Endpunkts lassen. Deshalb gilt</p>
+<div class="equation"><span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mtable width="100%"><mtr><mtd width="50%"></mtd><mtd><mrow><msub><mi>d</mi><mi>i</mi></msub><mo>≤</mo><msub><mi>M</mi><mi>i</mi></msub><mo>=</mo><mn>810</mn><mo>−</mo><msub><mi>B</mi><mrow><mn>248</mn><mo>−</mo><mi>i</mi></mrow></msub><mi mathvariant="normal">/</mi><mn>2.</mn></mrow></mtd><mtd width="50%"></mtd><mtd><mtext>(4)</mtext></mtd></mtr></mtable><annotation encoding="application/x-tex">d_i\le M_i=810-B_{248-i}/2. \tag{4}</annotation></semantics></math></span></div>
+<p>Das Programm prüft <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mo>≤</mo><mi>i</mi><mo>≤</mo><mn>16</mn></mrow><annotation encoding="application/x-tex">1\le i\le16</annotation></semantics></math></span>. Bei <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>d</mi><mi>i</mi></msub><mo>&gt;</mo><msub><mi>M</mi><mrow><mi>i</mi><mo>−</mo><mn>1</mn></mrow></msub></mrow><annotation encoding="application/x-tex">d_i&gt;M_{i-1}</annotation></semantics></math></span> sind die ersten <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>i</mi></mrow><annotation encoding="application/x-tex">i</annotation></semantics></math></span> verfügbaren Positionen unverzichtbar. Entfernte man eine davon, rückte der gewählte Rang <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>i</mi><mo>−</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">i-1</annotation></semantics></math></span> mindestens bis <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>d</mi><mi>i</mi></msub></mrow><annotation encoding="application/x-tex">d_i</annotation></semantics></math></span> vor. Es ist also zulässig, auch nur die Position bei <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>d</mi><mrow><mi>i</mi><mo>−</mo><mn>1</mn></mrow></msub></mrow><annotation encoding="application/x-tex">d_{i-1}</annotation></semantics></math></span> als erzwungen zu markieren. Durch Spiegelung gilt die Prüfung ebenso vom rechten Rand aus.</p>
+<p>Die Zähler beziehen sich auf die Zustände nach der angegebenen Primzahl und der Randprüfung vor der nächsten Verzweigung.</p>
+<table class="short">
+<thead>
+<tr>
+<th style="text-align:right">Letzte Primzahl</th>
+<th style="text-align:right">Zustände</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:right">19</td>
+<td style="text-align:right">2494</td>
+</tr>
+<tr>
+<td style="text-align:right">23</td>
+<td style="text-align:right">37106</td>
+</tr>
+<tr>
+<td style="text-align:right">29</td>
+<td style="text-align:right">703180</td>
+</tr>
+<tr>
+<td style="text-align:right">31</td>
+<td style="text-align:right">7536119</td>
+</tr>
+<tr>
+<td style="text-align:right">37</td>
+<td style="text-align:right">672416</td>
+</tr>
+<tr>
+<td style="text-align:right">41</td>
+<td style="text-align:right">337</td>
+</tr>
+<tr>
+<td style="text-align:right">43</td>
+<td style="text-align:right">1</td>
+</tr>
+<tr>
+<td style="text-align:right">47</td>
+<td style="text-align:right">0</td>
+</tr>
+</tbody>
+</table>
+<p>Die zweite Stufe besucht einschließlich der Fehlschläge 10 176 696 Knoten. Der einzige Zustand nach 43 hat <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>a</mi><mo>=</mo><mn>4277461</mn></mrow><annotation encoding="application/x-tex">a=4277461</annotation></semantics></math></span> und die ausgelassenen Halbklassen <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">(</mo><mn>10</mn><mo separator="true">,</mo><mn>8</mn><mo separator="true">,</mo><mn>8</mn><mo separator="true">,</mo><mn>19</mn><mo separator="true">,</mo><mn>5</mn><mo separator="true">,</mo><mn>4</mn><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">(10,8,8,19,5,4)</annotation></semantics></math></span> für <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">(</mo><mn>23</mn><mo separator="true">,</mo><mn>29</mn><mo separator="true">,</mo><mn>31</mn><mo separator="true">,</mo><mn>37</mn><mo separator="true">,</mo><mn>41</mn><mo separator="true">,</mo><mn>43</mn><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">(23,29,31,37,41,43)</annotation></semantics></math></span>. Jeder Block hat noch 249 mögliche Positionen. Jede Klasse modulo 47 kommt im ersten mindestens dreimal und im zweiten mindestens zweimal vor. Jede Auslassung hinterlässt weniger als 248 Positionen. Dieser Widerspruch und die Parität ergeben <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>H</mi><mo stretchy="false">(</mo><mn>632</mn><mo stretchy="false">)</mo><mo>≥</mo><mn>4278</mn></mrow><annotation encoding="application/x-tex">H(632)\ge4278</annotation></semantics></math></span>.</p>
+<p>Das <a href="../blocks.js">zweistufige Programm</a> protokolliert die Verschiebung, die sechs Halbklassen, beide Blockgrößen und die beiden minimalen Klassenhäufigkeiten modulo 47. Es bricht bei Abweichung von den elf Werten ab. Das <a href="../blocks.txt">Protokoll</a> erlaubt den Vergleich mit einer unabhängigen Umsetzung.</p>
+<h3>3.3. Eigenständiger Lean-Beweis aus beiden Rangrichtungen</h3>
+<p>Der vorige Nachweis bestimmt die bis 43 verbleibende Konfiguration. Für einen zweiten Beweis können wir auf diese Klassifikation verzichten. Alle Positionen einschließlich der Mitte bleiben im Spiel. Wir rechnen hier in halben Einheiten mit <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>D</mi><mo>=</mo><mn>2138</mn></mrow><annotation encoding="application/x-tex">D=2138</annotation></semantics></math></span>.</p>
+<p>Für die Rangdifferenz <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>s</mi></mrow><annotation encoding="application/x-tex">s</annotation></semantics></math></span> sei <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>C</mi><mi>s</mi></msub></mrow><annotation encoding="application/x-tex">C_s</annotation></semantics></math></span> die Summe der Eingangsgrenzen einer gewählten Zerlegung in Sprünge. Ein Sprung <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>j</mi></mrow><annotation encoding="application/x-tex">j</annotation></semantics></math></span> trägt <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>B</mi><mrow><mi>j</mi><mo>+</mo><mn>1</mn></mrow></msub><mi mathvariant="normal">/</mi><mn>2</mn></mrow><annotation encoding="application/x-tex">B_{j+1}/2</annotation></semantics></math></span> bei. Durch wiederholtes Anwenden von (1) folgt</p>
+<div class="equation"><span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><msub><mi>z</mi><mrow><mi>i</mi><mo>+</mo><mi>s</mi></mrow></msub><mo>≥</mo><msub><mi>z</mi><mi>i</mi></msub><mo>+</mo><msub><mi>C</mi><mi>s</mi></msub><mi mathvariant="normal">.</mi></mrow><annotation encoding="application/x-tex">z_{i+s}\ge z_i+C_s .</annotation></semantics></math></span></div>
+<p>Ausgehend von <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>C</mi><mn>0</mn></msub><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">C_0=0</annotation></semantics></math></span> gibt eine Tabelle für jedes positive <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>s</mi></mrow><annotation encoding="application/x-tex">s</annotation></semantics></math></span> einen Schnitt <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>j</mi></mrow><annotation encoding="application/x-tex">j</annotation></semantics></math></span> an. Lean prüft <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0</mn><mo>&lt;</mo><mi>j</mi><mo>≤</mo><mi>s</mi></mrow><annotation encoding="application/x-tex">0&lt;j\le s</annotation></semantics></math></span> und <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>C</mi><mi>s</mi></msub><mo>≤</mo><msub><mi>C</mi><mrow><mi>s</mi><mo>−</mo><mi>j</mi></mrow></msub><mo>+</mo><msub><mi>B</mi><mrow><mi>j</mi><mo>+</mo><mn>1</mn></mrow></msub><mi mathvariant="normal">/</mi><mn>2</mn></mrow><annotation encoding="application/x-tex">C_s\le C_{s-j}+B_{j+1}/2</annotation></semantics></math></span>. Die Zerlegungen müssen die Summe nicht maximieren.</p>
+<p>Die bisher ausgelassenen Klassen sperren die Menge <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>M</mi></mrow><annotation encoding="application/x-tex">M</annotation></semantics></math></span>. Wir bilden für Rang <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>i</mi></mrow><annotation encoding="application/x-tex">i</annotation></semantics></math></span> das Maximum aus <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>C</mi><mi>i</mi></msub></mrow><annotation encoding="application/x-tex">C_i</annotation></semantics></math></span>, der vorigen Schranke plus eins für <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>i</mi><mo>&gt;</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">i&gt;0</annotation></semantics></math></span> und <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>L</mi><mi>j</mi></msub><mo>+</mo><msub><mi>C</mi><mrow><mi>i</mi><mo>−</mo><mi>j</mi></mrow></msub></mrow><annotation encoding="application/x-tex">L_j+C_{i-j}</annotation></semantics></math></span> für ausgewählte Vorgänger <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>j</mi><mo>&lt;</mo><mi>i</mi></mrow><annotation encoding="application/x-tex">j&lt;i</annotation></semantics></math></span>. Der Vorschub zur ersten Position außerhalb von <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>M</mi></mrow><annotation encoding="application/x-tex">M</annotation></semantics></math></span> ergibt <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>L</mi><mi>i</mi></msub></mrow><annotation encoding="application/x-tex">L_i</annotation></semantics></math></span>. Auch ein vorzeitiges Ende des begrenzten Vorschubs erhält die Gültigkeit. Bei <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>L</mi><mi>i</mi></msub><mo>+</mo><msub><mi>C</mi><mrow><mn>631</mn><mo>−</mo><mi>i</mi></mrow></msub><mo>&gt;</mo><mi>D</mi></mrow><annotation encoding="application/x-tex">L_i+C_{631-i}&gt;D</annotation></semantics></math></span> ist der Zweig unmöglich.</p>
+<p>Die Rechnung für die gespiegelten Positionen <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>D</mi><mo>−</mo><msub><mi>z</mi><mrow><mn>631</mn><mo>−</mo><mi>i</mi></mrow></msub></mrow><annotation encoding="application/x-tex">D-z_{631-i}</annotation></semantics></math></span> mit gespiegelter Sperrmenge ergibt <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>R</mi><mi>i</mi></msub></mrow><annotation encoding="application/x-tex">R_i</annotation></semantics></math></span>. Zusammen gilt</p>
+<div class="equation"><span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><msub><mi>L</mi><mi>i</mi></msub><mo>≤</mo><msub><mi>z</mi><mi>i</mi></msub><mo>≤</mo><mi>D</mi><mo>−</mo><msub><mi>R</mi><mrow><mn>631</mn><mo>−</mo><mi>i</mi></mrow></msub><mi mathvariant="normal">.</mi></mrow><annotation encoding="application/x-tex">L_i \le z_i \le D-R_{631-i}.</annotation></semantics></math></span></div>
+<p>Insbesondere erzwingt <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>L</mi><mi>i</mi></msub><mo>+</mo><msub><mi>R</mi><mrow><mn>631</mn><mo>−</mo><mi>i</mi></mrow></msub><mo>=</mo><mi>D</mi></mrow><annotation encoding="application/x-tex">L_i+R_{631-i}=D</annotation></semantics></math></span> die Position <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>L</mi><mi>i</mi></msub></mrow><annotation encoding="application/x-tex">L_i</annotation></semantics></math></span>. Die auszulassende Klasse einer weiteren Primzahl <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi></mrow><annotation encoding="application/x-tex">p</annotation></semantics></math></span> darf keine erzwungene Position enthalten. Sind alle Klassen belegt, scheidet der Zweig aus. Andernfalls prüfen wir jede noch mögliche freie Klasse. Die erzwungenen Reste dürfen die Reihenfolge der Primzahlen bestimmen. Unzureichende Rekursionstiefe oder ein widerspruchsfreier Zweig ohne weitere Primzahl führen zum Scheitern des Nachweises.</p>
+<p>Die Korrektheit folgt durch Induktion über die verbleibende Tiefe. In einem hypothetischen zulässigen Tupel gibt es eine freie Klasse für die gewählte Primzahl. Sie übersteht die Prüfung der erzwungenen Positionen, und ihr Ausschluss erhält jeden Tupelpunkt. Das zugehörige Kind könnte daher nicht ausgeschlossen worden sein. Zu Beginn ist die Sperrmenge leer. Die vollständige endliche Rechnung liefert den Widerspruch.</p>
+<p>Die <a href="../lean/Sieve632.lean">Lean-Suche</a> nutzt 1576 zusätzliche Vorgängerpaare. Der <a href="../lean/Bridge632.lean">Normierungsbeweis</a> zeigt Parität, Erhaltung freier Klassen und die Schranken für aufeinanderfolgende Teiltupel. Der <a href="../lean/Blocks632.lean">abschließende Satz</a> verbindet diese Ergebnisse. Seine Voraussetzung <code>Historical</code> betrifft die positiven Einträge der Eingabetabelle für Größen bis 385. Die frühere Voraussetzung <code>Classification</code> entfällt. Die <a href="../audit632.js">JavaScript-Kontrolle</a> rekonstruiert die Tabellen und besucht 644 947 Knoten, darunter 132 905 mit mindestens einem Kind. Ihre Zähler gehen nicht in den Beweis ein.</p>
+<h2>4. Fortschreibung bis 1000 Punkte</h2>
+<p>Für <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>k</mi><mo>=</mo><mn>1000</mn></mrow><annotation encoding="application/x-tex">k=1000</annotation></semantics></math></span> setzen wir <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>D</mi><mo>=</mo><mn>6816</mn></mrow><annotation encoding="application/x-tex">D=6816</annotation></semantics></math></span> und verwenden die 68 in <a href="../wheel.js">wheel.js</a> aufgeführten Werte aus Abschnitt 1. Diese reduzierte Auswahl erleichtert eine getrennte Wiederholung. Weggelassene Ungleichungen können (2) nur abschwächen.</p>
+<table class="short">
+<thead>
+<tr>
+<th style="text-align:right">Primzahl</th>
+<th style="text-align:right">Fortsetzungen</th>
+<th style="text-align:right">Erfüllen (2)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:right">3</td>
+<td style="text-align:right">2</td>
+<td style="text-align:right">2</td>
+</tr>
+<tr>
+<td style="text-align:right">5</td>
+<td style="text-align:right">8</td>
+<td style="text-align:right">8</td>
+</tr>
+<tr>
+<td style="text-align:right">7</td>
+<td style="text-align:right">48</td>
+<td style="text-align:right">37</td>
+</tr>
+<tr>
+<td style="text-align:right">11</td>
+<td style="text-align:right">370</td>
+<td style="text-align:right">134</td>
+</tr>
+<tr>
+<td style="text-align:right">13</td>
+<td style="text-align:right">1608</td>
+<td style="text-align:right">243</td>
+</tr>
+<tr>
+<td style="text-align:right">17</td>
+<td style="text-align:right">3888</td>
+<td style="text-align:right">352</td>
+</tr>
+<tr>
+<td style="text-align:right">19</td>
+<td style="text-align:right">6336</td>
+<td style="text-align:right">262</td>
+</tr>
+<tr>
+<td style="text-align:right">23</td>
+<td style="text-align:right">5764</td>
+<td style="text-align:right">46</td>
+</tr>
+<tr>
+<td style="text-align:right">29</td>
+<td style="text-align:right">1288</td>
+<td style="text-align:right">0</td>
+</tr>
+</tbody>
+</table>
+<p>Alle <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>46</mn><mo>⋅</mo><mn>28</mn></mrow><annotation encoding="application/x-tex">46\cdot28</annotation></semantics></math></span> Fortsetzungen des letzten Schritts scheitern. Nach Lemma 2 existiert keine solche Lösung. Also gilt <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>H</mi><mo stretchy="false">(</mo><mn>1000</mn><mo stretchy="false">)</mo><mo>≥</mo><mn>6818</mn></mrow><annotation encoding="application/x-tex">H(1000)\ge6818</annotation></semantics></math></span>. Das Lean-Zertifikat verzweigt direkt über Klassen und benötigt keine großen Verschiebungen. Seine 12 376 gespeicherten Zeilen nutzen gemeinsame Teilbeweise mehrfach.</p>
+<h2>5. Die 55 kleineren Fälle</h2>
+<p>Die <a href="../bounds.js">Randrechnung</a> verwendet neben dem geraden Abstand nur die sechs Eingaben <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>j</mi><mo>=</mo><mn>338</mn><mo separator="true">,</mo><mn>341</mn><mo separator="true">,</mo><mn>342</mn><mo separator="true">,</mo><mn>343</mn><mo separator="true">,</mo><mn>370</mn><mo separator="true">,</mo><mn>385</mn></mrow><annotation encoding="application/x-tex">j=338,341,342,343,370,385</annotation></semantics></math></span>, soweit <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>j</mi><mo>≤</mo><mi>k</mi></mrow><annotation encoding="application/x-tex">j\le k</annotation></semantics></math></span>. Seien <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>L</mi><mi>i</mi></msub></mrow><annotation encoding="application/x-tex">L_i</annotation></semantics></math></span> und <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>R</mi><mi>i</mi></msub></mrow><annotation encoding="application/x-tex">R_i</annotation></semantics></math></span> die bei null beginnend gezählten Abstände verfügbarer Positionen vom linken bzw. rechten Rand von <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">[</mo><mn>0</mn><mo separator="true">,</mo><mi>D</mi><mo stretchy="false">]</mo></mrow><annotation encoding="application/x-tex">[0,D]</annotation></semantics></math></span>. Der rechte Fensterrand muss nicht belegt sein. Für <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>i</mi><mo>+</mo><mi>t</mi><mo>=</mo><mi>k</mi><mo>−</mo><mi>j</mi></mrow><annotation encoding="application/x-tex">i+t=k-j</annotation></semantics></math></span> verlangt (1)</p>
+<div class="equation"><span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mtable width="100%"><mtr><mtd width="50%"></mtd><mtd><mrow><msub><mi>L</mi><mi>i</mi></msub><mo>+</mo><msub><mi>R</mi><mi>t</mi></msub><mo>≤</mo><mi>D</mi><mo>−</mo><msub><mi>B</mi><mi>j</mi></msub><mi mathvariant="normal">.</mi></mrow></mtd><mtd width="50%"></mtd><mtd><mtext>(5)</mtext></mtd></mtr></mtable><annotation encoding="application/x-tex">L_i+R_t\le D-B_j. \tag{5}</annotation></semantics></math></span></div>
+<p>Es gilt nämlich <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>x</mi><mi>i</mi></msub><mo>≥</mo><msub><mi>L</mi><mi>i</mi></msub></mrow><annotation encoding="application/x-tex">x_i\ge L_i</annotation></semantics></math></span> und <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>x</mi><mrow><mi>k</mi><mo>−</mo><mn>1</mn><mo>−</mo><mi>t</mi></mrow></msub><mo>≤</mo><mi>D</mi><mo>−</mo><msub><mi>R</mi><mi>t</mi></msub></mrow><annotation encoding="application/x-tex">x_{k-1-t}\le D-R_t</annotation></semantics></math></span>. Der dazwischenliegende Block enthält einschließlich der Endpunkte <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>j</mi></mrow><annotation encoding="application/x-tex">j</annotation></semantics></math></span> Punkte. Je Seite genügen die ersten <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>k</mi><mo>−</mo><mn>338</mn><mo>+</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">k-338+1</annotation></semantics></math></span> Positionen. Sind die notwendigen Bedingungen erfüllt, wählt das Programm eine Primzahl, für die die betrachteten Positionen zusammen alle Klassen treffen. Es verzweigt über jede mögliche ausgelassene Klasse außer null und prüft erneut (5). Findet es keine solche Primzahl, bleibt der Zweig offen. Für jede Zeile aus Anhang A schließt die Rechnung das ganze Fenster bis zwei unter der behaupteten geraden Schranke aus. Die unabhängigen Lean-Pfade verwenden direkt (1).</p>
+<p><strong>Beispiel mit einer Eingabe.</strong> Für <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>k</mi><mo>=</mo><mn>400</mn></mrow><annotation encoding="application/x-tex">k=400</annotation></semantics></math></span>, <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>D</mi><mo>=</mo><mn>2728</mn></mrow><annotation encoding="application/x-tex">D=2728</annotation></semantics></math></span> genügt <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>B</mi><mn>385</mn></msub><mo>=</mo><mn>2656</mn></mrow><annotation encoding="application/x-tex">B_{385}=2656</annotation></semantics></math></span>. Die beiden Randfenster der Breite 72 müssen je 16 Punkte liefern und <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>L</mi><mi>i</mi></msub><mo>+</mo><msub><mi>R</mi><mrow><mn>15</mn><mo>−</mo><mi>i</mi></mrow></msub><mo>≤</mo><mn>72</mn></mrow><annotation encoding="application/x-tex">L_i+R_{15-i}\le72</annotation></semantics></math></span> erfüllen. Die folgende unabhängige Rechnung prüft alle 480 zu 2310 teilerfremden Verschiebungen.</p>
+<pre><code class="language-python">from math import gcd
+
+counts = [0, 0, 0, 0]
+for a in range(2310):
+    if gcd(a, 2310) != 1:
+        continue
+    L = [t for t in range(73) if gcd(a+t, 2310) == 1]
+    R = [t for t in range(73) if gcd(a+2728-t, 2310) == 1]
+    if len(L) &lt; 16:
+        counts[0] += 1
+    elif len(R) &lt; 16:
+        counts[1] += 1
+    elif any(L[i] + R[15-i] &gt; 72 for i in range(16)):
+        counts[2] += 1
+    else:
+        counts[3] += 1
+assert counts == [176, 222, 82, 0]
+</code></pre>
+<p>Jede Verschiebung scheitert. Daher gilt <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>H</mi><mo stretchy="false">(</mo><mn>400</mn><mo stretchy="false">)</mo><mo>≥</mo><mn>2730</mn></mrow><annotation encoding="application/x-tex">H(400)\ge2730</annotation></semantics></math></span>. Ein größerer Durchmesser, der diesen Test besteht, liefert noch kein zulässiges Tupel.</p>
+<h2>6. Was leistet das frühere Verfahren?</h2>
+<p>Die einfache Zerlegung <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>H</mi><mo stretchy="false">(</mo><mi>k</mi><mo stretchy="false">)</mo><mo>≥</mo><mi>H</mi><mo stretchy="false">(</mo><mn>343</mn><mo stretchy="false">)</mo><mo>+</mo><mi>H</mi><mo stretchy="false">(</mo><mi>k</mi><mo>−</mo><mn>342</mn><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">H(k)\ge H(343)+H(k-342)</annotation></semantics></math></span> verbessert 15 Einträge aus [1]. Nur bei 344 und 345 erreicht sie den vollen Wert aus Anhang A. Für einen systematischeren Vergleich berechnen wir (2) für alle teilerfremden Verschiebungen bei sechs festen Primzahlprodukten und nehmen je Größe das Minimum der Endpositionen. Jeder Lauf nutzt alle historischen Eingaben aus Abschnitt 1 ohne Übernahme verbesserter Werte anderer Größen. Die Tabelle gibt unsere Umsetzung der früheren Partitionsidee wieder. Über die von den Autoren 2013 tatsächlich tabellierten Werte sagt sie nichts aus.</p>
+<table class="short">
+<thead>
+<tr>
+<th style="text-align:right">Größte Siebprimzahl</th>
+<th style="text-align:right">Verbessert zu [1]</th>
+<th style="text-align:right">Wie Anhang A</th>
+<th style="text-align:right">Unter Anhang A</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:right">2</td>
+<td style="text-align:right">15</td>
+<td style="text-align:right">2</td>
+<td style="text-align:right">53</td>
+</tr>
+<tr>
+<td style="text-align:right">3</td>
+<td style="text-align:right">40</td>
+<td style="text-align:right">6</td>
+<td style="text-align:right">49</td>
+</tr>
+<tr>
+<td style="text-align:right">5</td>
+<td style="text-align:right">53</td>
+<td style="text-align:right">20</td>
+<td style="text-align:right">35</td>
+</tr>
+<tr>
+<td style="text-align:right">7</td>
+<td style="text-align:right">55</td>
+<td style="text-align:right">26</td>
+<td style="text-align:right">29</td>
+</tr>
+<tr>
+<td style="text-align:right">11</td>
+<td style="text-align:right">55</td>
+<td style="text-align:right">32</td>
+<td style="text-align:right">23</td>
+</tr>
+<tr>
+<td style="text-align:right">13</td>
+<td style="text-align:right">55</td>
+<td style="text-align:right">40</td>
+<td style="text-align:right">15</td>
+</tr>
+</tbody>
+</table>
+<p>Für <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>k</mi><mo>=</mo><mn>364</mn></mrow><annotation encoding="application/x-tex">k=364</annotation></semantics></math></span> stehen 2422 in der Referenztabelle, 2424 aus der Zerlegung, 2428 bis 7, 2436 bis 13 und 2442 hier. Unter den 15 Zeilen oberhalb des letzten Vergleichs hat <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>k</mi><mo>=</mo><mn>367</mn></mrow><annotation encoding="application/x-tex">k=367</annotation></semantics></math></span> mit 10 den größten Zusatzgewinn. Größere feste Siebe könnten weitere Ergebnisse erreichen. Weder der Vergleich noch die raschere Prüfung eines Zertifikats beweisen einen Laufzeitvorteil der Suche. Der Beitrag besteht in den endlichen Verbesserungen mit nachvollziehbaren Voraussetzungen und reproduzierbarer Prüfung.</p>
+<h2 class="appendix">Anhang A. Kleinere Untergrenzen</h2>
+<p>Die Spalten bis 7 und 13 stammen aus Abschnitt 6. Der Gewinn bezieht sich auf [1]. Alle Differenzen betreffen Untergrenzen. Die Eingaben 370 und 385 fehlen absichtlich.</p>
+<table>
+<thead>
+<tr>
+<th style="text-align:right"><span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>k</mi></mrow><annotation encoding="application/x-tex">k</annotation></semantics></math></span></th>
+<th style="text-align:right">[1]</th>
+<th style="text-align:right">Bis 7</th>
+<th style="text-align:right">Bis 13</th>
+<th style="text-align:right">Hier</th>
+<th style="text-align:right">Gewinn</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:right">344</td>
+<td style="text-align:right">2334</td>
+<td style="text-align:right">2336</td>
+<td style="text-align:right">2336</td>
+<td style="text-align:right">2336</td>
+<td style="text-align:right">2</td>
+</tr>
+<tr>
+<td style="text-align:right">345</td>
+<td style="text-align:right">2336</td>
+<td style="text-align:right">2340</td>
+<td style="text-align:right">2340</td>
+<td style="text-align:right">2340</td>
+<td style="text-align:right">4</td>
+</tr>
+<tr>
+<td style="text-align:right">346</td>
+<td style="text-align:right">2340</td>
+<td style="text-align:right">2344</td>
+<td style="text-align:right">2344</td>
+<td style="text-align:right">2344</td>
+<td style="text-align:right">4</td>
+</tr>
+<tr>
+<td style="text-align:right">347</td>
+<td style="text-align:right">2344</td>
+<td style="text-align:right">2350</td>
+<td style="text-align:right">2350</td>
+<td style="text-align:right">2350</td>
+<td style="text-align:right">6</td>
+</tr>
+<tr>
+<td style="text-align:right">348</td>
+<td style="text-align:right">2348</td>
+<td style="text-align:right">2354</td>
+<td style="text-align:right">2354</td>
+<td style="text-align:right">2354</td>
+<td style="text-align:right">6</td>
+</tr>
+<tr>
+<td style="text-align:right">349</td>
+<td style="text-align:right">2354</td>
+<td style="text-align:right">2358</td>
+<td style="text-align:right">2358</td>
+<td style="text-align:right">2358</td>
+<td style="text-align:right">4</td>
+</tr>
+<tr>
+<td style="text-align:right">350</td>
+<td style="text-align:right">2358</td>
+<td style="text-align:right">2364</td>
+<td style="text-align:right">2364</td>
+<td style="text-align:right">2364</td>
+<td style="text-align:right">6</td>
+</tr>
+<tr>
+<td style="text-align:right">351</td>
+<td style="text-align:right">2360</td>
+<td style="text-align:right">2366</td>
+<td style="text-align:right">2366</td>
+<td style="text-align:right">2366</td>
+<td style="text-align:right">6</td>
+</tr>
+<tr>
+<td style="text-align:right">352</td>
+<td style="text-align:right">2364</td>
+<td style="text-align:right">2370</td>
+<td style="text-align:right">2370</td>
+<td style="text-align:right">2372</td>
+<td style="text-align:right">8</td>
+</tr>
+<tr>
+<td style="text-align:right">353</td>
+<td style="text-align:right">2370</td>
+<td style="text-align:right">2376</td>
+<td style="text-align:right">2376</td>
+<td style="text-align:right">2376</td>
+<td style="text-align:right">6</td>
+</tr>
+<tr>
+<td style="text-align:right">354</td>
+<td style="text-align:right">2376</td>
+<td style="text-align:right">2380</td>
+<td style="text-align:right">2382</td>
+<td style="text-align:right">2382</td>
+<td style="text-align:right">6</td>
+</tr>
+<tr>
+<td style="text-align:right">355</td>
+<td style="text-align:right">2378</td>
+<td style="text-align:right">2386</td>
+<td style="text-align:right">2388</td>
+<td style="text-align:right">2390</td>
+<td style="text-align:right">12</td>
+</tr>
+<tr>
+<td style="text-align:right">356</td>
+<td style="text-align:right">2384</td>
+<td style="text-align:right">2390</td>
+<td style="text-align:right">2390</td>
+<td style="text-align:right">2394</td>
+<td style="text-align:right">10</td>
+</tr>
+<tr>
+<td style="text-align:right">357</td>
+<td style="text-align:right">2388</td>
+<td style="text-align:right">2396</td>
+<td style="text-align:right">2396</td>
+<td style="text-align:right">2400</td>
+<td style="text-align:right">12</td>
+</tr>
+<tr>
+<td style="text-align:right">358</td>
+<td style="text-align:right">2394</td>
+<td style="text-align:right">2400</td>
+<td style="text-align:right">2402</td>
+<td style="text-align:right">2402</td>
+<td style="text-align:right">8</td>
+</tr>
+<tr>
+<td style="text-align:right">359</td>
+<td style="text-align:right">2398</td>
+<td style="text-align:right">2402</td>
+<td style="text-align:right">2406</td>
+<td style="text-align:right">2410</td>
+<td style="text-align:right">12</td>
+</tr>
+<tr>
+<td style="text-align:right">360</td>
+<td style="text-align:right">2404</td>
+<td style="text-align:right">2406</td>
+<td style="text-align:right">2414</td>
+<td style="text-align:right">2418</td>
+<td style="text-align:right">14</td>
+</tr>
+<tr>
+<td style="text-align:right">361</td>
+<td style="text-align:right">2408</td>
+<td style="text-align:right">2414</td>
+<td style="text-align:right">2420</td>
+<td style="text-align:right">2424</td>
+<td style="text-align:right">16</td>
+</tr>
+<tr>
+<td style="text-align:right">362</td>
+<td style="text-align:right">2412</td>
+<td style="text-align:right">2418</td>
+<td style="text-align:right">2426</td>
+<td style="text-align:right">2430</td>
+<td style="text-align:right">18</td>
+</tr>
+<tr>
+<td style="text-align:right">363</td>
+<td style="text-align:right">2418</td>
+<td style="text-align:right">2424</td>
+<td style="text-align:right">2430</td>
+<td style="text-align:right">2436</td>
+<td style="text-align:right">18</td>
+</tr>
+<tr>
+<td style="text-align:right">364</td>
+<td style="text-align:right">2422</td>
+<td style="text-align:right">2428</td>
+<td style="text-align:right">2436</td>
+<td style="text-align:right">2442</td>
+<td style="text-align:right">20</td>
+</tr>
+<tr>
+<td style="text-align:right">365</td>
+<td style="text-align:right">2432</td>
+<td style="text-align:right">2434</td>
+<td style="text-align:right">2442</td>
+<td style="text-align:right">2448</td>
+<td style="text-align:right">16</td>
+</tr>
+<tr>
+<td style="text-align:right">366</td>
+<td style="text-align:right">2438</td>
+<td style="text-align:right">2440</td>
+<td style="text-align:right">2448</td>
+<td style="text-align:right">2454</td>
+<td style="text-align:right">16</td>
+</tr>
+<tr>
+<td style="text-align:right">367</td>
+<td style="text-align:right">2442</td>
+<td style="text-align:right">2444</td>
+<td style="text-align:right">2450</td>
+<td style="text-align:right">2460</td>
+<td style="text-align:right">18</td>
+</tr>
+<tr>
+<td style="text-align:right">368</td>
+<td style="text-align:right">2448</td>
+<td style="text-align:right">2450</td>
+<td style="text-align:right">2456</td>
+<td style="text-align:right">2462</td>
+<td style="text-align:right">14</td>
+</tr>
+<tr>
+<td style="text-align:right">369</td>
+<td style="text-align:right">2454</td>
+<td style="text-align:right">2456</td>
+<td style="text-align:right">2462</td>
+<td style="text-align:right">2468</td>
+<td style="text-align:right">14</td>
+</tr>
+<tr>
+<td style="text-align:right">371</td>
+<td style="text-align:right">2532</td>
+<td style="text-align:right">2534</td>
+<td style="text-align:right">2534</td>
+<td style="text-align:right">2534</td>
+<td style="text-align:right">2</td>
+</tr>
+<tr>
+<td style="text-align:right">372</td>
+<td style="text-align:right">2536</td>
+<td style="text-align:right">2538</td>
+<td style="text-align:right">2538</td>
+<td style="text-align:right">2538</td>
+<td style="text-align:right">2</td>
+</tr>
+<tr>
+<td style="text-align:right">373</td>
+<td style="text-align:right">2538</td>
+<td style="text-align:right">2544</td>
+<td style="text-align:right">2544</td>
+<td style="text-align:right">2544</td>
+<td style="text-align:right">6</td>
+</tr>
+<tr>
+<td style="text-align:right">374</td>
+<td style="text-align:right">2542</td>
+<td style="text-align:right">2546</td>
+<td style="text-align:right">2546</td>
+<td style="text-align:right">2546</td>
+<td style="text-align:right">4</td>
+</tr>
+<tr>
+<td style="text-align:right">375</td>
+<td style="text-align:right">2546</td>
+<td style="text-align:right">2550</td>
+<td style="text-align:right">2550</td>
+<td style="text-align:right">2550</td>
+<td style="text-align:right">4</td>
+</tr>
+<tr>
+<td style="text-align:right">376</td>
+<td style="text-align:right">2550</td>
+<td style="text-align:right">2554</td>
+<td style="text-align:right">2554</td>
+<td style="text-align:right">2554</td>
+<td style="text-align:right">4</td>
+</tr>
+<tr>
+<td style="text-align:right">377</td>
+<td style="text-align:right">2556</td>
+<td style="text-align:right">2560</td>
+<td style="text-align:right">2560</td>
+<td style="text-align:right">2560</td>
+<td style="text-align:right">4</td>
+</tr>
+<tr>
+<td style="text-align:right">378</td>
+<td style="text-align:right">2560</td>
+<td style="text-align:right">2564</td>
+<td style="text-align:right">2564</td>
+<td style="text-align:right">2564</td>
+<td style="text-align:right">4</td>
+</tr>
+<tr>
+<td style="text-align:right">379</td>
+<td style="text-align:right">2562</td>
+<td style="text-align:right">2568</td>
+<td style="text-align:right">2570</td>
+<td style="text-align:right">2570</td>
+<td style="text-align:right">8</td>
+</tr>
+<tr>
+<td style="text-align:right">380</td>
+<td style="text-align:right">2566</td>
+<td style="text-align:right">2574</td>
+<td style="text-align:right">2576</td>
+<td style="text-align:right">2576</td>
+<td style="text-align:right">10</td>
+</tr>
+<tr>
+<td style="text-align:right">381</td>
+<td style="text-align:right">2572</td>
+<td style="text-align:right">2576</td>
+<td style="text-align:right">2580</td>
+<td style="text-align:right">2580</td>
+<td style="text-align:right">8</td>
+</tr>
+<tr>
+<td style="text-align:right">382</td>
+<td style="text-align:right">2578</td>
+<td style="text-align:right">2580</td>
+<td style="text-align:right">2582</td>
+<td style="text-align:right">2582</td>
+<td style="text-align:right">4</td>
+</tr>
+<tr>
+<td style="text-align:right">383</td>
+<td style="text-align:right">2580</td>
+<td style="text-align:right">2586</td>
+<td style="text-align:right">2590</td>
+<td style="text-align:right">2590</td>
+<td style="text-align:right">10</td>
+</tr>
+<tr>
+<td style="text-align:right">384</td>
+<td style="text-align:right">2586</td>
+<td style="text-align:right">2590</td>
+<td style="text-align:right">2596</td>
+<td style="text-align:right">2596</td>
+<td style="text-align:right">10</td>
+</tr>
+<tr>
+<td style="text-align:right">386</td>
+<td style="text-align:right">2658</td>
+<td style="text-align:right">2660</td>
+<td style="text-align:right">2660</td>
+<td style="text-align:right">2660</td>
+<td style="text-align:right">2</td>
+</tr>
+<tr>
+<td style="text-align:right">387</td>
+<td style="text-align:right">2662</td>
+<td style="text-align:right">2664</td>
+<td style="text-align:right">2664</td>
+<td style="text-align:right">2664</td>
+<td style="text-align:right">2</td>
+</tr>
+<tr>
+<td style="text-align:right">388</td>
+<td style="text-align:right">2664</td>
+<td style="text-align:right">2670</td>
+<td style="text-align:right">2670</td>
+<td style="text-align:right">2670</td>
+<td style="text-align:right">6</td>
+</tr>
+<tr>
+<td style="text-align:right">389</td>
+<td style="text-align:right">2668</td>
+<td style="text-align:right">2672</td>
+<td style="text-align:right">2672</td>
+<td style="text-align:right">2672</td>
+<td style="text-align:right">4</td>
+</tr>
+<tr>
+<td style="text-align:right">390</td>
+<td style="text-align:right">2672</td>
+<td style="text-align:right">2676</td>
+<td style="text-align:right">2676</td>
+<td style="text-align:right">2676</td>
+<td style="text-align:right">4</td>
+</tr>
+<tr>
+<td style="text-align:right">391</td>
+<td style="text-align:right">2676</td>
+<td style="text-align:right">2680</td>
+<td style="text-align:right">2680</td>
+<td style="text-align:right">2680</td>
+<td style="text-align:right">4</td>
+</tr>
+<tr>
+<td style="text-align:right">392</td>
+<td style="text-align:right">2682</td>
+<td style="text-align:right">2686</td>
+<td style="text-align:right">2686</td>
+<td style="text-align:right">2686</td>
+<td style="text-align:right">4</td>
+</tr>
+<tr>
+<td style="text-align:right">393</td>
+<td style="text-align:right">2686</td>
+<td style="text-align:right">2690</td>
+<td style="text-align:right">2690</td>
+<td style="text-align:right">2690</td>
+<td style="text-align:right">4</td>
+</tr>
+<tr>
+<td style="text-align:right">394</td>
+<td style="text-align:right">2688</td>
+<td style="text-align:right">2696</td>
+<td style="text-align:right">2696</td>
+<td style="text-align:right">2696</td>
+<td style="text-align:right">8</td>
+</tr>
+<tr>
+<td style="text-align:right">395</td>
+<td style="text-align:right">2692</td>
+<td style="text-align:right">2700</td>
+<td style="text-align:right">2702</td>
+<td style="text-align:right">2702</td>
+<td style="text-align:right">10</td>
+</tr>
+<tr>
+<td style="text-align:right">396</td>
+<td style="text-align:right">2698</td>
+<td style="text-align:right">2702</td>
+<td style="text-align:right">2708</td>
+<td style="text-align:right">2708</td>
+<td style="text-align:right">10</td>
+</tr>
+<tr>
+<td style="text-align:right">397</td>
+<td style="text-align:right">2704</td>
+<td style="text-align:right">2706</td>
+<td style="text-align:right">2714</td>
+<td style="text-align:right">2714</td>
+<td style="text-align:right">10</td>
+</tr>
+<tr>
+<td style="text-align:right">398</td>
+<td style="text-align:right">2706</td>
+<td style="text-align:right">2708</td>
+<td style="text-align:right">2720</td>
+<td style="text-align:right">2720</td>
+<td style="text-align:right">14</td>
+</tr>
+<tr>
+<td style="text-align:right">399</td>
+<td style="text-align:right">2712</td>
+<td style="text-align:right">2718</td>
+<td style="text-align:right">2724</td>
+<td style="text-align:right">2724</td>
+<td style="text-align:right">12</td>
+</tr>
+<tr>
+<td style="text-align:right">400</td>
+<td style="text-align:right">2716</td>
+<td style="text-align:right">2720</td>
+<td style="text-align:right">2730</td>
+<td style="text-align:right">2730</td>
+<td style="text-align:right">14</td>
+</tr>
+</tbody>
+</table>
+<h2>Anhang B. Reproduktion</h2>
+<p>Im Verzeichnis der <a href="../comparison.csv">Vergleichstabelle</a> mit Node.js und Lean 4.33.1 ausführen.</p>
+<pre><code class="language-sh">node bounds.js | diff -u bounds.csv -
+node wheel.js | diff -u wheel.csv -
+node blocks.js | diff -u blocks.txt -
+node papers/controls.js | diff -u papers/controls.txt -
+node papers/audit-ranks.js
+lean lean/RankBounds.lean
+node audit632.js | diff -u audit632.txt -
+bash lean/verify632.sh
+</code></pre>
+<p>Die Skripte benötigen keine zusätzlichen Pakete. Die ersten drei berechnen die Ausschlüsse neu. Das vierte enthält die Kontrollversuche mit einer Kopie der historischen Eingaben. Ein <a href="audit-ranks.js">separater Prüfer</a> liest die konkreten Lean-Pfade und gleicht sie mit der Referenztabelle ab. Er besucht 63 260 Knoten in 56 Rangbeweisen. Die Lean-Dateien verwenden die Standardbibliothek und lokale Module. Das <a href="../lean/verify632.sh">Bauskript</a> kompiliert das Sieb unter Linux mit der passenden Lean-Toolchain. Der allgemeine Rangprüfer ist induktiv bewiesen. Die konkreten Berechnungen verwenden <code>native_decide</code> und vertrauen Compiler und Laufzeit. Für 632 leitet Lean (1) aus den historischen Untergrenzen her. In den übrigen Zeilen ist (1) Teil der Eingabevoraussetzung. Aus dem Ausschluss endlicher Durchmesser folgt keine verbesserte Obergrenze für Primzahllücken.</p>
+<h2>Literatur</h2>
+<ol>
+<li>Daniel Munro and contributors, <a href="https://github.com/daniel-munro/leaps-in-bounds/blob/9b6329b065f8f9fc5c07102e69d3ef0b98719c5e/literature/bounds/admissible-tuple.csv"><em>Leaps in Bounds</em>, admissible-tuple table</a>, Stand <code>9b6329b</code>. Einzelwerte für <a href="https://leapsinbounds.org/constants/admissible-tuple-632/">632</a> und <a href="https://leapsinbounds.org/constants/admissible-tuple-1000/">1000</a>.</li>
+<li>OEIS Foundation, <a href="https://oeis.org/A008407">A008407</a>, Durchmesser schmaler zulässiger Tupel. Historische Berechnungen von Thomas J. Engelsma und Vorgängern.</li>
+<li>Andrew V. Sutherland, <a href="https://sbseminar.wordpress.com/2013/07/02/the-quest-for-narrow-admissible-tuples/"><em>The quest for narrow admissible tuples</em></a>, 2013. Diskussion zu 343, 370 und 385.</li>
+<li>D. H. J. Polymath, <a href="https://arxiv.org/html/1402.0811v1"><em>New equidistribution estimates of Zhang type, and bounded gaps between primes</em></a>, arXiv 1402.0811v1, Abschnitt 3.9.2, insbesondere (3.6), (3.7) und die Beispiele für 632 und 1000 in Version 1.</li>
+<li><a href="https://sbseminar.wordpress.com/2013/06/05/more-narrow-admissible-sets/"><em>More narrow admissible sets</em></a>, 2013, Diskussion zur dynamischen Programmierung mit Avishay Tal und anderen.</li>
+</ol>
+<p><em>Transparenzhinweis.</em> Suche, Berechnungen, Formalisierung und Text entstanden mit erheblicher KI-Unterstützung. Eine unabhängige fachliche Begutachtung steht aus.</p>
+</main><footer><a href="../index.html">Prüfprogramme und Lean-Beweise</a> · <a href="../SHA256SUMS">SHA-256</a></footer></body></html>
