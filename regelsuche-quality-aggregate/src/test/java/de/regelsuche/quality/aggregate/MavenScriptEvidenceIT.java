@@ -88,10 +88,8 @@ class MavenScriptEvidenceIT {
             inputs.putAll(freshSnapshot(root, Path.of(relative), Instant.EPOCH));
         }
         Path domain = reports.resolve("domain-generic-qualification");
-        var runner = new DomainGenericQualificationRunner();
-        assertTrue(runner.run(domain).domainGenericClaimAuthorized());
-        assertTrue(runner.verifyRetained(domain).domainGenericClaimAuthorized());
-        runner.verifyRetainedProduct(domain);
+        Path domainRepeat = reports.resolve("domain-generic-qualification-repeat");
+        prepareDomainReplay(root, domain, domainRepeat, reactorStart, inputs);
 
         List<Map<String, Object>> commands = new ArrayList<>();
         Map<String, Object> receipt = new LinkedHashMap<>();
@@ -133,6 +131,7 @@ class MavenScriptEvidenceIT {
                 copy(worker, root.resolve(relative), "/verification/" + relative);
             }
             copy(worker, domain, "/verification/regelsuche-release/build/reports/domain-generic-qualification");
+            copy(worker, domainRepeat, "/verification/domain-generic-qualification-repeat");
             List<String> linkedDirectories = copyDocumentationLinks(worker, root);
             worker.start();
             if (!linkedDirectories.isEmpty()) {
@@ -153,6 +152,9 @@ class MavenScriptEvidenceIT {
                     "test-maven-reproduction-source.py")) {
                 command(worker, reports, commands, script, "python", "-B", "scripts/" + script);
             }
+            command(worker, reports, commands, "domain-generic-qualification-repeat",
+                "python", "-B", "scripts/verify-domain-generic-qualification.py",
+                "--evidence-root", "domain-generic-qualification-repeat");
             String release = MavenQualifiedReleaseReadinessIT.OUTPUT + "/release-readiness-";
             String qualifier = "regelsuche-release/build/reports/domain-generic-qualification/qualification-";
             command(worker, reports, commands, "capability-generation", "python", "-B", "scripts/generate-capability-status.py",
@@ -175,6 +177,18 @@ class MavenScriptEvidenceIT {
         } finally {
             writeJson(result, receipt);
         }
+    }
+
+    private static void prepareDomainReplay(Path root, Path first, Path second, Instant start,
+            Map<String, String> inputs) throws Exception {
+        var runner = new DomainGenericQualificationRunner();
+        for (Path output : List.of(first, second)) {
+            assertTrue(runner.run(output).domainGenericClaimAuthorized());
+            assertTrue(runner.verifyRetained(output).domainGenericClaimAuthorized());
+            runner.verifyRetainedProduct(output);
+            inputs.putAll(freshSnapshot(root, root.relativize(output), start));
+        }
+        MavenDomainQualificationReplay.requireIdentical(first, second);
     }
 
     static Map<String, String> finiteSequenceSnapshot(Path root, Instant start) throws Exception {

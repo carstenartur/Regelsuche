@@ -69,6 +69,36 @@ class MavenScriptEvidenceAdmissionTest {
     }
 
     @Test
+    void domainQualificationReplayRequiresDistinctCompleteByteIdenticalTrees(@TempDir Path root)
+            throws Exception {
+        Path first = Files.createDirectory(root.resolve("first"));
+        Path second = Files.createDirectory(root.resolve("second"));
+        assertThrows(IOException.class, () -> MavenDomainQualificationReplay.requireIdentical(first, second));
+        Path a = Files.write(first.resolve("report"), new byte[] {0, 1, -1});
+        Path b = Files.write(second.resolve("report"), new byte[] {0, 1, -1});
+        Files.createDirectory(first.resolve("empty"));
+        Files.createDirectory(second.resolve("empty"));
+        assertEquals(1, MavenDomainQualificationReplay.requireIdentical(first, second));
+        assertThrows(IOException.class, () -> MavenDomainQualificationReplay.requireIdentical(first, first));
+        Files.write(b, new byte[] {0, 1, 1});
+        assertThrows(IOException.class, () -> MavenDomainQualificationReplay.requireIdentical(first, second));
+        Files.delete(b);
+        assertThrows(IOException.class, () -> MavenDomainQualificationReplay.requireIdentical(first, second));
+        Files.copy(a, b);
+        Path extra = Files.createDirectory(second.resolve("extra"));
+        assertThrows(IOException.class, () -> MavenDomainQualificationReplay.requireIdentical(first, second));
+        Files.delete(extra);
+        Files.delete(b);
+        Files.createDirectory(b);
+        assertThrows(IOException.class, () -> MavenDomainQualificationReplay.requireIdentical(first, second));
+        Files.delete(b);
+        Files.createSymbolicLink(b, a);
+        assertThrows(IOException.class, () -> MavenDomainQualificationReplay.requireIdentical(first, second));
+        Path alias = Files.createSymbolicLink(root.resolve("alias"), first);
+        assertThrows(IOException.class, () -> MavenDomainQualificationReplay.requireIdentical(alias, first));
+    }
+
+    @Test
     void symlinkedEvidenceIsNeverFollowed(@TempDir Path root) throws Exception {
         Path actual = Files.createDirectories(root.resolve("actual"));
         Files.writeString(actual.resolve("report.json"), "{}");
