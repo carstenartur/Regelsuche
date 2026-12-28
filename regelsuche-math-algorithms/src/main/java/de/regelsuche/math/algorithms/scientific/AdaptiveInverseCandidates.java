@@ -13,27 +13,34 @@ import java.util.Set;
 /** Bounded inverse search with branch recovery and fit-local sufficient statistics. */
 public final class AdaptiveInverseCandidates implements EquationCandidateProvider {
     private static final long CAP = 3_000_000;
-    @Override public String id() { return dual ? "adaptive_inverse_dual_v1" : "adaptive_inverse_v1"; }
+    @Override public String id() { return nested ? "nested_phase_v1" : dual ? "adaptive_inverse_dual_v1" : "adaptive_inverse_v1"; }
     @Override public boolean requiresSingleSeries() { return true; }
     @Override public List<ScientificFormula> propose(EquationCandidateContext c) { return generate(c).proposals(); }
     @Override public Generation generate(EquationCandidateContext c) { return generate(c,c.budget().maxEvaluations()); }
     @Override public Generation generate(EquationCandidateContext c,long units) {
         return generate(c,units,EquationSearchDeadline.unlimited());
     }
-    private final boolean siblings, branches, robust, adaptive, dual;
+    private final boolean siblings, branches, robust, adaptive, dual, nested;
 
     public AdaptiveInverseCandidates() { this(true,true,true,true); }
 
     AdaptiveInverseCandidates(boolean siblings,boolean branches,boolean robust,boolean adaptive) {
-        this(siblings,branches,robust,adaptive,false);
+        this(siblings,branches,robust,adaptive,false,false);
     }
 
     /** Share the trigonometric branch allowance between wide and local anchors. */
     public static AdaptiveInverseCandidates dualAnchors() {
-        return new AdaptiveInverseCandidates(true,true,true,true,true);
+        return new AdaptiveInverseCandidates(true,true,true,true,true,false);
     }
 
-    private AdaptiveInverseCandidates(boolean siblings,boolean branches,boolean robust,boolean adaptive,boolean dual) {
+    /** Search transformed phase coordinates and refine approximate lifts in response space. */
+    public static AdaptiveInverseCandidates nestedPhase() {
+        return new AdaptiveInverseCandidates(true,true,true,true,true,true);
+    }
+
+    private AdaptiveInverseCandidates(boolean siblings,boolean branches,boolean robust,boolean adaptive,
+                                      boolean dual,boolean nested) {
+        this.nested=nested;
         this.dual=dual;
         this.siblings=siblings;
         this.branches=branches;
@@ -105,6 +112,7 @@ public final class AdaptiveInverseCandidates implements EquationCandidateProvide
                     lift(i,j);
                 }
             }
+            if (nested && spend(0)) nestedPhases(width);
             for (int j=0;j<width;j++) {
                 var u=input(j);
                 for (var f:List.of(u,u.sin(),u.cos(),u.log(),u.sqrt(),u.exp(),literal(1).divide(u),
@@ -270,6 +278,108 @@ public final class AdaptiveInverseCandidates implements EquationCandidateProvide
                 best=f;
                 bestError=score;
             }
+        }
+
+        void nestedPhases(int width) {
+            if (!spend(y.length)) return;
+            for (double value:y) if (!(Math.abs(value)<=1.01)) return;
+            // Direct coordinates already had an exact pass. Revisit only when no exact fit survived.
+            for (int mode=0;mode<7;mode++) {
+                for (int j=1;j<width;j++) for (int i=0;i<j;i++) {
+                    if (!spend(0)) return;
+                    var first=input(i);
+                    var second=input(j);
+                    if (mode==0) phasePair(first,second);
+                    else if (mode%2==1) phasePair(first,linked(second,mode));
+                    else phasePair(linked(first,mode),second);
+                }
+            }
+        }
+
+        ScientificFormula linked(ScientificFormula f,int mode) {
+            return switch((mode-1)/2) {
+                case 0 -> f.sin();
+                case 1 -> f.cos();
+                default -> f.tanh();
+            };
+        }
+
+        void phasePair(ScientificFormula f,ScientificFormula g) {
+            if (!spend(10L*N*N+N*(8L+2L*(f.operationCount()+g.operationCount())))) return;
+            double[] a=new double[N],b=new double[N];
+            double base=f.applyAsDouble(x[0]),other=g.applyAsDouble(x[0]);
+            for (int i=1;i<N;i++) {
+                a[i]=f.applyAsDouble(x[row(i)])-base;
+                b[i]=g.applyAsDouble(x[row(i)])-other;
+            }
+            Anchor wide=widest(a,b);
+            if (wide==null) return;
+            Anchor near=nearest(a,b,Math.abs(wide.det)/16);
+            for (int op=0;op<2;op++) {
+                if (near==null || near.equals(wide)) phaseGrid(f,g,wide,op,0,14,14);
+                else {
+                    phaseGrid(f,g,wide,op,3,11,11);
+                    phaseGrid(f,g,near,op,1,12,13);
+                }
+            }
+        }
+
+        void phaseGrid(ScientificFormula f,ScientificFormula g,Anchor h,int op,int first,int endM,int endN) {
+            double origin=principal(op,clamp(y[0]));
+            for (int m=first;m<endM;m++) for (int n=first;n<endN;n++) {
+                if (!spend(32)) return;
+                double p=branch(op,clamp(y[row(h.s)]),m)-origin;
+                double q=branch(op,clamp(y[row(h.t)]),n)-origin;
+                double u=(p*h.b[h.t]-q*h.b[h.s])/h.det;
+                double v=(q*h.a[h.s]-p*h.a[h.t])/h.det;
+                if (!finite(u) || !finite(v)) continue;
+                lifts++;
+                if (!plausible(h,op,origin,u,v)) continue;
+                double offset=origin-u*f.applyAsDouble(x[0])-v*g.applyAsDouble(x[0]);
+                polish(f,g,op,new double[]{offset,u,v});
+            }
+        }
+
+        boolean plausible(Anchor h,int op,double origin,double u,double v) {
+            for (int i=1;i<N;i++) {
+                if (!spend(6)) return false;
+                double z=origin+u*h.a[i]+v*h.b[i];
+                double value=op==0 ? Math.sin(z) : Math.cos(z);
+                if (!(Math.abs(value-y[row(i)])<.08)) return false;
+            }
+            return true;
+        }
+
+        void polish(ScientificFormula f,ScientificFormula g,int op,double[] c) {
+            for (int iteration=0;iteration<5;iteration++) {
+                if (!spend((55L+2L*(f.operationCount()+g.operationCount()))*y.length)) return;
+                double[][] design=new double[3][y.length];
+                double[] residual=new double[y.length];
+                double cutoff=iteration==0 ? .02 : .001;
+                for (int i=0;i<y.length;i++) {
+                    double a=f.applyAsDouble(x[i]),b=g.applyAsDouble(x[i]);
+                    double z=c[0]+c[1]*a+c[2]*b;
+                    double error=y[i]-(op==0 ? Math.sin(z) : Math.cos(z));
+                    double weight=Math.sqrt(cutoff/Math.max(cutoff,Math.abs(error)));
+                    double derivative=weight*(op==0 ? Math.cos(z) : -Math.sin(z));
+                    design[0][i]=derivative;
+                    design[1][i]=a*derivative;
+                    design[2][i]=b*derivative;
+                    residual[i]=weight*error;
+                }
+                var delta=CenteredLeastSquares.solveUncenteredFullRank(design,residual);
+                if (delta==null) return;
+                for (int j=0;j<3;j++) c[j]+=delta[j];
+                if (!Arrays.stream(c).allMatch(AdaptiveInverseCandidates::finite)) return;
+                if (Math.hypot(delta[0],Math.hypot(delta[1],delta[2]))<1e-12) break;
+            }
+            refined++;
+            var phase=affine(c,f,g);
+            accept(op==0 ? phase.sin() : phase.cos());
+        }
+
+        private static double clamp(double value) {
+            return Math.max(-1,Math.min(1,value));
         }
 
         // Three non-collinear anchors determine an affine phase once their branches are fixed.
