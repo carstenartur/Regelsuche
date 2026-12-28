@@ -190,35 +190,56 @@ public final class TaylorPlan {
         double[] rhs = new double[variables];
         for (int k = inverse ? 2 : 1; k <= order; k++) {
             for (int c = start[k]; c < start[k + 1]; c++) {
-                // Both factors have zero constant, so only completed orders
-                // below k are read. Each monomial is shared across all rows.
-                for (int m = start[2]; m < start[k + 1]; m++) {
-                    int a = left[m];
-                    int b = right[m];
-                    products[m][c] = convolution(products[a], products[b], pairs[c],
-                            offsets[c][degrees[a]], offsets[c][k - degrees[b] + 1]);
-                }
-                for (int i = 0; i < variables; i++) {
-                    double sum = 0;
-                    for (int j = inverse ? start[2] : 1; j < start[k + 1]; j++) {
-                        sum += outer[i][j] * products[j][c];
-                    }
-                    rhs[i] = -sum;
-                    if (!inverse) {
-                        result[i][c] = sum;
-                    }
-                }
+                fillProducts(products, k, c);
                 if (inverse) {
-                    for (int i = 0; i < variables; i++) {
-                        for (int j = 0; j < variables; j++) {
-                            result[i][c] += linear[i][j] * rhs[j];
-                        }
-                    }
+                    residual(outer, products, c, start[k + 1], rhs);
+                    applyInverse(linear, rhs, result, c);
+                } else {
+                    composeColumn(outer, products, c, start[k + 1], result);
                 }
             }
         }
         check(result);
         return result;
+    }
+
+    private void fillProducts(double[][] products, int k, int c) {
+        // Both factors have zero constant, so only completed orders
+        // below k are read. Each monomial is shared across all rows.
+        for (int m = start[2]; m < start[k + 1]; m++) {
+            int a = left[m];
+            int b = right[m];
+            products[m][c] = convolution(products[a], products[b], pairs[c],
+                    offsets[c][degrees[a]], offsets[c][k - degrees[b] + 1]);
+        }
+    }
+
+    private void residual(double[][] outer, double[][] products, int c, int end, double[] rhs) {
+        for (int i = 0; i < variables; i++) {
+            rhs[i] = -coefficient(outer[i], products, c, start[2], end);
+        }
+    }
+
+    private void composeColumn(double[][] outer, double[][] products, int c, int end, double[][] result) {
+        for (int i = 0; i < variables; i++) {
+            result[i][c] = coefficient(outer[i], products, c, 1, end);
+        }
+    }
+
+    private static double coefficient(double[] row, double[][] products, int c, int from, int to) {
+        double sum = 0;
+        for (int j = from; j < to; j++) {
+            sum += row[j] * products[j][c];
+        }
+        return sum;
+    }
+
+    private void applyInverse(double[][] linear, double[] rhs, double[][] result, int c) {
+        for (int i = 0; i < variables; i++) {
+            for (int j = 0; j < variables; j++) {
+                result[i][c] += linear[i][j] * rhs[j];
+            }
+        }
     }
 
     private static double convolution(double[] a, double[] b, int[] terms, int from, int to) {
