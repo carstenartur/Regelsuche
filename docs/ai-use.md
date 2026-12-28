@@ -68,3 +68,10 @@ links, not individual authorship or review claims. See the
 For related projects, the [dated cross-project AI provenance inventory](research/cross-project-ai-provenance-20261221.md) identifies concrete merged contributions and the remaining project-specific disclosure work.
 
 The [dated release-note AI provenance audit](research/release-ai-provenance-20261222.md) separates recorded Copilot contributions, shared Git ancestry, and undocumented release-specific attribution.
+
+## Dated benchmark provenance addenda / Datierte Herkunftsnachträge
+
+- [ERBench search-stage experiment (27 December 2026)](research/search-stages-20261227/README.md#nachtrag-zur-herkunft-und-evidenzgrenze--28-dezember-2026): artifact-specific attribution is undocumented; the addendum separates automated checks from independent review and records the existing CPU deadline evidence.
+- [Taylor inversion experiment (28 December 2026)](../research/benchmarks/hipparchus423/AI-PROVENANCE-2026-12-28.md): recorded AI assistance, automated verification and resource-comparison limitations are distinguished from undocumented individual contributions and independent review.
+
+These pointers were prepared with generative AI assistance. They do not change the original measurements or establish independent review.
