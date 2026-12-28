@@ -216,7 +216,7 @@ class JmhWarmupMigrationTest {
     @Test
     void mavenProofImageRetainsTheTrackedPolicyContext() throws Exception {
         String proof = Files.readString(root.resolve("Dockerfile.proof"));
-        assertTrue(proof.contains("FROM maven:3.10.0-eclipse-temurin-25-noble AS build"));
+        assertTrue(proof.contains("FROM maven:3.10.2-eclipse-temurin-25-noble AS build"));
         assertTrue(proof.contains("COPY . ."));
         assertTrue(proof.contains("-Pfull -pl app -am"));
         assertFalse(proof.contains("./gradlew"));

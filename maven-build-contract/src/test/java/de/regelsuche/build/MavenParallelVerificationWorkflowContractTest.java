@@ -32,7 +32,7 @@ import org.w3c.dom.Node;
 class MavenParallelVerificationWorkflowContractTest {
   private static final ObjectMapper YAML = new ObjectMapper(YAMLFactory.builder()
       .enable(StreamReadFeature.STRICT_DUPLICATE_DETECTION).build());
-  private static final String PLAYWRIGHT_VERSION = "1.66.0";
+  private static final String PLAYWRIGHT_VERSION = "1.66.1";
   private static final String FULL_MAVEN_COMMAND =
       "mvn --batch-mode --no-transfer-progress -Pfull,web-workbench-image,autopilot-container verify";
   private static final String SDK_DISTRIBUTION_AUTHORITY = "optimization-sdk-distribution";
@@ -787,6 +787,23 @@ class MavenParallelVerificationWorkflowContractTest {
   private static JsonNode fullCacheStep(JsonNode job, String idOrName) {
     return job.required("steps").valueStream().filter(step -> idOrName.equals(step.path("id").asText())
         || idOrName.equals(step.path("name").asText())).findFirst().orElseThrow();
+  }
+
+  @Test
+  void failedBrowserReportsRemainSeparateFromSuccessfulWorkerEvidence() throws IOException {
+    var jobs = YAML.readTree(repositoryRoot().resolve(".github/workflows/gradle.yml").toFile()).required("jobs");
+    var workers = jobs.required("pr-workers");
+    var upload = fullCacheStep(workers, "Retain failed browser diagnostics");
+    assertEquals("failure() && matrix.lane == 'browser'", upload.required("if").asText());
+    assertTrue(upload.required("uses").asText().startsWith("actions/upload-artifact@"));
+    assertEquals("browser-diagnostics-${{ github.run_attempt }}", upload.at("/with/name").asText());
+    String files = upload.at("/with/path").asText();
+    assertTrue(files.contains("regelsuche-browser-tests/target/reports/browser/**"));
+    assertTrue(files.contains("regelsuche-browser-tests/target/failsafe-reports/**"));
+    assertFalse(files.contains(".binding"));
+    var bind = fullCacheStep(workers, "Bind worker to this attempt");
+    assertFalse(bind.has("if"));
+    assertFalse(jobs.required("pr-reactors").toString().contains("browser-diagnostics-"));
   }
 
   @Test
