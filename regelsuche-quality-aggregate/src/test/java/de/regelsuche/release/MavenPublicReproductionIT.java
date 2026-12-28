@@ -61,7 +61,7 @@ class MavenPublicReproductionIT {
         receipt.put("buildSystem", "MAVEN");
         receipt.put("status", "RUNNING");
         writeReceipt(reports, receipt);
-        try {
+        try (var bootstrap = hostedMavenBootstrap(root, maven, revision, reports)) {
             var checkouts = new LinkedHashMap<String, Path>();
             for (String label : List.of("first", "second")) {
                 Path checkout = NativeScalarReproductionIT.extractSource(archive, registration, temporary.resolve(label), identity);
@@ -143,6 +143,7 @@ class MavenPublicReproductionIT {
                 .withDockerfilePath("environment/Dockerfile.reproduction").withTarget("independent-reproduction")
                 .withBuildArg("REGELSUCHE_REPOSITORY_REVISION", revision)
                 .withBuildImageCmdModifier(command -> command.withPlatform(ARCHITECTURE));
+            if (bootstrap != null) independentImage.withBuildArg("MAVEN_URL", bootstrap.url());
             String independentId;
             try (var independent = offline(independentImage).withWorkingDirectory("/workspace")
                     .withStartupCheckStrategy(new OneShotStartupCheckStrategy().withTimeout(Duration.ofMinutes(30)))) {
@@ -219,6 +220,25 @@ class MavenPublicReproductionIT {
             receipt.put("error", failure.toString());
             throw failure;
         } finally { writeReceipt(reports, receipt); }
+    }
+
+    // GitHub-hosted Linux runs Maven and the local Docker daemon on the same host.
+    // Preserve the published Dockerfile and its own SHA-512 check; never substitute
+    // a remote daemon's localhost or silently fall back after a failed admission.
+    private static PinnedMavenBootstrap hostedMavenBootstrap(Path root, Path maven, String revision, Path reports)
+            throws Exception {
+        String dockerHost = System.getenv("DOCKER_HOST");
+        if (!"true".equals(System.getenv("GITHUB_ACTIONS")) || !"Linux".equals(System.getenv("RUNNER_OS"))
+                || (dockerHost != null && !dockerHost.isBlank() && !"unix:///var/run/docker.sock".equals(dockerHost))) {
+            return null;
+        }
+        Path archive = Path.of(System.getProperty("regelsuche.localRepository")).resolve(PinnedMavenBootstrap.REPOSITORY_PATH);
+        if (Files.notExists(archive, LinkOption.NOFOLLOW_LINKS)) {
+            build(maven, root, revision, reports.resolve("maven-bootstrap-resolution.log"),
+                "-N", "org.apache.maven.plugins:maven-dependency-plugin:3.8.1:get",
+                "-Dartifact=" + PinnedMavenBootstrap.ARTIFACT, "-Dtransitive=false");
+        }
+        return PinnedMavenBootstrap.open(archive, PinnedMavenBootstrap.SHA512);
     }
 
     private static GenericContainer<?> offline(ImageFromDockerfile image) {

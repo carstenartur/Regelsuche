@@ -65,8 +65,8 @@
     <maven.compiler.release>25</maven.compiler.release>
     <maven.minimum.version>3.9.9</maven.minimum.version>
     <maven.maximum.exclusive.version>4.0.0</maven.maximum.exclusive.version>
-    <aiKnowledge.jdt.version>3.41.0</aiKnowledge.jdt.version>
-    <playwright.version>1.66.0</playwright.version>
+    <aiKnowledge.jdt.version>3.48.0</aiKnowledge.jdt.version>
+    <playwright.version>1.66.1</playwright.version>
     <jmh.version>1.37</jmh.version>
     <!-- Application regression measurements retain the runtime named by their frozen policy. -->
     <jmh.regression.version>1.36</jmh.regression.version>
@@ -102,7 +102,7 @@
     <maven.assembly.plugin.version>3.8.0</maven.assembly.plugin.version>
     <maven.install.plugin.version>3.2.0</maven.install.plugin.version>
     <maven.deploy.plugin.version>3.2.0</maven.deploy.plugin.version>
-    <maven.source.plugin.version>3.4.0</maven.source.plugin.version>
+    <maven.source.plugin.version>3.5.0</maven.source.plugin.version>
     <maven.javadoc.plugin.version>3.12.0</maven.javadoc.plugin.version>
     <maven.release.plugin.version>3.3.1</maven.release.plugin.version>
     <!-- CVE-2025-67030: 4.0.2 is affected; 4.0.3 is the fixed 4.x release. -->
@@ -449,6 +449,22 @@
             <appendOutput>false</appendOutput><verbose>false</verbose>
           </configuration>
         </execution></executions>
+      </plugin></plugins></build>
+    </profile>
+    <!-- Pull requests may import reports produced by same-revision isolated authorities.
+         Only the four corresponding Failsafe executions are skipped. The modules still
+         participate in the complete reactor and produce dependency and package evidence. -->
+    <profile>
+      <id>pr-evidence</id>
+      <build><plugins><plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-failsafe-plugin</artifactId>
+        <executions>
+          <execution><id>measure-and-verify-application-benchmarks</id><configuration><skipITs>true</skipITs></configuration></execution>
+          <execution><id>measure-containerized-factorization</id><configuration><skipITs>true</skipITs></configuration></execution>
+          <execution><id>run-pinned-browser-suite</id><configuration><skipITs>true</skipITs></configuration></execution>
+          <execution><id>qualify-pinned-lean-and-smt</id><configuration><skipITs>true</skipITs></configuration></execution>
+        </executions>
       </plugin></plugins></build>
     </profile>
   </profiles>

@@ -60,9 +60,14 @@ final class ReleaseCiQualification {
     static void workflow(byte[] bytes) throws IOException {
         var jobs = new ObjectMapper(new YAMLFactory()).readTree(bytes).required("jobs");
         var needs = jobs.required("verification").required("needs");
-        require(needs.isArray() && needs.size() == AUTHORITIES.size(), "CI authority inventory changed");
+        require(needs.isArray(), "CI authority inventory changed");
         Set<String> actual = new HashSet<>();
         for (var item : needs) require(actual.add(item.textValue()), "duplicate CI authority");
+        // Release qualification still requires every independent main job.
+        if (jobs.has("pr-reactors")) {
+            require("github.event_name == 'pull_request' && !startsWith(github.head_ref, 'release/')".equals(text(jobs.required("pr-reactors"), "if"))
+                && actual.remove("pr-reactors"), "unexpected PR reactor routing");
+        }
         require(actual.equals(AUTHORITIES.keySet()), "CI authority inventory changed");
         var names = new HashMap<>(AUTHORITIES);
         names.put("verification", FINAL_JOB);

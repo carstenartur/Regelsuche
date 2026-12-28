@@ -172,6 +172,26 @@ not change which tasks, assertions or artifact contracts are executed.
 
 ## Context-debt trend baseline
 
+### Qualified predecessor from merged PR 1809 (2026-12-27)
+
+[CI 51479398989](https://github.com/carstenartur/Regelsuche/actions/runs/51479398989)
+qualified the integration of PR 1809 at 2b5ef4418778cb95cecd48bf6247d6794dfcbad9.
+Product job 159103018742, archive job 159103018777 and ciCheck 159124215935
+passed before the search work. The accepted change subsequently merged at
+98e9647e79019532073290a47e04a91c96c6c86a. The snapshot comes from the
+qualified integration run, which predates the separate Maven source plugin
+update on main. It is not a measurement of the later merge commit.
+
+The original product archive 17728614510 has verified SHA-256
+`da22ddb0583ad367c6177e673943cc9e23a0c98063c08bca8c49a3abf2783a66`.
+Its unmodified metrics snapshot measures 1,287,850 estimated context units,
+concept radius 167 and normalized context debt 12.45. The increase of
+11,280 units and one radius step passed the previous reference.
+The [evidence directory](../ai-knowledge/baseline-history/2026-12-27-pr1809)
+retains the previous reference, accepted snapshot and reports, native
+receipt and the rejected search trend from run 52162111969. The rejection
+supplies no baseline values. Policy thresholds and selectors are unchanged.
+
 ### Accepted main da9829c3 (2026-12-21)
 
 The [main push run](https://github.com/carstenartur/Regelsuche/actions/runs/50785222570)

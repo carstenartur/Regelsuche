@@ -49,11 +49,11 @@ class MavenPlaywrightBootstrapContractTest {
     assertTrue(mavenBootstrap.contains("<classpathScope>runtime</classpathScope>"));
     assertFalse(mavenBootstrap.contains("<modules>"),
         "the Maven bootstrap must not configure or compile the main reactor");
-    assertEquals(2, occurrences(workflow, "-f playwright-bootstrap/pom.xml"),
-        "the checkout Maven and Git-free Maven authorities must use the independent Maven bootstrap");
-    assertEquals(2, occurrences(workflow,
+    assertEquals(3, occurrences(workflow, "-f playwright-bootstrap/pom.xml"),
+        "the checkout, Git-free and trial reactors must use the independent Maven bootstrap");
+    assertEquals(3, occurrences(workflow,
         "org.codehaus.mojo:exec-maven-plugin:" + MavenVersionTestSupport.property(bootstrap, "exec-maven-plugin.version") + ":java"),
-        "the checkout Maven and Git-free Maven authorities must run the pinned Maven CLI");
+        "the checkout, Git-free and trial reactors must run the pinned Maven CLI");
     assertFalse(workflow.contains(
         "./gradlew --no-daemon -p playwright-bootstrap "
             + "installPlaywrightHostDependencies --console=plain"),

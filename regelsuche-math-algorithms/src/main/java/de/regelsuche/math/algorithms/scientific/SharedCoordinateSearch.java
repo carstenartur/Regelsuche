@@ -35,7 +35,69 @@ final class SharedCoordinateSearch {
             ScientificFormula::sqrt, ScientificFormula::log, ScientificFormula::sin,
             ScientificFormula::cos, ScientificFormula::exp, a -> literal(1).divide(a));
 
-    private record Channel(ScientificFormula formula, boolean denominator) {}
+    // Compile the fixed templates once. Only nodes depending on the
+    // temporary coordinate need refreshing between probe columns.
+    private final Map<Expr, Probe> nodes = new HashMap<>();
+    private int generation;
+
+    private Probe compile(Expr tree) {
+        Probe node = nodes.get(tree);
+        if (node == null) {
+            node = new Probe(tree);
+            nodes.put(tree, node);
+        }
+        return node;
+    }
+
+    private final class Probe {
+        private final double[] column = new double[PROBES];
+        private final Probe left, right;
+        private final ScientificFormula.Op op;
+        private final boolean dynamic;
+        private int version = -1;
+
+        Probe(Expr tree) {
+            if (tree instanceof VariableExpr v) {
+                int j = Integer.parseInt(v.name().substring(1));
+                dynamic = j == width;
+                left = right = null;
+                op = null;
+                if (!dynamic) for (int i = 0; i < PROBES; i++) column[i] = probes[i][j];
+            } else if (tree instanceof FunctionExpr f && ScientificFormula.isLiteral(f)) {
+                Arrays.fill(column, ScientificFormula.literalValue(f));
+                dynamic = false;
+                left = right = null;
+                op = null;
+            } else {
+                var f = (FunctionExpr) tree;
+                op = ScientificFormula.operation(f);
+                left = compile(f.argument());
+                right = f.arguments().size() == 1 ? null : compile(f.arguments().get(1));
+                dynamic = left.dynamic || right != null && right.dynamic;
+            }
+        }
+
+        double[] read() {
+            int stamp = dynamic ? generation : 0;
+            if (version != stamp) {
+                if (op != null) {
+                    var a = left.read();
+                    var b = right == null ? null : right.read();
+                    for (int i = 0; i < PROBES; i++) column[i] = op.evaluate(a[i], b == null ? 0 : b[i]);
+                } else if (dynamic) {
+                    for (int i = 0; i < PROBES; i++) column[i] = probes[i][width];
+                }
+                version = stamp;
+            }
+            return column;
+        }
+    }
+
+    private record Channel(ScientificFormula formula, boolean denominator, Probe probe) {}
+
+    private void channel(ScientificFormula formula, boolean denominator) {
+        channels.add(new Channel(formula, denominator, compile(formula.tree())));
+    }
     private record Residual(Channel channel, double[] direction, double slope) {}
 
     private final double[][] x;
@@ -123,16 +185,16 @@ final class SharedCoordinateSearch {
         var square = z.multiply(z);
         background.add(z);
         background.add(square);
-        channels.add(new Channel(z, true));
+        channel(z, true);
         for (var op : TRANSFORMS) {
             var f = op.apply(z);
             offer(f, z.multiply(f), square.multiply(f), f.divide(z));
-            channels.add(new Channel(f, true));
+            channel(f, true);
         }
         for (int i = 0; i < width; i++) {
             var axis = input(i);
             background.add(axis);
-            channels.add(new Channel(axis, true));
+            channel(axis, true);
             var product = z.multiply(axis);
             offer(axis.multiply(axis), product, z.divide(axis), axis.divide(z), z.divide(axis.add(z)), z.divide(axis.subtract(z)),
                     square.multiply(axis), square.divide(axis), product.multiply(axis), product.sin(), product.cos());
@@ -147,7 +209,7 @@ final class SharedCoordinateSearch {
     }
 
     private void offer(ScientificFormula... terms) {
-        for (var term : terms) channels.add(new Channel(term, false));
+        for (var term : terms) channel(term, false);
     }
 
     private void screen(ScientificFormula coordinate) {
@@ -155,6 +217,7 @@ final class SharedCoordinateSearch {
         var column = values(coordinate, probes);
         if (column == null) { trace.nonfiniteRejected(); return; }
         for (int i = 0; i < PROBES; i++) probes[i][width] = column[i];
+        generation++;
         var basis = new ArrayList<double[]>();
         var support = new ArrayList<ScientificFormula>();
         for (var term : background) addDirection(term, basis, support);
@@ -202,8 +265,9 @@ final class SharedCoordinateSearch {
     }
 
     private double[] residual(Channel channel, List<double[]> basis) {
-        var direction = values(channel.formula(), probes);
-        if (direction == null) { trace.nonfiniteRejected(); return null; }
+        var raw = channel.probe().read();
+        for (double v : raw) if (!Double.isFinite(v)) { trace.nonfiniteRejected(); return null; }
+        var direction = raw.clone();
         // Move a denominator contribution to the left: N = y (1 + D).
         if (channel.denominator()) {
             for (int i = 0; i < PROBES; i++) direction[i] *= response[i];

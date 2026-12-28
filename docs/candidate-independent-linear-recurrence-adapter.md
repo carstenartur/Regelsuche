@@ -20,7 +20,23 @@ frozen. The new run records the later implementation separately as
 ./gradlew verifyCandidateIndependentLinearRecurrenceAdapter
 ```
 
-The task is part of root `check` and therefore `fullCheck`. It:
+The historical task is part of root `check` and therefore `fullCheck`.
+The Maven lifecycle also exercises this frozen technical contract:
+
+```bash
+mvn -Pfull verify
+```
+
+The Maven-only Release test executes the original adapter twice into
+`regelsuche-release/target/reports/frozen-linear-recurrence-replay/`.
+The aggregate `MavenScriptEvidenceIT` admits exactly those two fresh,
+byte-identical runs, binds the frozen inputs, and invokes the unchanged
+independent verifier in its existing network-disabled Python worker.
+Its receipt and command logs are retained alongside the other Maven script
+verification evidence. This replaces no historical corpus/foundation Git
+ancestry checks and does not authorize removal of the legacy tasks.
+
+The two verification paths retain the following contract:
 
 1. executes four configured campaigns twice;
 2. requires the two complete run files to be byte-identical;

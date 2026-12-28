@@ -198,7 +198,7 @@ class MoreWarmupPolicyTest(unittest.TestCase):
         # The proof image no longer configures the Gradle JMH plugin. Its
         # Maven builder receives the complete isolated tracked source tree.
         proof = (ROOT / "Dockerfile.proof").read_text(encoding="utf-8")
-        self.assertIn("FROM maven:3.10.0-eclipse-temurin-25-noble AS build", proof)
+        self.assertIn("FROM maven:3.10.2-eclipse-temurin-25-noble AS build", proof)
         self.assertIn("COPY . .", proof)
         self.assertIn("-Pfull -pl app -am", proof)
         self.assertNotIn("./gradlew", proof)

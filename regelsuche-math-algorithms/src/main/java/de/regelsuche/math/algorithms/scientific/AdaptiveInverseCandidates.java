@@ -13,18 +13,28 @@ import java.util.Set;
 /** Bounded inverse search with branch recovery and fit-local sufficient statistics. */
 public final class AdaptiveInverseCandidates implements EquationCandidateProvider {
     private static final long CAP = 3_000_000;
-    @Override public String id() { return "adaptive_inverse_v1"; }
+    @Override public String id() { return dual ? "adaptive_inverse_dual_v1" : "adaptive_inverse_v1"; }
     @Override public boolean requiresSingleSeries() { return true; }
     @Override public List<ScientificFormula> propose(EquationCandidateContext c) { return generate(c).proposals(); }
     @Override public Generation generate(EquationCandidateContext c) { return generate(c,c.budget().maxEvaluations()); }
     @Override public Generation generate(EquationCandidateContext c,long units) {
         return generate(c,units,EquationSearchDeadline.unlimited());
     }
-    private final boolean siblings, branches, robust, adaptive;
+    private final boolean siblings, branches, robust, adaptive, dual;
 
     public AdaptiveInverseCandidates() { this(true,true,true,true); }
 
     AdaptiveInverseCandidates(boolean siblings,boolean branches,boolean robust,boolean adaptive) {
+        this(siblings,branches,robust,adaptive,false);
+    }
+
+    /** Share the trigonometric branch allowance between wide and local anchors. */
+    public static AdaptiveInverseCandidates dualAnchors() {
+        return new AdaptiveInverseCandidates(true,true,true,true,true);
+    }
+
+    private AdaptiveInverseCandidates(boolean siblings,boolean branches,boolean robust,boolean adaptive,boolean dual) {
+        this.dual=dual;
         this.siblings=siblings;
         this.branches=branches;
         this.robust=robust;
@@ -265,42 +275,88 @@ public final class AdaptiveInverseCandidates implements EquationCandidateProvide
         // Three non-collinear anchors determine an affine phase once their branches are fixed.
         void lift(int j,int k) {
             if (!spend(5L*N*N)) return;
-            int s=0,t=0;
-            double det=0;
             double[] a=new double[N],b=new double[N];
             for (int i=1;i<N;i++) {
                 a[i]=x[row(i)][j]-x[0][j];
                 b[i]=x[row(i)][k]-x[0][k];
-                for (int l=1;l<i;l++) {
-                    double d=a[l]*b[i]-a[i]*b[l];
-                    if (Math.abs(d)>Math.abs(det)) { det=d; s=l; t=i; }
-                }
             }
-            if (det==0 || !Double.isFinite(det)) return;
+            Anchor wide=widest(a,b);
+            if (wide==null) return;
+            Anchor near=null;
+            if (dual) {
+                if (!spend(5L*N*N)) return;
+                near=nearest(a,b,Math.abs(wide.det)/16);
+            }
             for (int op=0;op<3;op++) {
                 double origin=principal(op,y[0]);
                 if (!Double.isFinite(origin)) continue;
-                int limit=op==2 ? 1 : 13;
-                for (int m=0;m<=limit;m++) for (int n=0;n<=limit;n++) {
-                    if (!spend(24)) return;
-                    double p=branch(op,y[row(s)],m)-origin,q=branch(op,y[row(t)],n)-origin;
-                    double u=(p*b[t]-q*b[s])/det,v=(q*a[s]-p*a[t])/det;
-                    if (!finite(u) || !finite(v)) continue;
-                    lifts++;
-                    boolean valid=true;
-                    for (int i=1;i<N;i++) {
-                        if (!spend(6)) return;
-                        double z=origin+u*a[i]+v*b[i];
-                        double value=op==0 ? Math.sin(z) : op==1 ? Math.cos(z) : z*z;
-                        if (!(Math.abs(value-y[row(i)])<=1e-9+1e-8*Math.abs(y[row(i)]))) { valid=false; break; }
-                    }
-                    double offset=origin-u*x[0][j]-v*x[0][k];
-                    if (!valid || !finite(offset)) continue;
-                    var h=affine(new double[]{offset,u,v},input(j),input(k));
-                    accept(op==0 ? h.sin() : op==1 ? h.cos() : h.multiply(h));
+                if (op==2) {
+                    enumerate(j,k,op,origin,wide,0,2,2);
+                } else if (near==null || near.equals(wide)) {
+                    enumerate(j,k,op,origin,wide,0,14,14);
+                } else {
+                    // Same 196 branch pairs per operator: 8*8 + 11*12.
+                    enumerate(j,k,op,origin,wide,3,11,11);
+                    enumerate(j,k,op,origin,near,1,12,13);
                 }
+                if (!spend(0)) return;
             }
         }
+
+        void enumerate(int j,int k,int op,double origin,Anchor anchor,int from,int endM,int endN) {
+            for (int m=from;m<endM;m++) for (int n=from;n<endN;n++) {
+                if (!spend(24)) return;
+                int s=anchor.s,t=anchor.t;
+                double p=branch(op,y[row(s)],m)-origin,q=branch(op,y[row(t)],n)-origin;
+                double u=(p*anchor.b[t]-q*anchor.b[s])/anchor.det;
+                double v=(q*anchor.a[s]-p*anchor.a[t])/anchor.det;
+                if (!finite(u) || !finite(v)) continue;
+                lifts++;
+                if (!matchesPhase(anchor,op,origin,u,v)) continue;
+                double offset=origin-u*x[0][j]-v*x[0][k];
+                if (!finite(offset)) continue;
+                var h=affine(new double[]{offset,u,v},input(j),input(k));
+                accept(op==0 ? h.sin() : op==1 ? h.cos() : h.multiply(h));
+            }
+        }
+
+        boolean matchesPhase(Anchor anchor,int op,double origin,double u,double v) {
+            for (int i=1;i<N;i++) {
+                if (!spend(6)) return false;
+                double z=origin+u*anchor.a[i]+v*anchor.b[i];
+                double value=op==0 ? Math.sin(z) : op==1 ? Math.cos(z) : z*z;
+                if (!(Math.abs(value-y[row(i)])<=1e-9+1e-8*Math.abs(y[row(i)]))) return false;
+            }
+            return true;
+        }
+    }
+
+    private record Anchor(double[] a,double[] b,int s,int t,double det) {}
+
+    private static Anchor widest(double[] a,double[] b) {
+        double det=0;
+        int s=0,t=0;
+        for (int i=1;i<N;i++) for (int l=1;l<i;l++) {
+            double d=a[l]*b[i]-a[i]*b[l];
+            if (Math.abs(d)>Math.abs(det)) { det=d; s=l; t=i; }
+        }
+        return det==0 || !Double.isFinite(det) ? null : new Anchor(a,b,s,t,det);
+    }
+
+    private static Anchor nearest(double[] a,double[] b,double minimum) {
+        double[] radius=new double[N];
+        for (int i=1;i<N;i++) radius[i]=a[i]*a[i]+b[i]*b[i];
+        double best=Double.POSITIVE_INFINITY;
+        Anchor result=null;
+        for (int i=1;i<N;i++) for (int l=1;l<i;l++) {
+            double d=a[l]*b[i]-a[i]*b[l];
+            double r=Math.max(radius[l],radius[i]);
+            if (d!=0 && Double.isFinite(d) && Math.abs(d)>=minimum && r<best) {
+                result=new Anchor(a,b,l,i,d);
+                best=r;
+            }
+        }
+        return result;
     }
 
     private static double principal(int op,double z) {
