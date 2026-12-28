@@ -124,31 +124,9 @@ public final class ConsensusSearch {
         }
         if (a.distinct>=8 && fits(y,incumbent,1e-4) &&
                 (!fits(y,incumbent,1e-12) || expressions.getFirst().contains("bs("))) {
-            var contenders=new ArrayList<ScientificFormula>();
-            for (int i=1;i<Math.min(9,expressions.size());i++) {
-                if (deadline.stopRequested()) break;
-                String text=expressions.get(i);
-                if (text.length()>300 || !fits(y,predictions.get(i),1e-4)
-                        || !fits(incumbent,predictions.get(i),2e-4)) continue;
-                var f=jointHint(x,y,text,deadline);
-                if (f==null) f=signedHint(x,y,text,deadline);
-                if (replay(f,x,y) && supported(f,x) && !f.expression().contains("abs(")) contenders.add(f);
-            }
+            var contenders=contenders(x,y,expressions,predictions,incumbent,deadline);
             if (!contenders.isEmpty()) {
-                contenders.sort(Comparator.comparingInt(ScientificFormula::operationCount));
-                var simplest=contenders.getFirst();
-                // Interpolate between observed rows to detect competing continuations.
-                for (int i=1;i<Math.min(x.length,9);i++) {
-                    double[] probe=x[0].clone();
-                    for (int j=0;j<probe.length;j++) probe[j]=.5*probe[j]+.5*x[i][j];
-                    double v=simplest.applyAsDouble(probe);
-                    for (var f:contenders) {
-                        double u=f.applyAsDouble(probe);
-                        if (!Double.isFinite(u) || Math.abs(u-v)>1e-8*(1+Math.abs(v)))
-                            return new Choice(null,"ambiguous",false);
-                    }
-                }
-                return new Choice(simplest,"consensus",false);
+                return consensus(x,contenders);
             }
         }
         return new Choice(null,"none",false);
@@ -171,29 +149,8 @@ public final class ConsensusSearch {
                 v[(int)d]=y[i];
             }
             if (seen!=31) continue;
-            double a=v[2]-2*v[1]+v[0],b=v[3]-2*v[2]+v[1],c=v[4]-2*v[3]+v[2];
-            double base=b/a;
-            if (!(base>0 && base<1e6 && Math.abs(base-1)>1e-6 && Math.abs(c-base*b)<1e-8*Math.abs(c))) continue;
-            var q=rational(base);
-            if (q==null) continue;
-            base=q.applyAsDouble(x[0]);
-            double first=a/((base-1)*(base-1));
-            double m=v[1]-v[0]-first*(base-1),n=v[0]-first-low*m;
-            var factor=rational(first/Math.pow(base,low));
-            if (factor==null) continue;
-            var z=input(j);
-            var f=factor.multiply(q.pow(z));
-            if (Math.abs(m)>1e-9) {
-                var slope=rational(m);
-                if (slope==null) continue;
-                f=f.add(slope.multiply(z));
-            }
-            if (Math.abs(n)>1e-9) {
-                var offset=rational(n);
-                if (offset==null) continue;
-                f=f.add(offset);
-            }
-            if (replay(f,x,y)) return f;
+            var model=geometricModel(x,y,j,low,v);
+            if (model!=null) return model;
         }
         return null;
     }
@@ -219,17 +176,81 @@ public final class ConsensusSearch {
             if (c==x.length) continue;
             for (var rule:rules) {
                 if (limit.stopRequested()) return null;
-                double u=inverse(rule,y[0]),v=inverse(rule,y[b]),w=inverse(rule,y[c]);
-                double m=(v-u)/(x[b][j]-x[0][j]),n=u-m*x[0][j];
-                if (!Double.isFinite(m+n+w) || m==0 || Math.abs(m*x[c][j]+n-w)>1e-9*(1+Math.abs(w))) continue;
-                var slope=rational(m);
-                var offset=Math.abs(n)<1e-9 ? literal(0) : rational(n);
-                if (slope==null || offset==null) continue;
-                var z=slope.multiply(input(j)).add(offset);
-                var f=rule.op==Op.POWER ? z.pow(literal(rule.exponent)) : z.unary(rule.op);
-                if (replay(f,x,y)) return f;
+                var f=invertRule(x,y,j,b,c,rule);
+                if (f!=null) return f;
             }
         }
         return null;
+    }
+
+    private List<ScientificFormula> contenders(double[][] x,double[] y,List<String> expressions,
+        List<double[]> predictions,double[] incumbent,EquationSearchDeadline deadline) {
+        var contenders=new ArrayList<ScientificFormula>();
+        for (int i=1;i<Math.min(9,expressions.size());i++) {
+            if (deadline.stopRequested()) break;
+            String text=expressions.get(i);
+            if (text.length()>300 || !fits(y,predictions.get(i),1e-4)
+                    || !fits(incumbent,predictions.get(i),2e-4)) continue;
+            var f=jointHint(x,y,text,deadline);
+            if (f==null) f=signedHint(x,y,text,deadline);
+            if (replay(f,x,y) && supported(f,x) && !f.expression().contains("abs(")) contenders.add(f);
+        }
+        return contenders;
+    }
+
+    private static Choice consensus(double[][] x,List<ScientificFormula> contenders) {
+        contenders.sort(Comparator.comparingInt(ScientificFormula::operationCount));
+        var simplest=contenders.getFirst();
+        // Interpolate between observed rows to detect competing continuations.
+        for (int i=1;i<Math.min(x.length,9);i++) {
+            double[] probe=x[0].clone();
+            for (int j=0;j<probe.length;j++) probe[j]=.5*probe[j]+.5*x[i][j];
+            double v=simplest.applyAsDouble(probe);
+            for (var f:contenders) {
+                double u=f.applyAsDouble(probe);
+                if (!Double.isFinite(u) || Math.abs(u-v)>1e-8*(1+Math.abs(v)))
+                    return new Choice(null,"ambiguous",false);
+            }
+        }
+        return new Choice(simplest,"consensus",false);
+    }
+
+    private ScientificFormula geometricModel(double[][] x,double[] y,int j,double low,double[] v) {
+        double a=v[2]-2*v[1]+v[0],b=v[3]-2*v[2]+v[1],c=v[4]-2*v[3]+v[2];
+        double base=b/a;
+        if (!(base>0 && base<1e6 && Math.abs(base-1)>1e-6 && Math.abs(c-base*b)<1e-8*Math.abs(c))) return null;
+        var q=rational(base);
+        if (q==null) return null;
+        base=q.applyAsDouble(x[0]);
+        double first=a/((base-1)*(base-1));
+        double m=v[1]-v[0]-first*(base-1),n=v[0]-first-low*m;
+        var factor=rational(first/Math.pow(base,low));
+        if (factor==null) return null;
+        var z=input(j);
+        var f=factor.multiply(q.pow(z));
+        if (Math.abs(m)>1e-9) {
+            var slope=rational(m);
+            if (slope==null) return null;
+            f=f.add(slope.multiply(z));
+        }
+        if (Math.abs(n)>1e-9) {
+            var offset=rational(n);
+            if (offset==null) return null;
+            f=f.add(offset);
+        }
+        if (replay(f,x,y)) return f;
+        return null;
+    }
+
+    private ScientificFormula invertRule(double[][] x,double[] y,int j,int b,int c,Rule rule) {
+        double u=inverse(rule,y[0]),v=inverse(rule,y[b]),w=inverse(rule,y[c]);
+        double m=(v-u)/(x[b][j]-x[0][j]),n=u-m*x[0][j];
+        if (!Double.isFinite(m+n+w) || m==0 || Math.abs(m*x[c][j]+n-w)>1e-9*(1+Math.abs(w))) return null;
+        var slope=rational(m);
+        var offset=Math.abs(n)<1e-9 ? literal(0) : rational(n);
+        if (slope==null || offset==null) return null;
+        var z=slope.multiply(input(j)).add(offset);
+        var f=rule.op==Op.POWER ? z.pow(literal(rule.exponent)) : z.unary(rule.op);
+        return replay(f,x,y) ? f : null;
     }
 }

@@ -69,8 +69,7 @@ final class AffineNoiseFit {
             double mass=0,mx=0,mz=0,my=0;
             for (int i=0;i<y.length;i++) if (i%3!=0) {
                 double t=u.value[i],z=v==null ? 0 : v.value[i],r=y[i]/scale;
-                double e=Math.abs(r-(a*t+b*z+c));
-                double w=pass==0 || e<=1.5*noise ? 1 : 1.5*noise/e;
+                double w=robustWeight(pass,r,a,t,b,z,c);
                 weights[i]=w;
                 mass+=w;
                 mx+=w*t;
@@ -101,41 +100,7 @@ final class AffineNoiseFit {
             seB=noise*Math.sqrt(xx/det);
             seC=noise*Math.sqrt(1/mass+(mx*mx*zz-2*mx*mz*xz+mz*mz*xx)/det);
         }
-        if (Math.abs(a)<3*seA || (v!=null && Math.abs(b)<3*seB)) return;
-        double ca=simplify(a*scale/u.max,1.3*seA*scale/u.max);
-        double cb=v==null ? 0 : simplify(b*scale/v.max,1.3*seB*scale/v.max);
-        double offset=simplify(c*scale,2*seC*scale);
-        if (!Double.isFinite(ca) || !Double.isFinite(cb) || !Double.isFinite(offset)) return;
-        // Test the simplified coefficients together. Correlated errors can
-        // invalidate independent rounding, so retain the continuous fit too.
-        if (v==null && Math.abs(c)<=2*seC) {
-            // When the intercept is unresolved, project again through the
-            // origin. Simply dropping it would leave a biased slope.
-            double xx=0,xy=0;
-            for (int i=0;i<y.length;i++) if (i%3!=0) {
-                double t=u.value[i];
-                xx+=weights[i]*t*t;
-                xy+=weights[i]*t*(y[i]/scale);
-            }
-            double slope=xy/xx*scale/u.max;
-            double snapped=simplify(slope,noise/Math.sqrt(xx)*scale/u.max);
-            if (snapped!=0) consider(new Fit(u,null,snapped,0,0),.82);
-            consider(new Fit(u,null,slope,0,0),.9);
-        }
-        // Rounding slopes changes the intercept on non-centred coordinates.
-        // Re-estimate a nonzero offset from fitting rows alone if rounding
-        // shifts the mean residual by more than one standard error.
-        if (offset!=0) {
-            double sum=0,mass=0;
-            for (int i=0;i<y.length;i++) if (i%3!=0) {
-                double predicted=ca*u.max*u.value[i]+(v==null ? 0 : cb*v.max*v.value[i]);
-                sum+=weights[i]*((y[i]-predicted)/scale);
-                mass+=weights[i];
-            }
-            if (Math.abs(sum/mass-offset/scale)>noise/Math.sqrt(mass)) offset=sum/mass*scale;
-        }
-        consider(new Fit(u,v,ca,cb,offset),1);
-        consider(new Fit(u,v,a*scale/u.max,v==null ? 0 : b*scale/v.max,c*scale),1.2);
+        considerCoefficients(u,v,a,b,c,seA,seB,seC);
     }
 
     private void consider(Fit f,double penalty) {
@@ -239,6 +204,48 @@ final class AffineNoiseFit {
             fit(term,null);
         }
         if (winner==null || deadline.stopRequested()) return null;
+        return validateWinner();
+    }
+
+    private void considerCoefficients(Term u,Term v,double a,double b,double c,double seA,double seB,double seC) {
+        if (Math.abs(a)<3*seA || (v!=null && Math.abs(b)<3*seB)) return;
+        double ca=simplify(a*scale/u.max,1.3*seA*scale/u.max);
+        double cb=v==null ? 0 : simplify(b*scale/v.max,1.3*seB*scale/v.max);
+        double offset=simplify(c*scale,2*seC*scale);
+        if (!Double.isFinite(ca) || !Double.isFinite(cb) || !Double.isFinite(offset)) return;
+        // Test the simplified coefficients together. Correlated errors can
+        // invalidate independent rounding, so retain the continuous fit too.
+        if (v==null && Math.abs(c)<=2*seC) {
+            // When the intercept is unresolved, project again through the
+            // origin. Simply dropping it would leave a biased slope.
+            double xx=0,xy=0;
+            for (int i=0;i<y.length;i++) if (i%3!=0) {
+                double t=u.value[i];
+                xx+=weights[i]*t*t;
+                xy+=weights[i]*t*(y[i]/scale);
+            }
+            double slope=xy/xx*scale/u.max;
+            double snapped=simplify(slope,noise/Math.sqrt(xx)*scale/u.max);
+            if (snapped!=0) consider(new Fit(u,null,snapped,0,0),.82);
+            consider(new Fit(u,null,slope,0,0),.9);
+        }
+        // Rounding slopes changes the intercept on non-centred coordinates.
+        // Re-estimate a nonzero offset from fitting rows alone if rounding
+        // shifts the mean residual by more than one standard error.
+        if (offset!=0) {
+            double sum=0,mass=0;
+            for (int i=0;i<y.length;i++) if (i%3!=0) {
+                double predicted=ca*u.max*u.value[i]+(v==null ? 0 : cb*v.max*v.value[i]);
+                sum+=weights[i]*((y[i]-predicted)/scale);
+                mass+=weights[i];
+            }
+            if (Math.abs(sum/mass-offset/scale)>noise/Math.sqrt(mass)) offset=sum/mass*scale;
+        }
+        consider(new Fit(u,v,ca,cb,offset),1);
+        consider(new Fit(u,v,a*scale/u.max,v==null ? 0 : b*scale/v.max,c*scale),1.2);
+    }
+
+    private ScientificFormula validateWinner() {
         var f=scaled(winner.u,winner.a);
         if (winner.v!=null) f=f.add(scaled(winner.v,winner.b));
         if (winner.offset!=0) f=f.add(literal(winner.offset));
@@ -255,5 +262,10 @@ final class AffineNoiseFit {
         }
         if (test>1.5*base || bias*bias>5*rss || rss>2*y.length*noise*noise) return null;
         return powerLawMagnitude() ? null : f;
+    }
+
+    private double robustWeight(int pass,double r,double a,double t,double b,double z,double c) {
+        double e=Math.abs(r-(a*t+b*z+c));
+        return pass==0 || e<=1.5*noise ? 1 : 1.5*noise/e;
     }
 }

@@ -99,17 +99,8 @@ public final class IntervalCoefficientSearch {
             for(int i=0;i<m;i++)q[j][i]/=r[j][j];
             beta[j]=dot(q[j],target);
         }
-        var inverse=new double[n][n];
-        for(int j=n-1;j>=0;j--) {
-            inverse[j][j]=1;
-            for(int k=j+1;k<n;k++) {
-                beta[j]-=r[j][k]*beta[k];
-                for(int h=k;h<n;h++)inverse[j][h]-=r[j][k]*inverse[k][h];
-            }
-            beta[j]/=r[j][j];
-            for(int h=j;h<n;h++)inverse[j][h]/=r[j][j];
-            if(!Double.isFinite(beta[j]))return null;
-        }
+        var inverse=backSubstitute(r,beta,n);
+        if(inverse==null)return null;
         var residual=target.clone();
         for(int j=0;j<n;j++)for(int i=0;i<m;i++)residual[i]-=columns[j][i]*beta[j];
         double sigma=Math.sqrt(dot(residual,residual)/(m-n));
@@ -205,6 +196,27 @@ public final class IntervalCoefficientSearch {
             var p=previous.get();
             return Optional.of(new Proposal(p.formula(),p.source()));
         }
+        return refineCoefficients(x,y,incumbent,clock);
+    }
+
+    private static double[][] backSubstitute(double[][] r,double[] beta,int n) {
+        var inverse=new double[n][n];
+        for(int j=n-1;j>=0;j--) {
+            inverse[j][j]=1;
+            for(int k=j+1;k<n;k++) {
+                beta[j]-=r[j][k]*beta[k];
+                for(int h=k;h<n;h++)inverse[j][h]-=r[j][k]*inverse[k][h];
+            }
+            beta[j]/=r[j][j];
+            for(int h=j;h<n;h++)inverse[j][h]/=r[j][j];
+            if(!Double.isFinite(beta[j]))return null;
+        }
+        return inverse;
+    }
+
+    private Optional<Proposal> refineCoefficients(double[][] x,double[] y,ScientificFormula incumbent,
+        EquationSearchDeadline clock) {
+        var tree=incumbent.tree();
         if(y.length<15 || incumbent.operationCount()>42 || clock.stopRequested())return Optional.empty();
         double a=peak(incumbent,x,y,0),b=peak(incumbent,x,y,1);
         if(!Double.isFinite(a+b) || Math.max(a,b)<2e-15 || Math.max(a,b)>.1)return Optional.empty();

@@ -194,20 +194,7 @@ final class StructuredRecovery {
     private ScientificFormula solve(double a,double b,double c,int depth,Step path,Outer outer) {
         if (!Double.isFinite(a) || !Double.isFinite(b) || !Double.isFinite(c)) return null;
         if (depth==0) {
-            long center=key(a);
-            if (!index.mayContainNeighbour(center)) return null;
-            for (long k=center-1;k<=center+1;k++) {
-                var bucket=index.get(k);
-                if (bucket==null) continue;
-                for (var t:bucket) {
-                    if (!charge(12)) return null;
-                    if (!near(a,t.a) || !near(b,t.b) || !near(c,t.c)) continue;
-                    if (!charge(100)) return null;
-                    var f=outer.wrap(path.apply(t.build()));
-                    if (!SubtreeJoin.monomial(f.tree()) && !SubtreeJoin.riskyLog(f.tree()) && accept(f)) return f;
-                }
-            }
-            return null;
+            return matchLeaf(a,b,c,path,outer);
         }
         int count=depth==1 ? Math.min(atoms.size(),width+65) : Math.min(width,depth==3 ? 5 : 24);
         for (int i=0;i<count;i++) {
@@ -253,35 +240,14 @@ final class StructuredRecovery {
         int n=Math.min(16,y.length);
         for (int size=1;size<width;size++) for (var outer:Outer.ALL) {
             if (!charge(12L*n)) return null;
-            double[] z=new double[n];
-            boolean valid=true;
-            for (int i=0;i<n;i++) {
-                z[i]=outer.invert(y[i]);
-                valid &= Double.isFinite(z[i]);
-            }
-            if (!valid) continue;
+            double[] z=invertSamples(outer,n);
+            if (z==null) continue;
             for (int j=1;j<=size;j++) for (int flip=0;flip<(j==size ? 1 : 2);flip++) {
-                var u=atoms.get(flip==0 ? size : j).build();
-                var v=atoms.get(flip==0 ? j : size).build();
+                var u=numerator(size,j,flip);
+                var v=denominator(size,j,flip);
                 if (!charge(140L*n+60)) return null;
-                double[][] columns=new double[3][n];
-                Arrays.fill(columns[0],1);
-                boolean finite=true;
-                for (int i=0;i<n;i++) {
-                    columns[1][i]=u.applyAsDouble(x[i]);
-                    columns[2][i]=-z[i]*v.applyAsDouble(x[i]);
-                    finite &= Double.isFinite(columns[1][i]) && Double.isFinite(columns[2][i]);
-                }
-                if (!finite) continue;
-                var co=CenteredLeastSquares.solveUncenteredFullRank(columns,z.clone());
-                if (co==null || !Double.isFinite(co[0]) || !Double.isFinite(co[1]) || !Double.isFinite(co[2])
-                        || Math.abs(co[1])<1e-12 || Math.abs(co[2])<1e-12) continue;
-                if (Math.abs(co[0]+co[1]*u.applyAsDouble(x[0])-z[0]*(1+co[2]*v.applyAsDouble(x[0])))
-                        >1e-8*Math.max(Math.abs(z[0]),1e-20)) continue;
-                var numerator=constant(co[0]).add(constant(co[1]).multiply(u));
-                var denominator=one.add(constant(co[2]).multiply(v));
-                var f=outer.wrap(numerator.divide(denominator));
-                if (accept(f)) return f;
+                var f=fitQuotient(outer,u,v,z);
+                if (f!=null) return f;
             }
         }
         return null;
@@ -294,5 +260,63 @@ final class StructuredRecovery {
                 return d==1 ? literal(n) : literal(n).divide(literal(d));
         }
         return literal(value);
+    }
+
+    private ScientificFormula fitQuotient(Outer outer,ScientificFormula u,ScientificFormula v,double[] z) {
+        int n=z.length;
+        double[][] columns=new double[3][n];
+        Arrays.fill(columns[0],1);
+        boolean finite=true;
+        for (int i=0;i<n;i++) {
+            columns[1][i]=u.applyAsDouble(x[i]);
+            columns[2][i]=-z[i]*v.applyAsDouble(x[i]);
+            finite &= Double.isFinite(columns[1][i]) && Double.isFinite(columns[2][i]);
+        }
+        if (!finite) return null;
+        var co=CenteredLeastSquares.solveUncenteredFullRank(columns,z.clone());
+        if (co==null || !Double.isFinite(co[0]) || !Double.isFinite(co[1]) || !Double.isFinite(co[2])
+                || Math.abs(co[1])<1e-12 || Math.abs(co[2])<1e-12) return null;
+        if (Math.abs(co[0]+co[1]*u.applyAsDouble(x[0])-z[0]*(1+co[2]*v.applyAsDouble(x[0])))
+                >1e-8*Math.max(Math.abs(z[0]),1e-20)) return null;
+        var numerator=constant(co[0]).add(constant(co[1]).multiply(u));
+        var denominator=one.add(constant(co[2]).multiply(v));
+        var f=outer.wrap(numerator.divide(denominator));
+        if (accept(f)) return f;
+        return null;
+    }
+
+    private ScientificFormula matchLeaf(double a,double b,double c,Step path,Outer outer) {
+        long center=key(a);
+        if (!index.mayContainNeighbour(center)) return null;
+        for (long k=center-1;k<=center+1;k++) {
+            var bucket=index.get(k);
+            if (bucket==null) continue;
+            for (var t:bucket) {
+                if (!charge(12)) return null;
+                if (!near(a,t.a) || !near(b,t.b) || !near(c,t.c)) continue;
+                if (!charge(100)) return null;
+                var f=outer.wrap(path.apply(t.build()));
+                if (!SubtreeJoin.monomial(f.tree()) && !SubtreeJoin.riskyLog(f.tree()) && accept(f)) return f;
+            }
+        }
+        return null;
+    }
+
+    private double[] invertSamples(Outer outer,int n) {
+        double[] z=new double[n];
+        boolean valid=true;
+        for (int i=0;i<n;i++) {
+            z[i]=outer.invert(y[i]);
+            valid &= Double.isFinite(z[i]);
+        }
+        return valid ? z : null;
+    }
+
+    private ScientificFormula numerator(int size,int j,int flip) {
+        return atoms.get(flip==0 ? size : j).build();
+    }
+
+    private ScientificFormula denominator(int size,int j,int flip) {
+        return atoms.get(flip==0 ? j : size).build();
     }
 }

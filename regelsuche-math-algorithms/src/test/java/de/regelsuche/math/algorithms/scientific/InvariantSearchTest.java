@@ -1,7 +1,9 @@
 package de.regelsuche.math.algorithms.scientific;
 
+import de.regelsuche.math.algorithms.scientific.InvariantSearch.DiscreteSupport;
+import de.regelsuche.math.algorithms.scientific.InvariantSearch.DomainEquivalence;
 import static de.regelsuche.math.algorithms.scientific.ScientificFormula.*;
-import static de.regelsuche.math.algorithms.scientific.DomainEquivalence.Sign.*;
+import static de.regelsuche.math.algorithms.scientific.InvariantSearch.DomainEquivalence.Sign.*;
 import static org.junit.jupiter.api.Assertions.*;
 import java.util.*;
 import java.util.stream.IntStream;

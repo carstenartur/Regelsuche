@@ -44,7 +44,11 @@ class MavenIndependentReproductionBootstrapTest {
         String image = "regelsuche-maven-v5-bootstrap:" + UUID.randomUUID();
         verifyContainerDefinition(root, temporary, evidence, image + "-definition");
         MavenCavaContainerQualification.command(root, evidence, "build", List.of(
-            "docker", "build", "--target", "maven-bootstrap", "--file",
+            // BuildKit received HTTP 403 from Central. The frozen Dockerfile still
+            // verifies the same distribution SHA-512 before extracting anything.
+            "docker", "build", "--target", "maven-bootstrap", "--build-arg",
+            "MAVEN_URL=https://maven-central.storage-download.googleapis.com/maven2/org/apache/maven/"
+                + "apache-maven/3.10.2/apache-maven-3.10.2-bin.tar.gz", "--file",
             root.resolve("reproduction/environments/v5/Dockerfile.reproduction").toString(),
             "--tag", image, context.toString()), Duration.ofMinutes(5));
         MavenCavaContainerQualification.command(root, evidence, "version", List.of(

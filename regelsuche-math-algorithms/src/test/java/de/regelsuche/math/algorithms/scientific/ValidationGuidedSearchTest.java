@@ -50,6 +50,14 @@ class ValidationGuidedSearchTest {
         assertTrue(result.transfers()>0 && result.refits()>0);
         assertArrayEquals(y,values(result.proposal().orElseThrow()),1e-10);
     }
+    @Test void repeatedLevelsDoNotJustifyExtraOperations() {
+        var f = input(0).multiply(literal(Math.log(3))).exp();
+        var rows = IntStream.range(0, 60).mapToObj(i -> new double[]{i % 3}).toArray(double[][]::new);
+        var targets = java.util.Arrays.stream(rows).mapToDouble(f).toArray();
+        var result = solver.refine(rows, targets, f, List.of(), 16, EquationSearchDeadline.unlimited());
+        assertTrue(result.proposal().isEmpty());
+    }
+
     @Test void protectExact() {
         var a = input(0).sin();
         assertTrue(solver.refine(x,values(a),a,List.of(input(1)),16,

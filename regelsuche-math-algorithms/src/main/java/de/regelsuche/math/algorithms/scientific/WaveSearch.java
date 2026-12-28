@@ -38,13 +38,7 @@ public final class WaveSearch {
             ss+=r[i]*r[i];if(i>0)lag+=r[i]*r[i-1];
             double u=Math.abs(fitted[i])-a,v=Math.abs(r[i])-b;
             ab+=u*v;aa+=u*u;bb+=v*v;
-            int near=i;
-            double best=Double.POSITIVE_INFINITY;
-            for(int k=0;k<n;k++)if(i!=k) {
-                double dist=0;
-                for(int j=0;j<d;j++){double z=(x[i][j]-x[k][j])*scale[j];dist+=z*z;}
-                if(dist<best){best=dist;near=k;}
-            }
+            int near=nearest(x,i,scale);
             double delta=r[i]-r[near];energy+=delta*delta;
         }
         if(!(ss>0 && Double.isFinite(ss)))return new Profile(Noise.UNRESOLVED,0,0,0);
@@ -95,23 +89,7 @@ public final class WaveSearch {
         // Compare both models on the same description-length scale.
         double adjusted=loss*Math.exp(Math.min(ops,10)*Math.log(n)/n);
         var result=new Run(x,y,residual,sum/n,adjusted,profile(x,y,prior),limit).search();
-        if(result!=null && ops<=5 && result.formula.operationCount()>=ops) {
-            double err=0;
-            for(int i=0;i<n;i++) {
-                double e=y[i]-result.formula.applyAsDouble(x[i]);
-                err+=e*e;
-            }
-            if(!(err<.4*loss))return null;
-        }
-        if(result!=null) {
-            double[] lower=x[0].clone(),upper=x[0].clone();
-            for(var row:x)for(int j=0;j<d;j++) {
-                lower[j]=Math.min(lower[j],row[j]);
-                upper[j]=Math.max(upper[j],row[j]);
-            }
-            if(!FormulaDomain.finiteOn(result.formula,lower,upper))return null;
-        }
-        return result;
+        return validateWave(x,y,result,ops,loss);
     }
 
     private static final class Run {
@@ -368,5 +346,38 @@ public final class WaveSearch {
             }
             return result;
         }
+    }
+
+    private static int nearest(double[][] x,int i,double[] scale) {
+        int n=x.length,d=scale.length;
+        int near=i;
+        double best=Double.POSITIVE_INFINITY;
+        for(int k=0;k<n;k++)if(i!=k) {
+            double dist=0;
+            for(int j=0;j<d;j++){double z=(x[i][j]-x[k][j])*scale[j];dist+=z*z;}
+            if(dist<best){best=dist;near=k;}
+        }
+        return near;
+    }
+
+    private Proposal validateWave(double[][] x,double[] y,Proposal result,int ops,double loss) {
+        int n=y.length,d=x[0].length;
+        if(result!=null && ops<=5 && result.formula.operationCount()>=ops) {
+            double err=0;
+            for(int i=0;i<n;i++) {
+                double e=y[i]-result.formula.applyAsDouble(x[i]);
+                err+=e*e;
+            }
+            if(!(err<.4*loss))return null;
+        }
+        if(result!=null) {
+            double[] lower=x[0].clone(),upper=x[0].clone();
+            for(var row:x)for(int j=0;j<d;j++) {
+                lower[j]=Math.min(lower[j],row[j]);
+                upper[j]=Math.max(upper[j],row[j]);
+            }
+            if(!FormulaDomain.finiteOn(result.formula,lower,upper))return null;
+        }
+        return result;
     }
 }

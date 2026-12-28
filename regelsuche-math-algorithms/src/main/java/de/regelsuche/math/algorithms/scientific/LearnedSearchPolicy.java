@@ -115,14 +115,7 @@ public final class LearnedSearchPolicy {
             return TransformSearch.matches(exact,x,y)?exact:null;
         }
         if(path==Path.ADDITIVE || path==Path.PRODUCT) {
-            for(int j=0;j<d;j++)for(int k=0;k<j;k++) {
-                var a=terms(k);var b=terms(j);
-                for(var left:a)for(var right:b){
-                    if(clock.stopRequested())return null;
-                    var fit=SeparableFit.fit(x,y,left,right,path==Path.PRODUCT);
-                    if(fit.model()!=null && TransformSearch.matches(fit.model(),x,y))return fit.model();
-                }
-            }
+            return solveSeparable(path,x,y,d,clock);
         } else for(int j=0;j<d&&!clock.stopRequested();j++) {
             var model=switch(path) {
                 case EXPONENTIAL -> RegionalLaws.exponential(x,y,j);
@@ -156,5 +149,18 @@ public final class LearnedSearchPolicy {
                 return Optional.of(new Solution(f,p));
         }
         return Optional.empty();
+    }
+
+    private static ScientificFormula solveSeparable(Path path,double[][] x,double[] y,int d,
+        EquationSearchDeadline clock) {
+        for(int j=0;j<d;j++)for(int k=0;k<j;k++) {
+            var a=terms(k);var b=terms(j);
+            for(var left:a)for(var right:b){
+                if(clock.stopRequested())return null;
+                var fit=SeparableFit.fit(x,y,left,right,path==Path.PRODUCT);
+                if(fit.model()!=null && TransformSearch.matches(fit.model(),x,y))return fit.model();
+            }
+        }
+        return null;
     }
 }

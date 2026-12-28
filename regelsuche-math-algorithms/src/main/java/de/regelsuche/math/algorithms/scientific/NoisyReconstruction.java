@@ -139,31 +139,13 @@ public final class NoisyReconstruction {
             for (int j=0;j<terms.size() && budget>0;j++) {
                 if (deadline.stopRequested()) return null;
                 Term b=terms.get(j);
-                boolean mixed=a.column!=b.column;
-                for (var op:JOINS) {
-                    if (i>j && (op==Op.ADD || op==Op.MULTIPLY)) continue;
-                    computed=0;
-                    if (mixed) trial(a,b,op,null,null,null);
-                    budget--;
-                    if (i>=d && j>=d || !mixed && i==j) continue;
-                    if (mixed) for (var outer:OUTER) trial(a,b,op,outer,null,null);
-                    budget-=OUTER.length;
-                    int width=i<d && j<d ? terms.size() : Math.min(terms.size(),7*d);
-                    double inner=op.evaluate(a.values[0],b.values[0]);
-                    if (!Double.isFinite(inner)) continue;
-                    for (int k=0;k<width;k++) {
-                        Term h=terms.get(k);
-                        if (!mixed && h.column==a.column) continue;
-                        double v=h.values[0];
-                        if (Math.abs(v+inner-y[1])<=radius) trial(a,b,op,null,h,Op.ADD);
-                        if (Math.abs(v*inner-y[1])<=radius) trial(a,b,op,null,h,Op.MULTIPLY);
-                        if (Math.abs(v/inner-y[1])<=radius) trial(a,b,op,null,h,Op.DIVIDE);
-                        if (Math.abs(v-inner-y[1])<=radius) trial(a,b,op,null,h,Op.SUBTRACT);
-                        budget-=4;
-                    }
-                }
+                budget-=joinTerms(i,j,d,a,b);
             }
         }
+        return validateWinner(d,base);
+    }
+
+    private ScientificFormula validateWinner(int d,double base) {
         if (winner==null || deadline.stopRequested()) return null;
         double hold=0,previous=0;
         double[] low=x[0].clone(),high=x[0].clone();
@@ -196,6 +178,10 @@ public final class NoisyReconstruction {
                 && change>1e-10 && best+hold<1.85*(base+previous))) return null;
         if (!FormulaDomain.finiteOn(winner,low,high) || SubtreeJoin.riskyLog(winner.tree())
                 || !ResolvedTerms.visible(winner.tree(),x,n->!deadline.stopRequested())) return null;
+        return verifyDependence(d);
+    }
+
+    private ScientificFormula verifyDependence(int d) {
         // Repeated variables can cancel. Verify dependence on at least two
         // coordinates by perturbing one input at a time within its range.
         int active=0;
@@ -212,5 +198,39 @@ public final class NoisyReconstruction {
             }
         }
         return null;
+    }
+
+    private int joinTerms(int i,int j,int d,Term a,Term b) {
+        int cost=0;
+        boolean mixed=a.column!=b.column;
+        for (var op:JOINS) {
+            if (i>j && (op==Op.ADD || op==Op.MULTIPLY)) continue;
+            computed=0;
+            if (mixed) trial(a,b,op,null,null,null);
+            cost++;
+            if (i>=d && j>=d || !mixed && i==j) continue;
+            if (mixed) for (var outer:OUTER) trial(a,b,op,outer,null,null);
+            cost+=OUTER.length;
+            int width=i<d && j<d ? terms.size() : Math.min(terms.size(),7*d);
+            double inner=op.evaluate(a.values[0],b.values[0]);
+            if (!Double.isFinite(inner)) continue;
+            cost+=joinThirdTerm(a,b,op,mixed,width,inner);
+        }
+        return cost;
+    }
+
+    private int joinThirdTerm(Term a,Term b,Op op,boolean mixed,int width,double inner) {
+        int cost=0;
+        for (int k=0;k<width;k++) {
+            Term h=terms.get(k);
+            if (!mixed && h.column==a.column) continue;
+            double v=h.values[0];
+            if (Math.abs(v+inner-y[1])<=radius) trial(a,b,op,null,h,Op.ADD);
+            if (Math.abs(v*inner-y[1])<=radius) trial(a,b,op,null,h,Op.MULTIPLY);
+            if (Math.abs(v/inner-y[1])<=radius) trial(a,b,op,null,h,Op.DIVIDE);
+            if (Math.abs(v-inner-y[1])<=radius) trial(a,b,op,null,h,Op.SUBTRACT);
+            cost+=4;
+        }
+        return cost;
     }
 }

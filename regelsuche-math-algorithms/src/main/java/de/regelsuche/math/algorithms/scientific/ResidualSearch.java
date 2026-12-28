@@ -43,31 +43,7 @@ public final class ResidualSearch {
         boolean exact=true;
         for (int i=0;i<y.length;i++) exact &= y[i]==prior[i];
         if (exact && !text.contains("abs(") && !text.contains("Abs(") && text.indexOf('.')<0) return null;
-        var run=new ResidualSearch(x,y,deadline);
-        if (integral || close && text.contains("**")) {
-            for (int j=0;j<d;j++) {
-                if (deadline.stopRequested()) return null;
-                var f=run.polynomial(j);
-                if (f!=null && run.valid(f)) return new Proposal(f,"normalized");
-            }
-        }
-        if (d>5 || !(integral || close) || deadline.stopRequested()) return null;
-        double worst=0;
-        for (int i=0;i<y.length;i++) worst=Math.max(worst,Math.abs(y[i]-prior[i])/(Math.abs(y[i])+1e-280));
-        if (worst<1e-11 && !text.contains("abs(") && !text.contains("Abs(")) return null;
-        for (int j=0;j<d;j++) run.add(input(j));
-        for (int j=0;j<d;j++) {
-            var t=input(j);
-            run.add(t.multiply(t));
-            run.add(t.log());
-            run.add(t.sqrt());
-            run.add(t.sin());
-            run.add(t.cos());
-            run.add(t.exp());
-            run.add(literal(1).divide(t));
-        }
-        var f=run.decompose(y,2);
-        return f!=null && run.valid(f) ? new Proposal(f,"residual") : null;
+        return recover(x,y,prior,text,deadline,d,integral,close);
     }
 
     // Convert a Newton expansion to the monomial basis, collect like
@@ -86,22 +62,7 @@ public final class ResidualSearch {
         for (int k=1;k<n;k++) for (int i=n-1;i>=k;i--)
             a[i]=(a[i]-a[i-1])/(z[i]-z[i-k]);
         for (int i=n-2;i>=0;i--) for (int k=i;k<n-1;k++) a[k]-=z[i]*a[k+1];
-        ScientificFormula f=null;
-        var t=input(column);
-        int degree=-1;
-        for (int i=n-1;i>=0;i--) {
-            if (Math.abs(a[i])<1e-7) continue;
-            if (i>=n-2 || !Double.isFinite(a[i]) || Math.abs(a[i])>1e6) return null;
-            int k=1;
-            while (k<=120 && Math.abs(a[i]*k-Math.rint(a[i]*k))>1e-5*k) k++;
-            if (k>120 || Math.rint(a[i]*k)==0) return null;
-            var coefficient=literal(Math.rint(a[i]*k));
-            if (k>1) coefficient=coefficient.divide(literal(k));
-            var term=i==0 ? coefficient : coefficient.multiply(i==1 ? t : t.pow(literal(i)));
-            f=f==null ? term : f.add(term);
-            degree=Math.max(degree,i);
-        }
-        return degree>=2 ? f : null;
+        return monomials(a,n,column);
     }
 
     private void add(ScientificFormula f) {
@@ -124,13 +85,7 @@ public final class ResidualSearch {
         for (Atom a:atoms) {
             for (int mode=0;mode<3;mode++) {
                 if (remaining<=0 || deadline.stopRequested()) return null;
-                boolean ok=true;
-                for (int i=0;i<3;i++) {
-                    double u=a.values[i];
-                    next[i]=mode==0 ? target[i]-u : mode==1 ? target[i]/u : u-target[i];
-                    ok &= Double.isFinite(next[i]);
-                }
-                if (!ok) continue;
+                if (!residual(target,a,mode,next)) continue;
                 var b=decompose(next,depth-1);
                 if (b==null) continue;
                 var f=mode==0 ? a.f.add(b) : mode==1 ? a.f.multiply(b) : a.f.subtract(b);
@@ -159,5 +114,63 @@ public final class ResidualSearch {
         for (int i=1;i<y.length;i++) if (y[i]!=y[0]) varying=true;
         return varying && !deadline.stopRequested() && FormulaDomain.finiteOn(f,lo,hi)
                 && ResolvedTerms.visible(f.tree(),x,n->!deadline.stopRequested());
+    }
+
+    private static Proposal recover(double[][] x,double[] y,double[] prior,String text,
+        EquationSearchDeadline deadline,int d,boolean integral,boolean close) {
+        var run=new ResidualSearch(x,y,deadline);
+        if (integral || close && text.contains("**")) {
+            for (int j=0;j<d;j++) {
+                if (deadline.stopRequested()) return null;
+                var f=run.polynomial(j);
+                if (f!=null && run.valid(f)) return new Proposal(f,"normalized");
+            }
+        }
+        if (d>5 || !(integral || close) || deadline.stopRequested()) return null;
+        double worst=0;
+        for (int i=0;i<y.length;i++) worst=Math.max(worst,Math.abs(y[i]-prior[i])/(Math.abs(y[i])+1e-280));
+        if (worst<1e-11 && !text.contains("abs(") && !text.contains("Abs(")) return null;
+        for (int j=0;j<d;j++) run.add(input(j));
+        for (int j=0;j<d;j++) {
+            var t=input(j);
+            run.add(t.multiply(t));
+            run.add(t.log());
+            run.add(t.sqrt());
+            run.add(t.sin());
+            run.add(t.cos());
+            run.add(t.exp());
+            run.add(literal(1).divide(t));
+        }
+        var f=run.decompose(y,2);
+        return f!=null && run.valid(f) ? new Proposal(f,"residual") : null;
+    }
+
+    private static ScientificFormula monomials(double[] a,int n,int column) {
+        ScientificFormula f=null;
+        var t=input(column);
+        int degree=-1;
+        for (int i=n-1;i>=0;i--) {
+            if (Math.abs(a[i])<1e-7) continue;
+            if (i>=n-2 || !Double.isFinite(a[i]) || Math.abs(a[i])>1e6) return null;
+            int k=1;
+            while (k<=120 && Math.abs(a[i]*k-Math.rint(a[i]*k))>1e-5*k) k++;
+            if (k>120 || Math.rint(a[i]*k)==0) return null;
+            var coefficient=literal(Math.rint(a[i]*k));
+            if (k>1) coefficient=coefficient.divide(literal(k));
+            var term=i==0 ? coefficient : coefficient.multiply(i==1 ? t : t.pow(literal(i)));
+            f=f==null ? term : f.add(term);
+            degree=Math.max(degree,i);
+        }
+        return degree>=2 ? f : null;
+    }
+
+    private static boolean residual(double[] target,Atom a,int mode,double[] next) {
+        boolean ok=true;
+        for (int i=0;i<3;i++) {
+            double u=a.values[i];
+            next[i]=mode==0 ? target[i]-u : mode==1 ? target[i]/u : u-target[i];
+            ok &= Double.isFinite(next[i]);
+        }
+        return ok;
     }
 }

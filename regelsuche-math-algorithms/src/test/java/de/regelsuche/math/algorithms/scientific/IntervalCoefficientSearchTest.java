@@ -1,5 +1,6 @@
 package de.regelsuche.math.algorithms.scientific;
 
+import de.regelsuche.math.algorithms.scientific.RecoveryComparison.RecoveryIntervalAudit;
 import java.util.List;
 import java.util.Arrays;
 import java.util.stream.IntStream;

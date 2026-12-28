@@ -59,6 +59,13 @@ Fällen abgeleitet. Historische Protokolle und Teilberichte behalten ihre
 damaligen Ziele und Befunde. Ihre Verweise auf die beendeten Sammelaufträge
 beschreiben die Herkunft; sie begründen keinen weiteren allgemeinen Ausbau.
 
+## Inselstrategie und Validierung bei wiederholten Zielwerten
+
+- **Hypothese.** Eine sortierte Elternliste, ein wiederverwendeter Vorhersagevektor und das Verwerfen aussichtsloser Bewertungen reduzieren den Aufwand. Wenige verschiedene Zielwerte liefern kaum Evidenz für eine komplexere Umschreibung.
+- **Umsetzungsstand.** IslandSearch verwirft Eltern, deren Teilfehler bereits die Aufnahmeschwelle erreicht. ValidationGuidedSearch akzeptiert bei einem maximalen skalierten Fehler bis 1e-10 und weniger als acht Zielwerten nur Normalisierungen mit weniger Operationen. Die Schwelle ist eine Heuristik.
+- **Befund.** Bei zehn festen Runden ergaben beide Fassungen dieselben Vorschläge für 10.000 ERBench-Aufgaben und 1.152 interne Kontrollfälle. Die Suchfenster auf ERBench benötigten 45,55 und 44,33 CPU-Sekunden. Im isolierten Vergleich mit der ersten [Weglassprobe](search-stages-20261227/er-ablation.csv) unterdrückte die engere Regel 51 Normalisierungen. 26 Exporte änderten sich. Zwei symbolische Treffer kamen hinzu, keiner ging verloren. Numerische Treffer und Extremfehler blieben bei 4.510 und 503. Im Kontrollpanel änderte sich kein Export.
+- **Folgerung.** Beide Treffer betreffen rauschfreie Daten. Der isolierte Vergleich verwendet gespeicherte Folgestufen und belegt keinen stabilen Vorteil bei identischem CPU-Verbrauch. Eine pauschale Sperre der Verfeinerung bei wenigen Zielwerten verwerfen.
+
 ## Ergänzende Suchstufen für symbolische Rekonstruktion
 
 - **Hypothese.** Eine aus separat gelösten Aufgaben gelernte Reihenfolge und die Rekonstruktion aus Differenzen und lokalen Ableitungen können zusätzliche Formeln innerhalb desselben CPU-Limits finden.
@@ -614,8 +621,8 @@ beschreiben die Herkunft; sie begründen keinen weiteren allgemeinen Ausbau.
 ## Adaptive Inverssuche mit alternativen Zweigen
 
 - **Hypothese.** Wiederverwendete Projektionen erlauben mehr Teilbaumpaare und eine robuste Gewichtung berücksichtigt die Fehlerverstärkung einer Umkehrung.
-- **Umsetzungsstand.** `adaptive-inverse` prüft unbekannte Summanden und Faktoren, alternative Zweige und lokal gewichtete Fits.
-- **Befund.** Der [Paarvergleich](https://github.com/carstenartur/Regelsuche/blob/0c9d36efa6de832c5f5d218fd044be9c12858eca/docs/research/adaptive-inverse-20261221/README.md) trennt externe Treffer, Fehler und isolierte Beiträge.
+- **Umsetzungsstand.** `adaptive-inverse` prüft unbekannte Summanden und Faktoren, alternative Zweige und lokal gewichtete Fits. `AdaptiveInverseCandidates.dualAnchors()` teilt die 196 Phasenpaare auf weit und eng liegende Messpunkte auf.
+- **Befund.** Der [Paarvergleich](https://github.com/carstenartur/Regelsuche/blob/0c9d36efa6de832c5f5d218fd044be9c12858eca/docs/research/adaptive-inverse-20261221/README.md) trennt externe Treffer, Fehler und isolierte Beiträge. Im [Vergleich der Phasenanker](../../research/benchmarks/dual-phase-anchors/RESULTS.md) gewinnt die ausgewählte Formel bei gleichem Budget 35 von 240 neuen Aufgaben hinzu. Bei den 444 historischen Aufgaben bleiben im untersuchten Suchprofil dieselben sieben Treffer erhalten.
 - **Folgerung.** Die Strategie bleibt optional. Bereichsproben und die Validierung auf zurückgehaltenen Daten bleiben erforderlich.
 
 - [`AdaptiveInverseCandidates.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/AdaptiveInverseCandidates.java#L14) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/AdaptiveInverseCandidates.java | public final class AdaptiveInverseCandidates implements EquationCandidateProvider { -->
@@ -3287,3 +3294,14 @@ Der [Abgleich mit veröffentlichten Definitionen](tm-oeis/definition-replay/READ
 - **Umsetzungsstand.** Der [Exporter](qualification-20261222/README.md#geprüfter-export-aus-der-java-rangliste) prüft die Rangliste und bindet Änderungen an die Java-Vorhersage. Vorzeichenannahmen sind optional und werden gesondert dokumentiert.
 - **Befund.** Im [öffentlichen Vorversuch](qualification-20261222/README.md#ausgangsversuch-mit-eingefrorenen-vorschlägen) mit 1.065 Familien stieg die Zahl symbolischer Treffer bei gleichen Kandidaten von 78 auf 88, mit Vorzeichenannahmen auf 117. Die letzten 297 Familien zeigten acht weitere symbolische Treffer gegenüber der Ausgangswahl und gleich viele Extremfehler.
 - **Folgerung.** Die Rangliste ohne Vorzeichenannahmen als Standard verwenden. Für eine Wettbewerbsempfehlung die Annahmen an neuen Ziehungen und die numerische Konsistenz gegen die abgegebenen Formeln prüfen.
+
+## Inversion mehrdimensionaler Taylor-Abbildungen
+
+- **Hypothese.** Eine gradweise Substitution mit gemeinsam genutzten Monomen vermeidet die explizite Aufzählung aller Produkte der Kettenregel.
+- **Umsetzungsstand.** Der Java-Kern kompiliert einen wiederverwendbaren Plan für zentrierte quadratische Abbildungen. Die rationale Referenz substituiert unabhängig und verwendet den vorhandenen RREF-Löser.
+- **Befund.** Im [JMH-Versuch zu Hipparchus #423](../../research/benchmarks/hipparchus423/README.md) mit drei Variablen bis Ordnung acht sank die mittlere Aufbauzeit gegenüber beiden Referenzständen mindestens um den Faktor 801. Bei wiederholter Inversion betrug der kleinste Faktor 725. Die Kepler-Gitter ergaben jeweils denselben maximalen Winkelfehler wie die Referenzen.
+- **Folgerung.** Als eigenständigen numerischen Rechenplan anbieten. Vor einem Austausch des allgemeinen Rebasers kleine Ordnungen, schlecht konditionierte Matrizen und generische Körpertypen separat untersuchen.
+
+- [`TaylorPlan.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/series/TaylorPlan.java#L15) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/series/TaylorPlan.java | public final class TaylorPlan { -->
+- [`ExactTaylorReference.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/series/ExactTaylorReference.java#L22) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/series/ExactTaylorReference.java | public final class ExactTaylorReference { -->
+- [`TaylorPlanTest.java`](../../regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/series/TaylorPlanTest.java#L14) <!-- strategy-code: regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/series/TaylorPlanTest.java | class TaylorPlanTest { -->

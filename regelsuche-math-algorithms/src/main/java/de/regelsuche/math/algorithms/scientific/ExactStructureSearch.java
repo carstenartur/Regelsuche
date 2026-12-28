@@ -163,24 +163,8 @@ public final class ExactStructureSearch {
                 for(int i=0;i<y.length;i++) if(i%5!=4)
                     j[i][k]=(plus.applyAsDouble(x[i])-best.applyAsDouble(x[i]))/h/(1+Math.abs(y[i]));
             }
-            double[][] m=new double[n][n+1];
-            for(int i=0;i<y.length;i++) if(i%5!=4) {
-                double r=(y[i]-best.applyAsDouble(x[i]))/(1+Math.abs(y[i]));
-                for(int k=0;k<n;k++) {
-                    for(int l=0;l<n;l++) m[k][l]+=j[i][k]*j[i][l];
-                    m[k][n]+=j[i][k]*r;
-                }
-            }
-            for(int k=0;k<n;k++) m[k][k]+=lambda*(1+m[k][k]);
-            for(int k=0;k<n;k++) {
-                double pivot=m[k][k];
-                if (!(pivot>0) || !Double.isFinite(pivot)) return best;
-                for(int l=k;l<=n;l++) m[k][l]/=pivot;
-                for(int h=0;h<n;h++) if(h!=k) {
-                    double factor=m[h][k];
-                    for(int l=k;l<=n;l++) m[h][l]-=factor*m[k][l];
-                }
-            }
+            double[][] m=normalEquations(x,y,best,j,n,lambda);
+            if (!eliminate(m,n)) return best;
             double[] trial=p.clone();
             for(int k=0;k<n;k++) {
                 trial[k]+=m[k][n];
@@ -249,31 +233,11 @@ public final class ExactStructureSearch {
         }
         ScientificFormula candidate=null;
         if(tiny && !abs) {
-            var projection=project(f.tree(),x[0].length,integral,false);
-            if(!projection.tree().equals(f.tree())) {
-                boolean valid=true;
-                for(int i=0;i<y.length && valid;i++) {
-                    double v=projection.applyAsDouble(x[i]);
-                    valid=Double.isFinite(v) && Math.abs(v-y[i])<=1e-12*(1+Math.abs(y[i]));
-                }
-                if(valid && !clock.stopRequested())return projection;
-            }
+            var projected=validatedProjection(f,x,y,integral,clock);
+            if(projected!=null)return projected;
         }
         if(integral && tiny && y.length>=10) {
-            candidate=GEOMETRIC.select(x,y,List.of(text),List.of(pred),clock).formula();
-            if(candidate==null && !clock.stopRequested()) {
-                var fit=ResidualSearch.find(x,y,pred,text,clock);
-                if(fit!=null)candidate=fit.formula();
-            }
-            if(candidate==null && !clock.stopRequested() && y.length<=128) {
-                int[][] folds=new int[3][];
-                for(int k=0;k<3;k++) {
-                    int fold=k;
-                    folds[k]=java.util.stream.IntStream.range(0,y.length).filter(i->i%3==fold).toArray();
-                }
-                var models=ExactObservedPolynomial.fit(x,y,folds);
-                if(!models.isEmpty() && models.getFirst().evaluator() instanceof ScientificFormula p)candidate=p;
-            }
+            candidate=integralCandidate(x,y,pred,text,clock);
         }
         if(candidate==null && !clock.stopRequested())
             candidate=StructureSearch.jointHint(x,y,text,clock);
@@ -306,6 +270,71 @@ public final class ExactStructureSearch {
                 && faithful(incumbent,normalized,x) && !clock.stopRequested())
             return Optional.of(new Proposal(normalized,"rewrite"));
         if(!flags.nonlinear || y.length<20) return Optional.empty();
+        return refineSeeds(x,y,incumbent,trees,flags,clock,d);
+    }
+
+    private static ScientificFormula validatedProjection(ScientificFormula f,double[][] x,double[] y,
+                                                         boolean integral,EquationSearchDeadline clock) {
+        var projection=project(f.tree(),x[0].length,integral,false);
+        if(!projection.tree().equals(f.tree())) {
+            boolean valid=true;
+            for(int i=0;i<y.length && valid;i++) {
+                double v=projection.applyAsDouble(x[i]);
+                valid=Double.isFinite(v) && Math.abs(v-y[i])<=1e-12*(1+Math.abs(y[i]));
+            }
+            if(valid && !clock.stopRequested())return projection;
+        }
+        return null;
+    }
+
+    private static double[][] normalEquations(double[][] x,double[] y,ScientificFormula best,
+        double[][] j,int n,double lambda) {
+        double[][] m=new double[n][n+1];
+        for(int i=0;i<y.length;i++) if(i%5!=4) {
+            double r=(y[i]-best.applyAsDouble(x[i]))/(1+Math.abs(y[i]));
+            for(int k=0;k<n;k++) {
+                for(int l=0;l<n;l++) m[k][l]+=j[i][k]*j[i][l];
+                m[k][n]+=j[i][k]*r;
+            }
+        }
+        for(int k=0;k<n;k++) m[k][k]+=lambda*(1+m[k][k]);
+        return m;
+    }
+
+    private static boolean eliminate(double[][] m,int n) {
+        for(int k=0;k<n;k++) {
+            double pivot=m[k][k];
+            if (!(pivot>0) || !Double.isFinite(pivot)) return false;
+            for(int l=k;l<=n;l++) m[k][l]/=pivot;
+            for(int h=0;h<n;h++) if(h!=k) {
+                double factor=m[h][k];
+                for(int l=k;l<=n;l++) m[h][l]-=factor*m[k][l];
+            }
+        }
+        return true;
+    }
+
+    private static ScientificFormula integralCandidate(double[][] x,double[] y,double[] pred,
+        String text,EquationSearchDeadline clock) {
+        var candidate=GEOMETRIC.select(x,y,List.of(text),List.of(pred),clock).formula();
+        if(candidate==null && !clock.stopRequested()) {
+            var fit=ResidualSearch.find(x,y,pred,text,clock);
+            if(fit!=null)candidate=fit.formula();
+        }
+        if(candidate==null && !clock.stopRequested() && y.length<=128) {
+            int[][] folds=new int[3][];
+            for(int k=0;k<3;k++) {
+                int fold=k;
+                folds[k]=java.util.stream.IntStream.range(0,y.length).filter(i->i%3==fold).toArray();
+            }
+            var models=ExactObservedPolynomial.fit(x,y,folds);
+            if(!models.isEmpty() && models.getFirst().evaluator() instanceof ScientificFormula p)candidate=p;
+        }
+        return candidate;
+    }
+
+    private static Optional<Proposal> refineSeeds(double[][] x,double[] y,ScientificFormula incumbent,
+        List<ScientificFormula> trees,Options flags,EquationSearchDeadline clock,int d) {
         double train=loss(incumbent,x,y,0), holdout=loss(incumbent,x,y,1);
         if(!(train>1e-18 && holdout>1e-18 && train<.001*y.length && holdout<.001*y.length)) return Optional.empty();
         Proposal best=null;

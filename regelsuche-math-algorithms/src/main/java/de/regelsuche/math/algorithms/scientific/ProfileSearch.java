@@ -44,21 +44,10 @@ public final class ProfileSearch {
             int t=link==null?0:link.target;
             double slope=link==null?0:link.slope(p[link.source]);
             if(!Double.isFinite(slope))return null;
-            for(int i=0;i<k;i++) {
-                int a=index[i];
-                double u=link!=null && a==link.source?slope:0;
-                g[i]=m.gradient()[a]+u*m.gradient()[t];
-                for(int j=0;j<k;j++) {
-                    int b=index[j];
-                    double v=link!=null && b==link.source?slope:0;
-                    h[i][j]=m.h()[a][b]+u*m.h()[t][b]+v*m.h()[a][t]+u*v*m.h()[t][t];
-                }
-            }
+            projectDerivatives(m,link,slope,index,t,k,g,h);
             var inv=inverse(h,damping);
             if(inv==null)break;
-            double[] next=p.clone();
-            for(int i=0;i<k;i++)for(int j=0;j<k;j++)next[index[i]]+=inv[i][j]*g[j];
-            if(link!=null)next[t]=link.value(next[link.source]);
+            var next=updateParameters(p,k,index,inv,g,link,t);
             var trial=r.evaluate(fit.tape,next,fit.metric);
             if(trial!=null && trial.loss()<m.loss()) {
                 double gain=m.loss()-trial.loss();
@@ -84,28 +73,7 @@ public final class ProfileSearch {
                     trainingVariance,r.loss,r.ops,r.deadline);
             var white=train.optimize(tape,initial,train.metric(Noise.WHITE,null));
             if(white==null)return Noise.WHITE;
-            for(var noise:Noise.values()) {
-                var metric=train.metric(noise,white.residual());
-                var fit=noise==Noise.WHITE?white:train.optimize(tape,white.p(),metric);
-                int ix=noise.ordinal();
-                if(fit==null){scores[ix]=Double.POSITIVE_INFINITY;continue;}
-                boolean relative=noise==Noise.RELATIVE || noise==Noise.RELATIVE_AR1;
-                double floor=.12*Math.sqrt(trainingVariance/train.n);
-                double mult=relative?metric.weight()[0]*Math.max(floor,Math.abs(train.y[0]-white.residual()[0])):1;
-                double var=Math.max(fit.loss()/(train.n-tape.count),1e-22*trainingVariance/train.n);
-                double prev=0;
-                for(int j=0;j<m;j++) {
-                    int i=side==0?j:r.n-m+j;
-                    double mu=tape.eval(r.x[i],fit.p(),null);
-                    double w=relative?mult/Math.max(floor,Math.abs(mu)):1;
-                    double v=w*(r.y[i]-mu);
-                    double scale=j==0?Math.sqrt(1-metric.rho()*metric.rho()):1;
-                    double e=v*scale-metric.rho()*prev;
-                    scores[ix]+=Math.log(var)-2*Math.log(w*scale)+e*e/var;
-                    prev=v;
-                }
-                scores[ix]+=metric.penalty();
-            }
+            scoreFold(r,train,tape,white,trainingVariance,side,m,scores);
         }
         Noise winner=Noise.WHITE;
         for(var kind:Noise.values())if(scores[kind.ordinal()]<scores[winner.ordinal()])winner=kind;
@@ -311,6 +279,52 @@ public final class ProfileSearch {
                 if(new Tape(trees.getFirst(),x[0].length).count==0)return null;
             } catch(IllegalArgumentException ex) { return null; }
         }
+        return searchModels(x,y,prior,operations,trees,limit,ratio,var,loss);
+    }
+
+    private static void projectDerivatives(Model m,Link link,double slope,int[] index,int t,int k,
+        double[] g,double[][] h) {
+        for(int i=0;i<k;i++) {
+            int a=index[i];
+            double u=link!=null && a==link.source?slope:0;
+            g[i]=m.gradient()[a]+u*m.gradient()[t];
+            for(int j=0;j<k;j++) {
+                int b=index[j];
+                double v=link!=null && b==link.source?slope:0;
+                h[i][j]=m.h()[a][b]+u*m.h()[t][b]+v*m.h()[a][t]+u*v*m.h()[t][t];
+            }
+        }
+    }
+
+    private static void scoreFold(Run r,Run train,Tape tape,Model white,double trainingVariance,
+        int side,int m,double[] scores) {
+        for(var noise:Noise.values()) {
+            var metric=train.metric(noise,white.residual());
+            var fit=noise==Noise.WHITE?white:train.optimize(tape,white.p(),metric);
+            int ix=noise.ordinal();
+            if(fit==null){scores[ix]=Double.POSITIVE_INFINITY;continue;}
+            boolean relative=noise==Noise.RELATIVE || noise==Noise.RELATIVE_AR1;
+            double floor=.12*Math.sqrt(trainingVariance/train.n);
+            double mult=relative?metric.weight()[0]*Math.max(floor,Math.abs(train.y[0]-white.residual()[0])):1;
+            double var=Math.max(fit.loss()/(train.n-tape.count),1e-22*trainingVariance/train.n);
+            double prev=0;
+            for(int j=0;j<m;j++) {
+                int i=side==0?j:r.n-m+j;
+                double mu=tape.eval(r.x[i],fit.p(),null);
+                double w=relative?mult/Math.max(floor,Math.abs(mu)):1;
+                double v=w*(r.y[i]-mu);
+                double scale=j==0?Math.sqrt(1-metric.rho()*metric.rho()):1;
+                double e=v*scale-metric.rho()*prev;
+                scores[ix]+=Math.log(var)-2*Math.log(w*scale)+e*e/var;
+                prev=v;
+            }
+            scores[ix]+=metric.penalty();
+        }
+    }
+
+    private Proposal searchModels(double[][] x,double[] y,double[] prior,int operations,
+        List<ScientificFormula> trees,EquationSearchDeadline limit,double ratio,double var,double loss) {
+        int n=y.length;
         var r=new Run(x,y,var,loss,operations,limit);
         var s=new Search(r,ratio<.001?84:ratio<.03?52:32);
         for(int i=0;i<Math.min(trees.size(),ratio<.03?6:3);i++)s.collect(trees.get(i));
@@ -339,5 +353,12 @@ public final class ProfileSearch {
         if(operations<=12 && s.result.formula.operationCount()>=operations
                 && proposedLoss>=loss*Math.exp(-1.0/n))return null;
         return change>1e-22*var?s.result:null;
+    }
+
+    private static double[] updateParameters(double[] p,int k,int[] index,double[][] inv,double[] g,Link link,int t) {
+        double[] next=p.clone();
+        for(int i=0;i<k;i++)for(int j=0;j<k;j++)next[index[i]]+=inv[i][j]*g[j];
+        if(link!=null)next[t]=link.value(next[link.source]);
+        return next;
     }
 }

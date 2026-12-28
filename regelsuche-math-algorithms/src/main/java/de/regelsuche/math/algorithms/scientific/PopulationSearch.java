@@ -52,18 +52,7 @@ public final class PopulationSearch {
         }
         if (!varies) return null;
         var s=new PopulationSearch(x,y,deadline);
-        if (integer) for (int j=0;j<d;j++) {
-            if (deadline.stopRequested()) return null;
-            var f=s.grid(j);
-            if (f!=null && s.valid(f)) return new Proposal(f,"grid");
-        }
-        if (close && text.length()<=400 && text.indexOf('.')>=0) {
-            var f=StructureSearch.jointHint(x,y,text,deadline);
-            if (f!=null && s.valid(f)) return new Proposal(f,"joint");
-        }
-        if (d>=2 && y.length>=20 && !integer) s.gradients();
-        if (s.winner==null && !close) s.evolve();
-        return s.winner;
+        return s.searchPopulation(text,d,integer,close);
     }
 
     private boolean valid(ScientificFormula f) {
@@ -111,14 +100,7 @@ public final class PopulationSearch {
             for (int k=degree-1;k>=0;k--) for (int i=k;i<degree;i++)
                 a[i]=Math.subtractExact(a[i],Math.multiplyExact((long)lo[j]+k,a[i+1]));
         } catch (ArithmeticException overflow) { return null; }
-        ScientificFormula f=null;
-        for (int k=degree;k>=0;k--) {
-            if (f!=null) f=f.multiply(input(j));
-            if (a[k]==0) continue;
-            if (Math.abs((double)a[k])>=0x1p53) return null;
-            f=f==null ? literal(a[k]) : f.add(literal(a[k]));
-        }
-        return denominator==1 ? f : f.divide(literal(denominator));
+        return gridPolynomial(j,a,degree,denominator);
     }
 
     // Weighted local linear regression on measurements, independent of the incumbent.
@@ -230,5 +212,31 @@ public final class PopulationSearch {
                 }
             }
         }
+    }
+
+    private Proposal searchPopulation(String text,int d,boolean integer,boolean close) {
+        if (integer) for (int j=0;j<d;j++) {
+            if (deadline.stopRequested()) return null;
+            var f=grid(j);
+            if (f!=null && valid(f)) return new Proposal(f,"grid");
+        }
+        if (close && text.length()<=400 && text.indexOf('.')>=0) {
+            var f=StructureSearch.jointHint(x,y,text,deadline);
+            if (f!=null && valid(f)) return new Proposal(f,"joint");
+        }
+        if (d>=2 && y.length>=20 && !integer) gradients();
+        if (winner==null && !close) evolve();
+        return winner;
+    }
+
+    private ScientificFormula gridPolynomial(int j,long[] a,int degree,long denominator) {
+        ScientificFormula f=null;
+        for (int k=degree;k>=0;k--) {
+            if (f!=null) f=f.multiply(input(j));
+            if (a[k]==0) continue;
+            if (Math.abs((double)a[k])>=0x1p53) return null;
+            f=f==null ? literal(a[k]) : f.add(literal(a[k]));
+        }
+        return denominator==1 ? f : f.divide(literal(denominator));
     }
 }

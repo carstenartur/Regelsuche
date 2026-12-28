@@ -46,25 +46,7 @@ public final class StructureSearch {
         }
         if (!varies || !(close || integral)) return null;
         var s=new StructureSearch(x,y,deadline);
-        if (close && text.length()<=320 && (text.contains("bs(") || text.indexOf('.')>=0)) {
-            var parser=s.new Hint(text.replace(" ",""));
-            try {
-                var f=parser.expression(0);
-                if (parser.pos==parser.text.length() && parser.changed && !parser.tiny && s.valid(f))
-                    return new Proposal(f,parser.composed ? "composition" : "constants");
-            } catch (IllegalArgumentException | ArithmeticException ignored) {
-                // Incomplete or unsupported SDK expression.
-            }
-        }
-        if (d<=5 && (integral || text.contains("exp") || text.contains("**"))) {
-            var f=s.slopes();
-            if (f!=null) return new Proposal(f,"derivative");
-        }
-        if (d<=4 && close && (text.contains("log") || text.contains("exp") || text.contains("sqrt"))) {
-            var f=s.composition();
-            if (f!=null) return new Proposal(f,"composition");
-        }
-        return null;
+        return s.recover(text,d,close,integral);
     }
 
     // Undo an outer function, then fit a rational affine relation to
@@ -79,25 +61,8 @@ public final class StructureSearch {
             if (c==y.length) continue;
             for (int outer=0;outer<3;outer++) for (int inner=0;inner<4;inner++) {
                 if (deadline.stopRequested()) return null;
-                double u=transform(inner,x[0][j]),v=transform(inner,x[b][j]);
-                double a=transform(outer,y[0]),slope=(transform(outer,y[b])-a)/(v-u);
-                double offset=a-slope*u;
-                double test=transform(outer,y[c]);
-                if (!Double.isFinite(slope+offset+test) || slope==0 ||
-                        Math.abs(offset+slope*transform(inner,x[c][j])-test)>1e-9*(1+Math.abs(test))) continue;
-                var m=rational(slope);
-                var n=Math.abs(offset)<1e-10 ? literal(0) : rational(offset);
-                if (m==null || n==null) continue;
-                var z=input(j);
-                var t=switch(inner) {
-                    case 0 -> z.log();
-                    case 1 -> z.exp();
-                    case 2 -> z.multiply(z);
-                    default -> z.sqrt();
-                };
-                var f=m.multiply(t).add(n);
-                f=switch(outer) {case 0 -> f.exp(); case 1 -> f.log(); default -> f.sqrt();};
-                if (valid(f)) return f;
+                var f=compose(j,b,c,outer,inner);
+                if (f!=null) return f;
             }
         }
         return null;
@@ -136,35 +101,10 @@ public final class StructureSearch {
         for (int j=0;j<lo.length;j++) for (int k=-2;k<lo.length;k++) {
             if (deadline.stopRequested()) return null;
             if (k>=0 && k<j || k==-2 && lo[j]<=0) continue;
-            double first=coordinate(x[0],j,k);
-            double slope=Double.NaN;
-            int samples=0;
-            for (int i=1;i<y.length;i++) {
-                double dx=coordinate(x[i],j,k)-first;
-                if (dx==0) continue;
-                if (y[i]==0 || Math.signum(y[i])!=Math.signum(y[0])) break;
-                double v=(Math.log(Math.abs(y[i]))-Math.log(Math.abs(y[0])))/dx;
-                if (!Double.isFinite(v) || v==0) break;
-                if (samples==0) slope=v;
-                else if (Math.abs(slope-v)>1e-7*Math.abs(slope)) break;
-                if (++samples==3) break;
-            }
-            if (samples<3) continue;
-            ScientificFormula term;
-            if (k==-2) {
-                var power=rational(slope);
-                if (power==null) continue;
-                term=input(j).pow(power);
-            } else {
-                var base=rational(Math.exp(slope));
-                if (base==null) continue;
-                term=base.pow(k<0 ? input(j) : input(j).multiply(input(k)));
-            }
-            double factor=y[0]/term.applyAsDouble(x[0]);
-            var c=rational(factor);
-            if (c==null) continue;
-            var f=Math.abs(factor-1)<1e-12 ? term : c.multiply(term);
-            if (valid(f)) return f;
+            double slope=commonSlope(j,k);
+            if (!Double.isFinite(slope)) continue;
+            var f=fromSlope(j,k,slope);
+            if (f!=null) return f;
         }
         return null;
     }
@@ -300,5 +240,84 @@ public final class StructureSearch {
             }
             return left;
         }
+    }
+
+    private double commonSlope(int j,int k) {
+        double first=coordinate(x[0],j,k);
+        double slope=Double.NaN;
+        int samples=0;
+        for (int i=1;i<y.length;i++) {
+            double dx=coordinate(x[i],j,k)-first;
+            if (dx==0) continue;
+            if (y[i]==0 || Math.signum(y[i])!=Math.signum(y[0])) break;
+            double v=(Math.log(Math.abs(y[i]))-Math.log(Math.abs(y[0])))/dx;
+            if (!Double.isFinite(v) || v==0) break;
+            if (samples==0) slope=v;
+            else if (Math.abs(slope-v)>1e-7*Math.abs(slope)) break;
+            if (++samples==3) break;
+        }
+        return samples<3 ? Double.NaN : slope;
+    }
+
+    private Proposal recover(String text,int d,boolean close,boolean integral) {
+        if (close && text.length()<=320 && (text.contains("bs(") || text.indexOf('.')>=0)) {
+            var parser=new Hint(text.replace(" ",""));
+            try {
+                var f=parser.expression(0);
+                if (parser.pos==parser.text.length() && parser.changed && !parser.tiny && valid(f))
+                    return new Proposal(f,parser.composed ? "composition" : "constants");
+            } catch (IllegalArgumentException | ArithmeticException ignored) {
+                // Incomplete or unsupported SDK expression.
+            }
+        }
+        if (d<=5 && (integral || text.contains("exp") || text.contains("**"))) {
+            var f=slopes();
+            if (f!=null) return new Proposal(f,"derivative");
+        }
+        if (d<=4 && close && (text.contains("log") || text.contains("exp") || text.contains("sqrt"))) {
+            var f=composition();
+            if (f!=null) return new Proposal(f,"composition");
+        }
+        return null;
+    }
+
+    private ScientificFormula compose(int j,int b,int c,int outer,int inner) {
+        double u=transform(inner,x[0][j]),v=transform(inner,x[b][j]);
+        double a=transform(outer,y[0]),slope=(transform(outer,y[b])-a)/(v-u);
+        double offset=a-slope*u;
+        double test=transform(outer,y[c]);
+        if (!Double.isFinite(slope+offset+test) || slope==0 ||
+                Math.abs(offset+slope*transform(inner,x[c][j])-test)>1e-9*(1+Math.abs(test))) return null;
+        var m=rational(slope);
+        var n=Math.abs(offset)<1e-10 ? literal(0) : rational(offset);
+        if (m==null || n==null) return null;
+        var z=input(j);
+        var t=switch(inner) {
+            case 0 -> z.log();
+            case 1 -> z.exp();
+            case 2 -> z.multiply(z);
+            default -> z.sqrt();
+        };
+        var f=m.multiply(t).add(n);
+        f=switch(outer) {case 0 -> f.exp(); case 1 -> f.log(); default -> f.sqrt();};
+        return valid(f) ? f : null;
+    }
+
+    private ScientificFormula fromSlope(int j,int k,double slope) {
+        ScientificFormula term;
+        if (k==-2) {
+            var power=rational(slope);
+            if (power==null) return null;
+            term=input(j).pow(power);
+        } else {
+            var base=rational(Math.exp(slope));
+            if (base==null) return null;
+            term=base.pow(k<0 ? input(j) : input(j).multiply(input(k)));
+        }
+        double factor=y[0]/term.applyAsDouble(x[0]);
+        var c=rational(factor);
+        if (c==null) return null;
+        var f=Math.abs(factor-1)<1e-12 ? term : c.multiply(term);
+        return valid(f) ? f : null;
     }
 }

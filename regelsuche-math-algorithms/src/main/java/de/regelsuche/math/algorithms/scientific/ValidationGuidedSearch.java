@@ -84,15 +84,7 @@ public final class ValidationGuidedSearch implements EquationCandidateProvider {
         var op = operation(f);
         var a = rewrite(f.argument(),d,expand);
         if (f.arguments().size() == 1) {
-            if (expand && (op == Op.SIN || op == Op.COS) && f.argument() instanceof FunctionExpr t
-                    && !isLiteral(t) && (operation(t) == Op.ADD || operation(t) == Op.SUBTRACT)) {
-                var u = rewrite(t.argument(),d,false);
-                var v = rewrite(t.arguments().get(1),d,false);
-                var left = u.unary(op).multiply(v.cos());
-                var right = (op == Op.SIN ? u.cos() : u.sin()).multiply(v.sin());
-                return (op == Op.SIN) == (operation(t) == Op.ADD) ? left.add(right) : left.subtract(right);
-            }
-            return a.unary(op);
+            return rewriteUnary(f,a,op,d,expand);
         }
         var b = rewrite(f.arguments().get(1),d,expand);
         if (op == Op.MULTIPLY) {
@@ -203,7 +195,10 @@ public final class ValidationGuidedSearch implements EquationCandidateProvider {
                     && s.fit<.75*prior.fit && s.check<.65*prior.check
                     && s.peak<prior.peak && loss(s)<.75*loss(prior);
             if(prior.peak<=1e-10) {
-                if(!exact || !source.equals("normalize") || s.peak>Math.max(1e-13,prior.peak))return;
+                // Repeated target levels provide little evidence for choosing between
+                // equivalent formulas. Keep an accurate fit unless normalization simplifies it.
+                if (!exact || !source.equals("normalize") || (s.size>=prior.size && !enoughLevels(y))
+                        || s.peak>Math.max(1e-13,prior.peak)) return;
             } else if(!exact && !stable)return;
             if(choice==null || loss(s)<loss(choice)) {choice=s;reason=source;}
         }
@@ -269,6 +264,17 @@ public final class ValidationGuidedSearch implements EquationCandidateProvider {
         }
     }
 
+    private static boolean enoughLevels(double[] y) {
+        double[] levels=new double[8];
+        int count=0;
+        outer: for (double value:y) {
+            for (int i=0;i<count;i++) if (levels[i]==value) continue outer;
+            levels[count++]=value;
+            if (count==levels.length) return true;
+        }
+        return false;
+    }
+
     public Result refine(double[][] x,double[] y,ScientificFormula incumbent,
                          List<ScientificFormula> seeds,int budget,EquationSearchDeadline deadline) {
         EquationCandidateContext.checkObservations(x,y);
@@ -295,5 +301,17 @@ public final class ValidationGuidedSearch implements EquationCandidateProvider {
         }
         return new Result(Optional.ofNullable(run.choice).map(Score::formula),run.attempts,
                 run.transfers,run.refits,run.noise,run.reason);
+    }
+
+    private static ScientificFormula rewriteUnary(FunctionExpr f,ScientificFormula a,Op op,int d,boolean expand) {
+        if (expand && (op == Op.SIN || op == Op.COS) && f.argument() instanceof FunctionExpr t
+                && !isLiteral(t) && (operation(t) == Op.ADD || operation(t) == Op.SUBTRACT)) {
+            var u = rewrite(t.argument(),d,false);
+            var v = rewrite(t.arguments().get(1),d,false);
+            var left = u.unary(op).multiply(v.cos());
+            var right = (op == Op.SIN ? u.cos() : u.sin()).multiply(v.sin());
+            return (op == Op.SIN) == (operation(t) == Op.ADD) ? left.add(right) : left.subtract(right);
+        }
+        return a.unary(op);
     }
 }

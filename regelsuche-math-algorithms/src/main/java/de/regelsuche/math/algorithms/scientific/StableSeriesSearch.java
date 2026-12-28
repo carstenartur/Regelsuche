@@ -68,13 +68,7 @@ public final class StableSeriesSearch {
             depends[i]=depends[a] || (b>=0 && depends[b]);
             compact[i]=compact[a] && (b<0 || compact[b]);
             if(!depends[i])continue;
-            if((tape.op[i]==Op.SIN || tape.op[i]==Op.COS) && compact[a]
-                    && tape.op[a]!=null && tape.count>0 && allShort(tape))return true;
-            if(tape.op[i]==Op.ADD || tape.op[i]==Op.SUBTRACT)continue;
-            if(tape.slot[a]>=0 && recurringFraction(tape.start[tape.slot[a]]))return true;
-            if(b>=0 && tape.slot[b]>=0 && recurringFraction(tape.start[tape.slot[b]]))return true;
-            if(!depends[a] && tape.op[a]!=null && compact[a])return true;
-            if(b>=0 && !depends[b] && tape.op[b]!=null && compact[b])return true;
+            if(protectedOperation(tape,compact,depends,i,a,b))return true;
         }
         return false;
     }
@@ -398,6 +392,13 @@ public final class StableSeriesSearch {
         var run=new Run(x,y,variance,ss,operations,limit);
         var first=trees.isEmpty()?null:trees.getFirst();
         var s=new State(run,prior,ends,first);
+        return refineSeries(s,trees,first);
+    }
+
+    private Proposal refineSeries(State s,List<ScientificFormula> trees,ScientificFormula first) {
+        Run run=s.r;
+        int d=run.d;
+        var limit=run.deadline;
         if(first!=null && first.operationCount()<=14) {
             try {
                 var signature=new Tape(first,d);
@@ -409,26 +410,12 @@ public final class StableSeriesSearch {
                 }
                 s.protectedAxes=State.axes(signature);
                 if(signature.count==0) {
-                    if(operations<=3)return null;
+                    if(run.ops<=3)return null;
                     s.discreteIncumbent=true;
                 }
             }catch(IllegalArgumentException ex){return null;}
         }
-        for(int i=0;i<Math.min(10,trees.size());i++) {
-            var f=trees.get(i);
-            s.remember(f);
-            s.refine(f,false);
-            // Spend the deeper continuation on plausible alternatives.
-            if(i>=3 && i<s.maxFits+3 && fraction<.05 && f.operationCount()<=18
-                    && data.size()==1 && !limit.stopRequested()) {
-                double error=0;
-                for(int j=0;j<n && error<=4*ss;j++) {
-                    double e=f.applyAsDouble(x[j])-y[j];
-                    error+=e*e;
-                }
-                if(error<=4*ss)run.trial(f,"continuation");
-            }
-        }
+        refineTrees(s,trees,run,limit);
         if(run.best!=null)s.offer(run.best.formula(),"continuation",List.of(),0);
         if(d<=5 && !limit.stopRequested()) {
             for(int j=0;j<d;j++)s.relations(input(j));
@@ -436,5 +423,34 @@ public final class StableSeriesSearch {
                 if(trees.get(j).operationCount()<=3)s.relations(trees.get(j));
         }
         return limit.stopRequested()?null:s.best;
+    }
+
+    private static boolean protectedOperation(Tape tape,boolean[] compact,boolean[] depends,int i,int a,int b) {
+        if((tape.op[i]==Op.SIN || tape.op[i]==Op.COS) && compact[a]
+                && tape.op[a]!=null && tape.count>0 && allShort(tape))return true;
+        if(tape.op[i]==Op.ADD || tape.op[i]==Op.SUBTRACT)return false;
+        if(tape.slot[a]>=0 && recurringFraction(tape.start[tape.slot[a]]))return true;
+        if(b>=0 && tape.slot[b]>=0 && recurringFraction(tape.start[tape.slot[b]]))return true;
+        if(!depends[a] && tape.op[a]!=null && compact[a])return true;
+        if(b>=0 && !depends[b] && tape.op[b]!=null && compact[b])return true;
+        return false;
+    }
+
+    private void refineTrees(State s,List<ScientificFormula> trees,Run run,EquationSearchDeadline limit) {
+        for(int i=0;i<Math.min(10,trees.size());i++) {
+            var f=trees.get(i);
+            s.remember(f);
+            s.refine(f,false);
+            // Spend the deeper continuation on plausible alternatives.
+            if(i>=3 && i<s.maxFits+3 && run.loss/run.variance<.05 && f.operationCount()<=18
+                    && s.ends.length==1 && !limit.stopRequested()) {
+                double error=0;
+                for(int j=0;j<run.n && error<=4*run.loss;j++) {
+                    double e=f.applyAsDouble(run.x[j])-run.y[j];
+                    error+=e*e;
+                }
+                if(error<=4*run.loss)run.trial(f,"continuation");
+            }
+        }
     }
 }

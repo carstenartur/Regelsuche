@@ -66,21 +66,7 @@ public final class SpectralSearch {
         if(!(noise>0 && noise<.25*range))return null;
         var result=new Run(x,y,mean/x.length,range,noise,err,limit).search();
         if(result==null)return null;
-        var f=result.formula();
-        String text=f.expression();
-        if (text.contains("exp(")) for (var row:x) for(double v:row) if(Math.abs(v)>12)return null;
-        // A flexible fit can match noise while losing a stable, simpler law.
-        // Count operation symbols rather than the number of printed digits.
-        int ops=0;
-        for(int i=0;i<incumbent.length();i++) {
-            char c=incumbent.charAt(i);
-            if ("+-*/".indexOf(c)>=0 || c=='(' && i>0 && Character.isLetter(incumbent.charAt(i-1)))ops++;
-        }
-        if (ops<=5 && f.operationCount()>=ops)return null;
-        if (ops<=5 && incumbent.contains("x")) for(int j=0;j<x[0].length;j++)
-            if(incumbent.contains("x"+j) && !text.contains("x"+j))return null;
-        if(f.operationCount()>2 && poorlyResolved(f.tree())>0)return null;
-        return result;
+        return validateSpectrum(x,incumbent,result);
     }
 
     private static int poorlyResolved(de.regelsuche.ast.Expr node) {
@@ -227,5 +213,23 @@ public final class SpectralSearch {
             if(best.f==null)return null;
             return new Proposal(best.f,best.stage);
         }
+    }
+
+    private Proposal validateSpectrum(double[][] x,String incumbent,Proposal result) {
+        var f=result.formula();
+        String text=f.expression();
+        if (text.contains("exp(")) for (var row:x) for(double v:row) if(Math.abs(v)>12)return null;
+        // A flexible fit can match noise while losing a stable, simpler law.
+        // Count operation symbols rather than the number of printed digits.
+        int ops=0;
+        for(int i=0;i<incumbent.length();i++) {
+            char c=incumbent.charAt(i);
+            if ("+-*/".indexOf(c)>=0 || c=='(' && i>0 && Character.isLetter(incumbent.charAt(i-1)))ops++;
+        }
+        if (ops<=5 && f.operationCount()>=ops)return null;
+        if (ops<=5 && incumbent.contains("x")) for(int j=0;j<x[0].length;j++)
+            if(incumbent.contains("x"+j) && !text.contains("x"+j))return null;
+        if(f.operationCount()>2 && poorlyResolved(f.tree())>0)return null;
+        return result;
     }
 }

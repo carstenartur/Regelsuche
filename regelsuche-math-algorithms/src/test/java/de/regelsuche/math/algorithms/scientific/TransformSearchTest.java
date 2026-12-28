@@ -1,4 +1,5 @@
 package de.regelsuche.math.algorithms.scientific;
+import de.regelsuche.math.algorithms.scientific.RecoveryComparison.RecoveryDiagnosis;
 import static de.regelsuche.math.algorithms.scientific.ScientificFormula.*;
 import static org.junit.jupiter.api.Assertions.*;
 import org.junit.jupiter.api.Test;

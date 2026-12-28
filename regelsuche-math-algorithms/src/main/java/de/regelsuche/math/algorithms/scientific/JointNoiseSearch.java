@@ -113,29 +113,7 @@ public final class JointNoiseSearch {
 
     private Model select(double base,double squares) {
         int d=x[0].length;
-        for (int i=0;i<d;i++) {
-            if (deadline.stopRequested()) return null;
-            var t=input(i);
-            add(t);
-            add(t.multiply(t));
-            add(t.sqrt());
-            add(t.log());
-            add(t.sin());
-            add(t.cos());
-            add(t.exp());
-            add(literal(1).divide(t));
-            add(t.multiply(t).multiply(t));
-        }
-        for (int i=0;i<d;i++) for (int j=0;j<d && branches.size()<90;j++) {
-            if (deadline.stopRequested()) return null;
-            if (i==j) continue;
-            var a=input(i);
-            var b=input(j);
-            if (i<j) add(a.multiply(b));
-            add(a.divide(b));
-            add(a.multiply(b.sqrt()));
-            add(a.multiply(b.sin()));
-        }
+        if (!populate(d)) return null;
         double best=Math.min(1.35*base,.016*squares);
         Model winner=null;
         for (int i=0;i<branches.size();i++) {
@@ -156,19 +134,7 @@ public final class JointNoiseSearch {
             }
         }
         if (winner==null || deadline.stopRequested()) return null;
-        // Prefer short coefficients only when the full fit supports rounding.
-        double u=snap(winner.u),v=snap(winner.v);
-        double c=mean-u*winner.a.mean-v*winner.b.mean;
-        double sigma=Math.sqrt(best/n);
-        c=Math.abs(c)<.5*sigma ? 0 : Math.abs(c-Math.rint(c))<.5*sigma ? Math.rint(c) : c;
-        Model simple=new Model(winner.a,winner.b,u,v,c);
-        double error=0;
-        for (int i:rows) {
-            double e=simple.prediction(i)-y[i];
-            error+=e*e;
-        }
-        fitLoss=best;
-        return error<=1.2*best ? simple : winner;
+        return simplifyWinner(winner,best);
     }
 
     private ScientificFormula search(double base,double reserve,double squares,double[] prior) {
@@ -235,5 +201,48 @@ public final class JointNoiseSearch {
             if (v!=0 && Math.abs(v-a)<.05*Math.abs(a)) return v;
         }
         return a;
+    }
+
+    private boolean populate(int d) {
+        for (int i=0;i<d;i++) {
+            if (deadline.stopRequested()) return false;
+            var t=input(i);
+            add(t);
+            add(t.multiply(t));
+            add(t.sqrt());
+            add(t.log());
+            add(t.sin());
+            add(t.cos());
+            add(t.exp());
+            add(literal(1).divide(t));
+            add(t.multiply(t).multiply(t));
+        }
+        for (int i=0;i<d;i++) for (int j=0;j<d && branches.size()<90;j++) {
+            if (deadline.stopRequested()) return false;
+            if (i==j) continue;
+            var a=input(i);
+            var b=input(j);
+            if (i<j) add(a.multiply(b));
+            add(a.divide(b));
+            add(a.multiply(b.sqrt()));
+            add(a.multiply(b.sin()));
+        }
+        return true;
+    }
+
+    private Model simplifyWinner(Model winner,double best) {
+        // Prefer short coefficients only when the full fit supports rounding.
+        double u=snap(winner.u),v=snap(winner.v);
+        double c=mean-u*winner.a.mean-v*winner.b.mean;
+        double sigma=Math.sqrt(best/n);
+        c=Math.abs(c)<.5*sigma ? 0 : Math.abs(c-Math.rint(c))<.5*sigma ? Math.rint(c) : c;
+        Model simple=new Model(winner.a,winner.b,u,v,c);
+        double error=0;
+        for (int i:rows) {
+            double e=simple.prediction(i)-y[i];
+            error+=e*e;
+        }
+        fitLoss=best;
+        return error<=1.2*best ? simple : winner;
     }
 }
