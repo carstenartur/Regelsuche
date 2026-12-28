@@ -72,6 +72,34 @@ class MavenWebsiteAiDisclosureContractTest {
             "OpenAI Codex hat an der Beweisentwicklung mitgewirkt",
             "Eine unabhängige fachliche Begutachtung steht aus"),
         new ResearchDisclosure(
+            "endliche-siebe/index.html",
+            "Herleitung, Prüfprogramme und Text entstanden mit erheblicher KI-Unterstützung",
+            "Eine unabhängige fachliche Begutachtung steht aus"),
+        new ResearchDisclosure(
+            "endliche-siebe/papers/diameters-de.html",
+            "Suche, Berechnungen, Formalisierung und Text entstanden mit erheblicher KI-Unterstützung",
+            "Eine unabhängige fachliche Begutachtung steht aus"),
+        new ResearchDisclosure(
+            "endliche-siebe/papers/diameters.html",
+            "involved substantial AI assistance",
+            "Independent mathematical review is pending"),
+        new ResearchDisclosure(
+            "endliche-siebe/papers/ordinary-de.html",
+            "Suche, Berechnungen, Formalisierung und Text entstanden mit erheblicher KI-Unterstützung",
+            "Eine unabhängige fachliche Begutachtung steht aus"),
+        new ResearchDisclosure(
+            "endliche-siebe/papers/ordinary.html",
+            "involved substantial AI assistance",
+            "Independent mathematical review is pending"),
+        new ResearchDisclosure(
+            "endliche-siebe/papers/paired-de.html",
+            "Suche, Berechnungen, Formalisierung und Text entstanden mit erheblicher KI-Unterstützung",
+            "Eine unabhängige fachliche Begutachtung steht aus"),
+        new ResearchDisclosure(
+            "endliche-siebe/papers/paired.html",
+            "involved substantial AI assistance",
+            "Independent mathematical review is pending"),
+        new ResearchDisclosure(
             "jacobsthal/index.html",
             "Herleitung, Literaturabgleich und Ausarbeitung erfolgten mit erheblicher KI-Unterstützung",
             "stehen eine unabhängige fachliche Begutachtung und eine eigene formale Verifikation aus"),

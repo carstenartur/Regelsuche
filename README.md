@@ -102,6 +102,7 @@ Regelsuche**, with proofs, dated PDFs and reproduction materials. The
 
 | Topic | What is already available | Read or reproduce |
 | --- | --- | --- |
+| Finite sieves | Explicit ordinary and paired Jacobsthal coverings and lower bounds for admissible tuple diameters. | [Three notes in English and German, PDFs, Lean proofs and verification code](docs/forschungsnotizen/endliche-siebe/README.md) |
 | Jacobsthal's function | A written derivation of an additional power of `log k` in an upper bound, using the cited quantitative sieve theorem; priority and independent mathematical review remain open. | [Existing note and dated constants addendum](https://carstenartur.github.io/Regelsuche/forschungsnotizen/jacobsthal/) · [English](https://carstenartur.github.io/Regelsuche/forschungsnotizen/jacobsthal/english.html) |
 | Greedy offsets and prime gaps | Golomb–Keller bounds, finite certificates and the relation to the smallest recurring prime gap, each with its stated scope. | [Number-theory manuscripts](https://carstenartur.github.io/Regelsuche/forschungsnotizen/#dezember) |
 | Checked algorithmic reductions | For exact integers, the pair sum `sum(i<j, (a_i-a_j)^2)` becomes `n*sum(a_i^2)-sum(a_i)^2`: one pass instead of pair enumeration. | [Executable SDK tutorial and independent verifier](docs/tutorials/checked-java-plans.md) |
