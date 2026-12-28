@@ -96,10 +96,15 @@ class MavenCitationTest {
         JsonNode archive = parse(new ObjectMapper(), root.resolve(".zenodo.json"));
         JsonNode code = parse(new ObjectMapper(), root.resolve("codemeta.json"));
         for (String text : new String[] { cff.path("abstract").asText(),
-                archive.path("notes").asText(), code.path("description").asText() }) {
+                archive.path("notes").asText(), archive.path("description").asText(),
+                code.path("description").asText() }) {
             verifyAiProvenance(text, "https://github.com/carstenartur/Regelsuche/blob/main/docs/ai-use.md");
         }
         verifyAiProvenance(Files.readString(root.resolve("CITATION.md")), "(docs/ai-use.md)");
+        String description = archive.path("description").asText();
+        assertTrue(description.contains("development contributions via GitHub Copilot"));
+        assertTrue(description.contains("https://github.com/carstenartur/Regelsuche/pull/1"));
+        assertTrue(description.contains("mathematical derivations, verification programs and manuscript preparation"));
     }
 
     @Test
