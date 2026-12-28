@@ -72,6 +72,8 @@ public final class TargetFreeHeldOutContainerReproductionVerifier {
         "DIGEST_PINNED_LINUX_CONTAINER";
     private static final Pattern REVISION = Pattern.compile("[0-9a-f]{40}");
     private static final Pattern HEX_256 = Pattern.compile("[0-9a-f]{64}");
+    private static final Pattern FROM_INSTRUCTION = Pattern.compile(
+        "^\\s*FROM(?:\\s|$)", Pattern.CASE_INSENSITIVE);
     private static final Pattern FROM = Pattern.compile(
         "^\\s*FROM\\s+(?:--platform=\\S+\\s+)?(\\S+)"
             + "(?:\\s+AS\\s+(\\S+))?\\s*$",
@@ -128,6 +130,7 @@ public final class TargetFreeHeldOutContainerReproductionVerifier {
     ) throws IOException {
         String revision = requireRevision(repositoryRevision);
         Path root = requireDirectory(repositoryRoot, "repositoryRoot");
+        HeldOutRunSeparation.requireDistinct(hostA, hostB, containerRun, EXPECTED_FILES);
         PlanArtifact expectedPlan = TargetFreeHeldOutMatrixRunner.createPlan(revision);
         RunSnapshot first = readRun(hostA, expectedPlan);
         RunSnapshot second = readRun(hostB, expectedPlan);
@@ -341,14 +344,13 @@ public final class TargetFreeHeldOutContainerReproductionVerifier {
         }
     }
 
-    private static void requireExternalImages(Path dockerfile)
+    static void requireExternalImages(Path dockerfile)
             throws IOException {
         List<String> external = new ArrayList<>();
         Set<String> aliases = new HashSet<>();
         for (String line : Files.readAllLines(
                 dockerfile, StandardCharsets.UTF_8)) {
-            if (!line.stripLeading().regionMatches(
-                    true, 0, "FROM ", 0, 5)) {
+            if (!FROM_INSTRUCTION.matcher(line).find()) {
                 continue;
             }
             Matcher matcher = FROM.matcher(line);

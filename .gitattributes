@@ -49,6 +49,8 @@
 /docs/schemas/regelsuche-independent-reproduction-receipt-v3.schema.json text eol=lf
 /reproduction/environments/v4/Dockerfile.reproduction text eol=lf
 /reproduction/environments/v4/environment.json text eol=lf
+# The fixture retains Git blob bytes, including the LF batch file.
+/reproduction/environments/v4/wrapper-fixture/** -text
 /docs/schemas/regelsuche-independent-reproduction-artifact-v4.schema.json text eol=lf
 /docs/schemas/regelsuche-independent-reproduction-receipt-v4.schema.json text eol=lf
 /reproduction/environments/v5/Dockerfile.reproduction text eol=lf
