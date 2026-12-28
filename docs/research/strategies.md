@@ -608,8 +608,8 @@ beschreiben die Herkunft; sie begründen keinen weiteren allgemeinen Ausbau.
 ## Adaptive Inverssuche mit alternativen Zweigen
 
 - **Hypothese.** Wiederverwendete Projektionen erlauben mehr Teilbaumpaare und eine robuste Gewichtung berücksichtigt die Fehlerverstärkung einer Umkehrung.
-- **Umsetzungsstand.** `adaptive-inverse` prüft unbekannte Summanden und Faktoren, alternative Zweige und lokal gewichtete Fits.
-- **Befund.** Der [Paarvergleich](https://github.com/carstenartur/Regelsuche/blob/0c9d36efa6de832c5f5d218fd044be9c12858eca/docs/research/adaptive-inverse-20261221/README.md) trennt externe Treffer, Fehler und isolierte Beiträge.
+- **Umsetzungsstand.** `adaptive-inverse` prüft unbekannte Summanden und Faktoren, alternative Zweige und lokal gewichtete Fits. `AdaptiveInverseCandidates.dualAnchors()` teilt die 196 Phasenpaare auf weit und eng liegende Messpunkte auf.
+- **Befund.** Der [Paarvergleich](https://github.com/carstenartur/Regelsuche/blob/0c9d36efa6de832c5f5d218fd044be9c12858eca/docs/research/adaptive-inverse-20261221/README.md) trennt externe Treffer, Fehler und isolierte Beiträge. Im [Vergleich der Phasenanker](../../research/benchmarks/dual-phase-anchors/RESULTS.md) gewinnt die ausgewählte Formel bei gleichem Budget 35 von 240 neuen Aufgaben hinzu. Bei den 444 historischen Aufgaben bleiben im untersuchten Suchprofil dieselben sieben Treffer erhalten.
 - **Folgerung.** Die Strategie bleibt optional. Bereichsproben und die Validierung auf zurückgehaltenen Daten bleiben erforderlich.
 
 - [`AdaptiveInverseCandidates.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/AdaptiveInverseCandidates.java#L14) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/AdaptiveInverseCandidates.java | public final class AdaptiveInverseCandidates implements EquationCandidateProvider { -->
