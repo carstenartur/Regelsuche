@@ -27,6 +27,15 @@ public final class AdaptivePortfolio implements EquationCandidateProvider {
     private boolean reserveComposition;
     private boolean signalAware;
     private boolean reversible;
+    private AdaptiveInverseCandidates inverseProvider=new AdaptiveInverseCandidates();
+
+    /** Use the chosen phase strategy within the same recursive stage grant. */
+    public static AdaptivePortfolio reversible(JointBlockCandidates learned, Map<String,ResidualBlocks.Rule> sources,
+                                               AdaptiveInverseCandidates provider) {
+        var portfolio=reversible(learned,sources);
+        portfolio.inverseProvider=java.util.Objects.requireNonNull(provider);
+        return portfolio;
+    }
     private boolean robust;
     private boolean sparse;
     private long sparseSpent;
@@ -227,7 +236,7 @@ public final class AdaptivePortfolio implements EquationCandidateProvider {
                 new RecursiveStructureCandidates(),NestedDecompositionCandidates.guarded(),
                 NestedDecompositionCandidates.chains(7),new CoupledSubtreeCandidates(),
                 new RecursiveDenominatorCandidates(),new InverseTreeCandidates(),
-                new AdaptiveInverseCandidates(),new AdaptiveBranchCandidates());
+                inverseProvider,new AdaptiveBranchCandidates());
         ScientificFormula joined=null;
         boolean affine=false;
         long joinWork=0;
