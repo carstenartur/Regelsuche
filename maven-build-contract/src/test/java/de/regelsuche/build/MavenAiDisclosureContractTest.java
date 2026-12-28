@@ -457,6 +457,55 @@ class MavenAiDisclosureContractTest {
     }
 
     @Test
+    void recentBenchmarkAddendaRetainSearchEvidenceLimits() throws IOException {
+        Path root = repositoryRoot();
+        String path = "docs/research/search-stages-20261227/README.md";
+        String heading = "## Nachtrag zur Herkunft und Evidenzgrenze · 28. Dezember 2026";
+        String markdown = Files.readString(root.resolve(path));
+        String addendum = followupSection(markdown, heading);
+        List<String> claims = List.of(
+            "ist in den geprüften öffentlichen Unterlagen nicht dokumentiert",
+            "Dieser Nachtrag selbst wurde mit generativer KI erstellt",
+            "keine unabhängige menschliche Begutachtung",
+            "keine vollständige Wiederholung der Messung",
+            "mehr verspätete Rückgaben",
+            "Der ursprüngliche Bericht und sämtliche CSV-Messwerte bleiben unverändert");
+        verify(Files.readString(root.resolve(POLICY)), POLICY,
+            "research/search-stages-20261227/README.md#nachtrag-zur-herkunft-und-evidenzgrenze--28-dezember-2026", List.of());
+        verify(addendum, path, "../../ai-use.md", claims);
+        verify(addendum, path, "https://github.com/carstenartur/Regelsuche/pull/1811", List.of());
+        verify(addendum, path, "er-summary.csv", List.of());
+        assertThrows(AssertionError.class, () -> verify(
+            addendum.replace("keine unabhängige menschliche Begutachtung", ""),
+            path, "../../ai-use.md", claims));
+    }
+
+    @Test
+    void recentBenchmarkAddendaRetainTaylorEvidenceLimits() throws IOException {
+        Path root = repositoryRoot();
+        String path = "research/benchmarks/hipparchus423/AI-PROVENANCE-2026-12-28.md";
+        List<String> claims = List.of(
+            "AI assistance for development, analysis and test preparation",
+            "no particular tool or contribution percentage is inferred",
+            "not an independent human review",
+            "does not independently reproduce the exploratory timing measurements",
+            "not equal total elapsed CPU seconds",
+            "The original report and measurements are unchanged");
+        verify(Files.readString(root.resolve(POLICY)), POLICY,
+            "../research/benchmarks/hipparchus423/AI-PROVENANCE-2026-12-28.md", List.of());
+        verifyFile(root, path, "../../../docs/ai-use.md", claims);
+        String markdown = Files.readString(root.resolve(path));
+        String mainRun = "https://github.com/carstenartur/Regelsuche/actions/runs/52213192551";
+        verify(markdown, path, "https://github.com/carstenartur/Regelsuche/pull/1814", List.of());
+        verify(markdown, path, mainRun, List.of());
+        verify(markdown, path, "https://github.com/carstenartur/Regelsuche/actions/runs/52213192551/job/161462646331", List.of());
+        verify(markdown, path, "https://github.com/carstenartur/Regelsuche/actions/runs/52213192551/job/161462646332", List.of());
+        assertThrows(AssertionError.class, () -> verify(
+            markdown.replace(mainRun + ")", "https://example.invalid/)"),
+            path, mainRun, List.of()));
+    }
+
+    @Test
     void rejectsDeletedDisclosureAndMissingOrWrongLink() {
         String text = AI_EN + ". [Policy](docs/ai-use.md)";
         verify(text, "fixture", POLICY, List.of(AI_EN));
