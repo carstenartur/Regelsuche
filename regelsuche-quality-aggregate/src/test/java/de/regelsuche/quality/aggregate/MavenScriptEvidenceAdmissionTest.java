@@ -13,6 +13,8 @@ import java.time.Duration;
 import java.time.Instant;
 import java.util.Map;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.condition.EnabledOnOs;
+import org.junit.jupiter.api.condition.OS;
 import org.junit.jupiter.api.io.TempDir;
 
 class MavenScriptEvidenceAdmissionTest {
@@ -45,6 +47,37 @@ class MavenScriptEvidenceAdmissionTest {
     @Test
     void rationalAssumptionReplayRequiresBothCurrentMatchingFilesAndNoExtras(@TempDir Path root) throws Exception {
         assertFreshReplayPair(root, MavenScriptEvidenceIT.RATIONAL_ASSUMPTION_REPLAY, MavenScriptEvidenceIT::rationalAssumptionSnapshot);
+    }
+
+    @Test
+    @EnabledOnOs(OS.LINUX)
+    void pairedReplayAdmissionsRejectHardLinkedRuns(@TempDir Path root) throws Exception {
+        assertIndependentReplayPair(root, MavenScriptEvidenceIT.FINITE_SEQUENCE_REPLAY,
+            MavenScriptEvidenceIT::finiteSequenceSnapshot);
+        assertIndependentReplayPair(root, MavenScriptEvidenceIT.LINEAR_RECURRENCE_REPLAY,
+            MavenScriptEvidenceIT::linearRecurrenceSnapshot);
+        assertIndependentReplayPair(root, MavenScriptEvidenceIT.RATIONAL_ASSUMPTION_REPLAY,
+            MavenScriptEvidenceIT::rationalAssumptionSnapshot);
+    }
+
+    private static void assertIndependentReplayPair(Path root, String relative, Snapshot snapshot) throws Exception {
+        Path first = root.resolve(relative).resolve("first/run.json");
+        Path second = root.resolve(relative).resolve("second/run.json");
+        Files.createDirectories(first.getParent());
+        Files.createDirectories(second.getParent());
+        Files.writeString(first, "{}");
+        Files.copy(first, second);
+        assertEquals(2, snapshot.read(root, Instant.EPOCH).size());
+
+        Files.delete(second);
+        Files.createLink(second, first);
+        assertTrue(Files.isSameFile(first, second));
+        IOException failure = assertThrows(IOException.class, () -> snapshot.read(root, Instant.EPOCH));
+        assertTrue(failure.getMessage().contains("share a physical file"));
+
+        Files.delete(second);
+        Files.copy(first, second);
+        assertEquals(2, snapshot.read(root, Instant.EPOCH).size());
     }
 
     @FunctionalInterface

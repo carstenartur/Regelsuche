@@ -212,6 +212,9 @@ class MavenScriptEvidenceIT {
         if (!snapshot.keySet().equals(Set.of(first, second))) {
             throw new IOException("Expected exactly the two current replay files: " + replay);
         }
+        if (Files.isSameFile(root.resolve(first), root.resolve(second))) {
+            throw new IOException("Current replay files share a physical file: " + replay);
+        }
         if (!snapshot.get(first).equals(snapshot.get(second))) {
             throw new IOException("Current replay files differ: " + replay);
         }
