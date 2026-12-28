@@ -3292,3 +3292,10 @@ Der [Abgleich mit veröffentlichten Definitionen](tm-oeis/definition-replay/READ
 - [`TaylorPlan.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/series/TaylorPlan.java#L15) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/series/TaylorPlan.java | public final class TaylorPlan { -->
 - [`ExactTaylorReference.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/series/ExactTaylorReference.java#L22) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/series/ExactTaylorReference.java | public final class ExactTaylorReference { -->
 - [`TaylorPlanTest.java`](../../regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/series/TaylorPlanTest.java#L14) <!-- strategy-code: regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/series/TaylorPlanTest.java | class TaylorPlanTest { -->
+
+## Symbolische Vergleichssuche für periodische Signale
+
+- **Hypothese.** Mit symbolischen Vorhersagefehlern lassen sich passendere normale Vergleichsaufnahmen für die akustische Anomalieerkennung finden.
+- **Umsetzungsstand.** Die öffentlichen Klassen SparseEquationSearch, PeriodicStatistics und JointPower stellen Gleichungskandidaten, Phasenfaltung, spektrale Korrelation und die Trennung zweier Leistungszeitreihen bereit. Der [Versuch in Audio Analyzer](https://github.com/carstenartur/audio-analyzer/pull/434) übernimmt das Datenformat, die Auswahl der Gleichungen und die Wertung.
+- **Befund.** Auf 8.400 Stereoaufnahmen des DCASE-2026-Entwicklungssatzes erreichte die um Vergleichsaufnahmen ergänzte Referenz 61,96 Punkte ohne und 61,88 mit symbolischen Merkmalen. Das gepaarte 95-%-Bootstrap-Intervall der Differenz lag zwischen −0,22 und +0,07 Punkten. Die unveränderte Referenz erreichte 62,70 Punkte.
+- **Folgerung.** Die experimentelle Auswahl von Vergleichsaufnahmen bleibt optional. Ein Vorteil der Formeln für die Fehlererkennung ist in diesem Versuch nicht nachgewiesen.
