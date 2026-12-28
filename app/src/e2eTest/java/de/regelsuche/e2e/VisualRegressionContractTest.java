@@ -3,6 +3,7 @@ package de.regelsuche.e2e;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.fasterxml.jackson.databind.JsonNode;
@@ -57,13 +58,9 @@ class VisualRegressionContractTest {
         assertFalse(containerImage.isBlank());
         assertFalse(playwrightVersion.isBlank());
 
-        String dockerfile = Files.readString(requiredPath(List.of(
-            Path.of("Dockerfile.visual-regression"),
-            Path.of("..", "Dockerfile.visual-regression"))));
-        assertTrue(dockerfile.lines().anyMatch(line -> line.equals("FROM " + containerImage)),
-            "Dockerfile.visual-regression must use the policy-bound image " + containerImage);
-
         Path root = Path.of(System.getProperty("regelsuche.repositoryRoot")).toAbsolutePath().normalize();
+        JsonNode imagePolicy = JSON.readTree(root.resolve("config/quality/container-image-policy.json").toFile());
+        requireDeclaredContainerImage(imagePolicy, containerImage);
         String rootPom = Files.readString(root.resolve("pom.xml"));
         assertTrue(rootPom.contains("<playwright.version>" + playwrightVersion + "</playwright.version>"),
             "The Maven reactor must use the policy-bound Playwright version " + playwrightVersion);
@@ -72,6 +69,33 @@ class VisualRegressionContractTest {
         String browserPom = Files.readString(root.resolve("regelsuche-browser-tests/pom.xml"));
         assertTrue(browserPom.contains("<artifactId>playwright</artifactId><scope>test</scope>"),
             "The browser suite must consume the managed Playwright dependency");
+    }
+
+    @Test
+    void containerImagePolicyRejectsMissingDifferentOrAmbiguousPins() {
+        String image = "mcr.microsoft.com/playwright/java:v1.2.3-noble@sha256:" + "a".repeat(64);
+        var policy = JSON.createObjectNode();
+        policy.put("schema", "regelsuche.quality.container-image-policy/v1");
+        var files = policy.putObject("files");
+        var pins = files.putArray("Dockerfile.visual-regression");
+        pins.add(image);
+        requireDeclaredContainerImage(policy, image);
+        assertThrows(AssertionError.class, () -> requireDeclaredContainerImage(policy, image + "b"));
+        pins.add(image);
+        assertThrows(AssertionError.class, () -> requireDeclaredContainerImage(policy, image));
+        files.remove("Dockerfile.visual-regression");
+        assertThrows(AssertionError.class, () -> requireDeclaredContainerImage(policy, image));
+        files.putArray("Dockerfile.visual-regression").add(image);
+        policy.put("schema", "unsupported");
+        assertThrows(AssertionError.class, () -> requireDeclaredContainerImage(policy, image));
+    }
+
+    private static void requireDeclaredContainerImage(JsonNode imagePolicy, String expected) {
+        assertEquals("regelsuche.quality.container-image-policy/v1", imagePolicy.path("schema").asText());
+        JsonNode pins = imagePolicy.path("files").path("Dockerfile.visual-regression");
+        assertTrue(pins.isArray(), "Visual image policy must declare an array");
+        assertEquals(1, pins.size(), "Visual image policy must declare exactly one pin");
+        assertEquals(expected, pins.get(0).textValue(), "Visual policy must use the declared container image");
     }
 
     @Test
