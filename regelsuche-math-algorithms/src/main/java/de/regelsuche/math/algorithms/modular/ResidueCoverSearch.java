@@ -65,62 +65,89 @@ public final class ResidueCoverSearch {
         if (attempts < 0) throw new IllegalArgumentException("NEGATIVE_ATTEMPTS");
         var work = new CertificateWork(limits, cancellation);
         try {
-            int n = request.positions().size(), m = request.quotas().size();
-            work.cells(3L * n + 7L * m + initial.size() + locked.size());
-            work.charge((long) m + initial.size() + locked.size());
-            var frozen = Set.copyOf(locked);
-            var classes = new HashMap<Integer, Integer>();
-            for (var c : initial)
-                if (c.residue() < 0 || c.residue() >= c.modulus()
-                        || classes.put(c.modulus(), c.residue()) != null)
-                    throw new IllegalArgumentException("BAD_SEED");
-            var choices = new ArrayList<Choice>();
-            var mutable = new ArrayList<Integer>();
-            int[] count = new int[n];
-            for (var q : request.quotas()) {
-                int p = q.modulus();
-                Integer r = classes.remove(p);
-                if (q.maximumClasses() != 1 || r == null) throw new IllegalArgumentException("BAD_SEED");
-                if (!frozen.contains(p)) mutable.add(choices.size());
-                choices.add(new Choice(p, r));
-                work.charge(n);
-                for (int i = 0; i < n; i++)
-                    if (Math.floorMod(request.positions().get(i), p) == r) count[i]++;
-            }
-            if (!classes.isEmpty() || m - mutable.size() != frozen.size())
-                throw new IllegalArgumentException("BAD_SEED");
+            RepairState state = prepareRepair(request, initial, locked, work);
             var random = new java.util.Random(seed);
             for (int round = 0; ; round++) {
-                work.charge(1L + n);
-                int open = 0, pivot = -1;
-                for (int i = 0; i < n; i++) if (count[i] == 0 && random.nextInt(++open) == 0) pivot = i;
+                work.charge(1L + state.count().length);
+                int pivot = randomGap(state.count(), random);
                 if (pivot < 0) {
-                    if (!covers(request, choices, work)) throw new IllegalStateException("BAD_REPAIR");
+                    if (!covers(request, state.choices(), work)) throw new IllegalStateException("BAD_REPAIR");
                     work.charge(0);
-                    return new Result(Status.FOUND, choices, "VERIFIED", work.used());
+                    return new Result(Status.FOUND, state.choices(), "VERIFIED", work.used());
                 }
-                if (round == attempts || mutable.isEmpty())
+                if (round == attempts || state.mutable().isEmpty())
                     return new Result(Status.UNAVAILABLE, List.of(), "NO_REPAIR", work.used());
-                int j = mutable.get(random.nextInt(mutable.size()));
-                Choice old = choices.get(j);
-                int p = old.modulus(), r = Math.floorMod(request.positions().get(pivot), p);
-                int delta = 0;
-                work.charge(2L * n);
-                for (int i = 0; i < n; i++) {
-                    int z = Math.floorMod(request.positions().get(i), p);
-                    if (z == old.residue() && count[i] == 1) delta++;
-                    if (z == r && count[i] == 0) delta--;
-                }
-                if (delta > 0 && random.nextDouble() >= StrictMath.exp(-delta)) continue;
-                choices.set(j, new Choice(p, r));
-                for (int i = 0; i < n; i++) {
-                    int z = Math.floorMod(request.positions().get(i), p);
-                    if (z == old.residue()) count[i]--;
-                    if (z == r) count[i]++;
-                }
+                tryMove(request.positions(), state, pivot, random, work);
             }
         } catch (CertificateWork.Stop stop) {
             return new Result(Status.UNAVAILABLE, List.of(), stop.getMessage(), work.used());
+        }
+    }
+
+    private record RepairState(List<Choice> choices, List<Integer> mutable, int[] count) {}
+
+    private static RepairState prepareRepair(Request request, List<Choice> initial, Set<Integer> locked,
+            CertificateWork work) {
+        int n = request.positions().size(), m = request.quotas().size();
+        work.cells(3L * n + 7L * m + initial.size() + locked.size());
+        work.charge((long) m + initial.size() + locked.size());
+        var frozen = Set.copyOf(locked);
+        var classes = seedClasses(initial);
+        var choices = new ArrayList<Choice>();
+        var mutable = new ArrayList<Integer>();
+        int[] count = new int[n];
+        for (var q : request.quotas()) {
+            int p = q.modulus();
+            Integer r = classes.remove(p);
+            if (q.maximumClasses() != 1 || r == null) throw new IllegalArgumentException("BAD_SEED");
+            if (!frozen.contains(p)) mutable.add(choices.size());
+            choices.add(new Choice(p, r));
+            work.charge(n);
+            for (int i = 0; i < n; i++)
+                if (Math.floorMod(request.positions().get(i), p) == r) count[i]++;
+        }
+        if (!classes.isEmpty() || m - mutable.size() != frozen.size())
+            throw new IllegalArgumentException("BAD_SEED");
+        return new RepairState(choices, mutable, count);
+    }
+
+    private static HashMap<Integer, Integer> seedClasses(List<Choice> initial) {
+        var classes = new HashMap<Integer, Integer>();
+        for (var c : initial)
+            if (c.residue() < 0 || c.residue() >= c.modulus()
+                    || classes.put(c.modulus(), c.residue()) != null)
+                throw new IllegalArgumentException("BAD_SEED");
+        return classes;
+    }
+
+    /** Reservoir sampling selects an uncovered point without storing a list of gaps. */
+    private static int randomGap(int[] count, java.util.Random random) {
+        int open = 0, pivot = -1;
+        for (int i = 0; i < count.length; i++)
+            if (count[i] == 0 && random.nextInt(++open) == 0) pivot = i;
+        return pivot;
+    }
+
+    private static void tryMove(List<Long> positions, RepairState state, int pivot,
+            java.util.Random random, CertificateWork work) {
+        int j = state.mutable().get(random.nextInt(state.mutable().size()));
+        Choice old = state.choices().get(j);
+        int p = old.modulus(), r = Math.floorMod(positions.get(pivot), p);
+        int[] count = state.count();
+        int n = count.length;
+        int delta = 0;
+        work.charge(2L * n);
+        for (int i = 0; i < n; i++) {
+            int z = Math.floorMod(positions.get(i), p);
+            if (z == old.residue() && count[i] == 1) delta++;
+            if (z == r && count[i] == 0) delta--;
+        }
+        if (delta > 0 && random.nextDouble() >= StrictMath.exp(-delta)) return;
+        state.choices().set(j, new Choice(p, r));
+        for (int i = 0; i < n; i++) {
+            int z = Math.floorMod(positions.get(i), p);
+            if (z == old.residue()) count[i]--;
+            if (z == r) count[i]++;
         }
     }
 
@@ -173,12 +200,9 @@ public final class ResidueCoverSearch {
         int depth = 0;
         while (true) {
             work.charge(1L + n + m);
-            int pivot = -1, open = 0;
-            for (int i = n - 1; i >= 0; i--) {
-                if (owner[i] == 0) { pivot = i; open++; }
-            }
-            if (pivot < 0) return List.copyOf(path);
-            if (next[depth] == 0 && !enoughCapacity(request, owner, left, open, work)) next[depth] = m;
+            Gaps gaps = gaps(owner);
+            if (gaps.first() < 0) return List.copyOf(path);
+            if (next[depth] == 0 && !enoughCapacity(request, owner, left, gaps.size(), work)) next[depth] = m;
             int q = next[depth];
             while (q < m && left[q] == 0) q++;
             work.charge(n);
@@ -188,22 +212,42 @@ public final class ResidueCoverSearch {
                 selected[depth] = q;
                 left[q]--;
                 int modulus = request.quotas().get(q).modulus();
-                int residue = Math.floorMod(request.positions().get(pivot), modulus);
+                int residue = Math.floorMod(request.positions().get(gaps.first()), modulus);
                 path.add(new Choice(modulus, residue));
                 depth++;
                 next[depth] = 0;
-                for (int i = 0; i < n; i++)
-                    if (owner[i] == 0 && Math.floorMod(request.positions().get(i), modulus) == residue)
-                        owner[i] = depth;
+                markNewHits(request.positions(), owner, depth, modulus, residue);
             } else {
                 if (depth == 0) return null;
                 // Earlier classes keep all their points, including intersections with this class.
-                for (int i = 0; i < n; i++) if (owner[i] == depth) owner[i] = 0;
+                undoHits(owner, depth);
                 depth--;
                 left[selected[depth]]++;
                 path.removeLast();
             }
         }
+    }
+
+    private record Gaps(int first, int size) {}
+
+    private static Gaps gaps(int[] owner) {
+        int first = -1, size = 0;
+        for (int i = owner.length - 1; i >= 0; i--) {
+            if (owner[i] != 0) continue;
+            first = i;
+            size++;
+        }
+        return new Gaps(first, size);
+    }
+
+    private static void markNewHits(List<Long> positions, int[] owner, int depth, int modulus, int residue) {
+        for (int i = 0; i < owner.length; i++)
+            if (owner[i] == 0 && Math.floorMod(positions.get(i), modulus) == residue)
+                owner[i] = depth;
+    }
+
+    private static void undoHits(int[] owner, int depth) {
+        for (int i = 0; i < owner.length; i++) if (owner[i] == depth) owner[i] = 0;
     }
 
     private static boolean enoughCapacity(Request request, int[] owner, int[] left, int open,
