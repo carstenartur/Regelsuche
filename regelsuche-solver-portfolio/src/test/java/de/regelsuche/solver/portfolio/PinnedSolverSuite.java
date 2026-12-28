@@ -20,8 +20,8 @@ public final class PinnedSolverSuite {
         var output = new PrintWriter(System.out, true);
         summary.printTo(output);
         summary.printFailuresTo(output);
-        if (summary.getTestsFound() == 0 || summary.getTotalFailureCount() != 0
-                || summary.getTestsSucceeded() != summary.getTestsFound()) {
+        if (summary.getTestsFoundCount() == 0 || summary.getTotalFailureCount() != 0
+                || summary.getTestsSucceededCount() != summary.getTestsFoundCount()) {
             throw new IllegalStateException("Pinned Z3 tests failed, were skipped or did not run");
         }
     }
