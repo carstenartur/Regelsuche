@@ -142,7 +142,11 @@ class MavenWebsiteAiDisclosureContractTest {
         new ResearchDisclosure(
             "jacobsthal/english.html",
             "This note's derivation and writing used substantial AI assistance",
-            "Independent mathematical review and formal verification of this note remain open"),
+            "Independent mathematical review is pending. The formal theorem above covers the December corollary. The November derivation remains a written proof"),
+        new ResearchDisclosure(
+            "jacobsthal/applications.html",
+            "Forschungsentwurf mit erheblicher KI-Unterstützung",
+            "Externe Begutachtung offen"),
         new ResearchDisclosure(
             "primquadrate/kofaktoren-en.html",
             "Substantial AI assistance was used in the project",

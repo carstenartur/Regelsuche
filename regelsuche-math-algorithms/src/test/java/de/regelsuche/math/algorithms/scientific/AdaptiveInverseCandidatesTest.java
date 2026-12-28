@@ -108,4 +108,27 @@ class AdaptiveInverseCandidatesTest {
         assertEquals("CANCELLED",dual.generate(c,8_000,EquationSearchDeadline.afterMillis(0))
                 .evidence().orElseThrow().status());
     }
+
+    @Test void nestedPhaseRefinesNoisySamplesWithoutChangingRawObservations() {
+        var random=new Random(318);
+        double[][] x=new double[120][2];
+        for (var r:x) Arrays.setAll(r,j->random.nextDouble(-1,1));
+        for (double noise:new double[]{0,1e-4}) {
+            double[] y=Arrays.stream(x).mapToDouble(r->Math.sin(.21+4.2*r[0]-5.1*Math.sin(r[1]))
+                    +noise*random.nextGaussian()).toArray();
+            double[] original=y.clone();
+            var c=new EquationCandidateContext(x,y,List.of(),EquationCandidateBudget.standard());
+            var provider=AdaptiveInverseCandidates.nestedPhase();
+            var run=provider.generate(c,900_000);
+            var f=run.proposals().getFirst();
+            assertTrue(run.evidence().orElseThrow().consumedUnits()<=900_000);
+            for (double[] r:new double[][]{{.41,-.5},{-.8,.2},{.2,.9}}) {
+                assertEquals(Math.sin(.21+4.2*r[0]-5.1*Math.sin(r[1])),f.applyAsDouble(r),1e-8+4*noise);
+            }
+            assertArrayEquals(original,y);
+            assertTrue(provider.generate(c,0).proposals().isEmpty());
+            assertEquals("CANCELLED",provider.generate(c,900_000,EquationSearchDeadline.afterMillis(0))
+                    .evidence().orElseThrow().status());
+        }
+    }
 }

@@ -210,6 +210,62 @@ class QualityAcceptanceCollectionTest {
             row.required("sourcePath").asText().equals(root.relativize(target).toString())));
     }
 
+
+    @Test void liveCollectorRetainsVisualImageAuthorityAndRejectsBrokenPolicy() throws Exception {
+        assemble();
+        Path checkout = Path.of("..").toAbsolutePath();
+        String policyPath = "config/quality/container-image-policy.json";
+        List<String> authorities = List.of(policyPath,
+            "regelsuche-browser-tests/src/test/java/de/regelsuche/browser/BrowserSuiteContainerIT.java",
+            "app/src/e2eTest/java/de/regelsuche/e2e/VisualRegressionContractTest.java");
+        for (String relative : authorities) {
+            Path destination = root.resolve(relative);
+            Files.createDirectories(destination.getParent());
+            Files.copy(checkout.resolve(relative), destination, StandardCopyOption.REPLACE_EXISTING);
+        }
+        Path validOutput = Path.of("build/reports/quality/visual-authority-valid");
+        var valid = QualityAcceptanceCollection.collect(root, validOutput, identity());
+        for (String relative : authorities) {
+            var retained = valid.required("files").valueStream()
+                .filter(row -> relative.equals(row.required("sourcePath").asText()))
+                .findFirst().orElseThrow();
+            assertEquals(-1, Files.mismatch(root.resolve(relative),
+                root.resolve(validOutput).resolve(retained.required("path").asText())));
+            assertFalse(valid.required("problems").valueStream().anyMatch(row ->
+                relative.equals(row.required("path").asText())));
+        }
+
+        Path policyFile = root.resolve(policyPath);
+        var original = (ObjectNode) JSON.readTree(policyFile.toFile());
+        var wrongSchema = original.deepCopy().put("schema", "unsupported");
+        var emptyInventory = original.deepCopy();
+        emptyInventory.putObject("files");
+        var emptyPins = original.deepCopy();
+        ((ObjectNode) emptyPins.required("files")).putArray("Dockerfile.visual-regression");
+        var numericPin = original.deepCopy();
+        ((ObjectNode) numericPin.required("files")).putArray("Dockerfile.visual-regression").add(123);
+        var blankKey = original.deepCopy();
+        blankKey.putObject("files").putArray(" ").add("example/image:1.2.3");
+        int control = 0;
+        for (var invalid : List.of(wrongSchema, emptyInventory, emptyPins, numericPin, blankKey)) {
+            JSON.writeValue(policyFile.toFile(), invalid);
+            var rejected = QualityAcceptanceCollection.collect(root,
+                Path.of("build/reports/quality/visual-authority-invalid-" + control++), identity());
+            assertEquals("INCOMPLETE", rejected.required("completeness").asText());
+            assertTrue(rejected.required("problems").valueStream().anyMatch(row ->
+                "visual".equals(row.required("section").asText()) &&
+                policyPath.equals(row.required("path").asText())));
+        }
+        Files.delete(policyFile);
+        var missing = QualityAcceptanceCollection.collect(root,
+            Path.of("build/reports/quality/visual-authority-missing"), identity());
+        assertTrue(missing.required("problems").valueStream().anyMatch(row ->
+            "visual".equals(row.required("section").asText()) &&
+            policyPath.equals(row.required("path").asText())));
+        assertFalse(missing.required("files").valueStream().anyMatch(row ->
+            policyPath.equals(row.required("sourcePath").asText())));
+    }
+
     private static com.fasterxml.jackson.databind.node.ObjectNode identity() {
         return JSON.createObjectNode().put("revision", "a".repeat(40)).put("tree", "b".repeat(40)).put("trackedChangesPresent", false);
     }

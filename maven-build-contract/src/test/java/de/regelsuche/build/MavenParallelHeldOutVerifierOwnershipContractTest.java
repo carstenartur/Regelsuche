@@ -61,6 +61,35 @@ class MavenParallelHeldOutVerifierOwnershipContractTest {
         "the evidence manifest must remain mandatory");
   }
 
+  @Test
+  void heldOutExecutionUsesTheImageIdEmittedByTheBuild() throws IOException {
+    String base = Files.readString(repositoryRoot().resolve(
+        "gradle/target-free-held-out-container-reproduction-base.gradle"));
+    String build = section(base,
+        "def buildTargetFreeHeldOutReproductionImage = tasks.register(",
+        "def imageIdOutput");
+    assertTrue(build.contains("deleteIfExists(output.toPath())"));
+    assertTrue(build.contains("'--iidfile', output.absolutePath"));
+    assertTrue(build.contains("outputs.file imageIdFile"));
+
+    String inspect = section(base,
+        "def inspectTargetFreeHeldOutReproductionImage = tasks.register(",
+        "def runTargetFreeHeldOutReproductionImage = tasks.register(");
+    assertTrue(inspect.contains("'{{.Id}}', readBuiltImageId()"));
+    assertTrue(inspect.contains("imageId != readBuiltImageId()"));
+    assertFalse(inspect.contains("containerImage"));
+    assertTrue(inspect.contains("inputs.file imageIdFile"));
+
+    String run = section(base,
+        "def runTargetFreeHeldOutReproductionImage = tasks.register(",
+        "def verifyTargetFreeHeldOutContainerReproduction = tasks.register(");
+    assertTrue(run.contains("inputs.file imageIdFile"));
+    assertTrue(run.contains("'--pull', 'never'"));
+    assertTrue(run.contains("'--network', 'none'"));
+    assertTrue(run.contains("readBuiltImageId()"));
+    assertFalse(run.contains("containerImage"));
+  }
+
   private static String section(String text, String start, String end) {
     int from = text.indexOf(start);
     assertTrue(from >= 0, () -> "missing section " + start);

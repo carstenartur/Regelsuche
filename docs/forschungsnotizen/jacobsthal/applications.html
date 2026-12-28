@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Wie viele Schrittweiten sind brauchbar? · Regelsuche</title>
+  <link rel="stylesheet" href="../stil.css">
+  <style>
+    .scroll {overflow-x:auto} table {border-collapse:collapse; width:100%}
+    th,td {padding:.4em; text-align:right; border-bottom:1px solid #999}
+    caption {text-align:left; font-weight:bold; margin-block:.6em}
+  </style>
+</head>
+<body>
+<header><a href="index.html#relative">Jacobsthal · Beweis</a> · <a href="english.html#relative" lang="en">English theorem</a> · <a href="finite.py">Python-Versuch</a></header>
+<main>
+<h1>Wie viele Schrittweiten sind brauchbar?</h1>
+<p>23. Dezember 2026 · Forschungsentwurf mit erheblicher KI-Unterstützung · Externe Begutachtung offen</p>
+<p>Eine Maschine soll zyklisch alle m Positionen abfahren. Die Schrittweite darf nur in einem bestimmten Fenster liegen. Wie viele Möglichkeiten bleiben, wenn auch noch einzelne Schrittweiten gesperrt werden?</p>
+<p>Die Folge x, x+s, x+2s, … modulo m hat Länge m/ggT(s,m), denn m teilt ts erstmals für positives t = m/ggT(s,m). Sie erreicht jede Position genau dann, wenn s zu m teilerfremd ist. Damit zählt unser Satz unmittelbar die zulässigen Schrittweiten. Das gleiche Kriterium gilt beim <a href="https://jobsis.cs.tum.edu/lehre/2015WS/fa/lecture/fundalg05.pdf">Double Hashing</a> im offenen Adressverfahren. Es garantiert die vollständige Abdeckung. Die Kollisionsrate hängt zusätzlich von der Hashfunktion und den gespeicherten Schlüsseln ab.</p>
+<h2>Was der Satz tatsächlich ändert</h2>
+<p>Setze ρ = φ(m)/m. Für die <a href="index.html#relative">im Satz zugelassenen m und hinreichend großen Y</a> ist die Trefferwahrscheinlichkeit einer gleichverteilten Ziehung aus jedem Fenster der Länge Y mindestens p₀ = a ρ (log log Y)²/log Y. Unabhängige Versuche mit Zurücklegen benötigen im Mittel höchstens 1/p₀ ggT-Tests. Nach t Versuchen beträgt die Ausfallwahrscheinlichkeit höchstens (1−p₀)<sup>t</sup> ≤ exp(−tp₀). Die Probe selbst erfordert keine Faktorisierung.</p>
+<p>Gegenüber unserer Novembergarantie sinkt die obere Schranke für die erwartete Testanzahl im gemeinsamen Bereich bis auf Konstanten um den Faktor log log Y. Gegenüber Banthias absoluter Zählung ist das Verhältnis der unteren Schranken von der Größenordnung ρ log Y. Für sehr kleine ρ kann die absolute Aussage günstiger sein. Beide Aussagen betreffen denselben tatsächlichen Zähler. Die Suche selbst wird durch eine bessere Analyse nicht automatisch schneller.</p>
+<p><strong>Eine zusätzliche Folgerung ist Robustheit.</strong> Sind höchstens r &lt; Yp₀ Kandidaten aus beliebigen Gründen gesperrt, bleibt mindestens eine zulässige Schrittweite übrig. Bei r ≤ Yp₀/2 bleibt die Erfolgswahrscheinlichkeit pro Ziehung aus dem ursprünglichen Fenster mindestens p₀/2. Dafür braucht man eine Zählung. Eine reine Existenzgarantie im selben Fenster reicht nicht.</p>
+<p>Der Lean-Satz gibt weder eine numerische Konstante a noch einen auswertbaren Einsatzbeginn Y₀ an. Für festes m und wachsende Y liefert schon die Periodizität C = Yρ + O(m). Bei wenigen Primteilern liefert Inklusion und Exklusion sogar C ≥ Yρ − 2<sup>ω(m)−1</sup> für m &gt; 1, weil die Rundungsfehler der geraden und ungeraden Teilmengen jeweils höchstens eine Einheit kosten. Der interessante Bereich sind variable m mit vielen Primteilern. Es folgt keine Änderung der Berechenbarkeit und kein belegter Wechsel der Komplexitätsklasse.</p>
+<h2>Eine nachprüfbare Garantie für einen 60-Bit-Modul</h2>
+<p>Wir betrachten m = 614889782588491410, das Produkt aller Primzahlen bis 47. Die Form begünstigt kleine Vorfilter und ist ein bewusst gewählter Testfall. <a href="https://oeis.org/A048670">Die bekannte maximale Lücke</a> ist 100. Zerlegung in Blöcke liefert daher mindestens ⌊Y/100⌋ Treffer. Im Folgenden verwenden wir ein separates endliches Sieb. Seine Garantien gelten auch ohne Kenntnis der asymptotischen Konstanten.</p>
+<div class="scroll"><table>
+<caption>Garantierte Treffer für jeden Start b und tatsächlich gezählte Treffer für b = 0</caption>
+<thead><tr><th>Y</th><th>Lückenargument</th><th>Einfaches Sieb</th><th>Rekursives Sieb</th><th>Bei b = 0</th></tr></thead>
+<tbody>
+<tr><td>64</td><td>0</td><td>0</td><td>0</td><td>4</td></tr>
+<tr><td>256</td><td>2</td><td>12</td><td>12</td><td>40</td></tr>
+<tr><td>1.024</td><td>10</td><td>100</td><td>100</td><td>158</td></tr>
+<tr><td>4.096</td><td>40</td><td>482</td><td>484</td><td>561</td></tr>
+<tr><td>65.536</td><td>655</td><td>8.212</td><td>8.803</td><td>9.085</td></tr>
+</tbody></table></div>
+<p>Bei Y = 4.096 verträgt die Garantie damit bis zu 483 beliebige Sperren. Die grobe Inklusions-Exklusions-Schranke ist in allen fünf Zeilen negativ. Bei Y = 64 illustriert die letzte Spalte, warum eine einzelne Stichprobe keine Garantie für alle Startpunkte ist.</p>
+<h3>Warum das endliche Sieb gilt</h3>
+<p>Für ein kleines Anfangsprodukt d ≤ 2.310 berechnen wir Minimum L<sub>d</sub>(Y) und Maximum U<sub>d</sub>(Y) der Trefferzahl über alle d Startreste. Ganze Perioden werden vorab abgezogen und der Rest durch ein gleitendes Fenster gezählt. Für eine neue Primzahl p, die d nicht teilt, sind die betroffenen Zahlen genau die Vielfachen pj mit ggT(j,d) = 1. Die entsprechenden j bilden ein Intervall der Länge ⌊Y/p⌋ oder ⌈Y/p⌉. Beim einfachen Sieb ziehen wir für jede neue Primzahl die obere Schranke für d ab. Die rekursive Variante aktualisiert die beiden Grenzen nach jeder Primzahl.</p>
+<ul>
+<li>L<sub>dp</sub>(Y) = max(0, L<sub>d</sub>(Y) − U<sub>d</sub>(⌈Y/p⌉)).</li>
+<li>U<sub>dp</sub>(Y) = U<sub>d</sub>(Y) − L<sub>d</sub>(⌊Y/p⌋).</li>
+</ul>
+<p>Nach dem ersten Schritt bezeichnen L und U garantierte Grenzen. Die Formeln folgen, weil der längere Block den kürzeren enthalten kann und beim Entfernen nur vorher gezählte Zahlen verloren gehen. Wir wählen die beste Untergrenze über die getesteten Anfangsprodukte. <a href="https://researchrepository.ucd.ie/rest/bitstreams/17125/retrieve">Costello und Watts, insbesondere Satz 2.1</a>, nutzen bereits verwandte Rekursionen für Primoriale. Es gibt hier weder einen Neuheitsanspruch noch einen Leistungsvergleich gegen deren vollständiges Verfahren.</p>
+<h3>Wie aus der Garantie eine Stichprobe wird</h3>
+<p>Der Filter d = 2.310 lässt in einem Fenster mit Y = 4.096 mindestens 848 Kandidaten übrig. Die einzelnen Verlustobergrenzen summieren sich rekursiv zu 364. Für die tatsächliche Kandidatenzahl N ≥ 848 gilt somit (N−364)/N ≥ 484/848. Bei gleichverteilten unabhängigen Ziehungen aus diesen N Positionen reichen sechs Versuche für mindestens 99 % Erfolg. Ohne Vorfilter reichen nach der Garantie 37. Diese Angaben sind hinreichende Budgets. Die Zahl der wirklich benötigten Versuche kann kleiner sein.</p>
+<p>Die Vorberechnung speichert die sortierten zulässigen Reste für d. Zwei binäre Suchen bestimmen die Ranggrenzen des Fensters. Eine gleichverteilte Rangwahl mit anschließender Division mit Rest liefert direkt eine zulässige Position für d. Der abschließende ggT-Test gegen m und die Wiederholung bis zum Erfolg bewahren die Gleichverteilung über alle Treffer für m.</p>
+<h2>Gemessene Kosten der Zufallssuche</h2>
+<div class="scroll"><table>
+<caption>Y = 4.096, zehn Durchläufe zu je 20.000 erfolgreichen Suchen je Verfahren</caption>
+<thead><tr><th>Vorfilter d</th><th>ggT-Tests pro Erfolg</th><th>Median in µs</th><th>Min.–Max. in µs</th></tr></thead>
+<tbody>
+<tr><td>1 (ohne)</td><td>7,210</td><td>4,369</td><td>3,697–5,594</td></tr>
+<tr><td>2 (nur ungerade)</td><td>3,606</td><td>2,276</td><td>2,048–3,361</td></tr>
+<tr><td>30</td><td>1,916</td><td>2,367</td><td>1,908–4,066</td></tr>
+<tr><td>210</td><td>1,643</td><td>1,852</td><td>1,635–2,743</td></tr>
+<tr><td>2.310</td><td>1,500</td><td>2,226</td><td>1,920–3,589</td></tr>
+</tbody></table></div>
+<p>CPython 3.12.16, AMD EPYC 9V74, geteilte Umgebung. Gleiche Startwerte aus [0,m), feste Zufallsseeds, rotierende Reihenfolge, vorberechnete Restetabellen. Enthalten sind Fenstersuche, Zufallsziehung und ggT. Tabellenaufbau, Faktorisierung und Berechnung der Garantie sind ausgenommen. Der Median der mittleren Zeiten pro Durchlauf war für d = 210 um rund 19 % kleiner als bei Beschränkung auf ungerade Zahlen. Die Messbereiche überlappen. Das Ergebnis gilt für den getesteten Modul und diese Implementierung. Eine Einzelsuche kann den Vorbereitungsaufwand kaum rechtfertigen.</p>
+<p><a href="finite.py">finite.py</a> mit Python 3.10 oder neuer ohne Optimierungsflag ausführen. Die eingebauten Prüfungen vergleichen für alle 32 Teilmengen der ersten fünf Primzahlen und sieben Fensterlängen sämtliche Startreste mit direkter Zählung. Sie prüfen fünf Grenzen für das Anfangsprodukt, die bedingte Trefferquote sowie die Rangabbildung auch bei negativen Starts. Der Python-Versuch ist separat vom Lean-Beweis.</p>
+<h2>Wenn nur eine Restklasse erlaubt ist</h2>
+<p><strong>Schriftliches Korollar.</strong> Das Verfahren gilt auch für eine arithmetische Folge r + hj mit h ≥ 1 und Y aufeinanderfolgenden ganzzahligen j. Setze g = ggT(m,h). Falls ggT(r,g) &gt; 1, ist kein Kandidat zulässig. Andernfalls sind alle gemeinsamen Primteiler von h und m automatisch ausgeschlossen. Entferne aus m sämtliche Potenzen dieser Primzahlen und nenne das Ergebnis M. Für M = 1 sind alle Kandidaten zulässig. Sonst existiert ein t mit ht ≡ r modulo M, da h und M teilerfremd sind. Folglich gilt</p>
+<p>ggT(r + hj,m) = 1 genau dann, wenn ggT(t + j,M) = 1.</p>
+<p>Damit gilt die relative Garantie mit φ(M)/M und ω(M) für Y <em>tatsächliche Positionen der Folge</em>. Ein Fenster der Breite W in den ursprünglichen Koordinaten enthält je nach Lage ⌊W/h⌋ oder ⌈W/h⌉ solche Positionen. Dies ist ein elementarer Transfer, außerhalb des Lean-Hauptsatzes. Das Prüfskript vergleicht die Reduktion für 483.600 Kombinationen mit direkter ggT-Berechnung. Er erklärt, warum eine fest vorgegebene Schrittweitenklasse die Trefferrate erhöhen oder sie auf null setzen kann.</p>
+<h2>Physik, Signalverarbeitung und Materialchemie</h2>
+<ul>
+<li><strong>Gitterphysik.</strong> Auf der Geraden mit fester zweiter Koordinate m entspricht jeder Treffer einem primitiven Gittervektor (s,m). Die Zahl sichtbarer Punkte in einem horizontalen Ausschnitt ist exakt C. Bei <a href="https://annals.math.princeton.edu/2010/172-3/p12">freien Weglängen im periodischen Lorentzgas</a> spielen zusätzliche Richtungs- und Streubedingungen eine Rolle. Die Zählung allein bestimmt keine Transportkoeffizienten.</li>
+<li><strong>Signalverarbeitung.</strong> Bei <a href="https://link.springer.com/article/10.1186/1687-1499-2013-58">teilerfremden Abtastraten im Radar</a> zählt C mögliche ganzzahlige Partner für einen fest gewählten Faktor. Bandbreite, erlaubte Abstände und Störungen schränken die Kandidaten weiter ein. Für beliebige dünne Mengen erlaubter Abstände gilt die Intervallgarantie nicht direkt.</li>
+<li><strong>Kohlenstoffnanoröhren.</strong> Für chirale Indizes (n,m) ist d = ggT(n,m) relevant. Bei d = 1 hat der Teiler d<sub>R</sub> des Translationsvektors den Wert 1 oder 3, abhängig von n−m modulo 3. Siehe <a href="https://web.mit.edu/course/6/6.734j/www/group-full02.pdf#page=696">MIT, Kapitel 23, Gleichungen 23.15–23.17</a>. Das Korollar mit h = 3 trennt die Fälle. Bei 3 ∣ m ist d<sub>R</sub> = 3 für teilerfremde Indizes unmöglich. Bei 3 ∤ m zählt die Klasse n ≡ m modulo 3 die primitiven Kandidaten mit d<sub>R</sub> = 3, die anderen beiden Klassen jene mit d<sub>R</sub> = 1. Diese bekannte geometrische Einteilung liefert keine Vorhersage für Syntheseausbeute oder Stabilität. Für typische kleine Indizes ist direkte Aufzählung einfacher.</li>
+</ul>
+<p><strong>Fazit.</strong> Die belegte Stärke ist eine einheitliche Garantie über beliebige Startpunkte. Der endliche Versuch zeigt den Nutzen der Zählperspektive für eine konkrete Auswahlaufgabe. Ein bisher unberechenbares Problem, eine neue experimentelle Vorhersage oder eine allein durch das asymptotische Korollar ermöglichte Beschleunigung ist daraus bislang nicht hervorgegangen.</p>
+</main>
+</body>
+</html>
