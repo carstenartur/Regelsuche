@@ -68,3 +68,14 @@ links, not individual authorship or review claims. See the
 For related projects, the [dated cross-project AI provenance inventory](research/cross-project-ai-provenance-20261221.md) identifies concrete merged contributions and the remaining project-specific disclosure work.
 
 The [dated release-note AI provenance audit](research/release-ai-provenance-20261222.md) separates recorded Copilot contributions, shared Git ancestry, and undocumented release-specific attribution.
+
+## Dated benchmark provenance addenda / Datierte Herkunftsnachträge
+
+- [ERBench search-stage experiment (27 December 2026)](research/search-stages-20261227/README.md#nachtrag-zur-herkunft-und-evidenzgrenze--28-dezember-2026): artifact-specific attribution is undocumented; the addendum separates automated checks from independent review and records the existing CPU deadline evidence.
+- [Taylor inversion experiment (28 December 2026)](../research/benchmarks/hipparchus423/AI-PROVENANCE-2026-12-28.md): recorded AI assistance, automated verification and resource-comparison limitations are distinguished from undocumented individual contributions and independent review.
+
+These pointers were prepared with generative AI assistance. They do not change the original measurements or establish independent review.
+
+## Zenodo record-description preparation — 28 December 2026
+
+The [Zenodo depositor policy published on 17 December 2026](https://support.zenodo.org/help/en-gb/13-policies/227) expects substantive generative-AI assistance to be disclosed in the record description. It also distinguishes legitimate human-conducted research from AI output without a research basis. The current source template `.zenodo.json` therefore carries the established disclosure in `description` as well as `notes`. The specific Copilot example is supported by [merged PR #1](https://github.com/carstenartur/Regelsuche/pull/1); it is not an exhaustive list of tools or a claim about individual authorship. This AI-assisted source correction does not establish human research contribution, independent review, Zenodo acceptance, or the state of any deposited record. The authorized owner must assess these separately before any deposit or external correction; see [external decisions](TODO-extern.md).

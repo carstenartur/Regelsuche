@@ -37,3 +37,17 @@ java regelsuche-core/src/test/java/de/regelsuche/docs/StrategyCodeReferences.jav
 ```
 
 Die lokale Prüfung des Entwurfs verwendete javac und den JUnit Platform Console Launcher für 205 Tests. Für eine vollständige Wiederholung der Messung werden zusätzlich die privaten Versuchstreiber, die eingefrorenen Daten und die Python-Auswertung aus Regelsuche-Suchstufen.zip sowie die ursprünglichen ERBench-Matrizen benötigt. Im Paket beschreibt stages/README.md den Ablauf ab dem Neuaufbau mit bash full/build.sh. Dieser PR enthält ausschließlich aggregierte Messdaten.
+
+## Nachtrag zur Herkunft und Evidenzgrenze · 28. Dezember 2026
+
+Die projektweite [KI-Offenlegung und Herkunftsrichtlinie](../../ai-use.md) gilt auch für diesen Bericht und den zugehörigen [PR #1811](https://github.com/carstenartur/Regelsuche/pull/1811). Die artefaktspezifische Aufteilung menschlicher und KI-Beiträge an Implementierung, Versuch und ursprünglichem Bericht ist in den geprüften öffentlichen Unterlagen nicht dokumentiert. Dieser Nachtrag selbst wurde mit generativer KI erstellt. Die algorithmische Suche, die automatisierten Prüfungen und die erfolgreiche CI sind keine unabhängige menschliche Begutachtung. Eine solche Begutachtung ist für diesen Bericht nicht dokumentiert. Die zugänglichen Aggregate erlauben einen Konsistenzabgleich, jedoch keine vollständige Wiederholung der Messung.
+
+Die Spalten `control_late` und `candidate_late` der [ERBench-Rohaggregate](er-summary.csv) dokumentieren verspätete Rückgaben unter jeweils 10.000 Aufgaben:
+
+| Durchgang | Kontrolle | Neue Suche |
+|---|---:|---:|
+| 1 | 1239 | 2624 |
+| 2 | 916 | 2262 |
+| 3 | 1088 | 2432 |
+
+Die neue Suche hat in allen drei Durchgängen mehr verspätete Rückgaben. Die Annahmegrenze für Vorschläge und die nachträgliche Simulation gleicher Einzelzeit sind daher von einer tatsächlich durchgehend eingehaltenen CPU-Grenze zu unterscheiden. Die Zahlen sind keine zusätzlichen Messungen und keine Fehlerquote der Formelerkennung. Der ursprüngliche Bericht und sämtliche CSV-Messwerte bleiben unverändert.

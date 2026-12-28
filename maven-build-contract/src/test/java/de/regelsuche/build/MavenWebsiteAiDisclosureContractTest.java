@@ -61,6 +61,42 @@ class MavenWebsiteAiDisclosureContractTest {
             verify(paragraph.replace("<a href=", "</p><p><a href="), id, EN));
     }
 
+    private static final String SILVERBOX_ADDENDUM =
+        "docs/research/silverbox/ai-provenance-addendum-20261220.md";
+    private static final String SILVERBOX_LINK =
+        "https://github.com/carstenartur/Regelsuche/blob/main/" + SILVERBOX_ADDENDUM;
+    private static final String SILVERBOX_ID = "silverbox-ai-provenance";
+    private static final List<String> SILVERBOX = List.of(
+        "Datierter Herkunftsnachtrag (20. Dezember 2026)",
+        "Die individuelle KI-Zuschreibung für Entwicklung, Herleitung und Berichtstext ist nicht dokumentiert",
+        "Automatisierte Verifikation ersetzt keine unabhängige menschliche Begutachtung",
+        "Die archivierten Fassungen bleiben unverändert");
+
+    @Test
+    void silverboxCatalogueLinksDatedProvenance() throws IOException {
+        Path root = repositoryRoot();
+        verify(Files.readString(root.resolve("docs/forschungsnotizen/index.html")),
+            SILVERBOX_ID, SILVERBOX, SILVERBOX_LINK);
+        assertTrue(Files.isRegularFile(root.resolve(SILVERBOX_ADDENDUM)));
+    }
+
+    @Test
+    void silverboxCatalogueRejectsMissingWrongSplitAndCommentedAddendum() throws IOException {
+        String paragraph = "<p id=\"" + SILVERBOX_ID + "\"><a href=\"" + SILVERBOX_LINK + "\">"
+            + SILVERBOX.getFirst() + "</a>. " + String.join(". ", SILVERBOX.subList(1, SILVERBOX.size())) + "</p>";
+        verify(paragraph, SILVERBOX_ID, SILVERBOX, SILVERBOX_LINK);
+        assertThrows(AssertionError.class, () -> verify(
+            paragraph.replace(SILVERBOX_LINK, POLICY_LINK), SILVERBOX_ID, SILVERBOX, SILVERBOX_LINK));
+        assertThrows(AssertionError.class, () -> verify(
+            paragraph.replace(SILVERBOX.get(1), "Provenance"), SILVERBOX_ID, SILVERBOX, SILVERBOX_LINK));
+        assertThrows(AssertionError.class, () -> verify(
+            "<!--" + paragraph + "-->", SILVERBOX_ID, SILVERBOX, SILVERBOX_LINK));
+        assertThrows(AssertionError.class, () -> verify(
+            paragraph + paragraph, SILVERBOX_ID, SILVERBOX, SILVERBOX_LINK));
+        assertThrows(AssertionError.class, () -> verify(
+            paragraph.replace("<a href=", "</p><p><a href="), SILVERBOX_ID, SILVERBOX, SILVERBOX_LINK));
+    }
+
     // Preserve the existing, artifact-specific statements; do not infer new authorship.
     private static final List<ResearchDisclosure> RESEARCH_NOTES = List.of(
         new ResearchDisclosure(
@@ -252,6 +288,11 @@ class MavenWebsiteAiDisclosureContractTest {
 
     private static void verify(String html, String paragraphId, List<String> requiredText)
             throws IOException {
+        verify(html, paragraphId, requiredText, POLICY_LINK);
+    }
+
+    private static void verify(String html, String paragraphId, List<String> requiredText, String requiredLink)
+            throws IOException {
         class DisclosureParser extends HTMLEditorKit.ParserCallback {
             private final StringBuilder prose = new StringBuilder();
             private final List<String> links = new ArrayList<>();
@@ -292,6 +333,6 @@ class MavenWebsiteAiDisclosureContractTest {
         for (String required : requiredText) {
             assertTrue(normalized.contains(required), paragraphId + " missing disclosure: " + required);
         }
-        assertTrue(parser.links.contains(POLICY_LINK), paragraphId + " missing policy link");
+        assertTrue(parser.links.contains(requiredLink), paragraphId + " missing disclosure link");
     }
 }
