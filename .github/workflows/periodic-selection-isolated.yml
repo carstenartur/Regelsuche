@@ -1,0 +1,26 @@
+name: Focused periodic selection tests
+on:
+  push:
+    branches: ['check/periodic-selection-java-20261228']
+permissions: { contents: read }
+jobs:
+  focused:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880
+        with:
+          distribution: temurin
+          java-version: '25'
+      - name: Run only the two mathematical search test classes
+        run: |
+          mvn -B -ntp -pl regelsuche-math-algorithms -am test -Dtest=PeriodicSelectionTest,ResidueCoverSearchTest -Dsurefire.failIfNoSpecifiedTests=false
+          for name in PeriodicSelectionTest ResidueCoverSearchTest; do
+            test -s "regelsuche-math-algorithms/target/surefire-reports/TEST-de.regelsuche.math.algorithms.modular.${name}.xml"
+          done
+      - name: Check strategy references
+        if: always()
+        run: java regelsuche-core/src/test/java/de/regelsuche/docs/StrategyCodeReferences.java --check
