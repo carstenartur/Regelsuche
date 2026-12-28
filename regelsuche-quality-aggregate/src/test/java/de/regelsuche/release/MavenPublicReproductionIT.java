@@ -188,6 +188,9 @@ class MavenPublicReproductionIT {
                     + "from reproduce import compare_canonical_outputs; print(compare_canonical_outputs(Path('/reference/safe/first'),Path('/reference/safe/second'),Path('/out/safe-runtime')))");
                 run(worker, reports, "pinned-z3", "python", "-c",
                     "import subprocess; assert subprocess.check_output(['z3','--version'],text=True).strip().startswith('Z3 version 4.8.12 ')");
+                run(worker, reports, "pinned-solver-tests", "java", "-Xmx384m", "-cp",
+                    "regelsuche-solver-portfolio/target/test-classes:" + containerClasspath("regelsuche-solver-portfolio"),
+                    "de.regelsuche.solver.portfolio.PinnedSolverSuite");
                 run(worker, reports, "live-solver-portfolio", "java", "-Xmx384m", "-cp", containerClasspath("regelsuche-solver-portfolio"),
                     "de.regelsuche.solver.portfolio.SolverPortfolioExampleMain", "/out/solver-portfolio");
                 run(worker, reports, "solver-portfolio-schema-controls", "python", "-B", "scripts/verify-solver-portfolio-evidence.py",

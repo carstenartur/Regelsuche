@@ -40,17 +40,6 @@ class MavenGradleHostRuntimeInventoryContractTest {
           "final_test_private=$(python3 -c \\",
           "exec ./gradlew \\"
       )),
-      Map.entry("scripts/run-solver-portfolio-verification.sh", List.of(
-          "PYTHON=\"$VENV/bin/python\"",
-          "PIP=\"$VENV/bin/pip\"",
-          "if [[ ! -x \"$PYTHON\" ]]; then",
-          "python3 -m venv \"$VENV\"",
-          "if ! \"$PYTHON\" -c 'import importlib.metadata as m; raise SystemExit(0 if m.version(\"jsonschema\") == \"4.25.1\" else 1)' 2>/dev/null; then",
-          "\"$PIP\" install --disable-pip-version-check --quiet jsonschema==4.25.1",
-          "./gradlew \\",
-          "./gradlew \\",
-          "\"$PYTHON\" scripts/verify-solver-portfolio-evidence.py \\"
-      )),
       Map.entry("scripts/verify-python-client.sh", List.of(
           "task_reports=\"$task_root/build/reports/python-client\"",
           "task_work_root=\"$task_root/build/tmp/python-client-validation\"",
@@ -102,8 +91,8 @@ class MavenGradleHostRuntimeInventoryContractTest {
     assertThrows(AssertionError.class,
         () -> rejectNewRuntimeLines(retired, "exec ./gradlew --no-daemon verifyComparativeBenchmarks \"$@\"",
             RETAINED_SCRIPT_WRAPPER_LINES));
-    String script = "scripts/run-solver-portfolio-verification.sh";
-    String retained = "python3 -m venv \"$VENV\"";
+    String script = "scripts/verify-python-client.sh";
+    String retained = "python3 -m venv \"$task_work/venv\"";
     rejectNewRuntimeLines(script, retained, RETAINED_SCRIPT_WRAPPER_LINES);
     assertThrows(AssertionError.class,
         () -> rejectNewRuntimeLines(script, retained + "\n" + retained,
@@ -131,6 +120,22 @@ class MavenGradleHostRuntimeInventoryContractTest {
     assertTrue(script.stripTrailing().endsWith("exec mvn -B -ntp -Pfull verify"));
     assertTrue(!script.contains("./gradlew"));
     assertTrue(!script.contains("\"$@\""));
+  }
+
+  @Test
+  void solverPortfolioRequiresMavenAndPinnedLiveTests() throws IOException {
+    Path root = MavenPomTestSupport.repositoryRoot();
+    String script = "scripts/run-solver-portfolio-verification.sh";
+    assertTrue(Files.mismatch(root.resolve(script),
+        root.resolve("scripts/run-comparative-benchmarks-verification.sh")) == -1L);
+    for (String line : List.of("python3 -m venv \"$VENV\"", "./gradlew test")) {
+      assertThrows(AssertionError.class,
+          () -> rejectNewRuntimeLines(script, line, RETAINED_SCRIPT_WRAPPER_LINES));
+    }
+    String worker = Files.readString(root.resolve(
+        "regelsuche-quality-aggregate/src/test/java/de/regelsuche/release/MavenPublicReproductionIT.java"), StandardCharsets.UTF_8);
+    assertTrue(worker.contains("de.regelsuche.solver.portfolio.PinnedSolverSuite"));
+    assertTrue(worker.contains("scripts/verify-solver-portfolio-evidence.py"));
   }
 
   @Test

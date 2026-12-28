@@ -98,28 +98,19 @@ The analysis is opt-in and uses the existing Z3 profile and translation limits. 
 
 ## Reproduction
 
-Install Z3 and run the complete repository-owned verification command:
+Run `mvn -B -ntp -Pfull verify` from the repository root with JDK 25 and Docker.
+The compatibility command `bash scripts/run-solver-portfolio-verification.sh`
+delegates to that full lifecycle and accepts no arguments.
 
-```bash
-bash scripts/run-solver-portfolio-verification.sh
-```
+The reactor runs the portfolio tests and the application proof-consumer integration test.
+A local test may skip a live check when Z3 is absent. During full verification,
+`MavenPublicReproductionIT` checks Z3 4.8.12 in the offline worker and executes
+`Z3SmtSolverBackendTest` there again. Missing, skipped, aborted or failed tests
+fail the worker. The worker produces the formal and guidance traces and validates
+the obligation, report, translation, result and execution schemas with jsonschema
+4.25.1. The verifier checks retained hashes, selected executions and negative
+mutations for refutation and conflict states.
 
-The runner:
-
-- executes the normal solver-portfolio JUnit task, including the real Z3 case;
-- writes the canonical formal and guidance traces;
-- executes the proof-consumer integration test;
-- creates a build-local Python environment with `jsonschema==4.25.1` when necessary;
-- validates obligation, report, translation, result and execution schemas;
-- independently checks all retained hash links and selected executions;
-- confirms the exact polynomial-to-Z3 formal path and search-guidance path;
-- checks negative schema mutations for invalid refutation and conflict states.
-
-To select only the real external-prover integration through JUnit tags:
-
-```bash
-./gradlew :regelsuche-solver-portfolio:test \
-  -PincludeTestTags=external-prover
-```
-
-The example is written below `regelsuche-solver-portfolio/build/reports/solver-portfolio` with separate `formal/` and `guidance/` runs and a shared `profiles/` directory. GitHub Actions only installs Z3 and calls the same runner; it contains no portfolio assertions or expected outcomes.
+Inspect `pinned-solver-tests.stdout.log` and the solver-portfolio evidence under
+`regelsuche-quality-aggregate/target/reports/maven-public-reproduction/`.
+A failed runtime check provides no evidence about the mathematical claim.
