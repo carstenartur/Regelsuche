@@ -6,7 +6,7 @@ The complete `DOMAIN_GENERIC_DISCOVERY` qualification gate is repository-owned a
 bash scripts/run-domain-generic-qualification-verification.sh
 ```
 
-The command requires Java 25, Maven and Docker. It delegates to `mvn -B -ntp -Pfull verify` without host Gradle or Python. The Maven reactor retains the JUnit characterization and runs two separately generated complete qualification trees (each with three clean runs), verifies their retained product bytes and requires identical paths, file types and bytes. The existing independent Python verifier runs on both trees inside the network-disabled Maven verification container with `jsonschema==4.25.1`.
+The command requires Java 25, Maven and Docker. It delegates to `mvn -B -ntp -Pfull verify` without host Gradle or Python. The Maven reactor retains the JUnit characterization and runs the existing qualification command in two separate fresh Java processes (each generating a complete tree with three clean runs), verifies their retained product bytes and requires identical paths, file types and bytes. The existing independent Python verifier runs on both trees inside the network-disabled Maven verification container with `jsonschema==4.25.1`.
 
 The verifier checks:
 
@@ -29,6 +29,8 @@ The two complete evidence trees and verifier logs are retained below:
 regelsuche-quality-aggregate/target/reports/maven-script-verification/
     domain-generic-qualification/
     domain-generic-qualification-repeat/
+    domain-generic-qualification.generation.log
+    domain-generic-qualification-repeat.generation.log
     verify-domain-generic-qualification.py.stdout.log
     verify-domain-generic-qualification.py.stderr.log
     domain-generic-qualification-repeat.stdout.log
@@ -36,4 +38,4 @@ regelsuche-quality-aggregate/target/reports/maven-script-verification/
     verification.json
 ```
 
-The Maven receipt binds both trees' file hashes and records both verifier executions. The old no-argument Python verifier remains compatible with its historical evidence path; the second Maven replay selects its separately copied tree with `--evidence-root`. The current GitHub CI uses Maven verification authority. The wrapper accepts no arguments; use the Maven command directly for custom Maven options.
+Each generation must finish successfully within ten minutes; failures retain separate process logs and abort admission. The Maven receipt binds both trees' file hashes and records both verifier executions. The old no-argument Python verifier remains compatible with its historical evidence path; the second Maven replay selects its separately copied tree with `--evidence-root`. The current GitHub CI uses Maven verification authority. The wrapper accepts no arguments; use the Maven command directly for custom Maven options.

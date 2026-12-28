@@ -4,11 +4,34 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.LinkOption;
 import java.nio.file.Path;
+import java.time.Duration;
 import java.util.List;
+import java.util.concurrent.TimeUnit;
 
 /** Compares two complete, separately generated domain-qualification trees. */
 final class MavenDomainQualificationReplay {
     private MavenDomainQualificationReplay() { }
+
+    static void generate(Class<?> entryPoint, Path output, Path log, Duration timeout)
+            throws IOException, InterruptedException {
+        Files.createDirectory(output);
+        Files.createFile(log);
+        String executable = System.getProperty("os.name").startsWith("Windows") ? "java.exe" : "java";
+        String classpath = System.getProperty("surefire.test.class.path", System.getProperty("java.class.path"));
+        var process = new ProcessBuilder(Path.of(System.getProperty("java.home"), "bin", executable).toString(),
+                "-cp", classpath, entryPoint.getName(), output.toAbsolutePath().toString())
+                .redirectErrorStream(true).redirectOutput(log.toFile()).start();
+        try {
+            if (!process.waitFor(timeout.toMillis(), TimeUnit.MILLISECONDS)) {
+                throw new IOException("Domain qualification process timed out: " + log);
+            }
+            if (process.exitValue() != 0) {
+                throw new IOException("Domain qualification process failed (" + process.exitValue() + "): " + log);
+            }
+        } finally {
+            if (process.isAlive()) process.destroyForcibly();
+        }
+    }
 
     static int requireIdentical(Path first, Path second) throws IOException {
         List<Path> paths = inventory(first);

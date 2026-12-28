@@ -2,11 +2,14 @@ package de.regelsuche.quality.aggregate;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.attribute.FileTime;
+import java.time.Duration;
 import java.time.Instant;
 import java.util.Map;
 import org.junit.jupiter.api.Test;
@@ -96,6 +99,59 @@ class MavenScriptEvidenceAdmissionTest {
         assertThrows(IOException.class, () -> MavenDomainQualificationReplay.requireIdentical(first, second));
         Path alias = Files.createSymbolicLink(root.resolve("alias"), first);
         assertThrows(IOException.class, () -> MavenDomainQualificationReplay.requireIdentical(alias, first));
+    }
+
+    @Test
+    void domainQualificationGeneratorsRunInFreshProcesses(@TempDir Path root) throws Exception {
+        Path first = root.resolve("first");
+        Path second = root.resolve("second");
+        Path firstLog = root.resolve("first.log");
+        Path secondLog = root.resolve("second.log");
+        Duration timeout = Duration.ofSeconds(30);
+        MavenDomainQualificationReplay.generate(ReplayProbe.class, first, firstLog, timeout);
+        MavenDomainQualificationReplay.generate(ReplayProbe.class, second, secondLog, timeout);
+        assertEquals("1", Files.readString(first.resolve("report")));
+        assertEquals("1", Files.readString(second.resolve("report")));
+        assertEquals(1, MavenDomainQualificationReplay.requireIdentical(first, second));
+        long firstPid = Long.parseLong(Files.readString(firstLog).trim());
+        long secondPid = Long.parseLong(Files.readString(secondLog).trim());
+        assertNotEquals(firstPid, secondPid);
+        assertNotEquals(ProcessHandle.current().pid(), firstPid);
+        assertNotEquals(ProcessHandle.current().pid(), secondPid);
+        assertEquals(0, ReplayProbe.invocations);
+    }
+
+    @Test
+    void domainQualificationGeneratorRejectsStalePathsAndFailedOrTimedOutProcesses(@TempDir Path root)
+            throws Exception {
+        Path first = Files.createDirectory(root.resolve("first"));
+        Path log = Files.createFile(root.resolve("first.log"));
+        Duration timeout = Duration.ofSeconds(30);
+        assertThrows(IOException.class, () -> MavenDomainQualificationReplay.generate(
+            ReplayProbe.class, first, root.resolve("unused.log"), timeout));
+        assertThrows(IOException.class, () -> MavenDomainQualificationReplay.generate(
+            ReplayProbe.class, root.resolve("stale"), log, timeout));
+        Path failureLog = root.resolve("failure.log");
+        IOException failed = assertThrows(IOException.class, () -> MavenDomainQualificationReplay.generate(
+            ReplayProbe.class, root.resolve("fail"), failureLog, timeout));
+        assertTrue(failed.getMessage().contains("failed"));
+        assertTrue(Files.readString(failureLog).contains("probe failure"));
+        IOException timedOut = assertThrows(IOException.class, () -> MavenDomainQualificationReplay.generate(
+            ReplayProbe.class, root.resolve("timeout"), root.resolve("timeout.log"), Duration.ofMillis(300)));
+        assertTrue(timedOut.getMessage().contains("timed out"));
+        assertEquals(false, Files.exists(root.resolve("timeout/report")));
+    }
+
+    public static final class ReplayProbe {
+        private static int invocations;
+
+        public static void main(String[] args) throws Exception {
+            Path output = Path.of(args[0]);
+            System.out.println(ProcessHandle.current().pid());
+            if (output.getFileName().toString().equals("fail")) throw new IllegalStateException("probe failure");
+            if (output.getFileName().toString().equals("timeout")) Thread.sleep(60_000);
+            Files.writeString(output.resolve("report"), Integer.toString(++invocations));
+        }
     }
 
     @Test

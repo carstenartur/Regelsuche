@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
+import de.regelsuche.release.DomainGenericQualificationMain;
 import de.regelsuche.release.DomainGenericQualificationRunner;
 import java.io.IOException;
 import java.nio.file.Files;
@@ -181,9 +182,10 @@ class MavenScriptEvidenceIT {
 
     private static void prepareDomainReplay(Path root, Path first, Path second, Instant start,
             Map<String, String> inputs) throws Exception {
-        var runner = new DomainGenericQualificationRunner();
         for (Path output : List.of(first, second)) {
-            assertTrue(runner.run(output).domainGenericClaimAuthorized());
+            MavenDomainQualificationReplay.generate(DomainGenericQualificationMain.class, output,
+                output.resolveSibling(output.getFileName() + ".generation.log"), Duration.ofMinutes(10));
+            var runner = new DomainGenericQualificationRunner();
             assertTrue(runner.verifyRetained(output).domainGenericClaimAuthorized());
             runner.verifyRetainedProduct(output);
             inputs.putAll(freshSnapshot(root, root.relativize(output), start));
