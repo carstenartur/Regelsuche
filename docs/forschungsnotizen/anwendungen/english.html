@@ -18,6 +18,7 @@
   <main><article>
     <p class="meta">Primachsenraum and Regelsuche · Research note · 29 November 2026</p>
     <h1>Atomic registry, level crossings and flux certificates</h1>
+<p><a href="#relative-count">Choosing a stride for a cyclic scan · 23.12.2026</a></p>
     <nav aria-label="Sections">
       <ul>
         <li><a href="#registry">Atomic registry in twisted SrTiO₃</a></li>
@@ -63,6 +64,23 @@
       <p>Carsten Hammer initiated the project. Source checks, derivations, code, internal verification and writing used substantial AI assistance. These results have undergone internal checks. External peer review is pending.</p>
       <p><a href="index.html" hreflang="de">Full research note in German</a> · <a href="anwendungen-nachweis.zip">Reproduction files</a></p>
     </footer>
-  </article></main>
+  <section id="relative-count">
+<h2>Choosing a stride for a cyclic scan · 23 December 2026</h2>
+<p>A stride visits every position of a cycle of length <i>m</i> exactly once before returning if it is coprime to <i>m</i>. For the product of the first 15 primes (47#), a finite sieve guarantees at least 484 such strides in every block of 4,096 integers. Even if 483 positions are unavailable, one remains. This calculation is separate from the asymptotic theorem verified in Lean.</p>
+<table>
+<caption>Cost per successful draw in ten runs of 20,000 windows each</caption>
+<thead><tr><th scope="col">Filter</th><th scope="col">GCD tests</th><th scope="col">Median (µs)</th><th scope="col">Range (µs)</th></tr></thead>
+<tbody>
+<tr><td>1 (none)</td><td>7.210</td><td>4.369</td><td>3.697–5.594</td></tr>
+<tr><td>2 (odd only)</td><td>3.606</td><td>2.276</td><td>2.048–3.361</td></tr>
+<tr><td>30</td><td>1.916</td><td>2.367</td><td>1.908–4.066</td></tr>
+<tr><td>210</td><td>1.643</td><td>1.852</td><td>1.635–2.743</td></tr>
+<tr><td>2,310</td><td>1.500</td><td>2.226</td><td>1.920–3.589</td></tr>
+</tbody>
+</table>
+<p>With no additional exclusions, the 2,310 filter leaves at least 848 candidates and at most 364 failures. Six independent uniform draws with replacement suffice for at least 99% success, compared with 37 without filtering. The lowest median time occurred at 210. The timing ranges overlap, and setup is excluded. These measurements establish no general speedup or application to physics or chemistry.</p>
+<p><a href="../jacobsthal/coprime-intervals-v1.pdf" hreflang="en">Proof and experiment (PDF v1.0)</a> · <a href="../jacobsthal/finite.py">Python</a> · <a href="../jacobsthal/applications.html" hreflang="de">Detailed calculations in German</a></p>
+</section>
+</article></main>
 </body>
 </html>
