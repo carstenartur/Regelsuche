@@ -7,7 +7,10 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.security.MessageDigest;
+import java.security.NoSuchAlgorithmException;
 import java.util.ArrayList;
+import java.util.HexFormat;
 import java.util.List;
 import org.commonmark.node.AbstractVisitor;
 import org.commonmark.node.Link;
@@ -70,6 +73,60 @@ class MavenAiDisclosureContractTest {
             assertTrue(Files.isRegularFile(root.resolve(directory + report)),
                 () -> "Missing historical report " + report);
         }
+    }
+
+    @Test
+    void silverboxPdfAuditBindsRetainedArtifactsWithoutClaimingReview() throws IOException,
+            NoSuchAlgorithmException {
+        Path root = repositoryRoot();
+        String directory = "docs/research/silverbox/";
+        String path = directory + "ai-provenance-addendum-20261220.md";
+        String markdown = Files.readString(root.resolve(path));
+        String heading = "## Follow-up audit: retained PDF content (26 December 2026)";
+        String followup = followupSection(markdown, heading);
+        String audit = "https://github.com/carstenartur/Regelsuche/issues/1746#issuecomment-8095643131";
+        List<String> claims = List.of(
+            "No explicit generative-AI development or writing disclosure was found",
+            "Artifact-specific AI provenance remains undocumented",
+            "Absence of such a statement does not establish AI-free development or authorship",
+            "Automated verification is not independent human review",
+            "does not revise any historical PDF, result, release, DOI or Zenodo record",
+            "does not establish public HTTP delivery or claim independent review");
+        verify(followup, path, audit, claims);
+        verify(followup, path,
+            "https://github.com/carstenartur/Regelsuche/actions/runs/51524829408/artifacts/17754052275",
+            List.of());
+        record Pdf(String filename, String sha256) { }
+        List<Pdf> pdfs = List.of(
+            new Pdf("technical-report-v1.pdf", "ba9d1452833bca0c9628037ab46b8af968c8f4b89ca4c336ea20470d49acf296"),
+            new Pdf("technical-report-v2-draft.pdf", "7b856ce8362a2a16a0e165c5c00c2e66c7b5a90476a4d7c4381eb48df4ba3c3e"),
+            new Pdf("technical-report-v2.pdf", "ef3e60b5e23905010bb336ba1e85b58143dfd0dd8f823d81e7dd1921e88b2146"),
+            new Pdf("technical-report-v2.1.pdf", "7a0647352847452c6648abda2961d811f08a45e09a0e609b46420cb0c30e64ce"),
+            new Pdf("reproduction-addendum-20261214.pdf", "8380de6fbbffb53331100c22927e28490e2806db0792302348f483289328af43"));
+        String prefix = "https://github.com/carstenartur/Regelsuche/blob/"
+            + "98e9647e79019532073290a47e04a91c96c6c86a/" + directory;
+        for (Pdf pdf : pdfs) {
+            String link = prefix + pdf.filename();
+            verifyReportRow(followup, path, link, pdf.sha256());
+            byte[] bytes = Files.readAllBytes(root.resolve(directory + pdf.filename()));
+            verifyPdfDigest(bytes, pdf.filename(), pdf.sha256());
+            byte[] altered = bytes.clone();
+            altered[altered.length - 1] ^= 1;
+            assertThrows(AssertionError.class, () -> verifyPdfDigest(altered, pdf.filename(), pdf.sha256()));
+        }
+        Pdf first = pdfs.getFirst();
+        String swapped = followup.replace(first.sha256(), pdfs.get(1).sha256());
+        assertThrows(AssertionError.class, () -> verifyReportRow(swapped, path,
+            prefix + first.filename(), first.sha256()));
+        assertThrows(AssertionError.class, () -> verify(
+            followup.replace("Artifact-specific AI provenance remains undocumented", "Provenance"),
+            path, audit, claims));
+    }
+
+    private static void verifyPdfDigest(byte[] bytes, String filename, String sha256)
+            throws NoSuchAlgorithmException {
+        String actual = HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(bytes));
+        assertTrue(actual.equals(sha256), () -> "Historical PDF bytes differ: " + filename);
     }
 
     @Test
