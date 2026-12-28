@@ -102,6 +102,28 @@ class MavenScriptEvidenceAdmissionTest {
     }
 
     @Test
+    void domainQualificationReplayRejectsHardLinkedReportsAcrossTrees(@TempDir Path root)
+            throws Exception {
+        Path first = Files.createDirectory(root.resolve("first"));
+        Path second = Files.createDirectory(root.resolve("second"));
+        Path report = Files.writeString(first.resolve("report"), "same content");
+        Path other = Files.copy(report, first.resolve("other"));
+        Path secondReport = Files.copy(report, second.resolve("report"));
+        Path secondOther = Files.copy(other, second.resolve("other"));
+        assertEquals(2, MavenDomainQualificationReplay.requireIdentical(first, second));
+
+        Files.delete(secondReport);
+        Files.createLink(secondReport, report);
+        assertThrows(IOException.class, () -> MavenDomainQualificationReplay.requireIdentical(first, second));
+
+        Files.delete(secondReport);
+        Files.copy(report, secondReport);
+        Files.delete(secondOther);
+        Files.createLink(secondOther, report);
+        assertThrows(IOException.class, () -> MavenDomainQualificationReplay.requireIdentical(first, second));
+    }
+
+    @Test
     void domainQualificationGeneratorsRunInFreshProcesses(@TempDir Path root) throws Exception {
         Path first = root.resolve("first");
         Path second = root.resolve("second");

@@ -43,7 +43,24 @@ final class MavenDomainQualificationReplay {
             if (compareMember(first.resolve(relative), second.resolve(relative))) files++;
         }
         if (files == 0) throw new IOException("Empty domain qualification replay");
+        requireIndependentFiles(first, second, paths);
         return files;
+    }
+
+    private static void requireIndependentFiles(Path first, Path second, List<Path> paths)
+            throws IOException {
+        List<Path> members = paths.stream()
+            .filter(relative -> Files.isRegularFile(first.resolve(relative), LinkOption.NOFOLLOW_LINKS))
+            .toList();
+        // Both inventories contain the same regular-file paths. Compare across all names,
+        // not just matching names: a hard link can also alias a differently named report.
+        for (Path left : members) {
+            for (Path right : members) {
+                if (Files.isSameFile(first.resolve(left), second.resolve(right))) {
+                    throw new IOException("Domain qualification replay shares a file: " + left + " / " + right);
+                }
+            }
+        }
     }
 
     private static List<Path> inventory(Path root) throws IOException {
