@@ -1510,6 +1510,17 @@ jobs:
             -Dmaven.test.fork.timeout.seconds=7200 -DargLine=--enable-native-access=ALL-UNNAMED \
             "-Dregelsuche.localRepository=$HOME/.m2/repository" \
             "-Dregelsuche.mavenHome=$(dirname "$(dirname "$(readlink -f "$(command -v mvn)")")")" test
+      - name: Retain failed browser diagnostics
+        if: failure() && matrix.lane == 'browser'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: browser-diagnostics-${{ github.run_attempt }}
+          retention-days: 3
+          if-no-files-found: warn
+          path: |
+            regelsuche-browser-tests/target/reports/browser/**
+            regelsuche-browser-tests/target/failsafe-reports/**
+            regelsuche-browser-tests/target/surefire-reports/**
       - name: Bind worker to this attempt
         env:
           LANE: ${{ matrix.lane }}

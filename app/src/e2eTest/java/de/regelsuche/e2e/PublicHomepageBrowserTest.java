@@ -16,6 +16,7 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.regex.Pattern;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -67,10 +68,15 @@ class PublicHomepageBrowserTest {
     void visitorsCanReachBothLanguagesTutorialsAndTheDemoWithoutHorizontalScrolling(int width) throws Exception {
         try (var context = browser.newContext(new Browser.NewContextOptions().setViewportSize(width, 900))) {
             Page page = context.newPage();
+            // The worker serves the real pages locally. Live status badges must not
+            // hold the load event open while the external services are unavailable.
+            page.route(Pattern.compile("^https://(?:github[.]com/carstenartur/Regelsuche/actions/workflows/"
+                    + "gradle[.]yml/badge[.]svg|img[.]shields[.]io/endpoint)[?]"), route -> route.abort());
             List<String> errors = new ArrayList<>();
             page.onPageError(errors::add);
             assertEquals(200, page.navigate(baseUrl).status());
             assertThat(page.locator("h1")).hasText("See how a result is found.");
+            assertThat(page.locator(".badges img")).hasCount(4);
             assertEquals("en", page.locator("html").getAttribute("lang"));
             assertEquals("de", page.locator("#deutsch").getAttribute("lang"));
             assertTrue((Boolean) page.evaluate(

@@ -63,6 +63,18 @@ class BrowserSuiteContainerIT {
             var archived = worker.execInContainer("tar", "-czf", "/evidence.tgz", "-C", "/workspace", "results", "build/reports", "app/build/reports");
             assertEquals(0, archived.getExitCode(), archived.getStderr());
             worker.copyFileFromContainer("/evidence.tgz", reports.resolve("evidence.tgz").toString());
+            if (exitCode != 0) {
+                // Failed jobs do not reach the normal evidence upload. Keep the JUnit
+                // failure summary visible without dumping the entire browser log.
+                try (var lines = Files.lines(reports.resolve("stdout.log"))) {
+                    lines.map(String::stripLeading)
+                        .filter(line -> line.startsWith("JUnit Jupiter:") || line.startsWith("=> "))
+                        .limit(40)
+                        .forEach(line -> System.err.println("Browser test " + line.substring(0, Math.min(800, line.length()))));
+                } catch (IOException | java.io.UncheckedIOException e) {
+                    System.err.println("Cannot read browser failure summary " + e);
+                }
+            }
             assertEquals(0L, exitCode, () -> "Browser suite failed. Captured output and screenshots: " + reports);
             Path xml = reports.resolve("jupiter.xml");
             worker.copyFileFromContainer("/workspace/results/junit/TEST-junit-jupiter.xml", xml.toString());
