@@ -20,6 +20,7 @@
     .masthead a, footer { font-size:.91rem; }
     main { margin-top:clamp(1.7rem,4vw,3rem); }
     h1 { font-size:clamp(2.2rem,5.4vw,4.35rem); margin-bottom:.65rem; }
+    .quick { display:none; }
     .intro { font:1.2rem/1.5 var(--headings); max-width:49rem; margin:.5rem 0 1.2rem; }
     #research-ai-disclosure { font-size:.91rem; color:var(--muted); line-height:1.55; max-width:60rem; }
     .catalogue { display:grid; grid-template-columns:14rem minmax(0,1fr); gap:clamp(2rem,5vw,5rem); margin-top:2.5rem; }
@@ -55,6 +56,8 @@
     code { overflow-wrap:anywhere; }
     footer { border-top:2px solid var(--ink); }
     @media (max-width:52rem) {
+      .quick { display:flex; flex-wrap:wrap; gap:.3rem 1rem; font-size:.94rem; font-weight:650; }
+      .quick a { padding:.3rem 0; }
       .catalogue { display:block; margin-top:1.8rem; }
       nav { position:static; margin-bottom:2rem; }
       nav div { display:grid; grid-template-columns:1fr 1fr; column-gap:1rem; }
@@ -83,7 +86,11 @@
   </header>
   <main>
     <h1>Forschungsnotizen und Preprints</h1>
-    <p class="intro">Mathematische Arbeiten aus Primachsenraum und Regelsuche. Zu den Manuskripten finden Sie Beweise, Prüfprogramme und die Daten der Rechenversuche.</p>
+    <p class="intro">Manuskripte, Beweise und Rechendaten aus Primachsenraum und Regelsuche.</p>
+    <p class="quick">
+      <a href="golomb-keller/Golomb_Keller_v7_Review_Draft.pdf" hreflang="en">Golomb–Keller v7 · PDF EN</a>
+      <a href="#endliche-siebe">Endliche Siebe</a>
+    </p>
     <p id="research-ai-disclosure">Carsten Hammer hat das Projekt initiiert. Generative KI war an Herleitungen, Prüfprogrammen und Texten erheblich beteiligt. Eine unabhängige fachliche Begutachtung steht aus. <a href="https://github.com/carstenartur/Regelsuche/blob/main/docs/ai-use.md">KI-Einsatz und Herkunftsnachweise</a></p>
     <div class="catalogue">
       <nav class="screen-only" aria-label="Themen">
@@ -105,7 +112,7 @@
             <p class="eyebrow">Aktueller Entwurf · v7 · 10. Dezember 2026</p>
             <h3>Eine obere Schranke für den Golomb–Keller-Exponenten</h3>
             <p>Für den Limes superior der normierten Exponenten ergibt sich aus der Greedy-Folge die unbedingte Schranke <span class="formula"><i>C</i><sub>GK</sub> ≤ <i>c</i><sub>∗</sub></span> mit <i>c</i><sub>∗</sub> ≈ 0,430038367231. Cloitres frühere Schranke betrug 0,4332. Ob der neue Wert erreicht wird, bleibt offen.</p>
-            <p>Fassung 7 enthält die Rechnungen bis 140 Millionen. Sie verschiebt die Faktorgrenze auf 123 487 544 555 und begrenzt den möglichen Überschuss bei Verschiebung um drei auf weniger als 10<sup>−14 764 337</sup>.</p>
+            <p>Aus der Auswertung der ersten 140 Millionen Positionen folgt für jeden Greedy-Offset <i>g</i> bis 123 487 544 555, dass alle Primteiler von 2<i>g</i> + 1 den Rest 1 modulo 4 haben. Der mögliche Gewichtsvorsprung bei Verschiebung um drei liegt unter 10<sup>−14 764 337</sup>.</p>
             <p class="links">
               <a class="primary" href="golomb-keller/Golomb_Keller_v7_Review_Draft.pdf" hreflang="en">Manuskript v7 · PDF EN</a>
               <a href="golomb-keller/Golomb_Keller_v7_Source_Verification.zip">Quellen und Prüfprogramme · ZIP</a>

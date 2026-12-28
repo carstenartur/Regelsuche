@@ -65,10 +65,11 @@ def local_link(page, url):
 
 def check_links():
     catalogs = {NOTES / "index.html", NOTES / "README.md"}
-    destinations = {page: set() for page in catalogs}
+    destinations = {}
     for page in sorted(NOTES.rglob("*")):
         if page.suffix not in (".html", ".md"):
             continue
+        destinations[page] = set()
         for url in document(page).urls:
             link = local_link(page, url)
             if link is None:
@@ -78,9 +79,22 @@ def check_links():
                 raise SystemExit(f"{page.relative_to(ROOT)} has a missing target {url}")
             if anchor and target.suffix in (".html", ".md") and anchor not in document(target).anchors:
                 raise SystemExit(f"{page.relative_to(ROOT)} has a missing anchor {url}")
-            if page in catalogs:
-                destinations[page].add(target)
-    return destinations
+            destinations[page].add(target)
+    return {catalog: destinations[catalog] for catalog in catalogs}, destinations
+
+
+def check_reachability(catalogs, destinations, downloads):
+    """Catch a PDF or archive that exists but cannot be found from a catalog."""
+    for catalog in catalogs:
+        reached = {catalog}
+        pending = [catalog]
+        while pending:
+            for target in destinations.get(pending.pop(), ()):
+                if target not in reached:
+                    reached.add(target)
+                    pending.append(target)
+        for missing in downloads - reached:
+            raise SystemExit(f"{missing.name} cannot be reached from {catalog.name}")
 
 
 def check_manifest(path):
@@ -98,11 +112,14 @@ def check_manifest(path):
     return entries
 
 
-def check_downloads(catalogs):
+def check_downloads(catalogs, destinations):
     entries = check_manifest(NOTES / "SHA256SUMS")
-    for path in NOTES.rglob("*"):
-        if path.suffix.lower() in (".zip", ".pdf") and path not in entries:
-            raise SystemExit(f"Missing SHA256SUMS entry for {path.name}")
+    downloads = {path for path in NOTES.rglob("*") if path.suffix.lower() in (".zip", ".pdf")}
+    for missing in downloads - entries:
+        raise SystemExit(f"Missing SHA256SUMS entry for {missing.name}")
+    check_reachability(catalogs, destinations, downloads)
+    for manifest in NOTES.glob("*/SHA256SUMS"):
+        check_manifest(manifest)
 
     # The historical v6 archive remains available. Require a complete v7 and
     # automatically promote a newer version as soon as any of its files appears.
@@ -136,7 +153,7 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("site", type=Path, nargs="?", help="assembled Pages root")
     args = parser.parse_args()
-    check_downloads(check_links())
+    check_downloads(*check_links())
     if args.site:
         check_staging(args.site)
     print("Research catalogs, links and release files verified.")
