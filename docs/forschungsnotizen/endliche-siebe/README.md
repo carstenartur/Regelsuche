@@ -14,6 +14,12 @@ Die [frühere Jacobsthal-Notiz](../jacobsthal/index.html) betrifft asymptotische
 
 The [earlier Jacobsthal note](../jacobsthal/english.html) discusses asymptotic upper bounds. The two new notes establish finite lower bounds. The paired optimality claim applies only to the two frozen patterns with the original interval retained. The third paper improves 57 lower bounds relative to the specified dataset. It uses historical input bounds. No claim of global priority or optimality is made.
 
+## Java-Kern / Java core
+
+[Periodische Überdeckungen und geordnete Platzierungen](../../research/periodic-selection.md) beschreibt die allgemeinen Suchverfahren `ResidueCoverSearch` und `PeriodicSelection` in Regelsuche. Die hier dokumentierten Zeugen lassen sich unabhängig davon mit den beigefügten Prüfprogrammen kontrollieren.
+
+The [Java implementation](../../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/modular/) provides reusable residue selection and spacing constraints. The verification scripts below run independently of the Java search.
+
 ## Reproduktion / Reproduction
 
 Im entpackten Quellpaket oder in diesem Ordner mit Node.js und Lean 4.33.1 unter Linux ausführen. Die PDF- und HTML-Ausgaben sind separate Downloads. Die Prüfsummen gelten für die veröffentlichte Ausgabe vor dem erneuten Bauen.

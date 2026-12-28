@@ -3292,3 +3292,15 @@ Der [Abgleich mit veröffentlichten Definitionen](tm-oeis/definition-replay/READ
 - [`TaylorPlan.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/series/TaylorPlan.java#L15) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/series/TaylorPlan.java | public final class TaylorPlan { -->
 - [`ExactTaylorReference.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/series/ExactTaylorReference.java#L22) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/series/ExactTaylorReference.java | public final class ExactTaylorReference { -->
 - [`TaylorPlanTest.java`](../../regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/series/TaylorPlanTest.java#L14) <!-- strategy-code: regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/series/TaylorPlanTest.java | class TaylorPlanTest { -->
+
+## Periodische Klassen wählen und Mindestabstände fortschreiben
+
+- **Hypothese.** Bei endlichen modularen Suchproblemen können eine obere Schranke der noch abdeckbaren Positionen und frühestmögliche Platzierungen ganze Zweige ausschließen.
+- **Umsetzungsstand.** `ResidueCoverSearch` wählt Klassen mit getrennten Kontingenten und bietet eine begrenzte Reparatur mit fixierten Klassen. `PeriodicSelection` kombiniert Mindestabstände mit ausgelassenen Klassen. Beide verwenden das Arbeitsbudget und prüfen gefundene Lösungen erneut.
+- **Befund.** [Prüfplan und Vertrag](periodic-selection.md) beschreiben den Vergleich mit vollständiger Enumeration kleiner Klassenmasken und Positionsmengen. Der Vergleich prüft Korrektheit. Ein Laufzeitvorteil wurde nicht untersucht.
+- **Folgerung.** Bei fest vorgegebenen Klassen bleibt `CongruenceCoverage` zuständig. Die Eingabedaten und die Gültigkeit fachlicher Abstandsschranken verantwortet der Aufrufer.
+
+- [`PeriodicSelection.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/modular/PeriodicSelection.java#L21) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/modular/PeriodicSelection.java | public final class PeriodicSelection { -->
+- [`ResidueCoverSearch.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/modular/ResidueCoverSearch.java#L13) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/modular/ResidueCoverSearch.java | public final class ResidueCoverSearch { -->
+- [`PeriodicSelectionTest.java`](../../regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/modular/PeriodicSelectionTest.java#L17) <!-- strategy-code: regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/modular/PeriodicSelectionTest.java | class PeriodicSelectionTest { -->
+- [`ResidueCoverSearchTest.java`](../../regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/modular/ResidueCoverSearchTest.java#L17) <!-- strategy-code: regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/modular/ResidueCoverSearchTest.java | class ResidueCoverSearchTest { -->
