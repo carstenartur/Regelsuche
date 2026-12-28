@@ -49,7 +49,7 @@ class ProofDockerfileBuildContextTest {
     @Test
     void legacyOrUnpacklessBuildersCannotSatisfyTheContract() {
         String valid = """
-            FROM maven:3.10.0-eclipse-temurin-25-noble AS build
+            FROM maven:3.10.2-eclipse-temurin-25-noble AS build
             COPY . .
             RUN mvn --batch-mode --no-transfer-progress -Pfull -pl app -am \\
                     -Dmaven.test.skip=true package \\
@@ -85,13 +85,13 @@ class ProofDockerfileBuildContextTest {
                 "ENTRYPOINT [\"./bin/regelsuche\"]", "ENTRYPOINT [\"./bin/app\"]")));
         assertThrows(AssertionError.class,
             () -> verifyStandardImage(valid.replace(
-                "FROM maven:3.10.0-eclipse-temurin-25-noble AS build",
+                "FROM maven:3.10.2-eclipse-temurin-25-noble AS build",
                 "FROM eclipse-temurin:25.0.5.1_2-jdk-noble AS build")));
     }
 
     private static void verifyStandardImage(String dockerfile) {
         verifyBuilder(dockerfile);
-        assertEquals(List.of("FROM maven:3.10.0-eclipse-temurin-25-noble AS build",
+        assertEquals(List.of("FROM maven:3.10.2-eclipse-temurin-25-noble AS build",
                 "FROM eclipse-temurin:25.0.5.1_2-jre-noble AS runtime"),
             dockerfile.lines().map(String::strip).filter(line -> line.startsWith("FROM ")).toList());
         assertFalse(dockerfile.contains("./gradlew"));
@@ -102,7 +102,7 @@ class ProofDockerfileBuildContextTest {
     }
 
     private static void verifyBuilder(String dockerfile) {
-        assertTrue(dockerfile.contains("FROM maven:3.10.0-eclipse-temurin-25-noble AS build"),
+        assertTrue(dockerfile.contains("FROM maven:3.10.2-eclipse-temurin-25-noble AS build"),
             "The image must pin the declared JDK 25 Maven builder");
         assertTrue(dockerfile.contains("COPY . ."),
             "The build must receive the isolated source snapshot");

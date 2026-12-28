@@ -59,6 +59,26 @@ Fällen abgeleitet. Historische Protokolle und Teilberichte behalten ihre
 damaligen Ziele und Befunde. Ihre Verweise auf die beendeten Sammelaufträge
 beschreiben die Herkunft; sie begründen keinen weiteren allgemeinen Ausbau.
 
+## Inselstrategie und Validierung bei wiederholten Zielwerten
+
+- **Hypothese.** Eine sortierte Elternliste, ein wiederverwendeter Vorhersagevektor und das Verwerfen aussichtsloser Bewertungen reduzieren den Aufwand. Wenige verschiedene Zielwerte liefern kaum Evidenz für eine komplexere Umschreibung.
+- **Umsetzungsstand.** IslandSearch verwirft Eltern, deren Teilfehler bereits die Aufnahmeschwelle erreicht. ValidationGuidedSearch akzeptiert bei einem maximalen skalierten Fehler bis 1e-10 und weniger als acht Zielwerten nur Normalisierungen mit weniger Operationen. Die Schwelle ist eine Heuristik.
+- **Befund.** Bei zehn festen Runden ergaben beide Fassungen dieselben Vorschläge für 10.000 ERBench-Aufgaben und 1.152 interne Kontrollfälle. Die Suchfenster auf ERBench benötigten 45,55 und 44,33 CPU-Sekunden. Im isolierten Vergleich mit der ersten [Weglassprobe](search-stages-20261227/er-ablation.csv) unterdrückte die engere Regel 51 Normalisierungen. 26 Exporte änderten sich. Zwei symbolische Treffer kamen hinzu, keiner ging verloren. Numerische Treffer und Extremfehler blieben bei 4.510 und 503. Im Kontrollpanel änderte sich kein Export.
+- **Folgerung.** Beide Treffer betreffen rauschfreie Daten. Der isolierte Vergleich verwendet gespeicherte Folgestufen und belegt keinen stabilen Vorteil bei identischem CPU-Verbrauch. Eine pauschale Sperre der Verfeinerung bei wenigen Zielwerten verwerfen.
+
+## Ergänzende Suchstufen für symbolische Rekonstruktion
+
+- **Hypothese.** Eine aus separat gelösten Aufgaben gelernte Reihenfolge und die Rekonstruktion aus Differenzen und lokalen Ableitungen können zusätzliche Formeln innerhalb desselben CPU-Limits finden.
+- **Umsetzungsstand.** Optionale Java-Bausteine für Fortsetzung an Stufengrenzen, gemeinsame Parameterschätzung, regionale Separierbarkeit und sechs Suchpfade. Die Vergleichssteuerung bleibt experimentell.
+- **Befund.** Gegen die bisherige Validierung im Restbudget wurden in drei lokalen Durchgängen fünf bis sechs zusätzliche symbolische Treffer auf 10.000 ERBench-Aufgaben und 30 bis 36 auf 1.152 internen Blindaufgaben gemessen. Keine paarweisen symbolischen Verluste. Die Simulation gleicher tatsächlicher Einzelzeit ergibt auf ERBench nur null bis einen zusätzlichen Treffer.
+- **Folgerung.** Keine pauschale Aktivierung. Zuerst selektive Vorauswahl und ein während der Suche durchgesetztes identisches Einzelbudget prüfen. [Versuchsbericht und aggregierte Messungen](search-stages-20261227/README.md).
+
+- [`StageLedger.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/StageLedger.java#L10) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/StageLedger.java | public final class StageLedger<T> { -->
+- [`LearnedSearchPolicy.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/LearnedSearchPolicy.java#L8) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/LearnedSearchPolicy.java | public final class LearnedSearchPolicy { -->
+- [`JointTreeFit.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/JointTreeFit.java#L11) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/JointTreeFit.java | public final class JointTreeFit { -->
+- [`RegionalLaws.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/RegionalLaws.java#L8) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/RegionalLaws.java | public final class RegionalLaws { -->
+- [`StageLedgerTest.java`](../../regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/StageLedgerTest.java#L10) <!-- strategy-code: regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/StageLedgerTest.java | class StageLedgerTest { -->
+
 ## Abgeschlossene Formelkandidaten unter einer kooperativen Laufzeitgrenze erhalten
 
 - **Hypothese.** Eine ausdrücklich gewählte Laufzeitgrenze vor dem externen Prozesslimit kann bereits gefundene Formeln erhalten, wenn die vollständige gewöhnliche Kandidatenpalette zu lange dauert. Das bisherige adaptive Budget begrenzt nur zusätzliche Arbeit und löst diese Aufgabe nicht.
@@ -127,7 +147,7 @@ beschreiben die Herkunft; sie begründen keinen weiteren allgemeinen Ausbau.
 - **Befund.** Zwei neue Kernkontrollen vergleichen 7.860 Eingaben über Grade 1–3 und fünf Normierungen bitweise beziehungsweise nach NaN-Klasse mit der ursprünglichen Horner-Arithmetik und dem wiederhergestellten Formelbaum. Der SDK-Kompositionstest entdeckt eine Quadratik, transportiert den tatsächlich ausgewählten Gewinner, bildet seine Ableitungen und akzeptiert den ratenbeschränkten Entwurf auf einem unabhängigen Raster. Die erste Prüfung belegte die vorherige Archivlücke; ein weiterer Testfehler korrigierte einen fälschlich exakt vorgegebenen Anfangszustand auf den tatsächlichen Start der gelernten Zielkurve, ohne den Initialzustandsvertrag zu lockern.
 - **Folgerung.** Eine konkrete Wiederverwendungslücke ist geschlossen. Der [Gesamtbericht](three-approach-integration-20261212.md) unterscheidet diese Verbindung von zusätzlicher Erkennungsqualität oder Wettbewerbsgewinnen. Die analytische Weiterrechnung macht eine gelernte Kurve nicht zu einem exakten physikalischen Gesetz.
 
-- [`ScientificFormula.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/ScientificFormula.java#L101) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/ScientificFormula.java | static ScientificFormula horner(ScientificFormula coordinate, double[] coefficients) { -->
+- [`ScientificFormula.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/ScientificFormula.java#L102) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/ScientificFormula.java | static ScientificFormula horner(ScientificFormula coordinate, double[] coefficients) { -->
 - [`ResearchWorkflowCompositionTest.java`](../../regelsuche-discovery-sdk/src/test/java/de/regelsuche/sdk/discovery/ResearchWorkflowCompositionTest.java#L33) <!-- strategy-code: regelsuche-discovery-sdk/src/test/java/de/regelsuche/sdk/discovery/ResearchWorkflowCompositionTest.java | class ResearchWorkflowCompositionTest { -->
 
 ## Normierungskosten bei der Auswahl univariater Polynome berücksichtigen
@@ -364,7 +384,7 @@ beschreiben die Herkunft; sie begründen keinen weiteren allgemeinen Ausbau.
 - **Befund.** Die [native Vorher/nachher-Qualifikation](scientific-capabilities/portable/README.md) erhält 36 Captures mit 4.074 Features/Modellen und 338.142 Vorhersagewerten exakt, einschließlich Reihenfolge, Rankings, vorzeichenbehafteter Null und nichtendlicher Proben. NaN-Payload und -Vorzeichen sind dabei kanonisiert. Im gemeinsamen Quellenstand sinkt die bestehende optionale rekursive Referenz dagegen von 1/16 auf 0/16 Treffer: zusätzliche portable Startformeln verändern ihren Ablauf unter gleichem Budget. Native Referenz und neuer Projektionsgenerator behalten 4/16 beziehungsweise 15/16 Treffer. Die Portabilität ist damit ein Architekturgewinn mit offengelegtem Suchkompromiss, keine monotone Qualitätssteigerung aller optionalen Profile.
 - **Folgerung.** Gemeinsame Darstellung übernehmen, numerische Verträge erhalten. Nichtkonstante atan/sign-Stammfunktionen bleiben im getrennten Calculus-Stand ausdrücklich unsupported.
 
-- [`ScientificFormula.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/ScientificFormula.java#L181) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/ScientificFormula.java | public ScientificFormula atan() { return unary(Op.ATAN); } -->
+- [`ScientificFormula.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/ScientificFormula.java#L182) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/ScientificFormula.java | public ScientificFormula atan() { return unary(Op.ATAN); } -->
 - [`PortableScientificUnaryTest.java`](../../regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/PortableScientificUnaryTest.java#L17) <!-- strategy-code: regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/PortableScientificUnaryTest.java | class PortableScientificUnaryTest { -->
 - [`PortableSparseDictionaryTest.java`](../../regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/PortableSparseDictionaryTest.java#L15) <!-- strategy-code: regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/PortableSparseDictionaryTest.java | class PortableSparseDictionaryTest { -->
 
@@ -588,8 +608,8 @@ beschreiben die Herkunft; sie begründen keinen weiteren allgemeinen Ausbau.
 ## Adaptive Inverssuche mit alternativen Zweigen
 
 - **Hypothese.** Wiederverwendete Projektionen erlauben mehr Teilbaumpaare und eine robuste Gewichtung berücksichtigt die Fehlerverstärkung einer Umkehrung.
-- **Umsetzungsstand.** `adaptive-inverse` prüft unbekannte Summanden und Faktoren, alternative Zweige und lokal gewichtete Fits.
-- **Befund.** Der [Paarvergleich](https://github.com/carstenartur/Regelsuche/blob/0c9d36efa6de832c5f5d218fd044be9c12858eca/docs/research/adaptive-inverse-20261221/README.md) trennt externe Treffer, Fehler und isolierte Beiträge.
+- **Umsetzungsstand.** `adaptive-inverse` prüft unbekannte Summanden und Faktoren, alternative Zweige und lokal gewichtete Fits. `AdaptiveInverseCandidates.dualAnchors()` teilt die 196 Phasenpaare auf weit und eng liegende Messpunkte auf.
+- **Befund.** Der [Paarvergleich](https://github.com/carstenartur/Regelsuche/blob/0c9d36efa6de832c5f5d218fd044be9c12858eca/docs/research/adaptive-inverse-20261221/README.md) trennt externe Treffer, Fehler und isolierte Beiträge. Im [Vergleich der Phasenanker](../../research/benchmarks/dual-phase-anchors/RESULTS.md) gewinnt die ausgewählte Formel bei gleichem Budget 35 von 240 neuen Aufgaben hinzu. Bei den 444 historischen Aufgaben bleiben im untersuchten Suchprofil dieselben sieben Treffer erhalten.
 - **Folgerung.** Die Strategie bleibt optional. Bereichsproben und die Validierung auf zurückgehaltenen Daten bleiben erforderlich.
 
 - [`AdaptiveInverseCandidates.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/AdaptiveInverseCandidates.java#L14) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/AdaptiveInverseCandidates.java | public final class AdaptiveInverseCandidates implements EquationCandidateProvider { -->
@@ -3261,6 +3281,17 @@ Der [Abgleich mit veröffentlichten Definitionen](tm-oeis/definition-replay/READ
 - **Umsetzungsstand.** Der [Exporter](qualification-20261222/README.md#geprüfter-export-aus-der-java-rangliste) prüft die Rangliste und bindet Änderungen an die Java-Vorhersage. Vorzeichenannahmen sind optional und werden gesondert dokumentiert.
 - **Befund.** Im [öffentlichen Vorversuch](qualification-20261222/README.md#ausgangsversuch-mit-eingefrorenen-vorschlägen) mit 1.065 Familien stieg die Zahl symbolischer Treffer bei gleichen Kandidaten von 78 auf 88, mit Vorzeichenannahmen auf 117. Die letzten 297 Familien zeigten acht weitere symbolische Treffer gegenüber der Ausgangswahl und gleich viele Extremfehler.
 - **Folgerung.** Die Rangliste ohne Vorzeichenannahmen als Standard verwenden. Für eine Wettbewerbsempfehlung die Annahmen an neuen Ziehungen und die numerische Konsistenz gegen die abgegebenen Formeln prüfen.
+
+## Inversion mehrdimensionaler Taylor-Abbildungen
+
+- **Hypothese.** Eine gradweise Substitution mit gemeinsam genutzten Monomen vermeidet die explizite Aufzählung aller Produkte der Kettenregel.
+- **Umsetzungsstand.** Der Java-Kern kompiliert einen wiederverwendbaren Plan für zentrierte quadratische Abbildungen. Die rationale Referenz substituiert unabhängig und verwendet den vorhandenen RREF-Löser.
+- **Befund.** Im [JMH-Versuch zu Hipparchus #423](../../research/benchmarks/hipparchus423/README.md) mit drei Variablen bis Ordnung acht sank die mittlere Aufbauzeit gegenüber beiden Referenzständen mindestens um den Faktor 801. Bei wiederholter Inversion betrug der kleinste Faktor 725. Die Kepler-Gitter ergaben jeweils denselben maximalen Winkelfehler wie die Referenzen.
+- **Folgerung.** Als eigenständigen numerischen Rechenplan anbieten. Vor einem Austausch des allgemeinen Rebasers kleine Ordnungen, schlecht konditionierte Matrizen und generische Körpertypen separat untersuchen.
+
+- [`TaylorPlan.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/series/TaylorPlan.java#L15) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/series/TaylorPlan.java | public final class TaylorPlan { -->
+- [`ExactTaylorReference.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/series/ExactTaylorReference.java#L22) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/series/ExactTaylorReference.java | public final class ExactTaylorReference { -->
+- [`TaylorPlanTest.java`](../../regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/series/TaylorPlanTest.java#L14) <!-- strategy-code: regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/series/TaylorPlanTest.java | class TaylorPlanTest { -->
 
 ## Symbolische Vergleichssuche für periodische Signale
 

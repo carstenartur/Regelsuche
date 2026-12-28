@@ -74,4 +74,38 @@ class AdaptiveInverseCandidatesTest {
         assertEquals("CANCELLED",e.status());
         assertEquals(0,e.consumedUnits());
     }
+
+    @Test void nearAnchorsRecoverHighFrequencyWithoutIncreasingBranchCount() {
+        var x=new double[120][2];
+        var random=new Random(4711);
+        for (var r:x) Arrays.setAll(r,j->(random.nextDouble()-.5)*.24);
+        x[0]=new double[]{0,0};
+        x[5]=new double[]{1,0};
+        x[10]=new double[]{0,1};
+        x[15]=new double[]{.25,0};
+        x[20]=new double[]{0,.25};
+        var y=Arrays.stream(x).mapToDouble(r->Math.sin(.2+32*r[0]-28*r[1])).toArray();
+        var c=new EquationCandidateContext(x,y,List.of(),EquationCandidateBudget.standard());
+        var dual=AdaptiveInverseCandidates.dualAnchors();
+        var run=dual.generate(c,100_000);
+        var f=run.proposals().getFirst();
+        assertEquals(Math.sin(.2+32*.74-28*.17),f.applyAsDouble(new double[]{.74,.17}),1e-8);
+        assertTrue(run.evidence().orElseThrow().counters().get("lifts")<=396);
+        assertTrue(dual.generate(c,5_000).proposals().isEmpty());
+        assertEquals("adaptive_inverse_v1",new AdaptiveInverseCandidates().id());
+        assertNotEquals(new AdaptiveInverseCandidates().id(),dual.id());
+    }
+
+    @Test void collinearPairsAndCancellationRespectTheGrant() {
+        var x=new double[48][2];
+        for (int i=0;i<x.length;i++) x[i]=new double[]{i,2*i};
+        var c=new EquationCandidateContext(x,Arrays.stream(x).mapToDouble(r->Math.sin(r[0])).toArray(),
+                List.of(),EquationCandidateBudget.standard());
+        var dual=AdaptiveInverseCandidates.dualAnchors();
+        var e=dual.generate(c,8_000).evidence().orElseThrow();
+        assertEquals(0L,e.counters().get("lifts").longValue());
+        assertTrue(e.consumedUnits()<=8_000);
+        assertEquals("CANCELLED",dual.generate(c,8_000,EquationSearchDeadline.afterMillis(0))
+                .evidence().orElseThrow().status());
+    }
 }

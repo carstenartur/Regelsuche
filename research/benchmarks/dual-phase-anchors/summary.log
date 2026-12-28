@@ -1,0 +1,30 @@
+2026-12-28T12:35:10.9428105Z openjdk version "25.0.5.1" 2026-11-17 LTS
+2026-12-28T12:35:49.3187169Z [INFO] Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.424 s -- in de.regelsuche.math.algorithms.scientific.AdaptiveInverseCandidatesTest
+2026-12-28T12:35:49.3418633Z [INFO] Tests run: 6, Failures: 0, Errors: 0, Skipped: 0
+2026-12-28T12:35:49.3489599Z [INFO] BUILD SUCCESS
+2026-12-28T12:35:50.8257474Z results/families-provider.tsv all 240 wide 112 dual 145 gains 33 losses 0 cpu_seconds 0.238 0.161 work 34586100 27084780
+2026-12-28T12:35:50.8258689Z results/families-provider.tsv cos 40 wide 15 dual 34 gains 19 losses 0 cpu_seconds 0.047 0.019 work 6493632 2022794
+2026-12-28T12:35:50.8259640Z results/families-provider.tsv exp 40 wide 40 dual 40 gains 0 losses 0 cpu_seconds 0.008 0.008 work 758766 888222
+2026-12-28T12:35:50.8260582Z results/families-provider.tsv nested 40 wide 0 dual 0 gains 0 losses 0 cpu_seconds 0.052 0.051 work 10620908 10737692
+2026-12-28T12:35:50.8261509Z results/families-provider.tsv noise 40 wide 0 dual 0 gains 0 losses 0 cpu_seconds 0.041 0.041 work 10319910 10441446
+2026-12-28T12:35:50.8262373Z results/families-provider.tsv sin 40 wide 17 dual 31 gains 14 losses 0 cpu_seconds 0.084 0.036 work 6140914 2625872
+2026-12-28T12:35:50.8263750Z results/families-provider.tsv square 40 wide 40 dual 40 gains 0 losses 0 cpu_seconds 0.006 0.007 work 251970 368754
+2026-12-28T12:35:50.8264441Z Counter({'COMPLETED': 240})
+2026-12-28T12:35:50.8264749Z Counter({'COMPLETED': 240})
+2026-12-28T12:37:20.3738996Z results/families-portfolio.tsv all 240 wide 118 dual 153 gains 35 losses 0 cpu_seconds 42.804 42.815 work 3008546746 3000510750
+2026-12-28T12:37:20.3740127Z results/families-portfolio.tsv cos 40 wide 16 dual 35 gains 19 losses 0 cpu_seconds 7.101 7.098 work 522063230 517497996
+2026-12-28T12:37:20.3741113Z results/families-portfolio.tsv exp 40 wide 40 dual 40 gains 0 losses 0 cpu_seconds 9.061 9.077 work 799995164 799995164
+2026-12-28T12:37:20.3742105Z results/families-portfolio.tsv nested 40 wide 5 dual 5 gains 0 losses 0 cpu_seconds 7.306 7.297 work 540059502 540162798
+2026-12-28T12:37:20.3743062Z results/families-portfolio.tsv noise 40 wide 0 dual 0 gains 0 losses 0 cpu_seconds 6.941 6.942 work 515089638 515191014
+2026-12-28T12:37:20.3744028Z results/families-portfolio.tsv sin 40 wide 17 dual 33 gains 16 losses 0 cpu_seconds 7.647 7.656 work 540548176 536757542
+2026-12-28T12:37:20.3744939Z results/families-portfolio.tsv square 40 wide 40 dual 40 gains 0 losses 0 cpu_seconds 4.747 4.746 work 90791036 90906236
+2026-12-28T12:37:20.3745645Z Counter({'COMPLETED': 240})
+2026-12-28T12:37:20.3745976Z Counter({'COMPLETED': 240})
+2026-12-28T12:41:04.6080121Z 444 training matrices verified 95bf15c27de68c3f170ca6140d2e4a811c60344f
+2026-12-28T12:41:07.0684163Z results/history-provider.tsv all 444 wide 0 dual 0 gains 0 losses 0 cpu_seconds 0.937 0.921 work 274979615 278468707
+2026-12-28T12:41:07.0685490Z Counter({'COMPLETED': 432, 'GENERATION_LIMIT': 12})
+2026-12-28T12:41:07.0686249Z Counter({'COMPLETED': 432, 'GENERATION_LIMIT': 12})
+2026-12-28T12:46:18.0783592Z results/history-portfolio.tsv all 444 wide 7 dual 7 gains 0 losses 0 cpu_seconds 152.592 152.361 work 6794220407 6795785819
+2026-12-28T12:46:18.0784452Z Counter({'COMPLETED': 442, 'EVALUATION_LIMIT': 2})
+2026-12-28T12:46:18.0812827Z Counter({'COMPLETED': 442, 'EVALUATION_LIMIT': 2})
+2026-12-28T12:46:18.4834132Z SHA256 digest of uploaded artifact is 67d2e7ad356dbb404a6cd2cafbcc7486b00af747786ec1888bc4e536ebebbb94
