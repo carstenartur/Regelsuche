@@ -29,6 +29,7 @@
 <main><article>
 <p class="meta">Primachsenraum und Regelsuche · Anwendungsprüfung · Fassung 1 vom 29. November 2026</p>
 <h1>Fünf Fachgebiete: geprüfte Anwendungen und ihre Grenzen</h1>
+<p><a href="#relative-count">Schrittweiten für einen zyklischen Durchlauf · 23.12.2026</a></p>
 <p class="screen-only"><a href="english.html" lang="en" hreflang="en">Three applications in English</a> · <a href="anwendungen-v1.pdf">PDF lesen</a> · <a href="anwendungen-nachweis.zip">Quellen und Reproduktion herunterladen</a> · <a href="README.md">Ausführungsanleitung</a></p>
 <p>Die Verbindungen zu anderen Fachgebieten lassen sich an konkreten Modellen prüfen. Diese Notiz ergänzt die <a href="../einordnung/">bisherige fachliche Einordnung</a> um vollständige Vergleichslisten, eine zertifizierte Robustheitsrechnung, veröffentlichte biologische Modelle und eine erneute Prüfung der mathematischen Herleitungen. Alle Zahlen unten stammen aus den beigefügten Programmen oder den jeweils angegebenen Primärquellen.</p>
 <table>
@@ -131,6 +132,23 @@ python3 docs/forschungsnotizen/anwendungen/biology/verify_biology.py
 bash docs/forschungsnotizen/anwendungen/biology/run.sh</code></pre>
 <p>Die ausführbare Prüfanleitung, genaue Parameter, Ergebnisdateien, Negativkontrollen und Quellen stehen im <a href="README.md">Reproduktionsverzeichnis</a>. Die Datierung und Prüfsummen binden die veröffentlichte Fassung. Die älteren PDF-Versionen bleiben erhalten.</p>
 <p class="meta">Carsten Hammer initiierte das Projekt. Quellenprüfung, Herleitungen, Programme, interne Gegenprüfungen und Redaktion entstanden mit erheblicher KI-Unterstützung. Die analytischen Entwürfe sind nicht durch diesen Prüflauf extern begutachtet. Experimentelle Material- und Populationsvalidierung, eine vollständige organismusspezifische Stoffwechselrekonstruktion und eine allgemeine Überlegenheit der Suchverfahren werden nicht behauptet.</p>
+</section>
+<section id="relative-count">
+<h2>Schrittweiten für einen zyklischen Durchlauf · 23. Dezember 2026</h2>
+<p>Eine Schrittweite besucht vor der Rückkehr zur Startposition genau dann alle <i>m</i> Positionen eines Rings, wenn sie zu <i>m</i> teilerfremd ist. Für das Produkt der ersten 15 Primzahlen (47#) garantiert ein endliches Sieb mindestens 484 solche Schrittweiten in jedem Block aus 4.096 ganzen Zahlen. Selbst wenn 483 Positionen gesperrt sind, bleibt eine Wahl. Diese Rechnung ist unabhängig vom asymptotischen Lean-Satz.</p>
+<table>
+<caption>Aufwand je Erfolg bei zehn Läufen mit je 20.000 Fenstern</caption>
+<thead><tr><th scope="col">Vorfilter</th><th scope="col">ggT-Tests</th><th scope="col">Median (µs)</th><th scope="col">Spanne (µs)</th></tr></thead>
+<tbody>
+<tr><td>1 (ohne)</td><td>7,210</td><td>4,369</td><td>3,697–5,594</td></tr>
+<tr><td>2 (nur ungerade)</td><td>3,606</td><td>2,276</td><td>2,048–3,361</td></tr>
+<tr><td>30</td><td>1,916</td><td>2,367</td><td>1,908–4,066</td></tr>
+<tr><td>210</td><td>1,643</td><td>1,852</td><td>1,635–2,743</td></tr>
+<tr><td>2.310</td><td>1,500</td><td>2,226</td><td>1,920–3,589</td></tr>
+</tbody>
+</table>
+<p>Ohne zusätzliche Sperren lässt der Vorfilter 2.310 mindestens 848 Kandidaten übrig, von denen höchstens 364 ungeeignet sind. Für mindestens 99 % Erfolg reichen sechs unabhängige gleichverteilte Ziehungen mit Zurücklegen. Ohne Filter reichen 37. Den niedrigsten Zeitmedian erreichte der Filter 210. Die Zeitspannen überlappen, der Aufbau der Filter ist ausgeklammert. Eine allgemeine Beschleunigung oder eine Anwendung in Physik oder Chemie ist damit nicht belegt.</p>
+<p><a href="../jacobsthal/coprime-intervals-v1.pdf" hreflang="en">Beweis und Versuch (PDF v1.0)</a> · <a href="../jacobsthal/finite.py">Python</a> · <a href="../jacobsthal/applications.html" hreflang="de">Rechenweg und Messaufbau</a></p>
 </section>
 </article></main>
 </body>

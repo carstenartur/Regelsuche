@@ -170,6 +170,7 @@ public class WebWorkbenchServer {
         var retainedDiscoveryRoutes = new RetainedDiscoveryRoutes(securityConfig, ruleRadarHandler, representationRunDirectory, literatureActions, nativeSearchOperations);
         handlers.put("/api/search", searchRoutes::handleSearch);
         handlers.put("/api/discover", searchRoutes::handleDiscover);
+        handlers.put("/api/scientific-search", new ScientificSearchRoutes(securityConfig.maxRequestBytes()));
         handlers.put("/api/paths", graphRoutes::handlePaths);
         handlers.put("/api/graph", graphRoutes::handleGraph);
         handlers.put("/api/search-graph", graphRoutes::handleSearchGraph);

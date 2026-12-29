@@ -16,7 +16,8 @@ try:
     from jsonschema.exceptions import ValidationError
 except ImportError as error:
     raise SystemExit(
-        "jsonschema is required; run ./gradlew prepareVerificationEnvironment"
+        "Missing jsonschema. Run "
+        "mvn -B -ntp -Pfull,autopilot-container -pl regelsuche-autopilot -am verify"
     ) from error
 
 EXPECTED_JSONSCHEMA_VERSION = "4.25.1"

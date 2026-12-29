@@ -94,7 +94,7 @@ The first exploratory screen considered 14 generated schedules. Its fastest chal
 
 ## Reproduce
 
-Run from the root of the PR checkout. The workflow pins [Backblaze](https://github.com/Backblaze/JavaReedSolomon/tree/d3c481dc69471e0c47ff6f67f33d53bde941675e) and checks all 17 source blobs. The scripts need Bash, Git, Python 3, curl, sha256sum and a full JDK with the incubating Vector API. Dependency hashes are checked before compilation.
+Run from the root of the repository. The workflow pins [Backblaze](https://github.com/Backblaze/JavaReedSolomon/tree/d3c481dc69471e0c47ff6f67f33d53bde941675e) and checks all 17 source blobs. The scripts need Bash, Git, Python 3, curl, sha256sum and a full JDK with the incubating Vector API. Dependency hashes are checked before compilation.
 
 ```bash
 work=$(mktemp -d)
@@ -109,7 +109,7 @@ python3 "$tune/report.py" "$work/run/raw.csv"
 python3 "$tune/report.py" --startup "$work/run/cold.csv" "$work/run/refine.csv"
 ```
 
-The generated Java sources are in `$work/run/generated`. CI runs the search and uploads the generated sources and JMH JSON files. The extra local checks are separate. To inspect the checked-in iteration values without a benchmark run, use these commands.
+The generated Java sources are in `$work/run/generated`. Select `autotune_parity` when manually starting the CI workflow to run the search and upload the generated sources and JMH JSON files. The extra local checks are separate. To inspect the checked-in iteration values without a benchmark run, use these commands.
 
 ```bash
 cd research/benchmarks/backblaze-packed-parity/discovery/tune

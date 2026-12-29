@@ -82,6 +82,8 @@ On JDK 25 and 27, the packed table led this comparison. On JDK 28 EA, even the i
 
 A [follow-up JMH search](discovery/tune/README.md) generated 20 implementations. On a Xeon 6975P-C running JDK 25, three new JVM pairs confirmed a median paired speedup of **4.27×** over the existing packed adapter at 4 KiB per shard. The winner combines inputs with equal coefficients and uses two small vector lookups per group. It came from a different generator than the bit equations above. A fresh JVM on the separate JDK 21 host favored Packed for short jobs. The linked report separates startup and steady-state results.
 
+In a [follow-up on JDK 27 and 28 EA](discovery/tune/lifetime/field/README.md), each JDK contributed five matched sets of three fresh JVMs at 4 KiB per shard. The original loop led eight of ten comparisons after 256 calls. Packed led all ten after 4,096 calls. Compact led all ten after 32,768 calls. These checkpoints came from the same runs. The [complete traces](discovery/tune/lifetime/field/fresh.csv) include adapter creation and first use. Measure the expected batch length on the target hardware before choosing an encoder.
+
 ## Check the Result
 
 The study checks all 4,352 packed words against a separate implementation and compares parity with Backblaze after timing. The [tests](../../../regelsuche-optimization-sdk/src/test/java/de/regelsuche/sdk/optimization/iteration/PackedParityPlanTest.java) also cover altered tables, partial blocks, overlapping buffers and concurrent calls. To try the current implementation from the Regelsuche root with JDK 25 and Git, use a fresh temporary directory.

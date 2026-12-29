@@ -7,7 +7,10 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.security.MessageDigest;
+import java.security.NoSuchAlgorithmException;
 import java.util.ArrayList;
+import java.util.HexFormat;
 import java.util.List;
 import org.commonmark.node.AbstractVisitor;
 import org.commonmark.node.Link;
@@ -70,6 +73,60 @@ class MavenAiDisclosureContractTest {
             assertTrue(Files.isRegularFile(root.resolve(directory + report)),
                 () -> "Missing historical report " + report);
         }
+    }
+
+    @Test
+    void silverboxPdfAuditBindsRetainedArtifactsWithoutClaimingReview() throws IOException,
+            NoSuchAlgorithmException {
+        Path root = repositoryRoot();
+        String directory = "docs/research/silverbox/";
+        String path = directory + "ai-provenance-addendum-20261220.md";
+        String markdown = Files.readString(root.resolve(path));
+        String heading = "## Follow-up audit: retained PDF content (26 December 2026)";
+        String followup = followupSection(markdown, heading);
+        String audit = "https://github.com/carstenartur/Regelsuche/issues/1746#issuecomment-8095643131";
+        List<String> claims = List.of(
+            "No explicit generative-AI development or writing disclosure was found",
+            "Artifact-specific AI provenance remains undocumented",
+            "Absence of such a statement does not establish AI-free development or authorship",
+            "Automated verification is not independent human review",
+            "does not revise any historical PDF, result, release, DOI or Zenodo record",
+            "does not establish public HTTP delivery or claim independent review");
+        verify(followup, path, audit, claims);
+        verify(followup, path,
+            "https://github.com/carstenartur/Regelsuche/actions/runs/51524829408/artifacts/17754052275",
+            List.of());
+        record Pdf(String filename, String sha256) { }
+        List<Pdf> pdfs = List.of(
+            new Pdf("technical-report-v1.pdf", "ba9d1452833bca0c9628037ab46b8af968c8f4b89ca4c336ea20470d49acf296"),
+            new Pdf("technical-report-v2-draft.pdf", "7b856ce8362a2a16a0e165c5c00c2e66c7b5a90476a4d7c4381eb48df4ba3c3e"),
+            new Pdf("technical-report-v2.pdf", "ef3e60b5e23905010bb336ba1e85b58143dfd0dd8f823d81e7dd1921e88b2146"),
+            new Pdf("technical-report-v2.1.pdf", "7a0647352847452c6648abda2961d811f08a45e09a0e609b46420cb0c30e64ce"),
+            new Pdf("reproduction-addendum-20261214.pdf", "8380de6fbbffb53331100c22927e28490e2806db0792302348f483289328af43"));
+        String prefix = "https://github.com/carstenartur/Regelsuche/blob/"
+            + "98e9647e79019532073290a47e04a91c96c6c86a/" + directory;
+        for (Pdf pdf : pdfs) {
+            String link = prefix + pdf.filename();
+            verifyReportRow(followup, path, link, pdf.sha256());
+            byte[] bytes = Files.readAllBytes(root.resolve(directory + pdf.filename()));
+            verifyPdfDigest(bytes, pdf.filename(), pdf.sha256());
+            byte[] altered = bytes.clone();
+            altered[altered.length - 1] ^= 1;
+            assertThrows(AssertionError.class, () -> verifyPdfDigest(altered, pdf.filename(), pdf.sha256()));
+        }
+        Pdf first = pdfs.getFirst();
+        String swapped = followup.replace(first.sha256(), pdfs.get(1).sha256());
+        assertThrows(AssertionError.class, () -> verifyReportRow(swapped, path,
+            prefix + first.filename(), first.sha256()));
+        assertThrows(AssertionError.class, () -> verify(
+            followup.replace("Artifact-specific AI provenance remains undocumented", "Provenance"),
+            path, audit, claims));
+    }
+
+    private static void verifyPdfDigest(byte[] bytes, String filename, String sha256)
+            throws NoSuchAlgorithmException {
+        String actual = HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(bytes));
+        assertTrue(actual.equals(sha256), () -> "Historical PDF bytes differ: " + filename);
     }
 
     @Test
@@ -454,6 +511,86 @@ class MavenAiDisclosureContractTest {
             markdown.replace("b9a19fc8fe69962ae1880d46ac158108dea8711d", "a5f17cfe7ce9a6bed71c4a56f80254f509eebc46"), path,
             "https://github.com/carstenartur/Regelsuche/releases/tag/v0.3.0",
             "b9a19fc8fe69962ae1880d46ac158108dea8711d"));
+    }
+
+    @Test
+    void recentBenchmarkAddendaRetainSearchEvidenceLimits() throws IOException {
+        Path root = repositoryRoot();
+        String path = "docs/research/search-stages-20261227/README.md";
+        String heading = "## Nachtrag zur Herkunft und Evidenzgrenze · 28. Dezember 2026";
+        String markdown = Files.readString(root.resolve(path));
+        String addendum = followupSection(markdown, heading);
+        List<String> claims = List.of(
+            "ist in den geprüften öffentlichen Unterlagen nicht dokumentiert",
+            "Dieser Nachtrag selbst wurde mit generativer KI erstellt",
+            "keine unabhängige menschliche Begutachtung",
+            "keine vollständige Wiederholung der Messung",
+            "mehr verspätete Rückgaben",
+            "Der ursprüngliche Bericht und sämtliche CSV-Messwerte bleiben unverändert");
+        verify(Files.readString(root.resolve(POLICY)), POLICY,
+            "research/search-stages-20261227/README.md#nachtrag-zur-herkunft-und-evidenzgrenze--28-dezember-2026", List.of());
+        verify(addendum, path, "../../ai-use.md", claims);
+        verify(addendum, path, "https://github.com/carstenartur/Regelsuche/pull/1811", List.of());
+        verify(addendum, path, "er-summary.csv", List.of());
+        assertThrows(AssertionError.class, () -> verify(
+            addendum.replace("keine unabhängige menschliche Begutachtung", ""),
+            path, "../../ai-use.md", claims));
+    }
+
+    @Test
+    void searchWindowAddendumRetainsEvidenceLimits() throws IOException {
+        Path root = repositoryRoot();
+        String path = "docs/research/search-windows-20261227/README.md";
+        String heading = "## Nachtrag zur Herkunft und Evidenzgrenze · 28. Dezember 2026";
+        String addendum = followupSection(Files.readString(root.resolve(path)), heading);
+        List<String> claims = List.of(
+            "ist in den geprüften öffentlichen Unterlagen nicht dokumentiert",
+            "Dieser Nachtrag selbst wurde mit generativer KI erstellt",
+            "keine unabhängige menschliche Begutachtung",
+            "weder die Gleichheit des tatsächlichen Rechenverbrauchs noch einen vollständigen Replay",
+            "Die vertraulichen Versuchsdaten und Einzelvorhersagen wurden nicht eingesehen",
+            "Die numerischen Verluste des ursprünglichen Berichts bleiben ausdrücklich bestehen",
+            "Der ursprüngliche Bericht und sämtliche CSV-Messwerte bleiben unverändert");
+        verify(Files.readString(root.resolve(POLICY)), POLICY,
+            "research/search-windows-20261227/README.md#nachtrag-zur-herkunft-und-evidenzgrenze--28-dezember-2026", List.of());
+        verify(addendum, path, "../../ai-use.md", claims);
+        verify(addendum, path, "https://github.com/carstenartur/Regelsuche/pull/1813", List.of());
+        verify(addendum, path, "https://github.com/carstenartur/Regelsuche/actions/runs/52318216004", List.of());
+        verify(addendum, path,
+            "https://github.com/carstenartur/Regelsuche/blob/cea908b853b36757c88caaa66f410faaa1405e77/docs/research/search-windows-20261227/README.md", List.of());
+        verify(addendum, path,
+            "https://github.com/carstenartur/Regelsuche/blob/cea908b853b36757c88caaa66f410faaa1405e77/docs/research/search-windows-20261227/comparison.csv", List.of());
+        assertThrows(AssertionError.class, () -> verify(
+            addendum.replace("keine unabhängige menschliche Begutachtung", ""),
+            path, "../../ai-use.md", claims));
+        assertThrows(AssertionError.class, () -> verify(
+            addendum.replace("ist in den geprüften öffentlichen Unterlagen nicht dokumentiert", ""),
+            path, "../../ai-use.md", claims));
+    }
+
+    @Test
+    void recentBenchmarkAddendaRetainTaylorEvidenceLimits() throws IOException {
+        Path root = repositoryRoot();
+        String path = "research/benchmarks/hipparchus423/AI-PROVENANCE-2026-12-28.md";
+        List<String> claims = List.of(
+            "AI assistance for development, analysis and test preparation",
+            "no particular tool or contribution percentage is inferred",
+            "not an independent human review",
+            "does not independently reproduce the exploratory timing measurements",
+            "not equal total elapsed CPU seconds",
+            "The original report and measurements are unchanged");
+        verify(Files.readString(root.resolve(POLICY)), POLICY,
+            "../research/benchmarks/hipparchus423/AI-PROVENANCE-2026-12-28.md", List.of());
+        verifyFile(root, path, "../../../docs/ai-use.md", claims);
+        String markdown = Files.readString(root.resolve(path));
+        String mainRun = "https://github.com/carstenartur/Regelsuche/actions/runs/52213192551";
+        verify(markdown, path, "https://github.com/carstenartur/Regelsuche/pull/1814", List.of());
+        verify(markdown, path, mainRun, List.of());
+        verify(markdown, path, "https://github.com/carstenartur/Regelsuche/actions/runs/52213192551/job/161462646331", List.of());
+        verify(markdown, path, "https://github.com/carstenartur/Regelsuche/actions/runs/52213192551/job/161462646332", List.of());
+        assertThrows(AssertionError.class, () -> verify(
+            markdown.replace(mainRun + ")", "https://example.invalid/)"),
+            path, mainRun, List.of()));
     }
 
     @Test

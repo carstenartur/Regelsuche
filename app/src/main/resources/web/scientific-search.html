@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Formelsuche für Messwerte · Regelsuche</title>
+  <link rel="stylesheet" href="scientific-search.css">
+  <script defer src="scientific-search.js"></script>
+</head>
+<body>
+  <header>
+    <a href="/">← Regelsuche Workbench</a>
+    <h1>Formelsuche für Messwerte</h1>
+    <p>Wähle ein Suchprofil und prüfe, welche Verfahren der Java-Kern für deine Daten einplant.</p>
+  </header>
+  <main>
+    <form id="search">
+      <fieldset id="controls" disabled>
+        <div class="columns">
+          <section>
+            <h2>Messreihe</h2>
+            <label for="data">Eingaben und Zielwert</label>
+            <textarea id="data" rows="9" spellcheck="false" required aria-describedby="hint"></textarea>
+            <p id="hint">8 bis 1.024 Zeilen ohne Kopfzeile. Pro Zeile 1 bis 16 Eingaben und zuletzt der Zielwert. Dezimalpunkt verwenden, Spalten mit Komma, Semikolon oder Tabulator trennen.</p>
+            <button type="button" id="example">Beispieldaten einsetzen</button>
+          </section>
+          <section>
+            <h2>Suche</h2>
+            <label for="profile">Profil</label>
+            <select id="profile"></select>
+            <label for="cpu">CPU-Budget in Millisekunden</label>
+            <input id="cpu" type="number" min="1" max="2000" step="1" value="1500" required>
+            <p>Die Suche prüft das Budget während der Berechnung. Für die Laufzeit gelten zusätzlich fünf Sekunden. Begonnene Schritte können länger dauern.</p>
+            <label class="check"><input id="domain" type="checkbox">
+              <span>Ich sichere für die Regel log(1/z) = −log(z) zu, dass z und 1/z im gesamten Definitionsbereich positiv, reell und endlich sind.</span></label>
+          </section>
+        </div>
+        <details id="settings">
+          <summary>Verfahren anpassen <span id="changes"></span></summary>
+          <p>„Automatisch“ lässt den Suchplan entscheiden. „Ein“ fordert ein Verfahren an, sofern Voraussetzungen und Budget es zulassen. Ein Profilwechsel setzt Änderungen zurück.</p>
+          <div class="toolbar">
+            <label for="filter">Verfahren filtern</label>
+            <input type="search" id="filter" placeholder="z. B. LOG oder SCALE">
+            <button type="button" id="reset">Profil zurücksetzen</button>
+          </div>
+          <div id="options"></div>
+        </details>
+        <button id="submit" class="primary" type="submit">Formel suchen</button>
+      </fieldset>
+    </form>
+    <p role="status" id="status">Katalog wird geladen …</p>
+    <section hidden id="result">
+      <h2>Ergebnis</h2>
+      <output id="formula"></output>
+      <p id="summary"></p>
+      <details>
+        <summary>Suchentscheidungen</summary>
+        <ul id="decisions"></ul>
+      </details>
+      <details>
+        <summary>Ausgeführte Schritte</summary>
+        <ul id="stages"></ul>
+      </details>
+    </section>
+  </main>
+</body>
+</html>

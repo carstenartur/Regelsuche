@@ -53,6 +53,7 @@
             <testInclude>de/regelsuche/dockere2e/Neo4jExpressionGraphStoreTest.java</testInclude>
             <testInclude>de/regelsuche/dockere2e/DockerBuildDiagnostics.java</testInclude>
             <testInclude>de/regelsuche/dockere2e/RegelsucheDockerImages.java</testInclude>
+            <testInclude>de/regelsuche/dockere2e/RegelsucheDockerImagesTest.java</testInclude>
             <testInclude>de/regelsuche/dockere2e/WebWorkbenchDockerImageTest.java</testInclude>
           </testIncludes>
         </configuration>
@@ -110,6 +111,7 @@
             <configuration>
               <includes combine.children="append">
                 <include>**/WebWorkbenchDockerImageTest.java</include>
+                <include>**/RegelsucheDockerImagesTest.java</include>
               </includes>
               <forkedProcessTimeoutInSeconds>1800</forkedProcessTimeoutInSeconds>
             </configuration>

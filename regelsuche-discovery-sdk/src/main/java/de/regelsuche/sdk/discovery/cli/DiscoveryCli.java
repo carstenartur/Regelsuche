@@ -20,6 +20,7 @@ public final class DiscoveryCli {
     /** Runs synchronously; returns distinct status codes and never overwrites evidence. */
     public static int execute(String[] args, PrintStream out, ClassLoader loader) {
         try {
+            if (args.length > 0 && "scientific".equals(args[0])) return ScientificSearchCli.execute(args, out);
             if (args.length == 1 && args[0].equals("list")) {
                 ServiceLoader.load(DiscoveryDomainProvider.class, loader).stream()
                     .map(provider -> provider.type().getName()).sorted().forEach(out::println);
@@ -40,6 +41,7 @@ public final class DiscoveryCli {
             }
             out.println("Usage: list [provider.class] | run provider.class "
                 + "domain-id@revision campaign-id seed.txt evidence.json [small|tiny]");
+            out.println("Scientific search: scientific list | scientific fit rows.csv [--profile NAME]");
             out.println("From the Regelsuche app: domains list [provider.class] | domains run provider.class "
                 + "domain-id@revision campaign-id seed.txt evidence.json [small|tiny]");
             return 1;
@@ -52,6 +54,7 @@ public final class DiscoveryCli {
     /** Executes an explicitly supplied catalog; run selection uses its exact provider ID. */
     public static int execute(String[] args, PrintStream out, DiscoveryDomainCatalog catalog) {
         try {
+            if (args.length > 0 && "scientific".equals(args[0])) return ScientificSearchCli.execute(args, out);
             if (args.length == 1 && args[0].equals("list")) {
                 for (var entry : catalog.registrations()) {
                     String line = entry.domain().domainId() + "@" + entry.domain().revision()

@@ -16,6 +16,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Set;
 import java.util.TreeSet;
+import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
 class MavenVisualRegressionPolicyShapeContractTest {
@@ -26,30 +27,25 @@ class MavenVisualRegressionPolicyShapeContractTest {
     );
     private static final String SCHEMA =
         "regelsuche.visual-regression-policy/v1";
-    private static final Set<String> TOP_LEVEL_FIELDS = Set.of(
-        "schema",
-        "environment",
-        "comparison",
-        "baselines"
-    );
-    private static final Set<String> ENVIRONMENT_FIELDS = Set.of(
-        "containerImage",
-        "playwrightVersion",
-        "browser",
-        "browserVersion",
-        "viewportWidth",
-        "viewportHeight",
-        "deviceScaleFactor",
-        "locale",
-        "timezoneId"
-    );
+    private static final String POLICY =
+        "app/src/e2eTest/resources/screenshots/visual-regression-policy.json";
+    private static ObjectNode fields;
+
+    @BeforeAll
+    static void readCurrentRetentionDeclaration() throws IOException {
+        JsonNode shape = parseStrict(repositoryRoot().resolve(
+            "regelsuche-release/src/main/resources/quality-collection/retention-map.json"
+        )).required("policies").required(POLICY);
+        if (!shape.isArray() || shape.size() != 2 || !SCHEMA.equals(shape.get(0).textValue())) {
+            throw invalid("unexpected visual policy declaration");
+        }
+        fields = requireObject(shape.get(1), "policy fields");
+    }
 
     @Test
     void repositoryVisualPolicyHasTheExactVersionedShape()
             throws IOException {
-        verify(parseStrict(repositoryRoot().resolve(
-            "app/src/e2eTest/resources/screenshots/visual-regression-policy.json"
-        )));
+        verify(parseStrict(repositoryRoot().resolve(POLICY)));
     }
 
     @Test
@@ -98,25 +94,96 @@ class MavenVisualRegressionPolicyShapeContractTest {
         expectFailure(wrongSchema, "unsupported visual regression policy schema");
     }
 
+    @Test
+    void historicalPolicyRemainsReadable() throws IOException {
+        verify(parseStrict(repositoryRoot().resolve(
+            "regelsuche-release/src/test/resources/quality-collection/historical-visual-regression-policy.json"
+        )));
+    }
+
+    @Test
+    void comparisonAndBaselineDriftFailClosed() {
+        ObjectNode policy = validPolicy();
+        verify(policy);
+        ObjectNode comparison = (ObjectNode) policy.get("comparison");
+        comparison.put("channelTolerance", 1.5);
+        expectFailure(policy, "channelTolerance");
+        comparison.put("channelTolerance", 1);
+        comparison.put("maxDiffRatio", Double.NaN);
+        expectFailure(policy, "maxDiffRatio");
+        comparison.put("maxDiffRatio", 0.1);
+        comparison.put("extra", false);
+        expectFailure(policy, "unknown=[extra]");
+        comparison.remove("extra");
+        comparison.remove("changedPixelArgb");
+        expectFailure(policy, "missing=[changedPixelArgb]");
+
+        ObjectNode other = validPolicy();
+        ObjectNode baselines = (ObjectNode) other.get("baselines");
+        ObjectNode frame = (ObjectNode) baselines.get("example.png");
+        frame.put("byteLength", "123");
+        expectFailure(other, "byteLength");
+        frame.put("byteLength", 123);
+        frame.put("gitBlobSha", "  ");
+        expectFailure(other, "gitBlobSha");
+        frame.put("gitBlobSha", "abc");
+        baselines.set(" ", frame);
+        expectFailure(other, "blank key");
+        baselines.removeAll();
+        expectFailure(other, "empty inventory");
+    }
+
     private static void verify(JsonNode value) {
         ObjectNode policy = requireObject(value, "visual regression policy");
-        requireExactFields(policy, TOP_LEVEL_FIELDS, "visual regression policy");
-        JsonNode schema = policy.get("schema");
-        if (schema == null || !schema.isTextual()
-                || !SCHEMA.equals(schema.asText())) {
+        if (!SCHEMA.equals(policy.path("schema").textValue())) {
             throw invalid("unsupported visual regression policy schema");
         }
-        ObjectNode environment = requireObject(
-            policy.get("environment"),
-            "visual regression environment"
-        );
-        requireExactFields(
-            environment,
-            ENVIRONMENT_FIELDS,
-            "visual regression environment"
-        );
-        requireObject(policy.get("comparison"), "visual regression comparison");
-        requireObject(policy.get("baselines"), "visual regression baselines");
+        ObjectNode body = policy.deepCopy();
+        body.remove("schema");
+        verifyShape(body, fields, "visual regression policy");
+    }
+
+    private static void verifyShape(JsonNode value, JsonNode shape, String label) {
+        if (shape.isObject()) {
+            ObjectNode object = requireObject(value, label);
+            Set<String> expected = new TreeSet<>();
+            shape.properties().forEach(entry -> expected.add(entry.getKey()));
+            requireExactFields(object, expected, label);
+            for (String key : expected) {
+                String child = shape == fields ? "visual regression " + key : label + "." + key;
+                verifyShape(object.get(key), shape.get(key), child);
+            }
+        } else if (shape.isArray()) {
+            verifyInventory(value, shape, label);
+        } else {
+            verifyScalar(value, shape, label);
+        }
+    }
+
+    private static void verifyInventory(JsonNode value, JsonNode shape, String label) {
+        if (shape.size() != 3 || !"object".equals(shape.get(0).textValue())
+                || !shape.get(1).isObject() || !shape.get(2).isBoolean()) {
+            throw invalid("unsupported inventory shape for " + label);
+        }
+        ObjectNode inventory = requireObject(value, label);
+        if (!shape.get(2).booleanValue() && inventory.isEmpty()) {
+            throw invalid(label + " empty inventory");
+        }
+        inventory.properties().forEach(entry -> {
+            if (entry.getKey().isBlank()) throw invalid(label + " blank key");
+            verifyShape(entry.getValue(), shape.get(1), label + "." + entry.getKey());
+        });
+    }
+
+    private static void verifyScalar(JsonNode value, JsonNode shape, String label) {
+        boolean valid = switch (shape.asText()) {
+            case "string" -> value.isTextual() && !value.textValue().isBlank();
+            case "integer" -> value.isIntegralNumber();
+            case "number" -> value.isNumber()
+                && (value.isIntegralNumber() || Double.isFinite(value.doubleValue()));
+            default -> throw invalid("unsupported declaration for " + label);
+        };
+        if (!valid) throw invalid(label + " expected " + shape);
     }
 
     private static JsonNode parseStrict(Path path) throws IOException {
@@ -154,7 +221,7 @@ class MavenVisualRegressionPolicyShapeContractTest {
         String context
     ) {
         Set<String> actual = new TreeSet<>();
-        value.fieldNames().forEachRemaining(actual::add);
+        value.properties().forEach(entry -> actual.add(entry.getKey()));
         Set<String> unknown = new TreeSet<>(actual);
         unknown.removeAll(expected);
         Set<String> missing = new TreeSet<>(expected);
@@ -179,8 +246,10 @@ class MavenVisualRegressionPolicyShapeContractTest {
         environment.put("deviceScaleFactor", 1.0);
         environment.put("locale", "en-US");
         environment.put("timezoneId", "UTC");
-        policy.putObject("comparison");
-        policy.putObject("baselines");
+        policy.putObject("comparison").put("channelTolerance", 1)
+            .put("maxDiffRatio", 0.1).put("changedPixelArgb", "ffff00ff");
+        policy.putObject("baselines").putObject("example.png")
+            .put("gitBlobSha", "abc").put("byteLength", 123);
         return policy;
     }
 

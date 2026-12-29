@@ -26,6 +26,38 @@ class TargetFreeHeldOutContainerReproductionVerifierTest {
         "84fbba45c7f4c64abc77460e1c00f541e9f960e3c7ed2538f1ede19eacd873ae";
 
     @Test
+    void checksEveryFromInstructionIncludingTabSeparatedStages(@TempDir Path temporary)
+            throws IOException {
+        String valid = "FROM "
+            + TargetFreeHeldOutContainerReproductionVerifier.BASE_IMAGE
+            + " AS build\nFROM build AS final\n";
+        Path dockerfile = temporary.resolve("Dockerfile");
+        for (String accepted : List.of(
+                valid,
+                valid.replace("FROM ", "FROM\t"),
+                valid.replace("FROM ", "  from \t"),
+                valid + "# FROM alpine:latest\n",
+                valid + "FROM\tbuild AS another\n")) {
+            Files.writeString(dockerfile, accepted);
+            TargetFreeHeldOutContainerReproductionVerifier.requireExternalImages(dockerfile);
+        }
+        for (String rejected : List.of(
+                "FROM\talpine:latest AS extra\n",
+                "  fRoM\t alpine:latest\n",
+                "FROM\n",
+                "FROM\t\n",
+                "FROM alpine:latest\n",
+                "FROM " + TargetFreeHeldOutContainerReproductionVerifier.BASE_IMAGE
+                    + " AS duplicate\n",
+                "FROM\tbuild extra\n")) {
+            Files.writeString(dockerfile, valid + rejected);
+            assertThrows(IllegalArgumentException.class,
+                () -> TargetFreeHeldOutContainerReproductionVerifier.requireExternalImages(dockerfile),
+                rejected);
+        }
+    }
+
+    @Test
     @Timeout(value = 2, unit = TimeUnit.MINUTES)
     void verifiesExactHostAndContainerEvidenceAndRejectsDrift(
         @TempDir Path temporary

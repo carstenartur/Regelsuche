@@ -1,6 +1,6 @@
 # Compiling a regular expression per ID or per batch
 
-Run `bash research/benchmarks/regex/run.sh /tmp/regex-results` from the repository root with JDK 25, curl, sha256sum and Python 3 on Linux. Use a fresh output directory. Alternatively select the regex benchmark in the CI workflow when available on the default branch. The script checks the four downloaded JMH dependencies against the existing digest list.
+Run `bash research/benchmarks/regex/run.sh /tmp/regex-results` from the repository root with JDK 25, curl, sha256sum and Python 3 on Linux. Use a fresh output directory. Alternatively select `regex_benchmark` when manually starting the CI workflow. The script checks the four downloaded JMH dependencies against the existing digest list.
 
 Each JMH operation validates a batch of 1, 10 or 100 IDs with the same expression. Both variants construct a matcher per ID. The first calls Pattern.matches for every ID. The second compiles one Pattern inside the measured method and reuses it until the batch ends. The preflight checks both return 1, 5 and 50 hits respectively. For one ID only the matching input occurs. Larger batches alternate a match and a miss. Compare methods within the same batch size.
 

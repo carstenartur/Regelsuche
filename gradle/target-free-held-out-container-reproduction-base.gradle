@@ -127,6 +127,20 @@ def registerMatrixRun = { discovery, String taskName,
     }
 }
 
+// Retain the identity emitted by this build, not a later lookup of a mutable tag.
+def readBuiltImageId = {
+    def output = imageIdFile.get()
+    if (!output.isFile()) {
+        throw new GradleException('Missing held-out reproduction build image ID')
+    }
+    def imageId = output.getText('UTF-8').trim()
+    if (!(imageId ==~ /sha256:[0-9a-f]{64}/)) {
+        throw new GradleException(
+            "Unexpected held-out reproduction image ID: ${imageId}")
+    }
+    imageId
+}
+
 def buildTargetFreeHeldOutReproductionImage = tasks.register(
     'buildTargetFreeHeldOutReproductionImage', Exec) {
     group = 'verification'
@@ -136,11 +150,16 @@ def buildTargetFreeHeldOutReproductionImage = tasks.register(
     inputs.files files(
         'gradlew', 'gradlew.bat', 'settings.gradle', 'build.gradle',
         'gradle.properties', 'gradle/wrapper/gradle-wrapper.properties')
+    outputs.file imageIdFile
     outputs.upToDateWhen { false }
     doFirst {
+        def output = imageIdFile.get()
+        java.nio.file.Files.createDirectories(output.parentFile.toPath())
+        java.nio.file.Files.deleteIfExists(output.toPath())
         commandLine 'docker', 'build',
             '--pull',
             '--platform', containerPlatform,
+            '--iidfile', output.absolutePath,
             '--build-arg',
                 "REGELSUCHE_REPOSITORY_REVISION=${authoritativeRevision.get()}",
             '--label',
@@ -149,32 +168,32 @@ def buildTargetFreeHeldOutReproductionImage = tasks.register(
             '-t', containerImage,
             repositoryRoot.asFile.absolutePath
     }
+    doLast {
+        readBuiltImageId()
+    }
 }
 
 def imageIdOutput = new ByteArrayOutputStream()
 def inspectTargetFreeHeldOutReproductionImage = tasks.register(
     'inspectTargetFreeHeldOutReproductionImage', Exec) {
     group = 'verification'
-    description = 'Retains the content-addressed local reproduction image ID.'
+    description = 'Verifies the content-addressed ID emitted by the build.'
     dependsOn buildTargetFreeHeldOutReproductionImage
-    commandLine 'docker', 'image', 'inspect',
-        '--format', '{{.Id}}', containerImage
     standardOutput = imageIdOutput
     errorOutput = System.err
-    outputs.file imageIdFile
+    inputs.file imageIdFile
     outputs.upToDateWhen { false }
     doFirst {
         imageIdOutput.reset()
+        commandLine 'docker', 'image', 'inspect',
+            '--format', '{{.Id}}', readBuiltImageId()
     }
     doLast {
         def imageId = imageIdOutput.toString('UTF-8').trim()
-        if (!(imageId ==~ /sha256:[0-9a-f]{64}/)) {
+        if (imageId != readBuiltImageId()) {
             throw new GradleException(
-                "Unexpected held-out reproduction image ID: ${imageId}")
+                "Inspected held-out reproduction image differs from build ID: ${imageId}")
         }
-        def output = imageIdFile.get()
-        output.parentFile.mkdirs()
-        output.setText(imageId + System.lineSeparator(), 'UTF-8')
     }
 }
 
@@ -184,6 +203,7 @@ def runTargetFreeHeldOutReproductionImage = tasks.register(
     description = 'Runs the held-out matrix offline in the pinned container.'
     dependsOn inspectTargetFreeHeldOutReproductionImage
     workingDir repositoryRoot
+    inputs.file imageIdFile
     outputs.dir containerRun
     outputs.upToDateWhen { false }
     doFirst {
@@ -197,10 +217,11 @@ def runTargetFreeHeldOutReproductionImage = tasks.register(
         output.setWritable(true, false)
         output.setExecutable(true, false)
         commandLine 'docker', 'run', '--rm',
+            '--pull', 'never',
             '--network', 'none',
             '--platform', containerPlatform,
             '-v', "${output.absolutePath}:/out",
-            containerImage
+            readBuiltImageId()
     }
 }
 

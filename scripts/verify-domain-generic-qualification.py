@@ -3,6 +3,7 @@
 
 from __future__ import annotations
 
+import argparse
 import copy
 import json
 import shutil
@@ -108,7 +109,7 @@ def verify_source_rejection_controls(root, report, run):
     rejects(root, forged, run, "clean-run count")
 
 
-def main() -> int:
+def main(root: Path = ROOT) -> int:
     try:
         installed = version("jsonschema")
     except PackageNotFoundError:
@@ -119,14 +120,14 @@ def main() -> int:
     )
 
     for name in ("profile-catalog", "qualification-report", "qualification-run"):
-        require_nonempty(ROOT / f"{name}.json")
+        require_nonempty(root / f"{name}.json")
     for clean_run in (1, 2, 3):
         for directory_name in ("expression", "sequence"):
-            directory = ROOT / "runs" / f"run-{clean_run}" / directory_name
+            directory = root / "runs" / f"run-{clean_run}" / directory_name
             for name in ("domain", "evidence", "lifecycle-handoff", "export-manifest"):
                 require_nonempty(directory / f"{name}.json")
             require_nonempty(
-                ROOT / "runs" / f"run-{clean_run}" / "verification-receipts" / f"{directory_name}.json"
+                root / "runs" / f"run-{clean_run}" / "verification-receipts" / f"{directory_name}.json"
             )
 
     require_nonempty(DOCUMENTATION)
@@ -141,9 +142,9 @@ def main() -> int:
         require(schema.get("additionalProperties") is False, f"{name} schema must fail closed")
         validators[name] = Draft202012Validator(schema)
 
-    catalog_path = ROOT / "profile-catalog.json"
-    report_path = ROOT / "qualification-report.json"
-    run_path = ROOT / "qualification-run.json"
+    catalog_path = root / "profile-catalog.json"
+    report_path = root / "qualification-report.json"
+    run_path = root / "qualification-run.json"
     catalog = load(catalog_path)
     report = load(report_path)
     run = load(run_path)
@@ -189,8 +190,8 @@ def main() -> int:
     require(run.get("domainGenericClaimAuthorized") is True, "run domain claim not authorized")
     require(run.get("autonomousCampaignClaimAuthorized") is False, "run broadened AUTONOMOUS_CAMPAIGN")
 
-    verify_qualification(ROOT, report, run)
-    verify_source_rejection_controls(ROOT, report, run)
+    verify_qualification(root, report, run)
+    verify_source_rejection_controls(root, report, run)
 
 
     invalid_autonomy = copy.deepcopy(report)
@@ -224,4 +225,6 @@ def main() -> int:
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--evidence-root", type=Path, default=ROOT)
+    sys.exit(main(parser.parse_args().evidence_root))

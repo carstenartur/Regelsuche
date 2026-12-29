@@ -124,8 +124,101 @@ class MavenFrozenReproductionEnvironmentContractTest {
 
     @Test
     void historicalGradleWrapperMatchesFrozenV4EnvironmentBeforeArchiveVerification() throws IOException {
-        var violations = wrapperViolations(repositoryRoot());
+        Path root = repositoryRoot();
+        Path fixture = root.resolve(FrozenV4WrapperInventory.DIRECTORY);
+        var inventory = FrozenV4WrapperInventory.violations(fixture);
+        assertTrue(inventory.isEmpty(), inventory.toString());
+        var violations = wrapperViolations(root, fixture);
         assertTrue(violations.isEmpty(), violations.toString());
+    }
+
+    @Test
+    void currentCheckoutAcceptsOnlyAnAbsentOrCompletePinnedWrapper() throws IOException {
+        var violations = checkoutWrapperViolations(repositoryRoot());
+        assertTrue(violations.isEmpty(), violations.toString());
+    }
+
+    private static List<String> checkoutWrapperViolations(Path checkout) throws IOException {
+        if (Files.isSymbolicLink(checkout.resolve("gradle"))
+                || Files.isSymbolicLink(checkout.resolve("gradle/wrapper"))) {
+            return List.of("unsafe wrapper directory");
+        }
+        var members = FrozenV4WrapperInventory.SHA256.keySet();
+        if (members.stream().allMatch(name -> Files.notExists(checkout.resolve(name), LinkOption.NOFOLLOW_LINKS))) {
+            return List.of();
+        }
+        for (String name : members) {
+            Path file = checkout.resolve(name);
+            if (!Files.isRegularFile(file, LinkOption.NOFOLLOW_LINKS)) {
+                return List.of("missing or unsafe wrapper member: " + name);
+            }
+            // Only the checkout can have Git's Windows line endings. The frozen
+            // archive inventory always checks the original Git blob bytes.
+            byte[] bytes = Files.readAllBytes(file);
+            if (name.equals("gradlew.bat") || name.equals(WRAPPER_PROPERTIES)) {
+                bytes = new String(bytes, java.nio.charset.StandardCharsets.UTF_8)
+                    .replace("\r\n", "\n").getBytes(java.nio.charset.StandardCharsets.UTF_8);
+            }
+            if (!FrozenV4WrapperInventory.SHA256.get(name).equals(sha256(bytes))) {
+                return List.of("wrapper bytes differ: " + name);
+            }
+        }
+        return wrapperViolations(repositoryRoot(), checkout);
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"gradlew", "gradlew.bat", WRAPPER_PROPERTIES, WRAPPER_JAR})
+    void optionalCheckoutWrapperIsAllOrNothing(String name, @TempDir Path checkout) throws IOException {
+        assertEquals(List.of(), checkoutWrapperViolations(checkout));
+        copyFrozenWrapperFixture(checkout);
+        Path batch = checkout.resolve("gradlew.bat");
+        Files.writeString(batch, Files.readString(batch).replace("\n", "\r\n"));
+        assertEquals(List.of(), checkoutWrapperViolations(checkout));
+        Path member = checkout.resolve(name);
+        Files.write(member, new byte[] {1, 2, 3});
+        assertEquals(List.of("wrapper bytes differ: " + name), checkoutWrapperViolations(checkout));
+        Files.delete(member);
+        assertEquals(List.of("missing or unsafe wrapper member: " + name), checkoutWrapperViolations(checkout));
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"gradlew", "gradlew.bat", WRAPPER_PROPERTIES, WRAPPER_JAR})
+    void frozenWrapperFixtureRejectsByteChangesAndMissingMembers(String relative, @TempDir Path temporary)
+            throws IOException {
+        Path fixture = copyFrozenWrapperFixture(temporary);
+        Path file = fixture.resolve(relative);
+        Files.write(file, new byte[] {1, 2, 3});
+        assertEquals(List.of("v4 wrapper fixture bytes differ: " + relative),
+            FrozenV4WrapperInventory.violations(fixture));
+        Files.delete(file);
+        assertEquals(List.of("v4 wrapper fixture bytes differ: " + relative),
+            FrozenV4WrapperInventory.violations(fixture));
+    }
+
+    @Test
+    void frozenWrapperFixtureRejectsCheckoutConversionAndUnexpectedMembers(@TempDir Path temporary)
+            throws IOException {
+        Path fixture = copyFrozenWrapperFixture(temporary);
+        Path batch = fixture.resolve("gradlew.bat");
+        Files.writeString(batch, Files.readString(batch).replace("\n", "\r\n"));
+        assertEquals(List.of("v4 wrapper fixture bytes differ: gradlew.bat"),
+            FrozenV4WrapperInventory.violations(fixture));
+        Files.copy(repositoryRoot().resolve(FrozenV4WrapperInventory.DIRECTORY).resolve("gradlew.bat"),
+            batch, StandardCopyOption.REPLACE_EXISTING);
+        Files.writeString(fixture.resolve("extra"), "not frozen");
+        assertEquals(List.of("unexpected v4 wrapper fixture member: extra"),
+            FrozenV4WrapperInventory.violations(fixture));
+    }
+
+    private static Path copyFrozenWrapperFixture(Path destination) throws IOException {
+        Path source = repositoryRoot().resolve(FrozenV4WrapperInventory.DIRECTORY);
+        for (String relative : FrozenV4WrapperInventory.SHA256.keySet()) {
+            Path target = destination.resolve(relative);
+            Files.createDirectories(target.getParent());
+            Files.copy(source.resolve(relative), target);
+        }
+        assertEquals(List.of(), FrozenV4WrapperInventory.violations(destination));
+        return destination;
     }
 
     @ParameterizedTest
@@ -165,15 +258,20 @@ class MavenFrozenReproductionEnvironmentContractTest {
         for (String relative : List.of(V4_DESCRIPTOR, WRAPPER_PROPERTIES, WRAPPER_JAR)) {
             Path target = destination.resolve(relative);
             Files.createDirectories(target.getParent());
-            Files.copy(root.resolve(relative), target);
+            Path source = relative.equals(V4_DESCRIPTOR) ? root : root.resolve(FrozenV4WrapperInventory.DIRECTORY);
+            Files.copy(source.resolve(relative), target);
         }
         assertEquals(List.of(), wrapperViolations(destination));
     }
 
     private static List<String> wrapperViolations(Path root) throws IOException {
+        return wrapperViolations(root, root);
+    }
+
+    private static List<String> wrapperViolations(Path root, Path wrapperRoot) throws IOException {
         List<String> violations = new ArrayList<>();
         JsonNode descriptor = JSON.readTree(root.resolve(V4_DESCRIPTOR).toFile());
-        Path properties = root.resolve(WRAPPER_PROPERTIES);
+        Path properties = wrapperRoot.resolve(WRAPPER_PROPERTIES);
         if (!Files.isRegularFile(properties, LinkOption.NOFOLLOW_LINKS)) {
             violations.add("Gradle wrapper properties missing or unsafe");
         } else {
@@ -201,7 +299,7 @@ class MavenFrozenReproductionEnvironmentContractTest {
                 }
             }
         }
-        Path jar = root.resolve(WRAPPER_JAR);
+        Path jar = wrapperRoot.resolve(WRAPPER_JAR);
         if (!Files.isRegularFile(jar, LinkOption.NOFOLLOW_LINKS)
                 || !descriptor.required("gradleWrapperJarSha256").asText()
                     .equals("sha256:" + sha256(Files.readAllBytes(jar)))) {

@@ -172,6 +172,40 @@ not change which tasks, assertions or artifact contracts are executed.
 
 ## Context-debt trend baseline
 
+### Qualified predecessor from merged PR 1832 (2026-12-29)
+
+[CI 52534805204](https://github.com/carstenartur/Regelsuche/actions/runs/52534805204) passed the product, archive and
+checkout-local checks for the integration of PR 1832. Its tree matches
+the merge at `3fbfca6663b1f95be45fa61c358d4439286b4027`. The unchanged metrics snapshot in
+product artifact 18154454133 records 1,336,660 estimated context units,
+concept radius 175 and normalized context debt 13.09.
+The [original reports and checksums](../ai-knowledge/baseline-history/2026-12-29-pr1832/provenance.json)
+identify the previous reference, the native extraction receipt and both
+commit IDs. The same thresholds and selectors apply to subsequent changes.
+
+### Qualified predecessor from merged PR 1830 (2026-12-29)
+
+[CI 52507564936](https://github.com/carstenartur/Regelsuche/actions/runs/52507564936) passed the product, archive and
+checkout-local checks for the integration of PR 1830. Its tree matches
+the merge at `8b48e3a1f8529731044de75ca5abf9a50de2ded0`. The unchanged metrics snapshot in
+product artifact 18144450164 records 1,322,340 estimated context units,
+concept radius 172 and normalized context debt 13.14.
+The [original reports and checksums](../ai-knowledge/baseline-history/2026-12-29-pr1830/provenance.json)
+identify the previous reference, the native extraction receipt and both
+commit IDs. The same thresholds and selectors apply to subsequent changes.
+
+### Accepted main 58cef077 (2026-12-29)
+
+[Main push 52462349634](https://github.com/carstenartur/Regelsuche/actions/runs/52462349634)
+passed product, archive and checkout-local verification independently of PR 1830.
+The unchanged snapshot from product artifact 18124354694 measures 1,312,240
+estimated context units, concept radius 171 and normalized context debt 13.08.
+The increase over the preceding accepted reference was 9,610 units and one
+radius step. The [evidence](../ai-knowledge/baseline-history/2026-12-29-main-58cef077/provenance.json)
+records the archive digest, native receipt, previous reference, accepted reports
+and a separate local reproduction of the rejected PR trend. Only the successful
+main snapshot supplies the new reference. Thresholds and selectors remain unchanged.
+
 ### Qualified predecessor from merged PR 1809 (2026-12-27)
 
 [CI 51479398989](https://github.com/carstenartur/Regelsuche/actions/runs/51479398989)

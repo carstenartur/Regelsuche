@@ -74,6 +74,7 @@
           <systemPropertyVariables>
             <regelsuche.repositoryRoot>${maven.multiModuleProjectDirectory}</regelsuche.repositoryRoot>
             <regelsuche.browser.target>${project.build.directory}</regelsuche.browser.target>
+            <regelsuche.browser.image>${playwright.image}</regelsuche.browser.image>
           </systemPropertyVariables>
         </configuration>
       </plugin>

@@ -1,0 +1,66 @@
+2026-12-28T12:52:54.1839622Z openjdk version "25.0.5.1" 2026-11-17 LTS
+2026-12-28T12:53:27.9182297Z [INFO] Tests run: 9, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.323 s -- in de.regelsuche.math.algorithms.scientific.ReversibleJoinTest
+2026-12-28T12:53:28.0102175Z [INFO] Tests run: 7, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.103 s -- in de.regelsuche.math.algorithms.scientific.AdaptiveInverseCandidatesTest
+2026-12-28T12:53:28.3101774Z [INFO] Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.304 s -- in de.regelsuche.math.algorithms.scientific.AdaptivePortfolioTest
+2026-12-28T12:53:28.3579760Z [INFO] Tests run: 22, Failures: 0, Errors: 0, Skipped: 0
+2026-12-28T12:53:28.3633342Z [INFO] BUILD SUCCESS
+2026-12-28T12:56:38.5605295Z 980f43a4112d74016dda1b4e5c8378f295bc68839bb1b7265bd56f7199ef2274  rules.tsv
+2026-12-28T12:56:38.5605822Z 5aae1976aa7a68d217beb73d16fcdcd335770bc71e2d0353a3bd7714fd66a056  prior.tsv
+2026-12-28T12:56:39.3310065Z results/families-provider.tsv all 360 hits 112 145 216 vsWide (33, 0) (104, 0) vsDual 71 0 cpu 0.213 0.164 0.181
+2026-12-28T12:56:39.3311114Z work 65765766 58597374 77172654 fit 0 0 0
+2026-12-28T12:56:39.3311361Z Counter({'COMPLETED': 360})
+2026-12-28T12:56:39.3311596Z Counter({'COMPLETED': 360})
+2026-12-28T12:56:39.3311808Z Counter({'COMPLETED': 360})
+2026-12-28T12:56:39.3312015Z lost []
+2026-12-28T12:56:39.3312190Z lost []
+2026-12-28T12:56:39.3312531Z results/families-provider.tsv cos 40 hits 15 34 35 vsWide (19, 0) (20, 0) vsDual 1 0 cpu 0.028 0.011 0.013
+2026-12-28T12:56:39.3313116Z results/families-provider.tsv cos-tanh 40 hits 0 0 35 vsWide (0, 0) (35, 0) vsDual 35 0 cpu 0.017 0.016 0.012
+2026-12-28T12:56:39.3313706Z results/families-provider.tsv exp 40 hits 40 40 40 vsWide (0, 0) (0, 0) vsDual 0 0 cpu 0.004 0.004 0.004
+2026-12-28T12:56:39.3314102Z results/families-provider.tsv nested 40 hits 0 0 35 vsWide (0, 0) (35, 0) vsDual 35 0 cpu 0.036 0.036 0.013
+2026-12-28T12:56:39.3314507Z results/families-provider.tsv nested-noise 40 hits 0 0 0 vsWide (0, 0) (0, 0) vsDual 0 0 cpu 0.025 0.024 0.037
+2026-12-28T12:56:39.3314894Z nested-noise median_rmse inf inf 1.697660461506413e-05 rmse_le_1e-4 0 0 35
+2026-12-28T12:56:39.3315242Z results/families-provider.tsv noise 40 hits 0 0 0 vsWide (0, 0) (0, 0) vsDual 0 0 cpu 0.029 0.029 0.043
+2026-12-28T12:56:39.3315580Z noise median_rmse inf inf 1.8482927806980018e-05 rmse_le_1e-4 0 0 32
+2026-12-28T12:56:39.3315929Z results/families-provider.tsv noisy-cos 40 hits 0 0 0 vsWide (0, 0) (0, 0) vsDual 0 0 cpu 0.019 0.019 0.028
+2026-12-28T12:56:39.3316303Z noisy-cos median_rmse inf inf 1.5839650336664026e-05 rmse_le_1e-4 0 0 31
+2026-12-28T12:56:39.3316635Z results/families-provider.tsv sin 40 hits 17 31 31 vsWide (14, 0) (14, 0) vsDual 0 0 cpu 0.051 0.02 0.026
+2026-12-28T12:56:39.3317023Z results/families-provider.tsv square 40 hits 40 40 40 vsWide (0, 0) (0, 0) vsDual 0 0 cpu 0.004 0.004 0.004
+2026-12-28T12:59:45.3040521Z results/families-portfolio.tsv all 360 hits 130 164 220 vsWide (34, 0) (90, 0) vsDual 56 0 cpu 59.923 59.885 59.735
+2026-12-28T12:59:45.3040963Z work 6054720168 6054817682 6058125403 fit 216104684 216205484 219585560
+2026-12-28T12:59:45.3041181Z Counter({'COMPLETED': 360})
+2026-12-28T12:59:45.3041333Z Counter({'COMPLETED': 360})
+2026-12-28T12:59:45.3041483Z Counter({'COMPLETED': 360})
+2026-12-28T12:59:45.3041617Z lost []
+2026-12-28T12:59:45.3041723Z lost []
+2026-12-28T12:59:45.3041949Z results/families-portfolio.tsv cos 40 hits 17 36 36 vsWide (19, 0) (19, 0) vsDual 0 0 cpu 7.401 7.437 7.348
+2026-12-28T12:59:45.3042331Z results/families-portfolio.tsv cos-tanh 40 hits 0 0 37 vsWide (0, 0) (37, 0) vsDual 37 0 cpu 6.948 6.947 6.917
+2026-12-28T12:59:45.3042714Z results/families-portfolio.tsv exp 40 hits 40 40 40 vsWide (0, 0) (0, 0) vsDual 0 0 cpu 5.859 5.781 5.759
+2026-12-28T12:59:45.3043080Z results/families-portfolio.tsv nested 40 hits 15 15 34 vsWide (0, 0) (19, 0) vsDual 19 0 cpu 7.149 7.152 7.212
+2026-12-28T12:59:45.3043452Z results/families-portfolio.tsv nested-noise 40 hits 0 0 0 vsWide (0, 0) (0, 0) vsDual 0 0 cpu 7.096 7.12 7.071
+2026-12-28T12:59:45.3043829Z nested-noise median_rmse 0.703257140225959 0.703257140225959 2.8125828384216907e-05 rmse_le_1e-4 0 0 34
+2026-12-28T12:59:45.3044553Z results/families-portfolio.tsv noise 40 hits 0 0 0 vsWide (0, 0) (0, 0) vsDual 0 0 cpu 7.062 7.036 6.972
+2026-12-28T12:59:45.3044896Z noise median_rmse 0.7217182216316698 0.7217182216316698 2.6832407033266308e-05 rmse_le_1e-4 3 3 34
+2026-12-28T12:59:45.3045244Z results/families-portfolio.tsv noisy-cos 40 hits 0 0 0 vsWide (0, 0) (0, 0) vsDual 0 0 cpu 6.969 6.945 6.942
+2026-12-28T12:59:45.3045605Z noisy-cos median_rmse 0.7200325716914626 0.7200325716914626 2.642861042324274e-05 rmse_le_1e-4 1 1 33
+2026-12-28T12:59:45.3045955Z results/families-portfolio.tsv sin 40 hits 18 33 33 vsWide (15, 0) (15, 0) vsDual 0 0 cpu 7.54 7.552 7.581
+2026-12-28T12:59:45.3046310Z results/families-portfolio.tsv square 40 hits 40 40 40 vsWide (0, 0) (0, 0) vsDual 0 0 cpu 3.9 3.914 3.934
+2026-12-28T12:59:47.0605415Z 444 training matrices verified 95bf15c27de68c3f170ca6140d2e4a811c60344f
+2026-12-28T12:59:49.4084051Z results/history-provider.tsv all 444 hits 0 0 0 vsWide (0, 0) (0, 0) vsDual 0 0 cpu 0.583 0.583 0.603
+2026-12-28T12:59:49.4084567Z work 274979615 278468707 301741837 fit 0 0 0
+2026-12-28T12:59:49.4084852Z Counter({'COMPLETED': 432, 'GENERATION_LIMIT': 12})
+2026-12-28T12:59:49.4085171Z Counter({'COMPLETED': 432, 'GENERATION_LIMIT': 12})
+2026-12-28T12:59:49.4085475Z Counter({'COMPLETED': 425, 'GENERATION_LIMIT': 19})
+2026-12-28T12:59:49.4085748Z lost []
+2026-12-28T12:59:49.4085912Z gained []
+2026-12-28T12:59:49.4086078Z lost []
+2026-12-28T12:59:49.4086240Z gained []
+2026-12-28T13:05:24.3590825Z results/history-portfolio.tsv all 444 hits 38 38 38 vsWide (0, 0) (0, 0) vsDual 0 0 cpu 109.06 108.883 108.736
+2026-12-28T13:05:24.3591403Z work 7690900534 7691092877 7694970357 fit 1021711851 1021855851 1020049787
+2026-12-28T13:05:24.3591756Z Counter({'COMPLETED': 444})
+2026-12-28T13:05:24.3592013Z Counter({'COMPLETED': 444})
+2026-12-28T13:05:24.3630578Z Counter({'COMPLETED': 444})
+2026-12-28T13:05:24.3630785Z lost []
+2026-12-28T13:05:24.3630907Z gained []
+2026-12-28T13:05:24.3631022Z lost []
+2026-12-28T13:05:24.3631149Z gained []
+2026-12-28T13:05:25.0078325Z SHA256 digest of uploaded artifact is 6bfc9090fc89804e5c96c4c46097ee056dacd09ae44eb54a363aeffdbbd9f791

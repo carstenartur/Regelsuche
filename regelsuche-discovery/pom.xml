@@ -186,6 +186,27 @@
     </execution></executions>
   </plugin></plugins></build>
 <profiles>
+    <!-- Only the product checkout owns the offline container. Source archives run the shared verifier tests. -->
+    <profile>
+      <id>web-workbench-image</id>
+      <build><plugins><plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-failsafe-plugin</artifactId>
+        <executions><execution>
+          <id>verify-held-out-reproduction-v2</id>
+          <goals><goal>integration-test</goal><goal>verify</goal></goals>
+          <configuration>
+            <includes><include>**/MavenHeldOutReproductionIT.java</include></includes>
+            <failIfNoTests>true</failIfNoTests>
+            <useModulePath>false</useModulePath>
+            <systemPropertyVariables>
+              <regelsuche.repositoryRoot>${maven.multiModuleProjectDirectory}</regelsuche.repositoryRoot>
+              <regelsuche.heldOutReports>${project.build.directory}/reports/held-out-reproduction-v2</regelsuche.heldOutReports>
+            </systemPropertyVariables>
+          </configuration>
+        </execution></executions>
+      </plugin></plugins></build>
+    </profile>
     <profile><id>sdk-release</id><build><plugins>
       <plugin><groupId>org.apache.maven.plugins</groupId><artifactId>maven-source-plugin</artifactId>
         <executions><execution><id>sdk-sources</id><goals><goal>jar-no-fork</goal></goals></execution></executions></plugin>

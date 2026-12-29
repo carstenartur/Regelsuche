@@ -72,6 +72,8 @@ public final class TargetFreeHeldOutContainerReproductionVerifier {
         "DIGEST_PINNED_LINUX_CONTAINER";
     private static final Pattern REVISION = Pattern.compile("[0-9a-f]{40}");
     private static final Pattern HEX_256 = Pattern.compile("[0-9a-f]{64}");
+    private static final Pattern FROM_INSTRUCTION = Pattern.compile(
+        "^\\s*FROM(?:\\s|$)", Pattern.CASE_INSENSITIVE);
     private static final Pattern FROM = Pattern.compile(
         "^\\s*FROM\\s+(?:--platform=\\S+\\s+)?(\\S+)"
             + "(?:\\s+AS\\s+(\\S+))?\\s*$",
@@ -128,13 +130,7 @@ public final class TargetFreeHeldOutContainerReproductionVerifier {
     ) throws IOException {
         String revision = requireRevision(repositoryRevision);
         Path root = requireDirectory(repositoryRoot, "repositoryRoot");
-        PlanArtifact expectedPlan = TargetFreeHeldOutMatrixRunner.createPlan(revision);
-        RunSnapshot first = readRun(hostA, expectedPlan);
-        RunSnapshot second = readRun(hostB, expectedPlan);
-        RunSnapshot container = readRun(containerRun, expectedPlan);
-        requireSameBytes(first, second, "host-repeat");
-        requireSameBytes(first, container, "host-container");
-
+        MatrixEvidence verified = verifyMatrix(revision, hostA, hostB, containerRun);
         Path definition = requireFile(dockerfile, "dockerfile");
         requireExternalImages(definition);
         String imageId = requireSha256(
@@ -148,19 +144,9 @@ public final class TargetFreeHeldOutContainerReproductionVerifier {
         Path schema = requireFile(schemaPath, "schemaPath");
         requireSchemaIdentity(schema);
 
-        List<ArtifactIdentity> artifacts = EXPECTED_FILES.stream()
-            .map(name -> {
-                byte[] value = Objects.requireNonNull(
-                    first.bytes().get(name), name);
-                return new ArtifactIdentity(
-                    name,
-                    value.length,
-                    TargetFreeRepresentationEvaluationPlan.sha256(value));
-            })
-            .toList();
-        String artifactSetHash = KnownStructureCatalog.sha256(
-            TargetFreeHeldOutMatrixRunner.canonical(artifacts));
-        MatrixSummary matrix = matrixSummary(first);
+        List<ArtifactIdentity> artifacts = verified.artifacts();
+        String artifactSetHash = verified.artifactSetHash();
+        MatrixSummary matrix = verified.matrix();
         ContainerIdentity containerIdentity = new ContainerIdentity(
             normalizedRelativePath(root, definition),
             TargetFreeRepresentationEvaluationPlan.sha256(
@@ -203,6 +189,36 @@ public final class TargetFreeHeldOutContainerReproductionVerifier {
                 EXPECTED_FILES),
             CLAIM_BOUNDARY);
         return ReproductionReceipt.create(content);
+    }
+
+    /** Both receipt versions require the same three independent, semantically verified outputs. */
+    record MatrixEvidence(MatrixSummary matrix, List<ArtifactIdentity> artifacts, String artifactSetHash) {}
+
+    static MatrixEvidence verifyMatrix(String revision, Path hostA, Path hostB, Path containerRun)
+            throws IOException {
+        requireRevision(revision);
+        HeldOutRunSeparation.requireDistinct(hostA, hostB, containerRun, EXPECTED_FILES);
+        PlanArtifact expectedPlan = TargetFreeHeldOutMatrixRunner.createPlan(revision);
+        RunSnapshot first = readRun(hostA, expectedPlan);
+        RunSnapshot second = readRun(hostB, expectedPlan);
+        RunSnapshot container = readRun(containerRun, expectedPlan);
+        requireSameBytes(first, second, "host-repeat");
+        requireSameBytes(first, container, "host-container");
+
+        List<ArtifactIdentity> artifacts = EXPECTED_FILES.stream()
+            .map(name -> {
+                byte[] value = Objects.requireNonNull(
+                    first.bytes().get(name), name);
+                return new ArtifactIdentity(
+                    name,
+                    value.length,
+                    TargetFreeRepresentationEvaluationPlan.sha256(value));
+            })
+            .toList();
+        String artifactSetHash = KnownStructureCatalog.sha256(
+            TargetFreeHeldOutMatrixRunner.canonical(artifacts));
+        MatrixSummary matrix = matrixSummary(first);
+        return new MatrixEvidence(matrix, artifacts, artifactSetHash);
     }
 
     private static RunSnapshot readRun(Path directory, PlanArtifact expectedPlan)
@@ -341,14 +357,13 @@ public final class TargetFreeHeldOutContainerReproductionVerifier {
         }
     }
 
-    private static void requireExternalImages(Path dockerfile)
+    static void requireExternalImages(Path dockerfile)
             throws IOException {
         List<String> external = new ArrayList<>();
         Set<String> aliases = new HashSet<>();
         for (String line : Files.readAllLines(
                 dockerfile, StandardCharsets.UTF_8)) {
-            if (!line.stripLeading().regionMatches(
-                    true, 0, "FROM ", 0, 5)) {
+            if (!FROM_INSTRUCTION.matcher(line).find()) {
                 continue;
             }
             Matcher matcher = FROM.matcher(line);

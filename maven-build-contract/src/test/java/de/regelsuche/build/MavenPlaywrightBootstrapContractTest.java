@@ -3,11 +3,13 @@ package de.regelsuche.build;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.List;
 import org.junit.jupiter.api.Test;
 
 class MavenPlaywrightBootstrapContractTest {
@@ -63,6 +65,40 @@ class MavenPlaywrightBootstrapContractTest {
             "./gradlew --no-daemon :app:installPlaywrightHostDependencies "
                 + "--console=plain"),
         "CI must not compile the main reactor merely to install host libraries");
+  }
+
+  @Test
+  void mavenPinsTheBrowserImageBeforeContainerStartup() throws Exception {
+    Path root = repositoryRoot();
+    var parent = MavenVersionTestSupport.model(root.resolve("pom.xml"));
+    var browser = MavenVersionTestSupport.model(root.resolve("regelsuche-browser-tests/pom.xml"));
+    var failsafe = MavenVersionTestSupport.plugin(browser, "org.apache.maven.plugins:maven-failsafe-plugin");
+    var config = MavenPomTestSupport.directChild(failsafe, "configuration");
+    var properties = MavenPomTestSupport.directChild(config, "systemPropertyVariables");
+    assertEquals(List.of("${playwright.image}"),
+        MavenPomTestSupport.directChildTexts(properties, "regelsuche.browser.image"));
+    String image = new ObjectMapper().readTree(root.resolve(
+        "app/src/e2eTest/resources/screenshots/visual-regression-policy.json").toFile())
+        .required("environment").required("containerImage").textValue();
+    var declared = MavenPomTestSupport.directChildTexts(
+        MavenPomTestSupport.directChild(parent, "properties"), "playwright.image");
+    String version = MavenVersionTestSupport.property(parent, "playwright.version");
+    requireBinding(declared, version, image);
+    assertThrows(AssertionError.class, () -> requireBinding(List.of(), version, image));
+    assertThrows(AssertionError.class, () -> requireBinding(
+        List.of(declared.getFirst(), declared.getFirst()), version, image));
+    assertThrows(AssertionError.class, () -> requireBinding(List.of(image), version, image));
+    assertThrows(AssertionError.class, () -> requireBinding(declared, version, image.substring(0, image.length() - 1)
+        + (image.endsWith("0") ? "1" : "0")));
+  }
+
+  private static void requireBinding(List<String> declared, String version, String image) {
+    String prefix = "mcr.microsoft.com/playwright/java:v" + version + "-noble@sha256:";
+    assertTrue(image.startsWith(prefix));
+    String digest = image.substring(prefix.length());
+    assertTrue(digest.matches("[0-9a-f]{64}"));
+    assertEquals(List.of(
+        "mcr.microsoft.com/playwright/java:v${playwright.version}-noble@sha256:" + digest), declared);
   }
 
   private static int occurrences(String text, String value) {

@@ -19,6 +19,7 @@
 /docs/schemas/regelsuche-independent-reproduction-artifact-v1.schema.json text eol=lf
 /docs/schemas/regelsuche-independent-reproduction-receipt-v1.schema.json text eol=lf
 /docs/schemas/regelsuche-target-free-held-out-container-reproduction-v1.schema.json text eol=lf
+/docs/schemas/regelsuche-target-free-held-out-container-reproduction-v2.schema.json text eol=lf
 
 # Frozen polynomial study resources are byte-bound and must stay LF-normalized
 /regelsuche-experiments/src/main/resources/de/regelsuche/benchmark/polynomial/*.json text eol=lf
@@ -49,6 +50,9 @@
 /docs/schemas/regelsuche-independent-reproduction-receipt-v3.schema.json text eol=lf
 /reproduction/environments/v4/Dockerfile.reproduction text eol=lf
 /reproduction/environments/v4/environment.json text eol=lf
+# The fixture retains Git blob bytes, including the LF batch file.
+/reproduction/environments/v4/wrapper-fixture/** -text
+/reproduction/environments/v4/dispatch-fixture/settings.gradle.v4 -text
 /docs/schemas/regelsuche-independent-reproduction-artifact-v4.schema.json text eol=lf
 /docs/schemas/regelsuche-independent-reproduction-receipt-v4.schema.json text eol=lf
 /reproduction/environments/v5/Dockerfile.reproduction text eol=lf
@@ -93,3 +97,4 @@
 /research/benchmarks/backblaze-packed-parity/amortization/factors/phases/data/check.json linguist-generated=true
 /research/benchmarks/regex/iterations.csv linguist-generated=true
 /research/benchmarks/backblaze-packed-parity/discovery/tune/lifetime/data/*.csv linguist-generated=true
+/research/benchmarks/backblaze-packed-parity/discovery/tune/lifetime/field/*.csv linguist-generated=true

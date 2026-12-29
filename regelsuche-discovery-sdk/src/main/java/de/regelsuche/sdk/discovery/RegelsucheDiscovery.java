@@ -44,6 +44,7 @@ import de.regelsuche.math.algorithms.scientific.RobustEquationFit;
 import de.regelsuche.math.algorithms.scientific.TransientEquationFit;
 import de.regelsuche.math.algorithms.scientific.SensorLag;
 import de.regelsuche.math.algorithms.scientific.ScientificFormula;
+import de.regelsuche.math.algorithms.scientific.ScientificSearch;
 import de.regelsuche.math.algorithms.scientific.ScientificNativeProgram;
 import de.regelsuche.math.algorithms.scientific.EquationSearchResult;
 import de.regelsuche.math.algorithms.scientific.EquationSearchRun;
@@ -88,6 +89,11 @@ public final class RegelsucheDiscovery {
     public static final int SCIENTIFIC_API_REVISION = 2;
 
     private RegelsucheDiscovery() {
+    }
+
+    /** Profile-based numerical discovery, including the shared activation and deadline controls. */
+    public static ScientificSearch.Builder equations() {
+        return ScientificSearch.builder();
     }
 
     /** Bounded scalar integration with one or two independent integration constants. */
@@ -747,12 +753,20 @@ public final class RegelsucheDiscovery {
      * Adds competing hypotheses of the form ±sqrt(f) and ±f² for sparse additive f. The nonzero
      * fit targets must share a sign. At most two additional additive searches are performed.
      * The same validation folds compare all hypotheses in the original target units.
+     * @deprecated Use {@link #equations()} with {@code enable(SearchCapability.OUTPUT_POWERS)}
+     * and {@code build().discover(measurements, targets).run().result()}.
      */
+    @Deprecated(since = "0.5.6", forRemoval = false)
     public static EquationSearchResult discoverEquationsWithOutputPowers(double[][] measurements, double[] targets) {
         return ScientificEquationDiscovery.discoverWithOutputPowers(measurements, targets);
     }
 
-    /** Searches the additional output powers with whole-series holdouts. At least three series are required. */
+    /**
+     * Searches the additional output powers with whole-series holdouts. At least three series are required.
+     * @deprecated Use {@link #equations()} with {@code enable(SearchCapability.OUTPUT_POWERS)}
+     * and {@code build().discover(measurements, targets, seriesIds).run().result()}.
+     */
+    @Deprecated(since = "0.5.6", forRemoval = false)
     public static EquationSearchResult discoverEquationsWithOutputPowers(double[][] measurements, double[] targets,
                                                                         long[] seriesIds) {
         return ScientificEquationDiscovery.discoverWithOutputPowers(measurements, targets, seriesIds);

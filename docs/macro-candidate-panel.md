@@ -13,7 +13,7 @@ candidate after held-out outcomes are visible.
 ## Authoritative command
 
 ```bash
-./gradlew verifyMacroCandidatePanel
+mvn -B -ntp -Pfull,web-workbench-image,autopilot-container verify
 ```
 
 The repository-owned lifecycle:
@@ -101,15 +101,10 @@ future preregistered selection study, but not this frozen evaluation.
 ## Retained artifacts
 
 ```text
-build/reports/macro-candidate-panel/
-  first/
-    raw-panel.json
-    macro-candidate-panel.json
-  second/
-    raw-panel.json
-    macro-candidate-panel.json
-  verification/
-    verification.json
+regelsuche-quality-aggregate/target/reports/macro-protocols/
+  macro-candidate-panel-first.json
+  macro-candidate-panel-second.json
+  macro-candidate-panel.json
 ```
 
 ## Claim boundary
