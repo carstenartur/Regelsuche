@@ -39,20 +39,6 @@ class MavenGradleHostRuntimeInventoryContractTest {
           "validation_private=$(python3 -c \\",
           "final_test_private=$(python3 -c \\",
           "exec ./gradlew \\"
-      )),
-      Map.entry("scripts/verify-python-client.sh", List.of(
-          "task_reports=\"$task_root/build/reports/python-client\"",
-          "task_work_root=\"$task_root/build/tmp/python-client-validation\"",
-          "python3 -m venv \"$task_work/build-venv\"",
-          "\"$task_work/build-venv/bin/python\" -m pip wheel \"$task_root/python\" --no-deps --wheel-dir \"$task_work/wheels\" > \"$task_reports/build.log\" 2>&1",
-          "python3 -m venv \"$task_work/venv\"",
-          "\"$task_work/venv/bin/python\" -m pip install --no-index \"${task_wheels[0]}\" > \"$task_reports/install.log\" 2>&1",
-          "\"$task_work/venv/bin/python\" -m unittest discover -s \"$task_root/python/tests\" -v > \"$task_reports/unit.log\" 2>&1",
-          "\"$task_work/venv/bin/python\" -m regelsuche verify \"$task_root/docs/examples/linear-solution.json\" > \"$task_reports/offline.json\"",
-          "task_distribution=\"$(python3 - \"$task_root\" \"$task_work\" <<'PY'",
-          "REGELSUCHE_TEST_LAUNCHER=\"$task_distribution/bin/regelsuche\" \"$task_work/venv/bin/python\" \"$task_root/python/tests/live_client.py\" > \"$task_reports/live.json\"",
-          "\"$task_work/venv/bin/python\" -m regelsuche verify \"$task_reports/java-example.json\" > \"$task_reports/java-example-verification.json\"",
-          "printf '%s\\n' 'Python wheel, offline proof, live Java server and external Java example verified.'"
       ))
   );
 
@@ -91,8 +77,8 @@ class MavenGradleHostRuntimeInventoryContractTest {
     assertThrows(AssertionError.class,
         () -> rejectNewRuntimeLines(retired, "exec ./gradlew --no-daemon verifyComparativeBenchmarks \"$@\"",
             RETAINED_SCRIPT_WRAPPER_LINES));
-    String script = "scripts/verify-python-client.sh";
-    String retained = "python3 -m venv \"$task_work/venv\"";
+    String script = "scripts/freeze-flagship-rewrite-program.sh";
+    String retained = "exec ./gradlew \\";
     rejectNewRuntimeLines(script, retained, RETAINED_SCRIPT_WRAPPER_LINES);
     assertThrows(AssertionError.class,
         () -> rejectNewRuntimeLines(script, retained + "\n" + retained,
@@ -120,6 +106,23 @@ class MavenGradleHostRuntimeInventoryContractTest {
     assertTrue(script.stripTrailing().endsWith("exec mvn -B -ntp -Pfull verify"));
     assertTrue(!script.contains("./gradlew"));
     assertTrue(!script.contains("\"$@\""));
+  }
+
+  @Test
+  void pythonClientWrapperDelegatesWithoutHostInterpreterExceptions() throws IOException {
+    Path root = MavenPomTestSupport.repositoryRoot();
+    String script = "scripts/verify-python-client.sh";
+    assertTrue(Files.mismatch(root.resolve(script),
+        root.resolve("scripts/run-comparative-benchmarks-verification.sh")) == -1L,
+        "Python client verification must delegate to the full Maven lifecycle");
+    assertTrue(!RETAINED_SCRIPT_WRAPPER_LINES.containsKey(script));
+    for (String line : List.of(
+        "python3 -m venv \"$task_work/venv\"",
+        "\"$task_work/venv/bin/python\" -m unittest discover -s \"$task_root/python/tests\" -v > \"$task_reports/unit.log\" 2>&1",
+        "python3 -m pip wheel python/")) {
+      assertThrows(AssertionError.class,
+          () -> rejectNewRuntimeLines(script, line, RETAINED_SCRIPT_WRAPPER_LINES));
+    }
   }
 
   @Test
