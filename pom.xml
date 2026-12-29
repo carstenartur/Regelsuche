@@ -67,6 +67,7 @@
     <maven.maximum.exclusive.version>4.0.0</maven.maximum.exclusive.version>
     <aiKnowledge.jdt.version>3.48.0</aiKnowledge.jdt.version>
     <playwright.version>1.66.1</playwright.version>
+    <playwright.image>mcr.microsoft.com/playwright/java:v${playwright.version}-noble@sha256:686a7283447dccbd9d93b344c159eb70feb9ae6dc7fd773abaa8437035a721ae</playwright.image>
     <jmh.version>1.37</jmh.version>
     <!-- Application regression measurements retain the runtime named by their frozen policy. -->
     <jmh.regression.version>1.36</jmh.regression.version>

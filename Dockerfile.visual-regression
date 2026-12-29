@@ -1,4 +1,4 @@
-# Retained pin descriptor for container-image policy, Dependabot and quality evidence.
+# Dependabot mirror of the Maven Playwright image, checked by the Dockerfile inventory.
 # BrowserSuiteContainerIT uses the same pinned runtime directly; this legacy
 # Docker entry point must not produce a reduced or successful qualification.
 FROM mcr.microsoft.com/playwright/java:v1.66.1-noble@sha256:686a7283447dccbd9d93b344c159eb70feb9ae6dc7fd773abaa8437035a721ae

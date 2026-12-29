@@ -215,7 +215,7 @@ class QualityAcceptanceCollectionTest {
         assemble();
         Path checkout = Path.of("..").toAbsolutePath();
         String policyPath = "config/quality/container-image-policy.json";
-        List<String> authorities = List.of(policyPath,
+        List<String> authorities = List.of(policyPath, "pom.xml", "regelsuche-browser-tests/pom.xml",
             "regelsuche-browser-tests/src/test/java/de/regelsuche/browser/BrowserSuiteContainerIT.java",
             "app/src/e2eTest/java/de/regelsuche/e2e/VisualRegressionContractTest.java");
         for (String relative : authorities) {
@@ -223,6 +223,7 @@ class QualityAcceptanceCollectionTest {
             Files.createDirectories(destination.getParent());
             Files.copy(checkout.resolve(relative), destination, StandardCopyOption.REPLACE_EXISTING);
         }
+        Files.deleteIfExists(root.resolve("Dockerfile.visual-regression"));
         Path validOutput = Path.of("build/reports/quality/visual-authority-valid");
         var valid = QualityAcceptanceCollection.collect(root, validOutput, identity());
         for (String relative : authorities) {
@@ -235,6 +236,16 @@ class QualityAcceptanceCollectionTest {
                 relative.equals(row.required("path").asText())));
         }
 
+        assertFalse(valid.required("sections").required("visual").required("supportFiles").valueStream()
+            .anyMatch(node -> "Dockerfile.visual-regression".equals(node.asText())));
+        Path browserPom = root.resolve("regelsuche-browser-tests/pom.xml");
+        Files.delete(browserPom);
+        var incomplete = QualityAcceptanceCollection.collect(root,
+            Path.of("build/reports/quality/visual-authority-no-browser-pom"), identity());
+        assertTrue(incomplete.required("problems").valueStream().anyMatch(row ->
+            "visual".equals(row.required("section").asText()) &&
+            "regelsuche-browser-tests/pom.xml".equals(row.required("path").asText())));
+        Files.copy(checkout.resolve("regelsuche-browser-tests/pom.xml"), browserPom);
         Path policyFile = root.resolve(policyPath);
         var original = (ObjectNode) JSON.readTree(policyFile.toFile());
         var wrongSchema = original.deepCopy().put("schema", "unsupported");
