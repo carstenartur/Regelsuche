@@ -1,0 +1,225 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../../jacoco-resources/report.gif" type="image/gif"/><title>SubtreeJoin.java</title><link rel="stylesheet" href="../../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../../index.html" class="el_report">Regelsuche Coverage</a> &gt; <a href="../index.html" class="el_bundle">regelsuche-math-algorithms</a> &gt; <a href="index.source.html" class="el_package">de.regelsuche.math.algorithms.scientific</a> &gt; <span class="el_source">SubtreeJoin.java</span></div><h1>SubtreeJoin.java</h1><pre class="source lang-java linenums">package de.regelsuche.math.algorithms.scientific;
+
+import de.regelsuche.ast.Expr;
+import de.regelsuche.ast.FunctionExpr;
+import java.util.ArrayList;
+import java.util.List;
+import static de.regelsuche.math.algorithms.scientific.ScientificFormula.*;
+
+/** Grow both operands independently. Fingerprints nominate matches, never certify them. */
+final class SubtreeJoin {
+<span class="fc" id="L11">    private static final Op[] BINARY={Op.ADD,Op.SUBTRACT,Op.MULTIPLY,Op.DIVIDE};</span>
+<span class="fc" id="L12">    private static final Op[] UNARY={Op.SQRT,Op.LOG,Op.EXP,Op.SIN,Op.COS};</span>
+    private static final int MAX_TERMS=3600;
+    private final EquationCandidateContext context;
+    private final EquationSearchDeadline deadline;
+    private final double[][] x;
+    private final double[] y;
+    private final long limit;
+    private long spent;
+    private boolean done;
+<span class="fc" id="L21">    private final List&lt;SampledTerm&gt; terms=new ArrayList&lt;&gt;();</span>
+<span class="fc" id="L22">    private final SignatureIndex&lt;SampledTerm&gt; index=new SignatureIndex&lt;&gt;();</span>
+<span class="fc" id="L23">    private final ScientificFormula one=literal(1);</span>
+
+<span class="fc" id="L25">    SubtreeJoin(EquationCandidateContext context,long limit,EquationSearchDeadline deadline) {</span>
+<span class="fc" id="L26">        this.context=context;</span>
+<span class="fc" id="L27">        this.limit=limit;</span>
+<span class="fc" id="L28">        this.deadline=deadline;</span>
+<span class="fc" id="L29">        x=context.measurements();</span>
+<span class="fc" id="L30">        y=context.targets();</span>
+<span class="fc" id="L31">    }</span>
+
+<span class="fc" id="L33">    long spent() { return spent; }</span>
+
+    private boolean charge(long cost) {
+<span class="fc bfc" id="L36" title="All 6 branches covered.">        if (done || cost&gt;limit-spent || deadline.stopRequested()) {</span>
+<span class="fc" id="L37">            done=true;</span>
+<span class="fc" id="L38">            return false;</span>
+        }
+<span class="fc" id="L40">        spent+=cost;</span>
+<span class="fc" id="L41">        return true;</span>
+    }
+
+    // Logarithmic bins via ordered magnitude bits. Probe neighbours for rounding at bin edges.
+    private static long key(double v) {
+<span class="fc" id="L46">        return Double.doubleToLongBits(v)&gt;&gt;32;</span>
+    }
+
+    private static boolean close(double a,double b) {
+<span class="pc bpc" id="L50" title="1 of 4 branches missed.">        return Double.isFinite(b) &amp;&amp; Math.abs(a-b)&lt;=1e-8*Math.abs(a)+1e-280;</span>
+    }
+
+    private void add(SampledTerm f) {
+<span class="fc bfc" id="L54" title="All 4 branches covered.">        if (terms.size()&gt;=MAX_TERMS || !charge(24L+3L*f.nodes)) return;</span>
+<span class="fc" id="L55">        double a=f.a,b=f.b,c=f.c;</span>
+<span class="fc bfc" id="L56" title="All 6 branches covered.">        if (!Double.isFinite(a) || !Double.isFinite(b) || !Double.isFinite(c)) return;</span>
+<span class="fc" id="L57">        var bucket=index.bucket(key(a));</span>
+<span class="pc bpc" id="L58" title="1 of 2 branches missed.">        if (bucket.size()&gt;=24) return;</span>
+<span class="fc bfc" id="L59" title="All 2 branches covered.">        for (var t:bucket) {</span>
+<span class="pc bpc" id="L60" title="1 of 2 branches missed.">            if (!charge(4)) return;</span>
+<span class="fc bfc" id="L61" title="All 6 branches covered.">            if (t.a==a &amp;&amp; t.b==b &amp;&amp; t.c==c) return;</span>
+<span class="fc" id="L62">        }</span>
+<span class="fc" id="L63">        var term=f;</span>
+<span class="fc" id="L64">        terms.add(term);</span>
+<span class="fc" id="L65">        bucket.add(term);</span>
+<span class="fc" id="L66">    }</span>
+
+    private void unary(SampledTerm a) {
+<span class="fc bfc" id="L69" title="All 2 branches covered.">        for (var op:UNARY) add(new SampledTerm(a,op,null));</span>
+<span class="fc" id="L70">        add(new SampledTerm(terms.get(0),Op.DIVIDE,a));</span>
+<span class="fc" id="L71">        add(new SampledTerm(a,Op.MULTIPLY,a));</span>
+<span class="fc" id="L72">        add(new SampledTerm(new SampledTerm(literal(-1),x),Op.MULTIPLY,a));</span>
+<span class="fc" id="L73">    }</span>
+
+    private void binary(SampledTerm a,SampledTerm b) {
+<span class="fc bfc" id="L76" title="All 2 branches covered.">        for (var op:BINARY) add(new SampledTerm(a,op,b));</span>
+<span class="fc" id="L77">    }</span>
+
+    ScientificFormula search() {
+<span class="pc bpc" id="L80" title="1 of 4 branches missed.">        if (y.length&lt;10 || !charge(10L*y.length)) return null;</span>
+<span class="pc bpc" id="L81" title="3 of 4 branches missed.">        if (y[0]==y[1] &amp;&amp; y[1]==y[2]) return null;</span>
+        // Leave discrete responses to the existing exact searches. Floating
+        // affine refits can perturb otherwise exact integer identities.
+<span class="fc" id="L84">        boolean integral=true;</span>
+<span class="fc bfc" id="L85" title="All 4 branches covered.">        for (double value:y) integral &amp;= value==Math.rint(value);</span>
+<span class="fc bfc" id="L86" title="All 2 branches covered.">        if (integral) return null;</span>
+<span class="fc" id="L87">        add(new SampledTerm(one,x));</span>
+<span class="fc bfc" id="L88" title="All 2 branches covered.">        for (int j=0;j&lt;x[0].length;j++) add(new SampledTerm(input(j),x));</span>
+<span class="fc" id="L89">        int leaves=terms.size();</span>
+<span class="pc bpc" id="L90" title="1 of 4 branches missed.">        for (int i=1;i&lt;leaves &amp;&amp; !done;i++) unary(terms.get(i));</span>
+<span class="fc" id="L91">        int simple=terms.size();</span>
+<span class="fc bfc" id="L92" title="All 4 branches covered.">        for (int i=0;i&lt;simple &amp;&amp; !done;i++) {</span>
+<span class="fc" id="L93">            var a=terms.get(i);</span>
+<span class="fc bfc" id="L94" title="All 2 branches covered.">            if (i&gt;=leaves) unary(a);</span>
+<span class="pc bpc" id="L95" title="1 of 6 branches missed.">            for (int j=0;j&lt;simple &amp;&amp; !done &amp;&amp; terms.size()&lt;MAX_TERMS;j++) binary(a,terms.get(j));</span>
+        }
+<span class="fc" id="L97">        int pairs=terms.size();</span>
+<span class="fc bfc" id="L98" title="All 6 branches covered.">        for (int i=simple;i&lt;pairs &amp;&amp; !done &amp;&amp; terms.size()&lt;MAX_TERMS;i++) unary(terms.get(i));</span>
+<span class="fc" id="L99">        return matchTerms();</span>
+    }
+
+    private ScientificFormula matchTerms() {
+<span class="fc bfc" id="L103" title="All 2 branches covered.">        for (var outer:Outer.values()) {</span>
+<span class="fc bfc" id="L104" title="All 2 branches covered.">            if (!charge(32)) break;</span>
+<span class="fc" id="L105">            double a=outer.invert(y[0]),b=outer.invert(y[1]),c=outer.invert(y[2]);</span>
+<span class="pc bpc" id="L106" title="1 of 6 branches missed.">            if (!Double.isFinite(a) || !Double.isFinite(b) || !Double.isFinite(c)) continue;</span>
+<span class="fc bfc" id="L107" title="All 4 branches covered.">            for (var t:terms) for (var op:Join.ALL) {</span>
+<span class="pc bpc" id="L108" title="1 of 2 branches missed.">                if (!charge(22)) return null;</span>
+<span class="fc" id="L109">                double u=op.solve(a,t.a),v=op.solve(b,t.b),w=op.solve(c,t.c);</span>
+<span class="fc bfc" id="L110" title="All 2 branches covered.">                if (!Double.isFinite(u)) continue;</span>
+<span class="fc" id="L111">                var f=lookup(outer,op,t,u,v,w);</span>
+<span class="fc bfc" id="L112" title="All 2 branches covered.">                if (f!=null) return eligible(f);</span>
+<span class="pc bpc" id="L113" title="1 of 2 branches missed.">                if (done) return null;</span>
+            }
+        }
+<span class="fc" id="L116">        return null;</span>
+    }
+
+    // The existing power-law search handles monomials. Rewriting fractional
+    // powers into nested radicals can introduce extra sign assumptions.
+    static boolean monomial(Expr tree) {
+<span class="fc bfc" id="L122" title="All 4 branches covered.">        if (!(tree instanceof FunctionExpr f) || ScientificFormula.isLiteral(f)) return true;</span>
+<span class="fc bfc" id="L123" title="All 2 branches covered.">        return switch (ScientificFormula.operation(f)) {</span>
+<span class="fc" id="L124">            case MULTIPLY, DIVIDE, SQRT -&gt; f.arguments().stream().allMatch(SubtreeJoin::monomial);</span>
+<span class="fc" id="L125">            default -&gt; false;</span>
+        };
+    }
+
+    // log(exp(a)*b) and log(b/exp(a)) can overflow or underflow
+    // before the logarithm restores the scale. Prefer direct additive laws.
+    static boolean riskyLog(Expr tree) {
+<span class="fc bfc" id="L132" title="All 4 branches covered.">        if (!(tree instanceof FunctionExpr f) || ScientificFormula.isLiteral(f)) return false;</span>
+<span class="fc bfc" id="L133" title="All 4 branches covered.">        if (ScientificFormula.operation(f)==ScientificFormula.Op.LOG &amp;&amp; exponentialFactor(f.argument())) return true;</span>
+<span class="fc" id="L134">        return f.arguments().stream().anyMatch(SubtreeJoin::riskyLog);</span>
+    }
+
+    private static boolean exponentialFactor(Expr tree) {
+<span class="fc bfc" id="L138" title="All 4 branches covered.">        if (!(tree instanceof FunctionExpr f) || ScientificFormula.isLiteral(f)) return false;</span>
+<span class="fc bfc" id="L139" title="All 3 branches covered.">        return switch (ScientificFormula.operation(f)) {</span>
+<span class="fc" id="L140">            case EXP -&gt; true;</span>
+<span class="fc" id="L141">            case MULTIPLY, DIVIDE -&gt; f.arguments().stream().anyMatch(SubtreeJoin::exponentialFactor);</span>
+<span class="fc" id="L142">            default -&gt; false;</span>
+        };
+    }
+
+    private boolean matches(ScientificFormula f) {
+<span class="pc bpc" id="L147" title="1 of 2 branches missed.">        if (!FormulaTreeOps.withinBounds(f,x[0].length,context.budget())) return false;</span>
+<span class="fc" id="L148">        int cost=FormulaTreeOps.nodes(f.tree())+6;</span>
+<span class="fc bfc" id="L149" title="All 2 branches covered.">        for (int i=0;i&lt;y.length;i++) {</span>
+<span class="pc bpc" id="L150" title="1 of 2 branches missed.">            if (!charge(cost)) return false;</span>
+<span class="fc" id="L151">            double value=f.applyAsDouble(x[i]);</span>
+<span class="fc bfc" id="L152" title="All 4 branches covered.">            if (!Double.isFinite(value) || Math.abs(value-y[i])&gt;1e-11*Math.abs(y[i])+1e-300) return false;</span>
+        }
+<span class="fc" id="L154">        return true;</span>
+    }
+
+<span class="fc" id="L157">    private enum Join {</span>
+<span class="fc" id="L158">        DIVIDE, ADD, SUBTRACT, MULTIPLY;</span>
+<span class="fc" id="L159">        static final Join[] ALL=values();</span>
+        double solve(double y,double right) {
+<span class="fc bfc" id="L161" title="All 4 branches covered.">            return switch (this) {</span>
+<span class="fc" id="L162">                case DIVIDE -&gt; y*right;</span>
+<span class="fc" id="L163">                case ADD -&gt; y-right;</span>
+<span class="fc" id="L164">                case SUBTRACT -&gt; y+right;</span>
+<span class="fc" id="L165">                case MULTIPLY -&gt; y/right;</span>
+            };
+        }
+        ScientificFormula combine(ScientificFormula left,ScientificFormula right) {
+<span class="pc bpc" id="L169" title="1 of 4 branches missed.">            return switch (this) {</span>
+<span class="fc" id="L170">                case DIVIDE -&gt; left.divide(right);</span>
+<span class="fc" id="L171">                case ADD -&gt; left.add(right);</span>
+<span class="nc" id="L172">                case SUBTRACT -&gt; left.subtract(right);</span>
+<span class="fc" id="L173">                case MULTIPLY -&gt; left.multiply(right);</span>
+            };
+        }
+    }
+
+<span class="fc" id="L178">    private enum Outer {</span>
+<span class="fc" id="L179">        DIRECT, SQRT, EXP, LOG, SIN, COS, NEGATIVE_ROOT;</span>
+        double invert(double v) {
+<span class="fc bfc" id="L181" title="All 7 branches covered.">            return switch (this) {</span>
+<span class="fc" id="L182">                case DIRECT -&gt; v;</span>
+<span class="fc bfc" id="L183" title="All 2 branches covered.">                case SQRT -&gt; v&lt;0 ? Double.NaN : v*v;</span>
+<span class="fc bfc" id="L184" title="All 2 branches covered.">                case NEGATIVE_ROOT -&gt; v&gt;0 ? Double.NaN : v*v;</span>
+<span class="fc" id="L185">                case EXP -&gt; Math.log(v);</span>
+<span class="fc" id="L186">                case LOG -&gt; Math.exp(v);</span>
+<span class="fc" id="L187">                case SIN -&gt; Math.asin(v);</span>
+<span class="fc" id="L188">                case COS -&gt; Math.acos(v);</span>
+            };
+        }
+        ScientificFormula wrap(ScientificFormula f) {
+<span class="pc bpc" id="L192" title="5 of 7 branches missed.">            return switch (this) {</span>
+<span class="fc" id="L193">                case DIRECT -&gt; f;</span>
+<span class="nc" id="L194">                case SQRT -&gt; f.sqrt();</span>
+<span class="nc" id="L195">                case NEGATIVE_ROOT -&gt; literal(-1).multiply(f.sqrt());</span>
+<span class="nc" id="L196">                case EXP -&gt; f.exp();</span>
+<span class="fc" id="L197">                case LOG -&gt; f.log();</span>
+<span class="nc" id="L198">                case SIN -&gt; f.sin();</span>
+<span class="nc" id="L199">                case COS -&gt; f.cos();</span>
+            };
+        }
+    }
+
+    private ScientificFormula lookup(Outer outer,Join op,SampledTerm t,double u,double v,double w) {
+<span class="fc" id="L205">        long center=key(u);</span>
+<span class="fc bfc" id="L206" title="All 2 branches covered.">        if (!index.mayContainNeighbour(center)) return null;</span>
+<span class="fc bfc" id="L207" title="All 2 branches covered.">        for (long k=center-1;k&lt;=center+1;k++) {</span>
+<span class="fc" id="L208">            var bucket=index.get(k);</span>
+<span class="fc bfc" id="L209" title="All 2 branches covered.">            if (bucket==null) continue;</span>
+<span class="fc bfc" id="L210" title="All 2 branches covered.">            for (var other:bucket) {</span>
+<span class="pc bpc" id="L211" title="1 of 2 branches missed.">                if (!charge(12)) return null;</span>
+<span class="pc bpc" id="L212" title="1 of 6 branches missed.">                if (!close(other.a,u) || !close(other.b,v) || !close(other.c,w)) continue;</span>
+<span class="fc" id="L213">                var f=outer.wrap(op.combine(other.build(),t.build()));</span>
+<span class="fc bfc" id="L214" title="All 2 branches covered.">                if (matches(f)) return f;</span>
+<span class="pc bpc" id="L215" title="1 of 2 branches missed.">                if (done) return null;</span>
+<span class="fc" id="L216">            }</span>
+        }
+<span class="fc" id="L218">        return null;</span>
+    }
+
+    private static ScientificFormula eligible(ScientificFormula f) {
+<span class="pc bpc" id="L222" title="1 of 4 branches missed.">        return monomial(f.tree()) || riskyLog(f.tree()) ? null : f;</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

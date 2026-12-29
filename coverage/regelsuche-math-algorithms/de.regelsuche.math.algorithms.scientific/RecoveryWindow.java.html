@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../../jacoco-resources/report.gif" type="image/gif"/><title>RecoveryWindow.java</title><link rel="stylesheet" href="../../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../../index.html" class="el_report">Regelsuche Coverage</a> &gt; <a href="../index.html" class="el_bundle">regelsuche-math-algorithms</a> &gt; <a href="index.source.html" class="el_package">de.regelsuche.math.algorithms.scientific</a> &gt; <span class="el_source">RecoveryWindow.java</span></div><h1>RecoveryWindow.java</h1><pre class="source lang-java linenums">package de.regelsuche.math.algorithms.scientific;
+
+import java.util.List;
+import java.util.function.LongSupplier;
+
+/** One single-threaded, non-transferable time window. Preserve the incumbent on timeout. */
+public final class RecoveryWindow {
+    private RecoveryWindow() {}
+<span class="fc" id="L9">    public record Result(ScientificFormula choice, String source, long elapsed, long ready) {}</span>
+
+    /** Only fitting observations may be passed here. Null choice means retain the old ranking. */
+    public static Result allocate(double[][] x, double[] y, List&lt;ScientificFormula&gt; archive,
+                                  double[] incumbent, long allowance, LongSupplier clock) {
+<span class="fc" id="L14">        return allocate(x,y,archive,incumbent,allowance,clock,null);</span>
+    }
+
+    static Result allocate(double[][] x, double[] y, List&lt;ScientificFormula&gt; archive,
+                           double[] incumbent, long allowance, LongSupplier clock,
+                           BudgetedReconstruction.Path omitted) {
+<span class="pc bpc" id="L20" title="2 of 4 branches missed.">        if (allowance &lt; 0 || incumbent.length != y.length) throw new IllegalArgumentException(&quot;window&quot;);</span>
+<span class="fc" id="L21">        long start = clock.getAsLong();</span>
+<span class="pc bpc" id="L22" title="1 of 2 branches missed.">        if (allowance &lt; 50_000) return new Result(null,&quot;keep&quot;,0,0);</span>
+<span class="fc" id="L23">        long end = Math.addExact(start,allowance);</span>
+<span class="fc" id="L24">        double loss = 0, mean = 0, total = 0;</span>
+<span class="fc bfc" id="L25" title="All 2 branches covered.">        for (int i = 0; i &lt; y.length; i++) {</span>
+<span class="fc" id="L26">            double e = incumbent[i]-y[i];</span>
+<span class="fc" id="L27">            loss += e*e;</span>
+<span class="fc" id="L28">            double d = y[i]-mean;</span>
+<span class="fc" id="L29">            mean += d/(i+1);</span>
+<span class="fc" id="L30">            total += d*(y[i]-mean);</span>
+        }
+<span class="pc bpc" id="L32" title="1 of 2 branches missed.">        if (!Double.isFinite(loss)) loss = Double.POSITIVE_INFINITY;</span>
+<span class="fc" id="L33">        ScientificFormula saved = null;</span>
+<span class="fc" id="L34">        long ready = 0;</span>
+<span class="fc" id="L35">        String source = &quot;keep&quot;;</span>
+<span class="fc bfc" id="L36" title="All 2 branches covered.">        for (var f : archive) {</span>
+<span class="pc bpc" id="L37" title="2 of 4 branches missed.">            if (clock.getAsLong() &gt;= end || Thread.currentThread().isInterrupted()) break;</span>
+<span class="fc" id="L38">            double error = 0;</span>
+<span class="fc bfc" id="L39" title="All 2 branches covered.">            for (int i = 0; i &lt; x.length; i++) {</span>
+<span class="fc" id="L40">                double d = f.applyAsDouble(x[i])-y[i];</span>
+<span class="fc" id="L41">                error += d*d;</span>
+            }
+<span class="fc" id="L43">            long now = clock.getAsLong();</span>
+<span class="pc bpc" id="L44" title="1 of 6 branches missed.">            if (now &lt; end &amp;&amp; error &lt; loss &amp;&amp; error &lt;= 1e-24*total) {</span>
+<span class="fc" id="L45">                saved = f;</span>
+<span class="fc" id="L46">                ready = now-start;</span>
+<span class="fc" id="L47">                source = &quot;restore&quot;;</span>
+<span class="fc" id="L48">                loss = error;</span>
+            }
+<span class="fc" id="L50">        }</span>
+<span class="fc bfc" id="L51" title="All 4 branches covered.">        if (loss &gt; 1e-24*total &amp;&amp; clock.getAsLong() &lt; end) {</span>
+            // Reserve a small part of the window for final confirmation.
+<span class="fc" id="L53">            var result = BudgetedReconstruction.search(x,y,clock,end-Math.min(100_000,allowance/10),omitted);</span>
+<span class="pc bpc" id="L54" title="1 of 2 branches missed.">            if (result.isPresent()) {</span>
+<span class="fc" id="L55">                var p = result.get();</span>
+<span class="fc" id="L56">                double error = 0;</span>
+<span class="fc bfc" id="L57" title="All 2 branches covered.">                for (int i = 0; i &lt; x.length; i++) {</span>
+<span class="fc" id="L58">                    double d = p.formula().applyAsDouble(x[i])-y[i];</span>
+<span class="fc" id="L59">                    error += d*d;</span>
+                }
+<span class="fc" id="L61">                long now = clock.getAsLong();</span>
+<span class="pc bpc" id="L62" title="3 of 8 branches missed.">                if (now &lt; end &amp;&amp; error &lt; loss &amp;&amp; (error &lt; 1e-20*total || error &lt; 0.9*loss)) {</span>
+<span class="fc" id="L63">                    saved = p.formula();</span>
+<span class="fc" id="L64">                    source = p.path().name();</span>
+<span class="fc" id="L65">                    ready = now-start;</span>
+                }
+            }
+        }
+<span class="fc" id="L69">        return new Result(saved,source,clock.getAsLong()-start,ready);</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

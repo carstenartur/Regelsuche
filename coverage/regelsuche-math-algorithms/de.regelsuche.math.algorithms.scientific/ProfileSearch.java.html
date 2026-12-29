@@ -1,0 +1,365 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../../jacoco-resources/report.gif" type="image/gif"/><title>ProfileSearch.java</title><link rel="stylesheet" href="../../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../../index.html" class="el_report">Regelsuche Coverage</a> &gt; <a href="../index.html" class="el_bundle">regelsuche-math-algorithms</a> &gt; <a href="index.source.html" class="el_package">de.regelsuche.math.algorithms.scientific</a> &gt; <span class="el_source">ProfileSearch.java</span></div><h1>ProfileSearch.java</h1><pre class="source lang-java linenums">package de.regelsuche.math.algorithms.scientific;
+
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Comparator;
+import java.util.List;
+import static de.regelsuche.math.algorithms.scientific.IntervalSearch.*;
+import static de.regelsuche.math.algorithms.scientific.ScientificFormula.*;
+
+/** Optional post-fit stage. All selection, including covariance selection,
+ * uses only observations supplied by the caller. */
+<span class="fc" id="L12">public final class ProfileSearch {</span>
+<span class="fc" id="L13">    public record Diagnostics(int structures, int profiles, int supporters, double likelihoodRatio) {}</span>
+<span class="fc" id="L14">    public record Proposal(ScientificFormula formula, String stage, Noise noise, Diagnostics diagnostics) {}</span>
+<span class="fc" id="L15">    private record Fit(Tape tape, Model model, Metric metric, double[] se, int ops) {}</span>
+<span class="fc" id="L16">    private record Link(int source, int target, double factor, boolean circle) {</span>
+        double value(double a) {
+<span class="fc bfc" id="L18" title="All 2 branches covered.">            return circle ? factor*Math.sqrt(1-a*a) : factor*a;</span>
+        }
+        double slope(double a) {
+<span class="fc bfc" id="L21" title="All 2 branches covered.">            return circle ? -a/value(a) : factor;</span>
+        }
+    }
+
+    /** Profile out nuisance coefficients under fixed coordinates or one
+     * equality constraint. Project both residual gradient and normal matrix
+     * through the Jacobian of the constraint at each iteration. */
+    private static Model profile(Run r, Fit fit, double[] fixed, Link link) {
+<span class="fc" id="L29">        var p=fit.model.p().clone();</span>
+<span class="fc" id="L30">        int[] index=new int[p.length];</span>
+<span class="fc" id="L31">        int k=0;</span>
+<span class="fc bfc" id="L32" title="All 2 branches covered.">        for(int i=0;i&lt;p.length;i++) {</span>
+<span class="fc bfc" id="L33" title="All 2 branches covered.">            if(Double.isFinite(fixed[i]))p[i]=fixed[i];</span>
+<span class="fc bfc" id="L34" title="All 4 branches covered.">            else if(link==null || link.target!=i)index[k++]=i;</span>
+        }
+<span class="fc bfc" id="L36" title="All 2 branches covered.">        if(link!=null)p[link.target]=link.value(p[link.source]);</span>
+<span class="fc" id="L37">        var m=r.evaluate(fit.tape,p,fit.metric);</span>
+<span class="fc bfc" id="L38" title="All 2 branches covered.">        if(k==0)return m;</span>
+<span class="fc" id="L39">        double damping=.0001;</span>
+<span class="pc bpc" id="L40" title="2 of 4 branches missed.">        for(int step=0;step&lt;7 &amp;&amp; m!=null;step++) {</span>
+<span class="pc bpc" id="L41" title="1 of 2 branches missed.">            if(r.deadline.stopRequested())return null;</span>
+<span class="fc" id="L42">            double[][] h=new double[k][k];</span>
+<span class="fc" id="L43">            double[] g=new double[k];</span>
+<span class="fc bfc" id="L44" title="All 2 branches covered.">            int t=link==null?0:link.target;</span>
+<span class="fc bfc" id="L45" title="All 2 branches covered.">            double slope=link==null?0:link.slope(p[link.source]);</span>
+<span class="pc bpc" id="L46" title="1 of 2 branches missed.">            if(!Double.isFinite(slope))return null;</span>
+<span class="fc" id="L47">            projectDerivatives(m,link,slope,index,t,k,g,h);</span>
+<span class="fc" id="L48">            var inv=inverse(h,damping);</span>
+<span class="pc bpc" id="L49" title="1 of 2 branches missed.">            if(inv==null)break;</span>
+<span class="fc" id="L50">            var next=updateParameters(p,k,index,inv,g,link,t);</span>
+<span class="fc" id="L51">            var trial=r.evaluate(fit.tape,next,fit.metric);</span>
+<span class="pc bpc" id="L52" title="2 of 4 branches missed.">            if(trial!=null &amp;&amp; trial.loss()&lt;m.loss()) {</span>
+<span class="fc" id="L53">                double gain=m.loss()-trial.loss();</span>
+<span class="fc" id="L54">                p=next;m=trial;damping*=.2;</span>
+<span class="fc bfc" id="L55" title="All 2 branches covered.">                if(gain&lt;=1e-9*m.loss())break;</span>
+<span class="pc" id="L56">            } else damping*=10;</span>
+        }
+<span class="fc" id="L58">        return m;</span>
+    }
+
+    // Fold boundaries break AR chains. The training side is contiguous,
+    // with an unused observation between it and the validation block.
+    private static Noise select(Run r,Tape tape,double[] initial) {
+<span class="fc" id="L64">        double[] scores=new double[Noise.values().length];</span>
+<span class="fc bfc" id="L65" title="All 2 branches covered.">        for(int side=0;side&lt;2;side++) {</span>
+<span class="fc" id="L66">            int m=r.n/3;</span>
+<span class="fc bfc" id="L67" title="All 4 branches covered.">            int start=side==0?m+1:0,end=side==0?r.n:r.n-m-1;</span>
+<span class="fc" id="L68">            double trainingMean=0,trainingVariance=0;</span>
+<span class="fc bfc" id="L69" title="All 2 branches covered.">            for(int i=start;i&lt;end;i++)trainingMean+=r.y[i]/(end-start);</span>
+<span class="fc bfc" id="L70" title="All 2 branches covered.">            for(int i=start;i&lt;end;i++)trainingVariance+=Math.pow(r.y[i]-trainingMean,2);</span>
+<span class="pc bpc" id="L71" title="1 of 2 branches missed.">            if(!(trainingVariance&gt;0))return Noise.WHITE;</span>
+<span class="fc" id="L72">            var train=new Run(Arrays.copyOfRange(r.x,start,end),Arrays.copyOfRange(r.y,start,end),</span>
+                    trainingVariance,r.loss,r.ops,r.deadline);
+<span class="fc" id="L74">            var white=train.optimize(tape,initial,train.metric(Noise.WHITE,null));</span>
+<span class="pc bpc" id="L75" title="1 of 2 branches missed.">            if(white==null)return Noise.WHITE;</span>
+<span class="fc" id="L76">            scoreFold(r,train,tape,white,trainingVariance,side,m,scores);</span>
+        }
+<span class="fc" id="L78">        Noise winner=Noise.WHITE;</span>
+<span class="pc bpc" id="L79" title="1 of 4 branches missed.">        for(var kind:Noise.values())if(scores[kind.ordinal()]&lt;scores[winner.ordinal()])winner=kind;</span>
+<span class="fc" id="L80">        return winner;</span>
+    }
+
+    private static final class Search {
+        final Run r;
+<span class="fc" id="L85">        final List&lt;Fit&gt; fits=new ArrayList&lt;&gt;();</span>
+        final int budget;
+        final double incumbent;
+        int profiles;
+        double best;
+        Proposal result;
+<span class="fc" id="L91">        Search(Run run,int effort) {</span>
+<span class="fc" id="L92">            r=run;budget=effort;</span>
+<span class="fc" id="L93">            incumbent=Math.log(r.loss)+Math.log(r.n)*Math.min(14,r.ops)/r.n;</span>
+<span class="fc" id="L94">            best=incumbent;</span>
+<span class="fc" id="L95">        }</span>
+        // Direct projection also works when no archived model represents
+        // a linear combination of these two functions.
+        void project(ScientificFormula a,ScientificFormula b) {
+<span class="fc" id="L99">            double aa=0,bb=0,ab=0,ay=0,by=0;</span>
+<span class="fc bfc" id="L100" title="All 2 branches covered.">            for(int i=0;i&lt;r.n;i++) {</span>
+<span class="fc" id="L101">                double u=a.applyAsDouble(r.x[i]),v=b.applyAsDouble(r.x[i]);</span>
+<span class="fc" id="L102">                aa+=u*u;bb+=v*v;ab+=u*v;ay+=u*r.y[i];by+=v*r.y[i];</span>
+            }
+<span class="fc" id="L104">            double det=aa*bb-ab*ab;</span>
+<span class="pc bpc" id="L105" title="1 of 2 branches missed.">            if(!(det&gt;1e-10*aa*bb))return;</span>
+<span class="fc" id="L106">            double first=(ay*bb-by*ab)/det,second=(by*aa-ay*ab)/det;</span>
+<span class="pc bpc" id="L107" title="1 of 2 branches missed.">            if(!Double.isFinite(first+second))return;</span>
+<span class="fc" id="L108">            var offset=Run.seed(second);</span>
+<span class="fc bfc" id="L109" title="All 2 branches covered.">            collect(Run.seed(first).multiply(a).add(Tape.is(b,1)?offset:offset.multiply(b)));</span>
+<span class="fc" id="L110">        }</span>
+
+        void collect(ScientificFormula f) {
+<span class="pc bpc" id="L113" title="3 of 6 branches missed.">            if(f.operationCount()&gt;22 || f.depth()&gt;21 || r.deadline.stopRequested())return;</span>
+            Tape t;
+<span class="pc" id="L115">            try {t=new Tape(f,r.d);}catch(IllegalArgumentException ex){return;}</span>
+<span class="pc bpc" id="L116" title="3 of 6 branches missed.">            if(t.count==0 || t.count&gt;6 || t.count*6&gt;=r.n)return;</span>
+<span class="pc bpc" id="L117" title="2 of 6 branches missed.">            for(int j=0;j&lt;t.size;j++)if(t.op[j]==Op.ABS || t.op[j]==Op.SIGN)return;</span>
+<span class="fc" id="L118">            var p=Arrays.copyOf(t.start,t.count);</span>
+<span class="fc" id="L119">            var m=r.metric(Noise.WHITE,null);</span>
+<span class="fc" id="L120">            var initial=r.evaluate(t,p,m);</span>
+<span class="pc bpc" id="L121" title="1 of 4 branches missed.">            if(initial==null || initial.loss()&gt;Math.max(10*r.loss,.05*r.variance))return;</span>
+<span class="fc" id="L122">            var model=r.optimize(t,p,m);</span>
+<span class="pc bpc" id="L123" title="2 of 4 branches missed.">            if(model==null || model.loss()&gt;1.5*r.loss)return;</span>
+<span class="pc bpc" id="L124" title="2 of 6 branches missed.">            for(var old:fits)if(Arrays.equals(old.tape.op,t.op) &amp;&amp; Arrays.equals(old.tape.axis,t.axis)</span>
+<span class="pc bpc" id="L125" title="3 of 4 branches missed.">                    &amp;&amp; Arrays.equals(old.model.p(),model.p()) &amp;&amp; Arrays.equals(old.model.residual(),model.residual()))return;</span>
+<span class="fc" id="L126">            var noise=select(r,t,p);</span>
+<span class="pc bpc" id="L127" title="1 of 2 branches missed.">            if(noise!=Noise.WHITE) {</span>
+<span class="nc" id="L128">                m=r.metric(noise,model.residual());</span>
+<span class="nc" id="L129">                model=r.optimize(t,model.p(),m);</span>
+<span class="nc bnc" id="L130" title="All 2 branches missed.">                if(model==null)return;</span>
+            }
+<span class="fc" id="L132">            double[][] inv=inverse(model.h(),0);</span>
+<span class="pc bpc" id="L133" title="1 of 2 branches missed.">            if(inv==null)return;</span>
+<span class="fc" id="L134">            double[] se=new double[t.count];</span>
+<span class="fc bfc" id="L135" title="All 2 branches covered.">            for(int i=0;i&lt;t.count;i++) {</span>
+<span class="fc" id="L136">                se[i]=Math.sqrt(inv[i][i]*model.loss()/(r.n-t.count));</span>
+<span class="pc bpc" id="L137" title="1 of 2 branches missed.">                if(!Double.isFinite(se[i]))return;</span>
+            }
+<span class="fc" id="L139">            fits.add(new Fit(t,model,m,se,f.operationCount()));</span>
+<span class="fc" id="L140">        }</span>
+
+        // An alternative model can support a value, but it does not
+        // supply independent observations or reduce its standard error.
+        int support(Fit self,double z) {
+<span class="fc" id="L145">            int votes=0;</span>
+<span class="fc bfc" id="L146" title="All 4 branches covered.">            for(var other:fits)if(other!=self) {</span>
+<span class="pc bpc" id="L147" title="1 of 2 branches missed.">                for(int j=0;j&lt;other.se.length;j++) {</span>
+<span class="fc" id="L148">                    double center=other.model.p()[j];</span>
+<span class="fc bfc" id="L149" title="All 2 branches covered.">                    if(Math.abs(z-center)&lt;=Math.min(.04*Math.max(.1,Math.abs(z)),2*other.se[j])) {</span>
+<span class="fc" id="L150">                        votes++;break;</span>
+                    }
+                }
+            }
+<span class="fc" id="L154">            return votes;</span>
+        }
+<span class="pc bpc" id="L156" title="2 of 4 branches missed.">        boolean exhausted(){return profiles&gt;=budget || r.deadline.stopRequested();}</span>
+        Model test(Fit f,double[] fixed,Link link) {
+<span class="pc bpc" id="L158" title="1 of 2 branches missed.">            if(exhausted())return null;</span>
+<span class="fc" id="L159">            profiles++;</span>
+<span class="fc" id="L160">            return profile(r,f,fixed,link);</span>
+        }
+        double lr(Fit f,Model m) {
+<span class="pc bpc" id="L163" title="1 of 2 branches missed.">            if(m==null)return Double.POSITIVE_INFINITY;</span>
+<span class="fc" id="L164">            double eps=1e-24*r.variance;</span>
+<span class="fc" id="L165">            return r.n*Math.log((m.loss()+eps)/(f.model.loss()+eps));</span>
+        }
+
+        void offer(Fit f,Model m,Choice[] choices,Link link,int votes,String stage) {
+<span class="fc" id="L169">            int free=0;</span>
+<span class="fc" id="L170">            var bindings=choices.clone();</span>
+<span class="fc bfc" id="L171" title="All 4 branches covered.">            for(int i=0;i&lt;bindings.length;i++)if(bindings[i]==null) {</span>
+<span class="fc" id="L172">                double value=m.p()[i];</span>
+<span class="fc" id="L173">                bindings[i]=new Choice(value,literal(value),0);</span>
+<span class="fc bfc" id="L174" title="All 4 branches covered.">                if(link==null || i!=link.target)free++;</span>
+            }
+<span class="fc" id="L176">            var expr=f.tape.build(f.tape.size-1,bindings);</span>
+<span class="fc" id="L177">            int size=expr.operationCount();</span>
+<span class="pc bpc" id="L178" title="4 of 8 branches missed.">            if(size==0 || size&gt;14 || !conservative(expr.tree()) || !FormulaDomain.finiteOn(expr,r.lo,r.hi))return;</span>
+<span class="fc" id="L179">            double error=0;</span>
+<span class="fc bfc" id="L180" title="All 2 branches covered.">            for(int i=0;i&lt;r.n;i++) {</span>
+<span class="fc" id="L181">                double v=r.y[i]-expr.applyAsDouble(r.x[i]);</span>
+<span class="fc" id="L182">                error+=v*v;</span>
+            }
+<span class="pc bpc" id="L184" title="2 of 4 branches missed.">            if(!(error&lt;=1.19*r.loss &amp;&amp; error&lt;.095*r.variance))return;</span>
+<span class="fc" id="L185">            double complexity=size+1.6*free-.45*Math.min(3,votes);</span>
+<span class="fc" id="L186">            double score=Math.log(Math.max(error,r.variance*1e-25))+complexity*Math.log(r.n)/r.n;</span>
+<span class="fc bfc" id="L187" title="All 2 branches covered.">            if(!(score&lt;best-.005))return;</span>
+<span class="pc bpc" id="L188" title="5 of 6 branches missed.">            if(error&gt;.65*r.loss &amp;&amp; free&gt;0 &amp;&amp; link==null)return;</span>
+<span class="fc" id="L189">            best=score;</span>
+<span class="fc" id="L190">            result=new Proposal(expr,stage,f.metric.kind(),new Diagnostics(fits.size(),profiles,votes,lr(f,m)));</span>
+<span class="fc" id="L191">        }</span>
+
+        void links(Fit f,double[] fixed) {
+<span class="fc" id="L194">            var p=f.model.p();</span>
+<span class="fc bfc" id="L195" title="All 4 branches covered.">            for(int i=0;i&lt;p.length;i++)for(int j=i+1;j&lt;p.length;j++) {</span>
+<span class="fc bfc" id="L196" title="All 2 branches covered.">                for(double factor:new double[]{1,-1,2,-2,.5,-.5,3,1.0/3,0}) {</span>
+<span class="pc bpc" id="L197" title="1 of 2 branches missed.">                    if(exhausted())return;</span>
+<span class="fc bfc" id="L198" title="All 2 branches covered.">                    boolean circle=factor==0;</span>
+<span class="fc bfc" id="L199" title="All 2 branches covered.">                    var link=new Link(i,j,circle?Math.copySign(1,p[j]):factor,circle);</span>
+<span class="fc bfc" id="L200" title="All 2 branches covered.">                    if(!(Math.abs(link.value(p[i])-p[j])&lt;=3*(f.se[j]+Math.abs(link.slope(p[i]))*f.se[i])))continue;</span>
+<span class="fc" id="L201">                    var model=test(f,fixed,link);</span>
+<span class="pc bpc" id="L202" title="1 of 2 branches missed.">                    if(lr(f,model)&lt;=3.84)offer(f,model,new Choice[p.length],link,0,</span>
+<span class="pc bpc" id="L203" title="1 of 4 branches missed.">                            circle?&quot;unit-circle&quot;:factor==1?&quot;shared&quot;:&quot;ratio&quot;);</span>
+                }
+            }
+<span class="fc" id="L206">        }</span>
+
+        void search(Fit f) {
+<span class="fc" id="L209">            var p=f.model.p();</span>
+<span class="fc" id="L210">            double[] fixed=new double[p.length];</span>
+<span class="fc" id="L211">            Arrays.fill(fixed,Double.NaN);</span>
+<span class="fc" id="L212">            links(f,fixed);</span>
+<span class="fc" id="L213">            var choices=new Choice[p.length];</span>
+<span class="fc" id="L214">            int total=0,bound=0;</span>
+            // Each likelihood comparison re-fits the remaining free coordinates.
+            // Re-test the cumulative binding, since correlated estimates can
+            // each be plausible yet be inconsistent when bound together.
+<span class="pc bpc" id="L218" title="1 of 4 branches missed.">            for(int j=0;j&lt;p.length &amp;&amp; !exhausted();j++) {</span>
+<span class="fc" id="L219">                double radius=Math.max(1e-11,4*f.se[j]);</span>
+<span class="fc" id="L220">                var candidates=new ArrayList&lt;&gt;(r.choices(new Estimate(p[j],f.se[j],p[j]-radius,p[j]+radius)));</span>
+<span class="fc bfc" id="L221" title="All 4 branches covered.">                for(var other:fits)if(other!=f) {</span>
+<span class="fc bfc" id="L222" title="All 4 branches covered.">                    for(double z:other.model.p())if(Math.abs(z-p[j])&lt;=radius) {</span>
+<span class="fc" id="L223">                        double mean=.5*(z+p[j]);</span>
+<span class="pc bpc" id="L224" title="1 of 2 branches missed.">                        for(double unit:new double[]{1,10,100,1000,10000}) {</span>
+<span class="fc" id="L225">                            double v=Math.rint(mean*unit)/unit;</span>
+<span class="fc bfc" id="L226" title="All 4 branches covered.">                            if(Math.abs(v-p[j])&lt;=radius &amp;&amp; Math.abs(z-v)&lt;=radius) {</span>
+<span class="fc" id="L227">                                candidates.add(new Choice(v,literal(v),.7+.25*Math.log10(unit)));</span>
+<span class="fc" id="L228">                                break;</span>
+                            }
+                        }
+                    }
+                }
+<span class="fc" id="L233">                double bestCost=Double.POSITIVE_INFINITY;</span>
+<span class="fc" id="L234">                Choice selected=null;</span>
+<span class="fc" id="L235">                int votes=0;</span>
+<span class="fc bfc" id="L236" title="All 2 branches covered.">                for(var c:candidates) {</span>
+<span class="pc bpc" id="L237" title="1 of 4 branches missed.">                    if(c.cost()&gt;=3 || exhausted())continue;</span>
+<span class="fc" id="L238">                    fixed[j]=c.value();</span>
+<span class="fc" id="L239">                    var m=test(f,fixed,null);</span>
+<span class="fc" id="L240">                    double delta=lr(f,m);</span>
+<span class="fc bfc" id="L241" title="All 2 branches covered.">                    if(!(delta&lt;=6.64+2*bound))continue;</span>
+<span class="fc" id="L242">                    int count=support(f,c.value());</span>
+<span class="fc" id="L243">                    double cost=delta+3*c.cost()-1.25*count;</span>
+<span class="fc bfc" id="L244" title="All 2 branches covered.">                    if(cost&lt;bestCost){bestCost=cost;selected=c;votes=count;}</span>
+<span class="fc" id="L245">                }</span>
+<span class="fc bfc" id="L246" title="All 2 branches covered.">                fixed[j]=selected==null?Double.NaN:selected.value();</span>
+<span class="fc" id="L247">                choices[j]=selected;</span>
+<span class="fc" id="L248">                total+=votes;</span>
+<span class="fc bfc" id="L249" title="All 2 branches covered.">                if(selected!=null)bound++;</span>
+            }
+<span class="pc bpc" id="L251" title="1 of 2 branches missed.">            if(bound==0)return;</span>
+<span class="fc" id="L252">            var model=test(f,fixed,null);</span>
+<span class="pc bpc" id="L253" title="1 of 2 branches missed.">            if(lr(f,model)&lt;=6.64+2*(bound-1))</span>
+<span class="pc bpc" id="L254" title="1 of 2 branches missed.">                offer(f,model,choices,null,total,total&gt;0?&quot;consensus&quot;:&quot;profile&quot;);</span>
+<span class="fc" id="L255">        }</span>
+    }
+
+    /** Spend more profile evaluations on small residuals. Use a fixed
+     * evaluation budget so machine load cannot change the traversal. */
+    public Proposal search(double[][] x,double[] y,double[] prior,int operations,
+                           List&lt;ScientificFormula&gt; trees,EquationSearchDeadline limit) {
+<span class="fc" id="L262">        EquationCandidateContext.checkObservations(x,y);</span>
+<span class="pc bpc" id="L263" title="2 of 4 branches missed.">        if(y.length!=prior.length || operations&lt;0)throw new IllegalArgumentException();</span>
+<span class="fc" id="L264">        int n=y.length;</span>
+<span class="pc bpc" id="L265" title="2 of 6 branches missed.">        if(n&lt;24 || n&gt;160 || limit.stopRequested())return null;</span>
+<span class="fc" id="L266">        double mean=0,loss=0,var=0;</span>
+<span class="fc" id="L267">        boolean integral=true;</span>
+<span class="fc bfc" id="L268" title="All 2 branches covered.">        for(int i=0;i&lt;n;i++) {</span>
+<span class="fc" id="L269">            double e=y[i]-prior[i];</span>
+<span class="fc" id="L270">            mean+=y[i];loss+=e*e;</span>
+<span class="fc bfc" id="L271" title="All 2 branches covered.">            integral&amp;=Math.rint(x[i][0])==x[i][0];</span>
+        }
+<span class="fc" id="L273">        mean/=n;</span>
+<span class="fc bfc" id="L274" title="All 2 branches covered.">        for(double v:y)var+=(v-mean)*(v-mean);</span>
+<span class="fc" id="L275">        double ratio=loss/var;</span>
+<span class="pc bpc" id="L276" title="3 of 8 branches missed.">        if(integral || !(ratio&gt;1e-17 &amp;&amp; ratio&lt;.12) || !Double.isFinite(var+loss))return null;</span>
+<span class="pc bpc" id="L277" title="3 of 6 branches missed.">        if(!trees.isEmpty() &amp;&amp; operations&lt;=12 &amp;&amp; trees.getFirst().operationCount()==operations) {</span>
+            try {
+<span class="nc bnc" id="L279" title="All 2 branches missed.">                if(new Tape(trees.getFirst(),x[0].length).count==0)return null;</span>
+<span class="nc" id="L280">            } catch(IllegalArgumentException ex) { return null; }</span>
+        }
+<span class="fc" id="L282">        return searchModels(x,y,prior,operations,trees,limit,ratio,var,loss);</span>
+    }
+
+    private static void projectDerivatives(Model m,Link link,double slope,int[] index,int t,int k,
+        double[] g,double[][] h) {
+<span class="fc bfc" id="L287" title="All 2 branches covered.">        for(int i=0;i&lt;k;i++) {</span>
+<span class="fc" id="L288">            int a=index[i];</span>
+<span class="pc bpc" id="L289" title="1 of 4 branches missed.">            double u=link!=null &amp;&amp; a==link.source?slope:0;</span>
+<span class="fc" id="L290">            g[i]=m.gradient()[a]+u*m.gradient()[t];</span>
+<span class="fc bfc" id="L291" title="All 2 branches covered.">            for(int j=0;j&lt;k;j++) {</span>
+<span class="fc" id="L292">                int b=index[j];</span>
+<span class="pc bpc" id="L293" title="1 of 4 branches missed.">                double v=link!=null &amp;&amp; b==link.source?slope:0;</span>
+<span class="fc" id="L294">                h[i][j]=m.h()[a][b]+u*m.h()[t][b]+v*m.h()[a][t]+u*v*m.h()[t][t];</span>
+            }
+        }
+<span class="fc" id="L297">    }</span>
+
+    private static void scoreFold(Run r,Run train,Tape tape,Model white,double trainingVariance,
+        int side,int m,double[] scores) {
+<span class="fc bfc" id="L301" title="All 2 branches covered.">        for(var noise:Noise.values()) {</span>
+<span class="fc" id="L302">            var metric=train.metric(noise,white.residual());</span>
+<span class="fc bfc" id="L303" title="All 2 branches covered.">            var fit=noise==Noise.WHITE?white:train.optimize(tape,white.p(),metric);</span>
+<span class="fc" id="L304">            int ix=noise.ordinal();</span>
+<span class="pc bpc" id="L305" title="1 of 2 branches missed.">            if(fit==null){scores[ix]=Double.POSITIVE_INFINITY;continue;}</span>
+<span class="fc bfc" id="L306" title="All 4 branches covered.">            boolean relative=noise==Noise.RELATIVE || noise==Noise.RELATIVE_AR1;</span>
+<span class="fc" id="L307">            double floor=.12*Math.sqrt(trainingVariance/train.n);</span>
+<span class="fc bfc" id="L308" title="All 2 branches covered.">            double mult=relative?metric.weight()[0]*Math.max(floor,Math.abs(train.y[0]-white.residual()[0])):1;</span>
+<span class="fc" id="L309">            double var=Math.max(fit.loss()/(train.n-tape.count),1e-22*trainingVariance/train.n);</span>
+<span class="fc" id="L310">            double prev=0;</span>
+<span class="fc bfc" id="L311" title="All 2 branches covered.">            for(int j=0;j&lt;m;j++) {</span>
+<span class="fc bfc" id="L312" title="All 2 branches covered.">                int i=side==0?j:r.n-m+j;</span>
+<span class="fc" id="L313">                double mu=tape.eval(r.x[i],fit.p(),null);</span>
+<span class="fc bfc" id="L314" title="All 2 branches covered.">                double w=relative?mult/Math.max(floor,Math.abs(mu)):1;</span>
+<span class="fc" id="L315">                double v=w*(r.y[i]-mu);</span>
+<span class="fc bfc" id="L316" title="All 2 branches covered.">                double scale=j==0?Math.sqrt(1-metric.rho()*metric.rho()):1;</span>
+<span class="fc" id="L317">                double e=v*scale-metric.rho()*prev;</span>
+<span class="fc" id="L318">                scores[ix]+=Math.log(var)-2*Math.log(w*scale)+e*e/var;</span>
+<span class="fc" id="L319">                prev=v;</span>
+            }
+<span class="fc" id="L321">            scores[ix]+=metric.penalty();</span>
+        }
+<span class="fc" id="L323">    }</span>
+
+    private Proposal searchModels(double[][] x,double[] y,double[] prior,int operations,
+        List&lt;ScientificFormula&gt; trees,EquationSearchDeadline limit,double ratio,double var,double loss) {
+<span class="fc" id="L327">        int n=y.length;</span>
+<span class="fc" id="L328">        var r=new Run(x,y,var,loss,operations,limit);</span>
+<span class="pc bpc" id="L329" title="1 of 4 branches missed.">        var s=new Search(r,ratio&lt;.001?84:ratio&lt;.03?52:32);</span>
+<span class="pc bpc" id="L330" title="1 of 4 branches missed.">        for(int i=0;i&lt;Math.min(trees.size(),ratio&lt;.03?6:3);i++)s.collect(trees.get(i));</span>
+<span class="pc bpc" id="L331" title="1 of 4 branches missed.">        if(x[0].length&lt;=3)for(int j=0;j&lt;x[0].length;j++) {</span>
+<span class="fc" id="L332">            var u=input(j);</span>
+<span class="fc" id="L333">            s.project(u,literal(1));</span>
+<span class="fc" id="L334">            s.project(u.cos(),u.sin());</span>
+<span class="fc" id="L335">            s.project(u.cos(),literal(1));</span>
+<span class="fc" id="L336">            s.project(u.sin(),literal(1));</span>
+<span class="pc bpc" id="L337" title="1 of 2 branches missed.">            for(int h=0;h&lt;j;h++)s.project(u,input(h));</span>
+        }
+<span class="fc" id="L339">        s.fits.sort(Comparator.comparingDouble(f-&gt;Math.log(f.model.loss())+f.ops*Math.log(n)/n));</span>
+<span class="pc bpc" id="L340" title="1 of 4 branches missed.">        for(var f:s.fits)if(!s.exhausted())s.search(f);</span>
+<span class="pc bpc" id="L341" title="3 of 6 branches missed.">        if(limit.stopRequested() || s.result==null || !trees.isEmpty()</span>
+<span class="pc bpc" id="L342" title="1 of 2 branches missed.">                &amp;&amp; trees.getFirst().tree().equals(s.result.formula.tree()))return null;</span>
+        // For a compact fit, changing a coefficient without simplifying
+        // the expression must improve the Gaussian deviance by one unit.
+        // Penalize such substitutions even if other trees agree on rounding.
+<span class="fc" id="L346">        double change=0,proposedLoss=0;</span>
+<span class="fc bfc" id="L347" title="All 2 branches covered.">        for(int i=0;i&lt;n;i++) {</span>
+<span class="fc" id="L348">            double delta=s.result.formula.applyAsDouble(x[i])-prior[i];</span>
+<span class="fc" id="L349">            change+=delta*delta;</span>
+<span class="fc" id="L350">            double residual=(y[i]-prior[i])-delta;</span>
+<span class="fc" id="L351">            proposedLoss+=residual*residual;</span>
+        }
+<span class="pc bpc" id="L353" title="2 of 4 branches missed.">        if(operations&lt;=12 &amp;&amp; s.result.formula.operationCount()&gt;=operations</span>
+<span class="nc bnc" id="L354" title="All 2 branches missed.">                &amp;&amp; proposedLoss&gt;=loss*Math.exp(-1.0/n))return null;</span>
+<span class="pc bpc" id="L355" title="1 of 2 branches missed.">        return change&gt;1e-22*var?s.result:null;</span>
+    }
+
+    private static double[] updateParameters(double[] p,int k,int[] index,double[][] inv,double[] g,Link link,int t) {
+<span class="fc" id="L359">        double[] next=p.clone();</span>
+<span class="fc bfc" id="L360" title="All 4 branches covered.">        for(int i=0;i&lt;k;i++)for(int j=0;j&lt;k;j++)next[index[i]]+=inv[i][j]*g[j];</span>
+<span class="fc bfc" id="L361" title="All 2 branches covered.">        if(link!=null)next[t]=link.value(next[link.source]);</span>
+<span class="fc" id="L362">        return next;</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

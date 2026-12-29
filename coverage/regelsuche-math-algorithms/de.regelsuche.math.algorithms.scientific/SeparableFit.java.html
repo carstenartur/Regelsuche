@@ -1,0 +1,95 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../../jacoco-resources/report.gif" type="image/gif"/><title>SeparableFit.java</title><link rel="stylesheet" href="../../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../../index.html" class="el_report">Regelsuche Coverage</a> &gt; <a href="../index.html" class="el_bundle">regelsuche-math-algorithms</a> &gt; <a href="index.source.html" class="el_package">de.regelsuche.math.algorithms.scientific</a> &gt; <span class="el_source">SeparableFit.java</span></div><h1>SeparableFit.java</h1><pre class="source lang-java linenums">package de.regelsuche.math.algorithms.scientific;
+
+import static de.regelsuche.math.algorithms.scientific.ScientificFormula.*;
+
+/** Screening by normalized residual, followed by exact coefficient reconstruction.
+ * Validation of reconstructed expressions is the responsibility of the search session. */
+final class SeparableFit {
+    private SeparableFit() {}
+<span class="fc" id="L9">    record Fit(ScientificFormula model,double merit) {}</span>
+    static ScientificFormula rational(double value) {
+<span class="pc bpc" id="L11" title="2 of 4 branches missed.">        if(!Double.isFinite(value)||Math.abs(value)&gt;1e6)return null;</span>
+<span class="fc" id="L12">        return new IntervalCoefficientSearch.Estimate(value,1e-8).rational(100).orElse(null);</span>
+    }
+    static ScientificFormula scale(ScientificFormula term,double value) {
+<span class="fc" id="L15">        var c=rational(value);</span>
+<span class="fc bfc" id="L16" title="All 4 branches covered.">        return c==null?null:Math.abs(value-1)&lt;1e-8?term:c.multiply(term);</span>
+    }
+    static ScientificFormula shift(ScientificFormula f,double b) {
+<span class="fc" id="L19">        var c=rational(b);</span>
+<span class="pc bpc" id="L20" title="2 of 6 branches missed.">        return f==null||c==null?null:Math.abs(b)&lt;1e-8?f:f.add(c);</span>
+    }
+
+    /** Solve the centered normal equations in one or two dimensions.
+     * Reject nearly parallel columns. Fit on 4/5 of rows only. */
+    static Fit fit(double[][] x,double[] y,ScientificFormula first,ScientificFormula second,boolean product) {
+<span class="fc" id="L26">        double mu=0,mv=0,my=0,uu=0,uv=0,vv=0,uy=0,vy=0,yy=0;</span>
+<span class="fc" id="L27">        int n=0;</span>
+<span class="fc bfc" id="L28" title="All 4 branches covered.">        boolean pair=second!=null&amp;&amp;!product;</span>
+<span class="fc bfc" id="L29" title="All 6 branches covered.">        for(int i=0;i&lt;x.length &amp;&amp; n&lt;32;i++)if(i%5!=4) {</span>
+<span class="fc" id="L30">            double u=first.applyAsDouble(x[i]);</span>
+<span class="fc bfc" id="L31" title="All 2 branches covered.">            double v=second==null?0:second.applyAsDouble(x[i]);</span>
+<span class="fc bfc" id="L32" title="All 2 branches covered.">            if(product){u*=v;v=0;}</span>
+<span class="fc" id="L33">            double du=u-mu,dv=v-mv,dy=y[i]-my;</span>
+<span class="fc" id="L34">            n++;</span>
+<span class="fc" id="L35">            mu+=du/n;mv+=dv/n;my+=dy/n;</span>
+<span class="fc" id="L36">            uu+=du*(u-mu);vv+=dv*(v-mv);uv+=du*(v-mv);</span>
+<span class="fc" id="L37">            uy+=du*(y[i]-my);vy+=dv*(y[i]-my);yy+=dy*(y[i]-my);</span>
+        }
+<span class="pc bpc" id="L39" title="2 of 6 branches missed.">        if(!(uu&gt;0 &amp;&amp; yy&gt;0)||n&lt;6)return new Fit(null,0);</span>
+<span class="fc" id="L40">        double det=uu*vv-uv*uv;</span>
+<span class="pc bpc" id="L41" title="1 of 4 branches missed.">        if(pair &amp;&amp; !(det&gt;1e-8*uu*vv))return new Fit(null,0);</span>
+<span class="fc bfc" id="L42" title="All 2 branches covered.">        double a=pair?(uy*vv-vy*uv)/det:uy/uu;</span>
+<span class="fc bfc" id="L43" title="All 2 branches covered.">        double b=pair?(vy*uu-uy*uv)/det:0;</span>
+<span class="fc" id="L44">        double r2=(a*uy+b*vy)/yy;</span>
+<span class="pc bpc" id="L45" title="1 of 2 branches missed.">        if(!Double.isFinite(r2))return new Fit(null,0);</span>
+<span class="pc bpc" id="L46" title="2 of 8 branches missed.">        if(r2&lt;1-1e-10 || Math.abs(a)&lt;1e-8 || (pair &amp;&amp; Math.abs(b)&lt;1e-8))return new Fit(null,r2);</span>
+<span class="fc bfc" id="L47" title="All 2 branches covered.">        var t=scale(product?first.multiply(second):first,a);</span>
+<span class="pc bpc" id="L48" title="1 of 2 branches missed.">        if(t==null)return new Fit(null,r2);</span>
+<span class="fc bfc" id="L49" title="All 2 branches covered.">        if(pair) {</span>
+<span class="fc" id="L50">            var other=scale(second,b);</span>
+<span class="pc bpc" id="L51" title="1 of 2 branches missed.">            if(other==null)return new Fit(null,r2);</span>
+<span class="fc" id="L52">            t=t.add(other);</span>
+        }
+<span class="fc" id="L54">        return new Fit(shift(t,my-a*mu-b*mv),r2);</span>
+    }
+
+    /** Affine image of a monotone basis on a short discrete series.
+     * Use the two smallest distinct abscissae to avoid cancellation at high powers. */
+    static ScientificFormula discrete(double[][] x,double[] y,int axis,int degree,int mode) {
+<span class="fc" id="L60">        int i=-1,j=-1;</span>
+<span class="fc" id="L61">        double low=Double.POSITIVE_INFINITY,second=Double.POSITIVE_INFINITY,high=Double.NEGATIVE_INFINITY;</span>
+<span class="fc bfc" id="L62" title="All 2 branches covered.">        for(int k=0;k&lt;x.length;k++) {</span>
+<span class="fc" id="L63">            double u=x[k][axis];</span>
+<span class="fc bfc" id="L64" title="All 2 branches covered.">            if(u&lt;low){second=low;j=i;low=u;i=k;}</span>
+<span class="fc bfc" id="L65" title="All 4 branches covered.">            else if(u&gt;low &amp;&amp; u&lt;second){second=u;j=k;}</span>
+<span class="fc" id="L66">            high=Math.max(high,u);</span>
+        }
+<span class="pc bpc" id="L68" title="1 of 4 branches missed.">        if(j&lt;0 || high&lt;=second)return null;</span>
+<span class="fc" id="L69">        double p=value(low,degree,mode),q=value(second,degree,mode);</span>
+<span class="fc" id="L70">        double a=(y[j]-y[i])/(q-p),b=y[i]-a*p;</span>
+<span class="pc bpc" id="L71" title="3 of 6 branches missed.">        if(!Double.isFinite(a+b)||Math.abs(a)&lt;1e-8 || Math.abs(b)&gt;1e5)return null;</span>
+<span class="fc bfc" id="L72" title="All 2 branches covered.">        for(int k=0;k&lt;x.length;k++) {</span>
+<span class="fc" id="L73">            double diff=a*value(x[k][axis],degree,mode)+b-y[k];</span>
+<span class="fc bfc" id="L74" title="All 2 branches covered.">            if(!(Math.abs(diff)&lt;=1e-10*(1+Math.abs(y[k]))))return null;</span>
+        }
+<span class="fc" id="L76">        var u=input(axis);</span>
+<span class="fc" id="L77">        var n=literal(degree);</span>
+<span class="pc bpc" id="L78" title="3 of 4 branches missed.">        var term=switch(mode) {</span>
+<span class="fc" id="L79">            case 0 -&gt; n.pow(u);</span>
+<span class="nc" id="L80">            case 1 -&gt; u.pow(n);</span>
+<span class="nc" id="L81">            case 2 -&gt; n.pow(u).multiply(u);</span>
+<span class="nc" id="L82">            default -&gt; n.pow(u.multiply(u));</span>
+<span class="fc" id="L83">        };</span>
+<span class="fc" id="L84">        return shift(scale(term,a),b);</span>
+    }
+    private static double value(double x,int d,int mode) {
+<span class="fc bfc" id="L87" title="All 4 branches covered.">        return switch(mode) {</span>
+<span class="fc" id="L88">            case 0 -&gt; Math.pow(d,x);</span>
+<span class="fc" id="L89">            case 1 -&gt; Math.pow(x,d);</span>
+<span class="fc" id="L90">            case 2 -&gt; Math.pow(d,x)*x;</span>
+<span class="fc" id="L91">            default -&gt; Math.pow(d,x*x);</span>
+        };
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

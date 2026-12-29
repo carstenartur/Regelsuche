@@ -1,0 +1,93 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../../jacoco-resources/report.gif" type="image/gif"/><title>JointTreeFit.java</title><link rel="stylesheet" href="../../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../../index.html" class="el_report">Regelsuche Coverage</a> &gt; <a href="../index.html" class="el_bundle">regelsuche-math-algorithms</a> &gt; <a href="index.source.html" class="el_package">de.regelsuche.math.algorithms.scientific</a> &gt; <span class="el_source">JointTreeFit.java</span></div><h1>JointTreeFit.java</h1><pre class="source lang-java linenums">package de.regelsuche.math.algorithms.scientific;
+
+import de.regelsuche.ast.Expr;
+import de.regelsuche.ast.FunctionExpr;
+import java.util.ArrayList;
+import java.util.List;
+import static de.regelsuche.math.algorithms.scientific.ScientificFormula.*;
+
+/** Joint nonlinear least squares on literal occurrences. Power exponents that
+ * are already small integers are structural and stay fixed. */
+public final class JointTreeFit {
+    private JointTreeFit() {}
+    private static ScientificFormula build(Expr node,int d,double[] p,int[] cursor,List&lt;Double&gt; seed,boolean fixed) {
+<span class="fc bfc" id="L14" title="All 2 branches covered.">        if(!(node instanceof FunctionExpr f))return fromPortableTree(node,d);</span>
+<span class="fc bfc" id="L15" title="All 2 branches covered.">        if(isLiteral(f)) {</span>
+<span class="fc" id="L16">            double v=literalValue(f);</span>
+<span class="pc bpc" id="L17" title="2 of 6 branches missed.">            if(fixed &amp;&amp; v==Math.rint(v) &amp;&amp; Math.abs(v)&lt;=64)return literal(v);</span>
+<span class="fc bfc" id="L18" title="All 2 branches covered.">            if(p==null){seed.add(v);return literal(v);}</span>
+<span class="fc" id="L19">            return literal(p[cursor[0]++]);</span>
+        }
+<span class="fc" id="L21">        var a=build(f.argument(),d,p,cursor,seed,false);</span>
+<span class="fc bfc" id="L22" title="All 2 branches covered.">        if(f.arguments().size()==1)return a.unary(operation(f));</span>
+<span class="fc bfc" id="L23" title="All 2 branches covered.">        return a.binary(operation(f),build(f.arguments().get(1),d,p,cursor,seed,operation(f)==Op.POWER));</span>
+    }
+    private static double error(ScientificFormula f,double[][] x,double[] y,int fold) {
+<span class="fc" id="L26">        double value=0;</span>
+<span class="fc bfc" id="L27" title="All 6 branches covered.">        for(int i=0;i&lt;y.length;i++)if((i%5==4?1:0)==fold){</span>
+<span class="fc" id="L28">            double e=(f.applyAsDouble(x[i])-y[i])/(1+Math.abs(y[i]));</span>
+<span class="fc" id="L29">            value+=e*e;</span>
+        }
+<span class="pc bpc" id="L31" title="1 of 2 branches missed.">        return Double.isFinite(value)?value:Double.POSITIVE_INFINITY;</span>
+    }
+
+    /** Levenberg-Marquardt with central differences and QR on the augmented Jacobian. */
+    public static ScientificFormula fit(ScientificFormula f,double[][] x,double[] y,EquationSearchDeadline clock) {
+<span class="pc bpc" id="L36" title="3 of 6 branches missed.">        if(f.portableTree().isEmpty() || f.operationCount()&gt;34 || y.length&lt;12)return f;</span>
+<span class="fc" id="L37">        int d=x[0].length;</span>
+<span class="fc" id="L38">        var params=new ArrayList&lt;Double&gt;();</span>
+<span class="fc" id="L39">        build(f.tree(),d,null,null,params,false);</span>
+<span class="fc" id="L40">        int n=params.size();</span>
+<span class="pc bpc" id="L41" title="2 of 6 branches missed.">        if(n==0||n&gt;10||n*2&gt;=y.length)return f;</span>
+<span class="fc" id="L42">        double[] p=params.stream().mapToDouble(Double::doubleValue).toArray();</span>
+<span class="fc" id="L43">        double lambda=1e-6,loss=error(f,x,y,0);</span>
+<span class="fc" id="L44">        var best=f;</span>
+<span class="fc" id="L45">        var current=f;</span>
+<span class="fc" id="L46">        double holdout=error(f,x,y,1);</span>
+<span class="pc bpc" id="L47" title="1 of 6 branches missed.">        for(int pass=0;pass&lt;15 &amp;&amp; !clock.stopRequested() &amp;&amp; loss&gt;1e-30;pass++) {</span>
+<span class="fc" id="L48">            double[][] cols=new double[n][y.length+n];</span>
+<span class="fc" id="L49">            double[] target=new double[y.length+n];</span>
+<span class="fc bfc" id="L50" title="All 4 branches covered.">            for(int i=0;i&lt;y.length;i++)if(i%5!=4)</span>
+<span class="fc" id="L51">                target[i]=(y[i]-current.applyAsDouble(x[i]))/(1+Math.abs(y[i]));</span>
+<span class="pc bpc" id="L52" title="1 of 2 branches missed.">            if(!differentiate(f,x,y,p,cols,lambda,clock))return best;</span>
+<span class="fc" id="L53">            var update=IntervalCoefficientSearch.solve(cols,target);</span>
+<span class="pc bpc" id="L54" title="1 of 2 branches missed.">            if(update==null)return best;</span>
+<span class="fc" id="L55">            var q=p.clone();</span>
+<span class="fc bfc" id="L56" title="All 2 branches covered.">            for(int j=0;j&lt;n;j++) {</span>
+<span class="fc" id="L57">                q[j]+=update[j].center();</span>
+<span class="pc bpc" id="L58" title="1 of 2 branches missed.">                if(!Double.isFinite(q[j]))return best;</span>
+            }
+<span class="fc" id="L60">            var trial=build(f.tree(),d,q,new int[1],null,false);</span>
+<span class="fc" id="L61">            double newLoss=error(trial,x,y,0);</span>
+<span class="fc bfc" id="L62" title="All 2 branches covered.">            if(newLoss&lt;loss) {</span>
+<span class="fc" id="L63">                current=trial;p=q;loss=newLoss;lambda*=.15;</span>
+<span class="fc" id="L64">                double check=error(trial,x,y,1);</span>
+<span class="fc bfc" id="L65" title="All 2 branches covered.">                if(check&lt;=holdout){best=trial;holdout=check;}</span>
+<span class="fc" id="L66">            } else lambda*=10;</span>
+        }
+<span class="fc" id="L68">        return best;</span>
+    }
+
+    private static boolean differentiate(ScientificFormula f,double[][] x,double[] y,double[] p,
+        double[][] cols,double lambda,EquationSearchDeadline clock) {
+<span class="fc" id="L73">        int n=p.length,d=x[0].length;</span>
+<span class="fc bfc" id="L74" title="All 2 branches covered.">        for(int j=0;j&lt;n;j++) {</span>
+<span class="pc bpc" id="L75" title="1 of 2 branches missed.">            if(clock.stopRequested())return false;</span>
+<span class="fc" id="L76">            double before=p[j],h=5e-6*(1+Math.abs(before));</span>
+<span class="pc bpc" id="L77" title="1 of 2 branches missed.">            if(!Double.isFinite(before+h))return false;</span>
+<span class="fc" id="L78">            p[j]=before+h;</span>
+<span class="fc" id="L79">            var plus=build(f.tree(),d,p,new int[1],null,false);</span>
+<span class="fc" id="L80">            p[j]=before-h;</span>
+<span class="fc" id="L81">            var minus=build(f.tree(),d,p,new int[1],null,false);</span>
+<span class="fc" id="L82">            p[j]=before;</span>
+<span class="fc" id="L83">            double norm=0;</span>
+<span class="fc bfc" id="L84" title="All 4 branches covered.">            for(int i=0;i&lt;y.length;i++)if(i%5!=4) {</span>
+<span class="fc" id="L85">                double v=(plus.applyAsDouble(x[i])-minus.applyAsDouble(x[i]))/(2*h*(1+Math.abs(y[i])));</span>
+<span class="fc" id="L86">                cols[j][i]=v;norm+=v*v;</span>
+            }
+<span class="fc" id="L88">            cols[j][y.length+j]=Math.sqrt(lambda*(1+norm));</span>
+        }
+<span class="fc" id="L90">        return true;</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

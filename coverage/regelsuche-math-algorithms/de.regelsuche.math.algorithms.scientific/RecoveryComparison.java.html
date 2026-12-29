@@ -1,0 +1,143 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../../jacoco-resources/report.gif" type="image/gif"/><title>RecoveryComparison.java</title><link rel="stylesheet" href="../../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../../index.html" class="el_report">Regelsuche Coverage</a> &gt; <a href="../index.html" class="el_bundle">regelsuche-math-algorithms</a> &gt; <a href="index.source.html" class="el_package">de.regelsuche.math.algorithms.scientific</a> &gt; <span class="el_source">RecoveryComparison.java</span></div><h1>RecoveryComparison.java</h1><pre class="source lang-java linenums">package de.regelsuche.math.algorithms.scientific;
+
+import java.util.Objects;
+import java.math.BigDecimal;
+import java.util.List;
+import java.util.HashSet;
+import java.util.Arrays;
+import java.util.Map;
+import java.util.Set;
+import java.util.TreeSet;
+
+/** Offline, task-paired evaluation only. Never expose outcomes to candidate generation. */
+public final class RecoveryComparison {
+    private RecoveryComparison() {}
+<span class="fc" id="L15">    public record Outcome(boolean symbolic, boolean numeric) {}</span>
+    public record Delta(Set&lt;String&gt; gained, Set&lt;String&gt; lost, Set&lt;String&gt; numericOnly,
+                        Set&lt;String&gt; symbolicOnly, int both, int neither) {
+<span class="fc" id="L18">        public Delta {</span>
+<span class="fc" id="L19">            gained=Set.copyOf(gained);</span>
+<span class="fc" id="L20">            lost=Set.copyOf(lost);</span>
+<span class="fc" id="L21">            numericOnly=Set.copyOf(numericOnly);</span>
+<span class="fc" id="L22">            symbolicOnly=Set.copyOf(symbolicOnly);</span>
+<span class="fc" id="L23">        }</span>
+    }
+
+    /** Partition the new results and compare symbolic recovery on the same identifiers. */
+    public static Delta compare(Map&lt;String,Outcome&gt; control, Map&lt;String,Outcome&gt; candidate) {
+<span class="fc bfc" id="L28" title="All 2 branches covered.">        if (!control.keySet().equals(candidate.keySet()))</span>
+<span class="fc" id="L29">            throw new IllegalArgumentException(&quot;Expected identical task identifiers&quot;);</span>
+<span class="fc" id="L30">        var gained=new TreeSet&lt;String&gt;();</span>
+<span class="fc" id="L31">        var lost=new TreeSet&lt;String&gt;();</span>
+<span class="fc" id="L32">        var numericOnly=new TreeSet&lt;String&gt;();</span>
+<span class="fc" id="L33">        var symbolicOnly=new TreeSet&lt;String&gt;();</span>
+<span class="fc" id="L34">        int both=0,neither=0;</span>
+<span class="fc bfc" id="L35" title="All 2 branches covered.">        for(var e:candidate.entrySet()) {</span>
+<span class="fc" id="L36">            var id=e.getKey();</span>
+<span class="fc" id="L37">            var old=control.get(id);</span>
+<span class="fc" id="L38">            var now=e.getValue();</span>
+<span class="fc bfc" id="L39" title="All 4 branches covered.">            if (old.symbolic!=now.symbolic) (now.symbolic?gained:lost).add(id);</span>
+<span class="fc bfc" id="L40" title="All 4 branches covered.">            if (now.symbolic!=now.numeric) (now.numeric?numericOnly:symbolicOnly).add(id);</span>
+<span class="pc bpc" id="L41" title="1 of 2 branches missed.">            else if(now.symbolic) both++;</span>
+<span class="nc" id="L42">            else neither++;</span>
+<span class="fc" id="L43">        }</span>
+<span class="fc" id="L44">        return new Delta(gained,lost,numericOnly,symbolicOnly,both,neither);</span>
+    }
+
+    /** Post-evaluation only. Classifies evidence, not a causal proof of search failure. */
+    public static final class RecoveryDiagnosis {
+        private RecoveryDiagnosis() {}
+<span class="fc" id="L50">        public enum Category {</span>
+<span class="fc" id="L51">            SYMBOLIC_IDENTITY, CONDITIONAL_IDENTITY, OFFSET_OR_SCALE, COUNTEREXAMPLE,</span>
+<span class="fc" id="L52">            NUMERIC_ONLY, SPARSE_SUPPORT, NOISY_RESIDUAL, TRAIN_ONLY, MISSING_AXIS, MISSING_OPERATOR, CONSTANT_MODEL, RESIDUAL</span>
+        }
+<span class="fc" id="L54">        public record Evidence(Category category,int distinctRows,int constantAxes) {}</span>
+        private static java.util.Set&lt;String&gt; tokens(String text,String pattern) {
+<span class="nc" id="L56">            var result=new HashSet&lt;String&gt;();</span>
+<span class="nc" id="L57">            var matcher=java.util.regex.Pattern.compile(pattern).matcher(text);</span>
+<span class="nc bnc" id="L58" title="All 2 branches missed.">            while(matcher.find())result.add(matcher.group());</span>
+<span class="nc" id="L59">            return result;</span>
+        }
+        private static Category structural(String reference,String model) {
+<span class="nc" id="L62">            var axes=tokens(model,&quot;x_[0-9]+&quot;);</span>
+<span class="nc bnc" id="L63" title="All 2 branches missed.">            if(axes.isEmpty())return Category.CONSTANT_MODEL;</span>
+<span class="nc bnc" id="L64" title="All 2 branches missed.">            if(!axes.containsAll(tokens(reference,&quot;x_[0-9]+&quot;)))return Category.MISSING_AXIS;</span>
+<span class="nc" id="L65">            String functions=&quot;[a-zA-Z]+(?=\\()&quot;;</span>
+<span class="nc bnc" id="L66" title="All 2 branches missed.">            if(!tokens(model,functions).containsAll(tokens(reference,functions)))return Category.MISSING_OPERATOR;</span>
+<span class="nc" id="L67">            return Category.RESIDUAL;</span>
+        }
+        public static Evidence classify(double[][] x,boolean noisy,boolean numeric,boolean fitted,String audit,String reference,String model) {
+<span class="fc" id="L70">            var unique=new HashSet&lt;List&lt;Double&gt;&gt;();</span>
+<span class="fc bfc" id="L71" title="All 2 branches covered.">            for(var row:x)unique.add(Arrays.stream(row).boxed().toList());</span>
+<span class="fc" id="L72">            int constant=0;</span>
+<span class="fc bfc" id="L73" title="All 2 branches covered.">            for(int j=0;j&lt;x[0].length;j++) {</span>
+<span class="fc" id="L74">                int k=j;</span>
+<span class="pc bpc" id="L75" title="1 of 4 branches missed.">                if(Arrays.stream(x).allMatch(row-&gt;row[k]==x[0][k]))constant++;</span>
+            }
+<span class="pc bpc" id="L77" title="5 of 6 branches missed.">            Category category=switch(audit) {</span>
+<span class="nc" id="L78">                case &quot;real-identical&quot; -&gt; Category.SYMBOLIC_IDENTITY;</span>
+<span class="nc" id="L79">                case &quot;conditional-identical&quot; -&gt; Category.CONDITIONAL_IDENTITY;</span>
+<span class="nc" id="L80">                case &quot;real-offset&quot;,&quot;conditional-offset&quot;,&quot;real-scale&quot;,&quot;conditional-scale&quot; -&gt; Category.OFFSET_OR_SCALE;</span>
+<span class="nc" id="L81">                case &quot;counterexample&quot; -&gt; Category.COUNTEREXAMPLE;</span>
+<span class="pc bpc" id="L82" title="1 of 2 branches missed.">                case &quot;-&quot; -&gt; numeric?Category.NUMERIC_ONLY:</span>
+<span class="pc bpc" id="L83" title="3 of 4 branches missed.">                    unique.size()&lt;=x[0].length+2 || constant&gt;0?Category.SPARSE_SUPPORT:</span>
+<span class="nc bnc" id="L84" title="All 4 branches missed.">                    fitted?Category.TRAIN_ONLY:noisy?Category.NOISY_RESIDUAL:structural(reference,model);</span>
+<span class="nc" id="L85">                default -&gt; throw new IllegalArgumentException(audit);</span>
+            };
+<span class="fc" id="L87">            return new Evidence(category,unique.size(),constant);</span>
+        }
+    }
+
+    /**
+     * Independent, offline falsification of constant difference or non-zero scale.
+     * The caller supplies enclosing bounds for each observation, never rounded point
+     * estimates. A nonempty intersection does not establish symbolic equivalence.
+     */
+<span class="fc" id="L96">    public static final class RecoveryIntervalAudit {</span>
+        public record Bounds(BigDecimal low,BigDecimal high) {
+<span class="fc" id="L98">            public Bounds {</span>
+<span class="fc" id="L99">                Objects.requireNonNull(low);</span>
+<span class="fc" id="L100">                Objects.requireNonNull(high);</span>
+<span class="fc bfc" id="L101" title="All 2 branches covered.">                if(low.compareTo(high)&gt;0)throw new IllegalArgumentException(&quot;Reversed bounds&quot;);</span>
+<span class="fc" id="L102">            }</span>
+        }
+
+        private static final class Intersection {
+            BigDecimal low,high;
+            void add(Bounds b) {
+<span class="fc bfc" id="L108" title="All 2 branches covered.">                low=low==null?b.low:low.max(b.low);</span>
+<span class="fc bfc" id="L109" title="All 2 branches covered.">                high=high==null?b.high:high.min(b.high);</span>
+<span class="fc" id="L110">            }</span>
+<span class="pc bpc" id="L111" title="1 of 4 branches missed.">            boolean empty(){return low!=null &amp;&amp; low.compareTo(high)&gt;0;}</span>
+<span class="pc bpc" id="L112" title="4 of 6 branches missed.">            boolean onlyZero(){return low!=null &amp;&amp; low.signum()==0 &amp;&amp; high.signum()==0;}</span>
+        }
+
+<span class="fc" id="L115">        private final Intersection difference=new Intersection();</span>
+<span class="fc" id="L116">        private final Intersection scale=new Intersection();</span>
+        private boolean impossibleRatio;
+        private int count;
+
+        public void observe(Bounds offset,Bounds ratio) {
+<span class="fc" id="L121">            observeDifference(offset);</span>
+<span class="fc" id="L122">            scale.add(Objects.requireNonNull(ratio));</span>
+<span class="fc" id="L123">        }</span>
+
+        /** The denominator interval crosses zero, leaving the ratio undetermined. */
+        public void observeDifference(Bounds offset) {
+<span class="fc" id="L127">            difference.add(Objects.requireNonNull(offset));</span>
+<span class="fc" id="L128">            count++;</span>
+<span class="fc" id="L129">        }</span>
+
+        /** Use only if exactly one value is certified zero and the other excludes zero. */
+        public void observeZeroMismatch(Bounds offset) {
+<span class="fc" id="L133">            observeDifference(offset);</span>
+<span class="fc" id="L134">            impossibleRatio=true;</span>
+<span class="fc" id="L135">        }</span>
+
+<span class="fc" id="L137">        public int count(){return count;}</span>
+<span class="fc" id="L138">        public boolean excludesOffset(){return difference.empty();}</span>
+<span class="pc bpc" id="L139" title="2 of 6 branches missed.">        public boolean excludesScale(){return impossibleRatio || scale.empty() || scale.onlyZero();}</span>
+<span class="fc bfc" id="L140" title="All 4 branches covered.">        public boolean disproved(){return excludesOffset() &amp;&amp; excludesScale();}</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../../jacoco-resources/report.gif" type="image/gif"/><title>StageLedger.java</title><link rel="stylesheet" href="../../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../../index.html" class="el_report">Regelsuche Coverage</a> &gt; <a href="../index.html" class="el_bundle">regelsuche-math-algorithms</a> &gt; <a href="index.source.html" class="el_package">de.regelsuche.math.algorithms.scientific</a> &gt; <span class="el_source">StageLedger.java</span></div><h1>StageLedger.java</h1><pre class="source lang-java linenums">package de.regelsuche.math.algorithms.scientific;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.function.LongSupplier;
+import java.util.function.Supplier;
+
+/** Checkpoints between sequential computations. Single-threaded. Interrupted
+ * atomic operations are retried, completed prefix operations are not repeated. */
+<span class="fc" id="L10">public final class StageLedger&lt;T&gt; {</span>
+<span class="fc" id="L11">    public record Entry&lt;T&gt;(String name,T value,long cpuNanos) {}</span>
+<span class="fc" id="L12">    private record Step&lt;T&gt;(String name,Supplier&lt;T&gt; operation) {}</span>
+<span class="fc" id="L13">    private final List&lt;Step&lt;T&gt;&gt; steps=new ArrayList&lt;&gt;();</span>
+<span class="fc" id="L14">    private final List&lt;Entry&lt;T&gt;&gt; completed=new ArrayList&lt;&gt;();</span>
+    private long consumed;
+    private boolean started;
+    public void add(String name,Supplier&lt;T&gt; operation) {
+<span class="pc bpc" id="L18" title="2 of 4 branches missed.">        if(started || steps.stream().anyMatch(s-&gt;s.name.equals(name)))throw new IllegalStateException(name);</span>
+<span class="fc" id="L19">        steps.add(new Step&lt;&gt;(name,operation));</span>
+<span class="fc" id="L20">    }</span>
+    public T last() {
+<span class="fc bfc" id="L22" title="All 4 branches covered.">        for(int i=completed.size()-1;i&gt;=0;i--)if(completed.get(i).value!=null)return completed.get(i).value;</span>
+<span class="fc" id="L23">        return null;</span>
+    }
+<span class="fc" id="L25">    public List&lt;Entry&lt;T&gt;&gt; entries(){return List.copyOf(completed);}</span>
+<span class="fc" id="L26">    public long spent(){return consumed;}</span>
+<span class="fc bfc" id="L27" title="All 2 branches covered.">    public boolean finished(){return completed.size()==steps.size();}</span>
+    /** Prefix reuse for counterfactual evaluation. Caller must supply the same observations. */
+    public void restore(List&lt;Entry&lt;T&gt;&gt; prefix) {
+<span class="pc bpc" id="L30" title="3 of 6 branches missed.">        if(started || !completed.isEmpty() || prefix.size()&gt;steps.size())throw new IllegalStateException();</span>
+<span class="pc bpc" id="L31" title="1 of 4 branches missed.">        for(int i=0;i&lt;prefix.size();i++)if(!steps.get(i).name.equals(prefix.get(i).name)</span>
+<span class="pc bpc" id="L32" title="1 of 2 branches missed.">                ||prefix.get(i).cpuNanos&lt;0)throw new IllegalArgumentException(&quot;prefix&quot;);</span>
+<span class="fc" id="L33">        completed.addAll(prefix);</span>
+<span class="fc bfc" id="L34" title="All 2 branches covered.">        for(var e:prefix)consumed+=e.cpuNanos;</span>
+<span class="fc" id="L35">        started=true;</span>
+<span class="fc" id="L36">    }</span>
+    /** The supplied operation must be side-effect free until its result is accepted. */
+    public boolean resume(LongSupplier clock,long until,int count,String omit) {
+<span class="fc" id="L39">        started=true;</span>
+<span class="pc bpc" id="L40" title="1 of 4 branches missed.">        while(!finished() &amp;&amp; count--&gt;0) {</span>
+<span class="fc" id="L41">            var step=steps.get(completed.size());</span>
+<span class="fc" id="L42">            long begin=clock.getAsLong();</span>
+<span class="fc bfc" id="L43" title="All 2 branches covered.">            if(begin&gt;=until)return false;</span>
+<span class="fc bfc" id="L44" title="All 2 branches covered.">            T value=step.name.equals(omit)?null:step.operation.get();</span>
+<span class="fc" id="L45">            long end=clock.getAsLong();</span>
+<span class="fc" id="L46">            consumed+=end-begin;</span>
+<span class="fc bfc" id="L47" title="All 2 branches covered.">            if(end&gt;until)return false;</span>
+<span class="fc" id="L48">            completed.add(new Entry&lt;&gt;(step.name,value,end-begin));</span>
+<span class="fc" id="L49">        }</span>
+<span class="fc" id="L50">        return finished();</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../../jacoco-resources/report.gif" type="image/gif"/><title>ResolvedTerms.java</title><link rel="stylesheet" href="../../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../../index.html" class="el_report">Regelsuche Coverage</a> &gt; <a href="../index.html" class="el_bundle">regelsuche-math-algorithms</a> &gt; <a href="index.source.html" class="el_package">de.regelsuche.math.algorithms.scientific</a> &gt; <span class="el_source">ResolvedTerms.java</span></div><h1>ResolvedTerms.java</h1><pre class="source lang-java linenums">package de.regelsuche.math.algorithms.scientific;
+
+import de.regelsuche.ast.Expr;
+import de.regelsuche.ast.FunctionExpr;
+import java.util.function.LongPredicate;
+import static de.regelsuche.math.algorithms.scientific.ScientificFormula.*;
+
+/** An additive operand invisible throughout fitting cannot justify extrapolation.
+ * Applied only to new proposals. A rejection terminates this optional stage. */
+final class ResolvedTerms {
+    private ResolvedTerms() {}
+
+    static boolean visible(Expr node,double[][] x,LongPredicate charge) {
+<span class="fc bfc" id="L14" title="All 4 branches covered.">        if (!(node instanceof FunctionExpr f) || isLiteral(f)) return true;</span>
+<span class="fc bfc" id="L15" title="All 2 branches covered.">        if (!charge.test(8)) return false;</span>
+<span class="fc bfc" id="L16" title="All 4 branches covered.">        for (var child:f.arguments()) if (!visible(child,x,charge)) return false;</span>
+<span class="fc bfc" id="L17" title="All 4 branches covered.">        if (operation(f)!=Op.ADD &amp;&amp; operation(f)!=Op.SUBTRACT) return true;</span>
+<span class="fc bfc" id="L18" title="All 2 branches covered.">        for (var child:f.arguments()) {</span>
+<span class="pc bpc" id="L19" title="1 of 6 branches missed.">            if (child instanceof FunctionExpr value &amp;&amp; isLiteral(value) &amp;&amp; literalValue(value)==0) return true;</span>
+<span class="fc" id="L20">        }</span>
+<span class="fc" id="L21">        int nodes=FormulaTreeOps.nodes(node);</span>
+<span class="pc bpc" id="L22" title="1 of 2 branches missed.">        if (!charge.test(16L*nodes)) return false;</span>
+<span class="fc" id="L23">        var a=fromPortableTree(f.argument(),x[0].length);</span>
+<span class="fc" id="L24">        var b=fromPortableTree(f.arguments().get(1),x[0].length);</span>
+<span class="fc bfc" id="L25" title="All 2 branches covered.">        for (var row:x) {</span>
+<span class="pc bpc" id="L26" title="1 of 2 branches missed.">            if (!charge.test(nodes+8)) return false;</span>
+<span class="fc" id="L27">            double left=Math.abs(a.applyAsDouble(row));</span>
+<span class="fc" id="L28">            double right=Math.abs(b.applyAsDouble(row));</span>
+<span class="fc bfc" id="L29" title="All 2 branches covered.">            if (Math.min(left,right)&gt;1e-10*Math.max(left,right)) return true;</span>
+        }
+<span class="fc" id="L31">        return false;</span>
+    }
+
+    // Reject a persistent one-sided error beyond a rounding unit on every row.
+    static boolean balanced(ScientificFormula f,double[][] x,double[] y,LongPredicate charge) {
+<span class="fc" id="L36">        int work=FormulaTreeOps.nodes(f.tree())+6;</span>
+<span class="fc" id="L37">        int direction=0;</span>
+<span class="fc bfc" id="L38" title="All 2 branches covered.">        for (int i=0;i&lt;y.length;i++) {</span>
+<span class="pc bpc" id="L39" title="1 of 2 branches missed.">            if (!charge.test(work)) return false;</span>
+<span class="fc" id="L40">            double error=f.applyAsDouble(x[i])-y[i];</span>
+<span class="fc bfc" id="L41" title="All 2 branches covered.">            if (Math.abs(error)&lt;=Math.ulp(y[i])) return true;</span>
+<span class="fc bfc" id="L42" title="All 2 branches covered.">            int sign=error&gt;0 ? 1 : -1;</span>
+<span class="fc bfc" id="L43" title="All 2 branches covered.">            if (direction==-sign) return true;</span>
+<span class="fc" id="L44">            direction=sign;</span>
+        }
+<span class="fc" id="L46">        return false;</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

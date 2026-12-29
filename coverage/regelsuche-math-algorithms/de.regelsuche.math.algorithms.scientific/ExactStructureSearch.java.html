@@ -1,0 +1,360 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../../jacoco-resources/report.gif" type="image/gif"/><title>ExactStructureSearch.java</title><link rel="stylesheet" href="../../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../../index.html" class="el_report">Regelsuche Coverage</a> &gt; <a href="../index.html" class="el_bundle">regelsuche-math-algorithms</a> &gt; <a href="index.source.html" class="el_package">de.regelsuche.math.algorithms.scientific</a> &gt; <span class="el_source">ExactStructureSearch.java</span></div><h1>ExactStructureSearch.java</h1><pre class="source lang-java linenums">package de.regelsuche.math.algorithms.scientific;
+
+import de.regelsuche.ast.Expr;
+import de.regelsuche.ast.FunctionExpr;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Optional;
+import java.util.TreeMap;
+import static de.regelsuche.math.algorithms.scientific.ScientificFormula.*;
+
+/** Optional refinements. No reference formulas, test points or task identifiers are inputs. */
+<span class="fc" id="L12">public final class ExactStructureSearch {</span>
+<span class="fc" id="L13">    public record Options(boolean algebraic, boolean powers, boolean nonlinear) {}</span>
+<span class="fc" id="L14">    public static final Options ALL = new Options(true, true, true);</span>
+<span class="fc" id="L15">    public record Proposal(ScientificFormula formula, String source) {}</span>
+
+<span class="fc" id="L17">    private static final ScientificFormula ONE = literal(1);</span>
+<span class="fc" id="L18">    private static final TreeMap&lt;Double,ScientificFormula&gt; TABLE = constants();</span>
+
+    private static void register(TreeMap&lt;Double,ScientificFormula&gt; table, ScientificFormula f) {
+<span class="fc" id="L21">        double v = f.applyAsDouble(new double[0]);</span>
+<span class="pc bpc" id="L22" title="2 of 6 branches missed.">        if (Double.isFinite(v) &amp;&amp; v &gt; 1e-6 &amp;&amp; v &lt; 1e4)</span>
+<span class="fc bfc" id="L23" title="All 2 branches covered.">            table.merge(v, f, (a,b) -&gt; a.operationCount() &lt;= b.operationCount() ? a : b);</span>
+<span class="fc" id="L24">    }</span>
+
+    private static TreeMap&lt;Double,ScientificFormula&gt; constants() {
+<span class="fc" id="L27">        var table = new TreeMap&lt;Double,ScientificFormula&gt;();</span>
+<span class="fc" id="L28">        var basis = new ArrayList&lt;ScientificFormula&gt;();</span>
+<span class="fc" id="L29">        basis.add(literal(4).multiply(ONE.atan()));</span>
+<span class="fc" id="L30">        basis.add(ONE.exp());</span>
+<span class="fc bfc" id="L31" title="All 2 branches covered.">        for (int i=2;i&lt;=16;i++) {</span>
+<span class="fc" id="L32">            var n = literal(i);</span>
+<span class="fc bfc" id="L33" title="All 2 branches covered.">            if (Math.sqrt(i) != Math.rint(Math.sqrt(i))) basis.add(n.sqrt());</span>
+<span class="fc" id="L34">            basis.add(n.log());</span>
+        }
+<span class="fc bfc" id="L36" title="All 2 branches covered.">        for (var a : basis) {</span>
+<span class="fc bfc" id="L37" title="All 2 branches covered.">            for (var b : basis) {</span>
+<span class="fc" id="L38">                register(table,a.divide(b));</span>
+<span class="fc" id="L39">                register(table,a.multiply(b));</span>
+<span class="fc" id="L40">                register(table,a.add(b));</span>
+<span class="fc" id="L41">                register(table,a.subtract(b));</span>
+<span class="fc" id="L42">            }</span>
+<span class="fc bfc" id="L43" title="All 4 branches covered.">            for (int k=-5;k&lt;=5;k++) for (int d=1;d&lt;=6;d++) {</span>
+<span class="fc bfc" id="L44" title="All 2 branches covered.">                var t = k==0 ? a : literal(k).add(a);</span>
+<span class="fc bfc" id="L45" title="All 2 branches covered.">                register(table,d==1 ? t : t.divide(literal(d)));</span>
+            }
+<span class="fc" id="L47">        }</span>
+<span class="fc" id="L48">        return table;</span>
+    }
+
+    static ScientificFormula recognize(double v) {
+<span class="pc bpc" id="L52" title="1 of 6 branches missed.">        if (!Double.isFinite(v) || Math.abs(v)&lt;1e-6 || v==Math.rint(v)) return literal(v);</span>
+        // Keep short decimal coefficients in their original representation,
+        // including small roundoff from the least-squares fit.
+<span class="fc bfc" id="L55" title="All 2 branches covered.">        if (Math.abs(v-Math.rint(v*1e6)/1e6)&lt;=64*Math.ulp(v)) return literal(v);</span>
+<span class="fc" id="L56">        var simple = ValidationGuidedSearch.normalize(v);</span>
+<span class="fc bfc" id="L57" title="All 4 branches covered.">        if (simple.operationCount()&gt;0 &amp;&amp; Math.abs(simple.applyAsDouble(new double[0])-v)&lt;=64*Math.ulp(v))</span>
+<span class="fc" id="L58">            return simple;</span>
+<span class="fc" id="L59">        double tol = 64*Math.ulp(v);</span>
+<span class="fc" id="L60">        var e = TABLE.ceilingEntry(Math.abs(v)-tol);</span>
+<span class="pc bpc" id="L61" title="1 of 4 branches missed.">        if (e==null || Math.abs(e.getKey()-Math.abs(v))&gt;tol) return literal(v);</span>
+<span class="fc bfc" id="L62" title="All 2 branches covered.">        return v&gt;0 ? e.getValue() : literal(-1).multiply(e.getValue());</span>
+    }
+
+    private static boolean op(Expr node, Op o) {
+<span class="pc bpc" id="L66" title="1 of 6 branches missed.">        return node instanceof FunctionExpr f &amp;&amp; !isLiteral(f) &amp;&amp; operation(f)==o;</span>
+    }
+
+    private static boolean number(Expr node) {
+<span class="fc bfc" id="L70" title="All 2 branches covered.">        if (!(node instanceof FunctionExpr f)) return false;</span>
+<span class="fc bfc" id="L71" title="All 2 branches covered.">        if (isLiteral(f)) return true;</span>
+<span class="fc bfc" id="L72" title="All 4 branches covered.">        for (var a:f.arguments()) if (!number(a)) return false;</span>
+<span class="fc" id="L73">        return true;</span>
+    }
+
+    // Only positive real bases. Avoid branch-unsafe log(x*y) expansions.
+    private static ScientificFormula exponential(ScientificFormula arg,int d) {
+<span class="pc bpc" id="L78" title="1 of 4 branches missed.">        if (op(arg.tree(),Op.MULTIPLY) || op(arg.tree(),Op.DIVIDE)) {</span>
+<span class="fc" id="L79">            var t = (FunctionExpr)arg.tree();</span>
+<span class="fc" id="L80">            var l = t.argument();</span>
+<span class="fc" id="L81">            var r = t.arguments().get(1);</span>
+<span class="pc bpc" id="L82" title="1 of 2 branches missed.">            boolean div = operation(t)==Op.DIVIDE;</span>
+<span class="pc bpc" id="L83" title="2 of 6 branches missed.">            if (number(l) || (!div &amp;&amp; number(r))) {</span>
+<span class="fc bfc" id="L84" title="All 2 branches covered.">                var c=fromPortableTree(number(l)?l:r,d);</span>
+<span class="fc bfc" id="L85" title="All 2 branches covered.">                var x=fromPortableTree(number(l)?r:l,d);</span>
+<span class="fc" id="L86">                double v = c.applyAsDouble(new double[0]);</span>
+<span class="fc" id="L87">                double base = Math.exp(Math.abs(v));</span>
+<span class="pc bpc" id="L88" title="3 of 6 branches missed.">                if (base&gt;=1.5 &amp;&amp; base&lt;=1024 &amp;&amp; Math.abs(base-Math.rint(base))&lt;=512*Math.ulp(base)) {</span>
+<span class="pc bpc" id="L89" title="1 of 2 branches missed.">                    if (div) x=ONE.divide(x);</span>
+<span class="fc bfc" id="L90" title="All 2 branches covered.">                    return literal(Math.rint(base)).pow(v&lt;0 ? literal(-1).multiply(x) : x);</span>
+                }
+            }
+        }
+<span class="fc" id="L94">        return arg.exp();</span>
+    }
+
+    static ScientificFormula rewrite(Expr node,int d,Options flags) {
+<span class="fc bfc" id="L98" title="All 2 branches covered.">        if (!(node instanceof FunctionExpr t)) return fromPortableTree(node,d);</span>
+<span class="fc bfc" id="L99" title="All 4 branches covered.">        if (isLiteral(t)) return flags.algebraic ? recognize(literalValue(t)) : literal(literalValue(t));</span>
+<span class="fc" id="L100">        Op o=operation(t);</span>
+<span class="fc" id="L101">        var a=rewrite(t.argument(),d,flags);</span>
+<span class="fc bfc" id="L102" title="All 2 branches covered.">        if (t.arguments().size()==1) {</span>
+<span class="fc bfc" id="L103" title="All 4 branches covered.">            if (flags.powers &amp;&amp; o==Op.EXP) return exponential(a,d);</span>
+<span class="pc bpc" id="L104" title="3 of 6 branches missed.">            if (flags.powers &amp;&amp; o==Op.SQRT &amp;&amp; op(a.tree(),Op.EXP))</span>
+<span class="nc" id="L105">                return fromPortableTree(((FunctionExpr)a.tree()).argument(),d).divide(literal(2)).exp();</span>
+<span class="pc bpc" id="L106" title="1 of 6 branches missed.">            if (flags.powers &amp;&amp; o==Op.LOG &amp;&amp; op(a.tree(),Op.EXP))</span>
+<span class="nc" id="L107">                return fromPortableTree(((FunctionExpr)a.tree()).argument(),d);</span>
+<span class="fc" id="L108">            return a.unary(o);</span>
+        }
+<span class="fc" id="L110">        var b=rewrite(t.arguments().get(1),d,flags);</span>
+<span class="pc bpc" id="L111" title="1 of 6 branches missed.">        if (flags.powers &amp;&amp; o==Op.POWER &amp;&amp; op(a.tree(),Op.EXP)) {</span>
+<span class="fc" id="L112">            var inner=fromPortableTree(((FunctionExpr)a.tree()).argument(),d);</span>
+<span class="fc" id="L113">            return exponential(b.multiply(inner),d);</span>
+        }
+<span class="fc bfc" id="L115" title="All 8 branches covered.">        if (flags.powers &amp;&amp; o==Op.MULTIPLY &amp;&amp; number(a.tree()) &amp;&amp; op(b.tree(),Op.LOG)) {</span>
+<span class="fc" id="L116">            double k = a.applyAsDouble(new double[0]);</span>
+<span class="fc" id="L117">            double base=Math.exp(1/k);</span>
+<span class="pc bpc" id="L118" title="3 of 6 branches missed.">            if (base&gt;=1.5 &amp;&amp; base&lt;=1024 &amp;&amp; Math.abs(base-Math.rint(base))&lt;=512*Math.ulp(base))</span>
+<span class="fc" id="L119">                return b.divide(literal(Math.rint(base)).log());</span>
+        }
+<span class="fc" id="L121">        return a.binary(o,b);</span>
+    }
+
+    private static ScientificFormula replace(Expr node,int d,List&lt;Double&gt; parameters,double[] values,int[] cursor) {
+<span class="fc bfc" id="L125" title="All 2 branches covered.">        if (!(node instanceof FunctionExpr t)) return fromPortableTree(node,d);</span>
+<span class="fc bfc" id="L126" title="All 2 branches covered.">        if (isLiteral(t)) {</span>
+<span class="fc" id="L127">            double v=literalValue(t);</span>
+<span class="fc bfc" id="L128" title="All 2 branches covered.">            if (values==null) parameters.add(v);</span>
+<span class="fc bfc" id="L129" title="All 2 branches covered.">            return literal(values==null ? v : values[cursor[0]++]);</span>
+        }
+<span class="fc" id="L131">        var a=replace(t.argument(),d,parameters,values,cursor);</span>
+<span class="fc bfc" id="L132" title="All 2 branches covered.">        if (t.arguments().size()==1) return a.unary(operation(t));</span>
+<span class="fc" id="L133">        return a.binary(operation(t),replace(t.arguments().get(1),d,parameters,values,cursor));</span>
+    }
+
+    private static double loss(ScientificFormula f,double[][] x,double[] y,int fold) {
+<span class="fc" id="L137">        double sum=0;</span>
+<span class="fc bfc" id="L138" title="All 2 branches covered.">        for (int i=0;i&lt;y.length;i++) {</span>
+<span class="fc bfc" id="L139" title="All 4 branches covered.">            if ((i%5==4 ? 1:0)!=fold) continue;</span>
+<span class="fc" id="L140">            double e=(f.applyAsDouble(x[i])-y[i])/(1+Math.abs(y[i]));</span>
+<span class="fc" id="L141">            sum+=e*e;</span>
+        }
+<span class="pc bpc" id="L143" title="1 of 2 branches missed.">        return Double.isFinite(sum) ? sum : Double.POSITIVE_INFINITY;</span>
+    }
+
+    // Damped Gauss-Newton on all literal occurrences of one topology.
+    static ScientificFormula fit(ScientificFormula seed,double[][] x,double[] y,EquationSearchDeadline clock) {
+<span class="fc" id="L148">        var params=new ArrayList&lt;Double&gt;();</span>
+<span class="fc" id="L149">        int d=x[0].length;</span>
+<span class="fc" id="L150">        replace(seed.tree(),d,params,null,null);</span>
+<span class="fc" id="L151">        int n=params.size();</span>
+<span class="pc bpc" id="L152" title="2 of 4 branches missed.">        if (n==0 || n&gt;6) return seed;</span>
+<span class="fc" id="L153">        double[] p=params.stream().mapToDouble(Double::doubleValue).toArray();</span>
+<span class="fc" id="L154">        var best=seed;</span>
+<span class="fc" id="L155">        double lambda=1e-5;</span>
+<span class="pc bpc" id="L156" title="1 of 4 branches missed.">        for (int step=0;step&lt;9 &amp;&amp; !clock.stopRequested();step++) {</span>
+<span class="fc" id="L157">            double[][] j=new double[y.length][n];</span>
+<span class="fc bfc" id="L158" title="All 2 branches covered.">            for (int k=0;k&lt;n;k++) {</span>
+<span class="fc" id="L159">                double old=p[k], h=1e-6*(1+Math.abs(old));</span>
+<span class="fc" id="L160">                p[k]=old+h;</span>
+<span class="fc" id="L161">                var plus=replace(seed.tree(),d,params,p,new int[1]);</span>
+<span class="fc" id="L162">                p[k]=old;</span>
+<span class="fc bfc" id="L163" title="All 4 branches covered.">                for(int i=0;i&lt;y.length;i++) if(i%5!=4)</span>
+<span class="fc" id="L164">                    j[i][k]=(plus.applyAsDouble(x[i])-best.applyAsDouble(x[i]))/h/(1+Math.abs(y[i]));</span>
+            }
+<span class="fc" id="L166">            double[][] m=normalEquations(x,y,best,j,n,lambda);</span>
+<span class="pc bpc" id="L167" title="1 of 2 branches missed.">            if (!eliminate(m,n)) return best;</span>
+<span class="fc" id="L168">            double[] trial=p.clone();</span>
+<span class="fc bfc" id="L169" title="All 2 branches covered.">            for(int k=0;k&lt;n;k++) {</span>
+<span class="fc" id="L170">                trial[k]+=m[k][n];</span>
+<span class="pc bpc" id="L171" title="1 of 2 branches missed.">                if(!Double.isFinite(trial[k])) return best;</span>
+            }
+<span class="fc" id="L173">            var fitted=replace(seed.tree(),d,params,trial,new int[1]);</span>
+<span class="fc bfc" id="L174" title="All 2 branches covered.">            if(loss(fitted,x,y,0)&lt;loss(best,x,y,0)) {</span>
+<span class="fc" id="L175">                p=trial;</span>
+<span class="fc" id="L176">                best=fitted;</span>
+<span class="fc" id="L177">                lambda*=.15;</span>
+<span class="fc" id="L178">            } else lambda*=10;</span>
+        }
+<span class="fc" id="L180">        return best;</span>
+    }
+
+    private static boolean faithful(ScientificFormula previous,ScientificFormula candidate,double[][] x) {
+<span class="fc bfc" id="L184" title="All 2 branches covered.">        for(var row:x) {</span>
+<span class="fc" id="L185">            double a=previous.applyAsDouble(row), b=candidate.applyAsDouble(row);</span>
+<span class="pc bpc" id="L186" title="3 of 6 branches missed.">            if(!Double.isFinite(a) || !Double.isFinite(b) || Math.abs(a-b)&gt;2e-12*(1+Math.abs(a))) return false;</span>
+        }
+<span class="fc" id="L188">        return true;</span>
+    }
+
+    // Test a simultaneous small-rational projection on integral grids.
+    // On continuous data only drop a tiny additive offset. Replay is mandatory.
+    private static ScientificFormula project(Expr node,int d,boolean grid,boolean additive) {
+<span class="fc bfc" id="L194" title="All 2 branches covered.">        if (!(node instanceof FunctionExpr f)) return fromPortableTree(node,d);</span>
+<span class="fc bfc" id="L195" title="All 2 branches covered.">        if (isLiteral(f)) {</span>
+<span class="fc" id="L196">            double v=literalValue(f);</span>
+<span class="pc bpc" id="L197" title="1 of 4 branches missed.">            if (grid &amp;&amp; Math.abs(v)&lt;1e6) {</span>
+<span class="pc bpc" id="L198" title="1 of 2 branches missed.">                for (int q=1;q&lt;=120;q++) {</span>
+<span class="fc" id="L199">                    double p=Math.rint(v*q);</span>
+<span class="pc bpc" id="L200" title="1 of 2 branches missed.">                    if (Math.abs(v-p/q)&lt;=1e-4)</span>
+<span class="pc bpc" id="L201" title="1 of 2 branches missed.">                        return q==1 ? literal(p) : literal(p).divide(literal(q));</span>
+                }
+            }
+<span class="pc bpc" id="L204" title="2 of 4 branches missed.">            return literal(additive &amp;&amp; Math.abs(v)&lt;1e-8 ? 0 : v);</span>
+        }
+<span class="fc" id="L206">        var o=operation(f);</span>
+<span class="pc bpc" id="L207" title="1 of 2 branches missed.">        if (f.arguments().size()==1) return fromPortableTree(node,d);</span>
+<span class="pc bpc" id="L208" title="1 of 4 branches missed.">        boolean sum=o==Op.ADD || o==Op.SUBTRACT;</span>
+<span class="fc" id="L209">        var a=project(f.argument(),d,grid,sum);</span>
+<span class="pc bpc" id="L210" title="1 of 4 branches missed.">        var b=project(f.arguments().get(1),d,grid &amp;&amp; o!=Op.POWER,sum);</span>
+<span class="pc bpc" id="L211" title="3 of 8 branches missed.">        if (sum &amp;&amp; b.tree() instanceof FunctionExpr t &amp;&amp; isLiteral(t) &amp;&amp; literalValue(t)==0)return a;</span>
+<span class="pc bpc" id="L212" title="3 of 8 branches missed.">        if (o==Op.ADD &amp;&amp; a.tree() instanceof FunctionExpr t &amp;&amp; isLiteral(t) &amp;&amp; literalValue(t)==0)return b;</span>
+<span class="fc" id="L213">        return a.binary(o,b);</span>
+    }
+
+<span class="fc" id="L216">    private static final ConsensusSearch GEOMETRIC = new ConsensusSearch(</span>
+<span class="fc" id="L217">            List.of(literal(2).pow(input(0)).add(input(0))));</span>
+
+    // Earlier stages may have stopped on a nearly exact fit. Reopen exact checks
+    // only for a structured residual, and require agreement on every row.
+    private static ScientificFormula revisit(ScientificFormula f,double[][] x,double[] y,
+                                               EquationSearchDeadline clock) {
+<span class="fc" id="L223">        String text=f.expression();</span>
+<span class="fc" id="L224">        boolean abs=text.contains(&quot;abs(&quot;);</span>
+<span class="fc" id="L225">        boolean tiny=text.contains(&quot;E-&quot;);</span>
+<span class="pc bpc" id="L226" title="1 of 4 branches missed.">        if (!tiny &amp;&amp; !abs) return null;</span>
+<span class="fc" id="L227">        double[] pred=new double[y.length];</span>
+<span class="fc" id="L228">        boolean integral=true;</span>
+<span class="fc bfc" id="L229" title="All 2 branches covered.">        for(int i=0;i&lt;y.length;i++) {</span>
+<span class="fc" id="L230">            pred[i]=f.applyAsDouble(x[i]);</span>
+<span class="pc bpc" id="L231" title="2 of 4 branches missed.">            if(!Double.isFinite(pred[i]) || Math.abs(pred[i]-y[i])&gt;1e-4*(1+Math.abs(y[i])))return null;</span>
+<span class="pc bpc" id="L232" title="1 of 4 branches missed.">            integral &amp;= Math.abs(y[i]-Math.rint(y[i]))&lt;=4*Math.ulp(y[i]) &amp;&amp; x[i][0]==Math.rint(x[i][0]);</span>
+        }
+<span class="fc" id="L234">        ScientificFormula candidate=null;</span>
+<span class="pc bpc" id="L235" title="2 of 4 branches missed.">        if(tiny &amp;&amp; !abs) {</span>
+<span class="fc" id="L236">            var projected=validatedProjection(f,x,y,integral,clock);</span>
+<span class="fc bfc" id="L237" title="All 2 branches covered.">            if(projected!=null)return projected;</span>
+        }
+<span class="pc bpc" id="L239" title="5 of 6 branches missed.">        if(integral &amp;&amp; tiny &amp;&amp; y.length&gt;=10) {</span>
+<span class="nc" id="L240">            candidate=integralCandidate(x,y,pred,text,clock);</span>
+        }
+<span class="pc bpc" id="L242" title="2 of 4 branches missed.">        if(candidate==null &amp;&amp; !clock.stopRequested())</span>
+<span class="fc" id="L243">            candidate=StructureSearch.jointHint(x,y,text,clock);</span>
+<span class="pc bpc" id="L244" title="4 of 6 branches missed.">        if(candidate==null &amp;&amp; abs &amp;&amp; !clock.stopRequested())</span>
+<span class="nc" id="L245">            candidate=StructureSearch.signedHint(x,y,text,clock);</span>
+<span class="pc bpc" id="L246" title="5 of 6 branches missed.">        if(candidate==null || candidate.operationCount()&gt;f.operationCount()+6 || candidate.tree().equals(f.tree()))</span>
+<span class="fc" id="L247">            return null;</span>
+<span class="nc bnc" id="L248" title="All 2 branches missed.">        for(int i=0;i&lt;y.length;i++) {</span>
+<span class="nc" id="L249">            double v=candidate.applyAsDouble(x[i]);</span>
+<span class="nc bnc" id="L250" title="All 4 branches missed.">            if(!Double.isFinite(v) || Math.abs(v-y[i])&gt;1e-12*(1+Math.abs(y[i])))return null;</span>
+        }
+<span class="nc" id="L252">        return candidate;</span>
+    }
+
+    public Optional&lt;Proposal&gt; refine(double[][] x,double[] y,ScientificFormula incumbent,
+            List&lt;ScientificFormula&gt; trees,Options flags,EquationSearchDeadline clock) {
+<span class="fc" id="L257">        EquationCandidateContext.checkObservations(x,y);</span>
+<span class="pc bpc" id="L258" title="2 of 6 branches missed.">        if(y.length&lt;10 || clock.stopRequested() || incumbent.portableTree().isEmpty()</span>
+<span class="pc bpc" id="L259" title="1 of 2 branches missed.">                || incumbent.operationCount()&gt;32) return Optional.empty();</span>
+<span class="fc" id="L260">        int d=x[0].length;</span>
+<span class="pc bpc" id="L261" title="1 of 4 branches missed.">        if(flags.algebraic &amp;&amp; flags.powers) {</span>
+<span class="fc" id="L262">            var recovered=revisit(incumbent,x,y,clock);</span>
+<span class="pc bpc" id="L263" title="1 of 4 branches missed.">            if(recovered!=null &amp;&amp; !clock.stopRequested()) {</span>
+<span class="fc" id="L264">                var simplified=rewrite(recovered.tree(),d,flags);</span>
+<span class="pc bpc" id="L265" title="1 of 2 branches missed.">                return Optional.of(new Proposal(faithful(recovered,simplified,x) ? simplified : recovered,&quot;revisit&quot;));</span>
+            }
+        }
+<span class="fc" id="L268">        var normalized=rewrite(incumbent.tree(),d,flags);</span>
+<span class="pc bpc" id="L269" title="1 of 4 branches missed.">        if (!normalized.tree().equals(incumbent.tree()) &amp;&amp; normalized.operationCount()&lt;=48</span>
+<span class="pc bpc" id="L270" title="2 of 4 branches missed.">                &amp;&amp; faithful(incumbent,normalized,x) &amp;&amp; !clock.stopRequested())</span>
+<span class="fc" id="L271">            return Optional.of(new Proposal(normalized,&quot;rewrite&quot;));</span>
+<span class="pc bpc" id="L272" title="1 of 4 branches missed.">        if(!flags.nonlinear || y.length&lt;20) return Optional.empty();</span>
+<span class="fc" id="L273">        return refineSeeds(x,y,incumbent,trees,flags,clock,d);</span>
+    }
+
+    private static ScientificFormula validatedProjection(ScientificFormula f,double[][] x,double[] y,
+                                                         boolean integral,EquationSearchDeadline clock) {
+<span class="fc" id="L278">        var projection=project(f.tree(),x[0].length,integral,false);</span>
+<span class="pc bpc" id="L279" title="1 of 2 branches missed.">        if(!projection.tree().equals(f.tree())) {</span>
+<span class="fc" id="L280">            boolean valid=true;</span>
+<span class="fc bfc" id="L281" title="All 4 branches covered.">            for(int i=0;i&lt;y.length &amp;&amp; valid;i++) {</span>
+<span class="fc" id="L282">                double v=projection.applyAsDouble(x[i]);</span>
+<span class="pc bpc" id="L283" title="1 of 4 branches missed.">                valid=Double.isFinite(v) &amp;&amp; Math.abs(v-y[i])&lt;=1e-12*(1+Math.abs(y[i]));</span>
+            }
+<span class="pc bpc" id="L285" title="1 of 4 branches missed.">            if(valid &amp;&amp; !clock.stopRequested())return projection;</span>
+        }
+<span class="fc" id="L287">        return null;</span>
+    }
+
+    private static double[][] normalEquations(double[][] x,double[] y,ScientificFormula best,
+        double[][] j,int n,double lambda) {
+<span class="fc" id="L292">        double[][] m=new double[n][n+1];</span>
+<span class="fc bfc" id="L293" title="All 4 branches covered.">        for(int i=0;i&lt;y.length;i++) if(i%5!=4) {</span>
+<span class="fc" id="L294">            double r=(y[i]-best.applyAsDouble(x[i]))/(1+Math.abs(y[i]));</span>
+<span class="fc bfc" id="L295" title="All 2 branches covered.">            for(int k=0;k&lt;n;k++) {</span>
+<span class="fc bfc" id="L296" title="All 2 branches covered.">                for(int l=0;l&lt;n;l++) m[k][l]+=j[i][k]*j[i][l];</span>
+<span class="fc" id="L297">                m[k][n]+=j[i][k]*r;</span>
+            }
+        }
+<span class="fc bfc" id="L300" title="All 2 branches covered.">        for(int k=0;k&lt;n;k++) m[k][k]+=lambda*(1+m[k][k]);</span>
+<span class="fc" id="L301">        return m;</span>
+    }
+
+    private static boolean eliminate(double[][] m,int n) {
+<span class="fc bfc" id="L305" title="All 2 branches covered.">        for(int k=0;k&lt;n;k++) {</span>
+<span class="fc" id="L306">            double pivot=m[k][k];</span>
+<span class="pc bpc" id="L307" title="2 of 4 branches missed.">            if (!(pivot&gt;0) || !Double.isFinite(pivot)) return false;</span>
+<span class="fc bfc" id="L308" title="All 2 branches covered.">            for(int l=k;l&lt;=n;l++) m[k][l]/=pivot;</span>
+<span class="fc bfc" id="L309" title="All 4 branches covered.">            for(int h=0;h&lt;n;h++) if(h!=k) {</span>
+<span class="fc" id="L310">                double factor=m[h][k];</span>
+<span class="fc bfc" id="L311" title="All 2 branches covered.">                for(int l=k;l&lt;=n;l++) m[h][l]-=factor*m[k][l];</span>
+            }
+        }
+<span class="fc" id="L314">        return true;</span>
+    }
+
+    private static ScientificFormula integralCandidate(double[][] x,double[] y,double[] pred,
+        String text,EquationSearchDeadline clock) {
+<span class="nc" id="L319">        var candidate=GEOMETRIC.select(x,y,List.of(text),List.of(pred),clock).formula();</span>
+<span class="nc bnc" id="L320" title="All 4 branches missed.">        if(candidate==null &amp;&amp; !clock.stopRequested()) {</span>
+<span class="nc" id="L321">            var fit=ResidualSearch.find(x,y,pred,text,clock);</span>
+<span class="nc bnc" id="L322" title="All 2 branches missed.">            if(fit!=null)candidate=fit.formula();</span>
+        }
+<span class="nc bnc" id="L324" title="All 6 branches missed.">        if(candidate==null &amp;&amp; !clock.stopRequested() &amp;&amp; y.length&lt;=128) {</span>
+<span class="nc" id="L325">            int[][] folds=new int[3][];</span>
+<span class="nc bnc" id="L326" title="All 2 branches missed.">            for(int k=0;k&lt;3;k++) {</span>
+<span class="nc" id="L327">                int fold=k;</span>
+<span class="nc bnc" id="L328" title="All 2 branches missed.">                folds[k]=java.util.stream.IntStream.range(0,y.length).filter(i-&gt;i%3==fold).toArray();</span>
+            }
+<span class="nc" id="L330">            var models=ExactObservedPolynomial.fit(x,y,folds);</span>
+<span class="nc bnc" id="L331" title="All 4 branches missed.">            if(!models.isEmpty() &amp;&amp; models.getFirst().evaluator() instanceof ScientificFormula p)candidate=p;</span>
+        }
+<span class="nc" id="L333">        return candidate;</span>
+    }
+
+    private static Optional&lt;Proposal&gt; refineSeeds(double[][] x,double[] y,ScientificFormula incumbent,
+        List&lt;ScientificFormula&gt; trees,Options flags,EquationSearchDeadline clock,int d) {
+<span class="fc" id="L338">        double train=loss(incumbent,x,y,0), holdout=loss(incumbent,x,y,1);</span>
+<span class="pc bpc" id="L339" title="2 of 8 branches missed.">        if(!(train&gt;1e-18 &amp;&amp; holdout&gt;1e-18 &amp;&amp; train&lt;.001*y.length &amp;&amp; holdout&lt;.001*y.length)) return Optional.empty();</span>
+<span class="fc" id="L340">        Proposal best=null;</span>
+<span class="fc" id="L341">        double score=holdout;</span>
+<span class="fc" id="L342">        var seeds=new ArrayList&lt;ScientificFormula&gt;();</span>
+<span class="fc" id="L343">        seeds.add(incumbent);</span>
+<span class="pc bpc" id="L344" title="2 of 6 branches missed.">        for(var t:trees) if(seeds.size()&lt;2 &amp;&amp; t.portableTree().isPresent() &amp;&amp;</span>
+<span class="pc bpc" id="L345" title="2 of 4 branches missed.">                t.operationCount()&lt;=18 &amp;&amp; !t.tree().equals(incumbent.tree())) seeds.add(t);</span>
+<span class="fc bfc" id="L346" title="All 2 branches covered.">        for(var seed:seeds) {</span>
+<span class="pc bpc" id="L347" title="1 of 2 branches missed.">            if(clock.stopRequested())break;</span>
+<span class="fc" id="L348">            var fitted=fit(seed,x,y,clock);</span>
+<span class="fc" id="L349">            var proposed=rewrite(fitted.tree(),d,flags);</span>
+<span class="fc" id="L350">            double check=loss(proposed,x,y,1);</span>
+<span class="pc bpc" id="L351" title="3 of 6 branches missed.">            if(check&lt;score &amp;&amp; check&lt;1e-21 &amp;&amp; loss(proposed,x,y,0)&lt;1e-21</span>
+<span class="pc bpc" id="L352" title="2 of 4 branches missed.">                    &amp;&amp; proposed.operationCount()&lt;=incumbent.operationCount()+8 &amp;&amp; !clock.stopRequested()) {</span>
+<span class="fc" id="L353">                best=new Proposal(proposed,&quot;joint&quot;);</span>
+<span class="fc" id="L354">                score=check;</span>
+            }
+<span class="fc" id="L356">        }</span>
+<span class="fc" id="L357">        return Optional.ofNullable(best);</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

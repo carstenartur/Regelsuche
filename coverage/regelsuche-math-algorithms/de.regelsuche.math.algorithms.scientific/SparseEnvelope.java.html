@@ -186,103 +186,197 @@ final class SparseEnvelope {
 <span class="fc" id="L186">    private static long key(long a,long b) { return (a&lt;&lt;32) ^ (b &amp; 0xffffffffL); }</span>
 
     private ScientificFormula join(ScientificFormula carrier,boolean pairsOnly) {
-<span class="pc bpc" id="L189" title="1 of 2 branches missed.">        if (!charge(300L*x[0].length*x[0].length+1000)) return null;</span>
-<span class="fc" id="L190">        int[] rows=new int[4];</span>
-<span class="fc" id="L191">        double[] target=new double[4];</span>
-<span class="fc" id="L192">        int count=0;</span>
-<span class="pc bpc" id="L193" title="1 of 4 branches missed.">        for (int i=0;i&lt;y.length &amp;&amp; count&lt;4;i++) {</span>
-<span class="pc bpc" id="L194" title="1 of 2 branches missed.">            if (!charge(20)) return null;</span>
-<span class="fc" id="L195">            double w=carrier.applyAsDouble(x[i]);</span>
-<span class="pc bpc" id="L196" title="2 of 4 branches missed.">            if (!Double.isFinite(w) || Math.abs(w)&lt;1e-275) continue;</span>
-<span class="fc" id="L197">            rows[count]=i;</span>
-<span class="fc" id="L198">            target[count++]=y[i]/w;</span>
-        }
-<span class="pc bpc" id="L200" title="1 of 2 branches missed.">        if (count&lt;4) return null;</span>
-<span class="fc" id="L201">        double scale=0;</span>
-<span class="fc bfc" id="L202" title="All 2 branches covered.">        for (int i=1;i&lt;4;i++) scale=Math.max(scale,Math.abs(target[i]-target[0]));</span>
-<span class="pc bpc" id="L203" title="2 of 4 branches missed.">        if (!(scale&gt;0) || !Double.isFinite(scale)) return null;</span>
-<span class="fc" id="L204">        double h=scale*1e-7;</span>
-<span class="pc bpc" id="L205" title="1 of 2 branches missed.">        if (h==0) return null;</span>
-<span class="fc" id="L206">        var terms=new ArrayList&lt;Atom&gt;();</span>
-<span class="fc" id="L207">        var index=new HashMap&lt;Long,List&lt;Atom&gt;&gt;();</span>
-<span class="fc" id="L208">        terms.add(new Atom(literal(0),0,0,0));</span>
-<span class="fc bfc" id="L209" title="All 2 branches covered.">        for (var f:dictionary()) {</span>
-<span class="pc bpc" id="L210" title="1 of 2 branches missed.">            if (!charge(4L*FormulaTreeOps.nodes(f.tree())+45)) return null;</span>
-<span class="fc" id="L211">            double base=f.applyAsDouble(x[rows[0]]);</span>
-<span class="fc" id="L212">            double a=f.applyAsDouble(x[rows[1]])-base;</span>
-<span class="fc" id="L213">            double b=f.applyAsDouble(x[rows[2]])-base;</span>
-<span class="fc" id="L214">            double c=f.applyAsDouble(x[rows[3]])-base;</span>
-<span class="fc" id="L215">            double norm=Math.max(Math.abs(a),Math.max(Math.abs(b),Math.abs(c)));</span>
-<span class="pc bpc" id="L216" title="1 of 6 branches missed.">            if (!Double.isFinite(norm) || norm==0 || norm&gt;100*scale) continue;</span>
-<span class="fc bfc" id="L217" title="All 2 branches covered.">            for (int sign:new int[]{1,-1}) {</span>
-<span class="fc bfc" id="L218" title="All 2 branches covered.">                var atom=new Atom(sign==1 ? f : literal(-1).multiply(f),sign*a,sign*b,sign*c);</span>
-<span class="fc" id="L219">                terms.add(atom);</span>
-<span class="fc" id="L220">                var bucket=index.computeIfAbsent(key(Math.round(atom.a/h),Math.round(atom.b/h)),k-&gt;new ArrayList&lt;&gt;());</span>
-<span class="pc bpc" id="L221" title="1 of 2 branches missed.">                if (bucket.size()&lt;6) bucket.add(atom);</span>
-            }
-<span class="fc" id="L223">        }</span>
-<span class="fc" id="L224">        var join=new JoinIndex(carrier,terms,index,rows[0],target[0],scale,h,</span>
-                target[1]-target[0],target[2]-target[0],target[3]-target[0]);
-<span class="fc" id="L226">        return scan(join,pairsOnly);</span>
+<span class="fc" id="L189">        return join(carrier,pairsOnly,Path.ROOT);</span>
     }
 
-<span class="fc" id="L229">    private record JoinIndex(ScientificFormula carrier,List&lt;Atom&gt; terms,HashMap&lt;Long,List&lt;Atom&gt;&gt; index,</span>
+<span class="fc" id="L192">    private enum Outer {</span>
+<span class="fc" id="L193">        RECIPROCAL, EXP, LOG, SIN, COS, ROOT, SQUARE, NEGATIVE_EXP;</span>
+
+        double invert(double value) {
+<span class="fc bfc" id="L196" title="All 8 branches covered.">            return switch (this) {</span>
+<span class="fc bfc" id="L197" title="All 2 branches covered.">                case ROOT -&gt; value&lt;0 ? Double.NaN : value*value;</span>
+<span class="fc" id="L198">                case SQUARE -&gt; Math.sqrt(value);</span>
+<span class="fc" id="L199">                case NEGATIVE_EXP -&gt; Math.log(-value);</span>
+<span class="fc" id="L200">                case RECIPROCAL -&gt; 1/value;</span>
+<span class="fc" id="L201">                case EXP -&gt; Math.log(value);</span>
+<span class="fc" id="L202">                case LOG -&gt; Math.exp(value);</span>
+<span class="fc" id="L203">                case SIN -&gt; Math.asin(value);</span>
+<span class="fc" id="L204">                case COS -&gt; Math.acos(value);</span>
+            };
+        }
+
+        ScientificFormula wrap(ScientificFormula sum) {
+<span class="pc bpc" id="L209" title="4 of 8 branches missed.">            return switch (this) {</span>
+<span class="nc" id="L210">                case ROOT -&gt; sum.sqrt();</span>
+<span class="nc" id="L211">                case SQUARE -&gt; sum.multiply(sum);</span>
+<span class="nc" id="L212">                case NEGATIVE_EXP -&gt; literal(-1).multiply(sum.exp());</span>
+<span class="fc" id="L213">                case RECIPROCAL -&gt; literal(1).divide(sum);</span>
+<span class="fc" id="L214">                case EXP -&gt; sum.exp();</span>
+<span class="fc" id="L215">                case LOG -&gt; sum.log();</span>
+<span class="fc" id="L216">                case SIN -&gt; sum.sin();</span>
+<span class="nc" id="L217">                case COS -&gt; sum.cos();</span>
+            };
+        }
+    }
+
+    // The innermost operator is applied first when reconstructing the formula.
+<span class="fc" id="L223">    private record Path(Path parent,Outer op) {</span>
+<span class="fc" id="L224">        static final Path ROOT=new Path(null,null);</span>
+
+        double invert(double value) {
+<span class="fc bfc" id="L227" title="All 2 branches covered.">            return this==ROOT ? value : op.invert(parent.invert(value));</span>
+        }
+
+        ScientificFormula wrap(ScientificFormula sum) {
+<span class="fc bfc" id="L231" title="All 2 branches covered.">            return this==ROOT ? sum : parent.wrap(op.wrap(sum));</span>
+        }
+
+        boolean cancels(Outer next) {
+<span class="fc bfc" id="L235" title="All 16 branches covered.">            return (op==Outer.EXP &amp;&amp; next==Outer.LOG) || (op==Outer.LOG &amp;&amp; next==Outer.EXP)</span>
+                    || (op==Outer.RECIPROCAL &amp;&amp; next==op) || (op==Outer.SQUARE &amp;&amp; next==Outer.ROOT);
+        }
+    }
+
+    /** Iterative deepening keeps all shallow paths ahead of deeper compositions. */
+    ScientificFormula inverse(int depth) {
+<span class="fc bfc" id="L242" title="All 4 branches covered.">        if (depth&lt;1 || depth&gt;3) throw new IllegalArgumentException(&quot;expected depth 1 to 3&quot;);</span>
+<span class="pc bpc" id="L243" title="1 of 4 branches missed.">        if (y.length&lt;8 || !charge(10L*y.length*(x[0].length+1))) return null;</span>
+<span class="fc bfc" id="L244" title="All 2 branches covered.">        for (int level=1;level&lt;=depth;level++) {</span>
+<span class="fc" id="L245">            var result=extend(Path.ROOT,level);</span>
+<span class="fc bfc" id="L246" title="All 4 branches covered.">            if (result!=null) return unambiguous(result.tree()) ? result : null;</span>
+<span class="pc bpc" id="L247" title="1 of 2 branches missed.">            if (done) return null;</span>
+        }
+<span class="fc" id="L249">        return null;</span>
+    }
+
+    // Reject the whole proposal after the first fit. Looking for a different
+    // branch on the same samples would not resolve a sign ambiguity.
+    private static boolean unambiguous(de.regelsuche.ast.Expr tree) {
+<span class="fc bfc" id="L255" title="All 2 branches covered.">        if (!(tree instanceof de.regelsuche.ast.FunctionExpr f)) return true;</span>
+<span class="fc bfc" id="L256" title="All 2 branches covered.">        if (ScientificFormula.isLiteral(f)) {</span>
+<span class="fc" id="L257">            double value=ScientificFormula.literalValue(f);</span>
+<span class="fc bfc" id="L258" title="All 2 branches covered.">            return Math.abs(value-Math.rint(value))&lt;=1e-12;</span>
+        }
+<span class="fc bfc" id="L260" title="All 2 branches covered.">        if (ScientificFormula.operation(f)==ScientificFormula.Op.ABS) return false;</span>
+<span class="fc bfc" id="L261" title="All 4 branches covered.">        for (var child:f.arguments()) if (!unambiguous(child)) return false;</span>
+<span class="fc" id="L262">        return true;</span>
+    }
+
+    private ScientificFormula extend(Path prefix,int remaining) {
+<span class="fc bfc" id="L266" title="All 2 branches covered.">        for (var op:Outer.values()) {</span>
+<span class="fc bfc" id="L267" title="All 2 branches covered.">            if (prefix.cancels(op)) continue;</span>
+<span class="pc bpc" id="L268" title="1 of 2 branches missed.">            if (!charge(32)) return null;</span>
+<span class="fc" id="L269">            var path=new Path(prefix,op);</span>
+<span class="fc bfc" id="L270" title="All 2 branches covered.">            if (!Double.isFinite(path.invert(y[0]))) continue;</span>
+<span class="fc bfc" id="L271" title="All 2 branches covered.">            var result=remaining==1 ? join(one,true,path) : extend(path,remaining-1);</span>
+<span class="pc bpc" id="L272" title="1 of 4 branches missed.">            if (done || result!=null) return result;</span>
+        }
+<span class="fc" id="L274">        return null;</span>
+    }
+
+    private ScientificFormula join(ScientificFormula carrier,boolean pairsOnly,Path outer) {
+<span class="pc bpc" id="L278" title="1 of 2 branches missed.">        if (!charge(300L*x[0].length*x[0].length+1000)) return null;</span>
+<span class="fc" id="L279">        int[] rows=new int[4];</span>
+<span class="fc" id="L280">        double[] target=new double[4];</span>
+<span class="fc" id="L281">        int count=0;</span>
+<span class="pc bpc" id="L282" title="1 of 4 branches missed.">        for (int i=0;i&lt;y.length &amp;&amp; count&lt;4;i++) {</span>
+<span class="pc bpc" id="L283" title="1 of 2 branches missed.">            if (!charge(20)) return null;</span>
+<span class="fc" id="L284">            double w=carrier.applyAsDouble(x[i]);</span>
+<span class="pc bpc" id="L285" title="2 of 4 branches missed.">            if (!Double.isFinite(w) || Math.abs(w)&lt;1e-275) continue;</span>
+<span class="fc" id="L286">            rows[count]=i;</span>
+<span class="fc" id="L287">            target[count]=outer.invert(y[i]/w);</span>
+<span class="fc bfc" id="L288" title="All 2 branches covered.">            if (!Double.isFinite(target[count])) return null;</span>
+<span class="fc" id="L289">            count++;</span>
+        }
+<span class="pc bpc" id="L291" title="1 of 2 branches missed.">        if (count&lt;4) return null;</span>
+<span class="fc" id="L292">        double scale=0;</span>
+<span class="fc bfc" id="L293" title="All 2 branches covered.">        for (int i=1;i&lt;4;i++) scale=Math.max(scale,Math.abs(target[i]-target[0]));</span>
+<span class="pc bpc" id="L294" title="2 of 4 branches missed.">        if (!(scale&gt;0) || !Double.isFinite(scale)) return null;</span>
+<span class="fc" id="L295">        double h=scale*1e-7;</span>
+<span class="pc bpc" id="L296" title="1 of 2 branches missed.">        if (h==0) return null;</span>
+<span class="fc" id="L297">        var terms=new ArrayList&lt;Atom&gt;();</span>
+<span class="fc" id="L298">        var index=new HashMap&lt;Long,List&lt;Atom&gt;&gt;();</span>
+<span class="fc" id="L299">        terms.add(new Atom(literal(0),0,0,0));</span>
+<span class="fc bfc" id="L300" title="All 2 branches covered.">        for (var f:dictionary()) {</span>
+<span class="pc bpc" id="L301" title="1 of 2 branches missed.">            if (!charge(4L*FormulaTreeOps.nodes(f.tree())+45)) return null;</span>
+<span class="fc" id="L302">            double base=f.applyAsDouble(x[rows[0]]);</span>
+<span class="fc" id="L303">            double a=f.applyAsDouble(x[rows[1]])-base;</span>
+<span class="fc" id="L304">            double b=f.applyAsDouble(x[rows[2]])-base;</span>
+<span class="fc" id="L305">            double c=f.applyAsDouble(x[rows[3]])-base;</span>
+<span class="fc" id="L306">            double norm=Math.max(Math.abs(a),Math.max(Math.abs(b),Math.abs(c)));</span>
+<span class="pc bpc" id="L307" title="1 of 6 branches missed.">            if (!Double.isFinite(norm) || norm==0 || norm&gt;100*scale) continue;</span>
+<span class="fc bfc" id="L308" title="All 2 branches covered.">            for (int sign:new int[]{1,-1}) {</span>
+<span class="fc bfc" id="L309" title="All 2 branches covered.">                var atom=new Atom(sign==1 ? f : literal(-1).multiply(f),sign*a,sign*b,sign*c);</span>
+<span class="fc" id="L310">                terms.add(atom);</span>
+<span class="fc" id="L311">                var bucket=index.computeIfAbsent(key(Math.round(atom.a/h),Math.round(atom.b/h)),k-&gt;new ArrayList&lt;&gt;());</span>
+<span class="pc bpc" id="L312" title="1 of 2 branches missed.">                if (bucket.size()&lt;6) bucket.add(atom);</span>
+            }
+<span class="fc" id="L314">        }</span>
+<span class="fc" id="L315">        var join=new JoinIndex(outer,carrier,terms,index,rows[0],target[0],scale,h,</span>
+                target[1]-target[0],target[2]-target[0],target[3]-target[0]);
+<span class="fc" id="L317">        return scan(join,pairsOnly);</span>
+    }
+
+<span class="fc" id="L320">    private record JoinIndex(Path outer,ScientificFormula carrier,List&lt;Atom&gt; terms,HashMap&lt;Long,List&lt;Atom&gt;&gt; index,</span>
             int row,double base,double scale,double h,double da,double db,double dc) {}
 
     private ScientificFormula scan(JoinIndex join,boolean pairsOnly) {
-<span class="fc" id="L233">        var carrier=join.carrier;</span>
-<span class="fc" id="L234">        var terms=join.terms;</span>
+<span class="fc" id="L324">        var carrier=join.carrier;</span>
+<span class="fc" id="L325">        var terms=join.terms;</span>
         // Single terms and pairs first. For triples, prioritize nearby terms in
         // the feature dictionary before the full cross-axis join.
-<span class="fc bfc" id="L237" title="All 4 branches covered.">        int passes=pairsOnly || carrier!=one ? 1 : 3;</span>
-<span class="fc bfc" id="L238" title="All 2 branches covered.">        for (int pass=0;pass&lt;passes;pass++) {</span>
-<span class="fc bfc" id="L239" title="All 2 branches covered.">            int from=pass==0 ? 0 : 1;</span>
-<span class="fc bfc" id="L240" title="All 6 branches covered.">            int to=pass==0 &amp;&amp; (pairsOnly || carrier==one) ? 1 : terms.size();</span>
-<span class="fc bfc" id="L241" title="All 2 branches covered.">            for (int i=from;i&lt;to;i++) {</span>
-<span class="fc bfc" id="L242" title="All 2 branches covered.">                int start=pass==2 ? i+12 : i;</span>
-<span class="fc bfc" id="L243" title="All 2 branches covered.">                int end=pass==1 ? Math.min(terms.size(),i+12) : terms.size();</span>
-<span class="fc bfc" id="L244" title="All 2 branches covered.">                for (int j=start;j&lt;end;j++) {</span>
-<span class="fc bfc" id="L245" title="All 2 branches covered.">                    if (!charge(55)) return null;</span>
-<span class="fc" id="L246">                    var result=probe(join,i,j);</span>
-<span class="pc bpc" id="L247" title="1 of 4 branches missed.">                    if (result!=null || done) return result;</span>
+<span class="fc bfc" id="L328" title="All 4 branches covered.">        int passes=pairsOnly || carrier!=one ? 1 : 3;</span>
+<span class="fc bfc" id="L329" title="All 2 branches covered.">        for (int pass=0;pass&lt;passes;pass++) {</span>
+<span class="fc bfc" id="L330" title="All 2 branches covered.">            int from=pass==0 ? 0 : 1;</span>
+<span class="fc bfc" id="L331" title="All 6 branches covered.">            int to=pass==0 &amp;&amp; (pairsOnly || carrier==one) ? 1 : terms.size();</span>
+<span class="fc bfc" id="L332" title="All 2 branches covered.">            for (int i=from;i&lt;to;i++) {</span>
+<span class="fc bfc" id="L333" title="All 2 branches covered.">                int start=pass==2 ? i+12 : i;</span>
+<span class="fc bfc" id="L334" title="All 2 branches covered.">                int end=pass==1 ? Math.min(terms.size(),i+12) : terms.size();</span>
+<span class="fc bfc" id="L335" title="All 2 branches covered.">                for (int j=start;j&lt;end;j++) {</span>
+<span class="fc bfc" id="L336" title="All 2 branches covered.">                    if (!charge(55)) return null;</span>
+<span class="fc" id="L337">                    var result=probe(join,i,j);</span>
+<span class="pc bpc" id="L338" title="1 of 4 branches missed.">                    if (result!=null || done) return result;</span>
                 }
             }
         }
-<span class="fc" id="L251">        return null;</span>
+<span class="fc" id="L342">        return null;</span>
     }
 
     private ScientificFormula probe(JoinIndex join,int i,int j) {
-<span class="fc" id="L255">        var a=join.terms.get(i);</span>
-<span class="fc" id="L256">        var b=join.terms.get(j);</span>
-<span class="fc" id="L257">        long p=Math.round((join.da-a.a-b.a)/join.h);</span>
-<span class="fc" id="L258">        long q=Math.round((join.db-a.b-b.b)/join.h);</span>
-<span class="fc bfc" id="L259" title="All 4 branches covered.">        for (int l=-1;l&lt;=1;l++) for (int m=-1;m&lt;=1;m++) {</span>
-<span class="fc" id="L260">            var list=join.index.get(key(p+l,q+m));</span>
-<span class="fc bfc" id="L261" title="All 2 branches covered.">            if (list==null) continue;</span>
-<span class="fc" id="L262">            var result=matchBucket(join,i,j,list);</span>
-<span class="pc bpc" id="L263" title="1 of 4 branches missed.">            if (result!=null || done) return result;</span>
+<span class="fc" id="L346">        var a=join.terms.get(i);</span>
+<span class="fc" id="L347">        var b=join.terms.get(j);</span>
+<span class="fc" id="L348">        long p=Math.round((join.da-a.a-b.a)/join.h);</span>
+<span class="fc" id="L349">        long q=Math.round((join.db-a.b-b.b)/join.h);</span>
+<span class="fc bfc" id="L350" title="All 4 branches covered.">        for (int l=-1;l&lt;=1;l++) for (int m=-1;m&lt;=1;m++) {</span>
+<span class="fc" id="L351">            var list=join.index.get(key(p+l,q+m));</span>
+<span class="fc bfc" id="L352" title="All 2 branches covered.">            if (list==null) continue;</span>
+<span class="fc" id="L353">            var result=matchBucket(join,i,j,list);</span>
+<span class="pc bpc" id="L354" title="1 of 4 branches missed.">            if (result!=null || done) return result;</span>
         }
-<span class="fc" id="L265">        return null;</span>
+<span class="fc" id="L356">        return null;</span>
     }
 
     private ScientificFormula matchBucket(JoinIndex join,int i,int j,List&lt;Atom&gt; list) {
-<span class="fc" id="L269">        var a=join.terms.get(i);</span>
-<span class="fc" id="L270">        var b=join.terms.get(j);</span>
-<span class="fc bfc" id="L271" title="All 2 branches covered.">        for (var c:list) {</span>
-<span class="pc bpc" id="L272" title="1 of 2 branches missed.">            if (!charge(6)) return null;</span>
-<span class="pc bpc" id="L273" title="1 of 2 branches missed.">            if (Math.abs(join.dc-a.c-b.c-c.c)&gt;join.h) continue;</span>
-<span class="fc" id="L274">            var sum=c.f;</span>
-<span class="pc bpc" id="L275" title="1 of 2 branches missed.">            if (j&gt;0) sum=b.f.add(sum);</span>
-<span class="pc bpc" id="L276" title="1 of 2 branches missed.">            if (i&gt;0) sum=a.f.add(sum);</span>
-<span class="pc bpc" id="L277" title="1 of 2 branches missed.">            if (!charge(FormulaTreeOps.nodes(sum.tree())+10)) return null;</span>
-<span class="fc" id="L278">            double offset=join.base-sum.applyAsDouble(x[join.row]);</span>
-<span class="pc bpc" id="L279" title="1 of 2 branches missed.">            if (!Double.isFinite(offset)) continue;</span>
-<span class="fc bfc" id="L280" title="All 2 branches covered.">            if (Math.abs(offset)&gt;join.scale*1e-12) sum=literal(offset).add(sum);</span>
-<span class="fc bfc" id="L281" title="All 2 branches covered.">            var result=join.carrier==one ? sum : join.carrier.multiply(sum);</span>
-<span class="fc bfc" id="L282" title="All 2 branches covered.">            if (matches(result)) return result;</span>
-<span class="pc bpc" id="L283" title="1 of 2 branches missed.">            if (done) return null;</span>
-<span class="fc" id="L284">        }</span>
-<span class="fc" id="L285">        return null;</span>
+<span class="fc" id="L360">        var a=join.terms.get(i);</span>
+<span class="fc" id="L361">        var b=join.terms.get(j);</span>
+<span class="fc bfc" id="L362" title="All 2 branches covered.">        for (var c:list) {</span>
+<span class="pc bpc" id="L363" title="1 of 2 branches missed.">            if (!charge(6)) return null;</span>
+<span class="pc bpc" id="L364" title="1 of 2 branches missed.">            if (Math.abs(join.dc-a.c-b.c-c.c)&gt;join.h) continue;</span>
+<span class="fc" id="L365">            var sum=c.f;</span>
+<span class="fc bfc" id="L366" title="All 2 branches covered.">            if (j&gt;0) sum=b.f.add(sum);</span>
+<span class="pc bpc" id="L367" title="1 of 2 branches missed.">            if (i&gt;0) sum=a.f.add(sum);</span>
+<span class="pc bpc" id="L368" title="1 of 2 branches missed.">            if (!charge(FormulaTreeOps.nodes(sum.tree())+10)) return null;</span>
+<span class="fc" id="L369">            double offset=join.base-sum.applyAsDouble(x[join.row]);</span>
+<span class="pc bpc" id="L370" title="1 of 2 branches missed.">            if (!Double.isFinite(offset)) continue;</span>
+            // A rounded phase shift can hide an exact cosine behind an approximate sine.
+<span class="pc bpc" id="L372" title="4 of 6 branches missed.">            if ((join.outer.op==Outer.SIN || join.outer.op==Outer.COS) &amp;&amp; Math.abs(offset)&gt;join.scale*1e-12) continue;</span>
+<span class="fc bfc" id="L373" title="All 2 branches covered.">            if (Math.abs(offset)&gt;join.scale*1e-12) sum=literal(offset).add(sum);</span>
+<span class="fc bfc" id="L374" title="All 2 branches covered.">            var result=join.carrier==one ? sum : join.carrier.multiply(sum);</span>
+<span class="fc" id="L375">            var wrapped=join.outer.wrap(result);</span>
+<span class="fc bfc" id="L376" title="All 2 branches covered.">            if (matches(wrapped)) return wrapped;</span>
+<span class="pc bpc" id="L377" title="1 of 2 branches missed.">            if (done) return null;</span>
+<span class="fc" id="L378">        }</span>
+<span class="fc" id="L379">        return null;</span>
     }
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

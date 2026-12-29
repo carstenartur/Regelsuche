@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../../jacoco-resources/report.gif" type="image/gif"/><title>LocalDifferential.java</title><link rel="stylesheet" href="../../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../../index.html" class="el_report">Regelsuche Coverage</a> &gt; <a href="../index.html" class="el_bundle">regelsuche-math-algorithms</a> &gt; <a href="index.source.html" class="el_package">de.regelsuche.math.algorithms.scientific</a> &gt; <span class="el_source">LocalDifferential.java</span></div><h1>LocalDifferential.java</h1><pre class="source lang-java linenums">package de.regelsuche.math.algorithms.scientific;
+
+import java.util.Arrays;
+
+/** Local quadratic or cubic regression, in scaled coordinates, for ranking
+ * separability hypotheses. A small score is not a proof of separability. */
+public final class LocalDifferential {
+    private LocalDifferential() {}
+<span class="fc" id="L9">    public record Estimate(double value,double dx,double dy,double dxx,double dxy,</span>
+            double dyy,double dxxx,double dxxy,double dxyy,double dyyy) {
+<span class="fc" id="L11">        public double additiveError() {return Math.abs(dxy);}</span>
+<span class="fc" id="L12">        public double productError() {return Math.abs(value*dxy-dx*dy)/(Math.abs(value)+1e-12);}</span>
+    }
+
+    /** At most 96 training rows. Locality weights times Huber residual weights.
+     * Return null for a rank deficient design or an interrupted fit. */
+    public static Estimate estimate(double[][] x,double[] y,int a,int b,int center,
+                                    EquationSearchDeadline clock) {
+<span class="pc bpc" id="L19" title="3 of 6 branches missed.">        if(a==b || x.length!=y.length || x.length&lt;20)return null;</span>
+<span class="pc bpc" id="L20" title="1 of 2 branches missed.">        int n=Math.min(96,y.length),p=n&gt;=32?10:6;</span>
+<span class="fc" id="L21">        double sx=0,sy=0;</span>
+<span class="fc bfc" id="L22" title="All 2 branches covered.">        for(int i=0;i&lt;n;i++) {</span>
+<span class="fc" id="L23">            sx=Math.max(sx,Math.abs(x[i][a]-x[center][a]));</span>
+<span class="fc" id="L24">            sy=Math.max(sy,Math.abs(x[i][b]-x[center][b]));</span>
+        }
+<span class="pc bpc" id="L26" title="1 of 4 branches missed.">        if(!(sx&gt;0 &amp;&amp; sy&gt;0))return null;</span>
+<span class="fc" id="L27">        double[][] design=new double[n][];</span>
+<span class="fc" id="L28">        double[] local=new double[n],weights=new double[n],residual=new double[n];</span>
+<span class="fc bfc" id="L29" title="All 2 branches covered.">        for(int i=0;i&lt;n;i++) {</span>
+<span class="fc" id="L30">            double u=(x[i][a]-x[center][a])/sx,v=(x[i][b]-x[center][b])/sy;</span>
+<span class="fc" id="L31">            design[i]=new double[]{1,u,v,u*u,u*v,v*v,u*u*u,u*u*v,u*v*v,v*v*v};</span>
+<span class="fc" id="L32">            local[i]=1/(1+8*(u*u+v*v));</span>
+<span class="fc" id="L33">            weights[i]=local[i];</span>
+        }
+<span class="fc" id="L35">        var coef=new double[10];</span>
+<span class="fc bfc" id="L36" title="All 2 branches covered.">        for(int pass=0;pass&lt;4;pass++) {</span>
+<span class="pc bpc" id="L37" title="1 of 2 branches missed.">            if(clock.stopRequested())return null;</span>
+<span class="fc" id="L38">            var cols=new double[p][n];</span>
+<span class="fc" id="L39">            var target=new double[n];</span>
+<span class="fc bfc" id="L40" title="All 2 branches covered.">            for(int i=0;i&lt;n;i++) {</span>
+<span class="fc" id="L41">                target[i]=weights[i]*y[i];</span>
+<span class="fc bfc" id="L42" title="All 2 branches covered.">                for(int j=0;j&lt;p;j++)cols[j][i]=weights[i]*design[i][j];</span>
+            }
+<span class="fc" id="L44">            var fit=IntervalCoefficientSearch.solve(cols,target);</span>
+<span class="pc bpc" id="L45" title="1 of 2 branches missed.">            if(fit==null)return null;</span>
+<span class="fc bfc" id="L46" title="All 2 branches covered.">            for(int j=0;j&lt;p;j++)coef[j]=fit[j].center();</span>
+<span class="fc bfc" id="L47" title="All 2 branches covered.">            for(int i=0;i&lt;n;i++) {</span>
+<span class="fc" id="L48">                double err=y[i];</span>
+<span class="fc bfc" id="L49" title="All 2 branches covered.">                for(int j=0;j&lt;p;j++)err-=coef[j]*design[i][j];</span>
+<span class="fc" id="L50">                residual[i]=Math.abs(err);</span>
+            }
+<span class="fc" id="L52">            double[] sorted=residual.clone();</span>
+<span class="fc" id="L53">            Arrays.sort(sorted);</span>
+<span class="fc" id="L54">            double s=Math.max(1e-14,2*sorted[n/2]);</span>
+<span class="fc bfc" id="L55" title="All 2 branches covered.">            if(sorted[n-1]&lt;=s)break;</span>
+<span class="fc bfc" id="L56" title="All 2 branches covered.">            for(int i=0;i&lt;n;i++)weights[i]=local[i]*Math.sqrt(Math.min(1,s/residual[i]));</span>
+        }
+<span class="fc" id="L58">        return new Estimate(coef[0],coef[1]/sx,coef[2]/sy,2*coef[3]/sx/sx,</span>
+                coef[4]/sx/sy,2*coef[5]/sy/sy,6*coef[6]/sx/sx/sx,
+                2*coef[7]/sx/sx/sy,2*coef[8]/sx/sy/sy,6*coef[9]/sy/sy/sy);
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

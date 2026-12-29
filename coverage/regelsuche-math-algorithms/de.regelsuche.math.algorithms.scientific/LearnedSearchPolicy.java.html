@@ -1,0 +1,167 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../../jacoco-resources/report.gif" type="image/gif"/><title>LearnedSearchPolicy.java</title><link rel="stylesheet" href="../../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../../index.html" class="el_report">Regelsuche Coverage</a> &gt; <a href="../index.html" class="el_bundle">regelsuche-math-algorithms</a> &gt; <a href="index.source.html" class="el_package">de.regelsuche.math.algorithms.scientific</a> &gt; <span class="el_source">LearnedSearchPolicy.java</span></div><h1>LearnedSearchPolicy.java</h1><pre class="source lang-java linenums">package de.regelsuche.math.algorithms.scientific;
+
+import static de.regelsuche.math.algorithms.scientific.ScientificFormula.*;
+import java.util.*;
+
+/** Nearest-centroid ordering learned exclusively from independently solved
+ * synthetic tasks. No target identifier or test observation is a feature. */
+public final class LearnedSearchPolicy {
+<span class="fc" id="L9">    public enum Path { EXPONENTIAL, OSCILLATOR, ADDITIVE, PRODUCT, SHIFTED_POWER, TREE }</span>
+<span class="fc" id="L10">    private final EnumMap&lt;Path,double[]&gt; centers=new EnumMap&lt;&gt;(Path.class);</span>
+<span class="fc" id="L11">    private final EnumMap&lt;Path,Integer&gt; counts=new EnumMap&lt;&gt;(Path.class);</span>
+
+    private static double[] features(double[][] x,double[] y) {
+<span class="fc" id="L14">        double mean=0,variance=0,lo=Double.POSITIVE_INFINITY,hi=Double.NEGATIVE_INFINITY;</span>
+<span class="fc" id="L15">        int n=0,positive=0,ints=0;</span>
+<span class="fc bfc" id="L16" title="All 2 branches covered.">        for(int i=0;i&lt;y.length;i++) {</span>
+<span class="fc" id="L17">            double v=y[i];double delta=v-mean;</span>
+<span class="fc" id="L18">            mean+=delta/++n;variance+=delta*(v-mean);</span>
+<span class="fc bfc" id="L19" title="All 2 branches covered.">            if(v&gt;0)positive++;</span>
+<span class="fc bfc" id="L20" title="All 2 branches covered.">            if(Math.rint(x[i][0])==x[i][0])ints++;</span>
+<span class="fc" id="L21">            lo=Math.min(lo,v);hi=Math.max(hi,v);</span>
+        }
+<span class="fc" id="L23">        double sd=Math.sqrt(variance/n);</span>
+<span class="fc" id="L24">        double[] f={Math.min(3,x[0].length),positive/(double)n,ints/(double)n,</span>
+            (mean-lo)/(hi-lo+1e-12),sd/(hi-lo+1e-12),0,0};
+<span class="fc bfc" id="L26" title="All 2 branches covered.">        for(int j=0;j&lt;Math.min(2,x[0].length);j++){</span>
+<span class="fc" id="L27">            double sum=0,sq=0,cross=0;</span>
+<span class="fc bfc" id="L28" title="All 2 branches covered.">            for(int i=0;i&lt;n;i++) {</span>
+<span class="fc" id="L29">                double u=x[i][j];sum+=u;sq+=u*u;cross+=u*(y[i]-mean);</span>
+            }
+<span class="fc" id="L31">            f[5+j]=Math.abs(cross)/Math.sqrt(Math.max(1e-20,(sq-sum*sum/n)*variance));</span>
+        }
+<span class="pc bpc" id="L33" title="1 of 4 branches missed.">        for(int i=0;i&lt;f.length;i++)if(!Double.isFinite(f[i]))f[i]=0;</span>
+<span class="fc" id="L34">        return f;</span>
+    }
+<span class="fc" id="L36">    public LearnedSearchPolicy(long seed) {</span>
+<span class="fc" id="L37">        var random=new SplittableRandom(seed);</span>
+<span class="fc bfc" id="L38" title="All 4 branches covered.">        for(int trial=0;trial&lt;32;trial++)for(var path:Path.values()){</span>
+<span class="fc" id="L39">            double a=random.nextInt(2,7),b=random.nextInt(1,6);</span>
+<span class="fc bfc" id="L40" title="All 4 branches covered.">            int d=(path==Path.ADDITIVE||path==Path.PRODUCT)?2:1;</span>
+<span class="fc" id="L41">            var x=new double[48][d];var y=new double[48];</span>
+<span class="fc bfc" id="L42" title="All 2 branches covered.">            for(int i=0;i&lt;x.length;i++){</span>
+<span class="fc bfc" id="L43" title="All 3 branches covered.">                double t=switch(path) {</span>
+<span class="fc" id="L44">                    case SHIFTED_POWER, EXPONENTIAL -&gt; i%7;</span>
+<span class="fc" id="L45">                    case OSCILLATOR -&gt; i*.1;</span>
+<span class="fc" id="L46">                    default -&gt; random.nextDouble(.2,2);</span>
+                };
+<span class="fc" id="L48">                x[i][0]=t;</span>
+<span class="fc" id="L49">                double z=random.nextDouble(.2,2);</span>
+<span class="fc bfc" id="L50" title="All 2 branches covered.">                if(d==2)x[i][1]=z;</span>
+<span class="fc bfc" id="L51" title="All 6 branches covered.">                y[i]=switch(path){</span>
+<span class="fc" id="L52">                    case EXPONENTIAL -&gt; b*Math.pow(a,t)+t;</span>
+<span class="fc" id="L53">                    case OSCILLATOR -&gt; a*Math.sin(b*t)+Math.cos(b*t);</span>
+<span class="fc" id="L54">                    case ADDITIVE -&gt; a*t*t+b*Math.sin(z);</span>
+<span class="fc" id="L55">                    case PRODUCT -&gt; a*t*t*Math.sin(z)+b;</span>
+<span class="fc" id="L56">                    case SHIFTED_POWER -&gt; Math.pow(t+b,a);</span>
+<span class="fc" id="L57">                    case TREE -&gt; Math.tanh(a*t+b);</span>
+                };
+            }
+<span class="fc" id="L60">            var model=solve(path,x,y,null,EquationSearchDeadline.unlimited());</span>
+<span class="pc bpc" id="L61" title="2 of 4 branches missed.">            if(model==null || !TransformSearch.matches(model,x,y))continue;</span>
+<span class="fc" id="L62">            var feature=features(x,y);</span>
+<span class="fc" id="L63">            var mean=centers.computeIfAbsent(path,k-&gt;new double[feature.length]);</span>
+<span class="fc" id="L64">            int count=counts.merge(path,1,Integer::sum);</span>
+<span class="fc bfc" id="L65" title="All 2 branches covered.">            for(int i=0;i&lt;mean.length;i++)mean[i]+=(feature[i]-mean[i])/count;</span>
+        }
+<span class="fc" id="L67">    }</span>
+<span class="fc" id="L68">    public Map&lt;Path,Integer&gt; support(){return Map.copyOf(counts);}</span>
+    public List&lt;Path&gt; order(double[][] x,double[] y) {
+<span class="fc" id="L70">        var f=features(x,y);</span>
+<span class="fc" id="L71">        var order=new ArrayList&lt;&gt;(List.of(Path.values()));</span>
+<span class="fc" id="L72">        order.sort(Comparator.comparingDouble(p-&gt;{</span>
+<span class="fc" id="L73">            var mean=centers.get(p);</span>
+<span class="pc bpc" id="L74" title="1 of 2 branches missed.">            if(mean==null)return 100;</span>
+<span class="fc" id="L75">            double sum=0;</span>
+<span class="fc bfc" id="L76" title="All 2 branches covered.">            for(int i=0;i&lt;f.length;i++)sum+=Math.pow(f[i]-mean[i],2);</span>
+<span class="fc" id="L77">            return sum;</span>
+        }));
+<span class="fc" id="L79">        return order;</span>
+    }
+    // Solutions of (x+h)y' = n(y-c) with integer shift in the independent
+    // variable and a fitted vertical shift. Require four distinct arguments.
+    private static ScientificFormula shifted(double[][] x,double[] y,int axis,EquationSearchDeadline deadline) {
+<span class="fc" id="L84">        var support=new HashSet&lt;Double&gt;();</span>
+<span class="fc bfc" id="L85" title="All 2 branches covered.">        for(var row:x) {</span>
+<span class="fc" id="L86">            double u=row[axis];</span>
+<span class="pc bpc" id="L87" title="2 of 4 branches missed.">            if(u!=Math.rint(u)||Math.abs(u)&gt;128)return null;</span>
+<span class="fc" id="L88">            support.add(u);</span>
+        }
+<span class="pc bpc" id="L90" title="1 of 2 branches missed.">        if(support.size()&lt;4)return null;</span>
+<span class="pc bpc" id="L91" title="2 of 6 branches missed.">        for(int power=2;power&lt;=16 &amp;&amp; !deadline.stopRequested();power++)for(int h=-12;h&lt;=12;h++){</span>
+<span class="fc bfc" id="L92" title="All 2 branches covered.">            if(h==0)continue;</span>
+<span class="fc" id="L93">            double c=y[0]-Math.pow(x[0][axis]+h,power);</span>
+<span class="pc bpc" id="L94" title="1 of 4 branches missed.">            if(Math.abs(c)&gt;1000 || c!=Math.rint(c))continue;</span>
+<span class="fc" id="L95">            boolean ok=true;</span>
+<span class="fc bfc" id="L96" title="All 2 branches covered.">            for(int i=1;i&lt;y.length;i++)</span>
+<span class="fc bfc" id="L97" title="All 2 branches covered.">                if(Math.pow(x[i][axis]+h,power)+c!=y[i]){ok=false;break;}</span>
+<span class="fc bfc" id="L98" title="All 2 branches covered.">            if(ok)return SeparableFit.shift(input(axis).add(literal(h)).pow(literal(power)),c);</span>
+        }
+<span class="nc" id="L100">        return null;</span>
+    }
+    private static List&lt;ScientificFormula&gt; terms(int axis) {
+<span class="fc" id="L103">        var u=input(axis);</span>
+<span class="fc" id="L104">        return List.of(u,u.multiply(u),u.sin(),u.cos(),u.log(),u.sqrt(),u.exp(),u.tanh(),</span>
+<span class="fc" id="L105">            u.pow(literal(3)),literal(1).divide(u),u.add(literal(1)).sqrt(),u.add(literal(1)).log());</span>
+    }
+    static ScientificFormula solve(Path path,double[][] x,double[] y,ScientificFormula incumbent,
+                                    EquationSearchDeadline clock){
+<span class="fc" id="L109">        int d=x[0].length;</span>
+<span class="fc bfc" id="L110" title="All 2 branches covered.">        if(path==Path.TREE) {</span>
+<span class="pc bpc" id="L111" title="1 of 2 branches missed.">            var seed=incumbent==null?input(0).multiply(literal(3.1)).add(literal(2.2)).tanh():incumbent;</span>
+<span class="fc" id="L112">            var fit=JointTreeFit.fit(seed,x,y,clock);</span>
+<span class="pc bpc" id="L113" title="2 of 4 branches missed.">            if(clock.stopRequested() || fit.portableTree().isEmpty())return null;</span>
+<span class="fc" id="L114">            var exact=ExactStructureSearch.rewrite(fit.tree(),d,ExactStructureSearch.ALL);</span>
+<span class="pc bpc" id="L115" title="1 of 2 branches missed.">            return TransformSearch.matches(exact,x,y)?exact:null;</span>
+        }
+<span class="fc bfc" id="L117" title="All 4 branches covered.">        if(path==Path.ADDITIVE || path==Path.PRODUCT) {</span>
+<span class="fc" id="L118">            return solveSeparable(path,x,y,d,clock);</span>
+<span class="pc bpc" id="L119" title="2 of 4 branches missed.">        } else for(int j=0;j&lt;d&amp;&amp;!clock.stopRequested();j++) {</span>
+<span class="pc bpc" id="L120" title="1 of 4 branches missed.">            var model=switch(path) {</span>
+<span class="fc" id="L121">                case EXPONENTIAL -&gt; RegionalLaws.exponential(x,y,j);</span>
+<span class="fc" id="L122">                case OSCILLATOR -&gt; RegionalLaws.oscillator(x,y,j);</span>
+<span class="fc" id="L123">                case SHIFTED_POWER -&gt; shifted(x,y,j,clock);</span>
+<span class="nc" id="L124">                default -&gt; throw new IllegalStateException();</span>
+            };
+<span class="pc bpc" id="L126" title="2 of 4 branches missed.">            if(model!=null &amp;&amp; TransformSearch.matches(model,x,y))return model;</span>
+        }
+<span class="nc" id="L128">        return null;</span>
+    }
+<span class="nc" id="L130">    public record Solution(ScientificFormula formula,Path path) {}</span>
+    public Optional&lt;Solution&gt; search(double[][] x,double[] y,ScientificFormula prior,
+            EquationSearchDeadline clock,String omit) {
+<span class="nc bnc" id="L133" title="All 6 branches missed.">        if(x.length&lt;8 || x[0].length&gt;4 || clock.stopRequested())return Optional.empty();</span>
+<span class="nc bnc" id="L134" title="All 6 branches missed.">        if(prior!=null &amp;&amp; TransformSearch.matches(prior,x,y) &amp;&amp; prior.operationCount()&lt;=5)return Optional.empty();</span>
+<span class="nc bnc" id="L135" title="All 2 branches missed.">        var paths=omit.equals(&quot;policy&quot;)?new ArrayList&lt;&gt;(List.of(Path.values())):order(x,y);</span>
+<span class="nc bnc" id="L136" title="All 6 branches missed.">        if(!omit.equals(&quot;regions&quot;) &amp;&amp; x[0].length==2 &amp;&amp; y.length&gt;=24) {</span>
+<span class="nc" id="L137">            var e=RegionalLaws.estimate(x,y,0,1,clock);</span>
+<span class="nc bnc" id="L138" title="All 4 branches missed.">            if(e.regions()&gt;=2 &amp;&amp; Math.abs(e.additive()-e.product())&gt;.2) {</span>
+<span class="nc bnc" id="L139" title="All 2 branches missed.">                var preferred=e.additive()&lt;e.product()?Path.ADDITIVE:Path.PRODUCT;</span>
+<span class="nc" id="L140">                paths.remove(preferred);paths.addFirst(preferred);</span>
+            }
+        }
+<span class="nc bnc" id="L143" title="All 4 branches missed.">        boolean fits=prior!=null &amp;&amp; TransformSearch.matches(prior,x,y);</span>
+<span class="nc bnc" id="L144" title="All 2 branches missed.">        for(var p:paths) {</span>
+<span class="nc bnc" id="L145" title="All 2 branches missed.">            if(clock.stopRequested())break;</span>
+<span class="nc bnc" id="L146" title="All 8 branches missed.">            if(omit.equals(p.name()) || (fits &amp;&amp; p!=Path.SHIFTED_POWER &amp;&amp; p!=Path.EXPONENTIAL))continue;</span>
+<span class="nc" id="L147">            var f=solve(p,x,y,prior,clock);</span>
+<span class="nc bnc" id="L148" title="All 8 branches missed.">            if(f!=null &amp;&amp; (!fits || f.operationCount()+3&lt;prior.operationCount()) &amp;&amp; !clock.stopRequested())</span>
+<span class="nc" id="L149">                return Optional.of(new Solution(f,p));</span>
+<span class="nc" id="L150">        }</span>
+<span class="nc" id="L151">        return Optional.empty();</span>
+    }
+
+    private static ScientificFormula solveSeparable(Path path,double[][] x,double[] y,int d,
+        EquationSearchDeadline clock) {
+<span class="pc bpc" id="L156" title="1 of 4 branches missed.">        for(int j=0;j&lt;d;j++)for(int k=0;k&lt;j;k++) {</span>
+<span class="fc" id="L157">            var a=terms(k);var b=terms(j);</span>
+<span class="pc bpc" id="L158" title="1 of 4 branches missed.">            for(var left:a)for(var right:b){</span>
+<span class="pc bpc" id="L159" title="1 of 2 branches missed.">                if(clock.stopRequested())return null;</span>
+<span class="fc bfc" id="L160" title="All 2 branches covered.">                var fit=SeparableFit.fit(x,y,left,right,path==Path.PRODUCT);</span>
+<span class="pc bpc" id="L161" title="1 of 4 branches missed.">                if(fit.model()!=null &amp;&amp; TransformSearch.matches(fit.model(),x,y))return fit.model();</span>
+<span class="fc" id="L162">            }</span>
+        }
+<span class="nc" id="L164">        return null;</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

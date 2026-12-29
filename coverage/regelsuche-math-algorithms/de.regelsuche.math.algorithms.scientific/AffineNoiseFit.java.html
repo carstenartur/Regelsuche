@@ -1,0 +1,272 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../../jacoco-resources/report.gif" type="image/gif"/><title>AffineNoiseFit.java</title><link rel="stylesheet" href="../../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../../index.html" class="el_report">Regelsuche Coverage</a> &gt; <a href="../index.html" class="el_bundle">regelsuche-math-algorithms</a> &gt; <a href="index.source.html" class="el_package">de.regelsuche.math.algorithms.scientific</a> &gt; <span class="el_source">AffineNoiseFit.java</span></div><h1>AffineNoiseFit.java</h1><pre class="source lang-java linenums">package de.regelsuche.math.algorithms.scientific;
+
+import java.util.ArrayList;
+import java.util.List;
+import static de.regelsuche.math.algorithms.scientific.ScientificFormula.*;
+
+/** Small robust regressions on generated coordinates. Never uses the reserved
+ * third of the rows for parameter estimation or proposal ranking. */
+final class AffineNoiseFit {
+    private final double[][] x;
+    private final double[] y,incumbent,weights;
+    private final double scale,noise;
+    private final EquationSearchDeadline deadline;
+<span class="fc" id="L14">    private final List&lt;Term&gt; terms=new ArrayList&lt;&gt;();</span>
+<span class="fc" id="L15">    private record Term(ScientificFormula f,double[] value,double max) {}</span>
+<span class="fc" id="L16">    private record Fit(Term u,Term v,double a,double b,double offset) {}</span>
+    private Fit winner;
+    private double best;
+    private final int n;
+
+    AffineNoiseFit(double[][] x,double[] y,double[] incumbent,double scale,double median,
+<span class="fc" id="L22">                   EquationSearchDeadline deadline) {</span>
+<span class="fc" id="L23">        this.x=x;</span>
+<span class="fc" id="L24">        this.y=y;</span>
+<span class="fc" id="L25">        this.incumbent=incumbent;</span>
+<span class="fc" id="L26">        this.scale=scale;</span>
+<span class="fc" id="L27">        this.deadline=deadline;</span>
+<span class="fc" id="L28">        noise=Math.min(.14,1.4826*median);</span>
+<span class="fc" id="L29">        weights=new double[y.length];</span>
+<span class="fc" id="L30">        n=y.length-(y.length+2)/3;</span>
+<span class="fc" id="L31">    }</span>
+
+    private Term add(ScientificFormula f) {
+<span class="fc" id="L34">        double[] values=new double[y.length];</span>
+<span class="fc" id="L35">        double max=0;</span>
+<span class="fc bfc" id="L36" title="All 4 branches covered.">        for (int i=0;i&lt;y.length;i++) if (i%3!=0) {</span>
+<span class="fc" id="L37">            double z=f.applyAsDouble(x[i]);</span>
+<span class="fc bfc" id="L38" title="All 2 branches covered.">            if (!Double.isFinite(z)) return null;</span>
+<span class="fc" id="L39">            values[i]=z;</span>
+<span class="fc" id="L40">            max=Math.max(max,Math.abs(z));</span>
+        }
+<span class="fc bfc" id="L42" title="All 2 branches covered.">        if (max==0) return null;</span>
+<span class="fc bfc" id="L43" title="All 2 branches covered.">        for (int i=0;i&lt;values.length;i++) values[i]/=max;</span>
+<span class="fc" id="L44">        var term=new Term(f,values,max);</span>
+<span class="fc" id="L45">        terms.add(term);</span>
+<span class="fc" id="L46">        return term;</span>
+    }
+
+    private double loss(double e) {
+<span class="fc" id="L50">        double limit=1.5*noise;</span>
+<span class="fc bfc" id="L51" title="All 2 branches covered.">        return Math.abs(e)&lt;=limit ? e*e : limit*(2*Math.abs(e)-limit);</span>
+    }
+
+    // Prefer a small denominator only inside the estimated uncertainty.
+    private static double simplify(double value,double tolerance) {
+<span class="pc bpc" id="L56" title="1 of 2 branches missed.">        if (Math.abs(value)&lt;=tolerance) return 0;</span>
+<span class="fc bfc" id="L57" title="All 2 branches covered.">        for (int d=1;d&lt;=8;d++) {</span>
+<span class="fc" id="L58">            double numerator=Math.rint(value*d);</span>
+<span class="pc bpc" id="L59" title="1 of 4 branches missed.">            if (Math.abs(numerator)&lt;=128 &amp;&amp; Math.abs(value-numerator/d)&lt;=tolerance)</span>
+<span class="fc" id="L60">                return numerator/d;</span>
+        }
+<span class="fc" id="L62">        return value;</span>
+    }
+
+    private void fit(Term u,Term v) {
+<span class="pc bpc" id="L66" title="1 of 6 branches missed.">        if (u==null || n&lt;(v==null ? 7 : 12)) return;</span>
+<span class="fc" id="L67">        double a=0,b=0,c=0,seA=0,seB=0,seC=0;</span>
+<span class="fc bfc" id="L68" title="All 2 branches covered.">        for (int pass=0;pass&lt;3;pass++) {</span>
+<span class="fc" id="L69">            double mass=0,mx=0,mz=0,my=0;</span>
+<span class="fc bfc" id="L70" title="All 4 branches covered.">            for (int i=0;i&lt;y.length;i++) if (i%3!=0) {</span>
+<span class="fc bfc" id="L71" title="All 2 branches covered.">                double t=u.value[i],z=v==null ? 0 : v.value[i],r=y[i]/scale;</span>
+<span class="fc" id="L72">                double w=robustWeight(pass,r,a,t,b,z,c);</span>
+<span class="fc" id="L73">                weights[i]=w;</span>
+<span class="fc" id="L74">                mass+=w;</span>
+<span class="fc" id="L75">                mx+=w*t;</span>
+<span class="fc" id="L76">                mz+=w*z;</span>
+<span class="fc" id="L77">                my+=w*r;</span>
+            }
+<span class="fc bfc" id="L79" title="All 2 branches covered.">            if (!(mass&gt;.5*n)) return;</span>
+<span class="fc" id="L80">            mx/=mass;</span>
+<span class="fc" id="L81">            mz/=mass;</span>
+<span class="fc" id="L82">            my/=mass;</span>
+<span class="fc" id="L83">            double xx=0,xz=0,zz=0,xy=0,zy=0;</span>
+<span class="fc bfc" id="L84" title="All 4 branches covered.">            for (int i=0;i&lt;y.length;i++) if (i%3!=0) {</span>
+<span class="fc bfc" id="L85" title="All 2 branches covered.">                double t=u.value[i]-mx,z=v==null ? 0 : v.value[i]-mz,r=y[i]/scale-my,w=weights[i];</span>
+<span class="fc" id="L86">                xx+=w*t*t;</span>
+<span class="fc" id="L87">                xz+=w*t*z;</span>
+<span class="fc" id="L88">                zz+=w*z*z;</span>
+<span class="fc" id="L89">                xy+=w*t*r;</span>
+<span class="fc" id="L90">                zy+=w*z*r;</span>
+            }
+<span class="fc bfc" id="L92" title="All 2 branches covered.">            if (xx&lt;1e-14) return;</span>
+<span class="fc bfc" id="L93" title="All 2 branches covered.">            if (v==null) zz=1;</span>
+<span class="fc" id="L94">            double det=xx*zz-xz*xz;</span>
+<span class="pc bpc" id="L95" title="1 of 2 branches missed.">            if (!(det&gt;1e-7*xx*zz)) return;</span>
+<span class="fc" id="L96">            a=(xy*zz-zy*xz)/det;</span>
+<span class="fc" id="L97">            b=(zy*xx-xy*xz)/det;</span>
+<span class="fc" id="L98">            c=my-a*mx-b*mz;</span>
+<span class="fc" id="L99">            seA=noise*Math.sqrt(zz/det);</span>
+<span class="fc" id="L100">            seB=noise*Math.sqrt(xx/det);</span>
+<span class="fc" id="L101">            seC=noise*Math.sqrt(1/mass+(mx*mx*zz-2*mx*mz*xz+mz*mz*xx)/det);</span>
+        }
+<span class="fc" id="L103">        considerCoefficients(u,v,a,b,c,seA,seB,seC);</span>
+<span class="fc" id="L104">    }</span>
+
+    private void consider(Fit f,double penalty) {
+<span class="fc bfc" id="L107" title="All 2 branches covered.">        double total=penalty*(f.v==null ? 2 : 3)*noise*noise;</span>
+<span class="fc bfc" id="L108" title="All 4 branches covered.">        for (int i=0;i&lt;y.length;i++) if (i%3!=0) {</span>
+<span class="fc" id="L109">            double value=f.a*f.u.max*f.u.value[i]+f.offset;</span>
+<span class="fc bfc" id="L110" title="All 2 branches covered.">            if (f.v!=null) value+=f.b*f.v.max*f.v.value[i];</span>
+<span class="fc" id="L111">            total+=penalty*loss((value-y[i])/scale);</span>
+<span class="fc bfc" id="L112" title="All 2 branches covered.">            if (total&gt;=best) return;</span>
+        }
+<span class="pc bpc" id="L114" title="1 of 2 branches missed.">        if (total&lt;best) {</span>
+<span class="fc" id="L115">            best=total;</span>
+<span class="fc" id="L116">            winner=f;</span>
+        }
+<span class="fc" id="L118">    }</span>
+
+    private static ScientificFormula scaled(Term t,double coefficient) {
+<span class="pc bpc" id="L121" title="1 of 2 branches missed.">        return coefficient==1 ? t.f : literal(coefficient).multiply(t.f);</span>
+    }
+
+    // A competing nonlinear fit on a narrow interval is weak evidence
+    // against an incumbent already proportional to a simple coordinate.
+    private boolean proportional(Term t) {
+<span class="fc" id="L127">        double factor=0;</span>
+<span class="pc bpc" id="L128" title="1 of 4 branches missed.">        for (int i=0;i&lt;y.length;i++) if (Math.abs(t.value[i])==1) {</span>
+<span class="fc" id="L129">            factor=incumbent[i]/t.value[i];</span>
+<span class="fc" id="L130">            break;</span>
+        }
+<span class="pc bpc" id="L132" title="1 of 2 branches missed.">        if (factor==0) return false;</span>
+<span class="fc bfc" id="L133" title="All 4 branches covered.">        for (int i=0;i&lt;y.length;i++) if (i%3!=0 &amp;&amp;</span>
+<span class="fc bfc" id="L134" title="All 2 branches covered.">                Math.abs(incumbent[i]-factor*t.value[i])&gt;1e-12*scale) return false;</span>
+<span class="fc" id="L135">        return true;</span>
+    }
+
+    // Protect multivariate power laws even when their exponents are outside
+    // the candidate dictionary. Only use this as a veto, never to infer signs.
+    boolean powerLawMagnitude() {
+<span class="fc" id="L141">        int d=x[0].length;</span>
+<span class="pc bpc" id="L142" title="1 of 2 branches missed.">        if (n&lt;2*d+3) return false;</span>
+<span class="fc" id="L143">        double[][] columns=new double[d][n];</span>
+<span class="fc" id="L144">        double[] response=new double[n];</span>
+<span class="fc" id="L145">        int k=0;</span>
+<span class="fc bfc" id="L146" title="All 4 branches covered.">        for (int i=0;i&lt;y.length;i++) if (i%3!=0) {</span>
+<span class="fc bfc" id="L147" title="All 2 branches covered.">            for (int j=0;j&lt;d;j++) {</span>
+<span class="fc" id="L148">                columns[j][k]=Math.log(Math.abs(x[i][j]));</span>
+<span class="pc bpc" id="L149" title="1 of 2 branches missed.">                if (!Double.isFinite(columns[j][k])) return false;</span>
+            }
+<span class="fc" id="L151">            response[k]=Math.log(Math.abs(incumbent[i]));</span>
+<span class="pc bpc" id="L152" title="1 of 2 branches missed.">            if (!Double.isFinite(response[k++])) return false;</span>
+        }
+<span class="fc" id="L154">        double[] slopes=CenteredLeastSquares.solve(columns,response);</span>
+<span class="fc" id="L155">        double first=0;</span>
+<span class="fc bfc" id="L156" title="All 4 branches covered.">        for (int i=0;i&lt;y.length;i++) if (i%3!=0) {</span>
+<span class="fc" id="L157">            double residual=Math.log(Math.abs(incumbent[i]));</span>
+<span class="fc bfc" id="L158" title="All 2 branches covered.">            for (int j=0;j&lt;d;j++) residual-=slopes[j]*Math.log(Math.abs(x[i][j]));</span>
+<span class="fc bfc" id="L159" title="All 2 branches covered.">            if (i==1) first=residual;</span>
+<span class="fc bfc" id="L160" title="All 2 branches covered.">            if (!(Math.abs(residual-first)&lt;=1e-10)) return false;</span>
+        }
+<span class="fc" id="L162">        return true;</span>
+    }
+
+    ScientificFormula search() {
+<span class="fc" id="L166">        double prior=0;</span>
+<span class="fc bfc" id="L167" title="All 4 branches covered.">        for (int i=0;i&lt;y.length;i++) if (i%3!=0) prior+=loss((incumbent[i]-y[i])/scale);</span>
+<span class="fc" id="L168">        best=2*prior;</span>
+<span class="fc" id="L169">        int d=x[0].length;</span>
+<span class="fc" id="L170">        Term[] inputs=new Term[d];</span>
+<span class="fc bfc" id="L171" title="All 2 branches covered.">        for (int j=0;j&lt;d;j++) {</span>
+<span class="pc bpc" id="L172" title="1 of 2 branches missed.">            if (deadline.stopRequested()) return null;</span>
+<span class="fc" id="L173">            var t=input(j);</span>
+<span class="fc" id="L174">            inputs[j]=add(t);</span>
+<span class="fc" id="L175">            var square=t.multiply(t);</span>
+<span class="fc" id="L176">            var quadratic=add(square);</span>
+<span class="fc" id="L177">            fit(quadratic,inputs[j]);</span>
+<span class="fc" id="L178">            add(square.multiply(t));</span>
+<span class="fc" id="L179">            add(square.multiply(square));</span>
+<span class="pc bpc" id="L180" title="1 of 4 branches missed.">            if (d&lt;=3) for (int degree=5;degree&lt;=12;degree++) add(t.pow(literal(degree)));</span>
+<span class="fc" id="L181">            add(t.sqrt());</span>
+<span class="fc" id="L182">            add(t.log());</span>
+<span class="fc" id="L183">            add(t.exp());</span>
+<span class="fc" id="L184">            add(t.sin());</span>
+<span class="fc" id="L185">            add(t.cos());</span>
+<span class="fc" id="L186">            add(literal(1).divide(t));</span>
+<span class="fc" id="L187">            add(t.multiply(t.sqrt()));</span>
+<span class="fc" id="L188">            add(t.multiply(t.log()));</span>
+        }
+<span class="fc bfc" id="L190" title="All 4 branches covered.">        for (int j=0;j&lt;d;j++) for (int k=0;k&lt;j;k++) {</span>
+<span class="pc bpc" id="L191" title="1 of 2 branches missed.">            if (deadline.stopRequested()) return null;</span>
+<span class="fc" id="L192">            var u=input(j);</span>
+<span class="fc" id="L193">            var v=input(k);</span>
+<span class="fc" id="L194">            fit(inputs[j],inputs[k]);</span>
+<span class="fc" id="L195">            add(u.multiply(v));</span>
+<span class="fc" id="L196">            add(u.divide(v));</span>
+<span class="fc" id="L197">            add(v.divide(u));</span>
+<span class="fc" id="L198">            add(u.add(v));</span>
+<span class="fc" id="L199">            add(u.subtract(v));</span>
+        }
+<span class="fc bfc" id="L201" title="All 2 branches covered.">        for (var term:terms) {</span>
+<span class="pc bpc" id="L202" title="1 of 2 branches missed.">            if (deadline.stopRequested()) return null;</span>
+<span class="fc bfc" id="L203" title="All 2 branches covered.">            if (proportional(term)) return null;</span>
+<span class="fc" id="L204">            fit(term,null);</span>
+<span class="fc" id="L205">        }</span>
+<span class="pc bpc" id="L206" title="1 of 4 branches missed.">        if (winner==null || deadline.stopRequested()) return null;</span>
+<span class="fc" id="L207">        return validateWinner();</span>
+    }
+
+    private void considerCoefficients(Term u,Term v,double a,double b,double c,double seA,double seB,double seC) {
+<span class="pc bpc" id="L211" title="1 of 6 branches missed.">        if (Math.abs(a)&lt;3*seA || (v!=null &amp;&amp; Math.abs(b)&lt;3*seB)) return;</span>
+<span class="fc" id="L212">        double ca=simplify(a*scale/u.max,1.3*seA*scale/u.max);</span>
+<span class="fc bfc" id="L213" title="All 2 branches covered.">        double cb=v==null ? 0 : simplify(b*scale/v.max,1.3*seB*scale/v.max);</span>
+<span class="fc" id="L214">        double offset=simplify(c*scale,2*seC*scale);</span>
+<span class="pc bpc" id="L215" title="3 of 6 branches missed.">        if (!Double.isFinite(ca) || !Double.isFinite(cb) || !Double.isFinite(offset)) return;</span>
+        // Test the simplified coefficients together. Correlated errors can
+        // invalidate independent rounding, so retain the continuous fit too.
+<span class="pc bpc" id="L218" title="1 of 4 branches missed.">        if (v==null &amp;&amp; Math.abs(c)&lt;=2*seC) {</span>
+            // When the intercept is unresolved, project again through the
+            // origin. Simply dropping it would leave a biased slope.
+<span class="nc" id="L221">            double xx=0,xy=0;</span>
+<span class="nc bnc" id="L222" title="All 4 branches missed.">            for (int i=0;i&lt;y.length;i++) if (i%3!=0) {</span>
+<span class="nc" id="L223">                double t=u.value[i];</span>
+<span class="nc" id="L224">                xx+=weights[i]*t*t;</span>
+<span class="nc" id="L225">                xy+=weights[i]*t*(y[i]/scale);</span>
+            }
+<span class="nc" id="L227">            double slope=xy/xx*scale/u.max;</span>
+<span class="nc" id="L228">            double snapped=simplify(slope,noise/Math.sqrt(xx)*scale/u.max);</span>
+<span class="nc bnc" id="L229" title="All 2 branches missed.">            if (snapped!=0) consider(new Fit(u,null,snapped,0,0),.82);</span>
+<span class="nc" id="L230">            consider(new Fit(u,null,slope,0,0),.9);</span>
+        }
+        // Rounding slopes changes the intercept on non-centred coordinates.
+        // Re-estimate a nonzero offset from fitting rows alone if rounding
+        // shifts the mean residual by more than one standard error.
+<span class="pc bpc" id="L235" title="1 of 2 branches missed.">        if (offset!=0) {</span>
+<span class="fc" id="L236">            double sum=0,mass=0;</span>
+<span class="fc bfc" id="L237" title="All 4 branches covered.">            for (int i=0;i&lt;y.length;i++) if (i%3!=0) {</span>
+<span class="fc bfc" id="L238" title="All 2 branches covered.">                double predicted=ca*u.max*u.value[i]+(v==null ? 0 : cb*v.max*v.value[i]);</span>
+<span class="fc" id="L239">                sum+=weights[i]*((y[i]-predicted)/scale);</span>
+<span class="fc" id="L240">                mass+=weights[i];</span>
+            }
+<span class="fc bfc" id="L242" title="All 2 branches covered.">            if (Math.abs(sum/mass-offset/scale)&gt;noise/Math.sqrt(mass)) offset=sum/mass*scale;</span>
+        }
+<span class="fc" id="L244">        consider(new Fit(u,v,ca,cb,offset),1);</span>
+<span class="fc bfc" id="L245" title="All 2 branches covered.">        consider(new Fit(u,v,a*scale/u.max,v==null ? 0 : b*scale/v.max,c*scale),1.2);</span>
+<span class="fc" id="L246">    }</span>
+
+    private ScientificFormula validateWinner() {
+<span class="fc" id="L249">        var f=scaled(winner.u,winner.a);</span>
+<span class="fc bfc" id="L250" title="All 2 branches covered.">        if (winner.v!=null) f=f.add(scaled(winner.v,winner.b));</span>
+<span class="pc bpc" id="L251" title="1 of 2 branches missed.">        if (winner.offset!=0) f=f.add(literal(winner.offset));</span>
+<span class="fc" id="L252">        double test=0,base=0,bias=0,rss=0;</span>
+<span class="fc bfc" id="L253" title="All 2 branches covered.">        for (int i=0;i&lt;y.length;i++) {</span>
+<span class="fc" id="L254">            double e=(f.applyAsDouble(x[i])-y[i])/scale;</span>
+<span class="pc bpc" id="L255" title="1 of 4 branches missed.">            if (!Double.isFinite(e) || Math.abs(e)&gt;5*noise) return null;</span>
+<span class="fc bfc" id="L256" title="All 2 branches covered.">            if (i%3==0) {</span>
+<span class="fc" id="L257">                test+=loss(e);</span>
+<span class="fc" id="L258">                base+=loss((incumbent[i]-y[i])/scale);</span>
+            }
+<span class="fc" id="L260">            bias+=e;</span>
+<span class="fc" id="L261">            rss+=e*e;</span>
+        }
+<span class="pc bpc" id="L263" title="3 of 6 branches missed.">        if (test&gt;1.5*base || bias*bias&gt;5*rss || rss&gt;2*y.length*noise*noise) return null;</span>
+<span class="pc bpc" id="L264" title="1 of 2 branches missed.">        return powerLawMagnitude() ? null : f;</span>
+    }
+
+    private double robustWeight(int pass,double r,double a,double t,double b,double z,double c) {
+<span class="fc" id="L268">        double e=Math.abs(r-(a*t+b*z+c));</span>
+<span class="fc bfc" id="L269" title="All 4 branches covered.">        return pass==0 || e&lt;=1.5*noise ? 1 : 1.5*noise/e;</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

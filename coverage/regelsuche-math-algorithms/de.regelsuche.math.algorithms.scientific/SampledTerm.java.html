@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../../jacoco-resources/report.gif" type="image/gif"/><title>SampledTerm.java</title><link rel="stylesheet" href="../../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../../index.html" class="el_report">Regelsuche Coverage</a> &gt; <a href="../index.html" class="el_bundle">regelsuche-math-algorithms</a> &gt; <a href="index.source.html" class="el_package">de.regelsuche.math.algorithms.scientific</a> &gt; <span class="el_source">SampledTerm.java</span></div><h1>SampledTerm.java</h1><pre class="source lang-java linenums">package de.regelsuche.math.algorithms.scientific;
+
+import static de.regelsuche.math.algorithms.scientific.ScientificFormula.*;
+
+/** Evaluate only fingerprints while growing the dictionary. Build a full
+ * expression exactly once when a matching bucket requires replay. */
+final class SampledTerm {
+    final int nodes;
+    final double a,b,c;
+    private final Op op;
+    private final SampledTerm left,right;
+    private ScientificFormula formula;
+
+<span class="fc" id="L14">    SampledTerm(ScientificFormula f,double[][] x) {</span>
+<span class="fc" id="L15">        formula=f;</span>
+<span class="fc" id="L16">        nodes=FormulaTreeOps.nodes(f.tree());</span>
+<span class="fc" id="L17">        op=null;</span>
+<span class="fc" id="L18">        left=right=null;</span>
+<span class="fc" id="L19">        a=f.applyAsDouble(x[0]);</span>
+<span class="fc" id="L20">        b=f.applyAsDouble(x[1]);</span>
+<span class="fc" id="L21">        c=f.applyAsDouble(x[2]);</span>
+<span class="fc" id="L22">    }</span>
+
+<span class="fc" id="L24">    SampledTerm(SampledTerm l,Op operation,SampledTerm r) {</span>
+<span class="fc" id="L25">        left=l;</span>
+<span class="fc" id="L26">        right=r;</span>
+<span class="fc" id="L27">        op=operation;</span>
+<span class="fc bfc" id="L28" title="All 2 branches covered.">        nodes=1+l.nodes+(r==null ? 0 : r.nodes);</span>
+<span class="fc bfc" id="L29" title="All 2 branches covered.">        a=op.evaluate(l.a,r==null ? 0 : r.a);</span>
+<span class="fc bfc" id="L30" title="All 2 branches covered.">        b=op.evaluate(l.b,r==null ? 0 : r.b);</span>
+<span class="fc bfc" id="L31" title="All 2 branches covered.">        c=op.evaluate(l.c,r==null ? 0 : r.c);</span>
+<span class="fc" id="L32">    }</span>
+
+    ScientificFormula build() {
+<span class="fc bfc" id="L35" title="All 4 branches covered.">        if (formula==null) formula=right==null ? left.build().unary(op) : left.build().binary(op,right.build());</span>
+<span class="fc" id="L36">        return formula;</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

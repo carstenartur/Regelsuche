@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../../jacoco-resources/report.gif" type="image/gif"/><title>IncumbentGuard.java</title><link rel="stylesheet" href="../../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../../index.html" class="el_report">Regelsuche Coverage</a> &gt; <a href="../index.html" class="el_bundle">regelsuche-math-algorithms</a> &gt; <a href="index.source.html" class="el_package">de.regelsuche.math.algorithms.scientific</a> &gt; <span class="el_source">IncumbentGuard.java</span></div><h1>IncumbentGuard.java</h1><pre class="source lang-java linenums">package de.regelsuche.math.algorithms.scientific;
+
+import java.util.function.LongSupplier;
+
+/** Conservative decision on already evaluated fitting predictions. During export
+ * a model may differ from the internal top formula. Protect that exported model. */
+public final class IncumbentGuard {
+    private IncumbentGuard() {}
+
+    /** A challenger must improve the worst scaled residual by at least a factor of two.
+     * Keep an already accurate incumbent and reject incomplete or non-finite challengers. */
+    public static boolean replace(double[] observed, double[] incumbent, double[] challenger,
+                                  LongSupplier clock, long deadline) {
+<span class="pc bpc" id="L14" title="2 of 6 branches missed.">        if (observed.length == 0 || incumbent.length != observed.length || challenger.length != observed.length)</span>
+<span class="fc" id="L15">            throw new IllegalArgumentException(&quot;inconsistent prediction vectors&quot;);</span>
+<span class="fc" id="L16">        double before = 0;</span>
+<span class="fc" id="L17">        double after = 0;</span>
+<span class="fc bfc" id="L18" title="All 2 branches covered.">        for (int i = 0; i &lt; observed.length; i++) {</span>
+<span class="pc bpc" id="L19" title="1 of 6 branches missed.">            if ((i &amp; 31) == 0 &amp;&amp; (clock.getAsLong() &gt;= deadline || Thread.currentThread().isInterrupted()))</span>
+<span class="fc" id="L20">                return false;</span>
+<span class="pc bpc" id="L21" title="1 of 4 branches missed.">            if (!Double.isFinite(observed[i]) || !Double.isFinite(challenger[i])) return false;</span>
+<span class="fc" id="L22">            double scale = 1 + Math.abs(observed[i]);</span>
+<span class="pc bpc" id="L23" title="1 of 2 branches missed.">            double old = Double.isFinite(incumbent[i]) ? Math.abs(incumbent[i] - observed[i])/scale</span>
+<span class="pc" id="L24">                    : Double.POSITIVE_INFINITY;</span>
+<span class="fc" id="L25">            before = Math.max(before, old);</span>
+<span class="fc" id="L26">            after = Math.max(after, Math.abs(challenger[i] - observed[i])/scale);</span>
+        }
+<span class="pc bpc" id="L28" title="2 of 8 branches missed.">        return before &gt; 1e-8 &amp;&amp; Double.isFinite(after) &amp;&amp; after &lt; before*0.5 &amp;&amp; clock.getAsLong() &lt; deadline;</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

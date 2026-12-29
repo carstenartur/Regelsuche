@@ -1,0 +1,387 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../../jacoco-resources/report.gif" type="image/gif"/><title>LinkageSearch.java</title><link rel="stylesheet" href="../../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../../index.html" class="el_report">Regelsuche Coverage</a> &gt; <a href="../index.html" class="el_bundle">regelsuche-math-algorithms</a> &gt; <a href="index.source.html" class="el_package">de.regelsuche.math.algorithms.scientific</a> &gt; <span class="el_source">LinkageSearch.java</span></div><h1>LinkageSearch.java</h1><pre class="source lang-java linenums">package de.regelsuche.math.algorithms.scientific;
+
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Comparator;
+import java.util.HashMap;
+import java.util.List;
+import static de.regelsuche.math.algorithms.scientific.ScientificFormula.*;
+
+/** Reusable distribution over binary compositions of univariate transforms. */
+public final class LinkageSearch {
+<span class="fc" id="L12">    public record Proposal(ScientificFormula formula,String stage,double probability) {}</span>
+<span class="fc" id="L13">    private record Rule(int left,int join,int right) {</span>
+<span class="fc bfc" id="L14" title="All 4 branches covered.">        int gene(int i) { return i==0 ? left : i==1 ? join : right; }</span>
+        Rule mix(Rule donor,int mask) {
+<span class="nc bnc" id="L16" title="All 4 branches missed.">            return new Rule((mask&amp;1)==0?left:donor.left,(mask&amp;2)==0?join:donor.join,</span>
+<span class="nc bnc" id="L17" title="All 2 branches missed.">                    (mask&amp;4)==0?right:donor.right);</span>
+        }
+    }
+<span class="fc" id="L20">    private static final Op[] JOIN={Op.ADD,Op.SUBTRACT,Op.MULTIPLY,Op.DIVIDE};</span>
+<span class="fc" id="L21">    private final HashMap&lt;Rule,Integer&gt; counts=new HashMap&lt;&gt;();</span>
+    private final List&lt;Rule&gt; grammar;
+    private final int samples;
+    private final int block;
+
+    /** Train on supplied solved examples or a reproducible synthetic corpus. */
+    public LinkageSearch(int examples,long seed) {
+<span class="fc" id="L28">        this(generate(examples,seed));</span>
+<span class="fc" id="L29">    }</span>
+
+    private static List&lt;ScientificFormula&gt; generate(int examples,long seed) {
+<span class="pc bpc" id="L32" title="2 of 4 branches missed.">        if (examples&lt;1 || examples&gt;100000) throw new IllegalArgumentException(&quot;examples&quot;);</span>
+<span class="fc" id="L33">        var random=new java.util.SplittableRandom(seed);</span>
+<span class="fc" id="L34">        var corpus=new ArrayList&lt;ScientificFormula&gt;();</span>
+<span class="fc bfc" id="L35" title="All 2 branches covered.">        for (int i=0;i&lt;examples;i++) {</span>
+<span class="fc" id="L36">            int l=random.nextInt(12)%9,j=random.nextInt(4);</span>
+<span class="fc bfc" id="L37" title="All 2 branches covered.">            int r=random.nextInt(4)==0 ? l : random.nextInt(12)%9;</span>
+<span class="fc" id="L38">            var rule=new Rule(l,j,r);</span>
+<span class="fc" id="L39">            var f=build(rule,0,1).multiply(literal(random.nextInt(1,10))).add(literal(random.nextDouble()));</span>
+<span class="pc bpc" id="L40" title="1 of 2 branches missed.">            if (Double.isFinite(f.applyAsDouble(new double[]{1.2,2.1}))) corpus.add(f);</span>
+        }
+<span class="fc" id="L42">        return corpus;</span>
+    }
+
+<span class="fc" id="L45">    public LinkageSearch(List&lt;ScientificFormula&gt; corpus) {</span>
+<span class="fc" id="L46">        var genes=new ArrayList&lt;Rule&gt;();</span>
+<span class="fc bfc" id="L47" title="All 2 branches covered.">        for (var f:corpus) mine(f.tree(),genes);</span>
+<span class="pc bpc" id="L48" title="1 of 2 branches missed.">        if (genes.isEmpty()) throw new IllegalArgumentException(&quot;no supported productions&quot;);</span>
+<span class="fc" id="L49">        samples=genes.size();</span>
+<span class="fc bfc" id="L50" title="All 2 branches covered.">        for (var gene:genes) counts.merge(gene,1,Integer::sum);</span>
+<span class="fc" id="L51">        block=link(genes);</span>
+<span class="fc" id="L52">        grammar=counts.keySet().stream().sorted(Comparator.&lt;Rule&gt;comparingInt(counts::get).reversed()</span>
+<span class="fc" id="L53">                .thenComparingInt(Rule::left).thenComparingInt(Rule::join).thenComparingInt(Rule::right)).toList();</span>
+<span class="fc" id="L54">    }</span>
+
+    private static int classify(de.regelsuche.ast.Expr tree) {
+<span class="fc bfc" id="L57" title="All 2 branches covered.">        if (tree instanceof de.regelsuche.ast.VariableExpr) return 0;</span>
+<span class="pc bpc" id="L58" title="1 of 4 branches missed.">        if (!(tree instanceof de.regelsuche.ast.FunctionExpr f) || isLiteral(f)) return -1;</span>
+<span class="fc bfc" id="L59" title="All 4 branches covered.">        if (operation(f)==Op.DIVIDE &amp;&amp; f.argument() instanceof de.regelsuche.ast.FunctionExpr n</span>
+<span class="pc bpc" id="L60" title="1 of 4 branches missed.">                &amp;&amp; isLiteral(n) &amp;&amp; literalValue(n)==1</span>
+<span class="pc bpc" id="L61" title="1 of 2 branches missed.">                &amp;&amp; f.arguments().get(1) instanceof de.regelsuche.ast.VariableExpr) return 7;</span>
+<span class="fc bfc" id="L62" title="All 4 branches covered.">        if (operation(f)==Op.SIN &amp;&amp; f.argument() instanceof de.regelsuche.ast.FunctionExpr g &amp;&amp;</span>
+<span class="pc bpc" id="L63" title="3 of 6 branches missed.">                !isLiteral(g) &amp;&amp; operation(g)==Op.LOG &amp;&amp; g.argument() instanceof de.regelsuche.ast.VariableExpr) return 8;</span>
+<span class="fc bfc" id="L64" title="All 2 branches covered.">        if (!(f.argument() instanceof de.regelsuche.ast.VariableExpr)) return -1;</span>
+<span class="fc bfc" id="L65" title="All 7 branches covered.">        return switch(operation(f)) {</span>
+<span class="fc bfc" id="L66" title="All 2 branches covered.">            case MULTIPLY -&gt; f.argument().equals(f.arguments().get(1)) ? 1 : -1;</span>
+<span class="fc" id="L67">            case SQRT -&gt; 2; case LOG -&gt; 3; case SIN -&gt; 4; case COS -&gt; 5; case EXP -&gt; 6;</span>
+<span class="fc" id="L68">            default -&gt; -1;</span>
+        };
+    }
+
+    private static void mine(de.regelsuche.ast.Expr tree,List&lt;Rule&gt; genes) {
+<span class="pc bpc" id="L73" title="1 of 4 branches missed.">        if (!(tree instanceof de.regelsuche.ast.FunctionExpr f) || isLiteral(f)) return;</span>
+<span class="pc bpc" id="L74" title="1 of 2 branches missed.">        if (f.arguments().size()==2) {</span>
+<span class="fc" id="L75">            int l=classify(f.argument()),r=classify(f.arguments().get(1));</span>
+<span class="pc bpc" id="L76" title="2 of 8 branches missed.">            if (l&gt;=0 &amp;&amp; r&gt;=0) for (int j=0;j&lt;JOIN.length;j++) if (operation(f)==JOIN[j]) {</span>
+<span class="fc" id="L77">                genes.add(new Rule(l,j,r));</span>
+<span class="fc" id="L78">                return;</span>
+            }
+        }
+<span class="fc bfc" id="L81" title="All 2 branches covered.">        for (var child:f.arguments()) mine(child,genes);</span>
+<span class="fc" id="L82">    }</span>
+
+    // First agglomerative merge of a three-locus linkage tree. The root
+    // transfers the full production, singleton moves mutate one branch.
+    private static int link(List&lt;Rule&gt; population) {
+<span class="fc" id="L87">        double largest=-1;</span>
+<span class="fc" id="L88">        int mask=0;</span>
+<span class="fc bfc" id="L89" title="All 4 branches covered.">        for (int i=0;i&lt;3;i++) for (int j=i+1;j&lt;3;j++) {</span>
+<span class="fc" id="L90">            int[] a=new int[9],b=new int[9],pair=new int[81];</span>
+<span class="fc bfc" id="L91" title="All 2 branches covered.">            for (var r:population) {</span>
+<span class="fc" id="L92">                a[r.gene(i)]++;</span>
+<span class="fc" id="L93">                b[r.gene(j)]++;</span>
+<span class="fc" id="L94">                pair[9*r.gene(i)+r.gene(j)]++;</span>
+<span class="fc" id="L95">            }</span>
+<span class="fc" id="L96">            double mi=0;</span>
+<span class="fc bfc" id="L97" title="All 4 branches covered.">            for (int k=0;k&lt;pair.length;k++) if (pair[k]&gt;0)</span>
+<span class="fc" id="L98">                mi+=pair[k]*Math.log((double)pair[k]*population.size()/a[k/9]/b[k%9]);</span>
+<span class="fc bfc" id="L99" title="All 2 branches covered.">            if (mi&gt;largest) { largest=mi; mask=(1&lt;&lt;i)|(1&lt;&lt;j); }</span>
+        }
+<span class="fc" id="L101">        return mask;</span>
+    }
+
+<span class="fc" id="L104">    int productionCount() { return grammar.size(); }</span>
+<span class="fc" id="L105">    int linkedMask() { return block; }</span>
+
+    private static ScientificFormula branch(int k,int j) {
+<span class="fc" id="L108">        var t=input(j);</span>
+<span class="fc bfc" id="L109" title="All 9 branches covered.">        return switch(k) {</span>
+<span class="fc" id="L110">            case 0 -&gt; t;</span>
+<span class="fc" id="L111">            case 1 -&gt; t.multiply(t);</span>
+<span class="fc" id="L112">            case 2 -&gt; t.sqrt();</span>
+<span class="fc" id="L113">            case 3 -&gt; t.log();</span>
+<span class="fc" id="L114">            case 4 -&gt; t.sin();</span>
+<span class="fc" id="L115">            case 5 -&gt; t.cos();</span>
+<span class="fc" id="L116">            case 6 -&gt; t.exp();</span>
+<span class="fc" id="L117">            case 7 -&gt; literal(1).divide(t);</span>
+<span class="fc" id="L118">            default -&gt; t.log().sin();</span>
+        };
+    }
+
+    private static ScientificFormula build(Rule rule,int j,int k) {
+<span class="fc" id="L123">        return branch(rule.left,j).binary(JOIN[rule.join],branch(rule.right,k));</span>
+    }
+
+    public Proposal propose(double[][] x,double[] y,double[] prior,EquationSearchDeadline limit) {
+<span class="pc bpc" id="L127" title="2 of 4 branches missed.">        if (x.length!=y.length || y.length!=prior.length) throw new IllegalArgumentException(&quot;row count&quot;);</span>
+<span class="pc bpc" id="L128" title="3 of 6 branches missed.">        if (x.length&lt;10 || x.length&gt;256 || limit.stopRequested()) return null;</span>
+<span class="fc" id="L129">        EquationCandidateContext.checkObservations(x,y);</span>
+<span class="fc" id="L130">        double max=0,min=Double.POSITIVE_INFINITY,peak=Double.NEGATIVE_INFINITY,error=0;</span>
+<span class="fc bfc" id="L131" title="All 2 branches covered.">        for (int i=0;i&lt;y.length;i++) {</span>
+<span class="pc bpc" id="L132" title="1 of 2 branches missed.">            if (!Double.isFinite(prior[i])) return null;</span>
+<span class="fc" id="L133">            min=Math.min(min,y[i]);</span>
+<span class="fc" id="L134">            peak=Math.max(peak,y[i]);</span>
+<span class="fc" id="L135">            max=Math.max(max,Math.abs(y[i]));</span>
+<span class="fc" id="L136">            error=Math.max(error,Math.abs(prior[i]-y[i]));</span>
+        }
+<span class="pc bpc" id="L138" title="3 of 6 branches missed.">        if (!(peak&gt;min) || error&lt;=1e-10*max || !Double.isFinite(peak-min)) return null;</span>
+<span class="fc" id="L139">        var run=new Run(x,y,prior,limit,peak-min);</span>
+<span class="fc" id="L140">        return run.search();</span>
+    }
+
+<span class="fc" id="L143">    private record Fit(ScientificFormula f,String stage,double score,double loss) {}</span>
+    private final class Run {
+        final double[][] x;
+        final double[] y,prior,lo,hi;
+        final EquationSearchDeadline limit;
+        final double range;
+<span class="fc" id="L149">        final ArrayList&lt;Fit&gt; fits=new ArrayList&lt;&gt;();</span>
+        double variance,oldLoss;
+<span class="fc" id="L151">        Run(double[][] x,double[] y,double[] prior,EquationSearchDeadline limit,double range) {</span>
+<span class="fc" id="L152">            this.x=x;this.y=y;this.prior=prior;this.limit=limit;this.range=range;</span>
+<span class="fc" id="L153">            lo=x[0].clone();hi=lo.clone();</span>
+<span class="fc bfc" id="L154" title="All 2 branches covered.">            for (int i=0;i&lt;x.length;i++) {</span>
+<span class="fc" id="L155">                double e=(prior[i]-y[i])/range;</span>
+<span class="fc" id="L156">                oldLoss+=Math.min(1,e*e);</span>
+<span class="fc bfc" id="L157" title="All 2 branches covered.">                for (int j=0;j&lt;lo.length;j++) {</span>
+<span class="fc" id="L158">                    lo[j]=Math.min(lo[j],x[i][j]);</span>
+<span class="fc" id="L159">                    hi[j]=Math.max(hi[j],x[i][j]);</span>
+                }
+            }
+<span class="fc" id="L162">        }</span>
+
+        // Replicated measurements estimate the observation noise independently
+        // of the competing fits. Unknown variance falls back to relative loss.
+        Proposal search() {
+<span class="fc" id="L167">            var groups=new java.util.TreeMap&lt;double[],double[]&gt;(Arrays::compare);</span>
+<span class="fc bfc" id="L168" title="All 2 branches covered.">            for (int i=0;i&lt;x.length;i++) {</span>
+<span class="fc" id="L169">                var g=groups.computeIfAbsent(x[i],key -&gt; new double[2]);</span>
+<span class="fc" id="L170">                double v=y[i]/range,delta=v-g[0];</span>
+<span class="fc" id="L171">                g[0]+=delta/++g[1];</span>
+<span class="fc" id="L172">                variance+=delta*(v-g[0]);</span>
+            }
+<span class="fc" id="L174">            int df=x.length-groups.size();</span>
+<span class="pc bpc" id="L175" title="1 of 2 branches missed.">            if (df&gt;0) variance/=df;</span>
+<span class="pc bpc" id="L176" title="3 of 6 branches missed.">            boolean repeated=df&gt;=2 &amp;&amp; variance&gt;1e-22 &amp;&amp; variance&lt;.015;</span>
+<span class="pc bpc" id="L177" title="1 of 2 branches missed.">            if (repeated) {</span>
+<span class="pc bpc" id="L178" title="2 of 6 branches missed.">                for (int j=0;j&lt;lo.length;j++) if (hi[j]&gt;lo[j] &amp;&amp; !limit.stopRequested()) discrete(j);</span>
+<span class="nc bnc" id="L179" title="All 10 branches missed.">            } else if (df==0 &amp;&amp; x.length&gt;=18 &amp;&amp; lo.length&lt;=4 &amp;&amp; oldLoss/y.length&lt;.02</span>
+                    &amp;&amp; oldLoss/y.length&gt;1e-14) {
+<span class="nc" id="L181">                continuous();</span>
+            }
+<span class="pc bpc" id="L183" title="1 of 2 branches missed.">            if (fits.isEmpty()) return null;</span>
+<span class="fc" id="L184">            fits.sort(Comparator.comparingDouble(Fit::score));</span>
+<span class="fc" id="L185">            var best=fits.getFirst();</span>
+<span class="fc" id="L186">            double mass=0;</span>
+<span class="fc bfc" id="L187" title="All 2 branches covered.">            for (var f:fits) mass+=Math.exp(best.score-f.score);</span>
+<span class="pc bpc" id="L188" title="2 of 4 branches missed.">            if (mass&gt;2.5 || !FormulaDomain.finiteOn(best.f,lo,hi)</span>
+<span class="pc bpc" id="L189" title="2 of 4 branches missed.">                    || !ResolvedTerms.visible(best.f.tree(),x,n -&gt; !limit.stopRequested())) return null;</span>
+<span class="pc bpc" id="L190" title="1 of 2 branches missed.">            if (repeated) {</span>
+<span class="pc bpc" id="L191" title="2 of 4 branches missed.">                if (best.loss&gt;variance*y.length*2.7 || best.loss&gt;Math.max(variance*y.length*1.8,oldLoss*2)) return null;</span>
+<span class="nc bnc" id="L192" title="All 4 branches missed.">            } else if (!(best.loss&lt;oldLoss*.9 &amp;&amp; best.loss&lt;1e-5*y.length)) return null;</span>
+<span class="fc" id="L193">            return new Proposal(best.f,best.stage,1/mass);</span>
+        }
+
+        void offer(ScientificFormula f,String stage,double penalty) {
+<span class="fc" id="L197">            double loss=0;</span>
+<span class="fc bfc" id="L198" title="All 2 branches covered.">            for (int i=0;i&lt;x.length;i++) {</span>
+<span class="fc" id="L199">                double e=(f.applyAsDouble(x[i])-y[i])/range;</span>
+<span class="pc bpc" id="L200" title="1 of 2 branches missed.">                if (!Double.isFinite(e)) return;</span>
+<span class="fc" id="L201">                loss+=e*e;</span>
+<span class="fc bfc" id="L202" title="All 2 branches covered.">                if (loss&gt;Math.max(variance*3,1e-5)*y.length) return;</span>
+            }
+<span class="pc bpc" id="L204" title="1 of 2 branches missed.">            double score=(variance&gt;0 ? .5*loss/variance : .5*y.length*Math.log(loss/y.length+1e-26))</span>
+<span class="fc" id="L205">                    +penalty+.24*f.operationCount();</span>
+<span class="pc bpc" id="L206" title="1 of 4 branches missed.">            for (int i=0;i&lt;fits.size();i++) if (fits.get(i).loss==loss) {</span>
+<span class="nc bnc" id="L207" title="All 2 branches missed.">                if (fits.get(i).score&gt;score) fits.set(i,new Fit(f,stage,score,loss));</span>
+<span class="nc" id="L208">                return;</span>
+            }
+<span class="fc" id="L210">            fits.add(new Fit(f,stage,score,loss));</span>
+<span class="fc" id="L211">        }</span>
+
+        void discrete(int j) {
+<span class="pc bpc" id="L214" title="2 of 4 branches missed.">            if (lo[j]&lt;0 || hi[j]&gt;128) return;</span>
+<span class="fc" id="L215">            int levels=0;</span>
+<span class="fc" id="L216">            double[] means=new double[129];</span>
+<span class="fc" id="L217">            int[] n=new int[129];</span>
+<span class="fc bfc" id="L218" title="All 2 branches covered.">            for (int i=0;i&lt;x.length;i++) {</span>
+<span class="fc" id="L219">                double z=x[i][j];</span>
+<span class="pc bpc" id="L220" title="1 of 2 branches missed.">                if (z!=Math.rint(z)) return;</span>
+<span class="fc" id="L221">                int k=(int)z;</span>
+<span class="fc bfc" id="L222" title="All 2 branches covered.">                if (n[k]++==0) levels++;</span>
+<span class="fc" id="L223">                means[k]+=y[i];</span>
+            }
+<span class="pc bpc" id="L225" title="1 of 2 branches missed.">            if (levels&lt;3) return;</span>
+<span class="fc" id="L226">            int top=(int)hi[j],next=top-1;</span>
+<span class="pc bpc" id="L227" title="1 of 2 branches missed.">            while (n[next]==0) next--;</span>
+<span class="fc" id="L228">            double u=means[top]/n[top],v=means[next]/n[next];</span>
+<span class="fc" id="L229">            var t=input(j);</span>
+<span class="fc bfc" id="L230" title="All 2 branches covered.">            for (int power=2;power&lt;=16;power++) {</span>
+<span class="pc bpc" id="L231" title="2 of 4 branches missed.">                if (u&lt;=0 || v&lt;0) break;</span>
+<span class="fc" id="L232">                double root=Math.pow(u,1.0/power);</span>
+<span class="fc" id="L233">                double a=(root-Math.pow(v,1.0/power))/(top-next);</span>
+<span class="fc bfc" id="L234" title="All 2 branches covered.">                for (int step=-1;step&lt;=1;step++) {</span>
+<span class="fc" id="L235">                    double m=Math.rint(a)+step,b=Math.rint(root-m*top);</span>
+<span class="pc bpc" id="L236" title="2 of 6 branches missed.">                    if (m&lt;1 || m&gt;1000 || Math.abs(b)&gt;1000) continue;</span>
+<span class="fc bfc" id="L237" title="All 2 branches covered.">                    var inner=m==1?t:literal(m).multiply(t);</span>
+<span class="pc bpc" id="L238" title="1 of 2 branches missed.">                    if (b!=0) inner=inner.add(literal(b));</span>
+<span class="fc" id="L239">                    offer(inner.pow(literal(power)),&quot;power&quot;,Math.log1p(m+Math.abs(b)));</span>
+                }
+            }
+            // Profile independent scale and intercept for each exponential.
+<span class="fc bfc" id="L243" title="All 2 branches covered.">            for (int base=2;base&lt;=64;base++) {</span>
+<span class="fc" id="L244">                double[] z=new double[x.length];</span>
+<span class="fc" id="L245">                double avg=0,mean=0;</span>
+<span class="fc bfc" id="L246" title="All 2 branches covered.">                for (int i=0;i&lt;x.length;i++) {</span>
+<span class="fc" id="L247">                    z[i]=Math.pow(base,x[i][j]-top);</span>
+<span class="fc" id="L248">                    avg+=z[i];mean+=y[i]/range;</span>
+                }
+<span class="fc" id="L250">                avg/=x.length;mean/=x.length;</span>
+<span class="fc" id="L251">                double cov=0,var=0;</span>
+<span class="fc bfc" id="L252" title="All 2 branches covered.">                for (int i=0;i&lt;x.length;i++) {</span>
+<span class="fc" id="L253">                    cov+=(z[i]-avg)*(y[i]/range-mean);</span>
+<span class="fc" id="L254">                    var+=(z[i]-avg)*(z[i]-avg);</span>
+                }
+<span class="fc" id="L256">                double m=cov/var,b=(mean-m*avg)*range;</span>
+<span class="pc bpc" id="L257" title="2 of 4 branches missed.">                if (!Double.isFinite(m+b) || m==0) continue;</span>
+<span class="fc" id="L258">                double loss=0;</span>
+<span class="fc bfc" id="L259" title="All 2 branches covered.">                for (int i=0;i&lt;x.length;i++) {</span>
+<span class="fc" id="L260">                    double e=m*z[i]+b/range-y[i]/range;</span>
+<span class="fc" id="L261">                    loss+=e*e;</span>
+                }
+<span class="fc bfc" id="L263" title="All 2 branches covered.">                if (loss&gt;variance*2.7*x.length) continue;</span>
+                // With a short interval, a polynomial can mimic exponential
+                // growth. Reject the faster extrapolation if the simpler
+                // alternative explains the data within the noise floor.
+<span class="fc" id="L267">                boolean competing=false;</span>
+<span class="pc bpc" id="L268" title="1 of 4 branches missed.">                for (double degree=2;degree&lt;=16 &amp;&amp; !competing;degree+=.125) {</span>
+<span class="fc" id="L269">                    double dot=0,norm=0;</span>
+<span class="fc bfc" id="L270" title="All 2 branches covered.">                    for (int i=0;i&lt;x.length;i++) {</span>
+<span class="fc" id="L271">                        z[i]=Math.pow(x[i][j]/top,degree);</span>
+<span class="fc" id="L272">                        dot+=z[i]*(y[i]/range);</span>
+<span class="fc" id="L273">                        norm+=z[i]*z[i];</span>
+                    }
+<span class="fc" id="L275">                    double residual=0;</span>
+<span class="fc bfc" id="L276" title="All 2 branches covered.">                    for (int i=0;i&lt;x.length;i++) {</span>
+<span class="fc" id="L277">                        double e=z[i]*(dot/norm)-y[i]/range;</span>
+<span class="fc" id="L278">                        residual+=e*e;</span>
+                    }
+<span class="pc bpc" id="L280" title="1 of 4 branches missed.">                    competing=degree==Math.rint(degree) ? residual&lt;loss+2*variance</span>
+<span class="pc bpc" id="L281" title="2 of 4 branches missed.">                            : levels&gt;=4 &amp;&amp; residual+2*variance&lt;loss;</span>
+                }
+<span class="pc bpc" id="L283" title="1 of 2 branches missed.">                if (competing) continue;</span>
+<span class="fc" id="L284">                double scale=m*range/Math.pow(base,top);</span>
+<span class="pc bpc" id="L285" title="2 of 4 branches missed.">                if (!Double.isFinite(scale) || scale==0) continue;</span>
+                // Large scale factors need sub-unit resolution before rounding.
+<span class="pc bpc" id="L287" title="3 of 4 branches missed.">                if (Math.abs(scale)&gt;32 &amp;&amp; Math.sqrt(variance)*range/Math.pow(base,top)&gt;.5) continue;</span>
+<span class="fc" id="L288">                var exp=literal(base).pow(t);</span>
+<span class="fc" id="L289">                var simple=approximate(scale,Math.sqrt(variance)*range/Math.pow(base,top));</span>
+<span class="pc bpc" id="L290" title="1 of 2 branches missed.">                if (simple==null) continue;</span>
+<span class="fc" id="L291">                var f=simple.multiply(exp);</span>
+<span class="fc" id="L292">                double offset=0;</span>
+<span class="fc bfc" id="L293" title="All 2 branches covered.">                for (int i=0;i&lt;x.length;i++) offset+=y[i]-f.applyAsDouble(x[i]);</span>
+<span class="fc" id="L294">                offset/=x.length;</span>
+<span class="pc bpc" id="L295" title="1 of 2 branches missed.">                if (!Double.isFinite(offset)) continue;</span>
+<span class="fc" id="L296">                double se=Math.sqrt(variance/x.length)*range;</span>
+<span class="fc" id="L297">                offer(f,&quot;geometric&quot;,Math.log(base)+1);</span>
+<span class="pc bpc" id="L298" title="2 of 4 branches missed.">                if (Math.abs(offset)&gt;2*se &amp;&amp; Math.abs(offset)&lt;1e8) {</span>
+<span class="fc" id="L299">                    var c=approximate(offset,se);</span>
+<span class="pc bpc" id="L300" title="1 of 2 branches missed.">                    if (c!=null) offer(f.add(c),&quot;geometric&quot;,Math.log(base)+2);</span>
+                }
+            }
+<span class="fc" id="L303">        }</span>
+
+        ScientificFormula approximate(double value,double sigma) {
+<span class="pc bpc" id="L306" title="1 of 2 branches missed.">            for (int d=1;d&lt;=32;d++) {</span>
+<span class="fc" id="L307">                double n=Math.rint(d*value);</span>
+<span class="pc bpc" id="L308" title="3 of 6 branches missed.">                if (n!=0 &amp;&amp; Math.abs(n)&lt;1e7 &amp;&amp; Math.abs(n/d-value)&lt;=Math.max(2.5*sigma,1e-11*Math.abs(value)))</span>
+<span class="pc bpc" id="L309" title="1 of 2 branches missed.">                    return d==1?literal(n):literal(n).divide(literal(d));</span>
+            }
+<span class="nc" id="L311">            return null;</span>
+        }
+
+        void continuous() {
+            // Search a small learned population on six probes, then replay
+            // complete terms. Infer a linkage block from the local elites.
+<span class="nc bnc" id="L317" title="All 4 branches missed.">            for (int j=0;j&lt;lo.length;j++) for (int k=0;k&lt;lo.length;k++) {</span>
+<span class="nc bnc" id="L318" title="All 2 branches missed.">                if (limit.stopRequested()) return;</span>
+<span class="nc" id="L319">                var elite=new ArrayList&lt;Rule&gt;();</span>
+<span class="nc" id="L320">                var losses=new ArrayList&lt;Double&gt;();</span>
+<span class="nc bnc" id="L321" title="All 2 branches missed.">                for (int n=0;n&lt;Math.min(48,grammar.size());n++) {</span>
+<span class="nc" id="L322">                    Rule r=grammar.get(n);</span>
+<span class="nc" id="L323">                    double loss=probe(r,j,k);</span>
+<span class="nc bnc" id="L324" title="All 2 branches missed.">                    if (!Double.isFinite(loss)) continue;</span>
+<span class="nc" id="L325">                    int at=0;</span>
+<span class="nc bnc" id="L326" title="All 4 branches missed.">                    while (at&lt;losses.size() &amp;&amp; losses.get(at)&lt;=loss) at++;</span>
+<span class="nc bnc" id="L327" title="All 2 branches missed.">                    if (at&gt;=8) continue;</span>
+<span class="nc" id="L328">                    elite.add(at,r);losses.add(at,loss);</span>
+<span class="nc bnc" id="L329" title="All 2 branches missed.">                    if (elite.size()&gt;8) {elite.removeLast();losses.removeLast();}</span>
+<span class="nc bnc" id="L330" title="All 2 branches missed.">                    if (loss&lt;.001) submit(r,j,k,&quot;grammar&quot;);</span>
+                }
+<span class="nc bnc" id="L332" title="All 2 branches missed.">                if (elite.size()&lt;2) continue;</span>
+<span class="nc" id="L333">                int local=link(elite);</span>
+<span class="nc bnc" id="L334" title="All 2 branches missed.">                for (int i=0;i&lt;elite.size();i++) {</span>
+<span class="nc" id="L335">                    Rule parent=elite.get(i);</span>
+<span class="nc" id="L336">                    double loss=losses.get(i);</span>
+<span class="nc bnc" id="L337" title="All 2 branches missed.">                    for (int mask:new int[]{block,local,1,2,4}) {</span>
+<span class="nc" id="L338">                        Rule child=parent.mix(elite.get((i+1)%elite.size()),mask);</span>
+<span class="nc" id="L339">                        double test=probe(child,j,k);</span>
+<span class="nc bnc" id="L340" title="All 2 branches missed.">                        if (test&lt;loss) {</span>
+<span class="nc" id="L341">                            parent=child;loss=test;</span>
+<span class="nc bnc" id="L342" title="All 2 branches missed.">                            if (test&lt;.001) submit(child,j,k,&quot;linked&quot;);</span>
+                        }
+                    }
+                }
+            }
+<span class="nc" id="L347">        }</span>
+
+        void submit(Rule rule,int j,int k,String stage) {
+<span class="nc" id="L350">            var term=build(rule,j,k);</span>
+<span class="nc" id="L351">            double penalty=Math.log((samples+324.0)/(1+counts.getOrDefault(rule,0)));</span>
+<span class="nc" id="L352">            offer(term,stage,penalty);</span>
+<span class="nc" id="L353">            double uv=0,uu=0;</span>
+<span class="nc bnc" id="L354" title="All 2 branches missed.">            for (int i=0;i&lt;x.length;i++) {</span>
+<span class="nc" id="L355">                double z=term.applyAsDouble(x[i]);</span>
+<span class="nc" id="L356">                uv+=z*y[i];uu+=z*z;</span>
+            }
+<span class="nc" id="L358">            double a=uv/uu;</span>
+<span class="nc bnc" id="L359" title="All 4 branches missed.">            if (!Double.isFinite(a) || a==0) return;</span>
+<span class="nc" id="L360">            var coefficient=approximate(a,Math.abs(a)*.0001);</span>
+<span class="nc bnc" id="L361" title="All 2 branches missed.">            if (coefficient==null) coefficient=literal(a);</span>
+<span class="nc" id="L362">            offer(coefficient.multiply(term),stage,penalty+2);</span>
+<span class="nc" id="L363">        }</span>
+
+        double probe(Rule rule,int j,int k) {
+<span class="nc" id="L366">            double dot=0,norm=0,yy=0;</span>
+<span class="nc bnc" id="L367" title="All 2 branches missed.">            for (int n=0;n&lt;6;n++) {</span>
+<span class="nc" id="L368">                int i=n*(x.length-1)/5;</span>
+<span class="nc" id="L369">                double v=JOIN[rule.join].evaluate(value(rule.left,x[i][j]),value(rule.right,x[i][k]));</span>
+<span class="nc" id="L370">                double u=y[i]/range;</span>
+<span class="nc" id="L371">                dot+=v*u;</span>
+<span class="nc" id="L372">                norm+=v*v;</span>
+<span class="nc" id="L373">                yy+=u*u;</span>
+            }
+<span class="nc" id="L375">            return Math.max(0,yy-dot*dot/norm);</span>
+        }
+
+        double value(int op,double z) {
+<span class="nc bnc" id="L379" title="All 9 branches missed.">            return switch(op) {</span>
+<span class="nc" id="L380">                case 0 -&gt; z; case 1 -&gt; z*z; case 2 -&gt; Math.sqrt(z); case 3 -&gt; Math.log(z);</span>
+<span class="nc" id="L381">                case 4 -&gt; Math.sin(z); case 5 -&gt; Math.cos(z); case 6 -&gt; Math.exp(z);</span>
+<span class="nc" id="L382">                case 7 -&gt; 1/z; default -&gt; Math.sin(Math.log(z));</span>
+            };
+        }
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

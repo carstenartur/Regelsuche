@@ -1,0 +1,177 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../../jacoco-resources/report.gif" type="image/gif"/><title>ResidualSearch.java</title><link rel="stylesheet" href="../../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../../index.html" class="el_report">Regelsuche Coverage</a> &gt; <a href="../index.html" class="el_bundle">regelsuche-math-algorithms</a> &gt; <a href="index.source.html" class="el_package">de.regelsuche.math.algorithms.scientific</a> &gt; <span class="el_source">ResidualSearch.java</span></div><h1>ResidualSearch.java</h1><pre class="source lang-java linenums">package de.regelsuche.math.algorithms.scientific;
+
+import java.util.ArrayList;
+import java.util.Optional;
+import static de.regelsuche.math.algorithms.scientific.ScientificFormula.*;
+
+/** Optional algebraic reconstruction and bounded recursive residual search. */
+public final class ResidualSearch {
+<span class="fc" id="L9">    record Proposal(ScientificFormula formula,String stage) {}</span>
+<span class="fc" id="L10">    private record Atom(ScientificFormula f,double[] values) {}</span>
+    private final double[][] x;
+    private final double[] y;
+    private final EquationSearchDeadline deadline;
+<span class="fc" id="L14">    private final ArrayList&lt;Atom&gt; atoms=new ArrayList&lt;&gt;();</span>
+<span class="fc" id="L15">    private int remaining=500;</span>
+
+<span class="fc" id="L17">    private ResidualSearch(double[][] x,double[] y,EquationSearchDeadline deadline) {</span>
+<span class="fc" id="L18">        this.x=x;</span>
+<span class="fc" id="L19">        this.y=y;</span>
+<span class="fc" id="L20">        this.deadline=deadline;</span>
+<span class="fc" id="L21">    }</span>
+
+    public static Optional&lt;ScientificFormula&gt; propose(double[][] x,double[] y,double[] prior,String text,
+                                                     EquationSearchDeadline deadline) {
+<span class="nc" id="L25">        var old=JointNoiseSearch.propose(x,y,prior,text,deadline);</span>
+<span class="nc bnc" id="L26" title="All 2 branches missed.">        if (old.isPresent()) return old;</span>
+<span class="nc" id="L27">        var p=find(x,y,prior,text,deadline);</span>
+<span class="nc bnc" id="L28" title="All 2 branches missed.">        return p==null ? Optional.empty() : Optional.of(p.formula);</span>
+    }
+
+    static Proposal find(double[][] x,double[] y,double[] prior,String text,EquationSearchDeadline deadline) {
+<span class="pc bpc" id="L32" title="2 of 4 branches missed.">        if (x.length!=y.length || y.length!=prior.length) throw new IllegalArgumentException(&quot;row count&quot;);</span>
+<span class="pc bpc" id="L33" title="2 of 6 branches missed.">        if (y.length&lt;10 || y.length&gt;256 || deadline.stopRequested()) return null;</span>
+<span class="fc" id="L34">        int d=x[0].length;</span>
+<span class="pc bpc" id="L35" title="2 of 4 branches missed.">        if (d&lt;1 || d&gt;MAX_INPUTS) return null;</span>
+<span class="fc" id="L36">        boolean integral=true,close=true;</span>
+<span class="fc bfc" id="L37" title="All 2 branches covered.">        for (int i=0;i&lt;y.length;i++) {</span>
+<span class="pc bpc" id="L38" title="1 of 2 branches missed.">            if (x[i].length!=d) throw new IllegalArgumentException(&quot;column count&quot;);</span>
+<span class="pc bpc" id="L39" title="2 of 4 branches missed.">            if (!Double.isFinite(y[i]) || !Double.isFinite(prior[i])) return null;</span>
+<span class="pc bpc" id="L40" title="1 of 2 branches missed.">            integral &amp;= y[i]==Math.rint(y[i]);</span>
+<span class="fc bfc" id="L41" title="All 2 branches covered.">            close &amp;= Math.abs(prior[i]-y[i])&lt;=1e-4*Math.abs(y[i])+1e-9;</span>
+        }
+<span class="fc" id="L43">        boolean exact=true;</span>
+<span class="fc bfc" id="L44" title="All 4 branches covered.">        for (int i=0;i&lt;y.length;i++) exact &amp;= y[i]==prior[i];</span>
+<span class="pc bpc" id="L45" title="7 of 8 branches missed.">        if (exact &amp;&amp; !text.contains(&quot;abs(&quot;) &amp;&amp; !text.contains(&quot;Abs(&quot;) &amp;&amp; text.indexOf('.')&lt;0) return null;</span>
+<span class="fc" id="L46">        return recover(x,y,prior,text,deadline,d,integral,close);</span>
+    }
+
+    // Convert a Newton expansion to the monomial basis, collect like
+    // powers, then reconstruct small rational coefficients before replay.
+    private ScientificFormula polynomial(int column) {
+<span class="fc" id="L52">        double[] z=new double[10],a=new double[10];</span>
+<span class="fc" id="L53">        int n=0;</span>
+<span class="fc bfc" id="L54" title="All 4 branches covered.">        outer: for (int i=0;i&lt;y.length &amp;&amp; n&lt;10;i++) {</span>
+<span class="fc" id="L55">            double t=x[i][column];</span>
+<span class="pc bpc" id="L56" title="1 of 2 branches missed.">            if (!Double.isFinite(t)) return null;</span>
+<span class="fc bfc" id="L57" title="All 4 branches covered.">            for (int j=0;j&lt;n;j++) if (t==z[j]) continue outer;</span>
+<span class="fc" id="L58">            z[n]=t;</span>
+<span class="fc" id="L59">            a[n++]=y[i];</span>
+        }
+<span class="pc bpc" id="L61" title="1 of 2 branches missed.">        if (n&lt;5) return null;</span>
+<span class="fc bfc" id="L62" title="All 4 branches covered.">        for (int k=1;k&lt;n;k++) for (int i=n-1;i&gt;=k;i--)</span>
+<span class="fc" id="L63">            a[i]=(a[i]-a[i-1])/(z[i]-z[i-k]);</span>
+<span class="fc bfc" id="L64" title="All 4 branches covered.">        for (int i=n-2;i&gt;=0;i--) for (int k=i;k&lt;n-1;k++) a[k]-=z[i]*a[k+1];</span>
+<span class="fc" id="L65">        return monomials(a,n,column);</span>
+    }
+
+    private void add(ScientificFormula f) {
+<span class="fc" id="L69">        double[] v=new double[3];</span>
+<span class="fc bfc" id="L70" title="All 2 branches covered.">        for (int i=0;i&lt;3;i++) {</span>
+<span class="fc" id="L71">            v[i]=f.applyAsDouble(x[i]);</span>
+<span class="fc bfc" id="L72" title="All 2 branches covered.">            if (!Double.isFinite(v[i])) return;</span>
+        }
+<span class="fc" id="L74">        atoms.add(new Atom(f,v));</span>
+<span class="fc" id="L75">    }</span>
+
+    // A three-row match is only a proposal. Backtrack after a failed replay.
+    private ScientificFormula decompose(double[] target,int depth) {
+<span class="pc bpc" id="L79" title="2 of 4 branches missed.">        if (--remaining&lt;0 || deadline.stopRequested()) return null;</span>
+<span class="fc bfc" id="L80" title="All 2 branches covered.">        for (Atom a:atoms) {</span>
+<span class="fc bfc" id="L81" title="All 2 branches covered.">            if (matches(target,a.values)) return a.f;</span>
+<span class="fc" id="L82">        }</span>
+<span class="fc bfc" id="L83" title="All 2 branches covered.">        if (depth==0) return null;</span>
+<span class="fc" id="L84">        double[] next=new double[3];</span>
+<span class="pc bpc" id="L85" title="1 of 2 branches missed.">        for (Atom a:atoms) {</span>
+<span class="fc bfc" id="L86" title="All 2 branches covered.">            for (int mode=0;mode&lt;3;mode++) {</span>
+<span class="pc bpc" id="L87" title="2 of 4 branches missed.">                if (remaining&lt;=0 || deadline.stopRequested()) return null;</span>
+<span class="fc bfc" id="L88" title="All 2 branches covered.">                if (!residual(target,a,mode,next)) continue;</span>
+<span class="fc" id="L89">                var b=decompose(next,depth-1);</span>
+<span class="fc bfc" id="L90" title="All 2 branches covered.">                if (b==null) continue;</span>
+<span class="pc bpc" id="L91" title="1 of 4 branches missed.">                var f=mode==0 ? a.f.add(b) : mode==1 ? a.f.multiply(b) : a.f.subtract(b);</span>
+<span class="pc bpc" id="L92" title="1 of 4 branches missed.">                if (depth&lt;2 || valid(f)) return f;</span>
+            }
+<span class="fc" id="L94">        }</span>
+<span class="nc" id="L95">        return null;</span>
+    }
+
+    private static boolean matches(double[] a,double[] b) {
+<span class="fc bfc" id="L99" title="All 4 branches covered.">        for (int i=0;i&lt;3;i++) if (Math.abs(a[i]-b[i])&gt;1e-9*(1+Math.abs(a[i]))) return false;</span>
+<span class="fc" id="L100">        return true;</span>
+    }
+
+    private boolean valid(ScientificFormula f) {
+<span class="fc" id="L104">        double[] lo=x[0].clone(),hi=lo.clone();</span>
+<span class="fc bfc" id="L105" title="All 2 branches covered.">        for (int i=0;i&lt;y.length;i++) {</span>
+<span class="fc" id="L106">            double v=f.applyAsDouble(x[i]);</span>
+<span class="pc bpc" id="L107" title="1 of 4 branches missed.">            if (!Double.isFinite(v) || Math.abs(v-y[i])&gt;1e-12*Math.abs(y[i])+1e-280) return false;</span>
+<span class="fc bfc" id="L108" title="All 2 branches covered.">            for (int j=0;j&lt;lo.length;j++) {</span>
+<span class="fc" id="L109">                lo[j]=Math.min(lo[j],x[i][j]);</span>
+<span class="fc" id="L110">                hi[j]=Math.max(hi[j],x[i][j]);</span>
+            }
+        }
+<span class="fc" id="L113">        boolean varying=false;</span>
+<span class="fc bfc" id="L114" title="All 4 branches covered.">        for (int i=1;i&lt;y.length;i++) if (y[i]!=y[0]) varying=true;</span>
+<span class="pc bpc" id="L115" title="3 of 6 branches missed.">        return varying &amp;&amp; !deadline.stopRequested() &amp;&amp; FormulaDomain.finiteOn(f,lo,hi)</span>
+<span class="pc bpc" id="L116" title="2 of 4 branches missed.">                &amp;&amp; ResolvedTerms.visible(f.tree(),x,n-&gt;!deadline.stopRequested());</span>
+    }
+
+    private static Proposal recover(double[][] x,double[] y,double[] prior,String text,
+        EquationSearchDeadline deadline,int d,boolean integral,boolean close) {
+<span class="fc" id="L121">        var run=new ResidualSearch(x,y,deadline);</span>
+<span class="pc bpc" id="L122" title="5 of 6 branches missed.">        if (integral || close &amp;&amp; text.contains(&quot;**&quot;)) {</span>
+<span class="fc bfc" id="L123" title="All 2 branches covered.">            for (int j=0;j&lt;d;j++) {</span>
+<span class="pc bpc" id="L124" title="1 of 2 branches missed.">                if (deadline.stopRequested()) return null;</span>
+<span class="fc" id="L125">                var f=run.polynomial(j);</span>
+<span class="fc bfc" id="L126" title="All 4 branches covered.">                if (f!=null &amp;&amp; run.valid(f)) return new Proposal(f,&quot;normalized&quot;);</span>
+            }
+        }
+<span class="pc bpc" id="L129" title="5 of 8 branches missed.">        if (d&gt;5 || !(integral || close) || deadline.stopRequested()) return null;</span>
+<span class="fc" id="L130">        double worst=0;</span>
+<span class="fc bfc" id="L131" title="All 2 branches covered.">        for (int i=0;i&lt;y.length;i++) worst=Math.max(worst,Math.abs(y[i]-prior[i])/(Math.abs(y[i])+1e-280));</span>
+<span class="pc bpc" id="L132" title="5 of 6 branches missed.">        if (worst&lt;1e-11 &amp;&amp; !text.contains(&quot;abs(&quot;) &amp;&amp; !text.contains(&quot;Abs(&quot;)) return null;</span>
+<span class="fc bfc" id="L133" title="All 2 branches covered.">        for (int j=0;j&lt;d;j++) run.add(input(j));</span>
+<span class="fc bfc" id="L134" title="All 2 branches covered.">        for (int j=0;j&lt;d;j++) {</span>
+<span class="fc" id="L135">            var t=input(j);</span>
+<span class="fc" id="L136">            run.add(t.multiply(t));</span>
+<span class="fc" id="L137">            run.add(t.log());</span>
+<span class="fc" id="L138">            run.add(t.sqrt());</span>
+<span class="fc" id="L139">            run.add(t.sin());</span>
+<span class="fc" id="L140">            run.add(t.cos());</span>
+<span class="fc" id="L141">            run.add(t.exp());</span>
+<span class="fc" id="L142">            run.add(literal(1).divide(t));</span>
+        }
+<span class="fc" id="L144">        var f=run.decompose(y,2);</span>
+<span class="pc bpc" id="L145" title="1 of 4 branches missed.">        return f!=null &amp;&amp; run.valid(f) ? new Proposal(f,&quot;residual&quot;) : null;</span>
+    }
+
+    private static ScientificFormula monomials(double[] a,int n,int column) {
+<span class="fc" id="L149">        ScientificFormula f=null;</span>
+<span class="fc" id="L150">        var t=input(column);</span>
+<span class="fc" id="L151">        int degree=-1;</span>
+<span class="fc bfc" id="L152" title="All 2 branches covered.">        for (int i=n-1;i&gt;=0;i--) {</span>
+<span class="fc bfc" id="L153" title="All 2 branches covered.">            if (Math.abs(a[i])&lt;1e-7) continue;</span>
+<span class="pc bpc" id="L154" title="2 of 6 branches missed.">            if (i&gt;=n-2 || !Double.isFinite(a[i]) || Math.abs(a[i])&gt;1e6) return null;</span>
+<span class="fc" id="L155">            int k=1;</span>
+<span class="pc bpc" id="L156" title="1 of 4 branches missed.">            while (k&lt;=120 &amp;&amp; Math.abs(a[i]*k-Math.rint(a[i]*k))&gt;1e-5*k) k++;</span>
+<span class="pc bpc" id="L157" title="2 of 4 branches missed.">            if (k&gt;120 || Math.rint(a[i]*k)==0) return null;</span>
+<span class="fc" id="L158">            var coefficient=literal(Math.rint(a[i]*k));</span>
+<span class="fc bfc" id="L159" title="All 2 branches covered.">            if (k&gt;1) coefficient=coefficient.divide(literal(k));</span>
+<span class="pc bpc" id="L160" title="1 of 4 branches missed.">            var term=i==0 ? coefficient : coefficient.multiply(i==1 ? t : t.pow(literal(i)));</span>
+<span class="fc bfc" id="L161" title="All 2 branches covered.">            f=f==null ? term : f.add(term);</span>
+<span class="fc" id="L162">            degree=Math.max(degree,i);</span>
+        }
+<span class="pc bpc" id="L164" title="1 of 2 branches missed.">        return degree&gt;=2 ? f : null;</span>
+    }
+
+    private static boolean residual(double[] target,Atom a,int mode,double[] next) {
+<span class="fc" id="L168">        boolean ok=true;</span>
+<span class="fc bfc" id="L169" title="All 2 branches covered.">        for (int i=0;i&lt;3;i++) {</span>
+<span class="fc" id="L170">            double u=a.values[i];</span>
+<span class="fc bfc" id="L171" title="All 4 branches covered.">            next[i]=mode==0 ? target[i]-u : mode==1 ? target[i]/u : u-target[i];</span>
+<span class="fc" id="L172">            ok &amp;= Double.isFinite(next[i]);</span>
+        }
+<span class="fc" id="L174">        return ok;</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

@@ -1,0 +1,139 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../../jacoco-resources/report.gif" type="image/gif"/><title>MeasurementNoise.java</title><link rel="stylesheet" href="../../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../../index.html" class="el_report">Regelsuche Coverage</a> &gt; <a href="../index.html" class="el_bundle">regelsuche-math-algorithms</a> &gt; <a href="index.source.html" class="el_package">de.regelsuche.math.algorithms.scientific</a> &gt; <span class="el_source">MeasurementNoise.java</span></div><h1>MeasurementNoise.java</h1><pre class="source lang-java linenums">package de.regelsuche.math.algorithms.scientific;
+
+import java.util.Arrays;
+import java.util.Comparator;
+
+/** Scale estimates assume additive noise. Curvature and colored spectra can bias them. */
+public final class MeasurementNoise {
+    private MeasurementNoise() {}
+<span class="fc" id="L9">    public record Estimate(double local,double spectral) {</span>
+<span class="pc bpc" id="L10" title="1 of 2 branches missed.">        public double sigma() { return Double.isFinite(spectral) ? spectral : local; }</span>
+    }
+<span class="fc" id="L12">    public record Slope(double value,double standardError) {}</span>
+
+    /** A secant estimates the directional derivative at the midpoint. */
+    public static Slope slope(double a,double b,double distance,double sigma) {
+<span class="pc bpc" id="L16" title="2 of 4 branches missed.">        if (!(distance&gt;0) || !(sigma&gt;=0)) throw new IllegalArgumentException();</span>
+<span class="fc" id="L17">        return new Slope((b-a)/distance,Math.sqrt(2)*sigma/distance);</span>
+    }
+
+    public static Estimate estimate(double[][] x,double[] y) {
+<span class="fc" id="L21">        EquationCandidateContext.checkObservations(x,y);</span>
+<span class="pc bpc" id="L22" title="1 of 2 branches missed.">        if (x.length&lt;6) return new Estimate(Double.NaN,Double.NaN);</span>
+<span class="fc bfc" id="L23" title="All 2 branches covered.">        if (x[0].length!=1) return new Estimate(local(x,y),Double.NaN);</span>
+<span class="fc" id="L24">        Integer[] order=new Integer[x.length];</span>
+<span class="fc" id="L25">        Arrays.setAll(order,i-&gt;i);</span>
+<span class="fc" id="L26">        Arrays.sort(order,Comparator.comparingDouble(i-&gt;x[i][0]));</span>
+<span class="fc" id="L27">        double[] v=new double[x.length],diff=new double[x.length-2];</span>
+<span class="fc" id="L28">        double step=(x[order[x.length-1]][0]-x[order[0]][0])/(x.length-1);</span>
+<span class="pc bpc" id="L29" title="1 of 2 branches missed.">        boolean regular=step&gt;0;</span>
+<span class="fc" id="L30">        int n=0;</span>
+<span class="fc bfc" id="L31" title="All 2 branches covered.">        for (int i=0;i&lt;x.length;i++) {</span>
+<span class="fc" id="L32">            v[i]=y[order[i]];</span>
+<span class="fc bfc" id="L33" title="All 2 branches covered.">            if(i==0) continue;</span>
+<span class="fc" id="L34">            double h=x[order[i]][0]-x[order[i-1]][0];</span>
+<span class="fc bfc" id="L35" title="All 2 branches covered.">            regular &amp;= Math.abs(h-step)&lt;1e-7*step;</span>
+<span class="fc bfc" id="L36" title="All 2 branches covered.">            if (i&lt;2) continue;</span>
+<span class="fc" id="L37">            double g=x[order[i-1]][0]-x[order[i-2]][0];</span>
+<span class="pc bpc" id="L38" title="2 of 4 branches missed.">            if (h&lt;=0 || g&lt;=0) continue;</span>
+<span class="fc" id="L39">            double w=h/(g+h);</span>
+<span class="fc" id="L40">            diff[n++]=Math.abs(v[i-1]-w*v[i-2]-(1-w)*v[i])/Math.sqrt(1+w*w+(1-w)*(1-w));</span>
+        }
+<span class="pc bpc" id="L42" title="1 of 4 branches missed.">        return new Estimate(median(diff,n)/.6744897501960817,regular &amp;&amp; y.length&gt;=32 ? floor(v) : Double.NaN);</span>
+    }
+
+    private static double median(double[] a,int n) {
+<span class="pc bpc" id="L46" title="1 of 2 branches missed.">        if (n==0) return Double.NaN;</span>
+<span class="fc" id="L47">        Arrays.sort(a,0,n);</span>
+<span class="fc" id="L48">        return .5*a[n/2]+.5*a[(n-1)/2];</span>
+    }
+
+    // Orthogonal projection removes the local affine trend. Normalize
+    // residuals by sqrt(1-leverage) before a robust pooled scale estimate.
+    private static double local(double[][] x,double[] y) {
+<span class="fc" id="L54">        int d=x[0].length,n=x.length,k=Math.min(n,2*d+5);</span>
+<span class="pc bpc" id="L55" title="1 of 2 branches missed.">        if(k&lt;=d+1)return Double.NaN;</span>
+<span class="fc" id="L56">        double[] range=new double[d];</span>
+<span class="fc bfc" id="L57" title="All 2 branches covered.">        for(int j=0;j&lt;d;j++) {</span>
+<span class="fc" id="L58">            double lo=x[0][j],hi=lo;</span>
+<span class="fc bfc" id="L59" title="All 2 branches covered.">            for(var row:x){lo=Math.min(lo,row[j]);hi=Math.max(hi,row[j]);}</span>
+<span class="pc bpc" id="L60" title="1 of 2 branches missed.">            range[j]=hi==lo?1:hi-lo;</span>
+        }
+<span class="fc" id="L62">        double[] residual=new double[n];</span>
+<span class="fc" id="L63">        int size=0;</span>
+<span class="fc" id="L64">        int[] idx=new int[k];</span>
+<span class="fc" id="L65">        double[] distances=new double[k];</span>
+<span class="fc" id="L66">        double[][] q=new double[d+1][k];</span>
+<span class="fc bfc" id="L67" title="All 2 branches covered.">        for(int i=0;i&lt;n;i++) {</span>
+<span class="fc" id="L68">            nearest(x,range,i,idx,distances);</span>
+<span class="pc bpc" id="L69" title="1 of 2 branches missed.">            if(idx[0]!=i)continue;</span>
+<span class="fc" id="L70">            double error=localError(x,y,range,i,idx,q);</span>
+<span class="pc bpc" id="L71" title="1 of 2 branches missed.">            if(!Double.isNaN(error))residual[size++]=error;</span>
+        }
+<span class="fc" id="L73">        return median(residual,size)/.6744897501960817;</span>
+    }
+
+    // Unnormalized radix-2 FFT. For Gaussian white noise the interior
+    // squared modulus has median log(2)*sigma²*sum(window²).
+    private static double floor(double[] values) {
+<span class="fc" id="L79">        int n=Integer.highestOneBit(values.length);</span>
+<span class="fc" id="L80">        double[] re=new double[n],im=new double[n];</span>
+<span class="fc" id="L81">        double energy=0;</span>
+<span class="fc bfc" id="L82" title="All 2 branches covered.">        for(int i=0;i&lt;n;i++) {</span>
+<span class="fc" id="L83">            double w=.5-.5*Math.cos(2*Math.PI*i/n);</span>
+<span class="fc" id="L84">            double t=(double)i/(n-1);</span>
+<span class="fc" id="L85">            re[Integer.reverse(i) &gt;&gt;&gt; (32-Integer.numberOfTrailingZeros(n))]=</span>
+                    (values[i]-(1-t)*values[0]-t*values[n-1])*w;
+<span class="fc" id="L87">            energy+=w*w;</span>
+        }
+<span class="fc bfc" id="L89" title="All 4 branches covered.">        for(int m=2;m&lt;=n;m*=2)for(int j=0;j&lt;m/2;j++) {</span>
+<span class="fc" id="L90">            double c=Math.cos(2*Math.PI*j/m),s=-Math.sin(2*Math.PI*j/m);</span>
+<span class="fc bfc" id="L91" title="All 2 branches covered.">            for(int a=j;a&lt;n;a+=m) {</span>
+<span class="fc" id="L92">                int b=a+m/2;</span>
+<span class="fc" id="L93">                double u=c*re[b]-s*im[b],v=s*re[b]+c*im[b];</span>
+<span class="fc" id="L94">                re[b]=re[a]-u;im[b]=im[a]-v;re[a]+=u;im[a]+=v;</span>
+            }
+        }
+<span class="fc" id="L97">        double[] power=new double[n/4];</span>
+<span class="fc bfc" id="L98" title="All 2 branches covered.">        for(int i=n/4;i&lt;n/2;i++)power[i-n/4]=re[i]*re[i]+im[i]*im[i];</span>
+<span class="fc" id="L99">        return Math.sqrt(median(power,power.length)/(energy*Math.log(2)));</span>
+    }
+
+    private static void nearest(double[][] x,double[] range,int i,int[] idx,double[] distances) {
+<span class="fc" id="L103">        int n=x.length,d=range.length,k=idx.length;</span>
+<span class="fc" id="L104">        Arrays.fill(distances,Double.POSITIVE_INFINITY);</span>
+<span class="fc bfc" id="L105" title="All 2 branches covered.">        for (int h=0;h&lt;n;h++) {</span>
+<span class="fc" id="L106">            double dist=0;</span>
+<span class="fc bfc" id="L107" title="All 2 branches covered.">            for(int j=0;j&lt;d;j++){double z=(x[h][j]-x[i][j])/range[j];dist+=z*z;}</span>
+<span class="fc bfc" id="L108" title="All 2 branches covered.">            if (dist&gt;=distances[k-1]) continue;</span>
+<span class="fc" id="L109">            int p=k-1;</span>
+<span class="fc bfc" id="L110" title="All 4 branches covered.">            while(p&gt;0 &amp;&amp; dist&lt;distances[p-1]) {</span>
+<span class="fc" id="L111">                distances[p]=distances[p-1];idx[p]=idx[p-1];p--;</span>
+            }
+<span class="fc" id="L113">            distances[p]=dist;idx[p]=h;</span>
+        }
+<span class="fc" id="L115">    }</span>
+
+    private static double localError(double[][] x,double[] y,double[] range,int i,int[] idx,double[][] q) {
+<span class="fc" id="L118">        int d=range.length,k=idx.length;</span>
+<span class="fc" id="L119">        double e=0,leverage=0;</span>
+<span class="fc bfc" id="L120" title="All 2 branches covered.">        for(int j=0;j&lt;=d;j++) {</span>
+<span class="fc" id="L121">            var a=q[j];</span>
+<span class="fc bfc" id="L122" title="All 4 branches covered.">            for(int h=0;h&lt;k;h++) a[h]=j==0?1:(x[idx[h]][j-1]-x[i][j-1])/range[j-1];</span>
+<span class="fc bfc" id="L123" title="All 2 branches covered.">            for(int r=0;r&lt;j;r++) {</span>
+<span class="fc" id="L124">                double dot=0;</span>
+<span class="fc bfc" id="L125" title="All 2 branches covered.">                for(int h=0;h&lt;k;h++)dot+=a[h]*q[r][h];</span>
+<span class="fc bfc" id="L126" title="All 2 branches covered.">                for(int h=0;h&lt;k;h++)a[h]-=dot*q[r][h];</span>
+            }
+<span class="fc" id="L128">            double norm=0;</span>
+<span class="fc bfc" id="L129" title="All 2 branches covered.">            for(double v:a)norm+=v*v;</span>
+<span class="pc bpc" id="L130" title="1 of 2 branches missed.">            if(norm&lt;1e-20){Arrays.fill(a,0);continue;}</span>
+<span class="fc" id="L131">            norm=Math.sqrt(norm);</span>
+<span class="fc" id="L132">            double fit=0;</span>
+<span class="fc bfc" id="L133" title="All 2 branches covered.">            for(int h=0;h&lt;k;h++)fit+=(a[h]/=norm)*(y[idx[h]]-y[i]);</span>
+<span class="fc" id="L134">            e-=a[0]*fit;leverage+=a[0]*a[0];</span>
+        }
+<span class="pc bpc" id="L136" title="1 of 2 branches missed.">        return leverage&lt;.99 ? Math.abs(e)/Math.sqrt(1-leverage) : Double.NaN;</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

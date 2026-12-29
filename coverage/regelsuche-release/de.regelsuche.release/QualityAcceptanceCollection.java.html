@@ -168,7 +168,7 @@ public final class QualityAcceptanceCollection {
 <span class="fc" id="L168">            boolean map = shape.get(0).asText().equals(&quot;object&quot;);</span>
 <span class="pc bpc" id="L169" title="2 of 10 branches missed.">            require((map ? value.isObject() : value.isArray()) &amp;&amp; (shape.get(2).asBoolean() || !value.isEmpty()),</span>
                 label + &quot; has an invalid inventory&quot;);
-<span class="pc bpc" id="L171" title="1 of 6 branches missed.">            if (map) for (var key : value.propertyStream().map(Map.Entry::getKey).toList()) require(!key.isBlank(), label + &quot; has a blank key&quot;);</span>
+<span class="fc bfc" id="L171" title="All 6 branches covered.">            if (map) for (var key : value.propertyStream().map(Map.Entry::getKey).toList()) require(!key.isBlank(), label + &quot; has a blank key&quot;);</span>
 <span class="fc bfc" id="L172" title="All 2 branches covered.">            for (var member : value) validateShape(member, shape.get(1), label);</span>
 <span class="fc" id="L173">        } else {</span>
 <span class="pc bpc" id="L174" title="1 of 7 branches missed.">            boolean valid = switch (shape.textValue()) {</span>

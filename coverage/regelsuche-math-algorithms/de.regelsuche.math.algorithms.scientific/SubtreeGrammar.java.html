@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../../jacoco-resources/report.gif" type="image/gif"/><title>SubtreeGrammar.java</title><link rel="stylesheet" href="../../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../../index.html" class="el_report">Regelsuche Coverage</a> &gt; <a href="../index.html" class="el_bundle">regelsuche-math-algorithms</a> &gt; <a href="index.source.html" class="el_package">de.regelsuche.math.algorithms.scientific</a> &gt; <span class="el_source">SubtreeGrammar.java</span></div><h1>SubtreeGrammar.java</h1><pre class="source lang-java linenums">package de.regelsuche.math.algorithms.scientific;
+
+import static de.regelsuche.math.algorithms.scientific.ScientificFormula.*;
+import de.regelsuche.ast.Expr;
+import de.regelsuche.ast.FunctionExpr;
+import de.regelsuche.ast.VariableExpr;
+import java.util.*;
+
+/** Retain recurring whole subtrees with ordered operands and repeated variables.
+ * Variables are renamed by first occurrence, constants retain exact values. */
+public final class SubtreeGrammar {
+<span class="fc" id="L12">    private record Rule(Expr tree,int arity) {}</span>
+    private final List&lt;Rule&gt; rules;
+
+<span class="fc" id="L15">    public SubtreeGrammar(List&lt;ScientificFormula&gt; solved,int minimumSupport) {</span>
+<span class="pc bpc" id="L16" title="1 of 2 branches missed.">        if(minimumSupport&lt;2)throw new IllegalArgumentException(&quot;minimumSupport&quot;);</span>
+<span class="fc" id="L17">        var counts=new LinkedHashMap&lt;Rule,Integer&gt;();</span>
+<span class="fc" id="L18">        var seen=new HashSet&lt;Expr&gt;();</span>
+<span class="fc bfc" id="L19" title="All 2 branches covered.">        for(var f:solved) {</span>
+<span class="fc" id="L20">            var root=f.portableTree().orElseThrow();</span>
+<span class="fc bfc" id="L21" title="All 2 branches covered.">            if(!seen.add(root))continue;</span>
+<span class="fc" id="L22">            var found=new LinkedHashSet&lt;Rule&gt;();</span>
+<span class="fc" id="L23">            collect(root,found);</span>
+<span class="fc bfc" id="L24" title="All 2 branches covered.">            for(var key:found)counts.merge(key,1,Integer::sum);</span>
+<span class="fc" id="L25">        }</span>
+<span class="fc bfc" id="L26" title="All 2 branches covered.">        rules=counts.keySet().stream().filter(k-&gt;counts.get(k)&gt;=minimumSupport)</span>
+<span class="fc" id="L27">                .sorted(Comparator.comparingInt(k-&gt;-counts.get(k))).limit(64).toList();</span>
+<span class="fc" id="L28">    }</span>
+    private static Expr rename(Expr e,Map&lt;String,Integer&gt; ids) {
+<span class="fc bfc" id="L30" title="All 2 branches covered.">        if(e instanceof VariableExpr v)return new VariableExpr(&quot;x&quot;+ids.computeIfAbsent(v.name(),k-&gt;ids.size()));</span>
+<span class="fc" id="L31">        var f=(FunctionExpr)e;</span>
+<span class="fc bfc" id="L32" title="All 2 branches covered.">        if(isLiteral(f))return f;</span>
+<span class="fc" id="L33">        return new FunctionExpr(f.name(),f.arguments().stream().map(a-&gt;rename(a,ids)).toList());</span>
+    }
+    private static void collect(Expr node,Set&lt;Rule&gt; found) {
+<span class="fc bfc" id="L36" title="All 4 branches covered.">        if(!(node instanceof FunctionExpr f)||isLiteral(f))return;</span>
+<span class="fc bfc" id="L37" title="All 2 branches covered.">        for(var child:f.arguments())collect(child,found);</span>
+<span class="fc" id="L38">        var ids=new HashMap&lt;String,Integer&gt;();</span>
+<span class="fc" id="L39">        var tree=rename(f,ids);</span>
+<span class="pc bpc" id="L40" title="3 of 6 branches missed.">        if(!ids.isEmpty() &amp;&amp; ids.size()&lt;=2 &amp;&amp; fromPortableTree(tree,ids.size()).operationCount()&lt;=6)</span>
+<span class="fc" id="L41">            found.add(new Rule(tree,ids.size()));</span>
+<span class="fc" id="L42">    }</span>
+    public List&lt;ScientificFormula&gt; instantiate(int dimensions,int limit) {
+<span class="pc bpc" id="L44" title="3 of 6 branches missed.">        if(dimensions&lt;1||dimensions&gt;MAX_INPUTS||limit&lt;0)throw new IllegalArgumentException();</span>
+<span class="fc" id="L45">        var result=new ArrayList&lt;ScientificFormula&gt;();</span>
+<span class="fc bfc" id="L46" title="All 2 branches covered.">        for(var rule:rules) {</span>
+<span class="pc bpc" id="L47" title="1 of 2 branches missed.">            if(rule.arity()&gt;dimensions)continue;</span>
+<span class="fc" id="L48">            var f=fromPortableTree(rule.tree(),rule.arity());</span>
+<span class="fc bfc" id="L49" title="All 6 branches covered.">            for(int i=0;i&lt;dimensions;i++)for(int j=0;j&lt;(rule.arity()==1?1:dimensions);j++) {</span>
+<span class="fc bfc" id="L50" title="All 4 branches covered.">                if(rule.arity()==2 &amp;&amp; i==j)continue;</span>
+<span class="pc bpc" id="L51" title="1 of 2 branches missed.">                if(result.size()==limit)return List.copyOf(result);</span>
+<span class="fc" id="L52">                result.add(f.withInputs(new ScientificFormula[]{input(i),input(j)}));</span>
+            }
+<span class="fc" id="L54">        }</span>
+<span class="fc" id="L55">        return List.copyOf(result);</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

@@ -1,0 +1,503 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../../jacoco-resources/report.gif" type="image/gif"/><title>ContinuousWaveSearch.java</title><link rel="stylesheet" href="../../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../../index.html" class="el_report">Regelsuche Coverage</a> &gt; <a href="../index.html" class="el_bundle">regelsuche-math-algorithms</a> &gt; <a href="index.source.html" class="el_package">de.regelsuche.math.algorithms.scientific</a> &gt; <span class="el_source">ContinuousWaveSearch.java</span></div><h1>ContinuousWaveSearch.java</h1><pre class="source lang-java linenums">package de.regelsuche.math.algorithms.scientific;
+
+import java.util.Arrays;
+import static de.regelsuche.math.algorithms.scientific.ScientificFormula.*;
+
+/**
+ * Continuous harmonic reconstruction. Every nonlinear step re-solves
+ * amplitudes, phases, an optional trend and the intercept on fitting rows.
+ * The search has no persistent state or dependence on evaluation targets.
+ */
+<span class="fc" id="L11">public final class ContinuousWaveSearch {</span>
+<span class="fc" id="L12">    public record Proposal(ScientificFormula formula, String stage) {}</span>
+
+<span class="fc" id="L14">    private record Wave(int axis, int other, int envelope, double omega, double cross) {</span>
+        double phase(double[] row) {
+<span class="fc bfc" id="L16" title="All 2 branches covered.">            return omega * row[axis] + (other &lt; 0 ? 0 : cross * row[other]);</span>
+        }
+    }
+<span class="fc" id="L19">    private record Peak(Wave wave, double power) {}</span>
+<span class="fc" id="L20">    private record Noise(double rho, double[] weights) {}</span>
+<span class="fc" id="L21">    private record Fit(Wave[] waves, int trend, double[] beta, double[] residual,</span>
+                       double error, double weighted, double[] step) {}
+
+    public Proposal propose(double[][] x, double[] y, double[] prediction,
+                            String incumbent, EquationSearchDeadline deadline) {
+<span class="fc" id="L26">        EquationCandidateContext.checkObservations(x, y);</span>
+<span class="fc" id="L27">        int n = y.length, d = x[0].length;</span>
+<span class="pc bpc" id="L28" title="1 of 2 branches missed.">        if (prediction.length != n) throw new IllegalArgumentException(&quot;Prediction length&quot;);</span>
+<span class="pc bpc" id="L29" title="3 of 8 branches missed.">        if (n &lt; 10 || n &gt; 160 || d &gt; 4 || deadline.stopRequested()) return null;</span>
+<span class="fc" id="L30">        double mean = 0, loss = 0;</span>
+<span class="fc" id="L31">        boolean integral = true;</span>
+<span class="fc bfc" id="L32" title="All 2 branches covered.">        for (int i = 0; i &lt; n; i++) {</span>
+<span class="fc" id="L33">            double e = y[i] - prediction[i];</span>
+<span class="fc" id="L34">            mean += y[i];</span>
+<span class="fc" id="L35">            loss += e * e;</span>
+<span class="pc bpc" id="L36" title="1 of 2 branches missed.">            integral &amp;= x[i][0] == Math.rint(x[i][0]);</span>
+        }
+<span class="fc" id="L38">        mean /= n;</span>
+<span class="fc" id="L39">        double variance = 0;</span>
+<span class="fc bfc" id="L40" title="All 2 branches covered.">        for (double t : y) variance += (t - mean) * (t - mean);</span>
+<span class="pc bpc" id="L41" title="3 of 6 branches missed.">        if (integral || !(variance &gt; 0 &amp;&amp; Double.isFinite(loss + variance))) return null;</span>
+<span class="pc bpc" id="L42" title="2 of 4 branches missed.">        boolean harmonic = incumbent.contains(&quot;sin(&quot;) || incumbent.contains(&quot;cos(&quot;);</span>
+<span class="pc bpc" id="L43" title="3 of 6 branches missed.">        if (loss &lt;= variance * 1e-26 || !harmonic &amp;&amp; loss &lt; variance * 1e-9) return null;</span>
+<span class="fc" id="L44">        int ops = 0;</span>
+<span class="fc bfc" id="L45" title="All 2 branches covered.">        for (int i = 0; i &lt; incumbent.length(); i++) {</span>
+<span class="fc" id="L46">            char c = incumbent.charAt(i);</span>
+<span class="pc bpc" id="L47" title="6 of 8 branches missed.">            if (&quot;+-*/&quot;.indexOf(c) &gt;= 0 || c == '(' &amp;&amp; i &gt; 0 &amp;&amp; Character.isLetter(incumbent.charAt(i-1))) ops++;</span>
+        }
+<span class="fc" id="L49">        return new Search(x, y, variance, loss, ops, deadline).run();</span>
+    }
+
+    private static double dot(double[] a, double[] b) {
+<span class="fc" id="L53">        double sum = 0;</span>
+<span class="fc bfc" id="L54" title="All 2 branches covered.">        for (int i = 0; i &lt; a.length; i++) sum += a[i] * b[i];</span>
+<span class="fc" id="L55">        return sum;</span>
+    }
+
+    /** Modified Gram-Schmidt. Keep orthonormal columns for projecting
+     * variable-projection derivatives into the residual subspace. */
+    private static double[] solve(double[][] columns, double[] target) {
+<span class="fc" id="L61">        int p = columns.length;</span>
+<span class="fc" id="L62">        double[][] r = new double[p][p];</span>
+<span class="fc" id="L63">        double[] b = new double[p];</span>
+<span class="fc bfc" id="L64" title="All 2 branches covered.">        for (int j = 0; j &lt; p; j++) {</span>
+<span class="fc" id="L65">            double[] v = columns[j];</span>
+<span class="fc" id="L66">            double original = dot(v, v);</span>
+<span class="fc bfc" id="L67" title="All 2 branches covered.">            for (int k = 0; k &lt; j; k++) {</span>
+<span class="fc" id="L68">                double coefficient = dot(columns[k], v);</span>
+<span class="fc" id="L69">                r[k][j] = coefficient;</span>
+<span class="fc bfc" id="L70" title="All 2 branches covered.">                for (int i = 0; i &lt; v.length; i++) v[i] -= coefficient * columns[k][i];</span>
+            }
+<span class="fc" id="L72">            double norm = Math.sqrt(dot(v, v));</span>
+<span class="pc bpc" id="L73" title="1 of 4 branches missed.">            if (!(norm &gt; 1e-8 * Math.sqrt(original) &amp;&amp; Double.isFinite(norm))) return null;</span>
+<span class="fc" id="L74">            r[j][j] = norm;</span>
+<span class="fc bfc" id="L75" title="All 2 branches covered.">            for (int i = 0; i &lt; v.length; i++) v[i] /= norm;</span>
+<span class="fc" id="L76">            b[j] = dot(v, target);</span>
+        }
+<span class="fc bfc" id="L78" title="All 2 branches covered.">        for (int j = p-1; j &gt;= 0; j--) {</span>
+<span class="fc bfc" id="L79" title="All 2 branches covered.">            for (int k = j+1; k &lt; p; k++) b[j] -= r[j][k] * b[k];</span>
+<span class="fc" id="L80">            b[j] /= r[j][j];</span>
+        }
+<span class="fc" id="L82">        return b;</span>
+    }
+
+    private static void whiten(double[] a, Noise noise) {
+<span class="fc bfc" id="L86" title="All 2 branches covered.">        if (noise == null) return;</span>
+<span class="fc bfc" id="L87" title="All 2 branches covered.">        for (int i = a.length - 1; i &gt; 0; i--)</span>
+<span class="fc" id="L88">            a[i] = noise.weights[i] * a[i] - noise.rho * noise.weights[i-1] * a[i-1];</span>
+<span class="fc" id="L89">        a[0] *= noise.weights[0] * Math.sqrt(1 - noise.rho * noise.rho);</span>
+<span class="fc" id="L90">    }</span>
+
+    private static final class Search {
+        final double[][] x;
+        final double[] y, lo, hi;
+        final int n, d, ops;
+        final double variance, baseline;
+        final EquationSearchDeadline deadline;
+        double best;
+        Proposal result;
+
+        Search(double[][] x, double[] y, double variance, double loss,
+<span class="fc" id="L102">               int ops, EquationSearchDeadline deadline) {</span>
+<span class="fc" id="L103">            this.x = x; this.y = y; this.ops = ops;</span>
+<span class="fc" id="L104">            this.variance = variance; this.baseline = loss; this.deadline = deadline;</span>
+<span class="fc" id="L105">            n = y.length; d = x[0].length;</span>
+<span class="fc" id="L106">            lo = x[0].clone(); hi = lo.clone();</span>
+<span class="fc bfc" id="L107" title="All 4 branches covered.">            for (var row : x) for (int j = 0; j &lt; d; j++) {</span>
+<span class="fc" id="L108">                lo[j] = Math.min(lo[j], row[j]);</span>
+<span class="fc" id="L109">                hi[j] = Math.max(hi[j], row[j]);</span>
+            }
+<span class="fc" id="L111">            best = Math.min(.035 * variance, loss * Math.exp(Math.min(ops, 12) * Math.log(n) / n));</span>
+<span class="fc" id="L112">        }</span>
+
+        // Trend codes 0..d-1 are linear and d..2d-1 are quadratic.
+        double trendValue(int t, int i) {
+<span class="fc" id="L116">            double a = x[i][t % d];</span>
+<span class="fc bfc" id="L117" title="All 2 branches covered.">            return t &lt; d ? a : a*a;</span>
+        }
+
+        Fit fit(Wave[] waves, int trend, Noise noise) {
+<span class="fc bfc" id="L121" title="All 2 branches covered.">            int p = 1 + 2 * waves.length + (trend &lt; 0 ? 0 : 1);</span>
+<span class="fc" id="L122">            double[][] cols = new double[p][n];</span>
+<span class="fc" id="L123">            int dim = 0;</span>
+<span class="fc" id="L124">            Arrays.fill(cols[0], 1);</span>
+<span class="fc bfc" id="L125" title="All 2 branches covered.">            for (int k = 0; k &lt; waves.length; k++) {</span>
+<span class="fc" id="L126">                Wave w = waves[k];</span>
+<span class="fc bfc" id="L127" title="All 2 branches covered.">                dim += w.other &lt; 0 ? 1 : 2;</span>
+<span class="fc bfc" id="L128" title="All 2 branches covered.">                for (int i = 0; i &lt; n; i++) {</span>
+<span class="fc" id="L129">                    double phase = w.phase(x[i]);</span>
+<span class="fc bfc" id="L130" title="All 2 branches covered.">                    double a = w.envelope &lt; 0 ? 1 : x[i][w.envelope];</span>
+<span class="fc" id="L131">                    cols[2*k+1][i] = a * Math.sin(phase);</span>
+<span class="fc" id="L132">                    cols[2*k+2][i] = a * Math.cos(phase);</span>
+                }
+            }
+<span class="fc bfc" id="L135" title="All 4 branches covered.">            if (trend &gt;= 0) for (int i = 0; i &lt; n; i++) cols[p-1][i] = trendValue(trend, i);</span>
+<span class="fc" id="L136">            double[][] q = new double[p][];</span>
+<span class="fc bfc" id="L137" title="All 2 branches covered.">            for (int j = 0; j &lt; p; j++) {</span>
+<span class="fc" id="L138">                q[j] = cols[j].clone();</span>
+<span class="fc" id="L139">                whiten(q[j], noise);</span>
+            }
+<span class="fc" id="L141">            double[] target = y.clone();</span>
+<span class="fc" id="L142">            whiten(target, noise);</span>
+<span class="fc" id="L143">            double[] beta = solve(q, target);</span>
+<span class="fc bfc" id="L144" title="All 2 branches covered.">            if (beta == null) return null;</span>
+<span class="fc" id="L145">            double[] residual = y.clone();</span>
+<span class="fc bfc" id="L146" title="All 4 branches covered.">            for (int j = 0; j &lt; p; j++) for (int i = 0; i &lt; n; i++) residual[i] -= beta[j] * cols[j][i];</span>
+<span class="fc" id="L147">            double error = dot(residual, residual);</span>
+<span class="pc bpc" id="L148" title="1 of 2 branches missed.">            if (!Double.isFinite(error)) return null;</span>
+<span class="fc" id="L149">            double[][] jac = new double[dim][n];</span>
+<span class="fc" id="L150">            int index = 0;</span>
+<span class="fc bfc" id="L151" title="All 2 branches covered.">            for (int k = 0; k &lt; waves.length; k++) {</span>
+<span class="fc" id="L152">                Wave w = waves[k];</span>
+<span class="fc bfc" id="L153" title="All 2 branches covered.">                for (int i = 0; i &lt; n; i++) {</span>
+<span class="fc" id="L154">                    double derivative = beta[2*k+1]*cols[2*k+2][i] - beta[2*k+2]*cols[2*k+1][i];</span>
+<span class="fc" id="L155">                    jac[index][i] = derivative*x[i][w.axis];</span>
+<span class="fc bfc" id="L156" title="All 2 branches covered.">                    if (w.other &gt;= 0) jac[index+1][i] = derivative*x[i][w.other];</span>
+                }
+<span class="fc bfc" id="L158" title="All 2 branches covered.">                index += w.other &lt; 0 ? 1 : 2;</span>
+            }
+<span class="fc bfc" id="L160" title="All 2 branches covered.">            for (double[] column : jac) {</span>
+<span class="fc" id="L161">                whiten(column, noise);</span>
+<span class="fc bfc" id="L162" title="All 2 branches covered.">                for (double[] direction : q) {</span>
+<span class="fc" id="L163">                    double projection = dot(column, direction);</span>
+<span class="fc bfc" id="L164" title="All 2 branches covered.">                    for (int i = 0; i &lt; n; i++) column[i] -= projection * direction[i];</span>
+                }
+            }
+<span class="fc" id="L167">            double[] wr = residual.clone();</span>
+<span class="fc" id="L168">            whiten(wr, noise);</span>
+<span class="fc" id="L169">            return new Fit(waves, trend, beta, residual, error, dot(wr, wr), solve(jac, wr));</span>
+        }
+
+        double move(double w, double delta, int axis) {
+<span class="fc" id="L173">            double radius = 2 / (hi[axis] - lo[axis]);</span>
+<span class="fc" id="L174">            return w + Math.clamp(delta, -radius, radius);</span>
+        }
+
+        Fit refine(Wave[] start, int trend, Noise noise) {
+<span class="fc" id="L178">            Fit current = fit(start, trend, noise);</span>
+<span class="pc bpc" id="L179" title="2 of 6 branches missed.">            for (int iter = 0; iter &lt; 14 &amp;&amp; current != null &amp;&amp; current.step != null; iter++) {</span>
+<span class="pc bpc" id="L180" title="1 of 4 branches missed.">                if (current.error &lt; 1e-28 * variance || deadline.stopRequested()) break;</span>
+<span class="fc" id="L181">                Fit better = null;</span>
+<span class="fc bfc" id="L182" title="All 2 branches covered.">                for (double fraction = 1; fraction &gt;= .125; fraction *= .5) {</span>
+<span class="fc" id="L183">                    Wave[] next = new Wave[start.length];</span>
+<span class="fc" id="L184">                    int j = 0;</span>
+<span class="fc bfc" id="L185" title="All 2 branches covered.">                    for (int k = 0; k &lt; next.length; k++) {</span>
+<span class="fc" id="L186">                        Wave w = current.waves[k];</span>
+<span class="fc" id="L187">                        double a = move(w.omega, fraction*current.step[j++], w.axis);</span>
+<span class="fc bfc" id="L188" title="All 2 branches covered.">                        double b = w.other &lt; 0 ? 0 : move(w.cross, fraction*current.step[j++], w.other);</span>
+<span class="fc" id="L189">                        next[k] = new Wave(w.axis, w.other, w.envelope, a, b);</span>
+                    }
+<span class="fc" id="L191">                    Fit trial = fit(next, trend, noise);</span>
+<span class="fc bfc" id="L192" title="All 4 branches covered.">                    if (trial != null &amp;&amp; trial.weighted &lt; current.weighted) { better = trial; break; }</span>
+                }
+<span class="fc bfc" id="L194" title="All 2 branches covered.">                if (better == null) break;</span>
+<span class="fc" id="L195">                double change = current.weighted - better.weighted;</span>
+<span class="fc" id="L196">                current = better;</span>
+<span class="fc bfc" id="L197" title="All 2 branches covered.">                if (change &lt;= 1e-10 * current.weighted) break;</span>
+            }
+<span class="fc" id="L199">            return current;</span>
+        }
+
+        // Feasible GLS: update heteroscedastic scale and an AR(1) whitening
+        // coefficient on each new set of residuals. Use acquisition order.
+        Fit reweight(Fit f) {
+<span class="fc" id="L205">            Fit initial = f;</span>
+<span class="pc bpc" id="L206" title="1 of 2 branches missed.">            for (int round = 0; round &lt; 3; round++) {</span>
+<span class="pc bpc" id="L207" title="1 of 4 branches missed.">                if (f.error &lt; 1e-23 * variance || deadline.stopRequested()) break;</span>
+<span class="fc" id="L208">                double[] prediction = new double[n];</span>
+<span class="fc bfc" id="L209" title="All 2 branches covered.">                for (int i = 0; i &lt; n; i++) prediction[i] = y[i] - f.residual[i];</span>
+<span class="fc" id="L210">                var profile = WaveSearch.profile(x, y, prediction);</span>
+<span class="pc bpc" id="L211" title="1 of 2 branches missed.">                double rho = Math.abs(profile.lag()) &gt; 2.5/Math.sqrt(n) ? Math.clamp(profile.lag(), -.85, .85) : 0;</span>
+<span class="fc bfc" id="L212" title="All 2 branches covered.">                boolean relative = profile.amplitudeCorrelation() &gt; Math.max(.38, 2.5/Math.sqrt(n));</span>
+<span class="pc bpc" id="L213" title="1 of 4 branches missed.">                if (!relative &amp;&amp; rho == 0) break;</span>
+<span class="fc" id="L214">                double scale = Math.sqrt(dot(prediction, prediction)/n);</span>
+<span class="fc" id="L215">                double[] weights = new double[n];</span>
+<span class="fc bfc" id="L216" title="All 2 branches covered.">                for (int i = 0; i &lt; n; i++)</span>
+<span class="pc bpc" id="L217" title="1 of 2 branches missed.">                    weights[i] = relative ? scale/Math.max(.1*scale, Math.abs(prediction[i])) : 1;</span>
+<span class="fc" id="L218">                Fit next = refine(f.waves, f.trend, new Noise(rho, weights));</span>
+<span class="pc bpc" id="L219" title="3 of 4 branches missed.">                if (next == null || next.error &gt; 1.5*initial.error) break;</span>
+<span class="nc" id="L220">                f = next;</span>
+            }
+<span class="fc" id="L222">            return f;</span>
+        }
+
+        static double simplify(double value, double tolerance) {
+<span class="fc bfc" id="L226" title="All 2 branches covered.">            for (double unit = 1; unit &lt;= 1e10; unit *= 10) {</span>
+<span class="fc" id="L227">                double simple = Math.rint(value * unit) / unit;</span>
+<span class="fc bfc" id="L228" title="All 2 branches covered.">                if (Math.abs(simple - value) &lt;= tolerance) return simple;</span>
+            }
+<span class="fc" id="L230">            return value;</span>
+        }
+
+        static ScientificFormula scaled(double c, ScientificFormula f) {
+<span class="fc bfc" id="L234" title="All 2 branches covered.">            return c == 1 ? f : literal(c).multiply(f);</span>
+        }
+
+        static ScientificFormula append(ScientificFormula f, ScientificFormula term) {
+<span class="fc bfc" id="L238" title="All 2 branches covered.">            return f == null ? term : f.add(term);</span>
+        }
+
+        // Test a compact decimal representation and the free fit separately.
+        // Never silently change the coefficients of a scored expression.
+        void export(Fit f, boolean compact) {
+<span class="fc" id="L244">            double noise = Math.sqrt(f.error/(n-f.beta.length));</span>
+<span class="fc" id="L245">            double se = noise / Math.sqrt(n);</span>
+<span class="fc" id="L246">            double[] b = f.beta.clone();</span>
+<span class="fc" id="L247">            ScientificFormula formula = null;</span>
+<span class="fc" id="L248">            int extra = 0;</span>
+<span class="fc bfc" id="L249" title="All 2 branches covered.">            for (int k = 0; k &lt; f.waves.length; k++) {</span>
+<span class="fc" id="L250">                Wave w = f.waves[k];</span>
+<span class="fc" id="L251">                double a = b[2*k+1], c = b[2*k+2];</span>
+<span class="fc" id="L252">                double envelope = 1;</span>
+<span class="fc bfc" id="L253" title="All 2 branches covered.">                if (w.envelope &gt;= 0) {</span>
+<span class="fc" id="L254">                    double ss = 0;</span>
+<span class="fc bfc" id="L255" title="All 2 branches covered.">                    for (var row : x) ss += row[w.envelope]*row[w.envelope];</span>
+<span class="fc" id="L256">                    envelope = Math.sqrt(ss/n);</span>
+                }
+<span class="fc" id="L258">                double amp = Math.hypot(a,c)*envelope;</span>
+<span class="pc bpc" id="L259" title="2 of 4 branches missed.">                if (!(amp &gt; 3*se &amp;&amp; Double.isFinite(amp))) return;</span>
+<span class="fc bfc" id="L260" title="All 2 branches covered.">                double tol = compact ? Math.min(.13, 4*se/envelope) : 0;</span>
+<span class="fc bfc" id="L261" title="All 2 branches covered.">                double eps = compact ? Math.max(tol, 2e-11*Math.max(1,amp/envelope)) : 0;</span>
+<span class="fc" id="L262">                a = simplify(a, eps); c = simplify(c, eps);</span>
+<span class="pc bpc" id="L263" title="1 of 4 branches missed.">                if (a == 0 &amp;&amp; c == 0) return;</span>
+<span class="fc bfc" id="L264" title="All 2 branches covered.">                double phaseError = compact ? Math.max(2e-11, 3*se/amp) : 0;</span>
+<span class="fc" id="L265">                double u = simplify(w.omega, Math.min(.09, phaseError/(hi[w.axis]-lo[w.axis])));</span>
+<span class="fc bfc" id="L266" title="All 2 branches covered.">                double v = w.other &lt; 0 ? 0 : simplify(w.cross, Math.min(.09, phaseError/(hi[w.other]-lo[w.other])));</span>
+                // A fraction of a cycle far from the origin often acts as
+                // a local polynomial and extrapolates poorly.
+<span class="fc" id="L269">                double span = hi[w.axis]-lo[w.axis];</span>
+<span class="fc bfc" id="L270" title="All 2 branches covered.">                double coverage = Math.abs(u)*span + (w.other &lt; 0 ? 0 : Math.abs(v)*(hi[w.other]-lo[w.other]));</span>
+<span class="fc bfc" id="L271" title="All 4 branches covered.">                if (coverage &lt; 2.5 &amp;&amp; f.error &gt; 1e-14*variance) return;</span>
+<span class="fc" id="L272">                var phase = scaled(u, input(w.axis));</span>
+<span class="fc bfc" id="L273" title="All 2 branches covered.">                if (v != 0) phase = phase.add(scaled(v, input(w.other)));</span>
+<span class="fc" id="L274">                ScientificFormula carrier = null;</span>
+<span class="fc bfc" id="L275" title="All 2 branches covered.">                if (a != 0) carrier = scaled(a, phase.sin());</span>
+<span class="fc bfc" id="L276" title="All 2 branches covered.">                if (c != 0) carrier = append(carrier, scaled(c, phase.cos()));</span>
+<span class="fc bfc" id="L277" title="All 2 branches covered.">                if (w.envelope &gt;= 0) carrier = input(w.envelope).multiply(carrier);</span>
+<span class="fc" id="L278">                formula = append(formula, carrier);</span>
+<span class="fc bfc" id="L279" title="All 2 branches covered.">                for (double z : new double[]{a,c,u,v}) {</span>
+<span class="fc bfc" id="L280" title="All 2 branches covered.">                    if (Math.rint(z*1000)/1000 != z) extra += 2;</span>
+<span class="fc bfc" id="L281" title="All 2 branches covered.">                    else if (z != Math.rint(z)) extra++;</span>
+                }
+            }
+<span class="fc bfc" id="L284" title="All 2 branches covered.">            if (f.trend &gt;= 0) {</span>
+<span class="fc" id="L285">                double norm = 0;</span>
+<span class="fc bfc" id="L286" title="All 2 branches covered.">                for (int i = 0; i &lt; n; i++) norm += Math.pow(trendValue(f.trend,i), 2);</span>
+<span class="fc bfc" id="L287" title="All 2 branches covered.">                double coef = simplify(b[b.length-1], compact ? Math.max(1e-11, Math.min(.12, 5*noise/Math.sqrt(norm))) : 0);</span>
+<span class="pc bpc" id="L288" title="1 of 2 branches missed.">                if (coef == 0) return;</span>
+<span class="fc" id="L289">                var t = input(f.trend % d);</span>
+<span class="pc bpc" id="L290" title="1 of 2 branches missed.">                formula = append(formula, scaled(coef, f.trend &lt; d ? t : t.multiply(t)));</span>
+            }
+<span class="fc bfc" id="L292" title="All 2 branches covered.">            double offset = simplify(b[0], compact ? Math.max(1e-11, Math.min(.13, 4*se)) : 0);</span>
+<span class="fc bfc" id="L293" title="All 2 branches covered.">            if (offset != 0) formula = formula.add(literal(offset));</span>
+<span class="fc" id="L294">            int size = formula.operationCount() + extra;</span>
+<span class="pc bpc" id="L295" title="3 of 6 branches missed.">            if (ops &lt;= 5 &amp;&amp; size &gt;= ops &amp;&amp; f.error &gt; .3*baseline) return;</span>
+<span class="fc" id="L296">            double error = 0;</span>
+<span class="fc bfc" id="L297" title="All 2 branches covered.">            for (int i = 0; i &lt; n; i++) {</span>
+<span class="fc" id="L298">                double e = y[i] - formula.applyAsDouble(x[i]);</span>
+<span class="fc" id="L299">                error += e*e;</span>
+            }
+<span class="fc bfc" id="L301" title="All 2 branches covered.">            if (!(error &lt;= 1.45*f.error + 1e-22*variance)) return;</span>
+<span class="fc" id="L302">            double score = Math.max(error, 1e-24*variance)*Math.exp(size*Math.log(n)/n);</span>
+<span class="pc bpc" id="L303" title="1 of 4 branches missed.">            if (score &lt; best &amp;&amp; FormulaDomain.finiteOn(formula, lo, hi)) {</span>
+<span class="fc" id="L304">                best = score;</span>
+<span class="fc" id="L305">                Wave w = f.waves[0];</span>
+<span class="fc bfc" id="L306" title="All 4 branches covered.">                String type = f.waves.length &gt; 1 ? &quot;recursive&quot; : w.other &gt;= 0 ? &quot;vector&quot; :</span>
+<span class="fc bfc" id="L307" title="All 4 branches covered.">                        w.envelope &gt;= 0 ? &quot;envelope&quot; : f.trend &gt;= 0 ? &quot;trend&quot; : &quot;line&quot;;</span>
+<span class="fc" id="L308">                result = new Proposal(formula, type);</span>
+            }
+<span class="fc" id="L310">        }</span>
+
+        void consider(Fit f) {
+<span class="pc bpc" id="L313" title="1 of 4 branches missed.">            if (f == null || f.error &gt; 1.05 * best) return;</span>
+<span class="fc" id="L314">            Fit adjusted = reweight(f);</span>
+<span class="fc" id="L315">            export(adjusted, true);</span>
+<span class="fc" id="L316">            export(adjusted, false);</span>
+<span class="fc" id="L317">        }</span>
+
+        // A regular grid of trial frequencies, not of sample locations.
+        // Generate the basis by rotations. Final scoring uses the AST.
+        Peak scan(double[] target, int axis, int envelope) {
+<span class="fc" id="L322">            double span = hi[axis]-lo[axis];</span>
+<span class="pc bpc" id="L323" title="2 of 4 branches missed.">            if (!(span &gt; 1e-7 &amp;&amp; span &lt;= 250)) return null;</span>
+<span class="fc" id="L324">            double step = Math.min(1, 2.8/span);</span>
+<span class="fc" id="L325">            double[] s = new double[n], c = new double[n], ds = new double[n], dc = new double[n];</span>
+<span class="fc bfc" id="L326" title="All 2 branches covered.">            for (int i = 0; i &lt; n; i++) {</span>
+<span class="fc" id="L327">                ds[i] = Math.sin(step*x[i][axis]); dc[i] = Math.cos(step*x[i][axis]);</span>
+<span class="fc bfc" id="L328" title="All 2 branches covered.">                c[i] = envelope &lt; 0 ? 1 : x[i][envelope];</span>
+            }
+<span class="fc" id="L330">            double power = 0, omega = 0;</span>
+<span class="fc" id="L331">            int bins = Math.min(48, Math.max(18, n/2));</span>
+<span class="fc bfc" id="L332" title="All 2 branches covered.">            for (int j = 1; j &lt;= bins; j++) {</span>
+<span class="fc bfc" id="L333" title="All 2 branches covered.">                for (int i = 0; i &lt; n; i++) {</span>
+<span class="fc" id="L334">                    double a = s[i]*dc[i]+c[i]*ds[i];</span>
+<span class="fc" id="L335">                    c[i] = c[i]*dc[i]-s[i]*ds[i]; s[i] = a;</span>
+                }
+<span class="fc" id="L337">                double value = WaveSearch.power(target,s,c);</span>
+<span class="fc bfc" id="L338" title="All 2 branches covered.">                if (value &gt; power) { power = value; omega = j*step; }</span>
+            }
+<span class="pc bpc" id="L340" title="1 of 2 branches missed.">            return power &gt; 0 ? new Peak(new Wave(axis,-1,envelope,omega,0),power) : null;</span>
+        }
+
+        Peak strongest(double[] target) {
+<span class="fc" id="L344">            Peak winner = null;</span>
+<span class="fc bfc" id="L345" title="All 2 branches covered.">            for (int j = 0; j &lt; d; j++) {</span>
+<span class="fc" id="L346">                Peak p = scan(target,j,-1);</span>
+<span class="pc bpc" id="L347" title="1 of 6 branches missed.">                if (p != null &amp;&amp; (winner == null || p.power &gt; winner.power)) winner = p;</span>
+            }
+<span class="fc" id="L349">            return winner;</span>
+        }
+
+        void decompose(Fit current) {
+<span class="pc bpc" id="L353" title="2 of 4 branches missed.">            if (current == null || deadline.stopRequested()) return;</span>
+<span class="fc" id="L354">            consider(current);</span>
+<span class="pc bpc" id="L355" title="2 of 8 branches missed.">            if (current.waves.length &gt;= 3 || current.error &lt; variance*1e-18 ||</span>
+<span class="fc" id="L356">                    current.error &gt; .78*variance || n &lt; 12*(current.waves.length+1)) return;</span>
+<span class="fc" id="L357">            Peak p = strongest(current.residual);</span>
+<span class="pc bpc" id="L358" title="1 of 4 branches missed.">            if (p == null || p.power &lt; Math.max(.24,8.0/n)) return;</span>
+<span class="fc" id="L359">            Wave[] group = Arrays.copyOf(current.waves,current.waves.length+1);</span>
+<span class="fc" id="L360">            group[group.length-1] = p.wave;</span>
+<span class="fc" id="L361">            Fit next = refine(group,current.trend,null);</span>
+<span class="pc bpc" id="L362" title="2 of 4 branches missed.">            if (next != null &amp;&amp; next.error &lt; .65*current.error) decompose(next);</span>
+<span class="fc" id="L363">        }</span>
+
+        // Seed an oblique wave even if its marginal axis spectra cancel.
+        Peak plane(int a, int b) {
+<span class="fc" id="L367">            double da = hi[a]-lo[a], db = hi[b]-lo[b];</span>
+<span class="pc bpc" id="L368" title="4 of 8 branches missed.">            if (!(da &gt; .1 &amp;&amp; db &gt; .1 &amp;&amp; da &lt;= 16 &amp;&amp; db &lt;= 16)) return null;</span>
+<span class="fc" id="L369">            double stepA = 3.6/da, stepB = 3.6/db;</span>
+<span class="fc" id="L370">            int bins = Math.min(16,n/4);</span>
+<span class="fc" id="L371">            double[][] sa = new double[bins+1][n], ca = new double[bins+1][n];</span>
+<span class="fc" id="L372">            double[][] sb = new double[bins+1][n], cb = new double[bins+1][n];</span>
+<span class="fc bfc" id="L373" title="All 4 branches covered.">            for (int j = 1; j &lt;= bins; j++) for (int i = 0; i &lt; n; i++) {</span>
+<span class="fc" id="L374">                sa[j][i] = Math.sin(j*stepA*x[i][a]); ca[j][i] = Math.cos(j*stepA*x[i][a]);</span>
+<span class="fc" id="L375">                sb[j][i] = Math.sin(j*stepB*x[i][b]); cb[j][i] = Math.cos(j*stepB*x[i][b]);</span>
+            }
+<span class="fc" id="L377">            double[] s = new double[n], c = new double[n];</span>
+<span class="fc" id="L378">            double bestPower = 0;</span>
+<span class="fc" id="L379">            Wave seed = null;</span>
+<span class="fc bfc" id="L380" title="All 4 branches covered.">            for (int j = 1; j &lt;= bins; j++) for (int k = 1; k &lt;= bins; k++) {</span>
+<span class="fc bfc" id="L381" title="All 2 branches covered.">                for (int sign = -1; sign &lt;= 1; sign += 2) {</span>
+<span class="fc bfc" id="L382" title="All 2 branches covered.">                    for (int i = 0; i &lt; n; i++) {</span>
+<span class="fc" id="L383">                        s[i] = sa[j][i]*cb[k][i]+sign*ca[j][i]*sb[k][i];</span>
+<span class="fc" id="L384">                        c[i] = ca[j][i]*cb[k][i]-sign*sa[j][i]*sb[k][i];</span>
+                    }
+<span class="fc" id="L386">                    double power = WaveSearch.power(y,s,c);</span>
+<span class="fc bfc" id="L387" title="All 2 branches covered.">                    if (power &gt; bestPower) {</span>
+<span class="fc" id="L388">                        bestPower = power;</span>
+<span class="fc" id="L389">                        seed = new Wave(a,b,-1,j*stepA,sign*k*stepB);</span>
+                    }
+                }
+            }
+<span class="pc bpc" id="L393" title="1 of 2 branches missed.">            return seed == null ? null : new Peak(seed,bestPower);</span>
+        }
+
+        // Cheap low-description-length alternatives for undersampled
+        // signals. Nonlinear coordinates model chirps and phase warping.
+<span class="fc" id="L398">        record Basis(ScientificFormula f, double[] values) {}</span>
+
+        Basis basis(ScientificFormula f) {
+<span class="fc" id="L401">            double[] v = new double[n];</span>
+<span class="fc bfc" id="L402" title="All 2 branches covered.">            for (int i = 0; i &lt; n; i++) {</span>
+<span class="fc" id="L403">                v[i] = f.applyAsDouble(x[i]);</span>
+<span class="pc bpc" id="L404" title="1 of 2 branches missed.">                if (!Double.isFinite(v[i])) return null;</span>
+            }
+<span class="fc" id="L406">            return new Basis(f, v);</span>
+        }
+
+        void compact(Basis a, Basis b) {
+<span class="fc" id="L410">            double sum = 0, yy = 0;</span>
+<span class="fc bfc" id="L411" title="All 2 branches covered.">            for (int i = 0; i &lt; n; i++) {</span>
+<span class="fc bfc" id="L412" title="All 2 branches covered.">                sum += a.values[i] * (b == null ? 1 : b.values[i]);</span>
+<span class="fc" id="L413">                yy += y[i];</span>
+            }
+<span class="fc" id="L415">            double mean = sum/n;</span>
+<span class="fc" id="L416">            double norm = 0, cov = 0;</span>
+<span class="fc bfc" id="L417" title="All 2 branches covered.">            for (int i = 0; i &lt; n; i++) {</span>
+<span class="fc bfc" id="L418" title="All 2 branches covered.">                double z = a.values[i]*(b == null ? 1 : b.values[i])-mean;</span>
+<span class="fc" id="L419">                norm += z*z;</span>
+<span class="fc" id="L420">                cov += z*(y[i]-yy/n);</span>
+            }
+<span class="pc bpc" id="L422" title="1 of 4 branches missed.">            if (!(norm &gt; 0 &amp;&amp; cov*cov &gt; (variance - best)*norm)) return;</span>
+<span class="fc" id="L423">            double m = Math.rint(4*cov/norm)/4;</span>
+<span class="fc" id="L424">            double offset = Math.rint(4*(yy/n-m*mean))/4;</span>
+<span class="pc bpc" id="L425" title="3 of 6 branches missed.">            if (!(Math.abs(m)&gt;0 &amp;&amp; Math.abs(m)&lt;=16 &amp;&amp; Math.abs(offset)&lt;=32)) return;</span>
+<span class="fc" id="L426">            double err = 0;</span>
+<span class="fc bfc" id="L427" title="All 2 branches covered.">            for (int i = 0; i &lt; n; i++) {</span>
+<span class="pc bpc" id="L428" title="1 of 2 branches missed.">                double v = m*a.values[i]*(b == null ? 1 : b.values[i])+offset-y[i];</span>
+<span class="fc" id="L429">                err += v*v;</span>
+            }
+<span class="pc bpc" id="L431" title="2 of 4 branches missed.">            if (!(err &lt; best &amp;&amp; err &lt;= .02*variance)) return;</span>
+<span class="nc bnc" id="L432" title="All 2 branches missed.">            var f = scaled(m,b == null ? a.f : a.f.multiply(b.f));</span>
+<span class="nc bnc" id="L433" title="All 2 branches missed.">            if (offset != 0) f = f.add(literal(offset));</span>
+<span class="nc bnc" id="L434" title="All 6 branches missed.">            if (ops &lt;= 5 &amp;&amp; f.operationCount() &gt;= ops &amp;&amp; err &gt; .3*baseline) return;</span>
+<span class="nc" id="L435">            double score = err*Math.exp(f.operationCount()*Math.log(n)/n);</span>
+<span class="nc bnc" id="L436" title="All 4 branches missed.">            if (score &lt; best &amp;&amp; FormulaDomain.finiteOn(f,lo,hi)) {</span>
+<span class="nc" id="L437">                best = score;</span>
+<span class="nc" id="L438">                result = new Proposal(f,&quot;warped&quot;);</span>
+            }
+<span class="nc" id="L440">        }</span>
+
+        void warped() {
+<span class="fc bfc" id="L443" title="All 2 branches covered.">            for (int j = 0; j &lt; d; j++) {</span>
+<span class="pc bpc" id="L444" title="1 of 2 branches missed.">                if (deadline.stopRequested()) return;</span>
+<span class="fc" id="L445">                var t = input(j);</span>
+<span class="fc" id="L446">                var atoms = new java.util.ArrayList&lt;Basis&gt;();</span>
+<span class="fc bfc" id="L447" title="All 2 branches covered.">                for (var phase : new ScientificFormula[]{t, t.multiply(t), t.sqrt(), t.log(),</span>
+<span class="fc" id="L448">                        literal(1).divide(t), t.sin(), t.cos()}) {</span>
+<span class="fc bfc" id="L449" title="All 2 branches covered.">                    for (var f : new ScientificFormula[]{phase.sin(),phase.cos()}) {</span>
+<span class="fc" id="L450">                        var v = basis(f);</span>
+<span class="pc bpc" id="L451" title="1 of 2 branches missed.">                        if (v == null) continue;</span>
+<span class="fc" id="L452">                        compact(v,null);</span>
+<span class="fc bfc" id="L453" title="All 2 branches covered.">                        for (var u : atoms) compact(v,u);</span>
+<span class="fc" id="L454">                        atoms.add(v);</span>
+                    }
+                }
+<span class="fc bfc" id="L457" title="All 2 branches covered.">                for (int k = 0; k &lt; d; k++) {</span>
+<span class="fc" id="L458">                    var r = input(k);</span>
+<span class="fc bfc" id="L459" title="All 2 branches covered.">                    for (var f : new ScientificFormula[]{r,r.multiply(r),r.log(),r.sqrt(),literal(1).divide(r)}) {</span>
+<span class="fc" id="L460">                        var v = basis(f);</span>
+<span class="pc bpc" id="L461" title="1 of 4 branches missed.">                        if (v != null) for (var u : atoms) compact(u,v);</span>
+                    }
+                }
+            }
+<span class="fc" id="L465">        }</span>
+
+        Proposal run() {
+<span class="pc bpc" id="L468" title="1 of 2 branches missed.">            if (d &lt;= 2) warped();</span>
+<span class="pc bpc" id="L469" title="1 of 2 branches missed.">            if (n &lt; 18) return result;</span>
+<span class="fc" id="L470">            Peak p = strongest(y);</span>
+<span class="pc bpc" id="L471" title="1 of 4 branches missed.">            if (p != null &amp;&amp; p.power &gt;= Math.max(.2, 6.0/n)) {</span>
+<span class="fc" id="L472">                decompose(refine(new Wave[]{p.wave},-1,null));</span>
+            }
+<span class="pc bpc" id="L474" title="1 of 4 branches missed.">            if (d == 1 || deadline.stopRequested()) return result;</span>
+<span class="fc bfc" id="L475" title="All 2 branches covered.">            for (int t = 0; t &lt; 2*d; t++) {</span>
+<span class="fc" id="L476">                double mean = 0, sum = 0;</span>
+<span class="fc bfc" id="L477" title="All 2 branches covered.">                for (int i = 0; i &lt; n; i++) { mean += trendValue(t,i); sum += y[i]; }</span>
+<span class="fc" id="L478">                double norm = 0, cov = 0;</span>
+<span class="fc bfc" id="L479" title="All 2 branches covered.">                for (int i = 0; i &lt; n; i++) {</span>
+<span class="fc" id="L480">                    double v = trendValue(t,i)-mean/n;</span>
+<span class="fc" id="L481">                    norm += v*v; cov += v*(y[i]-sum/n);</span>
+                }
+<span class="fc bfc" id="L483" title="All 2 branches covered.">                if (!(cov*cov &gt; .08*variance*norm)) continue;</span>
+<span class="fc" id="L484">                double[] residual = new double[n];</span>
+<span class="fc bfc" id="L485" title="All 2 branches covered.">                for (int i = 0; i &lt; n; i++) residual[i] = y[i] - cov/norm*trendValue(t,i);</span>
+<span class="fc" id="L486">                Peak q = strongest(residual);</span>
+<span class="pc bpc" id="L487" title="2 of 4 branches missed.">                if (q != null &amp;&amp; q.power &gt; .45) consider(refine(new Wave[]{q.wave},t,null));</span>
+            }
+<span class="fc bfc" id="L489" title="All 6 branches covered.">            for (int j = 0; j &lt; d; j++) for (int k = 0; k &lt; d; k++) if (k != j) {</span>
+<span class="pc bpc" id="L490" title="1 of 2 branches missed.">                if (deadline.stopRequested()) return null;</span>
+<span class="fc" id="L491">                Peak q = scan(y,j,k);</span>
+<span class="pc bpc" id="L492" title="1 of 4 branches missed.">                if (q != null &amp;&amp; q.power &gt; .58) consider(refine(new Wave[]{q.wave},-1,null));</span>
+<span class="pc bpc" id="L493" title="3 of 10 branches missed.">                if (k &lt; j &amp;&amp; n &gt;= 28 &amp;&amp; d &lt;= 3 &amp;&amp; (p == null || p.power &lt; .6)) {</span>
+<span class="fc" id="L494">                    Peak vector = plane(k,j);</span>
+<span class="pc bpc" id="L495" title="2 of 4 branches missed.">                    if (vector != null &amp;&amp; vector.power &gt; .4)</span>
+<span class="fc" id="L496">                        consider(refine(new Wave[]{vector.wave},-1,null));</span>
+                }
+            }
+<span class="fc" id="L499">            return result;</span>
+        }
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

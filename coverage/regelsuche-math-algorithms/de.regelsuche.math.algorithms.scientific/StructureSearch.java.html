@@ -1,0 +1,324 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../../jacoco-resources/report.gif" type="image/gif"/><title>StructureSearch.java</title><link rel="stylesheet" href="../../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../../index.html" class="el_report">Regelsuche Coverage</a> &gt; <a href="../index.html" class="el_bundle">regelsuche-math-algorithms</a> &gt; <a href="index.source.html" class="el_package">de.regelsuche.math.algorithms.scientific</a> &gt; <span class="el_source">StructureSearch.java</span></div><h1>StructureSearch.java</h1><pre class="source lang-java linenums">package de.regelsuche.math.algorithms.scientific;
+
+import java.util.Optional;
+import static de.regelsuche.math.algorithms.scientific.ScientificFormula.*;
+
+/** Refine an incumbent by exact replay of low-complexity hypotheses. */
+public final class StructureSearch {
+<span class="fc" id="L8">    record Proposal(ScientificFormula formula,String stage) {}</span>
+    private final double[][] x;
+    private final double[] y,lo,hi;
+    private final EquationSearchDeadline deadline;
+
+<span class="fc" id="L13">    private StructureSearch(double[][] x,double[] y,EquationSearchDeadline deadline) {</span>
+<span class="fc" id="L14">        this.x=x;</span>
+<span class="fc" id="L15">        this.y=y;</span>
+<span class="fc" id="L16">        this.deadline=deadline;</span>
+<span class="fc" id="L17">        lo=x[0].clone();</span>
+<span class="fc" id="L18">        hi=lo.clone();</span>
+<span class="fc bfc" id="L19" title="All 4 branches covered.">        for (var row:x) for (int j=0;j&lt;lo.length;j++) {</span>
+<span class="fc" id="L20">            lo[j]=Math.min(lo[j],row[j]);</span>
+<span class="fc" id="L21">            hi[j]=Math.max(hi[j],row[j]);</span>
+        }
+<span class="fc" id="L23">    }</span>
+
+    /** The hint uses the SDK arithmetic syntax. Unknown constructs are skipped. */
+    public static Optional&lt;ScientificFormula&gt; propose(double[][] x,double[] y,double[] prior,String text,
+                                                     EquationSearchDeadline deadline) {
+<span class="nc" id="L28">        var old=ResidualSearch.propose(x,y,prior,text,deadline);</span>
+<span class="nc bnc" id="L29" title="All 2 branches missed.">        if (old.isPresent()) return old;</span>
+<span class="nc" id="L30">        var result=find(x,y,prior,text,deadline);</span>
+<span class="nc bnc" id="L31" title="All 2 branches missed.">        return result==null ? Optional.empty() : Optional.of(result.formula);</span>
+    }
+
+    static Proposal find(double[][] x,double[] y,double[] prior,String text,EquationSearchDeadline deadline) {
+<span class="pc bpc" id="L35" title="2 of 4 branches missed.">        if (x.length!=y.length || y.length!=prior.length) throw new IllegalArgumentException(&quot;row count&quot;);</span>
+<span class="pc bpc" id="L36" title="2 of 6 branches missed.">        if (y.length&lt;10 || y.length&gt;512 || deadline.stopRequested()) return null;</span>
+<span class="fc" id="L37">        int d=x[0].length;</span>
+<span class="pc bpc" id="L38" title="2 of 4 branches missed.">        if (d==0 || d&gt;MAX_INPUTS) return null;</span>
+<span class="fc" id="L39">        boolean close=true,integral=true,varies=false;</span>
+<span class="fc bfc" id="L40" title="All 2 branches covered.">        for (int i=0;i&lt;y.length;i++) {</span>
+<span class="pc bpc" id="L41" title="1 of 2 branches missed.">            if (x[i].length!=d) throw new IllegalArgumentException(&quot;column count&quot;);</span>
+<span class="pc bpc" id="L42" title="2 of 4 branches missed.">            if (!Double.isFinite(y[i]) || !Double.isFinite(prior[i])) return null;</span>
+<span class="fc bfc" id="L43" title="All 2 branches covered.">            varies |= y[i]!=y[0];</span>
+<span class="fc bfc" id="L44" title="All 2 branches covered.">            integral &amp;= y[i]==Math.rint(y[i]);</span>
+<span class="pc bpc" id="L45" title="1 of 2 branches missed.">            close &amp;= Math.abs(prior[i]-y[i])&lt;=1e-5*(1+Math.abs(y[i]));</span>
+        }
+<span class="pc bpc" id="L47" title="4 of 6 branches missed.">        if (!varies || !(close || integral)) return null;</span>
+<span class="fc" id="L48">        var s=new StructureSearch(x,y,deadline);</span>
+<span class="fc" id="L49">        return s.recover(text,d,close,integral);</span>
+    }
+
+    // Undo an outer function, then fit a rational affine relation to
+    // an inner transformation. Always validate on the original scale.
+    private ScientificFormula composition() {
+<span class="fc bfc" id="L55" title="All 2 branches covered.">        for (int j=0;j&lt;lo.length;j++) {</span>
+<span class="fc" id="L56">            int b=1;</span>
+<span class="pc bpc" id="L57" title="1 of 4 branches missed.">            while (b&lt;y.length &amp;&amp; x[b][j]==x[0][j]) b++;</span>
+<span class="pc bpc" id="L58" title="1 of 2 branches missed.">            if (b==y.length) continue;</span>
+<span class="fc" id="L59">            int c=b+1;</span>
+<span class="pc bpc" id="L60" title="2 of 6 branches missed.">            while (c&lt;y.length &amp;&amp; (x[c][j]==x[b][j] || x[c][j]==x[0][j])) c++;</span>
+<span class="pc bpc" id="L61" title="1 of 2 branches missed.">            if (c==y.length) continue;</span>
+<span class="fc bfc" id="L62" title="All 4 branches covered.">            for (int outer=0;outer&lt;3;outer++) for (int inner=0;inner&lt;4;inner++) {</span>
+<span class="pc bpc" id="L63" title="1 of 2 branches missed.">                if (deadline.stopRequested()) return null;</span>
+<span class="fc" id="L64">                var f=compose(j,b,c,outer,inner);</span>
+<span class="fc bfc" id="L65" title="All 2 branches covered.">                if (f!=null) return f;</span>
+            }
+        }
+<span class="fc" id="L68">        return null;</span>
+    }
+
+    private static double transform(int kind,double v) {
+<span class="fc bfc" id="L72" title="All 4 branches covered.">        return switch(kind) {case 0 -&gt; Math.log(v); case 1 -&gt; Math.exp(v); case 2 -&gt; v*v; default -&gt; Math.sqrt(v);};</span>
+    }
+
+    private boolean valid(ScientificFormula f) {
+<span class="pc bpc" id="L76" title="1 of 2 branches missed.">        if (deadline.stopRequested()) return false;</span>
+<span class="fc bfc" id="L77" title="All 2 branches covered.">        for (int i=0;i&lt;y.length;i++) {</span>
+<span class="fc" id="L78">            double v=f.applyAsDouble(x[i]);</span>
+<span class="pc bpc" id="L79" title="1 of 4 branches missed.">            if (!Double.isFinite(v) || Math.abs(v-y[i])&gt;1e-11*Math.abs(y[i])+1e-280) return false;</span>
+        }
+<span class="pc bpc" id="L81" title="2 of 4 branches missed.">        return FormulaDomain.finiteOn(f,lo,hi) &amp;&amp; !deadline.stopRequested();</span>
+    }
+
+    static ScientificFormula rational(double value) {
+<span class="fc" id="L85">        var r=SmallRatio.near(value,1e-9);</span>
+<span class="fc bfc" id="L86" title="All 4 branches covered.">        if (r!=null) return r.denominator()==1 ? literal(r.numerator())</span>
+<span class="fc" id="L87">                : literal(r.numerator()).divide(literal(r.denominator()));</span>
+<span class="pc bpc" id="L88" title="2 of 4 branches missed.">        if (!Double.isFinite(value) || Math.abs(value)&gt;1e8) return null;</span>
+<span class="fc bfc" id="L89" title="All 2 branches covered.">        for (int k=1;k&lt;=120;k++) {</span>
+<span class="fc" id="L90">            double n=Math.rint(value*k);</span>
+<span class="fc bfc" id="L91" title="All 4 branches covered.">            if (n!=0 &amp;&amp; Math.abs(n/k-value)&lt;=1e-9*Math.abs(value))</span>
+<span class="pc bpc" id="L92" title="1 of 2 branches missed.">                return k==1 ? literal(n) : literal(n).divide(literal(k));</span>
+        }
+<span class="fc" id="L94">        return null;</span>
+    }
+
+    // Constant divided differences of log |y| identify a shared factor
+    // times a power of a coordinate, its square or a product of axes.
+    private ScientificFormula slopes() {
+<span class="pc bpc" id="L100" title="1 of 2 branches missed.">        if (y[0]==0) return null;</span>
+<span class="fc bfc" id="L101" title="All 4 branches covered.">        for (int j=0;j&lt;lo.length;j++) for (int k=-2;k&lt;lo.length;k++) {</span>
+<span class="pc bpc" id="L102" title="1 of 2 branches missed.">            if (deadline.stopRequested()) return null;</span>
+<span class="fc bfc" id="L103" title="All 8 branches covered.">            if (k&gt;=0 &amp;&amp; k&lt;j || k==-2 &amp;&amp; lo[j]&lt;=0) continue;</span>
+<span class="fc" id="L104">            double slope=commonSlope(j,k);</span>
+<span class="fc bfc" id="L105" title="All 2 branches covered.">            if (!Double.isFinite(slope)) continue;</span>
+<span class="fc" id="L106">            var f=fromSlope(j,k,slope);</span>
+<span class="fc bfc" id="L107" title="All 2 branches covered.">            if (f!=null) return f;</span>
+        }
+<span class="fc" id="L109">        return null;</span>
+    }
+
+    private static double coordinate(double[] row,int j,int k) {
+<span class="fc bfc" id="L113" title="All 4 branches covered.">        return k==-2 ? Math.log(row[j]) : k==-1 ? row[j] : row[j]*row[k];</span>
+    }
+
+    // All fitted literals are changed together. The caller verifies the
+    // resulting expression against every measurement on its original scale.
+    static ScientificFormula jointHint(double[][] x,double[] y,String text,EquationSearchDeadline deadline) {
+<span class="fc" id="L119">        var search=new StructureSearch(x,y,deadline);</span>
+<span class="fc bfc" id="L120" title="All 2 branches covered.">        for (int places=0;places&lt;=6;places++) {</span>
+<span class="pc bpc" id="L121" title="1 of 2 branches missed.">            if (deadline.stopRequested()) break;</span>
+<span class="fc" id="L122">            var parser=search.new Hint(text.replace(&quot; &quot;,&quot;&quot;));</span>
+<span class="fc" id="L123">            parser.places=places;</span>
+<span class="fc" id="L124">            parser.signed=true;</span>
+            try {
+<span class="fc" id="L126">                var f=parser.expression(0);</span>
+<span class="pc bpc" id="L127" title="1 of 2 branches missed.">                if (parser.pos!=parser.text.length()) return null;</span>
+<span class="pc bpc" id="L128" title="1 of 4 branches missed.">                if (parser.adjusted&gt;=2 &amp;&amp; search.valid(f)) return f;</span>
+<span class="nc" id="L129">            } catch (IllegalArgumentException | ArithmeticException ignored) {</span>
+<span class="nc" id="L130">                return null;</span>
+<span class="fc" id="L131">            }</span>
+        }
+<span class="fc" id="L133">        return null;</span>
+    }
+
+    static ScientificFormula signedHint(double[][] x,double[] y,String text,EquationSearchDeadline deadline) {
+<span class="fc" id="L137">        var search=new StructureSearch(x,y,deadline);</span>
+<span class="fc" id="L138">        var parser=search.new Hint(text.replace(&quot; &quot;,&quot;&quot;));</span>
+<span class="fc" id="L139">        parser.signed=true;</span>
+        try {
+<span class="fc" id="L141">            var f=parser.expression(0);</span>
+<span class="pc bpc" id="L142" title="2 of 4 branches missed.">            return parser.pos==parser.text.length() &amp;&amp; !parser.tiny ? f : null;</span>
+<span class="fc" id="L143">        } catch (IllegalArgumentException | ArithmeticException ignored) {</span>
+<span class="fc" id="L144">            return null;</span>
+        }
+    }
+
+    // Restricted arithmetic parser. No reflection or evaluation of source code.
+    private final class Hint {
+        private final String text;
+<span class="fc" id="L151">        private int pos,adjusted,places=-1;</span>
+        private boolean changed,composed,tiny,signed;
+
+<span class="fc" id="L154">        Hint(String text) { this.text=text; }</span>
+        private boolean take(String token) {
+<span class="fc bfc" id="L156" title="All 2 branches covered.">            if (!text.startsWith(token,pos)) return false;</span>
+<span class="fc" id="L157">            pos+=token.length();</span>
+<span class="fc" id="L158">            return true;</span>
+        }
+
+        private ScientificFormula expression(int minimum) {
+            ScientificFormula left;
+<span class="fc bfc" id="L163" title="All 2 branches covered.">            if (take(&quot;(&quot;)) {</span>
+<span class="fc" id="L164">                left=expression(0);</span>
+<span class="pc bpc" id="L165" title="1 of 2 branches missed.">                if (!take(&quot;)&quot;)) throw new IllegalArgumentException();</span>
+<span class="pc bpc" id="L166" title="1 of 2 branches missed.">            } else if (take(&quot;-&quot;)) left=literal(-1).multiply(expression(3));</span>
+<span class="fc bfc" id="L167" title="All 2 branches covered.">            else if (take(&quot;x&quot;)) {</span>
+<span class="fc" id="L168">                int start=pos;</span>
+<span class="fc bfc" id="L169" title="All 4 branches covered.">                while (pos&lt;text.length() &amp;&amp; Character.isDigit(text.charAt(pos))) pos++;</span>
+<span class="fc" id="L170">                int j=Integer.parseInt(text.substring(start,pos));</span>
+<span class="pc bpc" id="L171" title="1 of 2 branches missed.">                if (j&gt;=lo.length) throw new IllegalArgumentException();</span>
+<span class="fc" id="L172">                left=input(j);</span>
+<span class="fc bfc" id="L173" title="All 4 branches covered.">            } else if (pos&lt;text.length() &amp;&amp; Character.isLetter(text.charAt(pos))) {</span>
+<span class="fc" id="L174">                int start=pos;</span>
+<span class="pc bpc" id="L175" title="1 of 4 branches missed.">                while (pos&lt;text.length() &amp;&amp; Character.isLetter(text.charAt(pos))) pos++;</span>
+<span class="fc" id="L176">                String name=text.substring(start,pos);</span>
+<span class="pc bpc" id="L177" title="1 of 2 branches missed.">                if (!take(&quot;(&quot;)) throw new IllegalArgumentException();</span>
+<span class="fc" id="L178">                var arg=expression(0);</span>
+<span class="pc bpc" id="L179" title="1 of 2 branches missed.">                if (!take(&quot;)&quot;)) throw new IllegalArgumentException();</span>
+<span class="pc bpc" id="L180" title="1 of 6 branches missed.">                left=switch(name) {</span>
+<span class="fc" id="L181">                    case &quot;exp&quot; -&gt; arg.exp();</span>
+<span class="fc" id="L182">                    case &quot;sin&quot; -&gt; arg.sin();</span>
+<span class="nc" id="L183">                    case &quot;cos&quot; -&gt; arg.cos();</span>
+                    case &quot;log&quot;,&quot;sqrt&quot; -&gt; {
+<span class="fc" id="L185">                        var tree=arg.tree();</span>
+<span class="pc bpc" id="L186" title="2 of 4 branches missed.">                        if (tree instanceof de.regelsuche.ast.FunctionExpr f &amp;&amp; !isLiteral(f)</span>
+<span class="pc bpc" id="L187" title="1 of 2 branches missed.">                                &amp;&amp; operation(f)==Op.ABS) {</span>
+<span class="fc" id="L188">                            var inner=fromPortableTree(f.argument(),lo.length);</span>
+<span class="fc bfc" id="L189" title="All 2 branches covered.">                            if (FormulaDomain.finiteOn(inner,lo,hi,0,Double.MAX_VALUE)) {</span>
+<span class="fc" id="L190">                                arg=inner;</span>
+<span class="fc" id="L191">                                changed=composed=true;</span>
+<span class="fc bfc" id="L192" title="All 4 branches covered.">                            } else if (signed &amp;&amp; FormulaDomain.finiteOn(inner,lo,hi,-Double.MAX_VALUE,0)) {</span>
+<span class="fc" id="L193">                                arg=literal(-1).multiply(inner);</span>
+<span class="fc" id="L194">                                changed=composed=true;</span>
+                            }
+                        }
+<span class="fc bfc" id="L197" title="All 2 branches covered.">                        yield name.equals(&quot;log&quot;) ? arg.log() : arg.sqrt();</span>
+                    }
+<span class="fc" id="L199">                    case &quot;abs&quot;,&quot;Abs&quot; -&gt; arg.abs();</span>
+<span class="fc" id="L200">                    default -&gt; throw new IllegalArgumentException();</span>
+                };
+<span class="fc" id="L202">            } else {</span>
+<span class="fc" id="L203">                int start=pos;</span>
+<span class="fc bfc" id="L204" title="All 4 branches covered.">                while (pos&lt;text.length() &amp;&amp; &quot;0123456789.&quot;.indexOf(text.charAt(pos))&gt;=0) pos++;</span>
+<span class="pc bpc" id="L205" title="1 of 4 branches missed.">                if (take(&quot;E&quot;) || take(&quot;e&quot;)) {</span>
+<span class="pc bpc" id="L206" title="1 of 2 branches missed.">                    if (!take(&quot;+&quot;)) take(&quot;-&quot;);</span>
+<span class="pc bpc" id="L207" title="1 of 4 branches missed.">                    while (pos&lt;text.length() &amp;&amp; Character.isDigit(text.charAt(pos))) pos++;</span>
+                }
+<span class="fc" id="L209">                double v=Double.parseDouble(text.substring(start,pos));</span>
+<span class="pc bpc" id="L210" title="1 of 6 branches missed.">                if (places&gt;=0 &amp;&amp; Math.abs(v)&lt;1e7 &amp;&amp; v!=Math.rint(v)) {</span>
+<span class="fc" id="L211">                    double factor=Math.pow(10,places);</span>
+<span class="fc" id="L212">                    double round=Math.rint(v*factor)/factor;</span>
+<span class="pc bpc" id="L213" title="1 of 4 branches missed.">                    if (round!=v &amp;&amp; Math.abs(v-round)&lt;1e-5*Math.max(1,Math.abs(v))) {</span>
+<span class="fc" id="L214">                        adjusted++;</span>
+<span class="fc" id="L215">                        v=round;</span>
+                    }
+                }
+<span class="pc bpc" id="L218" title="1 of 4 branches missed.">                tiny |= v!=0 &amp;&amp; Math.abs(v)&lt;1e-10;</span>
+                // Preserve short decimal parameters. Dyadic exponents, e.g.
+                // one half, have a useful exact representation as powers.
+<span class="fc bfc" id="L221" title="All 2 branches covered.">                boolean decimal=Math.abs(v*100000-Math.rint(v*100000))&lt;1e-6</span>
+<span class="fc bfc" id="L222" title="All 2 branches covered.">                        &amp;&amp; Math.abs(v*16-Math.rint(v*16))&gt;1e-8;</span>
+<span class="fc bfc" id="L223" title="All 4 branches covered.">                var simple=v==Math.rint(v) || decimal ? null : rational(v);</span>
+<span class="fc bfc" id="L224" title="All 2 branches covered.">                if (simple!=null) changed=true;</span>
+<span class="fc bfc" id="L225" title="All 2 branches covered.">                left=simple==null ? literal(v) : simple;</span>
+            }
+<span class="fc bfc" id="L227" title="All 2 branches covered.">            while (pos&lt;text.length()) {</span>
+<span class="fc" id="L228">                boolean power=text.startsWith(&quot;**&quot;,pos);</span>
+<span class="fc" id="L229">                char ch=text.charAt(pos);</span>
+<span class="pc bpc" id="L230" title="3 of 12 branches missed.">                int p=power || ch=='^' ? 3 : ch=='*' || ch=='/' ? 2 : ch=='+' || ch=='-' ? 1 : -1;</span>
+<span class="fc bfc" id="L231" title="All 2 branches covered.">                if (p&lt;minimum) break;</span>
+<span class="pc bpc" id="L232" title="1 of 2 branches missed.">                pos+=power ? 2 : 1;</span>
+<span class="pc bpc" id="L233" title="1 of 2 branches missed.">                var right=expression(p==3 ? 3 : p+1);</span>
+<span class="pc bpc" id="L234" title="2 of 6 branches missed.">                left=p==3 ? left.pow(right) : switch(ch) {</span>
+<span class="fc" id="L235">                    case '+' -&gt; left.add(right);</span>
+<span class="fc" id="L236">                    case '-' -&gt; left.subtract(right);</span>
+<span class="fc" id="L237">                    case '*' -&gt; left.multiply(right);</span>
+<span class="nc" id="L238">                    default -&gt; left.divide(right);</span>
+<span class="fc" id="L239">                };</span>
+<span class="fc" id="L240">            }</span>
+<span class="fc" id="L241">            return left;</span>
+        }
+    }
+
+    private double commonSlope(int j,int k) {
+<span class="fc" id="L246">        double first=coordinate(x[0],j,k);</span>
+<span class="fc" id="L247">        double slope=Double.NaN;</span>
+<span class="fc" id="L248">        int samples=0;</span>
+<span class="pc bpc" id="L249" title="1 of 2 branches missed.">        for (int i=1;i&lt;y.length;i++) {</span>
+<span class="fc" id="L250">            double dx=coordinate(x[i],j,k)-first;</span>
+<span class="fc bfc" id="L251" title="All 2 branches covered.">            if (dx==0) continue;</span>
+<span class="pc bpc" id="L252" title="2 of 4 branches missed.">            if (y[i]==0 || Math.signum(y[i])!=Math.signum(y[0])) break;</span>
+<span class="fc" id="L253">            double v=(Math.log(Math.abs(y[i]))-Math.log(Math.abs(y[0])))/dx;</span>
+<span class="pc bpc" id="L254" title="1 of 4 branches missed.">            if (!Double.isFinite(v) || v==0) break;</span>
+<span class="fc bfc" id="L255" title="All 2 branches covered.">            if (samples==0) slope=v;</span>
+<span class="fc bfc" id="L256" title="All 2 branches covered.">            else if (Math.abs(slope-v)&gt;1e-7*Math.abs(slope)) break;</span>
+<span class="fc bfc" id="L257" title="All 2 branches covered.">            if (++samples==3) break;</span>
+        }
+<span class="fc bfc" id="L259" title="All 2 branches covered.">        return samples&lt;3 ? Double.NaN : slope;</span>
+    }
+
+    private Proposal recover(String text,int d,boolean close,boolean integral) {
+<span class="pc bpc" id="L263" title="2 of 8 branches missed.">        if (close &amp;&amp; text.length()&lt;=320 &amp;&amp; (text.contains(&quot;bs(&quot;) || text.indexOf('.')&gt;=0)) {</span>
+<span class="fc" id="L264">            var parser=new Hint(text.replace(&quot; &quot;,&quot;&quot;));</span>
+            try {
+<span class="fc" id="L266">                var f=parser.expression(0);</span>
+<span class="pc bpc" id="L267" title="3 of 8 branches missed.">                if (parser.pos==parser.text.length() &amp;&amp; parser.changed &amp;&amp; !parser.tiny &amp;&amp; valid(f))</span>
+<span class="fc bfc" id="L268" title="All 2 branches covered.">                    return new Proposal(f,parser.composed ? &quot;composition&quot; : &quot;constants&quot;);</span>
+<span class="fc" id="L269">            } catch (IllegalArgumentException | ArithmeticException ignored) {</span>
+                // Incomplete or unsupported SDK expression.
+<span class="fc" id="L271">            }</span>
+        }
+<span class="pc bpc" id="L273" title="2 of 8 branches missed.">        if (d&lt;=5 &amp;&amp; (integral || text.contains(&quot;exp&quot;) || text.contains(&quot;**&quot;))) {</span>
+<span class="fc" id="L274">            var f=slopes();</span>
+<span class="fc bfc" id="L275" title="All 2 branches covered.">            if (f!=null) return new Proposal(f,&quot;derivative&quot;);</span>
+        }
+<span class="pc bpc" id="L277" title="3 of 10 branches missed.">        if (d&lt;=4 &amp;&amp; close &amp;&amp; (text.contains(&quot;log&quot;) || text.contains(&quot;exp&quot;) || text.contains(&quot;sqrt&quot;))) {</span>
+<span class="fc" id="L278">            var f=composition();</span>
+<span class="fc bfc" id="L279" title="All 2 branches covered.">            if (f!=null) return new Proposal(f,&quot;composition&quot;);</span>
+        }
+<span class="fc" id="L281">        return null;</span>
+    }
+
+    private ScientificFormula compose(int j,int b,int c,int outer,int inner) {
+<span class="fc" id="L285">        double u=transform(inner,x[0][j]),v=transform(inner,x[b][j]);</span>
+<span class="fc" id="L286">        double a=transform(outer,y[0]),slope=(transform(outer,y[b])-a)/(v-u);</span>
+<span class="fc" id="L287">        double offset=a-slope*u;</span>
+<span class="fc" id="L288">        double test=transform(outer,y[c]);</span>
+<span class="fc bfc" id="L289" title="All 4 branches covered.">        if (!Double.isFinite(slope+offset+test) || slope==0 ||</span>
+<span class="fc bfc" id="L290" title="All 2 branches covered.">                Math.abs(offset+slope*transform(inner,x[c][j])-test)&gt;1e-9*(1+Math.abs(test))) return null;</span>
+<span class="fc" id="L291">        var m=rational(slope);</span>
+<span class="pc bpc" id="L292" title="1 of 2 branches missed.">        var n=Math.abs(offset)&lt;1e-10 ? literal(0) : rational(offset);</span>
+<span class="pc bpc" id="L293" title="2 of 4 branches missed.">        if (m==null || n==null) return null;</span>
+<span class="fc" id="L294">        var z=input(j);</span>
+<span class="pc bpc" id="L295" title="3 of 4 branches missed.">        var t=switch(inner) {</span>
+<span class="nc" id="L296">            case 0 -&gt; z.log();</span>
+<span class="nc" id="L297">            case 1 -&gt; z.exp();</span>
+<span class="nc" id="L298">            case 2 -&gt; z.multiply(z);</span>
+<span class="fc" id="L299">            default -&gt; z.sqrt();</span>
+<span class="fc" id="L300">        };</span>
+<span class="fc" id="L301">        var f=m.multiply(t).add(n);</span>
+<span class="pc bpc" id="L302" title="2 of 3 branches missed.">        f=switch(outer) {case 0 -&gt; f.exp(); case 1 -&gt; f.log(); default -&gt; f.sqrt();};</span>
+<span class="pc bpc" id="L303" title="1 of 2 branches missed.">        return valid(f) ? f : null;</span>
+    }
+
+    private ScientificFormula fromSlope(int j,int k,double slope) {
+        ScientificFormula term;
+<span class="pc bpc" id="L308" title="1 of 2 branches missed.">        if (k==-2) {</span>
+<span class="nc" id="L309">            var power=rational(slope);</span>
+<span class="nc bnc" id="L310" title="All 2 branches missed.">            if (power==null) return null;</span>
+<span class="nc" id="L311">            term=input(j).pow(power);</span>
+<span class="nc" id="L312">        } else {</span>
+<span class="fc" id="L313">            var base=rational(Math.exp(slope));</span>
+<span class="pc bpc" id="L314" title="1 of 2 branches missed.">            if (base==null) return null;</span>
+<span class="fc bfc" id="L315" title="All 2 branches covered.">            term=base.pow(k&lt;0 ? input(j) : input(j).multiply(input(k)));</span>
+        }
+<span class="fc" id="L317">        double factor=y[0]/term.applyAsDouble(x[0]);</span>
+<span class="fc" id="L318">        var c=rational(factor);</span>
+<span class="pc bpc" id="L319" title="1 of 2 branches missed.">        if (c==null) return null;</span>
+<span class="pc bpc" id="L320" title="1 of 2 branches missed.">        var f=Math.abs(factor-1)&lt;1e-12 ? term : c.multiply(term);</span>
+<span class="fc bfc" id="L321" title="All 2 branches covered.">        return valid(f) ? f : null;</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

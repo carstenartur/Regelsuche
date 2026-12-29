@@ -117,3 +117,11 @@ Vorbereitung nachvollziehbarer Korrekturvorschläge bleiben in #1746.
 **Ergänzung vom 22.12.2026 — bereits veröffentlichte GitHub-Releasebeschreibungen.** Herkunft: [#1746](https://github.com/carstenartur/Regelsuche/issues/1746), [datierte Release-Inventur](research/release-ai-provenance-20261222.md).
 
 - [ ] Der berechtigte Repository-Inhaber entscheidet über einen datierten KI-Herkunftshinweis für die acht geprüften Releasebeschreibungen von v0.3.0 bis v0.5.5 ohne gefundenen ausdrücklichen KI-Hinweis. Der Vorschlag ist in der Inventur vorbereitet. Historische Tags, Releasebeschreibungen, Assets, Prüfsummen und externe Metadaten bis zur ausdrücklichen Freigabe unverändert lassen. Keine vollständige Einzelzuordnung oder unabhängige Begutachtung unterstellen.
+
+**Ergänzung vom 23.12.2026 — bereits veröffentlichte Beschreibungen der zitierten Schwesterprojekte.** Herkunft: [#1746](https://github.com/carstenartur/Regelsuche/issues/1746), [datierte Quelleninventur](research/cross-project-ai-provenance-20261221.md#follow-up-2026-12-23--release-ancestry).
+
+- [ ] Die jeweils berechtigten Repository-Inhaber entscheiden über datierte Offenlegungskorrekturen für Sandbox v1.3.12, Fresnel 0.1.9 und Audio Analyzer v0.1.0 sowie gegebenenfalls deren bereits veröffentlichte DOI-Metadaten. Die Inventur belegt historische Copilot-Beiträge und Tag-Abstammung, keine vollständige Einzelzuordnung. Historische Veröffentlichungen unverändert lassen. Technische README-/Policy-Korrekturen und Regressionsprüfungen bleiben davon getrennt.
+
+**Ergänzung vom 28.12.2026 — Zenodo-Richtlinie.** Herkunft: [#1746](https://github.com/carstenartur/Regelsuche/issues/1746), [Zenodo-Richtlinie vom 17.12.2026](https://support.zenodo.org/help/en-gb/13-policies/227).
+
+- [ ] Der berechtigte Inhaber prüft vor jeder externen Korrektur oder künftigen Einreichung die konkrete menschliche Forschungsgrundlage, die belegbaren KI-Werkzeuge und betroffenen Arbeitsteile sowie die Verantwortung für Inhalt und Ergebnisse. Automatisierte Verifikation und Projektverantwortung ersetzen diese Prüfung nicht. Eine vorbereitete Offenlegung in der Quellvorlage ist kein Nachweis der Konformität bereits veröffentlichter Datensätze. Keine Einreichung oder externe Änderung ohne ausdrückliche Entscheidung.

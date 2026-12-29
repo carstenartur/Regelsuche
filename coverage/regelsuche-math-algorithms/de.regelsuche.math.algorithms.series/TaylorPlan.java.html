@@ -1,0 +1,307 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../../jacoco-resources/report.gif" type="image/gif"/><title>TaylorPlan.java</title><link rel="stylesheet" href="../../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../../index.html" class="el_report">Regelsuche Coverage</a> &gt; <a href="../index.html" class="el_bundle">regelsuche-math-algorithms</a> &gt; <a href="index.source.html" class="el_package">de.regelsuche.math.algorithms.series</a> &gt; <span class="el_source">TaylorPlan.java</span></div><h1>TaylorPlan.java</h1><pre class="source lang-java linenums">package de.regelsuche.math.algorithms.series;
+
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+
+/**
+ * Immutable plan for composition and formal inversion of centred square maps.
+ * Rows are outputs. Columns are ordinary Taylor coefficients (derivative divided
+ * by multi-index factorial), in graded descending lexicographic order.
+ * Translate input and output origins separately. No global cache.
+ */
+public final class TaylorPlan {
+    private final int variables;
+    private final int order;
+    private final int[][] powers;
+    private final int[] start;
+    private final int[][] pairs;
+    private final int[] degrees;
+    private final int[][] offsets;
+    private final int[] left;
+    private final int[] right;
+
+    /** Dense workspace is quadratic in the number of coefficients. */
+<span class="fc" id="L27">    public TaylorPlan(int variables, int order) {</span>
+<span class="pc bpc" id="L28" title="3 of 8 branches missed.">        if (variables &lt; 1 || variables &gt; 32 || order &lt; 1 || order &gt; 64) {</span>
+<span class="fc" id="L29">            throw new IllegalArgumentException(&quot;Expected 1..32 variables and order 1..64&quot;);</span>
+        }
+<span class="fc" id="L31">        int count = 1;</span>
+<span class="fc bfc" id="L32" title="All 2 branches covered.">        for (int k = 1; k &lt;= order; k++) {</span>
+<span class="fc" id="L33">            count = count * (variables + k) / k;</span>
+<span class="fc bfc" id="L34" title="All 2 branches covered.">            if (count &gt; 2048) {</span>
+<span class="fc" id="L35">                throw new IllegalArgumentException(&quot;Dense plan exceeds 2048 coefficients&quot;);</span>
+            }
+        }
+<span class="fc" id="L38">        this.variables = variables;</span>
+<span class="fc" id="L39">        this.order = order;</span>
+<span class="fc" id="L40">        start = new int[order + 2];</span>
+<span class="fc" id="L41">        List&lt;int[]&gt; indices = new ArrayList&lt;&gt;(count);</span>
+<span class="fc bfc" id="L42" title="All 2 branches covered.">        for (int k = 0; k &lt;= order; k++) {</span>
+<span class="fc" id="L43">            start[k] = indices.size();</span>
+<span class="fc" id="L44">            enumerate(indices, new int[variables], 0, k);</span>
+        }
+<span class="fc" id="L46">        start[order + 1] = count;</span>
+<span class="fc" id="L47">        powers = indices.toArray(int[][]::new);</span>
+<span class="fc" id="L48">        degrees = new int[count];</span>
+<span class="fc" id="L49">        offsets = new int[count][];</span>
+<span class="fc" id="L50">        left = new int[count];</span>
+<span class="fc" id="L51">        right = new int[count];</span>
+<span class="fc" id="L52">        pairs = new int[count][];</span>
+<span class="fc" id="L53">        compile();</span>
+<span class="fc" id="L54">    }</span>
+
+    private static void enumerate(List&lt;int[]&gt; indices, int[] p, int i, int degree) {
+<span class="fc bfc" id="L57" title="All 2 branches covered.">        if (i == p.length - 1) {</span>
+<span class="fc" id="L58">            p[i] = degree;</span>
+<span class="fc" id="L59">            indices.add(p.clone());</span>
+<span class="fc" id="L60">            return;</span>
+        }
+<span class="fc bfc" id="L62" title="All 2 branches covered.">        for (int k = degree; k &gt;= 0; k--) {</span>
+<span class="fc" id="L63">            p[i] = k;</span>
+<span class="fc" id="L64">            enumerate(indices, p, i + 1, degree - k);</span>
+        }
+<span class="fc" id="L66">    }</span>
+
+<span class="fc" id="L68">    private record Key(int[] powers) {</span>
+<span class="fc" id="L69">        @Override public int hashCode() { return Arrays.hashCode(powers); }</span>
+        @Override public boolean equals(Object obj) {
+<span class="pc bpc" id="L71" title="2 of 4 branches missed.">            return obj instanceof Key other &amp;&amp; Arrays.equals(powers, other.powers);</span>
+        }
+    }
+
+    private void compile() {
+<span class="fc" id="L76">        Map&lt;Key, Integer&gt; index = new HashMap&lt;&gt;();</span>
+<span class="fc bfc" id="L77" title="All 2 branches covered.">        for (int i = 0; i &lt; size(); i++) {</span>
+<span class="fc" id="L78">            index.put(new Key(powers[i]), i);</span>
+        }
+<span class="fc" id="L80">        int[] buffer = new int[2 * size()];</span>
+<span class="fc" id="L81">        int[] remainder = new int[variables];</span>
+<span class="fc" id="L82">        Key key = new Key(remainder);</span>
+<span class="fc" id="L83">        Arrays.fill(degrees, 1, start[2], 1);</span>
+<span class="fc bfc" id="L84" title="All 2 branches covered.">        for (int degree = 2; degree &lt;= order; degree++) {</span>
+<span class="fc" id="L85">            int split = cheapestSplit(degree);</span>
+<span class="fc bfc" id="L86" title="All 2 branches covered.">            for (int m = start[degree]; m &lt; start[degree + 1]; m++) {</span>
+<span class="fc" id="L87">                degrees[m] = degree;</span>
+<span class="fc" id="L88">                offsets[m] = new int[degree + 1];</span>
+<span class="fc" id="L89">                int n = 0;</span>
+<span class="fc bfc" id="L90" title="All 2 branches covered.">                for (int k = 1; k &lt; degree; k++) {</span>
+<span class="fc" id="L91">                    offsets[m][k] = n;</span>
+<span class="fc bfc" id="L92" title="All 2 branches covered.">                    for (int i = start[k]; i &lt; start[k + 1]; i++) {</span>
+<span class="fc bfc" id="L93" title="All 2 branches covered.">                        if (difference(powers[m], powers[i], remainder)) {</span>
+<span class="fc" id="L94">                            int j = index.get(key);</span>
+<span class="fc" id="L95">                            buffer[n++] = i;</span>
+<span class="fc" id="L96">                            buffer[n++] = j;</span>
+<span class="fc bfc" id="L97" title="All 4 branches covered.">                            if (k == split &amp;&amp; left[m] == 0) {</span>
+<span class="fc" id="L98">                                left[m] = i;</span>
+<span class="fc" id="L99">                                right[m] = j;</span>
+                            }
+                        }
+                    }
+                }
+<span class="fc" id="L104">                offsets[m][degree] = n;</span>
+<span class="fc" id="L105">                pairs[m] = Arrays.copyOf(buffer, n);</span>
+            }
+        }
+<span class="fc" id="L108">    }</span>
+
+    // All lower monomials already exist. For a split a+b=d the two factors
+    // start at orders a and b. Count only pairs surviving truncation.
+    private int cheapestSplit(int degree) {
+<span class="fc" id="L113">        long best = Long.MAX_VALUE;</span>
+<span class="fc" id="L114">        int split = 1;</span>
+<span class="fc bfc" id="L115" title="All 2 branches covered.">        for (int a = 1; a &lt;= degree / 2; a++) {</span>
+<span class="fc" id="L116">            int b = degree - a;</span>
+<span class="fc" id="L117">            long cost = 0;</span>
+<span class="fc bfc" id="L118" title="All 2 branches covered.">            for (int i = a; i &lt;= order - b; i++) {</span>
+<span class="fc" id="L119">                cost += (long) (start[i + 1] - start[i]) * (start[order - i + 1] - start[b]);</span>
+            }
+<span class="fc bfc" id="L121" title="All 2 branches covered.">            if (cost &lt; best) {</span>
+<span class="fc" id="L122">                best = cost;</span>
+<span class="fc" id="L123">                split = a;</span>
+            }
+        }
+<span class="fc" id="L126">        return split;</span>
+    }
+
+    private static boolean difference(int[] a, int[] b, int[] result) {
+<span class="fc bfc" id="L130" title="All 2 branches covered.">        for (int i = 0; i &lt; a.length; i++) {</span>
+<span class="fc" id="L131">            result[i] = a[i] - b[i];</span>
+<span class="fc bfc" id="L132" title="All 2 branches covered.">            if (result[i] &lt; 0) {</span>
+<span class="fc" id="L133">                return false;</span>
+            }
+        }
+<span class="fc" id="L136">        return true;</span>
+    }
+
+<span class="fc" id="L139">    public int size() { return powers.length; }</span>
+<span class="fc" id="L140">    public int[] exponents(int column) { return powers[column].clone(); }</span>
+
+    /** Returns outer(inner(x)), discarding all terms above the plan order. */
+    public double[][] compose(double[][] outer, double[][] inner) {
+<span class="fc" id="L144">        check(inner);</span>
+<span class="fc" id="L145">        return evaluate(outer, inner, workspace());</span>
+    }
+
+    /** Inverts a map with nonsingular linear part, using partial pivoting.
+     * Callers should check residuals for poorly conditioned maps. */
+    public double[][] invert(double[][] map) {
+<span class="fc" id="L151">        return workspace().invert(map);</span>
+    }
+
+    /** One reusable scratch area per caller. Never share across concurrent calls. */
+    public Workspace workspace() {
+<span class="fc" id="L156">        return new Workspace();</span>
+    }
+
+    public final class Workspace {
+<span class="fc" id="L160">        private final double[][] products = new double[size()][];</span>
+
+<span class="fc" id="L162">        private Workspace() {</span>
+<span class="fc bfc" id="L163" title="All 2 branches covered.">            for (int i = start[2]; i &lt; size(); i++) {</span>
+<span class="fc" id="L164">                products[i] = new double[size()];</span>
+            }
+<span class="fc" id="L166">        }</span>
+
+        /** Each result is independent of this workspace and of later calls. */
+        public double[][] invert(double[][] map) {
+            try {
+<span class="fc" id="L171">                return evaluate(map, null, this);</span>
+            } finally {
+<span class="fc" id="L173">                Arrays.fill(products, 1, start[2], null);</span>
+            }
+        }
+    }
+
+    private double[][] evaluate(double[][] outer, double[][] inner, Workspace scratch) {
+<span class="fc" id="L179">        check(outer);</span>
+<span class="fc bfc" id="L180" title="All 2 branches covered.">        boolean inverse = inner == null;</span>
+<span class="fc" id="L181">        double[][] result = new double[variables][size()];</span>
+<span class="fc bfc" id="L182" title="All 2 branches covered.">        double[][] linear = inverse ? inverseLinear(outer) : outer;</span>
+<span class="fc" id="L183">        double[][] products = scratch.products;</span>
+<span class="fc bfc" id="L184" title="All 2 branches covered.">        for (int i = 0; i &lt; variables; i++) {</span>
+<span class="fc bfc" id="L185" title="All 2 branches covered.">            products[i + 1] = inverse ? result[i] : inner[i];</span>
+<span class="fc bfc" id="L186" title="All 2 branches covered.">            if (inverse) {</span>
+<span class="fc" id="L187">                System.arraycopy(linear[i], 0, result[i], 1, variables);</span>
+            }
+        }
+<span class="fc" id="L190">        double[] rhs = new double[variables];</span>
+<span class="fc bfc" id="L191" title="All 4 branches covered.">        for (int k = inverse ? 2 : 1; k &lt;= order; k++) {</span>
+<span class="fc bfc" id="L192" title="All 2 branches covered.">            for (int c = start[k]; c &lt; start[k + 1]; c++) {</span>
+<span class="fc" id="L193">                fillProducts(products, k, c);</span>
+<span class="fc bfc" id="L194" title="All 2 branches covered.">                if (inverse) {</span>
+<span class="fc" id="L195">                    residual(outer, products, c, start[k + 1], rhs);</span>
+<span class="fc" id="L196">                    applyInverse(linear, rhs, result, c);</span>
+                } else {
+<span class="fc" id="L198">                    composeColumn(outer, products, c, start[k + 1], result);</span>
+                }
+            }
+        }
+<span class="fc" id="L202">        check(result);</span>
+<span class="fc" id="L203">        return result;</span>
+    }
+
+    private void fillProducts(double[][] products, int k, int c) {
+        // Both factors have zero constant, so only completed orders
+        // below k are read. Each monomial is shared across all rows.
+<span class="fc bfc" id="L209" title="All 2 branches covered.">        for (int m = start[2]; m &lt; start[k + 1]; m++) {</span>
+<span class="fc" id="L210">            int a = left[m];</span>
+<span class="fc" id="L211">            int b = right[m];</span>
+<span class="fc" id="L212">            products[m][c] = convolution(products[a], products[b], pairs[c],</span>
+                    offsets[c][degrees[a]], offsets[c][k - degrees[b] + 1]);
+        }
+<span class="fc" id="L215">    }</span>
+
+    private void residual(double[][] outer, double[][] products, int c, int end, double[] rhs) {
+<span class="fc bfc" id="L218" title="All 2 branches covered.">        for (int i = 0; i &lt; variables; i++) {</span>
+<span class="fc" id="L219">            rhs[i] = -coefficient(outer[i], products, c, start[2], end);</span>
+        }
+<span class="fc" id="L221">    }</span>
+
+    private void composeColumn(double[][] outer, double[][] products, int c, int end, double[][] result) {
+<span class="fc bfc" id="L224" title="All 2 branches covered.">        for (int i = 0; i &lt; variables; i++) {</span>
+<span class="fc" id="L225">            result[i][c] = coefficient(outer[i], products, c, 1, end);</span>
+        }
+<span class="fc" id="L227">    }</span>
+
+    private static double coefficient(double[] row, double[][] products, int c, int from, int to) {
+<span class="fc" id="L230">        double sum = 0;</span>
+<span class="fc bfc" id="L231" title="All 2 branches covered.">        for (int j = from; j &lt; to; j++) {</span>
+<span class="fc" id="L232">            sum += row[j] * products[j][c];</span>
+        }
+<span class="fc" id="L234">        return sum;</span>
+    }
+
+    private void applyInverse(double[][] linear, double[] rhs, double[][] result, int c) {
+<span class="fc bfc" id="L238" title="All 2 branches covered.">        for (int i = 0; i &lt; variables; i++) {</span>
+<span class="fc bfc" id="L239" title="All 2 branches covered.">            for (int j = 0; j &lt; variables; j++) {</span>
+<span class="fc" id="L240">                result[i][c] += linear[i][j] * rhs[j];</span>
+            }
+        }
+<span class="fc" id="L243">    }</span>
+
+    private static double convolution(double[] a, double[] b, int[] terms, int from, int to) {
+<span class="fc" id="L246">        double sum = 0;</span>
+<span class="fc bfc" id="L247" title="All 2 branches covered.">        for (int i = from; i &lt; to; i += 2) {</span>
+<span class="fc" id="L248">            sum += a[terms[i]] * b[terms[i + 1]];</span>
+        }
+<span class="fc" id="L250">        return sum;</span>
+    }
+
+    private void check(double[][] map) {
+<span class="fc bfc" id="L254" title="All 2 branches covered.">        if (map.length != variables) {</span>
+<span class="fc" id="L255">            throw new IllegalArgumentException(&quot;Wrong number of components&quot;);</span>
+        }
+<span class="fc bfc" id="L257" title="All 2 branches covered.">        for (double[] row : map) {</span>
+<span class="fc bfc" id="L258" title="All 4 branches covered.">            if (row.length != size() || row[0] != 0) {</span>
+<span class="fc" id="L259">                throw new IllegalArgumentException(&quot;Expected centred map of matching order&quot;);</span>
+            }
+<span class="fc bfc" id="L261" title="All 2 branches covered.">            for (double value : row) {</span>
+<span class="fc bfc" id="L262" title="All 2 branches covered.">                if (!Double.isFinite(value)) {</span>
+<span class="fc" id="L263">                    throw new ArithmeticException(&quot;Non-finite coefficient&quot;);</span>
+                }
+            }
+        }
+<span class="fc" id="L267">    }</span>
+
+    private double[][] inverseLinear(double[][] map) {
+<span class="fc" id="L270">        double[][] a = new double[variables][2 * variables];</span>
+<span class="fc bfc" id="L271" title="All 2 branches covered.">        for (int i = 0; i &lt; variables; i++) {</span>
+<span class="fc" id="L272">            System.arraycopy(map[i], 1, a[i], 0, variables);</span>
+<span class="fc" id="L273">            a[i][variables + i] = 1;</span>
+        }
+<span class="fc bfc" id="L275" title="All 2 branches covered.">        for (int k = 0; k &lt; variables; k++) {</span>
+<span class="fc" id="L276">            int pivot = k;</span>
+<span class="fc bfc" id="L277" title="All 2 branches covered.">            for (int i = k + 1; i &lt; variables; i++) {</span>
+<span class="fc bfc" id="L278" title="All 2 branches covered.">                if (Math.abs(a[i][k]) &gt; Math.abs(a[pivot][k])) {</span>
+<span class="fc" id="L279">                    pivot = i;</span>
+                }
+            }
+<span class="fc" id="L282">            double[] row = a[pivot];</span>
+<span class="fc" id="L283">            a[pivot] = a[k];</span>
+<span class="fc" id="L284">            a[k] = row;</span>
+<span class="fc" id="L285">            double scale = row[k];</span>
+<span class="fc bfc" id="L286" title="All 2 branches covered.">            if (scale == 0) {</span>
+<span class="fc" id="L287">                throw new ArithmeticException(&quot;Singular linear part&quot;);</span>
+            }
+<span class="fc bfc" id="L289" title="All 2 branches covered.">            for (int j = k; j &lt; row.length; j++) {</span>
+<span class="fc" id="L290">                row[j] /= scale;</span>
+            }
+<span class="fc bfc" id="L292" title="All 2 branches covered.">            for (int i = 0; i &lt; variables; i++) {</span>
+<span class="fc bfc" id="L293" title="All 2 branches covered.">                if (i != k) {</span>
+<span class="fc" id="L294">                    double factor = a[i][k];</span>
+<span class="fc bfc" id="L295" title="All 2 branches covered.">                    for (int j = k; j &lt; row.length; j++) {</span>
+<span class="fc" id="L296">                        a[i][j] -= factor * row[j];</span>
+                    }
+                }
+            }
+        }
+<span class="fc bfc" id="L301" title="All 2 branches covered.">        for (int i = 0; i &lt; variables; i++) {</span>
+<span class="fc" id="L302">            a[i] = Arrays.copyOfRange(a[i], variables, 2 * variables);</span>
+        }
+<span class="fc" id="L304">        return a;</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

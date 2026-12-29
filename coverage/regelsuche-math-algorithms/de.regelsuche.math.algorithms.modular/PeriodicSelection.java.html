@@ -1,0 +1,202 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../../jacoco-resources/report.gif" type="image/gif"/><title>PeriodicSelection.java</title><link rel="stylesheet" href="../../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../../index.html" class="el_report">Regelsuche Coverage</a> &gt; <a href="../index.html" class="el_bundle">regelsuche-math-algorithms</a> &gt; <a href="index.source.html" class="el_package">de.regelsuche.math.algorithms.modular</a> &gt; <span class="el_source">PeriodicSelection.java</span></div><h1>PeriodicSelection.java</h1><pre class="source lang-java linenums">package de.regelsuche.math.algorithms.modular;
+
+import de.regelsuche.math.algorithms.certificates.CertificateWork;
+import de.regelsuche.math.algorithms.iteration.IterationLimits;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
+import java.util.Objects;
+import java.util.function.BooleanSupplier;
+
+/**
+ * Place strictly increasing integer positions in [0, maximum]. Every listed period
+ * must have a residue absent from the selection. A separation at lag j constrains
+ * every pair of ranks i, i+j. Neither primality nor coprimality is required.
+ *
+ * &lt;p&gt;For fixed omissions, greedy propagation gives the componentwise earliest
+ * placement. A violated period branches over its possible missing residues.
+ * Branches undo changes to a shared array of blocking multiplicities. Search
+ * is complete, potentially exponential, and never reports exhaustion as absence.
+ */
+public final class PeriodicSelection {
+    private PeriodicSelection() {}
+
+    public record Separation(int lag, int distance) {
+<span class="fc" id="L25">        public Separation {</span>
+<span class="pc bpc" id="L26" title="1 of 4 branches missed.">            if (lag &lt; 1 || distance &lt; 0) throw new IllegalArgumentException(&quot;BAD_SEPARATION&quot;);</span>
+<span class="fc" id="L27">        }</span>
+    }
+
+    /** With anchorZero the first selected position has to be zero. */
+    public record Request(int count, int maximum, boolean anchorZero,
+            List&lt;Integer&gt; periods, List&lt;Separation&gt; separations) {
+<span class="fc" id="L33">        public Request {</span>
+<span class="pc bpc" id="L34" title="2 of 4 branches missed.">            if (count &lt; 1 || maximum &lt; 0) throw new IllegalArgumentException(&quot;BAD_SELECTION_RANGE&quot;);</span>
+<span class="fc" id="L35">            periods = List.copyOf(periods);</span>
+<span class="fc" id="L36">            separations = List.copyOf(separations);</span>
+<span class="fc bfc" id="L37" title="All 4 branches covered.">            for (int p : periods) if (p &lt; 1) throw new IllegalArgumentException(&quot;BAD_PERIOD&quot;);</span>
+<span class="fc" id="L38">        }</span>
+    }
+
+<span class="fc" id="L41">    public enum Status { FOUND, IMPOSSIBLE, UNAVAILABLE }</span>
+
+    public record Result(Status status, List&lt;Integer&gt; positions, String reason, long work) {
+<span class="fc" id="L44">        public Result {</span>
+<span class="fc" id="L45">            Objects.requireNonNull(status);</span>
+<span class="fc" id="L46">            Objects.requireNonNull(reason);</span>
+<span class="fc" id="L47">            positions = List.copyOf(positions);</span>
+<span class="pc bpc" id="L48" title="2 of 6 branches missed.">            if ((status == Status.FOUND) == positions.isEmpty() || work &lt; 0)</span>
+<span class="nc" id="L49">                throw new IllegalArgumentException(&quot;BAD_SELECTION_RESULT&quot;);</span>
+<span class="fc" id="L50">        }</span>
+    }
+
+    public static Result search(Request request, IterationLimits limits, BooleanSupplier cancel) {
+<span class="fc" id="L54">        Objects.requireNonNull(request);</span>
+<span class="fc" id="L55">        var work = new CertificateWork(limits, cancel);</span>
+        try {
+<span class="fc" id="L57">            work.charge(1);</span>
+<span class="fc bfc" id="L58" title="All 2 branches covered.">            if (request.count() &gt; (long) request.maximum() + 1)</span>
+<span class="fc" id="L59">                return new Result(Status.IMPOSSIBLE, List.of(), &quot;&quot;, work.used());</span>
+<span class="fc" id="L60">            work.cells(cells(request));</span>
+<span class="fc" id="L61">            var engine = new Engine(request, work);</span>
+<span class="fc bfc" id="L62" title="All 2 branches covered.">            if (!engine.find()) {</span>
+<span class="fc" id="L63">                work.charge(0);</span>
+<span class="fc" id="L64">                return new Result(Status.IMPOSSIBLE, List.of(), &quot;&quot;, work.used());</span>
+            }
+<span class="fc" id="L66">            List&lt;Integer&gt; points = new ArrayList&lt;&gt;(request.count());</span>
+<span class="fc bfc" id="L67" title="All 2 branches covered.">            for (int x : engine.points) points.add(x);</span>
+<span class="pc bpc" id="L68" title="1 of 2 branches missed.">            if (!valid(request, points, work)) throw new IllegalStateException(&quot;SELECTION_REPLAY&quot;);</span>
+<span class="fc" id="L69">            work.charge(0);</span>
+<span class="fc" id="L70">            return new Result(Status.FOUND, points, &quot;&quot;, work.used());</span>
+<span class="fc" id="L71">        } catch (CertificateWork.Stop stop) {</span>
+<span class="fc" id="L72">            return new Result(Status.UNAVAILABLE, List.of(), stop.getMessage(), work.used());</span>
+        }
+    }
+
+    /** Check the source constraints directly. False also covers insufficient verifier budget. */
+    public static boolean verify(Request request, List&lt;Integer&gt; positions,
+            IterationLimits limits, BooleanSupplier cancel) {
+<span class="fc" id="L79">        var work = new CertificateWork(limits, cancel);</span>
+        try {
+<span class="pc bpc" id="L81" title="1 of 2 branches missed.">            if (positions.size() != request.count()) return false;</span>
+<span class="fc" id="L82">            work.cells(3L * request.count());</span>
+<span class="fc" id="L83">            var copy = new ArrayList&lt;&gt;(positions);</span>
+<span class="pc bpc" id="L84" title="1 of 2 branches missed.">            if (copy.contains(null)) return false;</span>
+<span class="fc" id="L85">            boolean ok = valid(request, copy, work);</span>
+<span class="fc" id="L86">            work.charge(0);</span>
+<span class="fc" id="L87">            return ok;</span>
+<span class="fc" id="L88">        } catch (CertificateWork.Stop stop) {</span>
+<span class="fc" id="L89">            return false;</span>
+        }
+    }
+
+    private static long cells(Request q) {
+<span class="fc" id="L94">        return 1L + q.maximum() + 5L * q.count() + 2L * q.periods().size();</span>
+    }
+
+    private static boolean valid(Request q, List&lt;Integer&gt; a, CertificateWork w) {
+<span class="fc" id="L98">        w.charge(a.size());</span>
+<span class="pc bpc" id="L99" title="1 of 4 branches missed.">        if (q.anchorZero() &amp;&amp; a.getFirst() != 0) return false;</span>
+<span class="fc" id="L100">        int previous = -1;</span>
+<span class="fc bfc" id="L101" title="All 2 branches covered.">        for (int x : a) {</span>
+<span class="pc bpc" id="L102" title="2 of 4 branches missed.">            if (x &lt;= previous || x &gt; q.maximum()) return false;</span>
+<span class="fc" id="L103">            previous = x;</span>
+<span class="fc" id="L104">        }</span>
+<span class="fc bfc" id="L105" title="All 2 branches covered.">        for (Separation s : q.separations()) {</span>
+<span class="fc" id="L106">            w.charge(1L + Math.max(0, a.size() - s.lag()));</span>
+<span class="fc bfc" id="L107" title="All 2 branches covered.">            for (int i = s.lag(); i &lt; a.size(); i++)</span>
+<span class="fc bfc" id="L108" title="All 2 branches covered.">                if (a.get(i) - a.get(i - s.lag()) &lt; s.distance()) return false;</span>
+<span class="fc" id="L109">        }</span>
+<span class="fc" id="L110">        boolean[] used = new boolean[a.size()];</span>
+<span class="fc bfc" id="L111" title="All 2 branches covered.">        for (int p : q.periods()) {</span>
+<span class="fc" id="L112">            w.charge(1);</span>
+<span class="fc bfc" id="L113" title="All 2 branches covered.">            if (p &gt; a.size()) continue;</span>
+<span class="fc" id="L114">            w.charge((long) p + a.size());</span>
+<span class="fc" id="L115">            Arrays.fill(used, 0, p, false);</span>
+<span class="fc" id="L116">            int distinct = 0;</span>
+<span class="fc bfc" id="L117" title="All 4 branches covered.">            for (int x : a) if (!used[x % p]) {</span>
+<span class="fc" id="L118">                used[x % p] = true;</span>
+<span class="fc" id="L119">                distinct++;</span>
+            }
+<span class="fc bfc" id="L121" title="All 2 branches covered.">            if (distinct == p) return false;</span>
+<span class="fc" id="L122">        }</span>
+<span class="fc" id="L123">        return true;</span>
+    }
+
+    private static final class Engine {
+        private final Request q;
+        private final CertificateWork w;
+        private final int[] bans, points, modulus, residue;
+        private final boolean[] occupied;
+
+<span class="fc" id="L132">        Engine(Request q, CertificateWork w) {</span>
+<span class="fc" id="L133">            this.q = q;</span>
+<span class="fc" id="L134">            this.w = w;</span>
+<span class="fc" id="L135">            w.charge(cells(q));</span>
+<span class="fc" id="L136">            bans = new int[q.maximum() + 1];</span>
+<span class="fc" id="L137">            points = new int[q.count()];</span>
+<span class="fc" id="L138">            occupied = new boolean[q.count()];</span>
+<span class="fc" id="L139">            modulus = new int[q.periods().size()];</span>
+<span class="fc" id="L140">            residue = new int[q.periods().size()];</span>
+<span class="fc" id="L141">        }</span>
+
+        boolean find() {
+<span class="fc" id="L144">            int depth = 0;</span>
+            while (true) {
+<span class="fc bfc" id="L146" title="All 2 branches covered.">                if (place()) {</span>
+<span class="fc" id="L147">                    int p = violation();</span>
+<span class="fc bfc" id="L148" title="All 2 branches covered.">                    if (p == 0) return true;</span>
+<span class="fc" id="L149">                    modulus[depth] = p;</span>
+<span class="fc" id="L150">                    residue[depth++] = -1;</span>
+                }
+<span class="fc bfc" id="L152" title="All 2 branches covered.">                while (depth &gt; 0) {</span>
+<span class="fc" id="L153">                    int d = depth - 1;</span>
+<span class="fc bfc" id="L154" title="All 2 branches covered.">                    if (residue[d] &gt;= 0) change(modulus[d], residue[d], -1);</span>
+<span class="fc bfc" id="L155" title="All 2 branches covered.">                    if (++residue[d] &lt; modulus[d]) {</span>
+<span class="fc" id="L156">                        change(modulus[d], residue[d], 1);</span>
+<span class="fc" id="L157">                        break;</span>
+                    }
+<span class="fc" id="L159">                    depth--;</span>
+<span class="fc" id="L160">                }</span>
+<span class="fc bfc" id="L161" title="All 2 branches covered.">                if (depth == 0) return false;</span>
+            }
+        }
+
+        private boolean place() {
+<span class="fc bfc" id="L166" title="All 2 branches covered.">            for (int i = 0; i &lt; points.length; i++) {</span>
+<span class="fc" id="L167">                w.charge(1L + q.separations().size());</span>
+<span class="fc bfc" id="L168" title="All 2 branches covered.">                long x = i == 0 ? 0 : points[i-1] + 1L;</span>
+<span class="fc bfc" id="L169" title="All 4 branches covered.">                for (Separation s : q.separations()) if (s.lag() &lt;= i)</span>
+<span class="fc" id="L170">                    x = Math.max(x, (long) points[i-s.lag()] + s.distance());</span>
+<span class="fc bfc" id="L171" title="All 4 branches covered.">                while (x &lt;= q.maximum() &amp;&amp; bans[(int) x] != 0) {</span>
+<span class="fc" id="L172">                    w.charge(1);</span>
+<span class="fc" id="L173">                    x++;</span>
+                }
+<span class="fc bfc" id="L175" title="All 8 branches covered.">                if (x &gt; q.maximum() || (i == 0 &amp;&amp; q.anchorZero() &amp;&amp; x != 0)) return false;</span>
+<span class="fc" id="L176">                points[i] = (int) x;</span>
+            }
+<span class="fc" id="L178">            return true;</span>
+        }
+
+        private int violation() {
+<span class="fc bfc" id="L182" title="All 2 branches covered.">            for (int p : q.periods()) {</span>
+<span class="fc" id="L183">                w.charge(1);</span>
+<span class="fc bfc" id="L184" title="All 2 branches covered.">                if (p &gt; points.length) continue;</span>
+<span class="fc" id="L185">                w.charge((long) p + points.length);</span>
+<span class="fc" id="L186">                Arrays.fill(occupied, 0, p, false);</span>
+<span class="fc" id="L187">                int missing = p;</span>
+<span class="fc bfc" id="L188" title="All 4 branches covered.">                for (int x : points) if (!occupied[x % p]) {</span>
+<span class="fc" id="L189">                    occupied[x % p] = true;</span>
+<span class="fc bfc" id="L190" title="All 2 branches covered.">                    if (--missing == 0) return p;</span>
+                }
+<span class="fc" id="L192">            }</span>
+<span class="fc" id="L193">            return 0;</span>
+        }
+
+        private void change(int p, int r, int delta) {
+<span class="fc" id="L197">            w.charge(1L + q.maximum()/p);</span>
+<span class="fc bfc" id="L198" title="All 2 branches covered.">            for (int i = r; i &lt; bans.length; i += p) bans[i] += delta;</span>
+<span class="fc" id="L199">        }</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>
