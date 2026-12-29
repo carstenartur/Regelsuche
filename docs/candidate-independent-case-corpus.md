@@ -29,10 +29,10 @@ research/benchmarks/candidate-independent/
 The verification command is:
 
 ```bash
-./gradlew verifyCandidateIndependentCaseCorpus
+mvn -B -ntp -Pfull,web-workbench-image,autopilot-container verify
 ```
 
-It is part of `check` and `fullCheck`.
+The product job requires a full checkout. The offline worker receives a commit-only Git pack so that the original ancestry and source-blob checks remain mandatory.
 
 ## Frozen corpus
 
@@ -133,7 +133,7 @@ The corpus is source controlled, so this is a runtime and evidence boundary rath
 Reports are retained under:
 
 ```text
-build/reports/candidate-independent-corpus-freeze/
+regelsuche-quality-aggregate/target/reports/macro-protocols/candidate-independent-case-corpus.json
 ```
 
 ## Claim boundary
@@ -147,4 +147,4 @@ A green corpus-freeze check establishes only that concrete inputs and formation 
 - external novelty;
 - benchmark publication readiness.
 
-The next implementation step may add execution adapters, but it must consume these exact payloads and profiles without modifying them after observing outcomes.
+The execution adapters consume the frozen payloads and profiles unchanged.

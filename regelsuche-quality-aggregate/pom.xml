@@ -340,6 +340,31 @@
         </dependency>
       </dependencies>
     </profile>
+    <!-- The checkout product job has the full commit history needed by the frozen corpus. -->
+    <profile>
+      <id>web-workbench-image</id>
+      <build><plugins><plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-failsafe-plugin</artifactId>
+        <executions><execution>
+          <id>verify-app-macro-protocols</id>
+          <phase>integration-test</phase>
+          <goals><goal>integration-test</goal><goal>verify</goal></goals>
+          <configuration>
+            <test>de.regelsuche.quality.aggregate.MavenMacroEvidenceIT</test>
+            <summaryFile>${project.build.directory}/failsafe-reports/macro-summary.xml</summaryFile>
+            <skip>false</skip><skipTests>false</skipTests><skipITs>false</skipITs>
+            <failIfNoTests>true</failIfNoTests><failIfNoSpecifiedTests>true</failIfNoSpecifiedTests>
+            <forkedProcessTimeoutInSeconds>1200</forkedProcessTimeoutInSeconds>
+            <systemPropertyVariables>
+              <regelsuche.repositoryRoot>${maven.multiModuleProjectDirectory}</regelsuche.repositoryRoot>
+              <regelsuche.reactorStart>${maven.build.timestamp}</regelsuche.reactorStart>
+              <regelsuche.productVersion>${releaseVersion}</regelsuche.productVersion>
+            </systemPropertyVariables>
+          </configuration>
+        </execution></executions>
+      </plugin></plugins></build>
+    </profile>
     <!-- Opt-in only. A plain full verify, main and releases stay self-contained. -->
     <profile>
       <id>pr-evidence</id>

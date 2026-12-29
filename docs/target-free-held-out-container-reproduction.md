@@ -1,105 +1,88 @@
 # Target-free held-out container reproduction
 
-The target-free held-out matrix is reproduced as three independent executions
-bound to one exact repository revision:
+## Reproduce the matrix
 
-1. checkout JVM run A;
-2. checkout JVM run B;
-3. an offline run in a digest-pinned Linux container.
-
-All three runs must emit exactly these canonical files:
-
-```text
-target-free-held-out-plan.json
-target-free-held-out-candidate-freeze.json
-target-free-held-out-post-freeze-qualification.json
-```
-
-The Java verifier rebuilds the plan from the pinned preregistration. It checks
-the freeze against the plan's input hashes, row identities, configured work and
-derived matched-work groups. It also checks the qualification's resource
-identity and links each qualification row and candidate back to the frozen work
-ledger, candidate set and lineage. Three identical copies of a canonically
-rehashed mismatch fail these checks.
-
-Missing or additional files, symlinks, malformed or non-canonical artifacts,
-premature qualification disclosure, invalid image identity and byte drift also
-cause rejection. Proof and capability assessment execute in the matrix runner.
-The reproduction verifier checks their evidence bindings.
-
-## Reproduction command
-
-Run the complete gate from a checkout with Docker available:
+Use a clean Git checkout, JDK 25, Maven and Docker with Linux AMD64 support.
+Run the discovery verification from the repository root.
 
 ```bash
-./gradlew --no-configuration-cache \
-  verifyTargetFreeHeldOutContainerReproduction
+mvn --batch-mode --no-transfer-progress -Pweb-workbench-image \
+  -pl regelsuche-discovery -am verify
 ```
 
-The task is also part of `fullCheck` and therefore the authoritative `ciCheck`
-lifecycle. The focused Java/JUnit contract is available through either build
-surface:
+The Maven product job activates `web-workbench-image` on a full checkout.
+In that profile, `regelsuche-discovery` binds `MavenHeldOutReproductionIT`
+to Failsafe's `integration-test` and `verify` goals. Missing tests or a failed
+comparison fail verification. The separate Git-free source archive job runs
+the verifier unit tests and has no authority to produce a new container
+receipt.
+
+For focused verifier and build contract tests without Docker, use the test
+phase.
 
 ```bash
-./gradlew --no-configuration-cache \
-  :regelsuche-discovery:test \
-  --tests '*TargetFreeHeldOutContainerReproductionVerifierTest'
-
-mvn -pl regelsuche-discovery \
-  -Dtest=TargetFreeHeldOutContainerReproductionVerifierTest test
+mvn -pl maven-build-contract,regelsuche-discovery -am \
+  -Dtest=MavenParallelHeldOutVerifierOwnershipContractTest,MavenHeldOutReceiptTest,HeldOutRunSeparationTest,TargetFreeHeldOutContainerReproductionVerifierTest \
+  test
 ```
 
-No new host-side Python, Node or shell verification semantics are introduced.
+## Evidence
 
-The generated evidence is written below:
+The integration test removes stale evidence from
+`regelsuche-discovery/target/reports/held-out-reproduction-v2/`. It starts two
+separate checkout JVMs and a third JVM in a network-disabled Linux container.
+Each of `host-a/`, `host-b/` and `container/` must contain exactly three files.
 
-```text
-build/reports/target-free-held-out-container-reproduction/
-  host-a/
-  host-b/
-  container/
-  container-image-id.txt
-  reproduction-manifest.json
-```
+- `target-free-held-out-plan.json` records the preregistered matrix.
+- `target-free-held-out-candidate-freeze.json` freezes candidates, lineages
+  and work before qualification.
+- `target-free-held-out-post-freeze-qualification.json` records qualification
+  of the frozen candidates.
+
+These artifacts retain their canonical v1 formats. The verifier reconstructs
+the plan from the pinned preregistration. It checks row identities, input
+hashes, configured work, matched-work groups and the qualification resource.
+Each qualification row must refer back to the frozen candidate set, lineage
+and work ledger. Copying an invalid, rehashed artifact into all three runs
+still fails. The verifier rejects shared files, symlinks, extra files,
+non-canonical encodings, premature disclosure and byte drift.
+
+A successful run leaves `container-image-id.txt` and
+`reproduction-manifest.json` in the report directory. The manifest binds
+the commit, six cases, four policies, six checkpoints, 144 rows, each
+artifact's byte length and SHA-256, the common artifact-set hash and both
+byte comparisons. Its content hash and the exact
+[v2 schema](schemas/regelsuche-target-free-held-out-container-reproduction-v2.schema.json)
+are checked alongside the environment and image identities. The verifier
+validates the generated document offline and reads back the mandatory
+manifest byte for byte.
 
 ## Container identity and isolation
 
-`Dockerfile.target-free-held-out-reproduction` starts from the exact base image:
+The checkout commit must agree with `REGELSUCHE_AUTHORITY_GITHUB_SHA` when
+set. The build context contains a Git archive of that commit and the pinned
+[v5 Maven Dockerfile](../reproduction/environments/v5/Dockerfile.reproduction).
+Its [environment descriptor](../reproduction/environments/v5/environment.json)
+pins the Temurin base image digest, Dockerfile digest and Maven 3.10.2
+distribution checksum. Only dependency resolution during the image build
+requires network access.
 
-```text
-eclipse-temurin:25.0.3_9-jdk-noble@sha256:3eb81ed94d8c1a34422f19f8188548bdf02cae69c91d0328afdbb7abed90f617
-```
+The test reads the image ID emitted by `docker build --iidfile` and checks
+the actual image ID, platform, user and revision label. It creates a
+container by that ID with `--pull never --network none` and UID 10001.
+The entry point runs `TargetFreeHeldOutMatrixRunner` directly from the
+packaged runtime dependencies. The test inspects the container before
+startup, checks the exit code, copies the fresh `/out` files and removes
+the container and its volume. The receipt must match the inspected image
+ID even after the run.
 
-The image build may resolve the versioned Gradle dependencies. The evaluated
-matrix run itself then uses Gradle offline mode, runs as the unprivileged user
-`reproducer` with UID 10001, and is started with Docker networking disabled.
-The receipt retains both the pinned base-image digest and the content-addressed
-local built-image ID.
+## Historical receipts
 
-The runner preserves the bind-mounted `/out` directory and clears only its
-contents before execution. This avoids relying on deletion of a mount point and
-keeps the same output contract for host and container runs.
-
-## Reproduction receipt
-
-The schema
-`regelsuche.target-free-held-out-container-reproduction/v1` and the matching
-immutable Java record model bind:
-
-- the repository revision;
-- the six cases, four policies, six checkpoints and 144 rows;
-- plan, candidate-freeze and post-freeze qualification identities;
-- exact artifact byte lengths and SHA-256 values;
-- the Dockerfile and base-image digests;
-- the built-image ID, platform and runtime network policy;
-- the Gradle-wrapper distribution checksum;
-- the common artifact-set hash of both host runs and the container run;
-- the host-repeat and host-versus-container byte-equality decisions;
-- the schema path, exact schema bytes and receipt content hash.
-
-The verifier reconstructs each existing Java artifact through its canonical
-codec, rather than trusting JSON field inspection alone. It then recomputes the
-complete receipt hash and rejects a non-canonical round trip.
+The [v1 receipt](schemas/regelsuche-target-free-held-out-container-reproduction-v1.schema.json)
+retains its original Gradle distribution checksum, frozen Dockerfile and
+base-image identity. Use the original commit to reproduce historical
+evidence. The Maven product job issues a separate
+`regelsuche.target-free-held-out-container-reproduction/v2` receipt.
 
 ## Claim boundary
 

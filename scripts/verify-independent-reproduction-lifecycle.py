@@ -571,6 +571,33 @@ def verify_receipt_version_dispatch(repository: Path, temporary: Path) -> None:
                 )
 
 
+def historical_dispatch_members(repository: Path) -> dict[str, bytes]:
+    """Synthetic v1–v4 reader checks only. Never overlay a real source archive."""
+    # Pinned Git bytes from the v4 predecessor named by the v5 descriptor.
+    # Only the URL and checksum pair below varies with the historical distribution.
+    base = Path("reproduction/environments/v4")
+    fixture = base / "wrapper-fixture"
+    expected = (
+        ("gradlew", fixture / "gradlew",
+         "sha256:a5a5c199ba02189ae8c46a334223371a20599d9c298ef65e7540ede4a3f72d59"),
+        ("gradle/wrapper/gradle-wrapper.jar", fixture / "gradle/wrapper/gradle-wrapper.jar",
+         repository_descriptor(repository, ARTIFACT_V4)["gradleWrapperJarSha256"]),
+        ("settings.gradle", base / "dispatch-fixture/settings.gradle.v4",
+         "sha256:4f0aede6b6e36d32fa8fc84f301bed1d98fe0d295d2775d0d1aa32a6a34265af"),
+    )
+    members = {}
+    for member, relative, digest in expected:
+        path = repository
+        for part in relative.parts:
+            path = path / part
+            require(not path.is_symlink(), f"symbolic link in historical dispatch fixture: {path}")
+        data = require_regular_file(path, "historical dispatch fixture member").read_bytes()
+        require("sha256:" + hashlib.sha256(data).hexdigest() == digest,
+                f"historical dispatch fixture bytes differ: {relative}")
+        members[member] = data
+    return members
+
+
 def verify_source_environment_dispatch(repository: Path, temporary: Path) -> None:
     """Exercise the real archive reader with isolated historical contract fixtures."""
     spec = importlib.util.spec_from_file_location(
@@ -585,8 +612,8 @@ def verify_source_environment_dispatch(repository: Path, temporary: Path) -> Non
         ("v3", "9.9.2", "971fcd7150ca4ba04852c0b2ca0d2d0ab9468e14b03473eab19528809914c76b"),
         ("v4", "9.9.3", "4f2135b741f272acc88c168a52202a0a63fceee0cd61ee753da79694cd2b1e4b"),
     )
+    dispatch_members = historical_dispatch_members(repository)
     common = (
-        "gradlew", "settings.gradle", "gradle/wrapper/gradle-wrapper.jar",
         "reproduction/Dockerfile.reproduction", "reproduction/reproduce.sh",
         "scripts/build-independent-reproduction-artifact.py",
         "scripts/verify-independent-reproduction.py",
@@ -596,6 +623,7 @@ def verify_source_environment_dispatch(repository: Path, temporary: Path) -> Non
         identity = f"regelsuche.independent-reproduction-artifact/{version}"
         manifest = {"schema": identity, "declaredEnvironment": {"gradleDistributionSha256": checksum}}
         members = {relative: (repository / relative).read_bytes() for relative in common}
+        members.update(dispatch_members)
         descriptor = None
         refs = {}
         if version != "v1":
