@@ -538,6 +538,37 @@ class MavenAiDisclosureContractTest {
     }
 
     @Test
+    void searchWindowAddendumRetainsEvidenceLimits() throws IOException {
+        Path root = repositoryRoot();
+        String path = "docs/research/search-windows-20261227/README.md";
+        String heading = "## Nachtrag zur Herkunft und Evidenzgrenze · 28. Dezember 2026";
+        String addendum = followupSection(Files.readString(root.resolve(path)), heading);
+        List<String> claims = List.of(
+            "ist in den geprüften öffentlichen Unterlagen nicht dokumentiert",
+            "Dieser Nachtrag selbst wurde mit generativer KI erstellt",
+            "keine unabhängige menschliche Begutachtung",
+            "weder die Gleichheit des tatsächlichen Rechenverbrauchs noch einen vollständigen Replay",
+            "Die vertraulichen Versuchsdaten und Einzelvorhersagen wurden nicht eingesehen",
+            "Die numerischen Verluste des ursprünglichen Berichts bleiben ausdrücklich bestehen",
+            "Der ursprüngliche Bericht und sämtliche CSV-Messwerte bleiben unverändert");
+        verify(Files.readString(root.resolve(POLICY)), POLICY,
+            "research/search-windows-20261227/README.md#nachtrag-zur-herkunft-und-evidenzgrenze--28-dezember-2026", List.of());
+        verify(addendum, path, "../../ai-use.md", claims);
+        verify(addendum, path, "https://github.com/carstenartur/Regelsuche/pull/1813", List.of());
+        verify(addendum, path, "https://github.com/carstenartur/Regelsuche/actions/runs/52318216004", List.of());
+        verify(addendum, path,
+            "https://github.com/carstenartur/Regelsuche/blob/cea908b853b36757c88caaa66f410faaa1405e77/docs/research/search-windows-20261227/README.md", List.of());
+        verify(addendum, path,
+            "https://github.com/carstenartur/Regelsuche/blob/cea908b853b36757c88caaa66f410faaa1405e77/docs/research/search-windows-20261227/comparison.csv", List.of());
+        assertThrows(AssertionError.class, () -> verify(
+            addendum.replace("keine unabhängige menschliche Begutachtung", ""),
+            path, "../../ai-use.md", claims));
+        assertThrows(AssertionError.class, () -> verify(
+            addendum.replace("ist in den geprüften öffentlichen Unterlagen nicht dokumentiert", ""),
+            path, "../../ai-use.md", claims));
+    }
+
+    @Test
     void recentBenchmarkAddendaRetainTaylorEvidenceLimits() throws IOException {
         Path root = repositoryRoot();
         String path = "research/benchmarks/hipparchus423/AI-PROVENANCE-2026-12-28.md";

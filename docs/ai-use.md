@@ -72,6 +72,7 @@ The [dated release-note AI provenance audit](research/release-ai-provenance-2026
 ## Dated benchmark provenance addenda / Datierte Herkunftsnachträge
 
 - [ERBench search-stage experiment (27 December 2026)](research/search-stages-20261227/README.md#nachtrag-zur-herkunft-und-evidenzgrenze--28-dezember-2026): artifact-specific attribution is undocumented; the addendum separates automated checks from independent review and records the existing CPU deadline evidence.
+- [ERBench protected search windows (27 December 2026)](research/search-windows-20261227/README.md#nachtrag-zur-herkunft-und-evidenzgrenze--28-dezember-2026): artifact-specific attribution is undocumented; the addendum checks the existing public aggregates without rerunning the benchmark and preserves the numerical-loss and CPU-budget limits.
 - [Taylor inversion experiment (28 December 2026)](../research/benchmarks/hipparchus423/AI-PROVENANCE-2026-12-28.md): recorded AI assistance, automated verification and resource-comparison limitations are distinguished from undocumented individual contributions and independent review.
 
 These pointers were prepared with generative AI assistance. They do not change the original measurements or establish independent review.
