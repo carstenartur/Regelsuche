@@ -20,6 +20,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.condition.EnabledIfSystemProperty;
 
 /** Fit every draw before opening any external test split; count a Synth task only if both splits pass. */
+@SuppressWarnings("deprecation") // Explicit compatibility check of the SDK entry points.
 class ScientificOutputPowerBenchmarkTest {
     @Test
     @EnabledIfSystemProperty(named = "scientificOutputPowerData", matches = ".+")

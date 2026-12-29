@@ -111,7 +111,7 @@ final class ExactObservedPolynomial {
         return true;
     }
 
-    private static ScientificFormula formula(ExactRational[] coefficients, int col) {
+    static ScientificFormula formula(ExactRational[] coefficients, int col) {
         var input = ScientificFormula.input(col);
         int degree = coefficients.length - 1;
         var value = fraction(coefficients[degree]);

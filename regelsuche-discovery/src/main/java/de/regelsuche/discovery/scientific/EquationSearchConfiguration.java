@@ -1,6 +1,7 @@
 package de.regelsuche.discovery.scientific;
 
 import de.regelsuche.math.algorithms.scientific.EquationSearchOptions;
+import de.regelsuche.math.algorithms.scientific.ScientificSearch;
 import java.util.Objects;
 
 /**
@@ -12,6 +13,24 @@ public record EquationSearchConfiguration(EquationSearchOptions options, Equatio
     public EquationSearchConfiguration {
         Objects.requireNonNull(options, "options");
         Objects.requireNonNull(providers, "providers");
+    }
+
+    /**
+     * Import the configured portfolio for a new independent invocation. Preserve ordered
+     * factories and parameter limits. For a ledger shared across successive measurements
+     * keep using {@link ConfiguredEquationSearch.Session}.
+     */
+    public ScientificSearch.Builder toBuilder() {
+        var builder = ScientificSearch.builder().options(options);
+        if (providers.enabled()) {
+            builder.workBudget(providers.budget());
+            if (providers instanceof EquationProviderPortfolio portfolio) {
+                for (var entry : portfolio.entries()) builder.providerFactory(entry::create);
+            } else {
+                builder.providerFactory(() -> providers.providers().getFirst());
+            }
+        }
+        return builder;
     }
 
     public static EquationSearchConfiguration standard() {

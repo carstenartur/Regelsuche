@@ -50,6 +50,16 @@ class OpenApiStaticReferenceTest {
     }
 
     @Test
+    void scientificSearchHasALiveCatalogAndPage() throws IOException {
+        var catalog = get("/api/scientific-search");
+        assertEquals(200, catalog.status());
+        assertTrue(catalog.body().contains("SYMBOLIC_REGRESSION"));
+        assertTrue(catalog.body().contains("JOINT_SCALE"));
+        assertTrue(get("/").body().contains("scientific-search.html"));
+        assertTrue(get("/static/scientific-search.html").body().contains("scientific-search.js"));
+    }
+
+    @Test
     void workbenchHelpLinksToTheCanonicalOpenApiReference() throws IOException {
         StaticResource workbench = get("/");
         assertEquals(200, workbench.status());
@@ -213,7 +223,7 @@ class OpenApiStaticReferenceTest {
         }
 
         assertTrue(operationCount >= 45, "the first public contract must cover the complete workbench surface");
-        assertEquals(33, requestBodyOperationCount,
+        assertEquals(34, requestBodyOperationCount,
             "all documented JSON request-body operations must retain the common 413 contract");
         assertTrue(usedTags.containsAll(Set.of(
             "Search", "Paths", "Search Graph", "Proof Jobs", "Didactics", "Rule Radar")));

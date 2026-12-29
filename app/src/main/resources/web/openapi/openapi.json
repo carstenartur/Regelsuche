@@ -29,6 +29,46 @@
     {"name": "Rule Radar", "description": "Positionsgebundene AST-Kandidaten, Anwendung und begrenzte Suche."}
   ],
   "paths": {
+    "/api/scientific-search": {
+      "get": {
+        "tags": ["Search"],
+        "operationId": "getScientificSearchCatalog",
+        "summary": "Suchprofile, Fähigkeiten und Voreinstellungen abfragen",
+        "x-regelsuche-context": "/api/scientific-search",
+        "responses": {
+          "200": {"description": "SDK-Katalog", "content": {"application/json": {"schema": {"type": "object"}}}},
+          "405": {"$ref": "#/components/responses/MethodNotAllowed"}
+        }
+      },
+      "post": {
+        "tags": ["Search"],
+        "operationId": "fitScientificMeasurements",
+        "summary": "Gemeinsame Formelsuche mit 8 bis 1024 Messwerten und 1 bis 16 Merkmalen",
+        "x-regelsuche-context": "/api/scientific-search",
+        "requestBody": {
+          "required": true,
+          "content": {"application/json": {"schema": {
+            "type": "object", "additionalProperties": false,
+            "required": ["profile", "data", "cpuMillis", "overrides", "positiveRealReciprocals"],
+            "properties": {
+              "profile": {"type": "string", "description": "Name laut GET-Katalog"},
+              "data": {"type": "string", "description": "Numerische CSV-Daten ohne Kopfzeile, Zielwert in der letzten Spalte"},
+              "cpuMillis": {"type": "integer", "minimum": 1, "maximum": 2000},
+              "overrides": {"type": "object", "additionalProperties": {"type": "string", "enum": ["AUTO", "ENABLED", "DISABLED"]}},
+              "positiveRealReciprocals": {"type": "boolean", "description": "Zusicherung positiver endlicher reeller Argumente und Kehrwerte im gesamten Definitionsbereich"}
+            }
+          }}}
+        },
+        "responses": {
+          "200": {"description": "Formel, Suchplan und Arbeitsnachweise", "content": {"application/json": {"schema": {"type": "object"}}}},
+          "400": {"$ref": "#/components/responses/BadRequestText"},
+          "405": {"$ref": "#/components/responses/MethodNotAllowed"},
+          "413": {"$ref": "#/components/responses/PayloadTooLarge"},
+          "415": {"description": "JSON erforderlich"},
+          "429": {"description": "Eine andere Suche ist noch aktiv"}
+        }
+      }
+    },
     "/api/discovery-domains": {
       "get": {
         "tags": [

@@ -5,7 +5,7 @@ import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.LongSupplier;
 
 /**
- * Explicit wall-clock allowance shared by one invocation or sequential folds.
+ * Cooperative wall or CPU allowance shared by one invocation or sequential folds.
  * Checks occur between candidate families, inside the common formula fitting ledger and
  * around optional post-search work. A running family, caller callback, data preparation
  * and mandatory validation of completed candidates are cooperative:
@@ -17,6 +17,7 @@ public final class EquationSearchDeadline {
     private final long maximumNanos;
     private final LongSupplier clock;
     private final long started;
+    private final EquationSearchDeadline concurrent;
     private final AtomicReference<EquationSearchDiagnostics.Termination> termination =
             new AtomicReference<>(EquationSearchDiagnostics.Termination.COMPLETED);
 
@@ -24,6 +25,7 @@ public final class EquationSearchDeadline {
         maximumNanos = -1;
         clock = () -> 0;
         started = 0;
+        concurrent = null;
     }
 
     EquationSearchDeadline(long milliseconds, LongSupplier clock) {
@@ -31,8 +33,17 @@ public final class EquationSearchDeadline {
             throw new IllegalArgumentException("search milliseconds must be 0 to 3600000");
         }
         maximumNanos = milliseconds * 1_000_000L;
+        concurrent = null;
         this.clock = Objects.requireNonNull(clock, "clock");
         started = clock.getAsLong();
+    }
+
+    EquationSearchDeadline(long nanos, LongSupplier clock, EquationSearchDeadline concurrent) {
+        if (nanos < 0) throw new IllegalArgumentException("negative time allowance");
+        this.maximumNanos = nanos;
+        this.clock = Objects.requireNonNull(clock);
+        this.started = clock.getAsLong();
+        this.concurrent = concurrent;
     }
 
     /** Starts the allowance now; zero requests only the validated fitting-fold mean. */
@@ -57,6 +68,7 @@ public final class EquationSearchDeadline {
     public boolean stopRequested() {
         if (termination() != EquationSearchDiagnostics.Termination.COMPLETED) return true;
         if (Thread.currentThread().isInterrupted()) cancel();
+        else if (concurrent != null && concurrent.stopRequested()) stop(concurrent.termination());
         else if (limited() && clock.getAsLong() - started >= maximumNanos) {
             stop(EquationSearchDiagnostics.Termination.TIME_LIMIT);
         }
@@ -75,7 +87,7 @@ public final class EquationSearchDeadline {
             stop(EquationSearchDiagnostics.Termination.TIME_LIMIT);
             return 0;
         }
-        return remaining;
+        return concurrent == null ? remaining : Math.min(remaining, concurrent.remainingNanos());
     }
 
     private void stop(EquationSearchDiagnostics.Termination reason) {

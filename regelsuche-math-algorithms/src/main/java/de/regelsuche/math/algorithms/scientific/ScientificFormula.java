@@ -242,6 +242,20 @@ public final class ScientificFormula implements ToDoubleFunction<double[]> {
 
     @Override public double applyAsDouble(double[] inputs) { return evaluate.applyAsDouble(inputs); }
 
+    /**
+     * Inspect alternative representations using only the supplied training rows.
+     * This immutable predictor stays unchanged. Use the same monotone clock for
+     * the deadline and for inspection. Pass an empty list if no high-precision
+     * exponential terms are available from the caller.
+     *
+     * @see RecoveryAlternatives.Report#selectedConservatively()
+     * @see RecoveryAlternatives.Report#selectedForPositiveRealLogs()
+     */
+    public RecoveryAlternatives.Report recoveryAlternatives(double[][] samples, double[] targets,
+            List<RecoveryAlternatives.TinyTerm> tiny, java.util.function.LongSupplier clock, long deadline) {
+        return RecoveryAlternatives.inspect(this, samples, targets, tiny, clock, deadline);
+    }
+
     /** Exact syntax of a predictor evaluated solely by this expression. An opaque optimized evaluator cannot be transported. */
     public Optional<Expr> portableTree() {
         return treeEvaluator ? Optional.of(tree) : Optional.empty();
