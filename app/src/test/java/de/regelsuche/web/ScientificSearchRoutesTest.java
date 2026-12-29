@@ -43,6 +43,33 @@ class ScientificSearchRoutesTest {
         }
     }
 
+    @Test void acceptsValidJsonAtTheByteLimitAndRejectsFractionalCpuMillis() throws Exception {
+        var routes = new HashMap<String, HttpHandler>();
+        OpenApiRouteRegistry.load().contexts().forEach(name -> routes.put(name, exchange -> exchange.close()));
+        routes.put("/api/scientific-search", new ScientificSearchRoutes(1024));
+        var transport = new WorkbenchHttpTransport("127.0.0.1", 0, WebSecurityConfig.none());
+        try (var client = HttpClient.newHttpClient()) {
+            transport.start(routes);
+            var api = URI.create("http://127.0.0.1:" + transport.boundPort() + "/api/scientific-search");
+            String json = """
+                {"profile":"STANDARD","cpuMillis":100,"overrides":{},"positiveRealReciprocals":false,
+                 "data":"0,3\\n1,5\\n2,7\\n3,9\\n4,11\\n5,13\\n6,15\\n7,17\\n8,19\\n9,21\\n10,23\\n11,25"}
+                """;
+            String exact = json + " ".repeat(1024 - json.getBytes(java.nio.charset.StandardCharsets.UTF_8).length);
+            assertEquals(200, post(client, api, exact));
+            assertEquals(413, post(client, api, exact + " "));
+            assertEquals(400, post(client, api, json.replace(":100,", ":100.000000000000000001,")));
+        } finally {
+            transport.stop();
+        }
+    }
+
+    private static int post(HttpClient client, URI api, String json) throws Exception {
+        var request = HttpRequest.newBuilder(api).header("Content-Type", "application/json")
+                .POST(HttpRequest.BodyPublishers.ofString(json)).build();
+        return client.send(request, HttpResponse.BodyHandlers.discarding()).statusCode();
+    }
+
     @Test void requestLimitsAndProfileAreEnforced() {
         var input = new HashMap<String, Object>();
         input.put("profile", "STANDARD");

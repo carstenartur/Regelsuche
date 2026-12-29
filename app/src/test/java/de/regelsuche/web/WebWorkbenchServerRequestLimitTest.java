@@ -340,6 +340,7 @@ class WebWorkbenchServerRequestLimitTest {
 
     private static List<Endpoint> endpoints() {
         return List.of(
+            new Endpoint("/api/scientific-search", "/api/scientific-search", ""),
             new Endpoint("/api/search", "/api/search", "\"expression\":\"\""),
             new Endpoint("/api/discover", "/api/discover", "\"min\":1,\"max\":0"),
             new Endpoint("/api/inventory", "/api/inventory", "\"json\":\"\""),

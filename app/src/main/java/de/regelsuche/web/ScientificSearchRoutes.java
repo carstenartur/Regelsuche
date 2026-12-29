@@ -5,6 +5,7 @@ import com.sun.net.httpserver.HttpHandler;
 import de.regelsuche.http.StreamingJsonRequestBody;
 import de.regelsuche.sdk.discovery.EquationSearchRequest;
 import java.io.IOException;
+import java.math.BigDecimal;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Set;
@@ -50,9 +51,18 @@ final class ScientificSearchRoutes implements HttpHandler {
         if (!input.keySet().equals(FIELDS) || !(input.get("profile") instanceof String profile)
                 || !(input.get("data") instanceof String data) || !(input.get("overrides") instanceof Map<?, ?> modes)
                 || !(input.get("positiveRealReciprocals") instanceof Boolean positive)
-                || !(input.get("cpuMillis") instanceof Number cpu) || cpu.doubleValue() != cpu.longValue()
-                || cpu.longValue() < 1 || cpu.longValue() > 2000) {
+                || !(input.get("cpuMillis") instanceof Number cpu)) {
             throw new IllegalArgumentException("Profilauswahl, Messwerte und CPU-Limit von 1 bis 2000 ms prüfen");
+        }
+        // Preserve the exact JSON value. A double conversion can hide fractional milliseconds.
+        long millis;
+        try {
+            millis = new BigDecimal(cpu.toString()).longValueExact();
+        } catch (ArithmeticException | NumberFormatException invalid) {
+            throw new IllegalArgumentException("CPU-Limit muss eine ganze Zahl sein", invalid);
+        }
+        if (millis < 1 || millis > 2000) {
+            throw new IllegalArgumentException("CPU-Limit muss zwischen 1 und 2000 ms liegen");
         }
         var values = new LinkedHashMap<String, String>();
         modes.forEach((key, mode) -> {
@@ -61,7 +71,7 @@ final class ScientificSearchRoutes implements HttpHandler {
             }
             values.put(name, value);
         });
-        var request = EquationSearchRequest.parse(profile, values, cpu.longValue(), 5000, positive);
+        var request = EquationSearchRequest.parse(profile, values, millis, 5000, positive);
         return request.reportJson(request.fit(data, 1024, 16));
     }
 }
