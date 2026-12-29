@@ -1875,7 +1875,9 @@ jobs:
   publish-pages:
     name: Publish generated reports
     needs: verification
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    # PR-only reactors are skipped on main. Gate on the completed aggregate
+    # instead of inheriting the default success() over all upstream jobs.
+    if: ${{ !cancelled() && needs.verification.result == 'success' && github.event_name == 'push' && github.ref == 'refs/heads/main' }}
     runs-on: ubuntu-22.04
     permissions: { actions: read, contents: write }
     steps:
