@@ -133,9 +133,52 @@ class MavenFrozenReproductionEnvironmentContractTest {
     }
 
     @Test
-    void activeGradleWrapperMatchesFrozenPinUntilLegacyConsumersAreRetired() throws IOException {
-        var violations = wrapperViolations(repositoryRoot());
+    void currentCheckoutAcceptsOnlyAnAbsentOrCompletePinnedWrapper() throws IOException {
+        var violations = checkoutWrapperViolations(repositoryRoot());
         assertTrue(violations.isEmpty(), violations.toString());
+    }
+
+    private static List<String> checkoutWrapperViolations(Path checkout) throws IOException {
+        if (Files.isSymbolicLink(checkout.resolve("gradle"))
+                || Files.isSymbolicLink(checkout.resolve("gradle/wrapper"))) {
+            return List.of("unsafe wrapper directory");
+        }
+        var members = FrozenV4WrapperInventory.SHA256.keySet();
+        if (members.stream().allMatch(name -> Files.notExists(checkout.resolve(name), LinkOption.NOFOLLOW_LINKS))) {
+            return List.of();
+        }
+        for (String name : members) {
+            Path file = checkout.resolve(name);
+            if (!Files.isRegularFile(file, LinkOption.NOFOLLOW_LINKS)) {
+                return List.of("missing or unsafe wrapper member: " + name);
+            }
+            // Only the checkout can have Git's Windows line endings. The frozen
+            // archive inventory always checks the original Git blob bytes.
+            byte[] bytes = Files.readAllBytes(file);
+            if (name.equals("gradlew.bat") || name.equals(WRAPPER_PROPERTIES)) {
+                bytes = new String(bytes, java.nio.charset.StandardCharsets.UTF_8)
+                    .replace("\r\n", "\n").getBytes(java.nio.charset.StandardCharsets.UTF_8);
+            }
+            if (!FrozenV4WrapperInventory.SHA256.get(name).equals(sha256(bytes))) {
+                return List.of("wrapper bytes differ: " + name);
+            }
+        }
+        return wrapperViolations(repositoryRoot(), checkout);
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"gradlew", "gradlew.bat", WRAPPER_PROPERTIES, WRAPPER_JAR})
+    void optionalCheckoutWrapperIsAllOrNothing(String name, @TempDir Path checkout) throws IOException {
+        assertEquals(List.of(), checkoutWrapperViolations(checkout));
+        copyFrozenWrapperFixture(checkout);
+        Path batch = checkout.resolve("gradlew.bat");
+        Files.writeString(batch, Files.readString(batch).replace("\n", "\r\n"));
+        assertEquals(List.of(), checkoutWrapperViolations(checkout));
+        Path member = checkout.resolve(name);
+        Files.write(member, new byte[] {1, 2, 3});
+        assertEquals(List.of("wrapper bytes differ: " + name), checkoutWrapperViolations(checkout));
+        Files.delete(member);
+        assertEquals(List.of("missing or unsafe wrapper member: " + name), checkoutWrapperViolations(checkout));
     }
 
     @ParameterizedTest
