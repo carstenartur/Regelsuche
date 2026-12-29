@@ -666,7 +666,7 @@ class MavenContainerImagePolicyContractTest {
         }
 
         Map<String, List<String>> declarations = new TreeMap<>();
-        files.fields().forEachRemaining(entry -> {
+        files.properties().forEach(entry -> {
             String path = entry.getKey();
             requireRelativePolicyPath(path);
             ArrayNode values = requireArray(

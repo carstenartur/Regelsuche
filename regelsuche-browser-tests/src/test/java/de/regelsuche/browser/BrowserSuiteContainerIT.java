@@ -36,7 +36,10 @@ class BrowserSuiteContainerIT {
         Path reports = target.resolve("reports/browser");
         Files.createDirectories(reports);
         JsonNode policy = new ObjectMapper().readTree(root.resolve(SCREENSHOTS + "/visual-regression-policy.json").toFile());
-        String pinned = policy.required("environment").required("containerImage").textValue();
+        String pinned = System.getProperty("regelsuche.browser.image");
+        assertNotNull(pinned, "Maven must bind the Playwright image");
+        assertEquals(policy.required("environment").required("containerImage").textValue(), pinned,
+            "The Maven browser runtime must match the visual policy before starting Docker");
         assertTrue(pinned.matches("mcr\\.microsoft\\.com/playwright/java:v[0-9.]+-noble@sha256:[0-9a-f]{64}"));
         try (var worker = new GenericContainer<>(DockerImageName.parse(pinned))
                 .withCommand("sleep", "infinity")
