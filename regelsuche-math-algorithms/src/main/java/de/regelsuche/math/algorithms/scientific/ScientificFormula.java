@@ -216,7 +216,19 @@ public final class ScientificFormula implements ToDoubleFunction<double[]> {
 
     static boolean isLiteral(FunctionExpr function) { return function.name().startsWith(LITERAL); }
     static double literalValue(FunctionExpr function) {
-        return Double.longBitsToDouble(Long.parseUnsignedLong(function.name(), LITERAL.length(), function.name().length(), 16));
+        // Read unsigned bits in place. TeaVM has signed parseLong only, and the
+        // high bit is significant even for a finite literal such as negative zero.
+        String name = function.name();
+        int start = LITERAL.length();
+        if (name.startsWith("+", start)) start++;
+        if (start >= name.length()) throw new NumberFormatException("missing binary64 digits");
+        long bits = 0;
+        for (int i = start; i < name.length(); i++) {
+            int digit = Character.digit(name.charAt(i), 16);
+            if (digit < 0 || (bits >>> 60) != 0) throw new NumberFormatException("invalid binary64 literal");
+            bits = bits << 4 | digit;
+        }
+        return Double.longBitsToDouble(bits);
     }
     private static final java.util.Map<String, Op> OPERATORS = java.util.Arrays.stream(Op.values())
             .collect(java.util.stream.Collectors.toUnmodifiableMap(op -> op.key, op -> op));

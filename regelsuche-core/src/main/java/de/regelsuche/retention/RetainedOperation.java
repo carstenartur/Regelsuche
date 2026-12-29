@@ -14,7 +14,6 @@ public final class RetainedOperation implements AutoCloseable,RetainedGraph.View
     private static final ThreadLocal<RetainedOperation> CURRENT=new ThreadLocal<>();
     private RetainedOperation previous;
     private Sink sink;
-    private final long owner=Thread.currentThread().threadId();
     private Frame current;
     private boolean closed;
     private RetainedOperation(Sink sink){this.sink=Objects.requireNonNull(sink);previous=CURRENT.get();sink.executionWork(1);CURRENT.set(this);}
@@ -54,11 +53,22 @@ public final class RetainedOperation implements AutoCloseable,RetainedGraph.View
         }
     }
     public static void checkpoint(){var scope=CURRENT.get();if(scope!=null)scope.sink.checkpoint();}
-    public static <T> T produced(T value){try(var frame=acquire(new Object[]{value},1)){return value;}}
+    public static <T> T produced(T value) {
+        var frame = acquire(new Object[]{value}, 1);
+        try (frame) { return value; }
+    }
     @Override public void retainedReferences(RetainedGraph.Visitor v){v.reference(previous);v.reference(sink);v.reference(current);}
+    // A nested operation can temporarily cover the owner of an open frame.
+    // The existing lexical chain proves ownership without retaining a Thread.
+    private boolean belongsToCurrentThread() {
+        for (var scope = CURRENT.get(); scope != null; scope = scope.previous) {
+            if (scope == this) return true;
+        }
+        return false;
+    }
     @Override public void close(){
         if(closed)return;
-        if(Thread.currentThread().threadId()!=owner || CURRENT.get()!=this || current!=null)throw new IllegalStateException("native operation scope order");
+        if(CURRENT.get()!=this || current!=null)throw new IllegalStateException("native operation scope order");
         closed=true;if(previous==null)CURRENT.remove();else CURRENT.set(previous);
         var charged=sink;previous=null;sink=null;charged.executionWork(3);
     }
@@ -71,7 +81,7 @@ public final class RetainedOperation implements AutoCloseable,RetainedGraph.View
         @Override public void retainedReferences(RetainedGraph.Visitor v){v.reference(scope);v.reference(previous);v.reference(values);}
         @Override public void close(){
             if(closed)return;
-            if(Thread.currentThread().threadId()!=scope.owner || scope.current!=this)throw new IllegalStateException("native retained frame order");
+            if(!scope.belongsToCurrentThread() || scope.current!=this)throw new IllegalStateException("native retained frame order");
             closed=true;scope.current=previous;
             var charged=scope.sink;values=null;previous=null;scope=null;charged.executionWork(4);
         }
