@@ -2,11 +2,15 @@ package de.regelsuche.experiments.autopilot;
 
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.io.File;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.FileAlreadyExistsException;
 import java.nio.file.Files;
+import java.nio.file.LinkOption;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
 import java.nio.file.attribute.PosixFileAttributeView;
@@ -17,6 +21,7 @@ import java.util.Comparator;
 import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Set;
+import java.util.UUID;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import org.testcontainers.containers.BindMode;
@@ -94,6 +99,38 @@ class AutonomousProductionCampaignContainerTest {
         // Do not hide a campaign failure with a secondary cleanup failure, but
         // a successful parity test must also leave its output removable by the host.
         assertTrue(accessRestored, "container output permissions were not restored");
+        String exportId = System.getProperty("regelsuche.exportVerifiedCampaign");
+        if (exportId != null) {
+            exportVerifiedCampaign(localOutput, PROJECT_ROOT, UUID.fromString(exportId));
+        }
+    }
+
+    @Test
+    void verifiedExportCopiesBytesAndRejectsStaleDestinations(@TempDir Path temp) throws Exception {
+        Path source = Files.createDirectory(temp.resolve("source"));
+        Path manifest = Files.writeString(source.resolve("production-campaign-manifest.json"), "{}");
+        Files.writeString(source.resolve("solver-result.json"), "{\"id\":1}");
+        UUID id = UUID.randomUUID();
+        Path destination = exportVerifiedCampaign(source, temp, id);
+        assertTreesEqual(source, destination);
+        assertFalse(Files.isSameFile(manifest, destination.resolve(manifest.getFileName())));
+        assertThrows(FileAlreadyExistsException.class, () -> exportVerifiedCampaign(source, temp, id));
+    }
+
+    private static Path exportVerifiedCampaign(Path localOutput, Path root, UUID id) throws Exception {
+        Path parent = root.toRealPath();
+        for (String part : List.of("regelsuche-autopilot", "build", "tmp", "autopilot-verified-campaign")) {
+            parent = parent.resolve(part);
+            if (!Files.isDirectory(parent, LinkOption.NOFOLLOW_LINKS)) {
+                Files.createDirectory(parent);
+            }
+        }
+        Path destination = Files.createDirectory(parent.resolve(id.toString()));
+        for (Path relative : regularFiles(localOutput)) {
+            Files.copy(localOutput.resolve(relative), destination.resolve(relative),
+                LinkOption.NOFOLLOW_LINKS);
+        }
+        return destination;
     }
 
     private static void makeContainerWritable(Path directory) throws Exception {

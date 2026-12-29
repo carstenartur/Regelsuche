@@ -1,3 +1,8 @@
+import java.nio.file.Files
+import java.nio.file.LinkOption
+import org.gradle.api.services.BuildService
+import org.gradle.api.services.BuildServiceParameters
+
 plugins {
     id 'java-library'
     id 'application'
@@ -77,8 +82,12 @@ tasks.register('runProductionLifecycle', JavaExec) {
 def productionCampaignOutputPath = providers.gradleProperty('autopilotOutputDir')
     .orElse(layout.buildDirectory.dir('reports/autopilot-production-campaign')
         .map { it.asFile.absolutePath })
+// The shared JUnit test exports its verified tree here only under Gradle.
+def verifiedCampaign = file('build/tmp/autopilot-verified-campaign')
+def moduleDirectory = projectDir
 def productionCampaignOutputDirectory = productionCampaignOutputPath.map {
-    new File(it)
+    def output = new File(it)
+    output.isAbsolute() ? output : new File(moduleDirectory, it)
 }
 
 def runProductionCampaign = tasks.register('runProductionCampaign', JavaExec) {
@@ -86,8 +95,13 @@ def runProductionCampaign = tasks.register('runProductionCampaign', JavaExec) {
     description = 'Runs the complete pinned issue-348 autonomous production campaign.'
     classpath = sourceSets.main.runtimeClasspath
     mainClass = 'de.regelsuche.experiments.autopilot.AutonomousProductionCampaignMain'
-    args productionCampaignOutputPath.get()
+    args productionCampaignOutputDirectory.get().absolutePath
+    doFirst {
+        VerifiedCampaignTree.checkBeforeWrite(verifiedCampaign, productionCampaignOutputDirectory.get())
+    }
     outputs.dir productionCampaignOutputDirectory
+    outputs.upToDateWhen { false }
+    outputs.doNotCacheIf('Fresh campaign evidence is required') { true }
 }
 
 tasks.named('test') {
@@ -95,7 +109,23 @@ tasks.named('test') {
     finalizedBy tasks.named('jacocoTestReport')
 }
 
-tasks.register('dockerIntegrationTest', Test) {
+// A lazy build service shares one fresh ID, including on configuration-cache reuse.
+// Filtered or excluded tests cannot supply evidence from an earlier invocation.
+abstract class CampaignVerificationRun implements BuildService<BuildServiceParameters.None> {
+    final String id = UUID.randomUUID().toString()
+}
+
+def verificationRun = gradle.sharedServices.registerIfAbsent(
+    'autopilotVerificationRun', CampaignVerificationRun) {}
+
+def campaignParity = tasks.register('dockerIntegrationTest', Test) {
+    usesService verificationRun
+    doFirst {
+        VerifiedCampaignTree.requireSeparate(verifiedCampaign, productionCampaignOutputDirectory.get())
+        systemProperty 'regelsuche.exportVerifiedCampaign', verificationRun.get().id
+    }
+    outputs.upToDateWhen { false }
+    outputs.doNotCacheIf('The tracked Docker context and live worker must be checked') { true }
     group = 'verification'
     description = 'Reproduces the complete Autopilot campaign in Docker via Testcontainers.'
     testClassesDirs = sourceSets.dockerIntegrationTest.output.classesDirs
@@ -122,42 +152,72 @@ tasks.named('jacocoTestReport') {
     }
 }
 
-def repositoryRootPath = rootProject.projectDir.absolutePath
-def campaignVerifier = rootProject.file(
-    'scripts/verify-autopilot-production-campaign.py')
-def campaignVerifierPath = campaignVerifier.absolutePath
-def campaignSchemas = [
-    rootProject.file('docs/schemas/regelsuche-solver-obligation-v1.schema.json'),
-    rootProject.file('docs/schemas/regelsuche-solver-result-v1.schema.json'),
-    rootProject.file('docs/schemas/regelsuche-open-target-conjecture-proof-v2.schema.json'),
-    rootProject.file('docs/schemas/regelsuche-autonomous-production-lifecycle-v3.schema.json'),
-    rootProject.file('docs/schemas/regelsuche-autonomous-production-campaign-v2.schema.json')
-]
-def verificationEnvironment = rootProject.layout.buildDirectory.dir(
-    'verification-venv')
-def verificationPython = verificationEnvironment.map { directory ->
-    def executable = System.getProperty('os.name').toLowerCase(Locale.ROOT)
-        .contains('windows') ? 'Scripts/python.exe' : 'bin/python'
-    new File(directory.asFile, executable)
+// Production writes a flat inventory. Never follow links to external evidence.
+class VerifiedCampaignTree {
+    static void requireSeparate(File verified, File retained) {
+        def staging = verified.canonicalFile.toPath()
+        if (staging != verified.toPath().toAbsolutePath().normalize()) {
+            throw new GradleException('Reserved verification directory must not redirect to another path')
+        }
+        def output = retained.canonicalFile.toPath()
+        if (staging.startsWith(output) || output.startsWith(staging)) {
+            throw new GradleException('Campaign output overlaps the reserved verification directory')
+        }
+    }
+
+    static void checkBeforeWrite(File verified, File retained) {
+        requireSeparate(verified, retained)
+        if (retained.canonicalFile.toPath() != retained.toPath().toAbsolutePath().normalize()) {
+            throw new GradleException('Campaign output must not redirect to another path')
+        }
+        if (Files.exists(retained.toPath(), LinkOption.NOFOLLOW_LINKS)) {
+            campaignFiles(retained, false)
+        }
+    }
+
+    static Set<String> campaignFiles(File directory, boolean requireManifest = true) {
+        if (!Files.isDirectory(directory.toPath(), LinkOption.NOFOLLOW_LINKS)) {
+            throw new GradleException("Missing campaign directory: $directory")
+        }
+        Set<String> files = new TreeSet<>()
+        Files.list(directory.toPath()).withCloseable { children ->
+            children.forEach { child ->
+                if (!Files.isRegularFile(child, LinkOption.NOFOLLOW_LINKS)) {
+                    throw new GradleException("Invalid campaign member: $child")
+                }
+                files.add(child.fileName.toString())
+            }
+        }
+        if (requireManifest && !files.contains('production-campaign-manifest.json')) {
+            throw new GradleException("Missing campaign manifest in $directory")
+        }
+        return files
+    }
+
+    static void compareCampaigns(File verified, File retained) {
+        Set<String> expected = campaignFiles(verified)
+        if (expected != campaignFiles(retained)) {
+            throw new GradleException('Campaign file inventory differs from the verified Docker run')
+        }
+        expected.each { name ->
+            def source = verified.toPath().resolve(name)
+            def output = retained.toPath().resolve(name)
+            if (Files.isSameFile(source, output) || Files.mismatch(source, output) != -1L) {
+                throw new GradleException("Campaign output is aliased or differs: $name")
+            }
+        }
+    }
 }
 
-def verifyAutopilotProductionCampaign = tasks.register(
-    'verifyAutopilotProductionCampaign',
-    Exec
-) {
+def verifyAutopilotProductionCampaign = tasks.register('verifyAutopilotProductionCampaign') {
     group = 'verification'
-    description = 'Independently verifies complete Autopilot campaign artifacts and solver/proof bindings.'
-    dependsOn rootProject.tasks.named('prepareVerificationEnvironment'),
-        runProductionCampaign
-    workingDir rootProject.projectDir
-    inputs.file(campaignVerifier)
-    inputs.files(campaignSchemas)
-    inputs.dir(productionCampaignOutputDirectory)
-    doFirst {
-        commandLine verificationPython.get().absolutePath,
-            campaignVerifierPath,
-            '--root', productionCampaignOutputDirectory.get().absolutePath,
-            '--schemas', new File(repositoryRootPath, 'docs/schemas').absolutePath
+    description = 'Compare retained campaign output with the fresh Maven-compatible JUnit proof.'
+    dependsOn campaignParity, runProductionCampaign
+    usesService verificationRun
+    doLast {
+        VerifiedCampaignTree.requireSeparate(verifiedCampaign, productionCampaignOutputDirectory.get())
+        def exported = new File(verifiedCampaign, verificationRun.get().id)
+        VerifiedCampaignTree.compareCampaigns(exported, productionCampaignOutputDirectory.get())
     }
 }
 
