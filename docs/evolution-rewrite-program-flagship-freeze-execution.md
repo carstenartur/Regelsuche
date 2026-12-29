@@ -103,7 +103,7 @@ bash scripts/freeze-flagship-rewrite-program.sh \
   ./build/flagship-freeze
 ```
 
-The wrapper fails before Gradle starts unless all of these conditions hold:
+The wrapper requires JDK 25, Maven and Git. It fails before Maven starts unless all of these conditions hold:
 
 - the supplied lowercase 40-character commit equals the checkout's current
   `HEAD`;
@@ -115,15 +115,14 @@ The output-directory rule prevents stale result or receipt files from being
 mistaken for part of the new freeze. Ignored build outputs do not make the
 checkout dirty, but the selected freeze directory itself must still be empty.
 
-The wrapper invokes the checkout-owned Gradle task through the versioned init
-script:
-
-```text
-:app:freezeFlagshipRewriteProgram
-```
-
-The Gradle Java process runs with the repository root as its working directory,
-so relative paths have one stable meaning across local environments.
+The wrapper runs `mvn -B -ntp -pl app -am -DskipTests package` from the
+repository root to build the application and its runtime classpath. Private
+paths are passed only to the local Java launcher and assembler. The build
+receives no held-out arguments. After packaging, the wrapper checks the Git
+state again and the launcher revalidates the input and output paths before
+starting `FlagshipRewriteProgramFreezeAssembler`. Relative paths are resolved
+from the repository root. This command prepares a freeze only. Use
+`mvn -B -ntp -Pfull verify` for product qualification.
 
 The assembler binds:
 

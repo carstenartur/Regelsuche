@@ -7,18 +7,15 @@ import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.util.ArrayList;
 import java.util.List;
-import java.util.Map;
 import java.util.regex.Pattern;
 import java.util.stream.Stream;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
 
 /**
- * Legacy shell authority budget for #749. This is an inventory, not permission
- * to add Python, Gradle or another host language to the Maven reactor.
- * A legacy line can be removed without relaxing this contract. The remaining
- * shell authorities must be retired before Maven-only can be claimed.
+ * No host interpreter or Gradle driver remains allowed in the shell adapters
+ * under scripts/ and gradle/. Other Maven migration work is tracked in #749.
  */
 class MavenGradleHostRuntimeInventoryContractTest {
   private static final Pattern HOST_RUNTIME = Pattern.compile(
@@ -29,18 +26,6 @@ class MavenGradleHostRuntimeInventoryContractTest {
   // shell-token boundaries, not Gradle directory names or log file suffixes.
   private static final Pattern INSTALLED_GRADLE = Pattern.compile(
       "(?i)(?:^|[\\s/\\\\\"'`=;|&()<>])gradle(?:\\.bat|\\.cmd)?(?=$|[\\s\"'`;|&()<>])");
-
-  // Checkout-owned verification wrappers are transitional authority, not additional
-  // Maven-approved producers. Freeze exact invocation lines from main@99de5c049fae.
-  // Removing a legacy driver is allowed; adding, editing or duplicating one is not.
-  private static final Map<String, List<String>> RETAINED_SCRIPT_WRAPPER_LINES = Map.ofEntries(
-      Map.entry("scripts/freeze-flagship-rewrite-program.sh", List.of(
-          "python3 - \"${repository_root}\" \"${validation_private}\" \"${final_test_private}\" <<'PY'",
-          "validation_private=$(python3 -c \\",
-          "final_test_private=$(python3 -c \\",
-          "exec ./gradlew \\"
-      ))
-  );
 
   @Test
   void nativeScalarReferenceRequiresAnOfflineImmutableContainerRuntime() throws IOException {
@@ -66,32 +51,54 @@ class MavenGradleHostRuntimeInventoryContractTest {
           .filter(p -> p.getFileName().toString().endsWith(".sh")).toList()) {
         String relative = root.relativize(file).toString().replace('\\', '/');
         rejectNewRuntimeLines("scripts/" + relative,
-            Files.readString(file, StandardCharsets.UTF_8), RETAINED_SCRIPT_WRAPPER_LINES);
+            Files.readString(file, StandardCharsets.UTF_8));
       }
     }
   }
 
   @Test
-  void rootScriptInventoryRejectsNewDuplicatedAndChangedHostDrivers() {
-    String retired = "scripts/run-comparative-benchmarks-verification.sh";
-    assertThrows(AssertionError.class,
-        () -> rejectNewRuntimeLines(retired, "exec ./gradlew --no-daemon verifyComparativeBenchmarks \"$@\"",
-            RETAINED_SCRIPT_WRAPPER_LINES));
+  void flagshipFreezeCannotReintroduceHostDrivers() throws IOException {
+    Path root = MavenPomTestSupport.repositoryRoot();
     String script = "scripts/freeze-flagship-rewrite-program.sh";
-    String retained = "exec ./gradlew \\";
-    rejectNewRuntimeLines(script, retained, RETAINED_SCRIPT_WRAPPER_LINES);
-    assertThrows(AssertionError.class,
-        () -> rejectNewRuntimeLines(script, retained + "\n" + retained,
-            RETAINED_SCRIPT_WRAPPER_LINES));
-    assertThrows(AssertionError.class,
-        () -> rejectNewRuntimeLines(script, "exec ./gradlew --no-daemon newGate",
-            RETAINED_SCRIPT_WRAPPER_LINES));
-    for (String newHost : List.of("python3 -m pip install package",
-        "node verification.js", "npm run test", "exec ./gradlew check")) {
-      assertThrows(AssertionError.class,
-          () -> rejectNewRuntimeLines("scripts/new-verification.sh", newHost,
-              RETAINED_SCRIPT_WRAPPER_LINES));
+    String source = Files.readString(root.resolve(script), StandardCharsets.UTF_8);
+    int before = source.indexOf("java scripts/FlagshipFreezeLauncher.java --validate \"$@\"");
+    int build = source.indexOf("mvn -B -ntp -pl app -am -DskipTests package");
+    int after = source.indexOf("exec java scripts/FlagshipFreezeLauncher.java --assemble \"$@\"");
+    assertTrue(before >= 0 && before < build && build < after);
+    int initial = source.indexOf("require_clean_commit \"$1\"");
+    int finalCheck = source.lastIndexOf("require_clean_commit \"$1\"");
+    assertTrue(initial >= 0 && initial < before && finalCheck > build && finalCheck < after);
+    for (String line : List.of("exec ./gradlew \\", "validation_private=$(python3 -c \\",
+        "python3 -m pip install package", "node verification.js", "npm run test")) {
+      assertThrows(AssertionError.class, () -> rejectNewRuntimeLines(script, line));
     }
+  }
+
+  @Test
+  void flagshipPreflightRejectsCheckoutBundlesAndStaleResults(@TempDir Path temp) throws Exception {
+    Path checkout = Files.createDirectory(temp.resolve("checkout"));
+    Path launcher = MavenPomTestSupport.repositoryRoot().resolve("scripts/FlagshipFreezeLauncher.java");
+    Path external = Files.createFile(temp.resolve("sealed input.json"));
+    Path internal = Files.createFile(checkout.resolve("inside.json"));
+    Path output = checkout.resolve("output");
+    assertTrue(preflight(launcher, checkout, external, output));
+    assertTrue(Files.notExists(output));
+    assertTrue(!preflight(launcher, checkout, internal, output));
+    Files.createFile(Files.createDirectory(output).resolve("stale.json"));
+    assertTrue(!preflight(launcher, checkout, external, output));
+  }
+
+  private static boolean preflight(Path launcher, Path checkout, Path validation, Path output)
+      throws IOException, InterruptedException {
+    String java = Path.of(System.getProperty("java.home"), "bin", "java").toString();
+    String external = checkout.resolveSibling("sealed input.json").toString();
+    Process probe = new ProcessBuilder(java, launcher.toString(), "--validate", "a".repeat(40),
+        validation.toString(), external, "inside.json", "inside.json", output.toString())
+        .directory(checkout.toFile()).redirectErrorStream(true).start();
+    String log = new String(probe.getInputStream().readAllBytes(), StandardCharsets.UTF_8);
+    int status = probe.waitFor();
+    assertTrue(status == 0 || log.contains("IllegalArgumentException"), log);
+    return status == 0;
   }
 
   @Test
@@ -115,13 +122,12 @@ class MavenGradleHostRuntimeInventoryContractTest {
     assertTrue(Files.mismatch(root.resolve(script),
         root.resolve("scripts/run-comparative-benchmarks-verification.sh")) == -1L,
         "Python client verification must delegate to the full Maven lifecycle");
-    assertTrue(!RETAINED_SCRIPT_WRAPPER_LINES.containsKey(script));
     for (String line : List.of(
         "python3 -m venv \"$task_work/venv\"",
         "\"$task_work/venv/bin/python\" -m unittest discover -s \"$task_root/python/tests\" -v > \"$task_reports/unit.log\" 2>&1",
         "python3 -m pip wheel python/")) {
       assertThrows(AssertionError.class,
-          () -> rejectNewRuntimeLines(script, line, RETAINED_SCRIPT_WRAPPER_LINES));
+          () -> rejectNewRuntimeLines(script, line));
     }
   }
 
@@ -133,7 +139,7 @@ class MavenGradleHostRuntimeInventoryContractTest {
         root.resolve("scripts/run-comparative-benchmarks-verification.sh")) == -1L);
     for (String line : List.of("python3 -m venv \"$VENV\"", "./gradlew test")) {
       assertThrows(AssertionError.class,
-          () -> rejectNewRuntimeLines(script, line, RETAINED_SCRIPT_WRAPPER_LINES));
+          () -> rejectNewRuntimeLines(script, line));
     }
     String worker = Files.readString(root.resolve(
         "regelsuche-quality-aggregate/src/test/java/de/regelsuche/release/MavenPublicReproductionIT.java"), StandardCharsets.UTF_8);
@@ -150,8 +156,7 @@ class MavenGradleHostRuntimeInventoryContractTest {
         root.resolve("scripts/run-comparative-benchmarks-verification.sh"), StandardCharsets.UTF_8);
     assertTrue(script.equals(authoritativeWrapper), "capability status must use the same full Maven delegation");
     assertThrows(AssertionError.class, () -> rejectNewRuntimeLines(
-        "scripts/run-capability-status-verification.sh", "exec ./gradlew verifyCapabilityStatus",
-        RETAINED_SCRIPT_WRAPPER_LINES));
+        "scripts/run-capability-status-verification.sh", "exec ./gradlew verifyCapabilityStatus"));
   }
 
   @Test
@@ -163,8 +168,7 @@ class MavenGradleHostRuntimeInventoryContractTest {
         root.resolve("scripts/run-comparative-benchmarks-verification.sh"), StandardCharsets.UTF_8);
     assertTrue(script.equals(authoritativeWrapper), "domain qualification must use full Maven delegation");
     assertThrows(AssertionError.class, () -> rejectNewRuntimeLines(
-        "scripts/run-domain-generic-qualification-verification.sh", "exec ./gradlew runDomainGenericQualification",
-        RETAINED_SCRIPT_WRAPPER_LINES));
+        "scripts/run-domain-generic-qualification-verification.sh", "exec ./gradlew runDomainGenericQualification"));
   }
 
   @Test
@@ -216,15 +220,13 @@ class MavenGradleHostRuntimeInventoryContractTest {
         "#!/usr/bin/env bun")) {
       String script = shebang + "\n" + "echo fixture\n";
       assertThrows(AssertionError.class,
-          () -> rejectNewRuntimeLines("scripts/new-verification.sh", script,
-              RETAINED_SCRIPT_WRAPPER_LINES), shebang);
+          () -> rejectNewRuntimeLines("scripts/new-verification.sh", script), shebang);
       assertThrows(AssertionError.class,
           () -> rejectNewRuntimeLines("new-authority.sh", script), shebang);
     }
     // Ordinary shell shebangs and non-executable comments stay permitted.
     rejectNewRuntimeLines("scripts/new-verification.sh",
-        "#!/usr/bin/env bash\n# python3 -m do_not_execute\necho fixture\n",
-        RETAINED_SCRIPT_WRAPPER_LINES);
+        "#!/usr/bin/env bash\n# python3 -m do_not_execute\necho fixture\n");
     rejectNewRuntimeLines("new-authority.sh",
         "#!/bin/sh\n# node do_not_execute.js\necho fixture\n");
   }
@@ -241,8 +243,7 @@ class MavenGradleHostRuntimeInventoryContractTest {
         "#!/usr/bin/env nodejs",
         "#!/usr/bin/env -S bunx eslint")) {
       assertThrows(AssertionError.class,
-          () -> rejectNewRuntimeLines("scripts/new-verification.sh", command,
-              RETAINED_SCRIPT_WRAPPER_LINES), command);
+          () -> rejectNewRuntimeLines("scripts/new-verification.sh", command), command);
       assertThrows(AssertionError.class,
           () -> rejectNewRuntimeLines("new-authority.sh", command), command);
     }
@@ -252,8 +253,7 @@ class MavenGradleHostRuntimeInventoryContractTest {
         "# bunx eslint .",
         "echo nodejsx",
         "echo bunxyz")) {
-      rejectNewRuntimeLines("scripts/new-verification.sh", harmless,
-          RETAINED_SCRIPT_WRAPPER_LINES);
+      rejectNewRuntimeLines("scripts/new-verification.sh", harmless);
       rejectNewRuntimeLines("new-authority.sh", harmless);
     }
   }
@@ -274,8 +274,7 @@ class MavenGradleHostRuntimeInventoryContractTest {
         "gradle>build/result.log",
         "#!/usr/bin/env gradle")) {
       assertThrows(AssertionError.class,
-          () -> rejectNewRuntimeLines("scripts/new-verification.sh", command,
-              RETAINED_SCRIPT_WRAPPER_LINES), command);
+          () -> rejectNewRuntimeLines("scripts/new-verification.sh", command), command);
       assertThrows(AssertionError.class,
           () -> rejectNewRuntimeLines("new-authority.sh", command), command);
     }
@@ -286,8 +285,7 @@ class MavenGradleHostRuntimeInventoryContractTest {
         "tee \"$REPORT_ROOT/gradle-first.log\"",
         "echo .gradle/cache",
         "echo gradleTooling")) {
-      rejectNewRuntimeLines("scripts/new-verification.sh", harmless,
-          RETAINED_SCRIPT_WRAPPER_LINES);
+      rejectNewRuntimeLines("scripts/new-verification.sh", harmless);
       rejectNewRuntimeLines("new-authority.sh", harmless);
     }
   }
@@ -312,21 +310,13 @@ class MavenGradleHostRuntimeInventoryContractTest {
   }
 
   private static void rejectNewRuntimeLines(String script, String contents) {
-    rejectNewRuntimeLines(script, contents, Map.of());
-  }
-
-  private static void rejectNewRuntimeLines(String script, String contents,
-      Map<String, List<String>> retainedLegacyLines) {
-    List<String> remaining = new ArrayList<>(
-        retainedLegacyLines.getOrDefault(script, List.of()));
     for (String original : contents.split("\\R")) {
       String line = original.strip();
       if (line.isEmpty() || (line.startsWith("#") && !line.startsWith("#!"))
           || (!HOST_RUNTIME.matcher(line).find() && !INSTALLED_GRADLE.matcher(line).find())) {
         continue;
       }
-      assertTrue(remaining.remove(line),
-          () -> script + " adds, alters or duplicates an undeclared host runtime command: " + line);
+      throw new AssertionError(script + " contains a disallowed host runtime command: " + line);
     }
   }
 }
