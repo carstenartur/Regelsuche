@@ -36,6 +36,40 @@ class MavenFastPreflightWorkflowContractTest {
     }
 
     @Test
+    void researchPublicationKeepsTheRequiredCheckAndProtectsGeneratedReports() throws Exception {
+        var jobs = new ObjectMapper(new YAMLFactory()).readTree(
+            MavenPomTestSupport.repositoryRoot().resolve(".github/workflows/gradle.yml").toFile()).required("jobs");
+        var scope = jobs.required("research-scope");
+        assertFalse(scope.has("continue-on-error"));
+        var steps = scope.required("steps").valueStream().toList();
+        var diff = steps.stream().filter(s -> "scope".equals(s.path("id").asText()))
+            .findFirst().orElseThrow().required("run").asText();
+        assertTrue(diff.contains("git diff --no-renames --name-only -z"));
+        assertTrue(diff.contains("\"$path\" != docs/forschungsnotizen/*"));
+        assertTrue(diff.contains("refs/heads/gh-pages"));
+        assertTrue(steps.getLast().required("run").asText().contains(
+            "MavenResearchNotesContractTest,MavenWebsiteAiDisclosureContractTest,MavenAiDisclosureContractTest"));
+        var check = jobs.required("required-check");
+        assertTrue(check.required("if").asText().contains("always()"));
+        assertEquals(List.of("research-scope", "verification"),
+            check.required("needs").valueStream().map(JsonNode::asText).toList());
+        var reject = check.required("steps").get(0);
+        assertEquals("exit 1", reject.required("run").asText());
+        assertTrue(reject.required("if").asText().contains("needs.research-scope.result != 'success'"));
+        assertTrue(reject.required("if").asText().contains(
+            "needs.research-scope.outputs.notes != 'true' && needs.verification.result != 'success'"));
+        var publish = jobs.required("publish-research");
+        var condition = publish.required("if").asText();
+        assertTrue(condition.contains(MAIN_PUSH));
+        assertTrue(condition.contains("needs.required-check.result == 'success'"));
+        assertTrue(condition.contains("needs.research-scope.outputs.notes == 'true'"));
+        var script = publish.required("steps").valueStream().toList().getLast().required("run").asText();
+        assertTrue(script.contains("git add -f -- forschungsnotizen"));
+        assertTrue(script.contains("git ls-remote --exit-code origin refs/heads/main"));
+        assertTrue(script.contains("git push origin HEAD:refs/heads/gh-pages"));
+    }
+
+    @Test
     void releaseQualificationUsesTheSameCompleteAuthorityInventory() throws Exception {
         ReleaseCiQualification.workflow(Files.readAllBytes(MavenPomTestSupport.repositoryRoot()
             .resolve(ReleaseCiQualification.WORKFLOW)));
@@ -47,7 +81,8 @@ class MavenFastPreflightWorkflowContractTest {
             "required CI must execute the Maven-owned lifecycle");
         var preflight = jobs.path("preflight-contracts");
         assertFalse(preflight.isMissingNode(), "a failing cheap contract must be noticed before expensive execution");
-        assertFalse(preflight.has("needs"));
+        assertEquals("research-scope", preflight.path("needs").asText());
+        assertTrue(preflight.path("if").asText().startsWith("needs.research-scope.outputs.notes != 'true' && ("));
         assertFalse(preflight.path("continue-on-error").asBoolean());
         assertTrue(preflight.path("timeout-minutes").asInt() > 0 && preflight.path("timeout-minutes").asInt() <= 10);
         String commands = preflight.path("steps").toString();

@@ -211,8 +211,8 @@ class MavenWebsiteAiDisclosureContractTest {
 
     @Test
     void allResearchReadingPagesHaveAnExplicitDisclosureContract() throws IOException {
-        verifyResearchInventory(repositoryRoot().resolve("docs/forschungsnotizen"),
-            RESEARCH_NOTES);
+        Path directory = repositoryRoot().resolve("docs/forschungsnotizen");
+        verifyResearchInventory(directory, disclosures(directory));
     }
 
     @Test
@@ -239,6 +239,44 @@ class MavenWebsiteAiDisclosureContractTest {
             List.of(disclosure)));
     }
 
+    // Existing source-specific contracts remain fixed. New reading pages can
+    // register one of the two standard disclosure pairs without editing Java.
+    private static List<ResearchDisclosure> disclosures(Path directory) throws IOException {
+        List<ResearchDisclosure> result = new ArrayList<>(RESEARCH_NOTES);
+        for (String line : Files.readAllLines(directory.resolve("reading-pages.txt"))) {
+            if (line.isBlank() || line.startsWith("#")) continue;
+            String[] entry = line.strip().split("\\s+", 2);
+            assertEquals(2, entry.length, line);
+            String path = entry[1];
+            assertTrue(path.endsWith(".html") && !path.contains("..")
+                && !path.contains("\\") && !Path.of(path).isAbsolute(), line);
+            result.add(switch (entry[0]) {
+                case "de" -> new ResearchDisclosure(path, "mit erheblicher KI-Unterstützung",
+                    "Eine unabhängige fachliche Begutachtung steht aus");
+                case "en" -> new ResearchDisclosure(path, "substantial AI assistance",
+                    "Independent mathematical review is pending");
+                default -> throw new IllegalArgumentException(line);
+            });
+        }
+        return result;
+    }
+
+    @Test
+    void newReadingPagesRequireTheRegisteredLanguageAndPairedDisclosure(@TempDir Path directory)
+            throws IOException {
+        Path list = directory.resolve("reading-pages.txt");
+        Files.writeString(list, "de abstand.html\nen gap.html\n");
+        var pages = disclosures(directory);
+        var german = pages.get(RESEARCH_NOTES.size());
+        var english = pages.getLast();
+        String paragraph = "<p>Der Text entstand mit erheblicher KI-Unterstützung. "
+            + "Eine unabhängige fachliche Begutachtung steht aus.</p>";
+        verifyResearchNote(paragraph, german);
+        assertThrows(AssertionError.class, () -> verifyResearchNote(paragraph, english));
+        Files.writeString(list, "de ../outside.html\n");
+        assertThrows(AssertionError.class, () -> disclosures(directory));
+    }
+
     private static void verifyResearchInventory(Path directory, List<ResearchDisclosure> disclosures)
             throws IOException {
         List<String> actual;
@@ -258,7 +296,7 @@ class MavenWebsiteAiDisclosureContractTest {
     @Test
     void auditedResearchNotesRetainTheirOwnDisclosureAndReviewBoundary() throws IOException {
         Path directory = repositoryRoot().resolve("docs/forschungsnotizen");
-        for (ResearchDisclosure disclosure : RESEARCH_NOTES) {
+        for (ResearchDisclosure disclosure : disclosures(directory)) {
             verifyResearchNote(Files.readString(directory.resolve(disclosure.path())), disclosure);
         }
     }
