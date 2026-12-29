@@ -73,6 +73,7 @@ class AutonomousProductionCampaignContainerTest {
             }
 
             assertTreesEqual(localOutput, containerOutput);
+            CampaignSchemaControls.verify(buildContext, localOutput);
 
             Path hostComparison = temporaryDirectory.resolve("host-comparison.json");
             Path imageComparison = temporaryDirectory.resolve("image-comparison.json");
