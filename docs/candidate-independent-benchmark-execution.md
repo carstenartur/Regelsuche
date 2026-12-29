@@ -7,17 +7,15 @@ Issue #383 evaluates whether Regelsuche can form and evaluate executable rules o
 Run the complete checkout-local contract with:
 
 ```bash
-./gradlew verifyCandidateIndependentExecutionFoundation
+mvn -B -ntp -Pfull,web-workbench-image,autopilot-container verify
 ```
 
-The task is also part of:
-
-```bash
-./gradlew check
-./gradlew fullCheck
-```
-
-GitHub Actions does not define cases, expected outcomes, metrics, visibility rules or hashes. Central CI only invokes the repository lifecycle and retains `build/reports/**`.
+Run from a full checkout with Java 25 and Docker. Maven Failsafe runs
+`MavenMacroEvidenceIT` against the App distribution. The worker verifies
+the source, generates two copies of the foundation, checks the frozen
+corpus and only then evaluates the macro protocols. GitHub Actions invokes
+this same product profile. The Git-free build verifies the build contracts
+without certifying Git ancestry.
 
 ## Frozen execution matrix
 
@@ -38,10 +36,10 @@ There is no row dropping. A later adapter must replace the status of each exact 
 
 ## Generated artifacts
 
-Two isolated generations are written below:
+The offline worker generates two isolated trees under this path.
 
 ```text
-build/reports/candidate-independent-execution/
+/verification/macro-reports/candidate-independent-execution-foundation/
   first/
   second/
 ```
@@ -117,7 +115,7 @@ An absent row is not equivalent to an incomplete row.
 The retained verification report is written to:
 
 ```text
-build/reports/candidate-independent-execution/verification/
+regelsuche-quality-aggregate/target/reports/macro-protocols/candidate-independent-execution-foundation.json
 ```
 
 ## Claim boundary

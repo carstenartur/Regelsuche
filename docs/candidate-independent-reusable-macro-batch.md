@@ -10,10 +10,10 @@ primitive profile are read without modification.
 ## Authoritative command
 
 ```bash
-./gradlew verifyCandidateIndependentReusableMacroBatch
+mvn -B -ntp -Pfull,web-workbench-image,autopilot-container verify
 ```
 
-The repository-owned Gradle task:
+The independent verifier checks the following properties in the Maven product job.
 
 1. independently verifies the frozen corpus and formation profile;
 2. executes four deterministic campaigns;
@@ -28,8 +28,7 @@ The repository-owned Gradle task:
 11. rejects leakage, missing rows, hidden regressions, unbalanced resources,
     unknown fields and publication overclaims.
 
-GitHub Actions invokes this checkout-local task; the scientific contract is not
-implemented in workflow YAML.
+Maven runs both copies in separate JVMs inside the offline verifier. The workflow invokes the same checkout-owned verification.
 
 ## Frozen result
 
@@ -80,13 +79,10 @@ remain explicitly unexecuted.
 ## Retained artifacts
 
 ```text
-build/reports/candidate-independent-reusable-macro-batch/
-  first/run.json
-  second/run.json
-  verification/
-    verification.json
-    first-run.json
-    second-run.json
+regelsuche-quality-aggregate/target/reports/macro-protocols/
+  candidate-independent-reusable-macro-batch-first.json
+  candidate-independent-reusable-macro-batch-second.json
+  candidate-independent-reusable-macro-batch.json
 ```
 
 Each task row retains frozen case identity, split, structural cluster, source,

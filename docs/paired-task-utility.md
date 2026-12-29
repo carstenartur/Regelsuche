@@ -50,8 +50,10 @@ Two clean executions are canonicalized and must be byte-identical.
 ## Independent verification
 
 ```bash
-./gradlew verifyPairedTaskUtility
+mvn -B -ntp -Pfull,web-workbench-image,autopilot-container verify
 ```
+
+The Maven product profile uses the current application distribution and a full Git checkout. It writes the verified receipt to `regelsuche-quality-aggregate/target/reports/macro-protocols/paired-task-utility.json`.
 
 The independent verifier:
 

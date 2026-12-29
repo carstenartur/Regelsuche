@@ -19,6 +19,7 @@
 /docs/schemas/regelsuche-independent-reproduction-artifact-v1.schema.json text eol=lf
 /docs/schemas/regelsuche-independent-reproduction-receipt-v1.schema.json text eol=lf
 /docs/schemas/regelsuche-target-free-held-out-container-reproduction-v1.schema.json text eol=lf
+/docs/schemas/regelsuche-target-free-held-out-container-reproduction-v2.schema.json text eol=lf
 
 # Frozen polynomial study resources are byte-bound and must stay LF-normalized
 /regelsuche-experiments/src/main/resources/de/regelsuche/benchmark/polynomial/*.json text eol=lf
@@ -51,6 +52,7 @@
 /reproduction/environments/v4/environment.json text eol=lf
 # The fixture retains Git blob bytes, including the LF batch file.
 /reproduction/environments/v4/wrapper-fixture/** -text
+/reproduction/environments/v4/dispatch-fixture/settings.gradle.v4 -text
 /docs/schemas/regelsuche-independent-reproduction-artifact-v4.schema.json text eol=lf
 /docs/schemas/regelsuche-independent-reproduction-receipt-v4.schema.json text eol=lf
 /reproduction/environments/v5/Dockerfile.reproduction text eol=lf
