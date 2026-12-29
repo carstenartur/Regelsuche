@@ -17,6 +17,16 @@ sichern:
 Die exakten Projektabhängigkeiten stehen in [Dependency-Regeln](dependency-rules.md),
 die aktuelle Paketzuordnung in [Modulstruktur](module-structure.md).
 
+## Formelsuche für Messwerte
+
+[SDK, Kommandozeile und Workbench](search-clients.md) verwenden den gemeinsamen
+Einstieg `ScientificSearch`. Das [Verzeichnis der Verfahren](research/scientific-capabilities.md)
+zeigt die Aufrufpfade und die Auswahl je Profil. Der
+[Vergleich mit gespeicherten Ergebnissen](research/search-architecture-20261229/README.md)
+trennt die Wirkung der Profilwahl von den Ergebnissen der Nachbearbeitung.
+Die [Kalibrierung des Standards](research/adaptive-refinement-20261229/README.md)
+zeigt die Kosten der Verfahren und die Grenzen der automatischen Auswahl.
+
 ## Systemkontext
 
 ```mermaid

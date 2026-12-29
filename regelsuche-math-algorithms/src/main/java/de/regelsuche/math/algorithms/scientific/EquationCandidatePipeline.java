@@ -12,6 +12,8 @@ import java.util.Optional;
 
 /** Common fit-only boundary immediately upstream of the existing holdout validator. */
 final class EquationCandidatePipeline {
+    static final int MAX_PROVIDERS = 16;
+
     private EquationCandidatePipeline() {}
 
     record Result(List<EquationModel> models, EquationSearchDiagnostics.Termination termination) {
@@ -19,7 +21,7 @@ final class EquationCandidatePipeline {
     }
 
     private record Provider(String id, EquationCandidateProvider callback) {}
-    private record Fitted(EquationModel model, double nmse) {}
+    private record Fitted(EquationModel model, double nmse, String procedure) {}
     private static final Comparator<Fitted> ORDER = Comparator
             .comparingDouble((Fitted fitted) -> Math.max(1e-24, fitted.nmse))
             .thenComparingInt(fitted -> fitted.model.complexity())
@@ -196,12 +198,22 @@ final class EquationCandidatePipeline {
         }
 
         private void evolve(FormulaSearchWork share) {
-            var result = RecursiveFormulaSearch.search(context(share), share, diagnostics);
+            var result = SearchCosts.measure(SearchCapability.RECURSIVE_SEARCH, () ->
+                    RecursiveFormulaSearch.search(context(share), share, diagnostics));
+            SearchCosts.emitted(SearchCapability.RECURSIVE_SEARCH.name(), result.models());
             direct.addAll(result.models());
             termination = result.termination();
         }
 
         private void fitProvider(Provider provider, FormulaSearchWork share) {
+            var procedure = SearchCosts.provider(provider.callback, provider.id);
+            SearchCosts.measure(procedure, () -> {
+                fitProvider(provider, share, procedure);
+                return null;
+            });
+        }
+
+        private void fitProvider(Provider provider, FormulaSearchWork share, String procedure) {
             var stage = diagnostics.stage("provider_" + provider.id, 0);
             List<ScientificFormula> proposals;
             try {
@@ -217,6 +229,7 @@ final class EquationCandidatePipeline {
                     diagnostics.generation(evidence);
                 });
                 proposals = generation.proposals();
+                SearchCosts.generated(procedure, proposals.size());
             } catch (RuntimeException ex) {
                 // Caller-owned messages may contain secrets. Only retain a diagnostic category.
                 stage.providerFailed();
@@ -234,26 +247,29 @@ final class EquationCandidatePipeline {
                     continue;
                 }
                 if (!seen.add(proposal.tree())) { stage.duplicate(); continue; }
-                fitProposal(provider, proposal, share, stage);
+                fitProposal(provider, proposal, share, stage, procedure);
             }
             stage.finish();
         }
 
         private void fitProposal(Provider provider, ScientificFormula proposal, FormulaSearchWork share,
-                                 SearchDiagnostics.Recorder stage) {
+                                 SearchDiagnostics.Recorder stage, String procedure) {
             stage.refit();
             var result = ScientificFormulaFit.fit("provider_" + provider.id, proposal, x, y, budget, share);
             stage.evaluations(result.evaluations());
             if (result.model().isPresent() && Double.isFinite(result.fittingNmse())) {
                 stage.accepted();
-                fitted.add(new Fitted(result.model().orElseThrow(), result.fittingNmse()));
+                fitted.add(new Fitted(result.model().orElseThrow(), result.fittingNmse(), procedure));
                 if (!validateAll && fitted.size() > 2 * budget.maxPopulation()) trimFits();
             } else if (result.status() == ScientificFormulaFit.Status.NONFINITE_DOMAIN) stage.nonfiniteRejected();
             else stage.fitFailed();
             if (provider.callback instanceof AdaptivePortfolio portfolio) {
                 portfolio.observe(new EquationCandidateFeedback(proposal,result));
                 long prior=share.evaluations();
-                portfolio.original(proposal,x,y,budget,share).ifPresent(direct::add);
+                portfolio.original(proposal,x,y,budget,share).ifPresent(model -> {
+                    SearchCosts.emitted(procedure, List.of(model));
+                    direct.add(model);
+                });
                 stage.evaluations(share.evaluations()-prior);
             } else if (!share.deadline().stopRequested()) observe(provider, proposal, result, stage, share.deadline());
         }
@@ -272,6 +288,7 @@ final class EquationCandidatePipeline {
             var known = new HashSet<Expr>();
             seeds.forEach(formula -> known.add(formula.tree()));
             for (var entry : fitted) {
+                SearchCosts.associate(entry.procedure, entry.model);
                 direct.add(entry.model);
                 var formula = entry.model.formula().orElseThrow();
                 if (seeds.size() < 256 && known.add(formula.tree())) seeds.add(formula);
@@ -283,7 +300,7 @@ final class EquationCandidatePipeline {
 
     private static List<Provider> providers(List<EquationCandidateProvider> callbacks) {
         Objects.requireNonNull(callbacks, "providers");
-        if (callbacks.size() > 16) throw new IllegalArgumentException("at most sixteen candidate providers");
+        if (callbacks.size() > MAX_PROVIDERS) throw new IllegalArgumentException("at most sixteen candidate providers");
         var result = new ArrayList<Provider>();
         var names = new HashSet<String>();
         for (var callback : callbacks) {

@@ -8,6 +8,7 @@ import java.util.function.DoubleBinaryOperator;
 import java.util.function.DoubleUnaryOperator;
 import org.junit.jupiter.api.Test;
 
+@SuppressWarnings("deprecation") // Explicit compatibility check of the SDK entry points.
 class ScientificOutputPowerTest {
     private static double[][] settings(int count, long seed, double extent) {
         var r = new SplittableRandom(seed);

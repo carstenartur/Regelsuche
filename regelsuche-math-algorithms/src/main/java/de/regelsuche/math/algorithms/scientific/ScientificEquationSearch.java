@@ -1,5 +1,8 @@
 package de.regelsuche.math.algorithms.scientific;
 
+import static de.regelsuche.math.algorithms.scientific.SearchCapability.*;
+import static de.regelsuche.math.algorithms.scientific.SearchCosts.generate;
+
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashMap;
@@ -15,6 +18,8 @@ import java.util.function.Supplier;
 /** Bounded, deterministic equation discovery from feature columns and numeric observations. */
 public final class ScientificEquationSearch {
     public static final int MAX_SAMPLED_ROWS = 1_024;
+    private static final Set<SearchCapability> BASE_FAMILIES = java.util.Arrays.stream(SearchCapability.values())
+            .filter(c -> c.phase() == SearchPhase.BASE).collect(java.util.stream.Collectors.toUnmodifiableSet());
     private static final long SAMPLE_SEED = 41_871L;
 
     private ScientificEquationSearch() {}
@@ -170,37 +175,63 @@ public final class ScientificEquationSearch {
         var control = options.structures().contains(EquationSearchOptions.Structure.MULTI_COORDINATE_LAWS)
                 ? new SearchControl(options.adaptiveSearch().orElseGet(EquationSearchBudget::standard), deadline) : null;
         var sample = sampledObservations(measurements, targets, seriesIds, features, options);
-        int[] sampled = sample.rows();
-        var experiment = sample.experiment();
-        long[] groups = sample.groups();
+        return fitSample(measurements, seriesIds, options, source, providers, providerBudget, deadline,
+                diagnostics, control, sample, BASE_FAMILIES, null);
+    }
+
+    /** Resolve optional work after splitting. Group design depends on inputs and series IDs only. */
+    static ScientificSearch.Result discoverPlanned(double[][] measurements, double[] targets, long[] seriesIds,
+            ScientificSearch config, List<EquationCandidateProvider> providers, EquationSearchDeadline deadline) {
+        var requested = java.util.EnumSet.noneOf(SearchCapability.class);
+        config.modes().forEach((key, mode) -> { if (mode != ActivationMode.DISABLED) requested.add(key); });
+        var initial = config.options(requested);
+        int features = validateMeasurements(measurements, targets, seriesIds, initial);
+        var sample = sampledObservations(measurements, targets, seriesIds, features, initial);
+        var plan = config.plan(sample.fitX(), sample.fitY(), seriesIds != null, sample.experiment() != null, false);
+        var options = config.options(plan.enabled());
+        var combined = new ArrayList<>(providers);
+        combined.addAll(SearchRegistry.providers(plan.enabled()));
+        providers = List.copyOf(combined);
+        validateProviders(features, providers, options, seriesIds != null);
+        var diagnostics = new SearchDiagnostics(deadline.limited() || !providers.isEmpty()
+                || plan.enabled().contains(SearchCapability.SEARCH_DIAGNOSTICS));
+        var control = plan.enabled().contains(SearchCapability.MULTI_COORDINATE_LAWS)
+                ? new SearchControl(options.adaptiveSearch().orElseGet(EquationSearchBudget::standard), deadline) : null;
+        var archive = new RefinementArchive(config, plan);
+        var run = fitSample(measurements, seriesIds, options, null, providers, config.budget().work(), deadline,
+                diagnostics, control, sample, plan.enabled(), archive);
+        run.result().best().ifPresent(SearchCosts::winner);
+        return config.finish(run, plan, archive, sample.x(), sample.y(), sample.folds(), deadline);
+    }
+
+    private static EquationSearchRun fitSample(double[][] measurements, long[] seriesIds, EquationSearchOptions options,
+            EquationModel source, List<EquationCandidateProvider> providers, EquationCandidateWorkBudget providerBudget,
+            EquationSearchDeadline deadline, SearchDiagnostics diagnostics, SearchControl control,
+            SampledObservations sample, Set<SearchCapability> enabled, RefinementArchive archive) {
+        int features = measurements[0].length;
         double[][] x = sample.x();
         double[] y = sample.y();
         int[][] folds = sample.folds();
-        double[][] fitX = Arrays.stream(folds[0]).mapToObj(i -> x[i]).toArray(double[][]::new);
-        double[] fitY = Arrays.stream(folds[0]).mapToDouble(i -> y[i]).toArray();
+        double[][] fitX = sample.fitX();
+        double[] fitY = sample.fitY();
         var unrestricted = new IdentityHashMap<EquationModel, EquationModel>();
         BiConsumer<EquationModel, EquationModel> recordPair = (free, restricted) -> unrestricted.put(restricted, free);
-        var candidates = initialCandidates(fitX, fitY, options, recordPair, deadline);
+        var candidates = initialCandidates(fitX, fitY, options, recordPair, deadline, enabled);
         var forward = addForwardCandidates(fitX, fitY, options, candidates, deadline);
-        if (options.signalDiagnostics() && !deadline.stopRequested()) {
-            candidates.addAll(GrowthProfileSearch.fit(fitX, fitY));
-            append(candidates, deadline, () -> ResidualSpectrumSearch.fit(fitX, fitY, options.dynamicSignalDiagnostics()));
-        }
-        if (experiment != null && !deadline.stopRequested()) {
-            candidates.addAll(ConditionFrequencySearch.fit(fitX, fitY, Arrays.stream(folds[0])
-                    .mapToLong(i -> seriesIds[sampled[i]]).toArray(), new ConditionFrequencySearch.Design(experiment.axis(),
-                            Arrays.stream(folds[0]).mapToLong(i -> groups[sampled[i]]).toArray())));
-        }
+        addSignalCandidates(sample, seriesIds, options, candidates, deadline);
         var structures = options.structures();
         addStructuralCandidates(fitX, fitY, structures, candidates, deadline);
+        boolean transients = seriesIds == null && structures.contains(EquationSearchOptions.Structure.TRANSIENT_FITTING);
         var robust = structures.contains(EquationSearchOptions.Structure.ROBUST_FITTING) && !deadline.stopRequested()
-                ? RobustCandidates.fit(fitX, fitY, candidates,
-                        seriesIds == null && structures.contains(EquationSearchOptions.Structure.TRANSIENT_FITTING))
+                ? generate(transients ? ROBUST_FITTING + "+" + TRANSIENT_FITTING : ROBUST_FITTING.name(),
+                        () -> RobustCandidates.fit(fitX, fitY, candidates, transients))
                 : List.<EquationModel>of();
         var validatedRational = new ArrayList<EquationModel>();
         var acceptRational = rationalAlternatives(x, y, folds, validatedRational, recordPair);
         if (structures.contains(EquationSearchOptions.Structure.JOINT_COORDINATE_PAIRS) && !deadline.stopRequested()) {
-            candidates.addAll(ComposedCoordinateSearch.fit(fitX, fitY, CoordinateDictionary.Mode.JOINT, acceptRational));
+            candidates.addAll(generate(JOINT_COORDINATE_PAIRS, () ->
+                    ComposedCoordinateSearch.fit(fitX, fitY, CoordinateDictionary.Mode.JOINT, acceptRational)));
+            SearchCosts.emitted(JOINT_COORDINATE_PAIRS.name(), validatedRational);
         }
         if (!deadline.stopRequested()) addResidualCandidates(source, options, fitX, fitY, candidates);
         candidates.addAll(robust);
@@ -210,16 +241,8 @@ public final class ScientificEquationSearch {
         var observed = deadline.stopRequested() ? List.<EquationModel>of() : observedCandidates(structures, x, y, folds);
         candidates.addAll(observed);
         if (!deadline.stopRequested()) options.targetRoundingRadius().ifPresent(radius ->
-                candidates.addAll(RoundedRationalLaws.fit(x, y, folds, radius)));
-        var ranked = rankWithDiagnostics(candidates, x, y, folds, diagnostics, "ordinary_validation");
-        var simple = structures.contains(EquationSearchOptions.Structure.SIMPLE_CONSTANTS) && !deadline.stopRequested()
-                ? SimpleConstantSearch.validate(ranked, x, y, folds[1], folds[2]) : Optional.<RankedEquation>empty();
-        if (simple.isPresent()) {
-            var expanded = new ArrayList<>(ranked);
-            expanded.add(simple.get());
-            expanded.sort(ModelValidation.ORDER);
-            ranked = expanded;
-        }
+                candidates.addAll(generate("rounded_rational", () -> RoundedRationalLaws.fit(x, y, folds, radius))));
+        var initial = validateOrdinaryCandidates(candidates, structures, sample, diagnostics, deadline);
         var extra = coordinateAdditions(structures, fitX, fitY, validatedRational, acceptRational, diagnostics, deadline);
         // Rational alternatives have already inspected validation folds. They cannot decide
         // whether another generator runs or seed its numerical parameters.
@@ -228,14 +251,17 @@ public final class ScientificEquationSearch {
                 : addAdaptiveCandidates(extra, generationEvidence, fitX, fitY, options, control, diagnostics);
         var formulaCandidates = EquationCandidatePipeline.fitWithWork(generationEvidence, fitX, fitY,
                 options.recursiveSearch(), providers, providerBudget, diagnostics, deadline);
+        if (archive != null) {
+            archive.collect(generationEvidence, formulaCandidates.models(), fitX, fitY, deadline);
+        }
         extra.addAll(formulaCandidates.models());
         if (formulaCandidates.termination() != EquationSearchDiagnostics.Termination.COMPLETED) {
             termination = formulaCandidates.termination();
         }
         if (!deadline.stopRequested()) addStableCandidates(candidates, extra, fitX, fitY, structures, diagnostics);
-        var combined = validateAdditionalCandidates(extra, ranked, simple, x, y, folds, diagnostics);
-        ranked = combined.ranked();
-        simple = combined.relative();
+        var combined = validateAdditionalCandidates(extra, initial.ranked(), initial.relative(), x, y, folds, diagnostics);
+        var ranked = combined.ranked();
+        var simple = combined.relative();
         var choices = deadline.stopRequested()
                 ? new CoefficientChoices(ranked, ModelValidation.parsimonious(ranked, x, y, folds[1], folds[2], deadline), simple)
                 : refineCoefficientChoices(structures, ranked, simple, x, y, folds, unrestricted, deadline);
@@ -244,7 +270,9 @@ public final class ScientificEquationSearch {
         simple = choices.relative();
         var evidence = collectEvidence(ranked, forward, observed);
         var extrapolation = structures.contains(EquationSearchOptions.Structure.EXTRAPOLATION_SELECTION) && !deadline.stopRequested()
-                ? ExtrapolationSelection.onTrainingBox(ranked, parsimonious, x, y) : Optional.<RankedEquation>empty();
+                ? SearchCosts.measure(EXTRAPOLATION_SELECTION, () ->
+                        ExtrapolationSelection.onTrainingBox(choices.ranked(), parsimonious, x, y))
+                : Optional.<RankedEquation>empty();
         var proposal = ModelValidation.propose(ranked, x, y, measurements, deadline);
         var comparisons = ModelValidation.compareCoefficients(ranked, unrestricted, x, y, folds[1], folds[2], deadline);
         if (deadline.stopRequested()) termination = deadline.termination();
@@ -257,7 +285,8 @@ public final class ScientificEquationSearch {
     }
 
     private record SampledObservations(int[] rows, double[][] x, double[] y, int[][] folds,
-                                       long[] groups, ConditionFrequencySearch.Design experiment) {}
+                                       long[] groups, ConditionFrequencySearch.Design experiment,
+                                       double[][] fitX, double[] fitY) {}
 
     /** Prepares the same sampled observations and disjoint validation folds before any fitting. */
     private static SampledObservations sampledObservations(double[][] measurements, double[] targets,
@@ -278,7 +307,9 @@ public final class ScientificEquationSearch {
         }
         int[][] folds = groups == null ? ValidationDesign.split(x)
                 : ValidationDesign.split(x, Arrays.stream(sampled).mapToLong(i -> groups[i]).toArray());
-        return new SampledObservations(sampled, x, y, folds, groups, experiment);
+        double[][] fitX = Arrays.stream(folds[0]).mapToObj(i -> x[i]).toArray(double[][]::new);
+        double[] fitY = Arrays.stream(folds[0]).mapToDouble(i -> y[i]).toArray();
+        return new SampledObservations(sampled, x, y, folds, groups, experiment, fitX, fitY);
     }
 
     private static void validateProviders(int features, List<EquationCandidateProvider> providers,
@@ -303,19 +334,64 @@ public final class ScientificEquationSearch {
         };
     }
 
+    private static void addSignalCandidates(SampledObservations sample, long[] seriesIds, EquationSearchOptions options,
+            List<EquationModel> candidates, EquationSearchDeadline deadline) {
+        double[][] fitX = sample.fitX();
+        double[] fitY = sample.fitY();
+        if (options.signalDiagnostics() && !deadline.stopRequested()) {
+            candidates.addAll(generate(SIGNAL_DIAGNOSTICS, () -> GrowthProfileSearch.fit(fitX, fitY)));
+            if (!deadline.stopRequested()) {
+                var stage = options.dynamicSignalDiagnostics()
+                        ? SIGNAL_DIAGNOSTICS + "+" + DYNAMIC_SIGNAL_DIAGNOSTICS : SIGNAL_DIAGNOSTICS.name();
+                candidates.addAll(generate(stage, () -> ResidualSpectrumSearch.fit(fitX, fitY, options.dynamicSignalDiagnostics())));
+            }
+        }
+        var experiment = sample.experiment();
+        if (experiment != null && options.structures().contains(EquationSearchOptions.Structure.CONDITION_FREQUENCY_LAWS)
+                && !deadline.stopRequested()) {
+            int[] sampled = sample.rows();
+            long[] groups = sample.groups();
+            int[][] folds = sample.folds();
+            candidates.addAll(generate(CONDITION_FREQUENCY_LAWS, () ->
+                    ConditionFrequencySearch.fit(fitX, fitY, Arrays.stream(folds[0])
+                    .mapToLong(i -> seriesIds[sampled[i]]).toArray(), new ConditionFrequencySearch.Design(experiment.axis(),
+                            Arrays.stream(folds[0]).mapToLong(i -> groups[sampled[i]]).toArray()))));
+        }
+    }
+
     private static List<EquationModel> observedCandidates(Set<EquationSearchOptions.Structure> structures,
             double[][] x, double[] y, int[][] folds) {
         var observed = new ArrayList<EquationModel>();
         if (structures.contains(EquationSearchOptions.Structure.EXACT_OBSERVED_POLYNOMIALS)) {
-            observed.addAll(ExactObservedPolynomial.fit(x, y, folds));
+            observed.addAll(generate(EXACT_OBSERVED_POLYNOMIALS, () -> ExactObservedPolynomial.fit(x, y, folds)));
         }
         if (structures.contains(EquationSearchOptions.Structure.EXACT_MULTIVARIATE_POLYNOMIALS)) {
-            observed.addAll(ExactMultivariateSearch.fit(x, y, folds));
+            observed.addAll(generate(EXACT_MULTIVARIATE_POLYNOMIALS, () -> ExactMultivariateSearch.fit(x, y, folds)));
         }
         return observed;
     }
 
     private record ValidatedAdditions(List<RankedEquation> ranked, Optional<RankedEquation> relative) {}
+
+    private static ValidatedAdditions validateOrdinaryCandidates(List<EquationModel> candidates,
+            Set<EquationSearchOptions.Structure> structures, SampledObservations sample,
+            SearchDiagnostics diagnostics, EquationSearchDeadline deadline) {
+        double[][] x = sample.x();
+        double[] y = sample.y();
+        int[][] folds = sample.folds();
+        var ordinary = rankWithDiagnostics(candidates, x, y, folds, diagnostics, "ordinary_validation");
+        var simple = structures.contains(EquationSearchOptions.Structure.SIMPLE_CONSTANTS) && !deadline.stopRequested()
+                ? SearchCosts.measure(SIMPLE_CONSTANTS, () -> SimpleConstantSearch.validate(ordinary, x, y, folds[1], folds[2]))
+                : Optional.<RankedEquation>empty();
+        if (simple.isPresent()) {
+            SearchCosts.ranked(SIMPLE_CONSTANTS, simple.get());
+            var expanded = new ArrayList<>(ordinary);
+            expanded.add(simple.get());
+            expanded.sort(ModelValidation.ORDER);
+            return new ValidatedAdditions(expanded, simple);
+        }
+        return new ValidatedAdditions(ordinary, simple);
+    }
 
     private static ValidatedAdditions validateAdditionalCandidates(List<EquationModel> extra, List<RankedEquation> ranked,
             Optional<RankedEquation> simple, double[][] x, double[] y, int[][] folds, SearchDiagnostics diagnostics) {
@@ -341,13 +417,20 @@ public final class ScientificEquationSearch {
             IdentityHashMap<EquationModel, EquationModel> unrestricted, EquationSearchDeadline deadline) {
         var parsimonious = ModelValidation.parsimonious(ranked, x, y, folds[1], folds[2], deadline);
         if (structures.contains(EquationSearchOptions.Structure.SHORT_DECIMAL_COEFFICIENTS) && !deadline.stopRequested()) {
-            var refined = decimalVariants(ranked, parsimonious, x, y, folds, unrestricted);
+            var input = ranked;
+            var choice = parsimonious;
+            var refined = SearchCosts.measure(SHORT_DECIMAL_COEFFICIENTS, () ->
+                    decimalVariants(input, choice, x, y, folds, unrestricted));
             ranked = refined.ranked();
             parsimonious = refined.choice();
         }
         if (structures.contains(EquationSearchOptions.Structure.SYMBOLIC_COEFFICIENT_RECOVERY) && !deadline.stopRequested()) {
             var relative = simple.isPresent() ? simple : EquationSearchResult.lowestRelativeTail(ranked);
-            var recovered = SymbolicCoefficientRecovery.apply(ranked, parsimonious, relative, x, y, folds, unrestricted);
+            var input = ranked;
+            var choice = parsimonious;
+            var recovered = SearchCosts.measure(SYMBOLIC_COEFFICIENT_RECOVERY, () ->
+                    SymbolicCoefficientRecovery.apply(input, choice, relative, x, y, folds, unrestricted));
+            SearchCosts.additions(SYMBOLIC_COEFFICIENT_RECOVERY, input, recovered.ranked());
             ranked = recovered.ranked();
             parsimonious = recovered.choice();
             if (recovered.relative().isPresent()) simple = recovered.relative();
@@ -362,8 +445,9 @@ public final class ScientificEquationSearch {
             SearchControl control, SearchDiagnostics diagnostics) {
         var termination = EquationSearchDiagnostics.Termination.COMPLETED;
         if (control != null) {
-            var adaptive = AdaptiveCoordinateSearch.fit(generationEvidence, fitX, fitY,
-                    options.adaptiveSearch().isPresent(), control, diagnostics);
+            var adaptive = SearchCosts.measure(MULTI_COORDINATE_LAWS, () -> AdaptiveCoordinateSearch.fit(
+                    generationEvidence, fitX, fitY, options.adaptiveSearch().isPresent(), control, diagnostics));
+            SearchCosts.emitted(MULTI_COORDINATE_LAWS.name(), adaptive.models());
             extra.addAll(adaptive.models());
             termination = adaptive.termination();
         }
@@ -379,7 +463,7 @@ public final class ScientificEquationSearch {
             var sources = new ArrayList<>(candidates);
             sources.addAll(extra);
             for (var ignored : sources) stage.proposed();
-            var stable = StableFormulaCandidates.fit(sources, fitX, fitY);
+            var stable = generate(STABLE_FORMULA_CANDIDATES, () -> StableFormulaCandidates.fit(sources, fitX, fitY));
             for (var ignored : stable) stage.accepted();
             extra.addAll(stable);
             stage.finish();
@@ -390,7 +474,9 @@ public final class ScientificEquationSearch {
             double[][] x, double[] y, int[][] folds, SearchDiagnostics diagnostics, String name) {
         var stage = diagnostics.stage(name, 0);
         for (var ignored : candidates) stage.proposed();
-        var ranked = ModelValidation.rank(candidates, x, y, folds[1], folds[2], stage::validationPrediction);
+        var ranked = SearchCosts.measure(name, () ->
+                ModelValidation.rank(candidates, x, y, folds[1], folds[2], stage::validationPrediction));
+        SearchCosts.validation(candidates, ranked);
         for (var ignored : ranked) stage.accepted();
         for (int i = ranked.size(); i < candidates.size(); i++) stage.validationRejected();
         stage.finish();
@@ -404,34 +490,36 @@ public final class ScientificEquationSearch {
         var extra = new ArrayList<EquationModel>();
         if (structures.contains(EquationSearchOptions.Structure.EXPANDED_COORDINATE_LAWS) && !deadline.stopRequested()) {
             validatedRational.clear();
-            extra.addAll(ComposedCoordinateSearch.fit(x, y, CoordinateDictionary.Mode.EXPANDED, acceptRational));
+            extra.addAll(generate(EXPANDED_COORDINATE_LAWS, () ->
+                    ComposedCoordinateSearch.fit(x, y, CoordinateDictionary.Mode.EXPANDED, acceptRational)));
+            SearchCosts.emitted(EXPANDED_COORDINATE_LAWS.name(), validatedRational);
             extra.addAll(validatedRational);
         }
         if (structures.contains(EquationSearchOptions.Structure.PROJECTED_COORDINATE_LAWS) && !deadline.stopRequested()) {
             var stage = diagnostics.stage("projected_coordinate", 0);
-            extra.addAll(ProjectedCoordinateSearch.fit(x, y, stage));
+            extra.addAll(generate(PROJECTED_COORDINATE_LAWS, () -> ProjectedCoordinateSearch.fit(x, y, stage)));
             stage.finish();
         }
         if (structures.contains(EquationSearchOptions.Structure.NESTED_COORDINATE_LAWS) && !deadline.stopRequested()) {
             var stage = diagnostics.stage("nested_coordinate", 0);
-            extra.addAll(NestedCoordinateSearch.fit(x, y, stage));
+            extra.addAll(generate(NESTED_COORDINATE_LAWS, () -> NestedCoordinateSearch.fit(x, y, stage)));
             stage.finish();
         }
         if (structures.contains(EquationSearchOptions.Structure.INNER_COORDINATE_COEFFICIENTS) && !deadline.stopRequested()) {
             var stage = diagnostics.stage("inner_coordinate", 0);
-            extra.addAll(InnerCoordinateSearch.fit(x, y, stage));
+            extra.addAll(generate(INNER_COORDINATE_COEFFICIENTS, () -> InnerCoordinateSearch.fit(x, y, stage)));
             stage.finish();
         }
         if (structures.contains(EquationSearchOptions.Structure.TRANSLATED_RESPONSES) && !deadline.stopRequested()) {
             var stage = diagnostics.stage("translated_response", 0);
-            var translated = TranslatedResponseSearch.fit(x, y);
+            var translated = generate(TRANSLATED_RESPONSES, () -> TranslatedResponseSearch.fit(x, y));
             for (var model : translated) { stage.proposed(); stage.accepted(); }
             extra.addAll(translated);
             stage.finish();
         }
         if (structures.contains(EquationSearchOptions.Structure.SHARED_SUBEXPRESSIONS) && !deadline.stopRequested()) {
             var stage = diagnostics.stage("shared_coordinate", 0);
-            extra.addAll(SharedCoordinateSearch.fit(x, y, stage));
+            extra.addAll(generate(SHARED_SUBEXPRESSIONS, () -> SharedCoordinateSearch.fit(x, y, stage)));
             stage.finish();
         }
         return extra;
@@ -453,7 +541,9 @@ public final class ScientificEquationSearch {
             }
         }
         if (proposals.isEmpty()) return new DecimalVariants(ranked, choice);
+        SearchCosts.emitted(SHORT_DECIMAL_COEFFICIENTS.name(), proposals);
         var additions = ModelValidation.rank(proposals, x, y, folds[1], folds[2]);
+        SearchCosts.validation(proposals, additions);
         var combined = new ArrayList<>(ranked);
         combined.addAll(additions);
         combined.sort(ModelValidation.ORDER);
@@ -497,38 +587,40 @@ public final class ScientificEquationSearch {
             // even when its uncorrected fit ranks behind freshly fitted target models.
             EquationModel residualSource = source != null ? source
                     : options.prior().flatMap(EquationSearchResult::best).map(RankedEquation::model).orElse(null);
-            candidates.addAll(ResidualEquationSearch.fit(fitX, fitY, candidates, residualSource));
+            candidates.addAll(generate(RESIDUAL_REFINEMENT, () -> ResidualEquationSearch.fit(fitX, fitY, candidates, residualSource)));
         }
     }
 
     private static void addStructuralCandidates(double[][] fitX, double[] fitY,
             Set<EquationSearchOptions.Structure> structures, List<EquationModel> candidates, EquationSearchDeadline deadline) {
         if (structures.contains(EquationSearchOptions.Structure.RECOMBINED_RESPONSES) && !deadline.stopRequested()) {
-            candidates.addAll(RecombinedResponseSearch.fit(fitX, fitY));
+            candidates.addAll(generate(RECOMBINED_RESPONSES, () -> RecombinedResponseSearch.fit(fitX, fitY)));
         }
         if (structures.contains(EquationSearchOptions.Structure.COMPOSED_COORDINATE_LAWS) && !deadline.stopRequested()) {
-            candidates.addAll(ComposedCoordinateSearch.fit(fitX, fitY));
+            candidates.addAll(generate(COMPOSED_COORDINATE_LAWS, () -> ComposedCoordinateSearch.fit(fitX, fitY)));
         }
         if (structures.contains(EquationSearchOptions.Structure.JOINT_FREQUENCIES) && !deadline.stopRequested()) {
-            candidates.addAll(JointFrequencySearch.fit(fitX, fitY));
+            candidates.addAll(generate(JOINT_FREQUENCIES, () -> JointFrequencySearch.fit(fitX, fitY)));
         }
         if (structures.contains(EquationSearchOptions.Structure.COUPLED_TERMS) && !deadline.stopRequested()) {
-            candidates.addAll(CoupledTermSearch.fit(fitX, fitY));
+            candidates.addAll(generate(COUPLED_TERMS, () -> CoupledTermSearch.fit(fitX, fitY)));
         }
         if (structures.contains(EquationSearchOptions.Structure.IMPLICIT_POWER_RELATIONS) && !deadline.stopRequested()) {
-            candidates.addAll(ImplicitPowerSearch.fit(fitX, fitY));
-            append(candidates, deadline, () -> TwoPowerProductSearch.fit(fitX, fitY));
+            candidates.addAll(generate(IMPLICIT_POWER_RELATIONS, () -> ImplicitPowerSearch.fit(fitX, fitY)));
+            append(candidates, deadline, IMPLICIT_POWER_RELATIONS, () -> TwoPowerProductSearch.fit(fitX, fitY));
         }
         if (structures.contains(EquationSearchOptions.Structure.FACTORED_RESPONSES) && !deadline.stopRequested()) {
-            candidates.addAll(FactoredResponseSearch.fit(fitX, fitY));
+            candidates.addAll(generate(FACTORED_RESPONSES, () -> FactoredResponseSearch.fit(fitX, fitY)));
         }
         boolean nested = structures.contains(EquationSearchOptions.Structure.NESTED_ARGUMENTS);
         boolean modulated = structures.contains(EquationSearchOptions.Structure.MODULATED_HARMONICS);
         if ((nested || modulated) && !deadline.stopRequested()) {
-            candidates.addAll(NestedArgumentSearch.fit(fitX, fitY, nested, modulated));
+            var stage = nested && modulated ? NESTED_ARGUMENTS + "+" + MODULATED_HARMONICS
+                    : (nested ? NESTED_ARGUMENTS : MODULATED_HARMONICS).name();
+            candidates.addAll(generate(stage, () -> NestedArgumentSearch.fit(fitX, fitY, nested, modulated)));
         }
         if (structures.contains(EquationSearchOptions.Structure.SIMPLE_EXPONENTS) && !deadline.stopRequested()) {
-            candidates.addAll(PowerProductSearch.fitSimplePowers(fitX, fitY));
+            candidates.addAll(generate(SIMPLE_EXPONENTS, () -> PowerProductSearch.fitSimplePowers(fitX, fitY)));
         }
     }
 
@@ -557,23 +649,42 @@ public final class ScientificEquationSearch {
     }
 
     private static ArrayList<EquationModel> initialCandidates(double[][] fitX, double[] fitY,
-            EquationSearchOptions options, BiConsumer<EquationModel, EquationModel> recordPair, EquationSearchDeadline deadline) {
-        if (deadline.stopRequested()) return new ArrayList<>(List.of(fittingMean(fitY)));
-        var candidates = new ArrayList<>(UnivariateEquationSearch.fit(fitX, fitY));
-        append(candidates, deadline, () -> PowerProductSearch.fit(fitX, fitY));
-        append(candidates, deadline, () -> ShiftedPowerSearch.fit(fitX, fitY));
-        append(candidates, deadline, () -> PowerProductSearch.fitElementary(fitX, fitY));
-        append(candidates, deadline, () -> SparseAdditiveSearch.fit(fitX, fitY, recordPair));
-        append(candidates, deadline, () -> SparseRationalSearch.fit(fitX, fitY, recordPair));
-        append(candidates, deadline, () -> options.separableConstraints()
-                ? SeparableEquationSearch.fit(fitX, fitY, recordPair) : SeparableEquationSearch.fit(fitX, fitY));
-        if (options.outputPowers()) append(candidates, deadline, () -> OutputPowerSearch.fit(fitX, fitY, recordPair));
-        if (!deadline.stopRequested()) options.prior().flatMap(EquationSearchResult::best).ifPresent(previous ->
-                candidates.addAll(TransferredEquation.fit(previous.model(), fitX, fitY)));
-        if (!options.transferSources().isEmpty() && !deadline.stopRequested()) {
-            candidates.addAll(SourceLawPortfolio.fit(options.transferSources(), fitX, fitY));
+            EquationSearchOptions options, BiConsumer<EquationModel, EquationModel> recordPair, EquationSearchDeadline deadline,
+            Set<SearchCapability> enabled) {
+        boolean stopped = deadline.stopRequested();
+        var candidates = new ArrayList<EquationModel>();
+        if (!stopped && enabled.contains(UNIVARIATE)) {
+            candidates.addAll(generate(UNIVARIATE, () -> UnivariateEquationSearch.fit(fitX, fitY)));
+        } else {
+            candidates.addAll(generate("fitting_mean", () -> List.of(fittingMean(fitY))));
+            if (stopped) return candidates;
         }
-        if (!deadline.stopRequested()) options.archiveQuery().ifPresent(query -> candidates.addAll(query.fit(fitX, fitY)));
+        if (enabled.contains(SearchCapability.POWER_PRODUCTS))
+            append(candidates, deadline, POWER_PRODUCTS, () -> PowerProductSearch.fit(fitX, fitY));
+        if (enabled.contains(SearchCapability.SHIFTED_POWERS))
+            append(candidates, deadline, SHIFTED_POWERS, () -> ShiftedPowerSearch.fit(fitX, fitY));
+        if (enabled.contains(SearchCapability.ELEMENTARY_FUNCTIONS))
+            append(candidates, deadline, ELEMENTARY_FUNCTIONS, () -> PowerProductSearch.fitElementary(fitX, fitY));
+        if (enabled.contains(SearchCapability.SPARSE_ADDITIVE))
+            append(candidates, deadline, SPARSE_ADDITIVE, () -> SparseAdditiveSearch.fit(fitX, fitY, recordPair));
+        if (enabled.contains(SearchCapability.SPARSE_RATIONAL))
+            append(candidates, deadline, SPARSE_RATIONAL, () -> SparseRationalSearch.fit(fitX, fitY, recordPair));
+        if (enabled.contains(SEPARABLE_FUNCTIONS) && !deadline.stopRequested()) {
+            var stage = options.separableConstraints()
+                    ? SEPARABLE_FUNCTIONS + "+" + SEPARABLE_CONSTRAINTS : SEPARABLE_FUNCTIONS.name();
+            candidates.addAll(generate(stage, () -> options.separableConstraints()
+                    ? SeparableEquationSearch.fit(fitX, fitY, recordPair) : SeparableEquationSearch.fit(fitX, fitY)));
+        }
+        if (options.outputPowers()) append(candidates, deadline, OUTPUT_POWERS, () -> OutputPowerSearch.fit(fitX, fitY, recordPair));
+        if (!deadline.stopRequested()) options.prior().flatMap(EquationSearchResult::best).ifPresent(previous ->
+                candidates.addAll(generate("transferred_equation", () ->
+                        TransferredEquation.fit(previous.model(), fitX, fitY))));
+        if (!options.transferSources().isEmpty() && !deadline.stopRequested()) {
+            candidates.addAll(generate("source_laws", () ->
+                    SourceLawPortfolio.fit(options.transferSources(), fitX, fitY)));
+        }
+        if (!deadline.stopRequested()) options.archiveQuery().ifPresent(query ->
+                candidates.addAll(generate("archive_query", () -> query.fit(fitX, fitY))));
         return candidates;
     }
 
@@ -585,8 +696,8 @@ public final class ScientificEquationSearch {
     }
 
     private static void append(List<EquationModel> candidates, EquationSearchDeadline deadline,
-                               Supplier<List<EquationModel>> generation) {
-        if (!deadline.stopRequested()) candidates.addAll(generation.get());
+                               SearchCapability capability, Supplier<List<EquationModel>> generation) {
+        if (!deadline.stopRequested()) candidates.addAll(generate(capability, generation));
     }
 
     private static int[] sampleRows(double[][] measurements, double[] targets, long[] seriesIds, int features) {
@@ -606,7 +717,7 @@ public final class ScientificEquationSearch {
         return sampled;
     }
 
-    private static void validateRow(double[] row, double target, int features, int index) {
+    static void validateRow(double[] row, double target, int features, int index) {
         if (row == null || row.length != features || !Double.isFinite(target)) {
             throw new IllegalArgumentException("inconsistent or nonfinite observation at row " + index);
         }
@@ -618,15 +729,17 @@ public final class ScientificEquationSearch {
     private static ForwardEquationSearch.Fit addForwardCandidates(double[][] fitX, double[] fitY,
             EquationSearchOptions options, List<EquationModel> candidates, EquationSearchDeadline deadline) {
         if (deadline.stopRequested()) return new ForwardEquationSearch.Fit(List.of(), List.of());
-        var forward = options.forwardSearch().map(config -> ForwardEquationSearch.fit(fitX, fitY,
-                config.targetNmse(), config.maxTerms(), config.beamWidth()))
+        var forward = options.forwardSearch().map(config -> SearchCosts.measure(FORWARD_SEARCH, () ->
+                ForwardEquationSearch.fit(fitX, fitY, config.targetNmse(), config.maxTerms(), config.beamWidth())))
                 .orElseGet(() -> new ForwardEquationSearch.Fit(List.of(), List.of()));
+        int start = candidates.size();
         candidates.addAll(forward.path());
         for (var stage : forward.alternatives()) candidates.add(stage.model());
+        SearchCosts.emitted(FORWARD_SEARCH.name(), candidates.subList(start, candidates.size()));
         if (options.outerFunctions() && !deadline.stopRequested()) {
             var config = options.forwardSearch().orElseGet(() -> new EquationSearchOptions.ForwardSearch(
                     ForwardEquationSearch.MAX_TERMS, ForwardEquationSearch.DEFAULT_TARGET_NMSE));
-            candidates.addAll(OuterFunctionSearch.fit(fitX, fitY, config));
+            candidates.addAll(generate(OUTER_FUNCTIONS, () -> OuterFunctionSearch.fit(fitX, fitY, config)));
         }
         return forward;
     }
