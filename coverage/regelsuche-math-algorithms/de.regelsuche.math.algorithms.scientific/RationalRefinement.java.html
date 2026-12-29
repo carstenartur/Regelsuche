@@ -1,0 +1,178 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../../jacoco-resources/report.gif" type="image/gif"/><title>RationalRefinement.java</title><link rel="stylesheet" href="../../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../../index.html" class="el_report">Regelsuche Coverage</a> &gt; <a href="../index.html" class="el_bundle">regelsuche-math-algorithms</a> &gt; <a href="index.source.html" class="el_package">de.regelsuche.math.algorithms.scientific</a> &gt; <span class="el_source">RationalRefinement.java</span></div><h1>RationalRefinement.java</h1><pre class="source lang-java linenums">package de.regelsuche.math.algorithms.scientific;
+
+import static de.regelsuche.math.algorithms.scientific.ScientificFormula.*;
+import static de.regelsuche.math.algorithms.scientific.ScientificFormula.Op.*;
+
+import de.regelsuche.ast.Expr;
+import de.regelsuche.ast.FunctionExpr;
+import de.regelsuche.ast.VariableExpr;
+import java.util.HashSet;
+import java.util.Optional;
+import java.util.stream.IntStream;
+
+/**
+ * Recover compact rationals in an already fitted expression. The expression must
+ * already approximate the observations. A replacement must explain every observation
+ * to rounding precision on both partitions. This is a hypothesis, not a proof.
+ */
+final class RationalRefinement {
+    private RationalRefinement() {}
+
+    static Optional&lt;ScientificFormula&gt; propose(ScientificFormula original, double[][] x, double[] y,
+                                                 EquationSearchDeadline deadline) {
+<span class="pc bpc" id="L23" title="3 of 6 branches missed.">        if (deadline.stopRequested() || x.length &lt; 10 || x.length != y.length</span>
+<span class="pc bpc" id="L24" title="3 of 6 branches missed.">                || original.portableTree().isEmpty() || original.depth() &gt; 48 || original.operationCount() &gt; 300)</span>
+<span class="nc" id="L25">            return Optional.empty();</span>
+<span class="fc" id="L26">        var tree = original.tree();</span>
+<span class="pc bpc" id="L27" title="1 of 2 branches missed.">        if (!uncertain(tree)) return Optional.empty();</span>
+<span class="fc bfc" id="L28" title="All 2 branches covered.">        for (int i = 0; i &lt; x.length; i++) {</span>
+<span class="pc bpc" id="L29" title="1 of 4 branches missed.">            if (i % 8 == 0 &amp;&amp; deadline.stopRequested()) return Optional.empty();</span>
+<span class="fc" id="L30">            double error = Math.abs(original.applyAsDouble(x[i]) - y[i]);</span>
+<span class="pc bpc" id="L31" title="1 of 2 branches missed.">            if (!(error &lt;= 1e-8 + 1e-6 * Math.abs(y[i]))) return Optional.empty();</span>
+        }
+<span class="fc" id="L33">        var exact = polynomial(tree, x, y, deadline);</span>
+        // ExactObservedPolynomial has already verified the rational identity on every
+        // dyadic observation, independently of Horner rounding in the returned tree.
+<span class="pc bpc" id="L36" title="1 of 4 branches missed.">        if (exact.isPresent() &amp;&amp; precise(original, exact.get(), x, y, deadline, true)) return exact;</span>
+<span class="fc" id="L37">        var rewrite = rationalize(tree);</span>
+<span class="pc bpc" id="L38" title="2 of 6 branches missed.">        if (rewrite.tree().equals(tree) || !integralLeaves(rewrite.tree()) || !precise(original, rewrite, x, y, deadline, false)) return Optional.empty();</span>
+<span class="fc" id="L39">        return Optional.of(rewrite);</span>
+    }
+
+    /** Bound every row and prevent a small systematic degradation inside either partition. */
+    private static boolean precise(ScientificFormula original, ScientificFormula model, double[][] x, double[] y,
+                                   EquationSearchDeadline deadline, boolean exactOnData) {
+<span class="fc" id="L45">        double[] before = new double[2], after = new double[2];</span>
+<span class="fc bfc" id="L46" title="All 2 branches covered.">        for (int i = 0; i &lt; y.length; i++) {</span>
+<span class="pc bpc" id="L47" title="1 of 4 branches missed.">            if (i % 8 == 0 &amp;&amp; deadline.stopRequested()) return false;</span>
+<span class="fc bfc" id="L48" title="All 2 branches covered.">            int part = i % 5 == 4 ? 1 : 0;</span>
+<span class="fc" id="L49">            double actual = model.applyAsDouble(x[i]);</span>
+<span class="fc" id="L50">            double ulp = Math.ulp(y[i]);</span>
+<span class="fc" id="L51">            double error = Math.abs(actual - y[i]) / ulp;</span>
+<span class="fc bfc" id="L52" title="All 2 branches covered.">            if (!(error &lt;= 64)) return false;</span>
+<span class="fc" id="L53">            before[part] += Math.abs(original.applyAsDouble(x[i]) - y[i]) / ulp;</span>
+<span class="fc" id="L54">            after[part] += error;</span>
+        }
+<span class="pc bpc" id="L56" title="1 of 6 branches missed.">        return exactOnData || (after[0] &lt;= before[0] &amp;&amp; after[1] &lt;= before[1]);</span>
+    }
+
+    private static boolean integralLeaves(Expr tree) {
+<span class="fc bfc" id="L60" title="All 2 branches covered.">        if (!(tree instanceof FunctionExpr f)) return true;</span>
+<span class="pc bpc" id="L61" title="1 of 4 branches missed.">        if (isLiteral(f)) return literalValue(f) == Math.rint(literalValue(f));</span>
+<span class="pc bpc" id="L62" title="1 of 4 branches missed.">        for (var c : f.arguments()) if (!integralLeaves(c)) return false;</span>
+<span class="fc" id="L63">        return true;</span>
+    }
+
+    private static boolean uncertain(Expr tree) {
+<span class="fc bfc" id="L67" title="All 2 branches covered.">        if (!(tree instanceof FunctionExpr f)) return false;</span>
+<span class="fc bfc" id="L68" title="All 2 branches covered.">        if (isLiteral(f)) {</span>
+<span class="fc" id="L69">            double v = Math.abs(literalValue(f));</span>
+<span class="pc bpc" id="L70" title="2 of 4 branches missed.">            return v != Math.rint(v) &amp;&amp; Double.toString(v).length() &gt;= 10;</span>
+        }
+<span class="fc bfc" id="L72" title="All 4 branches covered.">        for (var c : f.arguments()) if (uncertain(c)) return true;</span>
+<span class="fc" id="L73">        return false;</span>
+    }
+
+    /** Reuse the exact interpolation engine only for existing single-axis polynomials. */
+    private static Optional&lt;ScientificFormula&gt; polynomial(Expr tree, double[][] x, double[] y,
+                                                          EquationSearchDeadline deadline) {
+<span class="fc" id="L79">        int[] column = {-1};</span>
+<span class="fc" id="L80">        int degree = degree(tree, column);</span>
+<span class="pc bpc" id="L81" title="3 of 8 branches missed.">        if (degree &lt; 1 || degree &gt; 6 || column[0] &lt; 0 || deadline.stopRequested()) return Optional.empty();</span>
+<span class="fc" id="L82">        var unique = new HashSet&lt;Double&gt;();</span>
+<span class="fc bfc" id="L83" title="All 2 branches covered.">        for (int i = 0; i &lt; x.length; i++) {</span>
+<span class="pc bpc" id="L84" title="1 of 4 branches missed.">            if (i % 8 == 0 &amp;&amp; deadline.stopRequested()) return Optional.empty();</span>
+<span class="fc bfc" id="L85" title="All 2 branches covered.">            if (i % 5 != 4) unique.add(x[i][column[0]]);</span>
+        }
+<span class="pc bpc" id="L87" title="1 of 2 branches missed.">        if (unique.size() &lt; degree + 2) return Optional.empty();</span>
+<span class="fc" id="L88">        var checks = new HashSet&lt;Double&gt;();</span>
+<span class="pc bpc" id="L89" title="1 of 4 branches missed.">        for (int i = 4; i &lt; x.length; i += 5) if (!unique.contains(x[i][column[0]])) checks.add(x[i][column[0]]);</span>
+<span class="pc bpc" id="L90" title="1 of 2 branches missed.">        if (checks.size() &lt; 2) return Optional.empty();</span>
+<span class="fc" id="L91">        var fast = IntegralInterpolation.fit(x, y, column[0], degree, deadline);</span>
+<span class="pc bpc" id="L92" title="3 of 4 branches missed.">        if (fast.isPresent() || deadline.stopRequested()) return fast;</span>
+<span class="nc" id="L93">        var axis = new double[x.length][1];</span>
+<span class="nc bnc" id="L94" title="All 2 branches missed.">        for (int i = 0; i &lt; x.length; i++) axis[i][0] = x[i][column[0]];</span>
+<span class="nc bnc" id="L95" title="All 2 branches missed.">        int[][] parts = {IntStream.range(0, y.length).filter(i -&gt; i%5 != 4).toArray(),</span>
+<span class="nc bnc" id="L96" title="All 2 branches missed.">                IntStream.range(0, y.length).filter(i -&gt; i%10 == 4).toArray(),</span>
+<span class="nc bnc" id="L97" title="All 2 branches missed.">                IntStream.range(0, y.length).filter(i -&gt; i%10 == 9).toArray()};</span>
+<span class="nc" id="L98">        var fits = ExactObservedPolynomial.fit(axis, y, parts);</span>
+<span class="nc bnc" id="L99" title="All 4 branches missed.">        if (fits.size() != 1 || deadline.stopRequested()) return Optional.empty();</span>
+<span class="nc" id="L100">        var formula = fits.getFirst().archiveFormula();</span>
+<span class="nc bnc" id="L101" title="All 4 branches missed.">        if (formula.isEmpty() || degree(formula.get().tree(), new int[]{-1}) != degree) return Optional.empty();</span>
+<span class="nc" id="L102">        return Optional.of(remap(formula.get().tree(), column[0]));</span>
+    }
+
+    private static int degree(Expr tree, int[] axis) {
+<span class="fc bfc" id="L106" title="All 2 branches covered.">        if (tree instanceof VariableExpr v) {</span>
+<span class="fc" id="L107">            int index = Integer.parseInt(v.name().substring(1));</span>
+<span class="fc bfc" id="L108" title="All 2 branches covered.">            if (axis[0] &lt; 0) axis[0] = index;</span>
+<span class="fc bfc" id="L109" title="All 2 branches covered.">            return axis[0] == index ? 1 : -1;</span>
+        }
+<span class="fc" id="L111">        var f = (FunctionExpr)tree;</span>
+<span class="fc bfc" id="L112" title="All 2 branches covered.">        if (isLiteral(f)) return 0;</span>
+<span class="pc bpc" id="L113" title="1 of 2 branches missed.">        if (f.arguments().size() != 2) return -1;</span>
+<span class="fc" id="L114">        int a = degree(f.argument(), axis);</span>
+<span class="fc" id="L115">        Expr right = f.arguments().get(1);</span>
+<span class="fc" id="L116">        int b = degree(right, axis);</span>
+<span class="pc bpc" id="L117" title="2 of 8 branches missed.">        if (a &lt; 0 || b &lt; 0 || a &gt; 6 || b &gt; 6) return -1;</span>
+<span class="pc bpc" id="L118" title="2 of 5 branches missed.">        return switch (operation(f)) {</span>
+<span class="fc" id="L119">            case ADD, SUBTRACT -&gt; Math.max(a, b);</span>
+<span class="fc" id="L120">            case MULTIPLY -&gt; a + b;</span>
+<span class="pc bpc" id="L121" title="1 of 2 branches missed.">            case DIVIDE -&gt; b == 0 ? a : -1;</span>
+            case POWER -&gt; {
+<span class="nc bnc" id="L123" title="All 4 branches missed.">                double d = right instanceof FunctionExpr r &amp;&amp; isLiteral(r) ? literalValue(r) : Double.NaN;</span>
+<span class="nc bnc" id="L124" title="All 6 branches missed.">                yield d &gt; 0 &amp;&amp; d &lt;= 6 &amp;&amp; d == Math.rint(d) ? a * (int)d : -1;</span>
+            }
+<span class="nc" id="L126">            default -&gt; -1;</span>
+        };
+    }
+
+    private static ScientificFormula remap(Expr node, int column) {
+<span class="nc bnc" id="L131" title="All 2 branches missed.">        if (node instanceof VariableExpr) return input(column);</span>
+<span class="nc" id="L132">        var f = (FunctionExpr)node;</span>
+<span class="nc bnc" id="L133" title="All 2 branches missed.">        if (isLiteral(f)) return literal(literalValue(f));</span>
+<span class="nc" id="L134">        return remap(f.argument(), column).binary(operation(f), remap(f.arguments().get(1), column));</span>
+    }
+
+    private static ScientificFormula rationalize(Expr node) {
+<span class="fc bfc" id="L138" title="All 2 branches covered.">        if (node instanceof VariableExpr v) return input(Integer.parseInt(v.name().substring(1)));</span>
+<span class="fc" id="L139">        var f = (FunctionExpr)node;</span>
+<span class="fc bfc" id="L140" title="All 2 branches covered.">        if (isLiteral(f)) return fraction(literalValue(f));</span>
+<span class="fc bfc" id="L141" title="All 2 branches covered.">        if (operation(f) == ADD) {</span>
+<span class="pc bpc" id="L142" title="1 of 2 branches missed.">            if (roundoff(f.argument())) return rationalize(f.arguments().get(1));</span>
+<span class="pc bpc" id="L143" title="1 of 2 branches missed.">            if (roundoff(f.arguments().get(1))) return rationalize(f.argument());</span>
+        }
+<span class="fc" id="L145">        var left = rationalize(f.argument());</span>
+<span class="pc bpc" id="L146" title="1 of 2 branches missed.">        return f.arguments().size() == 1 ? left.unary(operation(f))</span>
+<span class="fc" id="L147">                : left.binary(operation(f), rationalize(f.arguments().get(1)));</span>
+    }
+
+    private static boolean roundoff(Expr node) {
+<span class="pc bpc" id="L151" title="2 of 4 branches missed.">        return node instanceof FunctionExpr product &amp;&amp; !isLiteral(product) &amp;&amp; operation(product) == MULTIPLY</span>
+<span class="pc bpc" id="L152" title="1 of 4 branches missed.">                &amp;&amp; product.argument() instanceof FunctionExpr f &amp;&amp; isLiteral(f)</span>
+<span class="nc bnc" id="L153" title="All 2 branches missed.">                &amp;&amp; Math.abs(literalValue(f)) &lt; 8 * Math.ulp(1.0)</span>
+<span class="pc bpc" id="L154" title="3 of 4 branches missed.">                &amp;&amp; product.arguments().get(1) instanceof VariableExpr;</span>
+    }
+
+    /** Bounded convergents. Near matches are permitted for small denominators only. */
+    private static ScientificFormula fraction(double value) {
+<span class="fc" id="L159">        double magnitude = Math.abs(value);</span>
+<span class="pc bpc" id="L160" title="2 of 6 branches missed.">        if (value == Math.rint(value) || magnitude &gt; 4096 || magnitude &lt; 1.0 / 1025)</span>
+<span class="fc" id="L161">            return literal(value);</span>
+<span class="fc" id="L162">        double next = magnitude;</span>
+<span class="fc" id="L163">        long p0=0, p1=1, q0=1, q1=0;</span>
+<span class="pc bpc" id="L164" title="2 of 4 branches missed.">        for (int i=0; i&lt;24 &amp;&amp; next&lt;=4096; i++) {</span>
+<span class="fc" id="L165">            long a = (long)next;</span>
+<span class="fc" id="L166">            long p = a*p1+p0, q = a*q1+q0;</span>
+<span class="pc bpc" id="L167" title="2 of 4 branches missed.">            if (q&gt;1024 || p&gt;65536) break;</span>
+<span class="fc bfc" id="L168" title="All 6 branches covered.">            if (p&gt;0 &amp;&amp; Math.abs(magnitude-(double)p/q) &lt;= (q&lt;=16 ? 5e-7 : 5e-12)*magnitude) {</span>
+<span class="fc bfc" id="L169" title="All 2 branches covered.">                var numerator = literal(value&lt;0 ? -p : p);</span>
+<span class="pc bpc" id="L170" title="1 of 2 branches missed.">                return q==1 ? numerator : numerator.divide(literal(q));</span>
+            }
+<span class="fc" id="L172">            p0=p1; p1=p; q0=q1; q1=q;</span>
+<span class="fc" id="L173">            next=1/(next-a);</span>
+        }
+<span class="nc" id="L175">        return literal(value);</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

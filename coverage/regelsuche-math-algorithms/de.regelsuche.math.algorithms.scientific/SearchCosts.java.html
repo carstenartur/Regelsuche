@@ -1,0 +1,210 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../../jacoco-resources/report.gif" type="image/gif"/><title>SearchCosts.java</title><link rel="stylesheet" href="../../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../../index.html" class="el_report">Regelsuche Coverage</a> &gt; <a href="../index.html" class="el_bundle">regelsuche-math-algorithms</a> &gt; <a href="index.source.html" class="el_package">de.regelsuche.math.algorithms.scientific</a> &gt; <span class="el_source">SearchCosts.java</span></div><h1>SearchCosts.java</h1><pre class="source lang-java linenums">package de.regelsuche.math.algorithms.scientific;
+
+import java.lang.management.ManagementFactory;
+import java.lang.management.ThreadMXBean;
+import java.util.IdentityHashMap;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.function.Supplier;
+
+/**
+ * Invocation-local, synchronous attribution. Only the result entries escape the search.
+ * CPU is exclusive of nested measured stages, on the calling thread only. Shared work such
+ * as holdout ranking is timed separately, never prorated by candidate count.
+ */
+public final class SearchCosts implements AutoCloseable {
+    /**
+     * Counts observable boundary events, not internal iterations. Generated counts emitted
+     * candidates (provider proposals before filtering), admitted counts candidates presented
+     * to validation, validated counts finite ranked results. A generator that validates
+     * internally only exposes its successful outputs. A winner contributed to the selection.
+     * CPU is in nanoseconds or -1 if unavailable. Entries need not cover all invocation work.
+     */
+<span class="fc" id="L24">    public record Entry(String procedure, long calls, long generated, long admitted,</span>
+                        long validated, boolean winner, long cpuNanos) {}
+
+    private static final class Totals {
+        long calls, generated, admitted, validated, cpuNanos;
+        boolean winner;
+
+        Entry snapshot(String name) {
+<span class="pc bpc" id="L32" title="1 of 2 branches missed.">            return new Entry(name, calls, generated, admitted, validated, winner, calls == 0 ? -1 : cpuNanos);</span>
+        }
+    }
+
+<span class="fc" id="L36">    private static final ThreadMXBean THREADS = ManagementFactory.getThreadMXBean();</span>
+<span class="fc" id="L37">    private static final ThreadLocal&lt;SearchCosts&gt; CURRENT = new ThreadLocal&lt;&gt;();</span>
+<span class="fc" id="L38">    private final SearchCosts previous = CURRENT.get();</span>
+    private final ThreadMXBean clock;
+<span class="fc" id="L40">    private final Map&lt;String, Totals&gt; stages = new LinkedHashMap&lt;&gt;();</span>
+<span class="fc" id="L41">    private final Map&lt;EquationCandidateProvider, String&gt; providers = new IdentityHashMap&lt;&gt;();</span>
+<span class="fc" id="L42">    private final Map&lt;EquationModel, Totals&gt; origins = new IdentityHashMap&lt;&gt;();</span>
+    private Totals active;
+    private long started;
+
+<span class="fc" id="L46">    private SearchCosts() {</span>
+<span class="fc" id="L47">        var bean = THREADS;</span>
+<span class="pc bpc" id="L48" title="2 of 4 branches missed.">        clock = bean.isCurrentThreadCpuTimeSupported() &amp;&amp; bean.isThreadCpuTimeEnabled() ? bean : null;</span>
+<span class="fc bfc" id="L49" title="All 2 branches covered.">        if (previous != null) previous.pause();</span>
+<span class="fc" id="L50">        CURRENT.set(this);</span>
+<span class="fc" id="L51">    }</span>
+
+<span class="fc" id="L53">    static SearchCosts open() { return new SearchCosts(); }</span>
+
+    @Override public void close() {
+<span class="pc bpc" id="L56" title="1 of 2 branches missed.">        if (CURRENT.get() != this) throw new IllegalStateException(&quot;cost scopes must close in reverse order&quot;);</span>
+<span class="fc" id="L57">        origins.clear();</span>
+<span class="fc" id="L58">        providers.clear();</span>
+<span class="fc bfc" id="L59" title="All 2 branches covered.">        if (previous == null) CURRENT.remove();</span>
+        else {
+<span class="fc" id="L61">            CURRENT.set(previous);</span>
+<span class="fc" id="L62">            previous.resume();</span>
+        }
+<span class="fc" id="L64">    }</span>
+
+    List&lt;Entry&gt; entries() {
+<span class="fc" id="L67">        return stages.entrySet().stream().map(e -&gt; e.getValue().snapshot(e.getKey())).toList();</span>
+    }
+
+    static List&lt;Entry&gt; snapshot() {
+<span class="fc" id="L71">        var scope = CURRENT.get();</span>
+<span class="pc bpc" id="L72" title="1 of 2 branches missed.">        return scope == null ? List.of() : scope.entries();</span>
+    }
+
+<span class="fc" id="L75">    private Totals totals(String name) { return stages.computeIfAbsent(name, ignored -&gt; new Totals()); }</span>
+
+    private void pause() {
+<span class="pc bpc" id="L78" title="1 of 4 branches missed.">        if (active == null || active.cpuNanos &lt; 0) return;</span>
+<span class="pc bpc" id="L79" title="1 of 2 branches missed.">        long end = clock == null ? -1 : clock.getCurrentThreadCpuTime();</span>
+<span class="pc bpc" id="L80" title="2 of 4 branches missed.">        if (started &lt; 0 || end &lt; started) active.cpuNanos = -1;</span>
+<span class="fc" id="L81">        else active.cpuNanos += end - started;</span>
+<span class="fc" id="L82">    }</span>
+
+    private void resume() {
+<span class="pc bpc" id="L85" title="1 of 4 branches missed.">        if (active != null) started = clock == null ? -1 : clock.getCurrentThreadCpuTime();</span>
+<span class="fc" id="L86">    }</span>
+
+    static &lt;T&gt; T measure(SearchCapability capability, Supplier&lt;T&gt; action) {
+<span class="fc" id="L89">        return measure(capability.name(), action);</span>
+    }
+
+    static &lt;T&gt; T measure(String procedure, Supplier&lt;T&gt; action) {
+<span class="fc" id="L93">        var scope = CURRENT.get();</span>
+<span class="fc bfc" id="L94" title="All 2 branches covered.">        if (scope == null) return action.get();</span>
+<span class="fc" id="L95">        var parent = scope.active;</span>
+<span class="fc" id="L96">        scope.pause();</span>
+<span class="fc" id="L97">        scope.active = scope.totals(procedure);</span>
+<span class="fc" id="L98">        scope.active.calls++;</span>
+<span class="fc" id="L99">        scope.resume();</span>
+        try {
+<span class="fc" id="L101">            return action.get();</span>
+        } finally {
+<span class="fc" id="L103">            scope.pause();</span>
+<span class="fc" id="L104">            scope.active = parent;</span>
+<span class="fc" id="L105">            scope.resume();</span>
+        }
+    }
+
+<span class="fc" id="L109">    static void generated(SearchCapability capability, long count) { generated(capability.name(), count); }</span>
+<span class="fc" id="L110">    static void admitted(SearchCapability capability, long count) { admitted(capability.name(), count); }</span>
+<span class="fc" id="L111">    static void validated(SearchCapability capability, long count) { validated(capability.name(), count); }</span>
+<span class="fc" id="L112">    static void winner(SearchCapability capability) { winner(capability.name()); }</span>
+
+    static void generated(String name, long count) {
+<span class="fc" id="L115">        var scope = CURRENT.get();</span>
+<span class="fc bfc" id="L116" title="All 2 branches covered.">        if (scope != null) scope.totals(name).generated += count;</span>
+<span class="fc" id="L117">    }</span>
+
+    static void admitted(String name, long count) {
+<span class="fc" id="L120">        var scope = CURRENT.get();</span>
+<span class="fc bfc" id="L121" title="All 2 branches covered.">        if (scope != null) scope.totals(name).admitted += count;</span>
+<span class="fc" id="L122">    }</span>
+
+    static void validated(String name, long count) {
+<span class="fc" id="L125">        var scope = CURRENT.get();</span>
+<span class="fc bfc" id="L126" title="All 2 branches covered.">        if (scope != null) scope.totals(name).validated += count;</span>
+<span class="fc" id="L127">    }</span>
+
+    static void winner(String name) {
+<span class="fc" id="L130">        var scope = CURRENT.get();</span>
+<span class="pc bpc" id="L131" title="1 of 2 branches missed.">        if (scope != null) scope.totals(name).winner = true;</span>
+<span class="fc" id="L132">    }</span>
+
+    static EquationCandidateProvider register(SearchCapability capability, EquationCandidateProvider provider) {
+<span class="fc" id="L135">        var scope = CURRENT.get();</span>
+<span class="fc bfc" id="L136" title="All 2 branches covered.">        if (scope != null) scope.providers.put(provider, capability.name());</span>
+<span class="fc" id="L137">        return provider;</span>
+    }
+
+    static String provider(EquationCandidateProvider provider, String id) {
+<span class="fc" id="L141">        var scope = CURRENT.get();</span>
+<span class="fc bfc" id="L142" title="All 2 branches covered.">        String name = scope == null ? null : scope.providers.get(provider);</span>
+<span class="fc bfc" id="L143" title="All 2 branches covered.">        return name != null ? name : &quot;provider:&quot; + id;</span>
+    }
+
+    static List&lt;EquationModel&gt; generate(SearchCapability capability, Supplier&lt;List&lt;EquationModel&gt;&gt; action) {
+<span class="fc" id="L147">        return generate(capability.name(), action);</span>
+    }
+
+    static List&lt;EquationModel&gt; generate(String procedure, Supplier&lt;List&lt;EquationModel&gt;&gt; action) {
+<span class="fc" id="L151">        var models = measure(procedure, action);</span>
+<span class="fc" id="L152">        emitted(procedure, models);</span>
+<span class="fc" id="L153">        return models;</span>
+    }
+
+    static void emitted(String procedure, List&lt;EquationModel&gt; models) {
+<span class="fc" id="L157">        var scope = CURRENT.get();</span>
+<span class="fc bfc" id="L158" title="All 4 branches covered.">        if (scope == null || models.isEmpty()) return;</span>
+<span class="fc" id="L159">        var source = scope.totals(procedure);</span>
+<span class="fc" id="L160">        source.generated += models.size();</span>
+<span class="fc bfc" id="L161" title="All 2 branches covered.">        for (var model : models) scope.origins.put(model, source);</span>
+<span class="fc" id="L162">    }</span>
+
+    /** Attach a provider proposal only after population trimming, so rejected trees can be collected. */
+    static void associate(String procedure, EquationModel model) {
+<span class="fc" id="L166">        var scope = CURRENT.get();</span>
+<span class="fc bfc" id="L167" title="All 2 branches covered.">        if (scope != null) scope.origins.put(model, scope.totals(procedure));</span>
+<span class="fc" id="L168">    }</span>
+
+    static void validation(List&lt;EquationModel&gt; candidates, List&lt;RankedEquation&gt; ranked) {
+<span class="fc" id="L171">        var scope = CURRENT.get();</span>
+<span class="fc bfc" id="L172" title="All 2 branches covered.">        if (scope == null) return;</span>
+<span class="fc bfc" id="L173" title="All 2 branches covered.">        for (var model : candidates) {</span>
+<span class="fc" id="L174">            var origin = scope.origins.get(model);</span>
+<span class="pc bpc" id="L175" title="1 of 2 branches missed.">            if (origin != null) origin.admitted++;</span>
+<span class="fc" id="L176">        }</span>
+<span class="fc bfc" id="L177" title="All 2 branches covered.">        for (var entry : ranked) {</span>
+<span class="fc" id="L178">            var origin = scope.origins.get(entry.model());</span>
+<span class="pc bpc" id="L179" title="1 of 2 branches missed.">            if (origin != null) origin.validated++;</span>
+<span class="fc" id="L180">        }</span>
+<span class="fc" id="L181">    }</span>
+
+    /** Successful variants emitted by a selector that performs its own holdout validation. */
+    static void ranked(SearchCapability capability, RankedEquation entry) {
+<span class="nc" id="L185">        var scope = CURRENT.get();</span>
+<span class="nc bnc" id="L186" title="All 2 branches missed.">        if (scope == null) return;</span>
+<span class="nc" id="L187">        var origin = scope.totals(capability.name());</span>
+<span class="nc" id="L188">        origin.generated++;</span>
+<span class="nc" id="L189">        origin.admitted++;</span>
+<span class="nc" id="L190">        origin.validated++;</span>
+<span class="nc" id="L191">        scope.origins.put(entry.model(), origin);</span>
+<span class="nc" id="L192">    }</span>
+
+    static void additions(SearchCapability capability, List&lt;RankedEquation&gt; before, List&lt;RankedEquation&gt; after) {
+<span class="pc bpc" id="L195" title="3 of 4 branches missed.">        if (CURRENT.get() == null || before == after) return;</span>
+<span class="nc" id="L196">        var seen = new IdentityHashMap&lt;RankedEquation, Boolean&gt;();</span>
+<span class="nc bnc" id="L197" title="All 2 branches missed.">        for (var entry : before) seen.put(entry, Boolean.TRUE);</span>
+<span class="nc bnc" id="L198" title="All 2 branches missed.">        for (var entry : after) {</span>
+<span class="nc bnc" id="L199" title="All 2 branches missed.">            if (!seen.containsKey(entry)) ranked(capability, entry);</span>
+<span class="nc" id="L200">        }</span>
+<span class="nc" id="L201">    }</span>
+
+    static void winner(RankedEquation entry) {
+<span class="fc" id="L204">        var scope = CURRENT.get();</span>
+<span class="pc bpc" id="L205" title="1 of 2 branches missed.">        if (scope == null) return;</span>
+<span class="fc" id="L206">        var origin = scope.origins.get(entry.model());</span>
+<span class="pc bpc" id="L207" title="1 of 2 branches missed.">        if (origin != null) origin.winner = true;</span>
+<span class="fc" id="L208">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

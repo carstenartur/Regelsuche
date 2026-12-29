@@ -38,8 +38,8 @@ public final class AdditiveKnotCandidates implements EquationCandidateProvider {
 
 <span class="fc" id="L39">    public AdditiveKnotCandidates() { this(Limits.standard()); }</span>
 <span class="fc" id="L40">    public AdditiveKnotCandidates(Limits limits) { this.limits = Objects.requireNonNull(limits, &quot;limits&quot;); }</span>
-<span class="nc" id="L41">    @Override public String id() { return &quot;additive_knots&quot;; }</span>
-<span class="nc" id="L42">    @Override public List&lt;ScientificFormula&gt; propose(EquationCandidateContext context) { return analyze(context).proposals(); }</span>
+<span class="fc" id="L41">    @Override public String id() { return &quot;additive_knots&quot;; }</span>
+<span class="fc" id="L42">    @Override public List&lt;ScientificFormula&gt; propose(EquationCandidateContext context) { return analyze(context).proposals(); }</span>
 
     public Result analyze(EquationCandidateContext context) {
 <span class="fc" id="L45">        Objects.requireNonNull(context, &quot;context&quot;);</span>

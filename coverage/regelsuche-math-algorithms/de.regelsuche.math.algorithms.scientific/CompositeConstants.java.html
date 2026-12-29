@@ -1,0 +1,203 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../../jacoco-resources/report.gif" type="image/gif"/><title>CompositeConstants.java</title><link rel="stylesheet" href="../../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../../index.html" class="el_report">Regelsuche Coverage</a> &gt; <a href="../index.html" class="el_bundle">regelsuche-math-algorithms</a> &gt; <a href="index.source.html" class="el_package">de.regelsuche.math.algorithms.scientific</a> &gt; <span class="el_source">CompositeConstants.java</span></div><h1>CompositeConstants.java</h1><pre class="source lang-java linenums">package de.regelsuche.math.algorithms.scientific;
+
+import static de.regelsuche.math.algorithms.scientific.ScientificFormula.*;
+
+import de.regelsuche.ast.Expr;
+import de.regelsuche.ast.FunctionExpr;
+import de.regelsuche.ast.VariableExpr;
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+
+/**
+ * Bounded post-fit search for (a * constant + b) / d. Only an observed improvement
+ * on both partitions supports a substitution. A close literal alone is insufficient.
+ */
+final class CompositeConstants {
+    private CompositeConstants() {}
+
+    // Store compact recipes and build expression trees only for matching coefficients.
+<span class="fc" id="L23">    private record Recipe(double value, ScientificFormula base, int factor, int offset, int divisor) {</span>
+        ScientificFormula expression(double target) {
+<span class="fc bfc" id="L25" title="All 2 branches covered.">            var result = factor == 1 ? base : literal(factor).multiply(base);</span>
+<span class="fc bfc" id="L26" title="All 2 branches covered.">            if (offset != 0) result = result.add(literal(offset));</span>
+<span class="fc bfc" id="L27" title="All 2 branches covered.">            if (divisor != 1) result = result.divide(literal(divisor));</span>
+<span class="fc bfc" id="L28" title="All 2 branches covered.">            return Math.copySign(1, target) == Math.copySign(1, value) ? result : literal(-1).multiply(result);</span>
+        }
+    }
+
+    private static final class Index {
+<span class="fc" id="L33">        static final List&lt;Recipe&gt; SORTED = create();</span>
+
+        private static List&lt;Recipe&gt; create() {
+<span class="fc" id="L36">            var rows = new ArrayList&lt;Recipe&gt;();</span>
+<span class="fc" id="L37">            var one = literal(1);</span>
+<span class="fc" id="L38">            var pi = literal(4).multiply(one.atan());</span>
+<span class="fc" id="L39">            var e = one.exp();</span>
+<span class="fc" id="L40">            var bases = new ArrayList&lt;&gt;(List.of(pi, e, one.divide(pi), one.divide(e), pi.multiply(pi),</span>
+<span class="fc" id="L41">                    one.divide(pi.multiply(pi)), pi.sqrt(), literal(2).multiply(pi).sqrt(),</span>
+<span class="fc" id="L42">                    pi.multiply(literal(2).sqrt()), e.multiply(pi), pi.log()));</span>
+<span class="fc bfc" id="L43" title="All 2 branches covered.">            for (int i : new int[]{2, 3, 5, 6, 7, 10, 11, 13}) {</span>
+<span class="fc" id="L44">                bases.add(literal(i).sqrt());</span>
+<span class="fc" id="L45">                bases.add(literal(i).log());</span>
+<span class="fc" id="L46">                bases.add(one.divide(literal(i).log()));</span>
+            }
+<span class="fc bfc" id="L48" title="All 2 branches covered.">            for (var base : bases) {</span>
+<span class="fc" id="L49">                double unit = base.applyAsDouble(new double[0]);</span>
+<span class="fc bfc" id="L50" title="All 2 branches covered.">                for (int a = 1; a &lt;= 6; a++) {</span>
+<span class="fc bfc" id="L51" title="All 2 branches covered.">                    for (int b = -4; b &lt;= 4; b++) {</span>
+<span class="fc bfc" id="L52" title="All 2 branches covered.">                        for (int d = 1; d &lt;= 8; d++) {</span>
+<span class="fc bfc" id="L53" title="All 2 branches covered.">                            if (gcd(gcd(a, Math.abs(b)), d) == 1)</span>
+<span class="fc" id="L54">                                rows.add(new Recipe((a * unit + b) / d, base, a, b, d));</span>
+                        }
+                    }
+                }
+<span class="fc" id="L58">            }</span>
+<span class="fc bfc" id="L59" title="All 2 branches covered.">            for (int d = 2; d &lt;= 16; d++) {</span>
+<span class="fc bfc" id="L60" title="All 2 branches covered.">                for (int n = 1; n &lt; d; n++) {</span>
+<span class="fc bfc" id="L61" title="All 2 branches covered.">                    if (gcd(n, d) == 1) {</span>
+<span class="fc" id="L62">                        var log = literal(n).divide(literal(d)).log();</span>
+<span class="fc" id="L63">                        rows.add(new Recipe(Math.log((double) n / d), log, 1, 0, 1));</span>
+                    }
+                }
+            }
+<span class="fc" id="L67">            rows.sort(Comparator.comparingDouble(r -&gt; Math.abs(r.value())));</span>
+<span class="fc" id="L68">            return List.copyOf(rows);</span>
+        }
+
+        private static int gcd(int a, int b) {
+<span class="fc bfc" id="L72" title="All 2 branches covered.">            return b == 0 ? a : gcd(b, a % b);</span>
+        }
+    }
+
+    /** Optional shared initialization before a series of independent time-limited searches. */
+    static void warmUp() {
+<span class="pc bpc" id="L78" title="1 of 2 branches missed.">        if (Index.SORTED.isEmpty()) throw new IllegalStateException(&quot;empty constant index&quot;);</span>
+<span class="fc" id="L79">    }</span>
+
+    private static ScientificFormula match(double value) {
+<span class="fc" id="L82">        double target = Math.abs(value);</span>
+<span class="pc bpc" id="L83" title="3 of 6 branches missed.">        if (!(target &gt; 0 &amp;&amp; target &lt; 100) || target == Math.rint(target)</span>
+<span class="pc bpc" id="L84" title="1 of 2 branches missed.">                || Double.toString(target).length() &lt; 10) return null;</span>
+<span class="fc" id="L85">        var rows = Index.SORTED;</span>
+<span class="fc" id="L86">        double radius = target * 5e-12;</span>
+<span class="fc" id="L87">        int low = 0, high = rows.size();</span>
+<span class="fc bfc" id="L88" title="All 2 branches covered.">        while (low &lt; high) {</span>
+<span class="fc" id="L89">            int mid = (low + high) &gt;&gt;&gt; 1;</span>
+<span class="fc bfc" id="L90" title="All 2 branches covered.">            if (Math.abs(rows.get(mid).value()) &lt; target - radius) low = mid + 1;</span>
+<span class="fc" id="L91">            else high = mid;</span>
+<span class="fc" id="L92">        }</span>
+<span class="fc" id="L93">        ScientificFormula best = null;</span>
+<span class="pc bpc" id="L94" title="1 of 2 branches missed.">        for (int i = low; i &lt; rows.size(); i++) {</span>
+<span class="fc" id="L95">            var recipe = rows.get(i);</span>
+<span class="fc" id="L96">            double candidate = Math.abs(recipe.value());</span>
+<span class="fc bfc" id="L97" title="All 2 branches covered.">            if (candidate &gt; target + radius) break;</span>
+            // Do not choose between genuinely different constants within the matching window.
+<span class="pc bpc" id="L99" title="1 of 2 branches missed.">            if (candidate - Math.abs(rows.get(low).value()) &gt; 16 * Math.ulp(target)) return null;</span>
+<span class="fc" id="L100">            var expression = recipe.expression(value);</span>
+<span class="pc bpc" id="L101" title="3 of 4 branches missed.">            if (best == null || expression.operationCount() &lt; best.operationCount()) best = expression;</span>
+        }
+<span class="fc" id="L103">        return best;</span>
+    }
+
+    static Optional&lt;ScientificFormula&gt; propose(ScientificFormula original, double[][] x, double[] y,
+                                               EquationSearchDeadline deadline) {
+<span class="pc bpc" id="L108" title="1 of 6 branches missed.">        if (deadline.stopRequested() || x.length &lt; 10 || x.length != y.length</span>
+<span class="pc bpc" id="L109" title="2 of 6 branches missed.">                || original.portableTree().isEmpty() || original.depth() &gt; 48 || original.operationCount() &gt; 300)</span>
+<span class="fc" id="L110">            return Optional.empty();</span>
+<span class="fc" id="L111">        var replacements = new LinkedHashMap&lt;Double, ScientificFormula&gt;();</span>
+<span class="pc bpc" id="L112" title="3 of 6 branches missed.">        if (!collect(original.tree(), replacements, deadline) || replacements.isEmpty() || deadline.stopRequested())</span>
+<span class="nc" id="L113">            return Optional.empty();</span>
+<span class="fc" id="L114">        var candidate = rewrite(original.tree(), replacements, null);</span>
+<span class="pc bpc" id="L115" title="2 of 4 branches missed.">        if (candidate.depth() &gt; 64 || FormulaTreeOps.nodes(candidate.tree()) &gt; 1024</span>
+<span class="fc bfc" id="L116" title="All 2 branches covered.">                || !improves(original, candidate, x, y, deadline)) return Optional.empty();</span>
+        // One large improvement must not hide a second, unjustified change to a true decimal.
+<span class="fc bfc" id="L118" title="All 2 branches covered.">        if (replacements.size() &gt; 1) {</span>
+<span class="fc bfc" id="L119" title="All 2 branches covered.">            for (Double key : replacements.keySet()) {</span>
+<span class="pc bpc" id="L120" title="1 of 4 branches missed.">                if (deadline.stopRequested() || !improves(rewrite(original.tree(), replacements, key),</span>
+<span class="fc" id="L121">                        candidate, x, y, deadline)) return Optional.empty();</span>
+<span class="fc" id="L122">            }</span>
+        }
+<span class="pc bpc" id="L124" title="1 of 2 branches missed.">        return deadline.stopRequested() ? Optional.empty() : Optional.of(candidate);</span>
+    }
+
+    private static boolean collect(Expr node, Map&lt;Double, ScientificFormula&gt; replacements,
+                                   EquationSearchDeadline deadline) {
+<span class="fc bfc" id="L129" title="All 2 branches covered.">        if (!(node instanceof FunctionExpr function)) return true;</span>
+<span class="fc bfc" id="L130" title="All 2 branches covered.">        if (isLiteral(function)) {</span>
+<span class="fc" id="L131">            double value = literalValue(function);</span>
+<span class="pc bpc" id="L132" title="1 of 2 branches missed.">            if (value != Math.rint(value)) {</span>
+<span class="pc bpc" id="L133" title="1 of 2 branches missed.">                if (deadline.stopRequested()) return false;</span>
+<span class="fc" id="L134">                replacements.computeIfAbsent(value, CompositeConstants::match);</span>
+            }
+<span class="pc bpc" id="L136" title="1 of 2 branches missed.">            return replacements.size() &lt;= 3;</span>
+        }
+<span class="pc bpc" id="L138" title="1 of 4 branches missed.">        for (var child : function.arguments()) if (!collect(child, replacements, deadline)) return false;</span>
+<span class="fc" id="L139">        return true;</span>
+    }
+
+    private static ScientificFormula rewrite(Expr node, Map&lt;Double, ScientificFormula&gt; replacements, Double skip) {
+<span class="fc bfc" id="L143" title="All 2 branches covered.">        if (node instanceof VariableExpr v) return input(Integer.parseInt(v.name().substring(1)));</span>
+<span class="fc" id="L144">        var function = (FunctionExpr) node;</span>
+<span class="fc bfc" id="L145" title="All 2 branches covered.">        if (isLiteral(function)) {</span>
+<span class="fc" id="L146">            double value = literalValue(function);</span>
+<span class="fc" id="L147">            var replacement = replacements.get(value);</span>
+<span class="pc bpc" id="L148" title="1 of 6 branches missed.">            return replacement == null || (skip != null &amp;&amp; skip == value) ? literal(value) : replacement;</span>
+        }
+<span class="fc" id="L150">        var op = operation(function);</span>
+<span class="pc bpc" id="L151" title="2 of 6 branches missed.">        if (op == Op.EXP &amp;&amp; function.argument() instanceof FunctionExpr product &amp;&amp; !isLiteral(product)</span>
+<span class="pc bpc" id="L152" title="1 of 2 branches missed.">                &amp;&amp; operation(product) == Op.MULTIPLY) {</span>
+<span class="fc bfc" id="L153" title="All 2 branches covered.">            for (int i = 0; i &lt; 2; i++) {</span>
+<span class="pc bpc" id="L154" title="1 of 4 branches missed.">                if (product.arguments().get(i) instanceof FunctionExpr f &amp;&amp; isLiteral(f)) {</span>
+<span class="fc" id="L155">                    double value = literalValue(f);</span>
+<span class="pc bpc" id="L156" title="3 of 4 branches missed.">                    if (skip != null &amp;&amp; skip == value) continue;</span>
+<span class="fc" id="L157">                    var base = shortBase(replacements.get(value));</span>
+<span class="fc bfc" id="L158" title="All 2 branches covered.">                    if (base != null) return base.pow(rewrite(product.arguments().get(1 - i), replacements, skip));</span>
+                }
+            }
+        }
+<span class="fc" id="L162">        var left = rewrite(function.argument(), replacements, skip);</span>
+<span class="fc bfc" id="L163" title="All 2 branches covered.">        return function.arguments().size() == 1 ? left.unary(op)</span>
+<span class="fc" id="L164">                : left.binary(op, rewrite(function.arguments().get(1), replacements, skip));</span>
+    }
+
+    /** For exp(log(p/q) * x), use a positive, terminating decimal base when one
+     * literal replaces a division. Never round a non-terminating expansion. */
+    private static ScientificFormula shortBase(ScientificFormula coefficient) {
+<span class="pc bpc" id="L170" title="2 of 4 branches missed.">        if (coefficient == null || !(coefficient.tree() instanceof FunctionExpr f)</span>
+<span class="pc bpc" id="L171" title="2 of 4 branches missed.">                || isLiteral(f) || operation(f) != Op.LOG</span>
+<span class="pc bpc" id="L172" title="3 of 6 branches missed.">                || !(f.argument() instanceof FunctionExpr ratio) || isLiteral(ratio) || operation(ratio) != Op.DIVIDE</span>
+<span class="pc bpc" id="L173" title="2 of 4 branches missed.">                || !(ratio.argument() instanceof FunctionExpr a) || !isLiteral(a)</span>
+<span class="pc bpc" id="L174" title="2 of 4 branches missed.">                || !(ratio.arguments().get(1) instanceof FunctionExpr b) || !isLiteral(b)) return null;</span>
+<span class="fc" id="L175">        int n = (int) literalValue(a);</span>
+<span class="fc" id="L176">        int d = (int) literalValue(b);</span>
+<span class="pc bpc" id="L177" title="4 of 8 branches missed.">        if (n &lt;= 0 || d &lt;= 0 || n != literalValue(a) || d != literalValue(b)) return null;</span>
+<span class="fc bfc" id="L178" title="All 2 branches covered.">        for (int scale = 1; scale &lt;= 10000; scale *= 10) {</span>
+<span class="fc bfc" id="L179" title="All 2 branches covered.">            if ((long) n * scale % d == 0) return literal((double) n / d);</span>
+        }
+<span class="fc" id="L181">        return null;</span>
+    }
+
+    private static boolean improves(ScientificFormula original, ScientificFormula candidate, double[][] x,
+                                    double[] y, EquationSearchDeadline deadline) {
+<span class="fc" id="L186">        double[] before = new double[2], after = new double[2];</span>
+<span class="fc bfc" id="L187" title="All 2 branches covered.">        for (int i = 0; i &lt; y.length; i++) {</span>
+<span class="pc bpc" id="L188" title="1 of 4 branches missed.">            if (i % 8 == 0 &amp;&amp; deadline.stopRequested()) return false;</span>
+<span class="fc" id="L189">            double prior = original.applyAsDouble(x[i]);</span>
+<span class="fc" id="L190">            double revised = candidate.applyAsDouble(x[i]);</span>
+<span class="fc bfc" id="L191" title="All 2 branches covered.">            if (!RecoveryDiagnostics.acceptable(prior, revised, y[i], RecoveryDiagnostics.Check.EQUIVALENT))</span>
+<span class="fc" id="L192">                return false;</span>
+<span class="fc" id="L193">            double ulp = Math.ulp(y[i]);</span>
+<span class="fc" id="L194">            double error = Math.abs(revised - y[i]) / ulp;</span>
+<span class="pc bpc" id="L195" title="2 of 4 branches missed.">            if (!(error &lt;= 64) || Math.abs(prior - y[i]) &gt; 1e-8 + 1e-6 * Math.abs(y[i])) return false;</span>
+<span class="fc bfc" id="L196" title="All 2 branches covered.">            int part = i % 5 == 4 ? 1 : 0;</span>
+<span class="fc" id="L197">            before[part] += Math.abs(prior - y[i]) / ulp;</span>
+<span class="fc" id="L198">            after[part] += error;</span>
+        }
+<span class="pc bpc" id="L200" title="1 of 4 branches missed.">        return after[0] * 2 &lt; before[0] &amp;&amp; after[1] * 2 &lt; before[1];</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

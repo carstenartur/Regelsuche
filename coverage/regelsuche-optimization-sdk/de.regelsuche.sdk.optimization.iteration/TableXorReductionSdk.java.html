@@ -66,26 +66,54 @@ public final class TableXorReductionSdk {
 <span class="fc" id="L66">        return PackedParityPlan.prepare(table, matrix, inputCount, outputCount).map(PackedParity::new);</span>
     }
 
+    /** Rebuild with shared XOR discovery instead of direct packing. Does not read or fill the cache. */
+    public static Optional&lt;PackedParity&gt; preparePackedParityWithXorSearch(byte[][] table, byte[][] matrix,
+                                                                          int inputCount, int outputCount) {
+<span class="fc" id="L72">        return PackedParityPlan.prepareWithXorSearch(table, matrix, inputCount, outputCount).map(PackedParity::new);</span>
+    }
+
+    /**
+     * Caller-supplied calibration for one matrix, runtime and shard size.
+     * Thresholds are the first call counts supported by the calibration.
+     * Zero means no measured crossover. A stored class still has to warm up.
+     * The caller must establish that a specialized encoder matches the source.
+     */
+    public record ParityCalibration(int shardBytes, long buildCalls, long storedCalls) {
+<span class="fc" id="L82">        public ParityCalibration {</span>
+<span class="pc bpc" id="L83" title="3 of 12 branches missed.">            if (shardBytes &lt;= 0 || buildCalls &lt; 0 || storedCalls &lt; 0</span>
+                    || (buildCalls &gt; 0 &amp;&amp; (storedCalls == 0 || buildCalls &lt; storedCalls))) {
+<span class="fc" id="L85">                throw new IllegalArgumentException(&quot;Invalid parity thresholds&quot;);</span>
+            }
+<span class="fc" id="L87">        }</span>
+
+        /** Select once per series. Unknown sizes and unconfirmed crossovers use direct packing. */
+        public boolean useGenerated(int bytes, long expectedCalls, boolean stored) {
+<span class="fc bfc" id="L91" title="All 2 branches covered.">            if (expectedCalls &lt; 0) throw new IllegalArgumentException(&quot;Negative call count&quot;);</span>
+<span class="fc bfc" id="L92" title="All 2 branches covered.">            long threshold = stored ? storedCalls : buildCalls;</span>
+<span class="fc bfc" id="L93" title="All 6 branches covered.">            return bytes == shardBytes &amp;&amp; threshold &gt; 0 &amp;&amp; expectedCalls &gt;= threshold;</span>
+        }
+    }
+
     /** Verified snapshot of a caller-supplied joint linear byte map. Safe for concurrent readers. */
     public static final class PackedParity {
         private final PackedParityPlan plan;
-<span class="fc" id="L72">        private PackedParity(PackedParityPlan plan) {</span>
-<span class="fc" id="L73">            this.plan = plan;</span>
-<span class="fc" id="L74">        }</span>
+<span class="fc" id="L100">        private PackedParity(PackedParityPlan plan) {</span>
+<span class="fc" id="L101">            this.plan = plan;</span>
+<span class="fc" id="L102">        }</span>
 
         /** Recheck coefficient values and selected multiplication rows before using a mutable source. */
         public boolean matchesSource(byte[][] table, byte[][] matrix, int inputCount, int outputCount) {
-<span class="fc" id="L78">            return plan.matchesSource(table, matrix, inputCount, outputCount);</span>
+<span class="fc" id="L106">            return plan.matchesSource(table, matrix, inputCount, outputCount);</span>
         }
 
         /** Evaluate a valid range on independent destinations. False leaves every destination untouched. */
         public boolean encode(byte[][] inputs, byte[][] outputs, int offset, int length) {
-<span class="fc" id="L83">            return plan.encode(inputs, outputs, offset, length);</span>
+<span class="fc" id="L111">            return plan.encode(inputs, outputs, offset, length);</span>
         }
     }
 
     public static Optional&lt;BinaryByteFieldTable.Verified&gt; verifyBinaryField(byte[][] table) {
-<span class="fc" id="L88">        return BinaryByteFieldTable.verify(table);</span>
+<span class="fc" id="L116">        return BinaryByteFieldTable.verify(table);</span>
     }
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

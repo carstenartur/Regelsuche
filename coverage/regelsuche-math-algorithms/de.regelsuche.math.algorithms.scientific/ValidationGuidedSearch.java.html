@@ -17,21 +17,21 @@ import static de.regelsuche.math.algorithms.scientific.ScientificFormula.*;
 <span class="fc" id="L17">    public record Result(Optional&lt;ScientificFormula&gt; proposal, int attempts, int transfers,</span>
                          int refits, double noise, String reason) {}
 
-<span class="nc" id="L20">    @Override public String id() { return &quot;validation-guided&quot;; }</span>
+<span class="fc" id="L20">    @Override public String id() { return &quot;validation-guided&quot;; }</span>
 
     @Override public List&lt;ScientificFormula&gt; propose(EquationCandidateContext context) {
 <span class="nc" id="L23">        return generate(context, context.budget().maxEvaluations(), EquationSearchDeadline.unlimited()).proposals();</span>
     }
 
     @Override public Generation generate(EquationCandidateContext c, long grant, EquationSearchDeadline limit) {
-<span class="nc" id="L27">        var b = c.budget();</span>
-<span class="nc bnc" id="L28" title="All 8 branches missed.">        if (c.seeds().isEmpty() || b.maxCandidates() == 0 || grant &lt; 1 || limit.stopRequested())</span>
+<span class="fc" id="L27">        var b = c.budget();</span>
+<span class="pc bpc" id="L28" title="4 of 8 branches missed.">        if (c.seeds().isEmpty() || b.maxCandidates() == 0 || grant &lt; 1 || limit.stopRequested())</span>
 <span class="nc" id="L29">            return new Generation(List.of(), Optional.empty());</span>
-<span class="nc" id="L30">        var x = c.measurements();</span>
-<span class="nc" id="L31">        int effort = (int) Math.min(24, grant / (256L * x.length));</span>
-<span class="nc" id="L32">        var result = refine(x, c.targets(), c.seeds().getFirst(), c.seeds(), effort, limit);</span>
-<span class="nc" id="L33">        return new Generation(result.proposal().filter(f -&gt; FormulaTreeOps.withinBounds(f, x[0].length, b))</span>
-<span class="nc" id="L34">                .stream().toList(), Optional.empty());</span>
+<span class="fc" id="L30">        var x = c.measurements();</span>
+<span class="fc" id="L31">        int effort = (int) Math.min(24, grant / (256L * x.length));</span>
+<span class="fc" id="L32">        var result = refine(x, c.targets(), c.seeds().getFirst(), c.seeds(), effort, limit);</span>
+<span class="pc" id="L33">        return new Generation(result.proposal().filter(f -&gt; FormulaTreeOps.withinBounds(f, x[0].length, b))</span>
+<span class="fc" id="L34">                .stream().toList(), Optional.empty());</span>
     }
 
 <span class="fc" id="L37">    private static final ScientificFormula ONE = literal(1);</span>
@@ -191,7 +191,7 @@ import static de.regelsuche.math.algorithms.scientific.ScientificFormula.*;
         void consider(Score s,String source) {
 <span class="pc bpc" id="L192" title="2 of 6 branches missed.">            if(s==null || s.size&gt;40 || s.formula.tree().equals(prior.formula.tree())) return;</span>
 <span class="fc bfc" id="L193" title="All 4 branches covered.">            boolean exact=s.peak&lt;=1e-10 &amp;&amp; s.size&lt;=prior.size+8;</span>
-<span class="pc bpc" id="L194" title="8 of 12 branches missed.">            boolean stable=y.length&gt;=40 &amp;&amp; noise&gt;1e-6 &amp;&amp; s.size&lt;=prior.size</span>
+<span class="pc bpc" id="L194" title="7 of 12 branches missed.">            boolean stable=y.length&gt;=40 &amp;&amp; noise&gt;1e-6 &amp;&amp; s.size&lt;=prior.size</span>
                     &amp;&amp; s.fit&lt;.75*prior.fit &amp;&amp; s.check&lt;.65*prior.check
 <span class="pc bnc" id="L196" title="All 2 branches missed.">                    &amp;&amp; s.peak&lt;prior.peak &amp;&amp; loss(s)&lt;.75*loss(prior);</span>
 <span class="fc bfc" id="L197" title="All 2 branches covered.">            if(prior.peak&lt;=1e-10) {</span>
@@ -209,7 +209,7 @@ import static de.regelsuche.math.algorithms.scientific.ScientificFormula.*;
 <span class="pc bpc" id="L209" title="1 of 2 branches missed.">            if(s==null)return;</span>
 <span class="fc" id="L210">            branches.add(s);</span>
 <span class="fc" id="L211">            parts.add(f);</span>
-<span class="pc bpc" id="L212" title="3 of 4 branches missed.">            if(f.tree() instanceof FunctionExpr root &amp;&amp; !isLiteral(root)) {</span>
+<span class="pc bpc" id="L212" title="1 of 4 branches missed.">            if(f.tree() instanceof FunctionExpr root &amp;&amp; !isLiteral(root)) {</span>
 <span class="nc bnc" id="L213" title="All 6 branches missed.">                for(var child:root.arguments()) if(!(child instanceof FunctionExpr c &amp;&amp; isLiteral(c)))</span>
 <span class="nc" id="L214">                    parts.add(fromPortableTree(child,x[0].length));</span>
             }
@@ -232,7 +232,7 @@ import static de.regelsuche.math.algorithms.scientific.ScientificFormula.*;
 <span class="fc" id="L232">                var a=parent.formula;</span>
 <span class="fc" id="L233">                var b=parts.get((branch+1+round/4)%parts.size());</span>
                 // Preserve one crossover of unfitted parents before reusing fitted offspring.
-<span class="pc bpc" id="L235" title="1 of 4 branches missed.">                if (round == 1 &amp;&amp; m &gt; 1) {</span>
+<span class="fc bfc" id="L235" title="All 4 branches covered.">                if (round == 1 &amp;&amp; m &gt; 1) {</span>
 <span class="fc" id="L236">                    a = originals.get(branch).formula;</span>
 <span class="fc" id="L237">                    b = originals.get((branch + 1) % m).formula;</span>
                 }

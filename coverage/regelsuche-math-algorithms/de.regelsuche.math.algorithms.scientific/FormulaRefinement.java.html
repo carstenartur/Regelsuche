@@ -1,0 +1,144 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../../jacoco-resources/report.gif" type="image/gif"/><title>FormulaRefinement.java</title><link rel="stylesheet" href="../../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../../index.html" class="el_report">Regelsuche Coverage</a> &gt; <a href="../index.html" class="el_bundle">regelsuche-math-algorithms</a> &gt; <a href="index.source.html" class="el_package">de.regelsuche.math.algorithms.scientific</a> &gt; <span class="el_source">FormulaRefinement.java</span></div><h1>FormulaRefinement.java</h1><pre class="source lang-java linenums">package de.regelsuche.math.algorithms.scientific;
+
+import java.util.EnumSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Objects;
+import java.util.Optional;
+import java.util.Set;
+
+import de.regelsuche.math.algorithms.scientific.RecoveryAlternatives.TinyTerm;
+import de.regelsuche.math.algorithms.scientific.RecoveryDiagnostics.Resolution;
+
+/**
+ * Opt-in postprocessing of a fitted formula. Each family works on the same original
+ * tree. Only training data participate in validation. No external reference or
+ * task-specific information is available to selection.
+ */
+public final class FormulaRefinement {
+    private FormulaRefinement() {}
+
+    /**
+     * A distinct, validated alternative. The two errors are maximum absolute
+     * deviations divided by the per-row tolerance on fit and confirmation rows.
+     * Details describe rewrites and are never parsed to choose a candidate.
+     */
+    public record Candidate(ScientificFormula formula, SearchCapability reason, List&lt;String&gt; details,
+                            double fit, double check) {
+<span class="fc" id="L28">        public Candidate {</span>
+<span class="fc" id="L29">            Objects.requireNonNull(formula);</span>
+<span class="fc" id="L30">            Objects.requireNonNull(reason);</span>
+<span class="fc" id="L31">            details = List.copyOf(details);</span>
+<span class="fc" id="L32">        }</span>
+    }
+
+    /**
+     * Immutable snapshot. The archive excludes the original and includes a selected
+     * replacement, if any. A validated choice committed before a later timeout survives.
+     * Cancellation and a timeout before the first completed choice retain the original.
+     */
+    public static final class Result {
+        private final ScientificFormula original;
+        private final List&lt;Candidate&gt; archive;
+        private final List&lt;Resolution&gt; diagnostics;
+        private final boolean expired;
+        private final Optional&lt;Candidate&gt; selection;
+        private final List&lt;SearchCosts.Entry&gt; costs;
+        private final Map&lt;SearchCapability, String&gt; skipped;
+
+        Result(ScientificFormula original, List&lt;Candidate&gt; archive,
+               List&lt;Resolution&gt; diagnostics, boolean expired) {
+<span class="fc" id="L51">            this(original, archive, diagnostics, expired, List.of(), Map.of(),</span>
+<span class="fc bfc" id="L52" title="All 2 branches covered.">                    expired ? Optional.empty() : choose(archive));</span>
+<span class="fc" id="L53">        }</span>
+
+        private Result(ScientificFormula original, List&lt;Candidate&gt; archive, List&lt;Resolution&gt; diagnostics,
+                       boolean expired, List&lt;SearchCosts.Entry&gt; costs, Map&lt;SearchCapability, String&gt; skipped,
+<span class="fc" id="L57">                       Optional&lt;Candidate&gt; committed) {</span>
+<span class="fc" id="L58">            this.costs = List.copyOf(costs);</span>
+<span class="fc" id="L59">            this.skipped = Map.copyOf(skipped);</span>
+<span class="fc" id="L60">            this.original = original;</span>
+<span class="fc" id="L61">            this.archive = List.copyOf(archive);</span>
+<span class="fc" id="L62">            this.diagnostics = List.copyOf(diagnostics);</span>
+<span class="fc" id="L63">            this.expired = expired;</span>
+<span class="fc" id="L64">            this.selection = committed;</span>
+<span class="fc" id="L65">        }</span>
+
+        static Result completed(ScientificFormula original, List&lt;Candidate&gt; archive,
+                                List&lt;Resolution&gt; diagnostics, EquationSearchDeadline deadline) {
+<span class="fc" id="L69">            boolean expired = deadline.stopRequested();</span>
+<span class="pc bpc" id="L70" title="1 of 2 branches missed.">            var committed = deadline.termination() == EquationSearchDiagnostics.Termination.CANCELLED</span>
+<span class="pc" id="L71">                    ? Optional.&lt;Candidate&gt;empty() : choose(archive);</span>
+<span class="fc" id="L72">            return new Result(original, archive, diagnostics, expired, List.of(), Map.of(), committed);</span>
+        }
+
+        /** Real-domain identities and empirical hypotheses are deliberately separate. */
+        public List&lt;FormulaFamily&gt; families() {
+<span class="fc" id="L77">            return FormulaFamily.group(original, archive, selected());</span>
+        }
+
+        Result measured(List&lt;SearchCosts.Entry&gt; entries) {
+<span class="fc" id="L81">            return new Result(original, archive, diagnostics, expired, entries, skipped, selection);</span>
+        }
+
+        Result routed(Map&lt;SearchCapability, String&gt; reasons) {
+<span class="fc bfc" id="L85" title="All 2 branches covered.">            return reasons.isEmpty() ? this : new Result(original, archive, diagnostics, expired, costs, reasons, selection);</span>
+        }
+
+        /** For a live discovery use ScientificSearch.Result.costs() for the entire call. */
+<span class="fc" id="L89">        public List&lt;SearchCosts.Entry&gt; costs() { return costs; }</span>
+        /** AUTO stages pruned after inspecting this expression. */
+<span class="fc" id="L91">        public Map&lt;SearchCapability, String&gt; skipped() { return skipped; }</span>
+
+<span class="fc" id="L93">        public ScientificFormula original() { return original; }</span>
+<span class="fc" id="L94">        public List&lt;Candidate&gt; archive() { return archive; }</span>
+<span class="fc" id="L95">        public List&lt;Resolution&gt; diagnostics() { return diagnostics; }</span>
+<span class="fc" id="L96">        public boolean expired() { return expired; }</span>
+<span class="fc" id="L97">        public Optional&lt;Candidate&gt; selection() { return selection; }</span>
+<span class="fc" id="L98">        public ScientificFormula selected() { return selection.map(Candidate::formula).orElse(original); }</span>
+<span class="fc" id="L99">        public List&lt;String&gt; reasons() { return selection.map(Candidate::details).orElseGet(List::of); }</span>
+<span class="fc" id="L100">        public List&lt;ScientificFormula&gt; alternatives() { return archive.stream().map(Candidate::formula).toList(); }</span>
+
+        // Stable priority, independent of generator order. Other families remain diagnostic.
+        private static Optional&lt;Candidate&gt; choose(List&lt;Candidate&gt; archive) {
+<span class="fc bfc" id="L104" title="All 2 branches covered.">            for (var reason : List.of(SearchCapability.JOINT_SCALE, SearchCapability.RECIPROCAL_LOGS,</span>
+                                      SearchCapability.SYMBOLIC_CONSTANTS, SearchCapability.RATIONAL_REFINEMENT,
+                                      SearchCapability.COMPOSITE_CONSTANTS, SearchCapability.INVERSE_RESIDUALS,
+                                      SearchCapability.REAL_NORMALIZATION)) {
+<span class="fc bfc" id="L108" title="All 2 branches covered.">                for (var candidate : archive)</span>
+<span class="fc bfc" id="L109" title="All 2 branches covered.">                    if (candidate.reason() == reason) return Optional.of(candidate);</span>
+<span class="fc" id="L110">            }</span>
+<span class="fc" id="L111">            return Optional.empty();</span>
+        }
+    }
+
+    /**
+     * Use the search's existing deadline, including cancellation. The positive-real
+     * option is an explicit caller guarantee that every rewritten log(1/z) has
+     * finite, strictly positive z and 1/z throughout the intended domain. A matching
+     * sample alone cannot justify it. Only reciprocal removal is allowed. Pass
+     * false to disable this family completely. Tiny terms, when enabled, originate
+     * from the caller's fitted model and affect diagnostics only.
+     */
+    public static Result apply(ScientificFormula original, double[][] x, double[] y,
+                               Set&lt;SearchCapability&gt; enabled, boolean positiveRealReciprocals,
+                               List&lt;TinyTerm&gt; tiny, EquationSearchDeadline deadline) {
+<span class="fc" id="L126">        return apply(original, x, y, enabled, positiveRealReciprocals, tiny, deadline, Map.of());</span>
+    }
+
+    static Result apply(ScientificFormula original, double[][] x, double[] y, Set&lt;SearchCapability&gt; enabled,
+                        boolean positiveRealReciprocals, List&lt;TinyTerm&gt; tiny, EquationSearchDeadline deadline,
+                        Map&lt;SearchCapability, ActivationMode&gt; modes) {
+<span class="fc" id="L132">        Objects.requireNonNull(original);</span>
+<span class="fc" id="L133">        Objects.requireNonNull(deadline);</span>
+<span class="fc" id="L134">        var stages = EnumSet.noneOf(SearchCapability.class);</span>
+<span class="fc" id="L135">        stages.addAll(enabled);</span>
+<span class="fc bfc" id="L136" title="All 2 branches covered.">        stages.removeIf(stage -&gt; stage.phase() != SearchPhase.REFINEMENT);</span>
+<span class="fc bfc" id="L137" title="All 2 branches covered.">        if (!positiveRealReciprocals) stages.remove(SearchCapability.RECIPROCAL_LOGS);</span>
+<span class="pc bpc" id="L138" title="1 of 6 branches missed.">        if (stages.isEmpty() || x.length &lt; 10 || deadline.stopRequested())</span>
+<span class="fc" id="L139">            return new Result(original, List.of(), List.of(), deadline.stopRequested());</span>
+        // Adapt the shared stop signal to the existing monotone clock API.
+<span class="fc" id="L141">        return RecoveryAlternatives.generate(original, x, y, stages, tiny, deadline, modes);</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

@@ -58,7 +58,7 @@ import static de.regelsuche.math.algorithms.scientific.ModulatedPhaseFit.*;
     }
 
 <span class="fc" id="L60">    @Override public String id() { return &quot;frequency_modulation&quot;; }</span>
-<span class="nc" id="L61">    @Override public boolean requiresSingleSeries() { return true; }</span>
+<span class="fc" id="L61">    @Override public boolean requiresSingleSeries() { return true; }</span>
 <span class="nc" id="L62">    @Override public List&lt;ScientificFormula&gt; propose(EquationCandidateContext c) { return generate(c).proposals(); }</span>
     @Override public Generation generate(EquationCandidateContext c) {
 <span class="nc" id="L64">        return generate(c,c.budget().maxEvaluations());</span>

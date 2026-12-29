@@ -2,20 +2,48 @@
 
 import java.util.Arrays;
 import java.util.Optional;
+import java.util.concurrent.atomic.AtomicReference;
+import java.util.concurrent.atomic.AtomicReferenceArray;
 
 /** Compiles up to four simultaneous linear byte outputs into verified packed lookup words. */
 public final class PackedParityPlan {
     private static final int ALPHABET = 256;
     private static final int BLOCK = 512;
+    // Values are packed byte maps. Keys include the full basis rather than coefficient IDs.
+<span class="fc" id="L13">    private static final AtomicReferenceArray&lt;Entry&gt; MAPS = new AtomicReferenceArray&lt;&gt;(256);</span>
+<span class="nc" id="L14">    private record Entry(int outputs, int[] basis, int[] values) {}</span>
+
+    private static int[] lookup(int outputs, int[] basis, int start) {
+<span class="pc bpc" id="L17" title="1 of 2 branches missed.">        for (int i = 0; i &lt; 4; i++) {</span>
+<span class="fc" id="L18">            Entry entry = MAPS.get((start + i) &amp; 255);</span>
+<span class="pc bpc" id="L19" title="1 of 2 branches missed.">            if (entry == null) break;</span>
+<span class="nc bnc" id="L20" title="All 4 branches missed.">            if (entry.outputs == outputs &amp;&amp; Arrays.equals(entry.basis, basis)) return entry.values;</span>
+        }
+<span class="fc" id="L22">        return null;</span>
+    }
+
+    private static void remember(int outputs, int[] basis, int[] values, int start) {
+        // Both arrays are private, fresh and never written after publication.
+<span class="nc" id="L27">        Entry entry = new Entry(outputs, basis, values);</span>
+<span class="nc bnc" id="L28" title="All 2 branches missed.">        for (int i = 0; i &lt; 4; i++) {</span>
+<span class="nc" id="L29">            int slot = (start + i) &amp; 255;</span>
+<span class="nc bnc" id="L30" title="All 2 branches missed.">            if (MAPS.compareAndSet(slot, null, entry)) return;</span>
+<span class="nc" id="L31">            Entry old = MAPS.get(slot);</span>
+<span class="nc bnc" id="L32" title="All 4 branches missed.">            if (old.outputs == outputs &amp;&amp; Arrays.equals(old.basis, basis)) return;</span>
+        }
+<span class="nc" id="L34">        MAPS.set(start, entry);</span>
+<span class="nc" id="L35">    }</span>
+
+<span class="nc" id="L37">    private final AtomicReference&lt;int[]&gt; spare = new AtomicReference&lt;&gt;();</span>
     private final int[][] products;
     private final byte[][] coefficients;
     private final byte[][] selectedRows;
 
-<span class="nc" id="L14">    private PackedParityPlan(int[][] products, byte[][] coefficients, byte[][] selectedRows) {</span>
-<span class="nc" id="L15">        this.products = products;</span>
-<span class="nc" id="L16">        this.coefficients = coefficients;</span>
-<span class="nc" id="L17">        this.selectedRows = selectedRows;</span>
-<span class="nc" id="L18">    }</span>
+<span class="nc" id="L42">    private PackedParityPlan(int[][] products, byte[][] coefficients, byte[][] selectedRows) {</span>
+<span class="nc" id="L43">        this.products = products;</span>
+<span class="nc" id="L44">        this.coefficients = coefficients;</span>
+<span class="nc" id="L45">        this.selectedRows = selectedRows;</span>
+<span class="nc" id="L46">    }</span>
 
     /**
      * Reads the first outputs by inputs coefficients. Each selected byte map must be GF(2)-linear.
@@ -23,43 +51,80 @@ public final class PackedParityPlan {
      * of the circuit search. The bounded geometry fits four outputs per int.
      */
     public static Optional&lt;PackedParityPlan&gt; prepare(byte[][] table, byte[][] matrix, int inputs, int outputs) {
-<span class="pc bpc" id="L26" title="8 of 16 branches missed.">        if (inputs &lt; 1 || inputs &gt; ALPHABET || outputs &lt; 1 || outputs &gt; Integer.BYTES</span>
+<span class="fc" id="L54">        return prepare(table, matrix, inputs, outputs, false);</span>
+    }
+
+    /** Opt in to circuit synthesis. Bypass the product cache to actually perform the search. */
+    public static Optional&lt;PackedParityPlan&gt; prepareWithXorSearch(byte[][] table, byte[][] matrix,
+                                                                  int inputs, int outputs) {
+<span class="nc" id="L60">        return prepare(table, matrix, inputs, outputs, true);</span>
+    }
+
+    private static Optional&lt;PackedParityPlan&gt; prepare(byte[][] table, byte[][] matrix, int inputs, int outputs,
+                                                       boolean search) {
+<span class="pc bpc" id="L65" title="8 of 16 branches missed.">        if (inputs &lt; 1 || inputs &gt; ALPHABET || outputs &lt; 1 || outputs &gt; Integer.BYTES</span>
                 || table == null || table.length != ALPHABET || matrix == null || matrix.length &lt; outputs) {
-<span class="nc" id="L28">            return Optional.empty();</span>
+<span class="nc" id="L67">            return Optional.empty();</span>
         }
-<span class="fc" id="L30">        byte[][] coefficients = new byte[outputs][];</span>
-<span class="fc" id="L31">        byte[][] selected = new byte[ALPHABET][];</span>
-<span class="fc bfc" id="L32" title="All 2 branches covered.">        for (int out = 0; out &lt; outputs; out++) {</span>
-<span class="pc bpc" id="L33" title="2 of 4 branches missed.">            if (matrix[out] == null || matrix[out].length &lt; inputs) return Optional.empty();</span>
-<span class="fc" id="L34">            coefficients[out] = Arrays.copyOf(matrix[out], inputs);</span>
-<span class="fc bfc" id="L35" title="All 2 branches covered.">            for (byte coefficient : coefficients[out]) {</span>
-<span class="fc" id="L36">                int index = Byte.toUnsignedInt(coefficient);</span>
-<span class="pc bpc" id="L37" title="2 of 4 branches missed.">                if (table[index] == null || table[index].length != ALPHABET) return Optional.empty();</span>
-<span class="fc bfc" id="L38" title="All 2 branches covered.">                if (selected[index] == null) selected[index] = table[index].clone();</span>
+<span class="fc" id="L69">        byte[][] coefficients = new byte[outputs][];</span>
+<span class="fc" id="L70">        byte[][] selected = new byte[ALPHABET][];</span>
+<span class="fc bfc" id="L71" title="All 2 branches covered.">        for (int out = 0; out &lt; outputs; out++) {</span>
+<span class="pc bpc" id="L72" title="2 of 4 branches missed.">            if (matrix[out] == null || matrix[out].length &lt; inputs) return Optional.empty();</span>
+<span class="fc" id="L73">            coefficients[out] = Arrays.copyOf(matrix[out], inputs);</span>
+<span class="fc bfc" id="L74" title="All 2 branches covered.">            for (byte coefficient : coefficients[out]) {</span>
+<span class="fc" id="L75">                int index = Byte.toUnsignedInt(coefficient);</span>
+<span class="pc bpc" id="L76" title="2 of 4 branches missed.">                if (table[index] == null || table[index].length != ALPHABET) return Optional.empty();</span>
+<span class="fc bfc" id="L77" title="All 2 branches covered.">                if (selected[index] == null) selected[index] = table[index].clone();</span>
             }
         }
-<span class="fc" id="L41">        int[][] products = new int[inputs][];</span>
-<span class="pc bpc" id="L42" title="1 of 2 branches missed.">        for (int input = 0; input &lt; inputs; input++) {</span>
-<span class="fc" id="L43">            int[] basis = new int[Byte.SIZE];</span>
-<span class="fc bfc" id="L44" title="All 2 branches covered.">            for (int bit = 0; bit &lt; Byte.SIZE; bit++) {</span>
-<span class="fc" id="L45">                basis[bit] = packedSource(selected, coefficients, input, 1 &lt;&lt; bit);</span>
-            }
-<span class="fc" id="L47">            int[] compiled = SharedByteXor.compile(basis, outputs);</span>
-<span class="pc bpc" id="L48" title="1 of 2 branches missed.">            for (int value = 0; value &lt; ALPHABET; value++) {</span>
-<span class="pc bpc" id="L49" title="1 of 2 branches missed.">                if (compiled[value] != packedSource(selected, coefficients, input, value)) return Optional.empty();</span>
-            }
-<span class="nc" id="L51">            products[input] = compiled;</span>
+<span class="fc" id="L80">        int[][] products = new int[inputs][];</span>
+<span class="pc bpc" id="L81" title="1 of 2 branches missed.">        SharedByteXor.Workspace workspace = search ? new SharedByteXor.Workspace() : null;</span>
+<span class="pc bpc" id="L82" title="1 of 2 branches missed.">        for (int input = 0; input &lt; inputs; input++) {</span>
+<span class="fc" id="L83">            int[] compiled = compileColumn(selected, coefficients, input, workspace);</span>
+<span class="pc bpc" id="L84" title="1 of 2 branches missed.">            if (compiled == null) return Optional.empty();</span>
+<span class="nc" id="L85">            products[input] = compiled;</span>
         }
-<span class="nc" id="L53">        return Optional.of(new PackedParityPlan(products, coefficients, selected));</span>
+<span class="nc" id="L87">        return Optional.of(new PackedParityPlan(products, coefficients, selected));</span>
+    }
+
+    private static int[] compileColumn(byte[][] selected, byte[][] coefficients, int input,
+                                       SharedByteXor.Workspace workspace) {
+<span class="fc" id="L92">        int outputs = coefficients.length;</span>
+<span class="fc" id="L93">        int[] basis = new int[Byte.SIZE];</span>
+<span class="fc bfc" id="L94" title="All 2 branches covered.">        for (int bit = 0; bit &lt; Byte.SIZE; bit++) {</span>
+<span class="fc" id="L95">            basis[bit] = packedSource(selected, coefficients, input, 1 &lt;&lt; bit);</span>
+        }
+<span class="fc" id="L97">        int hash = Arrays.hashCode(basis) * 31 + outputs;</span>
+<span class="fc" id="L98">        int start = (hash ^ (hash &gt;&gt;&gt; 16)) &amp; 255;</span>
+<span class="pc bpc" id="L99" title="1 of 2 branches missed.">        int[] compiled = workspace != null ? SharedByteXor.compile(basis, outputs, workspace) : lookup(outputs, basis, start);</span>
+<span class="pc bpc" id="L100" title="1 of 2 branches missed.">        if (compiled == null) {</span>
+<span class="fc" id="L101">            compiled = new int[ALPHABET];</span>
+<span class="fc bfc" id="L102" title="All 2 branches covered.">            for (int x = 0; x &lt; ALPHABET; x++) {</span>
+<span class="fc" id="L103">                compiled[x] = packedSource(selected, coefficients, input, x);</span>
+            }
+            // Validate linearity independently by removing the lowest set bit.
+<span class="pc bpc" id="L106" title="1 of 2 branches missed.">            if (compiled[0] != 0) return null;</span>
+<span class="nc bnc" id="L107" title="All 2 branches missed.">            for (int x = 1; x &lt; ALPHABET; x++) {</span>
+<span class="nc" id="L108">                int bit = Integer.numberOfTrailingZeros(x);</span>
+<span class="nc bnc" id="L109" title="All 2 branches missed.">                if (compiled[x] != (compiled[x &amp; (x - 1)] ^ basis[bit])) return null;</span>
+            }
+<span class="nc" id="L111">            remember(outputs, basis, compiled, start);</span>
+        } else {
+            // A cache hit or synthesized circuit must match every source value.
+<span class="nc bnc" id="L114" title="All 2 branches missed.">            for (int x = 0; x &lt; ALPHABET; x++) {</span>
+<span class="nc bnc" id="L115" title="All 2 branches missed.">                if (compiled[x] != packedSource(selected, coefficients, input, x)) return null;</span>
+            }
+        }
+<span class="nc" id="L118">        return compiled;</span>
     }
 
     private static int packedSource(byte[][] table, byte[][] matrix, int input, int value) {
-<span class="fc" id="L57">        int packed = 0;</span>
-<span class="fc bfc" id="L58" title="All 2 branches covered.">        for (int out = 0; out &lt; matrix.length; out++) {</span>
-<span class="fc" id="L59">            int coefficient = Byte.toUnsignedInt(matrix[out][input]);</span>
-<span class="fc" id="L60">            packed |= Byte.toUnsignedInt(table[coefficient][value]) &lt;&lt; (Byte.SIZE * out);</span>
+<span class="fc" id="L122">        int packed = 0;</span>
+<span class="fc bfc" id="L123" title="All 2 branches covered.">        for (int out = 0; out &lt; matrix.length; out++) {</span>
+<span class="fc" id="L124">            int coefficient = Byte.toUnsignedInt(matrix[out][input]);</span>
+<span class="fc" id="L125">            packed |= Byte.toUnsignedInt(table[coefficient][value]) &lt;&lt; (Byte.SIZE * out);</span>
         }
-<span class="fc" id="L62">        return packed;</span>
+<span class="fc" id="L127">        return packed;</span>
     }
 
     /**
@@ -67,16 +132,16 @@ public final class PackedParityPlan {
      * of a call, as must any live coefficient/table rows that can also occur in the output.
      */
     public boolean matchesSource(byte[][] table, byte[][] matrix, int inputs, int outputs) {
-<span class="nc bnc" id="L70" title="All 12 branches missed.">        if (inputs != products.length || outputs != coefficients.length || table == null</span>
-<span class="nc" id="L71">                || table.length != ALPHABET || matrix == null || matrix.length &lt; outputs) return false;</span>
-<span class="nc bnc" id="L72" title="All 2 branches missed.">        for (int out = 0; out &lt; outputs; out++) {</span>
-<span class="nc bnc" id="L73" title="All 4 branches missed.">            if (matrix[out] == null || matrix[out].length &lt; inputs</span>
-<span class="nc bnc" id="L74" title="All 2 branches missed.">                    || !Arrays.equals(matrix[out], 0, inputs, coefficients[out], 0, inputs)) return false;</span>
+<span class="nc bnc" id="L135" title="All 12 branches missed.">        if (inputs != products.length || outputs != coefficients.length || table == null</span>
+<span class="nc" id="L136">                || table.length != ALPHABET || matrix == null || matrix.length &lt; outputs) return false;</span>
+<span class="nc bnc" id="L137" title="All 2 branches missed.">        for (int out = 0; out &lt; outputs; out++) {</span>
+<span class="nc bnc" id="L138" title="All 4 branches missed.">            if (matrix[out] == null || matrix[out].length &lt; inputs</span>
+<span class="nc bnc" id="L139" title="All 2 branches missed.">                    || !Arrays.equals(matrix[out], 0, inputs, coefficients[out], 0, inputs)) return false;</span>
         }
-<span class="nc bnc" id="L76" title="All 2 branches missed.">        for (int i = 0; i &lt; selectedRows.length; i++) {</span>
-<span class="nc bnc" id="L77" title="All 4 branches missed.">            if (selectedRows[i] != null &amp;&amp; !Arrays.equals(selectedRows[i], table[i])) return false;</span>
+<span class="nc bnc" id="L141" title="All 2 branches missed.">        for (int i = 0; i &lt; selectedRows.length; i++) {</span>
+<span class="nc bnc" id="L142" title="All 4 branches missed.">            if (selectedRows[i] != null &amp;&amp; !Arrays.equals(selectedRows[i], table[i])) return false;</span>
         }
-<span class="nc" id="L79">        return true;</span>
+<span class="nc" id="L144">        return true;</span>
     }
 
     /**
@@ -84,52 +149,60 @@ public final class PackedParityPlan {
      * on an invalid window or input/output alias. Readers may share input rows.
      */
     public boolean encode(byte[][] inputs, byte[][] outputs, int offset, int length) {
-<span class="nc bnc" id="L87" title="All 2 branches missed.">        if (!validWindow(inputs, outputs, offset, length)) return false;</span>
-<span class="nc" id="L88">        int[] scratch = new int[Math.min(BLOCK, length)];</span>
-<span class="nc" id="L89">        int end = offset + length;</span>
-<span class="nc bnc" id="L90" title="All 2 branches missed.">        for (int start = offset; start &lt; end;) {</span>
-<span class="nc" id="L91">            int count = Math.min(end - start, BLOCK);</span>
-<span class="nc" id="L92">            int[] firstTable = products[0];</span>
-<span class="nc" id="L93">            byte[] firstRow = inputs[0];</span>
-<span class="nc bnc" id="L94" title="All 2 branches missed.">            for (int j = 0; j &lt; count; j++) scratch[j] = firstTable[Byte.toUnsignedInt(firstRow[start + j])];</span>
-<span class="nc bnc" id="L95" title="All 2 branches missed.">            for (int i = 1; i &lt; products.length; i++) {</span>
-<span class="nc" id="L96">                int[] table = products[i];</span>
-<span class="nc" id="L97">                byte[] row = inputs[i];</span>
-<span class="nc bnc" id="L98" title="All 2 branches missed.">                for (int j = 0; j &lt; count; j++) scratch[j] ^= table[Byte.toUnsignedInt(row[start + j])];</span>
-            }
-<span class="nc bnc" id="L100" title="All 2 branches missed.">            for (int out = 0; out &lt; coefficients.length; out++) {</span>
-<span class="nc" id="L101">                byte[] row = outputs[out];</span>
-<span class="nc" id="L102">                int shift = Byte.SIZE * out;</span>
-<span class="nc bnc" id="L103" title="All 2 branches missed.">                for (int j = 0; j &lt; count; j++) row[start + j] = (byte) (scratch[j] &gt;&gt;&gt; shift);</span>
-            }
-<span class="nc" id="L105">            start += count;</span>
-<span class="nc" id="L106">        }</span>
-<span class="nc" id="L107">        return true;</span>
+<span class="nc bnc" id="L152" title="All 2 branches missed.">        if (!validWindow(inputs, outputs, offset, length)) return false;</span>
+<span class="nc bnc" id="L153" title="All 2 branches missed.">        if (length == 0) return true;</span>
+        // A single idle buffer per plan. Concurrent encoders never share a live buffer.
+<span class="nc" id="L155">        int[] scratch = spare.getAndSet(null);</span>
+<span class="nc bnc" id="L156" title="All 2 branches missed.">        if (scratch == null) scratch = new int[BLOCK];</span>
+<span class="nc" id="L157">        encodeBlocks(inputs, outputs, offset, length, scratch);</span>
+<span class="nc" id="L158">        spare.set(scratch);</span>
+<span class="nc" id="L159">        return true;</span>
     }
 
+    private void encodeBlocks(byte[][] inputs, byte[][] outputs, int offset, int length, int[] scratch) {
+<span class="nc" id="L163">        int end = offset + length;</span>
+<span class="nc bnc" id="L164" title="All 2 branches missed.">        for (int start = offset; start &lt; end;) {</span>
+<span class="nc" id="L165">            int count = Math.min(end - start, BLOCK);</span>
+<span class="nc" id="L166">            int[] firstTable = products[0];</span>
+<span class="nc" id="L167">            byte[] firstRow = inputs[0];</span>
+<span class="nc bnc" id="L168" title="All 2 branches missed.">            for (int j = 0; j &lt; count; j++) scratch[j] = firstTable[Byte.toUnsignedInt(firstRow[start + j])];</span>
+<span class="nc bnc" id="L169" title="All 2 branches missed.">            for (int i = 1; i &lt; products.length; i++) {</span>
+<span class="nc" id="L170">                int[] table = products[i];</span>
+<span class="nc" id="L171">                byte[] row = inputs[i];</span>
+<span class="nc bnc" id="L172" title="All 2 branches missed.">                for (int j = 0; j &lt; count; j++) scratch[j] ^= table[Byte.toUnsignedInt(row[start + j])];</span>
+            }
+<span class="nc bnc" id="L174" title="All 2 branches missed.">            for (int out = 0; out &lt; coefficients.length; out++) {</span>
+<span class="nc" id="L175">                byte[] row = outputs[out];</span>
+<span class="nc" id="L176">                int shift = Byte.SIZE * out;</span>
+<span class="nc bnc" id="L177" title="All 2 branches missed.">                for (int j = 0; j &lt; count; j++) row[start + j] = (byte) (scratch[j] &gt;&gt;&gt; shift);</span>
+            }
+<span class="nc" id="L179">            start += count;</span>
+<span class="nc" id="L180">        }</span>
+<span class="nc" id="L181">    }</span>
+
     private boolean validWindow(byte[][] inputs, byte[][] outputs, int offset, int length) {
-<span class="nc bnc" id="L111" title="All 12 branches missed.">        if (offset &lt; 0 || length &lt; 0 || inputs == null || inputs.length &lt; products.length</span>
-<span class="nc" id="L112">                || outputs == null || outputs.length &lt; coefficients.length) return false;</span>
-<span class="nc bnc" id="L113" title="All 2 branches missed.">        for (int i = 0; i &lt; products.length; i++) {</span>
-<span class="nc bnc" id="L114" title="All 2 branches missed.">            if (!fits(inputs[i], offset, length)) return false;</span>
+<span class="nc bnc" id="L184" title="All 12 branches missed.">        if (offset &lt; 0 || length &lt; 0 || inputs == null || inputs.length &lt; products.length</span>
+<span class="nc" id="L185">                || outputs == null || outputs.length &lt; coefficients.length) return false;</span>
+<span class="nc bnc" id="L186" title="All 2 branches missed.">        for (int i = 0; i &lt; products.length; i++) {</span>
+<span class="nc bnc" id="L187" title="All 2 branches missed.">            if (!fits(inputs[i], offset, length)) return false;</span>
         }
-<span class="nc bnc" id="L116" title="All 2 branches missed.">        for (int out = 0; out &lt; coefficients.length; out++) {</span>
-<span class="nc" id="L117">            byte[] row = outputs[out];</span>
-<span class="nc bnc" id="L118" title="All 4 branches missed.">            if (!fits(row, offset, length) || containsRow(inputs, products.length, row)</span>
-<span class="nc bnc" id="L119" title="All 2 branches missed.">                    || containsRow(outputs, out, row)) return false;</span>
+<span class="nc bnc" id="L189" title="All 2 branches missed.">        for (int out = 0; out &lt; coefficients.length; out++) {</span>
+<span class="nc" id="L190">            byte[] row = outputs[out];</span>
+<span class="nc bnc" id="L191" title="All 4 branches missed.">            if (!fits(row, offset, length) || containsRow(inputs, products.length, row)</span>
+<span class="nc bnc" id="L192" title="All 2 branches missed.">                    || containsRow(outputs, out, row)) return false;</span>
         }
-<span class="nc" id="L121">        return true;</span>
+<span class="nc" id="L194">        return true;</span>
     }
 
     private static boolean containsRow(byte[][] rows, int count, byte[] target) {
-<span class="nc bnc" id="L125" title="All 2 branches missed.">        for (int i = 0; i &lt; count; i++) {</span>
-<span class="nc bnc" id="L126" title="All 2 branches missed.">            if (rows[i] == target) return true;</span>
+<span class="nc bnc" id="L198" title="All 2 branches missed.">        for (int i = 0; i &lt; count; i++) {</span>
+<span class="nc bnc" id="L199" title="All 2 branches missed.">            if (rows[i] == target) return true;</span>
         }
-<span class="nc" id="L128">        return false;</span>
+<span class="nc" id="L201">        return false;</span>
     }
 
     private static boolean fits(byte[] row, int offset, int length) {
-<span class="nc bnc" id="L132" title="All 6 branches missed.">        return row != null &amp;&amp; offset &lt;= row.length &amp;&amp; length &lt;= row.length - offset;</span>
+<span class="nc bnc" id="L205" title="All 6 branches missed.">        return row != null &amp;&amp; offset &lt;= row.length &amp;&amp; length &lt;= row.length - offset;</span>
     }
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

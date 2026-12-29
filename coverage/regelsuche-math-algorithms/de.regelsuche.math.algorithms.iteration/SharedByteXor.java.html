@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../../jacoco-resources/report.gif" type="image/gif"/><title>SharedByteXor.java</title><link rel="stylesheet" href="../../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../../index.html" class="el_report">Regelsuche Coverage</a> &gt; <a href="../index.html" class="el_bundle">regelsuche-math-algorithms</a> &gt; <a href="index.source.html" class="el_package">de.regelsuche.math.algorithms.iteration</a> &gt; <span class="el_source">SharedByteXor.java</span></div><h1>SharedByteXor.java</h1><pre class="source lang-java linenums">package de.regelsuche.math.algorithms.iteration;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.BitSet;
 import java.util.List;
 
@@ -8,64 +9,91 @@ import java.util.List;
 final class SharedByteXor {
     private SharedByteXor() {}
 
-    /** Compile and evaluate the discovered circuit for all possible source bytes. */
-    static int[] compile(int[] basis, int outputs) {
-<span class="fc" id="L13">        var equations = new ArrayList&lt;BitSet&gt;();</span>
-<span class="fc bfc" id="L14" title="All 2 branches covered.">        for (int bit = 0; bit &lt; Byte.SIZE * outputs; bit++) {</span>
-<span class="fc" id="L15">            var terms = new BitSet();</span>
-<span class="fc bfc" id="L16" title="All 2 branches covered.">            for (int input = 0; input &lt; Byte.SIZE; input++) {</span>
-<span class="fc bfc" id="L17" title="All 2 branches covered.">                if (((basis[input] &gt;&gt;&gt; bit) &amp; 1) != 0) terms.set(input);</span>
+    /** One workspace per preparation. A pair occurs in at most 32 equations. */
+<span class="fc" id="L13">    static final class Workspace {</span>
+<span class="fc" id="L14">        private byte[] counts = new byte[0];</span>
+
+        byte[] cleared(int variables) {
+<span class="fc" id="L17">            int size = variables * variables;</span>
+<span class="fc bfc" id="L18" title="All 2 branches covered.">            if (size &gt; counts.length) {</span>
+<span class="fc" id="L19">                counts = new byte[Math.max(size, Math.max(256, counts.length * 2))];</span>
+            } else {
+<span class="fc" id="L21">                Arrays.fill(counts, 0, size, (byte) 0);</span>
             }
-<span class="fc" id="L19">            equations.add(terms);</span>
+<span class="fc" id="L23">            return counts;</span>
         }
-<span class="fc" id="L21">        var gates = new ArrayList&lt;int[]&gt;();</span>
-        while (true) {
-<span class="fc" id="L23">            int variables = Byte.SIZE + gates.size();</span>
-<span class="fc" id="L24">            int[] pair = bestPair(equations, variables);</span>
-<span class="fc bfc" id="L25" title="All 2 branches covered.">            if (pair == null) break;</span>
-<span class="fc" id="L26">            gates.add(pair);</span>
-<span class="fc bfc" id="L27" title="All 2 branches covered.">            for (BitSet terms : equations) {</span>
-<span class="fc bfc" id="L28" title="All 4 branches covered.">                if (terms.get(pair[0]) &amp;&amp; terms.get(pair[1])) {</span>
-<span class="fc" id="L29">                    terms.clear(pair[0]);</span>
-<span class="fc" id="L30">                    terms.clear(pair[1]);</span>
-<span class="fc" id="L31">                    terms.set(variables);</span>
-                }
-<span class="fc" id="L33">            }</span>
-<span class="fc" id="L34">        }</span>
-<span class="fc" id="L35">        int[] products = new int[256];</span>
-<span class="fc" id="L36">        int[] wires = new int[Byte.SIZE + gates.size()];</span>
-<span class="fc bfc" id="L37" title="All 2 branches covered.">        for (int value = 0; value &lt; products.length; value++) {</span>
-<span class="fc bfc" id="L38" title="All 2 branches covered.">            for (int bit = 0; bit &lt; Byte.SIZE; bit++) wires[bit] = (value &gt;&gt;&gt; bit) &amp; 1;</span>
-<span class="fc bfc" id="L39" title="All 2 branches covered.">            for (int i = 0; i &lt; gates.size(); i++) {</span>
-<span class="fc" id="L40">                int[] pair = gates.get(i);</span>
-<span class="fc" id="L41">                wires[Byte.SIZE + i] = wires[pair[0]] ^ wires[pair[1]];</span>
-            }
-<span class="fc bfc" id="L43" title="All 2 branches covered.">            for (int i = 0; i &lt; equations.size(); i++) {</span>
-<span class="fc" id="L44">                int parity = 0;</span>
-<span class="fc" id="L45">                var terms = equations.get(i);</span>
-<span class="fc bfc" id="L46" title="All 2 branches covered.">                for (int j = terms.nextSetBit(0); j &gt;= 0; j = terms.nextSetBit(j + 1)) parity ^= wires[j];</span>
-<span class="fc" id="L47">                products[value] |= parity &lt;&lt; i;</span>
-            }
-        }
-<span class="fc" id="L50">        return products;</span>
     }
 
-    private static int[] bestPair(List&lt;BitSet&gt; equations, int variables) {
-<span class="fc" id="L54">        int[][] counts = new int[variables][variables];</span>
-<span class="fc" id="L55">        int best = 1;</span>
-<span class="fc" id="L56">        int[] pair = null;</span>
-<span class="fc bfc" id="L57" title="All 2 branches covered.">        for (BitSet terms : equations) {</span>
-<span class="fc bfc" id="L58" title="All 2 branches covered.">            for (int i = terms.nextSetBit(0); i &gt;= 0; i = terms.nextSetBit(i + 1)) {</span>
-<span class="fc bfc" id="L59" title="All 2 branches covered.">                for (int j = terms.nextSetBit(i + 1); j &gt;= 0; j = terms.nextSetBit(j + 1)) {</span>
-<span class="fc" id="L60">                    int count = ++counts[i][j];</span>
-<span class="fc bfc" id="L61" title="All 2 branches covered.">                    if (count &gt; best) {</span>
-<span class="fc" id="L62">                        best = count;</span>
-<span class="fc" id="L63">                        pair = new int[]{i, j};</span>
+    /** Compile and evaluate the discovered circuit for all possible source bytes. */
+    static int[] compile(int[] basis, int outputs, Workspace workspace) {
+<span class="fc" id="L29">        Circuit circuit = discover(basis, outputs, workspace);</span>
+<span class="fc" id="L30">        return evaluate(circuit.gates(), circuit.equations());</span>
+    }
+
+    /** Internal circuit representation shared with the research code generator. */
+<span class="fc" id="L34">    record Circuit(List&lt;int[]&gt; gates, List&lt;BitSet&gt; equations) {}</span>
+
+    static Circuit discover(int[] basis, int outputs, Workspace workspace) {
+<span class="fc" id="L37">        var equations = new ArrayList&lt;BitSet&gt;();</span>
+<span class="fc bfc" id="L38" title="All 2 branches covered.">        for (int bit = 0; bit &lt; Byte.SIZE * outputs; bit++) {</span>
+<span class="fc" id="L39">            var terms = new BitSet();</span>
+<span class="fc bfc" id="L40" title="All 2 branches covered.">            for (int input = 0; input &lt; Byte.SIZE; input++) {</span>
+<span class="fc bfc" id="L41" title="All 2 branches covered.">                if (((basis[input] &gt;&gt;&gt; bit) &amp; 1) != 0) terms.set(input);</span>
+            }
+<span class="fc" id="L43">            equations.add(terms);</span>
+        }
+<span class="fc" id="L45">        var gates = new ArrayList&lt;int[]&gt;();</span>
+        while (true) {
+<span class="fc" id="L47">            int variables = Byte.SIZE + gates.size();</span>
+<span class="fc" id="L48">            int[] pair = bestPair(equations, variables, workspace);</span>
+<span class="fc bfc" id="L49" title="All 2 branches covered.">            if (pair == null) break;</span>
+<span class="fc" id="L50">            gates.add(pair);</span>
+<span class="fc bfc" id="L51" title="All 2 branches covered.">            for (BitSet terms : equations) {</span>
+<span class="fc bfc" id="L52" title="All 4 branches covered.">                if (terms.get(pair[0]) &amp;&amp; terms.get(pair[1])) {</span>
+<span class="fc" id="L53">                    terms.clear(pair[0]);</span>
+<span class="fc" id="L54">                    terms.clear(pair[1]);</span>
+<span class="fc" id="L55">                    terms.set(variables);</span>
+                }
+<span class="fc" id="L57">            }</span>
+<span class="fc" id="L58">        }</span>
+<span class="fc" id="L59">        return new Circuit(gates, equations);</span>
+    }
+
+    private static int[] evaluate(List&lt;int[]&gt; gates, List&lt;BitSet&gt; equations) {
+<span class="fc" id="L63">        int[] products = new int[256];</span>
+<span class="fc" id="L64">        int[] wires = new int[Byte.SIZE + gates.size()];</span>
+<span class="fc bfc" id="L65" title="All 2 branches covered.">        for (int value = 0; value &lt; products.length; value++) {</span>
+<span class="fc bfc" id="L66" title="All 2 branches covered.">            for (int bit = 0; bit &lt; Byte.SIZE; bit++) wires[bit] = (value &gt;&gt;&gt; bit) &amp; 1;</span>
+<span class="fc bfc" id="L67" title="All 2 branches covered.">            for (int i = 0; i &lt; gates.size(); i++) {</span>
+<span class="fc" id="L68">                int[] pair = gates.get(i);</span>
+<span class="fc" id="L69">                wires[Byte.SIZE + i] = wires[pair[0]] ^ wires[pair[1]];</span>
+            }
+<span class="fc bfc" id="L71" title="All 2 branches covered.">            for (int i = 0; i &lt; equations.size(); i++) {</span>
+<span class="fc" id="L72">                int parity = 0;</span>
+<span class="fc" id="L73">                var terms = equations.get(i);</span>
+<span class="fc bfc" id="L74" title="All 2 branches covered.">                for (int j = terms.nextSetBit(0); j &gt;= 0; j = terms.nextSetBit(j + 1)) parity ^= wires[j];</span>
+<span class="fc" id="L75">                products[value] |= parity &lt;&lt; i;</span>
+            }
+        }
+<span class="fc" id="L78">        return products;</span>
+    }
+
+    private static int[] bestPair(List&lt;BitSet&gt; equations, int variables, Workspace workspace) {
+<span class="fc" id="L82">        byte[] counts = workspace.cleared(variables);</span>
+<span class="fc" id="L83">        int best = 1;</span>
+<span class="fc" id="L84">        int[] pair = null;</span>
+<span class="fc bfc" id="L85" title="All 2 branches covered.">        for (BitSet terms : equations) {</span>
+<span class="fc bfc" id="L86" title="All 2 branches covered.">            for (int i = terms.nextSetBit(0); i &gt;= 0; i = terms.nextSetBit(i + 1)) {</span>
+<span class="fc bfc" id="L87" title="All 2 branches covered.">                for (int j = terms.nextSetBit(i + 1); j &gt;= 0; j = terms.nextSetBit(j + 1)) {</span>
+<span class="fc" id="L88">                    int count = ++counts[i * variables + j];</span>
+<span class="fc bfc" id="L89" title="All 2 branches covered.">                    if (count &gt; best) {</span>
+<span class="fc" id="L90">                        best = count;</span>
+<span class="fc" id="L91">                        pair = new int[]{i, j};</span>
                     }
                 }
             }
-<span class="fc" id="L67">        }</span>
-<span class="fc" id="L68">        return pair;</span>
+<span class="fc" id="L95">        }</span>
+<span class="fc" id="L96">        return pair;</span>
     }
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

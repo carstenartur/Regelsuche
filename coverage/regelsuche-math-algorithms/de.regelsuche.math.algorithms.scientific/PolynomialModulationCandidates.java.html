@@ -67,7 +67,7 @@ public final class PolynomialModulationCandidates implements EquationCandidatePr
 <span class="fc" id="L67">    public PolynomialModulationCandidates(Limits limits) { this.limits = Objects.requireNonNull(limits, &quot;limits&quot;); }</span>
 <span class="nc" id="L68">    public Limits limits() { return limits; }</span>
 <span class="nc" id="L69">    public Optional&lt;Result&gt; lastResult() { return Optional.ofNullable(lastResult); }</span>
-<span class="nc" id="L70">    @Override public String id() { return &quot;polynomial_modulation&quot;; }</span>
+<span class="fc" id="L70">    @Override public String id() { return &quot;polynomial_modulation&quot;; }</span>
 <span class="fc" id="L71">    @Override public boolean requiresSingleSeries() { return true; }</span>
 <span class="nc" id="L72">    @Override public List&lt;ScientificFormula&gt; propose(EquationCandidateContext context) { return search(context).proposals(); }</span>
 

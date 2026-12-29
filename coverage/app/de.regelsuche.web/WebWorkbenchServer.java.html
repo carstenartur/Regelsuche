@@ -170,49 +170,50 @@ public class WebWorkbenchServer {
 <span class="fc" id="L170">        var retainedDiscoveryRoutes = new RetainedDiscoveryRoutes(securityConfig, ruleRadarHandler, representationRunDirectory, literatureActions, nativeSearchOperations);</span>
 <span class="fc" id="L171">        handlers.put(&quot;/api/search&quot;, searchRoutes::handleSearch);</span>
 <span class="fc" id="L172">        handlers.put(&quot;/api/discover&quot;, searchRoutes::handleDiscover);</span>
-<span class="fc" id="L173">        handlers.put(&quot;/api/paths&quot;, graphRoutes::handlePaths);</span>
-<span class="fc" id="L174">        handlers.put(&quot;/api/graph&quot;, graphRoutes::handleGraph);</span>
-<span class="fc" id="L175">        handlers.put(&quot;/api/search-graph&quot;, graphRoutes::handleSearchGraph);</span>
-<span class="fc" id="L176">        handlers.put(&quot;/api/search-graph/semantic&quot;, graphRoutes::handleSemanticSearchGraph);</span>
-<span class="fc" id="L177">        handlers.put(&quot;/api/identities&quot;, graphRoutes::handleIdentities);</span>
-<span class="fc" id="L178">        handlers.put(&quot;/api/candidates&quot;, inventoryRoutes::handleCandidates);</span>
-<span class="fc" id="L179">        handlers.put(&quot;/api/inventory&quot;, inventoryRoutes::handleInventory);</span>
-<span class="fc" id="L180">        handlers.put(&quot;/api/exports&quot;, exportRoutes::handleExports);</span>
-<span class="fc" id="L181">        handlers.put(&quot;/api/explain&quot;, inspectionRoutes::handleExplain);</span>
-<span class="fc" id="L182">        handlers.put(&quot;/api/analyze&quot;, inspectionRoutes::handleAnalyze);</span>
-<span class="fc" id="L183">        handlers.put(&quot;/api/demo&quot;, demoRoutes::handleDemo);</span>
-<span class="fc" id="L184">        handlers.put(&quot;/api/plugins&quot;, pluginRoutes::handlePlugins);</span>
-<span class="fc" id="L185">        handlers.put(&quot;/api/memory&quot;, memoryRoutes::handleMemory);</span>
-<span class="fc" id="L186">        handlers.put(&quot;/api/proof-status&quot;, proofRoutes::handleProofStatus);</span>
-<span class="fc" id="L187">        handlers.put(&quot;/api/proof-bridge&quot;, proofRoutes::handleProofBridge);</span>
-<span class="fc" id="L188">        handlers.put(&quot;/api/proof/jobs&quot;, proofRoutes::handleProofJobs);</span>
-<span class="fc" id="L189">        handlers.put(&quot;/api/benchmark&quot;, benchmarkRoutes::handleBenchmark);</span>
-<span class="fc" id="L190">        handlers.put(&quot;/api/didactic&quot;, didacticRoutes::handleDidactic);</span>
-<span class="fc" id="L191">        handlers.put(&quot;/api/inspect&quot;, inspectionRoutes::handleInspect);</span>
-<span class="fc" id="L192">        handlers.put(&quot;/api/representations&quot;, mathematicalWorkbenchRoutes::handleMatrixRepresentations);</span>
-<span class="fc" id="L193">        handlers.put(&quot;/api/pair-reductions&quot;, mathematicalWorkbenchRoutes::handlePairReductions);</span>
-<span class="fc" id="L194">        handlers.put(&quot;/api/certificate-demos&quot;, mathematicalWorkbenchRoutes::handleCertificateDemos);</span>
-<span class="fc" id="L195">        handlers.put(&quot;/api/discovery-domains&quot;, discoveryDomainRoutes::handleDiscoveryDomains);</span>
-<span class="fc" id="L196">        handlers.put(&quot;/api/rule-radar&quot;, ruleRadarHandler);</span>
-<span class="fc" id="L197">        handlers.put(</span>
+<span class="fc" id="L173">        handlers.put(&quot;/api/scientific-search&quot;, new ScientificSearchRoutes(securityConfig.maxRequestBytes()));</span>
+<span class="fc" id="L174">        handlers.put(&quot;/api/paths&quot;, graphRoutes::handlePaths);</span>
+<span class="fc" id="L175">        handlers.put(&quot;/api/graph&quot;, graphRoutes::handleGraph);</span>
+<span class="fc" id="L176">        handlers.put(&quot;/api/search-graph&quot;, graphRoutes::handleSearchGraph);</span>
+<span class="fc" id="L177">        handlers.put(&quot;/api/search-graph/semantic&quot;, graphRoutes::handleSemanticSearchGraph);</span>
+<span class="fc" id="L178">        handlers.put(&quot;/api/identities&quot;, graphRoutes::handleIdentities);</span>
+<span class="fc" id="L179">        handlers.put(&quot;/api/candidates&quot;, inventoryRoutes::handleCandidates);</span>
+<span class="fc" id="L180">        handlers.put(&quot;/api/inventory&quot;, inventoryRoutes::handleInventory);</span>
+<span class="fc" id="L181">        handlers.put(&quot;/api/exports&quot;, exportRoutes::handleExports);</span>
+<span class="fc" id="L182">        handlers.put(&quot;/api/explain&quot;, inspectionRoutes::handleExplain);</span>
+<span class="fc" id="L183">        handlers.put(&quot;/api/analyze&quot;, inspectionRoutes::handleAnalyze);</span>
+<span class="fc" id="L184">        handlers.put(&quot;/api/demo&quot;, demoRoutes::handleDemo);</span>
+<span class="fc" id="L185">        handlers.put(&quot;/api/plugins&quot;, pluginRoutes::handlePlugins);</span>
+<span class="fc" id="L186">        handlers.put(&quot;/api/memory&quot;, memoryRoutes::handleMemory);</span>
+<span class="fc" id="L187">        handlers.put(&quot;/api/proof-status&quot;, proofRoutes::handleProofStatus);</span>
+<span class="fc" id="L188">        handlers.put(&quot;/api/proof-bridge&quot;, proofRoutes::handleProofBridge);</span>
+<span class="fc" id="L189">        handlers.put(&quot;/api/proof/jobs&quot;, proofRoutes::handleProofJobs);</span>
+<span class="fc" id="L190">        handlers.put(&quot;/api/benchmark&quot;, benchmarkRoutes::handleBenchmark);</span>
+<span class="fc" id="L191">        handlers.put(&quot;/api/didactic&quot;, didacticRoutes::handleDidactic);</span>
+<span class="fc" id="L192">        handlers.put(&quot;/api/inspect&quot;, inspectionRoutes::handleInspect);</span>
+<span class="fc" id="L193">        handlers.put(&quot;/api/representations&quot;, mathematicalWorkbenchRoutes::handleMatrixRepresentations);</span>
+<span class="fc" id="L194">        handlers.put(&quot;/api/pair-reductions&quot;, mathematicalWorkbenchRoutes::handlePairReductions);</span>
+<span class="fc" id="L195">        handlers.put(&quot;/api/certificate-demos&quot;, mathematicalWorkbenchRoutes::handleCertificateDemos);</span>
+<span class="fc" id="L196">        handlers.put(&quot;/api/discovery-domains&quot;, discoveryDomainRoutes::handleDiscoveryDomains);</span>
+<span class="fc" id="L197">        handlers.put(&quot;/api/rule-radar&quot;, ruleRadarHandler);</span>
+<span class="fc" id="L198">        handlers.put(</span>
             RetainedDiscoveryRoutes.REPRESENTATION_RUN_CONTEXT,
-<span class="fc" id="L199">            retainedDiscoveryRoutes::handleRepresentationDiscoveryRuns</span>
+<span class="fc" id="L200">            retainedDiscoveryRoutes::handleRepresentationDiscoveryRuns</span>
         );
 
-<span class="fc" id="L202">        this.handlers = java.util.Collections.unmodifiableMap(handlers);</span>
+<span class="fc" id="L203">        this.handlers = java.util.Collections.unmodifiableMap(handlers);</span>
 
-<span class="fc" id="L204">    }</span>
+<span class="fc" id="L205">    }</span>
 
     private static Path defaultRepresentationRunDirectory() {
-<span class="fc" id="L207">        String configured = System.getProperty(</span>
+<span class="fc" id="L208">        String configured = System.getProperty(</span>
             &quot;regelsuche.discovery.runs.directory&quot;,
             &quot;&quot;
-<span class="fc" id="L210">        ).trim();</span>
-<span class="fc bfc" id="L211" title="All 2 branches covered.">        if (!configured.isEmpty()) {</span>
-<span class="fc" id="L212">            return Path.of(configured);</span>
+<span class="fc" id="L211">        ).trim();</span>
+<span class="fc bfc" id="L212" title="All 2 branches covered.">        if (!configured.isEmpty()) {</span>
+<span class="fc" id="L213">            return Path.of(configured);</span>
         }
-<span class="fc" id="L214">        return Path.of(</span>
-<span class="fc" id="L215">            System.getProperty(&quot;user.home&quot;, &quot;.&quot;),</span>
+<span class="fc" id="L215">        return Path.of(</span>
+<span class="fc" id="L216">            System.getProperty(&quot;user.home&quot;, &quot;.&quot;),</span>
             &quot;.regelsuche&quot;,
             &quot;discovery-runs&quot;
         );
@@ -221,21 +222,21 @@ public class WebWorkbenchServer {
     private static de.regelsuche.proof.ProofBridgeService defaultProofBridgeService(
         de.regelsuche.proof.ProofBridge bridge
     ) {
-<span class="fc" id="L224">        return new de.regelsuche.proof.ProofBridgeService(bridge);</span>
+<span class="fc" id="L225">        return new de.regelsuche.proof.ProofBridgeService(bridge);</span>
     }
 
     public void start() throws IOException {
-<span class="fc" id="L228">        transport.start(handlers);</span>
-<span class="fc" id="L229">    }</span>
+<span class="fc" id="L229">        transport.start(handlers);</span>
+<span class="fc" id="L230">    }</span>
 
     public void stop() {
-<span class="fc" id="L232">        transport.stop();</span>
-<span class="fc" id="L233">        nativeSearchOperations.close();</span>
-<span class="fc" id="L234">        ruleRadarHandler.close();</span>
-<span class="fc" id="L235">    }</span>
+<span class="fc" id="L233">        transport.stop();</span>
+<span class="fc" id="L234">        nativeSearchOperations.close();</span>
+<span class="fc" id="L235">        ruleRadarHandler.close();</span>
+<span class="fc" id="L236">    }</span>
 
     public int boundPort() {
-<span class="fc" id="L238">        return transport.boundPort();</span>
+<span class="fc" id="L239">        return transport.boundPort();</span>
     }
 
 }

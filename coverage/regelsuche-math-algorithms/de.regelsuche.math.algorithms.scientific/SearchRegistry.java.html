@@ -1,0 +1,228 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../../jacoco-resources/report.gif" type="image/gif"/><title>SearchRegistry.java</title><link rel="stylesheet" href="../../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../../index.html" class="el_report">Regelsuche Coverage</a> &gt; <a href="../index.html" class="el_bundle">regelsuche-math-algorithms</a> &gt; <a href="index.source.html" class="el_package">de.regelsuche.math.algorithms.scientific</a> &gt; <span class="el_source">SearchRegistry.java</span></div><h1>SearchRegistry.java</h1><pre class="source lang-java linenums">package de.regelsuche.math.algorithms.scientific;
+
+import static de.regelsuche.math.algorithms.scientific.SearchCapability.*;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.function.Supplier;
+import java.util.EnumMap;
+import java.util.EnumSet;
+import java.util.Map;
+import java.util.Optional;
+import java.util.Set;
+
+/** Single binding between public capabilities, prerequisite rules and the equation engine. */
+final class SearchRegistry {
+    private SearchRegistry() {}
+
+<span class="fc" id="L18">    private static final Map&lt;SearchCapability, EquationSearchOptions.Structure&gt; STRUCTURES = bindings();</span>
+
+    private static Map&lt;SearchCapability, EquationSearchOptions.Structure&gt; bindings() {
+<span class="fc" id="L21">        var result = new EnumMap&lt;SearchCapability, EquationSearchOptions.Structure&gt;(SearchCapability.class);</span>
+<span class="fc bfc" id="L22" title="All 2 branches covered.">        for (var structure : EquationSearchOptions.Structure.values()) {</span>
+<span class="fc" id="L23">            result.put(SearchCapability.valueOf(structure.name()), structure);</span>
+        }
+<span class="fc" id="L25">        return Map.copyOf(result);</span>
+    }
+
+    /** Each invocation gets new local state, including deliberately single-use providers. */
+<span class="fc" id="L29">    private static final Map&lt;SearchCapability, Supplier&lt;EquationCandidateProvider&gt;&gt; GENERATORS = Map.ofEntries(</span>
+<span class="fc" id="L30">            Map.entry(ADAPTIVE_BRANCHES, AdaptiveBranchCandidates::new),</span>
+<span class="fc" id="L31">            Map.entry(ADAPTIVE_INVERSE, AdaptiveInverseCandidates::new),</span>
+<span class="fc" id="L32">            Map.entry(ADDITIVE_KNOTS, AdditiveKnotCandidates::new),</span>
+<span class="fc" id="L33">            Map.entry(BIDIRECTIONAL_EQUATIONS, BidirectionalEquationCandidates::new),</span>
+<span class="fc" id="L34">            Map.entry(COUPLED_SUBTREES, CoupledSubtreeCandidates::new),</span>
+<span class="fc" id="L35">            Map.entry(DYNAMIC_SPARSE, DynamicSparseEquationCandidates::new),</span>
+<span class="fc" id="L36">            Map.entry(FREQUENCY_MODULATION, FrequencyModulationCandidates::new),</span>
+<span class="fc" id="L37">            Map.entry(INVERSE_COMPOSITION, InverseCompositionCandidates::new),</span>
+<span class="fc" id="L38">            Map.entry(INVERSE_TREE, InverseTreeCandidates::new),</span>
+<span class="fc" id="L39">            Map.entry(JOINT_BLOCKS, JointBlockCandidates::new),</span>
+<span class="fc" id="L40">            Map.entry(KNOT_INTERACTIONS, KnotInteractionCandidates::new),</span>
+<span class="fc" id="L41">            Map.entry(LOG_INTEGRAL, LogIntegralEquationCandidates::new),</span>
+<span class="fc" id="L42">            Map.entry(NESTED_DECOMPOSITION, NestedDecompositionCandidates::new),</span>
+<span class="fc" id="L43">            Map.entry(PHASE_BLOCKS, PhaseBlockCandidates::new),</span>
+<span class="fc" id="L44">            Map.entry(POLYNOMIAL_MODULATION, PolynomialModulationCandidates::new),</span>
+<span class="fc" id="L45">            Map.entry(PROJECTED_RESPONSES, ProjectedResponseCandidates::new),</span>
+<span class="fc" id="L46">            Map.entry(RECURSIVE_BRANCHES, RecursiveBranchCandidates::new),</span>
+<span class="fc" id="L47">            Map.entry(RECURSIVE_DENOMINATORS, RecursiveDenominatorCandidates::new),</span>
+<span class="fc" id="L48">            Map.entry(RECURSIVE_STRUCTURE, RecursiveStructureCandidates::new),</span>
+<span class="fc" id="L49">            Map.entry(SHIFTED_FACTORS, ShiftedFactorCandidates::new),</span>
+<span class="fc" id="L50">            Map.entry(STRUCTURE_RECONSTRUCTION, StructureReconstructionCandidates::new),</span>
+<span class="fc" id="L51">            Map.entry(VALIDATION_GUIDED, ValidationGuidedSearch::new));</span>
+
+    static List&lt;EquationCandidateProvider&gt; providers(Set&lt;SearchCapability&gt; active) {
+<span class="fc" id="L54">        var result = new ArrayList&lt;EquationCandidateProvider&gt;();</span>
+<span class="fc bfc" id="L55" title="All 2 branches covered.">        for (var c : SearchCapability.values()) {</span>
+<span class="fc bfc" id="L56" title="All 4 branches covered.">            if (c.phase() == SearchPhase.PROVIDER &amp;&amp; active.contains(c)) {</span>
+<span class="fc" id="L57">                result.add(SearchCosts.register(c, GENERATORS.get(c).get()));</span>
+            }
+        }
+<span class="fc" id="L60">        return List.copyOf(result);</span>
+    }
+
+    static Set&lt;SearchCapability&gt; requires(SearchCapability capability) {
+<span class="fc bfc" id="L64" title="All 5 branches covered.">        return switch (capability) {</span>
+<span class="fc" id="L65">            case SEPARABLE_CONSTRAINTS -&gt; Set.of(SEPARABLE_FUNCTIONS);</span>
+<span class="fc" id="L66">            case DYNAMIC_SIGNAL_DIAGNOSTICS -&gt; Set.of(SIGNAL_DIAGNOSTICS);</span>
+<span class="fc" id="L67">            case TRANSIENT_FITTING -&gt; Set.of(ROBUST_FITTING);</span>
+<span class="fc" id="L68">            case RECURSIVE_SEARCH -&gt; Set.of(SEARCH_DIAGNOSTICS);</span>
+<span class="fc" id="L69">            default -&gt; Set.of();</span>
+        };
+    }
+
+    static EnumMap&lt;SearchCapability, ActivationMode&gt; from(EquationSearchOptions options) {
+<span class="fc" id="L74">        var modes = new EnumMap&lt;&gt;(SearchProfile.STANDARD.modes());</span>
+        // Explicit legacy options never inherit new profile defaults.
+<span class="fc bfc" id="L76" title="All 2 branches covered.">        modes.replaceAll((key, mode) -&gt; key.phase() == SearchPhase.BASE ? ActivationMode.ENABLED : ActivationMode.DISABLED);</span>
+<span class="fc bfc" id="L77" title="All 2 branches covered.">        for (var key : options.structures()) modes.put(SearchCapability.valueOf(key.name()), ActivationMode.ENABLED);</span>
+<span class="fc bfc" id="L78" title="All 2 branches covered.">        if (options.outputPowers()) modes.put(OUTPUT_POWERS, ActivationMode.ENABLED);</span>
+<span class="pc bpc" id="L79" title="1 of 2 branches missed.">        if (options.separableConstraints()) modes.put(SEPARABLE_CONSTRAINTS, ActivationMode.ENABLED);</span>
+<span class="fc bfc" id="L80" title="All 2 branches covered.">        if (options.outerFunctions()) modes.put(OUTER_FUNCTIONS, ActivationMode.ENABLED);</span>
+<span class="fc bfc" id="L81" title="All 2 branches covered.">        if (options.signalDiagnostics()) modes.put(SIGNAL_DIAGNOSTICS, ActivationMode.ENABLED);</span>
+<span class="fc bfc" id="L82" title="All 2 branches covered.">        if (options.dynamicSignalDiagnostics()) modes.put(DYNAMIC_SIGNAL_DIAGNOSTICS, ActivationMode.ENABLED);</span>
+<span class="fc bfc" id="L83" title="All 2 branches covered.">        if (options.forwardSearch().isPresent()) modes.put(FORWARD_SEARCH, ActivationMode.ENABLED);</span>
+<span class="fc bfc" id="L84" title="All 2 branches covered.">        if (options.recursiveSearch().isPresent()) modes.put(RECURSIVE_SEARCH, ActivationMode.ENABLED);</span>
+<span class="fc" id="L85">        return modes;</span>
+    }
+
+    static EquationSearchOptions options(Set&lt;SearchCapability&gt; active, EquationSearchOptions template,
+                                         EquationCandidateWorkBudget work) {
+<span class="fc" id="L90">        var structures = EnumSet.noneOf(EquationSearchOptions.Structure.class);</span>
+<span class="fc bfc" id="L91" title="All 2 branches covered.">        for (var c : active) {</span>
+<span class="fc" id="L92">            var structure = STRUCTURES.get(c);</span>
+<span class="fc bfc" id="L93" title="All 2 branches covered.">            if (structure != null) structures.add(structure);</span>
+<span class="fc" id="L94">        }</span>
+<span class="fc bfc" id="L95" title="All 2 branches covered.">        var forward = active.contains(FORWARD_SEARCH) ? template.forwardSearch()</span>
+<span class="pc" id="L96">                .or(() -&gt; EquationSearchOptions.standard().withForwardSearch().forwardSearch())</span>
+<span class="fc" id="L97">                : Optional.&lt;EquationSearchOptions.ForwardSearch&gt;empty();</span>
+<span class="fc" id="L98">        return new EquationSearchOptions(active.contains(OUTPUT_POWERS), active.contains(SEPARABLE_CONSTRAINTS),</span>
+<span class="fc" id="L99">                template.prior(), forward, active.contains(OUTER_FUNCTIONS), active.contains(SIGNAL_DIAGNOSTICS),</span>
+<span class="fc" id="L100">                active.contains(DYNAMIC_SIGNAL_DIAGNOSTICS), structures, template.transferSources(),</span>
+<span class="fc" id="L101">                template.targetRoundingRadius(), template.archiveQuery(),</span>
+<span class="fc" id="L102">                template.adaptiveSearch().filter(b -&gt; active.contains(MULTI_COORDINATE_LAWS)),</span>
+<span class="fc bfc" id="L103" title="All 2 branches covered.">                active.contains(RECURSIVE_SEARCH) ? Optional.of(work.fitting()) : Optional.empty());</span>
+    }
+
+    /** Training observations only. No ranking, benchmark name, holdout or reference is available here. */
+<span class="fc" id="L107">    private record Data(int rows, int columns, int varying, boolean constant, int turns, boolean grouped) {</span>
+        static Data inspect(double[][] x, double[] y, boolean grouped) {
+<span class="fc" id="L109">            int varying = 0;</span>
+<span class="fc bfc" id="L110" title="All 2 branches covered.">            for (int j = 0; j &lt; x[0].length; j++) {</span>
+<span class="pc bpc" id="L111" title="1 of 2 branches missed.">                for (int i = 1; i &lt; x.length; i++) {</span>
+<span class="pc bpc" id="L112" title="1 of 2 branches missed.">                    if (x[i][j] != x[0][j]) { varying++; break; }</span>
+                }
+            }
+<span class="fc" id="L115">            int turns = 0, last = 0;</span>
+<span class="fc bfc" id="L116" title="All 2 branches covered.">            for (int i = 1; i &lt; y.length; i++) {</span>
+<span class="fc" id="L117">                int sign = Double.compare(y[i], y[i - 1]);</span>
+<span class="fc bfc" id="L118" title="All 2 branches covered.">                if (sign != 0) {</span>
+<span class="fc bfc" id="L119" title="All 2 branches covered.">                    if (last == -sign) turns++;</span>
+<span class="fc" id="L120">                    last = sign;</span>
+                }
+            }
+<span class="fc bfc" id="L123" title="All 2 branches covered.">            return new Data(x.length, x[0].length, varying, last == 0, turns, grouped);</span>
+        }
+
+        String skipReason(SearchCapability c, ActivationMode mode, boolean replay,
+                          boolean experiment, boolean positive, boolean terms) {
+<span class="fc bfc" id="L128" title="All 2 branches covered.">            if (mode == ActivationMode.DISABLED) return &quot;disabled&quot;;</span>
+<span class="fc bfc" id="L129" title="All 4 branches covered.">            if (replay &amp;&amp; c.phase() != SearchPhase.REFINEMENT) return &quot;refinement only&quot;;</span>
+<span class="pc bpc" id="L130" title="1 of 6 branches missed.">            if (c == CONDITION_FREQUENCY_LAWS &amp;&amp; grouped &amp;&amp; !experiment) return &quot;no grouped frequency design&quot;;</span>
+<span class="fc" id="L131">            String reason = skip(c, positive, terms);</span>
+<span class="fc bfc" id="L132" title="All 4 branches covered.">            return reason == null &amp;&amp; mode == ActivationMode.AUTO ? autoSkip(c) : reason;</span>
+        }
+
+        String skip(SearchCapability c, boolean positive, boolean terms) {
+<span class="fc bfc" id="L136" title="All 4 branches covered.">            if (c == RECIPROCAL_LOGS &amp;&amp; !positive) return &quot;positive real reciprocals not guaranteed&quot;;</span>
+<span class="pc bpc" id="L137" title="1 of 4 branches missed.">            if (c == HIGH_PRECISION &amp;&amp; !terms) return &quot;no exponential terms supplied&quot;;</span>
+<span class="pc bpc" id="L138" title="1 of 4 branches missed.">            if (c == CONDITION_FREQUENCY_LAWS &amp;&amp; !grouped) return &quot;requires grouped measurements&quot;;</span>
+<span class="pc bpc" id="L139" title="1 of 6 branches missed.">            if (c.phase() == SearchPhase.PROVIDER &amp;&amp; grouped &amp;&amp; GENERATORS.get(c).get().requiresSingleSeries())</span>
+<span class="fc" id="L140">                return &quot;requires a single series&quot;;</span>
+<span class="pc bpc" id="L141" title="2 of 8 branches missed.">            if ((c == JOINT_FREQUENCIES || c == DYNAMIC_SIGNAL_DIAGNOSTICS) &amp;&amp; (rows &lt; 48 || columns &gt; 4))</span>
+<span class="nc" id="L142">                return &quot;requires at least 48 fitting rows and at most four columns&quot;;</span>
+<span class="pc bpc" id="L143" title="1 of 4 branches missed.">            if (c == FREQUENCY_MODULATION &amp;&amp; rows &lt; 48) return &quot;requires at least 48 fitting rows&quot;;</span>
+<span class="pc bpc" id="L144" title="2 of 6 branches missed.">            if (c == TRANSIENT_FITTING &amp;&amp; (grouped || columns != 1)) return &quot;requires one ungrouped axis&quot;;</span>
+<span class="pc bpc" id="L145" title="1 of 4 branches missed.">            if (c.phase() == SearchPhase.REFINEMENT &amp;&amp; rows &lt; 10) return &quot;requires ten fitting rows&quot;;</span>
+<span class="pc bpc" id="L146" title="1 of 8 branches missed.">            if ((c.phase() == SearchPhase.REFINEMENT || c == RECURSIVE_SEARCH || c.phase() == SearchPhase.PROVIDER)</span>
+<span class="nc" id="L147">                    &amp;&amp; columns &gt; ScientificFormula.MAX_INPUTS) return &quot;portable tree width exceeded&quot;;</span>
+<span class="fc" id="L148">            return null;</span>
+        }
+
+        String autoSkip(SearchCapability c) {
+<span class="pc bpc" id="L152" title="1 of 4 branches missed.">            if (c.phase() == SearchPhase.REFINEMENT || c == SEARCH_DIAGNOSTICS) return null;</span>
+<span class="pc bpc" id="L153" title="1 of 4 branches missed.">            if (constant || varying == 0) return &quot;constant target or no varying column&quot;;</span>
+<span class="pc bpc" id="L154" title="1 of 4 branches missed.">            if (c.phase() == SearchPhase.PROVIDER &amp;&amp; rows &lt; 24) return &quot;too few rows for optional providers&quot;;</span>
+<span class="fc bfc" id="L155" title="All 5 branches covered.">            return switch (c) {</span>
+                case COUPLED_TERMS, EXACT_MULTIVARIATE_POLYNOMIALS, MULTI_COORDINATE_LAWS, JOINT_COORDINATE_PAIRS,
+                     PROJECTED_COORDINATE_LAWS, SHARED_SUBEXPRESSIONS, NESTED_ARGUMENTS, FACTORED_RESPONSES -&gt;
+<span class="pc bpc" id="L158" title="1 of 2 branches missed.">                        varying &lt; 2 ? &quot;requires two varying coordinates&quot; : null;</span>
+                case DYNAMIC_SIGNAL_DIAGNOSTICS, MODULATED_HARMONICS, JOINT_FREQUENCIES, FREQUENCY_MODULATION, PHASE_BLOCKS, POLYNOMIAL_MODULATION -&gt;
+<span class="pc bpc" id="L160" title="1 of 4 branches missed.">                        rows &lt; 16 || turns &lt; 2 ? &quot;insufficient samples or response reversals&quot; : null;</span>
+<span class="pc bpc" id="L161" title="1 of 2 branches missed.">                case TRANSIENT_FITTING, ROBUST_FITTING -&gt; rows &lt; 12 ? &quot;too few rows for robust refits&quot; : null;</span>
+<span class="pc bpc" id="L162" title="1 of 2 branches missed.">                case RECURSIVE_SEARCH -&gt; rows &lt; 24 ? &quot;too few rows for recursive search&quot; : null;</span>
+<span class="fc" id="L163">                default -&gt; null;</span>
+            };
+        }
+    }
+
+    /** Replays never schedule providers. Avoid building decisions for unrelated fitting
+     * stages and inspecting reserved rows for properties that cannot affect a replay. */
+    static Set&lt;SearchCapability&gt; refinements(Map&lt;SearchCapability, ActivationMode&gt; modes,
+                                               int rows, int columns, boolean positive, boolean terms) {
+<span class="fc" id="L172">        var shape = new Data(rows, columns, 0, false, 0, false);</span>
+<span class="fc" id="L173">        var selected = EnumSet.noneOf(SearchCapability.class);</span>
+<span class="fc bfc" id="L174" title="All 2 branches covered.">        for (var c : REFINEMENTS) {</span>
+<span class="fc bfc" id="L175" title="All 4 branches covered.">            if (modes.get(c) != ActivationMode.DISABLED &amp;&amp; shape.skip(c, positive, terms) == null)</span>
+<span class="fc" id="L176">                selected.add(c);</span>
+<span class="fc" id="L177">        }</span>
+<span class="fc" id="L178">        return selected;</span>
+    }
+
+<span class="fc" id="L181">    private static final List&lt;SearchCapability&gt; REFINEMENTS = java.util.Arrays.stream(SearchCapability.values())</span>
+<span class="fc bfc" id="L182" title="All 2 branches covered.">            .filter(c -&gt; c.phase() == SearchPhase.REFINEMENT).toList();</span>
+
+    private static int availableProviderSlots(Set&lt;SearchCapability&gt; enabled,
+            Map&lt;SearchCapability, ActivationMode&gt; modes, int supplied) {
+        // Preserve the pipeline ceiling. Explicit registrations reserve slots before automatic providers.
+<span class="fc" id="L187">        int free = EquationCandidatePipeline.MAX_PROVIDERS - supplied;</span>
+<span class="fc bfc" id="L188" title="All 2 branches covered.">        for (var c : enabled) {</span>
+<span class="fc bfc" id="L189" title="All 4 branches covered.">            if (c.phase() == SearchPhase.PROVIDER &amp;&amp; modes.get(c) == ActivationMode.ENABLED) free--;</span>
+<span class="fc" id="L190">        }</span>
+<span class="fc bfc" id="L191" title="All 2 branches covered.">        if (free &lt; 0) throw new IllegalArgumentException(&quot;more than sixteen explicitly requested providers&quot;);</span>
+<span class="fc" id="L192">        return free;</span>
+    }
+
+    static SearchPlan resolve(Map&lt;SearchCapability, ActivationMode&gt; modes, double[][] x, double[] y,
+                              boolean grouped, boolean experiment, boolean positive, boolean terms, boolean replay, int supplied) {
+<span class="fc" id="L197">        var data = Data.inspect(x, y, grouped);</span>
+<span class="fc" id="L198">        var enabled = EnumSet.noneOf(SearchCapability.class);</span>
+<span class="fc" id="L199">        var skipped = new EnumMap&lt;SearchCapability, String&gt;(SearchCapability.class);</span>
+<span class="fc bfc" id="L200" title="All 2 branches covered.">        for (var c : SearchCapability.values()) {</span>
+<span class="fc" id="L201">            String why = data.skipReason(c, modes.get(c), replay, experiment, positive, terms);</span>
+<span class="fc bfc" id="L202" title="All 2 branches covered.">            if (why == null) enabled.add(c);</span>
+<span class="fc" id="L203">            else skipped.put(c, why);</span>
+        }
+<span class="fc" id="L205">        int free = availableProviderSlots(enabled, modes, supplied);</span>
+<span class="fc" id="L206">        var decisions = new ArrayList&lt;SearchPlan.Decision&gt;();</span>
+<span class="fc bfc" id="L207" title="All 2 branches covered.">        for (var c : SearchCapability.values()) {</span>
+<span class="fc bfc" id="L208" title="All 6 branches covered.">            if (enabled.contains(c) &amp;&amp; c.phase() == SearchPhase.PROVIDER &amp;&amp; modes.get(c) == ActivationMode.AUTO) {</span>
+<span class="fc bfc" id="L209" title="All 2 branches covered.">                if (free &gt; 0) free--;</span>
+                else {
+<span class="fc" id="L211">                    enabled.remove(c);</span>
+<span class="fc" id="L212">                    skipped.put(c, &quot;provider capacity reserved by higher-priority requests&quot;);</span>
+                }
+            }
+<span class="fc bfc" id="L215" title="All 4 branches covered.">            if (enabled.contains(c) &amp;&amp; !enabled.containsAll(requires(c))) {</span>
+<span class="fc" id="L216">                enabled.remove(c);</span>
+<span class="fc" id="L217">                skipped.put(c, &quot;missing prerequisite &quot; + requires(c));</span>
+            }
+<span class="fc" id="L219">            var mode = modes.get(c);</span>
+<span class="fc bfc" id="L220" title="All 2 branches covered.">            String reason = mode == ActivationMode.AUTO</span>
+                    ? &quot;eligible on &quot; + data.rows + &quot; fitting rows, &quot; + data.varying + &quot; varying inputs, &quot;
+<span class="fc" id="L222">                        + data.turns + &quot; response reversals&quot; : &quot;requested&quot;;</span>
+<span class="fc" id="L223">            decisions.add(new SearchPlan.Decision(c, mode, enabled.contains(c), skipped.getOrDefault(c, reason)));</span>
+        }
+<span class="fc" id="L225">        return new SearchPlan(enabled, decisions);</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

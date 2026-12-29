@@ -1,0 +1,98 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../../jacoco-resources/report.gif" type="image/gif"/><title>BenchmarkTiming.java</title><link rel="stylesheet" href="../../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../../index.html" class="el_report">Regelsuche Coverage</a> &gt; <a href="../index.html" class="el_bundle">regelsuche-benchmarks</a> &gt; <a href="index.source.html" class="el_package">de.regelsuche.benchmarks</a> &gt; <span class="el_source">BenchmarkTiming.java</span></div><h1>BenchmarkTiming.java</h1><pre class="source lang-java linenums">package de.regelsuche.benchmarks;
+
+import java.lang.management.ManagementFactory;
+import java.lang.management.ThreadMXBean;
+import java.util.Objects;
+import java.util.function.LongSupplier;
+import jdk.jfr.Event;
+import jdk.jfr.Label;
+import jdk.jfr.Name;
+import jdk.jfr.Timespan;
+
+/** Aggregate diagnostics only. Timed inner loops keep their own nanoTime deadlines. */
+public final class BenchmarkTiming {
+<span class="fc" id="L14">    private static final ThreadMXBean THREADS = ManagementFactory.getThreadMXBean();</span>
+    // Policy for aggregated observations, not a guarantee of clock accuracy.
+    static final long MIN_USER_CPU_NANOS = 100_000_000L;
+
+    private BenchmarkTiming() {}
+
+<span class="fc" id="L20">    public enum Scope { CURRENT_THREAD, PROCESS }</span>
+
+    /** Null denotes missing, invalid or deliberately suppressed counters. */
+<span class="fc" id="L23">    public record Result(Scope scope, long elapsedNanos, Long threadCpuNanos, Long processCpuNanos,</span>
+                         Long threadUserNanos, Long linuxThreadSystemNanos,
+                         Long compilationMillis, Long collections, Long collectionMillis) {}
+
+<span class="fc" id="L27">    record Counters(long thread, long process, long user, long system, long jit, long gc, long gcMillis) {}</span>
+
+    @Name(&quot;de.regelsuche.BenchmarkWindow&quot;)
+    @Label(&quot;Regelsuche benchmark window&quot;)
+<span class="fc" id="L31">    static final class Window extends Event {</span>
+        String scope;
+        @Timespan(Timespan.NANOSECONDS) long elapsed;
+    }
+
+    /** Run on the caller. A parallel workload must join all workers before it returns. */
+    public static Result measure(Scope scope, Runnable workload) {
+<span class="fc" id="L38">        return measure(scope, workload, () -&gt; -1L);</span>
+    }
+
+    /** The optional Linux probe returns cumulative RUSAGE_THREAD system nanoseconds or -1. */
+    public static Result measure(Scope scope, Runnable workload, LongSupplier linuxSystemClock) {
+<span class="fc" id="L43">        Objects.requireNonNull(scope);</span>
+<span class="fc" id="L44">        Objects.requireNonNull(workload);</span>
+<span class="fc" id="L45">        Objects.requireNonNull(linuxSystemClock);</span>
+<span class="fc" id="L46">        var event = new Window();</span>
+<span class="fc" id="L47">        event.scope = scope.name();</span>
+<span class="fc" id="L48">        var before = read(scope, linuxSystemClock);</span>
+<span class="fc" id="L49">        event.begin();</span>
+<span class="fc" id="L50">        long start = System.nanoTime();</span>
+<span class="fc" id="L51">        workload.run();</span>
+<span class="fc" id="L52">        long elapsed = System.nanoTime() - start;</span>
+<span class="fc" id="L53">        event.end();</span>
+<span class="fc" id="L54">        var after = read(scope, linuxSystemClock);</span>
+<span class="fc" id="L55">        event.elapsed = elapsed;</span>
+<span class="fc" id="L56">        event.commit();</span>
+<span class="fc" id="L57">        return difference(scope, elapsed, before, after);</span>
+    }
+
+    private static Counters read(Scope scope, LongSupplier linuxSystemClock) {
+<span class="fc" id="L61">        var compiler = ManagementFactory.getCompilationMXBean();</span>
+<span class="pc bpc" id="L62" title="2 of 4 branches missed.">        long jit = compiler != null &amp;&amp; compiler.isCompilationTimeMonitoringSupported()</span>
+<span class="pc" id="L63">                ? compiler.getTotalCompilationTime() : -1;</span>
+<span class="fc" id="L64">        var collectors = ManagementFactory.getGarbageCollectorMXBeans();</span>
+<span class="pc bpc" id="L65" title="1 of 2 branches missed.">        long count = collectors.isEmpty() ? -1 : 0;</span>
+<span class="fc" id="L66">        long millis = count;</span>
+<span class="fc bfc" id="L67" title="All 2 branches covered.">        for (var collector : collectors) {</span>
+<span class="fc" id="L68">            long c = collector.getCollectionCount();</span>
+<span class="fc" id="L69">            long t = collector.getCollectionTime();</span>
+<span class="pc bpc" id="L70" title="2 of 4 branches missed.">            count = c &lt; 0 || count &lt; 0 ? -1 : count + c;</span>
+<span class="pc bpc" id="L71" title="2 of 4 branches missed.">            millis = t &lt; 0 || millis &lt; 0 ? -1 : millis + t;</span>
+<span class="fc" id="L72">        }</span>
+<span class="pc bpc" id="L73" title="1 of 2 branches missed.">        long process = ManagementFactory.getOperatingSystemMXBean()</span>
+<span class="pc" id="L74">                instanceof com.sun.management.OperatingSystemMXBean os ? os.getProcessCpuTime() : -1;</span>
+<span class="fc bfc" id="L75" title="All 4 branches covered.">        boolean single = scope == Scope.CURRENT_THREAD &amp;&amp; !Thread.currentThread().isVirtual();</span>
+<span class="pc bpc" id="L76" title="2 of 6 branches missed.">        boolean enabled = single &amp;&amp; THREADS.isCurrentThreadCpuTimeSupported() &amp;&amp; THREADS.isThreadCpuTimeEnabled();</span>
+<span class="fc bfc" id="L77" title="All 2 branches covered.">        return new Counters(enabled ? THREADS.getCurrentThreadCpuTime() : -1, process,</span>
+<span class="fc bfc" id="L78" title="All 2 branches covered.">                enabled ? THREADS.getCurrentThreadUserTime() : -1,</span>
+<span class="fc bfc" id="L79" title="All 2 branches covered.">                single ? linuxSystemClock.getAsLong() : -1, jit, count, millis);</span>
+    }
+
+    private static Long delta(long start, long end) {
+<span class="fc bfc" id="L83" title="All 4 branches covered.">        return start &lt; 0 || end &lt; start ? null : Long.valueOf(end - start);</span>
+    }
+
+    static Result difference(Scope scope, long elapsed, Counters a, Counters b) {
+<span class="fc bfc" id="L87" title="All 2 branches covered.">        boolean single = scope == Scope.CURRENT_THREAD;</span>
+<span class="fc bfc" id="L88" title="All 2 branches covered.">        Long thread = single ? delta(a.thread, b.thread) : null;</span>
+<span class="fc" id="L89">        Long user = delta(a.user, b.user);</span>
+<span class="pc bpc" id="L90" title="1 of 8 branches missed.">        if (thread == null || thread &lt; MIN_USER_CPU_NANOS || user == null || user &gt; thread) {</span>
+<span class="fc" id="L91">            user = null;</span>
+        }
+<span class="fc" id="L93">        return new Result(scope, elapsed, thread, delta(a.process, b.process), user,</span>
+<span class="fc bfc" id="L94" title="All 2 branches covered.">                single ? delta(a.system, b.system) : null, delta(a.jit, b.jit),</span>
+<span class="fc" id="L95">                delta(a.gc, b.gc), delta(a.gcMillis, b.gcMillis));</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

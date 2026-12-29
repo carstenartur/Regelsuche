@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../../jacoco-resources/report.gif" type="image/gif"/><title>RefinementArchive.java</title><link rel="stylesheet" href="../../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../../index.html" class="el_report">Regelsuche Coverage</a> &gt; <a href="../index.html" class="el_bundle">regelsuche-math-algorithms</a> &gt; <a href="index.source.html" class="el_package">de.regelsuche.math.algorithms.scientific</a> &gt; <span class="el_source">RefinementArchive.java</span></div><h1>RefinementArchive.java</h1><pre class="source lang-java linenums">package de.regelsuche.math.algorithms.scientific;
+
+import de.regelsuche.ast.Expr;
+import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Optional;
+
+/**
+ * Invocation-local postprocessing of the same fitting-only population used to seed
+ * providers. The selected model, validation observations and scores are unavailable
+ * until all variants have been generated. No display text is parsed.
+ */
+final class RefinementArchive {
+    private final ScientificSearch search;
+    private final SearchPlan plan;
+<span class="fc" id="L18">    private final LinkedHashMap&lt;Expr, FormulaRefinement.Result&gt; entries = new LinkedHashMap&lt;&gt;();</span>
+
+<span class="fc" id="L20">    RefinementArchive(ScientificSearch search, SearchPlan plan) {</span>
+<span class="fc" id="L21">        this.search = search;</span>
+<span class="fc" id="L22">        this.plan = plan;</span>
+<span class="fc" id="L23">    }</span>
+
+<span class="fc" id="L25">    List&lt;FormulaRefinement.Result&gt; snapshot() { return List.copyOf(entries.values()); }</span>
+
+    Optional&lt;FormulaRefinement.Result&gt; lookup(ScientificFormula formula) {
+<span class="pc bpc" id="L28" title="1 of 4 branches missed.">        if (entries.isEmpty() || !eligible(formula)) return Optional.empty();</span>
+<span class="fc" id="L29">        return Optional.ofNullable(entries.get(formula.tree()));</span>
+    }
+
+    private static boolean eligible(ScientificFormula f) {
+<span class="pc bpc" id="L33" title="3 of 6 branches missed.">        return f.portableTree().isPresent() &amp;&amp; f.depth() &lt;= 64 &amp;&amp; f.operationCount() &lt;= 500</span>
+<span class="pc bpc" id="L34" title="1 of 2 branches missed.">                &amp;&amp; FormulaTreeOps.nodes(f.tree()) &lt;= 1024;</span>
+    }
+
+    void collect(List&lt;EquationModel&gt; seeds, List&lt;EquationModel&gt; additional, double[][] x, double[] y,
+                 EquationSearchDeadline deadline) {
+<span class="fc bfc" id="L39" title="All 4 branches covered.">        if (plan.enabled().stream().noneMatch(c -&gt; c.phase() == SearchPhase.REFINEMENT)) return;</span>
+<span class="fc" id="L40">        var budget = search.budget().work().fitting();</span>
+<span class="fc" id="L41">        int limit = Math.min(budget.maxPopulation(), budget.maxCandidates());</span>
+<span class="pc bpc" id="L42" title="1 of 4 branches missed.">        if (limit == 0 || deadline.stopRequested()) return;</span>
+<span class="fc" id="L43">        var scored = new ArrayList&lt;FittingFormulaArchive.Entry&gt;();</span>
+<span class="fc" id="L44">        var seen = new HashSet&lt;Expr&gt;();</span>
+<span class="fc bfc" id="L45" title="All 2 branches covered.">        for (var source : List.of(seeds, additional)) {</span>
+<span class="fc bfc" id="L46" title="All 2 branches covered.">            for (var model : source) {</span>
+<span class="pc bpc" id="L47" title="1 of 2 branches missed.">                if (deadline.stopRequested()) return;</span>
+<span class="fc" id="L48">                var formula = model.archiveFormula().orElse(null);</span>
+<span class="pc bpc" id="L49" title="3 of 6 branches missed.">                if (formula == null || !eligible(formula) || !seen.add(formula.tree())) continue;</span>
+<span class="fc" id="L50">                double error = 0;</span>
+<span class="fc bfc" id="L51" title="All 2 branches covered.">                for (int i = 0; i &lt; y.length; i++) {</span>
+<span class="fc" id="L52">                    double diff = formula.applyAsDouble(x[i]) - y[i];</span>
+<span class="fc" id="L53">                    error = Math.fma(diff, diff, error);</span>
+                }
+<span class="pc bpc" id="L55" title="1 of 2 branches missed.">                if (Double.isFinite(error)) scored.add(new FittingFormulaArchive.Entry(formula, error / y.length));</span>
+<span class="fc" id="L56">            }</span>
+<span class="fc" id="L57">        }</span>
+<span class="fc bfc" id="L58" title="All 2 branches covered.">        for (var entry : FittingFormulaArchive.select(scored, limit)) {</span>
+<span class="pc bpc" id="L59" title="1 of 2 branches missed.">            if (deadline.stopRequested()) break;</span>
+<span class="fc" id="L60">            var result = search.refineWithinBudget(entry.formula(), x, y, plan.enabled(), deadline);</span>
+<span class="fc" id="L61">            entries.put(entry.formula().tree(), result);</span>
+<span class="fc" id="L62">        }</span>
+<span class="fc" id="L63">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

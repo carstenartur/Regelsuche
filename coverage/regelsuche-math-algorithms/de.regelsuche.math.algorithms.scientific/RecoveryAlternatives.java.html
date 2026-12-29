@@ -1,0 +1,434 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../../jacoco-resources/report.gif" type="image/gif"/><title>RecoveryAlternatives.java</title><link rel="stylesheet" href="../../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../../index.html" class="el_report">Regelsuche Coverage</a> &gt; <a href="../index.html" class="el_bundle">regelsuche-math-algorithms</a> &gt; <a href="index.source.html" class="el_package">de.regelsuche.math.algorithms.scientific</a> &gt; <span class="el_source">RecoveryAlternatives.java</span></div><h1>RecoveryAlternatives.java</h1><pre class="source lang-java linenums">package de.regelsuche.math.algorithms.scientific;
+
+import static de.regelsuche.math.algorithms.scientific.ScientificFormula.*;
+import static de.regelsuche.math.algorithms.scientific.RecoveryDiagnostics.*;
+import static de.regelsuche.math.algorithms.scientific.SearchCapability.*;
+
+import de.regelsuche.ast.Expr;
+import de.regelsuche.ast.FunctionExpr;
+import de.regelsuche.ast.VariableExpr;
+import de.regelsuche.math.algorithms.scientific.FormulaRefinement.Candidate;
+import java.math.BigDecimal;
+import java.util.ArrayList;
+import java.util.EnumSet;
+import java.util.LinkedHashMap;
+import java.util.Map;
+import java.util.List;
+import java.util.Optional;
+import java.util.Set;
+import java.util.function.LongSupplier;
+import java.util.function.Predicate;
+
+/** Explicit opt-in postprocessing. No task IDs, reference formulas or test points.
+ * The original predictor is retained for comparison and fallback. */
+public final class RecoveryAlternatives {
+
+<span class="fc" id="L26">    public record TinyTerm(double dominant, BigDecimal coefficient, BigDecimal exponent) {}</span>
+    public record Report(ScientificFormula original, List&lt;Proposal&gt; candidates,
+                         List&lt;Resolution&gt; diagnostics, boolean expired) {
+<span class="fc" id="L29">        public Report {</span>
+<span class="fc" id="L30">            candidates = List.copyOf(candidates);</span>
+<span class="fc" id="L31">            diagnostics = List.copyOf(diagnostics);</span>
+<span class="fc" id="L32">        }</span>
+
+        /** Reproduce the broad historical policy for comparison only.
+         * This can introduce reciprocals and lose symbolic matches.
+         * No target, metric or task identifier is an input.
+         * Additional diagnostic branches are recorded separately and never used
+         * as a second chance after scoring. */
+        public ScientificFormula selectedForReplay() {
+<span class="fc" id="L40">            return select(true);</span>
+        }
+
+        /** Only use validated shared coefficients. All logarithm variants remain diagnostics. */
+        public ScientificFormula selectedConservatively() {
+<span class="fc" id="L45">            return select(false);</span>
+        }
+
+        /**
+         * Opt-in for positive real arguments. The caller must guarantee finite positive
+         * z and 1/z throughout the intended domain. Training checks do not prove this.
+         * Replace log(1/z) by -log(z) only if every rewritten (outermost) log
+         * has this form. Inner logs stay unchanged. This removes divisions without introducing new reciprocals.
+         * This rule does not preserve complex principal values in general.
+         */
+        public ScientificFormula selectedForPositiveRealLogs() {
+<span class="fc" id="L56">            var choice = selectedForReplay();</span>
+<span class="fc bfc" id="L57" title="All 4 branches covered.">            if (choice == original || onlyReciprocalLogs(original.tree(), z -&gt; true)) return choice;</span>
+<span class="fc" id="L58">            return selectedConservatively();</span>
+        }
+
+        private ScientificFormula select(boolean allowLogs) {
+<span class="fc bfc" id="L62" title="All 2 branches covered.">            if (expired) return original;</span>
+<span class="fc" id="L63">            ScientificFormula selected = original;</span>
+<span class="fc bfc" id="L64" title="All 2 branches covered.">            for (var candidate : candidates) {</span>
+<span class="fc bfc" id="L65" title="All 2 branches covered.">                if (&quot;joint-scale&quot;.equals(candidate.rationale())) return candidate.alternative();</span>
+<span class="fc bfc" id="L66" title="All 6 branches covered.">                if (allowLogs &amp;&amp; selected == original &amp;&amp; &quot;log-all&quot;.equals(candidate.rationale()))</span>
+<span class="fc" id="L67">                    selected = candidate.alternative();</span>
+<span class="fc" id="L68">            }</span>
+<span class="fc" id="L69">            return selected;</span>
+        }
+
+    }
+
+    /** Stop at the same outer logarithms as the rewriting visitor. */
+    private static boolean onlyReciprocalLogs(Expr node, Predicate&lt;Expr&gt; allowed) {
+<span class="fc bfc" id="L76" title="All 4 branches covered.">        if (!(node instanceof FunctionExpr function) || isLiteral(function)) return true;</span>
+<span class="fc bfc" id="L77" title="All 2 branches covered.">        if (operation(function) == Op.LOG) {</span>
+<span class="fc bfc" id="L78" title="All 2 branches covered.">            if (!op(function.argument(), Op.DIVIDE)) return false;</span>
+<span class="fc" id="L79">            var fraction = (FunctionExpr) function.argument();</span>
+<span class="fc bfc" id="L80" title="All 4 branches covered.">            return fraction.argument().equals(literalTree(1)) &amp;&amp; allowed.test(right(fraction));</span>
+        }
+<span class="fc bfc" id="L82" title="All 2 branches covered.">        for (var child : function.arguments()) {</span>
+<span class="fc bfc" id="L83" title="All 2 branches covered.">            if (!onlyReciprocalLogs(child, allowed)) return false;</span>
+<span class="fc" id="L84">        }</span>
+<span class="fc" id="L85">        return true;</span>
+    }
+
+    /** Reject observed violations even when a later operation masks Infinity or zero. */
+    private boolean validReciprocal(Expr denominator) {
+<span class="fc" id="L90">        var formula = ScientificFormula.fromPortableTree(denominator, x[0].length);</span>
+        // Reading the CPU clock can cost more than evaluating the reciprocal.
+<span class="fc bfc" id="L92" title="All 2 branches covered.">        for (int i = 0; i &lt; x.length; i++) {</span>
+<span class="pc bpc" id="L93" title="2 of 6 branches missed.">            if (Thread.currentThread().isInterrupted() || (i % 8 == 0 &amp;&amp; done())) return false;</span>
+<span class="fc" id="L94">            double z = formula.applyAsDouble(x[i]);</span>
+<span class="pc bpc" id="L95" title="2 of 6 branches missed.">            if (!(z &gt; 0) || !Double.isFinite(z) || !Double.isFinite(1 / z)) return false;</span>
+        }
+<span class="pc bpc" id="L97" title="1 of 2 branches missed.">        return !done();</span>
+    }
+
+    private final ScientificFormula model;
+    private final double[][] x;
+    private final double[] y;
+    private final LongSupplier clock;
+    private final long end;
+<span class="fc" id="L105">    private final Map&lt;Expr, Candidate&gt; candidates = new LinkedHashMap&lt;&gt;();</span>
+<span class="fc" id="L106">    private final List&lt;Resolution&gt; diagnostics = new ArrayList&lt;&gt;();</span>
+    private final Set&lt;SearchCapability&gt; enabled;
+
+    private RecoveryAlternatives(ScientificFormula f, double[][] x, double[] y,
+<span class="fc" id="L110">                                 Set&lt;SearchCapability&gt; enabled, LongSupplier clock, long end) {</span>
+<span class="pc bpc" id="L111" title="4 of 8 branches missed.">        if (x.length &lt; 10 || y.length != x.length || x[0].length == 0</span>
+                || x[0].length &gt; ScientificFormula.MAX_INPUTS)
+<span class="nc" id="L113">            throw new IllegalArgumentException(&quot;dimensions&quot;);</span>
+<span class="pc bpc" id="L114" title="1 of 4 branches missed.">        for (var row : x) if (row.length != x[0].length)</span>
+<span class="nc" id="L115">            throw new IllegalArgumentException(&quot;ragged matrix&quot;);</span>
+<span class="fc" id="L116">        this.model = f;</span>
+<span class="fc" id="L117">        this.x = x;</span>
+<span class="fc" id="L118">        this.y = y;</span>
+<span class="fc" id="L119">        this.enabled = enabled;</span>
+<span class="fc" id="L120">        this.clock = clock;</span>
+<span class="fc" id="L121">        this.end = end;</span>
+<span class="fc" id="L122">    }</span>
+
+    /** Compatibility entry point for reproducing historical comparisons, including log introduction. */
+    public static Report inspect(ScientificFormula f, double[][] x, double[] y,
+                                 List&lt;TinyTerm&gt; tiny, LongSupplier clock, long end) {
+<span class="fc" id="L127">        var stages = EnumSet.of(COMMON_FACTORS, JOINT_SCALE, RECIPROCAL_LOGS,</span>
+                INTEGER_RELATIONS, MISSING_VARIABLES, HIGH_PRECISION);
+<span class="fc" id="L129">        var work = new RecoveryAlternatives(f, x, y, stages, clock, end);</span>
+<span class="fc" id="L130">        work.historical(tiny);</span>
+<span class="fc" id="L131">        var proposals = work.candidates.values().stream().map(c -&gt; new Proposal(</span>
+<span class="fc" id="L132">                f, c.formula(), c.details().getFirst(), c.fit(), c.check())).toList();</span>
+<span class="fc" id="L133">        return new Report(f, proposals, work.diagnostics, work.done());</span>
+    }
+
+    static FormulaRefinement.Result generate(ScientificFormula f, double[][] x, double[] y,
+            Set&lt;SearchCapability&gt; enabled, List&lt;TinyTerm&gt; tiny, EquationSearchDeadline deadline,
+            Map&lt;SearchCapability, ActivationMode&gt; modes) {
+<span class="fc bfc" id="L139" title="All 2 branches covered.">        var work = new RecoveryAlternatives(f, x, y, enabled, () -&gt; deadline.stopRequested() ? 1L : 0L, 1L);</span>
+<span class="fc" id="L140">        work.search(tiny, deadline, modes);</span>
+<span class="fc" id="L141">        return FormulaRefinement.Result.completed(f, List.copyOf(work.candidates.values()),</span>
+                work.diagnostics, deadline);
+    }
+
+    private boolean automaticChoice(Map&lt;SearchCapability, ActivationMode&gt; modes) {
+<span class="fc bfc" id="L146" title="All 2 branches covered.">        if (candidates.isEmpty()) return false;</span>
+<span class="fc bfc" id="L147" title="All 4 branches covered.">        for (var c : enabled) if (modes.get(c) != ActivationMode.AUTO) return false;</span>
+<span class="fc" id="L148">        return true;</span>
+    }
+
+    /** A completed decision outranks additional AUTO work. Explicit requests still
+     * collect alternatives. In either case the same outer deadline is used. */
+    private void search(List&lt;TinyTerm&gt; tiny, EquationSearchDeadline deadline,
+                        Map&lt;SearchCapability, ActivationMode&gt; modes) {
+<span class="fc" id="L155">        var tree = portable();</span>
+<span class="fc bfc" id="L156" title="All 2 branches covered.">        if (tree != null) {</span>
+<span class="fc" id="L157">            scaleAndLogs(tree, false);</span>
+<span class="fc bfc" id="L158" title="All 2 branches covered.">            if (automaticChoice(modes)) return;</span>
+        }
+        // Integral data with a polynomial structure are cheaper to reconstruct
+        // directly than to send through the dictionary term by term.
+<span class="fc bfc" id="L162" title="All 2 branches covered.">        boolean exactFirst = modes.get(RATIONAL_REFINEMENT) == ActivationMode.AUTO</span>
+<span class="fc bfc" id="L163" title="All 4 branches covered.">                &amp;&amp; enabled.contains(RATIONAL_REFINEMENT) &amp;&amp; integralFittingData();</span>
+<span class="fc bfc" id="L164" title="All 2 branches covered.">        if (exactFirst) {</span>
+<span class="fc" id="L165">            rational(deadline);</span>
+<span class="pc bpc" id="L166" title="1 of 2 branches missed.">            if (automaticChoice(modes)) return;</span>
+        }
+<span class="fc" id="L168">        dictionary();</span>
+<span class="fc bfc" id="L169" title="All 2 branches covered.">        if (automaticChoice(modes)) return;</span>
+<span class="pc bpc" id="L170" title="1 of 2 branches missed.">        if (!exactFirst) {</span>
+<span class="fc" id="L171">            rational(deadline);</span>
+<span class="fc bfc" id="L172" title="All 2 branches covered.">            if (automaticChoice(modes)) return;</span>
+        }
+<span class="pc" id="L174">        measure(COMPOSITE_CONSTANTS, () -&gt; CompositeConstants.propose(model, x, y, deadline)</span>
+<span class="nc" id="L175">                .ifPresent(value -&gt; offer(value, COMPOSITE_CONSTANTS, List.of(&quot;composite-constant&quot;))));</span>
+<span class="pc bpc" id="L176" title="1 of 2 branches missed.">        if (automaticChoice(modes)) return;</span>
+<span class="fc" id="L177">        measure(INVERSE_RESIDUALS, () -&gt; InverseResidual.propose(model, x, y, deadline)</span>
+<span class="fc" id="L178">                .ifPresent(value -&gt; offer(value, INVERSE_RESIDUALS, List.of(&quot;inverse-residual&quot;))));</span>
+<span class="fc bfc" id="L179" title="All 2 branches covered.">        if (automaticChoice(modes)) return;</span>
+<span class="fc" id="L180">        measure(REAL_NORMALIZATION, () -&gt; RealFormulaNormalization.propose(model, x, y, deadline)</span>
+<span class="fc" id="L181">                .ifPresent(value -&gt; offer(value, REAL_NORMALIZATION, List.of(&quot;real-normalization&quot;))));</span>
+<span class="fc bfc" id="L182" title="All 2 branches covered.">        if (tree != null) {</span>
+<span class="fc" id="L183">            commonFactors(tree);</span>
+<span class="fc" id="L184">            diagnostics(tree);</span>
+        }
+<span class="fc" id="L186">        precision(tiny);</span>
+<span class="fc" id="L187">    }</span>
+
+    private boolean integralFittingData() {
+<span class="fc bfc" id="L190" title="All 2 branches covered.">        for (int i = 0; i &lt; y.length; i++) {</span>
+<span class="fc bfc" id="L191" title="All 4 branches covered.">            if (i % 5 != 4 &amp;&amp; y[i] != Math.rint(y[i])) return false;</span>
+        }
+<span class="fc" id="L193">        return true;</span>
+    }
+
+    private void rational(EquationSearchDeadline deadline) {
+<span class="fc" id="L197">        measure(RATIONAL_REFINEMENT, () -&gt; RationalRefinement.propose(model, x, y, deadline)</span>
+<span class="fc" id="L198">                .ifPresent(value -&gt; offer(value, RATIONAL_REFINEMENT, List.of(&quot;rational-reconstruction&quot;))));</span>
+<span class="fc" id="L199">    }</span>
+
+    private void measure(SearchCapability stage, Runnable task) {
+<span class="fc bfc" id="L202" title="All 2 branches covered.">        if (run(stage)) SearchCosts.measure(stage, () -&gt; {</span>
+<span class="fc" id="L203">            task.run();</span>
+<span class="fc" id="L204">            return null;</span>
+        });
+<span class="fc" id="L206">    }</span>
+
+    private boolean done() {
+<span class="pc bpc" id="L209" title="1 of 4 branches missed.">        return clock.getAsLong() &gt;= end || Thread.currentThread().isInterrupted();</span>
+    }
+
+    private boolean run(SearchCapability stage) {
+<span class="fc bfc" id="L213" title="All 4 branches covered.">        return enabled.contains(stage) &amp;&amp; !done();</span>
+    }
+
+    private void historical(List&lt;TinyTerm&gt; tiny) {
+<span class="fc" id="L217">        var tree = portable();</span>
+<span class="fc bfc" id="L218" title="All 2 branches covered.">        if (tree != null) {</span>
+<span class="fc" id="L219">            commonFactors(tree);</span>
+<span class="fc" id="L220">            scaleAndLogs(tree, true);</span>
+<span class="fc" id="L221">            diagnostics(tree);</span>
+        }
+<span class="fc" id="L223">        precision(tiny);</span>
+<span class="fc" id="L224">    }</span>
+
+    private void dictionary() {
+<span class="fc" id="L227">        measure(SYMBOLIC_CONSTANTS, () -&gt;</span>
+<span class="fc" id="L228">                SymbolicRefinement.suggest(model, x, clock, end, SymbolicRefinement.Domain.PRESERVE)</span>
+<span class="fc" id="L229">                        .ifPresent(edit -&gt; offer(edit.formula(), SYMBOLIC_CONSTANTS, edit.details())));</span>
+<span class="fc" id="L230">    }</span>
+
+    private ScientificFormula portable() {
+<span class="pc bpc" id="L233" title="2 of 8 branches missed.">        if (requiresTree() &amp;&amp; !done() &amp;&amp; model.portableTree().isPresent() &amp;&amp; model.depth() &lt;= 48</span>
+<span class="pc bpc" id="L234" title="2 of 4 branches missed.">                &amp;&amp; model.operationCount() &lt;= 300 &amp;&amp; FormulaTreeOps.nodes(model.tree()) &lt;= 1024) {</span>
+<span class="fc" id="L235">            return model;</span>
+        }
+<span class="fc" id="L237">        return null;</span>
+    }
+
+    private void precision(List&lt;TinyTerm&gt; tiny) {
+<span class="fc" id="L241">        measure(HIGH_PRECISION, () -&gt; {</span>
+<span class="fc bfc" id="L242" title="All 2 branches covered.">            for (var term : tiny) {</span>
+<span class="pc bpc" id="L243" title="1 of 2 branches missed.">                if (done()) break;</span>
+<span class="fc" id="L244">                var check = resolution(term.dominant(), term.coefficient(), term.exponent(), 80);</span>
+<span class="pc bpc" id="L245" title="1 of 2 branches missed.">                if (!done()) diagnostics.add(check);</span>
+<span class="fc" id="L246">            }</span>
+<span class="fc" id="L247">        });</span>
+<span class="fc" id="L248">    }</span>
+
+    private boolean requiresTree() {
+<span class="fc bfc" id="L251" title="All 4 branches covered.">        return enabled.contains(COMMON_FACTORS) || enabled.contains(JOINT_SCALE)</span>
+<span class="fc bfc" id="L252" title="All 4 branches covered.">                || enabled.contains(RECIPROCAL_LOGS) || enabled.contains(INTEGER_RELATIONS)</span>
+<span class="fc bfc" id="L253" title="All 2 branches covered.">                || enabled.contains(MISSING_VARIABLES);</span>
+    }
+
+    private void commonFactors(ScientificFormula tree) {
+<span class="fc" id="L257">        measure(COMMON_FACTORS, () -&gt; factorRoot(tree.tree())</span>
+<span class="fc" id="L258">                .ifPresent(f -&gt; offer(f, COMMON_FACTORS, List.of(&quot;root-scale&quot;))));</span>
+<span class="fc" id="L259">    }</span>
+
+    private void scaleAndLogs(ScientificFormula tree, boolean historical) {
+<span class="fc" id="L262">        measure(JOINT_SCALE, () -&gt; density(tree.tree())</span>
+<span class="fc" id="L263">                .ifPresent(f -&gt; offer(f, JOINT_SCALE, List.of(&quot;joint-scale&quot;))));</span>
+<span class="fc" id="L264">        measure(RECIPROCAL_LOGS, () -&gt; {</span>
+<span class="fc bfc" id="L265" title="All 4 branches covered.">            if (!historical &amp;&amp; !onlyReciprocalLogs(tree.tree(), this::validReciprocal)) return;</span>
+<span class="fc" id="L266">            logVariant(tree, x[0].length).ifPresent(f -&gt; offer(f, RECIPROCAL_LOGS, List.of(&quot;log-all&quot;)));</span>
+<span class="pc bpc" id="L267" title="1 of 4 branches missed.">            if (historical &amp;&amp; !done())</span>
+<span class="fc" id="L268">                logVariant(tree, x[0].length, 1).ifPresent(f -&gt; offer(f, RECIPROCAL_LOGS, List.of(&quot;log-first&quot;)));</span>
+<span class="fc" id="L269">        });</span>
+<span class="fc" id="L270">    }</span>
+
+    private void diagnostics(ScientificFormula tree) {
+<span class="fc" id="L273">        measure(INTEGER_RELATIONS, () -&gt; offer(replace(tree.tree()), INTEGER_RELATIONS, List.of(&quot;integer-relation&quot;)));</span>
+<span class="fc" id="L274">        measure(MISSING_VARIABLES, () -&gt; {</span>
+<span class="pc bpc" id="L275" title="1 of 4 branches missed.">            for (int j = 0; j &lt; x[0].length &amp;&amp; !done(); j++) {</span>
+<span class="fc bfc" id="L276" title="All 2 branches covered.">                if (!uses(tree.tree(), j))</span>
+<span class="fc" id="L277">                    restore(tree, j, x, y, clock, end)</span>
+<span class="fc" id="L278">                            .ifPresent(p -&gt; offer(p.alternative(), MISSING_VARIABLES, List.of(&quot;residual&quot;)));</span>
+            }
+<span class="fc" id="L280">        });</span>
+<span class="fc" id="L281">    }</span>
+
+    private void offer(ScientificFormula f, SearchCapability reason, List&lt;String&gt; details) {
+<span class="fc" id="L284">        SearchCosts.generated(reason, 1);</span>
+<span class="pc bpc" id="L285" title="3 of 6 branches missed.">        if (done() || f.depth() &gt; 64 || FormulaTreeOps.nodes(f.tree()) &gt; 1024</span>
+<span class="fc bfc" id="L286" title="All 4 branches covered.">                || model.tree().equals(f.tree()) || candidates.containsKey(f.tree())) return;</span>
+<span class="fc" id="L287">        SearchCosts.admitted(reason, 1);</span>
+<span class="fc bfc" id="L288" title="All 3 branches covered.">        var check = switch (reason) {</span>
+<span class="fc" id="L289">            case MISSING_VARIABLES -&gt; Check.RESIDUAL;</span>
+<span class="fc" id="L290">            case SYMBOLIC_CONSTANTS -&gt; Check.DICTIONARY;</span>
+<span class="fc" id="L291">            default -&gt; Check.EQUIVALENT;</span>
+        };
+<span class="fc" id="L293">        validate(model, f, x, y, details.getFirst(), check, clock, end).ifPresent(p -&gt; {</span>
+<span class="pc bpc" id="L294" title="1 of 2 branches missed.">            if (done()) return;</span>
+<span class="fc" id="L295">            SearchCosts.validated(reason, 1);</span>
+<span class="fc" id="L296">            candidates.put(f.tree(), new Candidate(f, reason, details, p.fit(), p.check()));</span>
+<span class="fc" id="L297">        });</span>
+<span class="fc" id="L298">    }</span>
+
+    private static boolean uses(Expr e, int col) {
+<span class="fc bfc" id="L301" title="All 2 branches covered.">        if (e instanceof VariableExpr v) return v.name().equals(&quot;x&quot;+col);</span>
+<span class="fc bfc" id="L302" title="All 4 branches covered.">        for (var child : ((FunctionExpr)e).arguments()) if (uses(child,col)) return true;</span>
+<span class="fc" id="L303">        return false;</span>
+    }
+
+    private ScientificFormula replace(Expr e) {
+<span class="pc bpc" id="L307" title="1 of 2 branches missed.">        if (done()) return literal(0); // whole proposal is discarded at deadline</span>
+<span class="fc bfc" id="L308" title="All 2 branches covered.">        if (e instanceof VariableExpr v) return input(index(v));</span>
+<span class="fc" id="L309">        var f = (FunctionExpr)e;</span>
+<span class="fc bfc" id="L310" title="All 2 branches covered.">        if (isLiteral(f)) return reconstruct(literalValue(f));</span>
+<span class="fc" id="L311">        var a = replace(f.argument());</span>
+<span class="fc bfc" id="L312" title="All 2 branches covered.">        return f.arguments().size()==1 ? a.unary(operation(f))</span>
+<span class="fc" id="L313">            : a.binary(operation(f),replace(right(f)));</span>
+    }
+
+    private ScientificFormula reconstruct(double value) {
+<span class="pc bpc" id="L317" title="1 of 4 branches missed.">        if (value == Math.rint(value) || Math.abs(value)&lt;1e-8) return literal(value);</span>
+<span class="fc" id="L318">        var basis = List.of(literal(1),literal(4).multiply(literal(1).atan()),literal(1).exp(),</span>
+<span class="fc" id="L319">            literal(2).sqrt(),literal(3).sqrt(),literal(5).sqrt(),literal(2).log(),literal(10).log());</span>
+<span class="fc" id="L320">        ScientificFormula best = null;</span>
+<span class="fc bfc" id="L321" title="All 4 branches covered.">        for (int i=0; i&lt;basis.size(); i++) for (int j=i+1; j&lt;basis.size(); j++) {</span>
+<span class="pc bpc" id="L322" title="1 of 2 branches missed.">            if (done()) return literal(value);</span>
+<span class="fc" id="L323">            var r = relation(value,basis.get(i),basis.get(j),clock,end);</span>
+<span class="fc bfc" id="L324" title="All 2 branches covered.">            if (r.isEmpty()) continue;</span>
+<span class="fc" id="L325">            var other = r.get().formula();</span>
+<span class="pc bpc" id="L326" title="1 of 2 branches missed.">            if (best != null &amp;&amp; Math.abs(best.applyAsDouble(new double[0])</span>
+<span class="nc bnc" id="L327" title="All 2 branches missed.">                    - other.applyAsDouble(new double[0])) &gt; 16*Math.ulp(value)) return literal(value);</span>
+<span class="pc bpc" id="L328" title="3 of 4 branches missed.">            if (best == null || best.operationCount()&gt;other.operationCount()) best=other;</span>
+        }
+<span class="fc bfc" id="L330" title="All 2 branches covered.">        return best == null ? literal(value) : best;</span>
+    }
+
+<span class="fc" id="L333">    private static int index(VariableExpr v) { return Integer.parseInt(v.name().substring(1)); }</span>
+<span class="fc" id="L334">    private static Expr right(FunctionExpr f) { return f.arguments().get(1); }</span>
+    private static boolean op(Expr e, Op expected) {
+<span class="fc bfc" id="L336" title="All 6 branches covered.">        return e instanceof FunctionExpr f &amp;&amp; !isLiteral(f) &amp;&amp; operation(f)==expected;</span>
+    }
+    private static double constant(Expr e) {
+<span class="pc bpc" id="L339" title="1 of 2 branches missed.">        if (!(e instanceof FunctionExpr f)) return Double.NaN;</span>
+<span class="fc bfc" id="L340" title="All 2 branches covered.">        if (isLiteral(f)) return literalValue(f);</span>
+<span class="pc bpc" id="L341" title="1 of 2 branches missed.">        return op(e,Op.DIVIDE) ? constant(f.argument())/constant(right(f)) : Double.NaN;</span>
+    }
+
+    // (a/b) / sqrt(c*z*z + c*z*z*w). Preserve the absolute value of z.
+    private Optional&lt;ScientificFormula&gt; factorRoot(Expr e) {
+<span class="fc bfc" id="L346" title="All 2 branches covered.">        if (!op(e,Op.MULTIPLY)) return Optional.empty();</span>
+<span class="fc" id="L347">        var times = (FunctionExpr)e;</span>
+<span class="fc bfc" id="L348" title="All 2 branches covered.">        if (!op(right(times),Op.DIVIDE)) return Optional.empty();</span>
+<span class="fc" id="L349">        var div = (FunctionExpr)right(times);</span>
+<span class="pc bpc" id="L350" title="1 of 4 branches missed.">        if (constant(div.argument())!=1 || !op(right(div),Op.SQRT)) return Optional.empty();</span>
+<span class="fc" id="L351">        var radicand = ((FunctionExpr)right(div)).argument();</span>
+<span class="pc bpc" id="L352" title="1 of 2 branches missed.">        if (!op(radicand,Op.ADD)) return Optional.empty();</span>
+<span class="fc" id="L353">        var plus = (FunctionExpr)radicand;</span>
+<span class="pc bpc" id="L354" title="2 of 4 branches missed.">        if (!op(plus.argument(),Op.MULTIPLY) || !op(right(plus),Op.MULTIPLY))</span>
+<span class="nc" id="L355">            return Optional.empty();</span>
+<span class="fc" id="L356">        var left = (FunctionExpr)plus.argument();</span>
+<span class="fc" id="L357">        var other = (FunctionExpr)right(plus);</span>
+<span class="pc bpc" id="L358" title="2 of 4 branches missed.">        if (!left.argument().equals(other.argument()) || !op(right(left),Op.MULTIPLY)</span>
+<span class="pc bpc" id="L359" title="1 of 2 branches missed.">                || !op(right(other),Op.MULTIPLY)) return Optional.empty();</span>
+<span class="fc" id="L360">        var zz = (FunctionExpr)right(left);</span>
+<span class="fc" id="L361">        var product = (FunctionExpr)right(other);</span>
+<span class="fc" id="L362">        double c = constant(left.argument());</span>
+<span class="pc bpc" id="L363" title="2 of 4 branches missed.">        if (!zz.argument().equals(right(zz)) || !product.argument().equals(zz)</span>
+<span class="pc bpc" id="L364" title="2 of 4 branches missed.">                || !Double.isFinite(c) || c&lt;=0) return Optional.empty();</span>
+<span class="fc" id="L365">        int n=x[0].length;</span>
+<span class="fc" id="L366">        var z=ScientificFormula.fromPortableTree(zz.argument(),n);</span>
+<span class="fc" id="L367">        var w=ScientificFormula.fromPortableTree(right(product),n);</span>
+<span class="fc" id="L368">        var top=ScientificFormula.fromPortableTree(times.argument(),n);</span>
+<span class="fc" id="L369">        var pi=literal(4).multiply(literal(1).atan());</span>
+<span class="pc bpc" id="L370" title="1 of 2 branches missed.">        var scale=Math.abs(c*4*Math.PI*Math.PI-1)&lt;5e-12</span>
+<span class="pc" id="L371">            ? literal(1).divide(literal(4).multiply(pi.multiply(pi))) : literal(c);</span>
+<span class="fc" id="L372">        return Optional.of(top.divide(scaledRoot(z,w,scale,false)));</span>
+    }
+
+    /** Infer a scaled univariate polynomial in a denominator without display parsing. */
+    static Optional&lt;ScientificFormula&gt; density(Expr root) {
+<span class="fc bfc" id="L377" title="All 2 branches covered.">        if (!op(root,Op.MULTIPLY)) return Optional.empty();</span>
+<span class="fc" id="L378">        var times = (FunctionExpr)root;</span>
+<span class="fc" id="L379">        double outer = constant(times.argument());</span>
+<span class="fc" id="L380">        Expr body = right(times);</span>
+<span class="fc" id="L381">        boolean radical = op(body,Op.SQRT);</span>
+<span class="fc bfc" id="L382" title="All 2 branches covered.">        if (radical) body = ((FunctionExpr)body).argument();</span>
+<span class="pc bpc" id="L383" title="1 of 4 branches missed.">        if (!Double.isFinite(outer) || !op(body,Op.DIVIDE)) return Optional.empty();</span>
+<span class="fc" id="L384">        var fraction = (FunctionExpr)body;</span>
+<span class="fc" id="L385">        double inner = constant(fraction.argument());</span>
+<span class="fc" id="L386">        var p = new Polynomial();</span>
+<span class="pc bpc" id="L387" title="2 of 6 branches missed.">        if (!Double.isFinite(inner) || !p.sum(right(fraction)) || p.column &lt; 0)</span>
+<span class="fc" id="L388">            return Optional.empty();</span>
+<span class="fc" id="L389">        double[] a = p.values;</span>
+<span class="fc" id="L390">        var variable = input(p.column);</span>
+<span class="fc bfc" id="L391" title="All 2 branches covered.">        if (radical) return cubic(variable,outer,inner,a);</span>
+<span class="pc bpc" id="L392" title="2 of 4 branches missed.">        if (a[1]!=0 || a[3]!=0) return Optional.empty();</span>
+<span class="fc" id="L393">        return quadratic(variable,outer,inner,a[0],a[2],1);</span>
+    }
+
+<span class="fc" id="L396">    private static final class Polynomial {</span>
+<span class="fc" id="L397">        final double[] values = new double[4];</span>
+<span class="fc" id="L398">        int column = -1;</span>
+        int degree;
+        double factor;
+
+        boolean sum(Expr e) {
+<span class="fc bfc" id="L403" title="All 2 branches covered.">            if (op(e,Op.ADD)) {</span>
+<span class="fc" id="L404">                var f = (FunctionExpr)e;</span>
+<span class="pc bpc" id="L405" title="1 of 4 branches missed.">                return sum(f.argument()) &amp;&amp; sum(right(f));</span>
+            }
+<span class="fc" id="L407">            degree=0;</span>
+<span class="fc" id="L408">            factor=1;</span>
+<span class="pc bpc" id="L409" title="2 of 6 branches missed.">            if (!product(e) || degree&gt;3 || !Double.isFinite(factor)) return false;</span>
+<span class="fc" id="L410">            values[degree]+=factor;</span>
+<span class="fc" id="L411">            return Double.isFinite(values[degree]);</span>
+        }
+
+        boolean product(Expr e) {
+<span class="fc bfc" id="L415" title="All 2 branches covered.">            if (e instanceof VariableExpr v) {</span>
+<span class="fc bfc" id="L416" title="All 4 branches covered.">                if (column&gt;=0 &amp;&amp; column!=index(v)) return false;</span>
+<span class="fc" id="L417">                column=index(v);</span>
+<span class="pc bpc" id="L418" title="1 of 2 branches missed.">                return ++degree&lt;=3;</span>
+            }
+<span class="fc" id="L420">            var f = (FunctionExpr)e;</span>
+<span class="pc bpc" id="L421" title="1 of 6 branches missed.">            if (op(e,Op.MULTIPLY)) return product(f.argument()) &amp;&amp; product(right(f));</span>
+<span class="fc bfc" id="L422" title="All 2 branches covered.">            if (op(e,Op.DIVIDE)) {</span>
+<span class="fc" id="L423">                double d=constant(right(f));</span>
+<span class="pc bpc" id="L424" title="2 of 4 branches missed.">                if (!Double.isFinite(d) || d==0) return false;</span>
+<span class="fc" id="L425">                factor/=d;</span>
+<span class="fc" id="L426">                return product(f.argument());</span>
+            }
+<span class="fc bfc" id="L428" title="All 2 branches covered.">            if (!isLiteral(f)) return false;</span>
+<span class="fc" id="L429">            factor*=literalValue(f);</span>
+<span class="fc" id="L430">            return true;</span>
+        }
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

@@ -1,0 +1,285 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../../jacoco-resources/report.gif" type="image/gif"/><title>RecoveryDiagnostics.java</title><link rel="stylesheet" href="../../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../../index.html" class="el_report">Regelsuche Coverage</a> &gt; <a href="../index.html" class="el_bundle">regelsuche-math-algorithms</a> &gt; <a href="index.source.html" class="el_package">de.regelsuche.math.algorithms.scientific</a> &gt; <span class="el_source">RecoveryDiagnostics.java</span></div><h1>RecoveryDiagnostics.java</h1><pre class="source lang-java linenums">package de.regelsuche.math.algorithms.scientific;
+
+import static de.regelsuche.math.algorithms.scientific.ScientificFormula.*;
+import de.regelsuche.ast.Expr;
+import de.regelsuche.ast.FunctionExpr;
+import java.math.BigDecimal;
+import java.math.MathContext;
+import java.math.RoundingMode;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Optional;
+import java.util.function.LongSupplier;
+
+/** Bounded recovery proposals and precision diagnostics. Never pass reference expressions into candidate generation.
+ * Alternatives do not overwrite the incumbent. Supply a monotone CPU clock. */
+public final class RecoveryDiagnostics {
+    private RecoveryDiagnostics() {}
+<span class="fc" id="L18">    public record Proposal(ScientificFormula original, ScientificFormula alternative,</span>
+                           String rationale, double fit, double check) {}
+<span class="fc" id="L20">    public record Ratio(int numerator, int denominator) {}</span>
+<span class="fc" id="L21">    public record Relation(int first, int second, int denominator,</span>
+                           ScientificFormula formula, double error) {}
+<span class="fc" id="L23">    public record Resolution(BigDecimal term, BigDecimal halfUlp, boolean lostOnAddition) {}</span>
+    private static final double EPS = 5e-12;
+
+    private static boolean close(double x, double expected) {
+<span class="pc bpc" id="L27" title="2 of 6 branches missed.">        return Double.isFinite(x) &amp;&amp; Double.isFinite(expected) &amp;&amp; expected != 0</span>
+<span class="fc bfc" id="L28" title="All 2 branches covered.">            &amp;&amp; Math.abs(x - expected) &lt;= EPS * Math.abs(expected);</span>
+    }
+
+    /** 1. Screen an omitted input on the original rows. A permutation alone
+     * is no evidence that the measured residual contains a usable signal. */
+    public static Optional&lt;Proposal&gt; restore(ScientificFormula original, int column,
+            double[][] x, double[] y, LongSupplier clock, long end) {
+<span class="pc bpc" id="L35" title="2 of 4 branches missed.">        if (x.length &lt; 10 || x.length != y.length) return Optional.empty();</span>
+<span class="fc" id="L36">        var z = input(column);</span>
+<span class="fc" id="L37">        var one = literal(1);</span>
+<span class="fc" id="L38">        var terms = new ArrayList&lt;&gt;(List.of(z, z.multiply(z), one.divide(z),</span>
+<span class="fc" id="L39">            one.divide(z.multiply(z)), z.log(), z.exp(), z.sin()));</span>
+<span class="fc bfc" id="L40" title="All 2 branches covered.">        for (int j = 0; j &lt; x[0].length; j++) {</span>
+<span class="fc bfc" id="L41" title="All 2 branches covered.">            if (j == column) continue;</span>
+<span class="fc" id="L42">            var w = input(j);</span>
+<span class="fc" id="L43">            terms.add(one.divide(z.multiply(w)));</span>
+<span class="fc" id="L44">            terms.add(one.divide(z.multiply(z).multiply(w.log())));</span>
+<span class="fc" id="L45">            terms.add(w.divide(z));</span>
+        }
+<span class="fc" id="L47">        Proposal best = null;</span>
+<span class="fc bfc" id="L48" title="All 2 branches covered.">        for (var term : terms) {</span>
+<span class="pc bpc" id="L49" title="1 of 4 branches missed.">            if (clock.getAsLong() &gt;= end || Thread.currentThread().isInterrupted())</span>
+<span class="fc" id="L50">                return Optional.empty();</span>
+<span class="fc" id="L51">            double coefficient = fit(original, term, x, y, clock, end);</span>
+<span class="pc bpc" id="L52" title="1 of 4 branches missed.">            if (!Double.isFinite(coefficient) || coefficient == 0) continue;</span>
+<span class="fc" id="L53">            double n = Math.rint(coefficient);</span>
+<span class="fc bfc" id="L54" title="All 2 branches covered.">            if (close(coefficient, n)) coefficient = n;</span>
+<span class="fc" id="L55">            var candidate = original.add(literal(coefficient).multiply(term));</span>
+<span class="fc" id="L56">            var p = validate(original, candidate, x, y, &quot;residual&quot;, true, clock, end);</span>
+<span class="pc bpc" id="L57" title="3 of 6 branches missed.">            if (p.isPresent() &amp;&amp; (best == null || p.get().fit() &lt; best.fit()))</span>
+<span class="fc" id="L58">                best = p.get();</span>
+<span class="fc" id="L59">        }</span>
+<span class="pc bpc" id="L60" title="1 of 2 branches missed.">        return clock.getAsLong() &lt; end ? Optional.ofNullable(best) : Optional.empty();</span>
+    }
+
+    private static double fit(ScientificFormula f, ScientificFormula t, double[][] x,
+                              double[] y, LongSupplier clock, long end) {
+<span class="fc" id="L65">        double dot = 0, norm = 0;</span>
+<span class="fc bfc" id="L66" title="All 2 branches covered.">        for (int i = 0; i &lt; y.length; i++) {</span>
+<span class="fc bfc" id="L67" title="All 2 branches covered.">            if (i % 5 == 4) continue;</span>
+<span class="pc bpc" id="L68" title="1 of 2 branches missed.">            if (clock.getAsLong() &gt;= end) return Double.NaN;</span>
+<span class="fc" id="L69">            double residual = y[i] - f.applyAsDouble(x[i]);</span>
+<span class="fc" id="L70">            double basis = t.applyAsDouble(x[i]);</span>
+<span class="fc" id="L71">            dot = Math.fma(residual, basis, dot);</span>
+<span class="fc" id="L72">            norm = Math.fma(basis, basis, norm);</span>
+        }
+<span class="pc bpc" id="L74" title="1 of 4 branches missed.">        return norm &gt; 0 &amp;&amp; Double.isFinite(norm) ? dot / norm : Double.NaN;</span>
+    }
+
+    /** 2. Compare on each training row and the confirmation split.
+     * Externally measured score and domain checks remain separate. */
+    public static Optional&lt;Proposal&gt; validate(ScientificFormula old, ScientificFormula candidate,
+            double[][] x, double[] y, String reason, boolean requireGain,
+            LongSupplier clock, long end) {
+<span class="fc bfc" id="L82" title="All 2 branches covered.">        return validate(old, candidate, x, y, reason, requireGain ? Check.RESIDUAL : Check.EQUIVALENT,</span>
+                clock, end);
+    }
+
+<span class="fc" id="L86">    private static double tolerance(double target) { return 1e-8 + 1e-6 * Math.abs(target); }</span>
+
+    static boolean acceptable(double before, double after, double target, Check policy) {
+<span class="fc" id="L89">        double scale = Math.abs(target);</span>
+<span class="fc bfc" id="L90" title="All 2 branches covered.">        if (policy == Check.DICTIONARY) {</span>
+<span class="fc" id="L91">            scale = Math.max(scale, Math.abs(before));</span>
+<span class="pc bpc" id="L92" title="1 of 2 branches missed.">            if (Math.abs(after - before) &gt; 1e-10 * scale) return false;</span>
+        }
+<span class="fc" id="L94">        double u = Math.abs(before - target), v = Math.abs(after - target);</span>
+<span class="pc bpc" id="L95" title="1 of 6 branches missed.">        return Double.isFinite(u) &amp;&amp; Double.isFinite(v) &amp;&amp; v &lt;= tolerance(target)</span>
+<span class="fc bfc" id="L96" title="All 2 branches covered.">                &amp;&amp; v &lt;= u + 128 * Math.ulp(scale);</span>
+    }
+
+    /** Preserve each family's original acceptance conditions in the common row check. */
+<span class="fc" id="L100">    enum Check { EQUIVALENT, RESIDUAL, DICTIONARY }</span>
+
+    static Optional&lt;Proposal&gt; validate(ScientificFormula old, ScientificFormula candidate,
+            double[][] x, double[] y, String reason, Check policy,
+            LongSupplier clock, long end) {
+<span class="pc bpc" id="L105" title="2 of 4 branches missed.">        if (y.length != x.length || y.length &lt; 10) return Optional.empty();</span>
+<span class="fc" id="L106">        double[] a = new double[2], b = new double[2];</span>
+<span class="fc bfc" id="L107" title="All 2 branches covered.">        for (int i = 0; i &lt; y.length; i++) {</span>
+            // Bound clock overhead for short, pure expression trees. Every row still
+            // checks interruption and every candidate has a final deadline check.
+<span class="pc bpc" id="L110" title="2 of 6 branches missed.">            if (Thread.currentThread().isInterrupted() || (i % 8 == 0 &amp;&amp; clock.getAsLong() &gt;= end))</span>
+<span class="nc" id="L111">                return Optional.empty();</span>
+<span class="fc" id="L112">            double before = old.applyAsDouble(x[i]), after = candidate.applyAsDouble(x[i]);</span>
+<span class="fc" id="L113">            double limit = tolerance(y[i]);</span>
+<span class="fc" id="L114">            double u = Math.abs(before-y[i]), v = Math.abs(after-y[i]);</span>
+<span class="fc bfc" id="L115" title="All 2 branches covered.">            if (!acceptable(before, after, y[i], policy)) return Optional.empty();</span>
+<span class="fc bfc" id="L116" title="All 2 branches covered.">            int split = i % 5 == 4 ? 1 : 0;</span>
+<span class="fc" id="L117">            a[split] = Math.max(a[split], u / limit);</span>
+<span class="fc" id="L118">            b[split] = Math.max(b[split], v / limit);</span>
+        }
+<span class="pc bpc" id="L120" title="2 of 6 branches missed.">        if (policy == Check.RESIDUAL &amp;&amp; !(b[0] &lt; a[0] * .5 &amp;&amp; b[1] &lt; a[1] * .5)) return Optional.empty();</span>
+<span class="pc bpc" id="L121" title="1 of 4 branches missed.">        if (Thread.currentThread().isInterrupted() || clock.getAsLong() &gt;= end) return Optional.empty();</span>
+<span class="fc" id="L122">        return Optional.of(new Proposal(old, candidate, reason, b[0], b[1]));</span>
+    }
+
+    /** sqrt(c*z*z*(1+w)) = sqrt(c)*abs(z)*sqrt(1+w).
+     * An explicit positive domain contract may remove abs, never sample signs. */
+    public static ScientificFormula scaledRoot(ScientificFormula z, ScientificFormula w,
+            ScientificFormula scale, boolean positiveDomain) {
+<span class="pc bpc" id="L129" title="1 of 2 branches missed.">        return scale.sqrt().multiply(positiveDomain ? z : z.abs()).multiply(literal(1).add(w).sqrt());</span>
+    }
+
+    /** 3. Bounded integer relation q*value = a*u + b*v.
+     * Reject materially distinct alternatives inside the matching window. */
+    public static Optional&lt;Relation&gt; relation(double value, ScientificFormula u,
+            ScientificFormula v, LongSupplier clock, long end) {
+<span class="pc bpc" id="L136" title="2 of 4 branches missed.">        if (!Double.isFinite(value) || value == 0) return Optional.empty();</span>
+<span class="fc" id="L137">        double left = u.applyAsDouble(new double[0]);</span>
+<span class="fc" id="L138">        double right = v.applyAsDouble(new double[0]);</span>
+<span class="fc" id="L139">        Relation best = null;</span>
+<span class="fc bfc" id="L140" title="All 2 branches covered.">        for (int q = 1; q &lt;= 8; q++) {</span>
+<span class="fc bfc" id="L141" title="All 2 branches covered.">            for (int a = -6; a &lt;= 6; a++) {</span>
+<span class="pc bpc" id="L142" title="2 of 4 branches missed.">                if (clock.getAsLong() &gt;= end || Thread.currentThread().isInterrupted())</span>
+<span class="nc" id="L143">                    return Optional.empty();</span>
+<span class="fc bfc" id="L144" title="All 2 branches covered.">                if (a == 0) continue;</span>
+<span class="fc bfc" id="L145" title="All 2 branches covered.">                for (int b = -6; b &lt;= 6; b++) {</span>
+<span class="fc bfc" id="L146" title="All 2 branches covered.">                    if (b == 0) continue;</span>
+<span class="fc" id="L147">                    double z = (a * left + b * right) / q;</span>
+<span class="fc bfc" id="L148" title="All 2 branches covered.">                    if (!close(z, value)) continue;</span>
+<span class="fc bfc" id="L149" title="All 2 branches covered.">                    if (best != null &amp;&amp; Math.abs(z - best.formula().applyAsDouble(new double[0]))</span>
+<span class="pc bpc" id="L150" title="1 of 2 branches missed.">                            &gt; 16 * Math.ulp(value)) return Optional.empty();</span>
+<span class="pc bpc" id="L151" title="1 of 4 branches missed.">                    if (best == null || Math.abs(z - value) &lt; best.error()) {</span>
+<span class="fc" id="L152">                        var f = literal(a).multiply(u).add(literal(b).multiply(v)).divide(literal(q));</span>
+<span class="fc" id="L153">                        best = new Relation(a, b, q, f, Math.abs(z - value));</span>
+                    }
+                }
+            }
+        }
+<span class="fc" id="L158">        return Optional.ofNullable(best);</span>
+    }
+
+    /** 4. Infer one common factor, preserving signs and coefficient order. */
+    public static List&lt;Ratio&gt; proportional(double... values) {
+<span class="pc bpc" id="L163" title="3 of 6 branches missed.">        if (values.length &lt; 2 || !Double.isFinite(values[0]) || values[0] == 0) return List.of();</span>
+<span class="fc" id="L164">        var result = new ArrayList&lt;Ratio&gt;();</span>
+<span class="fc bfc" id="L165" title="All 2 branches covered.">        for (double coefficient : values) {</span>
+<span class="fc" id="L166">            double ratio = coefficient / values[0];</span>
+<span class="pc bpc" id="L167" title="1 of 2 branches missed.">            if (coefficient == 0) { result.add(new Ratio(0, 1)); continue; }</span>
+<span class="fc" id="L168">            Ratio item = null;</span>
+<span class="pc bpc" id="L169" title="1 of 2 branches missed.">            for (int q = 1; q &lt;= 12; q++) {</span>
+<span class="fc" id="L170">                double n = Math.rint(q * ratio);</span>
+<span class="pc bpc" id="L171" title="2 of 4 branches missed.">                if (Math.abs(n) &lt;= 16 &amp;&amp; close(ratio, n / q)) {</span>
+<span class="fc" id="L172">                    item = new Ratio((int)n, q);</span>
+<span class="fc" id="L173">                    break;</span>
+                }
+            }
+<span class="pc bpc" id="L176" title="1 of 2 branches missed.">            if (item == null) return List.of();</span>
+<span class="fc" id="L177">            result.add(item);</span>
+        }
+<span class="fc" id="L179">        return List.copyOf(result);</span>
+    }
+
+    /** Recover a scaled binomial cubic from the coefficients in ascending order.
+     * Input model outer*sqrt(inner/P(x)), real branch with P and inner positive. */
+    public static Optional&lt;ScientificFormula&gt; cubic(ScientificFormula x, double outer,
+            double inner, double... p) {
+<span class="pc bpc" id="L186" title="3 of 6 branches missed.">        if (p.length != 4 || !(p[0] &gt; 0) || !(inner &gt; 0)) return Optional.empty();</span>
+<span class="fc" id="L187">        double k = Math.rint(p[1] / (3*p[0]));</span>
+<span class="pc bpc" id="L188" title="3 of 6 branches missed.">        if (k == 0 || Math.abs(k) &gt; 16 || !close(p[1]/p[0],3*k)</span>
+<span class="pc bpc" id="L189" title="1 of 4 branches missed.">                || !close(p[2]/p[0],3*k*k) || !close(p[3]/p[0],k*k*k))</span>
+<span class="fc" id="L190">            return Optional.empty();</span>
+<span class="fc" id="L191">        double gain = outer * Math.sqrt(inner / p[0]);</span>
+<span class="pc bpc" id="L192" title="1 of 2 branches missed.">        if (!close(gain,1)) return Optional.empty();</span>
+<span class="fc" id="L193">        return Optional.of(literal(1).add(literal(k).multiply(x))</span>
+<span class="fc" id="L194">            .pow(literal(-3).divide(literal(2))));</span>
+    }
+
+    /** Input outer*inner/(a+b*(x/d)^2), d nonzero. */
+    public static Optional&lt;ScientificFormula&gt; quadratic(ScientificFormula x, double outer,
+            double inner, double a, double b, double d) {
+<span class="pc bpc" id="L200" title="3 of 6 branches missed.">        if (a == 0 || d == 0 || !close(b / a / d / d, 1)) return Optional.empty();</span>
+<span class="fc" id="L201">        double scaled = outer * inner / a * Math.PI;</span>
+<span class="fc" id="L202">        double n = Math.rint(scaled);</span>
+<span class="pc bpc" id="L203" title="2 of 4 branches missed.">        if (Math.abs(n) &gt; 16 || !close(scaled, n)) return Optional.empty();</span>
+<span class="fc" id="L204">        var pi = literal(4).multiply(literal(1).atan());</span>
+<span class="fc" id="L205">        return Optional.of(literal(n).divide(pi.multiply(literal(1).add(x.multiply(x)))));</span>
+    }
+
+    /** 5. Generate a second notation on the shared positive real domain.
+     * This is not a floating-point identity when reciprocals overflow. */
+    public static Optional&lt;ScientificFormula&gt; logVariant(ScientificFormula original, int columns) {
+<span class="pc bpc" id="L211" title="2 of 4 branches missed.">        if (original.portableTree().isEmpty() || original.depth() &gt; 48</span>
+<span class="pc bpc" id="L212" title="1 of 2 branches missed.">                || original.operationCount() &gt; 300) return Optional.empty();</span>
+<span class="fc" id="L213">        return logVariant(original, columns, Integer.MAX_VALUE);</span>
+    }
+
+    static Optional&lt;ScientificFormula&gt; logVariant(ScientificFormula original, int columns, int limit) {
+<span class="pc bpc" id="L217" title="3 of 6 branches missed.">        if (original.portableTree().isEmpty() || original.depth() &gt; 48 || original.operationCount() &gt; 300) return Optional.empty();</span>
+<span class="fc" id="L218">        int[] count = {0, limit};</span>
+<span class="fc" id="L219">        var variant = visit(original.tree(), columns, count);</span>
+<span class="pc bpc" id="L220" title="2 of 6 branches missed.">        if (count[0] == 0 || variant.depth() &gt; 64 || FormulaTreeOps.nodes(variant.tree()) &gt; 1024)</span>
+<span class="fc" id="L221">            return Optional.empty();</span>
+<span class="fc" id="L222">        return Optional.of(variant);</span>
+    }
+
+    private static ScientificFormula visit(Expr e, int cols, int[] count) {
+<span class="fc bfc" id="L226" title="All 4 branches covered.">        if (!(e instanceof FunctionExpr f) || isLiteral(f))</span>
+<span class="fc" id="L227">            return ScientificFormula.fromPortableTree(e, cols);</span>
+<span class="fc" id="L228">        var op = operation(f);</span>
+<span class="fc bfc" id="L229" title="All 4 branches covered.">        if (op == Op.LOG &amp;&amp; count[0] &lt; count[1]) {</span>
+<span class="fc" id="L230">            count[0]++;</span>
+<span class="pc bpc" id="L231" title="1 of 4 branches missed.">            if (f.argument() instanceof FunctionExpr div &amp;&amp; !isLiteral(div)</span>
+<span class="fc bfc" id="L232" title="All 4 branches covered.">                    &amp;&amp; operation(div) == Op.DIVIDE &amp;&amp; div.argument().equals(literalTree(1))) {</span>
+<span class="fc" id="L233">                var base = ScientificFormula.fromPortableTree(div.arguments().get(1), cols);</span>
+<span class="fc" id="L234">                return literal(-1).multiply(base.log());</span>
+            }
+<span class="fc" id="L236">            var arg = ScientificFormula.fromPortableTree(f.argument(), cols);</span>
+<span class="fc" id="L237">            return literal(-1).multiply(literal(1).divide(arg).log());</span>
+        }
+<span class="fc" id="L239">        var a = visit(f.argument(), cols, count);</span>
+<span class="fc bfc" id="L240" title="All 2 branches covered.">        return f.arguments().size() == 1 ? a.unary(op)</span>
+<span class="fc" id="L241">            : a.binary(op, visit(f.arguments().get(1), cols, count));</span>
+    }
+
+    /** 6. Recompute coefficient*exp(exponent) before binary64 rounding.
+     * Bounded range reduction and Taylor summation at two precisions.
+     * Numerical diagnostic only. It cannot restore information absent from the data. */
+    public static Resolution resolution(double dominant, BigDecimal coefficient,
+            BigDecimal exponent, int digits) {
+<span class="pc bpc" id="L249" title="3 of 6 branches missed.">        if (!Double.isFinite(dominant) || digits &lt; 20 || digits &gt; 500</span>
+<span class="pc bpc" id="L250" title="1 of 2 branches missed.">                || exponent.abs().compareTo(BigDecimal.valueOf(10000)) &gt; 0)</span>
+<span class="nc" id="L251">            throw new IllegalArgumentException(&quot;precision or range&quot;);</span>
+<span class="fc" id="L252">        var mc = new MathContext(digits, RoundingMode.HALF_EVEN);</span>
+<span class="fc" id="L253">        var low = exp(exponent, digits+16).multiply(coefficient,mc);</span>
+<span class="fc" id="L254">        var high = exp(exponent, digits+32).multiply(coefficient,mc);</span>
+<span class="pc bpc" id="L255" title="1 of 2 branches missed.">        if (low.compareTo(high) != 0) throw new ArithmeticException(&quot;unstable rounding&quot;);</span>
+<span class="pc bpc" id="L256" title="1 of 2 branches missed.">        double neighbour = Math.nextAfter(dominant, high.signum() &lt; 0</span>
+<span class="pc" id="L257">            ? Double.NEGATIVE_INFINITY : Double.POSITIVE_INFINITY);</span>
+<span class="pc bpc" id="L258" title="1 of 2 branches missed.">        if (!Double.isFinite(neighbour)) throw new ArithmeticException(&quot;overflow boundary&quot;);</span>
+<span class="fc" id="L259">        var centre = new BigDecimal(dominant);</span>
+<span class="fc" id="L260">        var half = new BigDecimal(neighbour).subtract(centre).abs().divide(BigDecimal.valueOf(2));</span>
+<span class="fc bfc" id="L261" title="All 2 branches covered.">        return new Resolution(high, half, centre.add(high).doubleValue() == dominant);</span>
+    }
+
+    private static BigDecimal exp(BigDecimal x, int digits) {
+<span class="fc" id="L265">        var mc = new MathContext(digits, RoundingMode.HALF_EVEN);</span>
+<span class="fc" id="L266">        int shifts = 0;</span>
+<span class="fc bfc" id="L267" title="All 2 branches covered.">        while (x.abs().compareTo(BigDecimal.ONE) &gt; 0) {</span>
+<span class="fc" id="L268">            x = x.divide(BigDecimal.valueOf(2), mc);</span>
+<span class="fc" id="L269">            shifts++;</span>
+        }
+<span class="fc" id="L271">        var term = BigDecimal.ONE;</span>
+<span class="fc" id="L272">        var sum = BigDecimal.ONE;</span>
+<span class="pc bpc" id="L273" title="1 of 2 branches missed.">        for (int i=1; i&lt;=digits*3; i++) {</span>
+<span class="fc" id="L274">            term = term.multiply(x,mc).divide(BigDecimal.valueOf(i),mc);</span>
+<span class="fc" id="L275">            var next = sum.add(term,mc);</span>
+<span class="fc bfc" id="L276" title="All 2 branches covered.">            if (next.compareTo(sum) == 0) {</span>
+<span class="fc bfc" id="L277" title="All 2 branches covered.">                for (int j=0; j&lt;shifts; j++) sum = sum.multiply(sum,mc);</span>
+<span class="fc" id="L278">                return sum;</span>
+            }
+<span class="fc" id="L280">            sum = next;</span>
+        }
+<span class="nc" id="L282">        throw new ArithmeticException(&quot;series did not converge&quot;);</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

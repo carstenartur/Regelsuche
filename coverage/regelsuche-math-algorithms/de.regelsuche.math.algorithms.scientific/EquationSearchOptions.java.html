@@ -92,7 +92,7 @@ public record EquationSearchOptions(boolean outputPowers, boolean separableConst
     }
 
     public EquationSearchOptions withRecursiveFormulaSearch() {
-<span class="nc" id="L95">        return withRecursiveFormulaSearch(EquationCandidateBudget.standard());</span>
+<span class="fc" id="L95">        return withRecursiveFormulaSearch(EquationCandidateBudget.standard());</span>
     }
 
     /** Records executed candidate stages without changing their decisions or ranking. */
@@ -157,10 +157,10 @@ public record EquationSearchOptions(boolean outputPowers, boolean separableConst
 <span class="fc" id="L157">            enabled.addAll(structures);</span>
 <span class="fc" id="L158">            structures = enabled;</span>
         }
-<span class="pc bpc" id="L160" title="3 of 4 branches missed.">        if (structures.contains(Structure.TRANSIENT_FITTING) &amp;&amp; !structures.contains(Structure.ROBUST_FITTING)) {</span>
-<span class="nc" id="L161">            var enabled = EnumSet.copyOf(structures);</span>
-<span class="nc" id="L162">            enabled.add(Structure.ROBUST_FITTING);</span>
-<span class="nc" id="L163">            structures = enabled;</span>
+<span class="fc bfc" id="L160" title="All 4 branches covered.">        if (structures.contains(Structure.TRANSIENT_FITTING) &amp;&amp; !structures.contains(Structure.ROBUST_FITTING)) {</span>
+<span class="fc" id="L161">            var enabled = EnumSet.copyOf(structures);</span>
+<span class="fc" id="L162">            enabled.add(Structure.ROBUST_FITTING);</span>
+<span class="fc" id="L163">            structures = enabled;</span>
         }
 <span class="fc" id="L165">        structures = Set.copyOf(structures);</span>
 <span class="pc bpc" id="L166" title="1 of 2 branches missed.">        if (transferSources.size() &gt; 16) throw new IllegalArgumentException(&quot;at most sixteen transfer sources&quot;);</span>
@@ -171,7 +171,7 @@ public record EquationSearchOptions(boolean outputPowers, boolean separableConst
         }
 <span class="fc" id="L172">        Objects.requireNonNull(prior, &quot;prior&quot;);</span>
 <span class="fc" id="L173">        Objects.requireNonNull(forwardSearch, &quot;forwardSearch&quot;);</span>
-<span class="pc bpc" id="L174" title="1 of 4 branches missed.">        signalDiagnostics = signalDiagnostics || dynamicSignalDiagnostics;</span>
+<span class="fc bfc" id="L174" title="All 4 branches covered.">        signalDiagnostics = signalDiagnostics || dynamicSignalDiagnostics;</span>
 <span class="fc" id="L175">    }</span>
 
     public static EquationSearchOptions standard() {
@@ -299,7 +299,7 @@ public record EquationSearchOptions(boolean outputPowers, boolean separableConst
      * an ungrouped single time axis. The original fits remain available for validation.
      */
     public EquationSearchOptions withTransientFitting() {
-<span class="nc" id="L302">        return withStructure(Structure.TRANSIENT_FITTING);</span>
+<span class="fc" id="L302">        return withStructure(Structure.TRANSIENT_FITTING);</span>
     }
 
     /** Interpolates bounded univariate polynomials from exact observations and checks both existing holdouts. */

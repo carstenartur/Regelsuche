@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../../jacoco-resources/report.gif" type="image/gif"/><title>ScientificSearchCli.java</title><link rel="stylesheet" href="../../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../../index.html" class="el_report">Regelsuche Coverage</a> &gt; <a href="../index.html" class="el_bundle">regelsuche-discovery-sdk</a> &gt; <a href="index.source.html" class="el_package">de.regelsuche.sdk.discovery.cli</a> &gt; <span class="el_source">ScientificSearchCli.java</span></div><h1>ScientificSearchCli.java</h1><pre class="source lang-java linenums">package de.regelsuche.sdk.discovery.cli;
+
+import de.regelsuche.sdk.discovery.EquationSearchRequest;
+import java.io.IOException;
+import java.io.PrintStream;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.LinkedHashMap;
+import java.util.Map;
+import java.util.Set;
+
+final class ScientificSearchCli {
+<span class="fc" id="L14">    private static final Set&lt;String&gt; OPTIONS = Set.of(&quot;--profile&quot;, &quot;--enable&quot;, &quot;--disable&quot;, &quot;--auto&quot;,</span>
+            &quot;--cpu-ms&quot;, &quot;--wall-ms&quot;, &quot;--positive-real-reciprocals&quot;);
+    private static final int MAX_BYTES = 8 * 1024 * 1024;
+
+    private ScientificSearchCli() {}
+
+    static int execute(String[] args, PrintStream out) throws IOException {
+<span class="pc bpc" id="L21" title="1 of 4 branches missed.">        if (args.length == 2 &amp;&amp; &quot;list&quot;.equals(args[1])) {</span>
+<span class="fc" id="L22">            out.println(EquationSearchRequest.catalogJson());</span>
+<span class="fc" id="L23">            return 0;</span>
+        }
+<span class="pc bpc" id="L25" title="3 of 6 branches missed.">        if (args.length &lt; 3 || !&quot;fit&quot;.equals(args[1]) || args.length % 2 == 0) {</span>
+<span class="nc" id="L26">            throw new IllegalArgumentException(&quot;scientific list | scientific fit rows.csv [--profile NAME] &quot;</span>
+                + &quot;[--enable A,B] [--auto C] [--disable D] [--cpu-ms N] [--wall-ms N] &quot;
+                + &quot;[--positive-real-reciprocals true|false]&quot;);
+        }
+<span class="fc" id="L30">        var flags = new LinkedHashMap&lt;String, String&gt;();</span>
+<span class="fc bfc" id="L31" title="All 2 branches covered.">        for (int i = 3; i &lt; args.length; i += 2) {</span>
+<span class="pc bpc" id="L32" title="2 of 4 branches missed.">            if (!OPTIONS.contains(args[i]) || flags.putIfAbsent(args[i], args[i + 1]) != null) {</span>
+<span class="nc" id="L33">                throw new IllegalArgumentException(&quot;Unknown or duplicate option &quot; + args[i]);</span>
+            }
+        }
+<span class="fc" id="L36">        var request = request(flags);</span>
+<span class="fc" id="L37">        try (var stream = Files.newInputStream(Path.of(args[2]))) {</span>
+<span class="fc" id="L38">            var bytes = stream.readNBytes(MAX_BYTES + 1);</span>
+<span class="pc bpc" id="L39" title="1 of 2 branches missed.">            if (bytes.length &gt; MAX_BYTES) throw new IllegalArgumentException(&quot;Dataset exceeds 8 MiB&quot;);</span>
+<span class="fc" id="L40">            var run = request.fit(new String(bytes, StandardCharsets.UTF_8), 100_000, 64);</span>
+<span class="fc" id="L41">            out.println(request.reportJson(run));</span>
+<span class="fc" id="L42">            return 0;</span>
+        }
+    }
+
+    private static EquationSearchRequest request(Map&lt;String, String&gt; flags) {
+<span class="fc" id="L47">        var modes = new LinkedHashMap&lt;String, String&gt;();</span>
+<span class="fc" id="L48">        add(modes, flags.get(&quot;--enable&quot;), &quot;ENABLED&quot;);</span>
+<span class="fc" id="L49">        add(modes, flags.get(&quot;--disable&quot;), &quot;DISABLED&quot;);</span>
+<span class="fc" id="L50">        add(modes, flags.get(&quot;--auto&quot;), &quot;AUTO&quot;);</span>
+<span class="fc" id="L51">        var positive = flags.getOrDefault(&quot;--positive-real-reciprocals&quot;, &quot;false&quot;);</span>
+<span class="pc bpc" id="L52" title="1 of 2 branches missed.">        if (!Set.of(&quot;true&quot;, &quot;false&quot;).contains(positive)) throw new IllegalArgumentException(&quot;Expected true or false&quot;);</span>
+<span class="fc" id="L53">        return EquationSearchRequest.parse(flags.getOrDefault(&quot;--profile&quot;, &quot;STANDARD&quot;), modes,</span>
+<span class="fc" id="L54">            Long.parseLong(flags.getOrDefault(&quot;--cpu-ms&quot;, &quot;2000&quot;)),</span>
+<span class="fc" id="L55">            Long.parseLong(flags.getOrDefault(&quot;--wall-ms&quot;, &quot;10000&quot;)), Boolean.parseBoolean(positive));</span>
+    }
+
+    private static void add(Map&lt;String, String&gt; modes, String names, String mode) {
+<span class="fc bfc" id="L59" title="All 2 branches covered.">        if (names == null) return;</span>
+<span class="fc bfc" id="L60" title="All 2 branches covered.">        for (String name : names.split(&quot;,&quot;, -1)) {</span>
+<span class="pc bpc" id="L61" title="1 of 2 branches missed.">            if (modes.putIfAbsent(name, mode) != null) throw new IllegalArgumentException(&quot;Duplicate capability &quot; + name);</span>
+        }
+<span class="fc" id="L63">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

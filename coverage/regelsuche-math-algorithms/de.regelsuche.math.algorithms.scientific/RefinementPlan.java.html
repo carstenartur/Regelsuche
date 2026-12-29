@@ -1,0 +1,117 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../../jacoco-resources/report.gif" type="image/gif"/><title>RefinementPlan.java</title><link rel="stylesheet" href="../../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../../index.html" class="el_report">Regelsuche Coverage</a> &gt; <a href="../index.html" class="el_bundle">regelsuche-math-algorithms</a> &gt; <a href="index.source.html" class="el_package">de.regelsuche.math.algorithms.scientific</a> &gt; <span class="el_source">RefinementPlan.java</span></div><h1>RefinementPlan.java</h1><pre class="source lang-java linenums">package de.regelsuche.math.algorithms.scientific;
+
+import static de.regelsuche.math.algorithms.scientific.ScientificFormula.*;
+import static de.regelsuche.math.algorithms.scientific.ScientificFormula.Op.*;
+
+import de.regelsuche.ast.Expr;
+import de.regelsuche.ast.FunctionExpr;
+import de.regelsuche.ast.VariableExpr;
+import java.util.EnumMap;
+import java.util.EnumSet;
+import java.util.Map;
+import java.util.Set;
+
+/** Cheap second-stage AUTO routing using the actual expression and fitting observations only. */
+<span class="fc" id="L15">record RefinementPlan(Set&lt;SearchCapability&gt; enabled, Map&lt;SearchCapability, String&gt; skipped) {</span>
+    private static final class Shape {
+        private int columns;
+        private int fractions;
+        private boolean uncertain, log, radical, exp, division;
+        private void inspect(Expr node) {
+<span class="fc bfc" id="L21" title="All 2 branches covered.">            if (node instanceof VariableExpr v) {</span>
+<span class="fc" id="L22">                columns |= 1 &lt;&lt; Integer.parseInt(v.name().substring(1));</span>
+<span class="fc" id="L23">                return;</span>
+            }
+<span class="fc" id="L25">            var f = (FunctionExpr) node;</span>
+<span class="fc bfc" id="L26" title="All 2 branches covered.">            if (isLiteral(f)) {</span>
+<span class="fc" id="L27">                double d = Math.abs(literalValue(f));</span>
+<span class="fc bfc" id="L28" title="All 2 branches covered.">                if (Math.rint(d) != d) {</span>
+<span class="fc" id="L29">                    fractions++;</span>
+<span class="fc bfc" id="L30" title="All 2 branches covered.">                    uncertain |= Double.toString(d).length() &gt;= 10;</span>
+                }
+<span class="fc" id="L32">                return;</span>
+            }
+<span class="pc bpc" id="L34" title="1 of 5 branches missed.">            switch (operation(f)) {</span>
+<span class="fc" id="L35">                case LOG -&gt; log = true;</span>
+<span class="fc" id="L36">                case SQRT -&gt; radical = true;</span>
+<span class="nc" id="L37">                case EXP -&gt; exp = true;</span>
+<span class="fc" id="L38">                case DIVIDE -&gt; division = true;</span>
+                default -&gt; { }
+            }
+<span class="fc bfc" id="L41" title="All 2 branches covered.">            for (var child : f.arguments()) inspect(child);</span>
+<span class="fc" id="L42">        }</span>
+
+        private String skipAutomatic(SearchCapability c, boolean product, ScientificFormula original,
+                                     double[][] x, boolean plausible) {
+<span class="fc" id="L46">            String reason = skip(c, product, x[0].length);</span>
+<span class="fc bfc" id="L47" title="All 2 branches covered.">            if (reason != null) return reason;</span>
+<span class="pc bpc" id="L48" title="1 of 4 branches missed.">            if (c == SearchCapability.INVERSE_RESIDUALS</span>
+<span class="pc bpc" id="L49" title="2 of 4 branches missed.">                    &amp;&amp; (x[0].length &gt; 8 || original.operationCount() &gt; 32 || x.length &lt; 15))</span>
+<span class="nc" id="L50">                return &quot;inverse search requires 15 rows, up to 8 columns and 32 operations&quot;;</span>
+<span class="pc bpc" id="L51" title="5 of 10 branches missed.">            if (!plausible &amp;&amp; c != SearchCapability.MISSING_VARIABLES &amp;&amp; c != SearchCapability.INVERSE_RESIDUALS</span>
+                    &amp;&amp; c != SearchCapability.HIGH_PRECISION &amp;&amp; c != SearchCapability.JOINT_SCALE)
+<span class="nc" id="L53">                return &quot;fitting error exceeds equivalence tolerance&quot;;</span>
+<span class="fc bfc" id="L54" title="All 4 branches covered.">            if (plausible &amp;&amp; c == SearchCapability.MISSING_VARIABLES)</span>
+<span class="fc" id="L55">                return &quot;no resolvable fitting residual&quot;;</span>
+<span class="fc" id="L56">            return null;</span>
+        }
+
+        private String skip(SearchCapability c, boolean product, int width) {
+<span class="pc bpc" id="L60" title="2 of 10 branches missed.">            return switch (c) {</span>
+<span class="fc bfc" id="L61" title="All 2 branches covered.">                case RATIONAL_REFINEMENT, COMPOSITE_CONSTANTS -&gt; !uncertain ? &quot;no long coefficient&quot; : null;</span>
+<span class="pc bpc" id="L62" title="1 of 4 branches missed.">                case SYMBOLIC_CONSTANTS -&gt; !uncertain &amp;&amp; !exp ? &quot;no long coefficient or exponential&quot; : null;</span>
+<span class="pc bpc" id="L63" title="1 of 4 branches missed.">                case JOINT_SCALE -&gt; !product || !division ? &quot;no outer product with a quotient&quot; : null;</span>
+<span class="pc bpc" id="L64" title="3 of 6 branches missed.">                case COMMON_FACTORS -&gt; !product || !radical || !division ? &quot;no divided radical factor&quot; : null;</span>
+<span class="nc bnc" id="L65" title="All 4 branches missed.">                case REAL_NORMALIZATION -&gt; !log &amp;&amp; !radical ? &quot;no logarithm or radical&quot; : null;</span>
+<span class="pc bpc" id="L66" title="1 of 4 branches missed.">                case RECIPROCAL_LOGS -&gt; !log || !division ? &quot;no logarithm with a quotient&quot; : null;</span>
+<span class="pc bpc" id="L67" title="1 of 4 branches missed.">                case INTEGER_RELATIONS -&gt; !uncertain || fractions &gt; 2 ? &quot;requires one or two fitted coefficients&quot; : null;</span>
+<span class="pc bpc" id="L68" title="2 of 4 branches missed.">                case INVERSE_RESIDUALS -&gt; columns == 0 || Integer.bitCount(columns) == width</span>
+<span class="pc" id="L69">                        ? &quot;no omitted input with a varying base expression&quot; : null;</span>
+<span class="pc bpc" id="L70" title="1 of 2 branches missed.">                case MISSING_VARIABLES -&gt; Integer.bitCount(columns) == width ? &quot;all input columns used&quot; : null;</span>
+<span class="nc" id="L71">                default -&gt; null;</span>
+            };
+        }
+    }
+
+    static RefinementPlan create(ScientificFormula original, double[][] x, double[] y, Set&lt;SearchCapability&gt; active,
+                                 Map&lt;SearchCapability, ActivationMode&gt; modes, EquationSearchDeadline deadline) {
+<span class="fc" id="L78">        var enabled = EnumSet.noneOf(SearchCapability.class);</span>
+<span class="fc" id="L79">        var skipped = new EnumMap&lt;SearchCapability, String&gt;(SearchCapability.class);</span>
+<span class="fc bfc" id="L80" title="All 2 branches covered.">        if (deadline.stopRequested()) return new RefinementPlan(enabled, skipped);</span>
+<span class="fc bfc" id="L81" title="All 2 branches covered.">        if (active.isEmpty()) return new RefinementPlan(enabled, skipped);</span>
+<span class="fc" id="L82">        var tree = original.portableTree();</span>
+<span class="pc bpc" id="L83" title="3 of 6 branches missed.">        if (tree.isEmpty() || original.depth() &gt; 64 || original.operationCount() &gt; 500) {</span>
+<span class="nc" id="L84">            return new RefinementPlan(active, skipped);</span>
+        }
+<span class="fc" id="L86">        var shape = new Shape();</span>
+<span class="fc" id="L87">        shape.inspect(tree.get());</span>
+<span class="fc bfc" id="L88" title="All 6 branches covered.">        boolean product = tree.get() instanceof FunctionExpr f &amp;&amp; !isLiteral(f) &amp;&amp; operation(f) == MULTIPLY;</span>
+<span class="fc" id="L89">        Fit fit = assessFit(original, x, y, deadline);</span>
+<span class="pc bpc" id="L90" title="1 of 2 branches missed.">        if (fit == Fit.STOPPED) return new RefinementPlan(enabled, skipped);</span>
+<span class="fc bfc" id="L91" title="All 2 branches covered.">        for (var c : active) {</span>
+<span class="fc bfc" id="L92" title="All 2 branches covered.">            if (c.phase() != SearchPhase.REFINEMENT) continue;</span>
+<span class="fc" id="L93">            String why = null;</span>
+<span class="fc bfc" id="L94" title="All 2 branches covered.">            if (modes.get(c) == ActivationMode.AUTO) {</span>
+<span class="fc bfc" id="L95" title="All 2 branches covered.">                why = shape.skipAutomatic(c, product, original, x, fit == Fit.PLAUSIBLE);</span>
+<span class="fc bfc" id="L96" title="All 2 branches covered.">                if (why == null) why = RefinementPolicy.skip(c, active, deadline);</span>
+            }
+<span class="fc bfc" id="L98" title="All 2 branches covered.">            if (why == null) enabled.add(c);</span>
+<span class="fc" id="L99">            else skipped.put(c, why);</span>
+<span class="fc" id="L100">        }</span>
+<span class="fc" id="L101">        return new RefinementPlan(enabled, skipped);</span>
+    }
+
+<span class="fc" id="L104">    private enum Fit { PLAUSIBLE, MISMATCH, STOPPED }</span>
+
+    private static Fit assessFit(ScientificFormula original, double[][] x, double[] y, EquationSearchDeadline deadline) {
+        // Hold every fifth observation back, including from decisions about running diagnostics.
+<span class="fc bfc" id="L108" title="All 2 branches covered.">        for (int i = 0; i &lt; y.length; i++) {</span>
+<span class="pc bpc" id="L109" title="1 of 4 branches missed.">            if (i % 8 == 0 &amp;&amp; deadline.stopRequested()) return Fit.STOPPED;</span>
+<span class="fc bfc" id="L110" title="All 2 branches covered.">            if (i % 5 == 4) continue;</span>
+<span class="fc" id="L111">            double error = Math.abs(original.applyAsDouble(x[i]) - y[i]);</span>
+<span class="fc bfc" id="L112" title="All 2 branches covered.">            if (!(error &lt;= 1e-8 + 1e-6 * Math.abs(y[i]))) return Fit.MISMATCH;</span>
+        }
+<span class="fc" id="L114">        return Fit.PLAUSIBLE;</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

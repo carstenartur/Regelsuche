@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../../jacoco-resources/report.gif" type="image/gif"/><title>SearchProfile.java</title><link rel="stylesheet" href="../../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../../index.html" class="el_report">Regelsuche Coverage</a> &gt; <a href="../index.html" class="el_bundle">regelsuche-math-algorithms</a> &gt; <a href="index.source.html" class="el_package">de.regelsuche.math.algorithms.scientific</a> &gt; <span class="el_source">SearchProfile.java</span></div><h1>SearchProfile.java</h1><pre class="source lang-java linenums">package de.regelsuche.math.algorithms.scientific;
+
+import static de.regelsuche.math.algorithms.scientific.SearchCapability.*;
+
+import java.util.Collections;
+import java.util.EnumMap;
+import java.util.Map;
+
+/** An initial configuration. Profiles do not assert mathematical domain assumptions. */
+<span class="fc" id="L10">public enum SearchProfile {</span>
+<span class="fc" id="L11">    STANDARD, SYMBOLIC_REGRESSION, SIGNAL_ANALYSIS, SYSTEM_IDENTIFICATION, EXPERIMENTAL;</span>
+
+    /** Return a complete immutable catalogue, including disabled entries, in declaration order. */
+    public Map&lt;SearchCapability, ActivationMode&gt; modes() {
+<span class="fc" id="L15">        var modes = new EnumMap&lt;SearchCapability, ActivationMode&gt;(SearchCapability.class);</span>
+<span class="fc bfc" id="L16" title="All 2 branches covered.">        for (var c : SearchCapability.values()) {</span>
+<span class="fc bfc" id="L17" title="All 2 branches covered.">            modes.put(c, c.phase() == SearchPhase.BASE ? ActivationMode.ENABLED : ActivationMode.DISABLED);</span>
+        }
+<span class="pc bpc" id="L19" title="1 of 6 branches missed.">        switch (this) {</span>
+<span class="fc" id="L20">            case STANDARD -&gt; automatic(modes, RATIONAL_REFINEMENT, JOINT_SCALE, SYMBOLIC_CONSTANTS);</span>
+<span class="fc" id="L21">            case SYMBOLIC_REGRESSION -&gt; automatic(modes, SIMPLE_CONSTANTS, SYMBOLIC_COEFFICIENT_RECOVERY,</span>
+                    EXACT_OBSERVED_POLYNOMIALS, EXACT_MULTIVARIATE_POLYNOMIALS, SYMBOLIC_CONSTANTS,
+                    RATIONAL_REFINEMENT, JOINT_SCALE, RECIPROCAL_LOGS, COMMON_FACTORS, INTEGER_RELATIONS, MISSING_VARIABLES,
+                    COMPOSITE_CONSTANTS, INVERSE_RESIDUALS);
+<span class="fc" id="L25">            case SIGNAL_ANALYSIS -&gt; automatic(modes, SIGNAL_DIAGNOSTICS, DYNAMIC_SIGNAL_DIAGNOSTICS,</span>
+                    JOINT_FREQUENCIES, CONDITION_FREQUENCY_LAWS, MODULATED_HARMONICS, FREQUENCY_MODULATION);
+<span class="fc" id="L27">            case SYSTEM_IDENTIFICATION -&gt; automatic(modes, FORWARD_SEARCH, SIGNAL_DIAGNOSTICS, DYNAMIC_SIGNAL_DIAGNOSTICS, ROBUST_FITTING,</span>
+                    TRANSIENT_FITTING, RESIDUAL_REFINEMENT, COUPLED_TERMS, STABLE_FORMULA_CANDIDATES);
+<span class="fc" id="L29">            case EXPERIMENTAL -&gt; automatic(modes, SearchCapability.values());</span>
+        }
+<span class="fc bfc" id="L31" title="All 2 branches covered.">        if (this != STANDARD) modes.put(SEARCH_DIAGNOSTICS, ActivationMode.ENABLED);</span>
+<span class="fc" id="L32">        return Collections.unmodifiableMap(modes);</span>
+    }
+
+    private static void automatic(Map&lt;SearchCapability, ActivationMode&gt; modes, SearchCapability... entries) {
+<span class="fc bfc" id="L36" title="All 2 branches covered.">        for (var c : entries) modes.put(c, ActivationMode.AUTO);</span>
+<span class="fc" id="L37">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

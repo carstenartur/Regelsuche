@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../../jacoco-resources/report.gif" type="image/gif"/><title>OmittedInputAudit.java</title><link rel="stylesheet" href="../../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../../index.html" class="el_report">Regelsuche Coverage</a> &gt; <a href="../index.html" class="el_bundle">regelsuche-math-algorithms</a> &gt; <a href="index.source.html" class="el_package">de.regelsuche.math.algorithms.scientific</a> &gt; <span class="el_source">OmittedInputAudit.java</span></div><h1>OmittedInputAudit.java</h1><pre class="source lang-java linenums">package de.regelsuche.math.algorithms.scientific;
+
+import java.util.function.ToDoubleFunction;
+
+/** Post-hoc diagnostic only. A reference evaluator must never be supplied to the search.
+ * Cyclic shifts stay inside the marginal sample support but may violate joint constraints. */
+public final class OmittedInputAudit {
+    private OmittedInputAudit() {}
+
+<span class="fc" id="L10">    public enum Signal { FIXED, UNRESOLVED, BELOW_TOLERANCE, VISIBLE, INVALID_DOMAIN }</span>
+
+    public static Signal probe(ToDoubleFunction&lt;double[]&gt; reference, double[][] rows, int column,
+                               double absolute, double relative) {
+<span class="pc bpc" id="L14" title="6 of 12 branches missed.">        if (rows.length &lt; 2 || column &lt; 0 || !Double.isFinite(absolute) || !Double.isFinite(relative)</span>
+<span class="nc" id="L15">                || absolute &lt; 0 || relative &lt; 0) throw new IllegalArgumentException(&quot;probe&quot;);</span>
+<span class="fc" id="L16">        boolean varies = false, differs = false, visible = false;</span>
+<span class="fc bfc" id="L17" title="All 2 branches covered.">        for (int i = 0; i &lt; rows.length; i++) {</span>
+<span class="fc" id="L18">            double[] row = rows[i].clone();</span>
+<span class="fc" id="L19">            double a = reference.applyAsDouble(row);</span>
+<span class="fc" id="L20">            double shifted = rows[(i + 1) % rows.length][column];</span>
+<span class="pc bpc" id="L21" title="1 of 2 branches missed.">            varies |= shifted != row[column];</span>
+<span class="fc" id="L22">            row[column] = shifted;</span>
+<span class="fc" id="L23">            double b = reference.applyAsDouble(row);</span>
+<span class="pc bpc" id="L24" title="1 of 4 branches missed.">            if (!Double.isFinite(a) || !Double.isFinite(b)) return Signal.INVALID_DOMAIN;</span>
+<span class="fc bfc" id="L25" title="All 2 branches covered.">            differs |= a != b;</span>
+<span class="fc bfc" id="L26" title="All 2 branches covered.">            visible |= Math.abs(a - b) &gt; absolute + relative * Math.abs(a);</span>
+        }
+<span class="pc bpc" id="L28" title="1 of 2 branches missed.">        if (!varies) return Signal.FIXED;</span>
+<span class="fc bfc" id="L29" title="All 2 branches covered.">        if (!differs) return Signal.UNRESOLVED;</span>
+<span class="fc bfc" id="L30" title="All 2 branches covered.">        return visible ? Signal.VISIBLE : Signal.BELOW_TOLERANCE;</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

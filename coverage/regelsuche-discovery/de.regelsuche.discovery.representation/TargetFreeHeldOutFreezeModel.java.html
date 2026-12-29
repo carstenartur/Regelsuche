@@ -481,8 +481,8 @@ record FreezeArtifact(
                     &quot;candidate-freeze JSON is not canonical&quot;);
             }
 <span class="fc" id="L483">            return artifact;</span>
-<span class="nc" id="L484">        } catch (JsonProcessingException exception) {</span>
-<span class="nc" id="L485">            throw new IllegalArgumentException(</span>
+<span class="fc" id="L484">        } catch (JsonProcessingException exception) {</span>
+<span class="fc" id="L485">            throw new IllegalArgumentException(</span>
                 &quot;invalid candidate-freeze JSON&quot;, exception);
         }
     }

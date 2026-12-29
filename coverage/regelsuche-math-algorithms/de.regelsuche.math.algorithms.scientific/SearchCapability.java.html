@@ -1,0 +1,98 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../../jacoco-resources/report.gif" type="image/gif"/><title>SearchCapability.java</title><link rel="stylesheet" href="../../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../../index.html" class="el_report">Regelsuche Coverage</a> &gt; <a href="../index.html" class="el_bundle">regelsuche-math-algorithms</a> &gt; <a href="index.source.html" class="el_package">de.regelsuche.math.algorithms.scientific</a> &gt; <span class="el_source">SearchCapability.java</span></div><h1>SearchCapability.java</h1><pre class="source lang-java linenums">package de.regelsuche.math.algorithms.scientific;
+
+import static de.regelsuche.math.algorithms.scientific.SearchPhase.*;
+
+/** Stable names for selectable families. The validated mean is always available as a fallback. */
+<span class="fc" id="L6">public enum SearchCapability {</span>
+<span class="fc" id="L7">    UNIVARIATE(BASE, &quot;Fit single-column templates and low-degree polynomials&quot;),</span>
+<span class="fc" id="L8">    POWER_PRODUCTS(BASE, &quot;Fit products of powers&quot;),</span>
+<span class="fc" id="L9">    SHIFTED_POWERS(BASE, &quot;Fit shifted powers&quot;),</span>
+<span class="fc" id="L10">    ELEMENTARY_FUNCTIONS(BASE, &quot;Fit elementary coordinate functions&quot;),</span>
+<span class="fc" id="L11">    SPARSE_ADDITIVE(BASE, &quot;Fit sparse sums&quot;),</span>
+<span class="fc" id="L12">    SPARSE_RATIONAL(BASE, &quot;Fit sparse quotients&quot;),</span>
+<span class="fc" id="L13">    SEPARABLE_FUNCTIONS(BASE, &quot;Fit separable expressions&quot;),</span>
+
+<span class="fc" id="L15">    OUTPUT_POWERS(GENERATION, &quot;Fit signed powers of the response&quot;),</span>
+<span class="fc" id="L16">    SEPARABLE_CONSTRAINTS(GENERATION, &quot;Include constrained separable alternatives&quot;),</span>
+<span class="fc" id="L17">    OUTER_FUNCTIONS(GENERATION, &quot;Compose an outer function with a learned sum&quot;),</span>
+<span class="fc" id="L18">    FORWARD_SEARCH(GENERATION, &quot;Add terms by forward selection&quot;),</span>
+<span class="fc" id="L19">    SIGNAL_DIAGNOSTICS(GENERATION, &quot;Inspect growth and residual spectra&quot;),</span>
+<span class="fc" id="L20">    DYNAMIC_SIGNAL_DIAGNOSTICS(GENERATION, &quot;Include nonstationary spectral hypotheses&quot;),</span>
+<span class="fc" id="L21">    RECURSIVE_SEARCH(GENERATION, &quot;Evolve portable formula trees within the fitting budget&quot;),</span>
+<span class="fc" id="L22">    COUPLED_TERMS(GENERATION, &quot;Combine powers and nonlinear factors&quot;),</span>
+<span class="fc" id="L23">    IMPLICIT_POWER_RELATIONS(GENERATION, &quot;Fit implicit and two-term power laws&quot;),</span>
+<span class="fc" id="L24">    FACTORED_RESPONSES(GENERATION, &quot;Factor an observed coordinate out of a response&quot;),</span>
+<span class="fc" id="L25">    SIMPLE_EXPONENTS(GENERATION, &quot;Test nearby rational exponents&quot;),</span>
+<span class="fc" id="L26">    JOINT_FREQUENCIES(GENERATION, &quot;Fit several independent oscillations jointly&quot;),</span>
+<span class="fc" id="L27">    CONDITION_FREQUENCY_LAWS(GENERATION, &quot;Fit frequency as a function of grouped conditions&quot;),</span>
+<span class="fc" id="L28">    SIMPLE_CONSTANTS(SELECTION, &quot;Validate discrete constants against free parameters&quot;),</span>
+<span class="fc" id="L29">    NESTED_ARGUMENTS(GENERATION, &quot;Fit nonlinear responses to arithmetic coordinates&quot;),</span>
+<span class="fc" id="L30">    RESIDUAL_REFINEMENT(FITTING, &quot;Fit additional terms to fitting residuals&quot;),</span>
+<span class="fc" id="L31">    MODULATED_HARMONICS(GENERATION, &quot;Fit modulated harmonic components&quot;),</span>
+<span class="fc" id="L32">    COMPOSED_COORDINATE_LAWS(GENERATION, &quot;Screen compositions of coordinates&quot;),</span>
+<span class="fc" id="L33">    JOINT_COORDINATE_PAIRS(GENERATION, &quot;Fit paired coordinates jointly&quot;),</span>
+<span class="fc" id="L34">    EXACT_OBSERVED_POLYNOMIALS(GENERATION, &quot;Check observed univariate polynomials&quot;),</span>
+<span class="fc" id="L35">    EXACT_MULTIVARIATE_POLYNOMIALS(GENERATION, &quot;Check multivariate polynomials&quot;),</span>
+<span class="fc" id="L36">    EXTRAPOLATION_SELECTION(SELECTION, &quot;Compare predictions near the boundary&quot;),</span>
+<span class="fc" id="L37">    RECOMBINED_RESPONSES(GENERATION, &quot;Recombine learned responses&quot;),</span>
+<span class="fc" id="L38">    EXPANDED_COORDINATE_LAWS(GENERATION, &quot;Expand the coordinate dictionary&quot;),</span>
+<span class="fc" id="L39">    PROJECTED_COORDINATE_LAWS(GENERATION, &quot;Search projected coordinates&quot;),</span>
+<span class="fc" id="L40">    SHORT_DECIMAL_COEFFICIENTS(SELECTION, &quot;Validate shorter decimal coefficients&quot;),</span>
+<span class="fc" id="L41">    SYMBOLIC_COEFFICIENT_RECOVERY(SELECTION, &quot;Recover exact coefficient forms from fitted laws&quot;),</span>
+<span class="fc" id="L42">    TRANSLATED_RESPONSES(GENERATION, &quot;Fit translated responses&quot;),</span>
+<span class="fc" id="L43">    NESTED_COORDINATE_LAWS(GENERATION, &quot;Fit nested coordinate laws&quot;),</span>
+<span class="fc" id="L44">    INNER_COORDINATE_COEFFICIENTS(GENERATION, &quot;Fit coefficients of inner coordinates&quot;),</span>
+<span class="fc" id="L45">    SHARED_SUBEXPRESSIONS(GENERATION, &quot;Search for repeated coordinates&quot;),</span>
+<span class="fc" id="L46">    MULTI_COORDINATE_LAWS(GENERATION, &quot;Search coupled coordinates within an adaptive allowance&quot;),</span>
+<span class="fc" id="L47">    SEARCH_DIAGNOSTICS(DIAGNOSTICS, &quot;Record candidate and validation costs&quot;),</span>
+<span class="fc" id="L48">    STABLE_FORMULA_CANDIDATES(FITTING, &quot;Test numerically stable alternatives&quot;),</span>
+<span class="fc" id="L49">    ROBUST_FITTING(FITTING, &quot;Fit robust variants of existing candidates&quot;),</span>
+<span class="fc" id="L50">    TRANSIENT_FITTING(FITTING, &quot;Include transient variants in robust fitting&quot;),</span>
+
+<span class="fc" id="L52">    ADAPTIVE_BRANCHES(PROVIDER, &quot;Explore adaptive branches&quot;),</span>
+<span class="fc" id="L53">    ADAPTIVE_INVERSE(PROVIDER, &quot;Explore adaptive inverse transforms&quot;),</span>
+<span class="fc" id="L54">    ADDITIVE_KNOTS(PROVIDER, &quot;Fit additive breakpoints&quot;),</span>
+<span class="fc" id="L55">    BIDIRECTIONAL_EQUATIONS(PROVIDER, &quot;Search equations in both directions&quot;),</span>
+<span class="fc" id="L56">    COUPLED_SUBTREES(PROVIDER, &quot;Fit coupled subtrees&quot;),</span>
+<span class="fc" id="L57">    DYNAMIC_SPARSE(PROVIDER, &quot;Grow sparse sums and log-space products&quot;),</span>
+<span class="fc" id="L58">    FREQUENCY_MODULATION(PROVIDER, &quot;Recover frequency modulation&quot;),</span>
+<span class="fc" id="L59">    INVERSE_COMPOSITION(PROVIDER, &quot;Invert composed transformations&quot;),</span>
+<span class="fc" id="L60">    INVERSE_TREE(PROVIDER, &quot;Search inverse expression trees&quot;),</span>
+<span class="fc" id="L61">    JOINT_BLOCKS(PROVIDER, &quot;Search reusable joint blocks&quot;),</span>
+<span class="fc" id="L62">    KNOT_INTERACTIONS(PROVIDER, &quot;Combine breakpoint interactions&quot;),</span>
+<span class="fc" id="L63">    LOG_INTEGRAL(PROVIDER, &quot;Inspect integral relations in log space&quot;),</span>
+<span class="fc" id="L64">    NESTED_DECOMPOSITION(PROVIDER, &quot;Decompose nested expressions&quot;),</span>
+<span class="fc" id="L65">    PHASE_BLOCKS(PROVIDER, &quot;Recover reusable phase terms&quot;),</span>
+<span class="fc" id="L66">    POLYNOMIAL_MODULATION(PROVIDER, &quot;Fit polynomial modulation&quot;),</span>
+<span class="fc" id="L67">    PROJECTED_RESPONSES(PROVIDER, &quot;Project response candidates&quot;),</span>
+<span class="fc" id="L68">    RECURSIVE_BRANCHES(PROVIDER, &quot;Search recursive branches&quot;),</span>
+<span class="fc" id="L69">    RECURSIVE_DENOMINATORS(PROVIDER, &quot;Search multiple dependent denominators&quot;),</span>
+<span class="fc" id="L70">    RECURSIVE_STRUCTURE(PROVIDER, &quot;Combine recursive structures&quot;),</span>
+<span class="fc" id="L71">    SHIFTED_FACTORS(PROVIDER, &quot;Recover shifted factors&quot;),</span>
+<span class="fc" id="L72">    STRUCTURE_RECONSTRUCTION(PROVIDER, &quot;Reconstruct formula structure&quot;),</span>
+<span class="fc" id="L73">    VALIDATION_GUIDED(PROVIDER, &quot;Rank alternatives on a subfold of fitting observations&quot;),</span>
+
+<span class="fc" id="L75">    SYMBOLIC_CONSTANTS(REFINEMENT, &quot;Recover short constants and validate exact rewrites&quot;),</span>
+<span class="fc" id="L76">    COMMON_FACTORS(REFINEMENT, &quot;Inspect common factors below roots&quot;),</span>
+<span class="fc" id="L77">    INTEGER_RELATIONS(REFINEMENT, &quot;Inspect small integer relations between constants&quot;),</span>
+<span class="fc" id="L78">    JOINT_SCALE(REFINEMENT, &quot;Recover shared quadratic and cubic scales&quot;),</span>
+<span class="fc" id="L79">    RECIPROCAL_LOGS(REFINEMENT, &quot;Remove reciprocal logarithm arguments on a declared positive real domain&quot;),</span>
+<span class="fc" id="L80">    MISSING_VARIABLES(REFINEMENT, &quot;Inspect residual dependence on omitted inputs&quot;),</span>
+<span class="fc" id="L81">    RATIONAL_REFINEMENT(REFINEMENT, &quot;Recover exact observed polynomials and compact rational coefficients&quot;),</span>
+<span class="fc" id="L82">    REAL_NORMALIZATION(REFINEMENT, &quot;Normalize real roots and odd logarithm powers on the common finite domain&quot;),</span>
+<span class="fc" id="L83">    INVERSE_RESIDUALS(REFINEMENT, &quot;Recover a missing input by inverting a resolved additive residual&quot;),</span>
+<span class="fc" id="L84">    COMPOSITE_CONSTANTS(REFINEMENT, &quot;Test compact combinations of real constants against both splits&quot;),</span>
+<span class="fc" id="L85">    HIGH_PRECISION(REFINEMENT, &quot;Diagnose supplied exponential terms at higher precision&quot;);</span>
+
+    private final SearchPhase phase;
+    private final String description;
+
+<span class="fc" id="L90">    SearchCapability(SearchPhase phase, String description) {</span>
+<span class="fc" id="L91">        this.phase = phase;</span>
+<span class="fc" id="L92">        this.description = description;</span>
+<span class="fc" id="L93">    }</span>
+
+<span class="fc" id="L95">    public SearchPhase phase() { return phase; }</span>
+<span class="fc" id="L96">    public String description() { return description; }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

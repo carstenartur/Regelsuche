@@ -72,207 +72,211 @@ final class NativeScalarDiagnostics {
 <span class="fc" id="L72">        var engine = new EqualitySaturation(rules);</span>
 <span class="fc" id="L73">        var parser = new ExpressionParser();</span>
 <span class="fc" id="L74">        var rows = report.putArray(&quot;rows&quot;);</span>
-<span class="fc bfc" id="L75" title="All 2 branches covered.">        for (var row : JSON.readTree(panel)) {</span>
-<span class="fc" id="L76">            var input = parser.parseTerm(row.required(&quot;source&quot;).asText());</span>
-<span class="fc" id="L77">            var target = parser.parseTerm(row.required(&quot;target&quot;).asText());</span>
-<span class="fc" id="L78">            var premises = new ArrayList&lt;Assumption&gt;();</span>
-<span class="fc bfc" id="L79" title="All 2 branches covered.">            for (JsonNode premise : row.required(&quot;assumptions&quot;)) {</span>
-<span class="fc" id="L80">                String text = premise.asText();</span>
-<span class="fc" id="L81">                premises.add(Assumption.nonZero(text.substring(0, text.length() - &quot; != 0&quot;.length())));</span>
-<span class="fc" id="L82">            }</span>
-<span class="fc" id="L83">            var context = ScalarExtractionProof.Context.create(rules, premises, revision);</span>
-<span class="fc" id="L84">            String id = row.required(&quot;id&quot;).asText();</span>
-<span class="fc bfc" id="L85" title="All 2 branches covered.">            for (var schedule : Schedule.values()) {</span>
-<span class="fc" id="L86">                var budget = NativeScalarComparison.budget(schedule);</span>
-<span class="fc" id="L87">                engine.saturateExactScalars(input, context, budget);</span>
-<span class="fc" id="L88">                var workRow = rows.addObject();</span>
-<span class="fc" id="L89">                var timeRow = rows.addObject();</span>
-<span class="fc" id="L90">                observe(workRow, id, input, target, context, budget, engine, allocationMeter, false);</span>
-<span class="fc" id="L91">                observe(timeRow, id, input, target, context, budget, engine, allocationMeter, true);</span>
-<span class="fc" id="L92">                recordFirstCheckedRounds(workRow, timeRow, input, target, context, budget, engine);</span>
-            }
-<span class="fc" id="L94">        }</span>
-<span class="fc" id="L95">        Files.createDirectories(output.toAbsolutePath().getParent());</span>
-<span class="fc" id="L96">        AtomicJsonFile.writeUtf8(output, report.toString() + &quot;\n&quot;);</span>
-<span class="fc" id="L97">    }</span>
+<span class="fc" id="L75">        var cases = JSON.readTree(panel);</span>
+<span class="fc" id="L76">        var timing = BenchmarkTiming.measure(BenchmarkTiming.Scope.CURRENT_THREAD, () -&gt; {</span>
+<span class="fc bfc" id="L77" title="All 2 branches covered.">            for (var row : cases) {</span>
+<span class="fc" id="L78">                var input = parser.parseTerm(row.required(&quot;source&quot;).asText());</span>
+<span class="fc" id="L79">                var target = parser.parseTerm(row.required(&quot;target&quot;).asText());</span>
+<span class="fc" id="L80">                var premises = new ArrayList&lt;Assumption&gt;();</span>
+<span class="fc bfc" id="L81" title="All 2 branches covered.">                for (JsonNode premise : row.required(&quot;assumptions&quot;)) {</span>
+<span class="fc" id="L82">                    String text = premise.asText();</span>
+<span class="fc" id="L83">                    premises.add(Assumption.nonZero(text.substring(0, text.length() - &quot; != 0&quot;.length())));</span>
+<span class="fc" id="L84">                }</span>
+<span class="fc" id="L85">                var context = ScalarExtractionProof.Context.create(rules, premises, revision);</span>
+<span class="fc" id="L86">                String id = row.required(&quot;id&quot;).asText();</span>
+<span class="fc bfc" id="L87" title="All 2 branches covered.">                for (var schedule : Schedule.values()) {</span>
+<span class="fc" id="L88">                    var budget = NativeScalarComparison.budget(schedule);</span>
+<span class="fc" id="L89">                    engine.saturateExactScalars(input, context, budget);</span>
+<span class="fc" id="L90">                    var workRow = rows.addObject();</span>
+<span class="fc" id="L91">                    var timeRow = rows.addObject();</span>
+<span class="fc" id="L92">                    observe(workRow, id, input, target, context, budget, engine, allocationMeter, false);</span>
+<span class="fc" id="L93">                    observe(timeRow, id, input, target, context, budget, engine, allocationMeter, true);</span>
+<span class="fc" id="L94">                    recordFirstCheckedRounds(workRow, timeRow, input, target, context, budget, engine);</span>
+                }
+<span class="fc" id="L96">            }</span>
+<span class="fc" id="L97">        });</span>
+<span class="fc" id="L98">        report.set(&quot;aggregateTiming&quot;, JSON.valueToTree(timing));</span>
+<span class="fc" id="L99">        Files.createDirectories(output.toAbsolutePath().getParent());</span>
+<span class="fc" id="L100">        AtomicJsonFile.writeUtf8(output, report.toString() + &quot;\n&quot;);</span>
+<span class="fc" id="L101">    }</span>
 
     private static void observe(ObjectNode row, String id, Expr input, Expr target,
             ScalarExtractionProof.Context context, Budget budget, EqualitySaturation engine,
             ThreadMXBean allocation, boolean fixedTime) {
-<span class="fc" id="L102">        long startBytes = allocatedBytes(allocation);</span>
-<span class="fc" id="L103">        long started = System.nanoTime();</span>
-<span class="fc" id="L104">        var observation = engine.observeExactScalars(input, context, budget);</span>
-<span class="fc" id="L105">        long elapsed = System.nanoTime() - started;</span>
-<span class="fc" id="L106">        long endBytes = allocatedBytes(allocation);</span>
-<span class="fc" id="L107">        var run = observation.result();</span>
-<span class="pc bpc" id="L108" title="1 of 4 branches missed.">        boolean withinBudget = !fixedTime || elapsed &lt;= TIME_LIMIT_NANOS;</span>
-<span class="fc" id="L109">        row.put(&quot;case&quot;, id)</span>
-<span class="fc" id="L110">                .put(&quot;schedule&quot;, budget.schedule().name())</span>
-<span class="fc bfc" id="L111" title="All 2 branches covered.">                .put(&quot;regime&quot;, fixedTime ? &quot;FIXED_TIME&quot; : &quot;FIXED_WORK&quot;)</span>
-<span class="fc" id="L112">                .put(&quot;contextHash&quot;, ScalarCertificateCodec.contextHash(context))</span>
-<span class="fc" id="L113">                .put(&quot;elapsedNanos&quot;, elapsed)</span>
-<span class="fc" id="L114">                .put(&quot;withinBudget&quot;, withinBudget)</span>
-<span class="fc" id="L115">                .put(&quot;rounds&quot;, run.rounds())</span>
-<span class="pc bpc" id="L116" title="1 of 2 branches missed.">                .put(&quot;terminal&quot;, withinBudget ? run.terminal() : &quot;TIME_BUDGET_INCONCLUSIVE&quot;);</span>
-<span class="fc" id="L117">        row.set(&quot;budget&quot;, JSON.valueToTree(budget));</span>
-<span class="pc bpc" id="L118" title="2 of 4 branches missed.">        if (startBytes &lt; 0 || endBytes &lt; startBytes) {</span>
-<span class="nc" id="L119">            row.putNull(&quot;threadAllocatedBytes&quot;);</span>
+<span class="fc" id="L106">        long startBytes = allocatedBytes(allocation);</span>
+<span class="fc" id="L107">        long started = System.nanoTime();</span>
+<span class="fc" id="L108">        var observation = engine.observeExactScalars(input, context, budget);</span>
+<span class="fc" id="L109">        long elapsed = System.nanoTime() - started;</span>
+<span class="fc" id="L110">        long endBytes = allocatedBytes(allocation);</span>
+<span class="fc" id="L111">        var run = observation.result();</span>
+<span class="pc bpc" id="L112" title="1 of 4 branches missed.">        boolean withinBudget = !fixedTime || elapsed &lt;= TIME_LIMIT_NANOS;</span>
+<span class="fc" id="L113">        row.put(&quot;case&quot;, id)</span>
+<span class="fc" id="L114">                .put(&quot;schedule&quot;, budget.schedule().name())</span>
+<span class="fc bfc" id="L115" title="All 2 branches covered.">                .put(&quot;regime&quot;, fixedTime ? &quot;FIXED_TIME&quot; : &quot;FIXED_WORK&quot;)</span>
+<span class="fc" id="L116">                .put(&quot;contextHash&quot;, ScalarCertificateCodec.contextHash(context))</span>
+<span class="fc" id="L117">                .put(&quot;elapsedNanos&quot;, elapsed)</span>
+<span class="fc" id="L118">                .put(&quot;withinBudget&quot;, withinBudget)</span>
+<span class="fc" id="L119">                .put(&quot;rounds&quot;, run.rounds())</span>
+<span class="pc bpc" id="L120" title="1 of 2 branches missed.">                .put(&quot;terminal&quot;, withinBudget ? run.terminal() : &quot;TIME_BUDGET_INCONCLUSIVE&quot;);</span>
+<span class="fc" id="L121">        row.set(&quot;budget&quot;, JSON.valueToTree(budget));</span>
+<span class="pc bpc" id="L122" title="2 of 4 branches missed.">        if (startBytes &lt; 0 || endBytes &lt; startBytes) {</span>
+<span class="nc" id="L123">            row.putNull(&quot;threadAllocatedBytes&quot;);</span>
         } else {
-<span class="fc" id="L121">            row.put(&quot;threadAllocatedBytes&quot;, endBytes - startBytes);</span>
+<span class="fc" id="L125">            row.put(&quot;threadAllocatedBytes&quot;, endBytes - startBytes);</span>
         }
-<span class="fc" id="L123">        var graph = row.putObject(&quot;graph&quot;).put(&quot;nodeCount&quot;, run.graphNodes()).put(&quot;classCount&quot;, run.analyses().size());</span>
-<span class="fc" id="L124">        graph.set(&quot;nodesByKind&quot;, JSON.valueToTree(observation.nodesByKind()));</span>
-<span class="fc" id="L125">        graph.set(&quot;classesContainingKind&quot;, JSON.valueToTree(observation.classesContainingKind()));</span>
-<span class="fc" id="L126">        var ac = acOccurrences(input, null);</span>
-<span class="fc" id="L127">        var compression = row.putObject(&quot;inputAcCompression&quot;)</span>
-<span class="fc" id="L128">                .put(&quot;binaryOperatorOccurrences&quot;, ac.binary())</span>
-<span class="fc" id="L129">                .put(&quot;flattenedOperatorOccurrences&quot;, ac.flattened());</span>
-<span class="pc bpc" id="L130" title="1 of 2 branches missed.">        if (ac.flattened() == 0) {</span>
-<span class="nc" id="L131">            compression.putNull(&quot;ratio&quot;);</span>
+<span class="fc" id="L127">        var graph = row.putObject(&quot;graph&quot;).put(&quot;nodeCount&quot;, run.graphNodes()).put(&quot;classCount&quot;, run.analyses().size());</span>
+<span class="fc" id="L128">        graph.set(&quot;nodesByKind&quot;, JSON.valueToTree(observation.nodesByKind()));</span>
+<span class="fc" id="L129">        graph.set(&quot;classesContainingKind&quot;, JSON.valueToTree(observation.classesContainingKind()));</span>
+<span class="fc" id="L130">        var ac = acOccurrences(input, null);</span>
+<span class="fc" id="L131">        var compression = row.putObject(&quot;inputAcCompression&quot;)</span>
+<span class="fc" id="L132">                .put(&quot;binaryOperatorOccurrences&quot;, ac.binary())</span>
+<span class="fc" id="L133">                .put(&quot;flattenedOperatorOccurrences&quot;, ac.flattened());</span>
+<span class="pc bpc" id="L134" title="1 of 2 branches missed.">        if (ac.flattened() == 0) {</span>
+<span class="nc" id="L135">            compression.putNull(&quot;ratio&quot;);</span>
         } else {
-<span class="fc" id="L133">            compression.put(&quot;ratio&quot;, (double) ac.binary() / ac.flattened());</span>
+<span class="fc" id="L137">            compression.put(&quot;ratio&quot;, (double) ac.binary() / ac.flattened());</span>
         }
-<span class="fc" id="L135">        row.set(&quot;ruleLedger&quot;, JSON.valueToTree(run.ledger()));</span>
-<span class="fc" id="L136">        row.set(&quot;guards&quot;, JSON.valueToTree(run.guards().stream()</span>
-<span class="fc" id="L137">                .map(guard -&gt; JSON.createObjectNode().put(&quot;rule&quot;, guard.rule())</span>
-<span class="fc" id="L138">                        .put(&quot;factor&quot;, ExpressionFormatter.format(guard.factor()))</span>
-<span class="fc" id="L139">                        .put(&quot;truth&quot;, guard.result()).put(&quot;applied&quot;, guard.applied())).toList()));</span>
-<span class="fc" id="L140">        long replay = proofs(row, input, context, run);</span>
-<span class="fc" id="L141">        var work = run.ledger().values();</span>
-<span class="fc" id="L142">        long matching = work.stream().mapToLong(RuleWork::fuelSpent).sum();</span>
-<span class="fc" id="L143">        logWork(row, observation.producerStages(), work, matching, run.analysisEvaluations(), replay);</span>
-<span class="pc bpc" id="L144" title="1 of 2 branches missed.">        if (withinBudget) {</span>
-<span class="fc" id="L145">            row.put(&quot;reached&quot;, reached(run, target));</span>
+<span class="fc" id="L139">        row.set(&quot;ruleLedger&quot;, JSON.valueToTree(run.ledger()));</span>
+<span class="fc" id="L140">        row.set(&quot;guards&quot;, JSON.valueToTree(run.guards().stream()</span>
+<span class="fc" id="L141">                .map(guard -&gt; JSON.createObjectNode().put(&quot;rule&quot;, guard.rule())</span>
+<span class="fc" id="L142">                        .put(&quot;factor&quot;, ExpressionFormatter.format(guard.factor()))</span>
+<span class="fc" id="L143">                        .put(&quot;truth&quot;, guard.result()).put(&quot;applied&quot;, guard.applied())).toList()));</span>
+<span class="fc" id="L144">        long replay = proofs(row, input, context, run);</span>
+<span class="fc" id="L145">        var work = run.ledger().values();</span>
+<span class="fc" id="L146">        long matching = work.stream().mapToLong(RuleWork::fuelSpent).sum();</span>
+<span class="fc" id="L147">        logWork(row, observation.producerStages(), work, matching, run.analysisEvaluations(), replay);</span>
+<span class="pc bpc" id="L148" title="1 of 2 branches missed.">        if (withinBudget) {</span>
+<span class="fc" id="L149">            row.put(&quot;reached&quot;, reached(run, target));</span>
         } else {
-<span class="nc" id="L147">            row.putNull(&quot;reached&quot;);</span>
+<span class="nc" id="L151">            row.putNull(&quot;reached&quot;);</span>
         }
-<span class="fc" id="L149">    }</span>
+<span class="fc" id="L153">    }</span>
 
     private static void logWork(ObjectNode row, Map&lt;String,Long&gt; stages, Collection&lt;RuleWork&gt; work,
             long matching, long analysis, long replay) {
-<span class="fc" id="L153">        var workReport = row.putObject(&quot;work&quot;)</span>
-<span class="fc" id="L154">                .put(&quot;matchedRuleApplications&quot;, work.stream().mapToLong(RuleWork::matches).sum())</span>
-<span class="fc" id="L155">                .put(&quot;ruleMerges&quot;, work.stream().mapToLong(RuleWork::unions).sum())</span>
-<span class="fc" id="L156">                .put(&quot;matchingFuel&quot;, matching)</span>
-<span class="fc" id="L157">                .put(&quot;analysisEvaluations&quot;, analysis)</span>
-<span class="fc" id="L158">                .put(&quot;proofReplayWork&quot;, replay)</span>
-<span class="fc" id="L159">                .put(&quot;totalMechanicalUnits&quot;, matching + analysis + stages.values().stream().mapToLong(Long::longValue).sum());</span>
-<span class="fc" id="L160">        workReport.set(&quot;producerStages&quot;, JSON.valueToTree(new TreeMap&lt;&gt;(stages)));</span>
-<span class="fc" id="L161">    }</span>
+<span class="fc" id="L157">        var workReport = row.putObject(&quot;work&quot;)</span>
+<span class="fc" id="L158">                .put(&quot;matchedRuleApplications&quot;, work.stream().mapToLong(RuleWork::matches).sum())</span>
+<span class="fc" id="L159">                .put(&quot;ruleMerges&quot;, work.stream().mapToLong(RuleWork::unions).sum())</span>
+<span class="fc" id="L160">                .put(&quot;matchingFuel&quot;, matching)</span>
+<span class="fc" id="L161">                .put(&quot;analysisEvaluations&quot;, analysis)</span>
+<span class="fc" id="L162">                .put(&quot;proofReplayWork&quot;, replay)</span>
+<span class="fc" id="L163">                .put(&quot;totalMechanicalUnits&quot;, matching + analysis + stages.values().stream().mapToLong(Long::longValue).sum());</span>
+<span class="fc" id="L164">        workReport.set(&quot;producerStages&quot;, JSON.valueToTree(new TreeMap&lt;&gt;(stages)));</span>
+<span class="fc" id="L165">    }</span>
 
     private static void recordFirstCheckedRounds(ObjectNode workRow, ObjectNode timeRow, Expr input, Expr target,
             ScalarExtractionProof.Context context, Budget budget, EqualitySaturation engine) {
-<span class="fc" id="L165">        int terminalRound = workRow.required(&quot;rounds&quot;).asInt();</span>
-<span class="fc" id="L166">        int firstWorkRound = 0;</span>
-<span class="fc" id="L167">        int firstTimedRound = 0;</span>
-<span class="pc bpc" id="L168" title="3 of 6 branches missed.">        for (int round = 1; round &lt; terminalRound &amp;&amp; (firstWorkRound == 0 || firstTimedRound == 0); round++) {</span>
-<span class="fc" id="L169">            var prefixBudget = new Budget(round, budget.nodes(), budget.perRuleFuel(), budget.schedule());</span>
-<span class="fc" id="L170">            long started = System.nanoTime();</span>
-<span class="fc" id="L171">            var prefix = engine.observeExactScalars(input, context, prefixBudget).result();</span>
-<span class="fc" id="L172">            long elapsed = System.nanoTime() - started;</span>
-<span class="pc bpc" id="L173" title="1 of 2 branches missed.">            if (reached(prefix, target)) {</span>
-<span class="pc bpc" id="L174" title="1 of 2 branches missed.">                if (firstWorkRound == 0) {</span>
-<span class="fc" id="L175">                    firstWorkRound = round;</span>
+<span class="fc" id="L169">        int terminalRound = workRow.required(&quot;rounds&quot;).asInt();</span>
+<span class="fc" id="L170">        int firstWorkRound = 0;</span>
+<span class="fc" id="L171">        int firstTimedRound = 0;</span>
+<span class="pc bpc" id="L172" title="3 of 6 branches missed.">        for (int round = 1; round &lt; terminalRound &amp;&amp; (firstWorkRound == 0 || firstTimedRound == 0); round++) {</span>
+<span class="fc" id="L173">            var prefixBudget = new Budget(round, budget.nodes(), budget.perRuleFuel(), budget.schedule());</span>
+<span class="fc" id="L174">            long started = System.nanoTime();</span>
+<span class="fc" id="L175">            var prefix = engine.observeExactScalars(input, context, prefixBudget).result();</span>
+<span class="fc" id="L176">            long elapsed = System.nanoTime() - started;</span>
+<span class="pc bpc" id="L177" title="1 of 2 branches missed.">            if (reached(prefix, target)) {</span>
+<span class="pc bpc" id="L178" title="1 of 2 branches missed.">                if (firstWorkRound == 0) {</span>
+<span class="fc" id="L179">                    firstWorkRound = round;</span>
                 }
-<span class="pc bpc" id="L177" title="2 of 4 branches missed.">                if (firstTimedRound == 0 &amp;&amp; elapsed &lt;= TIME_LIMIT_NANOS) {</span>
-<span class="fc" id="L178">                    firstTimedRound = round;</span>
+<span class="pc bpc" id="L181" title="2 of 4 branches missed.">                if (firstTimedRound == 0 &amp;&amp; elapsed &lt;= TIME_LIMIT_NANOS) {</span>
+<span class="fc" id="L182">                    firstTimedRound = round;</span>
                 }
             }
         }
-<span class="fc" id="L182">        putFirstRound(workRow, firstWorkRound);</span>
-<span class="fc" id="L183">        putFirstRound(timeRow, firstTimedRound);</span>
-<span class="fc" id="L184">    }</span>
+<span class="fc" id="L186">        putFirstRound(workRow, firstWorkRound);</span>
+<span class="fc" id="L187">        putFirstRound(timeRow, firstTimedRound);</span>
+<span class="fc" id="L188">    }</span>
 
     private static void putFirstRound(ObjectNode row, int prefixRound) {
-<span class="fc bfc" id="L187" title="All 2 branches covered.">        if (prefixRound &gt; 0) {</span>
-<span class="fc" id="L188">            row.put(&quot;firstCheckedRound&quot;, prefixRound);</span>
-<span class="pc bpc" id="L189" title="1 of 2 branches missed.">        } else if (row.required(&quot;reached&quot;).asBoolean()) {</span>
-<span class="nc" id="L190">            row.put(&quot;firstCheckedRound&quot;, row.required(&quot;rounds&quot;).asInt());</span>
+<span class="fc bfc" id="L191" title="All 2 branches covered.">        if (prefixRound &gt; 0) {</span>
+<span class="fc" id="L192">            row.put(&quot;firstCheckedRound&quot;, prefixRound);</span>
+<span class="pc bpc" id="L193" title="1 of 2 branches missed.">        } else if (row.required(&quot;reached&quot;).asBoolean()) {</span>
+<span class="nc" id="L194">            row.put(&quot;firstCheckedRound&quot;, row.required(&quot;rounds&quot;).asInt());</span>
         } else {
-<span class="fc" id="L192">            row.putNull(&quot;firstCheckedRound&quot;);</span>
+<span class="fc" id="L196">            row.putNull(&quot;firstCheckedRound&quot;);</span>
         }
-<span class="fc" id="L194">    }</span>
+<span class="fc" id="L198">    }</span>
 
     private static boolean reached(Result run, Expr target) {
-<span class="fc" id="L197">        var chosen = run.extractions().getFirst();</span>
-<span class="pc bpc" id="L198" title="1 of 2 branches missed.">        if (chosen.proof().isEmpty()) {</span>
-<span class="nc" id="L199">            return false;</span>
+<span class="fc" id="L201">        var chosen = run.extractions().getFirst();</span>
+<span class="pc bpc" id="L202" title="1 of 2 branches missed.">        if (chosen.proof().isEmpty()) {</span>
+<span class="nc" id="L203">            return false;</span>
         }
-<span class="fc" id="L201">        try (var arena = new ExprValueArena(4096)) {</span>
-<span class="fc bfc" id="L202" title="All 2 branches covered.">            return arena.intern(target) == arena.intern(chosen.expression());</span>
+<span class="fc" id="L205">        try (var arena = new ExprValueArena(4096)) {</span>
+<span class="fc bfc" id="L206" title="All 2 branches covered.">            return arena.intern(target) == arena.intern(chosen.expression());</span>
         }
     }
 
     private static long proofs(ObjectNode row, Expr input, ScalarExtractionProof.Context context,
             Result run) {
-<span class="fc" id="L208">        var extractions = row.putArray(&quot;extractions&quot;);</span>
-<span class="fc" id="L209">        long total = 0;</span>
-<span class="fc bfc" id="L210" title="All 2 branches covered.">        for (var extraction : run.extractions()) {</span>
-<span class="fc" id="L211">            var entry = extractions.addObject().put(&quot;objective&quot;, extraction.objective())</span>
-<span class="fc" id="L212">                    .put(&quot;authorized&quot;, ExpressionFormatter.format(extraction.expression()))</span>
-<span class="fc" id="L213">                    .put(&quot;status&quot;, extraction.status())</span>
-<span class="fc" id="L214">                    .put(&quot;proofSteps&quot;, extraction.proofSteps());</span>
-<span class="pc bpc" id="L215" title="1 of 2 branches missed.">            if (extraction.proof().isEmpty()) {</span>
-<span class="nc" id="L216">                entry.putNull(&quot;proofPremiseEdges&quot;).putNull(&quot;proofDepth&quot;)</span>
-<span class="nc" id="L217">                        .putNull(&quot;termNodes&quot;).putNull(&quot;termEdges&quot;).putNull(&quot;detachedReplayWork&quot;);</span>
-<span class="nc" id="L218">                continue;</span>
+<span class="fc" id="L212">        var extractions = row.putArray(&quot;extractions&quot;);</span>
+<span class="fc" id="L213">        long total = 0;</span>
+<span class="fc bfc" id="L214" title="All 2 branches covered.">        for (var extraction : run.extractions()) {</span>
+<span class="fc" id="L215">            var entry = extractions.addObject().put(&quot;objective&quot;, extraction.objective())</span>
+<span class="fc" id="L216">                    .put(&quot;authorized&quot;, ExpressionFormatter.format(extraction.expression()))</span>
+<span class="fc" id="L217">                    .put(&quot;status&quot;, extraction.status())</span>
+<span class="fc" id="L218">                    .put(&quot;proofSteps&quot;, extraction.proofSteps());</span>
+<span class="pc bpc" id="L219" title="1 of 2 branches missed.">            if (extraction.proof().isEmpty()) {</span>
+<span class="nc" id="L220">                entry.putNull(&quot;proofPremiseEdges&quot;).putNull(&quot;proofDepth&quot;)</span>
+<span class="nc" id="L221">                        .putNull(&quot;termNodes&quot;).putNull(&quot;termEdges&quot;).putNull(&quot;detachedReplayWork&quot;);</span>
+<span class="nc" id="L222">                continue;</span>
             }
-<span class="fc" id="L220">            var proof = extraction.proof().orElseThrow();</span>
-<span class="fc" id="L221">            var dag = proof.dag();</span>
-<span class="fc" id="L222">            long replay = ScalarExtractionProof.detachedReplayWork(input, extraction.expression(),</span>
-<span class="fc" id="L223">                    context, proof, ProofLimits.defaults()).orElseThrow();</span>
-<span class="fc" id="L224">            total += replay;</span>
-<span class="fc" id="L225">            entry.put(&quot;proofPremiseEdges&quot;, dag.steps().stream().mapToLong(step -&gt; premises(step).count()).sum())</span>
-<span class="fc" id="L226">                    .put(&quot;proofDepth&quot;, proofDepth(dag))</span>
-<span class="fc" id="L227">                    .put(&quot;termNodes&quot;, dag.terms().size())</span>
-<span class="fc" id="L228">                    .put(&quot;termEdges&quot;, dag.terms().stream().mapToInt(term -&gt; term.children().size()).sum())</span>
-<span class="fc" id="L229">                    .put(&quot;detachedReplayWork&quot;, replay);</span>
-<span class="fc" id="L230">        }</span>
-<span class="fc" id="L231">        return total;</span>
+<span class="fc" id="L224">            var proof = extraction.proof().orElseThrow();</span>
+<span class="fc" id="L225">            var dag = proof.dag();</span>
+<span class="fc" id="L226">            long replay = ScalarExtractionProof.detachedReplayWork(input, extraction.expression(),</span>
+<span class="fc" id="L227">                    context, proof, ProofLimits.defaults()).orElseThrow();</span>
+<span class="fc" id="L228">            total += replay;</span>
+<span class="fc" id="L229">            entry.put(&quot;proofPremiseEdges&quot;, dag.steps().stream().mapToLong(step -&gt; premises(step).count()).sum())</span>
+<span class="fc" id="L230">                    .put(&quot;proofDepth&quot;, proofDepth(dag))</span>
+<span class="fc" id="L231">                    .put(&quot;termNodes&quot;, dag.terms().size())</span>
+<span class="fc" id="L232">                    .put(&quot;termEdges&quot;, dag.terms().stream().mapToInt(term -&gt; term.children().size()).sum())</span>
+<span class="fc" id="L233">                    .put(&quot;detachedReplayWork&quot;, replay);</span>
+<span class="fc" id="L234">        }</span>
+<span class="fc" id="L235">        return total;</span>
     }
 
     private static int proofDepth(ExtractionCertificate dag) {
-<span class="fc" id="L235">        var depths = new int[dag.steps().size()];</span>
-<span class="fc bfc" id="L236" title="All 2 branches covered.">        for (int i = 0; i &lt; depths.length; i++) {</span>
-<span class="fc" id="L237">            depths[i] = 1 + premises(dag.steps().get(i)).map(parent -&gt; depths[parent]).max().orElse(0);</span>
+<span class="fc" id="L239">        var depths = new int[dag.steps().size()];</span>
+<span class="fc bfc" id="L240" title="All 2 branches covered.">        for (int i = 0; i &lt; depths.length; i++) {</span>
+<span class="fc" id="L241">            depths[i] = 1 + premises(dag.steps().get(i)).map(parent -&gt; depths[parent]).max().orElse(0);</span>
         }
-<span class="fc" id="L239">        return depths[dag.conclusion()];</span>
+<span class="fc" id="L243">        return depths[dag.conclusion()];</span>
     }
 
     private static IntStream premises(ExtractionCertificate.Step step) {
-<span class="fc bfc" id="L243" title="All 5 branches covered.">        return switch (step) {</span>
-<span class="fc" id="L244">            case ExtractionCertificate.Symmetry symmetry -&gt; IntStream.of(symmetry.premise());</span>
-<span class="fc" id="L245">            case ExtractionCertificate.Transitivity transitivity -&gt; IntStream.of(transitivity.first(), transitivity.second());</span>
-<span class="fc" id="L246">            case ExtractionCertificate.Congruence congruence -&gt; congruence.childProofs().stream().mapToInt(Integer::intValue);</span>
-<span class="fc" id="L247">            case ExtractionCertificate.Reflexivity ignored -&gt; IntStream.empty();</span>
-<span class="fc" id="L248">            case ExtractionCertificate.PatternInstance ignored -&gt; IntStream.empty();</span>
+<span class="fc bfc" id="L247" title="All 5 branches covered.">        return switch (step) {</span>
+<span class="fc" id="L248">            case ExtractionCertificate.Symmetry symmetry -&gt; IntStream.of(symmetry.premise());</span>
+<span class="fc" id="L249">            case ExtractionCertificate.Transitivity transitivity -&gt; IntStream.of(transitivity.first(), transitivity.second());</span>
+<span class="fc" id="L250">            case ExtractionCertificate.Congruence congruence -&gt; congruence.childProofs().stream().mapToInt(Integer::intValue);</span>
+<span class="fc" id="L251">            case ExtractionCertificate.Reflexivity ignored -&gt; IntStream.empty();</span>
+<span class="fc" id="L252">            case ExtractionCertificate.PatternInstance ignored -&gt; IntStream.empty();</span>
         };
     }
 
-<span class="fc" id="L252">    private record AcOccurrences(int binary, int flattened) {</span>
+<span class="fc" id="L256">    private record AcOccurrences(int binary, int flattened) {</span>
         AcOccurrences plus(AcOccurrences other) {
-<span class="fc" id="L254">            return new AcOccurrences(binary + other.binary, flattened + other.flattened);</span>
+<span class="fc" id="L258">            return new AcOccurrences(binary + other.binary, flattened + other.flattened);</span>
         }
     }
 
     private static AcOccurrences acOccurrences(Expr expression, BinaryOperator parent) {
-<span class="fc bfc" id="L259" title="All 2 branches covered.">        if (expression instanceof BinaryExpr binary) {</span>
-<span class="fc" id="L260">            var operator = binary.operator();</span>
-<span class="fc bfc" id="L261" title="All 4 branches covered.">            boolean ac = operator == BinaryOperator.ADD || operator == BinaryOperator.MUL;</span>
-<span class="fc" id="L262">            var children = acOccurrences(binary.left(), operator).plus(acOccurrences(binary.right(), operator));</span>
-<span class="pc bpc" id="L263" title="1 of 6 branches missed.">            return children.plus(new AcOccurrences(ac ? 1 : 0, ac &amp;&amp; operator != parent ? 1 : 0));</span>
+<span class="fc bfc" id="L263" title="All 2 branches covered.">        if (expression instanceof BinaryExpr binary) {</span>
+<span class="fc" id="L264">            var operator = binary.operator();</span>
+<span class="fc bfc" id="L265" title="All 4 branches covered.">            boolean ac = operator == BinaryOperator.ADD || operator == BinaryOperator.MUL;</span>
+<span class="fc" id="L266">            var children = acOccurrences(binary.left(), operator).plus(acOccurrences(binary.right(), operator));</span>
+<span class="pc bpc" id="L267" title="1 of 6 branches missed.">            return children.plus(new AcOccurrences(ac ? 1 : 0, ac &amp;&amp; operator != parent ? 1 : 0));</span>
         }
-<span class="fc" id="L265">        var occurrences = new AcOccurrences(0, 0);</span>
-<span class="pc bpc" id="L266" title="1 of 2 branches missed.">        if (expression instanceof FunctionExpr function) {</span>
-<span class="nc bnc" id="L267" title="All 2 branches missed.">            for (Expr argument : function.arguments()) {</span>
-<span class="nc" id="L268">                occurrences = occurrences.plus(acOccurrences(argument, null));</span>
-<span class="nc" id="L269">            }</span>
+<span class="fc" id="L269">        var occurrences = new AcOccurrences(0, 0);</span>
+<span class="pc bpc" id="L270" title="1 of 2 branches missed.">        if (expression instanceof FunctionExpr function) {</span>
+<span class="nc bnc" id="L271" title="All 2 branches missed.">            for (Expr argument : function.arguments()) {</span>
+<span class="nc" id="L272">                occurrences = occurrences.plus(acOccurrences(argument, null));</span>
+<span class="nc" id="L273">            }</span>
         }
-<span class="fc" id="L271">        return occurrences;</span>
+<span class="fc" id="L275">        return occurrences;</span>
     }
 
     private static long allocatedBytes(ThreadMXBean allocation) {
-<span class="pc bpc" id="L275" title="1 of 2 branches missed.">        return allocation == null ? -1 : allocation.getThreadAllocatedBytes(Thread.currentThread().threadId());</span>
+<span class="pc bpc" id="L279" title="1 of 2 branches missed.">        return allocation == null ? -1 : allocation.getThreadAllocatedBytes(Thread.currentThread().threadId());</span>
     }
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

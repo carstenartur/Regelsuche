@@ -1,0 +1,223 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../../jacoco-resources/report.gif" type="image/gif"/><title>InverseResidual.java</title><link rel="stylesheet" href="../../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../../index.html" class="el_report">Regelsuche Coverage</a> &gt; <a href="../index.html" class="el_bundle">regelsuche-math-algorithms</a> &gt; <a href="index.source.html" class="el_package">de.regelsuche.math.algorithms.scientific</a> &gt; <span class="el_source">InverseResidual.java</span></div><h1>InverseResidual.java</h1><pre class="source lang-java linenums">package de.regelsuche.math.algorithms.scientific;
+
+import static de.regelsuche.math.algorithms.scientific.ScientificFormula.input;
+import static de.regelsuche.math.algorithms.scientific.ScientificFormula.literal;
+
+import de.regelsuche.ast.Expr;
+import de.regelsuche.ast.VariableExpr;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Optional;
+
+/**
+ * Search the inverse additive residual for a sparse denominator containing an
+ * omitted axis z. With r = y - original, test D = f (a + b/t) / r where
+ * D = z^p g + w. The small dictionary reuses existing subexpressions f and g.
+ * Solve r D / f instead of explicitly dividing by a possibly tiny residual.
+ * Also test the direct product r = a z^p g before attempting inversion.
+ * Two fitting observations propose small integers, the remaining fitting rows
+ * must agree, then the untouched fifth rows can only veto the proposal.
+ */
+final class InverseResidual {
+    private static final int MAX_FACTORS = 8;
+    private static final int MAX_COLUMNS = 8;
+
+    private final ScientificFormula original;
+    private final double[][] x;
+    private final double[] y;
+    private final int used;
+    private final Point u;
+    private final Point v;
+    private final List&lt;Factor&gt; factors;
+    private final EquationSearchDeadline deadline;
+    private ScientificFormula match;
+
+    private InverseResidual(ScientificFormula original, double[][] x, double[] y, int used,
+<span class="fc" id="L36">                            Point u, Point v, List&lt;Factor&gt; factors, EquationSearchDeadline deadline) {</span>
+<span class="fc" id="L37">        this.original = original;</span>
+<span class="fc" id="L38">        this.x = x;</span>
+<span class="fc" id="L39">        this.y = y;</span>
+<span class="fc" id="L40">        this.used = used;</span>
+<span class="fc" id="L41">        this.u = u;</span>
+<span class="fc" id="L42">        this.v = v;</span>
+<span class="fc" id="L43">        this.factors = factors;</span>
+<span class="fc" id="L44">        this.deadline = deadline;</span>
+<span class="fc" id="L45">    }</span>
+
+<span class="fc" id="L47">    private record Point(double[] row, double residual) {}</span>
+<span class="fc" id="L48">    private record Factor(ScientificFormula model, double first, double second) {}</span>
+
+    static Optional&lt;ScientificFormula&gt; propose(ScientificFormula original, double[][] x, double[] y,
+                                               EquationSearchDeadline deadline) {
+<span class="pc bpc" id="L52" title="4 of 10 branches missed.">        if (deadline.stopRequested() || x.length &lt; 15 || x.length != y.length || x[0].length &lt; 2</span>
+<span class="pc bpc" id="L53" title="1 of 2 branches missed.">                || x[0].length &gt; MAX_COLUMNS || original.portableTree().isEmpty()</span>
+<span class="pc bpc" id="L54" title="1 of 2 branches missed.">                || original.operationCount() &gt; 32) return Optional.empty();</span>
+<span class="fc" id="L55">        int width = x[0].length;</span>
+<span class="fc" id="L56">        List&lt;Expr&gt; nodes = FormulaTreeOps.subtrees(original.tree());</span>
+<span class="fc" id="L57">        int used = usedColumns(nodes);</span>
+<span class="pc bpc" id="L58" title="2 of 4 branches missed.">        if (used == 0 || Integer.bitCount(used) == width) return Optional.empty();</span>
+<span class="fc" id="L59">        var first = anchor(original, x, y, 0, deadline);</span>
+<span class="fc" id="L60">        var second = anchor(original, x, y, x.length / 2, deadline);</span>
+<span class="pc bpc" id="L61" title="2 of 6 branches missed.">        if (first == null || second == null || first.row == second.row) return Optional.empty();</span>
+<span class="fc" id="L62">        var factors = collectFactors(nodes, width, first, second, deadline);</span>
+<span class="pc bpc" id="L63" title="1 of 2 branches missed.">        if (factors.isEmpty()) return Optional.empty();</span>
+<span class="fc" id="L64">        var search = new InverseResidual(original, x, y, used, first, second, factors, deadline);</span>
+<span class="fc" id="L65">        return search.searchMissingInputs(width);</span>
+    }
+
+    private static int usedColumns(List&lt;Expr&gt; nodes) {
+<span class="fc" id="L69">        int used = 0;</span>
+<span class="fc bfc" id="L70" title="All 2 branches covered.">        for (var node : nodes) {</span>
+<span class="fc bfc" id="L71" title="All 2 branches covered.">            if (node instanceof VariableExpr v) used |= 1 &lt;&lt; Integer.parseInt(v.name().substring(1));</span>
+<span class="fc" id="L72">        }</span>
+<span class="fc" id="L73">        return used;</span>
+    }
+
+    /** The unit factor comes first. Discard the whole list if the search is cancelled. */
+    private static List&lt;Factor&gt; collectFactors(List&lt;Expr&gt; nodes, int width, Point first, Point second,
+                                               EquationSearchDeadline deadline) {
+<span class="fc" id="L79">        var factors = new ArrayList&lt;Factor&gt;();</span>
+<span class="fc" id="L80">        factors.add(new Factor(literal(1), 1, 1));</span>
+<span class="fc bfc" id="L81" title="All 2 branches covered.">        for (var node : nodes) {</span>
+<span class="pc bpc" id="L82" title="1 of 2 branches missed.">            if (deadline.stopRequested()) return List.of();</span>
+<span class="pc bpc" id="L83" title="1 of 2 branches missed.">            if (FormulaTreeOps.literal(node)) continue;</span>
+<span class="fc" id="L84">            var model = ScientificFormula.fromPortableTree(node, width);</span>
+<span class="fc" id="L85">            double a = model.applyAsDouble(first.row), b = model.applyAsDouble(second.row);</span>
+<span class="pc bpc" id="L86" title="3 of 6 branches missed.">            if (a != b &amp;&amp; Double.isFinite(a) &amp;&amp; Double.isFinite(b)) factors.add(new Factor(model, a, b));</span>
+<span class="pc bpc" id="L87" title="1 of 2 branches missed.">            if (factors.size() == MAX_FACTORS) break;</span>
+<span class="fc" id="L88">        }</span>
+<span class="fc" id="L89">        return factors;</span>
+    }
+
+    private Optional&lt;ScientificFormula&gt; searchMissingInputs(int width) {
+<span class="fc bfc" id="L93" title="All 2 branches covered.">        for (int z = 0; z &lt; width; z++) {</span>
+<span class="fc bfc" id="L94" title="All 4 branches covered.">            if ((used &amp; (1 &lt;&lt; z)) != 0 || Math.abs(u.row[z]) == Math.abs(v.row[z])) continue;</span>
+<span class="fc" id="L95">            var candidate = fit(z);</span>
+<span class="fc bfc" id="L96" title="All 2 branches covered.">            if (candidate != null) {</span>
+<span class="fc bfc" id="L97" title="All 2 branches covered.">                if (accurate(original, candidate, x, y, z, true, deadline)) return Optional.of(candidate);</span>
+<span class="fc" id="L98">                return Optional.empty();</span>
+            }
+<span class="pc bpc" id="L100" title="1 of 2 branches missed.">            if (deadline.stopRequested()) return Optional.empty();</span>
+        }
+<span class="fc" id="L102">        return Optional.empty();</span>
+    }
+
+    private static Point anchor(ScientificFormula original, double[][] x, double[] y, int start,
+                                EquationSearchDeadline deadline) {
+<span class="fc bfc" id="L107" title="All 2 branches covered.">        for (int i = start; i &lt; x.length; i++) {</span>
+<span class="fc bfc" id="L108" title="All 2 branches covered.">            if (i % 5 == 4) continue;</span>
+<span class="pc bpc" id="L109" title="1 of 4 branches missed.">            if (i % 8 == 0 &amp;&amp; deadline.stopRequested()) return null;</span>
+<span class="fc" id="L110">            double v = original.applyAsDouble(x[i]);</span>
+<span class="fc" id="L111">            double r = y[i] - v;</span>
+<span class="pc bpc" id="L112" title="1 of 4 branches missed.">            if (Double.isFinite(r) &amp;&amp; Math.abs(r) &gt; 65536 * Math.max(Math.ulp(y[i]), Math.ulp(v)))</span>
+<span class="fc" id="L113">                return new Point(x[i], r);</span>
+        }
+<span class="fc" id="L115">        return null;</span>
+    }
+
+    private ScientificFormula fit(int z) {
+<span class="fc" id="L119">        double powerU = 1, powerV = 1;</span>
+<span class="fc bfc" id="L120" title="All 2 branches covered.">        for (int power = 1; power &lt;= 3; power++) {</span>
+<span class="fc" id="L121">            powerU *= u.row[z];</span>
+<span class="fc" id="L122">            powerV *= v.row[z];</span>
+<span class="fc bfc" id="L123" title="All 2 branches covered.">            for (var g : factors) {</span>
+<span class="pc bpc" id="L124" title="1 of 2 branches missed.">                if (deadline.stopRequested()) return null;</span>
+<span class="fc bfc" id="L125" title="All 2 branches covered.">                if (directProduct(z, power, g, powerU, powerV)) return match;</span>
+<span class="fc bfc" id="L126" title="All 2 branches covered.">                if (searchFractions(z, power, g, powerU, powerV)) return match;</span>
+<span class="fc" id="L127">            }</span>
+        }
+<span class="fc" id="L129">        return null;</span>
+    }
+
+    private ScientificFormula product(int z, int power, Factor g) {
+<span class="fc bfc" id="L133" title="All 2 branches covered.">        var term = power == 1 ? input(z) : input(z).pow(literal(power));</span>
+<span class="fc bfc" id="L134" title="All 2 branches covered.">        return g == factors.getFirst() ? term : term.multiply(g.model);</span>
+    }
+
+    private boolean directProduct(int z, int power, Factor g, double powerU, double powerV) {
+<span class="fc" id="L138">        double ratio = u.residual / (powerU * g.first);</span>
+<span class="fc" id="L139">        double scale = Math.rint(ratio);</span>
+<span class="pc bpc" id="L140" title="1 of 6 branches missed.">        if (scale != 0 &amp;&amp; Math.abs(scale) &lt;= 8 &amp;&amp; Math.abs(ratio - scale) &lt;= 1e-4</span>
+<span class="pc bpc" id="L141" title="1 of 2 branches missed.">                &amp;&amp; Math.abs(v.residual / (powerV * g.second) - scale) &lt;= 1e-4) {</span>
+<span class="fc" id="L142">            var term = product(z, power, g);</span>
+<span class="pc bpc" id="L143" title="1 of 2 branches missed.">            if (scale != 1) term = literal(scale).multiply(term);</span>
+<span class="fc" id="L144">            return accept(original.add(term), z);</span>
+        }
+<span class="fc" id="L146">        return false;</span>
+    }
+
+    /** Stop on the first fitting match or an exhausted budget. Only a match sets the result. */
+    private boolean searchFractions(int z, int power, Factor g, double powerU, double powerV) {
+<span class="fc bfc" id="L151" title="All 2 branches covered.">        for (int w = -1; w &lt; u.row.length; w++) {</span>
+<span class="fc bfc" id="L152" title="All 4 branches covered.">            if (w &gt;= 0 &amp;&amp; (used &amp; (1 &lt;&lt; w)) == 0) continue;</span>
+<span class="fc bfc" id="L153" title="All 2 branches covered.">            double d1 = powerU * g.first + (w &lt; 0 ? 0 : u.row[w]);</span>
+<span class="fc bfc" id="L154" title="All 2 branches covered.">            double d2 = powerV * g.second + (w &lt; 0 ? 0 : v.row[w]);</span>
+<span class="fc bfc" id="L155" title="All 2 branches covered.">            for (var f : factors) {</span>
+<span class="fc" id="L156">                double h1 = u.residual * d1 / f.first;</span>
+<span class="fc" id="L157">                double h2 = v.residual * d2 / f.second;</span>
+<span class="fc bfc" id="L158" title="All 2 branches covered.">                if (searchCoefficients(z, power, g, w, f, h1, h2)) return true;</span>
+<span class="fc" id="L159">            }</span>
+        }
+<span class="fc" id="L161">        return false;</span>
+    }
+
+    private boolean searchCoefficients(int z, int power, Factor g, int w, Factor f, double h1, double h2) {
+<span class="fc bfc" id="L165" title="All 2 branches covered.">        for (int t = -1; t &lt; u.row.length; t++) {</span>
+<span class="fc bfc" id="L166" title="All 4 branches covered.">            if (t &gt;= 0 &amp;&amp; (used &amp; (1 &lt;&lt; t)) == 0) continue;</span>
+<span class="fc" id="L167">            var coefficients = solve(h1, h2, t);</span>
+<span class="fc bfc" id="L168" title="All 2 branches covered.">            if (coefficients == null) continue;</span>
+<span class="pc bpc" id="L169" title="1 of 2 branches missed.">            if (deadline.stopRequested()) return true;</span>
+<span class="fc" id="L170">            var denominator = product(z, power, g);</span>
+<span class="fc bfc" id="L171" title="All 2 branches covered.">            if (w &gt;= 0) denominator = denominator.add(input(w));</span>
+<span class="fc" id="L172">            var numerator = coefficients.numerator(t);</span>
+<span class="fc bfc" id="L173" title="All 2 branches covered.">            if (f != factors.getFirst()) numerator = f.model.multiply(numerator);</span>
+<span class="pc bpc" id="L174" title="1 of 2 branches missed.">            if (accept(original.add(numerator.divide(denominator)), z)) return true;</span>
+        }
+<span class="fc" id="L176">        return false;</span>
+    }
+
+<span class="fc" id="L179">    private record Coefficients(double a, double b) {</span>
+        ScientificFormula numerator(int t) {
+<span class="fc bfc" id="L181" title="All 2 branches covered.">            return t &lt; 0 ? literal(a) : literal(a).add(literal(b).divide(input(t)));</span>
+        }
+    }
+
+    /** Solve h = a + b/t at both anchors. A missing t means a constant numerator. */
+    private Coefficients solve(double h1, double h2, int t) {
+<span class="fc bfc" id="L187" title="All 2 branches covered.">        double b = t &lt; 0 ? 0 : Math.rint((h1 - h2) / (1 / u.row[t] - 1 / v.row[t]));</span>
+<span class="fc bfc" id="L188" title="All 6 branches covered.">        if (!(Math.abs(b) &lt;= 8) || (t &gt;= 0 &amp;&amp; b == 0)) return null;</span>
+<span class="fc bfc" id="L189" title="All 2 branches covered.">        double p = t &lt; 0 ? 0 : b / u.row[t];</span>
+<span class="fc bfc" id="L190" title="All 2 branches covered.">        double q = t &lt; 0 ? 0 : b / v.row[t];</span>
+<span class="fc" id="L191">        double a = Math.rint(h1 - p);</span>
+<span class="fc bfc" id="L192" title="All 6 branches covered.">        if (!(Math.abs(a) &lt;= 8) || (a == 0 &amp;&amp; b == 0)</span>
+<span class="fc bfc" id="L193" title="All 2 branches covered.">                || !(Math.abs(h1 - (a + p)) &lt;= 1e-4)</span>
+<span class="pc bpc" id="L194" title="1 of 2 branches missed.">                || !(Math.abs(h2 - (a + q)) &lt;= 1e-4)) return null;</span>
+<span class="fc" id="L195">        return new Coefficients(a, b);</span>
+    }
+
+    private boolean accept(ScientificFormula candidate, int z) {
+<span class="pc bpc" id="L199" title="1 of 2 branches missed.">        if (!accurate(original, candidate, x, y, z, false, deadline)) return false;</span>
+<span class="fc" id="L200">        match = candidate;</span>
+<span class="fc" id="L201">        return true;</span>
+    }
+
+    private static boolean accurate(ScientificFormula original, ScientificFormula candidate, double[][] x,
+                                    double[] y, int z, boolean check, EquationSearchDeadline deadline) {
+<span class="fc" id="L206">        int count = 0;</span>
+<span class="fc" id="L207">        double min = Double.POSITIVE_INFINITY, max = Double.NEGATIVE_INFINITY;</span>
+<span class="fc bfc" id="L208" title="All 2 branches covered.">        for (int i = 0; i &lt; y.length; i++) {</span>
+<span class="fc bfc" id="L209" title="All 4 branches covered.">            if ((i % 5 == 4) != check) continue;</span>
+<span class="pc bpc" id="L210" title="1 of 4 branches missed.">            if (i % 8 == 0 &amp;&amp; deadline.stopRequested()) return false;</span>
+<span class="fc" id="L211">            double before = original.applyAsDouble(x[i]), after = candidate.applyAsDouble(x[i]);</span>
+<span class="fc" id="L212">            double error = Math.abs(y[i] - after);</span>
+<span class="pc bpc" id="L213" title="1 of 4 branches missed.">            if (!Double.isFinite(before) || !(error &lt;= 32 * Math.ulp(y[i]))) return false;</span>
+<span class="pc bpc" id="L214" title="1 of 2 branches missed.">            if (Math.abs(y[i] - before) &gt; 65536 * Math.max(Math.ulp(y[i]), Math.ulp(before))) {</span>
+<span class="fc" id="L215">                min = Math.min(min, x[i][z]);</span>
+<span class="fc" id="L216">                max = Math.max(max, x[i][z]);</span>
+<span class="fc" id="L217">                count++;</span>
+            }
+        }
+<span class="pc bpc" id="L220" title="3 of 8 branches missed.">        return count &gt;= (check ? 3 : 8) &amp;&amp; min &lt; max &amp;&amp; !deadline.stopRequested();</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

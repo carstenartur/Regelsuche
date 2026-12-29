@@ -30,8 +30,10 @@ No `outcome`, baseline result, candidate-enabled result, candidate ID or macro I
 ## Verification
 
 ```bash
-./gradlew verifyDownstreamTaskStream
+mvn -B -ntp -Pfull,web-workbench-image,autopilot-container verify
 ```
+
+The Maven product profile uses the current application distribution and a full Git checkout. It writes the verified receipt to `regelsuche-quality-aggregate/target/reports/macro-protocols/downstream-task-stream.json`.
 
 The task generates the stream twice and requires byte-identical output. The independent verifier recomputes all rows from the frozen corpus, checks the receipt and baseline-inventory bindings and rejects:
 
