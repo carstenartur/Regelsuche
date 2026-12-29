@@ -42,3 +42,11 @@ Bei `syneq_1108` fehlt der gefundenen Formel `B = sin(x_1) + log(x_2)` die Varia
 ## Unabhängige Kontrolle
 
 Auf 128 zurückgehaltenen synthetischen Aufgaben aus acht Gruppen stieg die symbolische Trefferzahl bei individueller Zeitgrenze von 81 auf 104 und die numerische von 112 auf 125. Es gab keine Verluste. Von den 23 zusätzlichen symbolischen Treffern entfielen 15 auf fehlende Eingaben und acht auf Konstanten. 16 Aufrufe waren verspätet. Die Familien entsprechen den getesteten Verfahren. Die Übertragbarkeit auf beliebige unbekannte Aufgaben bleibt offen. Bei 96 gestörten Varianten aus der Kalibrierung gab es keine Ersetzung.
+
+## Zeitkontrolle nach der Aufteilung der Methode für inverse Residuen
+
+Die Messungen oben beziehen sich auf den [ersten Stand des PR](https://github.com/carstenartur/Regelsuche/commit/f46783096ff8decdbc961d41c77208502d0d9ed2). Nach der Aufteilung der verschachtelten Suche blieben unter der gemeinsamen Zeitgrenze alle 11.198 Entscheidungen einschließlich der Formeln identisch. Bei 471 simulierten Abbruchpunkten auf den zwölf untersuchten Aufgaben stimmten Kandidaten, Abbruchstatus und Anzahl der Zeitabfragen überein.
+
+Die erneute Messung mit den ursprünglichen individuellen CPU-Grenzen ergab 3.494, 3.494 und 3.491 symbolische ERBench-Treffer. In jeder Reihe kamen dieselben zwei Treffer hinzu. In Reihe 1 ging erneut `densities_9` verloren. Diesmal blieb `oeis_2149` in allen drei Reihen erhalten. Unter den 1.111 historischen Fehlern waren damit 35, 36 und 36 Treffer. Die numerische Wertung und alle 1.152 internen Blindaufgaben je Reihe blieben unverändert. Von den je 11.152 Aufrufen waren 486, 762 und 128 verspätet.
+
+Die Wiederholung auf den bereits ausgewerteten 128 synthetischen Fällen ergab unter denselben individuellen Grenzen 106 symbolische und 125 numerische Treffer ohne Verlust. Sechs Aufrufe waren verspätet. Die schwankenden Zahlen bei unveränderter Auswahl unter der gemeinsamen Grenze zeigen die Empfindlichkeit gegenüber den kurzen Fristen. Die Wiederholung liefert keine unabhängige Bestätigung eines zusätzlichen Verfahrensgewinns.

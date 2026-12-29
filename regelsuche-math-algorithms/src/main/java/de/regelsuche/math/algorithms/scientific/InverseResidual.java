@@ -22,7 +22,27 @@ final class InverseResidual {
     private static final int MAX_FACTORS = 8;
     private static final int MAX_COLUMNS = 8;
 
-    private InverseResidual() {}
+    private final ScientificFormula original;
+    private final double[][] x;
+    private final double[] y;
+    private final int used;
+    private final Point u;
+    private final Point v;
+    private final List<Factor> factors;
+    private final EquationSearchDeadline deadline;
+    private ScientificFormula match;
+
+    private InverseResidual(ScientificFormula original, double[][] x, double[] y, int used,
+                            Point u, Point v, List<Factor> factors, EquationSearchDeadline deadline) {
+        this.original = original;
+        this.x = x;
+        this.y = y;
+        this.used = used;
+        this.u = u;
+        this.v = v;
+        this.factors = factors;
+        this.deadline = deadline;
+    }
 
     private record Point(double[] row, double residual) {}
     private record Factor(ScientificFormula model, double first, double second) {}
@@ -52,9 +72,10 @@ final class InverseResidual {
             if (a != b && Double.isFinite(a) && Double.isFinite(b)) factors.add(new Factor(model, a, b));
             if (factors.size() == MAX_FACTORS) break;
         }
+        var search = new InverseResidual(original, x, y, used, first, second, factors, deadline);
         for (int z = 0; z < width; z++) {
             if ((used & (1 << z)) != 0 || Math.abs(first.row[z]) == Math.abs(second.row[z])) continue;
-            var match = fit(original, x, y, used, z, first, second, factors, deadline);
+            var match = search.fit(z);
             if (match != null) {
                 if (accurate(original, match, x, y, z, true, deadline)) return Optional.of(match);
                 return Optional.empty();
@@ -77,56 +98,85 @@ final class InverseResidual {
         return null;
     }
 
-    private static ScientificFormula fit(ScientificFormula original, double[][] x, double[] y, int used,
-                                         int z, Point u, Point v, List<Factor> factors,
-                                         EquationSearchDeadline deadline) {
+    private ScientificFormula fit(int z) {
         double powerU = 1, powerV = 1;
         for (int power = 1; power <= 3; power++) {
             powerU *= u.row[z];
             powerV *= v.row[z];
             for (var g : factors) {
                 if (deadline.stopRequested()) return null;
-                double ratio = u.residual / (powerU * g.first);
-                double scale = Math.rint(ratio);
-                if (scale != 0 && Math.abs(scale) <= 8 && Math.abs(ratio - scale) <= 1e-4
-                        && Math.abs(v.residual / (powerV * g.second) - scale) <= 1e-4) {
-                    var product = power == 1 ? input(z) : input(z).pow(literal(power));
-                    if (g != factors.getFirst()) product = product.multiply(g.model);
-                    if (scale != 1) product = literal(scale).multiply(product);
-                    var candidate = original.add(product);
-                    if (accurate(original, candidate, x, y, z, false, deadline)) return candidate;
-                }
-                for (int w = -1; w < u.row.length; w++) {
-                    if (w >= 0 && (used & (1 << w)) == 0) continue;
-                    double d1 = powerU * g.first + (w < 0 ? 0 : u.row[w]);
-                    double d2 = powerV * g.second + (w < 0 ? 0 : v.row[w]);
-                    for (var f : factors) {
-                        double h1 = u.residual * d1 / f.first;
-                        double h2 = v.residual * d2 / f.second;
-                        for (int t = -1; t < u.row.length; t++) {
-                            if (t >= 0 && (used & (1 << t)) == 0) continue;
-                            double b = t < 0 ? 0 : Math.rint((h1 - h2) / (1 / u.row[t] - 1 / v.row[t]));
-                            if (!(Math.abs(b) <= 8) || (t >= 0 && b == 0)) continue;
-                            double p = t < 0 ? 0 : b / u.row[t];
-                            double q = t < 0 ? 0 : b / v.row[t];
-                            double a = Math.rint(h1 - p);
-                            if (!(Math.abs(a) <= 8) || (a == 0 && b == 0)
-                                    || !(Math.abs(h1 - (a + p)) <= 1e-4)
-                                    || !(Math.abs(h2 - (a + q)) <= 1e-4)) continue;
-                            if (deadline.stopRequested()) return null;
-                            var denominator = power == 1 ? input(z) : input(z).pow(literal(power));
-                            if (g != factors.getFirst()) denominator = denominator.multiply(g.model);
-                            if (w >= 0) denominator = denominator.add(input(w));
-                            var numerator = t < 0 ? literal(a) : literal(a).add(literal(b).divide(input(t)));
-                            if (f != factors.getFirst()) numerator = f.model.multiply(numerator);
-                            var candidate = original.add(numerator.divide(denominator));
-                            if (accurate(original, candidate, x, y, z, false, deadline)) return candidate;
-                        }
-                    }
-                }
+                if (directProduct(z, power, g, powerU, powerV)) return match;
+                if (searchFractions(z, power, g, powerU, powerV)) return match;
             }
         }
         return null;
+    }
+
+    private ScientificFormula product(int z, int power, Factor g) {
+        var term = power == 1 ? input(z) : input(z).pow(literal(power));
+        return g == factors.getFirst() ? term : term.multiply(g.model);
+    }
+
+    private boolean directProduct(int z, int power, Factor g, double powerU, double powerV) {
+        double ratio = u.residual / (powerU * g.first);
+        double scale = Math.rint(ratio);
+        if (scale != 0 && Math.abs(scale) <= 8 && Math.abs(ratio - scale) <= 1e-4
+                && Math.abs(v.residual / (powerV * g.second) - scale) <= 1e-4) {
+            var term = product(z, power, g);
+            if (scale != 1) term = literal(scale).multiply(term);
+            return accept(original.add(term), z);
+        }
+        return false;
+    }
+
+    /** Stop on the first fitting match or an exhausted budget. Only a match sets the result. */
+    private boolean searchFractions(int z, int power, Factor g, double powerU, double powerV) {
+        for (int w = -1; w < u.row.length; w++) {
+            if (w >= 0 && (used & (1 << w)) == 0) continue;
+            double d1 = powerU * g.first + (w < 0 ? 0 : u.row[w]);
+            double d2 = powerV * g.second + (w < 0 ? 0 : v.row[w]);
+            for (var f : factors) {
+                double h1 = u.residual * d1 / f.first;
+                double h2 = v.residual * d2 / f.second;
+                for (int t = -1; t < u.row.length; t++) {
+                    if (t >= 0 && (used & (1 << t)) == 0) continue;
+                    var coefficients = solve(h1, h2, t);
+                    if (coefficients == null) continue;
+                    if (deadline.stopRequested()) return true;
+                    var denominator = product(z, power, g);
+                    if (w >= 0) denominator = denominator.add(input(w));
+                    var numerator = coefficients.numerator(t);
+                    if (f != factors.getFirst()) numerator = f.model.multiply(numerator);
+                    if (accept(original.add(numerator.divide(denominator)), z)) return true;
+                }
+            }
+        }
+        return false;
+    }
+
+    private record Coefficients(double a, double b) {
+        ScientificFormula numerator(int t) {
+            return t < 0 ? literal(a) : literal(a).add(literal(b).divide(input(t)));
+        }
+    }
+
+    /** Solve h = a + b/t at both anchors. A missing t means a constant numerator. */
+    private Coefficients solve(double h1, double h2, int t) {
+        double b = t < 0 ? 0 : Math.rint((h1 - h2) / (1 / u.row[t] - 1 / v.row[t]));
+        if (!(Math.abs(b) <= 8) || (t >= 0 && b == 0)) return null;
+        double p = t < 0 ? 0 : b / u.row[t];
+        double q = t < 0 ? 0 : b / v.row[t];
+        double a = Math.rint(h1 - p);
+        if (!(Math.abs(a) <= 8) || (a == 0 && b == 0)
+                || !(Math.abs(h1 - (a + p)) <= 1e-4)
+                || !(Math.abs(h2 - (a + q)) <= 1e-4)) return null;
+        return new Coefficients(a, b);
+    }
+
+    private boolean accept(ScientificFormula candidate, int z) {
+        if (!accurate(original, candidate, x, y, z, false, deadline)) return false;
+        match = candidate;
+        return true;
     }
 
     private static boolean accurate(ScientificFormula original, ScientificFormula candidate, double[][] x,

@@ -1,0 +1,23 @@
+{
+  "source": "push to main",
+  "commit": "58cef0774c843c725f7bb50f147eef80bd10d49c",
+  "tree": "da09ea86329eef2c9c3b718eacebbe2a50bc6357",
+  "successfulRun": "https://github.com/carstenartur/Regelsuche/actions/runs/52462349634",
+  "passedJobs": {
+    "product": 162298739689,
+    "archive": 162298738584,
+    "ciCheck": 162343894754
+  },
+  "artifact": "https://github.com/carstenartur/Regelsuche/actions/runs/52462349634/artifacts/18124354694",
+  "archiveSha256": "b769902e795cda4284b87b1dd4a512d9bec991a61244afa9040ae14bd730c363",
+  "extractedFrom": "target/ai-knowledge/metrics-snapshot.json",
+  "fileSha256": {
+    "baseline.json": "051ac7e6ef473969f13ecfc2b23d303e2a024b4591ca9d590cab79de7b008bc4",
+    "accepted-trend.json": "e28c47f4e22b35c82fa59ec30340d285d1f11ac1df210c557c2bef9a37dc2e38",
+    "accepted-check.json": "0ec03350533d44d4d2624f0a14b31b796559f2fbf12134efcef29ab18cf4d020",
+    "receipt.json": "f78910c65a86f4783eae2affe614bdc0c31ef11a7818d41f8099248b54d5ae8b",
+    "previous-baseline.json": "b0258aaafbefe5d93278663e219fa53f868ed8f31be27d01fb554d420bbe201d",
+    "rejected-trend.json": "ea123b42da1641fb3787713e5f9ab79cb421b5d7e28d90fa22c1549507d54ea5"
+  },
+  "rejectedTrend": "Local diagnostic replay of PR 1830 at f46783096ff8decdbc961d41c77208502d0d9ed2 against the previous reference. Uses the extractor source at v0.1.10 (b409bed957c31d63ce7b6ef37205890f0f0ebd9a) with the basic provider and local JDT 3.48.0. CI 52472173807 independently rejected the same method maxima and reported one trend violation. No candidate values were used as the baseline."
+}
