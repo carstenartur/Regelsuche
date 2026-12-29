@@ -41,6 +41,21 @@ record RefinementPlan(Set<SearchCapability> enabled, Map<SearchCapability, Strin
             for (var child : f.arguments()) inspect(child);
         }
 
+        private String skipAutomatic(SearchCapability c, boolean product, ScientificFormula original,
+                                     double[][] x, boolean plausible) {
+            String reason = skip(c, product, x[0].length);
+            if (reason != null) return reason;
+            if (c == SearchCapability.INVERSE_RESIDUALS
+                    && (x[0].length > 8 || original.operationCount() > 32 || x.length < 15))
+                return "inverse search requires 15 rows, up to 8 columns and 32 operations";
+            if (!plausible && c != SearchCapability.MISSING_VARIABLES && c != SearchCapability.INVERSE_RESIDUALS
+                    && c != SearchCapability.HIGH_PRECISION && c != SearchCapability.JOINT_SCALE)
+                return "fitting error exceeds equivalence tolerance";
+            if (plausible && c == SearchCapability.MISSING_VARIABLES)
+                return "no resolvable fitting residual";
+            return null;
+        }
+
         private String skip(SearchCapability c, boolean product, int width) {
             return switch (c) {
                 case RATIONAL_REFINEMENT, COMPOSITE_CONSTANTS -> !uncertain ? "no long coefficient" : null;
@@ -71,36 +86,31 @@ record RefinementPlan(Set<SearchCapability> enabled, Map<SearchCapability, Strin
         var shape = new Shape();
         shape.inspect(tree.get());
         boolean product = tree.get() instanceof FunctionExpr f && !isLiteral(f) && operation(f) == MULTIPLY;
-        boolean plausible = true;
-        // Hold every fifth observation back, including from decisions about running diagnostics.
-        for (int i = 0; i < y.length; i++) {
-            if (i % 8 == 0 && deadline.stopRequested()) return new RefinementPlan(enabled, skipped);
-            if (i % 5 == 4) continue;
-            double error = Math.abs(original.applyAsDouble(x[i]) - y[i]);
-            if (!(error <= 1e-8 + 1e-6 * Math.abs(y[i]))) {
-                plausible = false;
-                break;
-            }
-        }
+        Fit fit = assessFit(original, x, y, deadline);
+        if (fit == Fit.STOPPED) return new RefinementPlan(enabled, skipped);
         for (var c : active) {
             if (c.phase() != SearchPhase.REFINEMENT) continue;
             String why = null;
             if (modes.get(c) == ActivationMode.AUTO) {
-                why = shape.skip(c, product, x[0].length);
-                if (why == null && c == SearchCapability.INVERSE_RESIDUALS
-                        && (x[0].length > 8 || original.operationCount() > 32 || x.length < 15))
-                    why = "inverse search requires 15 rows, up to 8 columns and 32 operations";
-                if (why == null && !plausible && c != SearchCapability.MISSING_VARIABLES
-                        && c != SearchCapability.INVERSE_RESIDUALS
-                        && c != SearchCapability.HIGH_PRECISION && c != SearchCapability.JOINT_SCALE)
-                    why = "fitting error exceeds equivalence tolerance";
-                if (why == null && plausible && c == SearchCapability.MISSING_VARIABLES)
-                    why = "no resolvable fitting residual";
+                why = shape.skipAutomatic(c, product, original, x, fit == Fit.PLAUSIBLE);
                 if (why == null) why = RefinementPolicy.skip(c, active, deadline);
             }
             if (why == null) enabled.add(c);
             else skipped.put(c, why);
         }
         return new RefinementPlan(enabled, skipped);
+    }
+
+    private enum Fit { PLAUSIBLE, MISMATCH, STOPPED }
+
+    private static Fit assessFit(ScientificFormula original, double[][] x, double[] y, EquationSearchDeadline deadline) {
+        // Hold every fifth observation back, including from decisions about running diagnostics.
+        for (int i = 0; i < y.length; i++) {
+            if (i % 8 == 0 && deadline.stopRequested()) return Fit.STOPPED;
+            if (i % 5 == 4) continue;
+            double error = Math.abs(original.applyAsDouble(x[i]) - y[i]);
+            if (!(error <= 1e-8 + 1e-6 * Math.abs(y[i]))) return Fit.MISMATCH;
+        }
+        return Fit.PLAUSIBLE;
     }
 }

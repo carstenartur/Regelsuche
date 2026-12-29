@@ -209,9 +209,6 @@ public final class ScientificEquationSearch {
             EquationSearchDeadline deadline, SearchDiagnostics diagnostics, SearchControl control,
             SampledObservations sample, Set<SearchCapability> enabled, RefinementArchive archive) {
         int features = measurements[0].length;
-        int[] sampled = sample.rows();
-        var experiment = sample.experiment();
-        long[] groups = sample.groups();
         double[][] x = sample.x();
         double[] y = sample.y();
         int[][] folds = sample.folds();
@@ -221,21 +218,7 @@ public final class ScientificEquationSearch {
         BiConsumer<EquationModel, EquationModel> recordPair = (free, restricted) -> unrestricted.put(restricted, free);
         var candidates = initialCandidates(fitX, fitY, options, recordPair, deadline, enabled);
         var forward = addForwardCandidates(fitX, fitY, options, candidates, deadline);
-        if (options.signalDiagnostics() && !deadline.stopRequested()) {
-            candidates.addAll(generate(SIGNAL_DIAGNOSTICS, () -> GrowthProfileSearch.fit(fitX, fitY)));
-            if (!deadline.stopRequested()) {
-                var stage = options.dynamicSignalDiagnostics()
-                        ? SIGNAL_DIAGNOSTICS + "+" + DYNAMIC_SIGNAL_DIAGNOSTICS : SIGNAL_DIAGNOSTICS.name();
-                candidates.addAll(generate(stage, () -> ResidualSpectrumSearch.fit(fitX, fitY, options.dynamicSignalDiagnostics())));
-            }
-        }
-        if (experiment != null && options.structures().contains(EquationSearchOptions.Structure.CONDITION_FREQUENCY_LAWS)
-                && !deadline.stopRequested()) {
-            candidates.addAll(generate(CONDITION_FREQUENCY_LAWS, () ->
-                    ConditionFrequencySearch.fit(fitX, fitY, Arrays.stream(folds[0])
-                    .mapToLong(i -> seriesIds[sampled[i]]).toArray(), new ConditionFrequencySearch.Design(experiment.axis(),
-                            Arrays.stream(folds[0]).mapToLong(i -> groups[sampled[i]]).toArray()))));
-        }
+        addSignalCandidates(sample, seriesIds, options, candidates, deadline);
         var structures = options.structures();
         addStructuralCandidates(fitX, fitY, structures, candidates, deadline);
         boolean transients = seriesIds == null && structures.contains(EquationSearchOptions.Structure.TRANSIENT_FITTING);
@@ -259,18 +242,7 @@ public final class ScientificEquationSearch {
         candidates.addAll(observed);
         if (!deadline.stopRequested()) options.targetRoundingRadius().ifPresent(radius ->
                 candidates.addAll(generate("rounded_rational", () -> RoundedRationalLaws.fit(x, y, folds, radius))));
-        var ordinary = rankWithDiagnostics(candidates, x, y, folds, diagnostics, "ordinary_validation");
-        var ranked = ordinary;
-        var simple = structures.contains(EquationSearchOptions.Structure.SIMPLE_CONSTANTS) && !deadline.stopRequested()
-                ? SearchCosts.measure(SIMPLE_CONSTANTS, () -> SimpleConstantSearch.validate(ordinary, x, y, folds[1], folds[2]))
-                : Optional.<RankedEquation>empty();
-        if (simple.isPresent()) {
-            SearchCosts.ranked(SIMPLE_CONSTANTS, simple.get());
-            var expanded = new ArrayList<>(ranked);
-            expanded.add(simple.get());
-            expanded.sort(ModelValidation.ORDER);
-            ranked = expanded;
-        }
+        var initial = validateOrdinaryCandidates(candidates, structures, sample, diagnostics, deadline);
         var extra = coordinateAdditions(structures, fitX, fitY, validatedRational, acceptRational, diagnostics, deadline);
         // Rational alternatives have already inspected validation folds. They cannot decide
         // whether another generator runs or seed its numerical parameters.
@@ -287,9 +259,9 @@ public final class ScientificEquationSearch {
             termination = formulaCandidates.termination();
         }
         if (!deadline.stopRequested()) addStableCandidates(candidates, extra, fitX, fitY, structures, diagnostics);
-        var combined = validateAdditionalCandidates(extra, ranked, simple, x, y, folds, diagnostics);
-        ranked = combined.ranked();
-        simple = combined.relative();
+        var combined = validateAdditionalCandidates(extra, initial.ranked(), initial.relative(), x, y, folds, diagnostics);
+        var ranked = combined.ranked();
+        var simple = combined.relative();
         var choices = deadline.stopRequested()
                 ? new CoefficientChoices(ranked, ModelValidation.parsimonious(ranked, x, y, folds[1], folds[2], deadline), simple)
                 : refineCoefficientChoices(structures, ranked, simple, x, y, folds, unrestricted, deadline);
@@ -362,6 +334,31 @@ public final class ScientificEquationSearch {
         };
     }
 
+    private static void addSignalCandidates(SampledObservations sample, long[] seriesIds, EquationSearchOptions options,
+            List<EquationModel> candidates, EquationSearchDeadline deadline) {
+        double[][] fitX = sample.fitX();
+        double[] fitY = sample.fitY();
+        if (options.signalDiagnostics() && !deadline.stopRequested()) {
+            candidates.addAll(generate(SIGNAL_DIAGNOSTICS, () -> GrowthProfileSearch.fit(fitX, fitY)));
+            if (!deadline.stopRequested()) {
+                var stage = options.dynamicSignalDiagnostics()
+                        ? SIGNAL_DIAGNOSTICS + "+" + DYNAMIC_SIGNAL_DIAGNOSTICS : SIGNAL_DIAGNOSTICS.name();
+                candidates.addAll(generate(stage, () -> ResidualSpectrumSearch.fit(fitX, fitY, options.dynamicSignalDiagnostics())));
+            }
+        }
+        var experiment = sample.experiment();
+        if (experiment != null && options.structures().contains(EquationSearchOptions.Structure.CONDITION_FREQUENCY_LAWS)
+                && !deadline.stopRequested()) {
+            int[] sampled = sample.rows();
+            long[] groups = sample.groups();
+            int[][] folds = sample.folds();
+            candidates.addAll(generate(CONDITION_FREQUENCY_LAWS, () ->
+                    ConditionFrequencySearch.fit(fitX, fitY, Arrays.stream(folds[0])
+                    .mapToLong(i -> seriesIds[sampled[i]]).toArray(), new ConditionFrequencySearch.Design(experiment.axis(),
+                            Arrays.stream(folds[0]).mapToLong(i -> groups[sampled[i]]).toArray()))));
+        }
+    }
+
     private static List<EquationModel> observedCandidates(Set<EquationSearchOptions.Structure> structures,
             double[][] x, double[] y, int[][] folds) {
         var observed = new ArrayList<EquationModel>();
@@ -375,6 +372,26 @@ public final class ScientificEquationSearch {
     }
 
     private record ValidatedAdditions(List<RankedEquation> ranked, Optional<RankedEquation> relative) {}
+
+    private static ValidatedAdditions validateOrdinaryCandidates(List<EquationModel> candidates,
+            Set<EquationSearchOptions.Structure> structures, SampledObservations sample,
+            SearchDiagnostics diagnostics, EquationSearchDeadline deadline) {
+        double[][] x = sample.x();
+        double[] y = sample.y();
+        int[][] folds = sample.folds();
+        var ordinary = rankWithDiagnostics(candidates, x, y, folds, diagnostics, "ordinary_validation");
+        var simple = structures.contains(EquationSearchOptions.Structure.SIMPLE_CONSTANTS) && !deadline.stopRequested()
+                ? SearchCosts.measure(SIMPLE_CONSTANTS, () -> SimpleConstantSearch.validate(ordinary, x, y, folds[1], folds[2]))
+                : Optional.<RankedEquation>empty();
+        if (simple.isPresent()) {
+            SearchCosts.ranked(SIMPLE_CONSTANTS, simple.get());
+            var expanded = new ArrayList<>(ordinary);
+            expanded.add(simple.get());
+            expanded.sort(ModelValidation.ORDER);
+            return new ValidatedAdditions(expanded, simple);
+        }
+        return new ValidatedAdditions(ordinary, simple);
+    }
 
     private static ValidatedAdditions validateAdditionalCandidates(List<EquationModel> extra, List<RankedEquation> ranked,
             Optional<RankedEquation> simple, double[][] x, double[] y, int[][] folds, SearchDiagnostics diagnostics) {

@@ -63,7 +63,7 @@ beschreiben die Herkunft; sie begründen keinen weiteren allgemeinen Ausbau.
 
 - **Hypothese.** Kleine Restfehler können einen systematischen Zusammenhang mit einer ausgelassenen Eingabe zeigen. Kurze Konstantenausdrücke können gerundete Koeffizienten ersetzen.
 - **Umsetzungsstand.** Zwei zusätzliche Stufen im Profil `SYMBOLIC_REGRESSION` prüfen Vorschläge getrennt von der Anpassung. Die Automatik berücksichtigt die verbleibende Zeit. Exakte Interpolation auf ganzzahligen Daten verkürzt die Polynomprüfung.
-- **Befund.** Gegenüber der automatischen Auswahl der vorigen Stufe kommen in jeder der drei gespeicherten Reihen zwei symbolische Treffer hinzu. Bei individuellen CPU-Grenzen gehen in den ersten beiden Reihen je ein Treffer und in der dritten keiner verloren. Die [gepaarte Auswertung](inverse-refinement-20261229/README.md) trennt diese Messung von der gemeinsamen Obergrenze und der unabhängigen Kontrolle.
+- **Befund.** In der [gepaarten Auswertung](inverse-refinement-20261229/README.md) gelangen mit einer gemeinsamen CPU-Sekunde zwei zusätzliche Treffer pro Reihe ohne Verlust. Bei den individuellen Grenzen schwanken die Ergebnisse. Nach der Speicheroptimierung gewannen wir zwei, zwei und einen Treffer und verloren je einen. Die beiden untersuchten Polynome brauchten im Median 19 % und 16 % weniger CPU-Zeit.
 - **Folgerung.** Die neuen Stufen bleiben im Standardprofil ausgeschaltet. Stark verrauschte Restfehler rechtfertigen keine Ersetzung.
 
 - [`InverseResidual.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/InverseResidual.java#L21) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/InverseResidual.java | final class InverseResidual { -->
@@ -74,6 +74,7 @@ beschreiben die Herkunft; sie begründen keinen weiteren allgemeinen Ausbau.
 - [`InverseResidualTest.java`](../../regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/InverseResidualTest.java#L12) <!-- strategy-code: regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/InverseResidualTest.java | class InverseResidualTest { -->
 - [`CompositeConstantsTest.java`](../../regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/CompositeConstantsTest.java#L11) <!-- strategy-code: regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/CompositeConstantsTest.java | class CompositeConstantsTest { -->
 - [`RefinementPolicyTest.java`](../../regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/RefinementPolicyTest.java#L13) <!-- strategy-code: regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/RefinementPolicyTest.java | class RefinementPolicyTest { -->
+- [`RefinementRepresentationTest.java`](../../regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/RefinementRepresentationTest.java#L11) <!-- strategy-code: regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/RefinementRepresentationTest.java | class RefinementRepresentationTest { -->
 
 ## Automatische Auswahl und Kosten der Nachbearbeitung
 

@@ -123,6 +123,15 @@ final class SearchRegistry {
             return new Data(x.length, x[0].length, varying, last == 0, turns, grouped);
         }
 
+        String skipReason(SearchCapability c, ActivationMode mode, boolean replay,
+                          boolean experiment, boolean positive, boolean terms) {
+            if (mode == ActivationMode.DISABLED) return "disabled";
+            if (replay && c.phase() != SearchPhase.REFINEMENT) return "refinement only";
+            if (c == CONDITION_FREQUENCY_LAWS && grouped && !experiment) return "no grouped frequency design";
+            String reason = skip(c, positive, terms);
+            return reason == null && mode == ActivationMode.AUTO ? autoSkip(c) : reason;
+        }
+
         String skip(SearchCapability c, boolean positive, boolean terms) {
             if (c == RECIPROCAL_LOGS && !positive) return "positive real reciprocals not guaranteed";
             if (c == HIGH_PRECISION && !terms) return "no exponential terms supplied";
@@ -172,30 +181,28 @@ final class SearchRegistry {
     private static final List<SearchCapability> REFINEMENTS = java.util.Arrays.stream(SearchCapability.values())
             .filter(c -> c.phase() == SearchPhase.REFINEMENT).toList();
 
-    static SearchPlan resolve(Map<SearchCapability, ActivationMode> modes, double[][] x, double[] y,
-                              boolean grouped, boolean experiment, boolean positive, boolean terms, boolean replay, int supplied) {
-        var data = Data.inspect(x, y, grouped);
-        var enabled = EnumSet.noneOf(SearchCapability.class);
-        var skipped = new EnumMap<SearchCapability, String>(SearchCapability.class);
-        for (var c : SearchCapability.values()) {
-            var mode = modes.get(c);
-            String why;
-            if (mode == ActivationMode.DISABLED) why = "disabled";
-            else if (replay && c.phase() != SearchPhase.REFINEMENT) why = "refinement only";
-            else if (c == CONDITION_FREQUENCY_LAWS && grouped && !experiment) why = "no grouped frequency design";
-            else {
-                why = data.skip(c, positive, terms);
-                if (why == null && mode == ActivationMode.AUTO) why = data.autoSkip(c);
-            }
-            if (why == null) enabled.add(c);
-            else skipped.put(c, why);
-        }
+    private static int availableProviderSlots(Set<SearchCapability> enabled,
+            Map<SearchCapability, ActivationMode> modes, int supplied) {
         // Preserve the pipeline ceiling. Explicit registrations reserve slots before automatic providers.
         int free = EquationCandidatePipeline.MAX_PROVIDERS - supplied;
         for (var c : enabled) {
             if (c.phase() == SearchPhase.PROVIDER && modes.get(c) == ActivationMode.ENABLED) free--;
         }
         if (free < 0) throw new IllegalArgumentException("more than sixteen explicitly requested providers");
+        return free;
+    }
+
+    static SearchPlan resolve(Map<SearchCapability, ActivationMode> modes, double[][] x, double[] y,
+                              boolean grouped, boolean experiment, boolean positive, boolean terms, boolean replay, int supplied) {
+        var data = Data.inspect(x, y, grouped);
+        var enabled = EnumSet.noneOf(SearchCapability.class);
+        var skipped = new EnumMap<SearchCapability, String>(SearchCapability.class);
+        for (var c : SearchCapability.values()) {
+            String why = data.skipReason(c, modes.get(c), replay, experiment, positive, terms);
+            if (why == null) enabled.add(c);
+            else skipped.put(c, why);
+        }
+        int free = availableProviderSlots(enabled, modes, supplied);
         var decisions = new ArrayList<SearchPlan.Decision>();
         for (var c : SearchCapability.values()) {
             if (enabled.contains(c) && c.phase() == SearchPhase.PROVIDER && modes.get(c) == ActivationMode.AUTO) {

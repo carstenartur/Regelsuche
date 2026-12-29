@@ -54,30 +54,47 @@ final class InverseResidual {
                 || original.operationCount() > 32) return Optional.empty();
         int width = x[0].length;
         List<Expr> nodes = FormulaTreeOps.subtrees(original.tree());
-        int used = 0;
-        for (var node : nodes) {
-            if (node instanceof VariableExpr v) used |= 1 << Integer.parseInt(v.name().substring(1));
-        }
+        int used = usedColumns(nodes);
         if (used == 0 || Integer.bitCount(used) == width) return Optional.empty();
         var first = anchor(original, x, y, 0, deadline);
         var second = anchor(original, x, y, x.length / 2, deadline);
         if (first == null || second == null || first.row == second.row) return Optional.empty();
+        var factors = collectFactors(nodes, width, first, second, deadline);
+        if (factors.isEmpty()) return Optional.empty();
+        var search = new InverseResidual(original, x, y, used, first, second, factors, deadline);
+        return search.searchMissingInputs(width);
+    }
+
+    private static int usedColumns(List<Expr> nodes) {
+        int used = 0;
+        for (var node : nodes) {
+            if (node instanceof VariableExpr v) used |= 1 << Integer.parseInt(v.name().substring(1));
+        }
+        return used;
+    }
+
+    /** The unit factor comes first. Discard the whole list if the search is cancelled. */
+    private static List<Factor> collectFactors(List<Expr> nodes, int width, Point first, Point second,
+                                               EquationSearchDeadline deadline) {
         var factors = new ArrayList<Factor>();
         factors.add(new Factor(literal(1), 1, 1));
         for (var node : nodes) {
-            if (deadline.stopRequested()) return Optional.empty();
+            if (deadline.stopRequested()) return List.of();
             if (FormulaTreeOps.literal(node)) continue;
             var model = ScientificFormula.fromPortableTree(node, width);
             double a = model.applyAsDouble(first.row), b = model.applyAsDouble(second.row);
             if (a != b && Double.isFinite(a) && Double.isFinite(b)) factors.add(new Factor(model, a, b));
             if (factors.size() == MAX_FACTORS) break;
         }
-        var search = new InverseResidual(original, x, y, used, first, second, factors, deadline);
+        return factors;
+    }
+
+    private Optional<ScientificFormula> searchMissingInputs(int width) {
         for (int z = 0; z < width; z++) {
-            if ((used & (1 << z)) != 0 || Math.abs(first.row[z]) == Math.abs(second.row[z])) continue;
-            var match = search.fit(z);
-            if (match != null) {
-                if (accurate(original, match, x, y, z, true, deadline)) return Optional.of(match);
+            if ((used & (1 << z)) != 0 || Math.abs(u.row[z]) == Math.abs(v.row[z])) continue;
+            var candidate = fit(z);
+            if (candidate != null) {
+                if (accurate(original, candidate, x, y, z, true, deadline)) return Optional.of(candidate);
                 return Optional.empty();
             }
             if (deadline.stopRequested()) return Optional.empty();
@@ -138,18 +155,23 @@ final class InverseResidual {
             for (var f : factors) {
                 double h1 = u.residual * d1 / f.first;
                 double h2 = v.residual * d2 / f.second;
-                for (int t = -1; t < u.row.length; t++) {
-                    if (t >= 0 && (used & (1 << t)) == 0) continue;
-                    var coefficients = solve(h1, h2, t);
-                    if (coefficients == null) continue;
-                    if (deadline.stopRequested()) return true;
-                    var denominator = product(z, power, g);
-                    if (w >= 0) denominator = denominator.add(input(w));
-                    var numerator = coefficients.numerator(t);
-                    if (f != factors.getFirst()) numerator = f.model.multiply(numerator);
-                    if (accept(original.add(numerator.divide(denominator)), z)) return true;
-                }
+                if (searchCoefficients(z, power, g, w, f, h1, h2)) return true;
             }
+        }
+        return false;
+    }
+
+    private boolean searchCoefficients(int z, int power, Factor g, int w, Factor f, double h1, double h2) {
+        for (int t = -1; t < u.row.length; t++) {
+            if (t >= 0 && (used & (1 << t)) == 0) continue;
+            var coefficients = solve(h1, h2, t);
+            if (coefficients == null) continue;
+            if (deadline.stopRequested()) return true;
+            var denominator = product(z, power, g);
+            if (w >= 0) denominator = denominator.add(input(w));
+            var numerator = coefficients.numerator(t);
+            if (f != factors.getFirst()) numerator = f.model.multiply(numerator);
+            if (accept(original.add(numerator.divide(denominator)), z)) return true;
         }
         return false;
     }

@@ -216,7 +216,7 @@ public final class ScientificFormula implements ToDoubleFunction<double[]> {
 
     static boolean isLiteral(FunctionExpr function) { return function.name().startsWith(LITERAL); }
     static double literalValue(FunctionExpr function) {
-        return Double.longBitsToDouble(Long.parseUnsignedLong(function.name().substring(LITERAL.length()), 16));
+        return Double.longBitsToDouble(Long.parseUnsignedLong(function.name(), LITERAL.length(), function.name().length(), 16));
     }
     private static final java.util.Map<String, Op> OPERATORS = java.util.Arrays.stream(Op.values())
             .collect(java.util.stream.Collectors.toUnmodifiableMap(op -> op.key, op -> op));
@@ -264,25 +264,26 @@ public final class ScientificFormula implements ToDoubleFunction<double[]> {
     /** Rebuilds the supported measurement expression language, including literal binary64 bit patterns. */
     public static ScientificFormula fromPortableTree(Expr root, int columns) {
         if (columns < 1 || columns > ScientificFormula.MAX_INPUTS) throw new IllegalArgumentException("expected one to sixteen source columns");
-        checkPortable(root, columns, 0, new int[]{1024});
-        var inputs = new ScientificFormula[columns];
-        for (int i = 0; i < columns; i++) inputs[i] = input(i);
-        return replaceInputs(root, inputs);
+        return readPortable(root, new ScientificFormula[columns], 0, new int[]{1024});
     }
 
-    private static void checkPortable(Expr node, int columns, int depth, int[] remaining) {
+    /** Validate and rebuild once, materializing only the measurement axes in this subtree. */
+    private static ScientificFormula readPortable(Expr node, ScientificFormula[] inputs, int depth, int[] remaining) {
         if (depth > 64 || --remaining[0] < 0) throw new IllegalArgumentException("formula exceeds the archive bounds");
         if (node instanceof VariableExpr variable) {
             String name = variable.name();
-            if (!validInput(name, columns)) {
+            if (!validInput(name, inputs.length)) {
                 throw new IllegalArgumentException("unknown measurement axis");
             }
-            return;
+            int index = Integer.parseInt(name, 1, name.length(), 10);
+            if (inputs[index] == null) inputs[index] = input(index);
+            return inputs[index];
         }
         if (!(node instanceof FunctionExpr function)) throw new IllegalArgumentException("unsupported measurement node");
         if (isLiteral(function)) {
-            if (!literalTree(literalValue(function)).equals(function)) throw new IllegalArgumentException("invalid binary64 literal");
-            return;
+            var value = literal(literalValue(function));
+            if (!value.tree.equals(function)) throw new IllegalArgumentException("invalid binary64 literal");
+            return value;
         }
         Op op = operation(function);
         int arity = switch (op) {
@@ -292,7 +293,9 @@ public final class ScientificFormula implements ToDoubleFunction<double[]> {
         if (function.arguments().size() != arity || !op.key.equals(function.name())) {
             throw new IllegalArgumentException("invalid measurement operation");
         }
-        for (var child : function.arguments()) checkPortable(child, columns, depth + 1, remaining);
+        var left = readPortable(function.argument(), inputs, depth + 1, remaining);
+        return arity == 1 ? left.unary(op) : left.binary(op,
+                readPortable(function.arguments().get(1), inputs, depth + 1, remaining));
     }
 
     /** Compose typed input conversions without parsing the expression display or changing operator ordering. */

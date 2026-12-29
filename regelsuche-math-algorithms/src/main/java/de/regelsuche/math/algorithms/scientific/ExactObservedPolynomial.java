@@ -112,24 +112,39 @@ final class ExactObservedPolynomial {
     }
 
     static ScientificFormula formula(ExactRational[] coefficients, int col) {
+        long[] numerators = new long[coefficients.length];
+        long[] denominators = new long[coefficients.length];
+        for (int i = 0; i < coefficients.length; i++) {
+            numerators[i] = coefficients[i].numerator().longValueExact();
+            denominators[i] = coefficients[i].denominator().longValueExact();
+        }
+        return formula(numerators, denominators, col);
+    }
+
+    /** Both interpolation paths emit the same sparse Horner tree from reduced, representable coefficients. */
+    static ScientificFormula formula(long[] numerators, long[] denominators, int col) {
         var input = ScientificFormula.input(col);
-        int degree = coefficients.length - 1;
-        var value = fraction(coefficients[degree]);
+        int degree = numerators.length - 1;
+        var value = fraction(numerators[degree], denominators[degree]);
+        boolean monic = numerators[degree] == 1 && denominators[degree] == 1;
         int previous = degree;
         for (int i = degree - 1; i >= 0; i--) {
-            if (i > 0 && coefficients[i].isZero()) continue;
+            if (i > 0 && numerators[i] == 0) continue;
             int gap = previous - i;
             var power = gap == 1 ? input : input.pow(ScientificFormula.literal(gap));
-            value = previous == degree && coefficients[degree].equals(ExactRational.ONE) ? power : value.multiply(power);
-            if (!coefficients[i].isZero()) value = value.add(fraction(coefficients[i]));
+            value = previous == degree && monic ? power : value.multiply(power);
+            if (numerators[i] != 0) value = value.add(fraction(numerators[i], denominators[i]));
             previous = i;
         }
         return value;
     }
 
+    private static ScientificFormula fraction(long n, long d) {
+        var numerator = ScientificFormula.literal(n);
+        return d == 1 ? numerator : numerator.divide(ScientificFormula.literal(d));
+    }
+
     static ScientificFormula fraction(ExactRational coefficient) {
-        var numerator = ScientificFormula.literal(coefficient.numerator().doubleValue());
-        return coefficient.denominator().equals(BigInteger.ONE) ? numerator
-                : numerator.divide(ScientificFormula.literal(coefficient.denominator().doubleValue()));
+        return fraction(coefficient.numerator().longValueExact(), coefficient.denominator().longValueExact());
     }
 }
