@@ -66,6 +66,34 @@ public final class TableXorReductionSdk {
         return PackedParityPlan.prepare(table, matrix, inputCount, outputCount).map(PackedParity::new);
     }
 
+    /** Rebuild with shared XOR discovery instead of direct packing. Does not read or fill the cache. */
+    public static Optional<PackedParity> preparePackedParityWithXorSearch(byte[][] table, byte[][] matrix,
+                                                                          int inputCount, int outputCount) {
+        return PackedParityPlan.prepareWithXorSearch(table, matrix, inputCount, outputCount).map(PackedParity::new);
+    }
+
+    /**
+     * Caller-supplied calibration for one matrix, runtime and shard size.
+     * Thresholds are the first call counts supported by the calibration.
+     * Zero means no measured crossover. A stored class still has to warm up.
+     * The caller must establish that a specialized encoder matches the source.
+     */
+    public record ParityCalibration(int shardBytes, long buildCalls, long storedCalls) {
+        public ParityCalibration {
+            if (shardBytes <= 0 || buildCalls < 0 || storedCalls < 0
+                    || (buildCalls > 0 && (storedCalls == 0 || buildCalls < storedCalls))) {
+                throw new IllegalArgumentException("Invalid parity thresholds");
+            }
+        }
+
+        /** Select once per series. Unknown sizes and unconfirmed crossovers use direct packing. */
+        public boolean useGenerated(int bytes, long expectedCalls, boolean stored) {
+            if (expectedCalls < 0) throw new IllegalArgumentException("Negative call count");
+            long threshold = stored ? storedCalls : buildCalls;
+            return bytes == shardBytes && threshold > 0 && expectedCalls >= threshold;
+        }
+    }
+
     /** Verified snapshot of a caller-supplied joint linear byte map. Safe for concurrent readers. */
     public static final class PackedParity {
         private final PackedParityPlan plan;

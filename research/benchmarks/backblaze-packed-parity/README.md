@@ -1,23 +1,34 @@
 # Joint parity synthesis on the complete Backblaze encoder
 
-The Java-25 mathematics kernel derives a linear byte map for each data shard from
-its eight basis values across all selected parity rows. It shares repeated XOR pairs
-between output-bit equations and evaluates the resulting circuit once per possible
-input byte. An exhaustive, independent comparison against the supplied matrix and
-multiplication table covers every one-byte contribution. During encoding, one
-packed lookup and one word XOR per data shard now advance up to four parity
-outputs. The performance experiment measures the packed evaluation. Compile-time
-XOR sharing by itself does not change the resulting lookup table.
+[Start with the technical overview, code examples and two charts](OVERVIEW.md) · [Review the Java changes](REVIEW.md)
+
+The default Java 25 builder directly packs the selected byte contributions.
+For each input column it verifies zero and every nonzero value against
+the linear extension of the eight basis words. A product-cache hit is
+compared against every selected source value. For explicit synthesis use
+`TableXorReductionSdk.preparePackedParityWithXorSearch`. This alternative
+bypasses the cache, shares repeated XOR pairs and verifies its synthesized
+words against the source. Both methods encode with the same packed loop.
+
+The [builder comparison](amortization/factors/phases/variants/direct/)
+motivated the change. The [direct circuit experiment](amortization/factors/phases/variants/execution/)
+executes generated gates without product tables. Historical measurements
+below used the original synthesis builder. Follow the historical revision
+for exact reproduction of the old build path.
 
 The public SDK entry is
 `TableXorReductionSdk.preparePackedParity(table, matrix, inputCount, outputCount)`.
 It returns an immutable snapshot. `matchesSource` binds a use to the original
 coefficient and selected table values. `encode` validates windows and aliases
-before writing, and uses a separate scratch array per call. The adapter for the
+before writing, and leases a private scratch array for each concurrent call. The adapter for the
 pinned public codec checks the live source on every invocation and uses the
 upstream default loop on unsupported geometry, aliases, changed coefficients,
 changed tables or invalid ranges. As in the upstream comparison, the caller
 must keep buffers and tables stable throughout the call. No code in Backblaze is modified.
+
+## How to Read the Throughput Tables
+
+**Packed** means the Regelsuche encoder that combines up to four output bytes per lookup. For 17+3 it uses three bytes of an integer. The original implementation built that table using XOR search. These throughput comparisons measure the entire prepared encoder against the fastest original loop for each geometry. The [controlled builder comparison](OVERVIEW.md#what-the-search-actually-finds) holds the layout fixed and tests what the search itself contributes.
 
 ## Local x86-64 results
 
@@ -119,3 +130,9 @@ duplicate jobs and medians inconsistent with the five recorded windows:
 ```sh
 java research/benchmarks/backblaze-packed-parity/RunQualification.java /absolute/path/to/forks.csv
 ```
+
+## Setup Cost and Reuse
+
+The [amortization experiment](amortization/README.md) isolates plan construction,
+times fresh batches against the default codec, and measures allocation and
+working-set sensitivity across JDK 25, 27 and 28 EA.
