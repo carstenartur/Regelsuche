@@ -1,0 +1,160 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Extending a paired Jacobsthal covering to the prime 79</title><style>
+*{box-sizing:border-box}
+body{margin:0;color:#142d3c;background:white;font:18px/1.53 Georgia,"Liberation Serif",serif}
+main,nav,footer{max-width:48rem;margin:auto;padding:1rem}
+nav,footer,.label,h1,h2,h3,th{font-family:Arial,"Liberation Sans",sans-serif}
+nav,footer{font-size:.89em;background:#edf5f5}
+a{color:#00635e;text-decoration-thickness:1px;text-underline-offset:2px}
+.label{margin-top:1.6em;font-size:.74em;font-weight:700;letter-spacing:.13em;color:#00635e;border-top:4px solid;padding-top:1em}
+h1{font-size:2.08em;letter-spacing:-.03em;line-height:1.1;margin:.6em 0}
+h1+p{color:#526372;font-size:.93em}
+h2,h3{line-height:1.24;break-after:avoid;margin:1.5em 0 .45em}
+h2{font-size:1.26em}h3{font-size:1.04em;color:#00635e}
+p{margin:.65em 0;orphans:3;widows:3}
+table{width:100%;margin:1em 0;border-collapse:collapse;font-size:.90em;font-variant-numeric:tabular-nums}
+th,td{border-bottom:1px solid #c8d9dc;padding:.27em .58em}
+th{background:#153b4d;color:white;font-size:.92em}
+tr:nth-child(even){background:#eff6f6}
+tr,li,pre,.equation,.short{break-inside:avoid}
+pre{line-height:1.34;padding:.8em;border-left:3px solid #008179;background:#f1f5f7;overflow:auto}
+code{font: .84em "Liberation Mono",monospace}
+pre code{font-size:.78em}
+.equation{text-align:center;overflow:auto;padding:.55em 0}
+math{font-size:1.07em}
+@media screen and (max-width:670px){body{font-size:16px}h1{font-size:1.7em}table{display:block;overflow:auto}p,li{overflow-wrap:anywhere}}
+@media print{
+nav,footer{display:none}main{padding:0;margin:0;max-width:none}
+body{font-size:11.2pt;line-height:1.38;-webkit-print-color-adjust:exact}
+.label{margin:0}h1{font-size:22pt}h2{font-size:14pt;margin-top:1.1em}
+pre{font-size:10.45pt;white-space:pre-wrap;overflow:visible}
+td,th{padding:.2em .48em}table{font-size:10pt}a{text-decoration:none}
+.equation{overflow:visible}
+h2.appendix{break-before:page}
+.katex{font-size:1.04em}
+}</style></head><body><nav><a href="../index.html">Overview</a> · <a hreflang="de" href="paired-de.html">Deutsch</a> · <a href="paired-2026-12-28-v1-en.pdf">PDF</a> · <a href="paired.md">Markdown</a> · <a href="../evidence-2026-12-28-v1.zip">Evidence</a></nav><main><div class="label">REGELSUCHE &nbsp; / &nbsp; FINITE SIEVES &nbsp; / &nbsp; 02</div><h1>Extending a paired Jacobsthal covering to the prime 79</h1>
+<p><em>Regelsuche · Research note 2 · Short communication · Review draft 1 · 28 December 2026</em></p>
+<h2>Abstract</h2>
+<p>A published covering of Ziller and Morack for the first 21 primes extends to a gap of length 2742 for the first 22 primes. We give both starting integers and a direct verification. We also determine the longest extension containing the original covered interval when either of the two published compressed patterns is kept fixed. This restricted problem reduces to the nearest three holes on each side.</p>
+<h2>1. Which function is involved?</h2>
+<p>Write <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>P</mi><mi>n</mi></msub></mrow><annotation encoding="application/x-tex">P_n</annotation></semantics></math></span> for the product of the first <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi></mrow><annotation encoding="application/x-tex">n</annotation></semantics></math></span> primes. Following Ziller and Morack [1], let <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>h</mi><mn>2</mn></msub><mo stretchy="false">(</mo><mi>n</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">h_2(n)</annotation></semantics></math></span> be the least <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>u</mi></mrow><annotation encoding="application/x-tex">u</annotation></semantics></math></span> such that for any integers <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>a</mi><mo separator="true">,</mo><mi>b</mi></mrow><annotation encoding="application/x-tex">a,b</annotation></semantics></math></span> with <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mo>∣</mo><mi>b</mi><mo>−</mo><mi>a</mi></mrow><annotation encoding="application/x-tex">2\mid b-a</annotation></semantics></math></span> there is some <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mo>≤</mo><mi>t</mi><mo>≤</mo><mi>u</mi></mrow><annotation encoding="application/x-tex">1\le t\le u</annotation></semantics></math></span> for which</p>
+<div class="equation"><span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi>gcd</mi><mo>⁡</mo><mo stretchy="false">(</mo><mi>a</mi><mo>+</mo><mi>t</mi><mo separator="true">,</mo><msub><mi>P</mi><mi>n</mi></msub><mo stretchy="false">)</mo><mo>=</mo><mi>gcd</mi><mo>⁡</mo><mo stretchy="false">(</mo><mi>b</mi><mo>+</mo><mi>t</mi><mo separator="true">,</mo><msub><mi>P</mi><mi>n</mi></msub><mo stretchy="false">)</mo><mo>=</mo><mn>1.</mn></mrow><annotation encoding="application/x-tex">\gcd(a+t,P_n)=\gcd(b+t,P_n)=1.</annotation></semantics></math></span></div>
+<p>Both coordinates must work at the same step. The difference is allowed to vary. Weeks [3, Table 4] distinguishes this function from the version with <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>b</mi><mo>−</mo><mi>a</mi><mo>=</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">b-a=2</annotation></semantics></math></span>. In the row for <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>=</mo><mn>22</mn></mrow><annotation encoding="application/x-tex">n=22</annotation></semantics></math></span> the entry 1710 belongs to that fixed-difference column. The column for the function above is blank. The value 2622 in [1] concerns <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>=</mo><mn>21</mn></mrow><annotation encoding="application/x-tex">n=21</annotation></semantics></math></span>.</p>
+<p><strong>Proposition 1.</strong> We have <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>h</mi><mn>2</mn></msub><mo stretchy="false">(</mo><mn>22</mn><mo stretchy="false">)</mo><mo>≥</mo><mn>2742</mn></mrow><annotation encoding="application/x-tex">h_2(22)\ge2742</annotation></semantics></math></span>.</p>
+<p><strong>Proof by direct verification.</strong> Take the two positive odd integers <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>a</mi><mo separator="true">,</mo><mi>b</mi></mrow><annotation encoding="application/x-tex">a,b</annotation></semantics></math></span> given below. Of the 2743 steps from 0 to 2742 inclusive, exactly the first and last work. The following self-contained Python 3 computation checks all of them.</p>
+<pre><code class="language-python">from math import gcd, prod
+
+P = prod([2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37,
+          41, 43, 47, 53, 59, 61, 67, 71, 73, 79])
+a = 982249842008152545676093917041
+b = 2343853933904899158900567516529
+assert P == 3217644767340672907899084554130
+assert (b - a) % 2 == 0
+good = [t for t in range(2743) if gcd(a+t, P) == gcd(b+t, P) == 1]
+assert good == [0, 2742]
+</code></pre>
+<p>In particular no <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>u</mi><mo>≤</mo><mn>2741</mn></mrow><annotation encoding="application/x-tex">u\le2741</annotation></semantics></math></span> satisfies the defining property. <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">□</mi></mrow><annotation encoding="application/x-tex">\square</annotation></semantics></math></span></p>
+<h2>2. Derivation from the published patterns</h2>
+<p>For each odd prime <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo>≥</mo><mn>5</mn></mrow><annotation encoding="application/x-tex">p\ge5</annotation></semantics></math></span> place two forbidden classes on an integer coordinate <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>s</mi></mrow><annotation encoding="application/x-tex">s</annotation></semantics></math></span>. In [2], use the two rows under <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>=</mo><mn>21</mn></mrow><annotation encoding="application/x-tex">n=21</annotation></semantics></math></span>, with consecutive entries referring to the two classes for one prime in increasing order from 5 through 73. Both rows cover <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">[</mo><mn>1</mn><mo separator="true">,</mo><mn>436</mn><mo stretchy="false">]</mo></mrow><annotation encoding="application/x-tex">[1,436]</annotation></semantics></math></span> and leave 0 and 437 uncovered. Throughout, intervals of integers include both endpoints.</p>
+<p>For the first row the only holes in <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">[</mo><mo>−</mo><mn>17</mn><mo separator="true">,</mo><mn>438</mn><mo stretchy="false">]</mo></mrow><annotation encoding="application/x-tex">[-17,438]</annotation></semantics></math></span> are 0 and 437. They give residues 0 and 42 modulo 79. Adjoining these two classes covers the whole interval. Add 18 to every class modulo its own prime to move the covered interval to <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">[</mo><mn>1</mn><mo separator="true">,</mo><mn>456</mn><mo stretchy="false">]</mo></mrow><annotation encoding="application/x-tex">[1,456]</annotation></semantics></math></span>. The new classes modulo 79 are 18 and 60.</p>
+<p>Let <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">(</mo><msub><mi>u</mi><mi>p</mi></msub><mo separator="true">,</mo><msub><mi>v</mi><mi>p</mi></msub><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">(u_p,v_p)</annotation></semantics></math></span> be the translated classes. Choose <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>a</mi><mo separator="true">,</mo><mi>b</mi></mrow><annotation encoding="application/x-tex">a,b</annotation></semantics></math></span> by the Chinese remainder theorem with the following conditions.</p>
+<table class="short">
+<thead>
+<tr>
+<th>Modulus</th>
+<th style="text-align:right"><span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>a</mi></mrow><annotation encoding="application/x-tex">a</annotation></semantics></math></span></th>
+<th style="text-align:right"><span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>b</mi></mrow><annotation encoding="application/x-tex">b</annotation></semantics></math></span></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>2</td>
+<td style="text-align:right">1</td>
+<td style="text-align:right">1</td>
+</tr>
+<tr>
+<td>3</td>
+<td style="text-align:right"><span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>−</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">-1</annotation></semantics></math></span></td>
+<td style="text-align:right"><span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>−</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">-2</annotation></semantics></math></span></td>
+</tr>
+<tr>
+<td><span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo>≥</mo><mn>5</mn></mrow><annotation encoding="application/x-tex">p\ge5</annotation></semantics></math></span> through 79</td>
+<td style="text-align:right"><span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>−</mo><mn>6</mn><msub><mi>u</mi><mi>p</mi></msub></mrow><annotation encoding="application/x-tex">-6u_p</annotation></semantics></math></span></td>
+<td style="text-align:right"><span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>−</mo><mn>6</mn><msub><mi>v</mi><mi>p</mi></msub></mrow><annotation encoding="application/x-tex">-6v_p</annotation></semantics></math></span></td>
+</tr>
+</tbody>
+</table>
+<p>Every odd step fails modulo 2. Each step indivisible by 3 fails in at least one coordinate modulo 3. For a remaining step <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>t</mi><mo>=</mo><mn>6</mn><mi>s</mi></mrow><annotation encoding="application/x-tex">t=6s</annotation></semantics></math></span>, each covered <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>s</mi></mrow><annotation encoding="application/x-tex">s</annotation></semantics></math></span> forces one of <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>a</mi><mo>+</mo><mi>t</mi><mo separator="true">,</mo><mi>b</mi><mo>+</mo><mi>t</mi></mrow><annotation encoding="application/x-tex">a+t,b+t</annotation></semantics></math></span> to vanish modulo the corresponding <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi></mrow><annotation encoding="application/x-tex">p</annotation></semantics></math></span>. This accounts for every step <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mo>≤</mo><mi>t</mi><mo>&lt;</mo><mn>6</mn><mo stretchy="false">(</mo><mn>456</mn><mo>+</mo><mn>1</mn><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">1\le t&lt;6(456+1)</annotation></semantics></math></span>. The least nonnegative CRT solutions are precisely the integers of Proposition 1.</p>
+<h2>3. A sharp bound with the old classes frozen</h2>
+<p><strong>Lemma.</strong> Suppose a fixed covering contains <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">[</mo><mn>1</mn><mo separator="true">,</mo><mi>m</mi><mo stretchy="false">]</mo></mrow><annotation encoding="application/x-tex">[1,m]</annotation></semantics></math></span>. Write <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>L</mi><mn>1</mn></msub><mo>&gt;</mo><msub><mi>L</mi><mn>2</mn></msub><mo>&gt;</mo><msub><mi>L</mi><mn>3</mn></msub></mrow><annotation encoding="application/x-tex">L_1&gt;L_2&gt;L_3</annotation></semantics></math></span> for the nearest three holes on the left and <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>R</mi><mn>1</mn></msub><mo>&lt;</mo><msub><mi>R</mi><mn>2</mn></msub><mo>&lt;</mo><msub><mi>R</mi><mn>3</mn></msub></mrow><annotation encoding="application/x-tex">R_1&lt;R_2&lt;R_3</annotation></semantics></math></span> for the nearest three holes on the right. Suppose the six residues modulo a new prime <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>q</mi></mrow><annotation encoding="application/x-tex">q</annotation></semantics></math></span> are pairwise distinct. On adding at most two classes modulo <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>q</mi></mrow><annotation encoding="application/x-tex">q</annotation></semantics></math></span>, the largest covered interval containing <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">[</mo><mn>1</mn><mo separator="true">,</mo><mi>m</mi><mo stretchy="false">]</mo></mrow><annotation encoding="application/x-tex">[1,m]</annotation></semantics></math></span> has length</p>
+<div class="equation"><span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><munder><mrow><mi>max</mi><mo>⁡</mo></mrow><mrow><mi>i</mi><mo>=</mo><mn>0</mn><mo separator="true">,</mo><mn>1</mn><mo separator="true">,</mo><mn>2</mn></mrow></munder><mo fence="true" stretchy="true" minsize="1.2em" maxsize="1.2em">(</mo><msub><mi>R</mi><mrow><mn>3</mn><mo>−</mo><mi>i</mi></mrow></msub><mo>−</mo><msub><mi>L</mi><mrow><mi>i</mi><mo>+</mo><mn>1</mn></mrow></msub><mo>−</mo><mn>1</mn><mo fence="true" stretchy="true" minsize="1.2em" maxsize="1.2em">)</mo><mi mathvariant="normal">.</mi></mrow><annotation encoding="application/x-tex">\max_{i=0,1,2}\bigl(R_{3-i}-L_{i+1}-1\bigr).</annotation></semantics></math></span></div>
+<p><strong>Proof.</strong> Each new class can remove at most one of these six holes. An extension through <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>i</mi></mrow><annotation encoding="application/x-tex">i</annotation></semantics></math></span> consecutive left holes and <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>j</mi></mrow><annotation encoding="application/x-tex">j</annotation></semantics></math></span> consecutive right holes therefore satisfies <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>i</mi><mo>+</mo><mi>j</mi><mo>≤</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">i+j\le2</annotation></semantics></math></span>. To maximize length we can take <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>j</mi><mo>=</mo><mn>2</mn><mo>−</mo><mi>i</mi></mrow><annotation encoding="application/x-tex">j=2-i</annotation></semantics></math></span>, choosing precisely the residues of those holes. The next unfilled holes are <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>L</mi><mrow><mi>i</mi><mo>+</mo><mn>1</mn></mrow></msub></mrow><annotation encoding="application/x-tex">L_{i+1}</annotation></semantics></math></span> and <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>R</mi><mrow><mn>3</mn><mo>−</mo><mi>i</mi></mrow></msub></mrow><annotation encoding="application/x-tex">R_{3-i}</annotation></semantics></math></span>. Subtracting the excluded endpoint gives the formula. <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">□</mi></mrow><annotation encoding="application/x-tex">\square</annotation></semantics></math></span></p>
+<p><strong>Proposition 2.</strong> For either row of [2], the largest such interval has length 456 at <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>q</mi><mo>=</mo><mn>79</mn></mrow><annotation encoding="application/x-tex">q=79</annotation></semantics></math></span>.</p>
+<p>The following are obtained by testing the old classes at the indicated nearby integers. A hole at <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>s</mi></mrow><annotation encoding="application/x-tex">s</annotation></semantics></math></span> means that none of the 38 congruences holds.</p>
+<table class="short">
+<thead>
+<tr>
+<th style="text-align:right">Row</th>
+<th><span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>L</mi><mn>1</mn></msub><mo separator="true">,</mo><msub><mi>L</mi><mn>2</mn></msub><mo separator="true">,</mo><msub><mi>L</mi><mn>3</mn></msub></mrow><annotation encoding="application/x-tex">L_1,L_2,L_3</annotation></semantics></math></span></th>
+<th><span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>R</mi><mn>1</mn></msub><mo separator="true">,</mo><msub><mi>R</mi><mn>2</mn></msub><mo separator="true">,</mo><msub><mi>R</mi><mn>3</mn></msub></mrow><annotation encoding="application/x-tex">R_1,R_2,R_3</annotation></semantics></math></span></th>
+<th>Lengths for <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>i</mi><mo>=</mo><mn>0</mn><mo separator="true">,</mo><mn>1</mn><mo separator="true">,</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">i=0,1,2</annotation></semantics></math></span></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:right">1</td>
+<td><span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0</mn><mo separator="true">,</mo><mo>−</mo><mn>18</mn><mo separator="true">,</mo><mo>−</mo><mn>20</mn></mrow><annotation encoding="application/x-tex">0,-18,-20</annotation></semantics></math></span></td>
+<td><span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>437</mn><mo separator="true">,</mo><mn>439</mn><mo separator="true">,</mo><mn>444</mn></mrow><annotation encoding="application/x-tex">437,439,444</annotation></semantics></math></span></td>
+<td><span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>443</mn><mo separator="true">,</mo><mn>456</mn><mo separator="true">,</mo><mn>456</mn></mrow><annotation encoding="application/x-tex">443,456,456</annotation></semantics></math></span></td>
+</tr>
+<tr>
+<td style="text-align:right">2</td>
+<td><span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0</mn><mo separator="true">,</mo><mo>−</mo><mn>2</mn><mo separator="true">,</mo><mo>−</mo><mn>7</mn></mrow><annotation encoding="application/x-tex">0,-2,-7</annotation></semantics></math></span></td>
+<td><span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>437</mn><mo separator="true">,</mo><mn>455</mn><mo separator="true">,</mo><mn>457</mn></mrow><annotation encoding="application/x-tex">437,455,457</annotation></semantics></math></span></td>
+<td><span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>456</mn><mo separator="true">,</mo><mn>456</mn><mo separator="true">,</mo><mn>443</mn></mrow><annotation encoding="application/x-tex">456,456,443</annotation></semantics></math></span></td>
+</tr>
+</tbody>
+</table>
+<p>The six residues in each row are distinct modulo 79, so the lemma applies. For an independent check <a href="review/controls.js">controls.js</a> examines all <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mo fence="true">(</mo><mfrac linethickness="0px"><mn>79</mn><mn>2</mn></mfrac><mo fence="true">)</mo></mrow><mo>=</mo><mn>3081</mn></mrow><annotation encoding="application/x-tex">\binom{79}{2}=3081</annotation></semantics></math></span> unordered distinct pairs for each pattern. Repeating a residue cannot improve a cover.</p>
+<table class="short">
+<thead>
+<tr>
+<th style="text-align:right">Frozen row</th>
+<th>New residues before translation</th>
+<th>Covered interval containing <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">[</mo><mn>1</mn><mo separator="true">,</mo><mn>436</mn><mo stretchy="false">]</mo></mrow><annotation encoding="application/x-tex">[1,436]</annotation></semantics></math></span></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:right">1</td>
+<td><span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0</mn><mo separator="true">,</mo><mn>42</mn></mrow><annotation encoding="application/x-tex">0,42</annotation></semantics></math></span></td>
+<td><span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">[</mo><mo>−</mo><mn>17</mn><mo separator="true">,</mo><mn>438</mn><mo stretchy="false">]</mo></mrow><annotation encoding="application/x-tex">[-17,438]</annotation></semantics></math></span></td>
+</tr>
+<tr>
+<td style="text-align:right">1</td>
+<td><span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0</mn><mo separator="true">,</mo><mn>61</mn></mrow><annotation encoding="application/x-tex">0,61</annotation></semantics></math></span></td>
+<td><span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">[</mo><mo>−</mo><mn>19</mn><mo separator="true">,</mo><mn>436</mn><mo stretchy="false">]</mo></mrow><annotation encoding="application/x-tex">[-19,436]</annotation></semantics></math></span></td>
+</tr>
+<tr>
+<td style="text-align:right">2</td>
+<td><span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0</mn><mo separator="true">,</mo><mn>42</mn></mrow><annotation encoding="application/x-tex">0,42</annotation></semantics></math></span></td>
+<td><span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">[</mo><mo>−</mo><mn>1</mn><mo separator="true">,</mo><mn>454</mn><mo stretchy="false">]</mo></mrow><annotation encoding="application/x-tex">[-1,454]</annotation></semantics></math></span></td>
+</tr>
+<tr>
+<td style="text-align:right">2</td>
+<td><span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>42</mn><mo separator="true">,</mo><mn>60</mn></mrow><annotation encoding="application/x-tex">42,60</annotation></semantics></math></span></td>
+<td><span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">[</mo><mn>1</mn><mo separator="true">,</mo><mn>456</mn><mo stretchy="false">]</mo></mrow><annotation encoding="application/x-tex">[1,456]</annotation></semantics></math></span></td>
+</tr>
+</tbody>
+</table>
+<p>This argument keeps the old classes fixed and requires the old interval to be included. Moving the old classes or searching for an interval elsewhere constitutes a larger problem. In particular Proposition 2 supplies no upper bound for <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>h</mi><mn>2</mn></msub><mo stretchy="false">(</mo><mn>22</mn><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">h_2(22)</annotation></semantics></math></span>.</p>
+<h2>4. Verification and attribution</h2>
+<p>The <a href="review/verify.js">offset sieve</a> extracts both integers from the text and eliminates steps divisible in either coordinate. The <a href="../jacobsthal.js">reconstruction program</a> checks the first pattern, reconstructs the two positive starts and verifies both endpoints. With the optional original file [2] it also checks all 80 rows through <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>=</mo><mn>21</mn></mrow><annotation encoding="application/x-tex">n=21</annotation></semantics></math></span>. The theorem <code>paired22</code> in <a href="../lean/PrimorialGaps.lean">PrimorialGaps.lean</a> checks the 2741 failed interior steps using Lean's <code>native_decide</code> and proves the length obstruction. Proposition 2 is a separate elementary argument.</p>
+<p>This note records a short consequence of [2]. Its merit as a data contribution is the explicit check at the next prime. We found no entry establishing an exact value at 22 in [1–3]. Priority for the lower bound is unconfirmed.</p>
+<h2>References</h2>
+<ol>
+<li>Mario Ziller and John F. Morack, <a href="https://arxiv.org/abs/1706.03668"><em>A short note on the computation of the generalised Jacobsthal function for paired progressions</em></a>, 2017.</li>
+<li>Ziller and Morack, <a href="https://arxiv.org/src/1706.03668v1/anc/remainders_2.txt">ancillary data, remainders_2.txt</a>, version 1, final block, <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>p</mi><mi>n</mi></msub><mo>=</mo><mn>73</mn></mrow><annotation encoding="application/x-tex">p_n=73</annotation></semantics></math></span>.</li>
+<li>Alben Weeks, <a href="https://hexagonmath.org/pdf/2611.01457v1#page=22"><em>Explicit Polynomial and Rankin–Selberg Bounds for the Two-Residue and Twin Jacobsthal Functions</em></a>, 2611.01457v1, Table 4, 2026.</li>
+</ol>
+<p><em>Disclosure.</em> Computations, formalization and drafting involved substantial AI assistance. Independent mathematical review is pending.</p>
+</main><footer><a href="../index.html">Checkers and Lean proofs</a> · <a href="../SHA256SUMS">SHA-256</a></footer></body></html>
