@@ -76,4 +76,17 @@ class RefinementRepresentationTest {
         var excessiveSize = wide.add(input(0));
         assertThrows(IllegalArgumentException.class, () -> fromPortableTree(excessiveSize.tree(), 1));
     }
+
+    @Test void binary64ReaderPreservesUnsignedBitsAndRejectsOverflow() {
+        for (String digits : List.of("0", "8000000000000000", "ffffffffffffffff",
+                "7FF8000000000001", "+fF", "000000000000000000002")) {
+            var node = new FunctionExpr("binary64_" + digits, List.of());
+            assertEquals(Long.parseUnsignedLong(digits, 16), Double.doubleToRawLongBits(literalValue(node)));
+        }
+        for (String digits : List.of("", "+", "-1", " 3", "0x1", "g", "10000000000000000",
+                "80000000000000001", "ffffffffffffffff0")) {
+            var node = new FunctionExpr("binary64_" + digits, List.of());
+            assertThrows(NumberFormatException.class, () -> literalValue(node));
+        }
+    }
 }

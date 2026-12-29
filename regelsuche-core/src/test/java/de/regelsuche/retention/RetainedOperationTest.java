@@ -23,7 +23,8 @@ class RetainedOperationTest {
         var sink = new Sink();
         try (var scope = RetainedOperation.open(sink)) {
             sink.scope = scope;
-            try (var outer = RetainedOperation.retain("outer")) {
+            var outer = RetainedOperation.retain("outer");
+            try (outer) {
                 var produced = new char[64];
                 sink.failCharge = true;
                 assertSame(sink.original, assertThrows(ArithmeticException.class,
@@ -56,7 +57,8 @@ class RetainedOperationTest {
         var sink = new Sink();
         try (var scope = RetainedOperation.open(sink)) {
             sink.scope = scope;
-            try (var outer = RetainedOperation.retain("outer")) {
+            var outer = RetainedOperation.retain("outer");
+            try (outer) {
                 var numerator = new java.math.BigDecimal("123.45");
                 var denominator = new java.math.BigDecimal("67.89");
                 sink.failCharge = true;
@@ -148,5 +150,26 @@ class RetainedOperationTest {
             assertDoesNotThrow(scope::close,"owner must remain closable after failed frame acquisition");
             int finished=sink.calls;RetainedOperation.work(1);assertEquals(finished,sink.calls);
         });
+    }
+
+    @Test void ownerIsTheCurrentThreadsLexicalChain() throws InterruptedException {
+        try (var outer = RetainedOperation.open(new GraphSink());
+             var frame = RetainedOperation.retain("outer")) {
+            isolated(() -> {
+                var other = RetainedOperation.open(new GraphSink());
+                try (other) {
+                    assertThrows(IllegalStateException.class, frame::close);
+                    assertThrows(IllegalStateException.class, outer::close);
+                }
+            });
+            assertThrows(IllegalStateException.class, outer::close);
+            var nested = RetainedOperation.open(new GraphSink());
+            try (nested) {
+                // A frame belongs to its operation even when another operation is current.
+                assertDoesNotThrow(frame::close);
+                assertThrows(IllegalStateException.class, outer::close);
+            }
+        }
+        assertFalse(RetainedOperation.isObserved());
     }
 }

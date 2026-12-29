@@ -75,12 +75,34 @@ Der Speicherbedarf sank in allen sieben Stichproben. Vier Mediane der CPU-Zeit s
 
 ### Wiederholung mit den gespeicherten Einzelgrenzen
 
-| Reihe | ERBench vorher | Gewonnen | Verloren | ERBench nachher | Von den 1.111 nachher | Verspätet von 11.152 |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| 1 | 3.493 | 2 | 1 | 3.494 | 35 | 578 |
-| 2 | 3.492 | 2 | 1 | 3.493 | 35 | 341 |
-| 3 | 3.489 | 1 | 1 | 3.489 | 34 | 413 |
+Dieselben Eingaben wurden mit der gemessenen CPU-Zeit des früheren Aufrufs („Einzeln“) und mit einer gemeinsamen Sekundengrenze („1 s“) verglichen. Gewinne und Verluste beziehen sich auf ERBench. Die letzte Spalte zählt äußere Fristüberschreitungen in beiden Gruppen zusammen.
+
+| Reihe | Grenze | ERBench vorher | Gewonnen | Verloren | ERBench nachher | Von den 1.111 nachher | Intern vorher und nachher | Verspätet von 11.152 |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 1 | Einzeln | 3.493 | 2 | 1 | 3.494 | 35 | 529 | 578 |
+| 1 | 1 s | 3.493 | 2 | 0 | 3.495 | 36 | 529 | 0 |
+| 2 | Einzeln | 3.492 | 2 | 1 | 3.493 | 35 | 526 | 341 |
+| 2 | 1 s | 3.492 | 2 | 0 | 3.494 | 36 | 526 | 0 |
+| 3 | Einzeln | 3.489 | 1 | 1 | 3.489 | 34 | 526 | 413 |
+| 3 | 1 s | 3.489 | 2 | 0 | 3.491 | 36 | 526 | 0 |
 
 Alle vier zuvor verlorenen Aufgaben behielten ihren Treffer. Diesmal überschritten `densities_3`, `syneq_2460` und `densities_9` in jeweils einer Reihe ihre Zeitgrenze. In Reihe 3 kam zudem der neue Vorschlag für `syneq_1833` zu spät. Die numerische Wertung und die 1.152 internen Blindaufgaben je Reihe blieben unverändert. Bei der gemeinsamen Sekundengrenze reproduzierten alle 11.198 unterschiedlichen Eingaben die ursprünglichen Entscheidungen. Die 128 bereits bekannten Kontrollaufgaben ergaben bei den individuellen Grenzen 103 statt 81 symbolische und 125 statt 112 numerische Treffer ohne Verlust. Dies ist eine Zeitkontrolle auf zuvor ausgewerteten Aufgaben.
 
 Ein einzelner gemessener Aufruf ist als harte Frist empfindlich für Ausreißer. Wer bereits eine validierte Formel besitzt, kann sie als Eingabe für `refine` verwenden und bei Zeitablauf weiterverwenden. Bei der Auswertung oben war die Eingabe jeweils die ursprüngliche Suchformel. Ein Rückgriff auf nachträglich ermittelte Referenztreffer würde den Vergleich verfälschen.
+
+## Messwerte und Prüfweg
+
+Die Messwerte vom 29. Dezember 2026 gehören zur Optimierung in [PR #1830](https://github.com/carstenartur/Regelsuche/pull/1830/commits/44f84f972058cc1354f81d62b2d7b85dbd6e4de9). Zum Nachrechnen der beiden letzten Tabellen genügt Python 3 mit Standardbibliothek. Vom Projektstamm aus ausführen.
+
+```sh
+python3 docs/research/inverse-refinement-20261229/verify.py
+```
+
+[Das Prüfprogramm](verify.py) kontrolliert die SHA-256-Prüfsummen der unkomprimierten CSV-Dateien, ordnet die Aufrufe zu und berechnet die Mediane und Trefferbilanzen. Es nennt alle hinzugewonnenen und verlorenen Aufgaben. Bei Übereinstimmung mit beiden Tabellen endet es mit `OK`. Mit `--csv messwerte` schreibt es die drei geprüften Tabellen als CSV in ein neues Verzeichnis. Die beiden großen Dateien sind mit XZ komprimiert und als Base64 gespeichert.
+
+- [ERBench](erbench.csv.xz.b64) enthält 30.000 Zeilen. `run` und `task` identifizieren die Aufgabe in der Reihe. `job` kennzeichnet die gespeicherte Eingabe. Über die drei Reihen gibt es 10.030 verschiedene ERBench-Eingaben. Mehrfach vorkommende Eingaben teilen sich die Messung der Sekundengegenprobe. `case1111` markiert die historische Teilmenge.
+- `limit_ns` ist die individuelle Grenze, `cpu_ns` die gemessene Thread-CPU-Zeit, `common_ns` die CPU-Zeit bei der Sekundengrenze. Eine Grenze von null kennzeichnet nicht unterstützte Eingaben. Bei `cpu_ns > limit_ns` oder internem Abbruch durch Zeitablauf (`expired`) zählt die Eingangsformel. `raw`, `before`, `after` und `common` bezeichnen die symbolische Wertung der Eingangsformel, der gespeicherten Referenz und der beiden Zeitvarianten. Die Spalten mit `_num` enthalten die entsprechenden numerischen Wertungen. Eins bedeutet Treffer, null bedeutet Fehlschlag.
+- [Aufrufkosten](costs.csv.xz.b64) enthält 14.336 Paare. Pro Aufgabe wurden in zwei Messserien (`alt`, `rev`) je 1.024 Aufrufe pro Variante erfasst. Die Startreihenfolge wurde umgekehrt und innerhalb jeder Serie nach Blöcken gewechselt. `old` und `new` vergleichen den Stand unmittelbar vor und nach der Speicheroptimierung. CPU-Mediane werden vor der Umrechnung in Mikrosekunden auf volle Nanosekunden abgerundet.
+- [Interne Blindaufgaben](blind-summary.csv) sind ausschließlich als Gruppensummen für `individual` und `common` enthalten. Damit lässt sich die Gesamtzahl verspäteter Aufrufe prüfen. Die Zuordnung zu einzelnen Blindaufgaben bleibt privat.
+
+Die Prüfung rechnet die gespeicherten Wertungen und Zeiten nach. Sie startet weder die Suche noch den Originalauswerter. Die Dateien enthalten keine Eingabematrizen oder Kandidatenformeln. Die frühere Auswertung der 128 synthetischen Kontrollen gehört zu einem separaten Vergleich. Die Aufbereitung und das Prüfprogramm entstanden mit [KI-Unterstützung](../../ai-use.md). Eine unabhängige fachliche Begutachtung ist damit offen.

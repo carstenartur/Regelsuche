@@ -18,7 +18,8 @@ Java computation plans.** Regelsuche is a Java 25 research workbench and SDK.
 It exposes the alternatives, assumptions and checks behind a result so that you
 can inspect how it was obtained and where its claim ends.
 
-[**Open the demo**](https://carstenartur.github.io/Regelsuche/demos/recorded-discovery.html)
+[**Fit your data in the browser**](https://carstenartur.github.io/Regelsuche/demos/Regelsuche-Formellabor.html)
+· [**Open the recorded demo**](https://carstenartur.github.io/Regelsuche/demos/recorded-discovery.html)
 · [**Research notes / Forschungsnotizen**](https://carstenartur.github.io/Regelsuche/forschungsnotizen/)
 · [**Status and reports**](#status-and-reports)
 · [English start](docs/start-here.md) · [Deutscher Einstieg](docs/getting-started.md)
@@ -31,7 +32,14 @@ can inspect how it was obtained and where its claim ends.
 | Current build | [CI runs on `main`](https://github.com/carstenartur/Regelsuche/actions/workflows/gradle.yml?query=branch%3Amain) | Open the run for the commit you are inspecting, including pending and failed jobs. |
 | Tests, coverage and performance | [Tests](https://carstenartur.github.io/Regelsuche/maven-tests/) · [Coverage](https://carstenartur.github.io/Regelsuche/coverage/) · [JMH](https://carstenartur.github.io/Regelsuche/dev/bench/) | Reports and endpoint badges describe the last successfully deployed `main` run. They can lag newer commits. [How to read them](docs/quality-dashboards.md). |
 | Available software | [Release 0.5.5](https://github.com/carstenartur/Regelsuche/releases/tag/v0.5.5) · Development: 0.5.6-SNAPSHOT | Use the released SDK for the tutorials; source development has its own version. |
+| Equation refinement | [ERBench results and verification script](docs/research/inverse-refinement-20261229/README.md#messwerte-und-prüfweg) | Compare gains, losses and CPU time per task across three replays of stored formulas. |
+| Java optimization | [Reed–Solomon encoder study](research/benchmarks/backblaze-packed-parity/OVERVIEW.md) | Check construction costs, memory use and the number of calls needed to recover the initial cost. |
 | Research and submissions | [Current research status](docs/discovery-status.md) · [Published manuscripts](https://carstenartur.github.io/Regelsuche/forschungsnotizen/) | Read the dated result, its evidence and its review status. A passing build alone does not qualify a mathematical claim. |
+
+For a first experiment, open the [Formellabor](https://carstenartur.github.io/Regelsuche/demos/Regelsuche-Formellabor.html) (German).
+Choose a sample or paste 10–128 pairs of numbers. The browser fits up to six
+curve families locally using the [same Java code as the JVM](browser/formellabor/README.md).
+Every fifth row helps select a model. Use a separate data set to assess the chosen model.
 
 The recorded demo uses retained historical evidence, including SDK 0.5.2,
 with [explicit provenance](docs/demos/README.md).
