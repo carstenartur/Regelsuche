@@ -100,27 +100,33 @@ docker run --rm \
   regelsuche-autopilot-campaign
 ```
 
-The runtime image contains the Maven-packaged Autopilot JAR and its runtime dependency JARs, not the repository source tree or a build-tool installation. Its entry point forwards the original campaign arguments directly to `AutonomousProductionCampaignMain` (including `--compare-controllers`). The existing checkout-local container test remains the byte-for-byte regression for the pinned campaign; The checkout-local Maven Failsafe profile runs the existing regression (with Docker mandatory), including the controller comparison, without triggering a new research campaign:
+The image contains the Maven-packaged Autopilot JAR and runtime dependencies.
+Its entry point forwards the campaign arguments to
+`AutonomousProductionCampaignMain`, including `--compare-controllers`.
+
+## Maven verification
+
+Run the following command in a Git checkout with JDK 25, Maven and Docker.
 
 ```bash
 mvn -B -ntp -Pfull,autopilot-container -pl regelsuche-autopilot -am verify
 ```
 
-The full Maven product/Docker CI enables this profile; the separate Git-free lifecycle does not, since the regression deliberately requires the Git-tracked source context.
+The product CI enables this profile. The Git-free archive lifecycle omits it
+because the image context requires the tracked source inventory. The Failsafe
+test compares local and container outputs byte for byte, including a separate
+controller comparison.
 
-## CI reproduction contract
+`CampaignSchemaControls` copies the already compared local campaign to an
+offline worker built from `Dockerfile.maven-verification`. It runs
+`scripts/verify-autopilot-production-campaign.py` with jsonschema 4.25.1
+against five schemas. It requires the success marker, 37 required files
+and 36 manifest artifact roots. Three negative controls must fail for their
+specific reasons. They introduce an invalid solver status, a validly formatted
+but mismatched obligation hash and the obsolete `proof-obligation.json` file.
+Only disposable copies change. The checks reuse the same campaign outputs.
 
-The `Autopilot Evidence` workflow:
-
-1. executes the characterization tests with sequential and parallel generation;
-2. runs the complete Gradle campaign command;
-3. requires all 36 canonical evidence files;
-4. builds and runs `Dockerfile.autopilot`;
-5. requires the Docker manifest;
-6. compares the complete Gradle and Docker output directories with `diff -ru`;
-7. uploads both evidence sets and diagnostics.
-
-A difference in any retained file fails the workflow.
+The separate Gradle verification task remains available during the migration.
 
 ## Final artifacts
 

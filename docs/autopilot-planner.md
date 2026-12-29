@@ -237,21 +237,24 @@ Vertrags.
 
 ## Checkout-lokale Verifikation
 
-Die vollständige Pass/Fail-Semantik gehört Gradle, JUnit, Testcontainers und den
-geprüften Repository-Skripten.
-
 ### Java- und Evidence-Verträge
 
+Die Produktprüfung verwendet das Maven-Profil `autopilot-container`. Der
+Aufruf benötigt einen Git-Checkout, JDK 25, Maven und Docker.
+
 ```bash
-./gradlew :regelsuche-autopilot:test
-./gradlew :regelsuche-autopilot:verifyAutopilotProductionCampaign
+mvn -B -ntp -Pfull,autopilot-container -pl regelsuche-autopilot -am verify
 ```
 
-`verifyAutopilotProductionCampaign` erzeugt die komplette Kampagne und ruft
-`scripts/verify-autopilot-production-campaign.py` in der gepinnten Python-
-Umgebung auf. Der Verifikator verlangt den vollständigen 37-Dateien-Baum, prüft
+Nach dem Bytevergleich prüft `CampaignSchemaControls` eine Kopie derselben
+Kampagne im isolierten Container mit jsonschema 4.25.1. Der Verifikator
+`scripts/verify-autopilot-production-campaign.py` verlangt 37 Dateien, prüft
 eindeutiges JSON und validiert Solver Obligation, Solver Result, Proof Report,
-Lifecycle v3 und Campaign v2 gegen ihre Draft-2020-12-Schemas.
+Lifecycle v3 und Campaign v2 gegen ihre Draft-2020-12-Schemas. Drei
+Negativkontrollen erwarten die jeweils passende Fehlerdiagnose für einen
+unzulässigen Solver-Status, einen vertauschten Obligation-Hash und die
+veraltete Datei `proof-obligation.json`. Die Prüfung benötigt keine weitere
+Kampagne.
 
 Jede retained Datei erhält genau die Identität, die auch der Produktionscode
 verwendet:
@@ -311,10 +314,6 @@ publicEvidenceStatus=NOT_EVALUATED
 
 ### Docker-Reproduktion
 
-```bash
-./gradlew :regelsuche-autopilot:dockerIntegrationTest
-```
-
 `AutonomousProductionCampaignContainerTest` baut `Dockerfile.autopilot` über
 Testcontainers aus einem stabilen Snapshot ausschließlich Git-getrackter
 Checkout-Dateien. Mutable `.gradle`- und Build-Caches gelangen nicht in den
@@ -323,18 +322,9 @@ vergleicht den gesamten lokalen und containerisierten Evidence-Baum bytegenau.
 Bind-Mount-Berechtigungen sind für rootless Docker und User-Namespace-Remapping
 explizit behandelt.
 
-Beide Verifikationsschichten sind Teil des normalen Root-Lebenszyklus:
-
-```bash
-./gradlew test
-./gradlew check
-./gradlew fullCheck
-```
-
-Ein eigener `Autopilot Evidence`-Workflow ist nicht erforderlich. Central CI
-ruft dieselben Gradle-Verträge auf und archiviert deren Reports. GitHub Actions
-definiert keine Fixtures, erwarteten Werte, Schema-Assertions oder Docker-
-Kommandos mehr.
+Die Git-freie Archivprüfung lässt das Profil wegen der benötigten
+Git-Dateiliste aus. Während der Migration bleibt die separate Gradle-Aufgabe
+`verifyAutopilotProductionCampaign` verfügbar.
 
 ## Modulgrenze
 
