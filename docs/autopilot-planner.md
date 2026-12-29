@@ -323,8 +323,11 @@ Bind-Mount-Berechtigungen sind für rootless Docker und User-Namespace-Remapping
 explizit behandelt.
 
 Die Git-freie Archivprüfung lässt das Profil wegen der benötigten
-Git-Dateiliste aus. Während der Migration bleibt die separate Gradle-Aufgabe
-`verifyAutopilotProductionCampaign` verfügbar.
+Git-Dateiliste aus. Die Gradle-Aufgabe `verifyAutopilotProductionCampaign`
+nutzt denselben Docker-Test mit den Schemaprüfungen im isolierten Container.
+Sie vergleicht alle Dateinamen und Inhalte aus `runProductionCampaign` mit
+der frisch geprüften Ausgabe. Das gilt auch für `-PautopilotOutputDir`.
+Wird der Docker-Test herausgefiltert, schlägt die Verifikation fehl.
 
 ## Modulgrenze
 

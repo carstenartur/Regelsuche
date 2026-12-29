@@ -126,7 +126,26 @@ specific reasons. They introduce an invalid solver status, a validly formatted
 but mismatched obligation hash and the obsolete `proof-obligation.json` file.
 Only disposable copies change. The checks reuse the same campaign outputs.
 
-The separate Gradle verification task remains available during the migration.
+## Verifying retained Gradle output
+
+```bash
+./gradlew :regelsuche-autopilot:verifyAutopilotProductionCampaign \
+  -PautopilotOutputDir=/absolute/output/path
+```
+
+Omit the property for the default output. Relative paths resolve from the
+Autopilot module. This task runs `runProductionCampaign` and the same Docker
+JUnit test as Maven. Schema validation runs once in the offline worker. Once
+all checks pass, the Gradle test exports its verified local tree to a new
+per-build directory under `regelsuche-autopilot/build/tmp/autopilot-verified-campaign`.
+Gradle compares every retained file name and byte against that fresh export.
+Missing, additional, symbolically linked or differing files fail verification.
+Use a dedicated flat output directory with no symbolic links in its path.
+
+The two producers cannot reuse cached results. A build-scoped identifier
+prevents an older export from satisfying verification when the parity test
+is excluded or filtered out. Maven receives no custom output path and leaves
+no retained export.
 
 ## Final artifacts
 
