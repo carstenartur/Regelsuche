@@ -22,6 +22,10 @@ class NativeScalarDiagnosticsTest {
         assertEquals("a".repeat(40), result.required("sourceRevision").asText());
         assertTrue(result.required("environment").required("javaVersion").isTextual());
         assertTrue(result.required("timeLimitNanos").asLong() > 0);
+        var timing = result.required("aggregateTiming");
+        assertEquals("CURRENT_THREAD", timing.required("scope").asText());
+        assertTrue(timing.required("elapsedNanos").asLong() > 0);
+        assertTrue(timing.required("linuxThreadSystemNanos").isNull());
 
         var combinations = new HashSet<String>();
         for (var row : result.required("rows")) {

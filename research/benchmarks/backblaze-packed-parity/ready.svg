@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 820 246" width="820" height="246" font-family="DejaVu Sans, sans-serif">
+<title>Time for one encode after setup</title>
+<rect width="820" height="246" fill="#f5f8fb"/>
+<text x="22" y="34" text-anchor="start" font-size="23" fill="#142e46">Time for one encode after setup</text>
+<text x="22" y="77" text-anchor="start" font-size="18" fill="#142e46">Backblaze default</text>
+<rect x="208" y="55" width="485" height="30" fill="#466181"/>
+<text x="705" y="77" text-anchor="start" font-size="18" fill="#142e46">69.33 µs</text>
+<text x="22" y="127" text-anchor="start" font-size="18" fill="#142e46">Direct packing</text>
+<rect x="208" y="105" width="204" height="30" fill="#006f66"/>
+<text x="424" y="127" text-anchor="start" font-size="18" fill="#142e46">29.19 µs</text>
+<text x="22" y="177" text-anchor="start" font-size="18" fill="#142e46">XOR search</text>
+<rect x="208" y="155" width="206" height="30" fill="#984709"/>
+<text x="426" y="177" text-anchor="start" font-size="18" fill="#142e46">29.37 µs</text>
+<text x="22" y="228" text-anchor="start" font-size="16" fill="#142e46">JDK 25   /   17 + 3 shards   /   4 KiB per shard   /   Median of seven JVM medians</text>
+</svg>
