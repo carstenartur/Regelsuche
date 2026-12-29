@@ -161,3 +161,20 @@ verlinkt Lesefassung, Ausgabe und Nachweise zusammen. Softwareversuche verbleibe
 bei ihrem Protokoll unter `docs/research/` und werden von hier aus verlinkt.
 
 Vor der Veröffentlichung prüft `mvn -pl maven-build-contract -Dtest=MavenResearchNotesContractTest test` aus dem Projektstamm die Verweise und Prüfsummen. Derselbe Test läuft beim Zusammenstellen der Website.
+
+### Eigene Veröffentlichung der Forschungsnotizen
+
+Bleiben sämtliche Änderungen innerhalb von `docs/forschungsnotizen/`, prüft die CI für normale PRs nach `main` nur die Kataloge, Verweise, Prüfsummen und Herkunftsnachweise. Die lokale Prüfung gelingt mit
+
+```sh
+mvn -pl maven-build-contract -Dtest=MavenResearchNotesContractTest,MavenWebsiteAiDisclosureContractTest,MavenAiDisclosureContractTest test
+```
+
+Neue HTML-Seiten mit den passenden Standardhinweisen werden in [reading-pages.txt](reading-pages.txt) eingetragen. Beide Aussagen müssen im selben Absatz stehen. Die konkrete Beteiligung gehört ebenfalls in diesen Absatz.
+
+- DE · „mit erheblicher KI-Unterstützung“ und „Eine unabhängige fachliche Begutachtung steht aus“
+- EN · „substantial AI assistance“ und „Independent mathematical review is pending“
+
+Bei abweichender Herkunft oder abgeschlossener Begutachtung braucht die Seite einen individuellen Prüfvertrag. Der Kurzlauf führt weder Lean noch die mitgelieferten Rechenprogramme aus. Deren Ergebnisse sind vor Veröffentlichung gesondert zu prüfen.
+
+Nach dem Merge ersetzt GitHub nur das Verzeichnis `forschungsnotizen/` auf dem Pages-Zweig. Voraussetzung ist, dass die veröffentlichten Berichte zum unmittelbar vorherigen Stand von `main` gehören. Bei fehlender Grundlage oder Änderungen außerhalb des Verzeichnisses greift der vollständige Build. Die Pflichtprüfung heißt auf beiden Wegen `Checkout-local ciCheck`.

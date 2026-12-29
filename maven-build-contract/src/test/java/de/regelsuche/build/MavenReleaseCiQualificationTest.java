@@ -45,6 +45,21 @@ class MavenReleaseCiQualificationTest {
     }
 
     @Test
+    void researchCheckAloneCannotQualifyAProductRelease() throws Exception {
+        var fixture = new Fixture(temp);
+        byte[] current = Files.readAllBytes(MavenPomTestSupport.repositoryRoot().resolve(ReleaseCiQualification.WORKFLOW));
+        fixture.tracked.put(ReleaseCiQualification.WORKFLOW, current);
+        fixture.files.put(ReleaseCiQualification.WORKFLOW, current);
+        fixture.archive();
+        assertThrows(IllegalArgumentException.class, fixture::verify);
+        fixture.existingJob(ReleaseCiQualification.FINAL_JOB).put("name", "Full product verification");
+        fixture.job(ReleaseCiQualification.FINAL_JOB);
+        assertEquals(18, fixture.verify().required("requiredJobs").size());
+        fixture.existingJob("Full product verification").put("conclusion", "skipped");
+        assertThrows(IllegalArgumentException.class, fixture::verify);
+    }
+
+    @Test
     void acceptsOnlyTheBoundCompleteSuccessfulExecution() throws Exception {
         var fixture = new Fixture(temp);
         var receipt = fixture.verify();

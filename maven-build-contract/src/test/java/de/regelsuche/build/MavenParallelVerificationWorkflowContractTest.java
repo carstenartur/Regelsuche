@@ -862,7 +862,7 @@ class MavenParallelVerificationWorkflowContractTest {
 
   private static void assertRequiredAuthorities(JsonNode jobs) {
     var convergence = jobs.required("verification");
-    assertEquals("${{ always() && (github.event_name != 'create' || "
+    assertEquals("${{ always() && needs.preflight-contracts.result != 'skipped' && (github.event_name != 'create' || "
         + "(github.event.ref_type == 'branch' && github.event.ref == 'showcase/train-freeze-authority-v1')) }}",
         compact(convergence.required("if").asText()));
     var dependencies = convergence.required("needs");

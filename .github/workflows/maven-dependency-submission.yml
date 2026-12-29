@@ -3,6 +3,7 @@ name: Maven dependency submission
 on:
   push:
     branches: [main]
+    paths-ignore: ['docs/forschungsnotizen/**']
   workflow_dispatch:
 
 permissions:

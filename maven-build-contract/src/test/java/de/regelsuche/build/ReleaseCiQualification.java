@@ -29,6 +29,7 @@ final class ReleaseCiQualification {
         .enable(DeserializationFeature.FAIL_ON_TRAILING_TOKENS).build();
     static final String WORKFLOW = ".github/workflows/gradle.yml";
     static final String RETENTION = "regelsuche-release/src/main/resources/quality-collection/retention-map.json";
+    private static final String PRODUCT_JOB = "Full product verification";
     static final String FINAL_JOB = "Checkout-local ciCheck";
     static final Map<String, String> AUTHORITIES = Map.ofEntries(
         Map.entry("preflight-contracts", "Fast build and workflow contracts"),
@@ -70,7 +71,12 @@ final class ReleaseCiQualification {
         }
         require(actual.equals(AUTHORITIES.keySet()), "CI authority inventory changed");
         var names = new HashMap<>(AUTHORITIES);
-        names.put("verification", FINAL_JOB);
+        if (jobs.has("required-check")) {
+            names.put("required-check", FINAL_JOB);
+            names.put("verification", PRODUCT_JOB);
+        } else {
+            names.put("verification", FINAL_JOB);
+        }
         for (var item : names.entrySet()) {
             String name = text(jobs.required(item.getKey()), "name");
             require(name.equals(item.getValue()) || (name.startsWith("${{ github.event_name == 'create' && '")
@@ -84,8 +90,11 @@ final class ReleaseCiQualification {
         require(workflowBytes != null, "missing source workflow");
         workflow(workflowBytes);
         sourceRun(source, workflow, run, now);
-        Map<String, JsonNode> selected = authorityJobs(source, run, jobs);
-        JsonNode finalJob = selected.get(FINAL_JOB);
+        // Older revisions combined the branch-protection check and the evidence producer.
+        boolean split = new ObjectMapper(new YAMLFactory()).readTree(workflowBytes)
+            .required("jobs").has("required-check");
+        Map<String, JsonNode> selected = authorityJobs(source, run, jobs, split);
+        JsonNode finalJob = selected.get(split ? PRODUCT_JOB : FINAL_JOB);
         finalSteps(finalJob);
         artifact(source, number(run, "id"), artifact, finalJob, now);
         require(Files.size(archive) == number(artifact, "size_in_bytes"), "artifact size differs");
@@ -110,9 +119,10 @@ final class ReleaseCiQualification {
         require(!started.isBefore(created) && !completed.isBefore(started) && !completed.isAfter(now), "invalid CI completion time");
     }
 
-    private static Map<String, JsonNode> authorityJobs(Source source, JsonNode run, JsonNode jobs) {
+    private static Map<String, JsonNode> authorityJobs(Source source, JsonNode run, JsonNode jobs, boolean split) {
         var requiredNames = new HashSet<>(AUTHORITIES.values());
         requiredNames.add(FINAL_JOB);
+        if (split) requiredNames.add(PRODUCT_JOB);
         Map<String, JsonNode> selected = new HashMap<>();
         require(jobs.isArray(), "missing jobs inventory");
         for (var job : jobs) {
@@ -131,7 +141,7 @@ final class ReleaseCiQualification {
         success(job, name);
         // GitHub carries successful source jobs into a retry with new IDs and the
         // current attempt, but retains their original execution timestamps.
-        String earliest = FINAL_JOB.equals(name) ? "run_started_at" : "created_at";
+        String earliest = FINAL_JOB.equals(name) || PRODUCT_JOB.equals(name) ? "run_started_at" : "created_at";
         require(!time(job, "started_at").isBefore(time(run, earliest)) && !time(job, "completed_at").isAfter(time(run, "updated_at"))
             && !time(job, "completed_at").isBefore(time(job, "started_at")), "invalid job time: " + name);
     }
