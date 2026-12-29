@@ -1,20 +1,50 @@
-name: Research publication preview
+name: Check published research against the merged release
 on:
   push:
     branches: [check/catalog-v7-20261228]
 permissions: { contents: read }
 jobs:
-  preview:
+  compare:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 8
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
+          ref: 238954ce7eb10245df6bd6f507685de055ccbc39
           persist-credentials: false
-      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880
-        with: { distribution: temurin, java-version: '25', verify-signature: true, cache: maven }
-      - name: Test release manifests and staging on a complete checkout
+          sparse-checkout: docs/forschungsnotizen
+      - name: Fetch and compare the public catalogue and each published research file
         run: |
-          mkdir -p build/pages-site
-          cp -R docs/. build/pages-site/
-          mvn -B -ntp -pl maven-build-contract -Dtest=MavenResearchNotesContractTest,MavenWebsiteAiDisclosureContractTest "-Dregelsuche.stagedPages=$GITHUB_WORKSPACE/build/pages-site" test
+          python3 - <<'PY'
+          from concurrent.futures import ThreadPoolExecutor
+          from hashlib import sha256
+          from pathlib import Path
+          from urllib.parse import quote
+          from urllib.request import urlopen, Request
+          import time
+          root = Path('docs/forschungsnotizen')
+          base = 'https://carstenartur.github.io/Regelsuche/forschungsnotizen/'
+          def check(item):
+              rel, path = item
+              expected = sha256(path.read_bytes()).digest()
+              url = base + quote(rel)
+              for i in range(3):
+                  try:
+                      with urlopen(Request(url,headers={'Accept-Encoding':'identity','Cache-Control':'no-cache'}),timeout=15) as result:
+                          body = result.read()
+                          if result.status == 200 and sha256(body).digest() == expected:
+                              if not rel or 'Golomb_Keller_v7' in rel or rel.endswith('.pdf'):
+                                  print('OK',rel or '/',len(body),expected.hex(),flush=True)
+                              return True
+                          msg='different content'
+                  except Exception as e:
+                      msg=str(e)
+                  time.sleep(3*(i+1))
+              print('FAILED', rel or '/', msg,flush=True)
+              return False
+          files = [(str(p.relative_to(root)), p) for p in sorted(root.rglob('*')) if p.is_file()]
+          with ThreadPoolExecutor(4) as pool:
+              results = list(pool.map(check, [('',root/'index.html'), *files]))
+          print(len(files),'files plus catalogue root.',sum(results),'exact matches.',len(results)-sum(results),'failures.')
+          if not all(results): raise SystemExit(1)
+          PY
