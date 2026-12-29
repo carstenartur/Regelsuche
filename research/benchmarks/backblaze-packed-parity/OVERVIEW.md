@@ -46,6 +46,8 @@ In November, Regelsuche [represented the loop as a table lookup followed by XOR]
 
 On December 7, [the first parity implementation](https://github.com/carstenartur/Regelsuche/blob/0d21dcece20cf79b7c27fe6f8feb57d4423aba77/regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/iteration/PackedParityPlan.java#L42-L62) already placed each contribution at `8 * out` bits. It packed the results for the eight single-bit inputs **before** calling `SharedByteXor.compile`. The layout was a design choice in [PR #1530](https://github.com/carstenartur/Regelsuche/pull/1530). The [general layout checker](https://github.com/carstenartur/Regelsuche/commit/ffcbf6fb01375bd98c8d815a9ffe8790628d824d) followed on December 10. It checks that extracting each byte after a word XOR gives the same answer as XORing the bytes separately.
 
+**Can we rediscover that layout from source?** A [later experiment](discovery/README.md) reads the unchanged Java loops and searches a restricted family of shifts and operators. It recovers offsets 0, 8 and 16 for three outputs across all six table loop orders. This is a new experiment, separate from the original encoder and from the timings below.
+
 ## What the Search Actually Finds
 
 [SharedByteXor.discover](../../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/iteration/SharedByteXor.java) is the search step inside the optional Regelsuche builder today. For each input shard it expresses the 24 output bits as XORs of input bits. It repeatedly selects a pair that appears together most often and replaces it with a shared result. For example, `a ^ b ^ c` and `a ^ b ^ d` can both use `t = a ^ b`. That saves one XOR across the two expressions.
@@ -75,6 +77,12 @@ A generated encoder can execute the XOR expressions on every call. Now a shared 
 | 28 EA | 71.7 | 50.5 | 31.3 | **27.6** |
 
 On JDK 25 and 27, the packed table led this comparison. On JDK 28 EA, even the independent vector code beat the table. Sharing then reduced the vector time from 31.3 to 27.6 µs. Only that last difference compares the two expression choices. The generated classes assume a fixed matrix and disjoint buffers, while the packed adapter checks its inputs. To decide whether to generate a class, [include compilation and warmup](amortization/factors/phases/variants/execution/payback/README.md).
+
+## Can the Search Beat the Packed Encoder?
+
+A [follow-up JMH search](discovery/tune/README.md) generated 20 implementations. On a Xeon 6975P-C running JDK 25, three new JVM pairs confirmed a median paired speedup of **4.27×** over the existing packed adapter at 4 KiB per shard. The winner combines inputs with equal coefficients and uses two small vector lookups per group. It came from a different generator than the bit equations above. A fresh JVM on the separate JDK 21 host favored Packed for short jobs. The linked report separates startup and steady-state results.
+
+In a [follow-up on JDK 27 and 28 EA](discovery/tune/lifetime/field/README.md), each JDK contributed five matched sets of three fresh JVMs at 4 KiB per shard. The original loop led eight of ten comparisons after 256 calls. Packed led all ten after 4,096 calls. Compact led all ten after 32,768 calls. These checkpoints came from the same runs. The [complete traces](discovery/tune/lifetime/field/fresh.csv) include adapter creation and first use. Measure the expected batch length on the target hardware before choosing an encoder.
 
 ## Check the Result
 

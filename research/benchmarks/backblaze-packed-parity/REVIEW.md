@@ -37,6 +37,15 @@ mvn -B -ntp -pl regelsuche-optimization-sdk,regelsuche-benchmarks -am \
 
 - [Builder study](amortization/factors/phases/variants/direct/README.md) and [input to both figures](amortization/factors/phases/variants/direct/data/summary.csv)
 - [Generated code and vector execution](amortization/factors/phases/variants/execution/README.md) and [repeated break-even runs](amortization/factors/phases/variants/execution/payback/repeat/README.md)
-- [Thread clock probes](amortization/thread-clocks/README.md)
+- [Thread clock probes](amortization/thread-clocks/README.md) and [standalone regex experiment](../regex/README.md)
+- [Encoder selection on JDK 25](discovery/tune/README.md), [startup and steady state](discovery/tune/lifetime/README.md) and [fresh workers on JDK 27 and 28 EA](discovery/tune/lifetime/field/README.md)
 
-Recorded outputs remain at their original paths for replay. GitHub can collapse files marked as generated. Plain Git still shows the data. Use `git diff --stat "$base" "$tip" -- research/benchmarks` to inventory the entire experiment.
+To check the recorded forecasts without starting any JVMs, run the following in a fresh checkout. The report regenerates `forecasts.csv` from the saved observations.
+
+```sh
+cd research/benchmarks/backblaze-packed-parity/discovery/tune/lifetime/field
+python3 report.py
+git diff --exit-code -- forecasts.csv
+```
+
+Recorded outputs remain at their original paths for replay. GitHub can collapse files marked as generated. Plain Git still shows the data. From the repository root, use `git diff --stat "$base" "$tip" -- research/benchmarks` to inventory the entire experiment.
