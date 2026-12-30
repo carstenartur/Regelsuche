@@ -36,22 +36,36 @@ final class LanguageCandidates {
         if (language.restricted()) for (var axis : axes) offer(axis);
         for (boolean preferred : new boolean[]{true, false}) {
             if (!preferred && !language.restricted()) break;
-            for (var op : FormulaOperator.values()) {
-                if (done()) return models;
-                if (!language.allows(op) || language.prefers(op) != preferred || binary(op)) continue;
-                for (var axis : axes) offer(axis.unary(ScientificFormula.Op.valueOf(op.name())));
-            }
-            for (var op : FormulaOperator.values()) {
-                if (!language.allows(op) || language.prefers(op) != preferred || !binary(op)) continue;
-                for (int i = 0; i < axes.length; i++) {
-                    for (int j = 0; j < axes.length; j++) {
-                        if (done()) return models;
-                        if ((op == ADD || op == MULTIPLY) && i > j || i == j && op != MULTIPLY) continue;
-                        offer(axes[i].binary(ScientificFormula.Op.valueOf(op.name()), axes[j]));
-                    }
+            if (!offerUnary(axes, preferred) || !offerBinary(axes, preferred)) return models;
+        }
+        offerRoots(axes);
+        return models;
+    }
+
+    private boolean offerUnary(ScientificFormula[] axes, boolean preferred) {
+        for (var op : FormulaOperator.values()) {
+            if (done()) return false;
+            if (!language.allows(op) || language.prefers(op) != preferred || binary(op)) continue;
+            for (var axis : axes) offer(axis.unary(ScientificFormula.Op.valueOf(op.name())));
+        }
+        return true;
+    }
+
+    private boolean offerBinary(ScientificFormula[] axes, boolean preferred) {
+        for (var op : FormulaOperator.values()) {
+            if (!language.allows(op) || language.prefers(op) != preferred || !binary(op)) continue;
+            for (int i = 0; i < axes.length; i++) {
+                for (int j = 0; j < axes.length; j++) {
+                    if (done()) return false;
+                    if ((op == ADD || op == MULTIPLY) && i > j || i == j && op != MULTIPLY) continue;
+                    offer(axes[i].binary(ScientificFormula.Op.valueOf(op.name()), axes[j]));
                 }
             }
         }
+        return true;
+    }
+
+    private void offerRoots(ScientificFormula[] axes) {
         if (language.restricted() && !language.allows(SQRT) && language.allows(LOG)
                 && language.allows(EXP) && language.allows(DIVIDE)) {
             for (int i = 0; i < axes.length && !done(); i++) {
@@ -69,7 +83,6 @@ final class LanguageCandidates {
                 }
             }
         }
-        return models;
     }
 
     private void offerRoot(ScientificFormula term) {

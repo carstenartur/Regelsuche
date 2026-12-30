@@ -135,20 +135,28 @@ final class BackwardChain {
                     int probes = 0;
                     for (int j = head[bin]; j != 0 && probes++ < MAX_PROBES; j = next[j - 1]) {
                         if (!builder.spend(n)) return found;
-                        int id = pool[j - 1];
-                        double[] values = graph.get(id).values;
-                        if (key(values[anchor]) != neighbour) continue;
-                        if (!builder.spend(2 * n)) return found;
-                        if (!matches(graph, target, values, outer, inner)) continue;
-                        if (!builder.spend(n)) return found;
-                        int child = inner.build(id, builder);
-                        if (child < 0) continue;
-                        if (!builder.spend(n)) return found;
-                        if (outer.build(child, builder) >= 0) found++;
+                        Probe result = probe(graph, target, pool[j - 1], anchor, neighbour, outer, inner, builder);
+                        if (result == Probe.EXHAUSTED) return found;
+                        if (result == Probe.MATCH) found++;
                     }
                 }
             }
         }
         return found;
+    }
+
+    private enum Probe { MISS, MATCH, EXHAUSTED }
+
+    private static Probe probe(ExpressionGraph graph, double[] target, int id, int anchor, int neighbour,
+                               Step outer, Step inner, Builder builder) {
+        double[] values = graph.get(id).values;
+        if (key(values[anchor]) != neighbour) return Probe.MISS;
+        if (!builder.spend(2 * target.length)) return Probe.EXHAUSTED;
+        if (!matches(graph, target, values, outer, inner)) return Probe.MISS;
+        if (!builder.spend(target.length)) return Probe.EXHAUSTED;
+        int child = inner.build(id, builder);
+        if (child < 0) return Probe.MISS;
+        if (!builder.spend(target.length)) return Probe.EXHAUSTED;
+        return outer.build(child, builder) >= 0 ? Probe.MATCH : Probe.MISS;
     }
 }
