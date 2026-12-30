@@ -114,6 +114,17 @@ public final class BrowserFit {
             case 6 -> rules.allows(COS) ? x.cos() : null;
             case 7 -> rules.allows(EXP) ? x.exp() : null;
             case 8 -> rules.allows(TAN) ? x.tan() : null;
+            default -> pairedCandidate(id, x, z, rules, affine);
+        };
+        if (candidate == null || !rules.allows(candidate)) return null;
+        if (!affine) return candidate;
+        var fit = ScientificFormulaFit.fit(candidate, training.x(), training.y(), EquationCandidateBudget.standard());
+        return fit.model().flatMap(model -> model.formula()).filter(rules::allows).orElse(null);
+    }
+
+    private static ScientificFormula pairedCandidate(int id, ScientificFormula x, ScientificFormula z,
+                                                    FormulaLanguage rules, boolean affine) {
+        return switch (id) {
             case 9 -> rules.allows(ADD) ? x.add(z) : null;
             // Keep the difference as one basis function. The fitter splits top-level sums.
             case 10 -> !rules.allows(SUBTRACT) ? null
@@ -122,10 +133,6 @@ public final class BrowserFit {
             case 12 -> rules.allows(DIVIDE) ? x.divide(z) : null;
             default -> null;
         };
-        if (candidate == null || !rules.allows(candidate)) return null;
-        if (!affine) return candidate;
-        var fit = ScientificFormulaFit.fit(candidate, training.x(), training.y(), EquationCandidateBudget.standard());
-        return fit.model().flatMap(model -> model.formula()).filter(rules::allows).orElse(null);
     }
 
     private static void append(StringBuilder report, int id, ScientificFormula formula, double[] data, Training training) {
