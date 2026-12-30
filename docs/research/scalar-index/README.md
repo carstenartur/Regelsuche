@@ -48,3 +48,7 @@ Zum Wiederholen die Prüfklasse mit Java 25 und den kompilierten Projektklassen 
 javac -encoding UTF-8 -cp "$CP" -d . Generalization.java
 java -cp ".:$CP" de.regelsuche.math.algorithms.scientific.Generalization cases.tsv
 ```
+
+## Eine Eingabespalte probeweise auslassen
+
+Nach einem erfolglosen Versuch kann die [optionale Projektionssuche](projection.md) im verbleibenden Budget eine Spalte auslassen. Die Bestätigung prüft die Formel mit den ursprünglichen Spaltennummern. Ein schwacher Einzelzusammenhang kann eine wichtige Wechselwirkung verdecken.

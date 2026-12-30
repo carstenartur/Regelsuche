@@ -85,6 +85,12 @@ final class GraphSearch {
     private static GraphProposal fit(ScientificSearch config, double[][] fitX, double[] fitY,
                                       double[][] confirmX, double[] confirmY, EquationSearchDeadline time, long available,
                                       StructureTrace trace) {
+        return fit(config, fitX, fitY, confirmX, confirmY, time, available, trace, null);
+    }
+
+    static GraphProposal fit(ScientificSearch config, double[][] fitX, double[] fitY,
+                             double[][] confirmX, double[] confirmY, EquationSearchDeadline time, long available,
+                             StructureTrace trace, ScientificFormula[] axes) {
         var work = config.budget().work();
         var b = work.fitting();
         if (fitY.length < 4) return GraphProposal.empty(time.stopRequested());
@@ -144,6 +150,7 @@ final class GraphSearch {
             if (engine.selected < 0) continue;
             if (!time.stopRequested()) {
                 var f = engine.graph.formula(engine.selected);
+                if (axes != null) f = f.withInputs(axes);
                 long cost = (long) engine.graph.get(engine.selected).size * confirmY.length;
                 if (cost <= b.maxEvaluations() && CompositionSearch.matches(f, confirmX, confirmY, TOLERANCE)) {
                     winner = f;
