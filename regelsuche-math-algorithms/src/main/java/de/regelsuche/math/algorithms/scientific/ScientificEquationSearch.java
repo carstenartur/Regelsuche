@@ -218,6 +218,7 @@ public final class ScientificEquationSearch {
         BiConsumer<EquationModel, EquationModel> recordPair = (free, restricted) -> unrestricted.put(restricted, free);
         var candidates = initialCandidates(fitX, fitY, options, recordPair, deadline, enabled);
         SearchGrammar.filter(candidates);
+        var earlyGraph = archive == null ? List.<EquationModel>of() : archive.earlyGraph(fitX, fitY, deadline);
         var forward = addForwardCandidates(fitX, fitY, options, candidates, deadline);
         addSignalCandidates(sample, seriesIds, options, candidates, deadline);
         var structures = options.structures();
@@ -264,6 +265,11 @@ public final class ScientificEquationSearch {
             termination = formulaCandidates.termination();
         }
         if (!deadline.stopRequested()) addStableCandidates(candidates, extra, fitX, fitY, structures, diagnostics);
+        extra.addAll(earlyGraph);
+        // A separate late proposal cannot displace provider seeds or affect earlier routing.
+        // Do not feed validation folds or their rankings back into the composition search.
+        if (archive != null) extra.addAll(archive.compositions(generationEvidence, formulaCandidates.models(),
+                fitX, fitY, deadline));
         SearchGrammar.filter(extra);
         var combined = validateAdditionalCandidates(extra, initial.ranked(), initial.relative(), x, y, folds, diagnostics);
         var ranked = combined.ranked();

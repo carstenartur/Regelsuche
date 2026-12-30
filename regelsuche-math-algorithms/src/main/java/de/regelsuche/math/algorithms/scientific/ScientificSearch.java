@@ -15,6 +15,8 @@ import java.util.function.Supplier;
 public final class ScientificSearch {
     private final Map<SearchCapability, ActivationMode> modes;
     private final FormulaLanguage language;
+    private final CompositionPlan composition;
+    private final GraphPlan graph;
     private final boolean positive;
     private final EquationSearchOptions template;
     private final SearchBudget budget;
@@ -22,6 +24,8 @@ public final class ScientificSearch {
     private final List<RecoveryAlternatives.TinyTerm> terms;
 
     private ScientificSearch(Builder b) {
+        composition = b.composition;
+        graph = b.graph;
         modes = Collections.unmodifiableMap(new EnumMap<>(b.modes));
         language = new FormulaLanguage(b.allowed, b.preferred, b.constants);
         positive = b.positive;
@@ -33,6 +37,8 @@ public final class ScientificSearch {
 
     public static Builder builder() { return new Builder(); }
     public Map<SearchCapability, ActivationMode> modes() { return modes; }
+    public GraphPlan graph() { return graph; }
+    public CompositionPlan composition() { return composition; }
     public FormulaLanguage language() { return language; }
     public SearchBudget budget() { return budget; }
 
@@ -42,6 +48,8 @@ public final class ScientificSearch {
         private Set<FormulaOperator> allowed = FormulaLanguage.unrestricted().allowedOperators();
         private Set<FormulaOperator> preferred = Set.of();
         private Set<FormulaConstant> constants = FormulaLanguage.unrestricted().allowedConstants();
+        private GraphPlan graph = GraphPlan.disabled();
+        private CompositionPlan composition = CompositionPlan.disabled();
         private boolean positive;
         private Duration cpu;
         private Duration wall;
@@ -111,6 +119,10 @@ public final class ScientificSearch {
 
         /** Caller guarantee for the full input domain, never inferred from fitting samples. */
         public Builder positiveRealReciprocals(boolean value) { positive = value; return this; }
+        /** Optional DAG pass using this search's language, work limits and deadline. */
+        public Builder graph(GraphPlan value) { graph = Objects.requireNonNull(value); return this; }
+        /** Enable bounded composition in discover and recover. Existing refine calls stay local. */
+        public Builder composition(CompositionPlan value) { composition = Objects.requireNonNull(value); return this; }
         public Builder cpuBudget(Duration value) { cpu = Objects.requireNonNull(value); return this; }
         public Builder cpuScope(SearchBudget.CpuScope value) { scope = Objects.requireNonNull(value); return this; }
         public Builder wallBudget(Duration value) { wall = Objects.requireNonNull(value); return this; }
@@ -159,9 +171,34 @@ public final class ScientificSearch {
         }
     }
 
+    /**
+     * Run just the optional graph stage within this invocation's budget. Use
+     * only fitting data to choose a single formula, then confirm on both held-out
+     * folds. An empty proposal leaves an existing portfolio answer unchanged.
+     */
+    public GraphProposal graphProposal(double[][] x, double[] y) {
+        var deadline = budget.start();
+        return GraphSearch.propose(this, x, y, deadline);
+    }
+
     /** Postprocess a stored formula without running a discovery algorithm or reading evaluation labels. */
     public FormulaRefinement.Result refine(ScientificFormula original, double[][] x, double[] y) {
+        return refine(original, x, y, budget.start());
+    }
+
+    /**
+     * Replay an existing model and search for a different composition under one deadline.
+     * Reserve every fifth observation for confirmation. Never expose a confirmation score
+     * to the proposal ordering. Without a composition plan this delegates to refinement.
+     */
+    public CompositionResult recover(ScientificFormula original, double[][] x, double[] y) {
         var deadline = budget.start();
+        var refined = refine(original, x, y, deadline);
+        return CompositionSearch.recover(this, refined, x, y, deadline);
+    }
+
+    private FormulaRefinement.Result refine(ScientificFormula original, double[][] x, double[] y,
+                                             EquationSearchDeadline deadline) {
         if (!language.allows(Objects.requireNonNull(original)))
             throw new IllegalArgumentException("stored formula outside requested language");
         if (x.length == 0 || x.length != y.length || x[0] == null || x[0].length == 0)

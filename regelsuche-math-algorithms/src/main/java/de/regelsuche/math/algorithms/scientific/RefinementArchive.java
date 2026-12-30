@@ -22,6 +22,34 @@ final class RefinementArchive {
         this.plan = plan;
     }
 
+    /** Run the opt-in graph portfolio before the slower families. Hold its
+     * candidates apart until validation so provider routing stays independent. */
+    List<EquationModel> earlyGraph(double[][] x, double[] y, EquationSearchDeadline deadline) {
+        if (search.graph().structure().percent() == 0 || search.graph().capacity() == 0) return List.of();
+        var slice = deadline.limited()
+                ? new EquationSearchDeadline(deadline.remainingNanos() / 3, () -> -deadline.remainingNanos(), deadline)
+                : deadline;
+        return SearchCosts.measure("GRAPH", () -> GraphSearch.discover(search, x, y, slice));
+    }
+
+    List<EquationModel> compositions(List<EquationModel> seeds, List<EquationModel> additional,
+                                     double[][] fitX, double[] fitY, EquationSearchDeadline deadline) {
+        boolean lateGraph = search.graph().capacity() > 0 && search.graph().structure().percent() == 0;
+        if (search.composition().trials() == 0 && !lateGraph) return List.of();
+        return SearchCosts.measure(search.composition().trials() == 0 ? "GRAPH" : "COMPOSITION", () -> {
+            for (var batch : List.of(seeds, additional)) {
+                for (var model : batch) {
+                    if (deadline.stopRequested()) return List.of();
+                    if (CompositionSearch.matches(model.evaluator(), fitX, fitY, 1e-7)) return List.of();
+                }
+            }
+            List<EquationModel> models = CompositionSearch.fit(search, fitX, fitY, deadline);
+            if (!models.isEmpty() || !lateGraph || deadline.stopRequested()) return models;
+            if (search.composition().trials() == 0) return GraphSearch.discover(search, fitX, fitY, deadline);
+            return SearchCosts.measure("GRAPH", () -> GraphSearch.discover(search, fitX, fitY, deadline));
+        });
+    }
+
     List<FormulaRefinement.Result> snapshot() { return List.copyOf(entries.values()); }
 
     Optional<FormulaRefinement.Result> lookup(ScientificFormula formula) {
