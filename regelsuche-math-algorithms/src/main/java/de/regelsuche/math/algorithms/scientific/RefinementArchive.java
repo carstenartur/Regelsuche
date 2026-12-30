@@ -15,9 +15,15 @@ import java.util.Optional;
 final class RefinementArchive {
     private final ScientificSearch search;
     private final SearchPlan plan;
+    private final DiscoveryWork work;
     private final LinkedHashMap<Expr, FormulaRefinement.Result> entries = new LinkedHashMap<>();
 
     RefinementArchive(ScientificSearch search, SearchPlan plan) {
+        this(search, plan, DiscoveryWork.split(search, false, ScientificEquationSearch.MAX_SAMPLED_ROWS));
+    }
+
+    RefinementArchive(ScientificSearch search, SearchPlan plan, DiscoveryWork work) {
+        this.work = work;
         this.search = search;
         this.plan = plan;
     }
@@ -29,7 +35,7 @@ final class RefinementArchive {
         var slice = deadline.limited()
                 ? new EquationSearchDeadline(deadline.remainingNanos() / 3, () -> -deadline.remainingNanos(), deadline)
                 : deadline;
-        return SearchCosts.measure("GRAPH", () -> GraphSearch.discover(search, x, y, slice));
+        return SearchCosts.measure("GRAPH", () -> GraphSearch.discover(work.graph(), x, y, slice));
     }
 
     List<EquationModel> compositions(List<EquationModel> seeds, List<EquationModel> additional,
@@ -43,10 +49,10 @@ final class RefinementArchive {
                     if (CompositionSearch.matches(model.evaluator(), fitX, fitY, 1e-7)) return List.of();
                 }
             }
-            List<EquationModel> models = CompositionSearch.fit(search, fitX, fitY, deadline);
+            List<EquationModel> models = CompositionSearch.fit(work.composition(), fitX, fitY, deadline);
             if (!models.isEmpty() || !lateGraph || deadline.stopRequested()) return models;
-            if (search.composition().trials() == 0) return GraphSearch.discover(search, fitX, fitY, deadline);
-            return SearchCosts.measure("GRAPH", () -> GraphSearch.discover(search, fitX, fitY, deadline));
+            if (search.composition().trials() == 0) return GraphSearch.discover(work.graph(), fitX, fitY, deadline);
+            return SearchCosts.measure("GRAPH", () -> GraphSearch.discover(work.graph(), fitX, fitY, deadline));
         });
     }
 

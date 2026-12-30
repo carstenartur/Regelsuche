@@ -8,7 +8,19 @@ import java.util.Optional;
  * shared coordinates. Unused time and work return to ordinary enumeration.
  * A share of 100 selects only the structural pass, zero disables it.
  */
-public record StructurePlan(SubtermPrior prior, int percent, Optional<PairPrior> depth) {
+public record StructurePlan(SubtermPrior prior, int percent, Optional<PairPrior> depth, boolean linked) {
+    public StructurePlan(SubtermPrior prior, int percent, Optional<PairPrior> depth) {
+        this(prior, percent, depth, false);
+    }
+
+    /**
+     * Check both children of a prospective binary root together. Materialize
+     * only matches. The time guard is chosen separately in GraphContinuation.
+     */
+    public StructurePlan withLinkedBranches(PairPrior pairs) {
+        return new StructurePlan(prior, percent, Optional.of(pairs), true);
+    }
+
     public StructurePlan(SubtermPrior prior, int percent) {
         this(prior, percent, Optional.empty());
     }
@@ -21,6 +33,7 @@ public record StructurePlan(SubtermPrior prior, int percent, Optional<PairPrior>
     public StructurePlan {
         Objects.requireNonNull(prior);
         Objects.requireNonNull(depth);
+        if (linked && depth.isEmpty()) throw new IllegalArgumentException("missing pair prior");
         if (percent < 0 || percent > 100) throw new IllegalArgumentException("structure percent");
     }
 

@@ -137,4 +137,33 @@ class GraphSearchTest {
         assertTrue(locked.formula().isEmpty());
         assertEquals(1, locked.passes());
     }
+
+    @Test void misleadingScreenJoinCannotRenumberTheRemainingInputs() {
+        double[][] x = IntStream.range(1, 82)
+                .mapToObj(i -> new double[]{i * .1, Math.cos(i), Math.sin(i)})
+                .toArray(double[][]::new);
+        double[] y = Arrays.stream(x).mapToDouble(r -> r[0] + r[0]).toArray();
+        int[] fit = ValidationDesign.split(x)[0];
+        y[fit[1]] += 1;
+        var plan = PLAN.withStructure(new StructurePlan(SubtermPrior.empty(), 100).withDepth(PairPrior.empty()));
+        var trace = new StructureTrace();
+        var proposal = GraphSearch.propose(search().graph(plan).build(), x, y, EquationSearchDeadline.unlimited(), trace);
+        assertTrue(proposal.joins() > 0);
+        assertTrue(proposal.formula().isEmpty());
+        for (int j = 0; j < 3; j++) {
+            assertNull(trace.graph.get(j).op);
+            assertEquals(j, trace.graph.get(j).left);
+        }
+        assertEquals(0.0, trace.graph.get(4).literal);
+    }
+
+    @Test void depthBudgetCountsOperationsAboveLeaves() {
+        var b = new EquationCandidateBudget(3, 10, 2, 2, 0, 100000, 6, 0, 1);
+        var graph = new ExpressionGraph(10, b, FormulaLanguage.unrestricted());
+        int first = graph.leaf(0, 0, new double[]{.2});
+        int second = graph.intern(SIN, first, -1);
+        int third = graph.intern(SIN, second, -1);
+        assertEquals(2, graph.formula(third).depth());
+        assertEquals(-1, graph.intern(SIN, third, -1));
+    }
 }

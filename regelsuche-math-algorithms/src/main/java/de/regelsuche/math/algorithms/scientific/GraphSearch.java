@@ -216,8 +216,7 @@ final class GraphSearch {
      */
     private void structural(SubtermPrior prior) {
         structuralPass = true;
-        for (int j = 0; j < dimensions && !done(); j++) leaf(j, 0);
-        for (int v : new int[]{1, 0, 2, -1}) if (!done()) leaf(-1, v);
+        initializeLeaves();
         if (done() || width == 0) return;
         int leaves = graph.size();
         if (trace != null) trace.phase = 1;
@@ -352,6 +351,7 @@ final class GraphSearch {
     private final class DepthSearch implements BackwardChain.Builder {
         private final SubtermPrior model;
         private final PairPrior pairs;
+        private final boolean linked;
         private final double[][] sample = new double[target.length][];
         private final int[] fits = new int[6];
         private int count;
@@ -367,6 +367,7 @@ final class GraphSearch {
         private int[] seeds;
 
         DepthSearch(StructurePlan plan) {
+            linked = plan.linked();
             model = plan.prior();
             pairs = plan.depth().orElseThrow();
             for (int i = 0; i < rows.length; i++) sample[i] = x[rows[i]];
@@ -421,8 +422,7 @@ final class GraphSearch {
         void run() {
             initial = deadline.remainingNanos();
             structuralPass = true;
-            for (int i = 0; i < dimensions && !done(); i++) leaf(i, 0);
-            for (int v : new int[]{1, 0, 2, -1}) if (!done()) leaf(-1, v);
+            initializeLeaves();
             if (done() || width == 0) return;
             depthSearch = this;
             search();
@@ -448,7 +448,11 @@ final class GraphSearch {
             int start = simple;
             int[] beam = seeds;
             for (int level = 2; level <= 5 && !done(); level++) {
-                window(switch (level) { case 2 -> 34; case 3 -> 47; case 4 -> 57; default -> 67; });
+                if (linked) {
+                    window(switch (level) { case 2 -> 32; case 3 -> 76; case 4 -> 82; default -> 88; });
+                } else {
+                    window(switch (level) { case 2 -> 34; case 3 -> 47; case 4 -> 57; default -> 67; });
+                }
                 if (trace != null) trace.phase = level;
                 int before = graph.size();
                 if (beam.length == 0) break;
@@ -458,10 +462,11 @@ final class GraphSearch {
                 if (end == before) break;
                 if (trace != null) trace.reached |= 1 << level;
                 if (level != 5) beam = shortlist(before, end, level);
+                if (linked && level == 2 && !done() && count == 0) connect(end);
             }
             if (done()) return;
             if (trace != null) trace.phase = 6;
-            window(79);
+            window(linked ? 94 : 79);
             if (open() && count == 0) backward();
             if (done()) return;
             window(99);
@@ -549,6 +554,20 @@ final class GraphSearch {
             }
         }
 
+        private void connect(int end) {
+            window(69);
+            int[] pivots = new int[dimensions + seeds.length];
+            int pos = 0;
+            for (int i = 0; i < Math.max(dimensions, seeds.length); i++) {
+                if (i < seeds.length) pivots[pos++] = seeds[i];
+                if (i < dimensions) pivots[pos++] = i;
+            }
+            if (open()) {
+                LinkedBranches.search(graph, target, binary, pivots, end, this, trace);
+                if (trace != null) trace.linkedFits = count;
+            }
+        }
+
         private void backward() {
             int n = Math.min(20, dimensions + 1 + seeds.length);
             int[] operands = new int[n];
@@ -615,8 +634,7 @@ final class GraphSearch {
         boolean varies = false;
         for (double t : target) varies |= t != target[0];
         if (!varies) return;
-        for (int j = 0; j < dimensions && !done(); j++) leaf(j, 0);
-        for (int v : new int[]{1, 0, 2, -1}) if (!done()) leaf(-1, v);
+        initializeLeaves();
         int leaves = graph.size();
         // Exhaust the first layer, including self-products and ordered divisions.
         for (int a = 0; a < dimensions && !done(); a++) {
@@ -691,11 +709,27 @@ final class GraphSearch {
         }
     }
 
+    private boolean indexingLeaves;
+
+    private void initializeLeaves() {
+        // IDs 0..dimensions-1 are source columns. Reserve every leaf ID
+        // before a match on just the screening rows can append a root.
+        for (int i = 0; i < dimensions && !stopped; i++) leaf(i, 0);
+        for (int v : new int[]{1, 0, 2, -1}) if (!stopped) leaf(-1, v);
+        if (stopped) return;
+        int leaves = graph.size();
+        indexingLeaves = true;
+        for (int i = 0; i < leaves && !done(); i++) inspect(i);
+        indexingLeaves = false;
+        // Preserve the append-only order of the join index as well.
+        for (int i = leaves; i < graph.size() && !done(); i++) join.add(i, graph.get(i).values);
+    }
+
     private void leaf(int column, double literal) {
         if (!charge(target.length)) return;
         double[] data = new double[target.length];
         for (int i = 0; i < data.length; i++) data[i] = column < 0 ? literal : x[rows[i]][column];
-        inspect(graph.leaf(column, literal, data));
+        graph.leaf(column, literal, data);
     }
 
     private int extend(Op op, int a, int b) {
@@ -740,7 +774,7 @@ final class GraphSearch {
         int first = graph.size();
         int id = graph.intern(op, a, b);
         if (id < 0) return;
-        if (id == first) join.add(id, graph.get(id).values);
+        if (id == first && !indexingLeaves) join.add(id, graph.get(id).values);
         if (matches(graph.get(id).values)) accept(id);
     }
 

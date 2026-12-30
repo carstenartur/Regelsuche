@@ -42,4 +42,29 @@ class GraphContinuationTest {
         assertThrows(IllegalArgumentException.class,
                 () -> GraphContinuation.propose(search, x, y, Optional.of(new double[0])));
     }
+
+    @Test void linkedContinuationProtectsNoisyFitsAndReservesExportTime() {
+        var steps = new StructurePlan(SubtermPrior.empty(), 100).withLinkedBranches(PairPrior.empty());
+        var plan = GraphPlan.standard(GraphPrior.empty()).withStructure(steps);
+        var search = ScientificSearch.builder().graph(plan).build();
+        var x = new double[36][1];
+        var y = new double[x.length];
+        var prior = new double[x.length];
+        for (int i = 0; i < x.length; i++) {
+            x[i][0] = i / 17.0;
+            y[i] = Math.sin(x[i][0]);
+            prior[i] = y[i] + (i % 2 == 0 ? .01 : -.01);
+        }
+        assertFalse(GraphContinuation.protects(y, prior));
+        var exact = new EquationSearchDeadline(2_000_000L, () -> 0L, null);
+        assertEquals(0, GraphContinuation.propose(search, x, y, Optional.of(prior), exact, true).nodes());
+        assertTrue(GraphContinuation.propose(search, x, y, Optional.empty(), exact, true).formula().isPresent());
+        var shortTime = new EquationSearchDeadline(1_999_999L, () -> 0L, null);
+        assertEquals(0, GraphContinuation.propose(search, x, y, Optional.empty(), shortTime, true).nodes());
+        assertTrue(GraphContinuation.proposeCompact(search, x, y, Optional.empty()).formula().isPresent());
+        assertEquals(0, GraphContinuation.propose(search, x, y, Optional.empty(), exact).nodes());
+        assertEquals(24_576, search.graph().capacity());
+        assertEquals(2048, search.withGraphCapacity(2048).graph().capacity());
+        assertSame(search, search.withGraphCapacity(30_000));
+    }
 }

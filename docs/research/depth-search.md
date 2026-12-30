@@ -59,3 +59,27 @@ Bei der strengen Zeitwertung verlieren deep und noise7 zusätzlich zwei bzw. ein
 In der ursprünglichen Messung übernahm ein externer Treiber die Vorprüfung, die Budgetübergabe und die abschließende Exportprüfung. Der nachträgliche Java-Abgleich mit denselben Vorhersagen und Zeitkonten reproduzierte alle 5.169 Vorentscheidungen, davon 2.677 geschützt, 2.489 gestartet und drei zu kurz. Das ist ein Abgleich der Entscheidung, keine neue Zeitmessung des Java-Adapters.
 
 In einer unabhängigen Wiederholung der Originalwertung für alle Änderungen der drei Ergänzungen stimmten 113 von 114 Einzelurteilen überein. Eine Zeitüberschreitung machte einen Gewinn von deep in zwei Reihen unsicher. Alle zwölf Gewinne von reserve7 blieben stabil, davon zehn auch unter Ausschluss aller Vergleiche mit Zeitüberschreitungen im Auswerter. Die Ergebnisse sind lokaler Natur. Die Schutzregel entstand auf der betrachteten Sammlung. Die internen Blindaufgaben wurden wiederverwendet.
+
+## Kurze Fortsetzung
+
+Ein Aufrufer kann mit dem Restbudget eines bereits abgeschlossenen Suchlaufs eine weitere Suche versuchen. Die folgenden beiden Entscheidungen sind unabhängig voneinander.
+
+- Mit `GraphContinuation.proposeCompact` schützt der Aufrufer auch verrauschte gute Modelle. Die euklidische Norm des Restfehlers darf dafür höchstens 5 % der Norm der mittelwertbereinigten Zielwerte betragen. Ebenso bleiben bisherige Prüfungen auf Übereinstimmung nach Verschiebung oder Skalierung erhalten. Unter 2 ms vor der Vorprüfung bzw. unter 1,2 ms danach startet die kurze Suche nicht. Sie erhält höchstens die Hälfte des Restfensters und eine daran angepasste Graphgröße. Der Aufrufer muss bereits verbrauchte Zeit einschließlich der Berechnung vorheriger Vorhersagen abziehen und die äußere Frist bis nach der Ausgabe überwachen.
+- Mit `StructurePlan.withLinkedBranches(pairs)` anstelle von `withDepth(pairs)` kann der Aufrufer nach der zweiten Ebene zwei mögliche neue Zweige zusammen testen. Ein beschränkter Index sucht an einer Beobachtung nach dem jeweils passenden zweiten Operanden. Bei einer Übereinstimmung folgen die restlichen Werte der Vorprüfung. Die Graphsuche bestätigt die vorgeschlagene Formel auf allen Anpassungsdaten und anschließend unabhängig auf den zurückgehaltenen Zeilen. Kollisionen, Rundung und die beschränkte Zahl von Indexprüfungen können Kandidaten übersehen.
+
+### Paarvergleich
+
+Die [Messwerte](branch-continuation.csv) zählen pro Reihe 10.000 öffentliche Aufgaben und 1.152 interne Kontrollaufgaben. Alle Varianten übernehmen die gespeicherten Vorstufen von reserve7 mit den tatsächlich gemessenen Kosten. Beide Verfahren in jedem Vergleich erhielten dieselben 2.160 Zeitfenster, denselben Vorprüfaufwand und dieselben Größenlimits. Kein verspäteter Vorschlag wurde übernommen. Die Urteile für geänderte Formeln stammen aus dem Originalauswerter. PAIRED zählt die letzte rechtzeitige Antwort. STRICT wertet jede Zeitüberschreitung als Fehlschlag.
+
+| Stand | Zusätzliche öffentliche Treffer mit Tiefensuche | Mit Zweigsuche |
+|---|---:|---:|
+| Vorversuch (plain8, safe8) | 0 / 1 / 0 | 4 / 2 / 3 |
+| Nach Korrektur der Blattindizes und Tiefengrenze (control8, final8) | 3 / 2 / 3 | 1 / 1 / 2 |
+
+Beide Zeitwertungen ergaben in allen vier Varianten null verlorene symbolische und numerische Treffer gegenüber reserve7. Die internen Kontrollaufgaben blieben unverändert. Die Zeitobergrenzen sind gleich, der tatsächliche Verbrauch schwankt. Die Schutzschwelle wurde nach einer Fehleranalyse gewählt. Diese Ergebnisse mit wiederverwendeten Kontrollaufgaben belegen weder eine stabile Rangfolge noch 50 % Recovery. Der Versuch verwendet den Java-Suchkern und einen separat gemessenen Aufrufer. Die Schutzentscheidungen des Java-Adapters wurden für alle 12.804 Vorprüfungen mit denselben Eingabevektoren und Zeitkonten abgeglichen.
+
+### Kosten und Datentrennung
+
+In einem gemeinsamen Aufruf von `discover` teilen sich die Anbieter einschließlich Rekursion, die Komposition und die Graphsuche das Budget für Kandidaten, Modellbestätigungen und Erzeugung. Unbenutzte Reservierungen lassen sich nicht für weitere Versuche verwenden. Die Kompositionssuche belastet auch erfolglose Bestätigungen der Startphasen. Bei `recover` mit aktiver Komposition sieht bereits die Modellverfeinerung nur die Anpassungszeilen. Erst die festgelegte Formel erhält die übrigen Zeilen zur Bestätigung.
+
+In der frischen Nachwertung der geänderten Formeln und ihrer Vergleichsformeln blieben die symbolischen und numerischen Urteile stabil. Bei drei Paaren der Tiefensuche betraf eine Zeitgrenze des Auswerters die frühere Antwort. Zählt man nur Paare, bei denen auf keiner Seite ein Teilprozess die Frist erreichte, bleiben 2 / 1 / 2 Gewinne der Tiefensuche und 1 / 1 / 2 der Zweigsuche.

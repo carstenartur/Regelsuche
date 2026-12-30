@@ -144,6 +144,37 @@ class CompositionSearchTest {
         assertEquals(17, search().composition(small).build().recover(literal(0), x, y).trials());
     }
 
+    private static void assertReplay(CompositionPlan plan, double[][] x, double[] y, int limit, boolean expected) {
+        var standard = EquationCandidateBudget.standard();
+        var work = standard.allowance(standard.maxCandidates(), limit).withGenerationEvaluations(20_000_000L);
+        var engine = search().composition(plan).allowedOperators(SIN).workBudget(work).build();
+        assertEquals(expected, !CompositionSearch.fit(engine, x, y, engine.budget().start()).isEmpty());
+        var stored = literal(0);
+        var result = engine.recover(stored, x, y);
+        assertEquals(expected, result.replaced());
+        if (!expected) assertSame(stored, result.selected());
+    }
+
+    @Test void replayChargesEachNodeOnceAcrossFittingAndHeldOutRows() {
+        var x = samples();
+        var y = Arrays.stream(x).mapToDouble(r -> Math.sin(r[0])).toArray();
+        for (var plan : List.of(PLAN, PLAN.withSimpleStart())) {
+            assertReplay(plan, x, y, 1, false);
+            assertReplay(plan, x, y, 2 * y.length - 1, false);
+            assertReplay(plan, x, y, 2 * y.length, true);
+        }
+    }
+
+    @Test void simpleStartSharesTheReplayBudgetEvenWhenTheFirstStageMisses() {
+        var x = samples();
+        var y = Arrays.stream(x).mapToDouble(r -> Math.sin(Math.sin(r[0]))).toArray();
+        int exact = 3 * y.length;
+        assertReplay(PLAN, x, y, exact, true);
+        // The plain stage rejects sin(x0) on its first row before trying sin(sin(x0)).
+        assertReplay(PLAN.withSimpleStart(), x, y, exact + 1, false);
+        assertReplay(PLAN.withSimpleStart(), x, y, exact + 2, true);
+    }
+
     @Test void deadlineAndGenerationLimitsProtectTheStoredModel() {
         var x = samples();
         var y = targets(x);

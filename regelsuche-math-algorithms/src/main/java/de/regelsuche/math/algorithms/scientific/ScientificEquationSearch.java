@@ -188,18 +188,20 @@ public final class ScientificEquationSearch {
         int features = validateMeasurements(measurements, targets, seriesIds, initial);
         var sample = sampledObservations(measurements, targets, seriesIds, features, initial);
         var plan = config.plan(sample.fitX(), sample.fitY(), seriesIds != null, sample.experiment() != null, false);
-        var options = config.options(plan.enabled());
         var combined = new ArrayList<>(providers);
         combined.addAll(SearchRegistry.providers(plan.enabled()));
         providers = List.copyOf(combined);
+        boolean pipeline = !providers.isEmpty() || plan.enabled().contains(SearchCapability.RECURSIVE_SEARCH);
+        var work = DiscoveryWork.split(config, pipeline, sample.fitY().length);
+        var options = work.pipeline().options(plan.enabled());
         validateProviders(features, providers, options, seriesIds != null);
         var diagnostics = new SearchDiagnostics(deadline.limited() || !providers.isEmpty()
                 || plan.enabled().contains(SearchCapability.SEARCH_DIAGNOSTICS));
         var control = plan.enabled().contains(SearchCapability.MULTI_COORDINATE_LAWS)
                 ? new SearchControl(options.adaptiveSearch().orElseGet(EquationSearchBudget::standard), deadline) : null;
-        var archive = new RefinementArchive(config, plan);
-        var run = fitSample(measurements, seriesIds, options, null, providers, config.budget().work(), deadline,
-                diagnostics, control, sample, plan.enabled(), archive);
+        var archive = new RefinementArchive(config, plan, work);
+        var run = fitSample(measurements, seriesIds, options, null, providers, work.pipeline().budget().work(),
+                deadline, diagnostics, control, sample, plan.enabled(), archive);
         run.result().best().ifPresent(SearchCosts::winner);
         return config.finish(run, plan, archive, sample.x(), sample.y(), sample.folds(), deadline);
     }

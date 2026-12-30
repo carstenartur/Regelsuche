@@ -35,6 +35,29 @@ public final class ScientificSearch {
         terms = List.copyOf(b.terms);
     }
 
+    private ScientificSearch(ScientificSearch source, EquationCandidateWorkBudget work, GraphPlan plan) {
+        composition = source.composition;
+        graph = plan;
+        modes = source.modes;
+        language = source.language;
+        positive = source.positive;
+        template = source.template;
+        var time = source.budget;
+        budget = new SearchBudget(time.cpu(), time.scope(), time.wall(), work);
+        providers = source.providers;
+        terms = source.terms;
+    }
+
+    ScientificSearch withWork(EquationCandidateWorkBudget work) {
+        return budget.work().equals(work) ? this : new ScientificSearch(this, work, graph);
+    }
+
+    ScientificSearch withGraphCapacity(int capacity) {
+        if (capacity >= graph.capacity()) return this;
+        return new ScientificSearch(this, budget.work(), new GraphPlan(capacity, graph.featureWidth(),
+                graph.prior(), graph.neutralStart(), graph.structure()));
+    }
+
     public static Builder builder() { return new Builder(); }
     public Map<SearchCapability, ActivationMode> modes() { return modes; }
     public GraphPlan graph() { return graph; }
@@ -193,8 +216,21 @@ public final class ScientificSearch {
      */
     public CompositionResult recover(ScientificFormula original, double[][] x, double[] y) {
         var deadline = budget.start();
-        var refined = refine(original, x, y, deadline);
-        return CompositionSearch.recover(this, refined, x, y, deadline);
+        if (composition.trials() == 0 || y.length < 10) {
+            var refined = refine(original, x, y, deadline);
+            return new CompositionResult(refined.selected(), refined, 0, deadline.stopRequested());
+        }
+        EquationCandidateContext.checkObservations(x, y);
+        int count = y.length - y.length / 5;
+        double[][] fitX = new double[count][];
+        double[] fitY = new double[count];
+        for (int i = 0, j = 0; i < y.length; i++) {
+            if (i % 5 == 4) continue;
+            fitX[j] = x[i];
+            fitY[j++] = y[i];
+        }
+        var refined = refine(original, fitX, fitY, deadline);
+        return CompositionSearch.recover(this, refined, fitX, fitY, x, y, deadline);
     }
 
     private FormulaRefinement.Result refine(ScientificFormula original, double[][] x, double[] y,

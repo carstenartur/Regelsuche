@@ -97,7 +97,7 @@ final class ExpressionGraph {
         int variables = x.variables | (y == null ? 0 : y.variables);
         int count = 1 + x.size + (y == null ? 0 : y.size);
         int depth = 1 + Math.max(x.depth, y == null ? 0 : y.depth);
-        if (variables == 0 || count > maxNodes || depth > maxDepth) return -1;
+        if (variables == 0 || count > maxNodes || depth - 1 > maxDepth) return -1;
         int hash = ((op.ordinal() * 32771 + a) * 65537 + b) * 0x9e3779b9;
         int slot = (hash ^ (hash >>> 16)) & (index.length - 1);
         while (index[slot] != 0) {

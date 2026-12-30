@@ -47,6 +47,7 @@ final class CompositionSearch {
     private final double[] buffer;
     private final double[] residual;
     private int used;
+    private long replayRemaining;
     private double bestLoss = Double.POSITIVE_INFINITY;
     private double blockLoss;
     private ScientificFormula best;
@@ -62,6 +63,7 @@ final class CompositionSearch {
         var bounds = work.fitting();
         maxNodes = bounds.maxNodes();
         maxDepth = bounds.maxDepth();
+        replayRemaining = bounds.maxEvaluations();
         width = Math.min(plan.width(), bounds.maxPopulation());
         int n = Math.min(fitY.length, SCREEN);
         x = new double[n][];
@@ -82,7 +84,7 @@ final class CompositionSearch {
         pairs = allowed(PAIRS);
     }
 
-    /** All phases consume the same deadline and generation allowance. Never consult a validation fold. */
+    /** All phases share generation and replay allowances. Never consult a validation fold. */
     private static CompositionSearch search(ScientificSearch config, double[][] x, double[] y,
                                             EquationSearchDeadline deadline) {
         var plan = config.composition();
@@ -97,13 +99,14 @@ final class CompositionSearch {
                 var first = new CompositionSearch(config, x, y, deadline, partial);
                 first.run();
                 full.used += first.used;
-                if (first.best != null && matches(first.best, x, y, 1e-11)) {
+                if (full.verify(first.best, x, y, 0, 1)) {
                     full.best = first.best;
                     return full;
                 }
             }
         }
         full.run();
+        if (!full.verify(full.best, x, y, 0, 1)) full.best = null;
         return full;
     }
 
@@ -118,44 +121,53 @@ final class CompositionSearch {
                 || x[0].length > ScientificFormula.MAX_INPUTS) return List.of();
         var search = search(config, x, y, deadline);
         var f = search.best;
-        if (f == null || deadline.stopRequested() || !matches(f, x, y, 1e-11)) return List.of();
+        if (f == null || deadline.stopRequested()) return List.of();
         return List.of(new EquationModel("composition", f.expression(), f.operationCount() + 1, 0, f));
     }
 
     /** The archived model is never used to generate terms. Confirm one locked candidate only. */
     static CompositionResult recover(ScientificSearch config, FormulaRefinement.Result base,
+                                     double[][] fitX, double[] fitY,
                                      double[][] x, double[] y, EquationSearchDeadline deadline) {
         var original = base.selected();
         if (config.composition().trials() == 0 || y.length < 10 || deadline.stopRequested()
                 || x[0].length > ScientificFormula.MAX_INPUTS) {
             return new CompositionResult(original, base, 0, deadline.stopRequested());
         }
-        int count = y.length - y.length / 5;
-        double[][] fitX = new double[count][];
-        double[] fitY = new double[count];
-        for (int i = 0, j = 0; i < y.length; i++) {
-            if (i % 5 == 4) continue;
-            fitX[j] = x[i];
-            fitY[j++] = y[i];
-        }
         if (matches(original, fitX, fitY, 1e-7)) {
             return new CompositionResult(original, base, 0, deadline.stopRequested());
         }
         var search = search(config, fitX, fitY, deadline);
         var proposed = search.best;
-        boolean pass = proposed != null && !deadline.stopRequested() && matches(proposed, x, y, 1e-11);
+        // The locked candidate has already passed every fitting row.
+        boolean pass = search.verify(proposed, x, y, 4, 5);
         boolean expired = deadline.stopRequested();
         return new CompositionResult(pass && !expired ? proposed : original, base, search.used, expired);
+    }
+
+    /** Charge only the nodes replayed for new candidates, including failed early attempts. */
+    private boolean verify(ScientificFormula candidate, double[][] inputs, double[] targets, int start, int step) {
+        if (candidate == null || deadline.stopRequested()) return false;
+        int nodes = FormulaTreeOps.nodes(candidate.tree());
+        for (int i = start; i < targets.length; i += step) {
+            if (replayRemaining < nodes) return false;
+            replayRemaining -= nodes;
+            if (!close(candidate.applyAsDouble(inputs[i]), targets[i], 1e-11)) return false;
+        }
+        return true;
     }
 
     static boolean matches(java.util.function.ToDoubleFunction<double[]> formula,
                            double[][] x, double[] y, double tolerance) {
         for (int i = 0; i < y.length; i++) {
-            double prediction = formula.applyAsDouble(x[i]);
-            double error = Math.abs(prediction - y[i]);
-            if (!Double.isFinite(error) || error > tolerance * Math.abs(y[i]) + 32 * Math.ulp(y[i])) return false;
+            if (!close(formula.applyAsDouble(x[i]), y[i], tolerance)) return false;
         }
         return true;
+    }
+
+    private static boolean close(double prediction, double target, double tolerance) {
+        double error = Math.abs(prediction - target);
+        return Double.isFinite(error) && error <= tolerance * Math.abs(target) + 32 * Math.ulp(target);
     }
 
     private boolean done() {

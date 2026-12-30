@@ -23,18 +23,36 @@ public final class GraphContinuation {
 
     static GraphProposal propose(ScientificSearch search, double[][] x, double[] y,
                                  Optional<double[]> previous, EquationSearchDeadline clock) {
+        return propose(search, x, y, previous, clock, false);
+    }
+
+    /**
+     * Short-window alternative. Protect training fits whose residual norm is
+     * within 5% of the centered target norm, and keep half the remaining time
+     * for finishing and export. Works with either depth or linked branches.
+     * Always account for preprocessing and enforce a final external deadline.
+     */
+    public static GraphProposal proposeCompact(ScientificSearch search, double[][] x, double[] y,
+                                               Optional<double[]> previous) {
+        return propose(search, x, y, previous, search.budget().start(), true);
+    }
+
+    static GraphProposal propose(ScientificSearch search, double[][] x, double[] y,
+                                 Optional<double[]> previous, EquationSearchDeadline clock, boolean compact) {
         Objects.requireNonNull(previous);
         EquationCandidateContext.checkObservations(x, y);
         if (previous.isPresent() && previous.get().length != y.length) {
             throw new IllegalArgumentException("expected one prediction per training row");
         }
-        if (clock.remainingNanos() < 6_000_000L) return GraphProposal.empty(clock.stopRequested());
-        if (previous.isPresent() && protects(y, previous.get())) return GraphProposal.empty(clock.stopRequested());
+        if (clock.remainingNanos() < (compact ? 2_000_000L : 6_000_000L)) return GraphProposal.empty(clock.stopRequested());
+        if (previous.isPresent() && protects(y, previous.get(), compact ? 0.05 : 1e-4)) return GraphProposal.empty(clock.stopRequested());
         long left = clock.remainingNanos();
-        if (left < 4_000_000L) return GraphProposal.empty(clock.stopRequested());
+        if (left < (compact ? 1_200_000L : 4_000_000L)) return GraphProposal.empty(clock.stopRequested());
         var phase = clock;
         if (clock.limited()) {
-            long reserve = Math.min(5_000_000L, left / 3);
+            long reserve = compact ? left / 2 : Math.min(5_000_000L, left / 3);
+            if (compact) search = search.withGraphCapacity((int) Math.min(search.graph().capacity(),
+                    Math.max(2048, left / 1150)));
             phase = new EquationSearchDeadline(left - reserve, () -> -clock.remainingNanos(), clock);
         }
         var result = GraphSearch.propose(search, x, y, phase);
@@ -46,6 +64,10 @@ public final class GraphContinuation {
      * This is an eligibility test. It never certifies symbolic equivalence.
      */
     public static boolean protects(double[] y, double[] previous) {
+        return protects(y, previous, 1e-4);
+    }
+
+    static boolean protects(double[] y, double[] previous, double relativeError) {
         if (y.length == 0 || y.length != previous.length) {
             throw new IllegalArgumentException("expected nonempty paired predictions");
         }
@@ -79,6 +101,6 @@ public final class GraphContinuation {
             shifted &= Math.abs(previous[i] + offset - y[i]) <= tolerance;
             scaled &= Math.abs(previous[i] * ratio - y[i]) <= tolerance;
         }
-        return exact || shifted || scaled || residual <= 1e-8 * variance;
+        return exact || shifted || scaled || residual <= relativeError * relativeError * variance;
     }
 }
