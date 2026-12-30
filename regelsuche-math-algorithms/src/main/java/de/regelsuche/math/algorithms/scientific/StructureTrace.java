@@ -24,6 +24,7 @@ final class StructureTrace {
     int firstFit = -1;
     int virtualNodes;
     int linkedFits;
+    int scalarFits;
     boolean cutoff;
     long spent;
     long work;

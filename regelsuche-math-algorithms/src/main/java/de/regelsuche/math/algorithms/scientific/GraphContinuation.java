@@ -39,13 +39,31 @@ public final class GraphContinuation {
 
     static GraphProposal propose(ScientificSearch search, double[][] x, double[] y,
                                  Optional<double[]> previous, EquationSearchDeadline clock, boolean compact) {
+        return propose(search, x, y, previous, clock, compact, 0);
+    }
+
+    /**
+     * Supply the count of nonintegral coefficients in the previous model.
+     * With four or more, challenge a potentially overfitted approximation,
+     * but still protect near-exact fits and changes of origin or units.
+     * This is a training-only routing heuristic, not evidence of equivalence.
+     */
+    public static GraphProposal proposeCompact(ScientificSearch search, double[][] x, double[] y,
+                                               Optional<double[]> previous, int fractionalCoefficients) {
+        return propose(search, x, y, previous, search.budget().start(), true, fractionalCoefficients);
+    }
+
+    private static GraphProposal propose(ScientificSearch search, double[][] x, double[] y,
+                                         Optional<double[]> previous, EquationSearchDeadline clock,
+                                         boolean compact, int fractionalCoefficients) {
+        if (fractionalCoefficients < 0) throw new IllegalArgumentException("negative coefficient count");
         Objects.requireNonNull(previous);
         EquationCandidateContext.checkObservations(x, y);
         if (previous.isPresent() && previous.get().length != y.length) {
             throw new IllegalArgumentException("expected one prediction per training row");
         }
         if (clock.remainingNanos() < (compact ? 2_000_000L : 6_000_000L)) return GraphProposal.empty(clock.stopRequested());
-        if (previous.isPresent() && protects(y, previous.get(), compact ? 0.05 : 1e-4)) return GraphProposal.empty(clock.stopRequested());
+        if (previous.isPresent() && protects(y, previous.get(), compact && fractionalCoefficients < 4 ? 0.05 : 1e-4)) return GraphProposal.empty(clock.stopRequested());
         long left = clock.remainingNanos();
         if (left < (compact ? 1_200_000L : 4_000_000L)) return GraphProposal.empty(clock.stopRequested());
         var phase = clock;

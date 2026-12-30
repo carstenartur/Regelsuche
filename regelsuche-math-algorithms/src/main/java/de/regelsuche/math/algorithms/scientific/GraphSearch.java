@@ -352,6 +352,7 @@ final class GraphSearch {
         private final SubtermPrior model;
         private final PairPrior pairs;
         private final boolean linked;
+        private final boolean scalarIndex;
         private final double[][] sample = new double[target.length][];
         private final int[] fits = new int[6];
         private int count;
@@ -368,6 +369,7 @@ final class GraphSearch {
 
         DepthSearch(StructurePlan plan) {
             linked = plan.linked();
+            scalarIndex = plan.scalarIndex();
             model = plan.prior();
             pairs = plan.depth().orElseThrow();
             for (int i = 0; i < rows.length; i++) sample[i] = x[rows[i]];
@@ -412,7 +414,7 @@ final class GraphSearch {
         }
 
         @Override public boolean spend(int cost) {
-            return count == 0 && open() && charge(cost);
+            return count == 0 && open() && (!scalarIndex || cost <= maxWork - work) && charge(cost);
         }
 
         @Override public int extend(Op op, int a, int b) {
@@ -441,14 +443,22 @@ final class GraphSearch {
             }
             simple = graph.size();
             if (simple <= first || done()) return;
-            window(16);
+            if (scalarIndex && count == 0) {
+                window(83);
+                ScalarJoin.search(graph, target, binary, unary, dimensions, this, trace);
+                if (trace != null) trace.scalarFits = count;
+                if (count > 0 || done()) return;
+            }
+            window(scalarIndex ? 85 : 16);
             seeds = shortlist(first, simple, 1);
             // The representative of each family can give rise to a new
             // branch, even if its marginal correlation is weak.
             int start = simple;
             int[] beam = seeds;
             for (int level = 2; level <= 5 && !done(); level++) {
-                if (linked) {
+                if (scalarIndex) {
+                    window(switch (level) { case 2 -> 87; case 3 -> 89; case 4 -> 91; default -> 93; });
+                } else if (linked) {
                     window(switch (level) { case 2 -> 32; case 3 -> 76; case 4 -> 82; default -> 88; });
                 } else {
                     window(switch (level) { case 2 -> 34; case 3 -> 47; case 4 -> 57; default -> 67; });
@@ -466,7 +476,7 @@ final class GraphSearch {
             }
             if (done()) return;
             if (trace != null) trace.phase = 6;
-            window(linked ? 94 : 79);
+            window(linked || scalarIndex ? 94 : 79);
             if (open() && count == 0) backward();
             if (done()) return;
             window(99);
