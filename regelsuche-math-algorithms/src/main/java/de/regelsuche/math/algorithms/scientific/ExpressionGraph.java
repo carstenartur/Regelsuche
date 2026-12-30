@@ -93,6 +93,10 @@ final class ExpressionGraph {
                 b = nodes[b].right;
             }
         }
+        return internCanonical(op, a, b);
+    }
+
+    private int internCanonical(Op op, int a, int b) {
         Node x = nodes[a], y = b < 0 ? null : nodes[b];
         int variables = x.variables | (y == null ? 0 : y.variables);
         int count = 1 + x.size + (y == null ? 0 : y.size);
