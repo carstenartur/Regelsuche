@@ -89,8 +89,7 @@ final class GraphSearch {
         var b = work.fitting();
         if (fitY.length < 4) return GraphProposal.empty(time.stopRequested());
         int cap = (int) Math.min(config.graph().capacity(), available / Math.min(SCREEN, fitY.length));
-        if (fitX[0].length > ScientificFormula.MAX_INPUTS || cap < fitX[0].length + 4
-                || exhausted(b) || time.stopRequested()) {
+        if (!canStart(fitX[0].length, cap, b) || time.stopRequested()) {
             return GraphProposal.empty(time.stopRequested());
         }
         var plan = config.graph();
@@ -103,35 +102,10 @@ final class GraphSearch {
         // folds to choose the next strategy or to restart after a poor proposal.
         for (int pass = percent > 0 ? 0 : 1; pass <= (both ? 2 : 1); pass++) {
             if (time.stopRequested() || (percent == 100 && pass > 0)) break;
-            long allowance = available - spent;
-            var phase = time;
-            if (pass == 0 && percent < 100) {
-                allowance = share(allowance, percent);
-                if (time.limited()) {
-                    long tranche = share(time.remainingNanos(), percent);
-                    phase = new EquationSearchDeadline(tranche, () -> -time.remainingNanos(), time);
-                }
-            }
-            int size = (int) Math.min(cap, allowance / Math.min(SCREEN, fitY.length));
-            if (size < fitX[0].length + 4) continue;
-            var order = pass == 0 || (pass == 1 && both) ? GraphPrior.empty() : plan.prior();
-            var engine = new GraphSearch(config, fitX, fitY, phase, size, allowance, order);
+            var engine = startPass(config, fitX, fitY, time, available - spent, cap, pass, both);
+            if (engine == null) continue;
             if (pass == 0) {
-                long start = time.remainingNanos();
-                if (trace != null) trace.start(engine.graph, size);
-                engine.trace = trace;
-                if (plan.structure().depth().isPresent()) {
-                    engine.new DepthSearch(plan.structure()).run();
-                } else {
-                    engine.structural(plan.structure().prior());
-                }
-                if (trace != null) {
-                    trace.cutoff = phase.stopRequested();
-                    trace.selected = engine.selected;
-                    trace.mark(engine.selected);
-                    trace.spent = start - time.remainingNanos();
-                    trace.work = engine.work;
-                }
+                engine.runStructure(plan.structure(), time, trace);
             } else {
                 engine.enumerate();
             }
@@ -157,9 +131,47 @@ final class GraphSearch {
                 shared, spent, expired, passes);
     }
 
-    private static boolean exhausted(EquationCandidateBudget b) {
-        return b.maxNodes() == 0 || b.maxDepth() == 0 || b.maxCandidates() == 0
-                || b.maxEvaluations() == 0 || b.maxPopulation() == 0;
+    private static GraphSearch startPass(ScientificSearch config, double[][] fitX, double[] fitY,
+                                         EquationSearchDeadline time, long allowance, int cap, int pass,
+                                         boolean both) {
+        var plan = config.graph();
+        int percent = plan.structure().percent();
+        var phase = time;
+        if (pass == 0 && percent < 100) {
+            allowance = share(allowance, percent);
+            if (time.limited()) {
+                long tranche = share(time.remainingNanos(), percent);
+                phase = new EquationSearchDeadline(tranche, () -> -time.remainingNanos(), time);
+            }
+        }
+        int size = (int) Math.min(cap, allowance / Math.min(SCREEN, fitY.length));
+        if (size < fitX[0].length + 4) return null;
+        var order = pass == 0 || (pass == 1 && both) ? GraphPrior.empty() : plan.prior();
+        return new GraphSearch(config, fitX, fitY, phase, size, allowance, order);
+    }
+
+    private void runStructure(StructurePlan plan, EquationSearchDeadline time, StructureTrace trace) {
+        long start = time.remainingNanos();
+        if (trace != null) trace.start(graph, capacity);
+        this.trace = trace;
+        if (plan.depth().isPresent()) {
+            new DepthSearch(plan).run();
+        } else {
+            structural(plan.prior());
+        }
+        if (trace != null) {
+            trace.cutoff = deadline.stopRequested();
+            trace.selected = selected;
+            trace.mark(selected);
+            trace.spent = start - time.remainingNanos();
+            trace.work = work;
+        }
+    }
+
+    private static boolean canStart(int columns, int cap, EquationCandidateBudget b) {
+        return columns <= ScientificFormula.MAX_INPUTS && cap >= columns + 4
+                && b.maxNodes() != 0 && b.maxDepth() != 0 && b.maxCandidates() != 0
+                && b.maxEvaluations() != 0 && b.maxPopulation() != 0;
     }
 
     private static long share(long value, int percent) {
@@ -704,22 +716,7 @@ final class GraphSearch {
             int step = Math.max(1, (end - start) / Math.max(1, width));
             for (int u : features) {
                 if (done()) break;
-                promoted++;
-                functions(u);
-                for (int b = 0; b < leaves && !done(); b++) combine(u, b);
-                for (int v : features) {
-                    if (done()) break;
-                    if (v <= u) combine(u, v);
-                }
-                // Reintroduce the invented coordinate in a descendant branch.
-                for (int a = 0; a < dimensions && !done(); a++) {
-                    for (Op op : binary) {
-                        int child = extend(op, a, u);
-                        if (child < 0 || done()) continue;
-                        functions(child);
-                        combine(child, u);
-                    }
-                }
+                extendFeature(u, leaves, features);
             }
             for (int a = start; a < end && !done(); a += step) {
                 if (graph.get(a).variables == 0) continue;
@@ -729,6 +726,25 @@ final class GraphSearch {
             if (graph.size() == before) return;
             start = before;
             end = graph.size();
+        }
+    }
+
+    private void extendFeature(int u, int leaves, int[] features) {
+        promoted++;
+        functions(u);
+        for (int b = 0; b < leaves && !done(); b++) combine(u, b);
+        for (int v : features) {
+            if (done()) break;
+            if (v <= u) combine(u, v);
+        }
+        // Reintroduce the invented coordinate in a descendant branch.
+        for (int a = 0; a < dimensions && !done(); a++) {
+            for (Op op : binary) {
+                int child = extend(op, a, u);
+                if (child < 0 || done()) continue;
+                functions(child);
+                combine(child, u);
+            }
         }
     }
 

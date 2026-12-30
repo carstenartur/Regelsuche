@@ -200,6 +200,18 @@ final class CompositionSearch {
     }
 
     private void seed() {
+        seedAxes();
+        if (!seedPairs() || !plan.uses(SHARED_TERMS)) return;
+        var roots = List.copyOf(bank);
+        for (Term t : roots) {
+            if (t.formula.operationCount() == 0) continue;
+            if (done() || bank.size() >= BANK) return;
+            if (!shared.contains(t)) shared.add(t);
+            for (var op : functions) add(t.formula.unary(op));
+        }
+    }
+
+    private void seedAxes() {
         for (int i = 0; i < x[0].length && !done(); i++) {
             var axis = add(ScientificFormula.input(i));
             if (axis != null) axes.add(axis);
@@ -216,24 +228,20 @@ final class CompositionSearch {
                 add(literal(0).subtract(a.formula));
             }
         }
+    }
+
+    private boolean seedPairs() {
         for (var op : pairs) {
             for (int i = 0; i < axes.size(); i++) {
                 for (int j = 0; j < axes.size(); j++) {
-                    if (done() || bank.size() >= BANK) return;
+                    if (done() || bank.size() >= BANK) return false;
                     if (i == j || i > j && (op == ADD || op == MULTIPLY)) continue;
                     Term t = add(axes.get(i).formula.binary(op, axes.get(j).formula));
                     if (t != null) shared.add(t);
                 }
             }
         }
-        if (!plan.uses(SHARED_TERMS)) return;
-        var roots = List.copyOf(bank);
-        for (Term t : roots) {
-            if (t.formula.operationCount() == 0) continue;
-            if (done() || bank.size() >= BANK) return;
-            if (!shared.contains(t)) shared.add(t);
-            for (var op : functions) add(t.formula.unary(op));
-        }
+        return true;
     }
 
     private Term add(ScientificFormula formula) {

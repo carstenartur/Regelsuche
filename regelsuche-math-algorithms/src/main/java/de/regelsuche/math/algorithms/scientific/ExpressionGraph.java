@@ -71,27 +71,30 @@ final class ExpressionGraph {
     /** Return a previous ID for proven identities, and -1 for an invalid extension. */
     int intern(Op op, int a, int b) {
         if (size == nodes.length || a < 0 || !language.allows(GraphSearch.operator(op))) return -1;
-        if (b >= 0) {
-            if (op == ADD || op == MULTIPLY) {
-                if (b < a) { int tmp = a; a = b; b = tmp; }
-                double neutral = op == ADD ? 0 : 1;
-                if (number(b, neutral)) return duplicate(a);
-                if (number(a, neutral)) return duplicate(b);
-            }
-            if ((op == DIVIDE && number(b, 1)) || (op == SUBTRACT && number(b, 0))) return duplicate(a);
-            // Negation cannot introduce a pole. Avoid x/x, log(exp(x)) and
-            // other rewrites that might erase a domain restriction or overflow.
-            if (op == SUBTRACT && number(a, 0) && nodes[b].op == SUBTRACT) {
-                int left = nodes[b].left;
-                if (number(left, 0)) return duplicate(nodes[b].right);
-                a = nodes[b].right;
-                b = left;
-            }
-            if (op == ADD && nodes[b].op == SUBTRACT && number(nodes[b].left, 0)
-                    && language.allows(FormulaOperator.SUBTRACT)) {
-                op = SUBTRACT;
-                b = nodes[b].right;
-            }
+        if (b < 0) return internCanonical(op, a, b);
+        if (op == ADD || op == MULTIPLY) {
+            if (b < a) { int tmp = a; a = b; b = tmp; }
+            double neutral = op == ADD ? 0 : 1;
+            if (number(b, neutral)) return duplicate(a);
+            if (number(a, neutral)) return duplicate(b);
+        }
+        if ((op == DIVIDE && number(b, 1)) || (op == SUBTRACT && number(b, 0))) return duplicate(a);
+        return internSigned(op, a, b);
+    }
+
+    private int internSigned(Op op, int a, int b) {
+        // Negation cannot introduce a pole. Avoid x/x, log(exp(x)) and
+        // other rewrites that might erase a domain restriction or overflow.
+        if (op == SUBTRACT && number(a, 0) && nodes[b].op == SUBTRACT) {
+            int left = nodes[b].left;
+            if (number(left, 0)) return duplicate(nodes[b].right);
+            a = nodes[b].right;
+            b = left;
+        }
+        if (op == ADD && nodes[b].op == SUBTRACT && number(nodes[b].left, 0)
+                && language.allows(FormulaOperator.SUBTRACT)) {
+            op = SUBTRACT;
+            b = nodes[b].right;
         }
         return internCanonical(op, a, b);
     }
