@@ -110,16 +110,23 @@ final class GraphJoin {
         }
         // Zero targets can leave a denominator or multiplicand unconstrained.
         if (index == products && Math.abs(t) < 0x1p-990) {
-            for (int j = 0; j < size; j++) {
-                if ((j & 63) == 63 && deadline.stopRequested()) return -1;
-                if (allowance - checked < target.length) return -1;
-                checked += target.length;
-                if (vectors[j] != null && matches(a, vectors[j], op, reverse)) return j;
-            }
-            return -1;
+            return scanAll(a, op, reverse);
         }
         if (!Double.isFinite(residual)) return -1;
-        int key = index.key(residual);
+        return scanBuckets(a, op, reverse, index, index.key(residual));
+    }
+
+    private int scanAll(double[] a, Op op, boolean reverse) {
+        for (int j = 0; j < size; j++) {
+            if ((j & 63) == 63 && deadline.stopRequested()) return -1;
+            if (allowance - checked < target.length) return -1;
+            checked += target.length;
+            if (vectors[j] != null && matches(a, vectors[j], op, reverse)) return j;
+        }
+        return -1;
+    }
+
+    private int scanBuckets(double[] a, Op op, boolean reverse, Index index, int key) {
         // Many candidates can hit the same bin, especially near zero. Poll
         // inside long chains so the next deadline check is never a full scan away.
         int probes = 0;
