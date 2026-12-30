@@ -46,7 +46,7 @@ final class RefinementArchive {
             for (var model : source) {
                 if (deadline.stopRequested()) return;
                 var formula = model.archiveFormula().orElse(null);
-                if (formula == null || !eligible(formula) || !seen.add(formula.tree())) continue;
+                if (formula == null || !search.language().allows(formula) || !eligible(formula) || !seen.add(formula.tree())) continue;
                 double error = 0;
                 for (int i = 0; i < y.length; i++) {
                     double diff = formula.applyAsDouble(x[i]) - y[i];

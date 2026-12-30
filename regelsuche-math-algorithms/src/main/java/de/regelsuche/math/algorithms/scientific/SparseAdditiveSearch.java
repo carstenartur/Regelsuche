@@ -60,8 +60,17 @@ final class SparseAdditiveSearch {
             String v = "x" + i;
             // Preserve the original Math.pow calls and left-to-right products; these are
             // executable transports, not algebraic simplifications of the display strings.
-            add(bounded, x, v + "**4", 3, input.pow(ScientificFormula.literal(4)));
-            add(bounded, x, v + "**5", 3, input.pow(ScientificFormula.literal(5)));
+            if (SearchGrammar.current().allows(FormulaOperator.POWER)) {
+                add(bounded, x, v + "**4", 3, input.pow(ScientificFormula.literal(4)));
+                add(bounded, x, v + "**5", 3, input.pow(ScientificFormula.literal(5)));
+            } else if (SearchGrammar.current().allows(FormulaOperator.MULTIPLY)) {
+                // Fit new columns in their executable order. Do not rewrite an already validated Math.pow.
+                var square = input.multiply(input);
+                var fourth = square.multiply(square);
+                var fifth = fourth.multiply(input);
+                add(bounded, x, fourth.expression(), 7, fourth);
+                add(bounded, x, fifth.expression(), 9, fifth);
+            }
             add(bounded, x, v + "*sqrt(Abs(" + v + "))", 5, input.multiply(input.abs().sqrt()));
             add(bounded, x, "exp(-" + v + ")", 3, negative.exp());
             add(bounded, x, "tanh(" + v + ")", 2, input.tanh());
@@ -160,6 +169,7 @@ final class SparseAdditiveSearch {
 
     private static Column column(double[][] x, String expression, int complexity, int frequencyAxis,
                                  ToDoubleFunction<double[]> evaluate) {
+        if (evaluate instanceof ScientificFormula f && !SearchGrammar.current().allows(f)) return null;
         double[] values = new double[x.length];
         double magnitude = 0;
         for (int i = 0; i < values.length; i++) {

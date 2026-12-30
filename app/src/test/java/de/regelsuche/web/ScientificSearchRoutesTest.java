@@ -10,6 +10,7 @@ import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
@@ -57,6 +58,15 @@ class ScientificSearchRoutesTest {
                 """;
             String exact = json + " ".repeat(1024 - json.getBytes(java.nio.charset.StandardCharsets.UTF_8).length);
             assertEquals(200, post(client, api, exact));
+            String options = json.replace("{\"profile\"", """
+                    {"allowedOperators":["ADD","MULTIPLY"],"preferredOperators":["ADD"],
+                     "allowedConstants":["SQRT_TWO"],"profile"
+                    """);
+            assertEquals(200, post(client, api, options));
+            assertEquals(400, post(client, api, options.replace("[\"ADD\"]", "[\"SIN\"]")));
+            for (String invalid : List.of("null", "\"PI\"", "[null]", "[1]", "[{}]", "[\"bad\"]", "[\"PI\",\"pi\"]")) {
+                assertEquals(400, post(client, api, options.replace("[\"SQRT_TWO\"]", invalid)), invalid);
+            }
             assertEquals(413, post(client, api, exact + " "));
             assertEquals(400, post(client, api, json.replace(":100,", ":100.000000000000000001,")));
         } finally {
@@ -80,6 +90,14 @@ class ScientificSearchRoutesTest {
         var report = new JsonReader(ScientificSearchRoutes.run(input)).readObject();
         assertEquals("STANDARD", report.get("profile"));
         assertNotNull(report.get("formula"));
+        assertFalse(report.containsKey("allowedOperators"));
+        input.put("allowedOperators", List.of());
+        input.put("allowedConstants", List.of());
+        var restricted = new JsonReader(ScientificSearchRoutes.run(input)).readObject();
+        assertEquals(List.of(), restricted.get("allowedOperators"));
+        assertEquals(List.of(), restricted.get("allowedConstants"));
+        String formula = (String) restricted.get("formula");
+        assertTrue(formula == null || !formula.contains("x") || formula.equals("x0"));
         input.put("cpuMillis", 2001);
         assertThrows(IllegalArgumentException.class, () -> ScientificSearchRoutes.run(input));
         input.put("cpuMillis", 100.5);

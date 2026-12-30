@@ -23,6 +23,8 @@ public record EquationCandidateContext(double[][] measurements, double[] targets
 
     @Override public double[][] measurements() { return copy(measurements); }
     @Override public double[] targets() { return targets.clone(); }
+    /** Vocabulary of this synchronous provider invocation, including any hard limits. */
+    public FormulaLanguage language() { return SearchGrammar.current(); }
     public int featureCount() { return measurements[0].length; }
     public int observationCount() { return targets.length; }
 

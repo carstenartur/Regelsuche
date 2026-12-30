@@ -282,7 +282,7 @@ public final class RecoveryAlternatives {
 
     private void offer(ScientificFormula f, SearchCapability reason, List<String> details) {
         SearchCosts.generated(reason, 1);
-        if (done() || f.depth() > 64 || FormulaTreeOps.nodes(f.tree()) > 1024
+        if (done() || !SearchGrammar.current().allows(f) || f.depth() > 64 || FormulaTreeOps.nodes(f.tree()) > 1024
                 || model.tree().equals(f.tree()) || candidates.containsKey(f.tree())) return;
         SearchCosts.admitted(reason, 1);
         var check = switch (reason) {

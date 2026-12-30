@@ -241,7 +241,8 @@ final class EquationCandidatePipeline {
                 if (!share.candidate()) break;
                 stage.proposed();
                 var proposal = proposals.get(i);
-                if (!FormulaTreeOps.withinBounds(proposal, x[0].length, budget)) {
+                if (!FormulaTreeOps.withinBounds(proposal, x[0].length, budget)
+                        || !SearchGrammar.current().allows(proposal)) {
                     if (provider.callback instanceof AdaptivePortfolio portfolio) portfolio.skipped(i,"INVALID_TREE");
                     stage.invalidFormula();
                     continue;
@@ -257,7 +258,7 @@ final class EquationCandidatePipeline {
             stage.refit();
             var result = ScientificFormulaFit.fit("provider_" + provider.id, proposal, x, y, budget, share);
             stage.evaluations(result.evaluations());
-            if (result.model().isPresent() && Double.isFinite(result.fittingNmse())) {
+            if (result.model().filter(SearchGrammar::accepts).isPresent() && Double.isFinite(result.fittingNmse())) {
                 stage.accepted();
                 fitted.add(new Fitted(result.model().orElseThrow(), result.fittingNmse(), procedure));
                 if (!validateAll && fitted.size() > 2 * budget.maxPopulation()) trimFits();
@@ -266,7 +267,7 @@ final class EquationCandidatePipeline {
             if (provider.callback instanceof AdaptivePortfolio portfolio) {
                 portfolio.observe(new EquationCandidateFeedback(proposal,result));
                 long prior=share.evaluations();
-                portfolio.original(proposal,x,y,budget,share).ifPresent(model -> {
+                portfolio.original(proposal,x,y,budget,share).filter(SearchGrammar::accepts).ifPresent(model -> {
                     SearchCosts.emitted(procedure, List.of(model));
                     direct.add(model);
                 });

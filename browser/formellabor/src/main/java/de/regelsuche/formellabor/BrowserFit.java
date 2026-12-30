@@ -1,16 +1,21 @@
 package de.regelsuche.formellabor;
 
 import de.regelsuche.math.algorithms.scientific.EquationCandidateBudget;
-import de.regelsuche.math.algorithms.scientific.EquationModel;
+import de.regelsuche.math.algorithms.scientific.FormulaConstant;
+import de.regelsuche.math.algorithms.scientific.FormulaLanguage;
+import de.regelsuche.math.algorithms.scientific.FormulaOperator;
 import de.regelsuche.math.algorithms.scientific.ScientificFormula;
 import de.regelsuche.math.algorithms.scientific.ScientificFormulaFit;
+import java.util.EnumSet;
+import java.util.Set;
 import org.teavm.jso.JSExport;
 import org.teavm.jso.typedarrays.Float64Array;
+import static de.regelsuche.math.algorithms.scientific.FormulaOperator.*;
 
-/** Small, single-variable family comparison using the real Regelsuche fitter.
- * This intentionally has no dependency on the service or the JVM CPU clock. */
+/** Stateless bridge for a small, explicit set of models. The SDK catalogue is generated on the JVM. */
 public final class BrowserFit {
     private static final int VALIDATION_STRIDE = 5;
+    private static final int LEGACY_MODELS = (1 << 6) - 1;
 
     private BrowserFit() {}
 
@@ -19,75 +24,133 @@ public final class BrowserFit {
         return compare(xy.copyToJavaArray());
     }
 
-    /** First line marks validation rows. Remaining TSV rows contain family, expression, two RMSEs and predictions. */
+    @JSExport
+    public static String compareMeasurements(Float64Array data, int inputs, int models, int operators, int testRows) {
+        return compare(data.copyToJavaArray(), inputs, models, operators, testRows);
+    }
+
+    /** Reuse the same deterministic fit, without adding the query to any partition. */
+    @JSExport
+    public static double estimate(Float64Array data, int inputs, int id, int operators, int testRows,
+                                  Float64Array query) {
+        var training = prepare(data.copyToJavaArray(), inputs, testRows);
+        var formula = fit(id, training, language(operators));
+        double[] point = query.copyToJavaArray();
+        return formula == null || point.length != inputs ? Double.NaN : formula.applyAsDouble(point);
+    }
+
     static String compare(double[] xy) {
-        var training = prepare(xy);
-        var candidates = families(training.minimum());
+        return compare(xy, LEGACY_MODELS);
+    }
+
+    static String compare(double[] xy, int models) {
+        return compare(xy, 1, models, -1, 0);
+    }
+
+    private static FormulaLanguage language(int operators) {
+        var allowed = EnumSet.noneOf(FormulaOperator.class);
+        for (var op : FormulaOperator.values()) if ((operators & (1 << op.ordinal())) != 0) allowed.add(op);
+        return new FormulaLanguage(allowed, Set.of(), EnumSet.allOf(FormulaConstant.class));
+    }
+
+    /** Mask 0 = fit, 1 = selection, 2 = final test. Test errors are never used to order models. */
+    static String compare(double[] data, int inputs, int models, int operators, int testRows) {
+        var training = prepare(data, inputs, testRows);
+        var rules = language(operators);
         var report = new StringBuilder(training.mask()).append('\n');
-        for (int i = 0; i < candidates.length; i++) {
-            if (candidates[i] == null) continue;
-            var fit = ScientificFormulaFit.fit(candidates[i], training.x(), training.y(), EquationCandidateBudget.standard());
-            if (fit.model().isPresent()) append(report, i, fit.model().orElseThrow(), xy, training);
+        for (int id = 0; id < (inputs == 1 ? 9 : 13); id++) {
+            if ((models & (1 << id)) == 0) continue;
+            var formula = fit(id, training, rules);
+            if (formula != null) append(report, id, formula, data, training);
         }
         return report.toString();
     }
 
-    private record Training(double[][] x, double[] y, double minimum, String mask) {}
+    private record Training(double[][] x, double[] y, String mask, int selectionCount) {}
 
-    private static Training prepare(double[] xy) {
-        if (xy.length < 20 || xy.length > 256 || xy.length % 2 != 0) {
-            throw new IllegalArgumentException("Expected 10 to 128 pairs");
-        }
-        int count = xy.length / 2;
-        int size = count - count / VALIDATION_STRIDE;
+    private static Training prepare(double[] data, int inputs, int testRows) {
+        if (inputs != 1 && inputs != 2) throw new IllegalArgumentException("Expected one or two inputs");
+        int width = inputs + 1;
+        int count = data.length / width;
+        if (data.length % width != 0 || count > 1024 || testRows < 0 || count - testRows < 10)
+            throw new IllegalArgumentException("Expected 10 to 1024 rows, including 10 before the final test");
+        int development = count - testRows;
+        int selection = development / VALIDATION_STRIDE;
         var mask = new StringBuilder(count);
-        double[][] fitX = new double[size][1];
-        double[] fitY = new double[size];
+        double[][] fitX = new double[development - selection][inputs];
+        double[] fitY = new double[fitX.length];
         int j = 0;
-        double minimum = Double.POSITIVE_INFINITY;
-        for (int i = 0; i < count; ++i) {
-            double t = xy[2 * i], y = xy[2 * i + 1];
-            if (!(Math.abs(t) <= 10000 && Math.abs(y) <= 10000)) {
-                throw new IllegalArgumentException("Only finite bounded inputs are supported");
+        for (int i = 0; i < count; i++) {
+            for (int k = 0; k < width; k++) {
+                if (!Double.isFinite(data[i * width + k])) throw new IllegalArgumentException("Nonfinite input");
             }
-            minimum = Math.min(minimum, t);
-            boolean reserved = (i + 1) % VALIDATION_STRIDE == 0;
-            mask.append(reserved ? '1' : '0');
-            if (reserved) continue;
-            fitX[j][0] = t;
-            fitY[j++] = y;
+            if (i >= development) mask.append('2');
+            else if ((i + 1) % VALIDATION_STRIDE == 0) mask.append('1');
+            else {
+                mask.append('0');
+                System.arraycopy(data, i * width, fitX[j], 0, inputs);
+                fitY[j++] = data[i * width + inputs];
+            }
         }
-        return new Training(fitX, fitY, minimum, mask.toString());
+        return new Training(fitX, fitY, mask.toString(), selection);
     }
 
-    private static ScientificFormula[] families(double minimum) {
+    private static ScientificFormula fit(int id, Training training, FormulaLanguage rules) {
         var x = ScientificFormula.input(0);
-        var square = x.multiply(x);
-        return new ScientificFormula[] {x, square.add(x), square.multiply(x).add(square).add(x),
-                x.sin(), minimum >= 0 ? x.sqrt() : null, minimum > 0 ? x.log() : null};
+        var z = training.x()[0].length == 2 ? ScientificFormula.input(1) : null;
+        if (id >= 9 && z == null) return null;
+        boolean affine = rules.allows(ADD) && rules.allows(MULTIPLY);
+        var candidate = switch (id) {
+            case 0 -> x;
+            case 1 -> affine ? x.multiply(x).add(x) : rules.allows(MULTIPLY) ? x.multiply(x) : null;
+            case 2 -> {
+                if (!rules.allows(MULTIPLY)) yield null;
+                var square = x.multiply(x);
+                yield affine ? square.multiply(x).add(square).add(x) : square.multiply(x);
+            }
+            case 3 -> rules.allows(SIN) ? x.sin() : null;
+            case 4 -> rules.allows(SQRT) ? x.sqrt() : null;
+            case 5 -> rules.allows(LOG) ? x.log() : null;
+            case 6 -> rules.allows(COS) ? x.cos() : null;
+            case 7 -> rules.allows(EXP) ? x.exp() : null;
+            case 8 -> rules.allows(TAN) ? x.tan() : null;
+            case 9 -> rules.allows(ADD) ? x.add(z) : null;
+            // Keep the difference as one basis function. The fitter splits top-level sums.
+            case 10 -> !rules.allows(SUBTRACT) ? null
+                    : affine ? ScientificFormula.literal(1).multiply(x.subtract(z)) : x.subtract(z);
+            case 11 -> rules.allows(MULTIPLY) ? x.multiply(z) : null;
+            case 12 -> rules.allows(DIVIDE) ? x.divide(z) : null;
+            default -> null;
+        };
+        if (candidate == null || !rules.allows(candidate)) return null;
+        if (!affine) return candidate;
+        var fit = ScientificFormulaFit.fit(candidate, training.x(), training.y(), EquationCandidateBudget.standard());
+        return fit.model().flatMap(model -> model.formula()).filter(rules::allows).orElse(null);
     }
 
-    private static void append(StringBuilder report, int i, EquationModel model, double[] xy, Training training) {
-        int count = xy.length / 2;
-        int size = training.y().length;
-        int holdout = count - size;
-        double[] predictions = new double[count];
+    private static void append(StringBuilder report, int id, ScientificFormula formula, double[] data, Training training) {
+        int inputs = training.x()[0].length;
+        double[] point = new double[inputs];
+        double[] predictions = new double[training.mask().length()];
         double fitError = 0;
         double holdError = 0;
-        for (int row = 0; row < count; row++) {
-            predictions[row] = model.predict(new double[] {xy[2 * row]});
-            double delta = predictions[row] - xy[2 * row + 1];
-            if (training.mask().charAt(row) == '1') holdError += delta * delta;
+        for (int row = 0; row < predictions.length; row++) {
+            int offset = row * (inputs + 1);
+            System.arraycopy(data, offset, point, 0, inputs);
+            predictions[row] = formula.applyAsDouble(point);
+            char group = training.mask().charAt(row);
+            if (group == '2') continue;
+            double delta = predictions[row] - data[offset + inputs];
+            if (group == '1') holdError += delta * delta;
             else fitError += delta * delta;
         }
-        if (!Double.isFinite(fitError + holdError)) return;
-        report.append(i).append('\t').append(model.expression())
-                .append('\t').append(Math.sqrt(fitError / size))
-                .append('\t').append(Math.sqrt(holdError / holdout));
+        if (!Double.isFinite(fitError) || !Double.isFinite(holdError)) return;
+        report.append(id).append('\t').append(formula.expression())
+                .append('\t').append(Math.sqrt(fitError / training.y().length))
+                .append('\t').append(Math.sqrt(holdError / training.selectionCount()));
         for (double prediction : predictions) report.append('\t').append(prediction);
         report.append('\n');
     }
 
-    /** TeaVM exports compareFits. The worker sends data explicitly after it starts. */
     public static void main(String[] args) {}
 }

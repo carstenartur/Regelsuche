@@ -1,16 +1,35 @@
 # Regelsuche im Browser
 
-Das Formellabor passt sechs Kurvenfamilien an eigene Messwerte an. Die Rechnung läuft in einem Web Worker. Alle Daten bleiben im Browser. Die erzeugte HTML-Datei funktioniert auch offline.
+Das Formellabor vergleicht Modelle für eigene Messreihen und berechnet Vorhersagen. Die einzelne HTML-Datei läuft offline. Der Browser verarbeitet die Daten lokal in einem Web Worker. Auch beim Export wird keine Anfrage verschickt.
 
-## Messwerte vergleichen
+## Eine Messreihe auswerten
 
-Öffne die erzeugte Datei im Browser. Wähle ein Beispiel oder füge zwei Spalten mit 10 bis 128 Wertepaaren ein. Die x-Werte müssen verschieden sein. Für beide Spalten sind Zahlen von −10.000 bis 10.000 zulässig. Verwende bei Dezimalkommas einen Tabulator oder ein Semikolon als Spaltentrenner. Klicke auf **Formeln vergleichen**.
+1. **Datei öffnen** liest UTF-8-Text bis 1 MiB. Alternativ eine Tabelle einfügen. Unterstützt werden 2 bis 128 Spalten mit Tabulator, Semikolon oder Komma. Bei Dezimalkommas Tabulator oder Semikolon verwenden. Doppelte Anführungszeichen schützen Trennzeichen in einem Feld. Zeilenumbrüche innerhalb eines Feldes werden nicht unterstützt. Die automatisch erkannte Kopfzeile lässt sich übersteuern.
+2. **Eingabe x** und **Ziel y** auswählen. Für eine zweite Eingabe **z** wählen. Nur die ausgewählten Spalten müssen numerisch sein. Der Browser vergleicht 10 bis 1.024 Messungen, bei einer einzelnen Eingabe müssen die x-Werte verschieden sein. Für den optionalen Abschlusstest sind mindestens 12 Zeilen nötig.
+3. **Formeln vergleichen** zeigt die gewählte Formel, die Vorhersagen und die Fehler je Modell. **Neuen Wert vorhersagen** wertet dasselbe Modell an weiteren Eingabewerten aus. Der Hinweis zum Anpassungsbereich bezieht sich auf Minimum und Maximum jeder einzelnen Eingabe.
+4. **Residuen anzeigen** zeigt Messwert minus Vorhersage. **Vorhersagen als CSV** speichert Quellzeile, Eingaben, Zielwert, Vorhersage, Residuum, Verwendung und Modell. Bei einer undefinierten Vorhersage im Abschlusstest bleiben Vorhersage und Residuum leer.
 
-Die Tabelle zeigt für jede Kurve die Wurzel des mittleren quadratischen Fehlers (RMSE) in den Einheiten von y. Punkte kennzeichnen die Zeilen zur Anpassung, Quadrate jede fünfte Zeile zur Auswahl. Die blaue Linie verbindet die Vorhersagen. Die Auswahl bevorzugt die Kurve mit dem kleinsten Fehler auf diesen zurückgehaltenen Zeilen. Bei fast gleichen Fehlern gewinnt die im Labor früher aufgeführte Familie. Die genaue Regel steht unter **Wie wird ausgewählt?**.
+Das Beispiel **Kalibrierung** simuliert die Temperatur als Funktion einer Sensorspannung. **Leistung** kombiniert Spannung und Stromstärke zu einer Leistung. Beide Beispiele dienen zum Ausprobieren.
 
-Gerade, Parabel und kubische Kurve verwenden jeweils einen freien konstanten Term. Sinus, Quadratwurzel und natürlicher Logarithmus haben einen freien Faktor und einen konstanten Term. Der Sinus verwendet x im Bogenmaß mit fester Kreisfrequenz 1. Die Wurzel ist nur für x ≥ 0 verfügbar, der Logarithmus für x > 0.
+## Modellwahl verstehen
 
-Die Prüfzeilen beeinflussen die Modellwahl. Zur unabhängigen Bewertung sind zusätzliche Messungen erforderlich. Ein kleiner Fehler belegt keine symbolische Identität. Die [vollständige Suche auf der JVM](../../docs/search-clients.md) unterstützt weitere Variablen und Formelstrukturen.
+Das Labor prüft Gerade, Parabel, kubische Kurve, Sinus, Wurzel, natürlichen Logarithmus, Kosinus, Exponentialfunktion und Tangens. Winkel sind im Bogenmaß angegeben, die Kreisfrequenz ist fest auf 1 gesetzt. Bei zwei Eingaben kommen eine lineare Ebene sowie Modelle für die Differenz, das Produkt und den Quotienten hinzu. Das Diagramm zeigt dann die Messzeilen in Eingabereihenfolge. Der blaue Verlauf bei einer Eingabe verbindet Vorhersagen an den Messstellen und kann Polstellen dazwischen überbrücken.
+
+**Operatoren** begrenzt die mathematischen Ausdrücke vor der Anpassung. Der Kern prüft auch den fertigen Ausdruck. Wenn Addition oder Multiplikation fehlen, vergleicht das Labor die verbleibenden Grundformen ohne freien Faktor und Offset. Damit kann etwa bei allein zugelassener Division direkt x/z geprüft werden. Der Browser erzeugt ausschließlich die angebotenen Familien. Er bildet x² und x³ durch Multiplikation. Die Einstellungen für Potenz, hyperbolischen Tangens, Arkustangens, Vorzeichen, Betrag und benannte Konstanten betreffen nur die Java-Suche.
+
+Jede fünfte Zeile dient zur Modellwahl nach dem kleinsten RMSE in den Einheiten von y. Praktisch gleiche Fehler werden gemäß **Wie wird ausgewählt?** im Labor behandelt. Die Auswahlzeilen liefern daher keine unabhängige Güteaussage. Mit **Abschlusstest** bleiben die letzten 20 % der Messungen (abgerundet) von Anpassung, Auswahl und Toleranzberechnung ausgeschlossen. Erst nach der Modellwahl zeigt das Labor den Testfehler des Gewinners. Für eine erneute unabhängige Bewertung nach Änderungen am Modell sind neue Messungen nötig. Ein kleiner Fehler belegt keine Identität.
+
+## Eine symbolische Suche vorbereiten
+
+**API-Export** erlaubt 8 bis 1.024 Zeilen und bis zu 16 Eingabespalten. Die Angabe vor dem Download zeigt, wie viele Zeilen die Suche erhält. Bei aktiviertem **Abschlusstest** lassen die JSON-Anfrage und die Trainings-CSV die letzten 20 % der Messzeilen weg. Bei 23 Messungen erhalten beide Dateien also die ersten 19 Zeilen. Mindestens acht Zeilen müssen nach dem Abzug verbleiben. Das Ausschalten des Abschlusstests gibt alle Messungen zum Training frei. Die separate Datei **Vorhersagen als CSV** enthält immer alle Messungen und kennzeichnet ihre jeweilige Verwendung. Die **Trainingsdaten als CSV** verwenden einen Dezimalpunkt und enthalten den Zielwert in der letzten Spalte. Die JSON-Datei enthält zusätzlich Profil, Zeitbudget, Verfahrensauswahl und Bereichszusage für die [Java-Workbench](../../docs/search-clients.md). Dort in **Formelsuche für Messwerte** die Datei über **Formellabor-JSON laden** öffnen und die Suche bei Bedarf starten.
+
+Die Standardauswahl lässt die drei optionalen Felder weg. Änderungen erzeugen je nach Auswahl Listen für `allowedOperators`, `preferredOperators` und `allowedConstants`. Eine leere Liste erlaubter Konstanten schaltet alle benannten Konstanten aus.
+
+**ERBench bevorzugen** gibt den neun Grundoperatoren aus dem [ERBench-Leitfaden](https://equation-discovery.ti2.fmi.uni-jena.de/submission/submission.html) in der Java-Suche Vorrang, soweit sie erlaubt sind. Bereits gesperrte Operatoren bleiben gesperrt. Der lokale Modellvergleich bleibt von dieser Präferenz unberührt.
+
+**Nur bevorzugte erlauben** sperrt die übrigen Operatoren sowohl im Labor als auch in der exportierten Anfrage. Das kann passende Modelle ausschließen. Zum Ausprobieren das Beispiel **Wurzel** aufrufen und **ERBench bevorzugen** wählen. Das Wurzelmodell bleibt verfügbar. Erst **Nur bevorzugte erlauben** sperrt den Wurzeloperator. **Alle Operatoren freigeben** hebt die Sperren und Präferenzen auf. Die Auswahl der Konstanten bleibt erhalten.
+
+Für die Suche ohne Server verarbeitet der SDK-Befehl `domains scientific run auftrag.json` dieselbe Datei lokal. Er schreibt den Ergebnisbericht als JSON auf die Standardausgabe. Die Reihenfolge der gewählten Eingabespalten bestimmt die Namen `x0`, `x1` usw. Die letzte Spalte enthält die Zielwerte.
 
 ## Offline-Datei erzeugen
 
@@ -22,13 +41,13 @@ mvn -B -ntp -f browser/formellabor/pom.xml verify
 
 Danach kann die Datei `browser/formellabor/target/Regelsuche-Formellabor.html` einzeln geöffnet oder weitergegeben werden. Beim ersten Build lädt Maven die Werkzeuge. Für bereits lokal vorhandene Abhängigkeiten kann Maven mit `-o` arbeiten.
 
-Das eigenständige [Maven-Projekt](pom.xml) gehört nicht zum SDK- oder Release-Reaktor. [Build.java](Build.java) kompiliert die [Java-Brücke](src/main/java/de/regelsuche/formellabor/BrowserFit.java) mit den Quellpfaden von [Core](../../regelsuche-core/src/main/java) und [Math Algorithms](../../regelsuche-math-algorithms/src/main/java). TeaVM übersetzt dieselben Klassen, die der JVM-Test zuvor verwendet hat. Der Browser ruft [ScientificFormulaFit.fit](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/ScientificFormulaFit.java) auf. Der Java-Code liefert auch die Aufteilung in Anpassungs- und Prüfzeilen für die Grafik.
+Das eigenständige [Maven-Projekt](pom.xml) gehört nicht zum SDK- oder Release-Reaktor. [Build.java](Build.java) kompiliert die [Java-Brücke](src/main/java/de/regelsuche/formellabor/BrowserFit.java) mit den Quellpfaden von [Core](../../regelsuche-core/src/main/java) und [Math Algorithms](../../regelsuche-math-algorithms/src/main/java). Die JVM liefert den [gemeinsamen SDK-Katalog](../../regelsuche-discovery-sdk/src/main/java/de/regelsuche/sdk/discovery/ScientificSearchCatalog.java) aus den Quellen desselben Checkouts. TeaVM übersetzt dieselben Klassen, die der JVM-Test zuvor verwendet hat. Der Browser ruft [ScientificFormulaFit.fit](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/ScientificFormulaFit.java) auf. Der Java-Code liefert auch die Aufteilung in Anpassungs- und Prüfzeilen für die Grafik.
 
-Die Beispiele stehen einmal in [examples.json](examples.json). Build und Browser lesen dieselben Werte. Bearbeite die [HTML-Vorlage](index.template.html) für Änderungen an der Oberfläche. Die HTML-Datei und der übersetzte Rechenkern entstehen ausschließlich unter `target/`.
+Die sechs Referenzbeispiele stehen in [examples.json](examples.json). Die [HTML-Vorlage](index.template.html) bindet beim Bau [Stile](style.css), [Tabelleneingabe](data.js), [Vergleich](compare.js), [API-Export](catalog.js) und [Ereignisse](events.js) ein. Die HTML-Datei und der übersetzte Rechenkern entstehen ausschließlich unter `target/`.
 
 ## JVM und Browser vergleichen
 
-Der Build prüft auf der JVM sechs bekannte Kurven sowie ungültige Eingaben. Er verändert die Zielwerte der Prüfzeilen und verlangt identische Formeln und Vorhersagen bei verändertem Prüffehler. Die JVM-Ergebnisse für die Beispiele stehen anschließend in `target/jvm-reference.json`.
+Der Build prüft auf der JVM die ursprünglichen sechs Kurven, die neuen Familien, Operatorgrenzen und ungültige Eingaben. Er verändert die Zielwerte der Prüfzeilen und verlangt identische Formeln und Vorhersagen bei verändertem Prüffehler. Die JVM-Ergebnisse für die Beispiele stehen anschließend in `target/jvm-reference.json`.
 
 Die zusätzliche Browserprüfung benötigt Python ab 3.10, Playwright und Chromium. Die folgenden Befehle verwenden eine eigene Python-Umgebung unter `target/`. Falls Chromium bereits installiert ist, kann `CHROMIUM` den Pfad zur ausführbaren Datei enthalten. Dann entfällt der Installationsschritt für den Browser.
 
@@ -40,7 +59,7 @@ target/venv/bin/python -m playwright install chromium
 target/venv/bin/python browser_test.py
 ```
 
-[Der Test](browser_test.py) öffnet das erzeugte HTML offline und beobachtet die Antworten seines Workers. Er prüft für 28 Anpassungen die Modellkennungen, beide Fehlermaße und 588 Vorhersagen mit einer absoluten Toleranz unter 10⁻¹⁰. Hinzu kommen Fehlerfälle, vier Trennzeichen, die Grenzen von 10 und 128 Wertepaaren und eine schmale Ansicht mit 375 Pixeln Breite.
+[Der Test](browser_test.py) öffnet das erzeugte HTML offline und beobachtet die Antworten seines Workers. Er prüft für 28 Anpassungen die Modellkennungen, beide Fehlermaße und 588 Vorhersagen mit einer absoluten Toleranz unter 10⁻¹⁰. Hinzu kommen Fehlerfälle, vier Trennzeichen, CSV-Import, Dezimalkommas, die neuen Funktionen, zwei Eingaben, Operatorgrenzen, Abschlusstest, Vorhersage, Trainingsdateien mit 16 frei gewählten Eingabespalten und ausgeschlossenen Testwerten, 1.024 Messungen sowie Ansichten von 320 bis 1.280 Pixeln Breite.
 
 ## Quellen und Lizenztexte
 

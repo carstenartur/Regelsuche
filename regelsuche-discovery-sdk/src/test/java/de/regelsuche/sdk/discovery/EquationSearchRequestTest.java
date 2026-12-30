@@ -4,6 +4,9 @@ import static org.junit.jupiter.api.Assertions.*;
 
 import de.regelsuche.json.JsonReader;
 import de.regelsuche.math.algorithms.scientific.ActivationMode;
+import de.regelsuche.math.algorithms.scientific.FormulaConstant;
+import de.regelsuche.math.algorithms.scientific.FormulaLanguage;
+import de.regelsuche.math.algorithms.scientific.FormulaOperator;
 import de.regelsuche.math.algorithms.scientific.SearchCapability;
 import de.regelsuche.math.algorithms.scientific.SearchPhase;
 import de.regelsuche.math.algorithms.scientific.SearchProfile;
@@ -15,6 +18,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 import org.junit.jupiter.api.Test;
@@ -25,9 +29,39 @@ class EquationSearchRequestTest {
         return IntStream.range(0, 24).mapToObj(i -> i + "," + (2 * i + 3)).collect(Collectors.joining("\n"));
     }
 
+    @Test void savedFormellaborJobsRunWithoutAnHttpServer(@TempDir Path temp) throws Exception {
+        var job = """
+                {"profile":"STANDARD","cpuMillis":1200,"positiveRealReciprocals":false,
+                 "overrides":{},"allowedOperators":["ADD","MULTIPLY"],"allowedConstants":[],
+                 "data":"%s"}
+                """.formatted(sample().replace("\n", "\\n"));
+        var file = Files.writeString(temp.resolve("job.json"), job, StandardCharsets.UTF_8);
+        var bytes = new ByteArrayOutputStream();
+        try (var stream = new PrintStream(bytes, true, StandardCharsets.UTF_8)) {
+            var loader = getClass().getClassLoader();
+            var args = new String[]{"scientific", "run", file.toString()};
+            assertEquals(0, DiscoveryCli.execute(args, stream, loader));
+            var answer = new JsonReader(bytes.toString(StandardCharsets.UTF_8)).readObject();
+            assertEquals(List.of("ADD", "MULTIPLY"), answer.get("allowedOperators"));
+            assertEquals(List.of(), answer.get("allowedConstants"));
+            assertTrue(answer.get("formula").toString().contains("x0"));
+            for (var invalid : List.of(job.replace("1200", "1200.001"), job.replace("1200", "2100"),
+                    job.replace("[]", "[[]]"), job.replace("allowedConstants", "unknown"), " ".repeat(524289))) {
+                Files.writeString(file, invalid, StandardCharsets.UTF_8);
+                assertNotEquals(0, DiscoveryCli.execute(args, stream, loader));
+            }
+        }
+    }
+
     @Test void catalogMatchesEveryProfileAndMode() {
         var doc = new JsonReader(EquationSearchRequest.catalogJson()).readObject();
         assertEquals(SearchCapability.values().length, ((List<?>) doc.get("capabilities")).size());
+        assertEquals(List.of("ADD", "SUBTRACT", "MULTIPLY", "DIVIDE", "SIN", "COS", "TAN", "LOG", "EXP"),
+                doc.get("erbenchPreset"));
+        assertTrue(((List<?>) doc.get("operators")).containsAll((List<?>) doc.get("erbenchPreset")));
+        assertTrue(((List<?>) doc.get("constants")).containsAll(List.of("PI", "E", "SQRT_TWO")));
+        assertTrue(((List<?>) doc.get("capabilities")).stream()
+                .allMatch(cap -> ((Map<?, ?>) cap).get("titleDe") instanceof String title && !title.isBlank()));
         var profiles = (List<?>) doc.get("profiles");
         assertEquals(SearchProfile.values().length, profiles.size());
         for (var item : profiles) {
@@ -111,6 +145,48 @@ class EquationSearchRequestTest {
                     .anyMatch(d -> "JOINT_SCALE".equals(d.get("name")) && Boolean.FALSE.equals(d.get("active"))));
             assertEquals(1, DiscoveryCli.execute(new String[] { "scientific", "fit", file.toString(),
                     "--enable", "joint-scale", "--disable", "JOINT_SCALE" }, stream, loader));
+        }
+    }
+
+    @Test void vocabularyKeepsUnspecifiedLimitsOpenAndRejectsDuplicateAliases() {
+        var request = EquationSearchRequest.parse("standard", Map.of(), 2000, 5000, false);
+        assertEquals(FormulaLanguage.unrestricted(), request.search().language());
+        var preferred = request.withLanguage(Map.of("preferredOperators", List.of("sin", "TAN"),
+                "allowedConstants", List.of("sqrt-two")));
+        var language = preferred.search().language();
+        assertEquals(Set.of(FormulaOperator.SIN, FormulaOperator.TAN), language.preferredOperators());
+        assertEquals(FormulaLanguage.unrestricted().allowedOperators(), language.allowedOperators());
+        assertEquals(Set.of(FormulaConstant.SQRT_TWO), language.allowedConstants());
+        assertThrows(IllegalArgumentException.class, () -> request.withLanguage(Map.of(
+                "allowedConstants", List.of("sqrt-two", "SQRT_TWO"))));
+        assertThrows(IllegalArgumentException.class, () -> request.withLanguage(Map.of(
+                "allowedOperators", List.of(), "preferredOperators", List.of("SIN"))));
+        assertThrows(IllegalArgumentException.class, () -> request.withLanguage(Map.of("operators", List.of())));
+    }
+
+    @Test void commandPreservesRestrictionsAndChecksConflictingPreferences(@TempDir Path temp) throws Exception {
+        var path = Files.writeString(temp.resolve("input.csv"), sample(), StandardCharsets.UTF_8).toString();
+        var loader = getClass().getClassLoader();
+        var bytes = new ByteArrayOutputStream();
+        try (var stream = new PrintStream(bytes, true, StandardCharsets.UTF_8)) {
+            assertEquals(0, DiscoveryCli.execute(new String[]{"scientific", "fit", path,
+                    "--allowed-operators", "multiply,add", "--preferred-operators", "add",
+                    "--allowed-constants", "none"}, stream, loader));
+            var result = new JsonReader(bytes.toString(StandardCharsets.UTF_8)).readObject();
+            assertEquals(List.of("ADD", "MULTIPLY"), result.get("allowedOperators"));
+            assertEquals(List.of("ADD"), result.get("preferredOperators"));
+            assertEquals(List.of(), result.get("allowedConstants"));
+            assertNotNull(result.get("formula"));
+            for (String invalid : List.of("sin", "ADD,add", "unknown", "add,", "erbench")) {
+                assertEquals(1, DiscoveryCli.execute(new String[]{"scientific", "fit", path,
+                        "--allowed-operators", "add", "--preferred-operators", invalid}, stream, loader));
+            }
+            bytes.reset();
+            assertEquals(0, DiscoveryCli.execute(new String[]{"scientific", "fit", path,
+                    "--preferred-operators", "erbench"}, stream, loader));
+            result = new JsonReader(bytes.toString(StandardCharsets.UTF_8)).readObject();
+            assertFalse(result.containsKey("allowedOperators"));
+            assertTrue(((List<?>) result.get("preferredOperators")).containsAll(List.of("TAN", "LOG")));
         }
     }
 

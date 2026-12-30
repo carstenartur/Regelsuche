@@ -2,26 +2,43 @@ package de.regelsuche.sdk.discovery;
 
 import de.regelsuche.json.JsonWriter;
 import de.regelsuche.math.algorithms.scientific.ActivationMode;
+import de.regelsuche.math.algorithms.scientific.FormulaConstant;
+import de.regelsuche.math.algorithms.scientific.FormulaLanguage;
+import de.regelsuche.math.algorithms.scientific.FormulaOperator;
 import de.regelsuche.math.algorithms.scientific.ScientificFormula;
 import de.regelsuche.math.algorithms.scientific.ScientificSearch;
 import de.regelsuche.math.algorithms.scientific.SearchCapability;
 import de.regelsuche.math.algorithms.scientific.SearchProfile;
+import java.math.BigDecimal;
 import java.time.Duration;
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.EnumMap;
+import java.util.EnumSet;
+import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Set;
 
 /**
  * Shared text and JSON boundary for the headless command and the Workbench.
  * For typed measurements and unrestricted policies use {@link RegelsucheDiscovery#equations()}.
  */
 public record EquationSearchRequest(SearchProfile profile, Map<SearchCapability, ActivationMode> overrides,
-        Duration cpuBudget, Duration wallBudget, boolean positiveRealReciprocals) {
+        Duration cpuBudget, Duration wallBudget, boolean positiveRealReciprocals, FormulaLanguage language) {
+
+    private static final Set<String> REQUIRED = Set.of("profile", "data", "cpuMillis", "overrides", "positiveRealReciprocals");
+    private static final Set<String> LANGUAGE_FIELDS = Set.of("allowedOperators", "preferredOperators", "allowedConstants");
+
+    /** Retain the five-argument constructor for existing clients. */
+    public EquationSearchRequest(SearchProfile profile, Map<SearchCapability, ActivationMode> overrides,
+            Duration cpuBudget, Duration wallBudget, boolean positiveRealReciprocals) {
+        this(profile, overrides, cpuBudget, wallBudget, positiveRealReciprocals, FormulaLanguage.unrestricted());
+    }
 
     public EquationSearchRequest {
+        Objects.requireNonNull(language);
         Objects.requireNonNull(profile);
         overrides = Map.copyOf(overrides);
         if (!cpuBudget.isPositive() || !wallBudget.isPositive()) {
@@ -47,9 +64,71 @@ public record EquationSearchRequest(SearchProfile profile, Map<SearchCapability,
         return name.strip().toUpperCase(Locale.ROOT).replace('-', '_');
     }
 
+    /** Replace the vocabulary. Missing limits allow all symbols, explicit empty lists allow none. */
+    public EquationSearchRequest withLanguage(Map<String, ?> fields) {
+        if (!LANGUAGE_FIELDS.containsAll(fields.keySet())) {
+            throw new IllegalArgumentException("Unknown formula language setting");
+        }
+        var all = FormulaLanguage.unrestricted();
+        var vocabulary = new FormulaLanguage(
+                selection(fields, "allowedOperators", FormulaOperator.class, all.allowedOperators()),
+                selection(fields, "preferredOperators", FormulaOperator.class, Set.of()),
+                selection(fields, "allowedConstants", FormulaConstant.class, all.allowedConstants()));
+        return new EquationSearchRequest(profile, overrides, cpuBudget, wallBudget, positiveRealReciprocals, vocabulary);
+    }
+
+    private static <E extends Enum<E>> Set<E> selection(Map<String, ?> fields, String key, Class<E> type, Set<E> fallback) {
+        if (!fields.containsKey(key)) return fallback;
+        if (!(fields.get(key) instanceof List<?> entries)) throw new IllegalArgumentException("Expected list for " + key);
+        var selected = EnumSet.noneOf(type);
+        for (Object entry : entries) {
+            if (!(entry instanceof String name)) throw new IllegalArgumentException("Expected a name in " + key);
+            E symbol;
+            try {
+                symbol = Enum.valueOf(type, identifier(name));
+            } catch (IllegalArgumentException ex) {
+                throw new IllegalArgumentException("Unknown name in " + key, ex);
+            }
+            if (!selected.add(symbol)) throw new IllegalArgumentException("Duplicate name in " + key);
+        }
+        return selected;
+    }
+
+    /** Execute a Formellabor job with the common Workbench feature, row and runtime limits. */
+    public static String runJob(Map<String, Object> input) {
+        if (!(input.get("profile") instanceof String profile)
+                || !(input.get("data") instanceof String data) || !(input.get("overrides") instanceof Map<?, ?> modes)
+                || !(input.get("positiveRealReciprocals") instanceof Boolean positive)
+                || !(input.get("cpuMillis") instanceof Number cpu)) {
+            throw new IllegalArgumentException("Profilauswahl, Messwerte und CPU-Limit von 1 bis 2000 ms prüfen");
+        }
+        // Preserve the exact JSON value. A double conversion can hide fractional milliseconds.
+        long millis;
+        try {
+            millis = new BigDecimal(cpu.toString()).longValueExact();
+        } catch (ArithmeticException | NumberFormatException invalid) {
+            throw new IllegalArgumentException("CPU-Limit muss eine ganze Zahl sein", invalid);
+        }
+        if (millis < 1 || millis > 2000) {
+            throw new IllegalArgumentException("CPU-Limit muss zwischen 1 und 2000 ms liegen");
+        }
+        var values = new LinkedHashMap<String, String>();
+        modes.forEach((key, mode) -> {
+            if (!(key instanceof String name) || !(mode instanceof String value)) {
+                throw new IllegalArgumentException("Ungültige Verfahrensauswahl");
+            }
+            values.put(name, value);
+        });
+        var language = new LinkedHashMap<>(input);
+        language.keySet().removeAll(REQUIRED);
+        var request = EquationSearchRequest.parse(profile, values, millis, 5000, positive).withLanguage(language);
+        return request.reportJson(request.fit(data, 1024, 16));
+    }
+
     public ScientificSearch search() {
         return ScientificSearch.builder().profile(profile).overrides(overrides)
-                .cpuBudget(cpuBudget).wallBudget(wallBudget)
+                .allowedOperators(language.allowedOperators()).preferredOperators(language.preferredOperators())
+                .allowedConstants(language.allowedConstants()).cpuBudget(cpuBudget).wallBudget(wallBudget)
                 .positiveRealReciprocals(positiveRealReciprocals).build();
     }
 
@@ -87,23 +166,19 @@ public record EquationSearchRequest(SearchProfile profile, Map<SearchCapability,
     }
 
     public static String catalogJson() {
-        var writer = new JsonWriter().beginObject()
-            .stringArray("modes", Arrays.stream(ActivationMode.values()).map(Enum::name).toList());
-        writer.array("profiles", profiles -> {
-            for (var profile : SearchProfile.values()) {
-                profiles.objectValue(item -> item.property("name", profile.name()).object("defaults", defaults -> {
-                    var modes = profile.modes();
-                    for (var cap : SearchCapability.values()) defaults.property(cap.name(), modes.get(cap).name());
-                }));
-            }
-        });
-        writer.array("capabilities", list -> {
-            for (var cap : SearchCapability.values()) {
-                list.objectValue(item -> item.property("name", cap.name()).property("phase", cap.phase().name())
-                        .property("description", cap.description()));
-            }
-        });
-        return writer.endObject().toString();
+        return ScientificSearchCatalog.catalogJson();
+    }
+
+    private void reportLanguage(JsonWriter out) {
+        if (language.allowedOperators().size() < FormulaOperator.values().length) {
+            out.stringArray("allowedOperators", language.allowedOperators().stream().sorted().map(Enum::name).toList());
+        }
+        if (!language.preferredOperators().isEmpty()) {
+            out.stringArray("preferredOperators", language.preferredOperators().stream().sorted().map(Enum::name).toList());
+        }
+        if (language.allowedConstants().size() < FormulaConstant.values().length) {
+            out.stringArray("allowedConstants", language.allowedConstants().stream().sorted().map(Enum::name).toList());
+        }
     }
 
     /** Selection decisions describe the plan. Actual measured work is reported separately. */
@@ -116,6 +191,7 @@ public record EquationSearchRequest(SearchProfile profile, Map<SearchCapability,
                 .property("selectionReason", result.selectionReason())
                 .property("refinementArchiveSize", result.archive().size())
                 .property("ranked", ranking.ranked().size());
+        reportLanguage(out);
         var display = result.bestFormula().map(ScientificFormula::expression)
                 .or(() -> ranking.best().map(r -> r.model().expression()));
         display.ifPresentOrElse(formula -> out.property("formula", formula), () -> out.nullProperty("formula"));

@@ -34,7 +34,14 @@ final class ElementaryFactors {
     }
 
     static void addAxis(List<Factor> result, int i) {
-        transform(result, new Factor("x" + i, 1, ScientificFormula.input(i)), OPERATIONS);
+        var input = ScientificFormula.input(i);
+        transform(result, new Factor("x" + i, 1, input), OPERATIONS);
+        // A measured coordinate is finite by contract. Supply typed alternatives for
+        // this axis only. Never remove the finite guard from a composed argument.
+        if (SearchGrammar.current().restricted()) {
+            result.add(new Factor("exp(x" + i + ")", 2, input.exp()));
+            result.add(new Factor("log(x" + i + ")", 2, input.log()));
+        }
     }
 
     static void addPair(List<Factor> result, int i, int j, boolean includeArguments) {

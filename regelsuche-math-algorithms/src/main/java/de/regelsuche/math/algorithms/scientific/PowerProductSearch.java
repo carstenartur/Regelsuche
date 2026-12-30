@@ -273,8 +273,65 @@ final class PowerProductSearch {
         }
         double coefficient = signedCoefficient(columns, powers, parity, y);
         if (Double.isFinite(coefficient) && coefficient != 0) {
-            models.add(model(columns, powers, parity, coefficient, composed, rational));
+            var fitted = model(columns, powers, parity, coefficient, composed, rational);
+            if (!SearchGrammar.current().restricted()) {
+                models.add(fitted);
+            } else {
+                addPortable(columns, powers, coefficient, fitted, models);
+            }
         }
+    }
+
+    /**
+     * Fit a separate executable proposal. Signed log products themselves are
+     * guarded native predictors and cannot merely be relabelled as pure trees.
+     * Only use typed factors, then validate the new arithmetic in its own right.
+     */
+    private static void addPortable(List<Column> columns, double[] powers, double coefficient,
+                                    EquationModel fitted, List<EquationModel> models) {
+        var language = SearchGrammar.current();
+        ScientificFormula top = coefficient == 1 ? null : ScientificFormula.literal(coefficient);
+        ScientificFormula bottom = null;
+        for (int i = 0; i < powers.length; i++) {
+            double power = powers[i];
+            if (power == 0) continue;
+            var col = columns.get(i);
+            var base = ScientificNativeProgram.of(col.factor.value)
+                    .flatMap(program -> program.expressionExport().orderedFormula()).orElse(null);
+            if (base == null) return;
+            boolean inverse = power < 0 && language.allows(FormulaOperator.DIVIDE);
+            var term = magnitude(col, base, inverse ? -power : power, language);
+            if (term == null) return;
+            if (inverse) bottom = bottom == null ? term : bottom.multiply(term);
+            else top = top == null ? term : top.multiply(term);
+        }
+        if (top == null) top = ScientificFormula.literal(1);
+        var formula = bottom == null ? top : top.divide(bottom);
+        if (language.allows(formula)) {
+            models.add(new EquationModel(fitted.family(), formula.expression(), formula.operationCount() + 1,
+                    fitted.fittedParameterCount(), formula));
+        }
+    }
+
+    private static ScientificFormula magnitude(Column column, ScientificFormula base, double exponent,
+                                                FormulaLanguage language) {
+        if (exponent == 1) return base;
+        if (exponent == 0.5 && language.allows(FormulaOperator.SQRT)) return base.sqrt();
+        if (language.allows(FormulaOperator.POWER)) return base.pow(ScientificFormula.literal(exponent));
+        if (exponent > 0 && exponent == Math.rint(exponent) && language.allows(FormulaOperator.MULTIPLY)) {
+            // Exponents are bounded by MAX_ABS_EXPONENT during fitting.
+            var result = base;
+            for (int i = 1; i < exponent; i++) result = result.multiply(base);
+            return result;
+        }
+        if (!language.allows(FormulaOperator.EXP) || !language.allows(FormulaOperator.LOG)
+                || Arrays.stream(column.values).anyMatch(v -> !(v > 0))) return null;
+        var ratio = SimpleConstantSearch.exponent(exponent);
+        if (ratio == null || ratio.value() != exponent) return null;
+        var log = base.log();
+        if (ratio.numerator() != 1) log = ScientificFormula.literal(ratio.numerator()).multiply(log);
+        if (ratio.denominator() != 1) log = log.divide(ScientificFormula.literal(ratio.denominator()));
+        return log.exp();
     }
 
     private static double[] fitPowers(List<Column> columns, double[] y) {

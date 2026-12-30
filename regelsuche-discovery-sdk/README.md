@@ -19,6 +19,33 @@ Der [Maven-Quickstart](../docs/java-sdk-quickstart.md) und das vollständige
 Release-Version. Das unabhängige [Beispielpaket](../reproduction/software/)
 benötigt keinen Build des Regelsuche-Quellprojekts.
 
+## Formelsuche im Entwicklungsstand
+
+Mit `RegelsucheDiscovery.equations()` legst du Suchverfahren und zulässige
+Formeln getrennt fest. Das folgende Beispiel erlaubt nur Addition und
+Multiplikation. Die Suche darf weiterhin Zahlen als Koeffizienten anpassen.
+
+```java
+import de.regelsuche.math.algorithms.scientific.FormulaOperator;
+import de.regelsuche.math.algorithms.scientific.SearchProfile;
+import de.regelsuche.sdk.discovery.RegelsucheDiscovery;
+
+// x enthält die Eingabespalten jeder Messung und y die zugehörigen Zielwerte.
+var search = RegelsucheDiscovery.equations()
+    .profile(SearchProfile.SYMBOLIC_REGRESSION)
+    .allowedOperators(FormulaOperator.ADD, FormulaOperator.MULTIPLY)
+    .preferredOperators(FormulaOperator.MULTIPLY)
+    .allowedConstants()
+    .build();
+var result = search.discover(x, y);
+```
+
+Ohne `allowedOperators` oder `allowedConstants` gibt es für die jeweilige
+Gruppe keine Einschränkung. Eine leere Auswahl schließt die ganze Gruppe aus.
+`preferredOperators` priorisiert erlaubte Operatoren. Die Reihenfolge
+garantiert keinen Treffer. Mit `domains scientific list` erhältst du den
+Katalog für [SDK, Kommandozeile und Workbench](../docs/search-clients.md).
+
 ## Eine eigene Domäne aus dem Quellcheckout starten
 
 Der aktuelle Entwicklungsstand ist **0.5.6-SNAPSHOT**. Mit JDK 25, Maven 3.9.9

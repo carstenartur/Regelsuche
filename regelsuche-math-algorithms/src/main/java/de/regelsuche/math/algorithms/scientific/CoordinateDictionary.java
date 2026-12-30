@@ -46,6 +46,10 @@ final class CoordinateDictionary {
                 factors.addAll(List.of(product, ratio, inverse));
             }
         }
+        if (SearchGrammar.current().restricted()) {
+            expressions.removeIf(f -> !SearchGrammar.current().allows(f));
+            factors.removeIf(f -> !SearchGrammar.current().allows(f));
+        }
         for (ScientificFormula expression : expressions) add(expression);
         if (mode == Mode.JOINT) {
             // Reuse the same inner coordinate in multiple positions, independently of its marginal score.
@@ -133,6 +137,7 @@ final class CoordinateDictionary {
     }
 
     static double[] values(ScientificFormula expression, double[][] rows) {
+        if (!SearchGrammar.current().allows(expression)) return null;
         double[] values = new double[rows.length];
         for (int i = 0; i < values.length; i++) {
             values[i] = expression.applyAsDouble(rows[i]);

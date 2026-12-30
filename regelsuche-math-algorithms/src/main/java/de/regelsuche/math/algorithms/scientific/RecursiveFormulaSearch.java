@@ -66,6 +66,8 @@ public final class RecursiveFormulaSearch implements EquationCandidateProvider {
         private final FormulaSearchWork work;
         private final SearchDiagnostics diagnostics;
         private final Random random;
+        private final ScientificFormula.Op[] unary = SearchGrammar.ordered(UNARY, true);
+        private final ScientificFormula.Op[] binary = SearchGrammar.ordered(BINARY, false);
         private final Set<Expr> seen = new HashSet<>();
         private final List<ScientificFormula> terminals = new ArrayList<>();
         private List<Entry> archive = new ArrayList<>();
@@ -119,12 +121,12 @@ public final class RecursiveFormulaSearch implements EquationCandidateProvider {
         private void consider(ScientificFormula proposal, SearchDiagnostics.Recorder stage) {
             if (!work.candidate()) return;
             stage.proposed();
-            if (!FormulaTreeOps.withinBounds(proposal, x[0].length, budget)) { stage.invalidFormula(); return; }
+            if (!FormulaTreeOps.withinBounds(proposal, x[0].length, budget) || !SearchGrammar.current().allows(proposal)) { stage.invalidFormula(); return; }
             if (!seen.add(proposal.tree())) { stage.duplicate(); return; }
             stage.refit();
             var fitted = ScientificFormulaFit.fit("recursive_formula", proposal, x, y, budget, work);
             stage.evaluations(fitted.evaluations());
-            if (fitted.model().isEmpty() || !Double.isFinite(fitted.fittingNmse())) {
+            if (fitted.model().filter(SearchGrammar::accepts).isEmpty() || !Double.isFinite(fitted.fittingNmse())) {
                 if (fitted.status() == ScientificFormulaFit.Status.NONFINITE_DOMAIN) stage.nonfiniteRejected();
                 else stage.fitFailed();
                 return;
@@ -141,18 +143,18 @@ public final class RecursiveFormulaSearch implements EquationCandidateProvider {
             int choice = ordinal / subtrees.size();
             if (ordinal % 8 == 7) {
                 position = random.nextInt(subtrees.size());
-                choice = BINARY.length * terminals.size() + UNARY.length + 4 + random.nextInt(4);
+                choice = binary.length * terminals.size() + unary.length + 4 + random.nextInt(4);
             }
             var subtree = ScientificFormula.fromPortableTree(subtrees.get(position), x[0].length);
             ScientificFormula replacement;
-            int arithmetic = BINARY.length * terminals.size();
+            int arithmetic = binary.length * terminals.size();
             if (choice < arithmetic) {
-                var op = BINARY[choice / terminals.size()];
+                var op = binary[choice / terminals.size()];
                 var other = terminals.get(choice % terminals.size());
                 replacement = subtree.binary(op, other);
-            } else if ((choice -= arithmetic) < UNARY.length) {
-                replacement = subtree.unary(UNARY[choice]);
-            } else if ((choice -= UNARY.length) < 4) {
+            } else if ((choice -= arithmetic) < unary.length) {
+                replacement = subtree.unary(unary[choice]);
+            } else if ((choice -= unary.length) < 4) {
                 replacement = switch (choice) {
                     case 0 -> ScientificFormula.literal(1).multiply(subtree);
                     case 1 -> subtree.add(ScientificFormula.literal(0));
@@ -166,15 +168,16 @@ public final class RecursiveFormulaSearch implements EquationCandidateProvider {
                     replacement = ScientificFormula.fromPortableTree(function.arguments().get(random.nextInt(function.arguments().size())), x[0].length);
                 } else if (kind == 1 && node instanceof FunctionExpr function && !ScientificFormula.isLiteral(function)) {
                     var left = ScientificFormula.fromPortableTree(function.argument(), x[0].length);
-                    replacement = function.arguments().size() == 1 ? left.unary(UNARY[random.nextInt(UNARY.length)])
-                            : left.binary(BINARY[random.nextInt(BINARY.length)],
+                    if (function.arguments().size() == 1 ? unary.length == 0 : binary.length == 0) return parent;
+                    replacement = function.arguments().size() == 1 ? left.unary(unary[random.nextInt(unary.length)])
+                            : left.binary(binary[random.nextInt(binary.length)],
                                     ScientificFormula.fromPortableTree(function.arguments().get(1), x[0].length));
                 } else {
                     // Typed crossover can transplant an arbitrary fitted subtree from another survivor.
                     var donor = parents.get(random.nextInt(parents.size())).model.formula().orElseThrow();
                     var fragments = FormulaTreeOps.subtrees(donor.tree());
                     replacement = ScientificFormula.fromPortableTree(fragments.get(random.nextInt(fragments.size())), x[0].length);
-                    if (kind == 3) replacement = subtree.binary(BINARY[random.nextInt(BINARY.length)], replacement);
+                    if (kind == 3 && binary.length > 0) replacement = subtree.binary(binary[random.nextInt(binary.length)], replacement);
                 }
             }
             var tree = FormulaTreeOps.replace(parent.tree(), position, replacement.tree());

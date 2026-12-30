@@ -14,6 +14,7 @@ import java.util.function.Supplier;
 /** Immutable configuration for one or more independent searches or stored-formula replays. */
 public final class ScientificSearch {
     private final Map<SearchCapability, ActivationMode> modes;
+    private final FormulaLanguage language;
     private final boolean positive;
     private final EquationSearchOptions template;
     private final SearchBudget budget;
@@ -22,6 +23,7 @@ public final class ScientificSearch {
 
     private ScientificSearch(Builder b) {
         modes = Collections.unmodifiableMap(new EnumMap<>(b.modes));
+        language = new FormulaLanguage(b.allowed, b.preferred, b.constants);
         positive = b.positive;
         template = b.template;
         budget = new SearchBudget(Optional.ofNullable(b.cpu), b.scope, Optional.ofNullable(b.wall), b.work);
@@ -31,11 +33,15 @@ public final class ScientificSearch {
 
     public static Builder builder() { return new Builder(); }
     public Map<SearchCapability, ActivationMode> modes() { return modes; }
+    public FormulaLanguage language() { return language; }
     public SearchBudget budget() { return budget; }
 
     public static final class Builder {
         private EnumMap<SearchCapability, ActivationMode> modes = new EnumMap<>(SearchProfile.STANDARD.modes());
         private EquationSearchOptions template = EquationSearchOptions.standard();
+        private Set<FormulaOperator> allowed = FormulaLanguage.unrestricted().allowedOperators();
+        private Set<FormulaOperator> preferred = Set.of();
+        private Set<FormulaConstant> constants = FormulaLanguage.unrestricted().allowedConstants();
         private boolean positive;
         private Duration cpu;
         private Duration wall;
@@ -93,6 +99,16 @@ public final class ScientificSearch {
             return this;
         }
 
+        /** Hard syntax restriction. An empty set allows only inputs and numeric leaves. */
+        public Builder allowedOperators(Set<FormulaOperator> values) { allowed = Set.copyOf(values); return this; }
+        public Builder allowedOperators(FormulaOperator... values) { return allowedOperators(Set.of(values)); }
+        /** Prioritize a bounded pass over this vocabulary without excluding other allowed operators. */
+        public Builder preferredOperators(Set<FormulaOperator> values) { preferred = Set.copyOf(values); return this; }
+        public Builder preferredOperators(FormulaOperator... values) { return preferredOperators(Set.of(values)); }
+        /** Controls named dictionary substitutions, never the numerical fitting of coefficients. */
+        public Builder allowedConstants(Set<FormulaConstant> values) { constants = Set.copyOf(values); return this; }
+        public Builder allowedConstants(FormulaConstant... values) { return allowedConstants(Set.of(values)); }
+
         /** Caller guarantee for the full input domain, never inferred from fitting samples. */
         public Builder positiveRealReciprocals(boolean value) { positive = value; return this; }
         public Builder cpuBudget(Duration value) { cpu = Objects.requireNonNull(value); return this; }
@@ -136,7 +152,8 @@ public final class ScientificSearch {
         try (var costs = SearchCosts.open()) {
             List<EquationCandidateProvider> supplied = new ArrayList<>();
             for (var factory : providers) supplied.add(Objects.requireNonNull(factory.get()));
-            var result = ScientificEquationSearch.discoverPlanned(x, y, groups, this, supplied, deadline);
+            var result = SearchGrammar.within(language, () ->
+                    ScientificEquationSearch.discoverPlanned(x, y, groups, this, supplied, deadline));
             return new Result(result.run(), result.plan(), result.refinement(), result.bestFormula(),
                     result.selectionReason(), result.archive(), costs.entries());
         }
@@ -145,12 +162,14 @@ public final class ScientificSearch {
     /** Postprocess a stored formula without running a discovery algorithm or reading evaluation labels. */
     public FormulaRefinement.Result refine(ScientificFormula original, double[][] x, double[] y) {
         var deadline = budget.start();
+        if (!language.allows(Objects.requireNonNull(original)))
+            throw new IllegalArgumentException("stored formula outside requested language");
         if (x.length == 0 || x.length != y.length || x[0] == null || x[0].length == 0)
             throw new IllegalArgumentException("nonempty aligned observations required");
         for (int i = 0; i < x.length; i++) ScientificEquationSearch.validateRow(x[i], y[i], x[0].length, i);
         try (var costs = SearchCosts.open()) {
             var active = SearchRegistry.refinements(modes, x.length, x[0].length, positive, !terms.isEmpty());
-            var result = refineWithinBudget(original, x, y, active, deadline);
+            var result = SearchGrammar.within(language, () -> refineWithinBudget(original, x, y, active, deadline));
             result.selection().ifPresent(c -> SearchCosts.winner(c.reason()));
             return result.measured(costs.entries());
         }
