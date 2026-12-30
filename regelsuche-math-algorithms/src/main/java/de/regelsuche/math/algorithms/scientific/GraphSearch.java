@@ -90,8 +90,7 @@ final class GraphSearch {
         if (fitY.length < 4) return GraphProposal.empty(time.stopRequested());
         int cap = (int) Math.min(config.graph().capacity(), available / Math.min(SCREEN, fitY.length));
         if (fitX[0].length > ScientificFormula.MAX_INPUTS || cap < fitX[0].length + 4
-                || b.maxNodes() == 0 || b.maxDepth() == 0 || b.maxCandidates() == 0 || b.maxEvaluations() == 0
-                || b.maxPopulation() == 0 || time.stopRequested()) {
+                || exhausted(b) || time.stopRequested()) {
             return GraphProposal.empty(time.stopRequested());
         }
         var plan = config.graph();
@@ -156,6 +155,11 @@ final class GraphSearch {
         boolean expired = time.stopRequested();
         return new GraphProposal(Optional.ofNullable(expired ? null : winner), nodes, duplicates, promoted, joins,
                 shared, spent, expired, passes);
+    }
+
+    private static boolean exhausted(EquationCandidateBudget b) {
+        return b.maxNodes() == 0 || b.maxDepth() == 0 || b.maxCandidates() == 0
+                || b.maxEvaluations() == 0 || b.maxPopulation() == 0;
     }
 
     private static long share(long value, int percent) {
@@ -233,6 +237,30 @@ final class GraphSearch {
         // Keep the statistical preference soft. Every original input remains
         // available in the later phases, even if a reduction was misleading.
         int[] reduced = new int[8];
+        int count = reduceCoordinates(leaves, reduced);
+        int cut = graph.size();
+        for (int id = leaves; id < cut && !done(); id++) {
+            rescore(id, prior, screenX);
+            for (int j = 0; j < count; j++) if (id == reduced[j]) relevance[id] += 0.18 / (j + 1);
+        }
+        if (done()) return;
+        int[] seeds = promote(leaves, cut);
+        expandCoordinates(reduced, count);
+        if (done()) return;
+        int[][] branches = materializeBranches(seeds);
+        if (done()) return;
+        int deeper = graph.size();
+        pairBranches(seeds, branches);
+        if (done()) return;
+        if (trace != null) trace.phase = 4;
+        // Direct exploration of small subgraphs regardless of root correlation.
+        for (int a = leaves; a < simple && !done(); a++) {
+            for (int b = leaves; b < a && !done(); b++) combine(a, b);
+        }
+        expandFrontier(cut, deeper, seeds, prior, screenX);
+    }
+
+    private int reduceCoordinates(int leaves, int[] reduced) {
         int count = 0;
         if (dimensions >= 2 && dimensions <= 6 && y.length >= 5
                 && charge(8L * dimensions * dimensions * dimensions * Math.min(y.length, 48))) {
@@ -243,13 +271,10 @@ final class GraphSearch {
             }
         }
         if (trace != null) trace.reduced = count;
-        int cut = graph.size();
-        for (int id = leaves; id < cut && !done(); id++) {
-            rescore(id, prior, screenX);
-            for (int j = 0; j < count; j++) if (id == reduced[j]) relevance[id] += 0.18 / (j + 1);
-        }
-        if (done()) return;
-        int[] seeds = promote(leaves, cut);
+        return count;
+    }
+
+    private void expandCoordinates(int[] reduced, int count) {
         if (trace != null) trace.phase = 2;
         for (int k = 0; k < Math.min(count, 3) && !done(); k++) {
             int u = reduced[k];
@@ -268,7 +293,9 @@ final class GraphSearch {
                 }
             }
         }
-        if (done()) return;
+    }
+
+    private int[][] materializeBranches(int[] seeds) {
         // Materialize the short descendants once. Each row is a pool of
         // branches reachable from the same internal variable v.
         int[][] branches = new int[seeds.length][];
@@ -297,8 +324,10 @@ final class GraphSearch {
             }
             branches[j] = Arrays.copyOf(pool, n);
         }
-        if (done()) return;
-        int deeper = graph.size();
+        return branches;
+    }
+
+    private void pairBranches(int[] seeds, int[][] branches) {
         // A diagonal traversal tries both orientations without concentrating
         // the entire budget on the highest-ranked coordinate. Shift effort to
         // recursive extension when pair generation mostly repeats known nodes.
@@ -315,12 +344,9 @@ final class GraphSearch {
             }
             if (sum >= 4 && graph.size() - before < 8) break;
         }
-        if (done()) return;
-        if (trace != null) trace.phase = 4;
-        // Direct exploration of small subgraphs regardless of root correlation.
-        for (int a = leaves; a < simple && !done(); a++) {
-            for (int b = leaves; b < a && !done(); b++) combine(a, b);
-        }
+    }
+
+    private void expandFrontier(int cut, int deeper, int[] seeds, SubtermPrior prior, double[][] screenX) {
         for (int round = 0, start = cut; round < 4 && !done(); round++) {
             int end = graph.size();
             if (start >= end) break;
@@ -446,13 +472,21 @@ final class GraphSearch {
             // The representative of each family can give rise to a new
             // branch, even if its marginal correlation is weak.
             int start = simple;
+            growLevels();
+            if (done()) return;
+            if (trace != null) trace.phase = 6;
+            window(linked ? 94 : 79);
+            if (open() && count == 0) backward();
+            if (done()) return;
+            window(99);
+            if (trace != null) trace.phase = 7;
+            sweep(start);
+        }
+
+        private void growLevels() {
             int[] beam = seeds;
             for (int level = 2; level <= 5 && !done(); level++) {
-                if (linked) {
-                    window(switch (level) { case 2 -> 32; case 3 -> 76; case 4 -> 82; default -> 88; });
-                } else {
-                    window(switch (level) { case 2 -> 34; case 3 -> 47; case 4 -> 57; default -> 67; });
-                }
+                levelWindow(level);
                 if (trace != null) trace.phase = level;
                 int before = graph.size();
                 if (beam.length == 0) break;
@@ -464,14 +498,14 @@ final class GraphSearch {
                 if (level != 5) beam = shortlist(before, end, level);
                 if (linked && level == 2 && !done() && count == 0) connect(end);
             }
-            if (done()) return;
-            if (trace != null) trace.phase = 6;
-            window(linked ? 94 : 79);
-            if (open() && count == 0) backward();
-            if (done()) return;
-            window(99);
-            if (trace != null) trace.phase = 7;
-            sweep(start);
+        }
+
+        private void levelWindow(int level) {
+            if (linked) {
+                window(switch (level) { case 2 -> 32; case 3 -> 76; case 4 -> 82; default -> 88; });
+            } else {
+                window(switch (level) { case 2 -> 34; case 3 -> 47; case 4 -> 57; default -> 67; });
+            }
         }
 
         private int[] shortlist(int begin, int end, int level) {
@@ -658,6 +692,10 @@ final class GraphSearch {
                 combine(a, a + gap);
             }
         }
+        extendFeatures(leaves, end);
+    }
+
+    private void extendFeatures(int leaves, int end) {
         int start = leaves;
         for (int round = 0; round < 8 && !done(); round++) {
             int before = graph.size();

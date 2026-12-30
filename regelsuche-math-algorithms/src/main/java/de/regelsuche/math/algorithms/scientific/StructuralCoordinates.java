@@ -136,19 +136,7 @@ final class StructuralCoordinates {
         for (int a = 0; a < axes.size(); a++) {
             for (int b = a + 1; b < axes.size(); b++) {
                 if (deadline.stopRequested()) return List.of();
-                // Distances on untouched axes are common to all substitutions of this pair.
-                for (int i = 0; i < n; i++) {
-                    for (int j = 0; j < i; j++) {
-                        double squared = 0;
-                        for (int k = 0; k < axes.size(); k++) {
-                            if (k == a || k == b) continue;
-                            double[] x = axes.get(k).scaled;
-                            double diff = x[i] - x[j];
-                            squared += diff * diff;
-                        }
-                        rest[i][j] = rest[j][i] = squared;
-                    }
-                }
+                remainingDistances(axes, a, b, rest);
                 for (Op op : PAIRS) {
                     if (!language.allows(FormulaOperator.valueOf(op.name()))) continue;
                     for (int order = 0; order < (op == SUBTRACT || op == DIVIDE ? 2 : 1); order++) {
@@ -167,6 +155,22 @@ final class StructuralCoordinates {
             }
         }
         return choices;
+    }
+
+    // Distances on untouched axes are common to all substitutions of this pair.
+    private static void remainingDistances(List<Axis> axes, int a, int b, double[][] rest) {
+        for (int i = 0; i < rest.length; i++) {
+            for (int j = 0; j < i; j++) {
+                double squared = 0;
+                for (int k = 0; k < axes.size(); k++) {
+                    if (k == a || k == b) continue;
+                    double[] x = axes.get(k).scaled;
+                    double diff = x[i] - x[j];
+                    squared += diff * diff;
+                }
+                rest[i][j] = rest[j][i] = squared;
+            }
+        }
     }
 
     private record LocalFit(int anchor, double[] gradient, double[][] mixed, double value) {
