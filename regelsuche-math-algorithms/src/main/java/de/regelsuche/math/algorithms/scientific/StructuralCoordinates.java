@@ -137,24 +137,29 @@ final class StructuralCoordinates {
             for (int b = a + 1; b < axes.size(); b++) {
                 if (deadline.stopRequested()) return List.of();
                 remainingDistances(axes, a, b, rest);
-                for (Op op : PAIRS) {
-                    if (!language.allows(FormulaOperator.valueOf(op.name()))) continue;
-                    for (int order = 0; order < (op == SUBTRACT || op == DIVIDE ? 2 : 1); order++) {
-                        int l = order == 0 ? a : b, r = order == 0 ? b : a;
-                        Axis left = axes.get(l), right = axes.get(r);
-                        double[] values = new double[n];
-                        for (int i = 0; i < n; i++) values[i] = op.evaluate(left.raw[i], right.raw[i]);
-                        Axis combined = Axis.of(left.formula.binary(op, right.formula), values);
-                        if (combined == null) continue;
-                        double prior = 0;
-                        for (LocalFit fit : derivatives) prior += fit.support(op, l, r, left, right);
-                        double score = ranks.codec(rest, combined.scaled) + 0.6 * prior / anchors;
-                        choices.add(new Candidate(a, b, combined, score));
-                    }
-                }
+                rankPair(axes, a, b, language, ranks, rest, derivatives, choices);
             }
         }
         return choices;
+    }
+
+    private static void rankPair(List<Axis> axes, int a, int b, FormulaLanguage language, Ranks ranks,
+                                 double[][] rest, List<LocalFit> derivatives, List<Candidate> choices) {
+        for (Op op : PAIRS) {
+            if (!language.allows(FormulaOperator.valueOf(op.name()))) continue;
+            for (int order = 0; order < (op == SUBTRACT || op == DIVIDE ? 2 : 1); order++) {
+                int l = order == 0 ? a : b, r = order == 0 ? b : a;
+                Axis left = axes.get(l), right = axes.get(r);
+                double[] values = new double[rest.length];
+                for (int i = 0; i < rest.length; i++) values[i] = op.evaluate(left.raw[i], right.raw[i]);
+                Axis combined = Axis.of(left.formula.binary(op, right.formula), values);
+                if (combined == null) continue;
+                double prior = 0;
+                for (LocalFit fit : derivatives) prior += fit.support(op, l, r, left, right);
+                double score = ranks.codec(rest, combined.scaled) + 0.6 * prior / derivatives.size();
+                choices.add(new Candidate(a, b, combined, score));
+            }
+        }
     }
 
     // Distances on untouched axes are common to all substitutions of this pair.
