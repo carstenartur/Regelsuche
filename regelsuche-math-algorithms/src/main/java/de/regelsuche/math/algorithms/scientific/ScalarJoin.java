@@ -111,8 +111,7 @@ final class ScalarJoin {
         return true;
     }
 
-    private void enumerate(int d, Op[] unary) {
-        int[] axes = new int[base];
+    private int indexAxes(int d, int[] axes) {
         int k = 0;
         for (int i = 0; i < base; i++) {
             var v = graph.get(i);
@@ -120,6 +119,12 @@ final class ScalarJoin {
             if (v.variables != 0) insert(i);
             if (i < d || v.op != null && v.right < 0) axes[k++] = i;
         }
+        return k;
+    }
+
+    private void enumerate(int d, Op[] unary) {
+        int[] axes = new int[base];
+        int k = indexAxes(d, axes);
         bound = Math.min(LIMIT, 24576);
         for (int i = d + 4; i < base && !stop; i++) {
             for (Op op : unary) offer(op, i, -1);
@@ -134,6 +139,13 @@ final class ScalarJoin {
         for (int i = base; i < stems && !stop; i++) {
             for (Op op : unary) offer(op, i, -1);
         }
+        combineStems(axes, k, stems);
+        for (int i = stems; i < layer && !stop; i++) {
+            for (int j = 0; j < k && !stop; j++) pair(axes[j], i);
+        }
+    }
+
+    private void combineStems(int[] axes, int k, int stems) {
         // Alternate directions by operator across all pivots rather than
         // consuming the whole frontier for the highest ranked coordinate.
         for (Op op : roots) {
@@ -146,9 +158,6 @@ final class ScalarJoin {
                     }
                 }
             }
-        }
-        for (int i = stems; i < layer && !stop; i++) {
-            for (int j = 0; j < k && !stop; j++) pair(axes[j], i);
         }
     }
 

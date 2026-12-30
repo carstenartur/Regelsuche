@@ -108,18 +108,25 @@ public final class BrowserFit {
                 var square = x.multiply(x);
                 yield affine ? square.multiply(x).add(square).add(x) : square.multiply(x);
             }
-            case 3 -> rules.allows(SIN) ? x.sin() : null;
-            case 4 -> rules.allows(SQRT) ? x.sqrt() : null;
-            case 5 -> rules.allows(LOG) ? x.log() : null;
-            case 6 -> rules.allows(COS) ? x.cos() : null;
-            case 7 -> rules.allows(EXP) ? x.exp() : null;
-            case 8 -> rules.allows(TAN) ? x.tan() : null;
+            case 3, 4, 5, 6, 7, 8 -> unaryCandidate(id, x, rules);
             default -> pairedCandidate(id, x, z, rules, affine);
         };
         if (candidate == null || !rules.allows(candidate)) return null;
         if (!affine) return candidate;
         var fit = ScientificFormulaFit.fit(candidate, training.x(), training.y(), EquationCandidateBudget.standard());
         return fit.model().flatMap(model -> model.formula()).filter(rules::allows).orElse(null);
+    }
+
+    private static ScientificFormula unaryCandidate(int id, ScientificFormula x, FormulaLanguage rules) {
+        return switch (id) {
+            case 3 -> rules.allows(SIN) ? x.sin() : null;
+            case 4 -> rules.allows(SQRT) ? x.sqrt() : null;
+            case 5 -> rules.allows(LOG) ? x.log() : null;
+            case 6 -> rules.allows(COS) ? x.cos() : null;
+            case 7 -> rules.allows(EXP) ? x.exp() : null;
+            case 8 -> rules.allows(TAN) ? x.tan() : null;
+            default -> null;
+        };
     }
 
     private static ScientificFormula pairedCandidate(int id, ScientificFormula x, ScientificFormula z,

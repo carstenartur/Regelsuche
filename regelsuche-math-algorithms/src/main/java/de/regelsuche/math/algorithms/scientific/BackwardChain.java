@@ -119,30 +119,52 @@ final class BackwardChain {
             next[i] = head[bin];
             head[bin] = i + 1;
         }
-        int found = 0;
+        var matches = new Matches(graph, target, pool, anchor, builder);
         for (Step outer : choices) {
-            if (!builder.spend(n)) return found;
+            if (!builder.spend(n)) return matches.found;
             double middle = outer.inverse(target[anchor], graph, anchor);
             if (!Double.isFinite(middle)) continue;
             for (Step inner : choices) {
-                if (!builder.spend(n)) return found;
+                if (!builder.spend(n)) return matches.found;
                 double wanted = inner.inverse(middle, graph, anchor);
                 if (!Double.isFinite(wanted)) continue;
-                int key = key(wanted);
-                for (int delta = 0; delta < 3; delta++) {
-                    int neighbour = key + (delta == 0 ? 0 : delta == 1 ? -1 : 1);
-                    int bin = (neighbour * 0x9e3779b9) >>> shift;
-                    int probes = 0;
-                    for (int j = head[bin]; j != 0 && probes++ < MAX_PROBES; j = next[j - 1]) {
-                        if (!builder.spend(n)) return found;
-                        Probe result = probe(graph, target, pool[j - 1], anchor, neighbour, outer, inner, builder);
-                        if (result == Probe.EXHAUSTED) return found;
-                        if (result == Probe.MATCH) found++;
-                    }
-                }
+                if (!matches.visit(key(wanted), outer, inner, head, next, shift)) return matches.found;
             }
         }
-        return found;
+        return matches.found;
+    }
+
+    private static final class Matches {
+        private final ExpressionGraph graph;
+        private final double[] target;
+        private final int[] pool;
+        private final int anchor;
+        private final Builder builder;
+        private int found;
+
+        Matches(ExpressionGraph graph, double[] target, int[] pool, int anchor, Builder builder) {
+            this.graph = graph;
+            this.target = target;
+            this.pool = pool;
+            this.anchor = anchor;
+            this.builder = builder;
+        }
+
+        // On exhaustion retain any matches already built in this bucket.
+        boolean visit(int key, Step outer, Step inner, int[] head, int[] next, int shift) {
+            for (int delta = 0; delta < 3; delta++) {
+                int neighbour = key + (delta == 0 ? 0 : delta == 1 ? -1 : 1);
+                int bin = (neighbour * 0x9e3779b9) >>> shift;
+                int probes = 0;
+                for (int j = head[bin]; j != 0 && probes++ < MAX_PROBES; j = next[j - 1]) {
+                    if (!builder.spend(target.length)) return false;
+                    Probe result = probe(graph, target, pool[j - 1], anchor, neighbour, outer, inner, builder);
+                    if (result == Probe.EXHAUSTED) return false;
+                    if (result == Probe.MATCH) found++;
+                }
+            }
+            return true;
+        }
     }
 
     private enum Probe { MISS, MATCH, EXHAUSTED }
